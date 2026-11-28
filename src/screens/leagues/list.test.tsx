@@ -14,7 +14,7 @@ describe("your leagues (the side list)", () => {
   test("Overall with your tier, `Overall · Emerald I`, then your country and team; each with its mark: the tier's crest, the flag, the team's crest, the group", () => {
     const markup = list();
     expectInOrder(plain(markup), ["Your leagues", "General", "Overall · Emerald I", "48,211", "of 712,480", "United Kingdom", "T1 supporters", "Private", "Pub League", "2nd", "12 managers", "Flol Discord"]);
-    expectInOrder(markup, ['class="tier-crest tier-ink--emerald leagues__mark-crest','class="flag', "T1 crest", 'class="leagues__mark"', "Pub League"]);
+    expectInOrder(markup, ['class="tier-crest tier-ink--emerald leagues__mark-crest', 'class="flag', "T1 crest", 'class="leagues__mark"', "Pub League"]);
   });
 
   test("a new league, its maker alone, reads 1 manager", () => {

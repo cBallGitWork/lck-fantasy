@@ -65,9 +65,13 @@ describe("the tier crest (approved/tier-crests/)", () => {
     }
   });
 
-  test("its blades multiply from Iron's one a side to Challenger's four", () => {
+  test("its blades multiply from Iron's one a side to Challenger's four, each crest's sheen its own", () => {
     const blades = (tier: (typeof TIERS)[number]) => (html(<TierCrest tier={tier} />).match(/fill="url\(/g) ?? []).length / 2;
     expect(TIERS.map(blades)).toEqual([1, 1, 2, 2, 2, 3, 3, 3, 4, 4]);
+    const two = html(<><TierCrest tier="iron" /><TierCrest tier="gold" /></>);
+    const ids = [...two.matchAll(/<linearGradient id="([^"]+)"/g)].map((m) => m[1]!);
+    expect(new Set(ids).size).toBe(2);
+    expect(new Set([...two.matchAll(/fill="url\(#([^)]+)\)"/g)].map((m) => m[1]!))).toEqual(new Set(ids));
   });
 
   test("Challenger's gem and crown are gold, and no other tier's", () => {

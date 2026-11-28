@@ -45,6 +45,7 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     Bench Boost, no auto-sub), `Didn't play` when he has no games (Craig, 17 Nov 2026).
   - Your Overall tier, with ≈ points to promote and ≈ points clear of demotion
     ([spec/08](08-leagues.md#overall-tiers)).
+  - A manager with no team has no Points page, as they have no points (Craig, 28 Nov 2026).
   - Its layout is the approved picture (`docs/design/approved/points/`).
 - **Leagues** ([spec/08](08-leagues.md)).
 - **Stats**: every stat Flol holds, the scoring lines first ("Whatever stats we have with scoring
@@ -98,7 +99,14 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     27 Nov 2026). The average is over every manager, 0 for one with nobody in the series, and rounds down:
     14.6 shows as 14 (Craig, 27 Nov 2026). It shows while
     the series is live, under the Not final tag (Craig, 27 Nov 2026, over 16 Nov's cut of your
-    players' total alone).
+    players' total alone). Craig, 28 Nov 2026:
+    - No multiplier counts in You: not a second Captain's under Double Captain, nor Coach Diff's.
+      Bench Boost counts, as your bench's plain points are on the page. Example: bench Zeka scores
+      12 under Bench Boost, so 12 is in You.
+    - An auto-sub's points from the series count once the sub is made at the week's end, as on
+      Points, so You can rise when the week settles.
+    - The average leaves out a manager whose first scoring week comes after the series.
+    - Signed out, or with no team, the line reads `Average 24` alone.
   - A coach's cell for a game his team didn't play shows `—`. A link to a series that doesn't
     exist shows `No such series` and `LCK hub ›` (Craig, 17 Nov 2026). The VOD link leaves Flol,
     so it ends with `↗` (plate.md).

@@ -74,12 +74,10 @@ export interface Standings {
   splitColumn?: TableTab;
 }
 
-/** A tier's row on Overall's panel of Captains and buffs (spec/08): its most picked Captain and his share, its most played buff and its share; null where nobody played one. */
+/** A tier's row on Overall's panel of Captains and buffs (spec/08; convex/leagues/tierPicks.ts): its most picked Captain and his share, its most played buff and its share; null where nobody played one, and both null in a tier nobody held. Shares are of every manager in the tier, in per cent. */
 export interface TierPick {
   tier: TierName;
-  captain: NamedPlayer;
-  /** Of every manager in the tier, as a percentage. */
-  captainShare: number;
+  captain: { player: NamedPlayer; share: number } | null;
   buff: { name: string; effect: BuffEffect; share: number } | null;
   /** The tier you held at the deadline. */
   mine: boolean;

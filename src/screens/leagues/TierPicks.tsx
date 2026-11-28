@@ -5,7 +5,7 @@ import { weekHead, WORDS } from "./words";
 /**
  * Overall's panel of Captains and buffs by tier (spec/08; approved/leagues/1440-overall.png): a row a tier, Challenger down to
  * Iron, each with its most picked Captain and his share as a bar in the tier's colour, and its most played buff and its share,
- * which has no bar; a dash where nobody played one. Your tier's row filled. For the week in the Week column, once its deadline
+ * which has no bar; a dash where nobody played one, and in a tier nobody held a dash for both (Craig, 28 Nov 2026). Your tier's row filled. For the week in the Week column, once its deadline
  * has passed: the page hides it before then.
  */
 export function TierPicks({ week, picks }: { week: number; picks: TierPick[] }) {
@@ -30,18 +30,24 @@ const COLUMNS: Column<TierPick>[] = [
       </span>
     ),
   },
-  { key: "captain", head: WORDS.topCaptain, width: "colCaptain", cell: (p) => <RowPlayer team={p.captain.team} name={p.captain.name} /> },
+  {
+    key: "captain",
+    head: WORDS.topCaptain,
+    width: "colCaptain",
+    cell: (p) => (p.captain ? <RowPlayer team={p.captain.player.team} name={p.captain.player.name} /> : NONE),
+  },
   {
     key: "captainShare",
     head: WORDS.share,
-    cell: (p) => (
-      <span className="leagues__share">
-        <span className="leagues__share-figure num">{pct(p.captainShare)}</span>
-        <span className={cx("leagues__share-bar", tierInk(p.tier))}>
-          <i style={{ width: pct(p.captainShare) }} />
+    cell: (p) =>
+      p.captain && (
+        <span className="leagues__share">
+          <span className="leagues__share-figure num">{pct(p.captain.share)}</span>
+          <span className={cx("leagues__share-bar", tierInk(p.tier))}>
+            <i style={{ width: pct(p.captain.share) }} />
+          </span>
         </span>
-      </span>
-    ),
+      ),
   },
   {
     key: "buff",

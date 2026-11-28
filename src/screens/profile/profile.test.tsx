@@ -107,18 +107,18 @@ describe("History", () => {
     expect(text(page("History"))).not.toContain("Past seasons");
     const ended: ProfileData = { ...PROFILE, pastSeasons: [{ season: "LCK 2027", tier: { tier: "diamond", division: 2 }, rank: 2_104 }] };
     expectInOrder(text(page("History", ended)), ["Buffs left: Double Captain · Coach Diff", "Past seasons", "Season", "Tier", "Rank", "LCK 2027", "Diamond II", "2,104th", "Leagues"]);
-    expect(html(page("History", ended))).toContain('<span class="tier-tag"><svg class="tier-shield tier-ink--diamond tier-tag__shield"');
+    expect(html(page("History", ended))).toContain('<span class="tier-tag"><svg class="tier-crest tier-ink--diamond"');
   });
 });
 
 describe("her tier", () => {
   test("shows by her team name in the banner, once: not again in the Leagues column (spec/08)", () => {
     const markup = html(page("Points"));
-    expect(markup.match(/<svg class="tier-shield/g)).toHaveLength(1);
+    expect(markup.match(/<svg class="tier-crest/g)).toHaveLength(1);
     expect(markup).toContain('<div class="tier-mark profile__tier">');
   });
 
-  test("Unranked: the outlined shield and its word, no rank line", () => {
+  test("Unranked: the grey ring and its word, no rank line", () => {
     const unranked: ProfileData = { ...PROFILE, manager: { ...PROFILE.manager, overall: { tier: { tier: "unranked" }, rank: null, move: null } } };
     expectInOrder(text(page("Points", unranked)), ["Minji Park", "Unranked", "Following ✓"]);
     expect(html(page("Points", unranked))).not.toContain("tier-mark__rank");

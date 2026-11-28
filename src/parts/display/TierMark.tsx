@@ -4,7 +4,7 @@ import { cx } from "../util/cx";
 import { HINTS, tierHangul, tierName } from "../words";
 import { Hint } from "./Hint";
 import { RankMove } from "./Move";
-import { TierShield } from "./TierShield";
+import { TierCrest } from "./TierCrest";
 import "./TierMark.css";
 
 /** A manager's place on Overall: the tier the tier function gives, the rank and its move. Unranked has no rank. */
@@ -16,8 +16,8 @@ export interface Standing {
 }
 
 /**
- * Overall's tier by a team name (spec/08, Home's picture), one mark on every screen that shows it: the shield,
- * the tier and its hangul, the rank and its move beneath. Unranked is the outlined shield and its word alone.
+ * Overall's tier by a team name (spec/08, Home's picture), one mark on every screen that shows it: the 48 crest,
+ * the tier and its hangul, the rank and its move beneath. Unranked is the grey ring and its word alone.
  */
 export function TierMark({ standing, className }: { standing: Standing; className?: string }) {
   const { tier, rank, move } = standing;
@@ -25,7 +25,7 @@ export function TierMark({ standing, className }: { standing: Standing; classNam
   const hangul = tierHangul(tier);
   return (
     <div className={cx("tier-mark", className)}>
-      <TierShield tier={tier.tier} className="tier-mark__shield" />
+      <TierCrest tier={tier.tier} home />
       <div>
         <div className="tier-mark__name">
           <Hint line={HINTS.tier}>{tierName(tier)}</Hint>
@@ -46,11 +46,11 @@ export function TierMark({ standing, className }: { standing: Standing; classNam
   );
 }
 
-/** A table's tier (spec/08, the Overall table): the small shield and the short name, `Emerald I`. */
+/** A table's tier (spec/08, the Overall table): the 24 crest and the short name, `Emerald I`. */
 export function TierTag({ tier }: { tier: Tier }) {
   return (
     <span className="tier-tag">
-      <TierShield tier={tier.tier} className="tier-tag__shield" />
+      <TierCrest tier={tier.tier} />
       {tierName(tier)}
     </span>
   );

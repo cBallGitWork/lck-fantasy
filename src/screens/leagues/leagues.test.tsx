@@ -161,10 +161,10 @@ describe("Overall in Split 1 (overall.html's layout)", () => {
     expect(out.split("Captains and buffs")[0]).not.toContain("Tier");
   });
 
-  test("the season's table has a Tier column before the team: the small shield in its tier's colour and the short name (spec/08)", () => {
+  test("the season's table has a Tier column before the team: the small crest in its tier's colour and the short name (spec/08)", () => {
     const markup = html(overall({ tab: COMPETITION.seasonTab }));
     expectInOrder(plain(markup), ["Rank", "Tier", "Team · Manager", "Captain", "Challenger", "Unkillable FC", "Emerald I", "Rookie Mistake", "Emerald I", MANAGER.team]);
-    expect(markup).toContain('<span class="tier-tag"><svg class="tier-shield tier-ink--challenger tier-tag__shield"');
+    expect(markup).toContain('<span class="tier-tag"><svg class="tier-crest tier-ink--challenger"');
   });
 
   test("once the deadline has passed: Captains and buffs by tier, Challenger to Iron, a Captain's share as a bar in the tier's colour, no bar for a buff, a dash where none was played", () => {
@@ -172,7 +172,7 @@ describe("Overall in Split 1 (overall.html's layout)", () => {
     expectInOrder(plain(markup), ["Captains and buffs", "Week 3", "Tier", "Top Captain", "Share", "Top buff", "Share", "Challenger", "GEN Chovy", "61%", "Double Captain", "9%", "Iron", "T1 Faker", "58%", "—"]);
     expect(markup).toContain('class="leagues__share-bar tier-ink--challenger"><i style="width:61%">');
     expect(markup.match(/leagues__share-bar/g)).toHaveLength(10);
-    expect(markup).toMatch(/class="table__row--selected"><td[^>]*><span class="tier-tag"><svg class="tier-shield tier-ink--emerald/);
+    expect(markup).toMatch(/class="table__row--selected"><td[^>]*><span class="tier-tag"><svg class="tier-crest tier-ink--emerald/);
   });
 
   test("a tier nobody held keeps its row, with a dash for Captain and buff and no bar (Craig, 28 Nov 2026)", () => {

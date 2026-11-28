@@ -125,6 +125,10 @@ describe("Ranks holds the tier cut-offs (spec/08)", () => {
     expect(tierRows(SPEC_TIER_CUTOFFS).map((r) => r.tier)).toEqual(["challenger", "grandmaster", "master", "diamond", "emerald", "platinum", "gold", "silver", "bronze", "iron"]);
     expectInOrder(out, ["Top % of everyone", "I", "II", "III", "IV", "Challenger", "0.02", "—", "Master", "0.7", "Diamond", "1.5", "2.4", "3.3", "4.4", "Iron", "97", "98", "99", "100"]);
   });
+
+  test("each tier's crest sits beside its name (approved/help/1440-ranks.png)", () => {
+    expectInOrder(page("ranks"), ['<span class="tier-tag"><svg class="tier-crest tier-ink--challenger"', "Challenger</span>", 'class="tier-crest tier-ink--iron"', "Iron</span>"]);
+  });
 });
 
 test("Deadlines lists the split's weeks from the season's data", () => {

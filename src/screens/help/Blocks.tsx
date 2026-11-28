@@ -1,5 +1,5 @@
 import { BUFFS } from "../../fixtures/competition";
-import { cx, DIVISION_NUMERAL, LinkGo, NONE, signed, TIER_WORDS, Time } from "../../parts";
+import { cx, DIVISION_NUMERAL, LinkGo, NONE, signed, TierTag, Time } from "../../parts";
 import { helpGo, PATHS, type Go } from "../../paths";
 import { MarkBadge } from "../../rift";
 import { coachRows, deadlineIn, playerRows, tierRows, type CoachRow, type HelpData } from "./facts";
@@ -114,7 +114,9 @@ function TiersTable({ data }: { data: HelpData }) {
       <tbody>
         {tierRows(data.tiers).map((row) => (
           <tr key={row.tier}>
-            <td>{TIER_WORDS[row.tier].name}</td>
+            <td>
+              <TierTag tier={{ tier: row.tier, division: null }} />
+            </td>
             {DIVISION_NUMERAL.map((n, i) => {
               const top = row.tops[i];
               return (

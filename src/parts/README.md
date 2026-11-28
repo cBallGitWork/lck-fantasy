@@ -61,8 +61,8 @@ What shows a fact: tags, tables, lists, crests, states.
 - `TeamBar.tsx`: a small bar of a team's own kit colour before its code, wherever a list names a team; the first kit colour that shows on the ground (`data/lck/teams.json`).
 - `Kit.tsx`: a team's kit beside its code at a measure, from `data/lck/shirts/<code>.svg`: either side of a fixture's time.
 - `PlayerPhoto.tsx`: a player's media-day portrait credited `Photo: LCK` (`PHOTO_CREDIT`), or his team's crest without one (spec/13).
-- `TierShield.tsx`: Overall's tier shield, filled and outlined, no text on it (spec/08); the page sizes it through its class name.
-- `TierMark.tsx`: a manager's tier, its shield and name, one way on Home, Points, the profile and the Overall table (spec/08).
+- `TierCrest.tsx`: Overall's tier crest, crest.js's winged drawing in its tier's colour, Unranked a grey ring, no text on it (spec/08; `approved/tier-crests/`); 24 wide, or 48 on Home's head.
+- `TierMark.tsx`: a manager's tier, its crest and name, one way on Home, Points, the profile and the Overall table (spec/08).
 - `Led.tsx`: a cheer's or jeer's line on its dotted LED panel, in capitals, drawn as Home's; `big` for the picker's preview; `TruckHire`, the credit under one received; the kinds' words and `Cheer / Jeer`, the key.
 - `Move.tsx`: `PriceMove` (▲ 0.5, a page's class beside it) and `RankMove` (▲ 6,904, or a mid grey `—` when it held), the one rank move on every screen; no CSS of its own, base.css draws them.
 

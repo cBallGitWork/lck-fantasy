@@ -179,16 +179,16 @@
   align-items: center;
   gap: var(--s-2);
 }
-.points__shield {
-  width: var(--s-3);
-  height: var(--s-4);
-  margin-right: var(--s-1);
-  vertical-align: -0.125em;
+/* Overall's crest before its name, sat on the line as the picture. */
+.points__crest {
+  display: inline-block;
+  margin-right: var(--s-2);
+  vertical-align: -0.35em;
 }
 .points__move {
   width: var(--m-col-figure);
 }
-/* Both tier gaps, under Overall's row and past its shield, with no rule between. */
+/* Both tier gaps, under Overall's row and past its crest, with no rule between. */
 .points__side .points__gaps td {
   height: auto;
   padding: 0 0 var(--s-3) calc(var(--s-4) * 2);

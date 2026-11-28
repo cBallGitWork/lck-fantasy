@@ -61,6 +61,12 @@ test("the picture's state holds its head, Rift, Total, bench, the Captain's week
   ]);
 });
 
+test("Overall's row in the Leagues panel opens on its tier's crest, the only crest there (approved/points/)", () => {
+  const out = html(PICTURE);
+  expect(out).toMatch(/<td><svg class="tier-crest tier-ink--emerald points__crest"[^>]*>.*?<\/svg>Overall/);
+  expect(out.match(/class="tier-crest /g)).toHaveLength(1);
+});
+
 test("the picture's state boxes the counted games, greys the dropped one, docks the card and marks Faker chosen", () => {
   const out = html(PICTURE);
   expect(out.match(/rift-card__points num counted/g)).toHaveLength(4);

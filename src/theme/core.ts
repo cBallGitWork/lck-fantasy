@@ -90,7 +90,7 @@ const measure = {
   colFigure: 72,
   colPrice: 80,
   colRole: 112,
-  /** A league table's rank, Overall's Tier (the shield and `Grandmaster`), Captain, and points (the week's, the split's, Total) columns. */
+  /** A league table's rank, Overall's Tier (the crest and `Grandmaster`), Captain, and points (the week's, the split's, Total) columns. */
   colRank: 64,
   colTier: 152,
   colCaptain: 152,
@@ -128,6 +128,9 @@ const measure = {
   cardGameCol: 280,
   seriesCell: 56,
   crestCell: 24,
+  /** Overall's tier crest (plate.md, Colour): 24 wide in a row, 48 on Home's head; 48 by 40, as its drawing. */
+  tierCrest: 24,
+  tierCrestHome: 48,
   cardKey: 120,
   sponsorH: 112,
   sponsorTopW: 120,
@@ -149,17 +152,18 @@ const measure = {
   rowSub: 28,
 } as const;
 
-/** Opacities: the band across a tier shield; an empty slot's shirt outline (front door picture). A
+/** Opacities: an empty slot's shirt outline (front door picture). A
  *  dimmed tile is darkened, never see-through: its brightness and its colour, kept (approved/pick-team/).
  *  The towers, inhibitors and nexus on the Rift, quieter than the tiles. The coin behind Double Captain's icon. */
-const opacity = { tierBand: 0.45, emptyShirt: 0.25, dim: 0.6, dimColour: 0.3, mapMarks: 0.7, buffIconBack: 0.55 } as const;
+const opacity = { emptyShirt: 0.25, dim: 0.6, dimColour: 0.3, mapMarks: 0.7, buffIconBack: 0.55 } as const;
 
 /** A Rift tile's sizes as shares of the Rift's side, so tiles size with it (approved/pick-team/): the
  *  tile, its card, its kit. */
 const share = { tile: 0.15, tileCard: 0.13, shirt: 0.1 } as const;
 
-/** SVG strokes, in the drawing's own units: the plain shirt's edge, a buff icon's line, its coin's edge and the C cut in it, and a fact's mark's line (approved/home/). */
-const stroke = { shirt: 1.6, icon: 1.2, coin: 1.5, cut: 2, fact: 2 } as const;
+/** SVG strokes, in the drawing's own units: the plain shirt's edge, a buff icon's line, its coin's edge and the C cut in it, a fact's mark's line (approved/home/), and a tier crest's Unranked
+ *  ring and the fine rim on its 48 blades (approved/tier-crests/). */
+const stroke = { shirt: 1.6, icon: 1.2, coin: 1.5, cut: 2, fact: 2, ring: 2.6, rim: 0.5 } as const;
 
 /** Frame shapes: a stream's picture, the same on Home and Live; the Rift, square at any width. */
 const ratio = { stream: "16 / 9", rift: "1 / 1" } as const;

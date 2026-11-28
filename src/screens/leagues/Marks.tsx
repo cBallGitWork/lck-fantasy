@@ -1,7 +1,7 @@
 // Leagues' own marks (approved/leagues/render.js): the 20px mark before each league in the list, and
 // the calendar over a table that hasn't started. Drawn for Flol, in `--text`; the name beside each says it.
 import type { ReactNode } from "react";
-import { Crest, Flag, TierShield } from "../../parts";
+import { Crest, Flag, TierCrest } from "../../parts";
 import type { LeagueMark as Mark } from "./types";
 import "./Marks.css";
 
@@ -22,13 +22,13 @@ const Drawn = ({ big = false, children }: { big?: boolean; children: ReactNode }
   </svg>
 );
 
-/** The mark before a league in the list (plate.md, A league's mark): Overall's tier shield, a country's flag, a team's crest, a private league's group. */
+/** The mark before a league in the list (plate.md, A league's mark): Overall's tier crest, a country's flag, a team's crest, a private league's group. */
 export function LeagueMark({ mark }: { mark: Mark }) {
   switch (mark.kind) {
     case "tier":
       return (
         <span className="leagues__mark">
-          <TierShield tier={mark.tier.tier} className="leagues__mark-shield" />
+          <TierCrest tier={mark.tier.tier} className="leagues__mark-crest" />
         </span>
       );
     case "flag":

@@ -2,7 +2,9 @@
 // table, against the competition's percentile cut-offs, as a LoL ranked tier, Iron to Challenger.
 import type { TableRow } from "./tables";
 
-export type TierName = "iron" | "bronze" | "silver" | "gold" | "platinum" | "emerald" | "diamond" | "master" | "grandmaster" | "challenger";
+/** The ten tiers, best first. */
+export const TIER_NAMES = ["challenger", "grandmaster", "master", "diamond", "emerald", "platinum", "gold", "silver", "bronze", "iron"] as const;
+export type TierName = (typeof TIER_NAMES)[number];
 
 /** I is the top division, IV the bottom. Master, Grandmaster and Challenger have none. */
 export type Division = 1 | 2 | 3 | 4;

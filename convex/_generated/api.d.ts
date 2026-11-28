@@ -38,6 +38,7 @@ import type * as gameweeks_starAndFlop from "../gameweeks/starAndFlop.js";
 import type * as leagues_membership from "../leagues/membership.js";
 import type * as leagues_store from "../leagues/store.js";
 import type * as leagues_tables from "../leagues/tables.js";
+import type * as leagues_tierPicksStore from "../leagues/tierPicksStore.js";
 import type * as outbound_email from "../outbound/email.js";
 import type * as outbound_liveFeed from "../outbound/liveFeed.js";
 import type * as scoring_fixtures from "../scoring/fixtures.js";
@@ -96,6 +97,7 @@ declare const fullApi: ApiFromModules<{
   "leagues/membership": typeof leagues_membership;
   "leagues/store": typeof leagues_store;
   "leagues/tables": typeof leagues_tables;
+  "leagues/tierPicksStore": typeof leagues_tierPicksStore;
   "outbound/email": typeof outbound_email;
   "outbound/liveFeed": typeof outbound_liveFeed;
   "scoring/fixtures": typeof scoring_fixtures;

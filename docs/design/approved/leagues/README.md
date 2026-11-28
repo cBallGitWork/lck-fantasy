@@ -23,7 +23,7 @@ One source draws every picture: `leagues.html` and `render.js`, the picture chos
 | `1440-delete.png` | `delete` | Delete confirm |
 | `1440-leave.png` | `leave` | Leave confirm |
 
-The states, drawn 28 Nov 2026. Craig's calls that day: past eight private leagues the list scrolls in place; an error carries a red warning mark; Unranked is an outlined shield with no rank under it.
+The states, drawn 28 Nov 2026. Craig's calls that day: past eight private leagues the list scrolls in place; an error carries a red warning mark; Unranked is the crest's grey ring with no rank under it.
 
 | File | `?v=` | Shows |
 |---|---|---|

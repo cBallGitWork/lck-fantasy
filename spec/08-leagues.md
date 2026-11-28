@@ -143,7 +143,13 @@ As FPL's (Craig, 13 Nov 2026):
   Captain 9%`. Both shares are of every manager in the tier (Craig, 27 Nov 2026). A tier where
   nobody played a buff shows a dash. A manager counts in the tier they held at that gameweek's
   deadline. It follows the gameweek in the Week column and shows only once that deadline has passed,
-  as the Captain column.
+  as the Captain column. Craig, 28 Nov 2026:
+  - Gameweek 1 has no panel, as everyone is Unranked at its deadline. It shows from gameweek 2.
+  - Under Double Captain both Captains count once each for that manager. Example: Gold has 100
+    managers, 10 play Double Captain on Chovy and Faker and 30 others captain Chovy: Chovy 40%,
+    Faker 10%.
+  - Captains tied on share: the most expensive shows, then the first by name.
+  - A tier nobody holds keeps its row, with a dash for its Captain and its buff.
 - A chase tag on the manager's own row shows the points to the rank above (16 pts to 1st), their
   lead over 2nd when 1st (+16 clear), and nothing when level (Craig, 14 Nov 2026). Overall's table
   has none: Points shows the gap to the next tier (Craig, 27 Nov 2026).

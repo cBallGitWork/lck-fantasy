@@ -11,10 +11,10 @@ const PRIVATES = { count: 2, cap: PRIVATE_LEAGUE_CAP };
 describe("your leagues (the side list)", () => {
   const list = (leagues = LEAGUE_LIST, privates = PRIVATES) => html(<LeagueList leagues={leagues} openId="pub-league" privates={privates} onCreate={noop} onJoin={noop} />);
 
-  test("Overall with your tier, `Overall · Emerald I`, then your country and team; each with its mark: the tier's shield, the flag, the crest, the group", () => {
+  test("Overall with your tier, `Overall · Emerald I`, then your country and team; each with its mark: the tier's crest, the flag, the team's crest, the group", () => {
     const markup = list();
     expectInOrder(plain(markup), ["Your leagues", "General", "Overall · Emerald I", "48,211", "of 712,480", "United Kingdom", "T1 supporters", "Private", "Pub League", "2nd", "12 managers", "Flol Discord"]);
-    expectInOrder(markup, ['class="tier-shield tier-ink--emerald', 'class="flag', "T1 crest", 'class="leagues__mark"', "Pub League"]);
+    expectInOrder(markup, ['class="tier-crest tier-ink--emerald leagues__mark-crest','class="flag', "T1 crest", 'class="leagues__mark"', "Pub League"]);
   });
 
   test("a new league, its maker alone, reads 1 manager", () => {
@@ -41,10 +41,10 @@ describe("your leagues (the side list)", () => {
     expect(plain(list(LEAGUE_LIST.filter((l) => l.kind === "general")))).toContain("None yet");
   });
 
-  test("unranked.html: Overall's shield outlined and `Overall · Unranked`, with no rank in any league (spec/08)", () => {
+  test("unranked.html: Overall's grey ring and `Overall · Unranked`, with no rank in any league (spec/08)", () => {
     const markup = list(UNRANKED.list);
     expect(plain(markup)).toContain("Overall · Unranked");
-    expect(markup).toContain('class="tier-shield tier-shield--unranked');
+    expect(markup).toContain('class="tier-crest tier-crest--unranked');
     expect(plain(markup)).not.toMatch(/48,211|of 712,480|2nd|14th/);
   });
 });

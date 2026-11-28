@@ -24,7 +24,7 @@ export interface CompetitionTabs {
 /** The chase tag on your own row: points to the rank above, or the lead when 1st (`chaseTag`). */
 export type ChaseTag = { kind: "chasing"; points: number; rank: number } | { kind: "clear"; points: number };
 
-/** The 20px mark before a league in the list (plate.md, A league's mark): Overall's tier shield, a country's flag, a team's crest, a private league's group. */
+/** The 20px mark before a league in the list (plate.md, A league's mark): Overall's tier crest, a country's flag, a team's crest, a private league's group. */
 export type LeagueMark = { kind: "tier"; tier: Tier } | { kind: "flag"; country: string } | { kind: "crest"; team: string } | { kind: "group" };
 
 /** A league in the list: your rank in it, how it moved, and how many managers it holds. */

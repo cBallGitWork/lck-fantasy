@@ -1,4 +1,4 @@
-import { BuffIcon, cx, NONE, Panel, pct, RowPlayer, Table, tierInk, tierName, TierShield, type Column } from "../../parts";
+import { BuffIcon, cx, NONE, Panel, pct, RowPlayer, Table, tierInk, TierTag, type Column } from "../../parts";
 import type { TierPick } from "./types";
 import { weekHead, WORDS } from "./words";
 
@@ -23,12 +23,7 @@ const COLUMNS: Column<TierPick>[] = [
     key: "tier",
     head: WORDS.tier,
     width: "colTier",
-    cell: (p) => (
-      <span className="tier-tag">
-        <TierShield tier={p.tier} className="tier-tag__shield" />
-        {tierName({ tier: p.tier, division: null })}
-      </span>
-    ),
+    cell: (p) => <TierTag tier={{ tier: p.tier, division: null }} />,
   },
   { key: "captain", head: WORDS.topCaptain, width: "colCaptain", cell: (p) => <RowPlayer team={p.captain.team} name={p.captain.name} /> },
   {

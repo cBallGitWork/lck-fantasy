@@ -13,8 +13,9 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.leagues__mark-shield {
-  width: var(--s-4);
+/* Overall's 24 crest overhangs the 20 box by 2 a side, as the picture. */
+.leagues__mark-crest {
+  margin: 0 calc(var(--s-1) / -2);
 }
 .leagues__mark-flag {
   width: var(--m-mark);

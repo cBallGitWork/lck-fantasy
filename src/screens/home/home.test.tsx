@@ -149,10 +149,10 @@ describe("nothing live (1440-idle.png)", () => {
     expectInOrder(page(tied), ["Star", "GEN Kiin", "15", "8%", "Star", "T1 Doran", "15", "8%", "Flop", "HLE Delight"]);
   });
 
-  test("before Week 1 is final: the outlined shield and Unranked, no rank line (spec/08)", () => {
+  test("before Week 1 is final: the grey ring and Unranked, no rank line (spec/08)", () => {
     const unranked = { ...HOME_IDLE, overall: { tier: { tier: "unranked" as const }, rank: null, move: null } };
     const markup = html(<Home data={unranked} />);
-    expect(markup).toContain('<svg class="tier-shield tier-shield--unranked tier-mark__shield"');
+    expect(markup).toContain('<svg class="tier-crest tier-crest--unranked" style="width:var(--m-tier-crest-home)"');
     expect(markup).not.toContain("tier-mark__rank");
     expectInOrder(page(unranked), ["Baron Steal FC", "바론 스틸 FC", "Unranked", "Badge"]);
   });

@@ -1,7 +1,9 @@
 // @vitest-environment node
-import { expect, test } from "vitest";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import { describe, expect, test } from "vitest";
 import { html } from "../testing/render";
-import { captainHint, Columns, Hint, HINTS, Led, SectionHead, SeriesStrip, tierHangul, TierMark, tierName, TierShield, TierTag, WeekArrow } from ".";
+import { captainHint, Columns, Hint, HINTS, Led, SectionHead, SeriesStrip, TierCrest, tierHangul, TierMark, tierName, TierTag, WeekArrow } from ".";
 
 test("a week arrow is a key: it links, steps, or sits off as a disabled key", () => {
   expect(html(<WeekArrow label="Previous week" go={{ to: "/points" }}>‹</WeekArrow>)).toMatch(/<a[^>]*class="week-arrow"[^>]*aria-label="Previous week"[^>]*>‹<\/a>/);
@@ -46,13 +48,41 @@ test("a series strip holds the last series with points, the rule, then the next 
   expect(out).toContain('<span class="series-strip__next num">v GEN</span>');
 });
 
-test("the tier shield draws its own body and band in its tier's colour, sized by the page's class, and no text", () => {
-  const out = html(<TierShield tier="emerald" className="home__shield" />);
-  expect(out).toContain('<svg class="tier-shield tier-ink--emerald home__shield" viewBox="0 0 40 46" aria-hidden="true">');
-  expect(html(<TierShield tier="unranked" className="home__shield" />)).toContain('<svg class="tier-shield tier-shield--unranked home__shield"');
-  expect(out).toContain('class="tier-shield__body"');
-  expect(out).toContain('<path class="tier-shield__band" d="M5 15 H35"></path>');
-  expect(out).not.toContain("<text");
+/** Every path a drawing holds, each number to one decimal, so the part and crest.js compare shape for shape. */
+const shapes = (svg: string) => [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]!.replace(/-?\d*\.?\d+/g, (n) => String(Math.round(Number(n) * 10) / 10)));
+
+describe("the tier crest (approved/tier-crests/)", () => {
+  const TIERS = ["iron", "bronze", "silver", "gold", "platinum", "emerald", "diamond", "master", "grandmaster", "challenger"] as const;
+
+  test("each tier is crest.js's drawing, shape for shape, in its tier's colour, with no text", () => {
+    const approved: { tierCrest?: (tier: string, width: number) => string } = {};
+    runInNewContext(readFileSync(new URL("../../docs/design/approved/tier-crests/crest.js", import.meta.url), "utf8"), approved);
+    for (const tier of TIERS) {
+      const out = html(<TierCrest tier={tier} />);
+      expect(out).toMatch(new RegExp(`^<svg class="tier-crest tier-ink--${tier}" style="width:var\\(--m-tier-crest\\)" viewBox="0 0 48 40" aria-hidden="true">`));
+      expect(shapes(out)).toEqual(shapes(approved.tierCrest!(tier.charAt(0).toUpperCase() + tier.slice(1), 24)));
+      expect(out).not.toContain("<text");
+    }
+  });
+
+  test("its blades multiply from Iron's one a side to Challenger's four", () => {
+    const blades = (tier: (typeof TIERS)[number]) => (html(<TierCrest tier={tier} />).match(/fill="url\(/g) ?? []).length / 2;
+    expect(TIERS.map(blades)).toEqual([1, 1, 2, 2, 2, 3, 3, 3, 4, 4]);
+  });
+
+  test("Challenger's gem and crown are gold, and no other tier's", () => {
+    expect(html(<TierCrest tier="challenger" />).match(/class="tier-crest__gold"/g)).toHaveLength(5);
+    expect(html(<TierCrest tier="grandmaster" />)).not.toContain("tier-crest__gold");
+  });
+
+  test("Unranked is the grey ring and its gem; 48 on Home, with a rim", () => {
+    const ring = html(<TierCrest tier="unranked" />);
+    expect(ring).toMatch(/^<svg class="tier-crest tier-crest--unranked" [^>]*><circle class="tier-crest__ring" cx="24" cy="21" r="12"><\/circle><path d="M24 12 29 20 24 31 19 20z"><\/path><\/svg>$/);
+    const home = html(<TierCrest tier="emerald" home />);
+    expect(home).toContain('style="width:var(--m-tier-crest-home)"');
+    expect(home).toContain("tier-crest__rim");
+    expect(html(<TierCrest tier="emerald" />)).not.toContain("tier-crest__rim");
+  });
 });
 
 test("a tier's short name and hangul: divisions I to IV, none for Master to Challenger, Unranked with no hangul (spec/08)", () => {
@@ -65,14 +95,14 @@ test("a tier's short name and hangul: divisions I to IV, none for Master to Chal
   expect(tierHangul({ tier: "unranked" })).toBeNull();
 });
 
-test("the tier mark: shield, tier and hangul, the rank and move beneath; Unranked outlined, with no rank", () => {
+test("the tier mark: the 48 crest, tier and hangul, the rank and move beneath; Unranked the ring, with no rank", () => {
   const ranked = html(<TierMark standing={{ tier: { tier: "diamond", division: 4 }, rank: 31_349, move: -12 }} />);
-  expect(ranked).toContain('<svg class="tier-shield tier-ink--diamond tier-mark__shield"');
+  expect(ranked).toContain('<svg class="tier-crest tier-ink--diamond" style="width:var(--m-tier-crest-home)"');
   expect(ranked).toMatch(/Diamond IV.*다이아몬드 4.*31,349.*aria-label="down 12"/);
   const unranked = html(<TierMark standing={{ tier: { tier: "unranked" }, rank: null, move: null }} />);
-  expect(unranked).toContain('<svg class="tier-shield tier-shield--unranked tier-mark__shield"');
+  expect(unranked).toContain('<svg class="tier-crest tier-crest--unranked"');
   expect(unranked).not.toContain("tier-mark__rank");
-  expect(html(<TierTag tier={{ tier: "master", division: null }} />)).toMatch(/^<span class="tier-tag"><svg class="tier-shield tier-ink--master tier-tag__shield".*<\/svg>Master<\/span>$/);
+  expect(html(<TierTag tier={{ tier: "master", division: null }} />)).toMatch(/^<span class="tier-tag"><svg class="tier-crest tier-ink--master" style="width:var\(--m-tier-crest\)".*<\/svg>Master<\/span>$/);
 });
 
 test("the LED panel is one part, its line as given; big for the picker's preview", () => {

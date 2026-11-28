@@ -20,6 +20,9 @@ const rows = (out: string, n: number) =>
 /** Whether the name's row carries your-player dot. */
 const dotted = (out: string, name: string) => ((out.split(`>${name}</b>`)[1] ?? "").split("</tr>")[0] ?? "").includes("me-dot");
 
+/** The line under the scorebug, as text. */
+const metaLine = (out: string) => plain((out.split('class="series__meta"')[1] ?? "").split("</div>")[0]!);
+
 describe("final, 2–0 (1440.png)", () => {
   const view = <SeriesFinal series={SERIES_VIEWS.final.series} account={account} />;
   const out = html(view);
@@ -52,6 +55,12 @@ describe("final, 2–0 (1440.png)", () => {
       "Series",
     ]);
     expect(words).not.toContain("Watch");
+  });
+
+  test("sets You beside Average at the line's right, with no worked difference (spec/12, Series page)", () => {
+    // You: Faker 10, kkOma 8 and Siwoo 4, the dotted totals on the page, as 1440-stats.png.
+    expect(metaLine(out)).toMatch(/10:30amYou 22 · Average 14$/);
+    expect(words).not.toMatch(/[+−]6\b/);
   });
 
   test("names each team once and gives each game's length and VOD once", () => {
@@ -97,6 +106,18 @@ describe("final, 2–1 (1440-21.png)", () => {
     expectInOrder(text(view), ["GEN", "Gen.G · 5–1", "2–1", "4–2 · Hanwha Life", "HLE", "Final", "8:00am", "GEN", "G1 W · 29:05", "G2 L · 34:48", "G3 W · 26:31", "HLE", "G1 L", "G2 W", "G3 L"]);
   });
 
+  test("sets You beside Average (1440-21.png)", () => {
+    // Canyon 7, Ruler 7, Zeus 7 and Delight 4.
+    expect(metaLine(out)).toMatch(/You 25 · Average 19$/);
+  });
+
+  test("signed out or with no team, Average alone (Craig, 28 Nov 2026)", () => {
+    const series = { ...SERIES_VIEWS.final21.series, line: { you: null, average: 19 } };
+    const line = metaLine(html(<SeriesFinal series={series} account={null} />));
+    expect(line).toMatch(/8:00amAverage 19$/);
+    expect(line).not.toContain(WORDS.you);
+  });
+
   test("greys and unboxes a dropped game", () => {
     const kiin = (out.split("Kiin")[1] ?? "").split("</tr>")[0]!;
     expect(kiin).toMatch(/<td class="series__dropped">.*Jax.*>-1<\/span>/);
@@ -125,6 +146,10 @@ describe("live (1440-live.png)", () => {
     expect(out).toContain('href="/live"');
     expect(out.match(/tag--live/g)).toHaveLength(1);
     expect(text(view).match(/14:20/g)).toHaveLength(1);
+  });
+
+  test("sets You beside Average while live, under the Not final tag (1440-live.png)", () => {
+    expect(metaLine(out)).toMatch(/^>LiveNot final.*Watch ›You 10 · Average 6$/);
   });
 
   test("drops neither team's code while live, and adds no series result", () => {

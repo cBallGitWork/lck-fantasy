@@ -7,6 +7,7 @@ import { ROSTERS, hangulOf } from "../../fixtures/rosters";
 import { seriesById } from "../../fixtures/series";
 import { recordOf } from "../../fixtures/standings";
 import { bestOf } from "../../parts";
+import { sum } from "../../parts/util/sum";
 import { ROLE_KEYS, type RoleKey } from "../../rift";
 import type { CoachCell, GameCell, NextSeries, PlayedSeries, PlayerLine, Roster, SeriesView, SeriesWhen } from "./types";
 
@@ -58,11 +59,21 @@ function squadCoachGames(name: string, seriesId: string, final: boolean): CoachC
   return weekGamesOf(name, seriesId, final).map((d, i) => c([...d.lines], played.games[i] ?? 0, counted.has(i)));
 }
 
+/**
+ * A played series with its line: You as the picture adds it up from the page, your players' and
+ * your coach's series totals (Baron Steal FC's bench, KT's, plays in none of these), and the
+ * picture's made-up Average.
+ */
+function withLine(series: Omit<PlayedSeries, "line">, average: number): PlayedSeries {
+  const mine = [series.home, series.away].flatMap((team) => [...team.players, team.coach]).filter((one) => one.mine);
+  return { ...series, line: { you: sum(mine.map((one) => one.total)), average } };
+}
+
 const { firstTower, drakes, baron } = LINE;
 const TOWER_DRAKES_BARON = [firstTower, drakes, baron];
 
 /** T1 v DK, Week 3, Saturday: T1 2–0, final, as the LCK hub's Results show it. */
-const T1_DK_FINAL: PlayedSeries = {
+const T1_DK_FINAL = withLine({
   id: LIVE_SERIES_ID,
   when: when(WEEK3_SERIES_FINAL, LIVE_SERIES_ID, 3),
   games: [
@@ -91,10 +102,10 @@ const T1_DK_FINAL: PlayedSeries = {
     ],
     coach: { ...person("cvMax"), games: [c([], 0), c([], 0)], total: -1, result: -1 },
   },
-};
+}, 14);
 
 /** GEN v HLE, Week 3, Saturday: GEN 2–1, final. Zeka sat out game 3; Kael, a sub, played it. */
-const GEN_HLE_FINAL: PlayedSeries = {
+const GEN_HLE_FINAL = withLine({
   id: "w3-sat-1",
   when: when(WEEK3_SERIES_FINAL, "w3-sat-1", 3),
   games: [
@@ -125,10 +136,10 @@ const GEN_HLE_FINAL: PlayedSeries = {
     ],
     coach: { ...person("Homme"), games: [c([], 0, false), c(TOWER_DRAKES_BARON, 3), c([drakes], 1)], total: 3, result: -1 },
   },
-};
+}, 19);
 
 /** T1 v DK at the Points picture's moment: T1 1–0, game 2 at 14:20. Records are before the series. */
-const T1_DK_LIVE: PlayedSeries = {
+const T1_DK_LIVE = withLine({
   id: T1_DK_FINAL.id,
   when: T1_DK_FINAL.when,
   games: [T1_DK_FINAL.games[0]!, { clock: "14:20" }],
@@ -154,7 +165,7 @@ const T1_DK_LIVE: PlayedSeries = {
     ],
     coach: { ...person("cvMax"), games: [c([], 0), c([], 0)], total: 0 },
   },
-};
+}, 6);
 
 /** A team's roster before a series: its five in role order, then its coach, from the shared rosters. */
 function roster(code: TeamCode, record: string): Roster {

@@ -3,8 +3,9 @@ import { cx, FinalTag, GoLink, LinkGo, LiveTag, NotFinalTag, PageFrame, score, T
 import { PATHS } from "../../paths";
 import "./series.css";
 import { gameWon, RosterList, TeamGrid } from "./TeamGrid";
+import type { SeriesLine } from "../../../convex/gameweeks/seriesLine";
 import type { NextSeries, PlayedSeries, SeriesView, SeriesWhen, Side } from "./types";
-import { weekLine, WORDS } from "./words";
+import { dot, weekLine, WORDS } from "./words";
 
 function Frame({ account, children }: { account: string | null; children: ReactNode }) {
   return (
@@ -37,14 +38,33 @@ function Scorebug({ home, away, middle, loser }: { home: Side; away: Side; middl
 
 const whenLine = (w: SeriesWhen) => `${weekLine(w.competition, w.week)} · ${w.day} ${w.date}`;
 
-/** The line under the scorebug: its tags and words, the time, then Watch › while live or before. */
-function Meta({ when, watch, children }: { when: SeriesWhen; watch: boolean; children: ReactNode }) {
+/** The line under the scorebug: its tags and words, the time, then Watch › while live or before,
+ *  and `end` at the right. */
+function Meta({ when, watch, end, children }: { when: SeriesWhen; watch: boolean; end?: ReactNode; children: ReactNode }) {
   return (
     <div className="series__meta">
       {children}
       <Time local={when.local} />
       {watch && <LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>}
+      {end}
     </div>
+  );
+}
+
+/** `You 31 · Average 24`: no worked difference; signed out or with no team, `Average 24` alone. */
+function YouAverage({ line }: { line: SeriesLine }) {
+  return (
+    <span className="series__versus">
+      {line.you !== null && (
+        <>
+          <span className="series__you">
+            {WORDS.you} <b className="num">{line.you}</b>
+          </span>
+          <i>{dot}</i>
+        </>
+      )}
+      {WORDS.average} <b className="num">{line.average}</b>
+    </span>
   );
 }
 
@@ -56,7 +76,7 @@ function Played({ series, live, account }: { series: PlayedSeries; live: boolean
   return (
     <Frame account={account}>
       <Scorebug home={home} away={away} middle={score([h, a])} loser={loser} />
-      <Meta when={when} watch={live}>
+      <Meta when={when} watch={live} end={<YouAverage line={series.line} />}>
         {live ? (
           <>
             <span className="series__tags">

@@ -1,6 +1,8 @@
 // What the Series page is fed (docs/design/approved/series/). The fixture feeds it until the
-// backend does: series and lines (#36), best 2 and coach lines (#30), live points (#34).
+// backend does: series and lines (#36), best 2 and coach lines (#30), live points (#34), and You
+// and Average (#484).
 
+import type { SeriesLine } from "../../../convex/gameweeks/seriesLine";
 import type { RoleKey } from "../../rift";
 
 /** When and what the series is: `Bo3 · Split 1 Week 3 · Sat 16 Jan`, then the time. */
@@ -73,13 +75,15 @@ export interface TeamSheet extends Side {
 /** A game played (its winner, length and VOD), or the one being played (its clock). */
 export type Game = { winner: string; length: string; vod: string } | { clock: string };
 
-/** A series under way or over: the games, and both teams' grids. */
+/** A series under way or over: the games, both teams' grids, and your points beside the average
+ *  manager's (convex/gameweeks/seriesLine.ts). */
 export interface PlayedSeries {
   id: string;
   when: SeriesWhen;
   games: Game[];
   home: TeamSheet;
   away: TeamSheet;
+  line: SeriesLine;
 }
 
 export interface Roster extends Side {

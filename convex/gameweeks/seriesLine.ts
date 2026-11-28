@@ -1,0 +1,52 @@
+// The Series page's line, `You 31 · Average 24` (spec/12-pages.md, Series page; Craig, 27 and 28
+// Nov 2026, #484): your points from one series beside the average manager's.
+import { sum } from "../../src/parts/util/sum";
+import { autoSubs } from "../squads/autoSubs";
+import { pickKey, type Pick, type Squad } from "../squads/squad";
+
+/** A manager's gameweek, as the line reads it. */
+export interface SeriesManager {
+  squad: Squad;
+  /** The first gameweek his team scores (spec/09, Joining late). */
+  firstGameweek: number;
+  /** Bench Boost is played this gameweek: the bench's points count too. */
+  benchBoost: boolean;
+  /** Each pick who played at least one game this gameweek, by `pickKey`: read once the subs are made. */
+  played: ReadonlySet<string>;
+}
+
+/** `you` is null for someone signed out or with no team: the line shows the Average alone. */
+export interface SeriesLine {
+  you: number | null;
+  average: number;
+}
+
+/** His points from the series: each pick who scores for him, with no multiplier, neither a Captain's
+ *  nor a buff's, so it adds up from the page. Under Bench Boost the bench scores too; otherwise a sub
+ *  counts once the gameweek's subs are made, at its end. `points` is each pick's points from this
+ *  series by `pickKey`, provisional while it is live; one with none scores 0. */
+export function seriesYou(manager: SeriesManager, points: ReadonlyMap<string, number>, subsMade: boolean): number {
+  const { squad } = manager;
+  const scoring: Pick[] = manager.benchBoost
+    ? [...squad.starters.map((one) => one.pick), ...squad.bench]
+    : (subsMade ? autoSubs(squad, manager.played).lineup : squad.starters).map((one) => one.pick);
+  return sum(scoring.map((pick) => points.get(pickKey(pick)) ?? 0));
+}
+
+/** The line for `mine` (null with no team), the average over every manager whose team scores in
+ *  `gameweek`, 0 for one with nobody in the series; a late joiner yet to score is left out. The
+ *  average rounds down: 14.6 is 14. With nobody scoring it is 0. */
+export function seriesLine(
+  mine: SeriesManager | null,
+  managers: readonly SeriesManager[],
+  gameweek: number,
+  points: ReadonlyMap<string, number>,
+  subsMade: boolean,
+): SeriesLine {
+  const scoring = managers.filter((manager) => manager.firstGameweek <= gameweek);
+  const total = sum(scoring.map((manager) => seriesYou(manager, points, subsMade)));
+  return {
+    you: mine === null ? null : seriesYou(mine, points, subsMade),
+    average: scoring.length === 0 ? 0 : Math.floor(total / scoring.length) + 0,
+  };
+}

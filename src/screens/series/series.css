@@ -54,6 +54,29 @@
 .series__meta a {
   font-weight: var(--w-semi);
 }
+/* You and Average at the meta row's right; You the larger figure (1440-live.png). */
+.series__versus {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin-left: auto;
+}
+.series__versus b {
+  font-size: var(--size-head);
+  font-weight: var(--w-semi);
+  color: var(--text);
+}
+.series__versus i {
+  font-style: normal;
+}
+.series__you {
+  color: var(--text);
+  font-weight: var(--w-semi);
+}
+.series__you b {
+  font-size: var(--size-title);
+  font-weight: var(--w-bold);
+}
 .series__tags {
   display: flex;
   gap: var(--s-2);

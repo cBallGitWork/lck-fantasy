@@ -3,6 +3,8 @@ import { v } from "convex/values";
 import { ALERT_KINDS } from "./admin/alertKinds";
 import { TEST_MANAGER_STYLES } from "./admin/testManagers";
 import { liveReading } from "./feeds/liveFeed";
+import { TIER_NAMES } from "./leagues/tiers";
+import { BUFF_EFFECTS } from "./squads/buffs";
 import { PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
 import { literals, seasonSettings, split, stage } from "./world/seasonSettings";
 
@@ -41,6 +43,20 @@ const teamLine = v.object({
   barons: v.number(),
   elders: v.number(),
   raw: rawRow,
+});
+
+const tierName = literals(TIER_NAMES);
+
+/** The tier an entry held at a deadline: Unranked until gameweek 1 is final (spec/08). */
+const deadlineTier = v.union(tierName, v.literal("unranked"));
+
+/** A tier's row on Overall's panel (`TierPicksRow`): its top Captain as a price row names him, and its
+ *  top buff with its effect for the icon; null where nobody in the tier picked one. Shares in whole per cent. */
+const tierPicksRow = v.object({
+  tier: tierName,
+  managers: v.number(),
+  captain: v.union(v.object({ ...pricedPick, share: v.number() }), v.null()),
+  buff: v.union(v.object({ name: v.string(), effect: literals(BUFF_EFFECTS), share: v.number() }), v.null()),
 });
 
 export default defineSchema({
@@ -203,6 +219,9 @@ export default defineSchema({
     /** In won: the price it was bought at. */
     buyPrice: v.number(),
   }).index("by_entry", ["entry", "gameweek"]),
+  /** A buff an entry played in a gameweek (docs/data-model.md, `buffPlays`): its name, one of its
+   *  season's `settings.buffs`. */
+  buffPlays: defineTable({ entry: v.id("entries"), gameweek: v.number(), buff: v.string() }).index("by_entry", ["entry", "gameweek"]),
 
   // Leagues (convex/leagues): each belongs to one season, so to one region. Overall, country and team
   // leagues exist once each per season (spec/08; spec/16).
@@ -231,6 +250,14 @@ export default defineSchema({
     .index("by_entry", ["entry"]),
   /** Managers a private league's maker removed: they can't rejoin it (spec/08). */
   leagueRemovals: defineTable({ league: v.id("leagues"), entry: v.id("entries") }).index("by_league", ["league", "entry"]),
+  /** The tier each entry held at a gameweek's deadline, kept as it was when the tier later moves (spec/08). */
+  deadlineTiers: defineTable({ season: v.id("seasons"), gameweek: v.number(), entry: v.id("entries"), tier: deadlineTier }).index("by_gameweek", [
+    "season",
+    "gameweek",
+    "entry",
+  ]),
+  /** Overall's Captains and buffs by tier for a gameweek, counted once at its deadline (spec/08; convex/leagues/tierPicks.ts). */
+  tierPicks: defineTable({ season: v.id("seasons"), gameweek: v.number(), rows: v.array(tierPicksRow) }).index("by_gameweek", ["season", "gameweek"]),
 
   // The sim (convex/admin/clock.ts): its one stored moment, which Next day and Play to end move (spec/10).
   simClock: defineTable({ now: v.number() }),

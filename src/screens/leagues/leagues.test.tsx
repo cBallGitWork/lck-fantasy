@@ -175,6 +175,14 @@ describe("Overall in Split 1 (overall.html's layout)", () => {
     expect(markup).toMatch(/class="table__row--selected"><td[^>]*><span class="tier-tag"><svg class="tier-shield tier-ink--emerald/);
   });
 
+  test("a tier nobody held keeps its row, with a dash for Captain and buff and no bar (Craig, 28 Nov 2026)", () => {
+    const empty = { ...league, tierPicks: league.tierPicks.map((p) => (p.tier === "challenger" ? { ...p, captain: null, buff: null } : p)) };
+    const markup = html(overall({}, empty));
+    expectInOrder(plain(markup), ["Top buff", "Share", "Challenger", "—", "—", "Grandmaster", "GEN Chovy", "54%"]);
+    expect(markup).not.toContain("tier-ink--challenger\"><i");
+    expect(markup.match(/leagues__share-bar/g)).toHaveLength(9);
+  });
+
   test("before the deadline: no Week or Captain column, not a column of dashes, and no tier panel (spec/08)", () => {
     const before = overallOf(BEFORE_DEADLINE.views.overall);
     const markup = plain(html(overall({}, before)));

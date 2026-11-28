@@ -211,8 +211,7 @@ const TIER_PICKS: TierPick[] = (
   ] satisfies PickLine[]
 ).map(([tier, captain, captainShare, buff, buffShare]) => ({
   tier,
-  captain: { team: teamOf(captain), name: captain },
-  captainShare,
+  captain: { player: { team: teamOf(captain), name: captain }, share: captainShare },
   buff: buff && { name: buff, effect: BUFF[buff], share: buffShare },
   mine: MY_OVERALL.tier.tier === tier,
 }));

@@ -5,7 +5,7 @@
 import { expect, test } from "vitest";
 import { expectInOrder, html, text } from "../../testing/render";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM, type PickPlayer } from "./fixtures";
-import { changeCount, pickNews, pickReducer, type PickAction, type PickState } from "./model";
+import { changeCount, landingOf, pickNews, pickReducer, type PickAction, type PickState } from "./model";
 import { PickTeamView } from "./PickTeam";
 
 const playerOf = (id: string) => PICK_TEAM_DATA.players[id] as PickPlayer;
@@ -31,6 +31,11 @@ test("playing Double Captain puts the second C at once on the priciest starter w
   expect(text(view(PLAYED))).toContain("BotCGEN Rulerv BRO, T1");
   // Save is never blocked for it.
   expect(html(view(PLAYED))).not.toMatch(/main-action__key[^"]*"[^>]*disabled/);
+});
+
+test("two starters at the same price: the second C lands on the first in the broadcast's order", () => {
+  const level = (id: string) => (id === "zeus" || id === "ruler" ? 16 : playerOf(id).priceM);
+  expect(landingOf(SAVED_TEAM, level)).toBe("zeus");
 });
 
 test("while it is on, every other starter's card shows Make 2nd Captain; the Captain's, the bench's and the coach's don't", () => {

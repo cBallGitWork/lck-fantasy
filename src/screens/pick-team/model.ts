@@ -3,7 +3,7 @@
 // only the draft; Save makes the draft the saved team, Reset drops it.
 
 import { SAVED_NEWS } from "../../parts";
-import { isBench, markNews, type PersonRole, type SquadSlot } from "../../rift";
+import { isBench, LINEUP_ORDER, markNews, type PersonRole, type SquadSlot } from "../../rift";
 import type { BuffEffect } from "../../../convex/squads/buffs";
 import { secondCaptainNews } from "./words";
 
@@ -80,12 +80,12 @@ const isMarkable = (team: PickTeam, id: string) => {
   return slot !== undefined && !isBench(slot) && slot !== "coach";
 };
 
-/** The starters who can take the second C: those who can be Captain, bar the Captain. */
-const secondCandidates = (team: PickTeam) => Object.values(team.slots).filter((id) => isMarkable(team, id) && id !== team.captain);
+/** The starters who can take the second C, in the broadcast's order: those who can be Captain, bar the Captain. */
+const secondCandidates = (team: PickTeam) => LINEUP_ORDER.map((slot) => team.slots[slot]).filter((id) => isMarkable(team, id) && id !== team.captain);
 
 /**
  * Where Double Captain puts the second C when it is played: the priciest starter who isn't Captain
- * (spec/04). Two at the same price: the first in the slots' order.
+ * (spec/04). Two at the same price: the first in the broadcast's order, top to Flex.
  */
 export function landingOf(team: PickTeam, priceOf: (id: string) => number): string | undefined {
   return secondCandidates(team).reduce<string | undefined>((best, id) => (best === undefined || priceOf(id) > priceOf(best) ? id : best), undefined);

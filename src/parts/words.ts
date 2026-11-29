@@ -1,8 +1,8 @@
 // The shared parts' words, named once. Every word a player reads in a part lives here; a figure's
 // format (`2–1`, `Bo3`, `G2`) stays in text/figures.ts.
 
+import type { Tier, TierName } from "../../convex/leagues/tiers";
 import { PRODUCT } from "../paths";
-import { REGION } from "../region";
 
 export const WORDS = {
   /** The page frame's first link, unseen until focused. */
@@ -13,14 +13,13 @@ export const WORDS = {
   sponsor: "Sponsor",
   /** The deadline's word, before its time. */
   deadline: "Deadline",
-  /** After a time in the league's zone, as its data names it (`KST`). */
-  zone: REGION.timeZoneLabel,
   /** A loading state's name for a screen reader. */
   loading: "Loading",
   /** An error state's way to try again. */
   tryAgain: "Try again ›",
-  /** A buff card's key. */
+  /** A buff card's keys: Play, and Cancel while it is on this week. */
   play: "Play",
+  cancel: "Cancel",
   /** A table's ›'s column, for a screen reader. */
   open: "Open",
   /** The week arrows, for a screen reader. */
@@ -50,10 +49,6 @@ export const BACK = "Back";
 
 /** A times column's head. */
 export const YOUR_TIME = "Your time";
-
-/** The note under times drawn yours first, then the league's. */
-export const TIME_NOTE = `your time · ${REGION.timeZoneLabel}`;
-
 /** The credit on every player photo (spec/13, Shirts and crests). */
 export const PHOTO_CREDIT = "Photo: LCK";
 
@@ -76,6 +71,15 @@ export const moveWords = (up: boolean, figure: string) => `${up ? "up" : "down"}
 /** A buff card's Play, for a screen reader: `Play Bench Boost`. */
 export const playBuff = (buff: string) => `${WORDS.play} ${buff}`;
 
+/** A buff card's Cancel, for a screen reader: `Cancel Bench Boost`. */
+export const cancelBuff = (buff: string) => `${WORDS.cancel} ${buff}`;
+
+/** A buff's state under its name (plate.md, A buff); one played earlier says its week. Never a count. */
+export const BUFF_STATE = { available: "Available", on: "On this week", unavailable: "Unavailable" } as const;
+
+/** `Played Week 3`. */
+export const playedWeek = (week: number) => `Played Week ${week}`;
+
 /** A table row's ›, for a screen reader: `Open Faker`. */
 export const openRow = (name: string) => `${WORDS.open} ${name}`;
 
@@ -95,3 +99,37 @@ export const CHEERS_RECEIVED = "Cheers and jeers";
 
 /** The only place a screen says Truck (plate.md, One name per thing): the credit's words. */
 export const TRUCK_HIRE = "Truck hire by";
+
+/** Each Overall tier's name and hangul, as the LoL client says them (spec/08, Overall tiers). */
+export const TIER_WORDS: Record<TierName, { name: string; hangul: string }> = {
+  iron: { name: "Iron", hangul: "아이언" },
+  bronze: { name: "Bronze", hangul: "브론즈" },
+  silver: { name: "Silver", hangul: "실버" },
+  gold: { name: "Gold", hangul: "골드" },
+  platinum: { name: "Platinum", hangul: "플래티넘" },
+  emerald: { name: "Emerald", hangul: "에메랄드" },
+  diamond: { name: "Diamond", hangul: "다이아몬드" },
+  master: { name: "Master", hangul: "마스터" },
+  grandmaster: { name: "Grandmaster", hangul: "그랜드마스터" },
+  challenger: { name: "Challenger", hangul: "챌린저" },
+};
+
+/** Everyone's tier until gameweek 1 is final (spec/08). */
+export const UNRANKED = "Unranked";
+
+/** A division's numeral: I the best. */
+export const DIVISION_NUMERAL = ["I", "II", "III", "IV"] as const;
+
+/** A tier's short name: `Emerald I`, `Master`, `Unranked`. */
+export function tierName(tier: Tier): string {
+  if (tier.tier === "unranked") return UNRANKED;
+  const { name } = TIER_WORDS[tier.tier];
+  return tier.division === null ? name : `${name} ${DIVISION_NUMERAL[tier.division - 1]}`;
+}
+
+/** A tier's hangul, its division a figure as the Korean client has it: `에메랄드 1`; none for Unranked. */
+export function tierHangul(tier: Tier): string | null {
+  if (tier.tier === "unranked") return null;
+  const { hangul } = TIER_WORDS[tier.tier];
+  return tier.division === null ? hangul : `${hangul} ${tier.division}`;
+}

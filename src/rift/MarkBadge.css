@@ -1,4 +1,4 @@
-/* The Captain's C (MarkBadge.tsx): round and filled, in its hover. Each page places the hover. */
+/* The Captain's C (MarkBadge.tsx): round and filled gold, in its hover. Each page places the hover. */
 .mark-badge-hint {
   display: inline-flex;
   flex: none;
@@ -9,8 +9,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: var(--text);
-  color: var(--bg);
+  background: var(--ink);
+  color: var(--on-ink);
   font-weight: var(--w-bold);
   line-height: var(--lh-tight);
 }
@@ -19,14 +19,19 @@
   height: var(--m-mark);
   font-size: var(--size-small);
 }
+/* On a Rift tile, and in a lineup card's portrait as the tile's own C: 40 across (28 on a phone's Rift,
+   Tile.css), its dark ring inside a white one, so it lifts off the kit or the crest. */
+.mark-badge--tile,
 .mark-badge--card {
-  width: var(--m-mark-card);
-  height: var(--m-mark-card);
-  font-size: var(--size-body);
-}
-.mark-badge--sheet {
-  width: var(--m-mark-sheet);
-  height: var(--m-mark-sheet);
-  font-family: var(--font-mono);
+  width: var(--m-mark-tile);
+  height: var(--m-mark-tile);
   font-size: var(--size-head);
+  border: var(--m-rule-heavy) solid var(--on-ink);
+  outline: var(--m-rule-heavy) solid var(--text);
+}
+/* In the head of the player's card under the Rift (approved/points/). */
+.mark-badge--dock {
+  width: var(--m-mark-dock);
+  height: var(--m-mark-dock);
+  font-size: var(--size-body);
 }

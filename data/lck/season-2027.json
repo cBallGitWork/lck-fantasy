@@ -1,7 +1,7 @@
 {
   "note": "The LCK's 2027 season: its settings, Split 1's gameweeks and every pick's price in won. Made up until the 2027 fixtures and prices are out (spec/10): the gameweeks and prices are the screens' (src/fixtures), the settings spec/01-10's. convex/world/season.ts loads it; a rerun updates in place.",
   "madeUp": true,
-  "competition": { "name": "LCK", "region": "Korea", "timeZone": "Asia/Seoul", "timeZoneLabel": "KST", "currency": "₩" },
+  "competition": { "name": "LCK", "region": "Korea", "timeZone": "Asia/Seoul", "currency": "₩" },
   "year": 2027,
   "splits": [{ "number": 1, "name": "Split 1" }],
   "settings": {
@@ -23,7 +23,26 @@
     "teamNameMaxLength": 20,
     "signUpOpen": true,
     "overallSplits": true,
-    "live": { "pollSeconds": 60, "downAfterSeconds": 180, "goldLeadAtMinutes": 15 }
+    "live": { "pollSeconds": 60, "downAfterSeconds": 180, "goldLeadAtMinutes": 15 },
+    "prices": {
+      "seasonWeights": [0.75, 0.25],
+      "minSeries": 10,
+      "lowPercentile": 0.1,
+      "teamWeight": 0.45,
+      "bend": 1.1,
+      "floor": 6000000,
+      "top": 22500000,
+      "coachTop": 16500000,
+      "rounding": 500000,
+      "gap": { "low": 17500000, "high": 21000000 },
+      "spacing": 500000,
+      "academy": 5000000,
+      "formWeeks": 2,
+      "formGap": 3000000,
+      "step": 200000,
+      "transferShare": 0.05,
+      "lowOwnership": 0.02
+    }
   },
   "gameweeks": [
     { "number": 1, "split": 1, "deadline": "2026-12-30T07:45:00Z", "state": "final" },

@@ -61,10 +61,10 @@ test("the Rift's tiles show each starter's points (the Captain's result only), s
   expect(text(<PerfectGame game={PERFECT_WEEK3} view="Rift view" selected="mid" />)).not.toContain("×");
   expect(out).toContain('aria-label="Captain">C');
   expect(out.match(/aria-label="Your player"/g)).toHaveLength(4);
-  expect(out).toContain('class="tile__slot tile__slot--flex"><span class="hint"');
+  expect(out).toContain('class="tile__slot"><span class="hint"');
   expect(hovers(out)).toContainEqual(["Flex", "Any role"]);
   expect(out).not.toContain("plays Mid");
-  expect(out).toContain("Coach 감독");
+  expect(text(<PerfectGameRift game={PERFECT_WEEK3} selected="mid" />)).toContain("CoachT1 kkOma");
   expect(out.match(/tile--selected/g)).toHaveLength(1);
 });
 
@@ -74,8 +74,9 @@ test("Card view: the seven as the broadcast lineup, each with his series and poi
   expectInOrder(out, ["Zeus", "HLE", "v T1 7", "v GEN 7", "14"]);
   expectInOrder(out, ["Faker", "T1", "v HLE 12", "v DK 10", "33"]);
   expect(out).not.toContain("×");
-  expectInOrder(out, ["Flex", "plays Mid", "BuLLDoG", "DNS", "v BRO 9", "v BFX 12", "21"]);
-  expectInOrder(out, ["Coach", "감독", "kkOma", "T1", "v HLE 8", "v DK 8", "16"]);
+  // The card is one part (plate.md, Card view): a Flex's role after his team.
+  expectInOrder(out, ["Flex", "BuLLDoG", "DNS · Mid", "v BRO 9", "v BFX 12", "21"]);
+  expectInOrder(out, ["Coach", "kkOma", "T1", "v HLE 8", "v DK 8", "16"]);
   expect(out).not.toContain("Full stats");
   const cards = html(<PerfectGameCards game={PERFECT_WEEK3} />);
   expect(cards.match(/class="pcard( |")/g)).toHaveLength(7);

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick Team: Arena</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="look.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script>
+<script src="map.js"></script>
+<script src="render.js"></script>
+<script>
+  // Arena only: on a desk, the buffs move into the panel beside the Rift (the markup is shared, render.js).
+  if (matchMedia("(min-width: 601px)").matches) document.querySelector(".squad-foot").prepend(document.querySelector(".buffs"));
+  // A Play key on each buff (Craig, 19 Nov 2026), as FPL's chips: Play when available, Cancel when on this week, none
+  // otherwise. The row stops being a key itself (a key can't hold a key); what it does stays its hover.
+  for (const b of document.querySelectorAll(".buff")) {
+    const row = document.createElement("div");
+    row.className = b.className; row.title = b.title; row.innerHTML = b.innerHTML;
+    const state = row.querySelector(".buff__left").textContent;
+    const word = state === "Available" ? "Play" : state === "On this week" ? "Cancel" : "";
+    if (word) row.insertAdjacentHTML("beforeend", `<button class="key buff__play" type="button">${word}</button>`);
+    b.replaceWith(row);
+  }
+  // The deadline on the title's line, as FPL puts it over the pitch (Craig, 19 Nov 2026); Save stays by the bench.
+  document.querySelector(".head__week").after(document.querySelector(".deadline"));
+</script>
+</body>
+</html>

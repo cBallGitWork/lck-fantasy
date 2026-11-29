@@ -2,7 +2,9 @@
 // table, against the competition's percentile cut-offs, as a LoL ranked tier, Iron to Challenger.
 import type { TableRow } from "./tables";
 
-export type TierName = "iron" | "bronze" | "silver" | "gold" | "platinum" | "emerald" | "diamond" | "master" | "grandmaster" | "challenger";
+/** The ten tiers, best first. */
+export const TIER_NAMES = ["challenger", "grandmaster", "master", "diamond", "emerald", "platinum", "gold", "silver", "bronze", "iron"] as const;
+export type TierName = (typeof TIER_NAMES)[number];
 
 /** I is the top division, IV the bottom. Master, Grandmaster and Challenger have none. */
 export type Division = 1 | 2 | 3 | 4;
@@ -63,14 +65,16 @@ export interface TierGap {
   tier: Tier;
 }
 
+/** Both gaps, shown at every tier (spec/08, Points; Craig, 27 Nov 2026). */
+export interface TierGaps {
+  promote: TierGap | null;
+  demote: TierGap | null;
+}
+
 /** spec/08, Points: the points to promote and the room before demotion, each the gap now to the
  *  nearest manager across the line, so only ≈ while others still score. Null where there is no
  *  line: Challenger, or the top tier this field can reach, has none above; the last tier none below. */
-export function tierGaps(
-  table: readonly TableRow[],
-  entryId: string,
-  cutoffs: readonly TierCutoff[],
-): { promote: TierGap | null; demote: TierGap | null } {
+export function tierGaps(table: readonly TableRow[], entryId: string, cutoffs: readonly TierCutoff[]): TierGaps {
   const own = table.find((row) => row.entryId === entryId);
   if (own === undefined) throw new Error(`${entryId} is not in the Overall table.`);
   const managers = table.length;
@@ -85,6 +89,7 @@ export function tierGaps(
     demote: below === undefined ? null : { points: own.total - below.total, tier: tierOf(below) },
   };
 }
+
 
 /** What the season keeps of each manager when it ends: their final rank and tier on the whole
  *  Overall season table (spec/08; the profile's History tab lists them per season). */

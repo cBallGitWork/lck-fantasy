@@ -7,7 +7,7 @@ So each screen's issue touches only its own folder:
 - A screen imports from `src/parts`, `src/rift`, `src/theme`, `src/fixtures` and `src/paths` (and `convex/squads` and `convex/signIn` for the guest squad's rules), never from another screen.
 - Its page is a `PageFrame` with `screen` set to its folder's name; `src/app/router.test.tsx` checks only that.
 - Every class in its CSS starts with its folder's name: `.points`, `.points__side`, `.points--live` (`screens.test.ts`).
-- Its files are named one way: the screen's own CSS and tests after its folder (`points.css`, `points.test.tsx`), a component's CSS after the component (`BreakdownSheet.css`).
+- Its files are named one way: the screen's own CSS and tests after its folder (`points.css`, `points.test.tsx`), a component's CSS after the component (`TransferCard.css`).
 - Every word it shows lives in its `words.ts`.
 - Its own tests and its own made-up data live in its folder; data two screens share goes in `src/fixtures/`.
 - Links go through `GoLink`, `LinkGo` or the parts' `go` props, typed by `src/paths.ts`.
@@ -29,5 +29,7 @@ So each screen's issue touches only its own folder:
 - `coach-card/`: the full coach card (`/coach/$coachId`).
 - `profile/`: a manager's profile (`/manager/$managerId`).
 - `following/`: the managers you follow.
+- `help/`: Help (`/help`): the guide a page at a time, and Rules from the game's own data.
 - `legal/`: Privacy (`/privacy`) and Terms (`/terms`), `docs/legal/`'s text as plain pages, with no picture (spec/12, Settings).
+- `admin/`: the admin section (`/admin`), behind the admin password: Sim (the sim's date, Next day, Play to end), Alerts and Report (the end-of-season report), a plain page with no picture (Craig, 19 Nov 2026).
 - `pick-team-signed-out/`: the front door (`/create-team`, picture `front-door/`): pick a squad as a guest, Auto-fill, kept in the browser (`guestSquad.ts`), and the two sign-up sheets on Save team (spec/09).

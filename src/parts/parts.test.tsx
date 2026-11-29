@@ -3,8 +3,9 @@ import { describe, expect, test } from "vitest";
 import { MANAGER, TEAMS, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE } from "../fixtures/week3";
 import { html, text } from "../testing/render";
 import {
-  BuffCard,
   Crest,
+  TeamBar,
+  Kit,
   Deadline,
   Empty,
   ErrorState,
@@ -118,9 +119,9 @@ test("a link ends with ›, and one leaving Flol with ↗", () => {
   expect(out).toContain('target="_blank"');
 });
 
-test("deadline and time put your time first, then KST", () => {
-  expect(text(<Deadline {...WEEK4_DEADLINE} />)).toBe("Deadline Wed 07:45 16:45 KST 9h 45m");
-  expect(text(<Time local="Sat 22:00" kst="07:00" />)).toBe("Sat 22:00 07:00 KST");
+test("deadline and time show your time alone, with no zone and no league time (Craig, 19 Nov 2026)", () => {
+  expect(text(<Deadline {...WEEK4_DEADLINE} />)).toBe("Deadline Wed 7:45am 9h 45m");
+  expect(text(<Time local="Sat 10:00pm" />)).toBe("Sat 10:00pm");
 });
 
 test("your player is a dot named for screen readers", () => {
@@ -185,9 +186,7 @@ test("a table draws a sub-row above a row: a group's head with its aside, or a �
 });
 
 test("a side section has its title and note", () => {
-  expect(text(<SideSection title="This week's series" note="your time · KST">x</SideSection>)).toBe(
-    "This week's seriesyour time · KSTx",
-  );
+  expect(text(<SideSection title="Following" note="3 of 50">x</SideSection>)).toBe("Following3 of 50x");
 });
 
 test("a modal names itself, has ✕, and is a card or a sheet", () => {
@@ -220,13 +219,6 @@ test("a form field has its label above and an error under it", () => {
   expect(out.indexOf("Team name")).toBeLessThan(out.indexOf("<input"));
   expect(out).toContain('aria-invalid="true"');
   expect(text(<Field label="Team name" error="Taken" />)).toBe("Team nameTaken");
-});
-
-test("a buff shows name, what it does, how many are left, and Play", () => {
-  expect(text(<BuffCard name="Bench Boost" does="Your bench scores too" left="1 left" />)).toBe(
-    "Bench BoostYour bench scores too1 leftPlay",
-  );
-  expect(html(<BuffCard name="Double Captain" does="A second Captain; both score ×1.5" left="1 left" state="off" />)).not.toContain("Play");
 });
 
 test("the main action is one filled key, disabled with its reason", () => {
@@ -269,11 +261,26 @@ test("every LCK team has its crest; a team without one shows its code in a dashe
   expect(text(<Crest team="XYZ" />)).toBe("XYZ");
 });
 
+test("a team's bar is its kit's first colour that shows on the ground, unseen by a screen reader; no bar for a team with no kit", () => {
+  expect(html(<TeamBar team="T1" />)).toBe('<i class="team-bar" style="background:#E2012D" aria-hidden="true"></i>');
+  // GEN's body is black and KRX's navy: each takes its kit's next colour.
+  expect(html(<TeamBar team="GEN" />)).toContain("background:#AA8A00");
+  expect(html(<TeamBar team="KRX" />)).toContain("background:#E4007F");
+  expect(html(<TeamBar team="XYZ" />)).toBe("");
+});
+
+test("a kit is its team's drawn shirt at a measure, unseen by a screen reader; nothing for a team with no kit", () => {
+  const kit = html(<Kit team="T1" size="roleIcon" />);
+  expect(kit).toMatch(/<img class="kit" src="[^"]*T1[^"]*\.svg" alt=""/);
+  expect(kit).toContain("width:var(--m-role-icon);height:var(--m-role-icon)");
+  expect(html(<Kit team="XYZ" size="roleIcon" />)).toBe("");
+});
+
 test("the series list shows scores with their state, and times for the next", () => {
   const out = text(<SeriesList series={WEEK3_SERIES_AT_POINTS} />);
   expect(out).toContain("SatGEN v HLE2–1 Not final");
   expect(out).toContain("SatT1 v DK1–0 Live");
-  expect(out).toContain("SunKRX v BRO08:00 17:00 KST");
+  expect(out).toContain("SunKRX v BRO8:00amSunBFX v DNS10:30am");
   expect(html(<SeriesList series={WEEK3_SERIES_AT_POINTS} go={(s) => ({ to: "/series/$seriesId", params: { seriesId: s.id } })} />)).toContain(
     'href="/series/w3-sat-1"',
   );

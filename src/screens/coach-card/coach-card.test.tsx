@@ -27,14 +27,15 @@ describe("the page", () => {
   });
 
   test("Transfer out opens Transfers with the coach sold, his slot picked for the list to fill", async () => {
-    // His slot is the dashed empty Coach, ↺ to put him back (spec/12, A sold player's slot).
-    const soldTile = /class="tile tile--selected tile--empty"(?:(?!class="tile[ "]).)*title="Coach"/;
+    // His slot is the dashed empty slot, ↺ to put him back (spec/12, A sold player's slot), the list on coaches.
     expect(TRANSFER_OUT).toBe("/transfers?sell=coach");
-    expect(await htmlAt(TRANSFER_OUT)).toMatch(soldTile);
+    const sold = await htmlAt(TRANSFER_OUT);
+    expect(sold).toContain('aria-label="Restore kkOma"');
+    expect(sold).toMatch(/aria-pressed="true"[^>]*>Coach</);
     const unsold = await htmlAt(PATHS.transfers);
-    expect(unsold).not.toContain("tile--empty");
+    expect(unsold).not.toContain("transfers__empty");
     expect(plain(unsold)).toContain("Siwoo ₩11.5m → Kingen ₩6.5m");
-    expect(await htmlAt("/transfers?sell=nobody")).not.toContain("tile--empty");
+    expect(await htmlAt("/transfers?sell=nobody")).not.toContain("transfers__empty");
   });
 
   test("from Points, opens on This week with Points marked", () => {
@@ -59,12 +60,12 @@ describe("This week before his team's first series (spec/12, The coach card)", (
   const out = text(card(FROM_PICK_TEAM, "pickTeam", "This week"));
 
   test("lists the week's series with opponent and time, points as —", () => {
-    expectInOrder(out, ["Roster", "Wed · v KT", "10:30 19:30 KST", "—", "Sat · v GEN", "08:00 17:00 KST", "—", "Week 4", "—", "Season"]);
+    expectInOrder(out, ["Roster", "Wed · v KT", "10:30am", "—", "Sat · v GEN", "8:00am", "—", "Week 4", "—", "Season"]);
   });
 
   test("shows no games, no score and no series line yet", () => {
     const tab = out.slice(out.indexOf("Roster") + "Roster".length, out.indexOf("Season15 games"));
-    expect(tab).toBe("Wed · v KT 10:30 19:30 KST—Sat · v GEN 08:00 17:00 KST—Week 4—");
+    expect(tab).toBe("Wed · v KT 10:30am—Sat · v GEN 8:00am—Week 4—");
   });
 
   test("fills in as played: a started series shows its games and series line, the next still —", () => {
@@ -74,7 +75,7 @@ describe("This week before his team's first series (spec/12, The coach card)", (
     const game = { result: "W" as const, lines: ["First tower"], points: 1, counts: true };
     const started = { id: first.id, day: first.day, opponent: first.opponent, state: "live" as const, score: [1, 0] as [number, number], games: [game], points: 1 };
     const live = text(card({ ...FROM_PICK_TEAM, week: { ...week, series: [started, second], total: 1 } }, "pickTeam", "This week"));
-    expectInOrder(live, ["Wed · v KT 1–01", "G1WFirst tower1", "Series · +3 if won, −1 if lost—", "Sat · v GEN 08:00 17:00 KST—", "Week 41"]);
+    expectInOrder(live, ["Wed · v KT 1–01", "G1WFirst tower1", "Series · +3 if won, −1 if lost—", "Sat · v GEN 8:00am—", "Week 41"]);
   });
 });
 
@@ -246,14 +247,15 @@ describe("Roster (1440-roster.png)", () => {
 });
 
 describe("Fixtures (the player card's 1440-fixtures.png)", () => {
-  test("lists T1's next series, each week's number once, your time and KST", () => {
+  test("lists T1's next series, each week's number once, and your time alone", () => {
     const out = text(card(FROM_PICK_TEAM, "pickTeam", "Fixtures"));
     expectInOrder(out, [
-      "WeekSeriesYour timeKST",
-      "5Sun · T1 v KRX · Bo310:3019:30",
-      "6Wed · T1 v DK · Bo308:0017:00",
-      "Sat · T1 v HLE · Bo310:3019:30",
+      "WeekSeriesYour time",
+      "5Sun · T1 v KRX · Bo310:30am",
+      "6Wed · T1 v DK · Bo38:00am",
+      "Sat · T1 v HLE · Bo310:30am",
     ]);
+    expect(out).not.toMatch(/KST|7:30pm|5:00pm/);
   });
 });
 

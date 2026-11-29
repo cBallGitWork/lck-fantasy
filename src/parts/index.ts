@@ -1,7 +1,13 @@
 // The shared parts. They never import src/rift: the Rift builds on the parts, not the other way.
 export { AppFrame, LiveRegion, useAnnounce, useAnnounceChange } from "./frame/AppFrame";
-export { BuffCard } from "./display/BuffCard";
+export { BuffCard, type BuffState } from "./display/BuffCard";
+export { BuffIcon } from "./display/BuffIcon";
+export { FactMark, type FactKind } from "./display/FactMark";
 export { Crest } from "./display/Crest";
+export { Flag } from "./display/Flag";
+export { WarnMark } from "./display/WarnMark";
+export { TeamBar } from "./display/TeamBar";
+export { Kit, kitUrl } from "./display/Kit";
 export { Columns } from "./frame/Columns";
 export { cx } from "./util/cx";
 export { Deadline } from "./display/Deadline";
@@ -39,12 +45,14 @@ export {
   type Score,
 } from "./text/figures";
 export { money, mToWon, formatWon, WON_PER_M } from "./text/money";
-export { browserZone, timeIn } from "./text/time";
+export { browserZone, momentIn, timeIn } from "./text/time";
 export { PriceMove, RankMove } from "./display/Move";
+export { RowPlayer } from "./display/RowPlayer";
 export { rememberedView, rememberView, VIEW_KEYS, type ViewKey } from "./util/rememberedView";
 export { OutlinedKey } from "./controls/OutlinedKey";
 export { PageFrame } from "./frame/PageFrame";
 export { PageHead, type WeekNav } from "./frame/PageHead";
+export { Panel } from "./frame/Panel";
 export { focusPage, inertOutside, openerOf, returnTo, type InertNode, type Opener } from "./frame/pageFocus";
 export { Placeholder } from "./frame/Placeholder";
 export { PlayerPhoto } from "./display/PlayerPhoto";
@@ -53,6 +61,7 @@ export { sum } from "./util/sum";
 export { weekInPath, weekSteps } from "./util/weeks";
 export { SectionHead } from "./frame/SectionHead";
 export { SeriesList, type SeriesRow, type SeriesState } from "./display/SeriesList";
+export { SeriesPanel } from "./display/SeriesPanel";
 export { beyondStrip, SeriesStrip, type StripNext, type StripPast } from "./display/SeriesStrip";
 export { CHEER_KINDS, Led, TruckHire } from "./display/Led";
 export { SideSection } from "./frame/SideSection";
@@ -62,7 +71,8 @@ export { Table, type Column } from "./display/Table";
 export { SheetKeys } from "./controls/SheetKeys";
 export { TabPanel, Tabs } from "./controls/Tabs";
 export { FinalTag, LiveTag, NotFinalTag, Tag } from "./display/Tag";
-export { TierShield } from "./display/TierShield";
+export { TierMark, TierTag, type Standing } from "./display/TierMark";
+export { TierCrest, tierInk, type TierKind } from "./display/TierCrest";
 export { Toast } from "./controls/Toast";
 export { Time } from "./display/Time";
 export { TopBar } from "./frame/TopBar";
@@ -77,12 +87,16 @@ export {
   CHEERS_RECEIVED,
   type CheerKind,
   CLOSE,
+  DIVISION_NUMERAL,
   HINTS,
   LOG_IN,
   PHOTO_CREDIT,
   RIOT_NOTICE,
   SAVED_NEWS,
-  TIME_NOTE,
+  TAG_WORD,
+  TIER_WORDS,
+  tierHangul,
+  tierName,
   TRUCK_HIRE,
   YOUR_TIME,
 } from "./words";

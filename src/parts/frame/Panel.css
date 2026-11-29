@@ -1,0 +1,38 @@
+/* One treatment for every panel (plate.md, Parts, Panel). */
+.panel {
+  background: var(--paper);
+  border: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule-heavy) solid var(--text);
+  padding: var(--s-3) var(--s-4);
+}
+.panel__title {
+  font-size: var(--size-lead);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-body);
+  margin-bottom: var(--s-2);
+}
+/* The title on the brighter blue band, in place of the rule (plate.md, Panel; Craig, 26 Nov 2026). */
+.panel--band {
+  border-top: 0;
+}
+.panel--band > .panel__title {
+  margin: calc(var(--s-3) * -1) calc(var(--s-4) * -1) var(--s-2);
+  padding: var(--s-3) var(--s-4) var(--s-2);
+  background: var(--head-band);
+}
+/* What sits after the title: Leagues' season and split (approved/leagues/). */
+.panel__sub {
+  margin-left: var(--s-3);
+  font-size: var(--size-body);
+  font-weight: var(--w-regular);
+}
+/* A link at the band's right (approved/home/). */
+.panel__title:has(.panel__go) {
+  display: flex;
+  align-items: center;
+}
+.panel__go {
+  margin-left: auto;
+  font-size: var(--size-body);
+  font-weight: var(--w-semi);
+}

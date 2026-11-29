@@ -3,6 +3,7 @@
 }
 .page-head__title-line {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--s-4);
 }
@@ -10,6 +11,7 @@
   font-size: var(--size-title);
   font-weight: var(--w-bold);
   line-height: var(--lh-snug);
+  letter-spacing: var(--track-head);
 }
 .page-head__hangul {
   color: var(--mid);

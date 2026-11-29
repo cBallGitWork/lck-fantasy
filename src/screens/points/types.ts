@@ -1,6 +1,7 @@
 import type { Score, SeriesRow, SeriesState, WeekNav } from "../../parts";
 import type { Mark, PersonRole, RoleKey, SlotKey } from "../../rift";
 import type { Kda, LineWord } from "../../fixtures/week3";
+import type { Tier, TierGaps } from "../../../convex/leagues/tiers";
 
 /** One game a player played: its champion, won or lost (neither while live), its points, and whether it counts. */
 export interface PointsGame {
@@ -52,24 +53,24 @@ export interface PointsStarter extends PointsPlayer {
   slot: SlotKey;
   /** The role a Flex plays. */
   plays?: RoleKey;
-  /** The Captain's week: the average Captain's points. His own points are already the result. */
-  captain?: { average: number };
+  /** The Captain's week: his points before the multiplier, the multiplier, and the average Captain's points. His own points are already the result. */
+  captain?: { before: number; by: number; average: number };
 }
 
-/** A line of Your week: Star, Flop or Killer. */
+/** A line of Your week: one of the Stars, the Flop or one of the Killers; each group listed by points. */
 export interface WeekPick {
   label: "Star" | "Flop" | "Killer";
   name: string;
+  team: string;
   points: number;
+  /** Effective ownership. */
   ownedPct: number;
-  /** One of your players. */
-  mine: boolean;
 }
 
 export interface LeagueRank {
   name: string;
   /** Overall's tier after its name (`Overall · Emerald I`). */
-  tier?: string;
+  tier?: Tier;
   rank: string;
   /** Places moved: up when positive. */
   move: number;
@@ -91,8 +92,8 @@ export interface PointsData {
   bench: PointsPlayer[];
   yourWeek: WeekPick[];
   leagues: LeagueRank[];
-  /** The points to your Overall tier's next step. */
-  nextTier: { points: number; tier: string };
+  /** The points to your next Overall tier and your room over the tier below (spec/08); none above Challenger, none below Iron IV, neither while Unranked. */
+  tierGaps: TierGaps;
   series: readonly SeriesRow[];
 }
 

@@ -1,62 +1,26 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { ALERT_KINDS } from "./admin/alertKinds";
+import { TEST_MANAGER_STYLES } from "./admin/testManagers";
 import { liveReading } from "./feeds/liveFeed";
+import { TIER_NAMES } from "./leagues/tiers";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
+import { literals, seasonSettings, split, stage } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
 
 /** A source's row as it sent it: column name to text (ARCHITECTURE.md, Data). */
 export const rawRow = v.record(v.string(), v.string());
 
-export const literals = <T extends string>(values: readonly [T, T, ...T[]]) =>
-  v.union(...values.map((value) => v.literal(value)));
-
-/** A number for each of `keys`: slot sizes, role minimums. */
-const countPer = <K extends string>(keys: readonly K[]) =>
-  v.object(Object.fromEntries(keys.map((key) => [key, v.number()])) as Record<K, ReturnType<typeof v.number>>);
-
 const playerRole = literals(PLAYER_ROLES);
-
-/** A season's rules, every value Craig may tune (spec/01, 02, 03, 04, 06, 09): data, never code. */
-export const seasonSettings = v.object({
-  /** convex/squads/squad.ts's SquadSettings. */
-  squad: v.object({
-    starterSlots: countPer(STARTER_SLOTS),
-    benchSize: v.number(),
-    minPerRole: countPer(PLAYER_ROLES),
-    teamCap: v.union(v.number(), v.null()),
-  }),
-  /** In won; null for no budget (spec/10). */
-  budget: v.union(v.number(), v.null()),
-  /** In won: Auto-fill aims to spend at least the budget less this (spec/09). */
-  autoFillGap: v.number(),
-  /** convex/squads/transfers.ts's TransferSettings. */
-  transfers: v.object({ freePerGameweek: v.number(), bankCap: v.number(), hitPoints: v.number(), freeAfterUnlimited: v.number() }),
-  carryMultiplier: v.number(),
-  /** Each buff, its multiplier where its effect has one, and how many a manager gets per split (spec/06). */
-  buffs: v.array(v.object({ name: v.string(), effect: literals(BUFF_EFFECTS), multiplier: v.optional(v.number()), perSplit: v.number() })),
-  teamNameMaxLength: v.number(),
-  /** False while it runs as a closed test: only an account with a personal invite signs up (spec/10,
-   *  The road to launch). Missing, as on a season stored before it, is open. */
-  signUpOpen: v.optional(v.boolean()),
-  /** Whether Overall splits into Legend and Rise in the season's second split: the LCK's does, the
-   *  LEC's doesn't (spec/08; spec/16). Missing, as on a season stored before it, splits. */
-  overallSplits: v.optional(v.boolean()),
-  /** Live points (spec/11, Live): how often each live game's feed is read, how long with no new
-   *  reading counts as down, and the minute gold lead is read at (the scoring table's
-   *  `goldLeadAt15.atMinutes`, held here until the scoring table is stored). Required, unlike
-   *  `signUpOpen`: no deployment has stored a season yet, and loading data/lck rewrites settings. */
-  live: v.object({ pollSeconds: v.number(), downAfterSeconds: v.number(), goldLeadAtMinutes: v.number() }),
-});
 
 /** A gameweek's state (docs/data-model.md, Gameweeks). */
 export const gameweekState = literals(["toCome", "live", "final"]);
 
-/** A competition: its name, region and time zone, the short name its times are written with (`KST`),
- *  and the sign its money is written with (`₩`). */
-export const competitionFields = { name: v.string(), region: v.string(), timeZone: v.string(), timeZoneLabel: v.string(), currency: v.string() };
-export const split = v.object({ number: v.number(), name: v.string() });
+/** A competition: its name, region, time zone (never shown: every time on screen is the manager's own,
+ *  Craig, 19 Nov 2026) and the sign its money is written with (`₩`). */
+export const competitionFields = { name: v.string(), region: v.string(), timeZone: v.string(), currency: v.string() };
 
 /** A price's pick, by team code: a player by role and handle, or the team's coach, which is the team
  *  and has no handle (spec/01). */
@@ -81,6 +45,20 @@ const teamLine = v.object({
   raw: rawRow,
 });
 
+const tierName = literals(TIER_NAMES);
+
+/** The tier an entry held at a deadline: Unranked until gameweek 1 is final (spec/08). */
+const deadlineTier = v.union(tierName, v.literal("unranked"));
+
+/** A tier's row on Overall's panel (`TierPicksRow`): its top Captain as a price row names him, and its
+ *  top buff with its effect for the icon; null where nobody in the tier picked one. Shares in whole per cent. */
+const tierPicksRow = v.object({
+  tier: tierName,
+  managers: v.number(),
+  captain: v.union(v.object({ ...pricedPick, share: v.number() }), v.null()),
+  buff: v.union(v.object({ name: v.string(), effect: literals(BUFF_EFFECTS), share: v.number() }), v.null()),
+});
+
 export default defineSchema({
   // The real world (convex/world): filled by feeds, corrected by an admin, never written by the game.
   competitions: defineTable(competitionFields).index("by_name", ["name"]),
@@ -89,6 +67,8 @@ export default defineSchema({
     year: v.number(),
     splits: v.array(split),
     settings: seasonSettings,
+    /** Unset for a season with no stages yet, such as 2027's until its dates are out. */
+    stages: v.optional(v.array(stage)),
     /** Made-up values, held until the real ones are known (spec/10). */
     madeUp: v.boolean(),
   }).index("by_competition", ["competition", "year"]),
@@ -99,6 +79,8 @@ export default defineSchema({
     /** In ms since the epoch, UTC. */
     deadline: v.number(),
     state: gameweekState,
+    /** Its stage's name, one of its season's `stages`; unset in a season with none. */
+    stage: v.optional(v.string()),
   }).index("by_season", ["season", "number"]),
   /** A pick's price in won from a gameweek on, until its next row (docs/data-model.md, `prices`). */
   prices: defineTable({ season: v.id("seasons"), fromGameweek: v.number(), ...pricedPick, won: v.number() }).index("by_season", [
@@ -184,7 +166,9 @@ export default defineSchema({
     lastError: v.optional(v.string()),
     /** Null until the first window is read: no live points yet. */
     reading: v.union(liveReading, v.null()),
-  }).index("by_esportsGameId", ["esportsGameId"]),
+  })
+    .index("by_esportsGameId", ["esportsGameId"])
+    .index("by_state", ["state"]),
 
   // The game (convex/signIn makes a manager, its entry and its picks on sign-up).
   managers: defineTable({
@@ -194,6 +178,12 @@ export default defineSchema({
     country: v.string(),
     /** When the manager ticked the Terms and Privacy, and which version (spec/09). */
     agreed: v.object({ at: v.number(), version: v.string() }),
+    /** The name a table shows beside the team name (spec/08): a test manager's is made up; a real
+     *  manager's is unset until Convex Auth brings the account's. */
+    name: v.optional(v.string()),
+    /** A test manager's style (spec/10, The road to launch); unset for a real manager. Nothing a
+     *  manager reads says test manager (#400). */
+    testStyle: v.optional(literals(TEST_MANAGER_STYLES)),
   }).index("by_account", ["account"]),
   /** A personal invite to the closed tests, one person each (spec/10, The road to launch). */
   invites: defineTable({
@@ -229,6 +219,9 @@ export default defineSchema({
     /** In won: the price it was bought at. */
     buyPrice: v.number(),
   }).index("by_entry", ["entry", "gameweek"]),
+  /** A buff an entry played in a gameweek (docs/data-model.md, `buffPlays`): its name, one of its
+   *  season's `settings.buffs`. */
+  buffPlays: defineTable({ entry: v.id("entries"), gameweek: v.number(), buff: v.string() }).index("by_entry", ["entry", "gameweek"]),
 
   // Leagues (convex/leagues): each belongs to one season, so to one region. Overall, country and team
   // leagues exist once each per season (spec/08; spec/16).
@@ -257,6 +250,14 @@ export default defineSchema({
     .index("by_entry", ["entry"]),
   /** Managers a private league's maker removed: they can't rejoin it (spec/08). */
   leagueRemovals: defineTable({ league: v.id("leagues"), entry: v.id("entries") }).index("by_league", ["league", "entry"]),
+  /** The tier each entry held at a gameweek's deadline, kept as it was when the tier later moves (spec/08). */
+  deadlineTiers: defineTable({ season: v.id("seasons"), gameweek: v.number(), entry: v.id("entries"), tier: deadlineTier }).index("by_gameweek", [
+    "season",
+    "gameweek",
+    "entry",
+  ]),
+  /** Overall's Captains and buffs by tier for a gameweek, counted once at its deadline (spec/08; convex/leagues/tierPicks.ts). */
+  tierPicks: defineTable({ season: v.id("seasons"), gameweek: v.number(), rows: v.array(tierPicksRow) }).index("by_gameweek", ["season", "gameweek"]),
 
   // The sim (convex/admin/clock.ts): its one stored moment, which Next day and Play to end move (spec/10).
   simClock: defineTable({ now: v.number() }),
@@ -266,6 +267,14 @@ export default defineSchema({
     at: v.number(),
     /** The end of the match day it was raised on, in the competition's zone: one email per day. */
     matchDayEnd: v.number(),
+    /** alertKinds.ts's `NewAlert`; required, as no deployment holds an alert row: none is created yet
+     *  (ARCHITECTURE.md) and staging is wiped each run (SPEC.md, Glossary). Unset `closedAt` is open. */
+    kind: literals(ALERT_KINDS),
     message: v.string(),
-  }).index("by_matchDayEnd", ["matchDayEnd"]),
+    names: v.array(v.string()),
+    closedAt: v.optional(v.number()),
+  })
+    .index("by_matchDayEnd", ["matchDayEnd"])
+    .index("by_kind", ["kind"])
+    .index("by_closedAt", ["closedAt"]),
 });

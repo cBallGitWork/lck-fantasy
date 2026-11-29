@@ -4,8 +4,8 @@ import { cardGo } from "../../paths";
 import { isBench, markKey, PlayerPanel, ROLE_NAME } from "../../rift";
 import type { PickPlayer } from "./fixtures";
 import type { ViewProps } from "./format";
-import { slotOf } from "./model";
-import { among, dot, WORDS } from "./words";
+import { DOUBLE_CAPTAIN, slotOf } from "./model";
+import { among, dot, secondCaptainKey, WORDS } from "./words";
 
 /**
  * The tapped player's card, as the approved picture: his crest, price and last move; news; form, owned
@@ -66,24 +66,36 @@ function Row({ k, figure, rank }: { k: string; figure: ReactNode; rank: number }
 
 /**
  * The card's keys: Make Captain, or `✓ Captain` as a state on the Captain (gold edge and words on
- * `--fill`, never filled); Full card ›. A swap needs no key: the players he can swap with are lit on the
- * board. The coach, and a bench player, have only Full card.
+ * `--fill`, never filled); while Double Captain is on, every other starter's `Make 2nd Captain`, or
+ * `✓ 2nd Captain` on the second Captain (spec/04); Full card ›. A swap needs no key: the players he
+ * can swap with are lit on the board. The coach, and a bench player, have only Full card.
  */
 function CardKeys({ state, player: p, starter, dispatch }: Omit<ViewProps, "data"> & { player: PickPlayer; starter: boolean }) {
   const full = <LinkGo go={cardGo(p.id, p.role === "coach")}>{WORDS.fullCard}</LinkGo>;
   if (p.role === "coach" || !starter) return <div className="pick-team__keys">{full}</div>;
-  const on = state.draft.captain === p.id;
+  const { captain, secondCaptain, buff } = state.draft;
+  const captainOn = captain === p.id;
+  const secondOn = secondCaptain === p.id;
   return (
     <div className="pick-team__keys">
-      <button
-        type="button"
-        className={cx("pick-team__key", on && "pick-team__key--on")}
-        aria-pressed={on}
-        onClick={() => dispatch({ type: "makeCaptain", id: p.id })}
-      >
-        {markKey("C", on)}
-      </button>
+      <MarkKey on={captainOn} onClick={() => dispatch({ type: "makeCaptain", id: p.id })}>
+        {markKey("C", captainOn)}
+      </MarkKey>
+      {buff === DOUBLE_CAPTAIN && !captainOn && (
+        <MarkKey on={secondOn} onClick={() => dispatch({ type: "makeSecondCaptain", id: p.id })}>
+          {secondCaptainKey(secondOn)}
+        </MarkKey>
+      )}
       {full}
     </div>
+  );
+}
+
+/** A Captain's key: pressed, and a state rather than an action, while he wears that C. */
+function MarkKey({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" className={cx("pick-team__key", on && "pick-team__key--on")} aria-pressed={on} onClick={onClick}>
+      {children}
+    </button>
   );
 }

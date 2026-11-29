@@ -11,7 +11,8 @@ import { changeCount, pickNews, pickReducer, swapIds, type PickAction, type Pick
 import { PickTeamView } from "./PickTeam";
 
 const roleOf = (id: string) => (PICK_TEAM_DATA.players[id] as PickPlayer).role;
-const reduce = pickReducer(roleOf);
+const priceOf = (id: string) => (PICK_TEAM_DATA.players[id] as PickPlayer).priceM;
+const reduce = pickReducer(roleOf, priceOf);
 const run = (state: PickState, ...actions: PickAction[]) => actions.reduce(reduce, state);
 const view = (state: PickState) => <PickTeamView data={PICK_TEAM_DATA} state={state} dispatch={() => {}} />;
 

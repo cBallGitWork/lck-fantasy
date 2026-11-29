@@ -7,7 +7,11 @@ import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM, type PickPlayer } from ".
 import { changeCount, pickReducer, type PickAction, type PickState } from "./model";
 import { PickTeamView } from "./PickTeam";
 
-const reduce = pickReducer((id) => (PICK_TEAM_DATA.players[id] as PickPlayer).role);
+const playerOf = (id: string) => PICK_TEAM_DATA.players[id] as PickPlayer;
+const reduce = pickReducer(
+  (id) => playerOf(id).role,
+  (id) => playerOf(id).priceM,
+);
 const run = (state: PickState, ...actions: PickAction[]) => actions.reduce(reduce, state);
 const view = (state: PickState) => <PickTeamView data={PICK_TEAM_DATA} state={state} dispatch={() => {}} />;
 const NONE_TAPPED: PickState = { ...PICK_TEAM_STATES.rift, selected: undefined };

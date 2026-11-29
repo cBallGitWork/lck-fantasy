@@ -80,7 +80,7 @@ export function PickTeamView({ data, state, dispatch }: ViewProps) {
 
 /** The changes not saved yet (a buff's card says it is on), Reset, then Save team (spec/12: nothing counts until Save). */
 function SavePanel({ state, dispatch }: ViewProps) {
-  const changes = changeCount(state.saved, state.draft);
+  const changes = changeCount(state.saved, state.draft, state.landed);
   return (
     <Panel label={WORDS.saveLabel} className="pick-team__save">
       <div className="pick-team__changes">
@@ -118,7 +118,10 @@ export function PickTeamPage({
     if (!player) throw new Error(`No player with id ${id}`);
     return player;
   };
-  const reduce = pickReducer((id) => playerOf(id).role);
+  const reduce = pickReducer(
+    (id) => playerOf(id).role,
+    (id) => playerOf(id).priceM,
+  );
   const [state, dispatch] = useReducer(reduce, initial);
   const announce = useAnnounce();
   const send = (action: PickAction) => {

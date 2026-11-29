@@ -15,5 +15,5 @@ export interface ViewProps {
 /** The week's opponents on one line, as FPL's fixtures: `v KT, GEN`. */
 export const fixtureLine = (series: readonly Series[], team: string) => `${WORDS.versus} ${seriesOf(series, team).map((s) => opponent(s, team)).join(", ")}`;
 
-/** C or nothing, from the draft. */
-export const markOf = (state: PickState, id: string) => (state.draft.captain === id ? "C" : undefined);
+/** C or nothing, from the draft: both Captains wear C under Double Captain (spec/04). */
+export const markOf = (state: PickState, id: string) => (state.draft.captain === id || state.draft.secondCaptain === id ? "C" : undefined);

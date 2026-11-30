@@ -1,6 +1,8 @@
 // The made-up Split 1's streams list: admin data, per competition (spec/12). Home's and Live's
 // pickers both show this one list, in its order.
 
+import { DOT } from "../parts";
+
 /** One stream in the picker. Twitch and YouTube only in the beta. */
 export interface Stream {
   id: string;
@@ -26,8 +28,5 @@ export const STREAMS: Stream[] = [
 
 export const DEFAULT_STREAM = STREAMS[0]!.id;
 
-/** The words between a stream's parts: `LCK · English`. */
-export const STREAM_DOT = " · ";
-
 /** A stream as a picker names it: `LCK · English`. */
-export const streamLabel = (s: Stream) => `${s.name}${STREAM_DOT}${s.language}`;
+export const streamLabel = (s: Stream) => `${s.name}${DOT}${s.language}`;

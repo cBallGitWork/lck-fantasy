@@ -1,8 +1,8 @@
 import { Fragment } from "react";
-import { FactMark, Hint, HINTS, LinkGo, Panel, pct, RankMove, RowPlayer, TierCrest, tierName, type FactKind } from "../../parts";
+import { DOT, FactMark, Hint, HINTS, LinkGo, Panel, pct, RankMove, RowPlayer, TierCrest, tierName, type FactKind } from "../../parts";
 import { PATHS } from "../../paths";
 import type { PointsData, WeekPick } from "./types";
-import { approx, dot, PICK_WORDS, WORDS } from "./words";
+import { approx, PICK_WORDS, WORDS } from "./words";
 
 /** Your week's line and the shared mark it carries. */
 const WEEK_FACT: Record<WeekPick["label"], FactKind> = { Star: "star", Flop: "flop", Killer: "killer" };
@@ -67,7 +67,7 @@ export function Leagues({ leagues, tierGaps }: Pick<PointsData, "leagues" | "tie
                   {l.name}
                   {l.tier && (
                     <>
-                      {dot}
+                      {DOT}
                       <Hint line={HINTS.tier}>{tierName(l.tier)}</Hint>
                     </>
                   )}

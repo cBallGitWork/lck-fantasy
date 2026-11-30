@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { cx, money, Modal, oneDecimal, pct, perGame, Placeholder, placeOf, PriceMove, signed, Tag } from "../../parts";
+import { against, cx, faceOff, money, Modal, oneDecimal, pct, perGame, Placeholder, placeOf, PriceMove, signed, Tag, VERSUS } from "../../parts";
 import { ROLE_NAME } from "../../rift";
 import { better, type Side } from "./rules";
 import type { ComparePlayer, NextSeries, PastSeries } from "./fixtures";
-import { compareOne, rankedAmong, faceOff, seriesWhen, versus, WORDS } from "./words";
+import { compareOne, rankedAmong, seriesWhen, WORDS } from "./words";
 import "./compare.css";
 
 /** One side's lower third: portrait, role and team, name and hangul; Change › under the second player. */
@@ -38,7 +38,7 @@ function Faces({ left, right, onChange }: { left: ComparePlayer; right: CompareP
   return (
     <div className="compare__faces">
       <Face player={left} />
-      <span className="compare__v">{WORDS.versus}</span>
+      <span className="compare__v">{VERSUS}</span>
       {right ? <Face player={right} right onChange={onChange} /> : <span />}
     </div>
   );
@@ -84,7 +84,7 @@ function Past({ series }: { series: PastSeries[] }) {
         <span key={s.week + s.day + s.opponent} className="compare__series">
           {seriesWhen(s.week, s.day)}
           <b className="compare__series-points">{s.points}</b>
-          {versus(s.opponent)}
+          {against([s.opponent])}
         </span>
       ))}
     </span>
@@ -98,7 +98,7 @@ function Next({ series }: { series: NextSeries[] }) {
       {series.map((s, i) => (
         <span key={s.week + s.day + s.opponent} className="compare__series">
           {seriesWhen(s.week, s.day)}
-          <em className={cx("compare__series-opp", i === 0 && "compare__series-opp--first")}>{versus(s.opponent)}</em>
+          <em className={cx("compare__series-opp", i === 0 && "compare__series-opp--first")}>{against([s.opponent])}</em>
         </span>
       ))}
     </span>

@@ -1,7 +1,7 @@
-import { TeamCode, cx, FinalTag, LiveTag, Menu, score as scoreText, Time } from "../../parts";
-import { STREAM_DOT, streamLabel } from "../../fixtures/streams";
+import { DOT, TeamCode, cx, FinalTag, LiveTag, Menu, score as scoreText, Time, VERSUS } from "../../parts";
+import { streamLabel } from "../../fixtures/streams";
 import type { FinalBug, LiveBug, NextSeries, Picker } from "./types";
-import { dot, WORDS } from "./words";
+import { WORDS } from "./words";
 
 /** The chips the picture draws before `More ▾`. */
 const CHIP_ROWS = 6;
@@ -23,7 +23,7 @@ export function StreamPicker({ streams, picked, onPick }: Picker) {
           onClick={() => onPick(s.id)}
         >
           {s.name}
-          {STREAM_DOT}
+          {DOT}
           <span lang={s.lang}>{s.language}</span>
           <small className="live__chip-platform">{s.platform}</small>
         </button>
@@ -32,7 +32,7 @@ export function StreamPicker({ streams, picked, onPick }: Picker) {
         <Menu
           label={WORDS.more}
           className="live__chip"
-          items={more.map((s) => ({ label: `${streamLabel(s)}${dot}${s.platform}${dot}${s.channel}`, onChoose: () => onPick(s.id) }))}
+          items={more.map((s) => ({ label: `${streamLabel(s)}${DOT}${s.platform}${DOT}${s.channel}`, onChoose: () => onPick(s.id) }))}
         />
       )}
     </div>
@@ -63,7 +63,7 @@ export function BugNow({ bug }: { bug: LiveBug }) {
           {WORDS.game} {bug.game}
         </b>
         {bug.format}
-        {dot}
+        {DOT}
         {bug.stage}
       </span>
     </>
@@ -79,7 +79,7 @@ export function BugFinal({ bug }: { bug: FinalBug }) {
           <FinalTag final />
           {WORDS.lastSeries}
         </b>
-        {[bug.day, bug.format, bug.stage].join(dot)}
+        {[bug.day, bug.format, bug.stage].join(DOT)}
       </span>
     </>
   );
@@ -88,10 +88,10 @@ export function BugFinal({ bug }: { bug: FinalBug }) {
 export function Idle({ next }: { next: NextSeries }) {
   return (
     <div className="live__idle">
-      <span className="live__idle-line">{[WORDS.next, next.day, next.stage, next.format].join(dot)}</span>
+      <span className="live__idle-line">{[WORDS.next, next.day, next.stage, next.format].join(DOT)}</span>
       <div className="live__idle-teams">
         {next.home}
-        <span className="live__idle-v">{WORDS.versus}</span>
+        <span className="live__idle-v">{VERSUS}</span>
         {next.away}
       </div>
       <span className="live__idle-line">

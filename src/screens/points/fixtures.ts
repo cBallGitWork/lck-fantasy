@@ -30,7 +30,7 @@ import {
   type PointsPick,
   type Series,
 } from "../../fixtures/week3";
-import { count, ordinal, sum, weekSteps } from "../../parts";
+import { count, ordinal, sum, weekLine, weekSteps } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import { flexPlays } from "../../rift";
 import { statsOf } from "../../fixtures/players";
@@ -183,7 +183,7 @@ const WEEKS: WeekFacts[] = [
 /** The week's ‹ and ›, by the router: the week in the path (`/points/2`). */
 function weekNav(week: number, latest: number) {
   const to = (n: number): Go => ({ to: PATHS.pointsWeek, params: { week: String(n) } });
-  return { label: `${COMPETITION} Week ${week}`, ...weekSteps(week, latest, to) };
+  return { label: weekLine(COMPETITION, week), ...weekSteps(week, latest, to) };
 }
 
 function pointsWeek(facts: WeekFacts, latest: number): PointsData {

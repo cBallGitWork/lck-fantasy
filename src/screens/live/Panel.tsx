@@ -1,16 +1,16 @@
-import { TeamCode, gameNo, GoLink, LinkGo, LiveTag, NONE, NotFinalTag, SectionHead } from "../../parts";
+import { DOT, faceOff, TeamCode, gameNo, GoLink, LinkGo, LiveTag, NONE, NotFinalTag, SectionHead } from "../../parts";
 import { cardGo, PATHS, profileGo } from "../../paths";
 import { MarkBadge, RoleIcon } from "../../rift";
 import type { Panel, PanelPlayer, RestPlayer } from "./types";
-import { dot, WORDS } from "./words";
+import { WORDS } from "./words";
 
 /** This series' games: `G1 4 · G2 1 Live 3/0/2`, dashes where the feed is down. */
 function GameLine({ player }: { player: PanelPlayer }) {
-  const games = player.games.map((g, i) => `${gameNo(i + 1)} ${g ?? NONE}`).join(dot);
+  const games = player.games.map((g, i) => `${gameNo(i + 1)} ${g ?? NONE}`).join(DOT);
   return (
     <span className="live__games quiet num">
       {games}
-      {player.won !== undefined && `${dot}${WORDS.won} +${player.won}`}
+      {player.won !== undefined && `${DOT}${WORDS.won} +${player.won}`}
       {player.liveGame && <LiveTag />}
       {player.kda}
     </span>
@@ -78,7 +78,7 @@ export function PointsPanel({ panel, down }: { panel: Panel; down?: boolean }) {
         </GoLink>
       </div>
       <SectionHead>
-        {series.home} {WORDS.versus} {series.away}
+        {faceOff(series.home, series.away)}
       </SectionHead>
       {panel.players.map((p) => (
         <PlayerRow key={p.id} player={p} />

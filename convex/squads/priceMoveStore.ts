@@ -12,6 +12,7 @@ import { pricedPick } from "../schema";
 import { pickOfPrice, pricedPickOf, pricesFor } from "../world/season";
 import { nextPrices, type PriceWeek } from "./prices";
 import { pickKey } from "./squad";
+import { latestPicks } from "./storedWeek";
 
 /** prices.ts's PriceLine: where first prices put the line, which form is priced on. */
 const priceLine = v.object({
@@ -109,18 +110,8 @@ async function demand(ctx: QueryCtx, season: Id<"seasons">, gameweek: number) {
   return { managers, owners, netTransfers };
 }
 
-/** An entry's squad as saved at `gameweek`'s deadline: its picks from the latest gameweek up to it,
- *  by `pickKey`; null before its first. */
+/** An entry's squad as saved at `gameweek`'s deadline, by `pickKey`; null before its first. */
 async function squadAt(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<Set<string> | null> {
-  const latest = await ctx.db
-    .query("picks")
-    .withIndex("by_entry", (q) => q.eq("entry", entry).lte("gameweek", gameweek))
-    .order("desc")
-    .first();
-  if (latest === null) return null;
-  const picks = await ctx.db
-    .query("picks")
-    .withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", latest.gameweek))
-    .collect();
-  return new Set(picks.map((pick) => pickKey(pickOfPrice(pick))));
+  const picks = await latestPicks(ctx, entry, gameweek);
+  return picks && new Set(picks.map((pick) => pickKey(pickOfPrice(pick))));
 }

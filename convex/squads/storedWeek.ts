@@ -1,6 +1,7 @@
 // A manager's week as stored (#523): the squad and Captains of an entry's latest picks, the rules its
 // gameweek runs under, and its free transfers and hits worked out from the confirms stored. Read by
-// weekStore.ts, which writes the week, and by Points (convex/gameweeks/pointsStore.ts).
+// weekStore.ts, which writes the week, by Points (convex/gameweeks/pointsStore.ts), by the price move
+// (priceMoveStore.ts) and by Overall's Captains by tier (convex/leagues/tierPicksStore.ts).
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { pickOfPrice, pricedPickOf } from "../world/season";
@@ -21,16 +22,8 @@ export interface StoredWeek {
  *  squad nobody changed carries over each deadline as it stood; starters in slot order. The Captain is the first captain row
  *  stored, the second Captain the next. Null before its first gameweek: no squad yet. */
 export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<StoredWeek | null> {
-  const latest = await ctx.db
-    .query("picks")
-    .withIndex("by_entry", (q) => q.eq("entry", entry).lte("gameweek", gameweek))
-    .order("desc")
-    .first();
-  if (latest === null) return null;
-  const picks = await ctx.db
-    .query("picks")
-    .withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", latest.gameweek))
-    .collect();
+  const picks = await latestPicks(ctx, entry, gameweek);
+  if (picks === null) return null;
   const squad: Squad = {
     starters: STARTER_SLOTS.flatMap((slot) => picks.filter((row) => row.slot === slot).map((row) => ({ slot, pick: pickOfPrice(row) }))),
     bench: picks.filter((row) => row.slot === "bench").sort((a, b) => a.benchOrder! - b.benchOrder!).map(pickOfPrice),
@@ -42,6 +35,21 @@ export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: 
     armband: secondCaptain === undefined ? { captain } : { captain, secondCaptain },
     buyPrices: new Map(picks.map((row) => [pickKey(pickOfPrice(row)), row.buyPrice])),
   };
+}
+
+/** An entry's pick rows standing for `gameweek`: those of the latest gameweek up to it that has any,
+ *  as a squad carries over each deadline nobody changed it. Null before its first gameweek. */
+export async function latestPicks(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<Doc<"picks">[] | null> {
+  const latest = await ctx.db
+    .query("picks")
+    .withIndex("by_entry", (q) => q.eq("entry", entry).lte("gameweek", gameweek))
+    .order("desc")
+    .first();
+  if (latest === null) return null;
+  return ctx.db
+    .query("picks")
+    .withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", latest.gameweek))
+    .collect();
 }
 
 /** The buff an entry played in a gameweek, as its season's `buffs` hold it; null for none. */

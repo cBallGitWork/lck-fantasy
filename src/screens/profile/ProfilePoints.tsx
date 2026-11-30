@@ -1,6 +1,6 @@
 import { GoLink, Loading, NONE, NotFinalTag, Table, Tag, WeekStep, type Column } from "../../parts";
 import { cardGo, PATHS } from "../../paths";
-import { isBench, MarkBadge, ROLE_NAME, SQUAD_SIZE } from "../../rift";
+import { DoubleCaptainOn, isBench, MarkBadge, ROLE_NAME, SQUAD_SIZE } from "../../rift";
 import type { PointsWeek, ProfilePick } from "./fixtures";
 import { dot, weekNo, weekTeam, WORDS } from "./words";
 
@@ -41,12 +41,14 @@ export function ProfilePoints({ week, onWeek, hasPrev, hasNext }: { week: Points
         {week.buff && <Tag>{week.buff}</Tag>}
       </div>
       {week.team ? (
-        <Table
-          columns={PICK_COLUMNS}
-          rows={[...starters, ...bench]}
-          rowKey={(pick) => pick.slot}
-          subAbove={(pick) => (pick === bench[0] ? { head: WORDS.bench } : undefined)}
-        />
+        <DoubleCaptainOn on={week.buff === "Double Captain"}>
+          <Table
+            columns={PICK_COLUMNS}
+            rows={[...starters, ...bench]}
+            rowKey={(pick) => pick.slot}
+            subAbove={(pick) => (pick === bench[0] ? { head: WORDS.bench } : undefined)}
+          />
+        </DoubleCaptainOn>
       ) : (
         <Loading rows={SQUAD_SIZE} label={weekTeam(week.week)} />
       )}

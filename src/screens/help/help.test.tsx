@@ -8,10 +8,10 @@ import { MINUS, RIOT_NOTICE } from "../../parts";
 import { helpGo, PATHS, pathTo, PRICES_RULE, RULES_HASH } from "../../paths";
 import { expectInOrder, html, htmlAt, plain } from "../../testing/render";
 import { coachRows, playerRows, tierRows, type HelpData } from "./facts";
-import { GUIDE } from "./guide";
+import { GUIDE } from "./guide/words";
 import { HelpPage, viewOf } from "./HelpPage";
 import { HELP_DATA } from "./index";
-import { FIRST_RULE, RULES } from "./rules";
+import { FIRST_RULE, RULES } from "./rules/words";
 import { coachLine, playerLine } from "./words";
 
 const DATA: HelpData = { ...HELP_DATA, zone: "UTC" };

@@ -1,8 +1,9 @@
-// Help's guide: the intro, the pages the Help menu steps through, and the glossary (spec/12, Help).
-import { BUFFS, CAPTAIN_MULTIPLIER, captained, HIT_POINTS, TEAM_CAP, TEAMS } from "../../fixtures/competition";
-import { plural } from "../../parts";
-import { BANK_CAP, BENCH, BUDGET, FREE_PER_WEEK, SQUAD_SIZE, STARTERS } from "./facts";
-import { CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, orList, type Item } from "./words";
+// Help's guide, every word of it: the intro, the pages the Help menu steps through, and the
+// glossary (spec/12, Help).
+import { BUFFS, CAPTAIN_MULTIPLIER, captained, HIT_POINTS, TEAM_CAP, TEAMS } from "../../../fixtures/competition";
+import { plural } from "../../../parts";
+import { BANK_CAP, BENCH, BUDGET, FREE_PER_WEEK, SQUAD_SIZE, STARTERS } from "../facts";
+import { CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, orList, type Item } from "../words";
 
 export const INTRO = {
   big: "Flol is a free fantasy game where you pick real LCK players, from Korea's League of Legends league, and score points from how they play in their actual games.",

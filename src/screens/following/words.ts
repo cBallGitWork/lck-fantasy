@@ -46,9 +46,6 @@ export const named = (key: string, name: string) => `${key} ${name}`;
 /** `3 of 50`: how many you follow, of how many you may. */
 export const followCount = (n: number, cap: number) => `${n} of ${cap}`;
 
-/** `Week 3`: a feed week's head, and the week in a picker's line. */
-export const weekHead = (n: number) => `Week ${n}`;
-
 /** `+ 2 more`: swaps a deadline row doesn't list. */
 export const more = (n: number) => `+ ${n} more`;
 

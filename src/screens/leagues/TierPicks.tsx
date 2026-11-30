@@ -1,6 +1,6 @@
-import { BuffIcon, cx, NONE, Panel, pct, RowPlayer, Table, tierInk, TierTag, type Column } from "../../parts";
+import { BuffIcon, cx, NONE, Panel, pct, RowPlayer, Table, tierInk, TierTag, type Column, weekName } from "../../parts";
 import type { TierPick } from "./types";
-import { weekHead, WORDS } from "./words";
+import { WORDS } from "./words";
 
 /**
  * Overall's panel of Captains and buffs by tier (spec/08; approved/leagues/1440-overall.png): a row a tier, Challenger down to
@@ -10,7 +10,7 @@ import { weekHead, WORDS } from "./words";
  */
 export function TierPicks({ week, picks }: { week: number; picks: TierPick[] }) {
   return (
-    <Panel title={WORDS.captainsAndBuffs} sub={weekHead(week)} band className="leagues__panel leagues__tiers">
+    <Panel title={WORDS.captainsAndBuffs} sub={weekName(week)} band className="leagues__panel leagues__tiers">
       <div className="leagues__body">
         <Table columns={COLUMNS} rows={picks} rowKey={(p) => p.tier} selected={(p) => p.mine} label={WORDS.captainsAndBuffs} />
       </div>

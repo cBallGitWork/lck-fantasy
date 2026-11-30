@@ -1,10 +1,10 @@
-import { money, NONE, ordinal, RankMove, SectionHead, signed, Table, TierTag, type Column } from "../../parts";
+import { DOT, money, NONE, ordinal, RankMove, SectionHead, signed, Table, TierTag, type Column, weekName } from "../../parts";
 import type { HistoryRow, PastSeason } from "./fixtures";
 import { countOrNone } from "./format";
-import { dot, weekNo, WORDS } from "./words";
+import { WORDS } from "./words";
 
 const COLUMNS: Column<HistoryRow>[] = [
-  { key: "week", head: WORDS.week, cell: (r) => weekNo(r.week) },
+  { key: "week", head: WORDS.week, cell: (r) => weekName(r.week) },
   { key: "pts", head: WORDS.pts, figure: true, cell: (r) => r.points },
   { key: "total", head: WORDS.total, figure: true, cell: (r) => countOrNone(r.total) },
   { key: "weekRank", head: WORDS.weekRank, figure: true, cell: (r) => countOrNone(r.weekRank) },
@@ -42,11 +42,11 @@ export function ProfileHistory({
         columns={COLUMNS}
         rows={rows}
         rowKey={(r) => String(r.week)}
-        open={{ name: (r) => weekNo(r.week), onOpen: (r) => onOpenWeek(r.week) }}
+        open={{ name: (r) => weekName(r.week), onOpen: (r) => onOpenWeek(r.week) }}
         label={WORDS.history}
       />
       <p className="profile__left">
-        {WORDS.buffsLeft} <b>{buffsLeft.length > 0 ? buffsLeft.join(dot) : NONE}</b>
+        {WORDS.buffsLeft} <b>{buffsLeft.length > 0 ? buffsLeft.join(DOT) : NONE}</b>
       </p>
       {pastSeasons.length > 0 && (
         <>

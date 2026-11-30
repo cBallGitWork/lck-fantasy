@@ -1,14 +1,14 @@
-import { GoLink, Loading, NONE, NotFinalTag, Table, Tag, WeekStep, type Column } from "../../parts";
+import { DOT, GoLink, Loading, NONE, NotFinalTag, Table, Tag, weekName, WeekStep, type Column } from "../../parts";
 import { cardGo, PATHS } from "../../paths";
 import { isBench, MarkBadge, ROLE_NAME, SQUAD_SIZE } from "../../rift";
 import type { PointsWeek, ProfilePick } from "./fixtures";
-import { dot, weekNo, weekTeam, WORDS } from "./words";
+import { weekTeam, WORDS } from "./words";
 
 const onBench = (pick: ProfilePick) => isBench(pick.slot);
 
 /** The slot as the table names it: `Top`, `Flex · Top`, `Bench 1 · Mid`. */
 function pickSlot(pick: ProfilePick): string {
-  const plays = pick.plays ? `${dot}${ROLE_NAME[pick.plays]}` : "";
+  const plays = pick.plays ? `${DOT}${ROLE_NAME[pick.plays]}` : "";
   if (isBench(pick.slot)) return `${WORDS.bench} ${pick.slot.slice(-1)}${plays}`;
   return `${ROLE_NAME[pick.slot]}${plays}`;
 }
@@ -21,10 +21,10 @@ export function ProfilePoints({ week, onWeek, hasPrev, hasNext }: { week: Points
   const starters = week.team?.filter((pick) => !onBench(pick)) ?? [];
   const bench = week.team?.filter(onBench) ?? [];
   return (
-    <section className="profile__points" aria-label={weekNo(week.week)}>
+    <section className="profile__points" aria-label={weekName(week.week)}>
       <div className="profile__week">
         <WeekStep prev={hasPrev ? () => onWeek?.(week.week - 1) : undefined} next={hasNext ? () => onWeek?.(week.week + 1) : undefined}>
-          <h2 className="profile__week-name">{weekNo(week.week)}</h2>
+          <h2 className="profile__week-name">{weekName(week.week)}</h2>
         </WeekStep>
         <b className="profile__week-points num">{week.points}</b>
         {week.average !== undefined && (

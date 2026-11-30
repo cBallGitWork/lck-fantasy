@@ -1,7 +1,7 @@
-import { count, cx, Flag, NONE, OutlinedKey, RankMove, RowPlayer, Table, Tag, TierTag, type Column } from "../../parts";
+import { count, cx, Flag, NONE, OutlinedKey, RankMove, RowPlayer, Table, Tag, TierTag, type Column, weekName } from "../../parts";
 import { profileGo } from "../../paths";
 import type { StandingRow, Standings as StandingsData } from "./types";
-import { chaseText, removeLabel, weekHead, WORDS } from "./words";
+import { chaseText, removeLabel, WORDS } from "./words";
 
 /** Ranks drawn as the podium's squares: gold, silver and bronze (plate.md, Colour). */
 const PODIUM = 3;
@@ -70,7 +70,7 @@ function columns(week: number, deadlinePassed: boolean, tiered: boolean, splitCo
     ...(deadlinePassed
       ? [
           { key: "captain", head: WORDS.captain, width: "colCaptain", cell: (r) => <RowPlayer team={r.captain.team} name={r.captain.name} /> } satisfies Column<StandingRow>,
-          { key: "week", head: weekHead(week), figure: true, width: "colScore", cell: (r) => r.week } satisfies Column<StandingRow>,
+          { key: "week", head: weekName(week), figure: true, width: "colScore", cell: (r) => r.week } satisfies Column<StandingRow>,
         ]
       : []),
     ...(splitColumn

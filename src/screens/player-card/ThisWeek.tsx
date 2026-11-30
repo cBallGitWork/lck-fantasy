@@ -1,4 +1,4 @@
-import { cx, gameNo, NONE, seriesResult, seriesTitle, sum, Time } from "../../parts";
+import { gameNo, NONE, seriesResult, seriesTitle, sum, Table, Time } from "../../parts";
 import type { CardWeek, PlayedSeries, WeekSeries } from "./card";
 import { captainSum, weekNo } from "./words";
 
@@ -29,32 +29,44 @@ export function ThisWeek({ week }: { week: CardWeek }) {
             <b className="num">{isPlayed(s) ? seriesPoints(s) : NONE}</b>
           </h3>
           {isPlayed(s) && (
-            <table className="player-card__games">
-              <tbody>
-                {s.games.map((g, i) => (
-                  <tr key={i} className={cx(!g.counts && "player-card__dropped")}>
-                    <td className="player-card__quiet quiet">{gameNo(i + 1)}</td>
-                    <td>
-                      {g.champion} <span className="player-card__quiet quiet">· {g.outcome ?? g.clock}</span>
-                    </td>
-                    <td className="player-card__right num">{g.kda}</td>
-                    <td className="player-card__right player-card__points num">{g.points}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <Table
+              own="player-card__games"
+              rows={s.games.map((game, i) => ({ game, no: i + 1 }))}
+              rowKey={(r) => String(r.no)}
+              rowClass={(r) => (r.game.counts ? undefined : "player-card__dropped")}
+              columns={[
+                { key: "no", className: "player-card__quiet quiet", cell: (r) => gameNo(r.no) },
+                {
+                  key: "champion",
+                  cell: ({ game }) => (
+                    <>
+                      {game.champion} <span className="player-card__quiet quiet">· {game.outcome ?? game.clock}</span>
+                    </>
+                  ),
+                },
+                { key: "kda", figure: true, cell: (r) => r.game.kda },
+                { key: "points", figure: true, className: "player-card__points", cell: (r) => r.game.points },
+              ]}
+            />
           )}
         </section>
       ))}
-      <table className="player-card__games player-card__total">
-        <tbody>
-          <tr>
-            <td colSpan={2}>{weekNo(week.week)}</td>
-            <td className="player-card__right player-card__quiet quiet num">{started && week.captain !== undefined && captainSum(raw, week.captain)}</td>
-            <td className="player-card__right player-card__points num">{started ? week.total : NONE}</td>
-          </tr>
-        </tbody>
-      </table>
+      <Table
+        own="player-card__games player-card__total"
+        rows={[week]}
+        rowKey={(w) => String(w.week)}
+        columns={[
+          { key: "week", cell: (w) => weekNo(w.week) },
+          { key: "gap", cell: () => null },
+          {
+            key: "captain",
+            figure: true,
+            className: "player-card__quiet quiet",
+            cell: (w) => started && w.captain !== undefined && captainSum(raw, w.captain),
+          },
+          { key: "total", figure: true, className: "player-card__points", cell: (w) => (started ? w.total : NONE) },
+        ]}
+      />
     </div>
   );
 }

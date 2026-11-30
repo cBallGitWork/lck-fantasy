@@ -1,5 +1,8 @@
 // The roles and lineup slots, named once (spec/01; plate.md, Card view). Their names are words.ts's.
 
+import { sum } from "../parts/util/sum";
+import { SEASON_DATA } from "../region";
+
 export type RoleKey = "top" | "jng" | "mid" | "bot" | "sup";
 export type SlotKey = RoleKey | "flex" | "coach";
 /** The role a player plays, or coach. */
@@ -22,8 +25,10 @@ export const PERSON_ROLES: readonly PersonRole[] = [...ROLE_KEYS, "coach"];
 /** The seven starters in the LCK broadcast's lineup order. */
 export const LINEUP_ORDER: readonly SlotKey[] = [...ROLE_KEYS, "flex", "coach"];
 
-/** A squad's nine: the seven starters and the bench. */
-export const SQUAD_SIZE = LINEUP_ORDER.length + BENCH_SLOTS.length;
+const { starterSlots, benchSize } = SEASON_DATA.settings.squad;
+
+/** A squad's nine: the seven starters and the bench, as the season's data holds them. */
+export const SQUAD_SIZE = sum(Object.values(starterSlots)) + benchSize;
 
 /** The role a Flex plays; every other slot, and the coach, plays none. */
 export function flexPlays(slot: SquadSlot, role: PersonRole): RoleKey | undefined {

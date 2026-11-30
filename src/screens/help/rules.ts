@@ -1,5 +1,5 @@
 // Help's Rules: every rule, in groups, each item opening and closing, as FPL's Rules (spec/12, Help).
-import { captained, HIT_POINTS, TEAM_CAP } from "../../fixtures/competition";
+import { captained, HIT_POINTS, TEAM_CAP } from "../../fixtures/week3";
 import { MINUS, plural, signed } from "../../parts";
 import { PRICES_RULE } from "../../paths";
 import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, SQUAD_SIZE, STARTERS } from "./facts";

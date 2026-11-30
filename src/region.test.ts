@@ -1,8 +1,7 @@
 import { describe, expect, test } from "vitest";
-import season from "../data/lck/season-2027.json";
-import { SEASON } from "./fixtures/competition";
+import { SEASON } from "./fixtures/week3";
 import { PATHS } from "./paths";
-import { REGION, regionOf } from "./region";
+import { REGION, regionOf, SEASON_DATA as season } from "./region";
 
 describe("the region's names come from its data (#374)", () => {
   test("the hub's address and the season label are the LCK's season file's", () => {

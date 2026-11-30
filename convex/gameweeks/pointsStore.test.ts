@@ -5,6 +5,7 @@ import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fix
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { HOUR_MS } from "../world/fixtures";
+import { LCK_2027, type SeasonFile } from "../world/season";
 import lckTeams from "../../data/lck/teams.json";
 
 const store = internal.gameweeks.pointsStore;
@@ -97,14 +98,15 @@ describe("a series' points from stored games (#503)", () => {
     expect(week.mine!.picks.find((one) => one.pick.handle === "Faker")).toMatchObject({ series: [], points: 0 });
   });
 
-  test("the scoring table is the season's data: a line's value changed, the stored games score by it", async () => {
+  test("the scoring table is the gameweek's data: a line's value changed, the stored games score by it", async () => {
     const { t, season, entry } = await world();
     const ace = await entry("Ace", BRO_SQUAD);
     const before = await t.query(store.weekPointsOf, { season, gameweek: 1, entry: ace });
     await t.run(async (ctx) => {
-      const { settings } = (await ctx.db.get(season))!;
+      const row = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", 1)).unique())!;
+      const { settings, stages } = row.ranUnder!;
       const player = { ...settings.scoring.player, deathless: { on: true, points: 4 } };
-      await ctx.db.patch(season, { settings: { ...settings, scoring: { ...settings.scoring, player } } });
+      await ctx.db.patch(row._id, { ranUnder: { settings: { ...settings, scoring: { ...settings.scoring, player } }, stages } });
     });
     const after = await t.query(store.weekPointsOf, { season, gameweek: 1, entry: ace });
     const morgan = (week: typeof before) => week.mine!.picks.find((one) => one.pick.handle === "Morgan")!.points;
@@ -120,6 +122,51 @@ describe("a series' points from stored games (#503)", () => {
       await ctx.db.patch(krx._id, { oeId: DRX });
     });
     await expect(t.query(store.weekPointsOf, { season, gameweek: 1, entry: ace })).rejects.toThrow("has no code in data");
+  });
+});
+
+/** data/lck's season loaded again with `change` made to its settings, gameweeks 1 and 2 at `world`'s
+ *  deadlines, both passed. */
+async function reloaded(t: Awaited<ReturnType<typeof world>>["t"], change: (settings: SeasonFile["settings"]) => void) {
+  const data = structuredClone(LCK_2027);
+  change(data.settings);
+  data.gameweeks[0]!.deadline = new Date(OE_GAME_1.startedAt - HOUR_MS).toISOString();
+  data.gameweeks[1]!.deadline = new Date(OE_GAME_1.startedAt + DAY_MS).toISOString();
+  await t.mutation(internal.world.season.loadSeason, { data });
+}
+
+describe("a closed gameweek keeps the settings it ran under (spec/10, Stages and their settings)", () => {
+  test("the hit changed from −6 to −4 after gameweek 2 closes: its points don't move", async () => {
+    const { t, season, entry } = await world();
+    const ace = await entry("Ace", BRO_SQUAD);
+    // Three transfers in gameweek 2, after gameweek 1's unlimited: 2 free and one hit.
+    await t.run(async (ctx) => {
+      const swaps = [
+        [{ team: "KRX", role: "top", handle: "Rich" }, { team: "T1", role: "top", handle: "Zeus" }],
+        [{ team: "KRX", role: "jungle", handle: "Sponge" }, { team: "T1", role: "jungle", handle: "Guwon" }],
+        [{ team: "BRO", role: "top", handle: "Morgan" }, { team: "T1", role: "top", handle: "Doran" }],
+      ] as const;
+      for (const [i, [out, into]] of swaps.entries()) {
+        await ctx.db.insert("transfers", { entry: ace, gameweek: 2, confirm: i + 1, out, in: into, outPrice: 0, inPrice: 0, outBuyPrice: 0 });
+      }
+    });
+    const week2 = () => t.query(store.weekPointsOf, { season, gameweek: 2, entry: ace });
+    // Nobody plays in gameweek 2: the hit alone.
+    expect((await week2()).mine!.total).toBe(-6);
+    await reloaded(t, (settings) => {
+      settings.transfers.hitPoints = 4;
+    });
+    expect((await week2()).mine!.total).toBe(-6);
+  });
+
+  test("a scoring line changed after gameweek 1 closes: its points don't move", async () => {
+    const { t, season, entry } = await world();
+    const ace = await entry("Ace", BRO_SQUAD);
+    const before = await t.query(store.weekPointsOf, { season, gameweek: 1, entry: ace });
+    await reloaded(t, (settings) => {
+      settings.scoring.player.deathless = { on: true, points: 4 };
+    });
+    expect(await t.query(store.weekPointsOf, { season, gameweek: 1, entry: ace })).toEqual(before);
   });
 });
 

@@ -3,6 +3,7 @@
 import { v, type Infer } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { now } from "../admin/clock";
 import { competitionFields, gameweekState, pricedPick } from "../schema";
 import { seasonSettings, split, stage } from "./seasonSettings";
 import type { Prices } from "../squads/budget";
@@ -37,8 +38,8 @@ export const loadSeason = internalMutation({
 /** A season file stored, each row updated in place. */
 export async function storeSeason(ctx: MutationCtx, data: SeasonFile): Promise<Id<"seasons">> {
   const competition = await upsertCompetition(ctx, data.competition);
-  const season = await upsertSeason(ctx, competition, data);
-  await upsertGameweeks(ctx, season, data.gameweeks, data.stages);
+  const { season, before } = await upsertSeason(ctx, competition, data);
+  await upsertGameweeks(ctx, season, data, before);
   await upsertPrices(ctx, season, data.prices);
   return season;
 }
@@ -100,19 +101,25 @@ async function upsertCompetition(ctx: MutationCtx, competition: SeasonFile["comp
   return existing._id;
 }
 
-async function upsertSeason(ctx: MutationCtx, competition: Id<"competitions">, data: SeasonFile): Promise<Id<"seasons">> {
+/** The season stored, and the settings it held before: null for a new one. */
+async function upsertSeason(ctx: MutationCtx, competition: Id<"competitions">, data: SeasonFile): Promise<{ season: Id<"seasons">; before: RanUnder | null }> {
   const fields = { competition, year: data.year, splits: data.splits, settings: data.settings, stages: data.stages, madeUp: data.madeUp };
   const existing = await ctx.db
     .query("seasons")
     .withIndex("by_competition", (q) => q.eq("competition", competition).eq("year", data.year))
     .unique();
-  if (existing === null) return ctx.db.insert("seasons", fields);
+  if (existing === null) return { season: await ctx.db.insert("seasons", fields), before: null };
   await ctx.db.patch(existing._id, fields);
-  return existing._id;
+  return { season: existing._id, before: { settings: existing.settings, stages: existing.stages } };
 }
 
-async function upsertGameweeks(ctx: MutationCtx, season: Id<"seasons">, gameweeks: SeasonFile["gameweeks"], stages: SeasonFile["stages"] = []) {
-  for (const { number, split, deadline, state, stage } of gameweeks) {
+/** Each gameweek stored with the file's settings, but one whose deadline has passed keeps those it ran
+ *  under: a setting changes only before a gameweek's deadline (spec/10, Stages and their settings). */
+async function upsertGameweeks(ctx: MutationCtx, season: Id<"seasons">, data: SeasonFile, before: RanUnder | null) {
+  const stages = data.stages ?? [];
+  const fresh: RanUnder = { settings: data.settings, stages: data.stages };
+  let at: number | undefined;
+  for (const { number, split, deadline, state, stage } of data.gameweeks) {
     if (stage !== undefined && !stages.some((s) => s.name === stage && s.split === split)) {
       throw new Error(`Gameweek ${number}'s stage ${stage} isn't one of split ${split}'s stages.`);
     }
@@ -121,10 +128,23 @@ async function upsertGameweeks(ctx: MutationCtx, season: Id<"seasons">, gameweek
       .query("gameweeks")
       .withIndex("by_season", (q) => q.eq("season", season).eq("number", number))
       .unique();
-    if (existing === null) await ctx.db.insert("gameweeks", fields);
-    else await ctx.db.patch(existing._id, fields);
+    if (existing === null) {
+      await ctx.db.insert("gameweeks", { ...fields, ranUnder: fresh });
+      continue;
+    }
+    // Read only on a reload: a sim's season is first loaded before its clock starts.
+    at ??= await now(ctx);
+    const closed = existing.deadline <= at;
+    await ctx.db.patch(existing._id, { ...fields, ranUnder: closed ? (existing.ranUnder ?? before ?? fresh) : fresh });
   }
 }
+
+/** A gameweek's settings and stages: its season's until its deadline, then those it kept (spec/10). */
+export type RanUnder = { settings: Doc<"seasons">["settings"]; stages?: Doc<"seasons">["stages"] };
+
+/** The settings `gameweek` runs under; its season's on a row stored before gameweeks kept theirs (#533). */
+export const settingsOf = (season: Doc<"seasons">, gameweek: Doc<"gameweeks">): RanUnder =>
+  gameweek.ranUnder ?? { settings: season.settings, stages: season.stages };
 
 async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, prices: SeasonFile["prices"]) {
   for (const { fromGameweek, picks } of prices) {

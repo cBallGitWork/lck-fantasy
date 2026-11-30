@@ -109,6 +109,19 @@ describe("a season loaded from data/lck", () => {
     expect(got.gameweeks[2]!.deadline).toBe(Date.UTC(2027, 0, 13, 7, 45));
   });
 
+  test("a setting changed takes from the next deadline: a passed gameweek keeps its own (spec/10, Stages and their settings)", async () => {
+    const { t } = await loaded();
+    await t.run(async (ctx) => {
+      const first = (await ctx.db.query("gameweeks").withIndex("by_season").first())!;
+      await ctx.db.patch(first._id, { deadline: Date.now() - 1 });
+    });
+    const data = structuredClone(LCK_2027);
+    data.settings.transfers.hitPoints = 4;
+    await t.mutation(season.loadSeason, { data });
+    const hits = await t.run(async (ctx) => (await ctx.db.query("gameweeks").collect()).slice(0, 2).map((row) => row.ranUnder!.settings.transfers.hitPoints));
+    expect(hits).toEqual([6, 4]);
+  });
+
   test("a season not loaded reads as none", async () => {
     const t = convexTest(schema, modules);
     expect(await t.query(season.seasonOf, LCK)).toBeNull();

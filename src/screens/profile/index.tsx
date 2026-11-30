@@ -109,7 +109,7 @@ function Banner({ manager, follow, onFollow }: { manager: ProfileManager; follow
 export function ProfileScreen() {
   const { managerId = "" } = useParams({ strict: false });
   const initialTab = useDevState<ProfileTab>({ history: "History", transfers: "Transfers" });
-  if (!MADE_UP_MANAGER_IDS.has(managerId) && !PROFILES[managerId])
+  if (!MADE_UP_MANAGER_IDS.has(managerId))
     return (
       <PageFrame screen="profile" account={SIGNED_IN}>
         <Empty title={WORDS.noSuchManager}>

@@ -50,7 +50,7 @@ What shows a fact: tags, tables, lists, crests, states.
 - `FactMark.tsx`: a fact's 20px mark before its word: Star's gold star, Flop's red falling line, Most bought's and Most sold's ringed plus and minus, Killer's crossed swords in `--text` (plate.md, A fact's mark).
 - `RowPlayer.tsx`: a player named in a row: his team's bar and code, then his name (`T1 Faker`).
 - `Hint.tsx`: a word's hover (spec/12, Words): one short line on hover, or on tap on the phone; the words-alone lines (`HINTS`) and C's (`captainHint`).
-- `Table.tsx`: 40px rows, figures right, long names truncated with their full text, a sorted head, column groups, a rule above a row starting a group (`ruleAbove`), a row's `›` (`open`); sticky head and name column for the wide table.
+- `Table.tsx`: 40px rows, figures right, long names truncated with their full text, a sorted head, column groups, a rule above a row starting a group (`ruleAbove`), a row's `›` (`open`); sticky head and name column for the wide table. A page that draws a table its own way passes its class as `own`, which turns the part's rows, padding, rules and hover off; it can leave out the head row, span a head, choose a row (`onRow`) and add a row under one (`rowBelow`).
 - `SeriesList.tsx`: the week's series: day, teams, then score and state, or the time.
 - `SeriesPanel.tsx`: the week's series panel, one part on Points and Home: its title on the band, then each series in a ruled row with both teams' bars, its result, `Live` with the score, or its time.
 - `SeriesStrip.tsx`: a card's series strip: the last 3 with points (`Live` while live), a 2px `--text` rule, the next 3 with `Bo3`, the first in `--text` (player card, coach card).

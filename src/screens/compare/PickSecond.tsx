@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { cx, money, selectable, TeamCode } from "../../parts";
+import { money, Table, TeamCode } from "../../parts";
 import { searchGroups } from "./rules";
 import type { ComparePlayer, SearchRow } from "./fixtures";
 import { findA, moreRoles, ROLE_PLURAL } from "./words";
@@ -37,29 +37,19 @@ export function PickSecond({
       {groups.map((group) => (
         <section key={group.role}>
           <h3 className="compare__group quiet">{ROLE_PLURAL[group.role]}</h3>
-          <table className="compare__results">
-            <colgroup>
-              <col className="compare__team-col" />
-              <col />
-              <col className="compare__price-col" />
-              <col className="compare__score-col" />
-            </colgroup>
-            <tbody>
-              {group.rows.map((row) => {
-                const pick = canPick(row.name) ? () => onPick(row.name) : undefined;
-                return (
-                  <tr key={row.name} className={cx(pick && "compare__result--pick")} {...selectable(pick)}>
-                    <td className="quiet">
-                      <TeamCode team={row.team} />
-                    </td>
-                    <td className="compare__result-name">{row.name}</td>
-                    <td className="compare__result-price">{money(row.priceM)}</td>
-                    <td className="compare__result-points">{row.points}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <Table
+            own="compare__results"
+            rows={group.rows}
+            rowKey={(row) => row.name}
+            rowClass={(row) => (canPick(row.name) ? "compare__result--pick" : undefined)}
+            onRow={(row) => (canPick(row.name) ? () => onPick(row.name) : undefined)}
+            columns={[
+              { key: "team", width: "colFigure", className: "quiet", cell: (row) => <TeamCode team={row.team} /> },
+              { key: "name", className: "compare__result-name", cell: (row) => row.name },
+              { key: "price", width: "colPrice", className: "compare__result-price", cell: (row) => money(row.priceM) },
+              { key: "points", className: "compare__result-points", cell: (row) => row.points },
+            ]}
+          />
         </section>
       ))}
       {showMore && (

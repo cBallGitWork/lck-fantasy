@@ -184,13 +184,7 @@
   padding: var(--s-3) 0 var(--s-1);
   font-weight: var(--w-semi);
 }
-.compare__team-col {
-  width: var(--m-col-figure);
-}
-.compare__price-col {
-  width: var(--m-col-price);
-}
-.compare__score-col {
+.compare__results col:last-child {
   width: calc(var(--s-7) + var(--s-3));
 }
 .compare__results td {

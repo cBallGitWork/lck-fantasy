@@ -1,4 +1,4 @@
-import { SIGNED_IN } from "../../fixtures/competition";
+import { SIGNED_IN } from "../../fixtures/week3";
 import { GoLink, PageFrame, PageHead } from "../../parts";
 import { PATHS, SCREEN_NAME } from "../../paths";
 import privacy from "../../../docs/legal/privacy.md?raw";

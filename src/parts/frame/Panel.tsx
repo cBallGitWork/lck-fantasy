@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { cx } from "../util/cx";
+// Table's CSS first, so `panel__rows` draws over an `own` Table's reverted rows.
+import "../display/Table.css";
 import "./Panel.css";
 
 /**

@@ -10,10 +10,10 @@ import { RIFT_VIEW, VIEWS, type PerfectGameData, type PerfectView } from "./type
 import { WORDS } from "./words";
 
 /** The week a path names: `/perfect-game` the current week, `/perfect-game/3` Week 3; undefined for any other. */
-export const perfectWeekOf = (param: string | undefined) => weekInPath(param, PERFECT_WEEKS, PERFECT_LATEST_WEEK);
+export const weekOf = (param: string | undefined) => weekInPath(param, PERFECT_WEEKS, PERFECT_LATEST_WEEK);
 
 /** The week's ‹ and ›: the week in the path (`/perfect-game/2`); none before Week 1 or past the current week. */
-export const perfectWeekNav = (week: number) =>
+export const weekNav = (week: number) =>
   weekSteps(week, PERFECT_LATEST_WEEK, (n): Go => ({ to: PATHS.perfectGameWeek, params: { week: String(n) } }));
 
 /**
@@ -22,7 +22,7 @@ export const perfectWeekNav = (week: number) =>
  */
 export function PerfectGameScreen() {
   const { week: param } = useParams({ strict: false });
-  const week = perfectWeekOf(param);
+  const week = weekOf(param);
   const game = week === undefined ? undefined : PERFECT_WEEKS.get(week);
   if (week === undefined || !game)
     return (
@@ -47,6 +47,6 @@ function PerfectGameWeek({ game, week }: { game: PerfectGameData; week: number }
     rememberView(VIEW_KEYS.board, next);
   };
   return (
-    <PerfectGame game={game} view={view} onView={chooseView} weekNav={perfectWeekNav(week)} selected={selected} onSelect={setSelected} />
+    <PerfectGame game={game} view={view} onView={chooseView} weekNav={weekNav(week)} selected={selected} onSelect={setSelected} />
   );
 }

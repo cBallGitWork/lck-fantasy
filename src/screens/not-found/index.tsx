@@ -1,4 +1,4 @@
-import { SIGNED_IN } from "../../fixtures/competition";
+import { SIGNED_IN } from "../../fixtures/week3";
 import { Empty, LinkGo, PageFrame } from "../../parts";
 import { PATHS, tabTitle } from "../../paths";
 import { WORDS } from "./words";

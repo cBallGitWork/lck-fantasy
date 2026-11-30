@@ -173,8 +173,11 @@ describe("Overall in Split 1 (overall.html's layout)", () => {
     expect(out).not.toContain("Legend");
   });
 
-  test("shows the top 7, a gap, your neighbourhood, and a pager to the last page with Find me", () => {
+  test("shows the top 7, a gap, your neighbourhood, and a pager to the last page with Find me, the page you are on current", () => {
     expectInOrder(out, ["1—Unkillable FCHa-eun SeoT1 Faker112352", "Viper's Nest", "⋯", "48,209", "Rookie Mistake", `48,2116,904${MANAGER.team}`, "Moss Rock", "123⋯1,063Find me"]);
+    const pager = html(overall()).match(/<nav class="leagues__pager".*?<\/nav>/)?.[0] ?? "";
+    expect(pager.match(/aria-current="page"[^<]*/g)).toEqual(['aria-current="page">1']);
+    expect(pager).not.toContain("aria-pressed");
   });
 
   test("Overall's table has no chase tag: Points shows the gap to the next tier (spec/08)", () => {

@@ -4,7 +4,7 @@ import { STATS_PLAYERS } from "../../fixtures/week3";
 import { RIOT_NOTICE } from "../../parts";
 import { PATHS, SCREEN_NAME } from "../../paths";
 import { expectInOrder, html, htmlAt, text } from "../../testing/render";
-import { stepWeek, weekOf } from ".";
+import { weekNav, weekOf } from ".";
 import { WEEK3_PRICES, WEEK4_PRICES, type PriceMove } from "./fixtures";
 import { biggestFirst, cardOf, PriceChangesPage } from "./PriceChangesPage";
 import { WORDS } from "./words";
@@ -94,10 +94,10 @@ describe("controls", () => {
   });
 
   test("stepping goes to the week's address and stops at the first and the latest week", () => {
-    expect(stepWeek(4, -1)).toEqual(WEEK3);
-    expect(stepWeek(3, 1)).toEqual(WEEK4);
-    expect(stepWeek(4, 1)).toBeUndefined();
-    expect(stepWeek(3, -1)).toBeUndefined();
+    expect(weekNav(4).prev).toEqual(WEEK3);
+    expect(weekNav(3).next).toEqual(WEEK4);
+    expect(weekNav(4).next).toBeUndefined();
+    expect(weekNav(3).prev).toBeUndefined();
   });
 
   test("How prices move › shows only once it has somewhere to go", () => {

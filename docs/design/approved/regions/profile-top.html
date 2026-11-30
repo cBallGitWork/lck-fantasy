@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profile: two regions</title>
+<!-- The profile's top in both regions (spec/16, issue #375), approved by Craig on 30 Nov 2026. ?v=lck, lec, one. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600;700&family=Cinzel:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="../pick-team/base.css">
+<link rel="stylesheet" href="../pick-team/look.css">
+<link rel="stylesheet" href="../regions/lec.css">
+<style>
+/* The profile's top, redrawn in Points', Home's and Leagues' look (issue #375, story 4). ?v=lck, lec, one. */
+:root { --head-band: #1D46A8; --on-head-band: #EEF1F8; --up: #4CD98A; --down: #FF6B78; --banner: #F0D58C; }
+[hidden] { display: none !important; }
+.num { font-family: var(--fig); text-align: right; }
+.up { color: var(--up); } .down { color: var(--down); }
+.bar4 { display: inline-block; width: 4px; height: 12px; margin-right: 6px; vertical-align: -1px; }
+.region { display: flex; background: var(--fill); }
+.region a { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; font: 600 14px/20px var(--sans); color: var(--mid); border-bottom: 2px solid transparent; }
+.region .is-here { background: var(--paper); color: var(--text); outline: 1px solid var(--mid); border-bottom-color: var(--text); }
+
+/* The banner: the person, then a half a region, each half the region's tab. Each half is drawn in its own region's colours. */
+.banner { display: grid; grid-template-columns: 232px 1fr 1fr; border: 1px solid var(--line); background: var(--band); }
+.banner--one { grid-template-columns: 232px 1fr; }
+.who { display: flex; flex-direction: column; justify-content: flex-start; gap: 16px; padding: 16px 16px 16px; padding-top: 16px; border-right: 1px solid var(--line); }
+.who__name { display: flex; align-items: center; gap: 8px; font: 700 20px/24px var(--head); letter-spacing: var(--head-track); }
+.who__name svg { flex: none; }
+.who .key { align-self: flex-start; min-height: 32px; font-size: 14px; }
+.who__since { color: var(--mid); font-size: 12px; line-height: 16px; }
+.half { position: relative; display: grid; grid-template-columns: 48px 1fr; gap: 12px 16px; align-content: start; padding: 12px 16px 16px; background: var(--paper); color: var(--text); border-top: 4px solid var(--rule); border-bottom: 2px solid transparent; cursor: pointer; }
+.half + .half { border-left: 1px solid var(--line); }
+.half__tab { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font: 600 14px/20px var(--sans); }
+.half__tab .go { margin-left: auto; font: 400 20px/20px var(--sans); color: var(--text); }
+.half:not(.is-here) .half__tab, .half:not(.is-here) .half__team b, .half:not(.is-here) .half__rank .tier, .half:not(.is-here) .half__rank .fig b { color: var(--mid); font-weight: 600; }
+.half.is-here .half__tab { font-weight: 700; }
+.half__crest, .half__rank .crest { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
+.half__crest img, .half__crest svg { width: 48px; height: 48px; }
+.half__team { min-width: 0; }
+.half__team b { display: block; font: 700 20px/24px var(--head); letter-spacing: var(--head-track); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.half__team .ko { display: block; font: 400 16px/24px var(--ko); color: var(--banner); }
+.half__team .fan { display: block; font-size: 12px; line-height: 20px; color: var(--mid); }
+.half__rank { grid-column: 1 / -1; display: grid; grid-template-columns: 48px 1fr auto; gap: 0 16px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); }
+.half__rank .crest { display: flex; justify-content: center; }
+.half__rank .tier { font: 600 14px/20px var(--sans); }
+.half__rank .tier small { display: block; font: 400 12px/16px var(--sans); color: var(--mid); }
+.half__rank .fig { display: flex; align-items: baseline; gap: 12px; }
+.half__rank .fig b { font: 700 28px/32px var(--fig); }
+.half__rank .fig span { font: 400 14px/20px var(--fig); }
+/* The shown half: its ground, a 2px --text underline as a tab. The other: its region's darkest ground, words kept bright. */
+.half.is-here { border-bottom-color: var(--text); cursor: default; }
+.half:not(.is-here) { background: var(--bg); }
+.half:not(.is-here) .half__rank { border-top-color: var(--line); }
+/* The one-region banner: crest and name at the left, the rank at the right, on one line. */
+.banner--one .half { grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; }
+.half__rank .tier, .half__rank .fig { white-space: nowrap; }
+.banner { min-width: 0; } .banner > * { min-width: 0; }
+.banner--one .half__rank { grid-column: auto; border: 0; padding: 0 0 0 24px; border-left: 1px solid var(--line); grid-template-columns: 48px auto auto; }
+
+/* The region's tabs below the banner, and the week. */
+.tabs { display: flex; border-bottom: 1px solid var(--line); }
+.tabs span { padding: 12px 16px; color: var(--mid); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs .is-here { color: var(--text); font-weight: 600; border-bottom-color: var(--text); }
+.wk { display: flex; align-items: baseline; gap: 16px; }
+.wk__nav { display: flex; align-items: center; gap: 8px; font: 700 20px/24px var(--head); }
+.wk__nav i { font-style: normal; display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border: 1px solid var(--line); font-size: 14px; color: var(--mid); }
+.wk__pts { font: 700 28px/32px var(--fig); }
+.wk__fig { color: var(--mid); }
+.wk__fig b { color: var(--text); font-family: var(--fig); font-weight: 600; }
+.tag { border-color: var(--text); }
+.tag--dash { border-style: dashed; }
+
+.tp { background: var(--paper); border: 1px solid var(--line); border-top: 2px solid var(--text); }
+.tp table { width: 100%; border-collapse: collapse; }
+.tp th { font: 400 12px/32px var(--sans); color: var(--mid); text-align: left; padding: 0 12px; }
+.tp td { height: 40px; padding: 0 12px; border-top: 1px solid var(--line); white-space: nowrap; }
+.tp td:first-child, .tp th:first-child { padding-left: 16px; width: 128px; color: var(--mid); }
+.tp th.num, .tp td.num { width: 56px; text-align: right; }
+.tp td.num { font-weight: 600; }
+.tp .who2 { width: 240px; }
+.tp .who2 b { font-weight: 600; }
+.tp .who2 span { font-weight: 400; }
+.tp tr.sub td { height: 28px; background: var(--fill); font-size: 12px; color: var(--mid); }
+.tp .mk { display: inline-flex; vertical-align: -5px; margin-left: 8px; }
+.tp td.nil { color: var(--mid); font-weight: 400; }
+.cv { display: inline-flex; width: 20px; height: 20px; margin-left: 8px; border-radius: 50%; align-items: center; justify-content: center; font: 700 12px/1 var(--sans); vertical-align: 0; }
+.cv--c { background: var(--gold); color: var(--on-gold); }
+.cv--v { border: 1px solid var(--text); }
+.res { display: inline-flex; align-items: center; gap: 8px; width: 192px; }
+.res > span:nth-child(2) { width: 80px; }
+.chip { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; border: 1px solid; font: 600 12px/1 var(--fig); }
+.chip--w { color: var(--up); border-color: var(--up); }
+.chip--l { color: var(--down); border-color: var(--down); }
+.chip--n { color: var(--mid); border: 1px dashed var(--soft); }
+.res small { color: var(--mid); font-size: 12px; }
+.res .sc { font-family: var(--fig); }
+
+/* The side column's panels: a title on the region's band. */
+.sp { background: var(--paper); border: 1px solid var(--line); }
+.sp__t { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 4px 16px; background: var(--head-band); color: var(--on-head-band); font: 700 16px/24px var(--head); }
+.sp__t span { font: 400 12px/20px var(--sans); }
+.sp__r { display: grid; grid-template-columns: 1fr auto 64px; gap: 0 8px; align-items: center; min-height: 40px; padding: 0 16px; border-top: 1px solid var(--line); }
+.sp__r:first-of-type { border-top: 0; }
+.sp__r > span:first-child { display: flex; align-items: center; gap: 8px; }
+.sp__r b { font: 600 14px/20px var(--fig); }
+.sp__r .m { font: 400 12px/20px var(--fig); text-align: right; }
+.lmark { width: 20px; height: 20px; flex: none; }
+.led { margin: 12px 16px 0; padding: 12px; background: #0B0B0B; color: #F6C343; font: 700 14px/20px var(--fig); letter-spacing: 2px; background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 4px 4px; }
+.led + p { padding: 4px 16px 12px; color: var(--mid); font-size: 12px; }
+.led + p b { color: var(--text); font-weight: 600; }
+.side .placeholder { height: 112px; }
+.lec .wordmark { color: var(--gold); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../regions/badges.js"></script>
+<script src="../regions/lec-crests.js"></script>
+<script src="../tier-crests/crest.js"></script>
+<script>
+(function () {
+  const V = new URLSearchParams(location.search).get("v") || "lck";
+  const LEC = V === "lec", ONE = V === "one";
+  if (LEC) document.body.classList.add("lec");
+  const KIT = "../../../../data/lck/";
+  const RIOT = 'Flol was created under Riot Games\' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.';
+  const BAR = { T1: "#E2012D", GEN: "#AA8A00", HLE: "#F3741B", DK: "#F5F5F5", KT: "#EC1B23", NS: "#D3202F", KRX: "#E01E5A", BFX: "#F5C400", BRO: "#1F8A4C", DNS: "#2D6BFF",
+    G2: "#F2F2F2", FNC: "#FF7A00", KC: "#3B7BFF", MKOI: "#9B5CFF", VIT: "#F5E200", TH: "#D9B44A", SK: "#E5E5E5", GX: "#FF4655", NAVI: "#FFE100", SHFT: "#2FD3B0" };
+  const team = (code, name) => `<i class="bar4" style="background:${BAR[code]}"></i><span>${code}</span> <b>${name}</b>`;
+  const crest = (code) => (window.LEC_CREST[code] ? window.LEC_CREST[code] : `<img src="${KIT}crests/${code}.svg" alt="">`);
+  const tier = (t, w) => window.tierCrest(t.split(" ")[0], w);
+  const KR = '<svg viewBox="0 0 30 20" width="24" height="16" aria-label="South Korea"><rect width="30" height="20" fill="#fff"/><path d="M11 10a4 4 0 0 1 8 0a2 2 0 0 1-4 0a2 2 0 0 0-4 0z" fill="#CD2E3A"/><path d="M11 10a4 4 0 0 0 8 0a2 2 0 0 0-4 0a2 2 0 0 1-4 0z" fill="#0047A0"/><g stroke="#000" stroke-width="1"><path d="M5 4.5l2.5-2.2M5.7 5.3l2.5-2.2M6.4 6.1l2.5-2.2M21.1 15.4l2.5-2.2M21.8 16.2l2.5-2.2M22.5 17l2.5-2.2M5 15.5l2.5 2.2M5.7 14.7l2.5 2.2M6.4 13.9l2.5 2.2M21.1 4.6l2.5 2.2M21.8 3.8l2.5 2.2M22.5 3l2.5 2.2"/></g></svg>';
+  const UK = `<img src="${"../../../../data/flags/united-kingdom.svg"}" width="24" height="16" alt="United Kingdom">`;
+  const STAR = '<svg viewBox="0 0 20 20" width="20" height="20" aria-label="Star"><path d="M10 1.5l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L1.4 7.8l6-.7z" fill="#E0B04A"/></svg>';
+  const FLOP = '<svg viewBox="0 0 20 20" width="20" height="20" aria-label="Flop" fill="none" stroke="#FF6B78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6l6 6 3-3 6 6"/><path d="M17 10v5h-5"/></svg>';
+  const GROUP = '<svg class="lmark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="7" cy="7" r="3"/><path d="M1.5 17a5.5 5.5 0 0 1 11 0"/><circle cx="14.5" cy="8" r="2.4"/><path d="M14 12.2a4.6 4.6 0 0 1 4.8 4.8"/></svg>';
+
+  // The person's regions: [region, team, hangul, favourite, tier, Overall, move, rule colour].
+  const R = ONE
+    ? { LCK: { team: "Peanut Butter Gank", ko: "땅콩버터 갱", fav: "T1", tier: "Platinum II", rank: "61,402nd", move: 1210, rule: "#1D46A8" } }
+    : { LCK: { team: "Chovy Was Right There", ko: "쵸비는 바로 거기 있었다", fav: "GEN", tier: "Diamond II", rank: "2,104th", move: 312, rule: "#1D46A8" },
+        LEC: { team: "Caps Lock On", fav: "G2", tier: "Gold I", rank: "18,330th", move: -1046, rule: "#2FE0B5" } };
+  const here = LEC ? "LEC" : "LCK";
+  const LCK_VARS = "--bg:#0A1226;--paper:#111B36;--line:#22305A;--fill:#18244A;--band:#050A18;--text:#EEF1F8;--mid:#9AA6C8;--soft:#4A5884;--gold:#E0B04A";
+  const LEC_VARS = "--bg:#0A0820;--paper:#14112E;--line:#2B2752;--fill:#1E1A42;--band:#050414;--text:#F2F1F8;--mid:#A7A4C8;--soft:#55508A;--gold:#FF5A1F";
+  const mv = (m) => `<span class="${m > 0 ? "up" : "down"}">${m > 0 ? "▲" : "▼"} ${Math.abs(m).toLocaleString("en")}</span>`;
+  const half = (r) => {
+    const d = R[r], on = r === here;
+    return `<div class="half${on ? " is-here" : ""}" role="tab" aria-selected="${on}" style="${r === "LEC" ? LEC_VARS : LCK_VARS};--rule:${d.rule}">
+      <div class="half__tab">${r}${on || ONE ? "" : `<span class="go">›</span>`}</div>
+      <span class="half__crest">${crest(d.fav)}</span>
+      <div class="half__team"><b>${d.team}</b>${d.ko ? `<span class="ko">${d.ko}</span>` : ""}</div>
+      <div class="half__rank"><span class="crest">${tier(d.tier, 48)}</span><span class="tier">${d.tier}<small>Overall</small></span><span class="fig"><b>${d.rank}</b>${mv(d.move)}</span></div>
+    </div>`;
+  };
+  const person = ONE ? { name: "Dan Okafor", flag: UK, key: "Follow" } : { name: "Minji Park", flag: KR, key: "Following ✓" };
+  const banner = `<div class="banner${ONE ? " banner--one" : ""}" role="tablist">
+    <div class="who"><span class="who__name">${person.flag}${person.name}</span><a class="key" href="#">${person.key}</a></div>
+    ${Object.keys(R).map(half).join("")}</div>`;
+
+  // The shown region's team in Week 3: [slot, code, name, mark, pts, series...]; a series is [result, v, score, day].
+  const W = (v, s, d) => ["W", v, s, d], L = (v, s, d) => ["L", v, s, d], N = (v, d) => ["", v, "", d];
+  const LCK_ROWS = [
+    ["Top", "GEN", "Kiin", "", 11, [W("KT", "2–0", "Wed"), W("HLE", "2–1", "Sat")]],
+    ["Jungle", "GEN", "Canyon", "", 14, [W("KT", "2–0", "Wed"), W("HLE", "2–1", "Sat")]],
+    ["Mid", "GEN", "Chovy", "", 17, [W("KT", "2–0", "Wed"), W("HLE", "2–1", "Sat")]],
+    ["Bot", "GEN", "Ruler", "C", 21, [W("KT", "2–0", "Wed"), W("HLE", "2–1", "Sat")]],
+    ["Support", "T1", "Keria", "", 9, [W("HLE", "2–1", "Wed"), W("DK", "2–0", "Sat")]],
+    ["Flex · Top", "NS", "Kingen", "flop", 5, [L("DK", "0–2", "Thu"), L("KRX", "0–2", "Fri")]],
+    ["Coach", "T1", "kkOma", "star", 10, [W("HLE", "2–1", "Wed"), W("DK", "2–0", "Sat")]],
+    "Bench",
+    ["1 · Mid", "KT", "Bdd", "", null, "Not in KT's lineup"],
+    ["2 · Jungle", "KT", "Cuzz", "", 9, [L("GEN", "0–2", "Wed"), N("BFX", "Sun 8:00am")]],
+  ];
+  const LEC_ROWS = [
+    ["Top", "G2", "BrokenBlade", "", 8, [W("FNC", "2–1", "Sat"), W("SK", "2–0", "Sun")]],
+    ["Jungle", "MKOI", "Elyoya", "", 6, [W("TH", "2–0", "Sat"), L("KC", "1–2", "Sun")]],
+    ["Mid", "G2", "Caps", "C", 24, [W("FNC", "2–1", "Sat"), W("SK", "2–0", "Sun")]],
+    ["Bot", "KC", "Caliste", "star", 14, [W("GX", "2–0", "Sat"), W("MKOI", "2–1", "Sun")]],
+    ["Support", "FNC", "Mikyx", "", 3, [L("G2", "1–2", "Sat"), N("VIT", "Mon 6:00pm")]],
+    ["Flex · Mid", "GX", "Jackies", "flop", 1, [L("KC", "0–2", "Sat"), L("NAVI", "1–2", "Sun")]],
+    ["Coach", "G2", "Dylan Falco", "", 6, [W("FNC", "2–1", "Sat"), W("SK", "2–0", "Sun")]],
+    "Bench",
+    ["1 · Top", "KC", "Canna", "", 4, [W("GX", "2–0", "Sat"), W("MKOI", "2–1", "Sun")]],
+    ["2 · Bot", "VIT", "Carzzy", "", null, [N("FNC", "Mon 6:00pm")]],
+  ];
+  const mark = (m) => (m === "C" ? '<span class="cv cv--c">C</span>' : m === "V" ? '<span class="cv cv--v">V</span>' : m === "star" ? `<span class="mk">${STAR}</span>` : m === "flop" ? `<span class="mk">${FLOP}</span>` : "");
+  const res = ([r, v, s, d]) => `<span class="res">${r ? `<span class="chip chip--${r === "W" ? "w" : "l"}">${r}</span>` : '<span class="chip chip--n">–</span>'}<span>v ${v}${s ? ` <span class="sc">${s}</span>` : ""}</span><small>${d}</small></span>`;
+  const rows = (LEC ? LEC_ROWS : ONE ? LCK_ROWS : LCK_ROWS).map((r) => (typeof r === "string" ? `<tr class="sub"><td colspan="4">${r}</td></tr>` :
+    `<tr><td>${r[0]}</td><td class="who2">${team(r[1], r[2])}${mark(r[3])}</td><td class="num${r[4] == null ? " nil" : ""}">${r[4] == null ? "—" : r[4]}</td><td>${typeof r[5] === "string" ? `<span class="mid">${r[5]}</span>` : r[5].map(res).join("")}</td></tr>`)).join("");
+  const pts = LEC ? [62, 51, 97] : ONE ? [74, 79, 136] : [87, 79, 136];
+  const main = `${banner}
+    <nav class="tabs"><span class="is-here">Points</span><span>History</span><span>Transfers</span></nav>
+    <div class="wk"><span class="wk__nav"><i>‹</i>Week 3<i>›</i></span><span class="wk__pts">${pts[0]}</span><span class="tag tag--dash">Not final</span><span class="wk__fig">Average <b>${pts[1]}</b></span><span class="wk__fig">Highest <b>${pts[2]}</b> ›</span></div>
+    <div class="tp"><table><thead><tr><th>Slot</th><th>Player</th><th class="num">Pts</th><th>Series</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+
+  const lg = LEC
+    ? [[UK.replace('width="24" height="16"', 'width="20" height="14"'), "South Korea", "96", 4], [`<span class="lmark">${crest("G2")}</span>`, "G2 supporters", "2,410", -88], [GROUP, "Flol Europe", "5th", 1]]
+    : ONE
+    ? [[UK.replace('width="24" height="16"', 'width="20" height="14"'), "United Kingdom", "1,874", 96], [`<img class="lmark" src="${KIT}crests/T1.svg" alt="">`, "T1 supporters", "9,226", 402], [GROUP, "Pub League", "4th", 2]]
+    : [[KR.replace('width="24" height="16"', 'width="20" height="14"'), "South Korea", "412", 30], [`<img class="lmark" src="${KIT}crests/GEN.svg" alt="">`, "GEN supporters", "1,977", 288], [GROUP, "Pub League", "3rd", -1]];
+  if (LEC) lg[0][0] = KR.replace('width="24" height="16"', 'width="20" height="14"');
+  const leagues = `<section class="sp"><div class="sp__t">Leagues</div>${lg.map(([m, n, r, d]) => `<div class="sp__r"><span>${m}${n}</span><b>${r}</b><span class="m">${mv(d)}</span></div>`).join("")}</section>`;
+  const cheers = LEC ? `<section class="sp"><div class="sp__t">Cheers and jeers <span>Week 3 · 2</span></div>
+    <div class="led">CAPS LOCK ON. CAPS LOCKED IN.</div><p>Cheer from <b>Lena Weber</b></p>
+    <div class="led">BENCHED THE ONLY BOT WHO WON.</div><p>Jeer from <b>Tom Reid</b></p></section>` : `<section class="sp"><div class="sp__t">Cheers and jeers <span>Week 3 · 2</span></div>
+    <div class="led">THE TEMPLATE WAS RIGHT THERE, MATE.</div><p>Jeer from <b>${ONE ? "Minji Park" : "Dan Okafor"}</b></p>
+    <div class="led">KERIA-TIER SUPPORT. RESPECT.</div><p>Cheer from <b>Jae Kim</b></p></section>`;
+
+  const nav = ["Home", "Pick Team", "Transfers", "Points", "Leagues", "Stats", "Schedule", "Live"].map((n) => (n === "Live" ? '<a class="nav__live" href="#"><span class="dot"></span>Live</a>' : `<a href="#">${n}</a>`)).join("");
+  const sw = `<div class="region" role="group" aria-label="Region">${["LCK", "LEC"].map((r) => `<a href="#"${r === here ? ' class="is-here" aria-current="true"' : ""}>${window.regionBadge(r, 20)}${r}</a>`).join("")}</div>`;
+  document.getElementById("app").innerHTML = `
+  <header class="top"><b class="wordmark">Flol</b>${sw}<nav class="nav">${nav}</nav><span class="top__gap"></span><span class="sponsor-top">presented by <span class="placeholder">Sponsor</span></span><span class="account">${LEC ? "Baron Steal EU" : "Baron Steal FC"} ▾</span></header>
+  <div class="page"><main class="main">${main}</main>
+  <aside class="side">${leagues}${cheers}<div class="placeholder">Sponsor</div><p class="small mid">All sponsors are made up.</p></aside></div>
+  <footer class="foot small mid">${RIOT}</footer>`;
+})();
+</script>
+</body>
+</html>

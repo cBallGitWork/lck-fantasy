@@ -1,5 +1,7 @@
 # Regions
 
+**Contents:** [The LEC](#the-lec) · [Weeks in the LEC](#weeks-in-the-lec) · [Leagues in the LEC](#leagues-in-the-lec) · [One account, two regions](#one-account-two-regions) · [Badges and colours](#badges-and-colours) · [Profile and following](#profile-and-following) · [Flags](#flags)
+
 Craig's answers only, from the `/grill` of 18 Nov 2026. Where this file is silent the rule is
 FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questions are in
 [docs/to-grill.md](../docs/to-grill.md).
@@ -88,7 +90,9 @@ leagues and tables, on the same rules and the same pages.
 - One profile per manager. Its top shows each region they play, with its tier and Overall rank.
   Example: LCK Diamond II, 2,104th · LEC Gold I, 18,330th. A manager in one region shows only
   that one.
-- Below, a tab per region holds its team, leagues and History.
+- The top's region halves are its tabs: the shown region's team, leagues and History sit below. The
+  profile opens on the viewer's region if the manager plays it; switching a half switches the page's
+  region, not the viewer's own (Craig, 30 Nov 2026).
 - Follows belong to the person: following a manager follows them in both regions. The feed, cheers
   and jeers are per region: the feed shows the region you're in ([spec/14](14-following.md)).
 

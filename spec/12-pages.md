@@ -63,6 +63,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - It links to Price changes. The picture is `docs/design/approved/stats/`.
 - **LCK hub**: the LCK's own fixtures, standings and team rosters. There is no separate Fixtures
   page.
+  - Its link in the top bar reads `Schedule`, in both regions (Craig, 29 Nov 2026;
+    [spec/16](16-regions.md)).
   - Tabs: Fixtures, Results, Standings and Teams, each its own (Craig, 15 Nov 2026). Standings
     show W, L, sets won and lost, +/−, Win % and the last 5.
   - Teams shows each team's LCK roster beside its academy (LCK CL) roster.

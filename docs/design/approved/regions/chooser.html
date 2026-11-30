@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flol: LCK or LEC</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&family=Cinzel:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="../pick-team/base.css">
+<link rel="stylesheet" href="../pick-team/look.css">
+<link rel="stylesheet" href="lec.css">
+<style>
+/* The choice at bare flol.gg (spec/16, One account, two regions): a new visitor picks the LCK or the LEC. Each half is
+   drawn on its own league's ground (the LEC's is lec.css), so the choice shows what each region looks like. */
+:root { --head-band: #1D46A8; }
+.top { background: #04050D; }
+.pick { display: grid; grid-template-columns: 1fr 1fr; }
+.half { display: flex; flex-direction: column; gap: 24px; padding: 32px 32px 48px; background: var(--bg); color: var(--text); }
+.half + .half { border-left: 1px solid var(--line); }
+.half__head { display: flex; align-items: center; gap: 32px; }
+.half__lock { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.half__name { font: 700 40px/44px var(--head); letter-spacing: -0.01em; }
+.half__sub { font: 400 20px/24px var(--sans); color: var(--mid); }
+.half__sub span[lang="ko"] { font-family: var(--ko); }
+.half__dl { font: 600 14px/20px var(--sans); }
+.half__dl span { margin-left: 12px; font-weight: 400; color: var(--mid); }
+.half__dl b { font: 600 14px/20px var(--fig); color: var(--text); }
+.half__dl b + b { margin-left: 8px; }
+html { background: #04050D; }
+.pick { min-height: 720px; }
+.go { display: inline-flex; align-items: center; min-height: 40px; margin-top: 8px; padding: 0 24px; font: 700 14px/20px var(--sans); background: var(--gold); color: var(--on-gold); }
+.lec .go { color: #0A0820; }
+.half__sub span[lang="ko"] { color: var(--text); }
+.crests { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.crests figure { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 600 12px/16px var(--sans); }
+.crests img, .crests svg { display: block; width: 48px; height: 48px; }
+.wk { background: var(--paper); border: 1px solid var(--line); }
+.wk__title { color: var(--on-head-band, var(--text)); display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 4px 16px; background: var(--head-band); font: 700 16px/24px var(--head); }
+.wk__title span { margin-left: auto; font: 400 14px/24px var(--sans); }
+.wk__title b { font: 600 14px/24px var(--fig); }
+.wk td { height: var(--row); padding: 0 8px; border-top: 1px solid var(--line); white-space: nowrap; }
+.wk tr:first-child td { border-top: 0; }
+.wk .when { width: 128px; padding-left: 16px; font-family: var(--fig); color: var(--mid); }
+.wk .home { text-align: right; width: 30%; }
+.wk .v { width: 24px; text-align: center; color: var(--mid); }
+.wk .bo { text-align: right; padding-right: 16px; color: var(--mid); }
+.wk b { font-weight: 600; }
+.wk img, .wk svg { display: inline-block; width: 24px; height: 24px; vertical-align: -7px; margin: 0 8px; }
+.wk__more { display: flex; justify-content: flex-end; padding: 8px 16px; border-top: 1px solid var(--line); font-weight: 600; }
+.foot { background: #04050D; max-width: none; border-top: 1px solid #22305A; }
+</style>
+</head>
+<body>
+<header class="top"><b class="wordmark">Flol</b><span class="top__gap"></span><a class="account" href="#">Log in ›</a></header>
+<main class="pick" id="pick"></main>
+<footer class="foot small mid">Flol was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</footer>
+<script src="lec-crests.js"></script>
+<script src="badges.js"></script>
+<script>
+(function () {
+  const KIT = "../../../../data/lck/crests/";
+  const lck = (code) => `<img src="${KIT}${code}.svg" alt="">`;
+  const lec = (code) => window.LEC_CREST[code];
+  const REGION = [
+    { id: "lck", name: "LCK", sub: '<span lang="ko">LoL 챔피언스 코리아</span>', at: "flol.gg/lck", go: "Pick an LCK team", crest: lck,
+      teams: ["GEN", "HLE", "T1", "KT", "DK", "NS", "BFX", "KRX", "DNS", "BRO"],
+      week: "Split 1 · Week 4", deadline: "Wed 7:45am", left: "9h 45m",
+      series: [["Wed 8:00am", "HLE", "DK"], ["Wed 10:30am", "T1", "KT"], ["Thu 8:00am", "GEN", "NS"], ["Thu 10:30am", "BFX", "KRX"], ["Fri 8:00am", "DNS", "BRO"]] },
+    { id: "lec", name: "LEC", sub: "<span>Europe</span>", at: "flol.gg/lec", go: "Pick an LEC team", crest: lec,
+      teams: ["G2", "FNC", "KC", "MKOI", "VIT", "TH", "SK", "GX", "NAVI", "SHFT"],
+      week: "Spring · Week 2", deadline: "Sat 3:45pm", left: "3d 4h",
+      series: [["Sat 4:00pm", "G2", "FNC"], ["Sat 7:00pm", "KC", "MKOI"], ["Sun 4:00pm", "VIT", "TH"], ["Sun 7:00pm", "SK", "GX"], ["Mon 4:00pm", "SHFT", "G2"]] },
+  ];
+  document.getElementById("pick").innerHTML = REGION.map((r) => `
+    <section class="half ${r.id}" aria-label="${r.name}">
+      <div class="half__head">${window.regionBadge(r.name, 176)}<div class="half__lock"><h1 class="half__name">${r.name}</h1><p class="half__sub">${r.sub}</p><p class="half__dl">${r.week} <span>Deadline <b>${r.deadline}</b> <b>${r.left}</b></span></p><a class="go" href="#">${r.go}</a></div></div>
+      <div class="crests">${r.teams.map((t) => `<figure>${r.crest(t)}<figcaption>${t}</figcaption></figure>`).join("")}</div>
+      <div class="wk"><h2 class="wk__title">This week</h2>
+        <table>${r.series.map(([when, a, b]) => `<tr><td class="when">${when}</td><td class="home"><b>${a}</b>${r.crest(a)}</td><td class="v">v</td><td>${r.crest(b)}<b>${b}</b></td><td class="bo">Bo3</td></tr>`).join("")}</table>
+        <div class="wk__more"><a href="#">All series ›</a></div></div>
+    </section>`).join("");
+})();
+</script>
+</body>
+</html>

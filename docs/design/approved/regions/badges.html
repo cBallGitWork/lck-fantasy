@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Region badges</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Cinzel:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="../pick-team/base.css"><link rel="stylesheet" href="../pick-team/look.css"><link rel="stylesheet" href="lec.css">
+<style>.sheet{display:grid;grid-template-columns:1fr 1fr}.half{padding:32px;display:flex;flex-direction:column;gap:24px;min-height:420px}.row{display:flex;align-items:flex-end;gap:32px}.title{font:700 28px/32px var(--head)}</style></head>
+<body><main class="sheet" id="s"></main><script src="badges.js"></script><script>
+document.getElementById("s").innerHTML=["LCK","LEC"].map(r=>`<section class="half ${r==="LEC"?"lec":""}"><h1 class="title">${r} badge <span class="mid" style="font:400 16px/24px var(--sans)">at 200, 96, 48, 32 and 20</span></h1><div class="row">${[200,96,48,32,20].map(w=>regionBadge(r,w)).join("")}</div></section>`).join("");
+</script></body></html>

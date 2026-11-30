@@ -44,9 +44,9 @@ function RestRow({ player }: { player: RestPlayer }) {
         <RoleIcon role={player.role} className="live__rest-icon" />
         {player.name}
         <small className="live__team quiet">
-            <TeamBar team={player.team} />
-            {player.team}
-          </small>
+          <TeamBar team={player.team} />
+          {player.team}
+        </small>
         {player.mark && <MarkBadge mark={player.mark} className="live__mark" />}
       </span>
       <span className="live__points num">{player.points}</span>

@@ -7,7 +7,8 @@ import { allPicks, pickKey, picksPerTeam, type Pick, type PlayerRole, type Role,
 import { formatWon } from "../../parts";
 import { sum } from "../../../shared/sum";
 import { BENCH_SLOTS, type PersonRole, type RoleKey, type SquadSlot } from "../../rift";
-import { WORDS, teamFull, toPick } from "./words";
+import { teamFull } from "../../parts";
+import { WORDS, toPick } from "./words";
 
 /** A player or coach the list offers. A coach is his team's pick (spec/01), shown by his name. */
 export interface GuestPlayer {

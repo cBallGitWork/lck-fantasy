@@ -4,7 +4,8 @@
 
 import { against } from "../../parts";
 import { BENCH_SLOTS, LINEUP_ORDER, ROLE_KEYS, ROLE_NAME, type Mark, type PersonRole, type SquadSlot } from "../../rift";
-import { added, removed, restored, roleEmpty, teamFull, toBuy, WORDS } from "./words";
+import { teamFull } from "../../parts";
+import { added, removed, restored, roleEmpty, toBuy, WORDS } from "./words";
 
 /** A player or coach as Transfers shows him: price in won, the last week's points, form, season total. */
 export interface ListPlayer {

@@ -10,6 +10,7 @@ import { opponent, seriesById, seriesOf } from "../../fixtures/series";
 import { DEFAULT_STREAM, STREAMS } from "../../fixtures/streams";
 import {
   BEST_OF,
+  COACH_DIFF_MULTIPLIER,
   countdown,
   LIVE_SERIES_ID,
   MANAGER,
@@ -29,7 +30,6 @@ import {
   WEEK4_DEADLINE,
   WEEK4_FREE_TRANSFERS,
   WEEK4_SERIES,
-  COACH_DIFF_MULTIPLIER,
   type BuffName,
   type Series,
 } from "../../fixtures/week3";

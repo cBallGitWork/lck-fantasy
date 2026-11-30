@@ -77,8 +77,6 @@ export const restored = (name: string) => `${name} restored`;
 /** `1 player to buy`: why Review and confirm is off while a slot is empty. */
 export const toBuy = (n: number) => `${n} ${n === 1 ? "player" : "players"} to buy`;
 
-/** `Max 2 from T1`. */
-export const teamFull = (cap: number, team: string) => `Max ${cap} from ${team}`;
 
 /** `You'd have no Top`: the buy would leave the squad without one. */
 export const roleEmpty = (role: string) => `You'd have no ${role}`;

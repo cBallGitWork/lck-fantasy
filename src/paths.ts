@@ -97,6 +97,8 @@ type ParamName<P extends string> = P extends `${string}$${infer Name}/${infer Re
 type GoTo<P extends string> = ([ParamName<P>] extends [never] ? { to: P; params?: never } : { to: P; params: Record<ParamName<P>, string> }) & {
   /** A place on the page, after `#`: `/help#prices`. */
   hash?: string;
+  /** The query, after `?`: a card's opener, `?from=pickTeam`. */
+  search?: Record<string, string>;
 };
 
 /** Where a link goes inside Flol: a screen's path and every param it names, checked by the typecheck. */
@@ -106,12 +108,26 @@ export type Go = { [K in ScreenKey]: GoTo<(typeof PATHS)[K]> }[ScreenKey];
 export function pathTo(go: Go): string {
   const params: Record<string, string> = go.params ?? {};
   const path = go.to.replace(/\$(\w+)/g, (_, name: string) => encodeURIComponent(params[name] ?? ""));
-  return go.hash ? `${path}#${go.hash}` : path;
+  const query = go.search ? `?${new URLSearchParams(go.search)}` : "";
+  return `${path}${query}${go.hash ? `#${go.hash}` : ""}`;
 }
 
-/** A player's card, or the coach's card for a coach. */
-export function cardGo(id: string, coach: boolean): Go {
-  return coach ? { to: PATHS.coachCard, params: { coachId: id } } : { to: PATHS.playerCard, params: { playerId: id } };
+/** The search key a card opens with, naming the page that opened it: `/player/faker?from=pickTeam`. */
+export const CARD_FROM_SEARCH = "from";
+
+/** The pages whose card keys differ (spec/12, The player card, Buttons): from Pick Team its keys, from Points only Compare. Any other opener gives none. */
+export type CardFrom = "pickTeam" | "points";
+
+/** The opener a card's route reads from its search; none for any other page. */
+export function cardFrom(search: Record<string, unknown>): CardFrom | undefined {
+  const from = search[CARD_FROM_SEARCH];
+  return from === "pickTeam" || from === "points" ? from : undefined;
+}
+
+/** A player's card, or the coach's card for a coach, naming the page that opens it where its keys follow it. */
+export function cardGo(id: string, coach: boolean, from?: CardFrom): Go {
+  const search = from && { search: { [CARD_FROM_SEARCH]: from } };
+  return coach ? { to: PATHS.coachCard, params: { coachId: id }, ...search } : { to: PATHS.playerCard, params: { playerId: id }, ...search };
 }
 
 /** The search key Transfers opens with one of the nine already sold under, by slot or by player: `/transfers?sell=coach`, `/transfers?sell=faker`. */

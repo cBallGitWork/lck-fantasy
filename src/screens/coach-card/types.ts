@@ -1,11 +1,12 @@
 // What the coach card shows, as props: the made-up fixture feeds it until the backend does.
 import type { TeamCode } from "../../fixtures/week3";
 import type { Score, StripNext, StripPast } from "../../parts";
+import type { CardFrom } from "../../paths";
 import type { RoleKey } from "../../rift";
 import { TABS } from "./words";
 
-/** Where the card was opened: from Pick Team it can transfer the coach out; from Points it only compares. */
-export type CoachFrom = "pickTeam" | "points";
+/** Where the card was opened: from Pick Team it can transfer the coach out; from Points, or any other page, it only compares. */
+export type CoachFrom = CardFrom;
 
 /** The card's tabs, in order (`words.ts`). */
 export const COACH_TABS = TABS;
@@ -30,8 +31,8 @@ interface CoachMeta {
   formRank: Rank;
   ownedPct: number;
   ownedRank: Rank;
-  transfersIn: number;
-  transfersOut: number;
+  /** The gameweek's transfers in and out, once the game is live; none before (spec/12-pages.md:301-302). */
+  transfers?: { in: number; out: number };
 }
 
 /** The season's points and their rank among the coaches. */

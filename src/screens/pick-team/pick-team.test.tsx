@@ -100,7 +100,7 @@ test("Rift view, Faker tapped, no changes: the picture's content in its order", 
   expect(hovers(markup)).toContainEqual(["Coach Diff", "Your coach scores ×3 this week"]);
   expect(out).not.toMatch(/\d left/);
   expect(markup).not.toMatch(/class="link-go[^"]*" href="\/transfers"/);
-  expect(markup).toContain('href="/player/faker"');
+  expect(markup).toContain('href="/player/faker?from=pickTeam"');
 });
 
 test("Card view (1440-cards.png): the seven starters, then the bench as the same cards with the buffs beside it, then Save", () => {
@@ -198,7 +198,7 @@ test("the coach's card has no Captain or swap keys", () => {
   expect(out).not.toContain("Make Captain");
   // He can swap with nobody, so nothing lights or dims.
   expect(html(view({ ...PICK_TEAM_STATES.rift, selected: "kkoma" }))).not.toMatch(/tile--(fit|dim)/);
-  expect(html(view({ ...PICK_TEAM_STATES.rift, selected: "kkoma" }))).toContain('href="/coach/kkoma"');
+  expect(html(view({ ...PICK_TEAM_STATES.rift, selected: "kkoma" }))).toContain('href="/coach/kkoma?from=pickTeam"');
 });
 
 test("tap a player, then one lit up, and they swap: a role starter with the bench or a Flex of his role", () => {

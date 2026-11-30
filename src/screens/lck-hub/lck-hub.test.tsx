@@ -198,6 +198,14 @@ describe("controls", () => {
   });
 });
 
+test("a team on its own wears its crest, never its shirt: Fixtures, Results, Standings, Teams (spec/13-korean-touches.md:29-30; UI-343, UI-344)", () => {
+  for (const tab of ["Fixtures", "Results", "Standings", "Teams"] as const) {
+    const markup = html(page(tab));
+    expect(markup, tab).toContain('alt="T1 crest"');
+    expect(markup, tab).not.toContain("/shirts/");
+  }
+});
+
 test("Win % is rounded, and a dash before a team's first series", () => {
   expect([winPct({ won: 2, lost: 1 }), winPct({ won: 0, lost: 0 })]).toEqual(["67%", "—"]);
 });

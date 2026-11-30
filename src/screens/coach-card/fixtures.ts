@@ -26,7 +26,7 @@ const SERIES_WON = 3;
 const SERIES_LOST = -1;
 const FORMAT = bestOf(BEST_OF);
 
-const NEXT: StripNext[] = T1_NEXT3.map(({ week, day, opponent, bestOf }) => ({ week, day, opponent, bestOf }));
+const NEXT: StripNext[] = T1_NEXT3.map(({ id, week, day, opponent, bestOf }) => ({ id, week, day, opponent, bestOf }));
 
 /** T1's next series, as the player card's Fixtures draws them. */
 const FIXTURES: FixtureRow[] = T1_FIXTURES.map(({ week, day, opponent, local }) => ({ week, day, opponent, format: FORMAT, local }));
@@ -102,8 +102,8 @@ if (!LIVE) throw new Error("Week 3 at Points has no live T1 series");
 const PAST: StripPast[] = [
   ...last3(KKOMA_SEASON)
     .slice(1)
-    .map(({ week, day, opponent, points }) => ({ week, day, opponent, points })),
-  { week: WEEK3.week, day: LIVE.day, opponent: LIVE.opponent, points: LIVE.points, live: true },
+    .map(({ id, week, day, opponent, points }) => ({ id, week, day, opponent, points })),
+  { id: LIVE.id, week: WEEK3.week, day: LIVE.day, opponent: LIVE.opponent, points: LIVE.points, live: true },
 ];
 
 /** History at Points' moment: T1 v DK live, its points so far, in place of its final row. */
@@ -126,8 +126,7 @@ export const FROM_POINTS: CoachCardData = {
     formRank: rankAmong(HEAD.name, (p) => p.points),
     ownedPct: statsOf(HEAD.name).ownedPct,
     ownedRank: rankAmong(HEAD.name, (p) => p.ownedPct),
-    transfersIn: 310,
-    transfersOut: 95,
+    transfers: { in: 310, out: 95 },
   },
   season: {
     points: statsOf(HEAD.name).points,

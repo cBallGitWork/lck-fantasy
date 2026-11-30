@@ -126,6 +126,8 @@ const measure = {
   crestSmall: 20,
   /** The crest in a player card's portrait slot, until photos exist. */
   crestSheet: 56,
+  /** Each team's crest in the Series page's scorebug (approved/series/, Scorebug). */
+  crestBug: 72,
   /** A game's row on the player's card under the Rift (approved/points/, What binds 5). */
   rowGame: 32,
   /** The player's card under the Rift (plate.md, The player's card): the crest in its head, Points' first

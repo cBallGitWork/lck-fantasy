@@ -205,7 +205,9 @@ export default defineSchema({
     firstGameweek: v.number(),
     /** In won: the budget less what the squad cost. Null for a season with no budget. */
     bank: v.union(v.number(), v.null()),
-  }).index("by_manager", ["manager", "season"]),
+  })
+    .index("by_manager", ["manager", "season"])
+    .index("by_season", ["season"]),
   /** An entry's squad for one gameweek (docs/data-model.md, `picks`). */
   picks: defineTable({
     entry: v.id("entries"),

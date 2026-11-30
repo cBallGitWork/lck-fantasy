@@ -19,6 +19,10 @@ const PICK_TEAM_SEASON =["Season", "13 games", "Total", "Per game", "Pts", "Kill
 describe("History, opened from Pick Team", () => {
   const out = text(<FromPickTeam />);
 
+  test("his hangul name is read as Korean (plate.md, Accessibility; UI-353)", () => {
+    expect(html(<PlayerCardPage />)).toContain('lang="ko">이상혁</span>');
+  });
+
   test("holds the picture's content in its order", () => {
     expectInOrder(out, [
       ...HEAD,

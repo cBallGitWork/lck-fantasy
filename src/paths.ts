@@ -133,7 +133,7 @@ export function cardGo(id: string, coach: boolean, from?: CardFrom): Go {
 /** The search key Transfers opens with one of the nine already sold under, by slot or by player: `/transfers?sell=coach`, `/transfers?sell=faker`. */
 export const SELL_SEARCH = "sell";
 
-/** Transfers with one of the nine already sold, as a card's Transfer out opens it. */
+/** Transfers with one of the nine already sold, as a card's Sell opens it. */
 export const transfersSelling = (slotOrId: string) => `${PATHS.transfers}?${SELL_SEARCH}=${encodeURIComponent(slotOrId)}`;
 
 /** The search key Pick Team opens with a player already tapped under: `/pick-team?swap=faker`. */

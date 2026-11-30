@@ -120,8 +120,8 @@ export const KKOMA_SEASON: T1MemberSeason = {
     { line: "Most barons", total: 6, points: 5 },
     { line: "Most elders", total: 1, points: 1 },
     { line: "Quick win", total: 0, points: 0 },
-    { line: "Series won", total: 4, points: 12, series: true },
-    { line: "Series lost", total: 1, points: -1, series: true },
+    { line: "Series win", total: 4, points: 12, series: true },
+    { line: "Series loss", total: 1, points: -1, series: true },
   ],
 };
 

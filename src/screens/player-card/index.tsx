@@ -41,7 +41,7 @@ export function PlayerCardScreen() {
   return <PlayerCardPage openedFrom={openedFrom} {...dev} />;
 }
 
-/** Where the Pick Team keys go: Swap with bench to Pick Team with him tapped, Transfer out to Transfers with him sold (spec/12). */
+/** Where the Pick Team keys go: Swap with bench to Pick Team with him tapped, Sell to Transfers with him sold (spec/12). */
 export const cardKeysGo = (card: PlayerCardData) => {
   const id = playerId(card.name);
   return { swap: pickTeamSwapping(id), transferOut: transfersSelling(id) };

@@ -4,11 +4,11 @@ import { budgetProblems } from "../../../convex/squads/budget";
 import { squadProblems } from "../../../convex/squads/squad";
 import { COUNTRIES } from "../../fixtures/managers";
 import { PATHS } from "../../paths";
-import { expectInOrder, html, htmlAt, noop, text } from "../../testing/render";
+import { expectInOrder, hovers, html, htmlAt, noop, text } from "../../testing/render";
 import { NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtures";
 import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
 import { listed } from "./PlayerList";
-import { add, autoFilled, bankOf, countryFrom, EMPTY_SQUAD, holders, leftToPick, pricesOf, removeAt, saveBlock, teamCapLine, unpicked, type GuestPlayer } from "./pick";
+import { add, autoFilled, bankOf, countryFrom, EMPTY_SQUAD, holders, leftToPick, pricesOf, removeAt, saveBlock, squadSize, teamCapLine, unpicked, type GuestPlayer } from "./pick";
 import { canSaveTeam, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
 import { joinedCheer } from "./words";
 
@@ -62,6 +62,12 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     ]);
     expect(out).not.toContain("Reset");
     expect(out).not.toContain("Pick Team");
+  });
+
+  test("the empty Flex reads Flex, as Pick Team names the slot; Any role is its hover", () => {
+    const markup = html(<FrontDoor {...props} />);
+    expect(markup).toMatch(/class="tile__name" title="Flex">Flex</);
+    expect(hovers(markup)).toContainEqual(["Flex", "Any role"]);
     expect(html(<FrontDoor {...props} />)).toMatch(/disabled="">Save team/);
   });
 
@@ -92,7 +98,7 @@ describe("picking", () => {
   });
 
   test("past the team cap the pick is refused, saying why", () => {
-    expect(add(PART_SQUAD, player("Keria"), RULES.squad)).toEqual({ refused: "Team full: 2 from T1" });
+    expect(add(PART_SQUAD, player("Keria"), RULES.squad)).toEqual({ refused: "Max 2 from T1" });
   });
 
   test("one coach only", () => {
@@ -145,7 +151,7 @@ describe("the sign-up sheets", () => {
     html(<SignUpStepTwo answers={answers} onChange={noop} countries={COUNTRIES} nameMax={NAME_MAX} deadline={WEEK.deadline} onBack={noop} onSave={noop} onClose={noop} />);
 
   test("step 1 offers Google and Discord, and stores no password", () => {
-    expectInOrder(text(<SignUpStepOne onContinue={noop} onClose={noop} />), [
+    expectInOrder(text(<SignUpStepOne squadSize={squadSize(RULES.squad)} onContinue={noop} onClose={noop} />), [
       "Save your team",
       "1 of 2",
       "Your squad of 9 is kept while you sign up.",
@@ -153,6 +159,12 @@ describe("the sign-up sheets", () => {
       "DContinue with Discord",
       "No password is stored.",
     ]);
+  });
+
+  test("step 1's squad size follows the competition's data", () => {
+    const bigger = { ...RULES.squad, benchSize: RULES.squad.benchSize + 1 };
+    expect(squadSize(bigger)).toBe(10);
+    expect(text(<SignUpStepOne squadSize={squadSize(bigger)} onContinue={noop} onClose={noop} />)).toContain("Your squad of 10 is kept while you sign up.");
   });
 
   test("step 2 asks name, team and country, says when they lock, and holds Save team until a name, a team and the tick", () => {

@@ -101,7 +101,7 @@ export function PlayerCard({
   );
 }
 
-/** ✓ Captain (or Make Captain), Swap with bench, Transfer out. */
+/** ✓ Captain (or Make Captain), Swap with bench, Sell. */
 function PickTeamKeys({ actions }: { actions: CardActions }) {
   return (
     <>

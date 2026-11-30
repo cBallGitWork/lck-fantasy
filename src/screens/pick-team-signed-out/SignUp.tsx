@@ -4,7 +4,7 @@ import { TEAMS, type TeamCode } from "../../fixtures/week3";
 import { Field, GoLink, MainAction, Modal, OutlinedKey, plainOptions, ProviderMark, Select, SheetKeys, Time } from "../../parts";
 import { PATHS } from "../../paths";
 import { capName, isBlankName, nameLength } from "../../../shared/names";
-import { continueWith, stepOf, WORDS } from "./words";
+import { continueWith, keptLead, stepOf, WORDS } from "./words";
 
 const PROVIDERS = ["Google", "Discord"] as const;
 export type Provider = (typeof PROVIDERS)[number];
@@ -27,12 +27,12 @@ function Step({ of }: { of: 1 | 2 }) {
   return <span className="pick-team-signed-out__step quiet num">{stepOf(of)}</span>;
 }
 
-/** Step 1, on Save team: sign in with Google or Discord. */
-export function SignUpStepOne({ onContinue, onClose }: { onContinue: (provider: Provider) => void; onClose: () => void }) {
+/** Step 1, on Save team: sign in with Google or Discord. `squadSize` is the competition's, from its data. */
+export function SignUpStepOne({ squadSize, onContinue, onClose }: { squadSize: number; onContinue: (provider: Provider) => void; onClose: () => void }) {
   return (
     <Modal kind="sheet" title={WORDS.saveTitle} onClose={onClose}>
       <Step of={1} />
-      <p className="pick-team-signed-out__lead">{WORDS.keptLead}</p>
+      <p className="pick-team-signed-out__lead">{keptLead(squadSize)}</p>
       <div className="pick-team-signed-out__providers">
         {PROVIDERS.map((provider) => (
           <OutlinedKey key={provider} onClick={() => onContinue(provider)}>

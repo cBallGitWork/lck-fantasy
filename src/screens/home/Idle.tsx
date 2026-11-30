@@ -14,8 +14,9 @@ import { lineupTitle, times, WORDS } from "./words";
 export function LineupPanel({ data, buff }: { data: HomeIdleData; buff?: PlayedBuff }) {
   const boost = buff?.effect === "benchBoost";
   const cards: LineupCardProps[] = data.lineup.map((p) => {
-    // The portrait's tag: his news, or the coach's `×3` while Coach Diff is on.
+    // The portrait's tag: his news, or the coach's `×3` while Coach Diff is on, its line the hover.
     const tag = p.news ?? (p.times !== undefined ? times(p.times) : undefined);
+    const hint = p.news === undefined && p.times !== undefined ? buff?.does : undefined;
     return {
       slot: p.slot,
       name: p.name,
@@ -24,6 +25,7 @@ export function LineupPanel({ data, buff }: { data: HomeIdleData; buff?: PlayedB
       ...(p.plays && { plays: p.plays }),
       ...(p.mark && { mark: p.mark }),
       ...(tag && { news: tag }),
+      ...(hint && { newsHint: hint }),
       next: against(p.opponents),
     };
   });

@@ -1,5 +1,5 @@
 import { useParams } from "@tanstack/react-router";
-import { MANAGER } from "../../fixtures/week3";
+import { SIGNED_IN } from "../../fixtures/week3";
 import { Empty, PageFrame, weekInPath, weekSteps } from "../../parts";
 import { helpGo, PATHS, PRICES_RULE, type Go } from "../../paths";
 import { FIRST_PRICE_WEEK, LATEST_PRICE_WEEK, PRICE_WEEKS } from "./fixtures";
@@ -20,7 +20,7 @@ export function PriceChangesScreen() {
   const data = week === undefined ? undefined : PRICE_WEEKS.get(week);
   if (week === undefined || !data)
     return (
-      <PageFrame screen="price-changes" active="stats" account={MANAGER.team}>
+      <PageFrame screen="price-changes" active="stats" account={SIGNED_IN}>
         <Empty title={WORDS.noWeek} />
       </PageFrame>
     );

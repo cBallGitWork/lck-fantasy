@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Deadline, PageFrame, PageHead, Placeholder, SponsorNote, useAnnounce, ViewToggle } from "../../parts";
+import { Deadline, PageFrame, PageHead, SideSponsor, useAnnounce, ViewToggle } from "../../parts";
 import { RIFT_VIEW, type SquadSlot } from "../../rift";
 import type { CardFacts } from "./card";
 import { ConfirmSheet } from "./ConfirmSheet";
@@ -155,8 +155,7 @@ export function TransfersPage(props: TransfersPageProps) {
   const side = (
     <>
       <PlayerList {...props} plan={plan} filters={filters} note={note} shown={shown} onFilters={setFilters} onShow={(p) => setShown(p.id)} onBuy={buy} />
-      <Placeholder word={WORDS.sponsor} height="sponsorH" />
-      <SponsorNote />
+      <SideSponsor />
     </>
   );
 

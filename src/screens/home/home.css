@@ -22,19 +22,10 @@
   height: var(--m-target);
 }
 
-/* The object: one panel, its head on the blue band (What binds 2 and 3). */
+/* The object: one flush panel, its 1px edge running over the band too; its title at 20 (What binds 2 and 3). */
 .home__object {
   margin-bottom: var(--s-4);
-  background: var(--paper);
-  border: var(--m-rule) solid var(--line);
-}
-.home__band {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  min-height: var(--m-card-head);
-  padding: var(--s-1) var(--s-4);
-  background: var(--head-band);
+  border-top: var(--m-rule) solid var(--line);
 }
 .home__band-title {
   font-size: var(--size-head);
@@ -42,18 +33,11 @@
   letter-spacing: var(--track-head);
   line-height: var(--lh-snug);
 }
-.home__band-go {
-  margin-left: auto;
-  font-weight: var(--w-semi);
-}
 
 /* A series live: the stream, muted, 16:9; the picker beside it, then your players in this series. */
 .home__stream {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--m-stream-picker);
-}
-.home__stream .home__band {
-  grid-column: 1 / -1;
 }
 .home__screen {
   position: relative;
@@ -112,9 +96,6 @@
   color: var(--mid);
   cursor: default;
 }
-.home__yours td {
-  height: var(--m-card-row);
-}
 .home__yours-who {
   display: inline-flex;
   align-items: center;
@@ -148,36 +129,13 @@
   align-items: start;
 }
 
-/* Every panel: ruled rows edge to edge, a grey sub-band over them, figures at the right. */
+/* Every panel: ruled rows edge to edge (Panel's `panel__rows`), a grey sub-band over them, figures at the right. */
 .home__panel {
   margin-bottom: var(--s-5);
   padding-bottom: 0;
 }
 .home__under .home__panel {
   margin-bottom: 0;
-}
-.home__rows {
-  width: calc(100% + 2 * var(--s-4));
-  margin: 0 calc(var(--s-4) * -1);
-  border-collapse: collapse;
-}
-.home__object .home__rows {
-  width: 100%;
-  margin: 0;
-}
-.home__rows td,
-.home__rows th {
-  height: var(--m-row);
-  border-top: var(--m-rule) solid var(--line);
-  white-space: nowrap;
-}
-.home__rows td:first-child,
-.home__rows th:first-child {
-  padding-left: var(--s-4);
-}
-.home__rows td:last-child,
-.home__rows th:last-child {
-  padding-right: var(--s-4);
 }
 .home__fig {
   text-align: right;

@@ -71,6 +71,11 @@ describe("a series live (1440.png)", () => {
     expect(days).toHaveLength(10);
   });
 
+  test("the live band is a row, not a heading: the panel is named Live, the band holds the score", () => {
+    const markup = html(<Home data={HOME_LIVE} />);
+    expect(markup).toContain('<section class="panel panel--band panel--flush home__object" aria-label="Live"><div class="panel__title">');
+  });
+
   test("marks the remembered pick, greys out a stream not live, and shows the pick on the screen", () => {
     const markup = html(<Home data={HOME_LIVE} />);
     expect(markup).toMatch(/aria-pressed="true"[^>]*>LCK · English<small[^>]*>Twitch/);

@@ -24,7 +24,7 @@ import {
   TruckHire,
   weekName,
 } from "../../parts";
-import { MANAGER } from "../../fixtures/week3";
+import { SIGNED_IN } from "../../fixtures/week3";
 import { profileGo } from "../../paths";
 import {
   movesSummary,
@@ -53,7 +53,7 @@ interface FollowingActions {
 /** The Following page (1440.png): the feed on the left; requests, cheers and jeers, following and followers on the right. */
 export function FollowingView({ data, ...act }: { data: FollowingData } & FollowingActions) {
   return (
-    <PageFrame screen="following" account={MANAGER.team}>
+    <PageFrame screen="following" account={SIGNED_IN}>
       <PageHead title={WORDS.following} hangul={WORDS.hangul} />
       <Columns className="following__grid">
         <div className="following__feed">

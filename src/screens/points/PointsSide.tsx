@@ -11,7 +11,7 @@ export function YourWeek({ picks }: { picks: WeekPick[] }) {
   return (
     <Panel title={WORDS.yourWeek} band className="points__side">
       <Table
-        own="points__picks"
+        own="panel__rows points__picks"
         rows={picks.map((pick, i) => ({ pick, first: picks[i - 1]?.label !== pick.label }))}
         rowKey={({ pick }) => `${pick.label}-${pick.name}`}
         rowClass={(r) => (r.first ? undefined : "points__pick--more")}
@@ -45,7 +45,7 @@ export function Leagues({ leagues, tierGaps }: Pick<PointsData, "leagues" | "tie
   return (
     <Panel title={WORDS.leagues} band className="points__side">
       <Table
-        own="points__ranks"
+        own="panel__rows points__ranks"
         rows={leagues}
         rowKey={(l) => l.name}
         rowBelow={(l) =>

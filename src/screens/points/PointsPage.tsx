@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { cx, FinalTag, LinkGo, LiveTag, PageFrame, PageHead, Panel, Placeholder, SeriesPanel, SponsorNote, ViewToggle, WeekStep } from "../../parts";
+import { cx, FinalTag, LinkGo, LiveTag, PageFrame, PageHead, Panel, SeriesPanel, SideSponsor, ViewToggle, WeekStep } from "../../parts";
 import { PATHS } from "../../paths";
 import { BenchBar, BenchTile, RIFT_VIEW } from "../../rift";
 import "./points.css";
@@ -76,8 +76,7 @@ export function PointsPage({
       {/* This week's series (What binds 8), the panel Home shares. */}
       <SeriesPanel title={WORDS.seriesTitle} series={data.series} className="points__side" />
       <YourWeek picks={data.yourWeek} />
-      <Placeholder word={WORDS.sponsor} height="sponsorH" />
-      <SponsorNote />
+      <SideSponsor />
     </>
   );
 

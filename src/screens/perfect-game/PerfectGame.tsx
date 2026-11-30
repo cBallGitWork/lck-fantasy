@@ -11,25 +11,24 @@ import { WORDS } from "./words";
 /** Rift view: the seven on the Rift, each with his points and his series line whole, C on the Captain. */
 export function PerfectGameRift({ game, selected, onSelect }: { game: PerfectGameData } & Selection) {
   return (
-    <div className="perfect-game__rift">
-      <Rift>
-        {game.players.map((p) => (
-          <Tile
-            key={p.slot}
-            slot={p.slot}
-            name={p.name}
-            team={p.team}
-            at={RIFT_SLOTS[p.slot]}
-            mark={p.captain ? "C" : undefined}
-            me={p.mine}
-            points={p.points}
-            line={p.line}
-            selected={selected === p.slot}
-            onSelect={onSelect && (() => onSelect(p.slot))}
-          />
-        ))}
-      </Rift>
-    </div>
+    <Rift>
+      {game.players.map((p) => (
+        <Tile
+          key={p.slot}
+          slot={p.slot}
+          name={p.name}
+          team={p.team}
+          at={RIFT_SLOTS[p.slot]}
+          mark={p.captain ? "C" : undefined}
+          me={p.mine}
+          points={p.points}
+          line={p.line}
+          wholeLine
+          selected={selected === p.slot}
+          onSelect={onSelect && (() => onSelect(p.slot))}
+        />
+      ))}
+    </Rift>
   );
 }
 

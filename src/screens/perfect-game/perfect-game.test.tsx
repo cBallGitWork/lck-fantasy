@@ -76,13 +76,12 @@ test("the Rift's tiles show each starter's points (the Captain's result only), s
 });
 
 test("each tile's series line is whole at 1440 for every made-up week: it wraps, never cut with … (approved/perfect-game/1440.png)", () => {
-  const line = cssRule(cssFile(import.meta.dirname, "perfect-game.css"), ".perfect-game__rift .tile__line");
-  expect(line).toContain("white-space: normal;");
-  expect(line).toContain("text-overflow: clip;");
+  const whole = cssRule(cssFile(import.meta.dirname, "../../rift/Tile.css"), ".tile__line--whole");
+  expect(whole).toContain("white-space: normal;");
+  expect(whole).toContain("text-overflow: clip;");
   for (const game of PERFECT_WEEKS.values()) {
     const out = html(<PerfectGameRift game={game} />);
-    expect(out).toContain('<div class="perfect-game__rift"><div class="rift">');
-    for (const p of game.players) expect(out).toContain(`<div class="tile__line quiet">${p.line}</div>`);
+    for (const p of game.players) expect(out).toContain(`<div class="tile__line quiet tile__line--whole">${p.line}</div>`);
   }
 });
 

@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { MANAGER } from "../../fixtures/week3";
+import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { Columns, Flag, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark, useDevState } from "../../parts";
 import { PROFILE, type FollowState, type ProfileData, type ProfileManager } from "./fixtures";
 import "./profile.css";
@@ -100,5 +100,5 @@ function Banner({ manager, follow, onFollow }: { manager: ProfileManager; follow
 
 /** The route (`/manager/$managerId`), on the made-up Week 3 until the backend feeds it. `?state=history` or `transfers` opens that tab, in dev. */
 export function ProfileScreen() {
-  return <Profile data={PROFILE} account={MANAGER.teamName} initialTab={useDevState<ProfileTab>({ history: "History", transfers: "Transfers" })} />;
+  return <Profile data={PROFILE} account={SAMPLE_MANAGER.teamName} initialTab={useDevState<ProfileTab>({ history: "History", transfers: "Transfers" })} />;
 }

@@ -80,7 +80,7 @@ export function seriesPoints(games: readonly number[], coachResult = 0): number 
 }
 
 /** The sample manager every picture shows. */
-export const MANAGER = {
+export const SAMPLE_MANAGER = {
   teamName: "Baron Steal FC",
   hangul: "바론 스틸 FC",
   name: "Sam Lee",

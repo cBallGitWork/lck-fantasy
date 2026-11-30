@@ -10,7 +10,7 @@ import { countryOf, MANAGERS, MINJI_WEEK3, type MadeUpManager } from "../../fixt
 import { MY_LEAGUES, MY_OVERALL, MY_SEASON_TOTAL, overallTierOf, type MyLeague } from "../../fixtures/myLeagues";
 import { teamOf } from "../../fixtures/rosters";
 import { seriesById } from "../../fixtures/series";
-import { MANAGER, MY_WEEK3, POINTS_WEEK, SEASON, WEEK3_DEADLINE, WEEK4_SERIES, type BuffName } from "../../fixtures/week3";
+import { SAMPLE_MANAGER, MY_WEEK3, POINTS_WEEK, SEASON, WEEK3_DEADLINE, WEEK4_SERIES, type BuffName } from "../../fixtures/week3";
 import type { MyLeagues } from "./forms";
 import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, NewTable, PrivateEntry, ScoringWeeks, Standings, StandingRow, TierPick } from "./types";
 
@@ -62,7 +62,7 @@ type Line = [rank: number, move: number | null, teamName: string, manager: strin
 /** A table's rows from its lines, each Captain with his team; the sample manager's row is marked yours, and with `chasing` tagged with the points to the row above. */
 function rows(lines: Line[], chasing = false): StandingRow[] {
   return lines.map(([rank, move, teamName, manager, captain, week, total, split], i) => {
-    const mine = teamName === MANAGER.teamName;
+    const mine = teamName === SAMPLE_MANAGER.teamName;
     const above = lines[i - 1];
     const chase: StandingRow["chase"] = mine && chasing && above ? { kind: "chasing", points: above[6] - total, rank: above[0] } : null;
     return {
@@ -86,7 +86,7 @@ function rows(lines: Line[], chasing = false): StandingRow[] {
 function me(leagueId: MyLeague["id"] | "overall", total: number): Line {
   const league = leagueId === "overall" ? MY_OVERALL : MY_LEAGUES.find((l) => l.id === leagueId);
   if (!league) throw new Error(`Baron Steal FC is not in ${leagueId}`);
-  return [league.rank, league.move, MANAGER.teamName, MANAGER.name, "Faker", MY_WEEK3.liveTotal, total];
+  return [league.rank, league.move, SAMPLE_MANAGER.teamName, SAMPLE_MANAGER.name, "Faker", MY_WEEK3.liveTotal, total];
 }
 
 /** A made-up manager's row: his team and name from MANAGERS. */
@@ -269,7 +269,7 @@ export const NEW_TABLE: NewTable = { week: WEEK, deadlinePassed: true, openTab: 
 /** A league made to score from this week, its maker alone in it: his Week 3 so far is his total. */
 export const NEW_LEAGUE_TABLES = seasonAndThisSplit({
   pages: 1,
-  runs: [rows([[1, null, MANAGER.teamName, MANAGER.name, "Faker", MY_WEEK3.liveTotal, MY_WEEK3.liveTotal]], true)],
+  runs: [rows([[1, null, SAMPLE_MANAGER.teamName, SAMPLE_MANAGER.name, "Faker", MY_WEEK3.liveTotal, MY_WEEK3.liveTotal]], true)],
 });
 
 /** Dragon Pit's code: the league the sample manager was removed from. */

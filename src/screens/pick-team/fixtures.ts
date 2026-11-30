@@ -3,7 +3,7 @@
 // owned % and season points are Stats'; Faker's and kkOma's last three series are the T1 season's.
 
 import { FAKER_SEASON, KKOMA_SEASON, last3, type T1MemberSeason } from "../../fixtures/t1Season";
-import { BUFF_DOES, COMPETITION, finalPickOf, MANAGER, PICK_TEAM_SQUAD, playerId, seriesPointsOf, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, type BuffName, type PickTeamPick, type Series, type TeamCode } from "../../fixtures/week3";
+import { BUFF_DOES, COMPETITION, finalPickOf, SAMPLE_MANAGER, PICK_TEAM_SQUAD, playerId, seriesPointsOf, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, type BuffName, type PickTeamPick, type Series, type TeamCode } from "../../fixtures/week3";
 import type { Mark, PersonRole, SquadSlot } from "../../rift";
 import type { PickBuff, PickState, PickTeam } from "./model";
 
@@ -88,7 +88,7 @@ const player = (p: PickTeamPick): PickPlayer => {
 };
 
 export const PICK_TEAM_DATA: PickTeamData = {
-  account: MANAGER.teamName,
+  account: SAMPLE_MANAGER.teamName,
   week: `${COMPETITION} Week 4`,
   players: Object.fromEntries(PICK_TEAM_SQUAD.map((p) => [playerId(p.name), player(p)])),
   series: WEEK4_SERIES,

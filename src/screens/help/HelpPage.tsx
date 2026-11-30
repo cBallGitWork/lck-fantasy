@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { COMPETITION_TITLE, MANAGER } from "../../fixtures/competition";
+import { COMPETITION_TITLE, SAMPLE_MANAGER } from "../../fixtures/competition";
 import { Columns, cx, GoLink, PageFrame, PageHead, SideSection, TabPanel, Tabs } from "../../parts";
 import { helpGo, RULES_HASH, SCREEN_NAME } from "../../paths";
 import { BlockView } from "./Blocks";
@@ -100,7 +100,7 @@ function Menu({ view }: { view: HelpView }) {
  * at a time from the Help menu, with Back and Next; Rules is every rule in groups that open and
  * close. The hash picks the page or the rule: `/help#prices` opens Player prices.
  */
-export function HelpPage({ hash, data, account = MANAGER.teamName, onTab }: { hash: string; data: HelpData; account?: string | null; onTab?: (tab: HelpTab) => void }) {
+export function HelpPage({ hash, data, account = SAMPLE_MANAGER.teamName, onTab }: { hash: string; data: HelpData; account?: string | null; onTab?: (tab: HelpTab) => void }) {
   const tabsId = useId();
   const view = viewOf(hash);
   return (

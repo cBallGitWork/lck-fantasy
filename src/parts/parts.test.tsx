@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { MANAGER, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE } from "../fixtures/week3";
+import { SAMPLE_MANAGER, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE } from "../fixtures/week3";
 import { html, text } from "../testing/render";
 import {
   Deadline,
@@ -33,12 +33,12 @@ import {
 
 describe("top bar", () => {
   test("names Flol, the eight items in order, the sponsor and the account; the hub's link reads Schedule (spec/12, LCK hub)", () => {
-    const out = text(<TopBar active="points" account={MANAGER.teamName} />);
+    const out = text(<TopBar active="points" account={SAMPLE_MANAGER.teamName} />);
     expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsScheduleLivepresented by SponsorBaron Steal FC ▾");
   });
 
   test("marks the active item", () => {
-    const out = html(<TopBar active="leagues" account={MANAGER.teamName} />);
+    const out = html(<TopBar active="leagues" account={SAMPLE_MANAGER.teamName} />);
     expect(out).toMatch(/aria-current="page"[^>]*>Leagues/);
     expect(out).toContain('href="/leagues"');
   });
@@ -48,7 +48,7 @@ describe("top bar", () => {
   });
 
   test("opens the account menu when it has items", () => {
-    const out = html(<TopBar account={MANAGER.teamName} accountMenu={[{ label: "Settings", go: { to: "/settings" } }]} />);
+    const out = html(<TopBar account={SAMPLE_MANAGER.teamName} accountMenu={[{ label: "Settings", go: { to: "/settings" } }]} />);
     expect(out).toContain('aria-expanded="false"');
     expect(out).toContain("Baron Steal FC ▾");
   });
@@ -57,8 +57,8 @@ describe("top bar", () => {
 test("page head shows title, hangul, week, key figure, tags and up to three figures", () => {
   const head = (
     <PageHead
-      title={MANAGER.teamName}
-      hangul={MANAGER.hangul}
+      title={SAMPLE_MANAGER.teamName}
+      hangul={SAMPLE_MANAGER.hangul}
       week={{ label: "Split 1 · Week 3", prev: { to: "/points" } }}
       figure={94}
       tags={<Tag kind="notFinal">Not final</Tag>}
@@ -134,7 +134,7 @@ test("a table right-aligns figures and truncates a long name with its full text"
     <Table
       rows={rows}
       rowKey={(r) => r.name}
-      selected={(r) => r.name === MANAGER.teamName}
+      selected={(r) => r.name === SAMPLE_MANAGER.teamName}
       stickyHead
       columns={[
         { key: "name", head: "Team", cell: (r) => r.name, fullText: (r) => r.name },
@@ -262,7 +262,7 @@ test("the series list shows scores with their state, and times for the next", ()
 
 test("the page frame puts the side column after the main", () => {
   const right = html(
-    <PageFrame screen="points" active="points" account={MANAGER.teamName} side={<p>side</p>}>
+    <PageFrame screen="points" active="points" account={SAMPLE_MANAGER.teamName} side={<p>side</p>}>
       <p>main</p>
     </PageFrame>,
   );

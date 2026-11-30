@@ -2,7 +2,7 @@
 // League and Home's feed show the same three, and Following and the Pub League five more. Names and
 // teams are examples.
 
-import { MANAGER } from "./competition";
+import { SAMPLE_MANAGER } from "./competition";
 
 /** The countries a manager may pick, in Settings and at sign-up, until the backend gives the full list. */
 export const COUNTRIES = ["United Kingdom", "South Korea", "United States", "France", "Germany", "Vietnam"];
@@ -32,7 +32,7 @@ export const MANAGERS = {
 /** Each manager's country in Leagues' tables, for his flag (spec/16, Flags): the sample manager's and MANAGERS', then the
  *  rest, as the flags picture's (`approved/regions/flags-leagues.html`) and made up past it. */
 const COUNTRY_OF: Record<string, string> = {
-  [MANAGER.name]: MANAGER.country,
+  [SAMPLE_MANAGER.name]: SAMPLE_MANAGER.country,
   ...Object.fromEntries(Object.values(MANAGERS).map((m) => [m.name, m.country])),
   "Liam Byrne": "Ireland",
   "Chris Lee": "United Kingdom",

@@ -1,13 +1,13 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { MANAGER } from "../../fixtures/week3";
+import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { PATHS, pathTo, seriesGo } from "../../paths";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { WORDS } from "./words";
 import { SERIES_BY_ID, SERIES_VIEWS } from "./fixtures";
 import { SeriesFinal, SeriesLive, SeriesNext } from "./SeriesPage";
 
-const account = MANAGER.teamName;
+const account = SAMPLE_MANAGER.teamName;
 
 /** The rows of the n-th table, as text. */
 const rows = (out: string, n: number) =>

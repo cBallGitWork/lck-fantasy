@@ -1,6 +1,6 @@
 import { useParams } from "@tanstack/react-router";
 import { useState } from "react";
-import { MANAGER } from "../../fixtures/week3";
+import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { Empty, PageFrame, rememberedView, rememberView, useDevState, VIEW_KEYS, weekInPath, weekSteps } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import type { SlotKey } from "../../rift";
@@ -26,7 +26,7 @@ export function PerfectGameScreen() {
   const game = week === undefined ? undefined : PERFECT_WEEKS.get(week);
   if (week === undefined || !game)
     return (
-      <PageFrame screen="perfect-game" active="points" account={MANAGER.teamName}>
+      <PageFrame screen="perfect-game" active="points" account={SAMPLE_MANAGER.teamName}>
         <Empty title={WORDS.noWeek} />
       </PageFrame>
     );

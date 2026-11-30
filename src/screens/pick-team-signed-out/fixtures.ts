@@ -4,7 +4,7 @@
 import season from "../../../data/lck/season-2027.json";
 import type { Squad } from "../../../convex/squads/squad";
 import { opponent, seriesOf } from "../../fixtures/series";
-import { COMPETITION, MANAGER, OFF_PAGE_PLAYERS, STATS_PLAYERS, WEEK4_DEADLINE, WEEK4_SERIES } from "../../fixtures/week3";
+import { COMPETITION, SAMPLE_MANAGER, OFF_PAGE_PLAYERS, STATS_PLAYERS, WEEK4_DEADLINE, WEEK4_SERIES } from "../../fixtures/week3";
 import { mToWon } from "../../parts";
 import { pickOf, type FrontDoorRules, type GuestPlayer } from "./pick";
 
@@ -54,4 +54,4 @@ export const PART_SQUAD: Squad = {
 };
 
 /** The sign-up sheet's team name, as the Settings picture draws it. */
-export const SAMPLE_TEAM_NAME = MANAGER.teamName;
+export const SAMPLE_TEAM_NAME = SAMPLE_MANAGER.teamName;

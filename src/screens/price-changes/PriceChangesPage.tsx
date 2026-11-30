@@ -1,4 +1,4 @@
-import { MANAGER } from "../../fixtures/week3";
+import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { type Column, cx, Empty, money, GoLink, ArrowLink, MeDot, PageFrame, PageHead, pct, Table, TeamCode, Time, WeekStep } from "../../parts";
 import { cardGo, type Go } from "../../paths";
 import { ROLE_NAME } from "../../rift";
@@ -60,7 +60,7 @@ export function PriceChangesPage({
   howPricesMove?: Go;
 }) {
   return (
-    <PageFrame screen="price-changes" active="stats" account={MANAGER.teamName}>
+    <PageFrame screen="price-changes" active="stats" account={SAMPLE_MANAGER.teamName}>
       <div className="price-changes__head">
         <PageHead title={WORDS.title} hangul={WORDS.hangul} />
         <WeekStep prev={prev} next={next} className="price-changes__week">

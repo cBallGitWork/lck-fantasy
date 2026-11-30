@@ -1,6 +1,6 @@
 import { Navigate, redirect, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
-import { MANAGER } from "../../fixtures/week3";
+import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { PageFrame, useDevState } from "../../parts";
 import { PATHS } from "../../paths";
 import { CompareSheet, HeadToHead } from "./HeadToHead";
@@ -34,7 +34,7 @@ export function ComparePage({
       ? void navigate({ to: PATHS.coachCard, params: { coachId: left.id } })
       : void navigate({ to: PATHS.playerCard, params: { playerId: left.id } });
   return (
-    <PageFrame screen="compare" active="pickTeam" account={MANAGER.teamName}>
+    <PageFrame screen="compare" active="pickTeam" account={SAMPLE_MANAGER.teamName}>
       <CompareSheet left={left} right={second} onChange={() => setSecond(null)} onClose={onClose ?? backToCard}>
         {second ? (
           <HeadToHead left={left} right={second} />

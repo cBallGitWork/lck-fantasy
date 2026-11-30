@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
-import { MANAGER } from "../../fixtures/week3";
+import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { useDevState } from "../../parts";
 import { leagueGo, leagueJoinGo, pathTo } from "../../paths";
 import {
@@ -176,7 +176,7 @@ export function LeaguesScreen() {
 
   return (
     <LeaguesPage
-      account={MANAGER.teamName}
+      account={SAMPLE_MANAGER.teamName}
       list={<LeagueList leagues={mine.list} openId={league.id} privates={privates} onCreate={() => open({ kind: "create" })} onJoin={() => open({ kind: "join" })} />}
     >
       {league.kind === "overall" ? (

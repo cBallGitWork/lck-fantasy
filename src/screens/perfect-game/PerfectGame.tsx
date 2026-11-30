@@ -1,5 +1,5 @@
 import { photoOf } from "../../fixtures/photos";
-import { MANAGER } from "../../fixtures/week3";
+import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { FinalTag, PageFrame, PageHead, Placeholder, SeriesList, SideSection, SponsorNote, sum, ViewToggle, type WeekNav } from "../../parts";
 import { PATHS } from "../../paths";
 import { flexPlays, Lineup, Rift, RIFT_SLOTS, Tile } from "../../rift";
@@ -80,7 +80,7 @@ export function PerfectGame({
     <PageFrame
       screen="perfect-game"
       active="points"
-      account={MANAGER.teamName}
+      account={SAMPLE_MANAGER.teamName}
       side={
         <>
           {tapped && <GamesPanel player={tapped} week={game.series} onClose={onSelect && (() => onSelect(undefined))} />}

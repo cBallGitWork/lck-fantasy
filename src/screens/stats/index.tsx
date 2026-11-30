@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MANAGER } from "../../fixtures/week3";
+import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { useDevState } from "../../parts";
 import { SPANS, STATS_BY_SPAN } from "./fixtures";
 import { COACHES, nextView, PER_GAME, PLAYERS, START_VIEW } from "./stats";
@@ -13,7 +13,7 @@ export function StatsScreen() {
   if (!data) throw new Error(`Stats has no data for the span "${view.span}".`);
   return (
     <StatsPage
-      account={MANAGER.teamName}
+      account={SAMPLE_MANAGER.teamName}
       view={view}
       rows={view.tab === PLAYERS ? data.players : data.coaches}
       spans={SPANS}

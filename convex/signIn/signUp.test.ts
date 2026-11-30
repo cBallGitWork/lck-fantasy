@@ -45,6 +45,12 @@ describe("signUpProblems", () => {
     expect(signUpProblems(validSquad(), prices, FIELDS, RULES)).toEqual([]);
   });
 
+  // spec/09-onboarding.md:34: "spaces alone count as empty"; spec/12-pages.md:358: capped at 20.
+  test("a name of zero-width spaces is no name; hangul typed as its letters counts one per syllable (AC-804, AC-803)", () => {
+    expect(signUpProblems(validSquad(), prices, { ...FIELDS, teamName: "​​" }, RULES)).toEqual([{ rule: "missing", field: "teamName" }]);
+    expect(signUpProblems(validSquad(), prices, { ...FIELDS, teamName: "가".repeat(20).normalize("NFD") }, RULES)).toEqual([]);
+  });
+
   test("the favourite team is one of the competition's teams", () => {
     expect(signUpProblems(validSquad(), prices, { ...FIELDS, favouriteTeamId: "lec-team" }, RULES)).toEqual([
       { rule: "unknownTeam", teamId: "lec-team" },

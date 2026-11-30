@@ -167,7 +167,7 @@ async function storeEntry(ctx: MutationCtx, season: Doc<"seasons">, { firstGamew
   const entry = await ctx.db.insert("entries", {
     manager,
     season: season._id,
-    teamName: team.teamName.trim(),
+    teamName: team.teamName.trim().normalize("NFC"),
     favouriteTeam: team.favouriteTeam,
     firstGameweek,
     bank: settings.budget === null ? null : settings.budget - cost,

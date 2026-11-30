@@ -166,8 +166,9 @@ describe("the sign-up sheets", () => {
       "Choose a team",
       "Country",
       'value="United Kingdom" selected',
-      "Both lock at your first deadline:",
-      "Wed 7:45am",
+      // spec/09-onboarding.md:31, in the Glossary's week (AC-023).
+      "Both lock when your first week starts:",
+      "Wed 7:45am</span>.",
       "I&#x27;m 16 or over and accept the",
       'href="/terms"',
       'href="/privacy"',
@@ -182,6 +183,7 @@ describe("the sign-up sheets", () => {
     const ready = { ...ANSWERS, favouriteTeam: "T1" as const, ticked: true };
     expect(canSaveTeam(ready)).toBe(true);
     expect(canSaveTeam({ ...ready, teamName: "   " })).toBe(false);
+    expect(canSaveTeam({ ...ready, teamName: "​​" })).toBe(false); // AC-804
     expect(canSaveTeam({ ...ready, favouriteTeam: null })).toBe(false);
     expect(canSaveTeam({ ...ready, country: "" })).toBe(false);
     expect(canSaveTeam({ ...ready, ticked: false })).toBe(false);

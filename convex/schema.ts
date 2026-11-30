@@ -204,6 +204,7 @@ export default defineSchema({
     manager: v.id("managers"),
     season: v.id("seasons"),
     teamName: v.string(),
+    banner: v.optional(v.string()), // The hangul banner (spec/13): optional, moderated like the team name.
     /** One of its season's teams: each region's entry has its own (spec/16). */
     favouriteTeam: v.id("teams"),
     /** The first gameweek it scores; it starts on 0 points (spec/09, Joining late). */

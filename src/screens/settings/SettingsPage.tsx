@@ -52,6 +52,8 @@ interface SettingsProps {
   account: Account;
   /** The first deadline has passed: favourite team and country no longer change. */
   locked: boolean;
+  /** The season's cap on the team name and the banner (spec/12). */
+  nameMax: number;
   /** The next deadline, as an instant. */
   deadlineAt: string;
   /** How many hours before a deadline the reminder email goes. */
@@ -126,14 +128,14 @@ function Locked({ children }: { children: ReactNode }) {
 }
 
 /** Team: name, hangul banner and its preview, favourite team, country. */
-function TeamTab({ draft, onChange, locked, countries }: SettingsProps) {
+function TeamTab({ draft, onChange, locked, nameMax, countries }: SettingsProps) {
   return (
     <section>
       <Row label={WORDS.teamName}>
-        <CappedInput label={WORDS.teamName} value={draft.teamName} onChange={(teamName) => onChange({ teamName })} />
+        <CappedInput label={WORDS.teamName} value={draft.teamName} max={nameMax} onChange={(teamName) => onChange({ teamName })} />
       </Row>
       <Row label={WORDS.banner} note={WORDS.optional}>
-        <CappedInput label={WORDS.banner} value={draft.banner} onChange={(banner) => onChange({ banner })} />
+        <CappedInput label={WORDS.banner} value={draft.banner} max={nameMax} onChange={(banner) => onChange({ banner })} />
         <Banner values={draft} />
       </Row>
       <Row label={WORDS.favouriteTeam}>

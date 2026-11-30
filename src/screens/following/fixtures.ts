@@ -4,6 +4,7 @@
 import { FOLLOWED_WEEK3, MANAGERS, WEEK3_SO_FAR } from "../../fixtures/managers";
 import { seriesById } from "../../fixtures/series";
 import { CAPTAIN_MULTIPLIER, HIT_POINTS, statsOf, WEEK2_SERIES, WEEK3_DEADLINE, WEEK3_SERIES_AT_POINTS, type Series } from "../../fixtures/week3";
+import { SEASON_DATA } from "../../../shared/region";
 import type { FollowingData, SeriesItem, SeriesPlayer } from "./feed";
 
 /** A player's points in a series, his team the Stats list's. */
@@ -26,7 +27,7 @@ const WEEK2_ENDED = { local: "Sun 12:30pm" } as const;
 
 export const FOLLOWING: FollowingData = {
   week: 3,
-  followCap: 50,
+  followCap: SEASON_DATA.settings.followCap,
   captainMultiplier: CAPTAIN_MULTIPLIER,
   feed: [
     {

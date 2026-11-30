@@ -46,7 +46,9 @@ export const WORDS = {
   chooseTeam: "Choose a team",
   country: "Country",
   chooseCountry: "Choose a country",
-  lockAt: "Both lock at your first deadline:",
+  /** Spec/09's sentence, its gameweek a week as the Glossary says a screen writes it:
+   *  `Both lock when your first week starts: Wed 7:45am.` */
+  lockAt: "Both lock when your first week starts:",
   tickStart: "I'm 16 or over and accept the",
   terms: "Terms",
   and: "and",

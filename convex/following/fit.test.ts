@@ -74,10 +74,12 @@ describe("lines that fit the receiver's week (spec/14, Lines)", () => {
     expect(fitIds("jeer", receiver(cheapFlop))).not.toContain("p20");
   });
 
-  test("no shared league, no league lines; before a final week, only any-week lines", () => {
+  // spec/14-following.md:72: "Before the first week is final, only any-week lines show."
+  test("no shared league, no league lines; before a final week, only any-week lines, top of a league or not (AC-124)", () => {
     expect(fitIds("cheer", receiver({ rankMove: 5 })).filter((id) => ["c06", "c07"].includes(id))).toEqual([]);
     expect(fitIds("jeer", receiver(null))).toEqual(anyJeer);
-    expect(fitIds("cheer", receiver(null, { topOf: ["Office"] }))).toEqual(expect.arrayContaining(["c06", "c07"]));
+    expect(fitIds("jeer", receiver(null, { bottomOf: ["Office"] }))).toEqual(anyJeer);
+    expect(fitIds("cheer", receiver(null, { topOf: ["Office"] }))).toEqual(fitIds("cheer", receiver(null)));
   });
 
   test("an unapproved line never fits", () => {

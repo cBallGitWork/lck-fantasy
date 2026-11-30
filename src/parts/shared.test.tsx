@@ -79,7 +79,7 @@ describe("the tier crest (approved/tier-crests/)", () => {
     expect(html(<TierCrest tier="grandmaster" />)).not.toContain("tier-crest__gold");
   });
 
-  test("Unranked is the grey ring and its gem; 48 on Home, with a rim", () => {
+  test("Unranked is the grey ring and its gem; a ranked crest is 48 on Home, with a rim", () => {
     const ring = html(<TierCrest tier="unranked" />);
     expect(ring).toMatch(/^<svg class="tier-crest tier-crest--unranked" [^>]*><circle class="tier-crest__ring" cx="24" cy="21" r="12"><\/circle><path d="M24 12 29 20 24 31 19 20z"><\/path><\/svg>$/);
     const home = html(<TierCrest tier="emerald" home />);

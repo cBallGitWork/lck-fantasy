@@ -3,7 +3,7 @@ import { cx, MeDot, selectable } from "../parts";
 import { measure } from "../theme/tokens";
 import { MarkBadge, type Mark } from "./MarkBadge";
 import { RiftMap } from "./RiftMap";
-import { PLAN } from "./riftPlan";
+import { ofRift } from "./riftPlan";
 import type { SlotKey } from "./roles";
 import { Shirt } from "./Shirt";
 import { SlotName } from "./SlotName";
@@ -50,9 +50,6 @@ interface TileProps {
 
 /** Whether the Rift a tile stands on is a phone's (narrower than `measure.riftPhone`). */
 const PhoneRift = createContext(false);
-
-/** A point on the square Rift as a share of it, so the tiles stay on their lanes at any width. */
-const ofRift = (v: number) => `${(v / PLAN) * 100}%`;
 
 /** The yellow warning triangle, as the picture draws it: on a tile's role strip, or where a page places it with `className` (Home's warning row). */
 export function NewsFlag({ flag, className = "tile__flag" }: { flag: string; className?: string }) {

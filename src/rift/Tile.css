@@ -7,6 +7,12 @@
   aspect-ratio: var(--ratio-rift);
   container-type: inline-size;
 }
+/* On a window narrower than the top bar, as 200% zoom on a desk: the column's width (`fillNarrow`). */
+@media (max-width: 1000px) {
+  .rift--fill-narrow {
+    width: min(100%, var(--m-rift));
+  }
+}
 
 /* A tile, as the approved picture (docs/design/approved/pick-team/): price chip, role strip, kit on a
    solid card, a white name plate, a dark band. */

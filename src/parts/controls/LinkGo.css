@@ -6,3 +6,9 @@
   color: var(--text);
   white-space: pre;
 }
+/* The phone: 44 tall (plate.md, Accessibility). */
+@media (max-width: 600px) {
+  .link-go {
+    min-height: var(--m-target-phone);
+  }
+}

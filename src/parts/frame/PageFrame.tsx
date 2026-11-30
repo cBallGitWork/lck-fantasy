@@ -25,6 +25,7 @@ export function PageFrame({
   side,
   wideSide,
   stickMain,
+  stackNarrow,
   children,
 }: {
   /** The screen's folder name (`src/screens/<screen>`), marked on the page for tests. */
@@ -37,6 +38,8 @@ export function PageFrame({
   wideSide?: boolean;
   /** The main column kept on screen while the side scrolls (Points, approved/points/; Transfers, with `wideSide`). */
   stickMain?: boolean;
+  /** One column, the side under the main, already on a window narrower than the top bar, as 200% zoom on a desk (Pick Team). */
+  stackNarrow?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -46,7 +49,7 @@ export function PageFrame({
       </a>
       <TopBar active={active} account={account} />
       <div
-        className={cx("page-frame", side !== undefined && "page-frame--two columns", wideSide && "page-frame--wide-side", (wideSide || stickMain) && "page-frame--stick")}
+        className={cx("page-frame", side !== undefined && "page-frame--two columns", wideSide && "page-frame--wide-side", (wideSide || stickMain) && "page-frame--stick", stackNarrow && "page-frame--stack-narrow")}
         data-screen={screen}
       >
         <main id={MAIN_ID} className="page-frame__main" tabIndex={-1}>

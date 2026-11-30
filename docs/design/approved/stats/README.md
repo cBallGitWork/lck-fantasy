@@ -4,6 +4,8 @@ Every stat Flol holds, players and coaches, in one sortable list (spec/12, Stats
 
 **Approved:** Craig, 16 Nov 2026, "looks good", then "save". Along the way he set every line as a count, with the toggle dividing them by games ("we have a toggle for count/per game count"), and took the panel's calls. The names, teams and numbers are a made-up LCK Cup at the Pick Team picture's moment (Week 4, Tuesday, Weeks 1 to 3 final), not roster data. Games and series match the [LCK hub](../lck-hub/)'s standings, and form is points ÷ 3. There is no `plate.md` yet, so this binds layout, content and order, not colour or type. The only exception is the price arrows: a rise in red and a fall in blue, set for every screen. The source is [docs/design/proposals/2026-11-16-stats/](../../proposals/2026-11-16-stats/) (`stats.html`, `brief.md`, `references.md`).
 
+**Overruled, 30 Nov 2026** (Craig, "Yes to all", after the design panel on the built site; [plate.md](../../plate.md#decided)): the page is redrawn in the navy look; crests beside the team bar in rows, about 24px in a player row. The picture is to be redrawn.
+
 **Changed by Craig, 16 Nov 2026:** no role icon on the Coaches tab's rows (the tab and column say Coach).
 
 | File | Shows |

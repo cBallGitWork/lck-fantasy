@@ -29,8 +29,10 @@ effective ownership on every player (2).
 - A fixture difficulty view, as FPL's: each team's next weeks, marked easy to hard (five reviewers,
   24 Nov 2026, as colour that carries a fact). Unspecced: what rates a fixture, where it shows, and
   whether the plate allows a tinted cell.
-- The Following tab, and a cheer's or jeer's panel drawn as the side of an LED truck (Craig,
-  24 Nov 2026: "maybe make the truck actually look like the side of the truck"). A `/design` round.
+- ~~A cheer's or jeer's panel drawn as the side of an LED truck~~: settled 30 Nov 2026 ("Yes to
+  all"; spec/14). Left: the Following tab, a `/design` round.
+- Whether sign-up still asks the favourite team once the front door asks it first (spec/09, 30 Nov
+  2026), and how the front door's row of crests sits before the pick.
 
 - The team's name on its shirt, so a 28px shirt says whose it is, such as the code on the hem or
   collar (Craig, 17 Nov 2026). Redraws all ten: for the shirts' design round after the reskin.

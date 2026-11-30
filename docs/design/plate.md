@@ -2,7 +2,7 @@
 
 **Contents:** [The look](#the-look) · [Frame](#frame) · [Spacing](#spacing) · [Type](#type) · [Colour](#colour) · [Parts](#parts) ·
 [States](#states) · [Words](#words) · [Korean feel](#korean-feel) · [Never](#never) ·
-[The phone](#the-phone) · [Accessibility](#accessibility)
+[The phone](#the-phone) · [Accessibility](#accessibility) · [Decided](#decided)
 
 Every screen is drawn to this file. An approved picture in [approved/](approved/README.md) settles a
 screen's layout (what sits where); this file settles how it is drawn (frame, spacing, type, colour,
@@ -67,34 +67,34 @@ map and the tile keep their earlier values until their own pictures are redrawn.
 | Token | Value | Use |
 |---|---|---|
 | `--bg` | #0A1226 | the page |
-| `--paper` | #111B36 | panels and tables |
-| `--line` | #22305A | table rules, a panel's edge |
-| `--fill` | #18244A | a selected row, a toggle's ground |
+| `--paper` | #111B36 | panels and tables; to be lifted so a panel reaches about 1.5–2:1 on `--bg` (today 1.09:1), drawn in the next `/design` round (Craig, 30 Nov 2026, "Yes to all") |
+| `--line` | #22305A | table rules, a panel's edge; to be lifted so a rule reaches about 1.5–2:1 on `--paper` (today 1.33:1), drawn in the next `/design` round (Craig, 30 Nov 2026, "Yes to all") |
+| `--fill` | #18244A | a selected row, a toggle's ground; a selected row must reach 3:1 against its panel (WCAG 1.4.11) (Craig, 30 Nov 2026, "Yes to all") |
 | `--band` | #050A18 | the darkest ground: the top bar |
 | `--text` | #EEF1F8 | words and figures; section rules, the selected thing, every emphasis |
 | `--mid` | #9AA6C8 | secondary text (7.0:1 on `--paper`, 6.2:1 on `--fill`) |
 | `--soft` | #4A5884 | never text; dashed outlines and placeholders only |
 | `--ink` | #E0B04A | gold, the one accent: the one main action's fill, the Captain's C, a buff's icon, the wordmark |
 | `--on-ink` | #0A1226 | the words on a filled `--ink` ground |
-| `--banner` | #F0D58C | the hangul on your team's banner, and only there |
+| `--banner` | #F0D58C | the hangul on your team's banner, and the yours state: your players and your own row (Craig, 30 Nov 2026, "Yes to all") |
 | `--banner-rule` | #785A28 | the banner's rule under that hangul |
 | `--rise` | #FF6B78 | a price rise, Korean red lightened for navy |
 | `--fall` | #6EA2FF | a price fall, Korean blue lightened for navy |
 | `--up`, `--down` | #4CD98A, #FF6B78 | a rank's move in a league: up green, down red, with its ▲ or ▼ (Craig, 24 Nov 2026) |
 | `--over` | #FF6B78 | the bank below zero, over the budget, with its − (Craig, 16 Nov 2026) |
-| `--head-band` | #1D46A8 | a panel title's band, a brighter LCK blue (Craig, 26 Nov 2026) |
-| `--add` | #4CD98A | what a transfer adds: the bank chip, `+` to buy, the bought player's outline (Craig, 26 Nov 2026) |
+| `--head-band` | #1D46A8 | the title band of each page's one main panel, a brighter LCK blue (Craig, 26 Nov 2026; one panel a page, Craig, 30 Nov 2026, "Yes to all") |
+| `--add` | #4CD98A | what a transfer adds: the bank chip, `+` to buy (Craig, 26 Nov 2026) |
 | `--tier-iron`, `--tier-bronze`, `--tier-silver`, `--tier-gold`, `--tier-platinum`, `--tier-emerald`, `--tier-diamond`, `--tier-master`, `--tier-grandmaster`, `--tier-challenger` | #948D86, #B0733F, #A9B6C6, #E3B552, #3FB0A6, #2FBF74, #6F94FF, #B46AE6, #F0606B, #5CCFF2 | a tier's crest and its share bar (Craig, 28 Nov 2026) |
 | `--signal` | #2BC4B5 | the second accent, teal, sparingly: the live dot, the focus ring |
 | `--stage` | #000508 | Live's dark stage |
 | `--stage-text` | #9AA6C8 | grey text on the stage |
 | `--dim` | rgba(10, 18, 38, 0.72) | the page behind a modal |
 | `--map-ground`, `--map-river`, `--map-lane`, `--map-base`, `--map-tower` | #0B1A2C, #0D2B3E, #1A2C42, #22374F, #5B5A56 | the Rift map's ground, river, lanes, bases and towers |
-| `--tile-card`, `--tile-plate`, `--on-tile-plate` | rgba(240, 230, 210, 0.12), #FFFFFF, #010A13 | a Rift tile's faint card, its white name plate and the words on it (Craig, 16 Nov 2026) |
+| `--tile-card`, `--tile-plate`, `--on-tile-plate` | rgba(240, 230, 210, 0.12), #FFFFFF, #010A13 | a Rift tile's card, its white name plate and the words on it (Craig, 16 Nov 2026); the card becomes the team's colour (Craig, 30 Nov 2026, "Yes to all") |
 
 - Gold is the one accent, and on these alone: the one main action on a screen, the only filled key; the Captain's
   C; his `✓ Captain` state, edged and never filled; a buff's icon (Craig, 19 Nov 2026); the Flol
-  wordmark; Star's star (Craig, 27 Nov 2026); a league table's rank 1 (Craig, 27 Nov 2026); all `--ink`. The banner's hangul is its own gold (`--banner`). Section rules, tabs,
+  wordmark; Star's star (Craig, 27 Nov 2026); a league table's rank 1 (Craig, 27 Nov 2026); all `--ink`. The banner's hangul and the yours state are their own gold (`--banner`) (Craig, 30 Nov 2026, "Yes to all"). Section rules, tabs,
   selected borders, links, tags and a page title's hangul are `--text` or grey
   (`--mid`, `--line`), never gold (Craig, 16 Nov 2026).
 - Overall's tier mark is Flol's own winged crest in its tier's colour (`--tier-*`), wherever a tier is shown (Craig, 28 Nov 2026, after League's ranked crests; over 27 Nov's coloured shield and 16 Nov's white one; `approved/tier-crests/`). Its blades multiply, spread and rise with the tier; Challenger's gem and crown are `--ink`. The tier's name always sits beside it. It is 24px wide in a row, 48px on Home. Unranked is a ring. On Leagues' tier panel a Captain's share is a bar out of 100% in that colour; a buff's share has no bar.
@@ -102,9 +102,10 @@ map and the tile keep their earlier values until their own pictures are redrawn.
 - Colour is spent on meaning only, never to decorate: red and blue are prices and the bank; a rank's move
   in a league is green up and red down, as FPL's arrows (Craig, 24 Nov 2026; was `--text`). On
   Transfers, what a transfer changes is coloured (Craig, 26 Nov 2026, after it looked plain beside
-  FPL and UCL Fantasy; `approved/transfers/`): green (`--add`) fills the bank chip and `+` and edges
-  the bought player; red (`--rise`) fills the cost chip, the bank chip below zero and `×`.
-- Never colour alone: a rise also has ▲, a fall ▼, live a dot and the word.
+  FPL and UCL Fantasy; `approved/transfers/`): green (`--add`) fills the bank chip and `+`; red
+  (`--rise`) fills the cost chip, the bank chip below zero and `×`. A bought player is a state, under
+  Parts, State colours.
+- Never colour alone: a rise also has ▲, a fall ▼, live a dot and the word. Price changes' rows carry ▲ and ▼ too (Craig, 30 Nov 2026, "Yes to all"; over 16 Nov's removal).
 - In the LEC the same tokens take the LEC's values (Craig, 29 Nov 2026; `approved/regions/lec.css`): `--bg` #0A0820,
   `--paper` #14112E, `--line` #2B2752, `--fill` #1E1A42, `--band` #050414, `--text` #F2F1F8, `--mid` #A7A4C8,
   `--soft` #55508A, `--ink` #FF5A1F (orange, with `--on-ink` #0A0820), `--head-band` #2FE0B5 with dark words
@@ -140,13 +141,15 @@ Each part is drawn one way on every screen.
 - **Times:** the manager's own only, with no zone, in am/pm: lower case, no space, no leading
   zero (`8:00am`, `10:30pm`) (Craig, 19 Nov 2026). Game clocks (`12:04`) stay as they are. A column
   of times has a head.
-- **Your player:** an 8px round `--text` dot after the name (Craig, 16 Nov 2026). **May not start:** the tag `Not starting`.
+- **Your player:** an 8px round dot after the name (Craig, 16 Nov 2026), in `--banner`, the yours colour (Craig, 30 Nov 2026, "Yes to all"). **May not start:** the tag `Not starting`.
 - **Table:** name far left (after its slot, where a table lists a team) with team after it, figures right-aligned, 40px rows, 12px heads
   in `--mid`. No action column: what you can do to a row goes in its panel on the right. Two exceptions,
   each a page's one job: Transfers' `+`, and a row's `›` where the row opens something.
 - **The Rift**: square, as big as the first screen allows, at the main column's left, with the buffs, bench and Save in a column beside it the Rift's height (Craig, 19 Nov 2026; was 720 and centred). On a phone the whole Rift shows on the first screen and the bench sits below it, under the sticky Save bar (Craig, 19 Nov 2026). Each tile as FPL's: the
-  shirt on a faint card with a rounded top, the one rounded shape; C and a news flag at its top corners; `Flex` or `Coach` over a Flex's or Coach's shirt, nothing under it; a white
+  shirt on a card of its team's colour with a rounded top, the one rounded shape (was a flat grey card; Craig, 30 Nov 2026, "Yes to all"); C and a news flag at its top corners; `Flex` or `Coach` over a Flex's or Coach's shirt, nothing under it; a white
   name plate; a dark band of fixtures, or points and series; on Transfers the price in a dark chip over it.
+  No tile is dimmed at rest: only a benched or locked tile is dimmed (Craig, 30 Nov 2026, "Yes to all"). The Rift map itself is
+  never restyled.
 - **The bench**, in Rift view: one bar, `Bench` then the Rift's own tile per bench
   player under its order and role (`1. Mid`), as FPL's bench under the pitch (Craig, 16 Nov 2026).
 - **Card view**: the 7 starters in one row, as the LCK broadcast's lineup (Top, Jungle, Mid, Bot,
@@ -157,8 +160,9 @@ Each part is drawn one way on every screen.
 - **Panel** (Pick Team's buffs, bench and Save, a tapped player's card, the week's series): on
   `--paper` with a 1px `--line` round it, a 2px `--text` rule on top, its title 16/700 and its
   contents 16 in. One treatment for every panel; a screen's side sections become panels as it is
-  redrawn. From Transfers on, a panel's title sits on a `--head-band` band in place of the 2px rule
-  (Craig, 26 Nov 2026); Pick Team's panels follow when it is next redrawn.
+  redrawn. Each page's one main panel alone has its title on a `--head-band` band in place of the
+  2px rule; every other panel keeps the rule (Craig, 30 Nov 2026, "Yes to all"; over 26 Nov's band on every panel from
+  Transfers on).
 - **The player's card** under the Rift (Points, Transfers; Craig, 27 Nov 2026, `approved/points/README.md`): its head is the
   panel's `--head-band` on one line, read as a tile: crest 32, the role in a `--band` strip, the team's bar and code, the
   name 20/700, the key figure 28 at the right; nothing under the name. Its body is ruled, never tiles. A result is an
@@ -170,15 +174,25 @@ Each part is drawn one way on every screen.
   the look needed a little colour; `approved/team-colour/`): the kit's first colour that shows on
   the navy. A fixture, a row about two teams, shows each team's kit at 28px either side of its time
   in the bar's place. Never a tinted row, a wash or a coloured code.
+- **A team's crest**, beside the team's bar: about 24px in a player row, about 40px in a team-only
+  row (fixtures, standings, Teams) and on the player card (Craig, 30 Nov 2026, "Yes to all", then
+  "Crests too small?" over a first 16px; over 24 Nov's setting crests aside, `approved/team-colour/`).
+  The exact sizes are settled in the Transfers `/design` round.
 - **Your players** are marked by that dot, on every screen.
 - **A key that ends something** (Delete league, Leave) has a `--down` edge in its confirm sheet, and is a plain key elsewhere (Craig, 27 Nov 2026).
-- **Your own row** in a league table or the tier panel is filled (`--fill`) with a 4px `--text` left edge, and no dot (Craig, 27 Nov 2026).
+- **Your own row** in a league table or the tier panel is filled (`--fill`) with a 4px left edge, and no dot (Craig, 27 Nov 2026); the edge is `--banner`, the yours colour (Craig, 30 Nov 2026, "Yes to all").
 - **Leagues' side list** scrolls in place past eight private leagues, Create and Join staying in view (Craig, 28 Nov 2026).
 - **Unranked**, before gameweek 1 is final, is the crest's grey ring and the word, with no rank under it (Craig, 28 Nov 2026).
 - **A flag** (Craig, 30 Nov 2026; `approved/regions/`, Flags): flat, 3:2, a faint light edge, its country's name on hover. In a table or list it leads the name's cell, 20px in a league table and 18px in the player list, so the flags line up; a row with none keeps the gap. By a name on its own it is 24px before a manager's and 32px after a player's on his pop-up.
 - **A league's mark** (Leagues' side list; Craig, 27 Nov 2026): 20px before its name. Overall its tier crest, a country its flag, a team its crest, a private league a group in `--text`.
 - **A fact's mark** (Home's Star, Flop and All managers, Points' Star, Flop and Killer; Craig, 27 Nov 2026, "keep them", after the pages read dull): a 20px mark before the fact's word, its colour the one that fact already has elsewhere: Star a gold star, Flop a red falling line, Killer crossed swords in `--text`, having no colour of its own (Craig, 27 Nov 2026), Most captained the Captain's C, Most bought a green plus in a ring and Most sold a red minus in a ring, as Transfers' Buy and Sell. One mark a fact, the same on every page.
 - **A scoring line's mark** (Series; Craig, 27 Nov 2026, after the page read as text and squares): a mark, drawn for Flol with none of Riot's artwork, for each scoring line a player or coach earned in a game, on a 32px filled square over the line's word, centred, on Series' Events tab (Craig, 27 Nov 2026; was 28px before the word, heading a team's table); never alone under a player's K/D/A, where it meant nothing (Craig, 27 Nov 2026). A coach's game cell carries his lines' marks bare, at 20px, Events naming them. Each line's mark has its own colour (Craig, 27 Nov 2026, the page still short of colour): red for blood and deaths, gold for gold and the crown, orange drakes, purple Baron, teal Elder, blue tower, yellow steal, green for the clean lines. Kills, deaths and assists are a single sword, a skull and a hand, crossed swords being Killer's. On Series each K/D/A figure sits behind its own mark, kills in `--text`, deaths red, assists green, never as `3/2/9` (Craig, 27 Nov 2026: he could not tell which was which). Player of the Game is a crown in `--ink`, the star being Star's. One mark a line, the same on every page; the set is `approved/series/`, Marks.
+- **State colours** (Craig, 30 Nov 2026, "Yes to all"): one set, used the same way on every page: selected, bought, sold,
+  refused and yours. Each state has one colour and one mark. Yours is `--banner`. A bought player gets
+  a filled mark, never an outline. The other colours and the marks are drawn in the next `/design`
+  round.
+- **A role's mark** (Top, Jungle, Mid, Bot, Support) has its own colour, drawn from the Series scoring
+  marks' palette (Craig, 30 Nov 2026, "Yes to all"); the colours are drawn in the next `/design` round.
 - **A player named in a row** reads as his tile's plate: his team's bar and code, then his name, `T1 Faker`; never a bare name (Craig, 27 Nov 2026; `approved/home/`).
 - **Section that opens and closes** (Help, as FPL's): a 48px row, its title 16/600 at the left and
   ▾ or ▴ in `--mid` at the right, a 1px `--line` under it; open, its text sits under the title with
@@ -260,8 +274,30 @@ Everywhere:
 Drawn for Pick Team alone (`approved/pick-team/390.png`; its rules are under Parts, The Rift). Every
 other screen gets its own round: one column, the side column below the main, targets 44px.
 
+- The five main pages are bottom tabs on a phone (Craig, 30 Nov 2026, "Yes to all").
+- Between about 900 and 1100 wide, the top bar's pages fold into a menu button.
+- The Rift has a minimum width; below it, the side column stacks under the main.
+
 ## Accessibility
 
 - Text 4.5:1 against its ground, large text and marks 3:1.
 - Every target at least 24px on the desk, 44px on the phone.
 - Focus always shows: a 2px `--signal` ring (Craig, 16 Nov 2026).
+- A panel on the page, and a rule on a panel, each reach about 1.5–2:1; a selected row reaches 3:1
+  against its panel (WCAG 1.4.11) (Craig, 30 Nov 2026, "Yes to all").
+
+## Decided
+
+From the design panel on the whole built site, 30 Nov 2026, after Craig found it a little dry,
+unintuitive and a sea of blue and white. He answered "Yes to all": each call as recommended.
+
+1. The blue title band only on each page's one main panel; other panels keep the 2px rule (Parts, Panel).
+2. `--paper` and `--line` lifted to about 1.5–2:1; a selected row 3:1 (Colour; Accessibility).
+3. One state colour set: selected, bought, sold, refused, yours; yours `--banner`; bought filled (Parts).
+4. Each role's mark its own colour, from the Series marks' palette (Parts).
+5. Crests beside the team bar: about 24px in player rows, about 40px in team-only rows and the player card; exact sizes in the Transfers `/design` round (Parts).
+6. Rift tiles on a team-colour card, dimmed only when benched or locked; the map untouched (Parts, The Rift).
+7. Phone: bottom tabs; a menu button from about 900 to 1100 wide; the Rift's minimum width (The phone).
+8. ▲ and ▼ back on Price changes' rows (Colour).
+
+Exact colours for 2, 3 and 4 are drawn in the next `/design` round.

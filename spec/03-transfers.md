@@ -14,6 +14,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 - Split 2 starts the same way: unlimited before its first deadline, 2 free for its second
   gameweek, then 1 a week up to 3.
 - All these numbers are data per competition, never code.
+- Wherever a transfer's cost shows, it says what it is, such as `−6 pts` and that it is a hit for
+  an extra transfer, in Broadcast words (Craig, 30 Nov 2026, "Yes to all").
 
 ## Roles in a transfer
 

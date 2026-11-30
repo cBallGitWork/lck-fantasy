@@ -20,6 +20,7 @@ Flol has no sponsors, so made-up Korean sponsors drawn from LCK memes fill the s
   "All sponsors are made up."
 - Each slot shows one approved ad, picked at random on each visit. About 10 are ready for the
   beta.
+- The 10 are drawn and shown to Craig one by one for his yes (Craig, 30 Nov 2026, "Yes to all").
 
 ## Shirts and crests
 
@@ -28,8 +29,11 @@ Each team has a fun shirt and a crest, Flol's own drawings (Craig, 16 Nov 2026).
 - A player in your squad on a pitch or lineup gets a shirt: the Rift, the bench, Home's lineup.
 - A team on its own gets a crest: fixtures, results, standings, the Series scorebug, the Teams
   tab, the coach, a supporter league. An empty portrait slot takes the crest until photos exist.
-- A row a role icon already leads takes no team mark: Stats, the Transfers list, Live, feeds,
-  history.
+- A player or team row carries the team's crest beside its team bar, role icon or not: about 24px
+  in a player row, about 40px in a team-only row (fixtures, standings, Teams) and on the player
+  card. The exact sizes are settled in the Transfers `/design` round (Craig, 30 Nov 2026, "Yes to
+  all", then "Crests too small?"; over 24 Nov's setting crests aside, which had left a row a role
+  icon leads with no team mark).
 - A colour fill only where a crest won't fit, as Live's stream scorebug.
 - Player photos go on the player card and in Card view, the broadcast lineup; the Rift keeps
   shirts, as FPL (Craig, 17 Nov 2026).
@@ -57,3 +61,5 @@ sponsor; they and their lines are in [spec/14](14-following.md#cheers-and-jeers)
 
 - A manager can type a hangul version of their team name. It shows as a banner on their team
   page in their favourite team's colours. Optional, and moderated like team names.
+- Baron Steal FC's banner, the example on Home, is 바론 스틸 FC, never 바른 (Craig, 30 Nov 2026,
+  "Yes to all").

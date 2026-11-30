@@ -4,6 +4,8 @@ Your gameweek. Reached from **Points** in the top bar. Drawn at 1440 in Pick Tea
 
 **Approved:** Craig, 27 Nov 2026: "Yes, save both" (Points, and the player card it shares with Transfers). The redraw of the 14 to 17 Nov pictures in the new look. On 26 Nov he put the breakdown under the Rift, opened the page on the Captain's week and let the Captain's ×1.5 show once. On 27 Nov he cut each tile to the week's total, asked for a card round because the card was a mish-mash of fonts and shapes with no colour (research on FPL and UCL Fantasy, the review team's wants, three proposals, one final), and then took the line under the name out of the card's head. Names, teams and numbers are a made-up Split 1 Week 3, not roster data. This binds layout, content and order; plate.md how it is drawn.
 
+**Overruled, 30 Nov 2026** (Craig, "Yes to all", after the design panel on the built site; [plate.md](../../plate.md#decided)): only the page's one main panel takes the blue title band, the rest the 2px rule; tiles on a team-colour card, dimmed only when benched or locked. The picture is to be redrawn.
+
 | File | Shows |
 |---|---|
 | `1440.png`, `points.html` | Saturday, T1 v DK live in game 2, GEN v HLE still to come: the page as it opens, the Captain's week under the Rift |

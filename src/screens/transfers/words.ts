@@ -7,6 +7,7 @@ import type { SortKey } from "./plan";
 export const WORDS = {
   title: "Transfers",
   hangul: "이적",
+  priceChanges: "Price changes",
   view: "View",
   listView: "List view",
   yourTransfers: "Your transfers",

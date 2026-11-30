@@ -2,8 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { firstClick } from "./firstClick";
-import { VIEW_KEYS } from "../../parts";
+import { firstClick, VIEW_KEYS } from "../../parts";
 import { PATHS, transfersSelling } from "../../paths";
 import { BUFFS } from "../../fixtures/week3";
 import { expectDeadlinePart, expectInOrder, html, htmlAt, text } from "../../testing/render";
@@ -19,8 +18,9 @@ describe("Rift view mid-transfer (approved/transfers/1440.png)", () => {
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} />);
   const page = html(<TransfersPage {...TRANSFERS_PICTURE} />);
 
-  test("the title line: the week, the deadline, then the views", () => {
-    expectInOrder(out, ["Transfers", "이적", "Split 1 Week 4", "Deadline Wed 7:45am 3d 19h 35m", "Rift view", "List view"]);
+  test("the title line: a link to Price changes (spec/12-pages.md:160; TR-070), the week, the deadline, then the views", () => {
+    expectInOrder(out, ["Transfers", "이적", "Price changes ›", "Split 1 Week 4", "Deadline Wed 7:45am 3d 19h 35m", "Rift view", "List view"]);
+    expect(page).toMatch(new RegExp(`href="${PATHS.priceChanges}"[^>]*>Price changes`));
     expect(out).not.toContain("Card view");
   });
 

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Deadline, PageFrame, PageHead, SideSponsor, useAnnounce, ViewToggle } from "../../parts";
+import { PATHS } from "../../paths";
 import { RIFT_VIEW, type SquadSlot } from "../../rift";
 import type { CardFacts } from "./card";
 import { ConfirmSheet } from "./ConfirmSheet";
@@ -164,6 +165,7 @@ export function TransfersPage(props: TransfersPageProps) {
       <PageHead
         title={WORDS.title}
         hangul={WORDS.hangul}
+        link={{ label: WORDS.priceChanges, go: { to: PATHS.priceChanges } }}
         line={
           <>
             <span className="transfers__week quiet">

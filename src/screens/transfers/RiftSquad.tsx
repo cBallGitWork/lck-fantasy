@@ -1,6 +1,5 @@
-import { formatWon, NONE } from "../../parts";
+import { firstClick, formatWon, NONE } from "../../parts";
 import { ofRift, Rift, ROLE_NAME, Tile, type PersonRole, type SquadSlot } from "../../rift";
-import { firstClick } from "./firstClick";
 import type { SlotHolder } from "./lineup";
 import { weekAgainst, type Fixture } from "./plan";
 import { groupAt } from "./spots";

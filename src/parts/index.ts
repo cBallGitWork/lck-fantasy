@@ -11,6 +11,7 @@ export { TeamCode } from "./display/TeamCode";
 export { Kit, kitUrl } from "./display/Kit";
 export { Columns } from "./frame/Columns";
 export { cx } from "./util/cx";
+export { firstClick } from "./util/firstClick";
 export { Deadline } from "./display/Deadline";
 export { DEV_STATE_PARAM, useDevState } from "./util/devState";
 export { Field } from "./controls/Field";

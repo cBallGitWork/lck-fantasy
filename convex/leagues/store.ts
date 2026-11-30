@@ -5,6 +5,7 @@ import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
+import { gameweeksOf } from "../squads/storedWeek";
 import {
   autoLeagues,
   canChangeFavouriteTeam,
@@ -92,7 +93,7 @@ export const createPrivateLeague = internalMutation({
     const trimmed = name.trim();
     if (trimmed === "") throw refuse({ rule: "noName" });
     const { season } = (await entryAndManager(ctx, entry)).row;
-    const gameweeks = await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect();
+    const gameweeks = await gameweeksOf(ctx, season);
     const choices = startGameweekChoices(currentGameweek(gameweeks, await now(ctx)), Math.max(...gameweeks.map((gameweek) => gameweek.number)));
     if (!choices.includes(startGameweek)) throw refuse({ rule: "startGameweek", choices });
     await checkJoin(ctx, entry, 0);

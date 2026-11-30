@@ -53,8 +53,8 @@ export const sent = (kind: string) => `${kind} sent`;
 /** `1 transfer`, `5 transfers`. */
 export const transferCount = (n: number) => plural(n, "transfer");
 
-/** `12 × 1.5`: the Captain's points before the multiplier, and the multiplier. */
-export const captainSum = (before: number, multiplier: number) => `${before} × ${multiplier}`;
+/** `12 ×1.5`: the Captain's points before the multiplier, and the multiplier. */
+export const captainSum = (before: number, multiplier: number) => `${before} ×${multiplier}`;
 
 /** `31 pts so far`: a picker's receiver's week. */
 export const ptsSoFar = (points: number) => `${points} pts so far`;

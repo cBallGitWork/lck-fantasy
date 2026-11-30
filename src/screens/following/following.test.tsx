@@ -36,7 +36,7 @@ describe("the page (1440.png)", () => {
       "Cheer or jeer ›",
       "Dan Okafor",
       "T1 2–1 HLE",
-      "T1 Oner 11 · T1 Faker 18 (12 × 1.5) · T1 Keria 5",
+      "T1 Oner 11 · T1 Faker 18 (12 ×1.5) · T1 Keria 5",
       "Cheer sent",
       "Minji Park",
       "Bench Boost, 5 transfers, −18",
@@ -58,7 +58,7 @@ describe("the page (1440.png)", () => {
       "Jae Kim",
       "GEN 2–0 BRO",
       "Captain haul",
-      "GEN Ruler 21 (14 × 1.5)",
+      "GEN Ruler 21 (14 ×1.5)",
       "Minji Park",
       "GEN Chovy 21",
       "Ended Sun 12:30pm",
@@ -234,7 +234,7 @@ test("summaries read as the picture writes them", () => {
   const moves = (over: Partial<DeadlineItem>): DeadlineItem => ({ kind: "deadline", id: "x", manager: FOLLOWING.following[0]!, transfers: 0, swaps: [], ...over });
   expect(movesSummary(moves({ transfers: 1 }))).toBe("1 transfer");
   expect(movesSummary(moves({ buff: "Bench Boost", transfers: 5, hit: 18 }))).toBe("Bench Boost, 5 transfers, −18");
-  expect(playerPoints({ name: "Faker", team: "T1", points: 18, captain: { before: 12 } }, 1.5)).toBe("18 (12 × 1.5)");
+  expect(playerPoints({ name: "Faker", team: "T1", points: 18, captain: { before: 12 } }, 1.5)).toBe("18 (12 ×1.5)");
 });
 
 test("a series line names each player as team bar, code, name (plate.md, A team's colour)", () => {

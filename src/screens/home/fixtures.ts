@@ -29,6 +29,7 @@ import {
   WEEK4_DEADLINE,
   WEEK4_FREE_TRANSFERS,
   WEEK4_SERIES,
+  COACH_DIFF_MULTIPLIER,
   type BuffName,
   type Series,
 } from "../../fixtures/week3";
@@ -66,14 +67,16 @@ const DOUBTS: Doubt[] = PICK_TEAM_SQUAD.flatMap((p) => {
   return [{ name: p.name, team: p.team, role: p.role, flag: news.flag, note: news.note }];
 });
 
-/** A buff by name, its effect from Pick Team's buffs. */
+/** A buff by name, its effect and line from Pick Team's buffs. */
 function buffOf(name: BuffName): PlayedBuff {
-  const effect: BuffEffect | undefined = PICK_TEAM_DATA.buffs.find((b) => b.name === name)?.here;
-  if (!effect) throw new Error(`Pick Team has no ${name}`);
-  return { effect, name };
+  const buff = PICK_TEAM_DATA.buffs.find((b) => b.name === name);
+  const effect: BuffEffect | undefined = buff?.here;
+  if (!buff || !effect) throw new Error(`Pick Team has no ${name}`);
+  return { effect, name, does: buff.does };
 }
 
 const BENCH_BOOST: BuffName = "Bench Boost";
+const COACH_DIFF: BuffName = "Coach Diff";
 
 /** A followed manager's Week 3 series, as the Following panel lists it. */
 function followed(who: keyof typeof FOLLOWED_WEEK3) {
@@ -181,6 +184,13 @@ export const HOME_IDLE: HomeIdleData = {
 
 /** Bench Boost played for Week 4, before the deadline (1440-boost.png). */
 export const HOME_BOOST: HomeIdleData = { ...HOME_IDLE, deadline: deadline(IDLE_AT, buffOf(BENCH_BOOST)) };
+
+/** Coach Diff played for Week 4: the coach's card carries his multiplier. */
+export const HOME_COACH_DIFF: HomeIdleData = {
+  ...HOME_IDLE,
+  deadline: deadline(IDLE_AT, buffOf(COACH_DIFF)),
+  lineup: HOME_IDLE.lineup.map((p) => (p.slot === "coach" ? { ...p, times: COACH_DIFF_MULTIPLIER } : p)),
+};
 
 /** Bench Boost on in the live week (1440-boost-live.png): its tag by the total, the bench's points in it. */
 export const HOME_BOOST_LIVE: HomeLiveData = { ...HOME_LIVE, week: { ...HOME_LIVE.week, points: HOME_LIVE.week.points + BENCH_WEEK3, buff: BENCH_BOOST } };

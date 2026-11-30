@@ -66,8 +66,8 @@ export const SORT_WORDS = { points: "Points", price: "Price", owned: "Owned" } a
 /** A role's players, for the group a card's ranks are among. */
 const ROLE_PLURAL: Record<PersonRole, string> = { top: "tops", jng: "junglers", mid: "mids", bot: "bots", sup: "supports", coach: "coaches" };
 
-/** `Season points · 4th of 10 tops`: before the card's season points, their rank among his role. */
-export const seasonRank = (rank: number, n: number, role: PersonRole) => `Season points${DOT}${placeOf(rank, `${n} ${ROLE_PLURAL[role]}`)}`;
+/** `Season · 4th of 10 tops`: before the card's season points, their rank among his role. */
+export const seasonRank = (rank: number, n: number, role: PersonRole) => `${HEADS.season}${DOT}${placeOf(rank, `${n} ${ROLE_PLURAL[role]}`)}`;
 
 /** `Kingen added`, `Siwoo removed`, `Siwoo restored`: what a step did. */
 export const added = (name: string) => `${name} added`;

@@ -21,10 +21,11 @@ export interface Named {
   mine?: boolean;
 }
 
-/** A buff played: its effect and its name. */
+/** A buff played: its effect, its name and its one line (spec/06), the hover on what it marks. */
 export interface PlayedBuff {
   effect: BuffEffect;
   name: string;
+  does: string;
 }
 
 /** A starter who may not play: his role (a Flex's own), the admin's flag and its note, `Not starting` `Wed`. */

@@ -51,10 +51,10 @@ export function holders(squad: Squad, players: readonly GuestPlayer[]): Partial<
 }
 
 /** How many places the squad has: the starters' slots and the bench. */
-const size = (settings: SquadSettings) => sum(Object.values(settings.starterSlots)) + settings.benchSize;
+export const squadSize = (settings: SquadSettings) => sum(Object.values(settings.starterSlots)) + settings.benchSize;
 
 /** How many places are still empty. */
-export const leftToPick = (squad: Squad, settings: SquadSettings) => size(settings) - allPicks(squad).length;
+export const leftToPick = (squad: Squad, settings: SquadSettings) => squadSize(settings) - allPicks(squad).length;
 
 const isPicked = (squad: Squad, pick: Pick) => allPicks(squad).some((held) => pickKey(held) === pickKey(pick));
 

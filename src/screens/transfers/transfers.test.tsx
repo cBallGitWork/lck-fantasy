@@ -48,7 +48,7 @@ describe("Rift view mid-transfer (approved/transfers/1440.png)", () => {
 
   test("the card under them shows the player just bought, with × Sell", () => {
     expectInOrder(out, [
-      "TopNS Kingen₩6.5mSeason points · 6th of 10 tops24",
+      "TopNS Kingen₩6.5mSeason · 6th of 10 tops24",
       "Owned3%5th",
       "Gold lead at 155 of 13",
       "Solo kills6",
@@ -118,7 +118,7 @@ describe("List view (approved/transfers/1440-list.png)", () => {
   });
 
   test("the card sits under the table", () => {
-    expectInOrder(out, ["kkOma", "Season points ·", "× Sell"]);
+    expectInOrder(out, ["kkOma", "Season ·", "× Sell"]);
   });
 
   test("a sold player's row offers him back", () => {
@@ -211,7 +211,7 @@ describe("Rift view or List view", () => {
   });
 });
 
-test("arriving from a player card's Transfer out, his slot is sold, whatever slot he stands in", async () => {
+test("arriving from a player card's Sell, his slot is sold, whatever slot he stands in", async () => {
   expect(await htmlAt(transfersSelling("faker"))).toContain('aria-label="Restore Faker"');
   expect(await htmlAt(transfersSelling("bdd"))).toContain('aria-label="Restore Bdd"');
   expect(await htmlAt(transfersSelling("nobody"))).not.toContain("transfers__empty");

@@ -11,7 +11,7 @@ function Face({ player, right, onChange }: { player: ComparePlayer; right?: bool
   return (
     <div className={cx("compare__face", right && "compare__face--right")}>
       <span className="compare__portrait">
-        <Placeholder word="portrait" fill />
+        <Placeholder word={WORDS.portrait} fill />
       </span>
       <div>
         <span className="compare__tag">
@@ -21,7 +21,9 @@ function Face({ player, right, onChange }: { player: ComparePlayer; right?: bool
         </span>
         <h2 className="compare__name">
           {player.name}
-          <span className="compare__hangul">{player.hangul}</span>
+          <span className="compare__hangul" lang="ko">
+            {player.hangul}
+          </span>
         </h2>
         {onChange && (
           <button type="button" className="compare__go key-bare hover-line" onClick={onChange}>

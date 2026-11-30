@@ -14,7 +14,7 @@ import { biggestMultikill, livePlayerStats, liveTeamStats, readWindow, type Live
 import { nextReplayWindow, replayWindow } from "./replay";
 import type { OeGame } from "./oraclesElixir";
 
-const GOLD_AT = LCK_2027.settings.scoring.player.goldLeadAt15.atMinutes;
+const GOLD_AT = LCK_2027.settings.scoring.player.goldLeadAt.atMinutes;
 const READS = 12;
 const PASSWORD = "admin-password";
 
@@ -95,9 +95,9 @@ describe("replayWindow", () => {
   test("first blood goes to its killer and a multikill to its player, as the file has them", () => {
     const game = OE_2026_GAMES.find((g) => g.players.some((p) => p.biggestMultikill >= 3))!;
     const final = replayed(game).at(-1)!;
-    const killer = game.players.find((p) => p.firstBloodKill)!;
+    const killer = game.players.find((p) => p.firstBlood)!;
     const multi = game.players.find((p) => p.biggestMultikill >= 3)!;
-    expect(final.players.filter((p) => p.firstBloodKill).map((p) => p.participantId)).toEqual([killer.participantId]);
+    expect(final.players.filter((p) => p.firstBlood).map((p) => p.participantId)).toEqual([killer.participantId]);
     expect(biggestMultikill(final.players.find((p) => p.participantId === multi.participantId)!.killTimes)).toBe(multi.biggestMultikill);
   });
 });

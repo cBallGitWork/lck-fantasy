@@ -73,8 +73,8 @@ async function storeGame(ctx: MutationCtx, game: OeGame): Promise<string> {
       kills: p.kills,
       deaths: p.deaths,
       assists: p.assists,
-      goldDiffAt15: p.goldDiffAt15,
-      firstBloodKill: p.firstBloodKill,
+      goldLeadAt: p.goldLeadAt,
+      firstBlood: p.firstBlood,
       biggestMultikill: p.biggestMultikill,
       raw: p.raw,
     });

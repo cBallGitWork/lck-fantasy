@@ -145,8 +145,8 @@ export default defineSchema({
     kills: v.number(),
     deaths: v.number(),
     assists: v.number(),
-    goldDiffAt15: v.union(v.number(), v.null()),
-    firstBloodKill: v.boolean(),
+    goldLeadAt: v.union(v.number(), v.null()),
+    firstBlood: v.boolean(),
     biggestMultikill: v.number(),
     /** Leaguepedia's, unset until its match data is in. */
     soloKills: v.optional(v.number()),

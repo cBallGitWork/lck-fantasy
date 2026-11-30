@@ -41,7 +41,7 @@ export const replayRead = internalQuery({
     if (live.replaySeconds === undefined) throw new Error(`The ${season.year} season has no replaySeconds: only the sim's replays.`);
     const reads = Math.max(1, Math.round(live.replaySeconds / live.pollSeconds));
     const { oe } = await storedOeGame(ctx, game);
-    return nextReplayWindow(replayWindow(oe, season.settings.scoring.player.goldLeadAt15.atMinutes), row.reading?.lastFrameAt ?? 0, reads);
+    return nextReplayWindow(replayWindow(oe, season.settings.scoring.player.goldLeadAt.atMinutes), row.reading?.lastFrameAt ?? 0, reads);
   },
 });
 
@@ -97,7 +97,7 @@ export function replayWindow(game: OeGame, goldAtMinutes: number): LiveWindow {
   };
 
   push();
-  const firstBlood = game.players.find((p) => p.firstBloodKill);
+  const firstBlood = game.players.find((p) => p.firstBlood);
   if (firstBlood === undefined && game.players.some((p) => p.kills > 0)) throw new Error(`Game ${game.gameId} has kills but no first blood.`);
   const bursts = game.players.filter((p) => p.biggestMultikill >= 2 && p !== firstBlood);
   if (firstBlood !== undefined) {
@@ -125,7 +125,7 @@ export function replayWindow(game: OeGame, goldAtMinutes: number): LiveWindow {
   if (at >= Math.min(markAt, endAt)) throw new Error(`Game ${game.gameId}'s early kills don't fit before ${goldAtMinutes}:00.`);
   if (reachesMark) {
     at = markAt;
-    for (const p of game.players) players.get(p.participantId)!.totalGold = goldAtMark(game, p);
+    for (const p of game.players) players.get(p.participantId)!.totalGold = goldAt(game, p);
     push();
   }
   // The rest in even steps, each untimed, so no step's kills make a multikill.
@@ -166,8 +166,8 @@ export function nextReplayWindow(window: LiveWindow, after: number, reads: numbe
 }
 
 /** A player's total gold at the mark, so his lead over his lane opponent is the file's. */
-function goldAtMark(game: OeGame, player: OePlayerGame): number {
-  if (player.goldDiffAt15 === null) throw new Error(`Game ${game.gameId} reached the gold mark but ${player.playerName} has no gold lead.`);
+function goldAt(game: OeGame, player: OePlayerGame): number {
+  if (player.goldLeadAt === null) throw new Error(`Game ${game.gameId} reached the gold mark but ${player.playerName} has no gold lead.`);
   return num(player.raw, "goldat15");
 }
 

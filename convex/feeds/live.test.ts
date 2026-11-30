@@ -70,7 +70,7 @@ describe("reading a live game", () => {
     const kiinId = start.gameMetadata.redTeamMetadata.participantMetadata.find((p) => p.participantId === KIIN)!.esportsPlayerId;
     const kiin = game.players.find((p) => p.esportsPlayerId === kiinId)!;
     expect(kiin.stats.firstBlood).toBe(true);
-    expect(kiin.stats.goldDiffAt15).toBe(1457);
+    expect(kiin.stats.goldLeadAt).toBe(1457);
     expect(game.players.filter((p) => p.stats.firstBlood)).toHaveLength(1);
     const lyon = game.teams.find((team) => team.teamId === LYON)!.stats;
     expect(lyon).toMatchObject({ won: false, drakes: 3, barons: 2, elders: 0, opponent: { drakes: 2, barons: 0, elders: 0 } });

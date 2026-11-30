@@ -85,7 +85,7 @@ async function liveSettings(ctx: MutationCtx, row: Doc<"liveFrames">) {
   const season = await ctx.db.get(row.season);
   const competition = season === null ? null : await ctx.db.get(season.competition);
   if (season === null || competition === null) throw new Error(`Live game ${row.esportsGameId}'s season is gone.`);
-  return { live: season.settings.live, goldLeadAtMinutes: season.settings.scoring.player.goldLeadAt15.atMinutes, zone: competition.timeZone };
+  return { live: season.settings.live, goldLeadAtMinutes: season.settings.scoring.player.goldLeadAt.atMinutes, zone: competition.timeZone };
 }
 
 function readAgain(ctx: MutationCtx, esportsGameId: string, pollSeconds: number) {

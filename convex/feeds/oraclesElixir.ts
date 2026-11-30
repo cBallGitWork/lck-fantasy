@@ -24,9 +24,9 @@ export interface OePlayerGame {
   kills: number;
   deaths: number;
   assists: number;
-  goldDiffAt15: number | null;
+  goldLeadAt: number | null;
   /** The first blood's killer; an assist on it is not counted (spec/05). */
-  firstBloodKill: boolean;
+  firstBlood: boolean;
   /** The biggest multikill: 0 for none, 2 a double, up to 5 a penta. */
   biggestMultikill: number;
   raw: OeRow;
@@ -146,8 +146,8 @@ function toPlayer(row: OeRow): OePlayerGame {
     kills: num(row, "kills"),
     deaths: num(row, "deaths"),
     assists: num(row, "assists"),
-    goldDiffAt15: row.golddiffat15 ? num(row, "golddiffat15") : null,
-    firstBloodKill: flag(row, "firstbloodkill"),
+    goldLeadAt: row.golddiffat15 ? num(row, "golddiffat15") : null,
+    firstBlood: flag(row, "firstbloodkill"),
     biggestMultikill: MULTIKILL_COLUMNS.find(([column]) => num(row, column) > 0)?.[1] ?? 0,
     raw: row,
   };

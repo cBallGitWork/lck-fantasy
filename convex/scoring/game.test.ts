@@ -6,8 +6,8 @@ const score = (stats: Parameters<typeof scorePlayerGame>[0]) => scorePlayerGame(
 
 describe("the player table", () => {
   test("spec/05's example: a mid on 7/2/11 with a gold lead scores 5", () => {
-    const lines = score(playerGame({ role: "mid", kills: 7, deaths: 2, assists: 11, goldDiffAt15: 300 }));
-    expect(lines).toMatchObject({ kills: 2, assists: 2, deaths: 0, goldLeadAt15: 1 });
+    const lines = score(playerGame({ role: "mid", kills: 7, deaths: 2, assists: 11, goldLeadAt: 300 }));
+    expect(lines).toMatchObject({ kills: 2, assists: 2, deaths: 0, goldLeadAt: 1 });
     expect(total(lines)).toBe(5);
   });
 
@@ -30,9 +30,9 @@ describe("the player table", () => {
   });
 
   test("a gold lead at 15 scores 1; level or behind, or no reading, scores 0", () => {
-    expect(score(playerGame({ role: "mid", deaths: 1, goldDiffAt15: 1 })).goldLeadAt15).toBe(1);
-    expect(score(playerGame({ role: "mid", deaths: 1, goldDiffAt15: 0 })).goldLeadAt15).toBe(0);
-    expect(score(playerGame({ role: "mid", deaths: 1, goldDiffAt15: null })).goldLeadAt15).toBe(0);
+    expect(score(playerGame({ role: "mid", deaths: 1, goldLeadAt: 1 })).goldLeadAt).toBe(1);
+    expect(score(playerGame({ role: "mid", deaths: 1, goldLeadAt: 0 })).goldLeadAt).toBe(0);
+    expect(score(playerGame({ role: "mid", deaths: 1, goldLeadAt: null })).goldLeadAt).toBe(0);
   });
 
   test("solo kills and steals score 1 each; first blood and a deathless game 1", () => {
@@ -79,7 +79,7 @@ describe("the table is data", () => {
   test("a line's value changes without code, and a re-score of the same stats gives the new points", () => {
     const stats = OE_2025_BRION_DRX.clozer;
     const before = total(scorePlayerGame(stats, SPEC_PLAYER_TABLE));
-    const richerGold = { ...SPEC_PLAYER_TABLE, goldLeadAt15: { ...SPEC_PLAYER_TABLE.goldLeadAt15, points: 3 } };
+    const richerGold = { ...SPEC_PLAYER_TABLE, goldLeadAt: { ...SPEC_PLAYER_TABLE.goldLeadAt, points: 3 } };
     expect(total(scorePlayerGame(stats, richerGold))).toBe(before + 2);
   });
 

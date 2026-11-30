@@ -12,9 +12,9 @@ export function playerGameStats(player: OePlayerGame, extras: ReadonlyMap<number
     kills: player.kills,
     deaths: player.deaths,
     assists: player.assists,
-    goldDiffAt15: player.goldDiffAt15,
+    goldLeadAt: player.goldLeadAt,
     soloKills: joined.soloKills,
-    firstBlood: player.firstBloodKill,
+    firstBlood: player.firstBlood,
     biggestMultikill: player.biggestMultikill,
     steals: joined.steals,
   };

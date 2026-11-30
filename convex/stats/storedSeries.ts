@@ -15,9 +15,9 @@ function playerGame(stats: Doc<"gameStats">, role: PlayerGameStats["role"]): Pla
     kills: stats.kills,
     deaths: stats.deaths,
     assists: stats.assists,
-    goldDiffAt15: stats.goldDiffAt15,
+    goldLeadAt: stats.goldLeadAt,
     soloKills: stats.soloKills ?? 0,
-    firstBlood: stats.firstBloodKill,
+    firstBlood: stats.firstBlood,
     biggestMultikill: stats.biggestMultikill,
     steals: stats.steals ?? 0,
   };

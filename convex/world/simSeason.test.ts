@@ -6,7 +6,9 @@ import { modules } from "../test.setup";
 import { OE_2025_GAMES } from "../../tests/support/oe2025";
 import { OE_2026_GAMES, OE_2026_ROWS } from "../../tests/support/oe2026";
 import { oeGames, type OeRow } from "../feeds/oraclesElixir";
-import { LCK_2026_SIM, SIM_PLAN, simRows, simSeasonFile, stageOf } from "./simSeason";
+import { LCK_2026_SIM, SIM_PLAN, simIds, simRows, simSeasonFile, stageOf } from "./simSeason";
+import { splitPrices } from "./simPrices";
+import lckTeams from "../../data/lck/teams.json";
 
 const SIM_ROWS = simRows(SIM_PLAN, OE_2026_ROWS);
 const SIM_GAMES = oeGames(SIM_ROWS, SIM_PLAN.league);
@@ -45,6 +47,63 @@ describe("simSeasonFile", () => {
     const settings = (unlimited: boolean) => LCK_2026_SIM.stages!.filter((s) => s.unlimitedTransfers === unlimited).map((s) => [s.name, s.teamCap, s.budget]);
     expect(settings(true)).toEqual([["Road to MSI", 3, 110_000_000], ["Playoffs", 3, 110_000_000]]);
     expect(settings(false)).toEqual([["Rounds 1-2", 2, 100_000_000], ["Legend and Rise", 2, 100_000_000]]);
+  });
+});
+
+describe("the sim's first prices (spec/02, The formula; Craig, 30 Nov 2026)", () => {
+  const S = LCK_2026_SIM.settings.prices;
+  const split1 = LCK_2026_SIM.prices[0]!;
+  const split2 = LCK_2026_SIM.prices[1]!;
+  const priceOf = (picks: typeof split1.picks, handle: string) => picks.find((p) => p.handle === handle);
+  const gamesOfSplit = (n: number) => SIM_GAMES.filter((g) => stageOf(SIM_PLAN, g.teams[0].raw)!.split === n);
+  const firstTeams = (n: number) => {
+    const team = new Map<string, string>();
+    for (const g of [...gamesOfSplit(n)].sort((a, b) => a.startedAt - b.startedAt)) for (const p of g.players) if (!team.has(p.playerName)) team.set(p.playerName, p.teamId);
+    return team;
+  };
+  const codeOf = new Map(lckTeams.teams.map((t) => [t.oeId, t.code]));
+
+  test("each split starts on fresh prices: Split 1 from gameweek 1, Split 2 from its first, gameweek 12", () => {
+    expect(LCK_2026_SIM.prices.map((p) => p.fromGameweek)).toEqual([1, 12]);
+  });
+
+  test("everyone who plays a game in a split is priced at its start, on the team of his first game in it, with every coach", () => {
+    for (const [n, prices] of [[1, split1], [2, split2]] as const) {
+      const players = [...firstTeams(n)].map(([handle, teamId]) => [handle, codeOf.get(teamId)]).sort();
+      expect(prices.picks.filter((p) => p.role !== "coach").map((p) => [p.handle, p.team]).sort()).toEqual(players);
+      expect(prices.picks.filter((p) => p.role === "coach").map((p) => p.team).sort()).toEqual(lckTeams.teams.map((t) => t.code).sort());
+    }
+  });
+
+  test("a rookie takes the first-team floor, ₩6m, and nobody is under it or in the gap: the sim has no academy players", () => {
+    // Kanavi, Peyz and Scout played 2025 in the LPL, so Split 1 sees them as rookies; Split 2 prices
+    // them on 2026's Split 1 too.
+    for (const handle of ["Kanavi", "Peyz", "Scout"]) {
+      expect(priceOf(split1.picks, handle)!.won, handle).toBe(S.floor);
+      expect(priceOf(split2.picks, handle)!.won, handle).toBeGreaterThan(S.floor);
+    }
+    for (const { won } of [...split1.picks, ...split2.picks]) expect(won > S.gap.low && won < S.gap.high, `${won}`).toBe(false);
+    expect(Math.min(...[...split1.picks, ...split2.picks].map((p) => p.won))).toBe(S.floor);
+  });
+
+  test("Split 1 reads 2025 under 2026's ids: Doran's new id and DRX as Kiwoom DRX", () => {
+    expect(priceOf(split1.picks, "Doran")!.won).toBeGreaterThan(S.floor);
+    expect(split1.picks.find((p) => p.role === "coach" && p.team === "KRX")!.won).toBeGreaterThan(S.floor);
+  });
+
+  test("Split 2 is priced on 2026's Split 1 (75%) and 2025 (25%), on Split 2's rosters", () => {
+    expect(SIM_PLAN.splits.length).toBe(2);
+    expect(LCK_2026_SIM.settings.prices.seasonWeights).toEqual([0.75, 0.25]);
+    const ids = simIds(SIM_PLAN.league);
+    expect(split2.picks).toEqual(splitPrices(gamesOfSplit(2), [gamesOfSplit(1), OE_2025_GAMES], ids, LCK_2026_SIM.settings).picks);
+    expect(split1.picks).toEqual(splitPrices(gamesOfSplit(1), [OE_2025_GAMES], ids, LCK_2026_SIM.settings).picks);
+  });
+
+  test("each split's line and team strengths are kept with the season, so form is priced on the same line", () => {
+    const ids = simIds(SIM_PLAN.league);
+    const { line, teamShares } = splitPrices(gamesOfSplit(1), [OE_2025_GAMES], ids, LCK_2026_SIM.settings);
+    expect(LCK_2026_SIM.priceLines!.map((l) => l.split)).toEqual([1, 2]);
+    expect(LCK_2026_SIM.priceLines![0]).toEqual({ split: 1, line, teamShares });
   });
 });
 

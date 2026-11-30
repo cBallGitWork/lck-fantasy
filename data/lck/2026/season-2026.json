@@ -370,7 +370,7 @@
           "team": "BRO",
           "role": "jungle",
           "handle": "GIDEON",
-          "won": 9000000
+          "won": 8500000
         },
         {
           "team": "BRO",
@@ -382,7 +382,7 @@
           "team": "BRO",
           "role": "bot",
           "handle": "Teddy",
-          "won": 11500000
+          "won": 11000000
         },
         {
           "team": "BRO",
@@ -406,7 +406,7 @@
           "team": "HLE",
           "role": "mid",
           "handle": "Zeka",
-          "won": 16000000
+          "won": 15500000
         },
         {
           "team": "HLE",
@@ -418,7 +418,7 @@
           "team": "HLE",
           "role": "support",
           "handle": "Delight",
-          "won": 16500000
+          "won": 16000000
         },
         {
           "team": "KT",
@@ -434,13 +434,13 @@
           "team": "KT",
           "role": "top",
           "handle": "PerfecT",
-          "won": 11000000
+          "won": 10000000
         },
         {
           "team": "KT",
           "role": "jungle",
           "handle": "Cuzz",
-          "won": 13500000
+          "won": 13000000
         },
         {
           "team": "KT",
@@ -464,7 +464,7 @@
           "team": "T1",
           "role": "top",
           "handle": "Doran",
-          "won": 6000000
+          "won": 15000000
         },
         {
           "team": "T1",
@@ -476,7 +476,7 @@
           "team": "T1",
           "role": "mid",
           "handle": "Faker",
-          "won": 14500000
+          "won": 14000000
         },
         {
           "team": "T1",
@@ -504,13 +504,13 @@
           "team": "NS",
           "role": "top",
           "handle": "Kingen",
-          "won": 10500000
+          "won": 9500000
         },
         {
           "team": "NS",
           "role": "jungle",
           "handle": "Sponge",
-          "won": 8500000
+          "won": 8000000
         },
         {
           "team": "NS",
@@ -534,19 +534,19 @@
           "team": "DK",
           "role": "top",
           "handle": "Siwoo",
-          "won": 14500000
+          "won": 14000000
         },
         {
           "team": "DK",
           "role": "jungle",
           "handle": "Lucid",
-          "won": 16000000
+          "won": 15500000
         },
         {
           "team": "DK",
           "role": "mid",
           "handle": "ShowMaker",
-          "won": 16500000
+          "won": 16000000
         },
         {
           "team": "DK",
@@ -563,7 +563,7 @@
         {
           "team": "KRX",
           "role": "coach",
-          "won": 6000000
+          "won": 8500000
         },
         {
           "team": "DNS",
@@ -574,7 +574,7 @@
           "team": "KRX",
           "role": "top",
           "handle": "Rich",
-          "won": 10000000
+          "won": 8000000
         },
         {
           "team": "KRX",
@@ -586,19 +586,19 @@
           "team": "KRX",
           "role": "mid",
           "handle": "Ucal",
-          "won": 10000000
+          "won": 8000000
         },
         {
           "team": "KRX",
           "role": "bot",
           "handle": "Jiwoo",
-          "won": 10500000
+          "won": 8500000
         },
         {
           "team": "KRX",
           "role": "support",
           "handle": "Andil",
-          "won": 9500000
+          "won": 7500000
         },
         {
           "team": "DNS",
@@ -616,7 +616,7 @@
           "team": "DNS",
           "role": "mid",
           "handle": "Clozer",
-          "won": 8500000
+          "won": 9000000
         },
         {
           "team": "DNS",
@@ -674,19 +674,19 @@
           "team": "BFX",
           "role": "top",
           "handle": "Clear",
-          "won": 11500000
+          "won": 11000000
         },
         {
           "team": "BFX",
           "role": "jungle",
           "handle": "Raptor",
-          "won": 11000000
+          "won": 10500000
         },
         {
           "team": "BFX",
           "role": "mid",
           "handle": "VicLa",
-          "won": 9000000
+          "won": 8500000
         },
         {
           "team": "BFX",
@@ -704,7 +704,7 @@
           "team": "KRX",
           "role": "bot",
           "handle": "LazyFeel",
-          "won": 10000000
+          "won": 8000000
         },
         {
           "team": "DNS",
@@ -797,13 +797,13 @@
           "team": "KRX",
           "role": "jungle",
           "handle": "Willer",
-          "won": 11000000
+          "won": 11500000
         },
         {
           "team": "KRX",
           "role": "mid",
           "handle": "Ucal",
-          "won": 12000000
+          "won": 12500000
         },
         {
           "team": "KRX",
@@ -1101,7 +1101,7 @@
           "team": "KRX",
           "role": "bot",
           "handle": "Aiming",
-          "won": 15500000
+          "won": 16000000
         },
         {
           "team": "BRO",
@@ -1164,7 +1164,7 @@
     {
       "split": 1,
       "line": {
-        "ownLow": 3.0833333333333335,
+        "ownLow": 3.3529411764705883,
         "ownHigh": 7.6818181818181825,
         "teamLow": 0.1388888888888889,
         "teamHigh": 0.8636363636363636,
@@ -1199,7 +1199,7 @@
         },
         {
           "team": "KRX",
-          "share": 0.5
+          "share": 0.34210526315789475
         },
         {
           "team": "KT",
@@ -1253,7 +1253,7 @@
         },
         {
           "team": "KRX",
-          "share": 0.2777777777777778
+          "share": 0.29385964912280704
         },
         {
           "team": "KT",

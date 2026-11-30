@@ -1,89 +1,139 @@
-// The sim's prices (spec/15, The replay; Craig, 30 Nov 2026): spec/02's formula run with no hand
-// edits. Split 1 is priced on 2025 alone; each later split on the split before (last season) and
-// 2025 (the one before), on its own rosters. Everyone who plays a game in a split is priced at its
-// start, on the team and in the role of his first game in it; a rookie the formula leaves unpriced
-// takes the first-team floor. The sim has no academy players.
-import { oeSeriesGame, type OeGame } from "../feeds/oraclesElixir";
-import { pickSeriesPoints, type ScoringRules } from "../gameweeks/weekPoints";
-import type { PlayerGameStats } from "../scoring/game";
-import { firstPrices, type FirstPriceInput, type PriceLine, type PriceSettings } from "../squads/prices";
-import { pickKey } from "../squads/squad";
-import { teamGameStats } from "../stats/gameStats";
-import type { SeasonFile } from "./season";
+// The sim's prices (spec/02, The formula; spec/10, The road to launch; Craig, 30 Nov 2026, #399):
+// each split starts on the formula's prices, with no hand edits. Split 1 runs on 2025 alone; Split 2
+// on 2026's Split 1 (last season) and 2025 (the one before). Everyone who plays a game in a split is
+// priced at its start, on the team of his first game in it, a coach by his team; a rookie under the
+// formula's series takes the floor, and the sim has no academy players. Scored with the season's own
+// table on Oracle's Elixir's rows alone: solo kills and steals score 0, as the rows don't hold them.
+import type { OeGame } from "../feeds/oraclesElixir";
+import { oeSeriesGame } from "../feeds/oraclesElixir";
+import { scoreCoachGame, scorePlayerGame, total } from "../scoring/game";
+import { coachSeriesPoints, playerSeriesPoints } from "../scoring/series";
+import { playerGameStats, teamGameStats } from "../stats/gameStats";
+import { firstPrices, type FirstPriceInput, type PriceLine } from "../squads/prices";
+import type { Role } from "../squads/squad";
 import { groupSeries } from "./series";
+import type { SeasonFile } from "./season";
 
+type Settings = SeasonFile["settings"];
+type PricedPick = SeasonFile["prices"][number]["picks"][number];
 /** A split's line and each team's strength, by code, from its first prices: weekly form is priced on them. */
-export type SplitPriceLine = NonNullable<SeasonFile["priceLines"]>[number];
+type SplitPriceLine = NonNullable<SeasonFile["priceLines"]>[number];
 
-/** Past games' points per series, by Oracle's Elixir id (a player's, or a team's for its coach), and
- *  each team's share of series won. Solo kills and steals score 0: the rows don't hold them. */
-function pastRecord(games: readonly OeGame[], rules: ScoringRules) {
+/** A pick as the formula keys it: a player by his Oracle's Elixir id, a coach by his team's code. */
+const playerKey = (playerId: string) => `player:${playerId}`;
+const coachKey = (code: string) => `coach:${code}`;
+
+/** One season's scores: each pick's points in each series it played, and each team's series won and
+ *  played, teams by code. */
+interface SeasonScores {
+  points: Map<string, number[]>;
+  record: Map<string, { won: number; played: number }>;
+}
+
+/** Oracle's Elixir's ids across years: each team's code by any id it has had, and a player's id this
+ *  year by an earlier year's, where the file gave him a new one. */
+export interface SimIds {
+  teams: ReadonlyMap<string, string>;
+  players: ReadonlyMap<string, string>;
+}
+
+/** A team's code from any id it has had; a team with none is said so. */
+function codeOf(ids: SimIds, oeId: string): string {
+  const code = ids.teams.get(oeId);
+  if (code === undefined) throw new Error(`Team ${oeId} has no team code in data: add it to the competition's teams.json.`);
+  return code;
+}
+
+/** `games` scored as series with the season's table. A game the file marks partial is left out. */
+export function seasonScores(games: readonly OeGame[], ids: SimIds, scoring: Settings["scoring"]): SeasonScores {
   const points = new Map<string, number[]>();
   const record = new Map<string, { won: number; played: number }>();
-  const add = (id: string, x: number) => points.set(id, [...(points.get(id) ?? []), x]);
+  const add = <V>(map: Map<string, V>, key: string, fallback: V, change: (held: V) => V) => map.set(key, change(map.get(key) ?? fallback));
   for (const series of groupSeries(games.filter((g) => g.complete).map(oeSeriesGame)).series) {
-    const winner = series.score[0] > series.score[1] ? series.teamIds[0] : series.teamIds[1];
-    const players = new Map<string, PlayerGameStats[]>();
+    const perPick = new Map<string, number[]>();
     for (const game of series.games) {
       for (const p of game.players) {
-        const stats = { role: p.role, kills: p.kills, deaths: p.deaths, assists: p.assists, goldDiffAt15: p.goldDiffAt15, soloKills: 0, firstBlood: p.firstBloodKill, biggestMultikill: p.biggestMultikill, steals: 0 };
-        players.set(p.playerId, [...(players.get(p.playerId) ?? []), stats]);
+        const stats = playerGameStats(p, new Map([[p.participantId, { soloKills: 0, steals: 0 }]]));
+        add(perPick, playerKey(ids.players.get(p.playerId) ?? p.playerId), [], (xs) => [...xs, total(scorePlayerGame(stats, scoring.player))]);
+      }
+      for (const team of game.teams) {
+        add(perPick, coachKey(codeOf(ids, team.teamId)), [], (xs) => [...xs, total(scoreCoachGame(teamGameStats(game, team.teamId), scoring.coach))]);
       }
     }
-    for (const [id, list] of players) add(id, pickSeriesPoints({ games: list }, rules).points);
-    for (const team of series.teamIds) {
-      add(team, pickSeriesPoints({ games: series.games.map((g) => teamGameStats(g, team)), wonSeries: team === winner }, rules).points);
-      const r = record.get(team) ?? { won: 0, played: 0 };
-      record.set(team, { won: r.won + (team === winner ? 1 : 0), played: r.played + 1 });
+    const winner = codeOf(ids, series.teamIds[series.score[0] > series.score[1] ? 0 : 1]);
+    for (const code of series.teamIds.map((teamId) => codeOf(ids, teamId))) {
+      add(record, code, { won: 0, played: 0 }, (r) => ({ won: r.won + (code === winner ? 1 : 0), played: r.played + 1 }));
+    }
+    for (const [key, gamePoints] of perPick) {
+      const seriesPoints = key.startsWith("coach:")
+        ? coachSeriesPoints(gamePoints, key === coachKey(winner), scoring.series)
+        : playerSeriesPoints(gamePoints, scoring.series);
+      add(points, key, [], (xs) => [...xs, seriesPoints]);
     }
   }
-  return { points, shares: new Map([...record].map(([team, r]) => [team, r.won / r.played])) };
+  return { points, record };
+}
+
+/** A split's picks: everyone who plays a game in it, on the team and in the role of his first game,
+ *  and the series he played for that team in it (the most-played in a role is its starter). */
+function splitPicks(games: readonly OeGame[], ids: SimIds) {
+  const picks = new Map<string, { role: Role; code: string; handle?: string; series: Set<string> }>();
+  for (const series of groupSeries(games.map(oeSeriesGame)).series) {
+    const id = series.games[0]!.gameId;
+    for (const game of series.games) {
+      for (const team of game.teams) {
+        const code = codeOf(ids, team.teamId);
+        const coach = picks.get(coachKey(code)) ?? { role: "coach", code, series: new Set<string>() };
+        picks.set(coachKey(code), coach);
+        coach.series.add(id);
+      }
+      for (const p of game.players) {
+        const code = codeOf(ids, p.teamId);
+        const pick = picks.get(playerKey(p.playerId)) ?? { role: p.role, code, handle: p.playerName, series: new Set<string>() };
+        picks.set(playerKey(p.playerId), pick);
+        if (pick.code === code) pick.series.add(id);
+      }
+    }
+  }
+  return picks;
 }
 
 /**
- * One split's first prices: everyone in `splitGames`, priced on `past` (last season first), each
- * team named by its code from `codeOf` (Oracle's Elixir team id to code). Returns the price rows and
- * the split's line.
+ * A split's first prices: the formula over `past` (each season's games, last season first) for
+ * everyone who plays one of `splitGames`. A rookie, under the formula's series, takes the floor.
+ * Returns the price rows, and the split's line and team strengths.
  */
 export function splitPrices(
   splitGames: readonly OeGame[],
   past: readonly (readonly OeGame[])[],
-  codeOf: ReadonlyMap<string, string>,
-  rules: ScoringRules,
-  settings: PriceSettings,
-): { picks: SeasonFile["prices"][number]["picks"]; line: PriceLine; teamShares: SplitPriceLine["teamShares"] } {
-  const code = (team: string) => {
-    const found = codeOf.get(team);
-    if (found === undefined) throw new Error(`Team ${team} plays in the split but has no code in data.`);
-    return found;
-  };
-  const records = past.map((games) => pastRecord(games, rules));
-  const seasonPoints = (id: string) => records.map((r) => r.points.get(id) ?? []);
-
-  const picks = new Map<string, FirstPriceInput & { row: SeasonFile["prices"][number]["picks"][number] }>();
-  const teams = new Map<string, string>();
-  for (const game of [...splitGames].sort((a, b) => a.startedAt - b.startedAt)) {
-    for (const team of game.teams) {
-      teams.set(code(team.teamId), team.teamId);
-      const key = pickKey({ id: code(team.teamId), teamId: code(team.teamId), role: "coach" });
-      if (!picks.has(key)) picks.set(key, { key, role: "coach", teamId: code(team.teamId), seasonPoints: seasonPoints(team.teamId), played: 0, row: { team: code(team.teamId), role: "coach", won: 0 } });
-    }
-    for (const p of game.players) {
-      const key = pickKey({ id: p.playerName, teamId: code(p.teamId), role: p.role });
-      if (!picks.has(key)) {
-        picks.set(key, { key, role: p.role, teamId: code(p.teamId), seasonPoints: seasonPoints(p.playerId), played: 0, row: { team: code(p.teamId), role: p.role, handle: p.playerName, won: 0 } });
-      }
-      // Games for his first team in his first role: the most-played is its starter.
-      const pick = picks.get(key)!;
-      if (pick.teamId === code(p.teamId) && pick.role === p.role) pick.played++;
-    }
-  }
-
-  const teamShares = new Map([...teams].map(([teamCode, oeId]) => [teamCode, records.map((r) => r.shares.get(oeId))]));
-  const { prices, line } = firstPrices([...picks.values()], teamShares, settings);
-  const shareOf = new Map(prices.map((p) => [picks.get(p.key)!.teamId, p.teamShare]));
+  ids: SimIds,
+  settings: Settings,
+): { picks: PricedPick[]; line: PriceLine; teamShares: SplitPriceLine["teamShares"] } {
+  const seasons = past.map((games) => seasonScores(games, ids, settings.scoring));
+  const picks = splitPicks(splitGames, ids);
+  const inputs: FirstPriceInput[] = [...picks].map(([key, pick]) => ({
+    key,
+    role: pick.role,
+    teamId: pick.code,
+    seasonPoints: seasons.map((s) => s.points.get(key) ?? []),
+    played: pick.series.size,
+  }));
+  const teamShares = new Map(
+    [...new Set([...picks.values()].map((p) => p.code))].map((code) => [
+      code,
+      seasons.map(({ record }) => {
+        const r = record.get(code);
+        return r === undefined ? undefined : r.won / r.played;
+      }),
+    ]),
+  );
+  const { prices, line } = firstPrices(inputs, teamShares, settings.prices);
+  const shareOf = new Map(prices.map(({ key, teamShare }) => [picks.get(key)!.code, teamShare]));
   return {
-    picks: prices.map((p) => ({ ...picks.get(p.key)!.row, won: p.won ?? settings.floor })),
+    picks: prices.map(({ key, won }) => {
+      const { role, code, handle } = picks.get(key)!;
+      return { team: code, role, ...(handle === undefined ? {} : { handle }), won: won ?? settings.prices.floor };
+    }),
     line,
     teamShares: [...shareOf].map(([team, share]) => ({ team, share })).sort((a, b) => a.team.localeCompare(b.team)),
   };

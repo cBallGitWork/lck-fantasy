@@ -1,7 +1,7 @@
 import { photoOf } from "../../fixtures/photos";
 import { MANAGER } from "../../fixtures/week3";
 import { FinalTag, PageFrame, PageHead, Placeholder, SeriesList, SideSection, SponsorNote, sum, ViewToggle, type WeekNav } from "../../parts";
-import { PATHS } from "../../paths";
+import { PATHS, profileGo } from "../../paths";
 import { flexPlays, Lineup, Rift, RIFT_SLOTS, Tile } from "../../rift";
 import { GamesPanel } from "./GamesPanel";
 import "./perfect-game.css";
@@ -100,7 +100,7 @@ export function PerfectGame({
         tags={<FinalTag final={game.final} />}
         figures={[
           { label: WORDS.average, value: game.average },
-          { label: WORDS.highest, value: game.highest },
+          { label: WORDS.highest, value: game.highest, go: profileGo(game.highestBy) },
           { label: WORDS.yours, value: game.yours, go: { to: PATHS.points } },
         ]}
       />

@@ -39,7 +39,7 @@ export function PerfectGameScreen() {
  * tapped until a tap. `?state=rift` (Faker tapped) or `card` opens those pictures, in dev.
  */
 function PerfectGameWeek({ game, week }: { game: PerfectGameData; week: number }) {
-  const dev = useDevState<{ view: PerfectView; selected?: SlotKey }>({ rift: { view: RIFT_VIEW, selected: "mid" }, card: { view: VIEWS[1] } });
+  const dev = useDevState<{ view: PerfectView; selected?: SlotKey }>({ rift: { view: RIFT_VIEW, selected: game.players.find((p) => p.name === "Faker")?.slot }, card: { view: VIEWS[1] } });
   const [view, setView] = useState<PerfectView>(() => dev?.view ?? rememberedView(VIEW_KEYS.board, VIEWS));
   const [selected, setSelected] = useState<SlotKey | undefined>(dev?.selected);
   const chooseView = (next: PerfectView) => {

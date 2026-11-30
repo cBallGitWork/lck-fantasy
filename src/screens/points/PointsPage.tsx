@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { cx, FinalTag, LinkGo, LiveTag, PageFrame, PageHead, Panel, Placeholder, SeriesPanel, SponsorNote, ViewToggle, WeekStep } from "../../parts";
-import { PATHS } from "../../paths";
+import { PATHS, profileGo } from "../../paths";
 import { BenchBar, BenchTile, RIFT_VIEW } from "../../rift";
 import "./points.css";
 import { PointsCard } from "./PointsCard";
@@ -25,7 +25,7 @@ function Total({ data }: { data: PointsData }) {
         <div>
           <dt>{WORDS.highest}</dt>
           <dd>
-            <LinkGo go={{ to: PATHS.perfectGame }}>
+            <LinkGo go={profileGo(data.highestBy)}>
               <span className="num">{data.highest}</span>
             </LinkGo>
           </dd>

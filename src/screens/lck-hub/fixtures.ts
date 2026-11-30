@@ -1,11 +1,12 @@
-// The LCK hub picture's made-up data (docs/design/approved/lck-hub/hub.html): the Split 1 seen on
-// Week 4's Tuesday, after Week 3. Records, sets and form are after Week 3. Rosters are 2026's, a
+// The LCK hub picture's made-up data (docs/design/approved/lck-hub/hub.html), at the preview's moment
+// (src/fixtures/weeks.ts, NOW): Week 3's Saturday, T1 v DK live. Records, sets and form are the
+// series played so far. Rosters are 2026's, a
 // placeholder; the academy and its prices are made up. Headlines are made up and link to Sheep
 // Esports' front page until #116 brings its LCK tag page.
 
 import { ROSTERS, T1_PRICES_M } from "../../fixtures/rosters";
 import { WEEK3_STANDINGS, type Standing } from "../../fixtures/standings";
-import { BEST_OF, COMPETITION_TITLE, playerId, WEEK3_SERIES_FINAL, WEEK4_DEADLINE, WEEK4_SERIES, type TeamCode } from "../../fixtures/week3";
+import { BEST_OF, COMPETITION_TITLE, playerId, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE, WEEK4_SERIES, type Series, type TeamCode } from "../../fixtures/week3";
 import { mToWon } from "../../parts";
 import { PERSON_ROLES } from "../../rift";
 import type { LckHubData, Roster, RosterMember, StandingsRow, TeamRosters } from "./types";
@@ -33,6 +34,11 @@ const T1_ACADEMY_PRICES = [5.0, 5.0, 5.5, 5.0, 5.0];
 
 const SHEEP = "https://www.sheepesports.com/";
 
+const WEEK3_DATES = "13–17 Jan";
+
+/** A series over at the preview's moment: a result; the live one and those to come are fixtures. */
+const isOver = (s: Series) => s.state === "final" || s.state === "notFinal";
+
 export const LCK_HUB: LckHubData = {
   title: COMPETITION_TITLE,
   hangul: "스플릿 1",
@@ -41,8 +47,11 @@ export const LCK_HUB: LckHubData = {
   stages: [
     {
       name: "Groups",
-      fixtures: [{ label: "Week 4", dates: "20–24 Jan", series: WEEK4_SERIES }],
-      results: [{ label: "Week 3", dates: "13–17 Jan", series: WEEK3_SERIES_FINAL }],
+      fixtures: [
+        { label: "Week 3", dates: WEEK3_DATES, series: WEEK3_SERIES_AT_POINTS.filter((s) => !isOver(s)) },
+        { label: "Week 4", dates: "20–24 Jan", series: WEEK4_SERIES },
+      ],
+      results: [{ label: "Week 3", dates: WEEK3_DATES, series: WEEK3_SERIES_AT_POINTS.filter(isOver) }],
       thisWeek: 0,
       openResults: 0,
       starts: "Wed 6 Jan",
@@ -74,11 +83,11 @@ export const LCK_HUB: LckHubData = {
   news: {
     source: "Sheep Esports",
     headlines: [
-      { headline: "T1 win five in a row after their opening loss to GEN", date: "Mon 18 Jan", url: SHEEP },
-      { headline: 'Kiin: "We know where we lost the GEN series"', date: "Mon 18 Jan", url: SHEEP },
-      { headline: "BNK FEARX bench their jungler for Week 4", date: "Sun 17 Jan", url: SHEEP },
-      { headline: "DK's Siwoo leads every top laner in solo kills", date: "Sun 17 Jan", url: SHEEP },
-      { headline: "Week 4 preview: T1 v GEN on Saturday", date: "Fri 15 Jan", url: SHEEP },
+      { headline: "T1 win four in a row after their opening loss to GEN", date: "Fri 15 Jan", url: SHEEP },
+      { headline: 'Kiin: "Canyon makes the top side easy"', date: "Fri 15 Jan", url: SHEEP },
+      { headline: "BNK FEARX bench their jungler for Sunday", date: "Thu 14 Jan", url: SHEEP },
+      { headline: "DK's Siwoo leads every top laner in solo kills", date: "Thu 14 Jan", url: SHEEP },
+      { headline: "Week 3 preview: T1 v DK on Saturday", date: "Tue 12 Jan", url: SHEEP },
     ],
     moreUrl: SHEEP,
   },

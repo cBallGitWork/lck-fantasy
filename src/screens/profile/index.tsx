@@ -1,7 +1,8 @@
+import { useParams } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { MANAGER } from "../../fixtures/week3";
 import { Columns, Flag, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark, useDevState } from "../../parts";
-import { PROFILE, type FollowState, type ProfileData, type ProfileManager } from "./fixtures";
+import { PROFILE, PROFILES, type FollowState, type ProfileData, type ProfileManager } from "./fixtures";
 import "./profile.css";
 import { ProfileHistory } from "./ProfileHistory";
 import { ProfilePoints } from "./ProfilePoints";
@@ -98,7 +99,9 @@ function Banner({ manager, follow, onFollow }: { manager: ProfileManager; follow
   );
 }
 
-/** The route (`/manager/$managerId`), on the made-up Week 3 until the backend feeds it. `?state=history` or `transfers` opens that tab, in dev. */
+/** The route (`/manager/$managerId`), on the made-up Week 3 until the backend feeds it: the manager's own profile where one is made up, else Minji's. `?state=history` or `transfers` opens that tab, in dev. */
 export function ProfileScreen() {
-  return <Profile data={PROFILE} account={MANAGER.team} initialTab={useDevState<ProfileTab>({ history: "History", transfers: "Transfers" })} />;
+  const { managerId } = useParams({ strict: false });
+  const data = (managerId && PROFILES[managerId]) || PROFILE;
+  return <Profile key={data.manager.id} data={data} account={MANAGER.team} initialTab={useDevState<ProfileTab>({ history: "History", transfers: "Transfers" })} />;
 }

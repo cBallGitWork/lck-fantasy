@@ -12,7 +12,7 @@ const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
 // Her tier by her name, from the tier function: 21,804th of the shared Overall's 712,480 is the top
 // 3.06%, Diamond III (2.4% to 3.3%).
 const BANNER = ["쵸비는 바로 거기 있었다", "Chovy Was Right There", "Minji Park", "Diamond III", "다이아몬드 3", "21,804", "3,112", "Following ✓", "Points", "History", "Transfers"];
-const LEAGUES = ["Leagues", "Overall", "21,804", "3,112", "South Korea", "2,310", "402", "GEN supporters", "1,977", "288", "Pub League", "3", "1"];
+const LEAGUES = ["Leagues", "Overall", "21,804", "3,112", "South Korea", "2,310", "402", "GEN supporters", "1,977", "288", "Pub League", "1"];
 
 describe("Points", () => {
   const out = text(page("Points"));
@@ -23,22 +23,22 @@ describe("Points", () => {
       "‹",
       "Week 3",
       "›",
-      "93",
-      "Average 79",
-      "Highest 128 ›",
+      "87",
+      "Average 74",
+      "Highest 121 ›",
       "Not final",
       "Bench Boost",
       "Slot",
       "Player",
       "Pts",
       "Series",
-      "Top", "Kiin", "GEN", "11", "v KT 2–0 · Wed", "v HLE 2–1 · Sat",
+      "Top", "Kiin", "GEN", "14", "v KT 2–0 · Wed", "v HLE 2–1 · Sat",
       "Jungle", "Canyon", "14",
-      "Mid", "Chovy", "17",
+      "Mid", "Chovy", "22",
       "Bot", "Ruler", "C", "21",
-      "Support", "Keria", "T1", "9", "v HLE 2–1 · Wed", "v DK 2–0 · Sat",
-      "Flex · Top", "Kingen", "NS", "5", "v DK 0–2 · Thu", "v KRX 0–2 · Fri",
-      "Coach", "kkOma", "16",
+      "Support", "Keria", "T1", "7", "v HLE 2–1 · Wed", "v DK 1–0 · Sat",
+      "Flex · Top", "Kingen", "NS", "8", "v DK 0–2 · Thu", "v KRX 0–2 · Fri",
+      "Coach", "kkOma", "10",
       "Bench",
       "Bench 1 · Mid", "Bdd", "KT", "—", "Not in KT's lineup",
       "Bench 2 · Jungle", "Cuzz", "9", "v GEN 0–2 · Wed", "v BFX 2–1 · Fri",
@@ -62,12 +62,13 @@ describe("Points", () => {
     expect(html(page("Points"))).toMatch(/<tr class="table__sub"><td colSpan="4">Bench<\/td><\/tr><tr><td><small>Bench 1 · Mid/);
   });
 
-  test("links each player to his card, the coach to the coach card, Highest to Perfect game and each league to its table", () => {
+  test("links each player to his card, the coach to the coach card, Highest to the week's top manager (Craig, 30 Nov 2026) and each league to its table", () => {
     const markup = html(page("Points"));
     expect(markup).toContain('href="/player/kiin"');
     expect(markup).toContain('href="/coach/kkoma"');
     expect(markup).not.toContain('href="/player/kkoma"');
-    expect(markup).toContain('href="/perfect-game"');
+    expect(markup).toContain('href="/manager/marco-ruiz"');
+    expect(markup).not.toContain('href="/perfect-game"');
     for (const id of ["overall", "south-korea", "gen-supporters", "pub-league"]) expect(markup).toContain(`href="/leagues/${id}"`);
   });
 
@@ -89,7 +90,7 @@ describe("History", () => {
     expectInOrder(text(page("History")), [
       ...BANNER,
       "Week", "Pts", "Total", "Week rank", "Overall rank", "Rank move", "Transfers", "Cost", "Bank", "Value", "Buff",
-      "Week 3", "93", "315", "—", "21,804", "3,112", "5", `−${3 * HIT_POINTS}`, "₩0.5m", "₩100.9m", "Bench Boost", "›",
+      "Week 3", "87", "309", "—", "21,804", "3,112", "5", `−${3 * HIT_POINTS}`, "₩0.5m", "₩100.9m", "Bench Boost", "›",
       "Week 2", "112", "222", "4,211", "24,916", "9,870", "1", "—", "₩1.0m", "₩100.6m", "—", "›",
       "Week 1", "110", "110", "34,786", "34,786", "—", "—", "—", "₩2.5m", "₩100.0m", "—", "›",
       "Buffs left: Double Captain · Coach Diff",

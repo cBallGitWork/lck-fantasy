@@ -12,8 +12,10 @@ import {
   captained,
   COMPETITION,
   countedGames,
+  figuresOf,
   gameAt,
   MANAGER,
+  MY_PLAYERS,
   playerId,
   POINTS_SQUAD,
   POINTS_WEEK,
@@ -33,7 +35,8 @@ import {
 import { count, ordinal, sum, weekSteps } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import { flexPlays } from "../../rift";
-import { statsOf } from "../../fixtures/players";
+import { EVERYONE, statsOf, weekPointsOf } from "../../fixtures/players";
+import { TOP_MANAGER } from "../../fixtures/managers";
 import { hangulOf } from "../../fixtures/rosters";
 import type { PointsData, PointsPlayer, PointsSeries, PointsStarter, WeekPick } from "./types";
 
@@ -83,9 +86,6 @@ function playerOf(list: readonly Series[], pick: PointsPick, games: Record<strin
   };
 }
 
-/** Effective ownership % of the seven starters, the same each week. */
-const OWNED_PCT: Record<string, number> = { Zeus: 30, Canyon: 38, Faker: 46, Ruler: 35, Delight: 12, Siwoo: 6, kkOma: 18 };
-
 /** A player you don't own, as a week's Killers are picked from. */
 interface Other {
   name: string;
@@ -93,14 +93,17 @@ interface Other {
   ownedPct: number;
 }
 
+/** The players and coaches you don't own who scored in a week: every page's week points and owned %. */
+const othersIn = (week: number): Other[] =>
+  EVERYONE.filter((p) => !MY_PLAYERS.has(p.name)).map((p) => ({ name: p.name, points: weekPointsOf(p.name, week), ownedPct: p.ownedPct }));
+
 /** Your week (spec/12, Points, Your own week): the backend's own picks, run on the week's figures. */
 function yourWeekOf(played: readonly PointsStarter[], others: readonly Other[]): WeekPick[] {
   const teamOf = (name: string) => played.find((p) => p.name === name)?.team ?? statsOf(name).team;
   const row = (name: string, points: number, ownedPct: number): Ownership => ({ key: name, points, effectiveOwnership: ownedPct / 100 });
   const mine = played.map((p) => {
-    const ownedPct = OWNED_PCT[p.name];
-    if (ownedPct === undefined || p.points === undefined) throw new Error(`No Your week figures for ${p.name}`);
-    return row(p.name, p.points, ownedPct);
+    if (p.points === undefined) throw new Error(`No Your week figures for ${p.name}`);
+    return row(p.name, p.points, statsOf(p.name).ownedPct);
   });
   const line = (label: WeekPick["label"]) => (one: Ownership): WeekPick => ({
     label,
@@ -123,11 +126,7 @@ interface WeekFacts {
   week: number;
   series: readonly Series[];
   squad: PointsPick[];
-  average: number;
-  highest: number;
   averageCaptain: number;
-  /** The players you don't own who scored: the Killers' field. */
-  others: Other[];
   /** Each game's champion, K/D/A and lines, where the week has them. */
   games?: Record<string, GameDetail[][]>;
 }
@@ -138,44 +137,19 @@ const WEEKS: WeekFacts[] = [
     week: 1,
     series: WEEK1_SERIES,
     squad: squadIn(WEEK1_PLAYED),
-    average: 61,
-    highest: 118,
     averageCaptain: 20,
-    others: [
-      { name: "Chovy", points: 22, ownedPct: 41 },
-      { name: "Peyz", points: 14, ownedPct: 28 },
-      { name: "Kiin", points: 11, ownedPct: 33 },
-      { name: "Zeka", points: 9, ownedPct: 22 },
-    ],
   },
   {
     week: 2,
     series: WEEK2_SERIES,
     squad: squadIn(WEEK2_PLAYED),
-    average: 70,
-    highest: 124,
     averageCaptain: 23,
-    others: [
-      { name: "Peyz", points: 19, ownedPct: 28 },
-      { name: "Zeka", points: 16, ownedPct: 22 },
-      { name: "Chovy", points: 12, ownedPct: 41 },
-      { name: "Kiin", points: 8, ownedPct: 33 },
-    ],
   },
   {
     week: POINTS_WEEK.week,
     series: WEEK3_SERIES_AT_POINTS,
     squad: POINTS_SQUAD,
-    average: POINTS_WEEK.average,
-    highest: POINTS_WEEK.highest,
     averageCaptain: 19,
-    // Peyz, 20 at 5%, is no Killer: Chovy, Zeka and Kiin each hurt more (spec/12).
-    others: [
-      { name: "Chovy", points: 15, ownedPct: 41 },
-      { name: "Zeka", points: 14, ownedPct: 22 },
-      { name: "Kiin", points: 12, ownedPct: 33 },
-      { name: "Peyz", points: 20, ownedPct: 5 },
-    ],
     games: WEEK3_GAMES,
   },
 ];
@@ -205,12 +179,12 @@ function pointsWeek(facts: WeekFacts, latest: number): PointsData {
     week: weekNav(facts.week, latest),
     total: sum(starters.map((p) => p.points ?? 0)),
     final: list.every((s) => s.state === "final"),
-    average: facts.average,
-    highest: facts.highest,
+    ...figuresOf(facts.week),
+    highestBy: TOP_MANAGER.id,
     live: live?.liveGame ? { home: live.home, away: live.away, game: live.liveGame } : undefined,
     starters,
     bench: squad.filter((p) => p.slot === "bench").map((p) => playerOf(list, p, games)),
-    yourWeek: yourWeekOf(starters.filter((p) => p.points !== undefined), facts.others),
+    yourWeek: yourWeekOf(starters.filter((p) => p.points !== undefined), othersIn(facts.week)),
     leagues: [
       { name: "Overall", tier: MY_OVERALL.tier, rank: count(MY_OVERALL.rank), move: MY_OVERALL.move },
       ...MY_LEAGUES.map((l) => ({ name: l.name, rank: l.kind === "private" ? ordinal(l.rank) : count(l.rank), move: l.move })),

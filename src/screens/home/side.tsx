@@ -1,5 +1,5 @@
 import { BuffIcon, count, FinalTag, GoLink, LinkGo, MainAction, OutlinedKey, ordinal, Panel, pct, RankMove, Tag, Time } from "../../parts";
-import { PATHS } from "../../paths";
+import { PATHS, profileGo } from "../../paths";
 import { NewsFlag, ROLE_NAME } from "../../rift";
 import type { HomeDeadline, HomeLeague, HomeWeek, WeekPick } from "./types";
 import "./side.css";
@@ -86,12 +86,14 @@ export function DeadlinePanel({ deadline, onPickTeam, onTransfers }: { deadline:
   );
 }
 
-/** A star's or flop's row: his mark and word, who, points, effective ownership. */
-function PickRow({ kind, pick }: { kind: "star" | "flop"; pick: WeekPick }) {
+/** A star's or flop's row: his mark and word, opening that week's Perfect game (Craig, 30 Nov 2026), who, points, effective ownership. */
+function PickRow({ kind, pick, week }: { kind: "star" | "flop"; pick: WeekPick; week: number }) {
   return (
     <tr>
       <td>
-        <FactLabel kind={kind} />
+        <GoLink go={{ to: PATHS.perfectGameWeek, params: { week: String(week) } }} className="hover-line">
+          <FactLabel kind={kind} />
+        </GoLink>
       </td>
       <td>
         <Who who={pick} />
@@ -126,7 +128,7 @@ export function WeekPanel({ week }: { week: HomeWeek }) {
         <div>
           <dt>{WORDS.highest}</dt>
           <dd>
-            <LinkGo go={{ to: PATHS.perfectGame }}>
+            <LinkGo go={profileGo(week.highestBy)}>
               <span className="num">{week.highest}</span>
             </LinkGo>
           </dd>
@@ -142,10 +144,10 @@ export function WeekPanel({ week }: { week: HomeWeek }) {
         </thead>
         <tbody>
           {starFlop.stars.map((p) => (
-            <PickRow key={`star-${p.name}`} kind="star" pick={p} />
+            <PickRow key={`star-${p.name}`} kind="star" pick={p} week={starFlop.week} />
           ))}
           {starFlop.flops.map((p) => (
-            <PickRow key={`flop-${p.name}`} kind="flop" pick={p} />
+            <PickRow key={`flop-${p.name}`} kind="flop" pick={p} week={starFlop.week} />
           ))}
         </tbody>
       </table>

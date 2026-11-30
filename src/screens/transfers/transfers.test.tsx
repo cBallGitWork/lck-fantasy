@@ -20,7 +20,7 @@ describe("Rift view mid-transfer (approved/transfers/1440.png)", () => {
   const page = html(<TransfersPage {...TRANSFERS_PICTURE} />);
 
   test("the title line: the week, the deadline, then the views", () => {
-    expectInOrder(out, ["Transfers", "이적", "Split 1 Week 4", "Deadline Wed 7:45am 9h 45m", "Rift view", "List view"]);
+    expectInOrder(out, ["Transfers", "이적", "Split 1 Week 4", "Deadline Wed 7:45am 3d 19h 35m", "Rift view", "List view"]);
     expect(out).not.toContain("Card view");
   });
 
@@ -56,7 +56,7 @@ describe("Rift view mid-transfer (approved/transfers/1440.png)", () => {
       "Kills per game2.3",
       "Deaths per game1.4",
       "Assists per game2.5",
-      "Last 3BRO4DK4KRX4",
+      "Last 3BRO4DK2KRX6",
       "Next 3DNSThuHLESatKRXWed",
       "Full card ›× Sell",
     ]);
@@ -112,7 +112,7 @@ describe("List view (approved/transfers/1440-list.png)", () => {
   const page = html(<TransfersPage {...TRANSFERS_PICTURE} view="List view" />);
 
   test("the nine by role in the Rift's place: shirt and name, team, last week, price, form, total, both opponents, ×", () => {
-    expectInOrder(out, ["Top", "Week 3", "Price", "Form", "Total", "Next", "Zeus", "HLE", "14₩14.0m16.048v DK, NS×", "Kingen", "NS", "Jungle", "Canyon", "Mid", "Faker", "Bot", "Ruler", "Support", "Delight", "Coach", "kkOma"]);
+    expectInOrder(out, ["Top", "Week 3", "Price", "Form", "Total", "Next", "Zeus", "HLE", "14₩14.0m14.744v DK, NS×", "Kingen", "NS", "Jungle", "Canyon", "Mid", "Faker", "Bot", "Ruler", "Support", "Delight", "Coach", "kkOma"]);
     expect(page).not.toContain('class="rift"');
     expect(page).toContain("transfers__row--new");
   });

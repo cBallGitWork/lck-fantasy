@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { expectInOrder, html, htmlAt, text } from "../../testing/render";
-import { CARD_FROM_PICK_TEAM, CARD_FROM_POINTS, CARD_WITH_NEWS } from "./fixtures";
+import { CARD_FROM_PICK_TEAM, CARD_FROM_POINTS, CARD_WITH_NEWS, WEEK4_BEFORE_GAMES } from "./fixtures";
 import { cardKeysGo, PlayerCardPage } from ".";
 import { weekStarts } from "./WeekCell";
 
@@ -9,9 +9,9 @@ const HEAD = ["Mid · T1", "Faker", "이상혁", "Lee Sang-hyeok"];
 const STRIP_NEXT = ["W4 · Wed · Bo3", "v KT", "W4 · Sat · Bo3", "v GEN", "W5 · Thu · Bo3", "v BRO"];
 const TABS = ["This week", "Fixtures", "History", "Champions"];
 const PICK_TEAM_KEYS = ["✓ Captain", "Swap with bench", "Transfer out", "Compare ›"];
-const PICK_TEAM_META = ["₩18.5m", "price 0.5", "19.3", "form · 2nd", "46%", "owned · 1st", "+1,204 / −310 transfers this week"];
-const PICK_TEAM_STRIP = ["W2 · Fri", "10", "v BFX", "W3 · Wed", "12", "v HLE", "W3 · Sat", "10", "v DK", ...STRIP_NEXT];
-const PICK_TEAM_SEASON = ["Season", "15 games", "Total", "Per game", "Pts", "Kills", "73", "4.9", "+22", "Deaths", "26", "1.7", "−4", "Steals", "2", "0.1", "+2"];
+const PICK_TEAM_META = ["₩18.5m", "price 0.5", "18.3", "form · 2nd", "46%", "owned · 1st", "+1,204 / −310 transfers this week"];
+const PICK_TEAM_STRIP = ["W2 · Fri", "11", "v BFX", "W3 · Wed", "12", "v HLE", "W3 · Sat", "5", "Live", "v DK", ...STRIP_NEXT];
+const PICK_TEAM_SEASON = ["Season", "13 games", "Total", "Per game", "Pts", "Kills", "64", "4.9", "+19", "Deaths", "26", "2.0", "−4", "Steals", "2", "0.2", "+2"];
 
 describe("History, opened from Pick Team", () => {
   const out = text(<PlayerCardPage />);
@@ -19,7 +19,7 @@ describe("History, opened from Pick Team", () => {
   test("holds the picture's content in its order", () => {
     expectInOrder(out, [
       ...HEAD,
-      "58",
+      "55",
       "Season · 2nd of 10 mids",
       ...PICK_TEAM_KEYS,
       ...PICK_TEAM_META,
@@ -27,9 +27,9 @@ describe("History, opened from Pick Team", () => {
       ...TABS,
       "Split 1 2027",
       "Week", "Series", "Games", "K / D / A", "Week price", "Pts", "Week pts",
-      "2", "Wed · W 2–0 DNS", "14/4/16", "₩18.0m", "12", "22",
-      "1", "Sat · W 2–0 NS", "9/3/11", "₩17.5m", "11", "14",
-      "Wed · L 1–2 GEN", "7/9/10", "3",
+      "2", "Wed · W 2–0 DNS", "14/4/16", "₩18.0m", "9", "20",
+      "1", "Sat · W 2–0 NS", "9/3/11", "₩17.5m", "9", "18",
+      "Wed · L 1–2 GEN", "7/9/10", "9",
       "Past seasons", "LCK, scored by Flol",
       "Season", "Games", "K / D / A", "Per game", "Pts",
       "LCK 2026", "98", "392/171/598", "4.2", "412",
@@ -48,19 +48,18 @@ describe("History, opened from Pick Team", () => {
   });
 });
 
-describe("This week, opened from Points with T1 v DK game 2 live", () => {
+describe("This week, opened from Points with T1 v DK game 2 live: the same card as from Pick Team", () => {
   const screen = <PlayerCardPage card={CARD_FROM_POINTS} initialTab="This week" openedFrom="points" />;
   const out = text(screen);
 
   test("holds the picture's content in its order", () => {
     expectInOrder(out, [
       ...HEAD,
-      "36",
+      "55",
       "Season · 2nd of 10 mids",
       "Compare ›",
-      "₩18.5m", "price 0.5", "18.0", "form · 1st", "46%", "owned · 1st", "+842 / −126 transfers this week",
-      "W2 · Fri", "10", "v BFX", "W3 · Wed", "12", "v HLE", "W3 · Sat", "5", "Live", "v DK",
-      ...STRIP_NEXT,
+      ...PICK_TEAM_META,
+      ...PICK_TEAM_STRIP,
       ...TABS,
       "Wed · v HLE", "W 2–1", "12",
       "G1", "Azir", "· W", "6/1/9", "5",
@@ -70,7 +69,7 @@ describe("This week, opened from Points with T1 v DK game 2 live", () => {
       "G1", "Orianna", "· W", "5/2/8", "4",
       "G2", "Sylas", "· 14:20", "1/0/2", "1",
       "Week 3", "Captain 17 × 1.5, rounded down", "25",
-      "Season", "10 games", "Kills", "43", "4.3", "+13", "Deaths", "22", "2.2", "−3", "Steals", "1", "0.1", "+1",
+      ...PICK_TEAM_SEASON,
     ]);
   });
 
@@ -107,7 +106,7 @@ describe("Fixtures, with a news line", () => {
     expectInOrder(out, [
       "! Rested for Wednesday's series",
       ...HEAD,
-      "58",
+      "55",
       ...PICK_TEAM_KEYS,
       ...PICK_TEAM_META,
       ...PICK_TEAM_STRIP,
@@ -131,15 +130,15 @@ describe("Champions", () => {
   test("holds the picture's content in its order, most games first", () => {
     expectInOrder(out, [
       ...HEAD,
-      "58",
+      "55",
       ...PICK_TEAM_KEYS,
       ...TABS,
       "Champion", "Games", "W–L", "Avg pts",
       "Azir", "4", "3–1", "4.8",
       "Galio", "3", "3–0", "5.7",
-      "Orianna", "3", "2–1", "4.3",
+      "Orianna", "2", "1–1", "4.0",
       "Sylas", "2", "2–0", "4.0",
-      "Taliyah", "2", "0–2", "2.5",
+      "Taliyah", "1", "0–1", "2.0",
       "Ryze", "1", "1–0", "1.0",
       ...PICK_TEAM_SEASON,
     ]);
@@ -179,8 +178,9 @@ describe("the Pick Team keys go on", () => {
   });
 });
 
-describe("This week before any of his games", () => {
-  const screen = <PlayerCardPage initialTab="This week" />;
+describe("This week before any of his games (Week 4, a later moment)", () => {
+  const before = { ...CARD_FROM_PICK_TEAM, thisWeek: WEEK4_BEFORE_GAMES };
+  const screen = <PlayerCardPage card={before} initialTab="This week" />;
   const out = text(screen);
 
   test("lists the week's series with opponent and time, points as —", () => {
@@ -188,12 +188,12 @@ describe("This week before any of his games", () => {
   });
 
   test("shows no games, no score and no Captain line yet", () => {
-    const tab = out.slice(out.indexOf("Champions"), out.indexOf("Season 15 games"));
+    const tab = out.slice(out.indexOf("Champions"), out.indexOf("Season 13 games"));
     expect(tab).toBe("ChampionsWed · v KT 10:30am—Sat · v GEN 8:00am—Week 4—");
   });
 
   test("fills in game by game: a started series shows its games, the next still —", () => {
-    const [first, second] = CARD_FROM_PICK_TEAM.thisWeek?.series ?? [];
+    const [first, second] = WEEK4_BEFORE_GAMES.series;
     if (!first || !second) throw new Error("Week 4 has two T1 series");
     const game = { champion: "Azir", outcome: "W" as const, kda: "5/1/7", points: 6, counts: true };
     const started = { ...first, state: "live" as const, score: [1, 0] as [number, number], games: [game] };
@@ -215,7 +215,7 @@ describe("the Season panel's head", () => {
 describe("a tab whose data hasn't come", () => {
   test("shows nothing between the tabs and the Season panel", () => {
     const out = text(<PlayerCardPage card={{ ...CARD_FROM_PICK_TEAM, thisWeek: undefined }} initialTab="This week" />);
-    expect(out).toContain("ChampionsSeason 15 games");
+    expect(out).toContain("ChampionsSeason 13 games");
   });
 });
 

@@ -63,8 +63,8 @@ test("Home's star and flop are Week 3's, from the whole field, not the manager's
   expect(stars.map((p) => p.name)).toEqual(starAndFlop(WEEK3_FIELD).stars.map((p) => p.name));
   expect(flops.map((p) => p.name)).toEqual(starAndFlop(WEEK3_FIELD).flops.map((p) => p.name));
   expect([...stars, ...flops].map((p) => [p.name, p.points, p.eoPct])).toEqual([
-    ["Pyosik", 21, 7],
-    ["Delight", 9, 26],
+    ["Chovy", 22, 41],
+    ["Keria", 7, 47],
   ]);
 });
 

@@ -166,13 +166,13 @@ describe("the cheer picker (1440-truck.png)", () => {
   test("shows Jae's week, the kinds, the jeer lines, the preview, then Cancel and Send", () => {
     expectInOrder(text(picker), [
       "Cheer or jeer Jae Kim",
-      "Deft Tomorrow · Week 3 · 31 pts so far, no transfers",
+      "Deft Tomorrow · Week 3 · 66 pts so far, no transfers",
       "Cheer",
       "Jeer",
       "MANAGEMENT MUST EXPLAIN THIS CAPTAIN PICK. 2 PTS.",
       "NO TRANSFER AGAIN. IS ANYONE AT HEADQUARTERS?",
       "SET AND FORGET IS NOT A PHILOSOPHY. IT'S A NAP.",
-      "31 POINTS. WE ARE NOT ANGRY. WE ARE GUTTED.",
+      "66 POINTS. WE ARE NOT ANGRY. WE ARE GUTTED.",
       "THE TEMPLATE WAS RIGHT THERE, MATE.",
       "MANAGEMENT MUST EXPLAIN THIS CAPTAIN PICK. 2 PTS.",
       "You can send Jae one cheer or jeer a week.",

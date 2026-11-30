@@ -101,6 +101,8 @@ export interface HomeWeek {
   points: number;
   average: number;
   highest: number;
+  /** The id of the manager with the week's Highest: Highest › opens his profile (Craig, 30 Nov 2026). */
+  highestBy: string;
   /** The buff on in this week, a tag by the total. */
   buff?: string;
   /** The last finished week's star and flop, the same for every manager (spec/12); more than one each when still tied. */

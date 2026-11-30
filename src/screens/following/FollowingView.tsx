@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import {
   CHEER_KEY,
   CHEER_LABEL,
@@ -17,6 +18,7 @@ import {
   signed,
   SponsorNote,
   Tag,
+  TeamCode,
   Time,
   TruckHire,
 } from "../../parts";
@@ -24,7 +26,7 @@ import { SIGNED_IN } from "../../fixtures/week3";
 import { profileGo } from "../../paths";
 import {
   movesSummary,
-  playersLine,
+  playerPoints,
   SWAPS_SHOWN,
   type DeadlineItem,
   type FeedItem,
@@ -34,7 +36,7 @@ import {
   type ReceivedCheer,
   type SeriesItem,
 } from "./feed";
-import { followCount, more, named, sent, topping, WORDS, weekHead } from "./words";
+import { dot, followCount, more, named, sent, topping, WORDS, weekHead } from "./words";
 import "./following.css";
 
 export interface FollowingActions {
@@ -140,14 +142,21 @@ function Series({ item, multiplier }: { item: SeriesItem; multiplier: number }) 
   return (
     <>
       <span className="following__pts num">{item.points}</span>
-      {item.home} {score(item.score)} {item.away}
+      <TeamCode team={item.home} /> {score(item.score)} <TeamCode team={item.away} />
       {item.bigCaptain && (
         <>
           {" "}
           <Tag>{WORDS.bigCaptain}</Tag>
         </>
       )}
-      <small className="following__sub">{playersLine(item.players, multiplier)}</small>
+      <small className="following__sub">
+        {item.players.map((p, i) => (
+          <Fragment key={p.name}>
+            {i > 0 && dot}
+            <TeamCode team={p.team} /> {p.name} {playerPoints(p, multiplier)}
+          </Fragment>
+        ))}
+      </small>
       <span className="following__when">
         {WORDS.ended} <Time {...item.ended} />
       </span>

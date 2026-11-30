@@ -1,4 +1,4 @@
-import { GoLink, Loading, NONE, NotFinalTag, Table, Tag, WeekStep, type Column } from "../../parts";
+import { GoLink, Loading, NONE, NotFinalTag, Table, Tag, TeamCode, WeekStep, type Column } from "../../parts";
 import { cardGo, PATHS } from "../../paths";
 import { DoubleCaptainOn, isBench, MarkBadge, ROLE_NAME, SQUAD_SIZE } from "../../rift";
 import type { PointsWeek, ProfilePick } from "./fixtures";
@@ -64,10 +64,11 @@ const PICK_COLUMNS: Column<ProfilePick>[] = [
     width: "colPlayer",
     cell: (pick) => (
       <>
+        <TeamCode team={pick.team} />{" "}
         <GoLink className="profile__name" go={cardGo(pick.id, pick.slot === "coach")}>
           {pick.name}
         </GoLink>
-        {pick.mark && <MarkBadge mark={pick.mark} className="profile__mark" />} <small>{pick.team}</small>
+        {pick.mark && <MarkBadge mark={pick.mark} className="profile__mark" />}
       </>
     ),
   },

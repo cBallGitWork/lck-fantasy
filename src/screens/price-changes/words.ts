@@ -23,6 +23,3 @@ export const WORDS = {
 
 /** `Week 4 prices`: the week the step bar shows. */
 export const weekPrices = (week: number) => `Week ${week} prices`;
-
-/** `T1 · Mid`: a row's team and role. */
-export const teamRole = (team: string, role: string) => `${team} · ${role}`;

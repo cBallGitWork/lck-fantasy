@@ -78,7 +78,7 @@ export function PointsPanel({ panel, down }: { panel: Panel; down?: boolean }) {
         </GoLink>
       </div>
       <SectionHead>
-        {series.home} {WORDS.versus} {series.away}
+        <TeamCode team={series.home} /> {WORDS.versus} <TeamCode team={series.away} />
       </SectionHead>
       {panel.players.map((p) => (
         <PlayerRow key={p.id} player={p} />

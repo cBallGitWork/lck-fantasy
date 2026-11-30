@@ -61,8 +61,8 @@ describe("the second player not picked yet", () => {
   const out = text(<ComparePage right={null} onClose={noop} />);
 
   test("shows Faker alone, then the search with mids first", () => {
-    expectInOrder(out, ["Mid · T1", "Faker", "이상혁", "v", "Mids", "Chovy", "GEN", "₩17.5m", "61", "Zeka", "HLE", "₩15.0m", "41"]);
-    expectInOrder(out, ["BuLLDoG", "DNS", "₩11.0m", "36", "ShowMaker", "DK", "₩13.0m", "33", "All mids · Other roles ›"]);
+    expectInOrder(out, ["Mid · T1", "Faker", "이상혁", "v", "Mids", "GEN", "Chovy", "₩17.5m", "61", "HLE", "Zeka", "₩15.0m", "41"]);
+    expectInOrder(out, ["DNS", "BuLLDoG", "₩11.0m", "36", "DK", "ShowMaker", "₩13.0m", "33", "All mids · Other roles ›"]);
     expect(out).not.toContain("Change ›");
     expect(html(<ComparePage right={null} onClose={noop} />)).toContain('placeholder="Find a player"');
   });
@@ -75,7 +75,7 @@ describe("the second player not picked yet", () => {
   test("a row is a key only where Compare has his lines", () => {
     const markup = html(<ComparePage right={null} onClose={noop} />);
     expect(markup.match(/role="button"/g)).toHaveLength(1);
-    expect(markup).toMatch(/role="button"[^>]*><td class="compare__result-name">Chovy/);
+    expect(markup).toMatch(/role="button"[^>]*><td class="quiet"><i class="team-bar"[^>]*><\/i>GEN<\/td><td class="compare__result-name">Chovy/);
   });
 });
 

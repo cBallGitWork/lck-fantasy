@@ -103,12 +103,16 @@
   display: block;
   color: var(--stage-text);
 }
+/* The next series is a fixture: each team's kit either side of v, in the bar's place (plate, A team's colour). */
 .live__idle-teams {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
   margin: var(--s-2) 0 var(--s-1);
   font: var(--w-bold) var(--size-title) / var(--lh-snug) var(--font-sans);
 }
 .live__idle-v {
-  margin: 0 var(--s-3);
+  margin: 0 var(--s-1);
   color: var(--stage-text);
   font-weight: var(--w-regular);
 }

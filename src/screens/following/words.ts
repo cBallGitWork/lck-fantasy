@@ -61,6 +61,9 @@ export const topping = (league: string) => `topping ${league}`;
 /** `1 transfer`, `5 transfers`. */
 export const transferCount = (n: number) => plural(n, "transfer");
 
+/** Between a series line's players: `GEN Kiin 5 · GEN Canyon 7`. */
+export const dot = " · ";
+
 /** `12 × 1.5`: the Captain's points before the multiplier, and the multiplier. */
 export const captainSum = (before: number, multiplier: number) => `${before} × ${multiplier}`;
 

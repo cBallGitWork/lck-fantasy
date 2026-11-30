@@ -141,11 +141,6 @@
   align-items: center;
   gap: var(--s-2);
 }
-/* A row's name, in the list and List view: --text, as names everywhere (plate, Colour); a bare key
-   has no colour of its own. */
-.transfers__who button {
-  color: var(--text);
-}
 .transfers__team {
   display: inline-flex;
   align-items: center;

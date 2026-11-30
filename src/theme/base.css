@@ -15,6 +15,15 @@ a {
   color: var(--text);
   text-decoration: none;
 }
+/* A key drawn as its words alone: no box, the page's type, in --text as a link is. Early, so a
+   shared look below (.quiet, .rise) recolours it. */
+.key-bare {
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
 .num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -96,13 +105,6 @@ thead th {
 .quiet {
   color: var(--mid);
   font-size: var(--size-small);
-}
-/* A key drawn as its words alone: no box, the page's type. */
-.key-bare {
-  font: inherit;
-  background: none;
-  border: 0;
-  cursor: pointer;
 }
 /* A link's or key's hover: a 1px underline, 4px below (plate, Hover). Put on words inside a link or
    key, it draws when the link or key is hovered. */

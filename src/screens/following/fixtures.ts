@@ -3,8 +3,11 @@
 // (docs/research/truck-lines.md), filled with each receiver's numbers.
 import { FOLLOWED_WEEK3, MANAGERS } from "../../fixtures/managers";
 import { seriesById } from "../../fixtures/series";
-import { CAPTAIN_MULTIPLIER, HIT_POINTS, WEEK2_SERIES, WEEK3_DEADLINE, WEEK3_SERIES_AT_POINTS, type Series } from "../../fixtures/week3";
-import type { FollowingData, SeriesItem } from "./feed";
+import { CAPTAIN_MULTIPLIER, HIT_POINTS, statsOf, WEEK2_SERIES, WEEK3_DEADLINE, WEEK3_SERIES_AT_POINTS, type Series } from "../../fixtures/week3";
+import type { FollowingData, SeriesItem, SeriesPlayer } from "./feed";
+
+/** A player's points in a series, his team the Stats list's. */
+const played = (name: string, points: number, captain?: SeriesPlayer["captain"]): SeriesPlayer => ({ name, team: statsOf(name).team, points, ...(captain && { captain }) });
 
 const { minji: MINJI, jae: JAE, dan: DAN, ella: ELLA, joe: JOE, tom: TOM, sam: SAM, priya: PRIYA } = MANAGERS;
 
@@ -38,11 +41,7 @@ export const FOLLOWING: FollowingData = {
           manager: MINJI,
           points: FOLLOWED_WEEK3.minji.points,
           ...week3(FOLLOWED_WEEK3.minji.seriesId),
-          players: [
-            { name: "Kiin", points: 5 },
-            { name: "Canyon", points: 7 },
-            { name: "Chovy", points: 8 },
-          ],
+          players: [played("Kiin", 5), played("Canyon", 7), played("Chovy", 8)],
           ended: { local: "Sat 10:20am" },
         },
         {
@@ -51,11 +50,7 @@ export const FOLLOWING: FollowingData = {
           manager: JAE,
           points: FOLLOWED_WEEK3.jae.points,
           ...week3(FOLLOWED_WEEK3.jae.seriesId),
-          players: [
-            { name: "Rich", points: 4 },
-            { name: "ucal", points: 2, captain: {} },
-            { name: "Lehends", points: 3 },
-          ],
+          players: [played("Rich", 4), played("ucal", 2, {}), played("Lehends", 3)],
           ended: { local: "Fri 1:00pm" },
         },
         {
@@ -64,11 +59,7 @@ export const FOLLOWING: FollowingData = {
           manager: DAN,
           points: FOLLOWED_WEEK3.dan.points,
           ...week3(FOLLOWED_WEEK3.dan.seriesId),
-          players: [
-            { name: "Oner", points: 11 },
-            { name: "Faker", points: 18, captain: { before: 12 } },
-            { name: "Keria", points: 5 },
-          ],
+          players: [played("Oner", 11), played("Faker", 18, { before: 12 }), played("Keria", 5)],
           ended: { local: "Wed 10:20am" },
         },
         {
@@ -111,7 +102,7 @@ export const FOLLOWING: FollowingData = {
           points: 21,
           ...WEEK2_GEN_BRO,
           bigCaptain: true,
-          players: [{ name: "Ruler", points: 21, captain: { before: 14 } }],
+          players: [played("Ruler", 21, { before: 14 })],
           ended: WEEK2_ENDED,
         },
         {
@@ -120,7 +111,7 @@ export const FOLLOWING: FollowingData = {
           manager: MINJI,
           points: 21,
           ...WEEK2_GEN_BRO,
-          players: [{ name: "Chovy", points: 21 }],
+          players: [played("Chovy", 21)],
           ended: WEEK2_ENDED,
         },
       ],

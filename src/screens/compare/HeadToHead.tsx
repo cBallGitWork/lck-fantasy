@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx, money, Modal, oneDecimal, pct, perGame, Placeholder, placeOf, PriceMove, signed, Tag } from "../../parts";
+import { cx, money, Modal, oneDecimal, pct, perGame, Placeholder, placeOf, PriceMove, signed, Tag, TeamCode } from "../../parts";
 import { ROLE_NAME } from "../../rift";
 import { better, type Side } from "./rules";
 import type { ComparePlayer, NextSeries, PastSeries } from "./fixtures";
@@ -16,7 +16,7 @@ function Face({ player, right, onChange }: { player: ComparePlayer; right?: bool
       <div>
         <span className="compare__tag">
           <Tag>
-            {ROLE_NAME[player.role]} · {player.team}
+            {ROLE_NAME[player.role]} · <TeamCode team={player.team} />
           </Tag>
         </span>
         <h2 className="compare__name">

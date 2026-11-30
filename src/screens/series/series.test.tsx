@@ -57,6 +57,15 @@ describe("final, 2–0 (1440.png)", () => {
     expect(words).not.toContain("Watch");
   });
 
+  test("has one h1, the series, for a reader (plate.md, Accessibility; UI-811)", () => {
+    expect(out.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(out).toContain('<h1 class="unseen">T1 v DK</h1>');
+  });
+
+  test("draws each team's crest in the scorebug (spec/13-korean-touches.md:29; UI-167)", () => {
+    expectInOrder(out, ['class="series__bug"', 'alt="T1 crest"', "series__bug-score", 'alt="DK crest"']);
+  });
+
   test("sets You beside Average at the line's right, with no worked difference (spec/12, Series page)", () => {
     // You: Faker 10, kkOma 8 and Siwoo 4, the dotted totals on the page, as 1440-stats.png.
     expect(metaLine(out)).toMatch(/10:30amYou 22 · Average 14$/);

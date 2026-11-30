@@ -73,8 +73,18 @@ describe("Rules: every rule in groups that open and close", () => {
     const out = await htmlAt(pathTo(helpGo(PRICES_RULE)));
     expect(out).toContain('data-screen="help"');
     expect(openRule(out)).toEqual([PRICES_RULE]);
-    expectInOrder(plain(out), ["Player prices", "Prices change once a week, at the deadline.", "Say Faker", "from ₩15.0m to ₩15.5m", "Price changes ›"]);
+    expectInOrder(plain(out), ["Player prices", "Prices change once a week, at the deadline.", "Price changes ›"]);
     expect(out).toContain(`href="${PATHS.priceChanges}"`);
+  });
+
+  test("prices move one ₩0.2m step, transfers read before form, and the example moves one step (spec/02-prices-and-budget.md:85-86; UI-401)", () => {
+    const out = plain(page(PRICES_RULE));
+    expectInOrder(out, ["Each change is ₩0.2m, up or down.", "buy a player", "If not, scoring well", "Say lots of people bought Faker", "went up ₩0.2m, from ₩15.0m to ₩15.2m"]);
+    expect(out).not.toContain("₩0.5m");
+  });
+
+  test("transfers are unlimited in every knockout stage, Road to MSI as well as the playoffs (spec/03-transfers.md:81; UI-402)", () => {
+    expect(plain(page("transfers"))).toContain("Playoffs and Road to MSIUnlimited, never cost points");
   });
 
   test("the Captain rule shows C and works ×1.5 rounding towards zero", () => {

@@ -1,13 +1,16 @@
 // Help's Rules, every word of them: each rule, in groups, each item opening and closing, as FPL's
 // Rules (spec/12, Help).
 import { captained, HIT_POINTS, TEAM_CAP } from "../../../fixtures/week3";
-import { MINUS, plural, signed } from "../../../parts";
+import { formatWon, MINUS, plural, signed } from "../../../parts";
 import { PRICES_RULE } from "../../../paths";
-import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, SQUAD_SIZE, STARTERS } from "../facts";
+import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, PRICE_STEP, SQUAD_SIZE, STARTERS } from "../facts";
 import { CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, type Item } from "../words";
 
 /** A Captain's minus score, shown rounding towards zero. */
 const MINUS_EXAMPLE = -3;
+
+/** Faker's price before the price rule's example moves it, in won. */
+const EXAMPLE_PRICE = 15_000_000;
 
 /** The rule the guide's Full scoring table › opens. */
 export const SCORING_RULE = "scoring";
@@ -92,7 +95,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
               ["Its second week", plural(FREE_AFTER_UNLIMITED, "free transfer")],
               ["Every week after", `${plural(FREE_PER_WEEK, "free transfer")}; unused ones carry over, up to ${BANK_CAP}`],
               ["Each extra transfer", `${MINUS}${HIT_POINTS} points off that week's score`],
-              ["Playoffs", "Unlimited, never cost points"],
+              ["Playoffs and Road to MSI", "Unlimited, never cost points"],
             ],
           },
           { list: ["You can swap a player for one in another position, as long as you still have one in every position. A coach can only be swapped for another coach."] },
@@ -123,13 +126,14 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
           {
             list: [
               "Every player and coach has a price. Prices change once a week, at the deadline.",
-              "Scoring well lately is what mostly pushes a price up, and scoring badly pulls it down.",
-              "If lots of people playing Flol buy a player, his price goes up a little; if lots sell, it goes down a little.",
+              `Each change is ${formatWon(PRICE_STEP)}, up or down.`,
+              "If lots of people playing Flol buy a player, his price goes up; if lots sell, it goes down. This comes first.",
+              "If not, scoring well lately pushes a price up, and scoring badly pulls it down.",
               "A player hardly anyone picks slowly gets cheaper. No price drops below a set minimum.",
               "When you sell a player, you get his full current price.",
             ],
           },
-          { ex: "Say Faker, T1's star Mid, scored 22 in Week 2, more than any other Mid, and lots of people bought him. At the Week 3 deadline his price went up ₩0.5m, from ₩15.0m to ₩15.5m." },
+          { ex: `Say lots of people bought Faker, T1's star Mid, in Week 2. At the Week 3 deadline his price went up ${formatWon(PRICE_STEP)}, from ${formatWon(EXAMPLE_PRICE)} to ${formatWon(EXAMPLE_PRICE + PRICE_STEP)}.` },
           { link: "priceChanges" },
         ],
       },

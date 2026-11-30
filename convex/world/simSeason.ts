@@ -8,8 +8,11 @@ import { internalMutation } from "../_generated/server";
 import type { OeGame, OeRow } from "../feeds/oraclesElixir";
 import { LCK_2027, storeSeason, type SeasonFile } from "./season";
 import { split, stage } from "./seasonSettings";
+import { splitPrices, type SimIds } from "./simPrices";
+import { codesByOeId } from "./teams";
 import plan from "../../data/lck/2026/sim-plan.json";
 import season2026 from "../../data/lck/2026/season-2026.json";
+import lckPlayers from "../../data/lck/players.json";
 
 export const simPlan = v.object({
   note: v.optional(v.string()),
@@ -49,9 +52,10 @@ export function simRows(plan: SimPlan, rows: readonly OeRow[]): OeRow[] {
 }
 
 /** The sim's season file: 2027's competition and settings with the plan's live settings, its stages,
- *  and a gameweek for each week a game of a stage starts in, in `zone`'s calendar. No prices yet:
- *  first prices come with the price formula's build (#23). */
-export function simSeasonFile(plan: SimPlan, games: readonly OeGame[], base: SeasonFile = LCK_2027): SeasonFile {
+ *  a gameweek for each week a game of a stage starts in, in `zone`'s calendar, and each split's first
+ *  prices from its first gameweek: Split 1's on `lastYear` alone, each later split's on the split
+ *  before it and `lastYear` (Craig, 30 Nov 2026). */
+export function simSeasonFile(plan: SimPlan, games: readonly OeGame[], lastYear: readonly OeGame[], base: SeasonFile = LCK_2027): SeasonFile {
   const zone = base.competition.timeZone;
   const weeks = new Map<number, { stage: SimPlan["stages"][number]; firstStart: number }>();
   for (const game of games) {
@@ -71,17 +75,29 @@ export function simSeasonFile(plan: SimPlan, games: readonly OeGame[], base: Sea
       state: "toCome" as const,
       stage: s.name,
     }));
+  const settings = { ...base.settings, live: { ...base.settings.live, ...plan.live } };
+  const ids = simIds(plan.league);
+  const gamesOf = (splitNumber: number) => games.filter((g) => stageOf(plan, g.teams[0].raw)?.split === splitNumber);
+  const prices = plan.splits.map(({ number }, i) => ({
+    fromGameweek: gameweeks.find((gw) => gw.split === number)!.number,
+    picks: splitPrices(gamesOf(number), i === 0 ? [lastYear] : [gamesOf(plan.splits[i - 1]!.number), lastYear], ids, settings),
+  }));
   return {
     note: `The LCK's 2026 as the sim plays it, made from data/lck/2026's sim-plan.json and Oracle's Elixir's rows by convex/world/simSeason.ts: change the plan, not this file.`,
     madeUp: false,
     competition: base.competition,
     year: plan.year,
     splits: plan.splits,
-    settings: { ...base.settings, live: { ...base.settings.live, ...plan.live } },
+    settings,
     stages: plan.stages.map(({ name, split, teamCap, budget, unlimitedTransfers }) => ({ name, split, teamCap, budget, unlimitedTransfers })),
     gameweeks,
-    prices: [],
+    prices,
   };
+}
+
+/** The league's ids across years, from data/lck's teams.json and players.json. */
+export function simIds(league: string): SimIds {
+  return { teams: codesByOeId(league), players: new Map(lckPlayers.players.flatMap((p) => p.pastOeIds.map((past) => [past, p.oeId] as const))) };
 }
 
 /** The Monday that starts `instant`'s week in `zone`, as that date's UTC midnight: a week's key. */

@@ -12,5 +12,6 @@ yet, so the sim scores from Oracle's Elixir alone: solo kills and steals are 0.
 - `sim-plan.json`: the sim's stages (Rounds 1-2 and Road to MSI in Split 1, Legend and Rise and the playoffs in
   Split 2; the Cup left out), each with its settings and the file's split and playoffs columns it reads from, the
   deadline's 15 minutes and the replay's pace.
-- `season-2026.json`: the season the plan and the rows make, one gameweek per LCK week. Made by
+- `season-2026.json`: the season the plan and the rows make, one gameweek per LCK week, and each split's first
+  prices from the formula: Split 1's on 2025's rows (`data/lck/2025/`), Split 2's on 2026's Split 1 and 2025. Made by
   `convex/world/simSeason.ts`, checked by its test: change the plan, then `npx vitest run convex/world/simSeason.test.ts -u`.

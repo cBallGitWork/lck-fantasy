@@ -13,15 +13,15 @@ import { firstPrices, nextPrices, type FirstPriceInput } from "../convex/squads/
 import { PLAYER_ROLES, type Role } from "../convex/squads/squad";
 import { teamGameStats } from "../convex/stats/gameStats";
 import { groupSeries } from "../convex/world/series";
-import { WON_PER_M } from "../src/parts/text/money";
-import { sum } from "../src/parts/util/sum";
+import { WON_PER_M } from "../shared/money";
+import { sum } from "../shared/sum";
+import { MS_PER_WEEK } from "../shared/time";
 
 const S = PRICE_SETTINGS;
 const m = (x: number) => x * WON_PER_M;
 const BUDGET = m(100);
 /** spec/02, The formula, 8: Craig's hand prices for the backtest. */
 const BY_HAND: Record<string, number> = { Chovy: m(23), Faker: m(15) };
-const MS_PER_WEEK = 7 * 86_400_000;
 
 interface Pick { key: string; name: string; role: Role; teamId: string }
 interface SeriesScore { key: string; endedAt: number; points: number }

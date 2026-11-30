@@ -5,6 +5,7 @@ import type { PlayerGameStats, TeamGameStats } from "../scoring/game";
 import { v, type Infer } from "convex/values";
 import { PLAYER_ROLES, type PlayerRole } from "../squads/squad";
 import { literals } from "../world/seasonSettings";
+import { MS_PER_MINUTE } from "../../shared/time";
 
 /** What went wrong reading the feed, as text for its row and the admin's alert. */
 export const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -48,7 +49,6 @@ export const FEED_ROLES: Record<string, PlayerRole> = { top: "top", jungle: "jun
 const PLAYERS_PER_TEAM = 5;
 export const ELDER = "elder";
 export const FINISHED = "finished";
-const MS_PER_MINUTE = 60_000;
 /** LoL's own multikill timers: each kill within 10 s of the last, a penta within 30 s of the quadra. */
 const MULTIKILL_GAP_MS = 10_000;
 const PENTA_GAP_MS = 30_000;

@@ -6,7 +6,7 @@ import type { SeriesRules } from "../../../convex/scoring/series";
 import type { TierCutoff, TierName } from "../../../convex/leagues/tiers";
 import { PLAYER_ROLES, type PlayerRole } from "../../../convex/squads/squad";
 import { formatWon, momentIn } from "../../parts";
-import { SEASON_DATA as season } from "../../region";
+import { SEASON_DATA as season } from "../../../shared/region";
 import { SQUAD_SIZE } from "../../rift";
 
 export { SQUAD_SIZE };

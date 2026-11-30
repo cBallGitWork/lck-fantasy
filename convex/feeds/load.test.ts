@@ -5,10 +5,11 @@ import schema from "../schema";
 import { modules } from "../test.setup";
 import { groupSeries, seriesState } from "../world/series";
 import { OE_2025_BRION_DRX } from "../scoring/scoring.fixture";
-import { HOUR_MS, SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
+import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { BRION, DRX, gameOnePlayer, OE_FIXTURE_GAMES, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1, OE_SERIES_GAMES, playerIn } from "./fixtures/oe.fixture";
 import { leaguepediaPage } from "./fixtures/leaguepedia.fixture";
 import { leaguepediaGameKey } from "./leaguepedia";
+import { MS_PER_HOUR } from "../../shared/time";
 
 const GAME_IDS = OE_FIXTURE_GAMES.map((g) => g.gameId);
 const [, GAME_2, GAME_3] = OE_FIXTURE_GAMES;
@@ -118,7 +119,7 @@ describe("loadLeaguepedia", () => {
     for (const id of GAME_IDS.slice(0, 2)) await loadPage(t, id);
     const before = (await snapshot(t)).series[0]!;
     expect(before).toMatchObject({ settledStatsIn: false, waiting: [`${GAME_IDS[2]}: no Leaguepedia page "${leaguepediaGameKey(GAME_IDS[2]!)}"`] });
-    expect(seriesState(before.endedAt, before.settledStatsIn, before.endedAt + 10 * HOUR_MS, SPEC_FINAL_AFTER_MS)).toBe("provisional");
+    expect(seriesState(before.endedAt, before.settledStatsIn, before.endedAt + 10 * MS_PER_HOUR, SPEC_FINAL_AFTER_MS)).toBe("provisional");
     await loadPage(t, GAME_IDS[2]!);
     const after = (await snapshot(t)).series[0]!;
     expect(after).toMatchObject({ settledStatsIn: true, waiting: [] });

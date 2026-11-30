@@ -1,21 +1,20 @@
 import { convexTest } from "convex-test";
 import { ConvexError } from "convex/values";
 import { describe, expect, test } from "vitest";
-import { WON_PER_M } from "../../src/parts/text/money";
+import { WON_PER_M } from "../../shared/money";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
 import { modules } from "../test.setup";
-import { HOUR_MS } from "../world/world.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import type { Pick, Squad } from "./squad";
 import { storedWeek, weekTransfers } from "./storedWeek";
 import type { WeekRefusal } from "./weekStore";
+import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 
 const week = internal.squads.weekStore;
 const LCK = { competition: "LCK", year: 2027 };
 const ACCOUNT = "google|craig";
-const DAY = 24 * HOUR_MS;
 const at = (ms: number) => new Date(ms).toISOString();
 const player = (id: string, teamId: string, role: Pick["role"]): Pick => ({ id, teamId, role });
 const m = (won: number) => won * WON_PER_M;
@@ -50,7 +49,7 @@ function season(splits = [1, 1, 1]): SeasonFile {
   return {
     ...LCK_2027,
     splits: [{ number: 1, name: "Split 1" }, { number: 2, name: "Split 2" }],
-    gameweeks: splits.map((split, i) => ({ number: i + 1, split, deadline: at(Date.now() + DAY + i * 7 * DAY), state: "toCome" as const })),
+    gameweeks: splits.map((split, i) => ({ number: i + 1, split, deadline: at(Date.now() + MS_PER_DAY + i * 7 * MS_PER_DAY), state: "toCome" as const })),
   };
 }
 
@@ -84,7 +83,7 @@ async function world(data = season()) {
     pass: (number: number) =>
       t.run(async (ctx) => {
         for (const row of await ctx.db.query("gameweeks").collect()) {
-          if (row.number <= number) await ctx.db.patch(row._id, { deadline: Date.now() - HOUR_MS * (1 + number - row.number) });
+          if (row.number <= number) await ctx.db.patch(row._id, { deadline: Date.now() - MS_PER_HOUR * (1 + number - row.number) });
         }
       }),
   };
@@ -201,12 +200,12 @@ describe("transfers (spec/03)", () => {
     const { t, confirm, pass } = await world(season([1, 2, 2]));
     await pass(1);
     // Gameweek 2 opens Split 2, 20 days off: its window opens 14 days before, in 6 days.
-    const deadline = Date.now() + 20 * DAY;
+    const deadline = Date.now() + 20 * MS_PER_DAY;
     await t.run(async (ctx) => {
       const gameweek = (await ctx.db.query("gameweeks").collect()).find((row) => row.number === 2)!;
       await ctx.db.patch(gameweek._id, { deadline });
     });
-    expect(await refusal(confirm(2, [clozer, scout]))).toEqual({ rule: "transfersLocked", opensAt: deadline - 14 * DAY });
+    expect(await refusal(confirm(2, [clozer, scout]))).toEqual({ rule: "transfersLocked", opensAt: deadline - 14 * MS_PER_DAY });
   });
 });
 

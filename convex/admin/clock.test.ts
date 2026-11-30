@@ -2,13 +2,14 @@ import { convexTest } from "convex-test";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
-import { HOUR_MS, SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
+import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import { seriesState } from "../world/series";
 import schema from "../schema";
 import { firstScoringGameweek } from "../signIn/signUp";
 import { modules } from "../test.setup";
 import { nextMidnight, now as clockNow, playNextDay, playRest, SIM_SETTING } from "./clock";
+import { MS_PER_HOUR } from "../../shared/time";
 
 const clock = internal.admin.clock;
 const LCK = "LCK";
@@ -55,13 +56,13 @@ async function sim() {
         gameNumber: 1,
         startedAt,
         patch: "27.1",
-        lengthSeconds: HOUR_MS / 1000,
+        lengthSeconds: MS_PER_HOUR / 1000,
         complete: true,
         winner: teams[0]!,
         blue: line(teams[0]!, true),
         red: line(teams[1]!, false),
       });
-      ids.push(await ctx.db.insert("series", { firstGame: game, teams, score: [1, 0], endedAt: startedAt + HOUR_MS, settledStatsIn: true, waiting: [] }));
+      ids.push(await ctx.db.insert("series", { firstGame: game, teams, score: [1, 0], endedAt: startedAt + MS_PER_HOUR, settledStatsIn: true, waiting: [] }));
     }
     return ids;
   });

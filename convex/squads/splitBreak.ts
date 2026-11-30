@@ -1,7 +1,7 @@
 // Between the splits (spec/03-transfers.md): each split has fresh prices, so every squad is
 // repriced and its bank reset, and a squad still over the budget or the cap at Split 2's first
 // deadline is fixed by Flol, at no points cost.
-import { sum } from "../../src/parts/util/sum";
+import { sum } from "../../shared/sum";
 import { priceOf, requirePrice, type Prices } from "./budget";
 import { allPicks, pickKey, pickKeysOf, picksPerTeam, type Pick, type Squad } from "./squad";
 

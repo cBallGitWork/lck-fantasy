@@ -4,12 +4,11 @@ import { internal } from "../_generated/api";
 import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import schema from "../schema";
 import { modules } from "../test.setup";
-import { HOUR_MS } from "../world/world.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import lckTeams from "../../data/lck/teams.json";
+import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 
 const store = internal.gameweeks.pointsStore;
-const DAY_MS = 24 * HOUR_MS;
 
 /** DRX's 2025 team stands in for Kiwoom DRX, KRX, whose Oracle's Elixir id is 2026's. */
 const KRX_OE_ID = lckTeams.teams.find((team) => team.code === "KRX")!.oeId;
@@ -53,7 +52,7 @@ async function world() {
     const drx = (await ctx.db.query("teams").withIndex("by_oeId", (q) => q.eq("oeId", DRX)).unique())!;
     await ctx.db.patch(drx._id, { oeId: KRX_OE_ID });
     const t1 = await ctx.db.insert("teams", { name: "T1", oeId: lckTeams.teams.find((team) => team.code === "T1")!.oeId });
-    for (const [number, deadline] of [[1, OE_GAME_1.startedAt - HOUR_MS], [2, OE_GAME_1.startedAt + DAY_MS]]) {
+    for (const [number, deadline] of [[1, OE_GAME_1.startedAt - MS_PER_HOUR], [2, OE_GAME_1.startedAt + MS_PER_DAY]]) {
       const row = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", number!)).unique())!;
       await ctx.db.patch(row._id, { deadline: deadline! });
     }
@@ -130,8 +129,8 @@ describe("a series' points from stored games (#503)", () => {
 async function reloaded(t: Awaited<ReturnType<typeof world>>["t"], change: (settings: SeasonFile["settings"]) => void) {
   const data = structuredClone(LCK_2027);
   change(data.settings);
-  data.gameweeks[0]!.deadline = new Date(OE_GAME_1.startedAt - HOUR_MS).toISOString();
-  data.gameweeks[1]!.deadline = new Date(OE_GAME_1.startedAt + DAY_MS).toISOString();
+  data.gameweeks[0]!.deadline = new Date(OE_GAME_1.startedAt - MS_PER_HOUR).toISOString();
+  data.gameweeks[1]!.deadline = new Date(OE_GAME_1.startedAt + MS_PER_DAY).toISOString();
   await t.mutation(internal.world.season.loadSeason, { data });
 }
 

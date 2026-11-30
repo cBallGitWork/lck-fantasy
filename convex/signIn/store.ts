@@ -2,7 +2,7 @@
 // picks, at that moment's prices, and enters it into Overall, its country's and its team's leagues
 // (spec/08). Internal until Convex Auth is wired: the signed-in account is passed in.
 import { ConvexError, v } from "convex/values";
-import { sum } from "../../src/parts/util/sum";
+import { sum } from "../../shared/sum";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";

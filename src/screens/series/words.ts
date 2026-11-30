@@ -1,6 +1,6 @@
 // The Series page's words, named once. Every word a player reads on this screen lives here.
 
-import { REGION } from "../../region";
+import { REGION } from "../../../shared/region";
 
 export const WORDS = {
   /** The way back to the region's hub, above the scorebug: `‹ LCK`. */

@@ -1,6 +1,6 @@
 // Auto-fill (spec/09-onboarding.md, Picking as a guest): fill a guest's empty slots with a valid
 // squad under budget, as UCL Fantasy and FPL do, at random but spending close to the budget.
-import { sum } from "../../src/parts/util/sum";
+import { sum } from "../../shared/sum";
 import { priceOf, requirePrice, type Prices } from "../squads/budget";
 import {
   fitsSlot, pickKey, picksPerTeam, STARTER_SLOTS,

@@ -7,7 +7,7 @@ import { bankAfterTransfers, priceOf, requirePrice, type Prices, type Transfer }
 import { buffProblems, type Buff, type BuffGameweek, type BuffPlay } from "../squads/buffs";
 import type { Armband } from "../squads/carry";
 import { allPicks, pickKey, pickKeysOf, type Pick, type Squad, type SquadSettings } from "../squads/squad";
-import { sum } from "../../src/parts/util/sum";
+import { sum } from "../../shared/sum";
 
 /** Chases form; loyal to one team; the cheap stars, the most points for the money; close to random. */
 export const TEST_MANAGER_STYLES = ["form", "loyal", "cheapStars", "random"] as const;

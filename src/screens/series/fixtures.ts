@@ -7,7 +7,7 @@ import { ROSTERS, hangulOf } from "../../fixtures/rosters";
 import { seriesById } from "../../fixtures/series";
 import { recordOf } from "../../fixtures/standings";
 import { bestOf } from "../../parts";
-import { sum } from "../../parts/util/sum";
+import { sum } from "../../../shared/sum";
 import { ROLE_KEYS, type RoleKey } from "../../rift";
 import type { CoachCell, GameCell, NextSeries, PlayedSeries, PlayerLine, Roster, SeriesView, SeriesWhen } from "./types";
 

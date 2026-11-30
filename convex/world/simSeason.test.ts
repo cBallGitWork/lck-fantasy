@@ -9,10 +9,11 @@ import { oeGames, type OeRow } from "../feeds/oraclesElixir";
 import { LCK_2026_SIM, SIM_PLAN, simIds, simRows, simSeasonFile, stageOf } from "./simSeason";
 import { splitPrices } from "./simPrices";
 import lckTeams from "../../data/lck/teams.json";
+import { MS_PER_MINUTE } from "../../shared/time";
 
 const SIM_ROWS = simRows(SIM_PLAN, OE_2026_ROWS);
 const SIM_GAMES = oeGames(SIM_ROWS, SIM_PLAN.league);
-const DEADLINE_BEFORE_MS = 15 * 60_000;
+const DEADLINE_BEFORE_MS = 15 * MS_PER_MINUTE;
 const weeksOf = (stage: string) => LCK_2026_SIM.gameweeks.filter((gw) => gw.stage === stage).map((gw) => gw.number);
 
 describe("simSeasonFile", () => {

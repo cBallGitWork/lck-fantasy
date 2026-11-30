@@ -1,4 +1,4 @@
-import { WON_PER_M } from "../../src/parts/text/money";
+import { WON_PER_M } from "../../shared/money";
 import { describe, expect, test } from "vitest";
 import draftJson from "../../docs/research/truck-lines.json?raw";
 import { fillLine, linesThatFit, pickWeighted, scoreBand, type Receiver, type ReceiverWeek } from "./fit";

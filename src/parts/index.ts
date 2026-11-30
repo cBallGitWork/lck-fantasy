@@ -58,7 +58,7 @@ export { focusPage, inertOutside, openerOf, returnTo, type InertNode, type Opene
 export { Placeholder } from "./frame/Placeholder";
 export { PlayerPhoto } from "./display/PlayerPhoto";
 export { chooseOnKey, selectable } from "./util/selectable";
-export { sum } from "./util/sum";
+export { sum } from "../../shared/sum";
 export { weekInPath, weekSteps } from "./util/weeks";
 export { SectionHead } from "./frame/SectionHead";
 export { SeriesList, type SeriesRow, type SeriesState } from "./display/SeriesList";

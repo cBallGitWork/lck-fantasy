@@ -1,8 +1,9 @@
 // The made-up Split 1's Weeks 1 to 4: their series and deadlines, Weeks 3 and 4 at the pictures' moments.
 
-import { SEASON_DATA as season, SEASON_FILE } from "../region";
+import { SEASON_DATA as season, SEASON_FILE } from "../../shared/region";
 import type { SeriesRow } from "../parts";
 import type { TeamCode } from "./competition";
+import { MS_PER_MINUTE } from "../../shared/time";
 
 /** A series as the pictures show it: a list's row, with its date, and while live its game and clock. */
 export type Series = SeriesRow & {
@@ -103,11 +104,9 @@ export interface Countdown {
   minutes: number;
 }
 
-const MINUTE_MS = 60_000;
-
 /** The countdown from `from` to `to`; a `to` before `from` is a broken fixture. */
 export function countdown(from: string, to: string): Countdown {
-  const minutes = Math.floor((Date.parse(to) - Date.parse(from)) / MINUTE_MS);
+  const minutes = Math.floor((Date.parse(to) - Date.parse(from)) / MS_PER_MINUTE);
   if (!(minutes >= 0)) throw new Error(`${to} is not after ${from}`);
   return { days: Math.floor(minutes / 1440), hours: Math.floor((minutes % 1440) / 60), minutes: minutes % 60 };
 }

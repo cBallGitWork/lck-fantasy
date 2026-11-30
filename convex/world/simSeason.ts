@@ -12,6 +12,7 @@ import { codesByOeId } from "./teams";
 import plan from "../../data/lck/2026/sim-plan.json";
 import season2026 from "../../data/lck/2026/season-2026.json";
 import lckPlayers from "../../data/lck/players.json";
+import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_MINUTE } from "../../shared/time";
 
 interface SimPlan {
   note?: string;
@@ -29,9 +30,6 @@ interface SimPlan {
 export const SIM_PLAN = plan as SimPlan;
 export const LCK_2026_SIM = season2026 as SeasonFile;
 
-const MS_PER_MINUTE = 60_000;
-const MS_PER_DAY = 86_400_000;
-const DAYS_PER_WEEK = 7;
 /** The day an LCK week starts on, as JavaScript counts weekdays (0 is Sunday). */
 const MONDAY = 1;
 

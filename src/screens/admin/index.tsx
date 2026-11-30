@@ -7,7 +7,7 @@ import type { AdminRefusal } from "../../../convex/admin/access";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { SimState } from "../../../convex/admin/sim";
 import { browserZone, Empty } from "../../parts";
-import { REGION } from "../../region";
+import { REGION } from "../../../shared/region";
 import { AdminFrame, AdminPage, PasswordForm, type Alert, type Press, type Read } from "./AdminPage";
 import { WORDS } from "./words";
 

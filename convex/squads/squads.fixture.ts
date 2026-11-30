@@ -73,7 +73,7 @@ export function byPick(entries: readonly (readonly [Pick, number])[]): Map<strin
   return new Map(entries.map(([pick, n]) => [pickKey(pick), n]));
 }
 
-export { seeded } from "../../src/parts/util/seeded";
+export { seeded } from "../../shared/seeded";
 
 /** The `pickKey`s of everyone in the squad who played, all but `sitOut`. */
 export function playedExcept(squad: Squad, ...sitOut: Pick[]): Set<string> {

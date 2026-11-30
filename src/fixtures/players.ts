@@ -2,7 +2,7 @@
 // page's price, owned %, season points and form for them, at Week 4's Tuesday, Weeks 1 to 3 final.
 // Every name and number is an example.
 
-import { SEASON_DATA as season, SEASON_FILE } from "../region";
+import { SEASON_DATA as season, SEASON_FILE } from "../../shared/region";
 import { WON_PER_M } from "../parts/text/money";
 import type { PersonRole } from "../rift";
 import type { TeamCode } from "./competition";

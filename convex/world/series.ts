@@ -1,5 +1,6 @@
 // Series from games, and when a series turns final (spec/11, Final). Oracle's Elixir has no series
 // id, so a series is a pair of teams' games from game 1 on.
+import { MS_PER_SECOND } from "../../shared/time";
 
 export interface SeriesGame {
   gameId: string;
@@ -18,8 +19,6 @@ export interface Series<G extends SeriesGame> {
   /** When the last game ended, in ms since the epoch. */
   endedAt: number;
 }
-
-const MS_PER_SECOND = 1000;
 
 /** The same two teams, either way round: a series is a pair's games. */
 export function pairKey(teamIds: readonly [string, string]): string {

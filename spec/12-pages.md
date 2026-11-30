@@ -32,6 +32,14 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
       Killer tie to the higher.
     - They show while series are in play, under the Not final tag, as the rest of Points.
   - The Captain's games show your Captain's points beside the average Captain's.
+  - The week's Average and the average Captain's (Craig, 30 Nov 2026):
+    - The Average is over every team that scores that week, as the Series line's: a manager whose
+      first scoring week is later is left out, and one whose players all sat out counts as 0.
+    - It is taken after hits. Example: a manager scores 60 and takes a −4 hit, so 56 goes in.
+    - It rounds down, as the Series line's: 61.7 shows as 61.
+    - The average Captain's is after the ×1.5, over every scoring manager's Captain, one with no
+      game counted as 0, rounded down. Example: Captains on 25, 19 and 0 average 14. Under Double
+      Captain only the first Captain counts.
   - A player's breakdown shows his total alone; only the Captain's has the average Captain's under it,
     as FPL (Craig, 17 Nov 2026).
   - On a desk the breakdown sits under the Rift, a series a column, not over the page; before any

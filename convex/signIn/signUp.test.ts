@@ -1,6 +1,6 @@
 import { WON_PER_M } from "../../src/parts/text/money";
 import { describe, expect, test } from "vitest";
-import { bdd, byPick, chovy, keria, ktCoach, REGULAR_SETTINGS, ruler, validSquad, zeus } from "../squads/fixtures";
+import { bdd, byPick, chovy, keria, ktCoach, REGULAR_SETTINGS, ruler, validSquad, zeus } from "../squads/squads.fixture";
 import { allPicks, pickKey } from "../squads/squad";
 import { firstCaptain, firstScoringGameweek, overBudgetBy, signUpProblems } from "./signUp";
 

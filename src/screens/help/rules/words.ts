@@ -1,9 +1,10 @@
-// Help's Rules: every rule, in groups, each item opening and closing, as FPL's Rules (spec/12, Help).
-import { captained, HIT_POINTS, TEAM_CAP } from "../../fixtures/competition";
-import { MINUS, plural, signed } from "../../parts";
-import { PRICES_RULE } from "../../paths";
-import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, SQUAD_SIZE, STARTERS } from "./facts";
-import { CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, type Item } from "./words";
+// Help's Rules, every word of them: each rule, in groups, each item opening and closing, as FPL's
+// Rules (spec/12, Help).
+import { captained, HIT_POINTS, TEAM_CAP } from "../../../fixtures/week3";
+import { MINUS, plural, signed } from "../../../parts";
+import { PRICES_RULE } from "../../../paths";
+import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, SQUAD_SIZE, STARTERS } from "../facts";
+import { CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, type Item } from "../words";
 
 /** A Captain's minus score, shown rounding towards zero. */
 const MINUS_EXAMPLE = -3;

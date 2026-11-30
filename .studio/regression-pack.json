@@ -1,0 +1,14 @@
+{
+  "pack": "qa/regression-pack.csv",
+  "areas": {
+    "SQ": "Squad, Pick Team, Captain, buffs, auto-subs",
+    "TR": "Transfers, prices, budget",
+    "SC": "Scoring, live points, gameweeks, deadlines",
+    "LG": "Leagues, tiers, regions",
+    "AC": "Sign-in, onboarding, beta, following, profile, settings",
+    "UI": "Every other screen and route, Korean touches",
+    "DA": "Data feeds, the sim, admin and jobs",
+    "SM": "Smoke: the staging site end to end"
+  },
+  "spec": ["SPEC.md", "spec"]
+}

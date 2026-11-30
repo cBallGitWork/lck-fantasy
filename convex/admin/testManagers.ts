@@ -34,7 +34,7 @@ export interface TestManagerHabits {
 }
 
 /** What he holds going into the week: no squad before his first deadline. */
-export interface TestManagerEntry {
+interface TestManagerEntry {
   squad: Squad | null;
   /** Money in the bank, in won. */
   bank: number;
@@ -62,7 +62,7 @@ export interface FirstSquadWeek {
 }
 
 /** The week's data: the stage's settings, the picks on offer, their prices and form, its buffs. */
-export interface TestManagerWeek extends FirstSquadWeek {
+interface TestManagerWeek extends FirstSquadWeek {
   gameweek: TestManagerGameweek;
   buffs: readonly Buff[];
 }

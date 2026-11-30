@@ -4,7 +4,7 @@ import type { ListedAlert } from "../../../convex/admin/alerts";
 import type { RoleSpread } from "../../../convex/admin/priceSpread";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { Played, SimState } from "../../../convex/admin/sim";
-import { Empty, ErrorState, Field, formatWon, Loading, momentIn, NONE, PageFrame, PageHead, TabPanel, Tabs } from "../../parts";
+import { DOT, Empty, ErrorState, Field, formatWon, Loading, momentIn, NONE, PageFrame, PageHead, Table, TabPanel, Tabs } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { TABS, WORDS, type AdminTab } from "./words";
 import "./admin.css";
@@ -106,36 +106,42 @@ function Alerts({ alerts, onClose, zone }: { alerts: Read<Alert[]>; onClose: (id
   return (
     <>
       {closeFailed && <Failed error={closeFailed} />}
-      <table className="admin__alerts">
-        <tbody>
-          {alerts.map((alert) => (
-            <tr key={alert.id}>
-              <td className="num quiet">{simMoment(alert.at, zone)}</td>
-              <td>{WORDS.kind[alert.kind]}</td>
-              <td>
+      <Table
+        own="admin__alerts"
+        rows={alerts}
+        rowKey={(alert) => alert.id}
+        columns={[
+          { key: "at", className: "num quiet", cell: (alert) => simMoment(alert.at, zone) },
+          { key: "kind", cell: (alert) => WORDS.kind[alert.kind] },
+          {
+            key: "message",
+            cell: (alert) => (
+              <>
                 {alert.message}
-                {alert.names.length > 0 && <div className="quiet">{alert.names.join(" · ")}</div>}
-              </td>
-              <td>
-                {alert.open ? (
-                  <button type="button" className="admin__press" onClick={() => close(alert.id)}>
-                    {WORDS.close}
-                  </button>
-                ) : (
-                  <span className="quiet">{WORDS.closedAlert}</span>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                {alert.names.length > 0 && <div className="quiet">{alert.names.join(DOT)}</div>}
+              </>
+            ),
+          },
+          {
+            key: "close",
+            cell: (alert) =>
+              alert.open ? (
+                <button type="button" className="admin__press" onClick={() => close(alert.id)}>
+                  {WORDS.close}
+                </button>
+              ) : (
+                <span className="quiet">{WORDS.closedAlert}</span>
+              ),
+          },
+        ]}
+      />
     </>
   );
 }
 
 const priced = (p: { name: string; won: number }) => WORDS.priced(p.name, formatWon(p.won));
 const ends = (side: RoleSpread["start"]) => (side === null ? NONE : `${priced(side.dearest)}, ${priced(side.cheapest)}`);
-const movers = (list: { name: string; won: number }[]) => (list.length === 0 ? WORDS.none : list.map(priced).join(" · "));
+const movers = (list: { name: string; won: number }[]) => (list.length === 0 ? WORDS.none : list.map(priced).join(DOT));
 
 /** The end-of-season report (#401): open alerts by kind, the mismatches, and the prices. */
 function Report({ report }: { report: Read<SeasonReport> }) {
@@ -146,34 +152,33 @@ function Report({ report }: { report: Read<SeasonReport> }) {
     <section className="admin__report">
       <h2>{report.season ?? WORDS.noSeason}</h2>
       <p>
-        {WORDS.openAlerts}: {ALERT_KINDS.map((kind) => `${WORDS.kind[kind]} ${openAlerts[kind]}`).join(" · ")}
+        {WORDS.openAlerts}: {ALERT_KINDS.map((kind) => `${WORDS.kind[kind]} ${openAlerts[kind]}`).join(DOT)}
       </p>
       <p>
         {WORDS.mismatches}: <b className="num">{mismatches}</b> <span className="quiet">({WORDS.mismatchesNote})</span>
       </p>
       <h3>{WORDS.prices}</h3>
-      <table className="admin__alerts">
-        <thead>
-          <tr>
-            <th>{WORDS.role}</th>
-            <th>
-              {WORDS.start} <span className="quiet">({WORDS.dearestCheapest})</span>
-            </th>
-            <th>{WORDS.end}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {prices.roles.map((role) => (
-            <tr key={role.role}>
-              <td>{role.role}</td>
-              <td className="num">{ends(role.start)}</td>
-              <td className="num">{ends(role.end)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <Table
+        own="admin__alerts"
+        rows={prices.roles}
+        rowKey={(role) => role.role}
+        columns={[
+          { key: "role", head: WORDS.role, cell: (role) => role.role },
+          {
+            key: "start",
+            head: (
+              <>
+                {WORDS.start} <span className="quiet">({WORDS.dearestCheapest})</span>
+              </>
+            ),
+            className: "num",
+            cell: (role) => ends(role.start),
+          },
+          { key: "end", head: WORDS.end, className: "num", cell: (role) => ends(role.end) },
+        ]}
+      />
       <p>
-        {WORDS.weeks}: {prices.weeks.length === 0 ? WORDS.none : prices.weeks.map((w) => WORDS.week(w.gameweek, w.rises, w.falls)).join(" · ")}
+        {WORDS.weeks}: {prices.weeks.length === 0 ? WORDS.none : prices.weeks.map((w) => WORDS.week(w.gameweek, w.rises, w.falls)).join(DOT)}
       </p>
       <p>
         {WORDS.risers}: {movers(prices.risers)}

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { SPEC_SERIES_RULES } from "./fixtures";
+import { SPEC_SERIES_RULES } from "./scoring.fixture";
 import { coachSeriesPoints, playerSeriesPoints } from "./series";
 
 describe("playerSeriesPoints", () => {

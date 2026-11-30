@@ -15,6 +15,10 @@ const ALLOWED: readonly { phrase: string; why: string }[] = [
   { phrase: "Bench Boost", why: "a buff's own name (spec/06); boost is banned as a word for buff" },
   { phrase: "leagues", why: "leagues are real (spec/08); league is banned only as a name for a tier" },
   { phrase: "league", why: "the same" },
+  { phrase: "Legend", why: "Overall's Split 2 group, named as the LCK's (spec/08, Legend and Rise); legend is banned as a word for hover" },
+  { phrase: "you set", why: "set as a verb: the bench order you set; set is banned only as a name for a game" },
+  { phrase: "a set minimum", why: "the same, as an adjective" },
+  { phrase: "carry over", why: "unused free transfers banking (spec/03, Help's words for it); carry is banned only as a name for the Captain" },
   { phrase: "Truck hire", why: "the made-up sponsor's credit (spec/14: Craig, \"we can add truck hire as a sponsor\"); truck is banned as a name for a cheer or jeer" },
 ];
 

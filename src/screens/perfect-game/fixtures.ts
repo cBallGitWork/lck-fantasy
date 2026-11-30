@@ -17,8 +17,9 @@ import {
   winnerOf,
   type PerfectPick,
 } from "../../fixtures/week3";
+import { weekLine } from "../../parts";
 import type { PerfectGameData, PerfectPlayer, PlayerSeries } from "./types";
-import { weekLine, weekSeries } from "./words";
+import { weekSeries } from "./words";
 
 /** Whose games the picture draws, champion and win, from every page's games (src/fixtures/games.ts). */
 const DRAWN = new Set(["Faker"]);

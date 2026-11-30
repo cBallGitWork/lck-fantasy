@@ -2,8 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { PICK_TEAM_SQUAD } from "../fixtures/week3";
-import { CAPTAIN_MULTIPLIER } from "../fixtures/competition";
+import { CAPTAIN_MULTIPLIER, PICK_TEAM_SQUAD } from "../fixtures/week3";
 import { hovers, html, text } from "../testing/render";
 import { game } from "../theme/game";
 import { PLAN } from "./riftPlan";

@@ -40,10 +40,11 @@ describe("Settings, each tab as its picture draws it", () => {
       "Baron Steal FC",
       "Favourite team",
       ">T1<",
-      "Locked",
+      // spec/12, Settings: shown "Locked since your first gameweek", in the Glossary's week (case LG-007).
+      "Locked since your first week",
       "Country",
       ">United Kingdom<",
-      "Locked",
+      "Locked since your first week",
       ...SAVE_BAR,
       ...FOOT,
     ]);
@@ -87,7 +88,7 @@ describe("Settings, each tab as its picture draws it", () => {
     expect(text(<Settings firstTab="Emails" browserZone={BROWSER_ZONE} reminderHours={12} />)).toContain("12 hours before");
   });
 
-  test("Account: email and Sign out, what is public, Download my data, Delete account, and no save bar", () => {
+  test("Account: email and Sign out, what is public, Download my data, Delete account, then the save bar for another tab's change (spec/12: across all tabs)", () => {
     const out = text(<Settings firstTab="Account" {...PICTURE} />);
     expectInOrder(out, [
       "Email",
@@ -100,9 +101,15 @@ describe("Settings, each tab as its picture draws it", () => {
       "Your data",
       "Download my data",
       "Delete account",
+      ...SAVE_BAR,
       ...FOOT,
     ]);
-    expect(out).not.toContain("change:");
+    // An unsaved team name shows on Account too (case AC-158).
+    expect(text(<Settings firstTab="Account" draft={{ ...SAVED, teamName: "Gank Squad" }} browserZone={BROWSER_ZONE} />)).toContain("1 change: team name");
+  });
+
+  test("Account with nothing unsaved has no save bar", () => {
+    expect(text(<Settings firstTab="Account" browserZone={BROWSER_ZONE} />)).not.toContain("change:");
   });
 
   test("it opens with nothing unsaved: no save bar and no tab carries a dot", () => {

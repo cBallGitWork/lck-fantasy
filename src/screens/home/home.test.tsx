@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { CAPTAIN_MULTIPLIER } from "../../fixtures/competition";
+import { CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
 import { STREAMS } from "../../fixtures/streams";
 import { expectInOrder, hovers, html, press, text, trucksOutsideCredit } from "../../testing/render";
 import { FOLLOWING } from "../following/fixtures";
@@ -139,7 +139,7 @@ describe("nothing live (1440-idle.png)", () => {
   });
 
   test("marks your Most captained with the dot", () => {
-    expect(html(<Home data={HOME_IDLE} />)).toMatch(/T1<\/span> <b>Faker<\/b><span class="me-dot"/);
+    expect(html(<Home data={HOME_IDLE} />)).toMatch(/T1 <b>Faker<\/b><span class="me-dot"/);
   });
 
   test("shows the same star and flop to every manager, every one still tied", () => {

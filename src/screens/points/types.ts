@@ -67,7 +67,7 @@ export interface WeekPick {
   ownedPct: number;
 }
 
-export interface LeagueRank {
+interface LeagueRank {
   name: string;
   /** Overall's tier after its name (`Overall · Emerald I`). */
   tier?: Tier;

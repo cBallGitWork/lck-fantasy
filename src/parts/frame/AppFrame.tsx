@@ -1,5 +1,4 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { pageTitle } from "../../paths";
 import { focusPage, openerOf, type Opener } from "./pageFocus";
 
 /** Says a line through the page's one live region. Outside the app's frame (a part's test) it does nothing. */
@@ -32,7 +31,7 @@ export function LiveRegion({ line, n }: { line: string; n: number }) {
  * Round every route: the tab's title (`Pick Team · Flol`), focus moved on arriving at a page
  * (pageFocus.ts), and the live region every page announces through.
  */
-export function AppFrame({ routeId, path, children }: { routeId: string | undefined; path: string; children: ReactNode }) {
+export function AppFrame({ title, path, children }: { title: string; path: string; children: ReactNode }) {
   const [said, setSaid] = useState({ line: "", n: 0 });
   const announce = useCallback((line: string) => setSaid((s) => ({ line, n: s.n + 1 })), []);
   const opener = useRef<Opener | null>(null);
@@ -54,7 +53,7 @@ export function AppFrame({ routeId, path, children }: { routeId: string | undefi
   }, [path]);
   return (
     <AnnounceContext value={announce}>
-      <title>{pageTitle(routeId)}</title>
+      <title>{title}</title>
       {children}
       <LiveRegion {...said} />
     </AnnounceContext>

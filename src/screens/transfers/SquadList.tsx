@@ -1,10 +1,10 @@
 import { Fragment } from "react";
-import { cx, formatWon, oneDecimal, TeamBar } from "../../parts";
+import { cx, formatWon, oneDecimal, TeamCode, weekName } from "../../parts";
 import { ROLE_NAME, Shirt, type PersonRole } from "../../rift";
 import { firstClick } from "./firstClick";
 import type { SlotHolder } from "./lineup";
 import { weekAgainst, type Fixture } from "./plan";
-import { keyFor, weekHead, WORDS } from "./words";
+import { keyFor, WORDS } from "./words";
 import "./SquadList.css";
 
 /**
@@ -43,7 +43,7 @@ export function SquadList({
               {i === 0 ? (
                 <>
                   <th />
-                  <th className="transfers__num">{weekHead(lastWeek)}</th>
+                  <th className="transfers__num">{weekName(lastWeek)}</th>
                   <th className="transfers__num">{WORDS.price}</th>
                   <th className="transfers__num">{WORDS.form}</th>
                   <th className="transfers__num">{WORDS.total}</th>
@@ -70,8 +70,7 @@ export function SquadList({
                     </button>
                   </td>
                   <td className="transfers__team quiet">
-                    <TeamBar team={p.team} wide />
-                    {p.team}
+                    <TeamCode team={p.team} wide />
                   </td>
                   <td className="transfers__num num">{p.weekPoints}</td>
                   <td className="transfers__num num">{formatWon(p.priceWon)}</td>

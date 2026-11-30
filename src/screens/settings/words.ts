@@ -12,7 +12,8 @@ export const WORDS = {
   dirtyMark: " •",
   reset: "Reset",
   save: "Save",
-  locked: "Locked",
+  /** Favourite team's and country's tag once the first week starts: spec/12's "Locked since your first gameweek", in the Glossary's week. */
+  locked: "Locked since your first week",
   teamName: "Team name",
   banner: "Hangul banner",
   optional: "Optional",

@@ -22,7 +22,7 @@ export {
 export { Shirt } from "./Shirt";
 export { ofRift } from "./riftPlan";
 export { RIFT_SLOTS, type RiftPoint } from "./slots";
-export { MarkBadge, type Mark } from "./MarkBadge";
+export { DoubleCaptainOn, MarkBadge, type Mark } from "./MarkBadge";
 export { NewsFlag, Rift, Tile } from "./Tile";
 export { RIFT_VIEW, type BoardView } from "./views";
 export { benchPlace, MARK_NAME, markKey, markNews, ROLE_NAME, VIEWS } from "./words";

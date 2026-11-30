@@ -36,7 +36,7 @@ export function teamGameStats(game: OeGame, teamId: string): TeamGameStats {
   };
 }
 
-export interface SettledGame {
+interface SettledGame {
   gameId: string;
   players: { playerId: string; stats: PlayerGameStats }[];
   teams: { teamId: string; stats: TeamGameStats }[];
@@ -45,7 +45,7 @@ export interface SettledGame {
 /** A series' settled stats: every game's, once each is complete in Oracle's Elixir and has its
  *  Leaguepedia page. Else the games still waiting and why, so the series stays provisional and an
  *  admin can see which key to paste in (spec/11, Final). */
-export type SeriesSettledStats = { settled: true; games: SettledGame[] } | { settled: false; waiting: string[] };
+type SeriesSettledStats = { settled: true; games: SettledGame[] } | { settled: false; waiting: string[] };
 
 /** `matchData` is Leaguepedia's pages by key; `pastedKeys` an admin's keys by Oracle's Elixir game id. */
 export function seriesSettledStats(

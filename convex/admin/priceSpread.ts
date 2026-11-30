@@ -6,7 +6,7 @@ import { PLAYER_ROLES, pickKey, type Role } from "../squads/squad";
 import type { Prices } from "../squads/budget";
 
 /** How many risers and fallers the report lists. */
-export const MOVERS_LISTED = 5;
+const MOVERS_LISTED = 5;
 
 /** A stored price row (the `prices` table's fields). */
 export interface PriceRow {
@@ -18,7 +18,7 @@ export interface PriceRow {
 }
 
 /** A pick and a price, or a move, in won: the player's handle, or the coach's team. */
-export interface PricedName {
+interface PricedName {
   name: string;
   won: number;
 }

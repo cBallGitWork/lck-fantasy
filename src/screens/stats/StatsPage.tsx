@@ -1,6 +1,6 @@
 import { useId, type ChangeEvent, type ReactNode } from "react";
-import { TEAMS, type TeamCode } from "../../fixtures/week3";
-import { TeamBar, cx, Empty, money, GoLink, MeDot, oneDecimal, PageFrame, PageHead, pct, perGame, PriceMove, score, Table, TabPanel, Tabs, ViewToggle, type Column } from "../../parts";
+import { TEAMS, type TeamCode as Code } from "../../fixtures/week3";
+import { TeamCode, cx, Empty, money, GoLink, MeDot, oneDecimal, PageFrame, PageHead, pct, perGame, PriceMove, score, Table, TabPanel, Tabs, ViewToggle, type Column } from "../../parts";
 import { cardGo, PATHS } from "../../paths";
 import { ROLE_KEYS, ROLE_NAME, RoleIcon, type RoleKey } from "../../rift";
 import {
@@ -31,7 +31,7 @@ type Ranked = StatsRow & { rank: number };
 /** Who a tab lists, as its words name him. */
 const who = (tab: Tab) => (tab === PLAYERS ? "player" : "coach");
 
-export interface StatsPageProps {
+interface StatsPageProps {
   /** The account menu's team name; null for a visitor. */
   account: string | null;
   view: StatsView;
@@ -105,8 +105,8 @@ function Controls({ view, rows, spans, onChange }: Omit<StatsPageProps, "account
       <Select
         label={WORDS.team}
         value={view.team}
-        options={[{ value: ALL, label: WORDS.all }, ...(Object.keys(TEAMS) as TeamCode[]).map((code) => ({ value: code, label: code }))]}
-        onChange={(team) => onChange({ team: team as TeamCode | typeof ALL })}
+        options={[{ value: ALL, label: WORDS.all }, ...(Object.keys(TEAMS) as Code[]).map((code) => ({ value: code, label: code }))]}
+        onChange={(team) => onChange({ team: team as Code | typeof ALL })}
       />
       <Select
         label={WORDS.maxPrice}
@@ -215,8 +215,7 @@ function Lead({ row }: { row: Ranked }) {
         {row.name}
       </GoLink>
       <small className="stats__team quiet num">
-        <TeamBar team={row.team} />
-        {row.team}
+        <TeamCode team={row.team} />
       </small>
       {row.mine && <MeDot />}
     </span>

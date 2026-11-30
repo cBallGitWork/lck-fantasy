@@ -9,7 +9,7 @@ import { oeGames, oeSeriesGame, parseOeCsv, type OeGame } from "../../../convex/
 import { groupSeries } from "../../../convex/world/series";
 import { scoreCoachGame, scorePlayerGame, total } from "../../../convex/scoring/game";
 import { coachSeriesPoints, playerSeriesPoints } from "../../../convex/scoring/series";
-import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../../../convex/scoring/fixtures";
+import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../../../convex/scoring/scoring.fixture";
 import { teamGameStats } from "../../../convex/stats/gameStats";
 
 /** The draft settings Craig would tune: all data, in ₩m. */

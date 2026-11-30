@@ -1,8 +1,8 @@
 import { photoOf } from "../../fixtures/photos";
-import { NONE } from "../../parts";
+import { against, DOT, NONE } from "../../parts";
 import { Lineup, Rift, RIFT_SLOTS, Tile } from "../../rift";
 import type { PointsPlayer, PointsSeries, PointsStarter } from "./types";
-import { dot, stillToPlay, versus, WORDS } from "./words";
+import { stillToPlay, WORDS } from "./words";
 
 /**
  * A Rift tile's band (approved/points/, What binds 2): the week's total alone; with a series still to
@@ -25,8 +25,8 @@ export function SeriesLine({ series }: { series: PointsSeries[] }) {
     <>
       {series.map((s, i) => (
         <span key={s.id}>
-          {i > 0 && dot}
-          {versus(s.opponent)} {s.points}
+          {i > 0 && DOT}
+          {against([s.opponent])} {s.points}
         </span>
       ))}
     </>

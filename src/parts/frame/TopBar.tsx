@@ -18,7 +18,7 @@ export const ACCOUNT_MENU: MenuItem[] = (["settings", "help"] as const).map((key
 
 /**
  * The same on every screen: Flol, the eight items (Live's dot always shown), `presented by` the
- * sponsor, then the account menu. A visitor (`account` null) gets Stats and LCK, then `Log in ›`.
+ * sponsor, then the account menu. A visitor (`account` null) gets Stats and Schedule, then `Log in ›`.
  */
 export function TopBar({
   active,

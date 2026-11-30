@@ -6,7 +6,7 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
 import { modules } from "../test.setup";
-import { HOUR_MS } from "../world/fixtures";
+import { HOUR_MS } from "../world/world.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import { lckOeId } from "../world/teams.fixture";
 
@@ -183,6 +183,21 @@ describe("transfers (spec/03)", () => {
     await pass(1);
     expect(await refusal(confirm(1, [clozer, scout]))).toEqual({ rule: "deadlinePassed", gameweek: 1 });
     expect(await refusal(confirm(3, [clozer, scout]))).toEqual({ rule: "notOpen", gameweek: 3 });
+  });
+
+  test("a pick's team and role are his roster's, never the call's (spec/01-squad-and-slots.md:54)", async () => {
+    const { confirm, read, lineup } = await world();
+    // Faker sent as Gen.G's would slip past the cap of 2 from T1, with Oner and Keria in.
+    await confirm(1, [faker, scout], [delight, player("Keria", "T1", "support")]);
+    const before = await read(1);
+    expect(await refusal(confirm(1, [scout, player("Faker", "GEN", "mid")]))).toEqual({ rule: "offRoster", pickId: "Faker" });
+    expect(await refusal(confirm(1, [ruler, player("Faker", "T1", "bot")]))).toEqual({ rule: "offRoster", pickId: "Faker" });
+    expect(await refusal(lineup(1, { ...before!.squad, bench: [clear, player("Hype", "T1", "bot")] }, "Ruler"))).toEqual({ rule: "notYourSquad" });
+    expect(await read(1)).toEqual(before);
+    // As the roster lists him he is T1's, a third from T1, and stored as the roster has him.
+    expect(await refusal(confirm(1, [scout, faker]))).toMatchObject({ rule: "transfers", problems: [{ rule: "overTeamCap", teamId: "T1" }] });
+    await confirm(1, [oner, player("Canyon", "GEN", "jungle")], [scout, faker]);
+    expect((await read(1))!.squad.starters.find((s) => s.slot === "mid")!.pick).toEqual(faker);
   });
 
   test("between the splits transfers are locked until their window opens (spec/03)", async () => {

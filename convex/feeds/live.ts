@@ -34,7 +34,7 @@ export async function startWatching(ctx: MutationCtx, season: Id<"seasons">, esp
 }
 
 /** One read of the feed: its window, or what went wrong. A new frame updates the reading; a game
- *  quiet for the season's `downAfterSeconds` is down, and an admin is told. */
+ *  quiet for the season's `downAfterSeconds` after its first reading is down, and an admin is told. */
 export const storeLiveRead = internalMutation({
   args: { esportsGameId: v.string(), window: v.any(), error: v.optional(v.string()) },
   handler: async (ctx, { esportsGameId, window, error }) => {
@@ -61,8 +61,8 @@ export const storeLiveRead = internalMutation({
       if (state === "polling") await readAgain(ctx, esportsGameId, live.pollSeconds);
       return;
     }
-    const quietSince = Math.max(row.since, row.readAt ?? 0);
-    if (at - quietSince < live.downAfterSeconds * MS_PER_SECOND) {
+    // A game with no reading yet hasn't started, so it is never down (spec/11, Live).
+    if (row.readAt === null || at - Math.max(row.since, row.readAt) < live.downAfterSeconds * MS_PER_SECOND) {
       await ctx.db.patch(row._id, { lastError: problem });
       await readAgain(ctx, esportsGameId, live.pollSeconds);
       return;

@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { FactMark, Hint, HINTS, LinkGo, Panel, pct, RankMove, RowPlayer, TierCrest, tierName, type FactKind } from "../../parts";
+import { FactMark, Hint, HINTS, ArrowLink, Panel, pct, RankMove, RowPlayer, TierCrest, tierName, type FactKind } from "../../parts";
 import { PATHS } from "../../paths";
 import type { PointsData, WeekPick } from "./types";
 import { approx, dot, PICK_WORDS, WORDS } from "./words";
@@ -95,7 +95,7 @@ export function Leagues({ leagues, tierGaps }: Pick<PointsData, "leagues" | "tie
         </tbody>
       </table>
       <div className="points__leagues-foot">
-        <LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>
+        <ArrowLink go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</ArrowLink>
       </div>
     </Panel>
   );

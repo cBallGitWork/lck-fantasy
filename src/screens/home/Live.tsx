@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { bestOf, cx, LinkGo, LiveTag, Menu, score, TeamCode } from "../../parts";
+import { bestOf, cx, ArrowLink, LiveTag, Menu, score, TeamCode } from "../../parts";
 import { PATHS } from "../../paths";
 import { MarkBadge } from "../../rift";
 import { STREAM_DOT, streamLabel, type Stream } from "../../fixtures/streams";
@@ -37,7 +37,7 @@ export function StreamPanel({ data, onPickStream }: { data: HomeLiveData; onPick
         </b>
         <span>{gameOf(live.game, bestOf(live.bestOf))}</span>
         <span className="home__band-go">
-          <LinkGo go={{ to: PATHS.live }}>{WORDS.live}</LinkGo>
+          <ArrowLink go={{ to: PATHS.live }}>{WORDS.live}</ArrowLink>
         </span>
       </div>
       <div className="home__screen home__mid">

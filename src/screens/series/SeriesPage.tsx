@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx, FinalTag, GoLink, LinkGo, LiveTag, NotFinalTag, PageFrame, score, Tag, Time } from "../../parts";
+import { cx, FinalTag, GoLink, ArrowLink, LiveTag, NotFinalTag, PageFrame, score, Tag, Time } from "../../parts";
 import { PATHS } from "../../paths";
 import "./series.css";
 import { gameWon, RosterList, TeamGrid } from "./TeamGrid";
@@ -45,7 +45,7 @@ function Meta({ when, watch, end, children }: { when: SeriesWhen; watch: boolean
     <div className="series__meta">
       {children}
       <Time local={when.local} />
-      {watch && <LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>}
+      {watch && <ArrowLink go={{ to: PATHS.live }}>{WORDS.watch}</ArrowLink>}
       {end}
     </div>
   );

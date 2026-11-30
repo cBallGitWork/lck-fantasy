@@ -1,5 +1,5 @@
 import { MANAGER } from "../../fixtures/week3";
-import { type Column, cx, Empty, money, GoLink, LinkGo, MeDot, PageFrame, PageHead, pct, Table, TeamCode, Time, WeekStep } from "../../parts";
+import { type Column, cx, Empty, money, GoLink, ArrowLink, MeDot, PageFrame, PageHead, pct, Table, TeamCode, Time, WeekStep } from "../../parts";
 import { cardGo, type Go } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { PriceMove, PriceWeek } from "./fixtures";
@@ -74,7 +74,7 @@ export function PriceChangesPage({
               {WORDS.changed} <Time local={week.set.local} />
             </span>
           )}
-          {howPricesMove && <LinkGo go={howPricesMove}>{WORDS.howPricesMove}</LinkGo>}
+          {howPricesMove && <ArrowLink go={howPricesMove}>{WORDS.howPricesMove}</ArrowLink>}
         </div>
       )}
       <div className="price-changes__lists">

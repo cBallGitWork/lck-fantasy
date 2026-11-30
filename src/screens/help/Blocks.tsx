@@ -1,5 +1,5 @@
 import { BUFFS } from "../../fixtures/competition";
-import { cx, DIVISION_NUMERAL, LinkGo, NONE, signed, TierTag, Time } from "../../parts";
+import { cx, DIVISION_NUMERAL, ArrowLink, NONE, signed, TierTag, Time } from "../../parts";
 import { helpGo, PATHS, type Go } from "../../paths";
 import { MarkBadge } from "../../rift";
 import { coachRows, deadlineIn, playerRows, tierRows, type CoachRow, type HelpData } from "./facts";
@@ -218,7 +218,7 @@ export function BlockView({ block, data }: { block: Block; data: HelpData }) {
   const go: Go = block.link === "priceChanges" ? { to: PATHS.priceChanges } : helpGo(SCORING_RULE);
   return (
     <p className="help__p">
-      <LinkGo go={go}>{LINKS[block.link]}</LinkGo>
+      <ArrowLink go={go}>{LINKS[block.link]}</ArrowLink>
     </p>
   );
 }

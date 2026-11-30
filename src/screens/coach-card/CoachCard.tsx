@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { beyondStrip, Crest, Empty, money, inOut, LinkGo, oneDecimal, ordinal, OutlinedKey, pct, perGame, placeOf, PriceMove, SeriesStrip, SideSection, signed, Table, TabPanel, Tabs, Tag } from "../../parts";
+import { beyondStrip, Crest, Empty, money, inOut, ArrowLink, oneDecimal, ordinal, OutlinedKey, pct, perGame, placeOf, PriceMove, SeriesStrip, SideSection, signed, Table, TabPanel, Tabs, Tag } from "../../parts";
 import { playerId } from "../../fixtures/competition";
 import { compareGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
@@ -48,7 +48,7 @@ export function CoachCard({
           </p>
           <div className="coach-card__acts">
             {from === "pickTeam" && <OutlinedKey onClick={onTransferOut}>{WORDS.transferOut}</OutlinedKey>}
-            <LinkGo go={compareGo(playerId(head.name))}>{WORDS.compare}</LinkGo>
+            <ArrowLink go={compareGo(playerId(head.name))}>{WORDS.compare}</ArrowLink>
           </div>
         </div>
       </header>

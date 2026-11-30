@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CLOSE, Crest, cx, gameNo, LinkGo } from "../parts";
+import { CLOSE, Crest, cx, gameNo, ArrowLink } from "../parts";
 import type { Go } from "../paths";
 import { Shirt } from "./Shirt";
 import { WORDS } from "./words";
@@ -83,7 +83,7 @@ export function PanelSumLabel({ children }: { children: ReactNode }) {
 export function PanelFoot({ go }: { go: Go }) {
   return (
     <div className="player-panel__foot">
-      <LinkGo go={go}>{WORDS.fullStats}</LinkGo>
+      <ArrowLink go={go}>{WORDS.fullStats}</ArrowLink>
     </div>
   );
 }

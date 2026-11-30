@@ -1,4 +1,4 @@
-import { TeamCode, gameNo, GoLink, LinkGo, LiveTag, NONE, NotFinalTag, SectionHead } from "../../parts";
+import { TeamCode, gameNo, GoLink, ArrowLink, LiveTag, NONE, NotFinalTag, SectionHead } from "../../parts";
 import { cardGo, PATHS, profileGo } from "../../paths";
 import { MarkBadge, RoleIcon } from "../../rift";
 import type { Panel, PanelPlayer, RestPlayer } from "./types";
@@ -88,7 +88,7 @@ export function PointsPanel({ panel, down }: { panel: Panel; down?: boolean }) {
         <RestRow key={p.id} player={p} />
       ))}
       <span className="live__more">
-        <LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>
+        <ArrowLink go={{ to: PATHS.points }}>{WORDS.points}</ArrowLink>
       </span>
     </>
   );

@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { beyondStrip, money, inOut, LinkGo, oneDecimal, ordinal, OutlinedKey, pct, placeOf, PlayerPhoto, PriceMove, SeriesStrip, TabPanel, Tabs, Tag } from "../../parts";
+import { beyondStrip, money, inOut, ArrowLink, oneDecimal, ordinal, OutlinedKey, pct, placeOf, PlayerPhoto, PriceMove, SeriesStrip, TabPanel, Tabs, Tag } from "../../parts";
 import type { Go } from "../../paths";
 import { markKey, ROLE_NAME } from "../../rift";
 import { CARD_TABS, type CardActions, type CardTab, type PlayerCardData } from "./card";
@@ -68,7 +68,7 @@ export function PlayerCard({
           </p>
           <div className="player-card__actions">
             {actions && <PickTeamKeys actions={actions} />}
-            <LinkGo go={compare}>{WORDS.compare}</LinkGo>
+            <ArrowLink go={compare}>{WORDS.compare}</ArrowLink>
           </div>
         </div>
       </header>

@@ -7,7 +7,7 @@ import {
   Empty,
   ErrorState,
   Field,
-  LinkGo,
+  ArrowLink,
   Loading,
   MainAction,
   MeDot,
@@ -107,11 +107,11 @@ test("a toggle's key can show more than a word", () => {
 });
 
 test("a link ends with ›, and one leaving Flol with ↗", () => {
-  expect(text(<LinkGo go={{ to: "/stats" }}>Full stats</LinkGo>)).toBe("Full stats ›");
-  expect(html(<LinkGo go={{ to: "/series/$seriesId", params: { seriesId: "w3 sat" } }}>Series</LinkGo>)).toContain(
+  expect(text(<ArrowLink go={{ to: "/stats" }}>Full stats</ArrowLink>)).toBe("Full stats ›");
+  expect(html(<ArrowLink go={{ to: "/series/$seriesId", params: { seriesId: "w3 sat" } }}>Series</ArrowLink>)).toContain(
     'href="/series/w3%20sat"',
   );
-  const out = html(<LinkGo out="https://sheepesports.com">More on Sheep Esports</LinkGo>);
+  const out = html(<ArrowLink out="https://sheepesports.com">More on Sheep Esports</ArrowLink>);
   expect(out).toContain("↗");
   expect(out).toContain('target="_blank"');
 });

@@ -132,7 +132,7 @@ export function WeekPanel({ week }: { week: HomeWeek }) {
           </dd>
         </div>
       </dl>
-      <table className="home__rows">
+      <table className="panel__rows home__rows">
         <thead>
           <tr className="home__sub">
             <th colSpan={2}>{weekName(starFlop.week)}</th>
@@ -157,7 +157,7 @@ export function WeekPanel({ week }: { week: HomeWeek }) {
 export function Leagues({ leagues }: { leagues: HomeLeague[] }) {
   return (
     <Panel title={WORDS.leagues} band go={<LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>} className="home__panel">
-      <table className="home__rows">
+      <table className="panel__rows home__rows">
         <tbody>
           {leagues.map((l) => (
             <tr key={l.id}>

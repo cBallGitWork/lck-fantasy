@@ -11,7 +11,7 @@ const WEEK_FACT: Record<WeekPick["label"], FactKind> = { Star: "star", Flop: "fl
 export function YourWeek({ picks }: { picks: WeekPick[] }) {
   return (
     <Panel title={WORDS.yourWeek} band className="points__side">
-      <table className="points__picks">
+      <table className="panel__rows points__picks">
         <thead>
           <tr>
             <th />
@@ -57,7 +57,7 @@ export function Leagues({ leagues, tierGaps }: Pick<PointsData, "leagues" | "tie
   ].filter((gap) => gap !== null);
   return (
     <Panel title={WORDS.leagues} band className="points__side">
-      <table className="points__ranks">
+      <table className="panel__rows points__ranks">
         <tbody>
           {leagues.map((l) => (
             <Fragment key={l.name}>

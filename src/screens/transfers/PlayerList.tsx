@@ -86,7 +86,7 @@ export function PlayerList({
       {groups.length === 0 ? (
         <Empty title={WORDS.noPlayers} />
       ) : (
-        <table className="transfers__list transfers__table">
+        <table className="panel__rows transfers__list transfers__table">
           {groups.map(({ role, rows }, i) => (
             <Fragment key={role}>
               <thead>

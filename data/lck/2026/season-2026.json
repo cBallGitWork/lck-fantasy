@@ -69,6 +69,8 @@
       }
     ],
     "teamNameMaxLength": 20,
+    "privateLeagueCap": 25,
+    "privateLeagueSize": null,
     "signUpOpen": true,
     "overallSplits": true,
     "live": {

@@ -10,14 +10,13 @@ import { modules } from "../test.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import type { LeagueRefusal } from "./store";
 
-export const FPL_LIKE = { privateLeagueCap: 25, privateLeagueSize: null }; // fixture values: the real ones are data
-export const SEASON = { currentGameweek: 4, lastGameweek: 18 };
 export const store = internal.leagues.store;
 export const HOUR = 60 * 60 * 1000;
 
 /** The test world, typed by the schema, so a run reads its tables and indexes. */
 export type T = Awaited<ReturnType<typeof world>>["t"];
 
+/** data/lck's 2027 season, every deadline still to come whatever the date the test runs on. */
 export async function world() {
   const t = convexTest(schema, modules);
   const [t1, gen] = await t.run(async (ctx) => [
@@ -25,7 +24,18 @@ export async function world() {
     await ctx.db.insert("teams", { name: "Gen.G", oeId: "oe-gen" }),
   ]);
   const lck = await t.mutation(internal.world.season.loadSeason, {});
+  await passDeadlines(t, 0);
   return { t, t1, gen, lck };
+}
+
+/** Every season's deadlines an hour apart, gameweeks up to `last` in the past and the rest to come:
+ *  `last` is the current gameweek. */
+export async function passDeadlines(t: T, last: number): Promise<void> {
+  await t.run(async (ctx) => {
+    for (const gameweek of await ctx.db.query("gameweeks").collect()) {
+      await ctx.db.patch(gameweek._id, { deadline: Date.now() + (gameweek.number - last - 0.5) * HOUR });
+    }
+  });
 }
 
 /** A made-up LEC season beside the LCK's: euros, Spring and Summer, an Overall that stays whole. */
@@ -82,8 +92,15 @@ export const passFirstDeadline = (t: T, entry: Id<"entries">) =>
 export const kinds = async (t: T, entry: Id<"entries">) =>
   (await t.query(store.leaguesOf, { entry })).map((l) => (l.kind === "private" ? l.name : l.kind));
 
-export const make = (t: T, entry: Id<"entries">, name = "Pub League", startGameweek = SEASON.currentGameweek) =>
-  t.mutation(store.createPrivateLeague, { entry, name, startGameweek, ...SEASON, settings: FPL_LIKE });
+export const make = (t: T, entry: Id<"entries">, name = "Pub League", startGameweek = 1) =>
+  t.mutation(store.createPrivateLeague, { entry, name, startGameweek });
+
+/** The season's private league cap and size, as Craig would tune them in its data. */
+export const setLeagueCaps = (t: T, season: Id<"seasons">, privateLeagueCap: number, privateLeagueSize: number | null) =>
+  t.run(async (ctx) => {
+    const { settings } = (await ctx.db.get(season))!;
+    await ctx.db.patch(season, { settings: { ...settings, privateLeagueCap, privateLeagueSize } });
+  });
 
 /** The refusal a call throws, as the page gets it. */
 export async function refusal(call: Promise<unknown>) {

@@ -32,4 +32,5 @@ So each screen's issue touches only its own folder:
 - `help/`: Help (`/help`): the guide a page at a time, and Rules from the game's own data.
 - `legal/`: Privacy (`/privacy`) and Terms (`/terms`), `docs/legal/`'s text as plain pages, with no picture (spec/12, Settings).
 - `admin/`: the admin section (`/admin`), behind the admin password: Sim (the sim's date, Next day, Play to end), Alerts and Report (the end-of-season report), a plain page with no picture (Craig, 19 Nov 2026).
+- `not-found/`: any address no route takes, such as `/nope`: the normal frame, `No such page` and `Home ›`, with no picture (#536).
 - `pick-team-signed-out/`: the front door (`/create-team`, picture `front-door/`): pick a squad as a guest, Auto-fill, kept in the browser (`guestSquad.ts`), and the two sign-up sheets on Save team (spec/09).

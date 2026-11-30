@@ -1,4 +1,4 @@
-import { createRootRoute, createRoute, createRouter, Outlet, rootRouteId, useRouterState, type RouterHistory } from "@tanstack/react-router";
+import { createRootRoute, createRoute, createRouter, Outlet, useRouterState, type RouterHistory } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { DEV_STATES_PATH } from "./devStates";
 import { DevStatesPage } from "./DevStatesPage";
@@ -28,13 +28,18 @@ import { StatsScreen } from "../screens/stats";
 import { TransfersScreen } from "../screens/transfers";
 import { ThemeStyle } from "../theme";
 
+/** How many parts a path has (`/series/w3%20sat` has 2), escaped or not. */
+const segments = (path: string) => path.split("/").filter(Boolean).length;
+
 // One route per approved screen (docs/design/approved/), each its folder's index.tsx; in dev also /dev/states.
 function Root() {
   const routeId = useRouterState({ select: (s) => s.matches.at(-1)?.routeId });
   const path = useRouterState({ select: (s) => s.location.pathname });
-  // Only the root matched: no route takes the address, so the Outlet holds NotFoundScreen.
+  // The deepest route took less than the address (`/pick-team` of `/pick-team/extra`, the root of `/nope`): NotFoundScreen shows.
+  const matched = useRouterState({ select: (s) => s.matches.at(-1)?.pathname });
+  const notFound = segments(matched ?? "") < segments(path);
   return (
-    <AppFrame title={routeId === rootRouteId ? NOT_FOUND_TITLE : pageTitle(routeId)} path={path}>
+    <AppFrame title={notFound ? NOT_FOUND_TITLE : pageTitle(routeId)} path={path}>
       <ThemeStyle />
       <Outlet />
     </AppFrame>

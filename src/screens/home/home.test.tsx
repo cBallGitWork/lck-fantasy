@@ -234,6 +234,11 @@ test("a held rank, Overall's or a league's, is RankMove's grey —", () => {
   expect(markup).not.toContain("rank-up");
 });
 
+test("each of the week's series rows opens its Series page (spec/12-pages.md:88; UI-122)", () => {
+  const markup = html(<Home data={HOME_IDLE} />);
+  for (const s of HOME_IDLE.series.rows) expect(markup).toContain(`href="/series/${s.id}"`);
+});
+
 test("a private league's rank is a plain number, never an ordinal (spec/12-pages.md:140; UI-075)", () => {
   const out = page(HOME_IDLE);
   expect(out).not.toContain("2nd");

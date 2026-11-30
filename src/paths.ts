@@ -142,6 +142,9 @@ export const BUY_SEARCH = "buy";
 /** Transfers on a player's role with him picked, as a card's Buy opens it (Craig, 1 Dec 2026, on #585). */
 export const transfersBuying = (id: string) => `${PATHS.transfers}?${BUY_SEARCH}=${encodeURIComponent(id)}`;
 
+/** The search keys the hub keeps its view under, so Back from a card it opened comes back to it: `/lck?tab=Teams&team=T1`. */
+export const HUB_SEARCH = { tab: "tab", stage: "stage", fixturesWeek: "fixtures", resultsWeek: "results", team: "team" } as const;
+
 /** The search key Pick Team opens with a player already tapped under: `/pick-team?swap=faker`. */
 export const SWAP_SEARCH = "swap";
 

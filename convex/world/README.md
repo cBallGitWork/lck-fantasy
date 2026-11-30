@@ -8,5 +8,6 @@ The real world, for every region: competitions, seasons, stages, teams, players,
 - `teams.ts`: a team code's stored row, and each stored team's code, through data/<region>/teams.json's Oracle's Elixir ids.
 - `series.ts`: games grouped into series, and when a series turns final (spec/11, Final).
 - `fixtures.ts`: test times: an hour, and spec/11's 3 hours to final.
+- `teams.fixture.ts`: test-only: a made-up LEC's teams beside the LCK's, swapped in for `teams.ts`'s codes until the LEC's teams are data (#376).
 
 `convex/feeds/load.ts` stores teams, players, series, games and lineups (`convex/schema.ts`).

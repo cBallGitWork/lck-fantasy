@@ -8,7 +8,7 @@
     { "code": "KT", "name": "KT Rolster", "oeId": "oe:team:d723992568441c6bafa2658129eade7", "primary": "#EC1B23", "secondary": "#111111", "accent": "#FFFFFF" },
     { "code": "DNS", "name": "DN SOOPers", "oeId": "oe:team:b3c72a20aa56f5d28022ac04a7dc294", "primary": "#1F4FD8", "secondary": "#0B1E4F", "accent": "#FFFFFF" },
     { "code": "NS", "name": "Nongshim RedForce", "oeId": "oe:team:5cd2cd09ec94296f605dd13a2924d6c", "primary": "#ED1C24", "secondary": "#111111", "accent": "#CF8F3A" },
-    { "code": "KRX", "name": "Kiwoom DRX", "oeId": "oe:team:1d0389df0c5eea93b04122ba167c010", "pastOeIds": ["oe:team:101f8589e58c724c1dcd5a9c1555277"],"primary": "#1E2C5D", "secondary": "#E4007F", "accent": "#E4007F" },
+    { "code": "KRX", "name": "Kiwoom DRX", "oeId": "oe:team:1d0389df0c5eea93b04122ba167c010", "pastOeIds": ["oe:team:101f8589e58c724c1dcd5a9c1555277"], "primary": "#1E2C5D", "secondary": "#E4007F", "accent": "#E4007F" },
     { "code": "BRO", "name": "HANJIN BRION", "oeId": "oe:team:b77b3f6068e20a2b3edc0ecd3dc70d4", "primary": "#00563A", "secondary": "#F37021", "accent": "#F37021" },
     { "code": "BFX", "name": "BNK FEARX", "oeId": "oe:team:5c2e7e9ea8dfcba0150d9a5619baecf", "primary": "#FFC20E", "secondary": "#111111", "accent": "#111111" }
   ]

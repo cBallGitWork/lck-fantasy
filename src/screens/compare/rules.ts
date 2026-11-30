@@ -11,7 +11,7 @@ export function better(left: number, right: number): Side {
   return left > right ? "left" : "right";
 }
 
-export interface SearchGroup {
+interface SearchGroup {
   role: PersonRole;
   rows: SearchRow[];
 }

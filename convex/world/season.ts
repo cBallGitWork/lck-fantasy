@@ -11,7 +11,7 @@ import { pickKey, type Pick, type Roster } from "../squads/squad";
 import season2027 from "../../data/lck/season-2027.json";
 
 /** A season file in data/<region>/, such as data/lck/season-2027.json. */
-export const seasonFile = v.object({
+const seasonFile = v.object({
   note: v.optional(v.string()),
   madeUp: v.boolean(),
   competition: v.object(competitionFields),
@@ -142,7 +142,7 @@ async function upsertGameweeks(ctx: MutationCtx, season: Id<"seasons">, data: Se
 }
 
 /** A gameweek's settings and stages: its season's until its deadline, then those it kept (spec/10). */
-export type RanUnder = { settings: Doc<"seasons">["settings"]; stages?: Doc<"seasons">["stages"] };
+type RanUnder = { settings: Doc<"seasons">["settings"]; stages?: Doc<"seasons">["stages"] };
 
 /** The settings `gameweek` runs under; its season's on a row stored before gameweeks kept theirs (#533). */
 export const settingsOf = (season: Doc<"seasons">, gameweek: Doc<"gameweeks">): RanUnder =>
@@ -197,7 +197,7 @@ export function pricesFor(rows: readonly PriceRow[], gameweek: number): Prices {
 }
 
 /** Each pick's team and role for `gameweek`, as its latest price row names them. */
-export function rosterFor(rows: readonly PriceRow[], gameweek: number): Roster {
+function rosterFor(rows: readonly PriceRow[], gameweek: number): Roster {
   return new Map([...latestRows(rows, gameweek)].map(([key, row]) => [key, pickOfPrice(row)]));
 }
 

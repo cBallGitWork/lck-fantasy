@@ -9,7 +9,7 @@ export const SEASON_DATA = season;
 export const SEASON_FILE = "data/lck/season-2027.json";
 
 /** What a region is made from, as data/<region>/ holds it: its competition and its season's year. */
-export type RegionSeason = {
+type RegionSeason = {
   competition: { name: string; timeZone: string; currency: string };
   year: number;
 };

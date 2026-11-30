@@ -76,7 +76,7 @@ export interface CheerLine {
 }
 
 /** What a picker needs of a manager you can cheer or jeer: the week so far and the lines that fit it. */
-export interface CheerReceiver {
+interface CheerReceiver {
   pointsSoFar: number;
   lines: CheerLine[];
 }

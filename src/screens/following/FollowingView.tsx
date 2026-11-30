@@ -39,7 +39,7 @@ import {
 import { dot, followCount, more, named, sent, topping, WORDS, weekHead } from "./words";
 import "./following.css";
 
-export interface FollowingActions {
+interface FollowingActions {
   onCheer: (managerId: string) => void;
   onAccept: (managerId: string) => void;
   onDecline: (managerId: string) => void;

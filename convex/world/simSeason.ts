@@ -2,30 +2,28 @@
 // as 2027's, from data/lck/2026's plan and Oracle's Elixir's rows. Each stage is the file's split and
 // playoffs columns; the Cup is in none, so it is left out. A gameweek is one LCK week, its deadline
 // 15 minutes before its first series (spec/10, Gameweeks); 2026's real dates are kept.
-import { v } from "convex/values";
 import type { Infer } from "convex/values";
 import { internalMutation } from "../_generated/server";
 import type { OeGame, OeRow } from "../feeds/oraclesElixir";
 import { LCK_2027, storeSeason, type SeasonFile } from "./season";
-import { split, stage } from "./seasonSettings";
+import type { split, stage } from "./seasonSettings";
 import { splitPrices, type SimIds } from "./simPrices";
 import { codesByOeId } from "./teams";
 import plan from "../../data/lck/2026/sim-plan.json";
 import season2026 from "../../data/lck/2026/season-2026.json";
 import lckPlayers from "../../data/lck/players.json";
 
-export const simPlan = v.object({
-  note: v.optional(v.string()),
-  league: v.string(),
-  year: v.number(),
-  splits: v.array(split),
-  deadlineMinutesBefore: v.number(),
+interface SimPlan {
+  note?: string;
+  league: string;
+  year: number;
+  splits: Infer<typeof split>[];
+  deadlineMinutesBefore: number;
   /** The sim's live settings, over the season's: a quicker read, and how long a replayed game takes. */
-  live: v.object({ pollSeconds: v.number(), replaySeconds: v.number() }),
+  live: { pollSeconds: number; replaySeconds: number };
   /** Each stage with its source: the file's `split`, and whether its `playoffs` column is 1. */
-  stages: v.array(v.object({ ...stage.fields, source: v.object({ split: v.string(), playoffs: v.boolean() }) })),
-});
-export type SimPlan = Infer<typeof simPlan>;
+  stages: (Infer<typeof stage> & { source: { split: string; playoffs: boolean } })[];
+}
 
 /** data/lck/2026's plan, and the season file made from it (convex/world/simSeason.test.ts keeps it true). */
 export const SIM_PLAN = plan as SimPlan;

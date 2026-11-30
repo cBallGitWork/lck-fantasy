@@ -8,7 +8,7 @@ import type { HomeData } from "./types";
 import { seriesTitle, WORDS } from "./words";
 
 /** What Home's keys do; the route wires them. */
-export interface HomeActions extends Cheering, DeadlineKeys {
+interface HomeActions extends Cheering, DeadlineKeys {
   onPickStream?: (id: string) => void;
 }
 

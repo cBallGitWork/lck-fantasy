@@ -8,7 +8,7 @@ import { compareGo, helpGo, leagueGo, PATHS, pathTo, PRICES_RULE, profileGo, RUL
 export const DEV_STATES_PATH = "/dev/states";
 
 /** One approved state: its page's picture folder, its name there, where it opens in dev, and its picture. */
-export interface DevState {
+interface DevState {
   page: string;
   state: string;
   url: string;

@@ -2,7 +2,7 @@
 // real time on the real site, the stored moment on the sim. On the sim an admin's Next day plays one
 // match day, passing its deadline when it comes, and Play to end runs the rest without stopping.
 import { v } from "convex/values";
-import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { competitionByName } from "../world/season";
 
 /** The deployment setting that makes a Convex project the sim: `true` there, unset on the real site. */
@@ -43,9 +43,6 @@ function offset(instant: number, zone: string): number {
   return wall - Math.floor(instant / 1000) * 1000;
 }
 
-/** Now, as the admin's buttons show it. */
-export const clockNow = internalQuery({ args: {}, handler: (ctx) => now(ctx) });
-
 /** Sets the sim's clock, such as to the start of its season after a wipe. */
 export const startSimClock = internalMutation({
   args: { at: v.number() },
@@ -57,23 +54,11 @@ export const startSimClock = internalMutation({
   },
 });
 
-/** Next day: the clock moves to the end of the next day a game starts on, in the competition's zone,
- *  passing that day's deadline if it has one. Null, and the clock unmoved, when no game is left. */
-export const nextDay = internalMutation({
-  args: { competition: v.string() },
-  handler: async (ctx, { competition }) => (await playNextDay(ctx, competition)).to,
-});
-
-/** Play to end: Next day until no game is left. Returns how many match days it played. */
-export const playToEnd = internalMutation({
-  args: { competition: v.string() },
-  handler: async (ctx, { competition }) => (await playRest(ctx, competition)).days,
-});
-
 /** Where a press moved the clock: from its old moment to its new one, or null when no game was left. */
 export type ClockMove = { from: number; to: number | null };
 
-/** One match day played. */
+/** One match day played: the clock moves to the end of the next day a game starts on, in the
+ *  competition's zone, passing that day's deadline if it has one; unmoved when no game is left. */
 export async function playNextDay(ctx: MutationCtx, competition: string): Promise<ClockMove> {
   const zone = await zoneOf(ctx, competition);
   const clock = await startedSimClock(ctx);

@@ -8,7 +8,7 @@ import "./PageFrame.css";
 import { TopBar, type TopBarItem } from "./TopBar";
 
 /** The main column's id, which `Skip to content` jumps to. */
-export const MAIN_ID = "main";
+const MAIN_ID = "main";
 
 /** The foot's links, on every page: Help beside Privacy and Terms (spec/12, Help). */
 const FOOT_LINKS = ["help", "privacy", "terms"] as const;

@@ -8,3 +8,8 @@ __pycache__/
 /pr-body-*.md
 /.pr-body-*.md
 dist/
+.vercel/
+test-results/
+playwright-report/
+# A per-machine dev-server config.
+.claude/launch.json

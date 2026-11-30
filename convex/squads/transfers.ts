@@ -97,7 +97,7 @@ export function undoConfirm(confirms: readonly Confirm[], index: number): Confir
   return confirms.slice(0, index);
 }
 
-export interface GameweekTransferResult {
+interface GameweekTransferResult {
   /** Points taken off this gameweek's score. */
   hit: number;
   /** Free transfers carried into the next gameweek. */

@@ -121,7 +121,7 @@ export const seriesLineOf = internalQuery({
 });
 
 /** One pick's week on Points: each series' game points and series points, and his week's points. */
-export interface PickWeek {
+interface PickWeek {
   pick: ReturnType<typeof pricedPickOf>;
   series: { series: Id<"series">; games: number[]; points: number }[];
   points: number;

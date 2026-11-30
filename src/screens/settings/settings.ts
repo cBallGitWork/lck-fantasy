@@ -70,7 +70,7 @@ export const capName = (text: string) => [...text].slice(0, NAME_MAX).join("");
 export const counter = (text: string) => `${charCount(text)}/${NAME_MAX}`;
 
 /** A team name must be typed; spaces alone count as empty (spec/09, as sign-up). */
-export const isNamed = (name: string) => name.trim() !== "";
+const isNamed = (name: string) => name.trim() !== "";
 
 /** Save is offered once something has changed and the team still has a name. */
 export const canSave = (saved: SettingsValues, draft: SettingsValues) => changedFields(saved, draft).length > 0 && isNamed(draft.teamName);

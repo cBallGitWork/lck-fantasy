@@ -8,10 +8,10 @@ import { seriesState } from "../world/series";
 import schema from "../schema";
 import { firstScoringGameweek } from "../signIn/signUp";
 import { modules } from "../test.setup";
-import { nextMidnight, SIM_SETTING } from "./clock";
+import { nextMidnight, now as clockNow, playNextDay, playRest, SIM_SETTING } from "./clock";
 
 const clock = internal.admin.clock;
-const LCK = { competition: "LCK" };
+const LCK = "LCK";
 const KST = "Asia/Seoul";
 
 /** A moment on a made-up season's day, in KST (UTC+9): day 1 is Wed 13 Jan 2027. */
@@ -29,6 +29,13 @@ const SEASON: SeasonFile = {
 const GAME_STARTS = [kst(1, 17), kst(3, 17)];
 
 afterEach(() => vi.unstubAllEnvs());
+
+type Test = ReturnType<typeof convexTest>;
+/** Now, Next day's move (the clock's new moment) and Play to end's (how many match days), run as
+ *  the Sim page's presses run them, without the replay. */
+const nowOf = (t: Test) => t.run((ctx) => clockNow(ctx));
+const nextDay = async (t: Test) => (await t.run((ctx) => playNextDay(ctx, LCK))).to;
+const playToEnd = async (t: Test) => (await t.run((ctx) => playRest(ctx, LCK))).days;
 
 async function sim() {
   vi.stubEnv(SIM_SETTING, "true");
@@ -59,7 +66,7 @@ async function sim() {
     return ids;
   });
   await t.mutation(clock.startSimClock, { at: kst(0, 12) });
-  const now = () => t.query(clock.clockNow, {});
+  const now = () => nowOf(t);
   const openGameweek = async () => {
     const gameweeks = await t.run((ctx) => ctx.db.query("gameweeks").collect());
     return firstScoringGameweek(await now(), gameweeks);
@@ -78,31 +85,31 @@ describe("the sim's clock (#398)", () => {
     expect(await openGameweek()).toBe(1);
 
     // Day 1: gameweek 1's deadline passes and its first series plays; it ends at 18:00, final at 21:00.
-    expect(await t.mutation(clock.nextDay, LCK)).toBe(kst(2, 0));
+    expect(await nextDay(t)).toBe(kst(2, 0));
     expect(await now()).toBe(kst(2, 0));
     expect(await openGameweek()).toBe(2);
     expect(await stateOf(series[0]!)).toBe("final");
     expect(await stateOf(series[1]!)).toBe("provisional");
 
     // Day 2 has no game: the next press plays day 3.
-    expect(await t.mutation(clock.nextDay, LCK)).toBe(kst(4, 0));
+    expect(await nextDay(t)).toBe(kst(4, 0));
     expect(await stateOf(series[1]!)).toBe("final");
 
     // No game left: the clock stays.
-    expect(await t.mutation(clock.nextDay, LCK)).toBeNull();
+    expect(await nextDay(t)).toBeNull();
     expect(await now()).toBe(kst(4, 0));
   });
 
   test("Play to end runs every match day left without stopping", async () => {
     const { t, now } = await sim();
-    expect(await t.mutation(clock.playToEnd, LCK)).toBe(GAME_STARTS.length);
+    expect(await playToEnd(t)).toBe(GAME_STARTS.length);
     expect(await now()).toBe(kst(4, 0));
   });
 
   test("a sim whose clock was never started says so", async () => {
     vi.stubEnv(SIM_SETTING, "true");
     const t = convexTest(schema, modules);
-    await expect(t.query(clock.clockNow, {})).rejects.toThrow("clock isn't started");
+    await expect(nowOf(t)).rejects.toThrow("clock isn't started");
   });
 
   test("the real site's clock is the real time, and nothing moves it", async () => {
@@ -110,8 +117,8 @@ describe("the sim's clock (#398)", () => {
     try {
       const t = convexTest(schema, modules);
       await t.mutation(internal.world.season.loadSeason, { data: SEASON });
-      expect(await t.query(clock.clockNow, {})).toBe(kst(5, 9));
-      await expect(t.mutation(clock.nextDay, LCK)).rejects.toThrow("only the sim");
+      expect(await nowOf(t)).toBe(kst(5, 9));
+      await expect(nextDay(t)).rejects.toThrow("only the sim");
       await expect(t.mutation(clock.startSimClock, { at: 0 })).rejects.toThrow("only the sim");
     } finally {
       vi.useRealTimers();

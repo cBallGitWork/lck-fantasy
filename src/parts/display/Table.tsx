@@ -37,7 +37,7 @@ export type RowBelow = { className: string; cell: ReactNode };
  * A sub-row above a row: a group's head (`Bench`, a week) in 12px `--mid` on `--bg`, with what is
  * true of the whole group on its right; or `gap`, a centred `⋯` where rows are skipped.
  */
-export type SubRow = { head: ReactNode; aside?: ReactNode } | "gap";
+type SubRow = { head: ReactNode; aside?: ReactNode } | "gap";
 
 /** A row that opens something ends with `›`: a link (`go`) or a key (`onOpen`), named for screen readers. */
 type RowOpen<R> = { name: (row: R) => string } & ({ go: (row: R) => Go } | { onOpen: (row: R) => void });

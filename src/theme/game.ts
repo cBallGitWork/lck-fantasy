@@ -56,5 +56,3 @@ export const game = {
     onNews: "#16181B",
   },
 } as const;
-
-export type GameColour = keyof typeof game.color;

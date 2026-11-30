@@ -33,7 +33,7 @@ import {
   type MyLeagues,
   type NewLeagueOpens,
   type OpenForm,
-} from "./forms";
+} from "./rules";
 import { LeagueList } from "./LeagueList";
 import { LeaguesPage } from "./LeaguesPage";
 import { LeagueTable, type LeagueActions, type MakerMode, type TableStatus } from "./LeagueTable";

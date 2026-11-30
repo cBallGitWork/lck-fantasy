@@ -7,7 +7,7 @@ import { PATHS, pickTeamSwapping } from "../../paths";
 import { expectInOrder, hovers, html, htmlAt, text } from "../../testing/render";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM, type PickPlayer } from "./fixtures";
-import { changeCount, pickNews, pickReducer, swapIds, type PickAction, type PickState } from "./model";
+import { changeCount, pickNews, pickReducer, swapIds, type PickAction, type PickState } from "./rules";
 import { PickTeamView } from "./PickTeamView";
 
 const roleOf = (id: string) => (PICK_TEAM_DATA.players[id] as PickPlayer).role;

@@ -10,7 +10,7 @@ import { expectDeadlinePart, expectInOrder, html, htmlAt, text } from "../../tes
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PICTURE_PLAN, TRANSFERS_PICTURE } from "./fixtures";
 import { lineupIds } from "./lineup";
-import { confirmTransfers, EMPTY_PLAN } from "./plan";
+import { confirmTransfers, EMPTY_PLAN } from "./rules";
 import { TransfersPage } from "./TransfersPage";
 
 const named = (name: string) => [...TRANSFERS_PICTURE.squad, ...TRANSFERS_PICTURE.players].find((p) => p.name === name)!;

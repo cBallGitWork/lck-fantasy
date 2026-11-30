@@ -4,7 +4,7 @@ import { dimCloses } from "../../parts/controls/Modal";
 import { expectInOrder, html, noop, plain, text } from "../../testing/render";
 import { copy } from "./CopyKey";
 import { JOINABLE, LEAGUE_NAME_MAX, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_LEAGUE_TABLES, NEW_TABLE, PRIVATE_LEAGUE_CAP, REMOVED_FROM, SCORING_WEEKS } from "./fixtures";
-import { codeOf, freeCode, joinBoxCode, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague } from "./forms";
+import { codeOf, freeCode, joinBoxCode, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague } from "./rules";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
 import { WORDS } from "./words";
 

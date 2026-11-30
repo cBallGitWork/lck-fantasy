@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { BlockSheet } from "./BlockSheet";
-import { accept, decline, removeFollower, unfollow, type FollowingData } from "./feed";
+import { accept, decline, removeFollower, unfollow, type FollowingData } from "./rules";
 import { FollowingView } from "./FollowingView";
 import { useCheerPicker, type Picking } from "./useCheerPicker";
 

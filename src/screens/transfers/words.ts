@@ -2,7 +2,7 @@
 
 import { placeOf } from "../../parts";
 import type { PersonRole } from "../../rift";
-import type { SortKey } from "./plan";
+import type { SortKey } from "./rules";
 
 export const WORDS = {
   title: "Transfers",

@@ -1,6 +1,6 @@
 import { money, NONE, ordinal, RankMove, SectionHead, signed, Table, TierTag, type Column } from "../../parts";
 import type { HistoryRow, PastSeason } from "./fixtures";
-import { countOrNone } from "./format";
+import { countOrNone } from "./rules";
 import { dot, weekNo, WORDS } from "./words";
 
 const COLUMNS: Column<HistoryRow>[] = [

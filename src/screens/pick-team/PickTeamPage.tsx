@@ -1,7 +1,7 @@
 import { useReducer } from "react";
 import { useAnnounce } from "../../parts";
 import type { PickTeamData } from "./fixtures";
-import { canSave, pickNews, pickReducer, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
+import { canSave, pickNews, pickReducer, type PickAction, type PickState, type PickTeam, type PickView } from "./rules";
 import { PickTeamView } from "./PickTeamView";
 
 /** The page with its state: it starts from `initial`, and hands a saved team to `onSave` and a chosen view to `onView`. */

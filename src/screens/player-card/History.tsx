@@ -1,5 +1,5 @@
 import { money, perGame, result, sum, Table } from "../../parts";
-import type { CardHistory, HistoryRow } from "./card";
+import type { CardHistory, HistoryRow } from "./types";
 import { WeekCell, weekStarts } from "./WeekCell";
 import { dot, WORDS } from "./words";
 

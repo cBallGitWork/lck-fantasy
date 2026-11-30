@@ -3,7 +3,7 @@ import { useState } from "react";
 import { browserZone, rememberedView, rememberView, timeIn, useDevState, VIEW_KEYS } from "../../parts";
 import { SELL_SEARCH } from "../../paths";
 import { TRANSFERS_PICTURE } from "./fixtures";
-import { confirmTransfers, EMPTY_PLAN, remove, SQUAD_SLOTS, type Confirm, type SquadPlayer, type TransferRules } from "./plan";
+import { confirmTransfers, EMPTY_PLAN, remove, SQUAD_SLOTS, type Confirm, type SquadPlayer, type TransferRules } from "./rules";
 import { TRANSFER_VIEWS, TransfersPage, type TransfersPageProps, type View } from "./TransfersPage";
 
 /** Transfers keeps its own view, apart from the one Pick Team, Points and Perfect game share (spec/12). */

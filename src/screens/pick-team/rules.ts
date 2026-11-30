@@ -2,10 +2,14 @@
 // Pick Team; the picture's README, Controls). Swaps, the Captain and buffs change
 // only the draft; Save makes the draft the saved team, Reset drops it.
 
+import type { Dispatch } from "react";
+import { opponent, seriesOf } from "../../fixtures/series";
+import type { Series } from "../../fixtures/week3";
 import { SAVED_NEWS } from "../../parts";
 import { isBench, LINEUP_ORDER, markNews, type PersonRole, type SquadSlot } from "../../rift";
 import type { BuffEffect } from "../../../convex/squads/buffs";
-import { secondCaptainNews } from "./words";
+import type { PickTeamData } from "./fixtures";
+import { secondCaptainNews, WORDS } from "./words";
 
 /** The buffs, each played and cancelled on this page (spec/06). */
 export type PickBuff = BuffEffect;
@@ -213,3 +217,16 @@ function editReducer(roleOf: (id: string) => PersonRole, priceOf: (id: string) =
     }
   };
 }
+
+/** What each of the page's pieces is drawn from. */
+export interface ViewProps {
+  data: PickTeamData;
+  state: PickState;
+  dispatch: Dispatch<PickAction>;
+}
+
+/** The week's opponents on one line, as FPL's fixtures: `v KT, GEN`. */
+export const fixtureLine = (series: readonly Series[], team: string) => `${WORDS.versus} ${seriesOf(series, team).map((s) => opponent(s, team)).join(", ")}`;
+
+/** C or nothing, from the draft: both Captains wear C under Double Captain (spec/04). */
+export const markOf = (state: PickState, id: string) => (state.draft.captain === id || state.draft.secondCaptain === id ? "C" : undefined);

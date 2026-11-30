@@ -1,6 +1,6 @@
 import { BuffCard, Panel, type BuffState } from "../../parts";
 import type { PickBuffInfo } from "./fixtures";
-import type { ViewProps } from "./format";
+import type { ViewProps } from "./rules";
 import { WORDS } from "./words";
 
 /**

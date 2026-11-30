@@ -1,5 +1,5 @@
 // Help's labels and the words of its tables (spec/12, Help). The guide's pages are in guide.ts and
-// the rules in rules.ts; every number comes from facts.ts or the competition's data, so a tuned
+// the rules in rulesText.ts; every number comes from facts.ts or the competition's data, so a tuned
 // value changes the text with it.
 import type { PlayerRole } from "../../../convex/squads/squad";
 import { BUFF_DOES, CAPTAIN_MULTIPLIER, TEAM_CAP, type BuffName } from "../../fixtures/competition";

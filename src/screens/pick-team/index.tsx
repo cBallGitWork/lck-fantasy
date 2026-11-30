@@ -3,7 +3,7 @@ import { SWAP_SEARCH } from "../../paths";
 import { rememberedView, rememberView, useDevState, VIEW_KEYS } from "../../parts";
 import { VIEWS as BOARD_VIEWS } from "../../rift";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES } from "./fixtures";
-import { slotOf, type PickView } from "./model";
+import { slotOf, type PickView } from "./rules";
 import { PickTeamPage } from "./PickTeamPage";
 import { VIEWS } from "./PickTeamView";
 

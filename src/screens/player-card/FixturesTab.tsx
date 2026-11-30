@@ -1,6 +1,6 @@
 import { bestOf, Table, YOUR_TIME } from "../../parts";
 import type { TeamCode } from "../../fixtures/week3";
-import type { FixtureRow } from "./card";
+import type { FixtureRow } from "./types";
 import { WeekCell, weekStarts } from "./WeekCell";
 import { dot, WORDS } from "./words";
 

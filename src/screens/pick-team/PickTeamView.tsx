@@ -2,8 +2,7 @@ import { cx, Deadline, MainAction, PageFrame, PageHead, Panel, Placeholder, Seri
 import { DoubleCaptainOn, VIEWS as BOARD_VIEWS } from "../../rift";
 import { Bench, CardBoard, RiftBoard } from "./Boards";
 import { Buffs } from "./Buffs";
-import type { ViewProps } from "./format";
-import { changeCount, DOUBLE_CAPTAIN, type PickView } from "./model";
+import { changeCount, DOUBLE_CAPTAIN, type PickView, type ViewProps } from "./rules";
 import { PickCard } from "./PickCard";
 import { changes as changesWord, WORDS } from "./words";
 import "./pick-team.css";

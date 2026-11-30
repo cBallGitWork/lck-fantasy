@@ -1,6 +1,6 @@
 import { Deadline, formatWon, MainAction, Modal, TeamCode } from "../../parts";
 import { costLabel } from "./Confirmed";
-import type { ListPlayer, SquadPlayer } from "./plan";
+import type { ListPlayer, SquadPlayer } from "./rules";
 import { WORDS } from "./words";
 import "./ConfirmSheet.css";
 

@@ -5,7 +5,7 @@
 import { FAKER_SEASON, KKOMA_SEASON, last3, type T1MemberSeason } from "../../fixtures/t1Season";
 import { BUFF_DOES, COMPETITION, finalPickOf, SAMPLE_MANAGER, PICK_TEAM_SQUAD, playerId, seriesPointsOf, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, type BuffName, type PickTeamPick, type Series, type TeamCode } from "../../fixtures/week3";
 import type { Mark, PersonRole, SquadSlot } from "../../rift";
-import type { PickBuff, PickState, PickTeam } from "./model";
+import type { PickBuff, PickState, PickTeam } from "./rules";
 
 /** A squad member with what his card shows (spec/12, The player card). */
 export interface PickPlayer {

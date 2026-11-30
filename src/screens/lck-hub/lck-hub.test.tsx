@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { expectInOrder, html, text } from "../../testing/render";
 import { LCK_HUB } from "./fixtures";
-import { nextHub, startHub, type HubAction } from "./hubState";
+import { nextHub, startHub, type HubAction } from "./rules";
 import { LckHubPage } from "./LckHubPage";
 import { winPct } from "./StandingsTab";
 import type { HubTab, LckHubData } from "./types";

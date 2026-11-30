@@ -27,8 +27,8 @@ import {
 } from "../../fixtures/week3";
 import { mToWon, sum } from "../../parts";
 import { SEASON_PLAYERS } from "../stats/fixtures";
-import type { CardFacts } from "./card";
-import type { Confirm, Fixture, ListPlayer, Plan, SquadPlayer, TransferRules } from "./plan";
+import type { CardFacts } from "./types";
+import type { Confirm, Fixture, ListPlayer, Plan, SquadPlayer, TransferRules } from "./rules";
 import type { TransfersPageProps } from "./TransfersPage";
 
 

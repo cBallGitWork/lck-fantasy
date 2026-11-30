@@ -35,7 +35,7 @@ import {
   type Manager,
   type ReceivedCheer,
   type SeriesItem,
-} from "./feed";
+} from "./rules";
 import { dot, followCount, more, named, sent, topping, WORDS, weekHead } from "./words";
 import "./following.css";
 

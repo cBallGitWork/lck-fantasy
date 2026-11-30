@@ -3,8 +3,7 @@ import { cx, money, ArrowLink, oneDecimal, ordinal, pct, PriceMove, Tag } from "
 import { cardGo } from "../../paths";
 import { isBench, markKey, PlayerPanel, ROLE_NAME } from "../../rift";
 import type { PickPlayer } from "./fixtures";
-import type { ViewProps } from "./format";
-import { DOUBLE_CAPTAIN, slotOf } from "./model";
+import { DOUBLE_CAPTAIN, slotOf, type ViewProps } from "./rules";
 import { among, dot, secondCaptainKey, WORDS } from "./words";
 
 /**

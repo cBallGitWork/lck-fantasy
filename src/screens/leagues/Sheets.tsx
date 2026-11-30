@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 import { count, Field, GoLink, MainAction, Modal, OutlinedKey, placeOf, plural, SheetKeys } from "../../parts";
 import { leagueGo } from "../../paths";
 import { CopyKey } from "./CopyKey";
-import { capReason, nameReason } from "./forms";
+import { capReason, nameReason } from "./rules";
 import type { PrivateCount, PrivateLeague, ScoringWeeks } from "./types";
 import { deleteLine, deleteTitle, leaveTitle, nameCount, privateCountLine, removeTitle, scoringFrom, weekStarts, WORDS } from "./words";
 import "./Sheets.css";

@@ -1,6 +1,6 @@
 import { count, cx, GoLink, MainAction, NONE, ordinal, OutlinedKey, Panel, plural, RankMove, tierName } from "../../parts";
 import { leagueGo } from "../../paths";
-import { capReason } from "./forms";
+import { capReason } from "./rules";
 import "./LeagueList.css";
 import { GroupMark, LeagueMark } from "./LeagueMark";
 import type { LeagueSummary, PrivateCount } from "./types";

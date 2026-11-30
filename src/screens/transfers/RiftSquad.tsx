@@ -2,7 +2,7 @@ import { formatWon, NONE } from "../../parts";
 import { ofRift, Rift, ROLE_NAME, Tile, type PersonRole, type SquadSlot } from "../../rift";
 import { firstClick } from "./firstClick";
 import type { SlotHolder } from "./lineup";
-import { weekAgainst, type Fixture } from "./plan";
+import { weekAgainst, type Fixture } from "./rules";
 import { groupAt } from "./spots";
 import { buyA, keyFor, putBack, WORDS } from "./words";
 import "./RiftSquad.css";

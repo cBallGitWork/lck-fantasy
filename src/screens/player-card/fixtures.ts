@@ -8,7 +8,7 @@ import { photoOf } from "../../fixtures/photos";
 import { hangulOf } from "../../fixtures/rosters";
 import { playedFromSide, seriesById } from "../../fixtures/series";
 import { FAKER_SEASON, last3, playedBy, T1_FIXTURES, T1_NEXT3 } from "../../fixtures/t1Season";
-import type { CardGame, CardWeek, FixtureRow, NextSeries, PastSeries, PlayerCardData, WeekSeries } from "./card";
+import type { CardGame, CardWeek, FixtureRow, NextSeries, PastSeries, PlayerCardData, WeekSeries } from "./types";
 
 const NAME = "Faker";
 const TEAM: TeamCode = "T1";

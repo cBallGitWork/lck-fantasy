@@ -3,7 +3,7 @@ import { cx, formatWon, oneDecimal, TeamCode } from "../../parts";
 import { ROLE_NAME, Shirt, type PersonRole } from "../../rift";
 import { firstClick } from "./firstClick";
 import type { SlotHolder } from "./lineup";
-import { weekAgainst, type Fixture } from "./plan";
+import { weekAgainst, type Fixture } from "./rules";
 import { keyFor, weekHead, WORDS } from "./words";
 import "./SquadList.css";
 

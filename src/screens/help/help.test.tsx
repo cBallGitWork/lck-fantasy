@@ -11,7 +11,7 @@ import { coachRows, playerRows, tierRows, type HelpData } from "./facts";
 import { GUIDE } from "./guide";
 import { HelpPage, viewOf } from "./HelpPage";
 import { HELP_DATA } from "./index";
-import { FIRST_RULE, RULES } from "./rules";
+import { FIRST_RULE, RULES } from "./rulesText";
 import { coachLine, playerLine } from "./words";
 
 const DATA: HelpData = { ...HELP_DATA, zone: "UTC" };

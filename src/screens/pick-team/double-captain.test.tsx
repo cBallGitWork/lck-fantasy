@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { DOUBLE_CAPTAIN_MULTIPLIER } from "../../fixtures/competition";
 import { expectInOrder, hovers, html, text } from "../../testing/render";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM, type PickPlayer } from "./fixtures";
-import { changeCount, DOUBLE_CAPTAIN, landingOf, pickNews, pickReducer, type PickAction, type PickState } from "./model";
+import { changeCount, DOUBLE_CAPTAIN, landingOf, pickNews, pickReducer, type PickAction, type PickState } from "./rules";
 import { PickTeamView } from "./PickTeamView";
 
 const playerOf = (id: string) => PICK_TEAM_DATA.players[id] as PickPlayer;

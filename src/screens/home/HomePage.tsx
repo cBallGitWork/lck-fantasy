@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { PATHS } from "../../paths";
-import type { FollowingData } from "../following/feed";
+import type { FollowingData } from "../following/rules";
 import { FOLLOWING } from "../following/fixtures";
 import { useCheerPicker, type Picking } from "../following/useCheerPicker";
 import { HomeView } from "./HomeView";

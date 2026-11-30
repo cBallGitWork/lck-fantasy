@@ -6,7 +6,7 @@ import type { Squad } from "../../../convex/squads/squad";
 import { opponent, seriesOf } from "../../fixtures/series";
 import { COMPETITION, SAMPLE_MANAGER, OFF_PAGE_PLAYERS, STATS_PLAYERS, WEEK4_DEADLINE, WEEK4_SERIES } from "../../fixtures/week3";
 import { mToWon } from "../../parts";
-import { pickOf, type FrontDoorRules, type GuestPlayer } from "./pick";
+import { pickOf, type FrontDoorRules, type GuestPlayer } from "./rules";
 
 /** Every player and coach the list offers, at Stats' prices, points and owned %. */
 export const PLAYERS: GuestPlayer[] = [...STATS_PLAYERS, ...OFF_PAGE_PLAYERS]

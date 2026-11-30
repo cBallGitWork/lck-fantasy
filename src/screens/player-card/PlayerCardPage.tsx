@@ -5,7 +5,7 @@ import { Modal, PageFrame, useAnnounce } from "../../parts";
 import { playerId } from "../../fixtures/competition";
 import { compareGo, pickTeamSwapping, transfersSelling } from "../../paths";
 import { markNews, type Mark } from "../../rift";
-import type { CardMark, CardTab, PlayerCardData } from "./card";
+import type { CardMark, CardTab, PlayerCardData } from "./types";
 import { CARD_FROM_PICK_TEAM, MARK_AT_PICK_TEAM } from "./fixtures";
 import { PlayerCard } from "./PlayerCard";
 

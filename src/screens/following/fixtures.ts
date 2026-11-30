@@ -4,7 +4,7 @@
 import { FOLLOWED_WEEK3, MANAGERS } from "../../fixtures/managers";
 import { seriesById } from "../../fixtures/series";
 import { CAPTAIN_MULTIPLIER, HIT_POINTS, statsOf, WEEK2_SERIES, WEEK3_DEADLINE, WEEK3_SERIES_AT_POINTS, type Series } from "../../fixtures/week3";
-import type { FollowingData, SeriesItem, SeriesPlayer } from "./feed";
+import type { FollowingData, SeriesItem, SeriesPlayer } from "./rules";
 
 /** A player's points in a series, his team the Stats list's. */
 const played = (name: string, points: number, captain?: SeriesPlayer["captain"]): SeriesPlayer => ({ name, team: statsOf(name).team, points, ...(captain && { captain }) });

@@ -4,7 +4,7 @@ import { helpGo, PATHS, type Go } from "../../paths";
 import { MarkBadge } from "../../rift";
 import { coachRows, deadlineIn, playerRows, tierRows, type CoachRow, type HelpData } from "./facts";
 import { GLOSSARY } from "./guide";
-import { SCORING_RULE } from "./rules";
+import { SCORING_RULE } from "./rulesText";
 import {
   BUFF_HEADS,
   BUFF_LIKE,

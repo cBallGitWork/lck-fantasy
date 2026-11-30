@@ -2,7 +2,7 @@ import { playerId } from "../../fixtures/week3";
 import { cx, Empty, formatWon, GoLink, Menu, pct, RowPlayer, SideSection } from "../../parts";
 import { cardGo } from "../../paths";
 import { ROLE_KEYS, ROLE_NAME, RoleIcon, type RoleKey } from "../../rift";
-import type { GuestPlayer } from "./pick";
+import type { GuestPlayer } from "./rules";
 import { keyFor, SORT_WORDS, sortLabel, teamLabel, WORDS, type SortKey } from "./words";
 
 /** The list's filters: a role (null for all; an empty Coach slot sets coach), a search, a team (null for all), a sort. */

@@ -6,7 +6,7 @@ import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { NONE, sum } from "../../parts";
 import { expectInOrder, html, plain, text } from "../../testing/render";
 import { SEASON_COACHES, SEASON_PLAYERS, SPANS, STATS_BY_SPAN } from "./fixtures";
-import { listRows, nextView, pageLabel, pageRows, priceChoices, START_VIEW, type StatsView } from "./stats";
+import { listRows, nextView, pageLabel, pageRows, priceChoices, START_VIEW, type StatsView } from "./rules";
 import { StatsPage } from "./StatsPage";
 
 const page = (view: Partial<StatsView>, rows = SEASON_PLAYERS) => (

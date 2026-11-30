@@ -1,5 +1,5 @@
 import { Panel, signed } from "../../parts";
-import type { Confirm } from "./plan";
+import type { Confirm } from "./rules";
 import { confirmedIn, whenCost, WORDS } from "./words";
 
 /** The hit a transfer cost, or `No cost`. */

@@ -1,13 +1,13 @@
 import { convexTest } from "convex-test";
-import { ConvexError } from "convex/values";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { HOUR_MS } from "../world/world.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import schema from "../schema";
+import { refusal } from "../refusal.setup";
 import { modules } from "../test.setup";
-import { ADMIN_PASSWORD_SETTING, type AdminRefusal } from "./access";
+import { ADMIN_PASSWORD_SETTING } from "./access";
 import { SIM_SETTING } from "./clock";
 
 const PASSWORD = "admin-password";
@@ -70,12 +70,6 @@ async function finishReplays(t: Awaited<ReturnType<typeof setUp>>) {
     const rows = await ctx.db.query("liveFrames").withIndex("by_state", (q) => q.eq("state", "polling")).collect();
     for (const row of rows) await ctx.db.patch(row._id, { state: "finished" });
   });
-}
-
-async function refusal(call: Promise<unknown>): Promise<AdminRefusal> {
-  const error = await call.catch((e: unknown) => e);
-  expect(error).toBeInstanceOf(ConvexError);
-  return (error as ConvexError<AdminRefusal>).data;
 }
 
 describe("the admin's Sim page (#398)", () => {

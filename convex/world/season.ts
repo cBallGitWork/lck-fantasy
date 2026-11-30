@@ -154,16 +154,16 @@ async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, prices: Sea
       .query("prices")
       .withIndex("by_season", (q) => q.eq("season", season).eq("fromGameweek", fromGameweek))
       .collect();
-    const byPick = new Map(stored.map((row) => [pricedPickKey(row), row._id]));
+    const byPick = new Map(stored.map((row) => [pickKey(pickOfPrice(row)), row._id]));
     const seen = new Set<string>();
     for (const pick of picks) {
-      const key = pricedPickKey(pick);
+      const key = pickKey(pickOfPrice(pick));
       if ((pick.role === "coach") !== (pick.handle === undefined)) throw new Error(`Price ${key}: a coach has no handle and a player has one.`);
       if (seen.has(key)) throw new Error(`Price ${key} is twice in gameweek ${fromGameweek}.`);
       seen.add(key);
       const id = byPick.get(key);
       if (id === undefined) await ctx.db.insert("prices", { season, fromGameweek, ...pick });
-      else await ctx.db.patch(id, { won: pick.won });
+      else await ctx.db.patch(id, pick);
     }
   }
 }
@@ -206,9 +206,6 @@ export async function marketAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: n
   const rows = await ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season)).collect();
   return { prices: pricesFor(rows, gameweek), roster: rosterFor(rows, gameweek) };
 }
-
-/** A price row's pick, apart from every other in its season and gameweek. */
-const pricedPickKey = (pick: PricedPick) => `${pick.team}:${pick.role}:${pick.handle ?? ""}`;
 
 /** An ISO 8601 time with its zone as ms since the epoch; throws on one that isn't. */
 function utcMs(iso: string): number {

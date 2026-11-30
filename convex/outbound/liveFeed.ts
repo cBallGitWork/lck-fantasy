@@ -5,7 +5,7 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import { internalAction } from "../_generated/server";
 import { isSim } from "../admin/clock";
-import { errorText } from "../feeds/liveFeed";
+import { errorText } from "../feeds/liveWindow";
 
 /** The feed's latest window for a game, by the feed's game id (docs/research/live-data-sources.md, section 3). */
 const LIVE_FEED_WINDOW = "https://feed.lolesports.com/livestats/v1/window/";

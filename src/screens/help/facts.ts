@@ -41,9 +41,9 @@ export type RoleGroup = { per: number; roles: PlayerRole[] };
 export type PlayerRow =
   | { line: "kills" | "deaths"; points: number; cap: number; groups: RoleGroup[] }
   | { line: "assists"; points: number; cap: number; per: number }
-  | { line: "goldLeadAt15"; points: number; atMinutes: number }
+  | { line: "goldLeadAt"; points: number; atMinutes: number }
   | { line: "multikill"; points: number; size: number }
-  | { line: Exclude<PlayerLine, "kills" | "deaths" | "assists" | "goldLeadAt15" | "multikill">; points: number };
+  | { line: Exclude<PlayerLine, "kills" | "deaths" | "assists" | "goldLeadAt" | "multikill">; points: number };
 
 /** The roles grouped by their value, the most-shared value first: kills' 3 (Jungle, Mid, Bot), then 2. */
 function byValue(per: Record<PlayerRole, number>): RoleGroup[] {
@@ -64,8 +64,8 @@ export function playerRows(table: PlayerTable): PlayerRow[] {
       }
       case "assists":
         return [{ line, points: 1, cap: table.assists.max, per: table.assists.per }];
-      case "goldLeadAt15":
-        return [{ line, points: table.goldLeadAt15.points, atMinutes: table.goldLeadAt15.atMinutes }];
+      case "goldLeadAt":
+        return [{ line, points: table.goldLeadAt.points, atMinutes: table.goldLeadAt.atMinutes }];
       case "multikill":
         return Object.entries(table.multikill.points)
           .map(([size, points]) => ({ line, points, size: Number(size) }))

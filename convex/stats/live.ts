@@ -3,7 +3,7 @@
 import { v } from "convex/values";
 import { query } from "../_generated/server";
 import { liveRow } from "../feeds/live";
-import { livePlayerStats, liveTeamStats } from "../feeds/liveFeed";
+import { livePlayerStats, liveTeamStats } from "../feeds/liveWindow";
 
 /** Each player's and team's live lines, by the feed's game id. Null before the first reading: no
  *  live points. A feed that went down keeps its last reading, so points shown stay until final. */

@@ -62,7 +62,7 @@ export const saveSecondTeam = internalMutation({
     const manager = await managerOf(ctx, args.account);
     if (manager === null) throw refuse({ rule: "noManager" });
     const { season, open } = await openSeason(ctx, args);
-    const team = {...args, favouriteTeam: args.favouriteTeam as Id<"teams">, country: manager.country };
+    const team = { ...args, favouriteTeam: args.favouriteTeam as Id<"teams">, country: manager.country };
     refuseProblems(season, open, team);
     return storeEntry(ctx, season, open, manager._id, team);
   },

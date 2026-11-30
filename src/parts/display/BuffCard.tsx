@@ -10,6 +10,15 @@ export type BuffState = { kind: "available" } | { kind: "on" } | { kind: "unavai
 const stateWord = (s: BuffState) => (s.kind === "played" ? playedWeek(s.week) : BUFF_STATE[s.kind]);
 
 /**
+ * A key's click, the second click of a double-click ignored: Play becomes Cancel under the pointer, so a
+ * double-click would play and cancel at once (spec/06-buffs.md:18). A key pressed from the keyboard clicks
+ * with `detail` 0, so it still runs.
+ */
+const singleClick = (run?: () => void) => (click: { detail: number }) => {
+  if (click.detail <= 1) run?.();
+};
+
+/**
  * A buff, as FPL's chip (plate.md, A buff): its gold icon, its name (a heading) with what it does as its
  * hover, its state under it, and an outlined key: Play when available, Cancel when on this week, none
  * otherwise. Never a count.
@@ -32,11 +41,11 @@ export function BuffCard({
 }) {
   const key =
     state.kind === "available" ? (
-      <button type="button" className="buff-card__key" aria-label={playBuff(name)} onClick={onPlay}>
+      <button type="button" className="buff-card__key" aria-label={playBuff(name)} onClick={singleClick(onPlay)}>
         {WORDS.play}
       </button>
     ) : state.kind === "on" ? (
-      <button type="button" className="buff-card__key" aria-label={cancelBuff(name)} onClick={onCancel}>
+      <button type="button" className="buff-card__key" aria-label={cancelBuff(name)} onClick={singleClick(onCancel)}>
         {WORDS.cancel}
       </button>
     ) : null;

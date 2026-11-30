@@ -100,6 +100,7 @@ body { position: relative; }
 .drop a.is-on { background: var(--fill); box-shadow: inset 2px 0 0 var(--text); }
 .drop svg { width: 24px; height: 24px; flex: none; }
 .drop span { color: var(--mid); margin-left: auto; font: 400 12px/1 var(--fig); }
+.team__bar[style*="#0B0B10"] { box-shadow: 0 0 0 1px rgba(255, 255, 255, .6); }
 </style>
 </head>
 <body class="lec">
@@ -118,7 +119,7 @@ body { position: relative; }
   const RIOT = 'Flol was created under Riot Games\' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.';
   // Made up: an LEC Spring Week 1 in 2027, its rosters and prices. The LEC's facts are data, checked when the 2027 schedule is out (spec/16).
   const NAME = { G2: "G2 Esports", FNC: "Fnatic", GX: "GIANTX", KC: "Karmine Corp", MKOI: "Movistar KOI", NAVI: "Natus Vincere", SHFT: "Shifters", SK: "SK Gaming", TH: "Team Heretics", VIT: "Team Vitality" };
-  const BAR = { G2: "#EE3D23", FNC: "#FF5900", KC: "#00CCFF", MKOI: "#009DE1", VIT: "#FFF000", TH: "#C8B06E", SK: "#9B6BE8", GX: "#F5F5F5", NAVI: "#FDF135", SHFT: "#7A52B9" };
+  const BAR = { G2: "#0B0B10", FNC: "#FF5900", KC: "#00CCFF", MKOI: "#009DE1", VIT: "#FFF000", TH: "#C8B06E", SK: "#9B6BE8", GX: "#F5F5F5", NAVI: "#FDF135", SHFT: "#7A52B9" };
   const INK = { VIT: "#0A0820", NAVI: "#0A0820", GX: "#0A0820" };
   // An uneven week, as the LEC's are (spec/16): some teams play twice.
   const OPP = { G2: ["KC", "FNC"], KC: ["G2", "VIT"], MKOI: ["FNC"], FNC: ["MKOI", "G2"], VIT: ["TH", "KC"], TH: ["VIT"], SK: ["GX"], GX: ["SK"], NAVI: ["SHFT"], SHFT: ["NAVI"] };

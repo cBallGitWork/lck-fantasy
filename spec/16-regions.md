@@ -102,3 +102,7 @@ leagues and tables, on the same rules and the same pages.
   regions.
 - A player's nationality flag shows by his name in the player list and the player pop-up, in the
   LEC only. Each player's nationality is data.
+- Where flags show and don't (Craig, 30 Nov 2026). A manager's: league tables and the profile, and
+  not the Following feed or the top bar. An LEC player's: the Transfers list, the Stats table and
+  the pop-up, and not the Rift's shirts, the short card, a league table's Captain column, Compare,
+  Price changes or Series. An LCK player has no flag anywhere.

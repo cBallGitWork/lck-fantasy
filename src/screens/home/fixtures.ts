@@ -3,19 +3,18 @@
 // start, the next deadlines and All managers' counts are Home's own (#473).
 
 import type { BuffEffect } from "../../../convex/squads/buffs";
-import { FOLLOWED_WEEK3, MANAGERS } from "../../fixtures/managers";
+import { FOLLOWED_WEEK3, MANAGERS, TOP_MANAGER } from "../../fixtures/managers";
+import { EVERYONE, weekPointsOf } from "../../fixtures/players";
 import { MY_LEAGUES, MY_OVERALL } from "../../fixtures/myLeagues";
 import { opponent, seriesById, seriesOf } from "../../fixtures/series";
 import { DEFAULT_STREAM, STREAMS } from "../../fixtures/streams";
 import {
   BEST_OF,
   countdown,
-  finalPickOf,
   LIVE_SERIES_ID,
   MANAGER,
   MY_PLAYERS,
   MY_WEEK3,
-  PERFECT_OTHERS,
   PICK_TEAM_SQUAD,
   playedIn,
   playerId,
@@ -110,33 +109,11 @@ const deadline = (from: string, buff?: PlayedBuff): HomeShared["deadline"] => ({
 /** A star or flop as the week panel shows him. */
 const pickOf = (p: WeekPlayer): WeekPick => ({ ...named(p.name), points: p.points, eoPct: p.eoPct });
 
-/** Week 2's made-up points and effective ownership, final: the live pictures' star and flop. */
-const WEEK2_FIELD: WeekPlayer[] = Object.entries({
-  Faker: [2, 62], Keria: [9, 52], Chovy: [12, 45], Ruler: [11, 45], Zeus: [10, 41], Canyon: [8, 37], Peyz: [7, 33],
-  kkOma: [6, 30], Delight: [5, 26], Gumayusi: [4, 22], Oner: [9, 18], Kiin: [15, 8],
-}).map(([name, [points, eoPct]]) => ({ name, points: points!, eoPct: eoPct! }));
+/** A week's players and coaches as star and flop are picked from them: every page's week points and owned %. */
+export const fieldOf = (week: number): WeekPlayer[] => EVERYONE.map((p) => ({ name: p.name, points: weekPointsOf(p.name, week), eoPct: p.ownedPct }));
 
-/** A squad member's final Week 3, before the Captain's ×1.5, as star and flop show it. */
-const week3Of = (name: string) => rawWeekOf(finalPickOf(name));
-
-/** Week 3's made-up points for those neither in Baron Steal FC's squad nor the perfect game. */
-const OTHERS_WEEK3: Record<string, number> = { Keria: 14, Chovy: 17, Peyz: 12, Gumayusi: 10, Oner: 13, Kiin: 15, Doran: 8 };
-
-/** A final Week 3 by name: a squad member's and a perfect pick's worked from their games, the rest made up. */
-function week3PointsOf(name: string): number {
-  const perfect = PERFECT_OTHERS[name];
-  if (perfect) return sum(perfect.map((s) => s.points));
-  return OTHERS_WEEK3[name] ?? week3Of(name);
-}
-
-/** Week 3's made-up effective ownership, in per cent, most owned first. */
-const WEEK3_EO: Record<string, number> = {
-  Faker: 64, Keria: 52, Chovy: 48, Ruler: 45, Zeus: 41, Canyon: 37, Peyz: 33, kkOma: 30, Delight: 26, Gumayusi: 22,
-  Oner: 18, Kiin: 15, Duro: 14, Siwoo: 12, Doran: 10, BuLLDoG: 9, Pyosik: 7,
-};
-
-/** Week 3's players and coaches, final: points and effective ownership. */
-export const WEEK3_FIELD: WeekPlayer[] = Object.entries(WEEK3_EO).map(([name, eoPct]) => ({ name, points: week3PointsOf(name), eoPct }));
+/** Week 3's field so far: the idle pictures' star and flop. */
+export const WEEK3_FIELD: WeekPlayer[] = fieldOf(3);
 
 const starFlopOf = (week: number, field: readonly WeekPlayer[]) => {
   const { stars, flops } = starAndFlop(field);
@@ -172,7 +149,7 @@ export const HOME_LIVE: HomeLiveData = {
     { week: 3, soFar: false, facts: [fact("captained", "Chovy", 38)] },
     { week: 4, soFar: true, facts: [fact("bought", "Kiin", 36_750), fact("sold", "Zeka", 28_930)] },
   ],
-  week: { week: 3, final: false, points: MY_WEEK3.liveTotal, average: POINTS_WEEK.average, highest: POINTS_WEEK.highest, starFlop: starFlopOf(2, WEEK2_FIELD) },
+  week: { week: 3, final: false, points: MY_WEEK3.liveTotal, average: POINTS_WEEK.average, highest: POINTS_WEEK.highest, highestBy: TOP_MANAGER.id, starFlop: starFlopOf(2, fieldOf(2)) },
   live: { home: live.home, away: live.away, score: live.score, game: live.liveGame, bestOf: BEST_OF },
   streams: STREAMS,
   pickedStream: DEFAULT_STREAM,
@@ -192,7 +169,7 @@ export const HOME_IDLE: HomeIdleData = {
   series: { week: 4, rows: WEEK4_SERIES },
   following: following(true),
   managers: [{ week: 4, soFar: true, facts: [fact("captained", "Faker", 34), fact("bought", "Kiin", 41_208), fact("sold", "Zeka", 31_412)] }],
-  week: { week: 3, final: true, points: MY_WEEK3.finalTotal, ...WEEK3_FINAL, starFlop: starFlopOf(3, WEEK3_FIELD) },
+  week: { week: 3, final: true, points: MY_WEEK3.finalTotal, ...WEEK3_FINAL, highestBy: TOP_MANAGER.id, starFlop: starFlopOf(3, WEEK3_FIELD) },
   lineupWeek: 4,
   lineup: PICK_TEAM_SQUAD.flatMap((p) => {
     if (isBench(p.slot)) return [];

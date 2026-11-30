@@ -1,5 +1,5 @@
 import { DOT, GoLink, Loading, NONE, NotFinalTag, Table, Tag, TeamCode, weekName, WeekStep, type Column } from "../../parts";
-import { cardGo, PATHS } from "../../paths";
+import { cardGo, profileGo } from "../../paths";
 import { DoubleCaptainOn, isBench, MarkBadge, ROLE_NAME, SQUAD_SIZE } from "../../rift";
 import type { PointsWeek, ProfilePick } from "./fixtures";
 import { weekTeam, WORDS } from "./words";
@@ -32,8 +32,8 @@ export function ProfilePoints({ week, onWeek, hasPrev, hasNext }: { week: Points
             {WORDS.average} <b className="num">{week.average}</b>
           </span>
         )}
-        {week.highest !== undefined && (
-          <GoLink className="profile__week-fig" go={{ to: PATHS.perfectGame }}>
+        {week.highest !== undefined && week.highestBy && (
+          <GoLink className="profile__week-fig" go={profileGo(week.highestBy)}>
             {WORDS.highest} <b className="num">{week.highest}</b> ›
           </GoLink>
         )}

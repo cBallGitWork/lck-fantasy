@@ -96,6 +96,9 @@ export const WEEK3_DEADLINE = { day: "Wed", date: "13 Jan", time: "7:45am" } as 
 export const POINTS_AT = "2027-01-16T12:10:00Z";
 export const PICK_TEAM_AT = "2027-01-19T22:00:00Z";
 
+/** The preview's one moment, every route's clock: Points', Saturday of Week 3 with T1 v DK game 2 live. */
+export const NOW = POINTS_AT;
+
 /** The time from one instant to a later one, in whole minutes. */
 export interface Countdown {
   days: number;
@@ -124,12 +127,12 @@ function deadlineOf(gameweek: number): string {
   return deadline;
 }
 
-/** Week 4's deadline, 15 minutes before its first series (pick.html), counted down from Pick Team's moment. */
+/** Week 4's deadline, 15 minutes before its first series (pick.html), counted down from the preview's moment. */
 export const WEEK4_DEADLINE = {
   local: "Wed 7:45am",
-  countdown: countdownText(countdown(PICK_TEAM_AT, WEEK4_DEADLINE_AT)),
+  countdown: countdownText(countdown(NOW, WEEK4_DEADLINE_AT)),
   at: WEEK4_DEADLINE_AT,
 } as const;
 
-/** Free transfers Baron Steal FC has for Week 4 before he makes any. */
+/** Free transfers Baron Steal FC has for Week 4 before he makes any: Home's and Transfers' figure. */
 export const WEEK4_FREE_TRANSFERS = 2;

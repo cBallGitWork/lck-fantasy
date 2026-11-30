@@ -1,10 +1,11 @@
-// kkOma's card on the made-up Split 1 (docs/design/approved/coach-card/coach.html), at the two
-// moments the picture draws: from Pick Team (Week 4, Tuesday) and from Points (Week 3 Saturday,
-// T1 v DK game 2 live). This week's series and points come from the shared Week 3 (week3.ts).
+// kkOma's card on the made-up Split 1 (docs/design/approved/coach-card/coach.html), at the preview's
+// one moment (src/fixtures/weeks.ts, NOW): Week 3 Saturday, T1 v DK game 2 live. From Pick Team the
+// card carries Transfer out and the Roster; from Points only Compare. Its series and points come from
+// the shared Week 3 (week3.ts).
 import { hangulOf, ROSTERS, T1_PRICES_M } from "../../fixtures/rosters";
 import { playedFromSide, seriesById } from "../../fixtures/series";
 import { KKOMA_SEASON, last3, playedBy, T1_FIXTURES, T1_NEXT3 } from "../../fixtures/t1Season";
-import { BEST_OF, COMPETITION_TITLE, countedGames, gameAt, MY_PLAYERS, pickedAt, POINTS_SQUAD, seriesPoints, statsOf, WEEK3_SERIES_AT_POINTS, weekGamesOf } from "../../fixtures/week3";
+import { BEST_OF, COMPETITION_TITLE, countedGames, gameAt, MY_PLAYERS, pickedAt, POINTS_SQUAD, rankAmong, seriesPoints, statsOf, WEEK3_SERIES_AT_POINTS, weekGamesOf } from "../../fixtures/week3";
 import { bestOf, type StripNext, type StripPast, sum } from "../../parts";
 import type { RoleKey } from "../../rift";
 import type { CoachCardData, CoachHistory, CoachWeek, FixtureRow, HistoryRow, PlayedSeries, RosterRow, SeasonLine, WeekSeries } from "./types";
@@ -27,14 +28,11 @@ const FORMAT = bestOf(BEST_OF);
 
 const NEXT: StripNext[] = T1_NEXT3.map(({ week, day, opponent, bestOf }) => ({ week, day, opponent, bestOf }));
 
-/** His last three series before Week 4, oldest first. */
-const PAST: StripPast[] = last3(KKOMA_SEASON).map(({ week, day, opponent, points }) => ({ week, day, opponent, points }));
-
 /** T1's next series, as the player card's Fixtures draws them. */
 const FIXTURES: FixtureRow[] = T1_FIXTURES.map(({ week, day, opponent, local }) => ({ week, day, opponent, format: FORMAT, local }));
 
 /** His price in m in each of T1's series, in T1_PLAYED's order (newest first). */
-const HISTORY_PRICES = [7.0, 7.0, 6.5, 6.5, 6.5, 6.5];
+const HISTORY_PRICES = [7.0, 6.5, 6.5, 6.5, 6.5];
 
 const AT_PICK_TEAM = pickedAt(HEAD.name);
 
@@ -75,8 +73,8 @@ const WEEK3: CoachWeek = {
   seriesLost: SERIES_LOST,
 };
 
-/** Week 4 at Pick Team's moment, Tuesday before T1's first series: each series with its time, no points yet. */
-const WEEK4_BEFORE_SERIES: CoachWeek = {
+/** Week 4 before T1's first series, a later moment than the preview's: each series with its time, no points yet. */
+export const WEEK4_BEFORE_SERIES: CoachWeek = {
   week: 4,
   series: T1_FIXTURES.filter((s) => s.week === 4).map(({ id, day, opponent, local }): WeekSeries => ({ id, day, opponent, state: "upcoming", local })),
   total: 0,
@@ -84,7 +82,7 @@ const WEEK4_BEFORE_SERIES: CoachWeek = {
   seriesLost: SERIES_LOST,
 };
 
-/** His series at Week 4's Tuesday, newest first, each with its price. */
+/** His series played so far, newest first, each with its price. */
 const PLAYED_ROWS: HistoryRow[] = playedBy(KKOMA_SEASON).map(({ week, day, opponent, score, games, points, id }, i) => {
   const priceM = HISTORY_PRICES[i];
   if (priceM === undefined) throw new Error(`${HEAD.name} has no price for ${id}`);
@@ -96,40 +94,38 @@ const PAST_SEASONS = [
   { season: "LCK 2025", games: 104, points: 322 },
 ];
 
-/** His price at Points' moment, Week 3 Saturday. */
-const PRICE_AT_POINTS_M = 7.0;
 
 const LIVE = WEEK3_COACH_SERIES.find((s) => s.state === "live");
 if (!LIVE) throw new Error("Week 3 at Points has no live T1 series");
+
+/** His last three series, oldest first: his last two played, then T1 v DK so far. */
+const PAST: StripPast[] = [
+  ...last3(KKOMA_SEASON)
+    .slice(1)
+    .map(({ week, day, opponent, points }) => ({ week, day, opponent, points })),
+  { week: WEEK3.week, day: LIVE.day, opponent: LIVE.opponent, points: LIVE.points, live: true },
+];
 
 /** History at Points' moment: T1 v DK live, its points so far, in place of its final row. */
 const HISTORY_AT_POINTS: CoachHistory = {
   competition: COMPETITION_TITLE,
   rows: [
-    { week: WEEK3.week, day: LIVE.day, opponent: LIVE.opponent, score: LIVE.score, games: LIVE.games.length, priceM: PRICE_AT_POINTS_M, points: LIVE.points, live: true },
-    ...PLAYED_ROWS.filter((r) => !(r.week === WEEK3.week && r.day === LIVE.day)),
+    { week: WEEK3.week, day: LIVE.day, opponent: LIVE.opponent, score: LIVE.score, games: LIVE.games.length, priceM: AT_PICK_TEAM.priceM, points: LIVE.points, live: true },
+    ...PLAYED_ROWS,
   ],
   past: PAST_SEASONS,
 };
 
-const lines =(counts: [number, number][]): SeasonLine[] =>
-  ["First tower", "Most drakes", "Most barons", "Most elders", "Quick win", "Series won", "Series lost"].map((name, i) => ({
-    name,
-    total: counts[i]?.[0] ?? 0,
-    points: counts[i]?.[1] ?? 0,
-    series: name.startsWith("Series"),
-  }));
-
-/** Opened from Pick Team: Week 4, Tuesday, before the deadline. History is the drawn tab. */
-export const FROM_PICK_TEAM: CoachCardData = {
+/** Opened from Points, at the preview's moment: This week is the drawn tab, and no Roster. */
+export const FROM_POINTS: CoachCardData = {
   head: HEAD,
   meta: {
     priceM: AT_PICK_TEAM.priceM,
     moveM: KKOMA_SEASON.riseM,
     form: AT_PICK_TEAM.form,
-    formRank: 1,
+    formRank: rankAmong(HEAD.name, (p) => p.points),
     ownedPct: statsOf(HEAD.name).ownedPct,
-    ownedRank: 2,
+    ownedRank: rankAmong(HEAD.name, (p) => p.ownedPct),
     transfersIn: 310,
     transfersOut: 95,
   },
@@ -138,36 +134,17 @@ export const FROM_PICK_TEAM: CoachCardData = {
     rank: KKOMA_SEASON.place,
     of: KKOMA_SEASON.of,
     games: KKOMA_SEASON.games,
-    lines: KKOMA_SEASON.lines.map(({ line, total, points, series }) => ({ name: line, total, points, series: series ?? false })),
+    lines: KKOMA_SEASON.lines.map(({ line, total, points, series }): SeasonLine => ({ name: line, total, points, series: series ?? false })),
   },
   past: PAST,
   next: NEXT,
-  week: WEEK4_BEFORE_SERIES,
+  week: WEEK3,
   fixtures: FIXTURES,
-  history: { competition: COMPETITION_TITLE, rows: PLAYED_ROWS, past: PAST_SEASONS },
-  roster: [
-    t1Player("top", 0),
-    t1Player("jng", 1),
-    t1Player("mid", 2),
-    t1Player("bot", 3),
-    t1Player("sup", 4),
-  ],
+  history: HISTORY_AT_POINTS,
 };
 
-/** Opened from Points: Week 3 Saturday, T1 v DK game 2 live. This week is the drawn tab. */
-export const FROM_POINTS: CoachCardData = {
-  head: HEAD,
-  meta: { priceM: PRICE_AT_POINTS_M, moveM: 0.5, form: 5.5, formRank: 2, ownedPct: statsOf(HEAD.name).ownedPct, ownedRank: 2, transfersIn: 204, transfersOut: 58 },
-  season: {
-    points: 11,
-    rank: 3,
-    of: 10,
-    games: 10,
-    lines: lines([[3, 1], [2, 1], [1, 1], [0, 0], [0, 0], [3, 9], [1, -1]]),
-  },
-  past: [...PAST.slice(0, 2), { week: 3, day: "Sat", opponent: "DK", points: 2, live: true }],
-  next: NEXT,
-  fixtures: FIXTURES,
-  week: WEEK3,
-  history: HISTORY_AT_POINTS,
+/** Opened from Pick Team: the same card and moment, with the Roster. History is the drawn tab. */
+export const FROM_PICK_TEAM: CoachCardData = {
+  ...FROM_POINTS,
+  roster: [t1Player("top", 0), t1Player("jng", 1), t1Player("mid", 2), t1Player("bot", 3), t1Player("sup", 4)],
 };

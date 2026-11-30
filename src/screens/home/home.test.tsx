@@ -51,7 +51,7 @@ describe("a series live (1440.png)", () => {
       ...["All managers", "Week 3", "Most captained", "GEN Chovy", "38%", "Week 4 so far", "Most bought", "GEN Kiin", "36,750", "Most sold", "HLE Zeka", "28,930"],
       ...deadline("3d19h35m"),
       ...["Week 3", "Points ›", "94", "Not final", "Average", "74", "Highest", "121 ›"],
-      ...["Week 2", "Pts", "Owned", "Star", "GEN Kiin", "15", "8%", "Flop", "T1 Faker", "2", "62%"],
+      ...["Week 2", "Pts", "Owned", "Star", "T1 Doran", "16", "18%", "Flop", "T1 Oner", "14", "22%"],
       ...LEAGUES,
     ]);
   });
@@ -105,9 +105,11 @@ describe("a series live (1440.png)", () => {
     ]);
   });
 
-  test("links Live, Highest, Points, Following, All leagues and the warning row", () => {
+  test("links Live, Highest, Points, Following, All leagues and the warning row; Star and Flop open their week's Perfect game", () => {
     const markup = html(<Home data={HOME_LIVE} />);
-    for (const href of ["/live", "/perfect-game", "/points", "/following", "/leagues", "/pick-team"]) expect(markup).toContain(`href="${href}"`);
+    // Highest opens the week's top manager (Craig, 30 Nov 2026).
+    for (const href of ["/live", "/manager/marco-ruiz", "/points", "/following", "/leagues", "/pick-team", "/perfect-game/2"]) expect(markup).toContain(`href="${href}"`);
+    expect(markup).not.toContain('href="/perfect-game"');
   });
 });
 
@@ -126,7 +128,7 @@ describe("nothing live (1440-idle.png)", () => {
       ...["All managers", "Week 4 so far", "Most captained", "T1 Faker", "34%", "Most bought", "GEN Kiin", "41,208", "Most sold", "HLE Zeka", "31,412"],
       ...deadline("9h45m"),
       ...["Week 3", "Points ›", "109", "Final", "Average", "79", "Highest", "128 ›"],
-      ...["Week 3", "Pts", "Owned", "Star", "DNS Pyosik", "21", "7%", "Flop", "HLE Delight", "9", "26%"],
+      ...["Week 3", "Pts", "Owned", "Star", "GEN Chovy", "22", "41%", "Flop", "T1 Keria", "7", "47%"],
       ...LEAGUES,
     ]);
   });
@@ -151,7 +153,7 @@ describe("nothing live (1440-idle.png)", () => {
     const kiin = { name: "Kiin", team: "GEN", points: 15, eoPct: 8 };
     const doran = { name: "Doran", team: "T1", points: 15, eoPct: 8 };
     const tied = { ...HOME_IDLE, week: { ...HOME_IDLE.week, starFlop: { ...HOME_IDLE.week.starFlop, stars: [kiin, doran] } } };
-    expectInOrder(page(tied), ["Star", "GEN Kiin", "15", "8%", "Star", "T1 Doran", "15", "8%", "Flop", "HLE Delight"]);
+    expectInOrder(page(tied), ["Star", "GEN Kiin", "15", "8%", "Star", "T1 Doran", "15", "8%", "Flop", "T1 Keria"]);
   });
 
   test("before Week 1 is final: the grey ring and Unranked, no rank line (spec/08)", () => {
@@ -209,7 +211,7 @@ describe("cheers and jeers on the Following panel (spec/14)", () => {
     expect(opened).toEqual(["minji"]);
     expectInOrder(text(<Home data={HOME_LIVE} initialPicking={pickerOn(FOLLOWING, "minji")} />), [
       "Cheer or jeer Minji Park",
-      "Chovy Was Right There · Week 3 · 58 pts so far, Bench Boost, 5 transfers, −18",
+      "Chovy Was Right There · Week 3 · 87 pts so far, Bench Boost, 5 transfers, −18",
       "BENCH BOOST IN WEEK 3? BIG PLAY.",
       "Send",
     ]);

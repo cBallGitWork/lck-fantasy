@@ -54,8 +54,8 @@ describe("a league you made (league.html)", () => {
 
   test("lists all 12 rows in rank order, each Captain as his team's bar and code then his name, your row with its chase tag", () => {
     expectInOrder(out, [
-      `1—${MANAGERS.minji.team}${MANAGERS.minji.name}GEN Ruler93315`,
-      `21${MANAGER.team}${MANAGER.name}13 pts to 1stT1 Faker94302`,
+      `1—${MANAGERS.minji.team}${MANAGERS.minji.name}GEN Ruler87309`,
+      `21${MANAGER.team}${MANAGER.name}7 pts to 1stT1 Faker94302`,
       "Peanut Butter Gank",
       "Gank PlankRuth AdeT1 Faker55223",
     ]);

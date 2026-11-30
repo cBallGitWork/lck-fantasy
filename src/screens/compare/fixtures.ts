@@ -1,10 +1,14 @@
-// Compare's made-up data, as its approved picture draws it (docs/design/approved/compare/):
-// Split 1 Week 4, Tuesday, Weeks 1 to 3 final. Faker and kkOma are the cards' own; Chovy and Ryu
-// are the Stats and Transfers pictures'. Only these four have lines until the backend (#36).
+// Compare's made-up data, as its approved picture draws it (docs/design/approved/compare/), at the
+// preview's moment (src/fixtures/weeks.ts, NOW): Week 3 Saturday, T1 v DK live. Faker and kkOma are
+// the cards' own; Chovy's and Ryu's figures are Stats', their series every page's. Only these four
+// have lines until the backend (#36).
 
+import { rankAmong, roleCount, seriesPlayedBy } from "../../fixtures/players";
 import { hangulOf } from "../../fixtures/rosters";
-import { FAKER_SEASON, KKOMA_SEASON, last3, T1_NEXT3, type T1MemberSeason } from "../../fixtures/t1Season";
-import { pickedAt, playerId, statsOf, STATS_PLAYERS, type TeamCode } from "../../fixtures/week3";
+import { opponent, weekOfSeries } from "../../fixtures/series";
+import { gamesOf } from "../../fixtures/standings";
+import { FAKER_SEASON, KKOMA_SEASON, T1_NEXT3, type T1MemberSeason } from "../../fixtures/t1Season";
+import { formOf, pickedAt, playerId, statsOf, STATS_PLAYERS, type TeamCode } from "../../fixtures/week3";
 import type { PersonRole } from "../../rift";
 
 
@@ -70,11 +74,39 @@ function t1Member(season: T1MemberSeason, role: PersonRole): ComparePlayer {
     priceM: pick.priceM,
     riseM: season.riseM,
     ownedPct: statsOf(name).ownedPct,
-    last3: last3(season).map(({ week, day, opponent, points }) => ({ week, day, opponent, points })),
+    last3: last3Of(name, "T1"),
     next3: NEXT_T1,
     lines: [...season.lines],
   };
 }
+
+/** His last three series, oldest first, with his points in each, every page's: T1 v DK so far. */
+const last3Of = (name: string, team: TeamCode): PastSeries[] =>
+  seriesPlayedBy(name)
+    .slice(-3)
+    .map(({ series, points }) => ({ week: weekOfSeries(series.id), day: series.day, opponent: opponent(series, team), points }));
+
+/** Chovy's or Ryu's side: price, form, owned and season from Stats, games and series from every page's. */
+function fromStats(name: string, next3: NextSeries[], lines: ScoringLine[]): ComparePlayer {
+  const stats = statsOf(name);
+  return {
+    id: playerId(name),
+    name,
+    hangul: hangulOf(name),
+    team: stats.team,
+    role: stats.role,
+    games: gamesOf(stats.team),
+    season: { points: stats.points, rank: rankAmong(name, (p) => p.points), among: roleCount(name) },
+    form: formOf(stats.points),
+    priceM: stats.priceM,
+    ...(stats.move > 0 ? { riseM: RISE_M } : {}),
+    ownedPct: stats.ownedPct,
+    last3: last3Of(name, stats.team),
+    next3,
+    lines,
+  };
+}
+
 const NEXT_GEN: NextSeries[] = [
   { week: 4, day: "Thu", opponent: "BRO" },
   { week: 4, day: "Sat", opponent: "T1" },
@@ -83,66 +115,33 @@ const NEXT_GEN: NextSeries[] = [
 
 export const FAKER: ComparePlayer = t1Member(FAKER_SEASON, "mid");
 
-export const CHOVY: ComparePlayer = {
-  id: "chovy",
-  name: "Chovy",
-  hangul: hangulOf("Chovy"),
-  team: "GEN",
-  role: "mid",
-  games: 16,
-  season: { points: 61, rank: 1, among: 10 },
-  form: 20.3,
-  priceM: 17.5,
-  riseM: 0.5,
-  ownedPct: 41,
-  last3: [
-    { week: 2, day: "Sat", opponent: "BRO", points: 11 },
-    { week: 3, day: "Wed", opponent: "KT", points: 9 },
-    { week: 3, day: "Sat", opponent: "HLE", points: 8 },
-  ],
-  next3: NEXT_GEN,
-  lines: [
-    { line: "Kills", total: 70, points: 24 },
-    { line: "Assists", total: 74, points: 12 },
-    { line: "Deaths", total: 9, points: -2 },
-    { line: "Gold lead at 15", total: 11, points: 11 },
-    { line: "Solo kills", total: 8, points: 8 },
-    { line: "First bloods", total: 3, points: 3 },
-    { line: "Deathless", total: 4, points: 4 },
-    { line: "Quadra kills", total: 1, points: 1 },
-    { line: "Steals", total: 0, points: 0 },
-  ],
-};
+/** A price rise this week, in m: Stats marks the risers. */
+const RISE_M = 0.5;
+
+export const CHOVY: ComparePlayer = fromStats("Chovy", NEXT_GEN, [
+  { line: "Kills", total: 70, points: 24 },
+  { line: "Assists", total: 74, points: 12 },
+  { line: "Deaths", total: 9, points: -2 },
+  { line: "Gold lead at 15", total: 11, points: 11 },
+  { line: "Solo kills", total: 8, points: 8 },
+  { line: "First bloods", total: 3, points: 3 },
+  { line: "Deathless", total: 4, points: 4 },
+  { line: "Quadra kills", total: 1, points: 1 },
+  { line: "Steals", total: 0, points: 0 },
+]);
 
 export const KKOMA: ComparePlayer = t1Member(KKOMA_SEASON, "coach");
 
-export const RYU: ComparePlayer = {
-  id: "ryu",
-  name: "Ryu",
-  hangul: hangulOf("Ryu"),
-  team: "GEN",
-  role: "coach",
-  games: 16,
-  season: { points: 26, rank: 2, among: 10 },
-  form: 8.7,
-  priceM: 7.0,
-  ownedPct: 21,
-  last3: [
-    { week: 2, day: "Sat", opponent: "BRO", points: 5 },
-    { week: 3, day: "Wed", opponent: "KT", points: 6 },
-    { week: 3, day: "Sat", opponent: "HLE", points: 9 },
-  ],
-  next3: NEXT_GEN,
-  lines: [
-    { line: "First tower", total: 7, points: 5 },
-    { line: "Most drakes", total: 6, points: 4 },
-    { line: "Most barons", total: 4, points: 3 },
-    { line: "Most elders", total: 0, points: 0 },
-    { line: "Quick win", total: 1, points: 0 },
-    { line: "Series won", total: 5, points: 15, series: true },
-    { line: "Series lost", total: 1, points: -1, series: true },
-  ],
-};
+/** GEN's six series won, none lost; his lines add up to Stats' 26. */
+export const RYU: ComparePlayer = fromStats("Ryu", NEXT_GEN, [
+  { line: "First tower", total: 5, points: 3 },
+  { line: "Most drakes", total: 4, points: 3 },
+  { line: "Most barons", total: 3, points: 2 },
+  { line: "Most elders", total: 0, points: 0 },
+  { line: "Quick win", total: 1, points: 0 },
+  { line: "Series won", total: 6, points: 18, series: true },
+  { line: "Series lost", total: 0, points: 0, series: true },
+]);
 
 /** Every player Compare has lines for, by name. */
 export const COMPARE_PLAYERS: Record<string, ComparePlayer> = Object.fromEntries([FAKER, CHOVY, KKOMA, RYU].map((p) => [p.name, p]));

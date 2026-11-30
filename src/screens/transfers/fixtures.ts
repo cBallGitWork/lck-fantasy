@@ -5,30 +5,27 @@
 import { opponent, seriesOf } from "../../fixtures/series";
 import {
   COMPETITION,
-  finalPickOf,
   formOf,
   HIT_POINTS,
-  OFF_PAGE_PLAYERS,
+  SIGNED_IN,
   PICK_TEAM_SQUAD,
   playerId,
-  rawWeekOf,
-  SIGNED_IN,
+  rankAmong,
+  roleCount,
+  seriesPlayedBy,
   statsOf,
   STATS_PLAYERS,
   TEAM_CAP,
-  WEEK1_SERIES,
-  WEEK2_SERIES,
-  WEEK3_SERIES_FINAL,
   WEEK4_DEADLINE,
   WEEK4_FREE_TRANSFERS,
   WEEK4_SERIES,
-  type StatsPlayer,
   type TeamCode,
 } from "../../fixtures/week3";
 import { mToWon, sum } from "../../parts";
+import { weekPointsOf } from "../../fixtures/players";
 import { SEASON_PLAYERS } from "../stats/fixtures";
 import type { CardFacts } from "./card";
-import type { Confirm, Fixture, ListPlayer, Plan, SquadPlayer, TransferRules } from "./plan";
+import { EMPTY_PLAN, type Confirm, type Fixture, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
 import type { TransfersPageProps } from "./TransfersPage";
 
 
@@ -50,21 +47,21 @@ export const SQUAD: SquadPlayer[] = PICK_TEAM_SQUAD.map((p) => ({
   team: p.team,
   role: p.role,
   priceWon: mToWon(p.priceM),
-  weekPoints: rawWeekOf(finalPickOf(p.name)),
+  weekPoints: weekPointsOf(p.name, 3),
   form: p.form,
   points: statsOf(p.name).points,
   ownedPct: statsOf(p.name).ownedPct,
   mark: p.mark,
 }));
 
-/** A made-up list player; his form and last week's points follow from his season points. */
+/** A list player: his form follows from his season points, his Week 3 is every page's. */
 const player = (role: ListPlayer["role"], name: string, team: TeamCode, priceM: number, points: number, ownedPct: number): ListPlayer => ({
   id: playerId(name),
   name,
   team,
   role,
   priceWon: mToWon(priceM),
-  weekPoints: Math.round(points / 3),
+  weekPoints: weekPointsOf(name, 3),
   form: formOf(points),
   points,
   ownedPct,
@@ -119,18 +116,6 @@ export const RULES: TransferRules = { freeTransfers: freeLeft, hitPoints: HIT_PO
 /** Siwoo sold, Kingen in. */
 export const PICTURE_PLAN: Plan = { sold: { flex: PLAYERS.find((p) => p.name === "Kingen") ?? null }, replacing: null };
 
-/** Every made-up player and coach, so a card's ranks are among his whole role. */
-const EVERYONE = [...STATS_PLAYERS, ...OFF_PAGE_PLAYERS];
-
-/** Where a figure ranks among his role: 1st for the most. */
-function rankAmong(name: string, figure: (p: StatsPlayer) => number): number {
-  const me = statsOf(name);
-  return 1 + EVERYONE.filter((p) => p.role === me.role && figure(p) > figure(me)).length;
-}
-
-/** Weeks 1 to 3, final: the series a card's last 3 come from. */
-const PLAYED = [...WEEK1_SERIES, ...WEEK2_SERIES, ...WEEK3_SERIES_FINAL];
-
 /** Week 5's first series for each team, made up, so every card has its next 3. */
 const WEEK5_FIRST: { teams: [TeamCode, TeamCode]; day: string }[] = [
   { teams: ["T1", "DK"], day: "Wed" },
@@ -140,14 +125,11 @@ const WEEK5_FIRST: { teams: [TeamCode, TeamCode]; day: string }[] = [
   { teams: ["DNS", "BFX"], day: "Fri" },
 ];
 
-/** His season points spread over his team's series so far, the odd ones to the latest; made up. */
-function last3Of(name: string, team: string): CardFacts["last3"] {
-  const series = seriesOf(PLAYED, team);
-  const { points } = statsOf(name);
-  const each = Math.floor(points / series.length);
-  const extra = points % series.length;
-  return series.map((s, i) => ({ points: each + (i >= series.length - extra ? 1 : 0), opponent: opponent(s, team) })).slice(-3);
-}
+/** His last three series and his points in each, every page's: T1 v DK so far. */
+const last3Of = (name: string, team: string): CardFacts["last3"] =>
+  seriesPlayedBy(name)
+    .slice(-3)
+    .map(({ series, points }) => ({ points, opponent: opponent(series, team) }));
 
 /** His next 3: the week's series, then Week 5's first. */
 function next3Of(team: string): CardFacts["next3"] {
@@ -165,7 +147,7 @@ function cardOf(p: ListPlayer): CardFacts {
     return value;
   };
   return {
-    among: EVERYONE.filter((o) => o.role === p.role).length,
+    among: roleCount(p.name),
     pointsRank: rankAmong(p.name, (o) => o.points),
     ownedRank: rankAmong(p.name, (o) => o.ownedPct),
     season: row && {
@@ -197,4 +179,15 @@ export const TRANSFERS_PICTURE: TransfersPageProps = {
   teams: TEAMS_PLAYING,
   initialPlan: PICTURE_PLAN,
   cards: Object.fromEntries([...SQUAD, ...PLAYERS].map((p) => [p.id, cardOf(p)])),
+};
+
+/**
+ * The route's week, the preview's story (src/fixtures/weeks.ts, NOW): Week 3 under way, no Week 4
+ * transfers made yet, so every free transfer Home counts and nothing staged on open.
+ */
+export const TRANSFERS_NOW: TransfersPageProps = {
+  ...TRANSFERS_PICTURE,
+  rules: { ...RULES, freeTransfers: WEEK4_FREE_TRANSFERS },
+  confirms: [],
+  initialPlan: EMPTY_PLAN,
 };

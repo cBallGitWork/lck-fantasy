@@ -122,6 +122,20 @@ describe("a season loaded from data/lck", () => {
     expect(hits).toEqual([6, 4]);
   });
 
+  test("a reload never moves a final gameweek back to to come (SC-154, spec/10: a closed gameweek's points never move)", async () => {
+    const { t, read } = await loaded();
+    await t.run(async (ctx) => {
+      const [, , third, fourth] = await ctx.db.query("gameweeks").withIndex("by_season").collect();
+      await ctx.db.patch(third!._id, { state: "toCome" });
+      await ctx.db.patch(fourth!._id, { state: "final" });
+    });
+    const data = structuredClone(LCK_2027);
+    data.gameweeks[0]!.state = "toCome";
+    data.gameweeks[2]!.state = "live";
+    await t.mutation(season.loadSeason, { data });
+    expect((await read())!.gameweeks.map((gw) => gw.state)).toEqual(["final", "final", "live", "final"]);
+  });
+
   test("a season not loaded reads as none", async () => {
     const t = convexTest(schema, modules);
     expect(await t.query(season.seasonOf, LCK)).toBeNull();

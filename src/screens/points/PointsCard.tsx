@@ -1,8 +1,8 @@
-import { Crest, cx, gameNo, GoLink, LinkGo, NONE, outcome, seriesResult, signed } from "../../parts";
+import { against, Crest, cx, DOT, gameNo, GoLink, LinkGo, NONE, outcome, seriesResult, signed } from "../../parts";
 import { cardGo, seriesGo } from "../../paths";
 import { CardPoints, MARK_NAME, MarkBadge, ResultChip, RiftCard } from "../../rift";
 import type { PointsGame, PointsPlayer, PointsSeries, PointsStarter } from "./types";
-import { captainNote, dot, versus, WORDS } from "./words";
+import { captainNote, WORDS } from "./words";
 
 /** A series' header row: day, the opponent's crest, `v HLE ›` to its Series page, `W 2–1` or `Live 1–0`, its points. */
 function SeriesRow({ s, span }: { s: PointsSeries; span: number }) {
@@ -14,7 +14,7 @@ function SeriesRow({ s, span }: { s: PointsSeries; span: number }) {
           <span className="quiet">{s.day}</span>
           <Crest team={s.opponent} size="crestSmall" />
           <GoLink go={seriesGo(s.id)} className="points__card-go hover-line">
-            {versus(s.opponent)} ›
+            {against([s.opponent])} ›
           </GoLink>
           {live ? (
             <>
@@ -52,7 +52,7 @@ function GameRow({ g, coach, counts }: { g: PointsGame; coach: boolean; counts: 
           <td className="points__card-k num">{g.kda?.[2]}</td>
         </>
       )}
-      <td className="points__card-lines quiet">{g.lines.join(dot)}</td>
+      <td className="points__card-lines quiet">{g.lines.join(DOT)}</td>
       <td className="points__fig num">
         <CardPoints points={g.points} counted={counted} />
       </td>

@@ -1,10 +1,9 @@
 // The coach card's tabs: This week, Fixtures, History and Roster (coach.html; Fixtures as the player card's).
 import { Fragment } from "react";
-import { gameNo, LiveTag, money, MeDot, NONE, pct, perGame, seriesResult, seriesTitle, signed, sum, Table, TeamCode, Time, YOUR_TIME } from "../../parts";
+import { DOT, gameNo, LiveTag, money, MeDot, NONE, pct, perGame, seriesResult, seriesTitle, signed, sum, Table, TeamCode, Time, VERSUS, weekName, YOUR_TIME } from "../../parts";
 import { ROLE_NAME } from "../../rift";
 import type { CoachHistory, CoachWeek, FixtureRow, HistoryRow, PastSeason, PlayedSeries, RosterRow, WeekSeries } from "./types";
-import { dot, scoredBy, seriesIfs, weekNo, WORDS } from "./words";
-
+import { scoredBy, seriesIfs, WORDS } from "./words";
 
 const isPlayed = (s: WeekSeries): s is PlayedSeries => s.state !== "upcoming";
 
@@ -32,7 +31,7 @@ export function CoachThisWeek({ week }: { week: CoachWeek }) {
                   <tr key={i} className={g.counts ? undefined : "coach-card__drop"}>
                     <td className="coach-card__g coach-card__soft">{gameNo(i + 1)}</td>
                     <td className="coach-card__g coach-card__soft">{g.result ?? ""}</td>
-                    <td className="coach-card__soft">{g.clock ?? (g.lines.length > 0 ? g.lines.join(" · ") : NONE)}</td>
+                    <td className="coach-card__soft">{g.clock ?? (g.lines.length > 0 ? g.lines.join(DOT) : NONE)}</td>
                     <td className="coach-card__pts num">{g.points}</td>
                   </tr>
                 ))}
@@ -45,7 +44,7 @@ export function CoachThisWeek({ week }: { week: CoachWeek }) {
       <table className="coach-card__games">
         <tbody>
           <tr className="coach-card__total">
-            <td>{weekNo(week.week)}</td>
+            <td>{weekName(week.week)}</td>
             <td className="coach-card__pts num">{started ? week.total : NONE}</td>
           </tr>
         </tbody>
@@ -87,11 +86,11 @@ export function CoachFixtures({ rows, team }: { rows: FixtureRow[]; team: string
           cell: (r) => (
             <>
               {r.day}
-              {dot}
+              {DOT}
               <b>
-                <TeamCode team={team} /> {WORDS.versus} <TeamCode team={r.opponent} />
+                <TeamCode team={team} /> {VERSUS} <TeamCode team={r.opponent} />
               </b>
-              {dot}
+              {DOT}
               {r.format}
             </>
           ),
@@ -123,7 +122,7 @@ export function CoachHistoryTab({ history, shown, team }: { history: CoachHistor
             head: WORDS.series,
             cell: (r) => (
               <>
-                {`${r.day}${dot}${seriesResult(r.score, r.live ?? false)} `}
+                {`${r.day}${DOT}${seriesResult(r.score, r.live ?? false)} `}
                 <TeamCode team={r.opponent} />
                 {r.live && <> <LiveTag /></>}
               </>

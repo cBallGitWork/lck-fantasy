@@ -1,10 +1,10 @@
 import { BUFFS } from "../../fixtures/week3";
-import { cx, DIVISION_NUMERAL, LinkGo, NONE, signed, TierTag, Time } from "../../parts";
+import { cx, DIVISION_NUMERAL, LinkGo, NONE, signed, TierTag, Time, weekName } from "../../parts";
 import { helpGo, PATHS, type Go } from "../../paths";
 import { MarkBadge } from "../../rift";
 import { coachRows, deadlineIn, playerRows, tierRows, type CoachRow, type HelpData } from "./facts";
-import { GLOSSARY } from "./guide";
-import { SCORING_RULE } from "./rules";
+import { GLOSSARY } from "./guide/words";
+import { SCORING_RULE } from "./rules/words";
 import {
   BUFF_HEADS,
   BUFF_LIKE,
@@ -17,7 +17,6 @@ import {
   PLAYER_HEADS,
   playerLine,
   TIER_HEAD,
-  weekName,
   type Block,
 } from "./words";
 

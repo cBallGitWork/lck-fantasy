@@ -1,6 +1,6 @@
-import { gameNo, NONE, seriesResult, seriesTitle, sum, Table, Time } from "../../parts";
+import { gameNo, NONE, seriesResult, seriesTitle, sum, Table, Time, weekName } from "../../parts";
 import type { CardWeek, PlayedSeries, WeekSeries } from "./card";
-import { captainSum, weekNo } from "./words";
+import { captainSum } from "./words";
 
 /** A series' points: the games that count. */
 const seriesPoints = (s: PlayedSeries) => sum(s.games.filter((g) => g.counts).map((g) => g.points));
@@ -56,7 +56,7 @@ export function ThisWeek({ week }: { week: CardWeek }) {
         rows={[week]}
         rowKey={(w) => String(w.week)}
         columns={[
-          { key: "week", cell: (w) => weekNo(w.week) },
+          { key: "week", cell: (w) => weekName(w.week) },
           { key: "gap", cell: () => null },
           {
             key: "captain",

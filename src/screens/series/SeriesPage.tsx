@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { cx, FinalTag, GoLink, LinkGo, LiveTag, NotFinalTag, PageFrame, score, Tag, Time } from "../../parts";
+import { cx, DOT, FinalTag, GoLink, LinkGo, LiveTag, NotFinalTag, PageFrame, score, Tag, Time, VERSUS, weekLine } from "../../parts";
 import { PATHS } from "../../paths";
 import "./series.css";
 import { gameWon, RosterList, TeamGrid } from "./TeamGrid";
 import type { SeriesLine } from "../../../convex/gameweeks/seriesLine";
 import type { NextSeries, PlayedSeries, SeriesView, SeriesWhen, Side } from "./types";
-import { dot, weekLine, WORDS } from "./words";
+import { WORDS } from "./words";
 
 function Frame({ account, children }: { account: string | null; children: ReactNode }) {
   return (
@@ -25,18 +25,18 @@ function Scorebug({ home, away, middle, loser }: { home: Side; away: Side; middl
     <div className="series__bug">
       <div className={cx("series__bug-team", loser === "home" && "series__bug-team--lost")}>
         <b className="series__bug-code">{home.code}</b>
-        <small className="quiet num">{named(home) ? `${home.name} · ${home.record}` : home.record}</small>
+        <small className="quiet num">{named(home) ? `${home.name}${DOT}${home.record}` : home.record}</small>
       </div>
-      <div className={cx("series__bug-score num", middle === WORDS.versus && "series__bug-score--v")}>{middle}</div>
+      <div className={cx("series__bug-score num", middle === VERSUS && "series__bug-score--v")}>{middle}</div>
       <div className={cx("series__bug-team series__bug-team--away", loser === "away" && "series__bug-team--lost")}>
-        <small className="quiet num">{named(away) ? `${away.record} · ${away.name}` : away.record}</small>
+        <small className="quiet num">{named(away) ? `${away.record}${DOT}${away.name}` : away.record}</small>
         <b className="series__bug-code">{away.code}</b>
       </div>
     </div>
   );
 }
 
-const whenLine = (w: SeriesWhen) => `${weekLine(w.competition, w.week)} · ${w.day} ${w.date}`;
+const whenLine = (w: SeriesWhen) => `${weekLine(w.competition, w.week)}${DOT}${w.day} ${w.date}`;
 
 /** The line under the scorebug: its tags and words, the time, then Watch › while live or before,
  *  and `end` at the right. */
@@ -60,7 +60,7 @@ function YouAverage({ line }: { line: SeriesLine }) {
           <span className="series__you">
             {WORDS.you} <b className="num">{line.you}</b>
           </span>
-          <i>{dot}</i>
+          <i>{DOT}</i>
         </>
       )}
       {WORDS.average} <b className="num">{line.average}</b>
@@ -89,7 +89,9 @@ function Played({ series, live, account }: { series: PlayedSeries; live: boolean
           <FinalTag final />
         )}
         <span>
-          {when.format} · {whenLine(when)}
+          {when.format}
+          {DOT}
+          {whenLine(when)}
         </span>
       </Meta>
       <div className="series__two">
@@ -115,7 +117,7 @@ export function SeriesNext({ series, account }: { series: NextSeries; account: s
   const { home, away, when } = series;
   return (
     <Frame account={account}>
-      <Scorebug home={home} away={away} middle={WORDS.versus} />
+      <Scorebug home={home} away={away} middle={VERSUS} />
       <Meta when={when} watch>
         <Tag>{when.format}</Tag>
         <span>{whenLine(when)}</span>

@@ -1,15 +1,15 @@
 import type { ReactNode } from "react";
 import { MANAGER } from "../../fixtures/week3";
-import { PageFrame, Placeholder, score as scoreText, useAnnounceChange } from "../../parts";
+import { DOT, PageFrame, Placeholder, score as scoreText, useAnnounceChange } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import "./live.css";
 import { PointsPanel } from "./Panel";
 import { BugFinal, BugNow, Idle, StreamPicker } from "./Stage";
 import type { LiveBug, LiveDownProps, LiveIdleProps, LiveNowProps, Picker, WeekTotal } from "./types";
-import { dot, WORDS } from "./words";
+import { WORDS } from "./words";
 
 /** What the live region says as a series moves: the score, then your week (`T1 1–0 DK · Your week 94`). */
-export const liveNews = (bug: LiveBug, week: WeekTotal) => `${bug.home} ${scoreText(bug.score)} ${bug.away}${dot}${WORDS.yourWeek} ${week.total}`;
+export const liveNews = (bug: LiveBug, week: WeekTotal) => `${bug.home} ${scoreText(bug.score)} ${bug.away}${DOT}${WORDS.yourWeek} ${week.total}`;
 
 /** The page: its h1, unseen, then the dark stage (stream, scorebug, picker) in the main column, your points beside it. */
 function LiveFrame({ screen, bug, picker, panel }: { screen: ReactNode; bug: ReactNode; picker: Picker; panel: ReactNode }) {

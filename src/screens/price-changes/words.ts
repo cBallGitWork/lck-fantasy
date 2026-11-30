@@ -1,13 +1,15 @@
 // Price changes' words, named once. Every word a player reads on this screen lives here.
 
+import { HEADS, weekName } from "../../parts";
+
 export const WORDS = {
   title: "Price changes",
   hangul: "가격 변동",
   /** The table's column heads. */
-  player: "Player",
+  player: HEADS.player,
   was: "Was",
   now: "Now",
-  owned: "Owned",
+  owned: HEADS.owned,
   /** The two lists' heads. */
   rises: "Rises",
   falls: "Falls",
@@ -22,4 +24,4 @@ export const WORDS = {
 } as const;
 
 /** `Week 4 prices`: the week the step bar shows. */
-export const weekPrices = (week: number) => `Week ${week} prices`;
+export const weekPrices = (week: number) => `${weekName(week)} prices`;

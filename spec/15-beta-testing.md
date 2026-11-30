@@ -28,6 +28,15 @@ it, so all of this is Flol's own.
   Leaguepedia pages for it), read by the same loaders as live data. A run needs no internet and
   comes out the same each time.
 - Prices from the price formula run on 2025's data, with no hand edits.
+- The sim's prices (Craig, 30 Nov 2026):
+  - 2025's data is the LCK's Oracle's Elixir rows for 2025, kept in the repo as 2026's are. 2025
+    counts alone for Split 1, as the files hold nothing earlier.
+  - Split 2's fresh prices take 2026's Split 1 as last season (75%) and 2025 as the one before
+    (25%), on Split 2's rosters. Example: Peyz's Split 1 shapes his Split 2 price.
+  - A rookie the formula leaves unpriced, with under 10 series, takes the first-team floor, ₩6m.
+  - Everyone who plays a game in a split is priced at that split's start, on the team of his
+    first game in it. A move mid-split keeps his price.
+  - The sim has no academy players: everyone in the file is first-team, from ₩6m.
 
 ## The clock
 

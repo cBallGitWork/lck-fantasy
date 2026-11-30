@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { SPEC_PLAYER_TABLE } from "../scoring/scoring.fixture";
 import { DHOKLA, GEN, KIIN, LIVE_WINDOWS, LYON } from "./fixtures/live.fixture";
-import { biggestMultikill,livePlayerStats, liveTeamStats, parseLiveWindow, readWindow, type LiveReading, type LiveWindow } from "./liveFeed";
+import { biggestMultikill, livePlayerStats, liveTeamStats, parseLiveWindow, PAUSED, readWindow, type LiveReading, type LiveWindow } from "./liveFeed";
 
 const { start, beforeFirstBlood, firstBlood, at15, end } = LIVE_WINDOWS;
 const GOLD_AT_MINUTES = SPEC_PLAYER_TABLE.goldLeadAt15.atMinutes;
@@ -76,6 +76,25 @@ describe("readWindow", () => {
     expect(fold(nextWindow((f) => (f.blueTeam.towers = 1))).teams.some((t) => t.firstTower)).toBe(false);
   });
 
+  test("a reading started after a kill gives no first blood live: the final stats settle it (spec/05-scoring.md:37, SC-631)", () => {
+    const midGame = nextWindow((f) => (f.blueTeam.participants[0]!.kills = 2));
+    const nextKill = nextWindow((f) => (f.redTeam.participants[2]!.kills = 1), midGame);
+    expect(fold(midGame, nextKill).players.some((p) => p.firstBloodKill)).toBe(false);
+  });
+
+  test("gold is read at 15:00 of game time: a 2-minute pause at 10:00 reads it 17 minutes in (spec/11-live-points.md:22, SC-630)", () => {
+    const begun = fold(start).startedAt!;
+    const minute = 60 * SECOND;
+    const paused = windowAt(begun + 10 * minute, (f) => (f.gameState = PAUSED));
+    const resumed = windowAt(begun + 12 * minute);
+    const wallClock15 = windowAt(begun + 15 * minute);
+    const gameClock15 = windowAt(begun + 17 * minute);
+    expect(livePlayerStats(fold(start, paused, resumed, wallClock15), KIIN).goldDiffAt15).toBeNull();
+    const read = fold(start, paused, resumed, wallClock15, gameClock15);
+    expect(livePlayerStats(read, KIIN).goldDiffAt15).not.toBeNull();
+    expect(read.pausedMs).toBe(2 * minute);
+  });
+
   test("a window already read changes nothing", () => {
     const once = fold(start, firstBlood);
     expect(readWindow(once, firstBlood, GOLD_AT_MINUTES)).toEqual(once);
@@ -106,13 +125,20 @@ describe("the feed going down", () => {
   });
 });
 
-/** A one-frame window a second after `start`'s last frame: `change` edits a copy of that frame. */
-function nextWindow(change: (frame: LiveWindow["frames"][number]) => void): LiveWindow {
-  const last = start.frames.at(-1)!;
-  const frame = structuredClone(last);
-  frame.rfc460Timestamp = new Date(Date.parse(last.rfc460Timestamp) + SECOND).toISOString();
-  change(frame);
-  return { ...start, frames: [frame] };
+type Frame = LiveWindow["frames"][number];
+
+/** A one-frame window a second after `after`'s last frame (`start`'s by default): `change` edits a copy of that frame. */
+function nextWindow(change: (frame: Frame) => void, after: LiveWindow = start): LiveWindow {
+  const last = after.frames.at(-1)!;
+  return windowAt(Date.parse(last.rfc460Timestamp) + SECOND, change, last);
+}
+
+/** A one-frame window at `at`: a copy of `frame` (`start`'s last by default) that `change` edits. */
+function windowAt(at: number, change: (frame: Frame) => void = () => {}, frame: Frame = start.frames.at(-1)!): LiveWindow {
+  const copy = structuredClone(frame);
+  copy.rfc460Timestamp = new Date(at).toISOString();
+  change(copy);
+  return { ...start, frames: [copy] };
 }
 
 describe("two at once in one frame", () => {

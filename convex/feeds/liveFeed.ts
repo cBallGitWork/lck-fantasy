@@ -48,6 +48,8 @@ export const FEED_ROLES: Record<string, PlayerRole> = { top: "top", jungle: "jun
 const PLAYERS_PER_TEAM = 5;
 export const ELDER = "elder";
 export const FINISHED = "finished";
+/** The feed's state for a paused game: its clock stops, so a paused stretch isn't game time. */
+export const PAUSED = "paused";
 const MS_PER_MINUTE = 60_000;
 /** LoL's own multikill timers: each kill within 10 s of the last, a penta within 30 s of the quadra. */
 const MULTIKILL_GAP_MS = 10_000;
@@ -96,6 +98,11 @@ export const liveReading = v.object({
   /** The first frame with any gold: the game clock's 0:00. Null while the game loads. */
   startedAt: nullableNumber,
   lastFrameAt: v.number(),
+  /** Time spent paused since the start, so game time is `lastFrameAt - startedAt - pausedMs`.
+   *  Optional for readings stored before it was kept: those count no pause. */
+  pausedMs: v.optional(v.number()),
+  /** Whether the last frame was paused. */
+  paused: v.optional(v.boolean()),
   finished: v.boolean(),
   players: v.array(livePlayer),
   /** Blue, then red. */
@@ -125,7 +132,8 @@ export function parseLiveWindow(json: unknown): LiveWindow {
 }
 
 /** The reading after one more window: every frame folded in, in order. Gold is read
- *  `goldAtMinutes` in: the scoring table's `goldLeadAt15.atMinutes`. */
+ *  `goldAtMinutes` of game time in, pauses left out (spec/11, Live): the scoring table's
+ *  `goldLeadAt15.atMinutes`. */
 export function readWindow(previous: LiveReading | null, window: LiveWindow, goldAtMinutes: number): LiveReading {
   let reading = previous ?? emptyReading(window);
   for (const frame of window.frames) reading = readFrame(reading, frame, goldAtMinutes * MS_PER_MINUTE);
@@ -161,8 +169,12 @@ function readFrame(reading: LiveReading, frame: FeedFrame, goldAtMs: number): Li
   const at = Date.parse(frame.rfc460Timestamp);
   if (at <= reading.lastFrameAt) return reading;
   const startedAt = reading.startedAt ?? (frame.blueTeam.totalGold + frame.redTeam.totalGold > 0 ? at : null);
-  const firstBloodTaken = reading.players.some((p) => p.firstBloodKill);
-  const reachesMark = startedAt !== null && at >= startedAt + goldAtMs;
+  // A stretch that began paused isn't game time: a 2-minute pause at 10:00 reads gold 2 minutes later.
+  const pausedMs = (reading.pausedMs ?? 0) + (reading.paused && startedAt !== null ? at - reading.lastFrameAt : 0);
+  // Any kill already seen, credited or not, means the next isn't first blood (spec/05): after a
+  // reading started mid-game, or two first kills at once, the final stats settle it.
+  const firstBloodTaken = reading.players.some((p) => p.kills > 0);
+  const reachesMark = startedAt !== null && at - startedAt - pausedMs >= goldAtMs;
   const byId = new Map([...frame.blueTeam.participants, ...frame.redTeam.participants].map((p) => [p.participantId, p]));
   // A reading's first frame is its baseline: kills and towers already there when it started
   // mid-game have no known order, so first blood and first tower wait for the final stats.
@@ -194,7 +206,7 @@ function readFrame(reading: LiveReading, frame: FeedFrame, goldAtMs: number): Li
     const firstTower = team.firstTower || (noTowerYet && towerTakers === 1 && fed.towers > 0);
     return { ...team, towers: fed.towers, barons: fed.barons, elders, drakes: fed.dragons.length - elders, firstTower };
   };
-  return { ...reading, startedAt, lastFrameAt: at, finished: frame.gameState === FINISHED, players, teams: reading.teams.map(teamNow) };
+  return { ...reading, startedAt, lastFrameAt: at, pausedMs, paused: frame.gameState === PAUSED, finished: frame.gameState === FINISHED, players, teams: reading.teams.map(teamNow) };
 }
 
 /** The biggest multikill in a run of kill times: each kill within 10 s of the last, a penta 30 s. */

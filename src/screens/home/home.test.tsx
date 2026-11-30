@@ -13,7 +13,7 @@ import { Home } from "./index";
 import type { HomeData } from "./types";
 
 const HEAD = ["Baron Steal FC", "바론 스틸 FC", "Emerald I", "에메랄드 1", "48,211", "6,904", "Badge"];
-const LEAGUES = ["Leagues", "All leagues ›", "United Kingdom", "1,402", "233", "T1 supporters", "3,118", "510", "Pub League", "2nd", "1", "Flol Discord", "14th", "2", "Sponsor", "All sponsors are made up."];
+const LEAGUES = ["Leagues", "All leagues ›", "United Kingdom", "1,402", "233", "T1 supporters", "3,118", "510", "Pub League", "2", "1", "Flol Discord", "14", "2", "Sponsor", "All sponsors are made up."];
 const NEXT = ["Next", "Week 5", "Wed 27 Jan 7:45am", "Week 6", "Wed 3 Feb 7:45am", "Week 7", "Wed 10 Feb 7:45am"];
 const deadline = (countdown: string, buff: string[] = []) => [
   "Week 4 deadline",
@@ -232,6 +232,13 @@ test("a held rank, Overall's or a league's, is RankMove's grey —", () => {
   const markup = html(<Home data={held} />);
   expect(markup.split('class="rank-held"').length - 1).toBe(held.leagues.length + 1);
   expect(markup).not.toContain("rank-up");
+});
+
+test("a private league's rank is a plain number, never an ordinal (spec/12-pages.md:140; UI-075)", () => {
+  const out = page(HOME_IDLE);
+  expect(out).not.toContain("2nd");
+  expect(out).not.toContain("14th");
+  expectInOrder(out, ["Pub League", "2", "Flol Discord", "14"]);
 });
 
 test("Overall's tier and the C carry their hover's lines (spec/12, Words)", () => {

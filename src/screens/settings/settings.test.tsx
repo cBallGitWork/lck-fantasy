@@ -5,7 +5,7 @@ import { expectDeadlinePart, expectInOrder, html, noop, text } from "../../testi
 import { DeleteSheet } from "./DeleteSheet";
 import { BROWSER_ZONE, DEADLINE_AT, DELETE_ROWS, DRAFT, REMINDER_HOURS, SAVED } from "./fixtures";
 import { Settings } from "./index";
-import { capName, changedFields, counter, dirtyTabs, type SettingsTab } from "./settings";
+import { canSave, capName, changedFields, counter, dirtyTabs, type SettingsTab } from "./settings";
 import { changeLine, hoursBefore } from "./words";
 
 const PICTURE = { draft: DRAFT, browserZone: BROWSER_ZONE };
@@ -111,6 +111,16 @@ describe("Settings, each tab as its picture draws it", () => {
     expect(out).not.toContain("•");
   });
 
+  test("a cleared team name keeps Save grey, as sign-up does, and the top bar keeps the saved name", () => {
+    const saveKey = /<button type="button" class="main-action__key[^"]*"( disabled="")?>Save</;
+    expect(settingsOn("Team").match(saveKey)?.[1]).toBeUndefined();
+    for (const teamName of ["", "   "]) {
+      const out = settingsOn("Team", { draft: { ...DRAFT, teamName } });
+      expect(out.match(saveKey)?.[1]).toBe(' disabled=""');
+      expect(out).toContain("Baron Steal FC ▾");
+    }
+  });
+
   test("before the first deadline, favourite team and country are dropdowns", () => {
     const out = settingsOn("Team", { locked: false });
     expect(out).not.toContain("Locked");
@@ -141,6 +151,14 @@ describe("the rules", () => {
     expect(changeLine(changed)).toBe("3 changes: hangul banner, theme, weekly recap");
     expect([...dirtyTabs(changed)]).toEqual(["Team", "Display", "Emails"]);
     expect(changedFields(SAVED, SAVED)).toEqual([]);
+  });
+
+  test("Save needs a change and a typed team name; spaces alone are no name (spec/09)", () => {
+    expect(canSave(SAVED, SAVED)).toBe(false);
+    expect(canSave(SAVED, { ...SAVED, teamName: "Faker's Chair" })).toBe(true);
+    expect(canSave(SAVED, { ...SAVED, teamName: "" })).toBe(false);
+    expect(canSave(SAVED, { ...SAVED, teamName: "  " })).toBe(false);
+    expect(canSave(SAVED, { ...SAVED, teamName: "", theme: "Dark" })).toBe(false);
   });
 
   test("names count hangul one each and stop at 20", () => {

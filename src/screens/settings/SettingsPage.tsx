@@ -20,6 +20,7 @@ import {
 import { CappedInput, LegalNames, Row, TEAM_OPTIONS } from "./form";
 import {
   BROWSER,
+  canSave,
   changedFields,
   dirtyTabs,
   TABS,
@@ -92,7 +93,10 @@ export function SettingsPage(props: SettingsProps) {
           <button type="button" className="settings__text-key" onClick={onReset}>
             {WORDS.reset}
           </button>
-          <MainAction onClick={onSave}>{WORDS.save}</MainAction>
+          {/* A blank team name keeps Save grey, as sign-up's Save team. */}
+          <MainAction disabledReason={canSave(saved, draft) ? undefined : ""} onClick={onSave}>
+            {WORDS.save}
+          </MainAction>
         </div>
       )}
       <LegalFoot />

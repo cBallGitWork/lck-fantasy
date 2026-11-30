@@ -1,5 +1,7 @@
 // Pick Team's words, named once. Every word a player reads on this screen lives here.
 
+import { SAVED_NEWS } from "../../parts";
+
 export const WORDS = {
   title: "Pick Team",
   hangul: "팀 선택",
@@ -7,6 +9,8 @@ export const WORDS = {
   sponsor: "Sponsor",
   view: "View",
   noChanges: "No changes",
+  /** In No changes' place just after a save, the word the live region says. */
+  saved: SAVED_NEWS,
   reset: "Reset",
   save: "Save team",
   /** The Save panel's name for a screen reader: it has no title. */

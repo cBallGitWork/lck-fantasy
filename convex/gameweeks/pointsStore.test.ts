@@ -1,9 +1,12 @@
 import { convexTest } from "convex-test";
 import { describe, expect, test } from "vitest";
 import { internal } from "../_generated/api";
+import type { Id } from "../_generated/dataModel";
+import type { QueryCtx } from "../_generated/server";
 import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import schema from "../schema";
 import { modules } from "../test.setup";
+import { storedGameweek } from "./pointsStore";
 import { HOUR_MS } from "../world/fixtures";
 import lckTeams from "../../data/lck/teams.json";
 
@@ -172,6 +175,46 @@ describe("Points' week Average and average Captain (spec/12, Points; Craig, 30 N
   test("no entry, no breakdown", async () => {
     const { t, season } = await world();
     expect((await t.query(store.weekPointsOf, { season, gameweek: 1 })).mine).toBeNull();
+  });
+});
+
+describe("one read for every manager (Convex's per-function read limit)", () => {
+  /** `ctx` with its reads of the season row and of its gameweeks counted. */
+  function counted(ctx: QueryCtx, season: Id<"seasons">) {
+    const reads = { season: 0, gameweeks: 0 };
+    const db = new Proxy(ctx.db, {
+      get(target, prop) {
+        if (prop === "get") {
+          return (...args: unknown[]) => {
+            if (args.includes(season)) reads.season++;
+            return (target.get as (...a: unknown[]) => unknown)(...args);
+          };
+        }
+        if (prop === "query") {
+          return (table: "gameweeks") => {
+            if (table === "gameweeks") reads.gameweeks++;
+            return target.query(table);
+          };
+        }
+        const value = Reflect.get(target, prop) as unknown;
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
+    return { ctx: { ...ctx, db } as QueryCtx, reads };
+  }
+
+  test("the season and its gameweeks are read as often for ten managers as for one", async () => {
+    const { t, season, entry } = await world();
+    const reads = () =>
+      t.run(async (ctx) => {
+        const watched = counted(ctx, season);
+        await storedGameweek(watched.ctx, season, 1);
+        return watched.reads;
+      });
+    await entry("Ace", BRO_SQUAD);
+    const one = await reads();
+    for (let i = 0; i < 9; i++) await entry(`Manager ${i}`, T1_SQUAD);
+    expect(await reads()).toEqual(one);
   });
 });
 

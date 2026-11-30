@@ -233,7 +233,7 @@ describe("the list's words read on navy (plate, Colour)", () => {
 
   test("a row's name, in the list and List view, is --text, never a key's default dark", () => {
     expect(html(<TransfersPage {...TRANSFERS_PICTURE} />)).toMatch(/class="transfers__who"><button[^>]*class="key-bare"/);
-    expect(rule(css("transfers.css"), ".transfers__who button")).toContain("color: var(--text);");
+    expect(rule(css("../../theme/base.css"), ".key-bare")).toContain("color: var(--text);");
   });
 
   test("Find a player is --text on --paper, its placeholder --mid", () => {

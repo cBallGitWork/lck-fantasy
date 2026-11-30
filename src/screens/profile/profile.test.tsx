@@ -32,15 +32,15 @@ describe("Points", () => {
       "Player",
       "Pts",
       "Series",
-      "Top", "Kiin", "GEN", "11", "v KT 2–0 · Wed", "v HLE 2–1 · Sat",
+      "Top", "GEN", "Kiin", "11", "v KT 2–0 · Wed", "v HLE 2–1 · Sat",
       "Jungle", "Canyon", "14",
       "Mid", "Chovy", "17",
       "Bot", "Ruler", "C", "21",
-      "Support", "Keria", "T1", "9", "v HLE 2–1 · Wed", "v DK 2–0 · Sat",
-      "Flex · Top", "Kingen", "NS", "5", "v DK 0–2 · Thu", "v KRX 0–2 · Fri",
+      "Support", "T1", "Keria", "9", "v HLE 2–1 · Wed", "v DK 2–0 · Sat",
+      "Flex · Top", "NS", "Kingen", "5", "v DK 0–2 · Thu", "v KRX 0–2 · Fri",
       "Coach", "kkOma", "16",
       "Bench",
-      "Bench 1 · Mid", "Bdd", "KT", "—", "Not in KT's lineup",
+      "Bench 1 · Mid", "KT", "Bdd", "—", "Not in KT's lineup",
       "Bench 2 · Jungle", "Cuzz", "9", "v GEN 0–2 · Wed", "v BFX 2–1 · Fri",
       ...LEAGUES,
       "Cheers and jeers · Week 3", "2",
@@ -137,15 +137,19 @@ describe("Transfers", () => {
       ...BANNER,
       "Slot", "Out", "In", "Pts gained",
       "Week 3", "Tue 9:00am", "Bench Boost · 3 hits",
-      "Top", "Doran", "T1 · ₩13.0m", "→", "Kiin", "GEN · ₩13.5m", "+1",
-      "Bot", "Peyz", "T1 · ₩13.0m", "→", "Ruler", "GEN · ₩16.0m", "+4",
-      "Support", "Lehends", "NS · ₩10.0m", "→", "Keria", "T1 · ₩12.0m", "−1",
-      "Flex", "Siwoo", "DK · ₩11.0m", "→", "Kingen", "NS · ₩6.0m", "−4",
-      "Jungle", "Peanut", "NS · ₩15.5m", "→", "Canyon", "GEN · ₩15.5m", "+2",
+      "Top", "T1 Doran ₩13.0m", "→", "GEN Kiin ₩13.5m", "+1",
+      "Bot", "T1 Peyz ₩13.0m", "→", "GEN Ruler ₩16.0m", "+4",
+      "Support", "NS Lehends ₩10.0m", "→", "T1 Keria ₩12.0m", "−1",
+      "Flex", "DK Siwoo ₩11.0m", "→", "NS Kingen ₩6.0m", "−4",
+      "Jungle", "NS Peanut ₩15.5m", "→", "GEN Canyon ₩15.5m", "+2",
       "Week 2", "Mon 12:40pm", "1 free",
-      "Bot", "Smash", "T1 · ₩6.0m", "→", "Peyz", "T1 · ₩13.0m", "+6",
+      "Bot", "T1 Smash ₩6.0m", "→", "T1 Peyz ₩13.0m", "+6",
       ...LEAGUES,
     ]);
+  });
+
+  test("a swap's row draws each team's bar, then the code, then the name (plate.md, A team's colour)", () => {
+    expect(html(page("Transfers"))).toMatch(/<i class="team-bar"[^>]*><\/i>T1 <a[^>]*>Doran<\/a>/);
   });
 
   test("is the Table part's, each week a sub-row with its cost on the right", () => {

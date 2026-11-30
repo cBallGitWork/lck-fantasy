@@ -38,7 +38,8 @@ const pickForm = v.object({
  * gameweek. A split's first deadline doesn't move prices, nor does its last, as the next split starts
  * on fresh ones; both return `moved: null`. Transfers are the changes from each squad saved at the
  * last deadline; a new squad counts only as owners. A pick with no form row isn't moved on form.
- * Once a gameweek: a second is a broken call, said so.
+ * Once a gameweek: a second is a broken call, said so. A move that changed no price stores no row,
+ * so a second run after it isn't caught: harmless, as it reads the same squads and stores the same.
  */
 export const movePrices = internalMutation({
   args: { season: v.id("seasons"), gameweek: v.number(), line: priceLine, form: v.array(pickForm) },

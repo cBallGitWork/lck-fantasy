@@ -131,7 +131,7 @@ export function firstPage<R>(table: readonly R[], isMine: (row: R) => boolean, c
   return from <= cut.top ? [table.slice(0, to)] : [table.slice(0, cut.top), table.slice(from, to)];
 }
 
-/** A gameweek's picks (the Carry column, Overall's tier panel) show only once its deadline has
+/** A gameweek's picks (the Week and Captain columns, Overall's tier panel) show only once its deadline has
  *  passed, as FPL hides picks until then (spec/08, The Leagues page). */
 export function picksShown(deadline: number, now: number): boolean {
   return now >= deadline;

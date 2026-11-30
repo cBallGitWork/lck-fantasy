@@ -110,11 +110,15 @@ export function roleShortfalls(picks: Pick[], settings: SquadSettings): SquadPro
 
 /** A pick's key, apart from a player and a team sharing an id: prices and ownership are keyed by it. */
 export function pickKey(pick: Pick): string {
-  return pick.role === "coach" ? `coach:${pick.id}` : playerKey(pick.id);
+  return pick.role === "coach" ? coachKey(pick.id) : playerKey(pick.id);
 }
 
 export function playerKey(playerId: string): string {
   return `player:${playerId}`;
+}
+
+export function coachKey(teamCode: string): string {
+  return `coach:${teamCode}`;
 }
 
 export function allPicks(squad: Squad): Pick[] {

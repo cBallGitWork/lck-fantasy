@@ -1,5 +1,4 @@
 import { convexTest } from "convex-test";
-import { ConvexError } from "convex/values";
 import { describe, expect, test, vi } from "vitest";
 import { WON_PER_M } from "../../shared/money";
 import { internal } from "../_generated/api";
@@ -9,6 +8,7 @@ import { lckOeId } from "../world/teams.fixture";
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import schema from "../schema";
 import type { Pick, Squad } from "../squads/squad";
+import { refusal } from "../refusal.setup";
 import { modules } from "../test.setup";
 import { INVITE_CAP } from "./invites";
 import type { SaveRefusal } from "./store";
@@ -64,12 +64,6 @@ async function world(data = season()) {
 }
 
 /** The refusal a call throws, as the sheet gets it. */
-async function refusal(call: Promise<unknown>) {
-  const error = await call.then(() => null, (e: unknown) => e);
-  expect(error).toBeInstanceOf(ConvexError);
-  return (error as ConvexError<SaveRefusal>).data;
-}
-
 const stored = (t: ReturnType<typeof convexTest>) =>
   t.run(async (ctx) => ({
     managers: await ctx.db.query("managers").collect(),
@@ -101,7 +95,7 @@ describe("Save team makes the entry (spec/09, Signing up)", () => {
   test("a deadline that moved prices since the pick: refused at today's, saying by how much, and nothing stored", async () => {
     // Faker rose from 18.5m to 24.8m at gameweek 2: ₩100.3m, ₩0.3m over.
     const { t, save } = await world(season([{ team: "T1", role: "mid", handle: "Faker", won: 24_800_000 }]));
-    expect(await refusal(save())).toEqual({
+    expect(await refusal<SaveRefusal>(save())).toEqual({
       rule: "signUp",
       problems: [{ rule: "squad", problem: { rule: "overBudget", budget: 100 * WON_PER_M, cost: 100_300_000 } }],
     });
@@ -110,7 +104,7 @@ describe("Save team makes the entry (spec/09, Signing up)", () => {
 
   test("a squad short of nine, a blank name or an unknown team is refused with each reason", async () => {
     const { save } = await world();
-    const { problems } = (await refusal(save({ squad: { ...SQUAD, bench: [SQUAD.bench[0]!] }, teamName: "  ", favouriteTeam: "lec" }))) as {
+    const { problems } = (await refusal<SaveRefusal>(save({ squad: { ...SQUAD, bench: [SQUAD.bench[0]!] }, teamName: "  ", favouriteTeam: "lec" }))) as {
       problems: unknown[];
     };
     expect(problems).toEqual([
@@ -123,13 +117,13 @@ describe("Save team makes the entry (spec/09, Signing up)", () => {
   test("a pick with no price is refused, never bought free", async () => {
     const { save } = await world();
     const squad = { ...SQUAD, bench: [SQUAD.bench[0]!, player("Nobody", "BFX", "bot")] };
-    expect(await refusal(save({ squad }))).toEqual({ rule: "signUp", problems: [{ rule: "squad", problem: { rule: "unpriced", pickId: "Nobody" } }] });
+    expect(await refusal<SaveRefusal>(save({ squad }))).toEqual({ rule: "signUp", problems: [{ rule: "squad", problem: { rule: "unpriced", pickId: "Nobody" } }] });
   });
 
   test("a pick sent with another team or role than his roster's is refused, and nothing stored (spec/01-squad-and-slots.md:54)", async () => {
     const { t, save } = await world();
     const squad = { ...SQUAD, bench: [player("Clear", "T1", "top"), player("Hype", "KRX", "mid")] };
-    expect(await refusal(save({ squad }))).toEqual({
+    expect(await refusal<SaveRefusal>(save({ squad }))).toEqual({
       rule: "signUp",
       problems: [
         { rule: "offRoster", pickId: "Clear" },
@@ -141,7 +135,7 @@ describe("Save team makes the entry (spec/09, Signing up)", () => {
 
   test("after the last deadline there is no gameweek left to join", async () => {
     const { save } = await world(season([], Date.now() - 30 * MS_PER_DAY));
-    expect(await refusal(save())).toEqual({ rule: "seasonOver" });
+    expect(await refusal<SaveRefusal>(save())).toEqual({ rule: "seasonOver" });
   });
 });
 
@@ -151,7 +145,7 @@ describe("logging in (spec/09, Signing in again)", () => {
     expect(await t.query(store.hasTeam, { ...LCK, account: ACCOUNT })).toBe(false);
     await save();
     expect(await t.query(store.hasTeam, { ...LCK, account: ACCOUNT })).toBe(true);
-    expect(await refusal(save({ teamName: "Second Go" }))).toEqual({ rule: "hasTeam" });
+    expect(await refusal<SaveRefusal>(save({ teamName: "Second Go" }))).toEqual({ rule: "hasTeam" });
     expect(await t.query(store.hasTeam, { ...LCK, account: "discord|sam" })).toBe(false);
   });
 
@@ -243,8 +237,8 @@ describe("a closed test signs up only those Craig invites (spec/10, The road to 
 
   test("with no invite, or a code that isn't one, sign-up is closed and nothing is stored", async () => {
     const { t, save } = await world(closed());
-    expect(await refusal(save())).toEqual({ rule: "closed" });
-    expect(await refusal(save({ invite: "NOPE-NOPE" }))).toEqual({ rule: "noInvite", code: "NOPE-NOPE" });
+    expect(await refusal<SaveRefusal>(save())).toEqual({ rule: "closed" });
+    expect(await refusal<SaveRefusal>(save({ invite: "NOPE-NOPE" }))).toEqual({ rule: "noInvite", code: "NOPE-NOPE" });
     expect(await stored(t)).toEqual({ managers: [], entries: [], picks: [] });
   });
 
@@ -258,7 +252,7 @@ describe("a closed test signs up only those Craig invites (spec/10, The road to 
     const { t, save } = await world(closed());
     const code = await t.mutation(invites.makeInvite, { for: "Sam" });
     await save({ invite: code });
-    expect(await refusal(save({ invite: code, account: "discord|jo" }))).toEqual({ rule: "inviteUsed" });
+    expect(await refusal<SaveRefusal>(save({ invite: code, account: "discord|jo" }))).toEqual({ rule: "inviteUsed" });
   });
 
   test("one invite lets its person into both regions' tests", async () => {

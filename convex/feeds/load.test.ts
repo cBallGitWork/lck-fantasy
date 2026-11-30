@@ -74,8 +74,8 @@ describe("loadOracleElixir", () => {
     expect(snap.stats).toHaveLength(30);
     const clozer = OE_2025_BRION_DRX.clozer;
     expect(statsOf(snap, GAME_IDS[0]!, "Clozer")).toMatchObject({
-      kills: clozer.kills, deaths: clozer.deaths, assists: clozer.assists, goldDiffAt15: clozer.goldDiffAt15,
-      firstBloodKill: clozer.firstBlood, biggestMultikill: clozer.biggestMultikill, raw: gameOnePlayer("Clozer").raw,
+      kills: clozer.kills, deaths: clozer.deaths, assists: clozer.assists, goldLeadAt: clozer.goldLeadAt,
+      firstBlood: clozer.firstBlood, biggestMultikill: clozer.biggestMultikill, raw: gameOnePlayer("Clozer").raw,
     });
     expect(statsOf(snap, GAME_IDS[0]!, "Clozer").soloKills).toBeUndefined();
   });

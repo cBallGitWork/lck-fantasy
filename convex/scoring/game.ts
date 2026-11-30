@@ -12,7 +12,7 @@ export interface PlayerGameStats {
   assists: number;
   /** Gold against the lane opponent at 15:00; null when the source has none. A blank reading
    *  scores 0 and does not hold the series back from final. */
-  goldDiffAt15: number | null;
+  goldLeadAt: number | null;
   soloKills: number;
   /** The first blood's killer only; an assist on it scores nothing. */
   firstBlood: boolean;
@@ -43,7 +43,7 @@ export interface PlayerTable {
   /** Scored as minus points. */
   deaths: RolePerLine;
   /** Gold is read `atMinutes` into the game: 15 in spec/05, held as data (spec/11, Live). */
-  goldLeadAt15: FlatLine & { atMinutes: number };
+  goldLeadAt: FlatLine & { atMinutes: number };
   soloKill: FlatLine;
   firstBlood: FlatLine;
   deathless: FlatLine;
@@ -64,7 +64,7 @@ export function scorePlayerGame(stats: PlayerGameStats, table: PlayerTable): Lin
     kills: when(table.kills, perPoints(stats.kills, table.kills.per[stats.role], table.kills.max)),
     assists: when(table.assists, perPoints(stats.assists, table.assists.per, table.assists.max)),
     deaths: when(table.deaths, 0 - perPoints(stats.deaths, table.deaths.per[stats.role], table.deaths.max)),
-    goldLeadAt15: flat(table.goldLeadAt15, (stats.goldDiffAt15 ?? 0) > 0),
+    goldLeadAt: flat(table.goldLeadAt, (stats.goldLeadAt ?? 0) > 0),
     soloKill: when(table.soloKill, stats.soloKills * table.soloKill.points),
     firstBlood: flat(table.firstBlood, stats.firstBlood),
     deathless: flat(table.deathless, stats.deaths === 0),
@@ -85,6 +85,16 @@ export interface TeamGameStats extends TeamObjectives {
   lengthSeconds: number;
   firstTower: boolean;
   opponent: TeamObjectives;
+}
+
+/** A team's lines in a game for its coach, the other side's objectives beside them (spec/05, The coach). */
+export function coachGameStats(
+  ours: TeamObjectives & { won: boolean; firstTower: boolean },
+  theirs: TeamObjectives,
+  lengthSeconds: number,
+): TeamGameStats {
+  const { won, firstTower, drakes, barons, elders } = ours;
+  return { won, lengthSeconds, firstTower, drakes, barons, elders, opponent: { drakes: theirs.drakes, barons: theirs.barons, elders: theirs.elders } };
 }
 
 export interface CoachTable {

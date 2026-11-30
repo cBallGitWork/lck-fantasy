@@ -39,7 +39,7 @@ function season2026() {
       for (const p of game.players) {
         const key = `player:${p.playerId}`;
         picks.set(key, { key, name: p.playerName, role: p.role, teamId: p.teamId });
-        const stats = { role: p.role, kills: p.kills, deaths: p.deaths, assists: p.assists, goldDiffAt15: p.goldDiffAt15, soloKills: 0, firstBlood: p.firstBloodKill, biggestMultikill: p.biggestMultikill, steals: 0 };
+        const stats = { role: p.role, kills: p.kills, deaths: p.deaths, assists: p.assists, goldLeadAt: p.goldLeadAt, soloKills: 0, firstBlood: p.firstBlood, biggestMultikill: p.biggestMultikill, steals: 0 };
         add(key, total(scorePlayerGame(stats, SPEC_PLAYER_TABLE)));
       }
       for (const team of game.teams) {

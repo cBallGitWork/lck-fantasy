@@ -24,7 +24,7 @@ import type * as admin_testManagerStore from "../admin/testManagerStore.js";
 import type * as admin_testManagers from "../admin/testManagers.js";
 import type * as feeds_leaguepedia from "../feeds/leaguepedia.js";
 import type * as feeds_live from "../feeds/live.js";
-import type * as feeds_liveFeed from "../feeds/liveFeed.js";
+import type * as feeds_liveWindow from "../feeds/liveWindow.js";
 import type * as feeds_load from "../feeds/load.js";
 import type * as feeds_oraclesElixir from "../feeds/oraclesElixir.js";
 import type * as feeds_replay from "../feeds/replay.js";
@@ -83,7 +83,7 @@ declare const fullApi: ApiFromModules<{
   "admin/testManagers": typeof admin_testManagers;
   "feeds/leaguepedia": typeof feeds_leaguepedia;
   "feeds/live": typeof feeds_live;
-  "feeds/liveFeed": typeof feeds_liveFeed;
+  "feeds/liveWindow": typeof feeds_liveWindow;
   "feeds/load": typeof feeds_load;
   "feeds/oraclesElixir": typeof feeds_oraclesElixir;
   "feeds/replay": typeof feeds_replay;

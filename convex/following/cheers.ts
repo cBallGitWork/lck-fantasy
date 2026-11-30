@@ -6,7 +6,7 @@ import { leagueTable, type LeagueMember } from "../leagues/tables";
 import { linesThatFit, pickWeighted, type LineSettings, type Receiver } from "./fit";
 import { followedBy, type Follows } from "./follows";
 import type { CheerKind, CheerLine } from "./lines";
-import { refuseFirst, Refused } from "./refused";
+import { refuse, refuseFirst } from "../refusal";
 
 export interface Cheer {
   kind: CheerKind;
@@ -26,9 +26,6 @@ export type CheerProblem =
   | { rule: "sponsorOnly" }
   | { rule: "alreadySent" }
   | { rule: "lineDoesNotFit"; lineId: string };
-
-/** What a cheer refuses as (`Refused`). */
-const CHEER = "Cheer";
 
 export interface CheerSend {
   from: string;
@@ -66,9 +63,9 @@ export function sendCheer(
   receiver: Receiver,
   settings: LineSettings,
 ): Cheer[] {
-  refuseFirst(CHEER, cheerProblems(cheers, follows, send, lines, receiver, settings));
+  refuseFirst(cheerProblems(cheers, follows, send, lines, receiver, settings));
   const fitting = linesThatFit(lines, send.kind, receiver, settings).find((one) => one.line.id === send.lineId);
-  if (!fitting) throw new Refused<CheerProblem>(CHEER, { rule: "lineDoesNotFit", lineId: send.lineId }); // narrows only
+  if (!fitting) throw refuse<CheerProblem>({ rule: "lineDoesNotFit", lineId: send.lineId }); // narrows only
   const { from, to, kind, lineId, gameweek } = send;
   return [...cheers, { kind, from, to, gameweek, lineId, text: fitting.text }];
 }

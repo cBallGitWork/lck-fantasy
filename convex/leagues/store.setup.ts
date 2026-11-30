@@ -1,14 +1,11 @@
 // The leagues store's test world: an LCK season, two teams, managers entered into their leagues.
 // Multi-dotted, as test.setup.ts, so Convex never deploys it.
 import { convexTest } from "convex-test";
-import { ConvexError } from "convex/values";
-import { expect } from "vitest";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
-import type { LeagueRefusal } from "./store";
 import { MS_PER_HOUR } from "../../shared/time";
 
 export const store = internal.leagues.store;
@@ -101,10 +98,3 @@ export const setLeagueCaps = (t: T, season: Id<"seasons">, privateLeagueCap: num
     const { settings } = (await ctx.db.get(season))!;
     await ctx.db.patch(season, { settings: { ...settings, privateLeagueCap, privateLeagueSize } });
   });
-
-/** The refusal a call throws, as the page gets it. */
-export async function refusal(call: Promise<unknown>) {
-  const error = await call.then(() => null, (e: unknown) => e);
-  expect(error).toBeInstanceOf(ConvexError);
-  return (error as ConvexError<LeagueRefusal>).data;
-}

@@ -1,8 +1,8 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import { cx, MeDot, selectable } from "../parts";
-import { measure } from "../theme/tokens";
 import { MarkBadge, type Mark } from "./MarkBadge";
-import { RiftMap } from "./RiftMap";
+import { NewsFlag } from "./NewsFlag";
+import { PhoneRift } from "./Rift";
 import { ofRift } from "./riftPlan";
 import type { SlotKey } from "./roles";
 import { Shirt } from "./Shirt";
@@ -48,22 +48,6 @@ interface TileProps {
   onSelect?: () => void;
 }
 
-/** Whether the Rift a tile stands on is a phone's (narrower than `measure.riftPhone`). */
-const PhoneRift = createContext(false);
-
-/** The yellow warning triangle, as the picture draws it: on a tile's role strip, or where a page places it with `className` (Home's warning row). */
-export function NewsFlag({ flag, className = "tile__flag" }: { flag: string; className?: string }) {
-  return (
-    <span className={className} role="img" aria-label={flag} title={flag}>
-      <svg className="tile__flag-icon" viewBox="0 0 16 16" aria-hidden="true">
-        <path className="tile__flag-sign" d="M8 1.5 15 14.5H1z" strokeWidth="1" strokeLinejoin="round" />
-        <rect className="tile__flag-mark" x="7.25" y="5.5" width="1.5" height="5" />
-        <rect className="tile__flag-mark" x="7.25" y="11.5" width="1.5" height="1.5" />
-      </svg>
-    </span>
-  );
-}
-
 /**
  * One player on the Rift or the bench, as the approved picture draws him (docs/design/approved/pick-team/):
  * his price chip on Transfers; on the Rift, his role strip; his team's kit on a solid card with C past its
@@ -92,7 +76,7 @@ export function Tile(p: TileProps) {
             {p.restore ? "↺" : "×"}
           </span>
         )}
-        {p.flag && <NewsFlag flag={p.flag} />}
+        {p.flag && <NewsFlag flag={p.flag} className="tile__flag" />}
         {p.mark && <MarkBadge mark={p.mark} size="tile" className="tile__mark" />}
         <Shirt team={p.team} kit />
       </div>
@@ -108,21 +92,3 @@ export function Tile(p: TileProps) {
   );
 }
 
-/** The Rift: the square map, as big as the first screen allows, with the starters' tiles stood on it. */
-export function Rift({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [phone, setPhone] = useState(false);
-  useEffect(() => {
-    const rift = ref.current;
-    if (!rift || typeof ResizeObserver === "undefined") return;
-    const watch = new ResizeObserver(([entry]) => entry && setPhone(entry.contentRect.width < measure.riftPhone));
-    watch.observe(rift);
-    return () => watch.disconnect();
-  }, []);
-  return (
-    <div ref={ref} className={cx("rift", phone && "rift--phone")}>
-      <RiftMap />
-      <PhoneRift.Provider value={phone}>{children}</PhoneRift.Provider>
-    </div>
-  );
-}

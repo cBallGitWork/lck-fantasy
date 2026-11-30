@@ -1,13 +1,3 @@
-/* The Rift is square, as big as the first screen allows, at the main column's left (Craig, 19 Nov 2026):
-   no wider than its column, 940 at most, and short enough to fit under the title line. Its tiles size
-   with it (`--share-*`, a share of its side). */
-.rift {
-  position: relative;
-  width: min(100%, var(--m-rift), calc(100svh - var(--m-rift-top)));
-  aspect-ratio: var(--ratio-rift);
-  container-type: inline-size;
-}
-
 /* A tile, as the approved picture (docs/design/approved/pick-team/): price chip, role strip, kit on a
    solid card, a white name plate, a dark band. */
 .tile {
@@ -107,18 +97,6 @@
   left: var(--s-1);
   width: var(--m-news-flag);
   height: var(--m-news-flag);
-}
-.tile__flag-icon {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.tile__flag-sign {
-  fill: var(--news);
-  stroke: var(--on-news);
-}
-.tile__flag-mark {
-  fill: var(--on-news);
 }
 .tile__sell {
   position: absolute;

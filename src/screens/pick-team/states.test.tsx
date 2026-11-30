@@ -25,16 +25,16 @@ test("a swap can start from the bench: tap Bdd, then Faker lit, and they trade p
 });
 
 test("mid-swap in Card view (1440-cards.png): the tapped card solid, those he can swap with dashed, the rest dimmed", () => {
-  const cards = (state: PickState) => html(view(state)).match(/class="pcard(?: [^"]*)?"/g) ?? [];
+  const cards = (state: PickState) => html(view(state)).match(/class="lineup-card(?: [^"]*)?"/g) ?? [];
   // Faker tapped: Bdd, the bench Mid, the one he can swap with (spec/01).
   const faker = cards(PICK_TEAM_STATES.cards);
-  expect(faker.filter((c) => c.includes("pcard--selected"))).toHaveLength(1);
-  expect(faker[7]).toContain("pcard--fit");
-  expect(faker.filter((c) => c.includes("pcard--dim"))).toHaveLength(7);
+  expect(faker.filter((c) => c.includes("lineup-card--selected"))).toHaveLength(1);
+  expect(faker[7]).toContain("lineup-card--fit");
+  expect(faker.filter((c) => c.includes("lineup-card--dim"))).toHaveLength(7);
   // A bench player tapped lights the other: the two swap order (spec/01).
   const bench = cards({ ...PICK_TEAM_STATES.cards, selected: "cuzz" });
-  expect(bench[7]).toContain("pcard--fit");
-  expect(bench[8]).toContain("pcard--selected");
+  expect(bench[7]).toContain("lineup-card--fit");
+  expect(bench[8]).toContain("lineup-card--selected");
 });
 
 test("mid-swap in Rift view (1440-swap.png): Siwoo, the Flex, tapped; Zeus and both bench players lit; Bench Boost unsaved counts", () => {

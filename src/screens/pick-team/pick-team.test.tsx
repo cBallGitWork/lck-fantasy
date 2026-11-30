@@ -127,7 +127,7 @@ test("Card view (1440-cards.png): the seven starters, then the bench as the same
     ...SIDE_TAIL,
   ]);
   const markup = html(view(PICK_TEAM_STATES.cards));
-  expect(markup.match(/class="pcard[ "]/g)).toHaveLength(9);
+  expect(markup.match(/class="lineup-card[ "]/g)).toHaveLength(9);
   expect(markup).toContain("bench-bar--cards");
   expect(markup).not.toContain("rift-map");
   expect(markup).not.toContain("tile__card");

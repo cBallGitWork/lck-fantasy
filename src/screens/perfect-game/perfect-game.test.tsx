@@ -79,14 +79,14 @@ test("Card view: the seven as the broadcast lineup, each with his series and poi
   expectInOrder(out, ["Coach", "kkOma", "T1", "v HLE 8", "v DK 8", "16"]);
   expect(out).not.toContain("Full stats");
   const cards = html(<PerfectGameCards game={PERFECT_WEEK3} />);
-  expect(cards.match(/class="pcard( |")/g)).toHaveLength(7);
+  expect(cards.match(/class="lineup-card( |")/g)).toHaveLength(7);
   expect(cards).toContain("crest");
 });
 
 test("the chosen view is pressed; the other draws neither tiles nor cards", () => {
   const rift = html(<PerfectGame game={PERFECT_WEEK3} view="Rift view" />);
   expect(rift).toMatch(/aria-pressed="true"[^>]*>Rift view/);
-  expect(rift).not.toContain("pcard");
+  expect(rift).not.toContain("lineup-card");
   const card = html(<PerfectGame game={PERFECT_WEEK3} view="Card view" />);
   expect(card).toMatch(/aria-pressed="true"[^>]*>Card view/);
   expect(card).not.toContain("rift-map");

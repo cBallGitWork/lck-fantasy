@@ -2,6 +2,7 @@
 export { BenchBar, BenchTile } from "./BenchBar";
 export { Lineup, LineupCard, type LineupCardProps } from "./Lineup";
 export { PanelFoot, PanelGame, PanelSeries, PanelSum, PanelSumLabel, PlayerPanel } from "./PlayerPanel";
+export { CardPoints, ResultChip, RiftCard } from "./RiftCard";
 export { RiftMap } from "./RiftMap";
 export { RoleIcon } from "./RoleIcon";
 export {
@@ -11,7 +12,6 @@ export {
   LINEUP_ORDER,
   PERSON_ROLES,
   ROLE_KEYS,
-  slotLabel,
   SQUAD_SIZE,
   type IconKey,
   type PersonRole,
@@ -20,8 +20,9 @@ export {
   type SquadSlot,
 } from "./roles";
 export { Shirt } from "./Shirt";
+export { ofRift } from "./riftPlan";
 export { RIFT_SLOTS, type RiftPoint } from "./slots";
 export { MarkBadge, type Mark } from "./MarkBadge";
-export { Rift, Tile } from "./Tile";
+export { NewsFlag, Rift, Tile } from "./Tile";
 export { RIFT_VIEW, type BoardView } from "./views";
-export { MARK_NAME, markKey, markNews, ROLE_NAME, VIEWS } from "./words";
+export { benchPlace, MARK_NAME, markKey, markNews, ROLE_NAME, VIEWS } from "./words";

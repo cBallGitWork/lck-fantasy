@@ -4,6 +4,6 @@
   "build": {
     "check": "npm run verify",
     "doneLabel": "lead:stale",
-    "tools": "Bash(curl -s https://feed.lolesports.com/:*)"
+    "tools": "Bash(curl -s https://feed.lolesports.com/:*), Bash(curl -s https://lolesports.com/:*)"
   }
 }

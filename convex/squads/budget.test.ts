@@ -1,7 +1,7 @@
 import { WON_PER_M } from "../../src/parts/text/money";
 import { describe, expect, test } from "vitest";
 import { bankAfterTransfers, budgetProblems } from "./budget";
-import { byPick, chovy, coach, faker, ktCoach, player, validSquad } from "./fixtures";
+import { byPick, chovy, coach, faker, ktCoach, player, validSquad } from "./squads.fixture";
 import { allPicks, pickKey } from "./squad";
 
 const BUDGET = 100 * WON_PER_M;

@@ -2,6 +2,28 @@
 .page-frame {
   padding: var(--s-5) var(--s-6) var(--s-7);
 }
+/* Transfers' frame: the 424 side column for its player list, and the main column stuck while the list scrolls. */
+.page-frame--wide-side {
+  grid-template-columns: minmax(0, 1fr) var(--m-transfers-side);
+}
+/* The main column stuck while the side scrolls (Points, Transfers). */
+.page-frame--stick > .page-frame__main {
+  position: sticky;
+  top: var(--s-4);
+  align-self: start;
+}
+/* The phone (up to 600px, approved/pick-team/): 16 each side; one column, nothing stuck. */
+@media (max-width: 600px) {
+  .page-frame {
+    padding: var(--s-4) var(--s-4) var(--s-7);
+  }
+  .page-frame--wide-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page-frame--stick > .page-frame__main {
+    position: static;
+  }
+}
 /* The foot: Riot's notice, small, under a rule. */
 .page-frame__foot {
   margin: 0 var(--s-6);

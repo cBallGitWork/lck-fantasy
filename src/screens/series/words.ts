@@ -18,6 +18,9 @@ export const WORDS = {
   name: "Name",
   /** The grid's last column: the player's points for the series. */
   series: "Series",
+  /** The line at the meta row's right: `You 31 · Average 24`, your points from the series and the average manager's. */
+  you: "You",
+  average: "Average",
   noSuchSeries: "No such series",
   /** The way on from a missing series: `LCK hub`. */
   hub: `${REGION.name} hub`,
@@ -26,5 +29,7 @@ export const WORDS = {
 /** `Split 1 Week 3`: the competition and week a series is in (spec/12, The Broadcast voice). */
 export const weekLine = (competition: string, week: number) => `${competition} Week ${week}`;
 
+export const dot = " · ";
+
 /** `Mid · sub`: a sub's role. */
-export const subRole = (role: string) => `${role} · sub`;
+export const subRole = (role: string) => `${role}${dot}sub`;

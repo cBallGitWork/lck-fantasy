@@ -1,16 +1,20 @@
 import type { ReactNode } from "react";
+import { cx, Panel } from "../parts";
 import "./BenchBar.css";
 import type { PersonRole } from "./roles";
 import { Tile } from "./Tile";
-import { ROLE_NAME, WORDS } from "./words";
+import { benchPlace, WORDS } from "./words";
 
-/** The bench, under the Rift or the cards: `Bench`, then each bench player's tile. */
-export function BenchBar({ children }: { children: ReactNode }) {
+/**
+ * The bench, beside or under the Rift: a panel on the Rift's own ground, `Bench`, then each bench
+ * player's tile. Under the cards (`cards`), a plain panel of their lineup cards, each a starter's width
+ * (plate.md, Card view). `band` sets its title on the blue band, as every panel from Transfers on.
+ */
+export function BenchBar({ className, cards, band, children }: { className?: string; cards?: boolean; band?: boolean; children: ReactNode }) {
   return (
-    <div className="bench-bar">
-      <h3 className="bench-bar__title">{WORDS.bench}</h3>
-      {children}
-    </div>
+    <Panel title={WORDS.bench} band={band} className={cx("bench-bar", cards && "bench-bar--cards", className)}>
+      <div className="bench-bar__tiles">{children}</div>
+    </Panel>
   );
 }
 
@@ -54,7 +58,7 @@ export function BenchTile({
   return (
     <div className="bench-slot">
       <span className="bench-slot__role quiet">
-        {order}.{role && ` ${ROLE_NAME[role]}`}
+        {benchPlace(order, role)}
       </span>
       <Tile
         {...tile}

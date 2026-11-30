@@ -1,5 +1,7 @@
 # Regions
 
+**Contents:** [The LEC](#the-lec) · [Weeks in the LEC](#weeks-in-the-lec) · [Leagues in the LEC](#leagues-in-the-lec) · [One account, two regions](#one-account-two-regions) · [Badges and colours](#badges-and-colours) · [Profile and following](#profile-and-following) · [Flags](#flags)
+
 Craig's answers only, from the `/grill` of 18 Nov 2026. Where this file is silent the rule is
 FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questions are in
 [docs/to-grill.md](../docs/to-grill.md).
@@ -50,17 +52,47 @@ leagues and tables, on the same rules and the same pages.
 - A manager starts their second region from the region switcher in the header: they pick a squad
   (with Auto-fill), press Save, and a short sheet asks only for a team name and a favourite team.
   Sign-in, country and the 16-or-over tick are already on the account. They join late as in FPL.
+- The sheet is the first sign-up sheet's on the region's colours: team name, favourite team (no
+  default) and `You can't change these after your first deadline, <deadline>.` A late joiner's favourite team can change until
+  their first gameweek starts, as in FPL (Craig, 30 Nov 2026).
+- On Save team, one cheer with no hangul: `Baron Steal EU is in. FIGHTING!` (the team's own name),
+  then the region's Pick Team with the saved team (Craig, 30 Nov 2026). `FIGHTING!` stays,
+  though the voice allows `!` only in 화이팅! (Craig, 30 Nov 2026): its build lets the voice check pass it.
 - Each region has its own address: flol.gg/lck and flol.gg/lec. A shared link opens its own
   region.
 - Bare flol.gg asks a new visitor to pick LCK or LEC. A signed-in manager skips it and lands on the
   region they last played.
+- The chooser sets the two regions side by side. Each shows Flol's badge for it, its week and
+  deadline, its ten teams and the week's series, and one filled key: `Pick an LCK team` in gold,
+  `Pick an LEC team` in orange (Craig, 29 Nov 2026).
+- The region switcher is two keys, LCK and LEC, in the top bar on every page. A visitor sees it too
+  (Craig, 29 Nov 2026).
+- The league's own page is `Schedule` in the top bar in both regions (Craig, 29 Nov 2026; was
+  `LCK`).
+- Signed in with no team in a region, a manager sees a short bar there, Stats and Schedule, and
+  their own name in place of a team name, until the team is saved (Craig, 29 Nov 2026).
+- Times read the same in every league, as the LCK's (`Sat 4:45pm`): one format, never one per
+  region (Craig, 30 Nov 2026).
+- The picture is `docs/design/approved/regions/` (Craig, 30 Nov 2026).
+
+## Badges and colours
+
+- Each region has Flol's own badge, never Riot's logos, and no banner (Craig, 29 Nov 2026). Each
+  calls back to its league's first mark: the LCK's to OGN's Champions Korea star, with a magpie;
+  the LEC's to the EU LCS shield. The LEC's reads `Europe`, never EMEA.
+- The badge shows on the chooser and in the switcher's keys, not beside a page's title (Craig,
+  30 Nov 2026).
+- The LEC's colours are its own: a near-black indigo ground, orange where you act (where the LCK
+  has gold) and teal title bands (Craig, 29 Nov 2026, from the LEC's broadcast).
 
 ## Profile and following
 
 - One profile per manager. Its top shows each region they play, with its tier and Overall rank.
   Example: LCK Diamond II, 2,104th · LEC Gold I, 18,330th. A manager in one region shows only
   that one.
-- Below, a tab per region holds its team, leagues and History.
+- The top's region halves are its tabs: the shown region's team, leagues and History sit below. The
+  profile opens on the viewer's region if the manager plays it; switching a half switches the page's
+  region, not the viewer's own (Craig, 30 Nov 2026).
 - Follows belong to the person: following a manager follows them in both regions. The feed, cheers
   and jeers are per region: the feed shows the region you're in ([spec/14](14-following.md)).
 
@@ -70,3 +102,7 @@ leagues and tables, on the same rules and the same pages.
   regions.
 - A player's nationality flag shows by his name in the player list and the player pop-up, in the
   LEC only. Each player's nationality is data.
+- Where flags show and don't (Craig, 30 Nov 2026). A manager's: league tables and the profile, and
+  not the Following feed or the top bar. An LEC player's: the Transfers list, the Stats table and
+  the pop-up, and not the Rift's shirts, the short card, a league table's Captain column, Compare,
+  Price changes or Series. An LCK player has no flag anywhere.

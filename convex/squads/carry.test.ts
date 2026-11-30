@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { armbandProblems, carryingPlayers, lineupPoints, multiplied } from "./carry";
-import { byPick, CARRY_MULTIPLIER, chovy, gumayusi, keria, playedExcept, validSquad } from "./fixtures";
+import { byPick, CARRY_MULTIPLIER, chovy, gumayusi, keria, playedExcept, validSquad } from "./squads.fixture";
 import { allPicks, pickKey, playerKey } from "./squad";
 
 /** Every pick of the valid squad scoring `each`, with some set apart. */

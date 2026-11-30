@@ -19,6 +19,7 @@ The signed-out pick-a-team page. A new visitor lands here straight, with no sign
 ## Controls
 
 - **Top bar**: `Flol`, Stats, LCK; at the right `presented by [Sponsor]` and `Log in ›` for a returning manager (spec/09).
+  - Since drawn: the `LCK` link now reads `Schedule`, and the region switcher sits after `Flol` ([regions](../regions/README.md); Craig, 29 Nov 2026). The pictures here still show `LCK`.
 - **Head**: the deadline, then Picked (`4 / 9`), Bank and Team cap (`T1 2 / 2`: the most from one team, against the cap; the coach counts, spec/01).
 - **An empty slot**: dashed, its role on the name plate (`Any role` for the Flex and the bench) and `+`; it filters the list to that role.
 - **A picked player**: his price over the shirt, `×` to remove him; the Flex and Coach carry their label over the shirt.

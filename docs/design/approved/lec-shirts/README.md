@@ -30,3 +30,5 @@ Craig, 17 Nov 2026: made-up words "make no sense"; each chest carries a Pro Evo 
 ## Rights
 
 Our own drawings. The parody names are made up and not checked against a trademark list.
+
+**Changed by Craig, 30 Nov 2026:** G2's shirt is black, where it was red: `g2 are black`.

@@ -1,0 +1,136 @@
+import { convexTest } from "convex-test";
+import { describe, expect, test } from "vitest";
+import { internal } from "../_generated/api";
+import schema from "../schema";
+import { modules } from "../test.setup";
+import { OE_2025_GAMES } from "../../tests/support/oe2025";
+import { OE_2026_GAMES, OE_2026_ROWS } from "../../tests/support/oe2026";
+import { oeGames, type OeRow } from "../feeds/oraclesElixir";
+import { LCK_2026_SIM, SIM_PLAN, simIds, simRows, simSeasonFile, stageOf } from "./simSeason";
+import { splitPrices } from "./simPrices";
+import lckTeams from "../../data/lck/teams.json";
+
+const SIM_ROWS = simRows(SIM_PLAN, OE_2026_ROWS);
+const SIM_GAMES = oeGames(SIM_ROWS, SIM_PLAN.league);
+const DEADLINE_BEFORE_MS = 15 * 60_000;
+const weeksOf = (stage: string) => LCK_2026_SIM.gameweeks.filter((gw) => gw.stage === stage).map((gw) => gw.number);
+
+describe("simSeasonFile", () => {
+  test("data/lck/2026/season-2026.json is what the plan and the rows make", async () => {
+    await expect(`${JSON.stringify(simSeasonFile(SIM_PLAN, OE_2026_GAMES, OE_2025_GAMES), null, 2)}\n`).toMatchFileSnapshot("../../data/lck/2026/season-2026.json");
+  });
+
+  test("2026 laid out as 2027: Split 1 with Road to MSI, Split 2 with Legend and Rise and the playoffs, one LCK week a gameweek", () => {
+    expect(LCK_2026_SIM.splits.map((s) => s.name)).toEqual(["Split 1", "Split 2"]);
+    expect(weeksOf("Rounds 1-2")).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(weeksOf("Road to MSI")).toEqual([10, 11]);
+    expect(weeksOf("Legend and Rise")).toEqual([12, 13, 14, 15]);
+    expect(weeksOf("Playoffs")).toEqual([16, 17, 18]);
+    expect(LCK_2026_SIM.gameweeks.filter((gw) => gw.split === 1).map((gw) => gw.number)).toEqual([...weeksOf("Rounds 1-2"), ...weeksOf("Road to MSI")]);
+  });
+
+  test("the Cup is left out: the sim starts at Rounds 1-2, on 1 Apr 2026", () => {
+    expect(SIM_ROWS.some((row) => row.split === "Cup")).toBe(false);
+    expect(OE_2026_ROWS.filter((row) => row.split !== "Cup").every((row) => stageOf(SIM_PLAN, row) !== undefined)).toBe(true);
+    expect(new Date(Math.min(...SIM_GAMES.map((g) => g.startedAt))).toISOString().slice(0, 10)).toBe("2026-04-01");
+  });
+
+  test("each deadline falls 15 minutes before its week's first game", () => {
+    for (const gw of LCK_2026_SIM.gameweeks) {
+      const deadline = Date.parse(gw.deadline);
+      const firstAfter = Math.min(...SIM_GAMES.map((g) => g.startedAt).filter((at) => at > deadline));
+      expect(firstAfter - deadline, `gameweek ${gw.number}`).toBe(DEADLINE_BEFORE_MS);
+    }
+  });
+
+  test("knockouts loosen: 3 per team, unlimited transfers, ₩110m; every other stage 2 per team, ₩100m", () => {
+    const settings = (unlimited: boolean) => LCK_2026_SIM.stages!.filter((s) => s.unlimitedTransfers === unlimited).map((s) => [s.name, s.teamCap, s.budget]);
+    expect(settings(true)).toEqual([["Road to MSI", 3, 110_000_000], ["Playoffs", 3, 110_000_000]]);
+    expect(settings(false)).toEqual([["Rounds 1-2", 2, 100_000_000], ["Legend and Rise", 2, 100_000_000]]);
+  });
+});
+
+describe("the sim's first prices (spec/02, The formula; Craig, 30 Nov 2026)", () => {
+  const S = LCK_2026_SIM.settings.prices;
+  const split1 = LCK_2026_SIM.prices[0]!;
+  const split2 = LCK_2026_SIM.prices[1]!;
+  const priceOf = (picks: typeof split1.picks, handle: string) => picks.find((p) => p.handle === handle);
+  const gamesOfSplit = (n: number) => SIM_GAMES.filter((g) => stageOf(SIM_PLAN, g.teams[0].raw)!.split === n);
+  const firstTeams = (n: number) => {
+    const team = new Map<string, string>();
+    for (const g of [...gamesOfSplit(n)].sort((a, b) => a.startedAt - b.startedAt)) for (const p of g.players) if (!team.has(p.playerName)) team.set(p.playerName, p.teamId);
+    return team;
+  };
+  const codeOf = new Map(lckTeams.teams.map((t) => [t.oeId, t.code]));
+
+  test("each split starts on fresh prices: Split 1 from gameweek 1, Split 2 from its first, gameweek 12", () => {
+    expect(LCK_2026_SIM.prices.map((p) => p.fromGameweek)).toEqual([1, 12]);
+  });
+
+  test("everyone who plays a game in a split is priced at its start, on the team of his first game in it, with every coach", () => {
+    for (const [n, prices] of [[1, split1], [2, split2]] as const) {
+      const players = [...firstTeams(n)].map(([handle, teamId]) => [handle, codeOf.get(teamId)]).sort();
+      expect(prices.picks.filter((p) => p.role !== "coach").map((p) => [p.handle, p.team]).sort()).toEqual(players);
+      expect(prices.picks.filter((p) => p.role === "coach").map((p) => p.team).sort()).toEqual(lckTeams.teams.map((t) => t.code).sort());
+    }
+  });
+
+  test("a rookie takes the first-team floor, ₩6m, and nobody is under it or in the gap: the sim has no academy players", () => {
+    // Kanavi, Peyz and Scout played 2025 in the LPL, so Split 1 sees them as rookies; Split 2 prices
+    // them on 2026's Split 1 too.
+    for (const handle of ["Kanavi", "Peyz", "Scout"]) {
+      expect(priceOf(split1.picks, handle)!.won, handle).toBe(S.floor);
+      expect(priceOf(split2.picks, handle)!.won, handle).toBeGreaterThan(S.floor);
+    }
+    for (const { won } of [...split1.picks, ...split2.picks]) expect(won > S.gap.low && won < S.gap.high, `${won}`).toBe(false);
+    expect(Math.min(...[...split1.picks, ...split2.picks].map((p) => p.won))).toBe(S.floor);
+  });
+
+  test("Split 1 reads 2025 under 2026's ids: Doran's new id and DRX as Kiwoom DRX", () => {
+    expect(priceOf(split1.picks, "Doran")!.won).toBeGreaterThan(S.floor);
+    expect(split1.picks.find((p) => p.role === "coach" && p.team === "KRX")!.won).toBeGreaterThan(S.floor);
+  });
+
+  test("Split 2 is priced on 2026's Split 1 (75%) and 2025 (25%), on Split 2's rosters", () => {
+    expect(SIM_PLAN.splits.length).toBe(2);
+    expect(LCK_2026_SIM.settings.prices.seasonWeights).toEqual([0.75, 0.25]);
+    const ids = simIds(SIM_PLAN.league);
+    expect(split2.picks).toEqual(splitPrices(gamesOfSplit(2), [gamesOfSplit(1), OE_2025_GAMES], ids, LCK_2026_SIM.settings));
+    expect(split1.picks).toEqual(splitPrices(gamesOfSplit(1), [OE_2025_GAMES], ids, LCK_2026_SIM.settings));
+  });
+});
+
+describe("loadSimSeason", () => {
+  test("the loaded season matches 2026's series count and results", async () => {
+    const t = convexTest(schema, modules);
+    await t.mutation(internal.world.simSeason.loadSimSeason, {});
+    // A pair's unplaced game is named again each time a later day's load regroups that pair.
+    const unplaced = new Set<string>();
+    const days = new Map<string, OeRow[]>();
+    for (const row of SIM_ROWS) {
+      const day = row.date!.slice(0, 10);
+      days.set(day, [...(days.get(day) ?? []), row]);
+    }
+    for (const rows of days.values()) {
+      for (const gameId of (await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: SIM_PLAN.league })).unplaced) unplaced.add(gameId);
+    }
+    const stored = await t.run(async (ctx) => {
+      const teams = new Map((await ctx.db.query("teams").collect()).map((team) => [team._id as string, team.oeId]));
+      return Promise.all(
+        (await ctx.db.query("series").collect()).map(async (s) => ({
+          games: (await ctx.db.query("games").withIndex("by_series", (q) => q.eq("series", s._id)).collect()).map((g) => g.oeId),
+          score: s.teams.map((team, i) => [teams.get(team)!, s.score[i]!] as const),
+        })),
+      );
+    });
+    // A series for each game 1 in the file; the one game out of sequence (DK v Gen.G's game 2, 1 Aug)
+    // waits unplaced for an admin.
+    expect(stored.length).toBe(SIM_GAMES.filter((g) => g.gameNumber === 1).length);
+    expect(unplaced.size).toBe(1);
+    expect(stored.flatMap((s) => s.games).length + unplaced.size).toBe(SIM_GAMES.length);
+    for (const { games, score } of stored) {
+      const wins = (teamId: string) => SIM_GAMES.filter((g) => games.includes(g.gameId) && g.teams.find((t) => t.teamId === teamId)!.won).length;
+      expect(score, games[0]).toEqual(score.map(([teamId]) => [teamId, wins(teamId)]));
+    }
+  }, 120_000);
+});

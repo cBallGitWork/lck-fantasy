@@ -2,7 +2,7 @@ import { WON_PER_M } from "../../src/parts/text/money";
 import { describe, expect, test } from "vitest";
 import draftJson from "../../docs/research/truck-lines.json?raw";
 import { fillLine, linesThatFit, pickWeighted, scoreBand, type Receiver, type ReceiverWeek } from "./fit";
-import { LINE_SETTINGS } from "./fixtures";
+import { LINE_SETTINGS } from "./following.fixture";
 import { approveLine, seedLines, type NewLine, type CheerLine } from "./lines";
 
 /** The draft set, every line approved. */

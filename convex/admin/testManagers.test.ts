@@ -5,7 +5,7 @@ import { buffLineup, buffProblems, type Buff, type BuffPlay } from "../squads/bu
 import { armbandProblems } from "../squads/carry";
 import {
   byPick, CARRY_MULTIPLIER, coach, faker, player, REGULAR_SETTINGS, seeded, TRANSFER_SETTINGS, validSquad,
-} from "../squads/fixtures";
+} from "../squads/squads.fixture";
 import { allPicks, pickKey, pickKeysOf, PLAYER_ROLES, squadProblems, type Pick, type Squad } from "../squads/squad";
 import { arrangeByRole, transferProblems } from "../squads/squadAfterTransfers";
 import { freeTransfersFor, netTransfers, settleTransfers, type TransferGameweek } from "../squads/transfers";

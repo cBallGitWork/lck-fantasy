@@ -1,18 +1,13 @@
 // The league forms as the pictures draw them (docs/design/approved/leagues/): each a sheet over the
 // Leagues page. Each is fed by props; the screen (index.tsx) holds the leagues.
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { count, Field, GoLink, MainAction, Modal, OutlinedKey, placeOf, plural, SheetKeys } from "../../parts";
 import { leagueGo } from "../../paths";
-import { capReason } from "./forms";
-import type { PrivateLeague, ScoringWeeks } from "./types";
-import { deleteLine, deleteTitle, leaveTitle, nameCount, privateCountLine, scoringFrom, weekStarts, WORDS } from "./words";
+import { CopyKey } from "./CopyKey";
+import { capReason, nameReason } from "./forms";
+import type { PrivateCount, PrivateLeague, ScoringWeeks } from "./types";
+import { deleteLine, deleteTitle, leaveTitle, nameCount, privateCountLine, removeTitle, scoringFrom, weekStarts, WORDS } from "./words";
 import "./Sheets.css";
-
-/** How many private leagues you're in, and the cap. */
-interface PrivateCount {
-  count: number;
-  cap: number;
-}
 
 const CountLine = ({ count, cap }: PrivateCount) => <p className="leagues__count quiet">{privateCountLine(count, cap)}</p>;
 
@@ -35,7 +30,13 @@ export function CreateSheet({
   const [name, setName] = useState(initialName);
   const [week, setWeek] = useState(weeks[0].week);
   const weekId = useId();
-  const trimmed = name.trim();
+  // Create makes one league: a second click, as a double-click gives, does nothing.
+  const made = useRef(false);
+  const createOnce = () => {
+    if (made.current) return;
+    made.current = true;
+    onCreate(name.trim(), week);
+  };
   return (
     <Modal kind="sheet" title={WORDS.create} onClose={onClose}>
       <Field label={WORDS.name} value={name} maxLength={nameMax} aside={nameCount(name.length, nameMax)} onChange={(e) => setName(e.target.value)} />
@@ -52,7 +53,7 @@ export function CreateSheet({
         </select>
       </div>
       <SheetKeys onBack={onClose}>
-        <MainAction disabledReason={capReason(privates.count, privates.cap) ?? (trimmed === "" ? WORDS.noName : undefined)} onClick={() => onCreate(trimmed, week)}>
+        <MainAction disabledReason={capReason(privates.count, privates.cap) ?? nameReason(name)} onClick={createOnce}>
           {WORDS.createKey}
         </MainAction>
       </SheetKeys>
@@ -69,8 +70,9 @@ export function CreatedSheet({
   onClose,
 }: {
   league: PrivateLeague;
-  onCopyCode: () => void;
-  onCopyLink: () => void;
+  /** Each copies, saying whether the clipboard took it. */
+  onCopyCode: () => Promise<boolean>;
+  onCopyLink: () => Promise<boolean>;
   onClose: () => void;
 }) {
   return (
@@ -78,8 +80,8 @@ export function CreatedSheet({
       <p className="leagues__sheet-sub">{scoringFrom(league.scoringFrom)}</p>
       <div className="leagues__made">
         <b className="leagues__made-code num">{league.code}</b>
-        <OutlinedKey onClick={onCopyCode}>{WORDS.copyCode}</OutlinedKey>
-        <OutlinedKey onClick={onCopyLink}>{WORDS.copyLink}</OutlinedKey>
+        <CopyKey onCopy={onCopyCode}>{WORDS.copyCode}</CopyKey>
+        <CopyKey onCopy={onCopyLink}>{WORDS.copyLink}</CopyKey>
       </div>
       <div className="sheet-keys">
         <GoLink className="leagues__open" go={leagueGo(league.id)}>
@@ -121,15 +123,15 @@ export function JoinSheet({
   );
 }
 
-/** A member leaving: the league, their rank in it, then Leave (leave.html). */
-export function LeaveSheet({ name, rank, size, onLeave, onClose }: { name: string; rank: number; size: number; onLeave: () => void; onClose: () => void }) {
+/** A member leaving: the league, their rank in it where they have one, then Leave (leave.html). */
+export function LeaveSheet({ name, rank, size, onLeave, onClose }: { name: string; rank: number | null; size: number; onLeave: () => void; onClose: () => void }) {
   return (
     <Modal kind="sheet" title={leaveTitle(name)} onClose={onClose}>
-      <p>
-        {placeOf(rank, count(size))}
-      </p>
+      {rank !== null && <p>{placeOf(rank, count(size))}</p>}
       <SheetKeys onBack={onClose}>
-        <MainAction onClick={onLeave}>{WORDS.leave}</MainAction>
+        <OutlinedKey ends onClick={onLeave}>
+          {WORDS.leave}
+        </OutlinedKey>
       </SheetKeys>
     </Modal>
   );
@@ -153,7 +155,23 @@ export function DeleteSheet({
     <Modal kind="sheet" title={deleteTitle(name)} onClose={onClose}>
       <p>{deleteLine(plural(size, WORDS.manager), firstWeek)}</p>
       <SheetKeys onBack={onClose}>
-        <MainAction onClick={onDelete}>{WORDS.deleteKey}</MainAction>
+        <OutlinedKey ends onClick={onDelete}>
+          {WORDS.deleteKey}
+        </OutlinedKey>
+      </SheetKeys>
+    </Modal>
+  );
+}
+
+/** The maker removing a manager: the team, the ban, then Remove (remove.html; spec/08). */
+export function RemoveSheet({ team, onRemove, onClose }: { team: string; onRemove: () => void; onClose: () => void }) {
+  return (
+    <Modal kind="sheet" title={removeTitle(team)} onClose={onClose}>
+      <p>{WORDS.cantRejoin}</p>
+      <SheetKeys onBack={onClose}>
+        <OutlinedKey ends onClick={onRemove}>
+          {WORDS.remove}
+        </OutlinedKey>
       </SheetKeys>
     </Modal>
   );

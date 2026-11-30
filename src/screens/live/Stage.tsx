@@ -1,4 +1,4 @@
-import { cx, FinalTag, LiveTag, Menu, score as scoreText, Time } from "../../parts";
+import { TeamBar, cx, FinalTag, LiveTag, Menu, score as scoreText, Time } from "../../parts";
 import { STREAM_DOT, streamLabel } from "../../fixtures/streams";
 import type { FinalBug, LiveBug, NextSeries, Picker } from "./types";
 import { dot, WORDS } from "./words";
@@ -42,9 +42,15 @@ export function StreamPicker({ streams, picked, onPick }: Picker) {
 function Score({ home, away, score }: { home: string; away: string; score: readonly [number, number] }) {
   return (
     <span className="live__bug-score">
-      <span className="live__bug-team">{home}</span>
+      <span className="live__bug-team">
+        <TeamBar team={home} />
+        {home}
+      </span>
       <span className="live__bug-figure num">{scoreText(score)}</span>
-      <span className="live__bug-team">{away}</span>
+      <span className="live__bug-team">
+        <TeamBar team={away} />
+        {away}
+      </span>
     </span>
   );
 }
@@ -91,7 +97,7 @@ export function Idle({ next }: { next: NextSeries }) {
         {next.away}
       </div>
       <span className="live__idle-line">
-        <Time local={next.local} kst={next.kst} />
+        <Time local={next.local} />
       </span>
       <div className="live__idle-count num">
         {next.countdown.hours}

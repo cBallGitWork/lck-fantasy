@@ -11,7 +11,7 @@ export const SAVED: SettingsValues = {
   teamName: MANAGER.team,
   banner: "",
   favouriteTeam: "T1",
-  country: "United Kingdom",
+  country: MANAGER.country,
   timeZone: BROWSER,
   theme: "Device",
   deadlineReminder: false,

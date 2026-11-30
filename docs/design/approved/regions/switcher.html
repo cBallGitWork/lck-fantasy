@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Region switcher</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&family=Cinzel:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="../pick-team/base.css">
+<link rel="stylesheet" href="../pick-team/look.css">
+<link rel="stylesheet" href="lec.css">
+<style>
+/* The region switcher in the top bar (spec/16, One account, two regions): butted keys after the wordmark, the region
+   you're in on --paper (plate.md, View toggle). A sheet of the bar's four states, each over the top of its page;
+   the captions are the sheet's, not the screen's. */
+html, body { background: #04050D; }
+.sheet { display: flex; flex-direction: column; gap: 32px; padding: 32px 0 48px; }
+.sheet__title { padding: 0 32px; font: 700 28px/32px var(--head); letter-spacing: -0.01em; }
+.state__cap { padding: 0 32px 8px; color: #9AA6C8; }
+.state__cap b { color: #EEF1F8; font-weight: 600; }
+.strip { background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.strip .top { border-top: 0; }
+.strip__page { padding: 24px 32px 32px; }
+.region { display: flex; background: var(--fill); }
+.region a { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; font: 600 14px/20px var(--sans); color: var(--mid); }
+.region a { border-bottom: 2px solid transparent; }
+.region .is-here { background: var(--paper); color: var(--text); outline: 1px solid var(--mid); border-bottom-color: var(--text); }
+</style>
+</head>
+<body>
+<main class="sheet" id="sheet"></main>
+<script src="badges.js"></script>
+<script>
+(function () {
+  const FULL = ["Home", "Pick Team", "Transfers", "Points", "Leagues", "Stats", "@", "Live"], GUEST = ["Stats", "@"];
+  const nav = (items, region, here) => items.map((n) => (n === "Live" ? '<a class="nav__live" href="#"><span class="dot"></span>Live</a>' : `<a href="#"${n === here ? ' class="is-here"' : ""}>${n === "@" ? "Schedule" : n}</a>`)).join("");
+  const toggle = (region) => `<div class="region" role="group" aria-label="Region">${["LCK", "LEC"].map((r) => `<a href="#"${r === region ? ' class="is-here" aria-current="true"' : ""}>${window.regionBadge(r, 20)}${r}</a>`).join("")}</div>`;
+  const STATE = [
+    { cap: "<b>In the LCK.</b> LEC takes you to your LEC team.", region: "LCK", items: FULL, here: "Leagues", account: "Baron Steal FC ▾", title: 'Leagues <span class="title__ko" lang="ko">리그</span>' },
+    { cap: "<b>In the LEC.</b> Its own ground, sponsor and team name, and no hangul.", region: "LEC", items: FULL, here: "Leagues", account: "Caps Lock FC ▾", title: "Leagues" },
+    { cap: "<b>No LEC team yet.</b> LEC opens pick-a-team, with a short bar and your own name until the team is saved.", region: "LEC", items: GUEST, here: "", account: "Craig ▾", title: "Pick your squad" },
+    { cap: "<b>A visitor.</b> The switcher shows before sign-up.", region: "LCK", items: GUEST, here: "", account: "Log in ›", title: 'Pick your squad <span class="title__ko" lang="ko">스쿼드 선택</span>' },
+  ];
+  document.getElementById("sheet").innerHTML = '<h1 class="sheet__title">Region switcher</h1>' + STATE.map((s) => `
+    <section class="state"><p class="state__cap">${s.cap}</p>
+      <div class="strip${s.region === "LEC" ? " lec" : ""}">
+        <header class="top"><b class="wordmark">Flol</b>${toggle(s.region)}<nav class="nav">${nav(s.items, s.region, s.here)}</nav><span class="top__gap"></span><span class="sponsor-top">presented by <span class="placeholder">Sponsor</span></span><span class="account">${s.account}</span></header>
+        <div class="strip__page"><h2 class="title">${s.title}</h2></div>
+      </div></section>`).join("");
+})();
+</script>
+</body>
+</html>

@@ -7,7 +7,11 @@ import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM, type PickPlayer } from ".
 import { changeCount, pickReducer, type PickAction, type PickState } from "./model";
 import { PickTeamView } from "./PickTeam";
 
-const reduce = pickReducer((id) => (PICK_TEAM_DATA.players[id] as PickPlayer).role);
+const playerOf = (id: string) => PICK_TEAM_DATA.players[id] as PickPlayer;
+const reduce = pickReducer(
+  (id) => playerOf(id).role,
+  (id) => playerOf(id).priceM,
+);
 const run = (state: PickState, ...actions: PickAction[]) => actions.reduce(reduce, state);
 const view = (state: PickState) => <PickTeamView data={PICK_TEAM_DATA} state={state} dispatch={() => {}} />;
 const NONE_TAPPED: PickState = { ...PICK_TEAM_STATES.rift, selected: undefined };
@@ -18,6 +22,28 @@ test("a swap can start from the bench: tap Bdd, then Faker lit, and they trade p
   const s = run(tapped, { type: "select", id: "faker" });
   expect([s.draft.slots.mid, s.draft.slots.bench1, s.draft.captain, s.selected]).toEqual(["bdd", "faker", "bdd", undefined]);
   expect(changeCount(s.saved, s.draft)).toBe(1);
+});
+
+test("mid-swap in Card view (1440-cards.png): the tapped card solid, those he can swap with dashed, the rest dimmed", () => {
+  const cards = (state: PickState) => html(view(state)).match(/class="pcard(?: [^"]*)?"/g) ?? [];
+  // Faker tapped: Bdd, the bench Mid, the one he can swap with (spec/01).
+  const faker = cards(PICK_TEAM_STATES.cards);
+  expect(faker.filter((c) => c.includes("pcard--selected"))).toHaveLength(1);
+  expect(faker[7]).toContain("pcard--fit");
+  expect(faker.filter((c) => c.includes("pcard--dim"))).toHaveLength(7);
+  // A bench player tapped lights the other: the two swap order (spec/01).
+  const bench = cards({ ...PICK_TEAM_STATES.cards, selected: "cuzz" });
+  expect(bench[7]).toContain("pcard--fit");
+  expect(bench[8]).toContain("pcard--selected");
+});
+
+test("mid-swap in Rift view (1440-swap.png): Siwoo, the Flex, tapped; Zeus and both bench players lit; Bench Boost unsaved counts", () => {
+  const out = html(view(PICK_TEAM_STATES.swap));
+  expect(out.match(/tile--fit/g)).toHaveLength(3);
+  expect(out.match(/tile--selected/g)).toHaveLength(1);
+  expect(out.match(/tile--dim/g)).toHaveLength(5);
+  expectInOrder(text(view(PICK_TEAM_STATES.swap)), ["1 change", "Reset", "Save team"]);
+  expect(out).not.toMatch(/main-action__key[^"]*"[^>]*disabled/);
 });
 
 test("Make Captain shows only on a starter: a bench player's card has none; one not starting this week can be Captain, his card saying so", () => {

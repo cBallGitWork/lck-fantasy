@@ -1,0 +1,36 @@
+// Points' week Average and the average Captain's (spec/12, Points; Craig, 30 Nov 2026, #503): over
+// the same managers as the Series line's Average, every team that scores that week.
+import { sum } from "../../src/parts/util/sum";
+import { multiplied } from "../squads/carry";
+
+/** The average, rounded down: 61.7 is 61. With nobody to average it is 0. */
+export function flooredAverage(points: readonly number[]): number {
+  return points.length === 0 ? 0 : Math.floor(sum(points) / points.length) + 0;
+}
+
+/** A manager's week, as the averages read it. */
+export interface AveragedWeek {
+  /** The first gameweek his team scores (spec/09, Joining late). */
+  firstGameweek: number;
+  /** His week's total after hits: 60 with a −4 hit is 56. */
+  total: number;
+  /** His Captain's week points before the multiplier, 0 for one with no game; under Double Captain,
+   *  the first Captain's. */
+  captain: number;
+}
+
+export interface WeekAverages {
+  average: number;
+  /** `Captains averaged 19`: each Captain's points after the Captain's multiplier. */
+  captain: number;
+}
+
+/** Over every manager whose team scores in `gameweek`; a late joiner yet to score is left out, and
+ *  one whose players all sat out counts as 0. Both round down. */
+export function weekAverages(managers: readonly AveragedWeek[], gameweek: number, captainMultiplier: number): WeekAverages {
+  const scoring = managers.filter((manager) => manager.firstGameweek <= gameweek);
+  return {
+    average: flooredAverage(scoring.map((manager) => manager.total)),
+    captain: flooredAverage(scoring.map((manager) => multiplied(manager.captain, captainMultiplier))),
+  };
+}

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { SPEC_TIER_CUTOFFS } from "../../../convex/leagues/fixtures";
-import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE } from "../../../convex/scoring/fixtures";
+import { SPEC_TIER_CUTOFFS } from "../../../convex/leagues/leagues.fixture";
+import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE } from "../../../convex/scoring/scoring.fixture";
 import { BUFFS } from "../../fixtures/competition";
 import { ACCOUNT_MENU } from "../../parts/frame/TopBar";
 import { MINUS, RIOT_NOTICE } from "../../parts";
@@ -125,10 +125,14 @@ describe("Ranks holds the tier cut-offs (spec/08)", () => {
     expect(tierRows(SPEC_TIER_CUTOFFS).map((r) => r.tier)).toEqual(["challenger", "grandmaster", "master", "diamond", "emerald", "platinum", "gold", "silver", "bronze", "iron"]);
     expectInOrder(out, ["Top % of everyone", "I", "II", "III", "IV", "Challenger", "0.02", "—", "Master", "0.7", "Diamond", "1.5", "2.4", "3.3", "4.4", "Iron", "97", "98", "99", "100"]);
   });
+
+  test("each tier's crest sits beside its name (approved/help/1440-ranks.png)", () => {
+    expectInOrder(page("ranks"), ['<span class="tier-tag"><svg class="tier-crest tier-ink--challenger"', "Challenger</span>", 'class="tier-crest tier-ink--iron"', "Iron</span>"]);
+  });
 });
 
 test("Deadlines lists the split's weeks from the season's data", () => {
-  expectInOrder(plain(page("deadlines")), ["Week 1", "Wed 30 Dec 07:45", "16:45 KST", "Week 4", "Wed 20 Jan 07:45"]);
+  expectInOrder(plain(page("deadlines")), ["Week 1", "Wed 30 Dec 7:45amWeek 2", "Week 4", "Wed 20 Jan 7:45am"]);
 });
 
 describe("Help is reached from every page's foot and the team-name menu", () => {

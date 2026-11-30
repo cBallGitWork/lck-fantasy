@@ -2,7 +2,7 @@ import { useState } from "react";
 import { browserZone, SAVED_NEWS, useAnnounce, useDevState } from "../../parts";
 import { DeleteSheet } from "./DeleteSheet";
 import { ACCOUNT, BROWSER_ZONE, COUNTRIES, DEADLINE_AT, DELETE_ROWS, DRAFT, LOCKED, REMINDER_HOURS, SAVED, ZONES } from "./fixtures";
-import type { Account, DeleteRow, SettingsTab, SettingsValues } from "./settings";
+import { canSave, type Account, type DeleteRow, type SettingsTab, type SettingsValues } from "./settings";
 import { SettingsPage } from "./SettingsPage";
 
 const DATA_FILE = "flol-data.json";
@@ -87,6 +87,7 @@ export function Settings({
         onChange={(patch) => setDraft({ ...draft, ...patch })}
         onReset={() => setDraft(saved)}
         onSave={() => {
+          if (!canSave(saved, draft)) return;
           setSaved(draft);
           onSave(draft);
           announce(SAVED_NEWS);

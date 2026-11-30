@@ -3,8 +3,9 @@
 // only the draft; Save makes the draft the saved team, Reset drops it.
 
 import { SAVED_NEWS } from "../../parts";
-import { isBench, markNews, type PersonRole, type SquadSlot } from "../../rift";
+import { isBench, LINEUP_ORDER, markNews, type PersonRole, type SquadSlot } from "../../rift";
 import type { BuffEffect } from "../../../convex/squads/buffs";
+import { secondCaptainNews } from "./words";
 
 /** The buffs, each played and cancelled on this page (spec/06). */
 export type PickBuff = BuffEffect;
@@ -14,8 +15,13 @@ export interface PickTeam {
   /** Each slot's player id. */
   slots: Record<SquadSlot, string>;
   captain: string;
+  /** The second Captain, only while Double Captain is on (spec/04, The armband). */
+  secondCaptain?: string;
   buff?: PickBuff;
 }
+
+/** The buff that brings a second Captain (spec/06). */
+export const DOUBLE_CAPTAIN: PickBuff = "doubleCaptain";
 
 export type PickView = "rift" | "cards";
 
@@ -25,6 +31,11 @@ export interface PickState {
   view: PickView;
   /** The tapped player: his card is open and those he can swap with light up (FPL's one-tap swap). */
   selected?: string;
+  /** Where Double Captain put the second C when it was played in this draft, so moving it on
+   *  counts one change and the landing none (spec/04). */
+  landed?: string;
+  /** The last thing done was a save, so the panel says Saved until the draft next changes. */
+  justSaved?: boolean;
 }
 
 export type PickAction =
@@ -32,6 +43,7 @@ export type PickAction =
   | { type: "close" }
   | { type: "view"; view: PickView }
   | { type: "makeCaptain"; id: string }
+  | { type: "makeSecondCaptain"; id: string }
   | { type: "playBuff"; buff: PickBuff }
   | { type: "cancelBuff" }
   | { type: "reset" }
@@ -70,12 +82,29 @@ const isMarkable = (team: PickTeam, id: string) => {
   return slot !== undefined && !isBench(slot) && slot !== "coach";
 };
 
+/** The starters who can take the second C, in the broadcast's order: those who can be Captain, bar the Captain. */
+const secondCandidates = (team: PickTeam) => LINEUP_ORDER.map((slot) => team.slots[slot]).filter((id) => isMarkable(team, id) && id !== team.captain);
+
+/**
+ * Where Double Captain puts the second C when it is played: the priciest starter who isn't Captain
+ * (spec/04). Two at the same price: the first in the broadcast's order, top to Flex.
+ */
+export function landingOf(team: PickTeam, priceOf: (id: string) => number): string | undefined {
+  return secondCandidates(team).reduce<string | undefined>((best, id) => (best === undefined || priceOf(id) > priceOf(best) ? id : best), undefined);
+}
+
+type MarkAt = { team: PickTeam; id?: string };
+
+/** A C counts as moved when both its player and his slot change, so a swap that hands it on, or one that moves him, is no change of its own. */
+const markMoved = (from: MarkAt, to: MarkAt) => from.id !== undefined && to.id !== undefined && from.id !== to.id && slotOf(from.team, from.id) !== slotOf(to.team, to.id);
+
 /**
  * How many things the draft changes from the saved team: each swap (the fewest that turn the saved
  * places into the draft's, bench order included), the C handed to another player in another slot,
- * the buff.
+ * the buff, and the second C moved on from where it was saved or where Double Captain `landed` it
+ * (spec/04: playing it counts one, the C it lands included).
  */
-export function changeCount(saved: PickTeam, draft: PickTeam): number {
+export function changeCount(saved: PickTeam, draft: PickTeam, landed?: string): number {
   const seen = new Set<SquadSlot>();
   let swaps = 0;
   for (const start of Object.keys(saved.slots) as SquadSlot[]) {
@@ -88,38 +117,64 @@ export function changeCount(saved: PickTeam, draft: PickTeam): number {
     }
     swaps += Math.max(length - 1, 0);
   }
-  // The C counts when both its player and his slot change, so a swap that hands it on, or one that moves him, is one change.
-  const moved = Number(saved.captain !== draft.captain && slotOf(saved, saved.captain) !== slotOf(draft, draft.captain));
-  return swaps + moved + Number(saved.buff !== draft.buff);
+  const moved = Number(markMoved({ team: saved, id: saved.captain }, { team: draft, id: draft.captain }));
+  const secondMoved = Number(markMoved({ team: saved, id: saved.secondCaptain ?? landed }, { team: draft, id: draft.secondCaptain }));
+  return swaps + moved + secondMoved + Number(saved.buff !== draft.buff);
 }
 
-const withDraft = (state: PickState, draft: PickTeam): PickState => ({
+/** Save team does something only while a change waits, so a second press or a double-click is harmless. */
+export const canSave = (state: PickState) => changeCount(state.saved, state.draft, state.landed) > 0;
+
+const withDraft =(state: PickState, draft: PickTeam): PickState => ({
   ...state,
   draft,
 });
 
-/** The draft after two players trade places. The Captain stays on the field: whoever comes on takes the C of whoever goes off (spec/04). */
+/** The draft after two players trade places. Both Captains stay on the field: whoever comes on takes the C of whoever goes off (spec/04). */
 function swap(draft: PickTeam, a: string, b: string): PickTeam {
   const aSlot = slotOf(draft, a) as SquadSlot;
   const bSlot = slotOf(draft, b) as SquadSlot;
   const slots = { ...draft.slots, [aSlot]: b, [bSlot]: a };
-  const { captain } = draft;
-  return { ...draft, slots, captain: captain === a && isBench(bSlot) ? b : captain === b && isBench(aSlot) ? a : captain };
+  const stays = (mark: string) => (mark === a && isBench(bSlot) ? b : mark === b && isBench(aSlot) ? a : mark);
+  const { secondCaptain } = draft;
+  return { ...draft, slots, captain: stays(draft.captain), ...(secondCaptain !== undefined && { secondCaptain: stays(secondCaptain) }) };
+}
+
+/** The draft with no second Captain. */
+function withoutSecond(draft: PickTeam): PickTeam {
+  const rest = { ...draft };
+  delete rest.secondCaptain;
+  return rest;
 }
 
 /**
  * What the live region says after an action: `Saved` for a save, the new Captain when the key
- * moved the C (`Faker is your Captain`); nothing else.
+ * moved the C (`Faker is your Captain`), the second Captain when Double Captain or its key put the
+ * second C on someone new (`Ruler is your 2nd Captain`); nothing else.
  */
 export function pickNews(action: PickAction, before: PickState, after: PickState, nameOf: (id: string) => string): string | undefined {
-  if (action.type === "save") return SAVED_NEWS;
+  if (action.type === "save") return canSave(before) ? SAVED_NEWS : undefined;
   if (action.type === "makeCaptain" && after.draft.captain !== before.draft.captain) return markNews(nameOf(after.draft.captain), "C");
+  const second = after.draft.secondCaptain;
+  const secondKeys = action.type === "makeSecondCaptain" || action.type === "playBuff";
+  if (secondKeys && second !== undefined && second !== before.draft.secondCaptain) return secondCaptainNews(nameOf(second));
   return undefined;
 }
 
-/** The page's state after one action; the roles say who can swap with whom. */
-export function pickReducer(roleOf: (id: string) => PersonRole) {
+/** The page's state after one action; the roles say who can swap with whom, the prices where Double Captain's second C lands. */
+export function pickReducer(roleOf: (id: string) => PersonRole, priceOf: (id: string) => number) {
+  const edit = editReducer(roleOf, priceOf);
   return (state: PickState, action: PickAction): PickState => {
+    if (action.type === "save") return canSave(state) ? { ...state, saved: state.draft, selected: undefined, landed: undefined, justSaved: true } : state;
+    const after = edit(state, action);
+    // Saved stays said until the draft changes; tapping a player or switching view keeps it.
+    return after.draft === state.draft ? after : { ...after, justSaved: undefined };
+  };
+}
+
+/** Every action but Save: each changes the draft, the tapped player or the view. */
+function editReducer(roleOf: (id: string) => PersonRole, priceOf: (id: string) => number) {
+  return (state: PickState, action: Exclude<PickAction, { type: "save" }>): PickState => {
     const { draft, selected } = state;
     switch (action.type) {
       case "select":
@@ -138,15 +193,23 @@ export function pickReducer(roleOf: (id: string) => PersonRole) {
         return { ...state, view: action.view };
       case "makeCaptain":
         if (!isMarkable(draft, action.id) || draft.captain === action.id) return state;
+        // The second Captain made Captain hands his second C to the old Captain, so both still wear one.
+        if (draft.secondCaptain === action.id) return withDraft(state, { ...draft, captain: action.id, secondCaptain: draft.captain });
         return withDraft(state, { ...draft, captain: action.id });
-      case "playBuff":
-        return draft.buff ? state : withDraft(state, { ...draft, buff: action.buff });
+      case "makeSecondCaptain":
+        if (draft.buff !== DOUBLE_CAPTAIN || !secondCandidates(draft).includes(action.id)) return state;
+        return withDraft(state, { ...draft, secondCaptain: action.id });
+      case "playBuff": {
+        if (draft.buff) return state;
+        if (action.buff !== DOUBLE_CAPTAIN) return withDraft(state, { ...draft, buff: action.buff });
+        const landed = landingOf(draft, priceOf);
+        return { ...state, draft: { ...draft, buff: action.buff, ...(landed !== undefined && { secondCaptain: landed }) }, landed };
+      }
       case "cancelBuff":
-        return withDraft(state, { ...draft, buff: undefined });
+        // The second C goes; the first Captain keeps his (spec/04).
+        return { ...state, draft: { ...withoutSecond(draft), buff: undefined }, landed: undefined };
       case "reset":
-        return { ...state, draft: state.saved, selected: undefined };
-      case "save":
-        return { ...state, saved: draft, selected: undefined };
+        return { ...state, draft: state.saved, selected: undefined, landed: undefined };
     }
   };
 }

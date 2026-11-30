@@ -1,0 +1,98 @@
+/* The tapped player's card under Transfers' Rift (approved/transfers/, What binds 6): the shared card
+   (RiftCard.css) with Transfers' strip and foot. Every value is a token. The phone is the theme's
+   `measure.phone` (a media query can't read a token). */
+
+.transfers__card {
+  margin-top: var(--s-5);
+}
+/* The season figures, ruled side by side, the rank under where there is one. */
+.transfers__card-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+  border-bottom: var(--m-rule) solid var(--line);
+}
+.transfers__card-stat {
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-2) var(--s-3) var(--s-2) var(--s-4);
+  white-space: nowrap;
+}
+.transfers__card-stat + .transfers__card-stat {
+  border-left: var(--m-rule) solid var(--line);
+}
+.transfers__card-stat dt,
+.transfers__card-stat dd + dd {
+  font-size: var(--size-small);
+}
+.transfers__card-stat dd {
+  margin: 0;
+  font-size: var(--size-head);
+  font-weight: var(--w-semi);
+}
+/* Last 3, Next 3, then Full card › and the key at the right. */
+.transfers__card-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  padding: var(--s-2) var(--s-4);
+}
+.transfers__card-run {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--size-small);
+}
+.transfers__card-cells {
+  display: flex;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.transfers__card-cells li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--m-series-cell);
+  padding: var(--s-1) 0;
+  background: var(--fill);
+}
+.transfers__card-cells b {
+  font-size: var(--size-body);
+}
+.transfers__card-keys {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-left: auto;
+}
+/* `× Sell` red, `+ Buy` green (plate.md, One main action). */
+.transfers__card-sell,
+.transfers__card-buy {
+  min-height: var(--m-row);
+  min-width: var(--m-card-key);
+  font: inherit;
+  font-weight: var(--w-bold);
+  color: var(--bg);
+  border: 0;
+  cursor: pointer;
+}
+.transfers__card-sell {
+  background: var(--rise);
+}
+.transfers__card-buy {
+  background: var(--add);
+}
+
+/* The phone has no picture yet: the strip wraps and the foot stacks. */
+@media (max-width: 600px) {
+  .transfers__card-strip {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .transfers__card-foot {
+    flex-wrap: wrap;
+  }
+}

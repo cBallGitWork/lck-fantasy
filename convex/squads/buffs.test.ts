@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { BUFF_EFFECTS, buffLineup, buffProblems, type Buff } from "./buffs";
 import { lineupPoints } from "./carry";
-import { byPick, CARRY_MULTIPLIER, chovy, keria, ktCoach, playedExcept, validSquad } from "./fixtures";
+import { byPick, CARRY_MULTIPLIER, chovy, keria, ktCoach, playedExcept, validSquad } from "./squads.fixture";
 import { allPicks, pickKey } from "./squad";
 
 // A buff made by an admin: data, never code. These are fixtures.

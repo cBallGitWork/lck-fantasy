@@ -136,6 +136,12 @@ export const CHEER_LABEL = "Cheer or jeer";
 /** The head over the cheers and jeers received, on Following and on a profile. */
 export const CHEERS_RECEIVED = "Cheers and jeers";
 
+/** A sponsor cheer's credit, before its league: `Sponsor cheer for topping Pub League` (spec/14). */
+export const SPONSOR_CHEER = "Sponsor cheer for";
+
+/** `topping Pub League`: the league a sponsor's cheer went to the top of. */
+export const topping = (league: string) => `topping ${league}`;
+
 /** The only place a screen says Truck (plate.md, One name per thing): the credit's words. */
 export const TRUCK_HIRE = "Truck hire by";
 

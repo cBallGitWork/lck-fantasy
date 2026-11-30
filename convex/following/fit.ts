@@ -81,10 +81,12 @@ function flop(week: ReceiverWeek, settings: LineSettings): WeekPlayer | undefine
 function fitsTrigger(trigger: Trigger, receiver: Receiver, settings: LineSettings): boolean {
   const week = receiver.week;
   if (trigger === "any") return true;
-  if (trigger === "top_of_league") return receiver.leagues.topOf.length > 0;
-  if (trigger === "bottom_of_league") return receiver.leagues.bottomOf.length > 0;
   if (!week) return false;
   switch (trigger) {
+    case "top_of_league":
+      return receiver.leagues.topOf.length > 0;
+    case "bottom_of_league":
+      return receiver.leagues.bottomOf.length > 0;
     case "carry_blank":
       return week.carry !== null && week.carry.points <= settings.blankPoints;
     case "carry_big":

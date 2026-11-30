@@ -17,10 +17,12 @@ import {
   score,
   SideSection,
   signed,
+  SPONSOR_CHEER,
   SponsorNote,
   Tag,
   TeamCode,
   Time,
+  topping,
   TruckHire,
   weekName,
 } from "../../parts";
@@ -38,7 +40,7 @@ import {
   type ReceivedCheer,
   type SeriesItem,
 } from "./feed";
-import { followCount, more, named, sent, topping, WORDS } from "./words";
+import { followCount, more, named, sent, WORDS } from "./words";
 import "./following.css";
 
 interface FollowingActions {
@@ -215,7 +217,7 @@ function Received({ cheer }: { cheer: ReceivedCheer }) {
         {cheer.kind === "sponsor" ? (
           <>
             <span>
-              {WORDS.sponsorCheer} <b>{topping(cheer.league)}</b>
+              {SPONSOR_CHEER} <b>{topping(cheer.league)}</b>
             </span>
             <span>{cheer.sponsor}</span>
           </>

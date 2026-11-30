@@ -17,8 +17,9 @@ export interface Cheer {
   lineId: string;
   /** The line as filled in when sent, so it reads the same all week. */
   text: string;
-  /** The private league a sponsor cheer comes from. */
-  league?: string;
+  /** The private league a sponsor cheer comes from: its id, as two leagues can share a name, and
+   *  its name to show. */
+  league?: { id: string; name: string };
 }
 
 export type CheerProblem =
@@ -76,6 +77,7 @@ export function parkedCheers(cheers: readonly Cheer[], manager: string, gameweek
 }
 
 export interface PrivateLeague {
+  id: string;
   name: string;
   members: readonly LeagueMember[];
 }
@@ -102,12 +104,13 @@ export function sponsorCheers(
       if (!drawn) return [];
       if (!drawn.line.sponsor) throw new Error(`Sponsor line ${drawn.line.id} has no sponsor.`);
       const { id: lineId, sponsor: from } = drawn.line;
-      return [{ kind: "sponsor", from, to: top.entryId, gameweek, lineId, text: drawn.text, league: league.name }];
+      const { id, name } = league;
+      return [{ kind: "sponsor", from, to: top.entryId, gameweek, lineId, text: drawn.text, league: { id, name } }];
     });
   });
 }
 
-/** The sponsor cheers a private league shows for a gameweek. */
-export function leagueCheers(cheers: readonly Cheer[], league: string, gameweek: number): Cheer[] {
-  return cheers.filter((cheer) => cheer.league === league && cheer.gameweek === gameweek);
+/** The sponsor cheers a private league, by id, shows for a gameweek. */
+export function leagueCheers(cheers: readonly Cheer[], leagueId: string, gameweek: number): Cheer[] {
+  return cheers.filter((cheer) => cheer.league?.id === leagueId && cheer.gameweek === gameweek);
 }

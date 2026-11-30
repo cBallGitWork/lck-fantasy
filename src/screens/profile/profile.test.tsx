@@ -4,6 +4,7 @@ import { HIT_POINTS, MANAGER } from "../../fixtures/week3";
 import { expectInOrder, html, text } from "../../testing/render";
 import { PROFILE, type ProfileData } from "./fixtures";
 import { nextFollow, Profile, type ProfileTab } from ".";
+import { ProfileSide } from "./ProfileSide";
 
 const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
   <Profile data={data} account={MANAGER.team} initialTab={tab} initialWeek={week} />
@@ -96,6 +97,15 @@ describe("History", () => {
       "Buffs left: Double Captain · Coach Diff",
       ...LEAGUES,
     ]);
+  });
+
+  // spec/14-following.md:60: "Its panel credits only the sponsor, as its sender: no truck-hire line".
+  test("a sponsor cheer credits only the sponsor: no 'from', no truck-hire line (AC-115)", () => {
+    const sponsor = { kind: "sponsor" as const, line: "WINNER WINNER, GANK CHICKEN.", sponsor: "갱 치킨 Gank Chicken", league: "Pub League" };
+    const out = text(<ProfileSide leagues={[]} cheers={{ week: 3, list: [sponsor] }} />);
+    expectInOrder(out, ["WINNER WINNER, GANK CHICKEN.", "Sponsor cheer for", "topping Pub League", "갱 치킨 Gank Chicken"]);
+    expect(out).not.toContain("from");
+    expect(out).not.toContain("Truck hire");
   });
 
   test("each row opens its week; the side has no cheers or jeers", () => {

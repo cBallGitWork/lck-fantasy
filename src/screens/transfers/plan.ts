@@ -231,7 +231,7 @@ export interface Confirm {
 }
 
 /** The week after a confirm: the nine as arranged, the bank and free transfers left, and the line Confirmed lists. */
-export interface AfterConfirm {
+interface AfterConfirm {
   squad: SquadPlayer[];
   rules: TransferRules;
   moves: Confirm["moves"];

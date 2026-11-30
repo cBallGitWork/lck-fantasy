@@ -41,7 +41,7 @@ const ON_OFF = [
 const THEME_OPTIONS = THEMES.map((value) => ({ value, label: THEME_NAMES[value] }));
 
 /** Settings' data from the backend, and what the manager does with it. */
-export interface SettingsProps {
+interface SettingsProps {
   tab: SettingsTab;
   onTab: (tab: SettingsTab) => void;
   saved: SettingsValues;

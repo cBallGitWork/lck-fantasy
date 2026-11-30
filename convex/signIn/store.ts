@@ -105,7 +105,7 @@ export async function signUpMarket(ctx: QueryCtx, season: Id<"seasons">, at: num
 
 /** A sign-up's answers: the squad, the three questions and the Terms' version. A test manager also
  *  has a made-up name and his style (convex/admin/testManagerStore.ts). */
-export interface NewTeam {
+interface NewTeam {
   account: string;
   squad: Squad;
   teamName: string;

@@ -7,7 +7,7 @@ import type { WeekScore } from "../gameweeks/weekPoints";
 import type { NewAlert } from "./alertKinds";
 import { raiseAlert } from "./alerts";
 
-export type MismatchPart = "total" | "gamePoints" | "captainShare" | "buffShare";
+type MismatchPart = "total" | "gamePoints" | "captainShare" | "buffShare";
 
 export interface Mismatch {
   manager: string;

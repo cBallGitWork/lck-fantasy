@@ -27,7 +27,7 @@ const VIEWS = [RIFT_VIEW, WORDS.listView] as const;
 type View = (typeof VIEWS)[number];
 
 /** What Save team hands the host: the squad, the sign-up answers and the provider signed in with. */
-export interface SavedTeam {
+interface SavedTeam {
   squad: Squad;
   answers: SignUpAnswers & { favouriteTeam: TeamCode };
   provider: Provider;

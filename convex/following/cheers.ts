@@ -41,7 +41,7 @@ export interface CheerSend {
 
 /** Why a cheer can't be sent; empty when it can. `receiver` is the receiver's week as seen by the
  *  sender (their shared leagues). */
-export function cheerProblems(
+function cheerProblems(
   cheers: readonly Cheer[],
   follows: Follows,
   send: CheerSend,

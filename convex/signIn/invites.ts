@@ -16,7 +16,7 @@ export type InviteRefusal = { rule: "closed" } | { rule: "noInvite"; code: strin
 
 /** Why `account` can't sign up while sign-up is closed, given the invite it already holds, if any,
  *  and the one its link carries; null when it can. */
-export function inviteRefusal(account: string, held: Doc<"invites"> | null, code: string | undefined, linked: Doc<"invites"> | null): InviteRefusal | null {
+function inviteRefusal(account: string, held: Doc<"invites"> | null, code: string | undefined, linked: Doc<"invites"> | null): InviteRefusal | null {
   if (held !== null) return null;
   if (code === undefined || code.trim() === "") return { rule: "closed" };
   if (linked === null) return { rule: "noInvite", code };

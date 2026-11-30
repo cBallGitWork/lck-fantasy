@@ -6,7 +6,7 @@ import { refuseFirst, Refused } from "./refused";
 export const CHEER_KINDS = ["cheer", "jeer", "sponsor"] as const;
 export type CheerKind = (typeof CHEER_KINDS)[number];
 
-export const TRIGGERS = [
+const TRIGGERS = [
   "carry_blank",
   "carry_big",
   "took_hits",
@@ -48,7 +48,7 @@ export interface CheerLine {
 
 export type NewLine = Omit<CheerLine, "approved">;
 
-export type LineProblem =
+type LineProblem =
   | { rule: "duplicateId"; id: string }
   | { rule: "unknownKind"; kind: string }
   | { rule: "unknownTrigger"; trigger: string }

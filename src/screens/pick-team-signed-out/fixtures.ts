@@ -3,7 +3,7 @@
 
 import type { Squad } from "../../../convex/squads/squad";
 import { opponent, seriesOf } from "../../fixtures/series";
-import { COMPETITION, MANAGER, OFF_PAGE_PLAYERS, STATS_PLAYERS, WEEK4_DEADLINE, WEEK4_SERIES } from "../../fixtures/week3";
+import { COMPETITION, OFF_PAGE_PLAYERS, STATS_PLAYERS, WEEK4_DEADLINE, WEEK4_SERIES } from "../../fixtures/week3";
 import { mToWon } from "../../parts";
 import { SEASON_DATA as season } from "../../region";
 import { pickOf, type FrontDoorRules, type GuestPlayer } from "./pick";
@@ -52,6 +52,3 @@ export const PART_SQUAD: Squad = {
   ],
   bench: [],
 };
-
-/** The sign-up sheet's team name, as the Settings picture draws it. */
-export const SAMPLE_TEAM = MANAGER.team;

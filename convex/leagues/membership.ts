@@ -26,7 +26,7 @@ export function canChangeFavouriteTeam(firstDeadline: number, now: number): bool
   return now < firstDeadline;
 }
 
-export type JoinProblem = { rule: "privateLeagueCap"; cap: number } | { rule: "leagueFull"; size: number };
+type JoinProblem = { rule: "privateLeagueCap"; cap: number } | { rule: "leagueFull"; size: number };
 
 /** Whether a manager in `privateLeaguesIn` private leagues can join one of `members` members. */
 export function joinProblems(privateLeaguesIn: number, members: number, settings: LeagueSettings): JoinProblem[] {

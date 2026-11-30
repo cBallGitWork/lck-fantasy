@@ -31,7 +31,7 @@ type Ranked = StatsRow & { rank: number };
 /** Who a tab lists, as its words name him. */
 const who = (tab: Tab) => (tab === PLAYERS ? "player" : "coach");
 
-export interface StatsPageProps {
+interface StatsPageProps {
   /** The account menu's team name; null for a visitor. */
   account: string | null;
   view: StatsView;

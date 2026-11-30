@@ -14,7 +14,7 @@ export interface HubWeek {
   series: Series[];
 }
 
-export type SeriesResult = "W" | "L";
+type SeriesResult = "W" | "L";
 
 /** A team's line in its group's table, in the group's order. */
 export interface StandingsRow {
@@ -70,7 +70,7 @@ export interface TeamRosters {
   academy?: Roster;
 }
 
-export interface Headline {
+interface Headline {
   headline: string;
   date: string;
   url: string;

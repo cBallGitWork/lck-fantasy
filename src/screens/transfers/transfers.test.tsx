@@ -1,5 +1,8 @@
 // @vitest-environment node
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, test } from "vitest";
+import { firstClick } from "./firstClick";
 import { VIEW_KEYS } from "../../parts";
 import { PATHS, transfersSelling } from "../../paths";
 import { BUFFS } from "../../fixtures/competition";
@@ -212,6 +215,37 @@ test("arriving from a player card's Transfer out, his slot is sold, whatever slo
   expect(await htmlAt(transfersSelling("faker"))).toContain('aria-label="Restore Faker"');
   expect(await htmlAt(transfersSelling("bdd"))).toContain('aria-label="Restore Bdd"');
   expect(await htmlAt(transfersSelling("nobody"))).not.toContain("transfers__empty");
+});
+
+test("a double click acts once: its second click is dropped, so × Sell can't turn into + Buy and buy him back; a keyboard press acts", () => {
+  let n = 0;
+  const click = firstClick(() => n++);
+  click({ detail: 1 });
+  click({ detail: 2 });
+  click({ detail: 3 });
+  click({ detail: 0 });
+  expect(n).toBe(2);
+});
+
+describe("the list's words read on navy (plate, Colour)", () => {
+  const css = (file: string) => readFileSync(join(import.meta.dirname, file), "utf8");
+  const rule = (source: string, selector: string) => source.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+
+  test("a row's name, in the list and List view, is --text, never a key's default dark", () => {
+    expect(html(<TransfersPage {...TRANSFERS_PICTURE} />)).toMatch(/class="transfers__who"><button[^>]*class="key-bare"/);
+    expect(rule(css("transfers.css"), ".transfers__who button")).toContain("color: var(--text);");
+  });
+
+  test("Find a player is --text on --paper, its placeholder --mid", () => {
+    const search = rule(css("PlayerList.css"), ".transfers__search");
+    expect(search).toContain("color: var(--text);");
+    expect(search).toContain("background: var(--paper);");
+    expect(rule(css("PlayerList.css"), ".transfers__search::placeholder")).toContain("color: var(--mid);");
+  });
+
+  test("what the last step did sticks at the list's top while the list scrolls", () => {
+    expect(rule(css("PlayerList.css"), ".transfers__note")).toContain("position: sticky;");
+  });
 });
 
 test("Transfers has no buff keys: every buff is played on Pick Team (spec/06)", () => {

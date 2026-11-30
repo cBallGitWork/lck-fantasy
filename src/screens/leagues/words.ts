@@ -20,6 +20,8 @@ export const WORDS = {
   manager: "manager",
   copyLink: "Copy link",
   copyCode: "Copy code",
+  /** A copy key, for a moment once the clipboard holds it. */
+  copied: "Copied",
   admin: "Admin ▾",
   rename: "Rename",
   removeManager: "Remove a manager",

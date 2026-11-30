@@ -1,6 +1,6 @@
 // What the league forms do to the manager's leagues, kept apart from how they are drawn.
 import type { LeagueSummary, LeagueView, NewTable, PrivateEntry, PrivateLeague, ScoringWeek } from "./types";
-import { atCap } from "./words";
+import { atCap, WORDS } from "./words";
 
 /** Which sheet is open over the page, and the league it is about. */
 export type OpenForm =
@@ -22,12 +22,22 @@ export const privateCount = ({ list }: MyLeagues) => list.filter((league) => lea
 /** Why a manager at the cap can't create or join another (spec/08); nothing below it. */
 export const capReason = (count: number, cap: number) => (count >= cap ? atCap(cap) : undefined);
 
-/** A new league, its maker first of one, its table not yet started: `startsOn` where its first week is still to come. */
-export function makeLeague(name: string, scoringFrom: number, code: string, table: NewTable, startsOn?: ScoringWeek): PrivateEntry {
+/** Why a league name won't do: none given, spaces alone counting as none (spec/09); nothing when it will. */
+export const nameReason = (name: string) => (name.trim() === "" ? WORDS.noName : undefined);
+
+/** How a new league opens: its maker's tables where it scores from this week, or the week it starts where that is still to come. */
+export type NewLeagueOpens = { tables: LeagueView["tables"] } | { startsOn: ScoringWeek };
+
+/**
+ * A new league, its maker alone in it. Scoring from this week, the maker is first of one, on its tables; scoring from a later
+ * week, it has no table and no rank yet, as the list and its table both say (spec/08).
+ */
+export function makeLeague(name: string, scoringFrom: number, code: string, table: NewTable, opens: NewLeagueOpens): PrivateEntry {
   const id = code.toLowerCase();
+  const started = "tables" in opens;
   return {
-    summary: { id, name, kind: "private", mark: { kind: "group" }, rank: 1, move: null, size: 1 },
-    view: { kind: "private", id, name, code, scoringFrom, role: "maker", ...table, tables: {}, startsOn },
+    summary: { id, name, kind: "private", mark: { kind: "group" }, rank: started ? 1 : null, move: null, size: 1 },
+    view: { kind: "private", id, name, code, scoringFrom, role: "maker", ...table, tables: started ? opens.tables : {}, startsOn: started ? undefined : opens.startsOn },
   };
 }
 
@@ -74,6 +84,9 @@ export function removeManager({ list, views }: MyLeagues, id: string, managerId:
 
 /** The code a typed code or link names: a link's last part, any case. */
 export const codeOf = (codeOrLink: string) => (codeOrLink.trim().split("/").pop() ?? "").toUpperCase();
+
+/** The code the Join box opens with: a league link's, a picture's, else none, so Join joins nothing the manager didn't type (spec/08). */
+export const joinBoxCode = (linkedCode?: string, pictureCode?: string) => pictureCode ?? (linkedCode ? codeOf(linkedCode) : "");
 
 /** What Join does with a code (spec/08, Private leagues). */
 export type JoinOutcome = { kind: "none" } | { kind: "open"; id: string } | { kind: "join"; entry: PrivateEntry };

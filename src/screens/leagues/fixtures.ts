@@ -27,6 +27,12 @@ export const COMPETITION: CompetitionTabs = {
 /** The split being played at Week 3, where Overall opens. */
 const THIS_SPLIT = "Split 1";
 
+/**
+ * A league's tables at Week 3: the season and Split 1 are one table until Split 2 starts, as every week scored so far is
+ * Split 1's. A split's table shows once a week of it has scored (spec/08, Tables).
+ */
+const seasonAndThisSplit = (standings: Standings): LeagueView["tables"] => ({ [COMPETITION.seasonTab]: standings, [THIS_SPLIT]: standings });
+
 /** The league a bare /leagues opens, as the picture does. */
 export const OPEN_LEAGUE_ID = "pub-league";
 
@@ -99,30 +105,28 @@ const PUB_LEAGUE: LeagueView = {
   week: WEEK,
   deadlinePassed: true,
   openTab: "Season",
-  tables: {
-    Season: {
-      pages: 1,
-      runs: [
-        rows(
-          [
-            theirs(MANAGERS.minji, 1, null, "Ruler", MINJI_WEEK3.points, MINJI_WEEK3.total),
-            me("pub-league", MY_SEASON_TOTAL),
-            theirs(MANAGERS.dan, 3, -1, "Faker", 77, 296),
-            theirs(MANAGERS.jae, 4, 2, "ucal", 66, 291),
-            theirs(MANAGERS.tom, 5, null, "Chovy", 61, 284),
-            theirs(MANAGERS.sam, 6, -2, "Gumayusi", 49, 277),
-            theirs(MANAGERS.priya, 7, 1, "Zeus", 70, 270),
-            [8, -1, "Smeb Nostalgia", "Liam Byrne", "Kiin", 58, 263],
-            theirs(MANAGERS.ella, 9, null, "Aiming", 63, 255),
-            theirs(MANAGERS.joe, 10, 1, "Keria", 72, 246),
-            [11, -1, "Ambition FC", "Chris Lee", "Canyon", 41, 235],
-            [12, null, "Gank Plank", "Ruth Ade", "Faker", 55, 223],
-          ],
-          true,
-        ),
-      ],
-    },
-  },
+  tables: seasonAndThisSplit({
+    pages: 1,
+    runs: [
+      rows(
+        [
+          theirs(MANAGERS.minji, 1, null, "Ruler", MINJI_WEEK3.points, MINJI_WEEK3.total),
+          me("pub-league", MY_SEASON_TOTAL),
+          theirs(MANAGERS.dan, 3, -1, "Faker", 77, 296),
+          theirs(MANAGERS.jae, 4, 2, "ucal", 66, 291),
+          theirs(MANAGERS.tom, 5, null, "Chovy", 61, 284),
+          theirs(MANAGERS.sam, 6, -2, "Gumayusi", 49, 277),
+          theirs(MANAGERS.priya, 7, 1, "Zeus", 70, 270),
+          [8, -1, "Smeb Nostalgia", "Liam Byrne", "Kiin", 58, 263],
+          theirs(MANAGERS.ella, 9, null, "Aiming", 63, 255),
+          theirs(MANAGERS.joe, 10, 1, "Keria", 72, 246),
+          [11, -1, "Ambition FC", "Chris Lee", "Canyon", 41, 235],
+          [12, null, "Gank Plank", "Ruth Ade", "Faker", 55, 223],
+        ],
+        true,
+      ),
+    ],
+  }),
 };
 
 /** The row the Remove pictures pick (remove-pick, remove). */
@@ -139,30 +143,28 @@ const FLOL_DISCORD: LeagueView = {
   week: WEEK,
   deadlinePassed: true,
   openTab: "Season",
-  tables: {
-    Season: {
-      pages: 2,
-      runs: [
-        rows([
-          fromThisWeek(1, 2, "Canyon Diff", "Hye-jin Lim", "Canyon", 120),
-          fromThisWeek(2, -1, "Smash Mouth Kiin", "Leo Grant", "Kiin", 116),
-          fromThisWeek(3, null, "Ward Hoarders", "Ama Owusu", "Keria", 113),
-          fromThisWeek(4, 1, "Lehends Never Die", "Rui Tan", "Faker", 109),
-          fromThisWeek(5, -2, "T1 Til I Die", "Nadia Khan", "Faker", 106),
-        ]),
-        rows(
-          [
-            fromThisWeek(12, 3, "Bdd Wolf", "Owen Shaw", "Bdd", 97),
-            fromThisWeek(13, null, "Siwoo Sweep", "Mei Lin", "Chovy", 96),
-            me("flol-discord", MY_WEEK3.liveTotal),
-            fromThisWeek(15, 1, "Oner Way Ticket", "Sean Doyle", "Oner", 92),
-            fromThisWeek(16, -1, "Clid Was Here", "Ines Silva", "Zeka", 90),
-          ],
-          true,
-        ),
-      ],
-    },
-  },
+  tables: seasonAndThisSplit({
+    pages: 2,
+    runs: [
+      rows([
+        fromThisWeek(1, 2, "Canyon Diff", "Hye-jin Lim", "Canyon", 120),
+        fromThisWeek(2, -1, "Smash Mouth Kiin", "Leo Grant", "Kiin", 116),
+        fromThisWeek(3, null, "Ward Hoarders", "Ama Owusu", "Keria", 113),
+        fromThisWeek(4, 1, "Lehends Never Die", "Rui Tan", "Faker", 109),
+        fromThisWeek(5, -2, "T1 Til I Die", "Nadia Khan", "Faker", 106),
+      ]),
+      rows(
+        [
+          fromThisWeek(12, 3, "Bdd Wolf", "Owen Shaw", "Bdd", 97),
+          fromThisWeek(13, null, "Siwoo Sweep", "Mei Lin", "Chovy", 96),
+          me("flol-discord", MY_WEEK3.liveTotal),
+          fromThisWeek(15, 1, "Oner Way Ticket", "Sean Doyle", "Oner", 92),
+          fromThisWeek(16, -1, "Clid Was Here", "Ines Silva", "Zeka", 90),
+        ],
+        true,
+      ),
+    ],
+  }),
 };
 
 /** Overall's rows, each with its manager's tier from the tier function (spec/08). Overall has no chase tag: Points shows the gap to the next tier. */
@@ -226,10 +228,7 @@ const OVERALL: Extract<LeagueView, { kind: "overall" }> = {
   deadlinePassed: true,
   openTab: THIS_SPLIT,
   openGroup: "Legend",
-  tables: {
-    [COMPETITION.seasonTab]: OVERALL_STANDINGS,
-    [THIS_SPLIT]: OVERALL_STANDINGS,
-  },
+  tables: seasonAndThisSplit(OVERALL_STANDINGS),
   tierPicks: TIER_PICKS,
 };
 
@@ -266,6 +265,12 @@ export const NEW_LEAGUE = { name: "Office Rift", code: "OFF-9R3D" } as const;
 
 /** How a new or joined league's table opens: this week, Season, no rows yet. */
 export const NEW_TABLE: NewTable = { week: WEEK, deadlinePassed: true, openTab: COMPETITION.seasonTab };
+
+/** A league made to score from this week, its maker alone in it: his Week 3 so far is his total. */
+export const NEW_LEAGUE_TABLES = seasonAndThisSplit({
+  pages: 1,
+  runs: [rows([[1, null, MANAGER.team, MANAGER.name, "Faker", MY_WEEK3.liveTotal, MY_WEEK3.liveTotal]], true)],
+});
 
 /** Dragon Pit's code: the league the sample manager was removed from. */
 const DRAGON_PIT_CODE = "DRGN-5PX3";

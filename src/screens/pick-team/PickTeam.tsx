@@ -5,7 +5,7 @@ import { Bench, CardBoard, RiftBoard } from "./boards";
 import { Buffs } from "./Buffs";
 import type { PickTeamData } from "./fixtures";
 import type { ViewProps } from "./format";
-import { changeCount, pickNews, pickReducer, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
+import { canSave, changeCount, pickNews, pickReducer, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
 import { PlayerCard } from "./PlayerCard";
 import { changes as changesWord, WORDS } from "./words";
 import "./pick-team.css";
@@ -78,13 +78,13 @@ export function PickTeamView({ data, state, dispatch }: ViewProps) {
   );
 }
 
-/** The changes not saved yet (a buff's card says it is on), Reset, then Save team (spec/12: nothing counts until Save). */
+/** The changes not saved yet (a buff's card says it is on), Reset, then Save team (spec/12: nothing counts until Save). Just after a save it says Saved, as the live region does. */
 function SavePanel({ state, dispatch }: ViewProps) {
   const changes = changeCount(state.saved, state.draft, state.landed);
   return (
     <Panel label={WORDS.saveLabel} className="pick-team__save">
       <div className="pick-team__changes">
-        {changes === 0 ? <span>{WORDS.noChanges}</span> : <b>{changesWord(changes)}</b>}
+        {changes > 0 ? <b>{changesWord(changes)}</b> : <span>{state.justSaved ? WORDS.saved : WORDS.noChanges}</span>}
         {/* With nothing to clear Reset stands in --mid, as the picture, and does nothing. */}
         <button type="button" className={cx("pick-team__reset key-bare hover-line", changes === 0 && "pick-team__reset--idle")} onClick={() => dispatch({ type: "reset" })}>
           {WORDS.reset}
@@ -125,7 +125,7 @@ export function PickTeamPage({
   const [state, dispatch] = useReducer(reduce, initial);
   const announce = useAnnounce();
   const send = (action: PickAction) => {
-    if (action.type === "save") onSave?.(state.draft);
+    if (action.type === "save" && canSave(state)) onSave?.(state.draft);
     if (action.type === "view") onView?.(action.view);
     const news = pickNews(action, state, reduce(state, action), (id) => playerOf(id).name);
     if (news) announce(news);

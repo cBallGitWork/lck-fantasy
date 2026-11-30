@@ -1,5 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { BACK, Empty, ErrorState, MainAction, Menu, OutlinedKey, Panel, Table, TabPanel, Tabs, type Column, type MenuItem } from "../../parts";
+import { CopyKey } from "./CopyKey";
+import { nameReason } from "./forms";
 import { CalendarMark } from "./Marks";
 import { Pager } from "./Pager";
 import { Standings, type Removing } from "./Standings";
@@ -27,7 +29,8 @@ export interface TableProps {
 
 /** What a member, or the maker, can do to a private league. */
 export interface LeagueActions {
-  onCopyLink: () => void;
+  /** Copies the league's link; says whether the clipboard took it. */
+  onCopyLink: () => Promise<boolean>;
   onRename: (name: string) => void;
   /** A manager picked to remove: the confirm opens. */
   onRemove: (row: StandingRow) => void;
@@ -161,7 +164,7 @@ export function LeagueTable({
     league.kind === "private" ? (
       <>
         <span className="leagues__code num">{league.code}</span>
-        <OutlinedKey onClick={actions.onCopyLink}>{WORDS.copyLink}</OutlinedKey>
+        <CopyKey onCopy={actions.onCopyLink}>{WORDS.copyLink}</CopyKey>
         {league.role === "member" ? (
           <OutlinedKey onClick={actions.onLeave}>{WORDS.leave}</OutlinedKey>
         ) : mode === "removing" ? (
@@ -193,12 +196,14 @@ export const adminItems = (actions: LeagueActions, setMode: (mode: MakerMode) =>
   { label: WORDS.deleteLeague, onChoose: actions.onDelete, apart: true },
 ];
 
-/** Rename, in place on the band: the name as a box with its count, then Save and Back. Enter saves, Esc goes back. A blank or unchanged name keeps the old. */
+/** Rename, in place on the band: the name as a box with its count, then Save and Back. Enter saves, Esc goes back. A blank name is refused, as Create refuses it; an unchanged one keeps the old. */
 function RenameField({ name, maxLength, onDone }: { name: string; maxLength: number; onDone: (name: string | null) => void }) {
   const [value, setValue] = useState(name);
+  const refused = nameReason(value);
   const save = () => {
+    if (refused) return;
     const next = value.trim();
-    onDone(next && next !== name ? next : null);
+    onDone(next !== name ? next : null);
   };
   return (
     <span className="leagues__rename">
@@ -216,7 +221,9 @@ function RenameField({ name, maxLength, onDone }: { name: string; maxLength: num
         />
         <small className="num">{nameCount(value.length, maxLength)}</small>
       </span>
-      <MainAction onClick={save}>{WORDS.save}</MainAction>
+      <MainAction disabledReason={refused} onClick={save}>
+        {WORDS.save}
+      </MainAction>
       <OutlinedKey onClick={() => onDone(null)}>{BACK}</OutlinedKey>
     </span>
   );

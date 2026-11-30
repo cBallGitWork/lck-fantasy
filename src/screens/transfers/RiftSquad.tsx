@@ -1,5 +1,6 @@
 import { formatWon, NONE } from "../../parts";
 import { ofRift, Rift, ROLE_NAME, Tile, type PersonRole, type SquadSlot } from "../../rift";
+import { firstClick } from "./firstClick";
 import type { SlotHolder } from "./lineup";
 import { weekAgainst, type Fixture } from "./plan";
 import { groupAt } from "./spots";
@@ -78,7 +79,7 @@ function Strip({ holder, onSell }: { holder: SlotHolder; onSell: () => void }) {
         aria-label={keyFor(WORDS.sell, holder.player.name)}
         onClick={(e) => {
           e.stopPropagation();
-          onSell();
+          firstClick(onSell)(e);
         }}
         onKeyDown={(e) => e.stopPropagation()}
       >
@@ -93,10 +94,10 @@ function Strip({ holder, onSell }: { holder: SlotHolder; onSell: () => void }) {
 function EmptySlot({ holder, onFill, onBack }: { holder: SlotHolder; onFill: () => void; onBack: () => void }) {
   return (
     <div className="transfers__empty">
-      <button type="button" className="transfers__empty-plus" aria-label={buyA(ROLE_NAME[holder.player.role])} onClick={onFill}>
+      <button type="button" className="transfers__empty-plus" aria-label={buyA(ROLE_NAME[holder.player.role])} onClick={firstClick(onFill)}>
         +
       </button>
-      <button type="button" className="transfers__empty-back" aria-label={keyFor(WORDS.restore, holder.player.name)} onClick={onBack}>
+      <button type="button" className="transfers__empty-back" aria-label={keyFor(WORDS.restore, holder.player.name)} onClick={firstClick(onBack)}>
         {putBack(holder.player.name)}
       </button>
     </div>

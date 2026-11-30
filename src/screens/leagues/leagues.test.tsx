@@ -11,7 +11,7 @@ import { BEFORE_DEADLINE } from "./stateFixtures";
 import { tableKey, type LeagueView } from "./types";
 import { chaseText } from "./words";
 
-const ACTIONS: LeagueActions = { onCopyLink: noop, onRename: noop, onRemove: noop, onDelete: noop, onLeave: noop };
+const ACTIONS: LeagueActions = { onCopyLink: () => Promise.resolve(true), onRename: noop, onRemove: noop, onDelete: noop, onLeave: noop };
 
 /** A league's table props on its opening tab, from the fixture. */
 function tableProps(league: LeagueView): TableProps {
@@ -109,11 +109,33 @@ describe("a league you made (league.html)", () => {
     expect(html(table({ startMode: "removing", picked: "priya-shah" }))).toMatch(/<tr class="leagues__picked">[^]*?Zeus Juice/);
   });
 
+  test("spec/09: Rename refuses a name of spaces alone, as Create does: Save off, No name beside it", () => {
+    const markup = html(<LeagueTable league={{ ...league, name: "   " }} nameMax={LEAGUE_NAME_MAX} actions={ACTIONS} {...tableProps(league)} startMode="renaming" />);
+    expect(plain(markup)).toContain("No name");
+    expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>Save<\/button>/);
+  });
+
   test("rename.html: the name as a box with its count on the band, then Save and Back", () => {
     const markup = html(table({ startMode: "renaming" }));
     expectInOrder(plain(markup), ["10 / 30", "Save", "Back", "Season"]);
     expect(markup).toContain('value="Pub League"');
     expect(plain(markup)).not.toContain("Scoring from Week 1");
+  });
+});
+
+describe("spec/08: a split's table shows once a week of it has scored", () => {
+  test("at Week 3 of Split 1, every league with a season table has its Split 1 table, the same weeks", () => {
+    for (const league of Object.values(LEAGUES)) {
+      const season = league.tables[COMPETITION.seasonTab];
+      if (season) expect(league.tables["Split 1"], league.id).toBe(season);
+    }
+  });
+
+  test("Pub League's Split 1 tab draws its table, not No table yet", () => {
+    const league = privateLeague("pub-league");
+    const out = text(<LeagueTable league={league} nameMax={LEAGUE_NAME_MAX} actions={ACTIONS} {...tableProps(league)} tab="Split 1" table={league.tables["Split 1"]} />);
+    expect(out).not.toContain("No table yet");
+    expect(out).toContain(MANAGER.team);
   });
 });
 

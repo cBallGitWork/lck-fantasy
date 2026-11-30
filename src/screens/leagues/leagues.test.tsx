@@ -48,7 +48,12 @@ describe("a league you made (league.html)", () => {
   test("heads with the name and scoring week on the band, then the tabs, the code, Copy link and Admin, then the table head", () => {
     expectInOrder(out, ["Pub League", "Scoring from Week 1", "Season", "Split 1", "Split 2", "PUB-7K2Q", "Copy link", "Admin ▾", "Rank", "Team · Manager", "Captain", "Week 3", "Total"]);
     expect(out).not.toContain("Leave");
-    expect(html(table())).toMatch(/<h2 class="panel__title">Pub League<span class="panel__sub">Scoring from Week 1<\/span><\/h2>/);
+    expect(html(table())).toMatch(/<h2 class="panel__title"><bdi>Pub League<\/bdi><span class="panel__sub">Scoring from Week 1<\/span><\/h2>/);
+  });
+
+  test("LG-807: a name with a right-to-left override is isolated, so the scoring week after it reads as written (spec/08-leagues.md:134)", () => {
+    const flipped = { ...league, name: "Pub ‮League" };
+    expect(html(table({ league: flipped }))).toContain('<h2 class="panel__title"><bdi>Pub ‮League</bdi><span class="panel__sub">Scoring from Week 1</span>');
   });
 
   test("lists all 12 rows in rank order, each Captain as his team's bar and code then his name, your row with its chase tag", () => {

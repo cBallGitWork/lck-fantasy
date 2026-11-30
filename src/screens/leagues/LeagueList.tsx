@@ -80,7 +80,8 @@ function ListRow({ league, open }: { league: LeagueSummary; open: boolean }) {
         </Hint>
       </>
     ) : (
-      league.name
+      // A private league's name is its maker's text: isolated, so a right-to-left mark in it turns nothing past it (LG-807).
+      <bdi>{league.name}</bdi>
     );
   const isPrivate = league.kind === "private";
   const ranked = rank !== null;

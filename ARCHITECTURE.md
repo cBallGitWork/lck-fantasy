@@ -36,14 +36,14 @@ product's set, because it is proven on these services.
 | Playwright | drives Chrome for Forge's QA panel walk tool (`scripts/qa-walk.mjs`); dev only |
 
 `convex/_generated/` is the output of `npx convex codegen`, run against the deployment, and is
-committed; never edit it by hand. The rules are pure functions; Convex functions run in memory under
-`convex-test`.
+committed; never edit it by hand (its headers still say `npx convex dev` until the next run). The
+rules are pure functions; Convex functions run in memory under `convex-test`.
 
 ## Deploys
 
 Staging is the Vercel project `flol-staging`, deploying `main` only with `npx convex deploy --cmd
-'npm run build'`: the Convex functions go to the deployment `perfect-otter-50`, then the pages build
-against it. Settings, by name only: on Vercel `CONVEX_DEPLOY_KEY` (the deploy sets `VITE_CONVEX_URL`
+'npm run build'`: the pages build against the deployment `perfect-otter-50`, then the Convex
+functions go up to it. Settings, by name only: on Vercel `CONVEX_DEPLOY_KEY` (the deploy sets `VITE_CONVEX_URL`
 for the build); on the Convex deployment `ADMIN_PASSWORD`, the admin page's password.
 
 ## Data

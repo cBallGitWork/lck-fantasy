@@ -3,7 +3,8 @@
 // priciest starter who isn't Captain, `Make 2nd Captain` moves it, cancelling takes it off, and the
 // bar counts playing it once and moving it once more.
 import { expect, test } from "vitest";
-import { expectInOrder, html, text } from "../../testing/render";
+import { DOUBLE_CAPTAIN_MULTIPLIER } from "../../fixtures/competition";
+import { expectInOrder, hovers, html, text } from "../../testing/render";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM, type PickPlayer } from "./fixtures";
 import { changeCount, DOUBLE_CAPTAIN, landingOf, pickNews, pickReducer, type PickAction, type PickState } from "./model";
 import { PickTeamView } from "./PickTeam";
@@ -31,6 +32,16 @@ test("playing Double Captain puts the second C at once on the priciest starter w
   expect(text(view(PLAYED))).toContain("BotCGEN Rulerv BRO, T1");
   // Save is never blocked for it.
   expect(html(view(PLAYED))).not.toMatch(/main-action__key[^"]*"[^>]*disabled/);
+});
+
+test("while it is on, both Cs hover ×2, in Rift view and Card view (spec/12, Words: ×2 under Double Captain)", () => {
+  for (const state of [PLAYED, { ...PLAYED, view: "cards" as const }]) {
+    const out = hovers(html(view(state)));
+    expect(out.filter(([word]) => word === "C")).toEqual([
+      ["C", `Scores ×${DOUBLE_CAPTAIN_MULTIPLIER} this week`],
+      ["C", `Scores ×${DOUBLE_CAPTAIN_MULTIPLIER} this week`],
+    ]);
+  }
 });
 
 test("two starters at the same price: the second C lands on the first in the broadcast's order", () => {

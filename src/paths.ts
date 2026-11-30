@@ -63,7 +63,8 @@ export const SCREEN_NAME: Record<ScreenKey, string> = {
   priceChanges: "Price changes",
   priceChangesWeek: "Price changes",
   settings: "Settings",
-  hub: REGION.name,
+  /** `Schedule` in both regions (spec/12, LCK hub; spec/16). */
+  hub: "Schedule",
   playerCard: "Player",
   coachCard: "Coach",
   profile: "Manager",

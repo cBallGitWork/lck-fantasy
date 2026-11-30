@@ -87,7 +87,7 @@ export function SettingsPage(props: SettingsProps) {
         {tab === "Emails" && <EmailsTab {...props} />}
         {tab === "Account" && <AccountTab {...props} />}
       </TabPanel>
-      {tab !== "Account" && changed.length > 0 && (
+      {changed.length > 0 && (
         <div className="settings__save-bar">
           <span className="settings__save-line">{changeLine(changed)}</span>
           <button type="button" className="settings__text-key" onClick={onReset}>

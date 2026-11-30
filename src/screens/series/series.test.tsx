@@ -28,9 +28,9 @@ describe("final, 2–0 (1440.png)", () => {
   const out = html(view);
   const words = text(view);
 
-  test("is the series screen, under LCK", () => {
+  test("is the series screen, under Schedule", () => {
     expect(out).toContain('data-screen="series"');
-    expect(out).toMatch(/aria-current="page"[^>]*>LCK/);
+    expect(out).toMatch(/aria-current="page"[^>]*>Schedule/);
     expect(out).toContain('href="/lck"');
   });
 

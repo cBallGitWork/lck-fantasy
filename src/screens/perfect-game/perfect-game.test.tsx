@@ -7,13 +7,13 @@ import { expectInOrder, hovers, html, htmlAt, text } from "../../testing/render"
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PERFECT_WEEK3 } from "./fixtures";
 import { perfectWeekNav, perfectWeekOf } from "./index";
-import { PerfectGame, PerfectGameCards, PerfectGameRift } from "./PerfectGame";
+import { PerfectGamePage, PerfectGameCards, PerfectGameRift } from "./PerfectGamePage";
 import { WORDS } from "./words";
 
 const SEVEN = ["Zeus", "Pyosik", "Faker", "Ruler", "Duro", "BuLLDoG", "kkOma"];
 
 test("Rift view, Faker tapped: the head, the seven on the Rift, his games, the week's series, the sponsor", () => {
-  const out = text(<PerfectGame game={PERFECT_WEEK3} view="Rift view" selected="mid" onSelect={() => {}} />);
+  const out = text(<PerfectGamePage game={PERFECT_WEEK3} view="Rift view" selected="mid" onSelect={() => {}} />);
   expectInOrder(out, [
     "Perfect game",
     "퍼펙트 게임",
@@ -48,7 +48,7 @@ test("Rift view, Faker tapped: the head, the seven on the Rift, his games, the w
 });
 
 test("Final is the head's tag alone, no cap tag (Craig, 16 Nov 2026), and Captain is the sum's label alone", () => {
-  const out = text(<PerfectGame game={PERFECT_WEEK3} view="Rift view" selected="mid" />);
+  const out = text(<PerfectGamePage game={PERFECT_WEEK3} view="Rift view" selected="mid" />);
   expect(out.match(/Final/g)).toHaveLength(1);
   expect(out).not.toMatch(/Cap(?!tain)/);
   expect(out.match(/Captain/g)).toHaveLength(1);
@@ -58,7 +58,7 @@ test("the Rift's tiles show each starter's points (the Captain's result only), s
   const out = html(<PerfectGameRift game={PERFECT_WEEK3} selected="mid" />);
   for (const p of PERFECT_GAME) expect(out).toContain(p.line);
   expect(out).toContain('class="tile__points num">33</div>');
-  expect(text(<PerfectGame game={PERFECT_WEEK3} view="Rift view" selected="mid" />)).not.toContain("×");
+  expect(text(<PerfectGamePage game={PERFECT_WEEK3} view="Rift view" selected="mid" />)).not.toContain("×");
   expect(out).toContain('aria-label="Captain">C');
   expect(out.match(/aria-label="Your player"/g)).toHaveLength(4);
   expect(out).toContain('class="tile__slot"><span class="hint"');
@@ -69,7 +69,7 @@ test("the Rift's tiles show each starter's points (the Captain's result only), s
 });
 
 test("Card view: the seven as the broadcast lineup, each with his series and points, C on Faker", () => {
-  const out = text(<PerfectGame game={PERFECT_WEEK3} view="Card view" />);
+  const out = text(<PerfectGamePage game={PERFECT_WEEK3} view="Card view" />);
   expectInOrder(out, ["Rift view", "Card view", "Top", "Zeus", "Jungle", "Pyosik", "Mid", "C", "Faker"]);
   expectInOrder(out, ["Zeus", "HLE", "v T1 7", "v GEN 7", "14"]);
   expectInOrder(out, ["Faker", "T1", "v HLE 12", "v DK 10", "33"]);
@@ -84,16 +84,16 @@ test("Card view: the seven as the broadcast lineup, each with his series and poi
 });
 
 test("the chosen view is pressed; the other draws neither tiles nor cards", () => {
-  const rift = html(<PerfectGame game={PERFECT_WEEK3} view="Rift view" />);
+  const rift = html(<PerfectGamePage game={PERFECT_WEEK3} view="Rift view" />);
   expect(rift).toMatch(/aria-pressed="true"[^>]*>Rift view/);
   expect(rift).not.toContain("lineup-card");
-  const card = html(<PerfectGame game={PERFECT_WEEK3} view="Card view" />);
+  const card = html(<PerfectGamePage game={PERFECT_WEEK3} view="Card view" />);
   expect(card).toMatch(/aria-pressed="true"[^>]*>Card view/);
   expect(card).not.toContain("rift-map");
 });
 
 test("with no one tapped there is no panel; every tile and card can be tapped", () => {
-  const out = text(<PerfectGame game={PERFECT_WEEK3} view="Rift view" />);
+  const out = text(<PerfectGamePage game={PERFECT_WEEK3} view="Rift view" />);
   expect(out).not.toContain("Full stats");
   // Each tile and card is a key (role="button") the keyboard reaches.
   expect(html(<PerfectGameRift game={PERFECT_WEEK3} onSelect={vi.fn()} />).match(/role="button"/g)).toHaveLength(7);
@@ -101,15 +101,15 @@ test("with no one tapped there is no panel; every tile and card can be tapped", 
 });
 
 test("Full stats opens the player card, or the coach card for the Coach; Your points opens Points", () => {
-  expect(html(<PerfectGame game={PERFECT_WEEK3} view="Rift view" selected="mid" />)).toContain('href="/player/faker"');
-  expect(html(<PerfectGame game={PERFECT_WEEK3} view="Rift view" selected="coach" />)).toContain('href="/coach/kkoma"');
-  expect(html(<PerfectGame game={PERFECT_WEEK3} view="Rift view" />)).toContain('href="/points"');
+  expect(html(<PerfectGamePage game={PERFECT_WEEK3} view="Rift view" selected="mid" />)).toContain('href="/player/faker"');
+  expect(html(<PerfectGamePage game={PERFECT_WEEK3} view="Rift view" selected="coach" />)).toContain('href="/coach/kkoma"');
+  expect(html(<PerfectGamePage game={PERFECT_WEEK3} view="Rift view" />)).toContain('href="/points"');
 });
 
 test("a starter without drawn games shows his series and sum; Not final shows dashed", () => {
-  const out = text(<PerfectGame game={{ ...PERFECT_WEEK3, final: false }} view="Rift view" selected="top" />);
+  const out = text(<PerfectGamePage game={{ ...PERFECT_WEEK3, final: false }} view="Rift view" selected="top" />);
   expectInOrder(out, ["Not final", "Zeus", "HLE · Top", "Wed · v T1 L 1–2", "Sat · v GEN L 1–2", "7 + 7", "14", "Full stats ›"]);
-  expect(html(<PerfectGame game={{ ...PERFECT_WEEK3, final: false }} view="Rift view" />)).toContain("tag--not-final");
+  expect(html(<PerfectGamePage game={{ ...PERFECT_WEEK3, final: false }} view="Rift view" />)).toContain("tag--not-final");
 });
 
 test("the fixture agrees with the shared Week 3: each series' points make the line and the total", () => {

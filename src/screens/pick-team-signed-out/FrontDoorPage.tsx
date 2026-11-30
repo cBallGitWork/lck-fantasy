@@ -58,7 +58,7 @@ export interface FrontDoorProps {
 }
 
 /** The front door (front-door/, Craig 17 Nov 2026): the squad on the Rift, its bench and the bar; the list beside it. */
-export function FrontDoor(props: FrontDoorProps) {
+export function FrontDoorPage(props: FrontDoorProps) {
   const { players, rules } = props;
   const [squad, setSquad] = useState(props.initialSquad);
   const [view, setView] = useState<View>(RIFT_VIEW);

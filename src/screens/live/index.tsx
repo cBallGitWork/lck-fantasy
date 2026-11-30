@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useDevState } from "../../parts";
 import { DEFAULT_STREAM, STREAMS } from "../../fixtures/streams";
 import { IDLE_STREAMS, LIVE_DOWN, LIVE_IDLE, LIVE_NOW } from "./fixtures";
-import { LiveDown, LiveIdle, LiveNow } from "./Live";
+import { LiveDown, LiveIdle, LiveNow } from "./LivePage";
 
-export { LiveDown, LiveIdle, LiveNow } from "./Live";
+export { LiveDown, LiveIdle, LiveNow } from "./LivePage";
 
 /**
  * Live (docs/design/approved/live/), on the made-up Week 3 until the backend feeds it. It opens on

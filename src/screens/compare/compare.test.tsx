@@ -6,7 +6,8 @@ import { BARE_COMPARE, compareGo, PATHS, pathTo } from "../../paths";
 import { sum } from "../../parts";
 import { better, searchGroups } from "./rules";
 import { CHOVY, COMPARE_PLAYERS, FAKER, KKOMA, RYU, SEARCH_ROWS } from "./fixtures";
-import { ComparePage, toStatsWithNoPlayer } from ".";
+import { ComparePage } from "./ComparePage";
+import { toStatsWithNoPlayer } from ".";
 
 /** The text of each bold (better) cell, in order. */
 const bold = (out: string) => [...out.matchAll(/compare__better">([^<]*)/g)].map((m) => m[1]);

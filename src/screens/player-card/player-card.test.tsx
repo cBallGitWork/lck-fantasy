@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { expectInOrder, html, htmlAt, text } from "../../testing/render";
 import { CARD_FROM_PICK_TEAM, CARD_FROM_POINTS, CARD_WITH_NEWS } from "./fixtures";
-import { cardKeysGo, PlayerCardPage } from ".";
+import { cardKeysGo, PlayerCardPage } from "./PlayerCardPage";
 import { weekStarts } from "./WeekCell";
 
 const HEAD = ["Mid · T1", "Faker", "이상혁", "Lee Sang-hyeok"];

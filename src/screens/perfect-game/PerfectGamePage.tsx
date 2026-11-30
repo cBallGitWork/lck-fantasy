@@ -59,7 +59,7 @@ export function PerfectGameCards({ game, selected, onSelect }: { game: PerfectGa
 }
 
 /** Perfect game: the week's best team in the view saved on Points, the tapped starter's games on the right. */
-export function PerfectGame({
+export function PerfectGamePage({
   game,
   view,
   onView,

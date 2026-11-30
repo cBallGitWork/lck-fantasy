@@ -5,7 +5,7 @@ import { Empty, PageFrame, rememberedView, rememberView, useDevState, VIEW_KEYS,
 import { PATHS, type Go } from "../../paths";
 import type { SlotKey } from "../../rift";
 import { PERFECT_LATEST_WEEK, PERFECT_WEEKS } from "./fixtures";
-import { PerfectGame } from "./PerfectGame";
+import { PerfectGamePage } from "./PerfectGamePage";
 import { RIFT_VIEW, VIEWS, type PerfectGameData, type PerfectView } from "./types";
 import { WORDS } from "./words";
 
@@ -47,6 +47,6 @@ function PerfectGameWeek({ game, week }: { game: PerfectGameData; week: number }
     rememberView(VIEW_KEYS.board, next);
   };
   return (
-    <PerfectGame game={game} view={view} onView={chooseView} weekNav={perfectWeekNav(week)} selected={selected} onSelect={setSelected} />
+    <PerfectGamePage game={game} view={view} onView={chooseView} weekNav={perfectWeekNav(week)} selected={selected} onSelect={setSelected} />
   );
 }

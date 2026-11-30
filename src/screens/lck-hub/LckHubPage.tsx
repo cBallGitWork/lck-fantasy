@@ -40,7 +40,7 @@ function TabView({ data, state, act }: { data: LckHubData; state: HubState; act:
  * The LCK hub (docs/design/approved/lck-hub/): the competition and the deadline; Fixtures,
  * Results, Standings and Teams, with the stage under them save on Teams; Sheep Esports' news beside.
  */
-export function LckHub({ data, account, tab }: { data: LckHubData; account: string | null; tab?: HubTab }) {
+export function LckHubPage({ data, account, tab }: { data: LckHubData; account: string | null; tab?: HubTab }) {
   const [state, act] = useReducer((s: HubState, a: HubAction) => nextHub(data, s, a), undefined, () => startHub(data, tab));
   const stageNames = data.stages.map((s) => s.name);
   const tabsId = useId();

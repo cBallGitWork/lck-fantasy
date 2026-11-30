@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { CAPTAIN_MULTIPLIER } from "../../fixtures/competition";
 import { hovers, html } from "../../testing/render";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES } from "./fixtures";
-import { PickTeamView } from "./PickTeam";
+import { PickTeamView } from "./PickTeamView";
 
 // Pick Team's words and their hovers (spec/12, Words).
 test("Pick Team's C and Flex carry their hover's line, in Rift view and Card view", () => {

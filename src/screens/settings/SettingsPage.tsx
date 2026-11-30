@@ -3,7 +3,7 @@ import { browserZone, SAVED_NEWS, useAnnounce } from "../../parts";
 import { DeleteSheet } from "./DeleteSheet";
 import { ACCOUNT, BROWSER_ZONE, COUNTRIES, DEADLINE_AT, DELETE_ROWS, LOCKED, REMINDER_HOURS, SAVED, ZONES } from "./fixtures";
 import { canSave, type Account, type DeleteRow, type SettingsTab, type SettingsValues } from "./rules";
-import { SettingsForm } from "./SettingsForm";
+import { SettingsView } from "./SettingsView";
 
 const DATA_FILE = "flol-data.json";
 
@@ -63,7 +63,7 @@ export function SettingsPage({
   const download = () => saveJson({ settings: saved, account });
   return (
     <>
-      <SettingsForm
+      <SettingsView
         tab={tab}
         onTab={setTab}
         saved={saved}

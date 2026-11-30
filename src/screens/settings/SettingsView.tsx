@@ -41,7 +41,7 @@ const ON_OFF = [
 const THEME_OPTIONS = THEMES.map((value) => ({ value, label: THEME_NAMES[value] }));
 
 /** Settings' data from the backend, and what the manager does with it. */
-export interface SettingsFormProps {
+export interface SettingsViewProps {
   tab: SettingsTab;
   onTab: (tab: SettingsTab) => void;
   saved: SettingsValues;
@@ -65,7 +65,7 @@ export interface SettingsFormProps {
 }
 
 /** Settings: the head, the four tabs, the chosen tab, the save bar while anything is unsaved, then the foot. */
-export function SettingsForm(props: SettingsFormProps) {
+export function SettingsView(props: SettingsViewProps) {
   const { tab, onTab, saved, draft, onReset, onSave } = props;
   const changed = changedFields(saved, draft);
   const dirty = dirtyTabs(changed);
@@ -126,7 +126,7 @@ function Locked({ children }: { children: ReactNode }) {
 }
 
 /** Team: name, hangul banner and its preview, favourite team, country. */
-function TeamTab({ draft, onChange, locked, countries }: SettingsFormProps) {
+function TeamTab({ draft, onChange, locked, countries }: SettingsViewProps) {
   return (
     <section>
       <Row label={WORDS.teamName}>
@@ -155,7 +155,7 @@ function TeamTab({ draft, onChange, locked, countries }: SettingsFormProps) {
 }
 
 /** Display: time zone, with the next deadline in it; theme. */
-function DisplayTab({ draft, onChange, browserZone, zones, deadlineAt }: SettingsFormProps) {
+function DisplayTab({ draft, onChange, browserZone, zones, deadlineAt }: SettingsViewProps) {
   const zoneOptions = [{ value: BROWSER, label: browserZoneLabel(browserZone) }, ...plainOptions(zones)];
   const deadline = timeIn(deadlineAt, zoneOf(draft.timeZone, browserZone));
   return (
@@ -185,7 +185,7 @@ function OnOffRow({ label, when, on, onChoose }: { label: string; when: string; 
 }
 
 /** Emails: the deadline reminder and the weekly recap, and the address they go to. */
-function EmailsTab({ draft, onChange, account, reminderHours }: SettingsFormProps) {
+function EmailsTab({ draft, onChange, account, reminderHours }: SettingsViewProps) {
   return (
     <section>
       <OnOffRow label={WORDS.deadlineReminder} when={hoursBefore(reminderHours)} on={draft.deadlineReminder} onChoose={(deadlineReminder) => onChange({ deadlineReminder })} />
@@ -196,7 +196,7 @@ function EmailsTab({ draft, onChange, account, reminderHours }: SettingsFormProp
 }
 
 /** Account: the email and Sign out, what is public, Download my data, then Delete account. */
-function AccountTab({ account, onSignOut, onDownload, onDelete }: SettingsFormProps) {
+function AccountTab({ account, onSignOut, onDownload, onDelete }: SettingsViewProps) {
   return (
     <>
       <section>

@@ -5,7 +5,7 @@ import { expectInOrder, html, htmlAt, noop, plain, text } from "../../testing/re
 import { CoachCard } from "./CoachCard";
 import { EMPTY_TAB } from "./words";
 import { FROM_PICK_TEAM, FROM_POINTS } from "./fixtures";
-import { CoachCardPage, FIRST_TAB, TRANSFER_OUT } from "./index";
+import { CoachCardPage, FIRST_TAB, TRANSFER_OUT } from "./CoachCardPage";
 import type { CoachCardData, CoachFrom, CoachTab } from "./types";
 
 const card = (data: CoachCardData, from: CoachFrom, tab: CoachTab) => <CoachCard data={data} from={from} tab={tab} onTab={noop} />;

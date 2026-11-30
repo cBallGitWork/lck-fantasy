@@ -8,6 +8,9 @@ So each screen's issue touches only its own folder:
 - Its page is a `PageFrame` with `screen` set to its folder's name; `src/app/router.test.tsx` checks only that.
 - Every class in its CSS starts with its folder's name: `.points`, `.points__side`, `.points--live` (`screens.test.ts`).
 - Its files are named one way: the screen's own CSS and tests after its folder (`points.css`, `points.test.tsx`), a component's CSS after the component (`TransferCard.css`). A unit with tests of its own may have its own test file beside the folder's, named after it (`PointsCard.test.tsx`, `double-captain.test.tsx`).
+- Its page lives in `XPage.tsx`, X its screen's name (`PointsPage.tsx`; the front door's `FrontDoorPage.tsx`); where the page splits the state it holds from what it draws, the drawn half is `XView.tsx` (`HomeView.tsx`). `index.tsx` is the route only: it reads the address and the data, then draws the page.
+- Every component file is PascalCase, named after what it exports (`TransferCard.tsx`, `Side.tsx`); a hook's file is named after the hook (`useLeagues.ts`).
+- Its logic (the functions that work things out, with no drawing) lives in `rules.ts`, its types in `types.ts`, its made-up data in `fixtures.ts`.
 - Every word it shows lives in its `words.ts`.
 - Its own tests and its own made-up data live in its folder; data two screens share goes in `src/fixtures/`.
 - Links go through `GoLink`, `ArrowLink` or the parts' `go` props, typed by `src/paths.ts`.

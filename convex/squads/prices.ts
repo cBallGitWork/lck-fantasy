@@ -73,7 +73,7 @@ export interface PriceLine {
 
 /** A pick's proposal: its price in won, or null for a rookie Craig prices by hand; and the team
  *  strength his form is priced with each week. */
-export interface FirstPrice {
+interface FirstPrice {
   key: string;
   won: number | null;
   teamShare: number;
@@ -100,7 +100,7 @@ function blend(line: PriceLine, settings: PriceSettings, pointsPerSeries: number
 
 /** A price on the line, before the gap, the stars and the spacing: from the floor to the top (or
  *  the coaches' top), rounded. Form goes through this too (Price moves). */
-export function linePrice(line: PriceLine, settings: PriceSettings, pointsPerSeries: number, teamShare: number, isCoach: boolean): number {
+function linePrice(line: PriceLine, settings: PriceSettings, pointsPerSeries: number, teamShare: number, isCoach: boolean): number {
   const b = blend(line, settings, pointsPerSeries, teamShare, isCoach);
   const share = isCoach ? b : line.topBlend > 0 ? clamp01(b / line.topBlend) : 0;
   const top = isCoach ? settings.coachTop : settings.top;

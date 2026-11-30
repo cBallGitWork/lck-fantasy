@@ -9,7 +9,7 @@ export interface WeekPlayer {
 }
 
 /** How many of the most owned, by effective ownership, the flop is picked from. */
-export const FLOP_POOL = 10;
+const FLOP_POOL = 10;
 
 /** Star's measure, points × (1 − effective ownership), times 100 so whole per cents tie exactly. */
 const starScore = (p: WeekPlayer) => p.points * (100 - p.eoPct);

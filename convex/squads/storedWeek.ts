@@ -95,7 +95,7 @@ export async function gameweeksOf(ctx: QueryCtx, season: Id<"seasons">): Promise
 /** What a gameweek's stage sets over the settings it runs under (spec/10, Stages and their settings): the squad's
  *  rules with its team cap, how much more than the season's budget it allows (null with no budget),
  *  and whether its transfers are unlimited. A season with no stages runs on its own settings. */
-export interface WeekRules {
+interface WeekRules {
   squad: SquadSettings;
   /** The stage's budget less the season's: the knockouts' raise, spendable from the bank. */
   raise: number | null;
@@ -134,7 +134,7 @@ export function transferWeek(season: Doc<"seasons">, gameweeks: readonly Doc<"ga
 }
 
 /** A stored transfer as the rules take it. */
-export const confirmedOf = (row: Doc<"transfers">): ConfirmedTransfer => ({
+const confirmedOf = (row: Doc<"transfers">): ConfirmedTransfer => ({
   out: pickOfPrice(row.out),
   in: pickOfPrice(row.in),
   outPrice: row.outPrice,

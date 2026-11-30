@@ -32,7 +32,7 @@ export const pricedPick = {
 
 /** A live game's feed: read once a minute while `polling`, then `finished`, or `down` when it
  *  went quiet too long (spec/11, Live). */
-export const LIVE_FEED_STATES = ["polling", "finished", "down"] as const;
+const LIVE_FEED_STATES = ["polling", "finished", "down"] as const;
 
 /** One side of a game: its team's lines for the coach (spec/05, The coach). */
 const teamLine = v.object({

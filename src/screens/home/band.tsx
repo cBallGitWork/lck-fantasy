@@ -1,8 +1,8 @@
-import { CHEER_KEY, CHEER_LABEL, CHEER_WORD, count, Led, NotFinalTag, LinkGo, Panel, pct, TruckHire, type CheerKind } from "../../parts";
+import { CHEER_KEY, CHEER_LABEL, CHEER_WORD, count, DOT, Led, NotFinalTag, LinkGo, Panel, pct, TruckHire, type CheerKind, weekName } from "../../parts";
 import { PATHS } from "../../paths";
 import type { FeedItem, HomeFollowing, ManagersWeek } from "./types";
 import { FactLabel, Who } from "./who";
-import { dot, fromLine, sentWord, weekName, weekSoFar, WORDS } from "./words";
+import { fromLine, sentWord, weekSoFar, WORDS } from "./words";
 
 /** The Following panel's cheering: the cheer or jeer sent each manager this week, by manager id, and the key's action. */
 export interface Cheering {
@@ -19,7 +19,7 @@ export function FeedRow({ item, sent, onCheer }: { item: FeedItem } & Cheering) 
       <td>
         <b>{item.manager}</b>
         <span className="home__mid">
-          {dot}
+          {DOT}
           {item.series}
         </span>
       </td>
@@ -71,7 +71,7 @@ export function Following({ following, ...cheering }: { following: HomeFollowing
           <Led>{received.line}</Led>
           <p className="home__received-by quiet">
             {fromLine(CHEER_WORD[received.cheer], received.from)}
-            {dot}
+            {DOT}
             {weekName(received.week)}
           </p>
           <TruckHire />

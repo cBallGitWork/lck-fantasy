@@ -1,5 +1,7 @@
 // Stats' words, named once. Every word a player reads on this screen lives here.
 
+import { HEADS } from "../../parts";
+
 export const WORDS = {
   title: "Stats",
   hangul: "통계",
@@ -7,23 +9,23 @@ export const WORDS = {
   /** The tabs' name, for a reader. */
   tabsLabel: "Players or coaches",
   all: "All",
-  role: "Role",
+  role: HEADS.role,
   team: "Team",
   maxPrice: "Max price",
   /** Max price's choice for no limit. */
   anyPrice: "Any",
   span: "Weeks",
-  season: "Season",
+  season: HEADS.season,
   /** The Totals and Per game toggle's name, for a reader. */
   figuresLabel: "Totals or per game",
-  player: "Player",
+  player: HEADS.player,
   coach: "Coach",
-  price: "Price",
-  form: "Form",
-  owned: "Owned",
-  pts: "Pts",
+  price: HEADS.price,
+  form: HEADS.form,
+  owned: HEADS.owned,
+  pts: HEADS.pts,
   games: "Games",
-  series: "Series",
+  series: HEADS.series,
   pageBefore: "Previous page",
   pageAfter: "Next page",
 } as const;
@@ -57,9 +59,6 @@ export const noneFound = (who: "player" | "coach") => (who === "player" ? "No pl
 
 /** `Find a player`, `Find a coach`: the search's hint and its name for a reader. */
 export const findA = (who: "player" | "coach") => `Find a ${who}`;
-
-/** `Week 3`: a span over one week. */
-export const weekSpan = (n: number) => `Week ${n}`;
 
 /** `Page 3`: a page key's name, for a reader. */
 export const pageName = (n: number) => `Page ${n}`;

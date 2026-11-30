@@ -53,7 +53,7 @@ export interface PlayerTable {
 }
 
 export type PlayerLine = keyof PlayerTable;
-export type LinePoints<L extends string> = Record<L, number>;
+type LinePoints<L extends string> = Record<L, number>;
 
 const perPoints = (count: number, per: number, max: number) => Math.min(Math.floor(count / per), max);
 const when = (line: Line, points: number) => (line.on ? points : 0);
@@ -74,7 +74,7 @@ export function scorePlayerGame(stats: PlayerGameStats, table: PlayerTable): Lin
 }
 
 /** One side's objectives in a game. */
-export interface TeamObjectives {
+interface TeamObjectives {
   drakes: number;
   barons: number;
   elders: number;

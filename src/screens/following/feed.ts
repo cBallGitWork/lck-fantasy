@@ -1,8 +1,8 @@
 // What the Following page shows, as plain data and plain functions, so each control is tested
 // without a browser. The backend feeds `FollowingData` later (#89, #90); the page takes it as props.
 import type { BuffName, TeamCode } from "../../fixtures/week3";
-import { type CheerKind, type Score, signed } from "../../parts";
-import { captainSum, ptsSoFar, transferCount, weekHead, WORDS } from "./words";
+import { type CheerKind, DOT, type Score, signed, weekName } from "../../parts";
+import { captainSum, ptsSoFar, transferCount, WORDS } from "./words";
 
 export interface Manager {
   id: string;
@@ -76,7 +76,7 @@ export interface CheerLine {
 }
 
 /** What a picker needs of a manager you can cheer or jeer: the week so far and the lines that fit it. */
-export interface CheerReceiver {
+interface CheerReceiver {
   pointsSoFar: number;
   lines: CheerLine[];
 }
@@ -128,7 +128,7 @@ export function receiverLine(data: FollowingData, manager: Manager): string {
     ?.items.find((i): i is DeadlineItem => i.kind === "deadline" && i.manager.id === manager.id);
   const points = data.receivers[manager.id]?.pointsSoFar;
   const soFar = [points !== undefined && ptsSoFar(points), moves && movesSummary(moves)].filter(Boolean).join(", ");
-  return [manager.team, weekHead(data.week), soFar].join(" · ");
+  return [manager.team, weekName(data.week), soFar].join(DOT);
 }
 
 // The page's controls, each a step from one FollowingData to the next.

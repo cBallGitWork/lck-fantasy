@@ -3,7 +3,7 @@
 // Form, his last 3 series each with its opponent, and his next 3.
 
 /** A player's season in the scoring lines (spec/05): totals over his games. */
-export interface SeasonLines {
+interface SeasonLines {
   games: number;
   kills: number;
   deaths: number;

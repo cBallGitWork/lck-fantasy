@@ -44,7 +44,7 @@ export function PerfectGameCards({ game, selected, onSelect }: { game: PerfectGa
           photo: photoOf(p.name),
           mark: p.captain ? "C" : undefined,
           me: p.mine,
-          next: p.line.split(" · ").map((series) => (
+          next: p.seriesLines.map((series) => (
             <span key={series} className="perfect-game__card-series">
               {series}
             </span>

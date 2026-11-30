@@ -9,7 +9,7 @@ import { literals } from "../world/seasonSettings";
 /** What went wrong reading the feed, as text for its row and the admin's alert. */
 export const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-export interface FeedParticipant {
+interface FeedParticipant {
   participantId: number;
   totalGold: number;
   kills: number;
@@ -78,7 +78,7 @@ const livePlayer = v.object({
   /** When each kill was seen, for multikills; null when the feed skipped the moment. */
   killTimes: v.array(nullableNumber),
 });
-export type LivePlayer = Infer<typeof livePlayer>;
+type LivePlayer = Infer<typeof livePlayer>;
 
 const liveTeam = v.object({
   teamId: v.string(),
@@ -89,7 +89,7 @@ const liveTeam = v.object({
   elders: v.number(),
   firstTower: v.boolean(),
 });
-export type LiveTeam = Infer<typeof liveTeam>;
+type LiveTeam = Infer<typeof liveTeam>;
 
 export const liveReading = v.object({
   gameId: v.string(),

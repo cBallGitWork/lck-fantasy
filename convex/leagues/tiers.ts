@@ -60,7 +60,7 @@ export function overallTier(rank: number | null, managers: number, cutoffs: read
 
 /** Points across a tier line: to pass the manager at the line above, or of room over the
  *  manager just under one's own line. `tier` is where the move lands. */
-export interface TierGap {
+interface TierGap {
   points: number;
   tier: Tier;
 }

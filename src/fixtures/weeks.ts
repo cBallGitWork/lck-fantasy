@@ -19,9 +19,6 @@ export type Series = SeriesRow & {
 export const EARLY = { local: "8:00am" } as const;
 export const LATE = { local: "10:30am" } as const;
 
-/** Each series time as a UTC clock, which London keeps in January to March. */
-const UTC_CLOCK: Record<string, string> = { [EARLY.local]: "08:00", [LATE.local]: "10:30" };
-
 /** Week 1, final, as Points' earlier weeks and T1's season show it. */
 export const WEEK1_SERIES: Series[] = [
   { id: "w1-wed-1", day: "Wed", date: "30 Dec", ...EARLY, home: "HLE", away: "KT", score: [2, 1], state: "final" },
@@ -117,18 +114,6 @@ export function countdown(from: string, to: string): Countdown {
 
 /** A countdown in words: `9h 45m`, with days when there are any: `3d 19h 35m`. */
 export const countdownText = ({ days, hours, minutes }: Countdown) => `${days > 0 ? `${days}d ` : ""}${hours}h ${minutes}m`;
-
-const MONTHS: Record<string, string> = { Jan: "01", Feb: "02", Mar: "03" };
-
-/** When a series starts, as an instant: its date and London time (UTC in January to March). */
-export function startOf(s: Series): string {
-  const [day, month] = s.date.split(" ");
-  const mm = month && MONTHS[month];
-  if (!day || !mm) throw new Error(`Series ${s.id} has no date this season`);
-  const clock = UTC_CLOCK[s.local];
-  if (!clock) throw new Error(`Series ${s.id} starts at ${s.local}, not a day's series time`);
-  return `2027-${mm}-${day.padStart(2, "0")}T${clock}:00Z`;
-}
 
 /** Week 4's deadline as the season's data holds it. */
 const WEEK4_DEADLINE_AT = deadlineOf(4);

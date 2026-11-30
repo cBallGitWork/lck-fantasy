@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { bestOf, cx, LinkGo, LiveTag, Menu, Panel, score, TeamCode } from "../../parts";
+import { bestOf, cx, DOT, LinkGo, LiveTag, Menu, Panel, score, TeamCode } from "../../parts";
 import { PATHS } from "../../paths";
 import { MarkBadge } from "../../rift";
-import { STREAM_DOT, streamLabel, type Stream } from "../../fixtures/streams";
+import { streamLabel, type Stream } from "../../fixtures/streams";
 import { streamToPlay } from "./stream";
 import type { HomeLiveData } from "./types";
 import { Who } from "./who";
@@ -11,7 +11,7 @@ import { gameOf, WORDS } from "./words";
 /** The picker's rows before `More ▾` (spec/12, Live). */
 const PICKER_ROWS = 5;
 
-const streamName = (s: Stream) => `${streamLabel(s)}${STREAM_DOT}${s.platform}`;
+const streamName = (s: Stream) => `${streamLabel(s)}${DOT}${s.platform}`;
 
 /**
  * The object while a series is live (approved/home/, What binds 2): one panel, its head on the blue
@@ -34,6 +34,7 @@ export function StreamPanel({ data, onPickStream }: { data: HomeLiveData; onPick
       band
       label={WORDS.live}
       className="home__object"
+      titleAs="div"
       title={
         <>
           <LiveTag />

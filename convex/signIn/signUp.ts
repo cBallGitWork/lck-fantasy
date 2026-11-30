@@ -2,13 +2,13 @@
 import { budgetProblems, requirePrice, type BudgetProblem, type Prices } from "../squads/budget";
 import { squadProblems, STARTER_SLOTS, type Pick, type Squad, type SquadProblem, type SquadSettings } from "../squads/squad";
 
-export interface SignUpFields {
+interface SignUpFields {
   teamName: string;
   favouriteTeamId: string;
   country: string;
 }
 
-export interface SignUpRules {
+interface SignUpRules {
   squad: SquadSettings;
   budget: number | null;
   /** The longest team name, as FPL caps it; names need not be unique (spec/09). */

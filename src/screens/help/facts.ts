@@ -91,7 +91,7 @@ export function coachRows(table: CoachTable, series: SeriesRules): { game: Coach
 }
 
 /** One tier's row: its cut-offs, best division first (I to IV), or one for a tier with none. */
-export interface TierRow {
+interface TierRow {
   tier: TierName;
   tops: number[];
 }

@@ -4,7 +4,7 @@ import type { ListedAlert } from "../../../convex/admin/alerts";
 import type { RoleSpread } from "../../../convex/admin/priceSpread";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { Played, SimState } from "../../../convex/admin/sim";
-import { Empty, ErrorState, Field, formatWon, Loading, momentIn, NONE, PageFrame, PageHead, Table, TabPanel, Tabs } from "../../parts";
+import { DOT, Empty, ErrorState, Field, formatWon, Loading, momentIn, NONE, PageFrame, PageHead, Table, TabPanel, Tabs } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { TABS, WORDS, type AdminTab } from "./words";
 import "./admin.css";
@@ -118,7 +118,7 @@ function Alerts({ alerts, onClose, zone }: { alerts: Read<Alert[]>; onClose: (id
             cell: (alert) => (
               <>
                 {alert.message}
-                {alert.names.length > 0 && <div className="quiet">{alert.names.join(" · ")}</div>}
+                {alert.names.length > 0 && <div className="quiet">{alert.names.join(DOT)}</div>}
               </>
             ),
           },
@@ -141,7 +141,7 @@ function Alerts({ alerts, onClose, zone }: { alerts: Read<Alert[]>; onClose: (id
 
 const priced = (p: { name: string; won: number }) => WORDS.priced(p.name, formatWon(p.won));
 const ends = (side: RoleSpread["start"]) => (side === null ? NONE : `${priced(side.dearest)}, ${priced(side.cheapest)}`);
-const movers = (list: { name: string; won: number }[]) => (list.length === 0 ? WORDS.none : list.map(priced).join(" · "));
+const movers = (list: { name: string; won: number }[]) => (list.length === 0 ? WORDS.none : list.map(priced).join(DOT));
 
 /** The end-of-season report (#401): open alerts by kind, the mismatches, and the prices. */
 function Report({ report }: { report: Read<SeasonReport> }) {
@@ -152,7 +152,7 @@ function Report({ report }: { report: Read<SeasonReport> }) {
     <section className="admin__report">
       <h2>{report.season ?? WORDS.noSeason}</h2>
       <p>
-        {WORDS.openAlerts}: {ALERT_KINDS.map((kind) => `${WORDS.kind[kind]} ${openAlerts[kind]}`).join(" · ")}
+        {WORDS.openAlerts}: {ALERT_KINDS.map((kind) => `${WORDS.kind[kind]} ${openAlerts[kind]}`).join(DOT)}
       </p>
       <p>
         {WORDS.mismatches}: <b className="num">{mismatches}</b> <span className="quiet">({WORDS.mismatchesNote})</span>
@@ -178,7 +178,7 @@ function Report({ report }: { report: Read<SeasonReport> }) {
         ]}
       />
       <p>
-        {WORDS.weeks}: {prices.weeks.length === 0 ? WORDS.none : prices.weeks.map((w) => WORDS.week(w.gameweek, w.rises, w.falls)).join(" · ")}
+        {WORDS.weeks}: {prices.weeks.length === 0 ? WORDS.none : prices.weeks.map((w) => WORDS.week(w.gameweek, w.rises, w.falls)).join(DOT)}
       </p>
       <p>
         {WORDS.risers}: {movers(prices.risers)}

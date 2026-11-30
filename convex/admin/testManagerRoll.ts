@@ -10,7 +10,7 @@ export interface TestManagerGroup {
   managers: number;
 }
 
-export interface TestManagerNames {
+interface TestManagerNames {
   teamFirst: readonly string[];
   teamLast: readonly string[];
   /** Given names and the surname initials that go with them: Korean, Western. */
@@ -20,7 +20,7 @@ export interface TestManagerNames {
 /** A weight per key: a team code, a country. */
 export type Weights = Readonly<Record<string, number>>;
 
-export interface TestManagerRoll {
+interface TestManagerRoll {
   account: string;
   style: TestManagerStyle;
   /** Shown in tables beside the team name, such as `Minjun K.`: never the words test manager. */
@@ -30,7 +30,7 @@ export interface TestManagerRoll {
 }
 
 /** The account a test manager signs up with: never shown to a manager. */
-export const testManagerAccount = (n: number) => `test-manager-${n}`;
+const testManagerAccount = (n: number) => `test-manager-${n}`;
 
 /** How many test managers a run's groups hold. */
 export const testManagerCount = (groups: readonly TestManagerGroup[]) => sum(groups.map((group) => group.managers));

@@ -2,7 +2,7 @@ import type { PerfectPick, Series } from "../../fixtures/week3";
 import type { SlotKey } from "../../rift";
 
 /** One game in a starter's series, and whether it was one of the series' counted games (boxed). */
-export interface PlayerGame {
+interface PlayerGame {
   champion: string;
   won: boolean;
   points: number;

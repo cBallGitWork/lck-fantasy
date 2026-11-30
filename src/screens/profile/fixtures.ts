@@ -26,7 +26,7 @@ export interface ProfileManager {
   overall: Standing;
 }
 
-export interface ProfilePlayer {
+interface ProfilePlayer {
   /** The player card's or coach card's id. */
   id: string;
   name: string;

@@ -19,7 +19,7 @@ export interface Follows {
   blocks: Block[];
 }
 
-export type FollowProblem =
+type FollowProblem =
   | { rule: "followSelf" }
   | { rule: "alreadyAsked"; accepted: boolean }
   | { rule: "blocked" }
@@ -38,7 +38,7 @@ function without(state: Follows, follower: string, followed: string): Follow[] {
 }
 
 /** Whether either manager has blocked the other. */
-export function blockedEitherWay(state: Follows, a: string, b: string): boolean {
+function blockedEitherWay(state: Follows, a: string, b: string): boolean {
   return state.blocks.some(
     (block) => (block.blocker === a && block.blocked === b) || (block.blocker === b && block.blocked === a),
   );

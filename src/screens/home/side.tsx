@@ -1,10 +1,10 @@
-import { BuffIcon, count, FinalTag, GoLink, LinkGo, MainAction, OutlinedKey, ordinal, Panel, pct, RankMove, Table, Tag, Time } from "../../parts";
+import { BuffIcon, count, FinalTag, GoLink, LinkGo, MainAction, OutlinedKey, ordinal, Panel, pct, RankMove, Table, Tag, Time, weekName } from "../../parts";
 import { PATHS } from "../../paths";
 import { NewsFlag, ROLE_NAME } from "../../rift";
 import type { HomeDeadline, HomeLeague, HomeWeek } from "./types";
 import "./side.css";
 import { FactLabel, Who } from "./who";
-import { COUNTDOWN_UNIT, deadlineTitle, weekName, WORDS } from "./words";
+import { COUNTDOWN_UNIT, deadlineTitle, WORDS } from "./words";
 
 /** What the Deadline panel's keys do; the route wires them. */
 export interface DeadlineKeys {

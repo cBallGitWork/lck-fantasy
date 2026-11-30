@@ -1,6 +1,6 @@
 // Pick Team's words, named once. Every word a player reads on this screen lives here.
 
-import { SAVED_NEWS } from "../../parts";
+import { HEADS, SAVED_NEWS } from "../../parts";
 
 export const WORDS = {
   title: "Pick Team",
@@ -15,13 +15,12 @@ export const WORDS = {
   /** The Save panel's name for a screen reader: it has no title. */
   saveLabel: "Your changes",
   buffs: "Buffs",
-  form: "Form",
-  owned: "Owned",
-  season: "Season",
+  form: HEADS.form,
+  owned: HEADS.owned,
+  season: HEADS.season,
   last3: "Last 3 series",
   plays: "plays",
   fullCard: "Full card",
-  versus: "v",
 } as const;
 
 /** Double Captain's second Captain (spec/04). */
@@ -38,5 +37,3 @@ export const changes = (n: number) => `${n} ${n === 1 ? "change" : "changes"}`;
 
 /** Said once over the card's ranks: `Among 10 mids`. */
 export const among = (group: string) => `Among ${group}`;
-
-export const dot = " · ";

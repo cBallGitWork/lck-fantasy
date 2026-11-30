@@ -10,7 +10,7 @@ import { EARLY, LATE, WEEK1_SERIES, WEEK2_SERIES, WEEK3_SERIES_FINAL, WEEK4_SERI
 const T1: TeamCode = "T1";
 
 /** A series T1 have played or will play. */
-export interface T1Series {
+interface T1Series {
   id: string;
   week: number;
   day: string;
@@ -18,14 +18,14 @@ export interface T1Series {
 }
 
 /** A series T1 have played, with the score from their side. */
-export interface T1Played extends T1Series {
+interface T1Played extends T1Series {
   score: Score;
   /** The games played: the score's two sides added. */
   games: number;
 }
 
 /** A series to come, with its time in London. */
-export interface T1Fixture extends T1Series {
+interface T1Fixture extends T1Series {
   bestOf: number;
   local: string;
 }

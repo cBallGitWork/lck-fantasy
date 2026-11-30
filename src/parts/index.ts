@@ -81,6 +81,7 @@ export { TopBar } from "./frame/TopBar";
 export { ViewToggle } from "./controls/ViewToggle";
 export { WeekArrow, WeekStep } from "./controls/WeekArrow";
 export {
+  against,
   BACK,
   captainHint,
   CHEER_KEY,
@@ -90,6 +91,9 @@ export {
   type CheerKind,
   CLOSE,
   DIVISION_NUMERAL,
+  DOT,
+  faceOff,
+  HEADS,
   HINTS,
   LOG_IN,
   PHOTO_CREDIT,
@@ -100,5 +104,8 @@ export {
   tierHangul,
   tierName,
   TRUCK_HIRE,
+  VERSUS,
+  weekLine,
+  weekName,
   YOUR_TIME,
 } from "./words";

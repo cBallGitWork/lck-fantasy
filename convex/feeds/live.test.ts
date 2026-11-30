@@ -4,7 +4,7 @@ import { api, internal } from "../_generated/api";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { LCK_2027 } from "../world/season";
-import { GEN, KIIN, LIVE_WINDOWS, LYON } from "./fixtures/live";
+import { GEN, KIIN, LIVE_WINDOWS, LYON } from "./fixtures/live.fixture";
 import type { LiveWindow } from "./liveFeed";
 
 const { start, beforeFirstBlood, firstBlood, at15, end } = LIVE_WINDOWS;

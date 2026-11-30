@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { BRION, DRX, OE_SERIES_GAMES as games } from "../feeds/fixtures/oe";
+import { BRION, DRX, OE_SERIES_GAMES as games } from "../feeds/fixtures/oe.fixture";
 import { HOUR_MS, SPEC_FINAL_AFTER_MS } from "./fixtures";
 import { groupSeries, seriesState } from "./series";
 

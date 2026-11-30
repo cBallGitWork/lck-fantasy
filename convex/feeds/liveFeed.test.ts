@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { SPEC_PLAYER_TABLE } from "../scoring/fixtures";
-import { DHOKLA, GEN, KIIN, LIVE_WINDOWS, LYON } from "./fixtures/live";
+import { DHOKLA, GEN, KIIN, LIVE_WINDOWS, LYON } from "./fixtures/live.fixture";
 import { biggestMultikill,livePlayerStats, liveTeamStats, parseLiveWindow, readWindow, type LiveReading, type LiveWindow } from "./liveFeed";
 
 const { start, beforeFirstBlood, firstBlood, at15, end } = LIVE_WINDOWS;

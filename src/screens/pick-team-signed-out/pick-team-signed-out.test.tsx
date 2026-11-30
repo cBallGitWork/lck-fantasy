@@ -166,8 +166,9 @@ describe("the sign-up sheets", () => {
       "Choose a team",
       "Country",
       'value="United Kingdom" selected',
-      "Both lock at your first deadline:",
-      "Wed 7:45am",
+      // spec/09-onboarding.md:31 (AC-023).
+      "Both lock when your first gameweek starts:",
+      "Wed 7:45am</span>.",
       "I&#x27;m 16 or over and accept the",
       'href="/terms"',
       'href="/privacy"',

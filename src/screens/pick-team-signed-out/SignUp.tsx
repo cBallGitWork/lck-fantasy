@@ -110,7 +110,7 @@ export function SignUpStepTwo({
         </label>
       </div>
       <p className="pick-team-signed-out__sub quiet">
-        {WORDS.lockAt} <Time {...deadline} />
+        {WORDS.lockAt} <Time {...deadline} />.
       </p>
       <label className="pick-team-signed-out__tick">
         <input

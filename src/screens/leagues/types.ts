@@ -42,7 +42,7 @@ export interface LeagueSummary {
 }
 
 /** A player named in a row, as his tile's plate: his team's code, then his name (plate.md, Parts). */
-export interface NamedPlayer {
+interface NamedPlayer {
   team: string;
   name: string;
 }

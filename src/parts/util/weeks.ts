@@ -5,10 +5,10 @@ import type { Go } from "../../paths";
 /** The competition's first week: no ‹ before it. */
 const FIRST_WEEK = 1;
 
-/** A week's ‹ and ›, by the router: `to` gives a week's path; none before Week 1 or past the latest. */
-export function weekSteps(week: number, latest: number, to: (week: number) => Go): { prev?: Go; next?: Go } {
+/** A week's ‹ and ›, by the router: `to` gives a week's path; none before `first` (Week 1) or past the latest. */
+export function weekSteps(week: number, latest: number, to: (week: number) => Go, first = FIRST_WEEK): { prev?: Go; next?: Go } {
   return {
-    prev: week > FIRST_WEEK ? to(week - 1) : undefined,
+    prev: week > first ? to(week - 1) : undefined,
     next: week < latest ? to(week + 1) : undefined,
   };
 }

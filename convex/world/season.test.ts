@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { internal } from "../_generated/api";
 import schema from "../schema";
 import { scoringRulesOf } from "../gameweeks/weekPoints";
-import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../scoring/fixtures";
+import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../scoring/scoring.fixture";
 import type { SquadSettings } from "../squads/squad";
 import type { TransferSettings } from "../squads/transfers";
 import { modules } from "../test.setup";
@@ -107,6 +107,19 @@ describe("a season loaded from data/lck", () => {
     expect(priceOf(got.prices, "Chovy")).toBe(17_500_000);
     expect(got.gameweeks[3]!.deadline).toBe(Date.UTC(2027, 0, 20, 9, 45));
     expect(got.gameweeks[2]!.deadline).toBe(Date.UTC(2027, 0, 13, 7, 45));
+  });
+
+  test("a setting changed takes from the next deadline: a passed gameweek keeps its own (spec/10, Stages and their settings)", async () => {
+    const { t } = await loaded();
+    await t.run(async (ctx) => {
+      const first = (await ctx.db.query("gameweeks").withIndex("by_season").first())!;
+      await ctx.db.patch(first._id, { deadline: Date.now() - 1 });
+    });
+    const data = structuredClone(LCK_2027);
+    data.settings.transfers.hitPoints = 4;
+    await t.mutation(season.loadSeason, { data });
+    const hits = await t.run(async (ctx) => (await ctx.db.query("gameweeks").collect()).slice(0, 2).map((row) => row.ranUnder!.settings.transfers.hitPoints));
+    expect(hits).toEqual([6, 4]);
   });
 
   test("a season not loaded reads as none", async () => {

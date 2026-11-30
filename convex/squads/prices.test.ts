@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { WON_PER_M } from "../../src/parts/text/money";
-import { PRICE_SETTINGS } from "./fixtures";
+import { PRICE_SETTINGS } from "./squads.fixture";
 import { firstPrices, formPrice, nextPrices, type FirstPriceInput, type PriceLine, type PriceWeek } from "./prices";
 import { PLAYER_ROLES, type Role } from "./squad";
 

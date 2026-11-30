@@ -1,9 +1,10 @@
 // A manager's week as stored (#523): the squad and Captains of an entry's latest picks, the rules its
 // gameweek runs under, and its free transfers and hits worked out from the confirms stored. Read by
-// weekStore.ts, which writes the week, and by Points (convex/gameweeks/pointsStore.ts).
+// weekStore.ts, which writes the week, by Points (convex/gameweeks/pointsStore.ts), by the price move
+// (priceMoveStore.ts) and by Overall's Captains by tier (convex/leagues/tierPicksStore.ts).
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
-import { pickOfPrice, pricedPickOf } from "../world/season";
+import { pickOfPrice, pricedPickOf, settingsOf } from "../world/season";
 import type { Armband } from "./carry";
 import { pickKey, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
 import { freeTransfersFor, settleTransfers, type ConfirmedTransfer, type TransferGameweek } from "./transfers";
@@ -21,16 +22,8 @@ export interface StoredWeek {
  *  squad nobody changed carries over each deadline as it stood; starters in slot order. The Captain is the first captain row
  *  stored, the second Captain the next. Null before its first gameweek: no squad yet. */
 export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<StoredWeek | null> {
-  const latest = await ctx.db
-    .query("picks")
-    .withIndex("by_entry", (q) => q.eq("entry", entry).lte("gameweek", gameweek))
-    .order("desc")
-    .first();
-  if (latest === null) return null;
-  const picks = await ctx.db
-    .query("picks")
-    .withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", latest.gameweek))
-    .collect();
+  const picks = await latestPicks(ctx, entry, gameweek);
+  if (picks === null) return null;
   const squad: Squad = {
     starters: STARTER_SLOTS.flatMap((slot) => picks.filter((row) => row.slot === slot).map((row) => ({ slot, pick: pickOfPrice(row) }))),
     bench: picks.filter((row) => row.slot === "bench").sort((a, b) => a.benchOrder! - b.benchOrder!).map(pickOfPrice),
@@ -42,6 +35,21 @@ export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: 
     armband: secondCaptain === undefined ? { captain } : { captain, secondCaptain },
     buyPrices: new Map(picks.map((row) => [pickKey(pickOfPrice(row)), row.buyPrice])),
   };
+}
+
+/** An entry's pick rows standing for `gameweek`: those of the latest gameweek up to it that has any,
+ *  as a squad carries over each deadline nobody changed it. Null before its first gameweek. */
+export async function latestPicks(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<Doc<"picks">[] | null> {
+  const latest = await ctx.db
+    .query("picks")
+    .withIndex("by_entry", (q) => q.eq("entry", entry).lte("gameweek", gameweek))
+    .order("desc")
+    .first();
+  if (latest === null) return null;
+  return ctx.db
+    .query("picks")
+    .withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", latest.gameweek))
+    .collect();
 }
 
 /** The buff an entry played in a gameweek, as its season's `buffs` hold it; null for none. */
@@ -84,17 +92,18 @@ export async function gameweeksOf(ctx: QueryCtx, season: Id<"seasons">): Promise
   return ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect();
 }
 
-/** What a gameweek's stage sets over its season's (spec/10, Stages and their settings): the squad's
+/** What a gameweek's stage sets over the settings it runs under (spec/10, Stages and their settings): the squad's
  *  rules with its team cap, how much more than the season's budget it allows (null with no budget),
  *  and whether its transfers are unlimited. A season with no stages runs on its own settings. */
-export interface WeekRules {
+interface WeekRules {
   squad: SquadSettings;
   /** The stage's budget less the season's: the knockouts' raise, spendable from the bank. */
   raise: number | null;
   unlimited: boolean;
 }
 
-export function weekRules({ settings, stages }: Doc<"seasons">, gameweek: Doc<"gameweeks">): WeekRules {
+export function weekRules(season: Doc<"seasons">, gameweek: Doc<"gameweeks">): WeekRules {
+  const { settings, stages } = settingsOf(season, gameweek);
   if (gameweek.stage === undefined) {
     return { squad: settings.squad, raise: settings.budget === null ? null : 0, unlimited: false };
   }
@@ -114,7 +123,7 @@ export function weekRules({ settings, stages }: Doc<"seasons">, gameweek: Doc<"g
 export function transferWeek(season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], gameweek: Doc<"gameweeks">, entry: Doc<"entries">): TransferGameweek {
   const before = gameweeks.find((one) => one.number === gameweek.number - 1);
   const opensSplit = before === undefined || before.split !== gameweek.split;
-  const reopens = gameweek.deadline - season.settings.transfers.reopenDays * DAY_MS;
+  const reopens = gameweek.deadline - settingsOf(season, gameweek).settings.transfers.reopenDays * DAY_MS;
   return {
     opensAt: before === undefined ? Number.NEGATIVE_INFINITY : opensSplit ? reopens : before.deadline,
     deadline: gameweek.deadline,
@@ -125,7 +134,7 @@ export function transferWeek(season: Doc<"seasons">, gameweeks: readonly Doc<"ga
 }
 
 /** A stored transfer as the rules take it. */
-export const confirmedOf = (row: Doc<"transfers">): ConfirmedTransfer => ({
+const confirmedOf = (row: Doc<"transfers">): ConfirmedTransfer => ({
   out: pickOfPrice(row.out),
   in: pickOfPrice(row.in),
   outPrice: row.outPrice,
@@ -137,18 +146,19 @@ export const transfersIn = (ctx: QueryCtx, entry: Id<"entries">, gameweek: numbe
   ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).collect();
 
 /** The free transfers an entry has for `gameweek`, and the hits its confirms there take so far and
- *  the points they cost, from every gameweek's confirms since its first: each settled, its unused
- *  free ones banked (spec/03). */
+ *  the points they cost, from every gameweek's confirms since its first: each settled under its own
+ *  settings, its unused free ones banked (spec/03, spec/10). */
 export async function weekTransfers(ctx: QueryCtx, entry: Doc<"entries">, gameweek: number): Promise<{ free: number; hits: number; hit: number }> {
   const season = await ctx.db.get(entry.season);
   if (season === null) throw new Error(`Entry ${entry._id}'s season is gone.`);
   const gameweeks = await gameweeksOf(ctx, entry.season);
-  const settings = season.settings.transfers;
   const rows = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry._id).lte("gameweek", gameweek)).collect();
-  let carried = settings.freePerGameweek;
+  // Unset before the entry's first gameweek, which starts from its own weekly free one.
+  let carried: number | undefined;
   for (const row of gameweeks.filter((one) => one.number >= entry.firstGameweek && one.number <= gameweek)) {
+    const settings = settingsOf(season, row).settings.transfers;
     const week = transferWeek(season, gameweeks, row, entry);
-    const free = freeTransfersFor(carried, week, settings);
+    const free = freeTransfersFor(carried ?? settings.freePerGameweek, week, settings);
     const made = rows.filter((one) => one.gameweek === row.number).map(confirmedOf);
     const settled = settleTransfers(free, made, week, settings);
     if (row.number === gameweek) return { free, hits: settings.hitPoints === 0 ? 0 : settled.hit / settings.hitPoints, hit: settled.hit };

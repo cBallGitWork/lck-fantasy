@@ -8,7 +8,7 @@ import { pickKey } from "../squads/squad";
  *  Captains under Double Captain 2 (spec/12, Home: "as it scored", Craig, 15 and 17 Nov 2026). */
 export type ManagerLineup = Pick<BuffLineup, "lineup" | "multipliers">;
 
-export interface StarAndFlopSettings {
+interface StarAndFlopSettings {
   /** How many picks, highest effective ownership first, the flop is picked from. */
   flopPoolSize: number;
 }
@@ -21,7 +21,7 @@ export interface Ownership {
   effectiveOwnership: number;
 }
 
-export interface StarAndFlop {
+interface StarAndFlop {
   /** Every pick that scored or was started, by `pickKey`. */
   ownership: Map<string, Ownership>;
   /** More than one only when still tied after the tie-break: both are shown. Empty with no picks. */

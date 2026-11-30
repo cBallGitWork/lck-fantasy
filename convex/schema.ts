@@ -6,7 +6,7 @@ import { liveReading } from "./feeds/liveFeed";
 import { TIER_NAMES } from "./leagues/tiers";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
-import { literals, seasonSettings, split, stage } from "./world/seasonSettings";
+import { literals, seasonSettings, split, splitPriceLine, stage } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
 
@@ -32,7 +32,7 @@ export const pricedPick = {
 
 /** A live game's feed: read once a minute while `polling`, then `finished`, or `down` when it
  *  went quiet too long (spec/11, Live). */
-export const LIVE_FEED_STATES = ["polling", "finished", "down"] as const;
+const LIVE_FEED_STATES = ["polling", "finished", "down"] as const;
 
 /** One side of a game: its team's lines for the coach (spec/05, The coach). */
 const teamLine = v.object({
@@ -71,6 +71,8 @@ export default defineSchema({
     stages: v.optional(v.array(stage)),
     /** Made-up values, held until the real ones are known (spec/10). */
     madeUp: v.boolean(),
+    /** Each split's price line, from its first prices; unset where prices were set by hand. */
+    priceLines: v.optional(v.array(splitPriceLine)),
   }).index("by_competition", ["competition", "year"]),
   gameweeks: defineTable({
     season: v.id("seasons"),
@@ -81,6 +83,8 @@ export default defineSchema({
     state: gameweekState,
     /** Its stage's name, one of its season's `stages`; unset in a season with none. */
     stage: v.optional(v.string()),
+    /** The settings it ran under, kept from its deadline (spec/10): read by world/season.ts's `settingsOf`. */
+    ranUnder: v.optional(v.object({ settings: seasonSettings, stages: v.optional(v.array(stage)) })),
   }).index("by_season", ["season", "number"]),
   /** A pick's price in won from a gameweek on, until its next row (docs/data-model.md, `prices`). */
   prices: defineTable({ season: v.id("seasons"), fromGameweek: v.number(), ...pricedPick, won: v.number() }).index("by_season", [

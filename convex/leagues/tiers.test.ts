@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { SPEC_TIER_CUTOFFS as CUTOFFS } from "./fixtures";
+import { SPEC_TIER_CUTOFFS as CUTOFFS } from "./leagues.fixture";
 import { leagueTable, legendAndRise, type LeagueMember, type TableRow } from "./tables";
 import { finalTiers, overallTier, tierGaps } from "./tiers";
 

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   bdd, canyon, chovy, coach, doran, faker, ktCoach, lucid, oner, peyz, REGULAR_SETTINGS, ruler, showmaker, validSquad, withStarter, zeus,
-} from "./fixtures";
+} from "./squads.fixture";
 import { arrangeByRole, transferProblems } from "./squadAfterTransfers";
 import type { Squad, StarterSlot } from "./squad";
 

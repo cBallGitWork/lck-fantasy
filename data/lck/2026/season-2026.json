@@ -1,5 +1,5 @@
 {
-  "note": "The LCK's 2026 as the sim plays it, made from data/lck/2026's sim-plan.json and Oracle's Elixir's rows by convex/world/simSeason.ts: change the plan, not this file.",
+  "note": "The LCK's 2026 as the sim plays it, made from data/lck/2026's sim-plan.json and Oracle's Elixir's rows (data/lck/2025's for first prices) by convex/world/simSeason.ts: change the plan, not this file.",
   "madeUp": false,
   "competition": {
     "name": "LCK",
@@ -69,6 +69,8 @@
       }
     ],
     "teamNameMaxLength": 20,
+    "privateLeagueCap": 25,
+    "privateLeagueSize": null,
     "signUpOpen": true,
     "overallSplits": true,
     "live": {
@@ -1157,6 +1159,116 @@
           "role": "support",
           "handle": "Minous",
           "won": 6000000
+        }
+      ]
+    }
+  ],
+  "priceLines": [
+    {
+      "split": 1,
+      "line": {
+        "ownLow": 3.3529411764705883,
+        "ownHigh": 7.6818181818181825,
+        "teamLow": 0.1388888888888889,
+        "teamHigh": 0.8636363636363636,
+        "coachLow": 1.6944444444444444,
+        "coachHigh": 6.75,
+        "topBlend": 1
+      },
+      "teamShares": [
+        {
+          "team": "BFX",
+          "share": 0.4102564102564103
+        },
+        {
+          "team": "BRO",
+          "share": 0.3157894736842105
+        },
+        {
+          "team": "DK",
+          "share": 0.6086956521739131
+        },
+        {
+          "team": "DNS",
+          "share": 0.1388888888888889
+        },
+        {
+          "team": "GEN",
+          "share": 0.8636363636363636
+        },
+        {
+          "team": "HLE",
+          "share": 0.6666666666666666
+        },
+        {
+          "team": "KRX",
+          "share": 0.34210526315789475
+        },
+        {
+          "team": "KT",
+          "share": 0.5
+        },
+        {
+          "team": "NS",
+          "share": 0.35555555555555557
+        },
+        {
+          "team": "T1",
+          "share": 0.6744186046511628
+        }
+      ]
+    },
+    {
+      "split": 2,
+      "line": {
+        "ownLow": 2.2609649122807016,
+        "ownHigh": 7,
+        "teamLow": 0.0763888888888889,
+        "teamHigh": 0.7982456140350876,
+        "coachLow": 0.3402777777777778,
+        "coachHigh": 6.375,
+        "topBlend": 0.9769515077674158
+      },
+      "teamShares": [
+        {
+          "team": "BFX",
+          "share": 0.35256410256410253
+        },
+        {
+          "team": "BRO",
+          "share": 0.3157894736842105
+        },
+        {
+          "team": "DK",
+          "share": 0.6021739130434782
+        },
+        {
+          "team": "DNS",
+          "share": 0.0763888888888889
+        },
+        {
+          "team": "GEN",
+          "share": 0.7784090909090909
+        },
+        {
+          "team": "HLE",
+          "share": 0.7982456140350876
+        },
+        {
+          "team": "KRX",
+          "share": 0.29385964912280704
+        },
+        {
+          "team": "KT",
+          "share": 0.6499999999999999
+        },
+        {
+          "team": "NS",
+          "share": 0.2972222222222222
+        },
+        {
+          "team": "T1",
+          "share": 0.7311046511627907
         }
       ]
     }

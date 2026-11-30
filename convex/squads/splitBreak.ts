@@ -12,7 +12,7 @@ export function bankAtSplitStart(squad: Squad, freshPrices: Prices, budget: numb
   return budget - sum(allPicks(squad).map((pick) => requirePrice(pick, freshPrices)));
 }
 
-export interface SplitFix {
+interface SplitFix {
   squad: Squad;
   bank: number;
   sold: Pick[];

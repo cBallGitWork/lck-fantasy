@@ -3,14 +3,15 @@
 import { v, type Infer } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { now } from "../admin/clock";
 import { competitionFields, gameweekState, pricedPick } from "../schema";
-import { seasonSettings, split, stage } from "./seasonSettings";
+import { seasonSettings, split, splitPriceLine, stage } from "./seasonSettings";
 import type { Prices } from "../squads/budget";
-import { pickKey, type Pick } from "../squads/squad";
+import { pickKey, type Pick, type Roster } from "../squads/squad";
 import season2027 from "../../data/lck/season-2027.json";
 
 /** A season file in data/<region>/, such as data/lck/season-2027.json. */
-export const seasonFile = v.object({
+const seasonFile = v.object({
   note: v.optional(v.string()),
   madeUp: v.boolean(),
   competition: v.object(competitionFields),
@@ -21,6 +22,8 @@ export const seasonFile = v.object({
   /** Each deadline in ISO 8601 UTC, such as 2027-01-20T07:45:00Z; its stage, where the season has stages. */
   gameweeks: v.array(v.object({ number: v.number(), split: v.number(), deadline: v.string(), state: gameweekState, stage: v.optional(v.string()) })),
   prices: v.array(v.object({ fromGameweek: v.number(), picks: v.array(v.object({ ...pricedPick, won: v.number() })) })),
+  /** Each split's price line, where its first prices came from the formula. */
+  priceLines: v.optional(v.array(splitPriceLine)),
 });
 export type SeasonFile = Infer<typeof seasonFile>;
 
@@ -37,8 +40,8 @@ export const loadSeason = internalMutation({
 /** A season file stored, each row updated in place. */
 export async function storeSeason(ctx: MutationCtx, data: SeasonFile): Promise<Id<"seasons">> {
   const competition = await upsertCompetition(ctx, data.competition);
-  const season = await upsertSeason(ctx, competition, data);
-  await upsertGameweeks(ctx, season, data.gameweeks, data.stages);
+  const { season, before } = await upsertSeason(ctx, competition, data);
+  await upsertGameweeks(ctx, season, data, before);
   await upsertPrices(ctx, season, data.prices);
   return season;
 }
@@ -100,19 +103,25 @@ async function upsertCompetition(ctx: MutationCtx, competition: SeasonFile["comp
   return existing._id;
 }
 
-async function upsertSeason(ctx: MutationCtx, competition: Id<"competitions">, data: SeasonFile): Promise<Id<"seasons">> {
-  const fields = { competition, year: data.year, splits: data.splits, settings: data.settings, stages: data.stages, madeUp: data.madeUp };
+/** The season stored, and the settings it held before: null for a new one. */
+async function upsertSeason(ctx: MutationCtx, competition: Id<"competitions">, data: SeasonFile): Promise<{ season: Id<"seasons">; before: RanUnder | null }> {
+  const fields = { competition, year: data.year, splits: data.splits, settings: data.settings, stages: data.stages, madeUp: data.madeUp, priceLines: data.priceLines };
   const existing = await ctx.db
     .query("seasons")
     .withIndex("by_competition", (q) => q.eq("competition", competition).eq("year", data.year))
     .unique();
-  if (existing === null) return ctx.db.insert("seasons", fields);
+  if (existing === null) return { season: await ctx.db.insert("seasons", fields), before: null };
   await ctx.db.patch(existing._id, fields);
-  return existing._id;
+  return { season: existing._id, before: { settings: existing.settings, stages: existing.stages } };
 }
 
-async function upsertGameweeks(ctx: MutationCtx, season: Id<"seasons">, gameweeks: SeasonFile["gameweeks"], stages: SeasonFile["stages"] = []) {
-  for (const { number, split, deadline, state, stage } of gameweeks) {
+/** Each gameweek stored with the file's settings, but one whose deadline has passed keeps those it ran
+ *  under: a setting changes only before a gameweek's deadline (spec/10, Stages and their settings). */
+async function upsertGameweeks(ctx: MutationCtx, season: Id<"seasons">, data: SeasonFile, before: RanUnder | null) {
+  const stages = data.stages ?? [];
+  const fresh: RanUnder = { settings: data.settings, stages: data.stages };
+  let at: number | undefined;
+  for (const { number, split, deadline, state, stage } of data.gameweeks) {
     if (stage !== undefined && !stages.some((s) => s.name === stage && s.split === split)) {
       throw new Error(`Gameweek ${number}'s stage ${stage} isn't one of split ${split}'s stages.`);
     }
@@ -121,10 +130,23 @@ async function upsertGameweeks(ctx: MutationCtx, season: Id<"seasons">, gameweek
       .query("gameweeks")
       .withIndex("by_season", (q) => q.eq("season", season).eq("number", number))
       .unique();
-    if (existing === null) await ctx.db.insert("gameweeks", fields);
-    else await ctx.db.patch(existing._id, fields);
+    if (existing === null) {
+      await ctx.db.insert("gameweeks", { ...fields, ranUnder: fresh });
+      continue;
+    }
+    // Read only on a reload: a sim's season is first loaded before its clock starts.
+    at ??= await now(ctx);
+    const closed = existing.deadline <= at;
+    await ctx.db.patch(existing._id, { ...fields, ranUnder: closed ? (existing.ranUnder ?? before ?? fresh) : fresh });
   }
 }
+
+/** A gameweek's settings and stages: its season's until its deadline, then those it kept (spec/10). */
+type RanUnder = { settings: Doc<"seasons">["settings"]; stages?: Doc<"seasons">["stages"] };
+
+/** The settings `gameweek` runs under; its season's on a row stored before gameweeks kept theirs (#533). */
+export const settingsOf = (season: Doc<"seasons">, gameweek: Doc<"gameweeks">): RanUnder =>
+  gameweek.ranUnder ?? { settings: season.settings, stages: season.stages };
 
 async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, prices: SeasonFile["prices"]) {
   for (const { fromGameweek, picks } of prices) {
@@ -155,16 +177,34 @@ export const pickOfPrice = ({ team, role, handle }: PricedPick): Pick => ({ id: 
 export const pricedPickOf = (pick: Pick): PricedPick =>
   pick.role === "coach" ? { team: pick.teamId, role: pick.role } : { team: pick.teamId, role: pick.role, handle: pick.id };
 
-/** Each pick's price in won for `gameweek`: its row from the latest gameweek up to it. */
-export function pricesFor(rows: readonly (PricedPick & { fromGameweek: number; won: number })[], gameweek: number): Prices {
-  const latest = new Map<string, { fromGameweek: number; won: number }>();
+type PriceRow = PricedPick & { fromGameweek: number; won: number };
+
+/** Each pick's row for `gameweek`, keyed by `pickKey`: its row from the latest gameweek up to it. */
+function latestRows<Row extends PriceRow>(rows: readonly Row[], gameweek: number): Map<string, Row> {
+  const latest = new Map<string, Row>();
   for (const row of rows) {
     if (row.fromGameweek > gameweek) continue;
     const key = pickKey(pickOfPrice(row));
     const held = latest.get(key);
     if (held === undefined || row.fromGameweek > held.fromGameweek) latest.set(key, row);
   }
-  return new Map([...latest].map(([key, row]) => [key, row.won]));
+  return latest;
+}
+
+/** Each pick's price in won for `gameweek`: its row from the latest gameweek up to it. */
+export function pricesFor(rows: readonly PriceRow[], gameweek: number): Prices {
+  return new Map([...latestRows(rows, gameweek)].map(([key, row]) => [key, row.won]));
+}
+
+/** Each pick's team and role for `gameweek`, as its latest price row names them. */
+function rosterFor(rows: readonly PriceRow[], gameweek: number): Roster {
+  return new Map([...latestRows(rows, gameweek)].map(([key, row]) => [key, pickOfPrice(row)]));
+}
+
+/** A season's prices and roster for `gameweek`, read together. */
+export async function marketAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: number): Promise<{ prices: Prices; roster: Roster }> {
+  const rows = await ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season)).collect();
+  return { prices: pricesFor(rows, gameweek), roster: rosterFor(rows, gameweek) };
 }
 
 /** A price row's pick, apart from every other in its season and gameweek. */

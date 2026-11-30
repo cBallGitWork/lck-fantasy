@@ -3,7 +3,7 @@ import { ConvexError } from "convex/values";
 import { describe, expect, test } from "vitest";
 import { WON_PER_M } from "../../src/parts/text/money";
 import { internal } from "../_generated/api";
-import { HOUR_MS } from "../world/fixtures";
+import { HOUR_MS } from "../world/world.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import schema from "../schema";
 import type { Pick, Squad } from "../squads/squad";
@@ -121,6 +121,19 @@ describe("Save team makes the entry (spec/09, Signing up)", () => {
     const { save } = await world();
     const squad = { ...SQUAD, bench: [SQUAD.bench[0]!, player("Nobody", "BFX", "bot")] };
     expect(await refusal(save({ squad }))).toEqual({ rule: "signUp", problems: [{ rule: "squad", problem: { rule: "unpriced", pickId: "Nobody" } }] });
+  });
+
+  test("a pick sent with another team or role than his roster's is refused, and nothing stored (spec/01-squad-and-slots.md:54)", async () => {
+    const { t, save } = await world();
+    const squad = { ...SQUAD, bench: [player("Clear", "T1", "top"), player("Hype", "KRX", "mid")] };
+    expect(await refusal(save({ squad }))).toEqual({
+      rule: "signUp",
+      problems: [
+        { rule: "offRoster", pickId: "Clear" },
+        { rule: "offRoster", pickId: "Hype" },
+      ],
+    });
+    expect(await stored(t)).toEqual({ managers: [], entries: [], picks: [] });
   });
 
   test("after the last deadline there is no gameweek left to join", async () => {

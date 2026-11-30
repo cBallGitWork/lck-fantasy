@@ -1,18 +1,20 @@
 // Help's numbers, each read from the data the game itself runs on: the season's settings, the
 // scoring tables (spec/05), the buffs (spec/06) and the tier cut-offs (spec/08). Help writes them,
 // never its own copy of them.
-import season from "../../../data/lck/season-2027.json";
 import type { CoachLine, CoachTable, PlayerLine, PlayerTable } from "../../../convex/scoring/game";
 import type { SeriesRules } from "../../../convex/scoring/series";
 import type { TierCutoff, TierName } from "../../../convex/leagues/tiers";
 import { PLAYER_ROLES, type PlayerRole } from "../../../convex/squads/squad";
-import { formatWon, momentIn, sum } from "../../parts";
+import { formatWon, momentIn } from "../../parts";
+import { SEASON_DATA as season } from "../../region";
+import { SQUAD_SIZE } from "../../rift";
+
+export { SQUAD_SIZE };
 
 const settings = season.settings;
 
-export const STARTERS = sum(Object.values(settings.squad.starterSlots));
 export const BENCH = settings.squad.benchSize;
-export const SQUAD_SIZE = STARTERS + BENCH;
+export const STARTERS = SQUAD_SIZE - BENCH;
 /** The players who can be Captain: every starter but the coach (spec/04). */
 export const CAPTAIN_CHOICES = STARTERS - settings.squad.starterSlots.coach;
 export const BUDGET = formatWon(settings.budget);
@@ -89,7 +91,7 @@ export function coachRows(table: CoachTable, series: SeriesRules): { game: Coach
 }
 
 /** One tier's row: its cut-offs, best division first (I to IV), or one for a tier with none. */
-export interface TierRow {
+interface TierRow {
   tier: TierName;
   tops: number[];
 }

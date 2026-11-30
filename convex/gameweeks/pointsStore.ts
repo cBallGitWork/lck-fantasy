@@ -10,7 +10,7 @@ import { storedSeriesGames } from "../stats/storedSeries";
 import type { PlayedBuff } from "../squads/buffs";
 import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/squad";
 import { playedBuff, storedWeek, weekTransfers } from "../squads/storedWeek";
-import { pricedPickOf } from "../world/season";
+import { pricedPickOf, settingsOf } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { seriesLine, type SeriesLine } from "./seriesLine";
 import { weekAverages } from "./weekAverage";
@@ -53,15 +53,16 @@ async function entryWeek(ctx: QueryCtx, entry: Doc<"entries">, gameweek: number,
   return { manager: entry.teamName, gameweek, squad: stored.squad, armband: stored.armband, buff, hits };
 }
 
-/** A season's gameweek as stored: its scoring rules, its series and each pick's games in each, and
+/** A season's gameweek as stored: the scoring rules it ran under (spec/10), its series and each pick's games in each, and
  *  every entry's week whose team scores in it. */
 async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number) {
   const season = await ctx.db.get(seasonId);
   const competition = season === null ? null : await ctx.db.get(season.competition);
   if (season === null || competition === null) throw new Error(`No season ${seasonId}.`);
-  const rules = scoringRulesOf(season.settings);
   const codes = await teamCodesOf(ctx, competition.name);
   const row = await gameweekOf(ctx, seasonId, gameweek);
+  const { settings } = settingsOf(season, row);
+  const rules = scoringRulesOf(settings);
   const series = await Promise.all(
     (await seriesInGameweek(ctx, row, codes)).map(async (one) => ({ id: one._id, picks: await storedSeriesGames(ctx, one, codes) })),
   );
@@ -71,10 +72,22 @@ async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: 
   const weeks = new Map<Id<"entries">, { entry: Doc<"entries">; week: ManagerWeek }>();
   for (const entry of entries) {
     if (entry.firstGameweek > gameweek) continue;
-    const week = await entryWeek(ctx, entry, gameweek, season.settings.buffs);
+    const week = await entryWeek(ctx, entry, gameweek, settings.buffs);
     if (week !== null) weeks.set(entry._id, { entry, week });
   }
   return { rules, series, games, weeks, state: row.state };
+}
+
+/** Each pick's points in each series of a gameweek, by `pickKey`, scored by the table it ran under
+ *  (spec/10): what price form reads (spec/02, Price moves). A pick with none played no series. */
+export async function gameweekSeriesPoints(ctx: QueryCtx, season: Doc<"seasons">, codes: ReadonlyMap<Id<"teams">, string>, gameweek: number): Promise<Map<string, number[]>> {
+  const row = await gameweekOf(ctx, season._id, gameweek);
+  const rules = scoringRulesOf(settingsOf(season, row).settings);
+  const points = new Map<string, number[]>();
+  for (const one of await seriesInGameweek(ctx, row, codes)) {
+    for (const [key, played] of await storedSeriesGames(ctx, one, codes)) points.set(key, [...(points.get(key) ?? []), pickSeriesPoints(played, rules).points]);
+  }
+  return points;
 }
 
 /** A squad's games from the gameweek's, only its own picks'. */
@@ -108,7 +121,7 @@ export const seriesLineOf = internalQuery({
 });
 
 /** One pick's week on Points: each series' game points and series points, and his week's points. */
-export interface PickWeek {
+interface PickWeek {
   pick: ReturnType<typeof pricedPickOf>;
   series: { series: Id<"series">; games: number[]; points: number }[];
   points: number;

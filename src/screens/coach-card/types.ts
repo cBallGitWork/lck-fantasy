@@ -14,7 +14,7 @@ export type CoachTab = (typeof COACH_TABS)[number];
 /** A place among the coaches, written 1st, 2nd, 3rd. */
 export type Rank = number;
 
-export interface CoachHead {
+interface CoachHead {
   team: TeamCode;
   name: string;
   hangul: string;
@@ -22,7 +22,7 @@ export interface CoachHead {
   legal: string;
 }
 
-export interface CoachMeta {
+interface CoachMeta {
   priceM: number;
   /** The last price move, in m. */
   moveM: number;
@@ -52,7 +52,7 @@ export interface SeasonLine {
 }
 
 /** One game of a series this week: its result, the coach lines it scored and its points. */
-export interface WeekGame {
+interface WeekGame {
   result?: "W" | "L";
   lines: string[];
   points: number;

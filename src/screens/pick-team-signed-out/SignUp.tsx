@@ -5,7 +5,7 @@ import { Field, GoLink, MainAction, Modal, OutlinedKey, plainOptions, ProviderMa
 import { PATHS } from "../../paths";
 import { continueWith, stepOf, WORDS } from "./words";
 
-export const PROVIDERS = ["Google", "Discord"] as const;
+const PROVIDERS = ["Google", "Discord"] as const;
 export type Provider = (typeof PROVIDERS)[number];
 
 /** Step 2's answers. */

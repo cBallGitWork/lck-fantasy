@@ -1,7 +1,7 @@
 // Baron Steal FC's leagues, as Home, Points and Leagues share them: rank, places moved and size,
 // and his season at Points' moment. Every number is an example.
 
-import { SPEC_TIER_CUTOFFS } from "../../convex/leagues/fixtures";
+import { SPEC_TIER_CUTOFFS } from "../../convex/leagues/leagues.fixture";
 import { overallTier } from "../../convex/leagues/tiers";
 import { sum } from "../parts";
 import { MY_EARLIER_WEEKS, MY_WEEK3 } from "./squads";

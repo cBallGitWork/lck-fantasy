@@ -62,6 +62,9 @@ export const seasonSettings = v.object({
   /** Each buff, its multiplier where its effect has one, and how many a manager gets per split (spec/06). */
   buffs: v.array(v.object({ name: v.string(), effect: literals(BUFF_EFFECTS), multiplier: v.optional(v.number()), perSplit: v.number() })),
   teamNameMaxLength: v.number(),
+  /** convex/leagues/membership.ts's LeagueSettings (spec/08, Private leagues). Required, as `live` is. */
+  privateLeagueCap: v.number(),
+  privateLeagueSize: v.union(v.number(), v.null()),
   /** False while it runs as a closed test: only an account with a personal invite signs up (spec/10,
    *  The road to launch). Missing, as on a season stored before it, is open. */
   signUpOpen: v.optional(v.boolean()),
@@ -108,6 +111,22 @@ export const seasonSettings = v.object({
 });
 
 export const split = v.object({ number: v.number(), name: v.string() });
+
+/** A split's price line from its first prices (convex/squads/prices.ts's PriceLine) and each team's
+ *  strength by code: weekly form is priced on both (spec/02, Price moves). */
+export const splitPriceLine = v.object({
+  split: v.number(),
+  line: v.object({
+    ownLow: v.number(),
+    ownHigh: v.number(),
+    teamLow: v.number(),
+    teamHigh: v.number(),
+    coachLow: v.number(),
+    coachHigh: v.number(),
+    topBlend: v.number(),
+  }),
+  teamShares: v.array(v.object({ team: v.string(), share: v.number() })),
+});
 
 /** A stage and its settings, which stand in for the season's in its gameweeks (spec/10, Stages and
  *  their settings): the cap on one team's players, the budget in won (null for none), and whether

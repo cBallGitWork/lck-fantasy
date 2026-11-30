@@ -52,7 +52,8 @@ async function booked(t: Test, name: string) {
 }
 
 const liveGame = (t: Test) => t.query(api.stats.live.liveGame, { esportsGameId: GAME });
-const alerts = (t: Test) => t.query(internal.admin.alerts.alerts, {});
+/** The alerts stored, the newest first, as the admin's list shows them. */
+const alerts = (t: Test) => t.run((ctx) => ctx.db.query("alerts").order("desc").collect());
 
 describe("reading a live game", () => {
   test("pasting a game id starts reading its feed at once", async () => {
@@ -88,13 +89,25 @@ describe("reading a live game", () => {
 });
 
 describe("the feed going down", () => {
-  test("a feed that never answers gives no live points, and after 3 minutes an admin alert and one email", async () => {
+  // spec/11-live-points.md:33-36: down only once a first reading has come; a game that never starts raises nothing.
+  test("a game with no reading yet raises nothing, however long the feed fails, and keeps being read", async () => {
     const t = await watched(GAME);
-    await read(t, 1, { error: FEED_404 });
-    await read(t, 2, { error: FEED_404 });
-    expect(await alerts(t)).toEqual([]);
-    await read(t, 3, { error: FEED_404 });
+    for (let minute = 1; minute <= 10; minute++) await read(t, minute, { error: FEED_404 });
     expect(await liveGame(t)).toBeNull();
+    expect(await alerts(t)).toEqual([]);
+    expect(await booked(t, "emailAdmin")).toEqual([]);
+    expect((await booked(t, "readLiveGame")).filter((job) => job.scheduledTime > at(10))).toHaveLength(1);
+  });
+
+  test("after a first reading, 3 quiet minutes give an admin alert and one email", async () => {
+    const t = await watched(GAME);
+    for (let minute = 1; minute <= 10; minute++) await read(t, minute, { error: FEED_404 });
+    await read(t, 60, start);
+    await read(t, 61, { error: FEED_404 });
+    await read(t, 62, { error: FEED_404 });
+    expect(await alerts(t)).toEqual([]);
+    await read(t, 63, { error: FEED_404 });
+    expect((await liveGame(t))!.state).toBe("down");
     const [alert] = await alerts(t);
     expect(alert?.message).toContain(`Live game ${GAME}: the feed is down, no new reading for 3 minutes (${FEED_404})`);
     expect(await booked(t, "emailAdmin")).toHaveLength(1);
@@ -124,6 +137,7 @@ describe("the feed going down", () => {
 
   test("a window of the wrong shape is no reading, and the alert says why", async () => {
     const t = await watched(GAME);
+    await read(t, 0, start);
     for (const minute of [1, 2, 3]) {
       vi.setSystemTime(at(minute));
       await t.mutation(internal.feeds.live.storeLiveRead, { esportsGameId: GAME, window: { frames: [] } });
@@ -134,6 +148,7 @@ describe("the feed going down", () => {
   test("only the first alert of a match day emails; the next day's first emails again", async () => {
     const OTHER = "other-game";
     const t = await watched(GAME, OTHER);
+    for (const game of [GAME, OTHER]) await read(t, 0, { ...start, esportsGameId: game }, game);
     for (const game of [GAME, OTHER]) await read(t, 3, { error: FEED_404 }, game);
     expect(await alerts(t)).toHaveLength(2);
     expect(await booked(t, "emailAdmin")).toHaveLength(1);

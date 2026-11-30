@@ -41,7 +41,7 @@ const ON_OFF = [
 const THEME_OPTIONS = THEMES.map((value) => ({ value, label: THEME_NAMES[value] }));
 
 /** Settings' data from the backend, and what the manager does with it. */
-export interface SettingsProps {
+interface SettingsProps {
   tab: SettingsTab;
   onTab: (tab: SettingsTab) => void;
   saved: SettingsValues;
@@ -87,7 +87,7 @@ export function SettingsPage(props: SettingsProps) {
         {tab === "Emails" && <EmailsTab {...props} />}
         {tab === "Account" && <AccountTab {...props} />}
       </TabPanel>
-      {tab !== "Account" && changed.length > 0 && (
+      {changed.length > 0 && (
         <div className="settings__save-bar">
           <span className="settings__save-line">{changeLine(changed)}</span>
           <button type="button" className="settings__text-key" onClick={onReset}>

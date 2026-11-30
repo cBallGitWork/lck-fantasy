@@ -26,9 +26,8 @@ async function gameweekOfSeries(ctx: QueryCtx, season: Id<"seasons">, series: Do
 }
 
 /** The competition's series in a gameweek: each whose game 1 started from its deadline to the next. */
-async function seriesInGameweek(ctx: QueryCtx, season: Id<"seasons">, gameweek: number, codes: ReadonlyMap<Id<"teams">, string>): Promise<Doc<"series">[]> {
-  const { deadline } = await gameweekOf(ctx, season, gameweek);
-  const next = await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", gameweek + 1)).unique();
+async function seriesInGameweek(ctx: QueryCtx, { season, number, deadline }: Doc<"gameweeks">, codes: ReadonlyMap<Id<"teams">, string>): Promise<Doc<"series">[]> {
+  const next = await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", number + 1)).unique();
   const games = await ctx.db
     .query("games")
     .withIndex("by_startedAt", (q) => q.gte("startedAt", deadline).lt("startedAt", next?.deadline ?? Number.POSITIVE_INFINITY))
@@ -81,8 +80,9 @@ async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: 
   if (season === null || competition === null) throw new Error(`No season ${seasonId}.`);
   const rules = scoringRulesOf(season.settings);
   const codes = await teamCodesOf(ctx, competition.name);
+  const row = await gameweekOf(ctx, seasonId, gameweek);
   const series = await Promise.all(
-    (await seriesInGameweek(ctx, seasonId, gameweek, codes)).map(async (one) => ({ id: one._id, picks: await storedSeriesGames(ctx, one, codes) })),
+    (await seriesInGameweek(ctx, row, codes)).map(async (one) => ({ id: one._id, picks: await storedSeriesGames(ctx, one, codes) })),
   );
   const games = new Map<string, PickSeries[]>();
   for (const one of series) for (const [key, played] of one.picks) games.set(key, [...(games.get(key) ?? []), played]);
@@ -93,8 +93,7 @@ async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: 
     const week = await entryWeek(ctx, entry, gameweek, season.settings.buffs);
     if (week !== null) weeks.set(entry._id, { entry, week });
   }
-  const state = (await gameweekOf(ctx, seasonId, gameweek)).state;
-  return { rules, series, games: games as WeekGames, weeks, state };
+  return { rules, series, games, weeks, state: row.state };
 }
 
 /** A squad's games from the gameweek's, only its own picks'. */
@@ -113,7 +112,8 @@ export const seriesLineOf = internalQuery({
     const picks = stored.series.find((one) => one.id === seriesId)?.picks;
     if (picks === undefined) throw new Error(`Series ${seriesId} isn't in gameweek ${gameweek}'s series.`);
     const points = new Map([...picks].map(([key, one]) => [key, pickSeriesPoints(one, stored.rules).points]));
-    const played = new Set([...stored.games].filter(([, list]) => list.length > 0).map(([key]) => key));
+    // Every pick with a series in the gameweek played in it.
+    const played = new Set(stored.games.keys());
     const manager = ({ entry: row, week }: { entry: Doc<"entries">; week: ManagerWeek }) => ({
       squad: week.squad,
       firstGameweek: row.firstGameweek,

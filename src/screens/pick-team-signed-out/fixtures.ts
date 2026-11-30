@@ -1,11 +1,11 @@
 // The front door picture's moment (docs/design/approved/front-door/): Split 1 Week 4 before its
 // deadline, built on the shared made-up week. Its rules are data/lck's season settings.
 
-import season from "../../../data/lck/season-2027.json";
 import type { Squad } from "../../../convex/squads/squad";
 import { opponent, seriesOf } from "../../fixtures/series";
 import { COMPETITION, SAMPLE_MANAGER, OFF_PAGE_PLAYERS, STATS_PLAYERS, WEEK4_DEADLINE, WEEK4_SERIES } from "../../fixtures/week3";
 import { mToWon } from "../../parts";
+import { SEASON_DATA as season } from "../../region";
 import { pickOf, type FrontDoorRules, type GuestPlayer } from "./rules";
 
 /** Every player and coach the list offers, at Stats' prices, points and owned %. */

@@ -1,8 +1,7 @@
 // The made-up Split 1's teams and values, and the sample manager, as the approved pictures share
 // them. Every name and number is an example.
 
-import season from "../../data/lck/season-2027.json";
-import { REGION } from "../region";
+import { REGION, SEASON_DATA as season } from "../region";
 
 export const TEAMS = {
   T1: "T1",
@@ -31,7 +30,7 @@ export const COMPETITION_TITLE = `${COMPETITION} ${season.year}`;
 /**
  * The competition's values the pictures share: the Captain's multiplier, each series' length, the
  * most players from one team, the points a transfer over the free ones costs, the three buffs (spec/06).
- * The multipliers, team cap, hit and buffs are data/lck/season-2027.json's settings.
+ * The multipliers, team cap, hit and buffs are the season's data's settings.
  */
 export const CAPTAIN_MULTIPLIER = season.settings.carryMultiplier;
 /** The games that count in a series: its best two (spec/05). */

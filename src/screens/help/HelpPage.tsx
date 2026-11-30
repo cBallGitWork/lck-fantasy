@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { COMPETITION_TITLE, SAMPLE_MANAGER } from "../../fixtures/competition";
+import { COMPETITION_TITLE, SAMPLE_MANAGER } from "../../fixtures/week3";
 import { Columns, cx, GoLink, PageFrame, PageHead, SideSection, TabPanel, Tabs } from "../../parts";
 import { helpGo, RULES_HASH, SCREEN_NAME } from "../../paths";
 import { BlockView } from "./Blocks";

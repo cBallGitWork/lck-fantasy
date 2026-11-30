@@ -3,7 +3,7 @@
 // priciest starter who isn't Captain, `Make 2nd Captain` moves it, cancelling takes it off, and the
 // bar counts playing it once and moving it once more.
 import { expect, test } from "vitest";
-import { DOUBLE_CAPTAIN_MULTIPLIER } from "../../fixtures/competition";
+import { DOUBLE_CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
 import { expectInOrder, hovers, html, text } from "../../testing/render";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM, type PickPlayer } from "./fixtures";
 import { changeCount, DOUBLE_CAPTAIN, landingOf, pickNews, pickReducer, type PickAction, type PickState } from "./rules";

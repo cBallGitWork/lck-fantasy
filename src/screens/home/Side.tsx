@@ -1,7 +1,7 @@
-import { BuffIcon, count, FinalTag, GoLink, ArrowLink, MainAction, OutlinedKey, ordinal, Panel, pct, RankMove, Tag, Time } from "../../parts";
+import { BuffIcon, count, FinalTag, GoLink, ArrowLink, MainAction, OutlinedKey, ordinal, Panel, pct, RankMove, Table, Tag, Time } from "../../parts";
 import { PATHS } from "../../paths";
 import { NewsFlag, ROLE_NAME } from "../../rift";
-import type { HomeDeadline, HomeLeague, HomeWeek, WeekPick } from "./types";
+import type { HomeDeadline, HomeLeague, HomeWeek } from "./types";
 import "./Side.css";
 import { FactLabel, Who } from "./Who";
 import { COUNTDOWN_UNIT, deadlineTitle, weekName, WORDS } from "./words";
@@ -86,24 +86,6 @@ export function DeadlinePanel({ deadline, onPickTeam, onTransfers }: { deadline:
   );
 }
 
-/** A star's or flop's row: his mark and word, who, points, effective ownership. */
-function PickRow({ kind, pick }: { kind: "star" | "flop"; pick: WeekPick }) {
-  return (
-    <tr>
-      <td>
-        <FactLabel kind={kind} />
-      </td>
-      <td>
-        <Who who={pick} />
-      </td>
-      <td className="home__fig num">
-        <b>{pick.points}</b>
-      </td>
-      <td className="home__fig home__owned num quiet">{pct(pick.eoPct)}</td>
-    </tr>
-  );
-}
-
 /**
  * The week's panel (What binds 7): titled with its week, Points › in its band; the total with its
  * tags (the buff on, then `Final` or `Not final`); Average; Highest ›; then the last finished week's
@@ -132,23 +114,18 @@ export function WeekPanel({ week }: { week: HomeWeek }) {
           </dd>
         </div>
       </dl>
-      <table className="home__rows">
-        <thead>
-          <tr className="home__sub">
-            <th colSpan={2}>{weekName(starFlop.week)}</th>
-            <th className="home__fig num">{WORDS.pts}</th>
-            <th className="home__fig num">{WORDS.owned}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {starFlop.stars.map((p) => (
-            <PickRow key={`star-${p.name}`} kind="star" pick={p} />
-          ))}
-          {starFlop.flops.map((p) => (
-            <PickRow key={`flop-${p.name}`} kind="flop" pick={p} />
-          ))}
-        </tbody>
-      </table>
+      <Table
+        own="home__rows"
+        headRowClass="home__sub"
+        rows={[...starFlop.stars.map((pick) => ({ kind: "star" as const, pick })), ...starFlop.flops.map((pick) => ({ kind: "flop" as const, pick }))]}
+        rowKey={(r) => `${r.kind}-${r.pick.name}`}
+        columns={[
+          { key: "kind", head: weekName(starFlop.week), headSpan: 2, cell: (r) => <FactLabel kind={r.kind} /> },
+          { key: "who", cell: (r) => <Who who={r.pick} /> },
+          { key: "points", head: WORDS.pts, headClass: "num", figure: true, cell: (r) => <b>{r.pick.points}</b> },
+          { key: "owned", head: WORDS.owned, headClass: "num", figure: true, className: "home__owned quiet", cell: (r) => pct(r.pick.eoPct) },
+        ]}
+      />
     </Panel>
   );
 }
@@ -157,21 +134,16 @@ export function WeekPanel({ week }: { week: HomeWeek }) {
 export function Leagues({ leagues }: { leagues: HomeLeague[] }) {
   return (
     <Panel title={WORDS.leagues} band go={<ArrowLink go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</ArrowLink>} className="home__panel">
-      <table className="home__rows">
-        <tbody>
-          {leagues.map((l) => (
-            <tr key={l.id}>
-              <td>{l.name}</td>
-              <td className="home__fig num">
-                <b>{l.kind === "private" ? ordinal(l.rank) : count(l.rank)}</b>
-              </td>
-              <td className="home__fig home__move num">
-                <RankMove move={l.move} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <Table
+        own="home__rows"
+        rows={leagues}
+        rowKey={(l) => l.id}
+        columns={[
+          { key: "name", cell: (l) => l.name },
+          { key: "rank", figure: true, cell: (l) => <b>{l.kind === "private" ? ordinal(l.rank) : count(l.rank)}</b> },
+          { key: "move", figure: true, className: "home__move", cell: (l) => <RankMove move={l.move} /> },
+        ]}
+      />
     </Panel>
   );
 }

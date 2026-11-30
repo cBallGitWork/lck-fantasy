@@ -8,7 +8,7 @@ const LEADING_PAGES = 3;
 export function Pager({ pages, page, onPage, onFindMe }: { pages: number; page: number; onPage: (page: number) => void; onFindMe: () => void }) {
   const leading = Array.from({ length: Math.min(pages, LEADING_PAGES) }, (_, i) => i + 1);
   const key = (n: number) => (
-    <button key={n} type="button" className={cx("leagues__page", n === page && "leagues__page--on")} aria-pressed={n === page} onClick={() => onPage(n)}>
+    <button key={n} type="button" className={cx("leagues__page", n === page && "leagues__page--on")} aria-current={n === page ? "page" : undefined} onClick={() => onPage(n)}>
       {count(n)}
     </button>
   );

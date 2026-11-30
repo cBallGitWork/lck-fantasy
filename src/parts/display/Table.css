@@ -13,6 +13,23 @@
   border-bottom: var(--m-rule) solid var(--fill);
   white-space: nowrap;
 }
+/* A page that draws the table its own way (`own`): the rows, padding, rules and ground above are
+   off, back to the browser's, so the page's own CSS draws it. */
+.table--own {
+  table-layout: revert;
+  background: revert;
+}
+.table--own th {
+  padding: revert;
+  white-space: revert;
+  background: revert;
+}
+.table--own td {
+  height: revert;
+  padding: revert;
+  border-bottom: revert;
+  white-space: revert;
+}
 .table .table__figure {
   text-align: right;
 }
@@ -34,7 +51,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.table tbody tr:not(.table__sub, .table__gap):hover td,
+.table:not(.table--own) tbody tr:not(.table__sub, .table__gap):hover td,
 .table__row--selected td {
   background: var(--fill);
 }

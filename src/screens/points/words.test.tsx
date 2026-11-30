@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
-import { CAPTAIN_MULTIPLIER } from "../../fixtures/competition";
+import { CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
 import { hovers, html } from "../../testing/render";
 import { POINTS_FIXTURE } from "./fixtures";
 import { PointsPage } from "./PointsPage";

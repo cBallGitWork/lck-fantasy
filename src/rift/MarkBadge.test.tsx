@@ -1,7 +1,7 @@
 // @vitest-environment node
 // The C's hover: "Scores ×1.5 this week (×2 under Double Captain)" (spec/12, Words). Case SQ-053.
 import { expect, test } from "vitest";
-import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER } from "../fixtures/competition";
+import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER } from "../fixtures/week3";
 import { hovers, html } from "../testing/render";
 import { DoubleCaptainOn, LineupCard, Tile } from ".";
 

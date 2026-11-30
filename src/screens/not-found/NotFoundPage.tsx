@@ -1,4 +1,4 @@
-import { SAMPLE_MANAGER } from "../../fixtures/competition";
+import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { Empty, ArrowLink, PageFrame } from "../../parts";
 import { PATHS, tabTitle } from "../../paths";
 import { WORDS } from "./words";

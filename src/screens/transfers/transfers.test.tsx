@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { firstClick } from "./firstClick";
 import { VIEW_KEYS } from "../../parts";
 import { PATHS, transfersSelling } from "../../paths";
-import { BUFFS } from "../../fixtures/competition";
+import { BUFFS } from "../../fixtures/week3";
 import { expectDeadlinePart, expectInOrder, html, htmlAt, text } from "../../testing/render";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PICTURE_PLAN, TRANSFERS_PICTURE } from "./fixtures";

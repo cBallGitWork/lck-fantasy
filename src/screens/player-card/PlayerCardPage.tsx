@@ -1,8 +1,7 @@
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { SAMPLE_MANAGER } from "../../fixtures/week3";
+import { SAMPLE_MANAGER, playerId } from "../../fixtures/week3";
 import { Modal, PageFrame, useAnnounce } from "../../parts";
-import { playerId } from "../../fixtures/competition";
 import { compareGo, pickTeamSwapping, transfersSelling } from "../../paths";
 import { markNews, type Mark } from "../../rift";
 import type { CardMark, CardTab, PlayerCardData } from "./types";

@@ -6,7 +6,7 @@ import { PATHS } from "../../paths";
 import { expectInOrder, hovers, html, htmlAt, text } from "../../testing/render";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PERFECT_WEEK3 } from "./fixtures";
-import { perfectWeekNav, perfectWeekOf } from "./index";
+import { weekNav, weekOf } from "./index";
 import { PerfectGamePage, PerfectGameCards, PerfectGameRift } from "./PerfectGamePage";
 import { WORDS } from "./words";
 
@@ -141,18 +141,18 @@ test("each week has its own address (spec/12): /perfect-game and /perfect-game/3
 });
 
 test("‹ › link the week before and after; none before Week 1", () => {
-  expect(perfectWeekNav(3)).toEqual({ prev: { to: PATHS.perfectGameWeek, params: { week: "2" } }, next: undefined });
-  expect(perfectWeekNav(2)).toEqual({
+  expect(weekNav(3)).toEqual({ prev: { to: PATHS.perfectGameWeek, params: { week: "2" } }, next: undefined });
+  expect(weekNav(2)).toEqual({
     prev: { to: PATHS.perfectGameWeek, params: { week: "1" } },
     next: { to: PATHS.perfectGameWeek, params: { week: "3" } },
   });
-  expect(perfectWeekNav(1).prev).toBeUndefined();
+  expect(weekNav(1).prev).toBeUndefined();
 });
 
 test("a path names its week: /perfect-game the current one; a week with no perfect game says so", async () => {
-  expect(perfectWeekOf(undefined)).toBe(3);
-  expect(perfectWeekOf("3")).toBe(3);
-  for (const bad of ["2", "4", "03x", "two", ""]) expect(perfectWeekOf(bad), bad).toBeUndefined();
+  expect(weekOf(undefined)).toBe(3);
+  expect(weekOf("3")).toBe(3);
+  for (const bad of ["2", "4", "03x", "two", ""]) expect(weekOf(bad), bad).toBeUndefined();
   for (const at of ["/perfect-game/2", "/perfect-game/two"]) {
     const out = await htmlAt(at);
     expect(out, at).toContain(WORDS.noWeek);

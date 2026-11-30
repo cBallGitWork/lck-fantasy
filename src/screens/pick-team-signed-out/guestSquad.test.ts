@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { chovy, validSquad, zeus } from "../../../convex/squads/fixtures";
+import { chovy, validSquad, zeus } from "../../../convex/squads/squads.fixture";
 import { forgetGuestSquad, GUEST_SQUAD_KEY, keepGuestSquad, onLogIn, readGuestSquad } from "./guestSquad";
 
 const THIS_COMPETITION = "lck-2027-split-1";

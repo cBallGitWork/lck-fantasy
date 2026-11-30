@@ -1,13 +1,15 @@
-// Test fixtures for every convex test and the guest squad's: picks and settings, never product data; the price settings are read from the season file.
+// Test fixtures for every convex test and the guest squad's: picks, never product data, and the
+// settings read from the season file, so tests run on the numbers the data holds. Its name's two dots
+// keep it out of the deployment.
 import { allPicks, pickKey, type Pick, type PlayerRole, type Squad, type SquadSettings, type StarterSlot } from "./squad";
 import type { ConfirmedTransfer, TransferSettings } from "./transfers";
 import type { PriceSettings } from "./prices";
 import season2027 from "../../data/lck/season-2027.json";
 
-export const TRANSFER_SETTINGS: TransferSettings = { freePerGameweek: 1, bankCap: 3, hitPoints: 6, freeAfterUnlimited: 2, reopenDays: 14 };
+export const TRANSFER_SETTINGS: TransferSettings = season2027.settings.transfers;
 
 /** The Carry's multiplier. */
-export const CARRY_MULTIPLIER = 1.5;
+export const CARRY_MULTIPLIER = season2027.settings.carryMultiplier;
 
 /** A confirmed transfer; prices in won, 5 a pick unless given. */
 export const confirmed = (out: Pick, pickIn: Pick, prices: { outPrice?: number; inPrice?: number } = {}): ConfirmedTransfer =>
@@ -20,12 +22,8 @@ export const confirmedTransfers = (count: number): ConfirmedTransfer[] =>
 export const player = (id: string, teamId: string, role: PlayerRole): Pick => ({ id, teamId, role });
 export const coach = (teamId: string): Pick => ({ id: teamId, teamId, role: "coach" });
 
-export const REGULAR_SETTINGS: SquadSettings = {
-  starterSlots: { top: 1, jungle: 1, mid: 1, bot: 1, support: 1, flex: 1, coach: 1 },
-  benchSize: 2,
-  minPerRole: { top: 1, jungle: 1, mid: 1, bot: 1, support: 1 },
-  teamCap: 2,
-};
+/** The season file's squad rules. */
+export const REGULAR_SETTINGS: SquadSettings = season2027.settings.squad;
 
 export const zeus = player("zeus", "hle", "top");
 export const oner = player("oner", "t1", "jungle");
@@ -83,6 +81,5 @@ export function playedExcept(squad: Squad, ...sitOut: Pick[]): Set<string> {
   return new Set(allPicks(squad).map(pickKey).filter((key) => !out.has(key)));
 }
 
-/** spec/02's approved formula and moves (The formula; Price moves), in won: the season file's, so
- *  the tests and the backtest run on the numbers the data holds. */
+/** spec/02's approved formula and moves (The formula; Price moves), in won. */
 export const PRICE_SETTINGS: PriceSettings = season2027.settings.prices;

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { byPick, CARRY_MULTIPLIER, chovy, coach, faker, player, zeus } from "../squads/fixtures";
+import { byPick, CARRY_MULTIPLIER, chovy, coach, faker, player, zeus } from "../squads/squads.fixture";
 import { pickKey, type Pick } from "../squads/squad";
 import { starAndFlop, type ManagerLineup } from "./starAndFlop";
 

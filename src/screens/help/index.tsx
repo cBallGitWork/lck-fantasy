@@ -1,8 +1,8 @@
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import season from "../../../data/lck/season-2027.json";
-import { SPEC_TIER_CUTOFFS } from "../../../convex/leagues/fixtures";
-import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../../../convex/scoring/fixtures";
+import { SPEC_TIER_CUTOFFS } from "../../../convex/leagues/leagues.fixture";
+import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../../../convex/scoring/scoring.fixture";
 import { browserZone } from "../../parts";
 import { PATHS, RULES_HASH } from "../../paths";
 import type { HelpData } from "./facts";

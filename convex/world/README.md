@@ -7,6 +7,6 @@ The real world, for every region: competitions, seasons, stages, teams, players,
 - `simSeason.ts`: the sim's season, the LCK's 2026 laid out as 2027's from `data/lck/2026/sim-plan.json` into `season-2026.json` (`loadSimSeason`), and the rows it plays (`simRows`).
 - `teams.ts`: a team code's stored row, and each stored team's code, through data/<region>/teams.json's Oracle's Elixir ids.
 - `series.ts`: games grouped into series, and when a series turns final (spec/11, Final).
-- `fixtures.ts`: test times: an hour, and spec/11's 3 hours to final.
+- `world.fixture.ts`: test times: an hour, and spec/11's 3 hours to final. Test-only files carry two dots in their name, so Convex never deploys them: `*.fixture.ts` for test data.
 
 `convex/feeds/load.ts` stores teams, players, series, games and lineups (`convex/schema.ts`).

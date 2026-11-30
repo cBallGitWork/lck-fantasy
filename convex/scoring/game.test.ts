@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { OE_2025_BRION_DRX, playerGame, SPEC_COACH_TABLE, SPEC_PLAYER_TABLE } from "./fixtures";
+import { OE_2025_BRION_DRX, playerGame, SPEC_COACH_TABLE, SPEC_PLAYER_TABLE } from "./scoring.fixture";
 import { scoreCoachGame, scorePlayerGame, total } from "./game";
 
 const score = (stats: Parameters<typeof scorePlayerGame>[0]) => scorePlayerGame(stats, SPEC_PLAYER_TABLE);

@@ -2,10 +2,10 @@
 // the sim's season once #399 and #400 land).
 import { describe, expect, test } from "vitest";
 import { scoreWeek, type ManagerWeek, type PickSeries, type ScoringRules, type WeekGames } from "../gameweeks/weekPoints";
-import { playerGame, SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../scoring/fixtures";
+import { playerGame, SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../scoring/scoring.fixture";
 import type { TeamGameStats } from "../scoring/game";
 import type { PlayedBuff } from "../squads/buffs";
-import { bdd, chovy, keria, lucid, ruler, seeded, validSquad, zeus } from "../squads/fixtures";
+import { bdd, chovy, keria, lucid, ruler, seeded, validSquad, zeus } from "../squads/squads.fixture";
 import { allPicks, pickKey, type Pick, type PlayerRole } from "../squads/squad";
 import { LCK_2027 } from "../world/season";
 import { rederiveWeek } from "./backtestScorer";

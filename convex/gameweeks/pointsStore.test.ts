@@ -4,7 +4,7 @@ import { internal } from "../_generated/api";
 import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import schema from "../schema";
 import { modules } from "../test.setup";
-import { HOUR_MS } from "../world/fixtures";
+import { HOUR_MS } from "../world/world.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import lckTeams from "../../data/lck/teams.json";
 

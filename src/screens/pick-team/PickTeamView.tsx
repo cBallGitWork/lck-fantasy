@@ -1,6 +1,6 @@
 import { cx, Deadline, MainAction, PageFrame, PageHead, Panel, Placeholder, SeriesList, SponsorNote, ViewToggle } from "../../parts";
 import { DoubleCaptainOn, VIEWS as BOARD_VIEWS } from "../../rift";
-import { Bench, CardBoard, RiftBoard } from "./boards";
+import { Bench, CardBoard, RiftBoard } from "./Boards";
 import { Buffs } from "./Buffs";
 import type { ViewProps } from "./format";
 import { changeCount, DOUBLE_CAPTAIN, type PickView } from "./model";

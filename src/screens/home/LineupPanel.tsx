@@ -2,7 +2,7 @@ import { photoOf } from "../../fixtures/photos";
 import { cx, Tag } from "../../parts";
 import { benchPlace, DoubleCaptainOn, LineupCard, type LineupCardProps } from "../../rift";
 import type { HomeIdleData, PlayedBuff } from "./types";
-import { Who } from "./who";
+import { Who } from "./Who";
 import { lineupTitle, times, versus, WORDS } from "./words";
 
 /**

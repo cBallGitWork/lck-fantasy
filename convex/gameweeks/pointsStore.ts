@@ -9,7 +9,7 @@ import { gameweekOf } from "../leagues/store";
 import { storedSeriesGames } from "../stats/storedSeries";
 import type { PlayedBuff } from "../squads/buffs";
 import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/squad";
-import { playedBuff, storedWeek, weekTransfers } from "../squads/storedWeek";
+import { gameweeksOf, playedBuff, storedWeek, transfersAt } from "../squads/storedWeek";
 import { pricedPickOf, settingsOf } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { seriesLine, type SeriesLine } from "./seriesLine";
@@ -43,19 +43,28 @@ async function seriesInGameweek(ctx: QueryCtx, { season, number, deadline }: Doc
 }
 
 /** An entry's week as it stood at the deadline: its squad and Captains (convex/squads/storedWeek.ts),
- *  its buff and its hits. Null before its first gameweek: no squad yet. */
-async function entryWeek(ctx: QueryCtx, entry: Doc<"entries">, gameweek: number, buffs: Doc<"seasons">["settings"]["buffs"]): Promise<ManagerWeek | null> {
+ *  its buff (under the gameweek's settings) and its hits, from its season and gameweeks already read. Null before its first
+ *  gameweek: no squad yet. */
+async function entryWeek(
+  ctx: QueryCtx,
+  season: Doc<"seasons">,
+  gameweeks: readonly Doc<"gameweeks">[],
+  entry: Doc<"entries">,
+  gameweek: number,
+  buffs: Doc<"seasons">["settings"]["buffs"],
+): Promise<ManagerWeek | null> {
   const stored = await storedWeek(ctx, entry._id, gameweek);
   if (stored === null) return null;
   const held = await playedBuff(ctx, entry._id, gameweek, buffs);
   const buff: PlayedBuff | null = held === null ? null : { effect: held.effect, multiplier: held.multiplier };
-  const { hits } = await weekTransfers(ctx, entry, gameweek);
+  const { hits } = await transfersAt(ctx, season, gameweeks, entry, gameweek);
   return { manager: entry.teamName, gameweek, squad: stored.squad, armband: stored.armband, buff, hits };
 }
 
 /** A season's gameweek as stored: the scoring rules it ran under (spec/10), its series and each pick's games in each, and
- *  every entry's week whose team scores in it. */
-async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number) {
+ *  every entry's week whose team scores in it. The season and its gameweeks are read once, not once an
+ *  entry, so the read stays inside Convex's per-function limit at thousands of managers. */
+export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number) {
   const season = await ctx.db.get(seasonId);
   const competition = season === null ? null : await ctx.db.get(season.competition);
   if (season === null || competition === null) throw new Error(`No season ${seasonId}.`);
@@ -69,10 +78,11 @@ async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: 
   const games = new Map<string, PickSeries[]>();
   for (const one of series) for (const [key, played] of one.picks) games.set(key, [...(games.get(key) ?? []), played]);
   const entries = await ctx.db.query("entries").withIndex("by_season", (q) => q.eq("season", seasonId)).collect();
+  const gameweeks = await gameweeksOf(ctx, seasonId);
   const weeks = new Map<Id<"entries">, { entry: Doc<"entries">; week: ManagerWeek }>();
   for (const entry of entries) {
     if (entry.firstGameweek > gameweek) continue;
-    const week = await entryWeek(ctx, entry, gameweek, settings.buffs);
+    const week = await entryWeek(ctx, season, gameweeks, entry, gameweek, settings.buffs);
     if (week !== null) weeks.set(entry._id, { entry, week });
   }
   return { rules, series, games, weeks, state: row.state };

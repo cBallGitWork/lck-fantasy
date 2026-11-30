@@ -27,11 +27,12 @@ describe("Faker v Chovy", () => {
 
   test("holds the top table in the picture's order", () => {
     expectInOrder(out, [
-      "58", "2nd of 10 mids", "Season", "61", "1st of 10 mids",
-      "19.3", "Form", "20.3",
+      "55", "2nd of 10 mids", "Season", "61", "1st of 10 mids",
+      "18.3", "Form", "20.3",
       "₩18.5m", "0.5", "Price", "₩17.5m", "0.5",
       "46%", "Owned", "41%",
-      "Week 2 · Fri", "10", "v BFX", "Week 3 · Wed", "12", "v HLE", "Week 3 · Sat", "10", "v DK", "Last 3", "Week 2 · Sat", "11", "v BRO",
+      "Week 2 · Fri", "11", "v BFX", "Week 3 · Wed", "12", "v HLE", "Week 3 · Sat", "5", "v DK", "Last 3",
+      "Week 2 · Sat", "9", "v KRX", "Week 3 · Wed", "14", "v KT", "Week 3 · Sat", "8", "v HLE",
       "Week 4 · Wed", "v KT", "Week 4 · Sat", "v GEN", "Week 5 · Thu", "v BRO", "Next 3", "Week 4 · Thu", "v BRO", "Week 4 · Sat", "v T1", "Week 5 · Wed", "v DNS",
     ]);
   });
@@ -39,15 +40,15 @@ describe("Faker v Chovy", () => {
   test("holds each line's total, per game and points, mirrored, in the picture's order", () => {
     expectInOrder(out, [
       "Total", "Per game", "Pts", "Pts", "Per game", "Total",
-      "73", "4.9", "+22", "Kills", "+24", "4.4", "70",
-      "86", "5.7", "+16", "Assists", "+12", "4.6", "74",
-      "26", "1.7", "−4", "Deaths", "−2", "0.6", "9",
-      "9", "0.6", "+9", "Gold lead at 15", "+11", "0.7", "11",
-      "5", "0.3", "+5", "Solo kills", "+8", "0.5", "8",
+      "64", "4.9", "+19", "Kills", "+24", "4.7", "70",
+      "86", "6.6", "+16", "Assists", "+12", "4.9", "74",
+      "26", "2.0", "−4", "Deaths", "−2", "0.6", "9",
+      "9", "0.7", "+9", "Gold lead at 15", "+11", "0.7", "11",
+      "5", "0.4", "+5", "Solo kills", "+8", "0.5", "8",
       "3", "0.2", "+3", "First bloods", "+3", "0.2", "3",
       "4", "0.3", "+4", "Deathless", "+4", "0.3", "4",
       "1", "0.1", "+1", "Quadra kills", "+1", "0.1", "1",
-      "2", "0.1", "+2", "Steals", "0", "0.0", "0",
+      "2", "0.2", "+2", "Steals", "0", "0.0", "0",
     ]);
   });
 
@@ -84,20 +85,20 @@ describe("kkOma v Ryu", () => {
 
   test("faces each other as coaches, then the top table", () => {
     expectInOrder(out, ["Coach · T1", "kkOma", "김정균", "v", "Coach · GEN", "Ryu", "류상욱", "Change ›"]);
-    expectInOrder(out, ["27", "1st of 10 coaches", "Season", "26", "2nd of 10 coaches", "9.0", "Form", "8.7", "₩7.0m", "0.5", "Price", "₩7.0m", "24%", "Owned", "21%"]);
+    expectInOrder(out, ["34", "1st of 10 coaches", "Season", "26", "2nd of 10 coaches", "11.3", "Form", "8.7", "₩7.0m", "0.5", "Price", "₩7.0m", "24%", "Owned", "21%"]);
   });
 
   test("holds the coach lines, with no per-game figure on the series rows", () => {
     expectInOrder(out, [
-      "8", "0.5", "+6", "First tower", "+5", "0.4", "7",
-      "7", "0.5", "+5", "Most drakes", "+4", "0.4", "6",
-      "3", "0.2", "+2", "Most barons", "+3", "0.3", "4",
-      "1", "0.1", "0", "Most elders", "0", "0.0", "0",
+      "11", "0.8", "+9", "First tower", "+3", "0.3", "5",
+      "10", "0.8", "+8", "Most drakes", "+3", "0.3", "4",
+      "6", "0.5", "+5", "Most barons", "+2", "0.2", "3",
+      "1", "0.1", "+1", "Most elders", "0", "0.0", "0",
       "0", "0.0", "0", "Quick win", "0", "0.1", "1",
-      "5", "+15", "Series won", "+15", "5",
-      "1", "−1", "Series lost", "−1", "1",
+      "4", "+12", "Series won", "+18", "6",
+      "1", "−1", "Series lost", "0", "0",
     ]);
-    expect(out).toContain("5+15Series won+155");
+    expect(out).toContain("4+12Series won+186");
   });
 
   test("searching from a coach lists coaches only, with no Other roles", () => {

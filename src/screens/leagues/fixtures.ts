@@ -6,7 +6,7 @@
 
 import type { BuffEffect } from "../../../convex/squads/buffs";
 import type { TierName } from "../../../convex/leagues/tiers";
-import { countryOf, MANAGERS, MINJI_WEEK3, type MadeUpManager } from "../../fixtures/managers";
+import { countryOf, MANAGERS, MINJI_WEEK3, TOP_MANAGER, WEEK3_SO_FAR, type MadeUpManager } from "../../fixtures/managers";
 import { MY_LEAGUES, MY_OVERALL, MY_SEASON_TOTAL, overallTierOf, type MyLeague } from "../../fixtures/myLeagues";
 import { teamOf } from "../../fixtures/rosters";
 import { seriesById } from "../../fixtures/series";
@@ -112,8 +112,8 @@ const PUB_LEAGUE: LeagueView = {
         [
           theirs(MANAGERS.minji, 1, null, "Ruler", MINJI_WEEK3.points, MINJI_WEEK3.total),
           me("pub-league", MY_SEASON_TOTAL),
-          theirs(MANAGERS.dan, 3, -1, "Faker", 77, 296),
-          theirs(MANAGERS.jae, 4, 2, "ucal", 66, 291),
+          theirs(MANAGERS.dan, 3, -1, "Faker", WEEK3_SO_FAR.dan, 296),
+          theirs(MANAGERS.jae, 4, 2, "ucal", WEEK3_SO_FAR.jae, 291),
           theirs(MANAGERS.tom, 5, null, "Chovy", 61, 284),
           theirs(MANAGERS.sam, 6, -2, "Gumayusi", 49, 277),
           theirs(MANAGERS.priya, 7, 1, "Zeus", 70, 270),
@@ -176,7 +176,7 @@ const OVERALL_STANDINGS: Standings = {
   runs: [
     tiered([
       [1, null, "Unkillable FC", "Ha-eun Seo", "Faker", 112, 352],
-      [2, 3, "Bang Bang Bot", "Marco Ruiz", "Ruler", 121, 349],
+      [2, 3, TOP_MANAGER.team, TOP_MANAGER.name, "Ruler", POINTS_WEEK.highest, 349],
       [3, -1, "Faker's Fan Club", "Yuna Choi", "Faker", 88, 347],
       [4, -1, "Showmaker's Shadow", "Ben Price", "ShowMaker", 94, 344],
       [5, 2, "GenG Got Game", "Kenji Sato", "Chovy", 109, 342],

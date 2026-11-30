@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { MANAGER } from "../../fixtures/week3";
+import { MANAGER, WEEK1_SERIES, WEEK2_SERIES, WEEK3_SERIES_AT_POINTS, WEEK4_SERIES } from "../../fixtures/week3";
 import { PATHS, pathTo, seriesGo } from "../../paths";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { WORDS } from "./words";
@@ -103,7 +103,7 @@ describe("final, 2–1 (1440-21.png)", () => {
   const out = html(view);
 
   test("names the teams in the scorebug and the three games", () => {
-    expectInOrder(text(view), ["GEN", "Gen.G · 5–1", "2–1", "4–2 · Hanwha Life", "HLE", "Final", "8:00am", "GEN", "G1 W · 29:05", "G2 L · 34:48", "G3 W · 26:31", "HLE", "G1 L", "G2 W", "G3 L"]);
+    expectInOrder(text(view), ["GEN", "Gen.G · 6–0", "2–1", "4–2 · Hanwha Life", "HLE", "Final", "8:00am", "GEN", "G1 W · 29:05", "G2 L · 34:48", "G3 W · 26:31", "HLE", "G1 L", "G2 W", "G3 L"]);
   });
 
   test("sets You beside Average (1440-21.png)", () => {
@@ -167,7 +167,7 @@ describe("before it starts (1440-next.png)", () => {
   const out = html(view);
 
   test("shows v, the format tag, the day and time, Watch ›, then both rosters", () => {
-    expectInOrder(text(view), ["HLE", "Hanwha Life · 4–2", "v", "3–3 · Dplus KIA", "DK", "Bo3", "Split 1 Week 4 · Wed 20 Jan", "8:00amWatch ›", "HLE", "Zeus", "DK"]);
+    expectInOrder(text(view), ["HLE", "Hanwha Life · 4–2", "v", "3–2 · Dplus KIA", "DK", "Bo3", "Split 1 Week 4 · Wed 20 Jan", "8:00amWatch ›", "HLE", "Zeus", "DK"]);
     expect(text(view).match(/Hanwha Life/g)).toHaveLength(1);
   });
 
@@ -185,7 +185,8 @@ test("a link to a series that doesn't exist shows No such series and LCK hub ›
   expect(out).toMatch(new RegExp(`href="${PATHS.hub}"[^>]*>${WORDS.hub} ›`));
 });
 
-test("each series a link opens is in the fixture, at the hub's moment", () => {
-  expect(Object.keys(SERIES_BY_ID).sort()).toEqual(["w3-sat-1", "w3-sat-2", "w4-wed-1"]);
-  expect(SERIES_BY_ID["w3-sat-2"]?.state).toBe("final");
+test("each series a link opens is in the fixture, at the preview's moment: every series of Weeks 1 to 4", () => {
+  const ids = [...WEEK1_SERIES, ...WEEK2_SERIES, ...WEEK3_SERIES_AT_POINTS, ...WEEK4_SERIES].map((s) => s.id).sort();
+  expect(Object.keys(SERIES_BY_ID).sort()).toEqual(ids);
+  expect([SERIES_BY_ID["w3-sat-1"]?.state, SERIES_BY_ID["w3-sat-2"]?.state, SERIES_BY_ID["w4-wed-1"]?.state]).toEqual(["final", "live", "next"]);
 });

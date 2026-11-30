@@ -1,7 +1,7 @@
 // The Following picture's made-up Split 1 Week 3 (docs/design/approved/following/), mid-week.
 // Names, teams and numbers are examples, not roster data. Cheer and jeer lines are the unapproved drafts
 // (docs/research/truck-lines.md), filled with each receiver's numbers.
-import { FOLLOWED_WEEK3, MANAGERS } from "../../fixtures/managers";
+import { FOLLOWED_WEEK3, MANAGERS, WEEK3_SO_FAR } from "../../fixtures/managers";
 import { seriesById } from "../../fixtures/series";
 import { CAPTAIN_MULTIPLIER, HIT_POINTS, statsOf, WEEK2_SERIES, WEEK3_DEADLINE, WEEK3_SERIES_AT_POINTS, type Series } from "../../fixtures/week3";
 import type { FollowingData, SeriesItem, SeriesPlayer } from "./feed";
@@ -128,7 +128,7 @@ export const FOLLOWING: FollowingData = {
   sent: { dan: "cheer" },
   receivers: {
     jae: {
-      pointsSoFar: 31,
+      pointsSoFar: WEEK3_SO_FAR.jae,
       lines: [
         { id: "c13", kind: "cheer", text: "CHOVY CS. RULER DPS. YOUR SQUAD. 화이팅!" },
         { id: "c14", kind: "cheer", text: "THIS COFFEE IS KERIA-TIER SUPPORT." },
@@ -136,12 +136,12 @@ export const FOLLOWING: FollowingData = {
         { id: "p01", kind: "jeer", text: "MANAGEMENT MUST EXPLAIN THIS CAPTAIN PICK. 2 PTS." },
         { id: "p15", kind: "jeer", text: "NO TRANSFER AGAIN. IS ANYONE AT HEADQUARTERS?" },
         { id: "p16", kind: "jeer", text: "SET AND FORGET IS NOT A PHILOSOPHY. IT'S A NAP." },
-        { id: "p24", kind: "jeer", text: "31 POINTS. WE ARE NOT ANGRY. WE ARE GUTTED." },
+        { id: "p24", kind: "jeer", text: `${WEEK3_SO_FAR.jae} POINTS. WE ARE NOT ANGRY. WE ARE GUTTED.` },
         { id: "p26", kind: "jeer", text: "THE TEMPLATE WAS RIGHT THERE, MATE." },
       ],
     },
     minji: {
-      pointsSoFar: 58,
+      pointsSoFar: WEEK3_SO_FAR.minji,
       lines: [
         { id: "c09", kind: "cheer", text: "BENCH BOOST IN WEEK 3? BIG PLAY." },
         { id: "c13", kind: "cheer", text: "CHOVY CS. RULER DPS. YOUR SQUAD. 화이팅!" },

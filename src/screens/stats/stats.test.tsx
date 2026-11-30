@@ -13,28 +13,28 @@ const page = (view: Partial<StatsView>, rows = SEASON_PLAYERS) => (
   <StatsPage account={MANAGER.team} view={{ ...START_VIEW, ...view }} rows={rows} spans={SPANS} onChange={() => {}} />
 );
 
-/** The picture's first page of names, in order (stats.html). */
+/** The first page of names, in order, at the preview's moment (stats.html's frame; the points are every page's). */
 const PICTURE_TOTALS = [
   "Chovy",
   "Faker",
-  "Ruler",
   "Peyz",
   "Keria",
-  "Canyon",
-  "Zeus",
+  "Ruler",
   "Doran",
+  "Zeus",
+  "Canyon",
   "Oner",
   "Gumayusi",
   "Zeka",
   "Kiin",
-  "Delight",
   "BuLLDoG",
-  "Siwoo",
   "Duro",
   "ShowMaker",
   "Kanavi",
   "Aiming",
   "Pyosik",
+  "Cuzz",
+  "Clozer",
 ];
 
 /** Each row's name, in the order the page shows them. */
@@ -106,11 +106,11 @@ describe("players, totals (1440.png)", () => {
       "2FakerT1",
       "₩18.5m",
       "0.5",
-      "19.3",
+      "18.3",
       "46%",
-      "58",
-      "15",
-      "73",
+      "55",
+      "13",
+      "64",
       "26",
       "86",
       "9",
@@ -157,25 +157,28 @@ describe("players, per game (1440-pergame.png)", () => {
   const out = html(page({ figures: "Per game" }));
 
   test("divides Pts and every line by games, and re-sorts", () => {
-    const perGame = [...SEASON_PLAYERS.slice(0, 20)].sort((a, b) => b.points / b.games - a.points / a.games).map((p) => p.name);
+    const perGame = SEASON_PLAYERS.filter((p) => p.games > 0)
+      .sort((a, b) => b.points / b.games - a.points / a.games)
+      .slice(0, 20)
+      .map((p) => p.name);
     expect(names(out)).toEqual(perGame);
     expect(cells(out, "Faker")).toEqual([
       "1FakerT1",
       "₩18.5m",
       "0.5",
-      "19.3",
+      "18.3",
       "46%",
-      "3.9",
-      "15",
+      "4.2",
+      "13",
       "4.9",
-      "1.7",
-      "5.7",
-      "0.6",
-      "0.3",
+      "2.0",
+      "6.6",
+      "0.7",
+      "0.4",
       "0.2",
       "0.3",
       "0.1",
-      "0.1",
+      "0.2",
     ]);
     expect(out).toContain('aria-pressed="true">Per game<');
   });
@@ -223,7 +226,7 @@ describe("coaches (1440-coaches.png)", () => {
     expect(names(out)).toEqual(["kkOma", "Ryu", "Homme", "Ssong", "cvMax", "Score", "Joker", "DanDy", "Edgar", "Mowgli"]);
     expect(out).not.toContain(">Jungle<");
     expect(out).toContain('placeholder="Find a coach"');
-    expect(cells(out, "kkOma")).toEqual(["1kkOmaT1", "₩7.0m", "", "9.0", "24%", "27", "15", "5–1", "8", "7", "3", "1", "0"]);
+    expect(cells(out, "kkOma")).toEqual(["1kkOmaT1", "₩7.0m", "", "11.3", "24%", "34", "13", "4–1", "11", "10", "6", "1", "0"]);
     expect(out).toContain('href="/coach/kkoma"');
   });
 });
@@ -253,9 +256,10 @@ describe("the controls work on the list", () => {
     const season = SEASON_PLAYERS.find((p) => p.name === "Faker");
     expect(sum(weeks.map((w) => w?.games ?? 0))).toBe(season?.games);
     expect(sum(weeks.map((w) => w?.points ?? 0))).toBe(season?.points);
-    expect(weeks[2]?.games).toBe(5);
+    // Week 3 so far: T1 v HLE's three games; T1 v DK, live, counts its points so far but no games yet.
+    expect(weeks[2]?.games).toBe(3);
     const coach = STATS_BY_SPAN["week-3"]?.coaches.find((c) => c.name === "kkOma");
-    expect(coach?.series).toEqual([2, 0]);
+    expect(coach?.series).toEqual([1, 0]);
   });
 
   test("a change starts at page 1; a tab without the sorted column sorts by points", () => {

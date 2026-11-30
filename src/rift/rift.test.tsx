@@ -200,7 +200,7 @@ test("Card view shows the seven in broadcast order, with photo, crest, C, and fo
   expect(html(<Lineup cards={cards} />)).toContain('alt="Faker"');
   expect(html(<Lineup cards={cards} />)).toContain('alt="GEN crest"');
   expect(out).toContain("Not starting");
-  expect(out).toContain("Form 19.3");
+  expect(out).toContain("Form 18.3");
   expect(html(<Lineup cards={cards} />)).toContain('aria-label="Captain">C');
 });
 

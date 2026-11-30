@@ -13,7 +13,7 @@ import { buffProblems, type BuffProblem } from "./buffs";
 import { armbandProblems, type Armband, type ArmbandProblem } from "./carry";
 import { allPicks, pickKey, pickKeysOf, squadProblems, STARTER_SLOTS, type Squad, type SquadProblem } from "./squad";
 import { arrangeByRole, transferProblems, type TransferProblem } from "./squadAfterTransfers";
-import { gameweeksOf, storedWeek, transferWeek, transfersIn, weekRules, weekTransfers, writeWeek, type StoredWeek } from "./storedWeek";
+import { gameweeksOf, playedBuff, storedWeek,transferWeek, transfersIn, weekRules, weekTransfers, writeWeek, type StoredWeek } from "./storedWeek";
 import { transfersOpen } from "./transfers";
 
 /** Why a save was refused, for the screen to say; never a silent no. */
@@ -164,7 +164,7 @@ export const saveLineup = internalMutation({
     const armband: Armband = args.secondCaptain === undefined ? { captain: args.captain } : { captain: args.captain, secondCaptain: args.secondCaptain };
     const problems = [...squadProblems(args.squad, { ...weekRules(season, gameweek).squad, teamCap: null }), ...armbandProblems(args.squad, armband)];
     if (problems.length > 0) throw refuse({ rule: "lineup", problems });
-    const doubleCaptain = (await playedBuff(ctx, season, entry, gameweek.number))?.effect === "doubleCaptain";
+    const doubleCaptain = (await playedBuff(ctx, entry._id, gameweek.number, season.settings.buffs))?.effect === "doubleCaptain";
     if (doubleCaptain !== (args.secondCaptain !== undefined)) throw refuse({ rule: "secondCaptain", doubleCaptain });
     await writeWeek(ctx, entry._id, gameweek.number, { squad: args.squad, armband, buyPrices: stored.buyPrices });
   },
@@ -214,13 +214,4 @@ function landingOf({ squad, armband }: StoredWeek, prices: Prices): string {
     .sort((a, b) => order(a.slot) - order(b.slot));
   const best = candidates.reduce((top, s) => (requirePrice(s.pick, prices) > requirePrice(top.pick, prices) ? s : top));
   return best.pick.id;
-}
-
-/** The buff an entry played in a gameweek, as its season holds it; null for none. */
-async function playedBuff(ctx: MutationCtx, season: Doc<"seasons">, entry: Doc<"entries">, gameweek: number) {
-  const play = await ctx.db.query("buffPlays").withIndex("by_entry", (q) => q.eq("entry", entry._id).eq("gameweek", gameweek)).unique();
-  if (play === null) return null;
-  const held = season.settings.buffs.find((one) => one.name === play.buff);
-  if (held === undefined) throw new Error(`Entry ${entry._id} played ${play.buff}, a buff its season doesn't hold.`);
-  return held;
 }

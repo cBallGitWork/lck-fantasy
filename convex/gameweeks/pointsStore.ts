@@ -9,7 +9,7 @@ import { gameweekOf } from "../leagues/store";
 import { storedSeriesGames } from "../stats/storedSeries";
 import type { PlayedBuff } from "../squads/buffs";
 import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/squad";
-import { storedWeek, weekTransfers } from "../squads/storedWeek";
+import { playedBuff, storedWeek, weekTransfers } from "../squads/storedWeek";
 import { pricedPickOf } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { seriesLine, type SeriesLine } from "./seriesLine";
@@ -47,16 +47,8 @@ async function seriesInGameweek(ctx: QueryCtx, { season, number, deadline }: Doc
 async function entryWeek(ctx: QueryCtx, entry: Doc<"entries">, gameweek: number, buffs: Doc<"seasons">["settings"]["buffs"]): Promise<ManagerWeek | null> {
   const stored = await storedWeek(ctx, entry._id, gameweek);
   if (stored === null) return null;
-  const play = await ctx.db
-    .query("buffPlays")
-    .withIndex("by_entry", (q) => q.eq("entry", entry._id).eq("gameweek", gameweek))
-    .unique();
-  let buff: PlayedBuff | null = null;
-  if (play !== null) {
-    const held = buffs.find((one) => one.name === play.buff);
-    if (held === undefined) throw new Error(`Entry ${entry._id} played ${play.buff}, a buff its season doesn't hold.`);
-    buff = { effect: held.effect, multiplier: held.multiplier };
-  }
+  const held = await playedBuff(ctx, entry._id, gameweek, buffs);
+  const buff: PlayedBuff | null = held === null ? null : { effect: held.effect, multiplier: held.multiplier };
   const { hits } = await weekTransfers(ctx, entry, gameweek);
   return { manager: entry.teamName, gameweek, squad: stored.squad, armband: stored.armband, buff, hits };
 }

@@ -44,6 +44,15 @@ export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: 
   };
 }
 
+/** The buff an entry played in a gameweek, as its season's `buffs` hold it; null for none. */
+export async function playedBuff(ctx: QueryCtx, entry: Id<"entries">, gameweek: number, buffs: Doc<"seasons">["settings"]["buffs"]) {
+  const play = await ctx.db.query("buffPlays").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).unique();
+  if (play === null) return null;
+  const held = buffs.find((one) => one.name === play.buff);
+  if (held === undefined) throw new Error(`Entry ${entry} played ${play.buff}, a buff its season doesn't hold.`);
+  return held;
+}
+
 /** The week stored as the entry's picks for `gameweek`, in place of any already there: the Captain's
  *  row first and the second Captain's next, as `storedWeek` reads them. */
 export async function writeWeek(ctx: MutationCtx, entry: Id<"entries">, gameweek: number, { squad, armband, buyPrices }: StoredWeek) {

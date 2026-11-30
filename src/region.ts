@@ -1,10 +1,14 @@
 // The region the app shows, read from its season's data (#374): its name, its address, its season's
 // label, its time zone and its money. The LCK's, the one region until the region switcher (#375).
 
+import type { TierCutoff } from "../convex/leagues/tiers";
 import season from "../data/lck/season-2027.json";
 
 /** The region's season, as data/<region>/ holds it: read here once, every other file reads it from here. */
 export const SEASON_DATA = season;
+/** Overall's tier cut-offs from the season's settings (spec/08), typed as the tier rules take them:
+ *  convex/world/season.ts's validators check the file's tiers and divisions as it is loaded. */
+export const TIER_CUTOFFS = season.settings.tierCutoffs as readonly TierCutoff[];
 /** The season's file, as an error names it. */
 export const SEASON_FILE = "data/lck/season-2027.json";
 

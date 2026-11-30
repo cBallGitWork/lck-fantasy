@@ -73,6 +73,163 @@
     "privateLeagueSize": null,
     "signUpOpen": true,
     "overallSplits": true,
+    "tierCutoffs": [
+      {
+        "tier": "challenger",
+        "division": null,
+        "topPercent": 0.02
+      },
+      {
+        "tier": "grandmaster",
+        "division": null,
+        "topPercent": 0.06
+      },
+      {
+        "tier": "master",
+        "division": null,
+        "topPercent": 0.7
+      },
+      {
+        "tier": "diamond",
+        "division": 1,
+        "topPercent": 1.5
+      },
+      {
+        "tier": "diamond",
+        "division": 2,
+        "topPercent": 2.4
+      },
+      {
+        "tier": "diamond",
+        "division": 3,
+        "topPercent": 3.3
+      },
+      {
+        "tier": "diamond",
+        "division": 4,
+        "topPercent": 4.4
+      },
+      {
+        "tier": "emerald",
+        "division": 1,
+        "topPercent": 6.9
+      },
+      {
+        "tier": "emerald",
+        "division": 2,
+        "topPercent": 9.6
+      },
+      {
+        "tier": "emerald",
+        "division": 3,
+        "topPercent": 13
+      },
+      {
+        "tier": "emerald",
+        "division": 4,
+        "topPercent": 16
+      },
+      {
+        "tier": "platinum",
+        "division": 1,
+        "topPercent": 20
+      },
+      {
+        "tier": "platinum",
+        "division": 2,
+        "topPercent": 24
+      },
+      {
+        "tier": "platinum",
+        "division": 3,
+        "topPercent": 29
+      },
+      {
+        "tier": "platinum",
+        "division": 4,
+        "topPercent": 34
+      },
+      {
+        "tier": "gold",
+        "division": 1,
+        "topPercent": 39
+      },
+      {
+        "tier": "gold",
+        "division": 2,
+        "topPercent": 45
+      },
+      {
+        "tier": "gold",
+        "division": 3,
+        "topPercent": 51
+      },
+      {
+        "tier": "gold",
+        "division": 4,
+        "topPercent": 58
+      },
+      {
+        "tier": "silver",
+        "division": 1,
+        "topPercent": 62
+      },
+      {
+        "tier": "silver",
+        "division": 2,
+        "topPercent": 68
+      },
+      {
+        "tier": "silver",
+        "division": 3,
+        "topPercent": 73
+      },
+      {
+        "tier": "silver",
+        "division": 4,
+        "topPercent": 80
+      },
+      {
+        "tier": "bronze",
+        "division": 1,
+        "topPercent": 83
+      },
+      {
+        "tier": "bronze",
+        "division": 2,
+        "topPercent": 87
+      },
+      {
+        "tier": "bronze",
+        "division": 3,
+        "topPercent": 91
+      },
+      {
+        "tier": "bronze",
+        "division": 4,
+        "topPercent": 96
+      },
+      {
+        "tier": "iron",
+        "division": 1,
+        "topPercent": 97
+      },
+      {
+        "tier": "iron",
+        "division": 2,
+        "topPercent": 98
+      },
+      {
+        "tier": "iron",
+        "division": 3,
+        "topPercent": 99
+      },
+      {
+        "tier": "iron",
+        "division": 4,
+        "topPercent": 100
+      }
+    ],
     "live": {
       "pollSeconds": 5,
       "downAfterSeconds": 180,

@@ -1,9 +1,9 @@
 // The coach card's tabs: This week, Fixtures, History and Roster (coach.html; Fixtures as the player card's).
 import { Fragment } from "react";
-import { gameNo, LiveTag, money, MeDot, NONE, pct, perGame, seriesResult, seriesTitle, signed, sum, Table, Time, YOUR_TIME } from "../../parts";
+import { gameNo, LiveTag, money, MeDot, NONE, pct, perGame, seriesResult, seriesTitle, signed, sum, Table, TeamCode, Time, YOUR_TIME } from "../../parts";
 import { ROLE_NAME } from "../../rift";
 import type { CoachHistory, CoachWeek, FixtureRow, HistoryRow, PastSeason, PlayedSeries, RosterRow, WeekSeries } from "./types";
-import { dot, scoredBy, seriesIfs, versus, weekNo, WORDS } from "./words";
+import { dot, scoredBy, seriesIfs, weekNo, WORDS } from "./words";
 
 
 const isPlayed = (s: WeekSeries): s is PlayedSeries => s.state !== "upcoming";
@@ -88,7 +88,9 @@ export function CoachFixtures({ rows, team }: { rows: FixtureRow[]; team: string
             <>
               {r.day}
               {dot}
-              <b>{versus(team, r.opponent)}</b>
+              <b>
+                <TeamCode team={team} /> {WORDS.versus} <TeamCode team={r.opponent} />
+              </b>
               {dot}
               {r.format}
             </>
@@ -121,7 +123,8 @@ export function CoachHistoryTab({ history, shown, team }: { history: CoachHistor
             head: WORDS.series,
             cell: (r) => (
               <>
-                {`${r.day}${dot}${seriesResult(r.score, r.live ?? false)} ${r.opponent}`}
+                {`${r.day}${dot}${seriesResult(r.score, r.live ?? false)} `}
+                <TeamCode team={r.opponent} />
                 {r.live && <> <LiveTag /></>}
               </>
             ),

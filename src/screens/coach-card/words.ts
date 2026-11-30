@@ -16,6 +16,8 @@ export const WORDS = {
   pastSeasons: "Past seasons",
   week: "Week",
   series: "Series",
+  /** Fixtures: `T1 v KT`, the coach's team first. */
+  versus: "v",
   games: "Games",
   /** History: his price that week, on the week's first row. */
   weekPrice: "Week price",
@@ -69,9 +71,6 @@ export const weekNo = (week: number) => `${WORDS.week} ${week}`;
 
 /** `Series · +3 if won, −1 if lost`: the series line while it is live. */
 export const seriesIfs = (won: string, lost: string) => `${WORDS.series}${dot}${won} if won, ${lost} if lost`;
-
-/** `T1 v KT`: a fixture, the coach's team first. */
-export const versus = (team: string, opponent: string) => `${team} v ${opponent}`;
 
 /** `T1, scored by Flol`: beside Past seasons. */
 export const scoredBy = (team: string) => `${team}, scored by Flol`;

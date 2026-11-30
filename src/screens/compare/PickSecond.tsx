@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { cx, money, selectable } from "../../parts";
+import { cx, money, selectable, TeamCode } from "../../parts";
 import { searchGroups } from "./rules";
 import type { ComparePlayer, SearchRow } from "./fixtures";
 import { findA, moreRoles, ROLE_PLURAL } from "./words";
@@ -39,8 +39,8 @@ export function PickSecond({
           <h3 className="compare__group quiet">{ROLE_PLURAL[group.role]}</h3>
           <table className="compare__results">
             <colgroup>
-              <col />
               <col className="compare__team-col" />
+              <col />
               <col className="compare__price-col" />
               <col className="compare__score-col" />
             </colgroup>
@@ -49,8 +49,10 @@ export function PickSecond({
                 const pick = canPick(row.name) ? () => onPick(row.name) : undefined;
                 return (
                   <tr key={row.name} className={cx(pick && "compare__result--pick")} {...selectable(pick)}>
+                    <td className="quiet">
+                      <TeamCode team={row.team} />
+                    </td>
                     <td className="compare__result-name">{row.name}</td>
-                    <td className="quiet">{row.team}</td>
                     <td className="compare__result-price">{money(row.priceM)}</td>
                     <td className="compare__result-points">{row.points}</td>
                   </tr>

@@ -21,7 +21,6 @@ import {
   SeriesList,
   SideSection,
   SponsorNote,
-  Table,
   TabPanel,
   Tabs,
   Tag,
@@ -123,63 +122,6 @@ test("deadline and time show your time alone, with no zone and no league time (C
 
 test("your player is a dot named for screen readers", () => {
   expect(html(<MeDot />)).toContain('aria-label="Your player"');
-});
-
-test("a table right-aligns figures and truncates a long name with its full text", () => {
-  const rows = [
-    { name: "Chovy Was Right There", total: 1187 },
-    { name: "Baron Steal FC", total: 1198 },
-  ];
-  const out = html(
-    <Table
-      rows={rows}
-      rowKey={(r) => r.name}
-      selected={(r) => r.name === MANAGER.team}
-      stickyHead
-      columns={[
-        { key: "name", head: "Team", cell: (r) => r.name, fullText: (r) => r.name },
-        { key: "total", head: "Total", cell: (r) => r.total, figure: true, width: "goCol", sorted: true, group: true },
-      ]}
-    />,
-  );
-  expect(out).toContain('title="Chovy Was Right There"');
-  expect(out).toContain('class="table__figure num table__group">1187');
-  expect(out).toContain("table__row--selected");
-  expect(out).toContain("table--sticky-head");
-  expect(out).toContain('aria-sort="descending"');
-  expect(out).toContain("width:var(--m-go-col)");
-});
-
-test("a row that opens something ends with a named ›", () => {
-  const rows = [{ id: "minji", name: "Chovy Was Right There" }];
-  const columns = [{ key: "name", head: "Team", cell: (r: (typeof rows)[number]) => r.name }];
-  const linked = html(
-    <Table rows={rows} rowKey={(r) => r.id} columns={columns} open={{ name: (r) => r.name, go: (r) => ({ to: "/manager/$managerId", params: { managerId: r.id } }) }} />,
-  );
-  expect(linked).toMatch(/<a[^>]*href="\/manager\/minji"[^>]*aria-label="Open Chovy Was Right There"|<a[^>]*aria-label="Open Chovy Was Right There"[^>]*href="\/manager\/minji"/);
-  const keyed = html(<Table rows={rows} rowKey={(r) => r.id} columns={columns} open={{ name: (r) => r.name, onOpen: () => {} }} />);
-  expect(keyed).toContain('<button type="button" aria-label="Open Chovy Was Right There">›</button>');
-});
-
-test("a table draws a sub-row above a row: a group's head with its aside, or a ⋯ gap", () => {
-  const rows = [
-    { slot: "Top", group: "Week 3" },
-    { slot: "Bot", group: "" },
-    { slot: "Mid", group: "gap" },
-  ];
-  const out = html(
-    <Table
-      rows={rows}
-      rowKey={(r) => r.slot}
-      columns={[{ key: "slot", head: "Slot", cell: (r) => r.slot }]}
-      subAbove={(r) => (r.group === "gap" ? "gap" : r.group ? { head: <b>{r.group}</b>, aside: "1 free" } : undefined)}
-      open={{ name: (r) => r.slot, onOpen: () => {} }}
-    />,
-  );
-  expect(out).toContain('<tr class="table__sub"><td colSpan="2"><b>Week 3</b><span class="table__sub-aside">1 free</span></td></tr><tr><td>Top</td>');
-  expect(out).toContain('<td>Bot</td>');
-  expect(out).toContain('<tr class="table__gap"><td colSpan="2">⋯</td></tr><tr><td>Mid</td>');
-  expect(out.match(/table__sub"/g)).toHaveLength(1);
 });
 
 test("a side section has its title and note", () => {

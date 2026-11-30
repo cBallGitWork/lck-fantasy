@@ -9,9 +9,6 @@
   color: var(--text);
   margin-right: var(--s-2);
 }
-.player-card__right {
-  text-align: right;
-}
 
 /* The news line: a filled bar over the card, the ✕ inside it. */
 .player-card__news {

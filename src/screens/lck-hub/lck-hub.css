@@ -148,10 +148,7 @@
 .lck-hub__hangul {
   margin-left: var(--s-1);
 }
-.lck-hub__price {
-  text-align: right;
-}
-.lck-hub__price--none {
+.lck-hub__roster-unpriced .lck-hub__price {
   color: var(--mid);
 }
 

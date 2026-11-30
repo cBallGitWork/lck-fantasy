@@ -177,7 +177,7 @@ body { position: relative; }
 
   // The sheet: one step, two fields.
   const READY = S === "ready", OPEN = S === "open";
-  const fav = READY ? `<span>${crest("FNC").replace("<svg ", '<svg width="24" height="24" style="margin-right:8px;vertical-align:-6px" ')}Fnatic</span><span>▾</span>` : `<span>Choose a team</span><span>▾</span>`;
+  const fav = READY ? `<span>${crest("FNC").replace("<svg ", '<svg width="24" height="24" style="margin-right:8px;vertical-align:-6px" ')}Fnatic</span><span>▾</span>` : `<span>Pick a team</span><span>▾</span>`;
   const drop = OPEN ? `<div class="drop" role="listbox">${Object.keys(NAME).sort((a, b) => NAME[a].localeCompare(NAME[b])).map((c) => `<a href="#" role="option">${crest(c)}${NAME[c]}<span>${c}</span></a>`).join("")}</div>` : "";
   const sheet = `<div class="scrim"></div><section class="sheet" role="dialog" aria-label="Your LEC team">
     <div class="sheet__band"><h2>Your LEC team</h2><button class="sheet__x" type="button" aria-label="Close">✕</button></div>
@@ -186,8 +186,8 @@ body { position: relative; }
       <div class="sheet__in${S === "team" ? " sheet__in--on" : ""}"><span class="sheet__name">Baron Steal EU${S === "team" ? '<i class="caret"></i>' : ""}</span><small>14/20</small></div>
       <label>Favourite team</label>
       <div class="pick"><div class="sheet__in${READY ? "" : " sheet__in--pick"}${OPEN ? " sheet__in--on" : ""}">${fav}</div>${drop}</div>
-      <p class="sheet__lock">Both lock at your first deadline: <b class="fig">${deadline}</b></p>
-      <div class="sheet__row"><a class="link" href="#">Back</a>${READY ? "" : '<span class="sheet__why">Choose a favourite team</span>'}<button class="save${READY ? "" : " is-off"}" type="button">Save team</button></div>
+      <p class="sheet__lock">You can't change these after your first deadline, <b class="fig">${deadline}</b>.</p>
+      <div class="sheet__row"><a class="link" href="#">Back</a>${READY ? "" : '<span class="sheet__why">Pick a favourite team</span>'}<button class="save${READY ? "" : " is-off"}" type="button">Save team</button></div>
     </div>
   </section>`;
 

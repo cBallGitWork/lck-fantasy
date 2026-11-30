@@ -45,8 +45,8 @@ OGN's Champions Korea star and the EU LCS shield, for the badges. The LEC broadc
 An LCK manager starts the LEC from the switcher, picks nine on the LEC's pick-a-team page and presses Save team. The sheet asks only for a team name and a favourite team: sign-in, country and the 16-or-over tick are on the account. It is the first sign-up sheet's shape ([settings](../settings/README.md), `1440-signup2.png`) on the LEC's colours.
 
 - **Team name**: text, 20 characters, with a counter.
-- **Favourite team**: a list of the ten, alphabetical, each with its crest and code; no default. Under it: `Both lock at your first deadline:` and the deadline.
-- **Save team**: off, with the reason beside it (`Choose a favourite team`), until both are filled. On Save team, one cheer: `Baron Steal EU is in. FIGHTING!`, then the LEC's Pick Team with the saved team.
+- **Favourite team**: a list of the ten, alphabetical, each with its crest and code; no default. Under it: `You can't change these after your first deadline, Sat 4:45pm.`
+- **Save team**: off, with the reason beside it (`Pick a favourite team`), until both are filled. On Save team, one cheer: `Baron Steal EU is in. FIGHTING!`, then the LEC's Pick Team with the saved team.
 - **Back** and `✕`: close the sheet, back to the squad.
 - The page behind is drawn only as the sheet's ground; the LEC's pick-a-team page is the front door's, on the LEC's colours.
 
@@ -65,4 +65,4 @@ The two-region profile top and the flags.
 
 Two designers' clean-up notes, then ten reviewers on the eighth pass (30 Nov 2026). Taken: the bill straightened, the wordmark recentred, the fake-bold outline dropped, `LEC` cleared of its keyline, `FLOL` matched to `EUROPE`, lettering dropped at small sizes, the small shield redrawn, the plain 20px star, a Flol word on the LCK badge, no badge beside titles. Not taken: a larger star on the chooser (it knocked the two halves out of line), a deadline dot on the other region's key (a new feature), filling the active key in the region's colour.
 
-The short sheet had two panels (30 Nov 2026): four reviewers, then six. Taken: Save team greyed out properly with its reason beside it, a teal focus ring, no badge in the title band, the first sheet's lock line (never `gameweek`), the squad summary line cut, the sheet centred over the page so the page's own Save team is covered. Not taken: dropping `✕` or Back (the first sheet has both), countries in the team list (not specced), a 24-hour clock in the LEC (Craig: one time format for all leagues).
+The short sheet had two panels (30 Nov 2026): four reviewers, then six. Taken: Save team greyed out properly with its reason beside it, a teal focus ring, no badge in the title band, the lock line in the Broadcast voice (never `gameweek`; Craig, 30 Nov 2026), the squad summary line cut, the sheet centred over the page so the page's own Save team is covered. Not taken: dropping `✕` or Back (the first sheet has both), countries in the team list (not specced), a 24-hour clock in the LEC (Craig: one time format for all leagues).

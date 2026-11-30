@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Columns, PageFrame, PageHead, Placeholder, SponsorNote } from "../../parts";
+import { Columns, PageFrame, PageHead, SideSponsor } from "../../parts";
 import "./leagues.css";
 import { WORDS } from "./words";
 
@@ -12,8 +12,7 @@ export function LeaguesPage({ account, list, children }: { account: string; list
         <div className="leagues__main">{children}</div>
         <aside className="leagues__side">
           {list}
-          <Placeholder word={WORDS.sponsor} height="sponsorH" />
-          <SponsorNote />
+          <SideSponsor />
         </aside>
       </Columns>
     </PageFrame>

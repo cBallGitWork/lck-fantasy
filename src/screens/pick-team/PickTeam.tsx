@@ -1,5 +1,5 @@
 import { useReducer } from "react";
-import { cx, Deadline, MainAction, PageFrame, PageHead, Panel, Placeholder, SeriesList, SponsorNote, useAnnounce, ViewToggle } from "../../parts";
+import { cx, Deadline, MainAction, PageFrame, PageHead, Panel, SeriesList, SideSponsor, useAnnounce, ViewToggle } from "../../parts";
 import { DoubleCaptainOn, VIEWS as BOARD_VIEWS } from "../../rift";
 import { Bench, CardBoard, RiftBoard } from "./boards";
 import { Buffs } from "./Buffs";
@@ -38,8 +38,7 @@ export function PickTeamView({ data, state, dispatch }: ViewProps) {
           <Panel title={WORDS.seriesTitle} className="pick-team__series">
             <SeriesList series={data.series} />
           </Panel>
-          <Placeholder word={WORDS.sponsor} height="sponsorH" />
-          <SponsorNote />
+          <SideSponsor />
         </>
       }
     >

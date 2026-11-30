@@ -27,7 +27,6 @@ export const WORDS = {
   allManagers: "All managers",
   leagues: "Leagues",
   allLeagues: "All leagues",
-  sponsor: "Sponsor",
   /** The sponsor's badge by Overall's tier, its slot until its name is approved. */
   badge: "Badge",
   /** A stream's picker, for a screen reader. */

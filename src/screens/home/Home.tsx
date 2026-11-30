@@ -1,4 +1,4 @@
-import { PageFrame, PageHead, Placeholder, SeriesPanel, SponsorNote, TierMark } from "../../parts";
+import { PageFrame, PageHead, Placeholder, SeriesPanel, SideSponsor, TierMark } from "../../parts";
 import { AllManagers, Following, type Cheering } from "./band";
 import "./home.css";
 import { LineupPanel } from "./Idle";
@@ -38,8 +38,7 @@ export function HomePage({ data, actions }: { data: HomeData; actions: HomeActio
       <DeadlinePanel deadline={data.deadline} onPickTeam={actions.onPickTeam} onTransfers={actions.onTransfers} />
       <WeekPanel week={data.week} />
       <Leagues leagues={data.leagues} />
-      <Placeholder word={WORDS.sponsor} height="sponsorH" />
-      <SponsorNote />
+      <SideSponsor />
     </>
   );
   return (

@@ -6,7 +6,6 @@ import type { ChaseTag } from "./types";
 export const WORDS = {
   title: "Leagues",
   hangul: "리그",
-  sponsor: "Sponsor",
   /** The list's sections. */
   general: "General",
   private: "Private",

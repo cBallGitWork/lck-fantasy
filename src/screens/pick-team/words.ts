@@ -6,7 +6,6 @@ export const WORDS = {
   title: "Pick Team",
   hangul: "팀 선택",
   seriesTitle: "This week's series",
-  sponsor: "Sponsor",
   view: "View",
   noChanges: "No changes",
   /** In No changes' place just after a save, the word the live region says. */

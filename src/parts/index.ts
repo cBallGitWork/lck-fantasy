@@ -66,6 +66,7 @@ export { SeriesPanel } from "./display/SeriesPanel";
 export { beyondStrip, SeriesStrip, type StripNext, type StripPast } from "./display/SeriesStrip";
 export { CHEER_KINDS, Led, TruckHire } from "./display/Led";
 export { SideSection } from "./frame/SideSection";
+export { SideSponsor } from "./frame/SideSponsor";
 export { SponsorNote } from "./frame/SponsorNote";
 export { Empty, ErrorState, Loading } from "./display/States";
 export { Table, type Column } from "./display/Table";

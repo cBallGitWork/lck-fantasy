@@ -1,6 +1,6 @@
 import { photoOf } from "../../fixtures/photos";
 import { MANAGER } from "../../fixtures/week3";
-import { FinalTag, PageFrame, PageHead, Placeholder, SeriesList, SideSection, SponsorNote, sum, ViewToggle, type WeekNav } from "../../parts";
+import { FinalTag, PageFrame, PageHead, SeriesList, SideSection, SideSponsor, sum, ViewToggle, type WeekNav } from "../../parts";
 import { PATHS } from "../../paths";
 import { flexPlays, Lineup, Rift, RIFT_SLOTS, Tile } from "../../rift";
 import { GamesPanel } from "./GamesPanel";
@@ -87,8 +87,7 @@ export function PerfectGame({
           <SideSection title={game.seriesTitle}>
             <SeriesList series={game.series} />
           </SideSection>
-          <Placeholder word={WORDS.sponsor} height="sponsorH" />
-          <SponsorNote />
+          <SideSponsor />
         </>
       }
     >

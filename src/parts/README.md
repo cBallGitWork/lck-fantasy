@@ -18,6 +18,7 @@ The page's frame and its sections.
 - `SectionHead.tsx`: a main-column section's head: 2px `--text` rule, 16px bold title, its note in mid grey.
 - `SideSection.tsx`: a side column section: 2px rule, 16px title, its count or state.
 - `SponsorNote.tsx`: `All sponsors are made up.`
+- `SideSponsor.tsx`: the side column's sponsor slot, then `SponsorNote`, on every side column that shows one.
 - `Placeholder.tsx`: a dashed box with one word (sponsor, photo).
 
 ## controls/

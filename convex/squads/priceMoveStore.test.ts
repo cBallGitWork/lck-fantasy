@@ -1,28 +1,50 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { WON_PER_M } from "../../src/parts/text/money";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
+import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe";
 import { HOUR, newEntry, world, type T } from "../leagues/store.setup";
 import { LCK_2027 } from "../world/season";
+import lckTeams from "../../data/lck/teams.json";
 
 const movePrices = internal.squads.priceMoveStore.movePrices;
 const m = (x: number) => Math.round(x * WON_PER_M);
+const DAY = 24 * HOUR;
 /** A line where 10 points a series on the best team is the top price. */
 const LINE = { ownLow: 0, ownHigh: 10, teamLow: 0, teamHigh: 1, coachLow: 0, coachHigh: 10, topBlend: 1 };
 const FIRST = LCK_2027.prices[0]!.picks;
+/** Split 1's line, every team at full strength. */
+const PRICE_LINES = [{ split: 1, line: LINE, teamShares: [...new Set(FIRST.map((p) => p.team))].map((team) => ({ team, share: 1 })) }];
 /** A price row's pick by handle, or a coach by its team's code. */
 const pick = (name: string) => FIRST.find((p) => p.handle === name || (p.role === "coach" && p.team === name))!;
 
-/** Gameweeks 1 to 3's deadlines an hour ago, `managers` entries, and their squads saved at gameweek 1. */
+/** Gameweeks 1 to 3's deadlines an hour ago and split 1's line stored, `managers` entries, and their
+ *  squads saved at gameweek 1. */
 async function season(managers: number, squad: string[]) {
   const { t, t1, lck } = await world();
   await t.run(async (ctx) => {
+    await ctx.db.patch(lck, { priceLines: PRICE_LINES });
     for (const gameweek of await ctx.db.query("gameweeks").collect()) if (gameweek.number <= 3) await ctx.db.patch(gameweek._id, { deadline: Date.now() - HOUR });
   });
   const entries: Id<"entries">[] = [];
   for (let i = 0; i < managers; i++) entries.push(await newEntry(t, `Team ${i}`, "KR", t1, lck));
   for (const entry of entries) await save(t, entry, 1, squad);
   return { t, t1, lck, entries };
+}
+
+/** BRION v DRX stored as gameweek 1's series, DRX's team as KRX's; gameweeks 2 and 3 a day and two
+ *  after, with no series. */
+async function seasonWithGames() {
+  const { t, lck } = await season(0, []);
+  await t.mutation(internal.feeds.load.loadOracleElixir, { rows: OE_FIXTURE_ROWS, league: OE_FIXTURE_LEAGUE });
+  await t.run(async (ctx) => {
+    const drx = (await ctx.db.query("teams").withIndex("by_oeId", (q) => q.eq("oeId", DRX)).unique())!;
+    await ctx.db.patch(drx._id, { oeId: lckTeams.teams.find((team) => team.code === "KRX")!.oeId });
+    for (const gameweek of await ctx.db.query("gameweeks").collect()) {
+      if (gameweek.number <= 3) await ctx.db.patch(gameweek._id, { deadline: OE_GAME_1.startedAt - HOUR + (gameweek.number - 1) * DAY });
+    }
+  });
+  return { t, lck };
 }
 
 /** An entry's squad saved for a gameweek. */
@@ -40,16 +62,11 @@ async function storedFrom(t: T, lck: Id<"seasons">, gameweek: number) {
   return new Map(rows.map((row) => [row.handle ?? row.team, row.won]));
 }
 
-const move = (t: T, lck: Id<"seasons">, gameweek: number, form: { name: string; points: number[][]; played: boolean }[] = []) =>
-  t.mutation(movePrices, {
-    season: lck,
-    gameweek,
-    line: LINE,
-    form: form.map(({ name, points, played }) => {
-      const { team, role, handle } = pick(name);
-      return { team, role, handle, teamShare: 1, weekSeriesPoints: points, playedLastWeek: played };
-    }),
-  });
+const move = (t: T, lck: Id<"seasons">, gameweek: number) => t.mutation(movePrices, { season: lck, gameweeks: [gameweek] });
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("each deadline's price move stored (spec/02, Price moves)", () => {
   test("transfers since the last deadline move a pick a step, stored from the next gameweek", async () => {
@@ -76,17 +93,36 @@ describe("each deadline's price move stored (spec/02, Price moves)", () => {
     expect(next.get("Faker")).toBe(pick("Faker").won - m(0.2));
   });
 
-  test("form moves only a pick who played last week; a coach moves on its own", async () => {
-    const { t, lck } = await season(1, ["Ruler", "Faker", "GEN"]);
-    await move(t, lck, 2, [
-      { name: "Ruler", points: [[10], [10]], played: true },
-      { name: "Faker", points: [[0], [0]], played: false },
-      { name: "GEN", points: [[10]], played: true },
-    ]);
+  test("form from stored games, on the split's line, moves a pick who played last week; a coach on its own", async () => {
+    const { t, lck } = await seasonWithGames();
+    await move(t, lck, 2);
     const next = await storedFrom(t, lck, 3);
-    expect(next.get("Ruler")).toBe(pick("Ruler").won + m(0.2));
+    // Clozer, priced ₩5m, scores far above it on a line where 10 a series on a full-strength team is the top.
+    expect(next.get("Clozer")).toBe(pick("Clozer").won + m(0.2));
+    expect(next.get("BRO")).toBe(pick("BRO").won + m(0.2));
+    // Nobody owns anyone, so a pick with no series doesn't move.
     expect(next.has("Faker")).toBe(false);
-    expect(next.get("GEN")).toBe(pick("GEN").won + m(0.2));
+  });
+
+  test("a week with no series: form, reaching back to his last, doesn't move him", async () => {
+    const { t, lck } = await seasonWithGames();
+    await t.run(async (ctx) => {
+      for (const gameweek of await ctx.db.query("gameweeks").collect()) if (gameweek.number === 4) await ctx.db.patch(gameweek._id, { deadline: OE_GAME_1.startedAt + 3 * DAY });
+    });
+    // The split's last deadline is gameweek 4, so gameweek 3 still moves; Clozer played only in gameweek 1.
+    expect(await move(t, lck, 3)).toEqual({ moved: 0 });
+  });
+
+  test("one run moves each deadline in turn, the next once the one before is stored", async () => {
+    vi.useFakeTimers();
+    const { t, lck, entries } = await season(20, ["Chovy"]);
+    for (const entry of entries.slice(0, 2)) await save(t, entry, 2, ["Faker"]);
+    for (const entry of entries.slice(2)) await save(t, entry, 2, ["Chovy"]);
+    await t.mutation(movePrices, { season: lck, gameweeks: [2, 3] });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect((await storedFrom(t, lck, 3)).get("Faker")).toBe(pick("Faker").won + m(0.2));
+    // Ruler, owned by nobody, falls at both deadlines: gameweek 3's move started from gameweek 2's.
+    expect((await storedFrom(t, lck, 4)).get("Ruler")).toBe(pick("Ruler").won - m(0.4));
   });
 
   test("no move at a split's first deadline, nor its last, as the next split starts on fresh prices", async () => {
@@ -99,21 +135,18 @@ describe("each deadline's price move stored (spec/02, Price moves)", () => {
     expect((await storedFrom(t, lck, 2)).size).toBe(0);
   });
 
-  test("before the deadline, twice, or form for an unpriced pick is a broken call, said so", async () => {
+  test("before the deadline, twice, or with no price line is a broken call, said so", async () => {
     const { t, lck } = await season(1, ["Chovy"]);
     await t.run(async (ctx) => {
       for (const gameweek of await ctx.db.query("gameweeks").collect()) if (gameweek.number === 3) await ctx.db.patch(gameweek._id, { deadline: Date.now() + HOUR });
     });
     await expect(move(t, lck, 3)).rejects.toThrow("hasn't passed");
-    await expect(
-      t.mutation(movePrices, {
-        season: lck,
-        gameweek: 2,
-        line: LINE,
-        form: [{ team: "T1", role: "mid", handle: "Nobody", teamShare: 1, weekSeriesPoints: [], playedLastWeek: false }],
-      }),
-    ).rejects.toThrow("no price");
     await move(t, lck, 2);
     await expect(move(t, lck, 2)).rejects.toThrow("already stored");
+    await t.run((ctx) => ctx.db.patch(lck, { priceLines: undefined }));
+    await t.run(async (ctx) => {
+      for (const gameweek of await ctx.db.query("gameweeks").collect()) if (gameweek.number === 3) await ctx.db.patch(gameweek._id, { deadline: Date.now() - HOUR });
+    });
+    await expect(move(t, lck, 3)).rejects.toThrow("no price line");
   });
 });

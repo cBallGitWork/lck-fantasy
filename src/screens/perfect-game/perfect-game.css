@@ -2,6 +2,12 @@
 .perfect-game__toggle {
   margin-top: var(--s-4);
 }
+/* A tile's series line is shown whole (approved/perfect-game/1440.png), never cut with "…", which is
+   for long names only (plate.md): where the Rift's tile is too narrow for one line, it wraps. */
+.perfect-game__rift .tile__line {
+  white-space: normal;
+  text-overflow: clip;
+}
 .perfect-game__cards {
   margin-top: var(--s-3);
 }

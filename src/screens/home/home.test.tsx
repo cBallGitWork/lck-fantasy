@@ -202,6 +202,14 @@ test("Star, Flop, Most captained, Most bought and Most sold each carry their mar
   expect(markup).toMatch(/<span class="mark-badge mark-badge--small" aria-hidden="true">C<\/span>Most captained/);
 });
 
+test("dates, Cheer sent and the cheer key are words, in sans; mono is for figures (plate.md, Type; approved/home/)", () => {
+  const markup = html(<Home data={HOME_LIVE} />);
+  for (const when of ["Wed 7:45am", "Wed 27 Jan 7:45am", "Wed 3 Feb 7:45am", "Wed 10 Feb 7:45am"]) expect(markup).toContain(`<span class="time">${when}</span>`);
+  expect(markup).toMatch(/<td class="home__fig"><span class="home__sent quiet">Cheer sent<\/span>/);
+  expect(markup).toMatch(/<td class="home__fig"><button type="button" class="home__cheer /);
+  expect(markup).not.toMatch(/class="home__fig num"><(span class="home__sent|button)/);
+});
+
 describe("cheers and jeers on the Following panel (spec/14)", () => {
   const minji = HOME_LIVE.following.items.find((item) => item.managerId === "minji")!;
 

@@ -3,6 +3,7 @@ import { expect, test, vi } from "vitest";
 import { PERFECT_GAME } from "../../fixtures/week3";
 import { sum, VIEW_KEYS } from "../../parts";
 import { PATHS } from "../../paths";
+import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, hovers, html, htmlAt, text } from "../../testing/render";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PERFECT_WEEK3, PERFECT_WEEKS } from "./fixtures";
@@ -72,6 +73,17 @@ test("the Rift's tiles show each starter's points (the Captain's result only), s
   expect(out).not.toContain("plays Mid");
   expect(text(<PerfectGameRift game={PERFECT_WEEK3} selected="mid" />)).toContain("CoachGEN Ryu");
   expect(out.match(/tile--selected/g)).toHaveLength(1);
+});
+
+test("each tile's series line is whole at 1440 for every made-up week: it wraps, never cut with … (approved/perfect-game/1440.png)", () => {
+  const line = cssRule(cssFile(import.meta.dirname, "perfect-game.css"), ".perfect-game__rift .tile__line");
+  expect(line).toContain("white-space: normal;");
+  expect(line).toContain("text-overflow: clip;");
+  for (const game of PERFECT_WEEKS.values()) {
+    const out = html(<PerfectGameRift game={game} />);
+    expect(out).toContain('<div class="perfect-game__rift"><div class="rift">');
+    for (const p of game.players) expect(out).toContain(`<div class="tile__line quiet">${p.line}</div>`);
+  }
 });
 
 test("Card view: the seven as the broadcast lineup, each with his series and points, C on Chovy", () => {

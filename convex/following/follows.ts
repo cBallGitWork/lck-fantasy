@@ -24,7 +24,8 @@ type FollowProblem =
   | { rule: "alreadyAsked"; accepted: boolean }
   | { rule: "blocked" }
   | { rule: "noRequest" }
-  | { rule: "notFollowing" };
+  | { rule: "notFollowing" }
+  | { rule: "followCap"; cap: number };
 
 function findFollow(state: Follows, follower: string, followed: string): Follow | undefined {
   return state.follows.find((follow) => follow.follower === follower && follow.followed === followed);
@@ -41,17 +42,20 @@ function blockedEitherWay(state: Follows, a: string, b: string): boolean {
   );
 }
 
-/** Why `follower` can't ask to follow `followed`; empty when they can. */
-export function requestProblems(state: Follows, follower: string, followed: string): FollowProblem[] {
+/** Why `follower` can't ask to follow `followed`; empty when they can. `cap` is the competition's
+ *  follow cap (season settings' `followCap`): a request waiting counts toward it, as a follow does. */
+export function requestProblems(state: Follows, follower: string, followed: string, cap: number): FollowProblem[] {
   if (follower === followed) return [{ rule: "followSelf" }];
   if (blockedEitherWay(state, follower, followed)) return [{ rule: "blocked" }];
   const existing = findFollow(state, follower, followed);
-  return existing ? [{ rule: "alreadyAsked", accepted: existing.accepted }] : [];
+  if (existing) return [{ rule: "alreadyAsked", accepted: existing.accepted }];
+  const asked = state.follows.filter((follow) => follow.follower === follower).length;
+  return asked >= cap ? [{ rule: "followCap", cap }] : [];
 }
 
 /** A manager asks to follow another; nothing shows until it is accepted. */
-export function requestFollow(state: Follows, follower: string, followed: string): Follows {
-  refuseFirst(requestProblems(state, follower, followed));
+export function requestFollow(state: Follows, follower: string, followed: string, cap: number): Follows {
+  refuseFirst(requestProblems(state, follower, followed, cap));
   return { ...state, follows: [...state.follows, { follower, followed, accepted: false }] };
 }
 

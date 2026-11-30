@@ -7,6 +7,7 @@ import { buffLineup, type PlayedBuff } from "../squads/buffs";
 import { lineupPoints, type Armband } from "../squads/carry";
 import { pickKey, playerKey, type Squad } from "../squads/squad";
 import { sum } from "../../src/parts/util/sum";
+import type { Doc } from "../_generated/dataModel";
 
 /** One series a pick played in the gameweek: a player's games, or the coach's team's and whether it
  *  won the series. */
@@ -51,19 +52,36 @@ export interface WeekScore {
   buffShare: number;
 }
 
-export function scoreWeek(week: ManagerWeek, games: WeekGames, rules: ScoringRules): WeekScore {
+/** A season's settings as the scoring reads them: its scoring table, the Captain's multiplier and a hit. */
+export function scoringRulesOf(settings: Pick<Doc<"seasons">["settings"], "scoring" | "carryMultiplier" | "transfers">): ScoringRules {
+  return { ...settings.scoring, captainMultiplier: settings.carryMultiplier, hitPoints: settings.transfers.hitPoints };
+}
+
+/** A pick's points from one series: each game's, in order, and the series' (its best games, and a
+ *  coach's win or loss points). */
+export function pickSeriesPoints(one: PickSeries, rules: ScoringRules): { games: number[]; points: number } {
+  if ("wonSeries" in one) {
+    const games = one.games.map((game) => total(scoreCoachGame(game, rules.coach)));
+    return { games, points: coachSeriesPoints(games, one.wonSeries, rules.series) };
+  }
+  const games = one.games.map((game) => total(scorePlayerGame(game, rules.player)));
+  return { games, points: playerSeriesPoints(games, rules.series) };
+}
+
+/** Each pick's points in each game he played, and his gameweek's points, by `pickKey`. */
+export function pickWeekPoints(games: WeekGames, rules: ScoringRules): { gamePoints: Map<string, number[]>; weekPoints: Map<string, number> } {
   const gamePoints = new Map<string, number[]>();
   const weekPoints = new Map<string, number>();
   for (const [key, series] of games) {
-    const perSeries = series.map((one) => {
-      const points = "wonSeries" in one
-        ? one.games.map((game) => total(scoreCoachGame(game, rules.coach)))
-        : one.games.map((game) => total(scorePlayerGame(game, rules.player)));
-      gamePoints.set(key, [...(gamePoints.get(key) ?? []), ...points]);
-      return "wonSeries" in one ? coachSeriesPoints(points, one.wonSeries, rules.series) : playerSeriesPoints(points, rules.series);
-    });
-    weekPoints.set(key, sum(perSeries));
+    const scored = series.map((one) => pickSeriesPoints(one, rules));
+    gamePoints.set(key, scored.flatMap((one) => one.games));
+    weekPoints.set(key, sum(scored.map((one) => one.points)));
   }
+  return { gamePoints, weekPoints };
+}
+
+export function scoreWeek(week: ManagerWeek, games: WeekGames, rules: ScoringRules): WeekScore {
+  const { gamePoints, weekPoints } = pickWeekPoints(games, rules);
   const played = new Set([...games].filter(([, series]) => series.length > 0).map(([key]) => key));
   const { lineup, multipliers } = buffLineup(week.buff, week.squad, week.armband, played, rules.captainMultiplier);
   const scored = lineupPoints(lineup, weekPoints, multipliers);

@@ -14,12 +14,9 @@ import { now } from "./clock";
 import { competitionsOf, rollFavouriteTeam, rollTestManager, testManagerCount, type TestManagerGroup } from "./testManagerRoll";
 import { testManagerFirstSquad, type FirstSquadWeek, type TestManagerHabits } from "./testManagers";
 import testManagerData from "../../data/testManagers.json";
-import lckTeams from "../../data/lck/teams.json";
+import { teamRowsOf } from "../world/teams";
 
 const DATA = testManagerData as typeof testManagerData & { habits: TestManagerHabits; plans: Record<string, TestManagerGroup[]> };
-
-/** Each competition's teams by code, with the Oracle's Elixir id their stored row keeps. */
-const TEAMS_BY_COMPETITION: Record<string, readonly { code: string; oeId: string }[]> = { LCK: lckTeams.teams };
 
 /** Test managers signed up per mutation: each writes an entry, its picks and its leagues per region,
  *  so a run of 1,000 is split to stay well inside a mutation's limits. */
@@ -101,18 +98,4 @@ async function seasonForTestManagers(ctx: QueryCtx, competition: string, year: n
     teamCodes,
     teamRow: (code) => teamRows.get(code)!,
   };
-}
-
-/** Each team code's stored row, found by its Oracle's Elixir id in data/<region>/teams.json. */
-async function teamRowsOf(ctx: QueryCtx, competition: string, codes: readonly string[]): Promise<Map<string, Id<"teams">>> {
-  const known = TEAMS_BY_COMPETITION[competition];
-  if (known === undefined) throw new Error(`No ${competition} teams in data: a test manager's favourite team needs its code's Oracle's Elixir id.`);
-  const rows = new Map<string, Id<"teams">>();
-  for (const code of codes) {
-    const oeId = known.find((team) => team.code === code)?.oeId;
-    const row = oeId === undefined ? null : await ctx.db.query("teams").withIndex("by_oeId", (q) => q.eq("oeId", oeId)).unique();
-    if (row === null) throw new Error(`${competition}'s ${code} has no stored team: load its games first.`);
-    rows.set(code, row._id);
-  }
-  return rows;
 }

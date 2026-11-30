@@ -1,8 +1,8 @@
-import { money, GoLink, signed, Table, TeamCode, Time, type Column } from "../../parts";
+import { DOT, money, GoLink, signed, Table, TeamCode, Time, type Column, weekName } from "../../parts";
 import { cardGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { Transfer, TransferWeek } from "./fixtures";
-import { weekNo, WORDS } from "./words";
+import { WORDS } from "./words";
 
 /** A swap and its week, whose head sits above the week's first swap. */
 type SwapRow = { week: TransferWeek; swap: Transfer };
@@ -21,7 +21,9 @@ export function ProfileTransfers({ weeks }: { weeks: TransferWeek[] }) {
             ? {
                 head: (
                   <>
-                    <b>{weekNo(week.week)}</b> · <Time local={week.at.local} />
+                    <b>{weekName(week.week)}</b>
+                    {DOT}
+                    <Time local={week.at.local} />
                   </>
                 ),
                 aside: week.cost,

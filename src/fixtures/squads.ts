@@ -1,7 +1,7 @@
 // Baron Steal FC's squads and week totals at the pictures' moments, and Week 3's perfect game.
 // Every name and number is an example.
 
-import { sum } from "../parts";
+import { against, DOT, sum } from "../parts";
 import type { Mark, PersonRole, SlotKey, SquadSlot } from "../rift";
 import { captained, playerId, seriesPoints, type TeamCode } from "./competition";
 import { formOf, statsOf } from "./players";
@@ -215,6 +215,9 @@ export interface PerfectPick {
   captain?: boolean;
   /** One of the sample manager's players. */
   mine?: boolean;
+  /** Each series he played and his points in it: `v GEN 12`. */
+  seriesLines: string[];
+  /** His series on one line: `v GEN 12 · v DK 5`. */
   line: string;
 }
 
@@ -224,8 +227,9 @@ function mineInPerfect(slot: SlotKey, captain = false): PerfectPick {
   if (!pick) throw new Error(`Baron Steal FC has no ${slot} in Week 3`);
   const series = seriesPointsOf(pick);
   const raw = rawWeekOf(pick);
-  const line = series.map((s) => `v ${opponentIn(s.id, pick.team)} ${s.points}`).join(" · ");
-  return { slot, role: pick.role, name: pick.name, mine: true, team: pick.team, points: captain ? captained(raw) : raw, raw: captain ? raw : undefined, captain: captain || undefined, line };
+  const seriesLines = series.map((s) => `${against([opponentIn(s.id, pick.team)])} ${s.points}`);
+  const points = captain ? captained(raw) : raw;
+  return { slot, role: pick.role, name: pick.name, mine: true, team: pick.team, points, raw: captain ? raw : undefined, captain: captain || undefined, seriesLines, line: seriesLines.join(DOT) };
 }
 
 /** The perfect game's other three: each series he played in Week 3 and his points in it, the picture's own. */
@@ -239,8 +243,8 @@ export const PERFECT_OTHERS: Record<string, { id: string; points: number }[]> = 
 function otherInPerfect(slot: SlotKey, role: PersonRole, name: string, team: TeamCode): PerfectPick {
   const series = PERFECT_OTHERS[name];
   if (!series) throw new Error(`No Week 3 series for ${name}`);
-  const line = series.map((s) => `v ${opponentIn(s.id, team)} ${s.points}`).join(" · ");
-  return { slot, role, name, team, points: sum(series.map((s) => s.points)), line };
+  const seriesLines = series.map((s) => `${against([opponentIn(s.id, team)])} ${s.points}`);
+  return { slot, role, name, team, points: sum(series.map((s) => s.points)), seriesLines, line: seriesLines.join(DOT) };
 }
 
 /** Week 3's perfect game (perfect.html): Baron Steal FC's four worked from his squad's games. */

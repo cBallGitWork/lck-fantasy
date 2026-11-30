@@ -1,6 +1,6 @@
 // The admin section's words: read by the admin alone, never a player.
 import type { AdminRefusal } from "../../../convex/admin/access";
-
+import { HEADS, weekName } from "../../parts";
 import type { AlertKind } from "../../../convex/admin/alertKinds";
 
 export const TABS = ["Sim", "Alerts", "Report"] as const;
@@ -42,7 +42,7 @@ export const WORDS = {
   mismatches: "Points mismatches",
   mismatchesNote: "every one raised, open or closed",
   prices: "Prices",
-  role: "Role",
+  role: HEADS.role,
   start: "Start",
   end: "End",
   /** `Faker ₩18.5m`. */
@@ -50,7 +50,7 @@ export const WORDS = {
   dearestCheapest: "dearest, cheapest",
   weeks: "Moves",
   /** `Week 2: 3 up, 1 down`. */
-  week: (gameweek: number, rises: number, falls: number) => `Week ${gameweek}: ${rises} up, ${falls} down`,
+  week: (gameweek: number, rises: number, falls: number) => `${weekName(gameweek)}: ${rises} up, ${falls} down`,
   risers: "Biggest risers",
   fallers: "Biggest fallers",
   none: "None",

@@ -4,8 +4,8 @@ import { Columns, cx, GoLink, PageFrame, PageHead, SideSection, TabPanel, Tabs }
 import { helpGo, RULES_HASH, SCREEN_NAME } from "../../paths";
 import { BlockView } from "./Blocks";
 import type { HelpData } from "./facts";
-import { GUIDE, INTRO } from "./guide";
-import { FIRST_RULE, RULES } from "./rules";
+import { GUIDE, INTRO } from "./guide/words";
+import { FIRST_RULE, RULES } from "./rules/words";
 import { HANGUL, MENU_TITLE, RULES_MENU_TITLE, TABS, type HelpTab, type Item } from "./words";
 
 /** What a link's hash opens: a guide page on Help, or a rule open on Rules. Anything else is the guide's first page. */

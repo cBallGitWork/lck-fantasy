@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { cx, money, LinkGo, oneDecimal, ordinal, pct, PriceMove, Tag } from "../../parts";
+import { cx, DOT, money, LinkGo, oneDecimal, ordinal, pct, PriceMove, Tag } from "../../parts";
 import { cardGo } from "../../paths";
 import { isBench, markKey, PlayerPanel, ROLE_NAME } from "../../rift";
 import type { PickPlayer } from "./fixtures";
 import type { ViewProps } from "./format";
 import { DOUBLE_CAPTAIN, slotOf } from "./model";
-import { among, dot, secondCaptainKey, WORDS } from "./words";
+import { among, secondCaptainKey, WORDS } from "./words";
 
 /**
  * The tapped player's card, as the approved picture: his crest, price and last move; news; form, owned
@@ -14,7 +14,7 @@ import { among, dot, secondCaptainKey, WORDS } from "./words";
  */
 export function PlayerCard({ state, player: p, dispatch }: Omit<ViewProps, "data"> & { player: PickPlayer }) {
   const slot = slotOf(state.draft, p.id);
-  const role = slot === "flex" ? `${ROLE_NAME.flex}${dot}${WORDS.plays} ${ROLE_NAME[p.role]}` : ROLE_NAME[p.role];
+  const role = slot === "flex" ? `${ROLE_NAME.flex}${DOT}${WORDS.plays} ${ROLE_NAME[p.role]}` : ROLE_NAME[p.role];
   const move = p.priceMove;
   return (
     <PlayerPanel
@@ -22,7 +22,7 @@ export function PlayerCard({ state, player: p, dispatch }: Omit<ViewProps, "data
       team={p.team}
       meta={
         <>
-          {p.team} · {role} · {money(p.priceM)} {move !== undefined && <PriceMove money={move} />}
+          {[p.team, role, money(p.priceM)].join(DOT)} {move !== undefined && <PriceMove money={move} />}
         </>
       }
       onClose={() => dispatch({ type: "close" })}

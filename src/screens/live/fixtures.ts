@@ -21,7 +21,7 @@ import {
 import { MANAGERS } from "../../fixtures/managers";
 import { seriesById } from "../../fixtures/series";
 import { STREAMS, type Stream } from "../../fixtures/streams";
-import { bestOf } from "../../parts";
+import { bestOf, weekLine } from "../../parts";
 import type { LiveDownProps, LiveIdleProps, LiveNowProps, PanelPlayer, RestPlayer } from "./types";
 
 /** With nothing live, every stream is greyed. */
@@ -30,7 +30,7 @@ export const IDLE_STREAMS: Stream[] = STREAMS.map((s) => ({ ...s, live: false })
 /** The made-up manager with the week's Highest at every moment: Highest › opens his Points. */
 const TOP_MANAGER = MANAGERS.priya.id;
 
-const STAGE = `${COMPETITION} Week ${POINTS_WEEK.week}`;
+const STAGE = weekLine(COMPETITION, POINTS_WEEK.week);
 const FORMAT = bestOf(BEST_OF);
 
 const LIVE_SERIES = seriesById(WEEK3_SERIES_AT_POINTS, LIVE_SERIES_ID);

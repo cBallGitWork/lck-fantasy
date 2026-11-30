@@ -2,8 +2,9 @@
 // Pure, so the page's every control is tested without a browser. The rules themselves are built
 // in convex/squads/; this is only what the page shows while the manager is still choosing.
 
+import { against } from "../../parts";
 import { BENCH_SLOTS, LINEUP_ORDER, ROLE_KEYS, ROLE_NAME, type Mark, type PersonRole, type SquadSlot } from "../../rift";
-import { added, against, removed, restored, roleEmpty, teamFull, toBuy, WORDS } from "./words";
+import { added, removed, restored, roleEmpty, teamFull, toBuy, WORDS } from "./words";
 
 /** A player or coach as Transfers shows him: price in won, the last week's points, form, season total. */
 export interface ListPlayer {
@@ -217,7 +218,10 @@ export interface Fixture {
 }
 
 /** `v DK, NS`: both of a team's opponents this week, in the order played (Craig, 26 Nov 2026), or nothing. */
-export const weekAgainst = (fixtures: Record<string, Fixture[]>, team: string) => against((fixtures[team] ?? []).map((f) => f.opponent));
+export function weekAgainst(fixtures: Record<string, Fixture[]>, team: string): string {
+  const opponents = (fixtures[team] ?? []).map((f) => f.opponent);
+  return opponents.length > 0 ? against(opponents) : "";
+}
 
 /** The slot a player stands in now, if he is one of the nine. */
 export const slotHolding = (squad: SquadPlayer[], plan: Plan, id: string) => SQUAD_SLOTS.find((slot) => inSlot(squad, plan, slot)?.id === id);

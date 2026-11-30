@@ -1,5 +1,7 @@
 // The front door's words, named once. Every word a player reads on this screen lives here.
 
+import { against, HEADS } from "../../parts";
+
 export const WORDS = {
   title: "Pick your squad",
   hangul: "스쿼드 선택",
@@ -11,23 +13,22 @@ export const WORDS = {
   reset: "Reset",
   autoFill: "Auto-fill",
   save: "Save team",
-  bench: "Bench",
+  bench: HEADS.bench,
   anyRole: "Any role",
   players: "Players",
   allRoles: "All roles",
   search: "Search a player",
   all: "All",
   noPlayers: "No players found",
-  role: "Role",
-  player: "Player",
-  price: "Price",
-  pts: "Pts",
-  owned: "Owned",
-  next: "Next",
+  role: HEADS.role,
+  player: HEADS.player,
+  price: HEADS.price,
+  pts: HEADS.pts,
+  owned: HEADS.owned,
+  next: HEADS.next,
   pick: "Pick",
   remove: "Remove",
   slot: "Slot",
-  versus: "v",
   /** The news once a pick goes in: `Zeus added`. */
   added: "added",
   /** Why Save team is off once all nine are in: `0.3m over`, the league's money sign in front. */
@@ -54,6 +55,9 @@ export const WORDS = {
 
 export const SORT_WORDS = { points: "Points", price: "Price", owned: "Owned" } as const;
 export type SortKey = keyof typeof SORT_WORDS;
+
+/** `v KT`: a team's next opponent; nothing when it has none. */
+export const nextAgainst = (opponent: string | undefined) => (opponent ? against([opponent]) : "");
 
 /** `5 to pick`: why Save team is off. */
 export const toPick = (left: number) => `${left} to pick`;

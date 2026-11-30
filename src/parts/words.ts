@@ -27,6 +27,43 @@ export const WORDS = {
   weekAfter: "Next week",
   /** The dot after your player's name, for a screen reader. */
   yourPlayer: "Your player",
+  /** The foot links, for a screen reader. */
+  foot: "Foot",
+} as const;
+
+/** The dot between two things on one line: `T1 · Top`. */
+export const DOT = " · ";
+
+/** Between two sides: `T1 v GEN`. */
+export const VERSUS = "v";
+
+/** Who a team plays, in order: `v GEN, HLE`. */
+export const against = (opponents: readonly string[]) => `${VERSUS} ${opponents.join(", ")}`;
+
+/** Two sides face to face: `Faker v Chovy`. */
+export const faceOff = (a: string, b: string) => `${a} ${VERSUS} ${b}`;
+
+/** A week's name: `Week 3`. */
+export const weekName = (week: number) => `Week ${week}`;
+
+/** A week with its competition: `LCK Week 3`. */
+export const weekLine = (competition: string, week: number) => `${competition} ${weekName(week)}`;
+
+/** The column heads more than one table shows. */
+export const HEADS = {
+  pts: "Pts",
+  owned: "Owned",
+  total: "Total",
+  season: "Season",
+  average: "Average",
+  highest: "Highest",
+  player: "Player",
+  role: "Role",
+  series: "Series",
+  price: "Price",
+  next: "Next",
+  form: "Form",
+  bench: "Bench",
 } as const;
 
 /** Riot's Legal Jibber Jabber notice, word for word as its policy requires (spec/13, Shirts and crests). */
@@ -78,7 +115,7 @@ export const cancelBuff = (buff: string) => `${WORDS.cancel} ${buff}`;
 export const BUFF_STATE = { available: "Available", on: "On this week", unavailable: "Unavailable" } as const;
 
 /** `Played Week 3`. */
-export const playedWeek = (week: number) => `Played Week ${week}`;
+export const playedWeek = (week: number) => `Played ${weekName(week)}`;
 
 /** A table row's ›, for a screen reader: `Open Faker`. */
 export const openRow = (name: string) => `${WORDS.open} ${name}`;

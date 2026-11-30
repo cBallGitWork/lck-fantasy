@@ -55,7 +55,7 @@ export function PageFrame({
         {side !== undefined && <aside className="page-frame__side">{side}</aside>}
       </div>
       <footer className="page-frame__foot quiet">
-        <nav className="page-frame__foot-links" aria-label="Foot">
+        <nav className="page-frame__foot-links" aria-label={WORDS.foot}>
           {FOOT_LINKS.map((key) => (
             <GoLink key={key} go={{ to: PATHS[key] }} className="page-frame__foot-link">
               {SCREEN_NAME[key]}

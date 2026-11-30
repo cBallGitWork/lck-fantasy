@@ -6,6 +6,7 @@ import {
   CHEERS_RECEIVED,
   Columns,
   Deadline,
+  DOT,
   Empty,
   GoLink,
   Led,
@@ -21,6 +22,7 @@ import {
   TeamCode,
   Time,
   TruckHire,
+  weekName,
 } from "../../parts";
 import { MANAGER } from "../../fixtures/week3";
 import { profileGo } from "../../paths";
@@ -36,7 +38,7 @@ import {
   type ReceivedCheer,
   type SeriesItem,
 } from "./feed";
-import { dot, followCount, more, named, sent, topping, WORDS, weekHead } from "./words";
+import { followCount, more, named, sent, topping, WORDS } from "./words";
 import "./following.css";
 
 interface FollowingActions {
@@ -117,7 +119,7 @@ function Week({ week, data, onCheer }: { week: FeedWeek; data: FollowingData; on
   return (
     <section className="following__week">
       <h2 className="following__week-head">
-        {weekHead(week.week)}
+        {weekName(week.week)}
         {week.notFinal && <NotFinalTag />}
       </h2>
       {week.deadline && (
@@ -152,7 +154,7 @@ function Series({ item, multiplier }: { item: SeriesItem; multiplier: number }) 
       <small className="following__sub">
         {item.players.map((p, i) => (
           <Fragment key={p.name}>
-            {i > 0 && dot}
+            {i > 0 && DOT}
             <TeamCode team={p.team} /> {p.name} {playerPoints(p, multiplier)}
           </Fragment>
         ))}

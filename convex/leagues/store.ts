@@ -7,6 +7,7 @@ import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from
 import { now } from "../admin/clock";
 import { refuse } from "../refusal";
 import { gameweeksOf } from "../squads/storedWeek";
+import { teamCodesOf } from "../world/teams";
 import {
   autoLeagues,
   canChangeFavouriteTeam,
@@ -28,6 +29,7 @@ export type LeagueRefusal =
   | { rule: "noCode"; code: string }
   | { rule: "notMaker" | "makerLeaves" | "notMember" | "removed" }
   | { rule: "favouriteTeamFixed" | "countryFixed" | "noCountry" }
+  | { rule: "unknownTeam"; teamId: string }
   | { rule: "otherSeason" };
 
 const refuseLeague = refuse<LeagueRefusal>;
@@ -48,12 +50,14 @@ export async function joinAutoLeagues(ctx: MutationCtx, entry: Id<"entries">) {
 }
 
 /** The favourite team, and with it the team league, until the deadline of the entry's first
- *  gameweek (spec/08). */
+ *  gameweek (spec/08). It is one of the entry's own competition's teams, as at sign-up, so an LCK
+ *  entry never backs an LEC team (spec/08-leagues.md:13; spec/16). */
 export const changeFavouriteTeam = internalMutation({
   args: { entry: v.id("entries"), team: v.id("teams") },
   handler: async (ctx, { entry, team }) => {
     const { row } = await entryAndManager(ctx, entry);
     if (!canChangeFavouriteTeam(await firstDeadlineOf(ctx, row), await now(ctx))) throw refuseLeague({ rule: "favouriteTeamFixed" });
+    if (!(await teamCodesOf(ctx, await competitionNameOf(ctx, row.season))).has(team)) throw refuseLeague({ rule: "unknownTeam", teamId: team });
     // Every entry joins its team's league at sign-up, so one that isn't in it is a broken row, said so.
     const old = await membership(ctx, await autoLeague(ctx, row.season, { kind: "team", teamId: row.favouriteTeam }), entry);
     if (old === null) throw new Error(`Entry ${entry} isn't in its favourite team's league.`);
@@ -180,6 +184,15 @@ export const leaguesOf = internalQuery({
     return leagues.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
   },
 });
+
+/** A season's competition's name, which its teams are held under (convex/world/teams.ts). */
+async function competitionNameOf(ctx: QueryCtx, seasonId: Id<"seasons">): Promise<string> {
+  const season = await ctx.db.get(seasonId);
+  if (season === null) throw new Error(`No season ${seasonId}.`);
+  const competition = await ctx.db.get(season.competition);
+  if (competition === null) throw new Error(`No competition ${season.competition} for season ${seasonId}.`);
+  return competition.name;
+}
 
 async function entryAndManager(ctx: QueryCtx, entry: Id<"entries">): Promise<{ row: Doc<"entries">; manager: Doc<"managers"> }> {
   const row = await ctx.db.get(entry);

@@ -12,6 +12,8 @@ export const WORDS = {
   /** The tab list's name, for a reader. */
   profile: "Profile",
   leagues: "Leagues",
+  /** An address naming no manager: `/manager/nobody`, with Leagues › under it. */
+  noSuchManager: "No such manager",
   average: HEADS.average,
   highest: HEADS.highest,
   bench: HEADS.bench,

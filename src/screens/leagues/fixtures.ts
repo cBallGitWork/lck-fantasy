@@ -6,7 +6,7 @@
 
 import type { BuffEffect } from "../../../convex/squads/buffs";
 import type { TierName } from "../../../convex/leagues/tiers";
-import { countryOf, MANAGERS, MINJI_WEEK3, TOP_MANAGER, WEEK3_SO_FAR, type MadeUpManager } from "../../fixtures/managers";
+import { countryOf, managerIdOf, MANAGERS, MINJI_WEEK3, TOP_MANAGER, WEEK3_SO_FAR, type MadeUpManager } from "../../fixtures/managers";
 import { MY_LEAGUES, MY_OVERALL, MY_SEASON_TOTAL, overallTierOf, type MyLeague } from "../../fixtures/myLeagues";
 import { teamOf } from "../../fixtures/rosters";
 import { seriesById } from "../../fixtures/series";
@@ -24,7 +24,7 @@ export const COMPETITION: CompetitionTabs = {
   groups: ["Legend", "Rise", "All"],
 };
 
-/** The split being played at Week 3, where Overall opens. */
+/** The split being played at Week 3. */
 const THIS_SPLIT = "Split 1";
 
 /**
@@ -33,8 +33,11 @@ const THIS_SPLIT = "Split 1";
  */
 const seasonAndThisSplit = (standings: Standings): LeagueView["tables"] => ({ [COMPETITION.seasonTab]: standings, [THIS_SPLIT]: standings });
 
-/** The league a bare /leagues opens, as the picture does. */
-export const OPEN_LEAGUE_ID = "pub-league";
+/** The league a bare /leagues opens: Overall, as Leagues in the top bar does (spec/08-leagues.md:156). */
+export const OPEN_LEAGUE_ID = "overall";
+
+/** The league the pictures of a private league's sheets and Admin menu open on (docs/design/approved/leagues/). */
+export const PICTURE_LEAGUE_ID = "pub-league";
 
 /** Each general league's mark past Overall's tier: the country's flag, the team's crest (plate.md, A league's mark). */
 const GENERAL_MARKS: Record<string, LeagueMark> = {
@@ -71,7 +74,7 @@ function rows(lines: Line[], chasing = false): StandingRow[] {
       team,
       manager,
       country: countryOf(manager),
-      managerId: manager.toLowerCase().replace(/\W+/g, "-"),
+      managerId: managerIdOf(manager),
       captain: { team: teamOf(captain), name: captain },
       week,
       total,
@@ -226,7 +229,7 @@ const OVERALL: Extract<LeagueView, { kind: "overall" }> = {
   season: SEASON,
   week: WEEK,
   deadlinePassed: true,
-  openTab: THIS_SPLIT,
+  openTab: COMPETITION.seasonTab,
   openGroup: "Legend",
   tables: seasonAndThisSplit(OVERALL_STANDINGS),
   tierPicks: TIER_PICKS,

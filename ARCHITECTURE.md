@@ -13,7 +13,7 @@ reason, and a change to either changes this file.
 | Job | Service | Why |
 |---|---|---|
 | Backend | [Convex](https://docs.convex.dev): database, live queries, timers, sign-in | live points reach browsers with no extra service; deadlines and price changes are timers saved with the data; one vendor, hard-capped free plan; Craig and Claude already know its rough edges |
-| Pages | Vercel, free (Hobby) plan | Hobby is for non-commercial use, which fits: the game is free with no cash prizes. Payments, ads or a donate button would need the paid plan |
+| Pages | Vercel, Pro plan | staging runs on Craig's Pro team; how it deploys is under [Deploys](#deploys) |
 | Sign-in | Google and Discord, through Convex Auth (Craig, 13 Nov 2026) | no passwords to keep, and no sign-in email to break across devices |
 | Email | Resend, for the opt-in deadline reminder and weekly recap | the free plan's 100 emails a day is the limit to watch at launch |
 | LCK stats, live | Riot's unofficial live stats feed, shown as provisional; game ids read from lolesports.com's schedule pages (Craig, 13 Nov 2026; Leaguepedia lacks them) | free and works without a key; unsupported, and can be switched off. GRID, the official partner, is commercial and not asked ([research](docs/research/live-data-sources.md)) |
@@ -26,7 +26,7 @@ product's set, because it is proven on these services.
 
 | Library | Why |
 |---|---|
-| Vite with React | a fast dev server and a plain static build, which is all Vercel's Hobby plan needs |
+| Vite with React | a fast dev server and a plain static build, which is all Vercel needs |
 | TanStack Router | typed routes, so a link to a screen that doesn't exist fails the typecheck |
 | Convex's React client | the live queries that carry live points to the browser |
 | Convex Auth | Google and Discord sign-in inside Convex; it arrives with sign-up (#42) |
@@ -35,9 +35,16 @@ product's set, because it is proven on these services.
 | Papa Parse | reads Oracle's Elixir's daily CSV, quoted fields included, with errors reported, not skipped (#36) |
 | Playwright | drives Chrome for Forge's QA panel walk tool (`scripts/qa-walk.mjs`); dev only |
 
-`convex/_generated/` is normally written by `npx convex dev`, which needs a Convex deployment. Until
-Craig creates one, it is written by hand (#36), and `npx convex dev` will overwrite it. The rules are
-pure functions; Convex functions run in memory under `convex-test`.
+`convex/_generated/` is the output of `npx convex codegen`, run against the deployment, and is
+committed; never edit it by hand. The rules are pure functions; Convex functions run in memory under
+`convex-test`.
+
+## Deploys
+
+Staging is the Vercel project `flol-staging`, deploying `main` only with `npx convex deploy --cmd
+'npm run build'`: the Convex functions go to the deployment `perfect-otter-50`, then the pages build
+against it. Settings, by name only: on Vercel `CONVEX_DEPLOY_KEY` (the deploy sets `VITE_CONVEX_URL`
+for the build); on the Convex deployment `ADMIN_PASSWORD`, the admin page's password.
 
 ## Data
 
@@ -86,7 +93,7 @@ The rules:
 
 - A feature's server code, its tests and its fixtures sit in its one `convex/` folder.
 - `convex/world` and `convex/stats` never import from the game's folders (`squads`, `leagues`). The game reads the real world; it never writes it.
-- Only `convex/feeds` talks to a stats source, and only `convex/outbound` leaves the server.
+- `convex/feeds` shapes what a stats source sends; `convex/outbound` fetches it. Only `convex/outbound` leaves the server.
 - A screen never imports from another screen (src/screens/README.md).
 - Every word a player reads on a screen lives in that screen's `words.ts`, next to its code; words two screens share, such as the Captain's C, live in `src/parts` or `src/rift`. Moved one screen at a time, Pick Team first (Craig, 18 Nov 2026).
 - A screen's CSS classes start with its folder's name (`.points__side`); a test fails on any other.

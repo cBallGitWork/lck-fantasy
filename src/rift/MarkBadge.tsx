@@ -17,8 +17,8 @@ export function DoubleCaptainOn({ on, children }: { on: boolean; children: React
 /**
  * C, round and filled, drawn one way everywhere, read by a screen reader as Captain, its hover
  * `Scores ×1.5 this week` from the competition's multiplier, Double Captain's inside `DoubleCaptainOn`
- * (spec/12, Words). `small` beside a name,
- * `tile` on a Rift tile, `card` on a lineup card, `dock` on the player's card under the Rift. The page places it with `className`.
+ * (spec/12, Words). `small` beside a name, `tile` on a Rift tile, `card` on a lineup card, `dock` on
+ * the player's card under the Rift. The page places it with `className`.
  */
 export function MarkBadge({
   mark,

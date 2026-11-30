@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { beyondStrip, Crest, Empty, money, inOut, LinkGo, oneDecimal, ordinal, OutlinedKey, pct, perGame, placeOf, PriceMove, SeriesStrip, SideSection, signed, Table, TabPanel, Tabs, Tag } from "../../parts";
-import { playerId } from "../../fixtures/competition";
+import { playerId } from "../../fixtures/week3";
 import { compareGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import { CoachFixtures, CoachHistoryTab, CoachRoster, CoachThisWeek } from "./CoachTabs";

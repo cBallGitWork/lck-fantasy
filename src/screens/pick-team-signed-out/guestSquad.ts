@@ -11,7 +11,7 @@ interface KeptSquad {
   squad: Squad;
 }
 
-export type GuestSquadRead =
+type GuestSquadRead =
   | { kept: "squad"; squad: Squad }
   /** Nothing kept, or a squad picked for another competition, which can't be used in this one. */
   | { kept: "none" }

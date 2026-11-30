@@ -3,13 +3,16 @@ import type { Go } from "../../paths";
 import { measureVar, type MeasureKey } from "../../theme/tokens";
 import { cx } from "../util/cx";
 import { GoLink } from "../controls/GoLink";
+import { selectable } from "../util/selectable";
 import { openRow, WORDS } from "../words";
 import "./Table.css";
 
 export interface Column<R> {
   key: string;
-  /** The head, 12px mid grey; empty for a column of marks. */
-  head: ReactNode;
+  /** The head, 12px mid grey; empty for a column of marks. No column with one: the table has no head row. */
+  head?: ReactNode;
+  /** The head spans this many columns, the next ones' heads left out (Home's week band over its stars). */
+  headSpan?: number;
   cell: (row: R) => ReactNode;
   /** Figures are right-aligned, in mono. */
   figure?: boolean;
@@ -21,13 +24,20 @@ export interface Column<R> {
   sorted?: boolean;
   /** Starts a group of columns, with a 1px rule on its left (Stats). */
   group?: boolean;
+  /** A page's own class on the column's cells. */
+  className?: string;
+  /** A page's own class on the column's head. */
+  headClass?: string;
 }
+
+/** A row under a row, one cell across the table, in a page's own class (Points' tier gaps under Overall). */
+export type RowBelow = { className: string; cell: ReactNode };
 
 /**
  * A sub-row above a row: a group's head (`Bench`, a week) in 12px `--mid` on `--bg`, with what is
  * true of the whole group on its right; or `gap`, a centred `⋯` where rows are skipped.
  */
-export type SubRow = { head: ReactNode; aside?: ReactNode } | "gap";
+type SubRow = { head: ReactNode; aside?: ReactNode } | "gap";
 
 /** A row that opens something ends with `›`: a link (`go`) or a key (`onOpen`), named for screen readers. */
 type RowOpen<R> = { name: (row: R) => string } & ({ go: (row: R) => Go } | { onOpen: (row: R) => void });
@@ -45,10 +55,14 @@ export function Table<R>({
   rowClass,
   ruleAbove,
   subAbove,
+  rowBelow,
+  onRow,
   open,
   stickyHead,
   stickyFirst,
   label,
+  own,
+  headRowClass,
 }: {
   columns: Column<R>[];
   rows: R[];
@@ -61,45 +75,60 @@ export function Table<R>({
   ruleAbove?: (row: R) => boolean;
   /** The sub-row drawn above a row, where it has one. */
   subAbove?: (row: R) => SubRow | undefined;
+  /** The row drawn under a row, where it has one. */
+  rowBelow?: (row: R) => RowBelow | undefined;
+  /** What choosing a row does, by click, Enter or Space; none where it can't be chosen. */
+  onRow?: (row: R) => (() => void) | undefined;
   open?: RowOpen<R>;
   stickyHead?: boolean;
   stickyFirst?: boolean;
   label?: string;
+  /** A page's class that draws the table its own way: the part's rows, padding, rules and hover are off. */
+  own?: string;
+  /** A page's own class on the head row. */
+  headRowClass?: string;
 }) {
+  const span = columns.length + (open ? 1 : 0);
   const table = (
-    <table className={cx("table", stickyHead && "table--sticky-head", stickyFirst && "table--sticky-first")} aria-label={label}>
+    <table className={cx("table", own && `table--own ${own}`, stickyHead && "table--sticky-head", stickyFirst && "table--sticky-first")} aria-label={label}>
       <colgroup>
         {columns.map((c) => (
           <col key={c.key} style={c.width === undefined ? undefined : { width: measureVar(c.width) }} />
         ))}
         {open && <col className="table__go-col" />}
       </colgroup>
-      <thead>
-        <tr>
-          {columns.map((c) => (
-            <th
-              key={c.key}
-              scope="col"
-              className={cx(c.figure && "table__figure", c.group && "table__group", c.sorted && "table__sorted")}
-              aria-sort={c.sorted ? "descending" : undefined}
-            >
-              {c.head}
-            </th>
-          ))}
-          {open && <th scope="col" aria-label={WORDS.open} />}
-        </tr>
-      </thead>
+      {columns.some((c) => c.head !== undefined) && (
+        <thead>
+          <tr className={headRowClass}>
+            {heads(columns).map((c) => (
+              <th
+                key={c.key}
+                scope="col"
+                colSpan={c.headSpan}
+                className={cx(c.figure && "table__figure", c.group && "table__group", c.sorted && "table__sorted", c.headClass)}
+                aria-sort={c.sorted ? "descending" : undefined}
+              >
+                {c.head}
+              </th>
+            ))}
+            {open && <th scope="col" aria-label={WORDS.open} />}
+          </tr>
+        </thead>
+      )}
       <tbody>
         {rows.map((row) => (
           <Fragment key={rowKey(row)}>
-            <Sub sub={subAbove?.(row)} span={columns.length + (open ? 1 : 0)} />
-            <tr className={cx(selected?.(row) && "table__row--selected", ruleAbove?.(row) && "table__row--rule", rowClass?.(row))}>
+            <Sub sub={subAbove?.(row)} span={span} />
+            <tr
+              className={cx(selected?.(row) && "table__row--selected", ruleAbove?.(row) && "table__row--rule", rowClass?.(row))}
+              {...selectable(onRow?.(row))}
+            >
               {columns.map((c) => {
                 const full = c.fullText?.(row);
                 return (
                   <td
                     key={c.key}
-                    className={cx(c.figure && "table__figure num", c.group && "table__group", full !== undefined && "table__truncate")}
+                    className={cx(c.figure && "table__figure num", c.group && "table__group", full !== undefined && "table__truncate", c.className)}
                     title={full}
                   >
                     {c.cell(row)}
@@ -112,12 +141,27 @@ export function Table<R>({
                 </td>
               )}
             </tr>
+            <Below below={rowBelow?.(row)} span={span} />
           </Fragment>
         ))}
       </tbody>
     </table>
   );
   return stickyHead || stickyFirst ? <div className="table__scroll">{table}</div> : table;
+}
+
+/** The columns with a head cell: one a head before it spans has none. */
+function heads<R>(columns: Column<R>[]): Column<R>[] {
+  return columns.filter((_, i) => !columns.slice(0, i).some((c, j) => j + (c.headSpan ?? 1) > i));
+}
+
+function Below({ below, span }: { below?: RowBelow; span: number }) {
+  if (below === undefined) return null;
+  return (
+    <tr className={below.className}>
+      <td colSpan={span}>{below.cell}</td>
+    </tr>
+  );
 }
 
 function Sub({ sub, span }: { sub?: SubRow; span: number }) {

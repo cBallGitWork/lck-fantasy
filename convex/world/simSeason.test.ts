@@ -95,8 +95,15 @@ describe("the sim's first prices (spec/02, The formula; Craig, 30 Nov 2026)", ()
     expect(SIM_PLAN.splits.length).toBe(2);
     expect(LCK_2026_SIM.settings.prices.seasonWeights).toEqual([0.75, 0.25]);
     const ids = simIds(SIM_PLAN.league);
-    expect(split2.picks).toEqual(splitPrices(gamesOfSplit(2), [gamesOfSplit(1), OE_2025_GAMES], ids, LCK_2026_SIM.settings));
-    expect(split1.picks).toEqual(splitPrices(gamesOfSplit(1), [OE_2025_GAMES], ids, LCK_2026_SIM.settings));
+    expect(split2.picks).toEqual(splitPrices(gamesOfSplit(2), [gamesOfSplit(1), OE_2025_GAMES], ids, LCK_2026_SIM.settings).picks);
+    expect(split1.picks).toEqual(splitPrices(gamesOfSplit(1), [OE_2025_GAMES], ids, LCK_2026_SIM.settings).picks);
+  });
+
+  test("each split's line and team strengths are kept with the season, so form is priced on the same line", () => {
+    const ids = simIds(SIM_PLAN.league);
+    const { line, teamShares } = splitPrices(gamesOfSplit(1), [OE_2025_GAMES], ids, LCK_2026_SIM.settings);
+    expect(LCK_2026_SIM.priceLines!.map((l) => l.split)).toEqual([1, 2]);
+    expect(LCK_2026_SIM.priceLines![0]).toEqual({ split: 1, line, teamShares });
   });
 });
 

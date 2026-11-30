@@ -3,7 +3,9 @@
 // path (convex/feeds/replay.ts); Play to end skips the replay (Craig, 19 Nov 2026). Both wait until
 // the day's replays are final (spec/15, The clock).
 import { v } from "convex/values";
-import { mutation, query, type QueryCtx } from "../_generated/server";
+import { internal } from "../_generated/api";
+import type { Id } from "../_generated/dataModel";
+import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { replayDay } from "../feeds/replay";
 import { competitionByName } from "../world/season";
 import { adminPassword, requireAdmin } from "./access";
@@ -60,24 +62,30 @@ async function refuseWhileReplaying(ctx: QueryCtx) {
   if (games > 0) throw new Error(`Still replaying ${games} of the day's games: press again once they're final.`);
 }
 
-/** What a move played: each series counted once, by its game 1, and the competition's deadlines it passed. */
-async function played(ctx: QueryCtx, name: string, { from, to }: ClockMove): Promise<Played> {
+/** What a move played: each series counted once, by its game 1, and the competition's deadlines it
+ *  passed. Prices move at each of those deadlines, in turn, straight after (spec/02, Price moves). */
+async function played(ctx: MutationCtx, name: string, { from, to }: ClockMove): Promise<Played> {
   if (to === null) return { to, series: 0, deadlines: [] };
   const games = await ctx.db
     .query("games")
     .withIndex("by_startedAt", (q) => q.gt("startedAt", from).lte("startedAt", to))
     .collect();
-  return { to, series: games.filter((game) => game.gameNumber === 1).length, deadlines: await deadlinesPassed(ctx, name, from, to) };
+  const passed = await deadlinesPassed(ctx, name, from, to);
+  for (const { season, gameweeks } of passed) {
+    if (gameweeks.length > 0) await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.movePrices, { season, gameweeks });
+  }
+  return { to, series: games.filter((game) => game.gameNumber === 1).length, deadlines: passed.flatMap((one) => one.gameweeks).sort((a, b) => a - b) };
 }
 
-async function deadlinesPassed(ctx: QueryCtx, name: string, from: number, to: number): Promise<number[]> {
+/** Each of the competition's seasons and the gameweeks whose deadlines fall in the move, in order. */
+async function deadlinesPassed(ctx: QueryCtx, name: string, from: number, to: number): Promise<{ season: Id<"seasons">; gameweeks: number[] }[]> {
   const competition = await competitionByName(ctx, name);
   if (competition === null) return [];
   const seasons = await ctx.db.query("seasons").withIndex("by_competition", (q) => q.eq("competition", competition._id)).collect();
-  const passed: number[] = [];
-  for (const season of seasons) {
-    const gameweeks = await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season._id)).collect();
-    passed.push(...gameweeks.filter((gw) => gw.deadline > from && gw.deadline <= to).map((gw) => gw.number));
-  }
-  return passed.sort((a, b) => a - b);
+  return Promise.all(
+    seasons.map(async (season) => {
+      const gameweeks = await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season._id)).collect();
+      return { season: season._id, gameweeks: gameweeks.filter((gw) => gw.deadline > from && gw.deadline <= to).map((gw) => gw.number) };
+    }),
+  );
 }

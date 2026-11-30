@@ -19,7 +19,7 @@ export interface FinishedSeries {
   points: ReadonlyMap<string, number>;
 }
 
-export interface FeedGameweek {
+interface FeedGameweek {
   deadline: number;
   series: readonly FinishedSeries[];
 }

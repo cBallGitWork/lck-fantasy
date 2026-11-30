@@ -1,4 +1,4 @@
-import { cx, gameNo, GoLink, LinkGo, MeDot, NONE, outcome, SectionHead, signed, Tag } from "../../parts";
+import { cx, DOT, gameNo, GoLink, LinkGo, MeDot, NONE, outcome, SectionHead, signed, Tag, TeamCode } from "../../parts";
 import { cardGo, type Go } from "../../paths";
 import { RoleIcon, ROLE_NAME, type IconKey } from "../../rift";
 import type { CoachLine, Game, Person, PlayerLine, Roster, TeamSheet } from "./types";
@@ -53,7 +53,14 @@ function GameHead({ game, n, code, details }: { game: Game; n: number; code: str
   return (
     <th scope="col">
       {gameNo(n)} <b>{outcome(gameWon(game, code))}</b>
-      {details && <> · <span className="num">{game.length}</span> · <LinkGo out={game.vod}>{WORDS.vod}</LinkGo></>}
+      {details && (
+        <>
+          {DOT}
+          <span className="num">{game.length}</span>
+          {DOT}
+          <LinkGo out={game.vod}>{WORDS.vod}</LinkGo>
+        </>
+      )}
     </th>
   );
 }
@@ -93,7 +100,7 @@ function CoachRow({ coach }: { coach: CoachLine }) {
       {coach.games.map((game, i) => (
         <td key={i} className={cx(!game.counts && "series__dropped")}>
           <div className="series__game">
-            <span className={game.lines.length > 0 ? "series__coach-lines" : "series__none"}>{game.lines.join(" · ") || NONE}</span>
+            <span className={game.lines.length > 0 ? "series__coach-lines" : "series__none"}>{game.lines.join(DOT) || NONE}</span>
             <Points points={game.points} counts={game.counts} />
           </div>
         </td>
@@ -113,7 +120,9 @@ function CoachRow({ coach }: { coach: CoachLine }) {
 export function TeamGrid({ team, games, details = false }: { team: TeamSheet; games: Game[]; details?: boolean }) {
   return (
     <section className="series__team">
-      <SectionHead>{team.code}</SectionHead>
+      <SectionHead>
+        <TeamCode team={team.code} />
+      </SectionHead>
       <table className={cx("series__grid", games.length > 2 && "series__grid--three")}>
         <colgroup>
           <col className="series__col-role" />
@@ -150,7 +159,9 @@ export function TeamGrid({ team, games, details = false }: { team: TeamSheet; ga
 export function RosterList({ team }: { team: Roster }) {
   return (
     <section className="series__team">
-      <SectionHead>{team.code}</SectionHead>
+      <SectionHead>
+        <TeamCode team={team.code} />
+      </SectionHead>
       <table className="series__roster">
         <colgroup>
           <col className="series__col-roster-role" />

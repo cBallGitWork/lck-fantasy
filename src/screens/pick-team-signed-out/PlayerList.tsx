@@ -1,9 +1,9 @@
 import { playerId } from "../../fixtures/week3";
-import { cx, Empty, formatWon, GoLink, Menu, pct, SideSection } from "../../parts";
+import { cx, Empty, formatWon, GoLink, Menu, pct, RowPlayer, SideSection } from "../../parts";
 import { cardGo } from "../../paths";
 import { ROLE_KEYS, ROLE_NAME, RoleIcon, type RoleKey } from "../../rift";
 import type { GuestPlayer } from "./pick";
-import { keyFor, SORT_WORDS, sortLabel, teamLabel, WORDS, type SortKey } from "./words";
+import { keyFor, nextAgainst, SORT_WORDS, sortLabel, teamLabel, WORDS, type SortKey } from "./words";
 
 /** The list's filters: a role (null for all; an empty Coach slot sets coach), a search, a team (null for all), a sort. */
 export interface ListFilters {
@@ -100,13 +100,13 @@ export function PlayerList({
                 </td>
                 <td className="pick-team-signed-out__name" title={p.name}>
                   <GoLink go={cardGo(playerId(p.name), p.role === "coach")}>
-                    <b>{p.name}</b> {p.team}
+                    <RowPlayer team={p.team} name={p.name} />
                   </GoLink>
                 </td>
                 <td className="pick-team-signed-out__num num">{formatWon(p.priceWon)}</td>
                 <td className="pick-team-signed-out__num num">{p.points}</td>
                 <td className="pick-team-signed-out__num num">{pct(p.ownedPct)}</td>
-                <td className="pick-team-signed-out__next">{next[p.team] ? `${WORDS.versus} ${next[p.team]}` : ""}</td>
+                <td className="pick-team-signed-out__next">{nextAgainst(next[p.team])}</td>
                 <td>
                   <button type="button" className="pick-team-signed-out__add" aria-label={keyFor(WORDS.pick, p.name)} onClick={() => onPick(p)}>
                     +

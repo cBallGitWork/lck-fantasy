@@ -19,7 +19,7 @@ import {
   type GuestPlayer,
 } from "./pick";
 import { SignUpStepOne, SignUpStepTwo, type Provider, type SignUpAnswers } from "./SignUp";
-import { keyFor, WORDS } from "./words";
+import { keyFor, nextAgainst, WORDS } from "./words";
 import "./pick-team-signed-out.css";
 
 /** The front door's two views, as Transfers'. */
@@ -27,7 +27,7 @@ const VIEWS = [RIFT_VIEW, WORDS.listView] as const;
 type View = (typeof VIEWS)[number];
 
 /** What Save team hands the host: the squad, the sign-up answers and the provider signed in with. */
-export interface SavedTeam {
+interface SavedTeam {
   squad: Squad;
   answers: SignUpAnswers & { favouriteTeam: TeamCode };
   provider: Provider;
@@ -93,7 +93,7 @@ export function FrontDoor(props: FrontDoorProps) {
   const tileOf = (slot: SquadSlot) => {
     const p = held[slot];
     return p
-      ? { name: p.name, team: p.team, price: formatWon(p.priceWon), sell: true, line: props.next[p.team] ? `${WORDS.versus} ${props.next[p.team]}` : NONE }
+      ? { name: p.name, team: p.team, price: formatWon(p.priceWon), sell: true, line: nextAgainst(props.next[p.team]) || NONE }
       : { name: slot === "flex" || isBench(slot) ? WORDS.anyRole : ROLE_NAME[slot as keyof typeof ROLE_NAME], team: "", empty: true, line: "+" };
   };
 

@@ -4,7 +4,7 @@
 // admin through Resend, and later ones that day only add rows.
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
-import { internalQuery, mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { adminPassword, requireAdmin } from "./access";
 import { ALERT_KINDS, type AlertKind, type NewAlert } from "./alertKinds";
 import { nextMidnight, now } from "./clock";
@@ -39,9 +39,6 @@ async function newestAlerts(ctx: QueryCtx): Promise<ListedAlert[]> {
   const rows = await ctx.db.query("alerts").order("desc").take(LIST_LENGTH);
   return rows.map(({ _id, at, kind, message, names, closedAt }) => ({ id: _id, at, kind, message, names, open: closedAt === undefined }));
 }
-
-/** The list, as the Convex dashboard and tests read it. */
-export const alerts = internalQuery({ args: {}, handler: newestAlerts });
 
 /** The list on the admin section's Alerts tab, for whoever has the admin password. */
 export const alertList = query({

@@ -75,7 +75,7 @@ export interface HomeFollowing {
 }
 
 /** One of All managers' facts: Most captained as a share of managers, Most bought and Most sold as counts. */
-export interface ManagersFact extends Named {
+interface ManagersFact extends Named {
   kind: "captained" | "bought" | "sold";
   /** A share in per cent for Most captained; a count of managers otherwise. */
   value: number;
@@ -130,7 +130,7 @@ export interface HomeShared {
   leagues: HomeLeague[];
 }
 
-export interface LiveSeries {
+interface LiveSeries {
   home: string;
   away: string;
   score: Score;
@@ -154,7 +154,7 @@ export interface HomeLiveData extends HomeShared {
 }
 
 /** A lineup card: Card view's, with the week's opponents. */
-export interface LineupPlayer {
+interface LineupPlayer {
   slot: SlotKey;
   name: string;
   team: string;
@@ -169,7 +169,7 @@ export interface LineupPlayer {
 }
 
 /** A bench player, in his order. */
-export interface BenchPlayer {
+interface BenchPlayer {
   role: PersonRole;
   name: string;
   team: string;

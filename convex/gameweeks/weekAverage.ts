@@ -19,7 +19,7 @@ export interface AveragedWeek {
   captain: number;
 }
 
-export interface WeekAverages {
+interface WeekAverages {
   average: number;
   /** `Captains averaged 19`: each Captain's points after the Captain's multiplier. */
   captain: number;

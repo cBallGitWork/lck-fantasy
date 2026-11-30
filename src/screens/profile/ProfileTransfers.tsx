@@ -1,8 +1,8 @@
-import { money, GoLink, signed, Table, Time, type Column } from "../../parts";
+import { DOT, money, GoLink, signed, Table, TeamCode, Time, type Column, weekName } from "../../parts";
 import { cardGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { Transfer, TransferWeek } from "./fixtures";
-import { weekNo, WORDS } from "./words";
+import { WORDS } from "./words";
 
 /** A swap and its week, whose head sits above the week's first swap. */
 type SwapRow = { week: TransferWeek; swap: Transfer };
@@ -21,7 +21,9 @@ export function ProfileTransfers({ weeks }: { weeks: TransferWeek[] }) {
             ? {
                 head: (
                   <>
-                    <b>{weekNo(week.week)}</b> · <Time local={week.at.local} />
+                    <b>{weekName(week.week)}</b>
+                    {DOT}
+                    <Time local={week.at.local} />
                   </>
                 ),
                 aside: week.cost,
@@ -41,10 +43,7 @@ const SWAP_COLUMNS: Column<SwapRow>[] = [
     width: "colOut",
     cell: ({ swap }) => (
       <>
-        <GoLink go={cardGo(swap.out.id, swap.slot === "coach")}>{swap.out.name}</GoLink>{" "}
-        <small>
-          {swap.out.team} · {money(swap.out.priceM)}
-        </small>
+        <TeamCode team={swap.out.team} /> <GoLink go={cardGo(swap.out.id, swap.slot === "coach")}>{swap.out.name}</GoLink> <small>{money(swap.out.priceM)}</small>
       </>
     ),
   },
@@ -55,12 +54,11 @@ const SWAP_COLUMNS: Column<SwapRow>[] = [
     width: "colIn",
     cell: ({ swap }) => (
       <>
+        <TeamCode team={swap.in.team} />{" "}
         <GoLink className="profile__name" go={cardGo(swap.in.id, swap.slot === "coach")}>
           {swap.in.name}
         </GoLink>{" "}
-        <small>
-          {swap.in.team} · {money(swap.in.priceM)}
-        </small>
+        <small>{money(swap.in.priceM)}</small>
       </>
     ),
   },

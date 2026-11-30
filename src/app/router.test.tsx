@@ -1,7 +1,9 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
 import { pageTitle, PATHS, pathTo, PRODUCT, SCREEN_NAME, type Go, type ScreenKey } from "../paths";
-import { htmlAt } from "../testing/render";
+import { RIOT_NOTICE } from "../parts";
+import { WORDS as NOT_FOUND_WORDS } from "../screens/not-found/words";
+import { htmlAt, plain } from "../testing/render";
 
 // Each route, with its params, and the screen folder it renders. A screen's own content is
 // tested in its folder, so building a screen never touches this file.
@@ -63,4 +65,18 @@ test("a path takes its params, escaped", () => {
   expect(pathTo({ to: PATHS.series, params: { seriesId: "w3 sat" } })).toBe("/series/w3%20sat");
   expect(pathTo({ to: PATHS.stats })).toBe("/stats");
   expect(pathTo({ to: PATHS.help, hash: "prices" })).toBe("/help#prices");
+});
+
+test.each(["/nope", "/player", "/pick-team/extra"])("a wrong address, %s, keeps the frame: the top bar, Riot's notice and a way Home (spec/13, Shirts and crests: the notice is on every page)", async (path) => {
+  const out = await htmlAt(path);
+  expect(out).toContain('class="top-bar"');
+  expect(out).toContain('data-screen="not-found"');
+  expect(plain(out)).toContain(RIOT_NOTICE);
+  expect(out).toMatch(new RegExp(`<a [^>]*href="${PATHS.home}"[^>]*>${NOT_FOUND_WORDS.home}`));
+  expect(out.match(/<title>/g)).toHaveLength(1);
+  expect(out).toContain(`<title>${NOT_FOUND_WORDS.title} · ${PRODUCT}</title>`);
+});
+
+test("a real page whose address is escaped (`/series/w3%20sat`) is still that page, by its title", async () => {
+  expect(await htmlAt(pathTo({ to: PATHS.series, params: { seriesId: "w3 sat" } }))).toContain(`<title>${SCREEN_NAME.series} · ${PRODUCT}</title>`);
 });

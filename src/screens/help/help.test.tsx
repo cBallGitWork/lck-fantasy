@@ -1,17 +1,17 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { SPEC_TIER_CUTOFFS } from "../../../convex/leagues/fixtures";
-import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE } from "../../../convex/scoring/fixtures";
-import { BUFFS } from "../../fixtures/competition";
+import { SPEC_TIER_CUTOFFS } from "../../../convex/leagues/leagues.fixture";
+import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE } from "../../../convex/scoring/scoring.fixture";
+import { BUFFS } from "../../fixtures/week3";
 import { ACCOUNT_MENU } from "../../parts/frame/TopBar";
 import { MINUS, RIOT_NOTICE } from "../../parts";
 import { helpGo, PATHS, pathTo, PRICES_RULE, RULES_HASH } from "../../paths";
 import { expectInOrder, html, htmlAt, plain } from "../../testing/render";
 import { coachRows, playerRows, tierRows, type HelpData } from "./facts";
-import { GUIDE } from "./guide";
+import { GUIDE } from "./guide/words";
 import { HelpPage, viewOf } from "./HelpPage";
 import { HELP_DATA } from "./index";
-import { FIRST_RULE, RULES } from "./rules";
+import { FIRST_RULE, RULES } from "./rules/words";
 import { coachLine, playerLine } from "./words";
 
 const DATA: HelpData = { ...HELP_DATA, zone: "UTC" };

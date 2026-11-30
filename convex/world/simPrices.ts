@@ -9,13 +9,15 @@ import { oeSeriesGame } from "../feeds/oraclesElixir";
 import { scoreCoachGame, scorePlayerGame, total } from "../scoring/game";
 import { coachSeriesPoints, playerSeriesPoints } from "../scoring/series";
 import { playerGameStats, teamGameStats } from "../stats/gameStats";
-import { firstPrices, type FirstPriceInput } from "../squads/prices";
+import { firstPrices, type FirstPriceInput, type PriceLine } from "../squads/prices";
 import type { Role } from "../squads/squad";
 import { groupSeries } from "./series";
 import type { SeasonFile } from "./season";
 
 type Settings = SeasonFile["settings"];
 type PricedPick = SeasonFile["prices"][number]["picks"][number];
+/** A split's line and each team's strength, by code, from its first prices: weekly form is priced on them. */
+type SplitPriceLine = NonNullable<SeasonFile["priceLines"]>[number];
 
 /** A pick as the formula keys it: a player by his Oracle's Elixir id, a coach by his team's code. */
 const playerKey = (playerId: string) => `player:${playerId}`;
@@ -43,7 +45,7 @@ function codeOf(ids: SimIds, oeId: string): string {
 }
 
 /** `games` scored as series with the season's table. A game the file marks partial is left out. */
-export function seasonScores(games: readonly OeGame[], ids: SimIds, scoring: Settings["scoring"]): SeasonScores {
+function seasonScores(games: readonly OeGame[], ids: SimIds, scoring: Settings["scoring"]): SeasonScores {
   const points = new Map<string, number[]>();
   const record = new Map<string, { won: number; played: number }>();
   const add = <V>(map: Map<string, V>, key: string, fallback: V, change: (held: V) => V) => map.set(key, change(map.get(key) ?? fallback));
@@ -99,8 +101,14 @@ function splitPicks(games: readonly OeGame[], ids: SimIds) {
 /**
  * A split's first prices: the formula over `past` (each season's games, last season first) for
  * everyone who plays one of `splitGames`. A rookie, under the formula's series, takes the floor.
+ * Returns the price rows, and the split's line and team strengths.
  */
-export function splitPrices(splitGames: readonly OeGame[], past: readonly (readonly OeGame[])[], ids: SimIds, settings: Settings): PricedPick[] {
+export function splitPrices(
+  splitGames: readonly OeGame[],
+  past: readonly (readonly OeGame[])[],
+  ids: SimIds,
+  settings: Settings,
+): { picks: PricedPick[]; line: PriceLine; teamShares: SplitPriceLine["teamShares"] } {
   const seasons = past.map((games) => seasonScores(games, ids, settings.scoring));
   const picks = splitPicks(splitGames, ids);
   const inputs: FirstPriceInput[] = [...picks].map(([key, pick]) => ({
@@ -119,9 +127,14 @@ export function splitPrices(splitGames: readonly OeGame[], past: readonly (reado
       }),
     ]),
   );
-  const { prices } = firstPrices(inputs, teamShares, settings.prices);
-  return prices.map(({ key, won }) => {
-    const { role, code, handle } = picks.get(key)!;
-    return { team: code, role, ...(handle === undefined ? {} : { handle }), won: won ?? settings.prices.floor };
-  });
+  const { prices, line } = firstPrices(inputs, teamShares, settings.prices);
+  const shareOf = new Map(prices.map(({ key, teamShare }) => [picks.get(key)!.code, teamShare]));
+  return {
+    picks: prices.map(({ key, won }) => {
+      const { role, code, handle } = picks.get(key)!;
+      return { team: code, role, ...(handle === undefined ? {} : { handle }), won: won ?? settings.prices.floor };
+    }),
+    line,
+    teamShares: [...shareOf].map(([team, share]) => ({ team, share })).sort((a, b) => a.team.localeCompare(b.team)),
+  };
 }

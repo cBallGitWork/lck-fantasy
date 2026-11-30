@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { byPick, coach, doran, faker, fourFromT1, keria, lucid, oner, playedExcept, validSquad } from "../squads/fixtures";
+import { byPick, coach, doran, faker, fourFromT1, keria, lucid, oner, playedExcept, validSquad } from "../squads/squads.fixture";
 import type { Squad } from "../squads/squad";
 import { seriesLine, seriesYou, type SeriesManager } from "./seriesLine";
 

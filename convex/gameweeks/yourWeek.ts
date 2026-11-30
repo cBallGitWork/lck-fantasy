@@ -6,7 +6,7 @@ import { tierGaps, type TierCutoff, type TierGaps } from "../leagues/tiers";
 import type { TableRow } from "../leagues/tables";
 import type { ManagerLineup, Ownership } from "./starAndFlop";
 
-export interface YourWeekSettings {
+interface YourWeekSettings {
   /** How many Stars and how many Killers. */
   picks: number;
 }
@@ -20,7 +20,7 @@ export interface YourLineup extends ManagerLineup {
 }
 
 /** Where he stands on the whole Overall season table; null while Unranked. */
-export interface YourOverall {
+interface YourOverall {
   table: readonly TableRow[];
   entryId: string;
   cutoffs: readonly TierCutoff[];

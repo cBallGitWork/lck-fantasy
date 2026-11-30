@@ -19,9 +19,8 @@ type PricedPick = SeasonFile["prices"][number]["picks"][number];
 /** A split's line and each team's strength, by code, from its first prices: weekly form is priced on them. */
 type SplitPriceLine = NonNullable<SeasonFile["priceLines"]>[number];
 
-/** Picks are keyed as `pickKey` keys them: a player here by his Oracle's Elixir id, a coach by his team's code. */
-
-/** One season's scores: each pick's points in each series it played, and each team's series won and
+/** One season's scores: each pick's points in each series it played, keyed as `pickKey` keys them (a
+ *  player here by his Oracle's Elixir id, a coach by his team's code), and each team's series won and
  *  played, teams by code. */
 interface SeasonScores {
   points: Map<string, number[]>;

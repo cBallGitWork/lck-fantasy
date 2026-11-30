@@ -52,7 +52,8 @@ async function booked(t: Test, name: string) {
 }
 
 const liveGame = (t: Test) => t.query(api.stats.live.liveGame, { esportsGameId: GAME });
-const alerts = (t: Test) => t.query(internal.admin.alerts.alerts, {});
+/** The alerts stored, the newest first, as the admin's list shows them. */
+const alerts = (t: Test) => t.run((ctx) => ctx.db.query("alerts").order("desc").collect());
 
 describe("reading a live game", () => {
   test("pasting a game id starts reading its feed at once", async () => {

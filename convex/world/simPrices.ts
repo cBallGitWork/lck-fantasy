@@ -10,7 +10,7 @@ import { scoreCoachGame, scorePlayerGame, total } from "../scoring/game";
 import { coachSeriesPoints, playerSeriesPoints } from "../scoring/series";
 import { playerGameStats, teamGameStats } from "../stats/gameStats";
 import { firstPrices, type FirstPriceInput, type PriceLine } from "../squads/prices";
-import type { Role } from "../squads/squad";
+import { coachKey, playerKey, type Role } from "../squads/squad";
 import { groupSeries } from "./series";
 import type { SeasonFile } from "./season";
 
@@ -19,9 +19,7 @@ type PricedPick = SeasonFile["prices"][number]["picks"][number];
 /** A split's line and each team's strength, by code, from its first prices: weekly form is priced on them. */
 type SplitPriceLine = NonNullable<SeasonFile["priceLines"]>[number];
 
-/** A pick as the formula keys it: a player by his Oracle's Elixir id, a coach by his team's code. */
-const playerKey = (playerId: string) => `player:${playerId}`;
-const coachKey = (code: string) => `coach:${code}`;
+/** Picks are keyed as `pickKey` keys them: a player here by his Oracle's Elixir id, a coach by his team's code. */
 
 /** One season's scores: each pick's points in each series it played, and each team's series won and
  *  played, teams by code. */

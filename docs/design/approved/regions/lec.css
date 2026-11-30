@@ -1,0 +1,6 @@
+/* The LEC's ground and colours (Craig, 29 Nov 2026, from the LEC broadcast): near-black indigo, orange where you act,
+   teal on a panel's title band with dark words. Set on .lec; everything under it draws from these, as the LCK's
+   page draws from ../pick-team/look.css. */
+.lec { --bg: #0A0820; --paper: #14112E; --line: #2B2752; --fill: #1E1A42; --band: #050414; --text: #F2F1F8; --mid: #A7A4C8; --soft: #55508A;
+  --gold: #FF5A1F; --on-gold: #0A0820; --wordmark: #FF5A1F; --head-band: #2FE0B5; --on-head-band: #0A0820; --signal: #2FE0B5;
+  background: var(--bg); color: var(--text); }

@@ -25,6 +25,9 @@ scripts.
 > stats are written, with none of Riot's artwork. Hangul is set as design, in IBM Plex Sans KR,
 > beside IBM Plex Sans. One object carries each screen.
 
+The LEC's ground is near-black indigo, with orange where you act and teal on a panel's title band, its
+words dark (Craig, 29 Nov 2026, from the LEC's broadcast; [approved/regions/](approved/regions/README.md)).
+
 ## Frame
 
 - Drawn 1440 wide. Top bar, then the page: 32px each side, 24px above, 48px below.
@@ -102,6 +105,10 @@ map and the tile keep their earlier values until their own pictures are redrawn.
   FPL and UCL Fantasy; `approved/transfers/`): green (`--add`) fills the bank chip and `+` and edges
   the bought player; red (`--rise`) fills the cost chip, the bank chip below zero and `×`.
 - Never colour alone: a rise also has ▲, a fall ▼, live a dot and the word.
+- In the LEC the same tokens take the LEC's values (Craig, 29 Nov 2026; `approved/regions/lec.css`): `--bg` #0A0820,
+  `--paper` #14112E, `--line` #2B2752, `--fill` #1E1A42, `--band` #050414, `--text` #F2F1F8, `--mid` #A7A4C8,
+  `--soft` #55508A, `--ink` #FF5A1F (orange, with `--on-ink` #0A0820), `--head-band` #2FE0B5 with dark words
+  (#0A0820) and `--signal` #2FE0B5. A token not listed keeps the LCK's value.
 
 ## Parts
 
@@ -114,10 +121,19 @@ Each part is drawn one way on every screen.
 - **View toggle:** butted keys on `--fill`, the chosen one on `--paper`: `Rift view | Card view`.
 - **Tabs** (a page's or a card's sections): words in a row, the chosen one `--text` with a 2px
   `--text` underline (Craig, 16 Nov 2026).
-- **Top bar**, on `--band`, the same on every screen: `Flol`, Home, Pick Team, Transfers, Points, Leagues, Stats,
-  LCK, `● Live` (its dot always shown); at the right `presented by [Sponsor]` and the account menu
-  `Baron Steal FC ▾`, or `Log in ›` for a visitor, whose bar shows only Stats and LCK (Craig,
-  16 Nov 2026).
+- **Top bar**, on `--band`, the same on every screen: `Flol`, the region switcher, Home, Pick Team, Transfers, Points, Leagues, Stats,
+  Schedule, `● Live` (its dot always shown); at the right `presented by [Sponsor]` and the account menu
+  `Baron Steal FC ▾`, or `Log in ›` for a visitor, whose bar shows only Stats and Schedule (Craig,
+  16 Nov 2026). `Schedule` is the league's own page in both regions (Craig, 29 Nov 2026; was `LCK`).
+- **Region switcher** (Craig, 29 Nov 2026; `approved/regions/`): two keys after the wordmark, `LCK` and `LEC`, each its
+  region's badge at 20px and its name, on `--fill`. The region you are in is boxed and underlined in `--text`. A
+  visitor sees it. A manager with no team in a region sees the short bar there, Stats and Schedule, and their own
+  name in place of a team name.
+- **Region badge** (Craig, 30 Nov 2026; `approved/regions/badges.js`): Flol's own, never Riot's or OGN's artwork. The
+  LCK's is a white star with a magpie cut into it over `LCK` and `FLOL · KOREA`; the LEC's a black shield with a
+  white rim, `EUROPE`, `LEC`, a crimson `FANTASY` ribbon and `FLOL`. Lettering shows above 120px only; at 24px and
+  under the star is plain. On the chooser at 176px and in the switcher's keys at 20px, never beside a page's title.
+  Its white, black and crimson are the badge's own and the same in both regions.
 - **A link** ends with `›`, in `--text` (Craig, 16 Nov 2026), and names where it goes: `Full stats ›`. Not underlined, save
   a link inside a sentence. A link leaving Flol ends with `↗`.
 - **Deadline**, one way everywhere: `Deadline Wed 7:45am` and the countdown `9h 45m`, a figure in `--mid` with no box round it (Craig, 19 Nov 2026). On Home alone the countdown is the page's one key figure, 44 in `--text` with its units 20 in `--mid`, the time under it in `--mid` (Craig, 27 Nov 2026: it needs to pop; `approved/home/`).

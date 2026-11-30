@@ -88,6 +88,14 @@ export function oeSeriesGame(game: OeGame): OeGame & SeriesGame {
   return { ...game, teamIds: [blue.teamId, red.teamId], winnerId: (blue.won ? blue : red).teamId };
 }
 
+/** A game's blue and red sides, in that order; a game without both is said so. */
+export function sides(game: OeGame): [blue: OeTeamGame, red: OeTeamGame] {
+  const blue = game.teams.find((t) => t.side === "blue");
+  const red = game.teams.find((t) => t.side === "red");
+  if (blue === undefined || red === undefined) throw new Error(`Game ${game.gameId} hasn't a blue and a red side.`);
+  return [blue, red];
+}
+
 /** One game from its rows, ten players' and two teams', as the file or a stored copy holds them. */
 export function oeGame(gameId: string, rows: readonly OeRow[]): OeGame {
   const teamRows = rows.filter((row) => row.position === OE_TEAM_POSITION);

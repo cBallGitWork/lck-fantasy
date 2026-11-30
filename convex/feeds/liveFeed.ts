@@ -1,7 +1,7 @@
 // Riot's unofficial live feed (spec/11, Live): its 10-second windows folded into one running
 // reading per game. Points from it are provisional; solo kills and steals come only when final.
 // The feed's shape: docs/research/live-data-sources.md, section 3.
-import type { PlayerGameStats, TeamGameStats } from "../scoring/game";
+import { coachGameStats, type PlayerGameStats, type TeamGameStats } from "../scoring/game";
 import { v, type Infer } from "convex/values";
 import { PLAYER_ROLES, type PlayerRole } from "../squads/squad";
 import { literals } from "../world/seasonSettings";
@@ -232,10 +232,6 @@ export function liveTeamStats(reading: LiveReading, teamId: string): TeamGameSta
   const ours = reading.teams.find((t) => t.teamId === teamId);
   const theirs = reading.teams.find((t) => t.teamId !== teamId);
   if (ours === undefined || theirs === undefined) throw new Error(`Team ${teamId} isn't in live game ${reading.gameId}.`);
-  return {
-    won: false,
-    lengthSeconds: reading.startedAt === null ? 0 : Math.round((reading.lastFrameAt - reading.startedAt) / 1000),
-    firstTower: ours.firstTower, drakes: ours.drakes, barons: ours.barons, elders: ours.elders,
-    opponent: { drakes: theirs.drakes, barons: theirs.barons, elders: theirs.elders },
-  };
+  const lengthSeconds = reading.startedAt === null ? 0 : Math.round((reading.lastFrameAt - reading.startedAt) / 1000);
+  return coachGameStats({ ...ours, won: false }, theirs, lengthSeconds);
 }

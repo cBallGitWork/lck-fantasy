@@ -87,6 +87,16 @@ export interface TeamGameStats extends TeamObjectives {
   opponent: TeamObjectives;
 }
 
+/** A team's lines in a game for its coach, the other side's objectives beside them (spec/05, The coach). */
+export function coachGameStats(
+  ours: TeamObjectives & { won: boolean; firstTower: boolean },
+  theirs: TeamObjectives,
+  lengthSeconds: number,
+): TeamGameStats {
+  const { won, firstTower, drakes, barons, elders } = ours;
+  return { won, lengthSeconds, firstTower, drakes, barons, elders, opponent: { drakes: theirs.drakes, barons: theirs.barons, elders: theirs.elders } };
+}
+
 export interface CoachTable {
   firstTower: FlatLine;
   /** "Most" is more than the opponent; a tie scores nobody (spec/05, The coach). */

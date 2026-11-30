@@ -8,7 +8,7 @@ import { rawRow } from "../schema";
 import { groupSeries, pairKey } from "../world/series";
 import { playerGameStats, seriesSettledStats } from "../stats/gameStats";
 import { v5Extras } from "./leaguepedia";
-import { oeGame, oeGames, oeSeriesGame, type OeGame, type OeTeamGame } from "./oraclesElixir";
+import { oeGame, oeGames, oeSeriesGame, sides, type OeGame, type OeTeamGame } from "./oraclesElixir";
 
 /** Oracle's Elixir's rows for one league (the file's `league`, such as "LCK"). Returns the games
  *  stored and those out of sequence, which wait unplaced for an admin. */
@@ -38,8 +38,9 @@ export const loadLeaguepedia = internalMutation({
 
 async function storeGame(ctx: MutationCtx, game: OeGame): Promise<string> {
   oeSeriesGame(game); // throws on a game with no single winner
-  const blue = await teamLine(ctx, side(game, "blue"));
-  const red = await teamLine(ctx, side(game, "red"));
+  const [blueSide, redSide] = sides(game);
+  const blue = await teamLine(ctx, blueSide);
+  const red = await teamLine(ctx, redSide);
   const fields = {
     oeId: game.gameId,
     pair: pairKey([blue.team, red.team]),
@@ -61,7 +62,7 @@ async function storeGame(ctx: MutationCtx, game: OeGame): Promise<string> {
       for (const row of old) await ctx.db.delete(row._id);
     }
   }
-  const teams = new Map([[side(game, "blue").teamId, blue.team], [side(game, "red").teamId, red.team]]);
+  const teams = new Map([[blueSide.teamId, blue.team], [redSide.teamId, red.team]]);
   for (const p of game.players) {
     const player = await upsert(ctx, "players", p.playerId, { handle: p.playerName, oeId: p.playerId });
     await ctx.db.insert("gameLineups", { game: gameId, player, team: teams.get(p.teamId)!, role: p.role, champion: p.champion });
@@ -80,12 +81,6 @@ async function storeGame(ctx: MutationCtx, game: OeGame): Promise<string> {
   }
   if (existing?.matchData !== undefined) await joinMatchData(ctx, (await ctx.db.get(gameId))!, existing.matchData);
   return fields.pair;
-}
-
-function side(game: OeGame, name: OeTeamGame["side"]): OeTeamGame {
-  const team = game.teams.find((t) => t.side === name);
-  if (team === undefined) throw new Error(`Game ${game.gameId} has no ${name} side.`);
-  return team;
 }
 
 async function teamLine(ctx: MutationCtx, team: OeTeamGame) {

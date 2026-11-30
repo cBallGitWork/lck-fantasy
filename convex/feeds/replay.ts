@@ -8,7 +8,7 @@ import { findSeason } from "../world/season";
 import { liveRow, startWatching } from "./live";
 import { ELDER, FEED_ROLES, FINISHED, FRAME_GAP_MS, type FeedFrame, type FeedTeam, type LiveWindow } from "./liveFeed";
 import { gameByOeId, storedOeGame } from "./load";
-import { num, type OeGame, type OePlayerGame, type OeTeamGame } from "./oraclesElixir";
+import { num, sides, type OeGame, type OePlayerGame, type OeTeamGame } from "./oraclesElixir";
 
 /** LoL's own: every player starts a game with 500 gold, so the first frame has gold and starts the clock. */
 const STARTING_GOLD = 500;
@@ -163,13 +163,6 @@ export function nextReplayWindow(window: LiveWindow, after: number, reads: numbe
   const span = times.at(-1)! - first;
   const upTo = first + Math.ceil(((next - first) * reads) / span) * (span / reads);
   return { ...window, frames: window.frames.filter((_, i) => times[i]! > after && times[i]! <= upTo) };
-}
-
-function sides(game: OeGame): [OeTeamGame, OeTeamGame] {
-  const blue = game.teams.find((t) => t.side === "blue");
-  const red = game.teams.find((t) => t.side === "red");
-  if (blue === undefined || red === undefined) throw new Error(`Game ${game.gameId} hasn't a blue and a red side.`);
-  return [blue, red];
 }
 
 /** A player's total gold at the mark, so his lead over his lane opponent is the file's. */

@@ -3,10 +3,10 @@ import { describe, expect, test } from "vitest";
 import { HIT_POINTS, SAMPLE_MANAGER } from "../../fixtures/week3";
 import { expectInOrder, html, text } from "../../testing/render";
 import { PROFILE, type ProfileData } from "./fixtures";
-import { nextFollow, Profile, type ProfileTab } from ".";
+import { nextFollow, ProfilePage, type ProfileTab } from "./ProfilePage";
 
 const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
-  <Profile data={data} account={SAMPLE_MANAGER.teamName} initialTab={tab} initialWeek={week} />
+  <ProfilePage data={data} account={SAMPLE_MANAGER.teamName} initialTab={tab} initialWeek={week} />
 );
 
 // Her tier by her name, from the tier function: 21,804th of the shared Overall's 712,480 is the top

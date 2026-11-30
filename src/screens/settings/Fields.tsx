@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { TEAMS, type TeamCode } from "../../fixtures/week3";
 import { GoLink } from "../../parts";
 import { PATHS } from "../../paths";
-import { capName, counter } from "./settings";
+import { capName, counter } from "./rules";
 import { WORDS } from "./words";
 
 // Settings' form pieces.

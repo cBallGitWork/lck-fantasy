@@ -5,7 +5,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { pickOfPrice, pricedPickOf } from "../world/season";
 import type { Armband } from "./carry";
-import { pickKey, type Squad, type SquadSettings } from "./squad";
+import { pickKey, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
 import { freeTransfersFor, settleTransfers, type ConfirmedTransfer, type TransferGameweek } from "./transfers";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -18,7 +18,7 @@ export interface StoredWeek {
 }
 
 /** An entry's week as it stands for `gameweek`: its picks from the latest gameweek up to it, so a
- *  squad nobody changed carries over each deadline as it stood. The Captain is the first captain row
+ *  squad nobody changed carries over each deadline as it stood; starters in slot order. The Captain is the first captain row
  *  stored, the second Captain the next. Null before its first gameweek: no squad yet. */
 export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<StoredWeek | null> {
   const latest = await ctx.db
@@ -32,7 +32,7 @@ export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: 
     .withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", latest.gameweek))
     .collect();
   const squad: Squad = {
-    starters: picks.flatMap(({ slot, ...row }) => (slot === "bench" ? [] : [{ slot, pick: pickOfPrice(row) }])),
+    starters: STARTER_SLOTS.flatMap((slot) => picks.filter((row) => row.slot === slot).map((row) => ({ slot, pick: pickOfPrice(row) }))),
     bench: picks.filter((row) => row.slot === "bench").sort((a, b) => a.benchOrder! - b.benchOrder!).map(pickOfPrice),
   };
   const [captain, secondCaptain] = picks.filter((row) => row.captain).map((row) => pickOfPrice(row).id);

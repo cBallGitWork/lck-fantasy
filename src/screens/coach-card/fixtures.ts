@@ -126,8 +126,7 @@ export const FROM_POINTS: CoachCardData = {
     formRank: rankAmong(HEAD.name, (p) => p.points),
     ownedPct: statsOf(HEAD.name).ownedPct,
     ownedRank: rankAmong(HEAD.name, (p) => p.ownedPct),
-    transfersIn: 310,
-    transfersOut: 95,
+    transfers: { in: 310, out: 95 },
   },
   season: {
     points: statsOf(HEAD.name).points,

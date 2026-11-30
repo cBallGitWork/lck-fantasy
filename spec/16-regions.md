@@ -50,6 +50,11 @@ leagues and tables, on the same rules and the same pages.
 - A manager starts their second region from the region switcher in the header: they pick a squad
   (with Auto-fill), press Save, and a short sheet asks only for a team name and a favourite team.
   Sign-in, country and the 16-or-over tick are already on the account. They join late as in FPL.
+- The sheet is the first sign-up sheet's on the region's colours: team name, favourite team (no
+  default) and `Both lock at your first deadline`. A late joiner's favourite team can change until
+  their first gameweek starts, as in FPL (Craig, 30 Nov 2026).
+- On Save team, one cheer with no hangul: `Baron Steal EU is in. FIGHTING!` (the team's own name),
+  then the region's Pick Team with the saved team (Craig, 30 Nov 2026).
 - Each region has its own address: flol.gg/lck and flol.gg/lec. A shared link opens its own
   region.
 - Bare flol.gg asks a new visitor to pick LCK or LEC. A signed-in manager skips it and lands on the
@@ -63,6 +68,8 @@ leagues and tables, on the same rules and the same pages.
   `LCK`).
 - Signed in with no team in a region, a manager sees a short bar there, Stats and Schedule, and
   their own name in place of a team name, until the team is saved (Craig, 29 Nov 2026).
+- Times read the same in every league, as the LCK's (`Sat 4:45pm`): one format, never one per
+  region (Craig, 30 Nov 2026).
 - The picture is `docs/design/approved/regions/` (Craig, 30 Nov 2026).
 
 ## Badges and colours

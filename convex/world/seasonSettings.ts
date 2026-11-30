@@ -1,5 +1,6 @@
 // A season's settings and its stages' (docs/data-model.md): every value Craig may tune, as data.
 import { v } from "convex/values";
+import { TIER_NAMES } from "../leagues/tiers";
 import { BUFF_EFFECTS } from "../squads/buffs";
 import { PLAYER_ROLES, STARTER_SLOTS } from "../squads/squad";
 import { literals } from "../helpers";
@@ -69,6 +70,15 @@ export const seasonSettings = v.object({
   /** Whether Overall splits into Legend and Rise in the season's second split: the LCK's does, the
    *  LEC's doesn't (spec/08; spec/16). Missing, as on a season stored before it, splits. */
   overallSplits: v.optional(v.boolean()),
+  /** convex/leagues/tiers.ts's TierCutoff lines, best first: Overall's tier cut-offs (spec/08,
+   *  Overall tiers). Required, as `live` is. */
+  tierCutoffs: v.array(
+    v.object({
+      tier: literals(TIER_NAMES),
+      division: v.union(v.literal(1), v.literal(2), v.literal(3), v.literal(4), v.null()),
+      topPercent: v.number(),
+    }),
+  ),
   /** Live points (spec/11, Live): how often each live game's feed is read, and how long with no new
    *  reading counts as down. Required, unlike `signUpOpen`: no deployment has stored a season yet,
    *  and loading data/lck rewrites settings. */

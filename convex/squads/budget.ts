@@ -1,5 +1,5 @@
 // Money (spec/02-prices-and-budget.md). Amounts are whole won, so no sum ever rounds; screens show
-// them in m (src/parts/text/money.ts). The budget and every price are data per competition.
+// them in m (shared/money.ts). The budget and every price are data per competition.
 import { sum } from "../../shared/sum";
 import { allPicks, pickKey, type Pick, type Squad } from "./squad";
 

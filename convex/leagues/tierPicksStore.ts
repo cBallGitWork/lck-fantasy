@@ -1,6 +1,6 @@
 // Overall's Captains and buffs by tier stored (spec/08, The Leagues page): counted once at a
 // gameweek's deadline, with the tier each manager held then, and read as its ten rows. The tier
-// cut-offs are the competition's data, passed in, as the rules take them.
+// cut-offs are the season's settings (`tierCutoffs`).
 import { v } from "convex/values";
 import type { Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type QueryCtx } from "../_generated/server";
@@ -8,18 +8,11 @@ import { now } from "../admin/clock";
 import { captainsOf as captainIds } from "../squads/carry";
 import type { Pick } from "../squads/squad";
 import { playedBuff, storedWeek } from "../squads/storedWeek";
-import { literals } from "../helpers";
 import { pricedPickOf, pricesFor } from "../world/season";
 import { gameweekOf } from "./store";
 import { picksShown } from "./tables";
 import { TIER_PICKS_FROM_GAMEWEEK, tierPicks, type DeadlinePicks } from "./tierPicks";
-import { overallTier, TIER_NAMES } from "./tiers";
-
-const tierCutoff = v.object({
-  tier: literals(TIER_NAMES),
-  division: v.union(v.literal(1), v.literal(2), v.literal(3), v.literal(4), v.null()),
-  topPercent: v.number(),
-});
+import { overallTier } from "./tiers";
 
 /** At a gameweek's deadline: each entry's tier from its Overall season rank (null while Unranked),
  *  stored as it stands, then the ten rows counted from every entry's Captains and buff. Once a
@@ -29,9 +22,8 @@ export const countTierPicks = internalMutation({
     season: v.id("seasons"),
     gameweek: v.number(),
     ranks: v.array(v.object({ entry: v.id("entries"), rank: v.union(v.number(), v.null()) })),
-    cutoffs: v.array(tierCutoff),
   },
-  handler: async (ctx, { season, gameweek, ranks, cutoffs }) => {
+  handler: async (ctx, { season, gameweek, ranks }) => {
     const { deadline } = await gameweekOf(ctx, season, gameweek);
     if (!picksShown(deadline, await now(ctx))) throw new Error(`Gameweek ${gameweek}'s deadline hasn't passed: its picks can still change.`);
     if ((await countOf(ctx, season, gameweek)) !== null) throw new Error(`Gameweek ${gameweek}'s Captains and buffs are already counted.`);
@@ -42,7 +34,7 @@ export const countTierPicks = internalMutation({
     const managers: DeadlinePicks[] = [];
     for (const { entry, rank } of ranks) {
       if ((await ctx.db.get(entry))?.season !== season) throw new Error(`Entry ${entry} isn't in season ${season}.`);
-      const { tier } = overallTier(rank, ranked, cutoffs);
+      const { tier } = overallTier(rank, ranked, settings.tierCutoffs);
       await ctx.db.insert("deadlineTiers", { season, gameweek, entry, tier });
       const buff = await playedBuff(ctx, entry, gameweek, settings.buffs);
       managers.push({ tier, captains: await captainsOf(ctx, entry, gameweek), buff: buff?.name ?? null });

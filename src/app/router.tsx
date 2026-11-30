@@ -1,9 +1,9 @@
-import { createRootRoute, createRoute, createRouter, Outlet, useRouterState, type RouterHistory } from "@tanstack/react-router";
+import { createRootRoute, createRoute, createRouter, Outlet, rootRouteId, useRouterState, type RouterHistory } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { DEV_STATES_PATH } from "./devStates";
 import { DevStatesPage } from "./DevStatesPage";
 import { AppFrame } from "../parts";
-import { BARE_COMPARE, PATHS, type ScreenKey } from "../paths";
+import { BARE_COMPARE, pageTitle, PATHS, type ScreenKey } from "../paths";
 import { AdminScreen } from "../screens/admin";
 import { CoachCardScreen } from "../screens/coach-card";
 import { CompareScreen, toStatsWithNoPlayer } from "../screens/compare";
@@ -14,6 +14,7 @@ import { PrivacyScreen, TermsScreen } from "../screens/legal";
 import { LckHubScreen } from "../screens/lck-hub";
 import { LeaguesScreen } from "../screens/leagues";
 import { LiveScreen } from "../screens/live";
+import { NOT_FOUND_TITLE, NotFoundScreen } from "../screens/not-found";
 import { PerfectGameScreen } from "../screens/perfect-game";
 import { PickTeamScreen } from "../screens/pick-team";
 import { FrontDoorScreen } from "../screens/pick-team-signed-out";
@@ -31,15 +32,16 @@ import { ThemeStyle } from "../theme";
 function Root() {
   const routeId = useRouterState({ select: (s) => s.matches.at(-1)?.routeId });
   const path = useRouterState({ select: (s) => s.location.pathname });
+  // Only the root matched: no route takes the address, so the Outlet holds NotFoundScreen.
   return (
-    <AppFrame routeId={routeId} path={path}>
+    <AppFrame title={routeId === rootRouteId ? NOT_FOUND_TITLE : pageTitle(routeId)} path={path}>
       <ThemeStyle />
       <Outlet />
     </AppFrame>
   );
 }
 
-const rootRoute = createRootRoute({ component: Root });
+const rootRoute = createRootRoute({ component: Root, notFoundComponent: NotFoundScreen });
 
 const screen = <P extends (typeof PATHS)[ScreenKey]>(path: P, component: () => ReactElement) =>
   createRoute({ getParentRoute: () => rootRoute, path, component });

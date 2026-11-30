@@ -5,7 +5,6 @@ import { CONFIRMS, PICTURE_PLAN, PLAYERS, RULES, SQUAD, TRANSFERS_PICTURE } from
 import { arrange, byRole, lineupIds } from "./lineup";
 import {
   add,
-  ALL,
   bankNow,
   confirmTransfers,
   EMPTY_PLAN,
@@ -14,6 +13,8 @@ import {
   freeUsed,
   hitOf,
   listRows,
+  newestFirst,
+  NO_FILTERS,
   pendingHit,
   remove,
   restore,
@@ -29,9 +30,8 @@ import { groupAt } from "./spots";
 import { formatWon, WON_PER_M } from "../../parts";
 import type { SquadSlot } from "../../rift";
 
-const UNFILTERED: ListFilters = { role: ALL, search: "", team: ALL, sort: "points" };
 const named = (name: string) => PLAYERS.find((p) => p.name === name)!;
-const names = (plan: Plan, filters: Partial<ListFilters> = {}) => listRows(SQUAD, plan, PLAYERS, { ...UNFILTERED, ...filters }).map((p) => p.name);
+const names = (plan: Plan, filters: Partial<ListFilters> = {}) => listRows(SQUAD, plan, PLAYERS, { ...NO_FILTERS, ...filters }).map((p) => p.name);
 /** Removes each slot in turn, from no changes. */
 const removed = (...slots: SquadSlot[]) => slots.reduce((plan, slot) => remove(SQUAD, plan, slot).plan, EMPTY_PLAN);
 /** Adds each player in turn. */
@@ -85,8 +85,9 @@ describe("several transfers in one go", () => {
 
   test("a buy that would leave a role empty is refused, with why", () => {
     const plan = removed("bot");
-    expect(add(SQUAD, plan, named("Clozer"), RULES)).toEqual({ plan, toast: "You'd have no Bot" });
-    expect(add(SQUAD, plan, named("Hype"), RULES).toast).toBe("Hype added");
+    expect(add(SQUAD, plan, named("Clozer"), RULES)).toEqual({ plan, toast: "You'd have no Bot", refused: true });
+    const made = add(SQUAD, plan, named("Hype"), RULES);
+    expect([made.toast, made.refused]).toEqual(["Hype added", undefined]);
   });
 
   test("with two of a squad's only roles out, one buy of another role is refused, the second open slot can't fill both", () => {
@@ -95,12 +96,12 @@ describe("several transfers in one go", () => {
   });
 
   test("a third from one team is refused, with the cap and the team", () => {
-    expect(add(SQUAD, removed("top"), named("Chovy"), RULES).toast).toBe("Max 2 from GEN");
+    expect(add(SQUAD, removed("top"), named("Chovy"), RULES)).toMatchObject({ toast: "Max 2 from GEN", refused: true });
   });
 
   test("with no open slot he fits, the + says to sell a player first (spec/12, Before anyone is sold)", () => {
-    expect(add(SQUAD, EMPTY_PLAN, named("DuDu"), RULES)).toEqual({ plan: EMPTY_PLAN, toast: "Sell a player first" });
-    expect(add(SQUAD, removed("top"), named("Ryu"), RULES).toast).toBe("One coach only. Sell your coach first");
+    expect(add(SQUAD, EMPTY_PLAN, named("DuDu"), RULES)).toEqual({ plan: EMPTY_PLAN, toast: "Sell a player first", refused: true });
+    expect(add(SQUAD, removed("top"), named("Ryu"), RULES)).toMatchObject({ toast: "One coach only. Sell your coach first", refused: true });
   });
 
   test("over the budget is allowed while choosing and stops the confirm, the bank below zero", () => {
@@ -123,6 +124,11 @@ describe("the head's figures", () => {
     expect(freeLeft(RULES, 1)).toBe(0);
     expect(freeUsed(RULES, 1)).toBe(0);
     expect(formatWon(bankNow(SQUAD, PICTURE_PLAN, RULES.bank))).toBe("₩5.5m");
+  });
+
+  test("confirms list newest first by when each was made, whatever order they came in", () => {
+    const [tue, mon] = CONFIRMS;
+    expect(newestFirst([mon!, tue!]).map((c) => c.local)).toEqual(["Tue 9:10pm", "Mon 6:02pm"]);
   });
 
   test("the week's free transfers, Home's figure, are spent by the confirms: two free, then one at the hit", () => {

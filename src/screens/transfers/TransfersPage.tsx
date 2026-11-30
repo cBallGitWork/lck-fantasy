@@ -7,7 +7,6 @@ import { Confirmed } from "./Confirmed";
 import { byRole, lineupIds, type SlotHolder } from "./lineup";
 import {
   add,
-  ALL,
   bankNow,
   EMPTY_PLAN,
   freeLeft,
@@ -15,6 +14,7 @@ import {
   hitOf,
   inSlot,
   moves,
+  NO_FILTERS,
   outOf,
   pendingHit,
   remove,
@@ -27,6 +27,7 @@ import {
   type Fixture,
   type ListFilters,
   type ListPlayer,
+  type Note,
   type Plan,
   type SquadPlayer,
   type Step,
@@ -56,7 +57,7 @@ export interface TransfersPageProps {
   squad: SquadPlayer[];
   players: ListPlayer[];
   rules: TransferRules;
-  /** This week's confirms, newest first. */
+  /** This week's confirms, in any order: Confirmed lists them newest first. */
   confirms: Confirm[];
   /** Each team's opponents this week. */
   fixtures: Record<string, Fixture[]>;
@@ -93,9 +94,9 @@ export function TransfersPage(props: TransfersPageProps) {
   const [plan, setPlan] = useState<Plan>(props.initialPlan ?? EMPTY_PLAN);
   const [view, setView] = useState<View>(props.view ?? RIFT_VIEW);
   const [reviewing, setReviewing] = useState(props.reviewing ?? false);
-  const [note, setNote] = useState<string | null>(null);
+  const [note, setNote] = useState<Note | null>(null);
   const [shown, setShown] = useState<string | null>(() => firstShown(squad, plan));
-  const [filters, setFilters] = useState<ListFilters>({ role: roleFilterFor(squad, plan), search: "", team: ALL, sort: "points" });
+  const [filters, setFilters] = useState<ListFilters>({ ...NO_FILTERS, role: roleFilterFor(squad, plan) });
 
   const made = transfersMade(squad, plan);
   const hit = pendingHit(rules, made);
@@ -122,17 +123,17 @@ export function TransfersPage(props: TransfersPageProps) {
   const sell = (slot: SquadSlot) => {
     const step = remove(squad, plan, slot);
     take(step, (inSlot(squad, plan, slot) ?? outOf(squad, slot)).id);
-    setNote(step.toast);
+    setNote(step);
   };
   const putBack = (slot: SquadSlot) => {
     const step = restore(squad, plan, slot);
     take(step, outOf(squad, slot).id);
-    setNote(step.toast);
+    setNote(step);
   };
   const buy = (p: ListPlayer) => {
     const step = add(squad, plan, p, rules);
     take(step, p.id);
-    setNote(step.toast);
+    setNote(step);
   };
   /** An empty slot's `+`: the list fills it, on its sold player's role. */
   const fill = (slot: SquadSlot) => {

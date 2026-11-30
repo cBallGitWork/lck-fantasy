@@ -151,6 +151,57 @@ describe("logging in (spec/09, Signing in again)", () => {
   });
 });
 
+describe("the short sheet starts a second region (spec/16, One account, two regions)", () => {
+  const LEC = { competition: "LEC", year: 2027 };
+  /** An LCK manager, GB, and a made-up LEC season beside the LCK's, with G2 among its teams. */
+  async function twoRegions() {
+    const { t, save } = await world();
+    const data = season();
+    await t.mutation(internal.world.season.loadSeason, { data: { ...data, competition: { ...data.competition, name: LEC.competition } } });
+    const g2 = await t.run((ctx) => ctx.db.insert("teams", { name: "G2", oeId: "oe-g2" }));
+    const saveLec = (fields: Partial<{ teamName: string; account: string }> = {}) =>
+      t.mutation(store.saveSecondTeam, { ...LEC, account: ACCOUNT, squad: SQUAD, teamName: "Caps Lock", favouriteTeam: g2, ...fields });
+    return { t, save, g2, saveLec };
+  }
+
+  test("a team name and a favourite team make the LEC entry; the account's country and Terms stay as they are", async () => {
+    const { t, save, g2, saveLec } = await twoRegions();
+    await save();
+    const { entry } = await saveLec();
+    const { managers, entries } = await stored(t);
+    expect(managers).toMatchObject([{ account: ACCOUNT, country: "GB", agreed: { version: "2026-11-18" } }]);
+    expect(entries).toHaveLength(2);
+    expect(entries[1]).toMatchObject({ _id: entry, manager: managers[0]!._id, teamName: "Caps Lock", favouriteTeam: g2, firstGameweek: 2 });
+    expect(await t.query(store.hasTeam, { ...LEC, account: ACCOUNT })).toBe(true);
+  });
+
+  test("the LEC team is in the LEC's Overall, the account's country's league and its favourite team's (spec/16)", async () => {
+    const { t, save, g2, saveLec } = await twoRegions();
+    await save();
+    const { entry } = await saveLec();
+    const { season } = (await t.run((ctx) => ctx.db.get(entry)))!;
+    expect(await t.query(internal.leagues.store.leaguesOf, { entry })).toMatchObject([
+      { kind: "overall", season },
+      { kind: "country", season, country: "GB" },
+      { kind: "team", season, team: g2 },
+    ]);
+  });
+
+  test("an account that has never signed up is refused, and nothing is stored", async () => {
+    const { t, saveLec } = await twoRegions();
+    expect(await refusal(saveLec())).toEqual({ rule: "noManager" });
+    expect(await stored(t)).toEqual({ managers: [], entries: [], picks: [] });
+  });
+
+  test("a second LEC team, or a blank name, is refused as Save team refuses it", async () => {
+    const { save, saveLec } = await twoRegions();
+    await save();
+    expect(await refusal(saveLec({ teamName: " " }))).toEqual({ rule: "signUp", problems: [{ rule: "missing", field: "teamName" }] });
+    await saveLec();
+    expect(await refusal(saveLec({ teamName: "Again" }))).toEqual({ rule: "hasTeam" });
+  });
+});
+
 describe("a closed test signs up only those Craig invites (spec/10, The road to launch, step 2)", () => {
   const invites = internal.signIn.invites;
   /** The season, run as a closed test, under `competition`'s name. */

@@ -3,8 +3,12 @@
 .transfers__players {
   padding-bottom: 0;
 }
-/* What the last + did, where it was pressed. */
+/* What the last step did, where it was pressed; it sticks under the page's top while the list
+   scrolls, so a buy refused far down the list still says why. */
 .transfers__note {
+  position: sticky;
+  top: var(--s-4);
+  z-index: 1;
   margin-bottom: var(--s-2);
   padding: var(--s-1) var(--s-2);
   background: var(--fill);
@@ -41,11 +45,17 @@
   padding: var(--s-3) 0;
   font-size: var(--size-small);
 }
+/* The search field: --text words on --paper, its placeholder --mid (plate, Colour), as Stats' Find. */
 .transfers__search {
   flex: 1;
   min-width: 0;
+  padding: 0 var(--s-2);
   font: inherit;
   color: var(--text);
+  background: var(--paper);
+}
+.transfers__search::placeholder {
+  color: var(--mid);
 }
 .transfers__tool {
   padding: var(--s-1) var(--s-2);

@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { cx, formatWon, oneDecimal, TeamBar } from "../../parts";
 import { ROLE_NAME, Shirt, type PersonRole } from "../../rift";
+import { firstClick } from "./firstClick";
 import type { SlotHolder } from "./lineup";
 import { weekAgainst, type Fixture } from "./plan";
 import { keyFor, weekHead, WORDS } from "./words";
@@ -82,7 +83,7 @@ export function SquadList({
                       type="button"
                       className={holder.empty ? "transfers__back-key" : "transfers__sell"}
                       aria-label={keyFor(holder.empty ? WORDS.restore : WORDS.sell, p.name)}
-                      onClick={() => onTap(holder)}
+                      onClick={firstClick(() => onTap(holder))}
                     >
                       {holder.empty ? "↺" : "×"}
                     </button>

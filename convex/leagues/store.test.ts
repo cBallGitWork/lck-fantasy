@@ -1,5 +1,6 @@
+import { refusal } from "../refusal.setup";
 import { describe, expect, test } from "vitest";
-import { entryOf, kinds, make, newEntry, passDeadlines, passFirstDeadline, refusal, setLeagueCaps, store, world } from "./store.setup";
+import { entryOf, kinds, make, newEntry, passDeadlines, passFirstDeadline, setLeagueCaps, store, world } from "./store.setup";
 
 describe("leagues every manager joins", () => {
   test("a new manager is in Overall, their country's league and their team's, each made once", async () => {

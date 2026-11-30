@@ -21,7 +21,7 @@ const playerTable = v.object({
   kills: rolePerLine,
   assists: perLine,
   deaths: rolePerLine,
-  goldLeadAt15: v.object({ ...on, points: v.number(), atMinutes: v.number() }),
+  goldLeadAt: v.object({ ...on, points: v.number(), atMinutes: v.number() }),
   soloKill: flatLine,
   firstBlood: flatLine,
   deathless: flatLine,

@@ -1,10 +1,10 @@
 import { convexTest } from "convex-test";
-import { ConvexError } from "convex/values";
 import { describe, expect, test, vi } from "vitest";
 import { WON_PER_M } from "../../src/parts/text/money";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
+import { refusal } from "../refusal.setup";
 import { modules } from "../test.setup";
 import { HOUR_MS } from "../world/world.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
@@ -13,7 +13,6 @@ import { lckOeId } from "../world/teams.fixture";
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import type { Pick, Squad } from "./squad";
 import { storedWeek, weekTransfers } from "./storedWeek";
-import type { WeekRefusal } from "./weekStore";
 
 const week = internal.squads.weekStore;
 const LCK = { competition: "LCK", year: 2027 };
@@ -101,12 +100,6 @@ const weekOf = (t: ReturnType<typeof convexTest>, entry: Id<"entries">, gameweek
   });
 
 /** The refusal a call throws, as the screen gets it. */
-async function refusal(call: Promise<unknown>): Promise<WeekRefusal> {
-  const error = await call.then(() => null, (e: unknown) => e);
-  expect(error).toBeInstanceOf(ConvexError);
-  return (error as ConvexError<WeekRefusal>).data;
-}
-
 const scout = player("Scout", "NS", "mid");
 const kingen = player("Kingen", "NS", "top");
 const diable = player("Diable", "BFX", "bot");

@@ -2,7 +2,7 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { ALERT_KINDS } from "./admin/alertKinds";
 import { TEST_MANAGER_STYLES } from "./admin/testManagers";
-import { liveReading } from "./feeds/liveFeed";
+import { liveReading } from "./feeds/liveWindow";
 import { TIER_NAMES } from "./leagues/tiers";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
@@ -145,8 +145,8 @@ export default defineSchema({
     kills: v.number(),
     deaths: v.number(),
     assists: v.number(),
-    goldDiffAt15: v.union(v.number(), v.null()),
-    firstBloodKill: v.boolean(),
+    goldLeadAt: v.union(v.number(), v.null()),
+    firstBlood: v.boolean(),
     biggestMultikill: v.number(),
     /** Leaguepedia's, unset until its match data is in. */
     soloKills: v.optional(v.number()),

@@ -2,7 +2,7 @@
 // to Leaguepedia's solo kills and steals by participant id.
 import type { OeGame, OePlayerGame } from "../feeds/oraclesElixir";
 import { leaguepediaGameKey, v5Extras, type V5Extras } from "../feeds/leaguepedia";
-import type { PlayerGameStats, TeamGameStats } from "../scoring/game";
+import { coachGameStats, type PlayerGameStats, type TeamGameStats } from "../scoring/game";
 
 export function playerGameStats(player: OePlayerGame, extras: ReadonlyMap<number, V5Extras>): PlayerGameStats {
   const joined = extras.get(player.participantId);
@@ -12,9 +12,9 @@ export function playerGameStats(player: OePlayerGame, extras: ReadonlyMap<number
     kills: player.kills,
     deaths: player.deaths,
     assists: player.assists,
-    goldDiffAt15: player.goldDiffAt15,
+    goldLeadAt: player.goldLeadAt,
     soloKills: joined.soloKills,
-    firstBlood: player.firstBloodKill,
+    firstBlood: player.firstBlood,
     biggestMultikill: player.biggestMultikill,
     steals: joined.steals,
   };
@@ -25,15 +25,7 @@ export function teamGameStats(game: OeGame, teamId: string): TeamGameStats {
   const ours = game.teams.find((team) => team.teamId === teamId);
   const theirs = game.teams.find((team) => team.teamId !== teamId);
   if (ours === undefined || theirs === undefined) throw new Error(`Team ${teamId} didn't play game ${game.gameId}.`);
-  return {
-    won: ours.won,
-    lengthSeconds: game.lengthSeconds,
-    firstTower: ours.firstTower,
-    drakes: ours.drakes,
-    barons: ours.barons,
-    elders: ours.elders,
-    opponent: { drakes: theirs.drakes, barons: theirs.barons, elders: theirs.elders },
-  };
+  return coachGameStats(ours, theirs, game.lengthSeconds);
 }
 
 interface SettledGame {

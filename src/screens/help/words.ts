@@ -88,7 +88,7 @@ export function playerLine(row: PlayerRow): string {
       return perRole("deaths", row.groups);
     case "assists":
       return `Every ${row.per} assists (helping a teammate get a kill)`;
-    case "goldLeadAt15":
+    case "goldLeadAt":
       return `More gold at ${row.atMinutes} minutes than the player in his position on the other team`;
     case "multikill":
       return MULTIKILL[row.size] ?? `A multikill of ${row.size}`;

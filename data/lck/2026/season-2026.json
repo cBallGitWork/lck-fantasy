@@ -264,7 +264,7 @@
           },
           "max": 3
         },
-        "goldLeadAt15": {
+        "goldLeadAt": {
           "on": true,
           "points": 1,
           "atMinutes": 15

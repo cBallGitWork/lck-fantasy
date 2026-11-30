@@ -1,7 +1,7 @@
 // Riot's unofficial live feed (spec/11, Live): its 10-second windows folded into one running
 // reading per game. Points from it are provisional; solo kills and steals come only when final.
 // The feed's shape: docs/research/live-data-sources.md, section 3.
-import type { PlayerGameStats, TeamGameStats } from "../scoring/game";
+import { coachGameStats, type PlayerGameStats, type TeamGameStats } from "../scoring/game";
 import { v, type Infer } from "convex/values";
 import { PLAYER_ROLES, type PlayerRole } from "../squads/squad";
 import { literals } from "../world/seasonSettings";
@@ -75,8 +75,8 @@ const livePlayer = v.object({
   assists: v.number(),
   totalGold: v.number(),
   /** Total gold at the gold lead's mark (the scoring table's `atMinutes`), once the game has reached it. */
-  goldAtMark: nullableNumber,
-  firstBloodKill: v.boolean(),
+  goldAt: nullableNumber,
+  firstBlood: v.boolean(),
   /** When each kill was seen, for multikills; null when the feed skipped the moment. */
   killTimes: v.array(nullableNumber),
 });
@@ -133,7 +133,7 @@ export function parseLiveWindow(json: unknown): LiveWindow {
 
 /** The reading after one more window: every frame folded in, in order. Gold is read
  *  `goldAtMinutes` of game time in, pauses left out (spec/11, Live): the scoring table's
- *  `goldLeadAt15.atMinutes`. */
+ *  `goldLeadAt.atMinutes`. */
 export function readWindow(previous: LiveReading | null, window: LiveWindow, goldAtMinutes: number): LiveReading {
   let reading = previous ?? emptyReading(window);
   for (const frame of window.frames) reading = readFrame(reading, frame, goldAtMinutes * MS_PER_MINUTE);
@@ -153,7 +153,7 @@ function emptyReading(window: LiveWindow): LiveReading {
       if (role === undefined) throw new Error(`Unknown live feed role "${p.role}".`);
       return {
         participantId: p.participantId, esportsPlayerId: p.esportsPlayerId, name: p.summonerName, champion: p.championId,
-        teamId: team.esportsTeamId, role, kills: 0, deaths: 0, assists: 0, totalGold: 0, goldAtMark: null, firstBloodKill: false, killTimes: [],
+        teamId: team.esportsTeamId, role, kills: 0, deaths: 0, assists: 0, totalGold: 0, goldAt: null, firstBlood: false, killTimes: [],
       };
     }),
   );
@@ -190,8 +190,8 @@ function readFrame(reading: LiveReading, frame: FeedFrame, goldAtMs: number): Li
     return {
       ...player,
       kills: now.kills, deaths: now.deaths, assists: now.assists, totalGold: now.totalGold,
-      goldAtMark: player.goldAtMark ?? (reachesMark ? now.totalGold : null),
-      firstBloodKill: player.firstBloodKill || (!firstBloodTaken && scorers === 1 && gained > 0),
+      goldAt: player.goldAt ?? (reachesMark ? now.totalGold : null),
+      firstBlood: player.firstBlood || (!firstBloodTaken && scorers === 1 && gained > 0),
       killTimes: [...player.killTimes, ...Array<number | null>(gained).fill(timed ? at : null)],
     };
   });
@@ -230,11 +230,11 @@ export function livePlayerStats(reading: LiveReading, participantId: number): Pl
   const player = reading.players.find((p) => p.participantId === participantId);
   if (player === undefined) throw new Error(`No participant ${participantId} in live game ${reading.gameId}.`);
   const opponent = opponentOf(reading.players, player);
-  const theirs = opponent === undefined ? player.goldAtMark : opponent.goldAtMark;
-  const goldDiffAt15 = player.goldAtMark === null || theirs === null ? null : player.goldAtMark - theirs;
+  const theirs = opponent === undefined ? player.goldAt : opponent.goldAt;
+  const goldLeadAt = player.goldAt === null || theirs === null ? null : player.goldAt - theirs;
   return {
-    role: player.role, kills: player.kills, deaths: player.deaths, assists: player.assists, goldDiffAt15,
-    soloKills: 0, firstBlood: player.firstBloodKill, biggestMultikill: biggestMultikill(player.killTimes), steals: 0,
+    role: player.role, kills: player.kills, deaths: player.deaths, assists: player.assists, goldLeadAt,
+    soloKills: 0, firstBlood: player.firstBlood, biggestMultikill: biggestMultikill(player.killTimes), steals: 0,
   };
 }
 
@@ -244,10 +244,6 @@ export function liveTeamStats(reading: LiveReading, teamId: string): TeamGameSta
   const ours = reading.teams.find((t) => t.teamId === teamId);
   const theirs = reading.teams.find((t) => t.teamId !== teamId);
   if (ours === undefined || theirs === undefined) throw new Error(`Team ${teamId} isn't in live game ${reading.gameId}.`);
-  return {
-    won: false,
-    lengthSeconds: reading.startedAt === null ? 0 : Math.round((reading.lastFrameAt - reading.startedAt) / 1000),
-    firstTower: ours.firstTower, drakes: ours.drakes, barons: ours.barons, elders: ours.elders,
-    opponent: { drakes: theirs.drakes, barons: theirs.barons, elders: theirs.elders },
-  };
+  const lengthSeconds = reading.startedAt === null ? 0 : Math.round((reading.lastFrameAt - reading.startedAt) / 1000);
+  return coachGameStats({ ...ours, won: false }, theirs, lengthSeconds);
 }

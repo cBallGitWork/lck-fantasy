@@ -21,25 +21,31 @@ function teamsOf(competition: string) {
 
 const rowOf = (ctx: QueryCtx, oeId: string) => ctx.db.query("teams").withIndex("by_oeId", (q) => q.eq("oeId", oeId)).unique();
 
-/** Each of `codes`' stored row; a code with none is said so. */
+/** A team's stored rows: its current Oracle's Elixir id's first, then each past id's. */
+async function storedRows(ctx: QueryCtx, { oeId, pastOeIds = [] }: { oeId: string; pastOeIds?: string[] }): Promise<Id<"teams">[]> {
+  const rows = await Promise.all([oeId, ...pastOeIds].map((id) => rowOf(ctx, id)));
+  return rows.flatMap((row) => (row === null ? [] : [row._id]));
+}
+
+/** Each of `codes`' stored row, its current id's where stored; a code with none is said so. */
 export async function teamRowsOf(ctx: QueryCtx, competition: string, codes: readonly string[]): Promise<Map<string, Id<"teams">>> {
   const known = teamsOf(competition);
   const rows = new Map<string, Id<"teams">>();
   for (const code of codes) {
-    const oeId = known.find((team) => team.code === code)?.oeId;
-    const row = oeId === undefined ? null : await rowOf(ctx, oeId);
-    if (row === null) throw new Error(`${competition}'s ${code} has no stored team: load its games first.`);
-    rows.set(code, row._id);
+    const team = known.find((one) => one.code === code);
+    const row = team === undefined ? undefined : (await storedRows(ctx, team))[0];
+    if (row === undefined) throw new Error(`${competition}'s ${code} has no stored team: load its games first.`);
+    rows.set(code, row);
   }
   return rows;
 }
 
-/** Every stored team of the competition's, its code by its row; a team not yet stored has none. */
+/** Every stored team of the competition's, its code by its row: a row under a past id has its team's
+ *  code too, so a renamed team's games still score (#577). A team not yet stored has none. */
 export async function teamCodesOf(ctx: QueryCtx, competition: string): Promise<Map<Id<"teams">, string>> {
   const codes = new Map<Id<"teams">, string>();
-  for (const { code, oeId } of teamsOf(competition)) {
-    const row = await rowOf(ctx, oeId);
-    if (row !== null) codes.set(row._id, code);
+  for (const team of teamsOf(competition)) {
+    for (const row of await storedRows(ctx, team)) codes.set(row, team.code);
   }
   return codes;
 }

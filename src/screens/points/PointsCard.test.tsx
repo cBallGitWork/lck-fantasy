@@ -38,7 +38,7 @@ test("a coach's lost series ends with Series loss −1, and the live one with no
   expect(out.match(/Series (win|loss)/g)).toHaveLength(1);
 });
 
-test("both bench players open their week, the one who didn't play too", () => {
+test("both bench tiles are buttons, the one who didn't play too", () => {
   const bench = (html(<PointsPage data={POINTS_FIXTURE} />).split("bench-bar points__bench")[1] ?? "").split('class="rift-card')[0] ?? "";
   expect(bench.match(/role="button"/g)).toHaveLength(2);
 });
@@ -46,16 +46,16 @@ test("both bench players open their week, the one who didn't play too", () => {
 test("a bench player's card greys his points, which don't count with no Bench Boost or auto-sub", () => {
   const cuzz = <PointsPage data={POINTS_FIXTURE} open="Cuzz" />;
   expect(text(cuzz)).toContain("JungleKT Cuzz문우찬9GameKDAScoredPtsWedv GEN ›L 0–21");
-  const sheet = card(html(cuzz));
-  expect(sheet).toContain('<span class="points__off">9</span>');
-  expect(sheet).not.toContain("num counted");
-  expect(sheet.match(/points__card-game--dropped/g)).toHaveLength(5);
+  const body = card(html(cuzz));
+  expect(body).toContain('<span class="points__off">9</span>');
+  expect(body).not.toContain("num counted");
+  expect(body.match(/points__card-game--dropped/g)).toHaveLength(5);
 });
 
 test("a bench player with no games (1440-bench.png): his head, Didn't play and a dash, then Full stats alone", () => {
   const out = text(<PointsPage data={POINTS_FIXTURE} open="Bdd" />);
-  const sheet = out.slice(out.lastIndexOf("MidKT Bdd"), out.lastIndexOf("Leagues"));
-  expectInOrder(sheet, ["MidKT Bdd", "Didn't play—", "Full stats ›"]);
-  expect(sheet).not.toMatch(/Game|v [A-Z]+ ›/);
+  const body = out.slice(out.lastIndexOf("MidKT Bdd"), out.lastIndexOf("Leagues"));
+  expectInOrder(body, ["MidKT Bdd", "Didn't play—", "Full stats ›"]);
+  expect(body).not.toMatch(/Game|v [A-Z]+ ›/);
   expect(card(html(<PointsPage data={POINTS_FIXTURE} open="Bdd" />))).not.toContain("<table");
 });

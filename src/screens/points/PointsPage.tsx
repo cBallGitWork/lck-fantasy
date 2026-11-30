@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { cx, FinalTag, LinkGo, LiveTag, PageFrame, PageHead, Panel, Placeholder, SeriesPanel, SponsorNote, ViewToggle, WeekStep } from "../../parts";
 import { PATHS } from "../../paths";
-import { BenchBar, BenchTile } from "../../rift";
+import { BenchBar, BenchTile, RIFT_VIEW } from "../../rift";
 import "./points.css";
 import { PointsCard } from "./PointsCard";
 import { Leagues, YourWeek } from "./PointsSide";
@@ -50,7 +50,7 @@ function Total({ data }: { data: PointsData }) {
  */
 export function PointsPage({
   data,
-  view: firstView = "Rift view",
+  view: firstView = RIFT_VIEW,
   onView,
   open: firstOpen,
 }: {
@@ -123,7 +123,7 @@ export function PointsPage({
           </>
         }
       />
-      {view === "Rift view" ? (
+      {view === RIFT_VIEW ? (
         <div className="points__object">
           <PointsRift starters={data.starters} open={open} onOpen={setOpen} />
           <div className="points__column">

@@ -5,7 +5,7 @@
 import { expect, test } from "vitest";
 import { expectInOrder, html, text } from "../../testing/render";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM, type PickPlayer } from "./fixtures";
-import { changeCount, landingOf, pickNews, pickReducer, type PickAction, type PickState } from "./model";
+import { changeCount, DOUBLE_CAPTAIN, landingOf, pickNews, pickReducer, type PickAction, type PickState } from "./model";
 import { PickTeamView } from "./PickTeam";
 
 const playerOf = (id: string) => PICK_TEAM_DATA.players[id] as PickPlayer;
@@ -17,7 +17,7 @@ const run = (state: PickState, ...actions: PickAction[]) => actions.reduce(reduc
 const view = (state: PickState) => <PickTeamView data={PICK_TEAM_DATA} state={state} dispatch={() => {}} />;
 const count = (s: PickState) => changeCount(s.saved, s.draft, s.landed);
 const NONE_TAPPED: PickState = { ...PICK_TEAM_STATES.rift, selected: undefined };
-const PLAY: PickAction = { type: "playBuff", buff: "doubleCaptain" };
+const PLAY: PickAction = { type: "playBuff", buff: DOUBLE_CAPTAIN };
 /** Faker is Captain; Double Captain on, its second C on Ruler, the priciest starter after him (₩16.0m). */
 const PLAYED = run(NONE_TAPPED, PLAY);
 
@@ -76,7 +76,7 @@ test("cancelling takes the second C off and the first Captain keeps his; Reset d
   expect(count(cancelled)).toBe(0);
   expect(run(PLAYED, { type: "reset" }).draft).toBe(SAVED_TEAM);
   const saved = run(PLAYED, { type: "save" });
-  expect(saved.saved).toMatchObject({ buff: "doubleCaptain", captain: "faker", secondCaptain: "ruler" });
+  expect(saved.saved).toMatchObject({ buff: DOUBLE_CAPTAIN, captain: "faker", secondCaptain: "ruler" });
   expect(count(saved)).toBe(0);
   // Once saved, moving the second C counts one; cancelling the buff counts one.
   expect(count(run(saved, { type: "makeSecondCaptain", id: "zeus" }))).toBe(1);

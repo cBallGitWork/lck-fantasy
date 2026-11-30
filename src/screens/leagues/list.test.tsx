@@ -37,7 +37,7 @@ describe("your leagues (the side list)", () => {
     expect(plain(list())).not.toContain("Private leagues:");
   });
 
-  test("none.html: no private league yet reads None yet, with the group mark", () => {
+  test("none.html: no private league yet reads None yet", () => {
     expect(plain(list(LEAGUE_LIST.filter((l) => l.kind === "general")))).toContain("None yet");
   });
 

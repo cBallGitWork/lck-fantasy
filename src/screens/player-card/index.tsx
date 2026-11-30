@@ -1,6 +1,6 @@
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { MANAGER } from "../../fixtures/week3";
+import { SIGNED_IN } from "../../fixtures/week3";
 import { Modal, PageFrame, useAnnounce, useDevState } from "../../parts";
 import { playerId } from "../../fixtures/competition";
 import { compareGo, pickTeamSwapping, transfersSelling } from "../../paths";
@@ -56,7 +56,7 @@ export function PlayerCardPage({
         }
       : undefined;
   return (
-    <PageFrame screen="player-card" account={MANAGER.team}>
+    <PageFrame screen="player-card" account={SIGNED_IN}>
       <Modal kind="card" title={card.name} onClose={() => router.history.back()}>
         <PlayerCard card={card} actions={actions} compare={compareGo(playerId(card.name))} initialTab={initialTab} />
       </Modal>

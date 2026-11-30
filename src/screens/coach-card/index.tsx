@@ -1,6 +1,6 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
-import { MANAGER } from "../../fixtures/week3";
+import { SIGNED_IN } from "../../fixtures/week3";
 import { Modal, PageFrame, useDevState } from "../../parts";
 import { PATHS, transfersSelling } from "../../paths";
 import { CoachCard } from "./CoachCard";
@@ -34,7 +34,7 @@ export function CoachCardPage({
 }) {
   const [tab, setTab] = useState<CoachTab>(initialTab);
   return (
-    <PageFrame screen="coach-card" active={from} account={MANAGER.team}>
+    <PageFrame screen="coach-card" active={from} account={SIGNED_IN}>
       <Modal kind="card" title={cardTitle(data.head.name)} onClose={onClose}>
         <CoachCard data={data} from={from} tab={tab} onTab={setTab} onTransferOut={onTransferOut} />
       </Modal>

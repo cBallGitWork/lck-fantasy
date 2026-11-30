@@ -39,6 +39,9 @@ const measure = {
   /** A phone: a window this wide or narrower (approved/pick-team/arena.html). A media query can't read a
    *  token, so each writes it out; theme.test.ts checks every one is this. */
   phone: 600,
+  /** A window narrower than the desk's top bar, as 200% zoom on a 1440 screen (720): the top bar folds its
+   *  items into `Menu ▾` and Pick Team takes one column. Written out in each media query, as `phone` is. */
+  narrow: 1000,
   topBar: 56,
   side: 360,
   modalCard: 1056,

@@ -32,6 +32,7 @@ export function PickTeamView({ data, state, dispatch }: ViewProps) {
       screen="pick-team"
       active="pickTeam"
       account={data.account}
+      stackNarrow
       side={
         <>
           {selected && <PlayerCard state={state} dispatch={dispatch} player={selected} />}

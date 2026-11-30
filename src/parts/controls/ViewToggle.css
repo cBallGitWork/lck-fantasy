@@ -20,3 +20,9 @@
 .view-toggle__key:hover {
   border-color: var(--text);
 }
+/* The phone: 44 tall (plate.md, Accessibility). */
+@media (max-width: 600px) {
+  .view-toggle__key {
+    min-height: var(--m-target-phone);
+  }
+}

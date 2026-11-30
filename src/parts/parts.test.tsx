@@ -31,9 +31,9 @@ import {
 } from ".";
 
 describe("top bar", () => {
-  test("names Flol, the eight items in order, the sponsor and the account; the hub's link reads Schedule (spec/12, LCK hub)", () => {
+  test("names Flol, the eight items in order, the sponsor, Menu (shown only on a narrow window) and the account; the hub's link reads Schedule (spec/12, LCK hub)", () => {
     const out = text(<TopBar active="points" account={MANAGER.team} />);
-    expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsScheduleLivepresented by SponsorBaron Steal FC ▾");
+    expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsScheduleLivepresented by SponsorMenu ▾Baron Steal FC ▾");
   });
 
   test("marks the active item", () => {
@@ -43,7 +43,7 @@ describe("top bar", () => {
   });
 
   test("a visitor's bar: Stats and Schedule, then Log in (front door picture; spec/16)", () => {
-    expect(text(<TopBar account={null} />)).toBe("FlolStatsSchedulepresented by SponsorLog in ›");
+    expect(text(<TopBar account={null} />)).toBe("FlolStatsSchedulepresented by SponsorMenu ▾Log in ›");
   });
 
   test("opens the account menu when it has items", () => {

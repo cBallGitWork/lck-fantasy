@@ -9,6 +9,8 @@ export const WORDS = {
   skip: "Skip to content",
   /** Before the sponsor in the top bar. */
   presentedBy: "presented by",
+  /** The top bar's items folded into one key, on a window narrower than the bar (approved/pick-team/390.png). */
+  menu: "Menu ▾",
   /** A sponsor's dashed slot until its name is approved. */
   sponsor: "Sponsor",
   /** The deadline's word, before its time. */

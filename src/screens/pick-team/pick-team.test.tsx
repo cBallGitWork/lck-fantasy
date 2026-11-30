@@ -5,6 +5,7 @@ import { expect, test } from "vitest";
 import { VIEW_KEYS } from "../../parts";
 import { PATHS, pickTeamSwapping } from "../../paths";
 import { expectInOrder, hovers, html, htmlAt, text } from "../../testing/render";
+import { measure } from "../../theme";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM, type PickPlayer } from "./fixtures";
 import { changeCount, pickNews, pickReducer, swapIds, type PickAction, type PickState } from "./model";
@@ -133,11 +134,11 @@ test("Card view (1440-cards.png): the seven starters, then the bench as the same
   expect(markup).not.toContain("tile__card");
 });
 
-test("Save sticks to the foot only on a phone, over the Rift's tiles and under a menu; on a desk nothing hides under it", () => {
+test("Save sticks to the foot only in one column (a phone, or 200% zoom), over the Rift's tiles and under a menu; on a desk nothing hides under it", () => {
   const css = readFileSync(join(import.meta.dirname, "pick-team.css"), "utf8");
   const rule = (source: string, selector: string) => source.match(new RegExp(`\\${selector} \\{([^}]*)\\}`))?.[1] ?? "";
   const zIndex = (block: string) => Number(block.match(/z-index: (\d+);/)?.[1]);
-  const [desk, phone = ""] = css.split("@media (max-width: 600px)");
+  const [desk, phone = ""] = css.split(`@media (max-width: ${measure.narrow}px)`);
   expect(desk).not.toContain("sticky");
   const save = rule(phone, ".pick-team__save");
   expect(save).toContain("position: sticky;");

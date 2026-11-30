@@ -19,9 +19,10 @@
   font-weight: var(--w-regular);
   text-transform: none;
   white-space: nowrap;
-  visibility: hidden;
+  /* Out of the layout until shown, so a hint past a narrow window's edge never widens the page. */
+  display: none;
 }
 .hint:hover .hint__line,
 .hint:focus-within .hint__line {
-  visibility: visible;
+  display: block;
 }

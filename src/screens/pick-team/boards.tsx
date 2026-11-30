@@ -28,7 +28,7 @@ export function RiftBoard(props: ViewProps) {
   const swap = swapState(props);
   return (
     <div className="pick-team__rift">
-      <Rift>
+      <Rift fillNarrow>
         {starters(props).map(({ slot, p }) => (
           <Tile
             key={slot}

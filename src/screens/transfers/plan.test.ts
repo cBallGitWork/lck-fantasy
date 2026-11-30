@@ -60,6 +60,11 @@ describe("removing and restoring", () => {
     expect(pendingHit(RULES, transfersMade(SQUAD, plan))).toBe(0);
     expect(bankNow(SQUAD, plan, RULES.bank)).toBe(RULES.bank);
   });
+
+  test("buying back the player just sold says he is restored, never added, since no transfer is made", () => {
+    const flex = SQUAD.find((p) => p.slot === "flex")!;
+    expect(add(SQUAD, removed("flex"), flex, RULES).toast).toBe("Siwoo restored");
+  });
 });
 
 describe("several transfers in one go", () => {

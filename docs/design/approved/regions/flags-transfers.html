@@ -148,6 +148,7 @@
 .plist__who .flag, .plist__who .flag-gap { flex: none; display: block; width: 18px; height: 12px; margin-right: 2px; }
 .plist__who b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .plist__who .team { flex: none; }
+.team__bar[style*="#0B0B10"] { box-shadow: 0 0 0 1px rgba(255, 255, 255, .6); }
 </style>
 </head>
 <body>
@@ -161,8 +162,8 @@
 // flags line up. Only the list is redrawn as the LEC's; the rest of the page is Transfers' LCK picture, cropped out.
 (function () {
   document.body.classList.add("lec");
-  // The LEC short sheet's team bars (sheet.html), but G2 white: its kit and crest are black and white (Craig, 30 Nov 2026).
-  const BAR = { G2: "#FFFFFF", FNC: "#FF5900", KC: "#00CCFF", MKOI: "#009DE1", VIT: "#FFF000", TH: "#C8B06E", SK: "#9B6BE8", GX: "#F5F5F5", NAVI: "#FDF135", SHFT: "#7A52B9" };
+  // The LEC short sheet's team bars (sheet.html), but G2 black (Craig, 30 Nov 2026: G2 are black); a black bar gets a light edge to show on the dark ground.
+  const BAR = { G2: "#0B0B10", FNC: "#FF5900", KC: "#00CCFF", MKOI: "#009DE1", VIT: "#FFF000", TH: "#C8B06E", SK: "#9B6BE8", GX: "#F5F5F5", NAVI: "#FDF135", SHFT: "#7A52B9" };
   const LEC = {
     Top: [["BrokenBlade", "G2", "germany"], ["Canna", "KC", "south-korea"], ["Myrwn", "MKOI", "spain"], ["Oscarinin", "FNC", "spain"], ["Wunder", "SK", "denmark"], ["Photon", "VIT", "south-korea"], ["Adam", "SHFT", "france"]],
     Jungle: [["SkewMond", "G2", "france"], ["Razork", "FNC", "spain"], ["Elyoya", "MKOI", "spain"], ["Yike", "KC", "sweden"], ["Jankos", "GX", "poland"], ["Sheo", "TH", "france"], ["Peach", "NAVI", "south-korea"]],

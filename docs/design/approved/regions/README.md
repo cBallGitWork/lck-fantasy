@@ -63,7 +63,7 @@ An LCK manager starts the LEC from the switcher, picks nine on the LEC's pick-a-
 - **The LEC's player pop-up:** after his name, 32px, where an LCK player shows his hangul. The pop-up's picture is the old white card: only the flag's place binds.
 - A flag is flat, 3:2, with a faint light edge so a black stripe holds on the dark ground. Hovering it names the country, which is also its accessible name.
 - One flag a player, the country the LEC lists him under (`BrokenBlade` Germany).
-- G2's team bar is white, as its kit's plate and crest are black and white (Craig, 30 Nov 2026: red isn't their colour); the short sheet's was corrected with it.
+- G2 is black (Craig, 30 Nov 2026: `g2 are black`): its team bar is black with a light edge, so it shows on the dark ground, and its shirt is black where it was red ([lec-shirts/](../lec-shirts/README.md)). The short sheet was corrected with it.
 - The four reviewers' fixes taken: Vladi Greek, Korea's trigrams the right way round, Captain for Carry on the pop-up, LEC days Saturday to Monday, the light edge. Not taken: the flag beside the manager's own name (ragged), the list kept at 424 with names cut short, home-nation flags for the UK (not asked for).
 - Not drawn: Stats in the LEC, whose picture is still the old look. Nationalities here are made up from memory and are data in the build (#376).
 

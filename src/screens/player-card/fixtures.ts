@@ -1,9 +1,9 @@
 // Faker's card on the pictures' made-up Split 1 (docs/design/approved/player-card/card.html), built on
-// src/fixtures/week3.ts. Every number is an example. Two moments, as the pictures draw them:
-// - from Pick Team: Week 4, Tuesday, before the deadline (History, Fixtures, Champions);
-// - from Points: Week 3, Saturday, T1 v DK game 2 live (This week).
+// src/fixtures/week3.ts. Every number is an example. One moment, the preview's (src/fixtures/weeks.ts,
+// NOW): Week 3, Saturday, T1 v DK game 2 live. From Pick Team the card carries its keys; from Points
+// only Compare.
 
-import { CAPTAIN_MULTIPLIER, COMPETITION_TITLE, countedGames, gameAt, kdaText, LIVE_SERIES_ID, livePointsOf, pickedAt, playerId, POINTS_SQUAD, statsOf, WEEK3_SERIES_AT_POINTS, weekGamesOf, type TeamCode } from "../../fixtures/week3";
+import { CAPTAIN_MULTIPLIER, COMPETITION_TITLE, countedGames, seriesPoints, gameAt, kdaText, LIVE_SERIES_ID, livePointsOf, pickedAt, playerId, POINTS_SQUAD, rankAmong, statsOf, WEEK3_SERIES_AT_POINTS, weekGamesOf, type TeamCode } from "../../fixtures/week3";
 import { photoOf } from "../../fixtures/photos";
 import { hangulOf } from "../../fixtures/rosters";
 import { playedFromSide, seriesById } from "../../fixtures/series";
@@ -20,17 +20,28 @@ if (!AT_POINTS) throw new Error(`${NAME} is missing from the Points squad`);
 
 const seriesAtPoints = (id: string) => seriesById(WEEK3_SERIES_AT_POINTS, id);
 
+/** His points so far in a Week 3 series, before the Captain's ×1.5, as Points shows a series. */
+function rawPointsIn(id: string): number {
+  const played = AT_POINTS?.series.find((s) => s.id === id);
+  if (!played) throw new Error(`${NAME} has no ${id} in Week 3`);
+  return seriesPoints(played.games);
+}
+
 /** T1's next series, from the shared T1 season. */
 const FIXTURES: FixtureRow[] = [...T1_FIXTURES];
 
 const NEXT: NextSeries[] = T1_NEXT3.map(({ id, week, day, bestOf, opponent }) => ({ id, week, day, bestOf, opponent }));
 
-/** His last three series before Week 4, oldest first. */
-const PAST: PastSeries[] = last3(FAKER_SEASON).map(({ id, week, day, opponent, points }) => ({ id, week, day, opponent, points }));
+/** His last three series, oldest first: his last two played, then T1 v DK so far. */
+const PAST: PastSeries[] = [
+  ...last3(FAKER_SEASON)
+    .slice(1)
+    .map(({ id, week, day, opponent, points }) => ({ id, week, day, opponent, points })),
+  { id: LIVE_SERIES_ID, week: 3, day: seriesAtPoints(LIVE_SERIES_ID).day, opponent: "DK", points: rawPointsIn(LIVE_SERIES_ID), live: true },
+];
 
 /** Each played series' K/D/A and his price then, in T1_PLAYED's order (newest first). */
 const HISTORY_KDA_PRICE: [kda: string, priceM: number][] = [
-  ["12/1/15", 18.5],
   ["18/3/20", 18.5],
   ["13/6/14", 18.0],
   ["14/4/16", 18.0],
@@ -69,8 +80,8 @@ const WEEK3_AT_POINTS: CardWeek = {
   total: livePointsOf(playerId(NAME)),
 };
 
-/** Week 4 at Pick Team's moment, Tuesday before T1's first series: each series with its time, no points yet. */
-const WEEK4_BEFORE_GAMES: CardWeek = {
+/** Week 4 before T1's first series, a later moment than the preview's: each series with its time, no points yet. */
+export const WEEK4_BEFORE_GAMES: CardWeek = {
   week: 4,
   series: T1_FIXTURES.filter((s) => s.week === 4).map(({ id, day, opponent, local }): WeekSeries => ({ id, day, opponent, state: "upcoming", local })),
   total: 0,
@@ -78,7 +89,7 @@ const WEEK4_BEFORE_GAMES: CardWeek = {
 
 const FAKER = { name: NAME, hangul: hangulOf(NAME), legalName: "Lee Sang-hyeok", role: "mid", team: TEAM, photo: photoOf(NAME) } as const;
 
-/** Opened from Pick Team, Week 4 Tuesday: the History, Fixtures and Champions pictures. */
+/** Opened from Pick Team: the History, Fixtures and Champions pictures, at the preview's moment. */
 export const CARD_FROM_PICK_TEAM: PlayerCardData = {
   ...FAKER,
   season: {
@@ -91,14 +102,14 @@ export const CARD_FROM_PICK_TEAM: PlayerCardData = {
   priceM: AT_PICK_TEAM.priceM,
   priceMove: FAKER_SEASON.riseM,
   form: AT_PICK_TEAM.form,
-  formPlace: 2,
+  formPlace: rankAmong(NAME, (p) => p.points),
   ownedPct: IN_STATS.ownedPct,
-  ownedPlace: 1,
+  ownedPlace: rankAmong(NAME, (p) => p.ownedPct),
   transfersIn: 1204,
   transfersOut: 310,
   past: PAST,
   next: NEXT,
-  thisWeek: WEEK4_BEFORE_GAMES,
+  thisWeek: WEEK3_AT_POINTS,
   fixtures: FIXTURES,
   history: {
     competition: COMPETITION_TITLE,
@@ -112,12 +123,13 @@ export const CARD_FROM_PICK_TEAM: PlayerCardData = {
       { name: "LCK 2025", games: 104, kda: "405/188/611", points: 455 },
     ],
   },
+  // His 13 games so far, the season panel's.
   champions: [
     { champion: "Azir", games: 4, wins: 3, losses: 1, average: 4.8 },
     { champion: "Galio", games: 3, wins: 3, losses: 0, average: 5.7 },
-    { champion: "Orianna", games: 3, wins: 2, losses: 1, average: 4.3 },
+    { champion: "Orianna", games: 2, wins: 1, losses: 1, average: 4.0 },
     { champion: "Sylas", games: 2, wins: 2, losses: 0, average: 4.0 },
-    { champion: "Taliyah", games: 2, wins: 0, losses: 2, average: 2.5 },
+    { champion: "Taliyah", games: 1, wins: 0, losses: 1, average: 2.0 },
     { champion: "Ryze", games: 1, wins: 1, losses: 0, average: 1.0 },
   ],
 };
@@ -125,39 +137,8 @@ export const CARD_FROM_PICK_TEAM: PlayerCardData = {
 /** The Fixtures picture: the same moment, with a news line. */
 export const CARD_WITH_NEWS: PlayerCardData = { ...CARD_FROM_PICK_TEAM, news: "Rested for Wednesday's series" };
 
-/** Opened from Points, Week 3 Saturday with T1 v DK game 2 live: the This week picture. Week 3 joins the season when final. */
-export const CARD_FROM_POINTS: PlayerCardData = {
-  ...FAKER,
-  season: {
-    points: 36,
-    place: 2,
-    field: "10 mids",
-    games: 10,
-    lines: [
-      { line: "Kills", total: 43, points: 13 },
-      { line: "Assists", total: 51, points: 9 },
-      { line: "Deaths", total: 22, points: -3 },
-      { line: "Gold lead at 15", total: 5, points: 5 },
-      { line: "Solo kills", total: 4, points: 4 },
-      { line: "First bloods", total: 2, points: 2 },
-      { line: "Deathless", total: 4, points: 4 },
-      { line: "Quadra kills", total: 1, points: 1 },
-      { line: "Steals", total: 1, points: 1 },
-    ],
-  },
-  priceM: AT_PICK_TEAM.priceM,
-  priceMove: 0.5,
-  form: 18.0,
-  formPlace: 1,
-  ownedPct: IN_STATS.ownedPct,
-  ownedPlace: 1,
-  transfersIn: 842,
-  transfersOut: 126,
-  past: [...PAST.slice(0, 2), { id: LIVE_SERIES_ID, week: 3, day: "Sat", opponent: "DK", points: 5, live: true }],
-  next: NEXT,
-  thisWeek: WEEK3_AT_POINTS,
-  fixtures: FIXTURES,
-};
+/** Opened from Points: the This week picture, the same card and moment. */
+export const CARD_FROM_POINTS: PlayerCardData = CARD_FROM_PICK_TEAM;
 
 /** His mark in Baron Steal FC at the Pick Team picture's moment. */
 export const MARK_AT_PICK_TEAM = AT_PICK_TEAM.mark;

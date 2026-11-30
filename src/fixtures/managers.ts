@@ -2,7 +2,10 @@
 // League and Home's feed show the same three, and Following and the Pub League five more. Names and
 // teams are examples.
 
-import { MANAGER } from "./competition";
+import { sum } from "../../shared/sum";
+import type { SquadSlot } from "../rift";
+import { captained, HIT_POINTS, MANAGER } from "./competition";
+import { weekPointsOf } from "./players";
 
 /** The countries a manager may pick, in Settings and at sign-up, until the backend gives the full list. */
 export const COUNTRIES = ["United Kingdom", "South Korea", "United States", "France", "Germany", "Vietnam"];
@@ -68,9 +71,49 @@ export function countryOf(manager: string): string {
 /** Minji's Weeks 1 and 2, final: her profile shows them. */
 export const MINJI_EARLIER_WEEKS = [110, 112] as const;
 
-/** Minji's Week 3 at Points' moment, not final, and her season total then: her profile and Pub League show them. */
-const MINJI_WEEK3_POINTS = 93;
+/** A followed manager's Week 3 pick: his slot, name, and the Captain's mark. */
+export interface WeekPick {
+  slot: SquadSlot;
+  name: string;
+  mark?: "C";
+}
+
+/** Minji's Week 3 nine, Bench Boost on: her profile draws them, and her week is worked from them. */
+export const MINJI_WEEK3_TEAM: readonly WeekPick[] = [
+  { slot: "top", name: "Kiin" },
+  { slot: "jng", name: "Canyon" },
+  { slot: "mid", name: "Chovy" },
+  { slot: "bot", name: "Ruler", mark: "C" },
+  { slot: "sup", name: "Keria" },
+  { slot: "flex", name: "Kingen" },
+  { slot: "coach", name: "kkOma" },
+  { slot: "bench1", name: "Bdd" },
+  { slot: "bench2", name: "Cuzz" },
+];
+
+/** The transfers Minji paid for in Week 3, over her free one. */
+export const MINJI_WEEK3_HITS = 3;
+
+/** A Week 3 pick's points so far, the Captain's ×1.5 in. */
+export const weekPickPoints = (p: WeekPick) => (p.mark === "C" ? captained(weekPointsOf(p.name, 3)) : weekPointsOf(p.name, 3));
+
+/** Minji's Week 3 so far: her nine with Bench Boost, less her hits. */
+const MINJI_WEEK3_POINTS = sum(MINJI_WEEK3_TEAM.map(weekPickPoints)) - MINJI_WEEK3_HITS * HIT_POINTS;
+
+/** Minji's Week 3 at the preview's moment, not final, and her season total then: her profile, Following and Pub League show them. */
 export const MINJI_WEEK3 = { points: MINJI_WEEK3_POINTS, total: MINJI_EARLIER_WEEKS[0] + MINJI_EARLIER_WEEKS[1] + MINJI_WEEK3_POINTS } as const;
+
+/** Dan's and Jae's Week 3 so far: Following's cheer picker and the Pub League show them. */
+export const WEEK3_SO_FAR = { minji: MINJI_WEEK3.points, dan: 77, jae: 66 } as const;
+
+/** The manager with Week 3's Highest so far, Double Captain played: every Highest › opens his profile (Craig, 30 Nov 2026). */
+export const TOP_MANAGER = {
+  id: "marco-ruiz",
+  name: "Marco Ruiz",
+  first: "Marco",
+  team: "Bang Bang Bot",
+  country: "Spain",
+} as const satisfies MadeUpManager;
 
 /** One series of each followed manager's Week 3 and his points in it, as Following's and Home's feeds show them; Dan's with his Captain. */
 export const FOLLOWED_WEEK3 = {

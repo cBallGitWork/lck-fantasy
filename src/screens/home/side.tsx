@@ -1,5 +1,5 @@
 import { BuffIcon, count, FinalTag, GoLink, LinkGo, MainAction, OutlinedKey, ordinal, Panel, pct, RankMove, Table, Tag, Time, weekName } from "../../parts";
-import { PATHS } from "../../paths";
+import { PATHS, profileGo } from "../../paths";
 import { NewsFlag, ROLE_NAME } from "../../rift";
 import type { HomeDeadline, HomeLeague, HomeWeek } from "./types";
 import "./side.css";
@@ -108,7 +108,7 @@ export function WeekPanel({ week }: { week: HomeWeek }) {
         <div>
           <dt>{WORDS.highest}</dt>
           <dd>
-            <LinkGo go={{ to: PATHS.perfectGame }}>
+            <LinkGo go={profileGo(week.highestBy)}>
               <span className="num">{week.highest}</span>
             </LinkGo>
           </dd>
@@ -120,7 +120,17 @@ export function WeekPanel({ week }: { week: HomeWeek }) {
         rows={[...starFlop.stars.map((pick) => ({ kind: "star" as const, pick })), ...starFlop.flops.map((pick) => ({ kind: "flop" as const, pick }))]}
         rowKey={(r) => `${r.kind}-${r.pick.name}`}
         columns={[
-          { key: "kind", head: weekName(starFlop.week), headSpan: 2, cell: (r) => <FactLabel kind={r.kind} /> },
+          // Star and Flop open that week's Perfect game (Craig, 30 Nov 2026).
+          {
+            key: "kind",
+            head: weekName(starFlop.week),
+            headSpan: 2,
+            cell: (r) => (
+              <GoLink go={{ to: PATHS.perfectGameWeek, params: { week: String(starFlop.week) } }} className="hover-line">
+                <FactLabel kind={r.kind} />
+              </GoLink>
+            ),
+          },
           { key: "who", cell: (r) => <Who who={r.pick} /> },
           { key: "points", head: WORDS.pts, headClass: "num", figure: true, cell: (r) => <b>{r.pick.points}</b> },
           { key: "owned", head: WORDS.owned, headClass: "num", figure: true, className: "home__owned quiet", cell: (r) => pct(r.pick.eoPct) },

@@ -116,7 +116,7 @@ test("a link ends with ›, and one leaving Flol with ↗", () => {
 });
 
 test("deadline and time show your time alone, with no zone and no league time (Craig, 19 Nov 2026)", () => {
-  expect(text(<Deadline {...WEEK4_DEADLINE} />)).toBe("Deadline Wed 7:45am 9h 45m");
+  expect(text(<Deadline {...WEEK4_DEADLINE} />)).toBe("Deadline Wed 7:45am 3d 19h 35m");
   expect(text(<Time local="Sat 10:00pm" />)).toBe("Sat 10:00pm");
 });
 

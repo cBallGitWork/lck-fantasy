@@ -53,9 +53,9 @@ test("the picture's state holds its head, Rift, Total, bench, the Captain's week
     "SunKRX v BRO8:00am",
     "BFX v DNS10:30am",
     "Your weekPtsOwned",
-    "StarsT1 Faker2546%HLE Zeus1430%GEN Ruler1435%",
-    "FlopDK Siwoo86%",
-    "KillersGEN Chovy1541%HLE Zeka1422%GEN Kiin1233%",
+    "StarsT1 Faker2546%GEN Canyon1429%HLE Zeus1431%",
+    "FlopDK Siwoo812%",
+    "KillersGEN Chovy2241%T1 Peyz1633%T1 Keria747%",
     "Sponsor",
     "All sponsors are made up.",
   ]);
@@ -127,9 +127,9 @@ test("each series on the card opens its Series page: day, the opponent's crest, 
   expectInOrder(text(PICTURE), ["Wedv HLE ›W 2–1", "Satv DK ›Live 1–0"]);
 });
 
-test("the links go where the README says: Highest, Watch, Full stats, All leagues", () => {
+test("the links go where the README says: Highest (the week's top manager, Craig 30 Nov 2026), Watch, Full stats, All leagues", () => {
   const out = html(PICTURE);
-  expect(out).toContain('href="/perfect-game"');
+  expect(out).toContain('href="/manager/marco-ruiz"');
   expect(out).toContain('href="/live"');
   expect(out).toContain('href="/player/faker"');
   expect(out).toContain('href="/leagues"');
@@ -228,25 +228,24 @@ test("Weeks 1 and 2 add up: each total its starters', the Captain's ×1.5 rounde
   expect(w1.total).toBe(96);
   expect(w1.yourWeek.map((p) => `${p.label} ${p.name} ${p.points}`)).toEqual([
     "Star Faker 27",
-    "Star Ruler 16",
     "Star Zeus 15",
+    "Star Canyon 14",
     "Flop Siwoo 6",
-    "Killer Chovy 22",
-    "Killer Peyz 14",
-    "Killer Kiin 11",
+    "Killer Keria 23",
+    "Killer Chovy 20",
+    "Killer Peyz 18",
   ]);
   const w2 = week(2);
   expect(w2.starters.map((p) => p.points)).toEqual([15, 15, 30, 15, 9, 13, 15]);
   expect(w2.total).toBe(112);
-  // Chovy's sum (4.9) beats Zeka's (3.5), but Zeka's 16 is listed first (spec/12).
   expect(w2.yourWeek.map((p) => `${p.label} ${p.name} ${p.points}`)).toEqual([
     "Star Faker 30",
     "Star kkOma 15",
     "Star Siwoo 13",
     "Flop Delight 9",
-    "Killer Peyz 19",
-    "Killer Zeka 16",
-    "Killer Chovy 12",
+    "Killer Keria 22",
+    "Killer Chovy 19",
+    "Killer Peyz 18",
   ]);
   // A final week: Weeks 1 and 2 have no lines, so the rows show W or L and points.
   const out = text(<PointsPage data={w2} open="kkOma" />);

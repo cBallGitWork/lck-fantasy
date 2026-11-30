@@ -13,6 +13,9 @@ export function seriesById(list: readonly Series[], id: string): Series {
 /** A team's series. */
 export const seriesOf = (list: readonly Series[], team: string) => list.filter((s) => s.home === team || s.away === team);
 
+/** The week a series' id names: `w3-sat-1` is Week 3. */
+export const weekOfSeries = (id: string) => Number(id.slice(1, id.indexOf("-")));
+
 /** The team a team plays in a series. */
 export const opponent = (s: Series, team: string) => (s.home === team ? s.away : s.home);
 

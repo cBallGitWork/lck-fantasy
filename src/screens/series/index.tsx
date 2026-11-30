@@ -6,10 +6,10 @@ import { SERIES_BY_ID, SERIES_VIEWS } from "./fixtures";
 import { SeriesPage } from "./SeriesPage";
 import { WORDS } from "./words";
 
-/** The route `/series/$seriesId`, fed by the picture's made-up data until the backend wires it (#36). `?state=live` opens the live picture, in dev. */
+/** The route `/series/$seriesId`, fed by the made-up data at the preview's moment until the backend wires it (#36). `?state=series` opens T1 v DK final, the picture's, in dev. */
 export function SeriesScreen() {
   const { seriesId } = useParams({ strict: false });
-  const view = useDevState({ live: SERIES_VIEWS.live }) ?? (seriesId === undefined ? undefined : SERIES_BY_ID[seriesId]);
+  const view = useDevState({ series: SERIES_VIEWS.final }) ?? (seriesId === undefined ? undefined : SERIES_BY_ID[seriesId]);
   if (!view)
     return (
       <PageFrame screen="series" active="hub" account={SIGNED_IN}>

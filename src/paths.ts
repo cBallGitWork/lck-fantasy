@@ -120,6 +120,9 @@ export const SELL_SEARCH = "sell";
 /** Transfers with one of the nine already sold, as a card's Transfer out opens it. */
 export const transfersSelling = (slotOrId: string) => `${PATHS.transfers}?${SELL_SEARCH}=${encodeURIComponent(slotOrId)}`;
 
+/** The search keys the hub keeps its view under, so Back from a card it opened comes back to it: `/lck?tab=Teams&team=T1`. */
+export const HUB_SEARCH = { tab: "tab", stage: "stage", fixturesWeek: "fixtures", resultsWeek: "results", team: "team" } as const;
+
 /** The search key Pick Team opens with a player already tapped under: `/pick-team?swap=faker`. */
 export const SWAP_SEARCH = "swap";
 

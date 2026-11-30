@@ -1,4 +1,4 @@
-import { BuffIcon, count, FinalTag, GoLink, LinkGo, MainAction, OutlinedKey, ordinal, Panel, pct, RankMove, Table, Tag, Time, weekName } from "../../parts";
+import { BuffIcon, count, FinalTag, GoLink, LinkGo, MainAction, OutlinedKey, Panel, pct, RankMove, Table, Tag, Time, weekName } from "../../parts";
 import { PATHS, profileGo } from "../../paths";
 import { NewsFlag, ROLE_NAME } from "../../rift";
 import type { HomeDeadline, HomeLeague, HomeWeek } from "./types";
@@ -150,7 +150,8 @@ export function Leagues({ leagues }: { leagues: HomeLeague[] }) {
         rowKey={(l) => l.id}
         columns={[
           { key: "name", cell: (l) => l.name },
-          { key: "rank", figure: true, cell: (l) => <b>{l.kind === "private" ? ordinal(l.rank) : count(l.rank)}</b> },
+          // Plain numbers in every league, private ones too (spec/12-pages.md:140).
+          { key: "rank", figure: true, cell: (l) => <b>{count(l.rank)}</b> },
           { key: "move", figure: true, className: "home__move", cell: (l) => <RankMove move={l.move} /> },
         ]}
       />

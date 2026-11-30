@@ -139,8 +139,8 @@ export interface PlayerCardData {
   formPlace: number;
   ownedPct: number;
   ownedPlace: number;
-  transfersIn: number;
-  transfersOut: number;
+  /** The gameweek's transfers in and out, once the game is live; none before (spec/12-pages.md:301-302). */
+  transfers?: { in: number; out: number };
   /** The last 3 series, then the next 3. */
   past: PastSeries[];
   next: NextSeries[];

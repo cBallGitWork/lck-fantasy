@@ -69,6 +69,12 @@
   font-size: var(--size-head);
   font-weight: var(--w-semi);
 }
+/* A team's crest beside its code or roster name (spec/13, Shirts and crests). */
+.lck-hub__team {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
 .lck-hub__loser {
   font-weight: var(--w-regular);
 }

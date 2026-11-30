@@ -140,7 +140,7 @@ export function TeamGrid({ team, games, details = false }: { team: TeamSheet; ga
               <GameHead key={i} game={game} n={i + 1} code={team.code} details={details} />
             ))}
             <th scope="col" className="series__figure">
-              {WORDS.series}
+              {WORDS.pts}
             </th>
           </tr>
         </thead>

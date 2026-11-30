@@ -127,11 +127,11 @@ export type CheerKind = "cheer" | "jeer";
 
 export const CHEER_WORD: Record<CheerKind, string> = { cheer: "Cheer", jeer: "Jeer" };
 
-/** The key on a feed row, on Home and on Following (spec/14). */
-export const CHEER_KEY = "Cheer / Jeer";
-
 /** The picker's title and the key's name for a screen reader, with the manager's name: `Cheer or jeer Jae Kim`. */
 export const CHEER_LABEL = "Cheer or jeer";
+
+/** The key on a feed row, on Home and on Following (spec/14): `Cheer or jeer ›`. */
+export const CHEER_KEY = `${CHEER_LABEL} ›`;
 
 /** The head over the cheers and jeers received, on Following and on a profile. */
 export const CHEERS_RECEIVED = "Cheers and jeers";

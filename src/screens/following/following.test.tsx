@@ -28,12 +28,12 @@ describe("the page (1440.png)", () => {
       "GEN 2–1 HLE",
       "GEN Kiin 5 · GEN Canyon 7 · GEN Chovy 8",
       "Ended Sat 10:20am",
-      "Cheer / Jeer ›",
+      "Cheer or jeer ›",
       "Jae Kim",
       "NS 0–2 KRX",
       "KRX Rich 4 · KRX ucal 2 (Captain) · NS Lehends 3",
       "Ended Fri 1:00pm",
-      "Cheer / Jeer ›",
+      "Cheer or jeer ›",
       "Dan Okafor",
       "T1 2–1 HLE",
       "T1 Oner 11 · T1 Faker 18 (12 × 1.5) · T1 Keria 5",
@@ -45,7 +45,7 @@ describe("the page (1440.png)", () => {
       "Peyz → Ruler+4",
       "Lehends → Keria−1",
       "+ 2 more",
-      "Cheer / Jeer ›",
+      "Cheer or jeer ›",
       "Dan Okafor",
       "2 transfers, −6",
       "Lucid → Oner0",
@@ -53,7 +53,7 @@ describe("the page (1440.png)", () => {
       "Cheer sent",
       "Jae Kim",
       "no transfers",
-      "Cheer / Jeer ›",
+      "Cheer or jeer ›",
       "Week 2",
       "Jae Kim",
       "GEN 2–0 BRO",
@@ -117,8 +117,8 @@ describe("the page (1440.png)", () => {
 
   test("cheers and jeers only the live week: Week 2's rows have none", () => {
     const week2 = out.slice(out.indexOf("Week 2"));
-    expect(week2).not.toContain("Cheer / Jeer ›");
-    expect(out.match(/Cheer \/ Jeer ›/g)).toHaveLength(4);
+    expect(week2).not.toContain("Cheer or jeer ›");
+    expect(out.match(/Cheer or jeer ›/g)).toHaveLength(4);
   });
 
   test("a manager's name opens their profile, and the page sits in its frame", () => {
@@ -229,7 +229,7 @@ describe("the controls", () => {
     const sent = sendCheer(FOLLOWING, "jae", "jeer");
     const out = text(view(sent));
     expect(out.match(/Jeer sent/g)).toHaveLength(2);
-    expect(out.match(/Cheer \/ Jeer ›/g)).toHaveLength(2);
+    expect(out.match(/Cheer or jeer ›/g)).toHaveLength(2);
     expect(() => sendCheer(sent, "jae", "cheer")).toThrow("already");
   });
 });

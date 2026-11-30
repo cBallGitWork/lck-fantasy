@@ -48,13 +48,22 @@ describe("final, 2–0 (1440.png)", () => {
       "T1",
       "G1 W · 31:42 · VOD ↗",
       "G2 W · 27:10 · VOD ↗",
-      "Series",
+      "Pts",
       "DK",
       "G1 L",
       "G2 L",
-      "Series",
+      "Pts",
     ]);
     expect(words).not.toContain("Watch");
+  });
+
+  test("has one h1, the series, for a reader (plate.md, Accessibility; UI-811)", () => {
+    expect(out.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(out).toContain('<h1 class="unseen">T1 v DK</h1>');
+  });
+
+  test("draws each team's crest in the scorebug (spec/13-korean-touches.md:29; UI-167)", () => {
+    expectInOrder(out, ['class="series__bug"', 'alt="T1 crest"', "series__bug-score", 'alt="DK crest"']);
   });
 
   test("sets You beside Average at the line's right, with no worked difference (spec/12, Series page)", () => {
@@ -142,7 +151,7 @@ describe("live (1440-live.png)", () => {
   const out = html(view);
 
   test("shows the score so far, Live and Not final, and Watch ›", () => {
-    expectInOrder(text(view), ["T1", "4–1", "1–0", "3–2 · Dplus KIA", "DK", "Live", "Not final", "Solo kills and steals score at final", "Bo3 · Split 1 Week 3 · Sat 16 Jan", "10:30amWatch ›", "G1 W · 31:42 · VOD ↗", "G2 14:20", "Series", "DK", "G1 L", "G2", "Series"]);
+    expectInOrder(text(view), ["T1", "4–1", "1–0", "3–2 · Dplus KIA", "DK", "Live", "Not final", "Solo kills and steals count once final", "Bo3 · Split 1 Week 3 · Sat 16 Jan", "10:30amWatch ›", "G1 W · 31:42 · VOD ↗", "G2 14:20", "Pts", "DK", "G1 L", "G2", "Pts"]);
     expect(out).toContain('href="/live"');
     expect(out.match(/tag--live/g)).toHaveLength(1);
     expect(text(view).match(/14:20/g)).toHaveLength(1);

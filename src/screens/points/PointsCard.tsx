@@ -118,7 +118,7 @@ export function PointsCard({ player }: { player: PointsPlayer & Partial<Pick<Poi
         </table>
       )}
       <footer className="points__card-foot">
-        <LinkGo go={cardGo(player.cardId, coach)}>{WORDS.fullStats}</LinkGo>
+        <LinkGo go={cardGo(player.cardId, coach, "points")}>{WORDS.fullStats}</LinkGo>
       </footer>
     </RiftCard>
   );

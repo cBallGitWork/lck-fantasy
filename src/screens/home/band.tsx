@@ -7,11 +7,11 @@ import { fromLine, sentWord, weekSoFar, WORDS } from "./words";
 /** The Following panel's cheering: the cheer or jeer sent each manager this week, by manager id, and the key's action. */
 export interface Cheering {
   sent?: Record<string, CheerKind>;
-  /** `Cheer / Jeer ›` on a row: opens the picker (spec/14). */
+  /** `Cheer or jeer ›` on a row: opens the picker (spec/14). */
   onCheer?: (managerId: string) => void;
 }
 
-/** One followed manager's row: his name, the series, his points in it, and `Cheer / Jeer ›`, or what was sent him this week. */
+/** One followed manager's row: his name, the series, his points in it, and `Cheer or jeer ›`, or what was sent him this week. */
 export function FeedRow({ item, sent, onCheer }: { item: FeedItem } & Cheering) {
   const already = sent?.[item.managerId];
   return (
@@ -31,7 +31,7 @@ export function FeedRow({ item, sent, onCheer }: { item: FeedItem } & Cheering) 
           <span className="home__sent quiet">{sentWord(CHEER_WORD[already])}</span>
         ) : (
           <button type="button" className="home__cheer key-bare hover-line" aria-label={`${CHEER_LABEL} ${item.manager}`} onClick={() => onCheer?.(item.managerId)}>
-            {CHEER_KEY} ›
+            {CHEER_KEY}
           </button>
         )}
       </td>
@@ -39,7 +39,7 @@ export function FeedRow({ item, sent, onCheer }: { item: FeedItem } & Cheering) 
   );
 }
 
-/** Following (What binds 4): the latest feed items, each with its points and `Cheer / Jeer ›`; the latest cheer or jeer on its LED panel; Following ›. */
+/** Following (What binds 4): the latest feed items, each with its points and `Cheer or jeer ›`; the latest cheer or jeer on its LED panel; Following ›. */
 export function Following({ following, ...cheering }: { following: HomeFollowing } & Cheering) {
   const { received } = following;
   return (

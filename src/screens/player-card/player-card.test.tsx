@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { expectInOrder, html, htmlAt, text } from "../../testing/render";
+import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { CARD_FROM_PICK_TEAM, CARD_FROM_POINTS, CARD_WITH_NEWS, WEEK4_BEFORE_GAMES } from "./fixtures";
 import { cardKeysGo, PlayerCardPage } from ".";
 import { weekStarts } from "./WeekCell";
@@ -11,10 +11,12 @@ const TABS = ["This week", "Fixtures", "History", "Champions"];
 const PICK_TEAM_KEYS = ["✓ Captain", "Swap with bench", "Transfer out", "Compare ›"];
 const PICK_TEAM_META = ["₩18.5m", "price 0.5", "18.3", "form · 2nd", "46%", "owned · 1st", "+1,204 / −310 transfers this week"];
 const PICK_TEAM_STRIP = ["W2 · Fri", "11", "v BFX", "W3 · Wed", "12", "v HLE", "W3 · Sat", "5", "Live", "v DK", ...STRIP_NEXT];
-const PICK_TEAM_SEASON = ["Season", "13 games", "Total", "Per game", "Pts", "Kills", "64", "4.9", "+19", "Deaths", "26", "2.0", "−4", "Steals", "2", "0.2", "+2"];
+/** The card as Pick Team opens it, with its keys (spec/12-pages.md:317); a test's own props win. */
+const FromPickTeam = (props: Parameters<typeof PlayerCardPage>[0]) => <PlayerCardPage openedFrom="pickTeam" {...props} />;
+const PICK_TEAM_SEASON =["Season", "13 games", "Total", "Per game", "Pts", "Kills", "64", "4.9", "+19", "Deaths", "26", "2.0", "−4", "Steals", "2", "0.2", "+2"];
 
 describe("History, opened from Pick Team", () => {
-  const out = text(<PlayerCardPage />);
+  const out = text(<FromPickTeam />);
 
   test("holds the picture's content in its order", () => {
     expectInOrder(out, [
@@ -44,12 +46,12 @@ describe("History, opened from Pick Team", () => {
   });
 
   test("marks History as the chosen tab", () => {
-    expect(html(<PlayerCardPage />)).toMatch(/aria-selected="true"[^>]*>History</);
+    expect(html(<FromPickTeam />)).toMatch(/aria-selected="true"[^>]*>History</);
   });
 });
 
 describe("This week, opened from Points with T1 v DK game 2 live: the same card as from Pick Team", () => {
-  const screen = <PlayerCardPage card={CARD_FROM_POINTS} initialTab="This week" openedFrom="points" />;
+  const screen = <FromPickTeam card={CARD_FROM_POINTS} initialTab="This week" openedFrom="points" />;
   const out = text(screen);
 
   test("holds the picture's content in its order", () => {
@@ -90,17 +92,17 @@ describe("This week, opened from Points with T1 v DK game 2 live: the same card 
 
 describe("the strip's series show once", () => {
   test("History starts after the strip's 3 played, Fixtures after its 3 to come", () => {
-    const history = text(<PlayerCardPage />);
+    const history = text(<FromPickTeam />);
     expect(history).not.toContain("Sat · W 2–0 DK");
     expect(history).not.toContain("Fri · W 2–1 BFX");
-    const fixtures = text(<PlayerCardPage initialTab="Fixtures" />);
+    const fixtures = text(<FromPickTeam initialTab="Fixtures" />);
     expect(fixtures).not.toContain("T1 v KT");
     expect(fixtures).not.toContain("T1 v BRO");
   });
 });
 
 describe("Fixtures, with a news line", () => {
-  const out = text(<PlayerCardPage card={CARD_WITH_NEWS} initialTab="Fixtures" />);
+  const out = text(<FromPickTeam card={CARD_WITH_NEWS} initialTab="Fixtures" />);
 
   test("holds the picture's content in its order, the news bar first", () => {
     expectInOrder(out, [
@@ -120,12 +122,12 @@ describe("Fixtures, with a news line", () => {
   });
 
   test("shows no news bar when there is no news", () => {
-    expect(text(<PlayerCardPage />)).not.toContain("!");
+    expect(text(<FromPickTeam />)).not.toContain("!");
   });
 });
 
 describe("Champions", () => {
-  const out = text(<PlayerCardPage initialTab="Champions" />);
+  const out = text(<FromPickTeam initialTab="Champions" />);
 
   test("holds the picture's content in its order, most games first", () => {
     expectInOrder(out, [
@@ -146,13 +148,13 @@ describe("Champions", () => {
 
   test("sorts by games whatever order the data comes in", () => {
     const shuffled = { ...CARD_FROM_PICK_TEAM, champions: [...(CARD_FROM_PICK_TEAM.champions ?? [])].reverse() };
-    expectInOrder(text(<PlayerCardPage card={shuffled} initialTab="Champions" />), ["Azir", "Galio", "Sylas", "Ryze"]);
+    expectInOrder(text(<FromPickTeam card={shuffled} initialTab="Champions" />), ["Azir", "Galio", "Sylas", "Ryze"]);
   });
 });
 
 describe("the Pick Team keys", () => {
   test("offer one mark key, the Captain's", () => {
-    const out = text(<PlayerCardPage />);
+    const out = text(<FromPickTeam />);
     expectInOrder(out, ["✓ Captain", "Swap with bench"]);
     expect(out).not.toContain("Make ");
   });
@@ -180,7 +182,7 @@ describe("the Pick Team keys go on", () => {
 
 describe("This week before any of his games (Week 4, a later moment)", () => {
   const before = { ...CARD_FROM_PICK_TEAM, thisWeek: WEEK4_BEFORE_GAMES };
-  const screen = <PlayerCardPage card={before} initialTab="This week" />;
+  const screen = <FromPickTeam card={before} initialTab="This week" />;
   const out = text(screen);
 
   test("lists the week's series with opponent and time, points as —", () => {
@@ -198,7 +200,7 @@ describe("This week before any of his games (Week 4, a later moment)", () => {
     const game = { champion: "Azir", outcome: "W" as const, kda: "5/1/7", points: 6, counts: true };
     const started = { ...first, state: "live" as const, score: [1, 0] as [number, number], games: [game] };
     const week = { week: 4, series: [started, second], total: 6 };
-    const live = text(<PlayerCardPage card={{ ...CARD_FROM_PICK_TEAM, thisWeek: week }} initialTab="This week" />);
+    const live = text(<FromPickTeam card={{ ...CARD_FROM_PICK_TEAM, thisWeek: week }} initialTab="This week" />);
     expectInOrder(live, ["Wed · v KT", "1–0", "6", "G1", "Azir", "5/1/7", "6", "Sat · v GEN", "8:00am", "—", "Week 4", "6"]);
   });
 });
@@ -206,7 +208,7 @@ describe("This week before any of his games (Week 4, a later moment)", () => {
 describe("the Season panel's head", () => {
   test("counts one game as 1 game", () => {
     const season = { ...CARD_FROM_PICK_TEAM.season, games: 1 };
-    const out = text(<PlayerCardPage card={{ ...CARD_FROM_PICK_TEAM, season }} />);
+    const out = text(<FromPickTeam card={{ ...CARD_FROM_PICK_TEAM, season }} />);
     expect(out).toContain("Season 1 game");
     expect(out).not.toContain("1 games");
   });
@@ -214,7 +216,7 @@ describe("the Season panel's head", () => {
 
 describe("a tab whose data hasn't come", () => {
   test("shows nothing between the tabs and the Season panel", () => {
-    const out = text(<PlayerCardPage card={{ ...CARD_FROM_PICK_TEAM, thisWeek: undefined }} initialTab="This week" />);
+    const out = text(<FromPickTeam card={{ ...CARD_FROM_PICK_TEAM, thisWeek: undefined }} initialTab="This week" />);
     expect(out).toContain("ChampionsSeason 13 games");
   });
 });
@@ -233,13 +235,34 @@ describe("the card's week rows", () => {
 describe("the portrait (spec/13, Shirts and crests)", () => {
   test("shows his split's photo, credited Photo: LCK", () => {
     const card = { ...CARD_FROM_PICK_TEAM, photo: "/photos/faker.jpg" };
-    expect(html(<PlayerCardPage card={card} />)).toContain('src="/photos/faker.jpg" alt="Faker"');
-    expectInOrder(text(<PlayerCardPage card={card} />), ["Photo: LCK", ...HEAD]);
+    expect(html(<FromPickTeam card={card} />)).toContain('src="/photos/faker.jpg" alt="Faker"');
+    expectInOrder(text(<FromPickTeam card={card} />), ["Photo: LCK", ...HEAD]);
   });
 
   test("shows his team's crest until his photo is saved", () => {
-    const out = html(<PlayerCardPage card={{ ...CARD_FROM_PICK_TEAM, photo: undefined }} />);
+    const out = html(<FromPickTeam card={{ ...CARD_FROM_PICK_TEAM, photo: undefined }} />);
     expect(out).toContain('alt="T1 crest"');
     expect(out).not.toContain("Photo: LCK");
   });
+});
+
+describe("the keys follow where the card opened (spec/12-pages.md:317; UI-262)", () => {
+  const PICK_TEAM_ONLY = ["✓ Captain", "Make Captain", "Swap with bench", "Transfer out"];
+
+  test("from Pick Team: Captain, Swap with bench and Transfer out", async () => {
+    expectInOrder(plain(await htmlAt("/player/faker?from=pickTeam")), PICK_TEAM_KEYS);
+  });
+
+  test("from Stats, the hub or any other page: Compare alone, never Pick Team's keys", async () => {
+    for (const path of ["/player/faker", "/player/faker?from=stats"]) {
+      const out = plain(await htmlAt(path));
+      expect(out).toContain("Compare ›");
+      for (const key of PICK_TEAM_ONLY) expect(out).not.toContain(key);
+    }
+  });
+});
+
+test("the week's transfers in and out show once the game is live, never before (spec/12-pages.md:301-302; UI-244)", () => {
+  expect(text(<FromPickTeam />)).toContain("+1,204 / −310 transfers this week");
+  expect(text(<FromPickTeam card={{ ...CARD_FROM_PICK_TEAM, transfers: undefined }} />)).not.toContain("transfers this week");
 });

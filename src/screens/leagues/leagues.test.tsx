@@ -47,9 +47,9 @@ describe("a league you made (league.html)", () => {
   const out = text(table());
 
   test("heads with the name and scoring week on the band, then the tabs, the code, Copy link and Admin, then the table head", () => {
-    expectInOrder(out, ["Pub League", "Scoring from Week 1", "Season", "Split 1", "Split 2", "PUB-7K2Q", "Copy link", "Admin ▾", "Rank", "Team · Manager", "Captain", "Week 3", "Total"]);
+    expectInOrder(out, ["Pub League", "Counts from Week 1", "Season", "Split 1", "Split 2", "PUB-7K2Q", "Copy link", "Admin ▾", "Rank", "Team · Manager", "Captain", "Week 3", "Total"]);
     expect(out).not.toContain("Leave");
-    expect(html(table())).toMatch(/<h2 class="panel__title">Pub League<span class="panel__sub">Scoring from Week 1<\/span><\/h2>/);
+    expect(html(table())).toMatch(/<h2 class="panel__title">Pub League<span class="panel__sub">Counts from Week 1<\/span><\/h2>/);
   });
 
   test("lists all 12 rows in rank order, each Captain as his team's bar and code then his name, your row with its chase tag", () => {
@@ -119,7 +119,7 @@ describe("a league you made (league.html)", () => {
     const markup = html(table({ startMode: "renaming" }));
     expectInOrder(plain(markup), ["10 / 30", "Save", "Back", "Season"]);
     expect(markup).toContain('value="Pub League"');
-    expect(plain(markup)).not.toContain("Scoring from Week 1");
+    expect(plain(markup)).not.toContain("Counts from Week 1");
   });
 });
 
@@ -144,7 +144,7 @@ describe("a league you're a member of (member.html)", () => {
   const out = text(<LeagueTable league={league} nameMax={LEAGUE_NAME_MAX} actions={ACTIONS} {...tableProps(league)} />);
 
   test("has Leave in place of Admin", () => {
-    expectInOrder(out, ["Flol Discord", "Scoring from Week 3", "Season", "FLOL-22XB", "Copy link", "Leave"]);
+    expectInOrder(out, ["Flol Discord", "Counts from Week 3", "Season", "FLOL-22XB", "Copy link", "Leave"]);
     expect(out).not.toContain("Admin");
   });
 
@@ -201,7 +201,7 @@ describe("Overall in Split 1 (overall.html's layout)", () => {
 
   test("once the deadline has passed: Captains and buffs by tier, Challenger to Iron, a Captain's share as a bar in the tier's colour, no bar for a buff, a dash where none was played", () => {
     const markup = html(overall());
-    expectInOrder(plain(markup), ["Captains and buffs", "Week 3", "Tier", "Top Captain", "Share", "Top buff", "Share", "Challenger", "GEN Chovy", "61%", "Double Captain", "9%", "Iron", "T1 Faker", "58%", "—"]);
+    expectInOrder(plain(markup), ["Captains and buffs", "Week 3", "Tier", "Most captained", "Share", "Top buff", "Share", "Challenger", "GEN Chovy", "61%", "Double Captain", "9%", "Iron", "T1 Faker", "58%", "—"]);
     expect(markup).toContain('class="leagues__share-bar tier-ink--challenger"><i style="width:61%">');
     expect(markup.match(/leagues__share-bar/g)).toHaveLength(10);
     expect(markup).toMatch(/class="table__row--selected"><td[^>]*><span class="tier-tag"><svg class="tier-crest tier-ink--emerald/);
@@ -232,7 +232,7 @@ describe("Overall in Split 1 (overall.html's layout)", () => {
 
   test("a table that didn't load: the warning mark, its title and line, Try again", () => {
     const markup = html(overall({ status: "error" }));
-    expectInOrder(plain(markup), ["Table didn’t load", "Check your connection.", "Try again ›"]);
+    expectInOrder(plain(markup), ["Table didn't load", "Check your connection.", "Try again ›"]);
     expect(markup).toMatch(/role="alert"><svg class="warn-mark warn-mark--big"/);
   });
 });
@@ -287,7 +287,7 @@ describe("the page", () => {
   });
 
   test("soon.html: a league whose scoring hasn't started says when its first week starts", async () => {
-    expectInOrder(plain(await htmlAt("/leagues?state=soon")), ["Office Rift", "Scoring from Week 4", "No table yet", "Week 4 starts Wed 20 Jan"]);
+    expectInOrder(plain(await htmlAt("/leagues?state=soon")), ["Office Rift", "Counts from Week 4", "No table yet", "Week 4 starts Wed 20 Jan"]);
   });
 });
 

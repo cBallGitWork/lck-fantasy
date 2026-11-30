@@ -13,7 +13,7 @@ import { Home } from "./index";
 import type { HomeData } from "./types";
 
 const HEAD = ["Baron Steal FC", "바론 스틸 FC", "Emerald I", "에메랄드 1", "48,211", "6,904", "Badge"];
-const LEAGUES = ["Leagues", "All leagues ›", "United Kingdom", "1,402", "233", "T1 supporters", "3,118", "510", "Pub League", "2nd", "1", "Flol Discord", "14th", "2", "Sponsor", "All sponsors are made up."];
+const LEAGUES = ["Leagues", "All leagues ›", "United Kingdom", "1,402", "233", "T1 supporters", "3,118", "510", "Pub League", "2", "1", "Flol Discord", "14", "2", "Sponsor", "All sponsors are made up."];
 const NEXT = ["Next", "Week 5", "Wed 27 Jan 7:45am", "Week 6", "Wed 3 Feb 7:45am", "Week 7", "Wed 10 Feb 7:45am"];
 const deadline = (countdown: string, buff: string[] = []) => [
   "Week 4 deadline",
@@ -32,7 +32,7 @@ const following = (tag: string[]) => [
   "Week 3",
   ...tag,
   "Pts",
-  ...["Minji · GEN v HLE", "20", "Cheer / Jeer ›", "Dan · T1 v HLE", "34", "Cheer sent", "Jae · NS v KRX", "9", "Cheer / Jeer ›"],
+  ...["Minji · GEN v HLE", "20", "Cheer or jeer ›", "Dan · T1 v HLE", "34", "Cheer sent", "Jae · NS v KRX", "9", "Cheer or jeer ›"],
   ...["Sell your bot laner", "Jeer from Minji · Week 3", "Truck hire by Sponsor", "Following ›"],
 ];
 const page = (data: HomeData) => text(<Home data={data} />);
@@ -213,7 +213,7 @@ test("dates, Cheer sent and the cheer key are words, in sans; mono is for figure
 describe("cheers and jeers on the Following panel (spec/14)", () => {
   const minji = HOME_LIVE.following.items.find((item) => item.managerId === "minji")!;
 
-  test("Cheer / Jeer › on Home opens the picker on that manager", () => {
+  test("Cheer or jeer › on Home opens the picker on that manager", () => {
     const opened: string[] = [];
     press(FeedRow({ item: minji, onCheer: (id) => opened.push(id) }), "Cheer or jeer Minji");
     expect(opened).toEqual(["minji"]);
@@ -226,7 +226,7 @@ describe("cheers and jeers on the Following panel (spec/14)", () => {
   });
 
   test("no picker shows until a key is pressed", () => {
-    expect(page(HOME_LIVE)).not.toContain("Cheer or jeer");
+    expect(page(HOME_LIVE)).not.toMatch(/Cheer or jeer(?! ›)/);
   });
 
   test("draws the jeer on the shared LED panel, and says Truck only in the truck-hire credit", () => {
@@ -240,6 +240,18 @@ test("a held rank, Overall's or a league's, is RankMove's grey —", () => {
   const markup = html(<Home data={held} />);
   expect(markup.split('class="rank-held"').length - 1).toBe(held.leagues.length + 1);
   expect(markup).not.toContain("rank-up");
+});
+
+test("each of the week's series rows opens its Series page (spec/12-pages.md:88; UI-122)", () => {
+  const markup = html(<Home data={HOME_IDLE} />);
+  for (const s of HOME_IDLE.series.rows) expect(markup).toContain(`href="/series/${s.id}"`);
+});
+
+test("a private league's rank is a plain number, never an ordinal (spec/12-pages.md:140; UI-075)", () => {
+  const out = page(HOME_IDLE);
+  expect(out).not.toContain("2nd");
+  expect(out).not.toContain("14th");
+  expectInOrder(out, ["Pub League", "2", "Flol Discord", "14"]);
 });
 
 test("Overall's tier and the C carry their hover's lines (spec/12, Words)", () => {

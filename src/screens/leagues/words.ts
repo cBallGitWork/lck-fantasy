@@ -72,14 +72,13 @@ export const WORDS = {
   openLeague: "Open league",
   /** The Join sheet's error: the code finds no league, or one the manager was removed from (spec/08). */
   noSuchCode: "No league with that code",
+  /** An address naming no league of yours: `/leagues/nobody`. */
+  noSuchLeague: "No such league",
   deleteKey: "Delete league",
 } as const;
 
 /** `2027 · Split 1`: Overall's season, and the split on a split's tab. */
 export const seasonSplit = (season: string, split: string) => season + DOT + split;
-
-/** `Overall · Emerald I`: Overall in the list, with your tier (spec/08). */
-export const withTier = (league: string, tier: string) => league + DOT + tier;
 
 /** `of 212,480`: a general league's size under your rank. */
 export const ofSize = (size: string) => `of ${size}`;

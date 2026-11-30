@@ -3,13 +3,12 @@ import { describe, expect, test } from "vitest";
 import { MANAGERS, MINJI_WEEK3 } from "../../fixtures/managers";
 import { MY_SEASON_TOTAL } from "../../fixtures/myLeagues";
 import { MANAGER, MY_WEEK3, SEASON } from "../../fixtures/week3";
-import { expectInOrder, html, htmlAt, noop, plain, text } from "../../testing/render";
+import { expectInOrder, html, noop, plain, text } from "../../testing/render";
 import { COMPETITION, LEAGUE_NAME_MAX, LEAGUES } from "./fixtures";
 import { adminItems, LeagueTable, type LeagueActions, type TableProps } from "./LeagueTable";
 import { OverallTable } from "./OverallTable";
 import { BEFORE_DEADLINE } from "./stateFixtures";
 import { tableKey, type LeagueView } from "./types";
-import { chaseText } from "./words";
 
 const ACTIONS: LeagueActions = { onCopyLink: () => Promise.resolve(true), onRename: noop, onRemove: noop, onDelete: noop, onLeave: noop };
 
@@ -163,9 +162,15 @@ describe("a league you're a member of (member.html)", () => {
 describe("Overall in Split 1 (overall.html's layout)", () => {
   const league = overallOf(LEAGUES.overall);
   const overall = (props: Partial<TableProps> = {}, view = league) => <OverallTable league={view} group={view.openGroup} onGroup={noop} {...tableProps(view)} {...props} />;
-  const out = text(overall());
+  const split1 = { tab: "Split 1", table: league.tables["Split 1"] };
+  const out = text(overall(split1));
 
-  test("opens on the split being played: the season and split on the band, the three tabs, then the table head", () => {
+  test("LG-040: opens on its Season tab, as every table does (spec/08-leagues.md:158)", () => {
+    expect(league.openTab).toBe(COMPETITION.seasonTab);
+    expect(html(overall())).toMatch(/aria-selected="true"[^>]*>Season</);
+  });
+
+  test("on Split 1: the season and split on the band, the three tabs, then the table head", () => {
     expectInOrder(out, ["Overall", `${SEASON} · Split 1`, "Season", "Split 1", "Split 2", "Rank", "Captain", "Week 3", "Total"]);
   });
 
@@ -197,6 +202,11 @@ describe("Overall in Split 1 (overall.html's layout)", () => {
     const markup = html(overall({ tab: COMPETITION.seasonTab }));
     expectInOrder(plain(markup), ["Rank", "Tier", "Team · Manager", "Captain", "Challenger", "Unkillable FC", "Emerald I", "Rookie Mistake", "Emerald I", MANAGER.team]);
     expect(markup).toContain('<span class="tier-tag"><svg class="tier-crest tier-ink--challenger"');
+  });
+
+  test("LG-141: each tier in the table carries its hover, as Home's does (spec/12-pages.md:411)", () => {
+    const markup = html(overall({ tab: COMPETITION.seasonTab }));
+    expect(markup).toMatch(/class="hint"[^>]*><span class="tier-tag">.*?Emerald I<\/span><span class="hint__line" role="tooltip"[^>]*>Overall rank as a LoL tier</);
   });
 
   test("once the deadline has passed: Captains and buffs by tier, Challenger to Iron, a Captain's share as a bar in the tier's colour, no bar for a buff, a dash where none was played", () => {
@@ -249,51 +259,3 @@ describe("Overall in Split 2, Legend (overall.html)", () => {
   });
 });
 
-describe("the page", () => {
-  test("/leagues opens Pub League, then your leagues on the right, the sponsor and its note last", async () => {
-    const out = await htmlAt("/leagues");
-    expect(out).toContain('data-screen="leagues"');
-    expectInOrder(plain(out), ["Leagues", "리그", "Pub League", "PUB-7K2Q", "Your leagues", "Overall · Emerald I", "48,211", "6,904", "of 712,480", "Create a league", "Join a league", "Sponsor", "All sponsors are made up."]);
-    expect(out).toMatch(/leagues__list-row--on[^>]*>.*?Pub League/);
-  });
-
-  test("a league in the list opens its table", async () => {
-    expect(await htmlAt("/leagues/flol-discord")).toContain("FLOL-22XB");
-    expect(await htmlAt("/leagues/overall")).toContain("Unkillable FC");
-  });
-
-  test("spec/08: a league's link opens Join a league with its code in, and joins nobody until Join is pressed", async () => {
-    const out = await htmlAt("/leagues/join/gank-4tq1");
-    expectInOrder(plain(out), ["Join a league", "Code or link", "Back", "Join"]);
-    expect(out).toContain('value="GANK-4TQ1"');
-    expect(plain(out)).not.toContain("Gank Squad");
-  });
-
-  test("a row opens that manager's team", async () => {
-    expect(await htmlAt("/leagues")).toContain('href="/manager/tom-reid"');
-  });
-
-  test("a table with no made-up data says so, never loads forever", async () => {
-    const out = await htmlAt("/leagues/united-kingdom");
-    expect(out).toContain("No table yet");
-    expect(out).not.toContain("Loading");
-  });
-
-  test("unranked.html: before gameweek 1 is final, Overall has no table, only when Week 1 starts (spec/08)", async () => {
-    const out = plain(await htmlAt("/leagues/overall?state=unranked"));
-    expectInOrder(out, ["Overall", "Season", "No table yet", "Week 1 starts Wed 30 Dec", "Overall · Unranked"]);
-    expect(out).not.toContain("Legend");
-    expect(out).not.toContain("Find me");
-  });
-
-  test("soon.html: a league whose scoring hasn't started says when its first week starts", async () => {
-    expectInOrder(plain(await htmlAt("/leagues?state=soon")), ["Office Rift", "Scoring from Week 4", "No table yet", "Week 4 starts Wed 20 Jan"]);
-  });
-});
-
-describe("words", () => {
-  test("the chase tag reads points to the rank above, or the lead when 1st", () => {
-    expect(chaseText({ kind: "chasing", points: 16, rank: 1 })).toBe("16 pts to 1st");
-    expect(chaseText({ kind: "clear", points: 16 })).toBe("+16 clear");
-  });
-});

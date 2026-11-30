@@ -4,8 +4,11 @@
   padding-bottom: 0;
 }
 /* What the last step did, where it was pressed; it sticks under the page's top while the list
-   scrolls, so a buy refused far down the list still says why. */
+   scrolls, so a buy refused far down the list still says why, after the warning triangle. */
 .transfers__note {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
   position: sticky;
   top: var(--s-4);
   z-index: 1;

@@ -204,6 +204,12 @@ describe("the short sheet starts a second region (spec/16, One account, two regi
     expect(await refusal(saveLec({ favouriteTeam: t1 }))).toEqual({ rule: "signUp", problems: [{ rule: "unknownTeam", teamId: t1 }] });
   });
 
+  test("LG-004: an LEC team can't back an LCK sign-up, and nothing is stored (spec/08-leagues.md:13)", async () => {
+    const { t, save, g2 } = await twoRegions();
+    expect(await refusal(save({ favouriteTeam: g2 }))).toEqual({ rule: "signUp", problems: [{ rule: "unknownTeam", teamId: g2 }] });
+    expect(await stored(t)).toEqual({ managers: [], entries: [], picks: [] });
+  });
+
   test("an account that has never signed up is refused, and nothing is stored", async () => {
     const { t, saveLec } = await twoRegions();
     expect(await refusal(saveLec())).toEqual({ rule: "noManager" });

@@ -30,6 +30,10 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
 - The feed counts as down after 3 minutes with no new reading while a game is live, also data
   per competition, so a pause doesn't set it off. Example: G2 v Fnatic game 2, no reading from
   18:00 to 21:00 (Craig, 18 Nov 2026).
+- A game is read from its series' scheduled start, but counts as down only once its first
+  reading has come and 3 minutes then pass with nothing new. A game that never starts raises
+  nothing. Example: T1 v Gen.G at 17:00; game 2 starts at 18:00 and raises no alert before then
+  (Craig, 30 Nov 2026).
 - If the feed dies mid-series, points already shown stay at the last reading, under the Not
   final tag, until the final points land; nothing new is added. Example: Caps on 9 at 18:00
   stays on 9 (Craig, 18 Nov 2026).

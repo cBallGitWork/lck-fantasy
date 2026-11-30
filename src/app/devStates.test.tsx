@@ -37,7 +37,7 @@ const KEY: Record<string, string> = {
   "leagues/soon": "Week 4 starts Wed 20 Jan",
   "leagues/loading": "Table loading",
   "leagues/error": "Table didn’t load",
-  "leagues/unranked": "Overall · Unranked",
+  "leagues/unranked": 'Overall · <span class="hint">Unranked',
   "stats/stats": "Players",
   "stats/pergame": 'aria-pressed="true">Per game',
   "stats/coaches": "Most barons",

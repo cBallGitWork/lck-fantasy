@@ -2,7 +2,7 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { ALERT_KINDS } from "./admin/alertKinds";
 import { TEST_MANAGER_STYLES } from "./admin/testManagers";
-import { liveReading } from "./feeds/liveFeed";
+import { liveReading } from "./feeds/liveWindow";
 import { TIER_NAMES } from "./leagues/tiers";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";

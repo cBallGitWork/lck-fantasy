@@ -5,7 +5,7 @@ import schema from "../schema";
 import { modules } from "../test.setup";
 import { LCK_2027 } from "../world/season";
 import { GEN, KIIN, LIVE_WINDOWS, LYON } from "./fixtures/live.fixture";
-import type { LiveWindow } from "./liveFeed";
+import type { LiveWindow } from "./liveWindow";
 
 const { start, beforeFirstBlood, firstBlood, at15, end } = LIVE_WINDOWS;
 const GAME = start.esportsGameId;

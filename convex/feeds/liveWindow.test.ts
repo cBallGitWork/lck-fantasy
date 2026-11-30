@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { SPEC_PLAYER_TABLE } from "../scoring/scoring.fixture";
 import { DHOKLA, GEN, KIIN, LIVE_WINDOWS, LYON } from "./fixtures/live.fixture";
-import { biggestMultikill,livePlayerStats, liveTeamStats, parseLiveWindow, readWindow, type LiveReading, type LiveWindow } from "./liveFeed";
+import { biggestMultikill,livePlayerStats, liveTeamStats, parseLiveWindow, readWindow, type LiveReading, type LiveWindow } from "./liveWindow";
 
 const { start, beforeFirstBlood, firstBlood, at15, end } = LIVE_WINDOWS;
 const GOLD_AT_MINUTES = SPEC_PLAYER_TABLE.goldLeadAt.atMinutes;

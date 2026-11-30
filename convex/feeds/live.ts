@@ -8,7 +8,7 @@ import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated
 import { raiseAlert } from "../admin/alerts";
 import { now } from "../admin/clock";
 import { requireSeason } from "../world/season";
-import { errorText, parseLiveWindow, readWindow } from "./liveFeed";
+import { errorText, parseLiveWindow, readWindow } from "./liveWindow";
 
 const MS_PER_SECOND = 1000;
 const MINUTE_SECONDS = 60;

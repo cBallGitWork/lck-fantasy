@@ -10,7 +10,7 @@ import { LCK_2027 } from "../world/season";
 import { SIM_PLAN, simRows } from "../world/simSeason";
 import { OE_2026_GAMES, OE_2026_ROWS } from "../../tests/support/oe2026";
 import { oeGames } from "./oraclesElixir";
-import { biggestMultikill, livePlayerStats, liveTeamStats, readWindow, type LiveReading } from "./liveFeed";
+import { biggestMultikill, livePlayerStats, liveTeamStats, readWindow, type LiveReading } from "./liveWindow";
 import { nextReplayWindow, replayWindow } from "./replay";
 import type { OeGame } from "./oraclesElixir";
 

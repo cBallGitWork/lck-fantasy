@@ -6,13 +6,13 @@ import { v } from "convex/values";
 import { internalQuery, type MutationCtx } from "../_generated/server";
 import { findSeason } from "../world/season";
 import { liveRow, startWatching } from "./live";
-import { ELDER, FEED_ROLES, FINISHED, FRAME_GAP_MS, type FeedFrame, type FeedTeam, type LiveWindow } from "./liveFeed";
+import { ELDER, FEED_ROLES, FINISHED, FRAME_GAP_MS, type FeedFrame, type FeedTeam, type LiveWindow } from "./liveWindow";
 import { gameByOeId, storedOeGame } from "./load";
 import { num, sides, type OeGame, type OePlayerGame, type OeTeamGame } from "./oraclesElixir";
 
 /** LoL's own: every player starts a game with 500 gold, so the first frame has gold and starts the clock. */
 const STARTING_GOLD = 500;
-/** A frame this far after the last is untimed and ends any run of kills (liveFeed.ts's multikill
+/** A frame this far after the last is untimed and ends any run of kills (liveWindow.ts's multikill
  *  timers): wider than both the frame gap and the 10-second multikill gap. */
 const APART_MS = 20_000;
 /** A frame this close to the last is timed, and its kill joins a multikill. */

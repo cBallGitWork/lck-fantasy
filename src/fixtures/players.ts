@@ -2,7 +2,7 @@
 // page's price, owned %, season points and form for them, at Week 4's Tuesday, Weeks 1 to 3 final.
 // Every name and number is an example.
 
-import season from "../../data/lck/season-2027.json";
+import { SEASON_DATA as season, SEASON_FILE } from "../region";
 import { WON_PER_M } from "../parts/text/money";
 import type { PersonRole } from "../rift";
 import type { TeamCode } from "./competition";
@@ -21,14 +21,14 @@ export interface StatsPlayer {
 
 type Unpriced = Omit<StatsPlayer, "priceM">;
 
-/** Each pick's made-up price, as data/lck/season-2027.json holds it: a player's by handle, a coach's by team. */
+/** Each pick's made-up price, as the season's data holds it: a player's by handle, a coach's by team. */
 const PRICES_M = new Map(
   season.prices.flatMap(({ picks }) => picks).map((p) => [p.role === "coach" ? `coach:${p.team}` : p.handle, p.won / WON_PER_M]),
 );
 
 function priced(row: Unpriced): StatsPlayer {
   const priceM = PRICES_M.get(row.role === "coach" ? `coach:${row.team}` : row.name);
-  if (priceM === undefined) throw new Error(`${row.name} has no price in data/lck/season-2027.json`);
+  if (priceM === undefined) throw new Error(`${row.name} has no price in ${SEASON_FILE}`);
   return { ...row, priceM };
 }
 

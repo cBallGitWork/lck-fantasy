@@ -3,7 +3,7 @@
 // by Flol (spec/13). None are saved until the 2027 media days are shot, so every card shows its
 // team's crest.
 
-import season from "../../data/lck/season-2027.json";
+import { SEASON_DATA as season, SEASON_FILE } from "../region";
 
 /** Every saved portrait's URL, by `<year>/split-<n>/<handle>`. */
 const PHOTOS: Record<string, string> = Object.fromEntries(
@@ -13,7 +13,7 @@ const PHOTOS: Record<string, string> = Object.fromEntries(
 );
 
 const [split] = season.splits;
-if (!split) throw new Error("data/lck/season-2027.json has no split");
+if (!split) throw new Error(`${SEASON_FILE} has no split`);
 
 /** The split the pictures show. */
 const PHOTO_SPLIT = `${season.year}/split-${split.number}`;

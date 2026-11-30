@@ -18,8 +18,8 @@ function pickSlot(pick: ProfilePick): string {
  * role order with the C, each player's points and series, and the bench.
  */
 export function ProfilePoints({ week, onWeek, hasPrev, hasNext }: { week: PointsWeek; onWeek?: (week: number) => void; hasPrev: boolean; hasNext: boolean }) {
-  const starters = week.team?.filter((pick) => !onBench(pick)) ?? [];
-  const bench = week.team?.filter(onBench) ?? [];
+  const starters = week.squad?.filter((pick) => !onBench(pick)) ?? [];
+  const bench = week.squad?.filter(onBench) ?? [];
   return (
     <section className="profile__points" aria-label={weekNo(week.week)}>
       <div className="profile__week">
@@ -40,7 +40,7 @@ export function ProfilePoints({ week, onWeek, hasPrev, hasNext }: { week: Points
         {!week.final && <NotFinalTag />}
         {week.buff && <Tag>{week.buff}</Tag>}
       </div>
-      {week.team ? (
+      {week.squad ? (
         <DoubleCaptainOn on={week.buff === "Double Captain"}>
           <Table
             columns={PICK_COLUMNS}

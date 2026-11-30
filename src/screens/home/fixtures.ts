@@ -90,8 +90,8 @@ const following = (final: boolean): HomeFollowing => ({
   received: { cheer: "jeer", line: "Sell your bot laner", from: MANAGERS.minji.first, week: 3 },
 });
 
-const SHARED: Pick<HomeShared, "team" | "hangul" | "overall" | "leagues"> = {
-  team: MANAGER.team,
+const SHARED: Pick<HomeShared, "teamName" | "hangul" | "overall" | "leagues"> = {
+  teamName: MANAGER.teamName,
   hangul: MANAGER.hangul,
   overall: { tier: MY_OVERALL.tier, rank: MY_OVERALL.rank, move: MY_OVERALL.move },
   leagues: MY_LEAGUES.map(({ id, name, kind, rank, move }) => ({ id, name, kind, rank, move })),

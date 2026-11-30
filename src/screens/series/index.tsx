@@ -12,11 +12,11 @@ export function SeriesScreen() {
   const view = useDevState({ live: SERIES_VIEWS.live }) ?? (seriesId === undefined ? undefined : SERIES_BY_ID[seriesId]);
   if (!view)
     return (
-      <PageFrame screen="series" active="hub" account={MANAGER.team}>
+      <PageFrame screen="series" active="hub" account={MANAGER.teamName}>
         <Empty title={WORDS.noSuchSeries}>
           <LinkGo go={{ to: PATHS.hub }}>{WORDS.hub}</LinkGo>
         </Empty>
       </PageFrame>
     );
-  return <SeriesPage view={view} account={MANAGER.team} />;
+  return <SeriesPage view={view} account={MANAGER.teamName} />;
 }

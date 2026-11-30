@@ -34,7 +34,7 @@ export function ComparePage({
       ? void navigate({ to: PATHS.coachCard, params: { coachId: left.id } })
       : void navigate({ to: PATHS.playerCard, params: { playerId: left.id } });
   return (
-    <PageFrame screen="compare" active="pickTeam" account={MANAGER.team}>
+    <PageFrame screen="compare" active="pickTeam" account={MANAGER.teamName}>
       <CompareSheet left={left} right={second} onChange={() => setSecond(null)} onClose={onClose ?? backToCard}>
         {second ? (
           <HeadToHead left={left} right={second} />

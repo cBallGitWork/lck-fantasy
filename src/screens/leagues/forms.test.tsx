@@ -73,7 +73,7 @@ describe("each sheet holds its picture's content in order", () => {
   });
 
   test("remove.html: the team, that they can't rejoin, Back, Remove on a red edge (spec/08)", () => {
-    const sheet = <RemoveSheet team="Zeus Juice" onRemove={noop} onClose={noop} />;
+    const sheet = <RemoveSheet teamName="Zeus Juice" onRemove={noop} onClose={noop} />;
     expectInOrder(text(sheet), ["Remove Zeus Juice?", "They can’t rejoin.", "Back", "Remove"]);
     expect(html(sheet)).toContain('class="outlined-key outlined-key--ends"');
   });

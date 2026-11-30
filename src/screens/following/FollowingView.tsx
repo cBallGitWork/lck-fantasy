@@ -51,7 +51,7 @@ export interface FollowingActions {
 /** The Following page (1440.png): the feed on the left; requests, cheers and jeers, following and followers on the right. */
 export function FollowingView({ data, ...act }: { data: FollowingData } & FollowingActions) {
   return (
-    <PageFrame screen="following" account={MANAGER.team}>
+    <PageFrame screen="following" account={MANAGER.teamName}>
       <PageHead title={WORDS.following} hangul={WORDS.hangul} />
       <Columns className="following__grid">
         <div className="following__feed">
@@ -108,7 +108,7 @@ function Who({ manager }: { manager: Manager }) {
       <GoLink className="following__name hover-line" go={profileGo(manager.id)}>
         {manager.name}
       </GoLink>
-      <small className="following__team">{manager.team}</small>
+      <small className="following__team">{manager.teamName}</small>
     </span>
   );
 }

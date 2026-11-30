@@ -19,7 +19,7 @@ export function PointsScreen() {
   const data = week === undefined ? undefined : POINTS_WEEKS.get(week);
   if (!data)
     return (
-      <PageFrame screen="points" active="points" account={MANAGER.team}>
+      <PageFrame screen="points" active="points" account={MANAGER.teamName}>
         <Empty title={WORDS.noWeek} />
       </PageFrame>
     );

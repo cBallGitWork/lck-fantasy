@@ -56,7 +56,7 @@ export function PlayerCardPage({
         }
       : undefined;
   return (
-    <PageFrame screen="player-card" account={MANAGER.team}>
+    <PageFrame screen="player-card" account={MANAGER.teamName}>
       <Modal kind="card" title={card.name} onClose={() => router.history.back()}>
         <PlayerCard card={card} actions={actions} compare={compareGo(playerId(card.name))} initialTab={initialTab} />
       </Modal>

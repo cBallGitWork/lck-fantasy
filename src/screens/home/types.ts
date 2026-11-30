@@ -117,7 +117,7 @@ export interface HomeLeague {
 }
 
 export interface HomeShared {
-  team: string;
+  teamName: string;
   hangul: string;
   /** Overall as a LoL tier (spec/08): the tier, its rank and move. */
   overall: Standing;

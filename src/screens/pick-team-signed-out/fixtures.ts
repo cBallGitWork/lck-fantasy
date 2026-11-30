@@ -54,4 +54,4 @@ export const PART_SQUAD: Squad = {
 };
 
 /** The sign-up sheet's team name, as the Settings picture draws it. */
-export const SAMPLE_TEAM = MANAGER.team;
+export const SAMPLE_TEAM_NAME = MANAGER.teamName;

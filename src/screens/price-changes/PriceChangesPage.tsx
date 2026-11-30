@@ -60,7 +60,7 @@ export function PriceChangesPage({
   howPricesMove?: Go;
 }) {
   return (
-    <PageFrame screen="price-changes" active="stats" account={MANAGER.team}>
+    <PageFrame screen="price-changes" active="stats" account={MANAGER.teamName}>
       <div className="price-changes__head">
         <PageHead title={WORDS.title} hangul={WORDS.hangul} />
         <WeekStep prev={prev} next={next} className="price-changes__week">

@@ -26,7 +26,7 @@ export function PerfectGameScreen() {
   const game = week === undefined ? undefined : PERFECT_WEEKS.get(week);
   if (week === undefined || !game)
     return (
-      <PageFrame screen="perfect-game" active="points" account={MANAGER.team}>
+      <PageFrame screen="perfect-game" active="points" account={MANAGER.teamName}>
         <Empty title={WORDS.noWeek} />
       </PageFrame>
     );

@@ -7,7 +7,7 @@ import { WORDS } from "./words";
 import { SERIES_BY_ID, SERIES_VIEWS } from "./fixtures";
 import { SeriesFinal, SeriesLive, SeriesNext } from "./SeriesPage";
 
-const account = MANAGER.team;
+const account = MANAGER.teamName;
 
 /** The rows of the n-th table, as text. */
 const rows = (out: string, n: number) =>

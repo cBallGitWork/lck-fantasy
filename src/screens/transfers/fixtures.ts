@@ -184,7 +184,7 @@ function cardOf(p: ListPlayer): CardFacts {
 
 /** Everything the picture shows, as the page's props. */
 export const TRANSFERS_PICTURE: TransfersPageProps = {
-  account: MANAGER.team,
+  account: MANAGER.teamName,
   competition: COMPETITION,
   week: "Week 4",
   lastWeek: 3,

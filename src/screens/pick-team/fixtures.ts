@@ -88,7 +88,7 @@ const player = (p: PickTeamPick): PickPlayer => {
 };
 
 export const PICK_TEAM_DATA: PickTeamData = {
-  account: MANAGER.team,
+  account: MANAGER.teamName,
   week: `${COMPETITION} Week 4`,
   players: Object.fromEntries(PICK_TEAM_SQUAD.map((p) => [playerId(p.name), player(p)])),
   series: WEEK4_SERIES,

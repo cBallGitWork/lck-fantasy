@@ -12,20 +12,21 @@ export interface MadeUpManager {
   name: string;
   /** How Home's feed names him: the first name. */
   first: string;
-  team: string;
+  /** His fantasy team's name. */
+  teamName: string;
   /** The country set at sign-up: their flag in league tables and on their profile (spec/16, Flags). */
   country: string;
 }
 
 export const MANAGERS = {
-  minji: { id: "minji", name: "Minji Park", first: "Minji", team: "Chovy Was Right There", country: "South Korea" },
-  jae: { id: "jae", name: "Jae Kim", first: "Jae", team: "Deft Tomorrow", country: "South Korea" },
-  dan: { id: "dan", name: "Dan Okafor", first: "Dan", team: "Peanut Butter Gank", country: "United Kingdom" },
-  ella: { id: "ella", name: "Ella Wong", first: "Ella", team: "Ruler of None", country: "Netherlands" },
-  joe: { id: "joe", name: "Joe Grant", first: "Joe", team: "BeryL Backup Plan", country: "United Kingdom" },
-  tom: { id: "tom", name: "Tom Reid", first: "Tom", team: "Kiin Bean", country: "United Kingdom" },
-  sam: { id: "sam", name: "Sam Hill", first: "Sam", team: "Guma Gang", country: "United Kingdom" },
-  priya: { id: "priya", name: "Priya Shah", first: "Priya", team: "Zeus Juice", country: "United Kingdom" },
+  minji: { id: "minji", name: "Minji Park", first: "Minji", teamName: "Chovy Was Right There", country: "South Korea" },
+  jae: { id: "jae", name: "Jae Kim", first: "Jae", teamName: "Deft Tomorrow", country: "South Korea" },
+  dan: { id: "dan", name: "Dan Okafor", first: "Dan", teamName: "Peanut Butter Gank", country: "United Kingdom" },
+  ella: { id: "ella", name: "Ella Wong", first: "Ella", teamName: "Ruler of None", country: "Netherlands" },
+  joe: { id: "joe", name: "Joe Grant", first: "Joe", teamName: "BeryL Backup Plan", country: "United Kingdom" },
+  tom: { id: "tom", name: "Tom Reid", first: "Tom", teamName: "Kiin Bean", country: "United Kingdom" },
+  sam: { id: "sam", name: "Sam Hill", first: "Sam", teamName: "Guma Gang", country: "United Kingdom" },
+  priya: { id: "priya", name: "Priya Shah", first: "Priya", teamName: "Zeus Juice", country: "United Kingdom" },
 } as const satisfies Record<string, MadeUpManager>;
 
 /** Each manager's country in Leagues' tables, for his flag (spec/16, Flags): the sample manager's and MANAGERS', then the

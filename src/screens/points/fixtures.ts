@@ -200,7 +200,7 @@ function pointsWeek(facts: WeekFacts, latest: number): PointsData {
   });
   const live = list.find((s) => s.state === "live");
   return {
-    team: MANAGER.team,
+    team: MANAGER.teamName,
     hangul: MANAGER.hangul,
     week: weekNav(facts.week, latest),
     total: sum(starters.map((p) => p.points ?? 0)),

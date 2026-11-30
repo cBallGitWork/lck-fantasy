@@ -75,7 +75,7 @@ const newLeagueOpens = (scoringFrom: number): NewLeagueOpens => {
 };
 
 /** The Remove pictures' picked row, as the confirm opens on it. */
-const removePicked: OpenForm = REMOVE_PICK ? { kind: "remove", id: OPEN_LEAGUE_ID, managerId: REMOVE_PICK.managerId, team: REMOVE_PICK.team } : null;
+const removePicked: OpenForm = REMOVE_PICK ? { kind: "remove", id: OPEN_LEAGUE_ID, managerId: REMOVE_PICK.managerId, teamName: REMOVE_PICK.teamName } : null;
 
 /**
  * Leagues and one league's table (`/leagues/$leagueId`), on the shared Week 3 of Split 1, with the league forms as sheets over it.
@@ -168,7 +168,7 @@ export function LeaguesScreen() {
   const actions: LeagueActions = {
     onCopyLink: () => (league.kind === "private" ? copy("Copy link", joinLink(league.code)) : Promise.resolve(false)),
     onRename: (name) => setMine(renameLeague(mine, league.id, name)),
-    onRemove: (row) => open({ kind: "remove", id: league.id, managerId: row.managerId, team: row.team }),
+    onRemove: (row) => open({ kind: "remove", id: league.id, managerId: row.managerId, teamName: row.teamName }),
     onDelete: () => open({ kind: "delete", id: league.id }),
     onLeave: () => open({ kind: "leave", id: league.id }),
   };
@@ -176,7 +176,7 @@ export function LeaguesScreen() {
 
   return (
     <LeaguesPage
-      account={MANAGER.team}
+      account={MANAGER.teamName}
       list={<LeagueList leagues={mine.list} openId={league.id} privates={privates} onCreate={() => open({ kind: "create" })} onJoin={() => open({ kind: "join" })} />}
     >
       {league.kind === "overall" ? (
@@ -230,7 +230,7 @@ export function LeaguesScreen() {
       )}
       {form?.kind === "remove" && (
         <RemoveSheet
-          team={form.team}
+          teamName={form.teamName}
           onRemove={() => {
             setMine(removeManager(mine, form.id, form.managerId));
             close();

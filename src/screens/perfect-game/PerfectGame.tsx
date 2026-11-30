@@ -80,7 +80,7 @@ export function PerfectGame({
     <PageFrame
       screen="perfect-game"
       active="points"
-      account={MANAGER.team}
+      account={MANAGER.teamName}
       side={
         <>
           {tapped && <GamesPanel player={tapped} week={game.series} onClose={onSelect && (() => onSelect(undefined))} />}

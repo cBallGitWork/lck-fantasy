@@ -34,7 +34,7 @@ export function CoachCardPage({
 }) {
   const [tab, setTab] = useState<CoachTab>(initialTab);
   return (
-    <PageFrame screen="coach-card" active={from} account={MANAGER.team}>
+    <PageFrame screen="coach-card" active={from} account={MANAGER.teamName}>
       <Modal kind="card" title={cardTitle(data.head.name)} onClose={onClose}>
         <CoachCard data={data} from={from} tab={tab} onTab={setTab} onTransferOut={onTransferOut} />
       </Modal>

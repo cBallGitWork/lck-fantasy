@@ -22,7 +22,7 @@ export function PriceChangesScreen() {
   const data = week === undefined ? undefined : PRICE_WEEKS.get(week);
   if (week === undefined || !data)
     return (
-      <PageFrame screen="price-changes" active="stats" account={MANAGER.team}>
+      <PageFrame screen="price-changes" active="stats" account={MANAGER.teamName}>
         <Empty title={WORDS.noWeek} />
       </PageFrame>
     );

@@ -6,7 +6,7 @@ import { PROFILE, type ProfileData } from "./fixtures";
 import { nextFollow, Profile, type ProfileTab } from ".";
 
 const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
-  <Profile data={data} account={MANAGER.team} initialTab={tab} initialWeek={week} />
+  <Profile data={data} account={MANAGER.teamName} initialTab={tab} initialWeek={week} />
 );
 
 // Her tier by her name, from the tier function: 21,804th of the shared Overall's 712,480 is the top

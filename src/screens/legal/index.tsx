@@ -41,7 +41,7 @@ function Body({ block }: { block: Block }) {
 }
 
 /** Privacy or Terms: a plain page of docs/legal/'s text, with no picture (spec/12, Settings). */
-export function LegalScreen({ page, account = MANAGER.team }: { page: LegalPage; account?: string | null }) {
+export function LegalScreen({ page, account = MANAGER.teamName }: { page: LegalPage; account?: string | null }) {
   return (
     <PageFrame screen="legal" account={account}>
       <PageHead title={SCREEN_NAME[page]} />

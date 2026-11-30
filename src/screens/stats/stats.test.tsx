@@ -10,7 +10,7 @@ import { listRows, nextView, pageLabel, pageRows, priceChoices, START_VIEW, type
 import { StatsPage } from "./StatsPage";
 
 const page = (view: Partial<StatsView>, rows = SEASON_PLAYERS) => (
-  <StatsPage account={MANAGER.team} view={{ ...START_VIEW, ...view }} rows={rows} spans={SPANS} onChange={() => {}} />
+  <StatsPage account={MANAGER.teamName} view={{ ...START_VIEW, ...view }} rows={rows} spans={SPANS} onChange={() => {}} />
 );
 
 /** The picture's first page of names, in order (stats.html). */

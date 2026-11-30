@@ -8,7 +8,7 @@ import { LckHub } from "./LckHub";
 import { winPct } from "./StandingsTab";
 import type { HubTab, LckHubData } from "./types";
 
-const page = (tab: HubTab, data: LckHubData = LCK_HUB) => <LckHub data={data} account={MANAGER.team} tab={tab} />;
+const page = (tab: HubTab, data: LckHubData = LCK_HUB) => <LckHub data={data} account={MANAGER.teamName} tab={tab} />;
 
 const HEAD = ["Split 1 2027", "스플릿 1", "Deadline", "Wed 7:45am", "9h 45m"];
 const TABS = ["Fixtures", "Results", "Standings", "Teams"];

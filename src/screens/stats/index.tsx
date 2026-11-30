@@ -13,7 +13,7 @@ export function StatsScreen() {
   if (!data) throw new Error(`Stats has no data for the span "${view.span}".`);
   return (
     <StatsPage
-      account={MANAGER.team}
+      account={MANAGER.teamName}
       view={view}
       rows={view.tab === PLAYERS ? data.players : data.coaches}
       spans={SPANS}

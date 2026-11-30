@@ -45,7 +45,7 @@ export interface WeekTotal {
   notFinal: boolean;
 }
 
-export interface Panel {
+export interface PointsPanelData {
   week: WeekTotal;
   /** The series the panel's players are in; the scorebug carries its score. */
   series: { home: TeamCode; away: TeamCode };
@@ -85,7 +85,7 @@ export interface NextSeries {
 
 export interface LiveNowProps {
   bug: LiveBug;
-  panel: Panel;
+  panel: PointsPanelData;
   picker: Picker;
 }
 
@@ -94,6 +94,6 @@ export type LiveDownProps = LiveNowProps;
 export interface LiveIdleProps {
   next: NextSeries;
   last: FinalBug;
-  panel: Panel;
+  panel: PointsPanelData;
   picker: Picker;
 }

@@ -6,7 +6,7 @@ import { Buffs } from "./Buffs";
 import type { PickTeamData } from "./fixtures";
 import type { ViewProps } from "./format";
 import { canSave, changeCount, DOUBLE_CAPTAIN, pickNews, pickReducer, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
-import { PlayerCard } from "./PlayerCard";
+import { PickCard } from "./PickCard";
 import { changes as changesWord, WORDS } from "./words";
 import "./pick-team.css";
 
@@ -34,7 +34,7 @@ export function PickTeamView({ data, state, dispatch }: ViewProps) {
       account={data.account}
       side={
         <>
-          {selected && <PlayerCard state={state} dispatch={dispatch} player={selected} />}
+          {selected && <PickCard state={state} dispatch={dispatch} player={selected} />}
           <Panel title={WORDS.seriesTitle} className="pick-team__series">
             <SeriesList series={data.series} />
           </Panel>

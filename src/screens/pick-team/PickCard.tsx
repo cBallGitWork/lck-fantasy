@@ -12,7 +12,7 @@ import { among, dot, secondCaptainKey, WORDS } from "./words";
  * and season each with its rank, the group said once over the ranks; last 3 series; his keys. His series
  * are on his tile.
  */
-export function PlayerCard({ state, player: p, dispatch }: Omit<ViewProps, "data"> & { player: PickPlayer }) {
+export function PickCard({ state, player: p, dispatch }: Omit<ViewProps, "data"> & { player: PickPlayer }) {
   const slot = slotOf(state.draft, p.id);
   const role = slot === "flex" ? `${ROLE_NAME.flex}${dot}${WORDS.plays} ${ROLE_NAME[p.role]}` : ROLE_NAME[p.role];
   const move = p.priceMove;

@@ -85,7 +85,7 @@ export function BugFinal({ bug }: { bug: FinalBug }) {
   );
 }
 
-export function Idle({ next }: { next: NextSeries }) {
+export function IdleStage({ next }: { next: NextSeries }) {
   return (
     <div className="live__idle">
       <span className="live__idle-line">{[WORDS.next, next.day, next.stage, next.format].join(dot)}</span>

@@ -3,6 +3,7 @@
 import { TEAMS, type TeamCode } from "../../fixtures/week3";
 import { Field, GoLink, MainAction, Modal, OutlinedKey, plainOptions, ProviderMark, Select, SheetKeys, Time } from "../../parts";
 import { PATHS } from "../../paths";
+import { capName, isBlankName, nameLength } from "../../../shared/names";
 import { continueWith, stepOf, WORDS } from "./words";
 
 const PROVIDERS = ["Google", "Discord"] as const;
@@ -18,12 +19,9 @@ export interface SignUpAnswers {
 
 const TEAM_OPTIONS = (Object.keys(TEAMS) as TeamCode[]).map((code) => ({ value: code, label: TEAMS[code] }));
 
-/** Text cut to the name cap, hangul syllables one each. */
-export const capName = (text: string, max: number) => [...text].slice(0, max).join("");
-
 /** Save team is offered once the team is named (spaces alone are no name), a favourite team picked,
  *  a country set and the 16+ box ticked (spec/09). */
-export const canSaveTeam = (a: SignUpAnswers) => a.teamName.trim() !== "" && a.favouriteTeam !== null && a.country !== "" && a.ticked;
+export const canSaveTeam = (a: SignUpAnswers) => !isBlankName(a.teamName) && a.favouriteTeam !== null && a.country !== "" && a.ticked;
 
 function Step({ of }: { of: 1 | 2 }) {
   return <span className="pick-team-signed-out__step quiet num">{stepOf(of)}</span>;
@@ -83,7 +81,7 @@ export function SignUpStepTwo({
       <Step of={2} />
       <Field
         label={WORDS.teamName}
-        aside={`${[...answers.teamName].length}/${nameMax}`}
+        aside={`${nameLength(answers.teamName)}/${nameMax}`}
         value={answers.teamName}
         onChange={(e) => onChange({ teamName: capName(e.target.value, nameMax) })}
       />

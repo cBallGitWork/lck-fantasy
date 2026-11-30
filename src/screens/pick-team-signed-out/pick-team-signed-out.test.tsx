@@ -183,6 +183,7 @@ describe("the sign-up sheets", () => {
     const ready = { ...ANSWERS, favouriteTeam: "T1" as const, ticked: true };
     expect(canSaveTeam(ready)).toBe(true);
     expect(canSaveTeam({ ...ready, teamName: "   " })).toBe(false);
+    expect(canSaveTeam({ ...ready, teamName: "​​" })).toBe(false); // AC-804
     expect(canSaveTeam({ ...ready, favouriteTeam: null })).toBe(false);
     expect(canSaveTeam({ ...ready, country: "" })).toBe(false);
     expect(canSaveTeam({ ...ready, ticked: false })).toBe(false);

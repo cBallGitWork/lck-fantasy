@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { browserZone, SAVED_NEWS, useAnnounce, useDevState } from "../../parts";
 import { DeleteSheet } from "./DeleteSheet";
-import { ACCOUNT, BROWSER_ZONE, COUNTRIES, DEADLINE_AT, DELETE_ROWS, DRAFT, LOCKED, REMINDER_HOURS, SAVED, ZONES } from "./fixtures";
+import { ACCOUNT, BROWSER_ZONE, COUNTRIES, DEADLINE_AT, DELETE_ROWS, DRAFT, LOCKED, NAME_MAX, REMINDER_HOURS, SAVED, ZONES } from "./fixtures";
 import { canSave, type Account, type DeleteRow, type SettingsTab, type SettingsValues } from "./settings";
 import { SettingsPage } from "./SettingsPage";
 
@@ -42,6 +42,7 @@ export function Settings({
   draft: draftAtStart = savedAtStart,
   account = ACCOUNT,
   locked = LOCKED,
+  nameMax = NAME_MAX,
   deadlineAt = DEADLINE_AT,
   reminderHours = REMINDER_HOURS,
   browserZone: zone = browserZone() || BROWSER_ZONE,
@@ -58,6 +59,7 @@ export function Settings({
   draft?: SettingsValues;
   account?: Account;
   locked?: boolean;
+  nameMax?: number;
   deadlineAt?: string;
   reminderHours?: number;
   browserZone?: string;
@@ -94,6 +96,7 @@ export function Settings({
         }}
         account={account}
         locked={locked}
+        nameMax={nameMax}
         deadlineAt={deadlineAt}
         reminderHours={reminderHours}
         browserZone={zone}

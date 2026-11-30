@@ -32,7 +32,7 @@ const following = (tag: string[]) => [
   "Week 3",
   ...tag,
   "Pts",
-  ...["Minji · GEN v HLE", "20", "Cheer / Jeer ›", "Dan · T1 v HLE", "34", "Cheer sent", "Jae · NS v KRX", "9", "Cheer / Jeer ›"],
+  ...["Minji · GEN v HLE", "20", "Cheer or jeer ›", "Dan · T1 v HLE", "34", "Cheer sent", "Jae · NS v KRX", "9", "Cheer or jeer ›"],
   ...["Sell your bot laner", "Jeer from Minji · Week 3", "Truck hire by Sponsor", "Following ›"],
 ];
 const page = (data: HomeData) => text(<Home data={data} />);
@@ -205,7 +205,7 @@ test("Star, Flop, Most captained, Most bought and Most sold each carry their mar
 describe("cheers and jeers on the Following panel (spec/14)", () => {
   const minji = HOME_LIVE.following.items.find((item) => item.managerId === "minji")!;
 
-  test("Cheer / Jeer › on Home opens the picker on that manager", () => {
+  test("Cheer or jeer › on Home opens the picker on that manager", () => {
     const opened: string[] = [];
     press(FeedRow({ item: minji, onCheer: (id) => opened.push(id) }), "Cheer or jeer Minji");
     expect(opened).toEqual(["minji"]);
@@ -218,7 +218,7 @@ describe("cheers and jeers on the Following panel (spec/14)", () => {
   });
 
   test("no picker shows until a key is pressed", () => {
-    expect(page(HOME_LIVE)).not.toContain("Cheer or jeer");
+    expect(page(HOME_LIVE)).not.toMatch(/Cheer or jeer(?! ›)/);
   });
 
   test("draws the jeer on the shared LED panel, and says Truck only in the truck-hire credit", () => {

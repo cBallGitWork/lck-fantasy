@@ -14,8 +14,8 @@ to [privacy email] about anything here.
 - From Google or Discord, when you sign up: your email address and an account id. Never a
   password.
 - What you give us: your team name, hangul banner, favourite team and country, and your settings.
-- What you do in the game: your squads, transfers, Carry picks, buffs, points, leagues, follows
-  and trucks.
+- What you do in the game: your squads, transfers, Captain picks, buffs, points, leagues, follows
+  and cheers and jeers.
 - When you agreed to these pages, and which version.
 
 **Why.** To run the game you signed up for: score your team, rank it in leagues and show your

@@ -20,7 +20,7 @@ export function pickerOn(data: FollowingData, managerId: string, kind: CheerKind
 
 /**
  * The cheer picker with its state, on Following and on Home (spec/14): `open` it from a row's
- * `Cheer / Jeer ›`; `sheet` is the picker while open; sending marks the manager in `data.sent`.
+ * `Cheer or jeer ›`; `sheet` is the picker while open; sending marks the manager in `data.sent`.
  */
 export function useCheerPicker(initial: FollowingData, initialPicking: Picking | null = null) {
   const [data, setData] = useState(initial);

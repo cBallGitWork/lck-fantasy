@@ -48,11 +48,11 @@ describe("final, 2–0 (1440.png)", () => {
       "T1",
       "G1 W · 31:42 · VOD ↗",
       "G2 W · 27:10 · VOD ↗",
-      "Series",
+      "Pts",
       "DK",
       "G1 L",
       "G2 L",
-      "Series",
+      "Pts",
     ]);
     expect(words).not.toContain("Watch");
   });
@@ -142,7 +142,7 @@ describe("live (1440-live.png)", () => {
   const out = html(view);
 
   test("shows the score so far, Live and Not final, and Watch ›", () => {
-    expectInOrder(text(view), ["T1", "4–1", "1–0", "3–2 · Dplus KIA", "DK", "Live", "Not final", "Solo kills and steals score at final", "Bo3 · Split 1 Week 3 · Sat 16 Jan", "10:30amWatch ›", "G1 W · 31:42 · VOD ↗", "G2 14:20", "Series", "DK", "G1 L", "G2", "Series"]);
+    expectInOrder(text(view), ["T1", "4–1", "1–0", "3–2 · Dplus KIA", "DK", "Live", "Not final", "Solo kills and steals count once final", "Bo3 · Split 1 Week 3 · Sat 16 Jan", "10:30amWatch ›", "G1 W · 31:42 · VOD ↗", "G2 14:20", "Pts", "DK", "G1 L", "G2", "Pts"]);
     expect(out).toContain('href="/live"');
     expect(out.match(/tag--live/g)).toHaveLength(1);
     expect(text(view).match(/14:20/g)).toHaveLength(1);

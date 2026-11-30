@@ -68,3 +68,6 @@ export const PRICE_WEEKS: ReadonlyMap<number, PriceWeek> = new Map([WEEK3_PRICES
 
 /** The latest week's prices, where bare `/price-changes` opens. */
 export const LATEST_PRICE_WEEK = Math.max(...PRICE_WEEKS.keys());
+
+/** The first week with prices, where ‹ stops. */
+export const FIRST_PRICE_WEEK = Math.min(...PRICE_WEEKS.keys());

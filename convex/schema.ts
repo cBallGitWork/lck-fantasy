@@ -83,6 +83,8 @@ export default defineSchema({
     state: gameweekState,
     /** Its stage's name, one of its season's `stages`; unset in a season with none. */
     stage: v.optional(v.string()),
+    /** The settings it ran under, kept from its deadline (spec/10): read by world/season.ts's `settingsOf`. */
+    ranUnder: v.optional(v.object({ settings: seasonSettings, stages: v.optional(v.array(stage)) })),
   }).index("by_season", ["season", "number"]),
   /** A pick's price in won from a gameweek on, until its next row (docs/data-model.md, `prices`). */
   prices: defineTable({ season: v.id("seasons"), fromGameweek: v.number(), ...pricedPick, won: v.number() }).index("by_season", [

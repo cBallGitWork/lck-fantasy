@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from "react";
-import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER } from "../fixtures/competition";
+import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER } from "../fixtures/week3";
 import { captainHint, cx, Hint } from "../parts";
 import { MARK_NAME } from "./words";
 import "./MarkBadge.css";

@@ -1,4 +1,4 @@
-import { BUFFS } from "../../fixtures/competition";
+import { BUFFS } from "../../fixtures/week3";
 import { cx, DIVISION_NUMERAL, LinkGo, NONE, signed, TierTag, Time, weekName } from "../../parts";
 import { helpGo, PATHS, type Go } from "../../paths";
 import { MarkBadge } from "../../rift";

@@ -2,7 +2,7 @@
 // and the rules in rules/words.ts; every number comes from facts.ts or the competition's data, so a tuned
 // value changes the text with it.
 import type { PlayerRole } from "../../../convex/squads/squad";
-import { BUFF_DOES, CAPTAIN_MULTIPLIER, TEAM_CAP, type BuffName } from "../../fixtures/competition";
+import { BUFF_DOES, CAPTAIN_MULTIPLIER, TEAM_CAP, type BuffName } from "../../fixtures/week3";
 import { NONE } from "../../parts";
 import { ROLE_NAME, type RoleKey } from "../../rift";
 import type { CoachRow, PlayerRow, RoleGroup } from "./facts";

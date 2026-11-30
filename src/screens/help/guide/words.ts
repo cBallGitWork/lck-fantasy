@@ -1,6 +1,6 @@
 // Help's guide, every word of it: the intro, the pages the Help menu steps through, and the
 // glossary (spec/12, Help).
-import { BUFFS, CAPTAIN_MULTIPLIER, captained, HIT_POINTS, TEAM_CAP, TEAMS } from "../../../fixtures/competition";
+import { BUFFS, CAPTAIN_MULTIPLIER, captained, HIT_POINTS, TEAM_CAP, TEAMS } from "../../../fixtures/week3";
 import { plural } from "../../../parts";
 import { BANK_CAP, BENCH, BUDGET, FREE_PER_WEEK, SQUAD_SIZE, STARTERS } from "../facts";
 import { CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, orList, type Item } from "../words";

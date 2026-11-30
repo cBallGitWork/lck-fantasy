@@ -5,10 +5,10 @@
 
 import type { Ownership } from "../../../convex/gameweeks/starAndFlop";
 import { pickFlop, pickKillers, pickStars } from "../../../convex/gameweeks/yourWeek";
-import { CAPTAIN_MULTIPLIER, YOUR_WEEK_PICKS } from "../../fixtures/competition";
 import { MY_LEAGUES, MY_OVERALL } from "../../fixtures/myLeagues";
 import { playedFromSide, seriesById } from "../../fixtures/series";
 import {
+  CAPTAIN_MULTIPLIER,
   captained,
   COMPETITION,
   countedGames,
@@ -19,12 +19,14 @@ import {
   POINTS_WEEK,
   seriesPoints,
   squadIn,
+  statsOf,
   WEEK1_PLAYED,
   WEEK1_SERIES,
   WEEK2_PLAYED,
   WEEK2_SERIES,
   WEEK3_GAMES,
   WEEK3_SERIES_AT_POINTS,
+  YOUR_WEEK_PICKS,
   type GameDetail,
   type Played,
   type PointsPick,
@@ -33,7 +35,6 @@ import {
 import { count, ordinal, sum, weekLine, weekSteps } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import { flexPlays } from "../../rift";
-import { statsOf } from "../../fixtures/players";
 import { hangulOf } from "../../fixtures/rosters";
 import type { PointsData, PointsPlayer, PointsSeries, PointsStarter, WeekPick } from "./types";
 

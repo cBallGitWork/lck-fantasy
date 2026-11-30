@@ -10,10 +10,13 @@ import "./Panel.css";
  * title, `label` names it for a screen reader. `band` sets the title on the `--head-band` band in place
  * of the rule, as every panel from Transfers on (Craig, 26 Nov 2026). `flush` runs its contents edge to
  * edge, as Home's object and Transfers' List view; a flush panel's band lays its parts in a row.
+ * `titleAs="div"` draws the title as a row, not a heading, where `label` names the panel and the title
+ * is more than its name (Home's live band: `Live`, the score, the game).
  * `panel__rows` on a table gives it the ruled 40px rows, edge to edge in any panel.
  */
 export function Panel({
   title,
+  titleAs: Title = "h2",
   sub,
   label,
   band,
@@ -24,6 +27,8 @@ export function Panel({
 }: {
   /** Words, or what stands in their place while they are edited (Leagues' Rename); on a flush band, more than words (Home's `Live`, the score). */
   title?: ReactNode;
+  /** The title's element: a heading unless the title is more than the panel's name. */
+  titleAs?: "h2" | "div";
   /** What sits after the title in 14/400 (`LCK 2027 · Split 2`; approved/leagues/). */
   sub?: string;
   label?: string;
@@ -37,11 +42,11 @@ export function Panel({
   return (
     <section className={cx("panel", band && "panel--band", flush && "panel--flush", className)} aria-label={label}>
       {title && (
-        <h2 className="panel__title">
+        <Title className="panel__title">
           {title}
           {sub && <span className="panel__sub">{sub}</span>}
           {go && <span className="panel__go">{go}</span>}
-        </h2>
+        </Title>
       )}
       {children}
     </section>

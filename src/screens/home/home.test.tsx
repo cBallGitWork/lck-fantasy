@@ -139,7 +139,7 @@ describe("nothing live (1440-idle.png)", () => {
   });
 
   test("marks your Most captained with the dot", () => {
-    expect(html(<Home data={HOME_IDLE} />)).toMatch(/T1<\/span> <b>Faker<\/b><span class="me-dot"/);
+    expect(html(<Home data={HOME_IDLE} />)).toMatch(/T1 <b>Faker<\/b><span class="me-dot"/);
   });
 
   test("shows the same star and flop to every manager, every one still tied", () => {

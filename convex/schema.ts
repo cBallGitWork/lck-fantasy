@@ -221,6 +221,22 @@ export default defineSchema({
     /** In won: the price it was bought at. */
     buyPrice: v.number(),
   }).index("by_entry", ["entry", "gameweek"]),
+  /** One player out and one in, of a confirm an entry made before a gameweek's deadline
+   *  (docs/data-model.md, `transfers`; spec/03). A confirm is undone whole, the latest first. Its
+   *  hits are worked out from the gameweek's rows, never stored (convex/squads/week.ts). */
+  transfers: defineTable({
+    entry: v.id("entries"),
+    gameweek: v.number(),
+    /** The gameweek's confirms in order: 1 is its first. */
+    confirm: v.number(),
+    out: v.object(pricedPick),
+    in: v.object(pricedPick),
+    /** In won: what the pick out sold for and the pick in cost. */
+    outPrice: v.number(),
+    inPrice: v.number(),
+    /** In won: the price the pick out was bought at, his again if he is bought back or the confirm undone. */
+    outBuyPrice: v.number(),
+  }).index("by_entry", ["entry", "gameweek", "confirm"]),
   /** A buff an entry played in a gameweek (docs/data-model.md, `buffPlays`): its name, one of its
    *  season's `settings.buffs`. */
   buffPlays: defineTable({ entry: v.id("entries"), gameweek: v.number(), buff: v.string() }).index("by_entry", ["entry", "gameweek"]),

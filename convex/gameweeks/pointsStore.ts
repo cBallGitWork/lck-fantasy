@@ -9,7 +9,8 @@ import { gameweekOf } from "../leagues/store";
 import { storedSeriesGames } from "../stats/storedSeries";
 import type { PlayedBuff } from "../squads/buffs";
 import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/squad";
-import { pickOfPrice, pricedPickOf } from "../world/season";
+import { storedWeek, weekTransfers } from "../squads/storedWeek";
+import { pricedPickOf } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { seriesLine, type SeriesLine } from "./seriesLine";
 import { weekAverages } from "./weekAverage";
@@ -41,23 +42,11 @@ async function seriesInGameweek(ctx: QueryCtx, { season, number, deadline }: Doc
   return found;
 }
 
-/** An entry's week as it stood at the deadline: its squad from its latest picks up to the gameweek,
- *  its Captains in the order stored, and its buff. Null before its first gameweek: no squad yet.
- *  Hits are 0: only Save team writes picks so far, and no transfer is stored. */
+/** An entry's week as it stood at the deadline: its squad and Captains (convex/squads/storedWeek.ts),
+ *  its buff and its hits. Null before its first gameweek: no squad yet. */
 async function entryWeek(ctx: QueryCtx, entry: Doc<"entries">, gameweek: number, buffs: Doc<"seasons">["settings"]["buffs"]): Promise<ManagerWeek | null> {
-  const rows = await ctx.db
-    .query("picks")
-    .withIndex("by_entry", (q) => q.eq("entry", entry._id).lte("gameweek", gameweek))
-    .collect();
-  if (rows.length === 0) return null;
-  const latest = Math.max(...rows.map((row) => row.gameweek));
-  const picks = rows.filter((row) => row.gameweek === latest);
-  const squad: Squad = {
-    starters: picks.flatMap(({ slot, ...row }) => (slot === "bench" ? [] : [{ slot, pick: pickOfPrice(row) }])),
-    bench: picks.filter((row) => row.slot === "bench").sort((a, b) => a.benchOrder! - b.benchOrder!).map(pickOfPrice),
-  };
-  const [captain, secondCaptain] = picks.filter((row) => row.captain).map((row) => pickOfPrice(row).id);
-  if (captain === undefined) throw new Error(`Entry ${entry._id} has no Captain in gameweek ${gameweek}.`);
+  const stored = await storedWeek(ctx, entry._id, gameweek);
+  if (stored === null) return null;
   const play = await ctx.db
     .query("buffPlays")
     .withIndex("by_entry", (q) => q.eq("entry", entry._id).eq("gameweek", gameweek))
@@ -68,8 +57,8 @@ async function entryWeek(ctx: QueryCtx, entry: Doc<"entries">, gameweek: number,
     if (held === undefined) throw new Error(`Entry ${entry._id} played ${play.buff}, a buff its season doesn't hold.`);
     buff = { effect: held.effect, multiplier: held.multiplier };
   }
-  const armband = secondCaptain === undefined ? { captain } : { captain, secondCaptain };
-  return { manager: entry.teamName, gameweek, squad, armband, buff, hits: 0 };
+  const { hits } = await weekTransfers(ctx, entry, gameweek);
+  return { manager: entry.teamName, gameweek, squad: stored.squad, armband: stored.armband, buff, hits };
 }
 
 /** A season's gameweek as stored: its scoring rules, its series and each pick's games in each, and

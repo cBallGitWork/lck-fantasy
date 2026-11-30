@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { oeGames, oeSeriesGame, parseOeCsv } from "./oraclesElixir";
-import { BRION, DRX, gameOnePlayer, OE_FIXTURE_GAMES, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_FIXTURE_TEXT, OE_GAME_1 } from "./fixtures/oe";
+import { BRION, DRX, gameOnePlayer, OE_FIXTURE_GAMES, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_FIXTURE_TEXT, OE_GAME_1 } from "./fixtures/oe.fixture";
 
 const game1 = OE_GAME_1;
 const player = gameOnePlayer;

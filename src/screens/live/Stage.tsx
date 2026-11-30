@@ -1,5 +1,6 @@
 import { DOT, TeamCode, cx, FinalTag, Kit, LiveTag, Menu, score as scoreText, Time, VERSUS } from "../../parts";
 import { streamLabel } from "../../fixtures/streams";
+import { StreamLabel } from "../home/StreamLabel";
 import type { FinalBug, LiveBug, NextSeries, Picker } from "./types";
 import { WORDS } from "./words";
 
@@ -23,9 +24,7 @@ export function StreamPicker({ streams, picked, onPick }: Picker) {
           disabled={!s.live}
           onClick={() => onPick(s.id)}
         >
-          {s.name}
-          {DOT}
-          <span lang={s.lang}>{s.language}</span>
+          <StreamLabel stream={s} />
           <small className="live__chip-platform">{s.platform}</small>
         </button>
       ))}

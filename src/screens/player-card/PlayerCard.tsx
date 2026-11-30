@@ -57,7 +57,9 @@ export function PlayerCard({
           </Tag>
           <h1 className="player-card__name">
             {card.name}
-            <span className="player-card__hangul">{card.hangul}</span>
+            <span className="player-card__hangul" lang="ko">
+              {card.hangul}
+            </span>
           </h1>
           <p className="player-card__quiet quiet">{card.legalName}</p>
         </div>

@@ -1,8 +1,8 @@
 # Regions
 
-The LCK-or-LEC chooser at bare flol.gg, the region switcher in the top bar, Flol's badge for each region and the LEC's colours ([spec/16](../../../../spec/16-regions.md), issue #375).
+The LCK-or-LEC chooser at bare flol.gg, the region switcher in the top bar, Flol's badge for each region, the LEC's colours and the short sheet that starts a second region ([spec/16](../../../../spec/16-regions.md), issue #375).
 
-**Approved:** Craig, 30 Nov 2026, on the tenth pass: `Approved`. The LEC's colours he picked on 29 Nov 2026.
+**Approved:** Craig, 30 Nov 2026, on the tenth pass: `Approved`. The LEC's colours he picked on 29 Nov 2026. The short sheet: Craig, 30 Nov 2026, `Yes approve`.
 
 | File | Shows |
 |---|---|
@@ -10,8 +10,12 @@ The LCK-or-LEC chooser at bare flol.gg, the region switcher in the top bar, Flol
 | `1440-switcher.png`, `switcher.html` | The switcher's four states: in the LCK, in the LEC, no LEC team yet, a visitor |
 | `1440-leagues.png`, `leagues-switcher.html` | The switcher in a full page's top bar (Leagues) |
 | `1440-badges.png`, `badges.html` | Both badges at 200, 96, 48, 32 and 20px |
+| `1440-sheet.png`, `sheet.html` | The short sheet over the LEC's pick-a-team page: a name typed, no favourite team yet |
+| `1440-sheet-open.png`, `sheet.html#open` | The favourite team's list open |
+| `1440-sheet-ready.png`, `sheet.html#ready` | Both filled, Save team on |
 | `badges.js` | The one drawing: `regionBadge("LCK" \| "LEC", width)` gives the SVG |
 | `lec.css` | The LEC's ground and colours, set on `.lec` |
+| `lec-shirts.js` | The LEC shirts the sheet's page draws ([lec-shirts/](../lec-shirts/README.md)) |
 | `lec-crests.js` | The LEC teams' crests the chooser draws ([lec-crests/](../lec-crests/README.md)) |
 
 ## The badges
@@ -36,16 +40,29 @@ OGN's Champions Korea star and the EU LCS shield, for the badges. The LEC broadc
 - `Schedule`: the league's own page, under that name in both regions.
 - With no team in a region, the bar is short: Stats and Schedule, and your own name in place of a team name, until the team is saved.
 
+## The short sheet
+
+An LCK manager starts the LEC from the switcher, picks nine on the LEC's pick-a-team page and presses Save team. The sheet asks only for a team name and a favourite team: sign-in, country and the 16-or-over tick are on the account. It is the first sign-up sheet's shape ([settings](../settings/README.md), `1440-signup2.png`) on the LEC's colours.
+
+- **Team name**: text, 20 characters, with a counter.
+- **Favourite team**: a list of the ten, alphabetical, each with its crest and code; no default. Under it: `You can't change these after your first deadline, Sat 4:45pm.`
+- **Save team**: off, with the reason beside it (`Pick a favourite team`), until both are filled. On Save team, one cheer: `Baron Steal EU is in. FIGHTING!`, then the LEC's Pick Team with the saved team.
+- **Back** and `✕`: close the sheet, back to the squad.
+- The page behind is drawn only as the sheet's ground; the LEC's pick-a-team page is the front door's, on the LEC's colours.
+
 ## Placeholders
 
 - Weeks, deadlines, countdowns and series are made up. The LEC's facts are data, checked when the 2027 schedule is out (spec/16).
 - `Sponsor` is a made-up slot.
-- No phone picture yet: the chooser's two halves, its row of ten crests and the top bar need their own 390 round.
+- The sheet's rosters, prices and owned figures are made up, and `Baron Steal EU` and `Sam Carter` are made-up names.
+- No phone picture yet: the chooser's two halves, its row of ten crests, the top bar and the sheet need their own 390 round. The mobile reviewer's notes for it: the sheet rising from the foot with Save team at its foot, and the favourite team as a grid of crests.
 
 ## Still to draw in this round
 
-The second-region short sheet, the two-region profile top and the flags.
+The two-region profile top and the flags.
 
 ## The panel
 
 Two designers' clean-up notes, then ten reviewers on the eighth pass (30 Nov 2026). Taken: the bill straightened, the wordmark recentred, the fake-bold outline dropped, `LEC` cleared of its keyline, `FLOL` matched to `EUROPE`, lettering dropped at small sizes, the small shield redrawn, the plain 20px star, a Flol word on the LCK badge, no badge beside titles. Not taken: a larger star on the chooser (it knocked the two halves out of line), a deadline dot on the other region's key (a new feature), filling the active key in the region's colour.
+
+The short sheet had two panels (30 Nov 2026): four reviewers, then six. Taken: Save team greyed out properly with its reason beside it, a teal focus ring, no badge in the title band, the lock line in the Broadcast voice (never `gameweek`; Craig, 30 Nov 2026), the squad summary line cut, the sheet centred over the page so the page's own Save team is covered. Not taken: dropping `✕` or Back (the first sheet has both), countries in the team list (not specced), a 24-hour clock in the LEC (Craig: one time format for all leagues).

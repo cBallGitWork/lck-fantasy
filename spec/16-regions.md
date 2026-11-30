@@ -1,5 +1,7 @@
 # Regions
 
+**Contents:** [The LEC](#the-lec) · [Weeks in the LEC](#weeks-in-the-lec) · [Leagues in the LEC](#leagues-in-the-lec) · [One account, two regions](#one-account-two-regions) · [Badges and colours](#badges-and-colours) · [Profile and following](#profile-and-following) · [Flags](#flags)
+
 Craig's answers only, from the `/grill` of 18 Nov 2026. Where this file is silent the rule is
 FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questions are in
 [docs/to-grill.md](../docs/to-grill.md).
@@ -98,3 +100,7 @@ leagues and tables, on the same rules and the same pages.
   regions.
 - A player's nationality flag shows by his name in the player list and the player pop-up, in the
   LEC only. Each player's nationality is data.
+- Where flags show and don't (Craig, 30 Nov 2026). A manager's: league tables and the profile, and
+  not the Following feed or the top bar. An LEC player's: the Transfers list, the Stats table and
+  the pop-up, and not the Rift's shirts, the short card, a league table's Captain column, Compare,
+  Price changes or Series. An LCK player has no flag anywhere.

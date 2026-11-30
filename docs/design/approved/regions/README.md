@@ -13,6 +13,9 @@ The LCK-or-LEC chooser at bare flol.gg, the region switcher in the top bar, Flol
 | `1440-sheet.png`, `sheet.html` | The short sheet over the LEC's pick-a-team page: a name typed, no favourite team yet |
 | `1440-sheet-open.png`, `sheet.html#open` | The favourite team's list open |
 | `1440-sheet-ready.png`, `sheet.html#ready` | Both filled, Save team on |
+| `1440-flags.png`, `flags.html` | The flags' four places on one sheet: a league table, the profile, the LEC's player list, the LEC's player pop-up |
+| `flags-leagues.html`, `flags-transfers.html`, `flags-card.html` | Each place's source: its page's picture with flags added. `flags-*.png` are the sheet's crops |
+| `flags.js` | The picture's flags: `flag(country, width)` gives the SVG |
 | `badges.js` | The one drawing: `regionBadge("LCK" \| "LEC", width)` gives the SVG |
 | `lec.css` | The LEC's ground and colours, set on `.lec` |
 | `lec-shirts.js` | The LEC shirts the sheet's page draws ([lec-shirts/](../lec-shirts/README.md)) |
@@ -49,6 +52,20 @@ An LCK manager starts the LEC from the switcher, picks nine on the LEC's pick-a-
 - **Save team**: off, with the reason beside it (`Pick a favourite team`), until both are filled. On Save team, one cheer: `Baron Steal EU is in. FIGHTING!`, then the LEC's Pick Team with the saved team.
 - **Back** and `✕`: close the sheet, back to the squad.
 - The page behind is drawn only as the sheet's ground; the LEC's pick-a-team page is the front door's, on the LEC's colours.
+
+## Flags
+
+**Approved:** Craig, 30 Nov 2026: `Yes, save it`. Where a flag shows is his answer the same day (spec/16, Flags).
+
+- **A league table:** the manager's country flag leads the Team · Manager cell, 20px, so the flags line up.
+- **The profile:** before the name, as the profile top draws it.
+- **The LEC's player list** (Transfers, and Stats' table the same way): the player's nationality flag leads his row, 18px. A coach has none, and his name keeps the flags' gap. The list is 480 wide in the LEC, up from 424, so `Hans Sama` and `BrokenBlade` fit.
+- **The LEC's player pop-up:** after his name, 32px, where an LCK player shows his hangul. The pop-up's picture is the old white card: only the flag's place binds.
+- A flag is flat, 3:2, with a faint light edge so a black stripe holds on the dark ground. Hovering it names the country, which is also its accessible name.
+- One flag a player, the country the LEC lists him under (`BrokenBlade` Germany).
+- G2's team bar is white, as its kit's plate and crest are black and white (Craig, 30 Nov 2026: red isn't their colour); the short sheet's was corrected with it.
+- The four reviewers' fixes taken: Vladi Greek, Korea's trigrams the right way round, Captain for Carry on the pop-up, LEC days Saturday to Monday, the light edge. Not taken: the flag beside the manager's own name (ragged), the list kept at 424 with names cut short, home-nation flags for the UK (not asked for).
+- Not drawn: Stats in the LEC, whose picture is still the old look. Nationalities here are made up from memory and are data in the build (#376).
 
 ## Placeholders
 

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flags</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<style>
+/* The flags (spec/16, Flags; issue #375): the four places a flag shows, each a crop of its page's picture with flags
+   added. Sources: flags-leagues.html, flags-transfers.html, flags-card.html and the profile top (regions/profile-top.html). */
+html, body { margin: 0; background: #04050D; color: #EEF1F8; font: 400 14px/20px "IBM Plex Sans", sans-serif; }
+.sheet { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 32px 24px; padding: 32px; align-items: start; }
+h1 { grid-column: 1 / -1; margin: 0; font: 700 28px/32px "IBM Plex Sans", sans-serif; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+figcaption { color: #9AA6C8; } figcaption b { color: #EEF1F8; font-weight: 600; }
+img { display: block; max-width: 100%; border: 1px solid #22305A; }
+.tall { grid-row: span 3; }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <h1>Flags</h1>
+  <figure><figcaption><b>A league table, both regions.</b> The manager's country flag leads the Team · Manager cell, so the flags line up.</figcaption><img src="flags-leagues.png" alt=""></figure>
+  <figure class="tall"><figcaption><b>The player list, LEC only.</b> The player's nationality flag leads his row. A coach has none. The list is 480 wide, up from 424, to fit LEC names.</figcaption><img src="flags-list.png" alt=""></figure>
+  <figure><figcaption><b>The profile, both regions.</b> As approved with the profile top: the flag before the name.</figcaption><img src="flags-profile.png" alt=""></figure>
+  <figure><figcaption><b>The player pop-up, LEC only.</b> The flag after his name, where an LCK player shows his hangul.</figcaption><img src="flags-card.png" alt=""></figure>
+</main>
+</body>
+</html>

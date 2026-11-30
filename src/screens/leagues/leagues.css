@@ -29,6 +29,19 @@
   align-items: center;
   gap: var(--s-2);
 }
+/* A copy key, and its line in `--down` after the warning mark when the clipboard refuses (plate.md, States). */
+.leagues__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.leagues__copy-error {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-size: var(--size-body);
+  color: var(--down);
+}
 .leagues__body {
   margin: 0 calc(var(--s-4) * -1);
 }

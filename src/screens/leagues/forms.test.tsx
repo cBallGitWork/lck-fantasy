@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { dimCloses } from "../../parts/controls/Modal";
 import { expectInOrder, html, noop, plain, text } from "../../testing/render";
-import { copy } from "./CopyKey";
+import { copy, CopyKeyFace, type CopyResult } from "./CopyKey";
 import { JOINABLE, LEAGUE_NAME_MAX, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_LEAGUE_TABLES, NEW_TABLE, PRIVATE_LEAGUE_CAP, REMOVED_FROM, SCORING_WEEKS } from "./fixtures";
 import { codeOf, freeCode, joinBoxCode, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague } from "./forms";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
@@ -167,6 +167,14 @@ describe("copying a code or link", () => {
     expect(logged).toHaveBeenCalledTimes(2);
     logged.mockRestore();
   });
+
+  test("LG-830: a refused copy says so beside the key, after the warning mark (plate.md, States: Error)", () => {
+    const face = (result: CopyResult) => html(<CopyKeyFace result={result} onPress={noop}>{WORDS.copyLink}</CopyKeyFace>);
+    expectInOrder(plain(face("failed")), [WORDS.copyLink, WORDS.copyFailed]);
+    expect(face("failed")).toMatch(/role="alert"><svg class="warn-mark"/);
+    expect(plain(face("copied"))).toBe(WORDS.copied);
+    expect(plain(face(null))).toBe(WORDS.copyLink);
+  });
 });
 
 describe("a sheet's dim", () => {
@@ -184,6 +192,15 @@ describe("Join's three outcomes (spec/08, Private leagues)", () => {
     expect(codeOf(" gank-4tq1 ")).toBe("GANK-4TQ1");
     const found = join("https://example.test/join/gank-4tq1");
     expect(found.kind === "join" && found.entry.view.name).toBe("Gank Squad");
+  });
+
+  test("LG-809: a pasted link with a trailing /, a ?query or a #part still names its code (spec/08-leagues.md:48)", () => {
+    const link = "https://example.test/leagues/join/gank-4tq1";
+    for (const pasted of [`${link}/`, `${link}?utm_source=x`, `${link}#x`, `${link}/?utm_source=x#x`, ` ${link} `]) {
+      expect(codeOf(pasted), pasted).toBe("GANK-4TQ1");
+      const found = join(pasted);
+      expect(found.kind === "join" && found.entry.view.name, pasted).toBe("Gank Squad");
+    }
   });
 
   test("a code no league has finds nothing", () => {

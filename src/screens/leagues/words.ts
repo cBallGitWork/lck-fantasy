@@ -21,6 +21,8 @@ export const WORDS = {
   copyCode: "Copy code",
   /** A copy key, for a moment once the clipboard holds it. */
   copied: "Copied",
+  /** Beside a copy key whose clipboard refused. */
+  copyFailed: "Couldn’t copy",
   admin: "Admin ▾",
   rename: "Rename",
   removeManager: "Remove a manager",

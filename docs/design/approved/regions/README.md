@@ -89,10 +89,6 @@ An LCK manager starts the LEC from the switcher, picks nine on the LEC's pick-a-
 - The sheet's rosters, prices and owned figures are made up, and `Baron Steal EU` and `Sam Carter` are made-up names.
 - No phone picture yet: the chooser's two halves, its row of ten crests, the top bar and the sheet need their own 390 round. The mobile reviewer's notes for it: the sheet rising from the foot with Save team at its foot, and the favourite team as a grid of crests.
 
-## Still to draw in this round
-
-The flags.
-
 ## The panel
 
 Two designers' clean-up notes, then ten reviewers on the eighth pass (30 Nov 2026). Taken: the bill straightened, the wordmark recentred, the fake-bold outline dropped, `LEC` cleared of its keyline, `FLOL` matched to `EUROPE`, lettering dropped at small sizes, the small shield redrawn, the plain 20px star, a Flol word on the LCK badge, no badge beside titles. Not taken: a larger star on the chooser (it knocked the two halves out of line), a deadline dot on the other region's key (a new feature), filling the active key in the region's colour.

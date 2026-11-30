@@ -81,6 +81,7 @@ export const MANAGER = {
   team: "Baron Steal FC",
   hangul: "바론 스틸 FC",
   name: "Sam Lee",
+  country: "United Kingdom",
 } as const;
 
 /** A player's or coach's id, as his card is reached by: his name in lower case. */

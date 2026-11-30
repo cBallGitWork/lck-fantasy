@@ -111,6 +111,12 @@ describe("History", () => {
   });
 });
 
+test("her country's flag sits before her name in the banner, named, and nowhere else on the page (spec/16, Flags)", () => {
+  const markup = html(page("Points"));
+  expectInOrder(markup, ["Chovy Was Right There", `class="flag profile__flag" role="img" aria-label="South Korea" title="South Korea"`, "Minji Park"]);
+  expect(markup.match(/class="flag /g)).toHaveLength(1);
+});
+
 describe("her tier", () => {
   test("shows by her team name in the banner, once: not again in the Leagues column (spec/08)", () => {
     const markup = html(page("Points"));

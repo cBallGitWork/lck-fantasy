@@ -17,6 +17,8 @@ export interface ProfileManager {
   id: string;
   name: string;
   team: string;
+  /** The manager's country: the flag before their name (spec/16, Flags). */
+  country: string;
   /** The team name in hangul, on the banner (spec/13). */
   hangul: string;
   follow: FollowState;
@@ -161,6 +163,7 @@ export const PROFILE: ProfileData = {
     id: MANAGERS.minji.id,
     name: MANAGERS.minji.name,
     team: MANAGERS.minji.team,
+    country: MANAGERS.minji.country,
     hangul: "쵸비는 바로 거기 있었다",
     follow: "following",
     overall: { ...OVERALL, tier: overallTierOf(OVERALL.rank) },

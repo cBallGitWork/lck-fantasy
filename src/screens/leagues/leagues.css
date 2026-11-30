@@ -107,6 +107,13 @@
 .leagues__chase {
   margin-left: var(--s-2);
 }
+/* The manager's flag leads the cell, inline so a long name still ends in `…` (approved/regions/, Flags). */
+.leagues__flag {
+  display: inline-block;
+  width: var(--m-flag-row);
+  margin-right: var(--s-2);
+  vertical-align: middle;
+}
 /* A table on its way: `--fill` bars where its figures go. */
 .leagues__skel {
   display: inline-block;

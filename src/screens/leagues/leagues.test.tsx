@@ -67,6 +67,13 @@ describe("a league you made (league.html)", () => {
     expect(markup).not.toContain("leagues__pod--4");
   });
 
+  test("each manager's country flag leads the Team · Manager cell, and the Captain column has none (spec/16, Flags)", () => {
+    const markup = html(table());
+    const flag = (country: string) => `class="flag leagues__flag" role="img" aria-label="${country}" title="${country}"`;
+    expectInOrder(markup, [flag(MANAGERS.minji.country), MANAGERS.minji.team, flag(MANAGER.country), MANAGER.team, flag("Nigeria"), "Gank Plank"]);
+    expect(markup.match(/class="flag /g)).toHaveLength(12);
+  });
+
   test("is the Table part's: your row selected, and each row ends in its centred ›", () => {
     const markup = html(table());
     expect(markup).toMatch(/class="table__row--selected"[^]*Baron Steal FC/);

@@ -95,6 +95,9 @@ const measure = {
   colTier: 152,
   colCaptain: 152,
   colScore: 120,
+  /** A manager's flag (plate.md, A flag): leading a league table's Team · Manager cell, and before the name on the profile. */
+  flagRow: 20,
+  flagName: 24,
   /** Profile Points' slot, player and Pts columns. */
   colSlot: 150,
   colPlayer: 230,
@@ -154,8 +157,9 @@ const measure = {
 
 /** Opacities: an empty slot's shirt outline (front door picture). A
  *  dimmed tile is darkened, never see-through: its brightness and its colour, kept (approved/pick-team/).
- *  The towers, inhibitors and nexus on the Rift, quieter than the tiles. The coin behind Double Captain's icon. */
-const opacity = { emptyShirt: 0.25, dim: 0.6, dimColour: 0.3, mapMarks: 0.7, buffIconBack: 0.55 } as const;
+ *  The towers, inhibitors and nexus on the Rift, quieter than the tiles. The coin behind Double Captain's icon.
+ *  A flag's faint light edge (approved/regions/flags.js). */
+const opacity = { emptyShirt: 0.25, dim: 0.6, dimColour: 0.3, mapMarks: 0.7, buffIconBack: 0.55, flagEdge: 0.4 } as const;
 
 /** A Rift tile's sizes as shares of the Rift's side, so tiles size with it (approved/pick-team/): the
  *  tile, its card, its kit. */

@@ -1,12 +1,9 @@
+import { byFileName } from "../util/byFileName";
 import { cx } from "../util/cx";
 import "./Flag.css";
 
 /** Each country's flag, held as data (`data/flags/<country>.svg`), keyed by its file name. */
-const FLAGS: Record<string, string> = Object.fromEntries(
-  Object.entries(import.meta.glob<string>("../../../data/flags/*.svg", { eager: true, query: "?url", import: "default" })).map(
-    ([path, url]) => [path.match(/([^/]+)\.svg$/)?.[1] ?? path, url],
-  ),
-);
+const FLAGS = byFileName(import.meta.glob<string>("../../../data/flags/*.svg", { eager: true, query: "?url", import: "default" }));
 
 /** A country's file name: `United Kingdom` is `united-kingdom`. */
 const fileOf = (country: string) => country.toLowerCase().replace(/\s+/g, "-");

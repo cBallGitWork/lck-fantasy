@@ -20,8 +20,8 @@ export {
   type SquadSlot,
 } from "./roles";
 export { Shirt } from "./Shirt";
-export { PLAN } from "./riftPlan";
-export { RIFT_SLOTS, type RiftPlace, type RiftPoint } from "./slots";
+export { ofRift } from "./riftPlan";
+export { RIFT_SLOTS, type RiftPoint } from "./slots";
 export { MarkBadge, type Mark } from "./MarkBadge";
 export { NewsFlag, Rift, Tile } from "./Tile";
 export { RIFT_VIEW, type BoardView } from "./views";

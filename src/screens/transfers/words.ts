@@ -1,6 +1,6 @@
 // Transfers' words, named once. Every word a player reads on this screen lives here.
 
-import { ordinal } from "../../parts";
+import { placeOf } from "../../parts";
 import type { PersonRole } from "../../rift";
 import type { SortKey } from "./plan";
 
@@ -69,7 +69,7 @@ export const SORT_WORDS = { points: "Points", price: "Price", owned: "Owned" } a
 const ROLE_PLURAL: Record<PersonRole, string> = { top: "tops", jng: "junglers", mid: "mids", bot: "bots", sup: "supports", coach: "coaches" };
 
 /** `Season points · 4th of 10 tops`: before the card's season points, their rank among his role. */
-export const seasonRank = (rank: number, n: number, role: PersonRole) => `Season points · ${ordinal(rank)} of ${n} ${ROLE_PLURAL[role]}`;
+export const seasonRank = (rank: number, n: number, role: PersonRole) => `Season points · ${placeOf(rank, `${n} ${ROLE_PLURAL[role]}`)}`;
 
 /** `Kingen added`, `Siwoo removed`, `Siwoo restored`: what a step did. */
 export const added = (name: string) => `${name} added`;

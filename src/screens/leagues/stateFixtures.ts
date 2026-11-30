@@ -4,7 +4,7 @@
 
 import { POINTS_WEEK, WEEK1_SERIES } from "../../fixtures/week3";
 import { COMPETITION, LEAGUE_LIST, LEAGUES, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_TABLE, SCORING_WEEKS } from "./fixtures";
-import type { MyLeagues } from "./forms";
+import { withLeague, type MyLeagues } from "./forms";
 import type { LeagueView, PrivateEntry, ScoringWeek } from "./types";
 
 /** The names of the cap picture's private leagues past the sample manager's two (cap.html). */
@@ -47,10 +47,7 @@ function another(name: string, i: number): PrivateEntry {
 }
 
 /** At the cap: 25 private leagues (cap.html). */
-export const AT_CAP: MyLeagues = MORE_LEAGUES.map(another).reduce(
-  (mine, { summary, view }) => ({ list: [...mine.list, summary], views: { ...mine.views, [view.id]: view } }),
-  MY_LEAGUES_NOW,
-);
+export const AT_CAP: MyLeagues = MORE_LEAGUES.map(another).reduce(withLeague, MY_LEAGUES_NOW);
 
 /** No private league yet (none.html). */
 export const NO_PRIVATE: MyLeagues = {

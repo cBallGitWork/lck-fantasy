@@ -266,6 +266,9 @@ export const NEW_LEAGUE = { name: "Office Rift", code: "OFF-9R3D" } as const;
 /** How a new or joined league's table opens: this week, Season, no rows yet. */
 export const NEW_TABLE: NewTable = { week: WEEK, deadlinePassed: true, openTab: COMPETITION.seasonTab };
 
+/** Dragon Pit's code: the league the sample manager was removed from. */
+const DRAGON_PIT_CODE = "DRGN-5PX3";
+
 /** A league the Join picture's code finds (join.html), and one the sample manager was removed from. Ranks and sizes are made up. */
 export const JOINABLE: PrivateEntry[] = [
   {
@@ -274,12 +277,12 @@ export const JOINABLE: PrivateEntry[] = [
   },
   {
     summary: { id: "dragon-pit", name: "Dragon Pit", kind: "private", mark: { kind: "group" }, rank: 4, move: null, size: 15 },
-    view: { kind: "private", id: "dragon-pit", name: "Dragon Pit", code: "DRGN-5PX3", scoringFrom: 1, role: "member", ...NEW_TABLE, tables: {} },
+    view: { kind: "private", id: "dragon-pit", name: "Dragon Pit", code: DRAGON_PIT_CODE, scoringFrom: 1, role: "member", ...NEW_TABLE, tables: {} },
   },
 ];
 
 /** The codes of the leagues the sample manager was removed from: Join finds nothing there (spec/08). */
-export const REMOVED_FROM: ReadonlySet<string> = new Set(["DRGN-5PX3"]);
+export const REMOVED_FROM: ReadonlySet<string> = new Set([DRAGON_PIT_CODE]);
 
 /** The code the join-bad picture types: one character off Gank Squad's. */
 export const BAD_CODE = "GANK-4TQ9";

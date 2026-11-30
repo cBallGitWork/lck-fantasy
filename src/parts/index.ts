@@ -72,7 +72,7 @@ export { SheetKeys } from "./controls/SheetKeys";
 export { TabPanel, Tabs } from "./controls/Tabs";
 export { FinalTag, LiveTag, NotFinalTag, Tag } from "./display/Tag";
 export { TierMark, TierTag, type Standing } from "./display/TierMark";
-export { TierCrest, tierInk, type TierKind } from "./display/TierCrest";
+export { TierCrest, tierInk } from "./display/TierCrest";
 export { Toast } from "./controls/Toast";
 export { Time } from "./display/Time";
 export { TopBar } from "./frame/TopBar";

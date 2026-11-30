@@ -9,7 +9,7 @@ import type { Pick } from "../squads/squad";
 import { literals } from "../world/seasonSettings";
 import { pickOfPrice, pricedPickOf, pricesFor } from "../world/season";
 import { gameweekOf } from "./store";
-import { carryShown } from "./tables";
+import { picksShown } from "./tables";
 import { TIER_PICKS_FROM_GAMEWEEK, tierPicks, type DeadlinePicks } from "./tierPicks";
 import { overallTier, TIER_NAMES } from "./tiers";
 
@@ -31,7 +31,7 @@ export const countTierPicks = internalMutation({
   },
   handler: async (ctx, { season, gameweek, ranks, cutoffs }) => {
     const { deadline } = await gameweekOf(ctx, season, gameweek);
-    if (!carryShown(deadline, await now(ctx))) throw new Error(`Gameweek ${gameweek}'s deadline hasn't passed: its picks can still change.`);
+    if (!picksShown(deadline, await now(ctx))) throw new Error(`Gameweek ${gameweek}'s deadline hasn't passed: its picks can still change.`);
     if ((await countOf(ctx, season, gameweek)) !== null) throw new Error(`Gameweek ${gameweek}'s Captains and buffs are already counted.`);
     const { settings } = (await ctx.db.get(season))!;
     const effects = new Map(settings.buffs.map((buff) => [buff.name, buff.effect]));
@@ -63,7 +63,7 @@ export const tierPicksOf = internalQuery({
   handler: async (ctx, { season, gameweek, entry }) => {
     if (gameweek < TIER_PICKS_FROM_GAMEWEEK) return null;
     const { deadline } = await gameweekOf(ctx, season, gameweek);
-    if (!carryShown(deadline, await now(ctx))) return null;
+    if (!picksShown(deadline, await now(ctx))) return null;
     const count = await countOf(ctx, season, gameweek);
     if (count === null) return null;
     const mine =

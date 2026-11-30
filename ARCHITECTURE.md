@@ -71,7 +71,7 @@ Each folder has a README saying what goes in it.
 | `src/fixtures/` | Made-up data the screens are built on until the backend wires real data. |
 | `src/testing/` | Test helpers: a part or screen rendered to HTML or text inside the app's router. |
 | `src/screens/` | One folder per screen in the site map (`docs/design/site-map.html`), named as it is there. |
-| `src/rift/` | The Rift view and Card view: the map, the tiles, the shirts, the role icons, the bench bar. Builds on `src/parts`; parts never import it. |
+| `src/rift/` | The Rift view and Card view: the map, the tiles, the shirts, the role icons, the bench bar, the player's card under the Rift. Builds on `src/parts`; parts never import it. |
 | `src/parts/` | Parts shared by two or more screens: the top bar and page frame, tables, tabs, tags, keys, modal, menu, form fields, states, in `frame/`, `controls/`, `display/`, `text/` and `util/` (`src/parts/README.md`). |
 | `data/` | Seed data held per competition and season: teams, kit colours, stages. Data, never constants in code. |
 | `tests/` | Tests that cross features: a replayed gameweek, the signed-out pick to sign-up path. |
@@ -87,6 +87,6 @@ The rules:
 - `convex/world` and `convex/stats` never import from the game's folders (`squads`, `leagues`). The game reads the real world; it never writes it.
 - Only `convex/feeds` talks to a stats source, and only `convex/outbound` leaves the server.
 - A screen never imports from another screen (src/screens/README.md).
-- Every word a player reads on a screen lives in that screen's `words.ts`, next to its code; words two screens share, such as the Carry's C, live in `src/parts` or `src/rift`. Moved one screen at a time, Pick Team first (Craig, 18 Nov 2026).
+- Every word a player reads on a screen lives in that screen's `words.ts`, next to its code; words two screens share, such as the Captain's C, live in `src/parts` or `src/rift`. Moved one screen at a time, Pick Team first (Craig, 18 Nov 2026).
 - A screen's CSS classes start with its folder's name (`.points__side`); a test fails on any other.
 - Before adding a helper or a fixture, search for its home and reuse it.

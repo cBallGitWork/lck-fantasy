@@ -35,7 +35,7 @@ export function SeriesLine({ series }: { series: PointsSeries[] }) {
 
 interface TeamProps {
   starters: PointsStarter[];
-  /** The player whose breakdown is open. */
+  /** The player whose card is open. */
   open?: string;
   onOpen: (name: string) => void;
 }

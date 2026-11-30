@@ -94,7 +94,7 @@ interface LeagueBase {
   name: string;
   /** The week in the Week column. */
   week: number;
-  /** The Week and Captain columns, and Overall's tier panel, show once the week's deadline has passed (spec/08; `carryShown`). */
+  /** The Week and Captain columns, and Overall's tier panel, show once the week's deadline has passed (spec/08; `picksShown`). */
   deadlinePassed: boolean;
   openTab: TableTab;
   /** Tables by tab, and on Overall's grouped tab by `tab/group` (`tableKey`). */

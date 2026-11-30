@@ -1,5 +1,5 @@
 import { formatWon, NONE } from "../../parts";
-import { PLAN, Rift, ROLE_NAME, Tile, type PersonRole, type SquadSlot } from "../../rift";
+import { ofRift, Rift, ROLE_NAME, Tile, type PersonRole, type SquadSlot } from "../../rift";
 import type { SlotHolder } from "./lineup";
 import { weekAgainst, type Fixture } from "./plan";
 import { groupAt } from "./spots";
@@ -38,7 +38,7 @@ export function RiftSquad({
         {groups.map(({ role, holders }) => {
           const [x, y] = groupAt(role, holders.length);
           return (
-            <div key={role} className="transfers__group" style={{ left: `${(x / PLAN) * 100}%`, top: `${(y / PLAN) * 100}%` }}>
+            <div key={role} className="transfers__group" style={{ left: ofRift(x), top: ofRift(y) }}>
               <span className="transfers__group-role">{ROLE_NAME[role]}</span>
               <div className="transfers__group-tiles">
                 {holders.map((holder) =>

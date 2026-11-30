@@ -8,6 +8,9 @@ export type Point = readonly [x: number, y: number];
 /** The plan's own square: every point below, and each tile's place (slots.ts), is in it. */
 export const PLAN = 720;
 
+/** A point on the square Rift as a share of it, so what stands on it stays on its lane at any width. */
+export const ofRift = (v: number) => `${(v / PLAN) * 100}%`;
+
 /** The walls: the dark left between the lanes and the jungle's paths. Each is a ring of points. */
 export const WALLS: readonly string[] = [
   "72,74 79,77 82,82 68,96 65,96 59,88 68,86 71,82",

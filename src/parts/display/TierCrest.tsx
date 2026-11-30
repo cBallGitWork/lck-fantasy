@@ -87,7 +87,7 @@ export function TierCrest({ tier, home = false, className }: { tier: TierKind; h
     );
   }
   const gold = cx(tier === "challenger" && "tier-crest__gold");
-  const rim = cx(home && "tier-crest__rim");
+  const gemRim = cx(home && "tier-crest__rim");
   return (
     <svg className={cx("tier-crest", tierInk(tier), className)} style={width} viewBox="0 0 48 40" aria-hidden="true">
       <defs>
@@ -111,7 +111,7 @@ export function TierCrest({ tier, home = false, className }: { tier: TierKind; h
       ))}
       <path className={gold} d={COLLAR} />
       <path className="tier-crest__shade" d={COLLAR} opacity={SHADE.collar} />
-      <path className={cx(gold, rim)} d={GEM} />
+      <path className={cx(gold, gemRim)} d={GEM} />
       <path className="tier-crest__shade" d={GEM_SIDE} opacity={SHADE.gem} />
       <path className="tier-crest__light" d={GEM_TOP} opacity={SHADE.light} />
     </svg>

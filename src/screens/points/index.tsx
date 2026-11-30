@@ -23,6 +23,6 @@ export function PointsScreen() {
         <Empty title={WORDS.noWeek} />
       </PageFrame>
     );
-  // Keyed by week, so stepping to another week closes the open breakdown.
+  // Keyed by week, so stepping to another week closes the open player's card.
   return <PointsPage key={week} data={data} view={rememberedView(VIEW_KEYS.board, POINTS_VIEWS)} onView={keepView} />;
 }

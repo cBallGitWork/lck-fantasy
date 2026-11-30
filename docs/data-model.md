@@ -95,6 +95,8 @@ Notes:
 | `entryGameweeks` | an entry's result for a gameweek | entry, gameweek, points, hits, rank, the auto-subs made |
 | `leagues` | a mini-league | name, kind (overall, country, supporter, private, Legend, Rise), join code |
 | `leagueEntries` | an entry in a league | league, entry, joined from gameweek |
+| `deadlineTiers` | an entry's Overall tier at a gameweek's deadline | season, gameweek, entry, tier |
+| `tierPicks` | Overall's Captains and buffs by tier for a gameweek | season, gameweek, the ten rows |
 
 - **A squad before sign-up.** The onboarding rule (pick first, sign up after) means a squad can
   exist with no manager. The draft squad lives in the browser, and becomes an `entries` row on

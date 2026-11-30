@@ -71,7 +71,7 @@ function Row({ k, figure, rank }: { k: string; figure: ReactNode; rank: number }
  * can swap with are lit on the board. The coach, and a bench player, have only Full card.
  */
 function CardKeys({ state, player: p, starter, dispatch }: Omit<ViewProps, "data"> & { player: PickPlayer; starter: boolean }) {
-  const full = <LinkGo go={cardGo(p.id, p.role === "coach")}>{WORDS.fullCard}</LinkGo>;
+  const full = <LinkGo go={cardGo(p.id, p.role === "coach", "pickTeam")}>{WORDS.fullCard}</LinkGo>;
   if (p.role === "coach" || !starter) return <div className="pick-team__keys">{full}</div>;
   const { captain, secondCaptain, buff } = state.draft;
   const captainOn = captain === p.id;

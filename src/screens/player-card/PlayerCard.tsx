@@ -87,7 +87,7 @@ export function PlayerCard({
           <b className="player-card__figure num">{pct(card.ownedPct)}</b>
           {ownedPlace(ordinal(card.ownedPlace))}
         </span>
-        <span className="player-card__quiet quiet">{transfersThisWeek(inOut(card.transfersIn, card.transfersOut))}</span>
+        {card.transfers && <span className="player-card__quiet quiet">{transfersThisWeek(inOut(card.transfers.in, card.transfers.out))}</span>}
       </div>
       <div className="player-card__body">
         <div className="player-card__main">

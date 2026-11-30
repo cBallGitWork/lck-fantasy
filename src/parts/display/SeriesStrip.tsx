@@ -1,3 +1,5 @@
+import { seriesGo } from "../../paths";
+import { GoLink } from "../controls/GoLink";
 import { cx } from "../util/cx";
 import { bestOf } from "../text/figures";
 import { LiveTag } from "./Tag";
@@ -5,6 +7,8 @@ import "./SeriesStrip.css";
 
 /** A series a card's strip shows: when, and against whom. */
 interface StripSeries {
+  /** The series' id: its cell opens the Series page (spec/12-pages.md:88). */
+  id: string;
   week: number;
   day: string;
   opponent: string;
@@ -30,12 +34,12 @@ export function beyondStrip<R extends { week: number; day: string }>(rows: reado
   return rows.filter((r) => !shown.has(cellKey(r)));
 }
 
-/** A card's series strip: the last 3 with his points (`Live` while live), a 2px `--text` rule, then the next 3, the first in `--text`. */
+/** A card's series strip: the last 3 with his points (`Live` while live), a 2px `--text` rule, then the next 3, the first in `--text`. Each cell opens its series. */
 export function SeriesStrip({ past, next }: { past: readonly StripPast[]; next: readonly StripNext[] }) {
   return (
     <div className="series-strip">
       {past.map((s) => (
-        <div key={cellKey(s)} className="series-strip__cell">
+        <GoLink key={cellKey(s)} go={seriesGo(s.id)} className="series-strip__cell hover-line">
           <span className="series-strip__when quiet">
             W{s.week} · {s.day}
           </span>
@@ -44,16 +48,16 @@ export function SeriesStrip({ past, next }: { past: readonly StripPast[]; next: 
             {s.live && <LiveTag />}
           </b>
           <span className="series-strip__when quiet">v {s.opponent}</span>
-        </div>
+        </GoLink>
       ))}
       <span className="series-strip__now" />
       {next.map((s, i) => (
-        <div key={cellKey(s)} className="series-strip__cell">
+        <GoLink key={cellKey(s)} go={seriesGo(s.id)} className="series-strip__cell hover-line">
           <span className="series-strip__when quiet">
             W{s.week} · {s.day} · {bestOf(s.bestOf)}
           </span>
           <span className={cx("series-strip__next num", i === 0 && "series-strip__next--first")}>v {s.opponent}</span>
-        </div>
+        </GoLink>
       ))}
     </div>
   );

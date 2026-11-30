@@ -263,6 +263,19 @@ describe("Fixtures (the player card's 1440-fixtures.png)", () => {
   });
 });
 
+test("Transfer out shows only from Pick Team; from any other page Compare alone (spec/12-pages.md:317)", async () => {
+  expect(plain(await htmlAt("/coach/kkoma?from=pickTeam"))).toContain("Transfer out");
+  const elsewhere = plain(await htmlAt("/coach/kkoma"));
+  expect(elsewhere).toContain("Compare ›");
+  expect(elsewhere).not.toContain("Transfer out");
+});
+
+test("the week's transfers in and out show once the game is live, never before (spec/12-pages.md:301-302)", () => {
+  expect(text(card(FROM_POINTS, "points", "History"))).toContain("+310 / −95 transfers this week");
+  const before = { ...FROM_POINTS, meta: { ...FROM_POINTS.meta, transfers: undefined } };
+  expect(text(card(before, "points", "History"))).not.toContain("transfers this week");
+});
+
 test("a news line shows above the header, as on the player card", () => {
   const out = text(card({ ...FROM_PICK_TEAM, news: "Out for Wednesday's series" }, "pickTeam", "History"));
   expectInOrder(out, ["! Out for Wednesday's series", "Coach · T1"]);

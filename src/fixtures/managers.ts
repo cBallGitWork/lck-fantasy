@@ -61,6 +61,12 @@ const COUNTRY_OF: Record<string, string> = {
   "Ivy Moss": "United States",
 };
 
+/** A made-up manager's id, from his name, as his league rows link it: `Tom Reid` is `tom-reid`. */
+export const managerIdOf = (name: string) => name.toLowerCase().replace(/\W+/g, "-");
+
+/** Every made-up manager's id a page links to: MANAGERS' own and each league row's. Any other `/manager/<id>` names nobody. */
+export const MADE_UP_MANAGER_IDS: ReadonlySet<string> = new Set([...Object.values(MANAGERS).map((m) => m.id), ...Object.keys(COUNTRY_OF).map(managerIdOf)]);
+
 /** A made-up manager's country, by his name. */
 export function countryOf(manager: string): string {
   const country = COUNTRY_OF[manager];

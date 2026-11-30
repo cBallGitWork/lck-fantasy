@@ -1,5 +1,5 @@
 import { SIGNED_IN } from "../../fixtures/week3";
-import { type Column, cx, Empty, money, GoLink, LinkGo, MeDot, PageFrame, PageHead, pct, Table, TeamCode, Time, WeekStep } from "../../parts";
+import { type Column, cx, Empty, money, GoLink, LinkGo, MeDot, MoveMark, PageFrame, PageHead, pct, Table, TeamCode, Time, WeekStep } from "../../parts";
 import { cardGo, type Go } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { PriceMove, PriceWeek } from "./fixtures";
@@ -29,6 +29,7 @@ const COLUMNS: Column<PriceMove>[] = [
     ),
   },
   { key: "was", head: WORDS.was, figure: true, cell: (row) => <span className="price-changes__was">{money(row.wasM)}</span> },
+  { key: "move", cell: (row) => <MoveMark money={row.nowM - row.wasM} /> },
   { key: "now", head: WORDS.now, figure: true, cell: (row) => <b>{money(row.nowM)}</b> },
   { key: "owned", head: WORDS.owned, figure: true, cell: (row) => pct(row.ownedPct) },
 ];

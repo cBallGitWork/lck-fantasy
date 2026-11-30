@@ -1,7 +1,7 @@
 import { Fragment } from "react";
-import { cx, Empty, firstClick, formatWon, Menu, Panel, pct, TeamCode } from "../../parts";
+import { cx, Empty, firstClick, formatWon, Menu, Panel, pct, TeamCode, WarnMark } from "../../parts";
 import { PERSON_ROLES, ROLE_NAME } from "../../rift";
-import { ALL, listRows, outOf, weekAgainst, type Fixture, type ListFilters, type ListPlayer, type Plan, type RoleFilter, type SortKey, type SquadPlayer } from "./plan";
+import { ALL, listRows, outOf, weekAgainst, type Fixture, type ListFilters, type ListPlayer, type Note, type Plan, type RoleFilter, type SortKey, type SquadPlayer } from "./plan";
 import { keyFor, replacing, SORT_WORDS, sortLabel, teamLabel, WORDS } from "./words";
 import "./PlayerList.css";
 
@@ -33,8 +33,8 @@ export function PlayerList({
   teams: string[];
   plan: Plan;
   filters: ListFilters;
-  /** What the last `+` did: `Kingen added`, or why a buy was refused. */
-  note: string | null;
+  /** What the last step did: `Kingen added`, or why a buy was refused, with the warning triangle. */
+  note: Note | null;
   /** Whose card shows. */
   shown: string | null;
   onFilters: (filters: ListFilters) => void;
@@ -47,7 +47,8 @@ export function PlayerList({
   return (
     <Panel title={out ? replacing(out.name) : WORDS.players} band className="transfers__players">
       <p className="transfers__note" role="status">
-        {note}
+        {note?.refused && <WarnMark />}
+        {note?.toast}
       </p>
       <div className="transfers__tabs">
         {ROLE_TABS.map((tab) => (

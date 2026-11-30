@@ -11,7 +11,7 @@ const card = (out: string) => (out.split('class="rift-card ')[1] ?? "").split('c
 
 test("the Coach's card (1440-coach.png): his lines, no K D A, each series' result its own row under its games, no C or Captains averaged, and his coach card", () => {
   const coach = <PointsPage data={POINTS_FIXTURE} open="kkOma" />;
-  expect(html(coach)).toContain('href="/coach/kkoma"');
+  expect(html(coach)).toContain('href="/coach/kkoma?from=points"');
   const out = text(coach);
   expect(out).not.toContain("Captains averaged");
   expectInOrder(out, [

@@ -29,7 +29,8 @@ export function TransfersScreen() {
 
   const onConfirm: TransfersPageProps["onConfirm"] = (transfers, lineup) => {
     const after = confirmTransfers(week.squad, TRANSFERS_NOW.players, week.rules, transfers, lineup);
-    const confirm: Confirm = { id: `c${week.confirms.length + 1}`, ...timeIn(new Date().toISOString(), browserZone()), moves: after.moves, hit: after.hit };
+    const at = new Date().toISOString();
+    const confirm: Confirm = { id: `c${week.confirms.length + 1}`, at, ...timeIn(at, browserZone()), moves: after.moves, hit: after.hit };
     setBefore({ ...before, [confirm.id]: week });
     setWeek({ squad: after.squad, rules: after.rules, confirms: [confirm, ...week.confirms] });
   };

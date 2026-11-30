@@ -54,20 +54,15 @@ export const WEEK3_FINAL_SQUAD: PointsPick[] = POINTS_SQUAD.map((pick) => ({
 /** A squad member's points in each series he played, before the Captain's ×1.5. */
 export const seriesPointsOf = (pick: PointsPick) => pick.series.map((s) => ({ id: s.id, points: seriesPoints(s.games, s.coachResult) }));
 
-/** A squad member's week before the Captain's ×1.5; `without` leaves a series out. */
-export const rawWeekOf = (pick: PointsPick, without?: string) =>
-  sum(
-    seriesPointsOf(pick)
-      .filter((s) => s.id !== without)
-      .map((s) => s.points),
-  );
+/** A squad member's week before the Captain's ×1.5. */
+export const rawWeekOf = (pick: PointsPick) => sum(seriesPointsOf(pick).map((s) => s.points));
 
 /** A squad member's week as it counts for Baron Steal FC: the Captain's ×1.5 in. */
-export const weekOf = (pick: PointsPick, without?: string) => (pick.mark === "C" ? captained(rawWeekOf(pick, without)) : rawWeekOf(pick, without));
+export const weekOf = (pick: PointsPick) => (pick.mark === "C" ? captained(rawWeekOf(pick)) : rawWeekOf(pick));
 
 /** Each starter's week by card id, at a moment's squad. */
-const startersWeek = (squad: PointsPick[], without?: string): Readonly<Record<string, number>> =>
-  Object.fromEntries(squad.filter((p) => p.slot !== "bench").map((p) => [playerId(p.name), weekOf(p, without)]));
+const startersWeek = (squad: PointsPick[]): Readonly<Record<string, number>> =>
+  Object.fromEntries(squad.filter((p) => p.slot !== "bench").map((p) => [playerId(p.name), weekOf(p)]));
 
 const totalOf = (byId: Readonly<Record<string, number>>) => sum(Object.values(byId));
 
@@ -81,14 +76,13 @@ export const squadIn = (played: Record<string, Played>): PointsPick[] =>
 
 /**
  * Baron Steal FC's Week 3 as Home, Live, Points and the cards give it, worked from the squad: each
- * starter's points at Points' moment, by card id (the Captain's after ×1.5), the same with the live
- * series left out (the feed down), and once final.
+ * starter's points at Points' moment, by card id (the Captain's after ×1.5), and once final. With
+ * the feed down, the points stay at the live ones (spec/11, Live).
  */
 export const MY_WEEK3 = (() => {
   const live = startersWeek(POINTS_SQUAD);
-  const down = startersWeek(POINTS_SQUAD, LIVE_SERIES_ID);
   const final = startersWeek(WEEK3_FINAL_SQUAD);
-  return { live, liveTotal: totalOf(live), down, downTotal: totalOf(down), final, finalTotal: totalOf(final) };
+  return { live, liveTotal: totalOf(live), final, finalTotal: totalOf(final) };
 })();
 
 /** Baron Steal FC's Weeks 1 and 2, final, worked from their games as Points shows them. */

@@ -7,8 +7,8 @@ import { WORDS } from "./words";
 const CHIP_ROWS = 6;
 
 /**
- * One chip per stream up to the picture's six; the one you're watching filled, those not live dashed
- * and greyed. More ▾, only when there are more, lists the rest with their channels.
+ * One chip per stream up to the picture's six; the one you're watching filled, those not live dashed,
+ * greyed and not pickable (spec/12, Live). More ▾, only when there are more, lists the rest with their channels.
  */
 export function StreamPicker({ streams, picked, onPick }: Picker) {
   const more = streams.slice(CHIP_ROWS);
@@ -20,6 +20,7 @@ export function StreamPicker({ streams, picked, onPick }: Picker) {
           type="button"
           className={cx("live__chip", s.id === picked && s.live && "live__chip--on", !s.live && "live__chip--off")}
           aria-pressed={s.id === picked}
+          disabled={!s.live}
           onClick={() => onPick(s.id)}
         >
           {s.name}
@@ -32,7 +33,7 @@ export function StreamPicker({ streams, picked, onPick }: Picker) {
         <Menu
           label={WORDS.more}
           className="live__chip"
-          items={more.map((s) => ({ label: `${streamLabel(s)}${DOT}${s.platform}${DOT}${s.channel}`, onChoose: () => onPick(s.id) }))}
+          items={more.map((s) => ({ label: `${streamLabel(s)}${DOT}${s.platform}${DOT}${s.channel}`, onChoose: () => onPick(s.id), off: !s.live }))}
         />
       )}
     </div>

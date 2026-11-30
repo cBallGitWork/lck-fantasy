@@ -23,7 +23,7 @@ interface Pick {
 
 /** One of your players in the panel's series: this series' games beneath his name. */
 export interface PanelPlayer extends Pick {
-  /** Each game's points; null where the feed is down. */
+  /** Each game's points; null where the feed has no reading of it. */
   games: (number | null)[];
   /** The last game is the live one. */
   liveGame?: boolean;

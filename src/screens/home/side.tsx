@@ -115,7 +115,7 @@ export function WeekPanel({ week }: { week: HomeWeek }) {
         </div>
       </dl>
       <Table
-        own="home__rows"
+        own="panel__rows home__rows"
         headRowClass="home__sub"
         rows={[...starFlop.stars.map((pick) => ({ kind: "star" as const, pick })), ...starFlop.flops.map((pick) => ({ kind: "flop" as const, pick }))]}
         rowKey={(r) => `${r.kind}-${r.pick.name}`}
@@ -135,7 +135,7 @@ export function Leagues({ leagues }: { leagues: HomeLeague[] }) {
   return (
     <Panel title={WORDS.leagues} band go={<LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>} className="home__panel">
       <Table
-        own="home__rows"
+        own="panel__rows home__rows"
         rows={leagues}
         rowKey={(l) => l.id}
         columns={[

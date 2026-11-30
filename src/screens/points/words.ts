@@ -5,7 +5,6 @@ import type { WeekPick } from "./types";
 
 export const WORDS = {
   seriesTitle: "This week's series",
-  sponsor: "Sponsor",
   total: HEADS.total,
   average: HEADS.average,
   highest: HEADS.highest,

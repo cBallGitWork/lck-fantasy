@@ -36,3 +36,41 @@
   font-size: var(--size-body);
   font-weight: var(--w-semi);
 }
+/* Contents edge to edge (Home's object, Transfers' List view). Its band is 48 tall and holds more than
+   words, its parts in a row at the body's size: Home's `Live`, the score, the game (approved/home/). */
+.panel--flush {
+  padding: 0;
+}
+.panel--flush > .panel__title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--m-card-head);
+  margin: 0;
+  padding: var(--s-1) var(--s-4);
+  font-size: var(--size-body);
+  font-weight: var(--w-regular);
+}
+/* A table's ruled 40px rows, edge to edge in the panel (Home, Points' side column, Transfers). */
+.panel__rows {
+  width: calc(100% + 2 * var(--s-4));
+  margin: 0 calc(var(--s-4) * -1);
+}
+.panel--flush .panel__rows {
+  width: 100%;
+  margin: 0;
+}
+.panel__rows td,
+.panel__rows th {
+  height: var(--m-row);
+  border-top: var(--m-rule) solid var(--line);
+  white-space: nowrap;
+}
+.panel__rows td:first-child,
+.panel__rows th:first-child {
+  padding-left: var(--s-4);
+}
+.panel__rows td:last-child,
+.panel__rows th:last-child {
+  padding-right: var(--s-4);
+}

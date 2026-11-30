@@ -1,12 +1,15 @@
 import { convexTest } from "convex-test";
 import { ConvexError } from "convex/values";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { WON_PER_M } from "../../shared/money";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
+import { lckOeId } from "../world/teams.fixture";
+
+vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import type { Pick, Squad } from "./squad";
 import { storedWeek, weekTransfers } from "./storedWeek";
 import type { WeekRefusal } from "./weekStore";
@@ -56,7 +59,7 @@ function season(splits = [1, 1, 1]): SeasonFile {
 async function world(data = season()) {
   const t = convexTest(schema, modules);
   await t.mutation(internal.world.season.loadSeason, { data });
-  const t1 = await t.run((ctx) => ctx.db.insert("teams", { name: "T1", oeId: "oe-t1" }));
+  const t1 = await t.run((ctx) => ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }));
   const { entry } = await t.mutation(internal.signIn.store.saveNewTeam, {
     ...LCK,
     account: ACCOUNT,

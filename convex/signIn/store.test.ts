@@ -1,9 +1,12 @@
 import { convexTest } from "convex-test";
 import { ConvexError } from "convex/values";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { WON_PER_M } from "../../shared/money";
 import { internal } from "../_generated/api";
 import { LCK_2027, type SeasonFile } from "../world/season";
+import { lckOeId } from "../world/teams.fixture";
+
+vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import schema from "../schema";
 import type { Pick, Squad } from "../squads/squad";
 import { modules } from "../test.setup";
@@ -45,7 +48,7 @@ const SQUAD: Squad = {
 async function world(data = season()) {
   const t = convexTest(schema, modules);
   await t.mutation(internal.world.season.loadSeason, { data });
-  const t1 = await t.run((ctx) => ctx.db.insert("teams", { name: "T1", oeId: "oe-t1" }));
+  const t1 = await t.run((ctx) => ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }));
   const save = (fields: Partial<{ squad: Squad; teamName: string; favouriteTeam: string; country: string; account: string; invite: string; competition: string }> = {}) =>
     t.mutation(store.saveNewTeam, {
       ...LCK,
@@ -84,6 +87,7 @@ describe("Save team makes the entry (spec/09, Signing up)", () => {
     expect(entries).toMatchObject([{ teamName: "Baron Steal FC", favouriteTeam: t1, firstGameweek: 2, bank: 6 * WON_PER_M }]);
     expect(picks).toHaveLength(9);
     expect(picks.filter((p) => p.captain).map((p) => p.handle)).toEqual(["Faker"]);
+    expect(picks[0]).toMatchObject({ handle: "Faker", captain: true }); // the Captain's row first, as storedWeek reads it
     expect(picks.find((p) => p.slot === "coach")).toMatchObject({ team: "KT", role: "coach", buyPrice: 5.5 * WON_PER_M });
     expect(picks.filter((p) => p.slot === "bench").map((p) => [p.benchOrder, p.handle])).toEqual([[1, "Clear"], [2, "Hype"]]);
   });
@@ -167,13 +171,13 @@ describe("the short sheet starts a second region (spec/16, One account, two regi
   const LEC = { competition: "LEC", year: 2027 };
   /** An LCK manager, GB, and a made-up LEC season beside the LCK's, with G2 among its teams. */
   async function twoRegions() {
-    const { t, save } = await world();
+    const { t, t1, save } = await world();
     const data = season();
     await t.mutation(internal.world.season.loadSeason, { data: { ...data, competition: { ...data.competition, name: LEC.competition } } });
     const g2 = await t.run((ctx) => ctx.db.insert("teams", { name: "G2", oeId: "oe-g2" }));
-    const saveLec = (fields: Partial<{ teamName: string; account: string }> = {}) =>
+    const saveLec = (fields: Partial<{ teamName: string; account: string; favouriteTeam: string }> = {}) =>
       t.mutation(store.saveSecondTeam, { ...LEC, account: ACCOUNT, squad: SQUAD, teamName: "Caps Lock", favouriteTeam: g2, ...fields });
-    return { t, save, g2, saveLec };
+    return { t, t1, save, g2, saveLec };
   }
 
   test("a team name and a favourite team make the LEC entry; the account's country and Terms stay as they are", async () => {
@@ -197,6 +201,12 @@ describe("the short sheet starts a second region (spec/16, One account, two regi
       { kind: "country", season, country: "GB" },
       { kind: "team", season, team: g2 },
     ]);
+  });
+
+  test("a favourite team is one of the region's own: an LCK team can't back an LEC entry", async () => {
+    const { t1, save, saveLec } = await twoRegions();
+    await save();
+    expect(await refusal(saveLec({ favouriteTeam: t1 }))).toEqual({ rule: "signUp", problems: [{ rule: "unknownTeam", teamId: t1 }] });
   });
 
   test("an account that has never signed up is refused, and nothing is stored", async () => {
@@ -256,7 +266,8 @@ describe("a closed test signs up only those Craig invites (spec/10, The road to 
     await t.mutation(internal.world.season.loadSeason, { data: closed("LEC") });
     const code = await t.mutation(invites.makeInvite, { for: "Sam" });
     await save({ invite: code });
-    await save({ competition: "LEC" });
+    const g2 = await t.run((ctx) => ctx.db.insert("teams", { name: "G2", oeId: "oe-g2" }));
+    await save({ competition: "LEC", favouriteTeam: g2 });
     expect(await t.query(store.hasTeam, { competition: "LEC", year: 2027, account: ACCOUNT })).toBe(true);
   });
 

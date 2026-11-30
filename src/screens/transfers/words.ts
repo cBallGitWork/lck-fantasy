@@ -59,7 +59,6 @@ export const WORDS = {
   firstBlood: "First blood",
   last3: "Last 3",
   next3: "Next 3",
-  sponsor: "Sponsor",
 } as const;
 
 export const SORT_WORDS = { points: "Points", price: "Price", owned: "Owned" } as const satisfies Record<SortKey, string>;

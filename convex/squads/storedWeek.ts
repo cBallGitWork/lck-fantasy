@@ -146,11 +146,22 @@ export const transfersIn = (ctx: QueryCtx, entry: Id<"entries">, gameweek: numbe
 
 /** The free transfers an entry has for `gameweek`, and the hits its confirms there take so far and
  *  the points they cost, from every gameweek's confirms since its first: each settled under its own
- *  settings, its unused free ones banked (spec/03, spec/10). */
-export async function weekTransfers(ctx: QueryCtx, entry: Doc<"entries">, gameweek: number): Promise<{ free: number; hits: number; hit: number }> {
+ *  settings, its unused free ones banked (spec/03, spec/10). Reads the entry's season and gameweeks; `transfersAt` takes them read. */
+export async function weekTransfers(ctx: QueryCtx, entry: Doc<"entries">, gameweek: number): Promise<WeekTransfers> {
   const season = await ctx.db.get(entry.season);
   if (season === null) throw new Error(`Entry ${entry._id}'s season is gone.`);
-  const gameweeks = await gameweeksOf(ctx, entry.season);
+  return transfersAt(ctx, season, await gameweeksOf(ctx, entry.season), entry, gameweek);
+}
+
+/** An entry's free transfers and hits for `gameweek`, as `weekTransfers`, with its season and the
+ *  season's gameweeks already read: a read over every entry reads them once, not once an entry. */
+export async function transfersAt(
+  ctx: QueryCtx,
+  season: Doc<"seasons">,
+  gameweeks: readonly Doc<"gameweeks">[],
+  entry: Doc<"entries">,
+  gameweek: number,
+): Promise<WeekTransfers> {
   const rows = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry._id).lte("gameweek", gameweek)).collect();
   // Unset before the entry's first gameweek, which starts from its own weekly free one.
   let carried: number | undefined;
@@ -164,4 +175,11 @@ export async function weekTransfers(ctx: QueryCtx, entry: Doc<"entries">, gamewe
     carried = settled.nextFree;
   }
   throw new Error(`Gameweek ${gameweek} isn't one of entry ${entry._id}'s.`);
+}
+
+/** An entry's free transfers for a gameweek, and the hits its confirms there take and their points. */
+export interface WeekTransfers {
+  free: number;
+  hits: number;
+  hit: number;
 }

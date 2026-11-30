@@ -142,36 +142,21 @@
   font-weight: var(--w-semi);
 }
 
-/* The side column's panels: ruled 40px rows edge to edge. */
+/* The side column's panels: ruled 40px rows edge to edge (Panel's `panel__rows`); a head in small grey words, unruled. */
 .points__side {
   margin-bottom: var(--s-5);
   padding-bottom: 0;
-}
-.points__side table {
-  width: calc(100% + 2 * var(--s-4));
-  margin: 0 calc(var(--s-4) * -1);
-  border-collapse: collapse;
-}
-.points__side td {
-  height: var(--m-row);
-  border-top: var(--m-rule) solid var(--line);
-  white-space: nowrap;
 }
 .points__side tbody tr:first-child td {
   border-top: 0;
 }
 .points__side th {
+  height: auto;
+  border-top: 0;
+  white-space: normal;
   font-size: var(--size-small);
   font-weight: var(--w-regular);
   color: var(--mid);
-}
-.points__side td:first-child,
-.points__side th:first-child {
-  padding-left: var(--s-4);
-}
-.points__side td:last-child,
-.points__side th:last-child {
-  padding-right: var(--s-4);
 }
 /* Your week's fact: its mark, then its word. */
 .points__fact {

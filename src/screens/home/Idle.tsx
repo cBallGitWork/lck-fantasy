@@ -1,5 +1,5 @@
 import { photoOf } from "../../fixtures/photos";
-import { against, cx, Tag } from "../../parts";
+import { against, cx, Panel, Tag } from "../../parts";
 import { benchPlace, DoubleCaptainOn, LineupCard, type LineupCardProps } from "../../rift";
 import type { HomeIdleData, PlayedBuff } from "./types";
 import { Who } from "./who";
@@ -37,11 +37,18 @@ export function LineupPanel({ data, buff }: { data: HomeIdleData; buff?: PlayedB
   }));
   const title = lineupTitle(data.lineupWeek);
   return (
-    <section className="home__object home__lineup" aria-label={title}>
-      <div className="home__band">
-        <h2 className="home__band-title">{title}</h2>
-        {buff && <Tag>{buff.name}</Tag>}
-      </div>
+    <Panel
+      flush
+      band
+      label={title}
+      className="home__object home__lineup"
+      title={
+        <>
+          <span className="home__band-title">{title}</span>
+          {buff && <Tag>{buff.name}</Tag>}
+        </>
+      }
+    >
       <div className={cx("home__cards", boost && "home__cards--nine")}>
         <DoubleCaptainOn on={buff?.effect === "doubleCaptain"}>
           {[...cards, ...(boost ? benchCards : [])].map((c) => (
@@ -59,6 +66,6 @@ export function LineupPanel({ data, buff }: { data: HomeIdleData; buff?: PlayedB
           ))}
         </p>
       )}
-    </section>
+    </Panel>
   );
 }

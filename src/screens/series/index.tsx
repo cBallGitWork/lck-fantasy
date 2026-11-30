@@ -1,5 +1,5 @@
 import { useParams } from "@tanstack/react-router";
-import { MANAGER } from "../../fixtures/week3";
+import { SIGNED_IN } from "../../fixtures/week3";
 import { Empty, LinkGo, PageFrame, useDevState } from "../../parts";
 import { PATHS } from "../../paths";
 import { SERIES_BY_ID, SERIES_VIEWS } from "./fixtures";
@@ -12,11 +12,11 @@ export function SeriesScreen() {
   const view = useDevState({ live: SERIES_VIEWS.live }) ?? (seriesId === undefined ? undefined : SERIES_BY_ID[seriesId]);
   if (!view)
     return (
-      <PageFrame screen="series" active="hub" account={MANAGER.team}>
+      <PageFrame screen="series" active="hub" account={SIGNED_IN}>
         <Empty title={WORDS.noSuchSeries}>
           <LinkGo go={{ to: PATHS.hub }}>{WORDS.hub}</LinkGo>
         </Empty>
       </PageFrame>
     );
-  return <SeriesPage view={view} account={MANAGER.team} />;
+  return <SeriesPage view={view} account={SIGNED_IN} />;
 }

@@ -1,4 +1,4 @@
-import { TeamCode, cx, FinalTag, LiveTag, Menu, score as scoreText, Time } from "../../parts";
+import { TeamCode, cx, FinalTag, Kit, LiveTag, Menu, score as scoreText, Time } from "../../parts";
 import { STREAM_DOT, streamLabel } from "../../fixtures/streams";
 import type { FinalBug, LiveBug, NextSeries, Picker } from "./types";
 import { dot, WORDS } from "./words";
@@ -91,7 +91,9 @@ export function Idle({ next }: { next: NextSeries }) {
       <span className="live__idle-line">{[WORDS.next, next.day, next.stage, next.format].join(dot)}</span>
       <div className="live__idle-teams">
         {next.home}
+        <Kit team={next.home} size="roleIcon" />
         <span className="live__idle-v">{WORDS.versus}</span>
+        <Kit team={next.away} size="roleIcon" />
         {next.away}
       </div>
       <span className="live__idle-line">

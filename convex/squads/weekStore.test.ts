@@ -6,7 +6,7 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
 import { modules } from "../test.setup";
-import { HOUR_MS } from "../world/fixtures";
+import { HOUR_MS } from "../world/world.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import type { Pick, Squad } from "./squad";
 import { storedWeek, weekTransfers } from "./storedWeek";

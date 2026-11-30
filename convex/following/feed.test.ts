@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
 import {
   byPick, CARRY_MULTIPLIER, chovy, faker, gumayusi, keria, ktCoach, oner, ruler, showmaker, validSquad, zeus,
-} from "../squads/fixtures";
+} from "../squads/squads.fixture";
 import { pickKey, type Pick, type ScoringPick } from "../squads/squad";
 import { feed, type FeedSettings, type FinishedSeries, type ManagerWeek } from "./feed";
-import { following, LINE_SETTINGS, NO_FOLLOWS } from "./fixtures";
+import { following, LINE_SETTINGS, NO_FOLLOWS } from "./following.fixture";
 import { block } from "./follows";
 
 const SETTINGS: FeedSettings = { bigCarryPoints: LINE_SETTINGS.bigCarryPoints };

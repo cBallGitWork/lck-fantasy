@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   chovy, coach, confirmed, confirmedTransfers as transfers, doran, faker, ktCoach, player, showmaker, TRANSFER_SETTINGS as SETTINGS, zeus,
-} from "./fixtures";
+} from "./squads.fixture";
 import {
   freeTransfersFor, netTransfers, settleTransfers, transfersOf, transfersOpen, undoConfirm, type Confirm, type TransferGameweek,
 } from "./transfers";

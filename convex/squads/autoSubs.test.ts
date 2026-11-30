@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { autoSubs } from "./autoSubs";
-import { bdd, chovy, doran, ktCoach, player, playedExcept, ruler, showmaker, validSquad, zeus } from "./fixtures";
+import { bdd, chovy, doran, ktCoach, player, playedExcept, ruler, showmaker, validSquad, zeus } from "./squads.fixture";
 
 const slotOf = (lineup: ReturnType<typeof autoSubs>["lineup"], slot: string) =>
   lineup.find((starter) => starter.slot === slot)?.pick.id;

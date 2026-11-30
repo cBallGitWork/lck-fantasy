@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import draftJson from "../../docs/research/truck-lines.json?raw";
 import { addLine, approveLine, lineProblems, placeholdersIn, seedLines, type NewLine } from "./lines";
-import { Refused } from "./refused";
+import { refusal } from "../refusal.setup";
 
 const draft = JSON.parse(draftJson) as NewLine[];
 
@@ -29,18 +29,18 @@ describe("cheer lines (spec/14, Lines)", () => {
     for (const row of jeers) expect(lineProblems([], row)).toEqual([]);
   });
 
-  test("a jeer line naming a player is refused; a cheer line may", () => {
+  test("a jeer line naming a player is refused; a cheer line may", async () => {
     for (const placeholder of ["player", "carry"]) {
       const jeer = { ...cheer, kind: "jeer" as const, text: `EXPLAIN {${placeholder}}.` };
-      expect(() => addLine([], jeer)).toThrow(new Refused("Cheer line", { rule: "jeerNamesPlayer", placeholder }));
+      expect(await refusal(() => addLine([], jeer))).toEqual({ rule: "jeerNamesPlayer", placeholder });
     }
     expect(addLine([], cheer)).toEqual([{ ...cheer, approved: false }]);
   });
 
-  test("a line shows only once approved", () => {
+  test("a line shows only once approved", async () => {
     const lines = approveLine(addLine([], cheer), "x01");
     expect(lines[0]?.approved).toBe(true);
-    expect(() => approveLine(lines, "nope")).toThrow(Refused);
+    expect(await refusal(() => approveLine(lines, "nope"))).toEqual({ rule: "noLine", id: "nope" });
   });
 
   test("a broken line is refused, never added silently", () => {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { following, NO_FOLLOWS } from "./following.fixture";
 import { acceptFollow, block, followedBy, removeFollower, requestFollow, requestProblems, unfollow } from "./follows";
-import { Refused } from "./refused";
+import { refusal } from "../refusal.setup";
 
 /** Jun follows Minji, and she accepted. */
 const junFollowsMinji = () => following(NO_FOLLOWS, "jun", "minji");
@@ -20,17 +20,17 @@ describe("following (spec/14, Following)", () => {
     expect(followedBy(both, "minji")).toEqual(["jun"]);
   });
 
-  test("no following yourself, no asking twice, no accepting a request never made", () => {
+  test("no following yourself, no asking twice, no accepting a request never made", async () => {
     expect(requestProblems(NO_FOLLOWS, "jun", "jun")).toEqual([{ rule: "followSelf" }]);
     expect(requestProblems(junFollowsMinji(), "jun", "minji")).toEqual([{ rule: "alreadyAsked", accepted: true }]);
-    expect(() => acceptFollow(NO_FOLLOWS, "minji", "jun")).toThrow(Refused);
+    expect(await refusal(() => acceptFollow(NO_FOLLOWS, "minji", "jun"))).toEqual({ rule: "noRequest" });
   });
 });
 
 describe("ending a follow (spec/14, Following)", () => {
-  test("a manager can unfollow", () => {
+  test("a manager can unfollow", async () => {
     expect(followedBy(unfollow(junFollowsMinji(), "jun", "minji"), "jun")).toEqual([]);
-    expect(() => unfollow(NO_FOLLOWS, "jun", "minji")).toThrow(Refused);
+    expect(await refusal(() => unfollow(NO_FOLLOWS, "jun", "minji"))).toEqual({ rule: "notFollowing" });
   });
 
   test("a manager can remove a follower, who can ask again", () => {

@@ -1,7 +1,8 @@
+import { refusal } from "../refusal.setup";
 import { describe, expect, test } from "vitest";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
-import { LEC_2027, entryOf, kinds, make, passDeadlines, passFirstDeadline, refusal, secondEntry, setLeagueCaps, store, world, type T } from "./store.setup";
+import { LEC_2027, entryOf, kinds, make, passDeadlines, passFirstDeadline, secondEntry, setLeagueCaps, store, world, type T } from "./store.setup";
 import { overallSplits } from "./tables";
 
 describe("one account, two regions (spec/16)", () => {

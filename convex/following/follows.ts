@@ -1,7 +1,7 @@
 // Who follows whom (spec/14-following.md, Following): by request and one-way, so a follow shows
 // in the follower's feed once the followed manager accepts. Either side can end it, and a block
 // ends both ways and keeps them apart.
-import { refuseFirst, Refused } from "./refused";
+import { refuse, refuseFirst } from "../refusal";
 
 export interface Follow {
   follower: string;
@@ -25,9 +25,6 @@ type FollowProblem =
   | { rule: "blocked" }
   | { rule: "noRequest" }
   | { rule: "notFollowing" };
-
-/** What a follow change refuses as (`Refused`). */
-const FOLLOW = "Follow";
 
 function findFollow(state: Follows, follower: string, followed: string): Follow | undefined {
   return state.follows.find((follow) => follow.follower === follower && follow.followed === followed);
@@ -54,20 +51,20 @@ export function requestProblems(state: Follows, follower: string, followed: stri
 
 /** A manager asks to follow another; nothing shows until it is accepted. */
 export function requestFollow(state: Follows, follower: string, followed: string): Follows {
-  refuseFirst(FOLLOW, requestProblems(state, follower, followed));
+  refuseFirst(requestProblems(state, follower, followed));
   return { ...state, follows: [...state.follows, { follower, followed, accepted: false }] };
 }
 
 /** The followed manager accepts a request waiting for them. */
 export function acceptFollow(state: Follows, manager: string, follower: string): Follows {
   const request = findFollow(state, follower, manager);
-  if (!request || request.accepted) throw new Refused<FollowProblem>(FOLLOW, { rule: "noRequest" });
+  if (!request || request.accepted) throw refuse<FollowProblem>({ rule: "noRequest" });
   return { ...state, follows: [...without(state, follower, manager), { ...request, accepted: true }] };
 }
 
 /** The follower stops following, or withdraws a request not yet accepted. */
 export function unfollow(state: Follows, follower: string, followed: string): Follows {
-  if (!findFollow(state, follower, followed)) throw new Refused<FollowProblem>(FOLLOW, { rule: "notFollowing" });
+  if (!findFollow(state, follower, followed)) throw refuse<FollowProblem>({ rule: "notFollowing" });
   return { ...state, follows: without(state, follower, followed) };
 }
 
@@ -78,7 +75,7 @@ export function removeFollower(state: Follows, manager: string, follower: string
 
 /** A block ends any follow between the two, either way, and stops either asking again. */
 export function block(state: Follows, blocker: string, blocked: string): Follows {
-  if (blocker === blocked) throw new Refused<FollowProblem>(FOLLOW, { rule: "followSelf" });
+  if (blocker === blocked) throw refuse<FollowProblem>({ rule: "followSelf" });
   const between = (follow: Follow) =>
     (follow.follower === blocker && follow.followed === blocked) || (follow.follower === blocked && follow.followed === blocker);
   const already = state.blocks.some((row) => row.blocker === blocker && row.blocked === blocked);

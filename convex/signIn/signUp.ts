@@ -21,7 +21,9 @@ export type SignUpProblem =
   | { rule: "squad"; problem: SquadProblem | BudgetProblem }
   | { rule: "missing"; field: keyof SignUpFields }
   | { rule: "teamNameTooLong"; maxLength: number }
-  | { rule: "unknownTeam"; teamId: string };
+  | { rule: "unknownTeam"; teamId: string }
+  /** A pick sent with another team or role than his roster's (spec/01, Roles). */
+  | { rule: "offRoster"; pickId: string };
 
 /** Why a guest's Save can't become an entry; empty when it can. */
 export function signUpProblems(squad: Squad, prices: Prices, fields: SignUpFields, rules: SignUpRules): SignUpProblem[] {

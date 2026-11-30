@@ -7,11 +7,11 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import type { TestManagerStyle } from "../admin/testManagers";
-import { pricedPickOf, pricesFor, requireSeason } from "../world/season";
+import { marketAt, pricedPickOf, requireSeason } from "../world/season";
 import { joinAutoLeagues } from "../leagues/store";
 import { literals } from "../world/seasonSettings";
 import { requirePrice, type Prices } from "../squads/budget";
-import { allPicks, PLAYER_ROLES, STARTER_SLOTS, type Squad } from "../squads/squad";
+import { allPicks, offRoster, pickKey, PLAYER_ROLES, STARTER_SLOTS, type Roster, type Squad } from "../squads/squad";
 import { admit, type InviteRefusal } from "./invites";
 import { firstCaptain, firstScoringGameweek, signUpProblems, type SignUpProblem } from "./signUp";
 
@@ -85,11 +85,12 @@ async function openSeason(ctx: MutationCtx, args: { account: string; competition
   return { season, open, at };
 }
 
-/** What a sign-up at `at` buys at: its first scoring gameweek, that gameweek's prices and the teams
- *  a favourite team is one of. Null when every deadline has passed. */
+/** What a sign-up at `at` buys at: its first scoring gameweek, that gameweek's prices and roster, and
+ *  the teams a favourite team is one of. Null when every deadline has passed. */
 export interface SignUpMarket {
   firstGameweek: number;
   prices: Prices;
+  roster: Roster;
   teamIds: string[];
 }
 
@@ -97,9 +98,9 @@ export async function signUpMarket(ctx: QueryCtx, season: Id<"seasons">, at: num
   const gameweeks = await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect();
   const firstGameweek = firstScoringGameweek(at, gameweeks);
   if (firstGameweek === null) return null;
-  const prices = pricesFor(await ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season)).collect(), firstGameweek);
+  const { prices, roster } = await marketAt(ctx, season, firstGameweek);
   const teamIds = (await ctx.db.query("teams").collect()).map((team) => team._id as string);
-  return { firstGameweek, prices, teamIds };
+  return { firstGameweek, prices, roster, teamIds };
 }
 
 /** A sign-up's answers: the squad, the three questions and the Terms' version. A test manager also
@@ -138,7 +139,12 @@ export async function storeNewTeam(ctx: MutationCtx, season: Doc<"seasons">, mar
 type TeamAnswers = Pick<NewTeam, "squad" | "teamName" | "favouriteTeam" | "country">;
 
 /** Throws every sign-up rule the team breaks in `season`, at the market's prices; nothing when it breaks none. */
-function refuseProblems({ settings }: Doc<"seasons">, { prices, teamIds }: SignUpMarket, team: TeamAnswers) {
+function refuseProblems({ settings }: Doc<"seasons">, { prices, roster, teamIds }: SignUpMarket, team: TeamAnswers) {
+  // A pick's team and role are his roster's, checked before any rule counts them (spec/01). One off
+  // the price list altogether is the rules' to refuse, as unpriced.
+  const listed = allPicks(team.squad).filter((pick) => roster.has(pickKey(pick)));
+  const forged = offRoster(listed, roster).map((pick) => ({ rule: "offRoster" as const, pickId: pick.id }));
+  if (forged.length > 0) throw refuse({ rule: "signUp", problems: forged });
   const fields = { teamName: team.teamName, favouriteTeamId: team.favouriteTeam, country: team.country };
   const problems = signUpProblems(team.squad, prices, fields, {
     squad: settings.squad,

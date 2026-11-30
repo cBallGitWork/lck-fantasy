@@ -62,6 +62,9 @@ export const seasonSettings = v.object({
   /** Each buff, its multiplier where its effect has one, and how many a manager gets per split (spec/06). */
   buffs: v.array(v.object({ name: v.string(), effect: literals(BUFF_EFFECTS), multiplier: v.optional(v.number()), perSplit: v.number() })),
   teamNameMaxLength: v.number(),
+  /** convex/leagues/membership.ts's LeagueSettings (spec/08, Private leagues). Required, as `live` is. */
+  privateLeagueCap: v.number(),
+  privateLeagueSize: v.union(v.number(), v.null()),
   /** False while it runs as a closed test: only an account with a personal invite signs up (spec/10,
    *  The road to launch). Missing, as on a season stored before it, is open. */
   signUpOpen: v.optional(v.boolean()),

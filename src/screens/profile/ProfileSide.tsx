@@ -24,11 +24,11 @@ export function ProfileSide({ leagues, cheers }: { leagues: LeagueRow[]; cheers?
       {cheers && cheers.list.length > 0 && (
         <SideSection title={cheersWeek(CHEERS_RECEIVED, cheers.week)} note={cheers.list.length}>
           {cheers.list.map((cheer) => (
-            <div key={cheer.kind === "sponsor" ? cheer.league : cheer.from} className="profile__cheer">
+            <div key={cheer.kind === "sponsor" ? cheer.league.id : cheer.from} className="profile__cheer">
               <Led>{cheer.line}</Led>
               {cheer.kind === "sponsor" ? (
                 <p className="profile__cheer-by quiet">
-                  {SPONSOR_CHEER} <b>{topping(cheer.league)}</b>
+                  {SPONSOR_CHEER} <b>{topping(cheer.league.name)}</b>
                   <small className="led-hire">{cheer.sponsor}</small>
                 </p>
               ) : (

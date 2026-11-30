@@ -26,7 +26,7 @@ export function FeedRow({ item, sent, onCheer }: { item: FeedItem } & Cheering) 
       <td className="home__fig num">
         <b>{item.points}</b>
       </td>
-      <td className="home__fig num">
+      <td className="home__fig">
         {already ? (
           <span className="home__sent quiet">{sentWord(CHEER_WORD[already])}</span>
         ) : (

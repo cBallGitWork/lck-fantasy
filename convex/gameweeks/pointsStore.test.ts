@@ -122,7 +122,7 @@ describe("a series' points from stored games (#503)", () => {
     const ace = await entry("Ace", BRO_SQUAD);
     await t.run(async (ctx) => {
       const krx = (await ctx.db.query("teams").withIndex("by_oeId", (q) => q.eq("oeId", KRX_OE_ID)).unique())!;
-      await ctx.db.patch(krx._id, { oeId: DRX });
+      await ctx.db.patch(krx._id, { oeId: "oe:team:in-no-competition" });
     });
     await expect(t.query(store.weekPointsOf, { season, gameweek: 1, entry: ace })).rejects.toThrow("has no code in data");
   });

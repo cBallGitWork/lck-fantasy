@@ -81,7 +81,7 @@ describe("a sim day replayed through the live path", () => {
     const elsewhere = (id: string) => `${otherLeague}:${id}`;
     const lecRows = rows
       .filter((row) => row.gameid === first!.gameId)
-      .map((row) => ({ ...row, league: otherLeague, gameid: elsewhere(row.gameid!), teamid: elsewhere(row.teamid!), playerid: row.playerid && elsewhere(row.playerid) }));
+      .map((row) => ({ ...row, league: otherLeague, gameid: elsewhere(row.gameid!), teamid: elsewhere(row.teamid!), playerid: row.playerid ? elsewhere(row.playerid) : "" }));
     await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: SIM_PLAN.league });
     await t.mutation(internal.feeds.load.loadOracleElixir, { rows: lecRows, league: otherLeague });
     await t.mutation(internal.admin.clock.startSimClock, { at: first!.startedAt - 1 });

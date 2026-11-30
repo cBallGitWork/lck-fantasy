@@ -6,7 +6,7 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type QueryCtx } from "../_generated/server";
-import { seeded } from "../../src/parts/util/seeded";
+import { seeded } from "../../shared/seeded";
 import { entryOf, signUpMarket, storeNewTeam, type SignUpMarket } from "../signIn/store";
 import { pickKey, type Pick } from "../squads/squad";
 import { pickOfPrice, requireSeason } from "../world/season";

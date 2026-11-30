@@ -8,8 +8,7 @@ import { pickOfPrice, pricedPickOf, settingsOf } from "../world/season";
 import type { Armband } from "./carry";
 import { pickKey, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
 import { freeTransfersFor, settleTransfers, type ConfirmedTransfer, type TransferGameweek } from "./transfers";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { MS_PER_DAY } from "../../shared/time";
 
 /** An entry's squad for a gameweek, its Captains, and the price each pick was bought at by `pickKey`. */
 export interface StoredWeek {
@@ -123,7 +122,7 @@ export function weekRules(season: Doc<"seasons">, gameweek: Doc<"gameweeks">): W
 export function transferWeek(season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], gameweek: Doc<"gameweeks">, entry: Doc<"entries">): TransferGameweek {
   const before = gameweeks.find((one) => one.number === gameweek.number - 1);
   const opensSplit = before === undefined || before.split !== gameweek.split;
-  const reopens = gameweek.deadline - settingsOf(season, gameweek).settings.transfers.reopenDays * DAY_MS;
+  const reopens = gameweek.deadline - settingsOf(season, gameweek).settings.transfers.reopenDays * MS_PER_DAY;
   return {
     opensAt: before === undefined ? Number.NEGATIVE_INFINITY : opensSplit ? reopens : before.deadline,
     deadline: gameweek.deadline,

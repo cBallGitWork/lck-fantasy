@@ -1,10 +1,10 @@
-import { useNavigate, useParams, useRouter } from "@tanstack/react-router";
+import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { EVERYONE } from "../../fixtures/players";
 import { ROSTERS } from "../../fixtures/rosters";
 import { playerId, SIGNED_IN } from "../../fixtures/week3";
-import { Empty, LinkGo, Modal, PageFrame, useAnnounce, useDevState } from "../../parts";
-import { compareGo, PATHS, pickTeamSwapping, SCREEN_NAME, transfersSelling } from "../../paths";
+import { Empty, LinkGo, Modal, PageFrame, useAnnounce, useBackToOpener, useDevState } from "../../parts";
+import { cardFrom, compareGo, PATHS, pickTeamSwapping, SCREEN_NAME, transfersSelling, type CardFrom } from "../../paths";
 import { markNews, type Mark } from "../../rift";
 import type { CardMark, CardTab, PlayerCardData } from "./card";
 import { CARD_FROM_PICK_TEAM, CARD_FROM_POINTS, CARD_WITH_NEWS, MARK_AT_PICK_TEAM } from "./fixtures";
@@ -18,11 +18,13 @@ const PLAYER_IDS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The route: until the backend feeds it, the pictures' Faker, opened from Pick Team on History, for any player in the made-up list; an
- * id naming nobody says so, never another player's card (plate.md, States: Empty). `?state=week`, `fixtures` or `champs` opens those pictures, in dev.
+ * The route: until the backend feeds it, the pictures' Faker on History, its keys by the page that opened it (`?from=pickTeam`), for any
+ * player in the made-up list; an id naming nobody says so, never another player's card (plate.md, States: Empty). `?state=week`,
+ * `fixtures` or `champs` opens those pictures, in dev.
  */
 export function PlayerCardScreen() {
   const { playerId: id = "" } = useParams({ strict: false });
+  const openedFrom = cardFrom(useSearch({ strict: false }));
   const dev = useDevState<Parameters<typeof PlayerCardPage>[0]>({
     week: { card: CARD_FROM_POINTS, initialTab: "This week", openedFrom: "points" },
     fixtures: { card: CARD_WITH_NEWS, initialTab: "Fixtures" },
@@ -36,7 +38,7 @@ export function PlayerCardScreen() {
         </Empty>
       </PageFrame>
     );
-  return <PlayerCardPage {...dev} />;
+  return <PlayerCardPage openedFrom={openedFrom} {...dev} />;
 }
 
 /** Where the Pick Team keys go: Swap with bench to Pick Team with him tapped, Transfer out to Transfers with him sold (spec/12). */
@@ -49,16 +51,16 @@ export const cardKeysGo = (card: PlayerCardData) => {
 export function PlayerCardPage({
   card = CARD_FROM_PICK_TEAM,
   initialTab = "History",
-  openedFrom = "pickTeam",
+  openedFrom,
   initialMark = MARK_AT_PICK_TEAM,
 }: {
   card?: PlayerCardData;
   initialTab?: CardTab;
-  /** From Pick Team the card carries its keys; from Points only Compare. */
-  openedFrom?: "pickTeam" | "points";
+  /** From Pick Team the card carries its keys; from Points, or any other page, only Compare (spec/12-pages.md:317). */
+  openedFrom?: CardFrom;
   initialMark?: CardMark;
 }) {
-  const router = useRouter();
+  const back = useBackToOpener();
   const navigate = useNavigate();
   const [mark, setMark] = useState<CardMark>(initialMark);
   const announce = useAnnounce();
@@ -77,7 +79,7 @@ export function PlayerCardPage({
       : undefined;
   return (
     <PageFrame screen="player-card" account={SIGNED_IN}>
-      <Modal kind="card" title={card.name} onClose={() => router.history.back()}>
+      <Modal kind="card" title={card.name} onClose={back}>
         <PlayerCard card={card} actions={actions} compare={compareGo(playerId(card.name))} initialTab={initialTab} />
       </Modal>
     </PageFrame>

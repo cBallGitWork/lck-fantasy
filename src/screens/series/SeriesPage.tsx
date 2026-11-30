@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx, DOT, FinalTag, GoLink, LinkGo, LiveTag, NotFinalTag, PageFrame, score, Tag, Time, VERSUS, weekLine } from "../../parts";
+import { Crest, cx, DOT, FinalTag, GoLink, LinkGo, LiveTag, NotFinalTag, PageFrame, score, Tag, Time, VERSUS, weekLine } from "../../parts";
 import { PATHS } from "../../paths";
 import "./series.css";
 import { gameWon, RosterList, TeamGrid } from "./TeamGrid";
@@ -7,9 +7,11 @@ import type { SeriesLine } from "../../../convex/gameweeks/seriesLine";
 import type { NextSeries, PlayedSeries, SeriesView, SeriesWhen, Side } from "./types";
 import { WORDS } from "./words";
 
-function Frame({ account, children }: { account: string | null; children: ReactNode }) {
+/** The page, its one h1 the series (`T1 v DK`), unseen as Live's: the scorebug draws it (UI-811). */
+function Frame({ home, away, account, children }: { home: Side; away: Side; account: string | null; children: ReactNode }) {
   return (
     <PageFrame screen="series" active="hub" account={account}>
+      <h1 className="unseen">{`${home.code} ${VERSUS} ${away.code}`}</h1>
       <div className="series__crumb">
         <GoLink go={{ to: PATHS.hub }}>{WORDS.backToHub}</GoLink>
       </div>
@@ -18,12 +20,13 @@ function Frame({ account, children }: { account: string | null; children: ReactN
   );
 }
 
-/** The scorebug: each team's code and record in a box, the series score (or `v`) between. */
+/** The scorebug: each team's crest, code and record in a box, the series score (or `v`) between (spec/13-korean-touches.md:29). */
 function Scorebug({ home, away, middle, loser }: { home: Side; away: Side; middle: string; loser?: "home" | "away" }) {
   const named = (s: Side) => s.name !== s.code;
   return (
     <div className="series__bug">
       <div className={cx("series__bug-team", loser === "home" && "series__bug-team--lost")}>
+        <Crest team={home.code} size="crestBug" />
         <b className="series__bug-code">{home.code}</b>
         <small className="quiet num">{named(home) ? `${home.name}${DOT}${home.record}` : home.record}</small>
       </div>
@@ -31,6 +34,7 @@ function Scorebug({ home, away, middle, loser }: { home: Side; away: Side; middl
       <div className={cx("series__bug-team series__bug-team--away", loser === "away" && "series__bug-team--lost")}>
         <small className="quiet num">{named(away) ? `${away.record}${DOT}${away.name}` : away.record}</small>
         <b className="series__bug-code">{away.code}</b>
+        <Crest team={away.code} size="crestBug" />
       </div>
     </div>
   );
@@ -74,7 +78,7 @@ function Played({ series, live, account }: { series: PlayedSeries; live: boolean
   const [h, a] = [wins(home.code), wins(away.code)];
   const loser = live || h === a ? undefined : h < a ? "home" : "away";
   return (
-    <Frame account={account}>
+    <Frame home={home} away={away} account={account}>
       <Scorebug home={home} away={away} middle={score([h, a])} loser={loser} />
       <Meta when={when} watch={live} end={<YouAverage line={series.line} />}>
         {live ? (
@@ -116,7 +120,7 @@ export function SeriesLive({ series, account }: { series: PlayedSeries; account:
 export function SeriesNext({ series, account }: { series: NextSeries; account: string | null }) {
   const { home, away, when } = series;
   return (
-    <Frame account={account}>
+    <Frame home={home} away={away} account={account}>
       <Scorebug home={home} away={away} middle={VERSUS} />
       <Meta when={when} watch>
         <Tag>{when.format}</Tag>

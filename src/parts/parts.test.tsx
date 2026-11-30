@@ -31,9 +31,9 @@ import {
 } from ".";
 
 describe("top bar", () => {
-  test("names Flol, the eight items in order, the sponsor and the account; the hub's link reads Schedule (spec/12, LCK hub)", () => {
+  test("names Flol, the eight items in order, the sponsor, Menu (shown only on a narrow window) and the account; the hub's link reads Schedule (spec/12, LCK hub)", () => {
     const out = text(<TopBar active="points" account={MANAGER.team} />);
-    expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsScheduleLivepresented by SponsorBaron Steal FC ▾");
+    expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsScheduleLivepresented by SponsorMenu ▾Baron Steal FC ▾");
   });
 
   test("marks the active item", () => {
@@ -43,7 +43,7 @@ describe("top bar", () => {
   });
 
   test("a visitor's bar: Stats and Schedule, then Log in (front door picture; spec/16)", () => {
-    expect(text(<TopBar account={null} />)).toBe("FlolStatsSchedulepresented by SponsorLog in ›");
+    expect(text(<TopBar account={null} />)).toBe("FlolStatsSchedulepresented by SponsorMenu ▾Log in ›");
   });
 
   test("opens the account menu when it has items", () => {
@@ -204,9 +204,11 @@ test("the series list shows scores with their state, and times for the next", ()
   expect(out).toContain("SatGEN v HLE2–1 Not final");
   expect(out).toContain("SatT1 v DK1–0 Live");
   expect(out).toContain("SunKRX v BRO8:00amSunBFX v DNS10:30am");
-  expect(html(<SeriesList series={WEEK3_SERIES_AT_POINTS} go={(s) => ({ to: "/series/$seriesId", params: { seriesId: s.id } })} />)).toContain(
-    'href="/series/w3-sat-1"',
-  );
+});
+
+test("every series row opens its Series page, on every page that lists one (spec/12-pages.md:88; UI-122, UI-160)", () => {
+  const markup = html(<SeriesList series={WEEK3_SERIES_AT_POINTS} ruled />);
+  for (const s of WEEK3_SERIES_AT_POINTS) expect(markup).toContain(`href="/series/${s.id}"`);
 });
 
 test("the page frame puts the side column after the main", () => {

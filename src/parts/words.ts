@@ -9,6 +9,8 @@ export const WORDS = {
   skip: "Skip to content",
   /** Before the sponsor in the top bar. */
   presentedBy: "presented by",
+  /** The top bar's items folded into one key, on a window narrower than the bar (approved/pick-team/390.png). */
+  menu: "Menu ▾",
   /** A sponsor's dashed slot until its name is approved. */
   sponsor: "Sponsor",
   /** The deadline's word, before its time. */
@@ -125,14 +127,20 @@ export type CheerKind = "cheer" | "jeer";
 
 export const CHEER_WORD: Record<CheerKind, string> = { cheer: "Cheer", jeer: "Jeer" };
 
-/** The key on a feed row, on Home and on Following (spec/14). */
-export const CHEER_KEY = "Cheer / Jeer";
-
 /** The picker's title and the key's name for a screen reader, with the manager's name: `Cheer or jeer Jae Kim`. */
 export const CHEER_LABEL = "Cheer or jeer";
 
+/** The key on a feed row, on Home and on Following (spec/14): `Cheer or jeer ›`. */
+export const CHEER_KEY = `${CHEER_LABEL} ›`;
+
 /** The head over the cheers and jeers received, on Following and on a profile. */
 export const CHEERS_RECEIVED = "Cheers and jeers";
+
+/** A sponsor cheer's credit, before its league: `Sponsor cheer for topping Pub League` (spec/14). */
+export const SPONSOR_CHEER = "Sponsor cheer for";
+
+/** `topping Pub League`: the league a sponsor's cheer went to the top of. */
+export const topping = (league: string) => `topping ${league}`;
 
 /** The only place a screen says Truck (plate.md, One name per thing): the credit's words. */
 export const TRUCK_HIRE = "Truck hire by";

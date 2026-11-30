@@ -5,6 +5,7 @@ import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { PROFILE, type ProfileData } from "./fixtures";
 import { WORDS } from "./words";
 import { nextFollow, Profile, type ProfileTab } from ".";
+import { ProfileSide } from "./ProfileSide";
 
 const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
   <Profile data={data} account={MANAGER.team} initialTab={tab} initialWeek={week} />
@@ -12,7 +13,7 @@ const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
 
 // Her tier by her name, from the tier function: 21,804th of the shared Overall's 712,480 is the top
 // 3.06%, Diamond III (2.4% to 3.3%).
-const BANNER = ["쵸비는 바로 거기 있었다", "Chovy Was Right There", "Minji Park", "Diamond III", "다이아몬드 3", "21,804", "3,112", "Following ✓", "Points", "History", "Transfers"];
+const BANNER = ["쵸비는 바로 거기 있었다", "Chovy Was Right There", "Minji Park", "Diamond III", "다이아몬드 3", "21,804", "3,112", "✓ Following", "Points", "History", "Transfers"];
 const LEAGUES = ["Leagues", "Overall", "21,804", "3,112", "South Korea", "2,310", "402", "GEN supporters", "1,977", "288", "Pub League", "1"];
 
 describe("Points", () => {
@@ -99,6 +100,22 @@ describe("History", () => {
     ]);
   });
 
+  // spec/14-following.md:60: "Its panel credits only the sponsor, as its sender: no truck-hire line".
+  test("a sponsor cheer credits only the sponsor: no 'from', no truck-hire line (AC-115)", () => {
+    const sponsor = { kind: "sponsor" as const, line: "WINNER WINNER, GANK CHICKEN.", sponsor: "갱 치킨 Gank Chicken", league: { id: "l1", name: "Pub League" } };
+    const out = text(<ProfileSide leagues={[]} cheers={{ week: 3, list: [sponsor] }} />);
+    expectInOrder(out, ["WINNER WINNER, GANK CHICKEN.", "Sponsor cheer for", "topping Pub League", "갱 치킨 Gank Chicken"]);
+    expect(out).not.toContain("from");
+    expect(out).not.toContain("Truck hire");
+  });
+
+  // spec/14-following.md:58: two leagues that share a name are two leagues, each with its own sponsor cheer.
+  test("two sponsor cheers from leagues with one name both show (AC-118)", () => {
+    const cheer = (id: string) => ({ kind: "sponsor" as const, line: `TOP ${id}.`, sponsor: "갱 치킨 Gank Chicken", league: { id, name: "Pub League" } });
+    const out = text(<ProfileSide leagues={[]} cheers={{ week: 3, list: [cheer("l1"), cheer("l2")] }} />);
+    expectInOrder(out, ["TOP l1.", "TOP l2."]);
+  });
+
   test("each row opens its week; the side has no cheers or jeers", () => {
     const markup = html(page("History"));
     expect(markup).toContain('aria-label="Open Week 1"');
@@ -128,7 +145,7 @@ describe("her tier", () => {
 
   test("Unranked: the grey ring and its word, no rank line", () => {
     const unranked: ProfileData = { ...PROFILE, manager: { ...PROFILE.manager, overall: { tier: { tier: "unranked" }, rank: null, move: null } } };
-    expectInOrder(text(page("Points", unranked)), ["Minji Park", "Unranked", "Following ✓"]);
+    expectInOrder(text(page("Points", unranked)), ["Minji Park", "Unranked", "✓ Following"]);
     expect(html(page("Points", unranked))).not.toContain("tier-mark__rank");
   });
 });

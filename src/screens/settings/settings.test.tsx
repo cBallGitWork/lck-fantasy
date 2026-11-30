@@ -3,9 +3,9 @@ import { describe, expect, test } from "vitest";
 import { timeIn } from "../../parts";
 import { expectDeadlinePart, expectInOrder, html, noop, text } from "../../testing/render";
 import { DeleteSheet } from "./DeleteSheet";
-import { BROWSER_ZONE, DEADLINE_AT, DELETE_ROWS, DRAFT, REMINDER_HOURS, SAVED } from "./fixtures";
+import { BROWSER_ZONE, DEADLINE_AT, DELETE_ROWS, DRAFT, NAME_MAX, REMINDER_HOURS, SAVED } from "./fixtures";
 import { Settings } from "./index";
-import { canSave, capName, changedFields, counter, dirtyTabs, type SettingsTab } from "./settings";
+import { canSave, changedFields, counter, dirtyTabs, type SettingsTab } from "./settings";
 import { changeLine, hoursBefore } from "./words";
 
 const PICTURE = { draft: DRAFT, browserZone: BROWSER_ZONE };
@@ -168,10 +168,13 @@ describe("the rules", () => {
     expect(canSave(SAVED, { ...SAVED, teamName: "", theme: "Dark" })).toBe(false);
   });
 
-  test("names count hangul one each and stop at 20", () => {
-    expect(counter("바론 스틸 FC")).toBe("8/20");
-    expect(capName("Baron Steal FC Baron Steal")).toBe("Baron Steal FC Baron");
-    expect(capName("가".repeat(25))).toBe("가".repeat(20));
+  // spec/12-pages.md:358; spec/09-onboarding.md:34. AC-803, AC-804, AC-809.
+  test("names count hangul one each, typed as letters or not; invisible names are no name; the cap is the season's data", () => {
+    expect(counter("바론 스틸 FC", 20)).toBe("8/20");
+    expect(counter("바론 스틸 FC".normalize("NFD"), 20)).toBe("8/20");
+    expect(canSave(SAVED, { ...SAVED, teamName: "​​" })).toBe(false);
+    expect(settingsOn("Team")).toContain(`>${SAVED.teamName.length}/${NAME_MAX}<`);
+    expect(settingsOn("Team", { nameMax: 25 })).toContain(`>${SAVED.teamName.length}/25<`);
   });
 
   test("the deadline shows in the chosen zone, and only there", () => {

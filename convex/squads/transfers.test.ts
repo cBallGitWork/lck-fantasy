@@ -5,13 +5,13 @@ import {
 import {
   freeTransfersFor, netTransfers, settleTransfers, transfersOf, transfersOpen, undoConfirm, type Confirm, type TransferGameweek,
 } from "./transfers";
+import { MS_PER_DAY } from "../../shared/time";
 
 // Fixture values: the real ones are the competition's data.
-const DAY = 24 * 60 * 60 * 1000;
 const DEADLINE = Date.UTC(2027, 3, 7, 7, 45); // a Wednesday, 16:45 KST
 
 const counted: TransferGameweek = {
-  opensAt: DEADLINE - 7 * DAY, deadline: DEADLINE, unlimited: false, opensSplit: false, toppedUp: false,
+  opensAt: DEADLINE - 7 * MS_PER_DAY, deadline: DEADLINE, unlimited: false, opensSplit: false, toppedUp: false,
 };
 const splitOpener: TransferGameweek = { ...counted, unlimited: true, opensSplit: true };
 const knockout: TransferGameweek = { ...counted, unlimited: true };
@@ -116,11 +116,11 @@ describe("freeTransfersFor", () => {
 
 describe("transfersOpen", () => {
   // Split 2's first gameweek opens 2 weeks before its deadline; the break before is locked.
-  const split2First = { ...splitOpener, opensAt: DEADLINE - 14 * DAY };
+  const split2First = { ...splitOpener, opensAt: DEADLINE - 14 * MS_PER_DAY };
 
   test("between the splits, transfers are locked until the window opens", () => {
-    expect(transfersOpen(split2First, DEADLINE - 15 * DAY)).toBe(false);
-    expect(transfersOpen(split2First, DEADLINE - 14 * DAY)).toBe(true);
+    expect(transfersOpen(split2First, DEADLINE - 15 * MS_PER_DAY)).toBe(false);
+    expect(transfersOpen(split2First, DEADLINE - 14 * MS_PER_DAY)).toBe(true);
   });
 
   test("transfers close at the deadline", () => {

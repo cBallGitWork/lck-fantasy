@@ -3,9 +3,7 @@ import { v } from "convex/values";
 import { TIER_NAMES } from "../leagues/tiers";
 import { BUFF_EFFECTS } from "../squads/buffs";
 import { PLAYER_ROLES, STARTER_SLOTS } from "../squads/squad";
-
-export const literals = <T extends string>(values: readonly [T, T, ...T[]]) =>
-  v.union(...values.map((value) => v.literal(value)));
+import { literals } from "../helpers";
 
 /** A number for each of `keys`: slot sizes, role minimums. */
 const countPer = <K extends string>(keys: readonly K[]) =>
@@ -66,6 +64,9 @@ export const seasonSettings = v.object({
   /** convex/leagues/membership.ts's LeagueSettings (spec/08, Private leagues). Required, as `live` is. */
   privateLeagueCap: v.number(),
   privateLeagueSize: v.union(v.number(), v.null()),
+  /** How many managers one can follow, requests waiting included (spec/14, Following). Required,
+   *  as `live` is. */
+  followCap: v.number(),
   /** False while it runs as a closed test: only an account with a personal invite signs up (spec/10,
    *  The road to launch). Missing, as on a season stored before it, is open. */
   signUpOpen: v.optional(v.boolean()),

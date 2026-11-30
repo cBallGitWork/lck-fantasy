@@ -19,7 +19,7 @@ const disabledKey = (out: string, label: string) => new RegExp(`<button[^>]*disa
 describe("each sheet holds its picture's content in order", () => {
   test("create.html: name with its count, the week scoring starts, Back, Create, the private count", () => {
     const sheet = <CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={TWO_OF_CAP} initialName={NEW_LEAGUE.name} onCreate={noop} onClose={noop} />;
-    expectInOrder(text(sheet), ["✕", "Create a league", "Name", "11 / 30", "Scoring starts", "Week 3 · Wed 13 Jan", "Back", "Create", "Private leagues: 2 of 25"]);
+    expectInOrder(text(sheet), ["✕", "Create a league", "Name", "11 / 30", "Counts from", "Week 3 · Wed 13 Jan", "Back", "Create", "Private leagues: 2 of 25"]);
     expect(html(sheet)).toContain('value="Office Rift"');
     expect(html(sheet)).toContain('maxLength="30"');
   });
@@ -49,7 +49,7 @@ describe("each sheet holds its picture's content in order", () => {
 
   test("created.html: the name, its first week, the code with Copy code and Copy link, then Open league", () => {
     const sheet = <CreatedSheet league={OFFICE_RIFT.view} onCopyCode={resolves} onCopyLink={resolves} onClose={noop} />;
-    expectInOrder(text(sheet), ["Office Rift", "Scoring from Week 3", "OFF-9R3D", "Copy code", "Copy link", "Open league"]);
+    expectInOrder(text(sheet), ["Office Rift", "Counts from Week 3", "OFF-9R3D", "Copy code", "Copy link", "Open league"]);
     expect(html(sheet)).toContain('href="/leagues/off-9r3d"');
   });
 
@@ -74,7 +74,7 @@ describe("each sheet holds its picture's content in order", () => {
 
   test("remove.html: the team, that they can't rejoin, Back, Remove on a red edge (spec/08)", () => {
     const sheet = <RemoveSheet team="Zeus Juice" onRemove={noop} onClose={noop} />;
-    expectInOrder(text(sheet), ["Remove Zeus Juice?", "They can’t rejoin.", "Back", "Remove"]);
+    expectInOrder(text(sheet), ["Remove Zeus Juice?", "They can't rejoin.", "Back", "Remove"]);
     expect(html(sheet)).toContain('class="outlined-key outlined-key--ends"');
   });
 

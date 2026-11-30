@@ -39,6 +39,9 @@ const measure = {
   /** A phone: a window this wide or narrower (approved/pick-team/arena.html). A media query can't read a
    *  token, so each writes it out; theme.test.ts checks every one is this. */
   phone: 600,
+  /** A window narrower than the desk's top bar, as 200% zoom on a 1440 screen (720): the top bar folds its
+   *  items into `Menu ▾` and Pick Team takes one column. Written out in each media query, as `phone` is. */
+  narrow: 1000,
   topBar: 56,
   side: 360,
   modalCard: 1056,
@@ -123,6 +126,8 @@ const measure = {
   crestSmall: 20,
   /** The crest in a player card's portrait slot, until photos exist. */
   crestSheet: 56,
+  /** Each team's crest in the Series page's scorebug (approved/series/, Scorebug). */
+  crestBug: 72,
   /** A game's row on the player's card under the Rift (approved/points/, What binds 5). */
   rowGame: 32,
   /** The player's card under the Rift (plate.md, The player's card): the crest in its head, Points' first

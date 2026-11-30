@@ -51,3 +51,45 @@
   font-weight: var(--w-semi);
   margin-left: calc(var(--s-2) * -1);
 }
+/* `Menu ▾` shows only on a window narrower than the bar. */
+.top-bar > .menu:has(> .top-bar__menu) {
+  display: none;
+}
+.top-bar__menu {
+  font-weight: var(--w-semi);
+}
+
+/* A window narrower than the bar (200% zoom on a desk, a phone; approved/pick-team/390.png): the items
+   and the sponsor give way to `Menu ▾`, and a long team name is cut rather than widen the page. */
+@media (max-width: 1000px) {
+  .top-bar .top-bar__item,
+  .top-bar__presented {
+    display: none;
+  }
+  .top-bar > .menu:has(> .top-bar__menu) {
+    display: flex;
+  }
+  .top-bar > .menu {
+    min-width: 0;
+  }
+  .top-bar__me {
+    min-width: 0;
+    margin-left: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+/* The phone: 16 each side, and the menus' rows 44 tall (plate.md, Accessibility). */
+@media (max-width: 600px) {
+  .top-bar {
+    gap: var(--s-4);
+    padding: 0 var(--s-4);
+  }
+  .top-bar__word {
+    min-width: var(--m-target-phone);
+  }
+  .top-bar .menu__item {
+    min-height: var(--m-target-phone);
+  }
+}

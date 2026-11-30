@@ -58,7 +58,7 @@ test("the colour check catches hex, functions and names, but not an issue number
 // viewBox's own units (`strokeWidth="44"`) is drawing, not a size, and is allowed.
 const SIZE_LITERAL = /\b\d+(?:\.\d+)?px\b|line-height:\s*[\d.]+\s*[;}]|\/\s*[\d.]+\s+var\(--font/;
 
-/** A media query can't read a token, so the phone's width is written in each one, always `measure.phone`. */
+/** A media query can't read a token, so its width is written in each one, always `measure.phone` or `measure.narrow`. */
 const MEDIA_WIDTH = /@media \(max-width: (\d+)px\)/g;
 
 test("nothing outside src/theme/ holds a size", () => {
@@ -69,10 +69,10 @@ test("nothing outside src/theme/ holds a size", () => {
   expect("a { line-height: var(--lh-mid); }").not.toMatch(SIZE_LITERAL);
 });
 
-test("every media query is the phone's, at the theme's one width", () => {
+test("every media query is the phone's or the narrow window's, at the theme's widths", () => {
   const widths = SOURCES.flatMap((path) => [...code(path).matchAll(MEDIA_WIDTH)].map((m) => Number(m[1])));
   expect(widths.length).toBeGreaterThan(0);
-  expect(new Set(widths)).toEqual(new Set([measure.phone]));
+  expect(new Set(widths)).toEqual(new Set([measure.phone, measure.narrow]));
 });
 
 test("every var(--name) the app uses is a token", () => {

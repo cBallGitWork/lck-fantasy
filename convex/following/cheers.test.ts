@@ -76,12 +76,28 @@ describe("cheers (spec/14, Cheers and jeers)", () => {
       ],
     });
     // Sora leads the season, but Minji tops the gameweek; Jun ties her points with more transfers.
-    const office = { name: "Office", members: [member("sora", 90, 40, 0), member("minji", 10, 58, 0), member("jun", 10, 58, 2)] };
+    const office = { id: "l1", name: "Office", members: [member("sora", 90, 40, 0), member("minji", 10, 58, 0), member("jun", 10, 58, 2)] };
     const cheers = sponsorCheers([office], GAMEWEEK, lines, () => minji, LINE_SETTINGS, () => 0);
     expect(cheers).toEqual([
-      { kind: "sponsor", from: "갱 치킨 Gank Chicken", to: "minji", gameweek: GAMEWEEK, lineId: "s1", text: "TOP OF Office. 58 PTS.", league: "Office" },
+      {
+        kind: "sponsor",
+        from: "갱 치킨 Gank Chicken",
+        to: "minji",
+        gameweek: GAMEWEEK,
+        lineId: "s1",
+        text: "TOP OF Office. 58 PTS.",
+        league: { id: "l1", name: "Office" },
+      },
     ]);
     expect(parkedCheers(cheers, "minji", GAMEWEEK)).toEqual(cheers);
-    expect(leagueCheers(cheers, "Office", GAMEWEEK)).toEqual(cheers);
+    expect(leagueCheers(cheers, "l1", GAMEWEEK)).toEqual(cheers);
+  });
+
+  // spec/14-following.md:58: "each private league's top manager of the gameweek gets one".
+  test("two private leagues with one name each show only their own sponsor cheer (AC-118)", () => {
+    const pub = (id: string, entryId: string) => ({ id, name: "Pub League", members: [{ entryId, gameweeks: [{ gameweek: GAMEWEEK, points: 58, transfers: 0 }] }] });
+    const cheers = sponsorCheers([pub("l1", "minji"), pub("l2", "jun")], GAMEWEEK, lines, () => minji, LINE_SETTINGS, () => 0);
+    expect(leagueCheers(cheers, "l1", GAMEWEEK).map((cheer) => cheer.to)).toEqual(["minji"]);
+    expect(leagueCheers(cheers, "l2", GAMEWEEK).map((cheer) => cheer.to)).toEqual(["jun"]);
   });
 });

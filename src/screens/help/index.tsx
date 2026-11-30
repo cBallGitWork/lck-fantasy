@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../../../convex/scoring/scoring.fixture";
 import { browserZone } from "../../parts";
 import { PATHS, RULES_HASH } from "../../paths";
-import { SEASON_DATA as season, TIER_CUTOFFS } from "../../region";
+import { SEASON_DATA as season, TIER_CUTOFFS } from "../../../shared/region";
 import type { HelpData } from "./facts";
 import { HelpPage } from "./HelpPage";
 import "./help.css";

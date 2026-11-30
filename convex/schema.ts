@@ -3,10 +3,11 @@ import { v } from "convex/values";
 import { ALERT_KINDS } from "./admin/alertKinds";
 import { TEST_MANAGER_STYLES } from "./admin/testManagers";
 import { liveReading } from "./feeds/liveWindow";
+import { literals } from "./helpers";
 import { TIER_NAMES } from "./leagues/tiers";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
-import { literals, seasonSettings, split, splitPriceLine, stage } from "./world/seasonSettings";
+import { seasonSettings, split, splitPriceLine, stage } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
 
@@ -203,6 +204,7 @@ export default defineSchema({
     manager: v.id("managers"),
     season: v.id("seasons"),
     teamName: v.string(),
+    banner: v.optional(v.string()), // The hangul banner (spec/13): optional, moderated like the team name.
     /** One of its season's teams: each region's entry has its own (spec/16). */
     favouriteTeam: v.id("teams"),
     /** The first gameweek it scores; it starts on 0 points (spec/09, Joining late). */

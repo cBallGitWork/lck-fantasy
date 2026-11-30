@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { WON_PER_M } from "../../src/parts/text/money";
+import { WON_PER_M } from "../../shared/money";
 import { bankAfterTransfers, budgetProblems, type Prices } from "../squads/budget";
 import { buffLineup, buffProblems, type Buff, type BuffPlay } from "../squads/buffs";
 import { armbandProblems } from "../squads/carry";

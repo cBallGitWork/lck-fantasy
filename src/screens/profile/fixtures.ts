@@ -47,12 +47,9 @@ export interface ProfilePick extends ProfilePlayer {
   note?: string;
 }
 
-/** A cheer or jeer parked on her profile for the week (spec/14). */
-export interface Parked {
-  kind: CheerKind;
-  line: string;
-  from: string;
-}
+/** A cheer or jeer parked on her profile for the week, or a sponsor cheer for topping a private
+ *  league, which credits only the sponsor (spec/14). */
+export type Parked = { kind: CheerKind; line: string; from: string } | { kind: "sponsor"; line: string; sponsor: string; league: { id: string; name: string } };
 
 export interface PointsWeek {
   week: number;

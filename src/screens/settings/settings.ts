@@ -2,6 +2,7 @@
 // times show in the manager's zone.
 
 import type { TeamCode } from "../../fixtures/week3";
+import { isBlankName, nameLength } from "../../../shared/names";
 
 export const TABS = ["Team", "Display", "Emails", "Account"] as const;
 export type SettingsTab = (typeof TABS)[number];
@@ -11,9 +12,6 @@ export type ThemeChoice = (typeof THEMES)[number];
 
 /** The time zone value meaning "the one the browser reports". */
 export const BROWSER = "browser";
-
-/** Team name and hangul banner are capped, as FPL's name is. */
-const NAME_MAX = 20;
 
 export interface SettingsValues {
   teamName: string;
@@ -60,20 +58,12 @@ export function dirtyTabs(changed: (keyof SettingsValues)[]): Set<SettingsTab> {
   return new Set(changed.map((key) => FIELD_TABS[key]));
 }
 
-/** Characters as a reader counts them, hangul syllables one each. */
-const charCount = (text: string) => [...text].length;
+/** The counter beside a capped field, hangul syllables one each: `14/20`. */
+export const counter = (text: string, max: number) => `${nameLength(text)}/${max}`;
 
-/** Text cut to the name cap. */
-export const capName = (text: string) => [...text].slice(0, NAME_MAX).join("");
-
-/** The counter beside a capped field: `14/20`. */
-export const counter = (text: string) => `${charCount(text)}/${NAME_MAX}`;
-
-/** A team name must be typed; spaces alone count as empty (spec/09, as sign-up). */
-const isNamed = (name: string) => name.trim() !== "";
-
-/** Save is offered once something has changed and the team still has a name. */
-export const canSave = (saved: SettingsValues, draft: SettingsValues) => changedFields(saved, draft).length > 0 && isNamed(draft.teamName);
+/** Save is offered once something has changed and the team still has a name: spaces alone, or
+ *  invisible characters, count as empty (spec/09, as sign-up). */
+export const canSave = (saved: SettingsValues, draft: SettingsValues) => changedFields(saved, draft).length > 0 && !isBlankName(draft.teamName);
 
 /** The zone a time shows in: the browser's, or the one picked. */
 export const zoneOf = (timeZone: string, browserZone: string) => (timeZone === BROWSER ? browserZone : timeZone);

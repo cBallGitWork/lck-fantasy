@@ -5,7 +5,7 @@ import { autoFill, randomChooser } from "../../../convex/signIn/autoFill";
 import { budgetProblems, type Prices } from "../../../convex/squads/budget";
 import { allPicks, pickKey, picksPerTeam, type Pick, type PlayerRole, type Role, type Squad, type SquadSettings, type StarterSlot } from "../../../convex/squads/squad";
 import { formatWon } from "../../parts";
-import { sum } from "../../parts/util/sum";
+import { sum } from "../../../shared/sum";
 import { BENCH_SLOTS, type PersonRole, type RoleKey, type SquadSlot } from "../../rift";
 import { WORDS, teamFull, toPick } from "./words";
 

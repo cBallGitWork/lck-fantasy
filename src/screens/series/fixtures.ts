@@ -10,7 +10,7 @@ import { ROSTERS, hangulOf } from "../../fixtures/rosters";
 import { playedFromSide, seriesById, weekOfSeries as weekOf } from "../../fixtures/series";
 import { recordAfter, recordOf } from "../../fixtures/standings";
 import { bestOf } from "../../parts";
-import { sum } from "../../parts/util/sum";
+import { sum } from "../../../shared/sum";
 import { ROLE_KEYS, type RoleKey } from "../../rift";
 import type { CoachCell, CoachLine, GameCell, NextSeries, PlayedSeries, PlayerLine, Roster, SeriesView, SeriesWhen, TeamSheet } from "./types";
 

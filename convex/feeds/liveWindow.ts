@@ -4,10 +4,8 @@
 import { coachGameStats, type PlayerGameStats, type TeamGameStats } from "../scoring/game";
 import { v, type Infer } from "convex/values";
 import { PLAYER_ROLES, type PlayerRole } from "../squads/squad";
-import { literals } from "../world/seasonSettings";
-
-/** What went wrong reading the feed, as text for its row and the admin's alert. */
-export const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+import { literals } from "../helpers";
+import { MS_PER_MINUTE } from "../../shared/time";
 
 interface FeedParticipant {
   participantId: number;
@@ -50,7 +48,6 @@ export const ELDER = "elder";
 export const FINISHED = "finished";
 /** The feed's state for a paused game: its clock stops, so a paused stretch isn't game time. */
 export const PAUSED = "paused";
-const MS_PER_MINUTE = 60_000;
 /** LoL's own multikill timers: each kill within 10 s of the last, a penta within 30 s of the quadra. */
 const MULTIKILL_GAP_MS = 10_000;
 const PENTA_GAP_MS = 30_000;

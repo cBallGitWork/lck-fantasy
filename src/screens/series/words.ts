@@ -1,13 +1,13 @@
 // The Series page's words, named once. Every word a player reads on this screen lives here.
 
 import { DOT, HEADS } from "../../parts";
-import { REGION } from "../../region";
+import { REGION } from "../../../shared/region";
 
 export const WORDS = {
   /** The way back to the region's hub, above the scorebug: `‹ LCK`. */
   backToHub: `‹ ${REGION.name}`,
   /** By the Live and Not final tags: what isn't scored until the series is final. */
-  liveNote: "Solo kills and steals score at final",
+  liveNote: "Solo kills and steals count once final",
   watch: "Watch",
   vod: "VOD",
   /** Player of the Game's badge. */
@@ -16,7 +16,7 @@ export const WORDS = {
   role: HEADS.role,
   name: "Name",
   /** The grid's last column: the player's points for the series. */
-  series: HEADS.series,
+  pts: HEADS.pts,
   /** The line at the meta row's right: `You 31 · Average 24`, your points from the series and the average manager's. */
   you: "You",
   average: HEADS.average,

@@ -131,7 +131,7 @@ test("the links go where the README says: Highest (the week's top manager, Craig
   const out = html(PICTURE);
   expect(out).toContain('href="/manager/marco-ruiz"');
   expect(out).toContain('href="/live"');
-  expect(out).toContain('href="/player/faker"');
+  expect(out).toContain('href="/player/faker?from=points"');
   expect(out).toContain('href="/leagues"');
 });
 

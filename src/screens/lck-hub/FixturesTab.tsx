@@ -1,12 +1,12 @@
 import type { TeamCode } from "../../fixtures/week3";
-import { GoLink, Kit, NONE } from "../../parts";
+import { Crest, GoLink, NONE } from "../../parts";
 import { seriesGo } from "../../paths";
 import type { HubWeek } from "./types";
 import { ByDay, WeekTitle } from "./Week";
 
 /**
  * Fixtures: one week by day. Each series, centred as FPL's and UCL Fantasy's (Craig, 24 Nov 2026): each team's
- * record and code either side of your time, blue side left, then `›`; the whole row opens the Series page.
+ * record, code and crest either side of your time (spec/13-korean-touches.md:29), blue side left, then `›`; the whole row opens the Series page.
  */
 export function Fixtures({
   week,
@@ -33,11 +33,11 @@ export function Fixtures({
             <span className="lck-hub__home">
               {record(s.home)}
               <b className="lck-hub__code num">{s.home}</b>
-              <Kit team={s.home} size="roleIcon" />
+              <Crest team={s.home} size="roleIcon" />
             </span>
             <span className="lck-hub__time num">{s.local}</span>
             <span className="lck-hub__away">
-              <Kit team={s.away} size="roleIcon" />
+              <Crest team={s.away} size="roleIcon" />
               <b className="lck-hub__code num">{s.away}</b>
               {record(s.away)}
             </span>

@@ -10,6 +10,7 @@ export { TeamBar } from "./display/TeamBar";
 export { TeamCode } from "./display/TeamCode";
 export { Kit, kitUrl } from "./display/Kit";
 export { Columns } from "./frame/Columns";
+export { useBackToOpener } from "./util/backToOpener";
 export { cx } from "./util/cx";
 export { Deadline } from "./display/Deadline";
 export { DEV_STATE_PARAM, useDevState } from "./util/devState";
@@ -58,7 +59,7 @@ export { focusPage, inertOutside, openerOf, returnTo, type InertNode, type Opene
 export { Placeholder } from "./frame/Placeholder";
 export { PlayerPhoto } from "./display/PlayerPhoto";
 export { chooseOnKey, selectable } from "./util/selectable";
-export { sum } from "./util/sum";
+export { sum } from "../../shared/sum";
 export { weekInPath, weekSteps } from "./util/weeks";
 export { SectionHead } from "./frame/SectionHead";
 export { SeriesList, type SeriesRow, type SeriesState } from "./display/SeriesList";
@@ -99,10 +100,12 @@ export {
   PHOTO_CREDIT,
   RIOT_NOTICE,
   SAVED_NEWS,
+  SPONSOR_CHEER,
   TAG_WORD,
   TIER_WORDS,
   tierHangul,
   tierName,
+  topping,
   TRUCK_HIRE,
   VERSUS,
   weekLine,

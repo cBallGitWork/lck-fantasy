@@ -11,7 +11,7 @@ prizes. These terms apply when you sign up; the [Privacy](privacy.md) page says 
 your data.
 
 **Not official.** Flol is a fan game. It is not made, endorsed or supported by Riot Games, the
-LCK or any team. Team and player names are used to describe the real matches. Flol was created
+LCK or any team. Team and player names are used to describe the real series. Flol was created
 under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does
 not endorse or sponsor this project. Player photos are the LCK's.
 
@@ -21,9 +21,9 @@ not endorse or sponsor this project. Player photos are the LCK's.
 
 - Team names and banners must not be offensive or pretend to be someone else. We may change or
   remove one that is.
-- Your favourite team and country are fixed once your first gameweek starts.
+- Your favourite team and country can't be changed after your first deadline.
 
-**Points.** Points come from the matches' own data. Live points are provisional, and a series is
+**Points.** Points come from the series' own data. Live points are provisional, and a series is
 final about three hours after it ends. We correct mistakes when we find them, and ranks follow.
 
 **The rules.** Prices, points and buffs are set for each competition and are on the Help page.

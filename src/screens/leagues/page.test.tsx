@@ -49,7 +49,7 @@ describe("the page", () => {
   });
 
   test("soon.html: a league whose scoring hasn't started says when its first week starts", async () => {
-    expectInOrder(plain(await htmlAt("/leagues?state=soon")), ["Office Rift", "Scoring from Week 4", "No table yet", "Week 4 starts Wed 20 Jan"]);
+    expectInOrder(plain(await htmlAt("/leagues?state=soon")), ["Office Rift", "Counts from Week 4", "No table yet", "Week 4 starts Wed 20 Jan"]);
   });
 });
 

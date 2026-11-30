@@ -1,6 +1,6 @@
 // The Series page's line, `You 31 · Average 24` (spec/12-pages.md, Series page; Craig, 27 and 28
 // Nov 2026, #484): your points from one series beside the average manager's.
-import { sum } from "../../src/parts/util/sum";
+import { sum } from "../../shared/sum";
 import { autoSubs } from "../squads/autoSubs";
 import { pickKey, type Pick, type Squad } from "../squads/squad";
 import { flooredAverage } from "./weekAverage";

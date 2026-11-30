@@ -2,9 +2,9 @@
 // (spec/14-following.md, Lines). What each trigger means is Craig's answer on issue #90:
 // the week read is the receiver's last final gameweek, and every number is the competition's data
 // (`LineSettings`).
-import { count } from "../../src/parts/text/figures";
-import { formatWon } from "../../src/parts/text/money";
-import { sum } from "../../src/parts/util/sum";
+import { count } from "../../shared/figures";
+import { formatWon } from "../../shared/money";
+import { sum } from "../../shared/sum";
 import { isOneOf, PLACEHOLDER_PATTERN, PLACEHOLDERS, type Placeholder, type CheerKind, type CheerLine, type Trigger } from "./lines";
 
 export interface LineSettings {
@@ -81,10 +81,12 @@ function flop(week: ReceiverWeek, settings: LineSettings): WeekPlayer | undefine
 function fitsTrigger(trigger: Trigger, receiver: Receiver, settings: LineSettings): boolean {
   const week = receiver.week;
   if (trigger === "any") return true;
-  if (trigger === "top_of_league") return receiver.leagues.topOf.length > 0;
-  if (trigger === "bottom_of_league") return receiver.leagues.bottomOf.length > 0;
   if (!week) return false;
   switch (trigger) {
+    case "top_of_league":
+      return receiver.leagues.topOf.length > 0;
+    case "bottom_of_league":
+      return receiver.leagues.bottomOf.length > 0;
     case "carry_blank":
       return week.carry !== null && week.carry.points <= settings.blankPoints;
     case "carry_big":

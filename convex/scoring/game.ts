@@ -1,7 +1,7 @@
 // One game's points, line by line (spec/05-scoring.md). The table is the competition's data:
 // every line has its values and can be turned off, so a change needs no code, and a re-score runs
 // this again over the stats kept as they arrived (ARCHITECTURE.md, Data).
-import { sum } from "../../src/parts/util/sum";
+import { sum } from "../../shared/sum";
 import type { PlayerRole } from "../squads/squad";
 
 export interface PlayerGameStats {

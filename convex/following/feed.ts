@@ -2,7 +2,7 @@
 // the deadline and how each swap is doing, their points at the end of each series, and a big Carry.
 import type { Transfer } from "../squads/budget";
 import type { BuffEffect } from "../squads/buffs";
-import { sum } from "../../src/parts/util/sum";
+import { sum } from "../../shared/sum";
 import { isCarrying, lineupPoints, type Multipliers } from "../squads/carry";
 import { pickKey, type Pick, type ScoringPick } from "../squads/squad";
 import { followedBy, type Follows } from "./follows";

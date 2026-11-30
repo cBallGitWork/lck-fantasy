@@ -3,9 +3,10 @@ import { leaguepediaGameKey, v5Extras } from "../feeds/leaguepedia";
 import { BRION, DRX, gameOnePlayer, OE_FIXTURE_GAMES, OE_GAME_1, OE_SERIES_GAMES, playerIn } from "../feeds/fixtures/oe.fixture";
 import { LEAGUEPEDIA_PAGES, leaguepediaPage } from "../feeds/fixtures/leaguepedia.fixture";
 import { OE_2025_BRION_DRX } from "../scoring/scoring.fixture";
-import { HOUR_MS, SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
+import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { groupSeries, seriesState } from "../world/series";
 import { playerGameStats, seriesSettledStats, teamGameStats } from "./gameStats";
+import { MS_PER_HOUR } from "../../shared/time";
 
 const game1 = OE_GAME_1;
 const player = gameOnePlayer;
@@ -53,8 +54,8 @@ describe("seriesSettledStats", () => {
   test("a game with no Leaguepedia page keeps it provisional, and it turns final when the page lands", () => {
     const before = seriesSettledStats(games, pages(allIds.slice(0, 2)));
     expect(before).toEqual({ settled: false, waiting: [`${allIds[2]}: no Leaguepedia page "${leaguepediaGameKey(allIds[2]!)}"`] });
-    expect(stateAt(endedAt + 10 * HOUR_MS, before)).toBe("provisional");
-    expect(stateAt(endedAt + 10 * HOUR_MS, seriesSettledStats(games, pages(allIds)))).toBe("final");
+    expect(stateAt(endedAt + 10 * MS_PER_HOUR, before)).toBe("provisional");
+    expect(stateAt(endedAt + 10 * MS_PER_HOUR, seriesSettledStats(games, pages(allIds)))).toBe("final");
   });
 
   test("an admin's pasted key finds a page the game's own id doesn't", () => {

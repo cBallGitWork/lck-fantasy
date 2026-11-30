@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { TEAMS, type TeamCode } from "../../fixtures/week3";
 import { GoLink } from "../../parts";
 import { PATHS } from "../../paths";
-import { capName, counter } from "./settings";
+import { capName } from "../../../shared/names";
+import { counter } from "./settings";
 import { WORDS } from "./words";
 
 // Settings' form pieces.
@@ -20,12 +21,12 @@ export function Row({ label, note, children }: { label: string; note?: string; c
   );
 }
 
-/** A text field capped at 20 characters, its count at the right. */
-export function CappedInput({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+/** A text field capped at `max` characters, the season's name cap, its count at the right. */
+export function CappedInput({ label, value, max, onChange }: { label: string; value: string; max: number; onChange: (value: string) => void }) {
   return (
     <span className="settings__input">
-      <input className="settings__input-text" aria-label={label} value={value} onChange={(e) => onChange(capName(e.target.value))} />
-      <span className="quiet num">{counter(value)}</span>
+      <input className="settings__input-text" aria-label={label} value={value} onChange={(e) => onChange(capName(e.target.value, max))} />
+      <span className="quiet num">{counter(value, max)}</span>
     </span>
   );
 }

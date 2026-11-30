@@ -71,6 +71,7 @@
     "teamNameMaxLength": 20,
     "privateLeagueCap": 25,
     "privateLeagueSize": null,
+    "followCap": 50,
     "signUpOpen": true,
     "overallSplits": true,
     "tierCutoffs": [

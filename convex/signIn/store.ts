@@ -2,7 +2,7 @@
 // picks, at that moment's prices, and enters it into Overall, its country's and its team's leagues
 // (spec/08). Internal until Convex Auth is wired: the signed-in account is passed in.
 import { v } from "convex/values";
-import { sum } from "../../src/parts/util/sum";
+import { sum } from "../../shared/sum";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
@@ -10,7 +10,7 @@ import type { TestManagerStyle } from "../admin/testManagers";
 import { refuse } from "../refusal";
 import { marketAt, requireSeason } from "../world/season";
 import { joinAutoLeagues } from "../leagues/store";
-import { literals } from "../world/seasonSettings";
+import { literals } from "../helpers";
 import { teamCodesOf } from "../world/teams";
 import { requirePrice, type Prices } from "../squads/budget";
 import { allPicks, offRoster, pickKey, PLAYER_ROLES, STARTER_SLOTS, type Roster, type Squad } from "../squads/squad";
@@ -167,7 +167,7 @@ async function storeEntry(ctx: MutationCtx, season: Doc<"seasons">, { firstGamew
   const entry = await ctx.db.insert("entries", {
     manager,
     season: season._id,
-    teamName: team.teamName.trim(),
+    teamName: team.teamName.trim().normalize("NFC"),
     favouriteTeam: team.favouriteTeam,
     firstGameweek,
     bank: settings.budget === null ? null : settings.budget - cost,

@@ -2,6 +2,8 @@ import { convexTest } from "convex-test";
 import { describe, expect, test } from "vitest";
 import { internal } from "../_generated/api";
 import schema from "../schema";
+import { scoringRulesOf } from "../gameweeks/weekPoints";
+import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../scoring/fixtures";
 import type { SquadSettings } from "../squads/squad";
 import type { TransferSettings } from "../squads/transfers";
 import { modules } from "../test.setup";
@@ -50,6 +52,17 @@ describe("a season loaded from data/lck", () => {
       ["Double Captain", "doubleCaptain", 2, 1],
       ["Coach Diff", "coachMultiplier", 3, 1],
     ]);
+  });
+
+  test("its scoring table is spec/05's, read as the scoring reads it", async () => {
+    const got = (await (await loaded()).read())!;
+    expect(scoringRulesOf(got.settings)).toEqual({
+      player: SPEC_PLAYER_TABLE,
+      coach: SPEC_COACH_TABLE,
+      series: SPEC_SERIES_RULES,
+      captainMultiplier: 1.5,
+      hitPoints: 6,
+    });
   });
 
   test("a setting changed in the file is stored, never a value in code", async () => {

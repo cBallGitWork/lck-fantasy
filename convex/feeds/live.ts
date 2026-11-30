@@ -40,12 +40,12 @@ export const storeLiveRead = internalMutation({
   handler: async (ctx, { esportsGameId, window, error }) => {
     const row = await liveRow(ctx, esportsGameId);
     if (row === null || row.state !== "polling") return;
-    const { live, zone } = await liveSettings(ctx, row);
+    const { live, goldLeadAtMinutes, zone } = await liveSettings(ctx, row);
     let reading = row.reading;
     let problem = error;
     if (problem === undefined) {
       try {
-        reading = readWindow(row.reading, parseLiveWindow(window), live.goldLeadAtMinutes);
+        reading = readWindow(row.reading, parseLiveWindow(window), goldLeadAtMinutes);
       } catch (e) {
         problem = errorText(e);
       }
@@ -85,7 +85,7 @@ async function liveSettings(ctx: MutationCtx, row: Doc<"liveFrames">) {
   const season = await ctx.db.get(row.season);
   const competition = season === null ? null : await ctx.db.get(season.competition);
   if (season === null || competition === null) throw new Error(`Live game ${row.esportsGameId}'s season is gone.`);
-  return { live: season.settings.live, zone: competition.timeZone };
+  return { live: season.settings.live, goldLeadAtMinutes: season.settings.scoring.player.goldLeadAt15.atMinutes, zone: competition.timeZone };
 }
 
 function readAgain(ctx: MutationCtx, esportsGameId: string, pollSeconds: number) {

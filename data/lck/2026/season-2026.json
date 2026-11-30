@@ -73,8 +73,94 @@
     "live": {
       "pollSeconds": 5,
       "downAfterSeconds": 180,
-      "goldLeadAtMinutes": 15,
       "replaySeconds": 60
+    },
+    "scoring": {
+      "player": {
+        "kills": {
+          "on": true,
+          "per": {
+            "top": 2,
+            "jungle": 3,
+            "mid": 3,
+            "bot": 3,
+            "support": 2
+          },
+          "max": 3
+        },
+        "assists": {
+          "on": true,
+          "per": 5,
+          "max": 3
+        },
+        "deaths": {
+          "on": true,
+          "per": {
+            "top": 3,
+            "jungle": 3,
+            "mid": 3,
+            "bot": 3,
+            "support": 4
+          },
+          "max": 3
+        },
+        "goldLeadAt15": {
+          "on": true,
+          "points": 1,
+          "atMinutes": 15
+        },
+        "soloKill": {
+          "on": true,
+          "points": 1
+        },
+        "firstBlood": {
+          "on": true,
+          "points": 1
+        },
+        "deathless": {
+          "on": true,
+          "points": 1
+        },
+        "multikill": {
+          "on": true,
+          "points": {
+            "4": 1,
+            "5": 2
+          }
+        },
+        "steal": {
+          "on": true,
+          "points": 1
+        }
+      },
+      "coach": {
+        "firstTower": {
+          "on": true,
+          "points": 1
+        },
+        "mostDrakes": {
+          "on": true,
+          "points": 1
+        },
+        "mostBarons": {
+          "on": true,
+          "points": 1
+        },
+        "mostElders": {
+          "on": true,
+          "points": 1
+        },
+        "quickWin": {
+          "on": true,
+          "points": 1,
+          "underMinutes": 25
+        }
+      },
+      "series": {
+        "bestGames": 2,
+        "coachSeriesWin": 3,
+        "coachSeriesLoss": -1
+      }
     },
     "prices": {
       "seasonWeights": [

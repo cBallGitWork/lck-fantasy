@@ -3,6 +3,7 @@
 import { sum } from "../../src/parts/util/sum";
 import { autoSubs } from "../squads/autoSubs";
 import { pickKey, type Pick, type Squad } from "../squads/squad";
+import { flooredAverage } from "./weekAverage";
 
 /** A manager's gameweek, as the line reads it. */
 export interface SeriesManager {
@@ -44,9 +45,8 @@ export function seriesLine(
   subsMade: boolean,
 ): SeriesLine {
   const scoring = managers.filter((manager) => manager.firstGameweek <= gameweek);
-  const total = sum(scoring.map((manager) => seriesYou(manager, points, subsMade)));
   return {
     you: mine === null ? null : seriesYou(mine, points, subsMade),
-    average: scoring.length === 0 ? 0 : Math.floor(total / scoring.length) + 0,
+    average: flooredAverage(scoring.map((manager) => seriesYou(manager, points, subsMade))),
   };
 }

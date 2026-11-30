@@ -13,7 +13,7 @@ function SeriesRow({ s, span }: { s: PointsSeries; span: number }) {
         <span className="points__card-cell">
           <span className="quiet">{s.day}</span>
           <Crest team={s.opponent} size="crestSmall" />
-          <GoLink go={seriesGo(s.id)} className="points__card-go hover-line">
+          <GoLink go={seriesGo(s.id)} className="points__card-go hover-line hit-target">
             {against([s.opponent])} ›
           </GoLink>
           {live ? (

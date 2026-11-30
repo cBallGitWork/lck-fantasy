@@ -4,7 +4,7 @@ import type { ConfirmedTransfer, TransferSettings } from "./transfers";
 import type { PriceSettings } from "./prices";
 import season2027 from "../../data/lck/season-2027.json";
 
-export const TRANSFER_SETTINGS: TransferSettings = { freePerGameweek: 1, bankCap: 3, hitPoints: 6, freeAfterUnlimited: 2 };
+export const TRANSFER_SETTINGS: TransferSettings = { freePerGameweek: 1, bankCap: 3, hitPoints: 6, freeAfterUnlimited: 2, reopenDays: 14 };
 
 /** The Carry's multiplier. */
 export const CARRY_MULTIPLIER = 1.5;

@@ -45,7 +45,8 @@
       "freePerGameweek": 1,
       "bankCap": 3,
       "hitPoints": 6,
-      "freeAfterUnlimited": 2
+      "freeAfterUnlimited": 2,
+      "reopenDays": 14
     },
     "carryMultiplier": 1.5,
     "buffs": [

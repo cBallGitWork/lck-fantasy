@@ -12,6 +12,8 @@ export interface TransferSettings {
   hitPoints: number;
   /** Free transfers for the gameweek after an unlimited one: 2 for gameweek 2 (spec/03). */
   freeAfterUnlimited: number;
+  /** How many days before a later split's first deadline its transfers reopen: 14 (spec/03, Between the splits). */
+  reopenDays: number;
 }
 
 export interface TransferGameweek {

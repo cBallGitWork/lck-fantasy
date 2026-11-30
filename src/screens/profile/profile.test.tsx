@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { HIT_POINTS, MANAGER } from "../../fixtures/week3";
-import { expectInOrder, html, text } from "../../testing/render";
+import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { PROFILE, type ProfileData } from "./fixtures";
+import { WORDS } from "./words";
 import { nextFollow, Profile, type ProfileTab } from ".";
 
 const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
@@ -206,4 +207,18 @@ test("a held rank, in Leagues or History, is RankMove's grey —", () => {
   const history = html(page("History", held));
   expect(history).toContain('<span class="rank-held">—</span>');
   expect(history).not.toMatch(/rank-(up|down)/);
+});
+
+test("AC-836: an address naming no manager says so, never another manager's profile (plate.md, States: Empty)", async () => {
+  for (const id of ["nobody", "%3Cscript%3E"]) {
+    const out = await htmlAt(`/manager/${id}`);
+    expect(out).toContain('data-screen="profile"');
+    expectInOrder(plain(out), [WORDS.noSuchManager, `${WORDS.leagues} ›`]);
+    expect(out).not.toContain(PROFILE.manager.name);
+  }
+});
+
+test("a manager a league row links to opens a profile, not No such manager", async () => {
+  expect(plain(await htmlAt("/manager/tom-reid"))).not.toContain(WORDS.noSuchManager);
+  expect(plain(await htmlAt(`/manager/${PROFILE.manager.id}`))).toContain(PROFILE.manager.name);
 });

@@ -1,20 +1,41 @@
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { useNavigate, useParams, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
+import { EVERYONE } from "../../fixtures/players";
+import { ROSTERS } from "../../fixtures/rosters";
 import { playerId, SIGNED_IN } from "../../fixtures/week3";
-import { Modal, PageFrame, useAnnounce, useDevState } from "../../parts";
-import { compareGo, pickTeamSwapping, transfersSelling } from "../../paths";
+import { Empty, LinkGo, Modal, PageFrame, useAnnounce, useDevState } from "../../parts";
+import { compareGo, PATHS, pickTeamSwapping, SCREEN_NAME, transfersSelling } from "../../paths";
 import { markNews, type Mark } from "../../rift";
 import type { CardMark, CardTab, PlayerCardData } from "./card";
 import { CARD_FROM_PICK_TEAM, CARD_FROM_POINTS, CARD_WITH_NEWS, MARK_AT_PICK_TEAM } from "./fixtures";
 import { PlayerCard } from "./PlayerCard";
+import { WORDS } from "./words";
 
-/** The route: until the backend feeds it, the pictures' Faker, opened from Pick Team on History. `?state=week`, `fixtures` or `champs` opens those pictures, in dev. */
+/** Every made-up player's id a page links to, from the rosters and the Stats list: `faker`. Coaches open the coach card. */
+const PLAYER_IDS: ReadonlySet<string> = new Set([
+  ...Object.values(ROSTERS).flatMap((roster) => roster.map(([name]) => playerId(name))),
+  ...EVERYONE.filter((p) => p.role !== "coach").map((p) => playerId(p.name)),
+]);
+
+/**
+ * The route: until the backend feeds it, the pictures' Faker, opened from Pick Team on History, for any player in the made-up list; an
+ * id naming nobody says so, never another player's card (plate.md, States: Empty). `?state=week`, `fixtures` or `champs` opens those pictures, in dev.
+ */
 export function PlayerCardScreen() {
+  const { playerId: id = "" } = useParams({ strict: false });
   const dev = useDevState<Parameters<typeof PlayerCardPage>[0]>({
     week: { card: CARD_FROM_POINTS, initialTab: "This week", openedFrom: "points" },
     fixtures: { card: CARD_WITH_NEWS, initialTab: "Fixtures" },
     champs: { initialTab: "Champions" },
   });
+  if (!PLAYER_IDS.has(id))
+    return (
+      <PageFrame screen="player-card" account={SIGNED_IN}>
+        <Empty title={WORDS.noSuchPlayer}>
+          <LinkGo go={{ to: PATHS.stats }}>{SCREEN_NAME.stats}</LinkGo>
+        </Empty>
+      </PageFrame>
+    );
   return <PlayerCardPage {...dev} />;
 }
 

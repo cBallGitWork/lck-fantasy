@@ -8,6 +8,8 @@ export const TABS = ["This week", "Fixtures", "History", "Champions"] as const;
 export const WORDS = {
   /** The tab list's name, for a reader. */
   card: "Player card",
+  /** An address naming no player: `/player/nobody`, with Stats › under it. */
+  noSuchPlayer: "No such player",
   compare: "Compare",
   swap: "Swap with bench",
   transferOut: "Transfer out",

@@ -6,7 +6,7 @@
 
 import type { BuffEffect } from "../../../convex/squads/buffs";
 import type { TierName } from "../../../convex/leagues/tiers";
-import { countryOf, MANAGERS, MINJI_WEEK3, TOP_MANAGER, WEEK3_SO_FAR, type MadeUpManager } from "../../fixtures/managers";
+import { countryOf, managerIdOf, MANAGERS, MINJI_WEEK3, TOP_MANAGER, WEEK3_SO_FAR, type MadeUpManager } from "../../fixtures/managers";
 import { MY_LEAGUES, MY_OVERALL, MY_SEASON_TOTAL, overallTierOf, type MyLeague } from "../../fixtures/myLeagues";
 import { teamOf } from "../../fixtures/rosters";
 import { seriesById } from "../../fixtures/series";
@@ -74,7 +74,7 @@ function rows(lines: Line[], chasing = false): StandingRow[] {
       team,
       manager,
       country: countryOf(manager),
-      managerId: manager.toLowerCase().replace(/\W+/g, "-"),
+      managerId: managerIdOf(manager),
       captain: { team: teamOf(captain), name: captain },
       week,
       total,

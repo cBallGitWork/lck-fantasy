@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { expectInOrder, html, htmlAt, text } from "../../testing/render";
+import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
+import { WORDS } from "./words";
 import { CARD_FROM_PICK_TEAM, CARD_FROM_POINTS, CARD_WITH_NEWS, WEEK4_BEFORE_GAMES } from "./fixtures";
 import { cardKeysGo, PlayerCardPage } from ".";
 import { weekStarts } from "./WeekCell";
@@ -241,5 +242,18 @@ describe("the portrait (spec/13, Shirts and crests)", () => {
     const out = html(<PlayerCardPage card={{ ...CARD_FROM_PICK_TEAM, photo: undefined }} />);
     expect(out).toContain('alt="T1 crest"');
     expect(out).not.toContain("Photo: LCK");
+  });
+});
+
+describe("the route", () => {
+  test("AC-836: an address naming no player says so, never Faker's card (plate.md, States: Empty)", async () => {
+    const out = await htmlAt("/player/nobody");
+    expectInOrder(plain(out), [WORDS.noSuchPlayer, "Stats ›"]);
+    expect(out).not.toContain("Faker");
+  });
+
+  test("a player in the made-up list opens his card", async () => {
+    expect(plain(await htmlAt("/player/chovy"))).not.toContain(WORDS.noSuchPlayer);
+    expect(await htmlAt("/player/faker")).toContain("Faker");
   });
 });

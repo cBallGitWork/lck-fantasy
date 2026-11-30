@@ -137,9 +137,19 @@ async function upsertGameweeks(ctx: MutationCtx, season: Id<"seasons">, data: Se
     // Read only on a reload: a sim's season is first loaded before its clock starts.
     at ??= await now(ctx);
     const closed = existing.deadline <= at;
-    await ctx.db.patch(existing._id, { ...fields, ranUnder: closed ? (existing.ranUnder ?? before ?? fresh) : fresh });
+    await ctx.db.patch(existing._id, { ...fields, state: laterState(existing.state, state), ranUnder: closed ? (existing.ranUnder ?? before ?? fresh) : fresh });
   }
 }
+
+type GameweekState = Doc<"gameweeks">["state"];
+
+/** A gameweek's states in the order it moves through them. */
+const STATE_ORDER: readonly GameweekState[] = gameweekState.members.map((member) => member.value);
+
+/** The later of the stored state and the file's: a reload never moves a gameweek back, so a final
+ *  one's points never move (spec/10, Stages and their settings). */
+const laterState = (stored: GameweekState, file: GameweekState): GameweekState =>
+  STATE_ORDER.indexOf(file) > STATE_ORDER.indexOf(stored) ? file : stored;
 
 /** A gameweek's settings and stages: its season's until its deadline, then those it kept (spec/10). */
 type RanUnder = { settings: Doc<"seasons">["settings"]; stages?: Doc<"seasons">["stages"] };

@@ -68,6 +68,27 @@ describe("a sim day replayed through the live path", () => {
     }
     expect(await t.run((ctx) => ctx.db.query("alerts").collect())).toEqual([]);
   });
+
+  test("Next day for the LCK replays only the LCK's games, never another league's from that day (DA-615)", async () => {
+    vi.stubEnv(SIM_SETTING, "true");
+    vi.stubEnv(ADMIN_PASSWORD_SETTING, PASSWORD);
+    const t = convexTest(schema, modules);
+    await t.mutation(internal.world.simSeason.loadSimSeason, {});
+    const rows = simRows(SIM_PLAN, OE_2026_ROWS).filter((row) => row.date!.startsWith("2026-04-01"));
+    const [first] = oeGames(rows, SIM_PLAN.league);
+    // The same game as another league's, its own game, team and player ids: the LEC plays that day too.
+    const otherLeague = "LEC";
+    const elsewhere = (id: string) => `${otherLeague}:${id}`;
+    const lecRows = rows
+      .filter((row) => row.gameid === first!.gameId)
+      .map((row) => ({ ...row, league: otherLeague, gameid: elsewhere(row.gameid!), teamid: elsewhere(row.teamid!), playerid: row.playerid ? elsewhere(row.playerid) : "" }));
+    await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: SIM_PLAN.league });
+    await t.mutation(internal.feeds.load.loadOracleElixir, { rows: lecRows, league: otherLeague });
+    await t.mutation(internal.admin.clock.startSimClock, { at: first!.startedAt - 1 });
+    await t.mutation(api.admin.sim.nextDay, { password: PASSWORD, competition: SIM_PLAN.league });
+    const watched = await t.run(async (ctx) => (await ctx.db.query("liveFrames").collect()).map((row) => row.esportsGameId));
+    expect(watched.sort()).toEqual(oeGames(rows, SIM_PLAN.league).map((game) => game.gameId).sort());
+  });
 });
 
 describe("replayWindow", () => {

@@ -5,6 +5,7 @@
 import { v } from "convex/values";
 import { internalQuery, type MutationCtx } from "../_generated/server";
 import { findSeason } from "../world/season";
+import { teamCodesOf } from "../world/teams";
 import { liveRow, startWatching } from "./live";
 import { ELDER, FEED_ROLES, FINISHED, FRAME_GAP_MS, type FeedFrame, type FeedTeam, type LiveWindow } from "./liveWindow";
 import { gameByOeId, storedOeGame } from "./load";
@@ -44,14 +45,18 @@ export const replayRead = internalQuery({
   },
 });
 
-/** Next day's replays: every game that started from just after `from` up to `to`, one after
- *  another, each `replaySeconds` after the last (spec/15, The clock). A game's season is its
- *  competition's for the year it was played. Returns how many it started. */
+/** Next day's replays: every game of the competition's that started from just after `from` up to
+ *  `to`, one after another, each `replaySeconds` after the last (spec/15, The clock). A game is the
+ *  competition's when its teams are (convex/world/teams.ts), so another league's games that day stay
+ *  out (#577). A game's season is its competition's for the year it was played. Returns how many it started. */
 export async function replayDay(ctx: MutationCtx, competition: string, from: number, to: number): Promise<number> {
-  const games = await ctx.db
-    .query("games")
-    .withIndex("by_startedAt", (q) => q.gt("startedAt", from).lte("startedAt", to))
-    .collect();
+  const codes = await teamCodesOf(ctx, competition);
+  const games = (
+    await ctx.db
+      .query("games")
+      .withIndex("by_startedAt", (q) => q.gt("startedAt", from).lte("startedAt", to))
+      .collect()
+  ).filter((game) => codes.has(game.blue.team));
   for (const [i, game] of games.entries()) {
     const year = new Date(game.startedAt).getUTCFullYear();
     const found = await findSeason(ctx, competition, year);

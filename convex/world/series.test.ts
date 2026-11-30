@@ -26,6 +26,17 @@ describe("groupSeries", () => {
     expect(unplaced.map((g) => g.gameId)).toEqual(["LOLTMNT03_183538", "LOLTMNT03_183544"]);
     expect(series.map((s) => s.games.length)).toEqual([3]);
   });
+
+  test("a remade game 2 gives way to its replay: only the finished game counts, the remake is set aside (SC-620, spec/15)", () => {
+    const [one, two, three] = games;
+    const remake = { ...two!, gameId: "remake", lengthSeconds: 180, winnerId: BRION };
+    const replay = { ...two!, startedAt: two!.startedAt + MS_PER_HOUR / 2 };
+    const later = { ...three!, startedAt: three!.startedAt + MS_PER_HOUR / 2 };
+    const { series, unplaced } = groupSeries([one!, remake, replay, later]);
+    expect(series.map((s) => s.games.map((g) => g.gameId))).toEqual([[one!.gameId, two!.gameId, three!.gameId]]);
+    expect(series[0]!.score).toEqual([1, 2]);
+    expect(unplaced.map((g) => g.gameId)).toEqual(["remake"]);
+  });
 });
 
 describe("seriesState", () => {

@@ -10,6 +10,9 @@ import { BRION, DRX, gameOnePlayer, OE_FIXTURE_GAMES, OE_FIXTURE_LEAGUE, OE_FIXT
 import { leaguepediaPage } from "./fixtures/leaguepedia.fixture";
 import { leaguepediaGameKey } from "./leaguepedia";
 import { MS_PER_HOUR } from "../../shared/time";
+import { storedSeriesGames } from "../stats/storedSeries";
+import { pickKey } from "../squads/squad";
+import { teamCodesOf } from "../world/teams";
 
 const GAME_IDS = OE_FIXTURE_GAMES.map((g) => g.gameId);
 const [, GAME_2, GAME_3] = OE_FIXTURE_GAMES;
@@ -48,6 +51,13 @@ function snapshot(t: Awaited<ReturnType<typeof loaded>>) {
     };
   });
 }
+
+/** How many of the one stored series' games each pick has, by `pickKey`, read as Points reads them. */
+const seriesGames = (t: Awaited<ReturnType<typeof loaded>>) =>
+  t.run(async (ctx) => {
+    const picks = await storedSeriesGames(ctx, (await ctx.db.query("series").unique())!, await teamCodesOf(ctx, OE_FIXTURE_LEAGUE));
+    return Object.fromEntries([...picks].map(([key, played]) => [key, played.games.length]));
+  });
 
 const statsOf = (snap: Awaited<ReturnType<typeof snapshot>>, gameId: string, playerName: string) =>
   snap.stats.find((s) => s.game === gameId && s.player === gameOnePlayer(playerName).playerId)!;
@@ -141,6 +151,23 @@ describe("re-running a load", () => {
     const first = await snapshot(t);
     await t.mutation(internal.feeds.load.loadOracleElixir, { rows: OE_FIXTURE_ROWS, league: OE_FIXTURE_LEAGUE });
     expect(await snapshot(t)).toEqual(first);
+  });
+
+  test("a player who changes handle keeps the one his picks name him by, his old games and new (DA-606)", async () => {
+    const t = convexTest(schema, modules);
+    const [gameOne, ...later] = OE_FIXTURE_GAMES.map((game) => OE_FIXTURE_ROWS.filter((row) => row.gameid === game.gameId));
+    await t.mutation(internal.feeds.load.loadOracleElixir, { rows: gameOne!, league: OE_FIXTURE_LEAGUE });
+    const renamed = later.flat().map((row) => (row.playername === "Clozer" ? { ...row, playername: "ClozerNew" } : row));
+    await t.mutation(internal.feeds.load.loadOracleElixir, { rows: renamed, league: OE_FIXTURE_LEAGUE });
+    const games = await seriesGames(t);
+    expect(games[pickKey({ id: "Clozer", teamId: "BRO", role: "mid" })]).toBe(3);
+    expect(games[pickKey({ id: "ClozerNew", teamId: "BRO", role: "mid" })]).toBeUndefined();
+  });
+
+  test("a team's games under a past Oracle's Elixir id score under its code (DA-604)", async () => {
+    const games = await seriesGames(await loaded());
+    expect(games[pickKey({ id: "KRX", teamId: "KRX", role: "coach" })]).toBe(3);
+    expect(games[pickKey({ id: "BRO", teamId: "BRO", role: "coach" })]).toBe(3);
   });
 
   test("a corrected row replaces what the game held", async () => {

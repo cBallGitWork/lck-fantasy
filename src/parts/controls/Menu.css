@@ -27,6 +27,10 @@
 .menu__item:last-child {
   border-bottom: 0;
 }
+.menu__item--off {
+  color: var(--mid);
+  cursor: default;
+}
 .menu__item--apart {
   border-top: var(--m-rule) solid var(--text);
 }

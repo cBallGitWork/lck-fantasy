@@ -178,6 +178,13 @@ test("a menu is a key that opens its list", () => {
   expect(out).toContain("Admin ▾");
 });
 
+test("a menu's item that is off can't be chosen, as a stream not live under More ▾ (spec/12-pages.md:181, UI-085)", () => {
+  const items = [{ label: "LCK · English", onChoose: () => {} }, { label: "Kameto · Français", onChoose: () => {}, off: true }];
+  const out = html(<Menu label="More ▾" startOpen items={items} />);
+  expect(out).toMatch(/menu__item--off" disabled="">Kameto · Français/);
+  expect(out).not.toMatch(/disabled="">LCK · English/);
+});
+
 test("loading draws bars, empty a title and a line, error a title, a line and Try again", () => {
   expect(html(<Loading rows={2} />).match(/state-loading__bar/g)).toHaveLength(2);
   expect(text(<Empty title="No moves yet" />)).toBe("No moves yet");

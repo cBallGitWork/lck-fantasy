@@ -4,8 +4,9 @@ import { cx } from "../util/cx";
 import { GoLink } from "./GoLink";
 import "./Menu.css";
 
-/** One item: a link, or an action. `apart` sets it off under a rule, as `Delete league…` is. */
-export type MenuItem = { label: string; apart?: boolean } & ({ go: Go } | { onChoose: () => void });
+/** One item: a link, or an action. `apart` sets it off under a rule, as `Delete league…` is; `off`
+ *  greys an action that can't be chosen now, as a stream not live is. */
+export type MenuItem = { label: string; apart?: boolean } & ({ go: Go } | { onChoose: () => void; off?: boolean });
 
 /**
  * A key that opens a list of links and actions under it (the account menu, a league's Admin menu).
@@ -37,7 +38,8 @@ export function Menu({ label, items, className, startOpen = false }: { label: Re
               <button
                 key={item.label}
                 type="button"
-                className={cls}
+                className={cx(cls, item.off && "menu__item--off")}
+                disabled={item.off}
                 onClick={() => {
                   setOpen(false);
                   item.onChoose();

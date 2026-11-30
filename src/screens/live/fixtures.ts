@@ -43,9 +43,8 @@ const base = (p: PointsPick) => ({ id: playerId(p.name), name: p.name, team: p.t
 const liveGames = (p: PointsPick) => p.series.find((s) => s.id === LIVE_SERIES.id)?.games ?? [];
 
 /** Each player's week points at each moment, from the shared squad. */
-const WEEK_POINTS: Record<"live" | "down" | "idle", Readonly<Record<string, number>>> = {
+const WEEK_POINTS: Record<"live" | "idle", Readonly<Record<string, number>>> = {
   live: MY_WEEK3.live,
-  down: MY_WEEK3.down,
   idle: MY_WEEK3.final,
 };
 /** A player's K/D/A in the live game, as every page shows it (src/fixtures/games.ts). */
@@ -67,9 +66,6 @@ const rest = (moment: keyof typeof WEEK_POINTS): RestPlayer[] =>
 const livePlayers: PanelPlayer[] = starters
   .filter(playsIn)
   .map((p) => ({ ...base(p), games: liveGames(p), liveGame: true, kda: liveKda(p), points: points("live", p) }));
-const downPlayers: PanelPlayer[] = starters
-  .filter(playsIn)
-  .map((p) => ({ ...base(p), games: liveGames(p).map(() => null), points: points("down", p) }));
 const finalPlayers: PanelPlayer[] = starters
   .filter(playsIn)
   .map((p) => ({ ...base(p), games: finalIn(p).games, won: finalIn(p).coachResult, points: points("idle", p) }));
@@ -90,16 +86,9 @@ export const LIVE_NOW: Omit<LiveNowProps, "picker"> = {
   },
 };
 
-/** The live feed down at the same moment: T1 v DK left out of the total (`1440-down.png`). */
-export const LIVE_DOWN: Omit<LiveDownProps, "picker"> = {
-  bug: LIVE_NOW.bug,
-  panel: {
-    week: { total: MY_WEEK3.downTotal, average: 66, highest: 118, highestBy: TOP_MANAGER, notFinal: true },
-    series: LIVE_NOW.panel.series,
-    players: downPlayers,
-    rest: rest("down"),
-  },
-};
+/** The live feed down at the same moment: every point stays at the last reading, under Not final,
+ *  until the final points land (spec/11, Live). */
+export const LIVE_DOWN: Omit<LiveDownProps, "picker"> = LIVE_NOW;
 
 /** Nothing live: Sunday morning before KRX v BRO; Saturday's T1 2–0 DK final (`1440-idle.png`). */
 export const LIVE_IDLE: Omit<LiveIdleProps, "picker"> = {

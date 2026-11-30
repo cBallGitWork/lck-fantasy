@@ -34,7 +34,6 @@ test("Faker's Week 3 is one set of games: Points, Live, his card's History and P
   const faker = POINTS_SQUAD.find((p) => p.name === "Faker");
   if (!faker) throw new Error("No Faker");
   expect(livePointsOf("faker")).toBe(25);
-  expect(MY_WEEK3.down.faker).toBe(18);
   // History lists the series played; T1 v DK, still live, is not one yet.
   const history = playedBy(FAKER_SEASON).filter((s) => s.week === 3);
   expect(history.map((s) => [s.id, s.points])).toEqual([["w3-wed-1", 12]]);
@@ -61,8 +60,8 @@ test("each perfect game is a real best: its Captain tops every week, no one left
   }
 });
 
-test("Baron Steal FC's week totals at the preview's moment: 94 live, 82 with the feed down", () => {
-  expect([MY_WEEK3.liveTotal, MY_WEEK3.downTotal]).toEqual([94, 82]);
+test("Baron Steal FC's week total at the preview's moment: 94 live", () => {
+  expect(MY_WEEK3.liveTotal).toBe(94);
 });
 
 test("one clock: every deadline counts down from the preview's moment", () => {

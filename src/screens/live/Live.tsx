@@ -38,7 +38,7 @@ export function LiveNow({ bug, panel, picker }: LiveNowProps) {
   );
 }
 
-/** The live feed down: the same stage; the panel says so, and the live series' games show dashes. */
+/** The live feed down: the same stage; the panel says so, and every point stays at the last reading (spec/11, Live). */
 export function LiveDown({ bug, panel, picker }: LiveDownProps) {
   return (
     <LiveFrame

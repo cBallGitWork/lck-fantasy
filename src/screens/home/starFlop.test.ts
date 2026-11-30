@@ -2,7 +2,9 @@ import { describe, expect, test } from "vitest";
 import { STREAMS } from "../../fixtures/streams";
 import { HOME_IDLE, WEEK3_FIELD } from "./fixtures";
 import { starAndFlop, type WeekPlayer } from "./starFlop";
-import { streamToPlay } from "./stream";
+import { VIEW_KEYS } from "../../parts";
+import { keptStorage } from "../../testing/storage";
+import { keepStream, keptStream, streamToPlay } from "./stream";
 
 const names = (list: WeekPlayer[]) => list.map((p) => p.name);
 const at = (name: string, points: number, eoPct: number): WeekPlayer => ({ name, points, eoPct });
@@ -80,5 +82,13 @@ describe("the stream that plays as a series starts (spec/12, Live)", () => {
 
   test("the official English stream, when the remembered pick is gone from the list", () => {
     expect(streamToPlay(STREAMS, "retired")).toBe("lck-en-twitch");
+  });
+
+  test("a pick survives a reload, on Home and Live alike (spec/12-pages.md:179, UI-086, UI-129)", () => {
+    const storage = keptStorage();
+    expect(keptStream(STREAMS, storage)).toBe("lck-en-twitch");
+    keepStream("lck-ko-youtube", storage);
+    expect(keptStream(STREAMS, storage)).toBe("lck-ko-youtube");
+    expect(keptStream(STREAMS, keptStorage({ [VIEW_KEYS.stream]: "retired" }))).toBe("lck-en-twitch");
   });
 });

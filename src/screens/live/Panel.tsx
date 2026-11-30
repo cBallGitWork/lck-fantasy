@@ -4,7 +4,7 @@ import { MarkBadge, RoleIcon } from "../../rift";
 import type { Panel, PanelPlayer, RestPlayer } from "./types";
 import { WORDS } from "./words";
 
-/** This series' games: `G1 4 · G2 1 Live 3/0/2`, dashes where the feed is down. */
+/** This series' games: `G1 4 · G2 1 Live 3/0/2`, a dash for a game with no reading. */
 function GameLine({ player }: { player: PanelPlayer }) {
   const games = player.games.map((g, i) => `${gameNo(i + 1)} ${g ?? NONE}`).join(DOT);
   return (

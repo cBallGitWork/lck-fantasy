@@ -1,6 +1,6 @@
 # src/parts
 
-Parts shared by two or more screens, each drawn one way everywhere (`docs/design/plate.md`, Parts and States). Each has its own CSS file, using theme tokens only. Import them from `src/parts` (`index.ts`), never from a folder inside it; the server (`convex/`) reads `text/money.ts`, `text/figures.ts`, `util/sum.ts` and `util/seeded.ts` alone. Parts never import `src/rift`; the Rift builds on the parts.
+Parts shared by two or more screens, each drawn one way everywhere (`docs/design/plate.md`, Parts and States). Each has its own CSS file, using theme tokens only. Import them from `src/parts` (`index.ts`), never from a folder inside it. The server (`convex/`) never imports `src/`: what both share is in `shared/`. Parts never import `src/rift`; the Rift builds on the parts.
 
 - `words.ts`: the shared parts' words, named once; a figure's format stays in `text/figures.ts`.
 
@@ -73,8 +73,8 @@ What shows a fact: tags, tables, lists, crests, states.
 
 How figures and money are written.
 
-- `money.ts`: money as the league's sign and m (spec/02), the sign from its data (`src/region.ts`): `formatWon` for an amount in won, `money` for a price held in m, `mToWon` between them.
-- `figures.ts`: counts, places (`2nd`, `2nd of 10 mids`), signed points, `+in / −out`, scores (`2–1`, `W 2–1`, `seriesResult` for a week's series), per-game and one-decimal figures, per cents, `Bo3`, a game (`G2`), a series' title (`Wed · v HLE`) and absence (`—`), written one way everywhere.
+- `money.ts`: money as the league's sign and m (spec/02): `formatWon` for an amount in won (`shared/money.ts`'s), `money` for a price held in m, `mToWon` between them.
+- `figures.ts`: counts (`shared/figures.ts`'s), places (`2nd`, `2nd of 10 mids`), signed points, `+in / −out`, scores (`2–1`, `W 2–1`, `seriesResult` for a week's series), per-game and one-decimal figures, per cents, `Bo3`, a game (`G2`), a series' title (`Wed · v HLE`) and absence (`—`), written one way everywhere.
 - `time.ts`: a moment in the manager's own zone, with its day, as `Time.tsx` draws it.
 
 ## util/
@@ -83,9 +83,7 @@ Helpers with no look of their own.
 
 - `cx.ts`: joins class names.
 - `selectable.ts`: makes a tile or card a key: click, Enter or Space.
-- `sum.ts`: numbers added up; none gives 0.
 - `byFileName.ts`: a folder of drawings keyed by file name (`T1`): the crests, kits and flags.
-- `seeded.ts`: a seeded random, the same each run (tests, test managers).
 - `weeks.ts`: a week in the address (`/points/2`, `/perfect-game/3`).
 - `rememberedView.ts`: the view a manager last chose, kept in the browser under `VIEW_KEYS` (Pick Team, Points and Perfect game share one; Transfers its own).
 - `devState.ts`: `useDevState`, the approved picture's state a screen opens on `?state=` in dev only (`src/app/devStates.ts` lists them).

@@ -4,11 +4,8 @@
 import type { PlayerGameStats, TeamGameStats } from "../scoring/game";
 import { v, type Infer } from "convex/values";
 import { PLAYER_ROLES, type PlayerRole } from "../squads/squad";
-import { literals } from "../world/seasonSettings";
+import { literals } from "../helpers";
 import { MS_PER_MINUTE } from "../../shared/time";
-
-/** What went wrong reading the feed, as text for its row and the admin's alert. */
-export const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 interface FeedParticipant {
   participantId: number;

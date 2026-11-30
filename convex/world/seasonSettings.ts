@@ -2,9 +2,7 @@
 import { v } from "convex/values";
 import { BUFF_EFFECTS } from "../squads/buffs";
 import { PLAYER_ROLES, STARTER_SLOTS } from "../squads/squad";
-
-export const literals = <T extends string>(values: readonly [T, T, ...T[]]) =>
-  v.union(...values.map((value) => v.literal(value)));
+import { literals } from "../helpers";
 
 /** A number for each of `keys`: slot sizes, role minimums. */
 const countPer = <K extends string>(keys: readonly K[]) =>

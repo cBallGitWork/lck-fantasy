@@ -8,12 +8,11 @@ import { seriesState } from "../world/series";
 import schema from "../schema";
 import { firstScoringGameweek } from "../signIn/signUp";
 import { modules } from "../test.setup";
-import { nextMidnight, now as clockNow, playNextDay, playRest, SIM_SETTING } from "./clock";
+import { now as clockNow, playNextDay, playRest, SIM_SETTING } from "./clock";
 import { MS_PER_HOUR } from "../../shared/time";
 
 const clock = internal.admin.clock;
 const LCK = "LCK";
-const KST = "Asia/Seoul";
 
 /** A moment on a made-up season's day, in KST (UTC+9): day 1 is Wed 13 Jan 2027. */
 const kst = (day: number, hour: number, minute = 0) => Date.UTC(2027, 0, 12 + day, hour - 9, minute);
@@ -124,18 +123,5 @@ describe("the sim's clock (#398)", () => {
     } finally {
       vi.useRealTimers();
     }
-  });
-});
-
-describe("nextMidnight", () => {
-  test("is the start of the next day in the zone", () => {
-    expect(nextMidnight(kst(1, 17), KST)).toBe(kst(2, 0));
-    expect(nextMidnight(kst(1, 0), KST)).toBe(kst(2, 0));
-    expect(nextMidnight(kst(1, 23, 30), KST)).toBe(kst(2, 0));
-  });
-
-  test("holds across a clock change", () => {
-    // London's clocks go forward at 01:00 UTC on 28 Mar 2027: midnight on the 29th is 23:00 UTC on the 28th.
-    expect(nextMidnight(Date.UTC(2027, 2, 28, 12), "Europe/London")).toBe(Date.UTC(2027, 2, 28, 23));
   });
 });

@@ -8,7 +8,7 @@ import { now } from "../admin/clock";
 import { captainsOf as captainIds } from "../squads/carry";
 import type { Pick } from "../squads/squad";
 import { playedBuff, storedWeek } from "../squads/storedWeek";
-import { literals } from "../world/seasonSettings";
+import { literals } from "../helpers";
 import { pricedPickOf, pricesFor } from "../world/season";
 import { gameweekOf } from "./store";
 import { picksShown } from "./tables";

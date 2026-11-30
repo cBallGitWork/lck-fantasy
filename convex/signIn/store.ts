@@ -9,7 +9,7 @@ import { now } from "../admin/clock";
 import type { TestManagerStyle } from "../admin/testManagers";
 import { marketAt, pricedPickOf, requireSeason } from "../world/season";
 import { joinAutoLeagues } from "../leagues/store";
-import { literals } from "../world/seasonSettings";
+import { literals } from "../helpers";
 import { requirePrice, type Prices } from "../squads/budget";
 import { allPicks, offRoster, pickKey, PLAYER_ROLES, STARTER_SLOTS, type Roster, type Squad } from "../squads/squad";
 import { admit, type InviteRefusal } from "./invites";

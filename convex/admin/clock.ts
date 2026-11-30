@@ -4,6 +4,7 @@
 import { v } from "convex/values";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { competitionByName } from "../world/season";
+import { nextMidnight } from "../../shared/zone";
 
 /** The deployment setting that makes a Convex project the sim: `true` there, unset on the real site. */
 export const SIM_SETTING = "FLOL_SIM";
@@ -14,33 +15,6 @@ export const isSim = () => process.env[SIM_SETTING] === "true";
  *  never started is a broken setup, said so. */
 export async function now(ctx: QueryCtx): Promise<number> {
   return isSim() ? (await startedSimClock(ctx)).now : Date.now();
-}
-
-/** The first moment of the day after `instant`'s, in `zone`: where a match day ends. */
-export function nextMidnight(instant: number, zone: string): number {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: zone, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(instant);
-  const part = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value);
-  const midnightAsUtc = Date.UTC(part("year"), part("month") - 1, part("day") + 1);
-  // The zone's offset from UTC, read at the guess and once more in case the guess crossed a change.
-  const guess = midnightAsUtc - offset(midnightAsUtc, zone);
-  return midnightAsUtc - offset(guess, zone);
-}
-
-/** How far `zone`'s wall clock runs ahead of UTC at `instant`, in ms. */
-function offset(instant: number, zone: string): number {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: zone,
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-    hour: "numeric",
-    minute: "numeric",
-    second: "numeric",
-    hourCycle: "h23",
-  }).formatToParts(instant);
-  const part = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value);
-  const wall = Date.UTC(part("year"), part("month") - 1, part("day"), part("hour"), part("minute"), part("second"));
-  return wall - Math.floor(instant / 1000) * 1000;
 }
 
 /** Sets the sim's clock, such as to the start of its season after a wipe. */

@@ -78,6 +78,18 @@ async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: 
   return { rules, series, games, weeks, state: row.state };
 }
 
+/** Each pick's points in each series of a gameweek, by `pickKey`, scored by the table it ran under
+ *  (spec/10): what price form reads (spec/02, Price moves). A pick with none played no series. */
+export async function gameweekSeriesPoints(ctx: QueryCtx, season: Doc<"seasons">, codes: ReadonlyMap<Id<"teams">, string>, gameweek: number): Promise<Map<string, number[]>> {
+  const row = await gameweekOf(ctx, season._id, gameweek);
+  const rules = scoringRulesOf(settingsOf(season, row).settings);
+  const points = new Map<string, number[]>();
+  for (const one of await seriesInGameweek(ctx, row, codes)) {
+    for (const [key, played] of await storedSeriesGames(ctx, one, codes)) points.set(key, [...(points.get(key) ?? []), pickSeriesPoints(played, rules).points]);
+  }
+  return points;
+}
+
 /** A squad's games from the gameweek's, only its own picks'. */
 const squadGames = (squad: Squad, games: WeekGames): WeekGames =>
   new Map([...pickKeysOf(squad)].flatMap((key) => (games.has(key) ? [[key, games.get(key)!] as const] : [])));

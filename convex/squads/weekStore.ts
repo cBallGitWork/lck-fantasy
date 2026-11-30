@@ -3,15 +3,14 @@
 // the gameweek's picks and what was spent. Real and test managers alike call these and nothing else.
 // Internal until Convex Auth is wired: the signed-in account is passed in, as for Save team.
 import { ConvexError, v } from "convex/values";
-import type { Doc } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { entryOf, pick, season as seasonArgs, squad as squadArg } from "../signIn/store";
-import { pickOfPrice, pricedPickOf, pricesFor, requireSeason } from "../world/season";
+import { marketAt, pickOfPrice, pricedPickOf, requireSeason } from "../world/season";
 import { bankAfterTransfers, priceOf, requirePrice, type Prices } from "./budget";
 import { buffProblems, type BuffProblem } from "./buffs";
 import { armbandProblems, type Armband, type ArmbandProblem } from "./carry";
-import { allPicks, pickKey, pickKeysOf, squadProblems, STARTER_SLOTS, type Squad, type SquadProblem } from "./squad";
+import { allPicks, offRoster, pickKey, squadProblems, STARTER_SLOTS, type Squad, type SquadProblem } from "./squad";
 import { arrangeByRole, transferProblems, type TransferProblem } from "./squadAfterTransfers";
 import { gameweeksOf, playedBuff, storedWeek,transferWeek, transfersIn, weekRules, weekTransfers, writeWeek, type StoredWeek } from "./storedWeek";
 import { transfersOpen } from "./transfers";
@@ -27,6 +26,8 @@ export type WeekRefusal =
   | { rule: "transfersLocked"; opensAt: number }
   | { rule: "transfers"; problems: TransferProblem[] }
   | { rule: "unpriced"; pickId: string }
+  /** A pick sent with another team or role than his roster's (spec/01, Roles). */
+  | { rule: "offRoster"; pickId: string }
   /** The bank the confirm would leave, below what the stage allows. */
   | { rule: "overBudget"; bank: number }
   | { rule: "nothingToUndo" }
@@ -63,10 +64,6 @@ async function openWeek(ctx: MutationCtx, args: { account: string; competition: 
   return { at, season, entry, gameweeks, gameweek, stored };
 }
 
-async function pricesAt(ctx: MutationCtx, season: Doc<"seasons">, gameweek: number): Promise<Prices> {
-  return pricesFor(await ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season._id)).collect(), gameweek);
-}
-
 /** The armband after the squad is arranged (spec/04): a Captain still starting keeps it; one sold or
  *  benched passes it to whoever now starts in his slot. A second Captain the first's pass landed on
  *  passes his own the same way. */
@@ -95,12 +92,16 @@ export const confirmTransfers = internalMutation({
     if (args.transfers.length === 0) throw new Error("A confirm with no transfers.");
     const window = transferWeek(season, gameweeks, gameweek, entry);
     if (!transfersOpen(window, at)) throw refuse({ rule: "transfersLocked", opensAt: window.opensAt });
+    // Each pick's team and role are his roster's, checked before any rule counts them (spec/01).
+    const { prices, roster } = await marketAt(ctx, season._id, gameweek.number);
+    const sent = args.transfers.flatMap((t) => [t.out, t.in]);
+    const unpriced = sent.find((p) => priceOf(p, prices) === undefined);
+    if (unpriced !== undefined) throw refuse({ rule: "unpriced", pickId: unpriced.id });
+    const [forged] = offRoster(sent, roster);
+    if (forged !== undefined) throw refuse({ rule: "offRoster", pickId: forged.id });
     const rules = weekRules(season, gameweek);
     const problems = transferProblems(stored.squad, args.transfers, rules.squad);
     if (problems.length > 0) throw refuse({ rule: "transfers", problems });
-    const prices = await pricesAt(ctx, season, gameweek.number);
-    const unpriced = args.transfers.flatMap((t) => [t.out, t.in]).find((p) => priceOf(p, prices) === undefined);
-    if (unpriced !== undefined) throw refuse({ rule: "unpriced", pickId: unpriced.id });
     const bank = entry.bank === null ? null : bankAfterTransfers(entry.bank, args.transfers, prices);
     if (bank !== null && rules.raise !== null && bank + rules.raise < 0) throw refuse({ rule: "overBudget", bank });
 
@@ -158,8 +159,10 @@ export const saveLineup = internalMutation({
   args: { ...weekArgs, squad: squadArg, captain: v.string(), secondCaptain: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const { season, entry, gameweek, stored } = await openWeek(ctx, args);
-    const keys = pickKeysOf(args.squad);
-    const same = allPicks(args.squad).length === allPicks(stored.squad).length && [...pickKeysOf(stored.squad)].every((key) => keys.has(key));
+    // The same picks, each with the team and role he is stored with: a Save only places them.
+    const held = new Map(allPicks(stored.squad).map((p) => [pickKey(p), p]));
+    const sent = allPicks(args.squad);
+    const same = sent.length === held.size && new Set(sent.map(pickKey)).size === held.size && offRoster(sent, held).length === 0;
     if (!same) throw refuse({ rule: "notYourSquad" });
     const armband: Armband = args.secondCaptain === undefined ? { captain: args.captain } : { captain: args.captain, secondCaptain: args.secondCaptain };
     const problems = [...squadProblems(args.squad, { ...weekRules(season, gameweek).squad, teamCap: null }), ...armbandProblems(args.squad, armband)];
@@ -199,7 +202,7 @@ export const playBuff = internalMutation({
     if (problems.length > 0) throw refuse({ rule: "buff", problems });
     await ctx.db.insert("buffPlays", { entry: entry._id, gameweek: gameweek.number, buff: held.name });
     if (held.effect !== "doubleCaptain") return { secondCaptain: null };
-    const secondCaptain = landingOf(stored, await pricesAt(ctx, season, gameweek.number));
+    const secondCaptain = landingOf(stored, (await marketAt(ctx, season._id, gameweek.number)).prices);
     await writeWeek(ctx, entry._id, gameweek.number, { ...stored, armband: { captain: stored.armband.captain, secondCaptain } });
     return { secondCaptain };
   },

@@ -5,9 +5,9 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { competitionFields, gameweekState, pricedPick } from "../schema";
-import { seasonSettings, split, stage } from "./seasonSettings";
+import { seasonSettings, split, splitPriceLine, stage } from "./seasonSettings";
 import type { Prices } from "../squads/budget";
-import { pickKey, type Pick } from "../squads/squad";
+import { pickKey, type Pick, type Roster } from "../squads/squad";
 import season2027 from "../../data/lck/season-2027.json";
 
 /** A season file in data/<region>/, such as data/lck/season-2027.json. */
@@ -22,6 +22,8 @@ export const seasonFile = v.object({
   /** Each deadline in ISO 8601 UTC, such as 2027-01-20T07:45:00Z; its stage, where the season has stages. */
   gameweeks: v.array(v.object({ number: v.number(), split: v.number(), deadline: v.string(), state: gameweekState, stage: v.optional(v.string()) })),
   prices: v.array(v.object({ fromGameweek: v.number(), picks: v.array(v.object({ ...pricedPick, won: v.number() })) })),
+  /** Each split's price line, where its first prices came from the formula. */
+  priceLines: v.optional(v.array(splitPriceLine)),
 });
 export type SeasonFile = Infer<typeof seasonFile>;
 
@@ -103,7 +105,7 @@ async function upsertCompetition(ctx: MutationCtx, competition: SeasonFile["comp
 
 /** The season stored, and the settings it held before: null for a new one. */
 async function upsertSeason(ctx: MutationCtx, competition: Id<"competitions">, data: SeasonFile): Promise<{ season: Id<"seasons">; before: RanUnder | null }> {
-  const fields = { competition, year: data.year, splits: data.splits, settings: data.settings, stages: data.stages, madeUp: data.madeUp };
+  const fields = { competition, year: data.year, splits: data.splits, settings: data.settings, stages: data.stages, madeUp: data.madeUp, priceLines: data.priceLines };
   const existing = await ctx.db
     .query("seasons")
     .withIndex("by_competition", (q) => q.eq("competition", competition).eq("year", data.year))
@@ -175,16 +177,34 @@ export const pickOfPrice = ({ team, role, handle }: PricedPick): Pick => ({ id: 
 export const pricedPickOf = (pick: Pick): PricedPick =>
   pick.role === "coach" ? { team: pick.teamId, role: pick.role } : { team: pick.teamId, role: pick.role, handle: pick.id };
 
-/** Each pick's price in won for `gameweek`: its row from the latest gameweek up to it. */
-export function pricesFor(rows: readonly (PricedPick & { fromGameweek: number; won: number })[], gameweek: number): Prices {
-  const latest = new Map<string, { fromGameweek: number; won: number }>();
+type PriceRow = PricedPick & { fromGameweek: number; won: number };
+
+/** Each pick's row for `gameweek`, keyed by `pickKey`: its row from the latest gameweek up to it. */
+function latestRows<Row extends PriceRow>(rows: readonly Row[], gameweek: number): Map<string, Row> {
+  const latest = new Map<string, Row>();
   for (const row of rows) {
     if (row.fromGameweek > gameweek) continue;
     const key = pickKey(pickOfPrice(row));
     const held = latest.get(key);
     if (held === undefined || row.fromGameweek > held.fromGameweek) latest.set(key, row);
   }
-  return new Map([...latest].map(([key, row]) => [key, row.won]));
+  return latest;
+}
+
+/** Each pick's price in won for `gameweek`: its row from the latest gameweek up to it. */
+export function pricesFor(rows: readonly PriceRow[], gameweek: number): Prices {
+  return new Map([...latestRows(rows, gameweek)].map(([key, row]) => [key, row.won]));
+}
+
+/** Each pick's team and role for `gameweek`, as its latest price row names them. */
+export function rosterFor(rows: readonly PriceRow[], gameweek: number): Roster {
+  return new Map([...latestRows(rows, gameweek)].map(([key, row]) => [key, pickOfPrice(row)]));
+}
+
+/** A season's prices and roster for `gameweek`, read together. */
+export async function marketAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: number): Promise<{ prices: Prices; roster: Roster }> {
+  const rows = await ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season)).collect();
+  return { prices: pricesFor(rows, gameweek), roster: rosterFor(rows, gameweek) };
 }
 
 /** A price row's pick, apart from every other in its season and gameweek. */

@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { cx, formatWon, oneDecimal, TeamBar } from "../../parts";
+import { cx, formatWon, oneDecimal, TeamCode } from "../../parts";
 import { ROLE_NAME, Shirt, type PersonRole } from "../../rift";
 import { firstClick } from "./firstClick";
 import type { SlotHolder } from "./lineup";
@@ -70,8 +70,7 @@ export function SquadList({
                     </button>
                   </td>
                   <td className="transfers__team quiet">
-                    <TeamBar team={p.team} wide />
-                    {p.team}
+                    <TeamCode team={p.team} wide />
                   </td>
                   <td className="transfers__num num">{p.weekPoints}</td>
                   <td className="transfers__num num">{formatWon(p.priceWon)}</td>

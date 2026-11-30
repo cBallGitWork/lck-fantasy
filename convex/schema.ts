@@ -6,7 +6,7 @@ import { liveReading } from "./feeds/liveFeed";
 import { TIER_NAMES } from "./leagues/tiers";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
-import { literals, seasonSettings, split, stage } from "./world/seasonSettings";
+import { literals, seasonSettings, split, splitPriceLine, stage } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
 
@@ -71,6 +71,8 @@ export default defineSchema({
     stages: v.optional(v.array(stage)),
     /** Made-up values, held until the real ones are known (spec/10). */
     madeUp: v.boolean(),
+    /** Each split's price line, from its first prices; unset where prices were set by hand. */
+    priceLines: v.optional(v.array(splitPriceLine)),
   }).index("by_competition", ["competition", "year"]),
   gameweeks: defineTable({
     season: v.id("seasons"),

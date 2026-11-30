@@ -1,4 +1,4 @@
-import { FactMark, MeDot, TeamBar } from "../../parts";
+import { FactMark, MeDot, RowPlayer } from "../../parts";
 import { MarkBadge } from "../../rift";
 import type { FactKind, Named } from "./types";
 import { FACT_WORD } from "./words";
@@ -7,8 +7,7 @@ import { FACT_WORD } from "./words";
 export function Who({ who }: { who: Named }) {
   return (
     <span className="home__who">
-      <TeamBar team={who.team} />
-      <span className="home__who-team">{who.team}</span> <b>{who.name}</b>
+      <RowPlayer team={who.team} name={who.name} />
       {who.mine && <MeDot />}
     </span>
   );

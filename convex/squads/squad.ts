@@ -126,6 +126,19 @@ export function pickKeysOf(squad: Squad): Set<string> {
   return new Set(allPicks(squad).map(pickKey));
 }
 
+/** Each pick as its team's roster lists him, keyed by `pickKey`: the season's prices name each pick's
+ *  team and role, so a call never does (spec/01, Roles). */
+export type Roster = ReadonlyMap<string, Pick>;
+
+/** Each pick whose team or role isn't the one the roster lists for him, or who isn't on it at all:
+ *  Faker sent as Gen.G's, or as a bot laner. */
+export function offRoster(picks: readonly Pick[], roster: Roster): Pick[] {
+  return picks.filter((pick) => {
+    const listed = roster.get(pickKey(pick));
+    return listed === undefined || listed.teamId !== pick.teamId || listed.role !== pick.role;
+  });
+}
+
 /** How many picks each team fills, the coach counting as one (spec/01, The coach). */
 export function picksPerTeam(picks: Pick[]): Map<string, number> {
   const counts = new Map<string, number>();

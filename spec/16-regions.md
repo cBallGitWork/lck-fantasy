@@ -1,5 +1,7 @@
 # Regions
 
+**Contents:** [The LEC](#the-lec) · [Weeks in the LEC](#weeks-in-the-lec) · [Leagues in the LEC](#leagues-in-the-lec) · [One account, two regions](#one-account-two-regions) · [Badges and colours](#badges-and-colours) · [Profile and following](#profile-and-following) · [Flags](#flags)
+
 Craig's answers only, from the `/grill` of 18 Nov 2026. Where this file is silent the rule is
 FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questions are in
 [docs/to-grill.md](../docs/to-grill.md).
@@ -50,6 +52,12 @@ leagues and tables, on the same rules and the same pages.
 - A manager starts their second region from the region switcher in the header: they pick a squad
   (with Auto-fill), press Save, and a short sheet asks only for a team name and a favourite team.
   Sign-in, country and the 16-or-over tick are already on the account. They join late as in FPL.
+- The sheet is the first sign-up sheet's on the region's colours: team name, favourite team (no
+  default) and `You can't change these after your first deadline, <deadline>.` A late joiner's favourite team can change until
+  their first gameweek starts, as in FPL (Craig, 30 Nov 2026).
+- On Save team, one cheer with no hangul: `Baron Steal EU is in. FIGHTING!` (the team's own name),
+  then the region's Pick Team with the saved team (Craig, 30 Nov 2026). `FIGHTING!` stays,
+  though the voice allows `!` only in 화이팅! (Craig, 30 Nov 2026): its build lets the voice check pass it.
 - Each region has its own address: flol.gg/lck and flol.gg/lec. A shared link opens its own
   region.
 - Bare flol.gg asks a new visitor to pick LCK or LEC. A signed-in manager skips it and lands on the
@@ -63,6 +71,8 @@ leagues and tables, on the same rules and the same pages.
   `LCK`).
 - Signed in with no team in a region, a manager sees a short bar there, Stats and Schedule, and
   their own name in place of a team name, until the team is saved (Craig, 29 Nov 2026).
+- Times read the same in every league, as the LCK's (`Sat 4:45pm`): one format, never one per
+  region (Craig, 30 Nov 2026).
 - The picture is `docs/design/approved/regions/` (Craig, 30 Nov 2026).
 
 ## Badges and colours

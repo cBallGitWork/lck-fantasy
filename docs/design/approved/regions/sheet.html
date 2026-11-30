@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flol: your LEC team</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&family=Cinzel:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="../pick-team/base.css">
+<link rel="stylesheet" href="../pick-team/look.css">
+<link rel="stylesheet" href="lec.css">
+<style>
+/* The second region's short sheet (spec/16, One account, two regions; approved by Craig, 30 Nov 2026): an LCK manager starts the LEC from the switcher,
+   picks a squad on the LEC's pick-a-team page (the front door's, in the Transfers frame), presses Save team, and a
+   sheet asks only for a team name and a favourite team. Sign-in, country and the 16-or-over tick are on the account.
+   Page parts are Transfers' (../transfers/transfers.html); only what is new here is drawn here. */
+body { position: relative; }
+.team { display: inline-flex; align-items: center; gap: 4px; color: var(--mid); font-weight: 400; }
+.team__bar { display: inline-block; width: 6px; height: 0.9em; }
+.num { text-align: right; }
+.region { display: flex; background: var(--fill); }
+.region a { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; font: 600 14px/20px var(--sans); color: var(--mid); border-bottom: 2px solid transparent; }
+.region .is-here { background: var(--paper); color: var(--text); outline: 1px solid var(--mid); border-bottom-color: var(--text); }
+.group { display: flex; flex-direction: column; align-items: center; gap: 0.6cqw; }
+.group__role { background: var(--band); color: var(--text); font: 700 12px/20px var(--sans); padding: 0 8px; }
+.group__tiles { display: flex; gap: 1cqw; }
+.ttile__top { display: flex; align-items: center; justify-content: center; padding: 0 0 0 24px; line-height: 24px; font-weight: 600; }
+.ttile__x { position: absolute; left: 0; top: 0; width: 24px; height: 24px; background: var(--rise); color: var(--bg); font: 700 16px/24px var(--sans); }
+.shirt svg { width: 100%; height: 100%; display: block; }
+.page { grid-template-columns: minmax(0, 1fr) 424px; }
+
+/* Your squad, beside the Rift: picked, bank, team cap, then Auto-fill, Reset and Save team. */
+.tpanel { padding: 12px 16px; border-top: 0; }
+.tpanel__title { margin: -12px -16px 8px; padding: 12px 16px 8px; background: var(--head-band); color: var(--on-head-band); font: 700 16px/24px var(--head); }
+.tpanel--yours { flex: 1; display: flex; flex-direction: column; }
+.figs > div { display: flex; justify-content: space-between; align-items: center; min-height: var(--row); border-top: 1px solid var(--line); }
+.figs dt { color: var(--mid); }
+.figs dd { font-weight: 600; }
+.bank { padding: 2px 8px; background: #4CD98A; color: var(--bg); }
+.tpanel__gap { flex: 1; }
+.tpanel__keys { display: flex; align-items: center; gap: 16px; padding-top: 8px; }
+.tpanel__keys .save { flex: 1; }
+.is-off { opacity: 0.45; }
+
+/* The player list, as Transfers'. */
+.plist { background: var(--paper); border: 1px solid var(--line); padding-bottom: 0; }
+.chips { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.chip { font-size: 12px; line-height: 28px; color: var(--mid); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.chip.is-here { color: var(--text); font-weight: 600; border-bottom-color: var(--text); }
+.plist__find { display: flex; gap: 4px; padding: 12px 0; }
+.field { display: inline-flex; align-items: center; min-height: 32px; padding: 0 8px; border: 1px solid var(--line); color: var(--mid); font-size: 12px; white-space: nowrap; }
+.plist__find .field:first-child { flex: 1; }
+.field--pick { color: var(--text); }
+.plist table { margin: 0 -16px; width: calc(100% + 32px); table-layout: fixed; }
+.plist td, .plist th { height: var(--row); padding: 0 4px; border-top: 1px solid var(--line); white-space: nowrap; text-align: left; }
+.plist .num { text-align: right; }
+.plist td:first-child, .plist th:first-child { padding-left: 16px; }
+.plist td:last-child, .plist th:last-child { padding-right: 16px; }
+.plist__role th { font: 400 12px/1 var(--sans); color: var(--mid); background: var(--fill); height: 32px; }
+.plist__role th:first-child { font: 700 14px/1 var(--sans); color: var(--text); }
+.plist__who { display: flex; align-items: center; gap: 8px; }
+.plist th:nth-child(2), .plist td:nth-child(2) { width: 68px; }
+.plist th:nth-child(3), .plist td:nth-child(3) { width: 40px; }
+.plist th:nth-child(4), .plist td:nth-child(4) { width: 50px; }
+.plist th:nth-child(5), .plist td:nth-child(5) { width: 92px; padding-left: 16px; }
+.plist th:nth-child(6), .plist td:nth-child(6) { width: 40px; }
+.plist__role th[colspan] { width: auto; }
+.act { width: 28px; text-align: right; }
+.rowkey { width: 24px; height: 24px; background: #4CD98A; color: var(--bg); font: 600 14px/22px var(--sans); }
+
+/* The short sheet: Transfers' confirm sheet's frame, on the LEC's colours. */
+.scrim { position: absolute; inset: 0; background: rgba(5, 4, 20, 0.72); z-index: 5; }
+.sheet { position: absolute; left: 448px; top: 328px; width: 544px; z-index: 7; background: var(--paper); border: 1px solid var(--line); border-top: 0; }
+.sheet__band { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 24px; background: var(--head-band); color: var(--on-head-band); }
+.sheet__band h2 { font: 700 20px/24px var(--head); }
+.sheet__band .badge { flex: none; }
+.sheet__x { margin-left: auto; width: 24px; height: 24px; font-size: 16px; color: var(--on-head-band); }
+.sheet__body { padding: 0 24px 24px; }
+.sheet__squad { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--mid); }
+.sheet__squad b { color: var(--text); font-weight: 600; }
+.sheet label { display: block; margin: 16px 0 8px; font-weight: 600; }
+.sheet__in { display: flex; justify-content: space-between; align-items: center; height: 40px; padding: 0 12px; font-size: 16px; border: 1px solid var(--mid); background: var(--bg); }
+.sheet__in small { color: var(--mid); font: 400 12px/1 var(--fig); }
+.sheet__in--on { border-color: var(--text); outline: 2px solid var(--signal); outline-offset: 1px; }
+.sheet__in--pick, .sheet__in--pick span { color: var(--mid); }
+.sheet .save.is-off { opacity: 1; background: var(--fill); color: var(--mid); border: 0; }
+.sheet__in .caret { width: 1px; height: 22px; margin-left: 1px; background: var(--text); }
+.sheet__name { display: flex; align-items: center; }
+.sheet__lock { margin-top: 8px; color: var(--mid); }
+.sheet__lock b { color: var(--text); font-weight: 600; }
+.sheet__row { display: flex; gap: 16px; justify-content: flex-end; align-items: center; margin-top: 24px; }
+.sheet__row .link { margin-right: auto; }
+.sheet__why { color: var(--mid); }
+.sheet__row .key { min-height: 40px; padding: 0 24px; }
+.sheet__row .save { min-height: 40px; padding: 0 24px; }
+/* The favourite team's list, open under its field: crest, name, code. */
+.pick { position: relative; }
+.drop { position: absolute; left: 0; right: 0; top: 44px; z-index: 2; background: var(--paper); border: 1px solid var(--text); }
+.drop a { display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 12px; border-top: 1px solid var(--line); }
+.drop a:first-child { border-top: 0; }
+.drop a.is-on { background: var(--fill); box-shadow: inset 2px 0 0 var(--text); }
+.drop svg { width: 24px; height: 24px; flex: none; }
+.drop span { color: var(--mid); margin-left: auto; font: 400 12px/1 var(--fig); }
+</style>
+</head>
+<body class="lec">
+<div id="app"></div>
+<script src="../pick-team/map.js"></script>
+<script src="badges.js"></script>
+<script src="lec-crests.js"></script>
+<script src="lec-shirts.js"></script>
+<script>
+(function () {
+  // States: #team (default) is the sheet with a name typed and no favourite yet; #open has the favourite team's list open;
+  // #ready has both filled in.
+  const S = location.hash.slice(1) || "team";
+  const ROLE = { top: "Top", jng: "Jungle", mid: "Mid", bot: "Bot", sup: "Support", coach: "Coach" };
+  const ROLES = Object.keys(ROLE);
+  const RIOT = 'Flol was created under Riot Games\' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.';
+  // Made up: an LEC Spring Week 1 in 2027, its rosters and prices. The LEC's facts are data, checked when the 2027 schedule is out (spec/16).
+  const NAME = { G2: "G2 Esports", FNC: "Fnatic", GX: "GIANTX", KC: "Karmine Corp", MKOI: "Movistar KOI", NAVI: "Natus Vincere", SHFT: "Shifters", SK: "SK Gaming", TH: "Team Heretics", VIT: "Team Vitality" };
+  const BAR = { G2: "#EE3D23", FNC: "#FF5900", KC: "#00CCFF", MKOI: "#009DE1", VIT: "#FFF000", TH: "#C8B06E", SK: "#9B6BE8", GX: "#F5F5F5", NAVI: "#FDF135", SHFT: "#7A52B9" };
+  const INK = { VIT: "#0A0820", NAVI: "#0A0820", GX: "#0A0820" };
+  // An uneven week, as the LEC's are (spec/16): some teams play twice.
+  const OPP = { G2: ["KC", "FNC"], KC: ["G2", "VIT"], MKOI: ["FNC"], FNC: ["MKOI", "G2"], VIT: ["TH", "KC"], TH: ["VIT"], SK: ["GX"], GX: ["SK"], NAVI: ["SHFT"], SHFT: ["NAVI"] };
+  const next = (t) => `v ${OPP[t].join(", ")}`;
+  const money = (m) => `€${m.toFixed(1)}m`;
+  const SQUAD = [
+    ["BrokenBlade", "G2", "top", 12.5], ["Myrwn", "MKOI", "top", 6], ["Elyoya", "MKOI", "jng", 13], ["Caps", "G2", "mid", 17],
+    ["Humanoid", "VIT", "mid", 8], ["Caliste", "KC", "bot", 15.5], ["Upset", "FNC", "bot", 11], ["Busio", "KC", "sup", 7.5], ["GrabbZ", "FNC", "coach", 6],
+  ].map(([name, team, role, priceM]) => ({ name, team, role, priceM }));
+  const MARKET = [
+    ["Canna", "KC", "top", 9.5, 4, "G2"], ["Naak Nako", "VIT", "top", 7, 2, "TH"], ["Wunder", "SK", "top", 5.5, 1, "GX"],
+    ["Yike", "KC", "jng", 12, 9, "G2"], ["Razork", "FNC", "jng", 11, 7, "MKOI"], ["Lyncas", "VIT", "jng", 8, 3, "TH"],
+    ["Jojopyun", "MKOI", "mid", 13.5, 11, "FNC"], ["Vladi", "KC", "mid", 12, 8, "G2"], ["Nisqy", "SK", "mid", 6.5, 2, "GX"],
+    ["Hans Sama", "G2", "bot", 15, 21, "KC"], ["Supa", "MKOI", "bot", 13, 10, "FNC"], ["Carzzy", "VIT", "bot", 10, 5, "TH"],
+    ["Labrov", "G2", "sup", 9, 14, "KC"], ["Alvaro", "MKOI", "sup", 8.5, 6, "FNC"], ["Fleshy", "VIT", "sup", 6, 2, "TH"],
+    ["Dylan Falco", "G2", "coach", 7, 12, "KC"], ["Reapered", "KC", "coach", 6.5, 6, "G2"], ["Melzhet", "MKOI", "coach", 5.5, 3, "FNC"],
+  ].map(([name, team, role, priceM, owned, nx]) => ({ name, team, role, priceM, owned }));
+  const BUDGET = 100;
+  const bank = BUDGET - SQUAD.reduce((n, p) => n + p.priceM, 0);
+  const deadline = "Sat 4:45pm";
+
+  const team = (code) => `<span class="team"><i class="team__bar" style="background:${BAR[code]}"></i>${code}</span>`;
+  const shirt = (code) => `<span class="shirt">${window.LEC_SHIRT[code]}</span>`;
+  const crest = (code) => window.LEC_CREST[code];
+  const tile = (p) => `<div class="tile" style="--team:${BAR[p.team]};--team-ink:${INK[p.team] ?? "#FFFFFF"}">
+      <span class="tile__card"><span class="tile__label ttile__top"><button class="ttile__x" type="button" aria-label="Remove ${p.name}">×</button><span class="fig">${money(p.priceM)}</span></span>${shirt(p.team)}</span>
+      <span class="tile__plate"><span class="tile__team">${p.team}</span> ${p.name}</span>
+      <span class="tile__band">${next(p.team)}</span>
+    </div>`;
+  const PLACE = { top: [190, 132], jng: [172, 338], mid: [432, 392], bot: [470, 588], sup: [592, 588], coach: [132, 588] };
+  const W = 720;
+  const rift = `<div class="rift">${window.RIFT_MAP("calm")}${ROLES.map((r) => {
+    const ps = SQUAD.filter((p) => p.role === r);
+    const x = PLACE[r][0] - (r === "bot" ? 60 * (ps.length - 1) : 0);
+    return `<div class="rift__spot group" style="--x:${(x / W) * 100}%;--y:${(PLACE[r][1] / W) * 100}%"><span class="group__role">${ROLE[r]}</span><div class="group__tiles">${ps.map(tile).join("")}</div></div>`;
+  }).join("")}</div>`;
+
+  const yours = `<section class="tpanel tpanel--yours" aria-label="Your squad"><h2 class="tpanel__title">Your squad</h2>
+    <dl class="figs"><div><dt>Picked</dt><dd class="fig">9 / 9</dd></div><div><dt>Bank</dt><dd class="fig"><span class="bank">${money(bank)}</span></dd></div><div><dt>Team cap</dt><dd class="fig">2 / 2</dd></div></dl>
+    <span class="tpanel__gap"></span>
+    <div class="tpanel__keys"><a class="link is-off" href="#">Auto-fill</a><a class="link" href="#">Reset</a><button class="save" type="button">Save team</button></div>
+  </section>`;
+
+  const inSquad = new Set(SQUAD.map((p) => p.name));
+  const rows = ROLES.map((r) => `<tr class="plist__role"><th>${ROLE[r]}</th>${r === "top" ? `<th class="num">Price</th><th class="num">Pts</th><th class="num">Owned</th><th>Next</th><th></th>` : `<th colspan="5"></th>`}</tr>${MARKET.filter((m) => m.role === r && !inSquad.has(m.name))
+    .map((m) => `<tr><td class="plist__who"><b>${m.name}</b>${team(m.team)}</td><td class="num fig">${money(m.priceM)}</td><td class="num fig">0</td><td class="num fig">${m.owned}%</td><td>${next(m.team)}</td><td class="act"><button class="rowkey" type="button" aria-label="Pick ${m.name}">+</button></td></tr>`).join("")}`).join("");
+  const chips = ["All roles", ...ROLES.map((r) => ROLE[r])].map((c, i) => `<button class="chip${i === 0 ? " is-here" : ""}" type="button">${c}</button>`).join("");
+  const players = `<section class="tpanel plist" aria-label="Players"><h2 class="tpanel__title">Players</h2>
+    <div class="chips">${chips}</div>
+    <div class="plist__find"><span class="field">Find a player</span><button class="field field--pick" type="button">Sort: Price ▾</button><button class="field field--pick" type="button">Team: All ▾</button></div>
+    <table>${rows}</table></section>`;
+
+  // The short bar of a manager with no LEC team yet (spec/16): Stats and Schedule, and their own name.
+  const region = `<div class="region" role="group" aria-label="Region">${["LCK", "LEC"].map((r) => `<a href="#"${r === "LEC" ? ' class="is-here" aria-current="true"' : ""}>${window.regionBadge(r, 20)}${r}</a>`).join("")}</div>`;
+  const nav = `<a href="#">Stats</a><a href="#">Schedule</a>`;
+
+  // The sheet: one step, two fields.
+  const READY = S === "ready", OPEN = S === "open";
+  const fav = READY ? `<span>${crest("FNC").replace("<svg ", '<svg width="24" height="24" style="margin-right:8px;vertical-align:-6px" ')}Fnatic</span><span>▾</span>` : `<span>Pick a team</span><span>▾</span>`;
+  const drop = OPEN ? `<div class="drop" role="listbox">${Object.keys(NAME).sort((a, b) => NAME[a].localeCompare(NAME[b])).map((c) => `<a href="#" role="option">${crest(c)}${NAME[c]}<span>${c}</span></a>`).join("")}</div>` : "";
+  const sheet = `<div class="scrim"></div><section class="sheet" role="dialog" aria-label="Your LEC team">
+    <div class="sheet__band"><h2>Your LEC team</h2><button class="sheet__x" type="button" aria-label="Close">✕</button></div>
+    <div class="sheet__body">
+      <label>Team name</label>
+      <div class="sheet__in${S === "team" ? " sheet__in--on" : ""}"><span class="sheet__name">Baron Steal EU${S === "team" ? '<i class="caret"></i>' : ""}</span><small>14/20</small></div>
+      <label>Favourite team</label>
+      <div class="pick"><div class="sheet__in${READY ? "" : " sheet__in--pick"}${OPEN ? " sheet__in--on" : ""}">${fav}</div>${drop}</div>
+      <p class="sheet__lock">You can't change these after your first deadline, <b class="fig">${deadline}</b>.</p>
+      <div class="sheet__row"><a class="link" href="#">Back</a>${READY ? "" : '<span class="sheet__why">Pick a favourite team</span>'}<button class="save${READY ? "" : " is-off"}" type="button">Save team</button></div>
+    </div>
+  </section>`;
+
+  document.getElementById("app").innerHTML = `
+  <header class="top"><b class="wordmark">Flol</b>${region}<nav class="nav">${nav}</nav><span class="top__gap"></span><span class="sponsor-top">presented by <span class="placeholder">Sponsor</span></span><span class="account">Sam Carter ▾</span></header>
+  <div class="page">
+    <main class="main">
+      <div class="head"><h1 class="title"><span class="title__en">Pick your squad</span></h1><span class="head__week">Spring Week 1</span><span class="deadline"><span class="deadline__word">Deadline</span> <b class="fig">${deadline}</b> <span class="deadline__count fig">2d 6h</span></span></div>
+      <div class="object"><div class="rift-stage">${rift}</div><div class="squad-foot">${yours}</div></div>
+    </main>
+    <aside class="side">${players}<div class="placeholder sponsor-side">Sponsor</div><p class="small mid">All sponsors are made up.</p></aside>
+  </div>
+  <footer class="foot small mid">${RIOT}</footer>
+  ${sheet}`;
+  const riftEl = document.querySelector(".rift");
+  if (riftEl) new ResizeObserver(() => document.documentElement.style.setProperty("--rift-w", `${riftEl.getBoundingClientRect().width}px`)).observe(riftEl);
+})();
+</script>
+</body>
+</html>

@@ -192,7 +192,7 @@ function Moves({ item }: { item: DeadlineItem }) {
   );
 }
 
-/** `Cheer / Jeer ›` on a cheerable week's row, or the cheer or jeer already sent to that manager this week. */
+/** `Cheer or jeer ›` on a cheerable week's row, or the cheer or jeer already sent to that manager this week. */
 function CheerCell({ item, week, data, onCheer }: { item: FeedItem; week: FeedWeek; data: FollowingData; onCheer: (id: string) => void }) {
   if (!week.cheerable) return <span />;
   const kind = data.sent[item.manager.id];
@@ -204,7 +204,7 @@ function CheerCell({ item, week, data, onCheer }: { item: FeedItem; week: FeedWe
       aria-label={named(CHEER_LABEL, item.manager.name)}
       onClick={() => onCheer(item.manager.id)}
     >
-      {CHEER_KEY} ›
+      {CHEER_KEY}
     </button>
   );
 }

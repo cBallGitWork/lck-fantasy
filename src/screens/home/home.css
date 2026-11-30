@@ -188,7 +188,7 @@
   font-weight: var(--w-semi);
 }
 
-/* Following: each row's Cheer / Jeer ›; the latest cheer or jeer on its LED panel. */
+/* Following: each row's Cheer or jeer ›; the latest cheer or jeer on its LED panel. */
 .home__cheer,
 .home__sent {
   display: inline-flex;

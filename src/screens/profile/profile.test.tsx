@@ -12,7 +12,7 @@ const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
 
 // Her tier by her name, from the tier function: 21,804th of the shared Overall's 712,480 is the top
 // 3.06%, Diamond III (2.4% to 3.3%).
-const BANNER = ["쵸비는 바로 거기 있었다", "Chovy Was Right There", "Minji Park", "Diamond III", "다이아몬드 3", "21,804", "3,112", "Following ✓", "Points", "History", "Transfers"];
+const BANNER = ["쵸비는 바로 거기 있었다", "Chovy Was Right There", "Minji Park", "Diamond III", "다이아몬드 3", "21,804", "3,112", "✓ Following", "Points", "History", "Transfers"];
 const LEAGUES = ["Leagues", "Overall", "21,804", "3,112", "South Korea", "2,310", "402", "GEN supporters", "1,977", "288", "Pub League", "1"];
 
 describe("Points", () => {
@@ -144,7 +144,7 @@ describe("her tier", () => {
 
   test("Unranked: the grey ring and its word, no rank line", () => {
     const unranked: ProfileData = { ...PROFILE, manager: { ...PROFILE.manager, overall: { tier: { tier: "unranked" }, rank: null, move: null } } };
-    expectInOrder(text(page("Points", unranked)), ["Minji Park", "Unranked", "Following ✓"]);
+    expectInOrder(text(page("Points", unranked)), ["Minji Park", "Unranked", "✓ Following"]);
     expect(html(page("Points", unranked))).not.toContain("tier-mark__rank");
   });
 });

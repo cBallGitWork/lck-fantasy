@@ -6,7 +6,7 @@ import type { FollowState } from "./fixtures";
 export const TABS = ["Points", "History", "Transfers"] as const;
 
 /** The follow key, by the state it shows (spec/14). */
-export const FOLLOW_LABEL: Record<Exclude<FollowState, "self">, string> = { following: "Following ✓", follow: "Follow", requested: "Requested" };
+export const FOLLOW_LABEL: Record<Exclude<FollowState, "self">, string> = { following: "✓ Following", follow: "Follow", requested: "Requested" };
 
 export const WORDS = {
   /** The tab list's name, for a reader. */

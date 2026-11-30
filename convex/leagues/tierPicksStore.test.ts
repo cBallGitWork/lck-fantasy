@@ -99,6 +99,18 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     expect(week3?.rows.find((r) => r.tier === "gold")?.captain?.handle).toBe("Faker");
   });
 
+  test("a squad nobody changed carries over: its Captain counts at the next deadline, its buff doesn't", async () => {
+    const { t, lck, ace, bea, count } = await twoManagers();
+    await pick(t, ace, 2, "Chovy", "Double Captain");
+    await pick(t, bea, 2, "Faker");
+    await count(2, ace, bea);
+    await pick(t, bea, 3, "Chovy", "Double Captain");
+    await count(3, ace, bea);
+    const week3 = await t.query(store.tierPicksOf, { season: lck, gameweek: 3 });
+    expect(week3?.rows.find((r) => r.tier === "gold")).toMatchObject({ captain: { handle: "Chovy" }, buff: null });
+    expect(week3?.rows.find((r) => r.tier === "iron")).toMatchObject({ captain: { handle: "Chovy" }, buff: { name: "Double Captain" } });
+  });
+
   test("an entry with no Captain is a broken squad, said so", async () => {
     const { ace, bea, count } = await twoManagers();
     await expect(count(2, ace, bea)).rejects.toThrow(`Entry ${ace} has no Captain in gameweek 2.`);

@@ -5,6 +5,7 @@ import "./Columns.css";
 import { cx } from "../util/cx";
 import { RIOT_NOTICE, WORDS } from "../words";
 import "./PageFrame.css";
+import { SponsorNote } from "./SponsorNote";
 import { TopBar, type TopBarItem } from "./TopBar";
 
 /** The main column's id, which `Skip to content` jumps to. */
@@ -16,7 +17,8 @@ const FOOT_LINKS = ["help", "privacy", "terms"] as const;
 /**
  * `Skip to content` (unseen until focused), the top bar, then the page: the main column and, when
  * given, the 360px side column, 32px apart. The side column is on the right on every page. The
- * columns are Columns.css's. Every page's foot carries Riot's notice.
+ * columns are Columns.css's. Every page's foot carries Riot's notice, after `All sponsors are made up.`
+ * unless the page says it already: the top bar's `presented by` is an ad on every page (spec/13).
  */
 export function PageFrame({
   screen,
@@ -26,6 +28,7 @@ export function PageFrame({
   wideSide,
   stickMain,
   stackNarrow,
+  sponsorNoted,
   children,
 }: {
   /** The screen's folder name (`src/screens/<screen>`), marked on the page for tests. */
@@ -40,6 +43,8 @@ export function PageFrame({
   stickMain?: boolean;
   /** One column, the side under the main, already on a window narrower than the top bar, as 200% zoom on a desk (Pick Team). */
   stackNarrow?: boolean;
+  /** The page ends its own sponsor slot with `All sponsors are made up.` (SideSponsor, SponsorNote), so the foot doesn't repeat it. */
+  sponsorNoted?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -65,6 +70,7 @@ export function PageFrame({
             </GoLink>
           ))}
         </nav>
+        {!sponsorNoted && <SponsorNote />}
         <p>{RIOT_NOTICE}</p>
       </footer>
     </>

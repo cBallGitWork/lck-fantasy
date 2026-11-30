@@ -42,7 +42,7 @@ export function HomePage({ data, actions }: { data: HomeData; actions: HomeActio
     </>
   );
   return (
-    <PageFrame screen="home" active="home" account={data.team} side={side}>
+    <PageFrame screen="home" active="home" account={data.team} side={side} sponsorNoted>
       <HomeHead data={data} />
       {data.state === "live" ? <StreamPanel data={data} onPickStream={actions.onPickStream} /> : <LineupPanel data={data} buff={data.deadline.buff} />}
       <div className="home__under">

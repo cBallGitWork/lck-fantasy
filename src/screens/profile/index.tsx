@@ -57,7 +57,7 @@ export function Profile({
   };
 
   return (
-    <PageFrame screen="profile" account={account}>
+    <PageFrame screen="profile" account={account} sponsorNoted>
       <Banner manager={data.manager} follow={follow} onFollow={pressFollow} />
       <Tabs id={tabsId} tabs={TABS} chosen={tab} onChoose={setTab} label={WORDS.profile} />
       <Columns className="profile__grid">

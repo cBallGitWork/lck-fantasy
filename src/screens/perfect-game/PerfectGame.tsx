@@ -82,6 +82,7 @@ export function PerfectGame({
       screen="perfect-game"
       active="points"
       account={SIGNED_IN}
+      sponsorNoted
       side={
         <>
           {tapped && <GamesPanel player={tapped} week={game.series} onClose={onSelect && (() => onSelect(undefined))} />}

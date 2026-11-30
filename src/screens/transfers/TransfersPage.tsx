@@ -165,7 +165,7 @@ export function TransfersPage(props: TransfersPageProps) {
   );
 
   return (
-    <PageFrame screen="transfers" active="transfers" account={props.account} side={side} wideSide>
+    <PageFrame screen="transfers" active="transfers" account={props.account} side={side} wideSide sponsorNoted>
       <PageHead
         title={WORDS.title}
         hangul={WORDS.hangul}

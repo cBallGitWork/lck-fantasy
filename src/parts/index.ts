@@ -7,6 +7,7 @@ export { Crest } from "./display/Crest";
 export { Flag } from "./display/Flag";
 export { WarnMark } from "./display/WarnMark";
 export { TeamBar } from "./display/TeamBar";
+export { TeamCode } from "./display/TeamCode";
 export { Kit, kitUrl } from "./display/Kit";
 export { Columns } from "./frame/Columns";
 export { cx } from "./util/cx";

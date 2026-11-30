@@ -10,6 +10,33 @@ export const literals = <T extends string>(values: readonly [T, T, ...T[]]) =>
 const countPer = <K extends string>(keys: readonly K[]) =>
   v.object(Object.fromEntries(keys.map((key) => [key, v.number()])) as Record<K, ReturnType<typeof v.number>>);
 
+const on = { on: v.boolean() };
+const flatLine = v.object({ ...on, points: v.number() });
+const perLine = v.object({ ...on, per: v.number(), max: v.number() });
+const rolePerLine = v.object({ ...on, per: countPer(PLAYER_ROLES), max: v.number() });
+
+/** convex/scoring/game.ts's PlayerTable: a multikill's points keyed by its size, "4" a quadra. */
+const playerTable = v.object({
+  kills: rolePerLine,
+  assists: perLine,
+  deaths: rolePerLine,
+  goldLeadAt15: v.object({ ...on, points: v.number(), atMinutes: v.number() }),
+  soloKill: flatLine,
+  firstBlood: flatLine,
+  deathless: flatLine,
+  multikill: v.object({ ...on, points: v.record(v.string(), v.number()) }),
+  steal: flatLine,
+});
+
+/** convex/scoring/game.ts's CoachTable. */
+const coachTable = v.object({
+  firstTower: flatLine,
+  mostDrakes: flatLine,
+  mostBarons: flatLine,
+  mostElders: flatLine,
+  quickWin: v.object({ ...on, points: v.number(), underMinutes: v.number() }),
+});
+
 /** A season's rules, every value Craig may tune (spec/01, 02, 03, 04, 06, 09): data, never code. */
 export const seasonSettings = v.object({
   /** convex/squads/squad.ts's SquadSettings. */
@@ -35,16 +62,21 @@ export const seasonSettings = v.object({
   /** Whether Overall splits into Legend and Rise in the season's second split: the LCK's does, the
    *  LEC's doesn't (spec/08; spec/16). Missing, as on a season stored before it, splits. */
   overallSplits: v.optional(v.boolean()),
-  /** Live points (spec/11, Live): how often each live game's feed is read, how long with no new
-   *  reading counts as down, and the minute gold lead is read at (the scoring table's
-   *  `goldLeadAt15.atMinutes`, held here until the scoring table is stored). Required, unlike
-   *  `signUpOpen`: no deployment has stored a season yet, and loading data/lck rewrites settings. */
+  /** Live points (spec/11, Live): how often each live game's feed is read, and how long with no new
+   *  reading counts as down. Required, unlike `signUpOpen`: no deployment has stored a season yet,
+   *  and loading data/lck rewrites settings. */
   live: v.object({
     pollSeconds: v.number(),
     downAfterSeconds: v.number(),
-    goldLeadAtMinutes: v.number(),
     /** The sim's only: how long a replayed game takes, about a minute (spec/10, The road to launch). */
     replaySeconds: v.optional(v.number()),
+  }),
+  /** The scoring table (spec/05): convex/scoring/game.ts's PlayerTable and CoachTable, and
+   *  convex/scoring/series.ts's SeriesRules. Required, as `live` is. */
+  scoring: v.object({
+    player: playerTable,
+    coach: coachTable,
+    series: v.object({ bestGames: v.number(), coachSeriesWin: v.number(), coachSeriesLoss: v.number() }),
   }),
   /** convex/squads/prices.ts's PriceSettings: the formula and the weekly moves (spec/02). Required,
    *  as `live` is. */

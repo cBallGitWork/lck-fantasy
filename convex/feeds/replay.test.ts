@@ -14,7 +14,7 @@ import { biggestMultikill, livePlayerStats, liveTeamStats, readWindow, type Live
 import { nextReplayWindow, replayWindow } from "./replay";
 import type { OeGame } from "./oraclesElixir";
 
-const GOLD_AT = LCK_2027.settings.live.goldLeadAtMinutes;
+const GOLD_AT = LCK_2027.settings.scoring.player.goldLeadAt15.atMinutes;
 const READS = 12;
 const PASSWORD = "admin-password";
 

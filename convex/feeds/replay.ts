@@ -41,7 +41,7 @@ export const replayRead = internalQuery({
     if (live.replaySeconds === undefined) throw new Error(`The ${season.year} season has no replaySeconds: only the sim's replays.`);
     const reads = Math.max(1, Math.round(live.replaySeconds / live.pollSeconds));
     const { oe } = await storedOeGame(ctx, game);
-    return nextReplayWindow(replayWindow(oe, live.goldLeadAtMinutes), row.reading?.lastFrameAt ?? 0, reads);
+    return nextReplayWindow(replayWindow(oe, season.settings.scoring.player.goldLeadAt15.atMinutes), row.reading?.lastFrameAt ?? 0, reads);
   },
 });
 

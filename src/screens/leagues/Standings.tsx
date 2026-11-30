@@ -1,4 +1,4 @@
-import { count, cx, NONE, OutlinedKey, RankMove, RowPlayer, Table, Tag, TierTag, type Column } from "../../parts";
+import { count, cx, Flag, NONE, OutlinedKey, RankMove, RowPlayer, Table, Tag, TierTag, type Column } from "../../parts";
 import { profileGo } from "../../paths";
 import type { StandingRow, Standings as StandingsData } from "./types";
 import { chaseText, removeLabel, weekHead, WORDS } from "./words";
@@ -85,9 +85,11 @@ function Rank({ rank }: StandingRow) {
   return <span className={cx("leagues__rank num", rank <= PODIUM && `leagues__pod leagues__pod--${rank}`)}>{count(rank)}</span>;
 }
 
+/** Team · Manager: the manager's flag first, so the flags line up (plate.md, A flag), then the team over the manager. */
 function Name(row: StandingRow) {
   return (
     <span className="leagues__name">
+      <Flag country={row.country} className="leagues__flag" />
       {row.team}
       <small>{row.manager}</small>
       {row.chase && (

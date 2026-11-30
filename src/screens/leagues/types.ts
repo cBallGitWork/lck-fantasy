@@ -53,6 +53,8 @@ export interface StandingRow {
   move: number | null;
   team: string;
   manager: string;
+  /** The manager's country, for the flag leading the Team · Manager cell (spec/16, Flags). */
+  country: string;
   managerId: string;
   /** The manager's Captain this week. */
   captain: NamedPlayer;

@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { MANAGER } from "../../fixtures/week3";
-import { Columns, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark, useDevState } from "../../parts";
+import { Columns, Flag, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark, useDevState } from "../../parts";
 import { PROFILE, type FollowState, type ProfileData, type ProfileManager } from "./fixtures";
 import "./profile.css";
 import { ProfileHistory } from "./ProfileHistory";
@@ -83,7 +83,10 @@ function Banner({ manager, follow, onFollow }: { manager: ProfileManager; follow
       </h1>
       <p className="profile__team">
         <b>{manager.team}</b>
-        {manager.name}
+        <span className="profile__name">
+          <Flag country={manager.country} className="profile__flag" />
+          {manager.name}
+        </span>
       </p>
       <TierMark standing={manager.overall} className="profile__tier" />
       {follow !== "self" && (

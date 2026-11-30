@@ -48,7 +48,7 @@ export const game = {
     tierChallenger: "#5CCFF2",
     /** Unranked's grey ring (plate.md, Unranked). */
     tierUnranked: "#5A6690",
-    /** A crest's shading: the dark laid over a blade, a fang or the gem, and the light on its top. */
+    /** A crest's shading: the dark laid over a blade, a fang or the gem, and the light on its top; the light is a flag's faint edge too (plate.md, A flag). */
     crestShade: "#000000",
     crestLight: "#FFFFFF",
     /** A player with news: a yellow warning triangle and the dark mark on it, as the picture. */

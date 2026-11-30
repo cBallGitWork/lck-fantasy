@@ -1,9 +1,10 @@
 // The league forms as the pictures draw them (docs/design/approved/leagues/): each a sheet over the
 // Leagues page. Each is fed by props; the screen (index.tsx) holds the leagues.
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { count, Field, GoLink, MainAction, Modal, OutlinedKey, placeOf, plural, SheetKeys } from "../../parts";
 import { leagueGo } from "../../paths";
-import { capReason } from "./forms";
+import { CopyKey } from "./CopyKey";
+import { capReason, nameReason } from "./forms";
 import type { PrivateCount, PrivateLeague, ScoringWeeks } from "./types";
 import { deleteLine, deleteTitle, leaveTitle, nameCount, privateCountLine, removeTitle, scoringFrom, weekStarts, WORDS } from "./words";
 import "./Sheets.css";
@@ -29,7 +30,13 @@ export function CreateSheet({
   const [name, setName] = useState(initialName);
   const [week, setWeek] = useState(weeks[0].week);
   const weekId = useId();
-  const trimmed = name.trim();
+  // Create makes one league: a second click, as a double-click gives, does nothing.
+  const made = useRef(false);
+  const createOnce = () => {
+    if (made.current) return;
+    made.current = true;
+    onCreate(name.trim(), week);
+  };
   return (
     <Modal kind="sheet" title={WORDS.create} onClose={onClose}>
       <Field label={WORDS.name} value={name} maxLength={nameMax} aside={nameCount(name.length, nameMax)} onChange={(e) => setName(e.target.value)} />
@@ -46,7 +53,7 @@ export function CreateSheet({
         </select>
       </div>
       <SheetKeys onBack={onClose}>
-        <MainAction disabledReason={capReason(privates.count, privates.cap) ?? (trimmed === "" ? WORDS.noName : undefined)} onClick={() => onCreate(trimmed, week)}>
+        <MainAction disabledReason={capReason(privates.count, privates.cap) ?? nameReason(name)} onClick={createOnce}>
           {WORDS.createKey}
         </MainAction>
       </SheetKeys>
@@ -63,8 +70,9 @@ export function CreatedSheet({
   onClose,
 }: {
   league: PrivateLeague;
-  onCopyCode: () => void;
-  onCopyLink: () => void;
+  /** Each copies, saying whether the clipboard took it. */
+  onCopyCode: () => Promise<boolean>;
+  onCopyLink: () => Promise<boolean>;
   onClose: () => void;
 }) {
   return (
@@ -72,8 +80,8 @@ export function CreatedSheet({
       <p className="leagues__sheet-sub">{scoringFrom(league.scoringFrom)}</p>
       <div className="leagues__made">
         <b className="leagues__made-code num">{league.code}</b>
-        <OutlinedKey onClick={onCopyCode}>{WORDS.copyCode}</OutlinedKey>
-        <OutlinedKey onClick={onCopyLink}>{WORDS.copyLink}</OutlinedKey>
+        <CopyKey onCopy={onCopyCode}>{WORDS.copyCode}</CopyKey>
+        <CopyKey onCopy={onCopyLink}>{WORDS.copyLink}</CopyKey>
       </div>
       <div className="sheet-keys">
         <GoLink className="leagues__open" go={leagueGo(league.id)}>

@@ -11,6 +11,7 @@ import {
   LEAGUES,
   MY_LEAGUES_NOW,
   NEW_LEAGUE,
+  NEW_LEAGUE_TABLES,
   NEW_TABLE,
   OPEN_LEAGUE_ID,
   PRIVATE_LEAGUE_CAP,
@@ -18,11 +19,26 @@ import {
   REMOVED_FROM,
   SCORING_WEEKS,
 } from "./fixtures";
-import { capReason, codeOf, freeCode, joinOutcome, makeLeague, privateCount, removeManager, renameLeague, withLeague, withoutLeague, type MyLeagues, type OpenForm } from "./forms";
+import {
+  capReason,
+  freeCode,
+  joinBoxCode,
+  joinOutcome,
+  makeLeague,
+  privateCount,
+  removeManager,
+  renameLeague,
+  withLeague,
+  withoutLeague,
+  type MyLeagues,
+  type NewLeagueOpens,
+  type OpenForm,
+} from "./forms";
 import { LeagueList } from "./LeagueList";
 import { LeaguesPage } from "./LeaguesPage";
 import { LeagueTable, type LeagueActions, type MakerMode, type TableStatus } from "./LeagueTable";
 import { OverallTable } from "./OverallTable";
+import { copy } from "./CopyKey";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
 import { AT_CAP, BEFORE_DEADLINE, NO_PRIVATE, SOON, SOON_ID, UNRANKED } from "./stateFixtures";
 import { tableKey, type OverallGroup, type PrivateEntry, type TableTab } from "./types";
@@ -40,12 +56,6 @@ let kept: MyLeagues = MY_LEAGUES_NOW;
 /** A private league's link, as Copy link gives it: it opens Join a league with the code in (spec/08). */
 const joinLink = (code: string) => new URL(pathTo(leagueJoinGo(code)), location.origin).href;
 
-/** Copies to the clipboard; a missing or refused clipboard is logged, never dropped. */
-function copy(what: string, words: string) {
-  if (!navigator.clipboard) return console.error(`${what}: no clipboard here`, words);
-  navigator.clipboard.writeText(words).catch((err: unknown) => console.error(`${what} failed`, err));
-}
-
 /** A picture's state (docs/design/approved/leagues/README.md): a sheet, the maker's mode, the leagues as they stand, the table's state, the league open. */
 interface DevLeagues {
   form?: OpenForm;
@@ -53,8 +63,16 @@ interface DevLeagues {
   mine?: MyLeagues;
   status?: TableStatus;
   joinCode?: string;
+  /** The code in the Join box found nothing (join-bad). */
+  joinBad?: boolean;
   open?: string;
 }
+
+/** How a league made here opens: with its maker's tables from this week, or no table till a later first week starts (spec/08). */
+const newLeagueOpens = (scoringFrom: number): NewLeagueOpens => {
+  const startsOn = SCORING_WEEKS.find((w) => w.week === scoringFrom && w.week > NEW_TABLE.week);
+  return startsOn ? { startsOn } : { tables: NEW_LEAGUE_TABLES };
+};
 
 /** The Remove pictures' picked row, as the confirm opens on it. */
 const removePicked: OpenForm = REMOVE_PICK ? { kind: "remove", id: OPEN_LEAGUE_ID, managerId: REMOVE_PICK.managerId, team: REMOVE_PICK.team } : null;
@@ -74,9 +92,9 @@ export function LeaguesScreen() {
     "remove-pick": { mode: "removing" },
     remove: { mode: "removing", form: removePicked },
     create: { form: { kind: "create" } },
-    created: { form: { kind: "created", league: makeLeague(NEW_LEAGUE.name, SCORING_WEEKS[0].week, NEW_LEAGUE.code, NEW_TABLE).view } },
-    join: { form: { kind: "join" } },
-    "join-bad": { form: { kind: "join" }, joinCode: BAD_CODE },
+    created: { form: { kind: "created", league: makeLeague(NEW_LEAGUE.name, SCORING_WEEKS[0].week, NEW_LEAGUE.code, NEW_TABLE, newLeagueOpens(SCORING_WEEKS[0].week)).view } },
+    join: { form: { kind: "join" }, joinCode: JOINABLE[0]?.view.code },
+    "join-bad": { form: { kind: "join" }, joinCode: BAD_CODE, joinBad: true },
     delete: { form: { kind: "delete", id: params.leagueId ?? OPEN_LEAGUE_ID } },
     leave: { form: { kind: "leave", id: params.leagueId ?? OPEN_LEAGUE_ID } },
     cap: { mine: AT_CAP },
@@ -108,7 +126,7 @@ export function LeaguesScreen() {
   const form = sheet.on === leagueId ? sheet.form : null;
   const open = (next: OpenForm) => setSheet({ on: leagueId, form: next });
   const close = () => open(null);
-  const [joinError, setJoinError] = useState<string | undefined>(dev?.joinCode ? WORDS.noSuchCode : undefined);
+  const [joinError, setJoinError] = useState<string | undefined>(dev?.joinBad ? WORDS.noSuchCode : undefined);
   const privates = { count: privateCount(mine), cap: PRIVATE_LEAGUE_CAP };
 
   const add = (entry: PrivateEntry) => setMine(withLeague(mine, entry));
@@ -118,8 +136,7 @@ export function LeaguesScreen() {
   };
   const create = (name: string, scoringFrom: number) => {
     if (capReason(privates.count, privates.cap)) return;
-    const startsOn = SCORING_WEEKS.find((w) => w.week === scoringFrom && w.week > NEW_TABLE.week);
-    const made = makeLeague(name, scoringFrom, freeCode(NEW_LEAGUE.code, mine), NEW_TABLE, startsOn);
+    const made = makeLeague(name, scoringFrom, freeCode(NEW_LEAGUE.code, mine), NEW_TABLE, newLeagueOpens(scoringFrom));
     add(made);
     open({ kind: "created", league: made.view });
   };
@@ -149,9 +166,7 @@ export function LeaguesScreen() {
     onFindMe: () => setPage(FIRST_PAGE),
   };
   const actions: LeagueActions = {
-    onCopyLink: () => {
-      if (league.kind === "private") copy("Copy link", joinLink(league.code));
-    },
+    onCopyLink: () => (league.kind === "private" ? copy("Copy link", joinLink(league.code)) : Promise.resolve(false)),
     onRename: (name) => setMine(renameLeague(mine, league.id, name)),
     onRemove: (row) => open({ kind: "remove", id: league.id, managerId: row.managerId, team: row.team }),
     onDelete: () => open({ kind: "delete", id: league.id }),
@@ -200,7 +215,7 @@ export function LeaguesScreen() {
       {form?.kind === "join" && (
         <JoinSheet
           privates={privates}
-          initialCode={dev?.joinCode ?? (linkedCode ? codeOf(linkedCode) : JOINABLE[0]?.view.code)}
+          initialCode={joinBoxCode(linkedCode, dev?.joinCode)}
           error={joinError}
           onJoin={join}
           onClose={() => {

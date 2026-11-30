@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { expectInOrder, html, noop, plain } from "../../testing/render";
-import { LEAGUE_LIST, NEW_LEAGUE, NEW_TABLE, PRIVATE_LEAGUE_CAP } from "./fixtures";
+import { LEAGUE_LIST, NEW_LEAGUE, NEW_LEAGUE_TABLES, NEW_TABLE, PRIVATE_LEAGUE_CAP } from "./fixtures";
 import { makeLeague, privateCount } from "./forms";
 import { LeagueList } from "./LeagueList";
 import { AT_CAP, UNRANKED } from "./stateFixtures";
@@ -18,10 +18,17 @@ describe("your leagues (the side list)", () => {
   });
 
   test("a new league, its maker alone, reads 1 manager", () => {
-    const made = makeLeague(NEW_LEAGUE.name, 3, NEW_LEAGUE.code, NEW_TABLE);
+    const made = makeLeague(NEW_LEAGUE.name, 3, NEW_LEAGUE.code, NEW_TABLE, { tables: NEW_LEAGUE_TABLES });
     const out = plain(list([...LEAGUE_LIST, made.summary]));
     expectInOrder(out, ["Office Rift", "1st", "1 manager", "Create a league"]);
     expect(out).not.toContain("1 managers");
+  });
+
+  test("spec/08: a new league scoring from next week has no rank in the list, as its table has none yet", () => {
+    const made = makeLeague(NEW_LEAGUE.name, 4, NEW_LEAGUE.code, NEW_TABLE, { startsOn: { week: 4, starts: "Wed 20 Jan" } });
+    const out = plain(list([...LEAGUE_LIST, made.summary]));
+    expectInOrder(out, ["Office Rift", "1 manager", "Create a league"]);
+    expect(out).not.toContain("1st");
   });
 
   test("cap.html: at 25 private leagues, Create and Join are off, the count and the reason under them, and the private leagues scroll in place", () => {

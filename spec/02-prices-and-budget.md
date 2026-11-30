@@ -1,5 +1,7 @@
 # Prices and budget
 
+**Contents:** [Money](#money) · [First prices](#first-prices) · [Price moves](#price-moves) · [Selling](#selling)
+
 Craig's answers only, from the `/grill` of 12 Nov 2026 and chat on 13 Nov 2026. Where this file is silent the rule is
 FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questions are in
 [docs/to-grill.md](../docs/to-grill.md).
@@ -92,6 +94,16 @@ are set the same way for its Winter test.
   form is week 1 and his last gameweek of last split (Craig, 19 Nov 2026).
 - "Managers" in the 5% and 2% thresholds means every manager with a saved squad in that
   competition at the deadline, as FPL counts every team (Craig, 19 Nov 2026).
+- A new manager's first squad is not transfers in: only changes to a squad saved at the last
+  deadline count. It counts towards ownership. Example: 400 managers join in week 3 and 120 pick
+  Faker: no transfers in, 120 more owners (Craig, 30 Nov 2026).
+- Transfers in an unlimited week (a knockout week, a split's opening week) count towards the 5%
+  like any other (Craig, 30 Nov 2026).
+- Prices don't move at a split's first deadline: the first move comes at its second, as FPL holds
+  prices until gameweek 1 is played (Craig, 30 Nov 2026).
+- A move lands straight after the deadline. Example: at week 4's deadline it reads the transfers
+  made for week 4, the owners at that deadline and form up to week 3, and the new price shows at
+  once, for week 5's transfers (Craig, 30 Nov 2026).
 - Step sizes, the ownership step's included, weights and the floor are data. The formula is
   public, on a help page.
 

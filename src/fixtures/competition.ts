@@ -51,10 +51,13 @@ function buffMultiplier(name: BuffName): number {
   return multiplier;
 }
 
+/** Each Captain's multiplier under Double Captain (spec/06), which the C's hover says while it is on. */
+export const DOUBLE_CAPTAIN_MULTIPLIER = buffMultiplier("Double Captain");
+
 /** Each buff's one line (spec/06): its Pick Team card's. */
 export const BUFF_DOES: Record<BuffName, string> = {
   "Bench Boost": "Your bench players score this week too",
-  "Double Captain": `A second Captain; both score ×${buffMultiplier("Double Captain")}`,
+  "Double Captain": `A second Captain; both score ×${DOUBLE_CAPTAIN_MULTIPLIER}`,
   "Coach Diff": `Your coach scores ×${buffMultiplier("Coach Diff")} this week`,
 };
 

@@ -1,4 +1,4 @@
-import { cx, DOT, gameNo, GoLink, LinkGo, MeDot, NONE, outcome, SectionHead, signed, Tag } from "../../parts";
+import { cx, DOT, gameNo, GoLink, LinkGo, MeDot, NONE, outcome, SectionHead, signed, Tag, TeamCode } from "../../parts";
 import { cardGo, type Go } from "../../paths";
 import { RoleIcon, ROLE_NAME, type IconKey } from "../../rift";
 import type { CoachLine, Game, Person, PlayerLine, Roster, TeamSheet } from "./types";
@@ -120,7 +120,9 @@ function CoachRow({ coach }: { coach: CoachLine }) {
 export function TeamGrid({ team, games, details = false }: { team: TeamSheet; games: Game[]; details?: boolean }) {
   return (
     <section className="series__team">
-      <SectionHead>{team.code}</SectionHead>
+      <SectionHead>
+        <TeamCode team={team.code} />
+      </SectionHead>
       <table className={cx("series__grid", games.length > 2 && "series__grid--three")}>
         <colgroup>
           <col className="series__col-role" />
@@ -157,7 +159,9 @@ export function TeamGrid({ team, games, details = false }: { team: TeamSheet; ga
 export function RosterList({ team }: { team: Roster }) {
   return (
     <section className="series__team">
-      <SectionHead>{team.code}</SectionHead>
+      <SectionHead>
+        <TeamCode team={team.code} />
+      </SectionHead>
       <table className="series__roster">
         <colgroup>
           <col className="series__col-roster-role" />

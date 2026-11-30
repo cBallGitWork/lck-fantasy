@@ -1,6 +1,6 @@
 import { photoOf } from "../../fixtures/photos";
 import { against, cx, Tag } from "../../parts";
-import { benchPlace, LineupCard, type LineupCardProps } from "../../rift";
+import { benchPlace, DoubleCaptainOn, LineupCard, type LineupCardProps } from "../../rift";
 import type { HomeIdleData, PlayedBuff } from "./types";
 import { Who } from "./who";
 import { lineupTitle, times, WORDS } from "./words";
@@ -43,9 +43,11 @@ export function LineupPanel({ data, buff }: { data: HomeIdleData; buff?: PlayedB
         {buff && <Tag>{buff.name}</Tag>}
       </div>
       <div className={cx("home__cards", boost && "home__cards--nine")}>
-        {[...cards, ...(boost ? benchCards : [])].map((c) => (
-          <LineupCard key={c.strip ?? c.slot} {...c} />
-        ))}
+        <DoubleCaptainOn on={buff?.effect === "doubleCaptain"}>
+          {[...cards, ...(boost ? benchCards : [])].map((c) => (
+            <LineupCard key={c.strip ?? c.slot} {...c} />
+          ))}
+        </DoubleCaptainOn>
       </div>
       {!boost && (
         <p className="home__bench">

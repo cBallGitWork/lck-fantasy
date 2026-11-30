@@ -1,4 +1,4 @@
-import { DOT, faceOff, TeamCode, gameNo, GoLink, LinkGo, LiveTag, NONE, NotFinalTag, SectionHead } from "../../parts";
+import { DOT, TeamCode, gameNo, GoLink, LinkGo, LiveTag, NONE, NotFinalTag, SectionHead, VERSUS } from "../../parts";
 import { cardGo, PATHS, profileGo } from "../../paths";
 import { MarkBadge, RoleIcon } from "../../rift";
 import type { Panel, PanelPlayer, RestPlayer } from "./types";
@@ -78,7 +78,7 @@ export function PointsPanel({ panel, down }: { panel: Panel; down?: boolean }) {
         </GoLink>
       </div>
       <SectionHead>
-        {faceOff(series.home, series.away)}
+        <TeamCode team={series.home} /> {VERSUS} <TeamCode team={series.away} />
       </SectionHead>
       {panel.players.map((p) => (
         <PlayerRow key={p.id} player={p} />

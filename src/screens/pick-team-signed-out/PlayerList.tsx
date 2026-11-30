@@ -1,5 +1,5 @@
 import { playerId } from "../../fixtures/week3";
-import { cx, Empty, formatWon, GoLink, Menu, pct, SideSection } from "../../parts";
+import { cx, Empty, formatWon, GoLink, Menu, pct, RowPlayer, SideSection } from "../../parts";
 import { cardGo } from "../../paths";
 import { ROLE_KEYS, ROLE_NAME, RoleIcon, type RoleKey } from "../../rift";
 import type { GuestPlayer } from "./pick";
@@ -100,7 +100,7 @@ export function PlayerList({
                 </td>
                 <td className="pick-team-signed-out__name" title={p.name}>
                   <GoLink go={cardGo(playerId(p.name), p.role === "coach")}>
-                    <b>{p.name}</b> {p.team}
+                    <RowPlayer team={p.team} name={p.name} />
                   </GoLink>
                 </td>
                 <td className="pick-team-signed-out__num num">{formatWon(p.priceWon)}</td>

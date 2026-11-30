@@ -17,6 +17,7 @@ export interface When {
 /** A player's points in a series; `captain` when he took the multiplier, with his points before it. */
 export interface SeriesPlayer {
   name: string;
+  team: TeamCode;
   points: number;
   captain?: { before?: number };
 }
@@ -110,15 +111,11 @@ export function movesSummary(item: DeadlineItem): string {
   return [item.buff, transfers, item.hit ? signed(-item.hit) : undefined].filter(Boolean).join(", ");
 }
 
-/** `Kiin 5 · ucal 2 (Captain) · Faker 18 (12 × 1.5)`. */
-export function playersLine(players: SeriesPlayer[], multiplier: number): string {
-  return players
-    .map((p) => {
-      if (!p.captain) return `${p.name} ${p.points}`;
-      const note = p.captain.before === undefined ? WORDS.captain : captainSum(p.captain.before, multiplier);
-      return `${p.name} ${p.points} (${note})`;
-    })
-    .join(DOT);
+/** A player's points after his team and name in the series line: `5`, `2 (Captain)`, `18 (12 × 1.5)`. */
+export function playerPoints(p: SeriesPlayer, multiplier: number): string {
+  if (!p.captain) return `${p.points}`;
+  const note = p.captain.before === undefined ? WORDS.captain : captainSum(p.captain.before, multiplier);
+  return `${p.points} (${note})`;
 }
 
 /** `Minji` of Minji Park, as a sheet speaks to or of a manager. */

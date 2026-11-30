@@ -1,6 +1,6 @@
 // Price changes' words, named once. Every word a player reads on this screen lives here.
 
-import { DOT, HEADS, weekName } from "../../parts";
+import { HEADS, weekName } from "../../parts";
 
 export const WORDS = {
   title: "Price changes",
@@ -25,6 +25,3 @@ export const WORDS = {
 
 /** `Week 4 prices`: the week the step bar shows. */
 export const weekPrices = (week: number) => `${weekName(week)} prices`;
-
-/** `T1 · Mid`: a row's team and role. */
-export const teamRole = (team: string, role: string) => `${team}${DOT}${role}`;

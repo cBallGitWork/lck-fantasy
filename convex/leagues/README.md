@@ -8,4 +8,6 @@ Global, supporter and private leagues, and their tables.
 - `tierPicks.ts`: Overall's Captains and buffs by tier: each tier's most picked Captain and buff from the managers' picks at a deadline (spec/08).
 - `tierPicksStore.ts`: that count stored once at a gameweek's deadline, with the tier each manager held then (`deadlineTiers`, `tierPicks`), and read as its ten rows.
 - `store.ts`: leagues stored: the three every manager joins, and private leagues made, joined, renamed, left and deleted. `store.setup.ts` is its test world.
-- `fixtures.ts`: spec/08's starting tier cut-offs, for tests only. The live cut-offs are data.
+- `leagues.fixture.ts`: spec/08's starting tier cut-offs, for tests and the preview's made-up data (`src/`). The live cut-offs are the competition's data.
+
+Test-only files carry two dots in their name, so Convex never deploys them: `*.fixture.ts` for test data, and `store.setup.ts`, the store's test world, as `convex/test.setup.ts` lists every test's modules.

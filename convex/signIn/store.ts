@@ -15,9 +15,11 @@ import { allPicks, PLAYER_ROLES, STARTER_SLOTS, type Squad } from "../squads/squ
 import { admit, type InviteRefusal } from "./invites";
 import { firstCaptain, firstScoringGameweek, signUpProblems, type SignUpProblem } from "./signUp";
 
-const pick = v.object({ id: v.string(), teamId: v.string(), role: literals([...PLAYER_ROLES, "coach"]) });
-const squad = v.object({ starters: v.array(v.object({ slot: literals(STARTER_SLOTS), pick })), bench: v.array(pick) });
-const season = { competition: v.string(), year: v.number() };
+/** A squad's pick and the squad as a call sends them (convex/squads/squad.ts's Pick and Squad), and
+ *  the season it is for. */
+export const pick = v.object({ id: v.string(), teamId: v.string(), role: literals([...PLAYER_ROLES, "coach"]) });
+export const squad = v.object({ starters: v.array(v.object({ slot: literals(STARTER_SLOTS), pick })), bench: v.array(pick) });
+export const season = { competition: v.string(), year: v.number() };
 
 /** Why a Save was refused, for the sheet to say: a sign-up rule, every deadline gone, an account
  *  that already has a team this season, a closed test it has no invite to, or, on the short sheet,

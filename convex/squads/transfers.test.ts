@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   chovy, coach, confirmed, confirmedTransfers as transfers, doran, faker, ktCoach, player, showmaker, TRANSFER_SETTINGS as SETTINGS, zeus,
-} from "./fixtures";
+} from "./squads.fixture";
 import {
   freeTransfersFor, netTransfers, settleTransfers, transfersOf, transfersOpen, undoConfirm, type Confirm, type TransferGameweek,
 } from "./transfers";
@@ -49,7 +49,7 @@ describe("settleTransfers", () => {
   });
 
   test("the numbers are the competition's", () => {
-    const generous = { freePerGameweek: 2, bankCap: 5, hitPoints: 3, freeAfterUnlimited: 4 };
+    const generous = { freePerGameweek: 2, bankCap: 5, hitPoints: 3, freeAfterUnlimited: 4, reopenDays: 14 };
     expect(settleTransfers(2, transfers(4), counted, generous)).toEqual({ hit: 6, nextFree: 2 });
   });
 

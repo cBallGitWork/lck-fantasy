@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { leaguepediaGameKey, v5Extras } from "../feeds/leaguepedia";
-import { BRION, DRX, gameOnePlayer, OE_FIXTURE_GAMES, OE_GAME_1, OE_SERIES_GAMES, playerIn } from "../feeds/fixtures/oe";
-import { LEAGUEPEDIA_PAGES, leaguepediaPage } from "../feeds/fixtures/leaguepedia";
-import { OE_2025_BRION_DRX } from "../scoring/fixtures";
-import { HOUR_MS, SPEC_FINAL_AFTER_MS } from "../world/fixtures";
+import { BRION, DRX, gameOnePlayer, OE_FIXTURE_GAMES, OE_GAME_1, OE_SERIES_GAMES, playerIn } from "../feeds/fixtures/oe.fixture";
+import { LEAGUEPEDIA_PAGES, leaguepediaPage } from "../feeds/fixtures/leaguepedia.fixture";
+import { OE_2025_BRION_DRX } from "../scoring/scoring.fixture";
+import { HOUR_MS, SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { groupSeries, seriesState } from "../world/series";
 import { playerGameStats, seriesSettledStats, teamGameStats } from "./gameStats";
 

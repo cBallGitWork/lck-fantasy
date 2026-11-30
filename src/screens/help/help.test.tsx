@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { SPEC_TIER_CUTOFFS } from "../../../convex/leagues/fixtures";
-import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE } from "../../../convex/scoring/fixtures";
+import { SPEC_TIER_CUTOFFS } from "../../../convex/leagues/leagues.fixture";
+import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE } from "../../../convex/scoring/scoring.fixture";
 import { BUFFS } from "../../fixtures/competition";
 import { ACCOUNT_MENU } from "../../parts/frame/TopBar";
 import { MINUS, RIOT_NOTICE } from "../../parts";

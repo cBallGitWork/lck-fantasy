@@ -1,0 +1,166 @@
+// A manager's week as stored (#523): the squad and Captains of an entry's latest picks, the rules its
+// gameweek runs under, and its free transfers and hits worked out from the confirms stored. Read by
+// weekStore.ts, which writes the week, by Points (convex/gameweeks/pointsStore.ts), by the price move
+// (priceMoveStore.ts) and by Overall's Captains by tier (convex/leagues/tierPicksStore.ts).
+import type { Doc, Id } from "../_generated/dataModel";
+import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { pickOfPrice, pricedPickOf } from "../world/season";
+import type { Armband } from "./carry";
+import { pickKey, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
+import { freeTransfersFor, settleTransfers, type ConfirmedTransfer, type TransferGameweek } from "./transfers";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** An entry's squad for a gameweek, its Captains, and the price each pick was bought at by `pickKey`. */
+export interface StoredWeek {
+  squad: Squad;
+  armband: Armband;
+  buyPrices: ReadonlyMap<string, number>;
+}
+
+/** An entry's week as it stands for `gameweek`: its picks from the latest gameweek up to it, so a
+ *  squad nobody changed carries over each deadline as it stood; starters in slot order. The Captain is the first captain row
+ *  stored, the second Captain the next. Null before its first gameweek: no squad yet. */
+export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<StoredWeek | null> {
+  const picks = await latestPicks(ctx, entry, gameweek);
+  if (picks === null) return null;
+  const squad: Squad = {
+    starters: STARTER_SLOTS.flatMap((slot) => picks.filter((row) => row.slot === slot).map((row) => ({ slot, pick: pickOfPrice(row) }))),
+    bench: picks.filter((row) => row.slot === "bench").sort((a, b) => a.benchOrder! - b.benchOrder!).map(pickOfPrice),
+  };
+  const [captain, secondCaptain] = picks.filter((row) => row.captain).map((row) => pickOfPrice(row).id);
+  if (captain === undefined) throw new Error(`Entry ${entry} has no Captain in gameweek ${gameweek}.`);
+  return {
+    squad,
+    armband: secondCaptain === undefined ? { captain } : { captain, secondCaptain },
+    buyPrices: new Map(picks.map((row) => [pickKey(pickOfPrice(row)), row.buyPrice])),
+  };
+}
+
+/** An entry's pick rows standing for `gameweek`: those of the latest gameweek up to it that has any,
+ *  as a squad carries over each deadline nobody changed it. Null before its first gameweek. */
+export async function latestPicks(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<Doc<"picks">[] | null> {
+  const latest = await ctx.db
+    .query("picks")
+    .withIndex("by_entry", (q) => q.eq("entry", entry).lte("gameweek", gameweek))
+    .order("desc")
+    .first();
+  if (latest === null) return null;
+  return ctx.db
+    .query("picks")
+    .withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", latest.gameweek))
+    .collect();
+}
+
+/** The buff an entry played in a gameweek, as its season's `buffs` hold it; null for none. */
+export async function playedBuff(ctx: QueryCtx, entry: Id<"entries">, gameweek: number, buffs: Doc<"seasons">["settings"]["buffs"]) {
+  const play = await ctx.db.query("buffPlays").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).unique();
+  if (play === null) return null;
+  const held = buffs.find((one) => one.name === play.buff);
+  if (held === undefined) throw new Error(`Entry ${entry} played ${play.buff}, a buff its season doesn't hold.`);
+  return held;
+}
+
+/** The week stored as the entry's picks for `gameweek`, in place of any already there: the Captain's
+ *  row first and the second Captain's next, as `storedWeek` reads them. */
+export async function writeWeek(ctx: MutationCtx, entry: Id<"entries">, gameweek: number, { squad, armband, buyPrices }: StoredWeek) {
+  const old = await ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).collect();
+  for (const row of old) await ctx.db.delete(row._id);
+  const rows = [
+    ...squad.starters.map(({ slot, pick }) => ({ slot, pick, benchOrder: undefined })),
+    ...squad.bench.map((pick, i) => ({ slot: "bench" as const, pick, benchOrder: i + 1 })),
+  ];
+  const rank = (id: string, slot: string) => (slot === "coach" || slot === "bench" ? 2 : id === armband.captain ? 0 : id === armband.secondCaptain ? 1 : 2);
+  rows.sort((a, b) => rank(a.pick.id, a.slot) - rank(b.pick.id, b.slot));
+  for (const { slot, pick, benchOrder } of rows) {
+    const buyPrice = buyPrices.get(pickKey(pick));
+    if (buyPrice === undefined) throw new Error(`No buy price for ${pickKey(pick)}.`);
+    await ctx.db.insert("picks", {
+      entry,
+      gameweek,
+      slot,
+      ...(benchOrder === undefined ? {} : { benchOrder }),
+      ...pricedPickOf(pick),
+      captain: rank(pick.id, slot) < 2,
+      buyPrice,
+    });
+  }
+}
+
+/** A season's gameweeks in number order. */
+export async function gameweeksOf(ctx: QueryCtx, season: Id<"seasons">): Promise<Doc<"gameweeks">[]> {
+  return ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect();
+}
+
+/** What a gameweek's stage sets over its season's (spec/10, Stages and their settings): the squad's
+ *  rules with its team cap, how much more than the season's budget it allows (null with no budget),
+ *  and whether its transfers are unlimited. A season with no stages runs on its own settings. */
+export interface WeekRules {
+  squad: SquadSettings;
+  /** The stage's budget less the season's: the knockouts' raise, spendable from the bank. */
+  raise: number | null;
+  unlimited: boolean;
+}
+
+export function weekRules({ settings, stages }: Doc<"seasons">, gameweek: Doc<"gameweeks">): WeekRules {
+  if (gameweek.stage === undefined) {
+    return { squad: settings.squad, raise: settings.budget === null ? null : 0, unlimited: false };
+  }
+  const stage = stages?.find((one) => one.name === gameweek.stage);
+  if (stage === undefined) throw new Error(`Gameweek ${gameweek.number}'s stage ${gameweek.stage} isn't its season's.`);
+  return {
+    squad: { ...settings.squad, teamCap: stage.teamCap },
+    raise: stage.budget === null || settings.budget === null ? null : stage.budget - settings.budget,
+    unlimited: stage.unlimitedTransfers,
+  };
+}
+
+/** A gameweek's transfers (spec/03): open from the deadline before, or `reopenDays` before a later
+ *  split's first deadline, so the break is locked; unlimited before a split's first deadline, in an
+ *  unlimited stage, and before the entry's own first deadline, as a late joiner's are (spec/09).
+ *  Top-ups aren't stored yet, so none is topped up. */
+export function transferWeek(season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], gameweek: Doc<"gameweeks">, entry: Doc<"entries">): TransferGameweek {
+  const before = gameweeks.find((one) => one.number === gameweek.number - 1);
+  const opensSplit = before === undefined || before.split !== gameweek.split;
+  const reopens = gameweek.deadline - season.settings.transfers.reopenDays * DAY_MS;
+  return {
+    opensAt: before === undefined ? Number.NEGATIVE_INFINITY : opensSplit ? reopens : before.deadline,
+    deadline: gameweek.deadline,
+    unlimited: opensSplit || weekRules(season, gameweek).unlimited || gameweek.number === entry.firstGameweek,
+    opensSplit,
+    toppedUp: false,
+  };
+}
+
+/** A stored transfer as the rules take it. */
+export const confirmedOf = (row: Doc<"transfers">): ConfirmedTransfer => ({
+  out: pickOfPrice(row.out),
+  in: pickOfPrice(row.in),
+  outPrice: row.outPrice,
+  inPrice: row.inPrice,
+});
+
+/** An entry's transfers in a gameweek, by confirm and in the order made. */
+export const transfersIn = (ctx: QueryCtx, entry: Id<"entries">, gameweek: number) =>
+  ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).collect();
+
+/** The free transfers an entry has for `gameweek`, and the hits its confirms there take so far and
+ *  the points they cost, from every gameweek's confirms since its first: each settled, its unused
+ *  free ones banked (spec/03). */
+export async function weekTransfers(ctx: QueryCtx, entry: Doc<"entries">, gameweek: number): Promise<{ free: number; hits: number; hit: number }> {
+  const season = await ctx.db.get(entry.season);
+  if (season === null) throw new Error(`Entry ${entry._id}'s season is gone.`);
+  const gameweeks = await gameweeksOf(ctx, entry.season);
+  const settings = season.settings.transfers;
+  const rows = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry._id).lte("gameweek", gameweek)).collect();
+  let carried = settings.freePerGameweek;
+  for (const row of gameweeks.filter((one) => one.number >= entry.firstGameweek && one.number <= gameweek)) {
+    const week = transferWeek(season, gameweeks, row, entry);
+    const free = freeTransfersFor(carried, week, settings);
+    const made = rows.filter((one) => one.gameweek === row.number).map(confirmedOf);
+    const settled = settleTransfers(free, made, week, settings);
+    if (row.number === gameweek) return { free, hits: settings.hitPoints === 0 ? 0 : settled.hit / settings.hitPoints, hit: settled.hit };
+    carried = settled.nextFree;
+  }
+  throw new Error(`Gameweek ${gameweek} isn't one of entry ${entry._id}'s.`);
+}

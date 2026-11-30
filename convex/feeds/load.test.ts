@@ -4,10 +4,10 @@ import { internal } from "../_generated/api";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { groupSeries, seriesState } from "../world/series";
-import { OE_2025_BRION_DRX } from "../scoring/fixtures";
-import { HOUR_MS, SPEC_FINAL_AFTER_MS } from "../world/fixtures";
-import { BRION, DRX, gameOnePlayer, OE_FIXTURE_GAMES, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1, OE_SERIES_GAMES, playerIn } from "./fixtures/oe";
-import { leaguepediaPage } from "./fixtures/leaguepedia";
+import { OE_2025_BRION_DRX } from "../scoring/scoring.fixture";
+import { HOUR_MS, SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
+import { BRION, DRX, gameOnePlayer, OE_FIXTURE_GAMES, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1, OE_SERIES_GAMES, playerIn } from "./fixtures/oe.fixture";
+import { leaguepediaPage } from "./fixtures/leaguepedia.fixture";
 import { leaguepediaGameKey } from "./leaguepedia";
 
 const GAME_IDS = OE_FIXTURE_GAMES.map((g) => g.gameId);

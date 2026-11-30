@@ -51,7 +51,13 @@ export const seasonSettings = v.object({
   /** In won: Auto-fill aims to spend at least the budget less this (spec/09). */
   autoFillGap: v.number(),
   /** convex/squads/transfers.ts's TransferSettings. */
-  transfers: v.object({ freePerGameweek: v.number(), bankCap: v.number(), hitPoints: v.number(), freeAfterUnlimited: v.number() }),
+  transfers: v.object({
+    freePerGameweek: v.number(),
+    bankCap: v.number(),
+    hitPoints: v.number(),
+    freeAfterUnlimited: v.number(),
+    reopenDays: v.number(),
+  }),
   carryMultiplier: v.number(),
   /** Each buff, its multiplier where its effect has one, and how many a manager gets per split (spec/06). */
   buffs: v.array(v.object({ name: v.string(), effect: literals(BUFF_EFFECTS), multiplier: v.optional(v.number()), perSplit: v.number() })),

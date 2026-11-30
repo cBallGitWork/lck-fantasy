@@ -124,7 +124,9 @@ export function add(squad: SquadPlayer[], plan: Plan, player: ListPlayer, rules:
   const why = refusal(squad, plan, slot, player, rules);
   if (why) return { plan, toast: why };
   const sold = { ...plan.sold, [slot]: player };
-  return { plan: { sold, replacing: SQUAD_SLOTS.find((s) => s in sold && !sold[s]) ?? null }, toast: added(player.name) };
+  /** One of the nine bought back is no buy at all (moves), so the toast says he is restored. */
+  const back = squad.some((p) => p.id === player.id);
+  return { plan: { sold, replacing: SQUAD_SLOTS.find((s) => s in sold && !sold[s]) ?? null }, toast: back ? restored(player.name) : added(player.name) };
 }
 
 /**

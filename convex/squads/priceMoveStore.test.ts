@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { WON_PER_M } from "../../src/parts/text/money";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
-import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe";
+import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { HOUR, newEntry, world, type T } from "../leagues/store.setup";
 import { LCK_2027 } from "../world/season";
 import lckTeams from "../../data/lck/teams.json";

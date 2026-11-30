@@ -2,7 +2,7 @@ import { convexTest } from "convex-test";
 import { afterEach, expect, test, vi } from "vitest";
 import { internal } from "../_generated/api";
 import { ALERT_SUBJECT } from "../admin/alerts";
-import { LIVE_WINDOWS } from "../feeds/fixtures/live";
+import { LIVE_WINDOWS } from "../feeds/fixtures/live.fixture";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { EMAIL_SETTINGS } from "./email";

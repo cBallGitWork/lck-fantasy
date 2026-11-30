@@ -115,17 +115,20 @@ export function TransfersPage(props: TransfersPageProps) {
     setPlan(step.plan);
     setShown(who);
   };
+  /**
+   * What the last step did is said at the list's top (Craig, 26 Nov 2026), a sale's and a restore's
+   * too, so it never still names a buy a later step undid. The line is a live region, so it is read out.
+   */
   const sell = (slot: SquadSlot) => {
     const step = remove(squad, plan, slot);
     take(step, (inSlot(squad, plan, slot) ?? outOf(squad, slot)).id);
-    announce(step.toast);
+    setNote(step.toast);
   };
   const putBack = (slot: SquadSlot) => {
     const step = restore(squad, plan, slot);
     take(step, outOf(squad, slot).id);
-    announce(step.toast);
+    setNote(step.toast);
   };
-  /** A `+`: what it did is said at the list's top, where it was pressed (Craig, 26 Nov 2026). */
   const buy = (p: ListPlayer) => {
     const step = add(squad, plan, p, rules);
     take(step, p.id);

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { bdd, canyon, coach, fourFromT1, peyz, player, REGULAR_SETTINGS, ruler, validSquad, withStarter } from "./fixtures";
+import { bdd, canyon, coach, fourFromT1, peyz, player, REGULAR_SETTINGS, ruler, validSquad, withStarter } from "./squads.fixture";
 import { squadProblems } from "./squad";
 
 describe("squadProblems", () => {

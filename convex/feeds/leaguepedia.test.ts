@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { leaguepediaGameKey, v5Extras } from "./leaguepedia";
-import { leaguepediaPage } from "./fixtures/leaguepedia";
+import { leaguepediaPage } from "./fixtures/leaguepedia.fixture";
 
 describe("leaguepedia", () => {
   test("the page key is the Oracle's Elixir id with a space for each underscore", () => {

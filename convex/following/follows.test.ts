@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { following, NO_FOLLOWS } from "./fixtures";
+import { following, NO_FOLLOWS } from "./following.fixture";
 import { acceptFollow, block, followedBy, removeFollower, requestFollow, requestProblems, unfollow } from "./follows";
 import { Refused } from "./refused";
 

@@ -34,6 +34,8 @@ export interface PickState {
   /** Where Double Captain put the second C when it was played in this draft, so moving it on
    *  counts one change and the landing none (spec/04). */
   landed?: string;
+  /** The last thing done was a save, so the panel says Saved until the draft next changes. */
+  justSaved?: boolean;
 }
 
 export type PickAction =
@@ -120,7 +122,10 @@ export function changeCount(saved: PickTeam, draft: PickTeam, landed?: string): 
   return swaps + moved + secondMoved + Number(saved.buff !== draft.buff);
 }
 
-const withDraft = (state: PickState, draft: PickTeam): PickState => ({
+/** Save team does something only while a change waits, so a second press or a double-click is harmless. */
+export const canSave = (state: PickState) => changeCount(state.saved, state.draft, state.landed) > 0;
+
+const withDraft =(state: PickState, draft: PickTeam): PickState => ({
   ...state,
   draft,
 });
@@ -148,7 +153,7 @@ function withoutSecond(draft: PickTeam): PickTeam {
  * second C on someone new (`Ruler is your 2nd Captain`); nothing else.
  */
 export function pickNews(action: PickAction, before: PickState, after: PickState, nameOf: (id: string) => string): string | undefined {
-  if (action.type === "save") return SAVED_NEWS;
+  if (action.type === "save") return canSave(before) ? SAVED_NEWS : undefined;
   if (action.type === "makeCaptain" && after.draft.captain !== before.draft.captain) return markNews(nameOf(after.draft.captain), "C");
   const second = after.draft.secondCaptain;
   const secondKeys = action.type === "makeSecondCaptain" || action.type === "playBuff";
@@ -158,7 +163,18 @@ export function pickNews(action: PickAction, before: PickState, after: PickState
 
 /** The page's state after one action; the roles say who can swap with whom, the prices where Double Captain's second C lands. */
 export function pickReducer(roleOf: (id: string) => PersonRole, priceOf: (id: string) => number) {
+  const edit = editReducer(roleOf, priceOf);
   return (state: PickState, action: PickAction): PickState => {
+    if (action.type === "save") return canSave(state) ? { ...state, saved: state.draft, selected: undefined, landed: undefined, justSaved: true } : state;
+    const after = edit(state, action);
+    // Saved stays said until the draft changes; tapping a player or switching view keeps it.
+    return after.draft === state.draft ? after : { ...after, justSaved: undefined };
+  };
+}
+
+/** Every action but Save: each changes the draft, the tapped player or the view. */
+function editReducer(roleOf: (id: string) => PersonRole, priceOf: (id: string) => number) {
+  return (state: PickState, action: Exclude<PickAction, { type: "save" }>): PickState => {
     const { draft, selected } = state;
     switch (action.type) {
       case "select":
@@ -194,8 +210,6 @@ export function pickReducer(roleOf: (id: string) => PersonRole, priceOf: (id: st
         return { ...state, draft: { ...withoutSecond(draft), buff: undefined }, landed: undefined };
       case "reset":
         return { ...state, draft: state.saved, selected: undefined, landed: undefined };
-      case "save":
-        return { ...state, saved: draft, selected: undefined, landed: undefined };
     }
   };
 }

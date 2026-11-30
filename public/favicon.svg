@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Flol's tab icon: the wordmark's F in the plate's gold (ink) on its ground (bg), docs/design/plate.md. Drawn, not typed, so it needs no font. -->
+  <rect width="32" height="32" fill="#0A1226"/>
+  <path d="M9 6h15v4.5H14v4h8.5V19H14v7H9z" fill="#E0B04A"/>
+</svg>

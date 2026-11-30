@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
-import { SPEC_TIER_CUTOFFS } from "./fixtures";
+import { SPEC_TIER_CUTOFFS } from "./leagues.fixture";
 import { HOUR, newEntry, world, type T } from "./store.setup";
 
 const store = internal.leagues.tierPicksStore;

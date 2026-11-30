@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { SPEC_TIER_CUTOFFS } from "../leagues/fixtures";
+import { SPEC_TIER_CUTOFFS } from "../leagues/leagues.fixture";
 import type { TableRow } from "../leagues/tables";
-import { CARRY_MULTIPLIER, canyon, chovy, coach, faker, keria, oner, peyz, player, ruler, zeus } from "../squads/fixtures";
+import { CARRY_MULTIPLIER, canyon, chovy, coach, faker, keria, oner, peyz, player, ruler, zeus } from "../squads/squads.fixture";
 import { pickKey, type Pick } from "../squads/squad";
 import type { Ownership } from "./starAndFlop";
 import { pickFlop, pickKillers, pickStars, yourWeek, type YourLineup } from "./yourWeek";

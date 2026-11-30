@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { LeagueMember } from "../leagues/tables";
 import type { Receiver } from "./fit";
-import { following, LINE_SETTINGS, NO_FOLLOWS } from "./fixtures";
+import { following, LINE_SETTINGS, NO_FOLLOWS } from "./following.fixture";
 import { block, type Follows } from "./follows";
 import { addLine, approveLine, type NewLine, type CheerLine } from "./lines";
 import { leagueCheers, parkedCheers, sendCheer, sponsorCheers, type CheerProblem, type CheerSend } from "./cheers";

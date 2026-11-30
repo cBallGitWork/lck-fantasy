@@ -14,4 +14,4 @@ A manager's entry: picks, lineup, Captain, bench, auto-subs, transfers, buffs, p
 - `storedWeek.ts`: an entry's week as stored: its squad and Captains carried over each deadline, its stage's rules, its transfer window, free transfers and hits.
 - `weekStore.ts`: a manager's week saved before the deadline: transfers confirmed and undone, the lineup and Captain, a buff played or cancelled; each refusal says why.
 - `buffs.ts`: buffs as data, when one may be played, and the four effects (spec/06).
-- `fixtures.ts`: test picks and settings, shared by every convex test and the guest squad's.
+- `squads.fixture.ts`: test picks, and the settings read from the season file, shared by every convex test and the guest squad's. Test-only files carry two dots in their name, so Convex never deploys them: `*.fixture.ts` for test data.

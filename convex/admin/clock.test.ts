@@ -2,7 +2,7 @@ import { convexTest } from "convex-test";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
-import { HOUR_MS, SPEC_FINAL_AFTER_MS } from "../world/fixtures";
+import { HOUR_MS, SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import { seriesState } from "../world/series";
 import schema from "../schema";

@@ -1,6 +1,6 @@
 import { WON_PER_M } from "../../src/parts/text/money";
 import { describe, expect, test } from "vitest";
-import { byPick, chovy, coach, ktCoach, oner, player, REGULAR_SETTINGS, validSquad, withStarter } from "./fixtures";
+import { byPick, chovy, coach, ktCoach, oner, player, REGULAR_SETTINGS, validSquad, withStarter } from "./squads.fixture";
 import { bankAtSplitStart, fixSquadForSplit } from "./splitBreak";
 import { allPicks, pickKey, squadProblems, type Pick } from "./squad";
 

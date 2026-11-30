@@ -48,7 +48,7 @@ export {
 } from "./text/figures";
 export { money, mToWon, formatWon, WON_PER_M } from "./text/money";
 export { browserZone, momentIn, timeIn } from "./text/time";
-export { PriceMove, RankMove } from "./display/Move";
+export { MoveMark, PriceMove, RankMove } from "./display/Move";
 export { RowPlayer } from "./display/RowPlayer";
 export { rememberedView, rememberView, VIEW_KEYS, type ViewKey } from "./util/rememberedView";
 export { OutlinedKey } from "./controls/OutlinedKey";

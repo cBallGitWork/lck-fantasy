@@ -35,9 +35,17 @@ describe("Week 4 prices", () => {
     expect(html(<PriceChangesPage week={WEEK4_PRICES} />)).toMatch(/<i class="team-bar"[^>]*><\/i>T1 <a[^>]*>Faker<\/a>/);
   });
 
-  test("marks no row with an arrow (the list says rise or fall), and your own players with the dot", () => {
+  test("marks a risen row ▲ and a fallen row ▼ between Was and Now, said up or down (plate.md, never colour alone)", () => {
+    const rise = '<span class="rise" role="img" aria-label="up"></span>';
+    const fall = '<span class="fall" role="img" aria-label="down"></span>';
     const page = html(<PriceChangesPage week={WEEK4_PRICES} />);
-    expect(page).not.toMatch(/class="(rise|fall)"/);
+    expect(page.split(rise)).toHaveLength(WEEK4_PRICES.rises.length + 1);
+    expect(page.split(fall)).toHaveLength(WEEK4_PRICES.falls.length + 1);
+    expect(page).toMatch(new RegExp(`₩18\\.0m</span></td><td[^>]*>${rise}</td><td[^>]*><b>₩18\\.5m`));
+  });
+
+  test("marks your own players with the dot", () => {
+    const page = html(<PriceChangesPage week={WEEK4_PRICES} />);
     expect(page.match(/me-dot/g)).toHaveLength(2);
     expect(WEEK4_PRICES.rises.filter((row) => row.mine).map((row) => row.name)).toEqual(["Faker", "Siwoo"]);
   });

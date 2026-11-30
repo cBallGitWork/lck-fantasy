@@ -1,6 +1,6 @@
 import { useMutation, useQueries } from "convex/react";
 import { ConvexError } from "convex/values";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import type { AdminRefusal } from "../../../convex/admin/access";
@@ -17,12 +17,17 @@ function refusalOf(read: unknown): AdminRefusal["rule"] | undefined {
 }
 
 /** The admin section, once the password is typed: the Sim tab's state, the alerts and the two presses. */
-function Opened({ password, onRefused }: { password: string; onRefused: (rule: AdminRefusal["rule"]) => void }) {
-  const reads = useQueries({
-    sim: { query: api.admin.sim.simState, args: { password } },
-    alerts: { query: api.admin.alerts.alertList, args: { password } },
-    report: { query: api.admin.seasonReport.seasonReport, args: { password, competition: REGION.name } },
-  });
+export function Opened({ password, onRefused }: { password: string; onRefused: (rule: AdminRefusal["rule"]) => void }) {
+  // `useQueries` resubscribes whenever its object is a new one, so it is made once a password (#575).
+  const queries = useMemo(
+    () => ({
+      sim: { query: api.admin.sim.simState, args: { password } },
+      alerts: { query: api.admin.alerts.alertList, args: { password } },
+      report: { query: api.admin.seasonReport.seasonReport, args: { password, competition: REGION.name } },
+    }),
+    [password],
+  );
+  const reads = useQueries(queries);
   const nextDay = useMutation(api.admin.sim.nextDay);
   const playToEnd = useMutation(api.admin.sim.playToEnd);
   const closeAlert = useMutation(api.admin.alerts.closeAlert);

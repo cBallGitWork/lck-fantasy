@@ -7,7 +7,8 @@ import lckTeams from "../../data/lck/teams.json";
 /** Each competition's teams by code, with the Oracle's Elixir id their stored row keeps. */
 const TEAMS_BY_COMPETITION: Record<string, readonly { code: string; oeId: string }[]> = { LCK: lckTeams.teams };
 
-function teamsOf(competition: string) {
+/** A competition's teams in data: each code with its Oracle's Elixir id. */
+export function teamsOf(competition: string) {
   const known = TEAMS_BY_COMPETITION[competition];
   if (known === undefined) throw new Error(`No ${competition} teams in data: a team code needs its Oracle's Elixir id.`);
   return known;

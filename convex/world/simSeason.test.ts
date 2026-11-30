@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import { internal } from "../_generated/api";
 import schema from "../schema";
 import { modules } from "../test.setup";
+import { OE_2025_GAMES } from "../../tests/support/oe2025";
 import { OE_2026_GAMES, OE_2026_ROWS } from "../../tests/support/oe2026";
 import { oeGames, type OeRow } from "../feeds/oraclesElixir";
 import { LCK_2026_SIM, SIM_PLAN, simRows, simSeasonFile, stageOf } from "./simSeason";
@@ -14,7 +15,7 @@ const weeksOf = (stage: string) => LCK_2026_SIM.gameweeks.filter((gw) => gw.stag
 
 describe("simSeasonFile", () => {
   test("data/lck/2026/season-2026.json is what the plan and the rows make", async () => {
-    await expect(`${JSON.stringify(simSeasonFile(SIM_PLAN, OE_2026_GAMES), null, 2)}\n`).toMatchFileSnapshot("../../data/lck/2026/season-2026.json");
+    await expect(`${JSON.stringify(simSeasonFile(SIM_PLAN, OE_2026_GAMES, OE_2025_GAMES), null, 2)}\n`).toMatchFileSnapshot("../../data/lck/2026/season-2026.json");
   });
 
   test("2026 laid out as 2027: Split 1 with Road to MSI, Split 2 with Legend and Rise and the playoffs, one LCK week a gameweek", () => {

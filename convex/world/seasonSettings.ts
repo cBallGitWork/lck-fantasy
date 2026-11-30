@@ -103,6 +103,22 @@ export const seasonSettings = v.object({
 
 export const split = v.object({ number: v.number(), name: v.string() });
 
+/** A split's price line from its first prices (convex/squads/prices.ts's PriceLine) and each team's
+ *  strength by code: weekly form is priced on both (spec/02, Price moves). */
+export const splitPriceLine = v.object({
+  split: v.number(),
+  line: v.object({
+    ownLow: v.number(),
+    ownHigh: v.number(),
+    teamLow: v.number(),
+    teamHigh: v.number(),
+    coachLow: v.number(),
+    coachHigh: v.number(),
+    topBlend: v.number(),
+  }),
+  teamShares: v.array(v.object({ team: v.string(), share: v.number() })),
+});
+
 /** A stage and its settings, which stand in for the season's in its gameweeks (spec/10, Stages and
  *  their settings): the cap on one team's players, the budget in won (null for none), and whether
  *  transfers are unlimited, with no hits. */

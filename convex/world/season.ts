@@ -4,7 +4,7 @@ import { v, type Infer } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { competitionFields, gameweekState, pricedPick } from "../schema";
-import { seasonSettings, split, stage } from "./seasonSettings";
+import { seasonSettings, split, splitPriceLine, stage } from "./seasonSettings";
 import type { Prices } from "../squads/budget";
 import { pickKey, type Pick } from "../squads/squad";
 import season2027 from "../../data/lck/season-2027.json";
@@ -21,6 +21,8 @@ export const seasonFile = v.object({
   /** Each deadline in ISO 8601 UTC, such as 2027-01-20T07:45:00Z; its stage, where the season has stages. */
   gameweeks: v.array(v.object({ number: v.number(), split: v.number(), deadline: v.string(), state: gameweekState, stage: v.optional(v.string()) })),
   prices: v.array(v.object({ fromGameweek: v.number(), picks: v.array(v.object({ ...pricedPick, won: v.number() })) })),
+  /** Each split's price line, where its first prices came from the formula. */
+  priceLines: v.optional(v.array(splitPriceLine)),
 });
 export type SeasonFile = Infer<typeof seasonFile>;
 
@@ -101,7 +103,7 @@ async function upsertCompetition(ctx: MutationCtx, competition: SeasonFile["comp
 }
 
 async function upsertSeason(ctx: MutationCtx, competition: Id<"competitions">, data: SeasonFile): Promise<Id<"seasons">> {
-  const fields = { competition, year: data.year, splits: data.splits, settings: data.settings, stages: data.stages, madeUp: data.madeUp };
+  const fields = { competition, year: data.year, splits: data.splits, settings: data.settings, stages: data.stages, madeUp: data.madeUp, priceLines: data.priceLines };
   const existing = await ctx.db
     .query("seasons")
     .withIndex("by_competition", (q) => q.eq("competition", competition).eq("year", data.year))

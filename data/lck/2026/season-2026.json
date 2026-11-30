@@ -1,5 +1,5 @@
 {
-  "note": "The LCK's 2026 as the sim plays it, made from data/lck/2026's sim-plan.json and Oracle's Elixir's rows by convex/world/simSeason.ts: change the plan, not this file.",
+  "note": "The LCK's 2026 as the sim plays it, made from data/lck/2026's sim-plan.json and Oracle's Elixir's rows (data/lck/2025's for first prices) by convex/world/simSeason.ts: change the plan, not this file.",
   "madeUp": false,
   "competition": {
     "name": "LCK",
@@ -346,5 +346,928 @@
       "stage": "Playoffs"
     }
   ],
-  "prices": []
+  "prices": [
+    {
+      "fromGameweek": 1,
+      "picks": [
+        {
+          "team": "BRO",
+          "role": "coach",
+          "won": 8000000
+        },
+        {
+          "team": "HLE",
+          "role": "coach",
+          "won": 14500000
+        },
+        {
+          "team": "BRO",
+          "role": "top",
+          "handle": "Casting",
+          "won": 6000000
+        },
+        {
+          "team": "BRO",
+          "role": "jungle",
+          "handle": "GIDEON",
+          "won": 9000000
+        },
+        {
+          "team": "BRO",
+          "role": "mid",
+          "handle": "Loki",
+          "won": 6000000
+        },
+        {
+          "team": "BRO",
+          "role": "bot",
+          "handle": "Teddy",
+          "won": 11500000
+        },
+        {
+          "team": "BRO",
+          "role": "support",
+          "handle": "Namgung",
+          "won": 6000000
+        },
+        {
+          "team": "HLE",
+          "role": "top",
+          "handle": "Zeus",
+          "won": 16000000
+        },
+        {
+          "team": "HLE",
+          "role": "jungle",
+          "handle": "Kanavi",
+          "won": 6000000
+        },
+        {
+          "team": "HLE",
+          "role": "mid",
+          "handle": "Zeka",
+          "won": 16000000
+        },
+        {
+          "team": "HLE",
+          "role": "bot",
+          "handle": "Gumayusi",
+          "won": 17500000
+        },
+        {
+          "team": "HLE",
+          "role": "support",
+          "handle": "Delight",
+          "won": 16500000
+        },
+        {
+          "team": "KT",
+          "role": "coach",
+          "won": 11500000
+        },
+        {
+          "team": "T1",
+          "role": "coach",
+          "won": 14000000
+        },
+        {
+          "team": "KT",
+          "role": "top",
+          "handle": "PerfecT",
+          "won": 11000000
+        },
+        {
+          "team": "KT",
+          "role": "jungle",
+          "handle": "Cuzz",
+          "won": 13500000
+        },
+        {
+          "team": "KT",
+          "role": "mid",
+          "handle": "Bdd",
+          "won": 13000000
+        },
+        {
+          "team": "KT",
+          "role": "bot",
+          "handle": "Aiming",
+          "won": 16000000
+        },
+        {
+          "team": "KT",
+          "role": "support",
+          "handle": "Effort",
+          "won": 6000000
+        },
+        {
+          "team": "T1",
+          "role": "top",
+          "handle": "Doran",
+          "won": 6000000
+        },
+        {
+          "team": "T1",
+          "role": "jungle",
+          "handle": "Oner",
+          "won": 17500000
+        },
+        {
+          "team": "T1",
+          "role": "mid",
+          "handle": "Faker",
+          "won": 14500000
+        },
+        {
+          "team": "T1",
+          "role": "bot",
+          "handle": "Peyz",
+          "won": 6000000
+        },
+        {
+          "team": "T1",
+          "role": "support",
+          "handle": "Keria",
+          "won": 17000000
+        },
+        {
+          "team": "NS",
+          "role": "coach",
+          "won": 9000000
+        },
+        {
+          "team": "DK",
+          "role": "coach",
+          "won": 12500000
+        },
+        {
+          "team": "NS",
+          "role": "top",
+          "handle": "Kingen",
+          "won": 10500000
+        },
+        {
+          "team": "NS",
+          "role": "jungle",
+          "handle": "Sponge",
+          "won": 8500000
+        },
+        {
+          "team": "NS",
+          "role": "mid",
+          "handle": "Scout",
+          "won": 6000000
+        },
+        {
+          "team": "NS",
+          "role": "bot",
+          "handle": "Taeyoon",
+          "won": 6000000
+        },
+        {
+          "team": "NS",
+          "role": "support",
+          "handle": "Lehends",
+          "won": 8000000
+        },
+        {
+          "team": "DK",
+          "role": "top",
+          "handle": "Siwoo",
+          "won": 14500000
+        },
+        {
+          "team": "DK",
+          "role": "jungle",
+          "handle": "Lucid",
+          "won": 16000000
+        },
+        {
+          "team": "DK",
+          "role": "mid",
+          "handle": "ShowMaker",
+          "won": 16500000
+        },
+        {
+          "team": "DK",
+          "role": "bot",
+          "handle": "Smash",
+          "won": 6000000
+        },
+        {
+          "team": "DK",
+          "role": "support",
+          "handle": "Career",
+          "won": 6000000
+        },
+        {
+          "team": "KRX",
+          "role": "coach",
+          "won": 6000000
+        },
+        {
+          "team": "DNS",
+          "role": "coach",
+          "won": 6000000
+        },
+        {
+          "team": "KRX",
+          "role": "top",
+          "handle": "Rich",
+          "won": 10000000
+        },
+        {
+          "team": "KRX",
+          "role": "jungle",
+          "handle": "Willer",
+          "won": 6000000
+        },
+        {
+          "team": "KRX",
+          "role": "mid",
+          "handle": "Ucal",
+          "won": 10000000
+        },
+        {
+          "team": "KRX",
+          "role": "bot",
+          "handle": "Jiwoo",
+          "won": 10500000
+        },
+        {
+          "team": "KRX",
+          "role": "support",
+          "handle": "Andil",
+          "won": 9500000
+        },
+        {
+          "team": "DNS",
+          "role": "top",
+          "handle": "DuDu",
+          "won": 6000000
+        },
+        {
+          "team": "DNS",
+          "role": "jungle",
+          "handle": "Pyosik",
+          "won": 6000000
+        },
+        {
+          "team": "DNS",
+          "role": "mid",
+          "handle": "Clozer",
+          "won": 8500000
+        },
+        {
+          "team": "DNS",
+          "role": "bot",
+          "handle": "deokdam",
+          "won": 9000000
+        },
+        {
+          "team": "DNS",
+          "role": "support",
+          "handle": "Peter",
+          "won": 8500000
+        },
+        {
+          "team": "GEN",
+          "role": "coach",
+          "won": 16500000
+        },
+        {
+          "team": "GEN",
+          "role": "top",
+          "handle": "Kiin",
+          "won": 21000000
+        },
+        {
+          "team": "GEN",
+          "role": "jungle",
+          "handle": "Canyon",
+          "won": 21500000
+        },
+        {
+          "team": "GEN",
+          "role": "mid",
+          "handle": "Chovy",
+          "won": 22000000
+        },
+        {
+          "team": "GEN",
+          "role": "bot",
+          "handle": "Ruler",
+          "won": 22500000
+        },
+        {
+          "team": "GEN",
+          "role": "support",
+          "handle": "Duro",
+          "won": 21000000
+        },
+        {
+          "team": "BFX",
+          "role": "coach",
+          "won": 10000000
+        },
+        {
+          "team": "BFX",
+          "role": "top",
+          "handle": "Clear",
+          "won": 11500000
+        },
+        {
+          "team": "BFX",
+          "role": "jungle",
+          "handle": "Raptor",
+          "won": 11000000
+        },
+        {
+          "team": "BFX",
+          "role": "mid",
+          "handle": "VicLa",
+          "won": 9000000
+        },
+        {
+          "team": "BFX",
+          "role": "bot",
+          "handle": "Diable",
+          "won": 13500000
+        },
+        {
+          "team": "BFX",
+          "role": "support",
+          "handle": "Kellin",
+          "won": 10500000
+        },
+        {
+          "team": "KRX",
+          "role": "bot",
+          "handle": "LazyFeel",
+          "won": 10000000
+        },
+        {
+          "team": "DNS",
+          "role": "support",
+          "handle": "Life",
+          "won": 6000000
+        },
+        {
+          "team": "BFX",
+          "role": "mid",
+          "handle": "Daystar",
+          "won": 6000000
+        },
+        {
+          "team": "DNS",
+          "role": "support",
+          "handle": "Quantum",
+          "won": 6000000
+        },
+        {
+          "team": "BRO",
+          "role": "mid",
+          "handle": "Roamer",
+          "won": 6000000
+        },
+        {
+          "team": "BFX",
+          "role": "bot",
+          "handle": "Slayer",
+          "won": 6000000
+        },
+        {
+          "team": "NS",
+          "role": "support",
+          "handle": "Pleata",
+          "won": 6000000
+        },
+        {
+          "team": "DNS",
+          "role": "jungle",
+          "handle": "DDoiV",
+          "won": 6000000
+        },
+        {
+          "team": "DNS",
+          "role": "bot",
+          "handle": "Enosh",
+          "won": 6000000
+        },
+        {
+          "team": "KT",
+          "role": "bot",
+          "handle": "FenRir",
+          "won": 6000000
+        },
+        {
+          "team": "HLE",
+          "role": "support",
+          "handle": "Bluffing",
+          "won": 6000000
+        },
+        {
+          "team": "DK",
+          "role": "jungle",
+          "handle": "Sharvel",
+          "won": 6000000
+        }
+      ]
+    },
+    {
+      "fromGameweek": 12,
+      "picks": [
+        {
+          "team": "KRX",
+          "role": "coach",
+          "won": 11500000
+        },
+        {
+          "team": "NS",
+          "role": "coach",
+          "won": 10000000
+        },
+        {
+          "team": "KRX",
+          "role": "top",
+          "handle": "Frog",
+          "won": 6000000
+        },
+        {
+          "team": "KRX",
+          "role": "jungle",
+          "handle": "Willer",
+          "won": 11000000
+        },
+        {
+          "team": "KRX",
+          "role": "mid",
+          "handle": "Ucal",
+          "won": 12000000
+        },
+        {
+          "team": "KRX",
+          "role": "bot",
+          "handle": "LazyFeel",
+          "won": 8500000
+        },
+        {
+          "team": "KRX",
+          "role": "support",
+          "handle": "Andil",
+          "won": 9000000
+        },
+        {
+          "team": "NS",
+          "role": "top",
+          "handle": "Kingen",
+          "won": 9000000
+        },
+        {
+          "team": "NS",
+          "role": "jungle",
+          "handle": "Sponge",
+          "won": 9500000
+        },
+        {
+          "team": "NS",
+          "role": "mid",
+          "handle": "Scout",
+          "won": 9500000
+        },
+        {
+          "team": "NS",
+          "role": "bot",
+          "handle": "Diable",
+          "won": 10500000
+        },
+        {
+          "team": "NS",
+          "role": "support",
+          "handle": "Lehends",
+          "won": 10000000
+        },
+        {
+          "team": "T1",
+          "role": "coach",
+          "won": 15000000
+        },
+        {
+          "team": "KT",
+          "role": "coach",
+          "won": 14500000
+        },
+        {
+          "team": "T1",
+          "role": "top",
+          "handle": "Doran",
+          "won": 17000000
+        },
+        {
+          "team": "T1",
+          "role": "jungle",
+          "handle": "Oner",
+          "won": 21000000
+        },
+        {
+          "team": "T1",
+          "role": "mid",
+          "handle": "Faker",
+          "won": 16500000
+        },
+        {
+          "team": "T1",
+          "role": "bot",
+          "handle": "Peyz",
+          "won": 22000000
+        },
+        {
+          "team": "T1",
+          "role": "support",
+          "handle": "Keria",
+          "won": 21000000
+        },
+        {
+          "team": "KT",
+          "role": "top",
+          "handle": "PerfecT",
+          "won": 15500000
+        },
+        {
+          "team": "KT",
+          "role": "jungle",
+          "handle": "Cuzz",
+          "won": 17000000
+        },
+        {
+          "team": "KT",
+          "role": "mid",
+          "handle": "Bdd",
+          "won": 17500000
+        },
+        {
+          "team": "KT",
+          "role": "bot",
+          "handle": "FenRir",
+          "won": 6000000
+        },
+        {
+          "team": "KT",
+          "role": "support",
+          "handle": "Effort",
+          "won": 17000000
+        },
+        {
+          "team": "BFX",
+          "role": "coach",
+          "won": 11000000
+        },
+        {
+          "team": "DNS",
+          "role": "coach",
+          "won": 6000000
+        },
+        {
+          "team": "BFX",
+          "role": "top",
+          "handle": "Clear",
+          "won": 10500000
+        },
+        {
+          "team": "BFX",
+          "role": "jungle",
+          "handle": "Raptor",
+          "won": 10500000
+        },
+        {
+          "team": "BFX",
+          "role": "mid",
+          "handle": "VicLa",
+          "won": 8500000
+        },
+        {
+          "team": "BFX",
+          "role": "bot",
+          "handle": "Taeyoon",
+          "won": 12000000
+        },
+        {
+          "team": "BFX",
+          "role": "support",
+          "handle": "Kellin",
+          "won": 12000000
+        },
+        {
+          "team": "DNS",
+          "role": "top",
+          "handle": "DuDu",
+          "won": 6000000
+        },
+        {
+          "team": "DNS",
+          "role": "jungle",
+          "handle": "Sharvel",
+          "won": 6000000
+        },
+        {
+          "team": "DNS",
+          "role": "mid",
+          "handle": "Clozer",
+          "won": 6000000
+        },
+        {
+          "team": "DNS",
+          "role": "bot",
+          "handle": "deokdam",
+          "won": 6000000
+        },
+        {
+          "team": "DNS",
+          "role": "support",
+          "handle": "Peter",
+          "won": 6500000
+        },
+        {
+          "team": "HLE",
+          "role": "coach",
+          "won": 16500000
+        },
+        {
+          "team": "DK",
+          "role": "coach",
+          "won": 14000000
+        },
+        {
+          "team": "HLE",
+          "role": "top",
+          "handle": "Zeus",
+          "won": 21000000
+        },
+        {
+          "team": "HLE",
+          "role": "jungle",
+          "handle": "Kanavi",
+          "won": 21000000
+        },
+        {
+          "team": "HLE",
+          "role": "mid",
+          "handle": "Zeka",
+          "won": 21000000
+        },
+        {
+          "team": "HLE",
+          "role": "bot",
+          "handle": "Gumayusi",
+          "won": 21000000
+        },
+        {
+          "team": "HLE",
+          "role": "support",
+          "handle": "Delight",
+          "won": 21000000
+        },
+        {
+          "team": "DK",
+          "role": "top",
+          "handle": "Siwoo",
+          "won": 14000000
+        },
+        {
+          "team": "DK",
+          "role": "jungle",
+          "handle": "Lucid",
+          "won": 16000000
+        },
+        {
+          "team": "DK",
+          "role": "mid",
+          "handle": "ShowMaker",
+          "won": 16000000
+        },
+        {
+          "team": "DK",
+          "role": "bot",
+          "handle": "Smash",
+          "won": 17500000
+        },
+        {
+          "team": "DK",
+          "role": "support",
+          "handle": "Career",
+          "won": 17500000
+        },
+        {
+          "team": "GEN",
+          "role": "coach",
+          "won": 17000000
+        },
+        {
+          "team": "GEN",
+          "role": "top",
+          "handle": "Kiin",
+          "won": 21000000
+        },
+        {
+          "team": "GEN",
+          "role": "jungle",
+          "handle": "Canyon",
+          "won": 21000000
+        },
+        {
+          "team": "GEN",
+          "role": "mid",
+          "handle": "Chovy",
+          "won": 21500000
+        },
+        {
+          "team": "GEN",
+          "role": "bot",
+          "handle": "Ruler",
+          "won": 22500000
+        },
+        {
+          "team": "GEN",
+          "role": "support",
+          "handle": "Duro",
+          "won": 21000000
+        },
+        {
+          "team": "BRO",
+          "role": "coach",
+          "won": 10500000
+        },
+        {
+          "team": "KRX",
+          "role": "bot",
+          "handle": "Aiming",
+          "won": 15500000
+        },
+        {
+          "team": "BRO",
+          "role": "top",
+          "handle": "Casting",
+          "won": 9500000
+        },
+        {
+          "team": "BRO",
+          "role": "jungle",
+          "handle": "GIDEON",
+          "won": 12000000
+        },
+        {
+          "team": "BRO",
+          "role": "mid",
+          "handle": "Roamer",
+          "won": 10000000
+        },
+        {
+          "team": "BRO",
+          "role": "bot",
+          "handle": "Teddy",
+          "won": 12500000
+        },
+        {
+          "team": "BRO",
+          "role": "support",
+          "handle": "Namgung",
+          "won": 10500000
+        },
+        {
+          "team": "T1",
+          "role": "jungle",
+          "handle": "Painter",
+          "won": 6000000
+        },
+        {
+          "team": "KT",
+          "role": "bot",
+          "handle": "Jiwoo",
+          "won": 11500000
+        },
+        {
+          "team": "HLE",
+          "role": "support",
+          "handle": "Bluffing",
+          "won": 6000000
+        },
+        {
+          "team": "KRX",
+          "role": "support",
+          "handle": "Minous",
+          "won": 6000000
+        }
+      ]
+    }
+  ],
+  "priceLines": [
+    {
+      "split": 1,
+      "line": {
+        "ownLow": 3.0833333333333335,
+        "ownHigh": 7.6818181818181825,
+        "teamLow": 0.1388888888888889,
+        "teamHigh": 0.8636363636363636,
+        "coachLow": 1.6944444444444444,
+        "coachHigh": 6.75,
+        "topBlend": 1
+      },
+      "teamShares": [
+        {
+          "team": "BFX",
+          "share": 0.4102564102564103
+        },
+        {
+          "team": "BRO",
+          "share": 0.3157894736842105
+        },
+        {
+          "team": "DK",
+          "share": 0.6086956521739131
+        },
+        {
+          "team": "DNS",
+          "share": 0.1388888888888889
+        },
+        {
+          "team": "GEN",
+          "share": 0.8636363636363636
+        },
+        {
+          "team": "HLE",
+          "share": 0.6666666666666666
+        },
+        {
+          "team": "KRX",
+          "share": 0.5
+        },
+        {
+          "team": "KT",
+          "share": 0.5
+        },
+        {
+          "team": "NS",
+          "share": 0.35555555555555557
+        },
+        {
+          "team": "T1",
+          "share": 0.6744186046511628
+        }
+      ]
+    },
+    {
+      "split": 2,
+      "line": {
+        "ownLow": 2.2609649122807016,
+        "ownHigh": 7,
+        "teamLow": 0.0763888888888889,
+        "teamHigh": 0.7982456140350876,
+        "coachLow": 0.3402777777777778,
+        "coachHigh": 6.375,
+        "topBlend": 0.9769515077674158
+      },
+      "teamShares": [
+        {
+          "team": "BFX",
+          "share": 0.35256410256410253
+        },
+        {
+          "team": "BRO",
+          "share": 0.3157894736842105
+        },
+        {
+          "team": "DK",
+          "share": 0.6021739130434782
+        },
+        {
+          "team": "DNS",
+          "share": 0.0763888888888889
+        },
+        {
+          "team": "GEN",
+          "share": 0.7784090909090909
+        },
+        {
+          "team": "HLE",
+          "share": 0.7982456140350876
+        },
+        {
+          "team": "KRX",
+          "share": 0.2777777777777778
+        },
+        {
+          "team": "KT",
+          "share": 0.6499999999999999
+        },
+        {
+          "team": "NS",
+          "share": 0.2972222222222222
+        },
+        {
+          "team": "T1",
+          "share": 0.7311046511627907
+        }
+      ]
+    }
+  ]
 }

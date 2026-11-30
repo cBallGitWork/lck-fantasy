@@ -10,6 +10,7 @@ import { liveRow, startWatching } from "./live";
 import { ELDER, FEED_ROLES, FINISHED, FRAME_GAP_MS, type FeedFrame, type FeedTeam, type LiveWindow } from "./liveWindow";
 import { gameByOeId, storedOeGame } from "./load";
 import { num, sides, type OeGame, type OePlayerGame, type OeTeamGame } from "./oraclesElixir";
+import { MS_PER_MINUTE, MS_PER_SECOND } from "../../shared/time";
 
 /** LoL's own: every player starts a game with 500 gold, so the first frame has gold and starts the clock. */
 const STARTING_GOLD = 500;
@@ -23,8 +24,6 @@ const STEPS = 10;
 const IN_GAME = "in_game";
 /** The feed names drakes by element; a replay knows only how many, so each is one name. */
 const DRAKE = "drake";
-const MS_PER_SECOND = 1000;
-const MS_PER_MINUTE = 60_000;
 
 const FEED_ROLE_OF = Object.fromEntries(Object.entries(FEED_ROLES).map(([feed, role]) => [role, feed]));
 

@@ -4,8 +4,8 @@
 // worked from their games (played.ts); everyone else's season is typed once here and spread over
 // his team's series, Week 3's pinned where a page draws it. Every name and number is an example.
 
-import { SEASON_DATA as season, SEASON_FILE } from "../region";
-import { sum } from "../parts/util/sum";
+import { SEASON_DATA as season, SEASON_FILE } from "../../shared/region";
+import { sum } from "../../shared/sum";
 import { WON_PER_M } from "../parts/text/money";
 import type { PersonRole } from "../rift";
 import { seriesPoints, type TeamCode } from "./competition";

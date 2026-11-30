@@ -3,7 +3,7 @@
 
 import { overallTier } from "../../convex/leagues/tiers";
 import { sum } from "../parts";
-import { TIER_CUTOFFS } from "../region";
+import { TIER_CUTOFFS } from "../../shared/region";
 import { MY_EARLIER_WEEKS, MY_WEEK3 } from "./squads";
 
 /** His season total at Points' moment: Weeks 1 and 2, and Week 3 so far. */

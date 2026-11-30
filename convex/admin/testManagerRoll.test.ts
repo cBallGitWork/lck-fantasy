@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { seeded } from "../../src/parts/util/seeded";
+import { seeded } from "../../shared/seeded";
 import testManagerData from "../../data/testManagers.json";
 import { LCK_2027 } from "../world/season";
 import { competitionsOf, rollFavouriteTeam, rollTestManager, testManagerCount, type TestManagerGroup } from "./testManagerRoll";

@@ -7,7 +7,8 @@ import { internal } from "../_generated/api";
 import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { adminPassword, requireAdmin } from "./access";
 import { ALERT_KINDS, type AlertKind, type NewAlert } from "./alertKinds";
-import { nextMidnight, now } from "./clock";
+import { nextMidnight } from "../../shared/zone";
+import { now } from "./clock";
 
 /** The email's subject: the message itself is its body. */
 export const ALERT_SUBJECT = "Flol admin alert";

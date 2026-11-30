@@ -2,7 +2,6 @@ import { convexTest } from "convex-test";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
-import { HOUR_MS } from "../world/world.fixture";
 import { lckOeId } from "../world/teams.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import schema from "../schema";
@@ -10,6 +9,7 @@ import { refusal } from "../refusal.setup";
 import { modules } from "../test.setup";
 import { ADMIN_PASSWORD_SETTING } from "./access";
 import { SIM_SETTING } from "./clock";
+import { MS_PER_HOUR } from "../../shared/time";
 
 const PASSWORD = "admin-password";
 const sim = api.admin.sim;
@@ -51,7 +51,7 @@ async function setUp({ startClock = true } = {}) {
         gameNumber,
         startedAt,
         patch: "27.1",
-        lengthSeconds: HOUR_MS / 1000,
+        lengthSeconds: MS_PER_HOUR / 1000,
         complete: true,
         winner: teams[0]!,
         blue: line(teams[0]!, true),

@@ -1,7 +1,7 @@
 // The roles and lineup slots, named once (spec/01; plate.md, Card view). Their names are words.ts's.
 
-import { sum } from "../parts/util/sum";
-import { SEASON_DATA } from "../region";
+import { sum } from "../../shared/sum";
+import { SEASON_DATA } from "../../shared/region";
 
 export type RoleKey = "top" | "jng" | "mid" | "bot" | "sup";
 export type SlotKey = RoleKey | "flex" | "coach";

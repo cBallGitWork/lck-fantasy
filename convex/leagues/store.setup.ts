@@ -6,9 +6,9 @@ import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
+import { MS_PER_HOUR } from "../../shared/time";
 
 export const store = internal.leagues.store;
-export const HOUR = 60 * 60 * 1000;
 
 /** The test world, typed by the schema, so a run reads its tables and indexes. */
 export type T = Awaited<ReturnType<typeof world>>["t"];
@@ -30,7 +30,7 @@ export async function world() {
 export async function passDeadlines(t: T, last: number): Promise<void> {
   await t.run(async (ctx) => {
     for (const gameweek of await ctx.db.query("gameweeks").collect()) {
-      await ctx.db.patch(gameweek._id, { deadline: Date.now() + (gameweek.number - last - 0.5) * HOUR });
+      await ctx.db.patch(gameweek._id, { deadline: Date.now() + (gameweek.number - last - 0.5) * MS_PER_HOUR });
     }
   });
 }
@@ -83,7 +83,7 @@ export const passFirstDeadline = (t: T, entry: Id<"entries">) =>
   t.run(async (ctx) => {
     const { season, firstGameweek } = (await ctx.db.get(entry))!;
     const gameweek = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", firstGameweek)).unique())!;
-    await ctx.db.patch(gameweek._id, { deadline: Date.now() - HOUR });
+    await ctx.db.patch(gameweek._id, { deadline: Date.now() - MS_PER_HOUR });
   });
 
 export const kinds = async (t: T, entry: Id<"entries">) =>

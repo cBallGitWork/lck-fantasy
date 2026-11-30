@@ -1,16 +1,7 @@
-// One way to show money: in m with the league's sign in front, as its data holds it, to one decimal,
-// as FPL does (`7.5m` after the sign; Craig, 16 Nov 2026).
-import { REGION } from "../../region";
-import { MINUS } from "./figures";
+// Money as every page writes it. An amount in won is written by shared/money.ts, which the server shares.
+import { formatWon, WON_PER_M } from "../../../shared/money";
 
-/** A price in m is millions of won (spec/02). */
-export const WON_PER_M = 1_000_000;
-
-/** An amount in won, written as every page writes money: the sign, then `18.5m`, a minus in front when below zero. */
-export function formatWon(won: number): string {
-  const amount = (Math.abs(won) / WON_PER_M).toFixed(1);
-  return `${won < 0 ? MINUS : ""}${REGION.currency}${amount}m`;
-}
+export { formatWon, WON_PER_M };
 
 /** A price held in m, written as every page writes money. */
 export const money = (priceM: number) => formatWon(priceM * WON_PER_M);

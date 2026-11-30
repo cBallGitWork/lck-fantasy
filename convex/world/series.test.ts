@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { BRION, DRX, OE_SERIES_GAMES as games } from "../feeds/fixtures/oe.fixture";
-import { HOUR_MS, SPEC_FINAL_AFTER_MS } from "./world.fixture";
+import { SPEC_FINAL_AFTER_MS } from "./world.fixture";
 import { groupSeries, seriesState } from "./series";
-
+import { MS_PER_HOUR } from "../../shared/time";
 
 describe("groupSeries", () => {
   test("three games of BRION v DRX are one series, DRX winning 2–1", () => {
@@ -16,12 +16,12 @@ describe("groupSeries", () => {
   });
 
   test("a game 1 opens a new series for the same pair", () => {
-    const later = games.map((g) => ({ ...g, gameId: `${g.gameId}-b`, startedAt: g.startedAt + 24 * HOUR_MS }));
+    const later = games.map((g) => ({ ...g, gameId: `${g.gameId}-b`, startedAt: g.startedAt + 24 * MS_PER_HOUR }));
     expect(groupSeries([...games, ...later]).series.map((s) => s.games.length)).toEqual([3, 3]);
   });
 
   test("a game with no game before it in its series is set aside, and the rest still load", () => {
-    const later = games.map((g) => ({ ...g, gameId: `${g.gameId}-b`, startedAt: g.startedAt + 24 * HOUR_MS }));
+    const later = games.map((g) => ({ ...g, gameId: `${g.gameId}-b`, startedAt: g.startedAt + 24 * MS_PER_HOUR }));
     const { series, unplaced } = groupSeries([...games.slice(1), ...later]);
     expect(unplaced.map((g) => g.gameId)).toEqual(["LOLTMNT03_183538", "LOLTMNT03_183544"]);
     expect(series.map((s) => s.games.length)).toEqual([3]);
@@ -30,8 +30,8 @@ describe("groupSeries", () => {
   test("a remade game 2 gives way to its replay: only the finished game counts, the remake is set aside (SC-620, spec/15)", () => {
     const [one, two, three] = games;
     const remake = { ...two!, gameId: "remake", lengthSeconds: 180, winnerId: BRION };
-    const replay = { ...two!, startedAt: two!.startedAt + HOUR_MS / 2 };
-    const later = { ...three!, startedAt: three!.startedAt + HOUR_MS / 2 };
+    const replay = { ...two!, startedAt: two!.startedAt + MS_PER_HOUR / 2 };
+    const later = { ...three!, startedAt: three!.startedAt + MS_PER_HOUR / 2 };
     const { series, unplaced } = groupSeries([one!, remake, replay, later]);
     expect(series.map((s) => s.games.map((g) => g.gameId))).toEqual([[one!.gameId, two!.gameId, three!.gameId]]);
     expect(series[0]!.score).toEqual([1, 2]);
@@ -47,6 +47,6 @@ describe("seriesState", () => {
   });
 
   test("provisional past 3 hours while the settled stats aren't in", () => {
-    expect(seriesState(ended, false, ended + 10 * HOUR_MS, SPEC_FINAL_AFTER_MS)).toBe("provisional");
+    expect(seriesState(ended, false, ended + 10 * MS_PER_HOUR, SPEC_FINAL_AFTER_MS)).toBe("provisional");
   });
 });

@@ -37,6 +37,7 @@ import { flexPlays, isBench, type RoleKey } from "../../rift";
 import { PICK_TEAM_DATA } from "../pick-team/fixtures";
 import { starAndFlop, type WeekPlayer } from "./starFlop";
 import type { Doubt, HomeData, HomeFollowing, HomeIdleData, HomeLiveData, HomeShared, InSeries, ManagersWeek, Named, PlayedBuff, WeekPick } from "./types";
+import { MS_PER_WEEK } from "../../../shared/time";
 
 /** The pictures' zone: London, UTC in January to March. */
 const ZONE = "Europe/London";
@@ -52,12 +53,10 @@ const matchup = (s: Series) => `${s.home} v ${s.away}`;
 /** The idle pictures' own moment, by design not Points' or Pick Team's: Tuesday evening, 9h 45m before Week 4's deadline. */
 const IDLE_AT = "2027-01-19T22:00:00Z";
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-
 /** The three deadlines after Week 4's, a week apart, made up: the season's data holds Weeks 1 to 4. */
 const NEXT_DEADLINES = [5, 6, 7].map((week) => ({
   week,
-  local: momentIn(Date.parse(WEEK4_DEADLINE.at) + (week - 4) * WEEK_MS, ZONE, { date: true }),
+  local: momentIn(Date.parse(WEEK4_DEADLINE.at) + (week - 4) * MS_PER_WEEK, ZONE, { date: true }),
 }));
 
 /** Each Week 4 starter who may not play: the admin's flag on him, as Pick Team shows it. Never the bench. */

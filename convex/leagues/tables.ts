@@ -1,6 +1,6 @@
 // League tables (spec/08-leagues.md, Tables; Legend and Rise). Every league ranks on total points
 // over a run of gameweeks: the season, or one split, from the league's start.
-import { sum } from "../../src/parts/util/sum";
+import { sum } from "../../shared/sum";
 
 interface EntryGameweek {
   gameweek: number;

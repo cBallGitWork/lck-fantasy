@@ -1,7 +1,7 @@
 // The region hub's words, named once. Every word a player reads on this screen lives here; its
 // name is the region's (#374), and a stage not yet started says when it starts (spec/12, LCK hub).
 
-import { REGION } from "../../region";
+import { REGION } from "../../../shared/region";
 
 export const WORDS = {
   /** The hub's name, as its tabs and a link to it say: `LCK hub`. */

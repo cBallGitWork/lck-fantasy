@@ -1,5 +1,5 @@
 // A series' points from its games' (spec/05-scoring.md, How it works; The coach).
-import { sum } from "../../src/parts/util/sum";
+import { sum } from "../../shared/sum";
 
 export interface SeriesRules {
   /** How many of a series' games score: the best 2 (spec/05). */

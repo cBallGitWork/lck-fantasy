@@ -1,6 +1,6 @@
 // Every screen's path, in one home: the router, the top bar and every link read it.
 
-import { REGION } from "./region";
+import { REGION } from "../shared/region";
 
 export const PATHS = {
   home: "/",

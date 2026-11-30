@@ -1,7 +1,7 @@
 // Prices: first prices from the formula, and each week's move at the deadline (spec/02, First prices,
 // The formula and Price moves). Pure: past points and the settings in, prices out. Every amount is
 // whole won and every number Craig may tune is a setting, data per competition.
-import { sum } from "../../src/parts/util/sum";
+import { sum } from "../../shared/sum";
 import type { Role } from "./squad";
 
 /** spec/02's formula and moves, each a setting. Amounts in won, shares 0 to 1. */

@@ -2,7 +2,7 @@
 // League and Home's feed show the same three, and Following and the Pub League five more. Names and
 // teams are examples.
 
-import { sum } from "../parts/util/sum";
+import { sum } from "../../shared/sum";
 import type { SquadSlot } from "../rift";
 import { captained, HIT_POINTS, MANAGER } from "./competition";
 import { weekPointsOf } from "./players";

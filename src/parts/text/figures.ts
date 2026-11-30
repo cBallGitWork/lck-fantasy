@@ -1,12 +1,10 @@
-// How every page writes its figures, once each: counts, places, signed points and scores.
+// How every page writes its figures, once each: counts, places, signed points and scores. The minus
+// sign and a count are shared/figures.ts's, which the server shares.
+import { count, MINUS } from "../../../shared/figures";
 
-/** The minus sign figures use, never a hyphen: `−4`. */
-export const MINUS = "−";
+export { count, MINUS };
 
 const EN_DASH = "–";
-
-/** A count or rank with thousands marked: `48,211`. */
-export const count = (n: number) => n.toLocaleString("en-GB");
 
 /** A count and its noun, one or many: `1 manager`, `12 managers`. */
 export const plural = (n: number, noun: string) => `${count(n)} ${noun}${n === 1 ? "" : "s"}`;

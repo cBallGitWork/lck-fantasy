@@ -1,7 +1,7 @@
 // The made-up Split 1's teams and values, and the sample manager, as the approved pictures share
 // them. Every name and number is an example.
 
-import { REGION, SEASON_DATA as season } from "../region";
+import { REGION, SEASON_DATA as season } from "../../shared/region";
 
 export const TEAMS = {
   T1: "T1",

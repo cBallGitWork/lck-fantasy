@@ -1,4 +1,4 @@
-import { WON_PER_M } from "../../src/parts/text/money";
+import { WON_PER_M } from "../../shared/money";
 import { describe, expect, test } from "vitest";
 import { bankAfterTransfers, budgetProblems } from "./budget";
 import { byPick, chovy, coach, faker, ktCoach, player, validSquad } from "./squads.fixture";

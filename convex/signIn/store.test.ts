@@ -1,8 +1,7 @@
 import { convexTest } from "convex-test";
 import { describe, expect, test, vi } from "vitest";
-import { WON_PER_M } from "../../src/parts/text/money";
+import { WON_PER_M } from "../../shared/money";
 import { internal } from "../_generated/api";
-import { HOUR_MS } from "../world/world.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import { lckOeId } from "../world/teams.fixture";
 
@@ -13,21 +12,21 @@ import { refusal } from "../refusal.setup";
 import { modules } from "../test.setup";
 import { INVITE_CAP } from "./invites";
 import type { SaveRefusal } from "./store";
+import { MS_PER_DAY } from "../../shared/time";
 
 const store = internal.signIn.store;
 const LCK = { competition: "LCK", year: 2027 };
 const ACCOUNT = "google|craig";
 
 const at = (ms: number) => new Date(ms).toISOString();
-const DAY = 24 * HOUR_MS;
 const player = (id: string, teamId: string, role: Pick["role"]): Pick => ({ id, teamId, role });
 
 /** data/lck's 2027 season, with gameweek 1's deadline gone and 2 and 3 to come, and `later` prices
  *  from gameweek 2. */
-function season(later: SeasonFile["prices"][number]["picks"] = [], deadlinesFrom = Date.now() - DAY): SeasonFile {
+function season(later: SeasonFile["prices"][number]["picks"] = [], deadlinesFrom = Date.now() - MS_PER_DAY): SeasonFile {
   return {
     ...LCK_2027,
-    gameweeks: [1, 2, 3].map((number) => ({ number, split: 1, deadline: at(deadlinesFrom + (number - 1) * 7 * DAY), state: "toCome" as const })),
+    gameweeks: [1, 2, 3].map((number) => ({ number, split: 1, deadline: at(deadlinesFrom + (number - 1) * 7 * MS_PER_DAY), state: "toCome" as const })),
     prices: [LCK_2027.prices[0]!, ...(later.length > 0 ? [{ fromGameweek: 2, picks: later }] : [])],
   };
 }
@@ -135,7 +134,7 @@ describe("Save team makes the entry (spec/09, Signing up)", () => {
   });
 
   test("after the last deadline there is no gameweek left to join", async () => {
-    const { save } = await world(season([], Date.now() - 30 * DAY));
+    const { save } = await world(season([], Date.now() - 30 * MS_PER_DAY));
     expect(await refusal<SaveRefusal>(save())).toEqual({ rule: "seasonOver" });
   });
 });

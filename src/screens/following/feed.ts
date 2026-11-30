@@ -1,8 +1,8 @@
 // What the Following page shows, as plain data and plain functions, so each control is tested
 // without a browser. The backend feeds `FollowingData` later (#89, #90); the page takes it as props.
 import type { BuffName, TeamCode } from "../../fixtures/week3";
-import { type CheerKind, type Score, signed } from "../../parts";
-import { captainSum, ptsSoFar, transferCount, weekHead, WORDS } from "./words";
+import { type CheerKind, DOT, type Score, signed, weekName } from "../../parts";
+import { captainSum, ptsSoFar, transferCount, WORDS } from "./words";
 
 export interface Manager {
   id: string;
@@ -17,6 +17,7 @@ export interface When {
 /** A player's points in a series; `captain` when he took the multiplier, with his points before it. */
 export interface SeriesPlayer {
   name: string;
+  team: TeamCode;
   points: number;
   captain?: { before?: number };
 }
@@ -75,7 +76,7 @@ export interface CheerLine {
 }
 
 /** What a picker needs of a manager you can cheer or jeer: the week so far and the lines that fit it. */
-export interface CheerReceiver {
+interface CheerReceiver {
   pointsSoFar: number;
   lines: CheerLine[];
 }
@@ -110,15 +111,11 @@ export function movesSummary(item: DeadlineItem): string {
   return [item.buff, transfers, item.hit ? signed(-item.hit) : undefined].filter(Boolean).join(", ");
 }
 
-/** `Kiin 5 · ucal 2 (Captain) · Faker 18 (12 × 1.5)`. */
-export function playersLine(players: SeriesPlayer[], multiplier: number): string {
-  return players
-    .map((p) => {
-      if (!p.captain) return `${p.name} ${p.points}`;
-      const note = p.captain.before === undefined ? WORDS.captain : captainSum(p.captain.before, multiplier);
-      return `${p.name} ${p.points} (${note})`;
-    })
-    .join(" · ");
+/** A player's points after his team and name in the series line: `5`, `2 (Captain)`, `18 (12 × 1.5)`. */
+export function playerPoints(p: SeriesPlayer, multiplier: number): string {
+  if (!p.captain) return `${p.points}`;
+  const note = p.captain.before === undefined ? WORDS.captain : captainSum(p.captain.before, multiplier);
+  return `${p.points} (${note})`;
 }
 
 /** `Minji` of Minji Park, as a sheet speaks to or of a manager. */
@@ -131,7 +128,7 @@ export function receiverLine(data: FollowingData, manager: Manager): string {
     ?.items.find((i): i is DeadlineItem => i.kind === "deadline" && i.manager.id === manager.id);
   const points = data.receivers[manager.id]?.pointsSoFar;
   const soFar = [points !== undefined && ptsSoFar(points), moves && movesSummary(moves)].filter(Boolean).join(", ");
-  return [manager.team, weekHead(data.week), soFar].join(" · ");
+  return [manager.team, weekName(data.week), soFar].join(DOT);
 }
 
 // The page's controls, each a step from one FollowingData to the next.

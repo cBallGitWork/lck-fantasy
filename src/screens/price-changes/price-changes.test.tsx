@@ -4,7 +4,7 @@ import { STATS_PLAYERS } from "../../fixtures/week3";
 import { RIOT_NOTICE } from "../../parts";
 import { PATHS, SCREEN_NAME } from "../../paths";
 import { expectInOrder, html, htmlAt, text } from "../../testing/render";
-import { stepWeek, weekOf } from ".";
+import { weekNav, weekOf } from ".";
 import { WEEK3_PRICES, WEEK4_PRICES, type PriceMove } from "./fixtures";
 import { biggestFirst, cardOf, PriceChangesPage } from "./PriceChangesPage";
 import { WORDS } from "./words";
@@ -19,16 +19,20 @@ describe("Week 4 prices", () => {
     expectInOrder(out, ["Price changes", "가격 변동", "‹", "Week 4 prices", "›", "Changed Wed 13 Jan 7:45am", "Rises", "Falls"]);
   });
 
-  test("lists each move: name, team and role, was, now, owned", () => {
+  test("lists each move: team, name and role, was, now, owned", () => {
     const rises = out.slice(out.indexOf("Rises"), out.indexOf("Falls"));
     const falls = out.slice(out.indexOf("Falls"), out.indexOf(`${SCREEN_NAME.help}${SCREEN_NAME.privacy}${SCREEN_NAME.terms}${RIOT_NOTICE}`));
-    expect(rises).toContain("PlayerWasNowOwnedFakerT1 · Mid₩18.0m₩18.5m46%ChovyGEN · Mid₩17.0m₩17.5m41%");
-    expect(rises.endsWith("HypeKRX · Bot₩5.0m₩5.5m1%")).toBe(true);
-    expect(falls).toContain("PlayerWasNowOwnedGumayusiHLE · Bot₩16.0m₩15.5m26%");
-    expect(falls.endsWith("EdgarBRO · Coach₩5.0m₩4.5m1%")).toBe(true);
+    expect(rises).toContain("PlayerWasNowOwnedT1 FakerMid₩18.0m₩18.5m46%GEN ChovyMid₩17.0m₩17.5m41%");
+    expect(rises.endsWith("KRX HypeBot₩5.0m₩5.5m1%")).toBe(true);
+    expect(falls).toContain("PlayerWasNowOwnedHLE GumayusiBot₩16.0m₩15.5m26%");
+    expect(falls.endsWith("BRO EdgarCoach₩5.0m₩4.5m1%")).toBe(true);
     expectInOrder(rises, ["Faker", "Chovy", "Peyz", "Siwoo", "BuLLDoG", "Lucid", "Kingen", "Ssong", "Hype"]);
     // Every move is ₩0.5m, so the most owned leads: Doran (18%) before ShowMaker (9%) and Aiming (8%).
     expectInOrder(falls, ["Gumayusi", "Doran", "ShowMaker", "Aiming", "DuDu", "Clear", "DanDy", "Edgar"]);
+  });
+
+  test("a row draws its team's bar, then the code, then the name (plate.md, A team's colour)", () => {
+    expect(html(<PriceChangesPage week={WEEK4_PRICES} />)).toMatch(/<i class="team-bar"[^>]*><\/i>T1 <a[^>]*>Faker<\/a>/);
   });
 
   test("marks no row with an arrow (the list says rise or fall), and your own players with the dot", () => {
@@ -90,10 +94,10 @@ describe("controls", () => {
   });
 
   test("stepping goes to the week's address and stops at the first and the latest week", () => {
-    expect(stepWeek(4, -1)).toEqual(WEEK3);
-    expect(stepWeek(3, 1)).toEqual(WEEK4);
-    expect(stepWeek(4, 1)).toBeUndefined();
-    expect(stepWeek(3, -1)).toBeUndefined();
+    expect(weekNav(4).prev).toEqual(WEEK3);
+    expect(weekNav(3).next).toEqual(WEEK4);
+    expect(weekNav(4).next).toBeUndefined();
+    expect(weekNav(3).prev).toBeUndefined();
   });
 
   test("How prices move › shows only once it has somewhere to go", () => {

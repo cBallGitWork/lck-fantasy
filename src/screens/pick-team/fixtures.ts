@@ -3,7 +3,7 @@
 // form, owned %, season points and each series' points are Stats' (src/fixtures/players.ts).
 
 import { rankAmong, seriesPlayedBy } from "../../fixtures/players";
-import { BUFF_DOES, COMPETITION, MANAGER, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, type BuffName, type PickTeamPick, type Series, type TeamCode } from "../../fixtures/week3";
+import { BUFF_DOES, COMPETITION, SIGNED_IN, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, type BuffName, type PickTeamPick, type Series, type TeamCode } from "../../fixtures/week3";
 import type { Mark, PersonRole, SquadSlot } from "../../rift";
 import type { PickBuff, PickState, PickTeam } from "./model";
 
@@ -94,7 +94,7 @@ const player = (p: PickTeamPick): PickPlayer => {
 };
 
 export const PICK_TEAM_DATA: PickTeamData = {
-  account: MANAGER.team,
+  account: SIGNED_IN,
   week: `${COMPETITION} Week 4`,
   players: Object.fromEntries(PICK_TEAM_SQUAD.map((p) => [playerId(p.name), player(p)])),
   series: WEEK4_SERIES,

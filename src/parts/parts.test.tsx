@@ -1,11 +1,8 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { MANAGER, TEAMS, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE } from "../fixtures/week3";
+import { MANAGER, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE } from "../fixtures/week3";
 import { html, text } from "../testing/render";
 import {
-  Crest,
-  TeamBar,
-  Kit,
   Deadline,
   Empty,
   ErrorState,
@@ -24,7 +21,6 @@ import {
   SeriesList,
   SideSection,
   SponsorNote,
-  Table,
   TabPanel,
   Tabs,
   Tag,
@@ -35,9 +31,9 @@ import {
 } from ".";
 
 describe("top bar", () => {
-  test("names Flol, the eight items in order, the sponsor and the account", () => {
+  test("names Flol, the eight items in order, the sponsor and the account; the hub's link reads Schedule (spec/12, LCK hub)", () => {
     const out = text(<TopBar active="points" account={MANAGER.team} />);
-    expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsLCKLivepresented by SponsorBaron Steal FC ▾");
+    expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsScheduleLivepresented by SponsorBaron Steal FC ▾");
   });
 
   test("marks the active item", () => {
@@ -46,8 +42,8 @@ describe("top bar", () => {
     expect(out).toContain('href="/leagues"');
   });
 
-  test("a visitor's bar: Stats and LCK, then Log in (front door picture)", () => {
-    expect(text(<TopBar account={null} />)).toBe("FlolStatsLCKpresented by SponsorLog in ›");
+  test("a visitor's bar: Stats and Schedule, then Log in (front door picture; spec/16)", () => {
+    expect(text(<TopBar account={null} />)).toBe("FlolStatsSchedulepresented by SponsorLog in ›");
   });
 
   test("opens the account menu when it has items", () => {
@@ -128,63 +124,6 @@ test("your player is a dot named for screen readers", () => {
   expect(html(<MeDot />)).toContain('aria-label="Your player"');
 });
 
-test("a table right-aligns figures and truncates a long name with its full text", () => {
-  const rows = [
-    { name: "Chovy Was Right There", total: 1187 },
-    { name: "Baron Steal FC", total: 1198 },
-  ];
-  const out = html(
-    <Table
-      rows={rows}
-      rowKey={(r) => r.name}
-      selected={(r) => r.name === MANAGER.team}
-      stickyHead
-      columns={[
-        { key: "name", head: "Team", cell: (r) => r.name, fullText: (r) => r.name },
-        { key: "total", head: "Total", cell: (r) => r.total, figure: true, width: "goCol", sorted: true, group: true },
-      ]}
-    />,
-  );
-  expect(out).toContain('title="Chovy Was Right There"');
-  expect(out).toContain('class="table__figure num table__group">1187');
-  expect(out).toContain("table__row--selected");
-  expect(out).toContain("table--sticky-head");
-  expect(out).toContain('aria-sort="descending"');
-  expect(out).toContain("width:var(--m-go-col)");
-});
-
-test("a row that opens something ends with a named ›", () => {
-  const rows = [{ id: "minji", name: "Chovy Was Right There" }];
-  const columns = [{ key: "name", head: "Team", cell: (r: (typeof rows)[number]) => r.name }];
-  const linked = html(
-    <Table rows={rows} rowKey={(r) => r.id} columns={columns} open={{ name: (r) => r.name, go: (r) => ({ to: "/manager/$managerId", params: { managerId: r.id } }) }} />,
-  );
-  expect(linked).toMatch(/<a[^>]*href="\/manager\/minji"[^>]*aria-label="Open Chovy Was Right There"|<a[^>]*aria-label="Open Chovy Was Right There"[^>]*href="\/manager\/minji"/);
-  const keyed = html(<Table rows={rows} rowKey={(r) => r.id} columns={columns} open={{ name: (r) => r.name, onOpen: () => {} }} />);
-  expect(keyed).toContain('<button type="button" aria-label="Open Chovy Was Right There">›</button>');
-});
-
-test("a table draws a sub-row above a row: a group's head with its aside, or a ⋯ gap", () => {
-  const rows = [
-    { slot: "Top", group: "Week 3" },
-    { slot: "Bot", group: "" },
-    { slot: "Mid", group: "gap" },
-  ];
-  const out = html(
-    <Table
-      rows={rows}
-      rowKey={(r) => r.slot}
-      columns={[{ key: "slot", head: "Slot", cell: (r) => r.slot }]}
-      subAbove={(r) => (r.group === "gap" ? "gap" : r.group ? { head: <b>{r.group}</b>, aside: "1 free" } : undefined)}
-      open={{ name: (r) => r.slot, onOpen: () => {} }}
-    />,
-  );
-  expect(out).toContain('<tr class="table__sub"><td colSpan="2"><b>Week 3</b><span class="table__sub-aside">1 free</span></td></tr><tr><td>Top</td>');
-  expect(out).toContain('<td>Bot</td>');
-  expect(out).toContain('<tr class="table__gap"><td colSpan="2">⋯</td></tr><tr><td>Mid</td>');
-  expect(out.match(/table__sub"/g)).toHaveLength(1);
-});
-
 test("a side section has its title and note", () => {
   expect(text(<SideSection title="Following" note="3 of 50">x</SideSection>)).toBe("Following3 of 50x");
 });
@@ -251,29 +190,6 @@ test("a placeholder is one word; the sponsor note is the spec's line", () => {
   expect(text(<Placeholder word="Sponsor" />)).toBe("Sponsor");
   expect(html(<Placeholder word="Photo" width="cardPhoto" />)).toContain("width:var(--m-card-photo)");
   expect(text(<SponsorNote />)).toBe("All sponsors are made up.");
-});
-
-test("every LCK team has its crest; a team without one shows its code in a dashed box", () => {
-  for (const team of Object.keys(TEAMS)) {
-    expect(html(<Crest team={team} />)).toMatch(new RegExp(`<img[^>]+src="[^"]+"[^>]+alt="${team} crest"`));
-  }
-  expect(html(<Crest team="T1" size="cardHead" />)).toContain("width:var(--m-card-head)");
-  expect(text(<Crest team="XYZ" />)).toBe("XYZ");
-});
-
-test("a team's bar is its kit's first colour that shows on the ground, unseen by a screen reader; no bar for a team with no kit", () => {
-  expect(html(<TeamBar team="T1" />)).toBe('<i class="team-bar" style="background:#E2012D" aria-hidden="true"></i>');
-  // GEN's body is black and KRX's navy: each takes its kit's next colour.
-  expect(html(<TeamBar team="GEN" />)).toContain("background:#AA8A00");
-  expect(html(<TeamBar team="KRX" />)).toContain("background:#E4007F");
-  expect(html(<TeamBar team="XYZ" />)).toBe("");
-});
-
-test("a kit is its team's drawn shirt at a measure, unseen by a screen reader; nothing for a team with no kit", () => {
-  const kit = html(<Kit team="T1" size="roleIcon" />);
-  expect(kit).toMatch(/<img class="kit" src="[^"]*T1[^"]*\.svg" alt=""/);
-  expect(kit).toContain("width:var(--m-role-icon);height:var(--m-role-icon)");
-  expect(html(<Kit team="XYZ" size="roleIcon" />)).toBe("");
 });
 
 test("the series list shows scores with their state, and times for the next", () => {

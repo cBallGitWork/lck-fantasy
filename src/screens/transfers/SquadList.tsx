@@ -1,10 +1,10 @@
 import { Fragment } from "react";
-import { cx, formatWon, oneDecimal, TeamBar } from "../../parts";
+import { cx, formatWon, oneDecimal, Panel, TeamCode, weekName } from "../../parts";
 import { ROLE_NAME, Shirt, type PersonRole } from "../../rift";
 import { firstClick } from "./firstClick";
 import type { SlotHolder } from "./lineup";
 import { weekAgainst, type Fixture } from "./plan";
-import { keyFor, weekHead, WORDS } from "./words";
+import { keyFor, WORDS } from "./words";
 import "./SquadList.css";
 
 /**
@@ -33,68 +33,67 @@ export function SquadList({
   onTap: (holder: SlotHolder) => void;
 }) {
   return (
-    <div className="transfers__squad-panel">
-    <table className="transfers__squad transfers__table">
-      {groups.map(({ role, holders }, i) => (
-        <Fragment key={role}>
-          <thead>
-            <tr className="transfers__role">
-              <th scope="colgroup">{ROLE_NAME[role]}</th>
-              {i === 0 ? (
-                <>
-                  <th />
-                  <th className="transfers__num">{weekHead(lastWeek)}</th>
-                  <th className="transfers__num">{WORDS.price}</th>
-                  <th className="transfers__num">{WORDS.form}</th>
-                  <th className="transfers__num">{WORDS.total}</th>
-                  <th>{WORDS.next}</th>
-                  <th aria-label={WORDS.sell} />
-                </>
-              ) : (
-                <th colSpan={7} />
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {holders.map((holder) => {
-              const p = holder.player;
-              return (
-                <tr
-                  key={holder.slot}
-                  className={cx(holder.empty && "transfers__row--sold", isNew(holder) && "transfers__row--new", shown === p.id && "transfers__row--shown")}
-                >
-                  <td className="transfers__who">
-                    <Shirt team={p.team} small />
-                    <button type="button" className="key-bare" aria-pressed={shown === p.id} onClick={() => onShow(holder)}>
-                      <b>{p.name}</b>
-                    </button>
-                  </td>
-                  <td className="transfers__team quiet">
-                    <TeamBar team={p.team} wide />
-                    {p.team}
-                  </td>
-                  <td className="transfers__num num">{p.weekPoints}</td>
-                  <td className="transfers__num num">{formatWon(p.priceWon)}</td>
-                  <td className="transfers__num num">{oneDecimal(p.form)}</td>
-                  <td className="transfers__num num">{p.points}</td>
-                  <td>{weekAgainst(fixtures, p.team)}</td>
-                  <td className="transfers__act">
-                    <button
-                      type="button"
-                      className={holder.empty ? "transfers__back-key" : "transfers__sell"}
-                      aria-label={keyFor(holder.empty ? WORDS.restore : WORDS.sell, p.name)}
-                      onClick={firstClick(() => onTap(holder))}
-                    >
-                      {holder.empty ? "↺" : "×"}
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </Fragment>
-      ))}
-    </table>
-    </div>
+    <Panel flush className="transfers__squad-panel">
+      <table className="panel__rows transfers__squad transfers__table">
+        {groups.map(({ role, holders }, i) => (
+          <Fragment key={role}>
+            <thead>
+              <tr className="transfers__role">
+                <th scope="colgroup">{ROLE_NAME[role]}</th>
+                {i === 0 ? (
+                  <>
+                    <th />
+                    <th className="transfers__num">{weekName(lastWeek)}</th>
+                    <th className="transfers__num">{WORDS.price}</th>
+                    <th className="transfers__num">{WORDS.form}</th>
+                    <th className="transfers__num">{WORDS.total}</th>
+                    <th>{WORDS.next}</th>
+                    <th aria-label={WORDS.sell} />
+                  </>
+                ) : (
+                  <th colSpan={7} />
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {holders.map((holder) => {
+                const p = holder.player;
+                return (
+                  <tr
+                    key={holder.slot}
+                    className={cx(holder.empty && "transfers__row--sold", isNew(holder) && "transfers__row--new", shown === p.id && "transfers__row--shown")}
+                  >
+                    <td className="transfers__who">
+                      <Shirt team={p.team} small />
+                      <button type="button" className="key-bare" aria-pressed={shown === p.id} onClick={() => onShow(holder)}>
+                        <b>{p.name}</b>
+                      </button>
+                    </td>
+                    <td className="transfers__team quiet">
+                      <TeamCode team={p.team} wide />
+                    </td>
+                    <td className="transfers__num num">{p.weekPoints}</td>
+                    <td className="transfers__num num">{formatWon(p.priceWon)}</td>
+                    <td className="transfers__num num">{oneDecimal(p.form)}</td>
+                    <td className="transfers__num num">{p.points}</td>
+                    <td>{weekAgainst(fixtures, p.team)}</td>
+                    <td className="transfers__act">
+                      <button
+                        type="button"
+                        className={holder.empty ? "transfers__back-key" : "transfers__sell"}
+                        aria-label={keyFor(holder.empty ? WORDS.restore : WORDS.sell, p.name)}
+                        onClick={firstClick(() => onTap(holder))}
+                      >
+                        {holder.empty ? "↺" : "×"}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </Fragment>
+        ))}
+      </table>
+    </Panel>
   );
 }

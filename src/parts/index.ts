@@ -7,6 +7,7 @@ export { Crest } from "./display/Crest";
 export { Flag } from "./display/Flag";
 export { WarnMark } from "./display/WarnMark";
 export { TeamBar } from "./display/TeamBar";
+export { TeamCode } from "./display/TeamCode";
 export { Kit, kitUrl } from "./display/Kit";
 export { Columns } from "./frame/Columns";
 export { cx } from "./util/cx";
@@ -65,6 +66,7 @@ export { SeriesPanel } from "./display/SeriesPanel";
 export { beyondStrip, SeriesStrip, type StripNext, type StripPast } from "./display/SeriesStrip";
 export { CHEER_KINDS, Led, TruckHire } from "./display/Led";
 export { SideSection } from "./frame/SideSection";
+export { SideSponsor } from "./frame/SideSponsor";
 export { SponsorNote } from "./frame/SponsorNote";
 export { Empty, ErrorState, Loading } from "./display/States";
 export { Table, type Column } from "./display/Table";
@@ -79,6 +81,7 @@ export { TopBar } from "./frame/TopBar";
 export { ViewToggle } from "./controls/ViewToggle";
 export { WeekArrow, WeekStep } from "./controls/WeekArrow";
 export {
+  against,
   BACK,
   captainHint,
   CHEER_KEY,
@@ -88,6 +91,9 @@ export {
   type CheerKind,
   CLOSE,
   DIVISION_NUMERAL,
+  DOT,
+  faceOff,
+  HEADS,
   HINTS,
   LOG_IN,
   PHOTO_CREDIT,
@@ -98,5 +104,8 @@ export {
   tierHangul,
   tierName,
   TRUCK_HIRE,
+  VERSUS,
+  weekLine,
+  weekName,
   YOUR_TIME,
 } from "./words";

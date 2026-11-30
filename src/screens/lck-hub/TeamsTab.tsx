@@ -1,5 +1,5 @@
 import type { TeamCode } from "../../fixtures/week3";
-import { cx, formatWon, GoLink, NONE, SectionHead, ViewToggle } from "../../parts";
+import { cx, formatWon, GoLink, NONE, SectionHead, Table, ViewToggle } from "../../parts";
 import { cardGo } from "../../paths";
 import { RoleIcon, ROLE_NAME } from "../../rift";
 import type { Roster, TeamRosters } from "./types";
@@ -9,29 +9,37 @@ function RosterTable({ roster }: { roster: Roster }) {
   return (
     <section>
       <SectionHead className="lck-hub__title" note={roster.league}>{roster.name}</SectionHead>
-      <table className="lck-hub__roster" aria-label={roster.name}>
-        <tbody>
-          {roster.members.map((m) => (
-            <tr key={m.id} className={cx(m.role === "coach" && "lck-hub__roster-coach")}>
-              <td className="lck-hub__role quiet">
+      <Table
+        own="lck-hub__roster"
+        label={roster.name}
+        rows={roster.members}
+        rowKey={(m) => m.id}
+        rowClass={(m) => cx(m.role === "coach" && "lck-hub__roster-coach", m.priceWon === undefined && "lck-hub__roster-unpriced")}
+        columns={[
+          {
+            key: "role",
+            className: "lck-hub__role quiet",
+            cell: (m) => (
+              <>
                 <RoleIcon role={m.role} className="lck-hub__role-icon" />
                 {ROLE_NAME[m.role]}
-              </td>
-              <td>
-                <GoLink className="lck-hub__person" go={cardGo(m.id, m.role === "coach")}>
-                  <b className="hover-line">{m.name}</b>{" "}
-                  <small className="lck-hub__hangul quiet" lang="ko">
-                    {m.hangul}
-                  </small>
-                </GoLink>
-              </td>
-              <td className={cx("lck-hub__price", "num", m.priceWon === undefined && "lck-hub__price--none")}>
-                {m.priceWon === undefined ? NONE : formatWon(m.priceWon)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+              </>
+            ),
+          },
+          {
+            key: "name",
+            cell: (m) => (
+              <GoLink className="lck-hub__person" go={cardGo(m.id, m.role === "coach")}>
+                <b className="hover-line">{m.name}</b>{" "}
+                <small className="lck-hub__hangul quiet" lang="ko">
+                  {m.hangul}
+                </small>
+              </GoLink>
+            ),
+          },
+          { key: "price", figure: true, className: "lck-hub__price", cell: (m) => (m.priceWon === undefined ? NONE : formatWon(m.priceWon)) },
+        ]}
+      />
     </section>
   );
 }

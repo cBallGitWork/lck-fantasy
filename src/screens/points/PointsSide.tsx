@@ -1,8 +1,7 @@
-import { Fragment } from "react";
-import { FactMark, Hint, HINTS, LinkGo, Panel, pct, RankMove, RowPlayer, TierCrest, tierName, type FactKind } from "../../parts";
+import { DOT, FactMark, Hint, HINTS, LinkGo, Panel, pct, RankMove, RowPlayer, Table, TierCrest, tierName, type FactKind } from "../../parts";
 import { PATHS } from "../../paths";
 import type { PointsData, WeekPick } from "./types";
-import { approx, dot, PICK_WORDS, WORDS } from "./words";
+import { approx, PICK_WORDS, WORDS } from "./words";
 
 /** Your week's line and the shared mark it carries. */
 const WEEK_FACT: Record<WeekPick["label"], FactKind> = { Star: "star", Flop: "flop", Killer: "killer" };
@@ -11,40 +10,28 @@ const WEEK_FACT: Record<WeekPick["label"], FactKind> = { Star: "star", Flop: "fl
 export function YourWeek({ picks }: { picks: WeekPick[] }) {
   return (
     <Panel title={WORDS.yourWeek} band className="points__side">
-      <table className="points__picks">
-        <thead>
-          <tr>
-            <th />
-            <th />
-            <th className="points__fig num">{WORDS.pts}</th>
-            <th className="points__fig num">{WORDS.owned}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {picks.map((p, i) => {
-            const first = picks[i - 1]?.label !== p.label;
-            return (
-              <tr key={`${p.label}-${p.name}`} className={first ? undefined : "points__pick--more"}>
-                <td className="quiet">
-                  {first && (
-                    <span className="points__fact">
-                      <FactMark kind={WEEK_FACT[p.label]} />
-                      {p.label === "Killer" ? <Hint line={HINTS.killer}>{PICK_WORDS[p.label]}</Hint> : PICK_WORDS[p.label]}
-                    </span>
-                  )}
-                </td>
-                <td>
-                  <RowPlayer team={p.team} name={p.name} />
-                </td>
-                <td className="points__fig num">
-                  <b>{p.points}</b>
-                </td>
-                <td className="points__owned num quiet">{pct(p.ownedPct)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <Table
+        own="panel__rows points__picks"
+        rows={picks.map((pick, i) => ({ pick, first: picks[i - 1]?.label !== pick.label }))}
+        rowKey={({ pick }) => `${pick.label}-${pick.name}`}
+        rowClass={(r) => (r.first ? undefined : "points__pick--more")}
+        columns={[
+          {
+            key: "fact",
+            className: "quiet",
+            cell: ({ pick, first }) =>
+              first && (
+                <span className="points__fact">
+                  <FactMark kind={WEEK_FACT[pick.label]} />
+                  {pick.label === "Killer" ? <Hint line={HINTS.killer}>{PICK_WORDS[pick.label]}</Hint> : PICK_WORDS[pick.label]}
+                </span>
+              ),
+          },
+          { key: "player", cell: ({ pick }) => <RowPlayer team={pick.team} name={pick.name} /> },
+          { key: "points", head: WORDS.pts, headClass: "num", figure: true, cell: ({ pick }) => <b>{pick.points}</b> },
+          { key: "owned", head: WORDS.owned, headClass: "num", figure: true, className: "points__owned quiet", cell: ({ pick }) => pct(pick.ownedPct) },
+        ]}
+      />
     </Panel>
   );
 }
@@ -57,43 +44,42 @@ export function Leagues({ leagues, tierGaps }: Pick<PointsData, "leagues" | "tie
   ].filter((gap) => gap !== null);
   return (
     <Panel title={WORDS.leagues} band className="points__side">
-      <table className="points__ranks">
-        <tbody>
-          {leagues.map((l) => (
-            <Fragment key={l.name}>
-              <tr>
-                <td>
-                  {l.tier && <TierCrest tier={l.tier.tier} className="points__crest" />}
-                  {l.name}
-                  {l.tier && (
-                    <>
-                      {dot}
-                      <Hint line={HINTS.tier}>{tierName(l.tier)}</Hint>
-                    </>
-                  )}
-                </td>
-                <td className="points__fig num">
-                  <b>{l.rank}</b>
-                </td>
-                <td className="points__move num">
-                  <RankMove move={l.move} />
-                </td>
-              </tr>
-              {l.tier && gaps.length > 0 && (
-                <tr className="points__gaps">
-                  <td colSpan={3}>
-                    {gaps.map((gap) => (
-                      <span key={gap.words} className="points__gap quiet">
-                        <b className="points__fig num">{approx(gap.points)}</b> {gap.words} <Hint line={HINTS.tier}>{tierName(gap.tier)}</Hint>
-                      </span>
-                    ))}
-                  </td>
-                </tr>
-              )}
-            </Fragment>
-          ))}
-        </tbody>
-      </table>
+      <Table
+        own="panel__rows points__ranks"
+        rows={leagues}
+        rowKey={(l) => l.name}
+        rowBelow={(l) =>
+          l.tier && gaps.length > 0
+            ? {
+                className: "points__gaps",
+                cell: gaps.map((gap) => (
+                  <span key={gap.words} className="points__gap quiet">
+                    <b className="points__fig num">{approx(gap.points)}</b> {gap.words} <Hint line={HINTS.tier}>{tierName(gap.tier)}</Hint>
+                  </span>
+                )),
+              }
+            : undefined
+        }
+        columns={[
+          {
+            key: "name",
+            cell: (l) => (
+              <>
+                {l.tier && <TierCrest tier={l.tier.tier} className="points__crest" />}
+                {l.name}
+                {l.tier && (
+                  <>
+                    {DOT}
+                    <Hint line={HINTS.tier}>{tierName(l.tier)}</Hint>
+                  </>
+                )}
+              </>
+            ),
+          },
+          { key: "rank", figure: true, cell: (l) => <b>{l.rank}</b> },
+          { key: "move", figure: true, className: "points__move", cell: (l) => <RankMove move={l.move} /> },
+        ]}
+      />
       <div className="points__leagues-foot">
         <LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>
       </div>

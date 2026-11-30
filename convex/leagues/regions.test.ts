@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
-import { FPL_LIKE, HOUR, LEC_2027, SEASON, entryOf, kinds, make, passFirstDeadline, refusal, secondEntry, store, world, type T } from "./store.setup";
+import { LEC_2027, entryOf, kinds, make, passDeadlines, passFirstDeadline, refusal, secondEntry, setLeagueCaps, store, world, type T } from "./store.setup";
 import { overallSplits } from "./tables";
 
 describe("one account, two regions (spec/16)", () => {
@@ -9,6 +9,7 @@ describe("one account, two regions (spec/16)", () => {
   async function twoRegions() {
     const { t, t1, lck } = await world();
     const lec = await t.mutation(internal.world.season.loadSeason, { data: LEC_2027 });
+    await passDeadlines(t, 0);
     const [g2, fnc] = await t.run(async (ctx) => [
       await ctx.db.insert("teams", { name: "G2 Esports", oeId: "oe-g2" }),
       await ctx.db.insert("teams", { name: "Fnatic", oeId: "oe-fnc" }),
@@ -29,7 +30,7 @@ describe("one account, two regions (spec/16)", () => {
 
   test("the favourite team is each region's entry's; the country is the account's, in both", async () => {
     const { t, t1, fnc, craigLck, craigLec } = await twoRegions();
-    await t.mutation(store.changeFavouriteTeam, { entry: craigLec, team: fnc, firstDeadline: Date.now() + HOUR });
+    await t.mutation(store.changeFavouriteTeam, { entry: craigLec, team: fnc });
     expect((await entries(t, [craigLck, craigLec])).map((e) => e.favouriteTeam)).toEqual([t1, fnc]);
     for (const entry of [craigLck, craigLec]) {
       expect((await t.query(store.leaguesOf, { entry })).filter((l) => l.kind === "country")).toMatchObject([{ country: "GB" }]);
@@ -57,18 +58,16 @@ describe("one account, two regions (spec/16)", () => {
     const { t, lck, craigLck, craigLec } = await twoRegions();
     const { league, code } = await make(t, craigLck);
     expect((await t.run((ctx) => ctx.db.get(league)))?.season).toBe(lck);
-    expect(await refusal(t.mutation(store.joinPrivateLeague, { entry: craigLec, code, settings: FPL_LIKE }))).toEqual({ rule: "otherSeason" });
+    expect(await refusal(t.mutation(store.joinPrivateLeague, { entry: craigLec, code }))).toEqual({ rule: "otherSeason" });
     expect(await kinds(t, craigLec)).toEqual(["overall", "country", "team"]);
   });
 
   test("the cap of private leagues counts per region", async () => {
-    const { t, craigLck, craigLec } = await twoRegions();
-    const one = { privateLeagueCap: 1, privateLeagueSize: null };
-    const create = (entry: Id<"entries">, name: string) =>
-      t.mutation(store.createPrivateLeague, { entry, name, startGameweek: 4, ...SEASON, settings: one });
-    await create(craigLck, "Pub League");
-    await create(craigLec, "Kneipe");
-    expect(await refusal(create(craigLec, "Two"))).toEqual({ rule: "privateLeagueCap", cap: 1 });
+    const { t, lck, lec, craigLck, craigLec } = await twoRegions();
+    for (const season of [lck, lec]) await setLeagueCaps(t, season, 1, null);
+    await make(t, craigLck, "Pub League");
+    await make(t, craigLec, "Kneipe");
+    expect(await refusal(make(t, craigLec, "Two"))).toEqual({ rule: "privateLeagueCap", cap: 1 });
   });
 
   test("each season holds its splits, whether Overall splits and its money sign, as data", async () => {

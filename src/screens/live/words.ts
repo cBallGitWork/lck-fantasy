@@ -1,23 +1,22 @@
 // The Live page's words, named once.
 
+import { HEADS } from "../../parts";
+
 export const WORDS = {
   stream: "stream",
   game: "Game",
   lastSeries: "Last series",
-  next: "Next",
+  next: HEADS.next,
   yourWeek: "Your week",
-  average: "Average",
-  highest: "Highest",
+  average: HEADS.average,
+  highest: HEADS.highest,
   rest: "Rest of your week",
   points: "Points",
   more: "More ▾",
   downTitle: "Live points down",
   downNote: "Final points follow",
   won: "won",
-  versus: "v",
   hours: "h",
   minutes: "m",
 } as const;
-
-export const dot = " · ";
 

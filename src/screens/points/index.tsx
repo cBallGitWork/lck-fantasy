@@ -1,5 +1,5 @@
 import { useParams } from "@tanstack/react-router";
-import { MANAGER } from "../../fixtures/week3";
+import { SIGNED_IN } from "../../fixtures/week3";
 import { Empty, PageFrame, rememberedView, rememberView, VIEW_KEYS, weekInPath } from "../../parts";
 import { LATEST_WEEK, POINTS_WEEKS } from "./fixtures";
 import { PointsPage } from "./PointsPage";
@@ -19,7 +19,7 @@ export function PointsScreen() {
   const data = week === undefined ? undefined : POINTS_WEEKS.get(week);
   if (!data)
     return (
-      <PageFrame screen="points" active="points" account={MANAGER.team}>
+      <PageFrame screen="points" active="points" account={SIGNED_IN}>
         <Empty title={WORDS.noWeek} />
       </PageFrame>
     );

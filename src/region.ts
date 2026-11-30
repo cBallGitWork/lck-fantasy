@@ -3,8 +3,13 @@
 
 import season from "../data/lck/season-2027.json";
 
+/** The region's season, as data/<region>/ holds it: read here once, every other file reads it from here. */
+export const SEASON_DATA = season;
+/** The season's file, as an error names it. */
+export const SEASON_FILE = "data/lck/season-2027.json";
+
 /** What a region is made from, as data/<region>/ holds it: its competition and its season's year. */
-export type RegionSeason = {
+type RegionSeason = {
   competition: { name: string; timeZone: string; currency: string };
   year: number;
 };

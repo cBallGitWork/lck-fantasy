@@ -5,10 +5,10 @@
 
 import type { Ownership } from "../../../convex/gameweeks/starAndFlop";
 import { pickFlop, pickKillers, pickStars } from "../../../convex/gameweeks/yourWeek";
-import { CAPTAIN_MULTIPLIER, YOUR_WEEK_PICKS } from "../../fixtures/competition";
 import { MY_LEAGUES, MY_OVERALL } from "../../fixtures/myLeagues";
 import { playedFromSide, seriesById } from "../../fixtures/series";
 import {
+  CAPTAIN_MULTIPLIER,
   captained,
   COMPETITION,
   countedGames,
@@ -27,12 +27,13 @@ import {
   WEEK2_SERIES,
   WEEK3_GAMES,
   WEEK3_SERIES_AT_POINTS,
+  YOUR_WEEK_PICKS,
   type GameDetail,
   type Played,
   type PointsPick,
   type Series,
 } from "../../fixtures/week3";
-import { count, ordinal, sum, weekSteps } from "../../parts";
+import { count, ordinal, sum, weekLine, weekSteps } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import { flexPlays } from "../../rift";
 import { EVERYONE, statsOf, weekPointsOf } from "../../fixtures/players";
@@ -157,7 +158,7 @@ const WEEKS: WeekFacts[] = [
 /** The week's ‹ and ›, by the router: the week in the path (`/points/2`). */
 function weekNav(week: number, latest: number) {
   const to = (n: number): Go => ({ to: PATHS.pointsWeek, params: { week: String(n) } });
-  return { label: `${COMPETITION} Week ${week}`, ...weekSteps(week, latest, to) };
+  return { label: weekLine(COMPETITION, week), ...weekSteps(week, latest, to) };
 }
 
 function pointsWeek(facts: WeekFacts, latest: number): PointsData {

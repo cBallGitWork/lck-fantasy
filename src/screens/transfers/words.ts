@@ -1,6 +1,6 @@
 // Transfers' words, named once. Every word a player reads on this screen lives here.
 
-import { placeOf } from "../../parts";
+import { DOT, HEADS, placeOf } from "../../parts";
 import type { PersonRole } from "../../rift";
 import type { SortKey } from "./plan";
 
@@ -30,16 +30,15 @@ export const WORDS = {
   search: "Find a player",
   all: "All",
   noPlayers: "No players found",
-  price: "Price",
-  pts: "Pts",
-  owned: "Owned",
-  next: "Next",
+  price: HEADS.price,
+  pts: HEADS.pts,
+  owned: HEADS.owned,
+  next: HEADS.next,
   buy: "Buy",
-  form: "Form",
-  total: "Total",
+  form: HEADS.form,
+  total: HEADS.total,
   sell: "Sell",
   restore: "Restore",
-  versus: "v",
   /** Why Review and confirm is off. */
   noChanges: "No changes",
   overBudget: "Over budget",
@@ -60,7 +59,6 @@ export const WORDS = {
   firstBlood: "First blood",
   last3: "Last 3",
   next3: "Next 3",
-  sponsor: "Sponsor",
 } as const;
 
 export const SORT_WORDS = { points: "Points", price: "Price", owned: "Owned" } as const satisfies Record<SortKey, string>;
@@ -69,7 +67,7 @@ export const SORT_WORDS = { points: "Points", price: "Price", owned: "Owned" } a
 const ROLE_PLURAL: Record<PersonRole, string> = { top: "tops", jng: "junglers", mid: "mids", bot: "bots", sup: "supports", coach: "coaches" };
 
 /** `Season points · 4th of 10 tops`: before the card's season points, their rank among his role. */
-export const seasonRank = (rank: number, n: number, role: PersonRole) => `Season points · ${placeOf(rank, `${n} ${ROLE_PLURAL[role]}`)}`;
+export const seasonRank = (rank: number, n: number, role: PersonRole) => `Season points${DOT}${placeOf(rank, `${n} ${ROLE_PLURAL[role]}`)}`;
 
 /** `Kingen added`, `Siwoo removed`, `Siwoo restored`: what a step did. */
 export const added = (name: string) => `${name} added`;
@@ -103,17 +101,11 @@ export const buyA = (role: string) => `Buy a ${role}`;
 /** `↺ Siwoo`: an empty slot's way back. */
 export const putBack = (name: string) => `↺ ${name}`;
 
-/** `Week 3`: the List view's last-week column. */
-export const weekHead = (n: number) => `Week ${n}`;
-
 /** `Confirmed · Week 4`. */
-export const confirmedIn = (week: string) => `Confirmed · ${week}`;
-
-/** `v DK, NS`: the week's opponents, in the order played. */
-export const against = (teams: readonly string[]) => (teams.length ? `${WORDS.versus} ${teams.join(", ")}` : "");
+export const confirmedIn = (week: string) => `Confirmed${DOT}${week}`;
 
 /** `Tue 9:10pm · −6`: when a confirm was made and what it cost. */
-export const whenCost = (when: string, cost: string) => `${when} · ${cost}`;
+export const whenCost = (when: string, cost: string) => `${when}${DOT}${cost}`;
 
 /** `5 of 10`: games with a gold lead at 15, of those played. */
 export const of = (n: number, total: number) => `${n} of ${total}`;

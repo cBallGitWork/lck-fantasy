@@ -1,14 +1,14 @@
-import { GoLink, Loading, NONE, NotFinalTag, Table, Tag, WeekStep, type Column } from "../../parts";
+import { DOT, GoLink, Loading, NONE, NotFinalTag, Table, Tag, TeamCode, weekName, WeekStep, type Column } from "../../parts";
 import { cardGo, profileGo } from "../../paths";
-import { isBench, MarkBadge, ROLE_NAME, SQUAD_SIZE } from "../../rift";
+import { DoubleCaptainOn, isBench, MarkBadge, ROLE_NAME, SQUAD_SIZE } from "../../rift";
 import type { PointsWeek, ProfilePick } from "./fixtures";
-import { dot, weekNo, weekTeam, WORDS } from "./words";
+import { weekTeam, WORDS } from "./words";
 
 const onBench = (pick: ProfilePick) => isBench(pick.slot);
 
 /** The slot as the table names it: `Top`, `Flex · Top`, `Bench 1 · Mid`. */
 function pickSlot(pick: ProfilePick): string {
-  const plays = pick.plays ? `${dot}${ROLE_NAME[pick.plays]}` : "";
+  const plays = pick.plays ? `${DOT}${ROLE_NAME[pick.plays]}` : "";
   if (isBench(pick.slot)) return `${WORDS.bench} ${pick.slot.slice(-1)}${plays}`;
   return `${ROLE_NAME[pick.slot]}${plays}`;
 }
@@ -21,10 +21,10 @@ export function ProfilePoints({ week, onWeek, hasPrev, hasNext }: { week: Points
   const starters = week.team?.filter((pick) => !onBench(pick)) ?? [];
   const bench = week.team?.filter(onBench) ?? [];
   return (
-    <section className="profile__points" aria-label={weekNo(week.week)}>
+    <section className="profile__points" aria-label={weekName(week.week)}>
       <div className="profile__week">
         <WeekStep prev={hasPrev ? () => onWeek?.(week.week - 1) : undefined} next={hasNext ? () => onWeek?.(week.week + 1) : undefined}>
-          <h2 className="profile__week-name">{weekNo(week.week)}</h2>
+          <h2 className="profile__week-name">{weekName(week.week)}</h2>
         </WeekStep>
         <b className="profile__week-points num">{week.points}</b>
         {week.average !== undefined && (
@@ -41,12 +41,14 @@ export function ProfilePoints({ week, onWeek, hasPrev, hasNext }: { week: Points
         {week.buff && <Tag>{week.buff}</Tag>}
       </div>
       {week.team ? (
-        <Table
-          columns={PICK_COLUMNS}
-          rows={[...starters, ...bench]}
-          rowKey={(pick) => pick.slot}
-          subAbove={(pick) => (pick === bench[0] ? { head: WORDS.bench } : undefined)}
-        />
+        <DoubleCaptainOn on={week.buff === "Double Captain"}>
+          <Table
+            columns={PICK_COLUMNS}
+            rows={[...starters, ...bench]}
+            rowKey={(pick) => pick.slot}
+            subAbove={(pick) => (pick === bench[0] ? { head: WORDS.bench } : undefined)}
+          />
+        </DoubleCaptainOn>
       ) : (
         <Loading rows={SQUAD_SIZE} label={weekTeam(week.week)} />
       )}
@@ -62,10 +64,11 @@ const PICK_COLUMNS: Column<ProfilePick>[] = [
     width: "colPlayer",
     cell: (pick) => (
       <>
+        <TeamCode team={pick.team} />{" "}
         <GoLink className="profile__name" go={cardGo(pick.id, pick.slot === "coach")}>
           {pick.name}
         </GoLink>
-        {pick.mark && <MarkBadge mark={pick.mark} className="profile__mark" />} <small>{pick.team}</small>
+        {pick.mark && <MarkBadge mark={pick.mark} className="profile__mark" />}
       </>
     ),
   },

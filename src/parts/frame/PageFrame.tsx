@@ -8,7 +8,7 @@ import "./PageFrame.css";
 import { TopBar, type TopBarItem } from "./TopBar";
 
 /** The main column's id, which `Skip to content` jumps to. */
-export const MAIN_ID = "main";
+const MAIN_ID = "main";
 
 /** The foot's links, on every page: Help beside Privacy and Terms (spec/12, Help). */
 const FOOT_LINKS = ["help", "privacy", "terms"] as const;
@@ -55,7 +55,7 @@ export function PageFrame({
         {side !== undefined && <aside className="page-frame__side">{side}</aside>}
       </div>
       <footer className="page-frame__foot quiet">
-        <nav className="page-frame__foot-links" aria-label="Foot">
+        <nav className="page-frame__foot-links" aria-label={WORDS.foot}>
           {FOOT_LINKS.map((key) => (
             <GoLink key={key} go={{ to: PATHS[key] }} className="page-frame__foot-link">
               {SCREEN_NAME[key]}

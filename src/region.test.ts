@@ -1,12 +1,11 @@
 import { describe, expect, test } from "vitest";
-import season from "../data/lck/season-2027.json";
-import { SEASON } from "./fixtures/competition";
-import { PATHS, SCREEN_NAME } from "./paths";
-import { REGION, regionOf } from "./region";
+import { SEASON } from "./fixtures/week3";
+import { PATHS } from "./paths";
+import { REGION, regionOf, SEASON_DATA as season } from "./region";
 
 describe("the region's names come from its data (#374)", () => {
-  test("the hub's name, address and the season label are the LCK's season file's", () => {
-    expect([SCREEN_NAME.hub, PATHS.hub, SEASON]).toEqual([season.competition.name, `/${season.competition.name.toLowerCase()}`, `${season.competition.name} ${season.year}`]);
+  test("the hub's address and the season label are the LCK's season file's", () => {
+    expect([PATHS.hub, SEASON]).toEqual([`/${season.competition.name.toLowerCase()}`, `${season.competition.name} ${season.year}`]);
     expect(REGION).toEqual({ name: "LCK", hub: "/lck", season: "LCK 2027", timeZone: "Asia/Seoul", currency: "₩" });
   });
 

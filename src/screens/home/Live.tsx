@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { bestOf, cx, LinkGo, LiveTag, Menu, score } from "../../parts";
+import { bestOf, cx, DOT, LinkGo, LiveTag, Menu, Panel, score, TeamCode } from "../../parts";
 import { PATHS } from "../../paths";
 import { MarkBadge } from "../../rift";
-import { STREAM_DOT, streamLabel, type Stream } from "../../fixtures/streams";
+import { streamLabel, type Stream } from "../../fixtures/streams";
 import { streamToPlay } from "./stream";
 import type { HomeLiveData } from "./types";
 import { Who } from "./who";
@@ -11,7 +11,7 @@ import { gameOf, WORDS } from "./words";
 /** The picker's rows before `More ▾` (spec/12, Live). */
 const PICKER_ROWS = 5;
 
-const streamName = (s: Stream) => `${streamLabel(s)}${STREAM_DOT}${s.platform}`;
+const streamName = (s: Stream) => `${streamLabel(s)}${DOT}${s.platform}`;
 
 /**
  * The object while a series is live (approved/home/, What binds 2): one panel, its head on the blue
@@ -29,69 +29,77 @@ export function StreamPanel({ data, onPickStream }: { data: HomeLiveData; onPick
   const playing = data.streams.find((s) => s.id === picked);
   const more = data.streams.slice(PICKER_ROWS);
   return (
-    <section className="home__object home__stream" aria-label={WORDS.live}>
-      <div className="home__band">
-        <LiveTag />
-        <b className="home__band-title">
-          {live.home} <span className="num">{score(live.score)}</span> {live.away}
-        </b>
-        <span>{gameOf(live.game, bestOf(live.bestOf))}</span>
-        <span className="home__band-go">
-          <LinkGo go={{ to: PATHS.live }}>{WORDS.live}</LinkGo>
-        </span>
-      </div>
-      <div className="home__screen home__mid">
-        {playing && streamName(playing)}
-        <span className="home__muted">{WORDS.muted}</span>
-      </div>
-      <div className="home__picker">
-        <div className="home__picker-head">
-          <h2>{WORDS.streams}</h2>
-          {more.length > 0 && (
-            <Menu className="home__picker-more key-bare quiet" label={WORDS.more} items={more.map((s) => ({ label: streamName(s), onChoose: () => pick(s.id) }))} />
+    <Panel
+      flush
+      band
+      label={WORDS.live}
+      className="home__object"
+      titleAs="div"
+      title={
+        <>
+          <LiveTag />
+          <b className="home__band-title">
+            <TeamCode team={live.home} /> <span className="num">{score(live.score)}</span> <TeamCode team={live.away} />
+          </b>
+          <span>{gameOf(live.game, bestOf(live.bestOf))}</span>
+        </>
+      }
+      go={<LinkGo go={{ to: PATHS.live }}>{WORDS.live}</LinkGo>}
+    >
+      <div className="home__stream">
+        <div className="home__screen home__mid">
+          {playing && streamName(playing)}
+          <span className="home__muted">{WORDS.muted}</span>
+        </div>
+        <div className="home__picker">
+          <div className="home__picker-head">
+            <h2>{WORDS.streams}</h2>
+            {more.length > 0 && (
+              <Menu className="home__picker-more key-bare quiet" label={WORDS.more} items={more.map((s) => ({ label: streamName(s), onChoose: () => pick(s.id) }))} />
+            )}
+          </div>
+          <div role="group" aria-label={WORDS.stream}>
+            {data.streams.slice(0, PICKER_ROWS).map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                className={cx("home__pick", s.id === picked && "home__pick--on", !s.live && "home__pick--off")}
+                aria-pressed={s.id === picked}
+                disabled={!s.live}
+                onClick={() => pick(s.id)}
+              >
+                {streamLabel(s)}
+                <small className="quiet">{s.platform}</small>
+              </button>
+            ))}
+          </div>
+          {data.inSeries.length > 0 && (
+            <table className="panel__rows home__rows home__yours">
+              <thead>
+                <tr className="home__sub">
+                  <th>{WORDS.yourPlayers}</th>
+                  <th className="home__fig num">{WORDS.pts}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.inSeries.map((p) => (
+                  <tr key={p.name}>
+                    <td>
+                      <span className="home__yours-who">
+                        <Who who={{ name: p.name, team: p.team }} />
+                        {p.mark && <MarkBadge mark={p.mark} />}
+                      </span>
+                    </td>
+                    <td className="home__fig num">
+                      <b>{p.points}</b>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </div>
-        <div role="group" aria-label={WORDS.stream}>
-          {data.streams.slice(0, PICKER_ROWS).map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className={cx("home__pick", s.id === picked && "home__pick--on", !s.live && "home__pick--off")}
-              aria-pressed={s.id === picked}
-              disabled={!s.live}
-              onClick={() => pick(s.id)}
-            >
-              {streamLabel(s)}
-              <small className="quiet">{s.platform}</small>
-            </button>
-          ))}
-        </div>
-        {data.inSeries.length > 0 && (
-          <table className="home__rows home__yours">
-            <thead>
-              <tr className="home__sub">
-                <th>{WORDS.yourPlayers}</th>
-                <th className="home__fig num">{WORDS.pts}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.inSeries.map((p) => (
-                <tr key={p.name}>
-                  <td>
-                    <span className="home__yours-who">
-                      <Who who={{ name: p.name, team: p.team }} />
-                      {p.mark && <MarkBadge mark={p.mark} />}
-                    </span>
-                  </td>
-                  <td className="home__fig num">
-                    <b>{p.points}</b>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
       </div>
-    </section>
+    </Panel>
   );
 }

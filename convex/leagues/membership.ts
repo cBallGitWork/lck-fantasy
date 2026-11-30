@@ -26,7 +26,7 @@ export function canChangeFavouriteTeam(firstDeadline: number, now: number): bool
   return now < firstDeadline;
 }
 
-export type JoinProblem = { rule: "privateLeagueCap"; cap: number } | { rule: "leagueFull"; size: number };
+type JoinProblem = { rule: "privateLeagueCap"; cap: number } | { rule: "leagueFull"; size: number };
 
 /** Whether a manager in `privateLeaguesIn` private leagues can join one of `members` members. */
 export function joinProblems(privateLeaguesIn: number, members: number, settings: LeagueSettings): JoinProblem[] {
@@ -36,6 +36,15 @@ export function joinProblems(privateLeaguesIn: number, members: number, settings
     problems.push({ rule: "leagueFull", size: settings.privateLeagueSize });
   }
   return problems;
+}
+
+/** The gameweek it is at `now`, as FPL counts it: the latest whose deadline has passed, or the first
+ *  before any has. Deadlines in ms since the epoch. */
+export function currentGameweek(gameweeks: readonly { number: number; deadline: number }[], now: number): number {
+  const sorted = [...gameweeks].sort((a, b) => a.number - b.number);
+  const first = sorted[0];
+  if (first === undefined) throw new Error("A season with no gameweeks has no current one.");
+  return sorted.filter((gameweek) => gameweek.deadline <= now).at(-1)?.number ?? first.number;
 }
 
 /** The gameweeks a new private league can count from: this one or a later one, this one first as

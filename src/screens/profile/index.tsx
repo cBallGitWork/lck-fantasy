@@ -1,6 +1,6 @@
 import { useParams } from "@tanstack/react-router";
 import { useId, useState } from "react";
-import { MANAGER } from "../../fixtures/week3";
+import { SIGNED_IN } from "../../fixtures/week3";
 import { Columns, Flag, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark, useDevState } from "../../parts";
 import { PROFILE, PROFILES, type FollowState, type ProfileData, type ProfileManager } from "./fixtures";
 import "./profile.css";
@@ -103,5 +103,5 @@ function Banner({ manager, follow, onFollow }: { manager: ProfileManager; follow
 export function ProfileScreen() {
   const { managerId } = useParams({ strict: false });
   const data = (managerId && PROFILES[managerId]) || PROFILE;
-  return <Profile key={data.manager.id} data={data} account={MANAGER.team} initialTab={useDevState<ProfileTab>({ history: "History", transfers: "Transfers" })} />;
+  return <Profile key={data.manager.id} data={data} account={SIGNED_IN} initialTab={useDevState<ProfileTab>({ history: "History", transfers: "Transfers" })} />;
 }

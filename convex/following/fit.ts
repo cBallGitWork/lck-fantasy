@@ -24,7 +24,7 @@ export interface WeekPlayer {
   points: number;
 }
 
-export type ScoreBand = "high" | "low" | "middle";
+type ScoreBand = "high" | "low" | "middle";
 
 /** The receiver's last final gameweek, as the lines read it. */
 export interface ReceiverWeek {
@@ -47,7 +47,7 @@ export interface ReceiverWeek {
 
 /** The private leagues the receiver tops or props up, by name: those shared with the sender, or,
  *  for a sponsor cheer, the one league sending it. */
-export interface LeagueStanding {
+interface LeagueStanding {
   topOf: readonly string[];
   bottomOf: readonly string[];
 }
@@ -160,7 +160,7 @@ export function fillLine(line: CheerLine, receiver: Receiver, settings: LineSett
   return missing ? undefined : text;
 }
 
-export interface FittingLine {
+interface FittingLine {
   line: CheerLine;
   text: string;
 }

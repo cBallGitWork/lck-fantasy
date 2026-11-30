@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { DEV_STATES_PATH } from "./devStates";
 import { DevStatesPage } from "./DevStatesPage";
 import { AppFrame } from "../parts";
-import { BARE_COMPARE, PATHS, type ScreenKey } from "../paths";
+import { BARE_COMPARE, pageTitle, PATHS, type ScreenKey } from "../paths";
 import { AdminScreen } from "../screens/admin";
 import { CoachCardScreen } from "../screens/coach-card";
 import { CompareScreen, toStatsWithNoPlayer } from "../screens/compare";
@@ -14,6 +14,7 @@ import { PrivacyScreen, TermsScreen } from "../screens/legal";
 import { LckHubScreen } from "../screens/lck-hub";
 import { LeaguesScreen } from "../screens/leagues";
 import { LiveScreen } from "../screens/live";
+import { NOT_FOUND_TITLE, NotFoundScreen } from "../screens/not-found";
 import { PerfectGameScreen } from "../screens/perfect-game";
 import { PickTeamScreen } from "../screens/pick-team";
 import { FrontDoorScreen } from "../screens/pick-team-signed-out";
@@ -27,19 +28,25 @@ import { StatsScreen } from "../screens/stats";
 import { TransfersScreen } from "../screens/transfers";
 import { ThemeStyle } from "../theme";
 
+/** How many parts a path has (`/series/w3%20sat` has 2), escaped or not. */
+const segments = (path: string) => path.split("/").filter(Boolean).length;
+
 // One route per approved screen (docs/design/approved/), each its folder's index.tsx; in dev also /dev/states.
 function Root() {
   const routeId = useRouterState({ select: (s) => s.matches.at(-1)?.routeId });
   const path = useRouterState({ select: (s) => s.location.pathname });
+  // The deepest route took less than the address (`/pick-team` of `/pick-team/extra`, the root of `/nope`): NotFoundScreen shows.
+  const matched = useRouterState({ select: (s) => s.matches.at(-1)?.pathname });
+  const notFound = segments(matched ?? "") < segments(path);
   return (
-    <AppFrame routeId={routeId} path={path}>
+    <AppFrame title={notFound ? NOT_FOUND_TITLE : pageTitle(routeId)} path={path}>
       <ThemeStyle />
       <Outlet />
     </AppFrame>
   );
 }
 
-const rootRoute = createRootRoute({ component: Root });
+const rootRoute = createRootRoute({ component: Root, notFoundComponent: NotFoundScreen });
 
 const screen = <P extends (typeof PATHS)[ScreenKey]>(path: P, component: () => ReactElement) =>
   createRoute({ getParentRoute: () => rootRoute, path, component });

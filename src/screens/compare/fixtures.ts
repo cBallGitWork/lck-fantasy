@@ -28,7 +28,7 @@ export interface NextSeries {
 }
 
 /** One scoring line: its season total and points. A series line (a coach's won or lost) has no per-game figure. */
-export interface ScoringLine {
+interface ScoringLine {
   line: string;
   total: number;
   points: number;

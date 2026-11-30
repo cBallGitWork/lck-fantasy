@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { autoLeagues, canChangeFavouriteTeam, joinCode, joinProblems, mayAct, normalCode, startGameweekChoices } from "./membership";
+import { autoLeagues, canChangeFavouriteTeam, currentGameweek, joinCode, joinProblems, mayAct, normalCode, startGameweekChoices } from "./membership";
 
 const FPL_LIKE = { privateLeagueCap: 25, privateLeagueSize: null }; // fixture values: the real ones are data
 
@@ -68,5 +68,15 @@ describe("joinCode", () => {
 
   test("a typed code matches in any case, spaces trimmed", () => {
     expect(normalCode(" gank-4tq1 ")).toBe("GANK-4TQ1");
+  });
+});
+
+describe("currentGameweek", () => {
+  const gameweeks = [3, 1, 2].map((number) => ({ number, deadline: number * 100 }));
+
+  test("the latest whose deadline has passed, as FPL counts it; the first before any has", () => {
+    expect(currentGameweek(gameweeks, 50)).toBe(1);
+    expect(currentGameweek(gameweeks, 200)).toBe(2);
+    expect(currentGameweek(gameweeks, 1_000)).toBe(3);
   });
 });

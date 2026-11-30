@@ -1,15 +1,15 @@
 import { useId } from "react";
-import { COMPETITION_TITLE, MANAGER } from "../../fixtures/competition";
+import { COMPETITION_TITLE, SIGNED_IN } from "../../fixtures/week3";
 import { Columns, cx, GoLink, PageFrame, PageHead, SideSection, TabPanel, Tabs } from "../../parts";
 import { helpGo, RULES_HASH, SCREEN_NAME } from "../../paths";
 import { BlockView } from "./Blocks";
 import type { HelpData } from "./facts";
-import { GUIDE, INTRO } from "./guide";
-import { FIRST_RULE, RULES } from "./rules";
+import { GUIDE, INTRO } from "./guide/words";
+import { FIRST_RULE, RULES } from "./rules/words";
 import { HANGUL, MENU_TITLE, RULES_MENU_TITLE, TABS, type HelpTab, type Item } from "./words";
 
 /** What a link's hash opens: a guide page on Help, or a rule open on Rules. Anything else is the guide's first page. */
-export type HelpView = { tab: "Help"; page: Item } | { tab: "Rules"; open: string };
+type HelpView = { tab: "Help"; page: Item } | { tab: "Rules"; open: string };
 
 const RULE_IDS = new Set(RULES.flatMap((group) => group.items.map((item) => item.id)));
 
@@ -100,7 +100,7 @@ function Menu({ view }: { view: HelpView }) {
  * at a time from the Help menu, with Back and Next; Rules is every rule in groups that open and
  * close. The hash picks the page or the rule: `/help#prices` opens Player prices.
  */
-export function HelpPage({ hash, data, account = MANAGER.team, onTab }: { hash: string; data: HelpData; account?: string | null; onTab?: (tab: HelpTab) => void }) {
+export function HelpPage({ hash, data, account = SIGNED_IN, onTab }: { hash: string; data: HelpData; account?: string | null; onTab?: (tab: HelpTab) => void }) {
   const tabsId = useId();
   const view = viewOf(hash);
   return (

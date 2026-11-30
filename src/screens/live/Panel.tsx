@@ -1,16 +1,16 @@
-import { TeamBar, gameNo, GoLink, LinkGo, LiveTag, NONE, NotFinalTag, SectionHead } from "../../parts";
+import { DOT, TeamCode, gameNo, GoLink, LinkGo, LiveTag, NONE, NotFinalTag, SectionHead, VERSUS } from "../../parts";
 import { cardGo, PATHS, profileGo } from "../../paths";
 import { MarkBadge, RoleIcon } from "../../rift";
 import type { Panel, PanelPlayer, RestPlayer } from "./types";
-import { dot, WORDS } from "./words";
+import { WORDS } from "./words";
 
 /** This series' games: `G1 4 · G2 1 Live 3/0/2`, dashes where the feed is down. */
 function GameLine({ player }: { player: PanelPlayer }) {
-  const games = player.games.map((g, i) => `${gameNo(i + 1)} ${g ?? NONE}`).join(dot);
+  const games = player.games.map((g, i) => `${gameNo(i + 1)} ${g ?? NONE}`).join(DOT);
   return (
     <span className="live__games quiet num">
       {games}
-      {player.won !== undefined && `${dot}${WORDS.won} +${player.won}`}
+      {player.won !== undefined && `${DOT}${WORDS.won} +${player.won}`}
       {player.liveGame && <LiveTag />}
       {player.kda}
     </span>
@@ -25,8 +25,7 @@ function PlayerRow({ player }: { player: PanelPlayer }) {
         <span className="live__name">
           {player.name}
           <small className="live__team quiet">
-            <TeamBar team={player.team} />
-            {player.team}
+            <TeamCode team={player.team} />
           </small>
           {player.mark && <MarkBadge mark={player.mark} className="live__mark" />}
         </span>
@@ -44,8 +43,7 @@ function RestRow({ player }: { player: RestPlayer }) {
         <RoleIcon role={player.role} className="live__rest-icon" />
         {player.name}
         <small className="live__team quiet">
-          <TeamBar team={player.team} />
-          {player.team}
+          <TeamCode team={player.team} />
         </small>
         {player.mark && <MarkBadge mark={player.mark} className="live__mark" />}
       </span>
@@ -80,7 +78,7 @@ export function PointsPanel({ panel, down }: { panel: Panel; down?: boolean }) {
         </GoLink>
       </div>
       <SectionHead>
-        {series.home} {WORDS.versus} {series.away}
+        <TeamCode team={series.home} /> {VERSUS} <TeamCode team={series.away} />
       </SectionHead>
       {panel.players.map((p) => (
         <PlayerRow key={p.id} player={p} />

@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { cx, Empty, formatWon, Menu, Panel, pct, TeamBar } from "../../parts";
+import { cx, Empty, formatWon, Menu, Panel, pct, TeamCode } from "../../parts";
 import { PERSON_ROLES, ROLE_NAME } from "../../rift";
 import { ALL, listRows, outOf, weekAgainst, type Fixture, type ListFilters, type ListPlayer, type Plan, type RoleFilter, type SortKey, type SquadPlayer } from "./plan";
 import { keyFor, replacing, SORT_WORDS, sortLabel, teamLabel, WORDS } from "./words";
@@ -86,7 +86,7 @@ export function PlayerList({
       {groups.length === 0 ? (
         <Empty title={WORDS.noPlayers} />
       ) : (
-        <table className="transfers__list transfers__table">
+        <table className="panel__rows transfers__list transfers__table">
           {groups.map(({ role, rows }, i) => (
             <Fragment key={role}>
               <thead>
@@ -113,8 +113,7 @@ export function PlayerList({
                         <b>{p.name}</b>
                       </button>
                       <span className="transfers__team quiet">
-                        <TeamBar team={p.team} wide />
-                        {p.team}
+                        <TeamCode team={p.team} wide />
                       </span>
                     </td>
                     <td className="transfers__num num">{formatWon(p.priceWon)}</td>

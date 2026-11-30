@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { firstClick } from "./firstClick";
 import { VIEW_KEYS } from "../../parts";
 import { PATHS, transfersSelling } from "../../paths";
-import { BUFFS } from "../../fixtures/competition";
+import { BUFFS } from "../../fixtures/week3";
 import { expectDeadlinePart, expectInOrder, html, htmlAt, text } from "../../testing/render";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PICTURE_PLAN, TRANSFERS_PICTURE } from "./fixtures";
@@ -233,7 +233,7 @@ describe("the list's words read on navy (plate, Colour)", () => {
 
   test("a row's name, in the list and List view, is --text, never a key's default dark", () => {
     expect(html(<TransfersPage {...TRANSFERS_PICTURE} />)).toMatch(/class="transfers__who"><button[^>]*class="key-bare"/);
-    expect(rule(css("transfers.css"), ".transfers__who button")).toContain("color: var(--text);");
+    expect(rule(css("../../theme/base.css"), ".key-bare")).toContain("color: var(--text);");
   });
 
   test("Find a player is --text on --paper, its placeholder --mid", () => {

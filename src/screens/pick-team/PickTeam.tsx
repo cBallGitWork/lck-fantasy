@@ -1,11 +1,11 @@
 import { useReducer } from "react";
-import { cx, Deadline, MainAction, PageFrame, PageHead, Panel, Placeholder, SeriesList, SponsorNote, useAnnounce, ViewToggle } from "../../parts";
-import { VIEWS as BOARD_VIEWS } from "../../rift";
+import { cx, Deadline, MainAction, PageFrame, PageHead, Panel, SeriesList, SideSponsor, useAnnounce, ViewToggle } from "../../parts";
+import { DoubleCaptainOn, VIEWS as BOARD_VIEWS } from "../../rift";
 import { Bench, CardBoard, RiftBoard } from "./boards";
 import { Buffs } from "./Buffs";
 import type { PickTeamData } from "./fixtures";
 import type { ViewProps } from "./format";
-import { canSave, changeCount, pickNews, pickReducer, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
+import { canSave, changeCount, DOUBLE_CAPTAIN, pickNews, pickReducer, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
 import { PlayerCard } from "./PlayerCard";
 import { changes as changesWord, WORDS } from "./words";
 import "./pick-team.css";
@@ -38,8 +38,7 @@ export function PickTeamView({ data, state, dispatch }: ViewProps) {
           <Panel title={WORDS.seriesTitle} className="pick-team__series">
             <SeriesList series={data.series} />
           </Panel>
-          <Placeholder word={WORDS.sponsor} height="sponsorH" />
-          <SponsorNote />
+          <SideSponsor />
         </>
       }
     >
@@ -59,19 +58,21 @@ export function PickTeamView({ data, state, dispatch }: ViewProps) {
         }
       />
       <div className={cx("pick-team__object", `pick-team__object--${state.view}`)}>
-        {rift ? (
-          <>
-            <Buffs {...props} />
-            <RiftBoard {...props} />
-            <Bench {...props} />
-          </>
-        ) : (
-          <>
-            <CardBoard {...props} />
-            <Bench {...props} />
-            <Buffs {...props} />
-          </>
-        )}
+        <DoubleCaptainOn on={state.draft.buff === DOUBLE_CAPTAIN}>
+          {rift ? (
+            <>
+              <Buffs {...props} />
+              <RiftBoard {...props} />
+              <Bench {...props} />
+            </>
+          ) : (
+            <>
+              <CardBoard {...props} />
+              <Bench {...props} />
+              <Buffs {...props} />
+            </>
+          )}
+        </DoubleCaptainOn>
         <SavePanel {...props} />
       </div>
     </PageFrame>

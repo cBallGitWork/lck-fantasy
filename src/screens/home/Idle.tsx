@@ -1,9 +1,9 @@
 import { photoOf } from "../../fixtures/photos";
-import { cx, Tag } from "../../parts";
-import { benchPlace, LineupCard, type LineupCardProps } from "../../rift";
+import { against, cx, Panel, Tag } from "../../parts";
+import { benchPlace, DoubleCaptainOn, LineupCard, type LineupCardProps } from "../../rift";
 import type { HomeIdleData, PlayedBuff } from "./types";
 import { Who } from "./who";
-import { lineupTitle, times, versus, WORDS } from "./words";
+import { lineupTitle, times, WORDS } from "./words";
 
 /**
  * The object with nothing live (approved/home/, What binds 3 and 9): `Week N lineup` on the blue band,
@@ -24,7 +24,7 @@ export function LineupPanel({ data, buff }: { data: HomeIdleData; buff?: PlayedB
       ...(p.plays && { plays: p.plays }),
       ...(p.mark && { mark: p.mark }),
       ...(tag && { news: tag }),
-      next: versus(p.opponents),
+      next: against(p.opponents),
     };
   });
   const benchCards: LineupCardProps[] = data.bench.map((p, i) => ({
@@ -33,19 +33,28 @@ export function LineupPanel({ data, buff }: { data: HomeIdleData; buff?: PlayedB
     name: p.name,
     team: p.team,
     photo: photoOf(p.name),
-    next: versus(p.opponents),
+    next: against(p.opponents),
   }));
   const title = lineupTitle(data.lineupWeek);
   return (
-    <section className="home__object home__lineup" aria-label={title}>
-      <div className="home__band">
-        <h2 className="home__band-title">{title}</h2>
-        {buff && <Tag>{buff.name}</Tag>}
-      </div>
+    <Panel
+      flush
+      band
+      label={title}
+      className="home__object home__lineup"
+      title={
+        <>
+          <span className="home__band-title">{title}</span>
+          {buff && <Tag>{buff.name}</Tag>}
+        </>
+      }
+    >
       <div className={cx("home__cards", boost && "home__cards--nine")}>
-        {[...cards, ...(boost ? benchCards : [])].map((c) => (
-          <LineupCard key={c.strip ?? c.slot} {...c} />
-        ))}
+        <DoubleCaptainOn on={buff?.effect === "doubleCaptain"}>
+          {[...cards, ...(boost ? benchCards : [])].map((c) => (
+            <LineupCard key={c.strip ?? c.slot} {...c} />
+          ))}
+        </DoubleCaptainOn>
       </div>
       {!boost && (
         <p className="home__bench">
@@ -57,6 +66,6 @@ export function LineupPanel({ data, buff }: { data: HomeIdleData; buff?: PlayedB
           ))}
         </p>
       )}
-    </section>
+    </Panel>
   );
 }

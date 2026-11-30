@@ -5,7 +5,7 @@ import { cx } from "../util/cx";
 import "./TierCrest.css";
 
 /** A tier by its name alone, with no division: what a crest or a tier's colour needs. */
-export type TierKind = Tier["tier"];
+type TierKind = Tier["tier"];
 type Ranked = Exclude<TierKind, "unranked">;
 
 /** The class that sets a tier's ranked colour as `color` (`--tier-*`, plate.md, Colour); none for Unranked. */

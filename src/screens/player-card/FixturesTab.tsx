@@ -1,8 +1,8 @@
-import { bestOf, Table, YOUR_TIME } from "../../parts";
+import { bestOf, DOT, faceOff, Table, YOUR_TIME } from "../../parts";
 import type { TeamCode } from "../../fixtures/week3";
 import type { FixtureRow } from "./card";
 import { WeekCell, weekStarts } from "./WeekCell";
-import { dot, WORDS } from "./words";
+import { WORDS } from "./words";
 
 /** Fixtures: his team's next series, each week's number once, and your time. */
 export function FixturesTab({ team, rows }: { team: TeamCode; rows: FixtureRow[] }) {
@@ -21,11 +21,9 @@ export function FixturesTab({ team, rows }: { team: TeamCode; rows: FixtureRow[]
             cell: (r) => (
               <>
                 {r.day}
-                {dot}
-                <b>
-                  {team} {WORDS.versus} {r.opponent}
-                </b>
-                {dot}
+                {DOT}
+                <b>{faceOff(team, r.opponent)}</b>
+                {DOT}
                 {bestOf(r.bestOf)}
               </>
             ),

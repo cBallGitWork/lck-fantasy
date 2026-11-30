@@ -4,7 +4,7 @@
 // worked from their games (played.ts); everyone else's season is typed once here and spread over
 // his team's series, Week 3's pinned where a page draws it. Every name and number is an example.
 
-import season from "../../data/lck/season-2027.json";
+import { SEASON_DATA as season, SEASON_FILE } from "../region";
 import { sum } from "../parts/util/sum";
 import { WON_PER_M } from "../parts/text/money";
 import type { PersonRole } from "../rift";
@@ -30,14 +30,14 @@ export interface StatsPlayer {
 /** A row as typed: the squad's nine without season points, which their games give. */
 type Typed = Omit<StatsPlayer, "priceM" | "points"> & { points?: number };
 
-/** Each pick's made-up price, as data/lck/season-2027.json holds it: a player's by handle, a coach's by team. */
+/** Each pick's made-up price, as the season's data holds it: a player's by handle, a coach's by team. */
 const PRICES_M = new Map(
   season.prices.flatMap(({ picks }) => picks).map((p) => [p.role === "coach" ? `coach:${p.team}` : p.handle, p.won / WON_PER_M]),
 );
 
 function priced(row: Typed): StatsPlayer {
   const priceM = PRICES_M.get(row.role === "coach" ? `coach:${row.team}` : row.name);
-  if (priceM === undefined) throw new Error(`${row.name} has no price in data/lck/season-2027.json`);
+  if (priceM === undefined) throw new Error(`${row.name} has no price in ${SEASON_FILE}`);
   return { ...row, priceM, points: row.points ?? squadSeason(row.name) };
 }
 

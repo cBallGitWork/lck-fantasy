@@ -3,7 +3,7 @@
 
 export { POINTS_SQUAD, WEEK1_PLAYED, WEEK2_PLAYED, type Played, type PointsPick } from "./played";
 
-import { sum } from "../parts";
+import { against, DOT, sum } from "../parts";
 import { LINEUP_ORDER, type Mark, type PersonRole, type SlotKey, type SquadSlot } from "../rift";
 import { POINTS_SQUAD, WEEK1_PLAYED, WEEK2_PLAYED, type Played, type PointsPick } from "./played";
 import { captained, playerId, seriesPoints, TEAM_CAP, type TeamCode } from "./competition";
@@ -169,6 +169,9 @@ export interface PerfectPick {
   mine?: boolean;
   /** Each series he has points in this week, and his points in it, a coach's result in. */
   played: { id: string; points: number }[];
+  /** Each series he played and his points in it: `v GEN 12`. */
+  seriesLines: string[];
+  /** His series on one line: `v GEN 12 · v DK 5`. */
   line: string;
 }
 
@@ -225,6 +228,7 @@ function perfectGameOf(week: number): PerfectPick[] {
       const points = seriesPointsIn(c.name, s.id);
       return points === undefined ? [] : [{ id: s.id, points, opponent: fromSide(s, c.team).opponent }];
     });
+    const seriesLines = played.map((s) => `${against([s.opponent])} ${s.points}`);
     const isCaptain = c === captain;
     return {
       slot: LINEUP_ORDER[i] ?? "coach",
@@ -236,7 +240,8 @@ function perfectGameOf(week: number): PerfectPick[] {
       captain: isCaptain || undefined,
       mine: MY_PLAYERS.has(c.name) || undefined,
       played: played.map(({ id, points }) => ({ id, points })),
-      line: played.map((s) => `v ${s.opponent} ${s.points}`).join(" · "),
+      seriesLines,
+      line: seriesLines.join(DOT),
     };
   });
 }

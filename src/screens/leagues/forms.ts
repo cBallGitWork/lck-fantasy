@@ -89,7 +89,7 @@ export const codeOf = (codeOrLink: string) => (codeOrLink.trim().split("/").pop(
 export const joinBoxCode = (linkedCode?: string, pictureCode?: string) => pictureCode ?? (linkedCode ? codeOf(linkedCode) : "");
 
 /** What Join does with a code (spec/08, Private leagues). */
-export type JoinOutcome = { kind: "none" } | { kind: "open"; id: string } | { kind: "join"; entry: PrivateEntry };
+type JoinOutcome = { kind: "none" } | { kind: "open"; id: string } | { kind: "join"; entry: PrivateEntry };
 
 /**
  * A code for a league the manager is in opens its table; a code for one they were removed from finds nothing, the same as a code

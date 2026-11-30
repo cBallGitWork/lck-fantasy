@@ -1,8 +1,7 @@
 // The made-up Split 1's teams and values, and the sample manager, as the approved pictures share
 // them. Every name and number is an example.
 
-import season from "../../data/lck/season-2027.json";
-import { REGION } from "../region";
+import { REGION, SEASON_DATA as season } from "../region";
 
 export const TEAMS = {
   T1: "T1",
@@ -31,7 +30,7 @@ export const COMPETITION_TITLE = `${COMPETITION} ${season.year}`;
 /**
  * The competition's values the pictures share: the Captain's multiplier, each series' length, the
  * most players from one team, the points a transfer over the free ones costs, the three buffs (spec/06).
- * The multipliers, team cap, hit and buffs are data/lck/season-2027.json's settings.
+ * The multipliers, team cap, hit and buffs are the season's data's settings.
  */
 export const CAPTAIN_MULTIPLIER = season.settings.carryMultiplier;
 /** The games that count in a series: its best two (spec/05). */
@@ -51,10 +50,13 @@ function buffMultiplier(name: BuffName): number {
   return multiplier;
 }
 
+/** Each Captain's multiplier under Double Captain (spec/06), which the C's hover says while it is on. */
+export const DOUBLE_CAPTAIN_MULTIPLIER = buffMultiplier("Double Captain");
+
 /** Each buff's one line (spec/06): its Pick Team card's. */
 export const BUFF_DOES: Record<BuffName, string> = {
   "Bench Boost": "Your bench players score this week too",
-  "Double Captain": `A second Captain; both score ×${buffMultiplier("Double Captain")}`,
+  "Double Captain": `A second Captain; both score ×${DOUBLE_CAPTAIN_MULTIPLIER}`,
   "Coach Diff": `Your coach scores ×${buffMultiplier("Coach Diff")} this week`,
 };
 
@@ -83,6 +85,9 @@ export const MANAGER = {
   name: "Sam Lee",
   country: "United Kingdom",
 } as const;
+
+/** The account the top bar shows on a signed-in screen: the sample manager's team until real sign-in (#42) reads it. */
+export const SIGNED_IN: string = MANAGER.team;
 
 /** A player's or coach's id, as his card is reached by: his name in lower case. */
 export const playerId = (name: string) => name.toLowerCase();

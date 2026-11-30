@@ -1,4 +1,5 @@
 // Profile's words, named once. Every word a player reads on this screen lives here.
+import { DOT, HEADS, weekName } from "../../parts";
 import type { FollowState } from "./fixtures";
 
 /** Profile's tabs, in their order; each is also the tab's key. */
@@ -11,15 +12,15 @@ export const WORDS = {
   /** The tab list's name, for a reader. */
   profile: "Profile",
   leagues: "Leagues",
-  average: "Average",
-  highest: "Highest",
-  bench: "Bench",
+  average: HEADS.average,
+  highest: HEADS.highest,
+  bench: HEADS.bench,
   slot: "Slot",
-  player: "Player",
-  pts: "Pts",
-  series: "Series",
+  player: HEADS.player,
+  pts: HEADS.pts,
+  series: HEADS.series,
   week: "Week",
-  total: "Total",
+  total: HEADS.total,
   weekRank: "Week rank",
   overall: "Overall rank",
   move: "Rank move",
@@ -33,7 +34,7 @@ export const WORDS = {
   buffsLeft: "Buffs left:",
   /** History: each ended season's final tier and rank on Overall (spec/08). */
   pastSeasons: "Past seasons",
-  season: "Season",
+  season: HEADS.season,
   tier: "Tier",
   rank: "Rank",
   out: "Out",
@@ -41,16 +42,11 @@ export const WORDS = {
   ptsGained: "Pts gained",
 } as const;
 
-export const dot = " · ";
-
-/** `Week 3`: the week's head on Points and Transfers, and a History row. */
-export const weekNo = (week: number) => `${WORDS.week} ${week}`;
-
 /** `Loading Week 3's team`: what a reader hears while her team is on its way. */
-export const weekTeam = (week: number) => `Loading ${weekNo(week)}'s team`;
+export const weekTeam = (week: number) => `Loading ${weekName(week)}'s team`;
 
 /** `Cheers and jeers · Week 3`: the side's head on Points. */
-export const cheersWeek = (cheers: string, week: number) => `${cheers}${dot}${weekNo(week)}`;
+export const cheersWeek = (cheers: string, week: number) => `${cheers}${DOT}${weekName(week)}`;
 
 /** `Cheer from Dan`: under a cheer or jeer, before the sender's name. */
 export const fromWord = "from";

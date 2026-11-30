@@ -1,10 +1,10 @@
-import { MANAGER } from "../../fixtures/week3";
-import { type Column, cx, Empty, money, GoLink, LinkGo, MeDot, PageFrame, PageHead, pct, Table, Time, WeekStep } from "../../parts";
+import { SIGNED_IN } from "../../fixtures/week3";
+import { type Column, cx, Empty, money, GoLink, LinkGo, MeDot, PageFrame, PageHead, pct, Table, TeamCode, Time, WeekStep } from "../../parts";
 import { cardGo, type Go } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { PriceMove, PriceWeek } from "./fixtures";
 import "./price-changes.css";
-import { teamRole, weekPrices, WORDS } from "./words";
+import { weekPrices, WORDS } from "./words";
 
 /** A name opens the player's card, or the coach's. */
 export const cardOf = (row: PriceMove) => cardGo(row.id, row.role === "coach");
@@ -19,13 +19,12 @@ const COLUMNS: Column<PriceMove>[] = [
     head: WORDS.player,
     cell: (row) => (
       <>
+        <TeamCode team={row.team} />{" "}
         <GoLink go={cardOf(row)} className="price-changes__name hover-line">
           {row.name}
         </GoLink>
         {row.mine && <MeDot />}
-        <small className="price-changes__meta quiet">
-          {teamRole(row.team, ROLE_NAME[row.role])}
-        </small>
+        <small className="price-changes__meta quiet">{ROLE_NAME[row.role]}</small>
       </>
     ),
   },
@@ -61,7 +60,7 @@ export function PriceChangesPage({
   howPricesMove?: Go;
 }) {
   return (
-    <PageFrame screen="price-changes" active="stats" account={MANAGER.team}>
+    <PageFrame screen="price-changes" active="stats" account={SIGNED_IN}>
       <div className="price-changes__head">
         <PageHead title={WORDS.title} hangul={WORDS.hangul} />
         <WeekStep prev={prev} next={next} className="price-changes__week">

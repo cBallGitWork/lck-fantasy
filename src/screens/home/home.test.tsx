@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { CAPTAIN_MULTIPLIER } from "../../fixtures/competition";
+import { CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
 import { STREAMS } from "../../fixtures/streams";
 import { expectInOrder, hovers, html, press, text, trucksOutsideCredit } from "../../testing/render";
 import { FOLLOWING } from "../following/fixtures";
@@ -69,6 +69,11 @@ describe("a series live (1440.png)", () => {
     const days = markup.slice(markup.indexOf("series-list")).match(/<span class="quiet">(Wed|Thu|Fri|Sat|Sun)?<\/span><span>/g);
     expect(days?.filter((d) => d.includes("quiet\"><"))).toHaveLength(5);
     expect(days).toHaveLength(10);
+  });
+
+  test("the live band is a row, not a heading: the panel is named Live, the band holds the score", () => {
+    const markup = html(<Home data={HOME_LIVE} />);
+    expect(markup).toContain('<section class="panel panel--band panel--flush home__object" aria-label="Live"><div class="panel__title">');
   });
 
   test("marks the remembered pick, greys out a stream not live, and shows the pick on the screen", () => {
@@ -141,7 +146,7 @@ describe("nothing live (1440-idle.png)", () => {
   });
 
   test("marks your Most captained with the dot", () => {
-    expect(html(<Home data={HOME_IDLE} />)).toMatch(/T1<\/span> <b>Faker<\/b><span class="me-dot"/);
+    expect(html(<Home data={HOME_IDLE} />)).toMatch(/T1 <b>Faker<\/b><span class="me-dot"/);
   });
 
   test("shows the same star and flop to every manager, every one still tied", () => {

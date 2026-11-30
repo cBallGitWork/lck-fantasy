@@ -7,7 +7,7 @@ export interface AutoSub {
   in: Pick;
 }
 
-export interface ScoringLineup {
+interface ScoringLineup {
   /** The starters who score, after subs; a starter nobody could replace stays, scoring 0. */
   lineup: SquadPick[];
   subs: AutoSub[];

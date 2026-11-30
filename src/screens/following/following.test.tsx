@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { expectDeadlinePart, expectInOrder, html, noop, text, trucksOutsideCredit } from "../../testing/render";
-import { accept, decline, movesSummary, playersLine, receiverLine, removeFollower, sendCheer, unfollow, type DeadlineItem } from "./feed";
+import { accept, decline, movesSummary, playerPoints, receiverLine, removeFollower, sendCheer, unfollow, type DeadlineItem } from "./feed";
 import { FOLLOWING, PICKER_AS_DRAWN } from "./fixtures";
 import { FollowingScreen } from ".";
 import { FollowingView } from "./FollowingView";
@@ -26,17 +26,17 @@ describe("the page (1440.png)", () => {
       "Chovy Was Right There",
       "20",
       "GEN 2–1 HLE",
-      "Kiin 5 · Canyon 7 · Chovy 8",
+      "GEN Kiin 5 · GEN Canyon 7 · GEN Chovy 8",
       "Ended Sat 10:20am",
       "Cheer / Jeer ›",
       "Jae Kim",
       "NS 0–2 KRX",
-      "Rich 4 · ucal 2 (Captain) · Lehends 3",
+      "KRX Rich 4 · KRX ucal 2 (Captain) · NS Lehends 3",
       "Ended Fri 1:00pm",
       "Cheer / Jeer ›",
       "Dan Okafor",
       "T1 2–1 HLE",
-      "Oner 11 · Faker 18 (12 × 1.5) · Keria 5",
+      "T1 Oner 11 · T1 Faker 18 (12 × 1.5) · T1 Keria 5",
       "Cheer sent",
       "Minji Park",
       "Bench Boost, 5 transfers, −18",
@@ -58,9 +58,9 @@ describe("the page (1440.png)", () => {
       "Jae Kim",
       "GEN 2–0 BRO",
       "Captain haul",
-      "Ruler 21 (14 × 1.5)",
+      "GEN Ruler 21 (14 × 1.5)",
       "Minji Park",
-      "Chovy 21",
+      "GEN Chovy 21",
       "Ended Sun 12:30pm",
     ]);
   });
@@ -234,5 +234,9 @@ test("summaries read as the picture writes them", () => {
   const moves = (over: Partial<DeadlineItem>): DeadlineItem => ({ kind: "deadline", id: "x", manager: FOLLOWING.following[0]!, transfers: 0, swaps: [], ...over });
   expect(movesSummary(moves({ transfers: 1 }))).toBe("1 transfer");
   expect(movesSummary(moves({ buff: "Bench Boost", transfers: 5, hit: 18 }))).toBe("Bench Boost, 5 transfers, −18");
-  expect(playersLine([{ name: "Faker", points: 18, captain: { before: 12 } }], 1.5)).toBe("Faker 18 (12 × 1.5)");
+  expect(playerPoints({ name: "Faker", team: "T1", points: 18, captain: { before: 12 } }, 1.5)).toBe("18 (12 × 1.5)");
+});
+
+test("a series line names each player as team bar, code, name (plate.md, A team's colour)", () => {
+  expect(html(view())).toMatch(/<small class="following__sub"><i class="team-bar"[^>]*><\/i>GEN Kiin 5/);
 });

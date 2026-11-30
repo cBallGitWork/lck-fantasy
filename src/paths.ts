@@ -63,7 +63,8 @@ export const SCREEN_NAME: Record<ScreenKey, string> = {
   priceChanges: "Price changes",
   priceChangesWeek: "Price changes",
   settings: "Settings",
-  hub: REGION.name,
+  /** `Schedule` in both regions (spec/12, LCK hub; spec/16). */
+  hub: "Schedule",
   playerCard: "Player",
   coachCard: "Coach",
   profile: "Manager",
@@ -80,8 +81,11 @@ export const PRODUCT = "Flol";
 /** The tab's title for a route (`/pick-team` gives `Pick Team · Flol`); the product's name alone for any other. */
 export function pageTitle(routeId: string | undefined): string {
   const key = (Object.keys(PATHS) as ScreenKey[]).find((k) => PATHS[k] === routeId);
-  return key ? `${SCREEN_NAME[key]} · ${PRODUCT}` : PRODUCT;
+  return key ? tabTitle(SCREEN_NAME[key]) : PRODUCT;
 }
+
+/** A page's name in the tab: `Pick Team · Flol`. */
+export const tabTitle = (name: string) => `${name} · ${PRODUCT}`;
 
 /** The `$params` a path names: `"/series/$seriesId"` gives `"seriesId"`. */
 type ParamName<P extends string> = P extends `${string}$${infer Name}/${infer Rest}`

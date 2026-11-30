@@ -1,7 +1,7 @@
 // Privacy and Terms are plain pages whose words are docs/legal/*.md (spec/12, Settings): this reads
 // the little markdown they use (paragraphs, `- ` lists, **bold**, links to each other).
 
-export const LEGAL_PAGES = ["privacy", "terms"] as const;
+const LEGAL_PAGES = ["privacy", "terms"] as const;
 export type LegalPage = (typeof LEGAL_PAGES)[number];
 
 /** A run of a line: plain, bold, or a link to the other legal page. */

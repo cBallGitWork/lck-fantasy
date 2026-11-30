@@ -18,8 +18,9 @@ import {
   type PerfectPick,
 } from "../../fixtures/week3";
 import { TOP_MANAGER } from "../../fixtures/managers";
+import { weekLine } from "../../parts";
 import type { PerfectGameData, PerfectPlayer, PlayerSeries } from "./types";
-import { weekLine, weekSeries } from "./words";
+import { weekSeries } from "./words";
 
 /** Whose games the picture draws, champion and win, from every page's games (src/fixtures/games.ts): Week 3's alone. */
 const DRAWN = new Set(["Faker"]);

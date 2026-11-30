@@ -66,7 +66,7 @@ describe("a sim day replayed through the live path", () => {
       for (const p of game.players) expect(live.players.find((lp) => lp.esportsPlayerId === p.playerId)!.stats).toEqual(settled(game, p.participantId));
       for (const team of game.teams) expect(live.teams.find((lt) => lt.teamId === team.teamId)!.stats).toEqual({ ...teamGameStats(game, team.teamId), won: false });
     }
-    expect(await t.query(internal.admin.alerts.alerts, {})).toEqual([]);
+    expect(await t.run((ctx) => ctx.db.query("alerts").collect())).toEqual([]);
   });
 });
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { bdd, canyon, coach, fourFromT1, peyz, player, REGULAR_SETTINGS, ruler, validSquad, withStarter } from "./squads.fixture";
-import { squadProblems } from "./squad";
+import { offRoster, pickKey, squadProblems } from "./squad";
 
 describe("squadProblems", () => {
   test("a valid squad of nine breaks no rule", () => {
@@ -97,5 +97,18 @@ describe("squadProblems", () => {
     const squad = validSquad();
     squad.bench = [squad.bench[0]!, ruler];
     expect(squadProblems(squad, REGULAR_SETTINGS)).toContainEqual({ rule: "pickedTwice", pickId: "ruler" });
+  });
+});
+
+describe("offRoster (spec/01, Roles)", () => {
+  test("a pick sent with another team or role than his roster's, or off it, is named; the rest pass", () => {
+    const faker = player("faker", "t1", "mid");
+    const roster = new Map([[pickKey(faker), faker], [pickKey(coach("kt")), coach("kt")]]);
+    const sent = [faker, player("faker", "gen", "mid"), player("faker", "t1", "bot"), coach("kt"), player("nobody", "t1", "mid")];
+    expect(offRoster(sent, roster).map((pick) => [pick.teamId, pick.role, pick.id])).toEqual([
+      ["gen", "mid", "faker"],
+      ["t1", "bot", "faker"],
+      ["t1", "mid", "nobody"],
+    ]);
   });
 });

@@ -50,7 +50,7 @@ const KEY: Record<string, string> = {
   "series/next": "Split 1 Week 4 · Wed 20 Jan",
   "compare/compare": "Chovy",
   "compare/pick": 'placeholder="Find a player"',
-  "compare/coaches": "Coach · GEN",
+  "compare/coaches": "Ryu",
   "perfect-game/rift": 'href="/player/faker"',
   "perfect-game/card": 'class="lineup"',
   "price-changes/patch": "Week 4",

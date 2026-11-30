@@ -7,7 +7,7 @@ import {
   COMPETITION,
   formOf,
   HIT_POINTS,
-  MANAGER,
+  SIGNED_IN,
   PICK_TEAM_SQUAD,
   playerId,
   rankAmong,
@@ -166,7 +166,7 @@ function cardOf(p: ListPlayer): CardFacts {
 
 /** Everything the picture shows, as the page's props. */
 export const TRANSFERS_PICTURE: TransfersPageProps = {
-  account: MANAGER.team,
+  account: SIGNED_IN,
   competition: COMPETITION,
   week: "Week 4",
   lastWeek: 3,

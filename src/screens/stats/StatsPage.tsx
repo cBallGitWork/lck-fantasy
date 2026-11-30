@@ -169,7 +169,7 @@ function columns(view: StatsView, onChange: StatsPageProps["onChange"]): Column<
   const sortable = (key: SortKey, head: string, cell: Column<Ranked>["cell"], group = false): Column<Ranked> => ({
     key,
     head: (
-      <button type="button" className="stats__sort key-bare" onClick={() => onChange({ sort: key })}>
+      <button type="button" className="stats__sort key-bare hit-target" onClick={() => onChange({ sort: key })}>
         {head}
       </button>
     ),

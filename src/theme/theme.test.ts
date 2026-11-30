@@ -107,6 +107,25 @@ test("a key that can't be pressed has one look, .key-off: mid on fill, no edge, 
   expect(offenders(/:disabled\s*[,{]/)).toEqual([]);
 });
 
+test("focus always shows: the 2px signal ring on every control, and no input hides it but Field's, whose box shows its focus (plate.md, Accessibility; UI-055)", () => {
+  expect(rule(":focus-visible")).toContain("outline: var(--m-rule-heavy) solid var(--signal)");
+  expect(offenders(/outline:\s*(?:none|0)\b/)).toEqual([join("parts", "controls", "Field.css")]);
+});
+
+test("a target drawn under 24px is hit at 24 or more: .hit-target grows its area around its middle (plate.md, Accessibility; UI-057)", () => {
+  expect(rule(".hit-target::after")).toMatch(/min-width: var\(--m-target\);\s*min-height: var\(--m-target\);/);
+  expect(themeVars()).toContainEqual(["--m-target", "24px"]);
+  // Stats' sort heads, a Transfers tile's ×, Series' VOD (a LinkGo) and Points' `v HLE ›`.
+  for (const [file, pattern] of [
+    ["screens/stats/StatsPage.tsx", /className="stats__sort key-bare hit-target"/],
+    ["screens/transfers/RiftSquad.tsx", /className="transfers__x hit-target"/],
+    ["parts/controls/LinkGo.tsx", /className="link-go hover-line hit-target"/],
+    ["screens/points/PointsCard.tsx", /className="points__card-go hover-line hit-target"/],
+  ] as const) {
+    expect(code(join(SRC, file)), file).toMatch(pattern);
+  }
+});
+
 const PAIRS = [
   ["text", "bg"],
   ["text", "paper"],

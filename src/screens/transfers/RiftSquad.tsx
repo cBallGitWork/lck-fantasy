@@ -74,7 +74,7 @@ function Strip({ holder, onSell }: { holder: SlotHolder; onSell: () => void }) {
     <>
       <button
         type="button"
-        className="transfers__x"
+        className="transfers__x hit-target"
         aria-label={keyFor(WORDS.sell, holder.player.name)}
         onClick={(e) => {
           e.stopPropagation();

@@ -242,7 +242,8 @@ test("Make Captain moves the one C, never to the coach; the old Captain is left 
 test("the live region says Saved on a save and the new Captain on Make Captain; nothing else", () => {
   const nameOf = (id: string) => (PICK_TEAM_DATA.players[id] as PickPlayer).name;
   const news = (action: PickAction, state = PICK_TEAM_STATES.rift) => pickNews(action, state, reduce(state, action), nameOf);
-  expect(news({ type: "save" })).toBe("Saved");
+  expect(news({ type: "save" }, PICK_TEAM_STATES.swap)).toBe("Saved");
+  expect(news({ type: "save" })).toBeUndefined();
   expect(news({ type: "makeCaptain", id: "ruler" })).toBe("Ruler is your Captain");
   expect(news({ type: "makeCaptain", id: "faker" })).toBeUndefined();
   expect(news({ type: "view", view: "cards" })).toBeUndefined();

@@ -4,6 +4,8 @@ Where a manager sets his starters, bench order and Captain, and plays a buff, be
 
 **Approved:** Craig, 19 Nov 2026, as the pick of the look trial ([foundations.md](../../foundations.md), The trial fills them). Six pictures were drawn blind, lettered A to F; two full panels put F, Arena, first and the ringer last; Craig picked "f", then asked "so build this?". The trial, every round's findings and his calls are in [proposals/2026-11-19-trial/](../../proposals/2026-11-19-trial/panel-findings.md). Names, teams and numbers are a made-up Split 1 Week 4.
 
+**Overruled, 30 Nov 2026** (Craig, "Yes to all", after the design panel on the built site; [plate.md](../../plate.md#decided)): only the page's one main panel takes the blue title band; tiles sit on a card of the team's colour, dimmed only when benched or locked; one state colour set, yours in `--banner`; a buff asks for a confirm before it is played (spec/06). The picture is to be redrawn.
+
 **Card view and mid-swap:** Craig, 25 Nov 2026, redrawn in this look from their 14 Nov pictures. Asked whether Card view's bench should be the starters' cards or the Rift's shirt tiles, he said "Same cards"; shown both pictures, "Yes, save both". `pick.html` is the old look's mock-up, kept because other screens' mock-ups draw it behind their overlays.
 
 Arena is the first picture in the new look: the LCK's navy as the ground, IBM Plex for Latin, Hangul and figures, gold where you act. It binds this screen's layout, content and order now. The look's colours and type are in [plate.md](../../plate.md) and the token layers (`src/theme/`).

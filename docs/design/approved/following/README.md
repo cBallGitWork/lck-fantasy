@@ -4,6 +4,8 @@ The feed of managers you follow, your requests, trucks, follows and followers. R
 
 **Approved:** Craig, 14 Nov 2026. In the round he picked a follow request from the profile only, one timeline newest first, and a following cap held as data; on trucking past weeks, "live or previous week (if next gameweek hasnt started)"; then "Yes, save it". Names, teams and numbers are a made-up LCK Cup Week 3, not roster data. Redrawn to [plate.md](../../plate.md) on 15 Nov 2026; this binds layout, content and order, and plate.md how it is drawn. The source is [docs/design/proposals/2026-11-14-following/](../../proposals/2026-11-14-following/) (`build.py`, `brief.md`).
 
+**Overruled, 30 Nov 2026** (Craig, "Yes to all", after the design panel on the built site; [plate.md](../../plate.md#decided)): the page is redrawn in the navy look, and a cheer's or jeer's panel drawn as the side of a real LED truck (spec/14). The picture is to be redrawn.
+
 **Changed by Craig, 16 Nov 2026:** the week's deadline shows once under its head and the deadline rows drop it and their `Deadline:`; no Bo3 on series rows; the side's head is `Trucks`.
 
 | File | Shows |

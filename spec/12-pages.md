@@ -211,6 +211,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the approved picture
 (`docs/design/approved/home/`).
 
+- **What Flol is:** one line, from Help's intro (Craig, 30 Nov 2026, "Yes to all"). Home alone;
+  his no-explainer-lines rule holds everywhere else.
 - **A series live:** the stream, muted, with the Live page's picker and the manager's remembered
   pick. **Live ›** opens the Live page.
 - **Nothing live:** the manager's 7 starters for the week as a broadcast lineup, with C, and the

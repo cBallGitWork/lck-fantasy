@@ -4,6 +4,8 @@ The Series page: one series, its games, its events and each player's lines in ea
 
 **Approved:** Craig, 27 Nov 2026, "Yes, save it". The page was redrawn from scratch that day, after three redraws read to him as text and grey squares with no League in it. He asked for one idea, the design team first, and sent FPL's finished-match page: "two tab system needed id imagine". Four designers (a League player, a visual designer, an FPL player and an LCK fan) each came back with the same idea, the broadcast's lineup strip: both teams facing each other across a centre spine. Along the way he moved each name beside its series total ("i dont like on player stats where the player name is so far away from their total week score") and centred each event, its name under its mark. Which tab opens first and how a coach's lines read he left to Claude.
 
+**Overruled, 30 Nov 2026** (Craig, "Yes to all", after the design panel on the built site; [plate.md](../../plate.md#decided)): only the page's one main panel takes the blue title band, the rest the 2px rule. The picture is to be redrawn.
+
 The names, teams and numbers are a made-up LCK Cup Week 3 (Saturday 16 Jan), opened at the LCK hub's moment (Week 4, Tuesday). They match the Points, Live and hub pictures. This picture binds layout, content and order; [plate.md](../../plate.md) binds how it is drawn. The first approval was 16 Nov 2026 ([proposals/2026-11-16-series/](../../proposals/2026-11-16-series/)); the reviewers' findings for this round are in the PR.
 
 | File | Shows |

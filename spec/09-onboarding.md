@@ -9,6 +9,8 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
 
 ## Picking as a guest
 
+- The front door asks for the visitor's favourite team first, from a row of crests (Craig, 30 Nov
+  2026, "Yes to all").
 - A new visitor lands straight on the pick-a-team page, as UCL Fantasy's visitors do. A returning
   manager has a Log in link there.
 - An Auto-fill button fills the empty slots with a valid squad under budget, as UCL Fantasy and

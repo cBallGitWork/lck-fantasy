@@ -4,6 +4,8 @@ Team colour off the Rift: a small bar of a team's own colour before its code whe
 
 **Approved:** Craig, 24 Nov 2026. On the new look: a slight lack of colour, lots of blue and white, and it doesn't need much. Seven reviewers named team identity beside the team codes first. Crests were tried and set aside the same day (Craig: text is better for the teams, as the crests are our own creation), and he chose the code with a bar of the team's colour: "Yes, colour bar".
 
+**Overruled, 30 Nov 2026** (Craig, "Yes to all", after the design panel on the built site; [plate.md](../../plate.md#decided)): crests are back beside the team bar, about 24px in player rows and about 40px in team-only rows (fixtures, standings, Teams), sizes settled in the Transfers `/design` round; the bar stays. The picture is to be redrawn.
+
 | File | Shows |
 |---|---|
 | `1440-fixtures.png` | The LCK's fixtures, shot from the built app: the rows centred as FPL's and UCL Fantasy's, each team's code and kit either side of the time (Craig, 24 Nov 2026: "Yes, centre them"). The kit in place of the bar there is Claude's call, on Craig's "your call": five reviewers found the bar too thin for a row about two teams, where FPL and UCL Fantasy show a badge |

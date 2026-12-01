@@ -84,7 +84,7 @@ describe("the admin section (#398)", () => {
   test("Report shows open alerts by kind, the mismatches and the prices", () => {
     const report: SeasonReport = {
       season: "LCK 2027",
-      openAlerts: { feedDown: 1, noLaneOpponent: 0, pointsMismatch: 2 },
+      openAlerts: { feedDown: 1, noLaneOpponent: 0, pointsMismatch: 2, pageError: 4 },
       mismatches: 3,
       prices: {
         roles: [{ role: "mid", start: { dearest: { name: "Faker", won: 18_500_000 }, cheapest: { name: "Zeka", won: 15_000_000 } }, end: null }],
@@ -95,7 +95,7 @@ describe("the admin section (#398)", () => {
     };
     const out = text(page({ sim: false }, [], "Report", report));
     expect(out).toContain("LCK 2027");
-    expect(out).toContain(`${WORDS.kind.feedDown} 1 · ${WORDS.kind.noLaneOpponent} 0 · ${WORDS.kind.pointsMismatch} 2`);
+    expect(out).toContain(`${WORDS.kind.feedDown} 1 · ${WORDS.kind.noLaneOpponent} 0 · ${WORDS.kind.pointsMismatch} 2 · ${WORDS.kind.pageError} 4`);
     expect(out).toContain(`${WORDS.mismatches}: 3`);
     expect(out).toContain("Faker ₩18.5m, Zeka ₩15.0m");
     expect(out).toContain("Week 2: 3 up, 1 down");

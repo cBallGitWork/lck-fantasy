@@ -299,6 +299,6 @@ export default defineSchema({
     closedAt: v.optional(v.number()),
   })
     .index("by_matchDayEnd", ["matchDayEnd"])
-    .index("by_kind", ["kind"])
+    .index("by_kind_at", ["kind", "at"])
     .index("by_closedAt", ["closedAt"]),
 });

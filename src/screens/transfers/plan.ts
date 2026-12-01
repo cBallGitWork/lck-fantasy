@@ -4,7 +4,8 @@
 
 import { against } from "../../parts";
 import { BENCH_SLOTS, LINEUP_ORDER, ROLE_KEYS, ROLE_NAME, type Mark, type PersonRole, type SquadSlot } from "../../rift";
-import { added, removed, restored, roleEmpty, teamFull, toBuy, WORDS } from "./words";
+import { teamFull } from "../../parts";
+import { added, removed, restored, roleEmpty, toBuy, WORDS } from "./words";
 
 /** A player or coach as Transfers shows him: price in won, the last week's points, form, season total. */
 export interface ListPlayer {
@@ -52,7 +53,12 @@ export interface TransferRules {
 export interface Step {
   plan: Plan;
   toast: string;
+  /** A buy refused: the toast says why, and carries the error's warning triangle (plate.md, States). */
+  refused?: true;
 }
+
+/** What the last step did, as the list's top says it. */
+export type Note = Pick<Step, "toast" | "refused">;
 
 /** The nine slots in squad order. */
 export const SQUAD_SLOTS: readonly SquadSlot[] = [...LINEUP_ORDER, ...BENCH_SLOTS];
@@ -121,9 +127,9 @@ const noRoom = (role: PersonRole) => (role === "coach" ? WORDS.sellCoach : WORDS
  */
 export function add(squad: SquadPlayer[], plan: Plan, player: ListPlayer, rules: TransferRules): Step {
   const slot = targetFor(plan, player.role);
-  if (!slot) return { plan, toast: noRoom(player.role) };
+  if (!slot) return { plan, toast: noRoom(player.role), refused: true };
   const why = refusal(squad, plan, slot, player, rules);
-  if (why) return { plan, toast: why };
+  if (why) return { plan, toast: why, refused: true };
   const sold = { ...plan.sold, [slot]: player };
   /** One of the nine bought back is no buy at all (moves), so the toast says he is restored. */
   const back = squad.some((p) => p.id === player.id);
@@ -186,6 +192,9 @@ export interface ListFilters {
   sort: SortKey;
 }
 
+/** The list with nothing filtered, best points first. */
+export const NO_FILTERS: ListFilters = { role: ALL, search: "", team: ALL, sort: "points" };
+
 const SORT_VALUE: Record<SortKey, (p: ListPlayer) => number> = {
   points: (p) => p.points,
   price: (p) => p.priceWon,
@@ -229,10 +238,16 @@ export const slotHolding = (squad: SquadPlayer[], plan: Plan, id: string) => SQU
 /** One confirm this week: when, who went out and came in, and its hit (0 is free). */
 export interface Confirm {
   id: string;
+  /** When it was made, an ISO instant: what orders the week's confirms. */
+  at: string;
+  /** `Tue 9:10pm`: `at` in the manager's zone. */
   local: string;
   moves: { out: string; in: string }[];
   hit: number;
 }
+
+/** The week's confirms newest first by when each was made, whatever order they came in (approved/transfers/, What binds 5). */
+export const newestFirst = (confirms: Confirm[]) => [...confirms].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 
 /** The week after a confirm: the nine as arranged, the bank and free transfers left, and the line Confirmed lists. */
 interface AfterConfirm {

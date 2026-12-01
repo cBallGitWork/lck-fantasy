@@ -37,7 +37,7 @@ test("the picture's state holds its head, Rift, Total, bench, the Captain's week
     "Bench",
     "1. MidKT Bdd—Didn't play",
     "2. JungleKT Cuzz9",
-    "MidT1 Faker이상혁C17 ×1.5 · Captains averaged 1925",
+    "MidT1 Faker이상혁C17 ×1.5 · Average Captain 1925",
     "Full stats ›",
     "Leagues",
     "Overall · Emerald I48,2116,904",
@@ -95,7 +95,7 @@ test("the Captain's ×1.5 shows once, on his card; no tile shows it, and nothing
   for (const view of ["Rift view", "Card view"] as const) {
     const out = text(<PointsPage data={POINTS_FIXTURE} view={view} />);
     expect(out.match(/×/g)).toHaveLength(1);
-    expect(out.match(/Captains averaged/g)).toHaveLength(1);
+    expect(out.match(/Average Captain/g)).toHaveLength(1);
     expect(out).not.toMatch(/Subbed in/);
   }
 });
@@ -256,7 +256,7 @@ test("the card shows the picture: Faker's crest, role, team, name, hangul and C,
   expect(html(PICTURE)).toContain('alt="T1 crest"');
   expectInOrder(text(PICTURE), [
     "MidT1 Faker이상혁C",
-    "17 ×1.5 · Captains averaged 19",
+    "17 ×1.5 · Average Captain 19",
     "25",
     "GameKDAScoredPts",
     "Wedv HLE ›W 2–112",

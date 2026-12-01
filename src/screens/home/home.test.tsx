@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
+import { BUFF_DOES, CAPTAIN_MULTIPLIER, COACH_DIFF_MULTIPLIER } from "../../fixtures/week3";
 import { STREAMS } from "../../fixtures/streams";
 import { expectInOrder, hovers, html, press, text, trucksOutsideCredit } from "../../testing/render";
 import { FOLLOWING } from "../following/fixtures";
@@ -8,11 +8,11 @@ import { pickerOn } from "../following/useCheerPicker";
 import { PointsPage } from "../points/PointsPage";
 import { POINTS_FIXTURE } from "../points/fixtures";
 import { FeedRow } from "./band";
-import { HOME_BOOST, HOME_BOOST_LIVE, HOME_IDLE, HOME_LIVE } from "./fixtures";
+import { HOME_BOOST, HOME_BOOST_LIVE, HOME_COACH_DIFF, HOME_IDLE, HOME_LIVE } from "./fixtures";
 import { Home } from "./index";
 import type { HomeData } from "./types";
 
-const HEAD = ["Baron Steal FC", "바론 스틸 FC", "Emerald I", "에메랄드 1", "48,211", "6,904", "Badge"];
+const HEAD = ["Baron Steal FC", "바론 스틸 FC", "Emerald I", "에메랄드 1", "48,211", "6,904", "Sponsor"];
 const LEAGUES = ["Leagues", "All leagues ›", "United Kingdom", "1,402", "233", "T1 supporters", "3,118", "510", "Pub League", "2", "1", "Flol Discord", "14", "2", "Sponsor", "All sponsors are made up."];
 const NEXT = ["Next", "Week 5", "Wed 27 Jan 7:45am", "Week 6", "Wed 3 Feb 7:45am", "Week 7", "Wed 10 Feb 7:45am"];
 const deadline = (countdown: string, buff: string[] = []) => [
@@ -161,7 +161,7 @@ describe("nothing live (1440-idle.png)", () => {
     const markup = html(<Home data={unranked} />);
     expect(markup).toContain('<svg class="tier-crest tier-crest--unranked" style="width:var(--m-tier-crest-home)"');
     expect(markup).not.toContain("tier-mark__rank");
-    expectInOrder(page(unranked), ["Baron Steal FC", "바론 스틸 FC", "Unranked", "Badge"]);
+    expectInOrder(page(unranked), ["Baron Steal FC", "바론 스틸 FC", "Unranked", "Sponsor"]);
   });
 });
 
@@ -182,11 +182,16 @@ describe("a played buff (spec/12, Home)", () => {
     expect(page(HOME_BOOST_LIVE)).not.toContain("Buff");
   });
 
-  test("Double Captain: both Captains carry the C; Coach Diff: ×3 on the coach's card", () => {
-    const lineup = HOME_IDLE.lineup.map((p) => (p.name === "Ruler" ? { ...p, mark: "C" as const } : p.slot === "coach" ? { ...p, times: 3 } : p));
+  test("Double Captain: both Captains carry the C", () => {
+    const lineup = HOME_IDLE.lineup.map((p) => (p.name === "Ruler" ? { ...p, mark: "C" as const } : p));
     const markup = html(<Home data={{ ...HOME_IDLE, lineup }} />);
     expect(markup.match(/aria-label="Captain">C/g)).toHaveLength(2);
-    expectInOrder(page({ ...HOME_IDLE, lineup }), ["Coach", "×3", "kkOma"]);
+  });
+
+  test("Coach Diff: ×3 on the coach's card, Coach Diff's line its hover (spec/06; SPEC.md Glossary, hover)", () => {
+    const by = `×${COACH_DIFF_MULTIPLIER}`;
+    expectInOrder(page(HOME_COACH_DIFF), ["Coach", by, "kkOma"]);
+    expect(hovers(html(<Home data={HOME_COACH_DIFF} />))).toContainEqual([by, BUFF_DOES["Coach Diff"]]);
   });
 });
 

@@ -158,7 +158,8 @@ export function LeagueTable({
       }}
     />
   ) : (
-    league.name
+    // A name is the manager's own text: isolated, so a right-to-left mark in it never turns the line after it (LG-807).
+    <bdi>{league.name}</bdi>
   );
   const keys =
     league.kind === "private" ? (

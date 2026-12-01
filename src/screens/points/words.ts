@@ -47,5 +47,5 @@ export const stillToPlay = (opponent: string) => `, ${against([opponent])}`;
 /** `≈6`: a tier gap's points, ≈ as others still score; `pts to` or `pts clear of` and the tier follow. */
 export const approx = (points: number) => `≈${points}`;
 
-/** `17 ×1.5 · Captains averaged 19`: the Captain's working and the average Captain, once, on his card. */
-export const captainNote = (before: number, by: number, who: string, average: number) => `${before} ×${by}${DOT}${who}s averaged ${average}`;
+/** `17 ×1.5 · Average Captain 19`: the Captain's working and the average Captain's points (spec/12), once, on his card. */
+export const captainNote = (before: number, by: number, who: string, average: number) => `${before} ×${by}${DOT}Average ${who} ${average}`;

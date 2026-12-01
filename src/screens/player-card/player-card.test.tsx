@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
+import { WORDS } from "./words";
 import { CARD_FROM_PICK_TEAM, CARD_FROM_POINTS, CARD_WITH_NEWS, WEEK4_BEFORE_GAMES } from "./fixtures";
 import { cardKeysGo, PlayerCardPage } from ".";
 import { weekStarts } from "./WeekCell";
@@ -8,7 +9,7 @@ import { weekStarts } from "./WeekCell";
 const HEAD = ["Mid · T1", "Faker", "이상혁", "Lee Sang-hyeok"];
 const STRIP_NEXT = ["W4 · Wed · Bo3", "v KT", "W4 · Sat · Bo3", "v GEN", "W5 · Thu · Bo3", "v BRO"];
 const TABS = ["This week", "Fixtures", "History", "Champions"];
-const PICK_TEAM_KEYS = ["✓ Captain", "Swap with bench", "Transfer out", "Compare ›"];
+const PICK_TEAM_KEYS = ["✓ Captain", "Swap with bench", "Sell", "Compare ›"];
 const PICK_TEAM_META = ["₩18.5m", "price 0.5", "18.3", "form · 2nd", "46%", "owned · 1st", "+1,204 / −310 transfers this week"];
 const PICK_TEAM_STRIP = ["W2 · Fri", "11", "v BFX", "W3 · Wed", "12", "v HLE", "W3 · Sat", "5", "Live", "v DK", ...STRIP_NEXT];
 /** The card as Pick Team opens it, with its keys (spec/12-pages.md:317); a test's own props win. */
@@ -70,7 +71,7 @@ describe("This week, opened from Points with T1 v DK game 2 live: the same card 
       "Sat · v DK", "1–0", "5",
       "G1", "Orianna", "· W", "5/2/8", "4",
       "G2", "Sylas", "· 14:20", "1/0/2", "1",
-      "Week 3", "Captain 17 × 1.5, rounded down", "25",
+      "Week 3", "Captain 17 ×1.5, rounded down", "25",
       ...PICK_TEAM_SEASON,
     ]);
   });
@@ -170,7 +171,7 @@ describe("the Pick Team keys go on", () => {
     expect(markup.match(/tile--bench tile--fit/g)).toHaveLength(1);
   });
 
-  test("Transfer out to Transfers with him already sold", async () => {
+  test("Sell to Transfers with him already sold", async () => {
     expect(goes.transferOut).toBe("/transfers?sell=faker");
     // His slot is the dashed empty slot, ↺ to put him back (spec/12, A sold player's slot), the list on mids.
     const markup = await htmlAt(goes.transferOut);
@@ -246,10 +247,23 @@ describe("the portrait (spec/13, Shirts and crests)", () => {
   });
 });
 
-describe("the keys follow where the card opened (spec/12-pages.md:317; UI-262)", () => {
-  const PICK_TEAM_ONLY = ["✓ Captain", "Make Captain", "Swap with bench", "Transfer out"];
+describe("the route", () => {
+  test("AC-836: an address naming no player says so, never Faker's card (plate.md, States: Empty)", async () => {
+    const out = await htmlAt("/player/nobody");
+    expectInOrder(plain(out), [WORDS.noSuchPlayer, "Stats ›"]);
+    expect(out).not.toContain("Faker");
+  });
 
-  test("from Pick Team: Captain, Swap with bench and Transfer out", async () => {
+  test("a player in the made-up list opens his card", async () => {
+    expect(plain(await htmlAt("/player/chovy"))).not.toContain(WORDS.noSuchPlayer);
+    expect(await htmlAt("/player/faker")).toContain("Faker");
+  });
+});
+
+describe("the keys follow where the card opened (spec/12-pages.md:317; UI-262)", () => {
+  const PICK_TEAM_ONLY = ["✓ Captain", "Make Captain", "Swap with bench", "Sell"];
+
+  test("from Pick Team: Captain, Swap with bench and Sell", async () => {
     expectInOrder(plain(await htmlAt("/player/faker?from=pickTeam")), PICK_TEAM_KEYS);
   });
 

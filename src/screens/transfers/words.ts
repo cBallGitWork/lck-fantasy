@@ -66,8 +66,8 @@ export const SORT_WORDS = { points: "Points", price: "Price", owned: "Owned" } a
 /** A role's players, for the group a card's ranks are among. */
 const ROLE_PLURAL: Record<PersonRole, string> = { top: "tops", jng: "junglers", mid: "mids", bot: "bots", sup: "supports", coach: "coaches" };
 
-/** `Season points · 4th of 10 tops`: before the card's season points, their rank among his role. */
-export const seasonRank = (rank: number, n: number, role: PersonRole) => `Season points${DOT}${placeOf(rank, `${n} ${ROLE_PLURAL[role]}`)}`;
+/** `Season · 4th of 10 tops`: before the card's season points, their rank among his role. */
+export const seasonRank = (rank: number, n: number, role: PersonRole) => `${HEADS.season}${DOT}${placeOf(rank, `${n} ${ROLE_PLURAL[role]}`)}`;
 
 /** `Kingen added`, `Siwoo removed`, `Siwoo restored`: what a step did. */
 export const added = (name: string) => `${name} added`;
@@ -77,8 +77,6 @@ export const restored = (name: string) => `${name} restored`;
 /** `1 player to buy`: why Review and confirm is off while a slot is empty. */
 export const toBuy = (n: number) => `${n} ${n === 1 ? "player" : "players"} to buy`;
 
-/** `Max 2 from T1`. */
-export const teamFull = (cap: number, team: string) => `Max ${cap} from ${team}`;
 
 /** `You'd have no Top`: the buy would leave the squad without one. */
 export const roleEmpty = (role: string) => `You'd have no ${role}`;

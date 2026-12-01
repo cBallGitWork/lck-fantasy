@@ -42,6 +42,9 @@ export const VERSUS = "v";
 /** Who a team plays, in order: `v GEN, HLE`. */
 export const against = (opponents: readonly string[]) => `${VERSUS} ${opponents.join(", ")}`;
 
+/** `Max 2 from T1`: why a pick past the team cap is refused, on the front door and Transfers. */
+export const teamFull = (cap: number, team: string) => `Max ${cap} from ${team}`;
+
 /** Two sides face to face: `Faker v Chovy`. */
 export const faceOff = (a: string, b: string) => `${a} ${VERSUS} ${b}`;
 
@@ -104,8 +107,11 @@ export const HINTS = {
 /** C's hover, the multiplier from the competition's data: `Scores ×1.5 this week`. */
 export const captainHint = (multiplier: number) => `Scores ×${multiplier} this week`;
 
+/** A move's way in words, as a screen reader says it: `up`, `down`. */
+export const moveWay = (up: boolean) => (up ? "up" : "down");
+
 /** A move in words, as a screen reader says it: `up 0.5`, `down 1`. */
-export const moveWords = (up: boolean, figure: string) => `${up ? "up" : "down"} ${figure}`;
+export const moveWords = (up: boolean, figure: string) => `${moveWay(up)} ${figure}`;
 
 /** A buff card's Play, for a screen reader: `Play Bench Boost`. */
 export const playBuff = (buff: string) => `${WORDS.play} ${buff}`;

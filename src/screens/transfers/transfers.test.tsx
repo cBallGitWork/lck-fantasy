@@ -3,14 +3,15 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { firstClick } from "./firstClick";
-import { VIEW_KEYS } from "../../parts";
+import { mToWon, VIEW_KEYS } from "../../parts";
 import { PATHS, transfersSelling } from "../../paths";
 import { BUFFS } from "../../fixtures/week3";
 import { expectDeadlinePart, expectInOrder, html, htmlAt, text } from "../../testing/render";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PICTURE_PLAN, TRANSFERS_PICTURE } from "./fixtures";
 import { lineupIds } from "./lineup";
-import { confirmTransfers, EMPTY_PLAN } from "./plan";
+import { add, confirmTransfers, EMPTY_PLAN, NO_FILTERS, remove, type Note } from "./plan";
+import { PlayerList } from "./PlayerList";
 import { TransfersPage } from "./TransfersPage";
 
 const named = (name: string) => [...TRANSFERS_PICTURE.squad, ...TRANSFERS_PICTURE.players].find((p) => p.name === name)!;
@@ -48,7 +49,7 @@ describe("Rift view mid-transfer (approved/transfers/1440.png)", () => {
 
   test("the card under them shows the player just bought, with × Sell", () => {
     expectInOrder(out, [
-      "TopNS Kingen₩6.5mSeason points · 6th of 10 tops24",
+      "TopNS Kingen₩6.5mSeason · 6th of 10 tops24",
       "Owned3%5th",
       "Gold lead at 155 of 13",
       "Solo kills6",
@@ -118,7 +119,7 @@ describe("List view (approved/transfers/1440-list.png)", () => {
   });
 
   test("the card sits under the table", () => {
-    expectInOrder(out, ["kkOma", "Season points ·", "× Sell"]);
+    expectInOrder(out, ["kkOma", "Season ·", "× Sell"]);
   });
 
   test("a sold player's row offers him back", () => {
@@ -150,6 +151,13 @@ describe("the confirm sheet (approved/transfers/1440-confirm.png)", () => {
     ]);
   });
 
+  test("its Bank goes from the bank before the round to the bank after it: a ₩9.0m player sold for an ₩8.0m one adds ₩1.0m", () => {
+    const squad = TRANSFERS_PICTURE.squad.map((p) => (p.slot === "flex" ? { ...p, priceWon: mToWon(9) } : p));
+    const plan = { sold: { flex: { ...named("Kingen"), priceWon: mToWon(8) } }, replacing: null };
+    const out = text(<TransfersPage {...TRANSFERS_PICTURE} squad={squad} initialPlan={plan} reviewing />);
+    expect(out).toContain("Bank₩0.5m → ₩1.5m");
+  });
+
   test("its deadline is the Deadline part, and it stands off the page", () => {
     const out = html(<TransfersPage {...TRANSFERS_PICTURE} reviewing />);
     expectDeadlinePart(out.slice(out.indexOf("transfers__sheet-deadline")), "Wed 7:45am");
@@ -176,7 +184,7 @@ describe("before any change", () => {
 describe("once Siwoo → Kingen is confirmed (#215)", () => {
   const { squad, players, rules, confirms } = TRANSFERS_PICTURE;
   const after = confirmTransfers(squad, players, rules, [{ out: named("Siwoo").id, in: named("Kingen").id }], lineupIds(squad, PICTURE_PLAN));
-  const confirm = { id: "c3", local: "Tue 10:00pm", moves: after.moves, hit: after.hit };
+  const confirm = { id: "c3", at: "2027-01-19T22:00:00Z", local: "Tue 10:00pm", moves: after.moves, hit: after.hit };
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} squad={after.squad} rules={after.rules} confirms={[confirm, ...confirms]} initialPlan={EMPTY_PLAN} />);
 
   test("the squad has Kingen, the bank is the new one, and nothing is left to review", () => {
@@ -187,6 +195,30 @@ describe("once Siwoo → Kingen is confirmed (#215)", () => {
   test("the swap heads Confirmed · Week 4 with its cost and the only Undo", () => {
     expectInOrder(out, ["Confirmed · Week 4", "Siwoo → Kingen", "Tue 10:00pm · −6", "Undo", "Kiin → Zeus", "Peyz → Ruler"]);
     expect(out.match(/Undo/g)).toHaveLength(1);
+  });
+});
+
+test("confirms on different days list newest first, whatever order they come in, the latest with the only Undo", () => {
+  const out = text(<TransfersPage {...TRANSFERS_PICTURE} confirms={[...TRANSFERS_PICTURE.confirms].reverse()} />);
+  expectInOrder(out, ["Confirmed · Week 4", "Kiin → Zeus", "Tue 9:10pm · −6", "Undo", "Peyz → Ruler, Lehends → Delight", "Mon 6:02pm · No cost"]);
+  expect(out.match(/Undo/g)).toHaveLength(1);
+});
+
+describe("what the last step did, at the list's top", () => {
+  const { squad, players, rules } = TRANSFERS_PICTURE;
+  const list = (note: Note) =>
+    html(<PlayerList {...TRANSFERS_PICTURE} plan={EMPTY_PLAN} filters={NO_FILTERS} note={note} shown={null} onFilters={() => {}} onShow={() => {}} onBuy={() => {}} />);
+  const note = (page: string) => page.slice(page.indexOf("transfers__note"), page.indexOf("</p>", page.indexOf("transfers__note")));
+
+  test("a refused buy carries the warning triangle before its words (plate.md, States)", () => {
+    const refused = note(list(add(squad, EMPTY_PLAN, players[0]!, rules)));
+    expect(refused).toMatch(/warn-mark.*Sell a player first/);
+  });
+
+  test("a buy made has no triangle", () => {
+    const made = note(list(add(squad, remove(squad, EMPTY_PLAN, "flex").plan, named("Kingen"), rules)));
+    expect(made).toContain("Kingen added");
+    expect(made).not.toContain("warn-mark");
   });
 });
 
@@ -211,7 +243,7 @@ describe("Rift view or List view", () => {
   });
 });
 
-test("arriving from a player card's Transfer out, his slot is sold, whatever slot he stands in", async () => {
+test("arriving from a player card's Sell, his slot is sold, whatever slot he stands in", async () => {
   expect(await htmlAt(transfersSelling("faker"))).toContain('aria-label="Restore Faker"');
   expect(await htmlAt(transfersSelling("bdd"))).toContain('aria-label="Restore Bdd"');
   expect(await htmlAt(transfersSelling("nobody"))).not.toContain("transfers__empty");

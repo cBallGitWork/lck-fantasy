@@ -29,7 +29,7 @@ export const WORDS = {
   leagues: "Leagues",
   allLeagues: "All leagues",
   /** The sponsor's badge by Overall's tier, its slot until its name is approved. */
-  badge: "Badge",
+  badge: "Sponsor",
   /** A stream's picker, for a screen reader. */
   stream: "Stream",
 } as const;

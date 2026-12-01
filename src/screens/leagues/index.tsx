@@ -1,8 +1,8 @@
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { useDevState } from "../../parts";
-import { leagueGo, leagueJoinGo, pathTo } from "../../paths";
+import { Empty, useDevState } from "../../parts";
+import { leagueGo, leagueJoinGo, PATHS, pathTo } from "../../paths";
 import {
   BAD_CODE,
   COMPETITION,
@@ -14,6 +14,7 @@ import {
   NEW_LEAGUE_TABLES,
   NEW_TABLE,
   OPEN_LEAGUE_ID,
+  PICTURE_LEAGUE_ID,
   PRIVATE_LEAGUE_CAP,
   REMOVE_PICK,
   REMOVED_FROM,
@@ -75,7 +76,7 @@ const newLeagueOpens = (scoringFrom: number): NewLeagueOpens => {
 };
 
 /** The Remove pictures' picked row, as the confirm opens on it. */
-const removePicked: OpenForm = REMOVE_PICK ? { kind: "remove", id: OPEN_LEAGUE_ID, managerId: REMOVE_PICK.managerId, team: REMOVE_PICK.team } : null;
+const removePicked: OpenForm = REMOVE_PICK ? { kind: "remove", id: PICTURE_LEAGUE_ID, managerId: REMOVE_PICK.managerId, team: REMOVE_PICK.team } : null;
 
 /**
  * Leagues and one league's table (`/leagues/$leagueId`), on the shared Week 3 of Split 1, with the league forms as sheets over it.
@@ -95,8 +96,8 @@ export function LeaguesScreen() {
     created: { form: { kind: "created", league: makeLeague(NEW_LEAGUE.name, SCORING_WEEKS[0].week, NEW_LEAGUE.code, NEW_TABLE, newLeagueOpens(SCORING_WEEKS[0].week)).view } },
     join: { form: { kind: "join" }, joinCode: JOINABLE[0]?.view.code },
     "join-bad": { form: { kind: "join" }, joinCode: BAD_CODE, joinBad: true },
-    delete: { form: { kind: "delete", id: params.leagueId ?? OPEN_LEAGUE_ID } },
-    leave: { form: { kind: "leave", id: params.leagueId ?? OPEN_LEAGUE_ID } },
+    delete: { form: { kind: "delete", id: params.leagueId ?? PICTURE_LEAGUE_ID } },
+    leave: { form: { kind: "leave", id: params.leagueId ?? PICTURE_LEAGUE_ID } },
     cap: { mine: AT_CAP },
     none: { mine: NO_PRIVATE, open: "overall" },
     soon: { mine: SOON, open: SOON_ID },
@@ -112,7 +113,8 @@ export function LeaguesScreen() {
     kept = next;
     setMineState(next);
   };
-  // A league left or deleted while open gives way to the first league, then Overall.
+  // An address naming no league of yours shows that, never another league's table under it (plate.md, States: Empty).
+  const noSuchLeague = mine.views[leagueId] === undefined && params.leagueId !== undefined;
   const league = mine.views[leagueId] ?? mine.views[OPEN_LEAGUE_ID] ?? LEAGUES.overall!;
   const [tabs, setTabs] = useState<Record<string, TableTab>>({});
   const [chosenGroup, setGroup] = useState<OverallGroup | null>(null);
@@ -130,9 +132,11 @@ export function LeaguesScreen() {
   const privates = { count: privateCount(mine), cap: PRIVATE_LEAGUE_CAP };
 
   const add = (entry: PrivateEntry) => setMine(withLeague(mine, entry));
+  // A league left or deleted gives way to Overall, the address with it.
   const drop = (id: string) => {
     setMine(withoutLeague(mine, id));
     close();
+    void navigate({ to: PATHS.leagues });
   };
   const create = (name: string, scoringFrom: number) => {
     if (capReason(privates.count, privates.cap)) return;
@@ -177,9 +181,19 @@ export function LeaguesScreen() {
   return (
     <LeaguesPage
       account={SIGNED_IN}
-      list={<LeagueList leagues={mine.list} openId={league.id} privates={privates} onCreate={() => open({ kind: "create" })} onJoin={() => open({ kind: "join" })} />}
+      list={
+        <LeagueList
+          leagues={mine.list}
+          openId={noSuchLeague ? undefined : league.id}
+          privates={privates}
+          onCreate={() => open({ kind: "create" })}
+          onJoin={() => open({ kind: "join" })}
+        />
+      }
     >
-      {league.kind === "overall" ? (
+      {noSuchLeague ? (
+        <Empty centre title={WORDS.noSuchLeague} />
+      ) : league.kind === "overall" ? (
         <OverallTable
           league={league}
           group={group ?? league.openGroup}

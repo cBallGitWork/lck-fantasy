@@ -1,4 +1,4 @@
-import { count, cx, Flag, NONE, OutlinedKey, RankMove, RowPlayer, Table, Tag, TierTag, type Column, weekName } from "../../parts";
+import { count, cx, Flag, Hint, HINTS, NONE, OutlinedKey, RankMove, RowPlayer, Table, Tag, TierTag, type Column, weekName } from "../../parts";
 import { profileGo } from "../../paths";
 import type { StandingRow, Standings as StandingsData } from "./types";
 import { chaseText, removeLabel, WORDS } from "./words";
@@ -65,7 +65,15 @@ function columns(week: number, deadlinePassed: boolean, tiered: boolean, splitCo
   return [
     { key: "rank", head: WORDS.rank, width: "colRank", cell: Rank },
     { key: "move", head: "", width: "colFigure", cell: (r) => <RankMove move={r.move} /> },
-    ...(tiered ? [{ key: "tier", head: WORDS.tier, width: "colTier", cell: (r) => (r.tier ? <TierTag tier={r.tier} /> : NONE) } satisfies Column<StandingRow>] : []),
+    ...(tiered ? [{ key: "tier", head: WORDS.tier, width: "colTier", cell: (r) =>
+            r.tier ? (
+              <Hint line={HINTS.tier}>
+                <TierTag tier={r.tier} />
+              </Hint>
+            ) : (
+              NONE
+            ),
+        } satisfies Column<StandingRow>] : []),
     { key: "name", head: WORDS.teamManager, fullText: (r) => `${r.team} · ${r.manager}`, cell: Name },
     ...(deadlinePassed
       ? [

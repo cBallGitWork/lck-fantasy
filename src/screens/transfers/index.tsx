@@ -15,7 +15,7 @@ type Week = { squad: SquadPlayer[]; rules: TransferRules; confirms: Confirm[] };
 /**
  * Transfers, on the preview's made-up week until the backend feeds its props. A confirm changes the squad
  * and heads Confirmed · Week 4 until a reload; Undo puts back the week before it. `?sell=coach` opens
- * with that slot sold, as the coach card's Transfer out does; `?sell=faker` with that player's slot sold, as the player card's. `?state=confirm` opens the confirm sheet, in dev.
+ * with that slot sold, as the coach card's Sell does; `?sell=faker` with that player's slot sold, as the player card's. `?state=confirm` opens the confirm sheet, in dev.
  */
 export function TransfersScreen() {
   const reviewing = useDevState({ confirm: true });
@@ -29,7 +29,8 @@ export function TransfersScreen() {
 
   const onConfirm: TransfersPageProps["onConfirm"] = (transfers, lineup) => {
     const after = confirmTransfers(week.squad, TRANSFERS_NOW.players, week.rules, transfers, lineup);
-    const confirm: Confirm = { id: `c${week.confirms.length + 1}`, ...timeIn(new Date().toISOString(), browserZone()), moves: after.moves, hit: after.hit };
+    const at = new Date().toISOString();
+    const confirm: Confirm = { id: `c${week.confirms.length + 1}`, at, ...timeIn(at, browserZone()), moves: after.moves, hit: after.hit };
     setBefore({ ...before, [confirm.id]: week });
     setWeek({ squad: after.squad, rules: after.rules, confirms: [confirm, ...week.confirms] });
   };

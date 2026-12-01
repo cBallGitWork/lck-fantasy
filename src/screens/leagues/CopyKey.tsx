@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { OutlinedKey } from "../../parts";
+import { OutlinedKey, WarnMark } from "../../parts";
 import { WORDS } from "./words";
 
 /** How long a copy key reads Copied before its own words come back. */
@@ -20,13 +20,38 @@ export async function copy(what: string, words: string): Promise<boolean> {
   }
 }
 
-/** Copy code, Copy link: reads Copied for a moment once the clipboard holds it. */
+/**
+ * Copy code, Copy link: reads Copied for a moment once the clipboard holds it. A clipboard that refuses says so beside the key, after
+ * the warning mark, until the next press (plate.md, States: Error).
+ */
 export function CopyKey({ children, onCopy }: { children: ReactNode; onCopy: () => Promise<boolean> }) {
-  const [copied, setCopied] = useState(false);
+  const [result, setResult] = useState<CopyResult>(null);
   useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), COPIED_FOR_MS);
+    if (result !== "copied") return;
+    const timer = setTimeout(() => setResult(null), COPIED_FOR_MS);
     return () => clearTimeout(timer);
-  }, [copied]);
-  return <OutlinedKey onClick={() => void onCopy().then(setCopied)}>{copied ? WORDS.copied : children}</OutlinedKey>;
+  }, [result]);
+  return (
+    <CopyKeyFace result={result} onPress={() => void onCopy().then((done) => setResult(done ? "copied" : "failed"))}>
+      {children}
+    </CopyKeyFace>
+  );
+}
+
+/** What the last press of a copy key did; null before one, or once Copied has shown. */
+export type CopyResult = "copied" | "failed" | null;
+
+/** A copy key as its last press left it. */
+export function CopyKeyFace({ children, result, onPress }: { children: ReactNode; result: CopyResult; onPress: () => void }) {
+  return (
+    <span className="leagues__copy">
+      <OutlinedKey onClick={onPress}>{result === "copied" ? WORDS.copied : children}</OutlinedKey>
+      {result === "failed" && (
+        <span className="leagues__copy-error" role="alert">
+          <WarnMark />
+          {WORDS.copyFailed}
+        </span>
+      )}
+    </span>
+  );
 }

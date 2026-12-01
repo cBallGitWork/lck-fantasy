@@ -38,7 +38,11 @@ export function hubSearch(state: HubState): Record<string, string | number> {
   return Object.fromEntries(Object.entries(HUB_SEARCH).map(([key, name]) => [name, state[key as keyof HubState]]));
 }
 
-/** The hub as an address's search left it: each value the page's own, else as the page opens (`startHub`, on `tab`). */
+/**
+ * The hub as an address's search left it: each value the page's own, else as the page opens (`startHub`, on `tab`).
+ * An address with a tab, stage, week or team the page doesn't have opens that part's default view, unlogged:
+ * a stale or hand-typed address is the manager's, not an error.
+ */
 export function hubFromSearch(data: LckHubData, search: Record<string, unknown>, tab?: HubTab): HubState {
   const read = (key: keyof typeof HUB_SEARCH) => search[HUB_SEARCH[key]];
   const at = (value: unknown, length: number) => {

@@ -77,8 +77,8 @@ test.each(["/nope", "/player", "/pick-team/extra"])("a wrong address, %s, keeps 
   expect(out).toContain(`<title>${NOT_FOUND_WORDS.title} · ${PRODUCT}</title>`);
 });
 
-// Once the request reaches Flol, a badly escaped address is a wrong address, not a white page (UI-805, LG-810).
-// Staging's host refuses these before the app loads; that part is the host's.
+// Pins what main already does: once the request reaches Flol, a badly escaped address is a wrong address,
+// not a white page (UI-805, LG-810). Staging's host (Vercel) refuses these before the app loads: 400 on HTTP/1.1.
 test.each(["/series/%E0%A4%A", "/player/%", "/leagues/join/%ZZ", "/leagues/join/%E0%A4%A"])("a badly escaped address, %s, is No such page in the frame (UI-805, LG-810)", async (path) => {
   const out = await htmlAt(path);
   expect(out).toContain('data-screen="not-found"');

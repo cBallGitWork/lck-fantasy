@@ -16,7 +16,7 @@ import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 
 const week = internal.squads.weekStore;
 const LCK = { competition: "LCK", year: 2027 };
-const ACCOUNT = "google|craig";
+const ACCOUNT = "craig";
 const at = (ms: number) => new Date(ms).toISOString();
 const player = (id: string, teamId: string, role: Pick["role"]): Pick => ({ id, teamId, role });
 const m = (won: number) => won * WON_PER_M;
@@ -68,17 +68,18 @@ async function world(data = season()) {
     country: "GB",
     agreedVersion: "2026-11-18",
   });
-  const args = (gameweek: number) => ({ ...LCK, account: ACCOUNT, gameweek });
+  const args = (gameweek: number) => ({ ...LCK, gameweek });
+  const me = t.withIdentity({ subject: `${ACCOUNT}|session` });
   return {
     t,
     t1,
     entry,
     confirm: (gameweek: number, ...transfers: [Pick, Pick][]) =>
-      t.mutation(week.confirmTransfers, { ...args(gameweek), transfers: transfers.map(([out, pickIn]) => ({ out, in: pickIn })) }),
-    undo: (gameweek: number, confirm: number) => t.mutation(week.undoTransfers, { ...args(gameweek), confirm }),
+      me.mutation(week.confirmTransfers, { ...args(gameweek), transfers: transfers.map(([out, pickIn]) => ({ out, in: pickIn })) }),
+    undo: (gameweek: number, confirm: number) => me.mutation(week.undoTransfers, { ...args(gameweek), confirm }),
     lineup: (gameweek: number, squad: Squad, captain: string, secondCaptain?: string) =>
-      t.mutation(week.saveLineup, { ...args(gameweek), squad, captain, ...(secondCaptain === undefined ? {} : { secondCaptain }) }),
-    buff: (gameweek: number, buff: string | null) => t.mutation(week.playBuff, { ...args(gameweek), buff }),
+      me.mutation(week.saveLineup, { ...args(gameweek), squad, captain, ...(secondCaptain === undefined ? {} : { secondCaptain }) }),
+    buff: (gameweek: number, buff: string | null) => me.mutation(week.playBuff, { ...args(gameweek), buff }),
     read: (gameweek: number) => weekOf(t, entry, gameweek),
     bank: () => t.run(async (ctx) => (await ctx.db.get(entry))!.bank),
     /** Moves gameweek `number`'s deadline an hour into the past, and every earlier one before it. */
@@ -277,5 +278,20 @@ describe("two regions keep separate squads (spec/16)", () => {
     await confirm(1, [clozer, scout]);
     expect((await read(1))!.squad.starters.find((s) => s.slot === "flex")!.pick).toEqual(scout);
     expect((await weekOf(t, lecEntry, 1))!.squad).toEqual(SQUAD);
+  });
+});
+
+describe("the account is the sign-in's, never the call's (spec/09-onboarding.md:23)", () => {
+  test("SQ-809: signed in as Jun, a Save sent with Minji's account is refused and her lineup stays as it was", async () => {
+    const { t, t1, read } = await world();
+    const team = { ...LCK, squad: SQUAD, favouriteTeam: t1, country: "KR", agreedVersion: "2026-11-18" };
+    await t.mutation(internal.signIn.store.saveNewTeam, { ...team, account: "jun", teamName: "Jun FC" });
+    const minjis = await read(1);
+    const save = { ...LCK, gameweek: 1, squad: SQUAD, captain: "Ruler" };
+    const jun = t.withIdentity({ subject: "jun" });
+    await expect(jun.mutation(week.saveLineup, { ...save, account: ACCOUNT } as never)).rejects.toThrow();
+    expect(await refusal(t.mutation(week.saveLineup, save))).toEqual({ rule: "signedOut" });
+    await jun.mutation(week.saveLineup, save);
+    expect(await read(1)).toEqual(minjis);
   });
 });

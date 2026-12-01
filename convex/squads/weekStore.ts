@@ -1,12 +1,12 @@
 // A manager's week saved (#523): transfers confirmed and undone, the lineup and Captain, and a buff,
 // each before the gameweek's deadline. Each checks the pure rules (spec/01, 03, 04, 06), then writes
 // the gameweek's picks and what was spent. Real and test managers alike call these and nothing else.
-// Internal until Convex Auth is wired: the signed-in account is passed in, as for Save team.
+// Each saves for the signed-in account, read from the sign-in and never from an argument (SQ-809).
 import { v } from "convex/values";
 import { internalMutation, type MutationCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { refuse } from "../refusal";
-import { entryOf, pick, season as seasonArgs, squad as squadArg } from "../signIn/store";
+import { entryOf, pick, season as seasonArgs, signedInAccount, squad as squadArg } from "../signIn/store";
 import { marketAt, pickOfPrice, pricedPickOf, requireSeason } from "../world/season";
 import { bankAfterTransfers, priceOf, requirePrice, type Prices } from "./budget";
 import { buffProblems, type BuffProblem } from "./buffs";
@@ -18,6 +18,8 @@ import { transfersOpen } from "./transfers";
 
 /** Why a save was refused, for the screen to say; never a silent no. */
 export type WeekRefusal =
+  /** Nobody is signed in. */
+  | { rule: "signedOut" }
   | { rule: "noEntry" }
   /** The gameweek's deadline has passed: nothing sent now changes it. */
   | { rule: "deadlinePassed"; gameweek: number }
@@ -44,15 +46,17 @@ export type WeekRefusal =
 
 const refuseWeek = refuse<WeekRefusal>;
 
-/** Who is saving, for which season, and the gameweek they are picking for. */
-const weekArgs = { account: v.string(), ...seasonArgs, gameweek: v.number() };
+/** The season and the gameweek being picked for; who is saving comes from the sign-in. */
+const weekArgs = { ...seasonArgs, gameweek: v.number() };
 
 /** The gameweek being picked for, refused once its deadline has passed or while an earlier one's is
- *  still to come; with the account's entry and its squad as it stands. */
-async function openWeek(ctx: MutationCtx, args: { account: string; competition: string; year: number; gameweek: number }) {
+ *  still to come; with the signed-in account's entry and its squad as it stands. */
+async function openWeek(ctx: MutationCtx, args: { competition: string; year: number; gameweek: number }) {
+  const account = await signedInAccount(ctx);
+  if (account === null) throw refuseWeek({ rule: "signedOut" });
   const at = await now(ctx);
   const { season } = await requireSeason(ctx, args.competition, args.year);
-  const entry = await entryOf(ctx, args.account, season._id);
+  const entry = await entryOf(ctx, account, season._id);
   if (entry === null) throw refuseWeek({ rule: "noEntry" });
   const gameweeks = await gameweeksOf(ctx, season._id);
   const gameweek = gameweeks.find((one) => one.number === args.gameweek);

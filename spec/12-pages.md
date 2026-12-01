@@ -289,7 +289,7 @@ Grilled 14 Nov 2026.
   without selling yours first (Craig, 18 Nov 2026).
 - Each player in a list shows ▲ or ▼ for his last price move (prices move weekly at the
   deadline, [spec/02](02-prices-and-budget.md)); his card shows the amount. Example: Faker
-  ▲ ₩0.5m. Before a player's price first moves, nothing shows. Transfers' lists show no arrows
+  ▲ ₩0.2m, one step ([spec/02](02-prices-and-budget.md): every step is ₩0.2m, Craig, 19 Nov 2026). Before a player's price first moves, nothing shows. Transfers' lists show no arrows
   (Craig, 16 and 26 Nov 2026).
 - Transfers lists each of the gameweek's confirms at the top, each with one Undo
   ([spec/03](03-transfers.md#undoing-a-transfer)).

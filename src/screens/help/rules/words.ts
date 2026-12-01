@@ -1,10 +1,13 @@
 // Help's Rules, every word of them: each rule, in groups, each item opening and closing, as FPL's
 // Rules (spec/12, Help).
 import { captained, HIT_POINTS, TEAM_CAP } from "../../../fixtures/week3";
-import { MINUS, plural, signed } from "../../../parts";
+import { formatWon, MINUS, plural, signed } from "../../../parts";
 import { PRICES_RULE } from "../../../paths";
-import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, SQUAD_SIZE, STARTERS } from "../facts";
+import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, PRICE_STEP, SQUAD_SIZE, STARTERS } from "../facts";
 import { CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, type Item } from "../words";
+
+/** Faker's price in the prices example, before his one step up. */
+const PRICE_EXAMPLE = 15_000_000;
 
 /** A Captain's minus score, shown rounding towards zero. */
 const MINUS_EXAMPLE = -3;
@@ -123,13 +126,13 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
           {
             list: [
               "Every player and coach has a price. Prices change once a week, at the deadline.",
-              "Scoring well lately is what mostly pushes a price up, and scoring badly pulls it down.",
-              "If lots of people playing Flol buy a player, his price goes up a little; if lots sell, it goes down a little.",
+              `If lots of people playing Flol buy a player, his price goes up ${formatWon(PRICE_STEP)}; if lots sell, it goes down ${formatWon(PRICE_STEP)}.`,
+              "If not, scoring well lately pushes his price up the same, and scoring badly pulls it down.",
               "A player hardly anyone picks slowly gets cheaper. No price drops below a set minimum.",
               "When you sell a player, you get his full current price.",
             ],
           },
-          { ex: "Say Faker, T1's star Mid, scored 22 in Week 2, more than any other Mid, and lots of people bought him. At the Week 3 deadline his price went up ₩0.5m, from ₩15.0m to ₩15.5m." },
+          { ex: `Say lots of people bought Faker, T1's star Mid, in Week 2, and he scored 22, more than any other Mid. The buying moves him first: at the Week 3 deadline his price went up ${formatWon(PRICE_STEP)}, from ${formatWon(PRICE_EXAMPLE)} to ${formatWon(PRICE_EXAMPLE + PRICE_STEP)}.` },
           { link: "priceChanges" },
         ],
       },

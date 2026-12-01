@@ -20,6 +20,9 @@ export function ordinal(n: number): string {
 /** Points as a line scores them: `+6`, `0`, `−1`. */
 export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `${MINUS}${-n}` : "0");
 
+/** Points as a total shows them, a minus its only sign: `6`, `0`, `−1`. */
+export const pointsOf = (n: number) => (n < 0 ? signed(n) : String(n));
+
 /** Transfers in and out: `+1,204 / −310`. */
 export const inOut = (into: number, out: number) => `+${count(into)} / ${MINUS}${count(out)}`;
 

@@ -51,6 +51,14 @@ export const game = {
     /** A crest's shading: the dark laid over a blade, a fang or the gem, and the light on its top; the light is a flag's faint edge too (plate.md, A flag). */
     crestShade: "#000000",
     crestLight: "#FFFFFF",
+    /** A scoring line's own mark colour, where it isn't red (`down`), green (`up`) or gold (`ink`)
+     *  (plate.md, A scoring line's mark; approved/series/, Marks): first tower, most drakes, most
+     *  barons, most elders and a steal. */
+    markTower: "#7FB2FF",
+    markDrake: "#FF9A3D",
+    markBaron: "#B58CFF",
+    markElder: "#5FD4D0",
+    markSteal: "#FFE27A",
     /** A player with news: a yellow warning triangle and the dark mark on it, as the picture. */
     news: "#F2C230",
     onNews: "#16181B",

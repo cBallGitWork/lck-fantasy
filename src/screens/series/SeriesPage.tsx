@@ -1,11 +1,18 @@
-import type { ReactNode } from "react";
-import { Crest, cx, DOT, FinalTag, GoLink, LinkGo, LiveTag, NotFinalTag, PageFrame, score, Tag, Time, VERSUS, weekLine } from "../../parts";
+import { useId, useState, type ReactNode } from "react";
+import { Crest, cx, DOT, FinalTag, GoLink, LinkGo, LiveTag, MeDot, NotFinalTag, PageFrame, score, TabPanel, Tabs, Tag, teamColour, Time, VERSUS, weekLine } from "../../parts";
 import { PATHS } from "../../paths";
 import "./series.css";
-import { gameWon, RosterList, TeamGrid } from "./TeamGrid";
+import { RosterBoard } from "./Board";
+import { EventsBoard } from "./EventsBoard";
+import { LineMark } from "./LineMark";
+import { gameWon, StatsBoard } from "./StatsBoard";
 import type { SeriesLine } from "../../../convex/gameweeks/seriesLine";
 import type { NextSeries, PlayedSeries, SeriesView, SeriesWhen, Side } from "./types";
-import { WORDS } from "./words";
+import { gameName, WORDS, wonBy } from "./words";
+
+/** The page's two tabs, Events first (spec/12, Series page). */
+const TABS = [WORDS.events, WORDS.playerStats] as const;
+export type SeriesTab = (typeof TABS)[number];
 
 /** The page, its one h1 the series (`T1 v DK`), unseen as Live's: the scorebug draws it (UI-811). */
 function Frame({ home, away, account, children }: { home: Side; away: Side; account: string | null; children: ReactNode }) {
@@ -72,7 +79,59 @@ function YouAverage({ line }: { line: SeriesLine }) {
   );
 }
 
-function Played({ series, live, account }: { series: PlayedSeries; live: boolean; account: string | null }) {
+/** Player of the Game in the n-th game: the player whose cell carries the crown. */
+const pogOf = (series: PlayedSeries, i: number) => [...series.home.players, ...series.away.players].find((p) => p.games[i]?.pog);
+
+/** A line a game, side by side, its left edge the winner's colour: `Game 1`, his crest and `T1 won`, the crown and Player of the Game, the length and VOD ↗; a live game its Live tag and clock. */
+function GameLines({ series }: { series: PlayedSeries }) {
+  return (
+    <div className="series__games" style={{ gridTemplateColumns: `repeat(${series.games.length}, minmax(0, 1fr))` }}>
+      {series.games.map((game, i) => {
+        const pog = pogOf(series, i);
+        return "clock" in game ? (
+          <div key={i} className="series__game-line">
+            <b>{gameName(i + 1)}</b>
+            <LiveTag />
+            <span className="series__game-end num">{game.clock}</span>
+          </div>
+        ) : (
+          <div key={i} className="series__game-line" style={{ borderLeftColor: teamColour(game.winner) }}>
+            <b>{gameName(i + 1)}</b>
+            <Crest team={game.winner} size="crestGame" />
+            <span className="series__won">{wonBy(game.winner)}</span>
+            <span className="series__game-end series__pog">
+              {pog && (
+                <>
+                  <LineMark kind="pog" label={WORDS.pog} />
+                  {pog.name}
+                  {pog.mine && <MeDot />}
+                </>
+              )}
+            </span>
+            <span className="num">{game.length}</span>
+            <LinkGo out={game.vod}>{WORDS.vod}</LinkGo>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The two tabs, centred over the spine, and the chosen one's board. */
+function Boards({ series, live, openOn }: { series: PlayedSeries; live: boolean; openOn: SeriesTab }) {
+  const id = useId();
+  const [tab, setTab] = useState<SeriesTab>(openOn);
+  return (
+    <>
+      <div className="series__tabs">
+        <Tabs id={id} tabs={TABS} chosen={tab} onChoose={setTab} label={WORDS.tabs} />
+      </div>
+      <TabPanel id={id}>{tab === WORDS.events ? <EventsBoard series={series} live={live} /> : <StatsBoard series={series} />}</TabPanel>
+    </>
+  );
+}
+
+function Played({ series, live, account, openOn }: { series: PlayedSeries; live: boolean; account: string | null; openOn: SeriesTab }) {
   const { home, away, games, when } = series;
   const wins = (code: string) => games.filter((g) => gameWon(g, code)).length;
   const [h, a] = [wins(home.code), wins(away.code)];
@@ -98,25 +157,23 @@ function Played({ series, live, account }: { series: PlayedSeries; live: boolean
           {whenLine(when)}
         </span>
       </Meta>
-      <div className="series__two">
-        <TeamGrid team={home} games={games} details />
-        <TeamGrid team={away} games={games} />
-      </div>
+      <GameLines series={series} />
+      <Boards series={series} live={live} openOn={openOn} />
     </Frame>
   );
 }
 
-/** Final: both grids, the loser's code at plain weight, the coach's W +3 or L −1 (1440.png, 1440-21.png). */
-export function SeriesFinal({ series, account }: { series: PlayedSeries; account: string | null }) {
-  return <Played series={series} live={false} account={account} />;
+/** Final: the loser's code at plain weight, the coach's W +3 or L −1 (1440.png, 1440-21.png). Opens on Events unless `openOn` says. */
+export function SeriesFinal({ series, account, openOn = WORDS.events }: { series: PlayedSeries; account: string | null; openOn?: SeriesTab }) {
+  return <Played series={series} live={false} account={account} openOn={openOn} />;
 }
 
 /** Live: the live game's clock, `Not final`, and Watch › (1440-live.png). */
-export function SeriesLive({ series, account }: { series: PlayedSeries; account: string | null }) {
-  return <Played series={series} live account={account} />;
+export function SeriesLive({ series, account, openOn = WORDS.events }: { series: PlayedSeries; account: string | null; openOn?: SeriesTab }) {
+  return <Played series={series} live account={account} openOn={openOn} />;
 }
 
-/** Before it starts: both rosters, coach last (1440-next.png). */
+/** Before it starts: both rosters facing each other, coach last, and no tabs (1440-next.png). */
 export function SeriesNext({ series, account }: { series: NextSeries; account: string | null }) {
   const { home, away, when } = series;
   return (
@@ -126,10 +183,7 @@ export function SeriesNext({ series, account }: { series: NextSeries; account: s
         <Tag>{when.format}</Tag>
         <span>{whenLine(when)}</span>
       </Meta>
-      <div className="series__two">
-        <RosterList team={home} />
-        <RosterList team={away} />
-      </div>
+      <RosterBoard home={home} away={away} />
     </Frame>
   );
 }

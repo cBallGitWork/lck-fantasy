@@ -1,6 +1,6 @@
 // The Series page's words, named once. Every word a player reads on this screen lives here.
 
-import { DOT, HEADS } from "../../parts";
+import { HEADS } from "../../parts";
 import { REGION } from "../../../shared/region";
 
 export const WORDS = {
@@ -10,13 +10,21 @@ export const WORDS = {
   liveNote: "Solo kills and steals count once final",
   watch: "Watch",
   vod: "VOD",
-  /** Player of the Game's badge. */
-  pog: "POG",
-  /** The grid's role and name columns, for a reader. */
-  role: HEADS.role,
-  name: "Name",
-  /** The grid's last column: the player's points for the series. */
-  pts: HEADS.pts,
+  /** The page's two tabs, Events first (spec/12, Series page). */
+  events: "Events",
+  playerStats: "Player stats",
+  /** The tabs, for a reader. */
+  tabs: HEADS.series,
+  /** Player of the Game's crown, for a reader. */
+  pog: "Player of the Game",
+  /** Each K/D/A figure's mark, for a reader. */
+  kills: "Kills",
+  deaths: "Deaths",
+  assists: "Assists",
+  /** Over each side's series totals. */
+  series: HEADS.series,
+  /** Under a sub's name. */
+  sub: "Sub",
   /** The line at the meta row's right: `You 31 · Average 24`, your points from the series and the average manager's. */
   you: "You",
   average: HEADS.average,
@@ -25,5 +33,27 @@ export const WORDS = {
   hub: `${REGION.name} hub`,
 } as const;
 
-/** `Mid · sub`: a sub's role. */
-export const subRole = (role: string) => `${role}${DOT}sub`;
+/** Events' rows, in the picture's order: the players' events, then the coach's lines. */
+export const EVENT = {
+  firstBlood: "First blood",
+  solo: "Solo kills",
+  steal: "Steals",
+  quadra: "Quadras",
+  penta: "Pentas",
+  gold: "Gold lead at 15",
+  deathless: "Deathless",
+  firstTower: "First tower",
+  drakes: "Most drakes",
+  baron: "Most barons",
+  elders: "Most elders",
+  quickWin: "Quick win",
+} as const;
+
+/** `Game 1`: a game line's and a game column's head. */
+export const gameName = (n: number) => `Game ${n}`;
+
+/** `T1 won`: a game line's winner. */
+export const wonBy = (code: string) => `${code} won`;
+
+/** `Faker (2)`: a name on an event he earned in more than one game. */
+export const countOf = (count: number) => `(${count})`;

@@ -1,4 +1,5 @@
-/* The Series page, drawn to docs/design/approved/series/. Every value is a token. */
+/* The Series page, drawn to docs/design/approved/series/: the scorebug, the line under it, the game
+   lines and the tabs (the board is board.css). Every value is a token. */
 .series__crumb a {
   display: inline-flex;
   align-items: center;
@@ -84,14 +85,47 @@
   margin-right: calc(var(--s-4) * -1);
 }
 
-.series__two {
+/* A line a game, side by side, its left edge the winner's colour (set where it is drawn). */
+.series__games {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s-6);
+  gap: var(--s-4);
+  margin-top: var(--s-3);
+}
+.series__game-line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--s-7);
+  padding: 0 var(--s-4);
+  background: var(--paper);
+  border: var(--m-rule) solid var(--line);
+  border-left: var(--s-2) solid var(--text);
+  white-space: nowrap;
+}
+.series__game-line > b {
+  font-size: var(--size-lead);
+  font-weight: var(--w-bold);
+}
+.series__won {
+  font-weight: var(--w-semi);
+}
+.series__game-end {
+  margin-left: auto;
+}
+.series__pog {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-weight: var(--w-semi);
+}
+
+/* The two tabs, centred over the spine. */
+.series__tabs [role="tablist"] {
+  justify-content: center;
   margin-top: var(--s-5);
 }
-/* The phone: the scorebug's teams wrap their record under the code, the two teams stack, and a
-   grid wider than the screen scrolls in its own box, never the page (#592). */
+
+/* The phone: the scorebug's teams wrap their record under the code, and the game lines stack. */
 @media (max-width: 600px) {
   .series__bug {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -106,134 +140,11 @@
   .series__bug-score {
     padding: 0 var(--s-3);
   }
-  .series__two {
-    grid-template-columns: minmax(0, 1fr);
+  .series__games {
+    display: flex;
+    flex-direction: column;
   }
-  .series__team {
-    overflow-x: auto;
+  .series__game-line {
+    flex-wrap: wrap;
   }
-}
-/* The grids: one row per player, then the coach; one column per game, then Series. */
-.series__grid,
-.series__roster {
-  table-layout: fixed;
-  background: var(--paper);
-}
-.series__col-role {
-  width: calc(var(--s-7) + var(--s-6) + var(--s-2));
-}
-.series__col-name {
-  width: calc(var(--s-7) * 3 + var(--s-5));
-}
-.series__grid--three .series__col-name {
-  width: calc(var(--s-7) * 3 + var(--s-1));
-}
-.series__col-total {
-  width: calc(var(--s-7) + var(--s-3));
-}
-.series__col-roster-role {
-  width: var(--m-col-role);
-}
-.series__grid th {
-  padding: var(--s-2);
-  white-space: nowrap;
-}
-.series__grid th b,
-.series__grid th a {
-  color: var(--text);
-  font-weight: var(--w-semi);
-}
-.series__grid th a {
-  min-height: 0;
-}
-.series__grid th.series__figure {
-  text-align: right;
-}
-.series__grid td,
-.series__roster td {
-  height: var(--s-7);
-  padding: 0 var(--s-2);
-  border-top: var(--m-rule) solid var(--fill);
-  vertical-align: middle;
-}
-.series__roster td {
-  height: var(--m-row);
-}
-.series__grid .series__coach td,
-.series__roster .series__coach td {
-  border-top: var(--m-rule) solid var(--line);
-}
-.series__role {
-  white-space: nowrap;
-}
-.series__role-icon {
-  width: var(--size-small);
-  height: var(--size-small);
-  margin-right: var(--s-2);
-  vertical-align: middle;
-}
-.series__name {
-  white-space: nowrap;
-}
-.series__name b {
-  font-weight: var(--w-semi);
-}
-.series__hangul {
-  margin-left: var(--s-2);
-}
-
-/* A game: champion and K/D/A at the left, POG over the points at the right. */
-.series__game {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--s-2);
-}
-.series__champ {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.series__champ small {
-  display: block;
-  color: var(--mid);
-  font-size: var(--size-small);
-}
-.series__points {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s-1);
-  min-width: calc(var(--s-5) + var(--s-1));
-  font-weight: var(--w-semi);
-}
-
-/* A dropped game, outside the best 2: grey and unboxed. */
-.series__dropped .series__game,
-.series__dropped .series__champ small {
-  color: var(--mid);
-}
-.series__dropped .series__points {
-  font-weight: var(--w-regular);
-}
-.series__none {
-  color: var(--mid);
-}
-.series__coach-lines {
-  font-size: var(--size-small);
-  line-height: var(--lh-body);
-}
-.series__total {
-  border-left: var(--m-rule) solid var(--line);
-  font-size: var(--size-head);
-  font-weight: var(--w-semi);
-  text-align: right;
-}
-.series__total small {
-  display: block;
-  color: var(--mid);
-  font-size: var(--size-small);
-  font-weight: var(--w-regular);
 }

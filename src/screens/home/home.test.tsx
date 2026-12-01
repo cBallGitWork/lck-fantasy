@@ -12,7 +12,9 @@ import { HOME_BOOST, HOME_BOOST_LIVE, HOME_COACH_DIFF, HOME_IDLE, HOME_LIVE } fr
 import { Home } from "./index";
 import type { HomeData } from "./types";
 
-const HEAD = ["Baron Steal FC", "바론 스틸 FC", "Emerald I", "에메랄드 1", "48,211", "6,904", "Sponsor"];
+// Home's one line saying what Flol is, under the head (spec/12, Home; Craig, 30 Nov 2026).
+const WHAT = "Flol is a free fantasy game for the LCK. Pick real players and score from their games.";
+const HEAD = ["Baron Steal FC", "바론 스틸 FC", "Emerald I", "에메랄드 1", "48,211", "6,904", "Sponsor", WHAT];
 const LEAGUES = ["Leagues", "All leagues ›", "United Kingdom", "1,402", "233", "T1 supporters", "3,118", "510", "Pub League", "2", "1", "Flol Discord", "14", "2", "Sponsor", "All sponsors are made up."];
 const NEXT = ["Next", "Week 5", "Wed 27 Jan 7:45am", "Week 6", "Wed 3 Feb 7:45am", "Week 7", "Wed 10 Feb 7:45am"];
 const deadline = (countdown: string, buff: string[] = []) => [
@@ -36,6 +38,13 @@ const following = (tag: string[]) => [
   ...["Sell your bot laner", "Jeer from Minji · Week 3", "Truck hire by Sponsor", "Following ›"],
 ];
 const page = (data: HomeData) => text(<Home data={data} />);
+
+test("says once, under the head, what Flol is, live or not", () => {
+  for (const data of [HOME_LIVE, HOME_IDLE]) {
+    expect(html(<Home data={data} />)).toContain(`<p class="home__what">${WHAT}</p>`);
+    expect(page(data).split(WHAT)).toHaveLength(2);
+  }
+});
 
 describe("a series live (1440.png)", () => {
   const out = page(HOME_LIVE);

@@ -35,13 +35,13 @@ test("pick as a guest, Auto-fill, come back, Save team: the squad becomes the en
   const back = readGuestSquad(browser, "LCK-2027");
   expect(back).toEqual({ kept: "squad", squad });
 
-  // Save team: signs in (faked until Convex Auth is wired), names the team, and the server takes it.
+  // Save team: signs in, names the team, and the server takes it.
   const t = convexTest(schema, modules);
   await t.mutation(internal.world.season.loadSeason, { data: season });
   const t1 = await t.run((ctx) => ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }));
-  const saved = await t.mutation(internal.signIn.store.saveNewTeam, {
+  const guest = t.withIdentity({ subject: "guest|session" });
+  const saved = await guest.mutation(internal.signIn.store.saveNewTeam, {
     ...LCK,
-    account: "google|guest",
     squad: back.kept === "squad" ? back.squad : EMPTY_SQUAD,
     teamName: "Baron Steal FC",
     favouriteTeam: t1,
@@ -49,6 +49,6 @@ test("pick as a guest, Auto-fill, come back, Save team: the squad becomes the en
     agreedVersion: "test",
   });
   expect(saved.firstGameweek).toBe(1);
-  expect((await t.query(internal.leagues.store.leaguesOf, { entry: saved.entry })).map((l) => l.kind)).toEqual(["overall", "country", "team"]);
-  expect(await t.query(internal.signIn.store.hasTeam, { ...LCK, account: "google|guest" })).toBe(true);
+  expect((await guest.query(internal.leagues.store.leaguesOf, { entry: saved.entry })).map((l) => l.kind)).toEqual(["overall", "country", "team"]);
+  expect(await guest.query(internal.signIn.store.hasTeam, LCK)).toBe(true);
 });

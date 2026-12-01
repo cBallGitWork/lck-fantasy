@@ -1,0 +1,70 @@
+// Save team's test world (store.ts): data/lck's 2027 season, T1, and Save team as a signed-in account
+// sends it. Its name's two dots keep it out of the deployment. A test file using it mocks
+// convex/world/teams with the made-up LEC, as store.test.ts does.
+import { convexTest } from "convex-test";
+import { MS_PER_DAY } from "../../shared/time";
+import { internal } from "../_generated/api";
+import schema from "../schema";
+import type { Pick, Squad } from "../squads/squad";
+import { modules } from "../test.setup";
+import { LCK_2027, type SeasonFile } from "../world/season";
+import { lckOeId } from "../world/teams.fixture";
+
+export const store = internal.signIn.store;
+export const LCK = { competition: "LCK", year: 2027 };
+export const ACCOUNT = "craig";
+
+const at = (ms: number) => new Date(ms).toISOString();
+export const player = (id: string, teamId: string, role: Pick["role"]): Pick => ({ id, teamId, role });
+
+/** data/lck's 2027 season, with gameweek 1's deadline gone and 2 and 3 to come, and `later` prices
+ *  from gameweek 2. */
+export function season(later: SeasonFile["prices"][number]["picks"] = [], deadlinesFrom = Date.now() - MS_PER_DAY): SeasonFile {
+  return {
+    ...LCK_2027,
+    gameweeks: [1, 2, 3].map((number) => ({ number, split: 1, deadline: at(deadlinesFrom + (number - 1) * 7 * MS_PER_DAY), state: "toCome" as const })),
+    prices: [LCK_2027.prices[0]!, ...(later.length > 0 ? [{ fromGameweek: 2, picks: later }] : [])],
+  };
+}
+
+// Zeus 14, Oner 14, Faker 18.5, Ruler 16, Delight 10, Clozer 5, KT 5.5, Clear 5.5, Hype 5.5: ₩94m of 100.
+export const SQUAD: Squad = {
+  starters: [
+    { slot: "top", pick: player("Zeus", "HLE", "top") },
+    { slot: "jungle", pick: player("Oner", "T1", "jungle") },
+    { slot: "mid", pick: player("Faker", "T1", "mid") },
+    { slot: "bot", pick: player("Ruler", "GEN", "bot") },
+    { slot: "support", pick: player("Delight", "HLE", "support") },
+    { slot: "flex", pick: player("Clozer", "BRO", "mid") },
+    { slot: "coach", pick: player("KT", "KT", "coach") },
+  ],
+  bench: [player("Clear", "BFX", "top"), player("Hype", "KRX", "bot")],
+};
+
+export async function world(data = season()) {
+  const t = convexTest(schema, modules);
+  await t.mutation(internal.world.season.loadSeason, { data });
+  const t1 = await t.run((ctx) => ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }));
+  /** The world as `account` sees it, signed in: Save team reads the account from the sign-in. */
+  const as = (account = ACCOUNT) => t.withIdentity({ subject: `${account}|session` });
+  const save = ({ account, ...fields }: Partial<{ squad: Squad; teamName: string; favouriteTeam: string; country: string; account: string; invite: string; competition: string }> = {}) =>
+    as(account).mutation(store.saveNewTeam, {
+      ...LCK,
+      squad: SQUAD,
+      teamName: "Baron Steal FC",
+      favouriteTeam: t1,
+      country: "GB",
+      agreedVersion: "2026-11-18",
+      ...fields,
+    });
+  const hasTeam = (season = LCK, account = ACCOUNT) => as(account).query(store.hasTeam, season);
+  return { t, t1, as, save, hasTeam };
+}
+
+/** Every manager, entry and pick stored. */
+export const stored = (t: ReturnType<typeof convexTest>) =>
+  t.run(async (ctx) => ({
+    managers: await ctx.db.query("managers").collect(),
+    entries: await ctx.db.query("entries").collect(),
+    picks: await ctx.db.query("picks").collect(),
+  }));

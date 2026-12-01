@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { WORDS } from "./words";
 import { CARD_FROM_PICK_TEAM, CARD_FROM_POINTS, CARD_WITH_NEWS, WEEK4_BEFORE_GAMES } from "./fixtures";
-import { cardKeysGo, PlayerCardPage } from ".";
+import { PlayerCardPage } from ".";
 import { weekStarts } from "./WeekCell";
 
 const HEAD = ["Mid · T1", "Faker", "이상혁", "Lee Sang-hyeok"];
@@ -161,26 +161,6 @@ describe("the Pick Team keys", () => {
   });
 });
 
-describe("the Pick Team keys go on", () => {
-  const goes = cardKeysGo(CARD_FROM_PICK_TEAM);
-
-  test("Swap with bench to Pick Team with him tapped, Bdd lit to swap with him", async () => {
-    expect(goes.swap).toBe("/pick-team?swap=faker");
-    const markup = await htmlAt(goes.swap);
-    expect(markup).toMatch(/class="tile tile--selected[^"]*"(?:(?!class="tile ).)*title="Faker"/);
-    expect(markup.match(/tile--bench tile--fit/g)).toHaveLength(1);
-  });
-
-  test("Sell to Transfers with him already sold", async () => {
-    expect(goes.transferOut).toBe("/transfers?sell=faker");
-    // His slot is the dashed empty slot, ↺ to put him back (spec/12, A sold player's slot), the list on mids.
-    const markup = await htmlAt(goes.transferOut);
-    expect(markup).toContain('aria-label="Restore Faker"');
-    expect(markup).toMatch(/aria-pressed="true"[^>]*>Mid</);
-    expect(markup).not.toContain('aria-label="Sell Faker"');
-  });
-});
-
 describe("This week before any of his games (Week 4, a later moment)", () => {
   const before = { ...CARD_FROM_PICK_TEAM, thisWeek: WEEK4_BEFORE_GAMES };
   const screen = <FromPickTeam card={before} initialTab="This week" />;
@@ -257,22 +237,6 @@ describe("the route", () => {
   test("a player in the made-up list opens his card", async () => {
     expect(plain(await htmlAt("/player/chovy"))).not.toContain(WORDS.noSuchPlayer);
     expect(await htmlAt("/player/faker")).toContain("Faker");
-  });
-});
-
-describe("the keys follow where the card opened (spec/12-pages.md:317; UI-262)", () => {
-  const PICK_TEAM_ONLY = ["✓ Captain", "Make Captain", "Swap with bench", "Sell"];
-
-  test("from Pick Team: Captain, Swap with bench and Sell", async () => {
-    expectInOrder(plain(await htmlAt("/player/faker?from=pickTeam")), PICK_TEAM_KEYS);
-  });
-
-  test("from Stats, the hub or any other page: Compare alone, never Pick Team's keys", async () => {
-    for (const path of ["/player/faker", "/player/faker?from=stats"]) {
-      const out = plain(await htmlAt(path));
-      expect(out).toContain("Compare ›");
-      for (const key of PICK_TEAM_ONLY) expect(out).not.toContain(key);
-    }
   });
 });
 

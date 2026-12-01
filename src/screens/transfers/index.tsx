@@ -1,7 +1,7 @@
 import { useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { browserZone, rememberedView, rememberView, timeIn, useDevState, VIEW_KEYS } from "../../parts";
-import { SELL_SEARCH } from "../../paths";
+import { BUY_SEARCH, SELL_SEARCH } from "../../paths";
 import { TRANSFERS_NOW } from "./fixtures";
 import { confirmTransfers, EMPTY_PLAN, remove, SQUAD_SLOTS, type Confirm, type SquadPlayer, type TransferRules } from "./plan";
 import { TRANSFER_VIEWS, TransfersPage, type TransfersPageProps, type View } from "./TransfersPage";
@@ -15,7 +15,8 @@ type Week = { squad: SquadPlayer[]; rules: TransferRules; confirms: Confirm[] };
 /**
  * Transfers, on the preview's made-up week until the backend feeds its props. A confirm changes the squad
  * and heads Confirmed · Week 4 until a reload; Undo puts back the week before it. `?sell=coach` opens
- * with that slot sold, as the coach card's Sell does; `?sell=faker` with that player's slot sold, as the player card's. `?state=confirm` opens the confirm sheet, in dev.
+ * with that slot sold, as the coach card's Sell does; `?sell=faker` with that player's slot sold, as the player card's; `?buy=chovy` with nothing sold,
+ * his card shown and the list on his role, as the player card's Transfer in. `?state=confirm` opens the confirm sheet, in dev.
  */
 export function TransfersScreen() {
   const reviewing = useDevState({ confirm: true });
@@ -39,12 +40,15 @@ export function TransfersScreen() {
     if (prior) setWeek(prior);
   };
 
-  const initialPlan = selling ? remove(squad, EMPTY_PLAN, selling).plan : TRANSFERS_NOW.initialPlan;
+  const buy = search[BUY_SEARCH];
+  const picked = typeof buy === "string" && !squad.some((p) => p.id === buy) ? buy : undefined;
+  const initialPlan = selling ? remove(squad, EMPTY_PLAN, selling).plan : picked ? EMPTY_PLAN : TRANSFERS_NOW.initialPlan;
   return (
     <TransfersPage
       {...TRANSFERS_NOW}
       {...week}
       initialPlan={initialPlan}
+      picked={picked}
       view={rememberedView(VIEW_KEYS.transfers, TRANSFER_VIEWS)}
       onViewChange={keepView}
       reviewing={reviewing}

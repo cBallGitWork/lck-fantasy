@@ -66,6 +66,8 @@ export interface TransfersPageProps {
   /** Each person's card figures, by id. */
   cards: Record<string, CardFacts>;
   initialPlan?: Plan;
+  /** A player not in the nine, picked as a card's Transfer in opens Transfers: his card shows and the list is on his role. */
+  picked?: string;
   /** The manager's last choice; Rift view on his first visit (spec/12). */
   view?: View;
   onViewChange?: (view: View) => void;
@@ -95,8 +97,9 @@ export function TransfersPage(props: TransfersPageProps) {
   const [view, setView] = useState<View>(props.view ?? RIFT_VIEW);
   const [reviewing, setReviewing] = useState(props.reviewing ?? false);
   const [note, setNote] = useState<Note | null>(null);
-  const [shown, setShown] = useState<string | null>(() => firstShown(squad, plan));
-  const [filters, setFilters] = useState<ListFilters>({ ...NO_FILTERS, role: roleFilterFor(squad, plan) });
+  const picked = props.players.find((p) => p.id === props.picked);
+  const [shown, setShown] = useState<string | null>(() => picked?.id ?? firstShown(squad, plan));
+  const [filters, setFilters] = useState<ListFilters>({ ...NO_FILTERS, role: picked?.role ?? roleFilterFor(squad, plan) });
 
   const made = transfersMade(squad, plan);
   const hit = pendingHit(rules, made);

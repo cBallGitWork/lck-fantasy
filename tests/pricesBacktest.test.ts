@@ -1,21 +1,15 @@
 // The price formula over the LCK's 2026 (#23): first prices from 2026's series, held against Craig's
 // squads (spec/02, First prices), then 2026 replayed week by week through the deadline's move. Scored
-// with the game's own code on data/lck/2026's Oracle's Elixir rows; solo kills and steals score 0
-// there, as the rows don't hold them.
-import { readFileSync } from "node:fs";
+// with the game's own code on data/lck/2026's Oracle's Elixir rows (support/oe2026.ts).
 import { describe, expect, test } from "vitest";
-import { oeGames, oeSeriesGame, parseOeCsv } from "../convex/feeds/oraclesElixir";
-import { scoreCoachGame, scorePlayerGame, total } from "../convex/scoring/game";
-import { coachSeriesPoints, playerSeriesPoints } from "../convex/scoring/series";
 import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../convex/scoring/scoring.fixture";
 import { PRICE_SETTINGS } from "../convex/squads/squads.fixture";
 import { firstPrices, nextPrices, type FirstPriceInput } from "../convex/squads/prices";
-import { PLAYER_ROLES, type Role } from "../convex/squads/squad";
-import { teamGameStats } from "../convex/stats/gameStats";
-import { groupSeries } from "../convex/world/series";
+import { PLAYER_ROLES } from "../convex/squads/squad";
 import { WON_PER_M } from "../shared/money";
 import { sum } from "../shared/sum";
 import { MS_PER_WEEK } from "../shared/time";
+import { scored2026 } from "./support/oe2026";
 
 const S = PRICE_SETTINGS;
 const m = (x: number) => x * WON_PER_M;
@@ -23,45 +17,7 @@ const BUDGET = m(100);
 /** spec/02, The formula, 8: Craig's hand prices for the backtest. */
 const BY_HAND: Record<string, number> = { Chovy: m(23), Faker: m(15) };
 
-interface Pick { key: string; name: string; role: Role; teamId: string }
-interface SeriesScore { key: string; endedAt: number; points: number }
-
-function season2026() {
-  const rows = parseOeCsv(readFileSync(new URL("../data/lck/2026/oe-2026-lck.csv", import.meta.url), "utf8"));
-  const games = oeGames(rows, "LCK").filter((g) => g.complete);
-  const picks = new Map<string, Pick>();
-  const scores: SeriesScore[] = [];
-  const record = new Map<string, { won: number; played: number }>();
-  for (const series of groupSeries(games.map(oeSeriesGame)).series) {
-    const perPick = new Map<string, number[]>();
-    const add = (key: string, points: number) => perPick.set(key, [...(perPick.get(key) ?? []), points]);
-    for (const game of series.games) {
-      for (const p of game.players) {
-        const key = `player:${p.playerId}`;
-        picks.set(key, { key, name: p.playerName, role: p.role, teamId: p.teamId });
-        const stats = { role: p.role, kills: p.kills, deaths: p.deaths, assists: p.assists, goldLeadAt: p.goldLeadAt, soloKills: 0, firstBlood: p.firstBlood, biggestMultikill: p.biggestMultikill, steals: 0 };
-        add(key, total(scorePlayerGame(stats, SPEC_PLAYER_TABLE)));
-      }
-      for (const team of game.teams) {
-        const key = `coach:${team.teamId}`;
-        picks.set(key, { key, name: team.teamName, role: "coach", teamId: team.teamId });
-        add(key, total(scoreCoachGame(teamGameStats(game, team.teamId), SPEC_COACH_TABLE)));
-      }
-    }
-    const winner = series.score[0]! > series.score[1]! ? series.teamIds[0] : series.teamIds[1];
-    for (const teamId of series.teamIds) {
-      const r = record.get(teamId) ?? { won: 0, played: 0 };
-      record.set(teamId, { won: r.won + (teamId === winner ? 1 : 0), played: r.played + 1 });
-    }
-    for (const [key, points] of perPick) {
-      const isCoach = key.startsWith("coach:");
-      scores.push({ key, endedAt: series.endedAt, points: isCoach ? coachSeriesPoints(points, key === `coach:${winner}`, SPEC_SERIES_RULES) : playerSeriesPoints(points, SPEC_SERIES_RULES) });
-    }
-  }
-  return { picks: [...picks.values()], scores, teamShares: new Map([...record].map(([id, r]) => [id, [r.won / r.played]])) };
-}
-
-const SEASON = season2026();
+const SEASON = scored2026({ player: SPEC_PLAYER_TABLE, coach: SPEC_COACH_TABLE, series: SPEC_SERIES_RULES });
 const pointsOf = (key: string) => SEASON.scores.filter((s) => s.key === key).map((s) => s.points);
 const INPUTS: FirstPriceInput[] = SEASON.picks.map((p) => ({ key: p.key, role: p.role, teamId: p.teamId, seasonPoints: [pointsOf(p.key)], played: pointsOf(p.key).length, byHand: BY_HAND[p.name] }));
 const { prices: FIRST, line: LINE } = firstPrices(INPUTS, SEASON.teamShares, S);

@@ -19,7 +19,7 @@ import { StatsPage } from "./stats/StatsPage";
 const NAME = "Delight";
 /** His name, then the cake before his cell, tile or heading ends. */
 const CAKE_BY = new RegExp(`>${NAME}(?:(?!</td>|</div>|</h1>).)*? ${CAKE}`);
-const card = (name: string) => html(createElement(PlayerCard, { card: { ...CARD_FROM_PICK_TEAM, name }, compare: { to: PATHS.stats } }));
+const card = (name: string) => html(createElement(PlayerCard, { card: { ...CARD_FROM_PICK_TEAM, name }, compare: { to: PATHS.stats }, initialTab: "History" }));
 
 describe("Delight's birthday falls in Week 3, the preview's week", () => {
   test("the data says Week 3, not Week 4", () => {

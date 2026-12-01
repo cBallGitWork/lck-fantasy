@@ -116,6 +116,9 @@ export const moveWords = (up: boolean, figure: string) => `${moveWay(up)} ${figu
 /** A buff card's Play, for a screen reader: `Play Bench Boost`. */
 export const playBuff = (buff: string) => `${WORDS.play} ${buff}`;
 
+/** A buff's keys, on its card and on the sheet that asks before it plays: Play, and Cancel. */
+export const BUFF_KEYS = { play: WORDS.play, cancel: WORDS.cancel } as const;
+
 /** A buff card's Cancel, for a screen reader: `Cancel Bench Boost`. */
 export const cancelBuff = (buff: string) => `${WORDS.cancel} ${buff}`;
 

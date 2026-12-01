@@ -84,6 +84,7 @@ export { WeekArrow, WeekStep } from "./controls/WeekArrow";
 export {
   against,
   BACK,
+  BUFF_KEYS,
   captainHint,
   CHEER_KEY,
   CHEER_LABEL,
@@ -98,6 +99,7 @@ export {
   HINTS,
   LOG_IN,
   PHOTO_CREDIT,
+  playBuff,
   RIOT_NOTICE,
   SAVED_NEWS,
   SPONSOR_CHEER,

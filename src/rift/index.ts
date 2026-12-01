@@ -1,5 +1,6 @@
 // The Rift view and Card view. They build on src/parts (through its index); parts never import these.
 export { BenchBar, BenchTile } from "./BenchBar";
+export { Cake } from "./Cake";
 export { Lineup, LineupCard, type LineupCardProps } from "./Lineup";
 export { PanelFoot, PanelGame, PanelSeries, PanelSum, PanelSumLabel, PlayerPanel } from "./PlayerPanel";
 export { CardPoints, ResultChip, RiftCard } from "./RiftCard";
@@ -25,4 +26,4 @@ export { RIFT_SLOTS, type RiftPoint } from "./slots";
 export { DoubleCaptainOn, MarkBadge, type Mark } from "./MarkBadge";
 export { NewsFlag, Rift, Tile } from "./Tile";
 export { RIFT_VIEW, type BoardView } from "./views";
-export { benchPlace, MARK_NAME, markKey, markNews, ROLE_NAME, VIEWS } from "./words";
+export { benchPlace, CAKE, MARK_NAME, markKey, markNews, ROLE_NAME, VIEWS } from "./words";

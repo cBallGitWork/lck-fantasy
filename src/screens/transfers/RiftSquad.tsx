@@ -1,3 +1,4 @@
+import { birthdayIn, NEXT_WEEK } from "../../fixtures/weeks";
 import { firstClick, formatWon, NONE } from "../../parts";
 import { ofRift, Rift, ROLE_NAME, Tile, type PersonRole, type SquadSlot } from "../../rift";
 import type { SlotHolder } from "./lineup";
@@ -51,6 +52,7 @@ export function RiftSquad({
                       name={holder.player.name}
                       team={holder.player.team}
                       mark={holder.mark}
+                      birthday={birthdayIn(holder.player.name, NEXT_WEEK)}
                       strip={<Strip holder={holder} onSell={() => onSell(holder.slot)} />}
                       line={weekAgainst(fixtures, holder.player.team) || NONE}
                       className={isNew(holder) ? "transfers__tile--new" : undefined}

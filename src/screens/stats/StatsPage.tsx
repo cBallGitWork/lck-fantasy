@@ -2,7 +2,8 @@ import { useId, type ChangeEvent, type ReactNode } from "react";
 import { TEAMS, type TeamCode as Code } from "../../fixtures/week3";
 import { TeamCode, cx, Empty, money, GoLink, MeDot, oneDecimal, PageFrame, PageHead, pct, perGame, PriceMove, score, Table, TabPanel, Tabs, ViewToggle, type Column } from "../../parts";
 import { cardGo, PATHS } from "../../paths";
-import { ROLE_KEYS, ROLE_NAME, RoleIcon, type RoleKey } from "../../rift";
+import { birthdayIn, NOW_WEEK } from "../../fixtures/weeks";
+import { Cake, ROLE_KEYS, ROLE_NAME, RoleIcon, type RoleKey } from "../../rift";
 import {
   ALL,
   COACHES,
@@ -213,6 +214,7 @@ function Lead({ row }: { row: Ranked }) {
       {row.role !== "coach" && <RoleIcon role={row.role} className="stats__lead-icon" />}
       <GoLink go={cardGo(row.id, row.role === "coach")} className="stats__name hover-line">
         {row.name}
+        <Cake on={birthdayIn(row.name, NOW_WEEK)} />
       </GoLink>
       <small className="stats__team quiet num">
         <TeamCode team={row.team} />

@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { cx, Empty, firstClick, formatWon, Menu, Panel, pct, TeamCode, WarnMark } from "../../parts";
-import { PERSON_ROLES, ROLE_NAME } from "../../rift";
+import { birthdayIn, NEXT_WEEK } from "../../fixtures/weeks";
+import { Cake, PERSON_ROLES, ROLE_NAME } from "../../rift";
 import { ALL, listRows, outOf, weekAgainst, type Fixture, type ListFilters, type ListPlayer, type Note, type Plan, type RoleFilter, type SortKey, type SquadPlayer } from "./plan";
 import { keyFor, replacing, SORT_WORDS, sortLabel, teamLabel, WORDS } from "./words";
 import "./PlayerList.css";
@@ -111,6 +112,7 @@ export function PlayerList({
                     <td className="transfers__who">
                       <button type="button" className="key-bare" aria-pressed={shown === p.id} onClick={() => onShow(p)}>
                         <b>{p.name}</b>
+                        <Cake on={birthdayIn(p.name, NEXT_WEEK)} />
                       </button>
                       <span className="transfers__team quiet">
                         <TeamCode team={p.team} wide />

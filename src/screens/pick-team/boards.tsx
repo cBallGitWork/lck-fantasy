@@ -1,4 +1,5 @@
 import { photoOf } from "../../fixtures/photos";
+import { birthdayIn, NEXT_WEEK } from "../../fixtures/weeks";
 import { money, oneDecimal } from "../../parts";
 import { BENCH_SLOTS, BenchBar, benchPlace, BenchTile, flexPlays, Lineup, LineupCard, LINEUP_ORDER, RIFT_SLOTS, Rift, Tile, type LineupCardProps } from "../../rift";
 import type { PickPlayer } from "./fixtures";
@@ -37,6 +38,7 @@ export function RiftBoard(props: ViewProps) {
             team={p.team}
             at={RIFT_SLOTS[slot]}
             mark={markOf(state, p.id)}
+            birthday={birthdayIn(p.name, NEXT_WEEK)}
             line={fixtureLine(data.series, p.team)}
             flag={p.news?.flag}
             selected={p.id === state.selected}
@@ -57,6 +59,7 @@ function cardOf(props: ViewProps, swap: ReturnType<typeof swapState>, p: PickPla
     team: p.team,
     photo: photoOf(p.name),
     mark: markOf(state, p.id),
+    birthday: birthdayIn(p.name, NEXT_WEEK),
     news: p.news?.flag,
     next: fixtureLine(data.series, p.team),
     footer: (
@@ -106,6 +109,7 @@ export function Bench(props: ViewProps) {
             role={p.role}
             name={p.name}
             team={p.team}
+            birthday={birthdayIn(p.name, NEXT_WEEK)}
             line={fixtureLine(data.series, p.team)}
             state={swap(p.id)}
             selected={p.id === state.selected}

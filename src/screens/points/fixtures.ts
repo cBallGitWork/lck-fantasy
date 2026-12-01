@@ -39,6 +39,7 @@ import { flexPlays } from "../../rift";
 import { EVERYONE, statsOf, weekPointsOf } from "../../fixtures/players";
 import { TOP_MANAGER } from "../../fixtures/managers";
 import { hangulOf } from "../../fixtures/rosters";
+import { birthdayIn } from "../../fixtures/weeks";
 import type { PointsData, PointsPlayer, PointsSeries, PointsStarter, WeekPick } from "./types";
 
 function seriesOf(list: readonly Series[], pick: PointsPick, played: Played[number], details: GameDetail[] = []): PointsSeries {
@@ -70,7 +71,7 @@ function seriesOf(list: readonly Series[], pick: PointsPick, played: Played[numb
   };
 }
 
-function playerOf(list: readonly Series[], pick: PointsPick, games: Record<string, GameDetail[][]>): PointsPlayer {
+function playerOf(list: readonly Series[], pick: PointsPick, games: Record<string, GameDetail[][]>, week: number): PointsPlayer {
   const series = pick.series.map((played, i) => seriesOf(list, pick, played, games[pick.name]?.[i]));
   return {
     name: pick.name,
@@ -79,7 +80,7 @@ function playerOf(list: readonly Series[], pick: PointsPick, games: Record<strin
     role: pick.role,
     cardId: playerId(pick.name),
     mark: pick.mark,
-    birthday: pick.birthday,
+    birthday: birthdayIn(pick.name, week),
     points: pick.subbedOut ? undefined : sum(series.map((s) => s.points)),
     // No week here plays a Bench Boost or makes an auto-sub, so only the seven count.
     counts: pick.slot !== "bench",
@@ -165,7 +166,7 @@ function pointsWeek(facts: WeekFacts, latest: number): PointsData {
   const { series: list, squad, games = {} } = facts;
   const starters = squad.flatMap((pick): PointsStarter[] => {
     if (pick.slot === "bench") return [];
-    const player = playerOf(list, pick, games);
+    const player = playerOf(list, pick, games, facts.week);
     const plays = flexPlays(pick.slot, pick.role);
     if (pick.mark !== "C") return [{ ...player, slot: pick.slot, plays }];
     // The Captain's points ×1.5, a minus towards zero (spec/05-scoring.md); his own are already the result.
@@ -184,7 +185,7 @@ function pointsWeek(facts: WeekFacts, latest: number): PointsData {
     highestBy: TOP_MANAGER.id,
     live: live?.liveGame ? { home: live.home, away: live.away, game: live.liveGame } : undefined,
     starters,
-    bench: squad.filter((p) => p.slot === "bench").map((p) => playerOf(list, p, games)),
+    bench: squad.filter((p) => p.slot === "bench").map((p) => playerOf(list, p, games, facts.week)),
     yourWeek: yourWeekOf(starters.filter((p) => p.points !== undefined), othersIn(facts.week)),
     leagues: [
       { name: "Overall", tier: MY_OVERALL.tier, rank: count(MY_OVERALL.rank), move: MY_OVERALL.move },

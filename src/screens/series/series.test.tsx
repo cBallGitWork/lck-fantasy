@@ -140,7 +140,8 @@ describe("final, 2–1 (1440-21.png)", () => {
       "MidZeka김건우Taliyah2/3/2-1Ahri5/1/73—2",
       "Mid · subKael김태율——Azir2/4/3-1-1",
       "BotGumayusi이민형Ezreal1/3/3-1Varus5/1/63Zeri2/4/2-12",
-      "SupportDelight유환중Rell0/2/71Leona1/1/122Braum0/3/824",
+      // Week 3 is his birthday's: the cake by his name (spec/13).
+      "SupportDelight유환중 🎂Rell0/2/71Leona1/1/122Braum0/3/824",
       "CoachHomme윤성영—0First tower · Most drakes · Most barons3Most drakes13L −1",
     ]);
   });

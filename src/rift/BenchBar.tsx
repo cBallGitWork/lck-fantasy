@@ -40,6 +40,8 @@ export function BenchTile({
   role?: PersonRole;
   name: string;
   team: string;
+  /** His birthday is in the week shown: a cake by his name. */
+  birthday?: boolean;
   /** His price chip and `×` (front door), or an empty slot. */
   price?: ReactNode;
   sell?: boolean;

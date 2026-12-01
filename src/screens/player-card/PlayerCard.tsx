@@ -1,7 +1,8 @@
 import { useId, useState, type ReactNode } from "react";
 import { beyondStrip, money, inOut, LinkGo, oneDecimal, ordinal, OutlinedKey, pct, placeOf, PlayerPhoto, PriceMove, SeriesStrip, TabPanel, Tabs, Tag } from "../../parts";
 import type { Go } from "../../paths";
-import { markKey, ROLE_NAME } from "../../rift";
+import { birthdayIn, NOW_WEEK } from "../../fixtures/weeks";
+import { Cake, markKey, ROLE_NAME } from "../../rift";
 import { CARD_TABS, type CardActions, type CardTab, type PlayerCardData } from "./card";
 import { Champions } from "./Champions";
 import { FixturesTab } from "./FixturesTab";
@@ -43,10 +44,12 @@ export function PlayerCard({
   initialTab: CardTab;
 }) {
   const [tab, setTab] = useState(initialTab);
+  const birthday = birthdayIn(card.name, NOW_WEEK);
   const tabsId = useId();
   return (
     <div className="player-card">
       {card.news !== undefined && <p className="player-card__news">! {card.news}</p>}
+      {birthday && <p className="player-card__birthday">{WORDS.birthday}</p>}
       <header className="player-card__head">
         <span className="player-card__portrait">
           <PlayerPhoto photo={card.photo} name={card.name} team={card.team} crest="crestSheet" />
@@ -57,6 +60,7 @@ export function PlayerCard({
           </Tag>
           <h1 className="player-card__name">
             {card.name}
+            <Cake on={birthday} />
             <span className="player-card__hangul" lang="ko">
               {card.hangul}
             </span>

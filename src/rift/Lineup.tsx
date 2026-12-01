@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Crest, cx, MeDot, PlayerPhoto, selectable, Tag } from "../parts";
+import { Cake } from "./Cake";
 import "./Lineup.css";
 import type { RoleKey, SlotKey } from "./roles";
 import { LINEUP_ORDER } from "./roles";
@@ -15,6 +16,8 @@ export interface LineupCardProps {
   plays?: RoleKey;
   name: string;
   team: string;
+  /** His birthday is in the week shown: a cake by his name. */
+  birthday?: boolean;
   /** His media-day portrait for the split; his team's crest until it is saved. */
   photo?: string;
   mark?: Mark;
@@ -53,6 +56,7 @@ export function LineupCard(p: LineupCardProps) {
       <div className="pcard__name" title={p.name}>
         {p.name}
         {p.me && <MeDot />}
+        <Cake on={p.birthday} />
       </div>
       <div className="pcard__team quiet">{p.plays ? teamPlays(p.team, p.plays) : p.team}</div>
       {p.next !== undefined && <div className="pcard__next">{p.next}</div>}

@@ -1,6 +1,7 @@
 // The player card's words, named once. Every word a player reads on this screen lives here.
 
 import { DOT, HEADS } from "../../parts";
+import { CAKE } from "../../rift";
 
 /** The card's tabs, in their order; each is also the tab's key. */
 export const TABS = ["This week", "Fixtures", "History", "Champions"] as const;
@@ -11,6 +12,8 @@ export const WORDS = {
   /** An address naming no player: `/player/nobody`, with Stats › under it. */
   noSuchPlayer: "No such player",
   compare: "Compare",
+  /** The banner over his card in the week of his birthday (spec/13, Birthday week). */
+  birthday: `${CAKE} Birthday week`,
   swap: "Swap with bench",
   transferOut: "Transfer out",
   season: HEADS.season,

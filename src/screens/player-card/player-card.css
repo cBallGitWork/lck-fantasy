@@ -10,8 +10,9 @@
   margin-right: var(--s-2);
 }
 
-/* The news line: a filled bar over the card, the ✕ inside it. */
-.player-card__news {
+/* The news line, and the birthday banner in his birthday's week: a filled bar over the card, the ✕ inside it. */
+.player-card__news,
+.player-card__birthday {
   display: flex;
   align-items: center;
   height: var(--m-card-head);
@@ -20,7 +21,7 @@
   color: var(--bg);
   font-weight: var(--w-semi);
 }
-[role="dialog"]:has(.player-card__news) > [aria-label="Close"] {
+[role="dialog"]:has(.player-card__news, .player-card__birthday) > [aria-label="Close"] {
   color: var(--bg);
 }
 

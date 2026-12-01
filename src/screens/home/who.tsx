@@ -1,5 +1,6 @@
 import { FactMark, MeDot, RowPlayer } from "../../parts";
-import { MarkBadge } from "../../rift";
+import { birthdayIn, NOW_WEEK } from "../../fixtures/weeks";
+import { Cake, MarkBadge } from "../../rift";
 import type { FactKind, Named } from "./types";
 import { FACT_WORD } from "./words";
 
@@ -9,6 +10,7 @@ export function Who({ who }: { who: Named }) {
     <span className="home__who">
       <RowPlayer team={who.team} name={who.name} />
       {who.mine && <MeDot />}
+      <Cake on={birthdayIn(who.name, NOW_WEEK)} />
     </span>
   );
 }

@@ -10,6 +10,9 @@ export const WORDS = {
   fullStats: "Full stats",
 } as const;
 
+/** By his name in the week of his birthday, Flol's one emoji (spec/13, Birthday week; plate.md). */
+export const CAKE = "🎂";
+
 /** The roles and lineup slots (spec/01; plate.md, Card view). */
 export const ROLE_NAME: Record<SlotKey, string> = {
   top: "Top",

@@ -1,6 +1,7 @@
 import { cx, DOT, gameNo, GoLink, LinkGo, MeDot, NONE, outcome, SectionHead, signed, Tag, TeamCode } from "../../parts";
 import { cardGo, type Go } from "../../paths";
-import { RoleIcon, ROLE_NAME, type IconKey } from "../../rift";
+import { birthdayIn } from "../../fixtures/weeks";
+import { Cake, RoleIcon, ROLE_NAME, type IconKey } from "../../rift";
 import type { CoachLine, Game, Person, PlayerLine, Roster, TeamSheet } from "./types";
 import { subRole, WORDS } from "./words";
 
@@ -9,7 +10,7 @@ const resultLabel = (points: number) => `${outcome(points > 0)} ${signed(points)
 
 export const gameWon = (game: Game, code: string) => "winner" in game && game.winner === code;
 
-function Name({ person, go }: { person: Person; go: Go }) {
+function Name({ person, go, week }: { person: Person; go: Go; week: number }) {
   return (
     <td className="series__name">
       <GoLink go={go}>
@@ -19,6 +20,7 @@ function Name({ person, go }: { person: Person; go: Go }) {
         </small>
       </GoLink>
       {person.mine && <MeDot />}
+      <Cake on={birthdayIn(person.name, week)} />
     </td>
   );
 }
@@ -65,11 +67,11 @@ function GameHead({ game, n, code, details }: { game: Game; n: number; code: str
   );
 }
 
-function PlayerRow({ p }: { p: PlayerLine }) {
+function PlayerRow({ p, week }: { p: PlayerLine; week: number }) {
   return (
     <tr>
       <Role icon={p.role} label={p.sub ? subRole(ROLE_NAME[p.role]) : ROLE_NAME[p.role]} />
-      <Name person={p} go={cardGo(p.id, false)} />
+      <Name person={p} go={cardGo(p.id, false)} week={week} />
       {p.games.map((game, i) =>
         game ? (
           <td key={i} className={cx(!game.counts && "series__dropped")}>
@@ -92,11 +94,11 @@ function PlayerRow({ p }: { p: PlayerLine }) {
   );
 }
 
-function CoachRow({ coach }: { coach: CoachLine }) {
+function CoachRow({ coach, week }: { coach: CoachLine; week: number }) {
   return (
     <tr className="series__coach">
       <Role icon="coach" label={ROLE_NAME.coach} />
-      <Name person={coach} go={cardGo(coach.id, true)} />
+      <Name person={coach} go={cardGo(coach.id, true)} week={week} />
       {coach.games.map((game, i) => (
         <td key={i} className={cx(!game.counts && "series__dropped")}>
           <div className="series__game">
@@ -117,7 +119,7 @@ function CoachRow({ coach }: { coach: CoachLine }) {
  * One team's grid, headed by its code: a row per player in role order, then the coach; a column per
  * game, then Series. Only the grid with `details` heads each game with its length, VOD and clock.
  */
-export function TeamGrid({ team, games, details = false }: { team: TeamSheet; games: Game[]; details?: boolean }) {
+export function TeamGrid({ team, games, week, details = false }: { team: TeamSheet; games: Game[]; week: number; details?: boolean }) {
   return (
     <section className="series__team">
       <SectionHead>
@@ -146,9 +148,9 @@ export function TeamGrid({ team, games, details = false }: { team: TeamSheet; ga
         </thead>
         <tbody>
           {team.players.map((p) => (
-            <PlayerRow key={p.id} p={p} />
+            <PlayerRow key={p.id} p={p} week={week} />
           ))}
-          <CoachRow coach={team.coach} />
+          <CoachRow coach={team.coach} week={week} />
         </tbody>
       </table>
     </section>
@@ -156,7 +158,7 @@ export function TeamGrid({ team, games, details = false }: { team: TeamSheet; ga
 }
 
 /** Before it starts: the team's roster in role order, the coach last. */
-export function RosterList({ team }: { team: Roster }) {
+export function RosterList({ team, week }: { team: Roster; week: number }) {
   return (
     <section className="series__team">
       <SectionHead>
@@ -171,12 +173,12 @@ export function RosterList({ team }: { team: Roster }) {
           {team.players.map((p) => (
             <tr key={p.id}>
               <Role icon={p.role} label={ROLE_NAME[p.role]} />
-              <Name person={p} go={cardGo(p.id, false)} />
+              <Name person={p} go={cardGo(p.id, false)} week={week} />
             </tr>
           ))}
           <tr className="series__coach">
             <Role icon="coach" label={ROLE_NAME.coach} />
-            <Name person={team.coach} go={cardGo(team.coach.id, true)} />
+            <Name person={team.coach} go={cardGo(team.coach.id, true)} week={week} />
           </tr>
         </tbody>
       </table>

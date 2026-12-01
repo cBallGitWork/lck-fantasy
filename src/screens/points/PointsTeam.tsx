@@ -74,6 +74,7 @@ export function PointsCards({ starters, open, onOpen }: TeamProps) {
         team: p.team,
         photo: photoOf(p.name),
         mark: p.mark,
+        birthday: p.birthday,
         next: <SeriesLine series={p.series} />,
         footer: <span className="points__card-points num">{p.points ?? NONE}</span>,
         selected: p.name === open,

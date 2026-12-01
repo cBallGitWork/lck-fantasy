@@ -99,8 +99,8 @@ function Played({ series, live, account }: { series: PlayedSeries; live: boolean
         </span>
       </Meta>
       <div className="series__two">
-        <TeamGrid team={home} games={games} details />
-        <TeamGrid team={away} games={games} />
+        <TeamGrid team={home} games={games} week={when.week} details />
+        <TeamGrid team={away} games={games} week={when.week} />
       </div>
     </Frame>
   );
@@ -127,8 +127,8 @@ export function SeriesNext({ series, account }: { series: NextSeries; account: s
         <span>{whenLine(when)}</span>
       </Meta>
       <div className="series__two">
-        <RosterList team={home} />
-        <RosterList team={away} />
+        <RosterList team={home} week={when.week} />
+        <RosterList team={away} week={when.week} />
       </div>
     </Frame>
   );

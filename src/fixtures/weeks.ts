@@ -100,6 +100,16 @@ export const PICK_TEAM_AT = "2027-01-19T22:00:00Z";
 /** The preview's one moment, every route's clock: Points', Saturday of Week 3 with T1 v DK game 2 live. */
 export const NOW = POINTS_AT;
 
+/** NOW's week, and the week Pick Team and Transfers pick for. */
+export const NOW_WEEK = 3;
+export const NEXT_WEEK = NOW_WEEK + 1;
+
+/** The week of the split each player's birthday falls in, as the player data brings it (spec/13, Birthday week). Made up. */
+const BIRTHDAY_WEEK: Readonly<Record<string, number>> = { Delight: NOW_WEEK };
+
+/** That his birthday falls in this week. */
+export const birthdayIn = (name: string, week: number) => BIRTHDAY_WEEK[name] === week;
+
 /** The time from one instant to a later one, in whole minutes. */
 export interface Countdown {
   days: number;

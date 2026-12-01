@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { cx, firstClick, formatWon, oneDecimal, Panel, TeamCode, weekName } from "../../parts";
-import { ROLE_NAME, Shirt, type PersonRole } from "../../rift";
+import { birthdayIn, NEXT_WEEK } from "../../fixtures/weeks";
+import { Cake, ROLE_NAME, Shirt, type PersonRole } from "../../rift";
 import type { SlotHolder } from "./lineup";
 import { weekAgainst, type Fixture } from "./plan";
 import { keyFor, WORDS } from "./words";
@@ -66,6 +67,7 @@ export function SquadList({
                       <Shirt team={p.team} small />
                       <button type="button" className="key-bare" aria-pressed={shown === p.id} onClick={() => onShow(holder)}>
                         <b>{p.name}</b>
+                        <Cake on={birthdayIn(p.name, NEXT_WEEK)} />
                       </button>
                     </td>
                     <td className="transfers__team quiet">

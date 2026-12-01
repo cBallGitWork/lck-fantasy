@@ -37,7 +37,7 @@ export function CoachCard({
           <h1 className="coach-card__name">
             {head.name}
             <Cake name={head.name} />
-            <span className="coach-card__hangul">{head.hangul}</span>
+            <span className="coach-card__hangul" lang="ko">{head.hangul}</span>
           </h1>
           <p className="coach-card__legal quiet">{head.legal}</p>
         </div>

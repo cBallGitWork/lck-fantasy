@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Crest, cx, GoLink, MeDot, teamColour, TeamBar } from "../../parts";
+import { Cake, Crest, cx, GoLink, MeDot, teamColour, TeamBar } from "../../parts";
 import { cardGo } from "../../paths";
 import { RoleIcon, ROLE_KEYS, ROLE_NAME, type IconKey } from "../../rift";
 import { measureVar } from "../../theme/tokens";
@@ -51,13 +51,14 @@ export function Board({ home, away, children }: { home: Side; away: Side; childr
   );
 }
 
-/** A name that opens its card, then `after` (an event's count), then your dot. */
+/** A name that opens its card, a cake after it in his birthday's week (spec/13), then `after` (an event's count), then your dot. */
 export function Name({ person, coach = false, after }: { person: Person; coach?: boolean; after?: string }) {
   return (
     <>
       <GoLink go={cardGo(person.id, coach)}>
         <b>{person.name}</b>
       </GoLink>
+      <Cake name={person.name} />
       {after}
       {person.mine && <MeDot />}
     </>

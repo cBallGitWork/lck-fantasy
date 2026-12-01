@@ -1,7 +1,7 @@
 /* A manager's profile (docs/design/approved/profile/). Every value is a token. */
 
-/* The hangul banner: the team in hangul and English, the manager, the follow key. */
-/* The banner and Points' head wrap on a narrow window rather than widen the page (#592). */
+/* The hangul banner: the team in hangul and English, the manager, the follow key; it wraps on a
+   narrow window rather than widen the page, as Points' head does (#592). */
 .profile__banner {
   display: flex;
   flex-wrap: wrap;

@@ -2,9 +2,9 @@ import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { EVERYONE } from "../../fixtures/players";
 import { ROSTERS } from "../../fixtures/rosters";
-import { playerId, SIGNED_IN } from "../../fixtures/week3";
+import { MY_PLAYERS, playerId, SIGNED_IN } from "../../fixtures/week3";
 import { Empty, LinkGo, Modal, PageFrame, useAnnounce, useBackToOpener, useDevState } from "../../parts";
-import { cardFrom, compareGo, PATHS, pickTeamSwapping, SCREEN_NAME, transfersSelling, type CardFrom } from "../../paths";
+import { cardFrom, compareGo, PATHS, pickTeamSwapping, SCREEN_NAME, transfersBuying, transfersSelling, type CardFrom } from "../../paths";
 import { markNews, type Mark } from "../../rift";
 import type { CardMark, CardTab, PlayerCardData } from "./card";
 import { CARD_FROM_PICK_TEAM, CARD_FROM_POINTS, CARD_WITH_NEWS, MARK_AT_PICK_TEAM } from "./fixtures";
@@ -38,25 +38,30 @@ export function PlayerCardScreen() {
         </Empty>
       </PageFrame>
     );
-  return <PlayerCardPage openedFrom={openedFrom} {...dev} />;
+  return <PlayerCardPage id={id} openedFrom={openedFrom} {...dev} />;
 }
 
-/** Where the Pick Team keys go: Swap with bench to Pick Team with him tapped, Sell to Transfers with him sold (spec/12). */
-export const cardKeysGo = (card: PlayerCardData) => {
-  const id = playerId(card.name);
-  return { swap: pickTeamSwapping(id), transferOut: transfersSelling(id) };
-};
+/** Where the keys go: Swap with bench to Pick Team with him tapped, Sell to Transfers with him sold (spec/12), Buy to
+ *  Transfers on his role with him picked (Craig, 1 Dec 2026, on #585). */
+export const cardKeysGo = (id: string) => ({ swap: pickTeamSwapping(id), transferOut: transfersSelling(id), transferIn: transfersBuying(id) });
+
+/** Whether the signed-in manager's nine hold him, by id; until the backend feeds it, the made-up squad's. */
+const isMine = (id: string) => [...MY_PLAYERS].some((name) => playerId(name) === id);
 
 /** The full player card over the page that opened it (docs/design/approved/player-card/). */
 export function PlayerCardPage({
   card = CARD_FROM_PICK_TEAM,
   initialTab = "History",
+  id = playerId(card.name),
   openedFrom,
   initialMark = MARK_AT_PICK_TEAM,
 }: {
   card?: PlayerCardData;
   initialTab?: CardTab;
-  /** From Pick Team the card carries its keys; from Points, or any other page, only Compare (spec/12-pages.md:317). */
+  /** The player the address names: `faker`. */
+  id?: string;
+  /** From Pick Team the card carries its keys; from Points only Compare (spec/12-pages.md:317); from any other page Sell for one
+   *  of your nine, Buy for anyone else (Craig, 1 Dec 2026, on #585). */
   openedFrom?: CardFrom;
   initialMark?: CardMark;
 }) {
@@ -64,7 +69,10 @@ export function PlayerCardPage({
   const navigate = useNavigate();
   const [mark, setMark] = useState<CardMark>(initialMark);
   const announce = useAnnounce();
-  const goes = cardKeysGo(card);
+  const goes = cardKeysGo(id);
+  const mine = isMine(id);
+  const transfer =
+    openedFrom === undefined ? { mine, onTransfer: () => void navigate({ href: mine ? goes.transferOut : goes.transferIn }) } : undefined;
   const actions =
     openedFrom === "pickTeam"
       ? {
@@ -80,7 +88,7 @@ export function PlayerCardPage({
   return (
     <PageFrame screen="player-card" account={SIGNED_IN}>
       <Modal kind="card" title={card.name} onClose={back}>
-        <PlayerCard card={card} actions={actions} compare={compareGo(playerId(card.name))} initialTab={initialTab} />
+        <PlayerCard card={card} actions={actions} transfer={transfer} compare={compareGo(playerId(card.name))} initialTab={initialTab} />
       </Modal>
     </PageFrame>
   );

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { BUFF_DOES, CAPTAIN_MULTIPLIER, COACH_DIFF_MULTIPLIER } from "../../fixtures/week3";
+import { photoOf } from "../../fixtures/photos";
 import { STREAMS } from "../../fixtures/streams";
 import { expectInOrder, hovers, html, press, text, trucksOutsideCredit } from "../../testing/render";
 import { FOLLOWING } from "../following/fixtures";
@@ -9,6 +10,7 @@ import { PointsPage } from "../points/PointsPage";
 import { POINTS_FIXTURE } from "../points/fixtures";
 import { FeedRow } from "./band";
 import { HOME_BOOST, HOME_BOOST_LIVE, HOME_COACH_DIFF, HOME_IDLE, HOME_LIVE } from "./fixtures";
+import { LineupPanel } from "./Idle";
 import { Home } from "./index";
 import type { HomeData } from "./types";
 
@@ -274,4 +276,14 @@ test("Overall's tier and the C carry their hover's lines (spec/12, Words)", () =
     expect(out[0]).toEqual(["Emerald I", "Overall rank as a LoL tier"]);
     expect(out).toContainEqual(["C", `Scores ×${CAPTAIN_MULTIPLIER} this week`]);
   }
+});
+
+test("Home's lineup wears crests, as its picture and Card view, until photos exist; never shirts (Craig, 1 Dec 2026, on #585; UI-346)", () => {
+  const markup = html(<LineupPanel data={HOME_IDLE} />);
+  const portraits = markup.split('class="pcard__photo"').slice(1);
+  expect(portraits).toHaveLength(HOME_IDLE.lineup.length);
+  // A starter with no photo yet, and the coach, take the crest.
+  const crested = portraits.filter((p) => /^><(img|span) class="(crest|player-photo player-photo--crest)/.test(p));
+  expect(crested).toHaveLength(HOME_IDLE.lineup.filter((p) => p.slot === "coach" || !photoOf(p.name)).length);
+  expect(markup).not.toContain('class="kit"');
 });

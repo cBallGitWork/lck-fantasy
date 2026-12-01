@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { BIRTHDAY_WEEK, BIRTHDAYS, birthdayInWeek, birthdaysInWeek } from "./birthday";
+import { BIRTHDAYS, birthdayInWeek, birthdaysInWeek, birthdayWeekAt, hasBirthday } from "./birthday";
 import { REGION, SEASON_DATA } from "./region";
 
 const SEOUL = "Asia/Seoul";
@@ -31,8 +31,22 @@ test("birthdays come with the player data: the competition's file, by handle, an
   expect(birthdaysInWeek({ Faker: "1996-05-07", Kiin: "1999-05-28" }, Date.parse("2027-05-05T07:45:00Z"), Date.parse("2027-05-12T07:45:00Z"), SEOUL)).toEqual(new Set(["Faker"]));
 });
 
-test("the cake week is the season's gameweek now: the last one past its deadline, to the next's", () => {
-  const now = SEASON_DATA.gameweeks.filter((g) => g.state !== "toCome").at(-1)!;
-  const next = SEASON_DATA.gameweeks.find((g) => g.number === now.number + 1)!;
-  expect(BIRTHDAY_WEEK).toEqual(birthdaysInWeek(BIRTHDAYS, Date.parse(now.deadline), Date.parse(next.deadline), REGION.timeZone));
+test("the cake week follows the clock: the gameweek whose deadline last passed, to the next deadline; none before the first (UI-348)", () => {
+  const weeks = [
+    { number: 1, deadline: "2027-01-06T07:45:00Z" },
+    { number: 2, deadline: "2027-01-13T07:45:00Z" },
+  ];
+  expect(birthdayWeekAt(weeks, Date.parse("2027-01-06T07:44:00Z"))).toBeNull();
+  expect(birthdayWeekAt(weeks, Date.parse("2027-01-10T00:00:00Z"))).toEqual({ from: Date.parse(weeks[0]!.deadline), to: Date.parse(weeks[1]!.deadline) });
+  // Past the last deadline, the last week runs a week on.
+  expect(birthdayWeekAt(weeks, Date.parse("2027-01-14T00:00:00Z"))).toEqual({ from: Date.parse(weeks[1]!.deadline), to: Date.parse("2027-01-20T07:45:00Z") });
+});
+
+test("hasBirthday reads the season's week at the moment it is asked: an open tab moves on at a deadline", () => {
+  const first = SEASON_DATA.gameweeks[0]!;
+  const handle = Object.keys(BIRTHDAYS)[0]!;
+  expect(hasBirthday(handle, Date.parse(first.deadline) - 1)).toBe(false);
+  const week = birthdayWeekAt(SEASON_DATA.gameweeks, Date.parse(first.deadline))!;
+  const inWeek = birthdaysInWeek(BIRTHDAYS, week.from, week.to, REGION.timeZone);
+  for (const name of Object.keys(BIRTHDAYS)) expect(hasBirthday(name, Date.parse(first.deadline)), name).toBe(inWeek.has(name));
 });

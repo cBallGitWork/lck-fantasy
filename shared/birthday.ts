@@ -2,6 +2,7 @@
 // a banner on his card. Looks only, no points. Birthdays come with the player data.
 
 import birthdays from "../data/lck/birthdays.json";
+import { currentGameweek } from "../convex/leagues/membership";
 import { REGION, SEASON_DATA } from "./region";
 import { MS_PER_WEEK } from "./time";
 import { zoneDate } from "./zone";
@@ -31,21 +32,35 @@ export function birthdaysInWeek(all: Readonly<Record<string, string>>, from: num
   return new Set(Object.entries(all).filter(([, birthdate]) => birthdayInWeek(birthdate, from, to, zone)).map(([handle]) => handle));
 }
 
-/** The season's gameweek now: the last one whose deadline has passed, as the season's data marks it
- *  (each gameweek before `toCome`), from its deadline to the next one's, or a week on after the last. */
-function currentWeek(gameweeks: readonly { deadline: string; state: string }[]): { from: number; to: number } | null {
-  const started = gameweeks.filter((g) => g.state !== "toCome");
-  const now = started.at(-1);
-  if (now === undefined) return null;
-  const from = Date.parse(now.deadline);
-  const next = gameweeks[started.length];
-  return { from, to: next === undefined ? from + MS_PER_WEEK : Date.parse(next.deadline) };
+/** A gameweek's number and its deadline, as the season's data holds it. */
+type Gameweek = { number: number; deadline: string };
+
+/**
+ * The gameweek it is at `now`, as every other page counts it (`currentGameweek`: the latest whose
+ * deadline has passed), from its deadline to the next one's, or a week on after the last. Before the
+ * first deadline no week has started, so there is none: no cakes.
+ */
+export function birthdayWeekAt(gameweeks: readonly Gameweek[], now: number): { from: number; to: number } | null {
+  const deadlines = gameweeks.map((g) => ({ number: g.number, deadline: Date.parse(g.deadline) }));
+  if (!deadlines.some((g) => g.deadline <= now)) return null;
+  const number = currentGameweek(deadlines, now);
+  const from = deadlines.find((g) => g.number === number)!.deadline;
+  const next = deadlines.find((g) => g.number === number + 1);
+  return { from, to: next === undefined ? from + MS_PER_WEEK : next.deadline };
 }
 
-const WEEK = currentWeek(SEASON_DATA.gameweeks);
+/** The week's birthdays, kept per week so each name's lookup doesn't read them all again. */
+const byWeek = new Map<number, ReadonlySet<string>>();
 
-/** The handles whose birthday is in the season's gameweek now: the cake goes by each of their names. */
-export const BIRTHDAY_WEEK: ReadonlySet<string> = WEEK === null ? new Set() : birthdaysInWeek(BIRTHDAYS, WEEK.from, WEEK.to, REGION.timeZone);
-
-/** Whether `name` has a birthday this gameweek. */
-export const hasBirthday = (name: string) => BIRTHDAY_WEEK.has(name);
+/** Whether `name` has a birthday in the gameweek at `now` (the clock, read as the page draws), so an
+ *  open tab moves on at each deadline. None before the season's first deadline. */
+export function hasBirthday(name: string, now = Date.now()): boolean {
+  const week = birthdayWeekAt(SEASON_DATA.gameweeks, now);
+  if (week === null) return false;
+  let names = byWeek.get(week.from);
+  if (names === undefined) {
+    names = birthdaysInWeek(BIRTHDAYS, week.from, week.to, REGION.timeZone);
+    byWeek.set(week.from, names);
+  }
+  return names.has(name);
+}

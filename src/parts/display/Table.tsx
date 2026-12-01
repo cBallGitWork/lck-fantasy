@@ -147,7 +147,8 @@ export function Table<R>({
       </tbody>
     </table>
   );
-  return stickyHead || stickyFirst ? <div className="table__scroll">{table}</div> : table;
+  // Wider than its column, as on a phone: the table scrolls in its own box, never the page (#592).
+  return <div className={cx("table__fit", (stickyHead || stickyFirst) && "table__scroll")}>{table}</div>;
 }
 
 /** The columns with a head cell: one a head before it spans has none. */

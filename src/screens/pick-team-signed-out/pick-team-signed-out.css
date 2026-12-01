@@ -3,6 +3,7 @@
 /* The head's figures: Picked, Bank, Team cap; the bank red below zero. */
 .pick-team-signed-out__figures {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--s-2);
   margin-top: var(--s-3);
 }

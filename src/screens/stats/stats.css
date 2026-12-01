@@ -1,8 +1,10 @@
 /* Stats, drawn to docs/design/approved/stats/stats.html. Every value is a theme token. */
 
-/* Controls in one row: role, Team, Max price, Span, Totals | Per game, then the search at the right. */
+/* Controls in one row: role, Team, Max price, Span, Totals | Per game, then the search at the right;
+   on a narrower window they wrap rather than widen the page (#592). */
 .stats__controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s-2);
   margin: var(--s-4) 0 var(--s-3);

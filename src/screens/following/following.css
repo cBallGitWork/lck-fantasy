@@ -182,3 +182,14 @@
 .following__foot-note {
   flex: 1;
 }
+
+/* The phone: who, their week and the cheer one under another, never wider than the page (#592). */
+@media (max-width: 600px) {
+  .following__item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .following__cheer,
+  .following__sent {
+    justify-self: start;
+  }
+}

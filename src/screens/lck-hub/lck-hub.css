@@ -100,6 +100,7 @@
 /* Standings: one table per group. */
 .lck-hub__groups {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-6);
 }
 .lck-hub__standings col:nth-child(n + 3) {
@@ -156,6 +157,19 @@
 }
 .lck-hub__roster-unpriced .lck-hub__price {
   color: var(--mid);
+}
+
+/* The phone: a day's name over its series, the two rosters one under the other, and what is still
+   wider than the screen scrolls in its own box, never the page (#592). */
+@media (max-width: 600px) {
+  .lck-hub__day,
+  .lck-hub__two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lck-hub__day > *,
+  .lck-hub__two > * {
+    overflow-x: auto;
+  }
 }
 
 /* News: each headline a link out, its thumbnail at the left. */

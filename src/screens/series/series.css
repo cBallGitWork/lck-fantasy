@@ -47,6 +47,7 @@
 /* The line under it: tags, format and day, the time, Watch ›. */
 .series__meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--s-5);
   color: var(--mid);
@@ -88,6 +89,29 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--s-6);
   margin-top: var(--s-5);
+}
+/* The phone: the scorebug's teams wrap their record under the code, the two teams stack, and a
+   grid wider than the screen scrolls in its own box, never the page (#592). */
+@media (max-width: 600px) {
+  .series__bug {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    height: auto;
+    min-height: calc(var(--s-7) + var(--s-5));
+  }
+  .series__bug-team {
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-2);
+    padding: var(--s-2) var(--s-3);
+  }
+  .series__bug-score {
+    padding: 0 var(--s-3);
+  }
+  .series__two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .series__team {
+    overflow-x: auto;
+  }
 }
 /* The grids: one row per player, then the coach; one column per game, then Series. */
 .series__grid,

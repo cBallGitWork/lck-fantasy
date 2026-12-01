@@ -92,7 +92,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
               ["Its second week", plural(FREE_AFTER_UNLIMITED, "free transfer")],
               ["Every week after", `${plural(FREE_PER_WEEK, "free transfer")}; unused ones carry over, up to ${BANK_CAP}`],
               ["Each extra transfer", `${MINUS}${HIT_POINTS} points off that week's score`],
-              ["Playoffs", "Unlimited, never cost points"],
+              ["Road to MSI and playoffs", "Unlimited, never cost points"],
             ],
           },
           { list: ["You can swap a player for one in another position, as long as you still have one in every position. A coach can only be swapped for another coach."] },

@@ -56,7 +56,7 @@ export function StreamPanel({ data, onPickStream }: { data: HomeLiveData; onPick
           <div className="home__picker-head">
             <h2>{WORDS.streams}</h2>
             {more.length > 0 && (
-              <Menu className="home__picker-more key-bare quiet" label={WORDS.more} items={more.map((s) => ({ label: streamName(s), onChoose: () => pick(s.id), off: !s.live }))} />
+              <Menu className="home__picker-more key-bare quiet hit-target" label={WORDS.more} items={more.map((s) => ({ label: streamName(s), onChoose: () => pick(s.id), off: !s.live }))} />
             )}
           </div>
           <div role="group" aria-label={WORDS.stream}>

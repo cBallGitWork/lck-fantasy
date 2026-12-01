@@ -94,6 +94,11 @@ describe("Rules: every rule in groups that open and close", () => {
     expect(out).toContain(`href="${PATHS.priceChanges}"`);
   });
 
+  test("Transfer rules: unlimited in every knockout stage, Road to MSI as well as the playoffs (spec/03-transfers.md:81; UI-402)", () => {
+    const out = plain(page("transfers"));
+    expectInOrder(out, ["Transfer rules", "Road to MSI and playoffs", "Unlimited, never cost points"]);
+  });
+
   test("the Captain rule shows C and works ×1.5 rounding towards zero", () => {
     const out = page("captain");
     expect(out).toContain('aria-label="Captain"');

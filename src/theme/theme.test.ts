@@ -115,12 +115,13 @@ test("focus always shows: the 2px signal ring on every control, and no input hid
 test("a target drawn under 24px is hit at 24 or more: .hit-target grows its area around its middle (plate.md, Accessibility; UI-057)", () => {
   expect(rule(".hit-target::after")).toMatch(/min-width: var\(--m-target\);\s*min-height: var\(--m-target\);/);
   expect(themeVars()).toContainEqual(["--m-target", "24px"]);
-  // Stats' sort heads, a Transfers tile's ×, Series' VOD (a LinkGo) and Points' `v HLE ›`.
+  // Stats' sort heads, a Transfers tile's ×, Series' VOD (a LinkGo), Points' `v HLE ›` and Home's `More ▾`.
   for (const [file, pattern] of [
     ["screens/stats/StatsPage.tsx", /className="stats__sort key-bare hit-target"/],
     ["screens/transfers/RiftSquad.tsx", /className="transfers__x hit-target"/],
     ["parts/controls/LinkGo.tsx", /className="link-go hover-line hit-target"/],
     ["screens/points/PointsCard.tsx", /className="points__card-go hover-line hit-target"/],
+    ["screens/home/Live.tsx", /className="home__picker-more key-bare quiet hit-target"/],
   ] as const) {
     expect(code(join(SRC, file)), file).toMatch(pattern);
   }

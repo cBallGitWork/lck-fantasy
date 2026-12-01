@@ -7,6 +7,7 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { replayDay } from "../feeds/replay";
+import { gameweeksPlayed } from "../gameweeks/entryGameweeks";
 import { competitionByName } from "../world/season";
 import { adminPassword, requireAdmin } from "./access";
 import { isSim, nextGame, playNextDay, playRest, simClock, type ClockMove } from "./clock";
@@ -63,7 +64,8 @@ async function refuseWhileReplaying(ctx: QueryCtx) {
 }
 
 /** What a move played: each series counted once, by its game 1, and the competition's deadlines it
- *  passed. Prices move at each of those deadlines, in turn, straight after (spec/02, Price moves). */
+ *  passed. Prices move at each of those deadlines, in turn, straight after (spec/02, Price moves), and
+ *  each gameweek it played games in has its entries' points stored again (#622). */
 async function played(ctx: MutationCtx, name: string, { from, to }: ClockMove): Promise<Played> {
   if (to === null) return { to, series: 0, deadlines: [] };
   const games = await ctx.db
@@ -71,21 +73,27 @@ async function played(ctx: MutationCtx, name: string, { from, to }: ClockMove): 
     .withIndex("by_startedAt", (q) => q.gt("startedAt", from).lte("startedAt", to))
     .collect();
   const passed = await deadlinesPassed(ctx, name, from, to);
-  for (const { season, gameweeks } of passed) {
+  for (const { season, gameweeks, scored } of passed) {
     if (gameweeks.length > 0) await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.movePrices, { season, gameweeks });
+    for (const gameweek of scored) await ctx.scheduler.runAfter(0, internal.gameweeks.entryGameweeks.storeGameweekPoints, { season, gameweek, cursor: null });
   }
   return { to, series: games.filter((game) => game.gameNumber === 1).length, deadlines: passed.flatMap((one) => one.gameweeks).sort((a, b) => a - b) };
 }
 
-/** Each of the competition's seasons and the gameweeks whose deadlines fall in the move, in order. */
-async function deadlinesPassed(ctx: QueryCtx, name: string, from: number, to: number): Promise<{ season: Id<"seasons">; gameweeks: number[] }[]> {
+/** Each of the competition's seasons, the gameweeks whose deadlines fall in the move, in order, and
+ *  the gameweeks it played games in. */
+async function deadlinesPassed(ctx: QueryCtx, name: string, from: number, to: number): Promise<{ season: Id<"seasons">; gameweeks: number[]; scored: number[] }[]> {
   const competition = await competitionByName(ctx, name);
   if (competition === null) return [];
   const seasons = await ctx.db.query("seasons").withIndex("by_competition", (q) => q.eq("competition", competition._id)).collect();
   return Promise.all(
     seasons.map(async (season) => {
       const gameweeks = await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season._id)).collect();
-      return { season: season._id, gameweeks: gameweeks.filter((gw) => gw.deadline > from && gw.deadline <= to).map((gw) => gw.number) };
+      return {
+        season: season._id,
+        gameweeks: gameweeks.filter((gw) => gw.deadline > from && gw.deadline <= to).map((gw) => gw.number),
+        scored: gameweeksPlayed(gameweeks, from, to),
+      };
     }),
   );
 }

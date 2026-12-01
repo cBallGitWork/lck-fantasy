@@ -68,8 +68,8 @@ async function entryWeek(
  *  dozen documents, so a page stays far inside Convex's per-function read limit. */
 export const ENTRIES_PER_PAGE = 100;
 
-/** A season's gameweek as stored: the scoring rules it ran under (spec/10), its series and each pick's games in each, and
- *  the week of each entry on `page` whose team scores in it. The season and its gameweeks are read once a page, not once
+/** A season's gameweek as stored: the scoring rules it ran under (spec/10), its series and each pick's games in each, the
+ *  entries on `page`, and the week of each whose team scores in it. The season and its gameweeks are read once a page, not once
  *  an entry. */
 export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number, page: PaginationOptions) {
   const season = await ctx.db.get(seasonId);
@@ -92,7 +92,7 @@ export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gam
     const week = await entryWeek(ctx, season, gameweeks, entry, gameweek, settings.buffs);
     if (week !== null) weeks.set(entry._id, { entry, week });
   }
-  return { rules, series, games, weeks, state: row.state, continueCursor: entries.continueCursor, isDone: entries.isDone };
+  return { rules, series, games, weeks, entries: entries.page, state: row.state, continueCursor: entries.continueCursor, isDone: entries.isDone };
 }
 
 /** Every page of a paged read, from the first, `ENTRIES_PER_PAGE` a page; `read` is one query each. */
@@ -122,6 +122,9 @@ export async function gameweekSeriesPoints(ctx: QueryCtx, season: Doc<"seasons">
 /** A squad's games from the gameweek's, only its own picks'. */
 const squadGames = (squad: Squad, games: WeekGames): WeekGames =>
   new Map([...pickKeysOf(squad)].flatMap((key) => (games.has(key) ? [[key, games.get(key)!] as const] : [])));
+
+/** An entry's week scored from the gameweek's games, after hits. */
+export const weekTotal = (week: ManagerWeek, games: WeekGames, rules: ScoringRules): number => scoreWeek(week, squadGames(week.squad, games), rules).total;
 
 /** One page of a series' line: each scoring manager's points from the series on the page, and
  *  `entry`'s when he is on it. */
@@ -202,7 +205,7 @@ export const weekPointsPage = internalQuery({
     const scored = [...stored.weeks.values()].map(({ entry: row, week }) => ({
       entry: row._id,
       firstGameweek: row.firstGameweek,
-      total: scoreWeek(week, squadGames(week.squad, stored.games), stored.rules).total,
+      total: weekTotal(week, stored.games, stored.rules),
       captain: weekPoints.get(playerKey(week.armband.captain)) ?? 0,
     }));
     const mine = entry === undefined ? undefined : stored.weeks.get(entry);

@@ -9,6 +9,7 @@ import { Hint } from "./Hint";
 export type BuffState = { kind: "available" } | { kind: "on" } | { kind: "unavailable" } | { kind: "played"; week: number };
 
 const stateWord = (s: BuffState) => (s.kind === "played" ? playedWeek(s.week) : BUFF_STATE[s.kind]);
+
 /**
  * A buff, as FPL's chip (plate.md, A buff): its gold icon, its name (a heading) with what it does as its
  * hover, its state under it, and an outlined key: Play when available, Cancel when on this week, none

@@ -189,6 +189,14 @@ export const hasTeam = internalQuery({
   },
 });
 
+/** The signed-in account (spec/09-onboarding.md:23), read from the sign-in and never from an argument;
+ *  null when nobody is signed in. It is the subject's part before "|", the user id as Convex Auth's
+ *  `getAuthUserId` reads it, so wiring Convex Auth (#42) keeps it. */
+export async function signedInAccount(ctx: QueryCtx): Promise<string | null> {
+  const identity = await ctx.auth.getUserIdentity();
+  return identity === null ? null : identity.subject.split("|")[0]!;
+}
+
 /** The account's manager, if it has signed up before. */
 const managerOf = (ctx: QueryCtx, account: string) =>
   ctx.db.query("managers").withIndex("by_account", (q) => q.eq("account", account)).unique();

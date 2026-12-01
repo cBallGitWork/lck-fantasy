@@ -3,7 +3,8 @@ import { describe, expect, test } from "vitest";
 import { MANAGER, WEEK1_SERIES, WEEK2_SERIES, WEEK3_SERIES_AT_POINTS, WEEK4_SERIES } from "../../fixtures/week3";
 import { PATHS, pathTo, seriesGo } from "../../paths";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
-import { eventRows } from "./events";
+import { LINE } from "../../fixtures/games";
+import { eventOf, eventRows } from "./events";
 import { SERIES_BY_ID, SERIES_VIEWS } from "./fixtures";
 import { SeriesFinal, SeriesLive, SeriesNext } from "./SeriesPage";
 import { EVENT, WORDS } from "./words";
@@ -46,6 +47,10 @@ const events = (out: string) =>
 
 /** The line under the scorebug, as text. */
 const metaLine = (out: string) => plain((out.split('class="series__meta"')[1] ?? "").split("</div>")[0]!);
+
+test("every scoring line has an event to list it as, so none drops off the page", () => {
+  for (const line of Object.values(LINE)) expect(eventOf(line).line).toBe(line);
+});
 
 describe("final, 2–0 (1440.png)", () => {
   const view = <SeriesFinal series={SERIES_VIEWS.final.series} account={account} />;

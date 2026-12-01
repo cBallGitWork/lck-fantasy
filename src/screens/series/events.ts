@@ -36,8 +36,12 @@ const COACH_EVENTS: readonly EventKind[] = [
 
 const BY_LINE = new Map([...PLAYER_EVENTS, ...COACH_EVENTS].map((kind) => [kind.line, kind]));
 
-/** The event a scoring line is listed as: its word and mark, as a coach's game cell draws it. */
-export const eventOf = (line: LineWord) => BY_LINE.get(line);
+/** The event a scoring line is listed as: its word and mark, as a coach's game cell draws it. A line with none throws, never drops off the page. */
+export function eventOf(line: LineWord): EventKind {
+  const kind = BY_LINE.get(line);
+  if (!kind) throw new Error(`Series: the scoring line "${line}" has no event to list it as`);
+  return kind;
+}
 
 /** One name on an event's side: a player and how many games he earned it in, or a coach and those games (1 on). */
 export type EventName = { person: Person; count: number } | { person: Person; games: number[] };

@@ -64,7 +64,7 @@ function CoachGame({ game }: { game: CoachCell | undefined }) {
         <span className="series__lines">
           {game.lines.map((line) => {
             const kind = eventOf(line);
-            return kind && <LineMark key={line} kind={kind.mark} label={kind.word} />;
+            return <LineMark key={line} kind={kind.mark} label={kind.word} />;
           })}
         </span>
         <Points points={game.points} counts={game.counts} />

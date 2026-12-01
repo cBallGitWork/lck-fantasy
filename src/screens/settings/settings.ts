@@ -3,12 +3,20 @@
 
 import type { TeamCode } from "../../fixtures/week3";
 import { isBlankName, nameLength } from "../../../shared/names";
+import { rememberedView, rememberView, VIEW_KEYS } from "../../parts";
 
 export const TABS = ["Team", "Display", "Emails", "Account"] as const;
 export type SettingsTab = (typeof TABS)[number];
 
-export const THEMES = ["Device", "Light", "Dark"] as const;
+/** Light waits for a `/design` round to give it a palette; until then it isn't offered (Craig, 1 Dec 2026, on #585). */
+export const THEMES = ["Device", "Dark"] as const;
 export type ThemeChoice = (typeof THEMES)[number];
+
+/** The theme this browser keeps, Device on a first visit (spec/12, Settings: browser storage, no cookie). */
+export const keptTheme = (): ThemeChoice => rememberedView(VIEW_KEYS.theme, THEMES);
+
+/** Keeps the saved theme in this browser; where storage is blocked, Device opens next time. */
+export const keepTheme = (theme: ThemeChoice) => rememberView(VIEW_KEYS.theme, theme);
 
 /** The time zone value meaning "the one the browser reports". */
 export const BROWSER = "browser";

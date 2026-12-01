@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { timeIn } from "../../parts";
+import { timeIn, VIEW_KEYS } from "../../parts";
 import { expectDeadlinePart, expectInOrder, html, noop, text } from "../../testing/render";
+import { blockedStorage, keptStorage, stubStorage } from "../../testing/storage";
 import { DeleteSheet } from "./DeleteSheet";
 import { BROWSER_ZONE, DEADLINE_AT, DELETE_ROWS, DRAFT, NAME_MAX, REMINDER_HOURS, SAVED } from "./fixtures";
 import { Settings } from "./index";
-import { canSave, changedFields, counter, dirtyTabs, type SettingsTab } from "./settings";
+import { canSave, changedFields, counter, dirtyTabs, keepTheme, keptTheme, THEMES, type SettingsTab } from "./settings";
 import { changeLine, hoursBefore } from "./words";
 
 const PICTURE = { draft: DRAFT, browserZone: BROWSER_ZONE };
@@ -65,8 +66,31 @@ describe("Settings, each tab as its picture draws it", () => {
     const out = settingsOn("Display");
     expectInOrder(out, [">Team •<", 'aria-selected="true"', ">Display<", "Time zone", "Browser · Europe/London", "Deadline", "Wed 7:45am", "Theme"]);
     expect(out).not.toContain("KST");
-    expectInOrder(text(<Settings firstTab="Display" {...PICTURE} />), ["DeviceLightDark", ...SAVE_BAR, ...FOOT]);
+    expectInOrder(text(<Settings firstTab="Display" {...PICTURE} />), ["DeviceDark", ...SAVE_BAR, ...FOOT]);
     expect(out).toMatch(/aria-pressed="true">Device</);
+  });
+
+  test("Theme offers Device and Dark; Light waits for its palette (Craig, 1 Dec 2026, on #585; SM-060)", () => {
+    expect(THEMES).toEqual(["Device", "Dark"]);
+    expect(settingsOn("Display")).not.toContain(">Light<");
+  });
+
+  test("the theme is kept in this browser and opens as kept; Device on a first visit (spec/12-pages.md:371-372; UI-053)", () => {
+    const storage = keptStorage();
+    stubStorage(storage);
+    expect(keptTheme()).toBe("Device");
+    keepTheme("Dark");
+    expect(storage.getItem(VIEW_KEYS.theme)).toBe("Dark");
+    expect(keptTheme()).toBe("Dark");
+    expect(html(<Settings firstTab="Display" />)).toMatch(/aria-pressed="true">Dark</);
+  });
+
+  test("a kept value no longer offered, or blocked storage, opens on Device", () => {
+    stubStorage(keptStorage({ [VIEW_KEYS.theme]: "Light" }));
+    expect(keptTheme()).toBe("Device");
+    stubStorage(blockedStorage);
+    expect(keptTheme()).toBe("Device");
+    expect(() => keepTheme("Dark")).not.toThrow();
   });
 
   test("Display's deadline is the Deadline part, as on Pick Team", () => {

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { BUFF_DOES, CAPTAIN_MULTIPLIER, COACH_DIFF_MULTIPLIER } from "../../fixtures/week3";
+import { photoOf } from "../../fixtures/photos";
 import { STREAMS } from "../../fixtures/streams";
 import { expectInOrder, hovers, html, press, text, trucksOutsideCredit } from "../../testing/render";
 import { FOLLOWING } from "../following/fixtures";
@@ -9,10 +10,13 @@ import { PointsPage } from "../points/PointsPage";
 import { POINTS_FIXTURE } from "../points/fixtures";
 import { FeedRow } from "./band";
 import { HOME_BOOST, HOME_BOOST_LIVE, HOME_COACH_DIFF, HOME_IDLE, HOME_LIVE } from "./fixtures";
+import { LineupPanel } from "./Idle";
 import { Home } from "./index";
 import type { HomeData } from "./types";
 
-const HEAD = ["Baron Steal FC", "바론 스틸 FC", "Emerald I", "에메랄드 1", "48,211", "6,904", "Sponsor"];
+// Home's one line saying what Flol is, under the head (spec/12, Home; Craig, 30 Nov 2026).
+const WHAT = "Flol is a free fantasy game for the LCK. Pick real players and score from their games.";
+const HEAD = ["Baron Steal FC", "바론 스틸 FC", "Emerald I", "에메랄드 1", "48,211", "6,904", "Sponsor", WHAT];
 const LEAGUES = ["Leagues", "All leagues ›", "United Kingdom", "1,402", "233", "T1 supporters", "3,118", "510", "Pub League", "2", "1", "Flol Discord", "14", "2", "Sponsor", "All sponsors are made up."];
 const NEXT = ["Next", "Week 5", "Wed 27 Jan 7:45am", "Week 6", "Wed 3 Feb 7:45am", "Week 7", "Wed 10 Feb 7:45am"];
 const deadline = (countdown: string, buff: string[] = []) => [
@@ -36,6 +40,13 @@ const following = (tag: string[]) => [
   ...["Sell your bot laner", "Jeer from Minji · Week 3", "Truck hire by Sponsor", "Following ›"],
 ];
 const page = (data: HomeData) => text(<Home data={data} />);
+
+test("says once, under the head, what Flol is, live or not", () => {
+  for (const data of [HOME_LIVE, HOME_IDLE]) {
+    expect(html(<Home data={data} />)).toContain(`<p class="home__what">${WHAT}</p>`);
+    expect(page(data).split(WHAT)).toHaveLength(2);
+  }
+});
 
 describe("a series live (1440.png)", () => {
   const out = page(HOME_LIVE);
@@ -265,4 +276,14 @@ test("Overall's tier and the C carry their hover's lines (spec/12, Words)", () =
     expect(out[0]).toEqual(["Emerald I", "Overall rank as a LoL tier"]);
     expect(out).toContainEqual(["C", `Scores ×${CAPTAIN_MULTIPLIER} this week`]);
   }
+});
+
+test("Home's lineup wears crests, as its picture and Card view, until photos exist; never shirts (Craig, 1 Dec 2026, on #585; UI-346)", () => {
+  const markup = html(<LineupPanel data={HOME_IDLE} />);
+  const portraits = markup.split('class="pcard__photo"').slice(1);
+  expect(portraits).toHaveLength(HOME_IDLE.lineup.length);
+  // A starter with no photo yet, and the coach, take the crest.
+  const crested = portraits.filter((p) => /^><(img|span) class="(crest|player-photo player-photo--crest)/.test(p));
+  expect(crested).toHaveLength(HOME_IDLE.lineup.filter((p) => p.slot === "coach" || !photoOf(p.name)).length);
+  expect(markup).not.toContain('class="kit"');
 });

@@ -2,7 +2,7 @@ import { useId, useState, type ReactNode } from "react";
 import { beyondStrip, money, inOut, LinkGo, oneDecimal, ordinal, OutlinedKey, pct, placeOf, PlayerPhoto, PriceMove, SeriesStrip, TabPanel, Tabs, Tag } from "../../parts";
 import type { Go } from "../../paths";
 import { markKey, ROLE_NAME } from "../../rift";
-import { CARD_TABS, type CardActions, type CardTab, type PlayerCardData } from "./card";
+import { CARD_TABS, type CardActions, type CardTab, type CardTransfer, type PlayerCardData } from "./card";
 import { Champions } from "./Champions";
 import { FixturesTab } from "./FixturesTab";
 import { History } from "./History";
@@ -29,16 +29,18 @@ function tabBody(tab: CardTab, card: PlayerCardData): ReactNode {
 /**
  * The full player card (docs/design/approved/player-card/): the lower third with the season's
  * points, the meta line, the series strip, the tabs and the Season panel. From Pick Team it carries
- * the Pick Team keys (`actions`); from Points, only Compare.
+ * the Pick Team keys (`actions`); from Points, only Compare; from any other page, its transfer key (`transfer`).
  */
 export function PlayerCard({
   card,
   actions,
+  transfer,
   compare,
   initialTab,
 }: {
   card: PlayerCardData;
   actions?: CardActions;
+  transfer?: CardTransfer;
   compare: Go;
   initialTab: CardTab;
 }) {
@@ -68,6 +70,7 @@ export function PlayerCard({
           </p>
           <div className="player-card__actions">
             {actions && <PickTeamKeys actions={actions} />}
+            {transfer && <OutlinedKey onClick={transfer.onTransfer}>{transfer.mine ? WORDS.transferOut : WORDS.transferIn}</OutlinedKey>}
             <LinkGo go={compare}>{WORDS.compare}</LinkGo>
           </div>
         </div>

@@ -1,6 +1,6 @@
 // Pick Team's words, named once. Every word a player reads on this screen lives here.
 
-import { HEADS, SAVED_NEWS } from "../../parts";
+import { HEADS, playBuff, SAVED_NEWS } from "../../parts";
 
 export const WORDS = {
   title: "Pick Team",
@@ -31,6 +31,9 @@ export const secondCaptainKey = (on: boolean) => (on ? `✓ ${SECOND_CAPTAIN}` :
 
 /** What the live region says when the second C lands or moves: `Ruler is your 2nd Captain`. */
 export const secondCaptainNews = (name: string) => `${name} is your ${SECOND_CAPTAIN}`;
+
+/** The sheet that asks before a buff plays: its title, `Play Double Captain?`; its line is the buff's own. */
+export const buffAsk = (buff: string) => `${playBuff(buff)}?`;
 
 /** `1 change`, `2 changes`. */
 export const changes = (n: number) => `${n} ${n === 1 ? "change" : "changes"}`;

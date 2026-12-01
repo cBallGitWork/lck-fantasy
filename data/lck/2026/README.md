@@ -6,8 +6,18 @@ Oracle's Elixir's 2026 match data file, downloaded 12 Nov 2026, header kept and 
 
 The simulated season ([spec/10](../../../spec/10-season-and-gameweeks.md#the-road-to-launch),
 [spec/15](../../../spec/15-beta-testing.md)) replays it, read by the same loaders as live data
-(https://github.com/cBallGitWork/lck-fantasy/issues/399). Leaguepedia's 2026 pages (solo kills, steals) are not here
-yet, so the sim scores from Oracle's Elixir alone: solo kills and steals are 0.
+(https://github.com/cBallGitWork/lck-fantasy/issues/399).
+
+`leaguepedia-2026-lck.json.gz` is Leaguepedia's "V5 data:" page for every game in `oe-2026-lck.csv` (502, the Cup
+included), by page key (`LOLTMNT03 337058`, the game id with a space for the `_`): each page's match JSON as the page
+holds it, whitespace dropped, read by `convex/feeds/leaguepedia.ts` for solo kills and steals. Fetched 1 Dec 2026
+through Leaguepedia's public API (https://lol.fandom.com/api.php), gzipped as the JSON is 62 MB, by
+`node scripts/fetch-leaguepedia.mjs data/lck/2026/oe-2026-lck.csv data/lck/2026/leaguepedia-2026-lck.json.gz`. Data by
+[Leaguepedia](https://lol.fandom.com), CC BY-SA 3.0; the match data is Riot's.
+
+So far only a test reads it: `convex/admin/sim.test.ts` loads every page through `convex/feeds/load.ts`'s
+`loadLeaguepedia`, and after Play to end every series is final (#577). The staging sim doesn't load the pages yet:
+its data is loaded by hand, and there is no loader script.
 
 - `sim-plan.json`: the sim's stages (Rounds 1-2 and Road to MSI in Split 1, Legend and Rise and the playoffs in
   Split 2; the Cup left out), each with its settings and the file's split and playoffs columns it reads from, the

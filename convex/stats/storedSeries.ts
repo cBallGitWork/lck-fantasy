@@ -8,7 +8,7 @@ import { coachGameStats, type PlayerGameStats, type TeamGameStats } from "../sco
 import { pickKey } from "../squads/squad";
 
 /** A player's stored game. Solo kills and steals come with Leaguepedia's match data; until it is in
- *  they score 0, as the sim's games, which have none (data/lck/2026/README.md). */
+ *  they score 0. */
 function playerGame(stats: Doc<"gameStats">, role: PlayerGameStats["role"]): PlayerGameStats {
   return {
     role,

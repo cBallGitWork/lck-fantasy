@@ -162,7 +162,7 @@ function Series({ item, multiplier }: { item: SeriesItem; multiplier: number }) 
         ))}
       </small>
       <span className="following__when">
-        {WORDS.ended} <Time {...item.ended} />
+        {WORDS.ended} <Time {...item.ended} sans />
       </span>
     </>
   );

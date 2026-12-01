@@ -4,6 +4,7 @@ import { budgetProblems } from "../../../convex/squads/budget";
 import { squadProblems } from "../../../convex/squads/squad";
 import { COUNTRIES } from "../../fixtures/managers";
 import { PATHS } from "../../paths";
+import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, hovers, html, htmlAt, noop, text } from "../../testing/render";
 import { NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtures";
 import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
@@ -37,6 +38,16 @@ function seeded(seed: number): () => number {
 }
 
 describe("a new visitor lands on the front door (spec/09, Picking as a guest)", () => {
+  test("the head's Picked, Bank and Team cap are plain figures, no boxed tiles (plate.md, Never 1)", () => {
+    expect(html(<FrontDoor {...props} />).match(/class="pick-team-signed-out__figure[ "]/g)).toHaveLength(3);
+    const css = cssFile(import.meta.dirname, "pick-team-signed-out.css");
+    for (const selector of [".pick-team-signed-out__figures", ".pick-team-signed-out__figure"]) {
+      const rule = cssRule(css, selector);
+      expect(rule, selector).not.toBe("");
+      expect(rule, selector).not.toMatch(/border|background|padding/);
+    }
+  });
+
   test("the empty squad: 0 of 9, the whole budget, Auto-fill, Save team off with 9 to pick", () => {
     const out = text(<FrontDoor {...props} />);
     expectInOrder(out, [

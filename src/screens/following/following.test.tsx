@@ -69,6 +69,10 @@ describe("the page (1440.png)", () => {
     expectDeadlinePart(html(view()), "Wed 7:45am");
   });
 
+  test("a series' end time is words, in sans, as the picture's (plate.md, Type)", () => {
+    expect(html(view())).toContain('Ended <span class="time">Sat 10:20am</span>');
+  });
+
   test("shows requests, cheers and jeers, following and followers on the right, then the sponsor note", () => {
     expectInOrder(out, [
       "Requests2",

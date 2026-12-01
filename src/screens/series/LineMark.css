@@ -1,0 +1,98 @@
+/* A scoring line's mark, each in its own colour (plate.md, A scoring line's mark): the mark's ink when
+   it stands bare, its square's ground on Events, the mark then in the page's ground. */
+.series__mark {
+  width: var(--m-series-mark);
+  height: var(--m-series-mark);
+  flex: none;
+  fill: currentColor;
+  vertical-align: middle;
+}
+.series__mark-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Deathless's strike: a gap of the ground under the line, so it reads cut through the skull. */
+.series__mark-cut {
+  fill: none;
+  stroke: var(--paper);
+}
+.series__mark--kills,
+.series__mark--solo {
+  color: var(--text);
+}
+.series__mark--deaths,
+.series__mark--blood {
+  color: var(--down);
+}
+.series__mark--assists,
+.series__mark--deathless,
+.series__mark--quick {
+  color: var(--up);
+}
+.series__mark--gold,
+.series__mark--multi,
+.series__mark--pog {
+  color: var(--ink);
+}
+.series__mark--steal {
+  color: var(--mark-steal);
+}
+.series__mark--tower {
+  color: var(--mark-tower);
+}
+.series__mark--drake {
+  color: var(--mark-drake);
+}
+.series__mark--baron {
+  color: var(--mark-baron);
+}
+.series__mark--elder {
+  color: var(--mark-elder);
+}
+
+/* On Events: a 32px square of the mark's colour, the mark on it in the page's ground. */
+.series__square {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--m-series-square);
+  height: var(--m-series-square);
+  flex: none;
+  background: var(--text);
+}
+.series__square .series__mark {
+  width: var(--m-series-mark-square);
+  height: var(--m-series-mark-square);
+  color: var(--bg);
+}
+.series__square--blood {
+  background: var(--down);
+}
+.series__square--deathless,
+.series__square--quick {
+  background: var(--up);
+}
+.series__square--deathless .series__mark-cut {
+  stroke: var(--up);
+}
+.series__square--gold,
+.series__square--multi {
+  background: var(--ink);
+}
+.series__square--steal {
+  background: var(--mark-steal);
+}
+.series__square--tower {
+  background: var(--mark-tower);
+}
+.series__square--drake {
+  background: var(--mark-drake);
+}
+.series__square--baron {
+  background: var(--mark-baron);
+}
+.series__square--elder {
+  background: var(--mark-elder);
+}

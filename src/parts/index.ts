@@ -6,7 +6,7 @@ export { FactMark, type FactKind } from "./display/FactMark";
 export { Crest } from "./display/Crest";
 export { Flag } from "./display/Flag";
 export { WarnMark } from "./display/WarnMark";
-export { TeamBar } from "./display/TeamBar";
+export { TeamBar, teamColour } from "./display/TeamBar";
 export { TeamCode } from "./display/TeamCode";
 export { Kit, kitUrl } from "./display/Kit";
 export { Columns } from "./frame/Columns";
@@ -40,6 +40,7 @@ export {
   perGameValue,
   placeOf,
   plural,
+  pointsOf,
   result,
   score,
   seriesResult,

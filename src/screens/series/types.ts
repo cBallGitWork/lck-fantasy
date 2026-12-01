@@ -3,6 +3,7 @@
 // and Average (#484).
 
 import type { SeriesLine } from "../../../convex/gameweeks/seriesLine";
+import type { Kda, LineWord } from "../../fixtures/week3";
 import type { RoleKey } from "../../rift";
 
 /** When and what the series is: `Bo3 · Split 1 Week 3 · Sat 16 Jan`, then the time. */
@@ -32,10 +33,11 @@ export interface Person {
   mine?: boolean;
 }
 
-/** One player's game: champion, K/D/A and points; `counts` boxes it as one of his best 2. */
+/** One player's game: champion, K/D/A, the lines he earned (Events) and points; `counts` fills it as one of his best 2. */
 export interface GameCell {
   champion: string;
-  kda: string;
+  kda: Kda;
+  lines: readonly LineWord[];
   points: number;
   counts: boolean;
   /** Player of the Game. */
@@ -44,14 +46,14 @@ export interface GameCell {
 
 /** The coach's game: the coach lines that scored, and points. */
 export interface CoachCell {
-  lines: string[];
+  lines: readonly LineWord[];
   points: number;
   counts: boolean;
 }
 
 export interface PlayerLine extends Person {
   role: RoleKey;
-  /** A sub: `· sub` beside his role. */
+  /** A sub: `Sub` under his name, his row under the player he replaced. */
   sub?: boolean;
   /** One per game; null where he sat out. */
   games: (GameCell | null)[];

@@ -1,0 +1,79 @@
+// The builders the Series fixtures share: a person, a side, a game, a player's and a coach's line,
+// a roster, and a played series' You and Average (fixtures.ts).
+
+import { BEST_OF, COMPETITION, countedGames, MY_PLAYERS, playedIn, playerId, seriesPoints, TEAMS, weekGamesOf, type Kda, type LineWord, type Series, type TeamCode } from "../../fixtures/week3";
+import { ROSTERS, hangulOf } from "../../fixtures/rosters";
+import { seriesById } from "../../fixtures/series";
+import { bestOf } from "../../parts";
+import { sum } from "../../../shared/sum";
+import { ROLE_KEYS, type RoleKey } from "../../rift";
+import type { CoachCell, GameCell, PlayedSeries, PlayerLine, Roster, SeriesWhen } from "./types";
+
+const FORMAT = bestOf(BEST_OF);
+/** Where VOD links go until #36 fetches each game's own (spec/12). */
+export const VOD = "https://lolesports.com/vods";
+
+export const person = (name: string, hangul = hangulOf(name)) => ({ id: playerId(name), name, hangul, mine: MY_PLAYERS.has(name) || undefined });
+
+export const side = (code: TeamCode, record: string) => ({ code, name: TEAMS[code], record });
+
+export function when(list: Series[], id: string, week: number): SeriesWhen {
+  const s = seriesById(list, id);
+  return { format: FORMAT, competition: COMPETITION, week, day: s.day, date: s.date, local: s.local };
+}
+
+/** A game: champion, K/D/A, points and the lines earned; dropped from the best 2 when `counts` is false. */
+export const g = (champion: string, kda: Kda, points: number, lines: LineWord[] = [], counts = true, pog?: true): GameCell => ({ champion, kda, lines, points, counts, pog });
+
+export const c = (lines: LineWord[], points: number, counts = true): CoachCell => ({ lines, points, counts });
+
+/** A player's line; a sub off every roster brings his own hangul. */
+export const player = (role: RoleKey, name: string, games: (GameCell | null)[], total: number, sub?: true, hangul?: string): PlayerLine => ({
+  ...person(name, hangul),
+  role,
+  games,
+  total,
+  sub,
+});
+
+/**
+ * A Baron Steal FC player's line: his games as every page shows them (src/fixtures/games.ts), the
+ * points his squad gives them, at Points' moment or once final. `pog` marks his player-of-the-game games.
+ */
+export function squadLine(role: RoleKey, name: string, seriesId: string, final: boolean, pog: number[] = []): PlayerLine {
+  const played = playedIn(name, seriesId, final);
+  const counted = countedGames(played.games);
+  const games = weekGamesOf(name, seriesId, final).map((d, i) => {
+    if (!d.champion || !d.kda) throw new Error(`${name}'s game ${i + 1} in ${seriesId} has no champion or K/D/A`);
+    return g(d.champion, d.kda, played.games[i] ?? 0, [...d.lines], counted.has(i), pog.includes(i) || undefined);
+  });
+  return player(role, name, games, seriesPoints(played.games));
+}
+
+/** A Baron Steal FC coach's games: his lines as every page shows them, the points his squad gives them. */
+export function squadCoachGames(name: string, seriesId: string, final: boolean): CoachCell[] {
+  const played = playedIn(name, seriesId, final);
+  const counted = countedGames(played.games);
+  return weekGamesOf(name, seriesId, final).map((d, i) => c([...d.lines], played.games[i] ?? 0, counted.has(i)));
+}
+
+/**
+ * A played series with its line: You as the picture adds it up from the page, your players' and
+ * your coach's series totals (Baron Steal FC's bench, KT's, plays in none of these), and the
+ * picture's made-up Average.
+ */
+export function withLine(series: Omit<PlayedSeries, "line">, average: number): PlayedSeries {
+  const mine = [series.home, series.away].flatMap((team) => [...team.players, team.coach]).filter((one) => one.mine);
+  return { ...series, line: { you: sum(mine.map((one) => one.total)), average } };
+}
+
+/** A team's roster before a series: its five in role order, then its coach, from the shared rosters. */
+export function roster(code: TeamCode, record: string): Roster {
+  const people = ROSTERS[code].map(([name, hangul]) => person(name, hangul));
+  const at = (i: number) => {
+    const p = people[i];
+    if (!p) throw new Error(`${code}'s roster has no place ${i}`);
+    return p;
+  };
+  return { ...side(code, record), players: ROLE_KEYS.map((role, i) => ({ ...at(i), role })), coach: at(ROLE_KEYS.length) };
+}

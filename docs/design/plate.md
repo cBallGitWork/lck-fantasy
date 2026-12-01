@@ -67,8 +67,8 @@ map and the tile keep their earlier values until their own pictures are redrawn.
 | Token | Value | Use |
 |---|---|---|
 | `--bg` | #0A1226 | the page |
-| `--paper` | #111B36 | panels and tables; to be lifted so a panel reaches about 1.5–2:1 on `--bg` (today 1.09:1), drawn in the next `/design` round (Craig, 30 Nov 2026, "Yes to all") |
-| `--line` | #22305A | table rules, a panel's edge; to be lifted so a rule reaches about 1.5–2:1 on `--paper` (today 1.33:1), drawn in the next `/design` round (Craig, 30 Nov 2026, "Yes to all") |
+| `--paper` | #111B36 | panels and tables; to be lifted so a panel reaches about 1.5–2:1 on `--bg` (1.09:1, measured 30 Nov 2026), drawn in the next `/design` round (Craig, 30 Nov 2026, "Yes to all") |
+| `--line` | #22305A | table rules, a panel's edge; to be lifted so a rule reaches about 1.5–2:1 on `--paper` (1.33:1, measured 30 Nov 2026), drawn in the next `/design` round (Craig, 30 Nov 2026, "Yes to all") |
 | `--fill` | #18244A | a selected row, a toggle's ground; a selected row must reach 3:1 against its panel (WCAG 1.4.11) (Craig, 30 Nov 2026, "Yes to all") |
 | `--band` | #050A18 | the darkest ground: the top bar |
 | `--text` | #EEF1F8 | words and figures; section rules, the selected thing, every emphasis |
@@ -173,7 +173,7 @@ Each part is drawn one way on every screen.
 - **A team's colour** is a 4px bar before its code, 6px in Transfers' lists (Craig, 26 Nov 2026), wherever a list names a team (Craig, 24 Nov 2026:
   the look needed a little colour; `approved/team-colour/`): the kit's first colour that shows on
   the navy. A fixture, a row about two teams, shows each team's kit at 28px either side of its time
-  in the bar's place. Never a tinted row, a wash or a coloured code.
+  in the bar's place. Never a tinted row, a wash or a coloured code; the one exception is a Rift tile's card behind its shirt (Craig, 30 Nov 2026).
 - **A team's crest**, beside the team's bar: about 24px in a player row, about 40px in a team-only
   row (fixtures, standings, Teams) and on the player card (Craig, 30 Nov 2026, "Yes to all", then
   "Crests too small?" over a first 16px; over 24 Nov's setting crests aside, `approved/team-colour/`).
@@ -271,8 +271,9 @@ Everywhere:
 
 ## The phone
 
-Drawn for Pick Team alone (`approved/pick-team/390.png`; its rules are under Parts, The Rift). Every
-other screen gets its own round: one column, the side column below the main, targets 44px.
+Pick Team's phone picture is the only one drawn (`approved/pick-team/390.png`; its rules are under
+Parts, The Rift). The rules below hold for every page; each other screen's phone picture is drawn in
+its own round: one column, the side column below the main, targets 44px.
 
 - The five main pages are bottom tabs on a phone (Craig, 30 Nov 2026, "Yes to all").
 - Between about 900 and 1100 wide, the top bar's pages fold into a menu button.

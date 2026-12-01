@@ -171,6 +171,8 @@ describe("transfers (spec/03)", () => {
       problems: [{ rule: "roleShort", role: "support", min: 1, actual: 0 }],
     });
     expect(await refusal(confirm(1, [clozer, player("Nobody", "NS", "mid")]))).toEqual({ rule: "unpriced", pickId: "Nobody" });
+    // An empty confirm is a refusal the screen can word, never a plain Error (spec/03-transfers.md:41; TR-810).
+    expect(await refusal(confirm(1))).toEqual({ rule: "noTransfers" });
     expect(await read(1)).toEqual(before);
     expect(await bank()).toBe(m(6));
     await pass(1);

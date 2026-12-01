@@ -1,9 +1,8 @@
 import { Fragment } from "react";
-import { cx, Empty, formatWon, Menu, Panel, pct, TeamCode, WarnMark } from "../../parts";
+import { cx, Empty, firstClick, formatWon, Menu, Panel, pct, TeamCode, WarnMark } from "../../parts";
 import { PERSON_ROLES, ROLE_NAME } from "../../rift";
 import { ALL, listRows, outOf, weekAgainst, type Fixture, type ListFilters, type ListPlayer, type Note, type Plan, type RoleFilter, type SortKey, type SquadPlayer } from "./plan";
 import { keyFor, replacing, SORT_WORDS, sortLabel, teamLabel, WORDS } from "./words";
-import { firstClick } from "./firstClick";
 import "./PlayerList.css";
 
 /** All roles, the five roles, then Coach, so coaches can be browsed without selling yours first (Craig, 18 Nov 2026). */

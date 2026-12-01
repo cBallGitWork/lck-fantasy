@@ -1,7 +1,6 @@
 import { Fragment } from "react";
-import { cx, formatWon, oneDecimal, Panel, TeamCode, weekName } from "../../parts";
+import { cx, firstClick, formatWon, oneDecimal, Panel, TeamCode, weekName } from "../../parts";
 import { ROLE_NAME, Shirt, type PersonRole } from "../../rift";
-import { firstClick } from "./firstClick";
 import type { SlotHolder } from "./lineup";
 import { weekAgainst, type Fixture } from "./plan";
 import { keyFor, WORDS } from "./words";

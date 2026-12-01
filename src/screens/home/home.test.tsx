@@ -51,6 +51,10 @@ test("says once, under the head, what Flol is, live or not", () => {
 describe("a series live (1440.png)", () => {
   const out = page(HOME_LIVE);
 
+  test("a stream's language is read in its own tongue (plate.md, Accessibility; UI-353)", () => {
+    expect(html(<Home data={HOME_LIVE} />)).toContain('LCK · <span lang="ko">한국어</span>');
+  });
+
   test("holds the picture's content in its order", () => {
     expectInOrder(out, [
       ...HEAD,
@@ -89,15 +93,15 @@ describe("a series live (1440.png)", () => {
 
   test("marks the remembered pick, greys out a stream not live, and shows the pick on the screen", () => {
     const markup = html(<Home data={HOME_LIVE} />);
-    expect(markup).toMatch(/aria-pressed="true"[^>]*>LCK · English<small[^>]*>Twitch/);
-    expect(markup).toMatch(/home__pick--off" aria-pressed="false" disabled="">LCK · Tiếng Việt/);
+    expect(markup).toMatch(/aria-pressed="true"[^>]*>LCK · <span lang="en">English<\/span><small[^>]*>Twitch/);
+    expect(markup).toMatch(/home__pick--off" aria-pressed="false" disabled="">LCK · <span lang="vi">Tiếng Việt/);
     expect(page({ ...HOME_LIVE, pickedStream: "caedrel" })).toContain("Caedrel · English · Twitch");
   });
 
   test("plays the official English stream when the remembered pick isn't live, without saving it as the pick", () => {
     const remembered = { ...HOME_LIVE, pickedStream: "kameto" };
     const saved: string[] = [];
-    expect(html(<Home data={remembered} onPickStream={(id) => saved.push(id)} />)).toMatch(/aria-pressed="true"[^>]*>LCK · English<small[^>]*>Twitch/);
+    expect(html(<Home data={remembered} onPickStream={(id) => saved.push(id)} />)).toMatch(/aria-pressed="true"[^>]*>LCK · <span lang="en">English<\/span><small[^>]*>Twitch/);
     expect(page(remembered)).toContain("LCK · English · Twitch");
     expect(saved).toEqual([]);
   });

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, expect, test, vi } from "vitest";
 import { DEV_STATE_PARAM } from "../parts";
+import { SPONSOR_NOTE, WORDS as PART_WORDS } from "../parts/words";
 import { DEV_STATES, DEV_STATES_PATH } from "./devStates";
 import { htmlAt, plain, trucksOutsideCredit } from "../testing/render";
 
@@ -103,6 +104,12 @@ test.each(named)("$name opens at $url and shows its picture's key content", asyn
 
 test.each(named)("$name says Truck only in the truck-hire credit", async ({ url }) => {
   expect(trucksOutsideCredit(plain(await htmlAt(url)))).toEqual([]);
+});
+
+test.each(named)("$name, with the header's sponsor, says all sponsors are made up, once (spec/13-korean-touches.md:19-20; UI-334)", async ({ url }) => {
+  const page = plain(await htmlAt(url));
+  if (!page.includes(PART_WORDS.presentedBy)) return;
+  expect(page.split(SPONSOR_NOTE)).toHaveLength(2);
 });
 
 test.each(withParam)("$name is the param's doing: its route alone doesn't show it", async ({ name, url }) => {

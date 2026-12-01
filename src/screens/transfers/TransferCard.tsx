@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
-import { Crest, formatWon, LinkGo, ordinal, pct, perGame } from "../../parts";
+import { Crest, firstClick, formatWon, LinkGo, ordinal, pct, perGame } from "../../parts";
 import { cardGo } from "../../paths";
 import { RiftCard } from "../../rift";
 import type { CardFacts } from "./card";
-import { firstClick } from "./firstClick";
 import type { ListPlayer } from "./plan";
 import { of, seasonRank, WORDS } from "./words";
 import "./TransferCard.css";

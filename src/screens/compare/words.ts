@@ -6,6 +6,8 @@ import type { PersonRole } from "../../rift";
 export const WORDS = {
   /** Under the second player: reopens the search. */
   change: "Change ›",
+  /** The portrait's placeholder, until the photos come. */
+  portrait: "portrait",
   season: HEADS.season,
   form: HEADS.form,
   price: HEADS.price,

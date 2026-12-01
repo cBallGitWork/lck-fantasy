@@ -27,6 +27,8 @@ export type WeekRefusal =
   | { rule: "notOpen"; gameweek: number }
   /** Between the splits, until `opensAt` (spec/03). */
   | { rule: "transfersLocked"; opensAt: number }
+  /** A confirm that sends no transfers. */
+  | { rule: "noTransfers" }
   | { rule: "transfers"; problems: TransferProblem[] }
   | { rule: "unpriced"; pickId: string }
   /** A pick sent with another team or role than his roster's (spec/01, Roles). */
@@ -94,7 +96,7 @@ export const confirmTransfers = internalMutation({
   args: { ...weekArgs, transfers: v.array(v.object({ out: pick, in: pick })) },
   handler: async (ctx, args) => {
     const { at, season, entry, gameweeks, gameweek, stored } = await openWeek(ctx, args);
-    if (args.transfers.length === 0) throw new Error("A confirm with no transfers.");
+    if (args.transfers.length === 0) throw refuseWeek({ rule: "noTransfers" });
     const window = transferWeek(season, gameweeks, gameweek, entry);
     if (!transfersOpen(window, at)) throw refuseWeek({ rule: "transfersLocked", opensAt: window.opensAt });
     // Each pick's team and role are his roster's, checked before any rule counts them (spec/01).

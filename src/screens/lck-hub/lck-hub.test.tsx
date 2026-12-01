@@ -1,9 +1,10 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { MANAGER } from "../../fixtures/week3";
-import { expectInOrder, html, text } from "../../testing/render";
+import { PATHS } from "../../paths";
+import { expectInOrder, html, htmlAt, text } from "../../testing/render";
 import { LCK_HUB } from "./fixtures";
-import { nextHub, startHub, type HubAction } from "./hubState";
+import { hubFromSearch, hubSearch, nextHub, startHub, type HubAction } from "./hubState";
 import { LckHub } from "./LckHub";
 import { winPct } from "./StandingsTab";
 import type { HubTab, LckHubData } from "./types";
@@ -204,6 +205,26 @@ test("a team on its own wears its crest, never its shirt: Fixtures, Results, Sta
     expect(markup, tab).toContain('alt="T1 crest"');
     expect(markup, tab).not.toContain("/shirts/");
   }
+});
+
+describe("the address keeps the view, so closing a card comes back to its link (plate.md:191; UI-028)", () => {
+  test("the view goes into the search and back unchanged", () => {
+    const moved = nextHub(LCK_HUB, { ...startHub(LCK_HUB), tab: "Teams" }, { type: "team", team: "GEN" });
+    expect(hubFromSearch(LCK_HUB, hubSearch(moved))).toEqual(moved);
+    // As the router parses it, numbers come back as numbers or strings.
+    expect(hubFromSearch(LCK_HUB, { ...hubSearch(moved), stage: "0" })).toEqual(moved);
+  });
+
+  test("a value the page doesn't have opens it as it opens", () => {
+    expect(hubFromSearch(LCK_HUB, { tab: "Nope", stage: 9, team: "XYZ", fixtures: -1, results: 1.5 })).toEqual(startHub(LCK_HUB));
+    expect(hubFromSearch(LCK_HUB, {}, "Standings")).toEqual(startHub(LCK_HUB, "Standings"));
+  });
+
+  test("/lck?tab=Teams&team=T1 opens on T1's team, Faker's link there for focus to come back to", async () => {
+    const out = await htmlAt(`${PATHS.hub}?tab=Teams&team=T1`);
+    expect(out).toMatch(/aria-selected="true"[^>]*>Teams</);
+    expect(out).toContain('href="/player/faker"');
+  });
 });
 
 test("Win % is rounded, and a dash before a team's first series", () => {

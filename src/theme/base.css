@@ -70,6 +70,22 @@ a {
   outline: var(--m-rule-heavy) solid var(--signal);
   outline-offset: var(--m-rule-heavy);
 }
+/* A target drawn under 24px tall (a table's sort head, a tile's ×, a grid's VOD): its hit area grown to
+   24 around its middle, its look unmoved (plate.md, Accessibility). `:where` so a part's own position wins. */
+:where(.hit-target) {
+  position: relative;
+}
+.hit-target::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  min-width: var(--m-target);
+  min-height: var(--m-target);
+  transform: translate(-50%, -50%);
+}
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

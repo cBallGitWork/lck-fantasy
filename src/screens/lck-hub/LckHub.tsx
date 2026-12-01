@@ -1,4 +1,4 @@
-import { useId, useReducer } from "react";
+import { useId, useState } from "react";
 import type { TeamCode } from "../../fixtures/week3";
 import { Columns, Deadline, Empty, PageFrame, PageHead, score, TabPanel, Tabs, ViewToggle } from "../../parts";
 import { Fixtures } from "./FixturesTab";
@@ -40,8 +40,27 @@ function TabView({ data, state, act }: { data: LckHubData; state: HubState; act:
  * The LCK hub (docs/design/approved/lck-hub/): the competition and the deadline; Fixtures,
  * Results, Standings and Teams, with the stage under them save on Teams; Sheep Esports' news beside.
  */
-export function LckHub({ data, account, tab }: { data: LckHubData; account: string | null; tab?: HubTab }) {
-  const [state, act] = useReducer((s: HubState, a: HubAction) => nextHub(data, s, a), undefined, () => startHub(data, tab));
+export function LckHub({
+  data,
+  account,
+  tab,
+  start,
+  onState,
+}: {
+  data: LckHubData;
+  account: string | null;
+  tab?: HubTab;
+  /** The view it opens on, as its address kept it; else `tab`'s first. */
+  start?: HubState;
+  /** Told each move, so the address keeps the view (focus comes back to a card's link on Back, plate.md:191). */
+  onState?: (state: HubState) => void;
+}) {
+  const [state, setState] = useState(() => start ?? startHub(data, tab));
+  const act = (action: HubAction) => {
+    const next = nextHub(data, state, action);
+    setState(next);
+    onState?.(next);
+  };
   const stageNames = data.stages.map((s) => s.name);
   const tabsId = useId();
   return (

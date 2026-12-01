@@ -27,6 +27,9 @@ export type WeekRefusal =
   | { rule: "notOpen"; gameweek: number }
   /** Between the splits, until `opensAt` (spec/03). */
   | { rule: "transfersLocked"; opensAt: number }
+  /** Just after the deadline before, while the gameweek loads and its prices move, until `opensAt`
+   *  (spec/03, After a deadline): no trade at the old prices. */
+  | { rule: "loading"; opensAt: number }
   /** A confirm that sends no transfers. */
   | { rule: "noTransfers" }
   | { rule: "transfers"; problems: TransferProblem[] }
@@ -98,7 +101,7 @@ export const confirmTransfers = internalMutation({
     const { at, season, entry, gameweeks, gameweek, stored } = await openWeek(ctx, args);
     if (args.transfers.length === 0) throw refuseWeek({ rule: "noTransfers" });
     const window = transferWeek(season, gameweeks, gameweek, entry);
-    if (!transfersOpen(window, at)) throw refuseWeek({ rule: "transfersLocked", opensAt: window.opensAt });
+    if (!transfersOpen(window, at)) throw refuseWeek({ rule: window.opensSplit ? "transfersLocked" : "loading", opensAt: window.opensAt });
     // Each pick's team and role are his roster's, checked before any rule counts them (spec/01).
     const { prices, roster } = await marketAt(ctx, season._id, gameweek.number);
     const sent = args.transfers.flatMap((t) => [t.out, t.in]);

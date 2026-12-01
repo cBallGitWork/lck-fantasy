@@ -13,7 +13,7 @@
     },
     "budget": 100000000,
     "autoFillGap": 2000000,
-    "transfers": { "freePerGameweek": 1, "bankCap": 3, "hitPoints": 6, "freeAfterUnlimited": 2, "reopenDays": 14 },
+    "transfers": { "freePerGameweek": 1, "bankCap": 3, "hitPoints": 6, "freeAfterUnlimited": 2, "reopenDays": 14, "loadingMinutes": 60 },
     "carryMultiplier": 1.5,
     "buffs": [
       { "name": "Bench Boost", "effect": "benchBoost", "perSplit": 1 },

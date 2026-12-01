@@ -8,7 +8,7 @@ import { pickOfPrice, pricedPickOf, settingsOf } from "../world/season";
 import type { Armband } from "./carry";
 import { pickKey, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
 import { freeTransfersFor, settleTransfers, type ConfirmedTransfer, type TransferGameweek } from "./transfers";
-import { MS_PER_DAY } from "../../shared/time";
+import { MS_PER_DAY, MS_PER_MINUTE } from "../../shared/time";
 
 /** An entry's squad for a gameweek, its Captains, and the price each pick was bought at by `pickKey`. */
 export interface StoredWeek {
@@ -115,16 +115,18 @@ export function weekRules(season: Doc<"seasons">, gameweek: Doc<"gameweeks">): W
   };
 }
 
-/** A gameweek's transfers (spec/03): open from the deadline before, or `reopenDays` before a later
- *  split's first deadline, so the break is locked; unlimited before a split's first deadline, in an
+/** A gameweek's transfers (spec/03): open once the deadline before is `loadingMinutes` past, its
+ *  price move run in them, or `reopenDays` before a later split's first deadline, so the break is
+ *  locked; unlimited before a split's first deadline, in an
  *  unlimited stage, and before the entry's own first deadline, as a late joiner's are (spec/09).
  *  Top-ups aren't stored yet, so none is topped up. */
 export function transferWeek(season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], gameweek: Doc<"gameweeks">, entry: Doc<"entries">): TransferGameweek {
   const before = gameweeks.find((one) => one.number === gameweek.number - 1);
   const opensSplit = before === undefined || before.split !== gameweek.split;
-  const reopens = gameweek.deadline - settingsOf(season, gameweek).settings.transfers.reopenDays * MS_PER_DAY;
+  const { reopenDays, loadingMinutes = 0 } = settingsOf(season, gameweek).settings.transfers;
+  const reopens = gameweek.deadline - reopenDays * MS_PER_DAY;
   return {
-    opensAt: before === undefined ? Number.NEGATIVE_INFINITY : opensSplit ? reopens : before.deadline,
+    opensAt: before === undefined ? Number.NEGATIVE_INFINITY : opensSplit ? reopens : before.deadline + loadingMinutes * MS_PER_MINUTE,
     deadline: gameweek.deadline,
     unlimited: opensSplit || weekRules(season, gameweek).unlimited || gameweek.number === entry.firstGameweek,
     opensSplit,

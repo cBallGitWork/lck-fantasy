@@ -51,6 +51,16 @@ Grilled 14 Nov 2026.
   are dropped.
 - Undo also clears any changes the manager hasn't confirmed yet (Craig, 14 Nov 2026).
 
+## After a deadline
+
+Craig, 1 Dec 2026:
+
+- For a window after each deadline, transfers and confirms are locked while next week loads; the
+  price move ([spec/02](02-prices-and-budget.md)) runs in that window. After it, everything trades
+  at the new prices. Example: week 4's deadline is 16:45; transfers for week 5 open at 17:45 at
+  week 5's prices.
+- The window's length is a setting per competition: 1 hour to start.
+
 ## Between the splits
 
 Craig, 13 Nov 2026:

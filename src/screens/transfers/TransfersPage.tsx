@@ -74,6 +74,8 @@ export interface TransfersPageProps {
   onViewChange?: (view: View) => void;
   /** Opens on the confirm sheet. */
   reviewing?: boolean;
+  /** Just after a deadline, while next week loads and prices move: no confirm (spec/03, After a deadline). */
+  loading?: boolean;
   /** Each transfer by id, and the nine after them, arranged by role. */
   onConfirm?: (transfers: { out: string; in: string }[], lineup: Record<SquadSlot, string>) => void;
   onUndo?: (confirmId: string) => void;
@@ -204,7 +206,7 @@ export function TransfersPage(props: TransfersPageProps) {
             hit={hit}
             bank={bank}
             draft={all.map((m, i) => ({ ...m, hit: hitOf(rules, i) }))}
-            block={reviewBlock(squad, plan, rules)}
+            block={props.loading ? WORDS.loading : reviewBlock(squad, plan, rules)}
             onReset={reset}
             onReview={() => setReviewing(true)}
           />

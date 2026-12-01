@@ -43,6 +43,8 @@ export const WORDS = {
   /** Why Review and confirm is off. */
   noChanges: "No changes",
   overBudget: "Over budget",
+  /** Just after a deadline, while next week loads and prices move. */
+  loading: "Next week loading",
   /** Once a confirm goes through. */
   confirmed: "Transfers confirmed",
   /** No empty slot he fits. */

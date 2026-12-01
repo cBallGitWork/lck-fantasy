@@ -56,6 +56,8 @@ export const seasonSettings = v.object({
     hitPoints: v.number(),
     freeAfterUnlimited: v.number(),
     reopenDays: v.number(),
+    /** Missing, as on a season stored before it, is none; loading data/lck sets it. */
+    loadingMinutes: v.optional(v.number()),
   }),
   carryMultiplier: v.number(),
   /** Each buff, its multiplier where its effect has one, and how many a manager gets per split (spec/06). */

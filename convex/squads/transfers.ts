@@ -14,11 +14,15 @@ export interface TransferSettings {
   freeAfterUnlimited: number;
   /** How many days before a later split's first deadline its transfers reopen: 14 (spec/03, Between the splits). */
   reopenDays: number;
+  /** How many minutes after a deadline the next gameweek's transfers stay locked while it loads, its
+   *  price move run in them (spec/03, After a deadline). Missing, as on a season stored before it, is none. */
+  loadingMinutes?: number;
 }
 
 export interface TransferGameweek {
-  /** When transfers for this gameweek open (UTC ms): the previous deadline, or for Split 2's first
-   *  gameweek its window's start, so the break between the splits is locked (spec/03). */
+  /** When transfers for this gameweek open (UTC ms): once the previous deadline's loading minutes
+   *  are over, or for Split 2's first gameweek its window's start, so the break between the splits
+   *  is locked (spec/03). */
   opensAt: number;
   deadline: number;
   /** Free and unlimited, with no hits: before a season's or Split 2's first deadline, and in

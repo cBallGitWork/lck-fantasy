@@ -1,109 +1,15 @@
-import { convexTest } from "convex-test";
 import { describe, expect, test, vi } from "vitest";
-import { WON_PER_M } from "../../shared/money";
 import { internal } from "../_generated/api";
-import type { Id } from "../_generated/dataModel";
-import schema from "../schema";
 import { refusal } from "../refusal.setup";
-import { modules } from "../test.setup";
-import { LCK_2027, type SeasonFile } from "../world/season";
-import { lckOeId } from "../world/teams.fixture";
+import { LCK_2027 } from "../world/season";
+import { MS_PER_DAY, MS_PER_MINUTE } from "../../shared/time";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
-import type { Pick, Squad } from "./squad";
-import { storedWeek, weekTransfers } from "./storedWeek";
-import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
-
-const week = internal.squads.weekStore;
-const LCK = { competition: "LCK", year: 2027 };
-const ACCOUNT = "craig";
-const at = (ms: number) => new Date(ms).toISOString();
-const player = (id: string, teamId: string, role: Pick["role"]): Pick => ({ id, teamId, role });
-const m = (won: number) => won * WON_PER_M;
-
-const zeus = player("Zeus", "HLE", "top");
-const oner = player("Oner", "T1", "jungle");
-const faker = player("Faker", "T1", "mid");
-const ruler = player("Ruler", "GEN", "bot");
-const delight = player("Delight", "HLE", "support");
-const clozer = player("Clozer", "BRO", "mid");
-const kt = player("KT", "KT", "coach");
-const clear = player("Clear", "BFX", "top");
-const hype = player("Hype", "KRX", "bot");
-
-// ₩94m of 100: a bank of 6. Faker, the priciest starter, is Captain.
-const SQUAD: Squad = {
-  starters: [
-    { slot: "top", pick: zeus },
-    { slot: "jungle", pick: oner },
-    { slot: "mid", pick: faker },
-    { slot: "bot", pick: ruler },
-    { slot: "support", pick: delight },
-    { slot: "flex", pick: clozer },
-    { slot: "coach", pick: kt },
-  ],
-  bench: [clear, hype],
-};
-
-/** data/lck's 2027 season with three gameweeks a week apart, the first a day off; `splits` gives
- *  each gameweek's split. */
-function season(splits = [1, 1, 1]): SeasonFile {
-  return {
-    ...LCK_2027,
-    splits: [{ number: 1, name: "Split 1" }, { number: 2, name: "Split 2" }],
-    gameweeks: splits.map((split, i) => ({ number: i + 1, split, deadline: at(Date.now() + MS_PER_DAY + i * 7 * MS_PER_DAY), state: "toCome" as const })),
-  };
-}
-
-async function world(data = season()) {
-  const t = convexTest(schema, modules);
-  await t.mutation(internal.world.season.loadSeason, { data });
-  const t1 = await t.run((ctx) => ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }));
-  const { entry } = await t.mutation(internal.signIn.store.saveNewTeam, {
-    ...LCK,
-    account: ACCOUNT,
-    squad: SQUAD,
-    teamName: "Baron Steal FC",
-    favouriteTeam: t1,
-    country: "GB",
-    agreedVersion: "2026-11-18",
-  });
-  const args = (gameweek: number) => ({ ...LCK, gameweek });
-  const me = t.withIdentity({ subject: `${ACCOUNT}|session` });
-  return {
-    t,
-    t1,
-    entry,
-    confirm: (gameweek: number, ...transfers: [Pick, Pick][]) =>
-      me.mutation(week.confirmTransfers, { ...args(gameweek), transfers: transfers.map(([out, pickIn]) => ({ out, in: pickIn })) }),
-    undo: (gameweek: number, confirm: number) => me.mutation(week.undoTransfers, { ...args(gameweek), confirm }),
-    lineup: (gameweek: number, squad: Squad, captain: string, secondCaptain?: string) =>
-      me.mutation(week.saveLineup, { ...args(gameweek), squad, captain, ...(secondCaptain === undefined ? {} : { secondCaptain }) }),
-    buff: (gameweek: number, buff: string | null) => me.mutation(week.playBuff, { ...args(gameweek), buff }),
-    read: (gameweek: number) => weekOf(t, entry, gameweek),
-    bank: () => t.run(async (ctx) => (await ctx.db.get(entry))!.bank),
-    /** Moves gameweek `number`'s deadline an hour into the past, and every earlier one before it. */
-    pass: (number: number) =>
-      t.run(async (ctx) => {
-        for (const row of await ctx.db.query("gameweeks").collect()) {
-          if (row.number <= number) await ctx.db.patch(row._id, { deadline: Date.now() - MS_PER_HOUR * (1 + number - row.number) });
-        }
-      }),
-  };
-}
-
-/** An entry's week as `gameweek` reads it, its buy prices as an object, as a run returns them. */
-const weekOf = (t: ReturnType<typeof convexTest>, entry: Id<"entries">, gameweek: number) =>
-  t.run(async (ctx) => {
-    const read = await storedWeek(ctx, entry, gameweek);
-    return read && { ...read, buyPrices: Object.fromEntries(read.buyPrices) };
-  });
-
-/** The refusal a call throws, as the screen gets it. */
-const scout = player("Scout", "NS", "mid");
-const kingen = player("Kingen", "NS", "top");
-const diable = player("Diable", "BFX", "bot");
-const kellin = player("Kellin", "BFX", "support");
+import type { Squad } from "./squad";
+import { weekTransfers } from "./storedWeek";
+import {
+  ACCOUNT, LCK, SQUAD, clear, clozer, delight, diable, faker, hype, kellin, kingen, kt, m, oner, player, ruler, scout, season, week, weekOf, world, zeus,
+} from "./weekStore.setup";
 
 describe("transfers (spec/03)", () => {
   test("a confirm is saved: the squad arranged, the bank spent, and past the free ones a −6", async () => {
@@ -205,6 +111,22 @@ describe("transfers (spec/03)", () => {
       await ctx.db.patch(gameweek._id, { deadline });
     });
     expect(await refusal(confirm(2, [clozer, scout]))).toEqual({ rule: "transfersLocked", opensAt: deadline - 14 * MS_PER_DAY });
+  });
+
+  test("TR-420: just after a deadline the next week loads, no confirm at the old prices; then it trades at the new", async () => {
+    const { t, confirm, bank, pass } = await world();
+    // Week 1's deadline 10 minutes ago, inside data/lck's 60 loading minutes; the move not yet stored.
+    await pass(1, 10 * MS_PER_MINUTE);
+    const deadline = await t.run(async (ctx) => (await ctx.db.query("gameweeks").collect()).find((row) => row.number === 1)!.deadline);
+    expect(await refusal(confirm(2, [clozer, scout]))).toEqual({ rule: "loading", opensAt: deadline + LCK_2027.settings.transfers.loadingMinutes! * MS_PER_MINUTE });
+    expect(await bank()).toBe(m(6));
+    // The move lands in the window: Scout rises ₩0.2m from week 2. Once loaded, he costs the new price.
+    await t.run(async (ctx) => {
+      const { _id } = (await ctx.db.query("seasons").first())!;
+      await ctx.db.insert("prices", { season: _id, fromGameweek: 2, team: "NS", role: "mid", handle: "Scout", won: m(8) + m(0.2) });
+    });
+    await pass(1);
+    expect(await confirm(2, [clozer, scout])).toMatchObject({ bank: m(3) - m(0.2) });
   });
 });
 

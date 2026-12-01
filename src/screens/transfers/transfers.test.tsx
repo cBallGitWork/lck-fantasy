@@ -12,6 +12,7 @@ import { lineupIds } from "./lineup";
 import { add, confirmTransfers, EMPTY_PLAN, NO_FILTERS, remove, type Note } from "./plan";
 import { PlayerList } from "./PlayerList";
 import { TransfersPage } from "./TransfersPage";
+import { WORDS } from "./words";
 
 const named = (name: string) => [...TRANSFERS_PICTURE.squad, ...TRANSFERS_PICTURE.players].find((p) => p.name === name)!;
 
@@ -162,6 +163,14 @@ describe("the confirm sheet (approved/transfers/1440-confirm.png)", () => {
     const out = html(<TransfersPage {...TRANSFERS_PICTURE} reviewing />);
     expectDeadlinePart(out.slice(out.indexOf("transfers__sheet-deadline")), "Wed 7:45am");
     expect(out).toContain("modal__box--strong");
+  });
+});
+
+describe("just after a deadline, while next week loads (spec/03, After a deadline; TR-420)", () => {
+  test("the locked line, and Review and confirm off even with transfers made", () => {
+    const out = text(<TransfersPage {...TRANSFERS_PICTURE} loading />);
+    expectInOrder(out, [WORDS.loading, "Review and confirm ›"]);
+    expect(html(<TransfersPage {...TRANSFERS_PICTURE} loading />)).toMatch(/<button[^>]*disabled=""[^>]*>Review and confirm/);
   });
 });
 

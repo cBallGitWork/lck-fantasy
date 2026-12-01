@@ -10,4 +10,5 @@ Tests that cross features, such as the signed-out pick to sign-up path and the p
 - `glossary.test.ts`: no words file uses a word from SPEC.md's Glossary Not column.
 - `support/oe2025.ts`: the LCK's 2025 games from `data/lck/2025`, for the sim's first prices in its tests, kept out of `convex/`.
 - `support/oe2026.ts`: the LCK's 2026 rows and games from `data/lck/2026`, for the sim's tests, kept out of `convex/`.
+- `support/leaguepedia2026.ts`: Leaguepedia's 2026 LCK pages from `data/lck/2026`, by page key, for the sim's tests, kept out of `convex/`.
 - `support/wordsFiles.ts`: every `words.ts` under `src/`, its shown strings read through the TypeScript AST, and a whole-word matcher.

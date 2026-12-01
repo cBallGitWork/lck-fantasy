@@ -3,10 +3,11 @@ export { AppFrame, LiveRegion, useAnnounce, useAnnounceChange } from "./frame/Ap
 export { BuffCard, type BuffState } from "./display/BuffCard";
 export { BuffIcon } from "./display/BuffIcon";
 export { FactMark, type FactKind } from "./display/FactMark";
+export { LineMark, type LineKind } from "./display/LineMark";
 export { Crest } from "./display/Crest";
 export { Flag } from "./display/Flag";
 export { WarnMark } from "./display/WarnMark";
-export { TeamBar } from "./display/TeamBar";
+export { TeamBar, teamColour } from "./display/TeamBar";
 export { TeamCode } from "./display/TeamCode";
 export { Kit, kitUrl } from "./display/Kit";
 export { Columns } from "./frame/Columns";

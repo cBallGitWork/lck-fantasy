@@ -1,0 +1,293 @@
+/* The Series board (approved/series/): one panel for both teams, mirrored about a centre spine; Events
+   and Player stats its tabs, the rosters before the start. Every value is a token. */
+/* The board: one panel for both teams, a team a half. */
+.series__board {
+  margin-top: var(--s-5);
+  background: var(--paper);
+  border: var(--m-rule) solid var(--line);
+}
+.series__band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: var(--head-band);
+}
+.series__band-team {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: calc(var(--s-7) + var(--s-2));
+  padding: 0 var(--s-4);
+  border-bottom: var(--s-1) solid var(--text);
+  font-size: var(--size-head);
+  letter-spacing: var(--track-head);
+}
+.series__band-team--away {
+  justify-content: flex-end;
+}
+.series__band-team b {
+  font-weight: var(--w-bold);
+}
+.series__band-team > i {
+  height: var(--size-head);
+  margin: 0;
+}
+
+/* Events: a row a line, its mark over its word in the centre, each team's names facing it. */
+.series__event {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--m-series-mark) minmax(0, 1fr);
+  min-height: calc(var(--s-7) + var(--s-2));
+  border-top: var(--m-rule) solid var(--line);
+}
+.series__event:first-child {
+  border-top: 0;
+}
+.series__event--rule {
+  border-top: var(--m-rule-heavy) solid var(--soft);
+}
+.series__event-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-5);
+  padding: var(--s-2) var(--s-5);
+  font-size: var(--size-lead);
+}
+.series__event-side--home {
+  justify-content: flex-end;
+}
+.series__event-side b {
+  font-weight: var(--w-semi);
+}
+.series__earner {
+  display: inline-flex;
+  align-items: center;
+}
+.series__event-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-4);
+  background: var(--band);
+  font-weight: var(--w-semi);
+  text-align: center;
+}
+
+/* Player stats: a row a role, its icon in the spine; each side its games, its name, then its series total at the spine. */
+.series__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--m-series-spine) minmax(0, 1fr);
+  border-top: var(--m-rule) solid var(--line);
+}
+.series__row--head {
+  border-top: 0;
+}
+.series__row--coach {
+  border-top: var(--m-rule-heavy) solid var(--soft);
+}
+/* A sub's row hangs under his role's: a rule on his half, none across the spine. */
+.series__half + .series__half--home:not(:first-child),
+.series__half--away + .series__half--away {
+  border-top: var(--m-rule) solid var(--line);
+}
+.series__half {
+  display: grid;
+  align-items: center;
+  min-height: var(--m-series-row);
+}
+.series__row--head .series__half {
+  min-height: var(--m-row);
+  font-size: var(--size-small);
+}
+.series__half--mine {
+  background: var(--fill);
+  box-shadow: inset var(--s-1) 0 0 var(--text);
+}
+.series__half--away.series__half--mine {
+  box-shadow: inset calc(var(--s-1) * -1) 0 0 var(--text);
+}
+.series__spine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  background: var(--band);
+  font-size: var(--size-small);
+}
+.series__spine-icon {
+  width: var(--m-series-role-icon);
+  height: var(--m-series-role-icon);
+}
+.series__name {
+  padding: 0 var(--s-4);
+  font-size: var(--size-lead);
+  white-space: nowrap;
+}
+.series__name b {
+  font-weight: var(--w-bold);
+}
+/* A name sits beside its series total, at the spine (Craig, 27 Nov 2026). */
+.series__half--home .series__name {
+  text-align: right;
+}
+.series__name small {
+  display: block;
+  font-size: var(--size-small);
+}
+/* The series total stands out (Craig, 27 Nov 2026): a filled column either side of the spine; a minus on red. */
+.series__total {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  background: var(--head-band);
+  color: var(--text);
+  font-size: var(--size-title);
+  font-weight: var(--w-bold);
+}
+.series__total--minus {
+  background: var(--down);
+  color: var(--bg);
+}
+.series__total small {
+  font-size: var(--size-small);
+  font-weight: var(--w-regular);
+}
+.series__half--home > .series__cell,
+.series__half--home > .series__head:not(.series__head--total) {
+  border-right: var(--m-rule) solid var(--line);
+}
+.series__half--away > .series__cell,
+.series__half--away > .series__head:not(.series__head--total) {
+  border-left: var(--m-rule) solid var(--line);
+}
+.series__head {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--s-2);
+  padding: 0 var(--s-3);
+  font-weight: var(--w-semi);
+}
+.series__head--total {
+  justify-content: center;
+  font-weight: var(--w-regular);
+}
+.series__chip {
+  min-width: var(--m-chip);
+  height: var(--m-chip);
+  padding: 0 var(--s-1);
+  border: var(--m-rule) solid currentColor;
+  font-family: var(--font-mono);
+  line-height: var(--m-chip);
+  text-align: center;
+}
+.series__chip--won {
+  color: var(--up);
+}
+.series__chip--lost {
+  color: var(--down);
+}
+.series__cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+}
+.series__cell-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-2);
+}
+.series__champ {
+  overflow: hidden;
+  font-size: var(--size-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.series__points {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s-1);
+}
+.series__box,
+.series__bare {
+  min-width: calc(var(--s-6) - var(--s-1));
+  font-size: var(--size-lead);
+  font-weight: var(--w-bold);
+  text-align: center;
+}
+.series__box {
+  background: var(--text);
+  color: var(--bg);
+}
+.series__box--minus {
+  background: var(--down);
+}
+.series__bare {
+  font-weight: var(--w-regular);
+  color: var(--mid);
+}
+/* K/D/A: each figure behind its own mark: a sword, a red skull, a green hand (plate.md, A scoring line's mark). */
+.series__kda {
+  display: flex;
+  font-size: var(--size-lead);
+  font-weight: var(--w-semi);
+}
+.series__kda span {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  width: calc(var(--s-7) - var(--s-2));
+}
+.series__deaths {
+  color: var(--down);
+}
+.series__assists {
+  color: var(--up);
+}
+/* A dropped game, outside the best 2: grey and bare, its marks too. */
+.series__cell--dropped,
+.series__cell--dropped .series__kda span,
+.series__cell--dropped svg {
+  color: var(--mid);
+}
+.series__lines {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--m-target);
+}
+.series__coach-mark {
+  width: var(--m-mark);
+  height: var(--m-mark);
+}
+
+/* Before it starts: the rosters face each other across the spine. */
+.series__row--next .series__half {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: calc(var(--s-7) + var(--s-4));
+}
+.series__row--next .series__name {
+  font-size: var(--size-head);
+}
+
+/* The phone: the board scrolls in its own box, never the page (#592). */
+@media (max-width: 600px) {
+  .series__board {
+    overflow-x: auto;
+  }
+  .series__band,
+  .series__events,
+  .series__stats {
+    min-width: calc(var(--m-series-spine) * 8);
+  }
+}

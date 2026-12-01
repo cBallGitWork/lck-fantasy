@@ -158,6 +158,29 @@ const measure = {
   streamPicker: 296,
   /** A panel's grey sub-band over its rows (`Week 3`, `Next`, `Your players`), approved/home/. */
   rowSub: 28,
+  /** The Series board (approved/series/): the centre spine, the Events tab's centre cell, a Player stats row,
+   *  the series total's column, a name's column (narrower with three games), and the role icon in the spine. */
+  seriesSpine: 96,
+  seriesMark: 192,
+  seriesRow: 72,
+  seriesTotal: 72,
+  seriesName: 160,
+  seriesNameThree: 128,
+  seriesRoleIcon: 40,
+  /** A scoring line's mark (plate.md, A scoring line's mark): its square on Events and the mark on it; the
+   *  mark behind a K/D/A figure. A coach's bare marks are `mark`. */
+  lineSquare: 32,
+  lineSquareMark: 22,
+  lineSmall: 16,
+  /** A game's line under the Series scorebug, and the crest on it. */
+  seriesGame: 48,
+  crestGame: 28,
+  /** The crest at each end of the Series board's head. */
+  crestBand: 36,
+  /** The bar of a team's colour at each outer edge of the Series scorebug. */
+  bugBar: 16,
+  /** A game's won-or-lost chip over a Series column. */
+  chip: 24,
 } as const;
 
 /** Opacities: an empty slot's shirt outline (front door picture). A

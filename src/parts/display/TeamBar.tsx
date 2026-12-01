@@ -11,6 +11,9 @@ const BAR: Record<string, string> = Object.fromEntries(
   teams.teams.map((team) => [team.code, [team.primary, team.secondary, team.accent].find((kit) => contrast(kit, color.paper) >= SEEN) ?? color.text]),
 );
 
+/** A team's colour as its bar draws it: the Series scorebug's edges and its board's rules. */
+export const teamColour = (team: string) => BAR[team] ?? color.text;
+
 /**
  * A small bar of a team's own colour before its code, wherever a list names a team; unseen by a screen
  * reader, as the code names the team. `wide` is Transfers' 6px (plate.md, A team's colour).

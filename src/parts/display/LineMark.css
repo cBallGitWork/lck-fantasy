@@ -1,0 +1,81 @@
+/* A scoring line's mark (plate.md, A scoring line's mark): drawn in its own colour, filled save its lines. */
+.line-mark {
+  flex: none;
+  width: var(--m-line-small);
+  height: var(--m-line-small);
+  fill: currentColor;
+}
+.line-mark__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke-shirt);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.line-mark__heavy {
+  stroke-width: var(--stroke-fact);
+}
+.line-mark__thin {
+  stroke-width: var(--stroke-coin);
+}
+/* Deathless's strike cuts the skull: a wide line of the panel under the thin one. */
+.line-mark__gap {
+  stroke: var(--paper);
+  stroke-width: var(--stroke-ring);
+}
+
+.line-mark--kills {
+  color: var(--text);
+}
+.line-mark--deaths,
+.line-mark--firstBlood {
+  color: var(--down);
+}
+.line-mark--assists,
+.line-mark--deathless,
+.line-mark--quickWin {
+  color: var(--up);
+}
+.line-mark--gold,
+.line-mark--multi,
+.line-mark--pog {
+  color: var(--ink);
+}
+.line-mark--solo {
+  color: var(--text);
+}
+.line-mark--steal {
+  color: var(--mark-steal);
+}
+.line-mark--firstTower {
+  color: var(--mark-tower);
+}
+.line-mark--drakes {
+  color: var(--mark-drake);
+}
+.line-mark--barons {
+  color: var(--mark-baron);
+}
+.line-mark--elders {
+  color: var(--mark-elder);
+}
+
+/* On a filled square of its colour, the mark on the page's ground (Series' Events). */
+.line-mark-square {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--m-line-square);
+  height: var(--m-line-square);
+  background: currentColor;
+}
+.line-mark-square .line-mark {
+  width: var(--m-line-square-mark);
+  height: var(--m-line-square-mark);
+  color: var(--bg);
+}
+/* Deathless's strike cuts the mark on its square's green. */
+.line-mark-square.line-mark--deathless .line-mark__gap {
+  stroke: var(--up);
+}

@@ -12,7 +12,8 @@ import { recordAfter, recordOf } from "../../fixtures/standings";
 import { bestOf } from "../../parts";
 import { sum } from "../../../shared/sum";
 import { ROLE_KEYS, type RoleKey } from "../../rift";
-import type { CoachCell, CoachLine, GameCell, NextSeries, PlayedSeries, PlayerLine, Roster, SeriesView, SeriesWhen, TeamSheet } from "./types";
+import type { Kda, LineWord } from "../../fixtures/games";
+import { COACH_EVENTS, PLAYER_EVENTS, type CoachCell, type CoachEvent, type CoachLine, type GameCell, type NextSeries, type PlayedSeries, type PlayerEvent, type PlayerLine, type Roster, type SeriesView, type SeriesWhen, type TeamSheet } from "./types";
 
 const FORMAT = bestOf(BEST_OF);
 /** Where VOD links go until #36 fetches each game's own (spec/12). */
@@ -27,10 +28,33 @@ function when(list: Series[], id: string, week: number): SeriesWhen {
   return { format: FORMAT, competition: COMPETITION, week, day: s.day, date: s.date, local: s.local };
 }
 
-/** A game: champion, K/D/A, points; dropped from the best 2 when `counts` is false. */
-const g = (champion: string, kda: string, points: number, counts = true, pog?: true): GameCell => ({ champion, kda, points, counts, pog });
+/** Every page's scoring lines (src/fixtures/games.ts) as the Series page's events. */
+const EVENT_OF: Record<LineWord, PlayerEvent | CoachEvent> = {
+  [LINE.gold]: "gold",
+  [LINE.solo]: "solo",
+  [LINE.firstBlood]: "firstBlood",
+  [LINE.deathless]: "deathless",
+  [LINE.steal]: "steal",
+  [LINE.firstTower]: "firstTower",
+  [LINE.drakes]: "drakes",
+  [LINE.baron]: "barons",
+};
+const isPlayerEvent = (e: PlayerEvent | CoachEvent): e is PlayerEvent => (PLAYER_EVENTS as readonly string[]).includes(e);
+const isCoachEvent = (e: PlayerEvent | CoachEvent): e is CoachEvent => (COACH_EVENTS as readonly string[]).includes(e);
+const playerEvents = (lines: readonly LineWord[]) => lines.map((l) => EVENT_OF[l]).filter(isPlayerEvent);
+const coachEvents = (lines: readonly LineWord[]) => lines.map((l) => EVENT_OF[l]).filter(isCoachEvent);
 
-const c = (lines: string[], points: number, counts = true): CoachCell => ({ lines, points, counts });
+/** `2/1/7` as kills, deaths and assists. */
+function kdaOf(text: string): Kda {
+  const [k, d, a] = text.split("/").map(Number);
+  if (k === undefined || d === undefined || a === undefined) throw new Error(`${text} is not a K/D/A`);
+  return [k, d, a];
+}
+
+/** A game: champion, K/D/A, points and the lines he earned; dropped from the best 2 when `counts` is false. */
+const g = (champion: string, kda: string, points: number, lines: PlayerEvent[] = [], counts = true, pog?: true): GameCell => ({ champion, kda: kdaOf(kda), lines, points, counts, pog });
+
+const c = (lines: readonly CoachEvent[], points: number, counts = true): CoachCell => ({ lines, points, counts });
 
 /** A player's line; a sub off every roster brings his own hangul. */
 const player = (role: RoleKey, name: string, games: (GameCell | null)[], total: number, sub?: true, hangul?: string): PlayerLine => ({
@@ -50,7 +74,7 @@ function squadLine(role: RoleKey, name: string, seriesId: string, final: boolean
   const counted = countedGames(played.games);
   const games = weekGamesOf(name, seriesId, final).map((d, i) => {
     if (!d.champion || !d.kda) throw new Error(`${name}'s game ${i + 1} in ${seriesId} has no champion or K/D/A`);
-    return g(d.champion, kdaText(d.kda), played.games[i] ?? 0, counted.has(i), pog.includes(i) || undefined);
+    return g(d.champion, kdaText(d.kda), played.games[i] ?? 0, playerEvents(d.lines), counted.has(i), pog.includes(i) || undefined);
   });
   return player(role, name, games, seriesPoints(played.games));
 }
@@ -59,7 +83,7 @@ function squadLine(role: RoleKey, name: string, seriesId: string, final: boolean
 function squadCoachGames(name: string, seriesId: string, final: boolean): CoachCell[] {
   const played = playedIn(name, seriesId, final);
   const counted = countedGames(played.games);
-  return weekGamesOf(name, seriesId, final).map((d, i) => c([...d.lines], played.games[i] ?? 0, counted.has(i)));
+  return weekGamesOf(name, seriesId, final).map((d, i) => c(coachEvents(d.lines), played.games[i] ?? 0, counted.has(i)));
 }
 
 /**
@@ -72,8 +96,7 @@ function withLine(series: Omit<PlayedSeries, "line">, average: number): PlayedSe
   return { ...series, line: { you: sum(mine.map((one) => one.total)), average } };
 }
 
-const { firstTower, drakes, baron } = LINE;
-const TOWER_DRAKES_BARON = [firstTower, drakes, baron];
+const TOWER_DRAKES_BARON: CoachEvent[] = ["firstTower", "drakes", "barons"];
 
 /** T1 v DK, Week 3, Saturday, once T1 have won 2–0: the picture of a later moment, so it counts in both records. */
 const T1_DK_FINAL = withLine({
@@ -86,11 +109,11 @@ const T1_DK_FINAL = withLine({
   home: {
     ...side("T1", recordAfter("T1", true)),
     players: [
-      player("top", "Doran", [g("K'Sante", "2/1/7", 3), g("Rumble", "3/0/6", 4)], 7),
-      player("jng", "Oner", [g("Viego", "3/2/9", 3), g("Xin Zhao", "2/2/8", 3)], 6),
+      player("top", "Doran", [g("K'Sante", "2/1/7", 3, ["gold"]), g("Rumble", "3/0/6", 4, ["gold", "deathless"])], 7),
+      player("jng", "Oner", [g("Viego", "3/2/9", 3, ["gold"]), g("Xin Zhao", "2/2/8", 3, ["gold", "steal"])], 6),
       squadLine("mid", "Faker", LIVE_SERIES_ID, true, [0, 1]),
-      player("bot", "Peyz", [g("Kalista", "6/1/5", 4), g("Varus", "5/0/7", 4)], 8),
-      player("sup", "Keria", [g("Rell", "0/3/12", 2), g("Nautilus", "1/2/13", 3)], 5),
+      player("bot", "Peyz", [g("Kalista", "6/1/5", 4, ["gold"]), g("Varus", "5/0/7", 4, ["gold", "deathless"])], 8),
+      player("sup", "Keria", [g("Rell", "0/3/12", 2), g("Nautilus", "1/2/13", 3, ["gold"])], 5),
     ],
     coach: { ...person("kkOma"), games: squadCoachGames("kkOma", LIVE_SERIES_ID, true), total: 8, result: 3 },
   },
@@ -119,11 +142,11 @@ const GEN_HLE_FINAL = withLine({
   home: {
     ...side("GEN", recordOf("GEN")),
     players: [
-      player("top", "Kiin", [g("Rumble", "3/1/5", 3), g("Jax", "0/4/2", -1, false), g("K'Sante", "2/2/7", 2)], 5),
+      player("top", "Kiin", [g("Rumble", "3/1/5", 3, ["gold"]), g("Jax", "0/4/2", -1, [], false), g("K'Sante", "2/2/7", 2)], 5),
       squadLine("jng", "Canyon", "w3-sat-1", true, [2]),
-      player("mid", "Chovy", [g("Azir", "4/0/6", 4, true, true), g("Orianna", "1/4/3", -1, false), g("Sylas", "7/1/5", 4)], 8),
+      player("mid", "Chovy", [g("Azir", "4/0/6", 4, ["firstBlood", "deathless"], true, true), g("Orianna", "1/4/3", -1, [], false), g("Sylas", "7/1/5", 4, ["gold"])], 8),
       squadLine("bot", "Ruler", "w3-sat-1", true),
-      player("sup", "Duro", [g("Rell", "1/2/12", 2), g("Braum", "0/5/5", 0, false), g("Rakan", "1/2/15", 3)], 5),
+      player("sup", "Duro", [g("Rell", "1/2/12", 2), g("Braum", "0/5/5", 0, [], false), g("Rakan", "1/2/15", 3)], 5),
     ],
     coach: { ...person("Ryu"), games: [c(TOWER_DRAKES_BARON, 3), c([], 0, false), c(TOWER_DRAKES_BARON, 3)], total: 9, result: 3 },
   },
@@ -131,13 +154,13 @@ const GEN_HLE_FINAL = withLine({
     ...side("HLE", recordOf("HLE")),
     players: [
       squadLine("top", "Zeus", "w3-sat-1", true, [1]),
-      player("jng", "Kanavi", [g("Xin Zhao", "1/4/3", -1), g("Viego", "4/2/8", 3), g("Maokai", "1/6/3", -2, false)], 2),
-      player("mid", "Zeka", [g("Taliyah", "2/3/2", -1), g("Ahri", "5/1/7", 3), null], 2),
+      player("jng", "Kanavi", [g("Xin Zhao", "1/4/3", -1), g("Viego", "4/2/8", 3, ["gold"]), g("Maokai", "1/6/3", -2, [], false)], 2),
+      player("mid", "Zeka", [g("Taliyah", "2/3/2", -1), g("Ahri", "5/1/7", 3, ["gold"]), null], 2),
       player("mid", "Kael", [null, null, g("Azir", "2/4/3", -1)], -1, true, "김태율"),
-      player("bot", "Gumayusi", [g("Ezreal", "1/3/3", -1), g("Varus", "5/1/6", 3), g("Zeri", "2/4/2", -1, false)], 2),
+      player("bot", "Gumayusi", [g("Ezreal", "1/3/3", -1), g("Varus", "5/1/6", 3, ["gold"]), g("Zeri", "2/4/2", -1, [], false)], 2),
       squadLine("sup", "Delight", "w3-sat-1", true),
     ],
-    coach: { ...person("Homme"), games: [c([], 0, false), c(TOWER_DRAKES_BARON, 3), c([drakes], 1)], total: 3, result: -1 },
+    coach: { ...person("Homme"), games: [c([], 0, false), c(TOWER_DRAKES_BARON, 3), c(["drakes"], 1)], total: 3, result: -1 },
   },
 }, 19);
 
@@ -149,10 +172,10 @@ const T1_DK_LIVE = withLine({
   home: {
     ...side("T1", recordOf("T1")),
     players: [
-      player("top", "Doran", [g("K'Sante", "2/1/7", 3), g("Rumble", "1/0/1", 0)], 3),
-      player("jng", "Oner", [g("Viego", "3/2/9", 3), g("Xin Zhao", "1/0/2", 0)], 3),
+      player("top", "Doran", [g("K'Sante", "2/1/7", 3, ["gold"]), g("Rumble", "1/0/1", 0)], 3),
+      player("jng", "Oner", [g("Viego", "3/2/9", 3, ["gold"]), g("Xin Zhao", "1/0/2", 0)], 3),
       squadLine("mid", "Faker", LIVE_SERIES_ID, false, [0]),
-      player("bot", "Peyz", [g("Kalista", "6/1/5", 4), g("Varus", "1/0/3", 0)], 4),
+      player("bot", "Peyz", [g("Kalista", "6/1/5", 4, ["gold"]), g("Varus", "1/0/3", 0)], 4),
       player("sup", "Keria", [g("Rell", "0/3/12", 2), g("Nautilus", "0/1/4", 0)], 2),
     ],
     coach: { ...person("kkOma"), games: squadCoachGames("kkOma", LIVE_SERIES_ID, false), total: 2 },
@@ -211,7 +234,7 @@ const CHAMPIONS: Record<RoleKey, readonly string[]> = {
 };
 
 /** The coach lines a made-up game's points are drawn as, in order. */
-const COACH_LINES = [firstTower, drakes, baron];
+const COACH_LINES = TOWER_DRAKES_BARON;
 
 /** A coach's series result: the season's +3 for a win, −1 for a loss (spec/05). */
 const COACH_WON = season.settings.scoring.series.coachSeriesWin;
@@ -256,7 +279,7 @@ function madeUpGame(role: RoleKey, name: string, id: string, i: number, points: 
   const champion = pool[steady(`${name}${id}${i}`, pool.length)] ?? pool[0] ?? "";
   const kills = Math.max(0, points);
   const deaths = 1 + steady(`${id}${name}${i}`, 4);
-  return g(champion, `${kills}/${deaths}/${kills + 3 + steady(name + i, 6)}`, points, counts);
+  return g(champion, `${kills}/${deaths}/${kills + 3 + steady(name + i, 6)}`, points, [], counts);
 }
 
 /** A rostered player's line in a played series: his games' points, or a dash a game when he sat it out. */

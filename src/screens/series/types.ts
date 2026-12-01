@@ -3,7 +3,17 @@
 // and Average (#484).
 
 import type { SeriesLine } from "../../../convex/gameweeks/seriesLine";
+import type { Kda } from "../../fixtures/games";
 import type { RoleKey } from "../../rift";
+
+/** A player's scoring lines Events lists, in its order (spec/12, Series page). One a time it was
+ *  earned: two solo kills in a game are two. */
+export const PLAYER_EVENTS = ["firstBlood", "solo", "steal", "quadra", "penta", "gold", "deathless"] as const;
+export type PlayerEvent = (typeof PLAYER_EVENTS)[number];
+
+/** A coach's lines Events lists under the players', in its order. */
+export const COACH_EVENTS = ["firstTower", "drakes", "barons", "elders", "quickWin"] as const;
+export type CoachEvent = (typeof COACH_EVENTS)[number];
 
 /** When and what the series is: `Bo3 · Split 1 Week 3 · Sat 16 Jan`, then the time. */
 export interface SeriesWhen {
@@ -32,10 +42,11 @@ export interface Person {
   mine?: boolean;
 }
 
-/** One player's game: champion, K/D/A and points; `counts` boxes it as one of his best 2. */
+/** One player's game: champion, K/D/A, the lines he earned, and points; `counts` boxes it as one of his best 2. */
 export interface GameCell {
   champion: string;
-  kda: string;
+  kda: Kda;
+  lines: readonly PlayerEvent[];
   points: number;
   counts: boolean;
   /** Player of the Game. */
@@ -44,14 +55,14 @@ export interface GameCell {
 
 /** The coach's game: the coach lines that scored, and points. */
 export interface CoachCell {
-  lines: string[];
+  lines: readonly CoachEvent[];
   points: number;
   counts: boolean;
 }
 
 export interface PlayerLine extends Person {
   role: RoleKey;
-  /** A sub: `· sub` beside his role. */
+  /** A sub: his own row under the player he replaced, `Sub` under his name. */
   sub?: boolean;
   /** One per game; null where he sat out. */
   games: (GameCell | null)[];

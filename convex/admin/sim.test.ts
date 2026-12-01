@@ -128,6 +128,9 @@ describe("the admin's Sim page (#398)", () => {
     const t = await setUp();
     expect(await t.mutation(sim.playToEnd, press)).toEqual({ to: kst(4, 0), series: 3, deadlines: [1, 2] });
     expect(await t.run((ctx) => ctx.db.query("liveFrames").collect())).toEqual([]);
+    // Each gameweek it played games in has its entries' points stored (#622).
+    const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
+    expect(jobs.filter((job) => job.name.includes("storeGameweekPoints")).map((job) => (job.args[0] as { gameweek: number }).gameweek)).toEqual([1, 2]);
   });
 
   test("a sim whose clock isn't started says so", async () => {

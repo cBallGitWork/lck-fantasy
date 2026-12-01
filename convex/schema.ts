@@ -243,6 +243,19 @@ export default defineSchema({
     /** In won: the price the pick out was bought at, his again if he is bought back or the confirm undone. */
     outBuyPrice: v.number(),
   }).index("by_entry", ["entry", "gameweek", "confirm"]),
+  /** An entry's points for a gameweek as last scored (docs/data-model.md, `entryGameweeks`; #622): its
+   *  total after hits, the points its hits took off, and whether its gameweek was live or final then.
+   *  Written a page of entries at a time by convex/gameweeks/entryGameweeks.ts; a re-score overwrites. */
+  entryGameweeks: defineTable({
+    season: v.id("seasons"),
+    entry: v.id("entries"),
+    gameweek: v.number(),
+    points: v.number(),
+    hitPoints: v.number(),
+    state: literals(["live", "final"]),
+  })
+    .index("by_entry", ["entry", "gameweek"])
+    .index("by_gameweek", ["season", "gameweek", "entry"]),
   /** A buff an entry played in a gameweek (docs/data-model.md, `buffPlays`): its name, one of its
    *  season's `settings.buffs`. */
   buffPlays: defineTable({ entry: v.id("entries"), gameweek: v.number(), buff: v.string() }).index("by_entry", ["entry", "gameweek"]),

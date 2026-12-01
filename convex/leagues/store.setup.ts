@@ -62,20 +62,26 @@ export const newEntry = (t: T, teamName: string, country: string, favouriteTeam:
     });
   });
 
+/** The world signed in as the entry's account: every league call reads the caller from the sign-in. */
+export async function as(t: T, entry: Id<"entries">) {
+  const account = await t.run(async (ctx) => (await ctx.db.get((await ctx.db.get(entry))!.manager))!.account);
+  return t.withIdentity({ subject: `${account}|session` });
+}
+
 /** The same manager's entry in another season, entered into its three leagues. */
 export async function secondEntry(t: T, first: Id<"entries">, season: Id<"seasons">, teamName: string, favouriteTeam: Id<"teams">) {
   const entry = await t.run(async (ctx) => {
     const { manager } = (await ctx.db.get(first))!;
     return ctx.db.insert("entries", { manager, season, teamName, favouriteTeam, firstGameweek: 1, bank: 0 });
   });
-  await t.mutation(store.enterAutoLeagues, { entry });
+  await (await as(t, entry)).mutation(store.enterAutoLeagues, { entry });
   return entry;
 }
 
 /** A signed-up manager's entry, entered into its three leagues. */
 export async function entryOf(t: T, teamName: string, country: string, favouriteTeam: Id<"teams">) {
   const entry = await newEntry(t, teamName, country, favouriteTeam);
-  await t.mutation(store.enterAutoLeagues, { entry });
+  await (await as(t, entry)).mutation(store.enterAutoLeagues, { entry });
   return entry;
 }
 
@@ -88,10 +94,10 @@ export const passFirstDeadline = (t: T, entry: Id<"entries">) =>
   });
 
 export const kinds = async (t: T, entry: Id<"entries">) =>
-  (await t.query(store.leaguesOf, { entry })).map((l) => (l.kind === "private" ? l.name : l.kind));
+  (await (await as(t, entry)).query(store.leaguesOf, { entry })).map((l) => (l.kind === "private" ? l.name : l.kind));
 
-export const make = (t: T, entry: Id<"entries">, name = "Pub League", startGameweek = 1) =>
-  t.mutation(store.createPrivateLeague, { entry, name, startGameweek });
+export const make = async (t: T, entry: Id<"entries">, name = "Pub League", startGameweek = 1) =>
+  (await as(t, entry)).mutation(store.createPrivateLeague, { entry, name, startGameweek });
 
 /** The season's private league cap and size, as Craig would tune them in its data. */
 export const setLeagueCaps = (t: T, season: Id<"seasons">, privateLeagueCap: number, privateLeagueSize: number | null) =>

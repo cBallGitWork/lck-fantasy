@@ -41,7 +41,7 @@ export function PlayerCardScreen() {
   return <PlayerCardPage id={id} openedFrom={openedFrom} {...dev} />;
 }
 
-/** Where the keys go: Swap with bench to Pick Team with him tapped, Sell to Transfers with him sold (spec/12), Transfer in to
+/** Where the keys go: Swap with bench to Pick Team with him tapped, Sell to Transfers with him sold (spec/12), Buy to
  *  Transfers on his role with him picked (Craig, 1 Dec 2026, on #585). */
 export const cardKeysGo = (id: string) => ({ swap: pickTeamSwapping(id), transferOut: transfersSelling(id), transferIn: transfersBuying(id) });
 
@@ -61,7 +61,7 @@ export function PlayerCardPage({
   /** The player the address names: `faker`. */
   id?: string;
   /** From Pick Team the card carries its keys; from Points only Compare (spec/12-pages.md:317); from any other page Sell for one
-   *  of your nine, Transfer in for anyone else (Craig, 1 Dec 2026, on #585). */
+   *  of your nine, Buy for anyone else (Craig, 1 Dec 2026, on #585). */
   openedFrom?: CardFrom;
   initialMark?: CardMark;
 }) {

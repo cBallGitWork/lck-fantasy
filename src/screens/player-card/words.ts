@@ -14,7 +14,7 @@ export const WORDS = {
   swap: "Swap with bench",
   transferOut: "Sell",
   /** A player not in your nine, on a card opened from any page but Pick Team and Points. */
-  transferIn: "Transfer in",
+  transferIn: "Buy",
   season: HEADS.season,
   price: "price",
   champions: "Champions",

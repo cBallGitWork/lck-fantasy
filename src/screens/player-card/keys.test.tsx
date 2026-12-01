@@ -47,13 +47,13 @@ describe("the keys follow where the card opened (spec/12-pages.md:317; UI-262)",
     }
   });
 
-  test("from any other page: Transfer in for a player not in your nine", async () => {
+  test("from any other page: Buy for a player not in your nine", async () => {
     const out = plain(await htmlAt("/player/chovy"));
     expectInOrder(out, [WORDS.transferIn, "Compare ›"]);
     for (const key of PICK_TEAM_ONLY) expect(out).not.toContain(key);
   });
 
-  test("Transfer in opens Transfers on his role with him picked, nobody sold", async () => {
+  test("Buy opens Transfers on his role with him picked, nobody sold", async () => {
     expect(cardKeysGo("chovy").transferIn).toBe("/transfers?buy=chovy");
     const markup = await htmlAt("/transfers?buy=chovy");
     expect(markup).toMatch(/aria-pressed="true"[^>]*>Mid</);

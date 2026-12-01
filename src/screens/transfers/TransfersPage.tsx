@@ -66,7 +66,7 @@ export interface TransfersPageProps {
   /** Each person's card figures, by id. */
   cards: Record<string, CardFacts>;
   initialPlan?: Plan;
-  /** A player not in the nine, picked as a card's Transfer in opens Transfers: his card shows and the list is on his role. */
+  /** A player not in the nine, picked as a card's Buy opens Transfers: his card shows and the list is on his role. */
   picked?: string;
   /** The manager's last choice; Rift view on his first visit (spec/12). */
   view?: View;

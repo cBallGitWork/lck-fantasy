@@ -139,7 +139,7 @@ export const transfersSelling = (slotOrId: string) => `${PATHS.transfers}?${SELL
 /** The search key Transfers opens with a player not in the nine picked under, its list on his role: `/transfers?buy=chovy`. */
 export const BUY_SEARCH = "buy";
 
-/** Transfers on a player's role with him picked, as a card's Transfer in opens it (Craig, 1 Dec 2026, on #585). */
+/** Transfers on a player's role with him picked, as a card's Buy opens it (Craig, 1 Dec 2026, on #585). */
 export const transfersBuying = (id: string) => `${PATHS.transfers}?${BUY_SEARCH}=${encodeURIComponent(id)}`;
 
 /** The search key Pick Team opens with a player already tapped under: `/pick-team?swap=faker`. */

@@ -154,7 +154,7 @@ export interface PlayerCardData {
 /** Your Captain's C, as Pick Team holds it. */
 export type CardMark = Mark | undefined;
 
-/** The one transfer key, on a card opened from any page but Pick Team and Points: Sell for one of your nine, Transfer in for anyone else. */
+/** The one transfer key, on a card opened from any page but Pick Team and Points: Sell for one of your nine, Buy for anyone else. */
 export interface CardTransfer {
   mine: boolean;
   onTransfer: () => void;

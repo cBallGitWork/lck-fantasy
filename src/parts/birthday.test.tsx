@@ -9,8 +9,8 @@ import { birthdayBanner, WORDS } from "./words";
 vi.mock("../../shared/birthday", () => ({ hasBirthday: (name: string) => name === "Faker" }));
 
 const CAKE = `aria-label="${WORDS.birthday}"`;
-/** Each cake's name: the text just before it. */
-const caked = (markup: string) => [...markup.matchAll(new RegExp(`([\\w]+)(?:</[a-z]+>)?\\s*(?:<!-- -->)?\\s*<span role="img" ${CAKE}`, "g"))].map((m) => m[1]);
+/** Each cake's name: the text just before it, past the tags it closes (Series' name is a link's). */
+const caked = (markup: string) => [...markup.matchAll(new RegExp(`([\\w]+)(?:</[a-z]+>)*\\s*(?:<!-- -->)?\\s*<span role="img" ${CAKE}`, "g"))].map((m) => m[1]);
 
 test.each([
   ["Stats", PATHS.stats],
@@ -20,6 +20,7 @@ test.each([
   ["Points", PATHS.points],
   ["Compare", "/compare/faker"],
   ["his card", "/player/faker"],
+  ["Series", "/series/w3-sat-2"],
 ])("in his birthday's week a cake shows by his name on %s, by nobody else's (spec/13-korean-touches.md:53-54; UI-348)", async (_, path) => {
   const out = await htmlAt(path);
   expect(out).toContain(CAKE);

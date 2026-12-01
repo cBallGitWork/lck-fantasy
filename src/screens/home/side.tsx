@@ -126,7 +126,7 @@ export function WeekPanel({ week }: { week: HomeWeek }) {
             head: weekName(starFlop.week),
             headSpan: 2,
             cell: (r) => (
-              <GoLink go={{ to: PATHS.perfectGameWeek, params: { week: String(starFlop.week) } }} className="hover-line">
+              <GoLink go={{ to: PATHS.perfectGameWeek, params: { week: String(starFlop.week) } }} className="hover-line hit-target">
                 <FactLabel kind={r.kind} />
               </GoLink>
             ),

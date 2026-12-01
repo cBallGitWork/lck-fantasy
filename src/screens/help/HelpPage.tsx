@@ -40,12 +40,12 @@ function GuidePage({ page, data }: { page: Item; data: HelpData }) {
       ))}
       <nav className="help__pager">
         {back && (
-          <GoLink go={helpGo(back.id)} className="help__pager-link">
+          <GoLink go={helpGo(back.id)} className="help__pager-link hit-target">
             ‹ {back.title}
           </GoLink>
         )}
         {next && (
-          <GoLink go={helpGo(next.id)} className="help__pager-link help__pager-link--next">
+          <GoLink go={helpGo(next.id)} className="help__pager-link help__pager-link--next hit-target">
             {next.title} ›
           </GoLink>
         )}

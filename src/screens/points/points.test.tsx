@@ -24,7 +24,7 @@ test("the picture's state holds its head, Rift, Total, bench, the Captain's week
     "JungleGEN Canyon14",
     "MidCT1 Faker25",
     "BotGEN Ruler14",
-    "SupportHLE Delight 🎂9",
+    "SupportHLE Delight9",
     "FlexDK Siwoo8",
     "CoachT1 kkOma10",
     "Total94",

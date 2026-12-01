@@ -29,6 +29,8 @@ export const WORDS = {
   weekAfter: "Next week",
   /** The dot after your player's name, for a screen reader. */
   yourPlayer: "Your player",
+  /** The cake by a name in his birthday's gameweek, for a screen reader (spec/13, Birthday week). */
+  birthday: "Birthday week",
   /** The foot links, for a screen reader. */
   foot: "Foot",
 } as const;
@@ -47,6 +49,9 @@ export const teamFull = (cap: number, team: string) => `Max ${cap} from ${team}`
 
 /** Two sides face to face: `Faker v Chovy`. */
 export const faceOff = (a: string, b: string) => `${a} ${VERSUS} ${b}`;
+
+/** A card's birthday band (spec/13, Birthday week): `Faker's birthday week`. */
+export const birthdayBanner = (name: string) => `${name}'s birthday week`;
 
 /** A week's name: `Week 3`. */
 export const weekName = (week: number) => `Week ${week}`;

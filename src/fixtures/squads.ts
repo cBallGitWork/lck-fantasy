@@ -66,7 +66,7 @@ const startersWeek = (squad: PointsPick[]): Readonly<Record<string, number>> =>
 
 const totalOf = (byId: Readonly<Record<string, number>>) => sum(Object.values(byId));
 
-/** The same nine as Week 3, each with that week's series, and no birthday or auto-sub. */
+/** The same nine as Week 3, each with that week's series, and no auto-sub. */
 export const squadIn = (played: Record<string, Played>): PointsPick[] =>
   POINTS_SQUAD.map((pick) => {
     const series = played[pick.name];

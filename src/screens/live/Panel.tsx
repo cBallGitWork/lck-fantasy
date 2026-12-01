@@ -1,4 +1,4 @@
-import { DOT, TeamCode, gameNo, GoLink, LinkGo, LiveTag, NONE, NotFinalTag, SectionHead, VERSUS } from "../../parts";
+import { Cake, DOT, gameNo, GoLink, LinkGo, LiveTag, NONE, NotFinalTag, SectionHead, TeamCode, VERSUS } from "../../parts";
 import { cardGo, PATHS, profileGo } from "../../paths";
 import { MarkBadge, RoleIcon } from "../../rift";
 import type { Panel, PanelPlayer, RestPlayer } from "./types";
@@ -24,6 +24,7 @@ function PlayerRow({ player }: { player: PanelPlayer }) {
       <span>
         <span className="live__name">
           {player.name}
+          <Cake name={player.name} />
           <small className="live__team quiet">
             <TeamCode team={player.team} />
           </small>
@@ -42,6 +43,7 @@ function RestRow({ player }: { player: RestPlayer }) {
       <span className="live__rest-name">
         <RoleIcon role={player.role} className="live__rest-icon" />
         {player.name}
+        <Cake name={player.name} />
         <small className="live__team quiet">
           <TeamCode team={player.team} />
         </small>

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { cx, MeDot, selectable } from "../parts";
+import { Cake, cx, MeDot, selectable } from "../parts";
 import { measure } from "../theme/tokens";
 import { MarkBadge, type Mark } from "./MarkBadge";
 import { RiftMap } from "./RiftMap";
@@ -23,7 +23,6 @@ interface TileProps {
   flag?: string;
   /** One of your players. */
   me?: boolean;
-  birthday?: boolean;
   /** His price in a dark chip over the card (Transfers). */
   price?: ReactNode;
   /** A dark strip across the card's top, over the shirt: Transfers' `×` to sell and the price (approved/transfers/). */
@@ -102,7 +101,7 @@ export function Tile(p: TileProps) {
         {p.team && <span className="tile__team">{p.team} </span>}
         {p.name}
         {p.me && <MeDot />}
-        {p.birthday && " 🎂"}
+        <Cake name={p.name} />
       </div>
       {p.points !== undefined && <div className="tile__points num">{p.points}</div>}
       {p.line !== undefined && <div className={cx("tile__line quiet", p.points === undefined && "tile__line--fixtures", p.wholeLine && "tile__line--whole")}>{p.line}</div>}

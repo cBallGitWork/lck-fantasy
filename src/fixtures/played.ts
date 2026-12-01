@@ -15,7 +15,6 @@ export interface PointsPick {
   mark?: Mark;
   /** Each series he played this week: its id and points per game. A live series' last game is live. */
   series: { id: string; games: number[]; coachResult?: number }[];
-  birthday?: boolean;
   /** That he went off unplayed. */
   subbedOut?: boolean;
 }
@@ -28,7 +27,7 @@ export const POINTS_SQUAD: PointsPick[] = [
   { slot: "jng", name: "Canyon", team: "GEN", role: "jng", series: [{ id: "w3-wed-2", games: [3, 4] }, { id: "w3-sat-1", games: [2, 3, 4] }] },
   { slot: "mid", name: "Faker", team: "T1", role: "mid", mark: "C", series: [{ id: "w3-wed-1", games: [5, 2, 7] }, { id: "w3-sat-2", games: [4, 1] }] },
   { slot: "bot", name: "Ruler", team: "GEN", role: "bot", series: [{ id: "w3-wed-2", games: [3, 4] }, { id: "w3-sat-1", games: [3, 1, 4] }] },
-  { slot: "sup", name: "Delight", team: "HLE", role: "sup", birthday: true, series: [{ id: "w3-wed-1", games: [2, 3, 1] }, { id: "w3-sat-1", games: [1, 2, 2] }] },
+  { slot: "sup", name: "Delight", team: "HLE", role: "sup", series: [{ id: "w3-wed-1", games: [2, 3, 1] }, { id: "w3-sat-1", games: [1, 2, 2] }] },
   { slot: "flex", name: "Siwoo", team: "DK", role: "top", series: [{ id: "w3-thu-1", games: [3, 2] }, { id: "w3-sat-2", games: [2, 1] }] },
   {
     slot: "coach",

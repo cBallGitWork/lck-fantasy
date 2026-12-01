@@ -96,7 +96,7 @@ describe("Rules: every rule in groups that open and close", () => {
 
   test("Player prices: one ₩0.2m step, transfers named before form, in the rule and its example (spec/02-prices-and-budget.md:85-86; UI-401)", () => {
     const out = plain(page(PRICES_RULE));
-    expectInOrder(out, ["goes up ₩0.2m", "scoring well lately", "Say lots of people bought Faker", "he scored 22", "went up ₩0.2m, from ₩15.0m to ₩15.2m"]);
+    expectInOrder(out, ["goes up ₩0.2m", "his form does", "Say lots of people bought Faker", "he scored 22", "went up ₩0.2m, from ₩15.0m to ₩15.2m"]);
     expect(out).not.toContain("₩0.5m");
   });
 

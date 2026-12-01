@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Crest, cx, TAG_WORD, TeamBar } from "../parts";
+import { Cake, Crest, cx, TAG_WORD, TeamBar } from "../parts";
 import type { PersonRole, RoleKey } from "./roles";
 import { ROLE_NAME } from "./words";
 import "./RiftCard.css";
@@ -45,6 +45,7 @@ export function RiftCard({
             {team}
           </span>{" "}
           {name}
+          <Cake name={name} />
         </h2>
         {hangul && (
           <span className="rift-card__hangul" lang="ko">

@@ -16,7 +16,7 @@ import { SIM_PLAN, simRows } from "../world/simSeason";
 import { seriesState } from "../world/series";
 import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { OE_2026_ROWS } from "../../tests/support/oe2026";
-import { LEAGUEPEDIA_2026_PAGES } from "../../tests/support/leaguepedia2026";
+import { leaguepedia2026Pages } from "../../tests/support/leaguepedia2026";
 
 const PASSWORD = "admin-password";
 const sim = api.admin.sim;
@@ -158,7 +158,7 @@ describe("the 2026 sim on its snapshot (#577)", () => {
 
   test("the snapshot holds Leaguepedia's page for every game in Oracle's Elixir's rows (DA-090)", () => {
     const keys = oeGames(OE_2026_ROWS, SIM_PLAN.league).map((game) => leaguepediaGameKey(game.gameId));
-    expect([...LEAGUEPEDIA_2026_PAGES.keys()].sort()).toEqual(keys.sort());
+    expect([...leaguepedia2026Pages().keys()].sort()).toEqual(keys.sort());
   });
 
   test("Play to end makes every series final, its solo kills and steals scored (DA-075, DA-617)", async () => {
@@ -174,7 +174,7 @@ describe("the 2026 sim on its snapshot (#577)", () => {
     for (const rows of days.values()) await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: SIM_PLAN.league });
     for (const { gameId } of simGames) {
       const key = leaguepediaGameKey(gameId);
-      await t.mutation(internal.feeds.load.loadLeaguepedia, { gameId, key, payload: LEAGUEPEDIA_2026_PAGES.get(key) });
+      await t.mutation(internal.feeds.load.loadLeaguepedia, { gameId, key, payload: leaguepedia2026Pages().get(key) });
     }
     await t.mutation(internal.admin.clock.startSimClock, { at: Math.min(...simGames.map((g) => g.startedAt)) - 1 });
     await t.mutation(sim.playToEnd, { password: PASSWORD, competition: SIM_PLAN.league });
@@ -189,7 +189,7 @@ describe("the 2026 sim on its snapshot (#577)", () => {
 
     // Every player's solo kills and steals are the pages', not 0.
     const fromPages = (field: "soloKills" | "steals") =>
-      simGames.reduce((sum, { gameId }) => sum + [...v5Extras(LEAGUEPEDIA_2026_PAGES.get(leaguepediaGameKey(gameId))).values()].reduce((s, e) => s + e[field], 0), 0);
+      simGames.reduce((sum, { gameId }) => sum + [...v5Extras(leaguepedia2026Pages().get(leaguepediaGameKey(gameId))).values()].reduce((s, e) => s + e[field], 0), 0);
     expect(stats.every((row) => row.soloKills !== undefined && row.steals !== undefined)).toBe(true);
     for (const field of ["soloKills", "steals"] as const) {
       expect(fromPages(field)).toBeGreaterThan(0);

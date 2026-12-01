@@ -1,10 +1,13 @@
 // Points from stored games (#503): a finished series' `You · Average` line (spec/12, Series page),
-// and Points' breakdown, week Average and average Captain (spec/12, Points), all from one read, each
-// pick's games in a stored series (convex/stats/storedSeries.ts), scored by the season's stored table.
-// Final, stored games only: live points are #34's.
+// and Points' breakdown, week Average and average Captain (spec/12, Points), each pick's games in a
+// stored series (convex/stats/storedSeries.ts), scored by the season's stored table. The managers are
+// read a page at a time, one query a page, so a season of thousands stays inside Convex's
+// per-function read limit (Craig, 1 Dec 2026, #401). Final, stored games only: live points are #34's.
+import { paginationOptsValidator, type PaginationOptions, type PaginationResult } from "convex/server";
 import { v } from "convex/values";
+import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
-import { internalQuery, type QueryCtx } from "../_generated/server";
+import { internalAction, internalQuery, type QueryCtx } from "../_generated/server";
 import { gameweekOf } from "../leagues/store";
 import { storedSeriesGames } from "../stats/storedSeries";
 import type { PlayedBuff } from "../squads/buffs";
@@ -12,8 +15,8 @@ import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/
 import { gameweeksOf, playedBuff, storedWeek, transfersAt } from "../squads/storedWeek";
 import { pricedPickOf, settingsOf } from "../world/season";
 import { teamCodesOf } from "../world/teams";
-import { seriesLine, type SeriesLine } from "./seriesLine";
-import { weekAverages } from "./weekAverage";
+import { seriesLine, seriesYou, type SeriesLine, type SeriesPoints } from "./seriesLine";
+import { weekAverages, type AveragedWeek } from "./weekAverage";
 import { pickSeriesPoints, pickWeekPoints, scoreWeek, scoringRulesOf, type ManagerWeek, type PickSeries, type ScoringRules, type WeekGames } from "./weekPoints";
 
 /** The gameweek a series is played in: the last whose deadline its game 1 started after. */
@@ -61,10 +64,14 @@ async function entryWeek(
   return { manager: entry.teamName, gameweek, squad: stored.squad, armband: stored.armband, buff, hits };
 }
 
+/** Managers read in one query. Each one's week reads his picks, his buff and his transfers, a few
+ *  dozen documents, so a page stays far inside Convex's per-function read limit. */
+export const ENTRIES_PER_PAGE = 100;
+
 /** A season's gameweek as stored: the scoring rules it ran under (spec/10), its series and each pick's games in each, and
- *  every entry's week whose team scores in it. The season and its gameweeks are read once, not once an
- *  entry, so the read stays inside Convex's per-function limit at thousands of managers. */
-export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number) {
+ *  the week of each entry on `page` whose team scores in it. The season and its gameweeks are read once a page, not once
+ *  an entry. */
+export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number, page: PaginationOptions) {
   const season = await ctx.db.get(seasonId);
   const competition = season === null ? null : await ctx.db.get(season.competition);
   if (season === null || competition === null) throw new Error(`No season ${seasonId}.`);
@@ -77,15 +84,27 @@ export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gam
   );
   const games = new Map<string, PickSeries[]>();
   for (const one of series) for (const [key, played] of one.picks) games.set(key, [...(games.get(key) ?? []), played]);
-  const entries = await ctx.db.query("entries").withIndex("by_season", (q) => q.eq("season", seasonId)).collect();
+  const entries = await ctx.db.query("entries").withIndex("by_season", (q) => q.eq("season", seasonId)).paginate(page);
   const gameweeks = await gameweeksOf(ctx, seasonId);
   const weeks = new Map<Id<"entries">, { entry: Doc<"entries">; week: ManagerWeek }>();
-  for (const entry of entries) {
+  for (const entry of entries.page) {
     if (entry.firstGameweek > gameweek) continue;
     const week = await entryWeek(ctx, season, gameweeks, entry, gameweek, settings.buffs);
     if (week !== null) weeks.set(entry._id, { entry, week });
   }
-  return { rules, series, games, weeks, state: row.state };
+  return { rules, series, games, weeks, state: row.state, continueCursor: entries.continueCursor, isDone: entries.isDone };
+}
+
+/** Every page of a paged read, from the first, `ENTRIES_PER_PAGE` a page; `read` is one query each. */
+async function everyPage<R extends Pick<PaginationResult<unknown>, "continueCursor" | "isDone">>(read: (paginationOpts: PaginationOptions) => Promise<R>): Promise<R[]> {
+  const pages: R[] = [];
+  let cursor: string | null = null;
+  for (;;) {
+    const page: R = await read({ cursor, numItems: ENTRIES_PER_PAGE });
+    pages.push(page);
+    if (page.isDone) return pages;
+    cursor = page.continueCursor;
+  }
 }
 
 /** Each pick's points in each series of a gameweek, by `pickKey`, scored by the table it ran under
@@ -104,29 +123,51 @@ export async function gameweekSeriesPoints(ctx: QueryCtx, season: Doc<"seasons">
 const squadGames = (squad: Squad, games: WeekGames): WeekGames =>
   new Map([...pickKeysOf(squad)].flatMap((key) => (games.has(key) ? [[key, games.get(key)!] as const] : [])));
 
-/** A finished series' line: `entry`'s points from it beside the average manager's. `you` is null with
- *  no entry, or one whose team doesn't score in the series' gameweek yet. */
-export const seriesLineOf = internalQuery({
-  args: { season: v.id("seasons"), series: v.id("series"), entry: v.optional(v.id("entries")) },
-  handler: async (ctx, { season, series: seriesId, entry }): Promise<SeriesLine> => {
+/** One page of a series' line: each scoring manager's points from the series on the page, and
+ *  `entry`'s when he is on it. */
+interface SeriesLinePage {
+  gameweek: number;
+  managers: SeriesPoints[];
+  you: number | null;
+  continueCursor: string;
+  isDone: boolean;
+}
+
+export const seriesLinePage = internalQuery({
+  args: { season: v.id("seasons"), series: v.id("series"), entry: v.optional(v.id("entries")), paginationOpts: paginationOptsValidator },
+  handler: async (ctx, { season, series: seriesId, entry, paginationOpts }): Promise<SeriesLinePage> => {
     const series = await ctx.db.get(seriesId);
     if (series === null) throw new Error(`No series ${seriesId}.`);
     const gameweek = await gameweekOfSeries(ctx, season, series);
-    const stored = await storedGameweek(ctx, season, gameweek);
+    const stored = await storedGameweek(ctx, season, gameweek, paginationOpts);
     const picks = stored.series.find((one) => one.id === seriesId)?.picks;
     if (picks === undefined) throw new Error(`Series ${seriesId} isn't in gameweek ${gameweek}'s series.`);
     const points = new Map([...picks].map(([key, one]) => [key, pickSeriesPoints(one, stored.rules).points]));
     // Every pick with a series in the gameweek played in it.
     const played = new Set(stored.games.keys());
-    const manager = ({ entry: row, week }: { entry: Doc<"entries">; week: ManagerWeek }) => ({
-      squad: week.squad,
+    const pointsOf = ({ entry: row, week }: { entry: Doc<"entries">; week: ManagerWeek }): SeriesPoints => ({
       firstGameweek: row.firstGameweek,
-      benchBoost: week.buff?.effect === "benchBoost",
-      played,
+      points: seriesYou({ squad: week.squad, firstGameweek: row.firstGameweek, benchBoost: week.buff?.effect === "benchBoost", played }, points, stored.state === "final"),
     });
-    const managers = [...stored.weeks.values()].map(manager);
     const mine = entry === undefined ? undefined : stored.weeks.get(entry);
-    return seriesLine(mine === undefined ? null : manager(mine), managers, gameweek, points, stored.state === "final");
+    return {
+      gameweek,
+      managers: [...stored.weeks.values()].map(pointsOf),
+      you: mine === undefined ? null : pointsOf(mine).points,
+      continueCursor: stored.continueCursor,
+      isDone: stored.isDone,
+    };
+  },
+});
+
+/** A finished series' line: `entry`'s points from it beside the average manager's. `you` is null with
+ *  no entry, or one whose team doesn't score in the series' gameweek yet. */
+export const seriesLineOf = internalAction({
+  args: { season: v.id("seasons"), series: v.id("series"), entry: v.optional(v.id("entries")) },
+  handler: async (ctx, args): Promise<SeriesLine> => {
+    const pages = await everyPage((paginationOpts): Promise<SeriesLinePage> => ctx.runQuery(internal.gameweeks.pointsStore.seriesLinePage, { ...args, paginationOpts }));
+    const you = pages.find((page) => page.you !== null)?.you ?? null;
+    return seriesLine(you, pages.flatMap((page) => page.managers), pages[0]!.gameweek);
   },
 });
 
@@ -137,12 +178,26 @@ interface PickWeek {
   points: number;
 }
 
-/** Points' week: the Average and the average Captain's over every manager whose team scores, and
- *  `entry`'s total and each pick's breakdown; `mine` is null with no entry or none scoring yet. */
-export const weekPointsOf = internalQuery({
-  args: { season: v.id("seasons"), gameweek: v.number(), entry: v.optional(v.id("entries")) },
-  handler: async (ctx, { season, gameweek, entry }) => {
-    const stored = await storedGameweek(ctx, season, gameweek);
+/** `entry`'s week on Points: his total and each pick's breakdown. */
+interface MyWeek {
+  total: number;
+  picks: PickWeek[];
+}
+
+/** One page of Points' week: each scoring manager's week on the page as the averages read it, and
+ *  `entry`'s when he is on it. */
+interface WeekPointsPage {
+  managers: AveragedWeek[];
+  mine: MyWeek | null;
+  captainMultiplier: number;
+  continueCursor: string;
+  isDone: boolean;
+}
+
+export const weekPointsPage = internalQuery({
+  args: { season: v.id("seasons"), gameweek: v.number(), entry: v.optional(v.id("entries")), paginationOpts: paginationOptsValidator },
+  handler: async (ctx, { season, gameweek, entry, paginationOpts }): Promise<WeekPointsPage> => {
+    const stored = await storedGameweek(ctx, season, gameweek, paginationOpts);
     const { weekPoints } = pickWeekPoints(stored.games, stored.rules);
     const scored = [...stored.weeks.values()].map(({ entry: row, week }) => ({
       entry: row._id,
@@ -150,12 +205,25 @@ export const weekPointsOf = internalQuery({
       total: scoreWeek(week, squadGames(week.squad, stored.games), stored.rules).total,
       captain: weekPoints.get(playerKey(week.armband.captain)) ?? 0,
     }));
-    const averages = weekAverages(scored, gameweek, stored.rules.captainMultiplier);
     const mine = entry === undefined ? undefined : stored.weeks.get(entry);
     return {
-      ...averages,
+      managers: scored.map(({ firstGameweek, total, captain }) => ({ firstGameweek, total, captain })),
       mine: mine === undefined ? null : { total: scored.find((one) => one.entry === entry)!.total, picks: pickWeeks(mine.week.squad, stored.series, weekPoints, stored.rules) },
+      captainMultiplier: stored.rules.captainMultiplier,
+      continueCursor: stored.continueCursor,
+      isDone: stored.isDone,
     };
+  },
+});
+
+/** Points' week: the Average and the average Captain's over every manager whose team scores, and
+ *  `entry`'s total and each pick's breakdown; `mine` is null with no entry or none scoring yet. */
+export const weekPointsOf = internalAction({
+  args: { season: v.id("seasons"), gameweek: v.number(), entry: v.optional(v.id("entries")) },
+  handler: async (ctx, args): Promise<{ average: number; captain: number; mine: MyWeek | null }> => {
+    const pages = await everyPage((paginationOpts): Promise<WeekPointsPage> => ctx.runQuery(internal.gameweeks.pointsStore.weekPointsPage, { ...args, paginationOpts }));
+    const averages = weekAverages(pages.flatMap((page) => page.managers), args.gameweek, pages[0]!.captainMultiplier);
+    return { ...averages, mine: pages.find((page) => page.mine !== null)?.mine ?? null };
   },
 });
 

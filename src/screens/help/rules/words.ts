@@ -127,7 +127,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
             list: [
               "Every player and coach has a price. Prices change once a week, at the deadline.",
               `Each change is ${formatWon(PRICE_STEP)}, up or down.`,
-              "If lots of people playing Flol buy a player, his price goes up; if lots sell, it goes down. This comes first.",
+              "If lots of people playing Flol buy a player, his price goes up. If lots sell, it goes down. This comes first.",
               "If not, scoring well lately pushes a price up, and scoring badly pulls it down.",
               "A player hardly anyone picks slowly gets cheaper. No price drops below a set minimum.",
               "When you sell a player, you get his full current price.",

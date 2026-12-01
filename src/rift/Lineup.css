@@ -5,6 +5,12 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--s-2);
 }
+/* The phone, until Card view has a phone picture: three cards a row, so none is narrower than its crest (#592). */
+@media (max-width: 600px) {
+  .lineup {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 .pcard {
   position: relative;
   display: flex;

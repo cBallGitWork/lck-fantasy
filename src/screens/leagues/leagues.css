@@ -14,8 +14,10 @@
 .leagues__panel {
   padding-bottom: 0;
 }
+/* On a narrow window the keys wrap under the tabs rather than widen the page (#592). */
 .leagues__bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: var(--s-2);
   min-height: calc(var(--m-row) + var(--s-2));
@@ -59,6 +61,7 @@
 /* Rename, in place on the band: the name as a box with its count, then Save and Back. */
 .leagues__rename {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s-2);
 }

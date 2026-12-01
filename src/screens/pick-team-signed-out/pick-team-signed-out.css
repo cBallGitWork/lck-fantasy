@@ -4,6 +4,7 @@
    with no box (plate.md, Never 1); the bank red below zero. */
 .pick-team-signed-out__figures {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--s-6);
   margin-top: var(--s-3);
 }

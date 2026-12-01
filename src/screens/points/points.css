@@ -211,4 +211,8 @@
   .points__card-table td:first-child {
     width: auto;
   }
+  /* The week's games scroll in the card, never the page (#592). */
+  .points__card {
+    overflow-x: auto;
+  }
 }

@@ -7,6 +7,7 @@ import type { Browser, Page } from "@playwright/test";
 import { createServer, type ViteDevServer } from "vite";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { DEV_STATES } from "../src/app/devStates";
+import { PATHS } from "../src/paths";
 import { measure } from "../src/theme";
 
 const require = createRequire(import.meta.url);
@@ -93,6 +94,46 @@ test("Pick Team at 200% zoom: one column, nothing over anything else, no sideway
     await page.close();
   }
 }, 120_000);
+
+/** Each wide page and what overflows it first: an element past the window's right whose parent isn't. */
+async function overflows(page: Page): Promise<string | null> {
+  return page.evaluate(() => {
+    if (document.documentElement.scrollWidth <= innerWidth) return null;
+    const past = (e: Element) => e.getBoundingClientRect().right > innerWidth;
+    const first = [...document.querySelectorAll("body *")].find((e) => past(e) && e.parentElement && !past(e.parentElement));
+    return `${document.documentElement.scrollWidth} wide, from ${first?.tagName.toLowerCase()}.${first?.getAttribute("class") ?? ""}`;
+  });
+}
+
+/** The routes with no approved picture, so no dev state: Privacy, Terms, Admin, and a page not found. */
+const UNDRAWN = [PATHS.privacy, PATHS.terms, PATHS.admin, "/no-such-page"].map((url) => ({ page: url, state: "route", url }));
+
+test("no page scrolls sideways: every route and approved state at 390, each page at 900 and 1024 (#592)", async () => {
+  const wide: string[] = [];
+  const every = [...DEV_STATES, ...UNDRAWN];
+  const pages = [...PAGES, ...UNDRAWN];
+  for (const [width, states] of [[390, every], [900, pages], [1024, pages]] as const) {
+    const page = await browser.newPage({ viewport: { width, height: 844 } });
+    for (const state of states) {
+      // The dev server now and then aborts a load mid-way (a reload while it re-bundles), leaving the page
+      // blank: one more load before a missing top bar counts against the route.
+      let drawn = false;
+      for (let tries = 0; tries < 2 && !drawn; tries++) {
+        await page.goto(base + state.url, { waitUntil: "load" });
+        drawn = await page.locator(".top-bar").waitFor({ timeout: 15_000 }).then(() => true, () => false);
+      }
+      if (!drawn) {
+        wide.push(`${state.page}/${state.state} at ${width}: no top bar`);
+        continue;
+      }
+      await page.evaluate(() => document.fonts.ready);
+      const over = await overflows(page);
+      if (over) wide.push(`${state.page}/${state.state} at ${width}: ${over}`);
+    }
+    await page.close();
+  }
+  expect(wide).toEqual([]);
+}, 480_000);
 
 test("every page's top bar fits 320 and 200% zoom", async () => {
   const wide: string[] = [];

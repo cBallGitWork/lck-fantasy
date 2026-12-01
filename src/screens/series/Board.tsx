@@ -55,7 +55,7 @@ export function Board({ home, away, children }: { home: Side; away: Side; childr
 export function Name({ person, coach = false, after }: { person: Person; coach?: boolean; after?: string }) {
   return (
     <>
-      <GoLink go={cardGo(person.id, coach)}>
+      <GoLink go={cardGo(person.id, coach)} className="hit-target">
         <b>{person.name}</b>
       </GoLink>
       <Cake name={person.name} />

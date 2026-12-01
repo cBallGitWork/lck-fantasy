@@ -20,7 +20,7 @@ const COLUMNS: Column<PriceMove>[] = [
     cell: (row) => (
       <>
         <TeamCode team={row.team} />{" "}
-        <GoLink go={cardOf(row)} className="price-changes__name hover-line">
+        <GoLink go={cardOf(row)} className="price-changes__name hover-line hit-target">
           {row.name}
           <Cake name={row.name} />
         </GoLink>

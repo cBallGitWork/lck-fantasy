@@ -273,7 +273,7 @@ describe("the list's words read on navy (plate, Colour)", () => {
   const rule = (source: string, selector: string) => source.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
 
   test("a row's name, in the list and List view, is --text, never a key's default dark", () => {
-    expect(html(<TransfersPage {...TRANSFERS_PICTURE} />)).toMatch(/class="transfers__who"><button[^>]*class="key-bare"/);
+    expect(html(<TransfersPage {...TRANSFERS_PICTURE} />)).toMatch(/class="transfers__who"><button[^>]*class="key-bare hit-target"/);
     expect(rule(css("../../theme/base.css"), ".key-bare")).toContain("color: var(--text);");
   });
 

@@ -55,7 +55,7 @@ export function PlayerList({
           <button
             key={tab.value}
             type="button"
-            className={cx("transfers__tab", filters.role === tab.value && "transfers__tab--on")}
+            className={cx("transfers__tab hit-target", filters.role === tab.value && "transfers__tab--on")}
             aria-pressed={filters.role === tab.value}
             onClick={() => onFilters({ ...filters, role: tab.value })}
           >
@@ -109,7 +109,7 @@ export function PlayerList({
                 {rows.map((p) => (
                   <tr key={p.id} className={cx(shown === p.id && "transfers__row--shown")}>
                     <td className="transfers__who">
-                      <button type="button" className="key-bare" aria-pressed={shown === p.id} onClick={() => onShow(p)}>
+                      <button type="button" className="key-bare hit-target" aria-pressed={shown === p.id} onClick={() => onShow(p)}>
                         <b>{p.name}</b>
                         <Cake name={p.name} />
                       </button>

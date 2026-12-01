@@ -211,7 +211,7 @@ function Lead({ row }: { row: Ranked }) {
     <span className="stats__lead">
       <span className="stats__rank num">{row.rank}</span>
       {row.role !== "coach" && <RoleIcon role={row.role} className="stats__lead-icon" />}
-      <GoLink go={cardGo(row.id, row.role === "coach")} className="stats__name hover-line">
+      <GoLink go={cardGo(row.id, row.role === "coach")} className="stats__name hover-line hit-target">
         {row.name}
         <Cake name={row.name} />
       </GoLink>

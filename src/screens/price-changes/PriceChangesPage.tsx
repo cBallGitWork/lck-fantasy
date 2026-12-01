@@ -1,5 +1,5 @@
 import { SIGNED_IN } from "../../fixtures/week3";
-import { type Column, cx, Empty, money, GoLink, LinkGo, MeDot, MoveMark, PageFrame, PageHead, pct, Table, TeamCode, Time, WeekStep } from "../../parts";
+import { Cake, type Column, cx, Empty, GoLink, LinkGo, MeDot, money, MoveMark, PageFrame, PageHead, pct, Table, TeamCode, Time, WeekStep } from "../../parts";
 import { cardGo, type Go } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { PriceMove, PriceWeek } from "./fixtures";
@@ -22,6 +22,7 @@ const COLUMNS: Column<PriceMove>[] = [
         <TeamCode team={row.team} />{" "}
         <GoLink go={cardOf(row)} className="price-changes__name hover-line">
           {row.name}
+          <Cake name={row.name} />
         </GoLink>
         {row.mine && <MeDot />}
         <small className="price-changes__meta quiet">{ROLE_NAME[row.role]}</small>

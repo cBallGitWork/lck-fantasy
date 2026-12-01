@@ -36,6 +36,8 @@ export interface PickState {
   landed?: string;
   /** The last thing done was a save, so the panel says Saved until the draft next changes. */
   justSaved?: boolean;
+  /** The buff whose Play was pressed: its sheet asks before it plays, and nothing changes until it does (Craig, 30 Nov 2026). */
+  asking?: PickBuff;
 }
 
 export type PickAction =
@@ -44,6 +46,8 @@ export type PickAction =
   | { type: "view"; view: PickView }
   | { type: "makeCaptain"; id: string }
   | { type: "makeSecondCaptain"; id: string }
+  | { type: "askBuff"; buff: PickBuff }
+  | { type: "keepBuffs" }
   | { type: "playBuff"; buff: PickBuff }
   | { type: "cancelBuff" }
   | { type: "reset" }
@@ -199,11 +203,16 @@ function editReducer(roleOf: (id: string) => PersonRole, priceOf: (id: string) =
       case "makeSecondCaptain":
         if (draft.buff !== DOUBLE_CAPTAIN || !secondCandidates(draft).includes(action.id)) return state;
         return withDraft(state, { ...draft, secondCaptain: action.id });
+      case "askBuff":
+        return draft.buff ? state : { ...state, asking: action.buff };
+      case "keepBuffs":
+        return { ...state, asking: undefined };
       case "playBuff": {
         if (draft.buff) return state;
-        if (action.buff !== DOUBLE_CAPTAIN) return withDraft(state, { ...draft, buff: action.buff });
+        const asked = { ...state, asking: undefined };
+        if (action.buff !== DOUBLE_CAPTAIN) return withDraft(asked, { ...draft, buff: action.buff });
         const landed = landingOf(draft, priceOf);
-        return { ...state, draft: { ...draft, buff: action.buff, ...(landed !== undefined && { secondCaptain: landed }) }, landed };
+        return { ...asked, draft: { ...draft, buff: action.buff, ...(landed !== undefined && { secondCaptain: landed }) }, landed };
       }
       case "cancelBuff":
         // The second C goes; the first Captain keeps his (spec/04).

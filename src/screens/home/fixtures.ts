@@ -10,6 +10,7 @@ import { opponent, seriesById, seriesOf } from "../../fixtures/series";
 import { DEFAULT_STREAM, STREAMS } from "../../fixtures/streams";
 import {
   BEST_OF,
+  COACH_DIFF_MULTIPLIER,
   countdown,
   LIVE_SERIES_ID,
   MANAGER,
@@ -37,6 +38,7 @@ import { flexPlays, isBench, type RoleKey } from "../../rift";
 import { PICK_TEAM_DATA } from "../pick-team/fixtures";
 import { starAndFlop, type WeekPlayer } from "./starFlop";
 import type { Doubt, HomeData, HomeFollowing, HomeIdleData, HomeLiveData, HomeShared, InSeries, ManagersWeek, Named, PlayedBuff, WeekPick } from "./types";
+import { MS_PER_WEEK } from "../../../shared/time";
 
 /** The pictures' zone: London, UTC in January to March. */
 const ZONE = "Europe/London";
@@ -52,12 +54,10 @@ const matchup = (s: Series) => `${s.home} v ${s.away}`;
 /** The idle pictures' own moment, by design not Points' or Pick Team's: Tuesday evening, 9h 45m before Week 4's deadline. */
 const IDLE_AT = "2027-01-19T22:00:00Z";
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-
 /** The three deadlines after Week 4's, a week apart, made up: the season's data holds Weeks 1 to 4. */
 const NEXT_DEADLINES = [5, 6, 7].map((week) => ({
   week,
-  local: momentIn(Date.parse(WEEK4_DEADLINE.at) + (week - 4) * WEEK_MS, ZONE, { date: true }),
+  local: momentIn(Date.parse(WEEK4_DEADLINE.at) + (week - 4) * MS_PER_WEEK, ZONE, { date: true }),
 }));
 
 /** Each Week 4 starter who may not play: the admin's flag on him, as Pick Team shows it. Never the bench. */
@@ -67,14 +67,16 @@ const DOUBTS: Doubt[] = PICK_TEAM_SQUAD.flatMap((p) => {
   return [{ name: p.name, team: p.team, role: p.role, flag: news.flag, note: news.note }];
 });
 
-/** A buff by name, its effect from Pick Team's buffs. */
+/** A buff by name, its effect and line from Pick Team's buffs. */
 function buffOf(name: BuffName): PlayedBuff {
-  const effect: BuffEffect | undefined = PICK_TEAM_DATA.buffs.find((b) => b.name === name)?.here;
-  if (!effect) throw new Error(`Pick Team has no ${name}`);
-  return { effect, name };
+  const buff = PICK_TEAM_DATA.buffs.find((b) => b.name === name);
+  const effect: BuffEffect | undefined = buff?.here;
+  if (!buff || !effect) throw new Error(`Pick Team has no ${name}`);
+  return { effect, name, does: buff.does };
 }
 
 const BENCH_BOOST: BuffName = "Bench Boost";
+const COACH_DIFF: BuffName = "Coach Diff";
 
 /** A followed manager's Week 3 series, as the Following panel lists it. */
 function followed(who: keyof typeof FOLLOWED_WEEK3) {
@@ -182,6 +184,13 @@ export const HOME_IDLE: HomeIdleData = {
 
 /** Bench Boost played for Week 4, before the deadline (1440-boost.png). */
 export const HOME_BOOST: HomeIdleData = { ...HOME_IDLE, deadline: deadline(IDLE_AT, buffOf(BENCH_BOOST)) };
+
+/** Coach Diff played for Week 4: the coach's card carries his multiplier. */
+export const HOME_COACH_DIFF: HomeIdleData = {
+  ...HOME_IDLE,
+  deadline: deadline(IDLE_AT, buffOf(COACH_DIFF)),
+  lineup: HOME_IDLE.lineup.map((p) => (p.slot === "coach" ? { ...p, times: COACH_DIFF_MULTIPLIER } : p)),
+};
 
 /** Bench Boost on in the live week (1440-boost-live.png): its tag by the total, the bench's points in it. */
 export const HOME_BOOST_LIVE: HomeLiveData = { ...HOME_LIVE, week: { ...HOME_LIVE.week, points: HOME_LIVE.week.points + BENCH_WEEK3, buff: BENCH_BOOST } };

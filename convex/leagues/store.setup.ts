@@ -1,17 +1,15 @@
 // The leagues store's test world: an LCK season, two teams, managers entered into their leagues.
 // Multi-dotted, as test.setup.ts, so Convex never deploys it.
 import { convexTest } from "convex-test";
-import { ConvexError } from "convex/values";
-import { expect } from "vitest";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
-import type { LeagueRefusal } from "./store";
+import { lckOeId } from "../world/teams.fixture";
+import { MS_PER_HOUR } from "../../shared/time";
 
 export const store = internal.leagues.store;
-export const HOUR = 60 * 60 * 1000;
 
 /** The test world, typed by the schema, so a run reads its tables and indexes. */
 export type T = Awaited<ReturnType<typeof world>>["t"];
@@ -20,8 +18,8 @@ export type T = Awaited<ReturnType<typeof world>>["t"];
 export async function world() {
   const t = convexTest(schema, modules);
   const [t1, gen] = await t.run(async (ctx) => [
-    await ctx.db.insert("teams", { name: "T1", oeId: "oe-t1" }),
-    await ctx.db.insert("teams", { name: "Gen.G", oeId: "oe-gen" }),
+    await ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }),
+    await ctx.db.insert("teams", { name: "Gen.G", oeId: lckOeId("GEN") }),
   ]);
   const lck = await t.mutation(internal.world.season.loadSeason, {});
   await passDeadlines(t, 0);
@@ -33,7 +31,7 @@ export async function world() {
 export async function passDeadlines(t: T, last: number): Promise<void> {
   await t.run(async (ctx) => {
     for (const gameweek of await ctx.db.query("gameweeks").collect()) {
-      await ctx.db.patch(gameweek._id, { deadline: Date.now() + (gameweek.number - last - 0.5) * HOUR });
+      await ctx.db.patch(gameweek._id, { deadline: Date.now() + (gameweek.number - last - 0.5) * MS_PER_HOUR });
     }
   });
 }
@@ -86,7 +84,7 @@ export const passFirstDeadline = (t: T, entry: Id<"entries">) =>
   t.run(async (ctx) => {
     const { season, firstGameweek } = (await ctx.db.get(entry))!;
     const gameweek = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", firstGameweek)).unique())!;
-    await ctx.db.patch(gameweek._id, { deadline: Date.now() - HOUR });
+    await ctx.db.patch(gameweek._id, { deadline: Date.now() - MS_PER_HOUR });
   });
 
 export const kinds = async (t: T, entry: Id<"entries">) =>
@@ -101,10 +99,3 @@ export const setLeagueCaps = (t: T, season: Id<"seasons">, privateLeagueCap: num
     const { settings } = (await ctx.db.get(season))!;
     await ctx.db.patch(season, { settings: { ...settings, privateLeagueCap, privateLeagueSize } });
   });
-
-/** The refusal a call throws, as the page gets it. */
-export async function refusal(call: Promise<unknown>) {
-  const error = await call.then(() => null, (e: unknown) => e);
-  expect(error).toBeInstanceOf(ConvexError);
-  return (error as ConvexError<LeagueRefusal>).data;
-}

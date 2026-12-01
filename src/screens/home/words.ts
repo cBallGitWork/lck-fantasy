@@ -5,6 +5,8 @@ import { DOT, HEADS, weekName } from "../../parts";
 import type { FactKind } from "./types";
 
 export const WORDS = {
+  /** The one line under the head saying what Flol is, from Help's intro (spec/12, Home). Home alone. */
+  what: "Flol is a free fantasy game for the LCK. Pick real players and score from their games.",
   live: "Live",
   streams: "Streams",
   more: "More ▾",
@@ -29,7 +31,7 @@ export const WORDS = {
   leagues: "Leagues",
   allLeagues: "All leagues",
   /** The sponsor's badge by Overall's tier, its slot until its name is approved. */
-  badge: "Badge",
+  badge: "Sponsor",
   /** A stream's picker, for a screen reader. */
   stream: "Stream",
 } as const;

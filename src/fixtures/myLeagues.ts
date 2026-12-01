@@ -1,9 +1,9 @@
 // Baron Steal FC's leagues, as Home, Points and Leagues share them: rank, places moved and size,
 // and his season at Points' moment. Every number is an example.
 
-import { SPEC_TIER_CUTOFFS } from "../../convex/leagues/leagues.fixture";
 import { overallTier } from "../../convex/leagues/tiers";
 import { sum } from "../parts";
+import { TIER_CUTOFFS } from "../../shared/region";
 import { MY_EARLIER_WEEKS, MY_WEEK3 } from "./squads";
 
 /** His season total at Points' moment: Weeks 1 and 2, and Week 3 so far. */
@@ -12,8 +12,8 @@ export const MY_SEASON_TOTAL = sum(MY_EARLIER_WEEKS) + MY_WEEK3.liveTotal;
 /** The managers on Overall, a made-up field big enough that his rank is the picture's Emerald I. */
 const OVERALL_SIZE = 712_480;
 
-/** A rank on this Overall as its tier, from the tier function and the spec's cut-offs (spec/08). */
-export const overallTierOf = (rank: number) => overallTier(rank, OVERALL_SIZE, SPEC_TIER_CUTOFFS);
+/** A rank on this Overall as its tier, from the tier function and the season's cut-offs (spec/08). */
+export const overallTierOf = (rank: number) => overallTier(rank, OVERALL_SIZE, TIER_CUTOFFS);
 
 const MY_RANK = 48_211;
 

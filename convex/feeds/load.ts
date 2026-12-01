@@ -8,7 +8,7 @@ import { rawRow } from "../schema";
 import { groupSeries, pairKey } from "../world/series";
 import { playerGameStats, seriesSettledStats } from "../stats/gameStats";
 import { v5Extras } from "./leaguepedia";
-import { oeGame, oeGames, oeSeriesGame, type OeGame, type OeTeamGame } from "./oraclesElixir";
+import { oeGame, oeGames, oeSeriesGame, sides, type OeGame, type OeTeamGame } from "./oraclesElixir";
 
 /** Oracle's Elixir's rows for one league (the file's `league`, such as "LCK"). Returns the games
  *  stored and those out of sequence, which wait unplaced for an admin. */
@@ -38,8 +38,9 @@ export const loadLeaguepedia = internalMutation({
 
 async function storeGame(ctx: MutationCtx, game: OeGame): Promise<string> {
   oeSeriesGame(game); // throws on a game with no single winner
-  const blue = await teamLine(ctx, side(game, "blue"));
-  const red = await teamLine(ctx, side(game, "red"));
+  const [blueSide, redSide] = sides(game);
+  const blue = await teamLine(ctx, blueSide);
+  const red = await teamLine(ctx, redSide);
   const fields = {
     oeId: game.gameId,
     pair: pairKey([blue.team, red.team]),
@@ -61,9 +62,9 @@ async function storeGame(ctx: MutationCtx, game: OeGame): Promise<string> {
       for (const row of old) await ctx.db.delete(row._id);
     }
   }
-  const teams = new Map([[side(game, "blue").teamId, blue.team], [side(game, "red").teamId, red.team]]);
+  const teams = new Map([[blueSide.teamId, blue.team], [redSide.teamId, red.team]]);
   for (const p of game.players) {
-    const player = await upsert(ctx, "players", p.playerId, { handle: p.playerName, oeId: p.playerId });
+    const player = await playerRow(ctx, p.playerId, p.playerName);
     await ctx.db.insert("gameLineups", { game: gameId, player, team: teams.get(p.teamId)!, role: p.role, champion: p.champion });
     await ctx.db.insert("gameStats", {
       game: gameId,
@@ -72,8 +73,8 @@ async function storeGame(ctx: MutationCtx, game: OeGame): Promise<string> {
       kills: p.kills,
       deaths: p.deaths,
       assists: p.assists,
-      goldDiffAt15: p.goldDiffAt15,
-      firstBloodKill: p.firstBloodKill,
+      goldLeadAt: p.goldLeadAt,
+      firstBlood: p.firstBlood,
       biggestMultikill: p.biggestMultikill,
       raw: p.raw,
     });
@@ -82,29 +83,27 @@ async function storeGame(ctx: MutationCtx, game: OeGame): Promise<string> {
   return fields.pair;
 }
 
-function side(game: OeGame, name: OeTeamGame["side"]): OeTeamGame {
-  const team = game.teams.find((t) => t.side === name);
-  if (team === undefined) throw new Error(`Game ${game.gameId} has no ${name} side.`);
-  return team;
-}
-
 async function teamLine(ctx: MutationCtx, team: OeTeamGame) {
-  const id = await upsert(ctx, "teams", team.teamId, { name: team.teamName, oeId: team.teamId });
+  const id = await upsertTeam(ctx, team.teamId, team.teamName);
   const { won, firstTower, drakes, barons, elders, raw } = team;
   return { team: id, won, firstTower, drakes, barons, elders, raw };
 }
 
-/** A team or player by the feed's id, its name kept up to date. */
-async function upsert<T extends "teams" | "players">(
-  ctx: MutationCtx,
-  table: T,
-  oeId: string,
-  fields: Omit<Doc<T>, "_id" | "_creationTime">,
-): Promise<Id<T>> {
-  const existing = await ctx.db.query(table).withIndex("by_oeId", (q) => q.eq("oeId", oeId as never)).unique();
-  if (existing === null) return await ctx.db.insert(table, fields as never);
-  await ctx.db.patch(existing._id, fields as never);
+const byOeId = <T extends "teams" | "players">(ctx: QueryCtx, table: T, oeId: string) =>
+  ctx.db.query(table).withIndex("by_oeId", (q) => q.eq("oeId", oeId as never)).unique();
+
+/** A team by the feed's id, its name kept up to date. */
+async function upsertTeam(ctx: MutationCtx, oeId: string, name: string): Promise<Id<"teams">> {
+  const existing = await byOeId(ctx, "teams", oeId);
+  if (existing === null) return await ctx.db.insert("teams", { name, oeId });
+  await ctx.db.patch(existing._id, { name });
   return existing._id;
+}
+
+/** A player by the feed's id. He keeps the handle he was first stored under, which his picks and
+ *  prices name him by, so a rename in the feed leaves his old games and new his owners' (#577). */
+async function playerRow(ctx: MutationCtx, oeId: string, handle: string): Promise<Id<"players">> {
+  return (await byOeId(ctx, "players", oeId))?._id ?? (await ctx.db.insert("players", { handle, oeId }));
 }
 
 export function gameByOeId(ctx: QueryCtx, oeId: string) {

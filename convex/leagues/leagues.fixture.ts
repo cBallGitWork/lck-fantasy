@@ -1,5 +1,6 @@
-// Test fixtures for the leagues: spec/08's starting tier cut-offs as they stand (14 Nov 2026).
-// The live values are the competition's data, never these.
+// Test fixtures for the leagues: spec/08's starting tier cut-offs as they stand (14 Nov 2026), for
+// tests only. The live values are the season's settings (`tierCutoffs` in data/lck/season-2027.json);
+// tierPicksStore.test.ts checks the stored season's equal these.
 import type { Division, TierCutoff, TierName } from "./tiers";
 
 const divisions = (tier: TierName, tops: [number, number, number, number]): TierCutoff[] =>

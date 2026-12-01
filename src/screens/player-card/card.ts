@@ -139,8 +139,8 @@ export interface PlayerCardData {
   formPlace: number;
   ownedPct: number;
   ownedPlace: number;
-  transfersIn: number;
-  transfersOut: number;
+  /** The gameweek's transfers in and out, once the game is live; none before (spec/12-pages.md:301-302). */
+  transfers?: { in: number; out: number };
   /** The last 3 series, then the next 3. */
   past: PastSeries[];
   next: NextSeries[];
@@ -153,6 +153,12 @@ export interface PlayerCardData {
 
 /** Your Captain's C, as Pick Team holds it. */
 export type CardMark = Mark | undefined;
+
+/** The one transfer key, on a card opened from any page but Pick Team and Points: Sell for one of your nine, Buy for anyone else. */
+export interface CardTransfer {
+  mine: boolean;
+  onTransfer: () => void;
+}
 
 /** The Pick Team keys, shown when the card opens from Pick Team; from Points there are none. */
 export interface CardActions {

@@ -19,7 +19,7 @@ export function CoachCard({
   onTransferOut,
 }: {
   data: CoachCardData;
-  from: CoachFrom;
+  from?: CoachFrom;
   tab: CoachTab;
   onTab: (tab: CoachTab) => void;
   onTransferOut?: () => void;
@@ -58,7 +58,7 @@ export function CoachCard({
         </Figure>
         <Figure figure={oneDecimal(meta.form)}>{formPlace(ordinal(meta.formRank))}</Figure>
         <Figure figure={pct(meta.ownedPct)}>{ownedPlace(ordinal(meta.ownedRank))}</Figure>
-        <span className="quiet">{transfersThisWeek(inOut(meta.transfersIn, meta.transfersOut))}</span>
+        {meta.transfers && <span className="quiet">{transfersThisWeek(inOut(meta.transfers.in, meta.transfers.out))}</span>}
       </div>
       <div className="coach-card__body">
         <div className="coach-card__left">

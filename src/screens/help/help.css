@@ -79,6 +79,10 @@
 .help__facts td:nth-child(2) {
   font-weight: var(--w-semi);
 }
+/* A fact's note: grey at the table's own size, never 12 (approved/help/1440.png). */
+.help__note {
+  color: var(--mid);
+}
 .help__pager {
   display: flex;
   margin-top: var(--s-7);

@@ -11,14 +11,14 @@ import { PLAYERS, RULES } from "../src/screens/pick-team-signed-out/fixtures";
 import { keepGuestSquad, readGuestSquad } from "../src/screens/pick-team-signed-out/guestSquad";
 import { add, autoFilled, EMPTY_SQUAD, saveBlock } from "../src/screens/pick-team-signed-out/pick";
 import { keptStorage } from "../src/testing/storage";
+import { MS_PER_DAY } from "../shared/time";
 
-const DAY = 24 * 60 * 60 * 1000;
 const LCK = { competition: "LCK", year: 2027 };
 
 /** data/lck's 2027 season, its next deadline a day off. */
 const season: SeasonFile = {
   ...LCK_2027,
-  gameweeks: [{ number: 1, split: 1, deadline: new Date(Date.now() + DAY).toISOString(), state: "toCome" }],
+  gameweeks: [{ number: 1, split: 1, deadline: new Date(Date.now() + MS_PER_DAY).toISOString(), state: "toCome" }],
 };
 
 test("pick as a guest, Auto-fill, come back, Save team: the squad becomes the entry", async () => {

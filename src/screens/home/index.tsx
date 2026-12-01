@@ -6,6 +6,7 @@ import { FOLLOWING } from "../following/fixtures";
 import { useCheerPicker, type Picking } from "../following/useCheerPicker";
 import { HOME_LIVE, HOME_STATES } from "./fixtures";
 import { HomePage } from "./Home";
+import { keepStream, keptStream } from "./stream";
 import type { HomeData } from "./types";
 
 /**
@@ -41,7 +42,10 @@ export function Home({
   );
 }
 
-/** The route: made-up data until the backend's query feeds it (issue #80). `?state=idle`, `boost` or `boost-live` opens the pictures' other states, in dev. */
+/** The route: made-up data until the backend's query feeds it (issue #80), with the manager's kept
+ *  stream pick. `?state=idle`, `boost` or `boost-live` opens the pictures' other states, in dev. */
 export function HomeScreen() {
-  return <Home data={useDevState(HOME_STATES) ?? HOME_LIVE} />;
+  const data = useDevState(HOME_STATES) ?? HOME_LIVE;
+  const withPick = data.state === "live" ? { ...data, pickedStream: keptStream(data.streams) } : data;
+  return <Home data={withPick} onPickStream={keepStream} />;
 }

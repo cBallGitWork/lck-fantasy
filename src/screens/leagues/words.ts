@@ -21,6 +21,8 @@ export const WORDS = {
   copyCode: "Copy code",
   /** A copy key, for a moment once the clipboard holds it. */
   copied: "Copied",
+  /** Beside a copy key whose clipboard refused. */
+  copyFailed: "Couldn't copy",
   admin: "Admin ▾",
   rename: "Rename",
   removeManager: "Remove a manager",
@@ -33,14 +35,14 @@ export const WORDS = {
   remove: "Remove",
   done: "Done",
   /** The Remove sheet's line (spec/08). */
-  cantRejoin: "They can’t rejoin.",
+  cantRejoin: "They can't rejoin.",
   /** The tabs, for a reader. */
   table: "Table",
   /** Overall's groups, for a reader. */
   group: "Overall group",
   noTable: "No table yet",
   /** A table that didn't load. */
-  tableFailed: "Table didn’t load",
+  tableFailed: "Table didn't load",
   checkConnection: "Check your connection.",
   /** A table on its way, for a reader. */
   tableLoading: "Table loading",
@@ -55,11 +57,11 @@ export const WORDS = {
   total: HEADS.total,
   /** Overall's panel of Captains and buffs by tier (spec/08). */
   captainsAndBuffs: "Captains and buffs",
-  topCaptain: "Top Captain",
+  topCaptain: "Most captained",
   share: "Share",
   topBuff: "Top buff",
   name: "Name",
-  scoringStarts: "Scoring starts",
+  scoringStarts: "Counts from",
   createKey: "Create",
   /** Why Create is off. */
   noName: "No name",
@@ -70,20 +72,19 @@ export const WORDS = {
   openLeague: "Open league",
   /** The Join sheet's error: the code finds no league, or one the manager was removed from (spec/08). */
   noSuchCode: "No league with that code",
+  /** An address naming no league of yours: `/leagues/nobody`. */
+  noSuchLeague: "No such league",
   deleteKey: "Delete league",
 } as const;
 
 /** `2027 · Split 1`: Overall's season, and the split on a split's tab. */
 export const seasonSplit = (season: string, split: string) => season + DOT + split;
 
-/** `Overall · Emerald I`: Overall in the list, with your tier (spec/08). */
-export const withTier = (league: string, tier: string) => league + DOT + tier;
-
 /** `of 212,480`: a general league's size under your rank. */
 export const ofSize = (size: string) => `of ${size}`;
 
-/** `Scoring from Week 3`: a private league's first week. */
-export const scoringFrom = (week: number) => `Scoring from ${weekName(week)}`;
+/** `Counts from Week 3`: a private league's first week. */
+export const scoringFrom = (week: number) => `${WORDS.scoringStarts} ${weekName(week)}`;
 
 /** `Week 15 starts Wed 11 Aug`: when a table with none yet starts. */
 export const weekStartsOn = (week: number, starts: string) => `${weekName(week)} starts ${starts}`;

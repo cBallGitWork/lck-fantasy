@@ -3,6 +3,7 @@
 // Both emails are off, as spec/12 sets them by default.
 
 import { MANAGER, WEEK4_DEADLINE } from "../../fixtures/week3";
+import { SEASON_DATA } from "../../../shared/region";
 import { BROWSER, type Account, type DeleteRow, type SettingsValues } from "./settings";
 import { followCounts, leagueList, passesTo, ranksIn, weeksPoints, WORDS } from "./words";
 
@@ -40,6 +41,9 @@ export { COUNTRIES } from "../../fixtures/managers";
 
 /** Whether the first deadline has passed, so favourite team and country are locked. */
 export const LOCKED = true;
+
+/** The season's cap on the team name and banner, as sign-up reads it: data/lck's season settings. */
+export const NAME_MAX = SEASON_DATA.settings.teamNameMaxLength;
 
 /** What the Delete sheet lists for Baron Steal FC. */
 export const DELETE_ROWS: DeleteRow[] = [

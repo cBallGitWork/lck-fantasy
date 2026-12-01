@@ -40,7 +40,7 @@ function madeUpSeries(pick: Pick, random: () => number): PickSeries {
         kills: upTo(random, 9),
         deaths: upTo(random, 7),
         assists: upTo(random, 16),
-        goldDiffAt15: random() < 0.1 ? null : upTo(random, 3000) - 1500,
+        goldLeadAt: random() < 0.1 ? null : upTo(random, 3000) - 1500,
         soloKills: upTo(random, 2),
         firstBlood: random() < 0.1,
         biggestMultikill: [0, 0, 0, 2, 3, 4, 5][upTo(random, 6)]!,

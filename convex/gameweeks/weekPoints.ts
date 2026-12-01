@@ -6,7 +6,7 @@ import { coachSeriesPoints, playerSeriesPoints, type SeriesRules } from "../scor
 import { buffLineup, type PlayedBuff } from "../squads/buffs";
 import { lineupPoints, type Armband } from "../squads/carry";
 import { pickKey, playerKey, type Squad } from "../squads/squad";
-import { sum } from "../../src/parts/util/sum";
+import { sum } from "../../shared/sum";
 import type { Doc } from "../_generated/dataModel";
 
 /** One series a pick played in the gameweek: a player's games, or the coach's team's and whether it

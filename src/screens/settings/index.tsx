@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { browserZone, SAVED_NEWS, useAnnounce, useDevState } from "../../parts";
 import { DeleteSheet } from "./DeleteSheet";
-import { ACCOUNT, BROWSER_ZONE, COUNTRIES, DEADLINE_AT, DELETE_ROWS, DRAFT, LOCKED, REMINDER_HOURS, SAVED, ZONES } from "./fixtures";
-import { canSave, type Account, type DeleteRow, type SettingsTab, type SettingsValues } from "./settings";
+import { ACCOUNT, BROWSER_ZONE, COUNTRIES, DEADLINE_AT, DELETE_ROWS, DRAFT, LOCKED, NAME_MAX, REMINDER_HOURS, SAVED, ZONES } from "./fixtures";
+import { canSave, keepTheme, keptTheme, type Account, type DeleteRow, type SettingsTab, type SettingsValues } from "./settings";
 import { SettingsPage } from "./SettingsPage";
 
 const DATA_FILE = "flol-data.json";
+
+/** What is saved, the theme as this browser keeps it. */
+const savedHere = (): SettingsValues => ({ ...SAVED, theme: keptTheme() });
 
 /** Until the backend (#42) feeds an action, using it warns rather than doing nothing. */
 const notConnected = (action: string) => () => console.warn(`Settings: ${action} is not connected to the backend yet (#42)`);
@@ -38,10 +41,11 @@ export function SettingsScreen() {
 
 /** Settings (docs/design/approved/settings/), holding the draft (the saved settings, unless given) until Save; the backend saves, signs out and deletes for real. */
 export function Settings({
-  saved: savedAtStart = SAVED,
+  saved: savedAtStart = savedHere(),
   draft: draftAtStart = savedAtStart,
   account = ACCOUNT,
   locked = LOCKED,
+  nameMax = NAME_MAX,
   deadlineAt = DEADLINE_AT,
   reminderHours = REMINDER_HOURS,
   browserZone: zone = browserZone() || BROWSER_ZONE,
@@ -58,6 +62,7 @@ export function Settings({
   draft?: SettingsValues;
   account?: Account;
   locked?: boolean;
+  nameMax?: number;
   deadlineAt?: string;
   reminderHours?: number;
   browserZone?: string;
@@ -89,11 +94,13 @@ export function Settings({
         onSave={() => {
           if (!canSave(saved, draft)) return;
           setSaved(draft);
+          keepTheme(draft.theme);
           onSave(draft);
           announce(SAVED_NEWS);
         }}
         account={account}
         locked={locked}
+        nameMax={nameMax}
         deadlineAt={deadlineAt}
         reminderHours={reminderHours}
         browserZone={zone}

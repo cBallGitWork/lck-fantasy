@@ -1,10 +1,9 @@
 // A season's settings and its stages' (docs/data-model.md): every value Craig may tune, as data.
 import { v } from "convex/values";
+import { TIER_NAMES } from "../leagues/tiers";
 import { BUFF_EFFECTS } from "../squads/buffs";
 import { PLAYER_ROLES, STARTER_SLOTS } from "../squads/squad";
-
-export const literals = <T extends string>(values: readonly [T, T, ...T[]]) =>
-  v.union(...values.map((value) => v.literal(value)));
+import { literals } from "../helpers";
 
 /** A number for each of `keys`: slot sizes, role minimums. */
 const countPer = <K extends string>(keys: readonly K[]) =>
@@ -20,7 +19,7 @@ const playerTable = v.object({
   kills: rolePerLine,
   assists: perLine,
   deaths: rolePerLine,
-  goldLeadAt15: v.object({ ...on, points: v.number(), atMinutes: v.number() }),
+  goldLeadAt: v.object({ ...on, points: v.number(), atMinutes: v.number() }),
   soloKill: flatLine,
   firstBlood: flatLine,
   deathless: flatLine,
@@ -65,12 +64,24 @@ export const seasonSettings = v.object({
   /** convex/leagues/membership.ts's LeagueSettings (spec/08, Private leagues). Required, as `live` is. */
   privateLeagueCap: v.number(),
   privateLeagueSize: v.union(v.number(), v.null()),
+  /** How many managers one can follow, requests waiting included (spec/14, Following). Required,
+   *  as `live` is. */
+  followCap: v.number(),
   /** False while it runs as a closed test: only an account with a personal invite signs up (spec/10,
    *  The road to launch). Missing, as on a season stored before it, is open. */
   signUpOpen: v.optional(v.boolean()),
   /** Whether Overall splits into Legend and Rise in the season's second split: the LCK's does, the
    *  LEC's doesn't (spec/08; spec/16). Missing, as on a season stored before it, splits. */
   overallSplits: v.optional(v.boolean()),
+  /** convex/leagues/tiers.ts's TierCutoff lines, best first: Overall's tier cut-offs (spec/08,
+   *  Overall tiers). Required, as `live` is. */
+  tierCutoffs: v.array(
+    v.object({
+      tier: literals(TIER_NAMES),
+      division: v.union(v.literal(1), v.literal(2), v.literal(3), v.literal(4), v.null()),
+      topPercent: v.number(),
+    }),
+  ),
   /** Live points (spec/11, Live): how often each live game's feed is read, and how long with no new
    *  reading counts as down. Required, unlike `signUpOpen`: no deployment has stored a season yet,
    *  and loading data/lck rewrites settings. */

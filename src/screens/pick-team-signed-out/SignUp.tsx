@@ -3,7 +3,8 @@
 import { TEAMS, type TeamCode } from "../../fixtures/week3";
 import { Field, GoLink, MainAction, Modal, OutlinedKey, plainOptions, ProviderMark, Select, SheetKeys, Time } from "../../parts";
 import { PATHS } from "../../paths";
-import { continueWith, stepOf, WORDS } from "./words";
+import { capName, isBlankName, nameLength } from "../../../shared/names";
+import { continueWith, keptLead, stepOf, WORDS } from "./words";
 
 const PROVIDERS = ["Google", "Discord"] as const;
 export type Provider = (typeof PROVIDERS)[number];
@@ -18,23 +19,20 @@ export interface SignUpAnswers {
 
 const TEAM_OPTIONS = (Object.keys(TEAMS) as TeamCode[]).map((code) => ({ value: code, label: TEAMS[code] }));
 
-/** Text cut to the name cap, hangul syllables one each. */
-export const capName = (text: string, max: number) => [...text].slice(0, max).join("");
-
 /** Save team is offered once the team is named (spaces alone are no name), a favourite team picked,
  *  a country set and the 16+ box ticked (spec/09). */
-export const canSaveTeam = (a: SignUpAnswers) => a.teamName.trim() !== "" && a.favouriteTeam !== null && a.country !== "" && a.ticked;
+export const canSaveTeam = (a: SignUpAnswers) => !isBlankName(a.teamName) && a.favouriteTeam !== null && a.country !== "" && a.ticked;
 
 function Step({ of }: { of: 1 | 2 }) {
   return <span className="pick-team-signed-out__step quiet num">{stepOf(of)}</span>;
 }
 
-/** Step 1, on Save team: sign in with Google or Discord. */
-export function SignUpStepOne({ onContinue, onClose }: { onContinue: (provider: Provider) => void; onClose: () => void }) {
+/** Step 1, on Save team: sign in with Google or Discord. `squadSize` is the competition's, from its data. */
+export function SignUpStepOne({ squadSize, onContinue, onClose }: { squadSize: number; onContinue: (provider: Provider) => void; onClose: () => void }) {
   return (
     <Modal kind="sheet" title={WORDS.saveTitle} onClose={onClose}>
       <Step of={1} />
-      <p className="pick-team-signed-out__lead">{WORDS.keptLead}</p>
+      <p className="pick-team-signed-out__lead">{keptLead(squadSize)}</p>
       <div className="pick-team-signed-out__providers">
         {PROVIDERS.map((provider) => (
           <OutlinedKey key={provider} onClick={() => onContinue(provider)}>
@@ -83,7 +81,7 @@ export function SignUpStepTwo({
       <Step of={2} />
       <Field
         label={WORDS.teamName}
-        aside={`${[...answers.teamName].length}/${nameMax}`}
+        aside={`${nameLength(answers.teamName)}/${nameMax}`}
         value={answers.teamName}
         onChange={(e) => onChange({ teamName: capName(e.target.value, nameMax) })}
       />
@@ -110,7 +108,7 @@ export function SignUpStepTwo({
         </label>
       </div>
       <p className="pick-team-signed-out__sub quiet">
-        {WORDS.lockAt} <Time {...deadline} />
+        {WORDS.lockAt} <Time {...deadline} />.
       </p>
       <label className="pick-team-signed-out__tick">
         <input

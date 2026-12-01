@@ -82,8 +82,16 @@ export function removeManager({ list, views }: MyLeagues, id: string, managerId:
   };
 }
 
-/** The code a typed code or link names: a link's last part, any case. */
-export const codeOf = (codeOrLink: string) => (codeOrLink.trim().split("/").pop() ?? "").toUpperCase();
+/** The code a typed code or link names: a link's last part, any case, past any `?query`, `#part` or trailing `/` a paste brings. */
+export const codeOf = (codeOrLink: string) =>
+  (
+    codeOrLink
+      .trim()
+      .replace(/[?#].*$/, "")
+      .split("/")
+      .filter(Boolean)
+      .pop() ?? ""
+  ).toUpperCase();
 
 /** The code the Join box opens with: a league link's, a picture's, else none, so Join joins nothing the manager didn't type (spec/08). */
 export const joinBoxCode = (linkedCode?: string, pictureCode?: string) => pictureCode ?? (linkedCode ? codeOf(linkedCode) : "");

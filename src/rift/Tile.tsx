@@ -40,6 +40,8 @@ interface TileProps {
   points?: ReactNode;
   /** The band's line: the week's fixtures (Pick Team, Transfers), or each series' points under the points. */
   line?: ReactNode;
+  /** The line shown whole, wrapping where the tile is too narrow, never cut with `…`, which is for long names (Perfect game, approved/perfect-game/1440.png). */
+  wholeLine?: boolean;
   selected?: boolean;
   /** `dim` while another tile is being moved, or a bench player who didn't play; `fit` where it could go. */
   state?: "dim" | "fit";
@@ -103,13 +105,20 @@ export function Tile(p: TileProps) {
         {p.birthday && " 🎂"}
       </div>
       {p.points !== undefined && <div className="tile__points num">{p.points}</div>}
-      {p.line !== undefined && <div className={cx("tile__line quiet", p.points === undefined && "tile__line--fixtures")}>{p.line}</div>}
+      {p.line !== undefined && <div className={cx("tile__line quiet", p.points === undefined && "tile__line--fixtures", p.wholeLine && "tile__line--whole")}>{p.line}</div>}
     </div>
   );
 }
 
 /** The Rift: the square map, as big as the first screen allows, with the starters' tiles stood on it. */
-export function Rift({ children }: { children: ReactNode }) {
+export function Rift({
+  fillNarrow,
+  children,
+}: {
+  /** As wide as its column, never held to the screen's height, on a window narrower than the top bar: at 200% zoom on a desk a Rift held to the screen's height crowds its tiles onto each other (Pick Team). */
+  fillNarrow?: boolean;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [phone, setPhone] = useState(false);
   useEffect(() => {
@@ -120,7 +129,7 @@ export function Rift({ children }: { children: ReactNode }) {
     return () => watch.disconnect();
   }, []);
   return (
-    <div ref={ref} className={cx("rift", phone && "rift--phone")}>
+    <div ref={ref} className={cx("rift", phone && "rift--phone", fillNarrow && "rift--fill-narrow")}>
       <RiftMap />
       <PhoneRift.Provider value={phone}>{children}</PhoneRift.Provider>
     </div>

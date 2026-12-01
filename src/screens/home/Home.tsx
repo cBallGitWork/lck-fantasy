@@ -44,6 +44,7 @@ export function HomePage({ data, actions }: { data: HomeData; actions: HomeActio
   return (
     <PageFrame screen="home" active="home" account={data.team} side={side}>
       <HomeHead data={data} />
+      <p className="home__what">{WORDS.what}</p>
       {data.state === "live" ? <StreamPanel data={data} onPickStream={actions.onPickStream} /> : <LineupPanel data={data} buff={data.deadline.buff} />}
       <div className="home__under">
         <SeriesPanel title={seriesTitle(data.series.week)} series={data.series.rows} className="home__panel" />

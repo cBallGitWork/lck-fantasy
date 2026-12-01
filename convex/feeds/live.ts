@@ -8,9 +8,10 @@ import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated
 import { raiseAlert } from "../admin/alerts";
 import { now } from "../admin/clock";
 import { requireSeason } from "../world/season";
-import { errorText, parseLiveWindow, readWindow } from "./liveFeed";
+import { errorText } from "../helpers";
+import { parseLiveWindow, readWindow } from "./liveWindow";
+import { MS_PER_SECOND } from "../../shared/time";
 
-const MS_PER_SECOND = 1000;
 const MINUTE_SECONDS = 60;
 
 /** Starts reading a live game's feed, by the feed's game id: an admin pastes one in. A game already
@@ -85,7 +86,7 @@ async function liveSettings(ctx: MutationCtx, row: Doc<"liveFrames">) {
   const season = await ctx.db.get(row.season);
   const competition = season === null ? null : await ctx.db.get(season.competition);
   if (season === null || competition === null) throw new Error(`Live game ${row.esportsGameId}'s season is gone.`);
-  return { live: season.settings.live, goldLeadAtMinutes: season.settings.scoring.player.goldLeadAt15.atMinutes, zone: competition.timeZone };
+  return { live: season.settings.live, goldLeadAtMinutes: season.settings.scoring.player.goldLeadAt.atMinutes, zone: competition.timeZone };
 }
 
 function readAgain(ctx: MutationCtx, esportsGameId: string, pollSeconds: number) {

@@ -25,3 +25,9 @@
   border: 0;
   cursor: pointer;
 }
+/* The phone: 44 tall (plate.md, Accessibility). */
+@media (max-width: 600px) {
+  .main-action__key {
+    min-height: var(--m-target-phone);
+  }
+}

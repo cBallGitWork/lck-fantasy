@@ -91,7 +91,7 @@ describe("players, totals (1440.png)", () => {
       "K",
       "D",
       "A",
-      "GD@15",
+      "Gold lead at 15",
       "Solo kills",
       "First blood",
       "Deathless",

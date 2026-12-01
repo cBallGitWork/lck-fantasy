@@ -17,10 +17,12 @@ import {
   score,
   SideSection,
   signed,
+  SPONSOR_CHEER,
   SponsorNote,
   Tag,
   TeamCode,
   Time,
+  topping,
   TruckHire,
   weekName,
 } from "../../parts";
@@ -38,7 +40,7 @@ import {
   type ReceivedCheer,
   type SeriesItem,
 } from "./feed";
-import { followCount, more, named, sent, topping, WORDS } from "./words";
+import { followCount, more, named, sent, WORDS } from "./words";
 import "./following.css";
 
 interface FollowingActions {
@@ -160,7 +162,7 @@ function Series({ item, multiplier }: { item: SeriesItem; multiplier: number }) 
         ))}
       </small>
       <span className="following__when">
-        {WORDS.ended} <Time {...item.ended} />
+        {WORDS.ended} <Time {...item.ended} sans />
       </span>
     </>
   );
@@ -190,7 +192,7 @@ function Moves({ item }: { item: DeadlineItem }) {
   );
 }
 
-/** `Cheer / Jeer ›` on a cheerable week's row, or the cheer or jeer already sent to that manager this week. */
+/** `Cheer or jeer ›` on a cheerable week's row, or the cheer or jeer already sent to that manager this week. */
 function CheerCell({ item, week, data, onCheer }: { item: FeedItem; week: FeedWeek; data: FollowingData; onCheer: (id: string) => void }) {
   if (!week.cheerable) return <span />;
   const kind = data.sent[item.manager.id];
@@ -202,7 +204,7 @@ function CheerCell({ item, week, data, onCheer }: { item: FeedItem; week: FeedWe
       aria-label={named(CHEER_LABEL, item.manager.name)}
       onClick={() => onCheer(item.manager.id)}
     >
-      {CHEER_KEY} ›
+      {CHEER_KEY}
     </button>
   );
 }
@@ -215,7 +217,7 @@ function Received({ cheer }: { cheer: ReceivedCheer }) {
         {cheer.kind === "sponsor" ? (
           <>
             <span>
-              {WORDS.sponsorCheer} <b>{topping(cheer.league)}</b>
+              {SPONSOR_CHEER} <b>{topping(cheer.league)}</b>
             </span>
             <span>{cheer.sponsor}</span>
           </>

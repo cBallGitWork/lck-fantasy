@@ -5,17 +5,17 @@ import schema from "../schema";
 import { modules } from "../test.setup";
 import { LCK_2027 } from "../world/season";
 import { GEN, KIIN, LIVE_WINDOWS, LYON } from "./fixtures/live.fixture";
-import type { LiveWindow } from "./liveFeed";
+import type { LiveWindow } from "./liveWindow";
+import { MS_PER_MINUTE } from "../../shared/time";
 
 const { start, beforeFirstBlood, firstBlood, at15, end } = LIVE_WINDOWS;
 const GAME = start.esportsGameId;
 const LIVE = LCK_2027.settings.live;
-const MINUTE = 60_000;
 /** 25 Oct 2026, 21:00 UTC: 06:00 on the 26th in KST, so the whole test is one match day. */
 const T0 = Date.UTC(2026, 9, 25, 21, 0);
 /** Reads start a second after the game is watched: convex-test moves a frozen clock on a
  *  millisecond for each write, so reads exactly at T0 would land a little late. */
-const at = (minutes: number) => T0 + 1000 + minutes * MINUTE;
+const at = (minutes: number) => T0 + 1000 + minutes * MS_PER_MINUTE;
 const FEED_404 = "the feed answered 404";
 
 beforeEach(() => {
@@ -70,7 +70,7 @@ describe("reading a live game", () => {
     const kiinId = start.gameMetadata.redTeamMetadata.participantMetadata.find((p) => p.participantId === KIIN)!.esportsPlayerId;
     const kiin = game.players.find((p) => p.esportsPlayerId === kiinId)!;
     expect(kiin.stats.firstBlood).toBe(true);
-    expect(kiin.stats.goldDiffAt15).toBe(1457);
+    expect(kiin.stats.goldLeadAt).toBe(1457);
     expect(game.players.filter((p) => p.stats.firstBlood)).toHaveLength(1);
     const lyon = game.teams.find((team) => team.teamId === LYON)!.stats;
     expect(lyon).toMatchObject({ won: false, drakes: 3, barons: 2, elders: 0, opponent: { drakes: 2, barons: 0, elders: 0 } });

@@ -1,4 +1,4 @@
-import type { Go } from "../../paths";
+import { seriesGo } from "../../paths";
 import { score, type Score } from "../text/figures";
 import { GoLink } from "../controls/GoLink";
 import "./SeriesList.css";
@@ -42,9 +42,9 @@ function Result({ s }: { s: SeriesRow }) {
 /**
  * The week's series, one row each: day, `T1 v DK`, then the score and its state, or the time. `ruled`:
  * 40px rows under 1px `--line` rules, edge to edge in a banded panel, each day named once, on its first
- * series (approved/points/, approved/home/).
+ * series (approved/points/, approved/home/). Every row's teams open its Series page (spec/12-pages.md:88).
  */
-export function SeriesList({ series, go, ruled }: { series: readonly SeriesRow[]; go?: (s: SeriesRow) => Go; ruled?: boolean }) {
+export function SeriesList({ series, ruled }: { series: readonly SeriesRow[]; ruled?: boolean }) {
   return (
     <div className={ruled ? "series-list series-list--ruled" : "series-list"}>
       {series.map((s, i) => {
@@ -59,7 +59,11 @@ export function SeriesList({ series, go, ruled }: { series: readonly SeriesRow[]
         return (
           <div key={s.id} className="series-list__row">
             <span className="quiet">{day}</span>
-            <span>{go ? <GoLink go={go(s)}>{teams}</GoLink> : teams}</span>
+            <span>
+              <GoLink go={seriesGo(s.id)} className="series-list__go hover-line">
+                {teams}
+              </GoLink>
+            </span>
             <span className="series-list__result num">
               <Result s={s} />
             </span>

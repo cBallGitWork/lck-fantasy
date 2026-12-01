@@ -1,0 +1,61 @@
+// @vitest-environment node
+import { describe, expect, test } from "vitest";
+import { expectInOrder, htmlAt, plain } from "../../testing/render";
+import { chaseText, WORDS } from "./words";
+
+describe("the page", () => {
+  test("LG-039: /leagues, as Leagues in the top bar, opens Overall on its Season tab, your leagues on the right, the sponsor and its note last (spec/08-leagues.md:156, :158)", async () => {
+    const out = await htmlAt("/leagues");
+    expect(out).toContain('data-screen="leagues"');
+    expectInOrder(plain(out), ["Leagues", "리그", "Overall", "Season", "Unkillable FC", "Your leagues", "Overall · Emerald I", "48,211", "6,904", "of 712,480", "Create a league", "Join a league", "Sponsor", "All sponsors are made up."]);
+    expect(out).toMatch(/leagues__list-row--on[^>]*>.*?Overall/);
+    expect(out).toMatch(/aria-selected="true"[^>]*>Season</);
+  });
+
+  test("a league in the list opens its table", async () => {
+    expect(await htmlAt("/leagues/flol-discord")).toContain("FLOL-22XB");
+    expect(await htmlAt("/leagues/overall")).toContain("Unkillable FC");
+  });
+
+  test("LG-813: an address naming no league says so, never another league's table under it (plate.md, States: Empty)", async () => {
+    const out = await htmlAt("/leagues/nobody");
+    expectInOrder(plain(out), ["Leagues", WORDS.noSuchLeague, "Your leagues", "Pub League"]);
+    expect(plain(out)).not.toMatch(/PUB-7K2Q|Unkillable FC/);
+    expect(out).not.toContain("leagues__list-row--on");
+  });
+
+  test("spec/08: a league's link opens Join a league with its code in, and joins nobody until Join is pressed", async () => {
+    const out = await htmlAt("/leagues/join/gank-4tq1");
+    expectInOrder(plain(out), ["Join a league", "Code or link", "Back", "Join"]);
+    expect(out).toContain('value="GANK-4TQ1"');
+    expect(plain(out)).not.toContain("Gank Squad");
+  });
+
+  test("a row opens that manager's team", async () => {
+    expect(await htmlAt("/leagues/pub-league")).toContain('href="/manager/tom-reid"');
+  });
+
+  test("a table with no made-up data says so, never loads forever", async () => {
+    const out = await htmlAt("/leagues/united-kingdom");
+    expect(out).toContain("No table yet");
+    expect(out).not.toContain("Loading");
+  });
+
+  test("unranked.html: before gameweek 1 is final, Overall has no table, only when Week 1 starts (spec/08)", async () => {
+    const out = plain(await htmlAt("/leagues/overall?state=unranked"));
+    expectInOrder(out, ["Overall", "Season", "No table yet", "Week 1 starts Wed 30 Dec", "Overall · Unranked"]);
+    expect(out).not.toContain("Legend");
+    expect(out).not.toContain("Find me");
+  });
+
+  test("soon.html: a league whose scoring hasn't started says when its first week starts", async () => {
+    expectInOrder(plain(await htmlAt("/leagues?state=soon")), ["Office Rift", "Counts from Week 4", "No table yet", "Week 4 starts Wed 20 Jan"]);
+  });
+});
+
+describe("words", () => {
+  test("the chase tag reads points to the rank above, or the lead when 1st", () => {
+    expect(chaseText({ kind: "chasing", points: 16, rank: 1 })).toBe("16 pts to 1st");
+    expect(chaseText({ kind: "clear", points: 16 })).toBe("+16 clear");
+  });
+});

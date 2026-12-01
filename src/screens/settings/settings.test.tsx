@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { timeIn } from "../../parts";
+import { timeIn, VIEW_KEYS } from "../../parts";
 import { expectDeadlinePart, expectInOrder, html, noop, text } from "../../testing/render";
+import { blockedStorage, keptStorage, stubStorage } from "../../testing/storage";
 import { DeleteSheet } from "./DeleteSheet";
-import { BROWSER_ZONE, DEADLINE_AT, DELETE_ROWS, DRAFT, REMINDER_HOURS, SAVED } from "./fixtures";
+import { BROWSER_ZONE, DEADLINE_AT, DELETE_ROWS, DRAFT, NAME_MAX, REMINDER_HOURS, SAVED } from "./fixtures";
 import { Settings } from "./index";
-import { canSave, capName, changedFields, counter, dirtyTabs, type SettingsTab } from "./settings";
+import { canSave, changedFields, counter, dirtyTabs, keepTheme, keptTheme, THEMES, type SettingsTab } from "./settings";
 import { changeLine, hoursBefore } from "./words";
 
 const PICTURE = { draft: DRAFT, browserZone: BROWSER_ZONE };
@@ -65,8 +66,31 @@ describe("Settings, each tab as its picture draws it", () => {
     const out = settingsOn("Display");
     expectInOrder(out, [">Team •<", 'aria-selected="true"', ">Display<", "Time zone", "Browser · Europe/London", "Deadline", "Wed 7:45am", "Theme"]);
     expect(out).not.toContain("KST");
-    expectInOrder(text(<Settings firstTab="Display" {...PICTURE} />), ["DeviceLightDark", ...SAVE_BAR, ...FOOT]);
+    expectInOrder(text(<Settings firstTab="Display" {...PICTURE} />), ["DeviceDark", ...SAVE_BAR, ...FOOT]);
     expect(out).toMatch(/aria-pressed="true">Device</);
+  });
+
+  test("Theme offers Device and Dark; Light waits for its palette (Craig, 1 Dec 2026, on #585; SM-060)", () => {
+    expect(THEMES).toEqual(["Device", "Dark"]);
+    expect(settingsOn("Display")).not.toContain(">Light<");
+  });
+
+  test("the theme is kept in this browser and opens as kept; Device on a first visit (spec/12-pages.md:371-372; UI-053)", () => {
+    const storage = keptStorage();
+    stubStorage(storage);
+    expect(keptTheme()).toBe("Device");
+    keepTheme("Dark");
+    expect(storage.getItem(VIEW_KEYS.theme)).toBe("Dark");
+    expect(keptTheme()).toBe("Dark");
+    expect(html(<Settings firstTab="Display" />)).toMatch(/aria-pressed="true">Dark</);
+  });
+
+  test("a kept value no longer offered, or blocked storage, opens on Device", () => {
+    stubStorage(keptStorage({ [VIEW_KEYS.theme]: "Light" }));
+    expect(keptTheme()).toBe("Device");
+    stubStorage(blockedStorage);
+    expect(keptTheme()).toBe("Device");
+    expect(() => keepTheme("Dark")).not.toThrow();
   });
 
   test("Display's deadline is the Deadline part, as on Pick Team", () => {
@@ -168,10 +192,13 @@ describe("the rules", () => {
     expect(canSave(SAVED, { ...SAVED, teamName: "", theme: "Dark" })).toBe(false);
   });
 
-  test("names count hangul one each and stop at 20", () => {
-    expect(counter("바론 스틸 FC")).toBe("8/20");
-    expect(capName("Baron Steal FC Baron Steal")).toBe("Baron Steal FC Baron");
-    expect(capName("가".repeat(25))).toBe("가".repeat(20));
+  // spec/12-pages.md:358; spec/09-onboarding.md:34. AC-803, AC-804, AC-809.
+  test("names count hangul one each, typed as letters or not; invisible names are no name; the cap is the season's data", () => {
+    expect(counter("바론 스틸 FC", 20)).toBe("8/20");
+    expect(counter("바론 스틸 FC".normalize("NFD"), 20)).toBe("8/20");
+    expect(canSave(SAVED, { ...SAVED, teamName: "​​" })).toBe(false);
+    expect(settingsOn("Team")).toContain(`>${SAVED.teamName.length}/${NAME_MAX}<`);
+    expect(settingsOn("Team", { nameMax: 25 })).toContain(`>${SAVED.teamName.length}/25<`);
   });
 
   test("the deadline shows in the chosen zone, and only there", () => {

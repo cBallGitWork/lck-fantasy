@@ -61,7 +61,6 @@ export const TAB_NAMES: Record<SettingsTab, string> = {
 
 export const THEME_NAMES: Record<ThemeChoice, string> = {
   Device: "Device",
-  Light: "Light",
   Dark: "Dark",
 };
 

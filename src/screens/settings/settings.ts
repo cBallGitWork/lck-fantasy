@@ -2,18 +2,24 @@
 // times show in the manager's zone.
 
 import type { TeamCode } from "../../fixtures/week3";
+import { isBlankName, nameLength } from "../../../shared/names";
+import { rememberedView, rememberView, VIEW_KEYS } from "../../parts";
 
 export const TABS = ["Team", "Display", "Emails", "Account"] as const;
 export type SettingsTab = (typeof TABS)[number];
 
-export const THEMES = ["Device", "Light", "Dark"] as const;
+/** Light waits for a `/design` round to give it a palette; until then it isn't offered (Craig, 1 Dec 2026, on #585). */
+export const THEMES = ["Device", "Dark"] as const;
 export type ThemeChoice = (typeof THEMES)[number];
+
+/** The theme this browser keeps, Device on a first visit (spec/12, Settings: browser storage, no cookie). */
+export const keptTheme = (): ThemeChoice => rememberedView(VIEW_KEYS.theme, THEMES);
+
+/** Keeps the saved theme in this browser; where storage is blocked, Device opens next time. */
+export const keepTheme = (theme: ThemeChoice) => rememberView(VIEW_KEYS.theme, theme);
 
 /** The time zone value meaning "the one the browser reports". */
 export const BROWSER = "browser";
-
-/** Team name and hangul banner are capped, as FPL's name is. */
-const NAME_MAX = 20;
 
 export interface SettingsValues {
   teamName: string;
@@ -60,20 +66,12 @@ export function dirtyTabs(changed: (keyof SettingsValues)[]): Set<SettingsTab> {
   return new Set(changed.map((key) => FIELD_TABS[key]));
 }
 
-/** Characters as a reader counts them, hangul syllables one each. */
-const charCount = (text: string) => [...text].length;
+/** The counter beside a capped field, hangul syllables one each: `14/20`. */
+export const counter = (text: string, max: number) => `${nameLength(text)}/${max}`;
 
-/** Text cut to the name cap. */
-export const capName = (text: string) => [...text].slice(0, NAME_MAX).join("");
-
-/** The counter beside a capped field: `14/20`. */
-export const counter = (text: string) => `${charCount(text)}/${NAME_MAX}`;
-
-/** A team name must be typed; spaces alone count as empty (spec/09, as sign-up). */
-const isNamed = (name: string) => name.trim() !== "";
-
-/** Save is offered once something has changed and the team still has a name. */
-export const canSave = (saved: SettingsValues, draft: SettingsValues) => changedFields(saved, draft).length > 0 && isNamed(draft.teamName);
+/** Save is offered once something has changed and the team still has a name: spaces alone, or
+ *  invisible characters, count as empty (spec/09, as sign-up). */
+export const canSave = (saved: SettingsValues, draft: SettingsValues) => changedFields(saved, draft).length > 0 && !isBlankName(draft.teamName);
 
 /** The zone a time shows in: the browser's, or the one picked. */
 export const zoneOf = (timeZone: string, browserZone: string) => (timeZone === BROWSER ? browserZone : timeZone);

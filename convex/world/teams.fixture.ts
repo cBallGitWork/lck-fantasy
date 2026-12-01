@@ -8,7 +8,10 @@ import type { QueryCtx } from "../_generated/server";
 import type * as teams from "./teams";
 
 /** The made-up LEC's teams by code, with the Oracle's Elixir id a test's stored row keeps. */
-export const MADE_UP_LEC = [{ code: "G2", oeId: "oe-g2" }] as const;
+export const MADE_UP_LEC = [
+  { code: "G2", oeId: "oe-g2" },
+  { code: "FNC", oeId: "oe-fnc" },
+] as const;
 
 /** A real LCK team's Oracle's Elixir id, for a test's stored row, by its code. */
 export const lckOeId = (code: string) => lckTeams.teams.find((team) => team.code === code)!.oeId;

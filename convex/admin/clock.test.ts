@@ -2,17 +2,17 @@ import { convexTest } from "convex-test";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
-import { HOUR_MS, SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
+import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import { seriesState } from "../world/series";
 import schema from "../schema";
 import { firstScoringGameweek } from "../signIn/signUp";
 import { modules } from "../test.setup";
-import { nextMidnight, now as clockNow, playNextDay, playRest, SIM_SETTING } from "./clock";
+import { now as clockNow, playNextDay, playRest, SIM_SETTING } from "./clock";
+import { MS_PER_HOUR } from "../../shared/time";
 
 const clock = internal.admin.clock;
 const LCK = "LCK";
-const KST = "Asia/Seoul";
 
 /** A moment on a made-up season's day, in KST (UTC+9): day 1 is Wed 13 Jan 2027. */
 const kst = (day: number, hour: number, minute = 0) => Date.UTC(2027, 0, 12 + day, hour - 9, minute);
@@ -55,13 +55,13 @@ async function sim() {
         gameNumber: 1,
         startedAt,
         patch: "27.1",
-        lengthSeconds: HOUR_MS / 1000,
+        lengthSeconds: MS_PER_HOUR / 1000,
         complete: true,
         winner: teams[0]!,
         blue: line(teams[0]!, true),
         red: line(teams[1]!, false),
       });
-      ids.push(await ctx.db.insert("series", { firstGame: game, teams, score: [1, 0], endedAt: startedAt + HOUR_MS, settledStatsIn: true, waiting: [] }));
+      ids.push(await ctx.db.insert("series", { firstGame: game, teams, score: [1, 0], endedAt: startedAt + MS_PER_HOUR, settledStatsIn: true, waiting: [] }));
     }
     return ids;
   });
@@ -123,18 +123,5 @@ describe("the sim's clock (#398)", () => {
     } finally {
       vi.useRealTimers();
     }
-  });
-});
-
-describe("nextMidnight", () => {
-  test("is the start of the next day in the zone", () => {
-    expect(nextMidnight(kst(1, 17), KST)).toBe(kst(2, 0));
-    expect(nextMidnight(kst(1, 0), KST)).toBe(kst(2, 0));
-    expect(nextMidnight(kst(1, 23, 30), KST)).toBe(kst(2, 0));
-  });
-
-  test("holds across a clock change", () => {
-    // London's clocks go forward at 01:00 UTC on 28 Mar 2027: midnight on the 29th is 23:00 UTC on the 28th.
-    expect(nextMidnight(Date.UTC(2027, 2, 28, 12), "Europe/London")).toBe(Date.UTC(2027, 2, 28, 23));
   });
 });

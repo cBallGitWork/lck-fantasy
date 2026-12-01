@@ -1,4 +1,4 @@
-import { WON_PER_M } from "../../src/parts/text/money";
+import { WON_PER_M } from "../../shared/money";
 import { describe, expect, test } from "vitest";
 import { bdd, byPick, chovy, keria, ktCoach, REGULAR_SETTINGS, ruler, validSquad, zeus } from "../squads/squads.fixture";
 import { allPicks, pickKey } from "../squads/squad";
@@ -43,6 +43,12 @@ describe("signUpProblems", () => {
     ]);
     // Two managers called Faker's Chair: nothing here checks other entries' names.
     expect(signUpProblems(validSquad(), prices, FIELDS, RULES)).toEqual([]);
+  });
+
+  // spec/09-onboarding.md:34: "spaces alone count as empty"; spec/12-pages.md:358: capped at 20.
+  test("a name of zero-width spaces is no name; hangul typed as its letters counts one per syllable (AC-804, AC-803)", () => {
+    expect(signUpProblems(validSquad(), prices, { ...FIELDS, teamName: "​​" }, RULES)).toEqual([{ rule: "missing", field: "teamName" }]);
+    expect(signUpProblems(validSquad(), prices, { ...FIELDS, teamName: "가".repeat(20).normalize("NFD") }, RULES)).toEqual([]);
   });
 
   test("the favourite team is one of the competition's teams", () => {

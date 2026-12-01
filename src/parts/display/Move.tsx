@@ -2,7 +2,13 @@
 // The ▲ and ▼ are CSS, so each move also names itself in words for a screen reader (`down 1`).
 import { cx } from "../util/cx";
 import { count, NONE, oneDecimal } from "../text/figures";
-import { moveWords } from "../words";
+import { moveWay, moveWords } from "../words";
+
+/** A price move's mark alone, ▲ in `--rise` or ▼ in `--fall`, said `up` or `down`; nothing when it held. */
+export function MoveMark({ money }: { money: number }) {
+  if (money === 0) return null;
+  return <span className={money > 0 ? "rise" : "fall"} role="img" aria-label={moveWay(money > 0)} />;
+}
 
 /** A price's move in m: ▲ or ▼ and the amount to one decimal; nothing when it held. */
 export function PriceMove({ money, className }: { money: number; className?: string }) {

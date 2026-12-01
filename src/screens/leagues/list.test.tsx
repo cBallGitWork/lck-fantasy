@@ -17,6 +17,10 @@ describe("your leagues (the side list)", () => {
     expectInOrder(markup, ['class="tier-crest tier-ink--emerald leagues__mark-crest', 'class="flag', "T1 crest", 'class="leagues__mark"', "Pub League"]);
   });
 
+  test("LG-141: Overall's tier carries its hover, as Home's does (spec/12-pages.md:411)", () => {
+    expect(list()).toMatch(/class="hint">Emerald I<span class="hint__line" role="tooltip"[^>]*>Overall rank as a LoL tier</);
+  });
+
   test("a new league, its maker alone, reads 1 manager", () => {
     const made = makeLeague(NEW_LEAGUE.name, 3, NEW_LEAGUE.code, NEW_TABLE, { tables: NEW_LEAGUE_TABLES });
     const out = plain(list([...LEAGUE_LIST, made.summary]));

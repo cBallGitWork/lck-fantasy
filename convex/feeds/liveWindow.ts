@@ -1,13 +1,11 @@
 // Riot's unofficial live feed (spec/11, Live): its 10-second windows folded into one running
 // reading per game. Points from it are provisional; solo kills and steals come only when final.
 // The feed's shape: docs/research/live-data-sources.md, section 3.
-import type { PlayerGameStats, TeamGameStats } from "../scoring/game";
+import { coachGameStats, type PlayerGameStats, type TeamGameStats } from "../scoring/game";
 import { v, type Infer } from "convex/values";
 import { PLAYER_ROLES, type PlayerRole } from "../squads/squad";
-import { literals } from "../world/seasonSettings";
-
-/** What went wrong reading the feed, as text for its row and the admin's alert. */
-export const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+import { literals } from "../helpers";
+import { MS_PER_MINUTE } from "../../shared/time";
 
 interface FeedParticipant {
   participantId: number;
@@ -48,7 +46,8 @@ export const FEED_ROLES: Record<string, PlayerRole> = { top: "top", jungle: "jun
 const PLAYERS_PER_TEAM = 5;
 export const ELDER = "elder";
 export const FINISHED = "finished";
-const MS_PER_MINUTE = 60_000;
+/** The feed's state for a paused game: its clock stops, so a paused stretch isn't game time. */
+export const PAUSED = "paused";
 /** LoL's own multikill timers: each kill within 10 s of the last, a penta within 30 s of the quadra. */
 const MULTIKILL_GAP_MS = 10_000;
 const PENTA_GAP_MS = 30_000;
@@ -73,8 +72,8 @@ const livePlayer = v.object({
   assists: v.number(),
   totalGold: v.number(),
   /** Total gold at the gold lead's mark (the scoring table's `atMinutes`), once the game has reached it. */
-  goldAtMark: nullableNumber,
-  firstBloodKill: v.boolean(),
+  goldAt: nullableNumber,
+  firstBlood: v.boolean(),
   /** When each kill was seen, for multikills; null when the feed skipped the moment. */
   killTimes: v.array(nullableNumber),
 });
@@ -96,6 +95,11 @@ export const liveReading = v.object({
   /** The first frame with any gold: the game clock's 0:00. Null while the game loads. */
   startedAt: nullableNumber,
   lastFrameAt: v.number(),
+  /** Time spent paused since the start, so game time is `lastFrameAt - startedAt - pausedMs`.
+   *  Optional for readings stored before it was kept: those count no pause. */
+  pausedMs: v.optional(v.number()),
+  /** Whether the last frame was paused. */
+  paused: v.optional(v.boolean()),
   finished: v.boolean(),
   players: v.array(livePlayer),
   /** Blue, then red. */
@@ -125,7 +129,8 @@ export function parseLiveWindow(json: unknown): LiveWindow {
 }
 
 /** The reading after one more window: every frame folded in, in order. Gold is read
- *  `goldAtMinutes` in: the scoring table's `goldLeadAt15.atMinutes`. */
+ *  `goldAtMinutes` of game time in, pauses left out (spec/11, Live): the scoring table's
+ *  `goldLeadAt.atMinutes`. */
 export function readWindow(previous: LiveReading | null, window: LiveWindow, goldAtMinutes: number): LiveReading {
   let reading = previous ?? emptyReading(window);
   for (const frame of window.frames) reading = readFrame(reading, frame, goldAtMinutes * MS_PER_MINUTE);
@@ -145,7 +150,7 @@ function emptyReading(window: LiveWindow): LiveReading {
       if (role === undefined) throw new Error(`Unknown live feed role "${p.role}".`);
       return {
         participantId: p.participantId, esportsPlayerId: p.esportsPlayerId, name: p.summonerName, champion: p.championId,
-        teamId: team.esportsTeamId, role, kills: 0, deaths: 0, assists: 0, totalGold: 0, goldAtMark: null, firstBloodKill: false, killTimes: [],
+        teamId: team.esportsTeamId, role, kills: 0, deaths: 0, assists: 0, totalGold: 0, goldAt: null, firstBlood: false, killTimes: [],
       };
     }),
   );
@@ -161,8 +166,12 @@ function readFrame(reading: LiveReading, frame: FeedFrame, goldAtMs: number): Li
   const at = Date.parse(frame.rfc460Timestamp);
   if (at <= reading.lastFrameAt) return reading;
   const startedAt = reading.startedAt ?? (frame.blueTeam.totalGold + frame.redTeam.totalGold > 0 ? at : null);
-  const firstBloodTaken = reading.players.some((p) => p.firstBloodKill);
-  const reachesMark = startedAt !== null && at >= startedAt + goldAtMs;
+  // A stretch that began paused isn't game time: a 2-minute pause at 10:00 reads gold 2 minutes later.
+  const pausedMs = (reading.pausedMs ?? 0) + (reading.paused && startedAt !== null ? at - reading.lastFrameAt : 0);
+  // Any kill already seen, credited or not, means the next isn't first blood (spec/05): after a
+  // reading started mid-game, or two first kills at once, the final stats settle it.
+  const firstBloodTaken = reading.players.some((p) => p.kills > 0);
+  const reachesMark = startedAt !== null && at - startedAt - pausedMs >= goldAtMs;
   const byId = new Map([...frame.blueTeam.participants, ...frame.redTeam.participants].map((p) => [p.participantId, p]));
   // A reading's first frame is its baseline: kills and towers already there when it started
   // mid-game have no known order, so first blood and first tower wait for the final stats.
@@ -178,8 +187,8 @@ function readFrame(reading: LiveReading, frame: FeedFrame, goldAtMs: number): Li
     return {
       ...player,
       kills: now.kills, deaths: now.deaths, assists: now.assists, totalGold: now.totalGold,
-      goldAtMark: player.goldAtMark ?? (reachesMark ? now.totalGold : null),
-      firstBloodKill: player.firstBloodKill || (!firstBloodTaken && scorers === 1 && gained > 0),
+      goldAt: player.goldAt ?? (reachesMark ? now.totalGold : null),
+      firstBlood: player.firstBlood || (!firstBloodTaken && scorers === 1 && gained > 0),
       killTimes: [...player.killTimes, ...Array<number | null>(gained).fill(timed ? at : null)],
     };
   });
@@ -194,7 +203,7 @@ function readFrame(reading: LiveReading, frame: FeedFrame, goldAtMs: number): Li
     const firstTower = team.firstTower || (noTowerYet && towerTakers === 1 && fed.towers > 0);
     return { ...team, towers: fed.towers, barons: fed.barons, elders, drakes: fed.dragons.length - elders, firstTower };
   };
-  return { ...reading, startedAt, lastFrameAt: at, finished: frame.gameState === FINISHED, players, teams: reading.teams.map(teamNow) };
+  return { ...reading, startedAt, lastFrameAt: at, pausedMs, paused: frame.gameState === PAUSED, finished: frame.gameState === FINISHED, players, teams: reading.teams.map(teamNow) };
 }
 
 /** The biggest multikill in a run of kill times: each kill within 10 s of the last, a penta 30 s. */
@@ -218,11 +227,11 @@ export function livePlayerStats(reading: LiveReading, participantId: number): Pl
   const player = reading.players.find((p) => p.participantId === participantId);
   if (player === undefined) throw new Error(`No participant ${participantId} in live game ${reading.gameId}.`);
   const opponent = opponentOf(reading.players, player);
-  const theirs = opponent === undefined ? player.goldAtMark : opponent.goldAtMark;
-  const goldDiffAt15 = player.goldAtMark === null || theirs === null ? null : player.goldAtMark - theirs;
+  const theirs = opponent === undefined ? player.goldAt : opponent.goldAt;
+  const goldLeadAt = player.goldAt === null || theirs === null ? null : player.goldAt - theirs;
   return {
-    role: player.role, kills: player.kills, deaths: player.deaths, assists: player.assists, goldDiffAt15,
-    soloKills: 0, firstBlood: player.firstBloodKill, biggestMultikill: biggestMultikill(player.killTimes), steals: 0,
+    role: player.role, kills: player.kills, deaths: player.deaths, assists: player.assists, goldLeadAt,
+    soloKills: 0, firstBlood: player.firstBlood, biggestMultikill: biggestMultikill(player.killTimes), steals: 0,
   };
 }
 
@@ -232,10 +241,6 @@ export function liveTeamStats(reading: LiveReading, teamId: string): TeamGameSta
   const ours = reading.teams.find((t) => t.teamId === teamId);
   const theirs = reading.teams.find((t) => t.teamId !== teamId);
   if (ours === undefined || theirs === undefined) throw new Error(`Team ${teamId} isn't in live game ${reading.gameId}.`);
-  return {
-    won: false,
-    lengthSeconds: reading.startedAt === null ? 0 : Math.round((reading.lastFrameAt - reading.startedAt) / 1000),
-    firstTower: ours.firstTower, drakes: ours.drakes, barons: ours.barons, elders: ours.elders,
-    opponent: { drakes: theirs.drakes, barons: theirs.barons, elders: theirs.elders },
-  };
+  const lengthSeconds = reading.startedAt === null ? 0 : Math.round((reading.lastFrameAt - reading.startedAt) / 1000);
+  return coachGameStats({ ...ours, won: false }, theirs, lengthSeconds);
 }

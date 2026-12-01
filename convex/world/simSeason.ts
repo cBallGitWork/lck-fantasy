@@ -12,6 +12,8 @@ import { codesByOeId } from "./teams";
 import plan from "../../data/lck/2026/sim-plan.json";
 import season2026 from "../../data/lck/2026/season-2026.json";
 import lckPlayers from "../../data/lck/players.json";
+import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_MINUTE } from "../../shared/time";
+import { zoneDate } from "../../shared/zone";
 
 interface SimPlan {
   note?: string;
@@ -29,9 +31,6 @@ interface SimPlan {
 export const SIM_PLAN = plan as SimPlan;
 export const LCK_2026_SIM = season2026 as SeasonFile;
 
-const MS_PER_MINUTE = 60_000;
-const MS_PER_DAY = 86_400_000;
-const DAYS_PER_WEEK = 7;
 /** The day an LCK week starts on, as JavaScript counts weekdays (0 is Sunday). */
 const MONDAY = 1;
 
@@ -102,11 +101,7 @@ export function simIds(league: string): SimIds {
 
 /** The Monday that starts `instant`'s week in `zone`, as that date's UTC midnight: a week's key. */
 function weekStart(instant: number, zone: string): number {
-  const [year, month, day] = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" })
-    .format(instant)
-    .split("-")
-    .map(Number);
-  const date = Date.UTC(year!, month! - 1, day!);
+  const date = zoneDate(instant, zone);
   const sinceMonday = (new Date(date).getUTCDay() - MONDAY + DAYS_PER_WEEK) % DAYS_PER_WEEK;
   return date - sinceMonday * MS_PER_DAY;
 }

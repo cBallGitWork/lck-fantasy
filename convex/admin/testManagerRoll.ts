@@ -1,7 +1,7 @@
 // Who each test manager is (spec/10, The road to launch; Craig, 19 Nov 2026 on #400): his style, a
 // made-up manager and team name, his country and, in each region he plays, his favourite team. Pure,
 // and the same for test manager n on every run: data/testManagers.json holds every list and weight.
-import { sum } from "../../src/parts/util/sum";
+import { sum } from "../../shared/sum";
 import { TEST_MANAGER_STYLES, type TestManagerStyle } from "./testManagers";
 
 /** Which competitions a run's test managers play, and how many play just those. */

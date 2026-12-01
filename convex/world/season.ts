@@ -137,9 +137,19 @@ async function upsertGameweeks(ctx: MutationCtx, season: Id<"seasons">, data: Se
     // Read only on a reload: a sim's season is first loaded before its clock starts.
     at ??= await now(ctx);
     const closed = existing.deadline <= at;
-    await ctx.db.patch(existing._id, { ...fields, ranUnder: closed ? (existing.ranUnder ?? before ?? fresh) : fresh });
+    await ctx.db.patch(existing._id, { ...fields, state: laterState(existing.state, state), ranUnder: closed ? (existing.ranUnder ?? before ?? fresh) : fresh });
   }
 }
+
+type GameweekState = Doc<"gameweeks">["state"];
+
+/** A gameweek's states in the order it moves through them. */
+const STATE_ORDER: readonly GameweekState[] = gameweekState.members.map((member) => member.value);
+
+/** The later of the stored state and the file's: a reload never moves a gameweek back, so a final
+ *  one's points never move (spec/10, Stages and their settings). */
+const laterState = (stored: GameweekState, file: GameweekState): GameweekState =>
+  STATE_ORDER.indexOf(file) > STATE_ORDER.indexOf(stored) ? file : stored;
 
 /** A gameweek's settings and stages: its season's until its deadline, then those it kept (spec/10). */
 type RanUnder = { settings: Doc<"seasons">["settings"]; stages?: Doc<"seasons">["stages"] };
@@ -154,16 +164,16 @@ async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, prices: Sea
       .query("prices")
       .withIndex("by_season", (q) => q.eq("season", season).eq("fromGameweek", fromGameweek))
       .collect();
-    const byPick = new Map(stored.map((row) => [pricedPickKey(row), row._id]));
+    const byPick = new Map(stored.map((row) => [pickKey(pickOfPrice(row)), row._id]));
     const seen = new Set<string>();
     for (const pick of picks) {
-      const key = pricedPickKey(pick);
+      const key = pickKey(pickOfPrice(pick));
       if ((pick.role === "coach") !== (pick.handle === undefined)) throw new Error(`Price ${key}: a coach has no handle and a player has one.`);
       if (seen.has(key)) throw new Error(`Price ${key} is twice in gameweek ${fromGameweek}.`);
       seen.add(key);
       const id = byPick.get(key);
       if (id === undefined) await ctx.db.insert("prices", { season, fromGameweek, ...pick });
-      else await ctx.db.patch(id, { won: pick.won });
+      else await ctx.db.patch(id, pick);
     }
   }
 }
@@ -206,9 +216,6 @@ export async function marketAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: n
   const rows = await ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season)).collect();
   return { prices: pricesFor(rows, gameweek), roster: rosterFor(rows, gameweek) };
 }
-
-/** A price row's pick, apart from every other in its season and gameweek. */
-const pricedPickKey = (pick: PricedPick) => `${pick.team}:${pick.role}:${pick.handle ?? ""}`;
 
 /** An ISO 8601 time with its zone as ms since the epoch; throws on one that isn't. */
 function utcMs(iso: string): number {

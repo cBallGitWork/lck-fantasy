@@ -28,15 +28,15 @@ describe("the page (1440.png)", () => {
       "GEN 2–1 HLE",
       "GEN Kiin 5 · GEN Canyon 7 · GEN Chovy 8",
       "Ended Sat 10:20am",
-      "Cheer / Jeer ›",
+      "Cheer or jeer ›",
       "Jae Kim",
       "NS 0–2 KRX",
       "KRX Rich 4 · KRX ucal 2 (Captain) · NS Lehends 3",
       "Ended Fri 1:00pm",
-      "Cheer / Jeer ›",
+      "Cheer or jeer ›",
       "Dan Okafor",
       "T1 2–1 HLE",
-      "T1 Oner 11 · T1 Faker 18 (12 × 1.5) · T1 Keria 5",
+      "T1 Oner 11 · T1 Faker 18 (12 ×1.5) · T1 Keria 5",
       "Cheer sent",
       "Minji Park",
       "Bench Boost, 5 transfers, −18",
@@ -45,7 +45,7 @@ describe("the page (1440.png)", () => {
       "Peyz → Ruler+4",
       "Lehends → Keria−1",
       "+ 2 more",
-      "Cheer / Jeer ›",
+      "Cheer or jeer ›",
       "Dan Okafor",
       "2 transfers, −6",
       "Lucid → Oner0",
@@ -53,12 +53,12 @@ describe("the page (1440.png)", () => {
       "Cheer sent",
       "Jae Kim",
       "no transfers",
-      "Cheer / Jeer ›",
+      "Cheer or jeer ›",
       "Week 2",
       "Jae Kim",
       "GEN 2–0 BRO",
       "Captain haul",
-      "GEN Ruler 21 (14 × 1.5)",
+      "GEN Ruler 21 (14 ×1.5)",
       "Minji Park",
       "GEN Chovy 21",
       "Ended Sun 12:30pm",
@@ -67,6 +67,10 @@ describe("the page (1440.png)", () => {
 
   test("a week's deadline is the Deadline part, as on Pick Team", () => {
     expectDeadlinePart(html(view()), "Wed 7:45am");
+  });
+
+  test("a series' end time is words, in sans, as the picture's (plate.md, Type)", () => {
+    expect(html(view())).toContain('Ended <span class="time">Sat 10:20am</span>');
   });
 
   test("shows requests, cheers and jeers, following and followers on the right, then the sponsor note", () => {
@@ -113,8 +117,8 @@ describe("the page (1440.png)", () => {
 
   test("cheers and jeers only the live week: Week 2's rows have none", () => {
     const week2 = out.slice(out.indexOf("Week 2"));
-    expect(week2).not.toContain("Cheer / Jeer ›");
-    expect(out.match(/Cheer \/ Jeer ›/g)).toHaveLength(4);
+    expect(week2).not.toContain("Cheer or jeer ›");
+    expect(out.match(/Cheer or jeer ›/g)).toHaveLength(4);
   });
 
   test("a manager's name opens their profile, and the page sits in its frame", () => {
@@ -225,7 +229,7 @@ describe("the controls", () => {
     const sent = sendCheer(FOLLOWING, "jae", "jeer");
     const out = text(view(sent));
     expect(out.match(/Jeer sent/g)).toHaveLength(2);
-    expect(out.match(/Cheer \/ Jeer ›/g)).toHaveLength(2);
+    expect(out.match(/Cheer or jeer ›/g)).toHaveLength(2);
     expect(() => sendCheer(sent, "jae", "cheer")).toThrow("already");
   });
 });
@@ -234,7 +238,7 @@ test("summaries read as the picture writes them", () => {
   const moves = (over: Partial<DeadlineItem>): DeadlineItem => ({ kind: "deadline", id: "x", manager: FOLLOWING.following[0]!, transfers: 0, swaps: [], ...over });
   expect(movesSummary(moves({ transfers: 1 }))).toBe("1 transfer");
   expect(movesSummary(moves({ buff: "Bench Boost", transfers: 5, hit: 18 }))).toBe("Bench Boost, 5 transfers, −18");
-  expect(playerPoints({ name: "Faker", team: "T1", points: 18, captain: { before: 12 } }, 1.5)).toBe("18 (12 × 1.5)");
+  expect(playerPoints({ name: "Faker", team: "T1", points: 18, captain: { before: 12 } }, 1.5)).toBe("18 (12 ×1.5)");
 });
 
 test("a series line names each player as team bar, code, name (plate.md, A team's colour)", () => {

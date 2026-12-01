@@ -1,5 +1,5 @@
 import { Panel, signed } from "../../parts";
-import type { Confirm } from "./plan";
+import { newestFirst, type Confirm } from "./plan";
 import { confirmedIn, whenCost, WORDS } from "./words";
 
 /** The hit a transfer cost, or `No cost`. */
@@ -13,7 +13,7 @@ export function Confirmed({ week, confirms, onUndo }: { week: string; confirms: 
   if (confirms.length === 0) return null;
   return (
     <Panel title={confirmedIn(week)} band className="transfers__confirmed">
-      {confirms.map((c, i) => (
+      {newestFirst(confirms).map((c, i) => (
         <div key={c.id} className="transfers__confirm">
           <div>
             <b>{c.moves.map((m) => `${m.out} → ${m.in}`).join(", ")}</b>

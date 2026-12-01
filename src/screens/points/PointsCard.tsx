@@ -74,7 +74,7 @@ function CoachRow({ result, span, counts }: { result: number; span: number; coun
 
 /**
  * The tapped player's week, docked under the Rift and its panels (approved/points/, What binds 5): the
- * shared card's head, his total at the right, the Captain's `17 ×1.5 · Captains averaged 19` once before
+ * shared card's head, his total at the right, the Captain's `17 ×1.5 · Average Captain 19` once before
  * it. Then one ruled table, a series a header row over its games, a coach's result row under them, and
  * Full stats ›. A bench player's points that don't count are grey; one with no games says Didn't play.
  */
@@ -118,7 +118,7 @@ export function PointsCard({ player }: { player: PointsPlayer & Partial<Pick<Poi
         </table>
       )}
       <footer className="points__card-foot">
-        <LinkGo go={cardGo(player.cardId, coach)}>{WORDS.fullStats}</LinkGo>
+        <LinkGo go={cardGo(player.cardId, coach, "points")}>{WORDS.fullStats}</LinkGo>
       </footer>
     </RiftCard>
   );

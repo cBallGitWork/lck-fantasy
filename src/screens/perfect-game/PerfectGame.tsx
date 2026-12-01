@@ -8,7 +8,7 @@ import "./perfect-game.css";
 import { RIFT_VIEW, VIEWS, type PerfectGameData, type PerfectView, type Selection } from "./types";
 import { WORDS } from "./words";
 
-/** Rift view: the seven on the Rift, each with his points and series, C on the Captain. */
+/** Rift view: the seven on the Rift, each with his points and his series line whole, C on the Captain. */
 export function PerfectGameRift({ game, selected, onSelect }: { game: PerfectGameData } & Selection) {
   return (
     <Rift>
@@ -23,6 +23,7 @@ export function PerfectGameRift({ game, selected, onSelect }: { game: PerfectGam
           me={p.mine}
           points={p.points}
           line={p.line}
+          wholeLine
           selected={selected === p.slot}
           onSelect={onSelect && (() => onSelect(p.slot))}
         />

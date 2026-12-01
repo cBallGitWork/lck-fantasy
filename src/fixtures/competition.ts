@@ -1,7 +1,7 @@
 // The made-up Split 1's teams and values, and the sample manager, as the approved pictures share
 // them. Every name and number is an example.
 
-import { REGION, SEASON_DATA as season } from "../region";
+import { REGION, SEASON_DATA as season } from "../../shared/region";
 
 export const TEAMS = {
   T1: "T1",
@@ -53,11 +53,14 @@ function buffMultiplier(name: BuffName): number {
 /** Each Captain's multiplier under Double Captain (spec/06), which the C's hover says while it is on. */
 export const DOUBLE_CAPTAIN_MULTIPLIER = buffMultiplier("Double Captain");
 
+/** The coach's multiplier under Coach Diff (spec/06): the `×3` on his card. */
+export const COACH_DIFF_MULTIPLIER = buffMultiplier("Coach Diff");
+
 /** Each buff's one line (spec/06): its Pick Team card's. */
 export const BUFF_DOES: Record<BuffName, string> = {
   "Bench Boost": "Your bench players score this week too",
   "Double Captain": `A second Captain; both score ×${DOUBLE_CAPTAIN_MULTIPLIER}`,
-  "Coach Diff": `Your coach scores ×${buffMultiplier("Coach Diff")} this week`,
+  "Coach Diff": `Your coach scores ×${COACH_DIFF_MULTIPLIER} this week`,
 };
 
 /** The Captain's points: ×1.5, rounded down, a minus towards zero (spec/05, The Captain). */

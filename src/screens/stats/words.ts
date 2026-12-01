@@ -41,7 +41,7 @@ export const LINE_HEADS = {
   kills: "K",
   deaths: "D",
   assists: "A",
-  gd15: "GD@15",
+  gd15: "Gold lead at 15",
   soloKills: "Solo kills",
   firstBlood: "First blood",
   deathless: "Deathless",

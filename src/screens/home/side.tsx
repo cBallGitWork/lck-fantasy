@@ -1,4 +1,4 @@
-import { BuffIcon, count, FinalTag, GoLink, LinkGo, MainAction, OutlinedKey, ordinal, Panel, pct, RankMove, Table, Tag, Time, weekName } from "../../parts";
+import { BuffIcon, count, FinalTag, GoLink, LinkGo, MainAction, OutlinedKey, Panel, pct, RankMove, Table, Tag, Time, weekName } from "../../parts";
 import { PATHS, profileGo } from "../../paths";
 import { NewsFlag, ROLE_NAME } from "../../rift";
 import type { HomeDeadline, HomeLeague, HomeWeek } from "./types";
@@ -37,7 +37,7 @@ export function DeadlinePanel({ deadline, onPickTeam, onTransfers }: { deadline:
     <Panel title={deadlineTitle(deadline.week)} band className="home__panel">
       <CountdownFigure countdown={deadline.countdown} />
       <p className="home__when home__mid">
-        <Time local={deadline.local} />
+        <Time local={deadline.local} sans />
       </p>
       <div className="home__keys">
         <MainAction wide onClick={onPickTeam}>{WORDS.pickTeam}</MainAction>
@@ -77,7 +77,7 @@ export function DeadlinePanel({ deadline, onPickTeam, onTransfers }: { deadline:
           <div key={n.week}>
             <dt>{weekName(n.week)}</dt>
             <dd className="home__plain">
-              <Time local={n.local} />
+              <Time local={n.local} sans />
             </dd>
           </div>
         ))}
@@ -150,7 +150,8 @@ export function Leagues({ leagues }: { leagues: HomeLeague[] }) {
         rowKey={(l) => l.id}
         columns={[
           { key: "name", cell: (l) => l.name },
-          { key: "rank", figure: true, cell: (l) => <b>{l.kind === "private" ? ordinal(l.rank) : count(l.rank)}</b> },
+          // Plain numbers in every league, private ones too (spec/12-pages.md:140).
+          { key: "rank", figure: true, cell: (l) => <b>{count(l.rank)}</b> },
           { key: "move", figure: true, className: "home__move", cell: (l) => <RankMove move={l.move} /> },
         ]}
       />

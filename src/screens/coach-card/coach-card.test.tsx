@@ -26,7 +26,7 @@ describe("the page", () => {
     expect(text(card(one, "pickTeam", "History"))).toContain("Season1 game");
   });
 
-  test("Transfer out opens Transfers with the coach sold, his slot picked for the list to fill", async () => {
+  test("Sell opens Transfers with the coach sold, his slot picked for the list to fill", async () => {
     // His slot is the dashed empty slot, ↺ to put him back (spec/12, A sold player's slot), the list on coaches.
     expect(TRANSFER_OUT).toBe("/transfers?sell=coach");
     const sold = await htmlAt(TRANSFER_OUT);
@@ -109,7 +109,7 @@ describe("History, from Pick Team (1440.png)", () => {
       "Kim Jeong-gyun",
       "34",
       "Season · 1st of 10 coaches",
-      "Transfer out",
+      "Sell",
       "Compare ›",
       "₩7.0m",
       "price 0.5",
@@ -156,8 +156,8 @@ describe("History, from Pick Team (1440.png)", () => {
       "Most barons60.5+5",
       "Most elders10.1+1",
       "Quick win00.00",
-      "Series won4+12",
-      "Series lost1−1",
+      "Series win4+12",
+      "Series loss1−1",
     ]);
   });
 
@@ -193,7 +193,7 @@ describe("This week, from Points (1440-week.png): the same card as from Pick Tea
       "G1WFirst tower · Most drakes2",
       "G2L—0",
       "G3WFirst tower · Most drakes · Most barons3",
-      "Series won+3",
+      "Series win+3",
       "Sat · v DK 1–02",
       "G1WFirst tower · Most barons2",
       "G214:200",
@@ -202,12 +202,12 @@ describe("This week, from Points (1440-week.png): the same card as from Pick Tea
       "Season",
       "13 games",
       "First tower110.8+9",
-      "Series won4+12",
+      "Series win4+12",
     ]);
   });
 
   test("offers Compare only, and strikes the game that doesn't count", () => {
-    expect(out).not.toContain("Transfer out");
+    expect(out).not.toContain("Sell");
     const marked = html(card(FROM_POINTS, "points", "This week"));
     expect(marked.match(/coach-card__drop/g)).toHaveLength(1);
   });
@@ -263,11 +263,11 @@ describe("Fixtures (the player card's 1440-fixtures.png)", () => {
   });
 });
 
-test("Transfer out shows only from Pick Team; from any other page Compare alone (spec/12-pages.md:317)", async () => {
-  expect(plain(await htmlAt("/coach/kkoma?from=pickTeam"))).toContain("Transfer out");
+test("Sell shows only from Pick Team; from any other page Compare alone (spec/12-pages.md:317)", async () => {
+  expect(plain(await htmlAt("/coach/kkoma?from=pickTeam"))).toContain("Sell");
   const elsewhere = plain(await htmlAt("/coach/kkoma"));
   expect(elsewhere).toContain("Compare ›");
-  expect(elsewhere).not.toContain("Transfer out");
+  expect(elsewhere).not.toContain("Sell");
 });
 
 test("the week's transfers in and out show once the game is live, never before (spec/12-pages.md:301-302)", () => {

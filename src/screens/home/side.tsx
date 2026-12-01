@@ -37,7 +37,7 @@ export function DeadlinePanel({ deadline, onPickTeam, onTransfers }: { deadline:
     <Panel title={deadlineTitle(deadline.week)} band className="home__panel">
       <CountdownFigure countdown={deadline.countdown} />
       <p className="home__when home__mid">
-        <Time local={deadline.local} />
+        <Time local={deadline.local} sans />
       </p>
       <div className="home__keys">
         <MainAction wide onClick={onPickTeam}>{WORDS.pickTeam}</MainAction>
@@ -77,7 +77,7 @@ export function DeadlinePanel({ deadline, onPickTeam, onTransfers }: { deadline:
           <div key={n.week}>
             <dt>{weekName(n.week)}</dt>
             <dd className="home__plain">
-              <Time local={n.local} />
+              <Time local={n.local} sans />
             </dd>
           </div>
         ))}

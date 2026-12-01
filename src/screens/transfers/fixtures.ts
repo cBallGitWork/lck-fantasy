@@ -21,7 +21,7 @@ import {
   WEEK4_SERIES,
   type TeamCode,
 } from "../../fixtures/week3";
-import { mToWon, sum } from "../../parts";
+import { mToWon, sum, timeIn } from "../../parts";
 import { weekPointsOf } from "../../fixtures/players";
 import { SEASON_PLAYERS } from "../stats/fixtures";
 import type { CardFacts } from "./card";
@@ -94,12 +94,18 @@ export const PLAYERS: ListPlayer[] = [
   ),
 ];
 
-/** The week's confirms, newest first. */
+/** The picture's zone, London, where the confirms' times are read. */
+const ZONE = "Europe/London";
+
+/** When a confirm was made: the instant, and it in London. */
+const madeAt = (at: string) => ({ at, ...timeIn(at, ZONE) });
+
+/** The week's confirms, newest first: Tuesday 9:10pm and Monday 6:02pm in London. */
 export const CONFIRMS: Confirm[] = [
-  { id: "c2", local: "Tue 9:10pm", moves: [{ out: "Kiin", in: "Zeus" }], hit: HIT_POINTS },
+  { id: "c2", ...madeAt("2027-01-19T21:10:00Z"), moves: [{ out: "Kiin", in: "Zeus" }], hit: HIT_POINTS },
   {
     id: "c1",
-    local: "Mon 6:02pm",
+    ...madeAt("2027-01-18T18:02:00Z"),
     moves: [
       { out: "Peyz", in: "Ruler" },
       { out: "Lehends", in: "Delight" },

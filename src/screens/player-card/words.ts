@@ -12,7 +12,7 @@ export const WORDS = {
   noSuchPlayer: "No such player",
   compare: "Compare",
   swap: "Swap with bench",
-  transferOut: "Transfer out",
+  transferOut: "Sell",
   season: HEADS.season,
   price: "price",
   champions: "Champions",
@@ -48,5 +48,5 @@ export const transfersThisWeek = (inOut: string) => `${inOut} transfers this wee
 /** `15 games`, `1 game`: beside the Season panel's head. */
 export const gamesCount = (n: number) => `${n} ${n === 1 ? "game" : "games"}`;
 
-/** `Captain 17 × 1.5, rounded down`: his points before the Captain, and the multiplier (spec/05). */
-export const captainSum = (raw: number, multiplier: number) => `Captain ${raw} × ${multiplier}, rounded down`;
+/** `Captain 17 ×1.5, rounded down`: his points before the Captain, and the multiplier (spec/05). */
+export const captainSum = (raw: number, multiplier: number) => `Captain ${raw} ×${multiplier}, rounded down`;

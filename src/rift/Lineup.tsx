@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Crest, cx, MeDot, PlayerPhoto, selectable, Tag } from "../parts";
+import { Crest, cx, Hint, MeDot, PlayerPhoto, selectable, Tag } from "../parts";
 import "./Lineup.css";
 import type { RoleKey, SlotKey } from "./roles";
 import { LINEUP_ORDER } from "./roles";
@@ -21,6 +21,8 @@ export interface LineupCardProps {
   me?: boolean;
   /** A tag at the portrait's foot, such as `Not starting`. */
   news?: string;
+  /** The tag's hover, where it has one: Coach Diff's line on Home's `×3`. */
+  newsHint?: string;
   /** The line above the footer: the week's fixtures or series points. */
   next?: ReactNode;
   /** The footer: Form and price on Pick Team, points on Points. */
@@ -46,7 +48,7 @@ export function LineupCard(p: LineupCardProps) {
         {mark}
         {p.news && (
           <span className="pcard__news">
-            <Tag>{p.news}</Tag>
+            <Tag>{p.newsHint ? <Hint line={p.newsHint}>{p.news}</Hint> : p.news}</Tag>
           </span>
         )}
       </div>

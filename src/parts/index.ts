@@ -102,6 +102,7 @@ export {
   SAVED_NEWS,
   SPONSOR_CHEER,
   TAG_WORD,
+  teamFull,
   TIER_WORDS,
   tierHangul,
   tierName,

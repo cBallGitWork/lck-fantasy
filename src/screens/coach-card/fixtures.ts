@@ -1,6 +1,6 @@
 // kkOma's card on the made-up Split 1 (docs/design/approved/coach-card/coach.html), at the preview's
 // one moment (src/fixtures/weeks.ts, NOW): Week 3 Saturday, T1 v DK game 2 live. From Pick Team the
-// card carries Transfer out and the Roster; from Points only Compare. Its series and points come from
+// card carries Sell and the Roster; from Points only Compare. Its series and points come from
 // the shared Week 3 (week3.ts).
 import { hangulOf, ROSTERS, T1_PRICES_M } from "../../fixtures/rosters";
 import { playedFromSide, seriesById } from "../../fixtures/series";

@@ -12,7 +12,7 @@ import { cardTitle } from "./words";
 /** The tab each opening starts on, as the picture draws it: History from Pick Team, This week from Points. */
 export const FIRST_TAB: Record<CoachFrom, CoachTab> = { pickTeam: "History", points: "This week" };
 
-/** Where Transfer out goes: Transfers with the coach sold. */
+/** Where Sell goes: Transfers with the coach sold. */
 export const TRANSFER_OUT = transfersSelling("coach");
 
 /** The coach card as a page: the card over the page that opened it, its tabs working on the data. */

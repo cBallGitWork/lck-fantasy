@@ -8,7 +8,7 @@ export const WORDS = {
   /** The tab list's name, for a reader. */
   card: "Coach card",
   compare: "Compare",
-  transferOut: "Transfer out",
+  transferOut: "Sell",
   season: HEADS.season,
   price: "price",
   fixtures: "Fixtures",
@@ -31,8 +31,8 @@ export const WORDS = {
   /** Roster: a player's season points. */
   seasonPts: "Season pts",
   owned: HEADS.owned,
-  seriesWon: "Series won",
-  seriesLost: "Series lost",
+  seriesWon: "Series win",
+  seriesLost: "Series loss",
 } as const;
 
 /** What a tab shows when this opening has no data for it, so the panel is never blank. */

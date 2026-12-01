@@ -28,7 +28,7 @@ export function RiftCard({
   hangul?: string;
   /** After the name: the Captain's C, a price. */
   marks?: ReactNode;
-  /** Before the figure: `17 ×1.5 · Captains averaged 19`. */
+  /** Before the figure: `17 ×1.5 · Average Captain 19`. */
   note?: ReactNode;
   figure: ReactNode;
   className?: string;

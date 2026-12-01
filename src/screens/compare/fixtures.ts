@@ -139,8 +139,8 @@ export const RYU: ComparePlayer = fromStats("Ryu", NEXT_GEN, [
   { line: "Most barons", total: 3, points: 2 },
   { line: "Most elders", total: 0, points: 0 },
   { line: "Quick win", total: 1, points: 0 },
-  { line: "Series won", total: 6, points: 18, series: true },
-  { line: "Series lost", total: 0, points: 0, series: true },
+  { line: "Series win", total: 6, points: 18, series: true },
+  { line: "Series loss", total: 0, points: 0, series: true },
 ]);
 
 /** Every player Compare has lines for, by name. */

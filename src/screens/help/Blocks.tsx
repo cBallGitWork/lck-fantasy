@@ -203,7 +203,7 @@ export function BlockView({ block, data }: { block: Block; data: HelpData }) {
             <tr key={name}>
               <td>{name}</td>
               {note === undefined ? <td>{value}</td> : <td className="num">{value}</td>}
-              {note !== undefined && <td className="quiet">{note}</td>}
+              {note !== undefined && <td className="help__note">{note}</td>}
             </tr>
           ))}
         </tbody>

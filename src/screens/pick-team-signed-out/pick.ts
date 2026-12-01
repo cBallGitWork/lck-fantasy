@@ -7,7 +7,8 @@ import { allPicks, pickKey, picksPerTeam, type Pick, type PlayerRole, type Role,
 import { formatWon } from "../../parts";
 import { sum } from "../../../shared/sum";
 import { BENCH_SLOTS, type PersonRole, type RoleKey, type SquadSlot } from "../../rift";
-import { WORDS, teamFull, toPick } from "./words";
+import { teamFull } from "../../parts";
+import { WORDS, toPick } from "./words";
 
 /** A player or coach the list offers. A coach is his team's pick (spec/01), shown by his name. */
 export interface GuestPlayer {
@@ -51,10 +52,10 @@ export function holders(squad: Squad, players: readonly GuestPlayer[]): Partial<
 }
 
 /** How many places the squad has: the starters' slots and the bench. */
-const size = (settings: SquadSettings) => sum(Object.values(settings.starterSlots)) + settings.benchSize;
+export const squadSize = (settings: SquadSettings) => sum(Object.values(settings.starterSlots)) + settings.benchSize;
 
 /** How many places are still empty. */
-export const leftToPick = (squad: Squad, settings: SquadSettings) => size(settings) - allPicks(squad).length;
+export const leftToPick = (squad: Squad, settings: SquadSettings) => squadSize(settings) - allPicks(squad).length;
 
 const isPicked = (squad: Squad, pick: Pick) => allPicks(squad).some((held) => pickKey(held) === pickKey(pick));
 

@@ -95,10 +95,10 @@ describe("kkOma v Ryu", () => {
       "6", "0.5", "+5", "Most barons", "+2", "0.2", "3",
       "1", "0.1", "+1", "Most elders", "0", "0.0", "0",
       "0", "0.0", "0", "Quick win", "0", "0.1", "1",
-      "4", "+12", "Series won", "+18", "6",
-      "1", "−1", "Series lost", "0", "0",
+      "4", "+12", "Series win", "+18", "6",
+      "1", "−1", "Series loss", "0", "0",
     ]);
-    expect(out).toContain("4+12Series won+186");
+    expect(out).toContain("4+12Series win+186");
   });
 
   test("searching from a coach lists coaches only, with no Other roles", () => {

@@ -6,13 +6,14 @@ import { BUFFS } from "../../fixtures/week3";
 import { ACCOUNT_MENU } from "../../parts/frame/TopBar";
 import { MINUS, RIOT_NOTICE } from "../../parts";
 import { helpGo, PATHS, pathTo, PRICES_RULE, RULES_HASH } from "../../paths";
+import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, html, htmlAt, plain } from "../../testing/render";
 import { coachRows, playerRows, tierRows, type HelpData } from "./facts";
 import { GUIDE } from "./guide/words";
 import { HelpPage, viewOf } from "./HelpPage";
 import { HELP_DATA } from "./index";
 import { FIRST_RULE, RULES } from "./rules/words";
-import { coachLine, playerLine } from "./words";
+import { coachLine, playerLine, RULES_MENU_TITLE } from "./words";
 
 const DATA: HelpData = { ...HELP_DATA, zone: "UTC" };
 const page = (hash: string, data = DATA) => html(<HelpPage hash={hash} data={data} />);
@@ -47,6 +48,15 @@ describe("Help: the guide, one page at a time (spec/12, Help)", () => {
   test("step 4 links the full scoring table in Rules", () => {
     expect(page("points-scored")).toContain(`href="${pathTo(helpGo("scoring"))}"`);
   });
+
+  test("Flol in 60 seconds: each fact's note is grey at the table's size, never 12 (approved/help/1440.png)", () => {
+    const table = page("").match(/<table class="help__table help__facts">.*?<\/table>/)?.[0] ?? "";
+    expect(table.match(/<td class="help__note">/g)).toHaveLength(6);
+    expect(table).not.toContain("quiet");
+    const note = cssRule(cssFile(import.meta.dirname, "help.css"), ".help__note");
+    expect(note).toContain("color: var(--mid);");
+    expect(note).not.toContain("font-size");
+  });
 });
 
 describe("Rules: every rule in groups that open and close", () => {
@@ -54,6 +64,13 @@ describe("Rules: every rule in groups that open and close", () => {
     const out = page(RULES_HASH);
     expectInOrder(plain(out), RULES.map((g) => g.group));
     expect(openRule(out)).toEqual([FIRST_RULE]);
+  });
+
+  test("the Rules menu is the side column's first child, held at its top as the page scrolls (approved/help/help.html, aside)", () => {
+    expect(page(RULES_HASH)).toContain(`<aside class="help__side"><section class="side-section"><h2 class="side-section__title">${RULES_MENU_TITLE}</h2>`);
+    const side = cssRule(cssFile(import.meta.dirname, "help.css"), ".help__side");
+    expect(side).toContain("position: sticky;");
+    expect(side).toContain("align-self: start;");
   });
 
   test("covers Squad, Transfers, Captain, Scoring, Buffs, Prices, Leagues and Ranks", () => {

@@ -13,6 +13,7 @@ import {
   leftToPick,
   removeAt,
   saveBlock,
+  squadSize,
   teamCapLine,
   unpicked,
   type FrontDoorRules,
@@ -94,7 +95,7 @@ export function FrontDoor(props: FrontDoorProps) {
     const p = held[slot];
     return p
       ? { name: p.name, team: p.team, price: formatWon(p.priceWon), sell: true, line: nextAgainst(props.next[p.team]) || NONE }
-      : { name: slot === "flex" || isBench(slot) ? WORDS.anyRole : ROLE_NAME[slot as keyof typeof ROLE_NAME], team: "", empty: true, line: "+" };
+      : { name: isBench(slot) ? WORDS.anyRole : ROLE_NAME[slot as keyof typeof ROLE_NAME], team: "", empty: true, line: "+" };
   };
 
   return (
@@ -171,6 +172,7 @@ export function FrontDoor(props: FrontDoorProps) {
       </div>
       {step === 1 && (
         <SignUpStepOne
+          squadSize={squadSize(rules.squad)}
           onContinue={(chosen) => {
             setProvider(chosen);
             setStep(2);

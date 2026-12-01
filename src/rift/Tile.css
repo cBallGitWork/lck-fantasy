@@ -171,6 +171,11 @@
 .tile__line--fixtures {
   color: var(--text);
 }
+/* A line shown whole: it wraps where the tile is too narrow, never cut with "…" (plate.md, Long names). */
+.tile__line--whole {
+  white-space: normal;
+  text-overflow: clip;
+}
 
 /* Chosen: a heavy rule round the tile. Could go there: dashed. */
 .tile--selected {

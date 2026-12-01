@@ -1,0 +1,14 @@
+/* The card's birthday band: the news band's height and weight, in the ink colour (spec/13, Birthday week). */
+.birthday-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: var(--m-card-head);
+  padding: 0 var(--s-5);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: var(--w-semi);
+}
+[role="dialog"]:has(> * > .birthday-banner:first-child) > [aria-label="Close"] {
+  color: var(--on-ink);
+}

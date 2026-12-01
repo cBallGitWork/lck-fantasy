@@ -1,0 +1,34 @@
+// @vitest-environment node
+import { expect, test, vi } from "vitest";
+import { PATHS } from "../paths";
+import { html, htmlAt, plain } from "../testing/render";
+import { BirthdayBanner, Cake } from ".";
+import { birthdayBanner, WORDS } from "./words";
+
+// Faker's birthday in the gameweek now: the season's data has nobody's in its Week 3.
+vi.mock("../../shared/birthday", () => ({ hasBirthday: (name: string) => name === "Faker" }));
+
+const CAKE = `aria-label="${WORDS.birthday}"`;
+/** Each cake's name: the text just before it. */
+const caked = (markup: string) => [...markup.matchAll(new RegExp(`([\\w]+)(?:</[a-z]+>)?\\s*(?:<!-- -->)?\\s*<span role="img" ${CAKE}`, "g"))].map((m) => m[1]);
+
+test.each([
+  ["Stats", PATHS.stats],
+  ["the LCK hub's Teams", `${PATHS.hub}?tab=Teams&team=T1`],
+  ["Pick Team", PATHS.pickTeam],
+  ["Transfers", PATHS.transfers],
+  ["Points", PATHS.points],
+  ["Compare", "/compare/faker"],
+  ["his card", "/player/faker"],
+])("in his birthday's week a cake shows by his name on %s, by nobody else's (spec/13-korean-touches.md:53-54; UI-348)", async (_, path) => {
+  const out = await htmlAt(path);
+  expect(out).toContain(CAKE);
+  expect(new Set(caked(out))).toEqual(new Set(["Faker"]));
+});
+
+test("his card carries the birthday band; another's doesn't (spec/13-korean-touches.md:53-54; UI-348)", async () => {
+  expect(plain(await htmlAt("/player/faker"))).toContain(birthdayBanner("Faker"));
+  // Every card is the pictures' Faker until the backend feeds it, so another's is drawn alone.
+  expect(html(<BirthdayBanner name="Chovy" />)).toBe("");
+  expect(html(<Cake name="Chovy" />)).toBe("");
+});

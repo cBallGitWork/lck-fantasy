@@ -1,6 +1,6 @@
 // The coach card's tabs: This week, Fixtures, History and Roster (coach.html; Fixtures as the player card's).
 import { Fragment } from "react";
-import { DOT, gameNo, LiveTag, money, MeDot, NONE, pct, perGame, seriesResult, seriesTitle, signed, sum, Table, TeamCode, Time, VERSUS, weekName, YOUR_TIME } from "../../parts";
+import { Cake, DOT, gameNo, LiveTag, MeDot, money, NONE, pct, perGame, seriesResult, seriesTitle, signed, sum, Table, TeamCode, Time, VERSUS, weekName, YOUR_TIME } from "../../parts";
 import { ROLE_NAME } from "../../rift";
 import type { CoachHistory, CoachWeek, FixtureRow, HistoryRow, PastSeason, PlayedSeries, RosterRow, WeekSeries } from "./types";
 import { scoredBy, seriesIfs, WORDS } from "./words";
@@ -168,6 +168,7 @@ export function CoachRoster({ rows }: { rows: RosterRow[] }) {
             cell: (r) => (
               <>
                 {r.name}
+                <Cake name={r.name} />
                 {r.mine && <MeDot />}
               </>
             ),

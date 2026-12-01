@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import {
+  Cake,
   CHEER_KEY,
   CHEER_LABEL,
   CHEER_WORD,
@@ -157,7 +158,8 @@ function Series({ item, multiplier }: { item: SeriesItem; multiplier: number }) 
         {item.players.map((p, i) => (
           <Fragment key={p.name}>
             {i > 0 && DOT}
-            <TeamCode team={p.team} /> {p.name} {playerPoints(p, multiplier)}
+            <TeamCode team={p.team} /> {p.name}
+            <Cake name={p.name} /> {playerPoints(p, multiplier)}
           </Fragment>
         ))}
       </small>

@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { beyondStrip, Crest, Empty, money, inOut, LinkGo, oneDecimal, ordinal, OutlinedKey, pct, perGame, placeOf, PriceMove, SeriesStrip, SideSection, signed, Table, TabPanel, Tabs, Tag } from "../../parts";
+import { beyondStrip, BirthdayBanner, Cake, Crest, Empty, inOut, LinkGo, money, oneDecimal, ordinal, OutlinedKey, pct, perGame, placeOf, PriceMove, SeriesStrip, SideSection, signed, Table, TabPanel, Tabs, Tag } from "../../parts";
 import { playerId } from "../../fixtures/week3";
 import { compareGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
@@ -29,12 +29,14 @@ export function CoachCard({
   return (
     <article className="coach-card">
       {data.news && <p className="coach-card__news">! {data.news}</p>}
+      <BirthdayBanner name={head.name} />
       <header className="coach-card__head">
         <Crest team={head.team} />
         <div className="coach-card__who">
           <Tag>{`${ROLE_NAME.coach} · ${head.team}`}</Tag>
           <h1 className="coach-card__name">
             {head.name}
+            <Cake name={head.name} />
             <span className="coach-card__hangul">{head.hangul}</span>
           </h1>
           <p className="coach-card__legal quiet">{head.legal}</p>

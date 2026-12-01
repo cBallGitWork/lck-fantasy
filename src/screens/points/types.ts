@@ -41,7 +41,6 @@ export interface PointsPlayer {
   /** The id his player or coach card is reached by. */
   cardId: string;
   mark?: Mark;
-  birthday?: boolean;
   /** The week's points; absent when he didn't play. */
   points?: number;
   /** His points count towards the total: false for a bench player with no Bench Boost and no auto-sub (spec/12, Points). */

@@ -63,6 +63,14 @@ describe("You (spec/12, Series page)", () => {
   });
 });
 
+/** The line from whole managers: each one's points from `points` by `seriesYou`, subs made. */
+const lineOf = (mine: SeriesManager | null, managers: readonly SeriesManager[], points: ReadonlyMap<string, number>) =>
+  seriesLine(
+    mine === null ? null : seriesYou(mine, points, true),
+    managers.map((one) => ({ firstGameweek: one.firstGameweek, points: seriesYou(one, points, true) })),
+    GAMEWEEK,
+  );
+
 describe("the line", () => {
   const t1 = manager(fourFromT1()); // 29
   const twoIn = manager(validSquad(), { played: new Set() }); // Oner 6, Keria 5: 11
@@ -70,21 +78,21 @@ describe("the line", () => {
 
   test("the average is over every manager whose team scores, 0 for one with nobody in it, rounded down", () => {
     // (29 + 11 + 0) / 3 = 13.3, shown as 13.
-    expect(seriesLine(t1, [t1, twoIn, elsewhere], GAMEWEEK, T1_DK, true)).toEqual({ you: 29, average: 13 });
+    expect(lineOf(t1, [t1, twoIn, elsewhere], T1_DK)).toEqual({ you: 29, average: 13 });
   });
 
   test("a late joiner whose first gameweek is still to come is left out", () => {
     const late = manager(fourFromT1(), { firstGameweek: GAMEWEEK + 1 });
-    expect(seriesLine(t1, [twoIn, elsewhere, late], GAMEWEEK, T1_DK, true).average).toBe(5);
+    expect(lineOf(t1, [twoIn, elsewhere, late], T1_DK).average).toBe(5);
   });
 
   test("signed out or with no team: no You, the average alone", () => {
-    expect(seriesLine(null, [t1, twoIn], GAMEWEEK, T1_DK, true)).toEqual({ you: null, average: 20 });
+    expect(lineOf(null, [t1, twoIn], T1_DK)).toEqual({ you: null, average: 20 });
   });
 
   test("a negative average rounds down, and nobody scoring averages 0", () => {
     const minus = byPick([[oner, -1], [keria, 0]]);
-    expect(seriesLine(null, [twoIn, elsewhere], GAMEWEEK, minus, true).average).toBe(-1);
-    expect(seriesLine(null, [], GAMEWEEK, T1_DK, true).average).toBe(0);
+    expect(lineOf(null, [twoIn, elsewhere], minus).average).toBe(-1);
+    expect(lineOf(null, [], T1_DK).average).toBe(0);
   });
 });

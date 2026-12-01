@@ -34,19 +34,17 @@ export function seriesYou(manager: SeriesManager, points: ReadonlyMap<string, nu
   return sum(scoring.map((pick) => points.get(pickKey(pick)) ?? 0));
 }
 
-/** The line for `mine` (null with no team), the average over every manager whose team scores in
+/** A manager's points from the series (`seriesYou`), with the first gameweek his team scores. */
+export interface SeriesPoints {
+  firstGameweek: number;
+  points: number;
+}
+
+/** The line for `you` (null with no team), the average over every manager whose team scores in
  *  `gameweek`, 0 for one with nobody in the series; a late joiner yet to score is left out. The
- *  average rounds down: 14.6 is 14. With nobody scoring it is 0. */
-export function seriesLine(
-  mine: SeriesManager | null,
-  managers: readonly SeriesManager[],
-  gameweek: number,
-  points: ReadonlyMap<string, number>,
-  subsMade: boolean,
-): SeriesLine {
+ *  average rounds down: 14.6 is 14. With nobody scoring it is 0. Each manager's points come from
+ *  `seriesYou`, read a page at a time, so the line itself sees numbers only. */
+export function seriesLine(you: number | null, managers: readonly SeriesPoints[], gameweek: number): SeriesLine {
   const scoring = managers.filter((manager) => manager.firstGameweek <= gameweek);
-  return {
-    you: mine === null ? null : seriesYou(mine, points, subsMade),
-    average: flooredAverage(scoring.map((manager) => seriesYou(manager, points, subsMade))),
-  };
+  return { you, average: flooredAverage(scoring.map((manager) => manager.points)) };
 }

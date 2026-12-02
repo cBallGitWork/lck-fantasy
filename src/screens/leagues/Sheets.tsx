@@ -164,9 +164,9 @@ export function DeleteSheet({
 }
 
 /** The maker removing a manager: the team, the ban, then Remove (remove.html; spec/08). */
-export function RemoveSheet({ team, onRemove, onClose }: { team: string; onRemove: () => void; onClose: () => void }) {
+export function RemoveSheet({ teamName, onRemove, onClose }: { teamName: string; onRemove: () => void; onClose: () => void }) {
   return (
-    <Modal kind="sheet" title={removeTitle(team)} onClose={onClose}>
+    <Modal kind="sheet" title={removeTitle(teamName)} onClose={onClose}>
       <p>{WORDS.cantRejoin}</p>
       <SheetKeys onBack={onClose}>
         <OutlinedKey ends onClick={onRemove}>

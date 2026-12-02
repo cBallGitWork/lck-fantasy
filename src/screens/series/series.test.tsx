@@ -9,7 +9,7 @@ import { SERIES_BY_ID, SERIES_VIEWS } from "./fixtures";
 import { SeriesFinal, SeriesLive, SeriesNext } from "./SeriesPage";
 import { EVENT, WORDS } from "./words";
 
-const account = MANAGER.team;
+const account = MANAGER.teamName;
 
 /** The page above its footer. */
 const page = (out: string) => out.split("<footer")[0] ?? "";

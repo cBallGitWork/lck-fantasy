@@ -85,7 +85,7 @@ function Banner({ manager, follow, onFollow }: { manager: ProfileManager; follow
         {manager.hangul}
       </h1>
       <p className="profile__team">
-        <b>{manager.team}</b>
+        <b>{manager.teamName}</b>
         <span className="profile__name">
           <Flag country={manager.country} className="profile__flag" />
           {manager.name}

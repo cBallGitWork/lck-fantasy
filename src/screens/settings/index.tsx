@@ -111,7 +111,7 @@ export function Settings({
         onDelete={() => setDeleting(true)}
       />
       {deleting && (
-        <DeleteSheet team={saved.teamName} rows={deleteRows} onBack={() => setDeleting(false)} onDelete={onDeleteAccount} onDownload={download} />
+        <DeleteSheet teamName={saved.teamName} rows={deleteRows} onBack={() => setDeleting(false)} onDelete={onDeleteAccount} onDownload={download} />
       )}
     </>
   );

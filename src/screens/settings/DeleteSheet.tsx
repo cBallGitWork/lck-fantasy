@@ -5,13 +5,13 @@ import { erased, WORDS } from "./words";
 
 /** The Delete account sheet: what goes (the team named once, in the sentence), who each private league passes to, then Back or Delete account. */
 export function DeleteSheet({
-  team,
+  teamName,
   rows,
   onBack,
   onDelete,
   onDownload,
 }: {
-  team: string;
+  teamName: string;
   rows: DeleteRow[];
   onBack: () => void;
   onDelete: () => void;
@@ -19,7 +19,7 @@ export function DeleteSheet({
 }) {
   return (
     <Modal kind="sheet" title={WORDS.deleteTitle} onClose={onBack}>
-      <p className="settings__lead">{erased(team)}</p>
+      <p className="settings__lead">{erased(teamName)}</p>
       <ul className="settings__list">
         {rows.map((row) => (
           <li key={row.what} className="settings__list-row">

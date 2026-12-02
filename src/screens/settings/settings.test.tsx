@@ -160,7 +160,7 @@ describe("Settings, each tab as its picture draws it", () => {
 });
 
 test("the Delete sheet lists what goes, then Back and Delete account", () => {
-  const out = text(<DeleteSheet team={SAVED.teamName} rows={DELETE_ROWS} onBack={noop} onDelete={noop} onDownload={noop} />);
+  const out = text(<DeleteSheet teamName={SAVED.teamName} rows={DELETE_ROWS} onBack={noop} onDelete={noop} onDownload={noop} />);
   expectInOrder(out, [
     "Delete account?",
     "Baron Steal FC is deleted at once. You can't undo this.",

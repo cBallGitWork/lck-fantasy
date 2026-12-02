@@ -30,7 +30,15 @@ interface TestManagerRoll {
 }
 
 /** The account a test manager signs up with: never shown to a manager. */
-const testManagerAccount = (n: number) => `test-manager-${n}`;
+const TEST_MANAGER_ACCOUNT = "test-manager-";
+const testManagerAccount = (n: number) => `${TEST_MANAGER_ACCOUNT}${n}`;
+
+/** A test manager's number from his account, so his rolls come out the same on every run. */
+export function testManagerNumber(account: string): number {
+  const n = Number(account.slice(TEST_MANAGER_ACCOUNT.length));
+  if (!account.startsWith(TEST_MANAGER_ACCOUNT) || !Number.isInteger(n)) throw new Error(`${account} isn't a test manager's account.`);
+  return n;
+}
 
 /** How many test managers a run's groups hold. */
 export const testManagerCount = (groups: readonly TestManagerGroup[]) => sum(groups.map((group) => group.managers));

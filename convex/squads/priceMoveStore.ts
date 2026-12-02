@@ -22,14 +22,17 @@ import { latestPicks } from "./storedWeek";
  * ones; both return `moved: null`. Transfers are the changes from each squad saved at the last
  * deadline; a new squad counts only as owners. Once a gameweek: a second is a broken call, said so.
  * A move that changed no price stores no row, so a second run after it isn't caught: harmless, as
- * it reads the same squads and games and stores the same.
+ * it reads the same squads and games and stores the same. With `thenTestManagers`, the season's
+ * test managers make their week after the last (convex/admin/testManagerDeadline.ts).
  */
 export const movePrices = internalMutation({
-  args: { season: v.id("seasons"), gameweeks: v.array(v.number()) },
-  handler: async (ctx, { season, gameweeks: [gameweek, ...rest] }) => {
+  args: { season: v.id("seasons"), gameweeks: v.array(v.number()), thenTestManagers: v.optional(v.boolean()) },
+  handler: async (ctx, { season, gameweeks: [gameweek, ...rest], thenTestManagers }) => {
     if (gameweek === undefined) throw new Error("No gameweek to move prices at.");
     const result = await moveAt(ctx, season, gameweek);
-    if (rest.length > 0) await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.movePrices, { season, gameweeks: rest });
+    if (rest.length > 0) await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.movePrices, { season, gameweeks: rest, thenTestManagers });
+    // Test managers trade at the moved prices, so they make their week once the last move is stored.
+    else if (thenTestManagers === true) await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season });
     return result;
   },
 });

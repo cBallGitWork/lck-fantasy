@@ -3,8 +3,8 @@
 
 /** A live game's feed went down; a live player has no lane opponent; a test manager's points, as
  *  the app scored them, differ from the backtest scorer's (spec/10, The road to launch, step 1); a page
- *  broke in a manager's browser (#620). */
-export const ALERT_KINDS = ["feedDown", "noLaneOpponent", "pointsMismatch", "pageError"] as const;
+ *  broke in a manager's browser (#620); a test manager's week was refused by a save's rules (#400). */
+export const ALERT_KINDS = ["feedDown", "noLaneOpponent", "pointsMismatch", "pageError", "testManagerRefused"] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 
 /** An alert to raise: its kind, its line, and what it names (a game, a manager, a pick). */

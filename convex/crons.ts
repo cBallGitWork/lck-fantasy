@@ -1,0 +1,13 @@
+// The server's own clock (Convex crons): what runs with nobody pressing anything.
+import { cronJobs } from "convex/server";
+import { internal } from "./_generated/api";
+
+/** How often lolesports.com's league pages are read for new series and series now over: a series is
+ *  listed days before it starts, so a quarter-hour finds each in time, and stops an unplayed game soon after. */
+const SCHEDULE_READ_MINUTES = 15;
+
+const crons = cronJobs();
+
+crons.interval("read the league schedules", { minutes: SCHEDULE_READ_MINUTES }, internal.outbound.schedulePage.readSchedules);
+
+export default crons;

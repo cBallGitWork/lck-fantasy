@@ -14,8 +14,8 @@
 #   2. A resume. An unfinished build's draft (`wip/issue-N-*`) gets one more build of N, which carries on from it,
 #      and the label RESUMED_LABEL, unless N waits on Craig's rules (`rules:open`: his answer restarts it).
 #   3. A new build. Ready issues, oldest first: `lane:auto` (a grill's issues) or `rules:clear` (the sweep found
-#      every rule settled), with no `rules:open`, `lane:craig` or STALE_LABEL, and no open pull request naming them
-#      (`Part of #N` or `Closes #N`). The drift-pass issue has its own job.
+#      every rule settled), with no `rules:open`, `lane:craig` or STALE_LABEL, no `Waits on: #a, #b` line in its body
+#      naming an open issue, and no open pull request naming them (`Part of #N` or `Closes #N`). The drift-pass issue has its own job.
 # Two builds never run at once on issues naming the same spec/NN file, so builders work in different folders. A
 # build in flight is read from its run name (claude-build.yml's run-name, "<mode> #N").
 # Every pass it rewrites the `Today` issue (label `lead:board`): next up in build order, in flight, blocked and on
@@ -341,11 +341,15 @@ jobs:
           # Craig labels it), `rules` (waits on Craig's answers), `craig` (lane:craig), or nothing
           issues=$(gh issue list --state open --limit 300 --json number,title,body,labels,author)
           ready=$(jq -r '
-              .[] | select(((.title + " " + ([.labels[]?.name] | join(" "))) | test(env.OWN_JOBS)) | not)
+              [.[].number] as $open
+              | .[] | select(((.title + " " + ([.labels[]?.name] | join(" "))) | test(env.OWN_JOBS)) | not)
               | select(all(.labels[]?; .name != env.STALE_LABEL and .name != env.STUCK_LABEL))
               | (if any(.labels[]?; .name == env.NEXT_LABEL) then "0" else "1" end) as $prio
               | if any(.labels[]?; .name == "rules:open") then "\($prio):\(.number):rules"
                 elif any(.labels[]?; .name == "lane:craig") then "\($prio):\(.number):craig"
+                # a `Waits on: #a, #b` line in its body holds it while any issue it names is open: built first it only
+                # stops again, a build a day for nothing
+                elif ([(.body // "") | scan("(?m)^Waits on:.*$") | scan("#([0-9]+)")[0] | tonumber] | any(. as $w | $open | any(.[]; . == $w))) then "\($prio):\(.number):waits"
                 elif any(.labels[]?; .name == "lane:auto" or .name == env.CLEAR_LABEL) then "\($prio):\(.number):build"
                 # a `next` label from Craig is a go-ahead even with no spec file named; the build still stops on any open rule
                 elif any(.labels[]?; .name == env.NEXT_LABEL) and ((.title | test(env.NOT_BUILDS; "i")) | not) then "\($prio):\(.number):build"
@@ -410,10 +414,11 @@ jobs:
           # the board: the Today issue, rewritten every pass, so Craig always knows what is next
           title_of() { jq -r --argjson n "$1" '.[] | select(.number == $n) | .title' <<<"$issues"; }
           line() { echo "- #$1 $(title_of "$1")"; }
+          waits_of() { jq -r --argjson n "$1" '[.[].number] as $open | .[] | select(.number == $n) | [(.body // "") | scan("(?m)^Waits on:.*$") | scan("#([0-9]+)")[0] | tonumber | select(. as $w | $open | any(.[]; . == $w)) | "#\(.)"] | join(", ")' <<<"$issues"; }
           # counted in the loop, not with head: under pipefail, head closing the pipe fails the step
           next_up=$(k=0; for row in $ready; do [ "$k" -lt "$NEXT_UP" ] || break; n=${row%%:*}; [ "${row#*:}" = build ] || continue; grep -qx "$n" <<<"$taken" && continue; grep -qx "$n" <<<"$busy_issues" && continue; line "$n"; k=$((k + 1)); done)
           unchecked=$(k=0; for row in $ready; do [ "$k" -lt "$NEXT_UP" ] || break; [ "${row#*:}" = sweep ] || continue; line "${row%%:*}"; k=$((k + 1)); done)
-          blocked=$(for row in $ready; do n=${row%%:*}; case ${row#*:} in rules) echo "- #$n $(title_of "$n"): your answers (its \`## Open rules\` comment has the questions)";; craig) echo "- #$n $(title_of "$n"): you";; stopped) echo "- #$n $(title_of "$n"): its build stopped (the issue's last comment says why); tried again after ${STOPPED_HOURS}h, or once you answer it";; esac; done)
+          blocked=$(for row in $ready; do n=${row%%:*}; case ${row#*:} in rules) echo "- #$n $(title_of "$n"): your answers (its \`## Open rules\` comment has the questions)";; craig) echo "- #$n $(title_of "$n"): you";; waits) echo "- #$n $(title_of "$n"): waits on $(waits_of "$n") (its \`Waits on:\` line), built once they close";; stopped) if grep -qx "$n" <<<"$merged_refs"; then echo "- #$n $(title_of "$n"): part built (a merged pull request is part of it); the rest is tried again after ${STOPPED_HOURS}h"; else echo "- #$n $(title_of "$n"): its build stopped (the issue's last comment says why); tried again after ${STOPPED_HOURS}h, or once you answer it"; fi;; esac; done)
           stuck=$(jq -r '.[] | select(any(.labels[]?; .name == env.STUCK_LABEL)) | "- #\(.number) \(.title): its pull request stayed red after its fix round (the issue says which)"' <<<"$issues")
           today=$(date -u +%Y-%m-%d)
           merged=$(gh pr list --state merged --search "merged:>=$today" --limit 100 --json number,title --jq '.[] | "- #\(.number) \(.title)"')

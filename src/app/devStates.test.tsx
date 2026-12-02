@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, expect, test, vi } from "vitest";
 import { DEV_STATE_PARAM } from "../parts";
+import { SPONSOR_NOTE, WORDS as PART_WORDS } from "../parts/words";
 import { DEV_STATES, DEV_STATES_PATH } from "./devStates";
 import { htmlAt, plain, trucksOutsideCredit } from "../testing/render";
 
@@ -21,7 +22,7 @@ const KEY: Record<string, string> = {
   "leagues/league": "Pub League",
   "leagues/overall": "Unkillable FC",
   "leagues/admin": "Remove a manager",
-  "leagues/create": "Scoring starts",
+  "leagues/create": "Counts from</label>",
   "leagues/created": "OFF-9R3D",
   "leagues/join": "Code or link",
   "leagues/member": "FLOL-22XB",
@@ -36,15 +37,15 @@ const KEY: Record<string, string> = {
   "leagues/none": "None yet",
   "leagues/soon": "Week 4 starts Wed 20 Jan",
   "leagues/loading": "Table loading",
-  "leagues/error": "Table didn’t load",
-  "leagues/unranked": "Overall · Unranked",
+  "leagues/error": "Table didn&#x27;t load",
+  "leagues/unranked": 'Overall · <span class="hint">Unranked',
   "stats/stats": "Players",
   "stats/pergame": 'aria-pressed="true">Per game',
   "stats/coaches": "Most barons",
   "live/live": "1/0/2",
   "live/idle": "Next · Sunday",
   "live/down": "Live points down",
-  "series/series": "Doran",
+  "series/series": "27:10",
   "series/f21": "Gen.G",
   "series/live": "Not final",
   "series/next": "Split 1 Week 4 · Wed 20 Jan",
@@ -59,26 +60,26 @@ const KEY: Record<string, string> = {
   "settings/emails": "Deadline reminder",
   "settings/account": "Sign out",
   "settings/delete": "Backups are deleted within 30 days",
-  "lck-hub/hub": "20–24 Jan",
-  "lck-hub/results": "13–17 Jan",
+  "lck-hub/hub": "lck-hub__time",
+  "lck-hub/results": "lck-hub__series--result",
   "lck-hub/standings": "Baron group",
   "lck-hub/teams": "Academy",
   "player-card/card": "+1,204 / −310 transfers this week",
-  "player-card/week": "+842 / −126 transfers this week",
+  "player-card/week": "Captain 17 ×1.5, rounded down",
   "player-card/fixtures": "Rested for Wednesday",
   "player-card/champs": "Avg pts",
   "coach-card/coach": "+310 / −95 transfers this week",
-  "coach-card/week": "+204 / −58 transfers this week",
+  "coach-card/week": "Series · +3 if won, −1 if lost",
   "coach-card/roster": "Oner",
   "profile/points": "Highest",
   "profile/history": "Week rank",
   "profile/transfers": "Pts gained",
-  "following/following": "Cheer / Jeer ›",
+  "following/following": "Cheer or jeer ›",
   "following/truck": "You can send Jae one cheer or jeer a week.",
   "help/help": "Flol is a free fantasy game",
   "help/help-step4": "‹ Choose your Captain",
   "help/rules": "Selecting your squad",
-  "help/rules-open": "₩15.5m",
+  "help/rules-open": "₩15.2m",
 };
 
 const named = DEV_STATES.map((s) => ({ ...s, name: `${s.page}/${s.state}` }));
@@ -103,6 +104,12 @@ test.each(named)("$name opens at $url and shows its picture's key content", asyn
 
 test.each(named)("$name says Truck only in the truck-hire credit", async ({ url }) => {
   expect(trucksOutsideCredit(plain(await htmlAt(url)))).toEqual([]);
+});
+
+test.each(named)("$name, with the header's sponsor, says all sponsors are made up, once (spec/13-korean-touches.md:19-20; UI-334)", async ({ url }) => {
+  const page = plain(await htmlAt(url));
+  if (!page.includes(PART_WORDS.presentedBy)) return;
+  expect(page.split(SPONSOR_NOTE)).toHaveLength(2);
 });
 
 test.each(withParam)("$name is the param's doing: its route alone doesn't show it", async ({ name, url }) => {

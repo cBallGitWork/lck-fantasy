@@ -1,13 +1,13 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { SAMPLE_MANAGER, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE } from "../fixtures/week3";
+import { MANAGER, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE } from "../fixtures/week3";
 import { html, text } from "../testing/render";
 import {
   Deadline,
   Empty,
   ErrorState,
   Field,
-  ArrowLink,
+  LinkGo,
   Loading,
   MainAction,
   MeDot,
@@ -31,23 +31,23 @@ import {
 } from ".";
 
 describe("top bar", () => {
-  test("names Flol, the eight items in order, the sponsor and the account; the hub's link reads Schedule (spec/12, LCK hub)", () => {
-    const out = text(<TopBar active="points" account={SAMPLE_MANAGER.teamName} />);
-    expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsScheduleLivepresented by SponsorBaron Steal FC ▾");
+  test("names Flol, the eight items in order, the sponsor, Menu (shown only on a narrow window) and the account; the hub's link reads Schedule (spec/12, LCK hub)", () => {
+    const out = text(<TopBar active="points" account={MANAGER.team} />);
+    expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsScheduleLivepresented by SponsorMenu ▾Baron Steal FC ▾");
   });
 
   test("marks the active item", () => {
-    const out = html(<TopBar active="leagues" account={SAMPLE_MANAGER.teamName} />);
+    const out = html(<TopBar active="leagues" account={MANAGER.team} />);
     expect(out).toMatch(/aria-current="page"[^>]*>Leagues/);
     expect(out).toContain('href="/leagues"');
   });
 
   test("a visitor's bar: Stats and Schedule, then Log in (front door picture; spec/16)", () => {
-    expect(text(<TopBar account={null} />)).toBe("FlolStatsSchedulepresented by SponsorLog in ›");
+    expect(text(<TopBar account={null} />)).toBe("FlolStatsSchedulepresented by SponsorMenu ▾Log in ›");
   });
 
   test("opens the account menu when it has items", () => {
-    const out = html(<TopBar account={SAMPLE_MANAGER.teamName} accountMenu={[{ label: "Settings", go: { to: "/settings" } }]} />);
+    const out = html(<TopBar account={MANAGER.team} accountMenu={[{ label: "Settings", go: { to: "/settings" } }]} />);
     expect(out).toContain('aria-expanded="false"');
     expect(out).toContain("Baron Steal FC ▾");
   });
@@ -56,8 +56,8 @@ describe("top bar", () => {
 test("page head shows title, hangul, week, key figure, tags and up to three figures", () => {
   const head = (
     <PageHead
-      title={SAMPLE_MANAGER.teamName}
-      hangul={SAMPLE_MANAGER.hangul}
+      title={MANAGER.team}
+      hangul={MANAGER.hangul}
       week={{ label: "Split 1 · Week 3", prev: { to: "/points" } }}
       figure={94}
       tags={<Tag kind="notFinal">Not final</Tag>}
@@ -106,17 +106,17 @@ test("a toggle's key can show more than a word", () => {
 });
 
 test("a link ends with ›, and one leaving Flol with ↗", () => {
-  expect(text(<ArrowLink go={{ to: "/stats" }}>Full stats</ArrowLink>)).toBe("Full stats ›");
-  expect(html(<ArrowLink go={{ to: "/series/$seriesId", params: { seriesId: "w3 sat" } }}>Series</ArrowLink>)).toContain(
+  expect(text(<LinkGo go={{ to: "/stats" }}>Full stats</LinkGo>)).toBe("Full stats ›");
+  expect(html(<LinkGo go={{ to: "/series/$seriesId", params: { seriesId: "w3 sat" } }}>Series</LinkGo>)).toContain(
     'href="/series/w3%20sat"',
   );
-  const out = html(<ArrowLink out="https://sheepesports.com">More on Sheep Esports</ArrowLink>);
+  const out = html(<LinkGo out="https://sheepesports.com">More on Sheep Esports</LinkGo>);
   expect(out).toContain("↗");
   expect(out).toContain('target="_blank"');
 });
 
 test("deadline and time show your time alone, with no zone and no league time (Craig, 19 Nov 2026)", () => {
-  expect(text(<Deadline {...WEEK4_DEADLINE} />)).toBe("Deadline Wed 7:45am 9h 45m");
+  expect(text(<Deadline {...WEEK4_DEADLINE} />)).toBe("Deadline Wed 7:45am 3d 19h 35m");
   expect(text(<Time local="Sat 10:00pm" />)).toBe("Sat 10:00pm");
 });
 
@@ -178,6 +178,13 @@ test("a menu is a key that opens its list", () => {
   expect(out).toContain("Admin ▾");
 });
 
+test("a menu's item that is off can't be chosen, as a stream not live under More ▾ (spec/12-pages.md:181, UI-085)", () => {
+  const items = [{ label: "LCK · English", onChoose: () => {} }, { label: "Kameto · Français", onChoose: () => {}, off: true }];
+  const out = html(<Menu label="More ▾" startOpen items={items} />);
+  expect(out).toMatch(/menu__item--off" disabled="">Kameto · Français/);
+  expect(out).not.toMatch(/disabled="">LCK · English/);
+});
+
 test("loading draws bars, empty a title and a line, error a title, a line and Try again", () => {
   expect(html(<Loading rows={2} />).match(/state-loading__bar/g)).toHaveLength(2);
   expect(text(<Empty title="No moves yet" />)).toBe("No moves yet");
@@ -197,14 +204,16 @@ test("the series list shows scores with their state, and times for the next", ()
   expect(out).toContain("SatGEN v HLE2–1 Not final");
   expect(out).toContain("SatT1 v DK1–0 Live");
   expect(out).toContain("SunKRX v BRO8:00amSunBFX v DNS10:30am");
-  expect(html(<SeriesList series={WEEK3_SERIES_AT_POINTS} go={(s) => ({ to: "/series/$seriesId", params: { seriesId: s.id } })} />)).toContain(
-    'href="/series/w3-sat-1"',
-  );
+});
+
+test("every series row opens its Series page, on every page that lists one (spec/12-pages.md:88; UI-122, UI-160)", () => {
+  const markup = html(<SeriesList series={WEEK3_SERIES_AT_POINTS} ruled />);
+  for (const s of WEEK3_SERIES_AT_POINTS) expect(markup).toContain(`href="/series/${s.id}"`);
 });
 
 test("the page frame puts the side column after the main", () => {
   const right = html(
-    <PageFrame screen="points" active="points" account={SAMPLE_MANAGER.teamName} side={<p>side</p>}>
+    <PageFrame screen="points" active="points" account={MANAGER.team} side={<p>side</p>}>
       <p>main</p>
     </PageFrame>,
   );

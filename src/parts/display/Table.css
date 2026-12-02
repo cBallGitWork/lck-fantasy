@@ -105,6 +105,10 @@
   border: 0;
   cursor: pointer;
 }
+/* A table wider than its column scrolls sideways in here, not the page (#592). */
+.table__fit {
+  overflow-x: auto;
+}
 .table__scroll {
   overflow: auto;
   max-height: 100vh;

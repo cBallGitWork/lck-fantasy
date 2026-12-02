@@ -1,7 +1,7 @@
-import { money, perGame, result, sum, Table } from "../../parts";
-import type { CardHistory, HistoryRow } from "./types";
+import { DOT, money, perGame, result, sum, Table } from "../../parts";
+import type { CardHistory, HistoryRow } from "./card";
 import { WeekCell, weekStarts } from "./WeekCell";
-import { dot, WORDS } from "./words";
+import { WORDS } from "./words";
 
 /**
  * History: each series with games, K/D/A and points, each week's price and total once; then past LCK
@@ -20,7 +20,7 @@ export function History({ history, shown }: { history: CardHistory; shown: Histo
         rowKey={(r) => r.id}
         columns={[
           { key: "week", head: WORDS.week, cell: (r) => <WeekCell week={r.week} starts={starts.has(r.id)} /> },
-          { key: "series", head: WORDS.series, cell: (r) => `${r.day}${dot}${result(r.score)} ${r.opponent}` },
+          { key: "series", head: WORDS.series, cell: (r) => `${r.day}${DOT}${result(r.score)} ${r.opponent}` },
           { key: "games", head: WORDS.games, figure: true, cell: (r) => r.games },
           { key: "kda", head: WORDS.kda, figure: true, cell: (r) => r.kda },
           { key: "price", head: WORDS.weekPrice, figure: true, cell: (r) => <span className="player-card__quiet quiet">{onStart(r, money(r.priceM))}</span> },

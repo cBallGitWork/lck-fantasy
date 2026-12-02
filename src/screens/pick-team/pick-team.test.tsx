@@ -5,10 +5,11 @@ import { expect, test } from "vitest";
 import { VIEW_KEYS } from "../../parts";
 import { PATHS, pickTeamSwapping } from "../../paths";
 import { expectInOrder, hovers, html, htmlAt, text } from "../../testing/render";
+import { measure } from "../../theme";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM, type PickPlayer } from "./fixtures";
-import { changeCount, pickNews, pickReducer, swapIds, type PickAction, type PickState } from "./rules";
-import { PickTeamView } from "./PickTeamView";
+import { changeCount, pickNews, pickReducer, swapIds, type PickAction, type PickState } from "./model";
+import { PickTeamView } from "./PickTeam";
 
 const roleOf = (id: string) => (PICK_TEAM_DATA.players[id] as PickPlayer).role;
 const priceOf = (id: string) => (PICK_TEAM_DATA.players[id] as PickPlayer).priceM;
@@ -39,10 +40,10 @@ const FAKER_CARD = [
   "Faker",
   "T1 · Mid · ₩18.5m 0.5",
   "Among 10 mids",
-  "Form19.31st",
+  "Form18.32nd",
   "Owned46%1st",
-  "Season582nd",
-  "Last 3 series101210",
+  "Season552nd",
+  "Last 3 series11125",
   "✓ Captain",
   "Full card ›",
 ];
@@ -53,7 +54,7 @@ test("Rift view, Faker tapped, no changes: the picture's content in its order", 
     "Pick Team",
     "팀 선택",
     "Split 1 Week 4",
-    "Deadline Wed 7:45am 9h 45m",
+    "Deadline Wed 7:45am 3d 19h 35m",
     "Rift view",
     "Card view",
     ...BUFFS,
@@ -98,8 +99,8 @@ test("Rift view, Faker tapped, no changes: the picture's content in its order", 
   expect(markup.match(/aria-label="Play /g)).toHaveLength(3);
   expect(hovers(markup)).toContainEqual(["Coach Diff", "Your coach scores ×3 this week"]);
   expect(out).not.toMatch(/\d left/);
-  expect(markup).not.toMatch(/class="arrow-link[^"]*" href="\/transfers"/);
-  expect(markup).toContain('href="/player/faker"');
+  expect(markup).not.toMatch(/class="link-go[^"]*" href="\/transfers"/);
+  expect(markup).toContain('href="/player/faker?from=pickTeam"');
 });
 
 test("Card view (1440-cards.png): the seven starters, then the bench as the same cards with the buffs beside it, then Save", () => {
@@ -107,18 +108,18 @@ test("Card view (1440-cards.png): the seven starters, then the bench as the same
   expectInOrder(out, [
     "Rift view",
     "Card view",
-    "TopZeusHLEv DK, NSForm 16.0₩14.0m",
-    "JungleCanyonGENv BRO, T1Form 16.7₩15.5m",
-    "MidCFakerT1v KT, GENForm 19.3₩18.5m",
-    "BotRulerGENv BRO, T1Form 18.7₩16.0m",
-    "SupportDelightHLEv DK, NSForm 12.7₩10.0m",
+    "TopZeusHLEv DK, NSForm 14.7₩14.0m",
+    "JungleCanyonGENv BRO, T1Form 14.3₩15.5m",
+    "MidCFakerT1v KT, GENForm 18.3₩18.5m",
+    "BotRulerGENv BRO, T1Form 15.0₩16.0m",
+    "SupportDelightHLEv DK, NSForm 9.0₩10.0m",
     // A Flex's role after his team; `Not starting` at his portrait's foot.
-    "FlexNot startingSiwooDK · Topv HLE, KTForm 11.7₩11.5m",
-    "CoachkkOmaT1v KT, GENForm 9.0₩7.0m",
+    "FlexNot startingSiwooDK · Topv HLE, KTForm 9.0₩11.5m",
+    "CoachkkOmaT1v KT, GENForm 11.3₩7.0m",
     // The bench's strip is its order and role (Craig, 25 Nov 2026: "Same cards").
     "Bench",
-    "1. MidBddKTv T1, DKForm 5.3",
-    "2. JungleCuzzKTv T1, DKForm 7.7",
+    "1. MidBddKTv T1, DKForm 7.3",
+    "2. JungleCuzzKTv T1, DKForm 9.7",
     ...BUFFS,
     "No changes",
     "Reset",
@@ -127,17 +128,17 @@ test("Card view (1440-cards.png): the seven starters, then the bench as the same
     ...SIDE_TAIL,
   ]);
   const markup = html(view(PICK_TEAM_STATES.cards));
-  expect(markup.match(/class="lineup-card[ "]/g)).toHaveLength(9);
+  expect(markup.match(/class="pcard[ "]/g)).toHaveLength(9);
   expect(markup).toContain("bench-bar--cards");
   expect(markup).not.toContain("rift-map");
   expect(markup).not.toContain("tile__card");
 });
 
-test("Save sticks to the foot only on a phone, over the Rift's tiles and under a menu; on a desk nothing hides under it", () => {
+test("Save sticks to the foot only in one column (a phone, or 200% zoom), over the Rift's tiles and under a menu; on a desk nothing hides under it", () => {
   const css = readFileSync(join(import.meta.dirname, "pick-team.css"), "utf8");
   const rule = (source: string, selector: string) => source.match(new RegExp(`\\${selector} \\{([^}]*)\\}`))?.[1] ?? "";
   const zIndex = (block: string) => Number(block.match(/z-index: (\d+);/)?.[1]);
-  const [desk, phone = ""] = css.split("@media (max-width: 600px)");
+  const [desk, phone = ""] = css.split(`@media (max-width: ${measure.narrow}px)`);
   expect(desk).not.toContain("sticky");
   const save = rule(phone, ".pick-team__save");
   expect(save).toContain("position: sticky;");
@@ -168,10 +169,10 @@ test("Siwoo, the Flex, tapped: Zeus and both bench players lit, Bench Boost on a
     "DK · Flex · plays Top · ₩11.5m",
     "Not starting Wed",
     "Among 10 tops",
-    "Form11.77th",
-    "Owned12%9th",
-    "Season358th",
-    "Last 3 series654",
+    "Form9.04th",
+    "Owned12%4th",
+    "Season274th",
+    "Last 3 series653",
     "Make Captain",
     "Full card ›",
     ...SIDE_TAIL,
@@ -197,7 +198,7 @@ test("the coach's card has no Captain or swap keys", () => {
   expect(out).not.toContain("Make Captain");
   // He can swap with nobody, so nothing lights or dims.
   expect(html(view({ ...PICK_TEAM_STATES.rift, selected: "kkoma" }))).not.toMatch(/tile--(fit|dim)/);
-  expect(html(view({ ...PICK_TEAM_STATES.rift, selected: "kkoma" }))).toContain('href="/coach/kkoma"');
+  expect(html(view({ ...PICK_TEAM_STATES.rift, selected: "kkoma" }))).toContain('href="/coach/kkoma?from=pickTeam"');
 });
 
 test("tap a player, then one lit up, and they swap: a role starter with the bench or a Flex of his role", () => {

@@ -1,4 +1,4 @@
-import { cx, NONE, pct, SectionHead, signed, Table, TeamCode, type Column } from "../../parts";
+import { Crest, cx, NONE, pct, SectionHead, signed, Table, TeamCode, type Column } from "../../parts";
 import type { StandingsGroup, StandingsRow } from "./types";
 import { STANDINGS_HEADS as HEADS } from "./words";
 
@@ -12,9 +12,12 @@ const columns = (group: StandingsGroup): Column<StandingsRow>[] => [
     key: "team",
     head: HEADS.team,
     cell: (r) => (
-      <b className="lck-hub__code num">
-        <TeamCode team={r.team} />
-      </b>
+      <span className="lck-hub__team">
+        <Crest team={r.team} size="crestSmall" />
+        <b className="lck-hub__code num">
+          <TeamCode team={r.team} />
+        </b>
+      </span>
     ),
   },
   { key: "w", head: HEADS.won, figure: true, cell: (r) => r.won },

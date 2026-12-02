@@ -35,7 +35,7 @@ Craig's rules (16 Nov 2026), held in [spec/13](../../../../spec/13-korean-touche
 - A player in your squad on a pitch or lineup gets a shirt: the Rift, the bench, Home's lineup. Never under 24px.
 - A team on its own gets a crest: fixtures, results, standings, the Series scorebug, the Teams tab, the coach, a supporter league.
 - An empty portrait slot takes the crest until photos exist.
-- A row a role icon already leads takes no team mark: Stats, the Transfers list, Live, feeds, history.
+- A row a role icon already leads takes no team mark: Stats, the Transfers list, Live, feeds, history. Overruled, 30 Nov 2026 (Craig, "Yes to all"): player rows carry a crest beside the team bar (spec/13). The picture is to be redrawn.
 - A colour fill only where a crest won't fit, as Live's stream scorebug.
 
 ## Rights

@@ -1,0 +1,152 @@
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { internal } from "../_generated/api";
+import type { Id } from "../_generated/dataModel";
+import { entryTotals, gameweeksPlayed, pointsTotals } from "./entryGameweeks";
+import { ENTRIES_PER_PAGE } from "./pointsStore";
+import { BRO_SQUAD, T1_SQUAD, world } from "./pointsStore.fixture";
+
+const store = internal.gameweeks.entryGameweeks.storeGameweekPoints;
+
+type World = Awaited<ReturnType<typeof world>>;
+
+/** Every stored row of `gameweek`, by entry. */
+const rowsOf = ({ t, season }: World, gameweek: number) =>
+  t.run((ctx) => ctx.db.query("entryGameweeks").withIndex("by_gameweek", (q) => q.eq("season", season).eq("gameweek", gameweek)).collect());
+
+/** Gameweek `number`'s row patched to `fields`. */
+const patchGameweek = ({ t, season }: World, number: number, fields: { state: "live" | "final" }) =>
+  t.run(async (ctx) => {
+    const row = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", number)).unique())!;
+    await ctx.db.patch(row._id, fields);
+  });
+
+afterEach(() => vi.useRealTimers());
+
+describe("each entry's gameweek points, stored (#622)", () => {
+  test("a stored week is the same week Points scores; one whose team doesn't score yet is stored as 0", async () => {
+    const w = await world();
+    const ace = await w.entry("Ace", BRO_SQUAD);
+    const bea = await w.entry("Bea", T1_SQUAD);
+    const cal = await w.entry("Cal", BRO_SQUAD, 2);
+    expect(await w.t.mutation(store, { season: w.season, gameweek: 1, cursor: null })).toEqual({ stored: 3, isDone: true });
+    const points = new Map((await rowsOf(w, 1)).map((row) => [row.entry, row.points]));
+    const scored = await w.t.action(internal.gameweeks.pointsStore.weekPointsOf, { season: w.season, gameweek: 1, entry: ace });
+    expect(points.get(ace)).toBe(scored.mine!.total);
+    expect(points.get(ace)).toBe(48);
+    expect(points.get(bea)).toBe(0);
+    expect(points.get(cal)).toBe(0);
+  });
+
+  test("a re-score overwrites: one row, with the new points", async () => {
+    const w = await world();
+    const ace = await w.entry("Ace", BRO_SQUAD);
+    await w.t.mutation(store, { season: w.season, gameweek: 1, cursor: null });
+    await w.t.run(async (ctx) => {
+      const row = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", w.season).eq("number", 1)).unique())!;
+      const { settings, stages } = row.ranUnder!;
+      const player = { ...settings.scoring.player, deathless: { on: true, points: 4 } };
+      await ctx.db.patch(row._id, { ranUnder: { settings: { ...settings, scoring: { ...settings.scoring, player } }, stages } });
+    });
+    await w.t.mutation(store, { season: w.season, gameweek: 1, cursor: null });
+    const rescored = await w.t.action(internal.gameweeks.pointsStore.weekPointsOf, { season: w.season, gameweek: 1, entry: ace });
+    expect(rescored.mine!.total).toBeGreaterThan(48);
+    expect(await rowsOf(w, 1)).toMatchObject([{ entry: ace, points: rescored.mine!.total }]);
+  });
+
+  test("the hits come off the total and are stored beside it", async () => {
+    const w = await world();
+    const ace = await w.entry("Ace", BRO_SQUAD);
+    // Three transfers in gameweek 2, after gameweek 1's unlimited: 2 free and one hit.
+    await w.t.run(async (ctx) => {
+      const swaps = [
+        [{ team: "KRX", role: "top", handle: "Rich" }, { team: "T1", role: "top", handle: "Zeus" }],
+        [{ team: "KRX", role: "jungle", handle: "Sponge" }, { team: "T1", role: "jungle", handle: "Guwon" }],
+        [{ team: "BRO", role: "top", handle: "Morgan" }, { team: "T1", role: "top", handle: "Doran" }],
+      ] as const;
+      for (const [i, [out, into]] of swaps.entries()) {
+        await ctx.db.insert("transfers", { entry: ace, gameweek: 2, confirm: i + 1, out, in: into, outPrice: 0, inPrice: 0, outBuyPrice: 0 });
+      }
+    });
+    await w.t.mutation(store, { season: w.season, gameweek: 2, cursor: null });
+    // Nobody plays in gameweek 2: the −6 alone.
+    expect(await rowsOf(w, 2)).toMatchObject([{ points: -6, hitPoints: 6 }]);
+  });
+
+  test("a row keeps its gameweek's state: live until the gameweek is final", async () => {
+    const w = await world();
+    await w.entry("Ace", BRO_SQUAD);
+    await patchGameweek(w, 1, { state: "live" });
+    await w.t.mutation(store, { season: w.season, gameweek: 1, cursor: null });
+    expect(await rowsOf(w, 1)).toMatchObject([{ state: "live" }]);
+    await patchGameweek(w, 1, { state: "final" });
+    await w.t.mutation(store, { season: w.season, gameweek: 1, cursor: null });
+    expect(await rowsOf(w, 1)).toMatchObject([{ state: "final" }]);
+  });
+
+  test("past one page of entries, each page runs on its own and no entry is lost at the boundary", async () => {
+    vi.useFakeTimers();
+    const w = await world();
+    const ids: Id<"entries">[] = [];
+    for (let i = 0; i < ENTRIES_PER_PAGE; i++) ids.push(await w.entry(`Manager ${i}`, T1_SQUAD));
+    ids.push(await w.entry("Ace", BRO_SQUAD));
+    expect(await w.t.mutation(store, { season: w.season, gameweek: 1, cursor: null })).toEqual({ stored: ENTRIES_PER_PAGE, isDone: false });
+    await w.t.finishAllScheduledFunctions(vi.runAllTimers);
+    const rows = await rowsOf(w, 1);
+    expect(rows.map((row) => row.entry).sort()).toEqual([...ids].sort());
+    expect(rows.find((row) => row.entry === ids.at(-1))!.points).toBe(48);
+  });
+});
+
+describe("season and split totals from the stored rows (spec/08, Tables)", () => {
+  const gameweeks = [
+    { number: 1, split: 1 },
+    { number: 2, split: 1 },
+    { number: 3, split: 2 },
+    { number: 4, split: 3 },
+  ];
+
+  test("the season is every row's points; each split its own gameweeks', 0 with none stored", () => {
+    const rows = [
+      { gameweek: 1, points: 48 },
+      { gameweek: 2, points: -6 },
+      { gameweek: 3, points: 30 },
+    ];
+    expect(pointsTotals(rows, gameweeks)).toEqual({
+      season: 72,
+      splits: [
+        { split: 1, points: 42 },
+        { split: 2, points: 30 },
+        { split: 3, points: 0 },
+      ],
+    });
+  });
+
+  test("an entry's totals read from its stored weeks", async () => {
+    const w = await world();
+    const ace = await w.entry("Ace", BRO_SQUAD);
+    await w.t.mutation(store, { season: w.season, gameweek: 1, cursor: null });
+    const totals = await w.t.run(async (ctx) => entryTotals(ctx, (await ctx.db.get(ace))!));
+    expect(totals.season).toBe(48);
+    expect(totals.splits[0]).toEqual({ split: 1, points: 48 });
+  });
+});
+
+describe("the gameweeks a move of the clock played games in", () => {
+  const gameweeks = [
+    { number: 1, deadline: 100 },
+    { number: 2, deadline: 200 },
+    { number: 3, deadline: 300 },
+  ];
+
+  test("from inside one gameweek to inside the next: both", () => {
+    expect(gameweeksPlayed(gameweeks, 150, 250)).toEqual([1, 2]);
+  });
+
+  test("before the first deadline: none", () => {
+    expect(gameweeksPlayed(gameweeks, 0, 99)).toEqual([]);
+  });
+
+  test("the last gameweek runs on with no next deadline", () => {
+    expect(gameweeksPlayed(gameweeks, 350, 900)).toEqual([3]);
+  });
+});

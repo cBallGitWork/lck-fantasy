@@ -1,3 +1,19 @@
+/* The Rift is square, as big as the first screen allows, at the main column's left (Craig, 19 Nov 2026):
+   no wider than its column, 940 at most, and short enough to fit under the title line. Its tiles size
+   with it (`--share-*`, a share of its side). */
+.rift {
+  position: relative;
+  width: min(100%, var(--m-rift), calc(100svh - var(--m-rift-top)));
+  aspect-ratio: var(--ratio-rift);
+  container-type: inline-size;
+}
+/* On a window narrower than the top bar, as 200% zoom on a desk: the column's width (`fillNarrow`). */
+@media (max-width: 1000px) {
+  .rift--fill-narrow {
+    width: min(100%, var(--m-rift));
+  }
+}
+
 /* A tile, as the approved picture (docs/design/approved/pick-team/): price chip, role strip, kit on a
    solid card, a white name plate, a dark band. */
 .tile {
@@ -98,6 +114,18 @@
   width: var(--m-news-flag);
   height: var(--m-news-flag);
 }
+.tile__flag-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tile__flag-sign {
+  fill: var(--news);
+  stroke: var(--on-news);
+}
+.tile__flag-mark {
+  fill: var(--on-news);
+}
 .tile__sell {
   position: absolute;
   z-index: 1;
@@ -142,6 +170,11 @@
 }
 .tile__line--fixtures {
   color: var(--text);
+}
+/* A line shown whole: it wraps where the tile is too narrow, never cut with "…" (plate.md, Long names). */
+.tile__line--whole {
+  white-space: normal;
+  text-overflow: clip;
 }
 
 /* Chosen: a heavy rule round the tile. Could go there: dashed. */

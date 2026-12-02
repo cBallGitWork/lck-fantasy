@@ -55,6 +55,8 @@ truck hire as a sponsor").
   Jeer from Minji, Truck hire by …. The sponsor's name is drafted with the other made-up sponsors
   ([spec/13](13-korean-touches.md)), and Craig approves it before it goes live.
 - It parks on the receiver's profile for the gameweek.
+- The panel is drawn as the side of a real LED truck (Craig, 30 Nov 2026, "Yes to all"; his 24 Nov
+  ask).
 - A **sponsor cheer** sends itself: each private league's top manager of the gameweek gets one
   from a made-up sponsor ([spec/13](13-korean-touches.md)), shown on their profile and in the
   league. Its panel credits only the sponsor, as its sender: no truck-hire line (Craig, 17 Nov

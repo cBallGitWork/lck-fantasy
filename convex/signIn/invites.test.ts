@@ -1,0 +1,70 @@
+import { describe, expect, test, vi } from "vitest";
+import { internal } from "../_generated/api";
+import type { SeasonFile } from "../world/season";
+
+vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
+import { refusal } from "../refusal.setup";
+import { INVITE_CAP } from "./invites";
+import type { SaveRefusal } from "./store";
+import { LCK, season, stored, world } from "./store.setup";
+
+describe("a closed test signs up only those Craig invites (spec/10, The road to launch, step 2)", () => {
+  const invites = internal.signIn.invites;
+  /** The season, run as a closed test, under `competition`'s name. */
+  const closed = (competition = LCK.competition): SeasonFile => {
+    const data = season();
+    return { ...data, competition: { ...data.competition, name: competition }, settings: { ...data.settings, signUpOpen: false } };
+  };
+
+  test("an unused invite's link signs up, any case, and the invite shows as used", async () => {
+    const { t, save, hasTeam } = await world(closed());
+    const code = await t.mutation(invites.makeInvite, { for: "Sam from Discord" });
+    expect(await t.query(invites.invites, {})).toEqual([{ for: "Sam from Discord", code, usedAt: null }]);
+    await save({ invite: code.toLowerCase() });
+    expect(await hasTeam()).toBe(true);
+    expect((await t.query(invites.invites, {}))[0]!.usedAt).toEqual(expect.any(Number));
+  });
+
+  test("with no invite, or a code that isn't one, sign-up is closed and nothing is stored", async () => {
+    const { t, save } = await world(closed());
+    expect(await refusal<SaveRefusal>(save())).toEqual({ rule: "closed" });
+    expect(await refusal<SaveRefusal>(save({ invite: "NOPE-NOPE" }))).toEqual({ rule: "noInvite", code: "NOPE-NOPE" });
+    expect(await stored(t)).toEqual({ managers: [], entries: [], picks: [] });
+  });
+
+  test("an open season signs up anyone and ignores an invite code", async () => {
+    const { save, hasTeam } = await world();
+    await save({ invite: "NOPE-NOPE" });
+    expect(await hasTeam()).toBe(true);
+  });
+
+  test("an invite someone else used turns a second person away", async () => {
+    const { t, save } = await world(closed());
+    const code = await t.mutation(invites.makeInvite, { for: "Sam" });
+    await save({ invite: code });
+    expect(await refusal<SaveRefusal>(save({ invite: code, account: "jo" }))).toEqual({ rule: "inviteUsed" });
+  });
+
+  test("one invite lets its person into both regions' tests", async () => {
+    const { t, save, hasTeam } = await world(closed());
+    await t.mutation(internal.world.season.loadSeason, { data: closed("LEC") });
+    const code = await t.mutation(invites.makeInvite, { for: "Sam" });
+    await save({ invite: code });
+    const g2 = await t.run((ctx) => ctx.db.insert("teams", { name: "G2", oeId: "oe-g2" }));
+    await save({ competition: "LEC", favouriteTeam: g2 });
+    expect(await hasTeam({ competition: "LEC", year: 2027 })).toBe(true);
+  });
+
+  test("a refused Save leaves the invite unused", async () => {
+    const { t, save } = await world(closed());
+    const code = await t.mutation(invites.makeInvite, { for: "Sam" });
+    await refusal(save({ invite: code, teamName: " " }));
+    expect((await t.query(invites.invites, {}))[0]!.usedAt).toBeNull();
+  });
+
+  test(`Craig makes up to the cap's ${INVITE_CAP} invites, then no more`, async () => {
+    const { t } = await world(closed());
+    for (let i = 0; i < INVITE_CAP; i++) await t.mutation(invites.makeInvite, { for: `Tester ${i}` });
+    await expect(t.mutation(invites.makeInvite, { for: "One too many" })).rejects.toThrow(`All ${INVITE_CAP} invites are made`);
+  });
+});

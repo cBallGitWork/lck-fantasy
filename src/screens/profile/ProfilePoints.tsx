@@ -1,14 +1,14 @@
-import { GoLink, Loading, NONE, NotFinalTag, Table, Tag, TeamCode, WeekStep, type Column } from "../../parts";
-import { cardGo, PATHS } from "../../paths";
+import { Cake, type Column, DOT, GoLink, Loading, NONE, NotFinalTag, Table, Tag, TeamCode, weekName, WeekStep } from "../../parts";
+import { cardGo, profileGo } from "../../paths";
 import { DoubleCaptainOn, isBench, MarkBadge, ROLE_NAME, SQUAD_SIZE } from "../../rift";
 import type { PointsWeek, ProfilePick } from "./fixtures";
-import { dot, weekNo, weekTeam, WORDS } from "./words";
+import { weekTeam, WORDS } from "./words";
 
 const onBench = (pick: ProfilePick) => isBench(pick.slot);
 
 /** The slot as the table names it: `Top`, `Flex · Top`, `Bench 1 · Mid`. */
 function pickSlot(pick: ProfilePick): string {
-  const plays = pick.plays ? `${dot}${ROLE_NAME[pick.plays]}` : "";
+  const plays = pick.plays ? `${DOT}${ROLE_NAME[pick.plays]}` : "";
   if (isBench(pick.slot)) return `${WORDS.bench} ${pick.slot.slice(-1)}${plays}`;
   return `${ROLE_NAME[pick.slot]}${plays}`;
 }
@@ -18,13 +18,13 @@ function pickSlot(pick: ProfilePick): string {
  * role order with the C, each player's points and series, and the bench.
  */
 export function ProfilePoints({ week, onWeek, hasPrev, hasNext }: { week: PointsWeek; onWeek?: (week: number) => void; hasPrev: boolean; hasNext: boolean }) {
-  const starters = week.squad?.filter((pick) => !onBench(pick)) ?? [];
-  const bench = week.squad?.filter(onBench) ?? [];
+  const starters = week.team?.filter((pick) => !onBench(pick)) ?? [];
+  const bench = week.team?.filter(onBench) ?? [];
   return (
-    <section className="profile__points" aria-label={weekNo(week.week)}>
+    <section className="profile__points" aria-label={weekName(week.week)}>
       <div className="profile__week">
         <WeekStep prev={hasPrev ? () => onWeek?.(week.week - 1) : undefined} next={hasNext ? () => onWeek?.(week.week + 1) : undefined}>
-          <h2 className="profile__week-name">{weekNo(week.week)}</h2>
+          <h2 className="profile__week-name">{weekName(week.week)}</h2>
         </WeekStep>
         <b className="profile__week-points num">{week.points}</b>
         {week.average !== undefined && (
@@ -32,15 +32,15 @@ export function ProfilePoints({ week, onWeek, hasPrev, hasNext }: { week: Points
             {WORDS.average} <b className="num">{week.average}</b>
           </span>
         )}
-        {week.highest !== undefined && (
-          <GoLink className="profile__week-fig" go={{ to: PATHS.perfectGame }}>
+        {week.highest !== undefined && week.highestBy && (
+          <GoLink className="profile__week-fig" go={profileGo(week.highestBy)}>
             {WORDS.highest} <b className="num">{week.highest}</b> ›
           </GoLink>
         )}
         {!week.final && <NotFinalTag />}
         {week.buff && <Tag>{week.buff}</Tag>}
       </div>
-      {week.squad ? (
+      {week.team ? (
         <DoubleCaptainOn on={week.buff === "Double Captain"}>
           <Table
             columns={PICK_COLUMNS}
@@ -67,6 +67,7 @@ const PICK_COLUMNS: Column<ProfilePick>[] = [
         <TeamCode team={pick.team} />{" "}
         <GoLink className="profile__name" go={cardGo(pick.id, pick.slot === "coach")}>
           {pick.name}
+          <Cake name={pick.name} />
         </GoLink>
         {pick.mark && <MarkBadge mark={pick.mark} className="profile__mark" />}
       </>

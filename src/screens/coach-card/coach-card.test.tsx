@@ -4,8 +4,8 @@ import { PATHS } from "../../paths";
 import { expectInOrder, html, htmlAt, noop, plain, text } from "../../testing/render";
 import { CoachCard } from "./CoachCard";
 import { EMPTY_TAB } from "./words";
-import { FROM_PICK_TEAM, FROM_POINTS } from "./fixtures";
-import { CoachCardPage, FIRST_TAB, TRANSFER_OUT } from "./CoachCardPage";
+import { FROM_PICK_TEAM, FROM_POINTS, WEEK4_BEFORE_SERIES } from "./fixtures";
+import { CoachCardPage, FIRST_TAB, TRANSFER_OUT } from "./index";
 import type { CoachCardData, CoachFrom, CoachTab } from "./types";
 
 const card = (data: CoachCardData, from: CoachFrom, tab: CoachTab) => <CoachCard data={data} from={from} tab={tab} onTab={noop} />;
@@ -21,12 +21,16 @@ describe("the page", () => {
     expect(out).toContain("Coach kkOma");
   });
 
+  test("his hangul name is read as Korean (plate.md, Accessibility; UI-353)", () => {
+    expect(html(card(FROM_PICK_TEAM, "pickTeam", "History"))).toContain(`lang="ko">${FROM_PICK_TEAM.head.hangul}</span>`);
+  });
+
   test("a season of one game reads 1 game", () => {
     const one = { ...FROM_PICK_TEAM, season: { ...FROM_PICK_TEAM.season, games: 1 } };
     expect(text(card(one, "pickTeam", "History"))).toContain("Season1 game");
   });
 
-  test("Transfer out opens Transfers with the coach sold, his slot picked for the list to fill", async () => {
+  test("Sell opens Transfers with the coach sold, his slot picked for the list to fill", async () => {
     // His slot is the dashed empty slot, ↺ to put him back (spec/12, A sold player's slot), the list on coaches.
     expect(TRANSFER_OUT).toBe("/transfers?sell=coach");
     const sold = await htmlAt(TRANSFER_OUT);
@@ -34,7 +38,8 @@ describe("the page", () => {
     expect(sold).toMatch(/aria-pressed="true"[^>]*>Coach</);
     const unsold = await htmlAt(PATHS.transfers);
     expect(unsold).not.toContain("transfers__empty");
-    expect(plain(unsold)).toContain("Siwoo ₩11.5m → Kingen ₩6.5m");
+    // Nothing confirmed yet at the preview's moment: no confirm line.
+    expect(plain(unsold)).not.toContain("Siwoo ₩11.5m → Kingen ₩6.5m");
     expect(await htmlAt("/transfers?sell=nobody")).not.toContain("transfers__empty");
   });
 
@@ -56,25 +61,26 @@ describe("a tab without data", () => {
   });
 });
 
-describe("This week before his team's first series (spec/12, The coach card)", () => {
-  const out = text(card(FROM_PICK_TEAM, "pickTeam", "This week"));
+describe("This week before his team's first series (spec/12, The coach card), Week 4, a later moment", () => {
+  const before = { ...FROM_PICK_TEAM, week: WEEK4_BEFORE_SERIES };
+  const out = text(card(before, "pickTeam", "This week"));
 
   test("lists the week's series with opponent and time, points as —", () => {
     expectInOrder(out, ["Roster", "Wed · v KT", "10:30am", "—", "Sat · v GEN", "8:00am", "—", "Week 4", "—", "Season"]);
   });
 
   test("shows no games, no score and no series line yet", () => {
-    const tab = out.slice(out.indexOf("Roster") + "Roster".length, out.indexOf("Season15 games"));
+    const tab = out.slice(out.indexOf("Roster") + "Roster".length, out.indexOf("Season13 games"));
     expect(tab).toBe("Wed · v KT 10:30am—Sat · v GEN 8:00am—Week 4—");
   });
 
   test("fills in as played: a started series shows its games and series line, the next still —", () => {
-    const week = FROM_PICK_TEAM.week;
-    const [first, second] = week?.series ?? [];
-    if (!week || !first || !second) throw new Error("Week 4 has two T1 series");
+    const week = WEEK4_BEFORE_SERIES;
+    const [first, second] = week.series;
+    if (!first || !second) throw new Error("Week 4 has two T1 series");
     const game = { result: "W" as const, lines: ["First tower"], points: 1, counts: true };
     const started = { id: first.id, day: first.day, opponent: first.opponent, state: "live" as const, score: [1, 0] as [number, number], games: [game], points: 1 };
-    const live = text(card({ ...FROM_PICK_TEAM, week: { ...week, series: [started, second], total: 1 } }, "pickTeam", "This week"));
+    const live = text(card({ ...before, week: { ...week, series: [started, second], total: 1 } }, "pickTeam", "This week"));
     expectInOrder(live, ["Wed · v KT 1–01", "G1WFirst tower1", "Series · +3 if won, −1 if lost—", "Sat · v GEN 8:00am—", "Week 41"]);
   });
 });
@@ -105,25 +111,26 @@ describe("History, from Pick Team (1440.png)", () => {
       "kkOma",
       "김정균",
       "Kim Jeong-gyun",
-      "27",
+      "34",
       "Season · 1st of 10 coaches",
-      "Transfer out",
+      "Sell",
       "Compare ›",
       "₩7.0m",
       "price 0.5",
-      "9.0",
+      "11.3",
       "form · 1st",
       "24%",
-      "owned · 2nd",
+      "owned · 1st",
       "+310 / −95 transfers this week",
       "W2 · Fri",
-      "4",
+      "8",
       "v BFX",
       "W3 · Wed",
       "8",
       "v HLE",
       "W3 · Sat",
-      "8",
+      "2",
+      "Live",
       "v DK",
       "W4 · Wed · Bo3",
       "v KT",
@@ -137,23 +144,24 @@ describe("History, from Pick Team (1440.png)", () => {
       "Roster",
       "Split 1 2027",
       "WeekSeriesGamesWeek pricePtsWeek pts",
-      "2Wed · W 2–0 DNS2₩6.5m48",
-      "1Sat · W 2–0 NS2₩6.5m33",
-      "Wed · L 1–2 GEN30",
+      "3Sat · 1–0 DK Live2₩7.0m210",
+      "2Wed · W 2–0 DNS2₩6.5m715",
+      "1Sat · W 2–0 NS2₩6.5m79",
+      "Wed · L 1–2 GEN32",
       "Past seasons",
       "T1, scored by Flol",
       "LCK 2026982.9284",
       "LCK 20251043.1322",
       "Season",
-      "15 games",
+      "13 games",
       "TotalPer gamePts",
-      "First tower80.5+6",
-      "Most drakes70.5+5",
-      "Most barons30.2+2",
-      "Most elders10.10",
+      "First tower110.8+9",
+      "Most drakes100.8+8",
+      "Most barons60.5+5",
+      "Most elders10.1+1",
       "Quick win00.00",
-      "Series won5+15",
-      "Series lost1−1",
+      "Series win4+12",
+      "Series loss1−1",
     ]);
   });
 
@@ -166,44 +174,44 @@ describe("History, from Pick Team (1440.png)", () => {
   test("draws a rule above each new week, none above the first", () => {
     const rows = html(card(FROM_PICK_TEAM, "pickTeam", "History")).match(/<tr[^>]*>.*?<\/tr>/g) ?? [];
     const ruled = rows.filter((r) => r.includes("table__row--rule")).map((r) => r.replace(/<[^>]+>/g, ""));
-    expect(ruled).toEqual(["1Sat · W 2–0 NS2₩6.5m33"]);
+    expect(ruled).toEqual(["2Wed · W 2–0 DNS2₩6.5m715", "1Sat · W 2–0 NS2₩6.5m79"]);
   });
 });
 
-describe("This week, from Points (1440-week.png)", () => {
+describe("This week, from Points (1440-week.png): the same card as from Pick Team", () => {
   const out = text(card(FROM_POINTS, "points", "This week"));
 
   test("holds each series, its games, the series line and the week, in order", () => {
     expectInOrder(out, [
-      "11",
-      "Season · 3rd of 10 coaches",
+      "34",
+      "Season · 1st of 10 coaches",
       "Compare ›",
       "₩7.0m",
       "price",
-      "5.5",
-      "form · 2nd",
-      "+204 / −58 transfers this week",
+      "11.3",
+      "form · 1st",
+      "+310 / −95 transfers this week",
       "W3 · Sat",
       "2Live",
       "Wed · v HLE W 2–18",
       "G1WFirst tower · Most drakes2",
       "G2L—0",
       "G3WFirst tower · Most drakes · Most barons3",
-      "Series won+3",
+      "Series win+3",
       "Sat · v DK 1–02",
       "G1WFirst tower · Most barons2",
       "G214:200",
       "Series · +3 if won, −1 if lost—",
       "Week 310",
       "Season",
-      "10 games",
-      "First tower30.3+1",
-      "Series won3+9",
+      "13 games",
+      "First tower110.8+9",
+      "Series win4+12",
     ]);
   });
 
   test("offers Compare only, and strikes the game that doesn't count", () => {
-    expect(out).not.toContain("Transfer out");
+    expect(out).not.toContain("Sell");
     const marked = html(card(FROM_POINTS, "points", "This week"));
     expect(marked.match(/coach-card__drop/g)).toHaveLength(1);
   });
@@ -237,7 +245,7 @@ describe("Roster (1440-roster.png)", () => {
       "TopDoran₩12.5m4518%",
       "JungleOner₩14.0m4322%",
       "MidFaker",
-      "₩18.5m5846%",
+      "₩18.5m5546%",
       "BotPeyz₩15.0m5233%",
       "SupportKeria₩12.0m5247%",
       "Season",
@@ -257,6 +265,19 @@ describe("Fixtures (the player card's 1440-fixtures.png)", () => {
     ]);
     expect(out).not.toMatch(/KST|7:30pm|5:00pm/);
   });
+});
+
+test("Sell shows only from Pick Team; from any other page Compare alone (spec/12-pages.md:317)", async () => {
+  expect(plain(await htmlAt("/coach/kkoma?from=pickTeam"))).toContain("Sell");
+  const elsewhere = plain(await htmlAt("/coach/kkoma"));
+  expect(elsewhere).toContain("Compare ›");
+  expect(elsewhere).not.toContain("Sell");
+});
+
+test("the week's transfers in and out show once the game is live, never before (spec/12-pages.md:301-302)", () => {
+  expect(text(card(FROM_POINTS, "points", "History"))).toContain("+310 / −95 transfers this week");
+  const before = { ...FROM_POINTS, meta: { ...FROM_POINTS.meta, transfers: undefined } };
+  expect(text(card(before, "points", "History"))).not.toContain("transfers this week");
 });
 
 test("a news line shows above the header, as on the player card", () => {

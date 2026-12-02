@@ -1,5 +1,5 @@
 import { perGame, signed, Table } from "../../parts";
-import type { PlayerCardData } from "./types";
+import type { PlayerCardData } from "./card";
 import { gamesCount, WORDS } from "./words";
 
 /** The Season panel, on every tab: each scoring line's total, per game and points. */

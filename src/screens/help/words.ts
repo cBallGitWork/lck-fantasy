@@ -1,5 +1,5 @@
-// Help's labels and the words of its tables (spec/12, Help). The guide's pages are in guide.ts and
-// the rules in rulesText.ts; every number comes from facts.ts or the competition's data, so a tuned
+// Help's labels and the words of its tables (spec/12, Help). The guide's pages are in guide/words.ts
+// and the rules in rules/words.ts; every number comes from facts.ts or the competition's data, so a tuned
 // value changes the text with it.
 import type { PlayerRole } from "../../../convex/squads/squad";
 import { BUFF_DOES, CAPTAIN_MULTIPLIER, TEAM_CAP, type BuffName } from "../../fixtures/week3";
@@ -88,7 +88,7 @@ export function playerLine(row: PlayerRow): string {
       return perRole("deaths", row.groups);
     case "assists":
       return `Every ${row.per} assists (helping a teammate get a kill)`;
-    case "goldLeadAt15":
+    case "goldLeadAt":
       return `More gold at ${row.atMinutes} minutes than the player in his position on the other team`;
     case "multikill":
       return MULTIKILL[row.size] ?? `A multikill of ${row.size}`;
@@ -130,5 +130,3 @@ export const BUFF_LIKE: Record<BuffName, string> = {
 
 /** Each buff's one line, as its Pick Team card says it. */
 export const buffDoes = (buff: BuffName) => BUFF_DOES[buff];
-
-export const weekName = (week: number) => `Week ${week}`;

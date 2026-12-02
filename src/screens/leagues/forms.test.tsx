@@ -2,9 +2,9 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { dimCloses } from "../../parts/controls/Modal";
 import { expectInOrder, html, noop, plain, text } from "../../testing/render";
-import { copy } from "./CopyKey";
+import { copy, CopyKeyFace, type CopyResult } from "./CopyKey";
 import { JOINABLE, LEAGUE_NAME_MAX, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_LEAGUE_TABLES, NEW_TABLE, PRIVATE_LEAGUE_CAP, REMOVED_FROM, SCORING_WEEKS } from "./fixtures";
-import { codeOf, freeCode, joinBoxCode, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague } from "./rules";
+import { codeOf, freeCode, joinBoxCode, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague } from "./forms";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
 import { WORDS } from "./words";
 
@@ -19,7 +19,7 @@ const disabledKey = (out: string, label: string) => new RegExp(`<button[^>]*disa
 describe("each sheet holds its picture's content in order", () => {
   test("create.html: name with its count, the week scoring starts, Back, Create, the private count", () => {
     const sheet = <CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={TWO_OF_CAP} initialName={NEW_LEAGUE.name} onCreate={noop} onClose={noop} />;
-    expectInOrder(text(sheet), ["✕", "Create a league", "Name", "11 / 30", "Scoring starts", "Week 3 · Wed 13 Jan", "Back", "Create", "Private leagues: 2 of 25"]);
+    expectInOrder(text(sheet), ["✕", "Create a league", "Name", "11 / 30", "Counts from", "Week 3 · Wed 13 Jan", "Back", "Create", "Private leagues: 2 of 25"]);
     expect(html(sheet)).toContain('value="Office Rift"');
     expect(html(sheet)).toContain('maxLength="30"');
   });
@@ -49,7 +49,7 @@ describe("each sheet holds its picture's content in order", () => {
 
   test("created.html: the name, its first week, the code with Copy code and Copy link, then Open league", () => {
     const sheet = <CreatedSheet league={OFFICE_RIFT.view} onCopyCode={resolves} onCopyLink={resolves} onClose={noop} />;
-    expectInOrder(text(sheet), ["Office Rift", "Scoring from Week 3", "OFF-9R3D", "Copy code", "Copy link", "Open league"]);
+    expectInOrder(text(sheet), ["Office Rift", "Counts from Week 3", "OFF-9R3D", "Copy code", "Copy link", "Open league"]);
     expect(html(sheet)).toContain('href="/leagues/off-9r3d"');
   });
 
@@ -73,8 +73,8 @@ describe("each sheet holds its picture's content in order", () => {
   });
 
   test("remove.html: the team, that they can't rejoin, Back, Remove on a red edge (spec/08)", () => {
-    const sheet = <RemoveSheet teamName="Zeus Juice" onRemove={noop} onClose={noop} />;
-    expectInOrder(text(sheet), ["Remove Zeus Juice?", "They can’t rejoin.", "Back", "Remove"]);
+    const sheet = <RemoveSheet team="Zeus Juice" onRemove={noop} onClose={noop} />;
+    expectInOrder(text(sheet), ["Remove Zeus Juice?", "They can't rejoin.", "Back", "Remove"]);
     expect(html(sheet)).toContain('class="outlined-key outlined-key--ends"');
   });
 
@@ -167,6 +167,14 @@ describe("copying a code or link", () => {
     expect(logged).toHaveBeenCalledTimes(2);
     logged.mockRestore();
   });
+
+  test("LG-830: a refused copy says so beside the key, after the warning mark (plate.md, States: Error)", () => {
+    const face = (result: CopyResult) => html(<CopyKeyFace result={result} onPress={noop}>{WORDS.copyLink}</CopyKeyFace>);
+    expectInOrder(plain(face("failed")), [WORDS.copyLink, WORDS.copyFailed]);
+    expect(face("failed")).toMatch(/role="alert"><svg class="warn-mark"/);
+    expect(plain(face("copied"))).toBe(WORDS.copied);
+    expect(plain(face(null))).toBe(WORDS.copyLink);
+  });
 });
 
 describe("a sheet's dim", () => {
@@ -184,6 +192,15 @@ describe("Join's three outcomes (spec/08, Private leagues)", () => {
     expect(codeOf(" gank-4tq1 ")).toBe("GANK-4TQ1");
     const found = join("https://example.test/join/gank-4tq1");
     expect(found.kind === "join" && found.entry.view.name).toBe("Gank Squad");
+  });
+
+  test("LG-809: a pasted link with a trailing /, a ?query or a #part still names its code (spec/08-leagues.md:48)", () => {
+    const link = "https://example.test/leagues/join/gank-4tq1";
+    for (const pasted of [`${link}/`, `${link}?utm_source=x`, `${link}#x`, `${link}/?utm_source=x#x`, ` ${link} `]) {
+      expect(codeOf(pasted), pasted).toBe("GANK-4TQ1");
+      const found = join(pasted);
+      expect(found.kind === "join" && found.entry.view.name, pasted).toBe("Gank Squad");
+    }
   });
 
   test("a code no league has finds nothing", () => {

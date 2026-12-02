@@ -55,14 +55,17 @@ export const noop = () => {};
 /** Every "truck" in a screen's text outside the truck-hire credit: none, since a screen says Cheer and Jeer (plate.md, One name per thing). */
 export const trucksOutsideCredit = (out: string) => out.replaceAll(TRUCK_HIRE, "").match(/truck/gi) ?? [];
 
-/** Presses the key a screen reader names `label` in what a hook-free part returns, as a click would: its `onClick` runs. Fails when there is no such key. */
-export function press(node: ReactNode, label: string): void {
+/**
+ * Presses the key a screen reader names `label` in what a hook-free part returns, as a click would: its `onClick`
+ * runs, given the click's count as `detail` (1 by default, 2 a double-click's second click, 0 a key press). Fails when there is no such key.
+ */
+export function press(node: ReactNode, label: string, detail = 1): void {
   const key = findLabelled(node, label);
   expect(key, `a key named "${label}"`).toBeDefined();
-  key?.props.onClick?.();
+  key?.props.onClick?.({ detail });
 }
 
-type Pressable = ReactElement<{ "aria-label"?: string; onClick?: () => void; children?: ReactNode }>;
+type Pressable = ReactElement<{ "aria-label"?: string; onClick?: (click: { detail: number }) => void; children?: ReactNode }>;
 
 function findLabelled(node: ReactNode, label: string): Pressable | undefined {
   if (Array.isArray(node)) {

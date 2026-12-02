@@ -2,7 +2,7 @@ import type { PerfectPick, Series } from "../../fixtures/week3";
 import type { SlotKey } from "../../rift";
 
 /** One game in a starter's series, and whether it was one of the series' counted games (boxed). */
-export interface PlayerGame {
+interface PlayerGame {
   champion: string;
   won: boolean;
   points: number;
@@ -29,6 +29,8 @@ export interface PerfectGameData {
   final: boolean;
   average: number;
   highest: number;
+  /** The id of the manager with the week's Highest: Highest › opens his profile (Craig, 30 Nov 2026). */
+  highestBy: string;
   /** Your own points this week. */
   yours: number;
   /** The side column's series section: `Week 3 series`. */

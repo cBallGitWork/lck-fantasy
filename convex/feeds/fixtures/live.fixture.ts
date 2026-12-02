@@ -6,7 +6,7 @@ import beforeFirstBlood from "./live/w-210850.json";
 import firstBlood from "./live/w-210900.json";
 import at15 from "./live/w-211440.json";
 import end from "./live/w-213520-end.json";
-import { parseLiveWindow } from "../liveFeed";
+import { parseLiveWindow } from "../liveWindow";
 
 export const LIVE_WINDOWS = {
   start: parseLiveWindow(start),

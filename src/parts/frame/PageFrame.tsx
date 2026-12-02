@@ -5,10 +5,11 @@ import "./Columns.css";
 import { cx } from "../util/cx";
 import { RIOT_NOTICE, WORDS } from "../words";
 import "./PageFrame.css";
+import { SponsorNote } from "./SponsorNote";
 import { TopBar, type TopBarItem } from "./TopBar";
 
 /** The main column's id, which `Skip to content` jumps to. */
-export const MAIN_ID = "main";
+const MAIN_ID = "main";
 
 /** The foot's links, on every page: Help beside Privacy and Terms (spec/12, Help). */
 const FOOT_LINKS = ["help", "privacy", "terms"] as const;
@@ -16,7 +17,8 @@ const FOOT_LINKS = ["help", "privacy", "terms"] as const;
 /**
  * `Skip to content` (unseen until focused), the top bar, then the page: the main column and, when
  * given, the 360px side column, 32px apart. The side column is on the right on every page. The
- * columns are Columns.css's. Every page's foot carries Riot's notice.
+ * columns are Columns.css's. Every page's foot carries Riot's notice, after `All sponsors are made up.`
+ * unless the page says it already: the top bar's `presented by` is an ad on every page (spec/13).
  */
 export function PageFrame({
   screen,
@@ -25,6 +27,8 @@ export function PageFrame({
   side,
   wideSide,
   stickMain,
+  stackNarrow,
+  sponsorNoted,
   children,
 }: {
   /** The screen's folder name (`src/screens/<screen>`), marked on the page for tests. */
@@ -37,6 +41,10 @@ export function PageFrame({
   wideSide?: boolean;
   /** The main column kept on screen while the side scrolls (Points, approved/points/; Transfers, with `wideSide`). */
   stickMain?: boolean;
+  /** One column, the side under the main, already on a window narrower than the top bar, as 200% zoom on a desk (Pick Team). */
+  stackNarrow?: boolean;
+  /** The page ends its own sponsor slot with `All sponsors are made up.` (SideSponsor, SponsorNote), so the foot doesn't repeat it. */
+  sponsorNoted?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -46,7 +54,7 @@ export function PageFrame({
       </a>
       <TopBar active={active} account={account} />
       <div
-        className={cx("page-frame", side !== undefined && "page-frame--two columns", wideSide && "page-frame--wide-side", (wideSide || stickMain) && "page-frame--stick")}
+        className={cx("page-frame", side !== undefined && "page-frame--two columns", wideSide && "page-frame--wide-side", (wideSide || stickMain) && "page-frame--stick", stackNarrow && "page-frame--stack-narrow")}
         data-screen={screen}
       >
         <main id={MAIN_ID} className="page-frame__main" tabIndex={-1}>
@@ -55,13 +63,14 @@ export function PageFrame({
         {side !== undefined && <aside className="page-frame__side">{side}</aside>}
       </div>
       <footer className="page-frame__foot quiet">
-        <nav className="page-frame__foot-links" aria-label="Foot">
+        <nav className="page-frame__foot-links" aria-label={WORDS.foot}>
           {FOOT_LINKS.map((key) => (
             <GoLink key={key} go={{ to: PATHS[key] }} className="page-frame__foot-link">
               {SCREEN_NAME[key]}
             </GoLink>
           ))}
         </nav>
+        {!sponsorNoted && <SponsorNote />}
         <p>{RIOT_NOTICE}</p>
       </footer>
     </>

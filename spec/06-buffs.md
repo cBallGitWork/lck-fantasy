@@ -16,6 +16,7 @@ rule is FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open
   - a second Captain for one gameweek, both scoring ×2 ([spec/04](04-captain.md));
   - the coach scores ×3 for one gameweek.
 - A manager plays at most one buff a gameweek.
+- Playing a buff asks for a confirm first (Craig, 30 Nov 2026, "Yes to all").
 - No buff changes a limit (budget, team cap, squad) or the transfers (Craig, 17 Nov 2026).
 
 ## The buffs

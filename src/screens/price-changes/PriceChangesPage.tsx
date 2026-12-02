@@ -1,5 +1,5 @@
-import { SAMPLE_MANAGER } from "../../fixtures/week3";
-import { type Column, cx, Empty, money, GoLink, ArrowLink, MeDot, PageFrame, PageHead, pct, Table, TeamCode, Time, WeekStep } from "../../parts";
+import { SIGNED_IN } from "../../fixtures/week3";
+import { Cake, type Column, cx, Empty, GoLink, LinkGo, MeDot, money, MoveMark, PageFrame, PageHead, pct, Table, TeamCode, Time, WeekStep } from "../../parts";
 import { cardGo, type Go } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { PriceMove, PriceWeek } from "./fixtures";
@@ -20,8 +20,9 @@ const COLUMNS: Column<PriceMove>[] = [
     cell: (row) => (
       <>
         <TeamCode team={row.team} />{" "}
-        <GoLink go={cardOf(row)} className="price-changes__name hover-line">
+        <GoLink go={cardOf(row)} className="price-changes__name hover-line hit-target">
           {row.name}
+          <Cake name={row.name} />
         </GoLink>
         {row.mine && <MeDot />}
         <small className="price-changes__meta quiet">{ROLE_NAME[row.role]}</small>
@@ -29,6 +30,7 @@ const COLUMNS: Column<PriceMove>[] = [
     ),
   },
   { key: "was", head: WORDS.was, figure: true, cell: (row) => <span className="price-changes__was">{money(row.wasM)}</span> },
+  { key: "move", cell: (row) => <MoveMark money={row.nowM - row.wasM} /> },
   { key: "now", head: WORDS.now, figure: true, cell: (row) => <b>{money(row.nowM)}</b> },
   { key: "owned", head: WORDS.owned, figure: true, cell: (row) => pct(row.ownedPct) },
 ];
@@ -60,7 +62,7 @@ export function PriceChangesPage({
   howPricesMove?: Go;
 }) {
   return (
-    <PageFrame screen="price-changes" active="stats" account={SAMPLE_MANAGER.teamName}>
+    <PageFrame screen="price-changes" active="stats" account={SIGNED_IN}>
       <div className="price-changes__head">
         <PageHead title={WORDS.title} hangul={WORDS.hangul} />
         <WeekStep prev={prev} next={next} className="price-changes__week">
@@ -74,7 +76,7 @@ export function PriceChangesPage({
               {WORDS.changed} <Time local={week.set.local} />
             </span>
           )}
-          {howPricesMove && <ArrowLink go={howPricesMove}>{WORDS.howPricesMove}</ArrowLink>}
+          {howPricesMove && <LinkGo go={howPricesMove}>{WORDS.howPricesMove}</LinkGo>}
         </div>
       )}
       <div className="price-changes__lists">

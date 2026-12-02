@@ -4,6 +4,8 @@ The signed-out pick-a-team page. A new visitor lands here straight, with no sign
 
 **Approved:** Craig, 17 Nov 2026, "Yes, save". The first picture went to a panel of four reviewers on 16 Nov 2026, and Craig answered its five calls that night: the guest's top bar shows only Stats and LCK; Reset sits beside Auto-fill from the first pick; Flex on the Rift plus a Bench of 1 and 2, as Pick Team; a team-cap figure by Picked and Bank ("2 of 2 from T1"); and the link is "Log in". Names, teams and numbers are a made-up Split 1 Week 4, as the Transfers picture, not roster data. This binds layout, content and order, and [plate.md](../../plate.md) how it is drawn.
 
+**Overruled, 30 Nov 2026** (Craig, "Yes to all", after the design panel on the built site; [plate.md](../../plate.md#decided)): the front door asks for the favourite team first, from a row of crests (spec/09). The picture is to be redrawn.
+
 | File | Shows |
 |---|---|
 | `1440.png`, `front.html` | Empty: 0 of 9, ₩100.0m, every slot empty, Save team off with `9 to pick` |

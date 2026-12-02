@@ -5,7 +5,13 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--s-2);
 }
-.lineup-card {
+/* The phone, until Card view has a phone picture: three cards a row, so none is narrower than its crest (#592). */
+@media (max-width: 600px) {
+  .lineup {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.pcard {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -13,20 +19,20 @@
   background: var(--paper);
   border: var(--m-rule) solid var(--line);
 }
-.lineup-card[role="button"] {
+.pcard[role="button"] {
   cursor: pointer;
 }
 /* Mid-swap, as a Rift tile: the tapped card a solid outline, those it can swap with a dashed one, the rest dimmed. */
-.lineup-card--selected,
-.lineup-card--fit {
+.pcard--selected,
+.pcard--fit {
   z-index: 1;
   outline: var(--m-rule-heavy) solid var(--text);
   outline-offset: var(--m-rule-heavy);
 }
-.lineup-card--fit {
+.pcard--fit {
   outline-style: dashed;
 }
-.lineup-card--dim {
+.pcard--dim {
   filter: saturate(var(--opacity-dim-colour)) brightness(var(--opacity-dim));
 }
 .pcard__role {

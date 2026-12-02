@@ -1,12 +1,11 @@
 // Leagues' words, named once. Every word a player reads on this screen lives here.
 
-import { ordinal } from "../../parts";
+import { DOT, HEADS, ordinal, weekName } from "../../parts";
 import type { ChaseTag } from "./types";
 
 export const WORDS = {
   title: "Leagues",
   hangul: "리그",
-  sponsor: "Sponsor",
   /** The list's sections. */
   general: "General",
   private: "Private",
@@ -22,6 +21,8 @@ export const WORDS = {
   copyCode: "Copy code",
   /** A copy key, for a moment once the clipboard holds it. */
   copied: "Copied",
+  /** Beside a copy key whose clipboard refused. */
+  copyFailed: "Couldn't copy",
   admin: "Admin ▾",
   rename: "Rename",
   removeManager: "Remove a manager",
@@ -34,14 +35,14 @@ export const WORDS = {
   remove: "Remove",
   done: "Done",
   /** The Remove sheet's line (spec/08). */
-  cantRejoin: "They can’t rejoin.",
+  cantRejoin: "They can't rejoin.",
   /** The tabs, for a reader. */
   table: "Table",
   /** Overall's groups, for a reader. */
   group: "Overall group",
   noTable: "No table yet",
   /** A table that didn't load. */
-  tableFailed: "Table didn’t load",
+  tableFailed: "Table didn't load",
   checkConnection: "Check your connection.",
   /** A table on its way, for a reader. */
   tableLoading: "Table loading",
@@ -53,14 +54,14 @@ export const WORDS = {
   /** Overall's season table: each manager's tier (spec/08). */
   tier: "Tier",
   captain: "Captain",
-  total: "Total",
+  total: HEADS.total,
   /** Overall's panel of Captains and buffs by tier (spec/08). */
   captainsAndBuffs: "Captains and buffs",
-  topCaptain: "Top Captain",
+  topCaptain: "Most captained",
   share: "Share",
   topBuff: "Top buff",
   name: "Name",
-  scoringStarts: "Scoring starts",
+  scoringStarts: "Counts from",
   createKey: "Create",
   /** Why Create is off. */
   noName: "No name",
@@ -71,34 +72,28 @@ export const WORDS = {
   openLeague: "Open league",
   /** The Join sheet's error: the code finds no league, or one the manager was removed from (spec/08). */
   noSuchCode: "No league with that code",
+  /** An address naming no league of yours: `/leagues/nobody`. */
+  noSuchLeague: "No such league",
   deleteKey: "Delete league",
 } as const;
 
-const dot = " · ";
-
 /** `2027 · Split 1`: Overall's season, and the split on a split's tab. */
-export const seasonSplit = (season: string, split: string) => season + dot + split;
-
-/** `Overall · Emerald I`: Overall in the list, with your tier (spec/08). */
-export const withTier = (league: string, tier: string) => league + dot + tier;
+export const seasonSplit = (season: string, split: string) => season + DOT + split;
 
 /** `of 212,480`: a general league's size under your rank. */
 export const ofSize = (size: string) => `of ${size}`;
 
-/** `Week 3`: the table's week column. */
-export const weekHead = (n: number) => `Week ${n}`;
-
-/** `Scoring from Week 3`: a private league's first week. */
-export const scoringFrom = (week: number) => `Scoring from ${weekHead(week)}`;
+/** `Counts from Week 3`: a private league's first week. */
+export const scoringFrom = (week: number) => `${WORDS.scoringStarts} ${weekName(week)}`;
 
 /** `Week 15 starts Wed 11 Aug`: when a table with none yet starts. */
-export const weekStartsOn = (week: number, starts: string) => `${weekHead(week)} starts ${starts}`;
+export const weekStartsOn = (week: number, starts: string) => `${weekName(week)} starts ${starts}`;
 
 /** `12 managers · scoring from Week 1`: the Delete sheet's line. */
-export const deleteLine = (managers: string, week: number) => `${managers}${dot}scoring from ${weekHead(week)}`;
+export const deleteLine = (managers: string, week: number) => `${managers}${DOT}scoring from ${weekName(week)}`;
 
 /** `Week 3 · Wed 13 Jan`: a week scoring can start from, and its first day. */
-export const weekStarts = (week: number, starts: string) => weekHead(week) + dot + starts;
+export const weekStarts = (week: number, starts: string) => weekName(week) + DOT + starts;
 
 /** `11 / 30`: the name's length of the most it takes. */
 export const nameCount = (length: number, max: number) => `${length} / ${max}`;
@@ -116,10 +111,10 @@ export const leaveTitle = (name: string) => `Leave ${name}?`;
 export const deleteTitle = (name: string) => `Delete ${name}?`;
 
 /** `Remove Zeus Juice?` (spec/08). */
-export const removeTitle = (teamName: string) => `Remove ${teamName}?`;
+export const removeTitle = (team: string) => `Remove ${team}?`;
 
 /** `Remove Zeus Juice`: a row's Remove key, for a reader. */
-export const removeLabel = (teamName: string) => `Remove ${teamName}`;
+export const removeLabel = (team: string) => `Remove ${team}`;
 
 /** The chase tag's words: `16 pts to 1st`, `+16 clear` (spec/08). */
 export const chaseText = (tag: ChaseTag) => (tag.kind === "clear" ? `+${tag.points} clear` : `${tag.points} pts to ${ordinal(tag.rank)}`);

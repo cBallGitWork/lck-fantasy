@@ -9,11 +9,11 @@ import { PointsPage } from "./PointsPage";
 /** The docked card's markup, from its section to the side column. */
 const card = (out: string) => (out.split('class="rift-card ')[1] ?? "").split('class="page-frame__side"')[0] ?? "";
 
-test("the Coach's card (1440-coach.png): his lines, no K D A, each series' result its own row under its games, no C or Captains averaged, and his coach card", () => {
+test("the Coach's card (1440-coach.png): his lines, no K D A, each series' result its own row under its games, no C or Average Captain, and his coach card", () => {
   const coach = <PointsPage data={POINTS_FIXTURE} open="kkOma" />;
-  expect(html(coach)).toContain('href="/coach/kkoma"');
+  expect(html(coach)).toContain('href="/coach/kkoma?from=points"');
   const out = text(coach);
-  expect(out).not.toContain("Captains averaged");
+  expect(out).not.toContain("Average Captain");
   expectInOrder(out, [
     "CoachT1 kkOma김정균10",
     "GameScoredPts",

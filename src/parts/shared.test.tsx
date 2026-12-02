@@ -31,16 +31,18 @@ test("a series strip holds the last series with points, the rule, then the next 
   const out = html(
     <SeriesStrip
       past={[
-        { week: 3, day: "Wed", opponent: "HLE", points: 12 },
-        { week: 3, day: "Sat", opponent: "DK", points: 10, live: true },
+        { id: "w3-wed-1", week: 3, day: "Wed", opponent: "HLE", points: 12 },
+        { id: "w3-sat-2", week: 3, day: "Sat", opponent: "DK", points: 10, live: true },
       ]}
       next={[
-        { week: 4, day: "Wed", opponent: "KT", bestOf: 3 },
-        { week: 4, day: "Sat", opponent: "GEN", bestOf: 3 },
+        { id: "w4-wed-2", week: 4, day: "Wed", opponent: "KT", bestOf: 3 },
+        { id: "w4-sat-1", week: 4, day: "Sat", opponent: "GEN", bestOf: 3 },
       ]}
     />,
   );
   expect(out).toMatch(/^<div class="series-strip">/);
+  // Each cell opens its series (spec/12-pages.md:88; UI-160).
+  for (const id of ["w3-wed-1", "w3-sat-2", "w4-wed-2", "w4-sat-1"]) expect(out).toContain(`href="/series/${id}"`);
   expect(out).toContain('<span class="series-strip__when quiet">W3 · Wed</span><b class="series-strip__points num">12</b><span class="series-strip__when quiet">v HLE</span>');
   expect(out).toContain('<b class="series-strip__points num">10<span class="tag tag--live">Live</span></b>');
   expect(out.indexOf("v DK")).toBeLessThan(out.indexOf('<span class="series-strip__now"></span>'));

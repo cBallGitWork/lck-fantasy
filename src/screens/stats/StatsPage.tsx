@@ -1,6 +1,6 @@
 import { useId, type ChangeEvent, type ReactNode } from "react";
 import { TEAMS, type TeamCode as Code } from "../../fixtures/week3";
-import { TeamCode, cx, Empty, money, GoLink, MeDot, oneDecimal, PageFrame, PageHead, pct, perGame, PriceMove, score, Table, TabPanel, Tabs, ViewToggle, type Column } from "../../parts";
+import { Cake, type Column, cx, Empty, GoLink, MeDot, money, oneDecimal, PageFrame, PageHead, pct, perGame, PriceMove, score, Table, TabPanel, Tabs, TeamCode, ViewToggle } from "../../parts";
 import { cardGo, PATHS } from "../../paths";
 import { ROLE_KEYS, ROLE_NAME, RoleIcon, type RoleKey } from "../../rift";
 import {
@@ -22,7 +22,7 @@ import {
   type StatsRow,
   type StatsView,
   type Tab,
-} from "./rules";
+} from "./stats";
 import { findA, noneFound, pageName, WORDS } from "./words";
 import "./stats.css";
 
@@ -31,7 +31,7 @@ type Ranked = StatsRow & { rank: number };
 /** Who a tab lists, as its words name him. */
 const who = (tab: Tab) => (tab === PLAYERS ? "player" : "coach");
 
-export interface StatsPageProps {
+interface StatsPageProps {
   /** The account menu's team name; null for a visitor. */
   account: string | null;
   view: StatsView;
@@ -169,7 +169,7 @@ function columns(view: StatsView, onChange: StatsPageProps["onChange"]): Column<
   const sortable = (key: SortKey, head: string, cell: Column<Ranked>["cell"], group = false): Column<Ranked> => ({
     key,
     head: (
-      <button type="button" className="stats__sort key-bare" onClick={() => onChange({ sort: key })}>
+      <button type="button" className="stats__sort key-bare hit-target" onClick={() => onChange({ sort: key })}>
         {head}
       </button>
     ),
@@ -211,8 +211,9 @@ function Lead({ row }: { row: Ranked }) {
     <span className="stats__lead">
       <span className="stats__rank num">{row.rank}</span>
       {row.role !== "coach" && <RoleIcon role={row.role} className="stats__lead-icon" />}
-      <GoLink go={cardGo(row.id, row.role === "coach")} className="stats__name hover-line">
+      <GoLink go={cardGo(row.id, row.role === "coach")} className="stats__name hover-line hit-target">
         {row.name}
+        <Cake name={row.name} />
       </GoLink>
       <small className="stats__team quiet num">
         <TeamCode team={row.team} />

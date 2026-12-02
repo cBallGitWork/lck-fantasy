@@ -21,3 +21,13 @@
 .series-list__result {
   text-align: right;
 }
+
+/* On a phone the link to the Series page is a full tap target (plate.md, Accessibility). */
+@media (max-width: 600px) {
+  .series-list__go {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--m-target-phone);
+    min-height: var(--m-target-phone);
+  }
+}

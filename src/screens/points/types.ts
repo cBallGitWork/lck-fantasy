@@ -41,7 +41,6 @@ export interface PointsPlayer {
   /** The id his player or coach card is reached by. */
   cardId: string;
   mark?: Mark;
-  birthday?: boolean;
   /** The week's points; absent when he didn't play. */
   points?: number;
   /** His points count towards the total: false for a bench player with no Bench Boost and no auto-sub (spec/12, Points). */
@@ -67,7 +66,7 @@ export interface WeekPick {
   ownedPct: number;
 }
 
-export interface LeagueRank {
+interface LeagueRank {
   name: string;
   /** Overall's tier after its name (`Overall · Emerald I`). */
   tier?: Tier;
@@ -86,6 +85,8 @@ export interface PointsData {
   final: boolean;
   average: number;
   highest: number;
+  /** The id of the manager with the week's Highest: Highest › opens his profile (Craig, 30 Nov 2026). */
+  highestBy: string;
   /** The series being played now, if one is. */
   live?: { home: string; away: string; game: number };
   starters: PointsStarter[];

@@ -1,16 +1,18 @@
-// T1's made-up Split 1 at Week 4's Tuesday, Weeks 1 to 3 final (src/fixtures/weeks.ts), and the season figures of Faker and
-// kkOma, as their cards and Compare share them. Every number is an example.
+// T1's made-up Split 1 at the preview's moment (src/fixtures/weeks.ts, NOW: Week 3's Saturday, T1 v DK
+// live), and the season figures of Faker and kkOma, as their cards and Compare share them. Their
+// points in each series are every page's (players.ts). Every number is an example.
 
 import type { Score } from "../parts";
 import { BEST_OF, type TeamCode } from "./competition";
 import { opponent, playedFromSide, seriesOf } from "./series";
 import { gamesOf } from "./standings";
-import { EARLY, LATE, WEEK1_SERIES, WEEK2_SERIES, WEEK3_SERIES_FINAL, WEEK4_SERIES } from "./weeks";
+import { rankAmong, roleCount, seriesPointsIn } from "./players";
+import { EARLY, LATE, WEEK1_SERIES, WEEK2_SERIES, WEEK3_SERIES_AT_POINTS, WEEK4_SERIES } from "./weeks";
 
 const T1: TeamCode = "T1";
 
 /** A series T1 have played or will play. */
-export interface T1Series {
+interface T1Series {
   id: string;
   week: number;
   day: string;
@@ -18,14 +20,14 @@ export interface T1Series {
 }
 
 /** A series T1 have played, with the score from their side. */
-export interface T1Played extends T1Series {
+interface T1Played extends T1Series {
   score: Score;
   /** The games played: the score's two sides added. */
   games: number;
 }
 
 /** A series to come, with its time in London. */
-export interface T1Fixture extends T1Series {
+interface T1Fixture extends T1Series {
   bestOf: number;
   local: string;
 }
@@ -39,10 +41,10 @@ const played = (id: string, week: number, day: string, opponent: TeamCode, score
   games: score[0] + score[1],
 });
 
-/** T1's series so far, newest first, from each week's results. */
+/** T1's series played so far, newest first, from each week's results: T1 v DK, still live, is not one yet. */
 export const T1_PLAYED: readonly T1Played[] = (
   [
-    [3, WEEK3_SERIES_FINAL],
+    [3, WEEK3_SERIES_AT_POINTS.filter((s) => s.state !== "live" && s.state !== "next")],
     [2, WEEK2_SERIES],
     [1, WEEK1_SERIES],
   ] as const
@@ -75,7 +77,7 @@ export interface SeasonLine {
   series?: boolean;
 }
 
-/** A T1 member's season at Week 4's Tuesday, as his card and Compare show it. */
+/** A T1 member's season at the preview's moment, as his card and Compare show it. */
 export interface T1MemberSeason {
   name: string;
   games: number;
@@ -84,20 +86,17 @@ export interface T1MemberSeason {
   of: number;
   /** This week's price rise in m. */
   riseM: number;
-  /** His points in each of T1's series, in T1_PLAYED's order (newest first). */
-  points: readonly number[];
   lines: readonly SeasonLine[];
 }
 
 export const FAKER_SEASON: T1MemberSeason = {
   name: "Faker",
   games: gamesOf(T1),
-  place: 2,
-  of: 10,
+  place: rankAmong("Faker", (p) => p.points),
+  of: roleCount("Faker"),
   riseM: 0.5,
-  points: [10, 12, 10, 12, 11, 3],
   lines: [
-    { line: "Kills", total: 73, points: 22 },
+    { line: "Kills", total: 64, points: 19 },
     { line: "Assists", total: 86, points: 16 },
     { line: "Deaths", total: 26, points: -4 },
     { line: "Gold lead at 15", total: 9, points: 9 },
@@ -112,18 +111,17 @@ export const FAKER_SEASON: T1MemberSeason = {
 export const KKOMA_SEASON: T1MemberSeason = {
   name: "kkOma",
   games: gamesOf(T1),
-  place: 1,
-  of: 10,
+  place: rankAmong("kkOma", (p) => p.points),
+  of: roleCount("kkOma"),
   riseM: 0.5,
-  points: [8, 8, 4, 4, 3, 0],
   lines: [
-    { line: "First tower", total: 8, points: 6 },
-    { line: "Most drakes", total: 7, points: 5 },
-    { line: "Most barons", total: 3, points: 2 },
-    { line: "Most elders", total: 1, points: 0 },
+    { line: "First tower", total: 11, points: 9 },
+    { line: "Most drakes", total: 10, points: 8 },
+    { line: "Most barons", total: 6, points: 5 },
+    { line: "Most elders", total: 1, points: 1 },
     { line: "Quick win", total: 0, points: 0 },
-    { line: "Series won", total: 5, points: 15, series: true },
-    { line: "Series lost", total: 1, points: -1, series: true },
+    { line: "Series win", total: 4, points: 12, series: true },
+    { line: "Series loss", total: 1, points: -1, series: true },
   ],
 };
 
@@ -132,8 +130,8 @@ export const last3 = (season: T1MemberSeason) => playedBy(season).slice(0, 3).re
 
 /** Each of T1's series with a member's points in it, newest first; a series with no points is a broken fixture. */
 export function playedBy(season: T1MemberSeason): (T1Played & { points: number })[] {
-  return T1_PLAYED.map((s, i) => {
-    const points = season.points[i];
+  return T1_PLAYED.map((s) => {
+    const points = seriesPointsIn(season.name, s.id);
     if (points === undefined) throw new Error(`${season.name} has no points for ${s.id}`);
     return { ...s, points };
   });

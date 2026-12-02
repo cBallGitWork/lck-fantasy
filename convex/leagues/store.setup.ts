@@ -1,17 +1,15 @@
 // The leagues store's test world: an LCK season, two teams, managers entered into their leagues.
 // Multi-dotted, as test.setup.ts, so Convex never deploys it.
 import { convexTest } from "convex-test";
-import { ConvexError } from "convex/values";
-import { expect } from "vitest";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
-import type { LeagueRefusal } from "./store";
+import { lckOeId } from "../world/teams.fixture";
+import { MS_PER_HOUR } from "../../shared/time";
 
 export const store = internal.leagues.store;
-export const HOUR = 60 * 60 * 1000;
 
 /** The test world, typed by the schema, so a run reads its tables and indexes. */
 export type T = Awaited<ReturnType<typeof world>>["t"];
@@ -20,8 +18,8 @@ export type T = Awaited<ReturnType<typeof world>>["t"];
 export async function world() {
   const t = convexTest(schema, modules);
   const [t1, gen] = await t.run(async (ctx) => [
-    await ctx.db.insert("teams", { name: "T1", oeId: "oe-t1" }),
-    await ctx.db.insert("teams", { name: "Gen.G", oeId: "oe-gen" }),
+    await ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }),
+    await ctx.db.insert("teams", { name: "Gen.G", oeId: lckOeId("GEN") }),
   ]);
   const lck = await t.mutation(internal.world.season.loadSeason, {});
   await passDeadlines(t, 0);
@@ -33,7 +31,7 @@ export async function world() {
 export async function passDeadlines(t: T, last: number): Promise<void> {
   await t.run(async (ctx) => {
     for (const gameweek of await ctx.db.query("gameweeks").collect()) {
-      await ctx.db.patch(gameweek._id, { deadline: Date.now() + (gameweek.number - last - 0.5) * HOUR });
+      await ctx.db.patch(gameweek._id, { deadline: Date.now() + (gameweek.number - last - 0.5) * MS_PER_HOUR });
     }
   });
 }
@@ -64,20 +62,26 @@ export const newEntry = (t: T, teamName: string, country: string, favouriteTeam:
     });
   });
 
+/** The world signed in as the entry's account: every league call reads the caller from the sign-in. */
+export async function as(t: T, entry: Id<"entries">) {
+  const account = await t.run(async (ctx) => (await ctx.db.get((await ctx.db.get(entry))!.manager))!.account);
+  return t.withIdentity({ subject: `${account}|session` });
+}
+
 /** The same manager's entry in another season, entered into its three leagues. */
 export async function secondEntry(t: T, first: Id<"entries">, season: Id<"seasons">, teamName: string, favouriteTeam: Id<"teams">) {
   const entry = await t.run(async (ctx) => {
     const { manager } = (await ctx.db.get(first))!;
     return ctx.db.insert("entries", { manager, season, teamName, favouriteTeam, firstGameweek: 1, bank: 0 });
   });
-  await t.mutation(store.enterAutoLeagues, { entry });
+  await (await as(t, entry)).mutation(store.enterAutoLeagues, { entry });
   return entry;
 }
 
 /** A signed-up manager's entry, entered into its three leagues. */
 export async function entryOf(t: T, teamName: string, country: string, favouriteTeam: Id<"teams">) {
   const entry = await newEntry(t, teamName, country, favouriteTeam);
-  await t.mutation(store.enterAutoLeagues, { entry });
+  await (await as(t, entry)).mutation(store.enterAutoLeagues, { entry });
   return entry;
 }
 
@@ -86,14 +90,14 @@ export const passFirstDeadline = (t: T, entry: Id<"entries">) =>
   t.run(async (ctx) => {
     const { season, firstGameweek } = (await ctx.db.get(entry))!;
     const gameweek = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", firstGameweek)).unique())!;
-    await ctx.db.patch(gameweek._id, { deadline: Date.now() - HOUR });
+    await ctx.db.patch(gameweek._id, { deadline: Date.now() - MS_PER_HOUR });
   });
 
 export const kinds = async (t: T, entry: Id<"entries">) =>
-  (await t.query(store.leaguesOf, { entry })).map((l) => (l.kind === "private" ? l.name : l.kind));
+  (await (await as(t, entry)).query(store.leaguesOf, { entry })).map((l) => (l.kind === "private" ? l.name : l.kind));
 
-export const make = (t: T, entry: Id<"entries">, name = "Pub League", startGameweek = 1) =>
-  t.mutation(store.createPrivateLeague, { entry, name, startGameweek });
+export const make = async (t: T, entry: Id<"entries">, name = "Pub League", startGameweek = 1) =>
+  (await as(t, entry)).mutation(store.createPrivateLeague, { entry, name, startGameweek });
 
 /** The season's private league cap and size, as Craig would tune them in its data. */
 export const setLeagueCaps = (t: T, season: Id<"seasons">, privateLeagueCap: number, privateLeagueSize: number | null) =>
@@ -101,10 +105,3 @@ export const setLeagueCaps = (t: T, season: Id<"seasons">, privateLeagueCap: num
     const { settings } = (await ctx.db.get(season))!;
     await ctx.db.patch(season, { settings: { ...settings, privateLeagueCap, privateLeagueSize } });
   });
-
-/** The refusal a call throws, as the page gets it. */
-export async function refusal(call: Promise<unknown>) {
-  const error = await call.then(() => null, (e: unknown) => e);
-  expect(error).toBeInstanceOf(ConvexError);
-  return (error as ConvexError<LeagueRefusal>).data;
-}

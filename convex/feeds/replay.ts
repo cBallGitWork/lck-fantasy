@@ -5,14 +5,16 @@
 import { v } from "convex/values";
 import { internalQuery, type MutationCtx } from "../_generated/server";
 import { findSeason } from "../world/season";
+import { teamCodesOf } from "../world/teams";
 import { liveRow, startWatching } from "./live";
-import { ELDER, FEED_ROLES, FINISHED, FRAME_GAP_MS, type FeedFrame, type FeedTeam, type LiveWindow } from "./liveFeed";
+import { ELDER, FEED_ROLES, FINISHED, FRAME_GAP_MS, type FeedFrame, type FeedTeam, type LiveWindow } from "./liveWindow";
 import { gameByOeId, storedOeGame } from "./load";
-import { num, type OeGame, type OePlayerGame, type OeTeamGame } from "./oraclesElixir";
+import { num, sides, type OeGame, type OePlayerGame, type OeTeamGame } from "./oraclesElixir";
+import { MS_PER_MINUTE, MS_PER_SECOND } from "../../shared/time";
 
 /** LoL's own: every player starts a game with 500 gold, so the first frame has gold and starts the clock. */
 const STARTING_GOLD = 500;
-/** A frame this far after the last is untimed and ends any run of kills (liveFeed.ts's multikill
+/** A frame this far after the last is untimed and ends any run of kills (liveWindow.ts's multikill
  *  timers): wider than both the frame gap and the 10-second multikill gap. */
 const APART_MS = 20_000;
 /** A frame this close to the last is timed, and its kill joins a multikill. */
@@ -22,8 +24,6 @@ const STEPS = 10;
 const IN_GAME = "in_game";
 /** The feed names drakes by element; a replay knows only how many, so each is one name. */
 const DRAKE = "drake";
-const MS_PER_SECOND = 1000;
-const MS_PER_MINUTE = 60_000;
 
 const FEED_ROLE_OF = Object.fromEntries(Object.entries(FEED_ROLES).map(([feed, role]) => [role, feed]));
 
@@ -41,18 +41,22 @@ export const replayRead = internalQuery({
     if (live.replaySeconds === undefined) throw new Error(`The ${season.year} season has no replaySeconds: only the sim's replays.`);
     const reads = Math.max(1, Math.round(live.replaySeconds / live.pollSeconds));
     const { oe } = await storedOeGame(ctx, game);
-    return nextReplayWindow(replayWindow(oe, season.settings.scoring.player.goldLeadAt15.atMinutes), row.reading?.lastFrameAt ?? 0, reads);
+    return nextReplayWindow(replayWindow(oe, season.settings.scoring.player.goldLeadAt.atMinutes), row.reading?.lastFrameAt ?? 0, reads);
   },
 });
 
-/** Next day's replays: every game that started from just after `from` up to `to`, one after
- *  another, each `replaySeconds` after the last (spec/15, The clock). A game's season is its
- *  competition's for the year it was played. Returns how many it started. */
+/** Next day's replays: every game of the competition's that started from just after `from` up to
+ *  `to`, one after another, each `replaySeconds` after the last (spec/15, The clock). A game is the
+ *  competition's when its teams are (convex/world/teams.ts), so another league's games that day stay
+ *  out (#577). A game's season is its competition's for the year it was played. Returns how many it started. */
 export async function replayDay(ctx: MutationCtx, competition: string, from: number, to: number): Promise<number> {
-  const games = await ctx.db
-    .query("games")
-    .withIndex("by_startedAt", (q) => q.gt("startedAt", from).lte("startedAt", to))
-    .collect();
+  const codes = await teamCodesOf(ctx, competition);
+  const games = (
+    await ctx.db
+      .query("games")
+      .withIndex("by_startedAt", (q) => q.gt("startedAt", from).lte("startedAt", to))
+      .collect()
+  ).filter((game) => codes.has(game.blue.team));
   for (const [i, game] of games.entries()) {
     const year = new Date(game.startedAt).getUTCFullYear();
     const found = await findSeason(ctx, competition, year);
@@ -97,7 +101,7 @@ export function replayWindow(game: OeGame, goldAtMinutes: number): LiveWindow {
   };
 
   push();
-  const firstBlood = game.players.find((p) => p.firstBloodKill);
+  const firstBlood = game.players.find((p) => p.firstBlood);
   if (firstBlood === undefined && game.players.some((p) => p.kills > 0)) throw new Error(`Game ${game.gameId} has kills but no first blood.`);
   const bursts = game.players.filter((p) => p.biggestMultikill >= 2 && p !== firstBlood);
   if (firstBlood !== undefined) {
@@ -125,7 +129,7 @@ export function replayWindow(game: OeGame, goldAtMinutes: number): LiveWindow {
   if (at >= Math.min(markAt, endAt)) throw new Error(`Game ${game.gameId}'s early kills don't fit before ${goldAtMinutes}:00.`);
   if (reachesMark) {
     at = markAt;
-    for (const p of game.players) players.get(p.participantId)!.totalGold = goldAtMark(game, p);
+    for (const p of game.players) players.get(p.participantId)!.totalGold = goldAt(game, p);
     push();
   }
   // The rest in even steps, each untimed, so no step's kills make a multikill.
@@ -165,16 +169,9 @@ export function nextReplayWindow(window: LiveWindow, after: number, reads: numbe
   return { ...window, frames: window.frames.filter((_, i) => times[i]! > after && times[i]! <= upTo) };
 }
 
-function sides(game: OeGame): [OeTeamGame, OeTeamGame] {
-  const blue = game.teams.find((t) => t.side === "blue");
-  const red = game.teams.find((t) => t.side === "red");
-  if (blue === undefined || red === undefined) throw new Error(`Game ${game.gameId} hasn't a blue and a red side.`);
-  return [blue, red];
-}
-
 /** A player's total gold at the mark, so his lead over his lane opponent is the file's. */
-function goldAtMark(game: OeGame, player: OePlayerGame): number {
-  if (player.goldDiffAt15 === null) throw new Error(`Game ${game.gameId} reached the gold mark but ${player.playerName} has no gold lead.`);
+function goldAt(game: OeGame, player: OePlayerGame): number {
+  if (player.goldLeadAt === null) throw new Error(`Game ${game.gameId} reached the gold mark but ${player.playerName} has no gold lead.`);
   return num(player.raw, "goldat15");
 }
 

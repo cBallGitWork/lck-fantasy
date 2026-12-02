@@ -1,8 +1,8 @@
-import { useContext, type ReactNode } from "react";
-import { cx, MeDot, selectable } from "../parts";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { Cake, cx, MeDot, selectable } from "../parts";
+import { measure } from "../theme/tokens";
 import { MarkBadge, type Mark } from "./MarkBadge";
-import { NewsFlag } from "./NewsFlag";
-import { PhoneRift } from "./Rift";
+import { RiftMap } from "./RiftMap";
 import { ofRift } from "./riftPlan";
 import type { SlotKey } from "./roles";
 import { Shirt } from "./Shirt";
@@ -23,7 +23,6 @@ interface TileProps {
   flag?: string;
   /** One of your players. */
   me?: boolean;
-  birthday?: boolean;
   /** His price in a dark chip over the card (Transfers). */
   price?: ReactNode;
   /** A dark strip across the card's top, over the shirt: Transfers' `×` to sell and the price (approved/transfers/). */
@@ -40,12 +39,30 @@ interface TileProps {
   points?: ReactNode;
   /** The band's line: the week's fixtures (Pick Team, Transfers), or each series' points under the points. */
   line?: ReactNode;
+  /** The line shown whole, wrapping where the tile is too narrow, never cut with `…`, which is for long names (Perfect game, approved/perfect-game/1440.png). */
+  wholeLine?: boolean;
   selected?: boolean;
   /** `dim` while another tile is being moved, or a bench player who didn't play; `fit` where it could go. */
   state?: "dim" | "fit";
   /** An empty slot (front door, a sold one on Transfers): dashed, `name` its role, `+` under it. */
   empty?: boolean;
   onSelect?: () => void;
+}
+
+/** Whether the Rift a tile stands on is a phone's (narrower than `measure.riftPhone`). */
+const PhoneRift = createContext(false);
+
+/** The yellow warning triangle, as the picture draws it: on a tile's role strip, or where a page places it with `className` (Home's warning row). */
+export function NewsFlag({ flag, className = "tile__flag" }: { flag: string; className?: string }) {
+  return (
+    <span className={className} role="img" aria-label={flag} title={flag}>
+      <svg className="tile__flag-icon" viewBox="0 0 16 16" aria-hidden="true">
+        <path className="tile__flag-sign" d="M8 1.5 15 14.5H1z" strokeWidth="1" strokeLinejoin="round" />
+        <rect className="tile__flag-mark" x="7.25" y="5.5" width="1.5" height="5" />
+        <rect className="tile__flag-mark" x="7.25" y="11.5" width="1.5" height="1.5" />
+      </svg>
+    </span>
+  );
 }
 
 /**
@@ -76,7 +93,7 @@ export function Tile(p: TileProps) {
             {p.restore ? "↺" : "×"}
           </span>
         )}
-        {p.flag && <NewsFlag flag={p.flag} className="tile__flag" />}
+        {p.flag && <NewsFlag flag={p.flag} />}
         {p.mark && <MarkBadge mark={p.mark} size="tile" className="tile__mark" />}
         <Shirt team={p.team} kit />
       </div>
@@ -84,10 +101,36 @@ export function Tile(p: TileProps) {
         {p.team && <span className="tile__team">{p.team} </span>}
         {p.name}
         {p.me && <MeDot />}
-        {p.birthday && " 🎂"}
+        <Cake name={p.name} />
       </div>
       {p.points !== undefined && <div className="tile__points num">{p.points}</div>}
-      {p.line !== undefined && <div className={cx("tile__line quiet", p.points === undefined && "tile__line--fixtures")}>{p.line}</div>}
+      {p.line !== undefined && <div className={cx("tile__line quiet", p.points === undefined && "tile__line--fixtures", p.wholeLine && "tile__line--whole")}>{p.line}</div>}
+    </div>
+  );
+}
+
+/** The Rift: the square map, as big as the first screen allows, with the starters' tiles stood on it. */
+export function Rift({
+  fillNarrow,
+  children,
+}: {
+  /** As wide as its column, never held to the screen's height, on a window narrower than the top bar: at 200% zoom on a desk a Rift held to the screen's height crowds its tiles onto each other (Pick Team). */
+  fillNarrow?: boolean;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const rift = ref.current;
+    if (!rift || typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(([entry]) => entry && setPhone(entry.contentRect.width < measure.riftPhone));
+    watch.observe(rift);
+    return () => watch.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={cx("rift", phone && "rift--phone", fillNarrow && "rift--fill-narrow")}>
+      <RiftMap />
+      <PhoneRift.Provider value={phone}>{children}</PhoneRift.Provider>
     </div>
   );
 }

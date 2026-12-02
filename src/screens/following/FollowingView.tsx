@@ -1,11 +1,13 @@
 import { Fragment } from "react";
 import {
+  Cake,
   CHEER_KEY,
   CHEER_LABEL,
   CHEER_WORD,
   CHEERS_RECEIVED,
   Columns,
   Deadline,
+  DOT,
   Empty,
   GoLink,
   Led,
@@ -16,13 +18,16 @@ import {
   score,
   SideSection,
   signed,
+  SPONSOR_CHEER,
   SponsorNote,
   Tag,
   TeamCode,
   Time,
+  topping,
   TruckHire,
+  weekName,
 } from "../../parts";
-import { SAMPLE_MANAGER } from "../../fixtures/week3";
+import { SIGNED_IN } from "../../fixtures/week3";
 import { profileGo } from "../../paths";
 import {
   movesSummary,
@@ -35,11 +40,11 @@ import {
   type Manager,
   type ReceivedCheer,
   type SeriesItem,
-} from "./rules";
-import { dot, followCount, more, named, sent, topping, WORDS, weekHead } from "./words";
+} from "./feed";
+import { followCount, more, named, sent, WORDS } from "./words";
 import "./following.css";
 
-export interface FollowingActions {
+interface FollowingActions {
   onCheer: (managerId: string) => void;
   onAccept: (managerId: string) => void;
   onDecline: (managerId: string) => void;
@@ -51,7 +56,7 @@ export interface FollowingActions {
 /** The Following page (1440.png): the feed on the left; requests, cheers and jeers, following and followers on the right. */
 export function FollowingView({ data, ...act }: { data: FollowingData } & FollowingActions) {
   return (
-    <PageFrame screen="following" account={SAMPLE_MANAGER.teamName}>
+    <PageFrame screen="following" account={SIGNED_IN} sponsorNoted>
       <PageHead title={WORDS.following} hangul={WORDS.hangul} />
       <Columns className="following__grid">
         <div className="following__feed">
@@ -105,10 +110,10 @@ export function FollowingView({ data, ...act }: { data: FollowingData } & Follow
 function Who({ manager }: { manager: Manager }) {
   return (
     <span className="following__who">
-      <GoLink className="following__name hover-line" go={profileGo(manager.id)}>
+      <GoLink className="following__name hover-line hit-target" go={profileGo(manager.id)}>
         {manager.name}
       </GoLink>
-      <small className="following__team">{manager.teamName}</small>
+      <small className="following__team">{manager.team}</small>
     </span>
   );
 }
@@ -117,7 +122,7 @@ function Week({ week, data, onCheer }: { week: FeedWeek; data: FollowingData; on
   return (
     <section className="following__week">
       <h2 className="following__week-head">
-        {weekHead(week.week)}
+        {weekName(week.week)}
         {week.notFinal && <NotFinalTag />}
       </h2>
       {week.deadline && (
@@ -152,13 +157,14 @@ function Series({ item, multiplier }: { item: SeriesItem; multiplier: number }) 
       <small className="following__sub">
         {item.players.map((p, i) => (
           <Fragment key={p.name}>
-            {i > 0 && dot}
-            <TeamCode team={p.team} /> {p.name} {playerPoints(p, multiplier)}
+            {i > 0 && DOT}
+            <TeamCode team={p.team} /> {p.name}
+            <Cake name={p.name} /> {playerPoints(p, multiplier)}
           </Fragment>
         ))}
       </small>
       <span className="following__when">
-        {WORDS.ended} <Time {...item.ended} />
+        {WORDS.ended} <Time {...item.ended} sans />
       </span>
     </>
   );
@@ -188,7 +194,7 @@ function Moves({ item }: { item: DeadlineItem }) {
   );
 }
 
-/** `Cheer / Jeer ›` on a cheerable week's row, or the cheer or jeer already sent to that manager this week. */
+/** `Cheer or jeer ›` on a cheerable week's row, or the cheer or jeer already sent to that manager this week. */
 function CheerCell({ item, week, data, onCheer }: { item: FeedItem; week: FeedWeek; data: FollowingData; onCheer: (id: string) => void }) {
   if (!week.cheerable) return <span />;
   const kind = data.sent[item.manager.id];
@@ -200,7 +206,7 @@ function CheerCell({ item, week, data, onCheer }: { item: FeedItem; week: FeedWe
       aria-label={named(CHEER_LABEL, item.manager.name)}
       onClick={() => onCheer(item.manager.id)}
     >
-      {CHEER_KEY} ›
+      {CHEER_KEY}
     </button>
   );
 }
@@ -213,7 +219,7 @@ function Received({ cheer }: { cheer: ReceivedCheer }) {
         {cheer.kind === "sponsor" ? (
           <>
             <span>
-              {WORDS.sponsorCheer} <b>{topping(cheer.league)}</b>
+              {SPONSOR_CHEER} <b>{topping(cheer.league)}</b>
             </span>
             <span>{cheer.sponsor}</span>
           </>
@@ -221,7 +227,7 @@ function Received({ cheer }: { cheer: ReceivedCheer }) {
           <>
             <span>
               {CHEER_WORD[cheer.kind]} {WORDS.from}{" "}
-              <GoLink className="following__name hover-line" go={profileGo(cheer.from.id)}>
+              <GoLink className="following__name hover-line hit-target" go={profileGo(cheer.from.id)}>
                 {cheer.from.name}
               </GoLink>
             </span>

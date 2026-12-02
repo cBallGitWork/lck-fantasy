@@ -1,6 +1,6 @@
 // The admin section's words: read by the admin alone, never a player.
 import type { AdminRefusal } from "../../../convex/admin/access";
-
+import { HEADS, weekName } from "../../parts";
 import type { AlertKind } from "../../../convex/admin/alertKinds";
 
 export const TABS = ["Sim", "Alerts", "Report"] as const;
@@ -24,9 +24,9 @@ export const WORDS = {
   noGamesLeft: "No games left",
   /** `2 games replaying`: the keys wait until they're final. */
   replaying: (games: number) => `${games} game${games === 1 ? "" : "s"} replaying`,
-  /** `Thu 15 Jan: 2 series played, GW1 deadline passed`. */
+  /** `Thu 15 Jan: 2 series played, Week 1 deadline passed`. */
   played: (day: string, series: number, deadlines: number[]) => {
-    const passed = deadlines.length === 0 ? "" : `, ${deadlines.map((n) => `GW${n}`).join(", ")} deadline${deadlines.length === 1 ? "" : "s"} passed`;
+    const passed = deadlines.length === 0 ? "" : `, ${deadlines.map(weekName).join(", ")} deadline${deadlines.length === 1 ? "" : "s"} passed`;
     return `${day}: ${series} series played${passed}`;
   },
   noAlerts: "No alerts",
@@ -34,6 +34,7 @@ export const WORDS = {
     feedDown: "Feed down",
     noLaneOpponent: "No lane opponent",
     pointsMismatch: "Points mismatch",
+    pageError: "Page error",
   } satisfies Record<AlertKind, string>,
   closedAlert: "Closed",
   close: "Close",
@@ -42,7 +43,7 @@ export const WORDS = {
   mismatches: "Points mismatches",
   mismatchesNote: "every one raised, open or closed",
   prices: "Prices",
-  role: "Role",
+  role: HEADS.role,
   start: "Start",
   end: "End",
   /** `Faker ₩18.5m`. */
@@ -50,7 +51,7 @@ export const WORDS = {
   dearestCheapest: "dearest, cheapest",
   weeks: "Moves",
   /** `Week 2: 3 up, 1 down`. */
-  week: (gameweek: number, rises: number, falls: number) => `Week ${gameweek}: ${rises} up, ${falls} down`,
+  week: (gameweek: number, rises: number, falls: number) => `${weekName(gameweek)}: ${rises} up, ${falls} down`,
   risers: "Biggest risers",
   fallers: "Biggest fallers",
   none: "None",

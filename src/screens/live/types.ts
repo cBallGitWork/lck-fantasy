@@ -23,7 +23,7 @@ interface Pick {
 
 /** One of your players in the panel's series: this series' games beneath his name. */
 export interface PanelPlayer extends Pick {
-  /** Each game's points; null where the feed is down. */
+  /** Each game's points; null where the feed has no reading of it. */
   games: (number | null)[];
   /** The last game is the live one. */
   liveGame?: boolean;
@@ -45,7 +45,7 @@ export interface WeekTotal {
   notFinal: boolean;
 }
 
-export interface PointsPanelData {
+export interface Panel {
   week: WeekTotal;
   /** The series the panel's players are in; the scorebug carries its score. */
   series: { home: TeamCode; away: TeamCode };
@@ -85,7 +85,7 @@ export interface NextSeries {
 
 export interface LiveNowProps {
   bug: LiveBug;
-  panel: PointsPanelData;
+  panel: Panel;
   picker: Picker;
 }
 
@@ -94,6 +94,6 @@ export type LiveDownProps = LiveNowProps;
 export interface LiveIdleProps {
   next: NextSeries;
   last: FinalBug;
-  panel: PointsPanelData;
+  panel: Panel;
   picker: Picker;
 }

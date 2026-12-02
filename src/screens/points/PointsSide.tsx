@@ -1,7 +1,7 @@
-import { FactMark, Hint, HINTS, ArrowLink, Panel, pct, RankMove, RowPlayer, Table, TierCrest, tierName, type FactKind } from "../../parts";
+import { DOT, FactMark, Hint, HINTS, LinkGo, Panel, pct, RankMove, RowPlayer, Table, TierCrest, tierName, type FactKind } from "../../parts";
 import { PATHS } from "../../paths";
 import type { PointsData, WeekPick } from "./types";
-import { approx, dot, PICK_WORDS, WORDS } from "./words";
+import { approx, PICK_WORDS, WORDS } from "./words";
 
 /** Your week's line and the shared mark it carries. */
 const WEEK_FACT: Record<WeekPick["label"], FactKind> = { Star: "star", Flop: "flop", Killer: "killer" };
@@ -11,7 +11,7 @@ export function YourWeek({ picks }: { picks: WeekPick[] }) {
   return (
     <Panel title={WORDS.yourWeek} band className="points__side">
       <Table
-        own="points__picks"
+        own="panel__rows points__picks"
         rows={picks.map((pick, i) => ({ pick, first: picks[i - 1]?.label !== pick.label }))}
         rowKey={({ pick }) => `${pick.label}-${pick.name}`}
         rowClass={(r) => (r.first ? undefined : "points__pick--more")}
@@ -45,7 +45,7 @@ export function Leagues({ leagues, tierGaps }: Pick<PointsData, "leagues" | "tie
   return (
     <Panel title={WORDS.leagues} band className="points__side">
       <Table
-        own="points__ranks"
+        own="panel__rows points__ranks"
         rows={leagues}
         rowKey={(l) => l.name}
         rowBelow={(l) =>
@@ -69,7 +69,7 @@ export function Leagues({ leagues, tierGaps }: Pick<PointsData, "leagues" | "tie
                 {l.name}
                 {l.tier && (
                   <>
-                    {dot}
+                    {DOT}
                     <Hint line={HINTS.tier}>{tierName(l.tier)}</Hint>
                   </>
                 )}
@@ -81,7 +81,7 @@ export function Leagues({ leagues, tierGaps }: Pick<PointsData, "leagues" | "tie
         ]}
       />
       <div className="points__leagues-foot">
-        <ArrowLink go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</ArrowLink>
+        <LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>
       </div>
     </Panel>
   );

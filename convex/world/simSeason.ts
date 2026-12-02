@@ -2,38 +2,35 @@
 // as 2027's, from data/lck/2026's plan and Oracle's Elixir's rows. Each stage is the file's split and
 // playoffs columns; the Cup is in none, so it is left out. A gameweek is one LCK week, its deadline
 // 15 minutes before its first series (spec/10, Gameweeks); 2026's real dates are kept.
-import { v } from "convex/values";
 import type { Infer } from "convex/values";
 import { internalMutation } from "../_generated/server";
 import type { OeGame, OeRow } from "../feeds/oraclesElixir";
 import { LCK_2027, storeSeason, type SeasonFile } from "./season";
-import { split, stage } from "./seasonSettings";
+import type { split, stage } from "./seasonSettings";
 import { splitPrices, type SimIds } from "./simPrices";
 import { codesByOeId } from "./teams";
 import plan from "../../data/lck/2026/sim-plan.json";
 import season2026 from "../../data/lck/2026/season-2026.json";
 import lckPlayers from "../../data/lck/players.json";
+import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_MINUTE } from "../../shared/time";
+import { zoneDate } from "../../shared/zone";
 
-export const simPlan = v.object({
-  note: v.optional(v.string()),
-  league: v.string(),
-  year: v.number(),
-  splits: v.array(split),
-  deadlineMinutesBefore: v.number(),
+interface SimPlan {
+  note?: string;
+  league: string;
+  year: number;
+  splits: Infer<typeof split>[];
+  deadlineMinutesBefore: number;
   /** The sim's live settings, over the season's: a quicker read, and how long a replayed game takes. */
-  live: v.object({ pollSeconds: v.number(), replaySeconds: v.number() }),
+  live: { pollSeconds: number; replaySeconds: number };
   /** Each stage with its source: the file's `split`, and whether its `playoffs` column is 1. */
-  stages: v.array(v.object({ ...stage.fields, source: v.object({ split: v.string(), playoffs: v.boolean() }) })),
-});
-export type SimPlan = Infer<typeof simPlan>;
+  stages: (Infer<typeof stage> & { source: { split: string; playoffs: boolean } })[];
+}
 
 /** data/lck/2026's plan, and the season file made from it (convex/world/simSeason.test.ts keeps it true). */
 export const SIM_PLAN = plan as SimPlan;
 export const LCK_2026_SIM = season2026 as SeasonFile;
 
-const MS_PER_MINUTE = 60_000;
-const MS_PER_DAY = 86_400_000;
-const DAYS_PER_WEEK = 7;
 /** The day an LCK week starts on, as JavaScript counts weekdays (0 is Sunday). */
 const MONDAY = 1;
 
@@ -104,11 +101,7 @@ export function simIds(league: string): SimIds {
 
 /** The Monday that starts `instant`'s week in `zone`, as that date's UTC midnight: a week's key. */
 function weekStart(instant: number, zone: string): number {
-  const [year, month, day] = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" })
-    .format(instant)
-    .split("-")
-    .map(Number);
-  const date = Date.UTC(year!, month! - 1, day!);
+  const date = zoneDate(instant, zone);
   const sinceMonday = (new Date(date).getUTCDay() - MONDAY + DAYS_PER_WEEK) % DAYS_PER_WEEK;
   return date - sinceMonday * MS_PER_DAY;
 }

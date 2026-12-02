@@ -1,8 +1,9 @@
 // The view a manager last chose, kept in this browser, so per device, a guest's too (spec/12, Pick
 // Team and Transfers). Where storage is blocked (a private window) the first view opens and nothing is kept.
 
-/** Where each remembered view is kept: Pick Team, Points and Perfect game share one; Transfers keeps its own. */
-export const VIEW_KEYS = { board: "flol.boardView", transfers: "flol.transfersView" } as const;
+/** Where each remembered view is kept: Pick Team, Points and Perfect game share one; Transfers keeps its
+ *  own; Home's and Live's stream pickers share the last stream picked; Settings' theme is kept here too (spec/12, Settings). */
+export const VIEW_KEYS = { board: "flol.boardView", transfers: "flol.transfersView", stream: "flol.stream", theme: "flol.theme" } as const;
 export type ViewKey = (typeof VIEW_KEYS)[keyof typeof VIEW_KEYS];
 
 type ViewStorage = Pick<Storage, "getItem" | "setItem">;

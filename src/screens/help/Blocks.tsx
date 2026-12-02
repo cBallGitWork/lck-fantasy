@@ -1,10 +1,10 @@
 import { BUFFS } from "../../fixtures/week3";
-import { cx, DIVISION_NUMERAL, ArrowLink, NONE, signed, TierTag, Time } from "../../parts";
+import { cx, DIVISION_NUMERAL, LinkGo, NONE, signed, TierTag, Time, weekName } from "../../parts";
 import { helpGo, PATHS, type Go } from "../../paths";
 import { MarkBadge } from "../../rift";
 import { coachRows, deadlineIn, playerRows, tierRows, type CoachRow, type HelpData } from "./facts";
-import { GLOSSARY } from "./guide";
-import { SCORING_RULE } from "./rulesText";
+import { GLOSSARY } from "./guide/words";
+import { SCORING_RULE } from "./rules/words";
 import {
   BUFF_HEADS,
   BUFF_LIKE,
@@ -17,7 +17,6 @@ import {
   PLAYER_HEADS,
   playerLine,
   TIER_HEAD,
-  weekName,
   type Block,
 } from "./words";
 
@@ -204,7 +203,7 @@ export function BlockView({ block, data }: { block: Block; data: HelpData }) {
             <tr key={name}>
               <td>{name}</td>
               {note === undefined ? <td>{value}</td> : <td className="num">{value}</td>}
-              {note !== undefined && <td className="quiet">{note}</td>}
+              {note !== undefined && <td className="help__note">{note}</td>}
             </tr>
           ))}
         </tbody>
@@ -218,7 +217,7 @@ export function BlockView({ block, data }: { block: Block; data: HelpData }) {
   const go: Go = block.link === "priceChanges" ? { to: PATHS.priceChanges } : helpGo(SCORING_RULE);
   return (
     <p className="help__p">
-      <ArrowLink go={go}>{LINKS[block.link]}</ArrowLink>
+      <LinkGo go={go}>{LINKS[block.link]}</LinkGo>
     </p>
   );
 }

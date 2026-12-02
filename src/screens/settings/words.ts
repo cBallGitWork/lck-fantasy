@@ -1,7 +1,7 @@
 // Settings' words, named once. Every word a player reads on this screen lives here.
 
 import { plural } from "../../parts";
-import type { SettingsTab, SettingsValues, ThemeChoice } from "./rules";
+import type { SettingsTab, SettingsValues, ThemeChoice } from "./settings";
 
 export const WORDS = {
   title: "Settings",
@@ -61,7 +61,6 @@ export const TAB_NAMES: Record<SettingsTab, string> = {
 
 export const THEME_NAMES: Record<ThemeChoice, string> = {
   Device: "Device",
-  Light: "Light",
   Dark: "Dark",
 };
 

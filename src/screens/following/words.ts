@@ -26,8 +26,6 @@ export const WORDS = {
   soFar: "so far",
   /** A received cheer's sender: `Cheer from Minji Park`. */
   from: "from",
-  /** A sponsor's cheer, before its league: `Sponsor cheer for topping Pub League`. */
-  sponsorCheer: "Sponsor cheer for",
   noTransfers: "no transfers",
   /** In a series row, after the Captain's points when no multiplier sum is shown. */
   captain: "Captain",
@@ -46,26 +44,17 @@ export const named = (key: string, name: string) => `${key} ${name}`;
 /** `3 of 50`: how many you follow, of how many you may. */
 export const followCount = (n: number, cap: number) => `${n} of ${cap}`;
 
-/** `Week 3`: a feed week's head, and the week in a picker's line. */
-export const weekHead = (n: number) => `Week ${n}`;
-
 /** `+ 2 more`: swaps a deadline row doesn't list. */
 export const more = (n: number) => `+ ${n} more`;
 
 /** `Cheer sent`. */
 export const sent = (kind: string) => `${kind} sent`;
 
-/** `topping Pub League`: the league a sponsor's cheer went to the top of. */
-export const topping = (league: string) => `topping ${league}`;
-
 /** `1 transfer`, `5 transfers`. */
 export const transferCount = (n: number) => plural(n, "transfer");
 
-/** Between a series line's players: `GEN Kiin 5 · GEN Canyon 7`. */
-export const dot = " · ";
-
-/** `12 × 1.5`: the Captain's points before the multiplier, and the multiplier. */
-export const captainSum = (before: number, multiplier: number) => `${before} × ${multiplier}`;
+/** `12 ×1.5`: the Captain's points before the multiplier, and the multiplier. */
+export const captainSum = (before: number, multiplier: number) => `${before} ×${multiplier}`;
 
 /** `31 pts so far`: a picker's receiver's week. */
 export const ptsSoFar = (points: number) => `${points} pts so far`;

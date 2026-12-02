@@ -1,6 +1,6 @@
 // Points' week Average and the average Captain's (spec/12, Points; Craig, 30 Nov 2026, #503): over
 // the same managers as the Series line's Average, every team that scores that week.
-import { sum } from "../../src/parts/util/sum";
+import { sum } from "../../shared/sum";
 import { multiplied } from "../squads/carry";
 
 /** The average, rounded down: 61.7 is 61. With nobody to average it is 0. */
@@ -19,7 +19,7 @@ export interface AveragedWeek {
   captain: number;
 }
 
-export interface WeekAverages {
+interface WeekAverages {
   average: number;
   /** `Captains averaged 19`: each Captain's points after the Captain's multiplier. */
   captain: number;

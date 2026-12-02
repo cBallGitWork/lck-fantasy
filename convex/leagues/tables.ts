@@ -1,8 +1,8 @@
 // League tables (spec/08-leagues.md, Tables; Legend and Rise). Every league ranks on total points
 // over a run of gameweeks: the season, or one split, from the league's start.
-import { sum } from "../../src/parts/util/sum";
+import { sum } from "../../shared/sum";
 
-export interface EntryGameweek {
+interface EntryGameweek {
   gameweek: number;
   points: number;
   /** Regular transfers made, for the tie-break (spec/08, Tables). */
@@ -17,7 +17,7 @@ export interface LeagueMember {
 }
 
 /** First to last gameweek, both counted: the season, or a split (Road to MSI inside Split 1). */
-export interface GameweekRange {
+interface GameweekRange {
   first: number;
   last: number;
 }
@@ -111,7 +111,7 @@ export function chaseTag(table: readonly TableRow[], entryId: string): ChaseTag 
 
 /** How a long table's first page is cut: its rows a page, the top rows it keeps, and the rows either
  *  side of the manager's own. Data, as the page size is (spec/08, The Leagues page). */
-export interface FirstPageCut {
+interface FirstPageCut {
   pageSize: number;
   top: number;
   around: number;

@@ -19,6 +19,9 @@ assumption). Open questions are in [docs/to-grill.md](../docs/to-grill.md).
 - Scoring is a set of toggles, each with weights by role. The toggles and their values are data.
 - Points work per series: a series scores a player's best 2 games (Craig, 11 Nov 2026).
 - Every table is backtested on LCK data before it is used.
+- Each scoring table has a saved backtest report in `docs/research` before it goes live; nothing in
+  the app blocks a load (Craig, 1 Dec 2026). The loaded table's is
+  [scoring-backtest-loaded-table.md](../docs/research/scoring-backtest-loaded-table.md).
 
 ## The player table
 

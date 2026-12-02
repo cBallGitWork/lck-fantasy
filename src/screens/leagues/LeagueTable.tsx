@@ -1,12 +1,12 @@
 import { useId, useState, type ReactNode } from "react";
-import { BACK, Empty, ErrorState, MainAction, Menu, OutlinedKey, Panel, Table, TabPanel, Tabs, type Column, type MenuItem } from "../../parts";
+import { BACK, Empty, ErrorState, MainAction, Menu, OutlinedKey, Panel, Table, TabPanel, Tabs, type Column, type MenuItem, weekName } from "../../parts";
 import { CopyKey } from "./CopyKey";
-import { nameReason } from "./rules";
-import { CalendarMark } from "./LeagueMark";
+import { nameReason } from "./forms";
+import { CalendarMark } from "./Marks";
 import { Pager } from "./Pager";
 import { Standings, type Removing } from "./Standings";
 import type { CompetitionTabs, LeagueView, StandingRow, Standings as StandingsData, TableTab } from "./types";
-import { nameCount, scoringFrom, weekHead, weekStartsOn, WORDS } from "./words";
+import { nameCount, scoringFrom, weekStartsOn, WORDS } from "./words";
 
 /** A table on its way, or one that didn't come (plate.md, States). */
 export type TableStatus = "loading" | "error";
@@ -107,7 +107,7 @@ function LoadingTable({ week, deadlinePassed }: { week: number; deadlinePassed: 
     ...(deadlinePassed
       ? [
           { key: "captain", head: WORDS.captain, cell: bar },
-          { key: "week", head: weekHead(week), figure: true, cell: bar },
+          { key: "week", head: weekName(week), figure: true, cell: bar },
         ]
       : []),
     { key: "total", head: WORDS.total, figure: true, cell: bar },
@@ -158,7 +158,8 @@ export function LeagueTable({
       }}
     />
   ) : (
-    league.name
+    // A name is the manager's own text: isolated, so a right-to-left mark in it never turns the line after it (LG-807).
+    <bdi>{league.name}</bdi>
   );
   const keys =
     league.kind === "private" ? (

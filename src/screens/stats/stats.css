@@ -1,8 +1,10 @@
 /* Stats, drawn to docs/design/approved/stats/stats.html. Every value is a theme token. */
 
-/* Controls in one row: role, Team, Max price, Span, Totals | Per game, then the search at the right. */
+/* Controls in one row: role, Team, Max price, Span, Totals | Per game, then the search at the right;
+   on a narrower window they wrap rather than widen the page (#592). */
 .stats__controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s-2);
   margin: var(--s-4) 0 var(--s-3);
@@ -26,7 +28,7 @@
   align-items: center;
   border: var(--m-rule) solid var(--line);
   background: var(--paper);
-  padding: var(--s-2) var(--s-3);
+  padding: 0 var(--s-3);
 }
 .stats__select-label {
   margin-right: var(--s-2);
@@ -37,6 +39,8 @@
   color: var(--text);
   background: transparent;
   border: 0;
+  /* The box's height is the select's own, so all of it opens the list: 24px or more (plate.md, Accessibility; UI-057). */
+  padding-block: var(--s-2);
   padding-right: var(--s-4);
   cursor: pointer;
 }
@@ -88,7 +92,8 @@
 .stats__lead {
   display: flex;
   align-items: center;
-  overflow: hidden;
+  /* Clipped sideways only, so the name's hit area (.hit-target) reaches past it up and down. */
+  overflow-x: clip;
 }
 .stats__rank {
   flex: none;
@@ -102,7 +107,7 @@
 }
 .stats__name {
   font-weight: var(--w-semi);
-  overflow: hidden;
+  overflow-x: clip;
   text-overflow: ellipsis;
 }
 .stats__team {

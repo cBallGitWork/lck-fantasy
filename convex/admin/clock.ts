@@ -2,8 +2,9 @@
 // real time on the real site, the stored moment on the sim. On the sim an admin's Next day plays one
 // match day, passing its deadline when it comes, and Play to end runs the rest without stopping.
 import { v } from "convex/values";
-import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { competitionByName } from "../world/season";
+import { nextMidnight } from "../../shared/zone";
 
 /** The deployment setting that makes a Convex project the sim: `true` there, unset on the real site. */
 export const SIM_SETTING = "FLOL_SIM";
@@ -16,36 +17,6 @@ export async function now(ctx: QueryCtx): Promise<number> {
   return isSim() ? (await startedSimClock(ctx)).now : Date.now();
 }
 
-/** The first moment of the day after `instant`'s, in `zone`: where a match day ends. */
-export function nextMidnight(instant: number, zone: string): number {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: zone, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(instant);
-  const part = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value);
-  const midnightAsUtc = Date.UTC(part("year"), part("month") - 1, part("day") + 1);
-  // The zone's offset from UTC, read at the guess and once more in case the guess crossed a change.
-  const guess = midnightAsUtc - offset(midnightAsUtc, zone);
-  return midnightAsUtc - offset(guess, zone);
-}
-
-/** How far `zone`'s wall clock runs ahead of UTC at `instant`, in ms. */
-function offset(instant: number, zone: string): number {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: zone,
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-    hour: "numeric",
-    minute: "numeric",
-    second: "numeric",
-    hourCycle: "h23",
-  }).formatToParts(instant);
-  const part = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value);
-  const wall = Date.UTC(part("year"), part("month") - 1, part("day"), part("hour"), part("minute"), part("second"));
-  return wall - Math.floor(instant / 1000) * 1000;
-}
-
-/** Now, as the admin's buttons show it. */
-export const clockNow = internalQuery({ args: {}, handler: (ctx) => now(ctx) });
-
 /** Sets the sim's clock, such as to the start of its season after a wipe. */
 export const startSimClock = internalMutation({
   args: { at: v.number() },
@@ -57,23 +28,11 @@ export const startSimClock = internalMutation({
   },
 });
 
-/** Next day: the clock moves to the end of the next day a game starts on, in the competition's zone,
- *  passing that day's deadline if it has one. Null, and the clock unmoved, when no game is left. */
-export const nextDay = internalMutation({
-  args: { competition: v.string() },
-  handler: async (ctx, { competition }) => (await playNextDay(ctx, competition)).to,
-});
-
-/** Play to end: Next day until no game is left. Returns how many match days it played. */
-export const playToEnd = internalMutation({
-  args: { competition: v.string() },
-  handler: async (ctx, { competition }) => (await playRest(ctx, competition)).days,
-});
-
 /** Where a press moved the clock: from its old moment to its new one, or null when no game was left. */
 export type ClockMove = { from: number; to: number | null };
 
-/** One match day played. */
+/** One match day played: the clock moves to the end of the next day a game starts on, in the
+ *  competition's zone, passing that day's deadline if it has one; unmoved when no game is left. */
 export async function playNextDay(ctx: MutationCtx, competition: string): Promise<ClockMove> {
   const zone = await zoneOf(ctx, competition);
   const clock = await startedSimClock(ctx);

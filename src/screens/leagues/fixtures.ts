@@ -6,12 +6,12 @@
 
 import type { BuffEffect } from "../../../convex/squads/buffs";
 import type { TierName } from "../../../convex/leagues/tiers";
-import { countryOf, MANAGERS, MINJI_WEEK3, type MadeUpManager } from "../../fixtures/managers";
+import { countryOf, managerIdOf, MANAGERS, MINJI_WEEK3, TOP_MANAGER, WEEK3_SO_FAR, type MadeUpManager } from "../../fixtures/managers";
 import { MY_LEAGUES, MY_OVERALL, MY_SEASON_TOTAL, overallTierOf, type MyLeague } from "../../fixtures/myLeagues";
 import { teamOf } from "../../fixtures/rosters";
 import { seriesById } from "../../fixtures/series";
-import { SAMPLE_MANAGER, MY_WEEK3, POINTS_WEEK, SEASON, WEEK3_DEADLINE, WEEK4_SERIES, type BuffName } from "../../fixtures/week3";
-import type { MyLeagues } from "./rules";
+import { MANAGER, MY_WEEK3, POINTS_WEEK, SEASON, WEEK3_DEADLINE, WEEK4_SERIES, type BuffName } from "../../fixtures/week3";
+import type { MyLeagues } from "./forms";
 import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, NewTable, PrivateEntry, ScoringWeeks, Standings, StandingRow, TierPick } from "./types";
 
 const WEEK = POINTS_WEEK.week;
@@ -24,7 +24,7 @@ export const COMPETITION: CompetitionTabs = {
   groups: ["Legend", "Rise", "All"],
 };
 
-/** The split being played at Week 3, where Overall opens. */
+/** The split being played at Week 3. */
 const THIS_SPLIT = "Split 1";
 
 /**
@@ -33,8 +33,11 @@ const THIS_SPLIT = "Split 1";
  */
 const seasonAndThisSplit = (standings: Standings): LeagueView["tables"] => ({ [COMPETITION.seasonTab]: standings, [THIS_SPLIT]: standings });
 
-/** The league a bare /leagues opens, as the picture does. */
-export const OPEN_LEAGUE_ID = "pub-league";
+/** The league a bare /leagues opens: Overall, as Leagues in the top bar does (spec/08-leagues.md:156). */
+export const OPEN_LEAGUE_ID = "overall";
+
+/** The league the pictures of a private league's sheets and Admin menu open on (docs/design/approved/leagues/). */
+export const PICTURE_LEAGUE_ID = "pub-league";
 
 /** Each general league's mark past Overall's tier: the country's flag, the team's crest (plate.md, A league's mark). */
 const GENERAL_MARKS: Record<string, LeagueMark> = {
@@ -57,21 +60,21 @@ export const LEAGUE_LIST: LeagueSummary[] = [
   }),
 ];
 
-type Line = [rank: number, move: number | null, teamName: string, manager: string, captain: string, week: number, total: number, split?: number];
+type Line = [rank: number, move: number | null, team: string, manager: string, captain: string, week: number, total: number, split?: number];
 
 /** A table's rows from its lines, each Captain with his team; the sample manager's row is marked yours, and with `chasing` tagged with the points to the row above. */
 function rows(lines: Line[], chasing = false): StandingRow[] {
-  return lines.map(([rank, move, teamName, manager, captain, week, total, split], i) => {
-    const mine = teamName === SAMPLE_MANAGER.teamName;
+  return lines.map(([rank, move, team, manager, captain, week, total, split], i) => {
+    const mine = team === MANAGER.team;
     const above = lines[i - 1];
     const chase: StandingRow["chase"] = mine && chasing && above ? { kind: "chasing", points: above[6] - total, rank: above[0] } : null;
     return {
       rank,
       move,
-      teamName,
+      team,
       manager,
       country: countryOf(manager),
-      managerId: manager.toLowerCase().replace(/\W+/g, "-"),
+      managerId: managerIdOf(manager),
       captain: { team: teamOf(captain), name: captain },
       week,
       total,
@@ -86,14 +89,14 @@ function rows(lines: Line[], chasing = false): StandingRow[] {
 function me(leagueId: MyLeague["id"] | "overall", total: number): Line {
   const league = leagueId === "overall" ? MY_OVERALL : MY_LEAGUES.find((l) => l.id === leagueId);
   if (!league) throw new Error(`Baron Steal FC is not in ${leagueId}`);
-  return [league.rank, league.move, SAMPLE_MANAGER.teamName, SAMPLE_MANAGER.name, "Faker", MY_WEEK3.liveTotal, total];
+  return [league.rank, league.move, MANAGER.team, MANAGER.name, "Faker", MY_WEEK3.liveTotal, total];
 }
 
 /** A made-up manager's row: his team and name from MANAGERS. */
-const theirs = ({ teamName, name }: MadeUpManager, rank: number, move: number | null, captain: string, week: number, total: number): Line => [rank, move, teamName, name, captain, week, total];
+const theirs = ({ team, name }: MadeUpManager, rank: number, move: number | null, captain: string, week: number, total: number): Line => [rank, move, team, name, captain, week, total];
 
 /** A row whose total counts only this week: a league scoring from Week 3. */
-const fromThisWeek = (rank: number, move: number | null, teamName: string, manager: string, captain: string, week: number): Line => [rank, move, teamName, manager, captain, week, week];
+const fromThisWeek = (rank: number, move: number | null, team: string, manager: string, captain: string, week: number): Line => [rank, move, team, manager, captain, week, week];
 
 const PUB_LEAGUE: LeagueView = {
   kind: "private",
@@ -112,8 +115,8 @@ const PUB_LEAGUE: LeagueView = {
         [
           theirs(MANAGERS.minji, 1, null, "Ruler", MINJI_WEEK3.points, MINJI_WEEK3.total),
           me("pub-league", MY_SEASON_TOTAL),
-          theirs(MANAGERS.dan, 3, -1, "Faker", 77, 296),
-          theirs(MANAGERS.jae, 4, 2, "ucal", 66, 291),
+          theirs(MANAGERS.dan, 3, -1, "Faker", WEEK3_SO_FAR.dan, 296),
+          theirs(MANAGERS.jae, 4, 2, "ucal", WEEK3_SO_FAR.jae, 291),
           theirs(MANAGERS.tom, 5, null, "Chovy", 61, 284),
           theirs(MANAGERS.sam, 6, -2, "Gumayusi", 49, 277),
           theirs(MANAGERS.priya, 7, 1, "Zeus", 70, 270),
@@ -176,7 +179,7 @@ const OVERALL_STANDINGS: Standings = {
   runs: [
     tiered([
       [1, null, "Unkillable FC", "Ha-eun Seo", "Faker", 112, 352],
-      [2, 3, "Bang Bang Bot", "Marco Ruiz", "Ruler", 121, 349],
+      [2, 3, TOP_MANAGER.team, TOP_MANAGER.name, "Ruler", POINTS_WEEK.highest, 349],
       [3, -1, "Faker's Fan Club", "Yuna Choi", "Faker", 88, 347],
       [4, -1, "Showmaker's Shadow", "Ben Price", "ShowMaker", 94, 344],
       [5, 2, "GenG Got Game", "Kenji Sato", "Chovy", 109, 342],
@@ -226,7 +229,7 @@ const OVERALL: Extract<LeagueView, { kind: "overall" }> = {
   season: SEASON,
   week: WEEK,
   deadlinePassed: true,
-  openTab: THIS_SPLIT,
+  openTab: COMPETITION.seasonTab,
   openGroup: "Legend",
   tables: seasonAndThisSplit(OVERALL_STANDINGS),
   tierPicks: TIER_PICKS,
@@ -269,7 +272,7 @@ export const NEW_TABLE: NewTable = { week: WEEK, deadlinePassed: true, openTab: 
 /** A league made to score from this week, its maker alone in it: his Week 3 so far is his total. */
 export const NEW_LEAGUE_TABLES = seasonAndThisSplit({
   pages: 1,
-  runs: [rows([[1, null, SAMPLE_MANAGER.teamName, SAMPLE_MANAGER.name, "Faker", MY_WEEK3.liveTotal, MY_WEEK3.liveTotal]], true)],
+  runs: [rows([[1, null, MANAGER.team, MANAGER.name, "Faker", MY_WEEK3.liveTotal, MY_WEEK3.liveTotal]], true)],
 });
 
 /** Dragon Pit's code: the league the sample manager was removed from. */

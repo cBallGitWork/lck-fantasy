@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { cx, FinalTag, ArrowLink, LiveTag, PageFrame, PageHead, Panel, Placeholder, SeriesPanel, SponsorNote, ViewToggle, WeekStep } from "../../parts";
-import { PATHS } from "../../paths";
+import { cx, FinalTag, LinkGo, LiveTag, PageFrame, PageHead, Panel, SeriesPanel, SideSponsor, ViewToggle, WeekStep } from "../../parts";
+import { PATHS, profileGo } from "../../paths";
 import { BenchBar, BenchTile, RIFT_VIEW } from "../../rift";
 import "./points.css";
 import { PointsCard } from "./PointsCard";
@@ -25,9 +25,9 @@ function Total({ data }: { data: PointsData }) {
         <div>
           <dt>{WORDS.highest}</dt>
           <dd>
-            <ArrowLink go={{ to: PATHS.perfectGame }}>
+            <LinkGo go={profileGo(data.highestBy)}>
               <span className="num">{data.highest}</span>
-            </ArrowLink>
+            </LinkGo>
           </dd>
         </div>
       </dl>
@@ -35,7 +35,7 @@ function Total({ data }: { data: PointsData }) {
         <p className="points__live">
           <LiveTag />
           <b>{liveGame(data.live.home, data.live.away, data.live.game)}</b>
-          <ArrowLink go={{ to: PATHS.live }}>{WORDS.watch}</ArrowLink>
+          <LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>
         </p>
       )}
     </Panel>
@@ -76,8 +76,7 @@ export function PointsPage({
       {/* This week's series (What binds 8), the panel Home shares. */}
       <SeriesPanel title={WORDS.seriesTitle} series={data.series} className="points__side" />
       <YourWeek picks={data.yourWeek} />
-      <Placeholder word={WORDS.sponsor} height="sponsorH" />
-      <SponsorNote />
+      <SideSponsor />
     </>
   );
 
@@ -108,7 +107,7 @@ export function PointsPage({
   );
 
   return (
-    <PageFrame screen="points" active="points" account={data.team} side={side} stickMain>
+    <PageFrame screen="points" active="points" account={data.team} side={side} stickMain sponsorNoted>
       <PageHead
         title={data.team}
         hangul={data.hangul}

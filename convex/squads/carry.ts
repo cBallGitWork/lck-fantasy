@@ -49,7 +49,7 @@ export function multiplied(points: number, multiplier: number): number {
   return Math.trunc(points * multiplier) + 0;
 }
 
-export interface SlotPoints extends ScoringPick {
+interface SlotPoints extends ScoringPick {
   points: number;
 }
 

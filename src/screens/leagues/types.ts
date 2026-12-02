@@ -42,7 +42,7 @@ export interface LeagueSummary {
 }
 
 /** A player named in a row, as his tile's plate: his team's code, then his name (plate.md, Parts). */
-export interface NamedPlayer {
+interface NamedPlayer {
   team: string;
   name: string;
 }
@@ -51,7 +51,7 @@ export interface NamedPlayer {
 export interface StandingRow {
   rank: number;
   move: number | null;
-  teamName: string;
+  team: string;
   manager: string;
   /** The manager's country, for the flag leading the Team · Manager cell (spec/16, Flags). */
   country: string;

@@ -14,11 +14,18 @@ export type TopBarItem = (typeof TOP_BAR_ITEMS)[number];
 const VISITOR_ITEMS: readonly TopBarItem[] = ["stats", "hub"];
 
 /** The team-name ▾ menu: Settings, and Help (spec/12, Help). */
-export const ACCOUNT_MENU: MenuItem[] = (["settings", "help"] as const).map((key) => ({ label: SCREEN_NAME[key], go: { to: PATHS[key] } }));
+export const ACCOUNT_MENU: MenuItem[] = linksTo(["settings", "help"]);
+
+/** A menu row per screen, named and linked as the top bar names it. */
+function linksTo(keys: readonly (keyof typeof PATHS & keyof typeof SCREEN_NAME)[]): MenuItem[] {
+  return keys.map((key) => ({ label: SCREEN_NAME[key], go: { to: PATHS[key] } }));
+}
 
 /**
  * The same on every screen: Flol, the eight items (Live's dot always shown), `presented by` the
  * sponsor, then the account menu. A visitor (`account` null) gets Stats and Schedule, then `Log in ›`.
+ * On a window narrower than the bar the items and the sponsor give way to `Menu ▾`, which lists the
+ * items (approved/pick-team/390.png).
  */
 export function TopBar({
   active,
@@ -31,12 +38,13 @@ export function TopBar({
   accountMenu?: MenuItem[];
 }) {
   const menu = accountMenu ?? ACCOUNT_MENU;
+  const items = account === null ? VISITOR_ITEMS : TOP_BAR_ITEMS;
   return (
     <nav className="top-bar" aria-label={PRODUCT}>
       <GoLink className="top-bar__word" go={{ to: PATHS.home }}>
         {PRODUCT}
       </GoLink>
-      {(account === null ? VISITOR_ITEMS : TOP_BAR_ITEMS).map((key) => (
+      {items.map((key) => (
         <GoLink
           key={key}
           go={{ to: PATHS[key] }}
@@ -50,6 +58,7 @@ export function TopBar({
       <span className="top-bar__presented quiet">
         {WORDS.presentedBy} <Placeholder word={WORDS.sponsor} width="sponsorTopW" height="target" />
       </span>
+      <Menu label={WORDS.menu} items={linksTo(items)} className="top-bar__menu" />
       {account === null ? (
         <GoLink className="top-bar__me" go={{ to: PATHS.pickTeam }}>
           {LOG_IN}

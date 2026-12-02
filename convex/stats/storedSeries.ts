@@ -4,28 +4,20 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
 import type { PickSeries } from "../gameweeks/weekPoints";
-import type { PlayerGameStats, TeamGameStats } from "../scoring/game";
+import { coachGameStats, type PlayerGameStats, type TeamGameStats } from "../scoring/game";
 import { pickKey } from "../squads/squad";
 
-type Side = Doc<"games">["blue"];
-
-/** A team's lines in a game for its coach, the other side's objectives beside them. */
-function teamGame(game: Doc<"games">, ours: Side, theirs: Side): TeamGameStats {
-  const { won, firstTower, drakes, barons, elders } = ours;
-  return { won, lengthSeconds: game.lengthSeconds, firstTower, drakes, barons, elders, opponent: { drakes: theirs.drakes, barons: theirs.barons, elders: theirs.elders } };
-}
-
 /** A player's stored game. Solo kills and steals come with Leaguepedia's match data; until it is in
- *  they score 0, as the sim's games, which have none (data/lck/2026/README.md). */
+ *  they score 0. */
 function playerGame(stats: Doc<"gameStats">, role: PlayerGameStats["role"]): PlayerGameStats {
   return {
     role,
     kills: stats.kills,
     deaths: stats.deaths,
     assists: stats.assists,
-    goldDiffAt15: stats.goldDiffAt15,
+    goldLeadAt: stats.goldLeadAt,
     soloKills: stats.soloKills ?? 0,
-    firstBlood: stats.firstBloodKill,
+    firstBlood: stats.firstBlood,
     biggestMultikill: stats.biggestMultikill,
     steals: stats.steals ?? 0,
   };
@@ -44,8 +36,8 @@ export async function storedSeriesGames(ctx: QueryCtx, series: Doc<"series">, co
   const players = new Map<string, PlayerGameStats[]>();
   const coaches = new Map<Id<"teams">, TeamGameStats[]>(series.teams.map((team) => [team, []]));
   for (const game of games) {
-    coaches.get(game.blue.team)?.push(teamGame(game, game.blue, game.red));
-    coaches.get(game.red.team)?.push(teamGame(game, game.red, game.blue));
+    coaches.get(game.blue.team)?.push(coachGameStats(game.blue, game.red, game.lengthSeconds));
+    coaches.get(game.red.team)?.push(coachGameStats(game.red, game.blue, game.lengthSeconds));
     const lineups = await ctx.db.query("gameLineups").withIndex("by_game", (q) => q.eq("game", game._id)).collect();
     const stats = await ctx.db.query("gameStats").withIndex("by_game", (q) => q.eq("game", game._id)).collect();
     for (const lineup of lineups) {

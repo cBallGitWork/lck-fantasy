@@ -2,11 +2,12 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { ALERT_KINDS } from "./admin/alertKinds";
 import { TEST_MANAGER_STYLES } from "./admin/testManagers";
-import { liveReading } from "./feeds/liveFeed";
+import { liveReading } from "./feeds/liveWindow";
+import { literals } from "./helpers";
 import { TIER_NAMES } from "./leagues/tiers";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
-import { literals, seasonSettings, split, splitPriceLine, stage } from "./world/seasonSettings";
+import { seasonSettings, split, splitPriceLine, stage } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
 
@@ -32,7 +33,7 @@ export const pricedPick = {
 
 /** A live game's feed: read once a minute while `polling`, then `finished`, or `down` when it
  *  went quiet too long (spec/11, Live). */
-export const LIVE_FEED_STATES = ["polling", "finished", "down"] as const;
+const LIVE_FEED_STATES = ["polling", "finished", "down"] as const;
 
 /** One side of a game: its team's lines for the coach (spec/05, The coach). */
 const teamLine = v.object({
@@ -145,8 +146,8 @@ export default defineSchema({
     kills: v.number(),
     deaths: v.number(),
     assists: v.number(),
-    goldDiffAt15: v.union(v.number(), v.null()),
-    firstBloodKill: v.boolean(),
+    goldLeadAt: v.union(v.number(), v.null()),
+    firstBlood: v.boolean(),
     biggestMultikill: v.number(),
     /** Leaguepedia's, unset until its match data is in. */
     soloKills: v.optional(v.number()),
@@ -203,6 +204,7 @@ export default defineSchema({
     manager: v.id("managers"),
     season: v.id("seasons"),
     teamName: v.string(),
+    banner: v.optional(v.string()), // The hangul banner (spec/13): optional, moderated like the team name.
     /** One of its season's teams: each region's entry has its own (spec/16). */
     favouriteTeam: v.id("teams"),
     /** The first gameweek it scores; it starts on 0 points (spec/09, Joining late). */
@@ -241,6 +243,19 @@ export default defineSchema({
     /** In won: the price the pick out was bought at, his again if he is bought back or the confirm undone. */
     outBuyPrice: v.number(),
   }).index("by_entry", ["entry", "gameweek", "confirm"]),
+  /** An entry's points for a gameweek as last scored (docs/data-model.md, `entryGameweeks`; #622): its
+   *  total after hits, the points its hits took off, and whether its gameweek was live or final then.
+   *  Written a page of entries at a time by convex/gameweeks/entryGameweeks.ts; a re-score overwrites. */
+  entryGameweeks: defineTable({
+    season: v.id("seasons"),
+    entry: v.id("entries"),
+    gameweek: v.number(),
+    points: v.number(),
+    hitPoints: v.number(),
+    state: literals(["live", "final"]),
+  })
+    .index("by_entry", ["entry", "gameweek"])
+    .index("by_gameweek", ["season", "gameweek", "entry"]),
   /** A buff an entry played in a gameweek (docs/data-model.md, `buffPlays`): its name, one of its
    *  season's `settings.buffs`. */
   buffPlays: defineTable({ entry: v.id("entries"), gameweek: v.number(), buff: v.string() }).index("by_entry", ["entry", "gameweek"]),
@@ -297,6 +312,6 @@ export default defineSchema({
     closedAt: v.optional(v.number()),
   })
     .index("by_matchDayEnd", ["matchDayEnd"])
-    .index("by_kind", ["kind"])
+    .index("by_kind_at", ["kind", "at"])
     .index("by_closedAt", ["closedAt"]),
 });

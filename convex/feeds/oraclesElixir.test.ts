@@ -18,14 +18,14 @@ describe("oeGames", () => {
   });
 
   test("every stat the scoring reads, as the file has it", () => {
-    expect(player("Clozer")).toMatchObject({ kills: 4, deaths: 0, assists: 7, goldDiffAt15: 1247, biggestMultikill: 2 });
-    expect(player("Pollu")).toMatchObject({ kills: 0, deaths: 1, assists: 15, goldDiffAt15: 113, biggestMultikill: 0 });
+    expect(player("Clozer")).toMatchObject({ kills: 4, deaths: 0, assists: 7, goldLeadAt: 1247, biggestMultikill: 2 });
+    expect(player("Pollu")).toMatchObject({ kills: 0, deaths: 1, assists: 15, goldLeadAt: 113, biggestMultikill: 0 });
     expect(game1.teams[0]).toMatchObject({ firstTower: true, drakes: 4, barons: 1, elders: 0 });
   });
 
   test("first blood is the killer's only, not an assist's", () => {
-    expect(player("LazyFeel").firstBloodKill).toBe(true);
-    expect(player("Sponge").firstBloodKill).toBe(false);
+    expect(player("LazyFeel").firstBlood).toBe(true);
+    expect(player("Sponge").firstBlood).toBe(false);
   });
 
   test("the source's row is kept as it came", () => {

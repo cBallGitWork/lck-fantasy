@@ -21,10 +21,11 @@ export interface Named {
   mine?: boolean;
 }
 
-/** A buff played: its effect and its name. */
+/** A buff played: its effect, its name and its one line (spec/06), the hover on what it marks. */
 export interface PlayedBuff {
   effect: BuffEffect;
   name: string;
+  does: string;
 }
 
 /** A starter who may not play: his role (a Flex's own), the admin's flag and its note, `Not starting` `Wed`. */
@@ -75,7 +76,7 @@ export interface HomeFollowing {
 }
 
 /** One of All managers' facts: Most captained as a share of managers, Most bought and Most sold as counts. */
-export interface ManagersFact extends Named {
+interface ManagersFact extends Named {
   kind: "captained" | "bought" | "sold";
   /** A share in per cent for Most captained; a count of managers otherwise. */
   value: number;
@@ -101,6 +102,8 @@ export interface HomeWeek {
   points: number;
   average: number;
   highest: number;
+  /** The id of the manager with the week's Highest: Highest › opens his profile (Craig, 30 Nov 2026). */
+  highestBy: string;
   /** The buff on in this week, a tag by the total. */
   buff?: string;
   /** The last finished week's star and flop, the same for every manager (spec/12); more than one each when still tied. */
@@ -117,7 +120,7 @@ export interface HomeLeague {
 }
 
 export interface HomeShared {
-  teamName: string;
+  team: string;
   hangul: string;
   /** Overall as a LoL tier (spec/08): the tier, its rank and move. */
   overall: Standing;
@@ -130,7 +133,7 @@ export interface HomeShared {
   leagues: HomeLeague[];
 }
 
-export interface LiveSeries {
+interface LiveSeries {
   home: string;
   away: string;
   score: Score;
@@ -154,7 +157,7 @@ export interface HomeLiveData extends HomeShared {
 }
 
 /** A lineup card: Card view's, with the week's opponents. */
-export interface LineupPlayer {
+interface LineupPlayer {
   slot: SlotKey;
   name: string;
   team: string;
@@ -169,7 +172,7 @@ export interface LineupPlayer {
 }
 
 /** A bench player, in his order. */
-export interface BenchPlayer {
+interface BenchPlayer {
   role: PersonRole;
   name: string;
   team: string;

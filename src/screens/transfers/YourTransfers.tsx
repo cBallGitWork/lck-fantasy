@@ -1,5 +1,5 @@
-import { cx, formatWon, MainAction, NONE, Panel, signed } from "../../parts";
-import type { ListPlayer, SquadPlayer } from "./rules";
+import { Cake, cx, formatWon, MainAction, NONE, Panel, signed } from "../../parts";
+import type { ListPlayer, SquadPlayer } from "./plan";
 import { WORDS } from "./words";
 
 /**
@@ -46,10 +46,12 @@ export function YourTransfers({
         {draft.map((m) => (
           <li key={m.out.slot}>
             <span>
-              <s className="quiet">{m.out.name}</s> <span className="num">{formatWon(m.out.priceWon)}</span> →{" "}
+              <s className="quiet">{m.out.name}</s>
+              <Cake name={m.out.name} /> <span className="num">{formatWon(m.out.priceWon)}</span> →{" "}
               {m.in ? (
                 <>
-                  <b>{m.in.name}</b> <span className="num">{formatWon(m.in.priceWon)}</span>
+                  <b>{m.in.name}</b>
+                  <Cake name={m.in.name} /> <span className="num">{formatWon(m.in.priceWon)}</span>
                 </>
               ) : (
                 <span className="quiet">{NONE}</span>

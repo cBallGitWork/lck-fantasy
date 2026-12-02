@@ -1,6 +1,18 @@
-import { NotFoundPage } from "./NotFoundPage";
+import { SIGNED_IN } from "../../fixtures/week3";
+import { Empty, LinkGo, PageFrame } from "../../parts";
+import { PATHS, tabTitle } from "../../paths";
+import { WORDS } from "./words";
 
-export { NOT_FOUND_TITLE } from "./NotFoundPage";
+/** The tab's title on a wrong address: `No such page · Flol`. */
+export const NOT_FOUND_TITLE = tabTitle(WORDS.title);
 
-/** The route for any address no route takes. */
-export const NotFoundScreen = () => <NotFoundPage />;
+/** Any address no route takes, such as `/nope`: the normal frame, one line and the way Home, as a missing series (spec/12, Series page). */
+export function NotFoundScreen() {
+  return (
+    <PageFrame screen="not-found" account={SIGNED_IN}>
+      <Empty title={WORDS.title}>
+        <LinkGo go={{ to: PATHS.home }}>{WORDS.home}</LinkGo>
+      </Empty>
+    </PageFrame>
+  );
+}

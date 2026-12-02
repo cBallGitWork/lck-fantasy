@@ -3,7 +3,7 @@
 // (`league.ts`). Nothing outside src/theme/ holds a colour: parts and screens use the CSS custom
 // properties these become (`var(--ink)`), so a reskin changes src/theme/ only.
 
-import { REGION } from "../region";
+import { REGION } from "../../shared/region";
 import { core } from "./core";
 import { game } from "./game";
 import { leagues, type League } from "./league";

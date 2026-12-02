@@ -1,10 +1,10 @@
-import { count, cx, GoLink, MainAction, NONE, ordinal, OutlinedKey, Panel, plural, RankMove, tierName } from "../../parts";
+import { count, cx, DOT, GoLink, Hint, HINTS, MainAction, NONE, ordinal, OutlinedKey, Panel, plural, RankMove, tierName } from "../../parts";
 import { leagueGo } from "../../paths";
-import { capReason } from "./rules";
+import { capReason } from "./forms";
 import "./LeagueList.css";
-import { GroupMark, LeagueMark } from "./LeagueMark";
+import { GroupMark, LeagueMark } from "./Marks";
 import type { LeagueSummary, PrivateCount } from "./types";
-import { ofSize, privateCountLine, withTier, WORDS } from "./words";
+import { ofSize, privateCountLine, WORDS } from "./words";
 
 /**
  * Every league you're in, in the side column's panel: general (Overall with your tier, your country, your
@@ -20,7 +20,8 @@ export function LeagueList({
   onJoin,
 }: {
   leagues: LeagueSummary[];
-  openId: string;
+  /** The league open beside the list; none on an address naming no league. */
+  openId?: string;
   privates: PrivateCount;
   onCreate: () => void;
   onJoin: () => void;
@@ -68,7 +69,20 @@ export function LeagueList({
 /** A league's line: its mark and name, Overall's with your tier; your rank and its move; its size under. Before gameweek 1 is final, no rank (spec/08). */
 function ListRow({ league, open }: { league: LeagueSummary; open: boolean }) {
   const { mark, rank, size } = league;
-  const name = mark.kind === "tier" ? withTier(league.name, tierName(mark.tier)) : league.name;
+  // Overall's tier carries its hover, as Home's does (spec/12, Words); the row is the key, so the link takes the tap.
+  const name =
+    mark.kind === "tier" ? (
+      <>
+        {league.name}
+        {DOT}
+        <Hint line={HINTS.tier} onKey>
+          {tierName(mark.tier)}
+        </Hint>
+      </>
+    ) : (
+      // A private league's name is its maker's text: isolated, so a right-to-left mark in it turns nothing past it (LG-807).
+      <bdi>{league.name}</bdi>
+    );
   const isPrivate = league.kind === "private";
   const ranked = rank !== null;
   const unrankedOverall = !ranked && mark.kind === "tier";

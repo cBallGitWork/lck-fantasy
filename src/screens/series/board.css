@@ -1,0 +1,289 @@
+/* The Series board (approved/series/, Layout): one panel for both teams, mirrored about the spine.
+   Every value is a token; a Player stats side's columns are set where it is drawn (Board.tsx). */
+.series__board {
+  margin-top: var(--s-5);
+  background: var(--paper);
+  border: var(--m-rule) solid var(--line);
+}
+.series__head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--head-band);
+}
+.series__band {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: calc(var(--s-7) + var(--s-2));
+  padding: 0 var(--s-4);
+  border-bottom: var(--s-1) solid var(--text);
+  font-size: var(--size-head);
+  letter-spacing: var(--track-head);
+}
+.series__band--away {
+  justify-content: flex-end;
+}
+.series__band b {
+  font-weight: var(--w-bold);
+}
+
+/* Events: a row an event, its mark over its word in the centre, each team's names facing it. */
+.series__ev {
+  display: grid;
+  grid-template-columns: 1fr var(--m-series-event) 1fr;
+  min-height: calc(var(--s-7) + var(--s-2));
+  border-top: var(--m-rule) solid var(--line);
+}
+.series__head + .series__ev {
+  border-top: 0;
+}
+.series__ev--ruled {
+  border-top: var(--m-rule-heavy) solid var(--soft);
+}
+.series__ev-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-5);
+  padding: var(--s-2) var(--s-5);
+  font-size: var(--size-lead);
+}
+.series__ev-side--home {
+  justify-content: flex-end;
+}
+.series__ev-side b {
+  font-weight: var(--w-semi);
+}
+.series__ev-coach {
+  display: flex;
+  gap: var(--s-5);
+}
+.series__ev-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-4);
+  background: var(--band);
+  font-weight: var(--w-semi);
+  text-align: center;
+}
+
+/* Player stats and the rosters: a row a role, the spine between the two sides. */
+.series__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--m-series-spine) minmax(0, 1fr);
+  border-top: var(--m-rule) solid var(--line);
+}
+.series__row--head,
+.series__head + .series__row {
+  border-top: 0;
+}
+.series__row--coach {
+  border-top: var(--m-rule-heavy) solid var(--soft);
+}
+.series__half {
+  display: grid;
+  align-items: center;
+  min-height: var(--m-series-row);
+}
+/* A sub's line under the player he replaced: a rule between them on their side alone. */
+.series__half--home + .series__half--home,
+.series__half--away + .series__half--away {
+  border-top: var(--m-rule) solid var(--line);
+}
+.series__half--head {
+  min-height: var(--m-row);
+  font-size: var(--size-small);
+}
+.series__half--roster {
+  grid-template-columns: 1fr;
+  min-height: calc(var(--s-7) + var(--s-4));
+}
+.series__half--mine {
+  background: var(--fill);
+}
+.series__half--home.series__half--mine {
+  box-shadow: inset var(--s-1) 0 0 var(--text);
+}
+.series__half--away.series__half--mine {
+  box-shadow: inset calc(var(--s-1) * -1) 0 0 var(--text);
+}
+.series__spine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  background: var(--band);
+  font-size: var(--size-small);
+}
+.series__spine-icon {
+  width: var(--m-series-role-icon);
+  height: var(--m-series-role-icon);
+}
+.series__row--roster .series__spine-icon {
+  width: var(--s-6);
+  height: var(--s-6);
+}
+.series__name {
+  padding: 0 var(--s-4);
+  font-size: var(--size-lead);
+  white-space: nowrap;
+}
+.series__name b {
+  font-weight: var(--w-bold);
+}
+.series__name small {
+  display: block;
+  font-size: var(--size-small);
+}
+.series__half--home .series__name {
+  text-align: right;
+}
+.series__row--roster .series__name {
+  font-size: var(--size-head);
+}
+
+/* The series total beside the name, at the spine: a filled column, a minus on red (Craig, 27 Nov 2026). */
+.series__tot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  background: var(--head-band);
+  font-size: var(--size-title);
+  font-weight: var(--w-bold);
+}
+.series__tot small {
+  font-size: var(--size-small);
+  font-weight: var(--w-regular);
+}
+.series__tot--minus {
+  background: var(--down);
+  color: var(--bg);
+}
+
+/* A game column's head: `Game 1` and its W or L chip. */
+.series__gh {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  align-self: stretch;
+  padding: 0 var(--s-3);
+  font-weight: var(--w-semi);
+}
+.series__gh--tot {
+  justify-content: center;
+  font-weight: var(--w-regular);
+}
+.series__chip {
+  min-width: var(--m-target);
+  padding: 0 var(--s-1);
+  border: var(--m-rule) solid;
+  text-align: center;
+}
+.series__chip--won {
+  color: var(--up);
+}
+.series__chip--lost {
+  color: var(--down);
+}
+
+/* A game cell: the champion and the points on one line, K/D/A under it. */
+.series__cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s-1);
+  align-self: stretch;
+  padding: var(--s-2) var(--s-3);
+}
+.series__half--home > .series__cell,
+.series__half--home > .series__gh:not(.series__gh--tot) {
+  border-right: var(--m-rule) solid var(--line);
+}
+.series__half--away > .series__cell,
+.series__half--away > .series__gh:not(.series__gh--tot) {
+  border-left: var(--m-rule) solid var(--line);
+}
+.series__cell-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-2);
+}
+.series__champ {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--size-small);
+}
+.series__pts,
+.series__lines {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  flex: none;
+}
+.series__box,
+.series__bare {
+  min-width: calc(var(--s-5) + var(--s-1));
+  font-size: var(--size-lead);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-body);
+  text-align: center;
+}
+.series__box {
+  background: var(--text);
+  color: var(--bg);
+}
+.series__box--minus {
+  background: var(--down);
+}
+.series__bare {
+  font-weight: var(--w-regular);
+  color: var(--mid);
+}
+/* K/D/A: each figure behind its own mark, kills in --text, deaths red, assists green. */
+.series__kda {
+  display: flex;
+  font-size: var(--size-lead);
+  font-weight: var(--w-semi);
+}
+.series__kda span {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  width: calc(var(--s-6) + var(--s-2));
+}
+.series__kda span:nth-child(2) {
+  color: var(--down);
+}
+.series__kda span:nth-child(3) {
+  color: var(--up);
+}
+.series__kda .series__mark {
+  width: var(--s-4);
+  height: var(--s-4);
+}
+/* A dropped game, outside the best 2: grey, its points bare. */
+.series__cell--dropped,
+.series__cell--dropped .series__kda span {
+  color: var(--mid);
+}
+
+/* The phone: the board, wider than the screen, scrolls in its own box, never the page (#592). */
+@media (max-width: 600px) {
+  .series__board {
+    overflow-x: auto;
+  }
+  .series__head,
+  .series__row,
+  .series__ev {
+    min-width: var(--m-series-board);
+  }
+}

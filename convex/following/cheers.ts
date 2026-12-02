@@ -6,7 +6,7 @@ import { leagueTable, type LeagueMember } from "../leagues/tables";
 import { linesThatFit, pickWeighted, type LineSettings, type Receiver } from "./fit";
 import { followedBy, type Follows } from "./follows";
 import type { CheerKind, CheerLine } from "./lines";
-import { refuseFirst, Refused } from "./refused";
+import { refuse, refuseFirst } from "../refusal";
 
 export interface Cheer {
   kind: CheerKind;
@@ -17,8 +17,9 @@ export interface Cheer {
   lineId: string;
   /** The line as filled in when sent, so it reads the same all week. */
   text: string;
-  /** The private league a sponsor cheer comes from. */
-  league?: string;
+  /** The private league a sponsor cheer comes from: its id, as two leagues can share a name, and
+   *  its name to show. */
+  league?: { id: string; name: string };
 }
 
 export type CheerProblem =
@@ -26,9 +27,6 @@ export type CheerProblem =
   | { rule: "sponsorOnly" }
   | { rule: "alreadySent" }
   | { rule: "lineDoesNotFit"; lineId: string };
-
-/** What a cheer refuses as (`Refused`). */
-const CHEER = "Cheer";
 
 export interface CheerSend {
   from: string;
@@ -41,7 +39,7 @@ export interface CheerSend {
 
 /** Why a cheer can't be sent; empty when it can. `receiver` is the receiver's week as seen by the
  *  sender (their shared leagues). */
-export function cheerProblems(
+function cheerProblems(
   cheers: readonly Cheer[],
   follows: Follows,
   send: CheerSend,
@@ -66,9 +64,9 @@ export function sendCheer(
   receiver: Receiver,
   settings: LineSettings,
 ): Cheer[] {
-  refuseFirst(CHEER, cheerProblems(cheers, follows, send, lines, receiver, settings));
+  refuseFirst(cheerProblems(cheers, follows, send, lines, receiver, settings));
   const fitting = linesThatFit(lines, send.kind, receiver, settings).find((one) => one.line.id === send.lineId);
-  if (!fitting) throw new Refused<CheerProblem>(CHEER, { rule: "lineDoesNotFit", lineId: send.lineId }); // narrows only
+  if (!fitting) throw refuse<CheerProblem>({ rule: "lineDoesNotFit", lineId: send.lineId }); // narrows only
   const { from, to, kind, lineId, gameweek } = send;
   return [...cheers, { kind, from, to, gameweek, lineId, text: fitting.text }];
 }
@@ -79,6 +77,7 @@ export function parkedCheers(cheers: readonly Cheer[], manager: string, gameweek
 }
 
 export interface PrivateLeague {
+  id: string;
   name: string;
   members: readonly LeagueMember[];
 }
@@ -105,12 +104,13 @@ export function sponsorCheers(
       if (!drawn) return [];
       if (!drawn.line.sponsor) throw new Error(`Sponsor line ${drawn.line.id} has no sponsor.`);
       const { id: lineId, sponsor: from } = drawn.line;
-      return [{ kind: "sponsor", from, to: top.entryId, gameweek, lineId, text: drawn.text, league: league.name }];
+      const { id, name } = league;
+      return [{ kind: "sponsor", from, to: top.entryId, gameweek, lineId, text: drawn.text, league: { id, name } }];
     });
   });
 }
 
-/** The sponsor cheers a private league shows for a gameweek. */
-export function leagueCheers(cheers: readonly Cheer[], league: string, gameweek: number): Cheer[] {
-  return cheers.filter((cheer) => cheer.league === league && cheer.gameweek === gameweek);
+/** The sponsor cheers a private league, by id, shows for a gameweek. */
+export function leagueCheers(cheers: readonly Cheer[], leagueId: string, gameweek: number): Cheer[] {
+  return cheers.filter((cheer) => cheer.league?.id === leagueId && cheer.gameweek === gameweek);
 }

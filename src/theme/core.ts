@@ -39,6 +39,9 @@ const measure = {
   /** A phone: a window this wide or narrower (approved/pick-team/arena.html). A media query can't read a
    *  token, so each writes it out; theme.test.ts checks every one is this. */
   phone: 600,
+  /** A window narrower than the desk's top bar, as 200% zoom on a 1440 screen (720): the top bar folds its
+   *  items into `Menu ▾` and Pick Team takes one column. Written out in each media query, as `phone` is. */
+  narrow: 1000,
   topBar: 56,
   side: 360,
   modalCard: 1056,
@@ -123,6 +126,25 @@ const measure = {
   crestSmall: 20,
   /** The crest in a player card's portrait slot, until photos exist. */
   crestSheet: 56,
+  /** Each team's crest in the Series page's scorebug (approved/series/, Scorebug). */
+  crestBug: 72,
+  /** The Series board (approved/series/, Layout): a crest in its head, the role spine, an event's centre
+   *  cell and the square its mark sits on, a role's row, a name's column (narrower with three games) and
+   *  the series total's column; a game line's crest; a mark in a cell and on its square; a role's icon in the spine. */
+  crestBand: 36,
+  seriesSpine: 96,
+  seriesRoleIcon: 40,
+  seriesEvent: 192,
+  seriesSquare: 32,
+  seriesRow: 72,
+  seriesName: 160,
+  seriesNameThree: 128,
+  seriesTotal: 72,
+  crestGame: 28,
+  seriesMark: 20,
+  seriesMarkSquare: 22,
+  /** The board's least width: narrower, as on a phone, it scrolls in its own box (#592). */
+  seriesBoard: 1080,
   /** A game's row on the player's card under the Rift (approved/points/, What binds 5). */
   rowGame: 32,
   /** The player's card under the Rift (plate.md, The player's card): the crest in its head, Points' first

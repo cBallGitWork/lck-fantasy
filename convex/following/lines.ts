@@ -1,12 +1,12 @@
 // Cheer lines (spec/14-following.md, Lines): a database of preset lines, each with its kind,
 // the week it fits (a trigger) and a weight for how often it comes up. An admin adds a line; it
 // shows only once Craig approves it. `fit.ts` picks the lines that fit a receiver's week.
-import { refuseFirst, Refused } from "./refused";
+import { refuse, refuseFirst } from "../refusal";
 
 export const CHEER_KINDS = ["cheer", "jeer", "sponsor"] as const;
 export type CheerKind = (typeof CHEER_KINDS)[number];
 
-export const TRIGGERS = [
+const TRIGGERS = [
   "carry_blank",
   "carry_big",
   "took_hits",
@@ -48,7 +48,7 @@ export interface CheerLine {
 
 export type NewLine = Omit<CheerLine, "approved">;
 
-export type LineProblem =
+type LineProblem =
   | { rule: "duplicateId"; id: string }
   | { rule: "unknownKind"; kind: string }
   | { rule: "unknownTrigger"; trigger: string }
@@ -57,9 +57,6 @@ export type LineProblem =
   | { rule: "sponsorMissing" }
   | { rule: "badWeight"; weight: number }
   | { rule: "noLine"; id: string };
-
-/** What a line change refuses as (`Refused`). */
-const LINE = "Cheer line";
 
 export function isOneOf<T extends string>(list: readonly T[], value: string): value is T {
   return (list as readonly string[]).includes(value);
@@ -89,7 +86,7 @@ export function lineProblems(lines: readonly CheerLine[], line: NewLine): LinePr
 
 /** An admin adds a line; it waits for Craig's approval before it shows. */
 export function addLine(lines: readonly CheerLine[], line: NewLine): CheerLine[] {
-  refuseFirst(LINE, lineProblems(lines, line));
+  refuseFirst(lineProblems(lines, line));
   return [...lines, { ...line, approved: false }];
 }
 
@@ -103,6 +100,6 @@ export function seedLines(rows: readonly NewLine[]): CheerLine[] {
 
 /** Craig approves a line, and it goes live. */
 export function approveLine(lines: readonly CheerLine[], id: string): CheerLine[] {
-  if (!lines.some((line) => line.id === id)) throw new Refused<LineProblem>(LINE, { rule: "noLine", id });
+  if (!lines.some((line) => line.id === id)) throw refuse<LineProblem>({ rule: "noLine", id });
   return lines.map((line) => (line.id === id ? { ...line, approved: true } : line));
 }

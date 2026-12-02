@@ -9,6 +9,8 @@ export const WORDS = {
   skip: "Skip to content",
   /** Before the sponsor in the top bar. */
   presentedBy: "presented by",
+  /** The top bar's items folded into one key, on a window narrower than the bar (approved/pick-team/390.png). */
+  menu: "Menu ▾",
   /** A sponsor's dashed slot until its name is approved. */
   sponsor: "Sponsor",
   /** The deadline's word, before its time. */
@@ -27,6 +29,51 @@ export const WORDS = {
   weekAfter: "Next week",
   /** The dot after your player's name, for a screen reader. */
   yourPlayer: "Your player",
+  /** The cake by a name in his birthday's gameweek, for a screen reader (spec/13, Birthday week). */
+  birthday: "Birthday week",
+  /** The foot links, for a screen reader. */
+  foot: "Foot",
+} as const;
+
+/** The dot between two things on one line: `T1 · Top`. */
+export const DOT = " · ";
+
+/** Between two sides: `T1 v GEN`. */
+export const VERSUS = "v";
+
+/** Who a team plays, in order: `v GEN, HLE`. */
+export const against = (opponents: readonly string[]) => `${VERSUS} ${opponents.join(", ")}`;
+
+/** `Max 2 from T1`: why a pick past the team cap is refused, on the front door and Transfers. */
+export const teamFull = (cap: number, team: string) => `Max ${cap} from ${team}`;
+
+/** Two sides face to face: `Faker v Chovy`. */
+export const faceOff = (a: string, b: string) => `${a} ${VERSUS} ${b}`;
+
+/** A card's birthday band (spec/13, Birthday week): `Faker's birthday week`. */
+export const birthdayBanner = (name: string) => `${name}'s birthday week`;
+
+/** A week's name: `Week 3`. */
+export const weekName = (week: number) => `Week ${week}`;
+
+/** A week with its competition: `LCK Week 3`. */
+export const weekLine = (competition: string, week: number) => `${competition} ${weekName(week)}`;
+
+/** The column heads more than one table shows. */
+export const HEADS = {
+  pts: "Pts",
+  owned: "Owned",
+  total: "Total",
+  season: "Season",
+  average: "Average",
+  highest: "Highest",
+  player: "Player",
+  role: "Role",
+  series: "Series",
+  price: "Price",
+  next: "Next",
+  form: "Form",
+  bench: "Bench",
 } as const;
 
 /** Riot's Legal Jibber Jabber notice, word for word as its policy requires (spec/13, Shirts and crests). */
@@ -65,11 +112,17 @@ export const HINTS = {
 /** C's hover, the multiplier from the competition's data: `Scores ×1.5 this week`. */
 export const captainHint = (multiplier: number) => `Scores ×${multiplier} this week`;
 
+/** A move's way in words, as a screen reader says it: `up`, `down`. */
+export const moveWay = (up: boolean) => (up ? "up" : "down");
+
 /** A move in words, as a screen reader says it: `up 0.5`, `down 1`. */
-export const moveWords = (up: boolean, figure: string) => `${up ? "up" : "down"} ${figure}`;
+export const moveWords = (up: boolean, figure: string) => `${moveWay(up)} ${figure}`;
 
 /** A buff card's Play, for a screen reader: `Play Bench Boost`. */
 export const playBuff = (buff: string) => `${WORDS.play} ${buff}`;
+
+/** A buff's keys, on its card and on the sheet that asks before it plays: Play, and Cancel. */
+export const BUFF_KEYS = { play: WORDS.play, cancel: WORDS.cancel } as const;
 
 /** A buff card's Cancel, for a screen reader: `Cancel Bench Boost`. */
 export const cancelBuff = (buff: string) => `${WORDS.cancel} ${buff}`;
@@ -78,7 +131,7 @@ export const cancelBuff = (buff: string) => `${WORDS.cancel} ${buff}`;
 export const BUFF_STATE = { available: "Available", on: "On this week", unavailable: "Unavailable" } as const;
 
 /** `Played Week 3`. */
-export const playedWeek = (week: number) => `Played Week ${week}`;
+export const playedWeek = (week: number) => `Played ${weekName(week)}`;
 
 /** A table row's ›, for a screen reader: `Open Faker`. */
 export const openRow = (name: string) => `${WORDS.open} ${name}`;
@@ -88,14 +141,20 @@ export type CheerKind = "cheer" | "jeer";
 
 export const CHEER_WORD: Record<CheerKind, string> = { cheer: "Cheer", jeer: "Jeer" };
 
-/** The key on a feed row, on Home and on Following (spec/14). */
-export const CHEER_KEY = "Cheer / Jeer";
-
 /** The picker's title and the key's name for a screen reader, with the manager's name: `Cheer or jeer Jae Kim`. */
 export const CHEER_LABEL = "Cheer or jeer";
 
+/** The key on a feed row, on Home and on Following (spec/14): `Cheer or jeer ›`. */
+export const CHEER_KEY = `${CHEER_LABEL} ›`;
+
 /** The head over the cheers and jeers received, on Following and on a profile. */
 export const CHEERS_RECEIVED = "Cheers and jeers";
+
+/** A sponsor cheer's credit, before its league: `Sponsor cheer for topping Pub League` (spec/14). */
+export const SPONSOR_CHEER = "Sponsor cheer for";
+
+/** `topping Pub League`: the league a sponsor's cheer went to the top of. */
+export const topping = (league: string) => `topping ${league}`;
 
 /** The only place a screen says Truck (plate.md, One name per thing): the credit's words. */
 export const TRUCK_HIRE = "Truck hire by";

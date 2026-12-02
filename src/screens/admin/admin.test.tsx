@@ -4,7 +4,13 @@ import { html, text } from "../../testing/render";
 import { AdminPage, PasswordForm, playedLine, simMoment, type Alert, type Read } from "./AdminPage";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { SimState } from "../../../convex/admin/sim";
-import { WORDS, type AdminTab } from "./words";
+import { TABS, WORDS, type AdminTab } from "./words";
+import { ConvexProvider, type ConvexReactClient } from "convex/react";
+import { getFunctionName } from "convex/server";
+import { ConvexError } from "convex/values";
+import type { AdminRefusal } from "../../../convex/admin/access";
+import { useState } from "react";
+import { Opened } from "./index";
 
 /** A day in January 2027, at `hour` in KST (UTC+9), the league's zone the sim runs on. */
 const kst = (day: number, hour: number) => Date.UTC(2027, 0, day, hour - 9);
@@ -78,7 +84,7 @@ describe("the admin section (#398)", () => {
   test("Report shows open alerts by kind, the mismatches and the prices", () => {
     const report: SeasonReport = {
       season: "LCK 2027",
-      openAlerts: { feedDown: 1, noLaneOpponent: 0, pointsMismatch: 2 },
+      openAlerts: { feedDown: 1, noLaneOpponent: 0, pointsMismatch: 2, pageError: 4 },
       mismatches: 3,
       prices: {
         roles: [{ role: "mid", start: { dearest: { name: "Faker", won: 18_500_000 }, cheapest: { name: "Zeka", won: 15_000_000 } }, end: null }],
@@ -89,7 +95,7 @@ describe("the admin section (#398)", () => {
     };
     const out = text(page({ sim: false }, [], "Report", report));
     expect(out).toContain("LCK 2027");
-    expect(out).toContain(`${WORDS.kind.feedDown} 1 · ${WORDS.kind.noLaneOpponent} 0 · ${WORDS.kind.pointsMismatch} 2`);
+    expect(out).toContain(`${WORDS.kind.feedDown} 1 · ${WORDS.kind.noLaneOpponent} 0 · ${WORDS.kind.pointsMismatch} 2 · ${WORDS.kind.pageError} 4`);
     expect(out).toContain(`${WORDS.mismatches}: 3`);
     expect(out).toContain("Faker ₩18.5m, Zeka ₩15.0m");
     expect(out).toContain("Week 2: 3 up, 1 down");
@@ -102,11 +108,72 @@ describe("the admin section (#398)", () => {
   });
 });
 
+/** A Convex client stand-in: each query's read is `reads[its name]` (a thrown Error when it is one), and every read is counted. */
+function fakeConvex(reads: Record<string, unknown>) {
+  const counted = { reads: 0 };
+  const client = {
+    watchQuery: (query: Parameters<typeof getFunctionName>[0]) => ({
+      localQueryResult: () => {
+        counted.reads += 1;
+        const read = reads[getFunctionName(query)];
+        if (read instanceof Error) throw read;
+        return read;
+      },
+      onUpdate: () => () => {},
+      journal: () => undefined,
+    }),
+    mutation: () => Promise.reject(new Error("unpressed")),
+  } as unknown as ConvexReactClient;
+  return { client, counted };
+}
+
+/**
+ * `Opened` rendered twice with nothing changed, as the browser does once a subscription starts: its hooks
+ * run inside this one component, whose render-phase update re-runs them with their state kept.
+ */
+function RenderedTwice() {
+  const [pass, setPass] = useState(1);
+  if (pass === 1) setPass(2);
+  return Opened({ password: "typed", onRefused: () => {} });
+}
+
+const opened = (client: ConvexReactClient) => (
+  <ConvexProvider client={client}>
+    <RenderedTwice />
+  </ConvexProvider>
+);
+
+// spec/15-beta-testing.md:92: the admin section holds the Sim page and the alert list (#575: it crashed on "Too many re-renders").
+describe("the admin section, opened through useQueries (#575)", () => {
+  test("the right password shows Sim, Alerts and Report, reading each query once", () => {
+    const { client, counted } = fakeConvex({
+      "admin/sim:simState": { sim: true, now: kst(16, 0), gamesLeft: true, replaying: 0 },
+      "admin/alerts:alertList": [],
+      "admin/seasonReport:seasonReport": undefined,
+    });
+    const out = text(opened(client));
+    for (const tab of TABS) expect(out).toContain(tab);
+    expect(out).toContain(WORDS.simDate);
+    expect(counted.reads).toBe(3);
+  });
+
+  test("a wrong password renders once, not in a loop", () => {
+    const wrong = new ConvexError<AdminRefusal>({ rule: "wrongPassword" });
+    const { client, counted } = fakeConvex({
+      "admin/sim:simState": wrong,
+      "admin/alerts:alertList": wrong,
+      "admin/seasonReport:seasonReport": wrong,
+    });
+    expect(() => html(opened(client))).not.toThrow();
+    expect(counted.reads).toBe(3);
+  });
+});
+
 describe("a press's line", () => {
   test("names the day played, its series and any deadline passed", () => {
-    expect(playedLine({ to: kst(16, 0), series: 2, deadlines: [1] }, ZONE)).toBe("Fri 15 Jan: 2 series played, GW1 deadline passed");
+    expect(playedLine({ to: kst(16, 0), series: 2, deadlines: [1] }, ZONE)).toBe("Fri 15 Jan: 2 series played, Week 1 deadline passed");
     expect(playedLine({ to: kst(17, 0), series: 1, deadlines: [] }, ZONE)).toBe("Sat 16 Jan: 1 series played");
-    expect(playedLine({ to: kst(18, 0), series: 9, deadlines: [2, 3] }, ZONE)).toBe("Sun 17 Jan: 9 series played, GW2, GW3 deadlines passed");
+    expect(playedLine({ to: kst(18, 0), series: 9, deadlines: [2, 3] }, ZONE)).toBe("Sun 17 Jan: 9 series played, Week 2, Week 3 deadlines passed");
     expect(playedLine({ to: null, series: 0, deadlines: [] }, ZONE)).toBe(WORDS.noGamesLeft);
   });
 

@@ -140,8 +140,8 @@ test("a tile on the Rift is its role strip, team code and name, then its band: a
 
 test("a player with news carries the yellow warning triangle, named by his news", () => {
   const out = html(<Tile slot="bot" name="Gumayusi" team="T1" at={RIFT_SLOTS.bot} flag="Not starting" />);
-  expect(out).toMatch(/class="tile__flag" role="img" aria-label="Not starting"[^>]*><svg class="news-flag__icon"/);
-  expect(out).toContain("news-flag__sign");
+  expect(out).toMatch(/class="tile__flag" role="img" aria-label="Not starting"[^>]*><svg class="tile__flag-icon"/);
+  expect(out).toContain("tile__flag-sign");
 });
 
 test("the five roles lead the lineup, and the squad is the seven and the bench", () => {
@@ -200,7 +200,7 @@ test("Card view shows the seven in broadcast order, with photo, crest, C, and fo
   expect(html(<Lineup cards={cards} />)).toContain('alt="Faker"');
   expect(html(<Lineup cards={cards} />)).toContain('alt="GEN crest"');
   expect(out).toContain("Not starting");
-  expect(out).toContain("Form 19.3");
+  expect(out).toContain("Form 18.3");
   expect(html(<Lineup cards={cards} />)).toContain('aria-label="Captain">C');
 });
 

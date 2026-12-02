@@ -1,18 +1,20 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { HIT_POINTS, SAMPLE_MANAGER } from "../../fixtures/week3";
-import { expectInOrder, html, text } from "../../testing/render";
+import { HIT_POINTS, MANAGER } from "../../fixtures/week3";
+import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { PROFILE, type ProfileData } from "./fixtures";
-import { nextFollow, ProfilePage, type ProfileTab } from "./ProfilePage";
+import { WORDS } from "./words";
+import { nextFollow, Profile, type ProfileTab } from ".";
+import { ProfileSide } from "./ProfileSide";
 
 const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
-  <ProfilePage data={data} account={SAMPLE_MANAGER.teamName} initialTab={tab} initialWeek={week} />
+  <Profile data={data} account={MANAGER.team} initialTab={tab} initialWeek={week} />
 );
 
 // Her tier by her name, from the tier function: 21,804th of the shared Overall's 712,480 is the top
 // 3.06%, Diamond III (2.4% to 3.3%).
-const BANNER = ["쵸비는 바로 거기 있었다", "Chovy Was Right There", "Minji Park", "Diamond III", "다이아몬드 3", "21,804", "3,112", "Following ✓", "Points", "History", "Transfers"];
-const LEAGUES = ["Leagues", "Overall", "21,804", "3,112", "South Korea", "2,310", "402", "GEN supporters", "1,977", "288", "Pub League", "3", "1"];
+const BANNER = ["쵸비는 바로 거기 있었다", "Chovy Was Right There", "Minji Park", "Diamond III", "다이아몬드 3", "21,804", "3,112", "✓ Following", "Points", "History", "Transfers"];
+const LEAGUES = ["Leagues", "Overall", "21,804", "3,112", "South Korea", "2,310", "402", "GEN supporters", "1,977", "288", "Pub League", "1"];
 
 describe("Points", () => {
   const out = text(page("Points"));
@@ -23,22 +25,22 @@ describe("Points", () => {
       "‹",
       "Week 3",
       "›",
-      "93",
-      "Average 79",
-      "Highest 128 ›",
+      "87",
+      "Average 74",
+      "Highest 121 ›",
       "Not final",
       "Bench Boost",
       "Slot",
       "Player",
       "Pts",
       "Series",
-      "Top", "GEN", "Kiin", "11", "v KT 2–0 · Wed", "v HLE 2–1 · Sat",
+      "Top", "GEN", "Kiin", "14", "v KT 2–0 · Wed", "v HLE 2–1 · Sat",
       "Jungle", "Canyon", "14",
-      "Mid", "Chovy", "17",
+      "Mid", "Chovy", "22",
       "Bot", "Ruler", "C", "21",
-      "Support", "T1", "Keria", "9", "v HLE 2–1 · Wed", "v DK 2–0 · Sat",
-      "Flex · Top", "NS", "Kingen", "5", "v DK 0–2 · Thu", "v KRX 0–2 · Fri",
-      "Coach", "kkOma", "16",
+      "Support", "T1", "Keria", "7", "v HLE 2–1 · Wed", "v DK 1–0 · Sat",
+      "Flex · Top", "NS", "Kingen", "8", "v DK 0–2 · Thu", "v KRX 0–2 · Fri",
+      "Coach", "kkOma", "10",
       "Bench",
       "Bench 1 · Mid", "KT", "Bdd", "—", "Not in KT's lineup",
       "Bench 2 · Jungle", "Cuzz", "9", "v GEN 0–2 · Wed", "v BFX 2–1 · Fri",
@@ -62,12 +64,13 @@ describe("Points", () => {
     expect(html(page("Points"))).toMatch(/<tr class="table__sub"><td colSpan="4">Bench<\/td><\/tr><tr><td><small>Bench 1 · Mid/);
   });
 
-  test("links each player to his card, the coach to the coach card, Highest to Perfect game and each league to its table", () => {
+  test("links each player to his card, the coach to the coach card, Highest to the week's top manager (Craig, 30 Nov 2026) and each league to its table", () => {
     const markup = html(page("Points"));
     expect(markup).toContain('href="/player/kiin"');
     expect(markup).toContain('href="/coach/kkoma"');
     expect(markup).not.toContain('href="/player/kkoma"');
-    expect(markup).toContain('href="/perfect-game"');
+    expect(markup).toContain('href="/manager/marco-ruiz"');
+    expect(markup).not.toContain('href="/perfect-game"');
     for (const id of ["overall", "south-korea", "gen-supporters", "pub-league"]) expect(markup).toContain(`href="/leagues/${id}"`);
   });
 
@@ -89,12 +92,28 @@ describe("History", () => {
     expectInOrder(text(page("History")), [
       ...BANNER,
       "Week", "Pts", "Total", "Week rank", "Overall rank", "Rank move", "Transfers", "Cost", "Bank", "Value", "Buff",
-      "Week 3", "93", "315", "—", "21,804", "3,112", "5", `−${3 * HIT_POINTS}`, "₩0.5m", "₩100.9m", "Bench Boost", "›",
+      "Week 3", "87", "309", "—", "21,804", "3,112", "5", `−${3 * HIT_POINTS}`, "₩0.5m", "₩100.9m", "Bench Boost", "›",
       "Week 2", "112", "222", "4,211", "24,916", "9,870", "1", "—", "₩1.0m", "₩100.6m", "—", "›",
       "Week 1", "110", "110", "34,786", "34,786", "—", "—", "—", "₩2.5m", "₩100.0m", "—", "›",
       "Buffs left: Double Captain · Coach Diff",
       ...LEAGUES,
     ]);
+  });
+
+  // spec/14-following.md:60: "Its panel credits only the sponsor, as its sender: no truck-hire line".
+  test("a sponsor cheer credits only the sponsor: no 'from', no truck-hire line (AC-115)", () => {
+    const sponsor = { kind: "sponsor" as const, line: "WINNER WINNER, GANK CHICKEN.", sponsor: "갱 치킨 Gank Chicken", league: { id: "l1", name: "Pub League" } };
+    const out = text(<ProfileSide leagues={[]} cheers={{ week: 3, list: [sponsor] }} />);
+    expectInOrder(out, ["WINNER WINNER, GANK CHICKEN.", "Sponsor cheer for", "topping Pub League", "갱 치킨 Gank Chicken"]);
+    expect(out).not.toContain("from");
+    expect(out).not.toContain("Truck hire");
+  });
+
+  // spec/14-following.md:58: two leagues that share a name are two leagues, each with its own sponsor cheer.
+  test("two sponsor cheers from leagues with one name both show (AC-118)", () => {
+    const cheer = (id: string) => ({ kind: "sponsor" as const, line: `TOP ${id}.`, sponsor: "갱 치킨 Gank Chicken", league: { id, name: "Pub League" } });
+    const out = text(<ProfileSide leagues={[]} cheers={{ week: 3, list: [cheer("l1"), cheer("l2")] }} />);
+    expectInOrder(out, ["TOP l1.", "TOP l2."]);
   });
 
   test("each row opens its week; the side has no cheers or jeers", () => {
@@ -126,7 +145,7 @@ describe("her tier", () => {
 
   test("Unranked: the grey ring and its word, no rank line", () => {
     const unranked: ProfileData = { ...PROFILE, manager: { ...PROFILE.manager, overall: { tier: { tier: "unranked" }, rank: null, move: null } } };
-    expectInOrder(text(page("Points", unranked)), ["Minji Park", "Unranked", "Following ✓"]);
+    expectInOrder(text(page("Points", unranked)), ["Minji Park", "Unranked", "✓ Following"]);
     expect(html(page("Points", unranked))).not.toContain("tier-mark__rank");
   });
 });
@@ -205,4 +224,18 @@ test("a held rank, in Leagues or History, is RankMove's grey —", () => {
   const history = html(page("History", held));
   expect(history).toContain('<span class="rank-held">—</span>');
   expect(history).not.toMatch(/rank-(up|down)/);
+});
+
+test("AC-836: an address naming no manager says so, never another manager's profile (plate.md, States: Empty)", async () => {
+  for (const id of ["nobody", "%3Cscript%3E"]) {
+    const out = await htmlAt(`/manager/${id}`);
+    expect(out).toContain('data-screen="profile"');
+    expectInOrder(plain(out), [WORDS.noSuchManager, `${WORDS.leagues} ›`]);
+    expect(out).not.toContain(PROFILE.manager.name);
+  }
+});
+
+test("a manager a league row links to opens a profile, not No such manager", async () => {
+  expect(plain(await htmlAt("/manager/tom-reid"))).not.toContain(WORDS.noSuchManager);
+  expect(plain(await htmlAt(`/manager/${PROFILE.manager.id}`))).toContain(PROFILE.manager.name);
 });

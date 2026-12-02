@@ -1,6 +1,6 @@
 # src/parts
 
-Parts shared by two or more screens, each drawn one way everywhere (`docs/design/plate.md`, Parts and States). Each has its own CSS file, using theme tokens only. Import them from `src/parts` (`index.ts`), never from a folder inside it; the server (`convex/`) reads `text/money.ts`, `text/figures.ts`, `util/sum.ts` and `util/seeded.ts` alone. Parts never import `src/rift`; the Rift builds on the parts.
+Parts shared by two or more screens, each drawn one way everywhere (`docs/design/plate.md`, Parts and States). Each has its own CSS file, using theme tokens only. Import them from `src/parts` (`index.ts`), never from a folder inside it. The server (`convex/`) never imports `src/`: what both share is in `shared/`. Parts never import `src/rift`; the Rift builds on the parts.
 
 - `words.ts`: the shared parts' words, named once; a figure's format stays in `text/figures.ts`.
 
@@ -14,10 +14,11 @@ The page's frame and its sections.
 - `PageFrame.tsx`: the top bar, then the main column and the 360px side column; the foot, Riot's notice (`RIOT_NOTICE`).
 - `Columns.tsx`: the frame's two columns (main, then the 360px side) for a page whose head runs full width above them.
 - `PageHead.tsx`: title and hangul, ‹ week ›, the key figure, its tags, up to three figures, a link, and what else stands on the title's line.
-- `Panel.tsx`: a panel: `--paper`, a 1px `--line` round it, a 2px `--text` rule on top, its title 16/700, contents 16 in.
+- `Panel.tsx`: a panel: `--paper`, a 1px `--line` round it, a 2px `--text` rule on top, its title 16/700, contents 16 in; `flush` runs them edge to edge under a 48px band that holds more than words; `titleAs="div"` makes that band a row, not a heading; `panel__rows`, a table's ruled 40px rows edge to edge.
 - `SectionHead.tsx`: a main-column section's head: 2px `--text` rule, 16px bold title, its note in mid grey.
 - `SideSection.tsx`: a side column section: 2px rule, 16px title, its count or state.
 - `SponsorNote.tsx`: `All sponsors are made up.`
+- `SideSponsor.tsx`: the side column's sponsor slot, then `SponsorNote`, on every side column that shows one.
 - `Placeholder.tsx`: a dashed box with one word (sponsor, photo).
 
 ## controls/
@@ -27,7 +28,7 @@ Keys, links, tabs, sheets and fields.
 - `WeekArrow.tsx`: `WeekStep`, `‹ Week 3 ›` on every page that steps through weeks; each `WeekArrow` a 32px key, a link or a button, disabled where there is no week that way.
 - `ViewToggle.tsx`: butted keys, the chosen one on paper (`Rift view | Card view`).
 - `Tabs.tsx`: a page's or a card's sections, the chosen one underlined, as a tab list; `TabPanel`, the chosen one's section.
-- `ArrowLink.tsx`: a link ending `›` (`go`), or `↗` leaving Flol (`out`).
+- `LinkGo.tsx`: a link ending `›` (`go`), or `↗` leaving Flol (`out`).
 - `GoLink.tsx`: a link inside Flol through the router, typed by `src/paths.ts` (`Go`).
 - `Menu.tsx`: a key that opens a list of links and actions (a league's Admin menu; the account menu once its items are settled).
 - `Modal.tsx`: a card (1056) or sheet (544) over a dimmed page; ✕, Esc, focus kept inside. A sheet shows its title.
@@ -66,15 +67,15 @@ What shows a fact: tags, tables, lists, crests, states.
 - `PlayerPhoto.tsx`: a player's media-day portrait credited `Photo: LCK` (`PHOTO_CREDIT`), or his team's crest without one (spec/13).
 - `TierCrest.tsx`: Overall's tier crest, crest.js's winged drawing in its tier's colour, Unranked a grey ring, no text on it (spec/08; `approved/tier-crests/`); 24 wide, or 48 on Home's head.
 - `TierMark.tsx`: a manager's tier, its crest and name, one way on Home, Points, the profile and the Overall table (spec/08).
-- `Led.tsx`: a cheer's or jeer's line on its dotted LED panel, in capitals, drawn as Home's; `big` for the picker's preview; `TruckHire`, the credit under one received; the kinds' words and `Cheer / Jeer`, the key.
+- `Led.tsx`: a cheer's or jeer's line on its dotted LED panel, in capitals, drawn as Home's; `big` for the picker's preview; `TruckHire`, the credit under one received; the kinds' words and `Cheer or jeer`, the key.
 - `Move.tsx`: `PriceMove` (▲ 0.5, a page's class beside it) and `RankMove` (▲ 6,904, or a mid grey `—` when it held), the one rank move on every screen; no CSS of its own, base.css draws them.
 
 ## text/
 
 How figures and money are written.
 
-- `money.ts`: money as the league's sign and m (spec/02), the sign from its data (`src/region.ts`): `formatWon` for an amount in won, `money` for a price held in m, `mToWon` between them.
-- `figures.ts`: counts, places (`2nd`, `2nd of 10 mids`), signed points, `+in / −out`, scores (`2–1`, `W 2–1`, `seriesResult` for a week's series), per-game and one-decimal figures, per cents, `Bo3`, a game (`G2`), a series' title (`Wed · v HLE`) and absence (`—`), written one way everywhere.
+- `money.ts`: money as the league's sign and m (spec/02): `formatWon` for an amount in won (`shared/money.ts`'s), `money` for a price held in m, `mToWon` between them.
+- `figures.ts`: counts (`shared/figures.ts`'s), places (`2nd`, `2nd of 10 mids`), signed points, `+in / −out`, scores (`2–1`, `W 2–1`, `seriesResult` for a week's series), per-game and one-decimal figures, per cents, `Bo3`, a game (`G2`), a series' title (`Wed · v HLE`) and absence (`—`), written one way everywhere.
 - `time.ts`: a moment in the manager's own zone, with its day, as `Time.tsx` draws it.
 
 ## util/
@@ -83,9 +84,7 @@ Helpers with no look of their own.
 
 - `cx.ts`: joins class names.
 - `selectable.ts`: makes a tile or card a key: click, Enter or Space.
-- `sum.ts`: numbers added up; none gives 0.
 - `byFileName.ts`: a folder of drawings keyed by file name (`T1`): the crests, kits and flags.
-- `seeded.ts`: a seeded random, the same each run (tests, test managers).
 - `weeks.ts`: a week in the address (`/points/2`, `/perfect-game/3`).
 - `rememberedView.ts`: the view a manager last chose, kept in the browser under `VIEW_KEYS` (Pick Team, Points and Perfect game share one; Transfers its own).
 - `devState.ts`: `useDevState`, the approved picture's state a screen opens on `?state=` in dev only (`src/app/devStates.ts` lists them).

@@ -160,17 +160,10 @@
   margin-bottom: var(--s-5);
 }
 
-/* The phone (approved/pick-team/390.png): the buffs one row of three tiles over the Rift, the whole Rift,
-   the bench under it, then the changes, Reset and Save stuck to the foot; the card follows in the page. */
-@media (max-width: 600px) {
-  .pick-team__deadline {
-    flex-basis: 100%;
-    padding-left: 0;
-    border-left: 0;
-  }
-  .pick-team__views {
-    margin-left: 0;
-  }
+/* A window narrower than the top bar, as 200% zoom on a desk: one column, as the phone
+   (approved/pick-team/390.png). The buffs over the whole Rift, the bench under it, then the changes, Reset
+   and Save stuck to the foot; the side column, the tapped player's card first, follows in the page. */
+@media (max-width: 1000px) {
   .pick-team__object--rift {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
@@ -183,16 +176,6 @@
   .pick-team__rift {
     width: 100%;
   }
-  /* The tiles stand alone, the panel's title kept for a screen reader. */
-  .pick-team__buffs {
-    padding: 0;
-    background: none;
-    border: 0;
-  }
-  .pick-team__buffs > :first-child {
-    position: absolute;
-    clip-path: inset(50%);
-  }
   .pick-team__object--cards {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
@@ -200,11 +183,6 @@
       "bench"
       "buffs"
       "save";
-  }
-  .pick-team__buff-list {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--s-2);
   }
   .pick-team__save {
     position: sticky;
@@ -221,5 +199,40 @@
   .pick-team__object--cards .pick-team__save-key {
     flex: 1;
     width: auto;
+  }
+}
+
+/* The phone (approved/pick-team/390.png): the deadline on its own line, the buffs one row of three tiles,
+   and every target 44 tall (plate.md, Accessibility). */
+@media (max-width: 600px) {
+  .pick-team__deadline {
+    flex-basis: 100%;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .pick-team__views {
+    margin-left: 0;
+  }
+  /* The tiles stand alone, the panel's title kept for a screen reader. */
+  .pick-team__buffs {
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .pick-team__buffs > :first-child {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .pick-team__buff-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-2);
+  }
+  .pick-team__reset {
+    min-height: var(--m-target-phone);
+    padding: 0 var(--s-3);
+  }
+  .pick-team__key {
+    min-height: var(--m-target-phone);
   }
 }

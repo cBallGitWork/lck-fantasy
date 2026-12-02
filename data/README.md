@@ -5,13 +5,16 @@ Seed data held per region, competition and season: teams, kit colours, stages. D
 - `invites.json`: how many personal invites to the closed tests Craig can make, across every region (spec/10, The road to launch). `convex/signIn/invites.ts` reads it.
 - `testManagers.json`: the test managers (spec/10, The road to launch): how many play each competition in the sim and in January, their favourite-team and country weights, the made-up names they show in tables, and how they play. `convex/admin/testManagerStore.ts` reads it.
 - `flags/<country>.svg`: each country league's flag, by the country's name in lower case with hyphens (`united-kingdom`), shared by every region. `src/parts/display/Flag.tsx` draws them; only the pictures' countries are drawn yet.
-- `lck/2026/`: the LCK's 2026 from Oracle's Elixir, the sim's plan and the season they make (its own README). `convex/world/simSeason.ts` reads it.
+- `lck/2025/`: the LCK's 2025 from Oracle's Elixir, the season before 2026 for the sim's first prices (its own README). `tests/support/oe2025.ts` reads it.
+- `lck/2026/`: the LCK's 2026 from Oracle's Elixir and Leaguepedia (CC BY-SA 3.0), the sim's plan and the season they make (its own README). `convex/world/simSeason.ts` reads it; `tests/support/leaguepedia2026.ts` reads Leaguepedia's pages.
+- `lck/birthdays.json`: each rostered player's and coach's birthday, by handle, from Leaguepedia's Players table (CC BY-SA 3.0), fetched 1 Dec 2026 by `node scripts/fetch-birthdays.mjs src/fixtures/rosters.ts > data/lck/birthdays.json`. Leaguepedia has none for Ssong and Edgar, so they get no cake. `shared/birthday.ts` reads it (spec/13, Birthday week).
 - `lck/crests/<code>.svg`: each LCK team's crest, by team code (docs/design/approved/crests/). `src/parts/display/Crest.tsx` draws them.
 - `lck/photos/<year>/split-<n>/<handle>.<jpg|png|webp>`: each player's LCK media-day portrait for the split, saved from the LCK's Flickr and served by Flol, never hotlinked (spec/13). None yet: the 2027 media days aren't shot, so cards show the crest. `src/fixtures/photos.ts` reads them.
 - `lck/players.json`: a player Oracle's Elixir gives a new id in a later year's file, with his earlier ids, so the sim's first prices read his 2025 under his 2026 id. `convex/world/simSeason.ts` reads it.
-- `lck/season-2027.json`: the 2027 season's settings, Split 1's gameweeks and every pick's price in won, made up until the 2027 fixtures are out (spec/10). `convex/world/season.ts` loads it; `src/region.ts` reads the region's name and the season's year from it; the screens' fixtures read their prices and Week 4's deadline from it.
+- `lck/season-2027.json`: the 2027 season's settings, Split 1's gameweeks and every pick's price in won, made up until the 2027 fixtures are out (spec/10). `convex/world/season.ts` loads it; `shared/region.ts` reads the region's name and the season's year from it; the screens' fixtures read their prices and Week 4's deadline from it.
 - `lck/shirts/<code>.svg`: each LCK team's shirt, by team code, viewBox 0 0 100 100, every id prefixed by team so all ten sit inline on one page. Inline them (or load IBM Plex Sans KR) so the hangul sponsor word keeps its font.
 - `lck/teams.json`: each team's kit colours (primary body, secondary pattern, accent trim), by team code, and its Oracle's Elixir id, so a code finds its stored team, with its ids in earlier years' files where it had another. Their shirts are approved in docs/design/approved/shirts/ (Craig, 16 Nov 2026), with where shirts and crests show.
+- `lec/`: the LEC's 2025 and 2026 from Oracle's Elixir, kept for its first prices (its own README). Nothing reads them yet.
 
 ## Kit colour sources
 

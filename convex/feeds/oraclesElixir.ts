@@ -24,9 +24,9 @@ export interface OePlayerGame {
   kills: number;
   deaths: number;
   assists: number;
-  goldDiffAt15: number | null;
+  goldLeadAt: number | null;
   /** The first blood's killer; an assist on it is not counted (spec/05). */
-  firstBloodKill: boolean;
+  firstBlood: boolean;
   /** The biggest multikill: 0 for none, 2 a double, up to 5 a penta. */
   biggestMultikill: number;
   raw: OeRow;
@@ -88,6 +88,14 @@ export function oeSeriesGame(game: OeGame): OeGame & SeriesGame {
   return { ...game, teamIds: [blue.teamId, red.teamId], winnerId: (blue.won ? blue : red).teamId };
 }
 
+/** A game's blue and red sides, in that order; a game without both is said so. */
+export function sides(game: OeGame): [blue: OeTeamGame, red: OeTeamGame] {
+  const blue = game.teams.find((t) => t.side === "blue");
+  const red = game.teams.find((t) => t.side === "red");
+  if (blue === undefined || red === undefined) throw new Error(`Game ${game.gameId} hasn't a blue and a red side.`);
+  return [blue, red];
+}
+
 /** One game from its rows, ten players' and two teams', as the file or a stored copy holds them. */
 export function oeGame(gameId: string, rows: readonly OeRow[]): OeGame {
   const teamRows = rows.filter((row) => row.position === OE_TEAM_POSITION);
@@ -138,8 +146,8 @@ function toPlayer(row: OeRow): OePlayerGame {
     kills: num(row, "kills"),
     deaths: num(row, "deaths"),
     assists: num(row, "assists"),
-    goldDiffAt15: row.golddiffat15 ? num(row, "golddiffat15") : null,
-    firstBloodKill: flag(row, "firstbloodkill"),
+    goldLeadAt: row.golddiffat15 ? num(row, "golddiffat15") : null,
+    firstBlood: flag(row, "firstbloodkill"),
     biggestMultikill: MULTIKILL_COLUMNS.find(([column]) => num(row, column) > 0)?.[1] ?? 0,
     raw: row,
   };

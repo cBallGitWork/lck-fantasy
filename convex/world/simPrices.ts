@@ -10,7 +10,7 @@ import { scoreCoachGame, scorePlayerGame, total } from "../scoring/game";
 import { coachSeriesPoints, playerSeriesPoints } from "../scoring/series";
 import { playerGameStats, teamGameStats } from "../stats/gameStats";
 import { firstPrices, type FirstPriceInput, type PriceLine } from "../squads/prices";
-import type { Role } from "../squads/squad";
+import { coachKey, playerKey, type Role } from "../squads/squad";
 import { groupSeries } from "./series";
 import type { SeasonFile } from "./season";
 
@@ -19,11 +19,8 @@ type PricedPick = SeasonFile["prices"][number]["picks"][number];
 /** A split's line and each team's strength, by code, from its first prices: weekly form is priced on them. */
 type SplitPriceLine = NonNullable<SeasonFile["priceLines"]>[number];
 
-/** A pick as the formula keys it: a player by his Oracle's Elixir id, a coach by his team's code. */
-const playerKey = (playerId: string) => `player:${playerId}`;
-const coachKey = (code: string) => `coach:${code}`;
-
-/** One season's scores: each pick's points in each series it played, and each team's series won and
+/** One season's scores: each pick's points in each series it played, keyed as `pickKey` keys them (a
+ *  player here by his Oracle's Elixir id, a coach by his team's code), and each team's series won and
  *  played, teams by code. */
 interface SeasonScores {
   points: Map<string, number[]>;
@@ -45,7 +42,7 @@ function codeOf(ids: SimIds, oeId: string): string {
 }
 
 /** `games` scored as series with the season's table. A game the file marks partial is left out. */
-export function seasonScores(games: readonly OeGame[], ids: SimIds, scoring: Settings["scoring"]): SeasonScores {
+function seasonScores(games: readonly OeGame[], ids: SimIds, scoring: Settings["scoring"]): SeasonScores {
   const points = new Map<string, number[]>();
   const record = new Map<string, { won: number; played: number }>();
   const add = <V>(map: Map<string, V>, key: string, fallback: V, change: (held: V) => V) => map.set(key, change(map.get(key) ?? fallback));

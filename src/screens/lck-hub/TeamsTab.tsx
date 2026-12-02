@@ -1,14 +1,18 @@
 import type { TeamCode } from "../../fixtures/week3";
-import { cx, formatWon, GoLink, NONE, SectionHead, Table, ViewToggle } from "../../parts";
+import { Cake, Crest, cx, formatWon, GoLink, NONE, SectionHead, Table, ViewToggle } from "../../parts";
 import { cardGo } from "../../paths";
 import { RoleIcon, ROLE_NAME } from "../../rift";
 import type { Roster, TeamRosters } from "./types";
 import { WORDS } from "./words";
 
-function RosterTable({ roster }: { roster: Roster }) {
+/** A roster, its head led by its team's crest (spec/13-korean-touches.md:30). */
+function RosterTable({ team, roster }: { team: TeamCode; roster: Roster }) {
   return (
     <section>
-      <SectionHead className="lck-hub__title" note={roster.league}>{roster.name}</SectionHead>
+      <SectionHead className="lck-hub__title lck-hub__team" note={roster.league}>
+        <Crest team={team} size="crestSmall" />
+        {roster.name}
+      </SectionHead>
       <Table
         own="lck-hub__roster"
         label={roster.name}
@@ -30,7 +34,8 @@ function RosterTable({ roster }: { roster: Roster }) {
             key: "name",
             cell: (m) => (
               <GoLink className="lck-hub__person" go={cardGo(m.id, m.role === "coach")}>
-                <b className="hover-line">{m.name}</b>{" "}
+                <b className="hover-line">{m.name}</b>
+                <Cake name={m.name} />{" "}
                 <small className="lck-hub__hangul quiet" lang="ko">
                   {m.hangul}
                 </small>
@@ -54,8 +59,8 @@ export function Teams({ teams, chosen, onChoose }: { teams: TeamRosters[]; chose
       </div>
       {shown && (
         <div className="lck-hub__two">
-          <RosterTable roster={shown.lck} />
-          {shown.academy && <RosterTable roster={shown.academy} />}
+          <RosterTable team={shown.team} roster={shown.lck} />
+          {shown.academy && <RosterTable team={shown.team} roster={shown.academy} />}
         </div>
       )}
     </div>

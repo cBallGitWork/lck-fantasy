@@ -38,9 +38,13 @@ export const LINE = {
   firstBlood: "First blood",
   deathless: "Deathless",
   steal: "Steal",
+  quadra: "Quadra",
+  penta: "Penta",
   firstTower: "First tower",
   drakes: "Most drakes",
   baron: "Most barons",
+  elders: "Most elders",
+  quickWin: "Quick win",
 } as const;
 
 export type LineWord = (typeof LINE)[keyof typeof LINE];

@@ -1,8 +1,9 @@
 // The made-up Split 1's Weeks 1 to 4: their series and deadlines, Weeks 3 and 4 at the pictures' moments.
 
-import { SEASON_DATA as season, SEASON_FILE } from "../region";
+import { SEASON_DATA as season, SEASON_FILE } from "../../shared/region";
 import type { SeriesRow } from "../parts";
 import type { TeamCode } from "./competition";
+import { MS_PER_MINUTE } from "../../shared/time";
 
 /** A series as the pictures show it: a list's row, with its date, and while live its game and clock. */
 export type Series = SeriesRow & {
@@ -18,9 +19,6 @@ export type Series = SeriesRow & {
 /** A day's two series times, in London. */
 export const EARLY = { local: "8:00am" } as const;
 export const LATE = { local: "10:30am" } as const;
-
-/** Each series time as a UTC clock, which London keeps in January to March. */
-const UTC_CLOCK: Record<string, string> = { [EARLY.local]: "08:00", [LATE.local]: "10:30" };
 
 /** Week 1, final, as Points' earlier weeks and T1's season show it. */
 export const WEEK1_SERIES: Series[] = [
@@ -99,6 +97,9 @@ export const WEEK3_DEADLINE = { day: "Wed", date: "13 Jan", time: "7:45am" } as 
 export const POINTS_AT = "2027-01-16T12:10:00Z";
 export const PICK_TEAM_AT = "2027-01-19T22:00:00Z";
 
+/** The preview's one moment, every route's clock: Points', Saturday of Week 3 with T1 v DK game 2 live. */
+export const NOW = POINTS_AT;
+
 /** The time from one instant to a later one, in whole minutes. */
 export interface Countdown {
   days: number;
@@ -106,29 +107,15 @@ export interface Countdown {
   minutes: number;
 }
 
-const MINUTE_MS = 60_000;
-
 /** The countdown from `from` to `to`; a `to` before `from` is a broken fixture. */
 export function countdown(from: string, to: string): Countdown {
-  const minutes = Math.floor((Date.parse(to) - Date.parse(from)) / MINUTE_MS);
+  const minutes = Math.floor((Date.parse(to) - Date.parse(from)) / MS_PER_MINUTE);
   if (!(minutes >= 0)) throw new Error(`${to} is not after ${from}`);
   return { days: Math.floor(minutes / 1440), hours: Math.floor((minutes % 1440) / 60), minutes: minutes % 60 };
 }
 
 /** A countdown in words: `9h 45m`, with days when there are any: `3d 19h 35m`. */
 export const countdownText = ({ days, hours, minutes }: Countdown) => `${days > 0 ? `${days}d ` : ""}${hours}h ${minutes}m`;
-
-const MONTHS: Record<string, string> = { Jan: "01", Feb: "02", Mar: "03" };
-
-/** When a series starts, as an instant: its date and London time (UTC in January to March). */
-export function startOf(s: Series): string {
-  const [day, month] = s.date.split(" ");
-  const mm = month && MONTHS[month];
-  if (!day || !mm) throw new Error(`Series ${s.id} has no date this season`);
-  const clock = UTC_CLOCK[s.local];
-  if (!clock) throw new Error(`Series ${s.id} starts at ${s.local}, not a day's series time`);
-  return `2027-${mm}-${day.padStart(2, "0")}T${clock}:00Z`;
-}
 
 /** Week 4's deadline as the season's data holds it. */
 const WEEK4_DEADLINE_AT = deadlineOf(4);
@@ -139,12 +126,12 @@ function deadlineOf(gameweek: number): string {
   return deadline;
 }
 
-/** Week 4's deadline, 15 minutes before its first series (pick.html), counted down from Pick Team's moment. */
+/** Week 4's deadline, 15 minutes before its first series (pick.html), counted down from the preview's moment. */
 export const WEEK4_DEADLINE = {
   local: "Wed 7:45am",
-  countdown: countdownText(countdown(PICK_TEAM_AT, WEEK4_DEADLINE_AT)),
+  countdown: countdownText(countdown(NOW, WEEK4_DEADLINE_AT)),
   at: WEEK4_DEADLINE_AT,
 } as const;
 
-/** Free transfers Baron Steal FC has for Week 4 before he makes any. */
+/** Free transfers Baron Steal FC has for Week 4 before he makes any: Home's and Transfers' figure. */
 export const WEEK4_FREE_TRANSFERS = 2;

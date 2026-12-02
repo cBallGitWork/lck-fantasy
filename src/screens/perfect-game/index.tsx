@@ -1,11 +1,11 @@
 import { useParams } from "@tanstack/react-router";
 import { useState } from "react";
-import { SAMPLE_MANAGER } from "../../fixtures/week3";
+import { SIGNED_IN } from "../../fixtures/week3";
 import { Empty, PageFrame, rememberedView, rememberView, useDevState, VIEW_KEYS, weekInPath, weekSteps } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import type { SlotKey } from "../../rift";
 import { PERFECT_LATEST_WEEK, PERFECT_WEEKS } from "./fixtures";
-import { PerfectGamePage } from "./PerfectGamePage";
+import { PerfectGame } from "./PerfectGame";
 import { RIFT_VIEW, VIEWS, type PerfectGameData, type PerfectView } from "./types";
 import { WORDS } from "./words";
 
@@ -26,7 +26,7 @@ export function PerfectGameScreen() {
   const game = week === undefined ? undefined : PERFECT_WEEKS.get(week);
   if (week === undefined || !game)
     return (
-      <PageFrame screen="perfect-game" active="points" account={SAMPLE_MANAGER.teamName}>
+      <PageFrame screen="perfect-game" active="points" account={SIGNED_IN}>
         <Empty title={WORDS.noWeek} />
       </PageFrame>
     );
@@ -39,7 +39,7 @@ export function PerfectGameScreen() {
  * tapped until a tap. `?state=rift` (Faker tapped) or `card` opens those pictures, in dev.
  */
 function PerfectGameWeek({ game, week }: { game: PerfectGameData; week: number }) {
-  const dev = useDevState<{ view: PerfectView; selected?: SlotKey }>({ rift: { view: RIFT_VIEW, selected: "mid" }, card: { view: VIEWS[1] } });
+  const dev = useDevState<{ view: PerfectView; selected?: SlotKey }>({ rift: { view: RIFT_VIEW, selected: game.players.find((p) => p.name === "Faker")?.slot }, card: { view: VIEWS[1] } });
   const [view, setView] = useState<PerfectView>(() => dev?.view ?? rememberedView(VIEW_KEYS.board, VIEWS));
   const [selected, setSelected] = useState<SlotKey | undefined>(dev?.selected);
   const chooseView = (next: PerfectView) => {
@@ -47,6 +47,6 @@ function PerfectGameWeek({ game, week }: { game: PerfectGameData; week: number }
     rememberView(VIEW_KEYS.board, next);
   };
   return (
-    <PerfectGamePage game={game} view={view} onView={chooseView} weekNav={weekNav(week)} selected={selected} onSelect={setSelected} />
+    <PerfectGame game={game} view={view} onView={chooseView} weekNav={weekNav(week)} selected={selected} onSelect={setSelected} />
   );
 }

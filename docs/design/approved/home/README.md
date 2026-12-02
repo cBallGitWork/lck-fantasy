@@ -4,6 +4,8 @@ The signed-in start page, at 1440. A manager reaches it from **Home** in the top
 
 **Approved:** Craig, 27 Nov 2026, "Yes, save it": Home redrawn in the new look ([plate.md](../../plate.md)), after he looked at FPL's Status, UCL Fantasy's Overview and F1 Fantasy's home and said "All four" to the ideas taken from them. It replaces the picture of 13 Nov 2026. Names, teams and numbers are a made-up Split 1 Week 3 and Week 4, Pick Team's and Points' own ([../pick-team/data.js](../pick-team/data.js)). This binds layout, content and order, and plate.md how it is drawn.
 
+**Overruled, 30 Nov 2026** (Craig, "Yes to all", after the design panel on the built site; [plate.md](../../plate.md#decided)): only the page's one main panel takes the blue title band, the rest the 2px rule; one line saying what Flol is (spec/12, Home); the banner reads 바론 스틸 FC. The picture is to be redrawn.
+
 | File | Shows |
 |---|---|
 | `1440.png`, `home.html` | A series live: Saturday of Week 3, T1 v DK in game 2 |

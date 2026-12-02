@@ -211,6 +211,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the approved picture
 (`docs/design/approved/home/`).
 
+- **What Flol is:** one line, from Help's intro (Craig, 30 Nov 2026, "Yes to all"). Home alone;
+  his no-explainer-lines rule holds everywhere else.
 - **A series live:** the stream, muted, with the Live page's picker and the manager's remembered
   pick. **Live ›** opens the Live page.
 - **Nothing live:** the manager's 7 starters for the week as a broadcast lineup, with C, and the
@@ -287,7 +289,7 @@ Grilled 14 Nov 2026.
   without selling yours first (Craig, 18 Nov 2026).
 - Each player in a list shows ▲ or ▼ for his last price move (prices move weekly at the
   deadline, [spec/02](02-prices-and-budget.md)); his card shows the amount. Example: Faker
-  ▲ ₩0.5m. Before a player's price first moves, nothing shows. Transfers' lists show no arrows
+  ▲ ₩0.2m, one step ([spec/02](02-prices-and-budget.md): every step is ₩0.2m, Craig, 19 Nov 2026). Before a player's price first moves, nothing shows. Transfers' lists show no arrows
   (Craig, 16 and 26 Nov 2026).
 - Transfers lists each of the gameweek's confirms at the top, each with one Undo
   ([spec/03](03-transfers.md#undoing-a-transfer)).

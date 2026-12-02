@@ -4,6 +4,8 @@ Where a manager sells and buys players. Reached from **Transfers** in the top ba
 
 **Approved:** Craig, 26 Nov 2026: "Yes, save it". The redraw of the 13 to 16 Nov pictures in the new look. He said it lacked colour beside FPL and UCL Fantasy, and picked the colour round's merged recipe ("Yes, use it"); asked for even, aligned columns in the list and both of the week's opponents in Next; had the review panel rule on the open layout calls; picked the player's card for the gap under the Rift over the week's series; then asked for the opponent on each of the last 3 series and the scoring stats in Form's place. Names, teams and numbers are a made-up Split 1 Week 4, not roster data. This binds layout, content and order; plate.md how it is drawn.
 
+**Overruled, 30 Nov 2026** (Craig, "Yes to all", after the design panel on the built site; [plate.md](../../plate.md#decided)): only the page's one main panel takes the blue title band, the rest the 2px rule; a bought player gets a filled mark, not an outline (plate.md, State colours); tiles on a team-colour card; a hit's `−6` says what it is (spec/03). The picture is to be redrawn.
+
 | File | Shows |
 |---|---|
 | `1440.png`, `transfers.html` | Rift view mid-transfer: Siwoo sold, Kingen bought at −6, his card under the Rift; the week's two confirms, the latest with Undo |

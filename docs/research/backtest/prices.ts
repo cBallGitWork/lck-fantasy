@@ -56,7 +56,7 @@ function seasonScores(file: string) {
       for (const player of game.players) {
         const key = `player:${player.playerId}`;
         picks.set(key, { key, name: player.playerName, role: player.role, teamId: player.teamId, team: teamName.get(player.teamId) ?? "" });
-        const stats = { role: player.role, kills: player.kills, deaths: player.deaths, assists: player.assists, goldDiffAt15: player.goldDiffAt15, soloKills: 0, firstBlood: player.firstBloodKill, biggestMultikill: player.biggestMultikill, steals: 0 };
+        const stats = { role: player.role, kills: player.kills, deaths: player.deaths, assists: player.assists, goldLeadAt: player.goldLeadAt, soloKills: 0, firstBlood: player.firstBlood, biggestMultikill: player.biggestMultikill, steals: 0 };
         add(key, total(scorePlayerGame(stats, SPEC_PLAYER_TABLE)));
       }
       for (const team of game.teams) {

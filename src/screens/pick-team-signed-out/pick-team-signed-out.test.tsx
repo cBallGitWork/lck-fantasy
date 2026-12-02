@@ -4,11 +4,12 @@ import { budgetProblems } from "../../../convex/squads/budget";
 import { squadProblems } from "../../../convex/squads/squad";
 import { COUNTRIES } from "../../fixtures/managers";
 import { PATHS } from "../../paths";
-import { expectInOrder, html, htmlAt, noop, text } from "../../testing/render";
+import { cssFile, cssRule } from "../../testing/css";
+import { expectInOrder, hovers, html, htmlAt, noop, text } from "../../testing/render";
 import { NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtures";
-import { FrontDoorPage, type FrontDoorProps } from "./FrontDoorPage";
+import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
 import { listed } from "./PlayerList";
-import { add, autoFilled, bankOf, countryFrom, EMPTY_SQUAD, holders, leftToPick, pricesOf, removeAt, saveBlock, teamCapLine, unpicked, type GuestPlayer } from "./rules";
+import { add, autoFilled, bankOf, countryFrom, EMPTY_SQUAD, holders, leftToPick, pricesOf, removeAt, saveBlock, squadSize, teamCapLine, unpicked, type GuestPlayer } from "./pick";
 import { canSaveTeam, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
 import { joinedCheer } from "./words";
 
@@ -37,8 +38,18 @@ function seeded(seed: number): () => number {
 }
 
 describe("a new visitor lands on the front door (spec/09, Picking as a guest)", () => {
+  test("the head's Picked, Bank and Team cap are plain figures, no boxed tiles (plate.md, Never 1)", () => {
+    expect(html(<FrontDoor {...props} />).match(/class="pick-team-signed-out__figure[ "]/g)).toHaveLength(3);
+    const css = cssFile(import.meta.dirname, "pick-team-signed-out.css");
+    for (const selector of [".pick-team-signed-out__figures", ".pick-team-signed-out__figure"]) {
+      const rule = cssRule(css, selector);
+      expect(rule, selector).not.toBe("");
+      expect(rule, selector).not.toMatch(/border|background|padding/);
+    }
+  });
+
   test("the empty squad: 0 of 9, the whole budget, Auto-fill, Save team off with 9 to pick", () => {
-    const out = text(<FrontDoorPage {...props} />);
+    const out = text(<FrontDoor {...props} />);
     expectInOrder(out, [
       "Stats",
       "Schedule",
@@ -62,11 +73,17 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     ]);
     expect(out).not.toContain("Reset");
     expect(out).not.toContain("Pick Team");
-    expect(html(<FrontDoorPage {...props} />)).toMatch(/disabled="">Save team/);
+  });
+
+  test("the empty Flex reads Flex, as Pick Team names the slot; Any role is its hover", () => {
+    const markup = html(<FrontDoor {...props} />);
+    expect(markup).toMatch(/class="tile__name" title="Flex">Flex</);
+    expect(hovers(markup)).toContainEqual(["Flex", "Any role"]);
+    expect(html(<FrontDoor {...props} />)).toMatch(/disabled="">Save team/);
   });
 
   test("the part-picked picture: Reset beside Auto-fill, the team cap, 5 to pick, the picked not in the list", () => {
-    const out = text(<FrontDoorPage {...props} initialSquad={PART_SQUAD} />);
+    const out = text(<FrontDoor {...props} initialSquad={PART_SQUAD} />);
     expectInOrder(out, ["Picked 4 / 9", "Bank ₩44.5m", "Team cap T1 2 / 2", "Reset", "Auto-fill", "₩14.0m", "Zeus", "5 to pick"]);
     expect(listed(unpicked(PART_SQUAD, PLAYERS), { role: null, search: "", team: null, sort: "points" }).map((p) => p.name)).not.toContain("Faker");
   });
@@ -92,7 +109,7 @@ describe("picking", () => {
   });
 
   test("past the team cap the pick is refused, saying why", () => {
-    expect(add(PART_SQUAD, player("Keria"), RULES.squad)).toEqual({ refused: "Team full: 2 from T1" });
+    expect(add(PART_SQUAD, player("Keria"), RULES.squad)).toEqual({ refused: "Max 2 from T1" });
   });
 
   test("one coach only", () => {
@@ -118,7 +135,7 @@ describe("Auto-fill (spec/09)", () => {
 
   test("off once all nine are picked", () => {
     const full = autoFilled(EMPTY_SQUAD, PLAYERS, RULES, seeded(7));
-    expect(html(<FrontDoorPage {...props} initialSquad={full} />)).toMatch(/disabled="">Auto-fill/);
+    expect(html(<FrontDoor {...props} initialSquad={full} />)).toMatch(/disabled="">Auto-fill/);
   });
 });
 
@@ -145,7 +162,7 @@ describe("the sign-up sheets", () => {
     html(<SignUpStepTwo answers={answers} onChange={noop} countries={COUNTRIES} nameMax={NAME_MAX} deadline={WEEK.deadline} onBack={noop} onSave={noop} onClose={noop} />);
 
   test("step 1 offers Google and Discord, and stores no password", () => {
-    expectInOrder(text(<SignUpStepOne onContinue={noop} onClose={noop} />), [
+    expectInOrder(text(<SignUpStepOne squadSize={squadSize(RULES.squad)} onContinue={noop} onClose={noop} />), [
       "Save your team",
       "1 of 2",
       "Your squad of 9 is kept while you sign up.",
@@ -153,6 +170,12 @@ describe("the sign-up sheets", () => {
       "DContinue with Discord",
       "No password is stored.",
     ]);
+  });
+
+  test("step 1's squad size follows the competition's data", () => {
+    const bigger = { ...RULES.squad, benchSize: RULES.squad.benchSize + 1 };
+    expect(squadSize(bigger)).toBe(10);
+    expect(text(<SignUpStepOne squadSize={squadSize(bigger)} onContinue={noop} onClose={noop} />)).toContain("Your squad of 10 is kept while you sign up.");
   });
 
   test("step 2 asks name, team and country, says when they lock, and holds Save team until a name, a team and the tick", () => {
@@ -166,8 +189,9 @@ describe("the sign-up sheets", () => {
       "Choose a team",
       "Country",
       'value="United Kingdom" selected',
-      "Both lock at your first deadline:",
-      "Wed 7:45am",
+      // spec/09-onboarding.md:31, in the Glossary's week (AC-023).
+      "Both lock when your first week starts:",
+      "Wed 7:45am</span>.",
       "I&#x27;m 16 or over and accept the",
       'href="/terms"',
       'href="/privacy"',
@@ -182,6 +206,7 @@ describe("the sign-up sheets", () => {
     const ready = { ...ANSWERS, favouriteTeam: "T1" as const, ticked: true };
     expect(canSaveTeam(ready)).toBe(true);
     expect(canSaveTeam({ ...ready, teamName: "   " })).toBe(false);
+    expect(canSaveTeam({ ...ready, teamName: "​​" })).toBe(false); // AC-804
     expect(canSaveTeam({ ...ready, favouriteTeam: null })).toBe(false);
     expect(canSaveTeam({ ...ready, country: "" })).toBe(false);
     expect(canSaveTeam({ ...ready, ticked: false })).toBe(false);

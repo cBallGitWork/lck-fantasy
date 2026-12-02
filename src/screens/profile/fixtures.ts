@@ -1,10 +1,11 @@
-// Minji Park's profile as the approved picture shows it (docs/design/approved/profile/): a made-up
-// Split 1 Week 3 on the Sunday before its last two series, so Week 3 is not final. Her series are
-// Week 3's, final from Wednesday to Saturday (WEEK3_SERIES_FINAL). Not roster data.
+// Minji Park's profile as the approved picture shows it (docs/design/approved/profile/), and the
+// profile of Week 3's top manager, at the preview's moment (src/fixtures/weeks.ts, NOW): Week 3 not
+// final, T1 v DK live. Her team's points are every page's (src/fixtures/players.ts). Not roster data.
 
-import { MANAGERS, MINJI_EARLIER_WEEKS, MINJI_WEEK3 } from "../../fixtures/managers";
+import { MANAGERS, MINJI_EARLIER_WEEKS, MINJI_WEEK3, MINJI_WEEK3_HITS, MINJI_WEEK3_TEAM, TOP_MANAGER, weekPickPoints } from "../../fixtures/managers";
+import { seriesPointsIn } from "../../fixtures/players";
 import { playedFromSide, seriesById } from "../../fixtures/series";
-import { HIT_POINTS, playerId, WEEK3_FINAL, WEEK3_SERIES_FINAL, type BuffName, type TeamCode } from "../../fixtures/week3";
+import { figuresOf, HIT_POINTS, playerId, statsOf, WEEK3_SERIES_AT_POINTS, type BuffName, type TeamCode } from "../../fixtures/week3";
 import { overallTierOf } from "../../fixtures/myLeagues";
 import { score, type CheerKind, type Standing } from "../../parts";
 import type { Tier } from "../../../convex/leagues/tiers";
@@ -16,7 +17,7 @@ export type FollowState = "following" | "follow" | "requested" | "self";
 export interface ProfileManager {
   id: string;
   name: string;
-  teamName: string;
+  team: string;
   /** The manager's country: the flag before their name (spec/16, Flags). */
   country: string;
   /** The team name in hangul, on the banner (spec/13). */
@@ -26,7 +27,7 @@ export interface ProfileManager {
   overall: Standing;
 }
 
-export interface ProfilePlayer {
+interface ProfilePlayer {
   /** The player card's or coach card's id. */
   id: string;
   name: string;
@@ -46,23 +47,22 @@ export interface ProfilePick extends ProfilePlayer {
   note?: string;
 }
 
-/** A cheer or jeer parked on her profile for the week (spec/14). */
-export interface Parked {
-  kind: CheerKind;
-  line: string;
-  from: string;
-}
+/** A cheer or jeer parked on her profile for the week, or a sponsor cheer for topping a private
+ *  league, which credits only the sponsor (spec/14). */
+export type Parked = { kind: CheerKind; line: string; from: string } | { kind: "sponsor"; line: string; sponsor: string; league: { id: string; name: string } };
 
 export interface PointsWeek {
   week: number;
   points: number;
   average?: number;
   highest?: number;
+  /** The manager whose week is Highest, whom Highest › opens (Craig, 30 Nov 2026). */
+  highestBy?: string;
   final: boolean;
   /** The buff played that week. */
   buff?: BuffName;
   /** Her team that week; absent until the backend feeds it. */
-  squad?: ProfilePick[];
+  team?: ProfilePick[];
   cheers: Parked[];
 }
 
@@ -132,26 +132,23 @@ const player = (name: string, team: TeamCode): ProfilePlayer => ({ id: playerId(
 
 /** A series from his team's side, as Points shows it: `v KT 2–0 · Wed` (the row already names his team). */
 function seriesLine(team: TeamCode, id: string): string {
-  const s = seriesById(WEEK3_SERIES_FINAL, id);
+  const s = seriesById(WEEK3_SERIES_AT_POINTS, id);
   const side = playedFromSide(s, team);
   return `v ${side.opponent} ${score(side.score)} · ${s.day}`;
 }
 
-const lines = (team: TeamCode, ...ids: string[]) => ids.map((id) => seriesLine(team, id));
-const GEN_WEEK = lines("GEN", "w3-wed-2", "w3-sat-1");
-const T1_WEEK = lines("T1", "w3-wed-1", "w3-sat-2");
+/** Why a pick has no series this week. */
+const NOT_IN_LINEUP = (team: TeamCode) => `Not in ${team}'s lineup`;
 
-const WEEK3_TEAM: ProfilePick[] = [
-  { slot: "top", ...player("Kiin", "GEN"), points: 11, series: GEN_WEEK },
-  { slot: "jng", ...player("Canyon", "GEN"), points: 14, series: GEN_WEEK },
-  { slot: "mid", ...player("Chovy", "GEN"), points: 17, series: GEN_WEEK },
-  { slot: "bot", ...player("Ruler", "GEN"), mark: "C", points: 21, series: GEN_WEEK },
-  { slot: "sup", ...player("Keria", "T1"), points: 9, series: T1_WEEK },
-  { slot: "flex", ...player("Kingen", "NS"), plays: "top", points: 5, series: lines("NS", "w3-thu-1", "w3-fri-2") },
-  { slot: "coach", ...player("kkOma", "T1"), points: 16, series: T1_WEEK },
-  { slot: "bench1", ...player("Bdd", "KT"), plays: "mid", series: [], note: "Not in KT's lineup" },
-  { slot: "bench2", ...player("Cuzz", "KT"), plays: "jng", points: 9, series: lines("KT", "w3-wed-2", "w3-fri-1") },
-];
+/** Her Week 3 nine, each with his points so far and his series, as every page gives them. */
+const WEEK3_TEAM: ProfilePick[] = MINJI_WEEK3_TEAM.map((pick) => {
+  const { team, role } = statsOf(pick.name);
+  const ids = WEEK3_SERIES_AT_POINTS.filter((s) => seriesPointsIn(pick.name, s.id) !== undefined).map((s) => s.id);
+  const plays = pick.slot === "flex" || pick.slot.startsWith("bench") ? (role === "coach" ? undefined : role) : undefined;
+  const base = { slot: pick.slot, ...player(pick.name, team), ...(plays && { plays }), ...(pick.mark && { mark: pick.mark }) };
+  if (ids.length === 0) return { ...base, series: [], note: NOT_IN_LINEUP(team) };
+  return { ...base, points: weekPickPoints(pick), series: ids.map((id) => seriesLine(team, id)) };
+});
 
 const [W1, W2] = MINJI_EARLIER_WEEKS;
 
@@ -162,7 +159,7 @@ export const PROFILE: ProfileData = {
   manager: {
     id: MANAGERS.minji.id,
     name: MANAGERS.minji.name,
-    teamName: MANAGERS.minji.teamName,
+    team: MANAGERS.minji.team,
     country: MANAGERS.minji.country,
     hangul: "쵸비는 바로 거기 있었다",
     follow: "following",
@@ -175,10 +172,11 @@ export const PROFILE: ProfileData = {
     {
       week: 3,
       points: MINJI_WEEK3.points,
-      ...WEEK3_FINAL,
+      ...figuresOf(3),
+      highestBy: TOP_MANAGER.id,
       final: false,
       buff: "Bench Boost",
-      squad: WEEK3_TEAM,
+      team: WEEK3_TEAM,
       cheers: [
         { kind: "jeer", line: "The template was right there, mate.", from: MANAGERS.dan.name },
         { kind: "cheer", line: "This coffee is Keria-tier support.", from: MANAGERS.jae.name },
@@ -186,7 +184,7 @@ export const PROFILE: ProfileData = {
     },
   ],
   history: [
-    { week: 3, ...MINJI_WEEK3, overall: OVERALL.rank, move: OVERALL.move, transfers: 5, cost: 3 * HIT_POINTS, bankM: 0.5, valueM: 100.9, buff: "Bench Boost" },
+    { week: 3, ...MINJI_WEEK3, overall: OVERALL.rank, move: OVERALL.move, transfers: 5, cost: MINJI_WEEK3_HITS * HIT_POINTS, bankM: 0.5, valueM: 100.9, buff: "Bench Boost" },
     { week: 2, points: W2, total: W1 + W2, weekRank: 4_211, overall: 24_916, move: 9_870, transfers: 1, bankM: 1.0, valueM: 100.6 },
     { week: 1, points: W1, total: W1, weekRank: 34_786, overall: 34_786, bankM: 2.5, valueM: 100.0 },
   ],
@@ -216,6 +214,55 @@ export const PROFILE: ProfileData = {
     { id: "overall", name: "Overall", ...OVERALL },
     { id: "south-korea", name: "South Korea", rank: 2_310, move: 402 },
     { id: "gen-supporters", name: "GEN supporters", rank: 1_977, move: 288 },
-    { id: "pub-league", name: "Pub League", rank: 3, move: -1 },
+    // The Pub League table's: top, held.
+    { id: "pub-league", name: "Pub League", rank: 1, move: 0 },
   ],
 };
+
+/** Week 3's top manager so far, every Highest ›'s profile (Craig, 30 Nov 2026): each week's Highest is his, Double Captain on in Week 3. */
+const TOP_WEEKS = [1, 2, 3].map((week) => ({ week, ...figuresOf(week) }));
+
+/** His Overall rank and its move, as Overall lists him. */
+const TOP_OVERALL = { rank: 2, move: 3 };
+
+const topTotal = (upTo: number) => TOP_WEEKS.filter((w) => w.week <= upTo).reduce((sum, w) => sum + w.highest, 0);
+
+export const TOP_PROFILE: ProfileData = {
+  manager: {
+    id: TOP_MANAGER.id,
+    name: TOP_MANAGER.name,
+    team: TOP_MANAGER.team,
+    country: TOP_MANAGER.country,
+    hangul: "뱅뱅 봇",
+    follow: "follow",
+    overall: { ...TOP_OVERALL, tier: overallTierOf(TOP_OVERALL.rank) },
+  },
+  currentWeek: 3,
+  weeks: TOP_WEEKS.map(({ week, average, highest }) => ({
+    week,
+    points: highest,
+    average,
+    highest,
+    highestBy: TOP_MANAGER.id,
+    final: week < 3,
+    ...(week === 3 && { buff: "Double Captain" as const }),
+    cheers: [],
+  })),
+  history: [...TOP_WEEKS].reverse().map(({ week, highest }) => ({
+    week,
+    points: highest,
+    total: topTotal(week),
+    ...(week < 3 && { weekRank: 1 }),
+    overall: TOP_OVERALL.rank,
+    bankM: 0.5,
+    valueM: 101.2,
+    ...(week === 3 && { buff: "Double Captain" as const }),
+  })),
+  buffsLeft: ["Bench Boost", "Coach Diff"],
+  pastSeasons: [],
+  transfers: [],
+  leagues: [{ id: "overall", name: "Overall", ...TOP_OVERALL }],
+};
+
+/** Each made-up profile by manager id; any other id opens Minji's, the picture's, until the backend feeds them. */
+export const PROFILES: Readonly<Record<string, ProfileData>> = { [MANAGERS.minji.id]: PROFILE, [TOP_MANAGER.id]: TOP_PROFILE };

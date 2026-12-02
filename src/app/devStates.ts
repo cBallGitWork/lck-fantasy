@@ -2,13 +2,13 @@
 // picture it is checked against. /dev/states lists them; the UI checks read them from here.
 import { LIVE_SERIES_ID } from "../fixtures/week3";
 import { DEV_STATE_PARAM } from "../parts";
-import { compareGo, helpGo, leagueGo, PATHS, pathTo, PRICES_RULE, profileGo, RULES_HASH, seriesGo, type Go } from "../paths";
+import { CARD_FROM_SEARCH, compareGo, helpGo, leagueGo, PATHS, pathTo, PRICES_RULE, profileGo, RULES_HASH, seriesGo, type Go } from "../paths";
 
 /** The dev-only page listing every state. */
 export const DEV_STATES_PATH = "/dev/states";
 
 /** One approved state: its page's picture folder, its name there, where it opens in dev, and its picture. */
-export interface DevState {
+interface DevState {
   page: string;
   state: string;
   url: string;
@@ -41,6 +41,8 @@ const page = (name: string, states: StateAt[]): DevState[] =>
 const home: Go = { to: PATHS.home };
 const faker: Go = { to: PATHS.playerCard, params: { playerId: "faker" } };
 const kkoma: Go = { to: PATHS.coachCard, params: { coachId: "kkoma" } };
+/** A card's pictures opened from Pick Team, with its keys. */
+const FROM_PICK_TEAM = `${CARD_FROM_SEARCH}=pickTeam`;
 const minji = profileGo("minji");
 
 /**
@@ -101,9 +103,9 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "down", go: { to: PATHS.live }, param: true },
   ]),
   ...page("series", [
-    { state: "series", go: seriesGo(LIVE_SERIES_ID) },
+    { state: "series", go: seriesGo(LIVE_SERIES_ID), param: true },
     { state: "f21", go: seriesGo("w3-sat-1"), picture: "1440-21.png" },
-    { state: "live", go: seriesGo(LIVE_SERIES_ID), param: true },
+    { state: "live", go: seriesGo(LIVE_SERIES_ID) },
     { state: "next", go: seriesGo("w4-wed-1") },
   ]),
   ...page("compare", [
@@ -130,15 +132,15 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "teams", go: { to: PATHS.hub }, param: true },
   ]),
   ...page("player-card", [
-    { state: "card", go: faker },
+    { state: "card", go: faker, query: FROM_PICK_TEAM },
     { state: "week", go: faker, param: true },
-    { state: "fixtures", go: faker, param: true },
-    { state: "champs", go: faker, param: true },
+    { state: "fixtures", go: faker, param: true, query: FROM_PICK_TEAM },
+    { state: "champs", go: faker, param: true, query: FROM_PICK_TEAM },
   ]),
   ...page("coach-card", [
-    { state: "coach", go: kkoma },
-    { state: "week", go: kkoma, query: "from=points" },
-    { state: "roster", go: kkoma, param: true },
+    { state: "coach", go: kkoma, query: FROM_PICK_TEAM },
+    { state: "week", go: kkoma, query: `${CARD_FROM_SEARCH}=points` },
+    { state: "roster", go: kkoma, param: true, query: FROM_PICK_TEAM },
   ]),
   ...page("profile", [
     { state: "points", go: minji },

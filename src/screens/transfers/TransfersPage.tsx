@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { Deadline, PageFrame, PageHead, Placeholder, SponsorNote, useAnnounce, ViewToggle } from "../../parts";
+import { Deadline, PageFrame, PageHead, SideSponsor, useAnnounce, ViewToggle } from "../../parts";
+import { PATHS } from "../../paths";
 import { RIFT_VIEW, type SquadSlot } from "../../rift";
-import type { CardFacts } from "./types";
+import type { CardFacts } from "./card";
 import { ConfirmSheet } from "./ConfirmSheet";
 import { Confirmed } from "./Confirmed";
 import { byRole, lineupIds, type SlotHolder } from "./lineup";
 import {
   add,
-  ALL,
   bankNow,
   EMPTY_PLAN,
   freeLeft,
@@ -15,6 +15,7 @@ import {
   hitOf,
   inSlot,
   moves,
+  NO_FILTERS,
   outOf,
   pendingHit,
   remove,
@@ -27,11 +28,12 @@ import {
   type Fixture,
   type ListFilters,
   type ListPlayer,
+  type Note,
   type Plan,
   type SquadPlayer,
   type Step,
   type TransferRules,
-} from "./rules";
+} from "./plan";
 import { PlayerList } from "./PlayerList";
 import { RiftSquad } from "./RiftSquad";
 import { SquadList } from "./SquadList";
@@ -56,7 +58,7 @@ export interface TransfersPageProps {
   squad: SquadPlayer[];
   players: ListPlayer[];
   rules: TransferRules;
-  /** This week's confirms, newest first. */
+  /** This week's confirms, in any order: Confirmed lists them newest first. */
   confirms: Confirm[];
   /** Each team's opponents this week. */
   fixtures: Record<string, Fixture[]>;
@@ -65,11 +67,15 @@ export interface TransfersPageProps {
   /** Each person's card figures, by id. */
   cards: Record<string, CardFacts>;
   initialPlan?: Plan;
+  /** A player not in the nine, picked as a card's Buy opens Transfers: his card shows and the list is on his role. */
+  picked?: string;
   /** The manager's last choice; Rift view on his first visit (spec/12). */
   view?: View;
   onViewChange?: (view: View) => void;
   /** Opens on the confirm sheet. */
   reviewing?: boolean;
+  /** Just after a deadline, while next week loads and prices move: no confirm (spec/03, After a deadline). */
+  loading?: boolean;
   /** Each transfer by id, and the nine after them, arranged by role. */
   onConfirm?: (transfers: { out: string; in: string }[], lineup: Record<SquadSlot, string>) => void;
   onUndo?: (confirmId: string) => void;
@@ -93,9 +99,10 @@ export function TransfersPage(props: TransfersPageProps) {
   const [plan, setPlan] = useState<Plan>(props.initialPlan ?? EMPTY_PLAN);
   const [view, setView] = useState<View>(props.view ?? RIFT_VIEW);
   const [reviewing, setReviewing] = useState(props.reviewing ?? false);
-  const [note, setNote] = useState<string | null>(null);
-  const [shown, setShown] = useState<string | null>(() => firstShown(squad, plan));
-  const [filters, setFilters] = useState<ListFilters>({ role: roleFilterFor(squad, plan), search: "", team: ALL, sort: "points" });
+  const [note, setNote] = useState<Note | null>(null);
+  const picked = props.players.find((p) => p.id === props.picked);
+  const [shown, setShown] = useState<string | null>(() => picked?.id ?? firstShown(squad, plan));
+  const [filters, setFilters] = useState<ListFilters>({ ...NO_FILTERS, role: picked?.role ?? roleFilterFor(squad, plan) });
 
   const made = transfersMade(squad, plan);
   const hit = pendingHit(rules, made);
@@ -122,17 +129,17 @@ export function TransfersPage(props: TransfersPageProps) {
   const sell = (slot: SquadSlot) => {
     const step = remove(squad, plan, slot);
     take(step, (inSlot(squad, plan, slot) ?? outOf(squad, slot)).id);
-    setNote(step.toast);
+    setNote(step);
   };
   const putBack = (slot: SquadSlot) => {
     const step = restore(squad, plan, slot);
     take(step, outOf(squad, slot).id);
-    setNote(step.toast);
+    setNote(step);
   };
   const buy = (p: ListPlayer) => {
     const step = add(squad, plan, p, rules);
     take(step, p.id);
-    setNote(step.toast);
+    setNote(step);
   };
   /** An empty slot's `+`: the list fills it, on its sold player's role. */
   const fill = (slot: SquadSlot) => {
@@ -155,16 +162,16 @@ export function TransfersPage(props: TransfersPageProps) {
   const side = (
     <>
       <PlayerList {...props} plan={plan} filters={filters} note={note} shown={shown} onFilters={setFilters} onShow={(p) => setShown(p.id)} onBuy={buy} />
-      <Placeholder word={WORDS.sponsor} height="sponsorH" />
-      <SponsorNote />
+      <SideSponsor />
     </>
   );
 
   return (
-    <PageFrame screen="transfers" active="transfers" account={props.account} side={side} wideSide>
+    <PageFrame screen="transfers" active="transfers" account={props.account} side={side} wideSide sponsorNoted>
       <PageHead
         title={WORDS.title}
         hangul={WORDS.hangul}
+        link={{ label: WORDS.priceChanges, go: { to: PATHS.priceChanges } }}
         line={
           <>
             <span className="transfers__week quiet">
@@ -199,7 +206,7 @@ export function TransfersPage(props: TransfersPageProps) {
             hit={hit}
             bank={bank}
             draft={all.map((m, i) => ({ ...m, hit: hitOf(rules, i) }))}
-            block={reviewBlock(squad, plan, rules)}
+            block={props.loading ? WORDS.loading : reviewBlock(squad, plan, rules)}
             onReset={reset}
             onReview={() => setReviewing(true)}
           />

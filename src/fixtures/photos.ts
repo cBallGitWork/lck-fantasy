@@ -3,7 +3,7 @@
 // by Flol (spec/13). None are saved until the 2027 media days are shot, so every card shows its
 // team's crest.
 
-import { SEASON_DATA as season, SEASON_FILE } from "../region";
+import { SEASON_DATA as season, SEASON_FILE } from "../../shared/region";
 
 /** Every saved portrait's URL, by `<year>/split-<n>/<handle>`. */
 const PHOTOS: Record<string, string> = Object.fromEntries(

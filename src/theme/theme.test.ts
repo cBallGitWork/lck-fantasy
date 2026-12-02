@@ -58,7 +58,7 @@ test("the colour check catches hex, functions and names, but not an issue number
 // viewBox's own units (`strokeWidth="44"`) is drawing, not a size, and is allowed.
 const SIZE_LITERAL = /\b\d+(?:\.\d+)?px\b|line-height:\s*[\d.]+\s*[;}]|\/\s*[\d.]+\s+var\(--font/;
 
-/** A media query can't read a token, so the phone's width is written in each one, always `measure.phone`. */
+/** A media query can't read a token, so its width is written in each one, always `measure.phone` or `measure.narrow`. */
 const MEDIA_WIDTH = /@media \(max-width: (\d+)px\)/g;
 
 test("nothing outside src/theme/ holds a size", () => {
@@ -69,10 +69,10 @@ test("nothing outside src/theme/ holds a size", () => {
   expect("a { line-height: var(--lh-mid); }").not.toMatch(SIZE_LITERAL);
 });
 
-test("every media query is the phone's, at the theme's one width", () => {
+test("every media query is the phone's or the narrow window's, at the theme's widths", () => {
   const widths = SOURCES.flatMap((path) => [...code(path).matchAll(MEDIA_WIDTH)].map((m) => Number(m[1])));
   expect(widths.length).toBeGreaterThan(0);
-  expect(new Set(widths)).toEqual(new Set([measure.phone]));
+  expect(new Set(widths)).toEqual(new Set([measure.phone, measure.narrow]));
 });
 
 test("every var(--name) the app uses is a token", () => {
@@ -105,6 +105,53 @@ test("a hover underline has one look, .hover-line: 1px, 4px below, and no page d
 test("a key that can't be pressed has one look, .key-off: mid on fill, no edge, and no part draws its own", () => {
   expect(rule(".key-off:disabled")).toMatch(/color: var\(--mid\);\s*background: var\(--fill\);\s*border-color: var\(--fill\);/);
   expect(offenders(/:disabled\s*[,{]/)).toEqual([]);
+});
+
+test("focus always shows: the 2px signal ring on every control, and no input hides it but Field's, whose box shows its focus (plate.md, Accessibility; UI-055)", () => {
+  expect(rule(":focus-visible")).toContain("outline: var(--m-rule-heavy) solid var(--signal)");
+  expect(offenders(/outline:\s*(?:none|0)\b/)).toEqual([join("parts", "controls", "Field.css")]);
+});
+
+test("a target drawn under 24px is hit at 24 or more: .hit-target grows its area around its middle (plate.md, Accessibility; UI-057)", () => {
+  expect(rule(".hit-target::after")).toMatch(/min-width: var\(--m-target\);\s*min-height: var\(--m-target\);/);
+  expect(themeVars()).toContainEqual(["--m-target", "24px"]);
+  // Stats' sort heads, a Transfers tile's ×, Series' VOD (a LinkGo), Points' `v HLE ›` and Home's `More ▾`.
+  for (const [file, pattern] of [
+    ["screens/stats/StatsPage.tsx", /className="stats__sort key-bare hit-target"/],
+    ["screens/transfers/RiftSquad.tsx", /className="transfers__x hit-target"/],
+    ["parts/controls/LinkGo.tsx", /className="link-go hover-line hit-target"/],
+    ["screens/points/PointsCard.tsx", /className="points__card-go hover-line hit-target"/],
+    ["screens/home/Live.tsx", /className="home__picker-more key-bare quiet hit-target"/],
+  ] as const) {
+    expect(code(join(SRC, file)), file).toMatch(pattern);
+  }
+});
+
+test("the links and tabs drawn under 24px on the desk are hit at 24 (plate.md, Accessibility; UI-057)", () => {
+  // Fixtures (Home, Points, Pick Team), Star and Flop, Transfers' role tabs and names, the names on Stats,
+  // Series, Following and Price changes, and Help's pager.
+  for (const [file, pattern] of [
+    ["parts/display/SeriesList.tsx", /className="series-list__go hover-line hit-target"/],
+    ["screens/home/side.tsx", /className="hover-line hit-target"/],
+    ["screens/transfers/PlayerList.tsx", /cx\("transfers__tab hit-target"/],
+    ["screens/transfers/PlayerList.tsx", /className="key-bare hit-target" aria-pressed/],
+    ["screens/stats/StatsPage.tsx", /className="stats__name hover-line hit-target"/],
+    ["screens/series/Board.tsx", /<GoLink go=\{cardGo\(person.id, coach\)\} className="hit-target">/],
+    ["screens/price-changes/PriceChangesPage.tsx", /className="price-changes__name hover-line hit-target"/],
+    ["screens/help/HelpPage.tsx", /className="help__pager-link hit-target"/],
+    ["screens/help/HelpPage.tsx", /className="help__pager-link help__pager-link--next hit-target"/],
+  ] as const) {
+    expect(code(join(SRC, file)), file).toMatch(pattern);
+  }
+  const following = code(join(SRC, "screens/following/FollowingView.tsx"));
+  expect(following.match(/className="following__name hover-line hit-target"/g)).toHaveLength(2);
+  const stats = code(join(SRC, "screens/stats/stats.css"));
+  // A Stats name's hit area is clipped by no box round it but sideways, for its ellipsis.
+  expect(stats).toMatch(/\.stats__lead \{[^}]*overflow-x: clip;/);
+  expect(stats).toMatch(/\.stats__name \{[^}]*overflow-x: clip;/);
+  // Stats' filters: the select fills its box's height, so all of it opens the list.
+  expect(stats).toMatch(/\.stats__select \{[^}]*padding: 0 var\(--s-3\);/);
+  expect(stats).toMatch(/\.stats__select-input \{[^}]*padding-block: var\(--s-2\);/);
 });
 
 const PAIRS = [

@@ -1,9 +1,8 @@
 import { Fragment } from "react";
-import { cx, Empty, formatWon, Menu, Panel, pct, TeamCode } from "../../parts";
+import { Cake, cx, Empty, firstClick, formatWon, Menu, Panel, pct, TeamCode, WarnMark } from "../../parts";
 import { PERSON_ROLES, ROLE_NAME } from "../../rift";
-import { ALL, listRows, outOf, weekAgainst, type Fixture, type ListFilters, type ListPlayer, type Plan, type RoleFilter, type SortKey, type SquadPlayer } from "./rules";
+import { ALL, listRows, outOf, weekAgainst, type Fixture, type ListFilters, type ListPlayer, type Note, type Plan, type RoleFilter, type SortKey, type SquadPlayer } from "./plan";
 import { keyFor, replacing, SORT_WORDS, sortLabel, teamLabel, WORDS } from "./words";
-import { firstClick } from "./firstClick";
 import "./PlayerList.css";
 
 /** All roles, the five roles, then Coach, so coaches can be browsed without selling yours first (Craig, 18 Nov 2026). */
@@ -34,8 +33,8 @@ export function PlayerList({
   teams: string[];
   plan: Plan;
   filters: ListFilters;
-  /** What the last `+` did: `Kingen added`, or why a buy was refused. */
-  note: string | null;
+  /** What the last step did: `Kingen added`, or why a buy was refused, with the warning triangle. */
+  note: Note | null;
   /** Whose card shows. */
   shown: string | null;
   onFilters: (filters: ListFilters) => void;
@@ -48,14 +47,15 @@ export function PlayerList({
   return (
     <Panel title={out ? replacing(out.name) : WORDS.players} band className="transfers__players">
       <p className="transfers__note" role="status">
-        {note}
+        {note?.refused && <WarnMark />}
+        {note?.toast}
       </p>
       <div className="transfers__tabs">
         {ROLE_TABS.map((tab) => (
           <button
             key={tab.value}
             type="button"
-            className={cx("transfers__tab", filters.role === tab.value && "transfers__tab--on")}
+            className={cx("transfers__tab hit-target", filters.role === tab.value && "transfers__tab--on")}
             aria-pressed={filters.role === tab.value}
             onClick={() => onFilters({ ...filters, role: tab.value })}
           >
@@ -86,7 +86,7 @@ export function PlayerList({
       {groups.length === 0 ? (
         <Empty title={WORDS.noPlayers} />
       ) : (
-        <table className="transfers__list transfers__table">
+        <table className="panel__rows transfers__list transfers__table">
           {groups.map(({ role, rows }, i) => (
             <Fragment key={role}>
               <thead>
@@ -109,8 +109,9 @@ export function PlayerList({
                 {rows.map((p) => (
                   <tr key={p.id} className={cx(shown === p.id && "transfers__row--shown")}>
                     <td className="transfers__who">
-                      <button type="button" className="key-bare" aria-pressed={shown === p.id} onClick={() => onShow(p)}>
+                      <button type="button" className="key-bare hit-target" aria-pressed={shown === p.id} onClick={() => onShow(p)}>
                         <b>{p.name}</b>
+                        <Cake name={p.name} />
                       </button>
                       <span className="transfers__team quiet">
                         <TeamCode team={p.team} wide />

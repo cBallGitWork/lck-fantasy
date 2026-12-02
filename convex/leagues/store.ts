@@ -1,11 +1,14 @@
 // Leagues stored (spec/08): the three every manager joins, and private leagues made, joined, renamed,
-// left and deleted. Internal until Convex Auth is wired: the signed-in manager's entry is passed in.
-// The cap and size, the gameweeks and the deadlines are read from the entry's season, never sent.
-import { ConvexError, v } from "convex/values";
+// left and deleted. Each acts only for an entry the signed-in account holds (SQ-809). The cap and
+// size, the gameweeks and the deadlines are read from the entry's season, never sent.
+import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
+import { refuse } from "../refusal";
+import { signedInAccount } from "../signIn/store";
 import { gameweeksOf } from "../squads/storedWeek";
+import { teamCodesOf } from "../world/teams";
 import {
   autoLeagues,
   canChangeFavouriteTeam,
@@ -19,23 +22,28 @@ import {
   type PrivateLeagueAction,
 } from "./membership";
 
-/** Why a league action was refused, for the page to say. */
+/** Why a league action was refused, for the page to say: first, nobody signed in or another account's entry. */
 export type LeagueRefusal =
+  | { rule: "signedOut" | "notYours" }
   | ReturnType<typeof joinProblems>[number]
   | { rule: "noName" }
   | { rule: "startGameweek"; choices: number[] }
   | { rule: "noCode"; code: string }
   | { rule: "notMaker" | "makerLeaves" | "notMember" | "removed" }
   | { rule: "favouriteTeamFixed" | "countryFixed" | "noCountry" }
+  | { rule: "unknownTeam"; teamId: string }
   | { rule: "otherSeason" };
 
-const refuse = (refusal: LeagueRefusal) => new ConvexError(refusal);
+const refuseLeague = refuse<LeagueRefusal>;
 
 /** A new entry joins its season's Overall, its country's league and its favourite team's (spec/08;
  *  spec/16, Leagues in the LEC). */
 export const enterAutoLeagues = internalMutation({
   args: { entry: v.id("entries") },
-  handler: (ctx, { entry }) => joinAutoLeagues(ctx, entry),
+  handler: async (ctx, { entry }) => {
+    await ownEntry(ctx, entry);
+    await joinAutoLeagues(ctx, entry);
+  },
 });
 
 /** `enterAutoLeagues` inside another mutation: sign-up's (convex/signIn). */
@@ -47,12 +55,14 @@ export async function joinAutoLeagues(ctx: MutationCtx, entry: Id<"entries">) {
 }
 
 /** The favourite team, and with it the team league, until the deadline of the entry's first
- *  gameweek (spec/08). */
+ *  gameweek (spec/08). It is one of the entry's own competition's teams, as at sign-up, so an LCK
+ *  entry never backs an LEC team (spec/08-leagues.md:13; spec/16). */
 export const changeFavouriteTeam = internalMutation({
   args: { entry: v.id("entries"), team: v.id("teams") },
   handler: async (ctx, { entry, team }) => {
-    const { row } = await entryAndManager(ctx, entry);
-    if (!canChangeFavouriteTeam(await firstDeadlineOf(ctx, row), await now(ctx))) throw refuse({ rule: "favouriteTeamFixed" });
+    const { row } = await ownEntry(ctx, entry);
+    if (!canChangeFavouriteTeam(await firstDeadlineOf(ctx, row), await now(ctx))) throw refuseLeague({ rule: "favouriteTeamFixed" });
+    if (!(await teamCodesOf(ctx, await competitionNameOf(ctx, row.season))).has(team)) throw refuseLeague({ rule: "unknownTeam", teamId: team });
     // Every entry joins its team's league at sign-up, so one that isn't in it is a broken row, said so.
     const old = await membership(ctx, await autoLeague(ctx, row.season, { kind: "team", teamId: row.favouriteTeam }), entry);
     if (old === null) throw new Error(`Entry ${entry} isn't in its favourite team's league.`);
@@ -68,12 +78,12 @@ export const changeFavouriteTeam = internalMutation({
 export const changeCountry = internalMutation({
   args: { entry: v.id("entries"), country: v.string() },
   handler: async (ctx, { entry, country }) => {
+    const { manager } = await ownEntry(ctx, entry);
     const trimmed = country.trim();
-    if (trimmed === "") throw refuse({ rule: "noCountry" });
-    const { manager } = await entryAndManager(ctx, entry);
+    if (trimmed === "") throw refuseLeague({ rule: "noCountry" });
     const entries = await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).collect();
     const deadlines = await Promise.all(entries.map((row) => firstDeadlineOf(ctx, row)));
-    if (!canChangeFavouriteTeam(Math.min(...deadlines), await now(ctx))) throw refuse({ rule: "countryFixed" });
+    if (!canChangeFavouriteTeam(Math.min(...deadlines), await now(ctx))) throw refuseLeague({ rule: "countryFixed" });
     for (const row of entries) {
       // Every entry joins its country's league at sign-up, so one that isn't in it is a broken row, said so.
       const old = await membership(ctx, await autoLeague(ctx, row.season, { kind: "country", country: manager.country }), row._id);
@@ -90,12 +100,12 @@ export const changeCountry = internalMutation({
 export const createPrivateLeague = internalMutation({
   args: { entry: v.id("entries"), name: v.string(), startGameweek: v.number() },
   handler: async (ctx, { entry, name, startGameweek }) => {
+    const { season } = (await ownEntry(ctx, entry)).row;
     const trimmed = name.trim();
-    if (trimmed === "") throw refuse({ rule: "noName" });
-    const { season } = (await entryAndManager(ctx, entry)).row;
+    if (trimmed === "") throw refuseLeague({ rule: "noName" });
     const gameweeks = await gameweeksOf(ctx, season);
     const choices = startGameweekChoices(currentGameweek(gameweeks, await now(ctx)), Math.max(...gameweeks.map((gameweek) => gameweek.number)));
-    if (!choices.includes(startGameweek)) throw refuse({ rule: "startGameweek", choices });
+    if (!choices.includes(startGameweek)) throw refuseLeague({ rule: "startGameweek", choices });
     await checkJoin(ctx, entry, 0);
     let code: string;
     do code = joinCode(trimmed, Math.random);
@@ -112,11 +122,12 @@ export const createPrivateLeague = internalMutation({
 export const joinPrivateLeague = internalMutation({
   args: { entry: v.id("entries"), code: v.string() },
   handler: async (ctx, { entry, code }) => {
+    const { row } = await ownEntry(ctx, entry);
     const league = await leagueByCode(ctx, normalCode(code));
-    if (league === null) throw refuse({ rule: "noCode", code });
-    if (league.season !== (await entryAndManager(ctx, entry)).row.season) throw refuse({ rule: "otherSeason" });
+    if (league === null) throw refuseLeague({ rule: "noCode", code });
+    if (league.season !== row.season) throw refuseLeague({ rule: "otherSeason" });
     if ((await membership(ctx, league._id, entry)) === null) {
-      if ((await removal(ctx, league._id, entry)) !== null) throw refuse({ rule: "removed" });
+      if ((await removal(ctx, league._id, entry)) !== null) throw refuseLeague({ rule: "removed" });
       await checkJoin(ctx, entry, (await members(ctx, league._id)).length);
       await join(ctx, league._id, entry);
     }
@@ -129,7 +140,7 @@ export const renamePrivateLeague = internalMutation({
   handler: async (ctx, { entry, league, name }) => {
     await allowed(ctx, "rename", entry, league);
     const trimmed = name.trim();
-    if (trimmed === "") throw refuse({ rule: "noName" });
+    if (trimmed === "") throw refuseLeague({ rule: "noName" });
     await ctx.db.patch(league, { name: trimmed });
   },
 });
@@ -139,7 +150,7 @@ export const removeFromPrivateLeague = internalMutation({
   args: { entry: v.id("entries"), league: v.id("leagues"), member: v.id("entries") },
   handler: async (ctx, { entry, league, member }) => {
     await allowed(ctx, "remove", entry, league);
-    if (member === entry) throw refuse({ rule: "makerLeaves" });
+    if (member === entry) throw refuseLeague({ rule: "makerLeaves" });
     await leave(ctx, league, member);
     await ctx.db.insert("leagueRemovals", { league, entry: member });
   },
@@ -171,6 +182,7 @@ export const leavePrivateLeague = internalMutation({
 export const leaguesOf = internalQuery({
   args: { entry: v.id("entries") },
   handler: async (ctx, { entry }) => {
+    await ownEntry(ctx, entry);
     const rows = await ctx.db.query("leagueEntries").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
     const leagues = await Promise.all(
       rows.map(async (row) => ({ ...(await leagueOf(ctx, row)), size: (await members(ctx, row.league)).length })),
@@ -180,12 +192,30 @@ export const leaguesOf = internalQuery({
   },
 });
 
+/** A season's competition's name, which its teams are held under (convex/world/teams.ts). */
+async function competitionNameOf(ctx: QueryCtx, seasonId: Id<"seasons">): Promise<string> {
+  const season = await ctx.db.get(seasonId);
+  if (season === null) throw new Error(`No season ${seasonId}.`);
+  const competition = await ctx.db.get(season.competition);
+  if (competition === null) throw new Error(`No competition ${season.competition} for season ${seasonId}.`);
+  return competition.name;
+}
+
 async function entryAndManager(ctx: QueryCtx, entry: Id<"entries">): Promise<{ row: Doc<"entries">; manager: Doc<"managers"> }> {
   const row = await ctx.db.get(entry);
   if (row === null) throw new Error(`No entry ${entry}.`);
   const manager = await ctx.db.get(row.manager);
   if (manager === null) throw new Error(`No manager for entry ${entry}.`);
   return { row, manager };
+}
+
+/** The entry and its manager; refused when nobody is signed in or the entry is another account's (SQ-809). */
+async function ownEntry(ctx: QueryCtx, entry: Id<"entries">) {
+  const account = await signedInAccount(ctx);
+  if (account === null) throw refuseLeague({ rule: "signedOut" });
+  const found = await entryAndManager(ctx, entry);
+  if (found.manager.account !== account) throw refuseLeague({ rule: "notYours" });
+  return found;
 }
 
 /** The deadline of an entry's first gameweek, in ms since the epoch. */
@@ -240,7 +270,7 @@ async function join(ctx: MutationCtx, league: Id<"leagues">, entry: Id<"entries"
 
 async function leave(ctx: MutationCtx, league: Id<"leagues">, entry: Id<"entries">) {
   const row = await membership(ctx, league, entry);
-  if (row === null) throw refuse({ rule: "notMember" });
+  if (row === null) throw refuseLeague({ rule: "notMember" });
   await ctx.db.delete(row._id);
 }
 
@@ -252,14 +282,16 @@ async function checkJoin(ctx: QueryCtx, entry: Id<"entries">, size: number) {
   const rows = await ctx.db.query("leagueEntries").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
   const kinds = await Promise.all(rows.map(async (row) => (await leagueOf(ctx, row)).kind));
   const [problem] = joinProblems(kinds.filter((kind) => kind === "private").length, size, season.settings);
-  if (problem !== undefined) throw refuse(problem);
+  if (problem !== undefined) throw refuseLeague(problem);
 }
 
-/** Refused unless the league is private, the entry is in it, and the rule lets it act (spec/08). */
+/** Refused unless the entry is the signed-in account's, the league is private, the entry is in it,
+ *  and the rule lets it act (spec/08). */
 async function allowed(ctx: QueryCtx, action: PrivateLeagueAction, entry: Id<"entries">, leagueId: Id<"leagues">) {
+  await ownEntry(ctx, entry);
   const league = await ctx.db.get(leagueId);
   if (league === null || league.kind !== "private" || (await membership(ctx, leagueId, entry)) === null) {
-    throw refuse({ rule: "notMember" });
+    throw refuseLeague({ rule: "notMember" });
   }
-  if (!mayAct(action, entry, league.maker)) throw refuse({ rule: action === "leave" ? "makerLeaves" : "notMaker" });
+  if (!mayAct(action, entry, league.maker)) throw refuseLeague({ rule: action === "leave" ? "makerLeaves" : "notMaker" });
 }

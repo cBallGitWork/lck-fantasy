@@ -12,6 +12,13 @@
   top: var(--s-4);
   align-self: start;
 }
+/* A window narrower than the top bar, as 200% zoom on a desk: one column where the page asks (Pick Team). */
+@media (max-width: 1000px) {
+  .page-frame--stack-narrow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-5);
+  }
+}
 /* The phone (up to 600px, approved/pick-team/): 16 each side; one column, nothing stuck. */
 @media (max-width: 600px) {
   .page-frame {
@@ -48,6 +55,17 @@
 }
 .page-frame__foot-link[aria-current="page"] {
   color: var(--text);
+}
+/* The phone: each foot link 44 each way (plate.md, Accessibility). */
+@media (max-width: 600px) {
+  .page-frame__foot-links {
+    gap: var(--s-3);
+  }
+  .page-frame__foot-link {
+    justify-content: center;
+    min-width: var(--m-target-phone);
+    min-height: var(--m-target-phone);
+  }
 }
 /* `Skip to content`: unseen until focused, then over the top bar's left. */
 .page-frame__skip {

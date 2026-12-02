@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CLOSE, Crest, cx, gameNo, ArrowLink } from "../parts";
+import { Cake, CLOSE, Crest, cx, gameNo, LinkGo } from "../parts";
 import type { Go } from "../paths";
 import { Shirt } from "./Shirt";
 import { WORDS } from "./words";
@@ -29,6 +29,7 @@ export function PlayerPanel({
         {team ? <Crest team={team} size="crestCard" /> : <Shirt small />}
         <div>
           <b className="player-panel__name">{name}</b>
+          <Cake name={name} />
           <span className="player-panel__meta">{meta}</span>
         </div>
         <button type="button" className="player-panel__close key-bare" aria-label={CLOSE} onClick={onClose}>
@@ -83,7 +84,7 @@ export function PanelSumLabel({ children }: { children: ReactNode }) {
 export function PanelFoot({ go }: { go: Go }) {
   return (
     <div className="player-panel__foot">
-      <ArrowLink go={go}>{WORDS.fullStats}</ArrowLink>
+      <LinkGo go={go}>{WORDS.fullStats}</LinkGo>
     </div>
   );
 }

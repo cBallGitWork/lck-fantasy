@@ -1,7 +1,7 @@
-import { count, cx, Flag, NONE, OutlinedKey, RankMove, RowPlayer, Table, Tag, TierTag, type Column } from "../../parts";
+import { count, cx, Flag, Hint, HINTS, NONE, OutlinedKey, RankMove, RowPlayer, Table, Tag, TierTag, type Column, weekName } from "../../parts";
 import { profileGo } from "../../paths";
 import type { StandingRow, Standings as StandingsData } from "./types";
-import { chaseText, removeLabel, weekHead, WORDS } from "./words";
+import { chaseText, removeLabel, WORDS } from "./words";
 
 /** Ranks drawn as the podium's squares: gold, silver and bronze (plate.md, Colour). */
 const PODIUM = 3;
@@ -41,7 +41,7 @@ export function Standings({
           figure: true,
           cell: (r) =>
             !r.mine && (
-              <OutlinedKey small label={removeLabel(r.teamName)} onClick={() => removing.onPick(r)}>
+              <OutlinedKey small label={removeLabel(r.team)} onClick={() => removing.onPick(r)}>
                 {WORDS.remove}
               </OutlinedKey>
             ),
@@ -56,7 +56,7 @@ export function Standings({
       selected={(r) => r.mine}
       rowClass={(r) => (r.managerId === removing?.picked ? "leagues__picked" : undefined)}
       subAbove={(r) => (runStarts.has(r) ? "gap" : undefined)}
-      open={removing ? undefined : { name: (r) => r.teamName, go: (r) => profileGo(r.managerId) }}
+      open={removing ? undefined : { name: (r) => r.team, go: (r) => profileGo(r.managerId) }}
     />
   );
 }
@@ -65,12 +65,20 @@ function columns(week: number, deadlinePassed: boolean, tiered: boolean, splitCo
   return [
     { key: "rank", head: WORDS.rank, width: "colRank", cell: Rank },
     { key: "move", head: "", width: "colFigure", cell: (r) => <RankMove move={r.move} /> },
-    ...(tiered ? [{ key: "tier", head: WORDS.tier, width: "colTier", cell: (r) => (r.tier ? <TierTag tier={r.tier} /> : NONE) } satisfies Column<StandingRow>] : []),
-    { key: "name", head: WORDS.teamManager, fullText: (r) => `${r.teamName} · ${r.manager}`, cell: Name },
+    ...(tiered ? [{ key: "tier", head: WORDS.tier, width: "colTier", cell: (r) =>
+            r.tier ? (
+              <Hint line={HINTS.tier}>
+                <TierTag tier={r.tier} />
+              </Hint>
+            ) : (
+              NONE
+            ),
+        } satisfies Column<StandingRow>] : []),
+    { key: "name", head: WORDS.teamManager, fullText: (r) => `${r.team} · ${r.manager}`, cell: Name },
     ...(deadlinePassed
       ? [
           { key: "captain", head: WORDS.captain, width: "colCaptain", cell: (r) => <RowPlayer team={r.captain.team} name={r.captain.name} /> } satisfies Column<StandingRow>,
-          { key: "week", head: weekHead(week), figure: true, width: "colScore", cell: (r) => r.week } satisfies Column<StandingRow>,
+          { key: "week", head: weekName(week), figure: true, width: "colScore", cell: (r) => r.week } satisfies Column<StandingRow>,
         ]
       : []),
     ...(splitColumn
@@ -90,7 +98,7 @@ function Name(row: StandingRow) {
   return (
     <span className="leagues__name">
       <Flag country={row.country} className="leagues__flag" />
-      {row.teamName}
+      {row.team}
       <small>{row.manager}</small>
       {row.chase && (
         <span className="leagues__chase">

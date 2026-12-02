@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { STATS_PLAYERS } from "../../fixtures/week3";
-import { RIOT_NOTICE } from "../../parts";
 import { PATHS, SCREEN_NAME } from "../../paths";
 import { expectInOrder, html, htmlAt, text } from "../../testing/render";
 import { weekNav, weekOf } from ".";
@@ -21,7 +20,7 @@ describe("Week 4 prices", () => {
 
   test("lists each move: team, name and role, was, now, owned", () => {
     const rises = out.slice(out.indexOf("Rises"), out.indexOf("Falls"));
-    const falls = out.slice(out.indexOf("Falls"), out.indexOf(`${SCREEN_NAME.help}${SCREEN_NAME.privacy}${SCREEN_NAME.terms}${RIOT_NOTICE}`));
+    const falls = out.slice(out.indexOf("Falls"), out.indexOf(`${SCREEN_NAME.help}${SCREEN_NAME.privacy}${SCREEN_NAME.terms}`));
     expect(rises).toContain("PlayerWasNowOwnedT1 FakerMid₩18.0m₩18.5m46%GEN ChovyMid₩17.0m₩17.5m41%");
     expect(rises.endsWith("KRX HypeBot₩5.0m₩5.5m1%")).toBe(true);
     expect(falls).toContain("PlayerWasNowOwnedHLE GumayusiBot₩16.0m₩15.5m26%");
@@ -35,9 +34,17 @@ describe("Week 4 prices", () => {
     expect(html(<PriceChangesPage week={WEEK4_PRICES} />)).toMatch(/<i class="team-bar"[^>]*><\/i>T1 <a[^>]*>Faker<\/a>/);
   });
 
-  test("marks no row with an arrow (the list says rise or fall), and your own players with the dot", () => {
+  test("marks a risen row ▲ and a fallen row ▼ between Was and Now, said up or down (plate.md, never colour alone)", () => {
+    const rise = '<span class="rise" role="img" aria-label="up"></span>';
+    const fall = '<span class="fall" role="img" aria-label="down"></span>';
     const page = html(<PriceChangesPage week={WEEK4_PRICES} />);
-    expect(page).not.toMatch(/class="(rise|fall)"/);
+    expect(page.split(rise)).toHaveLength(WEEK4_PRICES.rises.length + 1);
+    expect(page.split(fall)).toHaveLength(WEEK4_PRICES.falls.length + 1);
+    expect(page).toMatch(new RegExp(`₩18\\.0m</span></td><td[^>]*>${rise}</td><td[^>]*><b>₩18\\.5m`));
+  });
+
+  test("marks your own players with the dot", () => {
+    const page = html(<PriceChangesPage week={WEEK4_PRICES} />);
     expect(page.match(/me-dot/g)).toHaveLength(2);
     expect(WEEK4_PRICES.rises.filter((row) => row.mine).map((row) => row.name)).toEqual(["Faker", "Siwoo"]);
   });

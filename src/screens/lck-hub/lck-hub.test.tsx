@@ -1,58 +1,51 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { SAMPLE_MANAGER } from "../../fixtures/week3";
-import { expectInOrder, html, text } from "../../testing/render";
+import { MANAGER } from "../../fixtures/week3";
+import { PATHS } from "../../paths";
+import { expectInOrder, html, htmlAt, text } from "../../testing/render";
 import { LCK_HUB } from "./fixtures";
-import { nextHub, startHub, type HubAction } from "./rules";
-import { LckHubPage } from "./LckHubPage";
+import { hubFromSearch, hubSearch, nextHub, startHub, type HubAction } from "./hubState";
+import { LckHub } from "./LckHub";
 import { winPct } from "./StandingsTab";
 import type { HubTab, LckHubData } from "./types";
 
-const page = (tab: HubTab, data: LckHubData = LCK_HUB) => <LckHubPage data={data} account={SAMPLE_MANAGER.teamName} tab={tab} />;
+const page = (tab: HubTab, data: LckHubData = LCK_HUB) => <LckHub data={data} account={MANAGER.team} tab={tab} />;
 
-const HEAD = ["Split 1 2027", "스플릿 1", "Deadline", "Wed 7:45am", "9h 45m"];
+const HEAD = ["Split 1 2027", "스플릿 1", "Deadline", "Wed 7:45am", "3d 19h 35m"];
 const TABS = ["Fixtures", "Results", "Standings", "Teams"];
 const STAGES = ["Groups", "Play-In", "Playoffs"];
 const NEWS = [
   "News",
   "Sheep Esports",
-  "T1 win five in a row after their opening loss to GEN",
-  "Mon 18 Jan ↗",
-  'Kiin: "We know where we lost the GEN series"',
-  "BNK FEARX bench their jungler for Week 4",
-  "Sun 17 Jan ↗",
-  "DK's Siwoo leads every top laner in solo kills",
-  "Week 4 preview: T1 v GEN on Saturday",
+  "T1 win four in a row after their opening loss to GEN",
   "Fri 15 Jan ↗",
+  'Kiin: "Canyon makes the top side easy"',
+  "BNK FEARX bench their jungler for Sunday",
+  "Thu 14 Jan ↗",
+  "DK's Siwoo leads every top laner in solo kills",
+  "Week 3 preview: T1 v DK on Saturday",
+  "Tue 12 Jan ↗",
   "More on Sheep Esports ↗",
 ];
 
 describe("each state renders from the fixture, in the picture's order", () => {
-  test("Fixtures: Week 4 by day, each series with your time alone and both records", () => {
+  test("Fixtures: Week 3's series still to finish by day, each with your time alone and both records", () => {
     const out = text(page("Fixtures"));
     expect(out).not.toContain("KST");
     expectInOrder(out, [
       ...HEAD,
       ...TABS,
       ...STAGES,
-      "‹Week 4›",
-      "20–24 Jan · Bo3Wed20 Jan",
-      "4–2HLE8:00amDK3–3›",
-      "5–1T110:30amKT3–3›",
-      "Thu21 Jan",
-      "5–1GEN8:00amBRO1–5›",
-      "2–4NS10:30amDNS3–3›",
-      "Fri22 Jan",
-      "3–3KRX8:00amBFX1–5›",
-      "3–3DK10:30amKT3–3›",
-      "Sat23 Jan",
-      "5–1T18:00amGEN5–1›",
-      "4–2HLE10:30amNS2–4›",
-      "Sun24 Jan",
-      "1–5BRO8:00amBFX1–5›",
-      "3–3KRX10:30amDNS3–3›",
+      "‹Week 3›",
+      "13–17 Jan · Bo3",
+      "Sat16 Jan",
+      "4–1T110:30amDK3–2›",
+      "Sun17 Jan",
+      "2–3KRX8:00amBRO0–5›",
+      "0–5BFX10:30amDNS3–2›",
       ...NEWS,
     ]);
+    expect(out).not.toContain("GEN2–1HLE");
   });
 
   test("Results: Week 3 by day, the winner bold and the loser plain", () => {
@@ -74,12 +67,10 @@ describe("each state renders from the fixture, in the picture's order", () => {
       "NS0–2KRX›",
       "Sat16 Jan",
       "GEN2–1HLE›",
-      "T12–0DK›",
-      "Sun17 Jan",
-      "KRX2–1BRO›",
-      "BFX0–2DNS›",
       ...NEWS,
     ]);
+    // T1 v DK is live and Sunday is to come: on Fixtures, not Results.
+    expect(text(page("Results"))).not.toMatch(/T1\d–\dDK|Sun17 Jan/);
     expect(html(page("Results"))).toMatch(/lck-hub__loser">HLE</);
     expect(html(page("Results"))).not.toMatch(/lck-hub__loser">T1</);
   });
@@ -93,18 +84,18 @@ describe("each state renders from the fixture, in the picture's order", () => {
       "Baron group",
       "바론 그룹",
       "TeamWLGames WGames L+/−Win %Last 5",
-      "1T151114+783%WWWWW",
-      "2DK3387+150%WLWWL",
-      "3KRX3378−150%LWLWW",
-      "4NS2458−333%WWLLL",
-      "5BRO15411−717%WLLLL",
+      "1T14194+580%LWWWW",
+      "2DK3276+160%WLWLW",
+      "3KRX2357−240%LWLLW",
+      "4NS2449−533%LLWLL",
+      "5BRO05410−60%LLLLL",
       "Elder group",
       "장로 그룹",
-      "1GEN51115+683%LWWWW",
-      "2HLE4296+367%WWWLL",
-      "3DNS338805",
-      "4KT3378−150%LWLLW",
-      "5BFX1549−517%LWLLL",
+      "1GEN60123+9100%WWWWW",
+      "2HLE42106+467%WWWLL",
+      "3DNS3275+260%WLLWW",
+      "4KT3388050%WLWLW",
+      "5BFX05210−80%LLLLL",
       ...NEWS,
     ]);
     expect(out).not.toContain("Dplus KIA");
@@ -138,8 +129,8 @@ describe("each state renders from the fixture, in the picture's order", () => {
 
 describe("links", () => {
   test("a series opens the Series page; a player and a coach open their cards; a headline leaves Flol", () => {
-    expect(html(page("Fixtures"))).toContain('href="/series/w4-wed-1"');
-    expect(html(page("Results"))).toContain('href="/series/w3-sun-2"');
+    expect(html(page("Fixtures"))).toContain('href="/series/w3-sat-2"');
+    expect(html(page("Results"))).toContain('href="/series/w3-sat-1"');
     const teams = html(page("Teams"));
     expect(teams).toContain('href="/player/faker"');
     expect(teams).toContain('href="/coach/kkoma"');
@@ -177,7 +168,8 @@ describe("controls", () => {
     expect(run([{ type: "week", tab: "Results", step: -1 }], twoWeeks).resultsWeek).toBe(0);
     expect(run([{ type: "week", tab: "Results", step: -1 }, { type: "week", tab: "Results", step: -1 }], twoWeeks).resultsWeek).toBe(0);
     expect(run([{ type: "week", tab: "Results", step: 1 }], twoWeeks).resultsWeek).toBe(1);
-    expect(run([{ type: "week", tab: "Fixtures", step: 1 }], twoWeeks).fixturesWeek).toBe(0);
+    expect(run([{ type: "week", tab: "Fixtures", step: 1 }], twoWeeks).fixturesWeek).toBe(1);
+    expect(run([{ type: "week", tab: "Fixtures", step: 1 }, { type: "week", tab: "Fixtures", step: 1 }], twoWeeks).fixturesWeek).toBe(1);
   });
 
   test("an arrow is a key only where there is a week that way", () => {
@@ -204,6 +196,34 @@ describe("controls", () => {
     expect(out).toMatch(/<button[^>]*aria-label="Next week"(?![^>]*disabled)/);
     expect(run([{ type: "week", tab: "Fixtures", step: -1 }], midSplit).fixturesWeek).toBe(0);
     expect(run([{ type: "week", tab: "Fixtures", step: 1 }, { type: "week", tab: "Fixtures", step: 1 }], midSplit).fixturesWeek).toBe(1);
+  });
+});
+
+test("a team on its own wears its crest, never its shirt: Fixtures, Results, Standings, Teams (spec/13-korean-touches.md:29-30; UI-343, UI-344)", () => {
+  for (const tab of ["Fixtures", "Results", "Standings", "Teams"] as const) {
+    const markup = html(page(tab));
+    expect(markup, tab).toContain('alt="T1 crest"');
+    expect(markup, tab).not.toContain("/shirts/");
+  }
+});
+
+describe("the address keeps the view, so closing a card comes back to its link (plate.md:191; UI-028)", () => {
+  test("the view goes into the search and back unchanged", () => {
+    const moved = nextHub(LCK_HUB, { ...startHub(LCK_HUB), tab: "Teams" }, { type: "team", team: "GEN" });
+    expect(hubFromSearch(LCK_HUB, hubSearch(moved))).toEqual(moved);
+    // As the router parses it, numbers come back as numbers or strings.
+    expect(hubFromSearch(LCK_HUB, { ...hubSearch(moved), stage: "0" })).toEqual(moved);
+  });
+
+  test("a value the page doesn't have opens it as it opens", () => {
+    expect(hubFromSearch(LCK_HUB, { tab: "Nope", stage: 9, team: "XYZ", fixtures: -1, results: 1.5 })).toEqual(startHub(LCK_HUB));
+    expect(hubFromSearch(LCK_HUB, {}, "Standings")).toEqual(startHub(LCK_HUB, "Standings"));
+  });
+
+  test("/lck?tab=Teams&team=T1 opens on T1's team, Faker's link there for focus to come back to", async () => {
+    const out = await htmlAt(`${PATHS.hub}?tab=Teams&team=T1`);
+    expect(out).toMatch(/aria-selected="true"[^>]*>Teams</);
+    expect(out).toContain('href="/player/faker"');
   });
 });
 

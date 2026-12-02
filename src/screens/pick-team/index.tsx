@@ -3,9 +3,8 @@ import { SWAP_SEARCH } from "../../paths";
 import { rememberedView, rememberView, useDevState, VIEW_KEYS } from "../../parts";
 import { VIEWS as BOARD_VIEWS } from "../../rift";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES } from "./fixtures";
-import { slotOf, type PickView } from "./rules";
-import { PickTeamPage } from "./PickTeamPage";
-import { VIEWS } from "./PickTeamView";
+import { slotOf, type PickView } from "./model";
+import { PickTeamPage, VIEWS } from "./PickTeam";
 
 /** The view shared with Points and Perfect game, as Pick Team names it. */
 const keptView = (): PickView => {

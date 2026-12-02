@@ -48,7 +48,6 @@
   color: var(--text);
   background: none;
   border: 0;
-  outline: none;
 }
 
 .settings__sub {
@@ -82,8 +81,10 @@
   font-size: var(--size-lead);
 }
 
+/* This row, the switch and Account's keys wrap on a narrow window rather than widen the page (#592). */
 .settings__locked {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s-3);
 }
@@ -92,6 +93,7 @@
 }
 .settings__switch {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s-4);
 }
@@ -102,6 +104,7 @@
 /* Account. */
 .settings__acts {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s-5);
 }
@@ -191,4 +194,18 @@
   align-items: center;
   gap: var(--s-3);
   margin-top: var(--s-5);
+}
+
+/* The phone: each row's label over its value, and a long email wraps, never widening the page (#592). */
+@media (max-width: 600px) {
+  .settings__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-2);
+  }
+  .settings__email {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--m-row);
+    overflow-wrap: anywhere;
+  }
 }

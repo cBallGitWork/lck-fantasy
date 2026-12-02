@@ -6,7 +6,7 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type QueryCtx } from "../_generated/server";
-import { seeded } from "../../src/parts/util/seeded";
+import { seeded } from "../../shared/seeded";
 import { entryOf, signUpMarket, storeNewTeam, type SignUpMarket } from "../signIn/store";
 import { pickKey, type Pick } from "../squads/squad";
 import { pickOfPrice, requireSeason } from "../world/season";
@@ -82,7 +82,7 @@ interface SeasonForTestManagers {
 
 async function seasonForTestManagers(ctx: QueryCtx, competition: string, year: number, at: number): Promise<SeasonForTestManagers> {
   const { season } = await requireSeason(ctx, competition, year);
-  const market = await signUpMarket(ctx, season._id, at);
+  const market = await signUpMarket(ctx, competition, season._id, at);
   if (market === null) throw new Error(`Every ${competition} ${year} deadline has passed: test managers can't sign up.`);
   const rows = await ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season._id)).collect();
   const pool = [...new Map(rows.map(pickOfPrice).map((pick): [string, Pick] => [pickKey(pick), pick])).values()]

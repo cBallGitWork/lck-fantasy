@@ -29,6 +29,13 @@
 .player-panel__close:hover {
   color: var(--text);
 }
+/* The phone: ✕ 44 square (plate.md, Accessibility). */
+@media (max-width: 600px) {
+  .player-panel__close {
+    min-width: var(--m-target-phone);
+    min-height: var(--m-target-phone);
+  }
+}
 
 /* The tapped player's games: each series and its games, the sum, Full stats. */
 .player-panel__series {

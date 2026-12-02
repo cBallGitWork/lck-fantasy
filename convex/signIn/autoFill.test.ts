@@ -1,6 +1,6 @@
-import { WON_PER_M } from "../../src/parts/text/money";
+import { WON_PER_M } from "../../shared/money";
 import { describe, expect, test } from "vitest";
-import { sum } from "../../src/parts/util/sum";
+import { sum } from "../../shared/sum";
 import { budgetProblems, type Prices } from "../squads/budget";
 import { byPick, coach, player, REGULAR_SETTINGS, seeded, validSquad } from "../squads/squads.fixture";
 import { allPicks, pickKey, PLAYER_ROLES, squadProblems, type Pick, type Squad, type SquadPick } from "../squads/squad";

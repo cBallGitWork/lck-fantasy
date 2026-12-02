@@ -1,8 +1,7 @@
-import { formatWon, NONE } from "../../parts";
+import { firstClick, formatWon, NONE } from "../../parts";
 import { ofRift, Rift, ROLE_NAME, Tile, type PersonRole, type SquadSlot } from "../../rift";
-import { firstClick } from "./firstClick";
 import type { SlotHolder } from "./lineup";
-import { weekAgainst, type Fixture } from "./rules";
+import { weekAgainst, type Fixture } from "./plan";
 import { groupAt } from "./spots";
 import { buyA, keyFor, putBack, WORDS } from "./words";
 import "./RiftSquad.css";
@@ -75,7 +74,7 @@ function Strip({ holder, onSell }: { holder: SlotHolder; onSell: () => void }) {
     <>
       <button
         type="button"
-        className="transfers__x"
+        className="transfers__x hit-target"
         aria-label={keyFor(WORDS.sell, holder.player.name)}
         onClick={(e) => {
           e.stopPropagation();

@@ -1,14 +1,15 @@
 // Signing up and joining late (spec/09-onboarding.md): a guest's squad becomes an entry on Save.
+import { isBlankName, nameLength } from "../../shared/names";
 import { budgetProblems, requirePrice, type BudgetProblem, type Prices } from "../squads/budget";
 import { squadProblems, STARTER_SLOTS, type Pick, type Squad, type SquadProblem, type SquadSettings } from "../squads/squad";
 
-export interface SignUpFields {
+interface SignUpFields {
   teamName: string;
   favouriteTeamId: string;
   country: string;
 }
 
-export interface SignUpRules {
+interface SignUpRules {
   squad: SquadSettings;
   budget: number | null;
   /** The longest team name, as FPL caps it; names need not be unique (spec/09). */
@@ -32,9 +33,9 @@ export function signUpProblems(squad: Squad, prices: Prices, fields: SignUpField
     ...budgetProblems(squad, prices, rules.budget),
   ].map((problem) => ({ rule: "squad", problem }));
   for (const field of ["teamName", "favouriteTeamId", "country"] as const) {
-    if (fields[field].trim() === "") problems.push({ rule: "missing", field });
+    if (isBlankName(fields[field])) problems.push({ rule: "missing", field });
   }
-  if ([...fields.teamName.trim()].length > rules.teamNameMaxLength) {
+  if (nameLength(fields.teamName.trim()) > rules.teamNameMaxLength) {
     problems.push({ rule: "teamNameTooLong", maxLength: rules.teamNameMaxLength });
   }
   if (fields.favouriteTeamId !== "" && !rules.teamIds.includes(fields.favouriteTeamId)) {

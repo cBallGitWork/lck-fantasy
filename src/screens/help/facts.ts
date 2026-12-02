@@ -6,7 +6,7 @@ import type { SeriesRules } from "../../../convex/scoring/series";
 import type { TierCutoff, TierName } from "../../../convex/leagues/tiers";
 import { PLAYER_ROLES, type PlayerRole } from "../../../convex/squads/squad";
 import { formatWon, momentIn } from "../../parts";
-import { SEASON_DATA as season } from "../../region";
+import { SEASON_DATA as season } from "../../../shared/region";
 import { SQUAD_SIZE } from "../../rift";
 
 export { SQUAD_SIZE };
@@ -21,6 +21,8 @@ export const BUDGET = formatWon(settings.budget);
 export const FREE_PER_WEEK = settings.transfers.freePerGameweek;
 export const BANK_CAP = settings.transfers.bankCap;
 export const FREE_AFTER_UNLIMITED = settings.transfers.freeAfterUnlimited;
+/** One price move, up or down, from transfers, form or ownership alike (spec/02). */
+export const PRICE_STEP = settings.prices.step;
 
 /** The data Help's tables read: the scoring, and the competition's tier cut-offs and deadlines. */
 export interface HelpData {
@@ -41,9 +43,9 @@ export type RoleGroup = { per: number; roles: PlayerRole[] };
 export type PlayerRow =
   | { line: "kills" | "deaths"; points: number; cap: number; groups: RoleGroup[] }
   | { line: "assists"; points: number; cap: number; per: number }
-  | { line: "goldLeadAt15"; points: number; atMinutes: number }
+  | { line: "goldLeadAt"; points: number; atMinutes: number }
   | { line: "multikill"; points: number; size: number }
-  | { line: Exclude<PlayerLine, "kills" | "deaths" | "assists" | "goldLeadAt15" | "multikill">; points: number };
+  | { line: Exclude<PlayerLine, "kills" | "deaths" | "assists" | "goldLeadAt" | "multikill">; points: number };
 
 /** The roles grouped by their value, the most-shared value first: kills' 3 (Jungle, Mid, Bot), then 2. */
 function byValue(per: Record<PlayerRole, number>): RoleGroup[] {
@@ -64,8 +66,8 @@ export function playerRows(table: PlayerTable): PlayerRow[] {
       }
       case "assists":
         return [{ line, points: 1, cap: table.assists.max, per: table.assists.per }];
-      case "goldLeadAt15":
-        return [{ line, points: table.goldLeadAt15.points, atMinutes: table.goldLeadAt15.atMinutes }];
+      case "goldLeadAt":
+        return [{ line, points: table.goldLeadAt.points, atMinutes: table.goldLeadAt.atMinutes }];
       case "multikill":
         return Object.entries(table.multikill.points)
           .map(([size, points]) => ({ line, points, size: Number(size) }))
@@ -91,7 +93,7 @@ export function coachRows(table: CoachTable, series: SeriesRules): { game: Coach
 }
 
 /** One tier's row: its cut-offs, best division first (I to IV), or one for a tier with none. */
-export interface TierRow {
+interface TierRow {
   tier: TierName;
   tops: number[];
 }

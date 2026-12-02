@@ -1,5 +1,8 @@
+/* Its keys wrap to a second line rather than widen the page, as LCK Hub's ten teams on a phone (#592). */
 .view-toggle {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 .view-toggle__key {
   font: inherit;
@@ -19,4 +22,10 @@
 }
 .view-toggle__key:hover {
   border-color: var(--text);
+}
+/* The phone: 44 tall (plate.md, Accessibility). */
+@media (max-width: 600px) {
+  .view-toggle__key {
+    min-height: var(--m-target-phone);
+  }
 }

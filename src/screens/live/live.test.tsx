@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { expectInOrder, html, text } from "../../testing/render";
 import { DEFAULT_STREAM, STREAMS } from "../../fixtures/streams";
 import { IDLE_STREAMS, LIVE_DOWN, LIVE_IDLE, LIVE_NOW } from "./fixtures";
-import { LiveDown, LiveIdle, liveNews, LiveNow } from "./LivePage";
+import { LiveDown, LiveIdle, liveNews, LiveNow } from "./Live";
 
 const picker = { streams: STREAMS, picked: DEFAULT_STREAM, onPick: () => {} };
 const idlePicker = { ...picker, streams: IDLE_STREAMS };
@@ -53,6 +53,11 @@ describe("a series live", () => {
     expect(other).toMatch(/live__chip--on"[^>]*>Caedrel/);
   });
 
+  test("a greyed stream can't be pressed; a live one can (spec/12-pages.md:181, SC-171)", () => {
+    expect(page).toMatch(/live__chip--off" aria-pressed="false" disabled="">Kameto/);
+    expect(page.match(/disabled=""/g)).toHaveLength(STREAMS.filter((s) => !s.live).length);
+  });
+
   test("links each player to his card and Points › to Points", () => {
     expect(page).toContain('href="/player/faker"');
     expect(page).toContain('href="/coach/kkoma"');
@@ -68,19 +73,19 @@ describe("a series live", () => {
 describe("the live feed down", () => {
   const out = text(<LiveDown {...LIVE_DOWN} picker={picker} />);
 
-  test("says so first, then the total without the live series and dashes for its games", () => {
+  test("says so first; the points stay at the last reading, under Not final (spec/11-live-points.md:37-39, SC-133)", () => {
     expectInOrder(out, [
       "T1", "1–0", "DK", "Game 2",
       ...CHIPS,
       "Live points down", "Final points follow",
-      "Your week", "Not final", "82", "Average 66", "Highest 118›",
+      "Your week", "Not final", "94", "Average 74", "Highest 121›",
       "T1 v DK",
-      "FakerT1C", "G1 — · G2 —", "18",
-      "SiwooDK", "G1 — · G2 —", "5",
-      "kkOmaT1", "G1 — · G2 —", "8",
+      "FakerT1C", "G1 4 · G2 1", "25",
+      "SiwooDK", "G1 2 · G2 1", "8",
+      "kkOmaT1", "G1 2 · G2 0", "10",
       ...REST,
     ]);
-    expect(out).not.toContain("1/0/2");
+    expect(out).not.toContain("—");
   });
 });
 

@@ -1,11 +1,12 @@
 // What the coach card shows, as props: the made-up fixture feeds it until the backend does.
 import type { TeamCode } from "../../fixtures/week3";
 import type { Score, StripNext, StripPast } from "../../parts";
+import type { CardFrom } from "../../paths";
 import type { RoleKey } from "../../rift";
 import { TABS } from "./words";
 
-/** Where the card was opened: from Pick Team it can transfer the coach out; from Points it only compares. */
-export type CoachFrom = "pickTeam" | "points";
+/** Where the card was opened: from Pick Team it can transfer the coach out; from Points, or any other page, it only compares. */
+export type CoachFrom = CardFrom;
 
 /** The card's tabs, in order (`words.ts`). */
 export const COACH_TABS = TABS;
@@ -14,7 +15,7 @@ export type CoachTab = (typeof COACH_TABS)[number];
 /** A place among the coaches, written 1st, 2nd, 3rd. */
 export type Rank = number;
 
-export interface CoachHead {
+interface CoachHead {
   team: TeamCode;
   name: string;
   hangul: string;
@@ -22,7 +23,7 @@ export interface CoachHead {
   legal: string;
 }
 
-export interface CoachMeta {
+interface CoachMeta {
   priceM: number;
   /** The last price move, in m. */
   moveM: number;
@@ -30,8 +31,8 @@ export interface CoachMeta {
   formRank: Rank;
   ownedPct: number;
   ownedRank: Rank;
-  transfersIn: number;
-  transfersOut: number;
+  /** The gameweek's transfers in and out, once the game is live; none before (spec/12-pages.md:301-302). */
+  transfers?: { in: number; out: number };
 }
 
 /** The season's points and their rank among the coaches. */
@@ -52,7 +53,7 @@ export interface SeasonLine {
 }
 
 /** One game of a series this week: its result, the coach lines it scored and its points. */
-export interface WeekGame {
+interface WeekGame {
   result?: "W" | "L";
   lines: string[];
   points: number;

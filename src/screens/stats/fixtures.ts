@@ -1,16 +1,18 @@
-// The Stats picture's made-up list (docs/design/approved/stats/stats.html), at its moment: Split 1
-// Week 4, Tuesday, Weeks 1 to 3 final. The first 20 players and the 10 coaches are the picture's.
-// The rest of the LCK's starters and a few academy players are made up here so the pages and
-// filters have something to work on; so is each week's share of the season, for Span.
+// The Stats picture's made-up list (docs/design/approved/stats/stats.html), at the preview's moment
+// (src/fixtures/weeks.ts, NOW): Weeks 1 and 2 final, Week 3 so far. The first 20 players and the 10
+// coaches are the picture's. The rest of the LCK's starters and a few academy players are made up
+// here so the pages and filters have something to work on. A week's points are every page's
+// (weekPointsOf); its games, series and lines are each week's share of the season, for Span.
 
-import { sum } from "../../parts";
+import { sum, weekName } from "../../parts";
 import { fromSide, seriesOf } from "../../fixtures/series";
 import { gamesOf, standingOf } from "../../fixtures/standings";
 import { FAKER_SEASON, KKOMA_SEASON, type T1MemberSeason } from "../../fixtures/t1Season";
-import { formOf, MY_PLAYERS, OFF_PAGE_PLAYERS, playerId, STATS_PLAYERS, WEEK3_SERIES_FINAL, type TeamCode } from "../../fixtures/week3";
+import { formOf, MY_PLAYERS, OFF_PAGE_PLAYERS, playerId, STATS_PLAYERS, WEEK3_SERIES_AT_POINTS, type TeamCode } from "../../fixtures/week3";
+import { weekPointsOf } from "../../fixtures/players";
 import type { RoleKey } from "../../rift";
-import { COACH_LINES, PLAYER_LINES, SEASON, type StatsRow } from "./rules";
-import { weekSpan, WORDS } from "./words";
+import { COACH_LINES, PLAYER_LINES, SEASON, type StatsRow } from "./stats";
+import { WORDS } from "./words";
 
 /** A price move is 0.5m in the picture. */
 const MOVE_M = 0.5;
@@ -181,8 +183,9 @@ export const SEASON_COACHES: StatsRow[] = [
     series: [standingOf(p.team).won, standingOf(p.team).lost] as const,
   }));
 
-// Span: each week's share of the season, made up. Week 3's games and series are its real
-// results (WEEK3_SERIES_FINAL); Weeks 1 and 2 split what is left, the odd one to Week 1.
+// Span: a week's points are every page's (weekPointsOf). Its games and lines are each week's share
+// of the season, made up: Week 3's games and series are its results so far (WEEK3_SERIES_AT_POINTS);
+// Weeks 1 and 2 split what is left, the odd one to Week 1.
 
 const WEEKS = [1, 2, 3] as const;
 
@@ -190,7 +193,7 @@ function week3Results(team: TeamCode) {
   let games = 0;
   let won = 0;
   let lost = 0;
-  for (const s of seriesOf(WEEK3_SERIES_FINAL, team)) {
+  for (const s of seriesOf(WEEK3_SERIES_AT_POINTS, team).filter((one) => one.state === "final" || one.state === "notFinal")) {
     const [mine, theirs] = fromSide(s, team).score ?? [0, 0];
     games += mine + theirs;
     if (mine > theirs) won += 1;
@@ -229,7 +232,7 @@ function weekRows(season: readonly StatsRow[], week: number): StatsRow[] {
     const at = (total: number) => split(total, games)[week - 1] ?? 0;
     return {
       ...r,
-      points: at(r.points),
+      points: r.games === 0 ? 0 : weekPointsOf(r.name, week),
       games: games[week - 1] ?? 0,
       lines: Object.fromEntries(Object.entries(r.lines).map(([k, v]) => [k, at(v)])),
       series: r.series && weeks[week - 1]?.series,
@@ -238,7 +241,7 @@ function weekRows(season: readonly StatsRow[], week: number): StatsRow[] {
 }
 
 /** Span's choices: the season, then each final week. */
-export const SPANS = [{ value: SEASON, label: WORDS.season }, ...WEEKS.map((w) => ({ value: `week-${w}`, label: weekSpan(w) }))];
+export const SPANS = [{ value: SEASON, label: WORDS.season }, ...WEEKS.map((w) => ({ value: `week-${w}`, label: weekName(w) }))];
 
 /** The list for each span, players and coaches. */
 export const STATS_BY_SPAN: Record<string, { players: StatsRow[]; coaches: StatsRow[] }> = {

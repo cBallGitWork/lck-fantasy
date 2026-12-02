@@ -6,19 +6,23 @@ export { FactMark, type FactKind } from "./display/FactMark";
 export { Crest } from "./display/Crest";
 export { Flag } from "./display/Flag";
 export { WarnMark } from "./display/WarnMark";
-export { TeamBar } from "./display/TeamBar";
+export { TeamBar, teamColour } from "./display/TeamBar";
 export { TeamCode } from "./display/TeamCode";
 export { Kit, kitUrl } from "./display/Kit";
 export { Columns } from "./frame/Columns";
+export { useBackToOpener } from "./util/backToOpener";
 export { cx } from "./util/cx";
+export { firstClick } from "./util/firstClick";
 export { Deadline } from "./display/Deadline";
 export { DEV_STATE_PARAM, useDevState } from "./util/devState";
 export { Field } from "./controls/Field";
 export { GoLink } from "./controls/GoLink";
 export { Hint } from "./display/Hint";
-export { ArrowLink } from "./controls/ArrowLink";
+export { LinkGo } from "./controls/LinkGo";
 export { MainAction } from "./controls/MainAction";
 export { MeDot } from "./display/MeDot";
+export { BirthdayBanner } from "./display/BirthdayBanner";
+export { Cake } from "./display/Cake";
 export { Menu, type MenuItem } from "./controls/Menu";
 export { Modal, wrapFocus } from "./controls/Modal";
 export { plainOptions, Select } from "./controls/Select";
@@ -38,6 +42,7 @@ export {
   perGameValue,
   placeOf,
   plural,
+  pointsOf,
   result,
   score,
   seriesResult,
@@ -47,7 +52,7 @@ export {
 } from "./text/figures";
 export { money, mToWon, formatWon, WON_PER_M } from "./text/money";
 export { browserZone, momentIn, timeIn } from "./text/time";
-export { PriceMove, RankMove } from "./display/Move";
+export { MoveMark, PriceMove, RankMove } from "./display/Move";
 export { RowPlayer } from "./display/RowPlayer";
 export { rememberedView, rememberView, VIEW_KEYS, type ViewKey } from "./util/rememberedView";
 export { OutlinedKey } from "./controls/OutlinedKey";
@@ -58,7 +63,7 @@ export { focusPage, inertOutside, openerOf, returnTo, type InertNode, type Opene
 export { Placeholder } from "./frame/Placeholder";
 export { PlayerPhoto } from "./display/PlayerPhoto";
 export { chooseOnKey, selectable } from "./util/selectable";
-export { sum } from "./util/sum";
+export { sum } from "../../shared/sum";
 export { weekInPath, weekSteps } from "./util/weeks";
 export { SectionHead } from "./frame/SectionHead";
 export { SeriesList, type SeriesRow, type SeriesState } from "./display/SeriesList";
@@ -66,6 +71,7 @@ export { SeriesPanel } from "./display/SeriesPanel";
 export { beyondStrip, SeriesStrip, type StripNext, type StripPast } from "./display/SeriesStrip";
 export { CHEER_KINDS, Led, TruckHire } from "./display/Led";
 export { SideSection } from "./frame/SideSection";
+export { SideSponsor } from "./frame/SideSponsor";
 export { SponsorNote } from "./frame/SponsorNote";
 export { Empty, ErrorState, Loading } from "./display/States";
 export { Table, type Column } from "./display/Table";
@@ -80,7 +86,9 @@ export { TopBar } from "./frame/TopBar";
 export { ViewToggle } from "./controls/ViewToggle";
 export { WeekArrow, WeekStep } from "./controls/WeekArrow";
 export {
+  against,
   BACK,
+  BUFF_KEYS,
   captainHint,
   CHEER_KEY,
   CHEER_LABEL,
@@ -89,15 +97,25 @@ export {
   type CheerKind,
   CLOSE,
   DIVISION_NUMERAL,
+  DOT,
+  faceOff,
+  HEADS,
   HINTS,
   LOG_IN,
   PHOTO_CREDIT,
+  playBuff,
   RIOT_NOTICE,
   SAVED_NEWS,
+  SPONSOR_CHEER,
   TAG_WORD,
+  teamFull,
   TIER_WORDS,
   tierHangul,
   tierName,
+  topping,
   TRUCK_HIRE,
+  VERSUS,
+  weekLine,
+  weekName,
   YOUR_TIME,
 } from "./words";

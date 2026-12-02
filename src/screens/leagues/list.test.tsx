@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { expectInOrder, html, noop, plain } from "../../testing/render";
 import { LEAGUE_LIST, NEW_LEAGUE, NEW_LEAGUE_TABLES, NEW_TABLE, PRIVATE_LEAGUE_CAP } from "./fixtures";
-import { makeLeague, privateCount } from "./rules";
+import { makeLeague, privateCount } from "./forms";
 import { LeagueList } from "./LeagueList";
 import { AT_CAP, UNRANKED } from "./stateFixtures";
 
@@ -15,6 +15,10 @@ describe("your leagues (the side list)", () => {
     const markup = list();
     expectInOrder(plain(markup), ["Your leagues", "General", "Overall · Emerald I", "48,211", "of 712,480", "United Kingdom", "T1 supporters", "Private", "Pub League", "2nd", "12 managers", "Flol Discord"]);
     expectInOrder(markup, ['class="tier-crest tier-ink--emerald leagues__mark-crest', 'class="flag', "T1 crest", 'class="leagues__mark"', "Pub League"]);
+  });
+
+  test("LG-141: Overall's tier carries its hover, as Home's does (spec/12-pages.md:411)", () => {
+    expect(list()).toMatch(/class="hint">Emerald I<span class="hint__line" role="tooltip"[^>]*>Overall rank as a LoL tier</);
   });
 
   test("a new league, its maker alone, reads 1 manager", () => {

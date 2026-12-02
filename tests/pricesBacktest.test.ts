@@ -13,15 +13,15 @@ import { firstPrices, nextPrices, type FirstPriceInput } from "../convex/squads/
 import { PLAYER_ROLES, type Role } from "../convex/squads/squad";
 import { teamGameStats } from "../convex/stats/gameStats";
 import { groupSeries } from "../convex/world/series";
-import { WON_PER_M } from "../src/parts/text/money";
-import { sum } from "../src/parts/util/sum";
+import { WON_PER_M } from "../shared/money";
+import { sum } from "../shared/sum";
+import { MS_PER_WEEK } from "../shared/time";
 
 const S = PRICE_SETTINGS;
 const m = (x: number) => x * WON_PER_M;
 const BUDGET = m(100);
 /** spec/02, The formula, 8: Craig's hand prices for the backtest. */
 const BY_HAND: Record<string, number> = { Chovy: m(23), Faker: m(15) };
-const MS_PER_WEEK = 7 * 86_400_000;
 
 interface Pick { key: string; name: string; role: Role; teamId: string }
 interface SeriesScore { key: string; endedAt: number; points: number }
@@ -39,7 +39,7 @@ function season2026() {
       for (const p of game.players) {
         const key = `player:${p.playerId}`;
         picks.set(key, { key, name: p.playerName, role: p.role, teamId: p.teamId });
-        const stats = { role: p.role, kills: p.kills, deaths: p.deaths, assists: p.assists, goldDiffAt15: p.goldDiffAt15, soloKills: 0, firstBlood: p.firstBloodKill, biggestMultikill: p.biggestMultikill, steals: 0 };
+        const stats = { role: p.role, kills: p.kills, deaths: p.deaths, assists: p.assists, goldLeadAt: p.goldLeadAt, soloKills: 0, firstBlood: p.firstBlood, biggestMultikill: p.biggestMultikill, steals: 0 };
         add(key, total(scorePlayerGame(stats, SPEC_PLAYER_TABLE)));
       }
       for (const team of game.teams) {

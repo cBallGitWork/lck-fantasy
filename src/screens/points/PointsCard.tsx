@@ -1,8 +1,8 @@
-import { Crest, cx, gameNo, GoLink, ArrowLink, NONE, outcome, seriesResult, signed } from "../../parts";
+import { against, Crest, cx, DOT, gameNo, GoLink, LinkGo, NONE, outcome, seriesResult, signed } from "../../parts";
 import { cardGo, seriesGo } from "../../paths";
 import { CardPoints, MARK_NAME, MarkBadge, ResultChip, RiftCard } from "../../rift";
 import type { PointsGame, PointsPlayer, PointsSeries, PointsStarter } from "./types";
-import { captainNote, dot, versus, WORDS } from "./words";
+import { captainNote, WORDS } from "./words";
 
 /** A series' header row: day, the opponent's crest, `v HLE ›` to its Series page, `W 2–1` or `Live 1–0`, its points. */
 function SeriesRow({ s, span }: { s: PointsSeries; span: number }) {
@@ -13,8 +13,8 @@ function SeriesRow({ s, span }: { s: PointsSeries; span: number }) {
         <span className="points__card-cell">
           <span className="quiet">{s.day}</span>
           <Crest team={s.opponent} size="crestSmall" />
-          <GoLink go={seriesGo(s.id)} className="points__card-go hover-line">
-            {versus(s.opponent)} ›
+          <GoLink go={seriesGo(s.id)} className="points__card-go hover-line hit-target">
+            {against([s.opponent])} ›
           </GoLink>
           {live ? (
             <>
@@ -52,7 +52,7 @@ function GameRow({ g, coach, counts }: { g: PointsGame; coach: boolean; counts: 
           <td className="points__card-k num">{g.kda?.[2]}</td>
         </>
       )}
-      <td className="points__card-lines quiet">{g.lines.join(dot)}</td>
+      <td className="points__card-lines quiet">{g.lines.join(DOT)}</td>
       <td className="points__fig num">
         <CardPoints points={g.points} counted={counted} />
       </td>
@@ -74,7 +74,7 @@ function CoachRow({ result, span, counts }: { result: number; span: number; coun
 
 /**
  * The tapped player's week, docked under the Rift and its panels (approved/points/, What binds 5): the
- * shared card's head, his total at the right, the Captain's `17 ×1.5 · Captains averaged 19` once before
+ * shared card's head, his total at the right, the Captain's `17 ×1.5 · Average Captain 19` once before
  * it. Then one ruled table, a series a header row over its games, a coach's result row under them, and
  * Full stats ›. A bench player's points that don't count are grey; one with no games says Didn't play.
  */
@@ -118,7 +118,7 @@ export function PointsCard({ player }: { player: PointsPlayer & Partial<Pick<Poi
         </table>
       )}
       <footer className="points__card-foot">
-        <ArrowLink go={cardGo(player.cardId, coach)}>{WORDS.fullStats}</ArrowLink>
+        <LinkGo go={cardGo(player.cardId, coach, "points")}>{WORDS.fullStats}</LinkGo>
       </footer>
     </RiftCard>
   );

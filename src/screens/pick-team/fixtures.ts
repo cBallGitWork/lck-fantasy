@@ -1,11 +1,11 @@
 // Pick Team's own made-up data, built on the shared Week 3 file (src/fixtures/week3.ts), at the
-// picture's moment: Week 4, Tuesday 22:00 London, before the deadline (pick.html). Prices, form,
-// owned % and season points are Stats'; Faker's and kkOma's last three series are the T1 season's.
+// preview's moment (src/fixtures/weeks.ts, NOW): Week 4's team, picked while Week 3 is played. Prices,
+// form, owned %, season points and each series' points are Stats' (src/fixtures/players.ts).
 
-import { FAKER_SEASON, KKOMA_SEASON, last3, type T1MemberSeason } from "../../fixtures/t1Season";
-import { BUFF_DOES, COMPETITION, finalPickOf, SAMPLE_MANAGER, PICK_TEAM_SQUAD, playerId, seriesPointsOf, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, type BuffName, type PickTeamPick, type Series, type TeamCode } from "../../fixtures/week3";
+import { rankAmong, seriesPlayedBy } from "../../fixtures/players";
+import { BUFF_DOES, COMPETITION, SIGNED_IN, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, type BuffName, type PickTeamPick, type Series, type TeamCode } from "../../fixtures/week3";
 import type { Mark, PersonRole, SquadSlot } from "../../rift";
-import type { PickBuff, PickState, PickTeam } from "./rules";
+import type { PickBuff, PickState, PickTeam } from "./model";
 
 /** A squad member with what his card shows (spec/12, The player card). */
 export interface PickPlayer {
@@ -52,43 +52,49 @@ export interface PickTeamData {
 }
 
 
-/** T1's two in the squad: their last three series are the shared T1 season's. */
-const T1_SEASONS: Record<string, T1MemberSeason> = { Faker: FAKER_SEASON, kkOma: KKOMA_SEASON };
+/** His points in his last three series, oldest first (spec/12, the player card's front): every page's, T1 v DK so far. */
+const last3Of = (name: string): number[] =>
+  seriesPlayedBy(name)
+    .slice(-3)
+    .map((s) => s.points);
 
-/** The others' series points before Week 3, oldest first, made up; Week 3's are the shared squad's. */
-const BEFORE_WEEK3: Record<string, number[]> = { Zeus: [12], Canyon: [15], Ruler: [14], Delight: [8], Siwoo: [6], Bdd: [4, 6, 6], Cuzz: [9] };
-
-/** His points in his last three series, oldest first (spec/12, the player card's front). */
-function last3Of(name: string): number[] {
-  const t1 = T1_SEASONS[name];
-  if (t1) return last3(t1).map((s) => s.points);
-  const before = BEFORE_WEEK3[name];
-  if (!before) throw new Error(`${name} has no series before Week 3`);
-  return [...before, ...seriesPointsOf(finalPickOf(name)).map((s) => s.points)].slice(-3);
-}
-
-/** Each player's card figures, by name; owned % and season points are Stats'. */
-const CARDS: Record<string, Omit<PickPlayer, "id" | "name" | "team" | "role" | "priceM" | "form" | "ownedPct" | "season" | "last3">> = {
-  Zeus: { among: "10 tops", formRank: 3, ownedRank: 4, seasonRank: 7 },
-  Canyon: { among: "10 junglers", formRank: 2, ownedRank: 5, seasonRank: 6 },
-  Faker: { priceMove: 0.5, among: "10 mids", formRank: 1, ownedRank: 1, seasonRank: 2 },
-  Ruler: { among: "10 bots", formRank: 1, ownedRank: 3, seasonRank: 3 },
-  Delight: { among: "10 supports", formRank: 4, ownedRank: 8, seasonRank: 12 },
-  Siwoo: { among: "10 tops", formRank: 7, ownedRank: 9, seasonRank: 8, news: { flag: "Not starting", note: "Wed" } },
-  kkOma: { among: "10 coaches", formRank: 1, ownedRank: 1, seasonRank: 1 },
-  Bdd: { among: "10 mids", formRank: 8, ownedRank: 10, seasonRank: 9 },
-  Cuzz: { among: "10 junglers", formRank: 6, ownedRank: 9, seasonRank: 8 },
+/** Each player's card words, by name; his ranks are among his role in Stats (form is season points over the weeks, so it ranks as they do). */
+const CARDS: Record<string, Pick<PickPlayer, "among" | "priceMove" | "news">> = {
+  Zeus: { among: "10 tops" },
+  Canyon: { among: "10 junglers" },
+  Faker: { priceMove: 0.5, among: "10 mids" },
+  Ruler: { among: "10 bots" },
+  Delight: { among: "10 supports" },
+  Siwoo: { among: "10 tops", news: { flag: "Not starting", note: "Wed" } },
+  kkOma: { among: "10 coaches" },
+  Bdd: { among: "10 mids" },
+  Cuzz: { among: "10 junglers" },
 };
 
 const player = (p: PickTeamPick): PickPlayer => {
   const card = CARDS[p.name];
   if (!card) throw new Error(`No card figures for ${p.name}`);
   const { ownedPct, points } = statsOf(p.name);
-  return { id: playerId(p.name), name: p.name, team: p.team, role: p.role, priceM: p.priceM, form: p.form, ownedPct, season: points, last3: last3Of(p.name), ...card };
+  const byPoints = rankAmong(p.name, (o) => o.points);
+  return {
+    id: playerId(p.name),
+    name: p.name,
+    team: p.team,
+    role: p.role,
+    priceM: p.priceM,
+    form: p.form,
+    formRank: byPoints,
+    ownedPct,
+    ownedRank: rankAmong(p.name, (o) => o.ownedPct),
+    season: points,
+    seasonRank: byPoints,
+    last3: last3Of(p.name),
+    ...card,
+  };
 };
 
 export const PICK_TEAM_DATA: PickTeamData = {
-  account: SAMPLE_MANAGER.teamName,
+  account: SIGNED_IN,
   week: `${COMPETITION} Week 4`,
   players: Object.fromEntries(PICK_TEAM_SQUAD.map((p) => [playerId(p.name), player(p)])),
   series: WEEK4_SERIES,

@@ -1,4 +1,5 @@
 import type { BuffEffect } from "../../../convex/squads/buffs";
+import { firstClick } from "../util/firstClick";
 import { BUFF_STATE, cancelBuff, playBuff, playedWeek, WORDS } from "../words";
 import "./BuffCard.css";
 import { BuffIcon } from "./BuffIcon";
@@ -8,7 +9,6 @@ import { Hint } from "./Hint";
 export type BuffState = { kind: "available" } | { kind: "on" } | { kind: "unavailable" } | { kind: "played"; week: number };
 
 const stateWord = (s: BuffState) => (s.kind === "played" ? playedWeek(s.week) : BUFF_STATE[s.kind]);
-
 /**
  * A buff, as FPL's chip (plate.md, A buff): its gold icon, its name (a heading) with what it does as its
  * hover, its state under it, and an outlined key: Play when available, Cancel when on this week, none
@@ -32,11 +32,11 @@ export function BuffCard({
 }) {
   const key =
     state.kind === "available" ? (
-      <button type="button" className="buff-card__key" aria-label={playBuff(name)} onClick={onPlay}>
+      <button type="button" className="buff-card__key" aria-label={playBuff(name)} onClick={onPlay && firstClick(onPlay)}>
         {WORDS.play}
       </button>
     ) : state.kind === "on" ? (
-      <button type="button" className="buff-card__key" aria-label={cancelBuff(name)} onClick={onCancel}>
+      <button type="button" className="buff-card__key" aria-label={cancelBuff(name)} onClick={onCancel && firstClick(onCancel)}>
         {WORDS.cancel}
       </button>
     ) : null;

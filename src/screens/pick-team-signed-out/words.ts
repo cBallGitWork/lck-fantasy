@@ -1,5 +1,7 @@
 // The front door's words, named once. Every word a player reads on this screen lives here.
 
+import { against, HEADS } from "../../parts";
+
 export const WORDS = {
   title: "Pick your squad",
   hangul: "스쿼드 선택",
@@ -11,23 +13,23 @@ export const WORDS = {
   reset: "Reset",
   autoFill: "Auto-fill",
   save: "Save team",
-  bench: "Bench",
+  bench: HEADS.bench,
+  /** An empty bench place's name; an empty Flex is named Flex, as Pick Team names the slot. */
   anyRole: "Any role",
   players: "Players",
   allRoles: "All roles",
-  search: "Search a player",
+  search: "Find a player",
   all: "All",
   noPlayers: "No players found",
-  role: "Role",
-  player: "Player",
-  price: "Price",
-  pts: "Pts",
-  owned: "Owned",
-  next: "Next",
+  role: HEADS.role,
+  player: HEADS.player,
+  price: HEADS.price,
+  pts: HEADS.pts,
+  owned: HEADS.owned,
+  next: HEADS.next,
   pick: "Pick",
   remove: "Remove",
   slot: "Slot",
-  versus: "v",
   /** The news once a pick goes in: `Zeus added`. */
   added: "added",
   /** Why Save team is off once all nine are in: `0.3m over`, the league's money sign in front. */
@@ -37,7 +39,6 @@ export const WORDS = {
   oneCoach: "One coach only. Remove yours first",
   /** The sign-up sheets (spec/09, Signing up). */
   saveTitle: "Save your team",
-  keptLead: "Your squad of 9 is kept while you sign up.",
   noPassword: "No password is stored.",
   yourTeam: "Your team",
   teamName: "Team name",
@@ -45,7 +46,9 @@ export const WORDS = {
   chooseTeam: "Choose a team",
   country: "Country",
   chooseCountry: "Choose a country",
-  lockAt: "Both lock at your first deadline:",
+  /** Spec/09's sentence, its gameweek a week as the Glossary says a screen writes it:
+   *  `Both lock when your first week starts: Wed 7:45am.` */
+  lockAt: "Both lock when your first week starts:",
   tickStart: "I'm 16 or over and accept the",
   terms: "Terms",
   and: "and",
@@ -55,11 +58,14 @@ export const WORDS = {
 export const SORT_WORDS = { points: "Points", price: "Price", owned: "Owned" } as const;
 export type SortKey = keyof typeof SORT_WORDS;
 
+/** `v KT`: a team's next opponent; nothing when it has none. */
+export const nextAgainst = (opponent: string | undefined) => (opponent ? against([opponent]) : "");
+
 /** `5 to pick`: why Save team is off. */
 export const toPick = (left: number) => `${left} to pick`;
 
-/** `Team full: 2 from T1` (front door picture). */
-export const teamFull = (cap: number, team: string) => `Team full: ${cap} from ${team}`;
+/** `Your squad of 9 is kept while you sign up.`: its size from the competition's data. */
+export const keptLead = (size: number) => `Your squad of ${size} is kept while you sign up.`;
 
 /** `Pick Chovy`, `Remove Zeus`: a key's name for a reader. */
 export const keyFor = (key: string, name: string) => `${key} ${name}`;

@@ -4,10 +4,11 @@
 // admin through Resend, and later ones that day only add rows.
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
-import { internalQuery, mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { adminPassword, requireAdmin } from "./access";
 import { ALERT_KINDS, type AlertKind, type NewAlert } from "./alertKinds";
-import { nextMidnight, now } from "./clock";
+import { nextMidnight } from "../../shared/zone";
+import { now } from "./clock";
 
 /** The email's subject: the message itself is its body. */
 export const ALERT_SUBJECT = "Flol admin alert";
@@ -40,9 +41,6 @@ async function newestAlerts(ctx: QueryCtx): Promise<ListedAlert[]> {
   return rows.map(({ _id, at, kind, message, names, closedAt }) => ({ id: _id, at, kind, message, names, open: closedAt === undefined }));
 }
 
-/** The list, as the Convex dashboard and tests read it. */
-export const alerts = internalQuery({ args: {}, handler: newestAlerts });
-
 /** The list on the admin section's Alerts tab, for whoever has the admin password. */
 export const alertList = query({
   args: { password: adminPassword },
@@ -73,5 +71,5 @@ export async function openAlertCounts(ctx: QueryCtx): Promise<Record<AlertKind, 
 
 /** Every points mismatch raised, open or closed, for the season report. */
 export async function mismatchCount(ctx: QueryCtx): Promise<number> {
-  return (await ctx.db.query("alerts").withIndex("by_kind", (q) => q.eq("kind", "pointsMismatch")).collect()).length;
+  return (await ctx.db.query("alerts").withIndex("by_kind_at", (q) => q.eq("kind", "pointsMismatch")).collect()).length;
 }

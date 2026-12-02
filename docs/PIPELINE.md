@@ -58,6 +58,8 @@ Named `main`, on the default branch, active:
 
 The sweep only picks up an unlabelled issue Craig wrote whose body names a `spec/NN` file, so a stranger's issue never reaches a builder unless Craig labels it. Until the repo has spec files, an issue is built only with `lane:auto`, `next` or `build`. `/grill` step 6 puts `lane:auto` on each issue it cuts.
 
+An issue whose body has a line `Waits on: #a, #b` is held while any issue it names is open, and the board shows it under Blocked; it is built once they all close. Add the line when a build reports the issue blocked, so the lead stops rebuilding it daily.
+
 ## Setup, in order
 
 Never print a secret: paste it at `gh secret set`'s prompt, or pipe it in.

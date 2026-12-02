@@ -2,7 +2,8 @@ import { describe, expect, test } from "vitest";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { SPEC_TIER_CUTOFFS } from "./leagues.fixture";
-import { HOUR, newEntry, world, type T } from "./store.setup";
+import { newEntry, world, type T } from "./store.setup";
+import { MS_PER_HOUR } from "../../shared/time";
 
 const store = internal.leagues.tierPicksStore;
 
@@ -26,7 +27,7 @@ async function twoManagers() {
   const { t, t1, lck } = await world();
   const ace = await newEntry(t, "Ace", "GB", t1, lck);
   const bea = await newEntry(t, "Bea", "KR", t1, lck);
-  for (const gameweek of [2, 3]) await setDeadline(t, lck, gameweek, Date.now() - HOUR);
+  for (const gameweek of [2, 3]) await setDeadline(t, lck, gameweek, Date.now() - MS_PER_HOUR);
   const count = (gameweek: number, first: Id<"entries">, second: Id<"entries">) =>
     t.mutation(store.countTierPicks, {
       season: lck,
@@ -35,7 +36,6 @@ async function twoManagers() {
         { entry: first, rank: 1 },
         { entry: second, rank: 2 },
       ],
-      cutoffs: SPEC_TIER_CUTOFFS,
     });
   return { t, lck, ace, bea, count };
 }
@@ -65,9 +65,9 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     await pick(t, ace, 2, "Chovy");
     await pick(t, bea, 2, "Faker");
     await count(2, ace, bea);
-    await setDeadline(t, lck, 2, Date.now() + HOUR);
+    await setDeadline(t, lck, 2, Date.now() + MS_PER_HOUR);
     expect(await t.query(store.tierPicksOf, { season: lck, gameweek: 2 })).toBeNull();
-    await setDeadline(t, lck, 1, Date.now() - HOUR);
+    await setDeadline(t, lck, 1, Date.now() - MS_PER_HOUR);
     expect(await t.query(store.tierPicksOf, { season: lck, gameweek: 1 })).toBeNull();
   });
 
@@ -77,8 +77,8 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     await pick(t, bea, 2, "Faker");
     await count(2, ace, bea);
     await expect(count(2, ace, bea)).rejects.toThrow("already counted");
-    await setDeadline(t, lck, 4, Date.now() + HOUR);
-    await expect(t.mutation(store.countTierPicks, { season: lck, gameweek: 4, ranks: [], cutoffs: SPEC_TIER_CUTOFFS })).rejects.toThrow(
+    await setDeadline(t, lck, 4, Date.now() + MS_PER_HOUR);
+    await expect(t.mutation(store.countTierPicks, { season: lck, gameweek: 4, ranks: [] })).rejects.toThrow(
       "deadline hasn't passed",
     );
   });
@@ -109,6 +109,29 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     const week3 = await t.query(store.tierPicksOf, { season: lck, gameweek: 3 });
     expect(week3?.rows.find((r) => r.tier === "gold")).toMatchObject({ captain: { handle: "Chovy" }, buff: null });
     expect(week3?.rows.find((r) => r.tier === "iron")).toMatchObject({ captain: { handle: "Chovy" }, buff: { name: "Double Captain" } });
+  });
+
+  test("the stored season's cut-offs are spec/08's starting table", async () => {
+    const { t, lck } = await twoManagers();
+    const stored = await t.run(async (ctx) => (await ctx.db.get(lck))!.settings.tierCutoffs);
+    expect(stored).toEqual(SPEC_TIER_CUTOFFS);
+  });
+
+  test("a tier count reads the cut-offs from the season", async () => {
+    const { t, lck, ace, bea, count } = await twoManagers();
+    const halves = [
+      { tier: "challenger", division: null, topPercent: 50 },
+      { tier: "bronze", division: 1, topPercent: 100 },
+    ] as const;
+    await t.run(async (ctx) => {
+      const { settings } = (await ctx.db.get(lck))!;
+      await ctx.db.patch(lck, { settings: { ...settings, tierCutoffs: [...halves] } });
+    });
+    await pick(t, ace, 2, "Chovy");
+    await pick(t, bea, 2, "Faker");
+    await count(2, ace, bea);
+    expect((await t.query(store.tierPicksOf, { season: lck, gameweek: 2, entry: ace }))?.mine).toBe("challenger");
+    expect((await t.query(store.tierPicksOf, { season: lck, gameweek: 2, entry: bea }))?.mine).toBe("bronze");
   });
 
   test("an entry with no Captain is a broken squad, said so", async () => {

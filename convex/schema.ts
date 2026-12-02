@@ -1,3 +1,4 @@
+import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { ALERT_KINDS } from "./admin/alertKinds";
@@ -57,6 +58,7 @@ const tierPicksRow = v.object({
 });
 
 export default defineSchema({
+  ...authTables, // Convex Auth's accounts and sessions (convex/auth.ts); a manager's `account` is its `users` id.
   // The real world (convex/world): filled by feeds, corrected by an admin, never written by the game.
   competitions: defineTable(competitionFields).index("by_name", ["name"]),
   seasons: defineTable({

@@ -3,7 +3,8 @@
 // the stored season on the admin section's Report tab.
 import { v } from "convex/values";
 import { query } from "../_generated/server";
-import { competitionByName } from "../world/season";
+import { gameweeksOf } from "../gameweeks/gameweek";
+import { competitionByName, priceRowsOf } from "../world/season";
 import { adminPassword, requireAdmin } from "./access";
 import type { AlertKind } from "./alertKinds";
 import { mismatchCount, openAlertCounts } from "./alerts";
@@ -28,8 +29,8 @@ export const seasonReport = query({
       ? null
       : await ctx.db.query("seasons").withIndex("by_competition", (q) => q.eq("competition", competition._id)).order("desc").first();
     if (season === null) return { season: null, ...alerts, prices: priceSpread([], []) };
-    const gameweeks = await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season._id)).collect();
-    const prices = await ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season._id)).collect();
+    const gameweeks = await gameweeksOf(ctx, season._id);
+    const prices = await priceRowsOf(ctx, season._id);
     return { season: `${name} ${season.year}`, ...alerts, prices: priceSpread(prices, gameweeks.map((gw) => gw.number)) };
   },
 });

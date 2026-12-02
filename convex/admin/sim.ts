@@ -8,6 +8,7 @@ import type { Id } from "../_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { replayDay } from "../feeds/replay";
 import { gameweeksPlayed } from "../gameweeks/entryGameweeks";
+import { gameweeksOf } from "../gameweeks/gameweek";
 import { competitionByName } from "../world/season";
 import { adminPassword, requireAdmin } from "./access";
 import { isSim, nextGame, playNextDay, playRest, simClock, type ClockMove } from "./clock";
@@ -88,7 +89,7 @@ async function deadlinesPassed(ctx: QueryCtx, name: string, from: number, to: nu
   const seasons = await ctx.db.query("seasons").withIndex("by_competition", (q) => q.eq("competition", competition._id)).collect();
   return Promise.all(
     seasons.map(async (season) => {
-      const gameweeks = await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season._id)).collect();
+      const gameweeks = await gameweeksOf(ctx, season._id);
       return {
         season: season._id,
         gameweeks: gameweeks.filter((gw) => gw.deadline > from && gw.deadline <= to).map((gw) => gw.number),

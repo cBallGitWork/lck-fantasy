@@ -4,6 +4,7 @@
 // (priceMoveStore.ts) and by Overall's Captains by tier (convex/leagues/tierPicksStore.ts).
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { gameweeksOf } from "../gameweeks/gameweek";
 import { pickOfPrice, pricedPickOf, settingsOf } from "../world/season";
 import type { Armband } from "./carry";
 import { pickKey, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
@@ -84,11 +85,6 @@ export async function writeWeek(ctx: MutationCtx, entry: Id<"entries">, gameweek
       buyPrice,
     });
   }
-}
-
-/** A season's gameweeks in number order. */
-export async function gameweeksOf(ctx: QueryCtx, season: Id<"seasons">): Promise<Doc<"gameweeks">[]> {
-  return ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect();
 }
 
 /** What a gameweek's stage sets over the settings it runs under (spec/10, Stages and their settings): the squad's

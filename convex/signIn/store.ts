@@ -1,6 +1,6 @@
 // Sign-up stored (spec/09, Signing up): Save team turns a guest's squad into a manager, an entry and its
 // picks, at that moment's prices, and enters it into Overall, its country's and its team's leagues
-// (spec/08). Internal until Convex Auth is wired: the signed-in account is passed in.
+// (spec/08). Each saves for the signed-in account, read from the sign-in and never from an argument (SQ-809).
 import { v } from "convex/values";
 import { sum } from "../../shared/sum";
 import type { Doc, Id } from "../_generated/dataModel";
@@ -8,26 +8,21 @@ import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from
 import { now } from "../admin/clock";
 import type { TestManagerStyle } from "../admin/testManagers";
 import { refuse } from "../refusal";
-import { marketAt, requireSeason } from "../world/season";
+import { gameweeksOf } from "../gameweeks/gameweek";
+import { marketAt, requireSeason, seasonArgs } from "../world/season";
 import { joinAutoLeagues } from "../leagues/store";
-import { literals } from "../helpers";
 import { teamCodesOf } from "../world/teams";
 import { requirePrice, type Prices } from "../squads/budget";
-import { allPicks, offRoster, pickKey, PLAYER_ROLES, STARTER_SLOTS, type Roster, type Squad } from "../squads/squad";
+import { allPicks, offRoster, pickKey, squadArg, type Roster, type Squad } from "../squads/squad";
 import { writeWeek } from "../squads/storedWeek";
 import { admit, type InviteRefusal } from "./invites";
 import { firstCaptain, firstScoringGameweek, signUpProblems, type SignUpProblem } from "./signUp";
 
-/** A squad's pick and the squad as a call sends them (convex/squads/squad.ts's Pick and Squad), and
- *  the season it is for. */
-export const pick = v.object({ id: v.string(), teamId: v.string(), role: literals([...PLAYER_ROLES, "coach"]) });
-export const squad = v.object({ starters: v.array(v.object({ slot: literals(STARTER_SLOTS), pick })), bench: v.array(pick) });
-export const season = { competition: v.string(), year: v.number() };
-
-/** Why a Save was refused, for the sheet to say: a sign-up rule, every deadline gone, an account
- *  that already has a team this season, a closed test it has no invite to, or, on the short sheet,
- *  an account that has never signed up. */
+/** Why a Save was refused, for the sheet to say: nobody signed in, a sign-up rule, every deadline
+ *  gone, an account that already has a team this season, a closed test it has no invite to, or, on
+ *  the short sheet, an account that has never signed up. */
 export type SaveRefusal =
+  | { rule: "signedOut" }
   | { rule: "signUp"; problems: SignUpProblem[] }
   | { rule: "seasonOver" }
   | { rule: "hasTeam" }
@@ -36,9 +31,10 @@ export type SaveRefusal =
 
 const refuseSave = refuse<SaveRefusal>;
 
-/** What either sheet's Save team sends: the account, the season, the squad and the team's two answers.
- *  `invite` is the code in a personal invite's link, while the season runs as a closed test. */
-const teamArgs = { account: v.string(), ...season, squad, teamName: v.string(), favouriteTeam: v.string(), invite: v.optional(v.string()) };
+/** What either sheet's Save team sends: the season, the squad and the team's two answers; who is
+ *  saving comes from the sign-in. `invite` is the code in a personal invite's link, while the season
+ *  runs as a closed test. */
+const teamArgs = { ...seasonArgs, squad: squadArg, teamName: v.string(), favouriteTeam: v.string(), invite: v.optional(v.string()) };
 
 /** Save team: the guest's squad, bought at this moment's prices, becomes the account's entry for the
  *  season. It starts on 0 points and scores from its first deadline still to come (spec/09, Joining
@@ -51,8 +47,9 @@ export const saveNewTeam = internalMutation({
     agreedVersion: v.string(),
   },
   handler: async (ctx, args) => {
-    const { season, open, at } = await openSeason(ctx, args);
-    return storeNewTeam(ctx, season, open, at, { ...args, favouriteTeam: args.favouriteTeam as Id<"teams"> });
+    const account = await requireSignedIn(ctx);
+    const { season, open, at } = await openSeason(ctx, account, args);
+    return storeNewTeam(ctx, season, open, at, { ...args, account, favouriteTeam: args.favouriteTeam as Id<"teams"> });
   },
 });
 
@@ -64,9 +61,10 @@ export const saveNewTeam = internalMutation({
 export const saveSecondTeam = internalMutation({
   args: teamArgs,
   handler: async (ctx, args) => {
-    const manager = await managerOf(ctx, args.account);
+    const account = await requireSignedIn(ctx);
+    const manager = await managerOf(ctx, account);
     if (manager === null) throw refuseSave({ rule: "noManager" });
-    const { season, open } = await openSeason(ctx, args);
+    const { season, open } = await openSeason(ctx, account, args);
     const team = { ...args, favouriteTeam: args.favouriteTeam as Id<"teams">, country: manager.country };
     refuseProblems(season, open, team);
     return storeEntry(ctx, season, open, manager._id, team);
@@ -75,12 +73,12 @@ export const saveSecondTeam = internalMutation({
 
 /** The season a Save joins, what it buys at and when: refused when the account already has a team
  *  in it, a closed test turns it away, or every deadline has passed. */
-async function openSeason(ctx: MutationCtx, args: { account: string; competition: string; year: number; invite?: string }) {
+async function openSeason(ctx: MutationCtx, account: string, args: { competition: string; year: number; invite?: string }) {
   const at = await now(ctx);
   const { season } = await requireSeason(ctx, args.competition, args.year);
-  if ((await entryOf(ctx, args.account, season._id)) !== null) throw refuseSave({ rule: "hasTeam" });
+  if ((await entryOf(ctx, account, season._id)) !== null) throw refuseSave({ rule: "hasTeam" });
   if (season.settings.signUpOpen === false) {
-    const turnedAway = await admit(ctx, args.account, args.invite, at);
+    const turnedAway = await admit(ctx, account, args.invite, at);
     if (turnedAway !== null) throw refuseSave(turnedAway);
   }
   const open = await signUpMarket(ctx, args.competition, season._id, at);
@@ -99,8 +97,7 @@ export interface SignUpMarket {
 }
 
 export async function signUpMarket(ctx: QueryCtx, competition: string, season: Id<"seasons">, at: number): Promise<SignUpMarket | null> {
-  const gameweeks = await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect();
-  const firstGameweek = firstScoringGameweek(at, gameweeks);
+  const firstGameweek = firstScoringGameweek(at, await gameweeksOf(ctx, season));
   if (firstGameweek === null) return null;
   const { prices, roster } = await marketAt(ctx, season, firstGameweek);
   const teamIds = [...(await teamCodesOf(ctx, competition)).keys()] as string[];
@@ -179,13 +176,14 @@ async function storeEntry(ctx: MutationCtx, season: Doc<"seasons">, { firstGamew
   return { entry, firstGameweek, captain };
 }
 
-/** On log-in: whether the account already has a team this season. If it has, that team wins and the
- *  guest's squad is dropped with no question (spec/09, Signing in again). */
+/** On log-in: whether the signed-in account already has a team this season. If it has, that team wins
+ *  and the guest's squad is dropped with no question (spec/09, Signing in again). */
 export const hasTeam = internalQuery({
-  args: { account: v.string(), ...season },
+  args: seasonArgs,
   handler: async (ctx, args) => {
+    const account = await requireSignedIn(ctx);
     const { season } = await requireSeason(ctx, args.competition, args.year);
-    return (await entryOf(ctx, args.account, season._id)) !== null;
+    return (await entryOf(ctx, account, season._id)) !== null;
   },
 });
 
@@ -195,6 +193,13 @@ export const hasTeam = internalQuery({
 export async function signedInAccount(ctx: QueryCtx): Promise<string | null> {
   const identity = await ctx.auth.getUserIdentity();
   return identity === null ? null : identity.subject.split("|")[0]!;
+}
+
+/** The signed-in account; refused as `signedOut` when nobody is signed in. */
+async function requireSignedIn(ctx: QueryCtx): Promise<string> {
+  const account = await signedInAccount(ctx);
+  if (account === null) throw refuseSave({ rule: "signedOut" });
+  return account;
 }
 
 /** The account's manager, if it has signed up before. */

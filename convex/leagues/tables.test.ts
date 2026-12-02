@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { chaseTag, firstPage, leagueTable, legendAndRise, legendRiseTable, overallSplits, picksShown, rankMovement, type LeagueMember } from "./tables";
+import { chaseTag, firstPage, leagueTable, legendAndRise, legendRiseTable, overallSplits, rankMovement, type LeagueMember } from "./tables";
 
 // Fixture calendar: Split 1 is gameweeks 1–4 (Road to MSI is gameweek 4), Split 2 is 5–6.
 const SEASON = { first: 1, last: 6 };
@@ -85,13 +85,6 @@ describe("chaseTag", () => {
 
   test("a manager not in the table throws", () => {
     expect(() => chaseTag(table, "z")).toThrow("z is not in this table.");
-  });
-});
-
-describe("picksShown", () => {
-  test("hidden until the gameweek's deadline, then shown", () => {
-    expect(picksShown(1_000, 999)).toBe(false);
-    expect(picksShown(1_000, 1_000)).toBe(true);
   });
 });
 

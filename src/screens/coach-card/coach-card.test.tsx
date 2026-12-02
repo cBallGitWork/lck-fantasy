@@ -21,6 +21,10 @@ describe("the page", () => {
     expect(out).toContain("Coach kkOma");
   });
 
+  test("his hangul name is read as Korean (plate.md, Accessibility; UI-353)", () => {
+    expect(html(card(FROM_PICK_TEAM, "pickTeam", "History"))).toContain(`lang="ko">${FROM_PICK_TEAM.head.hangul}</span>`);
+  });
+
   test("a season of one game reads 1 game", () => {
     const one = { ...FROM_PICK_TEAM, season: { ...FROM_PICK_TEAM.season, games: 1 } };
     expect(text(card(one, "pickTeam", "History"))).toContain("Season1 game");

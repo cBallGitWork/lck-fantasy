@@ -8,13 +8,13 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalAction, internalQuery, type QueryCtx } from "../_generated/server";
-import { gameweekOf } from "../leagues/store";
 import { storedSeriesGames } from "../stats/storedSeries";
 import type { PlayedBuff } from "../squads/buffs";
 import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/squad";
-import { gameweeksOf, playedBuff, storedWeek, transfersAt } from "../squads/storedWeek";
+import { playedBuff, storedWeek, transfersAt } from "../squads/storedWeek";
 import { pricedPickOf, settingsOf } from "../world/season";
 import { teamCodesOf } from "../world/teams";
+import { gameweekOf, gameweeksOf, nextGameweek } from "./gameweek";
 import { seriesLine, seriesYou, type SeriesLine, type SeriesPoints } from "./seriesLine";
 import { weekAverages, type AveragedWeek } from "./weekAverage";
 import { pickSeriesPoints, pickWeekPoints, scoreWeek, scoringRulesOf, type ManagerWeek, type PickSeries, type ScoringRules, type WeekGames } from "./weekPoints";
@@ -23,15 +23,16 @@ import { pickSeriesPoints, pickWeekPoints, scoreWeek, scoringRulesOf, type Manag
 async function gameweekOfSeries(ctx: QueryCtx, season: Id<"seasons">, series: Doc<"series">): Promise<number> {
   const first = await ctx.db.get(series.firstGame);
   if (first === null) throw new Error(`Series ${series._id} has lost its game 1.`);
-  const gameweeks = await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect();
+  const gameweeks = await gameweeksOf(ctx, season);
   const before = gameweeks.filter((gameweek) => gameweek.deadline <= first.startedAt);
   if (before.length === 0) throw new Error(`Series ${series._id} started before season ${season}'s first deadline.`);
   return Math.max(...before.map((gameweek) => gameweek.number));
 }
 
 /** The competition's series in a gameweek: each whose game 1 started from its deadline to the next. */
-async function seriesInGameweek(ctx: QueryCtx, { season, number, deadline }: Doc<"gameweeks">, codes: ReadonlyMap<Id<"teams">, string>): Promise<Doc<"series">[]> {
-  const next = await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", number + 1)).unique();
+async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">, codes: ReadonlyMap<Id<"teams">, string>): Promise<Doc<"series">[]> {
+  const { deadline } = gameweek;
+  const next = await nextGameweek(ctx, gameweek);
   const games = await ctx.db
     .query("games")
     .withIndex("by_startedAt", (q) => q.gte("startedAt", deadline).lt("startedAt", next?.deadline ?? Number.POSITIVE_INFINITY))

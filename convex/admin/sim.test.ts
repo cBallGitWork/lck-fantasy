@@ -11,8 +11,9 @@ import { ADMIN_PASSWORD_SETTING } from "./access";
 import { SIM_SETTING } from "./clock";
 import { MS_PER_HOUR } from "../../shared/time";
 import { leaguepediaGameKey, v5Extras } from "../feeds/leaguepedia";
-import { oeGames, type OeRow } from "../feeds/oraclesElixir";
+import { oeGames } from "../feeds/oraclesElixir";
 import { SIM_PLAN, simRows } from "../world/simSeason";
+import { simLoadSteps } from "./simLoad";
 import { seriesState } from "../world/series";
 import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { OE_2026_ROWS } from "../../tests/support/oe2026";
@@ -164,22 +165,18 @@ describe("the 2026 sim on its snapshot (#577)", () => {
     expect([...leaguepedia2026Pages().keys()].sort()).toEqual(keys.sort());
   });
 
+  test("the load refuses a snapshot missing a game's Leaguepedia page", () => {
+    const pages = new Map(leaguepedia2026Pages());
+    const missing = leaguepediaGameKey(simGames[0]!.gameId);
+    pages.delete(missing);
+    expect(() => simLoadSteps(OE_2026_ROWS, pages)).toThrow(`No Leaguepedia page ${missing} in the snapshot.`);
+  });
+
   test("Play to end makes every series final, its solo kills and steals scored (DA-075, DA-617)", async () => {
     vi.stubEnv(ADMIN_PASSWORD_SETTING, PASSWORD);
     vi.stubEnv(SIM_SETTING, "true");
     const t = convexTest(schema, modules);
-    await t.mutation(internal.world.simSeason.loadSimSeason, {});
-    const days = new Map<string, OeRow[]>();
-    for (const row of simRows(SIM_PLAN, OE_2026_ROWS)) {
-      const day = row.date!.slice(0, 10);
-      days.set(day, [...(days.get(day) ?? []), row]);
-    }
-    for (const rows of days.values()) await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: SIM_PLAN.league });
-    for (const { gameId } of simGames) {
-      const key = leaguepediaGameKey(gameId);
-      await t.mutation(internal.feeds.load.loadLeaguepedia, { gameId, key, payload: leaguepedia2026Pages().get(key) });
-    }
-    await t.mutation(internal.admin.clock.startSimClock, { at: Math.min(...simGames.map((g) => g.startedAt)) - 1 });
+    for (const step of simLoadSteps(OE_2026_ROWS, leaguepedia2026Pages())) await t.mutation(step.fn, step.args);
     await t.mutation(sim.playToEnd, { password: PASSWORD, competition: SIM_PLAN.league });
 
     const { now, series, stats } = await t.run(async (ctx) => ({

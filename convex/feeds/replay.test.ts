@@ -32,7 +32,7 @@ function replayed(game: OeGame): LiveReading[] {
   return readings;
 }
 
-/** Oracle's Elixir's stats alone: the sim has no Leaguepedia pages yet, so solo kills and steals are 0
+/** Oracle's Elixir's stats alone: this test loads no Leaguepedia pages, so solo kills and steals are 0
  *  (Craig, 19 Nov 2026). */
 const settled = (game: OeGame, participantId: number) => {
   const player = game.players.find((p) => p.participantId === participantId)!;

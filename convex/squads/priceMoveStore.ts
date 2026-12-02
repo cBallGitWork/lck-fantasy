@@ -67,7 +67,7 @@ export const moveAtDeadline = internalMutation({
       if (await hasOpenAlert(ctx, "priceMove", names)) return;
       const { year, competition } = (await ctx.db.get(season))!;
       const { name, timeZone } = (await ctx.db.get(competition))!;
-      const message = `Prices didn't move at ${name} ${year} gameweek ${gameweek}'s deadline, and the job tries again in a few minutes: ${(error as Error).message}`;
+      const message = `Prices didn't move at ${name} ${year} gameweek ${gameweek}'s deadline, and the deadline job tries again each minute:${(error as Error).message}`;
       await raiseAlert(ctx, { kind: "priceMove", message, names }, timeZone);
     }
   },

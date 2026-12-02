@@ -7,10 +7,9 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
+import { deadlinePassed, findGameweek, gameweekOf, nextGameweek } from "../gameweeks/gameweek";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
-import { gameweekOf } from "../leagues/store";
-import { picksShown } from "../leagues/tables";
-import { pickOfPrice, pricedPickOf, pricesFor } from "../world/season";
+import { pickOfPrice, pricedPickOf, priceRowsOf, pricesFor } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { nextPrices, type PriceSettings, type PriceWeek } from "./prices";
 import { pickKey } from "./squad";
@@ -36,19 +35,14 @@ export const movePrices = internalMutation({
 });
 
 async function moveAt(ctx: MutationCtx, seasonId: Id<"seasons">, gameweek: number): Promise<{ moved: number | null }> {
-  const { deadline, split } = await gameweekOf(ctx, seasonId, gameweek);
-  if (!picksShown(deadline, await now(ctx))) throw new Error(`Gameweek ${gameweek}'s deadline hasn't passed: its squads can still change.`);
-  const next = await ctx.db
-    .query("gameweeks")
-    .withIndex("by_season", (q) => q.eq("season", seasonId).eq("number", gameweek + 1))
-    .unique();
-  const opensSplit = (await ctx.db
-    .query("gameweeks")
-    .withIndex("by_season", (q) => q.eq("season", seasonId).eq("number", gameweek - 1))
-    .unique())?.split !== split;
+  const row = await gameweekOf(ctx, seasonId, gameweek);
+  const { deadline, split } = row;
+  if (!deadlinePassed(deadline, await now(ctx))) throw new Error(`Gameweek ${gameweek}'s deadline hasn't passed: its squads can still change.`);
+  const next = await nextGameweek(ctx, row);
+  const opensSplit = (await findGameweek(ctx, seasonId, gameweek - 1))?.split !== split;
   if (opensSplit || next?.split !== split) return { moved: null };
 
-  const rows = await ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", seasonId)).collect();
+  const rows = await priceRowsOf(ctx, seasonId);
   if (rows.some((row) => row.fromGameweek === gameweek + 1)) throw new Error(`Gameweek ${gameweek + 1}'s prices are already stored.`);
   const prices = pricesFor(rows, gameweek);
   const season = (await ctx.db.get(seasonId))!;

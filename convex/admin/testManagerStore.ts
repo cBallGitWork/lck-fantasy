@@ -9,7 +9,7 @@ import { internalMutation, type QueryCtx } from "../_generated/server";
 import { seeded } from "../../shared/seeded";
 import { entryOf, signUpMarket, storeNewTeam, type SignUpMarket } from "../signIn/store";
 import { pickKey, type Pick } from "../squads/squad";
-import { pickOfPrice, requireSeason } from "../world/season";
+import { pickOfPrice, priceRowsOf, requireSeason } from "../world/season";
 import { now } from "./clock";
 import { competitionsOf, rollFavouriteTeam, rollTestManager, testManagerCount, type TestManagerGroup } from "./testManagerRoll";
 import { testManagerFirstSquad, type FirstSquadWeek, type TestManagerHabits } from "./testManagers";
@@ -84,7 +84,7 @@ async function seasonForTestManagers(ctx: QueryCtx, competition: string, year: n
   const { season } = await requireSeason(ctx, competition, year);
   const market = await signUpMarket(ctx, competition, season._id, at);
   if (market === null) throw new Error(`Every ${competition} ${year} deadline has passed: test managers can't sign up.`);
-  const rows = await ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season._id)).collect();
+  const rows = await priceRowsOf(ctx, season._id);
   const pool = [...new Map(rows.map(pickOfPrice).map((pick): [string, Pick] => [pickKey(pick), pick])).values()]
     .filter((pick) => market.prices.has(pickKey(pick)));
   const teamCodes = [...new Set(pool.map((pick) => pick.teamId))];

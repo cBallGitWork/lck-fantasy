@@ -1,5 +1,7 @@
 // A squad's shape (spec/01-squad-and-slots.md): which slots it has, who may fill them, and the cap
 // on picks from one team. The sizes and the cap are the competition's settings, never code.
+import { v } from "convex/values";
+import { literals } from "../helpers";
 
 /** LoL's five roles: a rule of the sport, like FPL's four positions (docs/data-model.md). */
 export const PLAYER_ROLES = ["top", "jungle", "mid", "bot", "support"] as const;
@@ -53,6 +55,10 @@ export type SquadProblem =
   | { rule: "overTeamCap"; teamId: string; cap: number; actual: number };
 
 export const STARTER_SLOTS = [...PLAYER_ROLES, "flex", "coach"] as const satisfies readonly StarterSlot[];
+
+/** A pick and a squad as a call sends them: the argument checks for `Pick` and `Squad`. */
+export const pickArg = v.object({ id: v.string(), teamId: v.string(), role: literals([...PLAYER_ROLES, "coach"]) });
+export const squadArg = v.object({ starters: v.array(v.object({ slot: literals(STARTER_SLOTS), pick: pickArg })), bench: v.array(pickArg) });
 
 /** Whether a pick of `role` may fill `slot`: its own role, a player in the flex, a coach in the
  *  coach slot, and only players on the bench (spec/01: there is no bench coach). */

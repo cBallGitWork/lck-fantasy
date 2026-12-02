@@ -7,7 +7,7 @@ import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from
 import { now } from "../admin/clock";
 import { refuse } from "../refusal";
 import { signedInAccount } from "../signIn/store";
-import { gameweeksOf } from "../squads/storedWeek";
+import { gameweekOf, gameweeksOf } from "../gameweeks/gameweek";
 import { teamCodesOf } from "../world/teams";
 import {
   autoLeagues,
@@ -221,13 +221,6 @@ async function ownEntry(ctx: QueryCtx, entry: Id<"entries">) {
 /** The deadline of an entry's first gameweek, in ms since the epoch. */
 async function firstDeadlineOf(ctx: QueryCtx, entry: Doc<"entries">): Promise<number> {
   return (await gameweekOf(ctx, entry.season, entry.firstGameweek)).deadline;
-}
-
-/** A season's gameweek by its number; one that isn't stored is a broken call, said so. */
-export async function gameweekOf(ctx: QueryCtx, season: Id<"seasons">, number: number): Promise<Doc<"gameweeks">> {
-  const gameweek = await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", number)).unique();
-  if (gameweek === null) throw new Error(`No gameweek ${number} in season ${season}.`);
-  return gameweek;
 }
 
 /** A membership's league; a membership whose league is gone is a broken row, said so. */

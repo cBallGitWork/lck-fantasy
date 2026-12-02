@@ -1,6 +1,7 @@
 // Sign-up stored (spec/09, Signing up): Save team turns a guest's squad into a manager, an entry and its
 // picks, at that moment's prices, and enters it into Overall, its country's and its team's leagues
 // (spec/08). Each saves for the signed-in account, read from the sign-in and never from an argument (SQ-809).
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { sum } from "../../shared/sum";
 import type { Doc, Id } from "../_generated/dataModel";
@@ -188,12 +189,8 @@ export const hasTeam = internalQuery({
 });
 
 /** The signed-in account (spec/09-onboarding.md:23), read from the sign-in and never from an argument;
- *  null when nobody is signed in. It is the subject's part before "|", the user id as Convex Auth's
- *  `getAuthUserId` reads it, so wiring Convex Auth (#42) keeps it. */
-export async function signedInAccount(ctx: QueryCtx): Promise<string | null> {
-  const identity = await ctx.auth.getUserIdentity();
-  return identity === null ? null : identity.subject.split("|")[0]!;
-}
+ *  null when nobody is signed in. It is Convex Auth's user id (convex/auth.ts). */
+export const signedInAccount = (ctx: QueryCtx): Promise<string | null> => getAuthUserId(ctx);
 
 /** The signed-in account; refused as `signedOut` when nobody is signed in. */
 async function requireSignedIn(ctx: QueryCtx): Promise<string> {

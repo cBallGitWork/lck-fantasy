@@ -6,6 +6,7 @@ import { LIVE_WINDOWS } from "../feeds/fixtures/live.fixture";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { EMAIL_SETTINGS } from "./email";
+import { HEALTHCHECKS_SETTING, JOB_CHECKS, watchedJob } from "./healthchecks";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -52,4 +53,38 @@ test("a read of the feed hands its window, or what went wrong, to be stored", as
   vi.stubGlobal("fetch", () => Promise.resolve(new Response(JSON.stringify(LIVE_WINDOWS.start))));
   await t.action(internal.outbound.liveFeed.readLiveGame, { esportsGameId: game });
   expect((await frames()).reading?.gameId).toBe(game);
+});
+
+const PING_URL = "https://hc-ping.com/test-key";
+/** A fetch stub Healthchecks answers OK on. */
+const healthchecks = () => vi.fn<typeof fetch>(() => Promise.resolve(new Response("OK")));
+/** Each ping the stub took: its URL and its body. */
+const pings = (fetch: ReturnType<typeof healthchecks>) => fetch.mock.calls.map(([url, init]) => [url, init?.body]);
+
+test("the schedule read pings its Healthchecks check when it ends, and pings nothing with no ping URL set", async () => {
+  const fetch = healthchecks();
+  vi.stubGlobal("fetch", fetch);
+  const t = convexTest(schema, modules);
+  await t.action(internal.outbound.schedulePage.readSchedules, {});
+  expect(fetch).not.toHaveBeenCalled();
+  vi.stubEnv(HEALTHCHECKS_SETTING, PING_URL);
+  await t.action(internal.outbound.schedulePage.readSchedules, {});
+  expect(pings(fetch)).toEqual([[`${PING_URL}/${JOB_CHECKS.scheduleRead}?create=1`, ""]]);
+});
+
+test("a job that throws pings its check as failed with the error, and still throws", async () => {
+  vi.stubEnv(HEALTHCHECKS_SETTING, PING_URL);
+  const fetch = healthchecks();
+  vi.stubGlobal("fetch", fetch);
+  await expect(watchedJob("a-job", () => Promise.reject(new Error("no season")))).rejects.toThrow("no season");
+  expect(pings(fetch)).toEqual([[`${PING_URL}/a-job/fail?create=1`, "no season"]]);
+});
+
+test("a ping that doesn't reach Healthchecks is logged, and the job's result stands", async () => {
+  vi.stubEnv(HEALTHCHECKS_SETTING, PING_URL);
+  vi.stubGlobal("fetch", () => Promise.resolve(new Response("", { status: 503 })));
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  await expect(watchedJob("a-job", () => Promise.resolve(7))).resolves.toBe(7);
+  expect(log).toHaveBeenCalledWith("The a-job ping didn't reach Healthchecks: Healthchecks answered 503");
+  log.mockRestore();
 });

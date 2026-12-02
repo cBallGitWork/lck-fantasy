@@ -4,8 +4,8 @@ import { v } from "convex/values";
 import { ALERT_KINDS } from "./admin/alertKinds";
 import { TEST_MANAGER_STYLES } from "./admin/testManagers";
 import { liveFrames, scheduledSeries } from "./feeds/liveTables";
+import { deadlineTiers, priceMoves, tierName } from "./gameweeks/deadlineTables";
 import { literals } from "./helpers";
-import { TIER_NAMES } from "./leagues/tiers";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
 import { seasonSettings, split, splitPriceLine, stage } from "./world/seasonSettings";
@@ -42,11 +42,6 @@ const teamLine = v.object({
   elders: v.number(),
   raw: rawRow,
 });
-
-const tierName = literals(TIER_NAMES);
-
-/** The tier an entry held at a deadline: Unranked until gameweek 1 is final (spec/08). */
-const deadlineTier = v.union(tierName, v.literal("unranked"));
 
 /** A tier's row on Overall's panel (`TierPicksRow`): its top Captain as a price row names him, and its
  *  top buff with its effect for the icon; null where nobody in the tier picked one. Shares in whole per cent. */
@@ -270,14 +265,10 @@ export default defineSchema({
     .index("by_entry", ["entry"]),
   /** Managers a private league's maker removed: they can't rejoin it (spec/08). */
   leagueRemovals: defineTable({ league: v.id("leagues"), entry: v.id("entries") }).index("by_league", ["league", "entry"]),
-  /** The tier each entry held at a gameweek's deadline, kept as it was when the tier later moves (spec/08). */
-  deadlineTiers: defineTable({ season: v.id("seasons"), gameweek: v.number(), entry: v.id("entries"), tier: deadlineTier }).index("by_gameweek", [
-    "season",
-    "gameweek",
-    "entry",
-  ]),
+  deadlineTiers, // convex/gameweeks/deadlineTables.ts
   /** Overall's Captains and buffs by tier for a gameweek, counted once at its deadline (spec/08; convex/leagues/tierPicks.ts). */
   tierPicks: defineTable({ season: v.id("seasons"), gameweek: v.number(), rows: v.array(tierPicksRow) }).index("by_gameweek", ["season", "gameweek"]),
+  priceMoves, // convex/gameweeks/deadlineTables.ts
 
   // The sim (convex/admin/clock.ts): its one stored moment, which Next day and Play to end move (spec/10).
   simClock: defineTable({ now: v.number() }),

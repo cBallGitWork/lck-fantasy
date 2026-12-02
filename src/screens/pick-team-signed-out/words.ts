@@ -85,5 +85,8 @@ export const stepOf = (step: number) => `${step} of 2`;
 /** Save team until sign-in is live: nothing is stored, and the squad stays kept. */
 export const SAVE_NOT_LIVE = "Not saved. Sign-up isn't open yet. Your squad is kept in this browser.";
 
+/** Continue with Google or Discord until its keys are set: no sign-in, and the squad stays kept. */
+export const SIGN_IN_NOT_OPEN = "Sign-in isn't open yet. Your squad is kept in this browser.";
+
 /** `Baron Steal FC is in. 화이팅!`: the one cheer on Save team (spec/09). */
 export const joinedCheer = (teamName: string) => `${teamName.trim()} is in. 화이팅!`;

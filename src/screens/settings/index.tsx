@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { browserZone, SAVED_NEWS, useAnnounce, useDevState } from "../../parts";
+import { browserZone, SAVED_NEWS, useAnnounce, useDevState, useSignIn } from "../../parts";
 import { DeleteSheet } from "./DeleteSheet";
 import { ACCOUNT, BROWSER_ZONE, COUNTRIES, DEADLINE_AT, DELETE_ROWS, DRAFT, LOCKED, NAME_MAX, REMINDER_HOURS, SAVED, ZONES } from "./fixtures";
 import { canSave, keepTheme, keptTheme, type Account, type DeleteRow, type SettingsTab, type SettingsValues } from "./settings";
@@ -36,7 +36,8 @@ export function SettingsScreen() {
     account: { firstTab: "Account" },
     delete: { firstTab: "Account", deleting: true },
   });
-  return <Settings {...dev} />;
+  const signIn = useSignIn();
+  return <Settings {...dev} {...(signIn.signedIn ? { onSignOut: signIn.signOut } : {})} />;
 }
 
 /** Settings (docs/design/approved/settings/), holding the draft (the saved settings, unless given) until Save; the backend saves, signs out and deletes for real. */

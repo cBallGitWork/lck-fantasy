@@ -10,8 +10,8 @@ import { NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtu
 import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
 import { listed } from "./PlayerList";
 import { add, autoFilled, bankOf, countryFrom, EMPTY_SQUAD, holders, leftToPick, pricesOf, removeAt, saveBlock, squadSize, teamCapLine, unpicked, type GuestPlayer } from "./pick";
-import { canSaveTeam, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
-import { joinedCheer } from "./words";
+import { canSaveTeam, continueSignIn, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
+import { joinedCheer, SIGN_IN_NOT_OPEN } from "./words";
 
 const props: FrontDoorProps = {
   ...WEEK,
@@ -210,6 +210,28 @@ describe("the sign-up sheets", () => {
     expect(canSaveTeam({ ...ready, favouriteTeam: null })).toBe(false);
     expect(canSaveTeam({ ...ready, country: "" })).toBe(false);
     expect(canSaveTeam({ ...ready, ticked: false })).toBe(false);
+  });
+
+  // Craig, 2 Dec 2026: until the four keys are set, Continue says sign-in isn't open yet and the squad stays kept.
+  describe("Continue with Google or Discord", () => {
+    const signIn = (open: string[]) => {
+      const went: string[] = [];
+      return { went, signIn: { open, signedIn: false, signIn: (provider: string) => went.push(provider), signOut: noop } };
+    };
+
+    test("with no keys set, it signs in nowhere and says sign-in isn't open yet, the squad kept", () => {
+      const { went, signIn: none } = signIn([]);
+      expect(continueSignIn("Google", none)).toBe("Sign-in isn't open yet. Your squad is kept in this browser.");
+      expect(continueSignIn("Discord", none)).toBe(SIGN_IN_NOT_OPEN);
+      expect(went).toEqual([]);
+    });
+
+    test("an open provider leaves to sign in with it; the other still isn't open", () => {
+      const { went, signIn: google } = signIn(["google"]);
+      expect(continueSignIn("Google", google)).toBeNull();
+      expect(continueSignIn("Discord", google)).toBe(SIGN_IN_NOT_OPEN);
+      expect(went).toEqual(["google"]);
+    });
   });
 
   test("Save team cheers the new team by its name", () => {

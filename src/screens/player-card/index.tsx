@@ -3,7 +3,7 @@ import { useState } from "react";
 import { EVERYONE } from "../../fixtures/players";
 import { ROSTERS } from "../../fixtures/rosters";
 import { MY_PLAYERS, playerId, SIGNED_IN } from "../../fixtures/week3";
-import { Empty, LinkGo, Modal, PageFrame, useAnnounce, useBackToOpener, useDevState } from "../../parts";
+import { Empty, ArrowLink, Modal, PageFrame, useAnnounce, useBackToOpener, useDevState } from "../../parts";
 import { cardFrom, compareGo, PATHS, pickTeamSwapping, SCREEN_NAME, transfersBuying, transfersSelling, type CardFrom } from "../../paths";
 import { markNews, type Mark } from "../../rift";
 import type { CardMark, CardTab, PlayerCardData } from "./card";
@@ -34,7 +34,7 @@ export function PlayerCardScreen() {
     return (
       <PageFrame screen="player-card" account={SIGNED_IN}>
         <Empty title={WORDS.noSuchPlayer}>
-          <LinkGo go={{ to: PATHS.stats }}>{SCREEN_NAME.stats}</LinkGo>
+          <ArrowLink go={{ to: PATHS.stats }}>{SCREEN_NAME.stats}</ArrowLink>
         </Empty>
       </PageFrame>
     );

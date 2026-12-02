@@ -2,7 +2,7 @@ import { useParams } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { MADE_UP_MANAGER_IDS } from "../../fixtures/managers";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { Columns, Empty, Flag, LinkGo, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark, useDevState } from "../../parts";
+import { Columns, Empty, Flag, ArrowLink, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark, useDevState } from "../../parts";
 import { PATHS } from "../../paths";
 import { PROFILE, PROFILES, type FollowState, type ProfileData, type ProfileManager } from "./fixtures";
 import "./profile.css";
@@ -113,7 +113,7 @@ export function ProfileScreen() {
     return (
       <PageFrame screen="profile" account={SIGNED_IN}>
         <Empty title={WORDS.noSuchManager}>
-          <LinkGo go={{ to: PATHS.leagues }}>{WORDS.leagues}</LinkGo>
+          <ArrowLink go={{ to: PATHS.leagues }}>{WORDS.leagues}</ArrowLink>
         </Empty>
       </PageFrame>
     );

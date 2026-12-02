@@ -99,7 +99,7 @@ test("Rift view, Faker tapped, no changes: the picture's content in its order", 
   expect(markup.match(/aria-label="Play /g)).toHaveLength(3);
   expect(hovers(markup)).toContainEqual(["Coach Diff", "Your coach scores ×3 this week"]);
   expect(out).not.toMatch(/\d left/);
-  expect(markup).not.toMatch(/class="link-go[^"]*" href="\/transfers"/);
+  expect(markup).not.toMatch(/class="arrow-link[^"]*" href="\/transfers"/);
   expect(markup).toContain('href="/player/faker?from=pickTeam"');
 });
 

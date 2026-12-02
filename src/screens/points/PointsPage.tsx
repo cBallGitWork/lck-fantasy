@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { cx, FinalTag, LinkGo, LiveTag, PageFrame, PageHead, Panel, SeriesPanel, SideSponsor, ViewToggle, WeekStep } from "../../parts";
+import { cx, FinalTag, ArrowLink, LiveTag, PageFrame, PageHead, Panel, SeriesPanel, SideSponsor, ViewToggle, WeekStep } from "../../parts";
 import { PATHS, profileGo } from "../../paths";
 import { BenchBar, BenchTile, RIFT_VIEW } from "../../rift";
 import "./points.css";
@@ -25,9 +25,9 @@ function Total({ data }: { data: PointsData }) {
         <div>
           <dt>{WORDS.highest}</dt>
           <dd>
-            <LinkGo go={profileGo(data.highestBy)}>
+            <ArrowLink go={profileGo(data.highestBy)}>
               <span className="num">{data.highest}</span>
-            </LinkGo>
+            </ArrowLink>
           </dd>
         </div>
       </dl>
@@ -35,7 +35,7 @@ function Total({ data }: { data: PointsData }) {
         <p className="points__live">
           <LiveTag />
           <b>{liveGame(data.live.home, data.live.away, data.live.game)}</b>
-          <LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>
+          <ArrowLink go={{ to: PATHS.live }}>{WORDS.watch}</ArrowLink>
         </p>
       )}
     </Panel>

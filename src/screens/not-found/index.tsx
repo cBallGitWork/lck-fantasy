@@ -1,5 +1,5 @@
 import { SIGNED_IN } from "../../fixtures/week3";
-import { Empty, LinkGo, PageFrame } from "../../parts";
+import { Empty, ArrowLink, PageFrame } from "../../parts";
 import { PATHS, tabTitle } from "../../paths";
 import { WORDS } from "./words";
 
@@ -11,7 +11,7 @@ export function NotFoundScreen() {
   return (
     <PageFrame screen="not-found" account={SIGNED_IN}>
       <Empty title={WORDS.title}>
-        <LinkGo go={{ to: PATHS.home }}>{WORDS.home}</LinkGo>
+        <ArrowLink go={{ to: PATHS.home }}>{WORDS.home}</ArrowLink>
       </Empty>
     </PageFrame>
   );

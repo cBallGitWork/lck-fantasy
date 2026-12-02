@@ -131,12 +131,6 @@ export function firstPage<R>(table: readonly R[], isMine: (row: R) => boolean, c
   return from <= cut.top ? [table.slice(0, to)] : [table.slice(0, cut.top), table.slice(from, to)];
 }
 
-/** A gameweek's picks (the Week and Captain columns, Overall's tier panel) show only once its deadline has
- *  passed, as FPL hides picks until then (spec/08, The Leagues page). */
-export function picksShown(deadline: number, now: number): boolean {
-  return now >= deadline;
-}
-
 /** Whether a season's Overall splits into Legend and Rise: the LCK's does, the LEC's stays whole
  *  (spec/16, Leagues in the LEC). Data per season; a season stored before it was data splits. */
 export function overallSplits(settings: { overallSplits?: boolean }): boolean {

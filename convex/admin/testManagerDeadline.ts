@@ -3,7 +3,8 @@
 // the saves a manager's Transfers and Pick Team make (convex/squads/weekStore.ts), so no rule is
 // skipped: his transfers with the odd −6, then a buff now and then, then his lineup and Captain. His
 // decisions are his style's (testManagers.ts), seeded by his number and the gameweek. A save the rules
-// refuse raises an admin alert, never a silent gap, and the rest carry on.
+// refuse raises an admin alert, never a silent gap, saying what of his week was saved before it, and
+// the rest carry on.
 import { ConvexError, v, type Infer } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
@@ -140,13 +141,22 @@ async function makeWeek(
   );
 
   const saving = { competition, year: season.year, gameweek: gameweek.number };
+  // Each save stands on its own, as a manager's do: a refused one leaves the earlier ones saved, and the alert says which.
+  const saved: string[] = [];
   try {
-    if (decisions.transfers.length > 0) await confirmTransfersFor(ctx, manager.account, { ...saving, transfers: decisions.transfers });
-    if (decisions.buffId !== null) await playBuffFor(ctx, manager.account, { ...saving, buff: decisions.buffId });
+    if (decisions.transfers.length > 0) {
+      await confirmTransfersFor(ctx, manager.account, { ...saving, transfers: decisions.transfers });
+      saved.push("transfers");
+    }
+    if (decisions.buffId !== null) {
+      await playBuffFor(ctx, manager.account, { ...saving, buff: decisions.buffId });
+      saved.push("buff");
+    }
     await saveLineupFor(ctx, manager.account, { ...saving, squad: decisions.squad, ...decisions.armband });
     return null;
   } catch (error) {
-    if (error instanceof ConvexError) return JSON.stringify(error.data);
-    throw error;
+    if (!(error instanceof ConvexError)) throw error;
+    const kept = saved.length === 0 ? "nothing saved" : `week partly saved: ${saved.join(" and ")} kept`;
+    return `${JSON.stringify(error.data)} (${kept})`;
   }
 }

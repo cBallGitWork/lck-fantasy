@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { MANAGER, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE } from "../fixtures/week3";
+import { SAMPLE_MANAGER, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE } from "../fixtures/week3";
 import { html, text } from "../testing/render";
 import {
   Deadline,
@@ -32,12 +32,12 @@ import {
 
 describe("top bar", () => {
   test("names Flol, the eight items in order, the sponsor, Menu (shown only on a narrow window) and the account; the hub's link reads Schedule (spec/12, LCK hub)", () => {
-    const out = text(<TopBar active="points" account={MANAGER.teamName} />);
+    const out = text(<TopBar active="points" account={SAMPLE_MANAGER.teamName} />);
     expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsScheduleLivepresented by SponsorMenu ▾Baron Steal FC ▾");
   });
 
   test("marks the active item", () => {
-    const out = html(<TopBar active="leagues" account={MANAGER.teamName} />);
+    const out = html(<TopBar active="leagues" account={SAMPLE_MANAGER.teamName} />);
     expect(out).toMatch(/aria-current="page"[^>]*>Leagues/);
     expect(out).toContain('href="/leagues"');
   });
@@ -47,7 +47,7 @@ describe("top bar", () => {
   });
 
   test("opens the account menu when it has items", () => {
-    const out = html(<TopBar account={MANAGER.teamName} accountMenu={[{ label: "Settings", go: { to: "/settings" } }]} />);
+    const out = html(<TopBar account={SAMPLE_MANAGER.teamName} accountMenu={[{ label: "Settings", go: { to: "/settings" } }]} />);
     expect(out).toContain('aria-expanded="false"');
     expect(out).toContain("Baron Steal FC ▾");
   });
@@ -56,8 +56,8 @@ describe("top bar", () => {
 test("page head shows title, hangul, week, key figure, tags and up to three figures", () => {
   const head = (
     <PageHead
-      title={MANAGER.teamName}
-      hangul={MANAGER.hangul}
+      title={SAMPLE_MANAGER.teamName}
+      hangul={SAMPLE_MANAGER.hangul}
       week={{ label: "Split 1 · Week 3", prev: { to: "/points" } }}
       figure={94}
       tags={<Tag kind="notFinal">Not final</Tag>}
@@ -213,7 +213,7 @@ test("every series row opens its Series page, on every page that lists one (spec
 
 test("the page frame puts the side column after the main", () => {
   const right = html(
-    <PageFrame screen="points" active="points" account={MANAGER.teamName} side={<p>side</p>}>
+    <PageFrame screen="points" active="points" account={SAMPLE_MANAGER.teamName} side={<p>side</p>}>
       <p>main</p>
     </PageFrame>,
   );

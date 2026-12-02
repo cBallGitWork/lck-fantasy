@@ -14,7 +14,7 @@ import {
   countedGames,
   figuresOf,
   gameAt,
-  MANAGER,
+  SAMPLE_MANAGER,
   MY_PLAYERS,
   playerId,
   POINTS_SQUAD,
@@ -174,8 +174,8 @@ function pointsWeek(facts: WeekFacts, latest: number): PointsData {
   });
   const live = list.find((s) => s.state === "live");
   return {
-    teamName: MANAGER.teamName,
-    hangul: MANAGER.hangul,
+    teamName: SAMPLE_MANAGER.teamName,
+    hangul: SAMPLE_MANAGER.hangul,
     week: weekNav(facts.week, latest),
     total: sum(starters.map((p) => p.points ?? 0)),
     final: list.every((s) => s.state === "final"),

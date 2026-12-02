@@ -1,8 +1,8 @@
 import { PageFrame, PageHead, Placeholder, SeriesPanel, SideSponsor, TierMark } from "../../parts";
 import { AllManagers, Following, type Cheering } from "./band";
 import "./home.css";
-import { LineupPanel } from "./Idle";
-import { StreamPanel } from "./Live";
+import { LineupPanel } from "./LineupPanel";
+import { StreamPanel } from "./StreamPanel";
 import { DeadlinePanel, Leagues, WeekPanel, type DeadlineKeys } from "./side";
 import type { HomeData } from "./types";
 import { seriesTitle, WORDS } from "./words";

@@ -10,7 +10,7 @@ import { PointsPage } from "../points/PointsPage";
 import { POINTS_FIXTURE } from "../points/fixtures";
 import { FeedRow } from "./band";
 import { HOME_BOOST, HOME_BOOST_LIVE, HOME_COACH_DIFF, HOME_IDLE, HOME_LIVE } from "./fixtures";
-import { LineupPanel } from "./Idle";
+import { LineupPanel } from "./LineupPanel";
 import { Home } from "./index";
 import type { HomeData } from "./types";
 

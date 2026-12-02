@@ -4,7 +4,7 @@
 
 import { sum } from "../../shared/sum";
 import type { SquadSlot } from "../rift";
-import { captained, HIT_POINTS, MANAGER } from "./competition";
+import { captained, HIT_POINTS, SAMPLE_MANAGER } from "./competition";
 import { weekPointsOf } from "./players";
 
 /** The countries a manager may pick, in Settings and at sign-up, until the backend gives the full list. */
@@ -35,7 +35,7 @@ export const MANAGERS = {
 /** Each manager's country in Leagues' tables, for his flag (spec/16, Flags): the sample manager's and MANAGERS', then the
  *  rest, as the flags picture's (`approved/regions/flags-leagues.html`) and made up past it. */
 const COUNTRY_OF: Record<string, string> = {
-  [MANAGER.name]: MANAGER.country,
+  [SAMPLE_MANAGER.name]: SAMPLE_MANAGER.country,
   ...Object.fromEntries(Object.values(MANAGERS).map((m) => [m.name, m.country])),
   "Liam Byrne": "Ireland",
   "Chris Lee": "United Kingdom",

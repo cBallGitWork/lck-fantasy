@@ -2,7 +2,7 @@ import { count, cx, DOT, GoLink, Hint, HINTS, MainAction, NONE, ordinal, Outline
 import { leagueGo } from "../../paths";
 import { capReason } from "./forms";
 import "./LeagueList.css";
-import { GroupMark, LeagueMark } from "./Marks";
+import { GroupMark, LeagueMark } from "./LeagueMark";
 import type { LeagueSummary, PrivateCount } from "./types";
 import { ofSize, privateCountLine, WORDS } from "./words";
 

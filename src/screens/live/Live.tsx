@@ -3,8 +3,8 @@ import { SIGNED_IN } from "../../fixtures/week3";
 import { DOT, PageFrame, Placeholder, score as scoreText, useAnnounceChange } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import "./live.css";
-import { PointsPanel } from "./Panel";
-import { BugFinal, BugNow, Idle, StreamPicker } from "./Stage";
+import { PointsPanel } from "./PointsPanel";
+import { BugFinal, BugNow, IdleStage, StreamPicker } from "./Stage";
 import type { LiveBug, LiveDownProps, LiveIdleProps, LiveNowProps, Picker, WeekTotal } from "./types";
 import { WORDS } from "./words";
 
@@ -52,5 +52,5 @@ export function LiveDown({ bug, panel, picker }: LiveDownProps) {
 
 /** Nothing live: the next series and a countdown, the last series final on the scorebug. */
 export function LiveIdle({ next, last, panel, picker }: LiveIdleProps) {
-  return <LiveFrame screen={<Idle next={next} />} bug={<BugFinal bug={last} />} picker={picker} panel={<PointsPanel panel={panel} />} />;
+  return <LiveFrame screen={<IdleStage next={next} />} bug={<BugFinal bug={last} />} picker={picker} panel={<PointsPanel panel={panel} />} />;
 }

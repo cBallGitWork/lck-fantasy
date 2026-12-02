@@ -11,7 +11,7 @@ import { MY_LEAGUES, MY_OVERALL, MY_SEASON_TOTAL, overallTierOf, type MyLeague }
 import { teamOf } from "../../fixtures/rosters";
 import { seriesById } from "../../fixtures/series";
 import { SAMPLE_MANAGER, MY_WEEK3, POINTS_WEEK, SEASON, WEEK3_DEADLINE, WEEK4_SERIES, type BuffName } from "../../fixtures/week3";
-import type { MyLeagues } from "./forms";
+import type { MyLeagues } from "./rules";
 import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, NewTable, PrivateEntry, ScoringWeeks, Standings, StandingRow, TierPick } from "./types";
 
 const WEEK = POINTS_WEEK.week;

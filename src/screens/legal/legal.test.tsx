@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { expectInOrder, html } from "../../testing/render";
 import { LegalScreen } from "./index";
-import { blocks, runs } from "./legal";
+import { blocks, runs } from "./rules";
 
 describe("Privacy and Terms, docs/legal/'s text as a plain page", () => {
   test("Privacy shows its text below the file's note, bold heads and lists kept", () => {

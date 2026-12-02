@@ -132,7 +132,7 @@ test("the links and tabs drawn under 24px on the desk are hit at 24 (plate.md, A
   // Series, Following and Price changes, and Help's pager.
   for (const [file, pattern] of [
     ["parts/display/SeriesList.tsx", /className="series-list__go hover-line hit-target"/],
-    ["screens/home/side.tsx", /className="hover-line hit-target"/],
+    ["screens/home/Side.tsx", /className="hover-line hit-target"/],
     ["screens/transfers/PlayerList.tsx", /cx\("transfers__tab hit-target"/],
     ["screens/transfers/PlayerList.tsx", /className="key-bare hit-target" aria-pressed/],
     ["screens/stats/StatsPage.tsx", /className="stats__name hover-line hit-target"/],

@@ -9,7 +9,7 @@ import { expectDeadlinePart, expectInOrder, html, htmlAt, text } from "../../tes
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PICTURE_PLAN, TRANSFERS_PICTURE } from "./fixtures";
 import { lineupIds } from "./lineup";
-import { add, confirmTransfers, EMPTY_PLAN, NO_FILTERS, remove, type Note } from "./plan";
+import { add, confirmTransfers, EMPTY_PLAN, NO_FILTERS, remove, type Note } from "./rules";
 import { PlayerList } from "./PlayerList";
 import { TransfersPage } from "./TransfersPage";
 import { WORDS } from "./words";

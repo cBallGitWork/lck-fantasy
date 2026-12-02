@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import type { TeamCode } from "../../fixtures/week3";
 import { Columns, Deadline, Empty, PageFrame, PageHead, score, TabPanel, Tabs, ViewToggle } from "../../parts";
 import { Fixtures } from "./FixturesTab";
-import { nextHub, startHub, weeksOf, type HubAction, type HubState, type WeekTab } from "./hubState";
+import { nextHub, startHub, weeksOf, type HubAction, type HubState, type WeekTab } from "./rules";
 import { News } from "./News";
 import { Results } from "./ResultsTab";
 import { Standings } from "./StandingsTab";

@@ -4,7 +4,7 @@ import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { PATHS } from "../../paths";
 import { expectInOrder, html, htmlAt, text } from "../../testing/render";
 import { LCK_HUB } from "./fixtures";
-import { hubFromSearch, hubSearch, nextHub, startHub, type HubAction } from "./hubState";
+import { hubFromSearch, hubSearch, nextHub, startHub, type HubAction } from "./rules";
 import { LckHub } from "./LckHub";
 import { winPct } from "./StandingsTab";
 import type { HubTab, LckHubData } from "./types";

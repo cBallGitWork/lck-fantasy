@@ -6,7 +6,7 @@ import { blockedStorage, keptStorage, stubStorage } from "../../testing/storage"
 import { DeleteSheet } from "./DeleteSheet";
 import { BROWSER_ZONE, DEADLINE_AT, DELETE_ROWS, DRAFT, NAME_MAX, REMINDER_HOURS, SAVED } from "./fixtures";
 import { Settings } from "./index";
-import { canSave, changedFields, counter, dirtyTabs, keepTheme, keptTheme, THEMES, type SettingsTab } from "./settings";
+import { canSave, changedFields, counter, dirtyTabs, keepTheme, keptTheme, THEMES, type SettingsTab } from "./rules";
 import { changeLine, hoursBefore } from "./words";
 
 const PICTURE = { draft: DRAFT, browserZone: BROWSER_ZONE };

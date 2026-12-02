@@ -3,7 +3,7 @@ import { GoLink, PageFrame, PageHead } from "../../parts";
 import { PATHS, SCREEN_NAME } from "../../paths";
 import privacy from "../../../docs/legal/privacy.md?raw";
 import terms from "../../../docs/legal/terms.md?raw";
-import { blocks, type Block, type LegalPage, type Run } from "./legal";
+import { blocks, type Block, type LegalPage, type Run } from "./rules";
 import "./legal.css";
 
 const TEXT: Record<LegalPage, string> = { privacy, terms };

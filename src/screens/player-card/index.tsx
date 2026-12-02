@@ -6,7 +6,7 @@ import { MY_PLAYERS, playerId, SIGNED_IN } from "../../fixtures/week3";
 import { Empty, ArrowLink, Modal, PageFrame, useAnnounce, useBackToOpener, useDevState } from "../../parts";
 import { cardFrom, compareGo, PATHS, pickTeamSwapping, SCREEN_NAME, transfersBuying, transfersSelling, type CardFrom } from "../../paths";
 import { markNews, type Mark } from "../../rift";
-import type { CardMark, CardTab, PlayerCardData } from "./card";
+import type { CardMark, CardTab, PlayerCardData } from "./types";
 import { CARD_FROM_PICK_TEAM, CARD_FROM_POINTS, CARD_WITH_NEWS, MARK_AT_PICK_TEAM } from "./fixtures";
 import { PlayerCard } from "./PlayerCard";
 import { WORDS } from "./words";

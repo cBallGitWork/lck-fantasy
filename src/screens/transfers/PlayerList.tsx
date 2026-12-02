@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { Cake, cx, Empty, firstClick, formatWon, Menu, Panel, pct, TeamCode, WarnMark } from "../../parts";
 import { PERSON_ROLES, ROLE_NAME } from "../../rift";
-import { ALL, listRows, outOf, weekAgainst, type Fixture, type ListFilters, type ListPlayer, type Note, type Plan, type RoleFilter, type SortKey, type SquadPlayer } from "./plan";
+import { ALL, listRows, outOf, weekAgainst, type Fixture, type ListFilters, type ListPlayer, type Note, type Plan, type RoleFilter, type SortKey, type SquadPlayer } from "./rules";
 import { keyFor, replacing, SORT_WORDS, sortLabel, teamLabel, WORDS } from "./words";
 import "./PlayerList.css";
 

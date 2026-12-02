@@ -1,11 +1,10 @@
 import { useReducer } from "react";
 import { cx, Deadline, MainAction, PageFrame, PageHead, Panel, SeriesList, SideSponsor, useAnnounce, ViewToggle } from "../../parts";
 import { DoubleCaptainOn, VIEWS as BOARD_VIEWS } from "../../rift";
-import { Bench, CardBoard, RiftBoard } from "./boards";
+import { Bench, CardBoard, RiftBoard } from "./Boards";
 import { Buffs } from "./Buffs";
 import type { PickTeamData } from "./fixtures";
-import type { ViewProps } from "./format";
-import { canSave, changeCount, DOUBLE_CAPTAIN, pickNews, pickReducer, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
+import { canSave, changeCount, DOUBLE_CAPTAIN, pickNews, pickReducer, type PickAction, type PickState, type PickTeam, type PickView, type ViewProps } from "./rules";
 import { PickCard } from "./PickCard";
 import { changes as changesWord, WORDS } from "./words";
 import "./pick-team.css";

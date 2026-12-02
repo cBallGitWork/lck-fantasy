@@ -40,7 +40,7 @@ import {
   type Manager,
   type ReceivedCheer,
   type SeriesItem,
-} from "./feed";
+} from "./rules";
 import { followCount, more, named, sent, WORDS } from "./words";
 import "./following.css";
 

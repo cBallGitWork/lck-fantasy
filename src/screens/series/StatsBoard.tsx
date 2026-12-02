@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { cx, LiveTag, NONE, outcome, pointsOf, signed } from "../../parts";
 import { ROLE_KEYS } from "../../rift";
 import { Board, Name, Spine, statColumns, toSpine, type End } from "./Board";
-import { eventOf } from "./events";
+import { eventOf } from "./rules";
 import { LineMark } from "./LineMark";
 import type { CoachCell, CoachLine, Game, GameCell, Person, PlayedSeries, PlayerLine, TeamSheet } from "./types";
 import { gameName, WORDS } from "./words";

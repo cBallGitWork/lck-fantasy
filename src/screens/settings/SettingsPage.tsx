@@ -17,7 +17,7 @@ import {
   timeIn,
   ViewToggle,
 } from "../../parts";
-import { CappedInput, LegalNames, Row, TEAM_OPTIONS } from "./form";
+import { CappedInput, LegalNames, Row, TEAM_OPTIONS } from "./Fields";
 import {
   BROWSER,
   canSave,
@@ -30,7 +30,7 @@ import {
   type SettingsTab,
   type SettingsValues,
   type ThemeChoice,
-} from "./settings";
+} from "./rules";
 import "./settings.css";
 import { browserZoneLabel, changeLine, fromProvider, hoursBefore, sentTo, TAB_NAMES, THEME_NAMES, WORDS } from "./words";
 

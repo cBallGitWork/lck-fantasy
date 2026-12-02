@@ -2,7 +2,7 @@ import { useState } from "react";
 import { browserZone, SAVED_NEWS, useAnnounce, useDevState } from "../../parts";
 import { DeleteSheet } from "./DeleteSheet";
 import { ACCOUNT, BROWSER_ZONE, COUNTRIES, DEADLINE_AT, DELETE_ROWS, DRAFT, LOCKED, NAME_MAX, REMINDER_HOURS, SAVED, ZONES } from "./fixtures";
-import { canSave, keepTheme, keptTheme, type Account, type DeleteRow, type SettingsTab, type SettingsValues } from "./settings";
+import { canSave, keepTheme, keptTheme, type Account, type DeleteRow, type SettingsTab, type SettingsValues } from "./rules";
 import { SettingsPage } from "./SettingsPage";
 
 const DATA_FILE = "flol-data.json";

@@ -3,7 +3,7 @@ import { SIGNED_IN } from "../../fixtures/week3";
 import { useDevState } from "../../parts";
 import { PATHS } from "../../paths";
 import { LCK_HUB } from "./fixtures";
-import { hubFromSearch, hubSearch } from "./hubState";
+import { hubFromSearch, hubSearch } from "./rules";
 import { LckHub } from "./LckHub";
 import type { HubTab } from "./types";
 

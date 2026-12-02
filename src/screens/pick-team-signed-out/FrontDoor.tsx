@@ -18,7 +18,7 @@ import {
   unpicked,
   type FrontDoorRules,
   type GuestPlayer,
-} from "./pick";
+} from "./rules";
 import { SignUpStepOne, SignUpStepTwo, type Provider, type SignUpAnswers } from "./SignUp";
 import { keyFor, nextAgainst, WORDS } from "./words";
 import "./pick-team-signed-out.css";

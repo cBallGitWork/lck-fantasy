@@ -1,6 +1,6 @@
 import { cx, NONE } from "../../parts";
 import { Board, Name } from "./Board";
-import { eventRows, type EventName } from "./events";
+import { eventRows, type EventName } from "./rules";
 import { LineMark } from "./LineMark";
 import type { PlayedSeries } from "./types";
 import { countOf, gameName } from "./words";

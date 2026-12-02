@@ -6,6 +6,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { pickOfPrice, pricedPickOf, settingsOf } from "../world/season";
+import type { Buff, BuffGameweek, BuffPlay } from "./buffs";
 import type { Armband } from "./carry";
 import { pickKey, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
 import { freeTransfersFor, settleTransfers, type ConfirmedTransfer, type TransferGameweek } from "./transfers";
@@ -59,6 +60,22 @@ export async function playedBuff(ctx: QueryCtx, entry: Id<"entries">, gameweek: 
   const held = buffs.find((one) => one.name === play.buff);
   if (held === undefined) throw new Error(`Entry ${entry} played ${play.buff}, a buff its season doesn't hold.`);
   return held;
+}
+
+/** An entry's buffs played, every gameweek's. */
+export const buffPlaysOf = (ctx: QueryCtx, entry: Id<"entries">) =>
+  ctx.db.query("buffPlays").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
+
+/** The season's buffs, an entry's plays and the gameweek, as `buffProblems` takes them. Every buff can
+ *  be played in every stage (spec/06), so each allows the gameweek's. */
+export function buffRules(season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], gameweek: Doc<"gameweeks">, plays: readonly Doc<"buffPlays">[]) {
+  const splitOf = (number: number) => String(gameweeks.find((one) => one.number === number)?.split);
+  const stageId = gameweek.stage ?? "";
+  return {
+    buffs: season.settings.buffs.map((held): Buff => ({ ...held, id: held.name, stageIds: [stageId] })),
+    plays: plays.map((play): BuffPlay => ({ buffId: play.buff, gameweekId: String(play.gameweek), splitId: splitOf(play.gameweek) })),
+    gameweek: { id: String(gameweek.number), splitId: String(gameweek.split), stageId } satisfies BuffGameweek,
+  };
 }
 
 /** The week stored as the entry's picks for `gameweek`, in place of any already there: the Captain's

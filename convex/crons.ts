@@ -10,4 +10,8 @@ const crons = cronJobs();
 
 crons.interval("read the league schedules", { minutes: SCHEDULE_READ_MINUTES }, internal.outbound.schedulePage.readSchedules);
 
+// Settled stats (spec/11, Final): each hour checks which seasons in play are due, each by its own
+// `settled.fetchEveryHours` (convex/outbound/settledStats.ts).
+crons.hourly("settled stats", { minuteUTC: 0 }, internal.outbound.settledStats.fetchDueSeasons);
+
 export default crons;

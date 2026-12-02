@@ -34,6 +34,10 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
   reading has come and 3 minutes then pass with nothing new. A game that never starts raises
   nothing. Example: T1 v Gen.G at 17:00; game 2 starts at 18:00 and raises no alert before then
   (Craig, 30 Nov 2026).
+- A game that never starts stops being read once its series is over on the schedule page (won,
+  or all its games done), or 6 hours after the series' scheduled start if it isn't over by then.
+  The 6 hours is data. No alert either way. Example: T1 beat Gen.G 2-0, so game 3 is read no more
+  (Craig, 2 Dec 2026).
 - If the feed dies mid-series, points already shown stay at the last reading, under the Not
   final tag, until the final points land; nothing new is added. Example: Caps on 9 at 18:00
   stays on 9 (Craig, 18 Nov 2026).

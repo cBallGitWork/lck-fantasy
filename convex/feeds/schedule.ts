@@ -54,7 +54,7 @@ export const storeSchedule = internalMutation({
       const row = await seriesRow(ctx, matchId);
       if (row === null) {
         if (over || at >= startsAt + stopAfterMs) continue;
-        await ctx.db.insert("scheduledSeries", { season: season._id, matchId, startsAt, games, state: "toCome" });
+        await ctx.db.insert("scheduledSeries", { season: season._id, matchId, startsAt, games, state: "toCome", started: [] });
         await book(ctx, matchId, startsAt, stopAfterMs);
         continue;
       }
@@ -121,18 +121,23 @@ async function book(ctx: MutationCtx, matchId: string, startsAt: number, stopAft
   await ctx.scheduler.runAt(startsAt + stopAfterMs, internal.feeds.schedule.stopSeries, { matchId });
 }
 
-/** Each of the series' games not yet read starts being read. */
+/** Each of the series' games not yet read starts being read, noted as one the series started. */
 async function watchGames(ctx: MutationCtx, row: Doc<"scheduledSeries">) {
+  const started = [...row.started];
   for (const { esportsGameId } of row.games) {
-    if ((await liveRow(ctx, esportsGameId)) === null) await startWatching(ctx, row.season, esportsGameId);
+    if ((await liveRow(ctx, esportsGameId)) !== null) continue;
+    await startWatching(ctx, row.season, esportsGameId);
+    started.push(esportsGameId);
   }
+  if (started.length > row.started.length) await ctx.db.patch(row._id, { started });
 }
 
-/** The series is done with: a game of it still waiting for its first reading is read no more. A game
- *  with a reading ends as any does, on its last frame or when its feed goes down. */
+/** The series is done with: a game it started that still waits for its first reading is read no more.
+ *  A game with a reading ends as any does, on its last frame or when its feed goes down; one an admin
+ *  pasted in is left to the admin. */
 async function stop(ctx: MutationCtx, row: Doc<"scheduledSeries">) {
   await ctx.db.patch(row._id, { state: "stopped" });
-  for (const { esportsGameId } of row.games) {
+  for (const esportsGameId of row.started) {
     const live = await liveRow(ctx, esportsGameId);
     if (live !== null && live.state === "polling" && live.reading === null) await ctx.db.delete(live._id);
   }

@@ -95,6 +95,15 @@ describe("reading starts on its own", () => {
     ]);
   });
 
+  test("a game an admin pasted in, still with no reading, carries on when its series stops", async () => {
+    const t = await loaded();
+    await t.mutation(internal.feeds.live.watchLiveGame, { ...SEASON, esportsGameId: GAME_3 });
+    await store(t, series());
+    await runAt(t, START, "startSeries");
+    await store(t, series(true));
+    expect((await frames(t)).map((row) => row.esportsGameId)).toEqual([GAME_3]);
+  });
+
   test("a series moved before it starts is booked again, and the old booking does nothing", async () => {
     const t = await loaded();
     await store(t, series());
@@ -140,10 +149,10 @@ describe("a game that never starts stops being read", () => {
 describe("reading the league page", () => {
   test("each competition's latest season's page is fetched and its series stored", async () => {
     const t = await loaded();
-    const fetch = vi.fn(() => Promise.resolve(new Response(pageOf(lyonGenToCome(leagueSlug)))));
+    const fetch = vi.fn<typeof globalThis.fetch>(() => Promise.resolve(new Response(pageOf(lyonGenToCome(leagueSlug)))));
     vi.stubGlobal("fetch", fetch);
     await t.action(internal.outbound.schedulePage.readSchedules, {});
-    expect(fetch.mock.calls).toEqual([[LEAGUE_PAGE + leagueSlug]]);
+    expect(fetch.mock.calls.map(([page]) => page)).toEqual([LEAGUE_PAGE + leagueSlug]);
     expect((await stored(t)).map((row) => row.games.map((game) => game.esportsGameId))).toEqual([LYON_GEN.games]);
   });
 

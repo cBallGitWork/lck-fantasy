@@ -42,4 +42,6 @@ export const scheduledSeries = defineTable({
   startsAt: v.number(),
   games: v.array(v.object({ esportsGameId: v.string(), number: v.number() })),
   state: literals(SCHEDULED_SERIES_STATES),
+  /** The games this series started reading: only these stop with it, never one an admin pasted in. */
+  started: v.array(v.string()),
 }).index("by_matchId", ["matchId"]);

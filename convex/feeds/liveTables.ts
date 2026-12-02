@@ -1,0 +1,48 @@
+// The live tables (spec/11, Live), held apart from schema.ts: each game in play's reading, and each
+// series lolesports.com's league page lists, whose games are read on their own.
+import { defineTable } from "convex/server";
+import { v } from "convex/values";
+import { literals } from "../helpers";
+import { liveReading } from "./liveWindow";
+
+/** A live game's feed: read once a minute while `polling`, then `finished`, or `down` when it
+ *  went quiet too long (spec/11, Live). */
+const LIVE_FEED_STATES = ["polling", "finished", "down"] as const;
+
+/** A scheduled series: `toCome` before its start, `reading` its games from then, `stopped` once it is
+ *  over on the page or its season's `stopAfterHours` pass. */
+const SCHEDULED_SERIES_STATES = ["toCome", "reading", "stopped"] as const;
+
+/** A game in play: the live feed's latest reading, folded from every window read so far (spec/11). */
+export const liveFrames = defineTable({
+  /** The feed's own game id, from lolesports.com's schedule pages or pasted in by an admin. */
+  esportsGameId: v.string(),
+  season: v.id("seasons"),
+  state: literals(LIVE_FEED_STATES),
+  /** When reading began, in ms since the epoch: the quiet spell that counts as down starts here
+   *  until the first new reading. */
+  since: v.number(),
+  /** When the last new reading came in; null before the first. */
+  readAt: v.union(v.number(), v.null()),
+  /** What went wrong on the latest read, for the alert if the feed goes down. */
+  lastError: v.optional(v.string()),
+  /** Null until the first window is read: no live points yet. */
+  reading: v.union(liveReading, v.null()),
+})
+  .index("by_esportsGameId", ["esportsGameId"])
+  .index("by_state", ["state"])
+  .index("by_season", ["season", "since"]);
+
+/** A series from lolesports.com's league page, stored before it starts so its games are read from
+ *  its scheduled start (convex/feeds/schedule.ts). */
+export const scheduledSeries = defineTable({
+  season: v.id("seasons"),
+  /** lolesports.com's id for the series. */
+  matchId: v.string(),
+  /** Its scheduled start, in ms since the epoch. */
+  startsAt: v.number(),
+  games: v.array(v.object({ esportsGameId: v.string(), number: v.number() })),
+  state: literals(SCHEDULED_SERIES_STATES),
+  /** The games this series started reading: only these stop with it, never one an admin pasted in. */
+  started: v.array(v.string()),
+}).index("by_matchId", ["matchId"]);

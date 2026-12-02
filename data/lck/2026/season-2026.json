@@ -235,6 +235,8 @@
     "live": {
       "pollSeconds": 5,
       "downAfterSeconds": 180,
+      "leagueSlug": "lck",
+      "stopAfterHours": 6,
       "replaySeconds": 60
     },
     "settled": {

@@ -25,6 +25,16 @@ export async function raiseAlert(ctx: MutationCtx, alert: NewAlert, zone: string
   if (earlier === null) await ctx.scheduler.runAfter(0, internal.outbound.email.emailAdmin, { subject: ALERT_SUBJECT, text: alert.message });
 }
 
+/** Whether an alert of `kind` naming `names` is still open: a fault that lasts is one row while it
+ *  is, not one each time it is met. */
+export async function hasOpenAlert(ctx: QueryCtx, kind: AlertKind, names: readonly string[]): Promise<boolean> {
+  const open = await ctx.db
+    .query("alerts")
+    .withIndex("by_closedAt", (q) => q.eq("closedAt", undefined))
+    .collect();
+  return open.some((alert) => alert.kind === kind && alert.names.join() === names.join());
+}
+
 /** An alert on the admin's list. */
 export interface ListedAlert {
   id: string;

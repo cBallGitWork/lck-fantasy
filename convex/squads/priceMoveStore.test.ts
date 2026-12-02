@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { WON_PER_M } from "../../shared/money";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
+import { SIM_SETTING } from "../admin/clock";
 import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { newEntry, world, type T } from "../leagues/store.setup";
 import { LCK_2027 } from "../world/season";
@@ -148,5 +149,53 @@ describe("each deadline's price move stored (spec/02, Price moves)", () => {
       for (const gameweek of await ctx.db.query("gameweeks").collect()) if (gameweek.number === 3) await ctx.db.patch(gameweek._id, { deadline: Date.now() - MS_PER_HOUR });
     });
     await expect(move(t, lck, 3)).rejects.toThrow("no price line");
+  });
+});
+
+describe("the real site's deadline job (spec/02, Price moves; spec/03, After a deadline)", () => {
+  const job = async (t: T) => {
+    await t.mutation(internal.squads.priceMoveStore.moveDuePrices, {});
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+  };
+  const moves = (t: T) => t.run((ctx) => ctx.db.query("priceMoves").collect());
+  const priceAlerts = (t: T) => t.run(async (ctx) => (await ctx.db.query("alerts").collect()).filter((alert) => alert.kind === "priceMove"));
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  test("moves prices at the latest passed deadline, once; an earlier one is never run late", async () => {
+    vi.useFakeTimers();
+    const { t, lck } = await season(1, ["Chovy"]);
+    await job(t);
+    await job(t);
+    expect(await moves(t)).toMatchObject([{ season: lck, gameweek: 3, moved: expect.any(Number) }]);
+    // Ruler, owned by nobody, falls a step from gameweek 4, for its transfers.
+    expect((await storedFrom(t, lck, 4)).get("Ruler")).toBe(pick("Ruler").won - m(0.2));
+    expect((await storedFrom(t, lck, 3)).size).toBe(0);
+  });
+
+  test("a move that can't run is one admin alert while it is open, and runs once it is fixed", async () => {
+    vi.useFakeTimers();
+    const { t, lck } = await season(1, ["Chovy"]);
+    await t.run((ctx) => ctx.db.patch(lck, { priceLines: undefined }));
+    await job(t);
+    await job(t);
+    expect(await moves(t)).toEqual([]);
+    const alerts = await priceAlerts(t);
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]!.message).toContain("each minute: Season");
+    expect(alerts[0]!.message).toContain("no price line");
+    await t.run((ctx) => ctx.db.patch(lck, { priceLines: PRICE_LINES }));
+    await job(t);
+    expect(await moves(t)).toMatchObject([{ gameweek: 3 }]);
+  });
+
+  test("does nothing on the sim, whose presses move prices at each deadline they pass", async () => {
+    vi.useFakeTimers();
+    vi.stubEnv(SIM_SETTING, "true");
+    const { t } = await season(1, ["Chovy"]);
+    await job(t);
+    expect(await moves(t)).toEqual([]);
   });
 });

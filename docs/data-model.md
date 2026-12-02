@@ -97,6 +97,7 @@ Notes:
 | `leagueEntries` | an entry in a league | league, entry, joined from gameweek |
 | `deadlineTiers` | an entry's Overall tier at a gameweek's deadline | season, gameweek, entry, tier |
 | `tierPicks` | Overall's Captains and buffs by tier for a gameweek | season, gameweek, the ten rows |
+| `priceMoves` | a gameweek's price move, run once after its deadline | season, gameweek, when, how many prices moved |
 
 - **A squad before sign-up.** The onboarding rule (pick first, sign up after) means a squad can
   exist with no manager. The draft squad lives in the browser, and becomes an `entries` row on

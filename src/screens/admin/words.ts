@@ -35,6 +35,7 @@ export const WORDS = {
     noLaneOpponent: "No lane opponent",
     pointsMismatch: "Points mismatch",
     pageError: "Page error",
+    priceMove: "Price move failed",
   } satisfies Record<AlertKind, string>,
   closedAlert: "Closed",
   close: "Close",

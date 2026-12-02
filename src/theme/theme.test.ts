@@ -127,6 +127,33 @@ test("a target drawn under 24px is hit at 24 or more: .hit-target grows its area
   }
 });
 
+test("the links and tabs drawn under 24px on the desk are hit at 24 (plate.md, Accessibility; UI-057)", () => {
+  // Fixtures (Home, Points, Pick Team), Star and Flop, Transfers' role tabs and names, the names on Stats,
+  // Series, Following and Price changes, and Help's pager.
+  for (const [file, pattern] of [
+    ["parts/display/SeriesList.tsx", /className="series-list__go hover-line hit-target"/],
+    ["screens/home/side.tsx", /className="hover-line hit-target"/],
+    ["screens/transfers/PlayerList.tsx", /cx\("transfers__tab hit-target"/],
+    ["screens/transfers/PlayerList.tsx", /className="key-bare hit-target" aria-pressed/],
+    ["screens/stats/StatsPage.tsx", /className="stats__name hover-line hit-target"/],
+    ["screens/series/Board.tsx", /<GoLink go=\{cardGo\(person.id, coach\)\} className="hit-target">/],
+    ["screens/price-changes/PriceChangesPage.tsx", /className="price-changes__name hover-line hit-target"/],
+    ["screens/help/HelpPage.tsx", /className="help__pager-link hit-target"/],
+    ["screens/help/HelpPage.tsx", /className="help__pager-link help__pager-link--next hit-target"/],
+  ] as const) {
+    expect(code(join(SRC, file)), file).toMatch(pattern);
+  }
+  const following = code(join(SRC, "screens/following/FollowingView.tsx"));
+  expect(following.match(/className="following__name hover-line hit-target"/g)).toHaveLength(2);
+  const stats = code(join(SRC, "screens/stats/stats.css"));
+  // A Stats name's hit area is clipped by no box round it but sideways, for its ellipsis.
+  expect(stats).toMatch(/\.stats__lead \{[^}]*overflow-x: clip;/);
+  expect(stats).toMatch(/\.stats__name \{[^}]*overflow-x: clip;/);
+  // Stats' filters: the select fills its box's height, so all of it opens the list.
+  expect(stats).toMatch(/\.stats__select \{[^}]*padding: 0 var\(--s-3\);/);
+  expect(stats).toMatch(/\.stats__select-input \{[^}]*padding-block: var\(--s-2\);/);
+});
+
 const PAIRS = [
   ["text", "bg"],
   ["text", "paper"],

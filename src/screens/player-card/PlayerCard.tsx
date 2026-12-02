@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { beyondStrip, money, inOut, LinkGo, oneDecimal, ordinal, OutlinedKey, pct, placeOf, PlayerPhoto, PriceMove, SeriesStrip, TabPanel, Tabs, Tag } from "../../parts";
+import { beyondStrip, BirthdayBanner, Cake, money, inOut, LinkGo, oneDecimal, ordinal, OutlinedKey, pct, placeOf, PlayerPhoto, PriceMove, SeriesStrip, TabPanel, Tabs, Tag } from "../../parts";
 import type { Go } from "../../paths";
 import { markKey, ROLE_NAME } from "../../rift";
 import { CARD_TABS, type CardActions, type CardTab, type CardTransfer, type PlayerCardData } from "./card";
@@ -49,6 +49,7 @@ export function PlayerCard({
   return (
     <div className="player-card">
       {card.news !== undefined && <p className="player-card__news">! {card.news}</p>}
+      <BirthdayBanner name={card.name} />
       <header className="player-card__head">
         <span className="player-card__portrait">
           <PlayerPhoto photo={card.photo} name={card.name} team={card.team} crest="crestSheet" />
@@ -59,6 +60,7 @@ export function PlayerCard({
           </Tag>
           <h1 className="player-card__name">
             {card.name}
+            <Cake name={card.name} />
             <span className="player-card__hangul" lang="ko">
               {card.hangul}
             </span>

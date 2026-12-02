@@ -8,9 +8,8 @@ import { now } from "../admin/clock";
 import { captainsOf as captainIds } from "../squads/carry";
 import type { Pick } from "../squads/squad";
 import { playedBuff, storedWeek } from "../squads/storedWeek";
-import { pricedPickOf, pricesFor } from "../world/season";
-import { gameweekOf } from "./store";
-import { picksShown } from "./tables";
+import { deadlinePassed, gameweekOf } from "../gameweeks/gameweek";
+import { pricedPickOf, pricesAt } from "../world/season";
 import { TIER_PICKS_FROM_GAMEWEEK, tierPicks, type DeadlinePicks } from "./tierPicks";
 import { overallTier } from "./tiers";
 
@@ -25,7 +24,7 @@ export const countTierPicks = internalMutation({
   },
   handler: async (ctx, { season, gameweek, ranks }) => {
     const { deadline } = await gameweekOf(ctx, season, gameweek);
-    if (!picksShown(deadline, await now(ctx))) throw new Error(`Gameweek ${gameweek}'s deadline hasn't passed: its picks can still change.`);
+    if (!deadlinePassed(deadline, await now(ctx))) throw new Error(`Gameweek ${gameweek}'s deadline hasn't passed: its picks can still change.`);
     if ((await countOf(ctx, season, gameweek)) !== null) throw new Error(`Gameweek ${gameweek}'s Captains and buffs are already counted.`);
     const { settings } = (await ctx.db.get(season))!;
     const effects = new Map(settings.buffs.map((buff) => [buff.name, buff.effect]));
@@ -40,7 +39,7 @@ export const countTierPicks = internalMutation({
       managers.push({ tier, captains: await captainsOf(ctx, entry, gameweek), buff: buff?.name ?? null });
     }
 
-    const prices = pricesFor(await ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season)).collect(), gameweek);
+    const prices = await pricesAt(ctx, season, gameweek);
     const rows = tierPicks(managers, prices).map(({ captain, buff, ...row }) => ({
       ...row,
       captain: captain && { ...pricedPickOf(captain.pick), share: captain.share },
@@ -58,7 +57,7 @@ export const tierPicksOf = internalQuery({
   handler: async (ctx, { season, gameweek, entry }) => {
     if (gameweek < TIER_PICKS_FROM_GAMEWEEK) return null;
     const { deadline } = await gameweekOf(ctx, season, gameweek);
-    if (!picksShown(deadline, await now(ctx))) return null;
+    if (!deadlinePassed(deadline, await now(ctx))) return null;
     const count = await countOf(ctx, season, gameweek);
     if (count === null) return null;
     const mine =

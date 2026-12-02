@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { allPicks, type Squad } from "../../../convex/squads/squad";
 import type { TeamCode } from "../../fixtures/week3";
-import { cx, Deadline, formatWon, MainAction, NONE, OutlinedKey, PageFrame, PageHead, Toast, ViewToggle } from "../../parts";
+import { Cake, cx, Deadline, formatWon, MainAction, NONE, OutlinedKey, PageFrame, PageHead, Toast, ViewToggle } from "../../parts";
 import { BENCH_SLOTS, BenchBar, BenchTile, isBench, LINEUP_ORDER, Rift, RIFT_SLOTS, RIFT_VIEW, ROLE_NAME, Tile, type SquadSlot } from "../../rift";
 import { PlayerList, type ListFilters } from "./PlayerList";
 import {
@@ -151,7 +151,7 @@ export function FrontDoor(props: FrontDoorProps) {
               return (
                 <tr key={slot}>
                   <td className="quiet">{name}</td>
-                  <td>{p ? <b>{p.name}</b> : NONE} {p?.team}</td>
+                  <td>{p ? <><b>{p.name}</b><Cake name={p.name} /></> : NONE} {p?.team}</td>
                   <td className="pick-team-signed-out__num num">{p ? formatWon(p.priceWon) : ""}</td>
                   <td>
                     <button type="button" className="pick-team-signed-out__add" aria-label={p ? keyFor(WORDS.remove, p.name) : name} onClick={() => tap(slot, p)}>

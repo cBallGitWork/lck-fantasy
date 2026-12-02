@@ -187,14 +187,13 @@ describe("buffs (spec/06)", () => {
 
 describe("two regions keep separate squads (spec/16)", () => {
   test("a transfer in the LCK leaves the account's LEC squad as it was", async () => {
-    const { t, confirm, read } = await world();
+    const { t, me, confirm, read } = await world();
     const lec = { ...LCK_2027, ...season(), competition: { ...LCK_2027.competition, name: "LEC" } };
     await t.mutation(internal.world.season.loadSeason, { data: lec });
     const g2 = await t.run((ctx) => ctx.db.insert("teams", { name: "G2", oeId: "oe-g2" }));
-    const { entry: lecEntry } = await t.mutation(internal.signIn.store.saveSecondTeam, {
+    const { entry: lecEntry } = await me.mutation(internal.signIn.store.saveSecondTeam, {
       competition: "LEC",
       year: 2027,
-      account: ACCOUNT,
       squad: SQUAD,
       teamName: "Caps Lock",
       favouriteTeam: g2,
@@ -209,10 +208,10 @@ describe("the account is the sign-in's, never the call's (spec/09-onboarding.md:
   test("SQ-809: signed in as Jun, a Save sent with Minji's account is refused and her lineup stays as it was", async () => {
     const { t, t1, read } = await world();
     const team = { ...LCK, squad: SQUAD, favouriteTeam: t1, country: "KR", agreedVersion: "2026-11-18" };
-    await t.mutation(internal.signIn.store.saveNewTeam, { ...team, account: "jun", teamName: "Jun FC" });
+    const jun = t.withIdentity({ subject: "jun" });
+    await jun.mutation(internal.signIn.store.saveNewTeam, { ...team, teamName: "Jun FC" });
     const minjis = await read(1);
     const save = { ...LCK, gameweek: 1, squad: SQUAD, captain: "Ruler" };
-    const jun = t.withIdentity({ subject: "jun" });
     await expect(jun.mutation(week.saveLineup, { ...save, account: ACCOUNT } as never)).rejects.toThrow();
     expect(await refusal(t.mutation(week.saveLineup, save))).toEqual({ rule: "signedOut" });
     await jun.mutation(week.saveLineup, save);

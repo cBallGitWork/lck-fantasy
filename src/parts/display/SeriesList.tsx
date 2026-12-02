@@ -60,7 +60,7 @@ export function SeriesList({ series, ruled }: { series: readonly SeriesRow[]; ru
           <div key={s.id} className="series-list__row">
             <span className="quiet">{day}</span>
             <span>
-              <GoLink go={seriesGo(s.id)} className="series-list__go hover-line">
+              <GoLink go={seriesGo(s.id)} className="series-list__go hover-line hit-target">
                 {teams}
               </GoLink>
             </span>

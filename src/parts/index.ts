@@ -21,6 +21,8 @@ export { Hint } from "./display/Hint";
 export { LinkGo } from "./controls/LinkGo";
 export { MainAction } from "./controls/MainAction";
 export { MeDot } from "./display/MeDot";
+export { BirthdayBanner } from "./display/BirthdayBanner";
+export { Cake } from "./display/Cake";
 export { Menu, type MenuItem } from "./controls/Menu";
 export { Modal, wrapFocus } from "./controls/Modal";
 export { plainOptions, Select } from "./controls/Select";

@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import {
+  Cake,
   CHEER_KEY,
   CHEER_LABEL,
   CHEER_WORD,
@@ -109,7 +110,7 @@ export function FollowingView({ data, ...act }: { data: FollowingData } & Follow
 function Who({ manager }: { manager: Manager }) {
   return (
     <span className="following__who">
-      <GoLink className="following__name hover-line" go={profileGo(manager.id)}>
+      <GoLink className="following__name hover-line hit-target" go={profileGo(manager.id)}>
         {manager.name}
       </GoLink>
       <small className="following__team">{manager.team}</small>
@@ -157,7 +158,8 @@ function Series({ item, multiplier }: { item: SeriesItem; multiplier: number }) 
         {item.players.map((p, i) => (
           <Fragment key={p.name}>
             {i > 0 && DOT}
-            <TeamCode team={p.team} /> {p.name} {playerPoints(p, multiplier)}
+            <TeamCode team={p.team} /> {p.name}
+            <Cake name={p.name} /> {playerPoints(p, multiplier)}
           </Fragment>
         ))}
       </small>
@@ -225,7 +227,7 @@ function Received({ cheer }: { cheer: ReceivedCheer }) {
           <>
             <span>
               {CHEER_WORD[cheer.kind]} {WORDS.from}{" "}
-              <GoLink className="following__name hover-line" go={profileGo(cheer.from.id)}>
+              <GoLink className="following__name hover-line hit-target" go={profileGo(cheer.from.id)}>
                 {cheer.from.name}
               </GoLink>
             </span>

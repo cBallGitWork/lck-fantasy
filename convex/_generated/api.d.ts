@@ -16,6 +16,7 @@ import type {
 import type * as admin_access from "../admin/access.js";
 import type * as admin_alerts from "../admin/alerts.js";
 import type * as admin_clock from "../admin/clock.js";
+import type * as admin_pageErrors from "../admin/pageErrors.js";
 import type * as admin_seasonReport from "../admin/seasonReport.js";
 import type * as admin_sim from "../admin/sim.js";
 import type * as admin_teamNames from "../admin/teamNames.js";
@@ -33,6 +34,7 @@ import type * as following_feed from "../following/feed.js";
 import type * as following_fit from "../following/fit.js";
 import type * as following_follows from "../following/follows.js";
 import type * as following_lines from "../following/lines.js";
+import type * as gameweeks_entryGameweeks from "../gameweeks/entryGameweeks.js";
 import type * as gameweeks_pointsStore from "../gameweeks/pointsStore.js";
 import type * as gameweeks_starAndFlop from "../gameweeks/starAndFlop.js";
 import type * as leagues_membership from "../leagues/membership.js";
@@ -75,6 +77,7 @@ declare const fullApi: ApiFromModules<{
   "admin/access": typeof admin_access;
   "admin/alerts": typeof admin_alerts;
   "admin/clock": typeof admin_clock;
+  "admin/pageErrors": typeof admin_pageErrors;
   "admin/seasonReport": typeof admin_seasonReport;
   "admin/sim": typeof admin_sim;
   "admin/teamNames": typeof admin_teamNames;
@@ -92,6 +95,7 @@ declare const fullApi: ApiFromModules<{
   "following/fit": typeof following_fit;
   "following/follows": typeof following_follows;
   "following/lines": typeof following_lines;
+  "gameweeks/entryGameweeks": typeof gameweeks_entryGameweeks;
   "gameweeks/pointsStore": typeof gameweeks_pointsStore;
   "gameweeks/starAndFlop": typeof gameweeks_starAndFlop;
   "leagues/membership": typeof leagues_membership;

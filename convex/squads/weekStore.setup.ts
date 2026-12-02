@@ -65,9 +65,9 @@ export async function world(data = season()) {
   const t = convexTest(schema, modules);
   await t.mutation(internal.world.season.loadSeason, { data });
   const t1 = await t.run((ctx) => ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }));
-  const { entry } = await t.mutation(internal.signIn.store.saveNewTeam, {
+  const me = t.withIdentity({ subject: `${ACCOUNT}|session` });
+  const { entry } = await me.mutation(internal.signIn.store.saveNewTeam, {
     ...LCK,
-    account: ACCOUNT,
     squad: SQUAD,
     teamName: "Baron Steal FC",
     favouriteTeam: t1,
@@ -75,10 +75,10 @@ export async function world(data = season()) {
     agreedVersion: "2026-11-18",
   });
   const args = (gameweek: number) => ({ ...LCK, gameweek });
-  const me = t.withIdentity({ subject: `${ACCOUNT}|session` });
   return {
     t,
     t1,
+    me,
     entry,
     confirm: (gameweek: number, ...transfers: [Pick, Pick][]) =>
       me.mutation(week.confirmTransfers, { ...args(gameweek), transfers: transfers.map(([out, pickIn]) => ({ out, in: pickIn })) }),

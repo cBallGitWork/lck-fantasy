@@ -52,7 +52,6 @@ export function PointsRift({ starters, open, onOpen }: TeamProps) {
           team={p.team}
           at={RIFT_SLOTS[p.slot]}
           mark={p.mark}
-          birthday={p.birthday}
           points={<TileTotal player={p} />}
           line={p.series.length === 0 ? WORDS.didntPlay : undefined}
           selected={p.name === open}

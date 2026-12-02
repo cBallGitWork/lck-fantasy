@@ -71,5 +71,5 @@ export async function openAlertCounts(ctx: QueryCtx): Promise<Record<AlertKind, 
 
 /** Every points mismatch raised, open or closed, for the season report. */
 export async function mismatchCount(ctx: QueryCtx): Promise<number> {
-  return (await ctx.db.query("alerts").withIndex("by_kind", (q) => q.eq("kind", "pointsMismatch")).collect()).length;
+  return (await ctx.db.query("alerts").withIndex("by_kind_at", (q) => q.eq("kind", "pointsMismatch")).collect()).length;
 }

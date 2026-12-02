@@ -1,4 +1,4 @@
-import { Deadline, formatWon, MainAction, Modal, TeamCode } from "../../parts";
+import { Cake, Deadline, formatWon, MainAction, Modal, TeamCode } from "../../parts";
 import { costLabel } from "./Confirmed";
 import type { ListPlayer, SquadPlayer } from "./plan";
 import { WORDS } from "./words";
@@ -8,7 +8,8 @@ import "./ConfirmSheet.css";
 function Side({ p }: { p: ListPlayer }) {
   return (
     <>
-      <b>{p.name}</b> <span className="quiet"><TeamCode team={p.team} wide /></span> <span className="num">{formatWon(p.priceWon)}</span>
+      <b>{p.name}</b>
+      <Cake name={p.name} /> <span className="quiet"><TeamCode team={p.team} wide /></span> <span className="num">{formatWon(p.priceWon)}</span>
     </>
   );
 }

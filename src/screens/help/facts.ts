@@ -21,6 +21,8 @@ export const BUDGET = formatWon(settings.budget);
 export const FREE_PER_WEEK = settings.transfers.freePerGameweek;
 export const BANK_CAP = settings.transfers.bankCap;
 export const FREE_AFTER_UNLIMITED = settings.transfers.freeAfterUnlimited;
+/** One price move, up or down, from transfers, form or ownership alike (spec/02). */
+export const PRICE_STEP = settings.prices.step;
 
 /** The data Help's tables read: the scoring, and the competition's tier cut-offs and deadlines. */
 export interface HelpData {

@@ -5,9 +5,10 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
-import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { internalAction, internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { hasOpenAlert, raiseAlert } from "../admin/alerts";
 import { isSim, now } from "../admin/clock";
+import { errorText } from "../helpers";
 import { deadlinePassed, findGameweek, gameweekOf, gameweeksOf, nextGameweek } from "../gameweeks/gameweek";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import { pickOfPrice, pricedPickOf, priceRowsOf, pricesFor } from "../world/season";
@@ -55,21 +56,37 @@ export const moveDuePrices = internalMutation({
 
 /** One deadline's move for the deadline job: run once, its second call does nothing. One that can't
  *  run, such as a season with no price line, is an admin alert, once while it is open; the job tries
- *  again at its next run, so a fix lands before the gameweek's transfers open. */
-export const moveAtDeadline = internalMutation({
+ *  again at its next run, so a fix lands before the gameweek's transfers open. The move is a mutation
+ *  of its own, so one that throws part-way stores none of its prices. */
+export const moveAtDeadline = internalAction({
+  args: { season: v.id("seasons"), gameweek: v.number() },
+  handler: async (ctx, args) => {
+    try {
+      await ctx.runMutation(internal.squads.priceMoveStore.moveOnce, args);
+    } catch (e) {
+      await ctx.runMutation(internal.squads.priceMoveStore.moveFailed, { ...args, error: errorText(e) });
+    }
+  },
+});
+
+/** The deadline job's move: nothing once it has run. */
+export const moveOnce = internalMutation({
   args: { season: v.id("seasons"), gameweek: v.number() },
   handler: async (ctx, { season, gameweek }) => {
-    if ((await moveRun(ctx, season, gameweek)) !== null) return;
-    try {
-      await moveAt(ctx, season, gameweek);
-    } catch (error) {
-      const names = [season, String(gameweek)];
-      if (await hasOpenAlert(ctx, "priceMove", names)) return;
-      const { year, competition } = (await ctx.db.get(season))!;
-      const { name, timeZone } = (await ctx.db.get(competition))!;
-      const message = `Prices didn't move at ${name} ${year} gameweek ${gameweek}'s deadline, and the deadline job tries again each minute:${(error as Error).message}`;
-      await raiseAlert(ctx, { kind: "priceMove", message, names }, timeZone);
-    }
+    if ((await moveRun(ctx, season, gameweek)) === null) await moveAt(ctx, season, gameweek);
+  },
+});
+
+/** A deadline's move that couldn't run, said to the admin once while its alert is open. */
+export const moveFailed = internalMutation({
+  args: { season: v.id("seasons"), gameweek: v.number(), error: v.string() },
+  handler: async (ctx, { season, gameweek, error }) => {
+    const names = [season, String(gameweek)];
+    if (await hasOpenAlert(ctx, "priceMove", names)) return;
+    const { year, competition } = (await ctx.db.get(season))!;
+    const { name, timeZone } = (await ctx.db.get(competition))!;
+    const message = `Prices didn't move at ${name} ${year} gameweek ${gameweek}'s deadline, and the deadline job tries again each minute: ${error}`;
+    await raiseAlert(ctx, { kind: "priceMove", message, names }, timeZone);
   },
 });
 

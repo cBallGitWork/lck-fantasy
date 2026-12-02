@@ -184,6 +184,7 @@ describe("the real site's deadline job (spec/02, Price moves; spec/03, After a d
     expect(await moves(t)).toEqual([]);
     const alerts = await priceAlerts(t);
     expect(alerts).toHaveLength(1);
+    expect(alerts[0]!.message).toContain("each minute: Season");
     expect(alerts[0]!.message).toContain("no price line");
     await t.run((ctx) => ctx.db.patch(lck, { priceLines: PRICE_LINES }));
     await job(t);

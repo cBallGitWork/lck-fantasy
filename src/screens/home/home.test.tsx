@@ -156,7 +156,7 @@ describe("nothing live (1440-idle.png)", () => {
 
   test("draws the seven starters as Card view's cards, the bench as a row", () => {
     const markup = html(<Home data={HOME_IDLE} />);
-    expect(markup.match(/class="pcard[ "]/g)).toHaveLength(7);
+    expect(markup.match(/class="lineup-card[ "]/g)).toHaveLength(7);
     expect(markup).toContain('class="home__bench"');
   });
 
@@ -186,7 +186,7 @@ describe("a played buff (spec/12, Home)", () => {
     expectInOrder(out, ["Week 4 lineup", "Bench Boost", "Top", "Zeus", "Coach", "kkOma", "1. Mid", "Bdd", "KT", "v T1, DK", "2. Jungle", "Cuzz"]);
     expectInOrder(out, deadline("9h45m", ["Buff", "Bench Boost"]));
     const markup = html(<Home data={HOME_BOOST} />);
-    expect(markup.match(/class="pcard[ "]/g)).toHaveLength(9);
+    expect(markup.match(/class="lineup-card[ "]/g)).toHaveLength(9);
     expect(markup).not.toContain('class="home__bench"');
     expect(markup).toContain('<svg class="buff-icon home__buff-icon"');
   });

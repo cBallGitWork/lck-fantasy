@@ -41,7 +41,7 @@ export interface LineupCardProps {
 export function LineupCard(p: LineupCardProps) {
   const mark = p.mark && <MarkBadge mark={p.mark} size="card" className="pcard__mark" />;
   return (
-    <div className={cx("pcard", p.selected && "pcard--selected", p.state && `pcard--${p.state}`)} {...selectable(p.onSelect, p.selected)}>
+    <div className={cx("lineup-card", p.selected && "lineup-card--selected", p.state && `lineup-card--${p.state}`)} {...selectable(p.onSelect, p.selected)}>
       <div className="pcard__role">{p.strip ?? <SlotName slot={p.slot} label={ROLE_NAME[p.slot]} />}</div>
       <div className="pcard__photo">
         {p.slot === "coach" ? <Crest team={p.team} size="crestPortrait" /> : <PlayerPhoto photo={p.photo} name={p.name} team={p.team} crest="crestPortrait" />}

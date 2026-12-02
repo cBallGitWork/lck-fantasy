@@ -1,0 +1,12 @@
+.news-flag__icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.news-flag__sign {
+  fill: var(--news);
+  stroke: var(--on-news);
+}
+.news-flag__mark {
+  fill: var(--on-news);
+}

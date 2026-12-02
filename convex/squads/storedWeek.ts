@@ -133,7 +133,12 @@ export function weekRules(season: Doc<"seasons">, gameweek: Doc<"gameweeks">): W
  *  locked; unlimited before a split's first deadline, in an
  *  unlimited stage, and before the entry's own first deadline, as a late joiner's are (spec/09).
  *  Top-ups aren't stored yet, so none is topped up. */
-export function transferWeek(season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], gameweek: Doc<"gameweeks">, entry: Doc<"entries">): TransferGameweek {
+export function transferWeek(
+  season: Doc<"seasons">,
+  gameweeks: readonly Doc<"gameweeks">[],
+  gameweek: Doc<"gameweeks">,
+  entry: Pick<Doc<"entries">, "firstGameweek">,
+): TransferGameweek {
   const before = gameweeks.find((one) => one.number === gameweek.number - 1);
   const opensSplit = before === undefined || before.split !== gameweek.split;
   const { reopenDays, loadingMinutes = 0 } = settingsOf(season, gameweek).settings.transfers;

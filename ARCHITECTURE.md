@@ -12,7 +12,7 @@ reason, and a change to either changes this file.
 
 | Job | Service | Why |
 |---|---|---|
-| Backend | [Convex](https://docs.convex.dev): database, live queries, timers, sign-in | live points reach browsers with no extra service; deadlines and price changes are timers saved with the data; one vendor, hard-capped free plan; Craig and Claude already know its rough edges |
+| Backend | [Convex](https://docs.convex.dev): database, live queries, timers, sign-in | live points reach browsers with no extra service; deadlines and price changes are timers saved with the data; one vendor, on the Pro plan since 2 Dec 2026 (usage past its allowance is billed); Craig and Claude already know its rough edges |
 | Pages | Vercel, Pro plan | staging runs on Craig's Pro team; how it deploys is under [Deploys](#deploys) |
 | Sign-in | Google and Discord, through Convex Auth (Craig, 13 Nov 2026) | no passwords to keep, and no sign-in email to break across devices |
 | Email | Resend, for the opt-in deadline reminder and weekly recap | the free plan's 100 emails a day is the limit to watch at launch |

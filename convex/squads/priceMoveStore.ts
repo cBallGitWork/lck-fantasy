@@ -35,10 +35,10 @@ export const movePrices = internalMutation({
 });
 
 async function moveAt(ctx: MutationCtx, seasonId: Id<"seasons">, gameweek: number): Promise<{ moved: number | null }> {
-  const row = await gameweekOf(ctx, seasonId, gameweek);
-  const { deadline, split } = row;
+  const current = await gameweekOf(ctx, seasonId, gameweek);
+  const { deadline, split } = current;
   if (!deadlinePassed(deadline, await now(ctx))) throw new Error(`Gameweek ${gameweek}'s deadline hasn't passed: its squads can still change.`);
-  const next = await nextGameweek(ctx, row);
+  const next = await nextGameweek(ctx, current);
   const opensSplit = (await findGameweek(ctx, seasonId, gameweek - 1))?.split !== split;
   if (opensSplit || next?.split !== split) return { moved: null };
 

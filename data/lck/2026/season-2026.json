@@ -237,6 +237,9 @@
       "downAfterSeconds": 180,
       "replaySeconds": 60
     },
+    "settled": {
+      "fetchEveryHours": 3
+    },
     "scoring": {
       "player": {
         "kills": {

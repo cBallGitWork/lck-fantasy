@@ -93,6 +93,9 @@ export const seasonSettings = v.object({
     /** The sim's only: how long a replayed game takes, about a minute (spec/10, The road to launch). */
     replaySeconds: v.optional(v.number()),
   }),
+  /** Settled stats (spec/11, Final): how many hours apart Oracle's Elixir's file and Leaguepedia's
+   *  pages are fetched for a season in play (Craig, 2 Dec 2026, #618). Required, as `live` is. */
+  settled: v.object({ fetchEveryHours: v.number() }),
   /** The scoring table (spec/05): convex/scoring/game.ts's PlayerTable and CoachTable, and
    *  convex/scoring/series.ts's SeriesRules. Required, as `live` is. */
   scoring: v.object({

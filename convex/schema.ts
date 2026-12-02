@@ -74,6 +74,9 @@ export default defineSchema({
     madeUp: v.boolean(),
     /** Each split's price line, from its first prices; unset where prices were set by hand. */
     priceLines: v.optional(v.array(splitPriceLine)),
+    /** Oracle's Elixir's file's Google Drive id, set by an admin (convex/feeds/settled.ts), and when it was last fetched. */
+    oeFileId: v.optional(v.string()),
+    settledFetchedAt: v.optional(v.number()),
   }).index("by_competition", ["competition", "year"]),
   gameweeks: defineTable({
     season: v.id("seasons"),
@@ -173,7 +176,8 @@ export default defineSchema({
     reading: v.union(liveReading, v.null()),
   })
     .index("by_esportsGameId", ["esportsGameId"])
-    .index("by_state", ["state"]),
+    .index("by_state", ["state"])
+    .index("by_season", ["season", "since"]),
 
   // The game (convex/signIn makes a manager, its entry and its picks on sign-up).
   managers: defineTable({

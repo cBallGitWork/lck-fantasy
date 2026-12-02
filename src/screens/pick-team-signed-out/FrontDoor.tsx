@@ -19,7 +19,7 @@ import {
   type FrontDoorRules,
   type GuestPlayer,
 } from "./pick";
-import { continueSignIn, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
+import { continueSignIn, firstSignUpStep, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
 import { keyFor, nextAgainst, WORDS } from "./words";
 import "./pick-team-signed-out.css";
 
@@ -166,17 +166,14 @@ export function FrontDoor(props: FrontDoorProps) {
       )}
       <div className="pick-team-signed-out__bar">
         <span className="quiet">{block}</span>
-        <MainAction disabledReason={block === undefined ? undefined : ""} onClick={() => setStep(signIn.signedIn ? 2 : 1)}>
+        <MainAction disabledReason={block === undefined ? undefined : ""} onClick={() => setStep(firstSignUpStep(signIn.signedIn))}>
           {WORDS.save}
         </MainAction>
       </div>
       {step === 1 && (
         <SignUpStepOne
           squadSize={squadSize(rules.squad)}
-          onContinue={(chosen) => {
-            const notOpen = continueSignIn(chosen, signIn);
-            if (notOpen) say(notOpen);
-          }}
+          onContinue={(chosen) => void continueSignIn(chosen, signIn).then((line) => line && say(line))}
           onClose={() => setStep(0)}
         />
       )}

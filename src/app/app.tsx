@@ -27,10 +27,8 @@ function ConvexSignIn({ children }: { children: ReactNode }) {
   const open = useQuery(api.signIn.providers.signInOpen) ?? [];
   const { isAuthenticated } = useConvexAuth();
   const actions = useAuthActions();
-  const signIn = (provider: string) =>
-    void actions.signIn(provider, { redirectTo: here() }).catch((error: unknown) => console.error(`Sign-in with ${provider} failed:`, error));
-  const signOut = () => void actions.signOut().catch((error: unknown) => console.error("Sign out failed:", error));
-  return <SignInProvider value={{ open, signedIn: isAuthenticated, signIn, signOut }}>{children}</SignInProvider>;
+  const signIn = async (provider: string) => void (await actions.signIn(provider, { redirectTo: here() }));
+  return <SignInProvider value={{ open, signedIn: isAuthenticated, signIn, signOut: actions.signOut }}>{children}</SignInProvider>;
 }
 
 /** The app, inside Convex and its sign-in when it has a client. */

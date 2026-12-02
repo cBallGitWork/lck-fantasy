@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { budgetProblems } from "../../../convex/squads/budget";
 import { squadProblems } from "../../../convex/squads/squad";
 import { COUNTRIES } from "../../fixtures/managers";
@@ -10,7 +10,8 @@ import { NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtu
 import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
 import { listed } from "./PlayerList";
 import { add, autoFilled, bankOf, countryFrom, EMPTY_SQUAD, holders, leftToPick, pricesOf, removeAt, saveBlock, squadSize, teamCapLine, unpicked, type GuestPlayer } from "./pick";
-import { canSaveTeam, continueSignIn, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
+import { NO_SIGN_IN } from "../../parts";
+import { canSaveTeam, continueSignIn, firstSignUpStep, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
 import { joinedCheer, SIGN_IN_NOT_OPEN } from "./words";
 
 const props: FrontDoorProps = {
@@ -214,24 +215,43 @@ describe("the sign-up sheets", () => {
 
   // Craig, 2 Dec 2026: until the four keys are set, Continue says sign-in isn't open yet and the squad stays kept.
   describe("Continue with Google or Discord", () => {
-    const signIn = (open: string[]) => {
+    const signIn = (open: string[], fails = false) => {
       const went: string[] = [];
-      return { went, signIn: { open, signedIn: false, signIn: (provider: string) => went.push(provider), signOut: noop } };
+      const go = async (provider: string) => {
+        went.push(provider);
+        if (fails) throw new Error("the provider said no");
+      };
+      return { went, signIn: { ...NO_SIGN_IN, open, signIn: go } };
     };
 
-    test("with no keys set, it signs in nowhere and says sign-in isn't open yet, the squad kept", () => {
+    test("with no keys set, it signs in nowhere and says sign-in isn't open yet, the squad kept", async () => {
       const { went, signIn: none } = signIn([]);
-      expect(continueSignIn("Google", none)).toBe("Sign-in isn't open yet. Your squad is kept in this browser.");
-      expect(continueSignIn("Discord", none)).toBe(SIGN_IN_NOT_OPEN);
+      expect(await continueSignIn("Google", none)).toBe("Sign-in isn't open yet. Your squad is kept in this browser.");
+      expect(await continueSignIn("Discord", none)).toBe(SIGN_IN_NOT_OPEN);
       expect(went).toEqual([]);
     });
 
-    test("an open provider leaves to sign in with it; the other still isn't open", () => {
+    test("an open provider leaves to sign in with it; the other still isn't open", async () => {
       const { went, signIn: google } = signIn(["google"]);
-      expect(continueSignIn("Google", google)).toBeNull();
-      expect(continueSignIn("Discord", google)).toBe(SIGN_IN_NOT_OPEN);
+      expect(await continueSignIn("Google", google)).toBeNull();
+      expect(await continueSignIn("Discord", google)).toBe(SIGN_IN_NOT_OPEN);
       expect(went).toEqual(["google"]);
     });
+
+    test("a sign-in that fails says so, never silently, the squad kept", async () => {
+      const error = vi.spyOn(console, "error").mockImplementation(noop);
+      const { went, signIn: failing } = signIn(["discord"], true);
+      expect(await continueSignIn("Discord", failing)).toBe("Couldn't sign in. Try again. Your squad is kept in this browser.");
+      expect(went).toEqual(["discord"]);
+      expect(error).toHaveBeenCalledOnce();
+      error.mockRestore();
+    });
+  });
+
+  // spec/09, Signing in again: a browser stays signed in, so its Save team skips choosing a sign-in.
+  test("Save team opens on step 1 signed out, and on step 2 signed in", () => {
+    expect(firstSignUpStep(false)).toBe(1);
+    expect(firstSignUpStep(true)).toBe(2);
   });
 
   test("Save team cheers the new team by its name", () => {

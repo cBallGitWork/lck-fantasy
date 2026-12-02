@@ -75,7 +75,8 @@ describe("test managers make their week at each deadline (#400)", () => {
     expect(last.some((one) => one.hits > 0)).toBe(true);
     expect(last.some((one) => one.buffs.length > 0)).toBe(true);
     expect(await t.run((ctx) => ctx.db.query("alerts").collect())).toEqual([]);
-  });
+    // Two seconds alone; the full suite in parallel slows it past the default.
+  }, 60_000);
 
   test("once a gameweek, however many presses fall before its deadline", async () => {
     const { t, season } = await signedUp(3);

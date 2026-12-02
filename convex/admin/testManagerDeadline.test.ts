@@ -1,0 +1,100 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { internal } from "../_generated/api";
+import type { Id } from "../_generated/dataModel";
+import { squadProblems } from "../squads/squad";
+import { storedWeek, weekTransfers } from "../squads/storedWeek";
+import { LCK_2027 } from "../world/season";
+import { sum } from "../../shared/sum";
+import { MS_PER_HOUR } from "../../shared/time";
+import { SIM_SETTING } from "./clock";
+import { add, world, type World } from "./testManagerStore.setup";
+
+const deadlineOf = (gameweek: number) => Date.parse(LCK_2027.gameweeks.find((one) => one.number === gameweek)!.deadline);
+
+/** Test managers signed up on the sim before gameweek 1's deadline. */
+async function signedUp(managers: number) {
+  const t = await world();
+  await t.mutation(internal.admin.clock.startSimClock, { at: deadlineOf(1) - MS_PER_HOUR });
+  await add(t, managers);
+  await t.finishAllScheduledFunctions(vi.runAllTimers);
+  const season = await t.run(async (ctx) => (await ctx.db.query("seasons").first())!._id);
+  return { t, season };
+}
+
+/** The clock an hour before `gameweek`'s deadline: its transfers open, the one before it passed. */
+const hourBefore = (t: World, gameweek: number) => t.mutation(internal.admin.clock.startSimClock, { at: deadlineOf(gameweek) - MS_PER_HOUR });
+
+async function play(t: World, season: Id<"seasons">) {
+  const first = await t.mutation(internal.admin.testManagerDeadline.playTestManagers, { season });
+  await t.finishAllScheduledFunctions(vi.runAllTimers);
+  return first;
+}
+
+/** Each test manager's week as stored for `gameweek`, his bank, his transfers and his buffs. */
+const stored = (t: World, gameweek: number) =>
+  t.run(async (ctx) => {
+    const entries = await ctx.db.query("entries").collect();
+    return Promise.all(
+      entries.map(async (entry) => {
+        const { squad, armband } = (await storedWeek(ctx, entry._id, gameweek))!;
+        return {
+        week: { squad, armband },
+        bank: entry.bank!,
+        transfers: await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect(),
+        buffs: await ctx.db.query("buffPlays").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect(),
+        // His −6s over the season so far.
+        hits: sum(await Promise.all(LCK_2027.gameweeks.filter((one) => one.number <= gameweek).map(async (one) => (await weekTransfers(ctx, entry, one.number)).hits))),
+        };
+      }),
+    );
+  });
+
+describe("test managers make their week at each deadline (#400)", () => {
+  beforeEach(() => {
+    vi.stubEnv(SIM_SETTING, "true");
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
+  test("a season of every style through the saves: legal squads, money kept, transfers, a −6, buffs, no refusals", async () => {
+    const { t, season } = await signedUp(30);
+    for (const gameweek of LCK_2027.gameweeks.slice(1).map((one) => one.number)) {
+      await hourBefore(t, gameweek);
+      expect(await play(t, season)).toEqual({ made: 25, gameweek });
+      for (const { week, bank } of await stored(t, gameweek)) {
+        expect(squadProblems(week.squad, LCK_2027.settings.squad)).toEqual([]);
+        expect(bank).toBeGreaterThanOrEqual(0);
+        expect(week.squad.starters.some((s) => s.pick.id === week.armband.captain && s.slot !== "coach")).toBe(true);
+      }
+    }
+    const last = await stored(t, LCK_2027.gameweeks.at(-1)!.number);
+    expect(last.some((one) => one.transfers.length > 0)).toBe(true);
+    expect(last.some((one) => one.hits > 0)).toBe(true);
+    expect(last.some((one) => one.buffs.length > 0)).toBe(true);
+    expect(await t.run((ctx) => ctx.db.query("alerts").collect())).toEqual([]);
+  });
+
+  test("once a gameweek, however many presses fall before its deadline", async () => {
+    const { t, season } = await signedUp(3);
+    await hourBefore(t, 2);
+    expect(await play(t, season)).toEqual({ made: 3, gameweek: 2 });
+    expect(await play(t, season)).toEqual({ made: 0, gameweek: null });
+  });
+
+  test("a gameweek they picked their squad for at sign-up is left as it is", async () => {
+    const { t, season } = await signedUp(3);
+    expect(await play(t, season)).toEqual({ made: 0, gameweek: 1 });
+  });
+
+  test("a deadline's price move hands on to them: they make the week it opens", async () => {
+    const { t, season } = await signedUp(3);
+    await t.mutation(internal.admin.clock.startSimClock, { at: deadlineOf(1) + 2 * MS_PER_HOUR });
+    await t.mutation(internal.squads.priceMoveStore.movePrices, { season, gameweeks: [1], thenTestManagers: true });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    const made = await t.run((ctx) => ctx.db.query("testManagerWeeks").collect());
+    expect(made.map((row) => row.gameweek)).toEqual([2]);
+  });
+});

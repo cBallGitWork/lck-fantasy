@@ -2,10 +2,11 @@
 // the little markdown they use (paragraphs, `- ` lists, **bold**, links to each other).
 
 const LEGAL_PAGES = ["privacy", "terms"] as const;
-export type LegalPage = (typeof LEGAL_PAGES)[number];
+/** Which legal page: `privacy` or `terms`. */
+export type LegalDoc = (typeof LEGAL_PAGES)[number];
 
 /** A run of a line: plain, bold, or a link to the other legal page. */
-export type Run = { text: string; bold?: true; page?: LegalPage };
+export type Run = { text: string; bold?: true; page?: LegalDoc };
 
 export type Block = { kind: "paragraph"; runs: Run[] } | { kind: "list"; items: Run[][] };
 
@@ -17,7 +18,7 @@ const LIST_ITEM = "- ";
 /** `**bold**`, or `[Privacy](privacy.md)`. */
 const MARK = /\*\*(.+?)\*\*|\[([^\]]+)\]\((\w+)\.md\)/g;
 
-const isPage = (name: string): name is LegalPage => (LEGAL_PAGES as readonly string[]).includes(name);
+const isPage = (name: string): name is LegalDoc => (LEGAL_PAGES as readonly string[]).includes(name);
 
 /** A line's runs; a link to a file that isn't a legal page stays as its words. */
 export function runs(line: string): Run[] {

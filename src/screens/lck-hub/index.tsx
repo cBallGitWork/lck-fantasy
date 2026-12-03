@@ -4,7 +4,7 @@ import { useDevState } from "../../parts";
 import { PATHS } from "../../paths";
 import { LCK_HUB } from "./fixtures";
 import { hubFromSearch, hubSearch } from "./rules";
-import { LckHub } from "./LckHub";
+import { LckHubPage } from "./LckHubPage";
 import type { HubTab } from "./types";
 
 /**
@@ -17,7 +17,7 @@ export function LckHubScreen() {
   const search: Record<string, unknown> = useSearch({ strict: false });
   const navigate = useNavigate();
   return (
-    <LckHub
+    <LckHubPage
       data={LCK_HUB}
       account={SIGNED_IN}
       start={hubFromSearch(LCK_HUB, search, tab)}

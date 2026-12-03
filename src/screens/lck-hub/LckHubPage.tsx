@@ -40,7 +40,7 @@ function TabView({ data, state, act }: { data: LckHubData; state: HubState; act:
  * The LCK hub (docs/design/approved/lck-hub/): the competition and the deadline; Fixtures,
  * Results, Standings and Teams, with the stage under them save on Teams; Sheep Esports' news beside.
  */
-export function LckHub({
+export function LckHubPage({
   data,
   account,
   tab,

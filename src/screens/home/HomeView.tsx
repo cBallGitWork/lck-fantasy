@@ -32,7 +32,7 @@ function HomeHead({ data }: { data: HomeData }) {
  * the week's lineup); under it the week's series, Following and All managers; in the side column the
  * Deadline panel, the week's, Leagues and the sponsor.
  */
-export function HomePage({ data, actions }: { data: HomeData; actions: HomeActions }) {
+export function HomeView({ data, actions }: { data: HomeData; actions: HomeActions }) {
   const side = (
     <>
       <DeadlinePanel deadline={data.deadline} onPickTeam={actions.onPickTeam} onTransfers={actions.onTransfers} />

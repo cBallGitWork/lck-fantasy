@@ -4,6 +4,7 @@ import { v, type Infer } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
+import { findGameweek, gameweeksOf } from "../gameweeks/gameweek";
 import { competitionFields, gameweekState, pricedPick } from "../schema";
 import { seasonSettings, split, splitPriceLine, stage } from "./seasonSettings";
 import type { Prices } from "../squads/budget";
@@ -46,15 +47,18 @@ export async function storeSeason(ctx: MutationCtx, data: SeasonFile): Promise<I
   return season;
 }
 
+/** A season as a call names it: its competition and year. */
+export const seasonArgs = { competition: v.string(), year: v.number() };
+
 /** A season's settings, splits, gameweeks in number order and prices; null before it is loaded. */
 export const seasonOf = internalQuery({
-  args: { competition: v.string(), year: v.number() },
+  args: seasonArgs,
   handler: async (ctx, args) => {
     const found = await findSeason(ctx, args.competition, args.year);
     if (found === null) return null;
     const { competition, season } = found;
-    const gameweeks = await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season._id)).collect();
-    const prices = await ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season._id)).collect();
+    const gameweeks = await gameweeksOf(ctx, season._id);
+    const prices = await priceRowsOf(ctx, season._id);
     return {
       competition: {
         name: competition.name,
@@ -126,10 +130,7 @@ async function upsertGameweeks(ctx: MutationCtx, season: Id<"seasons">, data: Se
       throw new Error(`Gameweek ${number}'s stage ${stage} isn't one of split ${split}'s stages.`);
     }
     const fields = { season, number, split, deadline: utcMs(deadline), state, stage };
-    const existing = await ctx.db
-      .query("gameweeks")
-      .withIndex("by_season", (q) => q.eq("season", season).eq("number", number))
-      .unique();
+    const existing = await findGameweek(ctx, season, number);
     if (existing === null) {
       await ctx.db.insert("gameweeks", { ...fields, ranUnder: fresh });
       continue;
@@ -211,9 +212,18 @@ function rosterFor(rows: readonly PriceRow[], gameweek: number): Roster {
   return new Map([...latestRows(rows, gameweek)].map(([key, row]) => [key, pickOfPrice(row)]));
 }
 
+/** Every price row a season holds, each gameweek's moves included. */
+export const priceRowsOf = (ctx: QueryCtx, season: Id<"seasons">): Promise<Doc<"prices">[]> =>
+  ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season)).collect();
+
+/** A season's prices for `gameweek`. */
+export async function pricesAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: number): Promise<Prices> {
+  return pricesFor(await priceRowsOf(ctx, season), gameweek);
+}
+
 /** A season's prices and roster for `gameweek`, read together. */
 export async function marketAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: number): Promise<{ prices: Prices; roster: Roster }> {
-  const rows = await ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season)).collect();
+  const rows = await priceRowsOf(ctx, season);
   return { prices: pricesFor(rows, gameweek), roster: rosterFor(rows, gameweek) };
 }
 

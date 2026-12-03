@@ -1,5 +1,5 @@
 import { COUNTRIES } from "../../fixtures/managers";
-import { useAnnounce, useDevState } from "../../parts";
+import { useAnnounce, useDevState, useSignIn } from "../../parts";
 import { COMPETITION_ID, NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtures";
 import { FrontDoor } from "./FrontDoor";
 import { forgetGuestSquad, keepGuestSquad, readGuestSquad } from "./guestSquad";
@@ -35,7 +35,9 @@ const keptSquad = () =>
 
 /**
  * The front door (docs/design/approved/front-door/), on its made-up Week 4 until the backend feeds it.
- * The squad is kept in this browser as it changes. Until Convex Auth is wired and Save team calls
+ * The squad is kept in this browser as it changes, so it is there when a sign-in comes back.
+ * Continue with Google or Discord signs in through Convex Auth once its keys are set, and a signed-in
+ * Save team opens on step 2. Until the front door reads the server's players and Save team calls
  * `saveNewTeam`, Save team stores nothing: it keeps the squad and says sign-up isn't open yet, so
  * no cheer and no Pick Team (spec/09). `?state=part` opens the part-picked picture, in dev.
  */
@@ -45,6 +47,7 @@ export function FrontDoorScreen() {
   return (
     <FrontDoor
       {...WEEK}
+      signIn={useSignIn()}
       players={PLAYERS}
       rules={RULES}
       next={NEXT}

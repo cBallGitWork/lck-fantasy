@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { browserZone, SAVED_NEWS, useAnnounce, useDevState } from "../../parts";
+import { browserZone, SAVED_NEWS, useAnnounce, useDevState, useSignIn } from "../../parts";
 import { DeleteSheet } from "./DeleteSheet";
 import { ACCOUNT, BROWSER_ZONE, COUNTRIES, DEADLINE_AT, DELETE_ROWS, DRAFT, LOCKED, NAME_MAX, REMINDER_HOURS, SAVED, ZONES } from "./fixtures";
 import { canSave, keepTheme, keptTheme, type Account, type DeleteRow, type SettingsTab, type SettingsValues } from "./rules";
 import { SettingsPage } from "./SettingsPage";
+import { WORDS } from "./words";
 
 const DATA_FILE = "flol-data.json";
 
@@ -36,7 +37,14 @@ export function SettingsScreen() {
     account: { firstTab: "Account" },
     delete: { firstTab: "Account", deleting: true },
   });
-  return <Settings {...dev} />;
+  const signIn = useSignIn();
+  const announce = useAnnounce();
+  const signOut = () =>
+    void signIn.signOut().catch((error: unknown) => {
+      console.error("Sign out failed:", error);
+      announce(WORDS.signOutFailed);
+    });
+  return <Settings {...dev} {...(signIn.signedIn ? { onSignOut: signOut } : {})} />;
 }
 
 /** Settings (docs/design/approved/settings/), holding the draft (the saved settings, unless given) until Save; the backend saves, signs out and deletes for real. */

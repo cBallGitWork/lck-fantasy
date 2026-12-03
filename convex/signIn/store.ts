@@ -1,6 +1,7 @@
 // Sign-up stored (spec/09, Signing up): Save team turns a guest's squad into a manager, an entry and its
 // picks, at that moment's prices, and enters it into Overall, its country's and its team's leagues
 // (spec/08). Each saves for the signed-in account, read from the sign-in and never from an argument (SQ-809).
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { sum } from "../../shared/sum";
 import type { Doc, Id } from "../_generated/dataModel";
@@ -8,21 +9,15 @@ import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from
 import { now } from "../admin/clock";
 import type { TestManagerStyle } from "../admin/testManagers";
 import { refuse } from "../refusal";
-import { marketAt, requireSeason } from "../world/season";
+import { gameweeksOf } from "../gameweeks/gameweek";
+import { marketAt, requireSeason, seasonArgs } from "../world/season";
 import { joinAutoLeagues } from "../leagues/store";
-import { literals } from "../helpers";
 import { teamCodesOf } from "../world/teams";
 import { requirePrice, type Prices } from "../squads/budget";
-import { allPicks, offRoster, pickKey, PLAYER_ROLES, STARTER_SLOTS, type Roster, type Squad } from "../squads/squad";
+import { allPicks, offRoster, pickKey, squadArg, type Roster, type Squad } from "../squads/squad";
 import { writeWeek } from "../squads/storedWeek";
 import { admit, type InviteRefusal } from "./invites";
 import { firstCaptain, firstScoringGameweek, signUpProblems, type SignUpProblem } from "./signUp";
-
-/** A squad's pick and the squad as a call sends them (convex/squads/squad.ts's Pick and Squad), and
- *  the season it is for. */
-export const pick = v.object({ id: v.string(), teamId: v.string(), role: literals([...PLAYER_ROLES, "coach"]) });
-export const squad = v.object({ starters: v.array(v.object({ slot: literals(STARTER_SLOTS), pick })), bench: v.array(pick) });
-export const season = { competition: v.string(), year: v.number() };
 
 /** Why a Save was refused, for the sheet to say: nobody signed in, a sign-up rule, every deadline
  *  gone, an account that already has a team this season, a closed test it has no invite to, or, on
@@ -40,7 +35,7 @@ const refuseSave = refuse<SaveRefusal>;
 /** What either sheet's Save team sends: the season, the squad and the team's two answers; who is
  *  saving comes from the sign-in. `invite` is the code in a personal invite's link, while the season
  *  runs as a closed test. */
-const teamArgs = { ...season, squad, teamName: v.string(), favouriteTeam: v.string(), invite: v.optional(v.string()) };
+const teamArgs = { ...seasonArgs, squad: squadArg, teamName: v.string(), favouriteTeam: v.string(), invite: v.optional(v.string()) };
 
 /** Save team: the guest's squad, bought at this moment's prices, becomes the account's entry for the
  *  season. It starts on 0 points and scores from its first deadline still to come (spec/09, Joining
@@ -103,8 +98,7 @@ export interface SignUpMarket {
 }
 
 export async function signUpMarket(ctx: QueryCtx, competition: string, season: Id<"seasons">, at: number): Promise<SignUpMarket | null> {
-  const gameweeks = await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect();
-  const firstGameweek = firstScoringGameweek(at, gameweeks);
+  const firstGameweek = firstScoringGameweek(at, await gameweeksOf(ctx, season));
   if (firstGameweek === null) return null;
   const { prices, roster } = await marketAt(ctx, season, firstGameweek);
   const teamIds = [...(await teamCodesOf(ctx, competition)).keys()] as string[];
@@ -186,7 +180,7 @@ async function storeEntry(ctx: MutationCtx, season: Doc<"seasons">, { firstGamew
 /** On log-in: whether the signed-in account already has a team this season. If it has, that team wins
  *  and the guest's squad is dropped with no question (spec/09, Signing in again). */
 export const hasTeam = internalQuery({
-  args: season,
+  args: seasonArgs,
   handler: async (ctx, args) => {
     const account = await requireSignedIn(ctx);
     const { season } = await requireSeason(ctx, args.competition, args.year);
@@ -195,12 +189,8 @@ export const hasTeam = internalQuery({
 });
 
 /** The signed-in account (spec/09-onboarding.md:23), read from the sign-in and never from an argument;
- *  null when nobody is signed in. It is the subject's part before "|", the user id as Convex Auth's
- *  `getAuthUserId` reads it, so wiring Convex Auth (#42) keeps it. */
-export async function signedInAccount(ctx: QueryCtx): Promise<string | null> {
-  const identity = await ctx.auth.getUserIdentity();
-  return identity === null ? null : identity.subject.split("|")[0]!;
-}
+ *  null when nobody is signed in. It is Convex Auth's user id (convex/auth.ts). */
+export const signedInAccount = (ctx: QueryCtx): Promise<string | null> => getAuthUserId(ctx);
 
 /** The signed-in account; refused as `signedOut` when nobody is signed in. */
 async function requireSignedIn(ctx: QueryCtx): Promise<string> {

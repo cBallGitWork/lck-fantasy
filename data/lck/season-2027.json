@@ -59,7 +59,7 @@
       { "tier": "iron", "division": 3, "topPercent": 99 },
       { "tier": "iron", "division": 4, "topPercent": 100 }
     ],
-    "live": { "pollSeconds": 60, "downAfterSeconds": 180 },
+    "live": { "pollSeconds": 60, "downAfterSeconds": 180, "leagueSlug": "lck", "stopAfterHours": 6 },
     "scoring": {
       "player": {
         "kills": { "on": true, "per": { "top": 2, "jungle": 3, "mid": 3, "bot": 3, "support": 2 }, "max": 3 },

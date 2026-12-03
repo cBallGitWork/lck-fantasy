@@ -87,4 +87,5 @@ Helpers with no look of their own.
 - `byFileName.ts`: a folder of drawings keyed by file name (`T1`): the crests, kits and flags.
 - `weeks.ts`: a week in the address (`/points/2`, `/perfect-game/3`).
 - `rememberedView.ts`: the view a manager last chose, kept in the browser under `VIEW_KEYS` (Pick Team, Points and Perfect game share one; Transfers its own).
+- `signIn.tsx`: `useSignIn`, the sign-in a screen reads: the providers open, signed in or not, Sign in and Sign out; the app fills it from Convex Auth (`src/app/app.tsx`).
 - `devState.ts`: `useDevState`, the approved picture's state a screen opens on `?state=` in dev only (`src/app/devStates.ts` lists them).

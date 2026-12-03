@@ -7,7 +7,7 @@ import { expectInOrder, html, text } from "../../testing/render";
 import { Buffs } from "./Buffs";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM, type PickPlayer } from "./fixtures";
 import { changeCount, pickReducer, type PickAction, type PickState } from "./rules";
-import { PickTeamView } from "./PickTeam";
+import { PickTeamView } from "./PickTeamView";
 
 const playerOf = (id: string) => PICK_TEAM_DATA.players[id] as PickPlayer;
 const reduce = pickReducer(

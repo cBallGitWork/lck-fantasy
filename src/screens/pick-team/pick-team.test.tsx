@@ -9,7 +9,7 @@ import { measure } from "../../theme";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM, type PickPlayer } from "./fixtures";
 import { changeCount, pickNews, pickReducer, swapIds, type PickAction, type PickState } from "./rules";
-import { PickTeamView } from "./PickTeam";
+import { PickTeamView } from "./PickTeamView";
 
 const roleOf = (id: string) => (PICK_TEAM_DATA.players[id] as PickPlayer).role;
 const priceOf = (id: string) => (PICK_TEAM_DATA.players[id] as PickPlayer).priceM;

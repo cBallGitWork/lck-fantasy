@@ -284,7 +284,7 @@ test("Overall's tier and the C carry their hover's lines (spec/12, Words)", () =
 
 test("Home's lineup wears crests, as its picture and Card view, until photos exist; never shirts (Craig, 1 Dec 2026, on #585; UI-346)", () => {
   const markup = html(<LineupPanel data={HOME_IDLE} />);
-  const portraits = markup.split('class="pcard__photo"').slice(1);
+  const portraits = markup.split('class="lineup-card__photo"').slice(1);
   expect(portraits).toHaveLength(HOME_IDLE.lineup.length);
   // A starter with no photo yet, and the coach, take the crest.
   const crested = portraits.filter((p) => /^><(img|span) class="(crest|player-photo player-photo--crest)/.test(p));

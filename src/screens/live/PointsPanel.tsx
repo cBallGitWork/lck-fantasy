@@ -1,7 +1,7 @@
-import { Cake, DOT, gameNo, GoLink, LinkGo, LiveTag, NONE, NotFinalTag, SectionHead, TeamCode, VERSUS } from "../../parts";
+import { Cake, DOT, gameNo, GoLink, ArrowLink, LiveTag, NONE, NotFinalTag, SectionHead, TeamCode, VERSUS } from "../../parts";
 import { cardGo, PATHS, profileGo } from "../../paths";
 import { MarkBadge, RoleIcon } from "../../rift";
-import type { Panel, PanelPlayer, RestPlayer } from "./types";
+import type { PointsPanelData, PanelPlayer, RestPlayer } from "./types";
 import { WORDS } from "./words";
 
 /** This series' games: `G1 4 · G2 1 Live 3/0/2`, a dash for a game with no reading. */
@@ -55,7 +55,7 @@ function RestRow({ player }: { player: RestPlayer }) {
 }
 
 /** Your week with Average and Highest, your players in the series, the rest of your week, Points ›. */
-export function PointsPanel({ panel, down }: { panel: Panel; down?: boolean }) {
+export function PointsPanel({ panel, down }: { panel: PointsPanelData; down?: boolean }) {
   const { week, series } = panel;
   return (
     <>
@@ -90,7 +90,7 @@ export function PointsPanel({ panel, down }: { panel: Panel; down?: boolean }) {
         <RestRow key={p.id} player={p} />
       ))}
       <span className="live__more">
-        <LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>
+        <ArrowLink go={{ to: PATHS.points }}>{WORDS.points}</ArrowLink>
       </span>
     </>
   );

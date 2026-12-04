@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { Cake, cx, firstClick, formatWon, oneDecimal, Panel, TeamCode, weekName } from "../../parts";
 import { ROLE_NAME, Shirt, type PersonRole } from "../../rift";
 import type { SlotHolder } from "./lineup";
-import { weekAgainst, type Fixture } from "./plan";
+import { weekAgainst, type Fixture } from "./rules";
 import { keyFor, WORDS } from "./words";
 import "./SquadList.css";
 

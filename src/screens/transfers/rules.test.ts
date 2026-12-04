@@ -25,7 +25,7 @@ import {
   weekAgainst,
   type ListFilters,
   type Plan,
-} from "./plan";
+} from "./rules";
 import { groupAt } from "./spots";
 import { formatWon, WON_PER_M } from "../../parts";
 import type { SquadSlot } from "../../rift";

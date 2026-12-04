@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { Crest, firstClick, formatWon, LinkGo, ordinal, pct, perGame } from "../../parts";
+import { Crest, firstClick, formatWon, ArrowLink, ordinal, pct, perGame } from "../../parts";
 import { cardGo } from "../../paths";
 import { RiftCard } from "../../rift";
-import type { CardFacts } from "./card";
-import type { ListPlayer } from "./plan";
+import type { CardFacts } from "./types";
+import type { ListPlayer } from "./rules";
 import { of, seasonRank, WORDS } from "./words";
 import "./TransferCard.css";
 
@@ -61,7 +61,7 @@ export function TransferCard({ player: p, facts, mine, onKey }: { player: ListPl
           </>
         )}
         <span className="transfers__card-keys">
-          <LinkGo go={cardGo(p.id, p.role === "coach")}>{WORDS.fullCard}</LinkGo>
+          <ArrowLink go={cardGo(p.id, p.role === "coach")}>{WORDS.fullCard}</ArrowLink>
           <button type="button" className={mine ? "transfers__card-sell" : "transfers__card-buy"} onClick={firstClick(onKey)}>
             {mine ? WORDS.sellKey : WORDS.buyKey}
           </button>

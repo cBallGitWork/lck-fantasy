@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { WORDS } from "./words";
-import { cardKeysGo } from ".";
+import { cardKeysGo } from "./PlayerCardPage";
 
 // The card's keys: which it shows, by where it opened and whose card it is, and where each goes.
 

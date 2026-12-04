@@ -1,9 +1,9 @@
 import { PageFrame, PageHead, Placeholder, SeriesPanel, SideSponsor, TierMark } from "../../parts";
-import { AllManagers, Following, type Cheering } from "./band";
+import { AllManagers, Following, type Cheering } from "./Band";
 import "./home.css";
-import { LineupPanel } from "./Idle";
-import { StreamPanel } from "./Live";
-import { DeadlinePanel, Leagues, WeekPanel, type DeadlineKeys } from "./side";
+import { LineupPanel } from "./LineupPanel";
+import { StreamPanel } from "./StreamPanel";
+import { DeadlinePanel, Leagues, WeekPanel, type DeadlineKeys } from "./Side";
 import type { HomeData } from "./types";
 import { seriesTitle, WORDS } from "./words";
 
@@ -16,7 +16,7 @@ interface HomeActions extends Cheering, DeadlineKeys {
 function HomeHead({ data }: { data: HomeData }) {
   return (
     <div className="home__head">
-      <PageHead title={data.team} hangul={data.hangul} />
+      <PageHead title={data.teamName} hangul={data.hangul} />
       <div className="home__tier">
         <TierMark standing={data.overall} />
         <span className="home__badge">
@@ -32,7 +32,7 @@ function HomeHead({ data }: { data: HomeData }) {
  * the week's lineup); under it the week's series, Following and All managers; in the side column the
  * Deadline panel, the week's, Leagues and the sponsor.
  */
-export function HomePage({ data, actions }: { data: HomeData; actions: HomeActions }) {
+export function HomeView({ data, actions }: { data: HomeData; actions: HomeActions }) {
   const side = (
     <>
       <DeadlinePanel deadline={data.deadline} onPickTeam={actions.onPickTeam} onTransfers={actions.onTransfers} />
@@ -42,7 +42,7 @@ export function HomePage({ data, actions }: { data: HomeData; actions: HomeActio
     </>
   );
   return (
-    <PageFrame screen="home" active="home" account={data.team} side={side} sponsorNoted>
+    <PageFrame screen="home" active="home" account={data.teamName} side={side} sponsorNoted>
       <HomeHead data={data} />
       <p className="home__what">{WORDS.what}</p>
       {data.state === "live" ? <StreamPanel data={data} onPickStream={actions.onPickStream} /> : <LineupPanel data={data} buff={data.deadline.buff} />}

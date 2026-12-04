@@ -2,15 +2,15 @@
 import { describe, expect, test } from "vitest";
 import { ROSTERS } from "../../fixtures/rosters";
 import { FAKER_SEASON, KKOMA_SEASON } from "../../fixtures/t1Season";
-import { MANAGER } from "../../fixtures/week3";
+import { SAMPLE_MANAGER } from "../../fixtures/week3";
 import { NONE, sum } from "../../parts";
 import { expectInOrder, html, plain, text } from "../../testing/render";
 import { SEASON_COACHES, SEASON_PLAYERS, SPANS, STATS_BY_SPAN } from "./fixtures";
-import { listRows, nextView, pageLabel, pageRows, priceChoices, START_VIEW, type StatsView } from "./stats";
+import { listRows, nextView, pageLabel, pageRows, priceChoices, START_VIEW, type StatsView } from "./rules";
 import { StatsPage } from "./StatsPage";
 
 const page = (view: Partial<StatsView>, rows = SEASON_PLAYERS) => (
-  <StatsPage account={MANAGER.team} view={{ ...START_VIEW, ...view }} rows={rows} spans={SPANS} onChange={() => {}} />
+  <StatsPage account={SAMPLE_MANAGER.teamName} view={{ ...START_VIEW, ...view }} rows={rows} spans={SPANS} onChange={() => {}} />
 );
 
 /** The first page of names, in order, at the preview's moment (stats.html's frame; the points are every page's). */

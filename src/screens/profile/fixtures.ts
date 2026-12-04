@@ -17,7 +17,7 @@ export type FollowState = "following" | "follow" | "requested" | "self";
 export interface ProfileManager {
   id: string;
   name: string;
-  team: string;
+  teamName: string;
   /** The manager's country: the flag before their name (spec/16, Flags). */
   country: string;
   /** The team name in hangul, on the banner (spec/13). */
@@ -62,7 +62,7 @@ export interface PointsWeek {
   /** The buff played that week. */
   buff?: BuffName;
   /** Her team that week; absent until the backend feeds it. */
-  team?: ProfilePick[];
+  squad?: ProfilePick[];
   cheers: Parked[];
 }
 
@@ -159,7 +159,7 @@ export const PROFILE: ProfileData = {
   manager: {
     id: MANAGERS.minji.id,
     name: MANAGERS.minji.name,
-    team: MANAGERS.minji.team,
+    teamName: MANAGERS.minji.teamName,
     country: MANAGERS.minji.country,
     hangul: "쵸비는 바로 거기 있었다",
     follow: "following",
@@ -176,7 +176,7 @@ export const PROFILE: ProfileData = {
       highestBy: TOP_MANAGER.id,
       final: false,
       buff: "Bench Boost",
-      team: WEEK3_TEAM,
+      squad: WEEK3_TEAM,
       cheers: [
         { kind: "jeer", line: "The template was right there, mate.", from: MANAGERS.dan.name },
         { kind: "cheer", line: "This coffee is Keria-tier support.", from: MANAGERS.jae.name },
@@ -231,7 +231,7 @@ export const TOP_PROFILE: ProfileData = {
   manager: {
     id: TOP_MANAGER.id,
     name: TOP_MANAGER.name,
-    team: TOP_MANAGER.team,
+    teamName: TOP_MANAGER.teamName,
     country: TOP_MANAGER.country,
     hangul: "뱅뱅 봇",
     follow: "follow",

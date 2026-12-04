@@ -140,8 +140,8 @@ test("a tile on the Rift is its role strip, team code and name, then its band: a
 
 test("a player with news carries the yellow warning triangle, named by his news", () => {
   const out = html(<Tile slot="bot" name="Gumayusi" team="T1" at={RIFT_SLOTS.bot} flag="Not starting" />);
-  expect(out).toMatch(/class="tile__flag" role="img" aria-label="Not starting"[^>]*><svg class="tile__flag-icon"/);
-  expect(out).toContain("tile__flag-sign");
+  expect(out).toMatch(/class="tile__flag" role="img" aria-label="Not starting"[^>]*><svg class="news-flag__icon"/);
+  expect(out).toContain("news-flag__sign");
 });
 
 test("the five roles lead the lineup, and the squad is the seven and the bench", () => {

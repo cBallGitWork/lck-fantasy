@@ -13,7 +13,7 @@ import {
   COACH_DIFF_MULTIPLIER,
   countdown,
   LIVE_SERIES_ID,
-  MANAGER,
+  SAMPLE_MANAGER,
   MY_PLAYERS,
   MY_WEEK3,
   PICK_TEAM_SQUAD,
@@ -91,9 +91,9 @@ const following = (final: boolean): HomeFollowing => ({
   received: { cheer: "jeer", line: "Sell your bot laner", from: MANAGERS.minji.first, week: 3 },
 });
 
-const SHARED: Pick<HomeShared, "team" | "hangul" | "overall" | "leagues"> = {
-  team: MANAGER.team,
-  hangul: MANAGER.hangul,
+const SHARED: Pick<HomeShared, "teamName" | "hangul" | "overall" | "leagues"> = {
+  teamName: SAMPLE_MANAGER.teamName,
+  hangul: SAMPLE_MANAGER.hangul,
   overall: { tier: MY_OVERALL.tier, rank: MY_OVERALL.rank, move: MY_OVERALL.move },
   leagues: MY_LEAGUES.map(({ id, name, kind, rank, move }) => ({ id, name, kind, rank, move })),
 };

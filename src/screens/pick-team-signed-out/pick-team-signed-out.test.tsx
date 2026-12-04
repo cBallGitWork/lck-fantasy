@@ -7,9 +7,9 @@ import { PATHS } from "../../paths";
 import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, hovers, html, htmlAt, noop, text } from "../../testing/render";
 import { NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtures";
-import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
+import { FrontDoorPage, type FrontDoorProps } from "./FrontDoorPage";
 import { listed } from "./PlayerList";
-import { add, autoFilled, bankOf, countryFrom, EMPTY_SQUAD, holders, leftToPick, pricesOf, removeAt, saveBlock, squadSize, teamCapLine, unpicked, type GuestPlayer } from "./pick";
+import { add, autoFilled, bankOf, countryFrom, EMPTY_SQUAD, holders, leftToPick, pricesOf, removeAt, saveBlock, squadSize, teamCapLine, unpicked, type GuestPlayer } from "./rules";
 import { NO_SIGN_IN } from "../../parts";
 import { canSaveTeam, continueSignIn, firstSignUpStep, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
 import { joinedCheer, SIGN_IN_NOT_OPEN } from "./words";
@@ -40,7 +40,7 @@ function seeded(seed: number): () => number {
 
 describe("a new visitor lands on the front door (spec/09, Picking as a guest)", () => {
   test("the head's Picked, Bank and Team cap are plain figures, no boxed tiles (plate.md, Never 1)", () => {
-    expect(html(<FrontDoor {...props} />).match(/class="pick-team-signed-out__figure[ "]/g)).toHaveLength(3);
+    expect(html(<FrontDoorPage {...props} />).match(/class="pick-team-signed-out__figure[ "]/g)).toHaveLength(3);
     const css = cssFile(import.meta.dirname, "pick-team-signed-out.css");
     for (const selector of [".pick-team-signed-out__figures", ".pick-team-signed-out__figure"]) {
       const rule = cssRule(css, selector);
@@ -50,7 +50,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
   });
 
   test("the empty squad: 0 of 9, the whole budget, Auto-fill, Save team off with 9 to pick", () => {
-    const out = text(<FrontDoor {...props} />);
+    const out = text(<FrontDoorPage {...props} />);
     expectInOrder(out, [
       "Stats",
       "Schedule",
@@ -77,14 +77,14 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
   });
 
   test("the empty Flex reads Flex, as Pick Team names the slot; Any role is its hover", () => {
-    const markup = html(<FrontDoor {...props} />);
+    const markup = html(<FrontDoorPage {...props} />);
     expect(markup).toMatch(/class="tile__name" title="Flex">Flex</);
     expect(hovers(markup)).toContainEqual(["Flex", "Any role"]);
-    expect(html(<FrontDoor {...props} />)).toMatch(/disabled="">Save team/);
+    expect(html(<FrontDoorPage {...props} />)).toMatch(/disabled="">Save team/);
   });
 
   test("the part-picked picture: Reset beside Auto-fill, the team cap, 5 to pick, the picked not in the list", () => {
-    const out = text(<FrontDoor {...props} initialSquad={PART_SQUAD} />);
+    const out = text(<FrontDoorPage {...props} initialSquad={PART_SQUAD} />);
     expectInOrder(out, ["Picked 4 / 9", "Bank ₩44.5m", "Team cap T1 2 / 2", "Reset", "Auto-fill", "₩14.0m", "Zeus", "5 to pick"]);
     expect(listed(unpicked(PART_SQUAD, PLAYERS), { role: null, search: "", team: null, sort: "points" }).map((p) => p.name)).not.toContain("Faker");
   });
@@ -136,7 +136,7 @@ describe("Auto-fill (spec/09)", () => {
 
   test("off once all nine are picked", () => {
     const full = autoFilled(EMPTY_SQUAD, PLAYERS, RULES, seeded(7));
-    expect(html(<FrontDoor {...props} initialSquad={full} />)).toMatch(/disabled="">Auto-fill/);
+    expect(html(<FrontDoorPage {...props} initialSquad={full} />)).toMatch(/disabled="">Auto-fill/);
   });
 });
 

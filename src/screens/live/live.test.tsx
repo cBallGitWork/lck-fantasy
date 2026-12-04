@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { expectInOrder, html, text } from "../../testing/render";
 import { DEFAULT_STREAM, STREAMS } from "../../fixtures/streams";
 import { IDLE_STREAMS, LIVE_DOWN, LIVE_IDLE, LIVE_NOW } from "./fixtures";
-import { LiveDown, LiveIdle, liveNews, LiveNow } from "./Live";
+import { LiveDown, LiveIdle, liveNews, LiveNow } from "./LivePage";
 
 const picker = { streams: STREAMS, picked: DEFAULT_STREAM, onPick: () => {} };
 const idlePicker = { ...picker, streams: IDLE_STREAMS };

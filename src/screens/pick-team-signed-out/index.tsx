@@ -1,9 +1,9 @@
 import { COUNTRIES } from "../../fixtures/managers";
 import { useAnnounce, useDevState, useSignIn } from "../../parts";
 import { COMPETITION_ID, NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtures";
-import { FrontDoor } from "./FrontDoor";
+import { FrontDoorPage } from "./FrontDoorPage";
 import { forgetGuestSquad, keepGuestSquad, readGuestSquad } from "./guestSquad";
-import { countryFrom, EMPTY_SQUAD } from "./pick";
+import { countryFrom, EMPTY_SQUAD } from "./rules";
 import { SAVE_NOT_LIVE } from "./words";
 
 /** This browser's storage; none outside a browser. */
@@ -45,7 +45,7 @@ export function FrontDoorScreen() {
   const announce = useAnnounce();
   const dev = useDevState({ part: PART_SQUAD });
   return (
-    <FrontDoor
+    <FrontDoorPage
       {...WEEK}
       signIn={useSignIn()}
       players={PLAYERS}

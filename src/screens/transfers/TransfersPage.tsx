@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Deadline, PageFrame, PageHead, SideSponsor, useAnnounce, ViewToggle } from "../../parts";
 import { PATHS } from "../../paths";
 import { RIFT_VIEW, type SquadSlot } from "../../rift";
-import type { CardFacts } from "./card";
+import type { CardFacts } from "./types";
 import { ConfirmSheet } from "./ConfirmSheet";
 import { Confirmed } from "./Confirmed";
 import { byRole, lineupIds, type SlotHolder } from "./lineup";
@@ -33,7 +33,7 @@ import {
   type SquadPlayer,
   type Step,
   type TransferRules,
-} from "./plan";
+} from "./rules";
 import { PlayerList } from "./PlayerList";
 import { RiftSquad } from "./RiftSquad";
 import { SquadList } from "./SquadList";

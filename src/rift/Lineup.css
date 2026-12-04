@@ -11,7 +11,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-.pcard {
+.lineup-card {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -19,23 +19,23 @@
   background: var(--paper);
   border: var(--m-rule) solid var(--line);
 }
-.pcard[role="button"] {
+.lineup-card[role="button"] {
   cursor: pointer;
 }
 /* Mid-swap, as a Rift tile: the tapped card a solid outline, those it can swap with a dashed one, the rest dimmed. */
-.pcard--selected,
-.pcard--fit {
+.lineup-card--selected,
+.lineup-card--fit {
   z-index: 1;
   outline: var(--m-rule-heavy) solid var(--text);
   outline-offset: var(--m-rule-heavy);
 }
-.pcard--fit {
+.lineup-card--fit {
   outline-style: dashed;
 }
-.pcard--dim {
+.lineup-card--dim {
   filter: saturate(var(--opacity-dim-colour)) brightness(var(--opacity-dim));
 }
-.pcard__role {
+.lineup-card__role {
   background: var(--band);
   color: var(--text);
   font-size: var(--size-small);
@@ -43,7 +43,7 @@
   line-height: var(--m-card-strip);
   text-align: center;
 }
-.pcard__photo {
+.lineup-card__photo {
   position: relative;
   display: flex;
   align-items: center;
@@ -51,21 +51,21 @@
   height: var(--m-card-photo);
   background: var(--fill);
 }
-.pcard__mark {
+.lineup-card__mark {
   position: absolute;
   right: var(--s-2);
   top: var(--s-2);
 }
 /* May not start: the plate's tag at the portrait's foot. */
-.pcard__news {
+.lineup-card__news {
   position: absolute;
   left: var(--s-2);
   bottom: var(--s-2);
 }
-.pcard__news .tag {
+.lineup-card__news .tag {
   background: var(--band);
 }
-.pcard__name {
+.lineup-card__name {
   padding: var(--s-2) var(--s-3) 0;
   font-size: var(--size-head);
   font-weight: var(--w-bold);
@@ -75,12 +75,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.pcard__team {
+.lineup-card__team {
   padding: 0 var(--s-3) var(--s-2);
   font-size: var(--size-small);
 }
-.pcard__next,
-.pcard__foot {
+.lineup-card__next,
+.lineup-card__foot {
   padding: 0 var(--s-3);
   border-top: var(--m-rule) solid var(--line);
   color: var(--mid);
@@ -88,17 +88,17 @@
   line-height: var(--m-card-row);
   white-space: nowrap;
 }
-.pcard__next {
+.lineup-card__next {
   margin-top: auto;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.pcard__foot {
+.lineup-card__foot {
   display: flex;
   justify-content: space-between;
   gap: var(--s-1);
 }
-.pcard__foot b {
+.lineup-card__foot b {
   font-family: var(--font-mono);
   color: var(--text);
   font-weight: var(--w-semi);

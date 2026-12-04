@@ -1,5 +1,5 @@
 import { gameNo, NONE, seriesResult, seriesTitle, sum, Table, Time, weekName } from "../../parts";
-import type { CardWeek, PlayedSeries, WeekSeries } from "./card";
+import type { CardWeek, PlayedSeries, WeekSeries } from "./types";
 import { captainSum } from "./words";
 
 /** A series' points: the games that count. */

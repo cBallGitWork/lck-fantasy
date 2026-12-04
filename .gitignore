@@ -13,3 +13,5 @@ test-results/
 playwright-report/
 # A per-machine dev-server config.
 .claude/launch.json
+# tsc's incremental cache.
+*.tsbuildinfo

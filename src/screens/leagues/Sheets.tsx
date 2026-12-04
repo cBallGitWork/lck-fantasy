@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 import { count, Field, GoLink, MainAction, Modal, OutlinedKey, placeOf, plural, SheetKeys } from "../../parts";
 import { leagueGo } from "../../paths";
 import { CopyKey } from "./CopyKey";
-import { capReason, nameReason } from "./forms";
+import { capReason, nameReason } from "./rules";
 import type { PrivateCount, PrivateLeague, ScoringWeeks } from "./types";
 import { deleteLine, deleteTitle, leaveTitle, nameCount, privateCountLine, removeTitle, scoringFrom, weekStarts, WORDS } from "./words";
 import "./Sheets.css";
@@ -164,9 +164,9 @@ export function DeleteSheet({
 }
 
 /** The maker removing a manager: the team, the ban, then Remove (remove.html; spec/08). */
-export function RemoveSheet({ team, onRemove, onClose }: { team: string; onRemove: () => void; onClose: () => void }) {
+export function RemoveSheet({ teamName, onRemove, onClose }: { teamName: string; onRemove: () => void; onClose: () => void }) {
   return (
-    <Modal kind="sheet" title={removeTitle(team)} onClose={onClose}>
+    <Modal kind="sheet" title={removeTitle(teamName)} onClose={onClose}>
       <p>{WORDS.cantRejoin}</p>
       <SheetKeys onBack={onClose}>
         <OutlinedKey ends onClick={onRemove}>

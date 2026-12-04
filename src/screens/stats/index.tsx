@@ -2,7 +2,7 @@ import { useState } from "react";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { useDevState } from "../../parts";
 import { SPANS, STATS_BY_SPAN } from "./fixtures";
-import { COACHES, nextView, PER_GAME, PLAYERS, START_VIEW } from "./stats";
+import { COACHES, nextView, PER_GAME, PLAYERS, START_VIEW } from "./rules";
 import { StatsPage } from "./StatsPage";
 
 /** Stats on the made-up Split 1 Week 3 list, until the backend feeds it. `?state=pergame` or `coaches` opens those pictures, in dev. */

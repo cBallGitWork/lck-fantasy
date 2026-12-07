@@ -5,7 +5,7 @@ import { coachGameStats, type PlayerGameStats, type TeamGameStats } from "../sco
 import { v, type Infer } from "convex/values";
 import { PLAYER_ROLES, type PlayerRole } from "../squads/squad";
 import { literals } from "../helpers";
-import { MS_PER_MINUTE } from "../../shared/time";
+import { MS_PER_MINUTE, MS_PER_SECOND } from "../../shared/time";
 
 interface FeedParticipant {
   participantId: number;
@@ -241,6 +241,6 @@ export function liveTeamStats(reading: LiveReading, teamId: string): TeamGameSta
   const ours = reading.teams.find((t) => t.teamId === teamId);
   const theirs = reading.teams.find((t) => t.teamId !== teamId);
   if (ours === undefined || theirs === undefined) throw new Error(`Team ${teamId} isn't in live game ${reading.gameId}.`);
-  const lengthSeconds = reading.startedAt === null ? 0 : Math.round((reading.lastFrameAt - reading.startedAt) / 1000);
+  const lengthSeconds = reading.startedAt === null ? 0 : Math.round((reading.lastFrameAt - reading.startedAt) / MS_PER_SECOND);
   return coachGameStats({ ...ours, won: false }, theirs, lengthSeconds);
 }

@@ -13,6 +13,9 @@ const LIVE_FEED_STATES = ["polling", "finished", "down"] as const;
  *  over on the page or its season's `stopAfterHours` pass. */
 const SCHEDULED_SERIES_STATES = ["toCome", "reading", "stopped"] as const;
 
+/** One game of a scheduled series, by the live feed's game id. */
+export const scheduledGame = v.object({ esportsGameId: v.string(), number: v.number() });
+
 /** A game in play: the live feed's latest reading, folded from every window read so far (spec/11). */
 export const liveFrames = defineTable({
   /** The feed's own game id, from lolesports.com's schedule pages or pasted in by an admin. */
@@ -40,7 +43,7 @@ export const scheduledSeries = defineTable({
   matchId: v.string(),
   /** Its scheduled start, in ms since the epoch. */
   startsAt: v.number(),
-  games: v.array(v.object({ esportsGameId: v.string(), number: v.number() })),
+  games: v.array(scheduledGame),
   state: literals(SCHEDULED_SERIES_STATES),
   /** The games this series started reading: only these stop with it, never one an admin pasted in. */
   started: v.array(v.string()),

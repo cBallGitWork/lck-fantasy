@@ -5,7 +5,7 @@ import type { Id } from "../_generated/dataModel";
 import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { newEntry, world, type T } from "../leagues/store.setup";
 import { LCK_2027 } from "../world/season";
-import lckTeams from "../../data/lck/teams.json";
+import { lckOeId } from "../world/teams.fixture";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 
 const movePrices = internal.squads.priceMoveStore.movePrices;
@@ -39,7 +39,7 @@ async function seasonWithGames() {
   await t.mutation(internal.feeds.load.loadOracleElixir, { rows: OE_FIXTURE_ROWS, league: OE_FIXTURE_LEAGUE });
   await t.run(async (ctx) => {
     const drx = (await ctx.db.query("teams").withIndex("by_oeId", (q) => q.eq("oeId", DRX)).unique())!;
-    await ctx.db.patch(drx._id, { oeId: lckTeams.teams.find((team) => team.code === "KRX")!.oeId });
+    await ctx.db.patch(drx._id, { oeId: lckOeId("KRX") });
     for (const gameweek of await ctx.db.query("gameweeks").collect()) {
       if (gameweek.number <= 3) await ctx.db.patch(gameweek._id, { deadline: OE_GAME_1.startedAt - MS_PER_HOUR + (gameweek.number - 1) * MS_PER_DAY });
     }

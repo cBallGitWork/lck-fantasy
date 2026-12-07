@@ -4,7 +4,7 @@ One folder per screen in the site map (`docs/design/site-map.html`), named as it
 
 So each screen's issue touches only its own folder:
 
-- A screen imports from `src/parts`, `src/rift`, `src/theme`, `src/fixtures` and `src/paths` (and `convex/squads` and `convex/signIn` for the guest squad's rules), never from another screen.
+- A screen imports from `src/parts`, `src/rift`, `src/theme`, `src/fixtures`, `src/paths` and `shared/` (and the `convex/` rules a screen shows, such as the guest squad's), never from another screen.
 - Its page is a `PageFrame` with `screen` set to its folder's name; `src/app/router.test.tsx` checks only that.
 - Every class in its CSS starts with its folder's name: `.points`, `.points__side`, `.points--live` (`screens.test.ts`).
 - Its files are named one way: the screen's own CSS and tests after its folder (`points.css`, `points.test.tsx`), a component's CSS after the component (`TransferCard.css`). A unit with tests of its own may have its own test file beside the folder's, named after it (`PointsCard.test.tsx`, `double-captain.test.tsx`).
@@ -19,7 +19,7 @@ So each screen's issue touches only its own folder:
 - `leagues/`: Leagues and one league's table (`/leagues/$leagueId`), with the league forms as sheets over it.
 - `stats/`: Stats.
 - `live/`: Live.
-- `series/`: one series (`/series/$seriesId`).
+- `series/`: one series (`/series/$seriesId`), with its Events and Player stats tabs.
 - `compare/`: two players side by side.
 - `perfect-game/`: the week's best team.
 - `price-changes/`: the week's new prices.
@@ -29,7 +29,7 @@ So each screen's issue touches only its own folder:
 - `coach-card/`: the full coach card (`/coach/$coachId`).
 - `profile/`: a manager's profile (`/manager/$managerId`).
 - `following/`: the managers you follow.
-- `help/`: Help (`/help`): the guide a page at a time, and Rules from the game's own data.
+- `help/`: Help (`/help`): the guide a page at a time, and Rules from the game's own data; their words in `guide/words.ts` and `rules/words.ts`.
 - `legal/`: Privacy (`/privacy`) and Terms (`/terms`), `docs/legal/`'s text as plain pages, with no picture (spec/12, Settings).
 - `admin/`: the admin section (`/admin`), behind the admin password: Sim (the sim's date, Next day, Play to end), Alerts and Report (the end-of-season report), a plain page with no picture (Craig, 19 Nov 2026).
 - `not-found/`: any address no route takes, such as `/nope`: the normal frame, `No such page` and `Home ›`, with no picture (#536).

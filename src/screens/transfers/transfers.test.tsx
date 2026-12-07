@@ -1,10 +1,9 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { firstClick, mToWon, VIEW_KEYS } from "../../parts";
 import { PATHS, transfersSelling } from "../../paths";
 import { BUFFS } from "../../fixtures/week3";
+import { cssFile, cssRule } from "../../testing/css";
 import { expectDeadlinePart, expectInOrder, html, htmlAt, text } from "../../testing/render";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PICTURE_PLAN, TRANSFERS_PICTURE } from "./fixtures";
@@ -269,23 +268,22 @@ test("a double click acts once: its second click is dropped, so × Sell can't tu
 });
 
 describe("the list's words read on navy (plate, Colour)", () => {
-  const css = (file: string) => readFileSync(join(import.meta.dirname, file), "utf8");
-  const rule = (source: string, selector: string) => source.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+  const rule = (file: string, selector: string) => cssRule(cssFile(import.meta.dirname, file), selector);
 
   test("a row's name, in the list and List view, is --text, never a key's default dark", () => {
     expect(html(<TransfersPage {...TRANSFERS_PICTURE} />)).toMatch(/class="transfers__who"><button[^>]*class="key-bare hit-target"/);
-    expect(rule(css("../../theme/base.css"), ".key-bare")).toContain("color: var(--text);");
+    expect(rule("../../theme/base.css", ".key-bare")).toContain("color: var(--text);");
   });
 
   test("Find a player is --text on --paper, its placeholder --mid", () => {
-    const search = rule(css("PlayerList.css"), ".transfers__search");
+    const search = rule("PlayerList.css", ".transfers__search");
     expect(search).toContain("color: var(--text);");
     expect(search).toContain("background: var(--paper);");
-    expect(rule(css("PlayerList.css"), ".transfers__search::placeholder")).toContain("color: var(--mid);");
+    expect(rule("PlayerList.css", ".transfers__search::placeholder")).toContain("color: var(--mid);");
   });
 
   test("what the last step did sticks at the list's top while the list scrolls", () => {
-    expect(rule(css("PlayerList.css"), ".transfers__note")).toContain("position: sticky;");
+    expect(rule("PlayerList.css", ".transfers__note")).toContain("position: sticky;");
   });
 });
 

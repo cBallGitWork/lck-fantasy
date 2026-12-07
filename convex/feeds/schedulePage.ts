@@ -21,9 +21,9 @@ export interface ScheduledSeries {
 const PUSH_START = 'window[Symbol.for("ApolloSSRDataTransport")] ??= []).push(';
 const PUSH_END = ")</script>";
 const EVENT_MATCH = "EventMatch";
-/** A game's states once it will never be played again: played, or not needed as the series was won. */
-const DONE_GAME_STATES = new Set(["completed", "unneeded"]);
 const COMPLETED = "completed";
+/** A game's states once it will never be played again: played, or not needed as the series was won. */
+const DONE_GAME_STATES = new Set([COMPLETED, "unneeded"]);
 const WON = "win";
 
 interface PageGame {

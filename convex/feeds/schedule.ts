@@ -10,6 +10,7 @@ import { raiseAlert } from "../admin/alerts";
 import { now } from "../admin/clock";
 import { requireSeason, seasonArgs } from "../world/season";
 import { liveRow, startWatching } from "./live";
+import { scheduledGame } from "./liveTables";
 import { MS_PER_HOUR } from "../../shared/time";
 
 /** A league page to read: the competition's latest season and its page's slug. */
@@ -35,8 +36,6 @@ export const schedulesToRead = internalQuery({
     return toRead;
   },
 });
-
-const scheduledGame = v.object({ esportsGameId: v.string(), number: v.number() });
 
 /** The league page's series, as schedulePage.ts reads them, stored for the season. A series new to it
  *  is stored only while it is still to be read, and booked to start and to stop; one the page now says

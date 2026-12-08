@@ -57,6 +57,3 @@ Five of the pack's 157 open questions (`qa/regression-pack.csv`, Type `Open ques
 - **"This gameweek" after its deadline** (LG-075). A league made on Saturday after week 4's deadline:
   is "this gameweek" week 4 (already locked) or week 5? Recommended: week 5, the next one open for
   transfers, as FPL. Alternative: week 4, so the league counts the week being played.
-- **Private league ranks: 3 or 3rd** (LG-159). spec/08's example reads "Pub League 3rd" and spec/12
-  says plain numbers everywhere; the list shows "3rd" and the profile "3". Recommended: plain
-  numbers everywhere, spec/12's rule. Alternative: ordinals in private leagues only.

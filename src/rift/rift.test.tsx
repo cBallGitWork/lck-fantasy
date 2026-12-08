@@ -1,8 +1,7 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { expect, test } from "vitest";
 import { CAPTAIN_MULTIPLIER, PICK_TEAM_SQUAD } from "../fixtures/week3";
+import { cssFile } from "../testing/css";
 import { hovers, html, text } from "../testing/render";
 import { game } from "../theme/game";
 import { PLAN } from "./riftPlan";
@@ -51,7 +50,7 @@ test("the map is the minimap's plan: lanes, the river's two halves and pits, two
 });
 
 test("the map draws in the game's colours alone, the same for every league", () => {
-  const css = readFileSync(join(import.meta.dirname, "RiftMap.css"), "utf8");
+  const css = cssFile(import.meta.dirname, "RiftMap.css");
   const used = [...css.matchAll(/var\(--([\w-]+)\)/g)].map((m) => m[1]);
   const gameTokens = new Set(Object.keys(game.color).map((key) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)));
   expect(used.filter((name) => !name?.startsWith("opacity-") && !gameTokens.has(name ?? ""))).toEqual([]);

@@ -90,9 +90,18 @@ export const seasonSettings = v.object({
   live: v.object({
     pollSeconds: v.number(),
     downAfterSeconds: v.number(),
+    /** The league's page on lolesports.com (`lck` reads lolesports.com/en-US/leagues/lck), whose
+     *  schedule gives each game's feed id. */
+    leagueSlug: v.string(),
+    /** How long after a series' scheduled start a game that never started stops being read, unless
+     *  the page says the series is over first; no alert either way (Craig, 2 Dec 2026). */
+    stopAfterHours: v.number(),
     /** The sim's only: how long a replayed game takes, about a minute (spec/10, The road to launch). */
     replaySeconds: v.optional(v.number()),
   }),
+  /** Settled stats (spec/11, Final): how many hours apart Oracle's Elixir's file and Leaguepedia's
+   *  pages are fetched for a season in play (Craig, 2 Dec 2026, #618). Required, as `live` is. */
+  settled: v.object({ fetchEveryHours: v.number() }),
   /** The scoring table (spec/05): convex/scoring/game.ts's PlayerTable and CoachTable, and
    *  convex/scoring/series.ts's SeriesRules. Required, as `live` is. */
   scoring: v.object({

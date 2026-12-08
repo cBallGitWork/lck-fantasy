@@ -73,7 +73,7 @@ describe("a series live", () => {
 describe("the live feed down", () => {
   const out = text(<LiveDown {...LIVE_DOWN} picker={picker} />);
 
-  test("says so first; the points stay at the last reading, under Not final (spec/11-live-points.md:37-39, SC-133)", () => {
+  test("says so first; the points stay at the last reading, under Not final (spec/11-live-points.md:41-43, SC-133)", () => {
     expectInOrder(out, [
       "T1", "1–0", "DK", "Game 2",
       ...CHIPS,

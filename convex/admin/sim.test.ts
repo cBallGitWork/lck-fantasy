@@ -9,7 +9,7 @@ import { refusal } from "../refusal.setup";
 import { modules } from "../test.setup";
 import { ADMIN_PASSWORD_SETTING } from "./access";
 import { SIM_SETTING } from "./clock";
-import { MS_PER_HOUR } from "../../shared/time";
+import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 import { leaguepediaGameKey, v5Extras } from "../feeds/leaguepedia";
 import { oeGames } from "../feeds/oraclesElixir";
 import { SIM_PLAN, simRows } from "../world/simSeason";
@@ -59,7 +59,7 @@ async function setUp({ startClock = true } = {}) {
         gameNumber,
         startedAt,
         patch: "27.1",
-        lengthSeconds: MS_PER_HOUR / 1000,
+        lengthSeconds: MS_PER_HOUR / MS_PER_SECOND,
         complete: true,
         winner: teams[0]!,
         blue: line(teams[0]!, true),

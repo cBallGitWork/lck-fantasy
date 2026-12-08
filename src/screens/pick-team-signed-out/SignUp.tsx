@@ -1,13 +1,31 @@
 // The two sign-up sheets over the front door on Save team (spec/09, Signing up; the Settings
 // picture's sign-up sheets, docs/design/approved/settings/).
 import { TEAMS, type TeamCode } from "../../fixtures/week3";
-import { Field, GoLink, MainAction, Modal, OutlinedKey, plainOptions, ProviderMark, Select, SheetKeys, Time } from "../../parts";
+import { Field, GoLink, MainAction, Modal, OutlinedKey, plainOptions, ProviderMark, Select, SheetKeys, Time, type SignIn } from "../../parts";
 import { PATHS } from "../../paths";
 import { capName, isBlankName, nameLength } from "../../../shared/names";
-import { continueWith, keptLead, stepOf, WORDS } from "./words";
+import { continueWith, keptLead, SIGN_IN_FAILED, SIGN_IN_NOT_OPEN, stepOf, WORDS } from "./words";
 
 const PROVIDERS = ["Google", "Discord"] as const;
 export type Provider = (typeof PROVIDERS)[number];
+
+/** Continue with a provider (Craig, 2 Dec 2026): off to sign in when its keys are set, the page coming
+ *  back to the kept squad; until then, the line saying sign-in isn't open yet, and the squad stays kept.
+ *  The line to show, or null when the browser is off to sign in. */
+export async function continueSignIn(provider: Provider, { open, signIn }: SignIn): Promise<string | null> {
+  const id = provider.toLowerCase();
+  if (!open.includes(id)) return SIGN_IN_NOT_OPEN;
+  try {
+    await signIn(id);
+    return null;
+  } catch (error) {
+    console.error(`Sign-in with ${provider} failed:`, error);
+    return SIGN_IN_FAILED;
+  }
+}
+
+/** Save team's first sheet: step 1 picks a sign-in, so a signed-in browser skips to step 2. */
+export const firstSignUpStep = (signedIn: boolean): 1 | 2 => (signedIn ? 2 : 1);
 
 /** Step 2's answers. */
 export interface SignUpAnswers {

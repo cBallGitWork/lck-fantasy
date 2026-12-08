@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { allPicks, type Squad } from "../../../convex/squads/squad";
 import type { TeamCode } from "../../fixtures/week3";
-import { Cake, cx, Deadline, formatWon, MainAction, NONE, OutlinedKey, PageFrame, PageHead, Toast, ViewToggle } from "../../parts";
+import { Cake, cx, Deadline, formatWon, MainAction, NO_SIGN_IN, NONE, OutlinedKey, PageFrame, PageHead, Toast, ViewToggle, type SignIn } from "../../parts";
 import { BENCH_SLOTS, BenchBar, BenchTile, isBench, LINEUP_ORDER, Rift, RIFT_SLOTS, RIFT_VIEW, ROLE_NAME, Tile, type SquadSlot } from "../../rift";
 import { PlayerList, type ListFilters } from "./PlayerList";
 import {
@@ -19,7 +19,7 @@ import {
   type FrontDoorRules,
   type GuestPlayer,
 } from "./pick";
-import { SignUpStepOne, SignUpStepTwo, type Provider, type SignUpAnswers } from "./SignUp";
+import { continueSignIn, firstSignUpStep, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
 import { keyFor, nextAgainst, WORDS } from "./words";
 import "./pick-team-signed-out.css";
 
@@ -27,11 +27,10 @@ import "./pick-team-signed-out.css";
 const VIEWS = [RIFT_VIEW, WORDS.listView] as const;
 type View = (typeof VIEWS)[number];
 
-/** What Save team hands the host: the squad, the sign-up answers and the provider signed in with. */
+/** What Save team hands the host: the squad and the sign-up answers; who saves is the sign-in's. */
 interface SavedTeam {
   squad: Squad;
   answers: SignUpAnswers & { favouriteTeam: TeamCode };
-  provider: Provider;
 }
 
 export interface FrontDoorProps {
@@ -55,18 +54,19 @@ export interface FrontDoorProps {
   random?: () => number;
   /** Opens on a sign-up step, in dev and tests. */
   initialStep?: 1 | 2;
+  /** Convex Auth's sign-in (`useSignIn`); nobody signed in and nothing open when not given. */
+  signIn?: SignIn;
   onSave: (saved: SavedTeam) => void;
 }
 
 /** The front door (front-door/, Craig 17 Nov 2026): the squad on the Rift, its bench and the bar; the list beside it. */
 export function FrontDoor(props: FrontDoorProps) {
-  const { players, rules } = props;
+  const { players, rules, signIn = NO_SIGN_IN } = props;
   const [squad, setSquad] = useState(props.initialSquad);
   const [view, setView] = useState<View>(RIFT_VIEW);
   const [filters, setFilters] = useState<ListFilters>({ role: null, search: "", team: null, sort: "points" });
   const [toast, setToast] = useState<{ message: string; n: number } | null>(null);
   const [step, setStep] = useState<0 | 1 | 2>(props.initialStep ?? 0);
-  const [provider, setProvider] = useState<Provider>("Google");
   const [answers, setAnswers] = useState<SignUpAnswers>({ teamName: "", favouriteTeam: null, country: props.country, ticked: false });
   const endToast = useCallback(() => setToast(null), []);
 
@@ -166,17 +166,14 @@ export function FrontDoor(props: FrontDoorProps) {
       )}
       <div className="pick-team-signed-out__bar">
         <span className="quiet">{block}</span>
-        <MainAction disabledReason={block === undefined ? undefined : ""} onClick={() => setStep(1)}>
+        <MainAction disabledReason={block === undefined ? undefined : ""} onClick={() => setStep(firstSignUpStep(signIn.signedIn))}>
           {WORDS.save}
         </MainAction>
       </div>
       {step === 1 && (
         <SignUpStepOne
           squadSize={squadSize(rules.squad)}
-          onContinue={(chosen) => {
-            setProvider(chosen);
-            setStep(2);
-          }}
+          onContinue={(chosen) => void continueSignIn(chosen, signIn).then((line) => line && say(line))}
           onClose={() => setStep(0)}
         />
       )}
@@ -188,7 +185,7 @@ export function FrontDoor(props: FrontDoorProps) {
           nameMax={props.nameMax}
           deadline={props.deadline}
           onBack={() => setStep(1)}
-          onSave={() => answers.favouriteTeam && props.onSave({ squad, answers: { ...answers, favouriteTeam: answers.favouriteTeam }, provider })}
+          onSave={() => answers.favouriteTeam && props.onSave({ squad, answers: { ...answers, favouriteTeam: answers.favouriteTeam } })}
           onClose={() => setStep(0)}
         />
       )}

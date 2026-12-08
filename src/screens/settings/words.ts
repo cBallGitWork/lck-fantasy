@@ -31,6 +31,8 @@ export const WORDS = {
   recapWhen: "Once the week is final",
   email: "Email",
   signOut: "Sign out",
+  /** When Sign out fails: still signed in. */
+  signOutFailed: "Couldn't sign out. Try again.",
   public: "Public",
   publicList: "Team name, favourite team, country, banner, points",
   yourData: "Your data",

@@ -2,6 +2,9 @@
   "name": "lck-fantasy",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
@@ -9,9 +12,11 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "sim:load": "node scripts/load-sim.mjs",
-    "verify": "node scripts/contents-lists.mjs && node scripts/regression-pack.mjs && node scripts/studio-kit.mjs && node scripts/design/lint.mjs docs/design/approved &&.claude/hooks/test.sh && npm run lint && npm run typecheck && npm test"
+    "verify": "node scripts/contents-lists.mjs && node scripts/regression-pack.mjs && node scripts/studio-kit.mjs && node scripts/design/lint.mjs docs/design/approved && .claude/hooks/test.sh && npm run lint && npm run typecheck && npm test"
   },
   "dependencies": {
+    "@auth/core": "^0.41.3",
+    "@convex-dev/auth": "^0.0.98",
     "@tanstack/react-router": "^1.170.46",
     "convex": "^1.50.0",
     "papaparse": "^5.7.1",

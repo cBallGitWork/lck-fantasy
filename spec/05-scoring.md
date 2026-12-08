@@ -64,6 +64,9 @@ The coach is the team ([spec/01](01-squad-and-slots.md)). Per game:
 - A series scores the coach's best 2 games, plus +3 if the team wins the series and −1 if it
   loses (Craig, 13 Nov 2026). No point for a game won (Craig, 13 Nov 2026). So a coach can go
   below 0.
+- A forfeited series has no games: the winner's coach scores +3 and the loser's −1, and both
+  teams' players played no game, so the bench comes on for them (Craig, 8 Dec 2026). Example:
+  BFX can't field five and DNS get a 2-0: DNS's coach 3, BFX's −1.
 - A coach scores a little under the lowest role (Craig, 12 Nov 2026).
 
 ## The Captain

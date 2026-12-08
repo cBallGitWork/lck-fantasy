@@ -88,6 +88,8 @@ Craig, 13 Nov 2026:
   2. While the bank is below zero, it sells the most expensive player left.
   3. For each sale, it buys the cheapest player of the same role, or the cheapest coach, that
      keeps the squad within the cap.
+- A manager whose squad Flol fixed sees it on Transfers, with the week's confirms: what it sold
+  and bought (Craig, 8 Dec 2026). Example: `Flol: Peyz → Envyy`.
 - The same holds when the cap drops back to 2 after a knockout stage inside a split, such as Road
   to MSI: a squad over it can be fixed until the next deadline, and Flol fixes any still over then
   (Craig, 8 Dec 2026).

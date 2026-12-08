@@ -88,6 +88,8 @@ Overall shows each manager's place as a LoL ranked tier, Iron to Challenger (Cra
   does. Example: T1 v Gen.G turns final at 10pm KST; Emerald IV becomes Emerald III.
 - Everyone is Unranked until gameweek 1 is final: the crest is a grey ring, the tier reads `Unranked`
   and no rank shows under it. Until then a league has no table and no ranks (Craig, 28 Nov 2026).
+- A late joiner is Unranked the same way until their first gameweek is final (Craig, 8 Dec 2026).
+  Example: join in week 5 and the grey ring shows until week 6 is final.
 - Only Overall has tiers. Country, team and private leagues show plain ranks.
 - Where it shows:
   - Home: the crest, the tier and the rank beneath, by the team name, with no total of managers

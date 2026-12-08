@@ -362,6 +362,9 @@ Grilled 13 Nov 2026.
 - Sign out, and delete the account and its data. A private league the manager made passes to
   its next member (Craig, 16 Nov 2026): the one who joined earliest; a league with no other
   member is deleted (Craig, 15 Nov 2026).
+- A manager with a team in more than one region can delete one region's team or the whole account
+  (Craig, 8 Dec 2026). Example: delete the LEC team and keep the LCK one, or delete both and the
+  account.
 - Reached from the team name at the right of the top bar. Four tabs, Team, Display, Emails and
   Account ("maybe get differen tparts into tabs", Craig, 15 Nov 2026), saved with one Save
   button for every tab. The picture is `docs/design/approved/settings/`.

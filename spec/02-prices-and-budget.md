@@ -87,6 +87,8 @@ are set the same way for its Winter test.
   18 Nov 2026).
 - Weeks his team had no series are skipped: a bye in week 4 leaves form on weeks 1 and 3
   (Craig, 8 Dec 2026).
+- Prices don't move at a split's last deadline, as the next split brings fresh prices
+  (Craig, 8 Dec 2026).
 - No price falls below a floor. An academy player's floor is the academy price, ₩5m
   (Craig, 8 Dec 2026). Example: an academy mid at ₩5.2m can fall back to ₩5m.
 - The coach moves by the same rule, on its own score.

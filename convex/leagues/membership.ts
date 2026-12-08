@@ -47,11 +47,13 @@ export function currentGameweek(gameweeks: readonly { number: number; deadline: 
   return sorted.filter((gameweek) => gameweek.deadline <= now).at(-1)?.number ?? first.number;
 }
 
-/** The gameweeks a new private league can count from: this one or a later one, this one first as
- *  the default (spec/08, Private leagues). */
-export function startGameweekChoices(current: number, lastOfSeason: number): number[] {
+/** The gameweeks a new private league can count from: `firstOpen`, the next one open for transfers,
+ *  or a later one, `firstOpen` first as the default; none once every deadline has passed. Made on
+ *  Saturday after week 4's deadline, it counts from week 5 (spec/08, Private leagues; #653). */
+export function startGameweekChoices(firstOpen: number | null, lastOfSeason: number): number[] {
   const choices: number[] = [];
-  for (let gameweek = current; gameweek <= lastOfSeason; gameweek++) choices.push(gameweek);
+  if (firstOpen === null) return choices;
+  for (let gameweek = firstOpen; gameweek <= lastOfSeason; gameweek++) choices.push(gameweek);
   return choices;
 }
 

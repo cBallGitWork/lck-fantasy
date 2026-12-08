@@ -57,7 +57,7 @@ describe("leagues every manager joins", () => {
 });
 
 describe("private leagues", () => {
-  test("made with a code, counting from this gameweek or a later one, its maker in it", async () => {
+  test("made with a code, counting from the next gameweek open or a later one, its maker in it", async () => {
     const { t, t1 } = await world();
     const craig = await entryOf(t, "Faker Fan", "GB", t1);
     await passDeadlines(t, 2);
@@ -65,16 +65,19 @@ describe("private leagues", () => {
     expect(code).toMatch(/^GANK-[A-Z2-9]{4}$/);
     const pub = (await (await as(t, craig)).query(store.leaguesOf, { entry: craig })).at(-1);
     expect(pub).toMatchObject({ kind: "private", name: "Gank Squad", code, maker: craig, startGameweek: 4, size: 1 });
-    await make(t, craig, "This Week", 2);
-    expect(await refusal(make(t, craig, "  ", 2))).toEqual({ rule: "noName" });
+    await make(t, craig, "Next Week", 3);
+    expect(await refusal(make(t, craig, "  ", 3))).toEqual({ rule: "noName" });
   });
 
-  test("the start week's choices are read on the server: this gameweek to the season's last (spec/08-leagues.md:52)", async () => {
+  // data/lck's 2027 season holds gameweeks 1 to 4.
+  test("the start week's choices are read on the server: the next gameweek open to the season's last (#653; LG-075)", async () => {
     const { t, t1 } = await world();
     const craig = await entryOf(t, "Faker Fan", "GB", t1);
+    expect(await refusal(make(t, craig, "Early League", 0))).toEqual({ rule: "startGameweek", choices: [1, 2, 3, 4] });
     await passDeadlines(t, 2);
-    // data/lck's 2027 season holds gameweeks 1 to 4.
-    expect(await refusal(make(t, craig, "Old League", 1))).toEqual({ rule: "startGameweek", choices: [2, 3, 4] });
+    expect(await refusal(make(t, craig, "Locked Week", 2))).toEqual({ rule: "startGameweek", choices: [3, 4] });
+    await passDeadlines(t, 4);
+    expect(await refusal(make(t, craig, "Too Late", 4))).toEqual({ rule: "startGameweek", choices: [] });
   });
 
   test("another manager joins with the code in any case, once", async () => {

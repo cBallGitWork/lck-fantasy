@@ -33,8 +33,12 @@ describe("joinProblems", () => {
 });
 
 describe("startGameweekChoices", () => {
-  test("a league made in gameweek 4 counts from gameweek 4 by default, or a later one", () => {
-    expect(startGameweekChoices(4, 7)).toEqual([4, 5, 6, 7]);
+  test("the next gameweek open for transfers by default, or a later one", () => {
+    expect(startGameweekChoices(5, 7)).toEqual([5, 6, 7]);
+  });
+
+  test("none once every deadline has passed", () => {
+    expect(startGameweekChoices(null, 7)).toEqual([]);
   });
 });
 

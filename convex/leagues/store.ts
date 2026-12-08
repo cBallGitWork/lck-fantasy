@@ -8,11 +8,11 @@ import { now } from "../admin/clock";
 import { refuse } from "../refusal";
 import { signedInAccount } from "../signIn/store";
 import { gameweekOf, gameweeksOf } from "../gameweeks/gameweek";
+import { firstScoringGameweek } from "../signIn/signUp";
 import { teamCodesOf } from "../world/teams";
 import {
   autoLeagues,
   canChangeFavouriteTeam,
-  currentGameweek,
   joinCode,
   joinProblems,
   mayAct,
@@ -96,7 +96,7 @@ export const changeCountry = internalMutation({
 });
 
 /** A private league in its maker's season, so its region, its maker its first member, counting from
- *  this gameweek or a later one. */
+ *  the next gameweek open for transfers or a later one, never one whose deadline has passed. */
 export const createPrivateLeague = internalMutation({
   args: { entry: v.id("entries"), name: v.string(), startGameweek: v.number() },
   handler: async (ctx, { entry, name, startGameweek }) => {
@@ -104,7 +104,7 @@ export const createPrivateLeague = internalMutation({
     const trimmed = name.trim();
     if (trimmed === "") throw refuseLeague({ rule: "noName" });
     const gameweeks = await gameweeksOf(ctx, season);
-    const choices = startGameweekChoices(currentGameweek(gameweeks, await now(ctx)), Math.max(...gameweeks.map((gameweek) => gameweek.number)));
+    const choices = startGameweekChoices(firstScoringGameweek(await now(ctx), gameweeks), Math.max(...gameweeks.map((gameweek) => gameweek.number)));
     if (!choices.includes(startGameweek)) throw refuseLeague({ rule: "startGameweek", choices });
     await checkJoin(ctx, entry, 0);
     let code: string;

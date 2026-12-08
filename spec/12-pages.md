@@ -292,6 +292,13 @@ Grilled 14 Nov 2026.
   deadline, [spec/02](02-prices-and-budget.md)); his card shows the amount. Example: Faker
   ▲ ₩0.2m, one step ([spec/02](02-prices-and-budget.md): every step is ₩0.2m, Craig, 19 Nov 2026). Before a player's price first moves, nothing shows. Transfers' lists show no arrows
   (Craig, 16 and 26 Nov 2026).
+- Leaving Pick Team or Transfers with changes not saved or confirmed asks "Leave without saving?"
+  first, as FPL (Craig, 8 Dec 2026).
+- When a deadline passes on an open page, it moves on without a reload: the countdown turns to the
+  next gameweek's and Save goes off for the locked week (Craig, 8 Dec 2026).
+- With the same account open in two places, the latest save wins and every open page shows it
+  straight away (Craig, 8 Dec 2026). Example: tab A saves Faker as Captain, tab B then saves Zeus;
+  tab A shows Zeus.
 - Transfers lists each of the gameweek's confirms at the top, each with one Undo
   ([spec/03](03-transfers.md#undoing-a-transfer)).
 

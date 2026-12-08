@@ -52,6 +52,8 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
 
 - A returning manager uses the Log in link on the pick-a-team page, with the same Google or
   Discord account.
+- One email is one account, whichever way in: signed up with Google, a Discord login with the same
+  email opens the same team (Craig, 8 Dec 2026).
 - A guest with a saved squad who logs in to an account that already has a team gets the
   account's team; the guest squad is dropped, with no question (Craig, 17 Nov 2026).
 - A manager stays signed in on that device until they sign out, as in FPL. Sign out is in

@@ -1,5 +1,7 @@
 # Transfers
 
+**Contents:** [Free transfers](#free-transfers) · [Roles in a transfer](#roles-in-a-transfer) · [Undoing a transfer](#undoing-a-transfer) · [After a deadline](#after-a-deadline) · [Between the splits](#between-the-splits) · [Top-ups](#top-ups) · [Knockouts](#knockouts)
+
 Craig's answers only, from the `/grill`s of 12 and 14 Nov 2026. Where this file is silent the rule is
 FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questions are in
 [docs/to-grill.md](../docs/to-grill.md).
@@ -42,7 +44,8 @@ Grilled 14 Nov 2026.
   transfer used, no −6, and his old price kept.
 - A manager makes as many transfers as they like, then confirms them together, as in FPL.
 - Selling a player bought earlier the same week, in a later confirm, is a new transfer, as FPL
-  (Craig, 8 Dec 2026). Example: with 1 free, Zeus → Kiin then Kiin → Doran is 2 transfers, the second −6.
+  (Craig, 8 Dec 2026). Example: with 1 free, Zeus → Kiin then Kiin → Doran is 2 transfers, the
+  second −6.
 - Undo works on a whole confirm, never one transfer of it, since one sale can pay for another
   buy (Craig, 14 Nov 2026). At the top of Transfers, each confirm this gameweek is one line with
   one Undo, until the deadline. Example: Siwoo → Kingen, Doran → Zeus · Undo.

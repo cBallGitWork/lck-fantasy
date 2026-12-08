@@ -53,6 +53,8 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
 
 - A returning manager uses the Log in link on the pick-a-team page, with the same Google or
   Discord account.
+- A Discord account with no verified email can't sign up: the step says to verify the email on
+  Discord or use Google (Craig, 8 Dec 2026).
 - One email is one account, whichever way in: signed up with Google, a Discord login with the same
   email opens the same team (Craig, 8 Dec 2026).
 - A guest with a saved squad who logs in to an account that already has a team gets the

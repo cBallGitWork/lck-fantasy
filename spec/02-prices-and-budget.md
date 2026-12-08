@@ -87,7 +87,8 @@ are set the same way for its Winter test.
   18 Nov 2026).
 - Weeks his team had no series are skipped: a bye in week 4 leaves form on weeks 1 and 3
   (Craig, 8 Dec 2026).
-- No price falls below a floor.
+- No price falls below a floor. An academy player's floor is the academy price, ₩5m
+  (Craig, 8 Dec 2026). Example: an academy mid at ₩5.2m can fall back to ₩5m.
 - The coach moves by the same rule, on its own score.
 - Every step is ₩0.2m, from form, transfers or ownership alike (Craig, 19 Nov 2026).
 - Each week the signals are read in order, and the first that moves him decides: net transfers
@@ -122,3 +123,5 @@ are set the same way for its Winter test.
   step up gives ₩0.1m; a fall is taken in full, at his current price (Craig, 8 Dec 2026, over
   14 Nov's full current price). Example: bought at ₩15m, Faker rises to ₩15.4m and sells for
   ₩15.2m; had he fallen to ₩14.6m, he sells for ₩14.6m.
+- Split 2's fresh prices make each player's new price his buying price, so Split 1's rises aren't
+  halved again (Craig, 8 Dec 2026).

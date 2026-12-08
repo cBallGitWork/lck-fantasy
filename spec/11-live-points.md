@@ -51,6 +51,8 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
   for solo kills and steals.
 - A series turns final 3 hours after it ends. If the settled data isn't in by then, the series
   stays provisional until it lands.
+- A player is known by Oracle's Elixir's player id, not his name. Renamed between days, he keeps
+  his picks, price and points, shown under the new name (Craig, 8 Dec 2026).
 - Corrections aren't expected: the stats come from the game itself (Craig, 13 Nov 2026). One that
   lands still counts until the gameweek is final; after that the week's points and ranks never
   move, as FPL freezes a finished week (Craig, 8 Dec 2026). Example: a series' kills corrected in

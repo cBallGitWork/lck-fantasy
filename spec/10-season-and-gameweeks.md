@@ -63,6 +63,9 @@ Craig, 18 Nov 2026.
 - A series counts in the gameweek it is played, as FPL counts a moved fixture (Craig, 8 Dec
   2026). Example: HLE v KT is postponed from week 3 to week 4's Monday, so their players have no
   series in week 3 and two in week 4.
+- If the LCK moves a gameweek's first series, the deadline moves with it, still 15 minutes before,
+  as FPL. Saves made before the new deadline stand (Craig, 8 Dec 2026). Example: week 4's first
+  series moves 2 hours earlier, so its deadline does too.
 
 ## Knockouts
 

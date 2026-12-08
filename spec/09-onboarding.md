@@ -62,6 +62,9 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
 - As in FPL: a manager who joins mid-season starts on 0 points, scores from their first deadline,
   and can change their squad freely until then. Example: join in gameweek 5 and the squad first
   scores in gameweek 6 if gameweek 5's deadline has passed.
+- After that first deadline they have 1 free transfer for the next gameweek, as FPL gives a late
+  team, then gain 1 a week up to the cap (Craig, 8 Dec 2026). Example: join in week 5, and week 6
+  has 1 free.
 
 ## Later
 

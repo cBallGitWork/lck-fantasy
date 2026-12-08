@@ -44,7 +44,9 @@ it, so all of this is Flol's own.
   ([spec/10](10-season-and-gameweeks.md#the-road-to-launch)); the same every run.
 - Next day plays each series as a replay. Play to end skips the replays and makes every series
   final at once.
-- Both buttons are greyed out until the day's replays are final.
+- Both buttons are greyed out until the day's replays are final. A replay whose feed goes down
+  doesn't hold them: that game is scored from the settled file, so one bad game can't lock the sim
+  (Craig, 8 Dec 2026).
 - A press shows the sim's date, the series played and any deadline passed.
 
 ## Test managers

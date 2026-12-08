@@ -50,6 +50,8 @@ Grilled 14 Nov 2026.
   used: free transfers return to the week's count (never above the bank cap of 3), and its −6s
   are dropped.
 - Undo also clears any changes the manager hasn't confirmed yet (Craig, 14 Nov 2026).
+- Undo puts the squad back exactly as before the confirm, the Captain included (Craig, 8 Dec 2026).
+  Example: sell Captain Faker and C passes to Bdd; Undo brings Faker back to his slot, wearing C.
 
 ## After a deadline
 

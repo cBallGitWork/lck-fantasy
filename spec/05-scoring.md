@@ -47,6 +47,8 @@ assists' (Craig, 14 Nov 2026).
 - No points for a win, no role quests, no CS line (too linked to gold), no vision line, and no
   quick-win point for players (Craig, 12 Nov 2026).
 - No points for playing (Craig, 13 Nov 2026).
+- Steals are Riot's count of objectives stolen, as it is: each Void Grub, drake, Herald, Baron or
+  Atakhan is +1 (Craig, 8 Dec 2026). Example: Canyon steals one Void Grub and Atakhan, so +2.
 
 ## The coach
 

@@ -5,9 +5,11 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
-import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
-import { now } from "../admin/clock";
-import { deadlinePassed, findGameweek, gameweekOf, nextGameweek } from "../gameweeks/gameweek";
+import { internalAction, internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { hasOpenAlert, raiseAlert } from "../admin/alerts";
+import { isSim, now } from "../admin/clock";
+import { errorText } from "../helpers";
+import { deadlinePassed, findGameweek, gameweekOf, gameweeksOf, nextGameweek } from "../gameweeks/gameweek";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import { pickOfPrice, pricedPickOf, priceRowsOf, pricesFor } from "../world/season";
 import { teamCodesOf } from "../world/teams";
@@ -20,9 +22,8 @@ import { latestPicks } from "./storedWeek";
  * before is stored: every priced pick moved a step at most and stored from the next gameweek. A
  * split's first deadline doesn't move prices, nor does its last, as the next split starts on fresh
  * ones; both return `moved: null`. Transfers are the changes from each squad saved at the last
- * deadline; a new squad counts only as owners. Once a gameweek: a second is a broken call, said so.
- * A move that changed no price stores no row, so a second run after it isn't caught: harmless, as
- * it reads the same squads and games and stores the same.
+ * deadline; a new squad counts only as owners. Each run is stored in `priceMoves`, so it runs once a
+ * gameweek: a second is a broken call, said so.
  */
 export const movePrices = internalMutation({
   args: { season: v.id("seasons"), gameweeks: v.array(v.number()) },
@@ -34,13 +35,81 @@ export const movePrices = internalMutation({
   },
 });
 
+/**
+ * The real site's deadline job, on the server's clock (spec/02 and spec/03, After a deadline): each
+ * season's latest passed deadline whose move hasn't run gets it, straight after, in its own run. Only
+ * the latest: once the next deadline passes, an earlier move is too late, so none is run late.
+ * The sim's presses run their own moves at each deadline they pass, so it does nothing there.
+ */
+export const moveDuePrices = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    if (isSim()) return;
+    const at = await now(ctx);
+    for (const season of await ctx.db.query("seasons").collect()) {
+      const due = (await gameweeksOf(ctx, season._id)).filter((gw) => deadlinePassed(gw.deadline, at)).at(-1);
+      if (due === undefined || (await moveRun(ctx, season._id, due.number)) !== null) continue;
+      await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.moveAtDeadline, { season: season._id, gameweek: due.number });
+    }
+  },
+});
+
+/** One deadline's move for the deadline job: run once, its second call does nothing. One that can't
+ *  run, such as a season with no price line, is an admin alert, once while it is open; the job tries
+ *  again at its next run, so a fix lands before the gameweek's transfers open. The move is a mutation
+ *  of its own, so one that throws part-way stores none of its prices. */
+export const moveAtDeadline = internalAction({
+  args: { season: v.id("seasons"), gameweek: v.number() },
+  handler: async (ctx, args) => {
+    try {
+      await ctx.runMutation(internal.squads.priceMoveStore.moveOnce, args);
+    } catch (e) {
+      await ctx.runMutation(internal.squads.priceMoveStore.moveFailed, { ...args, error: errorText(e) });
+    }
+  },
+});
+
+/** The deadline job's move: nothing once it has run. */
+export const moveOnce = internalMutation({
+  args: { season: v.id("seasons"), gameweek: v.number() },
+  handler: async (ctx, { season, gameweek }) => {
+    if ((await moveRun(ctx, season, gameweek)) === null) await moveAt(ctx, season, gameweek);
+  },
+});
+
+/** A deadline's move that couldn't run, said to the admin once while its alert is open. */
+export const moveFailed = internalMutation({
+  args: { season: v.id("seasons"), gameweek: v.number(), error: v.string() },
+  handler: async (ctx, { season, gameweek, error }) => {
+    const names = [season, String(gameweek)];
+    if (await hasOpenAlert(ctx, "priceMove", names)) return;
+    const { year, competition } = (await ctx.db.get(season))!;
+    const { name, timeZone } = (await ctx.db.get(competition))!;
+    const message = `Prices didn't move at ${name} ${year} gameweek ${gameweek}'s deadline, and the deadline job tries again each minute: ${error}`;
+    await raiseAlert(ctx, { kind: "priceMove", message, names }, timeZone);
+  },
+});
+
+/** A gameweek's stored move; null before it has run. */
+const moveRun = (ctx: QueryCtx, season: Id<"seasons">, gameweek: number) =>
+  ctx.db.query("priceMoves").withIndex("by_gameweek", (q) => q.eq("season", season).eq("gameweek", gameweek)).unique();
+
 async function moveAt(ctx: MutationCtx, seasonId: Id<"seasons">, gameweek: number): Promise<{ moved: number | null }> {
   const current = await gameweekOf(ctx, seasonId, gameweek);
-  const { deadline, split } = current;
-  if (!deadlinePassed(deadline, await now(ctx))) throw new Error(`Gameweek ${gameweek}'s deadline hasn't passed: its squads can still change.`);
+  const at = await now(ctx);
+  if (!deadlinePassed(current.deadline, at)) throw new Error(`Gameweek ${gameweek}'s deadline hasn't passed: its squads can still change.`);
+  if ((await moveRun(ctx, seasonId, gameweek)) !== null) throw new Error(`Gameweek ${gameweek}'s price move is already stored.`);
+  const moved = await movedAt(ctx, current);
+  await ctx.db.insert("priceMoves", { season: seasonId, gameweek, at, moved });
+  return { moved };
+}
+
+/** How many prices the move at `current`'s deadline stored, or null at a deadline that moves none. */
+async function movedAt(ctx: MutationCtx, current: Doc<"gameweeks">): Promise<number | null> {
+  const { season: seasonId, number: gameweek, split } = current;
   const next = await nextGameweek(ctx, current);
   const opensSplit = (await findGameweek(ctx, seasonId, gameweek - 1))?.split !== split;
-  if (opensSplit || next?.split !== split) return { moved: null };
+  if (opensSplit || next?.split !== split) return null;
 
   const rows = await priceRowsOf(ctx, seasonId);
   if (rows.some((row) => row.fromGameweek === gameweek + 1)) throw new Error(`Gameweek ${gameweek + 1}'s prices are already stored.`);
@@ -67,7 +136,7 @@ async function moveAt(ctx: MutationCtx, seasonId: Id<"seasons">, gameweek: numbe
     await ctx.db.insert("prices", { season: seasonId, fromGameweek: gameweek + 1, ...pricedPickOf(pickOfPrice(pickOf.get(key)!)), won });
     moved++;
   }
-  return { moved };
+  return moved;
 }
 
 /** Each pick's points per series, one list per gameweek he played, oldest first, from the week

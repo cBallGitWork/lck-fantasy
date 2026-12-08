@@ -84,7 +84,7 @@ describe("the admin section (#398)", () => {
   test("Report shows open alerts by kind, the mismatches and the prices", () => {
     const report: SeasonReport = {
       season: "LCK 2027",
-      openAlerts: { feedDown: 1, noLaneOpponent: 0, pointsMismatch: 2, pageError: 4, fetchFailed: 0, noNewGames: 0, noMatchData: 0 },
+      openAlerts: { feedDown: 1, noLaneOpponent: 0, pointsMismatch: 2, pageError: 4, fetchFailed: 0, noNewGames: 0, noMatchData: 0, priceMove: 0 },
       mismatches: 3,
       prices: {
         roles: [{ role: "mid", start: { dearest: { name: "Faker", won: 18_500_000 }, cheapest: { name: "Zeka", won: 15_000_000 } }, end: null }],

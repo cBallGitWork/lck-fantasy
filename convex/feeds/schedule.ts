@@ -6,7 +6,7 @@ import { v } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
 import { internalMutation, internalQuery, type MutationCtx } from "../_generated/server";
-import { raiseAlert } from "../admin/alerts";
+import { hasOpenAlert, raiseAlert } from "../admin/alerts";
 import { now } from "../admin/clock";
 import { requireSeason, seasonArgs } from "../world/season";
 import { liveRow, startWatching } from "./live";
@@ -101,11 +101,7 @@ export const scheduleUnread = internalMutation({
   args: { ...seasonArgs, page: v.string(), error: v.string() },
   handler: async (ctx, { competition, year, page, error }) => {
     const found = await requireSeason(ctx, competition, year);
-    const open = await ctx.db
-      .query("alerts")
-      .withIndex("by_closedAt", (q) => q.eq("closedAt", undefined))
-      .collect();
-    if (open.some((alert) => alert.kind === "feedDown" && alert.names[0] === page)) return;
+    if (await hasOpenAlert(ctx, "feedDown", [page])) return;
     const message = `The ${competition} schedule page couldn't be read (${error}), so no new game's live feed starts on its own. Paste a game's id in to read it.`;
     await raiseAlert(ctx, { kind: "feedDown", message, names: [page] }, found.competition.timeZone);
   },

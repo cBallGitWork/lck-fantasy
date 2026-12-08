@@ -38,6 +38,7 @@ export const WORDS = {
     fetchFailed: "Stats fetch failed",
     noNewGames: "No new games",
     noMatchData: "No Leaguepedia page",
+    priceMove: "Price move failed",
   } satisfies Record<AlertKind, string>,
   closedAlert: "Closed",
   close: "Close",

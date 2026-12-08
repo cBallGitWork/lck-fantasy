@@ -10,7 +10,8 @@ One adapter per stats source (Oracle's Elixir, Leaguepedia, the live feed). Each
 - `schedulePage.ts`: lolesports.com's league page read into each series' scheduled start and its games' feed ids.
 - `schedule.ts`: those series stored, each game read from its series' scheduled start on its own, and a game that never started read no more once its series is over or `stopAfterHours` pass.
 - `liveTables.ts`: the live tables, `liveFrames` and `scheduledSeries`.
+- `settled.ts`: settled stats on a schedule: an admin's `setOeFile` (the season's file by its Drive id), which seasons in play are due a fetch by their `settled.fetchEveryHours`, and the alerts a fetch raises (#618).
 - `replay.ts`: the sim's replay: a stored game's settled stats stepped through as live feed windows, read on the sim in place of the feed, and Next day's games started one after another (spec/15, The replay).
 - `fixtures/`: BRION v DRX's rows cut from the 2025 file and that series' three Leaguepedia pages (`v5-LOLTMNT03-*.json`, saved 17 Nov 2026, read by `leaguepedia.ts`), the match JSON as the page holds it: flat, with `participants` at the top, not under `info`; five live feed windows of LYON v Gen.G (Worlds 2026); and lolesports.com's LCK page (saved 2 Dec 2026, cut to four Worlds series), all for tests.
 
-Fetching any source is `convex/outbound/`'s job; the live feed's and lolesports.com's league pages are built.
+Fetching any source is `convex/outbound/`'s job; the live feed's, lolesports.com's league pages and the settled stats are built.

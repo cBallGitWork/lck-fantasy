@@ -1,8 +1,7 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { expect, test } from "vitest";
 import { TEAMS } from "../fixtures/week3";
+import { cssFile } from "../testing/css";
 import { html, text } from "../testing/render";
 import { themeVars } from "../theme/tokens";
 import { Crest, Kit, TeamBar, TeamCode } from ".";
@@ -26,7 +25,7 @@ test("a team's bar is its kit's first colour that shows on the ground, unseen by
 test("a team's code follows its bar in the team's colour, 4px wide, or Transfers' 6px", () => {
   expect(html(<TeamCode team="T1" />)).toBe('<i class="team-bar" style="background:#E2012D" aria-hidden="true"></i>T1');
   expect(html(<TeamCode team="T1" wide />)).toBe('<i class="team-bar team-bar--wide" style="background:#E2012D" aria-hidden="true"></i>T1');
-  const css = readFileSync(join(import.meta.dirname, "display/TeamBar.css"), "utf8");
+  const css = cssFile(import.meta.dirname, "display/TeamBar.css");
   expect(css).toMatch(/\.team-bar \{[^}]*width: var\(--s-1\);/);
   expect(css).toMatch(/\.team-bar--wide \{[^}]*width: var\(--m-team-bar-wide\);/);
   expect(themeVars()).toContainEqual(["--s-1", "4px"]);

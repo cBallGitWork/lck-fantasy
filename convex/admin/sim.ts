@@ -10,8 +10,8 @@ import { replayDay } from "../feeds/replay";
 import { gameweeksPlayed } from "../gameweeks/entryGameweeks";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { competitionByName } from "../world/season";
-import { adminPassword, requireAdmin } from "./access";
-import { isSim, nextGame, playNextDay, playRest, simClock, type ClockMove } from "./clock";
+import { requireAdmin } from "./access";
+import { isSim, nextGame, playNextDay, playRest, requireSim, simClock, type ClockMove } from "./clock";
 
 /** The Sim page: not the sim, a sim whose clock isn't started, or its moment, whether a game is left
  *  and how many games are still replaying. */
@@ -22,9 +22,9 @@ export type SimState = { sim: false } | { sim: true; now: null } | { sim: true; 
 export type Played = { to: number | null; series: number; deadlines: number[] };
 
 export const simState = query({
-  args: { password: adminPassword },
-  handler: async (ctx, { password }): Promise<SimState> => {
-    requireAdmin(password);
+  args: {},
+  handler: async (ctx): Promise<SimState> => {
+    await requireAdmin(ctx);
     if (!isSim()) return { sim: false };
     const clock = await simClock(ctx);
     if (clock === null) return { sim: true, now: null };
@@ -32,13 +32,19 @@ export const simState = query({
   },
 });
 
-const pressArgs = { password: adminPassword, competition: v.string() };
+const pressArgs = { competition: v.string() };
+
+/** Both presses: an admin's, on the sim only, once the day's replays are final. */
+async function requirePress(ctx: QueryCtx) {
+  await requireAdmin(ctx);
+  requireSim();
+  await refuseWhileReplaying(ctx);
+}
 
 export const nextDay = mutation({
   args: pressArgs,
-  handler: async (ctx, { password, competition }): Promise<Played> => {
-    requireAdmin(password);
-    await refuseWhileReplaying(ctx);
+  handler: async (ctx, { competition }): Promise<Played> => {
+    await requirePress(ctx);
     const move = await playNextDay(ctx, competition);
     if (move.to !== null) await replayDay(ctx, competition, move.from, move.to);
     return played(ctx, competition, move);
@@ -47,9 +53,8 @@ export const nextDay = mutation({
 
 export const playToEnd = mutation({
   args: pressArgs,
-  handler: async (ctx, { password, competition }): Promise<Played> => {
-    requireAdmin(password);
-    await refuseWhileReplaying(ctx);
+  handler: async (ctx, { competition }): Promise<Played> => {
+    await requirePress(ctx);
     return played(ctx, competition, await playRest(ctx, competition));
   },
 });

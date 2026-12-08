@@ -56,6 +56,9 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
   account's team; the guest squad is dropped, with no question (Craig, 17 Nov 2026).
 - A manager stays signed in on that device until they sign out, as in FPL. Sign out is in
   Settings ([spec/12](12-pages.md)).
+- One account may write only so often, each limit a season setting Craig can tune (Craig, 8 Dec
+  2026): 30 squad saves an hour, 20 transfers an hour, 10 league writes an hour (make, join,
+  rename, remove, delete, leave) and 3 new teams a day.
 
 ## Joining late
 

@@ -8,6 +8,7 @@ import { seriesState } from "../world/series";
 import schema from "../schema";
 import { firstScoringGameweek } from "../signIn/signUp";
 import { modules } from "../test.setup";
+import { refusal } from "../refusal.setup";
 import { now as clockNow, playNextDay, playRest, SIM_SETTING } from "./clock";
 import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 
@@ -118,8 +119,8 @@ describe("the sim's clock (#398)", () => {
       const t = convexTest(schema, modules);
       await t.mutation(internal.world.season.loadSeason, { data: SEASON });
       expect(await nowOf(t)).toBe(kst(5, 9));
-      await expect(nextDay(t)).rejects.toThrow("only the sim");
-      await expect(t.mutation(clock.startSimClock, { at: 0 })).rejects.toThrow("only the sim");
+      expect(await refusal(nextDay(t))).toEqual({ rule: "notSim" });
+      expect(await refusal(t.mutation(clock.startSimClock, { at: 0 }))).toEqual({ rule: "notSim" });
     } finally {
       vi.useRealTimers();
     }

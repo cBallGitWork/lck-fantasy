@@ -5,7 +5,7 @@
 import { v } from "convex/values";
 import type { Id } from "../_generated/dataModel";
 import { mutation, type MutationCtx } from "../_generated/server";
-import { adminPassword, requireAdmin } from "./access";
+import { requireAdmin } from "./access";
 
 /** The stand-in's number runs from this to `STAND_IN_TOP` less one: always five digits. */
 const STAND_IN_BOTTOM = 10_000;
@@ -16,17 +16,17 @@ export function standInName(random: () => number): string {
   return `Team ${STAND_IN_BOTTOM + Math.floor(random() * (STAND_IN_TOP - STAND_IN_BOTTOM))}`;
 }
 
-/** Checks the admin's password and that the entry is still there. */
-async function adminEntry(ctx: MutationCtx, password: string, entry: Id<"entries">): Promise<void> {
-  requireAdmin(password);
+/** Checks the caller is an admin and that the entry is still there. */
+async function adminEntry(ctx: MutationCtx, entry: Id<"entries">): Promise<void> {
+  await requireAdmin(ctx);
   if ((await ctx.db.get(entry)) === null) throw new Error(`Entry ${entry} is gone.`);
 }
 
 /** An admin resets an entry's offensive team name to a stand-in and gets the new name back. */
 export const resetTeamName = mutation({
-  args: { password: adminPassword, entry: v.id("entries") },
-  handler: async (ctx, { password, entry }) => {
-    await adminEntry(ctx, password, entry);
+  args: { entry: v.id("entries") },
+  handler: async (ctx, { entry }) => {
+    await adminEntry(ctx, entry);
     const teamName = standInName(Math.random);
     await ctx.db.patch(entry, { teamName });
     return teamName;
@@ -35,9 +35,9 @@ export const resetTeamName = mutation({
 
 /** An admin clears an entry's offensive hangul banner. */
 export const clearBanner = mutation({
-  args: { password: adminPassword, entry: v.id("entries") },
-  handler: async (ctx, { password, entry }) => {
-    await adminEntry(ctx, password, entry);
+  args: { entry: v.id("entries") },
+  handler: async (ctx, { entry }) => {
+    await adminEntry(ctx, entry);
     await ctx.db.patch(entry, { banner: undefined });
   },
 });

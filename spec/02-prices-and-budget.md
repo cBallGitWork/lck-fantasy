@@ -20,6 +20,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 - A formula proposes each player's and coach's first price from last season's data, then an admin
   adjusts them by hand before the competition opens.
 - A rookie with no data is priced by hand.
+- A player signed mid-split is off sale until an admin prices him, then on sale from the next
+  transfer window (Craig, 8 Dec 2026).
 - So is a player with no LCK data from last season because he played in another league, weighing
   his team's strength too; how is set closer to the time (Craig, 8 Dec 2026). Example: Peyz,
   Kanavi, Scout and Effort for 2026.
@@ -83,6 +85,8 @@ are set the same way for its Winter test.
   same line as first prices.
   A gap of ₩3m or more between form and price moves him a step that week (Craig, approved
   18 Nov 2026).
+- Weeks his team had no series are skipped: a bye in week 4 leaves form on weeks 1 and 3
+  (Craig, 8 Dec 2026).
 - No price falls below a floor.
 - The coach moves by the same rule, on its own score.
 - Every step is ₩0.2m, from form, transfers or ownership alike (Craig, 19 Nov 2026).

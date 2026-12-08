@@ -41,6 +41,8 @@ Grilled 14 Nov 2026.
 - Selling a player and buying him back before the same deadline cancels out, as in FPL: no free
   transfer used, no −6, and his old price kept.
 - A manager makes as many transfers as they like, then confirms them together, as in FPL.
+- Selling a player bought earlier the same week, in a later confirm, is a new transfer, as FPL
+  (Craig, 8 Dec 2026). Example: with 1 free, Zeus → Kiin then Kiin → Doran is 2 transfers, the second −6.
 - Undo works on a whole confirm, never one transfer of it, since one sale can pay for another
   buy (Craig, 14 Nov 2026). At the top of Transfers, each confirm this gameweek is one line with
   one Undo, until the deadline. Example: Siwoo → Kingen, Doran → Zeus · Undo.
@@ -83,6 +85,9 @@ Craig, 13 Nov 2026:
   2. While the bank is below zero, it sells the most expensive player left.
   3. For each sale, it buys the cheapest player of the same role, or the cheapest coach, that
      keeps the squad within the cap.
+- The same holds when the cap drops back to 2 after a knockout stage inside a split, such as Road
+  to MSI: a squad over it can be fixed until the next deadline, and Flol fixes any still over then
+  (Craig, 8 Dec 2026).
 
 ## Top-ups
 

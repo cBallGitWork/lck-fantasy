@@ -95,6 +95,14 @@ export async function requireSeason(ctx: QueryCtx, name: string, year: number) {
   return found;
 }
 
+/** A season and its competition by the season's id; `what` names the reader, so a missing season says who lost it. */
+export async function requireSeasonById(ctx: QueryCtx, seasonId: Id<"seasons">, what: string) {
+  const season = await ctx.db.get(seasonId);
+  const competition = season === null ? null : await ctx.db.get(season.competition);
+  if (season === null || competition === null) throw new Error(`${what}'s season ${seasonId} is gone.`);
+  return { season, competition };
+}
+
 /** A competition by name; null before it is loaded. */
 export function competitionByName(ctx: QueryCtx, name: string) {
   return ctx.db.query("competitions").withIndex("by_name", (q) => q.eq("name", name)).unique();

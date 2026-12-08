@@ -4,7 +4,7 @@
 import { query } from "../_generated/server";
 
 /** The providers the sign-up sheet offers, by Convex Auth's id. */
-export const PROVIDER_IDS = ["google", "discord"] as const;
+const PROVIDER_IDS = ["google", "discord"] as const;
 export type ProviderId = (typeof PROVIDER_IDS)[number];
 
 /** Each provider's keys, as Auth.js names its settings: `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`. */
@@ -16,7 +16,7 @@ export const CONVEX_AUTH_SETTINGS = ["SITE_URL", "JWT_PRIVATE_KEY", "JWKS"] as c
 const isSet = (setting: string) => (process.env[setting] ?? "") !== "";
 
 /** The providers whose settings are all set on this deployment. */
-export function openProviders(): ProviderId[] {
+function openProviders(): ProviderId[] {
   if (!CONVEX_AUTH_SETTINGS.every(isSet)) return [];
   return PROVIDER_IDS.filter((provider) => providerSettings(provider).every(isSet));
 }

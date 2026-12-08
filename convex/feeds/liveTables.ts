@@ -30,7 +30,8 @@ export const liveFrames = defineTable({
   reading: v.union(liveReading, v.null()),
 })
   .index("by_esportsGameId", ["esportsGameId"])
-  .index("by_state", ["state"]);
+  .index("by_state", ["state"])
+  .index("by_season", ["season", "since"]);
 
 /** A series from lolesports.com's league page, stored before it starts so its games are read from
  *  its scheduled start (convex/feeds/schedule.ts). */

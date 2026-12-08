@@ -14,6 +14,7 @@ import { sum } from "../../shared/sum";
 import { deadlinePassed, gameweeksOf } from "../gameweeks/gameweek";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import { buffPlaysOf, buffRules, storedWeek, transfersAt, transferWeek, weekRules } from "../squads/storedWeek";
+import { onRoster } from "../squads/squad";
 import { transfersOpen } from "../squads/transfers";
 import { confirmTransfersFor, playBuffFor, saveLineupFor } from "../squads/weekStore";
 import { marketAt, settingsOf } from "../world/season";
@@ -113,6 +114,7 @@ async function weekOf(ctx: QueryCtx, at: SeasonAt, form: Infer<typeof formArg>) 
     squadSettings: weekRules(season, gameweek).squad,
     budget: settings.budget,
     autoFillGap: settings.autoFillGap,
+    roster,
     pool: [...roster.values()],
     prices,
     form: new Map(form.map(({ key, points }) => [key, points])),
@@ -134,7 +136,8 @@ async function makeWeek(
   const { free } = await transfersAt(ctx, season, gameweeks, entry, gameweek.number);
   const decisions = testManagerWeek(
     { style: manager.testStyle!, teamId: favourite },
-    { squad: stored.squad, bank: entry.bank ?? 0, free, buffPlays: buffs.plays },
+    // Each pick on the team the roster lists him with now, as a manager's own saves read him.
+    { squad: onRoster(stored.squad, week.roster), bank: entry.bank ?? 0, free, buffPlays: buffs.plays },
     { ...week, budget: entry.bank === null ? null : week.budget, gameweek: { ...buffs.gameweek, unlimited: window.unlimited }, buffs: buffs.buffs },
     HABITS,
     seeded((testManagerNumber(manager.account) + 1) * WEEK_SEED + gameweek.number),

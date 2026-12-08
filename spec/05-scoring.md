@@ -47,6 +47,9 @@ assists' (Craig, 14 Nov 2026).
 - No points for a win, no role quests, no CS line (too linked to gold), no vision line, and no
   quick-win point for players (Craig, 12 Nov 2026).
 - No points for playing (Craig, 13 Nov 2026).
+- A game that ends before 15 minutes has no gold reading, so every player on the winning team
+  gets the gold lead's +1 (Craig, 8 Dec 2026). Example: T1 win in 14 minutes, so all five T1
+  players score it and nobody on the losing side does.
 - Steals are Riot's count of objectives stolen, as it is: each Void Grub, drake, Herald, Baron or
   Atakhan is +1 (Craig, 8 Dec 2026). Example: Canyon steals one Void Grub and Atakhan, so +2.
 

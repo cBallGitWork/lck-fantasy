@@ -54,6 +54,10 @@ FPL's rule, with role in place of formation:
 - The coach counts towards the cap on players from one team ([spec/10](10-season-and-gameweeks.md)
   makes the cap's value a stage setting). Example: with a cap of 2, T1's coach and Faker fill T1.
 - If a team changes head coach mid-season, the pick stays and shows the new coach.
+- If a player moves team mid-split and so puts a squad over the cap, the squad keeps him, as FPL;
+  the manager's next confirm must bring it back within the cap. No admin top-up for it
+  (Craig, 8 Dec 2026). Example: you own T1's coach, Faker and Peyz, and Peyz moves to T1: you hold
+  3 from T1 until you confirm transfers that bring it back to 2.
 
 ## Academy players
 

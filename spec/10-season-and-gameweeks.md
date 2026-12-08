@@ -60,6 +60,9 @@ Craig, 18 Nov 2026.
 
 - By default a gameweek is one LCK week.
 - Its deadline is 15 minutes before its first series.
+- A series counts in the gameweek it is played, as FPL counts a moved fixture (Craig, 8 Dec
+  2026). Example: HLE v KT is postponed from week 3 to week 4's Monday, so their players have no
+  series in week 3 and two in week 4.
 
 ## Knockouts
 

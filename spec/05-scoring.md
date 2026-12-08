@@ -65,9 +65,14 @@ The coach is the team ([spec/01](01-squad-and-slots.md)). Per game:
   loses (Craig, 13 Nov 2026). No point for a game won (Craig, 13 Nov 2026). So a coach can go
   below 0.
 - A coach scores a little under the lowest role (Craig, 12 Nov 2026).
+- A forfeit scores as a series for the coaches, with no games: the winner's +3 and the loser's −1.
+  Players played no games, so they score nothing and can be auto-subbed (Craig, 8 Dec 2026).
+  Example: BFX can't field five and the LCK gives DNS a 2-0, so DNS's coach scores 3 and BFX's −1.
 
 ## The Captain
 
 - The Captain's points are multiplied by 1.5 and rounded down: a 9 becomes 13
   ([spec/04](04-captain.md)). The multiplier is data.
+- It is taken once, on the Captain's points for the week, not on each series (Craig, 8 Dec 2026).
+  Example: 5 and 5 in two series make 10, so 15, not 7 + 7.
 - A minus rounds towards zero: a −3 becomes −4, not −5 (Craig, 14 Nov 2026).

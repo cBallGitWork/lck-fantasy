@@ -10,7 +10,7 @@ import { now } from "../admin/clock";
 import { refuse } from "../refusal";
 import { deadlinePassed, gameweeksOf } from "../gameweeks/gameweek";
 import { entryOf, signedInAccount } from "../signIn/store";
-import { marketAt, pickOfPrice, pricedPickOf,requireSeason, seasonArgs } from "../world/season";
+import { marketAt, pickOfPrice, pricedPickOf, requireSeason, seasonArgs } from "../world/season";
 import { bankAfterTransfers, priceOf, requirePrice, type Prices, type Transfer } from "./budget";
 import { buffProblems, type BuffProblem } from "./buffs";
 import { armbandProblems, type Armband, type ArmbandProblem } from "./carry";

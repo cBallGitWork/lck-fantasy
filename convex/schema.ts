@@ -272,8 +272,10 @@ export default defineSchema({
   tierPicks: defineTable({ season: v.id("seasons"), gameweek: v.number(), rows: v.array(tierPicksRow) }).index("by_gameweek", ["season", "gameweek"]),
   priceMoves, // convex/gameweeks/deadlineTables.ts
 
-  // The sim (convex/admin/clock.ts): its one stored moment, which Next day and Play to end move (spec/10).
+  // The sim (convex/admin/clock.ts): its one stored moment, which Next day and Play to end move (spec/10);
+  // and each gameweek its test managers have made their week for, once (convex/admin/testManagerDeadline.ts).
   simClock: defineTable({ now: v.number() }),
+  testManagerWeeks: defineTable({ season: v.id("seasons"), gameweek: v.number() }).index("by_gameweek", ["season", "gameweek"]),
 
   // Admin alerts (convex/admin/alerts.ts): what an admin must fix, never a silent gap (spec/11, Live).
   alerts: defineTable({

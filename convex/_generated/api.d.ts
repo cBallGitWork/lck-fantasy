@@ -20,6 +20,7 @@ import type * as admin_pageErrors from "../admin/pageErrors.js";
 import type * as admin_seasonReport from "../admin/seasonReport.js";
 import type * as admin_sim from "../admin/sim.js";
 import type * as admin_teamNames from "../admin/teamNames.js";
+import type * as admin_testManagerDeadline from "../admin/testManagerDeadline.js";
 import type * as admin_testManagerRoll from "../admin/testManagerRoll.js";
 import type * as admin_testManagerStore from "../admin/testManagerStore.js";
 import type * as admin_testManagers from "../admin/testManagers.js";
@@ -91,6 +92,7 @@ declare const fullApi: ApiFromModules<{
   "admin/seasonReport": typeof admin_seasonReport;
   "admin/sim": typeof admin_sim;
   "admin/teamNames": typeof admin_teamNames;
+  "admin/testManagerDeadline": typeof admin_testManagerDeadline;
   "admin/testManagerRoll": typeof admin_testManagerRoll;
   "admin/testManagerStore": typeof admin_testManagerStore;
   "admin/testManagers": typeof admin_testManagers;

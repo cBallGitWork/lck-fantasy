@@ -11,7 +11,7 @@ import "./Sheets.css";
 
 const CountLine = ({ count, cap }: PrivateCount) => <p className="leagues__count quiet">{privateCountLine(count, cap)}</p>;
 
-/** Create a league: its name, and the week scoring starts, this week by default (create.html). */
+/** Create a league: its name, and the week scoring starts, the next open week by default (create.html; #653). */
 export function CreateSheet({
   weeks,
   nameMax,

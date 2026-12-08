@@ -39,7 +39,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     - It rounds down, as the Series line's: 61.7 shows as 61.
     - The average Captain's is after the ×1.5, over every scoring manager's Captain, one with no
       game counted as 0, rounded down. Example: Captains on 25, 19 and 0 average 14. Under Double
-      Captain only the first Captain counts.
+      Captain only the first Captain counts, at Double Captain's ×2 (Craig, 8 Dec 2026).
+      Example: Faker 10 and Chovy 8 under Double Captain put 20 into the average.
   - A player's breakdown shows his total alone; only the Captain's has the average Captain's under it,
     as FPL (Craig, 17 Nov 2026).
   - On a desk the breakdown sits under the Rift, a series a column, not over the page; before any

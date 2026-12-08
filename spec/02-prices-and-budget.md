@@ -20,6 +20,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 - A formula proposes each player's and coach's first price from last season's data, then an admin
   adjusts them by hand before the competition opens.
 - A rookie with no data is priced by hand.
+- So is a player with no LCK data from last season because he played in another league, weighing
+  his team's strength too; how is set closer to the time (Craig, 8 Dec 2026). Example: Peyz,
+  Kanavi, Scout and Effort for 2026.
 - The formula is a mix of data and hand work (Craig, 14 Nov 2026): it sets a base, and Craig then
   sets each price by hand. Prices stay data he can edit, per competition.
 - The base weighs the player's own record and his team's strength, and is not a straight line: the

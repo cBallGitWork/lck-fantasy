@@ -7,7 +7,11 @@ import { MS_PER_SECOND } from "../../shared/time";
  *  pipeline's secret is named. Unset, no job pings, so only the deployment it is set on is watched. */
 export const HEALTHCHECKS_SETTING = "HEALTHCHECKS_PING_URL";
 /** Each scheduled job's check, by its slug. `?create=1` makes the check on its first ping. */
-export const JOB_CHECKS = { scheduleRead: "flol-schedule-read" } as const;
+export const JOB_CHECKS = {
+  scheduleRead: "flol-schedule-read",
+  settledStats: "flol-settled-stats",
+  priceMoves: "flol-price-moves",
+} as const;
 /** How long a ping may take, so a slow Healthchecks holds up no job. */
 const PING_TIMEOUT_MS = 10 * MS_PER_SECOND;
 

@@ -61,15 +61,22 @@ const healthchecks = () => vi.fn<typeof fetch>(() => Promise.resolve(new Respons
 /** Each ping the stub took: its URL and its body. */
 const pings = (fetch: ReturnType<typeof healthchecks>) => fetch.mock.calls.map(([url, init]) => [url, init?.body]);
 
-test("the schedule read pings its Healthchecks check when it ends, and pings nothing with no ping URL set", async () => {
+/** Each scheduled job (convex/crons.ts), by its check. */
+const JOBS = [
+  [JOB_CHECKS.scheduleRead, internal.outbound.schedulePage.readSchedules],
+  [JOB_CHECKS.settledStats, internal.outbound.settledStats.fetchDueSeasons],
+  [JOB_CHECKS.priceMoves, internal.squads.priceMoveStore.watchDeadlines],
+] as const;
+
+test.each(JOBS)("%s pings its Healthchecks check when it ends, and pings nothing with no ping URL set", async (check, job) => {
   const fetch = healthchecks();
   vi.stubGlobal("fetch", fetch);
   const t = convexTest(schema, modules);
-  await t.action(internal.outbound.schedulePage.readSchedules, {});
+  await t.action(job, {});
   expect(fetch).not.toHaveBeenCalled();
   vi.stubEnv(HEALTHCHECKS_SETTING, PING_URL);
-  await t.action(internal.outbound.schedulePage.readSchedules, {});
-  expect(pings(fetch)).toEqual([[`${PING_URL}/${JOB_CHECKS.scheduleRead}?create=1`, ""]]);
+  await t.action(job, {});
+  expect(pings(fetch)).toEqual([[`${PING_URL}/${check}?create=1`, ""]]);
 });
 
 test("a job that throws pings its check as failed with the error, and still throws", async () => {

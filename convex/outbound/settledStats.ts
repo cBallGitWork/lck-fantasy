@@ -9,6 +9,7 @@ import type { DueSeason } from "../feeds/settled";
 import { leaguepediaGameKey } from "../feeds/leaguepedia";
 import { parseOeCsv, type OeRow } from "../feeds/oraclesElixir";
 import { errorText } from "../helpers";
+import { JOB_CHECKS, watchedJob } from "./healthchecks";
 
 /** Google Drive's download for a file by id; `confirm` skips the page Drive shows before a big file. */
 const DRIVE_DOWNLOAD = "https://drive.usercontent.google.com/download";
@@ -23,11 +24,12 @@ const USER_AGENT = "flol-settled-stats/1.0";
  *  games are stored rows, replayed (convex/feeds/replay.ts). */
 export const fetchDueSeasons = internalAction({
   args: {},
-  handler: async (ctx) => {
-    if (isSim()) return;
-    const due = await ctx.runMutation(internal.feeds.settled.claimDueSeasons, {});
-    for (const season of due) await fetchSeason(ctx, season);
-  },
+  handler: (ctx) =>
+    watchedJob(JOB_CHECKS.settledStats, async () => {
+      if (isSim()) return;
+      const due = await ctx.runMutation(internal.feeds.settled.claimDueSeasons, {});
+      for (const season of due) await fetchSeason(ctx, season);
+    }),
 });
 
 /** Raises a fetch's alert, naming the season unless told otherwise. */

@@ -1,5 +1,5 @@
-// Leaguepedia's 2026 LCK pages as data/lck/2026 holds them, by page key, for the sim's tests. Kept
-// out of convex/: the file is 4 MB gzipped, 62 MB as JSON, so it is read on first use only.
+// Leaguepedia's 2026 LCK pages as data/lck/2026 holds them, by page key, for the sim's tests and
+// scripts/load-sim.mjs. Kept out of convex/: the file is 4 MB gzipped, 62 MB as JSON, so it is read on first use only.
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 

@@ -15,9 +15,16 @@ through Leaguepedia's public API (https://lol.fandom.com/api.php), gzipped as th
 `node scripts/fetch-leaguepedia.mjs data/lck/2026/oe-2026-lck.csv data/lck/2026/leaguepedia-2026-lck.json.gz`. Data by
 [Leaguepedia](https://lol.fandom.com), CC BY-SA 3.0; the match data is Riot's.
 
-So far only a test reads it: `convex/admin/sim.test.ts` loads every page through `convex/feeds/load.ts`'s
-`loadLeaguepedia`, and after Play to end every series is final (#577). The staging sim doesn't load the pages yet:
-its data is loaded by hand, and there is no loader script.
+Both files load into a deployment with one command, its deploy key set (#624):
+
+```bash
+CONVEX_DEPLOY_KEY='prod:perfect-otter-50|...' npm run sim:load -- perfect-otter-50
+```
+
+`scripts/load-sim.mjs` runs the steps `convex/admin/simLoad.ts` lists: the season, the rows a match day at a time
+through `convex/feeds/load.ts`'s `loadOracleElixir`, every page through `loadLeaguepedia`, and the clock set just
+before the first game. The deployment needs `FLOL_SIM=true`; load it after a wipe. `convex/admin/sim.test.ts` runs
+the same steps in memory, and after Play to end every series is final (#577).
 
 - `sim-plan.json`: the sim's stages (Rounds 1-2 and Road to MSI in Split 1, Legend and Rise and the playoffs in
   Split 2; the Cup left out), each with its settings and the file's split and playoffs columns it reads from, the

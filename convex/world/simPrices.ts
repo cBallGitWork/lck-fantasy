@@ -10,7 +10,7 @@ import { scoreCoachGame, scorePlayerGame, total } from "../scoring/game";
 import { coachSeriesPoints, playerSeriesPoints } from "../scoring/series";
 import { playerGameStats, teamGameStats } from "../stats/gameStats";
 import { firstPrices, type FirstPriceInput, type PriceLine } from "../squads/prices";
-import { coachKey, playerKey, type Role } from "../squads/squad";
+import { COACH_KEY_PREFIX, coachKey, playerKey, type Role } from "../squads/squad";
 import { groupSeries } from "./series";
 import type { SeasonFile } from "./season";
 
@@ -62,7 +62,7 @@ function seasonScores(games: readonly OeGame[], ids: SimIds, scoring: Settings["
       add(record, code, { won: 0, played: 0 }, (r) => ({ won: r.won + (code === winner ? 1 : 0), played: r.played + 1 }));
     }
     for (const [key, gamePoints] of perPick) {
-      const seriesPoints = key.startsWith("coach:")
+      const seriesPoints = key.startsWith(COACH_KEY_PREFIX)
         ? coachSeriesPoints(gamePoints, key === coachKey(winner), scoring.series)
         : playerSeriesPoints(gamePoints, scoring.series);
       add(points, key, [], (xs) => [...xs, seriesPoints]);

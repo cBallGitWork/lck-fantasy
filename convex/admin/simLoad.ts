@@ -1,0 +1,38 @@
+// The 2026 sim's snapshot loaded into a deployment (#624): the season, Oracle's Elixir's rows a match
+// day at a time, each game's Leaguepedia page, and the clock set just before the first game. One list
+// of steps, run by scripts/load-sim.mjs on staging and by admin/sim.test.ts in memory, so both load
+// it the same way. The data files stay out of convex/: the caller reads them and passes them in.
+import type { FunctionReference } from "convex/server";
+import { internal } from "../_generated/api";
+import { leaguepediaGameKey } from "../feeds/leaguepedia";
+import { oeGames, type OeRow } from "../feeds/oraclesElixir";
+import { SIM_PLAN, simRows } from "../world/simSeason";
+
+/** One internal mutation to run, with its arguments and what it loads, for the script's progress. */
+export type SimLoadStep = { label: string; fn: FunctionReference<"mutation", "internal">; args: Record<string, unknown> };
+
+/** The steps that load the sim from Oracle's Elixir's `rows` and Leaguepedia's `pages`, by page
+ *  key, in order. Throws on a sim game with no page, so a short snapshot is never loaded silently. */
+export function simLoadSteps(rows: readonly OeRow[], pages: ReadonlyMap<string, unknown>): SimLoadStep[] {
+  const played = simRows(SIM_PLAN, rows);
+  const days = new Map<string, OeRow[]>();
+  for (const row of played) {
+    const day = row.date!.slice(0, 10);
+    days.set(day, [...(days.get(day) ?? []), row]);
+  }
+  const games = oeGames(played, SIM_PLAN.league);
+  return [
+    { label: "season", fn: internal.world.simSeason.loadSimSeason, args: {} },
+    ...[...days].map(([day, dayRows]) => ({
+      label: `Oracle's Elixir ${day}`,
+      fn: internal.feeds.load.loadOracleElixir,
+      args: { rows: dayRows, league: SIM_PLAN.league },
+    })),
+    ...games.map(({ gameId }) => {
+      const key = leaguepediaGameKey(gameId);
+      if (!pages.has(key)) throw new Error(`No Leaguepedia page ${key} in the snapshot.`);
+      return { label: `Leaguepedia ${key}`, fn: internal.feeds.load.loadLeaguepedia, args: { gameId, key, payload: pages.get(key) } };
+    }),
+    { label: "clock", fn: internal.admin.clock.startSimClock, args: { at: Math.min(...games.map((g) => g.startedAt)) - 1 } },
+  ];
+}

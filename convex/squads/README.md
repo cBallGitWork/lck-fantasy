@@ -10,8 +10,8 @@ A manager's entry: picks, lineup, Captain, bench, auto-subs, transfers, buffs, p
 - `squadAfterTransfers.ts`: any role for any role while the squad keeps one of each, and Flol arranging it by role after (spec/03).
 - `splitBreak.ts`: the raise coming off at Split 2, and Flol's fix of a squad still over (spec/03).
 - `prices.ts`: first prices from the approved formula, and each deadline's move: transfers, then form, then low ownership, one step at most, above the floor (spec/02).
-- `priceMoveStore.ts`: the move run at each deadline, from stored squads' transfers and owners and form from stored games on the split's stored line, its new prices stored from the next gameweek; the sim's presses run it at each deadline they pass (spec/02).
-- `storedWeek.ts`: an entry's week as stored: its squad and Captains carried over each deadline, its stage's rules, its transfer window, free transfers and hits.
-- `weekStore.ts`: a manager's week saved before the deadline: transfers confirmed and undone, the lineup and Captain, a buff played or cancelled; each refusal says why.
+- `priceMoveStore.ts`: the move run at each deadline, from stored squads' transfers and owners and form from stored games on the split's stored line, its new prices stored from the next gameweek, each run kept in `priceMoves`; on the real site a cron runs it straight after each deadline, and an admin alert says when it can't; the sim's presses run it at each deadline they pass (spec/02).
+- `storedWeek.ts`: an entry's week as stored: its squad and Captains carried over each deadline, its stage's rules, its transfer window (locked for the season's `loadingMinutes` after each deadline while next week loads; spec/03, After a deadline), free transfers and hits.
+- `weekStore.ts`: a manager's week saved before the deadline: transfers confirmed and undone, the lineup and Captain, a buff played or cancelled; each refusal says why. `weekStore.setup.ts` is its test world; its name's two dots keep it out of the deployment.
 - `buffs.ts`: buffs as data, when one may be played, and the four effects (spec/06).
 - `squads.fixture.ts`: test picks, and the settings read from the season file, shared by every convex test and the guest squad's. Test-only files carry two dots in their name, so Convex never deploys them: `*.fixture.ts` for test data.

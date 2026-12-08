@@ -25,6 +25,32 @@ export async function raiseAlert(ctx: MutationCtx, alert: NewAlert, zone: string
   if (earlier === null) await ctx.scheduler.runAfter(0, internal.outbound.email.emailAdmin, { subject: ALERT_SUBJECT, text: alert.message });
 }
 
+/** Whether an alert of `kind` naming `names` is still open: a fault that lasts is one row while it
+ *  is, not one each time it is met. */
+export async function hasOpenAlert(ctx: QueryCtx, kind: AlertKind, names: readonly string[]): Promise<boolean> {
+  const open = await ctx.db
+    .query("alerts")
+    .withIndex("by_closedAt", (q) => q.eq("closedAt", undefined))
+    .collect();
+  return open.some((alert) => alert.kind === kind && alert.names.join() === names.join());
+}
+
+/** Stores an alert unless one of its kind naming the same already stands: raised this match day when
+ *  `scope` is "matchDay", or ever when "ever". Returns whether it raised one. */
+export async function raiseAlertOnce(ctx: MutationCtx, alert: NewAlert, zone: string, scope: "matchDay" | "ever"): Promise<boolean> {
+  const matchDayEnd = nextMidnight(await now(ctx), zone);
+  const earlier =
+    scope === "matchDay"
+      ? ctx.db.query("alerts").withIndex("by_matchDayEnd", (q) => q.eq("matchDayEnd", matchDayEnd))
+      : ctx.db.query("alerts").withIndex("by_kind_at", (q) => q.eq("kind", alert.kind));
+  const names = JSON.stringify(alert.names);
+  for await (const row of earlier) {
+    if (row.kind === alert.kind && JSON.stringify(row.names) === names) return false;
+  }
+  await raiseAlert(ctx, alert, zone);
+  return true;
+}
+
 /** An alert on the admin's list. */
 export interface ListedAlert {
   id: string;

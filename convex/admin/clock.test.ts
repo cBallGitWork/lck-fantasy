@@ -9,7 +9,7 @@ import schema from "../schema";
 import { firstScoringGameweek } from "../signIn/signUp";
 import { modules } from "../test.setup";
 import { now as clockNow, playNextDay, playRest, SIM_SETTING } from "./clock";
-import { MS_PER_HOUR } from "../../shared/time";
+import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 
 const clock = internal.admin.clock;
 const LCK = "LCK";
@@ -55,7 +55,7 @@ async function sim() {
         gameNumber: 1,
         startedAt,
         patch: "27.1",
-        lengthSeconds: MS_PER_HOUR / 1000,
+        lengthSeconds: MS_PER_HOUR / MS_PER_SECOND,
         complete: true,
         winner: teams[0]!,
         blue: line(teams[0]!, true),

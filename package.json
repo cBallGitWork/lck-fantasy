@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "typecheck": "tsc",
     "test": "vitest run",
+    "sim:load": "node scripts/load-sim.mjs",
     "verify": "node scripts/contents-lists.mjs && node scripts/regression-pack.mjs && node scripts/studio-kit.mjs && node scripts/design/lint.mjs docs/design/approved && .claude/hooks/test.sh && npm run lint && npm run typecheck && npm test"
   },
   "dependencies": {

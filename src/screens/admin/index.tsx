@@ -63,7 +63,11 @@ function Admin() {
   if (refused !== undefined)
     return (
       <AdminFrame>
-        <Shut line={WORDS.refused(refused)} />
+        <Shut
+          line={WORDS.refused(refused)}
+          providers={refused.rule === "signedOut" ? open : []}
+          onSignIn={(provider) => void signIn(provider)}
+        />
       </AdminFrame>
     );
   return <Opened onRefused={onRefused} />;

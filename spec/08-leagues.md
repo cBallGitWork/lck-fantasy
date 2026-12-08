@@ -166,7 +166,8 @@ As FPL's (Craig, 13 Nov 2026):
   - Captains tied on share: the most expensive shows, then the first by name.
   - A tier nobody holds keeps its row, with a dash for its Captain and its buff.
 - A chase tag on the manager's own row shows the points to the rank above (16 pts to 1st), their
-  lead over 2nd when 1st (+16 clear), and nothing when level (Craig, 14 Nov 2026). Overall's table
+  lead over 2nd when 1st (+16 clear), and nothing when level on points, ranked apart by
+  the tie-break (Craig, 14 Nov 2026). Overall's table
   has none: Points shows the gap to the next tier (Craig, 27 Nov 2026).
 - Leagues in the top bar opens Overall's table, the manager's leagues listed beside it (Craig,
   17 Nov 2026).

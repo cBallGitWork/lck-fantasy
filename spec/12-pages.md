@@ -93,9 +93,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - Player stats: a row a role, the games as columns on each side. Each cell shows the champion,
     K/D/A and points; the best 2 are filled and a dropped game is greyed, as on Points (Craig,
     16 Nov 2026). A player's name sits beside his series total, at the centre (Craig, 27 Nov 2026).
-  - Each game shows its winner, length, a POG badge on its Player of the Game and a VOD link to
-    lolesports. No series POG, picks, bans or sides: "i dont think we need draft info overload"
-    (Craig, 16 Nov 2026).
+  - Each game shows its winner, length and a VOD link to lolesports. No POG badge, as no data
+    holds it (Craig, 8 Dec 2026). No series POG, picks, bans or sides: "i dont think we need
+    draft info overload" (Craig, 16 Nov 2026).
   - Events lists the series' events as FPL lists a finished match's: first blood, solo kills,
     steals, quadras and pentas, gold leads at 15, deathless games and the coach lines. Each event
     is centred, its name under its mark, with each team's names either side and a count when over
@@ -184,7 +184,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     and the pick is kept for next time (Craig, 17 Nov 2026).
   - Home's picker shows 5 streams, then More ▾ (Craig, 17 Nov 2026).
   - The points panel shows the week's total with Average and Highest, as Points (Craig, 14 Nov
-    2026).
+    2026). Highest opens that manager's team for the week, as FPL, here and on Points (Craig,
+    8 Dec 2026).
   - With nothing live, it shows the next series and a countdown.
   - If the live feed is down, the points panel says so; final points follow
     ([spec/11](11-live-points.md)).
@@ -307,6 +308,8 @@ Grilled 14 Nov 2026.
 What opens when a manager taps a player (the `/grill` of 13 Nov 2026, after a look at FPL,
 F1 Fantasy, Sleeper and gol.gg).
 
+- A card address with no such player shows that no player has it, never another card (Craig,
+  8 Dec 2026).
 - **Header**, as FPL's: team, role, price, owned by %, form (average of the last 2 gameweeks,
   Craig, 19 Nov 2026) and season total. The stats show their rank. Example: form 7.3, 2nd of 10 mids. Once the game
   is live it also shows the gameweek's transfers in and out.

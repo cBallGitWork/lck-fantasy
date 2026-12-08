@@ -53,6 +53,8 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
   for solo kills and steals.
 - A series turns final 3 hours after it ends. If the settled data isn't in by then, the series
   stays provisional until it lands.
+- A remade game replaces the one it remakes: only the remake counts, as the LCK's result does
+  (Craig, 8 Dec 2026).
 - A player is known by Oracle's Elixir's player id, not his name. Renamed between days, he keeps
   his picks, price and points, shown under the new name (Craig, 8 Dec 2026).
 - Corrections aren't expected: the stats come from the game itself (Craig, 13 Nov 2026). One that

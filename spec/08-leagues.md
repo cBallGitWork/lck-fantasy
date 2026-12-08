@@ -52,6 +52,8 @@ In Split 2 the Overall league splits in two, as the LCK splits into its Legend a
 - A private league's scoring starts from the gameweek its maker picks. Example: a league made in
   gameweek 4 can count from gameweek 4. The choice is this gameweek or a later one, this one by
   default (Craig, 14 Nov 2026).
+- Anyone with a league's address can read its table, member or not, as FPL; joining still needs
+  the code (Craig, 8 Dec 2026).
 - The maker can rename the league, remove a manager and delete it. Any member can leave. As in
   FPL.
 - The maker can't leave without deleting the league (Craig, 14 Nov 2026).

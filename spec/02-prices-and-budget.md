@@ -95,7 +95,9 @@ are set the same way for its Winter test.
   says rise, but 6% of managers sold him for bad fixtures, so he falls ₩0.2m (Craig, 19 Nov
   2026).
 - Form moves only a pick who played that gameweek; transfers and ownership count every week.
-  Example: DRX have a bye, so DuDu's form doesn't move him that week.
+- A player who hasn't played yet can't take the low-ownership step down (Craig, 8 Dec 2026).
+  Example: a rookie owned by 1% before his first series stays at his price. Example: DRX have a
+  bye, so DuDu's form doesn't move him that week.
 - Form reaches back into the earlier split or season when he has played under 2 gameweeks this
   split; a rookie's form uses only the gameweeks he has played. Example: after week 1 Peyz's
   form is week 1 and his last gameweek of last split (Craig, 19 Nov 2026).
@@ -116,4 +118,7 @@ are set the same way for its Winter test.
 
 ## Selling
 
-- A player or coach sells at his full current price.
+- A player or coach sells as in FPL: his buying price plus half of any rise since, so every ₩0.2m
+  step up gives ₩0.1m; a fall is taken in full, at his current price (Craig, 8 Dec 2026, over
+  14 Nov's full current price). Example: bought at ₩15m, Faker rises to ₩15.4m and sells for
+  ₩15.2m; had he fallen to ₩14.6m, he sells for ₩14.6m.

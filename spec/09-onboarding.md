@@ -27,6 +27,7 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
   (Craig, 13 Nov 2026: "Google only so we don't store passwords"; Discord added on his "Your
   call"). The email comes from that account.
 - Sign-up then asks three things: team name, favourite team and country.
+- Country is picked from a fixed list, so one country is one league (Craig, 8 Dec 2026).
   The favourite team and country place the manager in their supporter and country leagues
   ([spec/08](08-leagues.md)).
 - Country is filled in from where the visitor is; the favourite team has no default. Both can

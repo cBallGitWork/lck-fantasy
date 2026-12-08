@@ -1,5 +1,6 @@
 import { refusal } from "../refusal.setup";
 import { describe, expect, test } from "vitest";
+import { LCK_2027 } from "../world/season";
 import { as, entryOf, kinds, make, newEntry, passDeadlines, passFirstDeadline, setLeagueCaps, store, world } from "./store.setup";
 
 describe("leagues every manager joins", () => {
@@ -131,6 +132,21 @@ describe("private leagues", () => {
     await (await as(t, craig)).mutation(store.deletePrivateLeague, { entry: craig, league });
     expect(await kinds(t, craig)).toEqual(["overall", "country", "team"]);
     expect(await t.run((ctx) => ctx.db.get(league))).toBeNull();
+  });
+
+  // LG-067, LG-802: the cap is the season's data, checked on the server, not only by the box (#652).
+  test("a name over the season's cap is refused on create and rename, counted as a reader counts it", async () => {
+    const { t, t1 } = await world();
+    const craig = await entryOf(t, "Faker Fan", "GB", t1);
+    const max = LCK_2027.settings.leagueNameMaxLength;
+    const tooLong = { rule: "nameTooLong", maxLength: max };
+    expect(await refusal(make(t, craig, "a".repeat(max + 1)))).toEqual(tooLong);
+    // Hangul typed as its letters (NFD) is one character per syllable, as the box counts it.
+    const { league } = await make(t, craig, ` ${"롤".normalize("NFD").repeat(max)} `);
+    const rename = (name: string) => as(t, craig).then((c) => c.mutation(store.renamePrivateLeague, { entry: craig, league, name }));
+    expect(await refusal(rename("a".repeat(max + 1)))).toEqual(tooLong);
+    await rename("a".repeat(max));
+    expect(await kinds(t, craig)).toContain("a".repeat(max));
   });
 
   test("a manager the maker removes can't rejoin; one who left can", async () => {

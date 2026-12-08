@@ -6,6 +6,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { refuse } from "../refusal";
+import { leagueName } from "./leagueName";
 import { signedInAccount } from "../signIn/store";
 import { gameweekOf, gameweeksOf } from "../gameweeks/gameweek";
 import { teamCodesOf } from "../world/teams";
@@ -27,6 +28,7 @@ export type LeagueRefusal =
   | { rule: "signedOut" | "notYours" }
   | ReturnType<typeof joinProblems>[number]
   | { rule: "noName" }
+  | { rule: "nameTooLong"; maxLength: number }
   | { rule: "startGameweek"; choices: number[] }
   | { rule: "noCode"; code: string }
   | { rule: "notMaker" | "makerLeaves" | "notMember" | "removed" }
@@ -101,8 +103,7 @@ export const createPrivateLeague = internalMutation({
   args: { entry: v.id("entries"), name: v.string(), startGameweek: v.number() },
   handler: async (ctx, { entry, name, startGameweek }) => {
     const { season } = (await ownEntry(ctx, entry)).row;
-    const trimmed = name.trim();
-    if (trimmed === "") throw refuseLeague({ rule: "noName" });
+    const trimmed = await leagueName(ctx, season, name);
     const gameweeks = await gameweeksOf(ctx, season);
     const choices = startGameweekChoices(currentGameweek(gameweeks, await now(ctx)), Math.max(...gameweeks.map((gameweek) => gameweek.number)));
     if (!choices.includes(startGameweek)) throw refuseLeague({ rule: "startGameweek", choices });
@@ -138,10 +139,8 @@ export const joinPrivateLeague = internalMutation({
 export const renamePrivateLeague = internalMutation({
   args: { entry: v.id("entries"), league: v.id("leagues"), name: v.string() },
   handler: async (ctx, { entry, league, name }) => {
-    await allowed(ctx, "rename", entry, league);
-    const trimmed = name.trim();
-    if (trimmed === "") throw refuseLeague({ rule: "noName" });
-    await ctx.db.patch(league, { name: trimmed });
+    const { season } = await allowed(ctx, "rename", entry, league);
+    await ctx.db.patch(league, { name: await leagueName(ctx, season, name) });
   },
 });
 
@@ -278,13 +277,14 @@ async function checkJoin(ctx: QueryCtx, entry: Id<"entries">, size: number) {
   if (problem !== undefined) throw refuseLeague(problem);
 }
 
-/** Refused unless the entry is the signed-in account's, the league is private, the entry is in it,
- *  and the rule lets it act (spec/08). */
-async function allowed(ctx: QueryCtx, action: PrivateLeagueAction, entry: Id<"entries">, leagueId: Id<"leagues">) {
+/** The league, refused unless the entry is the signed-in account's, the league is private, the entry
+ *  is in it, and the rule lets it act (spec/08). */
+async function allowed(ctx: QueryCtx, action: PrivateLeagueAction, entry: Id<"entries">, leagueId: Id<"leagues">): Promise<Doc<"leagues">> {
   await ownEntry(ctx, entry);
   const league = await ctx.db.get(leagueId);
   if (league === null || league.kind !== "private" || (await membership(ctx, leagueId, entry)) === null) {
     throw refuseLeague({ rule: "notMember" });
   }
   if (!mayAct(action, entry, league.maker)) throw refuseLeague({ rule: action === "leave" ? "makerLeaves" : "notMaker" });
+  return league;
 }

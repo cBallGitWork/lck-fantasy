@@ -11,6 +11,7 @@ import { MY_LEAGUES, MY_OVERALL, MY_SEASON_TOTAL, overallTierOf, type MyLeague }
 import { teamOf } from "../../fixtures/rosters";
 import { seriesById } from "../../fixtures/series";
 import { MANAGER, MY_WEEK3, POINTS_WEEK, SEASON, WEEK3_DEADLINE, WEEK4_SERIES, type BuffName } from "../../fixtures/week3";
+import { SEASON_DATA } from "../../../shared/region";
 import type { MyLeagues } from "./forms";
 import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, NewTable, PrivateEntry, ScoringWeeks, Standings, StandingRow, TierPick } from "./types";
 
@@ -250,8 +251,9 @@ export const MY_LEAGUES_NOW: MyLeagues = { list: LEAGUE_LIST, views: LEAGUES };
 /** How many private leagues a manager can be in (spec/08). Data, per competition. */
 export const PRIVATE_LEAGUE_CAP = 25;
 
-/** The longest league name, as the Create sheet counts it (create.html, `11 / 30`). */
-export const LEAGUE_NAME_MAX = 30;
+/** The longest league name, as the Create sheet counts it (create.html, `11 / 30`): the season's data,
+ *  as the server checks it. */
+export const LEAGUE_NAME_MAX = SEASON_DATA.settings.leagueNameMaxLength;
 
 /** Week 4's first series, whose day its scoring starts on. */
 const WEEK4_FIRST = seriesById(WEEK4_SERIES, "w4-wed-1");

@@ -16,6 +16,7 @@ import type {
 import type * as admin_access from "../admin/access.js";
 import type * as admin_alerts from "../admin/alerts.js";
 import type * as admin_clock from "../admin/clock.js";
+import type * as admin_leagueNames from "../admin/leagueNames.js";
 import type * as admin_pageErrors from "../admin/pageErrors.js";
 import type * as admin_seasonReport from "../admin/seasonReport.js";
 import type * as admin_sim from "../admin/sim.js";
@@ -45,6 +46,7 @@ import type * as gameweeks_entryGameweeks from "../gameweeks/entryGameweeks.js";
 import type * as gameweeks_pointsStore from "../gameweeks/pointsStore.js";
 import type * as gameweeks_starAndFlop from "../gameweeks/starAndFlop.js";
 import type * as http from "../http.js";
+import type * as leagues_leagueName from "../leagues/leagueName.js";
 import type * as leagues_membership from "../leagues/membership.js";
 import type * as leagues_store from "../leagues/store.js";
 import type * as leagues_tables from "../leagues/tables.js";
@@ -88,6 +90,7 @@ declare const fullApi: ApiFromModules<{
   "admin/access": typeof admin_access;
   "admin/alerts": typeof admin_alerts;
   "admin/clock": typeof admin_clock;
+  "admin/leagueNames": typeof admin_leagueNames;
   "admin/pageErrors": typeof admin_pageErrors;
   "admin/seasonReport": typeof admin_seasonReport;
   "admin/sim": typeof admin_sim;
@@ -117,6 +120,7 @@ declare const fullApi: ApiFromModules<{
   "gameweeks/pointsStore": typeof gameweeks_pointsStore;
   "gameweeks/starAndFlop": typeof gameweeks_starAndFlop;
   http: typeof http;
+  "leagues/leagueName": typeof leagues_leagueName;
   "leagues/membership": typeof leagues_membership;
   "leagues/store": typeof leagues_store;
   "leagues/tables": typeof leagues_tables;

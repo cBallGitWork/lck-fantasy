@@ -66,6 +66,9 @@ export const seasonSettings = v.object({
   /** convex/leagues/membership.ts's LeagueSettings (spec/08, Private leagues). Required, as `live` is. */
   privateLeagueCap: v.number(),
   privateLeagueSize: v.union(v.number(), v.null()),
+  /** The longest private league name, in characters as a reader counts them (shared/names.ts),
+   *  checked on create and rename (spec/08, Private leagues). Required, as `live` is. */
+  leagueNameMaxLength: v.number(),
   /** How many managers one can follow, requests waiting included (spec/14, Following). Required,
    *  as `live` is. */
   followCap: v.number(),

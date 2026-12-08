@@ -153,7 +153,7 @@ export function overallSplits(settings: { overallSplits?: boolean }): boolean {
 /** Split 2's Overall groups: the top half of Split 1's Overall table goes to Legend, the rest to
  *  Rise, and anyone not in it (joined in Split 2) to Rise. The half rounds up, so on an odd count
  *  the middle manager is Legend: 10,001 managers, ranks 1 to 5,001 (#651). Ranks are never shared,
- *  so the line never splits a tie. */
+ *  so Legend is never over the half. */
 export function legendAndRise(
   split1Overall: readonly TableRow[],
   split2Entries: readonly string[],

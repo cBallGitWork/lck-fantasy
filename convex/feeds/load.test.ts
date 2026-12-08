@@ -24,7 +24,7 @@ async function loaded() {
 }
 
 const loadPage = (t: Awaited<ReturnType<typeof loaded>>, gameId: string, payload: unknown = leaguepediaPage(gameId)) =>
-  t.mutation(internal.feeds.load.loadLeaguepedia, { gameId, key: leaguepediaGameKey(gameId), payload });
+  t.mutation(internal.feeds.load.loadLeaguepedia, { gameId, key: leaguepediaGameKey(gameId), payload, league: OE_FIXTURE_LEAGUE });
 
 /** Everything stored, with each row's ids swapped for the feed's, to compare across loads. */
 function snapshot(t: Awaited<ReturnType<typeof loaded>>) {
@@ -103,7 +103,7 @@ describe("loadOracleElixir", () => {
     const t = convexTest(schema, modules);
     const rows = OE_FIXTURE_ROWS.filter((row) => row.gameid !== GAME_IDS[0]);
     expect(await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: OE_FIXTURE_LEAGUE })).toEqual({
-      games: 2, unplaced: GAME_IDS.slice(1),
+      games: 2, unplaced: GAME_IDS.slice(1), kept: [],
     });
     const snap = await snapshot(t);
     expect(snap.series).toEqual([]);

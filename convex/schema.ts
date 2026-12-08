@@ -92,7 +92,9 @@ export default defineSchema({
   players: defineTable({ handle: v.string(), oeId: v.string(), nationality: v.optional(v.string()) }).index("by_oeId", ["oeId"]),
   series: defineTable({
     /** Game 1: Oracle's Elixir has no series id, so a series is known by its opening game. */
-    firstGame: v.id("games"),
+    firstGame: v.optional(v.id("games")),
+    /** A forfeit's scheduled start, as an admin entered it: it has no game 1 (#661). */
+    forfeitAt: v.optional(v.number()),
     teams: v.array(v.id("teams")),
     /** Games won by each team, in `teams` order. */
     score: v.array(v.number()),
@@ -101,7 +103,7 @@ export default defineSchema({
     /** Every game's settled stats are in (spec/11, Final); else `waiting` says which and why. */
     settledStatsIn: v.boolean(),
     waiting: v.array(v.string()),
-  }).index("by_firstGame", ["firstGame"]),
+  }).index("by_firstGame", ["firstGame"]).index("by_forfeitAt", ["forfeitAt"]),
   games: defineTable({
     oeId: v.string(),
     /** Unset for a game out of sequence, for an admin to place. */

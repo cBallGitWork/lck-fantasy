@@ -36,7 +36,7 @@ function snapshot(t: Awaited<ReturnType<typeof loaded>>) {
     const games = await all("games");
     const teamOe = (id: string) => teams.find((x) => x._id === id)!.oeId;
     const playerOe = (id: string) => players.find((x) => x._id === id)!.oeId;
-    const gameOe = (id: string) => games.find((x) => x._id === id)!.oeId;
+    const gameOe = (id: string | undefined) => games.find((x) => x._id === id)!.oeId;
     const series = await all("series");
     return {
       teams: teams.map((x) => [x.oeId, x.name]),

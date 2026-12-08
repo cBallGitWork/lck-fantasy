@@ -16,6 +16,7 @@ import type {
 import type * as admin_access from "../admin/access.js";
 import type * as admin_alerts from "../admin/alerts.js";
 import type * as admin_clock from "../admin/clock.js";
+import type * as admin_forfeits from "../admin/forfeits.js";
 import type * as admin_pageErrors from "../admin/pageErrors.js";
 import type * as admin_seasonReport from "../admin/seasonReport.js";
 import type * as admin_sim from "../admin/sim.js";
@@ -88,6 +89,7 @@ declare const fullApi: ApiFromModules<{
   "admin/access": typeof admin_access;
   "admin/alerts": typeof admin_alerts;
   "admin/clock": typeof admin_clock;
+  "admin/forfeits": typeof admin_forfeits;
   "admin/pageErrors": typeof admin_pageErrors;
   "admin/seasonReport": typeof admin_seasonReport;
   "admin/sim": typeof admin_sim;

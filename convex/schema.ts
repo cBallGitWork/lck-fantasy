@@ -6,6 +6,7 @@ import { TEST_MANAGER_STYLES } from "./admin/testManagers";
 import { liveFrames, scheduledSeries } from "./feeds/liveTables";
 import { deadlineTiers, priceMoves, tierName } from "./gameweeks/deadlineTables";
 import { literals } from "./helpers";
+import { writeKind } from "./signIn/writeLimits";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
 import { seasonSettings, split, splitPriceLine, stage } from "./world/seasonSettings";
@@ -170,6 +171,8 @@ export default defineSchema({
      *  manager reads says test manager (#400). */
     testStyle: v.optional(literals(TEST_MANAGER_STYLES)),
   }).index("by_account", ["account"]),
+  /** Each account's writes in its limits' last window (convex/signIn/writeLimits.ts, #617). */
+  accountWrites: defineTable({ account: v.string(), kind: writeKind, at: v.number() }).index("by_account", ["account", "kind", "at"]),
   /** A personal invite to the closed tests, one person each (spec/10, The road to launch). */
   invites: defineTable({
     code: v.string(),

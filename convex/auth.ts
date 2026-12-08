@@ -5,4 +5,13 @@ import Discord from "@auth/core/providers/discord";
 import Google from "@auth/core/providers/google";
 import { convexAuth } from "@convex-dev/auth/server";
 
-export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({ providers: [Google, Discord] });
+/**
+ * Discord names itself as the sender (`iss`) when it sends a manager back, and the sign-in library
+ * refuses a sender it wasn't told to expect: without this, Discord sign-in failed on staging (8 Dec 2026).
+ */
+export const DISCORD_ISSUER = "https://discord.com";
+
+/** The sign-ins, as Convex Auth configures them. */
+export const PROVIDERS = [Google, Discord({ issuer: DISCORD_ISSUER })];
+
+export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({ providers: PROVIDERS });

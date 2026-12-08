@@ -23,7 +23,7 @@ and later another league are rows, not code.
 | Table | One row is | Key fields |
 |---|---|---|
 | `competitions` | a league the game can run on | name (LCK), region, time zone (KST) |
-| `seasons` | one year of it | competition, year |
+| `seasons` | one year of it | competition, year, settings, stages, each split's price line (from its first prices) |
 | `stages` | a block with one format | season, name (LCK Cup, Rounds 1–2, Road to MSI, Rounds 3–4, Play-In, Playoffs), format (round robin, double elimination), series length (Bo3, Bo5), Fearless Draft or not, start and end dates, which split of the game it counts in |
 | `teams` | an LCK team | name, short code, crest |
 | `players` | a person | handle (Faker), real name, country, the feed's ids |
@@ -69,7 +69,8 @@ Notes:
 | Table | One row is | Key fields |
 |---|---|---|
 | `gameStats` | one player in one game, as the feed sent it | game, player, kills, deaths, assists, CS, gold, gold difference at 15, CS difference at 15, plus the raw payload |
-| `liveFrames` | the latest live reading for a game in play | game, player, the same stats so far, game clock, read at |
+| `liveFrames` | the latest live reading for a game in play | the feed's game id, season, state (polling, finished, down), read at, the reading so far for each player |
+| `scheduledSeries` | a series from lolesports.com's league page, stored before it starts | season, its id there, scheduled start, its games' feed ids, state (to come, reading, stopped) |
 | `scoringRules` | one toggle of the scoring | season, stat, role, the rule (per N, threshold, bonus), points, on or off |
 | `seriesPoints` | one player's points for one series | series, player, points, the breakdown line by line, provisional or final |
 
@@ -86,10 +87,10 @@ Notes:
 
 | Table | One row is | Key fields |
 |---|---|---|
-| `managers` | a signed-in person | name, country, favourite team |
-| `entries` | a manager's team in one season | manager, season, team name, bank |
-| `picks` | an entry's squad for one gameweek | entry, gameweek, player (a team for the coach slot), slot (role, flex, coach, bench order), Carry, Vice-carry, buy price |
-| `transfers` | one player out, one in | entry, gameweek, out, in, prices, free or a hit (−6) |
+| `managers` | a signed-in person | account, name, country, when the Terms were agreed |
+| `entries` | a manager's team in one season | manager, season, team name, hangul banner, favourite team, first gameweek, bank |
+| `picks` | an entry's squad for one gameweek | entry, gameweek, player (a team for the coach slot), slot (role, flex, coach, bench order), Captain (no vice-captain), buy price |
+| `transfers` | one player out, one in | entry, gameweek, which confirm, out, in, prices, the out player's buy price; free or a hit (−6) is worked out from the gameweek's rows, never stored |
 | `buffPlays` | a buff used | entry, gameweek, buff |
 | `prices` | a player's price over time | player, season, from gameweek, price in won |
 | `entryGameweeks` | an entry's result for a gameweek | season, entry, gameweek, points after hits, the points hits took off, live or final when scored; rank and the auto-subs made come later |
@@ -98,6 +99,8 @@ Notes:
 | `deadlineTiers` | an entry's Overall tier at a gameweek's deadline | season, gameweek, entry, tier |
 | `tierPicks` | Overall's Captains and buffs by tier for a gameweek | season, gameweek, the ten rows |
 
+- **Accounts.** Convex Auth's own tables hold accounts and sessions; a manager's account is its
+  `users` row.
 - **A squad before sign-up.** The onboarding rule (pick first, sign up after) means a squad can
   exist with no manager. The draft squad lives in the browser, and becomes an `entries` row on
   sign-up.

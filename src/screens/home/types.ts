@@ -2,17 +2,12 @@
 
 import type { BuffEffect } from "../../../convex/squads/buffs";
 import type { Stream } from "../../fixtures/streams";
+import type { Countdown } from "../../fixtures/weeks";
 import type { CheerKind, FactKind as DrawnFact, Score, SeriesRow, Standing } from "../../parts";
 import type { Mark, PersonRole, RoleKey, SlotKey } from "../../rift";
 
 /** Every fact Home names with its mark: Star, Flop and All managers' (approved/home/, What binds 7). */
 export type FactKind = Exclude<DrawnFact, "killer"> | "captained";
-
-export interface Countdown {
-  days: number;
-  hours: number;
-  minutes: number;
-}
 
 /** A player named in a row: his team's bar and code, then his name, `T1 Faker`; a dot when he is yours. */
 export interface Named {

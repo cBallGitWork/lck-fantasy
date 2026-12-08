@@ -1,6 +1,7 @@
 // Who may use the admin section (spec/11, Live: an admin-only page): whoever has the admin password, a
-// setting on the Convex deployment, until Convex Auth is wired and an admin is a signed-in account.
-import { ConvexError, v } from "convex/values";
+// setting on the Convex deployment, until an admin is a signed-in account.
+import { v } from "convex/values";
+import { refuse } from "../refusal";
 
 /** The deployment setting holding the admin password. */
 export const ADMIN_PASSWORD_SETTING = "ADMIN_PASSWORD";
@@ -14,6 +15,6 @@ export type AdminRefusal = { rule: "noPasswordSet" | "wrongPassword" };
 /** Refuses a call whose password isn't the deployment's, and every call on a deployment with none. */
 export function requireAdmin(password: string) {
   const set = process.env[ADMIN_PASSWORD_SETTING];
-  if (set === undefined || set === "") throw new ConvexError<AdminRefusal>({ rule: "noPasswordSet" });
-  if (password !== set) throw new ConvexError<AdminRefusal>({ rule: "wrongPassword" });
+  if (set === undefined || set === "") throw refuse<AdminRefusal>({ rule: "noPasswordSet" });
+  if (password !== set) throw refuse<AdminRefusal>({ rule: "wrongPassword" });
 }

@@ -1,9 +1,8 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { expect, test } from "vitest";
 import { VIEW_KEYS } from "../../parts";
 import { PATHS, pickTeamSwapping } from "../../paths";
+import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, hovers, html, htmlAt, text } from "../../testing/render";
 import { measure } from "../../theme";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
@@ -135,17 +134,16 @@ test("Card view (1440-cards.png): the seven starters, then the bench as the same
 });
 
 test("Save sticks to the foot only in one column (a phone, or 200% zoom), over the Rift's tiles and under a menu; on a desk nothing hides under it", () => {
-  const css = readFileSync(join(import.meta.dirname, "pick-team.css"), "utf8");
-  const rule = (source: string, selector: string) => source.match(new RegExp(`\\${selector} \\{([^}]*)\\}`))?.[1] ?? "";
+  const css = cssFile(import.meta.dirname, "pick-team.css");
   const zIndex = (block: string) => Number(block.match(/z-index: (\d+);/)?.[1]);
   const [desk, phone = ""] = css.split(`@media (max-width: ${measure.narrow}px)`);
   expect(desk).not.toContain("sticky");
-  const save = rule(phone, ".pick-team__save");
+  const save = cssRule(phone, ".pick-team__save");
   expect(save).toContain("position: sticky;");
   expect(save).toContain("bottom: 0;");
-  const other = (path: string) => readFileSync(join(import.meta.dirname, path), "utf8");
-  expect(zIndex(save)).toBeGreaterThan(zIndex(rule(other("../../rift/Tile.css"), ".tile")));
-  expect(zIndex(save)).toBeLessThan(zIndex(rule(other("../../parts/controls/Menu.css"), ".menu__list")));
+  const other = (path: string, selector: string) => cssRule(cssFile(import.meta.dirname, path), selector);
+  expect(zIndex(save)).toBeGreaterThan(zIndex(other("../../rift/Tile.css", ".tile")));
+  expect(zIndex(save)).toBeLessThan(zIndex(other("../../parts/controls/Menu.css", ".menu__list")));
 });
 
 test("Siwoo, the Flex, tapped: Zeus and both bench players lit, Bench Boost on and unsaved", () => {

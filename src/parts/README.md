@@ -4,7 +4,6 @@ Parts shared by two or more screens, each drawn one way everywhere (`docs/design
 
 - `words.ts`: the shared parts' words, named once; a figure's format stays in `text/figures.ts`.
 
-
 ## frame/
 
 The page's frame and its sections.
@@ -60,7 +59,9 @@ What shows a fact: tags, tables, lists, crests, states.
 - `BuffCard.tsx`: a buff: its gold icon, its name with what it does as its hover, its state, and Play or Cancel. Never a count.
 - `ProviderMark.tsx`: the sign-in provider's mark, `G` or `D` (Settings, the sign-up sheet).
 - `Crest.tsx`: a team's crest at a measure, from `data/lck/crests/<code>.svg` (docs/design/approved/crests/); a dashed round box with the code where none is drawn.
-- `Flag.tsx`: a country league's flag, from `data/flags/<country>.svg`; a dashed box where none is drawn.
+- `Flag.tsx`: a country's flag, from `data/flags/<country>.svg`, named on hover: a country league's, and a manager's in league tables and on the profile (spec/16, Flags); a dashed box where none is drawn.
+- `Cake.tsx`: a cake after a name in his birthday's gameweek, on every screen (spec/13, Birthday week); nothing otherwise.
+- `BirthdayBanner.tsx`: the band across a card's top in its player's or coach's birthday week.
 - `TeamBar.tsx`: a small bar of a team's own kit colour before its code, wherever a list names a team; the first kit colour that shows on the ground (`data/lck/teams.json`).
 - `TeamCode.tsx`: a team's bar, then its code, wherever a row names a team; `wide` is Transfers' 6px bar.
 - `Kit.tsx`: a team's kit beside its code at a measure, from `data/lck/shirts/<code>.svg`: either side of a fixture's time.
@@ -88,4 +89,6 @@ Helpers with no look of their own.
 - `weeks.ts`: a week in the address (`/points/2`, `/perfect-game/3`).
 - `rememberedView.ts`: the view a manager last chose, kept in the browser under `VIEW_KEYS` (Pick Team, Points and Perfect game share one; Transfers its own).
 - `signIn.tsx`: `useSignIn`, the sign-in a screen reads: the providers open, signed in or not, Sign in and Sign out; the app fills it from Convex Auth (`src/app/app.tsx`).
+- `backToOpener.ts`: `useBackToOpener`, a card's ✕ back to whichever page opened it.
+- `firstClick.ts`: a key's click that acts once: a double click's second click is dropped, for keys that change under the pointer (Transfers' Sell and Buy, a buff's Play).
 - `devState.ts`: `useDevState`, the approved picture's state a screen opens on `?state=` in dev only (`src/app/devStates.ts` lists them).

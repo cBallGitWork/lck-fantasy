@@ -60,6 +60,13 @@
       { "tier": "iron", "division": 4, "topPercent": 100 }
     ],
     "live": { "pollSeconds": 60, "downAfterSeconds": 180, "leagueSlug": "lck", "stopAfterHours": 6 },
+    "settled": { "fetchEveryHours": 3 },
+    "writeLimits": {
+      "saves": { "count": 30, "perHours": 1 },
+      "transfers": { "count": 20, "perHours": 1 },
+      "leagues": { "count": 10, "perHours": 1 },
+      "newTeams": { "count": 3, "perHours": 24 }
+    },
     "scoring": {
       "player": {
         "kills": { "on": true, "per": { "top": 2, "jungle": 3, "mid": 3, "bot": 3, "support": 2 }, "max": 3 },

@@ -1,5 +1,7 @@
 # Architecture
 
+**Contents:** [Services (Craig's)](#services-craigs) · [Libraries (Claude's)](#libraries-claudes) · [Deploys](#deploys) · [Data](#data) · [Where code lives](#where-code-lives)
+
 How the product in [SPEC.md](SPEC.md) is built.
 
 **Who decides:** Craig picks the services, because they cost money and are hard to leave. Claude
@@ -29,7 +31,7 @@ product's set, because it is proven on these services.
 | Vite with React | a fast dev server and a plain static build, which is all Vercel needs |
 | TanStack Router | typed routes, so a link to a screen that doesn't exist fails the typecheck |
 | Convex's React client | the live queries that carry live points to the browser |
-| Convex Auth | Google and Discord sign-in inside Convex; it arrives with sign-up (#42) |
+| Convex Auth | Google and Discord sign-in inside Convex (#42); each provider opens once its keys are set on the deployment |
 | Vitest with `convex-test` | game rules test as plain functions, and Convex functions run in memory, with no deployment |
 | TypeScript, ESLint | strict types and lint, both in `npm run verify` |
 | Papa Parse | reads Oracle's Elixir's daily CSV, quoted fields included, with errors reported, not skipped (#36) |
@@ -44,7 +46,11 @@ rules are pure functions; Convex functions run in memory under `convex-test`.
 Staging is the Vercel project `flol-staging`, deploying `main` only with `npx convex deploy --cmd
 'npm run build'`: the pages build against the deployment `perfect-otter-50`, then the Convex
 functions go up to it. Settings, by name only: on Vercel `CONVEX_DEPLOY_KEY` (the deploy sets `VITE_CONVEX_URL`
-for the build); on the Convex deployment `ADMIN_PASSWORD`, the admin page's password.
+for the build); on the Convex deployment `ADMIN_ACCOUNTS`, the admins' account ids (comma separated; /admin shows a signed-in
+account its id), and sign-in's
+`SITE_URL`, `JWT_PRIVATE_KEY`, `JWKS` and each provider's `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`,
+`AUTH_DISCORD_ID` and `AUTH_DISCORD_SECRET`. `vercel.json` sends every address to the app, so a
+refresh or a shared link opens its page.
 
 ## Data
 
@@ -61,20 +67,21 @@ Each folder has a README saying what goes in it.
 
 | Folder | What lives there |
 |---|---|
+| `convex/` | The schema (`schema.ts`), Convex Auth (`auth.ts`, `auth.config.ts`) and its web routes (`http.ts`), the server's timed jobs (`crons.ts`), and helpers every folder shares (`helpers.ts`, and `refusal.ts`, a refused call's error). |
 | `convex/world/` | The real world, for every region: competitions, seasons, stages, teams, players, contracts, series, games, lineups. Filled by feeds, corrected by an admin, never written by the game. A region is a data folder (`data/<region>/`), never code here. |
 | `convex/feeds/` | One adapter per stats source (Oracle's Elixir, Leaguepedia, the live feed). Each maps what the source sends into `convex/world` and `convex/stats`, and keeps the raw payload. |
 | `convex/stats/` | Per-player stats for each game, as the feed sent them, plus the latest live reading. |
 | `convex/scoring/` | Scoring rules as data, the engine that turns stats into series points, and the re-score. |
-| `convex/gameweeks/` | Gameweeks, deadlines and settling a gameweek. |
+| `convex/gameweeks/` | Gameweeks, deadlines and settling a gameweek, each entry's gameweek points stored. |
 | `convex/squads/` | A manager's entry: picks, lineup, captain, bench, auto-subs, transfers, buffs, prices. |
 | `convex/leagues/` | Global, supporter and private leagues, and their tables. |
 | `convex/following/` | Follow requests, blocks, the feed of followed managers, and cheers and jeers. |
 | `convex/signIn/` | Google and Discord sign-in, and turning a squad picked signed out into an entry. |
 | `convex/admin/` | Admin tools: the server's one clock, the sim's Next day and Play to end, alerts, test managers, the sim's check and end-of-season report; corrections, moving a series, re-running a job. |
 | `convex/outbound/` | Every call that leaves the server: email, the stats sources, the model API. |
-| `shared/` | What the server and the app both import, so `convex/` never imports `src/`: the region the app shows, its name, hub address and season label read from its data (`region.ts`), money, counts, `sum`, `seeded`, lengths of time (`time.ts`) and a zone's calendar (`zone.ts`). |
+| `shared/` | What the server and the app both import, so `convex/` never imports `src/`: the region the app shows, its name, hub address and season label read from its data (`region.ts`), money, counts, `sum`, `seeded`, lengths of time (`time.ts`), a zone's calendar (`zone.ts`), birthday week (`birthday.ts`) and the checks on a typed team name or banner (`names.ts`). |
 | `src/` | Every screen's path (`paths.ts`) and the folders below. |
-| `src/app/` | The app's entry (`main.tsx`), its routes (`router.tsx`) and the dev states page. |
+| `src/app/` | The app's entry (`main.tsx`), Convex and its sign-in around the app (`app.tsx`), page errors sent to the admin (`pageErrors.ts`), its routes (`router.tsx`) and the dev states page. |
 | `src/theme/` | Every colour, font, size, gap and width, as tokens; nothing else holds a colour. |
 | `src/fixtures/` | Made-up data the screens are built on until the backend wires real data. |
 | `src/testing/` | Test helpers: a part or screen rendered to HTML or text inside the app's router. |
@@ -83,6 +90,7 @@ Each folder has a README saying what goes in it.
 | `src/parts/` | Parts shared by two or more screens: the top bar and page frame, tables, tabs, tags, keys, modal, menu, form fields, states, in `frame/`, `controls/`, `display/`, `text/` and `util/` (`src/parts/README.md`). |
 | `data/` | Seed data held per competition and season: teams, kit colours, stages. Data, never constants in code. |
 | `tests/` | Tests that cross features: a replayed gameweek, the signed-out pick to sign-up path. |
+| `qa/` | The QA tester's regression pack: its cases as a CSV, each citing the spec answer it checks, and the same as a spreadsheet; `scripts/regression-pack.mjs`, in verify, checks the CSV. |
 | `docs/design/approved/` | One folder per screen with the picture Craig approved. An approved picture binds the layout. |
 | `spec/` | One file per feature, Craig's answers only. |
 | `docs/` | Decisions, research, design proposals, the data model. |

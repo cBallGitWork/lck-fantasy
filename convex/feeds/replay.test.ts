@@ -1,7 +1,7 @@
 import { convexTest } from "convex-test";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
-import { ADMIN_PASSWORD_SETTING } from "../admin/access";
+import { asAdmin } from "../admin/access.setup";
 import { SIM_SETTING } from "../admin/clock";
 import schema from "../schema";
 import { modules } from "../test.setup";
@@ -16,7 +16,6 @@ import type { OeGame } from "./oraclesElixir";
 
 const GOLD_AT = LCK_2027.settings.scoring.player.goldLeadAt.atMinutes;
 const READS = 12;
-const PASSWORD = "admin-password";
 
 /** A game replayed read by read, as the sim's live reader takes it: the reading after each read. */
 function replayed(game: OeGame): LiveReading[] {
@@ -32,7 +31,7 @@ function replayed(game: OeGame): LiveReading[] {
   return readings;
 }
 
-/** Oracle's Elixir's stats alone: the sim has no Leaguepedia pages yet, so solo kills and steals are 0
+/** Oracle's Elixir's stats alone: this test loads no Leaguepedia pages, so solo kills and steals are 0
  *  (Craig, 19 Nov 2026). */
 const settled = (game: OeGame, participantId: number) => {
   const player = game.players.find((p) => p.participantId === participantId)!;
@@ -49,7 +48,6 @@ describe("a sim day replayed through the live path", () => {
   test("Next day replays 1 Apr 2026's games read by read, and each ends on its settled stats", async () => {
     vi.useFakeTimers();
     vi.stubEnv(SIM_SETTING, "true");
-    vi.stubEnv(ADMIN_PASSWORD_SETTING, PASSWORD);
     vi.stubGlobal("fetch", () => Promise.reject(new Error("The sim reads no feed.")));
     const t = convexTest(schema, modules);
     await t.mutation(internal.world.simSeason.loadSimSeason, {});
@@ -57,7 +55,7 @@ describe("a sim day replayed through the live path", () => {
     await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: SIM_PLAN.league });
     const games = oeGames(rows, SIM_PLAN.league);
     await t.mutation(internal.admin.clock.startSimClock, { at: Math.min(...games.map((g) => g.startedAt)) - 1 });
-    await t.mutation(api.admin.sim.nextDay, { password: PASSWORD, competition: SIM_PLAN.league });
+    await asAdmin(t).mutation(api.admin.sim.nextDay, { competition: SIM_PLAN.league });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
 
     for (const game of games) {
@@ -71,7 +69,6 @@ describe("a sim day replayed through the live path", () => {
 
   test("Next day for the LCK replays only the LCK's games, never another league's from that day (DA-615)", async () => {
     vi.stubEnv(SIM_SETTING, "true");
-    vi.stubEnv(ADMIN_PASSWORD_SETTING, PASSWORD);
     const t = convexTest(schema, modules);
     await t.mutation(internal.world.simSeason.loadSimSeason, {});
     const rows = simRows(SIM_PLAN, OE_2026_ROWS).filter((row) => row.date!.startsWith("2026-04-01"));
@@ -85,7 +82,7 @@ describe("a sim day replayed through the live path", () => {
     await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: SIM_PLAN.league });
     await t.mutation(internal.feeds.load.loadOracleElixir, { rows: lecRows, league: otherLeague });
     await t.mutation(internal.admin.clock.startSimClock, { at: first!.startedAt - 1 });
-    await t.mutation(api.admin.sim.nextDay, { password: PASSWORD, competition: SIM_PLAN.league });
+    await asAdmin(t).mutation(api.admin.sim.nextDay, { competition: SIM_PLAN.league });
     const watched = await t.run(async (ctx) => (await ctx.db.query("liveFrames").collect()).map((row) => row.esportsGameId));
     expect(watched.sort()).toEqual(oeGames(rows, SIM_PLAN.league).map((game) => game.gameId).sort());
   });

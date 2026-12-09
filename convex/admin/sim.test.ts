@@ -6,19 +6,20 @@ import { lckOeId } from "../world/teams.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import schema from "../schema";
 import { refusal } from "../refusal.setup";
-import { modules } from "../test.setup";
-import { ADMIN_PASSWORD_SETTING } from "./access";
+import { modules, signedInAs } from "../test.setup";
+import { ADMINS_SETTING } from "./access";
+import { ADMIN, asAdmin } from "./access.setup";
 import { SIM_SETTING } from "./clock";
-import { MS_PER_HOUR } from "../../shared/time";
+import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 import { leaguepediaGameKey, v5Extras } from "../feeds/leaguepedia";
-import { oeGames, type OeRow } from "../feeds/oraclesElixir";
+import { oeGames } from "../feeds/oraclesElixir";
 import { SIM_PLAN, simRows } from "../world/simSeason";
+import { simLoadSteps } from "./simLoad";
 import { seriesState } from "../world/series";
 import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { OE_2026_ROWS } from "../../tests/support/oe2026";
 import { leaguepedia2026Pages } from "../../tests/support/leaguepedia2026";
 
-const PASSWORD = "admin-password";
 const sim = api.admin.sim;
 
 /** A moment on a made-up season's day, in KST (UTC+9): day 1 is Wed 13 Jan 2027. */
@@ -44,7 +45,6 @@ const GAMES = [
 afterEach(() => vi.unstubAllEnvs());
 
 async function setUp({ startClock = true } = {}) {
-  vi.stubEnv(ADMIN_PASSWORD_SETTING, PASSWORD);
   vi.stubEnv(SIM_SETTING, "true");
   const t = convexTest(schema, modules);
   await t.mutation(internal.world.season.loadSeason, { data: SEASON });
@@ -58,7 +58,7 @@ async function setUp({ startClock = true } = {}) {
         gameNumber,
         startedAt,
         patch: "27.1",
-        lengthSeconds: MS_PER_HOUR / 1000,
+        lengthSeconds: MS_PER_HOUR / MS_PER_SECOND,
         complete: true,
         winner: teams[0]!,
         blue: line(teams[0]!, true),
@@ -70,7 +70,7 @@ async function setUp({ startClock = true } = {}) {
   return t;
 }
 
-const press = { password: PASSWORD, competition: "LCK" };
+const press = { competition: "LCK" };
 
 /** Every replay still being read turns final, as its last window would make it. */
 async function finishReplays(t: Awaited<ReturnType<typeof setUp>>) {
@@ -83,22 +83,22 @@ async function finishReplays(t: Awaited<ReturnType<typeof setUp>>) {
 describe("the admin's Sim page (#398)", () => {
   test("shows the sim's moment, and whether a game is left", async () => {
     const t = await setUp();
-    expect(await t.query(sim.simState, { password: PASSWORD })).toEqual({ sim: true, now: kst(0, 12), gamesLeft: true, replaying: 0 });
+    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(0, 12), gamesLeft: true, replaying: 0 });
   });
 
   test("Next day says the day it played to, its series and the deadline it passed", async () => {
     const t = await setUp();
-    expect(await t.mutation(sim.nextDay, press)).toEqual({ to: kst(2, 0), series: 2, deadlines: [1] });
+    expect(await asAdmin(t).mutation(sim.nextDay, press)).toEqual({ to: kst(2, 0), series: 2, deadlines: [1] });
     await finishReplays(t);
-    expect(await t.mutation(sim.nextDay, press)).toEqual({ to: kst(4, 0), series: 1, deadlines: [2] });
+    expect(await asAdmin(t).mutation(sim.nextDay, press)).toEqual({ to: kst(4, 0), series: 1, deadlines: [2] });
     await finishReplays(t);
-    expect(await t.query(sim.simState, { password: PASSWORD })).toEqual({ sim: true, now: kst(4, 0), gamesLeft: false, replaying: 0 });
-    expect(await t.mutation(sim.nextDay, press)).toEqual({ to: null, series: 0, deadlines: [] });
+    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(4, 0), gamesLeft: false, replaying: 0 });
+    expect(await asAdmin(t).mutation(sim.nextDay, press)).toEqual({ to: null, series: 0, deadlines: [] });
   });
 
   test("Next day replays the day's games one after another, a minute apart", async () => {
     const t = await setUp();
-    await t.mutation(sim.nextDay, press);
+    await asAdmin(t).mutation(sim.nextDay, press);
     const watched = await t.run((ctx) => ctx.db.query("liveFrames").collect());
     expect(watched.map((row) => [row.esportsGameId, row.state])).toEqual([["game-0", "polling"], ["game-1", "polling"], ["game-2", "polling"]]);
     const reads = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
@@ -108,25 +108,25 @@ describe("the admin's Sim page (#398)", () => {
 
   test("both presses wait until the day's replays are final, and a replay whose feed went down holds nothing up", async () => {
     const t = await setUp();
-    await t.mutation(sim.nextDay, press);
-    expect(await t.query(sim.simState, { password: PASSWORD })).toMatchObject({ now: kst(2, 0), replaying: 3 });
-    await expect(t.mutation(sim.nextDay, press)).rejects.toThrow("Still replaying 3 of the day's games");
-    await expect(t.mutation(sim.playToEnd, press)).rejects.toThrow("Still replaying 3");
+    await asAdmin(t).mutation(sim.nextDay, press);
+    expect(await asAdmin(t).query(sim.simState, {})).toMatchObject({ now: kst(2, 0), replaying: 3 });
+    await expect(asAdmin(t).mutation(sim.nextDay, press)).rejects.toThrow("Still replaying 3 of the day's games");
+    await expect(asAdmin(t).mutation(sim.playToEnd, press)).rejects.toThrow("Still replaying 3");
     await t.run(async (ctx) => {
       const [first, second] = await ctx.db.query("liveFrames").collect();
       await ctx.db.patch(first!._id, { state: "finished" });
       await ctx.db.patch(second!._id, { state: "down" });
     });
-    expect(await t.query(sim.simState, { password: PASSWORD })).toMatchObject({ replaying: 1 });
-    await expect(t.mutation(sim.nextDay, press)).rejects.toThrow("Still replaying 1 of the day's games");
+    expect(await asAdmin(t).query(sim.simState, {})).toMatchObject({ replaying: 1 });
+    await expect(asAdmin(t).mutation(sim.nextDay, press)).rejects.toThrow("Still replaying 1 of the day's games");
     await finishReplays(t);
-    expect(await t.query(sim.simState, { password: PASSWORD })).toMatchObject({ now: kst(2, 0), replaying: 0 });
-    expect(await t.mutation(sim.nextDay, press)).toEqual({ to: kst(4, 0), series: 1, deadlines: [2] });
+    expect(await asAdmin(t).query(sim.simState, {})).toMatchObject({ now: kst(2, 0), replaying: 0 });
+    expect(await asAdmin(t).mutation(sim.nextDay, press)).toEqual({ to: kst(4, 0), series: 1, deadlines: [2] });
   });
 
   test("Play to end plays every day left at once, with no replays", async () => {
     const t = await setUp();
-    expect(await t.mutation(sim.playToEnd, press)).toEqual({ to: kst(4, 0), series: 3, deadlines: [1, 2] });
+    expect(await asAdmin(t).mutation(sim.playToEnd, press)).toEqual({ to: kst(4, 0), series: 3, deadlines: [1, 2] });
     expect(await t.run((ctx) => ctx.db.query("liveFrames").collect())).toEqual([]);
     // Each gameweek it played games in has its entries' points stored (#622).
     const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
@@ -135,24 +135,28 @@ describe("the admin's Sim page (#398)", () => {
 
   test("a sim whose clock isn't started says so", async () => {
     const t = await setUp({ startClock: false });
-    expect(await t.query(sim.simState, { password: PASSWORD })).toEqual({ sim: true, now: null });
+    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: null });
   });
 
   test("the real site says it isn't the sim, and refuses a press", async () => {
-    vi.stubEnv(ADMIN_PASSWORD_SETTING, PASSWORD);
     const t = convexTest(schema, modules);
     await t.mutation(internal.world.season.loadSeason, { data: SEASON });
-    expect(await t.query(sim.simState, { password: PASSWORD })).toEqual({ sim: false });
-    await expect(t.mutation(sim.nextDay, press)).rejects.toThrow("only the sim");
+    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: false });
+    // Next day and Play to end move a live season's clock: refused on any deployment not marked as the sim (#617).
+    expect(await refusal(asAdmin(t).mutation(sim.nextDay, press))).toEqual({ rule: "notSim" });
+    expect(await refusal(asAdmin(t).mutation(sim.playToEnd, press))).toEqual({ rule: "notSim" });
   });
 
-  test("only the admin password opens it, and none works where no password is set", async () => {
+  test("only a signed-in account the deployment names as admin opens it (#617)", async () => {
     const t = await setUp();
-    expect(await refusal(t.mutation(sim.nextDay, { ...press, password: "guess" }))).toEqual({ rule: "wrongPassword" });
-    expect(await refusal(t.query(api.admin.alerts.alertList, { password: "guess" }))).toEqual({ rule: "wrongPassword" });
-    expect(await t.query(api.admin.alerts.alertList, { password: PASSWORD })).toEqual([]);
-    vi.stubEnv(ADMIN_PASSWORD_SETTING, "");
-    expect(await refusal(t.query(sim.simState, { password: "" }))).toEqual({ rule: "noPasswordSet" });
+    expect(await asAdmin(t).query(api.admin.alerts.alertList, {})).toEqual([]);
+    expect(await refusal(t.mutation(sim.nextDay, press))).toEqual({ rule: "signedOut" });
+    expect(await refusal(signedInAs(t, "manager").mutation(sim.playToEnd, press))).toEqual({ rule: "notAdmin", account: "manager" });
+    expect(await refusal(signedInAs(t, "manager").query(api.admin.alerts.alertList, {}))).toEqual({ rule: "notAdmin", account: "manager" });
+    vi.stubEnv(ADMINS_SETTING, ` manager , ${ADMIN} `);
+    expect(await signedInAs(t, "manager").query(sim.simState, {})).toMatchObject({ sim: true });
+    vi.stubEnv(ADMINS_SETTING, "");
+    expect(await refusal(signedInAs(t, ADMIN).query(sim.simState, {}))).toEqual({ rule: "noAdminsSet" });
   });
 });
 
@@ -164,23 +168,18 @@ describe("the 2026 sim on its snapshot (#577)", () => {
     expect([...leaguepedia2026Pages().keys()].sort()).toEqual(keys.sort());
   });
 
+  test("the load refuses a snapshot missing a game's Leaguepedia page", () => {
+    const pages = new Map(leaguepedia2026Pages());
+    const missing = leaguepediaGameKey(simGames[0]!.gameId);
+    pages.delete(missing);
+    expect(() => simLoadSteps(OE_2026_ROWS, pages)).toThrow(`No Leaguepedia page ${missing} in the snapshot.`);
+  });
+
   test("Play to end makes every series final, its solo kills and steals scored (DA-075, DA-617)", async () => {
-    vi.stubEnv(ADMIN_PASSWORD_SETTING, PASSWORD);
     vi.stubEnv(SIM_SETTING, "true");
     const t = convexTest(schema, modules);
-    await t.mutation(internal.world.simSeason.loadSimSeason, {});
-    const days = new Map<string, OeRow[]>();
-    for (const row of simRows(SIM_PLAN, OE_2026_ROWS)) {
-      const day = row.date!.slice(0, 10);
-      days.set(day, [...(days.get(day) ?? []), row]);
-    }
-    for (const rows of days.values()) await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: SIM_PLAN.league });
-    for (const { gameId } of simGames) {
-      const key = leaguepediaGameKey(gameId);
-      await t.mutation(internal.feeds.load.loadLeaguepedia, { gameId, key, payload: leaguepedia2026Pages().get(key) });
-    }
-    await t.mutation(internal.admin.clock.startSimClock, { at: Math.min(...simGames.map((g) => g.startedAt)) - 1 });
-    await t.mutation(sim.playToEnd, { password: PASSWORD, competition: SIM_PLAN.league });
+    for (const step of simLoadSteps(OE_2026_ROWS, leaguepedia2026Pages())) await t.mutation(step.fn, step.args);
+    await asAdmin(t).mutation(sim.playToEnd, { competition: SIM_PLAN.league });
 
     const { now, series, stats } = await t.run(async (ctx) => ({
       now: (await ctx.db.query("simClock").unique())!.now,

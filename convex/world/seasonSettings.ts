@@ -4,6 +4,7 @@ import { TIER_NAMES } from "../leagues/tiers";
 import { BUFF_EFFECTS } from "../squads/buffs";
 import { PLAYER_ROLES, STARTER_SLOTS } from "../squads/squad";
 import { literals } from "../helpers";
+import { writeLimit } from "../signIn/writeLimits";
 
 /** A number for each of `keys`: slot sizes, role minimums. */
 const countPer = <K extends string>(keys: readonly K[]) =>
@@ -99,6 +100,12 @@ export const seasonSettings = v.object({
     /** The sim's only: how long a replayed game takes, about a minute (spec/10, The road to launch). */
     replaySeconds: v.optional(v.number()),
   }),
+  /** Settled stats (spec/11, Final): how many hours apart Oracle's Elixir's file and Leaguepedia's
+   *  pages are fetched for a season in play (Craig, 2 Dec 2026, #618). Required, as `live` is. */
+  settled: v.object({ fetchEveryHours: v.number() }),
+  /** convex/signIn/writeLimits.ts's WriteLimits: how often one account may write, each kind a count
+   *  over a number of hours (#617; Craig, 8 Dec 2026). Required, as `live` is. */
+  writeLimits: v.object({ saves: writeLimit, transfers: writeLimit, leagues: writeLimit, newTeams: writeLimit }),
   /** The scoring table (spec/05): convex/scoring/game.ts's PlayerTable and CoachTable, and
    *  convex/scoring/series.ts's SeriesRules. Required, as `live` is. */
   scoring: v.object({

@@ -6,7 +6,7 @@ import { MS_PER_DAY } from "../../shared/time";
 import { internal } from "../_generated/api";
 import schema from "../schema";
 import type { Pick, Squad } from "../squads/squad";
-import { modules } from "../test.setup";
+import { modules, signedInAs } from "../test.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import { lckOeId } from "../world/teams.fixture";
 
@@ -46,7 +46,7 @@ export async function world(data = season()) {
   await t.mutation(internal.world.season.loadSeason, { data });
   const t1 = await t.run((ctx) => ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }));
   /** The world as `account` sees it, signed in: Save team reads the account from the sign-in. */
-  const as = (account = ACCOUNT) => t.withIdentity({ subject: `${account}|session` });
+  const as = (account = ACCOUNT) => signedInAs(t, account);
   const save = ({ account, ...fields }: Partial<{ squad: Squad; teamName: string; favouriteTeam: string; country: string; account: string; invite: string; competition: string }> = {}) =>
     as(account).mutation(store.saveNewTeam, {
       ...LCK,

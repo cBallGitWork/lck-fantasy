@@ -239,6 +239,27 @@
       "stopAfterHours": 6,
       "replaySeconds": 60
     },
+    "settled": {
+      "fetchEveryHours": 3
+    },
+    "writeLimits": {
+      "saves": {
+        "count": 30,
+        "perHours": 1
+      },
+      "transfers": {
+        "count": 20,
+        "perHours": 1
+      },
+      "leagues": {
+        "count": 10,
+        "perHours": 1
+      },
+      "newTeams": {
+        "count": 3,
+        "perHours": 24
+      }
+    },
     "scoring": {
       "player": {
         "kills": {

@@ -123,8 +123,11 @@ export function playerKey(playerId: string): string {
   return `player:${playerId}`;
 }
 
+/** What every coach's `pickKey` starts with. */
+export const COACH_KEY_PREFIX = "coach:";
+
 export function coachKey(teamCode: string): string {
-  return `coach:${teamCode}`;
+  return `${COACH_KEY_PREFIX}${teamCode}`;
 }
 
 export function allPicks(squad: Squad): Pick[] {

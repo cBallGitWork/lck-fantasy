@@ -1,29 +1,11 @@
-import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import lckTeams from "../../data/lck/teams.json";
 import { internal } from "../_generated/api";
-import schema from "../schema";
 import { budgetProblems } from "../squads/budget";
 import { squadProblems, type Squad } from "../squads/squad";
-import { modules } from "../test.setup";
 import { LEC_2027 } from "../leagues/store.setup";
 import { LCK_2027, pickOfPrice, pricesFor } from "../world/season";
-
-const LCK = LCK_2027.competition.name;
-const YEAR = LCK_2027.year;
-
-/** data/lck's 2027 season, with every LCK team stored as its feed would store it. */
-async function world() {
-  const t = convexTest(schema, modules);
-  await t.run(async (ctx) => {
-    for (const team of lckTeams.teams) await ctx.db.insert("teams", { name: team.name, oeId: team.oeId });
-  });
-  await t.mutation(internal.world.season.loadSeason, {});
-  return t;
-}
-
-const add = (t: Awaited<ReturnType<typeof world>>, managers: number, competitions = [LCK]) =>
-  t.mutation(internal.admin.testManagerStore.addTestManagers, { year: YEAR, groups: [{ competitions, managers }] });
+import { add, LCK, world } from "./testManagerStore.setup";
 
 describe("test managers sign up as managers do (#400)", () => {
   beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout"] }));

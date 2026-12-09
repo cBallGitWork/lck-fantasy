@@ -4,7 +4,7 @@ import { convexTest } from "convex-test";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
-import { modules } from "../test.setup";
+import { modules, signedInAs } from "../test.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import { lckOeId } from "../world/teams.fixture";
 import { MS_PER_HOUR } from "../../shared/time";
@@ -65,7 +65,7 @@ export const newEntry = (t: T, teamName: string, country: string, favouriteTeam:
 /** The world signed in as the entry's account: every league call reads the caller from the sign-in. */
 export async function as(t: T, entry: Id<"entries">) {
   const account = await t.run(async (ctx) => (await ctx.db.get((await ctx.db.get(entry))!.manager))!.account);
-  return t.withIdentity({ subject: `${account}|session` });
+  return signedInAs(t, account);
 }
 
 /** The same manager's entry in another season, entered into its three leagues. */

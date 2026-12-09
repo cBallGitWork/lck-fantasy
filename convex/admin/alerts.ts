@@ -5,7 +5,7 @@
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
-import { adminPassword, requireAdmin } from "./access";
+import { requireAdmin } from "./access";
 import { ALERT_KINDS, type AlertKind, type NewAlert } from "./alertKinds";
 import { nextMidnight } from "../../shared/zone";
 import { now } from "./clock";
@@ -25,6 +25,32 @@ export async function raiseAlert(ctx: MutationCtx, alert: NewAlert, zone: string
   if (earlier === null) await ctx.scheduler.runAfter(0, internal.outbound.email.emailAdmin, { subject: ALERT_SUBJECT, text: alert.message });
 }
 
+/** Whether an alert of `kind` naming `names` is still open: a fault that lasts is one row while it
+ *  is, not one each time it is met. */
+export async function hasOpenAlert(ctx: QueryCtx, kind: AlertKind, names: readonly string[]): Promise<boolean> {
+  const open = await ctx.db
+    .query("alerts")
+    .withIndex("by_closedAt", (q) => q.eq("closedAt", undefined))
+    .collect();
+  return open.some((alert) => alert.kind === kind && alert.names.join() === names.join());
+}
+
+/** Stores an alert unless one of its kind naming the same already stands: raised this match day when
+ *  `scope` is "matchDay", or ever when "ever". Returns whether it raised one. */
+export async function raiseAlertOnce(ctx: MutationCtx, alert: NewAlert, zone: string, scope: "matchDay" | "ever"): Promise<boolean> {
+  const matchDayEnd = nextMidnight(await now(ctx), zone);
+  const earlier =
+    scope === "matchDay"
+      ? ctx.db.query("alerts").withIndex("by_matchDayEnd", (q) => q.eq("matchDayEnd", matchDayEnd))
+      : ctx.db.query("alerts").withIndex("by_kind_at", (q) => q.eq("kind", alert.kind));
+  const names = JSON.stringify(alert.names);
+  for await (const row of earlier) {
+    if (row.kind === alert.kind && JSON.stringify(row.names) === names) return false;
+  }
+  await raiseAlert(ctx, alert, zone);
+  return true;
+}
+
 /** An alert on the admin's list. */
 export interface ListedAlert {
   id: string;
@@ -41,20 +67,20 @@ async function newestAlerts(ctx: QueryCtx): Promise<ListedAlert[]> {
   return rows.map(({ _id, at, kind, message, names, closedAt }) => ({ id: _id, at, kind, message, names, open: closedAt === undefined }));
 }
 
-/** The list on the admin section's Alerts tab, for whoever has the admin password. */
+/** The list on the admin section's Alerts tab, for a signed-in admin. */
 export const alertList = query({
-  args: { password: adminPassword },
-  handler: (ctx, { password }) => {
-    requireAdmin(password);
+  args: {},
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
     return newestAlerts(ctx);
   },
 });
 
 /** An admin closes an alert once it is dealt with; closing it again changes nothing. */
 export const closeAlert = mutation({
-  args: { password: adminPassword, alert: v.id("alerts") },
-  handler: async (ctx, { password, alert }) => {
-    requireAdmin(password);
+  args: { alert: v.id("alerts") },
+  handler: async (ctx, { alert }) => {
+    await requireAdmin(ctx);
     const row = await ctx.db.get(alert);
     if (row === null) throw new Error(`Alert ${alert} is gone.`);
     if (row.closedAt === undefined) await ctx.db.patch(alert, { closedAt: await now(ctx) });

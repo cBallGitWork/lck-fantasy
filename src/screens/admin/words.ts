@@ -7,13 +7,20 @@ export const TABS = ["Sim", "Alerts", "Report"] as const;
 export type AdminTab = (typeof TABS)[number];
 
 export const WORDS = {
-  passwordLabel: "Admin password",
-  open: "Open",
   noConvex: "Not connected to Convex: VITE_CONVEX_URL is empty.",
-  refused: {
-    wrongPassword: "That isn't the admin password.",
-    noPasswordSet: "This deployment has no admin password: add ADMIN_PASSWORD in Convex.",
-  } satisfies Record<AdminRefusal["rule"], string>,
+  /** Why the admin section is shut: `notAdmin` names the account, to add to the deployment's setting. */
+  refused: (refusal: AdminRefusal): string => {
+    switch (refusal.rule) {
+      case "signedOut":
+        return "Sign in as an admin.";
+      case "noAdminsSet":
+        return "This deployment names no admin: add ADMIN_ACCOUNTS in Convex.";
+      case "notAdmin":
+        return `Not an admin. To make this account one, add ${refusal.account} to ADMIN_ACCOUNTS in Convex.`;
+    }
+  },
+  /** `Sign in with Google`, from Convex Auth's id `google`. */
+  signInWith: (provider: string) => `Sign in with ${provider.charAt(0).toUpperCase()}${provider.slice(1)}`,
   failed: "That didn't work",
   notSim: "This is the real site: its clock is the real time.",
   notStarted: "The sim's clock isn't started: run admin/clock:startSimClock.",
@@ -35,6 +42,11 @@ export const WORDS = {
     noLaneOpponent: "No lane opponent",
     pointsMismatch: "Points mismatch",
     pageError: "Page error",
+    fetchFailed: "Stats fetch failed",
+    noNewGames: "No new games",
+    noMatchData: "No Leaguepedia page",
+    priceMove: "Price move failed",
+    testManagerRefused: "Test manager save refused",
   } satisfies Record<AlertKind, string>,
   closedAlert: "Closed",
   close: "Close",

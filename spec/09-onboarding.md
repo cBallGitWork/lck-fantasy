@@ -19,6 +19,9 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
 - A guest's squad is kept in that browser if they leave before signing up. Example: close the
   tab, come back tomorrow, and the squad is still there. It is not entered or scored until
   sign-up.
+- A kept squad that is impossible, such as 12 starters or a made-up player, is dropped and the
+  pick starts fresh. A kept player who has left the roster comes back as an empty slot, the rest
+  kept (Craig, 8 Dec 2026).
 
 ## Signing up
 

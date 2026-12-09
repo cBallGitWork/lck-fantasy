@@ -375,7 +375,9 @@ Grilled 13 Nov 2026.
 - Reached from the team name at the right of the top bar. Four tabs, Team, Display, Emails and
   Account ("maybe get differen tparts into tabs", Craig, 15 Nov 2026), saved with one Save
   button for every tab. The picture is `docs/design/approved/settings/`.
-  The team name and the hangul banner are capped at 20 characters, as FPL's name is.
+  The team name and the hangul banner are capped at 20 characters, as FPL's name is. A character
+  is what the eye sees: an emoji or a flag is 1 (Craig, 8 Dec 2026). A name of only spaces is
+  empty, so Save goes off, as at sign-up (Craig, 8 Dec 2026).
 - Emails, both opt-in and off by default: a deadline reminder 24 hours before, and a weekly recap
   once the gameweek is final (points, rank moves in each league, best player, any jeer). No
   marketing. Off by default because Resend's free plan sends 100 emails a day.

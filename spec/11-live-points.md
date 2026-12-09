@@ -47,10 +47,10 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
 - If the feed dies mid-series, points already shown stay at the last reading, under the Not
   final tag, until the final points land; nothing new is added. Example: Caps on 9 at 18:00
   stays on 9 (Craig, 18 Nov 2026).
-- An admin alert is a stored row on an admin-only page, plus one email to the admin through
-  Resend, at most one per region per match day (Craig, 9 Dec 2026): the first alert of the day sends it, later ones only add
-  rows (Craig, 18 Nov 2026). An email that fails to send is retried a few times, and until one gets
-  through, the day's later alerts still try to send (Craig, 9 Dec 2026).
+- An admin alert is a stored row on an admin-only page, plus one email to the admin through Resend,
+  at most one per region per match day (Craig, 9 Dec 2026): the first alert of the day sends it,
+  later ones only add rows (Craig, 18 Nov 2026). An email that fails to send is retried a few
+  times, and until one gets through, the day's later alerts still try to send (Craig, 9 Dec 2026).
 - A game a load can't place in a series raises an admin alert naming its game id (Craig, 9 Dec
   2026).
 

@@ -121,7 +121,7 @@ export async function gameweekSeriesPoints(ctx: QueryCtx, season: Doc<"seasons">
 }
 
 /** A squad's games from the gameweek's, only its own picks'. */
-const squadGames = (squad: Squad, games: WeekGames): WeekGames =>
+export const squadGames = (squad: Squad, games: WeekGames): WeekGames =>
   new Map([...pickKeysOf(squad)].flatMap((key) => (games.has(key) ? [[key, games.get(key)!] as const] : [])));
 
 /** An entry's week scored from the gameweek's games, after hits. */

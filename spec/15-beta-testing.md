@@ -94,6 +94,10 @@ The replay throws each of these at the game, and points and ranks must end up ri
 - A basic admin section holds the Sim page (start and wipe a run, Next day, Play to end) and the
   alert list. Its pages are plain, with no approved picture: admin-only tools skip the picture
   rule.
+- After 5 wrong admin passwords, that browser is locked out for 15 minutes and the admin gets an
+  alert; both numbers are data (Craig, 9 Dec 2026).
+- Two presses of Next day at once play one day: the second is ignored, with a line saying so
+  (Craig, 9 Dec 2026).
 
 ## Checking the season
 

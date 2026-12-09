@@ -49,7 +49,8 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
   stays on 9 (Craig, 18 Nov 2026).
 - An admin alert is a stored row on an admin-only page, plus one email to the admin through
   Resend, at most one per match day: the first alert of the day sends it, later ones only add
-  rows (Craig, 18 Nov 2026).
+  rows (Craig, 18 Nov 2026). An email that fails to send is retried a few times, and until one gets
+  through, the day's later alerts still try to send (Craig, 9 Dec 2026).
 
 ## Final
 

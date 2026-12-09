@@ -66,6 +66,8 @@ In Split 2 the Overall league splits in two, as the LCK splits into its Legend a
   Both numbers are data.
 - A code no league has keeps the Join sheet open, with "No league with that code" under the box,
   as FPL (Craig, 17 Nov 2026).
+- After 10 wrong codes in an hour, Join pauses for that manager until the hour is up; both numbers
+  are data (Craig, 9 Dec 2026).
 - A code for another region's league says which region it belongs to, such as the LEC, not "No
   league with that code" (Craig, 9 Dec 2026).
 - A removed manager who tries the league's code again sees the same line, so the ban isn't

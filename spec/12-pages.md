@@ -213,6 +213,10 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the approved picture
 (`docs/design/approved/home/`).
 
+- A signed-in manager with no team yet sees the pick-a-team start on Home, as a visitor does
+  (Craig, 8 Dec 2026).
+- A signed-out visitor who opens a manager's page, such as Points, lands on the front door to pick
+  a team (Craig, 8 Dec 2026).
 - **What Flol is:** one line, from Help's intro (Craig, 30 Nov 2026, "Yes to all"). Home alone;
   his no-explainer-lines rule holds everywhere else.
 - **A series live:** the stream, muted, with the Live page's picker and the manager's remembered

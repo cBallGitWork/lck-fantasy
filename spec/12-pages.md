@@ -93,6 +93,7 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - Player stats: a row a role, the games as columns on each side. Each cell shows the champion,
     K/D/A and points; the best 2 are filled and a dropped game is greyed, as on Points (Craig,
     16 Nov 2026). A player's name sits beside his series total, at the centre (Craig, 27 Nov 2026).
+    A game sits in the row of the role he played in it, not his listed role (Craig, 8 Dec 2026).
   - Each game shows its winner, length and a VOD link to lolesports. No POG badge, as no data
     holds it (Craig, 8 Dec 2026). No series POG, picks, bans or sides: "i dont think we need
     draft info overload" (Craig, 16 Nov 2026).
@@ -215,8 +216,9 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
 
 - A signed-in manager with no team yet sees the pick-a-team start on Home, as a visitor does
   (Craig, 8 Dec 2026).
-- A signed-out visitor who opens a manager's page, such as Points, lands on the front door to pick
-  a team (Craig, 8 Dec 2026).
+- A signed-out visitor who opens a manager's page, such as Points or Leagues, lands on the front
+  door to pick a team (Craig, 8 Dec 2026). A league's own table opened by its address still shows
+  ([spec/08](08-leagues.md)).
 - **What Flol is:** one line, from Help's intro (Craig, 30 Nov 2026, "Yes to all"). Home alone;
   his no-explainer-lines rule holds everywhere else.
 - **A series live:** the stream, muted, with the Live page's picker and the manager's remembered
@@ -314,7 +316,8 @@ Grilled 14 Nov 2026.
 What opens when a manager taps a player (the `/grill` of 13 Nov 2026, after a look at FPL,
 F1 Fantasy, Sleeper and gol.gg).
 
-- ✕ on a card opened from a link, with no earlier Flol page, goes to the Stats list (Craig, 8 Dec 2026).
+- ✕ on a card opened from a link, with no earlier Flol page, goes to the Stats list
+  (Craig, 8 Dec 2026).
 - A card address with no such player shows that no player has it, never another card (Craig,
   8 Dec 2026).
 - **Header**, as FPL's: team, role, price, owned by %, form (average of the last 2 gameweeks,
@@ -326,7 +329,8 @@ F1 Fantasy, Sleeper and gol.gg).
   not by gameweek (Craig, 14 Nov 2026). Example: 10 · 12 · 5, next T1 v KT, Wednesday, Bo3.
 - **Tabs**:
   - This week: each series and each game, with the champion, the scoring lines, the points, and
-    which 2 games counted.
+    which 2 games counted. The Captain's line shows the sum, rounding done: `Captain 17 ×1.5 = 25`
+    (Craig, 8 Dec 2026).
   - Fixtures: his team's next series, Bo3 or Bo5.
   - History: each series' points, with each gameweek's price and total shown once, then past
     seasons: past LCK seasons scored by Flol's lines, as many years as the data allows (Craig,

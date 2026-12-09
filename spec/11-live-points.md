@@ -13,6 +13,8 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
 - Live points show only the lines the feed carries: kills, deaths, assists, gold lead at 15,
   multikills, first blood and the coach's team objectives. Solo kills and steals are added when
   the series is final ([spec/05](05-scoring.md)).
+- First blood waits for the final stats when the feed can't tell it: two kills in one reading, or a
+  reading that started mid-game (Craig, 8 Dec 2026).
 - Deathless is added when the game ends, never while it is live, as a later death would take it
   back (Craig, 8 Dec 2026).
 - Each game's id for the feed is read from lolesports.com's own schedule pages, which carry

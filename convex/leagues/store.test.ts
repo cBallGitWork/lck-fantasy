@@ -1,5 +1,6 @@
 import { refusal } from "../refusal.setup";
 import { describe, expect, test } from "vitest";
+import { setWriteLimit } from "../signIn/writeLimits.setup";
 import { as, entryOf, kinds, make, newEntry, passDeadlines, passFirstDeadline, setLeagueCaps, store, world } from "./store.setup";
 
 describe("leagues every manager joins", () => {
@@ -105,6 +106,8 @@ describe("private leagues", () => {
   test("the cap is the season's data, never the call's: 25 in data/lck (spec/08-leagues.md:61)", async () => {
     const { t, t1 } = await world();
     const craig = await entryOf(t, "Faker Fan", "GB", t1);
+    // 26 makes in a row would meet the league-writes limit first (#617), so it is raised here.
+    await setWriteLimit(t, "leagues", { count: 30, perHours: 1 });
     for (let i = 1; i <= 25; i++) await make(t, craig, `League ${i}`);
     expect(await refusal(make(t, craig, "One Too Many"))).toEqual({ rule: "privateLeagueCap", cap: 25 });
   });

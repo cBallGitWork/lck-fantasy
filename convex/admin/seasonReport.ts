@@ -5,7 +5,7 @@ import { v } from "convex/values";
 import { query } from "../_generated/server";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { competitionByName, priceRowsOf } from "../world/season";
-import { adminPassword, requireAdmin } from "./access";
+import { requireAdmin } from "./access";
 import type { AlertKind } from "./alertKinds";
 import { mismatchCount, openAlertCounts } from "./alerts";
 import { priceSpread, type PriceSpread } from "./priceSpread";
@@ -20,9 +20,9 @@ export interface SeasonReport {
 
 /** The report on the competition's latest season. */
 export const seasonReport = query({
-  args: { password: adminPassword, competition: v.string() },
-  handler: async (ctx, { password, competition: name }): Promise<SeasonReport> => {
-    requireAdmin(password);
+  args: { competition: v.string() },
+  handler: async (ctx, { competition: name }): Promise<SeasonReport> => {
+    await requireAdmin(ctx);
     const alerts = { openAlerts: await openAlertCounts(ctx), mismatches: await mismatchCount(ctx) };
     const competition = await competitionByName(ctx, name);
     const season = competition === null

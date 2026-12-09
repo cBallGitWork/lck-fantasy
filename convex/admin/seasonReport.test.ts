@@ -5,11 +5,10 @@ import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
 import { modules } from "../test.setup";
-import { ADMIN_PASSWORD_SETTING } from "./access";
+import { asAdmin } from "./access.setup";
 import { priceSpread, type PriceRow } from "./priceSpread";
 import { raiseMismatches, type Mismatch } from "./seasonCheck";
 
-const PASSWORD = "admin-password";
 const M = 1_000_000;
 
 const row = (fromGameweek: number, team: string, role: PriceRow["role"], handle: string | undefined, won: number): PriceRow =>
@@ -68,37 +67,34 @@ describe("the report on the stored season", () => {
   const mismatch = (gameweek: number): Mismatch => ({ manager: "Test 1", gameweek, part: "total", app: 47, backtest: 46 });
 
   test("counts open alerts by kind and every mismatch, and an admin closes an alert", async () => {
-    vi.stubEnv(ADMIN_PASSWORD_SETTING, PASSWORD);
     const t = convexTest(schema, modules);
     await t.mutation(internal.world.season.loadSeason, {});
     await t.run((ctx) => raiseMismatches(ctx, [mismatch(1), mismatch(2)], "Asia/Seoul"));
 
-    const report = () => t.query(api.admin.seasonReport.seasonReport, { password: PASSWORD, competition: "LCK" });
+    const report = () => asAdmin(t).query(api.admin.seasonReport.seasonReport, { competition: "LCK" });
     expect(await report()).toMatchObject({ season: "LCK 2027", openAlerts: { feedDown: 0, noLaneOpponent: 0, pointsMismatch: 2 }, mismatches: 2 });
 
-    const listed = await t.query(api.admin.alerts.alertList, { password: PASSWORD });
+    const listed = await asAdmin(t).query(api.admin.alerts.alertList, {});
     expect(listed[0]).toMatchObject({ kind: "pointsMismatch", names: ["Test 1", "Week 2"], open: true });
-    await t.mutation(api.admin.alerts.closeAlert, { password: PASSWORD, alert: listed[0]!.id as Id<"alerts"> });
-    expect((await t.query(api.admin.alerts.alertList, { password: PASSWORD }))[0]?.open).toBe(false);
+    await asAdmin(t).mutation(api.admin.alerts.closeAlert, { alert: listed[0]!.id as Id<"alerts"> });
+    expect((await asAdmin(t).query(api.admin.alerts.alertList, {}))[0]?.open).toBe(false);
     expect(await report()).toMatchObject({ openAlerts: { pointsMismatch: 1 }, mismatches: 2 });
   });
 
   test("reads the season's stored prices", async () => {
-    vi.stubEnv(ADMIN_PASSWORD_SETTING, PASSWORD);
     const t = convexTest(schema, modules);
     await t.mutation(internal.world.season.loadSeason, {});
     await t.run(async (ctx) => {
       const season = (await ctx.db.query("seasons").first())!;
       await ctx.db.insert("prices", { season: season._id, fromGameweek: 2, team: "T1", role: "mid", handle: "Faker", won: 18.7 * M });
     });
-    const { prices } = await t.query(api.admin.seasonReport.seasonReport, { password: PASSWORD, competition: "LCK" });
+    const { prices } = await asAdmin(t).query(api.admin.seasonReport.seasonReport, { competition: "LCK" });
     expect(prices.risers).toEqual([{ name: "Faker", won: 0.2 * M }]);
     expect(prices.weeks[0]).toEqual({ gameweek: 2, rises: 1, falls: 0 });
   });
 
   test("a competition with no season reports its alerts alone", async () => {
-    vi.stubEnv(ADMIN_PASSWORD_SETTING, PASSWORD);
     const t = convexTest(schema, modules);
-    expect(await t.query(api.admin.seasonReport.seasonReport, { password: PASSWORD, competition: "LEC" })).toMatchObject({ season: null, mismatches: 0 });
+    expect(await asAdmin(t).query(api.admin.seasonReport.seasonReport, { competition: "LEC" })).toMatchObject({ season: null, mismatches: 0 });
   });
 });

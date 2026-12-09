@@ -7,7 +7,7 @@ import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
-import { modules } from "../test.setup";
+import { modules, signedInAs } from "../test.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import { lckOeId } from "../world/teams.fixture";
 import type { Pick, Squad } from "./squad";
@@ -65,7 +65,7 @@ export async function world(data = season()) {
   const t = convexTest(schema, modules);
   await t.mutation(internal.world.season.loadSeason, { data });
   const t1 = await t.run((ctx) => ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }));
-  const me = t.withIdentity({ subject: `${ACCOUNT}|session` });
+  const me = signedInAs(t, ACCOUNT);
   const { entry } = await me.mutation(internal.signIn.store.saveNewTeam, {
     ...LCK,
     squad: SQUAD,

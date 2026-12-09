@@ -8,6 +8,7 @@ import { now } from "../admin/clock";
 import { refuse } from "../refusal";
 import { leagueName } from "./leagueName";
 import { signedInAccount } from "../signIn/store";
+import { countWrite, type WriteKind } from "../signIn/writeLimits";
 import { gameweekOf, gameweeksOf } from "../gameweeks/gameweek";
 import { teamCodesOf } from "../world/teams";
 import {
@@ -27,8 +28,7 @@ import {
 export type LeagueRefusal =
   | { rule: "signedOut" | "notYours" }
   | ReturnType<typeof joinProblems>[number]
-  | { rule: "noName" }
-  | { rule: "nameTooLong"; maxLength: number }
+  | { rule: "noName" } | { rule: "nameTooLong"; maxLength: number }
   | { rule: "startGameweek"; choices: number[] }
   | { rule: "noCode"; code: string }
   | { rule: "notMaker" | "makerLeaves" | "notMember" | "removed" }
@@ -62,7 +62,7 @@ export async function joinAutoLeagues(ctx: MutationCtx, entry: Id<"entries">) {
 export const changeFavouriteTeam = internalMutation({
   args: { entry: v.id("entries"), team: v.id("teams") },
   handler: async (ctx, { entry, team }) => {
-    const { row } = await ownEntry(ctx, entry);
+    const { row } = await ownEntryWriting(ctx, entry, "saves");
     if (!canChangeFavouriteTeam(await firstDeadlineOf(ctx, row), await now(ctx))) throw refuseLeague({ rule: "favouriteTeamFixed" });
     if (!(await teamCodesOf(ctx, await competitionNameOf(ctx, row.season))).has(team)) throw refuseLeague({ rule: "unknownTeam", teamId: team });
     // Every entry joins its team's league at sign-up, so one that isn't in it is a broken row, said so.
@@ -80,7 +80,7 @@ export const changeFavouriteTeam = internalMutation({
 export const changeCountry = internalMutation({
   args: { entry: v.id("entries"), country: v.string() },
   handler: async (ctx, { entry, country }) => {
-    const { manager } = await ownEntry(ctx, entry);
+    const { manager } = await ownEntryWriting(ctx, entry, "saves");
     const trimmed = country.trim();
     if (trimmed === "") throw refuseLeague({ rule: "noCountry" });
     const entries = await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).collect();
@@ -102,7 +102,7 @@ export const changeCountry = internalMutation({
 export const createPrivateLeague = internalMutation({
   args: { entry: v.id("entries"), name: v.string(), startGameweek: v.number() },
   handler: async (ctx, { entry, name, startGameweek }) => {
-    const { season } = (await ownEntry(ctx, entry)).row;
+    const { season } = (await ownEntryWriting(ctx, entry, "leagues")).row;
     const trimmed = await leagueName(ctx, season, name);
     const gameweeks = await gameweeksOf(ctx, season);
     const choices = startGameweekChoices(currentGameweek(gameweeks, await now(ctx)), Math.max(...gameweeks.map((gameweek) => gameweek.number)));
@@ -123,7 +123,7 @@ export const createPrivateLeague = internalMutation({
 export const joinPrivateLeague = internalMutation({
   args: { entry: v.id("entries"), code: v.string() },
   handler: async (ctx, { entry, code }) => {
-    const { row } = await ownEntry(ctx, entry);
+    const { row } = await ownEntryWriting(ctx, entry, "leagues");
     const league = await leagueByCode(ctx, normalCode(code));
     if (league === null) throw refuseLeague({ rule: "noCode", code });
     if (league.season !== row.season) throw refuseLeague({ rule: "otherSeason" });
@@ -217,6 +217,16 @@ async function ownEntry(ctx: QueryCtx, entry: Id<"entries">) {
   return found;
 }
 
+/** The entry and its manager for a write: refused as `ownEntry` is, and when the account's limit for
+ *  this `kind` of write is reached (#617). */
+async function ownEntryWriting(ctx: MutationCtx, entry: Id<"entries">, kind: WriteKind) {
+  const found = await ownEntry(ctx, entry);
+  const season = await ctx.db.get(found.row.season);
+  if (season === null) throw new Error(`Entry ${entry}'s season is gone.`);
+  await countWrite(ctx, found.manager.account, kind, season.settings.writeLimits, await now(ctx));
+  return found;
+}
+
 /** The deadline of an entry's first gameweek, in ms since the epoch. */
 async function firstDeadlineOf(ctx: QueryCtx, entry: Doc<"entries">): Promise<number> {
   return (await gameweekOf(ctx, entry.season, entry.firstGameweek)).deadline;
@@ -279,8 +289,8 @@ async function checkJoin(ctx: QueryCtx, entry: Id<"entries">, size: number) {
 
 /** The league, refused unless the entry is the signed-in account's, the league is private, the entry
  *  is in it, and the rule lets it act (spec/08). */
-async function allowed(ctx: QueryCtx, action: PrivateLeagueAction, entry: Id<"entries">, leagueId: Id<"leagues">): Promise<Doc<"leagues">> {
-  await ownEntry(ctx, entry);
+async function allowed(ctx: MutationCtx, action: PrivateLeagueAction, entry: Id<"entries">, leagueId: Id<"leagues">): Promise<Doc<"leagues">> {
+  await ownEntryWriting(ctx, entry, "leagues");
   const league = await ctx.db.get(leagueId);
   if (league === null || league.kind !== "private" || (await membership(ctx, leagueId, entry)) === null) {
     throw refuseLeague({ rule: "notMember" });

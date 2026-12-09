@@ -3,13 +3,13 @@
 import { v } from "convex/values";
 import { mutation } from "../_generated/server";
 import { leagueName } from "../leagues/leagueName";
-import { adminPassword, requireAdmin } from "./access";
+import { requireAdmin } from "./access";
 
 /** An admin renames a private league and gets the stored name back. */
 export const renameLeague = mutation({
-  args: { password: adminPassword, league: v.id("leagues"), name: v.string() },
-  handler: async (ctx, { password, league, name }) => {
-    requireAdmin(password);
+  args: { league: v.id("leagues"), name: v.string() },
+  handler: async (ctx, { league, name }) => {
+    await requireAdmin(ctx);
     const row = await ctx.db.get(league);
     if (row === null || row.kind !== "private") throw new Error(`No private league ${league}.`);
     const stored = await leagueName(ctx, row.season, name);

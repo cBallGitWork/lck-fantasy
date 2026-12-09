@@ -3,6 +3,7 @@
 // match day, passing its deadline when it comes, and Play to end runs the rest without stopping.
 import { v } from "convex/values";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { refuse } from "../refusal";
 import { competitionByName } from "../world/season";
 import { nextMidnight } from "../../shared/zone";
 
@@ -65,8 +66,13 @@ async function nextMatchDayEnd(ctx: QueryCtx, from: number, zone: string): Promi
 /** The first game starting after `from`, or null when no game is left. */
 export const nextGame = (ctx: QueryCtx, from: number) => ctx.db.query("games").withIndex("by_startedAt", (q) => q.gt("startedAt", from)).first();
 
-function requireSim() {
-  if (!isSim()) throw new Error(`The real site's clock is the real time: only the sim (${SIM_SETTING}=true) moves it.`);
+/** Why a sim-only call was refused: the deployment isn't marked as the sim (`FLOL_SIM=true`). */
+export type SimRefusal = { rule: "notSim" };
+
+/** Refuses every sim-only call, such as Next day and Play to end, on a deployment not marked as the sim:
+ *  the real site's clock is the real time, and nothing moves it (#617). */
+export function requireSim() {
+  if (!isSim()) throw refuse<SimRefusal>({ rule: "notSim" });
 }
 
 /** The sim's clock row; null on a sim whose clock was never started. */

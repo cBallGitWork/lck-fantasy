@@ -10,6 +10,7 @@ import { now } from "../admin/clock";
 import { refuse } from "../refusal";
 import { deadlinePassed, gameweeksOf } from "../gameweeks/gameweek";
 import { entryOf, signedInAccount } from "../signIn/store";
+import { countWrite, type WriteKind } from "../signIn/writeLimits";
 import { marketAt, pickOfPrice, pricedPickOf, pricesAt, requireSeason, seasonArgs } from "../world/season";
 import { bankAfterTransfers, priceOf, requirePrice, type Prices, type Transfer } from "./budget";
 import { buffProblems, type BuffProblem } from "./buffs";
@@ -59,10 +60,14 @@ const weekArgs = { ...seasonArgs, gameweek: v.number() };
 
 type WeekArgs = { competition: string; year: number; gameweek: number };
 
-/** The signed-in account; refused as `signedOut` when nobody is signed in. */
-async function requireAccount(ctx: MutationCtx): Promise<string> {
+/** The signed-in account making a `kind` of write; refused as `signedOut` when nobody is signed in,
+ *  and when the account's limit for that kind is reached (#617). Test managers' saves, which the
+ *  server makes, don't count. */
+async function requireAccount(ctx: MutationCtx, args: WeekArgs, kind: WriteKind): Promise<string> {
   const account = await signedInAccount(ctx);
   if (account === null) throw refuseWeek({ rule: "signedOut" });
+  const { season } = await requireSeason(ctx, args.competition, args.year);
+  await countWrite(ctx, account, kind, season.settings.writeLimits, await now(ctx));
   return account;
 }
 
@@ -107,7 +112,7 @@ function passArmband(before: StoredWeek, after: Squad): Armband {
  *  and the gameweek's free transfers and hit so far. */
 export const confirmTransfers = internalMutation({
   args: { ...weekArgs, transfers: v.array(v.object({ out: pickArg, in: pickArg })) },
-  handler: async (ctx, args) => confirmTransfersFor(ctx, await requireAccount(ctx), args),
+  handler: async (ctx, args) => confirmTransfersFor(ctx, await requireAccount(ctx, args, "transfers"), args),
 });
 
 /** `confirmTransfers` for `account`. */
@@ -157,7 +162,7 @@ export async function confirmTransfersFor(ctx: MutationCtx, account: string, arg
 export const undoTransfers = internalMutation({
   args: { ...weekArgs, confirm: v.number() },
   handler: async (ctx, args) => {
-    const { entry, gameweek, stored } = await openWeek(ctx, await requireAccount(ctx), args);
+    const { entry, gameweek, stored } = await openWeek(ctx, await requireAccount(ctx, args, "transfers"), args);
     const rows = await transfersIn(ctx, entry._id, gameweek.number);
     if (rows.length === 0) throw refuseWeek({ rule: "nothingToUndo" });
     const latest = Math.max(...rows.map((row) => row.confirm));
@@ -180,7 +185,7 @@ export const undoTransfers = internalMutation({
  *  no pick changes. */
 export const saveLineup = internalMutation({
   args: { ...weekArgs, squad: squadArg, captain: v.string(), secondCaptain: v.optional(v.string()) },
-  handler: async (ctx, args) => saveLineupFor(ctx, await requireAccount(ctx), args),
+  handler: async (ctx, args) => saveLineupFor(ctx, await requireAccount(ctx, args, "saves"), args),
 });
 
 /** `saveLineup` for `account`. */
@@ -204,7 +209,7 @@ export async function saveLineupFor(ctx: MutationCtx, account: string, args: Wee
  *  Captain, the first in slot order on a tie; cancelling it takes the second C off (spec/04). */
 export const playBuff = internalMutation({
   args: { ...weekArgs, buff: v.union(v.string(), v.null()) },
-  handler: async (ctx, args) => playBuffFor(ctx, await requireAccount(ctx), args),
+  handler: async (ctx, args) => playBuffFor(ctx, await requireAccount(ctx, args, "saves"), args),
 });
 
 /** `playBuff` for `account`. */

@@ -18,6 +18,7 @@ import { allPicks, offRoster, pickKey, squadArg, type Roster, type Squad } from 
 import { writeWeek } from "../squads/storedWeek";
 import { admit, type InviteRefusal } from "./invites";
 import { firstCaptain, firstScoringGameweek, signUpProblems, type SignUpProblem } from "./signUp";
+import { countWrite } from "./writeLimits";
 
 /** Why a Save was refused, for the sheet to say: nobody signed in, a sign-up rule, every deadline
  *  gone, an account that already has a team this season, a closed test it has no invite to, or, on
@@ -73,10 +74,12 @@ export const saveSecondTeam = internalMutation({
 });
 
 /** The season a Save joins, what it buys at and when: refused when the account already has a team
- *  in it, a closed test turns it away, or every deadline has passed. */
+ *  in it, a closed test turns it away, every deadline has passed, or the account's new-team limit is
+ *  reached (#617). */
 async function openSeason(ctx: MutationCtx, account: string, args: { competition: string; year: number; invite?: string }) {
   const at = await now(ctx);
   const { season } = await requireSeason(ctx, args.competition, args.year);
+  await countWrite(ctx, account, "newTeams", season.settings.writeLimits, at);
   if ((await entryOf(ctx, account, season._id)) !== null) throw refuseSave({ rule: "hasTeam" });
   if (season.settings.signUpOpen === false) {
     const turnedAway = await admit(ctx, account, args.invite, at);

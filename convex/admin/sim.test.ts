@@ -175,27 +175,47 @@ describe("the 2026 sim on its snapshot (#577)", () => {
     expect(() => simLoadSteps(OE_2026_ROWS, pages)).toThrow(`No Leaguepedia page ${missing} in the snapshot.`);
   });
 
-  test("Play to end makes every series final, its solo kills and steals scored (DA-075, DA-617)", async () => {
+  test("Play to end makes every series final, its solo kills and steals scored, and its test managers checked (DA-075, DA-617, #401)", async () => {
     vi.stubEnv(SIM_SETTING, "true");
-    const t = convexTest(schema, modules);
-    for (const step of simLoadSteps(OE_2026_ROWS, leaguepedia2026Pages())) await t.mutation(step.fn, step.args);
-    await asAdmin(t).mutation(sim.playToEnd, { competition: SIM_PLAN.league });
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    try {
+      const t = convexTest(schema, modules);
+      for (const step of simLoadSteps(OE_2026_ROWS, leaguepedia2026Pages())) await t.mutation(step.fn, step.args);
+      await t.mutation(internal.admin.testManagerStore.addTestManagers, { year: SIM_PLAN.year, groups: [{ competitions: [SIM_PLAN.league], managers: 10 }] });
+      await asAdmin(t).mutation(sim.playToEnd, { competition: SIM_PLAN.league });
+      await t.finishAllScheduledFunctions(vi.runAllTimers);
 
-    const { now, series, stats } = await t.run(async (ctx) => ({
-      now: (await ctx.db.query("simClock").unique())!.now,
-      series: await ctx.db.query("series").collect(),
-      stats: await ctx.db.query("gameStats").collect(),
-    }));
-    expect(series.length).toBe(simGames.filter((g) => g.gameNumber === 1).length);
-    expect(series.filter((s) => seriesState(s.endedAt, s.settledStatsIn, now, SPEC_FINAL_AFTER_MS) !== "final").map((s) => s.waiting)).toEqual([]);
+      const { now, series, stats, gameweeks, points, checks } = await t.run(async (ctx) => ({
+        now: (await ctx.db.query("simClock").unique())!.now,
+        series: await ctx.db.query("series").collect(),
+        stats: await ctx.db.query("gameStats").collect(),
+        gameweeks: await ctx.db.query("gameweeks").collect(),
+        points: await ctx.db.query("entryGameweeks").collect(),
+        checks: (await ctx.db.system.query("_scheduled_functions").collect()).filter((job) => job.name === "admin/seasonCheck:checkGameweek"),
+      }));
+      expect(series.length).toBe(simGames.filter((g) => g.gameNumber === 1).length);
+      expect(series.filter((s) => seriesState(s.endedAt, s.settledStatsIn, now, SPEC_FINAL_AFTER_MS) !== "final").map((s) => s.waiting)).toEqual([]);
 
-    // Every player's solo kills and steals are the pages', not 0.
-    const fromPages = (field: "soloKills" | "steals") =>
-      simGames.reduce((sum, { gameId }) => sum + [...v5Extras(leaguepedia2026Pages().get(leaguepediaGameKey(gameId))).values()].reduce((s, e) => s + e[field], 0), 0);
-    expect(stats.every((row) => row.soloKills !== undefined && row.steals !== undefined)).toBe(true);
-    for (const field of ["soloKills", "steals"] as const) {
-      expect(fromPages(field)).toBeGreaterThan(0);
-      expect(stats.reduce((sum, row) => sum + row[field]!, 0)).toBe(fromPages(field));
+      // Every player's solo kills and steals are the pages', not 0.
+      const fromPages = (field: "soloKills" | "steals") =>
+        simGames.reduce((sum, { gameId }) => sum + [...v5Extras(leaguepedia2026Pages().get(leaguepediaGameKey(gameId))).values()].reduce((s, e) => s + e[field], 0), 0);
+      expect(stats.every((row) => row.soloKills !== undefined && row.steals !== undefined)).toBe(true);
+      for (const field of ["soloKills", "steals"] as const) {
+        expect(fromPages(field)).toBeGreaterThan(0);
+        expect(stats.reduce((sum, row) => sum + row[field]!, 0)).toBe(fromPages(field));
+      }
+
+      // Each gameweek's stored points are checked against the backtest's, with no mismatch, and the
+      // report runs on the sim's season (spec/10, The road to launch, step 1).
+      expect(points).toHaveLength(10 * gameweeks.length);
+      expect(points.some((row) => row.points > 0)).toBe(true);
+      expect(checks.every((job) => job.state.kind === "success")).toBe(true);
+      expect(new Set(checks.map((job) => (job.args[0] as { gameweek: number }).gameweek)).size).toBe(gameweeks.length);
+      const report = await asAdmin(t).query(api.admin.seasonReport.seasonReport, { competition: SIM_PLAN.league });
+      expect(report).toMatchObject({ season: `${SIM_PLAN.league} ${SIM_PLAN.year}`, mismatches: 0, openAlerts: { pointsMismatch: 0 } });
+      expect(report.prices.roles.every((role) => role.start !== null && role.end !== null)).toBe(true);
+    } finally {
+      vi.useRealTimers();
     }
-  }, 300_000);
+  }, 600_000);
 });

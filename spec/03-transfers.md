@@ -75,7 +75,8 @@ Craig, 13 Nov 2026:
 - Once Split 1 ends, transfers are locked through the break.
 - They reopen 2 weeks before Split 2's first deadline, unlimited and free. Example: Split 2's
   first series is Wednesday 17:00 KST, so the deadline is 16:45; transfers open at 16:45 two
-  Wednesdays before.
+  Wednesdays before. Two weeks by the calendar, at the same local clock time, even across a clock
+  change (Craig, 9 Dec 2026).
 - Each split has a fresh set of prices (Craig, 17 Nov 2026). When Split 2's transfers reopen,
   every squad is repriced at them and its bank becomes the split's budget minus the squad's new
   value, so team value resets and the Road to MSI raise ([spec/10](10-season-and-gameweeks.md))

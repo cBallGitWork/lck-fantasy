@@ -216,9 +216,10 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
 
 - A signed-in manager with no team yet sees the pick-a-team start on Home, as a visitor does
   (Craig, 8 Dec 2026).
-- A signed-out visitor who opens a manager's page, such as Points or Leagues, lands on the front
-  door to pick a team (Craig, 8 Dec 2026). A league's own table opened by its address still shows
-  ([spec/08](08-leagues.md)).
+- Any signed-out action, such as Follow or opening Points or Leagues, opens one small window with
+  two ways on: Log in, for a returning manager, and Pick a team, for someone new. After Log in they
+  land where they clicked (Craig, 9 Dec 2026). A league's own table opened by its address still
+  shows ([spec/08](08-leagues.md)).
 - **What Flol is:** one line, from Help's intro (Craig, 30 Nov 2026, "Yes to all"). Home alone;
   his no-explainer-lines rule holds everywhere else.
 - **A series live:** the stream, muted, with the Live page's picker and the manager's remembered
@@ -307,6 +308,8 @@ Grilled 14 Nov 2026.
 - With the same account open in two places, the latest save wins and every open page shows it
   straight away (Craig, 8 Dec 2026). Example: tab A saves Faker as Captain, tab B then saves Zeus;
   tab A shows Zeus.
+- A save made as the sign-in runs out asks to log in again, then finishes the save if the deadline
+  hasn't passed (Craig, 9 Dec 2026).
 - Transfers planned but not confirmed clear when the deadline passes (Craig, 8 Dec 2026).
 - Transfers lists each of the gameweek's confirms at the top, each with one Undo
   ([spec/03](03-transfers.md#undoing-a-transfer)).
@@ -404,7 +407,8 @@ Grilled 13 Nov 2026.
 - With the banner empty, the Settings preview shows a greyed 배너 in the hangul's place; Profile
   shows just the team name (Craig, 17 Nov 2026).
 - The save bar counts and names every unsaved change, across all tabs. Example: "2 changes:
-  team name, theme" (Craig, 17 Nov 2026).
+  team name, theme" (Craig, 17 Nov 2026). It shows on every tab, Account included, and Sign out
+  with changes unsaved asks "Leave without saving?" first (Craig, 9 Dec 2026).
 - Privacy and Terms are their own pages, `/privacy` and `/terms`, linked from Settings' foot and
   the sign-up tick (Craig, 17 Nov 2026).
 

@@ -244,6 +244,7 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
   `Most bought Kiin 36,750`.
 - **Star and flop** of the last gameweek, the same pair for every manager, each shown with its
   points and effective ownership.
+  - It is hidden until gameweek 1 is final (Craig, 8 Dec 2026).
   - Effective ownership: the share of managers starting a player, a Captain counting 1.5. Example:
     40% of managers start Faker and 20% of all managers make him Captain, so 50%.
   - It counts the team as it scored, as FPL sites do: an auto-sub and a Bench Boost bench count
@@ -304,6 +305,7 @@ Grilled 14 Nov 2026.
 - With the same account open in two places, the latest save wins and every open page shows it
   straight away (Craig, 8 Dec 2026). Example: tab A saves Faker as Captain, tab B then saves Zeus;
   tab A shows Zeus.
+- Transfers planned but not confirmed clear when the deadline passes (Craig, 8 Dec 2026).
 - Transfers lists each of the gameweek's confirms at the top, each with one Undo
   ([spec/03](03-transfers.md#undoing-a-transfer)).
 
@@ -312,6 +314,7 @@ Grilled 14 Nov 2026.
 What opens when a manager taps a player (the `/grill` of 13 Nov 2026, after a look at FPL,
 F1 Fantasy, Sleeper and gol.gg).
 
+- ✕ on a card opened from a link, with no earlier Flol page, goes to the Stats list (Craig, 8 Dec 2026).
 - A card address with no such player shows that no player has it, never another card (Craig,
   8 Dec 2026).
 - **Header**, as FPL's: team, role, price, owned by %, form (average of the last 2 gameweeks,

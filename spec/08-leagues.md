@@ -56,6 +56,8 @@ In Split 2 the Overall league splits in two, as the LCK splits into its Legend a
   the code (Craig, 8 Dec 2026).
 - The maker can rename the league, remove a manager and delete it. Any member can leave. As in
   FPL.
+- A member viewing a league as its maker deletes it is told the league was deleted and goes to
+  their list of leagues (Craig, 8 Dec 2026).
 - The maker can't leave without deleting the league (Craig, 14 Nov 2026).
 - A manager the maker removes can't rejoin that league, as FPL bans them. The confirm reads
   "Remove Baron Steal FC? They can't rejoin." (Craig, 17 Nov 2026).

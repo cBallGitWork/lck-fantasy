@@ -35,7 +35,8 @@ For each manager followed:
 - a big Captain: a Captain scoring 20 or more in a series after the ×1.5, about 1 series in 10 on
   2026's data. The 20 is data;
 - at each deadline, their transfers and buff, then how each swap is doing as series finish.
-  Example: Chovy → Faker, +6 so far.
+  Example: Chovy → Faker, +6 so far. A deadline with no transfers and no buff has no row (Craig, 9
+  Dec 2026).
 
 ## Cheers and jeers
 
@@ -64,6 +65,9 @@ truck hire as a sponsor").
   from a made-up sponsor ([spec/13](13-korean-touches.md)), shown on their profile and in the
   league. Its panel credits only the sponsor, as its sender: no truck-hire line (Craig, 17 Nov
   2026).
+- A tie on the week's points goes through the table's tie-break, so one manager gets it
+  ([spec/08](08-leagues.md#tables)). None is sent before the league's first counted gameweek
+  (Craig, 9 Dec 2026).
 
 ## Lines
 

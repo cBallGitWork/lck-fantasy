@@ -59,7 +59,7 @@ leagues and tables, on the same rules and the same pages.
   then the region's Pick Team with the saved team (Craig, 30 Nov 2026). `FIGHTING!` stays,
   though the voice allows `!` only in 화이팅! (Craig, 30 Nov 2026): its build lets the voice check pass it.
 - Each region has its own address: flol.gg/lck and flol.gg/lec. A shared link opens its own
-  region.
+  region. The region's address is its Home (Craig, 9 Dec 2026).
 - Bare flol.gg asks a new visitor to pick LCK or LEC. A signed-in manager skips it and lands on the
   region they last played.
 - The chooser sets the two regions side by side. Each shows Flol's badge for it, its week and

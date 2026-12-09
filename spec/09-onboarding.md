@@ -46,7 +46,8 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
   it was picked and it no longer fits, Save team stays off and the bar says by how much, such
   as ₩0.3m over, until a swap (Craig, 17 Nov 2026).
 - After Save team the new manager lands on Pick Team, their saved team, as FPL. Their Captain
-  starts as the highest-priced starter, changeable there (Craig, 17 Nov 2026).
+  starts as the highest-priced starter, changeable there (Craig, 17 Nov 2026). A tie on price goes
+  to the first in the lineup, top to flex (Craig, 9 Dec 2026).
 - Team names are as in FPL: free text, need not be unique, with a length cap, and offensive names
   can be removed. Example: two managers can both be called Faker's Chair.
 - An admin removes an offensive name by resetting it to a plain stand-in, such as `Team 48213`,

@@ -15,13 +15,16 @@ has no following, so most of this is Flol's own. Open questions are in
 - A manager can unfollow, and can remove or block a follower.
 - Block asks first: "Block Minji? They can't follow you again." Remove is one tap (Craig, 17 Nov
   2026).
+- A block is one way: it stops the blocked manager following, not the one who blocked. It can be
+  undone later (Craig, 9 Dec 2026).
 - An empty part says so in one short line: `No requests`, `No cheers or jeers this week`, `You
   follow no one` (Craig, 17 Nov 2026).
 - Profiles stay public, as in FPL ([spec/12](12-pages.md)); the feed is what needs the yes.
 - A follow request is sent from the manager's profile, which opens from any league table. There
   is no search (Craig, 14 Nov 2026).
 - Tapping Requested cancels the request, back to Follow, with no confirm (Craig, 17 Nov 2026).
-- A manager can follow up to a cap, held as data per competition (drawn as 50).
+- A manager can follow up to a cap, held as data per competition (drawn as 50). Requests still
+  waiting count towards it (Craig, 9 Dec 2026).
 
 ## The feed
 

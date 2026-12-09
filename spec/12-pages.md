@@ -56,7 +56,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - Your Overall tier, with ≈ points to promote and ≈ points clear of demotion
     ([spec/08](08-leagues.md#overall-tiers)).
   - A manager with no team has no Points page, as they have no points (Craig, 28 Nov 2026).
-  - An address for a week that doesn't exist says so, with a link to the latest week (Craig, 9 Dec 2026).
+  - An address for a week that doesn't exist says so, with a link to the latest week (Craig,
+    9 Dec 2026).
   - Its layout is the approved picture (`docs/design/approved/points/`).
 - **Leagues** ([spec/08](08-leagues.md)).
 - **Stats**: every stat Flol holds, the scoring lines first ("Whatever stats we have with scoring

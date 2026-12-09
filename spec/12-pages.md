@@ -24,6 +24,7 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     three Killers, each with points and effective ownership ([Home](#home) has its sum). Home
     keeps the global star and flop.
     - Stars: your starters, by points × (1 − effective ownership), the Captain's after ×1.5.
+      Under Bench Boost the bench counts too (Craig, 9 Dec 2026).
       Example: your Kiin, 15 points at 8%, ranks above your Chovy, 18 at 45%.
     - Flop: your lowest starter who played.
     - Killers: the players you don't own, by points × effective ownership. Example: Chovy, 15

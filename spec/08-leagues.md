@@ -39,12 +39,14 @@ In Split 2 the Overall league splits in two, as the LCK splits into its Legend a
 - A manager who joins in Split 2 goes into Rise.
 - On the Split 2 tab, Legend and Rise show season points as the total, with a Split 2 column
   beside it (Craig, 14 Nov 2026).
+- Overall's Split 2 tab opens on the manager's own group, Legend or Rise (Craig, 9 Dec 2026).
 - Only Overall splits. Country, team and private leagues stay whole, and the whole Overall table
   stays alongside Legend and Rise.
 
 ## Private leagues
 
 - Any manager can make a private league and invite others with a code or a link, as in FPL.
+- Two private leagues can share a name, each with its own code, as FPL (Craig, 9 Dec 2026).
 - A link only fills in the code: it opens Join a league with the code in, and the manager presses
   Join. A visitor with no account lands on the front door, picks a squad and signs up first; then
   Join a league opens with the code in. Nobody joins a league without pressing Join (Craig,

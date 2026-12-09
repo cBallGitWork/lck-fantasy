@@ -52,6 +52,8 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
   to the first in the lineup, top to flex (Craig, 9 Dec 2026).
 - Team names are as in FPL: free text, need not be unique, with a length cap, and offensive names
   can be removed. Example: two managers can both be called Faker's Chair.
+- In team and league names a line break becomes a space and invisible characters are removed, so
+  a name that looks blank is empty (Craig, 9 Dec 2026).
 - An admin removes an offensive name by resetting it to a plain stand-in, such as `Team 48213`,
   as FPL. The manager can rename it in Settings (Craig, 30 Nov 2026).
 

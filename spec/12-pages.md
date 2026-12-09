@@ -37,6 +37,7 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
       first scoring week is later is left out, and one whose players all sat out counts as 0.
     - It is taken after hits. Example: a manager scores 60 and takes a −4 hit, so 56 goes in.
     - It rounds down, as the Series line's: 61.7 shows as 61.
+    - Before anyone has scored it shows a dash, not 0 (Craig, 9 Dec 2026).
     - The average Captain's is after the ×1.5, over every scoring manager's Captain, one with no
       game counted as 0, rounded down. Example: Captains on 25, 19 and 0 average 14. Under Double
       Captain only the first Captain counts, at Double Captain's ×2 (Craig, 8 Dec 2026).
@@ -55,6 +56,7 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - Your Overall tier, with ≈ points to promote and ≈ points clear of demotion
     ([spec/08](08-leagues.md#overall-tiers)).
   - A manager with no team has no Points page, as they have no points (Craig, 28 Nov 2026).
+  - An address for a week that doesn't exist says so, with a link to the latest week (Craig, 9 Dec 2026).
   - Its layout is the approved picture (`docs/design/approved/points/`).
 - **Leagues** ([spec/08](08-leagues.md)).
 - **Stats**: every stat Flol holds, the scoring lines first ("Whatever stats we have with scoring

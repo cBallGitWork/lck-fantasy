@@ -10,6 +10,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 
 ## The pages
 
+- When the connection drops, a small `Offline, reconnecting` line shows and Save and Confirm are
+  off until it is back; nothing queues to land later (Craig, 9 Dec 2026).
+- No other site can show Flol inside a frame (Craig, 9 Dec 2026).
 - **Home**: a status page, not the Points page: the deadline, the last gameweek's points, free
   transfers and league ranks. See [Home](#home).
 - **Pick Team** and **Transfers**, as FPL's. See [Pick Team and
@@ -377,7 +380,8 @@ Grilled 13 Nov 2026.
   "Locked since your first gameweek" ([spec/08](08-leagues.md)).
 - Time zone: the browser's, or one the manager picks. Every time shows in it alone, with no zone
   and in am/pm (Craig, 19 Nov 2026). Example: a deadline at 4:45pm in Seoul shows as `7:45am`
-  in London.
+  in London. With no zone from the browser and none picked, times show in UTC, as Flol serves
+  more than one region (Craig, 9 Dec 2026).
 - Light, dark, or follow the device.
 - Sign out, and delete the account and its data. A private league the manager made passes to
   its next member (Craig, 16 Nov 2026): the one who joined earliest; a league with no other

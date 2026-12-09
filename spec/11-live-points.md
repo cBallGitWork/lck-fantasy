@@ -51,6 +51,7 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
   Resend, at most one per match day: the first alert of the day sends it, later ones only add
   rows (Craig, 18 Nov 2026). An email that fails to send is retried a few times, and until one gets
   through, the day's later alerts still try to send (Craig, 9 Dec 2026).
+- A game a load can't place in a series raises an admin alert naming its game id (Craig, 9 Dec 2026).
 
 ## Final
 

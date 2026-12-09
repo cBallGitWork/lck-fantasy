@@ -2,7 +2,8 @@
 
 Admin tools: the server's one clock, the sim's Next day and Play to end, alerts, test managers, the sim's check and end-of-season report; corrections, moving a series, re-running a job.
 
-- `access.ts`: who may use the admin section: whoever has the admin password (`ADMIN_PASSWORD` on the deployment), until an admin is a signed-in account.
+- `access.ts`: who may use the admin section: a signed-in account named in `ADMIN_ACCOUNTS` on the deployment, its Convex Auth ids comma separated (#617). `access.setup.ts` signs a test in as the admin.
+- Next day, Play to end and setting the sim's clock are refused (`notSim`) on any deployment not marked as the sim (`clock.ts`'s `requireSim`, #617).
 - `alerts.ts`: admin alerts, each a stored row on the admin's list with its kind (`alertKinds.ts`), what it names, and open until an admin closes it; the first of a match day also emails the admin (spec/11, Live; #401).
 - `pageErrors.ts`: `reportPageError`, a page error in a manager's browser stored as a `pageError` alert naming its page, cut short, each stored once an hour and the hour's total capped (#620).
 - `backtestScorer.ts`: the backtest's scorer, a manager's week re-derived by code apart from the game's, for the check (#401).

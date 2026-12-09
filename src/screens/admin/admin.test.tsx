@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { html, text } from "../../testing/render";
-import { AdminPage, PasswordForm, playedLine, simMoment, type Alert, type Read } from "./AdminPage";
+import { AdminPage, playedLine, Shut, simMoment, type Alert, type Read } from "./AdminPage";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { SimState } from "../../../convex/admin/sim";
 import { TABS, WORDS, type AdminTab } from "./words";
@@ -103,8 +103,12 @@ describe("the admin section (#398)", () => {
     expect(out).toContain(`${WORDS.fallers}: ${WORDS.none}`);
   });
 
-  test("the password form says why a password was refused", () => {
-    expect(text(<PasswordForm onPassword={() => {}} refused={WORDS.refused.wrongPassword} />)).toContain(WORDS.refused.wrongPassword);
+  test("shut, it says why, offers each open sign-in, and names an account that isn't an admin (#617)", () => {
+    const signedOut = text(<Shut line={WORDS.refused({ rule: "signedOut" })} providers={["google", "discord"]} />);
+    expect(signedOut).toContain("Sign in as an admin.");
+    expect(signedOut).toContain("Sign in with Google");
+    expect(signedOut).toContain("Sign in with Discord");
+    expect(text(<Shut line={WORDS.refused({ rule: "notAdmin", account: "k57abc" })} />)).toContain("add k57abc to ADMIN_ACCOUNTS");
   });
 });
 
@@ -134,7 +138,7 @@ function fakeConvex(reads: Record<string, unknown>) {
 function RenderedTwice() {
   const [pass, setPass] = useState(1);
   if (pass === 1) setPass(2);
-  return Opened({ password: "typed", onRefused: () => {} });
+  return Opened({ onRefused: () => {} });
 }
 
 const opened = (client: ConvexReactClient) => (
@@ -145,7 +149,7 @@ const opened = (client: ConvexReactClient) => (
 
 // spec/15-beta-testing.md:92: the admin section holds the Sim page and the alert list (#575: it crashed on "Too many re-renders").
 describe("the admin section, opened through useQueries (#575)", () => {
-  test("the right password shows Sim, Alerts and Report, reading each query once", () => {
+  test("an admin sees Sim, Alerts and Report, reading each query once", () => {
     const { client, counted } = fakeConvex({
       "admin/sim:simState": { sim: true, now: kst(16, 0), gamesLeft: true, replaying: 0 },
       "admin/alerts:alertList": [],
@@ -157,8 +161,8 @@ describe("the admin section, opened through useQueries (#575)", () => {
     expect(counted.reads).toBe(3);
   });
 
-  test("a wrong password renders once, not in a loop", () => {
-    const wrong = new ConvexError<AdminRefusal>({ rule: "wrongPassword" });
+  test("an account that isn't an admin renders once, not in a loop", () => {
+    const wrong = new ConvexError<AdminRefusal>({ rule: "notAdmin", account: "manager" });
     const { client, counted } = fakeConvex({
       "admin/sim:simState": wrong,
       "admin/alerts:alertList": wrong,

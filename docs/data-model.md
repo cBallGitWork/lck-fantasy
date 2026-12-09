@@ -99,6 +99,7 @@ Notes:
 | `deadlineTiers` | an entry's Overall tier at a gameweek's deadline | season, gameweek, entry, tier |
 | `tierPicks` | Overall's Captains and buffs by tier for a gameweek | season, gameweek, the ten rows |
 | `priceMoves` | a gameweek's price move, run once after its deadline | season, gameweek, when, how many prices moved |
+| `accountWrites` | one write an account made, inside its limit's window | account, kind (saves, transfers, leagues, new teams), when; older rows are deleted as it goes |
 
 - **Accounts.** Convex Auth's own tables hold accounts and sessions; a manager's account is its
   `users` row.

@@ -2,11 +2,11 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { api } from "../_generated/api";
 import { refusal } from "../refusal.setup";
 import { LCK, SQUAD, clear, faker, kingen, m, oner, player, world, zeus } from "../squads/weekStore.setup";
-import { ADMIN_PASSWORD_SETTING } from "./access";
+import { signedInAs } from "../test.setup";
+import { asAdmin } from "./access.setup";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 
-const PASSWORD = "admin-password";
 const cuzz = player("Cuzz", "KT", "jungle");
 /** Zeus, once he has moved from Hanwha Life to T1. */
 const zeusOfT1 = { ...zeus, teamId: "T1" };
@@ -14,9 +14,8 @@ const zeusOfT1 = { ...zeus, teamId: "T1" };
 afterEach(() => vi.unstubAllEnvs());
 
 async function moving() {
-  vi.stubEnv(ADMIN_PASSWORD_SETTING, PASSWORD);
   const at = await world();
-  const move = (handle: string, team: string) => at.t.mutation(api.admin.playerMoves.movePlayer, { password: PASSWORD, ...LCK, handle, team });
+  const move = (handle: string, team: string) => asAdmin(at.t).mutation(api.admin.playerMoves.movePlayer, { ...LCK, handle, team });
   return { ...at, move };
 }
 
@@ -60,8 +59,9 @@ describe("a player moving team mid-split (TR-602)", () => {
     expect(await refusal(move("Nobody", "T1"))).toEqual({ rule: "noSuchPlayer", handle: "Nobody" });
     expect(await refusal(move("Zeus", "XYZ"))).toEqual({ rule: "noSuchTeam", team: "XYZ" });
     expect(await refusal(move("Zeus", "HLE"))).toEqual({ rule: "sameTeam", team: "HLE" });
-    expect(await refusal(t.mutation(api.admin.playerMoves.movePlayer, { password: "guess", ...LCK, handle: "Zeus", team: "T1" }))).toEqual({
-      rule: "wrongPassword",
+    expect(await refusal(signedInAs(t, "manager").mutation(api.admin.playerMoves.movePlayer, { ...LCK, handle: "Zeus", team: "T1" }))).toEqual({
+      rule: "notAdmin",
+      account: "manager",
     });
   });
 });

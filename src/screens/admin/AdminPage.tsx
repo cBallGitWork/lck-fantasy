@@ -1,10 +1,10 @@
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { ALERT_KINDS } from "../../../convex/admin/alertKinds";
 import type { ListedAlert } from "../../../convex/admin/alerts";
 import type { RoleSpread } from "../../../convex/admin/priceSpread";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { Played, SimState } from "../../../convex/admin/sim";
-import { DOT, Empty, ErrorState, Field, formatWon, Loading, momentIn, NONE, PageFrame, PageHead, Table, TabPanel, Tabs } from "../../parts";
+import { DOT, Empty, ErrorState, formatWon, Loading, momentIn, NONE, PageFrame, PageHead, Table, TabPanel, Tabs } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { TABS, WORDS, type AdminTab } from "./words";
 import "./admin.css";
@@ -25,27 +25,22 @@ export function playedLine({ to, series, deadlines }: Played, zone: string): str
   return to === null ? WORDS.noGamesLeft : WORDS.played(simMoment(to - 1, zone, false), series, deadlines);
 }
 
-/** The password form: the admin types it once a visit; it is never stored. */
-export function PasswordForm({ onPassword, refused }: { onPassword: (password: string) => void; refused?: string }) {
-  const [password, setPassword] = useState("");
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    onPassword(password);
-  };
+/** Why the admin section is shut, and, signed out, a key for each sign-in open on the deployment: an
+ *  admin signs in like any manager (#617). */
+export function Shut({ line, providers = [], onSignIn }: { line: string; providers?: readonly string[]; onSignIn?: (provider: string) => void }) {
   return (
-    <form className="admin__password" onSubmit={submit}>
-      <Field
-        label={WORDS.passwordLabel}
-        type="password"
-        autoComplete="off"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        error={refused}
-      />
-      <button type="submit" className="admin__press">
-        {WORDS.open}
-      </button>
-    </form>
+    <div className="admin__shut">
+      <p>{line}</p>
+      {providers.length > 0 && (
+        <div className="admin__presses">
+          {providers.map((provider) => (
+            <button key={provider} type="button" className="admin__press" onClick={() => onSignIn?.(provider)}>
+              {WORDS.signInWith(provider)}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

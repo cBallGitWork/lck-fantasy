@@ -11,7 +11,7 @@ import { moveRun } from "../squads/priceMoveStore";
 import { pickKey } from "../squads/squad";
 import { pickOfPrice, priceRowsOf, pricesFor, requireSeason, seasonArgs } from "../world/season";
 import { codesByOeId } from "../world/teams";
-import { adminPassword, requireAdmin } from "./access";
+import { requireAdmin } from "./access";
 import { now } from "./clock";
 
 /** Why a move was refused, for the admin page to say. */
@@ -30,9 +30,9 @@ const refuseMove = refuse<PlayerMoveRefusal>;
 /** An admin moves a player to another team of the competition, from the gameweek being picked for;
  *  returns that gameweek's number. */
 export const movePlayer = mutation({
-  args: { password: adminPassword, ...seasonArgs, handle: v.string(), team: v.string() },
-  handler: async (ctx, { password, ...args }) => {
-    requireAdmin(password);
+  args: { ...seasonArgs, handle: v.string(), team: v.string() },
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
     return movePlayerFor(ctx, args);
   },
 });

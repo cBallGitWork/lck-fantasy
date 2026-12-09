@@ -23,6 +23,12 @@ Asked on 8 Dec 2026 and not yet answered (the gold lead question was answered in
 - **Flol's fix and the coach** (TR-109). Recommended: "the most expensive player left" includes the
   coach when he is the dearest pick. Alternative: players only, as the code does today.
 
+## The coach's level (9 Dec 2026)
+
+- In the 2026 backtest the coach scores 4.4 a series against support's 3.7, above the lowest role,
+  not a little under as spec/05 says. Craig: tune the coach's values down, data only (9 Dec 2026).
+  Waits for the numbers to bring back to him (SC-027).
+
 ## From LiveFPL (27 Nov 2026)
 
 Craig had livefpl.net gone through for what it tells an FPL manager that FPL doesn't, then six

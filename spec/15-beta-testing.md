@@ -48,6 +48,9 @@ it, so all of this is Flol's own.
   doesn't hold them: that game is scored from the settled file, so one bad game can't lock the sim
   (Craig, 8 Dec 2026).
 - A press shows the sim's date, the series played and any deadline passed.
+- The sim's deadlines are 15 minutes before each week's first scheduled series, as the real site's
+  are, not before the game's actual start (Craig, 9 Dec 2026). Example: a series scheduled for 17:00 KST gives
+  16:45.
 
 ## Test managers
 

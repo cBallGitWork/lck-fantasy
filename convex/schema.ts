@@ -9,7 +9,7 @@ import { literals } from "./helpers";
 import { wrongCodes } from "./leagues/wrongCodes";
 import { writeKind } from "./signIn/writeLimits";
 import { BUFF_EFFECTS } from "./squads/buffs";
-import { PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
+import { placedWeekArg, PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
 import { seasonSettings, split, splitPriceLine, stage } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
@@ -228,6 +228,8 @@ export default defineSchema({
     inPrice: v.number(),
     /** In won: the price the pick out was bought at, his again if he is bought back or the confirm undone. */
     outBuyPrice: v.number(),
+    /** The week just before the confirm, on each of its rows, which its Undo puts back; missing on rows before #686. */
+    weekBefore: v.optional(placedWeekArg),
   }).index("by_entry", ["entry", "gameweek", "confirm"]),
   /** An entry's points for a gameweek as last scored (docs/data-model.md, `entryGameweeks`; #622): its
    *  total after hits, the points its hits took off, and whether its gameweek was live or final then.

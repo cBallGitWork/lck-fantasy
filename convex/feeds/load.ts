@@ -121,7 +121,7 @@ async function upsertTeam(ctx: MutationCtx, oeId: string, name: string): Promise
 
 /** A player by the feed's id. He keeps the handle he was first stored under, which his picks and
  *  prices name him by, so a rename in the feed leaves his old games and new his owners' (#577); the
- *  feed's name now is kept beside it, for screens to show (spec/11, Final). */
+ *  feed's name now is kept beside it, for screens to show (Craig, 8 Dec 2026, #685). */
 async function playerRow(ctx: MutationCtx, oeId: string, name: string): Promise<Id<"players">> {
   const existing = await byOeId(ctx, "players", oeId);
   if (existing === null) return await ctx.db.insert("players", { handle: name, oeId });

@@ -27,7 +27,7 @@ describe("the list from the server (spec/09, Picking as a guest)", () => {
     expect(SERVER_PLAYERS[2]).toMatchObject({ name: "KT", team: "KT", role: "coach" });
   });
 
-  test("a renamed player shows his new name, his pick still the one the server keys him by (spec/11, Final)", () => {
+  test("a renamed player shows his new name, his pick still the one the server keys him by (Craig, 8 Dec 2026, #685)", () => {
     const renamed = guestPlayerOf({ id: "Clozer", teamId: "BRO", role: "mid", won: 9_000_000, name: "ClozerNew" });
     expect(renamed.name).toBe("ClozerNew");
     expect(pickOf(renamed)).toEqual({ id: "Clozer", teamId: "BRO", role: "mid" });

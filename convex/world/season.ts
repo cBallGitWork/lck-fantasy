@@ -193,15 +193,18 @@ type PricedPick = { team: string; role: Pick["role"]; handle?: string };
 export const pickOfPrice = ({ team, role, handle }: PricedPick): Pick => ({ id: handle ?? team, teamId: team, role });
 
 /** A player's name as screens show it: the feed's latest, after a rename; else the handle his picks
- *  name him by (spec/11, Final: renamed, he keeps his picks, shown under the new name). */
+ *  name him by (Craig, 8 Dec 2026, #685: renamed, he keeps his picks, shown under the new name). */
 export const shownName = (player: { handle: string; name?: string }): string => player.name ?? player.handle;
 
 /** A pick's name as screens show it: a player's `shownName`, his handle before the feed has stored
- *  him; a coach by his team's code, as no coach's name is kept. */
+ *  him; a coach by his team's code, as no coach's name is kept. Where two players were stored under
+ *  one handle (a newcomer took a renamed player's old one), the pick can't tell them apart, so it
+ *  shows the handle, and says so in the log. */
 export async function pickName(ctx: QueryCtx, pick: Pick): Promise<string> {
   if (pick.role === "coach") return pick.id;
-  const player = await ctx.db.query("players").withIndex("by_handle", (q) => q.eq("handle", pick.id)).first();
-  return player === null ? pick.id : shownName(player);
+  const players = await ctx.db.query("players").withIndex("by_handle", (q) => q.eq("handle", pick.id)).collect();
+  if (players.length > 1) console.error(`${players.length} players are stored under the handle ${pick.id}; shown by the handle.`);
+  return players.length === 1 ? shownName(players[0]!) : pick.id;
 }
 
 /** A squad's pick as a price row names it: the reverse of `pickOfPrice`. */

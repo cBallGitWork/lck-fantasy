@@ -23,11 +23,21 @@ describe("the front door reads the server (spec/09, Picking as a guest; Craig, 1
     expect(read?.picks).toContainEqual({ id: "KT", teamId: "KT", role: "coach", won: 5_500_000, name: "KT" });
   });
 
-  test("a renamed player is listed under his new name, his pick still the handle he was stored under (spec/11, Final)", async () => {
+  test("a renamed player is listed under his new name, his pick still the handle he was stored under (Craig, 8 Dec 2026, #685)", async () => {
     const { t } = await world();
     await t.run((ctx) => ctx.db.insert("players", { handle: "Clozer", oeId: "oe:player:clozer", name: "ClozerNew" }));
     const read = await t.query(frontDoor, LCK);
     expect(read?.picks.find((pick) => pick.id === "Clozer")).toMatchObject({ teamId: "BRO", role: "mid", name: "ClozerNew" });
+  });
+
+  test("a newcomer stored under a renamed player's old handle leaves the pick shown by that handle, never the renamed one's name", async () => {
+    const { t } = await world();
+    await t.run(async (ctx) => {
+      await ctx.db.insert("players", { handle: "Clozer", oeId: "oe:player:clozer", name: "ClozerNew" });
+      await ctx.db.insert("players", { handle: "Clozer", oeId: "oe:player:newcomer" });
+    });
+    const read = await t.query(frontDoor, LCK);
+    expect(read?.picks.find((pick) => pick.id === "Clozer")).toMatchObject({ name: "Clozer" });
   });
 
   test("before the season is stored, and once every deadline has passed, there is nothing to pick for", async () => {

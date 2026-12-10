@@ -14,7 +14,7 @@ import { WORDS, toPick } from "./words";
  *  and Owned % are null until the server keeps them (spec/09, Craig 10 Dec 2026). */
 export interface GuestPlayer {
   name: string;
-  /** How the server keys a player, where he was renamed since (spec/11, Final); his name otherwise. */
+  /** How the server keys a player, where he was renamed since (Craig, 8 Dec 2026, #685); his name otherwise. */
   id?: string;
   team: string;
   role: PersonRole;

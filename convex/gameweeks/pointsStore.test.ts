@@ -35,7 +35,7 @@ describe("a series' points from stored games (#503)", () => {
     expect(week.mine!.picks.find((one) => one.pick.handle === "Morgan")!.series).toMatchObject([{ games: [5, 0, 3], points: 8 }]);
   });
 
-  test("a player renamed in the next day's file still scores for the squads holding him (spec/11, Final)", async () => {
+  test("a player renamed in the next day's file still scores for the squads holding him (Craig, 8 Dec 2026, #685)", async () => {
     const { t, season, entry } = await world();
     const renamed = OE_FIXTURE_ROWS.map((row) => (row.playername === "Clozer" ? { ...row, playername: "ClozerNew" } : row));
     await t.mutation(internal.feeds.load.loadOracleElixir, { rows: renamed, league: OE_FIXTURE_LEAGUE });

@@ -8,7 +8,7 @@ import { deadlineTiers, priceMoves, tierName } from "./gameweeks/deadlineTables"
 import { literals } from "./helpers";
 import { writeKind } from "./signIn/writeLimits";
 import { BUFF_EFFECTS } from "./squads/buffs";
-import { PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
+import { placedWeekArg, PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
 import { seasonSettings, split, splitPriceLine, stage } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
@@ -212,9 +212,7 @@ export default defineSchema({
     /** In won: the price it was bought at. */
     buyPrice: v.number(),
   }).index("by_entry", ["entry", "gameweek"]),
-  /** One player out and one in, of a confirm an entry made before a gameweek's deadline
-   *  (docs/data-model.md, `transfers`; spec/03). A confirm is undone whole, the latest first. Its
-   *  hits are worked out from the gameweek's rows, never stored (convex/squads/storedWeek.ts, `weekTransfers`). */
+  /** One player out and one in of a confirm, undone whole (docs/data-model.md, `transfers`; spec/03); hits are worked out, never stored. */
   transfers: defineTable({
     entry: v.id("entries"),
     gameweek: v.number(),
@@ -227,6 +225,8 @@ export default defineSchema({
     inPrice: v.number(),
     /** In won: the price the pick out was bought at, his again if he is bought back or the confirm undone. */
     outBuyPrice: v.number(),
+    /** The week just before the confirm, on each of its rows, which its Undo puts back; missing on rows before #686. */
+    weekBefore: v.optional(placedWeekArg),
   }).index("by_entry", ["entry", "gameweek", "confirm"]),
   /** An entry's points for a gameweek as last scored (docs/data-model.md, `entryGameweeks`; #622): its
    *  total after hits, the points its hits took off, and whether its gameweek was live or final then.

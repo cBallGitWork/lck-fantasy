@@ -46,6 +46,17 @@ describe("transfers (spec/03)", () => {
     expect(await t.run((ctx) => ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry)).collect())).toEqual([]);
   });
 
+  test("TR-080, TR-083: a buy-back or onward sale in a later confirm is a new transfer (Craig, 8 Dec 2026)", async () => {
+    const { confirm, read, pass } = await world();
+    await pass(1);
+    // Gameweek 2 has 2 free: both go on the first confirm, so buying Clear back costs −6.
+    await confirm(2, [clear, kingen], [hype, diable]);
+    expect(await confirm(2, [kingen, clear])).toMatchObject({ confirm: 2, free: 2, hits: 1, hit: 6 });
+    // Diable, bought in the first confirm, sold on in a third: another −6.
+    expect(await confirm(2, [diable, hype])).toMatchObject({ confirm: 3, free: 2, hits: 2, hit: 12 });
+    expect((await read(2))!.squad.bench).toEqual([clear, hype]);
+  });
+
   test("selling the Captain passes the armband to whoever starts in his slot (spec/04)", async () => {
     const { confirm, read } = await world();
     await confirm(1, [faker, player("Pyosik", "DNS", "jungle")]);

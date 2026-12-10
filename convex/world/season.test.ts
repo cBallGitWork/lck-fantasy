@@ -122,6 +122,27 @@ describe("a season loaded from data/lck", () => {
     expect(hits).toEqual([6, 4]);
   });
 
+  test("the LCK moves week 4's first series from 5pm to 7pm KST: its deadline moves from 4:45pm to 6:45pm (SC-809, spec/10, Gameweeks)", async () => {
+    const { t, read } = await loaded();
+    const data = structuredClone(LCK_2027);
+    data.gameweeks[3]!.deadline = "2027-01-20T09:45:00Z";
+    await t.mutation(season.loadSeason, { data });
+    expect((await read())!.gameweeks[3]!.deadline).toBe(Date.UTC(2027, 0, 20, 9, 45));
+  });
+
+  test("a week whose deadline has passed keeps it when its first series moves (SC-809, spec/10, Gameweeks)", async () => {
+    const { t, read } = await loaded();
+    const passed = Date.now() - 1;
+    await t.run(async (ctx) => {
+      const first = (await ctx.db.query("gameweeks").withIndex("by_season").first())!;
+      await ctx.db.patch(first._id, { deadline: passed });
+    });
+    const data = structuredClone(LCK_2027);
+    data.gameweeks[0]!.deadline = "2026-12-30T09:45:00Z";
+    await t.mutation(season.loadSeason, { data });
+    expect((await read())!.gameweeks[0]!.deadline).toBe(passed);
+  });
+
   test("a reload never moves a final gameweek back to to come (SC-154, spec/10: a closed gameweek's points never move)", async () => {
     const { t, read } = await loaded();
     await t.run(async (ctx) => {

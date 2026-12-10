@@ -8,7 +8,7 @@ import {
 } from "../squads/squads.fixture";
 import { allPicks, pickKey, pickKeysOf, PLAYER_ROLES, squadProblems, type Pick, type Squad } from "../squads/squad";
 import { arrangeByRole, transferProblems } from "../squads/squadAfterTransfers";
-import { freeTransfersFor, netTransfers, settleTransfers, type TransferGameweek } from "../squads/transfers";
+import { freeTransfersFor, settleTransfers, type TransferGameweek } from "../squads/transfers";
 import {
   TEST_MANAGER_STYLES, testManagerWeek,
   type TestManager, type TestManagerDecisions, type TestManagerGameweek, type TestManagerHabits,
@@ -105,7 +105,9 @@ function playSeason(): Played[] {
       expect(() => buffLineup(buff, decisions.squad, decisions.armband, pickKeysOf(decisions.squad), CARRY_MULTIPLIER)).not.toThrow();
 
       const confirmed = decisions.transfers.map((t) => ({ ...t, outPrice: prices.get(pickKey(t.out))!, inPrice: prices.get(pickKey(t.in))! }));
-      expect(netTransfers(confirmed)).toHaveLength(confirmed.length);
+      // No pick bought back the week he is sold, which would spend a transfer on nothing.
+      const sold = new Set(confirmed.map((t) => pickKey(t.out)));
+      expect(confirmed.filter((t) => sold.has(pickKey(t.in)))).toEqual([]);
       const { hit, nextFree } = settleTransfers(free, confirmed, gameweek, TRANSFER_SETTINGS);
       played.push({ manager, gameweek: n, decisions, hit, form });
       squad = decisions.squad;

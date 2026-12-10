@@ -90,8 +90,8 @@ export default defineSchema({
     "fromGameweek",
   ]),
   teams: defineTable({ name: v.string(), oeId: v.string() }).index("by_oeId", ["oeId"]),
-  /** `nationality` is the player's country, for his flag; unset until known (spec/16, Flags). */
-  players: defineTable({ handle: v.string(), oeId: v.string(), nationality: v.optional(v.string()) }).index("by_oeId", ["oeId"]),
+  /** Known by Oracle's Elixir's id; picks name him by `handle`, his first name, and screens show `name`, his latest, once renamed (Craig, 8 Dec 2026, #685). `nationality` is his country, for his flag; unset until known (spec/16, Flags). */
+  players: defineTable({ handle: v.string(), oeId: v.string(), name: v.optional(v.string()), nationality: v.optional(v.string()) }).index("by_oeId", ["oeId"]).index("by_handle", ["handle"]),
   series: defineTable({
     /** Game 1: Oracle's Elixir has no series id, so a series is known by its opening game. */
     firstGame: v.optional(v.id("games")),

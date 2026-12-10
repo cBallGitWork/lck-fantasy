@@ -7,12 +7,12 @@ import { now } from "../admin/clock";
 import { findGameweek } from "../gameweeks/gameweek";
 import { requirePrice } from "../squads/budget";
 import type { Pick } from "../squads/squad";
-import { findSeason, seasonArgs } from "../world/season";
+import { findSeason, pickName, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { signUpMarket } from "./store";
 
-/** One pick the list offers, at its price in won. */
-export type FrontDoorPick = Pick & { won: number };
+/** One pick the list offers, at its price in won, under the name screens show (`pickName`). */
+export type FrontDoorPick = Pick & { won: number; name: string };
 
 /** The front door's read: null before the season is stored or once every deadline has passed. */
 export const frontDoor = query({
@@ -26,7 +26,9 @@ export const frontDoor = query({
     const gameweek = await findGameweek(ctx, season._id, market.firstGameweek);
     if (gameweek === null) throw new Error(`Gameweek ${market.firstGameweek} of ${args.competition} ${args.year} is gone.`);
     const { settings } = season;
-    const picks: FrontDoorPick[] = [...market.roster.values()].map((pick) => ({ ...pick, won: requirePrice(pick, market.prices) }));
+    const picks: FrontDoorPick[] = await Promise.all(
+      [...market.roster.values()].map(async (pick) => ({ ...pick, won: requirePrice(pick, market.prices), name: await pickName(ctx, pick) })),
+    );
     return {
       split: season.splits.find((split) => split.number === gameweek.split)?.name ?? null,
       gameweek: gameweek.number,

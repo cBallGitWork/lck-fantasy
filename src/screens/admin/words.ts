@@ -55,6 +55,9 @@ export const WORDS = {
   closedAlert: "Closed",
   close: "Close",
   noSeason: "No season loaded",
+  season: "Season",
+  /** The sim's season in the picker: `LCK 2026 (sim)`. */
+  simSeason: (label: string) => `${label} (sim)`,
   openAlerts: "Open alerts",
   mismatches: "Points mismatches",
   mismatchesNote: "every one raised, open or closed",

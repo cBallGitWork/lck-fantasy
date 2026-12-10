@@ -6,6 +6,7 @@ import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { asAdmin } from "./access.setup";
+import { SIM_SETTING } from "./clock";
 import { priceSpread, type PriceRow } from "./priceSpread";
 import { raiseMismatches, type Mismatch } from "./seasonCheck";
 
@@ -95,6 +96,57 @@ describe("the report on the stored season", () => {
 
   test("a competition with no season reports its alerts alone", async () => {
     const t = convexTest(schema, modules);
-    expect(await asAdmin(t).query(api.admin.seasonReport.seasonReport, { competition: "LEC" })).toMatchObject({ season: null, mismatches: 0 });
+    expect(await asAdmin(t).query(api.admin.seasonReport.seasonReport, { competition: "LEC" })).toMatchObject({ season: null, seasons: [], mismatches: 0 });
+  });
+});
+
+describe("the season picker (spec/15; DA-122)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
+  });
+
+  /** LCK 2027 and the 2026 sim both stored, as on staging. */
+  async function bothStored() {
+    const t = convexTest(schema, modules);
+    await t.mutation(internal.world.season.loadSeason, {});
+    await t.mutation(internal.world.simSeason.loadSimSeason, {});
+    return t;
+  }
+  const report = (t: Awaited<ReturnType<typeof bothStored>>, year?: number) =>
+    asAdmin(t).query(api.admin.seasonReport.seasonReport, year === undefined ? { competition: "LCK" } : { competition: "LCK", year });
+
+  test("on the real site, the report opens on the season being played, 2027, and offers 2026's sim", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2026, 11, 10) });
+    const t = await bothStored();
+    expect(await report(t)).toMatchObject({
+      season: "LCK 2027",
+      year: 2027,
+      seasons: [
+        { year: 2027, label: "LCK 2027", sim: false },
+        { year: 2026, label: "LCK 2026", sim: true },
+      ],
+    });
+  });
+
+  test("the picker switches the report to the sim's season", async () => {
+    const t = await bothStored();
+    expect(await report(t, 2026)).toMatchObject({ season: "LCK 2026", year: 2026 });
+  });
+
+  test("on the sim, whose clock is in 2026, it opens on the sim's season", async () => {
+    vi.stubEnv(SIM_SETTING, "true");
+    const t = await bothStored();
+    const first = await t.run(async (ctx) => {
+      const sim = (await ctx.db.query("seasons").collect()).find((s) => s.year === 2026)!;
+      return (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", sim._id)).first())!.deadline;
+    });
+    await t.mutation(internal.admin.clock.startSimClock, { at: first });
+    expect(await report(t)).toMatchObject({ season: "LCK 2026", year: 2026 });
+  });
+
+  test("a year with no season stored is said, never another season's report", async () => {
+    const t = await bothStored();
+    await expect(report(t, 2019)).rejects.toThrow("LCK has no 2019 season stored");
   });
 });

@@ -23,6 +23,7 @@ const page = (sim: Read<SimState>, alerts: Read<Alert[]> = [], tab?: AdminTab, r
     sim={sim}
     alerts={alerts}
     report={report}
+    onYear={() => {}}
     tab={tab}
     zone={ZONE}
     onPress={() => Promise.reject(new Error("unpressed"))}
@@ -81,18 +82,32 @@ describe("the admin section (#398)", () => {
     expect(closed).toContain(WORDS.closedAlert);
   });
 
+  const report: SeasonReport = {
+    season: "LCK 2027",
+    year: 2027,
+    seasons: [
+      { year: 2027, label: "LCK 2027", sim: false },
+      { year: 2026, label: "LCK 2026", sim: true },
+    ],
+    openAlerts: { feedDown: 1, noLaneOpponent: 0, pointsMismatch: 2, pageError: 4, fetchFailed: 0, noNewGames: 0, noMatchData: 0, unplacedGame: 0, priceMove: 0, priceKept: 0, testManagerRefused: 0 },
+    mismatches: 3,
+    prices: {
+      roles: [{ role: "mid", start: { dearest: { name: "Faker", won: 18_500_000 }, cheapest: { name: "Zeka", won: 15_000_000 } }, end: null }],
+      weeks: [{ gameweek: 2, rises: 3, falls: 1 }],
+      risers: [{ name: "Faker", won: 400_000 }],
+      fallers: [],
+    },
+  };
+
+  test("Report has a season picker on the season it shows, newest first, the sim's marked (spec/15; DA-122)", () => {
+    const out = html(page({ sim: false }, [], "Report", report));
+    expect(out).toContain(`<select class="select" aria-label="${WORDS.season}">`);
+    expect(out).toMatch(/<option value="2027" selected="">LCK 2027<\/option><option value="2026">LCK 2026 \(sim\)<\/option>/);
+    const none: SeasonReport = { ...report, season: null, year: null, seasons: [] };
+    expect(html(page({ sim: false }, [], "Report", none))).not.toContain("<select");
+  });
+
   test("Report shows open alerts by kind, the mismatches and the prices", () => {
-    const report: SeasonReport = {
-      season: "LCK 2027",
-      openAlerts: { feedDown: 1, noLaneOpponent: 0, pointsMismatch: 2, pageError: 4, fetchFailed: 0, noNewGames: 0, noMatchData: 0, unplacedGame: 0, priceMove: 0, priceKept: 0, testManagerRefused: 0 },
-      mismatches: 3,
-      prices: {
-        roles: [{ role: "mid", start: { dearest: { name: "Faker", won: 18_500_000 }, cheapest: { name: "Zeka", won: 15_000_000 } }, end: null }],
-        weeks: [{ gameweek: 2, rises: 3, falls: 1 }],
-        risers: [{ name: "Faker", won: 400_000 }],
-        fallers: [],
-      },
-    };
     const out = text(page({ sim: false }, [], "Report", report));
     expect(out).toContain("LCK 2027");
     expect(out).toContain(`${WORDS.kind.feedDown} 1 · ${WORDS.kind.noLaneOpponent} 0 · ${WORDS.kind.pointsMismatch} 2 · ${WORDS.kind.pageError} 4`);

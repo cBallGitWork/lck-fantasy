@@ -19,14 +19,16 @@ function refusalOf(read: unknown): AdminRefusal | undefined {
 /** The admin section for a signed-in account: the Sim tab's state, the alerts and the two presses. An
  *  account that isn't an admin is handed back to `onRefused`, once. */
 export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => void }) {
-  // `useQueries` resubscribes whenever its object is a new one, so it is made once (#575).
+  // The Report's season: none picked opens on the season being played (spec/15).
+  const [year, setYear] = useState<number>();
+  // `useQueries` resubscribes whenever its object is a new one, so it is made once per season picked (#575).
   const queries = useMemo(
     () => ({
       sim: { query: api.admin.sim.simState, args: {} },
       alerts: { query: api.admin.alerts.alertList, args: {} },
-      report: { query: api.admin.seasonReport.seasonReport, args: { competition: REGION.name } },
+      report: { query: api.admin.seasonReport.seasonReport, args: { competition: REGION.name, ...(year === undefined ? {} : { year }) } },
     }),
-    [],
+    [year],
   );
   const reads = useQueries(queries);
   const nextDay = useMutation(api.admin.sim.nextDay);
@@ -43,6 +45,7 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
       sim={sim}
       alerts={reads.alerts as Read<Alert[]>}
       report={reads.report as Read<SeasonReport>}
+      onYear={setYear}
       onPress={press}
       onClose={(alert) => closeAlert({ alert: alert as Id<"alerts"> })}
       zone={browserZone()}

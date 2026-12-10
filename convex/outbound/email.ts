@@ -13,6 +13,9 @@ export const EMAIL_SETTINGS = { key: "RESEND_API_KEY", admin: "ADMIN_EMAIL", fro
 export const ALERT_EMAIL_TRIES = 3;
 /** The wait before each try again, longer each time: 1 minute, then 2. */
 export const ALERT_EMAIL_RETRY_MS = MS_PER_MINUTE;
+/** How long an alert's email can still be being tried: every wait (1 + 2 minutes) and a step more to
+ *  send the last. One still `pending` after this was lost, its try cut off before it could say. */
+export const ALERT_EMAIL_LOST_AFTER_MS = (ALERT_EMAIL_RETRY_MS * ALERT_EMAIL_TRIES * (ALERT_EMAIL_TRIES + 1)) / 2;
 
 function setting(name: string): string {
   const value = process.env[name];

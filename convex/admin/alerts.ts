@@ -11,6 +11,8 @@ import { ALERT_KINDS, type AlertKind, type NewAlert } from "./alertKinds";
 import { nextMidnight } from "../../shared/zone";
 import { now } from "./clock";
 import { literals } from "../helpers";
+import type { Doc } from "../_generated/dataModel";
+import { ALERT_EMAIL_LOST_AFTER_MS } from "../outbound/email";
 
 /** The email's subject: the message itself is its body. */
 export const ALERT_SUBJECT = "Flol admin alert";
@@ -29,12 +31,14 @@ function sameDay(ctx: QueryCtx, region: string, matchDayEnd: number) {
 }
 
 /** Stores an alert, dated in its `home`'s zone. It emails the admin unless an email of that region's
- *  match day got through or is still being tried: one that failed every try leaves the next alert to. */
+ *  match day got through or is still being tried: one that failed every try, or was lost mid-try,
+ *  leaves the next alert to. */
 export async function raiseAlert(ctx: MutationCtx, alert: NewAlert, home: AlertHome): Promise<void> {
   const at = await now(ctx);
   const matchDayEnd = nextMidnight(at, home.timeZone);
   const day = await sameDay(ctx, home.region, matchDayEnd).collect();
-  const emails = !day.some((row) => row.email === "pending" || row.email === "sent");
+  const trying = (row: Doc<"alerts">) => row.email === "pending" && at - row.at < ALERT_EMAIL_LOST_AFTER_MS;
+  const emails = !day.some((row) => row.email === "sent" || trying(row));
   const id = await ctx.db.insert("alerts", { at, matchDayEnd, region: home.region, ...alert, ...(emails ? { email: "pending" as const } : {}) });
   if (emails) await ctx.scheduler.runAfter(0, internal.outbound.email.emailAdminAlert, { alert: id, attempt: 1 });
 }

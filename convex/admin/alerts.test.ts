@@ -5,7 +5,7 @@ import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import schema from "../schema";
 import { modules } from "../test.setup";
-import { ALERT_EMAIL_TRIES, EMAIL_SETTINGS } from "../outbound/email";
+import { ALERT_EMAIL_LOST_AFTER_MS, ALERT_EMAIL_TRIES, EMAIL_SETTINGS } from "../outbound/email";
 import { MS_PER_DAY } from "../../shared/time";
 import { raiseAlert, type AlertHome } from "./alerts";
 
@@ -94,5 +94,19 @@ describe("an alert's email", () => {
     expect(fetch).toHaveBeenCalledTimes(ALERT_EMAIL_TRIES + 1);
     const rows = await t.run((ctx) => ctx.db.query("alerts").collect());
     expect(rows.map((row) => row.email)).toEqual(["failed", "sent"]);
+  });
+
+  test("one lost mid-try stops the day's emails only while it could still be trying", async () => {
+    const fetch = resend();
+    const t = await raised(LCK); // its email is booked but never runs: lost
+    const later = async (ms: number) => {
+      vi.setSystemTime(T0 + ms);
+      await t.run((ctx) => raiseAlert(ctx, alert(`At ${ms}`), LCK));
+    };
+    await later(ALERT_EMAIL_LOST_AFTER_MS - 1);
+    await later(ALERT_EMAIL_LOST_AFTER_MS);
+    const rows = await t.run((ctx) => ctx.db.query("alerts").collect());
+    expect(rows.map((row) => row.email)).toEqual(["pending", undefined, "pending"]);
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

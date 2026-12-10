@@ -19,8 +19,15 @@ describe("the front door reads the server (spec/09, Picking as a guest; Craig, 1
       teams: [{ id: t1, code: "T1" }],
     });
     expect(read?.nameMax).toBeGreaterThan(0);
-    expect(read?.picks).toContainEqual({ id: "Faker", teamId: "T1", role: "mid", won: 24_800_000 });
-    expect(read?.picks).toContainEqual({ id: "KT", teamId: "KT", role: "coach", won: 5_500_000 });
+    expect(read?.picks).toContainEqual({ id: "Faker", teamId: "T1", role: "mid", won: 24_800_000, name: "Faker" });
+    expect(read?.picks).toContainEqual({ id: "KT", teamId: "KT", role: "coach", won: 5_500_000, name: "KT" });
+  });
+
+  test("a renamed player is listed under his new name, his pick still the handle he was stored under (spec/11, Final)", async () => {
+    const { t } = await world();
+    await t.run((ctx) => ctx.db.insert("players", { handle: "Clozer", oeId: "oe:player:clozer", name: "ClozerNew" }));
+    const read = await t.query(frontDoor, LCK);
+    expect(read?.picks.find((pick) => pick.id === "Clozer")).toMatchObject({ teamId: "BRO", role: "mid", name: "ClozerNew" });
   });
 
   test("before the season is stored, and once every deadline has passed, there is nothing to pick for", async () => {

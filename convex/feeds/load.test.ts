@@ -162,6 +162,11 @@ describe("re-running a load", () => {
     const games = await seriesGames(t);
     expect(games[pickKey({ id: "Clozer", teamId: "BRO", role: "mid" })]).toBe(3);
     expect(games[pickKey({ id: "ClozerNew", teamId: "BRO", role: "mid" })]).toBeUndefined();
+    // Shown under the new name (spec/11, Final), and renamed back, under his first.
+    const clozer = () => t.run((ctx) => ctx.db.query("players").withIndex("by_handle", (q) => q.eq("handle", "Clozer")).unique());
+    expect(await clozer()).toMatchObject({ handle: "Clozer", name: "ClozerNew" });
+    await t.mutation(internal.feeds.load.loadOracleElixir, { rows: later.flat(), league: OE_FIXTURE_LEAGUE });
+    expect(await clozer()).toMatchObject({ handle: "Clozer", name: "Clozer" });
   });
 
   test("a team's games under a past Oracle's Elixir id score under its code (DA-604)", async () => {

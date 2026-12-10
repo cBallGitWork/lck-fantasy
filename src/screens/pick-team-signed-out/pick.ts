@@ -14,6 +14,8 @@ import { WORDS, toPick } from "./words";
  *  and Owned % are null until the server keeps them (spec/09, Craig 10 Dec 2026). */
 export interface GuestPlayer {
   name: string;
+  /** How the server keys a player, where he was renamed since (spec/11, Final); his name otherwise. */
+  id?: string;
   team: string;
   role: PersonRole;
   priceWon: number;
@@ -41,12 +43,13 @@ const STARTER_OF = Object.fromEntries(Object.entries(RIFT_SLOT).map(([starter, r
 const PERSON_ROLE = Object.fromEntries(Object.entries(ROLE_OF).map(([person, role]) => [role, person])) as Record<Role, PersonRole>;
 
 /** A player's pick, as the server prices it: a player by handle, a coach by team (convex/world/season.ts). */
-export const pickOf = (p: GuestPlayer): Pick => ({ id: p.role === "coach" ? p.team : p.name, teamId: p.team, role: ROLE_OF[p.role] });
+export const pickOf = (p: GuestPlayer): Pick => ({ id: p.role === "coach" ? p.team : (p.id ?? p.name), teamId: p.team, role: ROLE_OF[p.role] });
 
-/** A pick the server lists (convex/signIn/frontDoor.ts) as the list shows it: a coach by his team's
- *  code, as the server keeps no coach's name; no points or Owned % yet. */
-export const guestPlayerOf = (pick: Pick & { won: number }): GuestPlayer => ({
-  name: pick.id,
+/** A pick the server lists (convex/signIn/frontDoor.ts) as the list shows it: under the name the
+ *  server gives, a renamed player's new one, a coach his team's code; no points or Owned % yet. */
+export const guestPlayerOf = (pick: Pick & { won: number; name: string }): GuestPlayer => ({
+  name: pick.name,
+  id: pick.id,
   team: pick.teamId,
   role: PERSON_ROLE[pick.role],
   priceWon: pick.won,

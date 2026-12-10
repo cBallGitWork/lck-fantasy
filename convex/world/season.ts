@@ -192,6 +192,18 @@ type PricedPick = { team: string; role: Pick["role"]; handle?: string };
 /** A price row's pick as a squad holds it: a player by handle, a coach by its team's code (spec/01). */
 export const pickOfPrice = ({ team, role, handle }: PricedPick): Pick => ({ id: handle ?? team, teamId: team, role });
 
+/** A player's name as screens show it: the feed's latest, after a rename; else the handle his picks
+ *  name him by (spec/11, Final: renamed, he keeps his picks, shown under the new name). */
+export const shownName = (player: { handle: string; name?: string }): string => player.name ?? player.handle;
+
+/** A pick's name as screens show it: a player's `shownName`, his handle before the feed has stored
+ *  him; a coach by his team's code, as no coach's name is kept. */
+export async function pickName(ctx: QueryCtx, pick: Pick): Promise<string> {
+  if (pick.role === "coach") return pick.id;
+  const player = await ctx.db.query("players").withIndex("by_handle", (q) => q.eq("handle", pick.id)).first();
+  return player === null ? pick.id : shownName(player);
+}
+
 /** A squad's pick as a price row names it: the reverse of `pickOfPrice`. */
 export const pricedPickOf = (pick: Pick): PricedPick =>
   pick.role === "coach" ? { team: pick.teamId, role: pick.role } : { team: pick.teamId, role: pick.role, handle: pick.id };

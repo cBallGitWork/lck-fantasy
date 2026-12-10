@@ -8,23 +8,25 @@ export type ViewKey = (typeof VIEW_KEYS)[keyof typeof VIEW_KEYS];
 
 type ViewStorage = Pick<Storage, "getItem" | "setItem">;
 
-const browserStorage = (): ViewStorage | undefined => (typeof localStorage === "undefined" ? undefined : localStorage);
+/** This browser's storage; none outside a browser. */
+export const browserStorage = (): Storage | undefined => (typeof localStorage === "undefined" ? undefined : localStorage);
 
 /** The view kept under `key`, or the first of `views` on the first visit, for an unknown value, or where storage can't be read. */
-export function rememberedView<T extends string>(key: ViewKey, views: readonly [T, ...T[]], storage = browserStorage()): T {
+export function rememberedView<T extends string>(key: ViewKey, views: readonly [T, ...T[]], storage: ViewStorage | undefined = browserStorage()): T {
   try {
     const kept = storage?.getItem(key);
     return views.find((v) => v === kept) ?? views[0];
-  } catch {
+  } catch (error) {
+    console.error("A remembered view can't be read in this browser:", error);
     return views[0];
   }
 }
 
 /** Keeps `view` under `key`; where storage is blocked, the view is simply not remembered. */
-export function rememberView(key: ViewKey, view: string, storage = browserStorage()) {
+export function rememberView(key: ViewKey, view: string, storage: ViewStorage | undefined = browserStorage()) {
   try {
     storage?.setItem(key, view);
-  } catch {
-    // Storage blocked: nothing kept, the page goes on.
+  } catch (error) {
+    console.error("A view can't be remembered in this browser:", error);
   }
 }

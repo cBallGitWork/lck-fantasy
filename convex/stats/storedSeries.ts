@@ -9,9 +9,11 @@ import { pickKey } from "../squads/squad";
 
 /** A player's stored game. Solo kills and steals come with Leaguepedia's match data; until it is in
  *  they score 0. */
-function playerGame(stats: Doc<"gameStats">, role: PlayerGameStats["role"]): PlayerGameStats {
+function playerGame(game: Doc<"games">, stats: Doc<"gameStats">, lineup: Doc<"gameLineups">): PlayerGameStats {
   return {
-    role,
+    role: lineup.role,
+    won: game.winner === lineup.team,
+    lengthSeconds: game.lengthSeconds,
     kills: stats.kills,
     deaths: stats.deaths,
     assists: stats.assists,
@@ -45,7 +47,7 @@ export async function storedSeriesGames(ctx: QueryCtx, series: Doc<"series">, co
       const player = await ctx.db.get(lineup.player);
       if (row === undefined || player === null) throw new Error(`Game ${game.oeId} has no stats for player ${lineup.player}.`);
       const key = pickKey({ id: player.handle, teamId: codeOf(lineup.team), role: lineup.role });
-      players.set(key, [...(players.get(key) ?? []), playerGame(row, lineup.role)]);
+      players.set(key, [...(players.get(key) ?? []), playerGame(game, row, lineup)]);
     }
   }
   const won = (team: Id<"teams">) => {

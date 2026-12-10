@@ -14,21 +14,21 @@ const player = gameOnePlayer;
 describe("playerGameStats", () => {
   test("loaded stats match the scoring's hand-copied fixture for the same game", () => {
     const extras = v5Extras(leaguepediaPage(game1.gameId));
-    expect(playerGameStats(player("Morgan"), extras)).toEqual(OE_2025_BRION_DRX.morgan);
-    expect(playerGameStats(player("Clozer"), extras)).toEqual(OE_2025_BRION_DRX.clozer);
-    expect(playerGameStats(player("Hype"), extras)).toEqual(OE_2025_BRION_DRX.hype);
-    expect(playerGameStats(player("Pollu"), extras)).toEqual(OE_2025_BRION_DRX.pollu);
-    expect(playerGameStats(player("Sponge"), extras)).toEqual(OE_2025_BRION_DRX.sponge);
+    expect(playerGameStats(game1, player("Morgan"), extras)).toEqual(OE_2025_BRION_DRX.morgan);
+    expect(playerGameStats(game1, player("Clozer"), extras)).toEqual(OE_2025_BRION_DRX.clozer);
+    expect(playerGameStats(game1, player("Hype"), extras)).toEqual(OE_2025_BRION_DRX.hype);
+    expect(playerGameStats(game1, player("Pollu"), extras)).toEqual(OE_2025_BRION_DRX.pollu);
+    expect(playerGameStats(game1, player("Sponge"), extras)).toEqual(OE_2025_BRION_DRX.sponge);
   });
 
   test("solo kills and steals join by participant id, whichever side a team is on", () => {
     const [, game2, game3] = OE_FIXTURE_GAMES;
-    expect(playerGameStats(playerIn(game2!, "Sponge"), v5Extras(leaguepediaPage(game2!.gameId)))).toMatchObject({ soloKills: 0, steals: 1 });
-    expect(playerGameStats(playerIn(game3!, "Ucal"), v5Extras(leaguepediaPage(game3!.gameId)))).toMatchObject({ soloKills: 2, steals: 0 });
+    expect(playerGameStats(game2!, playerIn(game2!, "Sponge"), v5Extras(leaguepediaPage(game2!.gameId)))).toMatchObject({ soloKills: 0, steals: 1 });
+    expect(playerGameStats(game3!, playerIn(game3!, "Ucal"), v5Extras(leaguepediaPage(game3!.gameId)))).toMatchObject({ soloKills: 2, steals: 0 });
   });
 
   test("a player with no match data throws", () => {
-    expect(() => playerGameStats(player("Clozer"), new Map())).toThrow("No match data for participant 3 (Clozer).");
+    expect(() => playerGameStats(game1, player("Clozer"), new Map())).toThrow("No match data for participant 3 (Clozer).");
   });
 });
 

@@ -58,20 +58,23 @@ export function feed(
   const series = [...gameweek.series].sort((a, b) => a.finishedAt - b.finishedAt);
   const items: FeedItem[] = [];
   for (const week of weeks.filter((w) => shown.has(w.managerId))) {
-    items.push(movesItem(week, gameweek.deadline, series));
+    items.push(...movesItem(week, gameweek.deadline, series));
     for (const one of series) items.push(...seriesItems(week, one, settings));
   }
   return items.sort((a, b) => b.at - a.at);
 }
 
-function movesItem(week: ManagerWeek, deadline: number, series: readonly FinishedSeries[]): FeedItem {
+/** The manager's moves at the deadline; nothing when they made no transfer and played no buff
+ *  (Craig, 9 Dec 2026). */
+function movesItem(week: ManagerWeek, deadline: number, series: readonly FinishedSeries[]): FeedItem[] {
+  if (week.transfers.length === 0 && week.buff === null) return [];
   const pointsSoFar = (pick: Pick) => sum(series.map((one) => one.points.get(pickKey(pick)) ?? 0));
   const swaps = week.transfers.map((transfer) => ({
     out: transfer.out,
     in: transfer.in,
     soFar: pointsSoFar(transfer.in) - pointsSoFar(transfer.out),
   }));
-  return { kind: "moves", managerId: week.managerId, at: deadline, buff: week.buff, swaps };
+  return [{ kind: "moves", managerId: week.managerId, at: deadline, buff: week.buff, swaps }];
 }
 
 /** The manager's points from one series, and any big Carry in it; nothing when none of their

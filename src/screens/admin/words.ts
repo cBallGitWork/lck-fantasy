@@ -29,6 +29,8 @@ export const WORDS = {
   playToEnd: "Play to end",
   pressing: "Playing…",
   noGamesLeft: "No games left",
+  /** A second press from a moment another press had already played past. */
+  ignored: "Ignored: another press had already played that day.",
   /** `2 games replaying`: the keys wait until they're final. */
   replaying: (games: number) => `${games} game${games === 1 ? "" : "s"} replaying`,
   /** `Thu 15 Jan: 2 series played, Week 1 deadline passed`. */

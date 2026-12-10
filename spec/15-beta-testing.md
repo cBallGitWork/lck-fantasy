@@ -109,6 +109,8 @@ The replay throws each of these at the game, and points and ranks must end up ri
 - A season report counts the alerts and shows prices in full: per role, the dearest and cheapest
   at the start and the end; each week's rises and falls; the season's five biggest risers and
   fallers.
+- The report has a season picker: it opens on the season being played and can switch to the
+  simulated season or a past one (Craig, 10 Dec 2026).
 
 ## Tests
 

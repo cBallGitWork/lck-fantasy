@@ -9,6 +9,7 @@ import { internalAction, internalMutation, type MutationCtx, type QueryCtx } fro
 import { hasOpenAlert, raiseAlert } from "../admin/alerts";
 import { isSim, now } from "../admin/clock";
 import { errorText } from "../helpers";
+import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
 import { deadlinePassed, findGameweek, gameweekOf, gameweeksOf, nextGameweek } from "../gameweeks/gameweek";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import { pickOfPrice, pricedPickOf, priceRowsOf, pricesFor } from "../world/season";
@@ -56,6 +57,13 @@ export const moveDuePrices = internalMutation({
       await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.moveAtDeadline, { season: season._id, gameweek: due.number });
     }
   },
+});
+
+/** The cron's minute run (convex/crons.ts): the deadline job, pinging its Healthchecks check, which a
+ *  mutation can't, so a job that stops running emails Craig. */
+export const watchDeadlines = internalAction({
+  args: {},
+  handler: (ctx): Promise<null> => watchedJob(JOB_CHECKS.priceMoves, () => ctx.runMutation(internal.squads.priceMoveStore.moveDuePrices, {})),
 });
 
 /** One deadline's move for the deadline job: run once, its second call does nothing. One that can't

@@ -1,4 +1,5 @@
-# Approves every pull request from this repository so it can merge without Craig; no label is needed. The `main`
+# Approves every pull request from this repository so it can merge without Craig; no label is needed. It runs on
+# each pull request's events and as a sweep over every open one (see `on:`). The `main`
 # ruleset needs one approval; this bot supplies it. It does not approve a pull request by anyone but the repo's owner
 # that touches the pipeline's own guards (.claude/, .github/, scripts/, package.json, CLAUDE.md: the hooks, the
 # workflows, and what `npm run verify` runs), so the builder (the pipeline's account) can't loosen the checks that
@@ -60,9 +61,20 @@ jobs:
           if [ -n "$ONE_PR" ]; then
             prs="$ONE_PR"
           else
-            prs=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq ".[]
+            open=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq ".[]
               | select(.draft | not) | select(.head.repo.full_name == \"$GITHUB_REPOSITORY\")
-              | select([.labels[].name] | index(\"$CRAIG_LABEL\") | not) | .number")
+              | \"\(.number) \([.labels[].name] | index(\"$CRAIG_LABEL\") != null)\"")
+            prs=$(echo "$open" | awk '$2 == "false" { print $1 }')
+            # the withdraw job's work too, as its label event rides the trigger that stopped starting
+            for PR in $(echo "$open" | awk '$2 == "true" { print $1 }'); do
+              ids=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews" \
+                --jq ".[] | select(.user.login == \"$BOT\" and .state == \"APPROVED\") | .id")
+              for id in $ids; do
+                gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews/$id/dismissals" \
+                  -f event=DISMISS -f message="Approval withdrawn: labelled $CRAIG_LABEL. This pull request now waits for Craig."
+                echo "Dismissed review $id on #$PR."
+              done
+            done
           fi
           for PR in $prs; do
             author=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .user.login)

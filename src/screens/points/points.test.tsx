@@ -127,9 +127,9 @@ test("each series on the card opens its Series page: day, the opponent's crest, 
   expectInOrder(text(PICTURE), ["Wedv HLE ›W 2–1", "Satv DK ›Live 1–0"]);
 });
 
-test("the links go where the README says: Highest (the week's top manager, Craig 30 Nov 2026), Watch, Full stats, All leagues", () => {
+test("the links go where the README says: Highest (the week's top manager's team for the week, Craig 8 Dec 2026), Watch, Full stats, All leagues", () => {
   const out = html(PICTURE);
-  expect(out).toContain('href="/manager/marco-ruiz"');
+  expect(out).toContain('href="/manager/marco-ruiz?week=%223%22"');
   expect(out).toContain('href="/live"');
   expect(out).toContain('href="/player/faker?from=points"');
   expect(out).toContain('href="/leagues"');

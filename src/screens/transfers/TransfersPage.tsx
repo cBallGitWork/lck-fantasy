@@ -11,6 +11,7 @@ import {
   bankNow,
   EMPTY_PLAN,
   freeLeft,
+  freeShown,
   freeUsed,
   hitOf,
   inSlot,
@@ -202,7 +203,7 @@ export function TransfersPage(props: TransfersPageProps) {
         )}
         <div className="transfers__column">
           <YourTransfers
-            free={freeLeft(rules, made)}
+            free={freeShown(rules, freeLeft(rules, made))}
             hit={hit}
             bank={bank}
             draft={all.map((m, i) => ({ ...m, hit: hitOf(rules, i) }))}
@@ -225,7 +226,7 @@ export function TransfersPage(props: TransfersPageProps) {
         <ConfirmSheet
           transfers={done}
           hit={hit}
-          freeUsed={freeUsed(rules, made)}
+          freeUsed={freeShown(rules, freeUsed(rules, made))}
           bankFrom={rules.bank}
           bankTo={bank}
           deadline={props.deadline}

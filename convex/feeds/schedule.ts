@@ -103,7 +103,7 @@ export const scheduleUnread = internalMutation({
     const found = await requireSeason(ctx, competition, year);
     if (await hasOpenAlert(ctx, "feedDown", [page])) return;
     const message = `The ${competition} schedule page couldn't be read (${error}), so no new game's live feed starts on its own. Paste a game's id in to read it.`;
-    await raiseAlert(ctx, { kind: "feedDown", message, names: [page] }, found.competition.timeZone);
+    await raiseAlert(ctx, { kind: "feedDown", message, names: [page] }, found.competition);
   },
 });
 

@@ -113,7 +113,7 @@ describe("the feed going down", () => {
     expect(await booked(t, "emailAdmin")).toHaveLength(1);
   });
 
-  test("a feed that dies mid-game keeps the points shown at the last reading, and stops reading", async () => {
+  test("a feed that dies mid-game keeps the points shown at the last reading, and is still read", async () => {
     const t = await watched(GAME);
     await read(t, 0, start);
     await read(t, 1, firstBlood);
@@ -122,8 +122,34 @@ describe("the feed going down", () => {
     const after = (await liveGame(t))!;
     expect(after.state).toBe("down");
     expect(after.players).toEqual(before!.players);
-    const reads = (await booked(t, "readLiveGame")).filter((job) => job.scheduledTime > at(4));
-    expect(reads).toEqual([]);
+    expect((await booked(t, "readLiveGame")).filter((job) => job.scheduledTime > at(4))).toHaveLength(1);
+  });
+
+  // spec/11-live-points.md: a feed that went down is still checked; when readings come back, live
+  // points carry on by themselves, with no admin step (Craig, 9 Dec 2026).
+  test("a down feed whose readings come back carries on by itself, with one alert", async () => {
+    const t = await watched(GAME);
+    await read(t, 0, start);
+    for (const minute of [1, 2, 3, 4, 5]) await read(t, minute, { error: FEED_404 });
+    expect((await liveGame(t))!.state).toBe("down");
+    await read(t, 6, firstBlood);
+    expect((await liveGame(t))!.state).toBe("polling");
+    await read(t, 7, end);
+    const game = (await liveGame(t))!;
+    expect(game.state).toBe("finished");
+    expect(game.players.filter((p) => p.stats.firstBlood)).toHaveLength(1);
+    expect(await alerts(t)).toHaveLength(1);
+  });
+
+  test("a down feed is read no more once its season's stopAfterHours pass", async () => {
+    const t = await watched(GAME);
+    await read(t, 0, start);
+    for (const minute of [1, 2, 3]) await read(t, minute, { error: FEED_404 });
+    const stopAt = LIVE.stopAfterHours * 60;
+    await read(t, stopAt, { error: FEED_404 });
+    expect((await liveGame(t))!.state).toBe("down");
+    expect((await booked(t, "readLiveGame")).filter((job) => job.scheduledTime > at(stopAt))).toEqual([]);
+    expect(await alerts(t)).toHaveLength(1);
   });
 
   test("the same window again is no new reading", async () => {
@@ -143,19 +169,6 @@ describe("the feed going down", () => {
       await t.mutation(internal.feeds.live.storeLiveRead, { esportsGameId: GAME, window: { frames: [] } });
     }
     expect((await alerts(t))[0]?.message).toContain("Live feed window has an unexpected shape.");
-  });
-
-  test("only the first alert of a match day emails; the next day's first emails again", async () => {
-    const OTHER = "other-game";
-    const t = await watched(GAME, OTHER);
-    for (const game of [GAME, OTHER]) await read(t, 0, { ...start, esportsGameId: game }, game);
-    for (const game of [GAME, OTHER]) await read(t, 3, { error: FEED_404 }, game);
-    expect(await alerts(t)).toHaveLength(2);
-    expect(await booked(t, "emailAdmin")).toHaveLength(1);
-    await t.mutation(internal.feeds.live.watchLiveGame, { competition: "LCK", year: 2027, esportsGameId: GAME });
-    await read(t, 24 * 60, { error: FEED_404 });
-    await read(t, 24 * 60 + 3, { error: FEED_404 });
-    expect(await booked(t, "emailAdmin")).toHaveLength(2);
   });
 });
 

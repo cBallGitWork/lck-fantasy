@@ -68,7 +68,7 @@ export const playTestManagers = internalMutation({
       if (manager.testStyle === undefined || entry.firstGameweek >= gameweek.number) continue;
       const refused = await makeWeek(ctx, { entry, manager, favourite: codes.get(entry.favouriteTeam), week });
       if (refused === null) made++;
-      else await raiseAlert(ctx, { kind: "testManagerRefused", message: `${manager.name}'s gameweek ${gameweek.number} was refused: ${refused}`, names: [manager.account] }, competition.timeZone);
+      else await raiseAlert(ctx, { kind: "testManagerRefused", message: `${manager.name}'s gameweek ${gameweek.number} was refused: ${refused}`, names: [manager.account] }, competition);
     }
     if (!page.isDone) {
       await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season: season._id, cursor: page.continueCursor, gameweek: gameweek.number, form });

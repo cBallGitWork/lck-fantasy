@@ -3,7 +3,8 @@
 import { convexTest } from "convex-test";
 import { expect, test } from "vitest";
 import { internal } from "../convex/_generated/api";
-import { LCK_2027, type SeasonFile } from "../convex/world/season";
+import type { SeasonFile } from "../convex/world/season";
+import { MADE_UP_2027 } from "../convex/world/season.fixture";
 import { lckOeId } from "../convex/world/teams.fixture";
 import schema from "../convex/schema";
 import { modules } from "../convex/test.setup";
@@ -15,9 +16,9 @@ import { MS_PER_DAY } from "../shared/time";
 
 const LCK = { competition: "LCK", year: 2027 };
 
-/** data/lck's 2027 season, its next deadline a day off. */
+/** data/lck's 2027 season on the screens' made-up prices, its next deadline a day off. */
 const season: SeasonFile = {
-  ...LCK_2027,
+  ...MADE_UP_2027,
   gameweeks: [{ number: 1, split: 1, deadline: new Date(Date.now() + MS_PER_DAY).toISOString(), state: "toCome" }],
 };
 

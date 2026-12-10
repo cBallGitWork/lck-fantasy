@@ -76,9 +76,10 @@ describe("a season loaded from data/lck", () => {
 
   test("each player and each team's coach has a price in won from a gameweek", async () => {
     const got = (await (await loaded()).read())!;
-    expect(got.prices).toHaveLength(60);
-    expect(got.prices).toContainEqual({ team: "T1", role: "mid", handle: "Faker", fromGameweek: 1, won: 18_500_000 });
-    expect(got.prices).toContainEqual({ team: "T1", role: "coach", handle: undefined, fromGameweek: 1, won: 7_000_000 });
+    const first = LCK_2027.prices[0]!.picks;
+    expect(got.prices).toHaveLength(first.length);
+    expect(got.prices).toContainEqual({ team: "T1", role: "mid", handle: "Faker", fromGameweek: 1, won: priceOf(first, "Faker") });
+    expect(got.prices).toContainEqual({ team: "T1", role: "coach", handle: undefined, fromGameweek: 1, won: first.find((p) => p.role === "coach" && p.team === "T1")!.won });
     expect(got.prices.filter((p) => p.role === "coach")).toHaveLength(10);
   });
 
@@ -104,7 +105,7 @@ describe("a season loaded from data/lck", () => {
     const got = (await read())!;
     expect(await rowCounts(t)).toEqual(before);
     expect(priceOf(got.prices, "Faker")).toBe(19_000_000);
-    expect(priceOf(got.prices, "Chovy")).toBe(17_500_000);
+    expect(priceOf(got.prices, "Chovy")).toBe(priceOf(LCK_2027.prices[0]!.picks, "Chovy"));
     expect(got.gameweeks[3]!.deadline).toBe(Date.UTC(2027, 0, 20, 9, 45));
     expect(got.gameweeks[2]!.deadline).toBe(Date.UTC(2027, 0, 13, 7, 45));
   });

@@ -42,7 +42,7 @@ function codeOf(ids: SimIds, oeId: string): string {
 }
 
 /** `games` scored as series with the season's table. A game the file marks partial is left out. */
-function seasonScores(games: readonly OeGame[], ids: SimIds, scoring: Settings["scoring"]): SeasonScores {
+export function seasonScores(games: readonly OeGame[], ids: SimIds, scoring: Settings["scoring"]): SeasonScores {
   const points = new Map<string, number[]>();
   const record = new Map<string, { won: number; played: number }>();
   const add = <V>(map: Map<string, V>, key: string, fallback: V, change: (held: V) => V) => map.set(key, change(map.get(key) ?? fallback));

@@ -8,7 +8,8 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
 import { modules, signedInAs } from "../test.setup";
-import { LCK_2027, type SeasonFile } from "../world/season";
+import type { SeasonFile } from "../world/season";
+import { MADE_UP_2027 } from "../world/season.fixture";
 import { lckOeId } from "../world/teams.fixture";
 import type { Pick, Squad } from "./squad";
 import { storedWeek } from "./storedWeek";
@@ -51,11 +52,11 @@ export const SQUAD: Squad = {
 /** Long enough ago that the gameweek after has loaded: past data/lck's loading minutes (spec/03). */
 const LOADED = 2 * MS_PER_HOUR;
 
-/** data/lck's 2027 season with three gameweeks a week apart, the first a day off; `splits` gives
- *  each gameweek's split. */
+/** data/lck's 2027 season on the made-up prices, with three gameweeks a week apart, the first a day
+ *  off; `splits` gives each gameweek's split. */
 export function season(splits = [1, 1, 1]): SeasonFile {
   return {
-    ...LCK_2027,
+    ...MADE_UP_2027,
     splits: [{ number: 1, name: "Split 1" }, { number: 2, name: "Split 2" }],
     gameweeks: splits.map((split, i) => ({ number: i + 1, split, deadline: at(Date.now() + MS_PER_DAY + i * 7 * MS_PER_DAY), state: "toCome" as const })),
   };

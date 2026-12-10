@@ -110,8 +110,9 @@ function passArmband(before: StoredWeek, after: Squad): Armband {
 
 /** Confirm transfers together (spec/03): each pick out sells at his current price and each pick in
  *  costs his, the bank kept at zero or more (with a stage's raise), the squad arranged by role and
- *  the armband passed. A pick bought back keeps his old price. Returns the confirm's number, the bank
- *  and the gameweek's free transfers and hit so far. */
+ *  the armband passed. Each is a transfer, a pick bought back from an earlier confirm included, bought
+ *  at his price now (Craig, 8 Dec 2026). Returns the confirm's number, the bank and the gameweek's
+ *  free transfers and hit so far. */
 export const confirmTransfers = internalMutation({
   args: { ...weekArgs, transfers: v.array(v.object({ out: pickArg, in: pickArg })) },
   handler: async (ctx, args) => confirmTransfersFor(ctx, await requireAccount(ctx, args, "transfers"), args),
@@ -137,7 +138,6 @@ export async function confirmTransfersFor(ctx: MutationCtx, account: string, arg
 
   const earlier = await transfersIn(ctx, entry._id, gameweek.number);
   const confirm = Math.max(0, ...earlier.map((row) => row.confirm)) + 1;
-  const soldEarlier = new Map(earlier.map((row) => [pickKey(pickOfPrice(row.out)), row.outBuyPrice]));
   const buyPrices = new Map(stored.buyPrices);
   for (const { out, in: pickIn } of args.transfers) {
     await ctx.db.insert("transfers", {
@@ -150,7 +150,7 @@ export async function confirmTransfersFor(ctx: MutationCtx, account: string, arg
       inPrice: requirePrice(pickIn, prices),
       outBuyPrice: stored.buyPrices.get(pickKey(out))!,
     });
-    buyPrices.set(pickKey(pickIn), soldEarlier.get(pickKey(pickIn)) ?? requirePrice(pickIn, prices));
+    buyPrices.set(pickKey(pickIn), requirePrice(pickIn, prices));
   }
   const squad = arrangeByRole(stored.squad, args.transfers);
   await writeWeek(ctx, entry._id, gameweek.number, { squad, armband: passArmband(stored, squad), buyPrices });

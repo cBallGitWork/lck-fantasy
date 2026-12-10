@@ -3,7 +3,7 @@ import {
   chovy, coach, confirmed, confirmedTransfers as transfers, doran, faker, ktCoach, player, showmaker, TRANSFER_SETTINGS as SETTINGS, zeus,
 } from "./squads.fixture";
 import {
-  freeTransfersFor, netTransfers, settleTransfers, transfersOf, transfersOpen, undoConfirm, type Confirm, type TransferGameweek,
+  freeTransfersFor, settleTransfers, transfersOf, transfersOpen, undoConfirm, type Confirm, type TransferGameweek,
 } from "./transfers";
 import { MS_PER_DAY } from "../../shared/time";
 
@@ -63,26 +63,20 @@ describe("undoing a transfer", () => {
   const kingen = player("kingen", "kt", "top");
   const siwoo = player("siwoo", "dk", "top");
 
-  test("selling a player and buying him back cancels out: no free transfer used, no hit, his old price kept", () => {
-    const sold = confirmed(chovy, faker, { outPrice: 20, inPrice: 19 });
-    const boughtBack = confirmed(faker, chovy, { outPrice: 19, inPrice: 21 });
-    expect(netTransfers([sold, boughtBack])).toEqual([]);
-    expect(settleTransfers(1, [sold, boughtBack], counted, SETTINGS)).toEqual({ hit: 0, nextFree: 2 });
-    // Sold, then bought back after another move: the chain keeps his first sale price.
-    const onward = confirmed(faker, showmaker, { outPrice: 19, inPrice: 15 });
-    expect(netTransfers([sold, onward])).toEqual([confirmed(chovy, showmaker, { outPrice: 20, inPrice: 15 })]);
+  // TR-083: with 1 free, Zeus → Kiin then Kiin → Doran in a later confirm is 2 transfers, the second −6.
+  test("selling in a later confirm a player bought earlier the same week is a new transfer", () => {
+    const kiin = player("kiin", "kt", "top");
+    expect(settleTransfers(1, transfersOf([{ transfers: [confirmed(zeus, kiin)] }, { transfers: [confirmed(kiin, doran)] }]), counted, SETTINGS))
+      .toEqual({ hit: 6, nextFree: 1 });
   });
 
-  test("sell A, buy B, sell B, buy A nets to nothing", () => {
-    const aToB = confirmed(chovy, faker);
-    const bToA = confirmed(faker, chovy);
-    expect(netTransfers([aToB, bToA])).toEqual([]);
-    expect(settleTransfers(0, [aToB, bToA], counted, SETTINGS).hit).toBe(0);
-  });
-
-  test("a bought player swapped back in another slot still nets: A → B, C → A is the one C → B", () => {
-    const net = netTransfers([confirmed(chovy, faker), confirmed(showmaker, chovy)]);
-    expect(net).toEqual([confirmed(showmaker, faker)]);
+  // TR-080: buying back in a later confirm a player sold earlier is a new transfer too.
+  test("buying back in a later confirm a player sold earlier the same week is a new transfer", () => {
+    const sold: Confirm = { transfers: [confirmed(chovy, faker)] };
+    const boughtBack: Confirm = { transfers: [confirmed(faker, chovy)] };
+    expect(settleTransfers(1, transfersOf([sold, boughtBack]), counted, SETTINGS)).toEqual({ hit: 6, nextFree: 1 });
+    // Another pick bought into the sold one's place counts as well: two transfers.
+    expect(settleTransfers(2, transfersOf([sold, { transfers: [confirmed(showmaker, chovy)] }]), counted, SETTINGS)).toEqual({ hit: 0, nextFree: 1 });
   });
 
   // Two confirms: Chovy → Faker, then Siwoo → Kingen and Doran → Zeus, one free transfer: −12.

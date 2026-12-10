@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Deadline, PageFrame, PageHead, SideSponsor, useAnnounce, ViewToggle } from "../../parts";
+import { Deadline, LeaveGuard, PageFrame, PageHead, SideSponsor, useAnnounce, ViewToggle } from "../../parts";
 import { PATHS } from "../../paths";
 import { RIFT_VIEW, type SquadSlot } from "../../rift";
 import type { CardFacts } from "./card";
@@ -220,6 +220,8 @@ export function TransfersPage(props: TransfersPageProps) {
           />
         </div>
       </div>
+      {/* A sale or a buy not yet confirmed asks before the page is left (spec/12). */}
+      <LeaveGuard unsaved={all.length > 0} />
       {card && <TransferCard player={card} facts={props.cards[card.id]} mine={slotHolding(squad, plan, card.id) !== undefined} onKey={() => cardKey(card)} />}
       {reviewing && (
         <ConfirmSheet

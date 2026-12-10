@@ -1,9 +1,12 @@
 // @vitest-environment node
+import { isRedirect } from "@tanstack/react-router";
+import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { pageTitle, PATHS, pathTo, PRODUCT, SCREEN_NAME, type Go, type ScreenKey } from "../paths";
+import { canonicalPath, pageTitle, PATHS, pathTo, PRODUCT, SCREEN_NAME, type Go, type ScreenKey } from "../paths";
 import { RIOT_NOTICE } from "../parts";
 import { WORDS as NOT_FOUND_WORDS } from "../screens/not-found/words";
 import { htmlAt, plain } from "../testing/render";
+import { toOneAddress } from "./router";
 
 // Each route, with its params, and the screen folder it renders. A screen's own content is
 // tested in its folder, so building a screen never touches this file.
@@ -87,4 +90,56 @@ test.each(["/series/%E0%A4%A", "/player/%", "/leagues/join/%ZZ", "/leagues/join/
 
 test("a real page whose address is escaped (`/series/w3%20sat`) is still that page, by its title", async () => {
   expect(await htmlAt(pathTo({ to: PATHS.series, params: { seriesId: "w3 sat" } }))).toContain(`<title>${SCREEN_NAME.series} · ${PRODUCT}</title>`);
+});
+
+/** Where opening an address goes: the redirect's address, or undefined where it stays. */
+function goesTo(pathname: string, searchStr = "", hash = "") {
+  try {
+    toOneAddress({ location: { pathname, searchStr, hash } });
+    return undefined;
+  } catch (thrown) {
+    if (!isRedirect(thrown)) throw thrown;
+    expect(thrown.options.replace).toBe(true);
+    return thrown.options.href;
+  }
+}
+
+// spec/12, The pages (Craig, 9 Dec 2026): one address per page (SC-814, UI-042, UI-804).
+test.each([
+  ["/Points/02/", "/points/2"],
+  ["/perfect-game/003", "/perfect-game/3"],
+  ["/STATS", "/stats"],
+  ["/stats/", "/stats"],
+  ["//pick-team", "/pick-team"],
+  ["/Pick-Team/", "/pick-team"],
+  ["/LCK", PATHS.hub],
+  ["/Leagues/Join/GANK-4TQ1", "/leagues/join/GANK-4TQ1"],
+  ["/Manager/AbC123", "/manager/AbC123"],
+])("a typed address, %s, goes to the page's one, %s", (typed, one) => {
+  expect(canonicalPath(typed)).toBe(one);
+});
+
+test("a page's own address and one that is no page's stay as they are", () => {
+  for (const key of Object.keys(ROUTES) as ScreenKey[]) {
+    const path = pathTo(ROUTES[key][0]);
+    expect(canonicalPath(path)).toBe(path);
+  }
+  expect(canonicalPath("/nope/")).toBe("/nope/");
+  expect(canonicalPath("/points/two")).toBe("/points/two");
+});
+
+test("opening a typed address goes to the page's one in its place, its query and hash kept; the page's own stays", () => {
+  expect(goesTo("/Points/02")).toBe("/points/2");
+  expect(goesTo("/Help", "", "prices")).toBe("/help#prices");
+  expect(goesTo("/Pick-Team", "?swap=faker")).toBe("/pick-team?swap=faker");
+  expect(goesTo("/points/2")).toBeUndefined();
+  expect(goesTo("/nope")).toBeUndefined();
+});
+
+// spec/12, The pages (Craig, 9 Dec 2026): no other site shows Flol in a frame.
+test("the host refuses framing on every address", () => {
+  const vercel = JSON.parse(readFileSync("vercel.json", "utf8")) as { headers: { source: string; headers: { key: string; value: string }[] }[] };
+  const all = vercel.headers.find((h) => h.source === "/(.*)")?.headers ?? [];
+  expect(all).toContainEqual({ key: "X-Frame-Options", value: "DENY" });
+  expect(all).toContainEqual({ key: "Content-Security-Policy", value: "frame-ancestors 'none'" });
 });

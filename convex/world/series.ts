@@ -61,6 +61,15 @@ export function groupSeries<G extends SeriesGame>(games: readonly G[]): { series
   return { series, unplaced };
 }
 
+/** A forfeit: the LCK awards `winner` the series, `winnerGames` to 0, with no game played (a 2-0 to
+ *  DNS when BFX can't field five), so it ends when it was to start. Entered by an admin, as neither
+ *  feed has a game for it (#661). */
+export function forfeitSeries(winner: string, loser: string, winnerGames: number, at: number): Series<never> {
+  if (winner === loser) throw new Error(`A forfeit needs two teams, not ${winner} twice.`);
+  if (!Number.isInteger(winnerGames) || winnerGames < 1) throw new Error(`A forfeit awards the winner at least one game, not ${winnerGames}.`);
+  return { teamIds: [winner, loser], games: [], score: [winnerGames, 0], endedAt: at };
+}
+
 export type SeriesState = "provisional" | "final";
 
 /** A series turns final `finalAfterMs` after it ends (3 hours, data), once its settled stats are in;

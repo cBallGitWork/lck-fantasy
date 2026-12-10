@@ -47,13 +47,17 @@ const keptSquad = () =>
 const forgetKept = () => withStorage(forgetGuestSquad, undefined);
 
 /** The kept squad against today's list (spec/09): a player who has left comes back as an empty place;
- *  an impossible squad is said, then forgotten, and the pick starts fresh. */
-function keptAgainst(squad: Squad, players: readonly GuestPlayer[], settings: SquadSettings): Squad {
-  const today = keptToday(squad, players, settings);
-  if (today !== null) return today;
-  console.error("The kept guest squad can't be a squad today; starting empty.");
-  forgetKept();
-  return EMPTY_SQUAD;
+ *  an impossible squad starts the pick fresh, and is said, then forgotten, once, after the render.
+ *  Until the season's rules load (`settings` undefined) the squad is left as kept, judged by nothing. */
+export function useKeptToday(squad: Squad, players: readonly GuestPlayer[], settings: SquadSettings | undefined): Squad {
+  const today = useMemo(() => (settings === undefined ? squad : keptToday(squad, players, settings)), [squad, players, settings]);
+  const impossible = today === null;
+  useEffect(() => {
+    if (!impossible) return;
+    console.error("The kept guest squad can't be a squad today; starting empty.");
+    forgetKept();
+  }, [impossible]);
+  return today ?? EMPTY_SQUAD;
 }
 
 /** What both front doors share: the visitor's country, the kept squad, kept again on each change. */
@@ -100,6 +104,7 @@ function ServerFrontDoor() {
   }, [hasTeam, toPickTeam]);
 
   const players = useMemo(() => read?.picks.map(guestPlayerOf) ?? [], [read]);
+  const initialSquad = useKeptToday(guest.initialSquad, players, read?.rules.squad);
   if (read === undefined || hasTeam === true) return <Shut loading />;
   if (read === null) return <Shut loading={false} />;
 
@@ -114,7 +119,7 @@ function ServerFrontDoor() {
   return (
     <FrontDoor
       {...guest}
-      initialSquad={keptAgainst(guest.initialSquad, players, read.rules.squad)}
+      initialSquad={initialSquad}
       players={players}
       rules={read.rules}
       next={{}}
@@ -158,5 +163,6 @@ export function FrontDoorScreen() {
 
 function MadeUpFrontDoor() {
   const guest = useGuest();
-  return <FrontDoor {...MADE_UP} {...guest} initialSquad={keptAgainst(guest.initialSquad, PLAYERS, RULES.squad)} />;
+  const initialSquad = useKeptToday(guest.initialSquad, PLAYERS, RULES.squad);
+  return <FrontDoor {...MADE_UP} {...guest} initialSquad={initialSquad} />;
 }

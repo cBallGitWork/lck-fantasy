@@ -112,6 +112,8 @@ Overall shows each manager's place as a LoL ranked tier, Iron to Challenger (Cra
     `Overall · Emerald I` (Craig, 27 Nov 2026, over 18 Nov's profile only).
   - The Leagues page's Overall table: a Tier column, the small crest and the short name, such as
     `Emerald I` (Craig, 18 Nov 2026).
+    A Challenger's cell reads `Challenger` alone; the rank is in the Rank column (Craig,
+    9 Dec 2026).
   - Help: a Ranks section with the cut-off table ([spec/09](09-onboarding.md)).
 - At the season's end each manager's final tier and rank are kept, and the profile's History tab
   lists them per season in a Past seasons table under the weeks, as FPL's: Season, Tier, Rank.
@@ -161,6 +163,8 @@ As FPL's (Craig, 13 Nov 2026):
     managers, 10 play Double Captain on Chovy and Faker and 30 others captain Chovy: Chovy 40%,
     Faker 10%.
   - Captains tied on share: the most expensive shows, then the first by name.
+  - Buffs tied on share: the first by name (Craig, 9 Dec 2026). Example: Bench Boost before
+    Coach Diff.
   - A tier nobody holds keeps its row, with a dash for its Captain and its buff.
 - A chase tag on the manager's own row shows the points to the rank above (16 pts to 1st), their
   lead over 2nd when 1st (+16 clear), and nothing when level (Craig, 14 Nov 2026). Overall's table
@@ -176,4 +180,5 @@ As FPL's (Craig, 13 Nov 2026):
   manager's 14th.
 - A row's › opens that manager's Points for the latest gameweek, as FPL (Craig, 17 Nov 2026).
 - Under a league's name, the competition and season, with the split on a split tab: `LCK 2027`,
-  `LCK 2027 · Split 1` (Craig, 17 Nov 2026).
+  `LCK 2027 · Split 1` (Craig, 17 Nov 2026). A private league adds the week it counts from:
+  `LCK 2027 · from Week 3` (Craig, 9 Dec 2026).

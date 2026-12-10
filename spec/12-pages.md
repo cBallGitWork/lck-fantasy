@@ -26,7 +26,7 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     - Stars: your starters, by points × (1 − effective ownership), the Captain's after ×1.5.
       Under Bench Boost the bench counts too (Craig, 9 Dec 2026).
       Example: your Kiin, 15 points at 8%, ranks above your Chovy, 18 at 45%.
-    - Flop: your lowest starter who played.
+    - Flop: your lowest starter who played. Until one has, there is no Flop row (Craig, 9 Dec 2026).
     - Killers: the players you don't own, by points × effective ownership. Example: Chovy, 15
       points at 41%, ranks above a 20-point player at 5%.
     - The sum only picks each three: no cost or gain number is shown, and the three are listed by

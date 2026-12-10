@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { entryWeek } from "../leagues/leagues.fixture";
 import type { LeagueMember } from "../leagues/tables";
 import type { Receiver } from "./fit";
 import { following, LINE_SETTINGS, NO_FOLLOWS } from "./following.fixture";
@@ -70,10 +71,8 @@ describe("cheers (spec/14, Cheers and jeers)", () => {
   test("a private league's top manager of the gameweek gets a sponsor cheer, on their profile and in the league", () => {
     const member = (entryId: string, lastWeek: number, points: number, transfers: number): LeagueMember => ({
       entryId,
-      gameweeks: [
-        { gameweek: GAMEWEEK - 1, points: lastWeek, transfers: 0 },
-        { gameweek: GAMEWEEK, points, transfers },
-      ],
+      gameweeks: [entryWeek(GAMEWEEK - 1, lastWeek), entryWeek(GAMEWEEK, points, { transfers })],
+      madeAt: 0,
     });
     // Sora leads the season, but Minji tops the gameweek; Jun ties her points with more transfers.
     const office = { id: "l1", name: "Office", members: [member("sora", 90, 40, 0), member("minji", 10, 58, 0), member("jun", 10, 58, 2)] };
@@ -95,7 +94,7 @@ describe("cheers (spec/14, Cheers and jeers)", () => {
 
   // spec/14-following.md:58: "each private league's top manager of the gameweek gets one".
   test("two private leagues with one name each show only their own sponsor cheer (AC-118)", () => {
-    const pub = (id: string, entryId: string) => ({ id, name: "Pub League", members: [{ entryId, gameweeks: [{ gameweek: GAMEWEEK, points: 58, transfers: 0 }] }] });
+    const pub = (id: string, entryId: string) => ({ id, name: "Pub League", members: [{ entryId, gameweeks: [entryWeek(GAMEWEEK, 58)], madeAt: 0 }] });
     const cheers = sponsorCheers([pub("l1", "minji"), pub("l2", "jun")], GAMEWEEK, lines, () => minji, LINE_SETTINGS, () => 0);
     expect(leagueCheers(cheers, "l1", GAMEWEEK).map((cheer) => cheer.to)).toEqual(["minji"]);
     expect(leagueCheers(cheers, "l2", GAMEWEEK).map((cheer) => cheer.to)).toEqual(["jun"]);

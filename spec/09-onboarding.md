@@ -16,6 +16,9 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
 - An Auto-fill button fills the empty slots with a valid squad under budget, as UCL Fantasy and
   FPL have. It picks at random, different each press, but spends close to the budget, so it
   suggests a half-decent team (Craig, 17 Nov 2026).
+- The pick-a-team page lists the real players, prices and teams, and Save team saves for real.
+  Until the server keeps a player's season points and Owned %, both show `–` and the list sorts
+  by price (Craig, 10 Dec 2026).
 - A guest's squad is kept in that browser if they leave before signing up. Example: close the
   tab, come back tomorrow, and the squad is still there. It is not entered or scored until
   sign-up.
@@ -52,6 +55,10 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
 
 - A returning manager uses the Log in link on the pick-a-team page, with the same Google or
   Discord account.
+- Log in opens the sign-up sheet's first step, titled Log in: the Google and Discord keys and the
+  privacy line, with no step count and no kept-squad line. Back from Google or Discord, an
+  account with a team lands on Pick Team; one with no team stays on the pick-a-team page with its
+  squad kept (Craig, 10 Dec 2026).
 - A guest with a saved squad who logs in to an account that already has a team gets the
   account's team; the guest squad is dropped, with no question (Craig, 17 Nov 2026).
 - A manager stays signed in on that device until they sign out, as in FPL. Sign out is in

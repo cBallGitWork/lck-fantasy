@@ -23,6 +23,10 @@ export const zoneDate = (instant: number, zone: string) => {
   return wall - (((wall % MS_PER_DAY) + MS_PER_DAY) % MS_PER_DAY);
 };
 
+/** `instant`'s year in `zone`: 00:30 KST on 1 January is the new year, though UTC is still on the old
+ *  (spec/10, Craig, 9 Dec 2026). */
+export const zoneYear = (instant: number, zone: string) => new Date(zoneDate(instant, zone)).getUTCFullYear();
+
 /** How far `zone`'s wall clock runs ahead of UTC at `instant`, in ms. */
 const offset = (instant: number, zone: string) => wallClock(instant, zone) - Math.floor(instant / MS_PER_SECOND) * MS_PER_SECOND;
 

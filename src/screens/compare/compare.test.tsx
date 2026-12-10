@@ -2,11 +2,11 @@
 import { describe, expect, test } from "vitest";
 import { isRedirect } from "@tanstack/react-router";
 import { expectInOrder, html, htmlAt, noop, plain, text } from "../../testing/render";
-import { BARE_COMPARE, compareGo, PATHS, pathTo } from "../../paths";
+import { BARE_COMPARE, COMPARE_WITH_SEARCH, compareGo, PATHS, pathTo } from "../../paths";
 import { sum } from "../../parts";
 import { better, searchGroups } from "./rules";
 import { CHOVY, COMPARE_PLAYERS, FAKER, KKOMA, RYU, SEARCH_ROWS } from "./fixtures";
-import { ComparePage, toStatsWithNoPlayer } from ".";
+import { ComparePage, secondFromSearch, toStatsWithNoPlayer } from ".";
 
 /** The text of each bold (better) cell, in order. */
 const bold = (out: string) => [...out.matchAll(/compare__better">([^<]*)/g)].map((m) => m[1]);
@@ -128,6 +128,16 @@ describe("the route", () => {
   test("a player Compare has no lines for is no player: Stats too", async () => {
     expect(sentTo("nobody")).toBe(PATHS.stats);
     expect(await htmlAt(pathTo(compareGo("nobody")))).not.toContain('data-screen="compare"');
+  });
+
+  test("the second player lives in the address, so a reload keeps the pair (spec/12-pages.md:234-236; UI-240)", async () => {
+    const at = (withId: string) => `${pathTo(compareGo(FAKER.id))}?${COMPARE_WITH_SEARCH}=${withId}`;
+    expectInOrder(plain(await htmlAt(at(CHOVY.id))), ["Faker", "v", "Chovy"]);
+    expect(secondFromSearch(FAKER, { [COMPARE_WITH_SEARCH]: CHOVY.id })).toBe(CHOVY);
+    // Never himself, a coach only against a coach: such an address opens as a bare one.
+    expect(secondFromSearch(FAKER, { [COMPARE_WITH_SEARCH]: FAKER.id })).toBeUndefined();
+    expect(secondFromSearch(FAKER, { [COMPARE_WITH_SEARCH]: KKOMA.id })).toBeUndefined();
+    expectInOrder(plain(await htmlAt(at(KKOMA.id))), ["Faker", "v", "Chovy"]);
   });
 
   test("opens on the player whose card it came from, from both cards", async () => {

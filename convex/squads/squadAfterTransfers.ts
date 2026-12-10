@@ -12,8 +12,8 @@ export type TransferProblem =
   | { rule: "notInSquad"; pickId: string }
   | { rule: "coachForCoach"; outId: string; inId: string };
 
-/** Every rule a set of transfers breaks; empty when the squad after them is valid. The transfers
- *  are the gameweek's netted ones (`netTransfers`), so each pick out is in the squad now. */
+/** Every rule a set of transfers breaks; empty when the squad after them is valid. Each pick out
+ *  must be in the squad now. */
 export function transferProblems(squad: Squad, transfers: readonly Transfer[], settings: SquadSettings): TransferProblem[] {
   const problems: TransferProblem[] = [];
   const unsold = pickKeysOf(squad);

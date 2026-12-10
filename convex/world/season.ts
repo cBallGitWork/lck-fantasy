@@ -127,8 +127,10 @@ async function upsertSeason(ctx: MutationCtx, competition: Id<"competitions">, d
   return { season: existing._id, before: { settings: existing.settings, stages: existing.stages } };
 }
 
-/** Each gameweek stored with the file's settings, but one whose deadline has passed keeps those it ran
- *  under: a setting changes only before a gameweek's deadline (spec/10, Stages and their settings). */
+/** Each gameweek stored with the file's settings and deadline, but one whose deadline has passed keeps
+ *  those it ran under and its deadline: a setting changes only before a gameweek's deadline, and a
+ *  deadline moves with its week's first series only until it passes (spec/10, Stages and their
+ *  settings; Gameweeks, Craig, 8 Dec 2026). */
 async function upsertGameweeks(ctx: MutationCtx, season: Id<"seasons">, data: SeasonFile, before: RanUnder | null) {
   const stages = data.stages ?? [];
   const fresh: RanUnder = { settings: data.settings, stages: data.stages };
@@ -146,7 +148,11 @@ async function upsertGameweeks(ctx: MutationCtx, season: Id<"seasons">, data: Se
     // Read only on a reload: a sim's season is first loaded before its clock starts.
     at ??= await now(ctx);
     const closed = existing.deadline <= at;
-    await ctx.db.patch(existing._id, { ...fields, state: laterState(existing.state, state), ranUnder: closed ? (existing.ranUnder ?? before ?? fresh) : fresh });
+    await ctx.db.patch(existing._id, {
+      ...fields,
+      state: laterState(existing.state, state),
+      ...(closed ? { deadline: existing.deadline, ranUnder: existing.ranUnder ?? before ?? fresh } : { ranUnder: fresh }),
+    });
   }
 }
 

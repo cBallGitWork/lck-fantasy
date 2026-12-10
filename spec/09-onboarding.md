@@ -22,6 +22,9 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
 - A guest's squad is kept in that browser if they leave before signing up. Example: close the
   tab, come back tomorrow, and the squad is still there. It is not entered or scored until
   sign-up.
+- A kept squad that is impossible, such as 12 starters or a made-up player, is dropped and the
+  pick starts fresh. A kept player who has left the roster comes back as an empty slot, the rest
+  kept (Craig, 8 Dec 2026).
 
 ## Signing up
 
@@ -32,9 +35,13 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
 - Sign-up then asks three things: team name, favourite team and country.
   The favourite team and country place the manager in their supporter and country leagues
   ([spec/08](08-leagues.md)).
-- Country is filled in from where the visitor is; the favourite team has no default. Both can
+- Country is picked from a fixed list, so one country is one league (Craig, 8 Dec 2026).
+- Country is filled in from where the visitor is; the favourite team is the one picked at the front
+  door, changeable (Craig, 9 Dec 2026). Both can
   change until the manager's first gameweek starts, then are fixed (Craig, 15 Nov 2026). The
   sheet says when: "Both lock when your first gameweek starts: Wed 7:45am."
+- Where the visitor is comes from the browser's time zone, not its language (Craig, 9 Dec 2026).
+  Example: a Korean speaker in London gets United Kingdom.
 - One tick: "I'm 16 or over and accept the Terms and Privacy", unticked. Save team stays off
   until it is ticked, a team picked and a team name typed (spaces alone count as empty; Craig,
   17 Nov 2026), and the account is made on Save team, not at the Google
@@ -45,9 +52,12 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
   it was picked and it no longer fits, Save team stays off and the bar says by how much, such
   as ₩0.3m over, until a swap (Craig, 17 Nov 2026).
 - After Save team the new manager lands on Pick Team, their saved team, as FPL. Their Captain
-  starts as the highest-priced starter, changeable there (Craig, 17 Nov 2026).
+  starts as the highest-priced starter, changeable there (Craig, 17 Nov 2026). A tie on price goes
+  to the first in the lineup, top to flex (Craig, 9 Dec 2026).
 - Team names are as in FPL: free text, need not be unique, with a length cap, and offensive names
   can be removed. Example: two managers can both be called Faker's Chair.
+- In team and league names a line break becomes a space and invisible characters are removed, so
+  a name that looks blank is empty (Craig, 9 Dec 2026).
 - An admin removes an offensive name by resetting it to a plain stand-in, such as `Team 48213`,
   as FPL. The manager can rename it in Settings (Craig, 30 Nov 2026).
 
@@ -59,6 +69,10 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
   privacy line, with no step count and no kept-squad line. Back from Google or Discord, an
   account with a team lands on Pick Team; one with no team stays on the pick-a-team page with its
   squad kept (Craig, 10 Dec 2026).
+- A Discord account with no verified email can't sign up: the step says to verify the email on
+  Discord or use Google (Craig, 8 Dec 2026).
+- One email is one account, whichever way in: signed up with Google, a Discord login with the same
+  email opens the same team (Craig, 8 Dec 2026).
 - A guest with a saved squad who logs in to an account that already has a team gets the
   account's team; the guest squad is dropped, with no question (Craig, 17 Nov 2026).
 - A manager stays signed in on that device until they sign out, as in FPL. Sign out is in
@@ -72,6 +86,9 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
 - As in FPL: a manager who joins mid-season starts on 0 points, scores from their first deadline,
   and can change their squad freely until then. Example: join in gameweek 5 and the squad first
   scores in gameweek 6 if gameweek 5's deadline has passed.
+- After that first deadline they have 1 free transfer for the next gameweek, as FPL gives a late
+  team, then gain 1 a week up to the cap (Craig, 8 Dec 2026). Example: join in week 5, and week 6
+  has 1 free.
 
 ## Later
 

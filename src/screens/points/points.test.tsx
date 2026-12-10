@@ -2,13 +2,14 @@
 import { expect, test } from "vitest";
 import { VIEW_KEYS } from "../../parts";
 import { PATHS } from "../../paths";
-import { expectInOrder, html, htmlAt, text } from "../../testing/render";
+import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { MY_WEEK3 } from "../../fixtures/week3";
 import { LATEST_WEEK, POINTS_FIXTURE, POINTS_WEEKS } from "./fixtures";
 import { weekOf } from "./index";
 import type { PointsSeries } from "./types";
 import { PointsPage } from "./PointsPage";
+import { WORDS } from "./words";
 
 // The picture's moment (approved/points/1440.png, points.html): Saturday, T1 v DK live, the page as it opens on the Captain's week.
 const PICTURE = <PointsPage data={POINTS_FIXTURE} />;
@@ -127,9 +128,9 @@ test("each series on the card opens its Series page: day, the opponent's crest, 
   expectInOrder(text(PICTURE), ["Wedv HLE ›W 2–1", "Satv DK ›Live 1–0"]);
 });
 
-test("the links go where the README says: Highest (the week's top manager, Craig 30 Nov 2026), Watch, Full stats, All leagues", () => {
+test("the links go where the README says: Highest (the week's top manager's team for the week, Craig 8 Dec 2026), Watch, Full stats, All leagues", () => {
   const out = html(PICTURE);
-  expect(out).toContain('href="/manager/marco-ruiz"');
+  expect(out).toContain('href="/manager/marco-ruiz?week=%223%22"');
   expect(out).toContain('href="/live"');
   expect(out).toContain('href="/player/faker?from=points"');
   expect(out).toContain('href="/leagues"');
@@ -207,6 +208,13 @@ test("a path names its week: /points the latest, /points/2 Week 2, anything else
   expect(weekOf(undefined)).toBe(3);
   expect(weekOf("2")).toBe(2);
   for (const bad of ["0", "4", "02x", "two", ""]) expect(weekOf(bad)).toBeUndefined();
+});
+
+// spec/12, Points (Craig, 9 Dec 2026): a week that doesn't exist says so, with a link to the latest.
+test("an address for a week that doesn't exist says so, with Week 3 › to the latest", async () => {
+  const out = await htmlAt("/points/9");
+  expect(plain(out)).toContain(WORDS.noWeek);
+  expect(out).toMatch(new RegExp(`<a [^>]*href="${PATHS.points}"[^>]*>Week 3 ›</a>`));
 });
 
 test("a final week says Final once, as Total's tag (Craig, 16 Nov 2026): no Not final, no Live, no live game", () => {

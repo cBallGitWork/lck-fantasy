@@ -15,13 +15,16 @@ has no following, so most of this is Flol's own. Open questions are in
 - A manager can unfollow, and can remove or block a follower.
 - Block asks first: "Block Minji? They can't follow you again." Remove is one tap (Craig, 17 Nov
   2026).
+- A block is one way: it stops the blocked manager following, not the one who blocked. It can be
+  undone later (Craig, 9 Dec 2026).
 - An empty part says so in one short line: `No requests`, `No cheers or jeers this week`, `You
   follow no one` (Craig, 17 Nov 2026).
 - Profiles stay public, as in FPL ([spec/12](12-pages.md)); the feed is what needs the yes.
 - A follow request is sent from the manager's profile, which opens from any league table. There
   is no search (Craig, 14 Nov 2026).
 - Tapping Requested cancels the request, back to Follow, with no confirm (Craig, 17 Nov 2026).
-- A manager can follow up to a cap, held as data per competition (drawn as 50).
+- A manager can follow up to a cap, held as data per competition (drawn as 50). Requests still
+  waiting count towards it (Craig, 9 Dec 2026).
 
 ## The feed
 
@@ -32,7 +35,8 @@ For each manager followed:
 - a big Captain: a Captain scoring 20 or more in a series after the ×1.5, about 1 series in 10 on
   2026's data. The 20 is data;
 - at each deadline, their transfers and buff, then how each swap is doing as series finish.
-  Example: Chovy → Faker, +6 so far.
+  Example: Chovy → Faker, +6 so far. A deadline with no transfers and no buff has no row (Craig, 9
+  Dec 2026).
 
 ## Cheers and jeers
 
@@ -61,6 +65,9 @@ truck hire as a sponsor").
   from a made-up sponsor ([spec/13](13-korean-touches.md)), shown on their profile and in the
   league. Its panel credits only the sponsor, as its sender: no truck-hire line (Craig, 17 Nov
   2026).
+- A tie on the week's points goes through the table's tie-break, so one manager gets it
+  ([spec/08](08-leagues.md#tables)). None is sent before the league's first counted gameweek
+  (Craig, 9 Dec 2026).
 
 ## Lines
 

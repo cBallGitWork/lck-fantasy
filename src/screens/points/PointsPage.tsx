@@ -1,15 +1,17 @@
 import { useState } from "react";
-import { cx, FinalTag, LinkGo, LiveTag, PageFrame, PageHead, Panel, SeriesPanel, SideSponsor, ViewToggle, WeekStep } from "../../parts";
-import { PATHS, profileGo } from "../../paths";
+import { cx, FinalTag, LinkGo, LiveTag, NONE, PageFrame, PageHead, Panel, SeriesPanel, SideSponsor, ViewToggle, WeekStep } from "../../parts";
+import { managerWeekGo, PATHS } from "../../paths";
 import { BenchBar, BenchTile, RIFT_VIEW } from "../../rift";
 import "./points.css";
 import { PointsCard } from "./PointsCard";
 import { Leagues, YourWeek } from "./PointsSide";
 import { PointsCards, PointsRift, TileTotal } from "./PointsTeam";
+import { startersProgress } from "./progress";
 import { POINTS_VIEWS, type PointsData, type PointsView } from "./types";
-import { liveGame, WORDS } from "./words";
+import { liveGame, progressLine, WORDS } from "./words";
 
-/** The Total panel beside the Rift (approved/points/, What binds 3): the week's points, `Not final` until the week is, Average, Highest ›, the live game with Watch ›. */
+/** The Total panel beside the Rift (approved/points/, What binds 3): the week's points, `Not final` until the week is, and until then
+ *  `4 played · 1 live · 1 to play` under it; Average, a dash before anyone scores; Highest ›, that manager's team for the week; the live game with Watch ›. */
 function Total({ data }: { data: PointsData }) {
   return (
     <Panel title={WORDS.total} band className="points__total">
@@ -17,15 +19,16 @@ function Total({ data }: { data: PointsData }) {
         <b className="num">{data.total}</b>
         <FinalTag final={data.final} />
       </p>
+      {!data.final && <p className="points__progress quiet">{progressLine(startersProgress(data.starters))}</p>}
       <dl className="points__figs">
         <div>
           <dt>{WORDS.average}</dt>
-          <dd className="num">{data.average}</dd>
+          <dd className="num">{data.average ?? NONE}</dd>
         </div>
         <div>
           <dt>{WORDS.highest}</dt>
           <dd>
-            <LinkGo go={profileGo(data.highestBy)}>
+            <LinkGo go={managerWeekGo(data.highestBy, data.weekNumber)}>
               <span className="num">{data.highest}</span>
             </LinkGo>
           </dd>

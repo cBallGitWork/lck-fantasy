@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { cx } from "../../parts";
 import "./LineMark.css";
 
-/** Each mark Series draws (approved/series/, Marks): a K/D/A figure's, a scoring line's, and Player of the Game's crown. */
-export type MarkKind = "kills" | "deaths" | "assists" | "blood" | "solo" | "steal" | "multi" | "gold" | "deathless" | "pog" | "tower" | "drake" | "baron" | "elder" | "quick";
+/** Each mark Series draws (approved/series/, Marks): a K/D/A figure's, and a scoring line's. */
+export type MarkKind = "kills" | "deaths" | "assists" | "blood" | "solo" | "steal" | "multi" | "gold" | "deathless" | "tower" | "drake" | "baron" | "elder" | "quick";
 
 const SKULL = "M8 1.5a5.5 5.5 0 0 0-5.5 5.5c0 1.7.8 3 2 3.9V13h7v-2.1c1.2-.9 2-2.2 2-3.9A5.5 5.5 0 0 0 8 1.5zM5.7 6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM10.3 6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z";
 const DRAKE = "M1.5 12.5 3.5 7 2.5 1.5 7 5l4.5-1 3.5 4-3.5 1.5 2 3-5.5-1L6 14.5 5 11.5zM9.8 6.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z";
@@ -40,7 +40,6 @@ const DRAWN: Record<MarkKind, ReactNode> = {
       <path className="series__mark-stroke" d="M2 14.5 14 1.5" strokeWidth="1.8" />
     </>
   ),
-  pog: <path d="M2.5 13h11l1.5-8.5-4 3.5L8 2.5 5 8 1 4.5z" />,
   tower: <path d="M4 1.5h2v2h1.5v-2h1v2H10v-2h2V6l-1.5 1.5V13H13v1.5H3V13h2.5V7.5L4 6z" />,
   drake: <path fillRule="evenodd" d={DRAKE} />,
   baron: (

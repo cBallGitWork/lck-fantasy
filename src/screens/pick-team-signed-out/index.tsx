@@ -7,7 +7,7 @@ import { browserStorage, browserZone, Empty, Loading, momentIn, PageFrame, PageH
 import { PATHS } from "../../paths";
 import { COUNTRIES, countryOfZone } from "../../../shared/countries";
 import { TERMS_VERSION } from "../../../shared/legal";
-import { REGION, SEASON_DATA } from "../../../shared/region";
+import { REGION, REGION_SEASON } from "../../../shared/region";
 import { COMPETITION_ID, NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtures";
 import { FrontDoor, type FrontDoorProps, type SavedTeam } from "./FrontDoor";
 import { forgetGuestSquad, keepGuestSquad, readGuestSquad } from "./guestSquad";
@@ -16,9 +16,6 @@ import { EMPTY_SQUAD, guestPlayerOf, keptToday, type GuestPlayer } from "./pick"
 import { savedOrRefused, type SaveOutcome } from "./save";
 import { teamOption } from "./SignUp";
 import { SAVE_NOT_LIVE, WORDS } from "./words";
-
-/** The season the front door signs up to: the region's, from its data. */
-const SEASON = { competition: REGION.name, year: SEASON_DATA.year };
 
 /** Runs `run` on the browser's storage; where it is blocked (a private window), says so and goes on. */
 function withStorage<T>(run: (storage: Storage) => T, otherwise: T): T {
@@ -91,10 +88,10 @@ function Shut({ loading }: { loading: boolean }) {
 function ServerFrontDoor() {
   const guest = useGuest();
   const navigate = useNavigate();
-  const read = useQuery(api.signIn.frontDoor.frontDoor, SEASON);
+  const read = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
   // Once Save team is pressed, the account's new team is the cheer's to announce, not hasTeam's.
   const [saving, setSaving] = useState(false);
-  const hasTeam = useQuery(api.signIn.store.hasTeam, guest.signIn.signedIn && !saving ? SEASON : "skip");
+  const hasTeam = useQuery(api.signIn.store.hasTeam, guest.signIn.signedIn && !saving ? REGION_SEASON : "skip");
   const saveNewTeam = useMutation(api.signIn.store.saveNewTeam);
   const toPickTeam = useCallback(() => void navigate({ to: PATHS.pickTeam }), [navigate]);
   useEffect(() => {
@@ -111,7 +108,7 @@ function ServerFrontDoor() {
   const onSave = async ({ squad, answers }: SavedTeam): Promise<SaveOutcome> => {
     setSaving(true);
     const { teamName, favouriteTeam, country } = answers;
-    const outcome = await savedOrRefused(() => saveNewTeam({ ...SEASON, squad, teamName, favouriteTeam, country, agreedVersion: TERMS_VERSION }), browserZone());
+    const outcome = await savedOrRefused(() => saveNewTeam({ ...REGION_SEASON, squad, teamName, favouriteTeam, country, agreedVersion: TERMS_VERSION }), browserZone());
     if ("saved" in outcome) forgetKept();
     else setSaving(false);
     return outcome;

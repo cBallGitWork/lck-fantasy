@@ -14,6 +14,8 @@ export type Read<T> = T | undefined | Error;
 
 export type Alert = ListedAlert;
 export type Press = "nextDay" | "playToEnd";
+/** A press, from the sim's moment the page showed when it was pressed. */
+type OnPress = (press: Press, at: number) => Promise<Played>;
 
 /** A moment as the Sim page shows it, in the admin's own zone with no label: `Thu 15 Jan 12:00am`, or the day alone. */
 export function simMoment(at: number, zone: string, withTime = true): string {
@@ -21,7 +23,9 @@ export function simMoment(at: number, zone: string, withTime = true): string {
 }
 
 /** What a press played, as one line: the clock stops at the midnight after the day it played. */
-export function playedLine({ to, series, deadlines }: Played, zone: string): string {
+export function playedLine(played: Played, zone: string): string {
+  if ("ignored" in played) return WORDS.ignored;
+  const { to, series, deadlines } = played;
   return to === null ? WORDS.noGamesLeft : WORDS.played(simMoment(to - 1, zone, false), series, deadlines);
 }
 
@@ -48,18 +52,19 @@ function Failed({ error }: { error: Error }) {
   return <ErrorState title={WORDS.failed} line={error.message} />;
 }
 
-function Sim({ state, onPress, zone }: { state: Read<SimState>; onPress: (press: Press) => Promise<Played>; zone: string }) {
+function Sim({ state, onPress, zone }: { state: Read<SimState>; onPress: OnPress; zone: string }) {
   const [pressing, setPressing] = useState(false);
   const [result, setResult] = useState<Read<Played>>();
   if (state === undefined) return <Loading rows={2} />;
   if (state instanceof Error) return <Failed error={state} />;
   if (!state.sim) return <Empty title={WORDS.notSim} />;
   if (state.now === null) return <Empty title={WORDS.notStarted} />;
+  const at = state.now;
   const press = async (which: Press) => {
     setPressing(true);
     setResult(undefined);
     try {
-      setResult(await onPress(which));
+      setResult(await onPress(which, at));
     } catch (e) {
       setResult(e instanceof Error ? e : new Error(String(e)));
     } finally {
@@ -199,7 +204,7 @@ export function AdminPage({
   sim: Read<SimState>;
   alerts: Read<Alert[]>;
   report: Read<SeasonReport>;
-  onPress: (press: Press) => Promise<Played>;
+  onPress: OnPress;
   onClose: (alert: string) => Promise<unknown>;
   /** The admin's own time zone, which every moment is shown in. */
   zone: string;

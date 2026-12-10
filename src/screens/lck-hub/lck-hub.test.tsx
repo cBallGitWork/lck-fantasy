@@ -227,6 +227,13 @@ describe("the address keeps the view, so closing a card comes back to its link (
   });
 });
 
+test("when the news source can't be reached, the headlines hide, with no error (Craig, 9 Dec 2026)", () => {
+  const out = text(<LckHub data={{ ...LCK_HUB, news: null }} account={MANAGER.team} />);
+  expect(out).not.toContain(LCK_HUB.news!.headlines[0]!.headline);
+  expect(out).not.toContain(LCK_HUB.news!.source);
+  expect(out).toContain(LCK_HUB.title);
+});
+
 test("Win % is rounded, and a dash before a team's first series", () => {
   expect([winPct({ won: 2, lost: 1 }), winPct({ won: 0, lost: 0 })]).toEqual(["67%", "—"]);
 });

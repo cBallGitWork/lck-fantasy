@@ -204,6 +204,8 @@ interface MyWeek {
 interface WeekPointsPage {
   managers: AveragedWeek[];
   mine: MyWeek | null;
+  /** A game of the week has been played. */
+  played: boolean;
   continueCursor: string;
   isDone: boolean;
 }
@@ -224,19 +226,20 @@ export const weekPointsPage = internalQuery({
     return {
       managers: scored.map(({ firstGameweek, total, captain, captainMultiplier }) => ({ firstGameweek, total, captain, captainMultiplier })),
       mine: mine === undefined ? null : { total: scored.find((one) => one.entry === entry)!.total, picks: pickWeeks(mine.week.squad, stored.series, weekPoints, stored.rules) },
+      played: stored.games.size > 0,
       continueCursor: stored.continueCursor,
       isDone: stored.isDone,
     };
   },
 });
 
-/** Points' week: the Average and the average Captain's over every manager whose team scores, and
- *  `entry`'s total and each pick's breakdown; `mine` is null with no entry or none scoring yet. */
+/** Points' week: the Average and the average Captain's over every manager whose team scores, both
+ *  null before anyone has scored, and `entry`'s total and each pick's breakdown; `mine` is null with no entry or none scoring yet. */
 export const weekPointsOf = internalAction({
   args: { season: v.id("seasons"), gameweek: v.number(), entry: v.optional(v.id("entries")) },
-  handler: async (ctx, args): Promise<{ average: number; captain: number; mine: MyWeek | null }> => {
+  handler: async (ctx, args): Promise<{ average: number | null; captain: number | null; mine: MyWeek | null }> => {
     const pages = await everyPage((paginationOpts): Promise<WeekPointsPage> => ctx.runQuery(internal.gameweeks.pointsStore.weekPointsPage, { ...args, paginationOpts }));
-    const averages = weekAverages(pages.flatMap((page) => page.managers), args.gameweek);
+    const averages = weekAverages(pages.flatMap((page) => page.managers), args.gameweek, pages[0]!.played);
     return { ...averages, mine: pages.find((page) => page.mine !== null)?.mine ?? null };
   },
 });

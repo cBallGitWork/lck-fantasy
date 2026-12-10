@@ -60,7 +60,7 @@ test("a week with no one in it has no star and no flop", () => {
 });
 
 test("Home's star and flop are Week 3's, from the whole field, not the manager's squad", () => {
-  const { week, stars, flops } = HOME_IDLE.week.starFlop;
+  const { week, stars, flops } = HOME_IDLE.week.starFlop!;
   expect(week).toBe(3);
   expect(stars.map((p) => p.name)).toEqual(starAndFlop(WEEK3_FIELD).stars.map((p) => p.name));
   expect(flops.map((p) => p.name)).toEqual(starAndFlop(WEEK3_FIELD).flops.map((p) => p.name));

@@ -78,6 +78,31 @@ export const SCREEN_NAME: Record<ScreenKey, string> = {
 /** The product's name, the tab's title on a page with none of its own. */
 export const PRODUCT = "Flol";
 
+/** A path's parts: `/points/2/` gives `["points", "2"]`. */
+const partsOf = (path: string) => path.split("/").filter(Boolean);
+
+/** Every screen's path as parts, the fewest `$params` first, so `/leagues/join/x` is never read as a league. */
+const SHAPES = Object.values(PATHS)
+  .map(partsOf)
+  .sort((a, b) => a.filter((p) => p.startsWith("$")).length - b.filter((p) => p.startsWith("$")).length);
+
+/**
+ * A page's one address (spec/12, The pages; Craig, 9 Dec 2026): a typed one with a trailing slash, capitals or a week's
+ * leading zero gives it, `/Points/02/` gives `/points/2`. A param other than a week (a manager's id, a league's code) keeps
+ * its case. An address that is no page's comes back as it was, for Not found.
+ */
+export function canonicalPath(path: string): string {
+  const parts = partsOf(path);
+  const shape = SHAPES.find((s) => s.length === parts.length && s.every((p, i) => p.startsWith("$") || p === parts[i]?.toLowerCase()));
+  if (!shape) return path;
+  const fixed = shape.map((p, i) => {
+    const typed = parts[i] ?? "";
+    if (p === "$week" && /^\d+$/.test(typed)) return String(Number(typed));
+    return p.startsWith("$") ? typed : p;
+  });
+  return `/${fixed.join("/")}`;
+}
+
 /** The tab's title for a route (`/pick-team` gives `Pick Team · Flol`); the product's name alone for any other. */
 export function pageTitle(routeId: string | undefined): string {
   const key = (Object.keys(PATHS) as ScreenKey[]).find((k) => PATHS[k] === routeId);
@@ -177,3 +202,9 @@ export const PRICES_RULE = "prices";
 
 /** A manager's profile. */
 export const profileGo = (id: string): Go => ({ to: PATHS.profile, params: { managerId: id } });
+
+/** The search key a profile opens its Points tab on a week under: `/manager/kim-minji?week=3`. */
+export const PROFILE_WEEK_SEARCH = "week";
+
+/** A manager's team for one week, his profile's Points on it, as FPL's Highest opens (Craig, 8 Dec 2026). */
+export const managerWeekGo = (id: string, week: number): Go => ({ ...profileGo(id), search: { [PROFILE_WEEK_SEARCH]: String(week) } });

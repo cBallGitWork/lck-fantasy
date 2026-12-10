@@ -149,6 +149,7 @@ export async function confirmTransfersFor(ctx: MutationCtx, account: string, arg
       outPrice: requirePrice(out, prices),
       inPrice: requirePrice(pickIn, prices),
       outBuyPrice: stored.buyPrices.get(pickKey(out))!,
+      weekBefore: { squad: stored.squad, armband: stored.armband },
     });
     buyPrices.set(pickKey(pickIn), requirePrice(pickIn, prices));
   }
@@ -158,12 +159,23 @@ export async function confirmTransfersFor(ctx: MutationCtx, account: string, arg
   return { confirm, bank, ...(await weekTransfers(ctx, entry, gameweek.number)) };
 }
 
-/** Undo a whole confirm, the latest only (spec/03): its old players come back at their old prices,
- *  the bank gets back what it spent, and the free transfers and hits it used are no longer counted. */
+/** The armband an Undo puts back: the one before the confirm (spec/03; Craig, 8 Dec 2026). Double
+ *  Captain's second C follows the buff as it stands now: kept from before if it was played then too,
+ *  landed anew if played since, and off if cancelled since (spec/04). */
+function armbandBefore(before: Armband, now: Armband, squad: Squad, prices: Prices): Armband {
+  const { captain } = before;
+  if (now.secondCaptain === undefined) return { captain };
+  return { captain, secondCaptain: before.secondCaptain ?? landingOf({ squad, armband: { captain } }, prices) };
+}
+
+/** Undo a whole confirm, the latest only (spec/03): the squad goes back exactly as it was before it,
+ *  the Captain included, its old players at their old prices; the bank gets back what it spent, and
+ *  the free transfers and hits it used are no longer counted. A confirm saved before its rows kept
+ *  the week before it (#686) is undone by arranging the squad and passing the armband again. */
 export const undoTransfers = internalMutation({
   args: { ...weekArgs, confirm: v.number() },
   handler: async (ctx, args) => {
-    const { entry, gameweek, stored } = await openWeek(ctx, await requireAccount(ctx, args, "transfers"), args);
+    const { entry, gameweek, prices, roster, stored } = await openWeek(ctx, await requireAccount(ctx, args, "transfers"), args);
     const rows = await transfersIn(ctx, entry._id, gameweek.number);
     if (rows.length === 0) throw refuseWeek({ rule: "nothingToUndo" });
     const latest = Math.max(...rows.map((row) => row.confirm));
@@ -172,8 +184,10 @@ export const undoTransfers = internalMutation({
     const back = undone.map((row) => ({ out: pickOfPrice(row.in), in: pickOfPrice(row.out) }));
     const buyPrices = new Map(stored.buyPrices);
     for (const row of undone) buyPrices.set(pickKey(pickOfPrice(row.out)), row.outBuyPrice);
-    const squad = arrangeByRole(stored.squad, back);
-    await writeWeek(ctx, entry._id, gameweek.number, { squad, armband: passArmband(stored, squad), buyPrices });
+    const before = undone[0]!.weekBefore;
+    const squad = before ? onRoster(before.squad, roster) : arrangeByRole(stored.squad, back);
+    const armband = before ? armbandBefore(before.armband, stored.armband, squad, prices) : passArmband(stored, squad);
+    await writeWeek(ctx, entry._id, gameweek.number, { squad, armband, buyPrices });
     for (const row of undone) await ctx.db.delete(row._id);
     const bank = entry.bank === null ? null : entry.bank + undone.reduce((total, row) => total + row.inPrice - row.outPrice, 0);
     if (bank !== null) await ctx.db.patch(entry._id, { bank });
@@ -239,7 +253,7 @@ export async function playBuffFor(ctx: MutationCtx, account: string, args: WeekA
 
 /** Where Double Captain's second C lands: the priciest starting player who isn't Captain, the first
  *  in slot order, top to flex, on a tie (spec/04). */
-function landingOf({ squad, armband }: StoredWeek, prices: Prices): string {
+function landingOf({ squad, armband }: { squad: Squad; armband: Armband }, prices: Prices): string {
   const order = (slot: string) => STARTER_SLOTS.indexOf(slot as (typeof STARTER_SLOTS)[number]);
   const candidates = squad.starters
     .filter((s) => s.slot !== "coach" && s.pick.id !== armband.captain)

@@ -1,7 +1,7 @@
 import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
-import { ALERT_KINDS } from "./admin/alertKinds";
+import { alerts } from "./admin/alertTables";
 import { TEST_MANAGER_STYLES } from "./admin/testManagers";
 import { liveFrames, scheduledSeries } from "./feeds/liveTables";
 import { deadlineTiers, priceMoves, tierName } from "./gameweeks/deadlineTables";
@@ -9,7 +9,7 @@ import { literals } from "./helpers";
 import { wrongCodes } from "./leagues/wrongCodes";
 import { writeKind } from "./signIn/writeLimits";
 import { BUFF_EFFECTS } from "./squads/buffs";
-import { PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
+import { placedWeekArg, PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
 import { seasonSettings, split, splitPriceLine, stage } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
@@ -228,6 +228,8 @@ export default defineSchema({
     inPrice: v.number(),
     /** In won: the price the pick out was bought at, his again if he is bought back or the confirm undone. */
     outBuyPrice: v.number(),
+    /** The week just before the confirm, on each of its rows, which its Undo puts back; missing on rows before #686. */
+    weekBefore: v.optional(placedWeekArg),
   }).index("by_entry", ["entry", "gameweek", "confirm"]),
   /** An entry's points for a gameweek as last scored (docs/data-model.md, `entryGameweeks`; #622): its
    *  total after hits, the points its hits took off, and whether its gameweek was live or final then.
@@ -282,19 +284,5 @@ export default defineSchema({
   simClock: defineTable({ now: v.number() }),
   testManagerWeeks: defineTable({ season: v.id("seasons"), gameweek: v.number() }).index("by_gameweek", ["season", "gameweek"]),
 
-  // Admin alerts (convex/admin/alerts.ts): what an admin must fix, never a silent gap (spec/11, Live).
-  alerts: defineTable({
-    at: v.number(),
-    /** The end of the match day it was raised on, in the competition's zone: one email per day. */
-    matchDayEnd: v.number(),
-    /** alertKinds.ts's `NewAlert`; required, as no deployment holds an alert row: none is created yet
-     *  (ARCHITECTURE.md) and staging is wiped each run (SPEC.md, Glossary). Unset `closedAt` is open. */
-    kind: literals(ALERT_KINDS),
-    message: v.string(),
-    names: v.array(v.string()),
-    closedAt: v.optional(v.number()),
-  })
-    .index("by_matchDayEnd", ["matchDayEnd"])
-    .index("by_kind_at", ["kind", "at"])
-    .index("by_closedAt", ["closedAt"]),
+  alerts, // convex/admin/alertTables.ts
 });

@@ -1,9 +1,10 @@
 // The Stats list's rules (docs/design/approved/stats/README.md; spec/12, Stats): which rows show,
 // in what order, and on which page. Pure, so the page and its tests share them.
 
-import type { TeamCode } from "../../fixtures/week3";
+import { TEAMS, type TeamCode } from "../../fixtures/week3";
 import { perGameValue, type Score } from "../../parts";
-import type { PersonRole, RoleKey } from "../../rift";
+import { STATS_SEARCH } from "../../paths";
+import { ROLE_KEYS, type PersonRole, type RoleKey } from "../../rift";
 import { FIGURES, LINE_HEADS, rowsOf, TABS } from "./words";
 
 export { FIGURES, TABS };
@@ -91,6 +92,40 @@ export const START_VIEW: StatsView = {
 export function nextView(view: StatsView, change: Partial<StatsView>): StatsView {
   const next = { ...view, page: 1, ...change };
   return sortKeys(next.tab).includes(next.sort) ? next : { ...next, sort: START_VIEW.sort };
+}
+
+/** The view as its address's search (`STATS_SEARCH`), a part left out while it is as the page opens: `/stats?role=mid&team=T1`. */
+export function statsSearch(view: StatsView): Record<string, string> {
+  const kept = (Object.keys(STATS_SEARCH) as (keyof StatsView)[]).filter((key) => view[key] !== START_VIEW[key]);
+  return Object.fromEntries(kept.map((key) => [STATS_SEARCH[key], String(view[key])]));
+}
+
+/**
+ * The view an address's search left: each part the page's own, else as the page opens (`START_VIEW`). A tab, role, team,
+ * span or sort the page hasn't, or a price or page that isn't one, opens that part's default, unlogged: a stale or
+ * hand-typed address is the manager's, not an error. `spans` are the page's own span values.
+ */
+export function statsFromSearch(search: Record<string, unknown>, spans: readonly string[]): StatsView {
+  // The router reads `?page=2` as the number 2 and `?find=123` as 123; both are the text typed.
+  const read = (key: keyof StatsView) => {
+    const value = search[STATS_SEARCH[key]];
+    return typeof value === "string" || typeof value === "number" ? String(value) : undefined;
+  };
+  const oneOf = <T extends string>(choices: readonly T[], value: string | undefined) => choices.find((c) => c === value);
+  const price = Number(read("maxPrice"));
+  const page = Number(read("page"));
+  const tab = oneOf(TABS, read("tab")) ?? START_VIEW.tab;
+  return {
+    tab,
+    figures: oneOf(FIGURES, read("figures")) ?? START_VIEW.figures,
+    role: oneOf<StatsView["role"]>([ALL, ...ROLE_KEYS], read("role")) ?? START_VIEW.role,
+    team: oneOf<StatsView["team"]>([ALL, ...(Object.keys(TEAMS) as TeamCode[])], read("team")) ?? START_VIEW.team,
+    maxPrice: Number.isFinite(price) && price > 0 ? price : START_VIEW.maxPrice,
+    span: oneOf(spans, read("span")) ?? START_VIEW.span,
+    search: read("search") ?? START_VIEW.search,
+    sort: oneOf(sortKeys(tab), read("sort")) ?? START_VIEW.sort,
+    page: Number.isInteger(page) && page >= 1 ? page : START_VIEW.page,
+  };
 }
 
 /** The rows a page holds. */

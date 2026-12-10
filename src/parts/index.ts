@@ -7,6 +7,7 @@ export { Crest } from "./display/Crest";
 export { Flag } from "./display/Flag";
 export { WarnMark } from "./display/WarnMark";
 export { TeamBar, teamColour } from "./display/TeamBar";
+export { bannerColours, HangulBanner } from "./display/HangulBanner";
 export { TeamCode } from "./display/TeamCode";
 export { Kit, kitUrl } from "./display/Kit";
 export { Columns } from "./frame/Columns";

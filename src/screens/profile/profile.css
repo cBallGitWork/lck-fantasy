@@ -11,10 +11,8 @@
   background: var(--stage);
   border-bottom: var(--s-1) solid var(--banner-rule);
 }
+/* The hangul in the favourite team's colours: HangulBanner sets its size and colours. */
 .profile__hangul {
-  color: var(--banner);
-  font-size: var(--size-title);
-  font-weight: var(--w-bold);
   line-height: var(--lh-snug);
 }
 .profile__team {

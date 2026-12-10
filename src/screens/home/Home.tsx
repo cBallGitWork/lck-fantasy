@@ -1,4 +1,4 @@
-import { PageFrame, PageHead, Placeholder, SeriesPanel, SideSponsor, TierMark } from "../../parts";
+import { HangulBanner, PageFrame, PageHead, Placeholder, SeriesPanel, SideSponsor, TierMark } from "../../parts";
 import { AllManagers, Following, type Cheering } from "./band";
 import "./home.css";
 import { LineupPanel } from "./Idle";
@@ -12,11 +12,14 @@ interface HomeActions extends Cheering, DeadlineKeys {
   onPickStream?: (id: string) => void;
 }
 
-/** The head (What binds 1): the team's name and hangul; beside it Overall as a tier, its rank and move, the sponsor's badge. */
+/**
+ * The head (What binds 1): the team's name and its hangul banner in the favourite team's colours (spec/13; it wins over the
+ * picture's grey text, Craig, 10 Dec 2026); beside it Overall as a tier, its rank and move, the sponsor's badge.
+ */
 function HomeHead({ data }: { data: HomeData }) {
   return (
     <div className="home__head">
-      <PageHead title={data.team} hangul={data.hangul} />
+      <PageHead title={data.team} line={<HangulBanner hangul={data.hangul} team={data.favouriteTeam} />} />
       <div className="home__tier">
         <TierMark standing={data.overall} />
         <span className="home__badge">

@@ -22,6 +22,8 @@ export interface ProfileManager {
   country: string;
   /** The team name in hangul, on the banner (spec/13). */
   hangul: string;
+  /** The LCK team whose colours the banner wears (spec/13). */
+  favouriteTeam: TeamCode;
   follow: FollowState;
   /** Overall as a LoL tier, by the team name (spec/08): the tier, its rank and move. */
   overall: Standing;
@@ -162,6 +164,7 @@ export const PROFILE: ProfileData = {
     team: MANAGERS.minji.team,
     country: MANAGERS.minji.country,
     hangul: "쵸비는 바로 거기 있었다",
+    favouriteTeam: "GEN",
     follow: "following",
     overall: { ...OVERALL, tier: overallTierOf(OVERALL.rank) },
   },
@@ -234,6 +237,7 @@ export const TOP_PROFILE: ProfileData = {
     team: TOP_MANAGER.team,
     country: TOP_MANAGER.country,
     hangul: "뱅뱅 봇",
+    favouriteTeam: "T1",
     follow: "follow",
     overall: { ...TOP_OVERALL, tier: overallTierOf(TOP_OVERALL.rank) },
   },

@@ -1,0 +1,10 @@
+/* The hangul banner (spec/13): the team name in hangul on a band in the favourite team's kit; the
+   colours come from the team's data, the size and weight from the tokens. */
+.hangul-banner {
+  display: inline-block;
+  padding: var(--s-1) var(--s-3);
+  border-bottom: var(--s-1) solid;
+  font-size: var(--size-title);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-snug);
+}

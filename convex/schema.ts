@@ -213,7 +213,9 @@ export default defineSchema({
     /** In won: the price it was bought at. */
     buyPrice: v.number(),
   }).index("by_entry", ["entry", "gameweek"]),
-  /** One player out and one in of a confirm, undone whole (docs/data-model.md, `transfers`; spec/03); hits are worked out, never stored. */
+  /** One player out and one in, of a confirm an entry made before a gameweek's deadline
+   *  (docs/data-model.md, `transfers`; spec/03). A confirm is undone whole, the latest first. Its
+   *  hits are worked out from the gameweek's rows, never stored (convex/squads/storedWeek.ts, `weekTransfers`). */
   transfers: defineTable({
     entry: v.id("entries"),
     gameweek: v.number(),

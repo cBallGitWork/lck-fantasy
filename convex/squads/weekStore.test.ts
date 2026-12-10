@@ -84,6 +84,27 @@ describe("transfers (spec/03)", () => {
     expect((await read(1))!.squad).toEqual(SQUAD);
   });
 
+  test("undo of a confirm of several, the Captain's sale among them, puts the squad back as it was", async () => {
+    const { confirm, undo, read } = await world();
+    const before = (await read(1))!;
+    await confirm(1, [clozer, scout], [faker, player("Pyosik", "DNS", "jungle")]);
+    await undo(1, 1);
+    expect((await read(1))!).toEqual(before);
+  });
+
+  test("a confirm saved before its rows kept the week before it is undone by arranging the squad again", async () => {
+    const { t, entry, confirm, undo, read } = await world();
+    await confirm(1, [faker, player("Pyosik", "DNS", "jungle")]);
+    await t.run(async (ctx) => {
+      const rows = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
+      for (const row of rows) await ctx.db.patch(row._id, { weekBefore: undefined });
+    });
+    await undo(1, 1);
+    const after = (await read(1))!;
+    expect(after.squad.starters.map((s) => s.pick.id).sort()).toEqual(SQUAD.starters.map((s) => s.pick.id).sort());
+    expect(after.armband).toEqual({ captain: "Clozer" });
+  });
+
   test("undo after selling a Captain keeps Double Captain's second C as the buff stands now (spec/04)", async () => {
     const { confirm, undo, read, buff } = await world();
     await buff(1, "Double Captain");

@@ -48,8 +48,9 @@ export interface FrontDoorProps {
   competition: string;
   week: string;
   deadline: { local: string; countdown?: string };
-  countries: string[];
-  /** Where the visitor is (spec/09: country is filled in from it). */
+  /** The fixed list a country is picked from (spec/09). */
+  countries: readonly string[];
+  /** Where the visitor is, from the browser's time zone (spec/09: country is filled in from it). */
   country: string;
   nameMax: number;
   initialSquad: Squad;

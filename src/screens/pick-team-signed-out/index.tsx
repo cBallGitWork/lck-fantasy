@@ -2,16 +2,17 @@ import { useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../../convex/_generated/api";
-import { COUNTRIES } from "../../fixtures/managers";
 import { TEAMS as TEAM_NAMES, type TeamCode } from "../../fixtures/week3";
 import { browserStorage, browserZone, Empty, Loading, momentIn, PageFrame, PageHead, useDevState, useSignIn, weekName } from "../../parts";
 import { PATHS } from "../../paths";
+import { COUNTRIES, countryOfZone } from "../../../shared/countries";
 import { TERMS_VERSION } from "../../../shared/legal";
 import { REGION, SEASON_DATA } from "../../../shared/region";
 import { COMPETITION_ID, NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtures";
 import { FrontDoor, type FrontDoorProps, type SavedTeam } from "./FrontDoor";
 import { forgetGuestSquad, keepGuestSquad, readGuestSquad } from "./guestSquad";
-import { countryFrom, EMPTY_SQUAD, guestPlayerOf } from "./pick";
+import type { Squad, SquadSettings } from "../../../convex/squads/squad";
+import { EMPTY_SQUAD, guestPlayerOf, keptToday, type GuestPlayer } from "./pick";
 import { savedOrRefused, type SaveOutcome } from "./save";
 import { teamOption } from "./SignUp";
 import { SAVE_NOT_LIVE, WORDS } from "./words";
@@ -45,13 +46,23 @@ const keptSquad = () =>
 
 const forgetKept = () => withStorage(forgetGuestSquad, undefined);
 
+/** The kept squad against today's list (spec/09): a player who has left comes back as an empty place;
+ *  an impossible squad is said, then forgotten, and the pick starts fresh. */
+function keptAgainst(squad: Squad, players: readonly GuestPlayer[], settings: SquadSettings): Squad {
+  const today = keptToday(squad, players, settings);
+  if (today !== null) return today;
+  console.error("The kept guest squad can't be a squad today; starting empty.");
+  forgetKept();
+  return EMPTY_SQUAD;
+}
+
 /** What both front doors share: the visitor's country, the kept squad, kept again on each change. */
 function useGuest() {
   const dev = useDevState({ part: PART_SQUAD });
   return {
     signIn: useSignIn(),
     countries: COUNTRIES,
-    country: countryFrom(typeof navigator === "undefined" ? undefined : navigator.language, COUNTRIES),
+    country: countryOfZone(browserZone()),
     initialSquad: dev ?? keptSquad(),
     onSquad: (squad: SavedTeam["squad"]) => withStorage((storage) => keepGuestSquad(storage, COMPETITION_ID, squad), undefined),
   };
@@ -103,6 +114,7 @@ function ServerFrontDoor() {
   return (
     <FrontDoor
       {...guest}
+      initialSquad={keptAgainst(guest.initialSquad, players, read.rules.squad)}
       players={players}
       rules={read.rules}
       next={{}}
@@ -145,5 +157,6 @@ export function FrontDoorScreen() {
 }
 
 function MadeUpFrontDoor() {
-  return <FrontDoor {...MADE_UP} {...useGuest()} />;
+  const guest = useGuest();
+  return <FrontDoor {...MADE_UP} {...guest} initialSquad={keptAgainst(guest.initialSquad, PLAYERS, RULES.squad)} />;
 }

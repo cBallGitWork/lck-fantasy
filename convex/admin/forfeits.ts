@@ -6,14 +6,14 @@ import type { Id } from "../_generated/dataModel";
 import { mutation } from "../_generated/server";
 import { forfeitSeries } from "../world/series";
 import { teamRowsOf } from "../world/teams";
-import { adminPassword, requireAdmin } from "./access";
+import { requireAdmin } from "./access";
 
 /** An admin enters a forfeit: `winner` given the series `winnerGames` to 0 over `loser`, by team
  *  code, at the series' scheduled start. Returns the stored series. */
 export const enterForfeit = mutation({
-  args: { password: adminPassword, competition: v.string(), winner: v.string(), loser: v.string(), winnerGames: v.number(), at: v.number() },
-  handler: async (ctx, { password, competition, winner, loser, winnerGames, at }): Promise<Id<"series">> => {
-    requireAdmin(password);
+  args: { competition: v.string(), winner: v.string(), loser: v.string(), winnerGames: v.number(), at: v.number() },
+  handler: async (ctx, { competition, winner, loser, winnerGames, at }): Promise<Id<"series">> => {
+    await requireAdmin(ctx);
     const { score, endedAt } = forfeitSeries(winner, loser, winnerGames, at);
     const rows = await teamRowsOf(ctx, competition, [winner, loser]);
     const teams = [rows.get(winner)!, rows.get(loser)!];

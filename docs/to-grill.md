@@ -10,18 +10,11 @@ What Craig hasn't settled yet. Nothing here is the product until a `/grill` move
   team's memes, fanbase, mascots and lore, and the second draws from that alone (Craig, 17 Nov
   2026).
 
-## From the regression pack, round 2 (8 Dec 2026)
+## From the regression pack, round 3 (10 Dec 2026)
 
-Asked on 8 Dec 2026 and not yet answered (the gold lead question was answered instead).
-
-- **A step towards a zero bank** (TR-432, TR-103). Split 2 reprices a squad to a bank of −₩3m.
-  Recommended: a confirm that doesn't make it worse is allowed, so a sale to −₩1m saves.
-  Alternative: only a confirm reaching ₩0 or more, as the code does today.
-- **Flol's fix sells the Captain** (TR-433). Recommended: C passes as when the manager sells him
-  ([spec/04](../spec/04-captain.md)), and Flol's fixes don't count as transfers for prices or the
-  tie-break. Alternative: the player Flol buys in wears C.
-- **Flol's fix and the coach** (TR-109). Recommended: "the most expensive player left" includes the
-  coach when he is the dearest pick. Alternative: players only, as the code does today.
+- **Flol's fix and price moves** (TR-433). Do Flol's sales and buys count as transfers for price
+  moves and the tie-break? Recommended: no. Asked with the armband on 10 Dec 2026; the armband was
+  answered.
 
 ## The coach's level (9 Dec 2026)
 

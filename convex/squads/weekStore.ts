@@ -76,7 +76,7 @@ async function requireAccount(ctx: MutationCtx, args: WeekArgs, kind: WriteKind)
  *  stands, each pick on the team the roster lists him with now (spec/01; Craig, 8 Dec 2026). */
 async function openWeek(ctx: MutationCtx, account: string, args: WeekArgs) {
   const at = await now(ctx);
-  const { season } = await requireSeason(ctx, args.competition, args.year);
+  const { season, competition } = await requireSeason(ctx, args.competition, args.year);
   const entry = await entryOf(ctx, account, season._id);
   if (entry === null) throw refuseWeek({ rule: "noEntry" });
   const gameweeks = await gameweeksOf(ctx, season._id);
@@ -88,7 +88,7 @@ async function openWeek(ctx: MutationCtx, account: string, args: WeekArgs) {
   const stored = await storedWeek(ctx, entry._id, gameweek.number);
   if (stored === null) throw new Error(`Entry ${entry._id} has no squad for gameweek ${gameweek.number}.`);
   const { prices, roster } = await marketAt(ctx, season._id, gameweek.number);
-  return { at, season, entry, gameweeks, gameweek, prices, roster, stored: { ...stored, squad: onRoster(stored.squad, roster) } };
+  return { at, season, zone: competition.timeZone, entry, gameweeks, gameweek, prices, roster, stored: { ...stored, squad: onRoster(stored.squad, roster) } };
 }
 
 /** The armband after the squad is arranged (spec/04): a Captain still starting keeps it; one sold or
@@ -110,8 +110,9 @@ function passArmband(before: StoredWeek, after: Squad): Armband {
 
 /** Confirm transfers together (spec/03): each pick out sells at his current price and each pick in
  *  costs his, the bank kept at zero or more (with a stage's raise), the squad arranged by role and
- *  the armband passed. A pick bought back keeps his old price. Returns the confirm's number, the bank
- *  and the gameweek's free transfers and hit so far. */
+ *  the armband passed. Each is a transfer, a pick bought back from an earlier confirm included, bought
+ *  at his price now (Craig, 8 Dec 2026). Returns the confirm's number, the bank and the gameweek's
+ *  free transfers and hit so far. */
 export const confirmTransfers = internalMutation({
   args: { ...weekArgs, transfers: v.array(v.object({ out: pickArg, in: pickArg })) },
   handler: async (ctx, args) => confirmTransfersFor(ctx, await requireAccount(ctx, args, "transfers"), args),
@@ -119,9 +120,9 @@ export const confirmTransfers = internalMutation({
 
 /** `confirmTransfers` for `account`. */
 export async function confirmTransfersFor(ctx: MutationCtx, account: string, args: WeekArgs & { transfers: Transfer[] }) {
-  const { at, season, entry, gameweeks, gameweek, prices, roster, stored } = await openWeek(ctx, account, args);
+  const { at, season, zone, entry, gameweeks, gameweek, prices, roster, stored } = await openWeek(ctx, account, args);
   if (args.transfers.length === 0) throw refuseWeek({ rule: "noTransfers" });
-  const window = transferWeek(season, gameweeks, gameweek, entry);
+  const window = transferWeek(season, gameweeks, gameweek, entry, zone);
   if (!transfersOpen(window, at)) throw refuseWeek({ rule: window.opensSplit ? "transfersLocked" : "loading", opensAt: window.opensAt });
   // Each pick's team and role are his roster's, checked before any rule counts them (spec/01).
   const sent = args.transfers.flatMap((t) => [t.out, t.in]);
@@ -137,7 +138,6 @@ export async function confirmTransfersFor(ctx: MutationCtx, account: string, arg
 
   const earlier = await transfersIn(ctx, entry._id, gameweek.number);
   const confirm = Math.max(0, ...earlier.map((row) => row.confirm)) + 1;
-  const soldEarlier = new Map(earlier.map((row) => [pickKey(pickOfPrice(row.out)), row.outBuyPrice]));
   const buyPrices = new Map(stored.buyPrices);
   for (const { out, in: pickIn } of args.transfers) {
     await ctx.db.insert("transfers", {
@@ -150,7 +150,7 @@ export async function confirmTransfersFor(ctx: MutationCtx, account: string, arg
       inPrice: requirePrice(pickIn, prices),
       outBuyPrice: stored.buyPrices.get(pickKey(out))!,
     });
-    buyPrices.set(pickKey(pickIn), soldEarlier.get(pickKey(pickIn)) ?? requirePrice(pickIn, prices));
+    buyPrices.set(pickKey(pickIn), requirePrice(pickIn, prices));
   }
   const squad = arrangeByRole(stored.squad, args.transfers);
   await writeWeek(ctx, entry._id, gameweek.number, { squad, armband: passArmband(stored, squad), buyPrices });

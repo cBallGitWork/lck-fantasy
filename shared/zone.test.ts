@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { nextMidnight, zoneDate, zoneYear } from "./zone";
+import { daysBefore, nextMidnight, zoneDate, zoneYear } from "./zone";
 
 const KST = "Asia/Seoul";
 /** A moment in Seoul in Jan 2027, `day` days after the 12th. */
@@ -32,5 +32,21 @@ describe("nextMidnight", () => {
   test("holds across a clock change", () => {
     // London's clocks go forward at 01:00 UTC on 28 Mar 2027: midnight on the 29th is 23:00 UTC on the 28th.
     expect(nextMidnight(Date.UTC(2027, 2, 28, 12), "Europe/London")).toBe(Date.UTC(2027, 2, 28, 23));
+  });
+});
+
+describe("daysBefore", () => {
+  const CET = "Europe/Berlin";
+
+  test("is the same wall clock that many calendar days before", () => {
+    expect(daysBefore(kst(14, 16, 45), 14, KST)).toBe(kst(0, 16, 45));
+    expect(daysBefore(kst(14, 16, 45) + 633, 14, KST)).toBe(kst(0, 16, 45) + 633);
+  });
+
+  test("keeps the wall clock across a clock change (spec/03, Between the splits; TR-098)", () => {
+    // Berlin's clocks go forward on 28 Mar 2027: 17:45 CEST on 7 Apr is 15:45 UTC; 17:45 CET on 24 Mar is 16:45 UTC.
+    expect(daysBefore(Date.UTC(2027, 3, 7, 15, 45), 14, CET)).toBe(Date.UTC(2027, 2, 24, 16, 45));
+    // And back on 31 Oct 2027: 17:45 CET on 3 Nov is 16:45 UTC; 17:45 CEST on 20 Oct is 15:45 UTC.
+    expect(daysBefore(Date.UTC(2027, 10, 3, 16, 45), 14, CET)).toBe(Date.UTC(2027, 9, 20, 15, 45));
   });
 });

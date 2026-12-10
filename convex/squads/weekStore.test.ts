@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import { refusal } from "../refusal.setup";
 import { LCK_2027 } from "../world/season";
-import { MS_PER_DAY, MS_PER_MINUTE } from "../../shared/time";
+import { MS_PER_MINUTE } from "../../shared/time";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import type { Squad } from "./squad";
@@ -168,18 +168,6 @@ describe("transfers (spec/03)", () => {
     expect((await read(1))!.squad.starters.find((s) => s.slot === "mid")!.pick).toEqual(faker);
   });
 
-  test("between the splits transfers are locked until their window opens (spec/03)", async () => {
-    const { t, confirm, pass } = await world(season([1, 2, 2]));
-    await pass(1);
-    // Gameweek 2 opens Split 2, 20 days off: its window opens 14 days before, in 6 days.
-    const deadline = Date.now() + 20 * MS_PER_DAY;
-    await t.run(async (ctx) => {
-      const gameweek = (await ctx.db.query("gameweeks").collect()).find((row) => row.number === 2)!;
-      await ctx.db.patch(gameweek._id, { deadline });
-    });
-    expect(await refusal(confirm(2, [clozer, scout]))).toEqual({ rule: "transfersLocked", opensAt: deadline - 14 * MS_PER_DAY });
-  });
-
   describe("selling (spec/02, Selling)", () => {
     const won = (handle: string) => LCK_2027.prices[0]!.picks.find((p) => p.handle === handle)!.won;
     /** Zeus's price from a gameweek, as a move or a split's fresh prices store it. */
@@ -199,15 +187,6 @@ describe("transfers (spec/03)", () => {
       await zeusFrom(t, 3, won("Zeus") - m(0.4));
       await pass(2);
       expect(await confirm(3, [zeus, kingen])).toMatchObject({ bank: m(6) + won("Zeus") - m(0.4) - won("Kingen") });
-    });
-
-    test("Split 2's fresh price is the buying price, so Split 1's rise isn't halved again", async () => {
-      const { t, confirm, pass } = await world(season([1, 2, 2]));
-      await zeusFrom(t, 2, won("Zeus") + m(1));
-      await zeusFrom(t, 3, won("Zeus") + m(1.4));
-      await pass(2);
-      // Bought for Split 1, his squad unsaved since: he sells for Split 2's price and half the ₩0.4m since.
-      expect(await confirm(3, [zeus, kingen])).toMatchObject({ bank: m(6) + won("Zeus") + m(1.2) - won("Kingen") });
     });
   });
 

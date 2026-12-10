@@ -86,6 +86,7 @@ export async function world(data = season()) {
     lineup: (gameweek: number, squad: Squad, captain: string, secondCaptain?: string) =>
       me.mutation(week.saveLineup, { ...args(gameweek), squad, captain, ...(secondCaptain === undefined ? {} : { secondCaptain }) }),
     buff: (gameweek: number, buff: string | null) => me.mutation(week.playBuff, { ...args(gameweek), buff }),
+    saveSplitTeam: (gameweek: number, squad: Squad) => me.mutation(internal.squads.splitBreakStore.saveSplitTeam, { ...args(gameweek), squad }),
     read: (gameweek: number) => weekOf(t, entry, gameweek),
     bank: () => t.run(async (ctx) => (await ctx.db.get(entry))!.bank),
     /** Moves gameweek `number`'s deadline `ago` into the past, the week after loaded by default, and

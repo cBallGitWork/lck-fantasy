@@ -3,8 +3,7 @@
 // its kind, what it names, and open until an admin closes it. The first of a region's match day also
 // emails the admin through Resend, and later ones that day only add rows; an email that fails is tried
 // again, and until one gets through, the day's later alerts try too (Craig, 9 Dec 2026).
-import { v } from "convex/values";
-import type { Doc } from "../_generated/dataModel";
+import { v, type Infer } from "convex/values";
 import { internal } from "../_generated/api";
 import { internalMutation, internalQuery, mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { requireAdmin } from "./access";
@@ -22,7 +21,7 @@ const LIST_LENGTH = 100;
 /** Where an alert belongs: the region it emails once a day for, and the zone its match day is read
  *  in. A competition is one. */
 export const alertHome = v.object({ region: v.string(), timeZone: v.string() });
-export type AlertHome = Pick<Doc<"competitions">, "region" | "timeZone">;
+export type AlertHome = Infer<typeof alertHome>;
 
 /** The alerts of `region`'s match day ending at `matchDayEnd`. */
 function sameDay(ctx: QueryCtx, region: string, matchDayEnd: number) {

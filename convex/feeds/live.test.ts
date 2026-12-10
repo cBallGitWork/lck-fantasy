@@ -95,7 +95,7 @@ describe("the feed going down", () => {
     for (let minute = 1; minute <= 10; minute++) await read(t, minute, { error: FEED_404 });
     expect(await liveGame(t)).toBeNull();
     expect(await alerts(t)).toEqual([]);
-    expect(await booked(t, "emailAdmin")).toEqual([]);
+    expect(await booked(t, "emailAdminAlert")).toEqual([]);
     expect((await booked(t, "readLiveGame")).filter((job) => job.scheduledTime > at(10))).toHaveLength(1);
   });
 
@@ -110,7 +110,7 @@ describe("the feed going down", () => {
     expect((await liveGame(t))!.state).toBe("down");
     const [alert] = await alerts(t);
     expect(alert?.message).toContain(`Live game ${GAME}: the feed is down, no new reading for 3 minutes (${FEED_404})`);
-    expect(await booked(t, "emailAdmin")).toHaveLength(1);
+    expect(await booked(t, "emailAdminAlert")).toHaveLength(1);
   });
 
   test("a feed that dies mid-game keeps the points shown at the last reading, and is still read", async () => {

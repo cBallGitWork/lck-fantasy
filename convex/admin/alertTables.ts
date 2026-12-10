@@ -4,7 +4,7 @@ import { v } from "convex/values";
 import { literals } from "../helpers";
 import { ALERT_KINDS } from "./alertKinds";
 
-export const ALERT_EMAIL_STATES = ["pending", "sent", "failed"] as const;
+const ALERT_EMAIL_STATES = ["pending", "sent", "failed"] as const;
 
 /** What an admin must fix, never a silent gap (spec/11, Live). */
 export const alerts = defineTable({

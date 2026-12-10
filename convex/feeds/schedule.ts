@@ -128,7 +128,7 @@ async function watchGames(ctx: MutationCtx, row: Doc<"scheduledSeries">) {
 }
 
 /** The series is done with: a game it started that still waits for its first reading is read no more.
- *  A game with a reading ends as any does, on its last frame or when its feed goes down; one an admin
+ *  A game with a reading ends as any does, on its last frame or once its feed is down past its window; one an admin
  *  pasted in is left to the admin. */
 async function stop(ctx: MutationCtx, row: Doc<"scheduledSeries">) {
   await ctx.db.patch(row._id, { state: "stopped" });

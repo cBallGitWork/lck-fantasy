@@ -88,8 +88,8 @@ export const ofSize = (size: string) => `of ${size}`;
 /** `Counts from Week 3`: a private league's first week. */
 export const scoringFrom = (week: number) => `${WORDS.scoringStarts} ${weekName(week)}`;
 
-/** `That code's for an LEC league`: a code from another region's league says whose it is (spec/08). */
-export const otherRegionCode = (competition: string) => `That code's for an ${competition} league`;
+/** `That code is for an LEC league`: a code from another region's league says whose it is (spec/08). */
+export const otherRegionCode = (competition: string) => `That code is for an ${competition} league`;
 
 /** `Too many wrong codes. Try again Wed 3:40pm.`: Join paused till the hour is up (spec/08). */
 export const joinPausedTill = (when: string) => `Too many wrong codes. Try again ${when}.`;

@@ -9,7 +9,7 @@ import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalAction, internalQuery, type QueryCtx } from "../_generated/server";
 import { storedSeriesGames } from "../stats/storedSeries";
-import type { PlayedBuff } from "../squads/buffs";
+import { captainTakes, type PlayedBuff } from "../squads/buffs";
 import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/squad";
 import { playedBuff, storedWeek, transfersAt } from "../squads/storedWeek";
 import { pricedPickOf, requireSeasonById, settingsOf } from "../world/season";
@@ -59,7 +59,7 @@ async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">, codes
 }
 
 /** An entry's week as it stood at the deadline: its squad and Captains (convex/squads/storedWeek.ts),
- *  its buff (under the gameweek's settings) and its hits, from its season and gameweeks already read. Null before its first
+ *  its buff (under the gameweek's settings) and its hits, from its season, gameweeks and competition's zone already read. Null before its first
  *  gameweek: no squad yet. */
 async function entryWeek(
   ctx: QueryCtx,
@@ -68,12 +68,13 @@ async function entryWeek(
   entry: Doc<"entries">,
   gameweek: number,
   buffs: Doc<"seasons">["settings"]["buffs"],
+  zone: string,
 ): Promise<ManagerWeek | null> {
   const stored = await storedWeek(ctx, entry._id, gameweek);
   if (stored === null) return null;
   const held = await playedBuff(ctx, entry._id, gameweek, buffs);
   const buff: PlayedBuff | null = held === null ? null : { effect: held.effect, multiplier: held.multiplier };
-  const { hits } = await transfersAt(ctx, season, gameweeks, entry, gameweek);
+  const { hits } = await transfersAt(ctx, season, gameweeks, entry, gameweek, zone);
   return { manager: entry.teamName, gameweek, squad: stored.squad, armband: stored.armband, buff, hits };
 }
 
@@ -100,7 +101,7 @@ export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gam
   const weeks = new Map<Id<"entries">, { entry: Doc<"entries">; week: ManagerWeek }>();
   for (const entry of entries.page) {
     if (entry.firstGameweek > gameweek) continue;
-    const week = await entryWeek(ctx, season, gameweeks, entry, gameweek, settings.buffs);
+    const week = await entryWeek(ctx, season, gameweeks, entry, gameweek, settings.buffs, competition.timeZone);
     if (week !== null) weeks.set(entry._id, { entry, week });
   }
   return { rules, series, games, weeks, entries: entries.page, state: row.state, continueCursor: entries.continueCursor, isDone: entries.isDone };
@@ -203,7 +204,8 @@ interface MyWeek {
 interface WeekPointsPage {
   managers: AveragedWeek[];
   mine: MyWeek | null;
-  captainMultiplier: number;
+  /** A game of the week has been played. */
+  played: boolean;
   continueCursor: string;
   isDone: boolean;
 }
@@ -218,25 +220,26 @@ export const weekPointsPage = internalQuery({
       firstGameweek: row.firstGameweek,
       total: weekTotal(week, stored.games, stored.rules),
       captain: weekPoints.get(playerKey(week.armband.captain)) ?? 0,
+      captainMultiplier: captainTakes(week.buff, stored.rules.captainMultiplier),
     }));
     const mine = entry === undefined ? undefined : stored.weeks.get(entry);
     return {
-      managers: scored.map(({ firstGameweek, total, captain }) => ({ firstGameweek, total, captain })),
+      managers: scored.map(({ firstGameweek, total, captain, captainMultiplier }) => ({ firstGameweek, total, captain, captainMultiplier })),
       mine: mine === undefined ? null : { total: scored.find((one) => one.entry === entry)!.total, picks: pickWeeks(mine.week.squad, stored.series, weekPoints, stored.rules) },
-      captainMultiplier: stored.rules.captainMultiplier,
+      played: stored.games.size > 0,
       continueCursor: stored.continueCursor,
       isDone: stored.isDone,
     };
   },
 });
 
-/** Points' week: the Average and the average Captain's over every manager whose team scores, and
- *  `entry`'s total and each pick's breakdown; `mine` is null with no entry or none scoring yet. */
+/** Points' week: the Average and the average Captain's over every manager whose team scores, both
+ *  null before anyone has scored, and `entry`'s total and each pick's breakdown; `mine` is null with no entry or none scoring yet. */
 export const weekPointsOf = internalAction({
   args: { season: v.id("seasons"), gameweek: v.number(), entry: v.optional(v.id("entries")) },
-  handler: async (ctx, args): Promise<{ average: number; captain: number; mine: MyWeek | null }> => {
+  handler: async (ctx, args): Promise<{ average: number | null; captain: number | null; mine: MyWeek | null }> => {
     const pages = await everyPage((paginationOpts): Promise<WeekPointsPage> => ctx.runQuery(internal.gameweeks.pointsStore.weekPointsPage, { ...args, paginationOpts }));
-    const averages = weekAverages(pages.flatMap((page) => page.managers), args.gameweek, pages[0]!.captainMultiplier);
+    const averages = weekAverages(pages.flatMap((page) => page.managers), args.gameweek, pages[0]!.played);
     return { ...averages, mine: pages.find((page) => page.mine !== null)?.mine ?? null };
   },
 });

@@ -67,6 +67,7 @@
       "leagues": { "count": 10, "perHours": 1 },
       "newTeams": { "count": 3, "perHours": 24 }
     },
+    "wrongCodeLimit": { "count": 10, "perHours": 1 },
     "scoring": {
       "player": {
         "kills": { "on": true, "per": { "top": 2, "jungle": 3, "mid": 3, "bot": 3, "support": 2 }, "max": 3 },

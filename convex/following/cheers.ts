@@ -79,11 +79,15 @@ export function parkedCheers(cheers: readonly Cheer[], manager: string, gameweek
 export interface PrivateLeague {
   id: string;
   name: string;
+  /** The league's first counted gameweek (spec/08). */
+  startGameweek: number;
   members: readonly LeagueMember[];
 }
 
 /** Each private league's sponsor cheers for a gameweek: to its top manager of the gameweek, ranked
- *  as the league's table ranks (spec/08: ties on points go to fewer transfers, then the tie chain).
+ *  as the league's table ranks, whose tie-break leaves one top (spec/08: ties on points go to fewer
+ *  transfers, then the tie chain). A league sends none before its first counted gameweek (Craig,
+ *  9 Dec 2026).
  *  The line is drawn by weight from the sponsor lines that fit the manager's week, the league as
  *  the one they top; a league whose top has no fitting line sends none. `roll` gives numbers in
  *  [0, 1). */
@@ -96,17 +100,17 @@ export function sponsorCheers(
   roll: () => number,
 ): Cheer[] {
   const week = { first: gameweek, last: gameweek };
-  return leagues.flatMap((league) => {
-    const tops = leagueTable(league.members, week, gameweek, gameweek).filter((row) => row.rank === 1);
-    return tops.flatMap((top): Cheer[] => {
-      const receiver = { ...receiverOf(top.entryId), leagues: { topOf: [league.name], bottomOf: [] } };
-      const drawn = pickWeighted(linesThatFit(lines, "sponsor", receiver, settings), roll());
-      if (!drawn) return [];
-      if (!drawn.line.sponsor) throw new Error(`Sponsor line ${drawn.line.id} has no sponsor.`);
-      const { id: lineId, sponsor: from } = drawn.line;
-      const { id, name } = league;
-      return [{ kind: "sponsor", from, to: top.entryId, gameweek, lineId, text: drawn.text, league: { id, name } }];
-    });
+  return leagues.flatMap((league): Cheer[] => {
+    if (gameweek < league.startGameweek) return [];
+    const [top] = leagueTable(league.members, week, gameweek, gameweek);
+    if (!top) return [];
+    const receiver = { ...receiverOf(top.entryId), leagues: { topOf: [league.name], bottomOf: [] } };
+    const drawn = pickWeighted(linesThatFit(lines, "sponsor", receiver, settings), roll());
+    if (!drawn) return [];
+    if (!drawn.line.sponsor) throw new Error(`Sponsor line ${drawn.line.id} has no sponsor.`);
+    const { id: lineId, sponsor: from } = drawn.line;
+    const { id, name } = league;
+    return [{ kind: "sponsor", from, to: top.entryId, gameweek, lineId, text: drawn.text, league: { id, name } }];
   });
 }
 

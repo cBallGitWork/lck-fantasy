@@ -40,8 +40,8 @@ export interface GameCell {
   lines: readonly LineWord[];
   points: number;
   counts: boolean;
-  /** Player of the Game. */
-  pog?: boolean;
+  /** The role he played in it, where not his listed one: the game sits in that role's row (Craig, 8 Dec 2026). */
+  played?: RoleKey;
 }
 
 /** The coach's game: the coach lines that scored, and points. */

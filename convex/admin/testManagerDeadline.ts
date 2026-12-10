@@ -49,18 +49,19 @@ export const playTestManagers = internalMutation({
     const season = await ctx.db.get(args.season);
     if (season === null) throw new Error(`No season ${args.season}.`);
     const gameweeks = await gameweeksOf(ctx, season._id);
-    const gameweek = args.gameweek === undefined ? await gameweekToMake(ctx, season, gameweeks, at) : gameweeks.find((one) => one.number === args.gameweek);
+    const competition = (await ctx.db.get(season.competition))!;
+    const zone = competition.timeZone;
+    const gameweek = args.gameweek === undefined ? await gameweekToMake(ctx, season, gameweeks, at, zone) : gameweeks.find((one) => one.number === args.gameweek);
     if (gameweek === undefined || deadlinePassed(gameweek.deadline, at)) return { made: 0, gameweek: null };
     if (args.cursor === undefined) await ctx.db.insert("testManagerWeeks", { season: season._id, gameweek: gameweek.number });
 
-    const competition = (await ctx.db.get(season.competition))!;
     const codes = await teamCodesOf(ctx, competition.name);
     const form = args.form ?? (await formBefore(ctx, season, gameweek, codes));
     const page = await ctx.db
       .query("entries")
       .withIndex("by_season", (q) => q.eq("season", season._id))
       .paginate({ cursor: args.cursor ?? null, numItems: PAGE });
-    const week = await weekOf(ctx, { season, competition: competition.name, gameweeks, gameweek }, form);
+    const week = await weekOf(ctx, { season, competition: competition.name, zone, gameweeks, gameweek }, form);
     let made = 0;
     for (const entry of page.page) {
       const manager = (await ctx.db.get(entry.manager))!;
@@ -68,7 +69,7 @@ export const playTestManagers = internalMutation({
       if (manager.testStyle === undefined || entry.firstGameweek >= gameweek.number) continue;
       const refused = await makeWeek(ctx, { entry, manager, favourite: codes.get(entry.favouriteTeam), week });
       if (refused === null) made++;
-      else await raiseAlert(ctx, { kind: "testManagerRefused", message: `${manager.name}'s gameweek ${gameweek.number} was refused: ${refused}`, names: [manager.account] }, competition.timeZone);
+      else await raiseAlert(ctx, { kind: "testManagerRefused", message: `${manager.name}'s gameweek ${gameweek.number} was refused: ${refused}`, names: [manager.account] }, competition);
     }
     if (!page.isDone) {
       await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season: season._id, cursor: page.continueCursor, gameweek: gameweek.number, form });
@@ -78,10 +79,10 @@ export const playTestManagers = internalMutation({
 });
 
 /** The gameweek open now whose transfers have opened, unless its test managers have made it already. */
-async function gameweekToMake(ctx: QueryCtx, season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], at: number) {
+async function gameweekToMake(ctx: QueryCtx, season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], at: number, zone: string) {
   const open = gameweeks.find((one) => !deadlinePassed(one.deadline, at));
   // Every entry's window opens together: only its first gameweek's unlimited differs.
-  if (open === undefined || !transfersOpen(transferWeek(season, gameweeks, open, { firstGameweek: 0 }), at)) return undefined;
+  if (open === undefined || !transfersOpen(transferWeek(season, gameweeks, open, { firstGameweek: 0 }, zone), at)) return undefined;
   const made = await ctx.db.query("testManagerWeeks").withIndex("by_gameweek", (q) => q.eq("season", season._id).eq("gameweek", open.number)).first();
   return made === null ? open : undefined;
 }
@@ -96,10 +97,11 @@ async function formBefore(ctx: QueryCtx, season: Doc<"seasons">, gameweek: Doc<"
   return [...points].map(([key, total]) => ({ key, points: total }));
 }
 
-/** The season, its competition's name and gameweeks, and the gameweek being made. */
+/** The season, its competition's name and zone and gameweeks, and the gameweek being made. */
 interface SeasonAt {
   season: Doc<"seasons">;
   competition: string;
+  zone: string;
   gameweeks: Doc<"gameweeks">[];
   gameweek: Doc<"gameweeks">;
 }
@@ -128,12 +130,12 @@ async function makeWeek(
   ctx: MutationCtx,
   { entry, manager, favourite, week }: { entry: Doc<"entries">; manager: Doc<"managers">; favourite: string | undefined; week: Week },
 ): Promise<string | null> {
-  const { season, competition, gameweeks, gameweek } = week;
+  const { season, competition, zone, gameweeks, gameweek } = week;
   const stored = await storedWeek(ctx, entry._id, gameweek.number);
   if (stored === null) throw new Error(`Test manager ${manager.account} has no squad for gameweek ${gameweek.number}.`);
-  const window = transferWeek(season, gameweeks, gameweek, entry);
+  const window = transferWeek(season, gameweeks, gameweek, entry, zone);
   const buffs = buffRules(season, gameweeks, gameweek, await buffPlaysOf(ctx, entry._id));
-  const { free } = await transfersAt(ctx, season, gameweeks, entry, gameweek.number);
+  const { free } = await transfersAt(ctx, season, gameweeks, entry, gameweek.number, zone);
   const decisions = testManagerWeek(
     { style: manager.testStyle!, teamId: favourite },
     // Each pick on the team the roster lists him with now, as a manager's own saves read him.

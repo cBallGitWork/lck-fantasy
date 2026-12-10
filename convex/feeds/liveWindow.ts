@@ -222,7 +222,7 @@ export function biggestMultikill(killTimes: readonly (number | null)[]): number 
 
 /** A player's live stats in the scoring's shape. Gold lead at 15 is against the other team's
  *  player in the same role; with none, it is 0 and the reading carries an alert. Solo kills and
- *  steals are 0 until the series is final (spec/11). */
+ *  steals are 0 until the series is final, and Deathless waits for the game's end (spec/11). */
 export function livePlayerStats(reading: LiveReading, participantId: number): PlayerGameStats {
   const player = reading.players.find((p) => p.participantId === participantId);
   if (player === undefined) throw new Error(`No participant ${participantId} in live game ${reading.gameId}.`);
@@ -232,6 +232,8 @@ export function livePlayerStats(reading: LiveReading, participantId: number): Pl
   return {
     role: player.role, kills: player.kills, deaths: player.deaths, assists: player.assists, goldLeadAt,
     soloKills: 0, firstBlood: player.firstBlood, biggestMultikill: biggestMultikill(player.killTimes), steals: 0,
+    // Unset once finished, so a finished game's stats are the settled stats' shape.
+    ...(reading.finished ? {} : { playing: true }),
   };
 }
 

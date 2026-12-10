@@ -1,11 +1,12 @@
 import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
-import { ALERT_KINDS } from "./admin/alertKinds";
+import { alerts } from "./admin/alertTables";
 import { TEST_MANAGER_STYLES } from "./admin/testManagers";
 import { liveFrames, scheduledSeries } from "./feeds/liveTables";
 import { deadlineTiers, priceMoves, tierName } from "./gameweeks/deadlineTables";
 import { literals } from "./helpers";
+import { wrongCodes } from "./leagues/wrongCodes";
 import { writeKind } from "./signIn/writeLimits";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { placedWeekArg, PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
@@ -267,11 +268,10 @@ export default defineSchema({
     .index("by_country", ["season", "country"])
     .index("by_team", ["season", "team"])
     .index("by_code", ["code"]),
-  leagueEntries: defineTable({ league: v.id("leagues"), entry: v.id("entries") })
-    .index("by_league", ["league", "entry"])
-    .index("by_entry", ["entry"]),
+  leagueEntries: defineTable({ league: v.id("leagues"), entry: v.id("entries") }).index("by_league", ["league", "entry"]).index("by_entry", ["entry"]),
   /** Managers a private league's maker removed: they can't rejoin it (spec/08). */
   leagueRemovals: defineTable({ league: v.id("leagues"), entry: v.id("entries") }).index("by_league", ["league", "entry"]),
+  wrongCodes, // convex/leagues/wrongCodes.ts
   deadlineTiers, // convex/gameweeks/deadlineTables.ts
   /** Overall's Captains and buffs by tier for a gameweek, counted once at its deadline (spec/08; convex/leagues/tierPicks.ts). */
   tierPicks: defineTable({ season: v.id("seasons"), gameweek: v.number(), rows: v.array(tierPicksRow) }).index("by_gameweek", ["season", "gameweek"]),
@@ -282,19 +282,5 @@ export default defineSchema({
   simClock: defineTable({ now: v.number() }),
   testManagerWeeks: defineTable({ season: v.id("seasons"), gameweek: v.number() }).index("by_gameweek", ["season", "gameweek"]),
 
-  // Admin alerts (convex/admin/alerts.ts): what an admin must fix, never a silent gap (spec/11, Live).
-  alerts: defineTable({
-    at: v.number(),
-    /** The end of the match day it was raised on, in the competition's zone: one email per day. */
-    matchDayEnd: v.number(),
-    /** alertKinds.ts's `NewAlert`; required, as no deployment holds an alert row: none is created yet
-     *  (ARCHITECTURE.md) and staging is wiped each run (SPEC.md, Glossary). Unset `closedAt` is open. */
-    kind: literals(ALERT_KINDS),
-    message: v.string(),
-    names: v.array(v.string()),
-    closedAt: v.optional(v.number()),
-  })
-    .index("by_matchDayEnd", ["matchDayEnd"])
-    .index("by_kind_at", ["kind", "at"])
-    .index("by_closedAt", ["closedAt"]),
+  alerts, // convex/admin/alertTables.ts
 });

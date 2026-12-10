@@ -152,12 +152,19 @@ describe("Points' week Average and average Captain (spec/12, Points; Craig, 30 N
     expect(week).toMatchObject({ average: 24, captain: 4 });
   });
 
-  test("under Double Captain only the first Captain counts towards the average Captain", async () => {
+  test("under Double Captain only the first Captain counts towards the average Captain, at its ×2 (Craig, 8 Dec 2026)", async () => {
     const { t, season, entry } = await world();
     const twoCaptains = BRO_SQUAD.map((row): Row => (row[3] === "Hype" ? ["bot", "BRO", "bot", "Hype", true] : row));
     await entry("Ace", twoCaptains, 1, "Double Captain");
-    // Clozer, stored first, 6 ×1.5 is 9; Hype's 8 is left out.
-    expect(await t.action(store.weekPointsOf, { season, gameweek: 1 })).toMatchObject({ captain: 9 });
+    // Clozer, stored first, 6 ×2 is 12; Hype's 8 is left out.
+    expect(await t.action(store.weekPointsOf, { season, gameweek: 1 })).toMatchObject({ captain: 12 });
+  });
+
+  test("before anyone has scored, the Average and the average Captain are null, a dash (Craig, 9 Dec 2026)", async () => {
+    const { t, season, entry } = await world();
+    await entry("Ace", BRO_SQUAD);
+    // Gameweek 2 has no games stored yet.
+    expect(await t.action(store.weekPointsOf, { season, gameweek: 2 })).toMatchObject({ average: null, captain: null });
   });
 
   test("no entry, no breakdown", async () => {

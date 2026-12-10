@@ -26,6 +26,17 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
   split's points.
 - So Overall gives three global tables: the season, Split 1 and Split 2 ("And have a split 1 and
   2 league", Craig, 13 Nov 2026).
+- Ties on points go to fewer transfers, as in FPL. Only regular transfers count (Craig, 14 Nov 2026).
+  Still level: the most Captain points, then the lowest team value, then the lowest team id, so no
+  two managers share a rank (Craig, 8 Dec 2026). The same in every league, Overall included.
+  - Transfers and Captain points count over the tab's weeks, as points do: a Split 2 tab counts
+    Split 2's, and a private league's tables count from its start.
+  - Captain points are what the Captain brought in, the doubling included; under Double Captain,
+    both Captains'. Example: Faker scores 10 as Captain, so 20 counts; Double Captain on Chovy (8)
+    and Faker (10) counts 36.
+  - Team value is the squad's value plus the bank, as FPL shows it, when the table is worked out.
+    Lower ranks higher.
+  - The team id is the order teams were made in, so the team made first ranks higher.
 
 ## Legend and Rise
 
@@ -55,7 +66,10 @@ In Split 2 the Overall league splits in two, as the LCK splits into its Legend a
   17 Nov 2026).
 - A private league's scoring starts from the gameweek its maker picks. Example: a league made in
   gameweek 4 can count from gameweek 4. The choice is this gameweek or a later one, this one by
-  default (Craig, 14 Nov 2026).
+  default (Craig, 14 Nov 2026). This gameweek is the next one open for transfers, as FPL: a league
+  made on Saturday after week 4's deadline offers week 5 first (Craig, 8 Dec 2026).
+- A league's name is at most 30 letters, checked on the server too; the cap is data. An admin can
+  rename an offensive league (Craig, 8 Dec 2026).
 - Anyone with a league's address can read its table, member or not, as FPL; joining still needs
   the code (Craig, 8 Dec 2026).
 - The maker can rename the league, remove a manager and delete it. Any member can leave. As in
@@ -65,11 +79,6 @@ In Split 2 the Overall league splits in two, as the LCK splits into its Legend a
 - The maker can't leave without deleting the league (Craig, 14 Nov 2026).
 - A manager the maker removes can't rejoin that league, as FPL bans them. The confirm reads
   "Remove Baron Steal FC? They can't rejoin." (Craig, 17 Nov 2026).
-- Ties on points go to fewer transfers, as in FPL. Only regular transfers count (Craig, 14 Nov 2026).
-- Still level, more Captain points over the tab's weeks rank higher, doubling included (Faker's 10
-  as Captain counts 20; under Double Captain both count). Then the lower team value (squad plus
-  bank), then the team made first. No two managers ever share a rank, in any league, Overall
-  included (Craig, 8 Dec 2026, #651).
 - A manager can be in up to 25 private leagues, and a private league has no size cap, as in FPL.
   Both numbers are data.
 - A code no league has keeps the Join sheet open, with "No league with that code" under the box,
@@ -150,7 +159,7 @@ As FPL's (Craig, 13 Nov 2026):
 
 - It lists the manager's leagues: Overall, their country, their team, then their private leagues,
   each with their rank and how it moved. Example: Overall 12,408 ▲, United Kingdom 311 ▼, T1
-  1,920 ▲, Pub League 3rd.
+  1,920 ▲, Pub League 3. Ranks are plain numbers ([spec/12](12-pages.md)).
 - A league's table shows rank, a movement arrow, team and manager name, gameweek points and total,
   with the season and each split as tabs above it. A row opens that manager's team.
 - A Captain column shows each manager's Captain for the gameweek in the Week column, on every tab.
@@ -173,7 +182,8 @@ As FPL's (Craig, 13 Nov 2026):
     Coach Diff.
   - A tier nobody holds keeps its row, with a dash for its Captain and its buff.
 - A chase tag on the manager's own row shows the points to the rank above (16 pts to 1st), their
-  lead over 2nd when 1st (+16 clear), and nothing when level (Craig, 14 Nov 2026). Overall's table
+  lead over 2nd when 1st (+16 clear), and nothing when level on points, ranked apart by
+  the tie-break (Craig, 14 Nov 2026). Overall's table
   has none: Points shows the gap to the next tier (Craig, 27 Nov 2026).
 - Leagues in the top bar opens Overall's table, the manager's leagues listed beside it (Craig,
   17 Nov 2026).

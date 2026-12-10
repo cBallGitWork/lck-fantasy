@@ -48,15 +48,3 @@ The last three were grilled on 9 Dec 2026 (spec/12: Points and the Series page).
 - The team's name on its shirt, so a 28px shirt says whose it is, such as the code on the hem or
   collar (Craig, 17 Nov 2026). Redraws all ten: for the shirts' design round after the reskin.
 - The screens and the look ([docs/design/](design/)). Shirts and player photos are settled in [spec/13](../spec/13-korean-touches.md#shirts-and-crests).
-
-## From the regression pack (30 Nov 2026)
-
-Three of the pack's 157 open questions (`qa/regression-pack.csv`, Type `Open question`); the rest wait in the pack. Ties and Legend's line: settled 8 Dec 2026 (#651, spec/08).
-
-- **League names: a cap and moderation** (LG-067, LG-068, LG-802). The box stops at 30 letters, the
-  server checks none, and any word is allowed. Recommended: 30 is data, checked on the server too,
-  and an admin can rename an offensive league as with banners. Alternative: a word list that refuses
-  names at the box.
-- **"This gameweek" after its deadline** (LG-075). A league made on Saturday after week 4's deadline:
-  is "this gameweek" week 4 (already locked) or week 5? Recommended: week 5, the next one open for
-  transfers, as FPL. Alternative: week 4, so the league counts the week being played.

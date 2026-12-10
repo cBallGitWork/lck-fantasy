@@ -34,6 +34,8 @@ In Split 2 the Overall league splits in two, as the LCK splits into its Legend a
 
 - At the start of Split 2, the top half of Split 1's Overall table goes into Legend; the rest go
   into Rise. Example: with 10,000 managers, ranks 1 to 5,000 are Legend.
+- On an odd count the middle manager goes into Legend: with 10,001 managers, ranks 1 to 5,001
+  are Legend (Craig, 8 Dec 2026, #651).
 - Points carry over: Legend and Rise rank by season points, Split 1 included ("Scores carry
   over").
 - A manager who joins in Split 2 goes into Rise.
@@ -58,6 +60,10 @@ In Split 2 the Overall league splits in two, as the LCK splits into its Legend a
 - A manager the maker removes can't rejoin that league, as FPL bans them. The confirm reads
   "Remove Baron Steal FC? They can't rejoin." (Craig, 17 Nov 2026).
 - Ties on points go to fewer transfers, as in FPL. Only regular transfers count (Craig, 14 Nov 2026).
+- Still level, more Captain points over the tab's weeks rank higher, doubling included (Faker's 10
+  as Captain counts 20; under Double Captain both count). Then the lower team value (squad plus
+  bank), then the team made first. No two managers ever share a rank, in any league, Overall
+  included (Craig, 8 Dec 2026, #651).
 - A manager can be in up to 25 private leagues, and a private league has no size cap, as in FPL.
   Both numbers are data.
 - A code no league has keeps the Join sheet open, with "No league with that code" under the box,

@@ -170,7 +170,7 @@ export function LeaguesScreen() {
     onFindMe: () => setPage(FIRST_PAGE),
   };
   const actions: LeagueActions = {
-    onCopyLink: () => (league.kind === "private" ? copy("Copy link", joinLink(league.code)) : Promise.resolve(false)),
+    onCopyLink: () => (league.kind === "private" ? copy(WORDS.copyLink, joinLink(league.code)) : Promise.resolve(false)),
     onRename: (name) => setMine(renameLeague(mine, league.id, name)),
     onRemove: (row) => open({ kind: "remove", id: league.id, managerId: row.managerId, team: row.team }),
     onDelete: () => open({ kind: "delete", id: league.id }),
@@ -221,8 +221,8 @@ export function LeaguesScreen() {
       {form?.kind === "created" && (
         <CreatedSheet
           league={form.league}
-          onCopyCode={() => copy("Copy code", form.league.code)}
-          onCopyLink={() => copy("Copy link", joinLink(form.league.code))}
+          onCopyCode={() => copy(WORDS.copyCode, form.league.code)}
+          onCopyLink={() => copy(WORDS.copyLink, joinLink(form.league.code))}
           onClose={close}
         />
       )}

@@ -1,4 +1,4 @@
-import { count, cx, DOT, GoLink, Hint, HINTS, MainAction, NONE, ordinal, OutlinedKey, Panel, plural, RankMove, tierName } from "../../parts";
+import { count, cx, DOT, GoLink, Hint, HINTS, MainAction, NONE, OutlinedKey, Panel, plural, RankMove, tierName } from "../../parts";
 import { leagueGo } from "../../paths";
 import { capReason } from "./forms";
 import "./LeagueList.css";
@@ -92,7 +92,7 @@ function ListRow({ league, open }: { league: LeagueSummary; open: boolean }) {
         <LeagueMark mark={mark} />
         {name}
       </span>
-      <b className="num">{unrankedOverall ? "" : !ranked ? NONE : isPrivate ? ordinal(rank) : count(rank)}</b>
+      <b className="num">{unrankedOverall ? "" : !ranked ? NONE : count(rank)}</b>
       <span className="leagues__list-move">{!unrankedOverall && <RankMove move={league.move} />}</span>
       {(isPrivate || ranked) && <small>{isPrivate ? plural(size, WORDS.manager) : ofSize(count(size))}</small>}
     </GoLink>

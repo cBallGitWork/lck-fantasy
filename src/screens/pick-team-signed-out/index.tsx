@@ -1,13 +1,10 @@
 import { COUNTRIES } from "../../fixtures/managers";
-import { useAnnounce, useDevState, useSignIn } from "../../parts";
+import { browserStorage, useAnnounce, useDevState, useSignIn } from "../../parts";
 import { COMPETITION_ID, NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtures";
 import { FrontDoor } from "./FrontDoor";
 import { forgetGuestSquad, keepGuestSquad, readGuestSquad } from "./guestSquad";
 import { countryFrom, EMPTY_SQUAD } from "./pick";
 import { SAVE_NOT_LIVE } from "./words";
-
-/** This browser's storage; none outside a browser. */
-const browserStorage = () => (typeof localStorage === "undefined" ? undefined : localStorage);
 
 /** Runs `run` on the browser's storage; where it is blocked (a private window), says so and goes on. */
 function withStorage<T>(run: (storage: Storage) => T, otherwise: T): T {

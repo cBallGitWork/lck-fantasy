@@ -7,7 +7,7 @@ import { internal } from "../_generated/api";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { raiseAlert } from "../admin/alerts";
 import { now } from "../admin/clock";
-import { requireSeason } from "../world/season";
+import { requireSeason, requireSeasonById } from "../world/season";
 import { errorText } from "../helpers";
 import { parseLiveWindow, readWindow } from "./liveWindow";
 import { MS_PER_SECOND } from "../../shared/time";
@@ -83,9 +83,7 @@ export function liveRow(ctx: QueryCtx, esportsGameId: string) {
 
 /** The season's live settings and its competition's time zone, which dates an alert's match day. */
 async function liveSettings(ctx: MutationCtx, row: Doc<"liveFrames">) {
-  const season = await ctx.db.get(row.season);
-  const competition = season === null ? null : await ctx.db.get(season.competition);
-  if (season === null || competition === null) throw new Error(`Live game ${row.esportsGameId}'s season is gone.`);
+  const { season, competition } = await requireSeasonById(ctx, row.season, `Live game ${row.esportsGameId}`);
   return { live: season.settings.live, goldLeadAtMinutes: season.settings.scoring.player.goldLeadAt.atMinutes, zone: competition.timeZone };
 }
 

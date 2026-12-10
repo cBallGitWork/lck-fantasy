@@ -1,11 +1,15 @@
 // The sim's check (spec/10, The road to launch, step 1): each test manager's gameweek, as the game
 // scored it, against the backtest scorer's re-derivation. Any difference, exact to the point, in his
 // week total, a pick's game points, or the Captain's or the buff's share is a mismatch, one alert
-// each (Craig, 19 Nov 2026, #401).
-import type { MutationCtx } from "../_generated/server";
-import type { WeekScore } from "../gameweeks/weekPoints";
+// each (Craig, 19 Nov 2026, #401). It runs after each sim press, on every gameweek the press scored.
+import { v } from "convex/values";
+import { internal } from "../_generated/api";
+import { internalMutation, type MutationCtx } from "../_generated/server";
+import { ENTRIES_PER_PAGE, squadGames, storedGameweek } from "../gameweeks/pointsStore";
+import { scoreWeek, type WeekScore } from "../gameweeks/weekPoints";
 import type { NewAlert } from "./alertKinds";
 import { raiseAlert } from "./alerts";
+import { rederiveWeek } from "./backtestScorer";
 
 type MismatchPart = "total" | "gamePoints" | "captainShare" | "buffShare";
 
@@ -21,8 +25,11 @@ export interface Mismatch {
   backtest: number | null;
 }
 
+/** The game's score of a week, its total as stored: null when no row was stored. */
+type AppScore = Omit<WeekScore, "total"> & { total: number | null };
+
 /** Every difference between the game's score and the backtest's, total first. */
-export function weekMismatches(manager: string, gameweek: number, app: WeekScore, backtest: WeekScore): Mismatch[] {
+export function weekMismatches(manager: string, gameweek: number, app: AppScore, backtest: WeekScore): Mismatch[] {
   const found: Mismatch[] = [];
   const differs = (part: Exclude<MismatchPart, "gamePoints">) => {
     if (app[part] !== backtest[part]) found.push({ manager, gameweek, part, app: app[part], backtest: backtest[part] });
@@ -59,7 +66,46 @@ export function mismatchAlert(m: Mismatch): NewAlert {
   };
 }
 
-/** Raises one alert per mismatch, dated in the competition's `zone`. */
+/** Raises one alert per mismatch, dated in the competition's `zone`, unless the same one stands open:
+ *  a week checked again after each press is one row while it stays wrong. */
 export async function raiseMismatches(ctx: MutationCtx, mismatches: readonly Mismatch[], zone: string): Promise<void> {
-  for (const m of mismatches) await raiseAlert(ctx, mismatchAlert(m), zone);
+  if (mismatches.length === 0) return;
+  const open = await ctx.db.query("alerts").withIndex("by_closedAt", (q) => q.eq("closedAt", undefined)).collect();
+  const raised = new Set(open.filter((alert) => alert.kind === "pointsMismatch").map((alert) => alert.message));
+  for (const m of mismatches) {
+    const alert = mismatchAlert(m);
+    if (raised.has(alert.message)) continue;
+    raised.add(alert.message);
+    await raiseAlert(ctx, alert, zone);
+  }
 }
+
+/**
+ * One page of `gameweek`'s test managers checked from `cursor`, then the next page in its own run: the
+ * points stored for each (convex/gameweeks/entryGameweeks.ts, which runs it after storing them on a
+ * sim press) and the game's scoring of his week, against the backtest scorer's. Pages match the
+ * store's, so a season of 1,000 stays inside Convex's per-function read limit.
+ */
+export const checkGameweek = internalMutation({
+  args: { season: v.id("seasons"), gameweek: v.number(), cursor: v.union(v.string(), v.null()) },
+  handler: async (ctx, { season, gameweek, cursor }) => {
+    const stored = await storedGameweek(ctx, season, gameweek, { cursor, numItems: ENTRIES_PER_PAGE });
+    const found: Mismatch[] = [];
+    let checked = 0;
+    for (const { entry, week } of stored.weeks.values()) {
+      if ((await ctx.db.get(entry.manager))?.testStyle === undefined) continue;
+      const row = await ctx.db
+        .query("entryGameweeks")
+        .withIndex("by_entry", (q) => q.eq("entry", entry._id).eq("gameweek", gameweek))
+        .unique();
+      const games = squadGames(week.squad, stored.games);
+      const app = { ...scoreWeek(week, games, stored.rules), total: row?.points ?? null };
+      found.push(...weekMismatches(week.manager, gameweek, app, rederiveWeek(week, games, stored.rules)));
+      checked++;
+    }
+    const competition = await ctx.db.get((await ctx.db.get(season))!.competition);
+    await raiseMismatches(ctx, found, competition!.timeZone);
+    if (!stored.isDone) await ctx.scheduler.runAfter(0, internal.admin.seasonCheck.checkGameweek, { season, gameweek, cursor: stored.continueCursor });
+    return { checked, mismatches: found.length, isDone: stored.isDone };
+  },
+});

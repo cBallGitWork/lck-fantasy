@@ -83,7 +83,7 @@ export interface PrivateLeague {
 }
 
 /** Each private league's sponsor cheers for a gameweek: to its top manager of the gameweek, ranked
- *  as the league's table ranks (spec/08: ties on points go to fewer transfers, then share first).
+ *  as the league's table ranks (spec/08: ties on points go to fewer transfers, then the tie chain).
  *  The line is drawn by weight from the sponsor lines that fit the manager's week, the league as
  *  the one they top; a league whose top has no fitting line sends none. `roll` gives numbers in
  *  [0, 1). */

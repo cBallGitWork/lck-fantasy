@@ -8,8 +8,8 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type QueryCtx } from "../_generated/server";
 import { seeded } from "../../shared/seeded";
 import { entryOf, signUpMarket, storeNewTeam, type SignUpMarket } from "../signIn/store";
-import { pickKey, type Pick } from "../squads/squad";
-import { pickOfPrice, priceRowsOf, requireSeason } from "../world/season";
+import { pickKey } from "../squads/squad";
+import { requireSeason } from "../world/season";
 import { now } from "./clock";
 import { competitionsOf, rollFavouriteTeam, rollTestManager, testManagerCount, type TestManagerGroup } from "./testManagerRoll";
 import { testManagerFirstSquad, type FirstSquadWeek, type TestManagerHabits } from "./testManagers";
@@ -84,9 +84,9 @@ async function seasonForTestManagers(ctx: QueryCtx, competition: string, year: n
   const { season } = await requireSeason(ctx, competition, year);
   const market = await signUpMarket(ctx, competition, season._id, at);
   if (market === null) throw new Error(`Every ${competition} ${year} deadline has passed: test managers can't sign up.`);
-  const rows = await priceRowsOf(ctx, season._id);
-  const pool = [...new Map(rows.map(pickOfPrice).map((pick): [string, Pick] => [pickKey(pick), pick])).values()]
-    .filter((pick) => market.prices.has(pickKey(pick)));
+  // Each pick on his team and in his role at the first gameweek, as the sign-up rules check him: a
+  // later price row may list him on another team (the 2026 sim's Aiming, #401).
+  const pool = [...market.roster.values()].filter((pick) => market.prices.has(pickKey(pick)));
   const teamCodes = [...new Set(pool.map((pick) => pick.teamId))];
   const teamRows = await teamRowsOf(ctx, competition, teamCodes);
   const { settings } = season;

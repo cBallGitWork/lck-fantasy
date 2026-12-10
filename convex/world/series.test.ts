@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { BRION, DRX, OE_SERIES_GAMES as games } from "../feeds/fixtures/oe.fixture";
 import { SPEC_FINAL_AFTER_MS } from "./world.fixture";
-import { groupSeries, seriesState } from "./series";
+import { forfeitSeries, groupSeries, seriesState } from "./series";
 import { MS_PER_HOUR } from "../../shared/time";
 
 describe("groupSeries", () => {
@@ -36,6 +36,18 @@ describe("groupSeries", () => {
     expect(series.map((s) => s.games.map((g) => g.gameId))).toEqual([[one!.gameId, two!.gameId, three!.gameId]]);
     expect(series[0]!.score).toEqual([1, 2]);
     expect(unplaced.map((g) => g.gameId)).toEqual(["remake"]);
+  });
+});
+
+describe("forfeitSeries (SC-621, #661)", () => {
+  const at = Date.UTC(2027, 3, 1, 8);
+  test("BFX can't field five: DNS is given a 2-0 with no games, ending when it was to start", () => {
+    expect(forfeitSeries("DNS", "BFX", 2, at)).toEqual({ teamIds: ["DNS", "BFX"], games: [], score: [2, 0], endedAt: at });
+  });
+
+  test("one team twice, or no game awarded, is refused", () => {
+    expect(() => forfeitSeries("DNS", "DNS", 2, at)).toThrow("two teams");
+    expect(() => forfeitSeries("DNS", "BFX", 0, at)).toThrow("at least one game");
   });
 });
 

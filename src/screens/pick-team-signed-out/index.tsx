@@ -6,6 +6,7 @@ import { COUNTRIES } from "../../fixtures/managers";
 import { TEAMS as TEAM_NAMES, type TeamCode } from "../../fixtures/week3";
 import { browserStorage, browserZone, Empty, Loading, momentIn, PageFrame, PageHead, useDevState, useSignIn, weekName } from "../../parts";
 import { PATHS } from "../../paths";
+import { TERMS_VERSION } from "../../../shared/legal";
 import { REGION, SEASON_DATA } from "../../../shared/region";
 import { COMPETITION_ID, NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtures";
 import { FrontDoor, type FrontDoorProps, type SavedTeam } from "./FrontDoor";
@@ -17,9 +18,6 @@ import { SAVE_NOT_LIVE, WORDS } from "./words";
 
 /** The season the front door signs up to: the region's, from its data. */
 const SEASON = { competition: REGION.name, year: SEASON_DATA.year };
-
-/** The version of the Terms and Privacy the 16+ box is ticked against: the day docs/legal/ last changed. */
-const TERMS_VERSION = "2026-11-30";
 
 /** Runs `run` on the browser's storage; where it is blocked (a private window), says so and goes on. */
 function withStorage<T>(run: (storage: Storage) => T, otherwise: T): T {

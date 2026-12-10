@@ -181,6 +181,10 @@ describe("a press's line", () => {
     expect(playedLine({ to: null, series: 0, deadlines: [] }, ZONE)).toBe(WORDS.noGamesLeft);
   });
 
+  test("says when a second press was ignored (DA-073)", () => {
+    expect(playedLine({ ignored: true }, ZONE)).toBe("Ignored: another press had already played that day.");
+  });
+
   test("a moment is written in the admin's own zone, with no label", () => {
     expect(simMoment(kst(15, 17), ZONE)).toBe("Fri 15 Jan 8:00am");
     expect(simMoment(kst(15, 17), "Asia/Seoul")).toBe("Fri 15 Jan 5:00pm");

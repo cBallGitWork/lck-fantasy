@@ -62,13 +62,13 @@ describe("Save team's refusals are said, never silent (spec/09, Signing up)", ()
 
   test("a deadline that moved prices says by how much it is over", () => {
     const problems = [{ rule: "squad" as const, problem: { rule: "overBudget" as const, budget: 100_000_000, cost: 100_300_000 } }];
-    expect(refusedLine({ rule: "signUp", problems }, zone)).toBe("Not saved: ₩0.3m over at today's prices.");
+    expect(refusedLine({ rule: "signUp", problems }, zone)).toBe("Not saved. You're ₩0.3m over at today's prices. Make a swap.");
   });
 
   test("each rule has its line; the new-team limit says when to try again", () => {
-    expect(refusedLine({ rule: "seasonOver" }, zone)).toBe("The last deadline has passed. Sign-up is shut for this season.");
+    expect(refusedLine({ rule: "seasonOver" }, zone)).toBe("Not saved. The season's last deadline has passed.");
     expect(refusedLine({ rule: "signUp", problems: [{ rule: "teamNameTooLong", maxLength: 20 }] }, zone)).toBe("Not saved. Check your squad and answers, then try again.");
-    expect(refusedLine({ rule: "tooManyWrites", kind: "newTeams", retryAt: Date.parse("2027-01-21T09:00:00Z") }, zone)).toBe("Too many new teams. Try again Thu 9:00am.");
+    expect(refusedLine({ rule: "tooManyWrites", kind: "newTeams", retryAt: Date.parse("2027-01-21T09:00:00Z") }, zone)).toBe("Not saved. Too many new teams. Try again Thu 9:00am.");
   });
 
   test("saved, refused by a rule, or failed: each said", async () => {
@@ -76,7 +76,7 @@ describe("Save team's refusals are said, never silent (spec/09, Signing up)", ()
     const refused = async () => {
       throw new ConvexError({ rule: "hasTeam" });
     };
-    expect(await savedOrRefused(refused, zone)).toEqual({ refused: "This account already has a team." });
+    expect(await savedOrRefused(refused, zone)).toEqual({ refused: "Not saved. This account already has a team." });
     const error = vi.spyOn(console, "error").mockImplementation(noop);
     const broken = async () => {
       throw new Error("offline");

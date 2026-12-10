@@ -73,7 +73,7 @@ test("on the server's players: Auto-fill, Save team saves, a second Save is refu
       "Europe/London",
     );
   expect(await save()).toEqual({ saved: true });
-  expect(await save()).toEqual({ refused: "This account already has a team." });
+  expect(await save()).toEqual({ refused: "Not saved. This account already has a team." });
   // Back from Log in, the account has its team, so the front door takes it to Pick Team.
   expect(await guest.query(api.signIn.store.hasTeam, LCK)).toBe(true);
 });

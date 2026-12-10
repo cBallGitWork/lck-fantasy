@@ -19,7 +19,7 @@ import {
   type GuestPlayer,
 } from "./pick";
 import type { SaveOutcome } from "./save";
-import { continueSignIn, firstSignUpStep, LogInSheet, SignUpStepOne, SignUpStepTwo, type SignUpAnswers, type TeamOption } from "./SignUp";
+import { continueSignIn, firstSignUpStep, LogInSheet, SignUpStepOne, SignUpStepTwo, type Provider, type SignUpAnswers, type TeamOption } from "./SignUp";
 import { joinedCheer, keyFor, nextAgainst, WORDS } from "./words";
 import "./pick-team-signed-out.css";
 
@@ -85,7 +85,7 @@ export function FrontDoor(props: FrontDoorProps) {
   }, [joined, onJoined]);
 
   const say = (message: string) => setToast({ message, n: (toast?.n ?? 0) + 1 });
-  const continueWith = (chosen: Parameters<typeof continueSignIn>[0]) => void continueSignIn(chosen, signIn).then((line) => line && say(line));
+  const signInWith = (chosen: Provider) => void continueSignIn(chosen, signIn).then((line) => line && say(line));
   const save = async (favouriteTeam: string) => {
     setSaving(true);
     const outcome = await props.onSave({ squad, answers: { ...answers, favouriteTeam } });
@@ -195,8 +195,8 @@ export function FrontDoor(props: FrontDoorProps) {
           {WORDS.save}
         </MainAction>
       </div>
-      {step === "logIn" && <LogInSheet onContinue={continueWith} onClose={() => setStep(0)} />}
-      {step === 1 && <SignUpStepOne squadSize={squadSize(rules.squad)} onContinue={continueWith} onClose={() => setStep(0)} />}
+      {step === "logIn" && <LogInSheet onContinue={signInWith} onClose={() => setStep(0)} />}
+      {step === 1 && <SignUpStepOne squadSize={squadSize(rules.squad)} onContinue={signInWith} onClose={() => setStep(0)} />}
       {step === 2 && (
         <SignUpStepTwo
           answers={answers}

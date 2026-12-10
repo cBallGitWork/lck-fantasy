@@ -4,6 +4,10 @@ import type { Id } from "../_generated/dataModel";
 import { entryTotals, gameweeksPlayed, pointsTotals } from "./entryGameweeks";
 import { ENTRIES_PER_PAGE } from "./pointsStore";
 import { BRO_SQUAD, T1_SQUAD, world } from "./pointsStore.fixture";
+import { gameOnePlayer, OE_FIXTURE_GAMES, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS } from "../feeds/fixtures/oe.fixture";
+import { leaguepediaPage } from "../feeds/fixtures/leaguepedia.fixture";
+import { leaguepediaGameKey } from "../feeds/leaguepedia";
+import { gameByOeId } from "../feeds/load";
 
 const store = internal.gameweeks.entryGameweeks.storeGameweekPoints;
 
@@ -94,6 +98,54 @@ describe("each entry's gameweek points, stored (#622)", () => {
     const rows = await rowsOf(w, 1);
     expect(rows.map((row) => row.entry).sort()).toEqual([...ids].sort());
     expect(rows.find((row) => row.entry === ids.at(-1))!.points).toBe(48);
+  });
+});
+
+describe("a stats correction (spec/10; spec/11, Final; Craig, 8 Dec 2026, #662)", () => {
+  /** Oracle's Elixir's file again with Clozer's game 1 kills corrected up by 5: he is Ace's Captain. */
+  const correct = ({ t }: World) => {
+    const clozer = gameOnePlayer("Clozer").raw;
+    const rows = OE_FIXTURE_ROWS.map((row) => (row === clozer ? { ...row, kills: String(Number(row.kills) + 5) } : row));
+    return t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: OE_FIXTURE_LEAGUE });
+  };
+
+  /** Gameweek 1 stored, corrected and stored again: Ace's Points total and the stored rows, before and after. */
+  async function storedAround(state: "live" | "final") {
+    const w = await world();
+    const ace = await w.entry("Ace", BRO_SQUAD);
+    await w.entry("Bea", T1_SQUAD);
+    await patchGameweek(w, 1, { state });
+    const read = async () => ({
+      total: (await w.t.action(internal.gameweeks.pointsStore.weekPointsOf, { season: w.season, gameweek: 1, entry: ace })).mine!.total,
+      rows: (await rowsOf(w, 1)).map(({ entry, points }) => ({ entry, points })),
+    });
+    await w.t.mutation(store, { season: w.season, gameweek: 1, cursor: null });
+    const before = await read();
+    const loaded = await correct(w);
+    await w.t.mutation(store, { season: w.season, gameweek: 1, cursor: null });
+    return { before, after: await read(), loaded };
+  }
+
+  test("in a week still open, it rescores the series", async () => {
+    const { before, after, loaded } = await storedAround("live");
+    expect(loaded.kept).toEqual([]);
+    expect(after.total).toBeGreaterThan(before.total);
+    expect(after.rows).not.toEqual(before.rows);
+  });
+
+  test("once the week is final, neither its points nor what its ranks read move", async () => {
+    const { before, after, loaded } = await storedAround("final");
+    expect(loaded.kept).toEqual(OE_FIXTURE_GAMES.map((game) => game.gameId));
+    expect(after).toEqual(before);
+  });
+
+  test("once the week is final, a Leaguepedia page loaded again leaves its game as it stood", async () => {
+    const w = await world();
+    await patchGameweek(w, 1, { state: "final" });
+    const gameId = OE_FIXTURE_GAMES[0]!.gameId;
+    const key = leaguepediaGameKey(gameId);
+    expect(await w.t.mutation(internal.feeds.load.loadLeaguepedia, { gameId, key, payload: leaguepediaPage(gameId), league: OE_FIXTURE_LEAGUE })).toEqual({ kept: true });
+    expect(await w.t.run(async (ctx) => (await gameByOeId(ctx, gameId))!.matchDataKey ?? null)).toBeNull();
   });
 });
 

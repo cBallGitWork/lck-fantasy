@@ -1,7 +1,13 @@
 // Test fixtures for the leagues: spec/08's starting tier cut-offs as they stand (14 Nov 2026), for
 // tests only. The live values are the season's settings (`tierCutoffs` in data/lck/season-2027.json);
-// tierPicksStore.test.ts checks the stored season's equal these.
+// tierPicksStore.test.ts checks the stored season's equal these. Also a table's gameweek row.
+import type { EntryGameweek } from "./tables";
 import type { Division, TierCutoff, TierName } from "./tiers";
+
+/** An entry's gameweek as a table reads it: no transfers, Captain points or team value unless given. */
+export function entryWeek(gameweek: number, points: number, rest: Partial<Omit<EntryGameweek, "gameweek" | "points">> = {}): EntryGameweek {
+  return { gameweek, points, transfers: 0, captainPoints: 0, teamValue: 0, ...rest };
+}
 
 const divisions = (tier: TierName, tops: [number, number, number, number]): TierCutoff[] =>
   tops.map((topPercent, i) => ({ tier, division: (i + 1) as Division, topPercent }));

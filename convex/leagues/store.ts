@@ -9,6 +9,7 @@ import { refuse } from "../refusal";
 import { signedInAccount } from "../signIn/store";
 import { countWrite, type WriteKind } from "../signIn/writeLimits";
 import { gameweekOf, gameweeksOf } from "../gameweeks/gameweek";
+import { requireSeasonById } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import {
   autoLeagues,
@@ -63,7 +64,8 @@ export const changeFavouriteTeam = internalMutation({
   handler: async (ctx, { entry, team }) => {
     const { row } = await ownEntryWriting(ctx, entry, "saves");
     if (!canChangeFavouriteTeam(await firstDeadlineOf(ctx, row), await now(ctx))) throw refuseLeague({ rule: "favouriteTeamFixed" });
-    if (!(await teamCodesOf(ctx, await competitionNameOf(ctx, row.season))).has(team)) throw refuseLeague({ rule: "unknownTeam", teamId: team });
+    const { competition } = await requireSeasonById(ctx, row.season, `Entry ${row._id}`);
+    if (!(await teamCodesOf(ctx, competition.name)).has(team)) throw refuseLeague({ rule: "unknownTeam", teamId: team });
     // Every entry joins its team's league at sign-up, so one that isn't in it is a broken row, said so.
     const old = await membership(ctx, await autoLeague(ctx, row.season, { kind: "team", teamId: row.favouriteTeam }), entry);
     if (old === null) throw new Error(`Entry ${entry} isn't in its favourite team's league.`);
@@ -192,15 +194,6 @@ export const leaguesOf = internalQuery({
     return leagues.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
   },
 });
-
-/** A season's competition's name, which its teams are held under (convex/world/teams.ts). */
-async function competitionNameOf(ctx: QueryCtx, seasonId: Id<"seasons">): Promise<string> {
-  const season = await ctx.db.get(seasonId);
-  if (season === null) throw new Error(`No season ${seasonId}.`);
-  const competition = await ctx.db.get(season.competition);
-  if (competition === null) throw new Error(`No competition ${season.competition} for season ${seasonId}.`);
-  return competition.name;
-}
 
 async function entryAndManager(ctx: QueryCtx, entry: Id<"entries">): Promise<{ row: Doc<"entries">; manager: Doc<"managers"> }> {
   const row = await ctx.db.get(entry);

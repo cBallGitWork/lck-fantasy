@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { SPEC_TIER_CUTOFFS as CUTOFFS } from "./leagues.fixture";
+import { SPEC_TIER_CUTOFFS as CUTOFFS, entryWeek } from "./leagues.fixture";
 import { leagueTable, legendAndRise, type LeagueMember, type TableRow } from "./tables";
 import { finalTiers, overallTier, tierGaps } from "./tiers";
 
@@ -46,7 +46,8 @@ describe("overallTier", () => {
     const SEASON = { first: 1, last: 2 };
     const members: LeagueMember[] = Array.from({ length: 10 }, (_, i) => ({
       entryId: `m${i + 1}`,
-      gameweeks: [{ gameweek: 1, points: 100 - i, transfers: 0 }, { gameweek: 2, points: 10, transfers: 0 }],
+      gameweeks: [entryWeek(1, 100 - i), entryWeek(2, 10)],
+      madeAt: 0,
     }));
     const split1 = leagueTable(members, { first: 1, last: 1 }, 1, 1);
     const { rise } = legendAndRise(split1, members.map((m) => m.entryId));

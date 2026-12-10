@@ -12,30 +12,38 @@ import { storedSeriesGames } from "../stats/storedSeries";
 import type { PlayedBuff } from "../squads/buffs";
 import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/squad";
 import { playedBuff, storedWeek, transfersAt } from "../squads/storedWeek";
-import { pricedPickOf, settingsOf } from "../world/season";
+import { pricedPickOf, requireSeasonById, settingsOf } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { gameweekOf, gameweeksOf, nextGameweek } from "./gameweek";
 import { seriesLine, seriesYou, type SeriesLine, type SeriesPoints } from "./seriesLine";
 import { weekAverages, type AveragedWeek } from "./weekAverage";
 import { pickSeriesPoints, pickWeekPoints, scoreWeek, scoringRulesOf, type ManagerWeek, type PickSeries, type ScoringRules, type WeekGames } from "./weekPoints";
 
-/** The gameweek a series is played in: the last whose deadline its game 1 started after. */
-async function gameweekOfSeries(ctx: QueryCtx, season: Id<"seasons">, series: Doc<"series">): Promise<number> {
-  const first = await ctx.db.get(series.firstGame);
+/** When a series started: its game 1's start, or a forfeit's scheduled start (#661). */
+async function seriesStart(ctx: QueryCtx, series: Doc<"series">): Promise<number> {
+  if (series.forfeitAt !== undefined) return series.forfeitAt;
+  const first = series.firstGame === undefined ? null : await ctx.db.get(series.firstGame);
   if (first === null) throw new Error(`Series ${series._id} has lost its game 1.`);
+  return first.startedAt;
+}
+
+/** The gameweek a series is played in: the last whose deadline it started after. */
+async function gameweekOfSeries(ctx: QueryCtx, season: Id<"seasons">, series: Doc<"series">): Promise<number> {
+  const startedAt = await seriesStart(ctx, series);
   const gameweeks = await gameweeksOf(ctx, season);
-  const before = gameweeks.filter((gameweek) => gameweek.deadline <= first.startedAt);
+  const before = gameweeks.filter((gameweek) => gameweek.deadline <= startedAt);
   if (before.length === 0) throw new Error(`Series ${series._id} started before season ${season}'s first deadline.`);
   return Math.max(...before.map((gameweek) => gameweek.number));
 }
 
-/** The competition's series in a gameweek: each whose game 1 started from its deadline to the next. */
+/** The competition's series in a gameweek: each whose game 1 started from its deadline to the next,
+ *  and each forfeit due to start then (#661). */
 async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">, codes: ReadonlyMap<Id<"teams">, string>): Promise<Doc<"series">[]> {
   const { deadline } = gameweek;
-  const next = await nextGameweek(ctx, gameweek);
+  const end = (await nextGameweek(ctx, gameweek))?.deadline ?? Number.POSITIVE_INFINITY;
   const games = await ctx.db
     .query("games")
-    .withIndex("by_startedAt", (q) => q.gte("startedAt", deadline).lt("startedAt", next?.deadline ?? Number.POSITIVE_INFINITY))
+    .withIndex("by_startedAt", (q) => q.gte("startedAt", deadline).lt("startedAt", end))
     .collect();
   const found: Doc<"series">[] = [];
   for (const game of games) {
@@ -43,7 +51,11 @@ async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">, codes
     const series = await ctx.db.get(game.series);
     if (series !== null) found.push(series);
   }
-  return found;
+  const forfeits = await ctx.db
+    .query("series")
+    .withIndex("by_forfeitAt", (q) => q.gte("forfeitAt", deadline).lt("forfeitAt", end))
+    .collect();
+  return [...found, ...forfeits.filter((series) => codes.has(series.teams[0]!))];
 }
 
 /** An entry's week as it stood at the deadline: its squad and Captains (convex/squads/storedWeek.ts),
@@ -73,9 +85,7 @@ export const ENTRIES_PER_PAGE = 100;
  *  entries on `page`, and the week of each whose team scores in it. The season and its gameweeks are read once a page, not once
  *  an entry. */
 export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number, page: PaginationOptions) {
-  const season = await ctx.db.get(seasonId);
-  const competition = season === null ? null : await ctx.db.get(season.competition);
-  if (season === null || competition === null) throw new Error(`No season ${seasonId}.`);
+  const { season, competition } = await requireSeasonById(ctx, seasonId, `Gameweek ${gameweek}`);
   const codes = await teamCodesOf(ctx, competition.name);
   const row = await gameweekOf(ctx, seasonId, gameweek);
   const { settings } = settingsOf(season, row);
@@ -121,7 +131,7 @@ export async function gameweekSeriesPoints(ctx: QueryCtx, season: Doc<"seasons">
 }
 
 /** A squad's games from the gameweek's, only its own picks'. */
-const squadGames = (squad: Squad, games: WeekGames): WeekGames =>
+export const squadGames = (squad: Squad, games: WeekGames): WeekGames =>
   new Map([...pickKeysOf(squad)].flatMap((key) => (games.has(key) ? [[key, games.get(key)!] as const] : [])));
 
 /** An entry's week scored from the gameweek's games, after hits. */

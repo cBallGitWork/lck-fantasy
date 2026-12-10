@@ -13,7 +13,7 @@ export const ADMINS_SETTING = "ADMIN_ACCOUNTS";
 export type AdminRefusal = { rule: "signedOut" } | { rule: "noAdminsSet" } | { rule: "notAdmin"; account: string };
 
 /** The accounts the deployment names as admins. */
-export const adminAccounts = (): string[] =>
+const adminAccounts = (): string[] =>
   (process.env[ADMINS_SETTING] ?? "")
     .split(",")
     .map((one) => one.trim())

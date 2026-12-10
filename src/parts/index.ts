@@ -14,6 +14,7 @@ export { Columns } from "./frame/Columns";
 export { useBackToOpener } from "./util/backToOpener";
 export { cx } from "./util/cx";
 export { firstClick } from "./util/firstClick";
+export { onPressOutside, type PressTarget } from "./util/pressOutside";
 export { Deadline } from "./display/Deadline";
 export { DEV_STATE_PARAM, useDevState } from "./util/devState";
 export { NO_SIGN_IN, SignInProvider, useSignIn, type SignIn } from "./util/signIn";

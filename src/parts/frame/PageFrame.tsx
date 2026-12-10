@@ -29,6 +29,7 @@ export function PageFrame({
   stickMain,
   stackNarrow,
   sponsorNoted,
+  seriesLive,
   onLogIn,
   children,
 }: {
@@ -48,6 +49,8 @@ export function PageFrame({
   stackNarrow?: boolean;
   /** The page ends its own sponsor slot with `All sponsors are made up.` (SideSponsor, SponsorNote), so the foot doesn't repeat it. */
   sponsorNoted?: boolean;
+  /** A series is live now, so the top bar's Live carries its dot (UI-012); a page that doesn't know draws none. */
+  seriesLive?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -55,7 +58,7 @@ export function PageFrame({
       <a className="page-frame__skip" href={`#${MAIN_ID}`}>
         {WORDS.skip}
       </a>
-      <TopBar active={active} account={account} onLogIn={onLogIn} />
+      <TopBar active={active} account={account} seriesLive={seriesLive} onLogIn={onLogIn} />
       <div
         className={cx("page-frame", side !== undefined && "page-frame--two columns", wideSide && "page-frame--wide-side", (wideSide || stickMain) && "page-frame--stick", stackNarrow && "page-frame--stack-narrow")}
         data-screen={screen}

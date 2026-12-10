@@ -21,6 +21,10 @@ describe("Faker v Chovy", () => {
     expect(markup).toContain('aria-label="Close"');
   });
 
+  test("marks no top bar item current: it opens from several pages (UI-239)", () => {
+    expect(markup).not.toContain("top-bar__item--on");
+  });
+
   test("faces each other across a v, Change › under Chovy", () => {
     expectInOrder(out, ["portrait", "Mid · T1", "Faker", "이상혁", "v", "portrait", "Mid · GEN", "Chovy", "정지훈", "Change ›"]);
   });

@@ -10,6 +10,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 
 ## The pages
 
+- Each page has one address. A typed address with a trailing slash, capitals or a leading zero
+  goes to it: `/Points/02/` opens `/points/2` (Craig, 9 Dec 2026).
 - When the connection drops, a small `Offline, reconnecting` line shows and Save and Confirm are
   off until it is back; nothing queues to land later (Craig, 9 Dec 2026).
 - No other site can show Flol inside a frame (Craig, 9 Dec 2026).

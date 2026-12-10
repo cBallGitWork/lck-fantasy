@@ -117,7 +117,7 @@ export const CONFIRMS: Confirm[] = [
 /** Free transfers left: the week's, less every move confirmed so far. */
 const freeLeft = Math.max(0, WEEK4_FREE_TRANSFERS - sum(CONFIRMS.map((c) => c.moves.length)));
 
-export const RULES: TransferRules = { freeTransfers: freeLeft, hitPoints: HIT_POINTS, teamCap: TEAM_CAP, bank: mToWon(0.5) };
+export const RULES: TransferRules = { freeTransfers: freeLeft, unlimited: false, hitPoints: HIT_POINTS, teamCap: TEAM_CAP, bank: mToWon(0.5) };
 
 /** Siwoo sold, Kingen in. */
 export const PICTURE_PLAN: Plan = { sold: { flex: PLAYERS.find((p) => p.name === "Kingen") ?? null }, replacing: null };

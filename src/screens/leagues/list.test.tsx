@@ -13,7 +13,7 @@ describe("your leagues (the side list)", () => {
 
   test("Overall with your tier, `Overall · Emerald I`, then your country and team; each with its mark: the tier's crest, the flag, the team's crest, the group", () => {
     const markup = list();
-    expectInOrder(plain(markup), ["Your leagues", "General", "Overall · Emerald I", "48,211", "of 712,480", "United Kingdom", "T1 supporters", "Private", "Pub League", "2nd", "12 managers", "Flol Discord"]);
+    expectInOrder(plain(markup), ["Your leagues", "General", "Overall · Emerald I", "48,211", "of 712,480", "United Kingdom", "T1 supporters", "Private", "Pub League", "2", "12 managers", "Flol Discord"]);
     expectInOrder(markup, ['class="tier-crest tier-ink--emerald leagues__mark-crest', 'class="flag', "T1 crest", 'class="leagues__mark"', "Pub League"]);
   });
 
@@ -21,18 +21,25 @@ describe("your leagues (the side list)", () => {
     expect(list()).toMatch(/class="hint">Emerald I<span class="hint__line" role="tooltip"[^>]*>Overall rank as a LoL tier</);
   });
 
+  test("LG-159: a private league's rank is a plain number, as every rank (spec/12-pages.md:140): Pub League 3, not 3rd", () => {
+    const third = LEAGUE_LIST.map((l) => (l.id === "pub-league" ? { ...l, rank: 3 } : l));
+    const markup = list(third);
+    expectInOrder(markup, ["Pub League", '<b class="num">3</b>', "12 managers"]);
+    expect(plain(markup)).not.toContain("3rd");
+  });
+
   test("a new league, its maker alone, reads 1 manager", () => {
     const made = makeLeague(NEW_LEAGUE.name, 3, NEW_LEAGUE.code, NEW_TABLE, { tables: NEW_LEAGUE_TABLES });
-    const out = plain(list([...LEAGUE_LIST, made.summary]));
-    expectInOrder(out, ["Office Rift", "1st", "1 manager", "Create a league"]);
-    expect(out).not.toContain("1 managers");
+    const markup = list([...LEAGUE_LIST, made.summary]);
+    expectInOrder(markup, ["Office Rift", '<b class="num">1</b>', "1 manager", "Create a league"]);
+    expect(plain(markup)).not.toContain("1 managers");
   });
 
   test("spec/08: a new league scoring from next week has no rank in the list, as its table has none yet", () => {
     const made = makeLeague(NEW_LEAGUE.name, 4, NEW_LEAGUE.code, NEW_TABLE, { startsOn: { week: 4, starts: "Wed 20 Jan" } });
-    const out = plain(list([...LEAGUE_LIST, made.summary]));
-    expectInOrder(out, ["Office Rift", "1 manager", "Create a league"]);
-    expect(out).not.toContain("1st");
+    const markup = list([...LEAGUE_LIST, made.summary]);
+    expectInOrder(plain(markup), ["Office Rift", "1 manager", "Create a league"]);
+    expect(markup.slice(markup.indexOf("Office Rift"))).not.toContain('<b class="num">1</b>');
   });
 
   test("cap.html: at 25 private leagues, Create and Join are off, the count and the reason under them, and the private leagues scroll in place", () => {

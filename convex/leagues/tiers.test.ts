@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { SPEC_TIER_CUTOFFS as CUTOFFS } from "./leagues.fixture";
+import { SPEC_TIER_CUTOFFS as CUTOFFS, entryWeek } from "./leagues.fixture";
 import { leagueTable, legendAndRise, type LeagueMember, type TableRow } from "./tables";
-import { finalTiers, overallTier, tierGaps } from "./tiers";
+import { finalTiers, isRanked, overallTier, rankedOverall, tierGaps } from "./tiers";
 
 /** A table of `managers` with no ties, 2 points between each rank. */
 function table(managers: number): TableRow[] {
@@ -40,13 +40,29 @@ describe("overallTier", () => {
 
   test("Unranked until gameweek 1 is final", () => {
     expect(overallTier(null, 0, CUTOFFS)).toEqual({ tier: "unranked" });
+    expect(isRanked(1, null)).toBe(false);
+    expect(isRanked(1, 1)).toBe(true);
+  });
+
+  test("a late joiner is Unranked until their first gameweek is final: join in week 5, ranked once week 5 is (spec/08-leagues.md:114)", () => {
+    expect(isRanked(5, 4)).toBe(false);
+    expect(isRanked(5, 5)).toBe(true);
+    const firstGameweeks = new Map([...table(4).map((row): [string, number] => [row.entryId, 1]), ["late", 5]]);
+    const withLate = [...table(4).slice(0, 2), { entryId: "late", rank: 3, gameweekPoints: 0, total: 5, transfers: 0 }, ...table(4).slice(2).map((row) => ({ ...row, rank: row.rank + 1 }))];
+    // Week 5 not final: the late joiner holds no rank, and the field is the other four, ranked 1 to 4.
+    const before = rankedOverall(withLate, firstGameweeks, 4);
+    expect(before.map((row) => [row.entryId, row.rank])).toEqual([["e1", 1], ["e2", 2], ["e3", 3], ["e4", 4]]);
+    // Week 5 final: on the table at their place.
+    expect(rankedOverall(withLate, firstGameweeks, 5).map((row) => row.entryId)).toEqual(["e1", "e2", "late", "e3", "e4"]);
+    expect(rankedOverall(withLate, firstGameweeks, null)).toEqual([]);
   });
 
   test("in Split 2 the tier is from the whole Overall table, not Legend or Rise", () => {
     const SEASON = { first: 1, last: 2 };
     const members: LeagueMember[] = Array.from({ length: 10 }, (_, i) => ({
       entryId: `m${i + 1}`,
-      gameweeks: [{ gameweek: 1, points: 100 - i, transfers: 0 }, { gameweek: 2, points: 10, transfers: 0 }],
+      gameweeks: [entryWeek(1, 100 - i), entryWeek(2, 10)],
+      madeAt: 0,
     }));
     const split1 = leagueTable(members, { first: 1, last: 1 }, 1, 1);
     const { rise } = legendAndRise(split1, members.map((m) => m.entryId));

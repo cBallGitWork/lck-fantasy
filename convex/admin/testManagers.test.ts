@@ -8,7 +8,7 @@ import {
 } from "../squads/squads.fixture";
 import { allPicks, pickKey, pickKeysOf, PLAYER_ROLES, squadProblems, type Pick, type Squad } from "../squads/squad";
 import { arrangeByRole, transferProblems } from "../squads/squadAfterTransfers";
-import { freeTransfersFor, netTransfers, settleTransfers, type TransferGameweek } from "../squads/transfers";
+import { freeTransfersFor, settleTransfers, type TransferGameweek } from "../squads/transfers";
 import {
   TEST_MANAGER_STYLES, testManagerWeek,
   type TestManager, type TestManagerDecisions, type TestManagerGameweek, type TestManagerHabits,
@@ -70,6 +70,8 @@ function playSeason(): Played[] {
     let squad: Squad | null = null;
     let bank = 0;
     let carried = 0;
+    // What he paid for each pick, as his stored week holds it: a sale pays its selling price.
+    const buyPrices = new Map<string, number>();
     const buffPlays: BuffPlay[] = [];
     for (let n = 1; n <= GAMEWEEKS; n += 1) {
       const gameweek = gameweekOf(n);
@@ -80,7 +82,7 @@ function playSeason(): Played[] {
       if (n === KNOCKOUTS_OPEN) bank += KNOCKOUT_RAISE;
       const free = freeTransfersFor(carried, gameweek, TRANSFER_SETTINGS);
       const week = { gameweek, squadSettings: settings, budget, autoFillGap: 2 * WON_PER_M, pool: POOL, prices, form, buffs: BUFFS };
-      const decisions = testManagerWeek(manager, { squad, bank, free, buffPlays }, week, HABITS, random);
+      const decisions = testManagerWeek(manager, { squad, bank, buyPrices, free, buffPlays }, week, HABITS, random);
 
       expect(squadProblems(decisions.squad, settings)).toEqual([]);
       expect(decisions.bank).toBeGreaterThanOrEqual(0);
@@ -90,8 +92,10 @@ function playSeason(): Played[] {
       } else {
         expect(transferProblems(squad, decisions.transfers, settings)).toEqual([]);
         expect(arrangeByRole(squad, decisions.transfers)).toEqual(decisions.squad);
-        expect(decisions.bank).toBe(bankAfterTransfers(bank, decisions.transfers, prices));
+        expect(decisions.bank).toBe(bankAfterTransfers(bank, decisions.transfers, prices, buyPrices));
       }
+      const bought = squad === null ? allPicks(decisions.squad) : decisions.transfers.map((t) => t.in);
+      for (const pick of bought) buyPrices.set(pickKey(pick), prices.get(pickKey(pick))!);
       expect(armbandProblems(decisions.squad, decisions.armband)).toEqual([]);
       const buff = BUFFS.find((b) => b.id === decisions.buffId) ?? null;
       if (buff) {
@@ -101,7 +105,9 @@ function playSeason(): Played[] {
       expect(() => buffLineup(buff, decisions.squad, decisions.armband, pickKeysOf(decisions.squad), CARRY_MULTIPLIER)).not.toThrow();
 
       const confirmed = decisions.transfers.map((t) => ({ ...t, outPrice: prices.get(pickKey(t.out))!, inPrice: prices.get(pickKey(t.in))! }));
-      expect(netTransfers(confirmed)).toHaveLength(confirmed.length);
+      // No pick bought back the week he is sold, which would spend a transfer on nothing.
+      const sold = new Set(confirmed.map((t) => pickKey(t.out)));
+      expect(confirmed.filter((t) => sold.has(pickKey(t.in)))).toEqual([]);
       const { hit, nextFree } = settleTransfers(free, confirmed, gameweek, TRANSFER_SETTINGS);
       played.push({ manager, gameweek: n, decisions, hit, form });
       squad = decisions.squad;
@@ -159,7 +165,7 @@ describe("testManagerWeek", () => {
       gameweek: gameweekOf(2), squadSettings: REGULAR_SETTINGS, budget: BUDGET, autoFillGap: 0,
       pool: [...allPicks(squad), faker], prices, form: new Map<string, number>(), buffs: [],
     };
-    const decisions = testManagerWeek({ style: "form" }, { squad, bank: 0, free: 3, buffPlays: [] }, week, { ...HABITS, bankChance: 0 }, seeded(1));
+    const decisions = testManagerWeek({ style: "form" }, { squad, bank: 0, buyPrices: prices, free: 3, buffPlays: [] }, week, { ...HABITS, bankChance: 0 }, seeded(1));
     expect(decisions.transfers).toEqual([]);
     expect(decisions.squad).toEqual(squad);
     expect(decisions.bank).toBe(0);

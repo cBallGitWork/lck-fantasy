@@ -1,14 +1,15 @@
 import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
-import { ALERT_KINDS } from "./admin/alertKinds";
+import { alerts } from "./admin/alertTables";
 import { TEST_MANAGER_STYLES } from "./admin/testManagers";
 import { liveFrames, scheduledSeries } from "./feeds/liveTables";
 import { deadlineTiers, priceMoves, tierName } from "./gameweeks/deadlineTables";
 import { literals } from "./helpers";
+import { wrongCodes } from "./leagues/wrongCodes";
 import { writeKind } from "./signIn/writeLimits";
 import { BUFF_EFFECTS } from "./squads/buffs";
-import { PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
+import { placedWeekArg, PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
 import { seasonSettings, split, splitPriceLine, stage } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
@@ -32,6 +33,9 @@ export const pricedPick = {
   role: v.union(playerRole, v.literal("coach")),
   handle: v.optional(v.string()),
 };
+
+/** A price row's marks (spec/02): an academy player, his floor the academy price; who stored it, unset for the season file's. */
+const priceRowFlags = { academy: v.optional(v.boolean()), setBy: v.optional(v.union(v.literal("move"), v.literal("admin"))) };
 
 /** One side of a game: its team's lines for the coach (spec/05, The coach). */
 const teamLine = v.object({
@@ -84,16 +88,15 @@ export default defineSchema({
     ranUnder: v.optional(v.object({ settings: seasonSettings, stages: v.optional(v.array(stage)) })),
   }).index("by_season", ["season", "number"]),
   /** A pick's price in won from a gameweek on, until its next row (docs/data-model.md, `prices`). */
-  prices: defineTable({ season: v.id("seasons"), fromGameweek: v.number(), ...pricedPick, won: v.number() }).index("by_season", [
-    "season",
-    "fromGameweek",
-  ]),
+  prices: defineTable({ season: v.id("seasons"), fromGameweek: v.number(), ...pricedPick, won: v.number(), ...priceRowFlags }).index("by_season", ["season", "fromGameweek"]),
   teams: defineTable({ name: v.string(), oeId: v.string() }).index("by_oeId", ["oeId"]),
-  /** `nationality` is the player's country, for his flag; unset until known (spec/16, Flags). */
-  players: defineTable({ handle: v.string(), oeId: v.string(), nationality: v.optional(v.string()) }).index("by_oeId", ["oeId"]),
+  /** Known by Oracle's Elixir's id; picks name him by `handle`, his first name, and screens show `name`, his latest, once renamed (Craig, 8 Dec 2026, #685). `nationality` is his country, for his flag; unset until known (spec/16, Flags). */
+  players: defineTable({ handle: v.string(), oeId: v.string(), name: v.optional(v.string()), nationality: v.optional(v.string()) }).index("by_oeId", ["oeId"]).index("by_handle", ["handle"]),
   series: defineTable({
     /** Game 1: Oracle's Elixir has no series id, so a series is known by its opening game. */
-    firstGame: v.id("games"),
+    firstGame: v.optional(v.id("games")),
+    /** A forfeit's scheduled start, as an admin entered it: it has no game 1 (#661). */
+    forfeitAt: v.optional(v.number()),
     teams: v.array(v.id("teams")),
     /** Games won by each team, in `teams` order. */
     score: v.array(v.number()),
@@ -102,7 +105,7 @@ export default defineSchema({
     /** Every game's settled stats are in (spec/11, Final); else `waiting` says which and why. */
     settledStatsIn: v.boolean(),
     waiting: v.array(v.string()),
-  }).index("by_firstGame", ["firstGame"]),
+  }).index("by_firstGame", ["firstGame"]).index("by_forfeitAt", ["forfeitAt"]),
   games: defineTable({
     oeId: v.string(),
     /** Unset for a game out of sequence, for an admin to place. */
@@ -225,6 +228,8 @@ export default defineSchema({
     inPrice: v.number(),
     /** In won: the price the pick out was bought at, his again if he is bought back or the confirm undone. */
     outBuyPrice: v.number(),
+    /** The week just before the confirm, on each of its rows, which its Undo puts back; missing on rows before #686. */
+    weekBefore: v.optional(placedWeekArg),
   }).index("by_entry", ["entry", "gameweek", "confirm"]),
   /** An entry's points for a gameweek as last scored (docs/data-model.md, `entryGameweeks`; #622): its
    *  total after hits, the points its hits took off, and whether its gameweek was live or final then.
@@ -265,11 +270,10 @@ export default defineSchema({
     .index("by_country", ["season", "country"])
     .index("by_team", ["season", "team"])
     .index("by_code", ["code"]),
-  leagueEntries: defineTable({ league: v.id("leagues"), entry: v.id("entries") })
-    .index("by_league", ["league", "entry"])
-    .index("by_entry", ["entry"]),
+  leagueEntries: defineTable({ league: v.id("leagues"), entry: v.id("entries") }).index("by_league", ["league", "entry"]).index("by_entry", ["entry"]),
   /** Managers a private league's maker removed: they can't rejoin it (spec/08). */
   leagueRemovals: defineTable({ league: v.id("leagues"), entry: v.id("entries") }).index("by_league", ["league", "entry"]),
+  wrongCodes, // convex/leagues/wrongCodes.ts
   deadlineTiers, // convex/gameweeks/deadlineTables.ts
   /** Overall's Captains and buffs by tier for a gameweek, counted once at its deadline (spec/08; convex/leagues/tierPicks.ts). */
   tierPicks: defineTable({ season: v.id("seasons"), gameweek: v.number(), rows: v.array(tierPicksRow) }).index("by_gameweek", ["season", "gameweek"]),
@@ -280,19 +284,5 @@ export default defineSchema({
   simClock: defineTable({ now: v.number() }),
   testManagerWeeks: defineTable({ season: v.id("seasons"), gameweek: v.number() }).index("by_gameweek", ["season", "gameweek"]),
 
-  // Admin alerts (convex/admin/alerts.ts): what an admin must fix, never a silent gap (spec/11, Live).
-  alerts: defineTable({
-    at: v.number(),
-    /** The end of the match day it was raised on, in the competition's zone: one email per day. */
-    matchDayEnd: v.number(),
-    /** alertKinds.ts's `NewAlert`; required, as no deployment holds an alert row: none is created yet
-     *  (ARCHITECTURE.md) and staging is wiped each run (SPEC.md, Glossary). Unset `closedAt` is open. */
-    kind: literals(ALERT_KINDS),
-    message: v.string(),
-    names: v.array(v.string()),
-    closedAt: v.optional(v.number()),
-  })
-    .index("by_matchDayEnd", ["matchDayEnd"])
-    .index("by_kind_at", ["kind", "at"])
-    .index("by_closedAt", ["closedAt"]),
+  alerts, // convex/admin/alertTables.ts
 });

@@ -2,14 +2,15 @@
 // browser, comes back, and Save team makes the entry on the server, in its three leagues.
 import { convexTest } from "convex-test";
 import { expect, test } from "vitest";
-import { internal } from "../convex/_generated/api";
+import { api, internal } from "../convex/_generated/api";
 import { LCK_2027, type SeasonFile } from "../convex/world/season";
 import { lckOeId } from "../convex/world/teams.fixture";
 import schema from "../convex/schema";
 import { modules } from "../convex/test.setup";
 import { PLAYERS, RULES } from "../src/screens/pick-team-signed-out/fixtures";
 import { keepGuestSquad, readGuestSquad } from "../src/screens/pick-team-signed-out/guestSquad";
-import { add, autoFilled, EMPTY_SQUAD, saveBlock } from "../src/screens/pick-team-signed-out/rules";
+import { add, autoFilled, EMPTY_SQUAD, guestPlayerOf, saveBlock } from "../src/screens/pick-team-signed-out/rules";
+import { savedOrRefused } from "../src/screens/pick-team-signed-out/save";
 import { keptStorage } from "../src/testing/storage";
 import { MS_PER_DAY } from "../shared/time";
 
@@ -40,7 +41,7 @@ test("pick as a guest, Auto-fill, come back, Save team: the squad becomes the en
   await t.mutation(internal.world.season.loadSeason, { data: season });
   const t1 = await t.run((ctx) => ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }));
   const guest = t.withIdentity({ subject: "guest|session" });
-  const saved = await guest.mutation(internal.signIn.store.saveNewTeam, {
+  const saved = await guest.mutation(api.signIn.store.saveNewTeam, {
     ...LCK,
     squad: back.kept === "squad" ? back.squad : EMPTY_SQUAD,
     teamName: "Baron Steal FC",
@@ -50,5 +51,29 @@ test("pick as a guest, Auto-fill, come back, Save team: the squad becomes the en
   });
   expect(saved.firstGameweek).toBe(1);
   expect((await guest.query(internal.leagues.store.leaguesOf, { entry: saved.entry })).map((l) => l.kind)).toEqual(["overall", "country", "team"]);
-  expect(await guest.query(internal.signIn.store.hasTeam, LCK)).toBe(true);
+  expect(await guest.query(api.signIn.store.hasTeam, LCK)).toBe(true);
+});
+
+// Craig, 10 Dec 2026: the front door reads players, prices, teams and the deadline from the server, and Save team calls saveNewTeam.
+test("on the server's players: Auto-fill, Save team saves, a second Save is refused and said, and Log in finds the team", async () => {
+  const t = convexTest(schema, modules);
+  await t.mutation(internal.world.season.loadSeason, { data: season });
+  await t.run((ctx) => ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }));
+  const read = await t.query(api.signIn.frontDoor.frontDoor, LCK);
+  if (read === null) throw new Error("The front door has nothing to pick for.");
+  const players = read.picks.map(guestPlayerOf);
+  const squad = autoFilled(EMPTY_SQUAD, players, read.rules, () => 0.5);
+  expect(saveBlock(squad, players, read.rules)).toBeUndefined();
+
+  const guest = t.withIdentity({ subject: "guest|session" });
+  const [t1] = read.teams;
+  const save = () =>
+    savedOrRefused(
+      () => guest.mutation(api.signIn.store.saveNewTeam, { ...LCK, squad, teamName: "Baron Steal FC", favouriteTeam: t1!.id, country: "United Kingdom", agreedVersion: "test" }),
+      "Europe/London",
+    );
+  expect(await save()).toEqual({ saved: true });
+  expect(await save()).toEqual({ refused: "Not saved. This account already has a team." });
+  // Back from Log in, the account has its team, so the front door takes it to Pick Team.
+  expect(await guest.query(api.signIn.store.hasTeam, LCK)).toBe(true);
 });

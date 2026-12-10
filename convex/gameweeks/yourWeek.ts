@@ -28,9 +28,10 @@ interface YourOverall {
 
 /** The tier gaps are both null while Unranked. */
 export interface YourWeek extends TierGaps {
-  /** Listed by points, highest first; `points` is as it scored for him, the Captain's multiplied. */
+  /** Listed by points, highest first; `points` is as it scored for him, the Captain's multiplied. A
+   *  Bench Boost bench is in the running. */
   stars: Ownership[];
-  /** Null when no starter played. */
+  /** Null when no starter played: no Flop row before a game (Craig, 9 Dec 2026). */
   flop: Ownership | null;
   /** Listed by points, highest first. */
   killers: Ownership[];
@@ -61,14 +62,17 @@ export function yourWeek(
   settings: YourWeekSettings,
 ): YourWeek {
   const rawPoints = new Map([...ownership].map(([key, row]) => [key, row.points]));
-  const starters = lineupPoints(mine.lineup.filter((one) => one.slot !== "bench"), rawPoints, mine.multipliers).map((one): Ownership => {
+  // Under Bench Boost the lineup holds the bench too: each can be a Star (Craig, 9 Dec 2026), never the Flop.
+  const scoring = lineupPoints(mine.lineup, rawPoints, mine.multipliers).map((one) => {
     const key = pickKey(one.pick);
-    return { key, points: one.points, effectiveOwnership: ownership.get(key)?.effectiveOwnership ?? 0 };
+    const row: Ownership = { key, points: one.points, effectiveOwnership: ownership.get(key)?.effectiveOwnership ?? 0 };
+    return { bench: one.slot === "bench", row };
   });
+  const starters = scoring.filter((one) => !one.bench).map((one) => one.row);
   const notMine = [...ownership.values()].filter((row) => !mine.squad.has(row.key));
   const gaps = overall === null ? { promote: null, demote: null } : tierGaps(overall.table, overall.entryId, overall.cutoffs);
   return {
-    stars: pickStars(starters, settings.picks),
+    stars: pickStars(scoring.map((one) => one.row), settings.picks),
     flop: pickFlop(starters.filter((row) => mine.played.has(row.key))),
     killers: pickKillers(notMine, settings.picks),
     ...gaps,

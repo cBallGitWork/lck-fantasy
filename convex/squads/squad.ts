@@ -59,6 +59,8 @@ export const STARTER_SLOTS = [...PLAYER_ROLES, "flex", "coach"] as const satisfi
 /** A pick and a squad as a call sends them: the argument checks for `Pick` and `Squad`. */
 export const pickArg = v.object({ id: v.string(), teamId: v.string(), role: literals([...PLAYER_ROLES, "coach"]) });
 export const squadArg = v.object({ starters: v.array(v.object({ slot: literals(STARTER_SLOTS), pick: pickArg })), bench: v.array(pickArg) });
+/** A squad as placed with its armband (`Armband`, carry.ts): a confirm keeps the week before it, for its Undo (spec/03). */
+export const placedWeekArg = v.object({ squad: squadArg, armband: v.object({ captain: v.string(), secondCaptain: v.optional(v.string()) }) });
 
 /** Whether a pick of `role` may fill `slot`: its own role, a player in the flex, a coach in the
  *  coach slot, and only players on the bench (spec/01: there is no bench coach). */
@@ -150,6 +152,17 @@ export function offRoster(picks: readonly Pick[], roster: Roster): Pick[] {
     const listed = roster.get(pickKey(pick));
     return listed === undefined || listed.teamId !== pick.teamId || listed.role !== pick.role;
   });
+}
+
+/** The squad with each pick on the team the roster lists him with now, every pick in his seat: a
+ *  player who moved team mid-split counts towards his new team's cap, even over it (spec/01; Craig,
+ *  8 Dec 2026). A pick the roster no longer lists keeps the team he was stored with. */
+export function onRoster(squad: Squad, roster: Roster): Squad {
+  const now = (pick: Pick): Pick => {
+    const listed = roster.get(pickKey(pick));
+    return listed === undefined ? pick : { ...pick, teamId: listed.teamId };
+  };
+  return { starters: squad.starters.map(({ slot, pick }) => ({ slot, pick: now(pick) })), bench: squad.bench.map(now) };
 }
 
 /** How many picks each team fills, the coach counting as one (spec/01, The coach). */

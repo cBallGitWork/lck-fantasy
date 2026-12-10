@@ -65,15 +65,16 @@ describe("final, 2–0 (1440.png)", () => {
 
   test("shows the back link, scorebug, the final line, a line a game, then the two tabs (spec/12, Series page)", () => {
     expectInOrder(words, ["‹ LCK", "T1", "5–1", "2–0", "3–3 · Dplus KIA", "DK", "Final", "Bo3 · Split 1 Week 3 · Sat 16 Jan", "10:30am"]);
-    expectInOrder(words, ["Game 1", "T1 won", "Faker", "31:42", "VOD ↗", "Game 2", "T1 won", "Faker", "27:10", "VOD ↗", "Events", "Player stats"]);
+    expectInOrder(words, ["Game 1", "T1 won", "31:42", "VOD ↗", "Game 2", "T1 won", "27:10", "VOD ↗", "Events", "Player stats"]);
     expect(words).not.toContain("Watch");
   });
 
-  test("edges each game line in its winner's colour, its crest and Player of the Game's crown on it", () => {
+  test("edges each game line in its winner's colour, its crest on it, and no Player of the Game (Craig, 8 Dec 2026)", () => {
     const line = (out.split('class="series__game-line"')[1] ?? "").split('class="series__game-line"')[0]!;
     expect(line).toMatch(/^ style="border-left-color:#/);
     expect(line).toContain('alt="T1 crest"');
-    expect(line).toMatch(/aria-label="Player of the Game".*Faker.*me-dot/);
+    expect(out).not.toContain("Player of the Game");
+    expect(line).not.toContain("Faker");
   });
 
   test("has two tabs, Events open first (UI-161; spec/12-pages.md:89-91)", () => {
@@ -169,9 +170,8 @@ describe("Player stats, 2–0 (1440-stats.png)", () => {
     expect(text(<SeriesFinal series={SERIES_VIEWS.final.series} account={account} openOn={WORDS.playerStats} />)).not.toContain("2/1/7");
   });
 
-  test("crowns Player of the Game before his points, and draws a coach's lines as their marks, named", () => {
+  test("draws a coach's lines as their marks, named", () => {
     expect(halfOf(out, "Faker")).toBe("Orianna4528Sylas6706Faker10");
-    expect(half(out, "Faker")?.markup.match(/aria-label="Player of the Game"/g)).toHaveLength(2);
     expect(out).toMatch(/aria-label="First tower"[\s\S]*?aria-label="Most barons"/);
   });
 
@@ -187,7 +187,7 @@ describe("final, 2–1 (1440-21.png)", () => {
   const out = html(view);
 
   test("names the teams in the scorebug and the three games", () => {
-    expectInOrder(text(view), ["GEN", "Gen.G · 6–0", "2–1", "4–2 · Hanwha Life", "HLE", "Final", "8:00am", "Game 1", "GEN won", "Chovy", "29:05", "Game 2", "HLE won", "Zeus", "34:48", "Game 3", "GEN won", "Canyon", "26:31"]);
+    expectInOrder(text(view), ["GEN", "Gen.G · 6–0", "2–1", "4–2 · Hanwha Life", "HLE", "Final", "8:00am", "Game 1", "GEN won", "29:05", "Game 2", "HLE won", "34:48", "Game 3", "GEN won", "26:31"]);
   });
 
   test("sets You beside Average (1440-21.png)", () => {

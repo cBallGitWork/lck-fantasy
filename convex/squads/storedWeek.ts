@@ -5,12 +5,13 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { gameweeksOf } from "../gameweeks/gameweek";
-import { pickOfPrice, pricedPickOf, settingsOf } from "../world/season";
+import { pickOfPrice, pricedPickOf, pricesAt, requireSeasonById, settingsOf } from "../world/season";
 import type { Buff, BuffGameweek, BuffPlay } from "./buffs";
 import type { Armband } from "./carry";
 import { pickKey, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
 import { freeTransfersFor, settleTransfers, type ConfirmedTransfer, type TransferGameweek } from "./transfers";
-import { MS_PER_DAY, MS_PER_MINUTE } from "../../shared/time";
+import { MS_PER_MINUTE } from "../../shared/time";
+import { daysBefore } from "../../shared/zone";
 
 /** An entry's squad for a gameweek, its Captains, and the price each pick was bought at by `pickKey`. */
 export interface StoredWeek {
@@ -19,10 +20,13 @@ export interface StoredWeek {
   buyPrices: ReadonlyMap<string, number>;
 }
 
+/** A stored week with the gameweek its picks were saved for. */
+type SavedWeek = StoredWeek & { savedFor: number };
+
 /** An entry's week as it stands for `gameweek`: its picks from the latest gameweek up to it, so a
  *  squad nobody changed carries over each deadline as it stood; starters in slot order. The Captain is the first captain row
  *  stored, the second Captain the next. Null before its first gameweek: no squad yet. */
-export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<StoredWeek | null> {
+export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<SavedWeek | null> {
   const picks = await latestPicks(ctx, entry, gameweek);
   if (picks === null) return null;
   const squad: Squad = {
@@ -35,7 +39,18 @@ export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: 
     squad,
     armband: secondCaptain === undefined ? { captain } : { captain, secondCaptain },
     buyPrices: new Map(picks.map((row) => [pickKey(pickOfPrice(row)), row.buyPrice])),
+    savedFor: picks[0]!.gameweek,
   };
+}
+
+/** The buying prices `gameweek`'s sales read (spec/02, Selling): those stored, but for a squad last
+ *  saved in an earlier split, each pick's fresh price at the split's start, so Split 1's rises aren't
+ *  halved again (Craig, 8 Dec 2026). `gameweeks` is the season's, in number order. */
+export async function buyPricesIn(ctx: QueryCtx, gameweeks: readonly Doc<"gameweeks">[], gameweek: Doc<"gameweeks">, { buyPrices, savedFor }: SavedWeek) {
+  const splitStart = gameweeks.find((one) => one.split === gameweek.split)!;
+  if (savedFor >= splitStart.number) return buyPrices;
+  const fresh = await pricesAt(ctx, gameweek.season, splitStart.number);
+  return new Map([...buyPrices].map(([key, won]) => [key, fresh.get(key) ?? won]));
 }
 
 /** An entry's pick rows standing for `gameweek`: those of the latest gameweek up to it that has any,
@@ -129,8 +144,9 @@ export function weekRules(season: Doc<"seasons">, gameweek: Doc<"gameweeks">): W
 }
 
 /** A gameweek's transfers (spec/03): open once the deadline before is `loadingMinutes` past, its
- *  price move run in them, or `reopenDays` before a later split's first deadline, so the break is
- *  locked; unlimited before a split's first deadline, in an
+ *  price move run in them, or `reopenDays` calendar days before a later split's first deadline, at
+ *  the same clock time in the competition's `zone` even across a clock change (Craig, 9 Dec 2026), so
+ *  the break is locked; unlimited before a split's first deadline, in an
  *  unlimited stage, and before the entry's own first deadline, as a late joiner's are (spec/09).
  *  Top-ups aren't stored yet, so none is topped up. */
 export function transferWeek(
@@ -138,11 +154,12 @@ export function transferWeek(
   gameweeks: readonly Doc<"gameweeks">[],
   gameweek: Doc<"gameweeks">,
   entry: Pick<Doc<"entries">, "firstGameweek">,
+  zone: string,
 ): TransferGameweek {
   const before = gameweeks.find((one) => one.number === gameweek.number - 1);
   const opensSplit = before === undefined || before.split !== gameweek.split;
   const { reopenDays, loadingMinutes = 0 } = settingsOf(season, gameweek).settings.transfers;
-  const reopens = gameweek.deadline - reopenDays * MS_PER_DAY;
+  const reopens = daysBefore(gameweek.deadline, reopenDays, zone);
   return {
     opensAt: before === undefined ? Number.NEGATIVE_INFINITY : opensSplit ? reopens : before.deadline + loadingMinutes * MS_PER_MINUTE,
     deadline: gameweek.deadline,
@@ -166,28 +183,30 @@ export const transfersIn = (ctx: QueryCtx, entry: Id<"entries">, gameweek: numbe
 
 /** The free transfers an entry has for `gameweek`, and the hits its confirms there take so far and
  *  the points they cost, from every gameweek's confirms since its first: each settled under its own
- *  settings, its unused free ones banked (spec/03, spec/10). Reads the entry's season and gameweeks; `transfersAt` takes them read. */
+ *  settings, its unused free ones banked (spec/03, spec/10). Reads the entry's season, its competition's
+ *  zone and its gameweeks; `transfersAt` takes them read. */
 export async function weekTransfers(ctx: QueryCtx, entry: Doc<"entries">, gameweek: number): Promise<WeekTransfers> {
-  const season = await ctx.db.get(entry.season);
-  if (season === null) throw new Error(`Entry ${entry._id}'s season is gone.`);
-  return transfersAt(ctx, season, await gameweeksOf(ctx, entry.season), entry, gameweek);
+  const { season, competition } = await requireSeasonById(ctx, entry.season, `Entry ${entry._id}`);
+  return transfersAt(ctx, season, await gameweeksOf(ctx, entry.season), entry, gameweek, competition.timeZone);
 }
 
-/** An entry's free transfers and hits for `gameweek`, as `weekTransfers`, with its season and the
- *  season's gameweeks already read: a read over every entry reads them once, not once an entry. */
+/** An entry's free transfers and hits for `gameweek`, as `weekTransfers`, with its season, the
+ *  season's gameweeks and its competition's zone already read: a read over every entry reads them
+ *  once, not once an entry. */
 export async function transfersAt(
   ctx: QueryCtx,
   season: Doc<"seasons">,
   gameweeks: readonly Doc<"gameweeks">[],
   entry: Doc<"entries">,
   gameweek: number,
+  zone: string,
 ): Promise<WeekTransfers> {
   const rows = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry._id).lte("gameweek", gameweek)).collect();
   // Unset before the entry's first gameweek, which starts from its own weekly free one.
   let carried: number | undefined;
   for (const row of gameweeks.filter((one) => one.number >= entry.firstGameweek && one.number <= gameweek)) {
     const settings = settingsOf(season, row).settings.transfers;
-    const week = transferWeek(season, gameweeks, row, entry);
+    const week = transferWeek(season, gameweeks, row, entry, zone);
     const free = freeTransfersFor(carried ?? settings.freePerGameweek, week, settings);
     const made = rows.filter((one) => one.gameweek === row.number).map(confirmedOf);
     const settled = settleTransfers(free, made, week, settings);

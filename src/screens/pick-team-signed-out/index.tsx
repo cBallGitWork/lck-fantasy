@@ -1,13 +1,20 @@
+import { useNavigate } from "@tanstack/react-router";
+import { useMutation, useQuery } from "convex/react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { api } from "../../../convex/_generated/api";
 import { COUNTRIES } from "../../fixtures/managers";
-import { useAnnounce, useDevState, useSignIn } from "../../parts";
+import { TEAMS as TEAM_NAMES, type TeamCode } from "../../fixtures/week3";
+import { browserStorage, browserZone, Empty, Loading, momentIn, PageFrame, PageHead, useDevState, useSignIn, weekName } from "../../parts";
+import { PATHS } from "../../paths";
+import { TERMS_VERSION } from "../../../shared/legal";
+import { REGION, REGION_SEASON } from "../../../shared/region";
 import { COMPETITION_ID, NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtures";
-import { FrontDoorPage } from "./FrontDoorPage";
+import { FrontDoorPage, type FrontDoorProps, type SavedTeam } from "./FrontDoorPage";
 import { forgetGuestSquad, keepGuestSquad, readGuestSquad } from "./guestSquad";
-import { countryFrom, EMPTY_SQUAD } from "./rules";
-import { SAVE_NOT_LIVE } from "./words";
-
-/** This browser's storage; none outside a browser. */
-const browserStorage = () => (typeof localStorage === "undefined" ? undefined : localStorage);
+import { countryFrom, EMPTY_SQUAD, guestPlayerOf } from "./rules";
+import { savedOrRefused, type SaveOutcome } from "./save";
+import { teamOption } from "./SignUp";
+import { SAVE_NOT_LIVE, WORDS } from "./words";
 
 /** Runs `run` on the browser's storage; where it is blocked (a private window), says so and goes on. */
 function withStorage<T>(run: (storage: Storage) => T, otherwise: T): T {
@@ -33,31 +40,107 @@ const keptSquad = () =>
     return EMPTY_SQUAD;
   }, EMPTY_SQUAD);
 
-/**
- * The front door (docs/design/approved/front-door/), on its made-up Week 4 until the backend feeds it.
- * The squad is kept in this browser as it changes, so it is there when a sign-in comes back.
- * Continue with Google or Discord signs in through Convex Auth once its keys are set, and a signed-in
- * Save team opens on step 2. Until the front door reads the server's players and Save team calls
- * `saveNewTeam`, Save team stores nothing: it keeps the squad and says sign-up isn't open yet, so
- * no cheer and no Pick Team (spec/09). `?state=part` opens the part-picked picture, in dev.
- */
-export function FrontDoorScreen() {
-  const announce = useAnnounce();
+const forgetKept = () => withStorage(forgetGuestSquad, undefined);
+
+/** What both front doors share: the visitor's country, the kept squad, kept again on each change. */
+function useGuest() {
   const dev = useDevState({ part: PART_SQUAD });
+  return {
+    signIn: useSignIn(),
+    countries: COUNTRIES,
+    country: countryFrom(typeof navigator === "undefined" ? undefined : navigator.language, COUNTRIES),
+    initialSquad: dev ?? keptSquad(),
+    onSquad: (squad: SavedTeam["squad"]) => withStorage((storage) => keepGuestSquad(storage, COMPETITION_ID, squad), undefined),
+  };
+}
+
+/** The page while the players load, or with none to pick once the season's deadlines have all gone. */
+function Shut({ loading }: { loading: boolean }) {
+  return (
+    <PageFrame screen="pick-team-signed-out" account={null}>
+      <PageHead title={WORDS.title} hangul={WORDS.hangul} />
+      {loading ? <Loading label={WORDS.loading} /> : <Empty title={WORDS.shut} line={WORDS.shutLine} />}
+    </PageFrame>
+  );
+}
+
+/**
+ * The front door on the server (spec/09; Craig, 10 Dec 2026): its players, prices, teams and deadline
+ * read from `frontDoor`, and Save team calls `saveNewTeam`. Points and Owned % show `–` and the list
+ * sorts by price until the server keeps them (#678). A signed-in account that already has a team goes
+ * to Pick Team, its guest squad dropped (spec/09, Signing in again).
+ */
+function ServerFrontDoor() {
+  const guest = useGuest();
+  const navigate = useNavigate();
+  const read = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
+  // Once Save team is pressed, the account's new team is the cheer's to announce, not hasTeam's.
+  const [saving, setSaving] = useState(false);
+  const hasTeam = useQuery(api.signIn.store.hasTeam, guest.signIn.signedIn && !saving ? REGION_SEASON : "skip");
+  const saveNewTeam = useMutation(api.signIn.store.saveNewTeam);
+  const toPickTeam = useCallback(() => void navigate({ to: PATHS.pickTeam }), [navigate]);
+  useEffect(() => {
+    if (hasTeam !== true) return;
+    forgetKept();
+    toPickTeam();
+  }, [hasTeam, toPickTeam]);
+
+  const players = useMemo(() => read?.picks.map(guestPlayerOf) ?? [], [read]);
+  if (read === undefined || hasTeam === true) return <Shut loading />;
+  if (read === null) return <Shut loading={false} />;
+
+  const onSave = async ({ squad, answers }: SavedTeam): Promise<SaveOutcome> => {
+    setSaving(true);
+    const { teamName, favouriteTeam, country } = answers;
+    const outcome = await savedOrRefused(() => saveNewTeam({ ...REGION_SEASON, squad, teamName, favouriteTeam, country, agreedVersion: TERMS_VERSION }), browserZone());
+    if ("saved" in outcome) forgetKept();
+    else setSaving(false);
+    return outcome;
+  };
   return (
     <FrontDoorPage
-      {...WEEK}
-      signIn={useSignIn()}
-      players={PLAYERS}
-      rules={RULES}
-      next={NEXT}
-      teams={TEAMS}
-      countries={COUNTRIES}
-      country={countryFrom(typeof navigator === "undefined" ? undefined : navigator.language, COUNTRIES)}
-      nameMax={NAME_MAX}
-      initialSquad={dev ?? keptSquad()}
-      onSquad={(squad) => withStorage((storage) => keepGuestSquad(storage, COMPETITION_ID, squad), undefined)}
-      onSave={() => announce(SAVE_NOT_LIVE)}
+      {...guest}
+      players={players}
+      rules={read.rules}
+      next={{}}
+      teams={[...new Set(players.map((p) => p.team))].sort()}
+      favouriteTeams={read.teams.map(({ id, code }) => teamOption(id, code))}
+      competition={read.split ?? REGION.name}
+      week={weekName(read.gameweek)}
+      deadline={{ local: momentIn(read.deadline, browserZone()) }}
+      nameMax={read.nameMax}
+      onSave={onSave}
+      onJoined={toPickTeam}
     />
   );
+}
+
+/** The made-up Week 4's favourite teams, by code. */
+const MADE_UP_TEAMS = (Object.keys(TEAM_NAMES) as TeamCode[]).map((code) => teamOption(code, code));
+
+/** Without Convex (dev with no deployment, tests): the made-up Week 4, and Save team stores nothing. */
+export const MADE_UP: Omit<FrontDoorProps, "countries" | "country" | "initialSquad"> = {
+  ...WEEK,
+  players: PLAYERS,
+  rules: RULES,
+  next: NEXT,
+  teams: TEAMS,
+  favouriteTeams: MADE_UP_TEAMS,
+  nameMax: NAME_MAX,
+  onSave: async () => ({ refused: SAVE_NOT_LIVE }),
+};
+
+/**
+ * The front door (docs/design/approved/front-door/). The squad is kept in this browser as it changes,
+ * so it is there when a sign-in comes back. Log in and Continue with Google or Discord sign in through
+ * Convex Auth once its keys are set, and a signed-in Save team opens on step 2. `?state=part` opens the
+ * part-picked picture, in dev.
+ */
+export function FrontDoorScreen() {
+  if (!import.meta.env.VITE_CONVEX_URL) return <MadeUpFrontDoor />;
+  return <ServerFrontDoor />;
+}
+
+function MadeUpFrontDoor() {
+  return <FrontDoorPage {...MADE_UP} {...useGuest()} />;
 }

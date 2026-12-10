@@ -1,0 +1,48 @@
+import { describe, expect, test } from "vitest";
+import { MS_PER_DAY } from "../../shared/time";
+import { api } from "../_generated/api";
+import { LCK, season, world } from "./store.setup";
+
+const frontDoor = api.signIn.frontDoor.frontDoor;
+
+describe("the front door reads the server (spec/09, Picking as a guest; Craig, 10 Dec 2026)", () => {
+  test("a guest reads the players at the prices Save team buys at, the teams and the next deadline", async () => {
+    // Faker rises to 24.8m from gameweek 2, the first deadline still to come.
+    const data = season([{ team: "T1", role: "mid", handle: "Faker", won: 24_800_000 }]);
+    const { t, t1 } = await world(data);
+    const read = await t.query(frontDoor, LCK);
+    expect(read).toMatchObject({
+      split: "Split 1",
+      gameweek: 2,
+      deadline: Date.parse(data.gameweeks[1]!.deadline),
+      rules: { budget: 100_000_000, squad: { teamCap: 2 } },
+      teams: [{ id: t1, code: "T1" }],
+    });
+    expect(read?.nameMax).toBeGreaterThan(0);
+    expect(read?.picks).toContainEqual({ id: "Faker", teamId: "T1", role: "mid", won: 24_800_000, name: "Faker" });
+    expect(read?.picks).toContainEqual({ id: "KT", teamId: "KT", role: "coach", won: 5_500_000, name: "KT" });
+  });
+
+  test("a renamed player is listed under his new name, his pick still the handle he was stored under (Craig, 8 Dec 2026, #685)", async () => {
+    const { t } = await world();
+    await t.run((ctx) => ctx.db.insert("players", { handle: "Clozer", oeId: "oe:player:clozer", name: "ClozerNew" }));
+    const read = await t.query(frontDoor, LCK);
+    expect(read?.picks.find((pick) => pick.id === "Clozer")).toMatchObject({ teamId: "BRO", role: "mid", name: "ClozerNew" });
+  });
+
+  test("a newcomer stored under a renamed player's old handle leaves the pick shown by that handle, never the renamed one's name", async () => {
+    const { t } = await world();
+    await t.run(async (ctx) => {
+      await ctx.db.insert("players", { handle: "Clozer", oeId: "oe:player:clozer", name: "ClozerNew" });
+      await ctx.db.insert("players", { handle: "Clozer", oeId: "oe:player:newcomer" });
+    });
+    const read = await t.query(frontDoor, LCK);
+    expect(read?.picks.find((pick) => pick.id === "Clozer")).toMatchObject({ name: "Clozer" });
+  });
+
+  test("before the season is stored, and once every deadline has passed, there is nothing to pick for", async () => {
+    const { t } = await world(season([], Date.now() - 30 * MS_PER_DAY));
+    expect(await t.query(frontDoor, LCK)).toBeNull();
+    expect(await t.query(frontDoor, { ...LCK, year: 2030 })).toBeNull();
+  });
+});

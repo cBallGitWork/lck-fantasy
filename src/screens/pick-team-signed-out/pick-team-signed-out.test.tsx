@@ -6,7 +6,8 @@ import { COUNTRIES } from "../../fixtures/managers";
 import { PATHS } from "../../paths";
 import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, hovers, html, htmlAt, noop, text } from "../../testing/render";
-import { NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtures";
+import { NAME_MAX, PART_SQUAD, PLAYERS, RULES, WEEK } from "./fixtures";
+import { MADE_UP } from "./index";
 import { FrontDoorPage, type FrontDoorProps } from "./FrontDoorPage";
 import { listed } from "./PlayerList";
 import { add, autoFilled, bankOf, countryFrom, EMPTY_SQUAD, holders, leftToPick, pricesOf, removeAt, saveBlock, squadSize, teamCapLine, unpicked, type GuestPlayer } from "./rules";
@@ -14,18 +15,7 @@ import { NO_SIGN_IN } from "../../parts";
 import { canSaveTeam, continueSignIn, firstSignUpStep, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
 import { joinedCheer, SIGN_IN_NOT_OPEN } from "./words";
 
-const props: FrontDoorProps = {
-  ...WEEK,
-  players: PLAYERS,
-  rules: RULES,
-  next: NEXT,
-  teams: TEAMS,
-  countries: COUNTRIES,
-  country: "United Kingdom",
-  nameMax: NAME_MAX,
-  initialSquad: EMPTY_SQUAD,
-  onSave: noop,
-};
+const props: FrontDoorProps = { ...MADE_UP, countries: COUNTRIES, country: "United Kingdom", initialSquad: EMPTY_SQUAD };
 
 const player = (name: string): GuestPlayer => PLAYERS.find((p) => p.name === name)!;
 
@@ -160,7 +150,7 @@ describe("the Save team bar (spec/09, Signing up)", () => {
 describe("the sign-up sheets", () => {
   const ANSWERS: SignUpAnswers = { teamName: "Baron Steal FC", favouriteTeam: null, country: "United Kingdom", ticked: false };
   const step2 = (answers = ANSWERS) =>
-    html(<SignUpStepTwo answers={answers} onChange={noop} countries={COUNTRIES} nameMax={NAME_MAX} deadline={WEEK.deadline} onBack={noop} onSave={noop} onClose={noop} />);
+    html(<SignUpStepTwo answers={answers} onChange={noop} teams={MADE_UP.favouriteTeams} countries={COUNTRIES} nameMax={NAME_MAX} deadline={WEEK.deadline} onBack={noop} onSave={noop} onClose={noop} />);
 
   test("step 1 offers Google and Discord, and stores no password", () => {
     expectInOrder(text(<SignUpStepOne squadSize={squadSize(RULES.squad)} onContinue={noop} onClose={noop} />), [

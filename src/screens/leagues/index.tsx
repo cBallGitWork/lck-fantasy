@@ -1,8 +1,8 @@
 import { useParams } from "@tanstack/react-router";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { Empty, useDevState } from "../../parts";
-import { BAD_CODE, JOINABLE, LEAGUE_NAME_MAX, NEW_LEAGUE, NEW_TABLE, PICTURE_LEAGUE_ID, REMOVE_PICK, SCORING_WEEKS } from "./fixtures";
-import { joinBoxCode, makeLeague, type OpenForm } from "./rules";
+import { Empty, Toast, useDevState } from "../../parts";
+import { BAD_CODE, JOINABLE, LEAGUE_NAME_MAX, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_TABLE, PICTURE_LEAGUE_ID, REMOVE_PICK, SCORING_WEEKS } from "./fixtures";
+import { joinBoxCode, makeLeague, withoutLeague, type OpenForm } from "./rules";
 import { LeagueList } from "./LeagueList";
 import { LeaguesPage } from "./LeaguesPage";
 import { LeagueTable } from "./LeagueTable";
@@ -41,9 +41,10 @@ export function LeaguesScreen() {
     error: { status: "error" },
     before: { mine: BEFORE_DEADLINE, open: "overall" },
     unranked: { mine: UNRANKED, open: "overall" },
+    deleted: { mine: withoutLeague(MY_LEAGUES_NOW, PICTURE_LEAGUE_ID), open: PICTURE_LEAGUE_ID, deleted: new Set([PICTURE_LEAGUE_ID]) },
   });
   const linkedCode = params.code;
-  const { mine, league, noSuchLeague, group, setGroup, table, actions, summary, privates, form, open, close, create, join, joinError, closeJoin, drop, remove, copyCode, copyLink } =
+  const { mine, league, noSuchLeague, group, setGroup, table, actions, summary, privates, form, open, close, create, join, joinError, closeJoin, drop, remove, copyCode, copyLink, toast, toastDone } =
     useLeagues({ leagueId: params.leagueId, linkedCode, dev });
 
   return (
@@ -89,6 +90,7 @@ export function LeaguesScreen() {
         <DeleteSheet name={league.name} size={summary.size} scoringFrom={league.scoringFrom} onDelete={() => drop(form.id)} onClose={close} />
       )}
       {form?.kind === "remove" && <RemoveSheet teamName={form.teamName} onRemove={() => remove(form.id, form.managerId)} onClose={close} />}
+      {toast && <Toast message={toast} n={1} onDone={toastDone} />}
     </LeaguesPage>
   );
 }

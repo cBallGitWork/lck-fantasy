@@ -80,17 +80,21 @@ export interface PointsData {
   teamName: string;
   hangul: string;
   week: WeekNav;
+  /** The week's number, for Highest's link to that manager's week. */
+  weekNumber: number;
   total: number;
   /** All the week's points are final. */
   final: boolean;
-  average: number;
+  /** Null before anyone has scored: a dash (Craig, 9 Dec 2026). */
+  average: number | null;
   highest: number;
-  /** The id of the manager with the week's Highest: Highest › opens his profile (Craig, 30 Nov 2026). */
+  /** The id of the manager with the week's Highest: Highest › opens his team for the week (Craig, 8 Dec 2026). */
   highestBy: string;
   /** The series being played now, if one is. */
   live?: { home: string; away: string; game: number };
   starters: PointsStarter[];
   bench: PointsPlayer[];
+  /** No Flop row until a starter has played (Craig, 9 Dec 2026). */
   yourWeek: WeekPick[];
   leagues: LeagueRank[];
   /** The points to your next Overall tier and your room over the tier below (spec/08); none above Challenger, none below Iron IV, neither while Unranked. */

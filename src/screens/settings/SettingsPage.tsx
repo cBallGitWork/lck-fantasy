@@ -1,8 +1,8 @@
-import { useState } from "react";
-import { browserZone, SAVED_NEWS, useAnnounce } from "../../parts";
+import { useRef, useState } from "react";
+import { browserZone, LeaveGuard, LeaveSheet, SAVED_NEWS, useAnnounce } from "../../parts";
 import { DeleteSheet } from "./DeleteSheet";
 import { ACCOUNT, BROWSER_ZONE, COUNTRIES, DEADLINE_AT, DELETE_ROWS, LOCKED, NAME_MAX, REMINDER_HOURS, SAVED, ZONES } from "./fixtures";
-import { canSave, keepTheme, keptTheme, type Account, type DeleteRow, type SettingsTab, type SettingsValues } from "./rules";
+import { canSave, changedFields, keepTheme, keptTheme, type Account, type DeleteRow, type SettingsTab, type SettingsValues } from "./rules";
 import { SettingsView } from "./SettingsView";
 
 const DATA_FILE = "flol-data.json";
@@ -38,6 +38,7 @@ export function SettingsPage({
   deleteRows = DELETE_ROWS,
   firstTab = "Team",
   deleting: deletingAtStart = false,
+  signingOut: signingOutAtStart = false,
   onSave = notConnected("Save"),
   onSignOut = notConnected("Sign out"),
   onDeleteAccount = notConnected("Delete account"),
@@ -56,6 +57,8 @@ export function SettingsPage({
   firstTab?: SettingsTab;
   /** The Delete account sheet opens at once. */
   deleting?: boolean;
+  /** "Leave without saving?" opens at once, as Sign out with changes unsaved opens it. */
+  signingOut?: boolean;
   onSave?: (values: SettingsValues) => void;
   onSignOut?: () => void;
   onDeleteAccount?: () => void;
@@ -65,7 +68,17 @@ export function SettingsPage({
   const announce = useAnnounce();
   const [draft, setDraft] = useState(draftAtStart);
   const [deleting, setDeleting] = useState(deletingAtStart);
+  const [signingOut, setSigningOut] = useState(signingOutAtStart);
+  const unsaved = changedFields(saved, draft).length > 0;
   const download = () => saveJson({ settings: saved, account });
+  // Leave has asked already, so the guard lets the move Sign out starts go.
+  const letGo = useRef(false);
+  const signOut = () => {
+    letGo.current = true;
+    setSigningOut(false);
+    setDraft(saved);
+    onSignOut();
+  };
   return (
     <>
       <SettingsView
@@ -90,13 +103,15 @@ export function SettingsPage({
         browserZone={zone}
         zones={zones}
         countries={countries}
-        onSignOut={onSignOut}
+        onSignOut={unsaved ? () => setSigningOut(true) : onSignOut}
         onDownload={download}
         onDelete={() => setDeleting(true)}
       />
       {deleting && (
         <DeleteSheet teamName={saved.teamName} rows={deleteRows} onBack={() => setDeleting(false)} onDelete={onDeleteAccount} onDownload={download} />
       )}
+      {signingOut && <LeaveSheet onStay={() => setSigningOut(false)} onLeave={signOut} />}
+      <LeaveGuard unsaved={unsaved} letGo={letGo} />
     </>
   );
 }

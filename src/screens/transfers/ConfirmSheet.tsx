@@ -31,7 +31,8 @@ export function ConfirmSheet({
 }: {
   transfers: { out: SquadPlayer; in: ListPlayer }[];
   hit: number;
-  freeUsed: number;
+  /** The count, or `Unlimited`. */
+  freeUsed: number | string;
   bankFrom: number;
   bankTo: number;
   deadline: { local: string };

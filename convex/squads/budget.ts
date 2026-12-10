@@ -1,5 +1,6 @@
 // Money (spec/02-prices-and-budget.md). Amounts are whole won, so no sum ever rounds; screens show
 // them in m (shared/money.ts). The budget and every price are data per competition.
+import { WON_PER_M } from "../../shared/money";
 import { sum } from "../../shared/sum";
 import { allPicks, pickKey, type Pick, type Squad } from "./squad";
 
@@ -30,11 +31,30 @@ export interface Transfer {
   in: Pick;
 }
 
-/** The money bank after transfers: each pick out sells at his full current price (spec/02, Selling), each
- *  pick in costs his. It can fall below zero; whether that is allowed is the caller's rule.
+/** The smallest amount a sale's half rise counts in: ₩0.1m, as money is shown to one decimal. */
+const SALE_UNIT = WON_PER_M / 10;
+
+/** What a pick sells for, as in FPL (spec/02, Selling; Craig, 8 Dec 2026): his buying price plus
+ *  half of any rise since, rounded down to ₩0.1m, so each ₩0.2m step up gives ₩0.1m; a fall is taken
+ *  in full. Bought at ₩15m, at ₩15.4m he sells for ₩15.2m, and at ₩14.6m for ₩14.6m. */
+export function sellingPrice(buyPrice: number, price: number): number {
+  if (price <= buyPrice) return price;
+  return buyPrice + Math.floor((price - buyPrice) / 2 / SALE_UNIT) * SALE_UNIT;
+}
+
+/** A pick out's selling price, from his buying price in `buyPrices` and his current one. Throws on
+ *  a pick with neither. */
+export function requireSellingPrice(pick: Pick, prices: Prices, buyPrices: Prices): number {
+  const buyPrice = priceOf(pick, buyPrices);
+  if (buyPrice === undefined) throw new Error(`No buying price for ${pickKey(pick)}.`);
+  return sellingPrice(buyPrice, requirePrice(pick, prices));
+}
+
+/** The money bank after transfers: each pick out sells at his selling price, each pick in costs his
+ *  current price. It can fall below zero; whether that is allowed is the caller's rule.
  *  Throws on a pick with no price: a missing price is a data fault, never a free player. */
-export function bankAfterTransfers(bank: number, transfers: Transfer[], prices: Prices): number {
-  return transfers.reduce((total, transfer) => total + requirePrice(transfer.out, prices) - requirePrice(transfer.in, prices), bank);
+export function bankAfterTransfers(bank: number, transfers: Transfer[], prices: Prices, buyPrices: Prices): number {
+  return transfers.reduce((total, transfer) => total + requireSellingPrice(transfer.out, prices, buyPrices) - requirePrice(transfer.in, prices), bank);
 }
 
 /** A pick's current price; throws when the price list doesn't know it, rather than count it as free. */

@@ -18,8 +18,9 @@ import { isSim, nextGame, playNextDay, playRest, requireSim, simClock, type Cloc
 export type SimState = { sim: false } | { sim: true; now: null } | { sim: true; now: number; gamesLeft: boolean; replaying: number };
 
 /** What a press played: the clock's new moment (null when no game was left), the series it played and
- *  the gameweeks whose deadlines it passed. */
-export type Played = { to: number | null; series: number; deadlines: number[] };
+ *  the gameweeks whose deadlines it passed; or that it was ignored, as another press had already
+ *  moved the clock from the moment it was pressed at. */
+export type Played = { to: number | null; series: number; deadlines: number[] } | { ignored: true };
 
 export const simState = query({
   args: {},
@@ -32,19 +33,27 @@ export const simState = query({
   },
 });
 
-const pressArgs = { competition: v.string() };
+/** `at` is the sim's moment the admin pressed at, as their page showed it. */
+const pressArgs = { competition: v.string(), at: v.number() };
 
-/** Both presses: an admin's, on the sim only, once the day's replays are final. */
-async function requirePress(ctx: QueryCtx) {
+/** Both presses: an admin's, on the sim only, once the day's replays are final. A press from a
+ *  moment the clock has already left is ignored, so two presses at once play one day (Craig,
+ *  9 Dec 2026). Returns whether to play it. */
+async function requirePress(ctx: QueryCtx, at: number): Promise<boolean> {
   await requireAdmin(ctx);
   requireSim();
+  const clock = await simClock(ctx);
+  if (clock !== null && clock.now !== at) return false;
   await refuseWhileReplaying(ctx);
+  return true;
 }
+
+const IGNORED: Played = { ignored: true };
 
 export const nextDay = mutation({
   args: pressArgs,
-  handler: async (ctx, { competition }): Promise<Played> => {
-    await requirePress(ctx);
+  handler: async (ctx, { competition, at }): Promise<Played> => {
+    if (!(await requirePress(ctx, at))) return IGNORED;
     const move = await playNextDay(ctx, competition);
     if (move.to !== null) await replayDay(ctx, competition, move.from, move.to);
     return played(ctx, competition, move);
@@ -53,14 +62,14 @@ export const nextDay = mutation({
 
 export const playToEnd = mutation({
   args: pressArgs,
-  handler: async (ctx, { competition }): Promise<Played> => {
-    await requirePress(ctx);
+  handler: async (ctx, { competition, at }): Promise<Played> => {
+    if (!(await requirePress(ctx, at))) return IGNORED;
     return played(ctx, competition, await playRest(ctx, competition));
   },
 });
 
 /** The games still being read. On the sim every live game is a replay; one whose feed went down has
- *  stopped and raised its alert, so it holds nothing up. */
+ *  raised its alert, so it holds nothing up while it is checked. */
 const replaying = (ctx: QueryCtx) => ctx.db.query("liveFrames").withIndex("by_state", (q) => q.eq("state", "polling")).collect();
 
 /** Both presses wait until the day's replays are final (spec/15, The clock). */
@@ -72,7 +81,8 @@ async function refuseWhileReplaying(ctx: QueryCtx) {
 /** What a move played: each series counted once, by its game 1, and the competition's deadlines it
  *  passed. Prices move at each of those deadlines, in turn, straight after (spec/02, Price moves), then
  *  test managers make the week now open (#400), and each gameweek it played games in has its entries'
- *  points stored again (#622). */
+ *  points stored again (#622), then checked against the backtest's scorer (spec/10, The road to
+ *  launch, step 1; #401). */
 async function played(ctx: MutationCtx, name: string, { from, to }: ClockMove): Promise<Played> {
   if (to === null) return { to, series: 0, deadlines: [] };
   const games = await ctx.db
@@ -85,7 +95,7 @@ async function played(ctx: MutationCtx, name: string, { from, to }: ClockMove): 
     // deadline lets them make it once its transfers open, as between the splits.
     if (gameweeks.length > 0) await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.movePrices, { season, gameweeks, thenTestManagers: true });
     else await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season });
-    for (const gameweek of scored) await ctx.scheduler.runAfter(0, internal.gameweeks.entryGameweeks.storeGameweekPoints, { season, gameweek, cursor: null });
+    for (const gameweek of scored) await ctx.scheduler.runAfter(0, internal.gameweeks.entryGameweeks.storeGameweekPoints, { season, gameweek, cursor: null, thenCheck: true });
   }
   return { to, series: games.filter((game) => game.gameNumber === 1).length, deadlines: passed.flatMap((one) => one.gameweeks).sort((a, b) => a - b) };
 }

@@ -9,9 +9,10 @@ import { internalAction, internalMutation, type MutationCtx, type QueryCtx } fro
 import { hasOpenAlert, raiseAlert } from "../admin/alerts";
 import { isSim, now } from "../admin/clock";
 import { errorText } from "../helpers";
+import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
 import { deadlinePassed, findGameweek, gameweekOf, gameweeksOf, nextGameweek } from "../gameweeks/gameweek";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
-import { pickOfPrice, pricedPickOf, priceRowsOf, pricesFor } from "../world/season";
+import { academyOf, pickOfPrice, pricedPickOf, priceRowsOf, pricesFor } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { nextPrices, type PriceSettings, type PriceWeek } from "./prices";
 import { pickKey } from "./squad";
@@ -58,6 +59,13 @@ export const moveDuePrices = internalMutation({
   },
 });
 
+/** The cron's minute run (convex/crons.ts): the deadline job, pinging its Healthchecks check, which a
+ *  mutation can't, so a job that stops running emails Craig. */
+export const watchDeadlines = internalAction({
+  args: {},
+  handler: (ctx): Promise<null> => watchedJob(JOB_CHECKS.priceMoves, () => ctx.runMutation(internal.squads.priceMoveStore.moveDuePrices, {})),
+});
+
 /** One deadline's move for the deadline job: run once, its second call does nothing. One that can't
  *  run, such as a season with no price line, is an admin alert, once while it is open; the job tries
  *  again at its next run, so a fix lands before the gameweek's transfers open. The move is a mutation
@@ -88,14 +96,14 @@ export const moveFailed = internalMutation({
     const names = [season, String(gameweek)];
     if (await hasOpenAlert(ctx, "priceMove", names)) return;
     const { year, competition } = (await ctx.db.get(season))!;
-    const { name, timeZone } = (await ctx.db.get(competition))!;
-    const message = `Prices didn't move at ${name} ${year} gameweek ${gameweek}'s deadline, and the deadline job tries again each minute: ${error}`;
-    await raiseAlert(ctx, { kind: "priceMove", message, names }, timeZone);
+    const home = (await ctx.db.get(competition))!;
+    const message = `Prices didn't move at ${home.name} ${year} gameweek ${gameweek}'s deadline, and the deadline job tries again each minute: ${error}`;
+    await raiseAlert(ctx, { kind: "priceMove", message, names }, home);
   },
 });
 
 /** A gameweek's stored move; null before it has run. */
-const moveRun = (ctx: QueryCtx, season: Id<"seasons">, gameweek: number) =>
+export const moveRun = (ctx: QueryCtx, season: Id<"seasons">, gameweek: number) =>
   ctx.db.query("priceMoves").withIndex("by_gameweek", (q) => q.eq("season", season).eq("gameweek", gameweek)).unique();
 
 async function moveAt(ctx: MutationCtx, seasonId: Id<"seasons">, gameweek: number): Promise<{ moved: number | null }> {
@@ -116,8 +124,9 @@ async function movedAt(ctx: MutationCtx, current: Doc<"gameweeks">): Promise<num
   if (opensSplit || next?.split !== split) return null;
 
   const rows = await priceRowsOf(ctx, seasonId);
-  if (rows.some((row) => row.fromGameweek === gameweek + 1)) throw new Error(`Gameweek ${gameweek + 1}'s prices are already stored.`);
   const prices = pricesFor(rows, gameweek);
+  // A player signed mid-split, priced from the next gameweek, has no price to move (spec/02, First prices).
+  if (rows.some((row) => row.fromGameweek === gameweek + 1 && prices.has(pickKey(pickOfPrice(row))))) throw new Error(`Gameweek ${gameweek + 1}'s prices are already stored.`);
   const season = (await ctx.db.get(seasonId))!;
   const priceLine = season.priceLines?.find((one) => one.split === split);
   if (priceLine === undefined) throw new Error(`Season ${seasonId} has no price line for split ${split}: form has nothing to be priced on.`);
@@ -127,17 +136,18 @@ async function movedAt(ctx: MutationCtx, current: Doc<"gameweeks">): Promise<num
   const form = await formOf(ctx, season, gameweek, [...prices.keys()], season.settings.prices);
   const { managers, owners, netTransfers } = await demand(ctx, seasonId, gameweek);
   const weeks: PriceWeek[] = [...prices].map(([key, won]) => {
-    const { team, role } = pickOf.get(key)!;
+    const { team, role, academy } = pickOf.get(key)!;
     const teamShare = shareOf.get(team);
     if (teamShare === undefined) throw new Error(`Team ${team} has no strength in split ${split}'s price line.`);
     const { weekSeriesPoints, playedLastWeek } = form.get(key)!;
-    return { key, role, won, teamShare, weekSeriesPoints, playedThisWeek: playedLastWeek, netTransfers: netTransfers.get(key) ?? 0, owners: owners.get(key) ?? 0 };
+    return { key, role, won, teamShare, weekSeriesPoints, playedThisWeek: playedLastWeek, netTransfers: netTransfers.get(key) ?? 0, owners: owners.get(key) ?? 0, academy };
   });
 
   let moved = 0;
   for (const [key, won] of nextPrices(weeks, managers, priceLine.line, season.settings.prices)) {
     if (won === prices.get(key)) continue;
-    await ctx.db.insert("prices", { season: seasonId, fromGameweek: gameweek + 1, ...pricedPickOf(pickOfPrice(pickOf.get(key)!)), won });
+    const row = pickOf.get(key)!;
+    await ctx.db.insert("prices", { season: seasonId, fromGameweek: gameweek + 1, ...pricedPickOf(pickOfPrice(row)), won, ...academyOf(row), setBy: "move" });
     moved++;
   }
   return moved;

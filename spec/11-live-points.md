@@ -13,6 +13,10 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
 - Live points show only the lines the feed carries: kills, deaths, assists, gold lead at 15,
   multikills, first blood and the coach's team objectives. Solo kills and steals are added when
   the series is final ([spec/05](05-scoring.md)).
+- First blood waits for the final stats when the feed can't tell it: two kills in one reading, or a
+  reading that started mid-game (Craig, 8 Dec 2026).
+- Deathless is added when the game ends, never while it is live, as a later death would take it
+  back (Craig, 8 Dec 2026).
 - Each game's id for the feed is read from lolesports.com's own schedule pages, which carry
   every game's id before it starts (Craig, 13 Nov 2026). Leaguepedia does not hold these ids.
   No second public source was found. Riot's schedule API is not used: its key is Riot's own
@@ -34,6 +38,8 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
   reading has come and 3 minutes then pass with nothing new. A game that never starts raises
   nothing. Example: T1 v Gen.G at 17:00; game 2 starts at 18:00 and raises no alert before then
   (Craig, 30 Nov 2026).
+- A feed that went down is still checked; when readings come back, live points carry on by
+  themselves, with no admin step (Craig, 9 Dec 2026).
 - A game that never starts stops being read once its series is over on the schedule page (won,
   or all its games done), or 6 hours after the series' scheduled start if it isn't over by then.
   The 6 hours is data. No alert either way. Example: T1 beat Gen.G 2-0, so game 3 is read no more
@@ -41,9 +47,12 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
 - If the feed dies mid-series, points already shown stay at the last reading, under the Not
   final tag, until the final points land; nothing new is added. Example: Caps on 9 at 18:00
   stays on 9 (Craig, 18 Nov 2026).
-- An admin alert is a stored row on an admin-only page, plus one email to the admin through
-  Resend, at most one per match day: the first alert of the day sends it, later ones only add
-  rows (Craig, 18 Nov 2026).
+- An admin alert is a stored row on an admin-only page, plus one email to the admin through Resend,
+  at most one per region per match day (Craig, 9 Dec 2026): the first alert of the day sends it,
+  later ones only add rows (Craig, 18 Nov 2026). An email that fails to send is retried a few
+  times, and until one gets through, the day's later alerts still try to send (Craig, 9 Dec 2026).
+- A game a load can't place in a series raises an admin alert naming its game id (Craig, 9 Dec
+  2026).
 
 ## Final
 
@@ -51,7 +60,15 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
   for solo kills and steals.
 - A series turns final 3 hours after it ends. If the settled data isn't in by then, the series
   stays provisional until it lands.
-- Corrections aren't expected: the stats come from the game itself (Craig, 13 Nov 2026).
+- A remade game replaces the one it remakes: only the remake counts, as the LCK's result does
+  (Craig, 8 Dec 2026).
+- A player is known by Oracle's Elixir's player id, not his name. Renamed between days, he keeps
+  his picks, price and points, shown under the new name (Craig, 8 Dec 2026).
+- Corrections aren't expected: the stats come from the game itself (Craig, 13 Nov 2026). One that
+  lands still counts until the gameweek is final; after that the week's points and ranks never
+  move, as FPL freezes a finished week (Craig, 8 Dec 2026). Example: a series' kills corrected in
+  the next day's file rescore it while its week is open, and change nothing once the week is
+  final.
 
 ## What moves when
 

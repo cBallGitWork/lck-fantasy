@@ -113,10 +113,9 @@ function yourWeekOf(played: readonly PointsStarter[], others: readonly Other[]):
     ownedPct: Math.round(one.effectiveOwnership * 100),
   });
   const flop = pickFlop(mine);
-  if (!flop) throw new Error("A week with no starter who played");
   return [
     ...pickStars(mine, YOUR_WEEK_PICKS).map(line("Star")),
-    line("Flop")(flop),
+    ...(flop ? [line("Flop")(flop)] : []),
     ...pickKillers(others.map((o) => row(o.name, o.points, o.ownedPct)), YOUR_WEEK_PICKS).map(line("Killer")),
   ];
 }
@@ -177,6 +176,7 @@ function pointsWeek(facts: WeekFacts, latest: number): PointsData {
     teamName: SAMPLE_MANAGER.teamName,
     hangul: SAMPLE_MANAGER.hangul,
     week: weekNav(facts.week, latest),
+    weekNumber: facts.week,
     total: sum(starters.map((p) => p.points ?? 0)),
     final: list.every((s) => s.state === "final"),
     ...figuresOf(facts.week),

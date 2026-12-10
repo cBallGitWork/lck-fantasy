@@ -5,10 +5,11 @@
 import { internal } from "../_generated/api";
 import { internalAction, type ActionCtx } from "../_generated/server";
 import { isSim } from "../admin/clock";
-import type { DueSeason } from "../feeds/settled";
+import type { DueSeason, FetchAlertKind } from "../feeds/settled";
 import { leaguepediaGameKey } from "../feeds/leaguepedia";
 import { parseOeCsv, type OeRow } from "../feeds/oraclesElixir";
 import { errorText } from "../helpers";
+import { JOB_CHECKS, watchedJob } from "./healthchecks";
 
 /** Google Drive's download for a file by id; `confirm` skips the page Drive shows before a big file. */
 const DRIVE_DOWNLOAD = "https://drive.usercontent.google.com/download";
@@ -23,19 +24,20 @@ const USER_AGENT = "flol-settled-stats/1.0";
  *  games are stored rows, replayed (convex/feeds/replay.ts). */
 export const fetchDueSeasons = internalAction({
   args: {},
-  handler: async (ctx) => {
-    if (isSim()) return;
-    const due = await ctx.runMutation(internal.feeds.settled.claimDueSeasons, {});
-    for (const season of due) await fetchSeason(ctx, season);
-  },
+  handler: (ctx) =>
+    watchedJob(JOB_CHECKS.settledStats, async () => {
+      if (isSim()) return;
+      const due = await ctx.runMutation(internal.feeds.settled.claimDueSeasons, {});
+      for (const season of due) await fetchSeason(ctx, season);
+    }),
 });
 
 /** Raises a fetch's alert, naming the season unless told otherwise. */
-type Alert = (kind: "fetchFailed" | "noMatchData", message: string, names?: string[]) => Promise<unknown>;
+type Alert = (kind: FetchAlertKind, message: string, names?: string[]) => Promise<unknown>;
 
 async function fetchSeason(ctx: ActionCtx, s: DueSeason) {
   const alert: Alert = (kind, message, names = [s.label]) =>
-    ctx.runMutation(internal.feeds.settled.alertFetch, { zone: s.zone, kind, message, names });
+    ctx.runMutation(internal.feeds.settled.alertFetch, { home: s.home, kind, message, names });
   if (s.oeFileId === null) {
     return alert("fetchFailed", `${s.label}: no Oracle's Elixir file is set, so nothing was loaded. Set its Drive id with feeds/settled:setOeFile.`);
   }
@@ -56,9 +58,13 @@ async function fetchSeason(ctx: ActionCtx, s: DueSeason) {
     }
   }
   const stored = await ctx.runQuery(internal.feeds.settled.storedGames, { gameIds });
+  // Read once the whole file is in, so a game 2 that came before its game 1 isn't named (spec/11, Live).
+  for (const gameId of gameIds.filter((id) => stored[id]?.placed === false)) {
+    await alert("unplacedGame", `${s.label}: game ${gameId} couldn't be placed in a series, so it scores for nobody: a remade game, or one whose earlier games are missing.`, [gameId]);
+  }
   await loadPages(ctx, s, alert, gameIds.filter((id) => stored[id]?.hasPage === false));
   const gameStarts = Object.values(stored).map((game) => game.startedAt);
-  await ctx.runMutation(internal.feeds.settled.checkMatchDays, { season: s.season, label: s.label, zone: s.zone, gameStarts });
+  await ctx.runMutation(internal.feeds.settled.checkMatchDays, { season: s.season, label: s.label, home: s.home, gameStarts });
 }
 
 /** Each game's Leaguepedia page loaded; a game with none yet is named, once a day, until it comes. */
@@ -81,7 +87,7 @@ async function loadPages(ctx: ActionCtx, s: DueSeason, alert: Alert, gameIds: st
         continue;
       }
       try {
-        await ctx.runMutation(internal.feeds.load.loadLeaguepedia, { gameId, key, payload });
+        await ctx.runMutation(internal.feeds.load.loadLeaguepedia, { gameId, key, payload, league: s.league });
       } catch (e) {
         await alert("fetchFailed", `${s.label}: game ${gameId}'s Leaguepedia page couldn't be loaded (${errorText(e)}).`, [s.label, gameId]);
       }
@@ -92,7 +98,7 @@ async function loadPages(ctx: ActionCtx, s: DueSeason, alert: Alert, gameIds: st
 /** The league's rows of the file, read as it streams in: only lines naming the league are kept, so a
  *  whole year's file never sits in memory. Throws on a refusal, a page in place of the file, or a file
  *  that isn't Oracle's Elixir's. */
-export async function leagueRows(fileId: string, league: string): Promise<OeRow[]> {
+async function leagueRows(fileId: string, league: string): Promise<OeRow[]> {
   const response = await fetch(`${DRIVE_DOWNLOAD}?${new URLSearchParams({ id: fileId, export: "download", confirm: "t" })}`);
   if (!response.ok) throw new Error(`Drive answered ${response.status}`);
   if (response.headers.get("content-type")?.includes("text/html")) throw new Error("Drive sent a page, not the file: its quota may be exceeded");

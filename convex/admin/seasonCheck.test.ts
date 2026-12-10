@@ -1,6 +1,8 @@
 // The sim's check on made-up managers and games (Craig, 19 Nov 2026, #401: build it now, run it on
-// the sim's season once #399 and #400 land).
-import { describe, expect, test } from "vitest";
+// the sim's season once #399 and #400 land), and on a stored gameweek.
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { internal } from "../_generated/api";
+import { BRO_SQUAD, world } from "../gameweeks/pointsStore.fixture";
 import { scoreWeek, type ManagerWeek, type PickSeries, type ScoringRules, type WeekGames } from "../gameweeks/weekPoints";
 import { playerGame, SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../scoring/scoring.fixture";
 import type { TeamGameStats } from "../scoring/game";
@@ -10,6 +12,7 @@ import { allPicks, pickKey, type Pick, type PlayerRole } from "../squads/squad";
 import { LCK_2027 } from "../world/season";
 import { rederiveWeek } from "./backtestScorer";
 import { mismatchAlert, weekMismatches } from "./seasonCheck";
+import { TEST_MANAGER_STYLES } from "./testManagers";
 
 const SETTINGS = LCK_2027.settings;
 const RULES: ScoringRules = {
@@ -96,6 +99,17 @@ describe("the backtest scorer re-derives the game's points", () => {
     expect(score.total).toBe(6 + 1 + 1 + 1 - 6);
     expect(weekMismatches("Hand", 3, score, rederiveWeek(week, games, RULES))).toEqual([]);
   });
+
+  // spec/05-scoring.md, The Captain: taken once, on the Captain's points for the week (Craig, 8 Dec 2026).
+  test("the Captain's ×1.5 is taken once on his week: 5 and 5 in two series make 10, so 15, not 7 + 7", () => {
+    // A mid's 9 kills score 3 and 6 score 2: each series' best 2 make 5.
+    const games = new Map([[pickKey(chovy), [series("mid", 9, 6), series("mid", 9, 6)]]]);
+    const week: ManagerWeek = { manager: "Hand", gameweek: 3, squad: validSquad(), armband: { captain: chovy.id }, buff: null, hits: 0 };
+    const score = scoreWeek(week, games, RULES);
+    expect(score.total).toBe(15);
+    expect(score.captainShare).toBe(5);
+    expect(weekMismatches("Hand", 3, score, rederiveWeek(week, games, RULES))).toEqual([]);
+  });
 });
 
 describe("a seeded mismatch is caught", () => {
@@ -136,5 +150,53 @@ describe("a seeded mismatch is caught", () => {
     expect(mismatchAlert({ manager: "Faker fan", gameweek: 3, part: "total", app: 47, backtest: 46 }).message).toBe(
       "Faker fan, Week 3: week total 47 in the game, 46 in the backtest.",
     );
+  });
+});
+
+describe("the check on a stored gameweek, after each sim press", () => {
+  const check = internal.admin.seasonCheck.checkGameweek;
+  const store = internal.gameweeks.entryGameweeks.storeGameweekPoints;
+
+  afterEach(() => vi.useRealTimers());
+
+  /** BRION v DRX as gameweek 1, with Ace, a test manager on BRION's squad, and Bea, a real manager on the same. */
+  async function stored() {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    const w = await world();
+    const ace = await w.entry("Ace", BRO_SQUAD);
+    await w.entry("Bea", BRO_SQUAD);
+    await w.t.run(async (ctx) => ctx.db.patch((await ctx.db.get(ace))!.manager, { testStyle: TEST_MANAGER_STYLES[0] }));
+    return { ...w, ace };
+  }
+  const alerts = (t: Awaited<ReturnType<typeof stored>>["t"]) => t.run((ctx) => ctx.db.query("alerts").collect());
+
+  test("a press's store hands on to the check, which checks each test manager only and finds nothing", async () => {
+    const { t, season } = await stored();
+    await t.mutation(store, { season, gameweek: 1, cursor: null, thenCheck: true });
+    const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
+    expect(jobs.map((job) => job.name)).toEqual(["admin/seasonCheck:checkGameweek"]);
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(await t.mutation(check, { season, gameweek: 1, cursor: null })).toEqual({ checked: 1, mismatches: 0, isDone: true });
+    expect(await alerts(t)).toEqual([]);
+  });
+
+  test("a seeded mismatch, a stored total off by one, is caught: one alert, not one each press", async () => {
+    const { t, season, ace } = await stored();
+    await t.mutation(store, { season, gameweek: 1, cursor: null });
+    await t.run(async (ctx) => {
+      const row = (await ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", ace).eq("gameweek", 1)).unique())!;
+      await ctx.db.patch(row._id, { points: row.points + 1 });
+    });
+    expect(await t.mutation(check, { season, gameweek: 1, cursor: null })).toEqual({ checked: 1, mismatches: 1, isDone: true });
+    expect(await t.mutation(check, { season, gameweek: 1, cursor: null })).toMatchObject({ mismatches: 1 });
+    expect((await alerts(t)).map(({ kind, message, names }) => ({ kind, message, names }))).toEqual([
+      { kind: "pointsMismatch", message: "Ace, Week 1: week total 49 in the game, 48 in the backtest.", names: ["Ace", "Week 1"] },
+    ]);
+  });
+
+  test("a test manager with no stored row is a mismatch too", async () => {
+    const { t, season } = await stored();
+    expect(await t.mutation(check, { season, gameweek: 1, cursor: null })).toEqual({ checked: 1, mismatches: 1, isDone: true });
+    expect((await alerts(t))[0]!.message).toBe("Ace, Week 1: week total missing in the game, 48 in the backtest.");
   });
 });

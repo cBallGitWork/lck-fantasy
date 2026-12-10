@@ -29,8 +29,11 @@ export function PageFrame({
   stickMain,
   stackNarrow,
   sponsorNoted,
+  onLogIn,
   children,
 }: {
+  /** A visitor's `Log in ›` opens the page's own sheet (TopBar). */
+  onLogIn?: () => void;
   /** The screen's folder name (`src/screens/<screen>`), marked on the page for tests. */
   screen: string;
   active?: TopBarItem;
@@ -52,7 +55,7 @@ export function PageFrame({
       <a className="page-frame__skip" href={`#${MAIN_ID}`}>
         {WORDS.skip}
       </a>
-      <TopBar active={active} account={account} />
+      <TopBar active={active} account={account} onLogIn={onLogIn} />
       <div
         className={cx("page-frame", side !== undefined && "page-frame--two columns", wideSide && "page-frame--wide-side", (wideSide || stickMain) && "page-frame--stick", stackNarrow && "page-frame--stack-narrow")}
         data-screen={screen}

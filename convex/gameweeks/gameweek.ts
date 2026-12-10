@@ -24,6 +24,21 @@ export async function gameweekOf(ctx: QueryCtx, season: Id<"seasons">, number: n
 export const nextGameweek = (ctx: QueryCtx, { season, number }: Doc<"gameweeks">): Promise<Doc<"gameweeks"> | null> =>
   findGameweek(ctx, season, number + 1);
 
+/** Whether an instant falls in one of a competition's final gameweeks, from its deadline to its
+ *  season's next: a game played then is kept as it stood, so the week's points never move (spec/10,
+ *  spec/11, Final; Craig, 8 Dec 2026). Every season's gameweeks are read once, for a whole load. */
+export async function inFinalGameweek(ctx: QueryCtx, competition: Id<"competitions">): Promise<(at: number) => boolean> {
+  const seasons = await ctx.db.query("seasons").withIndex("by_competition", (q) => q.eq("competition", competition)).collect();
+  const windows: { from: number; to: number }[] = [];
+  for (const season of seasons) {
+    const gameweeks = await gameweeksOf(ctx, season._id);
+    gameweeks.forEach((gameweek, i) => {
+      if (gameweek.state === "final") windows.push({ from: gameweek.deadline, to: gameweeks[i + 1]?.deadline ?? Number.POSITIVE_INFINITY });
+    });
+  }
+  return (at) => windows.some(({ from, to }) => at >= from && at < to);
+}
+
 /** Whether a deadline has passed at `now`: from that moment a gameweek's squads are fixed and its
  *  picks are shown (spec/08). */
 export function deadlinePassed(deadline: number, now: number): boolean {

@@ -112,12 +112,6 @@
 .series__game-end {
   margin-left: auto;
 }
-.series__pog {
-  display: flex;
-  align-items: center;
-  gap: var(--s-1);
-  font-weight: var(--w-semi);
-}
 
 /* The two tabs, centred over the spine. */
 .series__tabs [role="tablist"] {

@@ -2,11 +2,15 @@
 // over a run of gameweeks: the season, or one split, from the league's start.
 import { sum } from "../../shared/sum";
 
-interface EntryGameweek {
+export interface EntryGameweek {
   gameweek: number;
   points: number;
-  /** Regular transfers made, for the tie-break (spec/08, Tables). */
+  /** Regular transfers made, the tie chain's first step (spec/08, Tables). */
   transfers: number;
+  /** The Captains' points, doubling included; under Double Captain both count (Faker 10 → 20). */
+  captainPoints: number;
+  /** Squad plus bank after the gameweek, in won: the lower ranks higher when still level. */
+  teamValue: number;
 }
 
 export interface LeagueMember {
@@ -14,6 +18,8 @@ export interface LeagueMember {
   /** A gameweek with no row counts 0: right for one before a late joiner's first deadline. Settling
    *  a gameweek must write a row for every entry, so a data gap fails there, not here. */
   gameweeks: EntryGameweek[];
+  /** When the team was made (its entry's creation time): the tie chain's last step, first ahead. */
+  madeAt: number;
 }
 
 /** First to last gameweek, both counted: the season, or a split (Road to MSI inside Split 1). */
@@ -31,16 +37,18 @@ export interface TableRow {
   transfers: number;
 }
 
-/** A member's points in gameweek `to`. Every member needs a row for it (a late joiner's is 0), so
- *  a missing row is a data gap and throws, rather than show as a real 0. */
-function latestPoints(member: LeagueMember, to: number): number {
+/** A member's row for gameweek `to`. Every member needs one (a late joiner's is 0 points), so a
+ *  missing row is a data gap and throws, rather than show as a real 0. */
+function latestRow(member: LeagueMember, to: number): EntryGameweek {
   const row = member.gameweeks.find((gw) => gw.gameweek === to);
   if (row === undefined) throw new Error(`No points row for ${member.entryId} in gameweek ${to}.`);
-  return row.points;
+  return row;
 }
 
 /** A table up to `upTo`: total points over `range` from `startGameweek` (a private league's own
- *  start). Ties go to fewer transfers, as in FPL; still level, they share the rank (1, 1, 3). */
+ *  start). Level on points, the tie chain over the same weeks: fewer transfers, as in FPL; then more
+ *  Captain points; then the lower team value at `upTo`; then the team made first. No two managers
+ *  ever share a rank (#651). */
 export function leagueTable(
   members: readonly LeagueMember[],
   range: GameweekRange,
@@ -51,21 +59,26 @@ export function leagueTable(
   const to = Math.min(range.last, upTo);
   const rows = members.map((member) => {
     const counted = member.gameweeks.filter((gw) => gw.gameweek >= from && gw.gameweek <= to);
+    const latest = latestRow(member, to);
     return {
       entryId: member.entryId,
-      gameweekPoints: latestPoints(member, to),
+      gameweekPoints: latest.points,
       total: sum(counted.map((gw) => gw.points)),
       transfers: sum(counted.map((gw) => gw.transfers)),
+      captainPoints: sum(counted.map((gw) => gw.captainPoints)),
+      teamValue: latest.teamValue,
+      madeAt: member.madeAt,
     };
   });
-  rows.sort((a, b) => b.total - a.total || a.transfers - b.transfers);
-  const ranked: TableRow[] = [];
-  rows.forEach((row, index) => {
-    const above = ranked[index - 1];
-    const tied = above !== undefined && above.total === row.total && above.transfers === row.transfers;
-    ranked.push({ ...row, rank: tied ? above.rank : index + 1 });
-  });
-  return ranked;
+  rows.sort(
+    (a, b) =>
+      b.total - a.total ||
+      a.transfers - b.transfers ||
+      b.captainPoints - a.captainPoints ||
+      a.teamValue - b.teamValue ||
+      a.madeAt - b.madeAt,
+  );
+  return rows.map(({ entryId, gameweekPoints, total, transfers }, index) => ({ entryId, rank: index + 1, gameweekPoints, total, transfers }));
 }
 
 /** How each entry's rank moved since the previous table: up is positive. New entries have none. */
@@ -138,16 +151,25 @@ export function overallSplits(settings: { overallSplits?: boolean }): boolean {
 }
 
 /** Split 2's Overall groups: the top half of Split 1's Overall table goes to Legend, the rest to
- *  Rise, and anyone not in it (joined in Split 2) to Rise. Top half is rank ≤ half the managers, so
- *  managers tied on the line stay together. */
+ *  Rise, and anyone not in it (joined in Split 2) to Rise. The half rounds up, so on an odd count
+ *  the middle manager is Legend: 10,001 managers, ranks 1 to 5,001 (#651). Ranks are never shared,
+ *  so Legend is never over the half. */
 export function legendAndRise(
   split1Overall: readonly TableRow[],
   split2Entries: readonly string[],
 ): { legend: string[]; rise: string[] } {
-  const half = split1Overall.length / 2;
-  const legend = new Set(split1Overall.filter((row) => row.rank <= half).map((row) => row.entryId));
+  const legend = new Set(split1Overall.filter((row) => inLegend(row.rank, split1Overall.length)).map((row) => row.entryId));
   return {
     legend: split2Entries.filter((id) => legend.has(id)),
     rise: split2Entries.filter((id) => !legend.has(id)),
   };
+}
+
+/** Whether Split 1's Overall rank `rank` of `managers` goes into Legend: the top half, rounded up. */
+export const inLegend = (rank: number, managers: number) => rank <= Math.ceil(managers / 2);
+
+/** The group Overall's Split 2 tab opens on for a manager: their own, Legend or Rise (Craig,
+ *  9 Dec 2026). One who joined in Split 2 isn't on Split 1's table, so is Rise. */
+export function ownGroup(split1Overall: readonly TableRow[], entryId: string): "legend" | "rise" {
+  return legendAndRise(split1Overall, [entryId]).legend.length > 0 ? "legend" : "rise";
 }

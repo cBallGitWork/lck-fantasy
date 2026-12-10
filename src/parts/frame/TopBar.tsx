@@ -31,9 +31,12 @@ export function TopBar({
   active,
   account,
   accountMenu,
+  onLogIn,
 }: {
   active?: TopBarItem;
   account: string | null;
+  /** A visitor's `Log in ›` opens the page's own Log in sheet (the front door, spec/09); else it is a link. */
+  onLogIn?: () => void;
   /** The account menu's items: Settings and Help, until a picture settles more. */
   accountMenu?: MenuItem[];
 }) {
@@ -59,7 +62,11 @@ export function TopBar({
         {WORDS.presentedBy} <Placeholder word={WORDS.sponsor} width="sponsorTopW" height="target" />
       </span>
       <Menu label={WORDS.menu} items={linksTo(items)} className="top-bar__menu" />
-      {account === null ? (
+      {account === null && onLogIn !== undefined ? (
+        <button type="button" className="top-bar__me top-bar__me--key" onClick={onLogIn}>
+          {LOG_IN}
+        </button>
+      ) : account === null ? (
         <GoLink className="top-bar__me" go={{ to: PATHS.pickTeam }}>
           {LOG_IN}
         </GoLink>

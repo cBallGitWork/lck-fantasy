@@ -27,15 +27,22 @@ export async function continueSignIn(provider: Provider, { open, signIn }: SignI
 /** Save team's first sheet: step 1 picks a sign-in, so a signed-in browser skips to step 2. */
 export const firstSignUpStep = (signedIn: boolean): 1 | 2 => (signedIn ? 2 : 1);
 
-/** Step 2's answers. */
+/** Step 2's answers; the favourite team is its option's value, the server's id for the team. */
 export interface SignUpAnswers {
   teamName: string;
-  favouriteTeam: TeamCode | null;
+  favouriteTeam: string | null;
   country: string;
   ticked: boolean;
 }
 
-const TEAM_OPTIONS = (Object.keys(TEAMS) as TeamCode[]).map((code) => ({ value: code, label: TEAMS[code] }));
+/** A favourite team step 2 offers: its value as Save team sends it, its name as the sheet shows it. */
+export interface TeamOption {
+  value: string;
+  label: string;
+}
+
+/** A team as step 2 offers it: by its full name where it has one, else its code. */
+export const teamOption = (value: string, code: string): TeamOption => ({ value, label: code in TEAMS ? TEAMS[code as TeamCode] : code });
 
 /** Save team is offered once the team is named (spaces alone are no name), a favourite team picked,
  *  a country set and the 16+ box ticked (spec/09). */
@@ -51,6 +58,25 @@ export function SignUpStepOne({ squadSize, onContinue, onClose }: { squadSize: n
     <Modal kind="sheet" title={WORDS.saveTitle} onClose={onClose}>
       <Step of={1} />
       <p className="pick-team-signed-out__lead">{keptLead(squadSize)}</p>
+      <Providers onContinue={onContinue} />
+    </Modal>
+  );
+}
+
+/** Log in (spec/09, Signing in again; Craig, 10 Dec 2026): step 1's sheet titled Log in, with no step
+ *  count and no kept-squad line. */
+export function LogInSheet({ onContinue, onClose }: { onContinue: (provider: Provider) => void; onClose: () => void }) {
+  return (
+    <Modal kind="sheet" title={WORDS.logIn} onClose={onClose}>
+      <Providers onContinue={onContinue} />
+    </Modal>
+  );
+}
+
+/** The Google and Discord keys, then the line that no password is stored. */
+function Providers({ onContinue }: { onContinue: (provider: Provider) => void }) {
+  return (
+    <>
       <div className="pick-team-signed-out__providers">
         {PROVIDERS.map((provider) => (
           <OutlinedKey key={provider} onClick={() => onContinue(provider)}>
@@ -68,7 +94,7 @@ export function SignUpStepOne({ squadSize, onContinue, onClose }: { squadSize: n
           {WORDS.terms} ›
         </GoLink>
       </p>
-    </Modal>
+    </>
   );
 }
 
@@ -76,20 +102,26 @@ export function SignUpStepOne({ squadSize, onContinue, onClose }: { squadSize: n
 export function SignUpStepTwo({
   answers,
   onChange,
+  teams,
   countries,
   nameMax,
   deadline,
+  saving = false,
   onBack,
   onSave,
   onClose,
 }: {
   answers: SignUpAnswers;
   onChange: (patch: Partial<SignUpAnswers>) => void;
+  /** The competition's teams, one of them the favourite (spec/08). */
+  teams: TeamOption[];
   countries: string[];
   /** The season's cap on a team name (data, spec/09). */
   nameMax: number;
   /** The manager's first deadline, when favourite team and country lock. */
   deadline: { local: string };
+  /** Save team is on its way to the server: pressed once, it is off until the answer. */
+  saving?: boolean;
   onBack: () => void;
   onSave: () => void;
   onClose: () => void;
@@ -109,7 +141,7 @@ export function SignUpStepTwo({
           <Select
             label={WORDS.favouriteTeam}
             value={answers.favouriteTeam}
-            options={TEAM_OPTIONS}
+            options={teams}
             empty={WORDS.chooseTeam}
             onChange={(favouriteTeam) => onChange({ favouriteTeam })}
           />
@@ -147,7 +179,7 @@ export function SignUpStepTwo({
         </span>
       </label>
       <SheetKeys onBack={onBack}>
-        <MainAction onClick={onSave} disabledReason={canSaveTeam(answers) ? undefined : ""}>
+        <MainAction onClick={onSave} disabledReason={canSaveTeam(answers) && !saving ? undefined : ""}>
           {WORDS.save}
         </MainAction>
       </SheetKeys>

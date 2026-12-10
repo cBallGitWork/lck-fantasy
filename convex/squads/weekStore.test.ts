@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { internal } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import { refusal } from "../refusal.setup";
 import { LCK_2027 } from "../world/season";
 import { MS_PER_DAY, MS_PER_MINUTE } from "../../shared/time";
@@ -46,6 +46,17 @@ describe("transfers (spec/03)", () => {
     expect(await t.run((ctx) => ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry)).collect())).toEqual([]);
   });
 
+  test("TR-080, TR-083: a buy-back or onward sale in a later confirm is a new transfer (Craig, 8 Dec 2026)", async () => {
+    const { confirm, read, pass } = await world();
+    await pass(1);
+    // Gameweek 2 has 2 free: both go on the first confirm, so buying Clear back costs −6.
+    await confirm(2, [clear, kingen], [hype, diable]);
+    expect(await confirm(2, [kingen, clear])).toMatchObject({ confirm: 2, free: 2, hits: 1, hit: 6 });
+    // Diable, bought in the first confirm, sold on in a third: another −6.
+    expect(await confirm(2, [diable, hype])).toMatchObject({ confirm: 3, free: 2, hits: 2, hit: 12 });
+    expect((await read(2))!.squad.bench).toEqual([clear, hype]);
+  });
+
   test("selling the Captain passes the armband to whoever starts in his slot (spec/04)", async () => {
     const { confirm, read } = await world();
     await confirm(1, [faker, player("Pyosik", "DNS", "jungle")]);
@@ -53,6 +64,62 @@ describe("transfers (spec/03)", () => {
     // No mid left but the flex Clozer, who moves to mid and takes the C; Pyosik fills the flex.
     expect(after.armband).toEqual({ captain: "Clozer" });
     expect(after.squad.starters.find((s) => s.slot === "flex")!.pick.id).toBe("Pyosik");
+  });
+
+  test("undo after selling the Captain puts the squad back as it was, Faker in his slot wearing C (spec/03; #686)", async () => {
+    const { confirm, undo, read } = await world();
+    const before = (await read(1))!;
+    await confirm(1, [faker, player("Pyosik", "DNS", "jungle")]);
+    await undo(1, 1);
+    expect((await read(1))!).toEqual(before);
+    expect(before.armband).toEqual({ captain: "Faker" });
+  });
+
+  test("undo of a sale that isn't the Captain's leaves the armband where it was", async () => {
+    const { confirm, undo, read, lineup } = await world();
+    await lineup(1, SQUAD, "Zeus");
+    await confirm(1, [clozer, scout]);
+    await undo(1, 1);
+    expect((await read(1))!.armband).toEqual({ captain: "Zeus" });
+    expect((await read(1))!.squad).toEqual(SQUAD);
+  });
+
+  test("undo of a confirm of several, the Captain's sale among them, puts the squad back as it was", async () => {
+    const { confirm, undo, read } = await world();
+    const before = (await read(1))!;
+    await confirm(1, [clozer, scout], [faker, player("Pyosik", "DNS", "jungle")]);
+    await undo(1, 1);
+    expect((await read(1))!).toEqual(before);
+  });
+
+  test("a confirm saved before its rows kept the week before it is undone by arranging the squad again", async () => {
+    const { t, entry, confirm, undo, read } = await world();
+    await confirm(1, [faker, player("Pyosik", "DNS", "jungle")]);
+    await t.run(async (ctx) => {
+      const rows = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
+      for (const row of rows) await ctx.db.patch(row._id, { weekBefore: undefined });
+    });
+    await undo(1, 1);
+    const after = (await read(1))!;
+    expect(after.squad.starters.map((s) => s.pick.id).sort()).toEqual(SQUAD.starters.map((s) => s.pick.id).sort());
+    expect(after.armband).toEqual({ captain: "Clozer" });
+  });
+
+  test("undo after selling a Captain keeps Double Captain's second C as the buff stands now (spec/04)", async () => {
+    const { confirm, undo, read, buff } = await world();
+    await buff(1, "Double Captain");
+    await confirm(1, [faker, player("Pyosik", "DNS", "jungle")]);
+    await undo(1, 1);
+    expect((await read(1))!.armband).toEqual({ captain: "Faker", secondCaptain: "Ruler" });
+    // Played after the confirm: the second C lands anew; cancelled after it: off.
+    await confirm(1, [faker, player("Pyosik", "DNS", "jungle")]);
+    await buff(1, null);
+    await undo(1, 1);
+    expect((await read(1))!.armband).toEqual({ captain: "Faker" });
+    await confirm(1, [faker, player("Pyosik", "DNS", "jungle")]);
+    await buff(1, "Double Captain");
+    await undo(1, 1);
+    expect((await read(1))!.armband).toEqual({ captain: "Faker", secondCaptain: "Ruler" });
   });
 
   test("a squad nobody changed carries over the deadline as it stood, and an unused free transfer banks", async () => {
@@ -111,6 +178,37 @@ describe("transfers (spec/03)", () => {
       await ctx.db.patch(gameweek._id, { deadline });
     });
     expect(await refusal(confirm(2, [clozer, scout]))).toEqual({ rule: "transfersLocked", opensAt: deadline - 14 * MS_PER_DAY });
+  });
+
+  describe("selling (spec/02, Selling)", () => {
+    const won = (handle: string) => LCK_2027.prices[0]!.picks.find((p) => p.handle === handle)!.won;
+    /** Zeus's price from a gameweek, as a move or a split's fresh prices store it. */
+    const zeusFrom = (t: Awaited<ReturnType<typeof world>>["t"], fromGameweek: number, price: number) =>
+      t.run(async (ctx) => {
+        const { _id } = (await ctx.db.query("seasons").first())!;
+        await ctx.db.insert("prices", { season: _id, fromGameweek, team: "HLE", role: "top", handle: "Zeus", won: price });
+      });
+
+    test("a sale pays the buying price plus half the rise; a fall is taken in full", async () => {
+      const { t, confirm, undo, pass } = await world();
+      await pass(1);
+      await zeusFrom(t, 2, won("Zeus") + m(0.4));
+      // Up ₩0.4m since he was bought: he sells for ₩0.2m more.
+      expect(await confirm(2, [zeus, kingen])).toMatchObject({ bank: m(6) + won("Zeus") + m(0.2) - won("Kingen") });
+      await undo(2, 1);
+      await zeusFrom(t, 3, won("Zeus") - m(0.4));
+      await pass(2);
+      expect(await confirm(3, [zeus, kingen])).toMatchObject({ bank: m(6) + won("Zeus") - m(0.4) - won("Kingen") });
+    });
+
+    test("Split 2's fresh price is the buying price, so Split 1's rise isn't halved again", async () => {
+      const { t, confirm, pass } = await world(season([1, 2, 2]));
+      await zeusFrom(t, 2, won("Zeus") + m(1));
+      await zeusFrom(t, 3, won("Zeus") + m(1.4));
+      await pass(2);
+      // Bought for Split 1, his squad unsaved since: he sells for Split 2's price and half the ₩0.4m since.
+      expect(await confirm(3, [zeus, kingen])).toMatchObject({ bank: m(6) + won("Zeus") + m(1.2) - won("Kingen") });
+    });
   });
 
   test("TR-420: just after a deadline the next week loads, no confirm at the old prices; then it trades at the new", async () => {
@@ -209,7 +307,7 @@ describe("the account is the sign-in's, never the call's (spec/09-onboarding.md:
     const { t, t1, read } = await world();
     const team = { ...LCK, squad: SQUAD, favouriteTeam: t1, country: "KR", agreedVersion: "2026-11-18" };
     const jun = t.withIdentity({ subject: "jun" });
-    await jun.mutation(internal.signIn.store.saveNewTeam, { ...team, teamName: "Jun FC" });
+    await jun.mutation(api.signIn.store.saveNewTeam, { ...team, teamName: "Jun FC" });
     const minjis = await read(1);
     const save = { ...LCK, gameweek: 1, squad: SQUAD, captain: "Ruler" };
     await expect(jun.mutation(week.saveLineup, { ...save, account: ACCOUNT } as never)).rejects.toThrow();

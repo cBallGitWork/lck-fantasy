@@ -84,9 +84,7 @@ export function LckHubPage({
         <TabPanel id={tabsId}>
           <TabView data={data} state={state} act={act} />
         </TabPanel>
-        <aside>
-          <News news={data.news} />
-        </aside>
+        <aside>{data.news && <News news={data.news} />}</aside>
       </Columns>
     </PageFrame>
   );

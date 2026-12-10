@@ -8,6 +8,7 @@ Admin tools: the server's one clock, the sim's Next day and Play to end, alerts,
 - `pageErrors.ts`: `reportPageError`, a page error in a manager's browser stored as a `pageError` alert naming its page, cut short, each stored once an hour and the hour's total capped (#620).
 - `backtestScorer.ts`: the backtest's scorer, a manager's week re-derived by code apart from the game's, for the check (#401).
 - `seasonCheck.ts`: the sim's check: the game's week against the backtest's, each difference a points mismatch alert (#401).
+- `playerMoves.ts`: `movePlayer`, an admin moving a player to another team mid-split: from the gameweek being picked for, his price rows show the new team at his price; a squad holding him keeps him over the cap until its next confirm (spec/01; #663).
 - `priceSpread.ts` and `seasonReport.ts`: the end-of-season report on the Report tab: open alerts, mismatches, the price spread and moves (#401).
 - `clock.ts`: the one clock every server read and write takes its "now" from: real time on the real site, the stored moment on the sim (`FLOL_SIM=true`), which Next day and Play to end move (#398).
 - `sim.ts`: the admin's Sim page: the sim's date, and Next day and Play to end, each saying the series it played and the deadlines it passed (#398).

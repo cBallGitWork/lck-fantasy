@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
-import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
+import { OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { ENTRIES_PER_PAGE, storedGameweek } from "./pointsStore";
 import { BRO_SQUAD, KRX_OE_ID, T1_SQUAD, world, type Row } from "./pointsStore.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
@@ -24,6 +24,23 @@ describe("a series' points from stored games (#503)", () => {
     // KRX's Ucal, by the role he played: 0/4/1 at mid is −1.
     expect(of("Ucal").series).toMatchObject([{ games: [-1, 4, 5], points: 9 }]);
     // Clozer, Captain: 6 ×1.5 is 9, so the week is the starters' 45 and 3 more.
+    expect(week.mine!.total).toBe(48);
+  });
+
+  test("a player bought before he moved team scores his new team's games (#663)", async () => {
+    const { t, season, entry } = await world();
+    // Morgan stored as T1's, bought before he moved to BRION.
+    const cy = await entry("Cy", BRO_SQUAD.map((row): Row => (row[3] === "Morgan" ? ["top", "T1", "top", "Morgan"] : row)));
+    const week = await t.action(store.weekPointsOf, { season, gameweek: 1, entry: cy });
+    expect(week.mine!.picks.find((one) => one.pick.handle === "Morgan")!.series).toMatchObject([{ games: [5, 0, 3], points: 8 }]);
+  });
+
+  test("a player renamed in the next day's file still scores for the squads holding him (Craig, 8 Dec 2026, #685)", async () => {
+    const { t, season, entry } = await world();
+    const renamed = OE_FIXTURE_ROWS.map((row) => (row.playername === "Clozer" ? { ...row, playername: "ClozerNew" } : row));
+    await t.mutation(internal.feeds.load.loadOracleElixir, { rows: renamed, league: OE_FIXTURE_LEAGUE });
+    const week = await t.action(store.weekPointsOf, { season, gameweek: 1, entry: await entry("Ace", BRO_SQUAD) });
+    expect(week.mine!.picks.find((one) => one.pick.handle === "Clozer")!.points).toBeGreaterThan(0);
     expect(week.mine!.total).toBe(48);
   });
 
@@ -134,6 +151,9 @@ describe("the Series line from stored games (spec/12, Series page)", () => {
 });
 
 describe("Points' week Average and average Captain (spec/12, Points; Craig, 30 Nov 2026)", () => {
+  /** BRO's, Hype the second Captain under Double Captain. */
+  const twoCaptains = BRO_SQUAD.map((row): Row => (row[3] === "Hype" ? ["bot", "BRO", "bot", "Hype", true] : row));
+
   test("over every manager whose team scores that week, a late joiner left out and one with nobody playing as 0", async () => {
     const { t, season, entry } = await world();
     const ace = await entry("Ace", BRO_SQUAD);
@@ -144,12 +164,26 @@ describe("Points' week Average and average Captain (spec/12, Points; Craig, 30 N
     expect(week).toMatchObject({ average: 24, captain: 4 });
   });
 
-  test("under Double Captain only the first Captain counts towards the average Captain", async () => {
+  test("under Double Captain only the first Captain counts towards the average Captain, at ×2 (Craig, 8 Dec 2026)", async () => {
     const { t, season, entry } = await world();
-    const twoCaptains = BRO_SQUAD.map((row): Row => (row[3] === "Hype" ? ["bot", "BRO", "bot", "Hype", true] : row));
     await entry("Ace", twoCaptains, 1, "Double Captain");
-    // Clozer, stored first, 6 ×1.5 is 9; Hype's 8 is left out.
-    expect(await t.action(store.weekPointsOf, { season, gameweek: 1 })).toMatchObject({ captain: 9 });
+    // Clozer, stored first, 6 ×2 is 12; Hype's 8 is left out.
+    expect(await t.action(store.weekPointsOf, { season, gameweek: 1 })).toMatchObject({ captain: 12 });
+  });
+
+  test("each manager's Captain at his own multiplier: Double Captain's ×2 beside a normal week's ×1.5", async () => {
+    const { t, season, entry } = await world();
+    await entry("Ace", twoCaptains, 1, "Double Captain");
+    await entry("Bea", BRO_SQUAD);
+    // Ace's Clozer 6 ×2 is 12, Bea's 6 ×1.5 is 9: 21 / 2 rounds down to 10.
+    expect(await t.action(store.weekPointsOf, { season, gameweek: 1 })).toMatchObject({ captain: 10 });
+  });
+
+  test("before anyone has scored, the Average and the average Captain are null, a dash (Craig, 9 Dec 2026)", async () => {
+    const { t, season, entry } = await world();
+    await entry("Ace", BRO_SQUAD);
+    // Gameweek 2 has no games stored yet.
+    expect(await t.action(store.weekPointsOf, { season, gameweek: 2 })).toMatchObject({ average: null, captain: null });
   });
 
   test("no entry, no breakdown", async () => {

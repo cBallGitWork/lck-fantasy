@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Deadline, PageFrame, PageHead, SideSponsor, useAnnounce, ViewToggle } from "../../parts";
+import { Deadline, LeaveGuard, PageFrame, PageHead, SideSponsor, useAnnounce, ViewToggle } from "../../parts";
 import { PATHS } from "../../paths";
 import { RIFT_VIEW, type SquadSlot } from "../../rift";
 import type { CardFacts } from "./types";
@@ -11,6 +11,7 @@ import {
   bankNow,
   EMPTY_PLAN,
   freeLeft,
+  freeShown,
   freeUsed,
   hitOf,
   inSlot,
@@ -202,7 +203,7 @@ export function TransfersPage(props: TransfersPageProps) {
         )}
         <div className="transfers__column">
           <YourTransfers
-            free={freeLeft(rules, made)}
+            free={freeShown(rules, freeLeft(rules, made))}
             hit={hit}
             bank={bank}
             draft={all.map((m, i) => ({ ...m, hit: hitOf(rules, i) }))}
@@ -220,12 +221,14 @@ export function TransfersPage(props: TransfersPageProps) {
           />
         </div>
       </div>
+      {/* A sale or a buy not yet confirmed asks before the page is left (spec/12). */}
+      <LeaveGuard unsaved={all.length > 0} />
       {card && <TransferCard player={card} facts={props.cards[card.id]} mine={slotHolding(squad, plan, card.id) !== undefined} onKey={() => cardKey(card)} />}
       {reviewing && (
         <ConfirmSheet
           transfers={done}
           hit={hit}
-          freeUsed={freeUsed(rules, made)}
+          freeUsed={freeShown(rules, freeUsed(rules, made))}
           bankFrom={rules.bank}
           bankTo={bank}
           deadline={props.deadline}

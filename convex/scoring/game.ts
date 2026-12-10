@@ -18,7 +18,11 @@ export interface PlayerGameStats {
   firstBlood: boolean;
   /** The biggest multikill in the game: 0 for none, 2 a double, up to 5 a penta. */
   biggestMultikill: number;
+  /** Riot's count of objectives stolen, as it is: each Void Grub is one (Craig, 8 Dec 2026). */
   steals: number;
+  /** True while the game is still being played: Deathless waits for its end, as a later death would
+   *  take it back (spec/11, Live). Final stats leave it unset. */
+  playing?: boolean;
 }
 
 interface Line {
@@ -67,7 +71,7 @@ export function scorePlayerGame(stats: PlayerGameStats, table: PlayerTable): Lin
     goldLeadAt: flat(table.goldLeadAt, (stats.goldLeadAt ?? 0) > 0),
     soloKill: when(table.soloKill, stats.soloKills * table.soloKill.points),
     firstBlood: flat(table.firstBlood, stats.firstBlood),
-    deathless: flat(table.deathless, stats.deaths === 0),
+    deathless: flat(table.deathless, stats.deaths === 0 && stats.playing !== true),
     multikill: when(table.multikill, table.multikill.points[stats.biggestMultikill] ?? 0),
     steal: when(table.steal, stats.steals * table.steal.points),
   };

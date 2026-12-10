@@ -1,7 +1,7 @@
 import { useReducer } from "react";
-import { useAnnounce } from "../../parts";
+import { LeaveGuard, useAnnounce } from "../../parts";
 import type { PickTeamData } from "./fixtures";
-import { canSave, pickNews, pickReducer, type PickAction, type PickState, type PickTeam, type PickView } from "./rules";
+import { canSave, changeCount, pickNews, pickReducer, type PickAction, type PickState, type PickTeam, type PickView } from "./rules";
 import { PickTeamView } from "./PickTeamView";
 
 /** The page with its state: it starts from `initial`, and hands a saved team to `onSave` and a chosen view to `onView`. */
@@ -35,5 +35,10 @@ export function PickTeamPage({
     if (news) announce(news);
     dispatch(action);
   };
-  return <PickTeamView data={data} state={state} dispatch={send} />;
+  return (
+    <>
+      <PickTeamView data={data} state={state} dispatch={send} />
+      <LeaveGuard unsaved={changeCount(state.saved, state.draft, state.landed) > 0} />
+    </>
+  );
 }

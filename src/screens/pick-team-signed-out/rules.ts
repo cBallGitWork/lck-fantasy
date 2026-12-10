@@ -10,14 +10,17 @@ import { BENCH_SLOTS, type PersonRole, type RoleKey, type SquadSlot } from "../.
 import { teamFull } from "../../parts";
 import { WORDS, toPick } from "./words";
 
-/** A player or coach the list offers. A coach is his team's pick (spec/01), shown by his name. */
+/** A player or coach the list offers. A coach is his team's pick (spec/01), shown by his name. Points
+ *  and Owned % are null until the server keeps them (spec/09, Craig 10 Dec 2026). */
 export interface GuestPlayer {
   name: string;
+  /** How the server keys a player, where he was renamed since (Craig, 8 Dec 2026, #685); his name otherwise. */
+  id?: string;
   team: string;
   role: PersonRole;
   priceWon: number;
-  points: number;
-  ownedPct: number;
+  points: number | null;
+  ownedPct: number | null;
 }
 
 /** The season's values the front door works from: data, never code (spec/10). */
@@ -36,8 +39,23 @@ const ROLE_OF: Record<PersonRole, Role> = { top: "top", jng: "jungle", mid: "mid
 const RIFT_SLOT: Record<StarterSlot, SquadSlot> = { top: "top", jungle: "jng", mid: "mid", bot: "bot", support: "sup", flex: "flex", coach: "coach" };
 const STARTER_OF = Object.fromEntries(Object.entries(RIFT_SLOT).map(([starter, rift]) => [rift, starter])) as Partial<Record<SquadSlot, StarterSlot>>;
 
+/** The squad's roles as the Rift's role keys. */
+const PERSON_ROLE = Object.fromEntries(Object.entries(ROLE_OF).map(([person, role]) => [role, person])) as Record<Role, PersonRole>;
+
 /** A player's pick, as the server prices it: a player by handle, a coach by team (convex/world/season.ts). */
-export const pickOf = (p: GuestPlayer): Pick => ({ id: p.role === "coach" ? p.team : p.name, teamId: p.team, role: ROLE_OF[p.role] });
+export const pickOf = (p: GuestPlayer): Pick => ({ id: p.role === "coach" ? p.team : (p.id ?? p.name), teamId: p.team, role: ROLE_OF[p.role] });
+
+/** A pick the server lists (convex/signIn/frontDoor.ts) as the list shows it: under the name the
+ *  server gives, a renamed player's new one, a coach his team's code; no points or Owned % yet. */
+export const guestPlayerOf = (pick: Pick & { won: number; name: string }): GuestPlayer => ({
+  name: pick.name,
+  id: pick.id,
+  team: pick.teamId,
+  role: PERSON_ROLE[pick.role],
+  priceWon: pick.won,
+  points: null,
+  ownedPct: null,
+});
 
 /** Every listed pick's price, keyed as the rules key them. */
 export const pricesOf = (players: readonly GuestPlayer[]): Prices => new Map(players.map((p) => [pickKey(pickOf(p)), p.priceWon]));

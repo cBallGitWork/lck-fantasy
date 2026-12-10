@@ -59,6 +59,7 @@ import type * as outbound_settledStats from "../outbound/settledStats.js";
 import type * as scoring_game from "../scoring/game.js";
 import type * as scoring_series from "../scoring/series.js";
 import type * as signIn_autoFill from "../signIn/autoFill.js";
+import type * as signIn_frontDoor from "../signIn/frontDoor.js";
 import type * as signIn_invites from "../signIn/invites.js";
 import type * as signIn_providers from "../signIn/providers.js";
 import type * as signIn_signUp from "../signIn/signUp.js";
@@ -134,6 +135,7 @@ declare const fullApi: ApiFromModules<{
   "scoring/game": typeof scoring_game;
   "scoring/series": typeof scoring_series;
   "signIn/autoFill": typeof signIn_autoFill;
+  "signIn/frontDoor": typeof signIn_frontDoor;
   "signIn/invites": typeof signIn_invites;
   "signIn/providers": typeof signIn_providers;
   "signIn/signUp": typeof signIn_signUp;

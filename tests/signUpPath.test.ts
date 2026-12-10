@@ -2,7 +2,7 @@
 // browser, comes back, and Save team makes the entry on the server, in its three leagues.
 import { convexTest } from "convex-test";
 import { expect, test } from "vitest";
-import { internal } from "../convex/_generated/api";
+import { api, internal } from "../convex/_generated/api";
 import { LCK_2027, type SeasonFile } from "../convex/world/season";
 import { lckOeId } from "../convex/world/teams.fixture";
 import schema from "../convex/schema";
@@ -40,7 +40,7 @@ test("pick as a guest, Auto-fill, come back, Save team: the squad becomes the en
   await t.mutation(internal.world.season.loadSeason, { data: season });
   const t1 = await t.run((ctx) => ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }));
   const guest = t.withIdentity({ subject: "guest|session" });
-  const saved = await guest.mutation(internal.signIn.store.saveNewTeam, {
+  const saved = await guest.mutation(api.signIn.store.saveNewTeam, {
     ...LCK,
     squad: back.kept === "squad" ? back.squad : EMPTY_SQUAD,
     teamName: "Baron Steal FC",
@@ -50,5 +50,5 @@ test("pick as a guest, Auto-fill, come back, Save team: the squad becomes the en
   });
   expect(saved.firstGameweek).toBe(1);
   expect((await guest.query(internal.leagues.store.leaguesOf, { entry: saved.entry })).map((l) => l.kind)).toEqual(["overall", "country", "team"]);
-  expect(await guest.query(internal.signIn.store.hasTeam, LCK)).toBe(true);
+  expect(await guest.query(api.signIn.store.hasTeam, LCK)).toBe(true);
 });

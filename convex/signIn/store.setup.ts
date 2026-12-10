@@ -3,14 +3,19 @@
 // convex/world/teams with the made-up LEC, as store.test.ts does.
 import { convexTest } from "convex-test";
 import { MS_PER_DAY } from "../../shared/time";
-import { internal } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import schema from "../schema";
 import type { Pick, Squad } from "../squads/squad";
 import { modules, signedInAs } from "../test.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import { lckOeId } from "../world/teams.fixture";
 
-export const store = internal.signIn.store;
+/** Save team's calls: the front door's two public, the short sheet's internal until a screen calls it. */
+export const store = {
+  saveNewTeam: api.signIn.store.saveNewTeam,
+  hasTeam: api.signIn.store.hasTeam,
+  saveSecondTeam: internal.signIn.store.saveSecondTeam,
+};
 export const LCK = { competition: "LCK", year: 2027 };
 export const ACCOUNT = "craig";
 

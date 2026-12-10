@@ -1,5 +1,4 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { useState } from "react";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { useDevState } from "../../parts";
 import { PATHS } from "../../paths";
@@ -15,14 +14,12 @@ export function StatsScreen() {
   const devView = useDevState({ pergame: nextView(START_VIEW, { figures: PER_GAME }), coaches: nextView(START_VIEW, { tab: COACHES }) });
   const search: Record<string, unknown> = useSearch({ strict: false });
   const navigate = useNavigate();
-  const [view, setView] = useState(
-    () =>
-      devView ??
-      statsFromSearch(
-        search,
-        SPANS.map((s) => s.value),
-      ),
-  );
+  const view =
+    devView ??
+    statsFromSearch(
+      search,
+      SPANS.map((s) => s.value),
+    );
   const data = STATS_BY_SPAN[view.span];
   if (!data) throw new Error(`Stats has no data for the span "${view.span}".`);
   return (
@@ -32,9 +29,7 @@ export function StatsScreen() {
       rows={view.tab === PLAYERS ? data.players : data.coaches}
       spans={SPANS}
       onChange={(change) => {
-        const next = nextView(view, change);
-        setView(next);
-        void navigate({ to: PATHS.stats, search: statsSearch(next), replace: true });
+        void navigate({ to: PATHS.stats, search: statsSearch(nextView(view, change)), replace: true });
       }}
     />
   );

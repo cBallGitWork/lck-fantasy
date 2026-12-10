@@ -43,7 +43,10 @@ export function ComparePage({
         {second ? (
           <HeadToHead left={left} right={second} />
         ) : (
-          <PickSecond first={left} rows={rows} canPick={(name) => name in players} 
+          <PickSecond
+            first={left}
+            rows={rows}
+            canPick={(name) => name in players}
             onPick={(name) => {
               const picked = players[name] ?? null;
               setSecond(picked);
@@ -85,7 +88,7 @@ export function CompareScreen() {
   const named = secondFromSearch(left, search);
   return (
     <ComparePage
-      key={left.id}
+      key={`${left.id}:${named?.id ?? ""}`}
       left={left}
       {...(named && { right: named })}
       {...dev}

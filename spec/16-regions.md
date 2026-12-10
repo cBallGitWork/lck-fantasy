@@ -91,9 +91,10 @@ leagues and tables, on the same rules and the same pages.
   Example: LCK Diamond II, 2,104th · LEC Gold I, 18,330th. A manager in one region shows only
   that one.
 - The top's region halves are its tabs: the shown region's team, leagues and History sit below. The
-  profile opens on the viewer's region if the manager plays it; switching a half switches the page's
-  region, not the viewer's own (Craig, 30 Nov 2026). A manager who plays only another region opens
-  on that region (Craig, 9 Dec 2026). Example: from the LCK, an LEC-only manager opens on their LEC team.
+  profile opens on the viewer's region if the manager plays it; switching a half switches the
+  page's region, not the viewer's own (Craig, 30 Nov 2026). A manager who plays only another region
+  opens on that region (Craig, 9 Dec 2026). Example: from the LCK, an LEC-only manager opens on
+  their LEC team.
 - Follows belong to the person: following a manager follows them in both regions. The feed, cheers
   and jeers are per region: the feed shows the region you're in ([spec/14](14-following.md)).
 

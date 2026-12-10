@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { entryWeek } from "./leagues.fixture";
-import { chaseTag, firstPage, leagueTable, legendAndRise, legendRiseTable, overallSplits, rankMovement, type LeagueMember } from "./tables";
+import { chaseTag, firstPage, leagueTable, legendAndRise, legendRiseTable, overallSplits, ownGroup, rankMovement, type LeagueMember } from "./tables";
 
 // Fixture calendar: Split 1 is gameweeks 1–4 (Road to MSI is gameweek 4), Split 2 is 5–6.
 const SEASON = { first: 1, last: 6 };
@@ -141,6 +141,13 @@ describe("legendAndRise", () => {
 
   test("on an odd count the middle manager goes to Legend: 11 managers, ranks 1 to 6", () => {
     expect(legendCount(11)).toBe(6);
+  });
+
+  test("Overall's Split 2 tab opens on your own group: Legend, Rise, or Rise when you joined in Split 2 (spec/08-leagues.md:55)", () => {
+    const split1 = split1Of(11);
+    expect(ownGroup(split1, "m6")).toBe("legend");
+    expect(ownGroup(split1, "m7")).toBe("rise");
+    expect(ownGroup(split1, "joined-in-split-2")).toBe("rise");
   });
 
   test("a tie on the line is broken by the chain, so Legend is never over half (LG-056, LG-405)", () => {

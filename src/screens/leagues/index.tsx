@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { Empty, useDevState } from "../../parts";
+import { browserZone, Empty, Toast, useDevState } from "../../parts";
 import { leagueGo, leagueJoinGo, PATHS, pathTo } from "../../paths";
 import {
   BAD_CODE,
@@ -24,8 +24,10 @@ import {
   capReason,
   freeCode,
   joinBoxCode,
+  joinLine,
   joinOutcome,
   makeLeague,
+  openedAt,
   privateCount,
   removeManager,
   renameLeague,
@@ -38,6 +40,7 @@ import {
 import { LeagueList } from "./LeagueList";
 import { LeaguesPage } from "./LeaguesPage";
 import { LeagueTable, type LeagueActions, type MakerMode, type TableStatus } from "./LeagueTable";
+import { DELETED, ELSEWHERE, READABLE } from "./otherLeagues";
 import { OverallTable } from "./OverallTable";
 import { copy } from "./CopyKey";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
@@ -67,7 +70,12 @@ interface DevLeagues {
   /** The code in the Join box found nothing (join-bad). */
   joinBad?: boolean;
   open?: string;
+  /** The open league's maker deleted it as you view it (deleted). */
+  deleted?: ReadonlySet<string>;
 }
+
+/** A line the screen shows once it next mounts: a league deleted under you says so after the move to your leagues, a new route. */
+let noteOnArrival: string | undefined;
 
 /** How a league made here opens: with its maker's tables from this week, or no table till a later first week starts (spec/08). */
 const newLeagueOpens = (scoringFrom: number): NewLeagueOpens => {
@@ -105,6 +113,7 @@ export function LeaguesScreen() {
     error: { status: "error" },
     before: { mine: BEFORE_DEADLINE, open: "overall" },
     unranked: { mine: UNRANKED, open: "overall" },
+    deleted: { mine: withoutLeague(MY_LEAGUES_NOW, PICTURE_LEAGUE_ID), open: PICTURE_LEAGUE_ID, deleted: new Set([PICTURE_LEAGUE_ID]) },
   });
   const leagueId = params.leagueId ?? dev?.open ?? OPEN_LEAGUE_ID;
   const linkedCode = params.code;
@@ -113,9 +122,22 @@ export function LeaguesScreen() {
     kept = next;
     setMineState(next);
   };
-  // An address naming no league of yours shows that, never another league's table under it (plate.md, States: Empty).
-  const noSuchLeague = mine.views[leagueId] === undefined && params.leagueId !== undefined;
-  const league = mine.views[leagueId] ?? mine.views[OPEN_LEAGUE_ID] ?? LEAGUES.overall!;
+  const opened = openedAt(mine, READABLE, dev?.deleted ?? DELETED, leagueId);
+  // An address naming no league shows that, never another league's table under it (plate.md, States: Empty).
+  const noSuchLeague = opened.kind === "none" && params.leagueId !== undefined;
+  const league = "view" in opened ? opened.view : (mine.views[OPEN_LEAGUE_ID] ?? LEAGUES.overall!);
+  const [note, setNote] = useState(() => {
+    const arrived = noteOnArrival;
+    noteOnArrival = undefined;
+    return arrived;
+  });
+  // A league deleted, even as you view it, says so and gives way to your leagues (spec/08; Craig, 8 Dec 2026).
+  const deleted = opened.kind === "deleted";
+  useEffect(() => {
+    if (!deleted) return;
+    noteOnArrival = WORDS.leagueDeleted;
+    void navigate({ to: PATHS.leagues, replace: true });
+  }, [deleted, navigate]);
   const [tabs, setTabs] = useState<Record<string, TableTab>>({});
   const [chosenGroup, setGroup] = useState<OverallGroup | null>(null);
   const group = league.kind === "overall" ? (chosenGroup ?? league.openGroup) : undefined;
@@ -145,8 +167,8 @@ export function LeaguesScreen() {
     open({ kind: "created", league: made.view });
   };
   const join = (codeOrLink: string) => {
-    const outcome = joinOutcome(mine, JOINABLE, REMOVED_FROM, codeOrLink);
-    if (outcome.kind === "none") return setJoinError(WORDS.noSuchCode);
+    const outcome = joinOutcome(mine, JOINABLE, REMOVED_FROM, ELSEWHERE, codeOrLink);
+    if (outcome.kind === "refused") return setJoinError(joinLine(outcome.refused, browserZone()));
     setJoinError(undefined);
     close();
     if (outcome.kind === "open") return void navigate(leagueGo(outcome.id));
@@ -252,6 +274,7 @@ export function LeaguesScreen() {
           onClose={close}
         />
       )}
+      {(deleted || note) && <Toast message={deleted ? WORDS.leagueDeleted : note!} n={1} onDone={() => setNote(undefined)} />}
     </LeaguesPage>
   );
 }

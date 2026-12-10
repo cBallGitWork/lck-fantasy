@@ -73,13 +73,13 @@ describe("private league actions from the page act for the signed-in account's o
   test("a removed manager's code finds nothing, the same as a code no league has, so the ban isn't announced (Craig, 28 Nov 2026)", async () => {
     const { sam, asCraig, asSam, league, code } = await pub();
     await asCraig.mutation(page.removeFromLeague, { ...LCK, league, member: sam });
-    expect(await refusal(asSam.mutation(page.joinLeague, { ...LCK, code }))).toEqual({ rule: "noCode", code });
-    expect(await refusal(asSam.mutation(page.joinLeague, { ...LCK, code: "NONE-0000" }))).toEqual({ rule: "noCode", code: "NONE-0000" });
+    expect(await asSam.mutation(page.joinLeague, { ...LCK, code })).toEqual({ wrong: { rule: "noCode", code } });
+    expect(await asSam.mutation(page.joinLeague, { ...LCK, code: "NONE-0000" })).toEqual({ wrong: { rule: "noCode", code: "NONE-0000" } });
   });
 
   test("a code for a league you're in opens it: Join gives its id and changes nothing", async () => {
     const { asSam, league, code } = await pub();
-    expect(await asSam.mutation(page.joinLeague, { ...LCK, code })).toBe(league);
+    expect(await asSam.mutation(page.joinLeague, { ...LCK, code })).toEqual({ joined: league });
     expect((await asSam.query(page.myLeagues, LCK))!.privates.count).toBe(1);
   });
 

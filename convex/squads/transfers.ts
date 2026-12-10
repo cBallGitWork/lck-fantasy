@@ -1,7 +1,6 @@
 // Free transfers, the bank of them, hits, and undoing a transfer (spec/03-transfers.md). Every
 // number is the competition's data; whether a gameweek is unlimited or topped up is the gameweek's.
 import type { Transfer } from "./budget";
-import { pickKey } from "./squad";
 
 export interface TransferSettings {
   /** Free transfers gained each gameweek. */
@@ -57,35 +56,6 @@ export interface Confirm {
   transfers: readonly ConfirmedTransfer[];
 }
 
-/** The gameweek's confirmed transfers, netted: a pick sold then bought back cancels out, as in FPL,
- *  keeping his old price, and a chain A → B, B → C is the one transfer A → C (spec/03). */
-export function netTransfers(confirmed: readonly ConfirmedTransfer[]): ConfirmedTransfer[] {
-  const net: ConfirmedTransfer[] = [];
-  for (const transfer of confirmed) {
-    let pending: ConfirmedTransfer | null = transfer;
-    while (pending) {
-      const current: ConfirmedTransfer = pending;
-      // The pick sold now was bought earlier this gameweek, or the pick bought now was sold earlier.
-      const boughtEarlier = net.findIndex((earlier) => pickKey(earlier.in) === pickKey(current.out));
-      const soldEarlier = net.findIndex((earlier) => pickKey(earlier.out) === pickKey(current.in));
-      if (boughtEarlier < 0 && soldEarlier < 0) {
-        net.push(current);
-        break;
-      }
-      const index = boughtEarlier >= 0 ? boughtEarlier : soldEarlier;
-      const earlier = net.splice(index, 1)[0]!;
-      const [first, second] = boughtEarlier >= 0 ? [earlier, current] : [current, earlier];
-      pending = pickKey(first.out) === pickKey(second.in) ? null : {
-        out: first.out,
-        in: second.in,
-        outPrice: first.outPrice,
-        inPrice: second.inPrice,
-      };
-    }
-  }
-  return net;
-}
-
 /** Every transfer of the gameweek's confirms, oldest first, for `settleTransfers`. */
 export const transfersOf = (confirms: readonly Confirm[]): ConfirmedTransfer[] =>
   confirms.flatMap((confirm) => confirm.transfers);
@@ -108,8 +78,11 @@ interface GameweekTransferResult {
   nextFree: number;
 }
 
-/** The hit for the gameweek's netted transfers, a coach swap counting like any other, and the free
- *  transfers carried on: those unused bank up to the cap, plus the weekly one (spec/03). */
+/** The hit for the gameweek's confirmed transfers, a coach swap counting like any other, and the free
+ *  transfers carried on: those unused bank up to the cap, plus the weekly one (spec/03). Every
+ *  confirmed transfer counts, as FPL: in a later confirm, selling a player bought earlier the same
+ *  week, or buying back one sold, is a new transfer (Craig, 8 Dec 2026); a buy-back cancels out only
+ *  inside the confirm it is made in. */
 export function settleTransfers(
   free: number,
   confirmed: readonly ConfirmedTransfer[],
@@ -118,7 +91,7 @@ export function settleTransfers(
 ): GameweekTransferResult {
   // spec/03: a knockout week keeps the bank as it was: 1 banked stays 1.
   if (gameweek.unlimited) return { hit: 0, nextFree: gameweek.opensSplit ? settings.freeAfterUnlimited : free };
-  const made = netTransfers(confirmed).length;
+  const made = confirmed.length;
   const extra = Math.max(0, made - free);
   const unused = Math.max(0, free - made);
   return {

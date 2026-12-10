@@ -201,6 +201,18 @@ describe("the season file is the truth for prices (spec/02, First prices)", () =
     expect(alerts[0]!.message).toContain("player:Faker's price from gameweek 1");
   });
 
+  test("a server's row the file prices too becomes the file's, so a later reload without it removes it", async () => {
+    const { t, read } = await loaded();
+    const lck = (await t.run((ctx) => ctx.db.query("seasons").first()))!._id;
+    await t.run((ctx) => ctx.db.insert("prices", { season: lck, fromGameweek: 2, team: "GEN", role: "mid", handle: "Chovy", won: 17_700_000, setBy: "move" }));
+    const withChovy = structuredClone(LCK_2027);
+    withChovy.prices.push({ fromGameweek: 2, picks: [{ team: "GEN", role: "mid", handle: "Chovy", won: 17_600_000 }] });
+    await t.mutation(season.loadSeason, { data: withChovy });
+    expect((await read())!.prices.filter((p) => p.handle === "Chovy").map((p) => p.won)).toEqual([17_500_000, 17_600_000]);
+    await t.mutation(season.loadSeason, { data: LCK_2027 });
+    expect((await read())!.prices.filter((p) => p.handle === "Chovy").map((p) => p.won)).toEqual([17_500_000]);
+  });
+
   test("TR-603: a player signed mid-split is on sale from the next transfer window, never one already open", async () => {
     const { t, read } = await loaded();
     playGameweek1();

@@ -40,6 +40,17 @@ describe("the player table", () => {
     expect(lines).toMatchObject({ soloKill: 2, steal: 1, firstBlood: 1, deathless: 1 });
   });
 
+  // spec/05-scoring.md, The player table: steals are Riot's count as it is (Craig, 8 Dec 2026).
+  test("steals score Riot's count as it is: Canyon steals a Void Grub and Atakhan, so +2", () => {
+    expect(score(playerGame({ role: "jungle", deaths: 1, steals: 2 })).steal).toBe(2);
+  });
+
+  // spec/11-live-points.md, Live: Deathless is added when the game ends, never while it is live (Craig, 8 Dec 2026).
+  test("Deathless waits for the game's end: 0 deaths while it is still played score nothing", () => {
+    expect(score(playerGame({ role: "mid", deaths: 0, playing: true })).deathless).toBe(0);
+    expect(score(playerGame({ role: "mid", deaths: 0, playing: false })).deathless).toBe(1);
+  });
+
   test("only the biggest multikill scores: a quadra 1, a penta 2, a triple 0", () => {
     expect(score(playerGame({ role: "bot", deaths: 1, biggestMultikill: 3 })).multikill).toBe(0);
     expect(score(playerGame({ role: "bot", deaths: 1, biggestMultikill: 4 })).multikill).toBe(1);

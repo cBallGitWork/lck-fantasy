@@ -1,13 +1,26 @@
 // What an admin alert is about (Craig, 19 Nov 2026, #401): its kind, held apart from alerts.ts so the
-// schema can read it.
+// schema and the admin page can read it.
 
 /** A live game's feed went down; a live player has no lane opponent; a test manager's points, as
  *  the app scored them, differ from the backtest scorer's (spec/10, The road to launch, step 1); a page
  *  broke in a manager's browser (#620); a settled stats fetch failed, a match day's games never came
- *  in, or a game has no Leaguepedia page yet (spec/11, Final; #618); a deadline's price move couldn't
- *  run (spec/02, Price moves); a reloaded season file dropped a price for a week already played, so it
- *  was kept (spec/02, First prices); a test manager's week was refused by a save's rules (#400). */
-export const ALERT_KINDS = ["feedDown", "noLaneOpponent", "pointsMismatch", "pageError", "fetchFailed", "noNewGames", "noMatchData", "priceMove", "priceKept", "testManagerRefused"] as const;
+ *  in, a game has no Leaguepedia page yet (spec/11, Final; #618), or a load couldn't place a game in a
+ *  series (spec/11, Live); a deadline's price move couldn't run (spec/02, Price moves); a reloaded
+ *  season file dropped a price for a week already played, so it was kept (spec/02, First prices); a
+ *  test manager's week was refused by a save's rules (#400). */
+export const ALERT_KINDS = [
+  "feedDown",
+  "noLaneOpponent",
+  "pointsMismatch",
+  "pageError",
+  "fetchFailed",
+  "noNewGames",
+  "noMatchData",
+  "unplacedGame",
+  "priceMove",
+  "priceKept",
+  "testManagerRefused",
+] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 
 /** An alert to raise: its kind, its line, and what it names (a game, a manager, a pick). */

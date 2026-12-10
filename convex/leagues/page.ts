@@ -1,7 +1,7 @@
 // The Leagues page's calls (spec/08): the signed-in manager's leagues in a season, and the private
 // league actions, each for the account's own entry there. Public, as the page calls them; who acts is
 // the sign-in's, never sent. Each action runs the leagues store's own (store.ts), its rules and checks.
-import { ConvexError, v } from "convex/values";
+import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { mutation, query, type QueryCtx } from "../_generated/server";
@@ -13,6 +13,7 @@ import { findSeason, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { currentGameweek, startGameweekChoices } from "./membership";
 import { leaguesWithSizes, type LeagueRefusal } from "./store";
+import type { WrongCode } from "./wrongCodes";
 
 /** Why a page call was refused: the store's reasons, or no team in the season to act for. */
 export type PageRefusal = LeagueRefusal | { rule: "noTeam" };
@@ -97,19 +98,16 @@ export const createLeague = mutation({
     ctx.runMutation(internal.leagues.store.createPrivateLeague, { entry: await actingEntry(ctx, season), name, startGameweek }),
 });
 
-/** Join by code, or a link's code. A league you were removed from, or another region's, is refused as
- *  a code no league has, so a ban isn't announced (spec/08; Craig, 28 Nov 2026). */
+/** Join by code, or a link's code: the league joined, or why the code joined nothing, returned so its
+ *  count towards Join's pause is kept. A league you were removed from says what a code no league has
+ *  says, so a ban isn't announced (Craig, 28 Nov 2026); another region's names its region (Craig,
+ *  9 Dec 2026). A pause, the cap or a full league is refused (spec/08). */
 export const joinLeague = mutation({
   args: { ...seasonArgs, code: v.string() },
-  handler: async (ctx, { code, ...season }): Promise<Id<"leagues">> => {
-    const entry = await actingEntry(ctx, season);
-    try {
-      return await ctx.runMutation(internal.leagues.store.joinPrivateLeague, { entry, code });
-    } catch (error) {
-      const unannounced: PageRefusal["rule"][] = ["removed", "otherSeason"];
-      if (error instanceof ConvexError && unannounced.includes((error.data as PageRefusal).rule)) throw refusePage({ rule: "noCode", code });
-      throw error;
-    }
+  handler: async (ctx, { code, ...season }): Promise<{ joined: Id<"leagues"> } | { wrong: Exclude<WrongCode, { rule: "removed" }> }> => {
+    const joined = await ctx.runMutation(internal.leagues.store.joinPrivateLeague, { entry: await actingEntry(ctx, season), code });
+    if ("joined" in joined) return joined;
+    return { wrong: joined.wrong.rule === "removed" ? { rule: "noCode", code } : joined.wrong };
   },
 });
 

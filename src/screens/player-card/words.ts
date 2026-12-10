@@ -50,5 +50,5 @@ export const transfersThisWeek = (inOut: string) => `${inOut} transfers this wee
 /** `15 games`, `1 game`: beside the Season panel's head. */
 export const gamesCount = (n: number) => `${n} ${n === 1 ? "game" : "games"}`;
 
-/** `Captain 17 ×1.5, rounded down`: his points before the Captain, and the multiplier (spec/05). */
-export const captainSum = (raw: number, multiplier: number) => `Captain ${raw} ×${multiplier}, rounded down`;
+/** `Captain 17 ×1.5 =`: his points before the Captain and the multiplier, before the week's total, the rounding done (spec/05; Craig, 8 Dec 2026). */
+export const captainSum = (raw: number, multiplier: number) => `Captain ${raw} ×${multiplier} =`;

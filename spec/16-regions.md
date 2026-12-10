@@ -59,7 +59,7 @@ leagues and tables, on the same rules and the same pages.
   then the region's Pick Team with the saved team (Craig, 30 Nov 2026). `FIGHTING!` stays,
   though the voice allows `!` only in 화이팅! (Craig, 30 Nov 2026): its build lets the voice check pass it.
 - Each region has its own address: flol.gg/lck and flol.gg/lec. A shared link opens its own
-  region.
+  region. The region's address is its Home (Craig, 9 Dec 2026).
 - Bare flol.gg asks a new visitor to pick LCK or LEC. A signed-in manager skips it and lands on the
   region they last played.
 - The chooser sets the two regions side by side. Each shows Flol's badge for it, its week and
@@ -91,8 +91,10 @@ leagues and tables, on the same rules and the same pages.
   Example: LCK Diamond II, 2,104th · LEC Gold I, 18,330th. A manager in one region shows only
   that one.
 - The top's region halves are its tabs: the shown region's team, leagues and History sit below. The
-  profile opens on the viewer's region if the manager plays it; switching a half switches the page's
-  region, not the viewer's own (Craig, 30 Nov 2026).
+  profile opens on the viewer's region if the manager plays it; switching a half switches the
+  page's region, not the viewer's own (Craig, 30 Nov 2026). A manager who plays only another region
+  opens on that region (Craig, 9 Dec 2026). Example: from the LCK, an LEC-only manager opens on
+  their LEC team.
 - Follows belong to the person: following a manager follows them in both regions. The feed, cheers
   and jeers are per region: the feed shows the region you're in ([spec/14](14-following.md)).
 
@@ -101,7 +103,8 @@ leagues and tables, on the same rules and the same pages.
 - A manager's country flag shows by their name in league tables and on their profile, in both
   regions.
 - A player's nationality flag shows by his name in the player list and the player pop-up, in the
-  LEC only. Each player's nationality is data.
+  LEC only. Each player's nationality is data. A player with none stored shows no flag, and the
+  load raises an admin alert to fill it in (Craig, 9 Dec 2026).
 - Where flags show and don't (Craig, 30 Nov 2026). A manager's: league tables and the profile, and
   not the Following feed or the top bar. An LEC player's: the Transfers list, the Stats table and
   the pop-up, and not the Rift's shirts, the short card, a league table's Captain column, Compare,

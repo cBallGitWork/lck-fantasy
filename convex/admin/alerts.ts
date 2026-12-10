@@ -1,15 +1,18 @@
 // Admin alerts (spec/11, Live; Craig, 19 Nov 2026, #401): what an admin must fix, such as the live feed
 // going down or a test manager's points not matching. Each is a stored row on the admin's list, with
-// its kind, what it names, and open until an admin closes it; the first of a match day also emails the
-// admin through Resend, and later ones that day only add rows.
-import { v } from "convex/values";
+// its kind, what it names, and open until an admin closes it. The first of a region's match day also
+// emails the admin through Resend, and later ones that day only add rows; an email that fails is tried
+// again, and until one gets through, the day's later alerts try too (Craig, 9 Dec 2026).
+import { v, type Infer } from "convex/values";
 import { internal } from "../_generated/api";
-import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
-import { literals } from "../helpers";
+import { internalMutation, internalQuery, mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { requireAdmin } from "./access";
 import { ALERT_KINDS, type AlertKind, type NewAlert } from "./alertKinds";
 import { nextMidnight } from "../../shared/zone";
 import { now } from "./clock";
+import { literals } from "../helpers";
+import type { Doc } from "../_generated/dataModel";
+import { ALERT_EMAIL_LOST_AFTER_MS } from "../outbound/email";
 
 /** The email's subject: the message itself is its body. */
 export const ALERT_SUBJECT = "Flol admin alert";
@@ -17,14 +20,47 @@ export const ALERT_SUBJECT = "Flol admin alert";
  *  100 is weeks of them. Older rows stay in the `alerts` table, read in the Convex dashboard's data view. */
 const LIST_LENGTH = 100;
 
-/** Stores an alert, dated in the competition's `zone`; the first of its match day emails the admin. */
-export async function raiseAlert(ctx: MutationCtx, alert: NewAlert, zone: string): Promise<void> {
-  const at = await now(ctx);
-  const matchDayEnd = nextMidnight(at, zone);
-  const earlier = await ctx.db.query("alerts").withIndex("by_matchDayEnd", (q) => q.eq("matchDayEnd", matchDayEnd)).first();
-  await ctx.db.insert("alerts", { at, matchDayEnd, ...alert });
-  if (earlier === null) await ctx.scheduler.runAfter(0, internal.outbound.email.emailAdmin, { subject: ALERT_SUBJECT, text: alert.message });
+/** Where an alert belongs: the region it emails once a day for, and the zone its match day is read
+ *  in. A competition is one. */
+export const alertHome = v.object({ region: v.string(), timeZone: v.string() });
+export type AlertHome = Infer<typeof alertHome>;
+
+/** The alerts of `region`'s match day ending at `matchDayEnd`. */
+function sameDay(ctx: QueryCtx, region: string, matchDayEnd: number) {
+  return ctx.db.query("alerts").withIndex("by_region_matchDayEnd", (q) => q.eq("region", region).eq("matchDayEnd", matchDayEnd));
 }
+
+/** Stores an alert, dated in its `home`'s zone. It emails the admin unless an email of that region's
+ *  match day got through or is still being tried: one that failed every try, or was lost mid-try,
+ *  leaves the next alert to. */
+export async function raiseAlert(ctx: MutationCtx, alert: NewAlert, home: AlertHome): Promise<void> {
+  const at = await now(ctx);
+  const matchDayEnd = nextMidnight(at, home.timeZone);
+  const day = await sameDay(ctx, home.region, matchDayEnd).collect();
+  const trying = (row: Doc<"alerts">) => row.email === "pending" && at - row.at < ALERT_EMAIL_LOST_AFTER_MS;
+  const emails = !day.some((row) => row.email === "sent" || trying(row));
+  const id = await ctx.db.insert("alerts", { at, matchDayEnd, region: home.region, ...alert, ...(emails ? { email: "pending" as const } : {}) });
+  if (emails) await ctx.scheduler.runAfter(0, internal.outbound.email.emailAdminAlert, { alert: id, attempt: 1 });
+}
+
+/** The email an alert sends. */
+export const alertEmail = internalQuery({
+  args: { alert: v.id("alerts") },
+  handler: async (ctx, { alert }): Promise<{ subject: string; text: string }> => {
+    const row = await ctx.db.get(alert);
+    if (row === null) throw new Error(`Alert ${alert} is gone, so its email can't be sent.`);
+    return { subject: ALERT_SUBJECT, text: row.message };
+  },
+});
+
+/** How an alert's email ended: `sent`, so its region's match day emails no more, or `failed` on every
+ *  try, so the day's next alert tries. */
+export const alertEmailEnded = internalMutation({
+  args: { alert: v.id("alerts"), email: literals(["sent", "failed"]) },
+  handler: async (ctx, { alert, email }) => {
+    await ctx.db.patch(alert, { email });
+  },
+});
 
 /** Whether an alert of `kind` naming `names` is still open: a fault that lasts is one row while it
  *  is, not one each time it is met. */
@@ -36,28 +72,27 @@ export async function hasOpenAlert(ctx: QueryCtx, kind: AlertKind, names: readon
   return open.some((alert) => alert.kind === kind && alert.names.join() === names.join());
 }
 
-/** Stores an alert unless one of its kind naming the same already stands: raised this match day when
- *  `scope` is "matchDay", or ever when "ever". Returns whether it raised one. */
-export async function raiseAlertOnce(ctx: MutationCtx, alert: NewAlert, zone: string, scope: "matchDay" | "ever"): Promise<boolean> {
-  const matchDayEnd = nextMidnight(await now(ctx), zone);
+/** Stores an alert unless one of its kind naming the same already stands: raised this region's match
+ *  day when `scope` is "matchDay", or ever when "ever". Returns whether it raised one. */
+export async function raiseAlertOnce(ctx: MutationCtx, alert: NewAlert, home: AlertHome, scope: "matchDay" | "ever"): Promise<boolean> {
   const earlier =
     scope === "matchDay"
-      ? ctx.db.query("alerts").withIndex("by_matchDayEnd", (q) => q.eq("matchDayEnd", matchDayEnd))
+      ? sameDay(ctx, home.region, nextMidnight(await now(ctx), home.timeZone))
       : ctx.db.query("alerts").withIndex("by_kind_at", (q) => q.eq("kind", alert.kind));
   const names = JSON.stringify(alert.names);
   for await (const row of earlier) {
     if (row.kind === alert.kind && JSON.stringify(row.names) === names) return false;
   }
-  await raiseAlert(ctx, alert, zone);
+  await raiseAlert(ctx, alert, home);
   return true;
 }
 
 /** `raiseAlertOnce` in a run of its own, scheduled by a module that can't import this one without
  *  a cycle through the sign-in, as convex/world/season.ts can't. */
 export const raiseAlertOnceRun = internalMutation({
-  args: { kind: literals(ALERT_KINDS), message: v.string(), names: v.array(v.string()), zone: v.string(), scope: v.union(v.literal("matchDay"), v.literal("ever")) },
-  handler: async (ctx, { zone, scope, ...alert }) => {
-    await raiseAlertOnce(ctx, alert, zone, scope);
+  args: { kind: literals(ALERT_KINDS), message: v.string(), names: v.array(v.string()), home: alertHome, scope: v.union(v.literal("matchDay"), v.literal("ever")) },
+  handler: async (ctx, { home, scope, ...alert }) => {
+    await raiseAlertOnce(ctx, alert, home, scope);
   },
 });
 

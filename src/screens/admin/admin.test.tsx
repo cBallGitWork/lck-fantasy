@@ -84,7 +84,7 @@ describe("the admin section (#398)", () => {
   test("Report shows open alerts by kind, the mismatches and the prices", () => {
     const report: SeasonReport = {
       season: "LCK 2027",
-      openAlerts: { feedDown: 1, noLaneOpponent: 0, pointsMismatch: 2, pageError: 4, fetchFailed: 0, noNewGames: 0, noMatchData: 0, priceMove: 0, priceKept: 0, testManagerRefused: 0 },
+      openAlerts: { feedDown: 1, noLaneOpponent: 0, pointsMismatch: 2, pageError: 4, fetchFailed: 0, noNewGames: 0, noMatchData: 0, unplacedGame: 0, priceMove: 0, priceKept: 0, testManagerRefused: 0 },
       mismatches: 3,
       prices: {
         roles: [{ role: "mid", start: { dearest: { name: "Faker", won: 18_500_000 }, cheapest: { name: "Zeka", won: 15_000_000 } }, end: null }],
@@ -147,7 +147,7 @@ const opened = (client: ConvexReactClient) => (
   </ConvexProvider>
 );
 
-// spec/15-beta-testing.md:92: the admin section holds the Sim page and the alert list (#575: it crashed on "Too many re-renders").
+// spec/15-beta-testing.md:97: the admin section holds the Sim page and the alert list (#575: it crashed on "Too many re-renders").
 describe("the admin section, opened through useQueries (#575)", () => {
   test("an admin sees Sim, Alerts and Report, reading each query once", () => {
     const { client, counted } = fakeConvex({
@@ -179,6 +179,10 @@ describe("a press's line", () => {
     expect(playedLine({ to: kst(17, 0), series: 1, deadlines: [] }, ZONE)).toBe("Sat 16 Jan: 1 series played");
     expect(playedLine({ to: kst(18, 0), series: 9, deadlines: [2, 3] }, ZONE)).toBe("Sun 17 Jan: 9 series played, Week 2, Week 3 deadlines passed");
     expect(playedLine({ to: null, series: 0, deadlines: [] }, ZONE)).toBe(WORDS.noGamesLeft);
+  });
+
+  test("says when a second press was ignored (DA-073)", () => {
+    expect(playedLine({ ignored: true }, ZONE)).toBe("Ignored: another press had already played that day.");
   });
 
   test("a moment is written in the admin's own zone, with no label", () => {

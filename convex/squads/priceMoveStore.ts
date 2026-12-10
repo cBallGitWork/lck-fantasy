@@ -103,7 +103,7 @@ export const moveFailed = internalMutation({
 });
 
 /** A gameweek's stored move; null before it has run. */
-const moveRun = (ctx: QueryCtx, season: Id<"seasons">, gameweek: number) =>
+export const moveRun = (ctx: QueryCtx, season: Id<"seasons">, gameweek: number) =>
   ctx.db.query("priceMoves").withIndex("by_gameweek", (q) => q.eq("season", season).eq("gameweek", gameweek)).unique();
 
 async function moveAt(ctx: MutationCtx, seasonId: Id<"seasons">, gameweek: number): Promise<{ moved: number | null }> {

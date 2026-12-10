@@ -27,6 +27,14 @@ describe("a series' points from stored games (#503)", () => {
     expect(week.mine!.total).toBe(48);
   });
 
+  test("a player bought before he moved team scores his new team's games (#663)", async () => {
+    const { t, season, entry } = await world();
+    // Morgan stored as T1's, bought before he moved to BRION.
+    const cy = await entry("Cy", BRO_SQUAD.map((row): Row => (row[3] === "Morgan" ? ["top", "T1", "top", "Morgan"] : row)));
+    const week = await t.action(store.weekPointsOf, { season, gameweek: 1, entry: cy });
+    expect(week.mine!.picks.find((one) => one.pick.handle === "Morgan")!.series).toMatchObject([{ games: [5, 0, 3], points: 8 }]);
+  });
+
   test("a pick nobody stored a game for has no series and no points", async () => {
     const { t, season, entry } = await world();
     const bea = await entry("Bea", T1_SQUAD);

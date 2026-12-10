@@ -152,6 +152,17 @@ export function offRoster(picks: readonly Pick[], roster: Roster): Pick[] {
   });
 }
 
+/** The squad with each pick on the team the roster lists him with now, every pick in his seat: a
+ *  player who moved team mid-split counts towards his new team's cap, even over it (spec/01; Craig,
+ *  8 Dec 2026). A pick the roster no longer lists keeps the team he was stored with. */
+export function onRoster(squad: Squad, roster: Roster): Squad {
+  const now = (pick: Pick): Pick => {
+    const listed = roster.get(pickKey(pick));
+    return listed === undefined ? pick : { ...pick, teamId: listed.teamId };
+  };
+  return { starters: squad.starters.map(({ slot, pick }) => ({ slot, pick: now(pick) })), bench: squad.bench.map(now) };
+}
+
 /** How many picks each team fills, the coach counting as one (spec/01, The coach). */
 export function picksPerTeam(picks: Pick[]): Map<string, number> {
   const counts = new Map<string, number>();

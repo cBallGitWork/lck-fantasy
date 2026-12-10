@@ -83,7 +83,7 @@ async function loadPages(ctx: ActionCtx, s: DueSeason, alert: Alert, gameIds: st
         continue;
       }
       try {
-        await ctx.runMutation(internal.feeds.load.loadLeaguepedia, { gameId, key, payload });
+        await ctx.runMutation(internal.feeds.load.loadLeaguepedia, { gameId, key, payload, league: s.league });
       } catch (e) {
         await alert("fetchFailed", `${s.label}: game ${gameId}'s Leaguepedia page couldn't be loaded (${errorText(e)}).`, [s.label, gameId]);
       }

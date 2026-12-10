@@ -5,7 +5,7 @@
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
-import { adminPassword, requireAdmin } from "./access";
+import { requireAdmin } from "./access";
 import { ALERT_KINDS, type AlertKind, type NewAlert } from "./alertKinds";
 import { nextMidnight } from "../../shared/zone";
 import { now } from "./clock";
@@ -67,20 +67,20 @@ async function newestAlerts(ctx: QueryCtx): Promise<ListedAlert[]> {
   return rows.map(({ _id, at, kind, message, names, closedAt }) => ({ id: _id, at, kind, message, names, open: closedAt === undefined }));
 }
 
-/** The list on the admin section's Alerts tab, for whoever has the admin password. */
+/** The list on the admin section's Alerts tab, for a signed-in admin. */
 export const alertList = query({
-  args: { password: adminPassword },
-  handler: (ctx, { password }) => {
-    requireAdmin(password);
+  args: {},
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
     return newestAlerts(ctx);
   },
 });
 
 /** An admin closes an alert once it is dealt with; closing it again changes nothing. */
 export const closeAlert = mutation({
-  args: { password: adminPassword, alert: v.id("alerts") },
-  handler: async (ctx, { password, alert }) => {
-    requireAdmin(password);
+  args: { alert: v.id("alerts") },
+  handler: async (ctx, { alert }) => {
+    await requireAdmin(ctx);
     const row = await ctx.db.get(alert);
     if (row === null) throw new Error(`Alert ${alert} is gone.`);
     if (row.closedAt === undefined) await ctx.db.patch(alert, { closedAt: await now(ctx) });

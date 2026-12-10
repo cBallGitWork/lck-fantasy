@@ -13,7 +13,7 @@ const DEADLINE_CHECK_MINUTES = 1;
 const crons = cronJobs();
 
 crons.interval("read the league schedules", { minutes: SCHEDULE_READ_MINUTES }, internal.outbound.schedulePage.readSchedules);
-crons.interval("move prices at each deadline", { minutes: DEADLINE_CHECK_MINUTES }, internal.squads.priceMoveStore.moveDuePrices);
+crons.interval("move prices at each deadline", { minutes: DEADLINE_CHECK_MINUTES }, internal.squads.priceMoveStore.watchDeadlines);
 
 // Settled stats (spec/11, Final): each hour checks which seasons in play are due, each by its own
 // `settled.fetchEveryHours` (convex/outbound/settledStats.ts).

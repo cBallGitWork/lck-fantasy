@@ -40,16 +40,8 @@ effective ownership on every player (2).
 
 ## From the regression pack (30 Nov 2026)
 
-Five of the pack's 157 open questions (`qa/regression-pack.csv`, Type `Open question`); the rest wait in the pack.
+Three of the pack's 157 open questions (`qa/regression-pack.csv`, Type `Open question`); the rest wait in the pack. Ties and Legend's line: settled 8 Dec 2026 (#651, spec/08).
 
-- **Ties on points and transfers** (LG-404). Two managers on 412 points and 3 transfers: who ranks
-  higher, and are the transfers counted over the season or only the tab's weeks? Recommended: they
-  share the rank, as FPL, and transfers count over the tab's weeks (the code counts the tab's weeks
-  today). Alternative: break the last tie on who joined first.
-- **A tie on Legend's line** (LG-056, LG-405). With 10 managers, ranks 4 to 6 are level on points
-  and transfers: does Legend take 4 or 6? Recommended: keep what the code does, all the tied go
-  into Legend, so Legend can be a little over half. Alternative: the tied all go into Rise, so
-  Legend is never over half.
 - **League names: a cap and moderation** (LG-067, LG-068, LG-802). The box stops at 30 letters, the
   server checks none, and any word is allowed. Recommended: 30 is data, checked on the server too,
   and an admin can rename an offensive league as with banners. Alternative: a word list that refuses
@@ -57,6 +49,3 @@ Five of the pack's 157 open questions (`qa/regression-pack.csv`, Type `Open ques
 - **"This gameweek" after its deadline** (LG-075). A league made on Saturday after week 4's deadline:
   is "this gameweek" week 4 (already locked) or week 5? Recommended: week 5, the next one open for
   transfers, as FPL. Alternative: week 4, so the league counts the week being played.
-- **Private league ranks: 3 or 3rd** (LG-159). spec/08's example reads "Pub League 3rd" and spec/12
-  says plain numbers everywhere; the list shows "3rd" and the profile "3". Recommended: plain
-  numbers everywhere, spec/12's rule. Alternative: ordinals in private leagues only.

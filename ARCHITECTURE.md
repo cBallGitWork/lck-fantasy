@@ -46,7 +46,8 @@ rules are pure functions; Convex functions run in memory under `convex-test`.
 Staging is the Vercel project `flol-staging`, deploying `main` only with `npx convex deploy --cmd
 'npm run build'`: the pages build against the deployment `perfect-otter-50`, then the Convex
 functions go up to it. Settings, by name only: on Vercel `CONVEX_DEPLOY_KEY` (the deploy sets `VITE_CONVEX_URL`
-for the build); on the Convex deployment `ADMIN_PASSWORD`, the admin page's password, and sign-in's
+for the build); on the Convex deployment `ADMIN_ACCOUNTS`, the admins' account ids (comma separated; /admin shows a signed-in
+account its id), and sign-in's
 `SITE_URL`, `JWT_PRIVATE_KEY`, `JWKS` and each provider's `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`,
 `AUTH_DISCORD_ID` and `AUTH_DISCORD_SECRET`. `vercel.json` sends every address to the app, so a
 refresh or a shared link opens its page.

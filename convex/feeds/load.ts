@@ -1,42 +1,62 @@
 // Storing what the feeds send (ARCHITECTURE.md, Data): Oracle's Elixir's rows into teams, players,
 // games, lineups and stats, grouped into series, and Leaguepedia's match data joined to them. Each
-// load can be run again: it replaces what the same game held, so an admin can re-run a day.
+// load can be run again: it replaces what the same game held, so an admin can re-run a day. A game
+// in a final gameweek is kept as it stood: a correction never moves a final week (Craig, 8 Dec 2026).
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { rawRow } from "../schema";
 import { groupSeries, pairKey } from "../world/series";
+import { competitionByName } from "../world/season";
+import { inFinalGameweek } from "../gameweeks/gameweek";
 import { playerGameStats, seriesSettledStats } from "../stats/gameStats";
 import { v5Extras } from "./leaguepedia";
 import { oeGame, oeGames, oeSeriesGame, sides, type OeGame, type OeTeamGame } from "./oraclesElixir";
 
+/** Whether a stored game is kept as it stood: it was played in one of `league`'s final gameweeks. */
+async function keptGames(ctx: QueryCtx, league: string): Promise<(game: Doc<"games">) => boolean> {
+  const competition = await competitionByName(ctx, league);
+  if (competition === null) return () => false;
+  const inFinal = await inFinalGameweek(ctx, competition._id);
+  return (game) => inFinal(game.startedAt);
+}
+
 /** Oracle's Elixir's rows for one league (the file's `league`, such as "LCK"). Returns the games
- *  stored and those out of sequence, which wait unplaced for an admin. */
+ *  stored, those out of sequence, which wait unplaced for an admin, and those kept as they stood. */
 export const loadOracleElixir = internalMutation({
   args: { rows: v.array(rawRow), league: v.string() },
   handler: async (ctx, { rows, league }) => {
     const pairs = new Set<string>();
     const games = oeGames(rows, league);
-    for (const game of games) pairs.add(await storeGame(ctx, game));
+    const isKept = await keptGames(ctx, league);
+    const kept: string[] = [];
+    for (const game of games) {
+      const existing = await gameByOeId(ctx, game.gameId);
+      if (existing !== null && isKept(existing)) kept.push(game.gameId);
+      else pairs.add(await storeGame(ctx, game, existing));
+    }
     const unplaced: string[] = [];
     for (const pair of pairs) unplaced.push(...(await regroupPair(ctx, pair)));
-    return { games: games.length, unplaced };
+    return { games: games.length, unplaced, kept };
   },
 });
 
-/** One game's Leaguepedia match data, from the page `key`: solo kills and steals join its stats. */
+/** One game's Leaguepedia match data, from the page `key`: solo kills and steals join its stats.
+ *  Returns whether the game was kept as it stood instead, in one of `league`'s final gameweeks. */
 export const loadLeaguepedia = internalMutation({
-  args: { gameId: v.string(), key: v.string(), payload: v.any() },
-  handler: async (ctx, { gameId, key, payload }) => {
+  args: { gameId: v.string(), key: v.string(), payload: v.any(), league: v.string() },
+  handler: async (ctx, { gameId, key, payload, league }) => {
     const game = await gameByOeId(ctx, gameId);
     if (game === null) throw new Error(`No game ${gameId}: load Oracle's Elixir's rows first.`);
+    if ((await keptGames(ctx, league))(game)) return { kept: true };
     await joinMatchData(ctx, game, payload);
     await ctx.db.patch(game._id, { matchData: payload, matchDataKey: key });
     if (game.series !== undefined) await settleSeries(ctx, game.series);
+    return { kept: false };
   },
 });
 
-async function storeGame(ctx: MutationCtx, game: OeGame): Promise<string> {
+async function storeGame(ctx: MutationCtx, game: OeGame, existing: Doc<"games"> | null): Promise<string> {
   oeSeriesGame(game); // throws on a game with no single winner
   const [blueSide, redSide] = sides(game);
   const blue = await teamLine(ctx, blueSide);
@@ -53,7 +73,6 @@ async function storeGame(ctx: MutationCtx, game: OeGame): Promise<string> {
     blue,
     red,
   };
-  const existing = await gameByOeId(ctx, game.gameId);
   const gameId = existing?._id ?? (await ctx.db.insert("games", fields));
   if (existing !== null) {
     await ctx.db.patch(existing._id, fields);

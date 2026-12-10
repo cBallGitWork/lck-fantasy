@@ -31,7 +31,7 @@ export function simLoadSteps(rows: readonly OeRow[], pages: ReadonlyMap<string, 
     ...games.map(({ gameId }) => {
       const key = leaguepediaGameKey(gameId);
       if (!pages.has(key)) throw new Error(`No Leaguepedia page ${key} in the snapshot.`);
-      return { label: `Leaguepedia ${key}`, fn: internal.feeds.load.loadLeaguepedia, args: { gameId, key, payload: pages.get(key) } };
+      return { label: `Leaguepedia ${key}`, fn: internal.feeds.load.loadLeaguepedia, args: { gameId, key, payload: pages.get(key), league: SIM_PLAN.league } };
     }),
     { label: "clock", fn: internal.admin.clock.startSimClock, args: { at: Math.min(...games.map((g) => g.startedAt)) - 1 } },
   ];

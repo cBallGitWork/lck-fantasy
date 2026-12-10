@@ -14,11 +14,12 @@ import { ENTRIES_PER_PAGE, storedGameweek, weekTotal } from "./pointsStore";
  * One page of `gameweek`'s entries scored and stored from `cursor`, then the next page in its own
  * run until the last. Every entry on a page gets a row, one whose team doesn't score yet a 0, as a
  * league table needs a row for each member (convex/leagues/tables.ts). The row's state is its
- * gameweek's: final once the gameweek is, else live.
+ * gameweek's: final once the gameweek is, else live. With `thenCheck` (the sim's presses), the last
+ * page hands on to the sim's check of the rows just stored (convex/admin/seasonCheck.ts, #401).
  */
 export const storeGameweekPoints = internalMutation({
-  args: { season: v.id("seasons"), gameweek: v.number(), cursor: v.union(v.string(), v.null()) },
-  handler: async (ctx, { season, gameweek, cursor }) => {
+  args: { season: v.id("seasons"), gameweek: v.number(), cursor: v.union(v.string(), v.null()), thenCheck: v.optional(v.boolean()) },
+  handler: async (ctx, { season, gameweek, cursor, thenCheck }) => {
     const stored = await storedGameweek(ctx, season, gameweek, { cursor, numItems: ENTRIES_PER_PAGE });
     const state = stored.state === "final" ? "final" : "live";
     for (const { _id: entry } of stored.entries) {
@@ -34,7 +35,9 @@ export const storeGameweekPoints = internalMutation({
       else await ctx.db.replace(existing._id, row);
     }
     if (!stored.isDone) {
-      await ctx.scheduler.runAfter(0, internal.gameweeks.entryGameweeks.storeGameweekPoints, { season, gameweek, cursor: stored.continueCursor });
+      await ctx.scheduler.runAfter(0, internal.gameweeks.entryGameweeks.storeGameweekPoints, { season, gameweek, cursor: stored.continueCursor, thenCheck });
+    } else if (thenCheck === true) {
+      await ctx.scheduler.runAfter(0, internal.admin.seasonCheck.checkGameweek, { season, gameweek, cursor: null });
     }
     return { stored: stored.entries.length, isDone: stored.isDone };
   },

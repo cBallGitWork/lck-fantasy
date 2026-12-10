@@ -91,7 +91,8 @@ The replay throws each of these at the game, and points and ranks must end up ri
 - Craig signs in on staging and plays his own squad among the test managers.
 - A basic admin section holds the Sim page (start and wipe a run, Next day, Play to end) and the
   alert list. Its pages are plain, with no approved picture: admin-only tools skip the picture
-  rule.
+  rule. An admin is a signed-in account the site names as one, with no password (Craig, 1 Dec
+  2026, #617).
 
 ## Checking the season
 

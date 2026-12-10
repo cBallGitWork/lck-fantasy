@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { entryWeek } from "./leagues.fixture";
 import { chaseTag, firstPage, leagueTable, legendAndRise, legendRiseTable, overallSplits, rankMovement, type LeagueMember } from "./tables";
 
 // Fixture calendar: Split 1 is gameweeks 1–4 (Road to MSI is gameweek 4), Split 2 is 5–6.
@@ -8,7 +9,13 @@ const SPLIT_2 = { first: 5, last: 6 };
 
 /** A member scoring `points[i]` in gameweek i + 1, with `transfers` each week. */
 function member(entryId: string, points: number[], transfers = 0): LeagueMember {
-  return { entryId, gameweeks: points.map((p, i) => ({ gameweek: i + 1, points: p, transfers })) };
+  return { entryId, gameweeks: points.map((p, i) => entryWeek(i + 1, p, { transfers })), madeAt: 0 };
+}
+
+/** One gameweek level on points and transfers for everyone: only the later steps of the chain differ. */
+function level(entryId: string, rest: { captainPoints?: number; teamValue?: number; madeAt?: number }): LeagueMember {
+  const { madeAt = 0, ...week } = rest;
+  return { entryId, gameweeks: [entryWeek(1, 50, { transfers: 1, ...week })], madeAt };
 }
 
 const ids = (rows: { entryId: string }[]) => rows.map((row) => row.entryId);
@@ -39,9 +46,40 @@ describe("leagueTable", () => {
     expect(() => leagueTable([member("a", [9, 4]), member("b", [7])], SEASON, 1, 2)).toThrow("No points row for b in gameweek 2.");
   });
 
-  test("a tie on points goes to fewer transfers; still level, the rank is shared", () => {
-    const table = leagueTable([member("a", [20], 2), member("b", [20], 1), member("c", [20], 2), member("d", [5])], SEASON, 1, 1);
-    expect(table.map((r) => [r.entryId, r.rank])).toEqual([["b", 1], ["a", 2], ["c", 2], ["d", 4]]);
+  test("a tie on points goes to fewer transfers", () => {
+    const table = leagueTable([member("a", [20], 2), member("b", [20], 1), member("d", [5])], SEASON, 1, 1);
+    expect(table.map((r) => [r.entryId, r.rank])).toEqual([["b", 1], ["a", 2], ["d", 3]]);
+  });
+
+  test("level on points and transfers, more Captain points ranks higher, doubling included (LG-404)", () => {
+    // Faker 10 as Captain is 20; under Double Captain, Chovy 8 and Faker 10 are 36.
+    const table = leagueTable([level("single", { captainPoints: 20 }), level("double", { captainPoints: 36 })], SEASON, 1, 1);
+    expect(table.map((r) => [r.entryId, r.rank])).toEqual([["double", 1], ["single", 2]]);
+  });
+
+  test("still level, the lower team value ranks higher", () => {
+    const table = leagueTable([level("rich", { teamValue: 1010 }), level("lean", { teamValue: 995 })], SEASON, 1, 1);
+    expect(ids(table)).toEqual(["lean", "rich"]);
+  });
+
+  test("still level, the team made first ranks higher; no two managers share a rank", () => {
+    const table = leagueTable([level("late", { madeAt: 200 }), level("early", { madeAt: 100 }), level("mid", { madeAt: 150 })], SEASON, 1, 1);
+    expect(table.map((r) => [r.entryId, r.rank])).toEqual([["early", 1], ["mid", 2], ["late", 3]]);
+  });
+
+  test("transfers and Captain points count over the tab's weeks only (LG-404)", () => {
+    // Season-long, a made 3 transfers to b's 1; in Split 2 both made 1, and a's Captains scored more.
+    const a: LeagueMember = { entryId: "a", madeAt: 0, gameweeks: [entryWeek(1, 0, { transfers: 2, captainPoints: 0 }), ...[5, 6].map((gw) => entryWeek(gw, 10, { transfers: gw === 5 ? 1 : 0, captainPoints: 12 }))] };
+    const b: LeagueMember = { entryId: "b", madeAt: 0, gameweeks: [entryWeek(1, 0, { captainPoints: 40 }), ...[5, 6].map((gw) => entryWeek(gw, 10, { transfers: gw === 5 ? 1 : 0, captainPoints: 8 }))] };
+    expect(ids(leagueTable([b, a], SPLIT_2, 1, 6))).toEqual(["a", "b"]);
+    expect(ids(leagueTable([a, b], SEASON, 1, 6))).toEqual(["b", "a"]);
+  });
+
+  test("team value is the one after the last gameweek counted", () => {
+    const valued = (entryId: string, values: number[]): LeagueMember => ({ entryId, madeAt: 0, gameweeks: values.map((teamValue, i) => entryWeek(i + 1, 10, { teamValue })) });
+    const members = [valued("a", [990, 1005]), valued("b", [1000, 1000])];
+    expect(ids(leagueTable(members, SEASON, 1, 1))).toEqual(["a", "b"]);
+    expect(ids(leagueTable(members, SEASON, 1, 2))).toEqual(["b", "a"]);
   });
 });
 
@@ -92,6 +130,24 @@ describe("legendAndRise", () => {
   test("the top half of Split 1's Overall is Legend, the rest Rise", () => {
     const split1 = leagueTable([member("a", [9, 0, 0, 0]), member("b", [7, 0, 0, 0]), member("c", [5, 0, 0, 0]), member("d", [3, 0, 0, 0])], SPLIT_1, 1, 4);
     expect(legendAndRise(split1, ["a", "b", "c", "d"])).toEqual({ legend: ["a", "b"], rise: ["c", "d"] });
+  });
+
+  const split1Of = (size: number) => leagueTable(Array.from({ length: size }, (_, i) => member(`m${i + 1}`, [100 - i, 0, 0, 0])), SPLIT_1, 1, 4);
+  const legendCount = (size: number) => legendAndRise(split1Of(size), ids(split1Of(size))).legend.length;
+
+  test("10 managers: ranks 1 to 5 are Legend", () => {
+    expect(legendCount(10)).toBe(5);
+  });
+
+  test("on an odd count the middle manager goes to Legend: 11 managers, ranks 1 to 6", () => {
+    expect(legendCount(11)).toBe(6);
+  });
+
+  test("a tie on the line is broken by the chain, so Legend is never over half (LG-056, LG-405)", () => {
+    const tied = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({ ...member(`m${n}`, [n < 4 ? 100 - n : n <= 6 ? 50 : 40 - n, 0, 0, 0]), madeAt: n }));
+    const { legend, rise } = legendAndRise(leagueTable(tied, SPLIT_1, 1, 4), tied.map((m) => m.entryId));
+    expect(legend).toEqual(["m1", "m2", "m3", "m4", "m5"]);
+    expect(rise).toEqual(["m6", "m7", "m8", "m9", "m10"]);
   });
 
   test("a manager who joins in Split 2 goes into Rise", () => {

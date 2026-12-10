@@ -9,6 +9,7 @@ import type { DueSeason } from "../feeds/settled";
 import { leaguepediaGameKey } from "../feeds/leaguepedia";
 import { parseOeCsv, type OeRow } from "../feeds/oraclesElixir";
 import { errorText } from "../helpers";
+import { JOB_CHECKS, watchedJob } from "./healthchecks";
 
 /** Google Drive's download for a file by id; `confirm` skips the page Drive shows before a big file. */
 const DRIVE_DOWNLOAD = "https://drive.usercontent.google.com/download";
@@ -23,11 +24,12 @@ const USER_AGENT = "flol-settled-stats/1.0";
  *  games are stored rows, replayed (convex/feeds/replay.ts). */
 export const fetchDueSeasons = internalAction({
   args: {},
-  handler: async (ctx) => {
-    if (isSim()) return;
-    const due = await ctx.runMutation(internal.feeds.settled.claimDueSeasons, {});
-    for (const season of due) await fetchSeason(ctx, season);
-  },
+  handler: (ctx) =>
+    watchedJob(JOB_CHECKS.settledStats, async () => {
+      if (isSim()) return;
+      const due = await ctx.runMutation(internal.feeds.settled.claimDueSeasons, {});
+      for (const season of due) await fetchSeason(ctx, season);
+    }),
 });
 
 /** Raises a fetch's alert, naming the season unless told otherwise. */
@@ -81,7 +83,7 @@ async function loadPages(ctx: ActionCtx, s: DueSeason, alert: Alert, gameIds: st
         continue;
       }
       try {
-        await ctx.runMutation(internal.feeds.load.loadLeaguepedia, { gameId, key, payload });
+        await ctx.runMutation(internal.feeds.load.loadLeaguepedia, { gameId, key, payload, league: s.league });
       } catch (e) {
         await alert("fetchFailed", `${s.label}: game ${gameId}'s Leaguepedia page couldn't be loaded (${errorText(e)}).`, [s.label, gameId]);
       }
@@ -92,7 +94,7 @@ async function loadPages(ctx: ActionCtx, s: DueSeason, alert: Alert, gameIds: st
 /** The league's rows of the file, read as it streams in: only lines naming the league are kept, so a
  *  whole year's file never sits in memory. Throws on a refusal, a page in place of the file, or a file
  *  that isn't Oracle's Elixir's. */
-export async function leagueRows(fileId: string, league: string): Promise<OeRow[]> {
+async function leagueRows(fileId: string, league: string): Promise<OeRow[]> {
   const response = await fetch(`${DRIVE_DOWNLOAD}?${new URLSearchParams({ id: fileId, export: "download", confirm: "t" })}`);
   if (!response.ok) throw new Error(`Drive answered ${response.status}`);
   if (response.headers.get("content-type")?.includes("text/html")) throw new Error("Drive sent a page, not the file: its quota may be exceeded");

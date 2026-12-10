@@ -1,5 +1,5 @@
 import { playerId } from "../../fixtures/week3";
-import { cx, Empty, formatWon, GoLink, Menu, pct, RowPlayer, SideSection } from "../../parts";
+import { cx, Empty, formatWon, GoLink, Menu, NONE, pct, RowPlayer, SideSection } from "../../parts";
 import { cardGo } from "../../paths";
 import { ROLE_KEYS, ROLE_NAME, RoleIcon, type RoleKey } from "../../rift";
 import type { GuestPlayer } from "./pick";
@@ -15,14 +15,18 @@ export interface ListFilters {
 
 const ROLE_CHIPS: { value: RoleKey | null; label: string }[] = [{ value: null, label: WORDS.allRoles }, ...ROLE_KEYS.map((role) => ({ value: role, label: ROLE_NAME[role] }))];
 
-const SORTS: Record<SortKey, (p: GuestPlayer) => number> = { points: (p) => p.points, price: (p) => p.priceWon, owned: (p) => p.ownedPct };
+const SORTS: Record<SortKey, (p: GuestPlayer) => number | null> = { points: (p) => p.points, price: (p) => p.priceWon, owned: (p) => p.ownedPct };
 
-/** The players a filter shows, highest first by its sort. */
+/** The list's first sort: Points, or Price while any player has none yet (spec/09, Craig 10 Dec 2026). */
+export const firstSort = (players: readonly GuestPlayer[]): SortKey => (players.some((p) => p.points === null) ? "price" : "points");
+
+/** The players a filter shows, highest first by its sort; one with no figure yet last. */
 export function listed(players: readonly GuestPlayer[], f: ListFilters): GuestPlayer[] {
   const search = f.search.trim().toLowerCase();
+  const by = (p: GuestPlayer) => SORTS[f.sort](p) ?? -Infinity;
   return players
     .filter((p) => (f.role === null || p.role === f.role) && (f.team === null || p.team === f.team) && p.name.toLowerCase().includes(search))
-    .sort((a, b) => SORTS[f.sort](b) - SORTS[f.sort](a));
+    .sort((a, b) => (by(a) === by(b) ? 0 : by(b) > by(a) ? 1 : -1));
 }
 
 /** The list beside the squad: role chips, search, sort and team, then each player's `+` (front door picture, as Transfers'). */
@@ -104,8 +108,8 @@ export function PlayerList({
                   </GoLink>
                 </td>
                 <td className="pick-team-signed-out__num num">{formatWon(p.priceWon)}</td>
-                <td className="pick-team-signed-out__num num">{p.points}</td>
-                <td className="pick-team-signed-out__num num">{pct(p.ownedPct)}</td>
+                <td className="pick-team-signed-out__num num">{p.points ?? NONE}</td>
+                <td className="pick-team-signed-out__num num">{p.ownedPct === null ? NONE : pct(p.ownedPct)}</td>
                 <td className="pick-team-signed-out__next">{nextAgainst(next[p.team])}</td>
                 <td>
                   <button type="button" className="pick-team-signed-out__add" aria-label={keyFor(WORDS.pick, p.name)} onClick={() => onPick(p)}>

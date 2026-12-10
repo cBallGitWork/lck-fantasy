@@ -39,6 +39,13 @@ export const WORDS = {
   oneCoach: "One coach only. Remove yours first",
   /** The sign-up sheets (spec/09, Signing up). */
   saveTitle: "Save your team",
+  /** The Log in sheet's title (spec/09, Signing in again). */
+  logIn: "Log in",
+  /** While the server's players are on their way. */
+  loading: "Loading players",
+  /** Once every deadline this season has passed, or before the season is loaded. */
+  shut: "Sign-up is shut",
+  shutLine: "It opens again before the next season.",
   noPassword: "No password is stored.",
   yourTeam: "Your team",
   teamName: "Team name",
@@ -93,3 +100,25 @@ export const SIGN_IN_FAILED = "Couldn't sign in. Try again. Your squad is kept i
 
 /** `Baron Steal FC is in. 화이팅!`: the one cheer on Save team (spec/09). */
 export const joinedCheer = (teamName: string) => `${teamName.trim()} is in. 화이팅!`;
+
+/** Why the server refused Save team, by its rule (convex/signIn/store.ts). The squad stays kept, unless
+ *  the account already has a team: then the page takes it to Pick Team (spec/09, Signing in again). */
+export const SAVE_REFUSED = {
+  signedOut: "Not saved. Sign in first. Your squad is kept in this browser.",
+  seasonOver: "Not saved. The season's last deadline has passed.",
+  hasTeam: "Not saved. This account already has a team.",
+  noManager: "Not saved. Sign up first. Your squad is kept in this browser.",
+  closed: "Not saved. Sign-up is by invite only for now.",
+  noInvite: "That invite code doesn't work. Check it and try again.",
+  inviteUsed: "That invite code has been used. Ask for a new one.",
+  signUp: "Not saved. Check your squad and answers, then try again.",
+} as const;
+
+/** `Not saved. You're ₩0.3m over at today's prices. Make a swap.`: a deadline moved prices since the pick (spec/09). */
+export const overAtToday = (over: string) => `Not saved. You're ${over} over at today's prices. Make a swap.`;
+
+/** `Not saved. Too many new teams. Try again Thu 9:00am.`: the account's new-team limit (spec/09). */
+export const tryAgainAt = (when: string) => `Not saved. Too many new teams. Try again ${when}.`;
+
+/** Save team when the server can't be reached or fails: nothing stored, the squad kept. */
+export const SAVE_FAILED = "Couldn't save. Try again. Your squad is kept in this browser.";

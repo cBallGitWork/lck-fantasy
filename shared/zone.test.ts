@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { daysBefore, nextMidnight, zoneDate } from "./zone";
+import { daysBefore, nextMidnight, zoneDate, zoneYear } from "./zone";
 
 const KST = "Asia/Seoul";
 /** A moment in Seoul in Jan 2027, `day` days after the 12th. */
@@ -10,6 +10,15 @@ describe("zoneDate", () => {
     // 08:00 in Seoul on the 13th is 23:00 UTC on the 12th.
     expect(zoneDate(kst(1, 8), KST)).toBe(Date.UTC(2027, 0, 13));
     expect(zoneDate(kst(1, 23, 59), KST)).toBe(Date.UTC(2027, 0, 13));
+  });
+});
+
+// spec/10-season-and-gameweeks.md: dates go by the competition's own clock, not UTC (Craig, 9 Dec 2026).
+describe("zoneYear", () => {
+  test("a game at 00:30 KST on 1 January is the new year's, though UTC is still on 31 December", () => {
+    const newYear = kst(-11, 0, 30);
+    expect(new Date(newYear).getUTCFullYear()).toBe(2026);
+    expect(zoneYear(newYear, KST)).toBe(2027);
   });
 });
 

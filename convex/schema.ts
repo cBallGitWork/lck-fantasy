@@ -1,7 +1,7 @@
 import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
-import { ALERT_KINDS } from "./admin/alertKinds";
+import { alerts } from "./admin/alertTables";
 import { TEST_MANAGER_STYLES } from "./admin/testManagers";
 import { liveFrames, scheduledSeries } from "./feeds/liveTables";
 import { deadlineTiers, priceMoves, tierName } from "./gameweeks/deadlineTables";
@@ -282,19 +282,5 @@ export default defineSchema({
   simClock: defineTable({ now: v.number() }),
   testManagerWeeks: defineTable({ season: v.id("seasons"), gameweek: v.number() }).index("by_gameweek", ["season", "gameweek"]),
 
-  // Admin alerts (convex/admin/alerts.ts): what an admin must fix, never a silent gap (spec/11, Live).
-  alerts: defineTable({
-    at: v.number(),
-    /** The end of the match day it was raised on, in the competition's zone: one email per day. */
-    matchDayEnd: v.number(),
-    /** alertKinds.ts's `NewAlert`; required, as no deployment holds an alert row: none is created yet
-     *  (ARCHITECTURE.md) and staging is wiped each run (SPEC.md, Glossary). Unset `closedAt` is open. */
-    kind: literals(ALERT_KINDS),
-    message: v.string(),
-    names: v.array(v.string()),
-    closedAt: v.optional(v.number()),
-  })
-    .index("by_matchDayEnd", ["matchDayEnd"])
-    .index("by_kind_at", ["kind", "at"])
-    .index("by_closedAt", ["closedAt"]),
+  alerts, // convex/admin/alertTables.ts
 });

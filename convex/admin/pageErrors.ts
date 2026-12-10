@@ -4,11 +4,12 @@
 import { v } from "convex/values";
 import { mutation, type MutationCtx } from "../_generated/server";
 import { MS_PER_HOUR } from "../../shared/time";
-import { raiseAlert } from "./alerts";
+import { raiseAlert, type AlertHome } from "./alerts";
 import { now } from "./clock";
 
-/** The zone a page error's day is read in: it belongs to no competition, so the LCK's home. */
-export const PAGE_ERROR_ZONE = "Asia/Seoul";
+/** Where a page error belongs: no competition, so a region of its own, emailing at most once a day,
+ *  its day read in the LCK's home zone. */
+export const PAGE_ERROR_HOME: AlertHome = { region: "site", timeZone: "Asia/Seoul" };
 /** Page errors stored in any hour; past it they are dropped until the hour moves on. A broken page
  *  every manager opens says so in its first few, so more is noise and writes. */
 export const PAGE_ERRORS_PER_HOUR = 20;
@@ -35,6 +36,6 @@ export const reportPageError = mutation({
     const page = cut(args.page, MAX_PAGE_LENGTH);
     const message = cut(args.error, MAX_ERROR_LENGTH);
     if (!(await worthStoring(ctx, await now(ctx), message, page))) return;
-    await raiseAlert(ctx, { kind: "pageError", message, names: [page] }, PAGE_ERROR_ZONE);
+    await raiseAlert(ctx, { kind: "pageError", message, names: [page] }, PAGE_ERROR_HOME);
   },
 });

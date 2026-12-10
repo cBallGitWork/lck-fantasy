@@ -8,7 +8,7 @@ import { internalMutation, type MutationCtx } from "../_generated/server";
 import { ENTRIES_PER_PAGE, squadGames, storedGameweek } from "../gameweeks/pointsStore";
 import { scoreWeek, type WeekScore } from "../gameweeks/weekPoints";
 import type { NewAlert } from "./alertKinds";
-import { raiseAlert } from "./alerts";
+import { raiseAlert, type AlertHome } from "./alerts";
 import { rederiveWeek } from "./backtestScorer";
 
 type MismatchPart = "total" | "gamePoints" | "captainShare" | "buffShare";
@@ -66,9 +66,9 @@ export function mismatchAlert(m: Mismatch): NewAlert {
   };
 }
 
-/** Raises one alert per mismatch, dated in the competition's `zone`, unless the same one stands open:
- *  a week checked again after each press is one row while it stays wrong. */
-export async function raiseMismatches(ctx: MutationCtx, mismatches: readonly Mismatch[], zone: string): Promise<void> {
+/** Raises one alert per mismatch, for the competition's region, unless the same one stands open: a
+ *  week checked again after each press is one row while it stays wrong. */
+export async function raiseMismatches(ctx: MutationCtx, mismatches: readonly Mismatch[], home: AlertHome): Promise<void> {
   if (mismatches.length === 0) return;
   const open = await ctx.db.query("alerts").withIndex("by_closedAt", (q) => q.eq("closedAt", undefined)).collect();
   const raised = new Set(open.filter((alert) => alert.kind === "pointsMismatch").map((alert) => alert.message));
@@ -76,7 +76,7 @@ export async function raiseMismatches(ctx: MutationCtx, mismatches: readonly Mis
     const alert = mismatchAlert(m);
     if (raised.has(alert.message)) continue;
     raised.add(alert.message);
-    await raiseAlert(ctx, alert, zone);
+    await raiseAlert(ctx, alert, home);
   }
 }
 
@@ -104,7 +104,7 @@ export const checkGameweek = internalMutation({
       checked++;
     }
     const competition = await ctx.db.get((await ctx.db.get(season))!.competition);
-    await raiseMismatches(ctx, found, competition!.timeZone);
+    await raiseMismatches(ctx, found, competition!);
     if (!stored.isDone) await ctx.scheduler.runAfter(0, internal.admin.seasonCheck.checkGameweek, { season, gameweek, cursor: stored.continueCursor });
     return { checked, mismatches: found.length, isDone: stored.isDone };
   },

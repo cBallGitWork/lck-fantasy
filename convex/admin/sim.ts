@@ -60,7 +60,7 @@ export const playToEnd = mutation({
 });
 
 /** The games still being read. On the sim every live game is a replay; one whose feed went down has
- *  stopped and raised its alert, so it holds nothing up. */
+ *  raised its alert, so it holds nothing up while it is checked. */
 const replaying = (ctx: QueryCtx) => ctx.db.query("liveFrames").withIndex("by_state", (q) => q.eq("state", "polling")).collect();
 
 /** Both presses wait until the day's replays are final (spec/15, The clock). */

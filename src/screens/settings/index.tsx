@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { browserZone, LeaveGuard, LeaveSheet, SAVED_NEWS, useAnnounce, useDevState, useSignIn } from "../../parts";
 import { DeleteSheet } from "./DeleteSheet";
 import { ACCOUNT, BROWSER_ZONE, COUNTRIES, DEADLINE_AT, DELETE_ROWS, DRAFT, LOCKED, NAME_MAX, REMINDER_HOURS, SAVED, ZONES } from "./fixtures";
@@ -95,8 +95,10 @@ export function Settings({
   const [signingOut, setSigningOut] = useState(signingOutAtStart);
   const unsaved = changedFields(saved, draft).length > 0;
   const download = () => saveJson({ settings: saved, account });
-  // Leave drops the draft first, so the page Sign out moves to isn't asked about again.
+  // Leave has asked already, so the guard lets the move Sign out starts go.
+  const letGo = useRef(false);
   const signOut = () => {
+    letGo.current = true;
     setSigningOut(false);
     setDraft(saved);
     onSignOut();
@@ -133,7 +135,7 @@ export function Settings({
         <DeleteSheet team={saved.teamName} rows={deleteRows} onBack={() => setDeleting(false)} onDelete={onDeleteAccount} onDownload={download} />
       )}
       {signingOut && <LeaveSheet onStay={() => setSigningOut(false)} onLeave={signOut} />}
-      <LeaveGuard unsaved={unsaved} />
+      <LeaveGuard unsaved={unsaved} letGo={letGo} />
     </>
   );
 }

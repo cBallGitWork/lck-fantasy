@@ -1,5 +1,21 @@
-import { BuffIcon, count, FinalTag, GoLink, LinkGo, MainAction, OutlinedKey, Panel, pct, RankMove, Table, Tag, Time, weekName } from "../../parts";
-import { PATHS, profileGo } from "../../paths";
+import {
+  BuffIcon,
+  count,
+  FinalTag,
+  GoLink,
+  LinkGo,
+  MainAction,
+  NONE,
+  OutlinedKey,
+  Panel,
+  pct,
+  RankMove,
+  Table,
+  Tag,
+  Time,
+  weekName,
+} from "../../parts";
+import { managerWeekGo, PATHS } from "../../paths";
 import { NewsFlag, ROLE_NAME } from "../../rift";
 import type { HomeDeadline, HomeLeague, HomeWeek } from "./types";
 import "./side.css";
@@ -13,8 +29,14 @@ export interface DeadlineKeys {
 }
 
 /** The countdown, Home's one key figure: its numbers large, its units small and grey; days only while there are any. */
-function CountdownFigure({ countdown }: { countdown: HomeDeadline["countdown"] }) {
-  const units = (["days", "hours", "minutes"] as const).filter((unit, i) => i > 0 || countdown[unit] > 0);
+function CountdownFigure({
+  countdown,
+}: {
+  countdown: HomeDeadline["countdown"];
+}) {
+  const units = (["days", "hours", "minutes"] as const).filter(
+    (unit, i) => i > 0 || countdown[unit] > 0,
+  );
   return (
     <p className="home__count num">
       {units.map((unit) => (
@@ -32,7 +54,11 @@ function CountdownFigure({ countdown }: { countdown: HomeDeadline["countdown"] }
  * Pick Team (the page's one filled key) and Transfers, free transfers, the played buff, a row for each
  * starter who may not play (opening Pick Team), then the next three deadlines.
  */
-export function DeadlinePanel({ deadline, onPickTeam, onTransfers }: { deadline: HomeDeadline } & DeadlineKeys) {
+export function DeadlinePanel({
+  deadline,
+  onPickTeam,
+  onTransfers,
+}: { deadline: HomeDeadline } & DeadlineKeys) {
   return (
     <Panel title={deadlineTitle(deadline.week)} band className="home__panel">
       <CountdownFigure countdown={deadline.countdown} />
@@ -40,7 +66,9 @@ export function DeadlinePanel({ deadline, onPickTeam, onTransfers }: { deadline:
         <Time local={deadline.local} sans />
       </p>
       <div className="home__keys">
-        <MainAction wide onClick={onPickTeam}>{WORDS.pickTeam}</MainAction>
+        <MainAction wide onClick={onPickTeam}>
+          {WORDS.pickTeam}
+        </MainAction>
         <OutlinedKey onClick={onTransfers}>{WORDS.transfers}</OutlinedKey>
       </div>
       <dl className="home__figs">
@@ -52,14 +80,21 @@ export function DeadlinePanel({ deadline, onPickTeam, onTransfers }: { deadline:
           <div>
             <dt>{WORDS.buff}</dt>
             <dd className="home__buff">
-              <BuffIcon effect={deadline.buff.effect} className="home__buff-icon" />
+              <BuffIcon
+                effect={deadline.buff.effect}
+                className="home__buff-icon"
+              />
               {deadline.buff.name}
             </dd>
           </div>
         )}
       </dl>
       {deadline.doubts.map((d) => (
-        <GoLink key={d.name} go={{ to: PATHS.pickTeam }} className="home__doubt hover-line">
+        <GoLink
+          key={d.name}
+          go={{ to: PATHS.pickTeam }}
+          className="home__doubt hover-line"
+        >
           <NewsFlag flag={d.flag} className="home__flag" />
           <Who who={d} />
           <span className="home__mid">{ROLE_NAME[d.role]}</span>
@@ -88,13 +123,19 @@ export function DeadlinePanel({ deadline, onPickTeam, onTransfers }: { deadline:
 
 /**
  * The week's panel (What binds 7): titled with its week, Points › in its band; the total with its
- * tags (the buff on, then `Final` or `Not final`); Average; Highest ›; then the last finished week's
- * star and flop, each with points and effective ownership, under a band naming that week.
+ * tags (the buff on, then `Final` or `Not final`); Average, a dash before anyone scores; Highest ›, opening
+ * that manager's team for the week; then the last finished week's star and flop, each with points and
+ * effective ownership, under a band naming that week, none until Week 1 is final (Craig, 8 and 9 Dec 2026).
  */
 export function WeekPanel({ week }: { week: HomeWeek }) {
   const { starFlop } = week;
   return (
-    <Panel title={weekName(week.week)} band go={<LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>} className="home__panel">
+    <Panel
+      title={weekName(week.week)}
+      band
+      go={<LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>}
+      className="home__panel"
+    >
       <p className="home__total">
         <b className="num">{week.points}</b>
         {week.buff && <Tag>{week.buff}</Tag>}
@@ -103,47 +144,85 @@ export function WeekPanel({ week }: { week: HomeWeek }) {
       <dl className="home__figs">
         <div>
           <dt>{WORDS.average}</dt>
-          <dd className="num">{week.average}</dd>
+          <dd className="num">{week.average ?? NONE}</dd>
         </div>
         <div>
           <dt>{WORDS.highest}</dt>
           <dd>
-            <LinkGo go={profileGo(week.highestBy)}>
+            <LinkGo go={managerWeekGo(week.highestBy, week.week)}>
               <span className="num">{week.highest}</span>
             </LinkGo>
           </dd>
         </div>
       </dl>
-      <Table
-        own="panel__rows home__rows"
-        headRowClass="home__sub"
-        rows={[...starFlop.stars.map((pick) => ({ kind: "star" as const, pick })), ...starFlop.flops.map((pick) => ({ kind: "flop" as const, pick }))]}
-        rowKey={(r) => `${r.kind}-${r.pick.name}`}
-        columns={[
-          // Star and Flop open that week's Perfect game (Craig, 30 Nov 2026).
-          {
-            key: "kind",
-            head: weekName(starFlop.week),
-            headSpan: 2,
-            cell: (r) => (
-              <GoLink go={{ to: PATHS.perfectGameWeek, params: { week: String(starFlop.week) } }} className="hover-line hit-target">
-                <FactLabel kind={r.kind} />
-              </GoLink>
-            ),
-          },
-          { key: "who", cell: (r) => <Who who={r.pick} /> },
-          { key: "points", head: WORDS.pts, headClass: "num", figure: true, cell: (r) => <b>{r.pick.points}</b> },
-          { key: "owned", head: WORDS.owned, headClass: "num", figure: true, className: "home__owned quiet", cell: (r) => pct(r.pick.eoPct) },
-        ]}
-      />
+      {starFlop && <StarFlop starFlop={starFlop} />}
     </Panel>
+  );
+}
+
+/** The last finished week's star and flop, under a band naming that week. */
+function StarFlop({
+  starFlop,
+}: {
+  starFlop: NonNullable<HomeWeek["starFlop"]>;
+}) {
+  return (
+    <Table
+      own="panel__rows home__rows"
+      headRowClass="home__sub"
+      rows={[
+        ...starFlop.stars.map((pick) => ({ kind: "star" as const, pick })),
+        ...starFlop.flops.map((pick) => ({ kind: "flop" as const, pick })),
+      ]}
+      rowKey={(r) => `${r.kind}-${r.pick.name}`}
+      columns={[
+        // Star and Flop open that week's Perfect game (Craig, 30 Nov 2026).
+        {
+          key: "kind",
+          head: weekName(starFlop.week),
+          headSpan: 2,
+          cell: (r) => (
+            <GoLink
+              go={{
+                to: PATHS.perfectGameWeek,
+                params: { week: String(starFlop.week) },
+              }}
+              className="hover-line hit-target"
+            >
+              <FactLabel kind={r.kind} />
+            </GoLink>
+          ),
+        },
+        { key: "who", cell: (r) => <Who who={r.pick} /> },
+        {
+          key: "points",
+          head: WORDS.pts,
+          headClass: "num",
+          figure: true,
+          cell: (r) => <b>{r.pick.points}</b>,
+        },
+        {
+          key: "owned",
+          head: WORDS.owned,
+          headClass: "num",
+          figure: true,
+          className: "home__owned quiet",
+          cell: (r) => pct(r.pick.eoPct),
+        },
+      ]}
+    />
   );
 }
 
 /** Each league's rank and move (What binds 8); Overall is left out, since the head shows it. */
 export function Leagues({ leagues }: { leagues: HomeLeague[] }) {
   return (
-    <Panel title={WORDS.leagues} band go={<LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>} className="home__panel">
+    <Panel
+      title={WORDS.leagues}
+      band
+      go={<LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>}
+      className="home__panel"
+    >
       <Table
         own="panel__rows home__rows"
         rows={leagues}
@@ -152,7 +231,12 @@ export function Leagues({ leagues }: { leagues: HomeLeague[] }) {
           { key: "name", cell: (l) => l.name },
           // Plain numbers in every league, private ones too (spec/12-pages.md:140).
           { key: "rank", figure: true, cell: (l) => <b>{count(l.rank)}</b> },
-          { key: "move", figure: true, className: "home__move", cell: (l) => <RankMove move={l.move} /> },
+          {
+            key: "move",
+            figure: true,
+            className: "home__move",
+            cell: (l) => <RankMove move={l.move} />,
+          },
         ]}
       />
     </Panel>

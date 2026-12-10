@@ -4,7 +4,8 @@
 // admin through Resend, and later ones that day only add rows.
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
-import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { literals } from "../helpers";
 import { requireAdmin } from "./access";
 import { ALERT_KINDS, type AlertKind, type NewAlert } from "./alertKinds";
 import { nextMidnight } from "../../shared/zone";
@@ -50,6 +51,15 @@ export async function raiseAlertOnce(ctx: MutationCtx, alert: NewAlert, zone: st
   await raiseAlert(ctx, alert, zone);
   return true;
 }
+
+/** `raiseAlertOnce` in a run of its own, scheduled by a module that can't import this one without
+ *  a cycle through the sign-in, as convex/world/season.ts can't. */
+export const raiseAlertOnceRun = internalMutation({
+  args: { kind: literals(ALERT_KINDS), message: v.string(), names: v.array(v.string()), zone: v.string(), scope: v.union(v.literal("matchDay"), v.literal("ever")) },
+  handler: async (ctx, { zone, scope, ...alert }) => {
+    await raiseAlertOnce(ctx, alert, zone, scope);
+  },
+});
 
 /** An alert on the admin's list. */
 export interface ListedAlert {

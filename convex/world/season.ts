@@ -3,8 +3,9 @@
 import { v, type Infer } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { internal } from "../_generated/api";
 import { now } from "../admin/clock";
-import { findGameweek, gameweeksOf } from "../gameweeks/gameweek";
+import { deadlinePassed, findGameweek, gameweeksOf } from "../gameweeks/gameweek";
 import { competitionFields, gameweekState, pricedPick } from "../schema";
 import { seasonSettings, split, splitPriceLine, stage } from "./seasonSettings";
 import type { Prices } from "../squads/budget";
@@ -22,7 +23,8 @@ const seasonFile = v.object({
   stages: v.optional(v.array(stage)),
   /** Each deadline in ISO 8601 UTC, such as 2027-01-20T07:45:00Z; its stage, where the season has stages. */
   gameweeks: v.array(v.object({ number: v.number(), split: v.number(), deadline: v.string(), state: gameweekState, stage: v.optional(v.string()) })),
-  prices: v.array(v.object({ fromGameweek: v.number(), picks: v.array(v.object({ ...pricedPick, won: v.number() })) })),
+  /** Each pick's price from a gameweek; `academy` marks an academy player (spec/02). */
+  prices: v.array(v.object({ fromGameweek: v.number(), picks: v.array(v.object({ ...pricedPick, won: v.number(), academy: v.optional(v.boolean()) })) })),
   /** Each split's price line, where its first prices came from the formula. */
   priceLines: v.optional(v.array(splitPriceLine)),
 });
@@ -32,7 +34,8 @@ export type SeasonFile = Infer<typeof seasonFile>;
 export const LCK_2027 = season2027 as SeasonFile;
 
 /** Store a season file, or by default data/lck's 2027 season. Run again, it updates each row in place:
- *  a competition by name, a season by year, a gameweek by number, a price by pick and gameweek. */
+ *  a competition by name, a season by year, a gameweek by number, a price by pick and gameweek, and
+ *  removes a price the file no longer has (`upsertPrices`). */
 export const loadSeason = internalMutation({
   args: { data: v.optional(seasonFile) },
   handler: (ctx, { data = LCK_2027 }) => storeSeason(ctx, data),
@@ -43,7 +46,7 @@ export async function storeSeason(ctx: MutationCtx, data: SeasonFile): Promise<I
   const competition = await upsertCompetition(ctx, data.competition);
   const { season, before } = await upsertSeason(ctx, competition, data);
   await upsertGameweeks(ctx, season, data, before);
-  await upsertPrices(ctx, season, data.prices);
+  await upsertPrices(ctx, season, data);
   return season;
 }
 
@@ -173,25 +176,58 @@ type RanUnder = { settings: Doc<"seasons">["settings"]; stages?: Doc<"seasons">[
 export const settingsOf = (season: Doc<"seasons">, gameweek: Doc<"gameweeks">): RanUnder =>
   gameweek.ranUnder ?? { settings: season.settings, stages: season.stages };
 
-async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, prices: SeasonFile["prices"]) {
-  for (const { fromGameweek, picks } of prices) {
-    const stored = await ctx.db
-      .query("prices")
-      .withIndex("by_season", (q) => q.eq("season", season).eq("fromGameweek", fromGameweek))
-      .collect();
-    const byPick = new Map(stored.map((row) => [pickKey(pickOfPrice(row)), row._id]));
-    const seen = new Set<string>();
+/**
+ * The file's prices stored, each in place by pick and gameweek. The file is the truth for its own rows
+ * (spec/02, First prices; Craig, 8 and 9 Dec 2026): a stored row it no longer has is removed, but one
+ * for a gameweek whose deadline has passed is kept, with an admin alert. The server's own rows, a
+ * deadline's move or an admin's player move, are never the file's. A player new to a stored season
+ * is on sale from the next transfer window, never from a gameweek whose window has opened.
+ */
+async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, data: SeasonFile) {
+  const stored = await priceRowsOf(ctx, season);
+  const rowKey = (row: PriceRow) => `${row.fromGameweek} ${pickKey(pickOfPrice(row))}`;
+  const byRow = new Map(stored.map((row) => [rowKey(row), row]));
+  const priced = new Set(stored.map((row) => pickKey(pickOfPrice(row))));
+  const gameweeks = await gameweeksOf(ctx, season);
+  // Read only on a reload: a sim's season is first loaded before its clock starts.
+  const at = stored.length === 0 ? Number.NEGATIVE_INFINITY : await now(ctx);
+  const played = (gameweek: number) => gameweeks.some((one) => one.number === gameweek && deadlinePassed(one.deadline, at));
+  const inFile = new Set<string>();
+  for (const { fromGameweek, picks } of data.prices) {
     for (const pick of picks) {
       const key = pickKey(pickOfPrice(pick));
+      const row = { fromGameweek, ...pick };
       if ((pick.role === "coach") !== (pick.handle === undefined)) throw new Error(`Price ${key}: a coach has no handle and a player has one.`);
-      if (seen.has(key)) throw new Error(`Price ${key} is twice in gameweek ${fromGameweek}.`);
-      seen.add(key);
-      const id = byPick.get(key);
-      if (id === undefined) await ctx.db.insert("prices", { season, fromGameweek, ...pick });
-      else await ctx.db.patch(id, pick);
+      if (inFile.has(rowKey(row))) throw new Error(`Price ${key} is twice in gameweek ${fromGameweek}.`);
+      inFile.add(rowKey(row));
+      const held = byRow.get(rowKey(row));
+      if (held !== undefined) {
+        // A mark the file dropped is dropped too, and a row the server stored is the file's from now on.
+        await ctx.db.patch(held._id, { academy: undefined, setBy: undefined, ...pick });
+        continue;
+      }
+      if (stored.length > 0 && !priced.has(key) && played(fromGameweek - 1)) {
+        throw new Error(`${key} is new from gameweek ${fromGameweek}, whose transfers have opened: price him from the next gameweek.`);
+      }
+      await ctx.db.insert("prices", { season, ...row });
     }
   }
+  const { name, region, timeZone } = data.competition;
+  for (const row of stored) {
+    if (row.setBy !== undefined || inFile.has(rowKey(row))) continue;
+    if (!played(row.fromGameweek)) {
+      await ctx.db.delete(row._id);
+      continue;
+    }
+    const key = pickKey(pickOfPrice(row));
+    const message = `${name} ${data.year}'s season file no longer has ${key}'s price from gameweek ${row.fromGameweek}, a week already played, so it is kept.`;
+    const names = [season, key, String(row.fromGameweek)];
+    await ctx.scheduler.runAfter(0, internal.admin.alerts.raiseAlertOnceRun, { kind: "priceKept", message, names, home: { region, timeZone }, scope: "ever" });
+  }
 }
+
+/** A price row's academy mark, carried to a row stored from it. */
+export const academyOf = (row: { academy?: boolean }) => (row.academy === true ? { academy: true } : {});
 
 type PricedPick = { team: string; role: Pick["role"]; handle?: string };
 

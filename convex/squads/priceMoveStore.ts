@@ -12,7 +12,7 @@ import { errorText } from "../helpers";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
 import { deadlinePassed, findGameweek, gameweekOf, gameweeksOf, nextGameweek } from "../gameweeks/gameweek";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
-import { pickOfPrice, pricedPickOf, priceRowsOf, pricesFor } from "../world/season";
+import { academyOf, pickOfPrice, pricedPickOf, priceRowsOf, pricesFor } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { nextPrices, type PriceSettings, type PriceWeek } from "./prices";
 import { pickKey } from "./squad";
@@ -124,8 +124,9 @@ async function movedAt(ctx: MutationCtx, current: Doc<"gameweeks">): Promise<num
   if (opensSplit || next?.split !== split) return null;
 
   const rows = await priceRowsOf(ctx, seasonId);
-  if (rows.some((row) => row.fromGameweek === gameweek + 1)) throw new Error(`Gameweek ${gameweek + 1}'s prices are already stored.`);
   const prices = pricesFor(rows, gameweek);
+  // A player signed mid-split, priced from the next gameweek, has no price to move (spec/02, First prices).
+  if (rows.some((row) => row.fromGameweek === gameweek + 1 && prices.has(pickKey(pickOfPrice(row))))) throw new Error(`Gameweek ${gameweek + 1}'s prices are already stored.`);
   const season = (await ctx.db.get(seasonId))!;
   const priceLine = season.priceLines?.find((one) => one.split === split);
   if (priceLine === undefined) throw new Error(`Season ${seasonId} has no price line for split ${split}: form has nothing to be priced on.`);
@@ -135,17 +136,18 @@ async function movedAt(ctx: MutationCtx, current: Doc<"gameweeks">): Promise<num
   const form = await formOf(ctx, season, gameweek, [...prices.keys()], season.settings.prices);
   const { managers, owners, netTransfers } = await demand(ctx, seasonId, gameweek);
   const weeks: PriceWeek[] = [...prices].map(([key, won]) => {
-    const { team, role } = pickOf.get(key)!;
+    const { team, role, academy } = pickOf.get(key)!;
     const teamShare = shareOf.get(team);
     if (teamShare === undefined) throw new Error(`Team ${team} has no strength in split ${split}'s price line.`);
     const { weekSeriesPoints, playedLastWeek } = form.get(key)!;
-    return { key, role, won, teamShare, weekSeriesPoints, playedThisWeek: playedLastWeek, netTransfers: netTransfers.get(key) ?? 0, owners: owners.get(key) ?? 0 };
+    return { key, role, won, teamShare, weekSeriesPoints, playedThisWeek: playedLastWeek, netTransfers: netTransfers.get(key) ?? 0, owners: owners.get(key) ?? 0, academy };
   });
 
   let moved = 0;
   for (const [key, won] of nextPrices(weeks, managers, priceLine.line, season.settings.prices)) {
     if (won === prices.get(key)) continue;
-    await ctx.db.insert("prices", { season: seasonId, fromGameweek: gameweek + 1, ...pricedPickOf(pickOfPrice(pickOf.get(key)!)), won });
+    const row = pickOf.get(key)!;
+    await ctx.db.insert("prices", { season: seasonId, fromGameweek: gameweek + 1, ...pricedPickOf(pickOfPrice(row)), won, ...academyOf(row), setBy: "move" });
     moved++;
   }
   return moved;

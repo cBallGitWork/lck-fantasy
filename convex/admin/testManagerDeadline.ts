@@ -13,7 +13,7 @@ import { seeded } from "../../shared/seeded";
 import { sum } from "../../shared/sum";
 import { deadlinePassed, gameweeksOf } from "../gameweeks/gameweek";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
-import { buffPlaysOf, buffRules, storedWeek, transfersAt, transferWeek, weekRules } from "../squads/storedWeek";
+import { buffPlaysOf, buffRules, buyPricesIn, storedWeek, transfersAt, transferWeek, weekRules } from "../squads/storedWeek";
 import { onRoster } from "../squads/squad";
 import { transfersOpen } from "../squads/transfers";
 import { confirmTransfersFor, playBuffFor, saveLineupFor } from "../squads/weekStore";
@@ -139,7 +139,7 @@ async function makeWeek(
   const decisions = testManagerWeek(
     { style: manager.testStyle!, teamId: favourite },
     // Each pick on the team the roster lists him with now, as a manager's own saves read him.
-    { squad: onRoster(stored.squad, week.roster), bank: entry.bank ?? 0, free, buffPlays: buffs.plays },
+    { squad: onRoster(stored.squad, week.roster), bank: entry.bank ?? 0, buyPrices: await buyPricesIn(ctx, gameweeks, gameweek, stored), free, buffPlays: buffs.plays },
     { ...week, budget: entry.bank === null ? null : week.budget, gameweek: { ...buffs.gameweek, unlimited: window.unlimited }, buffs: buffs.buffs },
     HABITS,
     seeded((testManagerNumber(manager.account) + 1) * WEEK_SEED + gameweek.number),

@@ -87,6 +87,15 @@ export async function raiseAlertOnce(ctx: MutationCtx, alert: NewAlert, home: Al
   return true;
 }
 
+/** `raiseAlertOnce` in a run of its own, scheduled by a module that can't import this one without
+ *  a cycle through the sign-in, as convex/world/season.ts can't. */
+export const raiseAlertOnceRun = internalMutation({
+  args: { kind: literals(ALERT_KINDS), message: v.string(), names: v.array(v.string()), home: alertHome, scope: v.union(v.literal("matchDay"), v.literal("ever")) },
+  handler: async (ctx, { home, scope, ...alert }) => {
+    await raiseAlertOnce(ctx, alert, home, scope);
+  },
+});
+
 /** An alert on the admin's list. */
 export interface ListedAlert {
   id: string;

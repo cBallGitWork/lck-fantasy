@@ -12,12 +12,12 @@ import { deadlinePassed, gameweeksOf } from "../gameweeks/gameweek";
 import { entryOf, signedInAccount } from "../signIn/store";
 import { countWrite, type WriteKind } from "../signIn/writeLimits";
 import { marketAt, pickOfPrice, pricedPickOf, requireSeason, seasonArgs } from "../world/season";
-import { bankAfterTransfers, priceOf, requirePrice, type Prices, type Transfer } from "./budget";
+import { bankAfterTransfers, priceOf, requirePrice, requireSellingPrice, type Prices, type Transfer } from "./budget";
 import { buffProblems, type BuffProblem } from "./buffs";
 import { armbandProblems, type Armband, type ArmbandProblem } from "./carry";
 import { allPicks, offRoster, onRoster, pickArg, pickKey, squadArg, squadProblems, STARTER_SLOTS, type Squad, type SquadProblem } from "./squad";
 import { arrangeByRole, transferProblems, type TransferProblem } from "./squadAfterTransfers";
-import { buffPlaysOf, buffRules, playedBuff, storedWeek, transferWeek, transfersIn, weekRules, weekTransfers, writeWeek, type StoredWeek } from "./storedWeek";
+import { buffPlaysOf, buffRules, buyPricesIn, playedBuff, storedWeek, transferWeek, transfersIn, weekRules, weekTransfers, writeWeek, type StoredWeek } from "./storedWeek";
 import { transfersOpen } from "./transfers";
 
 /** Why a save was refused, for the screen to say; never a silent no. */
@@ -88,7 +88,8 @@ async function openWeek(ctx: MutationCtx, account: string, args: WeekArgs) {
   const stored = await storedWeek(ctx, entry._id, gameweek.number);
   if (stored === null) throw new Error(`Entry ${entry._id} has no squad for gameweek ${gameweek.number}.`);
   const { prices, roster } = await marketAt(ctx, season._id, gameweek.number);
-  return { at, season, zone: competition.timeZone, entry, gameweeks, gameweek, prices, roster, stored: { ...stored, squad: onRoster(stored.squad, roster) } };
+  const buyPrices = await buyPricesIn(ctx, gameweeks, gameweek, stored);
+  return { at, season, zone: competition.timeZone, entry, gameweeks, gameweek, prices, roster, stored: { ...stored, squad: onRoster(stored.squad, roster), buyPrices } };
 }
 
 /** The armband after the squad is arranged (spec/04): a Captain still starting keeps it; one sold or
@@ -108,11 +109,11 @@ function passArmband(before: StoredWeek, after: Squad): Armband {
   return { captain, secondCaptain: second === captain ? holderOfSlot(secondCaptain) : second };
 }
 
-/** Confirm transfers together (spec/03): each pick out sells at his current price and each pick in
- *  costs his, the bank kept at zero or more (with a stage's raise), the squad arranged by role and
- *  the armband passed. Each is a transfer, a pick bought back from an earlier confirm included, bought
- *  at his price now (Craig, 8 Dec 2026). Returns the confirm's number, the bank and the gameweek's
- *  free transfers and hit so far. */
+/** Confirm transfers together (spec/03): each pick out sells at his selling price (spec/02, Selling)
+ *  and each pick in costs his current one, the bank kept at zero or more (with a stage's raise), the
+ *  squad arranged by role and the armband passed. Each is a transfer, a pick bought back from an
+ *  earlier confirm included, bought at his price now (Craig, 8 Dec 2026). Returns the confirm's
+ *  number, the bank and the gameweek's free transfers and hit so far. */
 export const confirmTransfers = internalMutation({
   args: { ...weekArgs, transfers: v.array(v.object({ out: pickArg, in: pickArg })) },
   handler: async (ctx, args) => confirmTransfersFor(ctx, await requireAccount(ctx, args, "transfers"), args),
@@ -133,7 +134,7 @@ export async function confirmTransfersFor(ctx: MutationCtx, account: string, arg
   const rules = weekRules(season, gameweek);
   const problems = transferProblems(stored.squad, args.transfers, rules.squad);
   if (problems.length > 0) throw refuseWeek({ rule: "transfers", problems });
-  const bank = entry.bank === null ? null : bankAfterTransfers(entry.bank, args.transfers, prices);
+  const bank = entry.bank === null ? null : bankAfterTransfers(entry.bank, args.transfers, prices, stored.buyPrices);
   if (bank !== null && rules.raise !== null && bank + rules.raise < 0) throw refuseWeek({ rule: "overBudget", bank });
 
   const earlier = await transfersIn(ctx, entry._id, gameweek.number);
@@ -146,7 +147,7 @@ export async function confirmTransfersFor(ctx: MutationCtx, account: string, arg
       confirm,
       out: pricedPickOf(out),
       in: pricedPickOf(pickIn),
-      outPrice: requirePrice(out, prices),
+      outPrice: requireSellingPrice(out, prices, stored.buyPrices),
       inPrice: requirePrice(pickIn, prices),
       outBuyPrice: stored.buyPrices.get(pickKey(out))!,
       weekBefore: { squad: stored.squad, armband: stored.armband },

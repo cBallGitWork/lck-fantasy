@@ -34,6 +34,9 @@ export const pricedPick = {
   handle: v.optional(v.string()),
 };
 
+/** A price row's marks (spec/02): an academy player, his floor the academy price; who stored it, unset for the season file's. */
+const priceRowFlags = { academy: v.optional(v.boolean()), setBy: v.optional(v.union(v.literal("move"), v.literal("admin"))) };
+
 /** One side of a game: its team's lines for the coach (spec/05, The coach). */
 const teamLine = v.object({
   team: v.id("teams"),
@@ -85,10 +88,7 @@ export default defineSchema({
     ranUnder: v.optional(v.object({ settings: seasonSettings, stages: v.optional(v.array(stage)) })),
   }).index("by_season", ["season", "number"]),
   /** A pick's price in won from a gameweek on, until its next row (docs/data-model.md, `prices`). */
-  prices: defineTable({ season: v.id("seasons"), fromGameweek: v.number(), ...pricedPick, won: v.number() }).index("by_season", [
-    "season",
-    "fromGameweek",
-  ]),
+  prices: defineTable({ season: v.id("seasons"), fromGameweek: v.number(), ...pricedPick, won: v.number(), ...priceRowFlags }).index("by_season", ["season", "fromGameweek"]),
   teams: defineTable({ name: v.string(), oeId: v.string() }).index("by_oeId", ["oeId"]),
   /** Known by Oracle's Elixir's id; picks name him by `handle`, his first name, and screens show `name`, his latest, once renamed (Craig, 8 Dec 2026, #685). `nationality` is his country, for his flag; unset until known (spec/16, Flags). */
   players: defineTable({ handle: v.string(), oeId: v.string(), name: v.optional(v.string()), nationality: v.optional(v.string()) }).index("by_oeId", ["oeId"]).index("by_handle", ["handle"]),

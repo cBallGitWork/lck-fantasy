@@ -82,7 +82,7 @@ describe("each deadline's price move stored (spec/02, Price moves)", () => {
     expect(next.get("T1")).toBe(pick("T1").won - m(0.2));
   });
 
-  test("a new squad counts as owners, not transfers in; a pick few own falls a step", async () => {
+  test("a new squad counts as owners, not transfers in; one nobody owns before his first series holds", async () => {
     const { t, t1, lck, entries } = await season(1, ["Chovy"]);
     await save(t, entries[0]!, 2, ["Chovy"]);
     const late = await newEntry(t, "Late", "KR", t1, lck);
@@ -91,7 +91,23 @@ describe("each deadline's price move stored (spec/02, Price moves)", () => {
     const next = await storedFrom(t, lck, 3);
     expect(next.has("Chovy")).toBe(false);
     expect(next.has("Ruler")).toBe(false);
-    expect(next.get("Faker")).toBe(pick("Faker").won - m(0.2));
+    // TR-153: owned by nobody, but no series yet, so no low-ownership step (Craig, 8 Dec 2026).
+    expect(next.has("Faker")).toBe(false);
+  });
+
+  test("a player signed mid-split, priced from the next gameweek, doesn't stop the move; a moved row keeps its academy mark", async () => {
+    const { t, lck, entries } = await season(20, ["Chovy"]);
+    for (const entry of entries.slice(0, 2)) await save(t, entry, 2, ["Ruler"]);
+    for (const entry of entries.slice(2)) await save(t, entry, 2, ["Chovy"]);
+    await t.run(async (ctx) => {
+      const ruler = (await ctx.db.query("prices").collect()).find((row) => row.handle === "Ruler")!;
+      await ctx.db.patch(ruler._id, { academy: true });
+      await ctx.db.insert("prices", { season: lck, fromGameweek: 3, team: "GEN", role: "mid", handle: "Rookie", won: m(5) });
+    });
+    await move(t, lck, 2);
+    const rows = await t.run((ctx) => ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", lck).eq("fromGameweek", 3)).collect());
+    expect(rows.find((row) => row.handle === "Ruler")).toMatchObject({ won: pick("Ruler").won + m(0.2), academy: true, setBy: "move" });
+    expect(rows.find((row) => row.handle === "Rookie")).toMatchObject({ won: m(5) });
   });
 
   test("form from stored games, on the split's line, moves a pick who played last week; a coach on its own", async () => {
@@ -119,11 +135,12 @@ describe("each deadline's price move stored (spec/02, Price moves)", () => {
     const { t, lck, entries } = await season(20, ["Chovy"]);
     for (const entry of entries.slice(0, 2)) await save(t, entry, 2, ["Faker"]);
     for (const entry of entries.slice(2)) await save(t, entry, 2, ["Chovy"]);
+    for (const entry of entries.slice(2, 4)) await save(t, entry, 3, ["Faker"]);
     await t.mutation(movePrices, { season: lck, gameweeks: [2, 3] });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     expect((await storedFrom(t, lck, 3)).get("Faker")).toBe(pick("Faker").won + m(0.2));
-    // Ruler, owned by nobody, falls at both deadlines: gameweek 3's move started from gameweek 2's.
-    expect((await storedFrom(t, lck, 4)).get("Ruler")).toBe(pick("Ruler").won - m(0.4));
+    // Faker, bought by 10% of managers at both deadlines, rises at both: gameweek 3's move started from gameweek 2's.
+    expect((await storedFrom(t, lck, 4)).get("Faker")).toBe(pick("Faker").won + m(0.4));
   });
 
   test("no move at a split's first deadline, nor its last, as the next split starts on fresh prices", async () => {
@@ -166,12 +183,13 @@ describe("the real site's deadline job (spec/02, Price moves; spec/03, After a d
 
   test("moves prices at the latest passed deadline, once; an earlier one is never run late", async () => {
     vi.useFakeTimers();
-    const { t, lck } = await season(1, ["Chovy"]);
+    const { t, lck, entries } = await season(1, ["Chovy"]);
+    await save(t, entries[0]!, 3, ["Faker"]);
     await job(t);
     await job(t);
     expect(await moves(t)).toMatchObject([{ season: lck, gameweek: 3, moved: expect.any(Number) }]);
-    // Ruler, owned by nobody, falls a step from gameweek 4, for its transfers.
-    expect((await storedFrom(t, lck, 4)).get("Ruler")).toBe(pick("Ruler").won - m(0.2));
+    // Faker, bought for gameweek 3, rises a step from gameweek 4, for its transfers.
+    expect((await storedFrom(t, lck, 4)).get("Faker")).toBe(pick("Faker").won + m(0.2));
     expect((await storedFrom(t, lck, 3)).size).toBe(0);
   });
 

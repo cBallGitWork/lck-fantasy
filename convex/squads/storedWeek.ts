@@ -5,7 +5,7 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { gameweeksOf } from "../gameweeks/gameweek";
-import { pickOfPrice, pricedPickOf, requireSeasonById, settingsOf } from "../world/season";
+import { pickOfPrice, pricedPickOf, pricesAt, requireSeasonById, settingsOf } from "../world/season";
 import type { Buff, BuffGameweek, BuffPlay } from "./buffs";
 import type { Armband } from "./carry";
 import { pickKey, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
@@ -20,10 +20,13 @@ export interface StoredWeek {
   buyPrices: ReadonlyMap<string, number>;
 }
 
+/** A stored week with the gameweek its picks were saved for. */
+type SavedWeek = StoredWeek & { savedFor: number };
+
 /** An entry's week as it stands for `gameweek`: its picks from the latest gameweek up to it, so a
  *  squad nobody changed carries over each deadline as it stood; starters in slot order. The Captain is the first captain row
  *  stored, the second Captain the next. Null before its first gameweek: no squad yet. */
-export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<StoredWeek | null> {
+export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<SavedWeek | null> {
   const picks = await latestPicks(ctx, entry, gameweek);
   if (picks === null) return null;
   const squad: Squad = {
@@ -36,7 +39,18 @@ export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: 
     squad,
     armband: secondCaptain === undefined ? { captain } : { captain, secondCaptain },
     buyPrices: new Map(picks.map((row) => [pickKey(pickOfPrice(row)), row.buyPrice])),
+    savedFor: picks[0]!.gameweek,
   };
+}
+
+/** The buying prices `gameweek`'s sales read (spec/02, Selling): those stored, but for a squad last
+ *  saved in an earlier split, each pick's fresh price at the split's start, so Split 1's rises aren't
+ *  halved again (Craig, 8 Dec 2026). `gameweeks` is the season's, in number order. */
+export async function buyPricesIn(ctx: QueryCtx, gameweeks: readonly Doc<"gameweeks">[], gameweek: Doc<"gameweeks">, { buyPrices, savedFor }: SavedWeek) {
+  const splitStart = gameweeks.find((one) => one.split === gameweek.split)!;
+  if (savedFor >= splitStart.number) return buyPrices;
+  const fresh = await pricesAt(ctx, gameweek.season, splitStart.number);
+  return new Map([...buyPrices].map(([key, won]) => [key, fresh.get(key) ?? won]));
 }
 
 /** An entry's pick rows standing for `gameweek`: those of the latest gameweek up to it that has any,

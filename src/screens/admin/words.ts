@@ -49,6 +49,7 @@ export const WORDS = {
     noMatchData: "No Leaguepedia page",
     unplacedGame: "Game not in a series",
     priceMove: "Price move failed",
+    priceKept: "Price kept for played week",
     testManagerRefused: "Test manager save refused",
   } satisfies Record<AlertKind, string>,
   closedAlert: "Closed",

@@ -72,7 +72,8 @@ async function refuseWhileReplaying(ctx: QueryCtx) {
 /** What a move played: each series counted once, by its game 1, and the competition's deadlines it
  *  passed. Prices move at each of those deadlines, in turn, straight after (spec/02, Price moves), then
  *  test managers make the week now open (#400), and each gameweek it played games in has its entries'
- *  points stored again (#622). */
+ *  points stored again (#622), then checked against the backtest's scorer (spec/10, The road to
+ *  launch, step 1; #401). */
 async function played(ctx: MutationCtx, name: string, { from, to }: ClockMove): Promise<Played> {
   if (to === null) return { to, series: 0, deadlines: [] };
   const games = await ctx.db
@@ -85,7 +86,7 @@ async function played(ctx: MutationCtx, name: string, { from, to }: ClockMove): 
     // deadline lets them make it once its transfers open, as between the splits.
     if (gameweeks.length > 0) await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.movePrices, { season, gameweeks, thenTestManagers: true });
     else await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season });
-    for (const gameweek of scored) await ctx.scheduler.runAfter(0, internal.gameweeks.entryGameweeks.storeGameweekPoints, { season, gameweek, cursor: null });
+    for (const gameweek of scored) await ctx.scheduler.runAfter(0, internal.gameweeks.entryGameweeks.storeGameweekPoints, { season, gameweek, cursor: null, thenCheck: true });
   }
   return { to, series: games.filter((game) => game.gameNumber === 1).length, deadlines: passed.flatMap((one) => one.gameweeks).sort((a, b) => a - b) };
 }

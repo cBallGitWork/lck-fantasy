@@ -147,7 +147,7 @@ const opened = (client: ConvexReactClient) => (
   </ConvexProvider>
 );
 
-// spec/15-beta-testing.md:92: the admin section holds the Sim page and the alert list (#575: it crashed on "Too many re-renders").
+// spec/15-beta-testing.md:97: the admin section holds the Sim page and the alert list (#575: it crashed on "Too many re-renders").
 describe("the admin section, opened through useQueries (#575)", () => {
   test("an admin sees Sim, Alerts and Report, reading each query once", () => {
     const { client, counted } = fakeConvex({

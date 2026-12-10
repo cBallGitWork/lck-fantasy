@@ -92,7 +92,7 @@ describe("cheers (spec/14, Cheers and jeers)", () => {
     expect(leagueCheers(cheers, "l1", GAMEWEEK)).toEqual(cheers);
   });
 
-  // spec/14-following.md:58: "each private league's top manager of the gameweek gets one".
+  // spec/14-following.md:64: "each private league's top manager of the gameweek gets one".
   test("two private leagues with one name each show only their own sponsor cheer (AC-118)", () => {
     const pub = (id: string, entryId: string) => ({ id, name: "Pub League", startGameweek: 1, members: [{ entryId, gameweeks: [entryWeek(GAMEWEEK, 58)], madeAt: 0 }] });
     const cheers = sponsorCheers([pub("l1", "minji"), pub("l2", "jun")], GAMEWEEK, lines, () => minji, LINE_SETTINGS, () => 0);

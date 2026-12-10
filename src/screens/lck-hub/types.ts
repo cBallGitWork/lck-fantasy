@@ -90,5 +90,6 @@ export interface LckHubData {
   deadline: { local: string; countdown: string };
   stages: HubStage[];
   teams: TeamRosters[];
-  news: HubNews;
+  /** Null when the source can't be reached: the headlines hide (Craig, 9 Dec 2026). */
+  news: HubNews | null;
 }

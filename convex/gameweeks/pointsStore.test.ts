@@ -170,6 +170,13 @@ describe("Points' week Average and average Captain (spec/12, Points; Craig, 30 N
     expect(await t.action(store.weekPointsOf, { season, gameweek: 1 })).toMatchObject({ captain: 10 });
   });
 
+  test("before anyone has scored, the Average and the average Captain are null, a dash (Craig, 9 Dec 2026)", async () => {
+    const { t, season, entry } = await world();
+    await entry("Ace", BRO_SQUAD);
+    // Gameweek 2 has no games stored yet.
+    expect(await t.action(store.weekPointsOf, { season, gameweek: 2 })).toMatchObject({ average: null, captain: null });
+  });
+
   test("no entry, no breakdown", async () => {
     const { t, season } = await world();
     expect((await t.action(store.weekPointsOf, { season, gameweek: 1 })).mine).toBeNull();

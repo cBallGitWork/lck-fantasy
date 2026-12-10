@@ -15,8 +15,6 @@ export const WORDS = {
   playerStats: "Player stats",
   /** The tabs, for a reader. */
   tabs: HEADS.series,
-  /** Player of the Game's crown, for a reader. */
-  pog: "Player of the Game",
   /** Each K/D/A figure's mark, for a reader. */
   kills: "Kills",
   deaths: "Deaths",

@@ -177,3 +177,9 @@ export const PRICES_RULE = "prices";
 
 /** A manager's profile. */
 export const profileGo = (id: string): Go => ({ to: PATHS.profile, params: { managerId: id } });
+
+/** The search key a profile opens its Points tab on a week under: `/manager/kim-minji?week=3`. */
+export const PROFILE_WEEK_SEARCH = "week";
+
+/** A manager's team for one week, his profile's Points on it, as FPL's Highest opens (Craig, 8 Dec 2026). */
+export const managerWeekGo = (id: string, week: number): Go => ({ ...profileGo(id), search: { [PROFILE_WEEK_SEARCH]: String(week) } });

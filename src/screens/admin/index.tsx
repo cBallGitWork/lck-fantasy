@@ -37,7 +37,7 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
   useEffect(() => {
     if (refused !== undefined) onRefused(refused);
   }, [refused, onRefused]);
-  const press = (which: Press) => (which === "nextDay" ? nextDay : playToEnd)({ competition: REGION.name });
+  const press = (which: Press, at: number) => (which === "nextDay" ? nextDay : playToEnd)({ competition: REGION.name, at });
   return (
     <AdminPage
       sim={sim}

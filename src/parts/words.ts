@@ -85,6 +85,9 @@ export const LOG_IN = "Log in ›";
 /** What the live region says when a save goes through. */
 export const SAVED_NEWS = "Saved";
 
+/** The sheet that asks before a page with changes not saved is left, as FPL (spec/12, Pick Team and Transfers; Settings). */
+export const LEAVE_WORDS = { title: "Leave without saving?", stay: "Stay", leave: "Leave" } as const;
+
 /** Ends a page that shows a sponsor (spec/13). */
 export const SPONSOR_NOTE = "All sponsors are made up.";
 

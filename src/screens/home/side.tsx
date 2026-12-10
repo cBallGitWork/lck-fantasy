@@ -1,5 +1,5 @@
-import { BuffIcon, count, FinalTag, GoLink, LinkGo, MainAction, OutlinedKey, Panel, pct, RankMove, Table, Tag, Time, weekName } from "../../parts";
-import { PATHS, profileGo } from "../../paths";
+import { BuffIcon, count, FinalTag, GoLink, LinkGo, MainAction, NONE, OutlinedKey, Panel, pct, RankMove, Table, Tag, Time, weekName } from "../../parts";
+import { managerWeekGo, PATHS } from "../../paths";
 import { NewsFlag, ROLE_NAME } from "../../rift";
 import type { HomeDeadline, HomeLeague, HomeWeek } from "./types";
 import "./side.css";
@@ -88,8 +88,9 @@ export function DeadlinePanel({ deadline, onPickTeam, onTransfers }: { deadline:
 
 /**
  * The week's panel (What binds 7): titled with its week, Points › in its band; the total with its
- * tags (the buff on, then `Final` or `Not final`); Average; Highest ›; then the last finished week's
- * star and flop, each with points and effective ownership, under a band naming that week.
+ * tags (the buff on, then `Final` or `Not final`); Average, a dash before anyone scores; Highest ›, opening
+ * that manager's team for the week; then the last finished week's star and flop, each with points and
+ * effective ownership, under a band naming that week, none until Week 1 is final (Craig, 8 and 9 Dec 2026).
  */
 export function WeekPanel({ week }: { week: HomeWeek }) {
   const { starFlop } = week;
@@ -103,40 +104,47 @@ export function WeekPanel({ week }: { week: HomeWeek }) {
       <dl className="home__figs">
         <div>
           <dt>{WORDS.average}</dt>
-          <dd className="num">{week.average}</dd>
+          <dd className="num">{week.average ?? NONE}</dd>
         </div>
         <div>
           <dt>{WORDS.highest}</dt>
           <dd>
-            <LinkGo go={profileGo(week.highestBy)}>
+            <LinkGo go={managerWeekGo(week.highestBy, week.week)}>
               <span className="num">{week.highest}</span>
             </LinkGo>
           </dd>
         </div>
       </dl>
-      <Table
-        own="panel__rows home__rows"
-        headRowClass="home__sub"
-        rows={[...starFlop.stars.map((pick) => ({ kind: "star" as const, pick })), ...starFlop.flops.map((pick) => ({ kind: "flop" as const, pick }))]}
-        rowKey={(r) => `${r.kind}-${r.pick.name}`}
-        columns={[
-          // Star and Flop open that week's Perfect game (Craig, 30 Nov 2026).
-          {
-            key: "kind",
-            head: weekName(starFlop.week),
-            headSpan: 2,
-            cell: (r) => (
-              <GoLink go={{ to: PATHS.perfectGameWeek, params: { week: String(starFlop.week) } }} className="hover-line hit-target">
-                <FactLabel kind={r.kind} />
-              </GoLink>
-            ),
-          },
-          { key: "who", cell: (r) => <Who who={r.pick} /> },
-          { key: "points", head: WORDS.pts, headClass: "num", figure: true, cell: (r) => <b>{r.pick.points}</b> },
-          { key: "owned", head: WORDS.owned, headClass: "num", figure: true, className: "home__owned quiet", cell: (r) => pct(r.pick.eoPct) },
-        ]}
-      />
+      {starFlop && <StarFlop starFlop={starFlop} />}
     </Panel>
+  );
+}
+
+/** The last finished week's star and flop, under a band naming that week. */
+function StarFlop({ starFlop }: { starFlop: NonNullable<HomeWeek["starFlop"]> }) {
+  return (
+    <Table
+      own="panel__rows home__rows"
+      headRowClass="home__sub"
+      rows={[...starFlop.stars.map((pick) => ({ kind: "star" as const, pick })), ...starFlop.flops.map((pick) => ({ kind: "flop" as const, pick }))]}
+      rowKey={(r) => `${r.kind}-${r.pick.name}`}
+      columns={[
+        // Star and Flop open that week's Perfect game (Craig, 30 Nov 2026).
+        {
+          key: "kind",
+          head: weekName(starFlop.week),
+          headSpan: 2,
+          cell: (r) => (
+            <GoLink go={{ to: PATHS.perfectGameWeek, params: { week: String(starFlop.week) } }} className="hover-line hit-target">
+              <FactLabel kind={r.kind} />
+            </GoLink>
+          ),
+        },
+        { key: "who", cell: (r) => <Who who={r.pick} /> },
+        { key: "points", head: WORDS.pts, headClass: "num", figure: true, cell: (r) => <b>{r.pick.points}</b> },
+        { key: "owned", head: WORDS.owned, headClass: "num", figure: true, className: "home__owned quiet", cell: (r) => pct(r.pick.eoPct) },
+      ]}
+    />
   );
 }
 

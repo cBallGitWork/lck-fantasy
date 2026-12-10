@@ -54,8 +54,9 @@ describe("a sim day replayed through the live path", () => {
     const rows = simRows(SIM_PLAN, OE_2026_ROWS).filter((row) => row.date!.startsWith("2026-04-01"));
     await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: SIM_PLAN.league });
     const games = oeGames(rows, SIM_PLAN.league);
-    await t.mutation(internal.admin.clock.startSimClock, { at: Math.min(...games.map((g) => g.startedAt)) - 1 });
-    await asAdmin(t).mutation(api.admin.sim.nextDay, { competition: SIM_PLAN.league });
+    const at = Math.min(...games.map((g) => g.startedAt)) - 1;
+    await t.mutation(internal.admin.clock.startSimClock, { at });
+    await asAdmin(t).mutation(api.admin.sim.nextDay, { competition: SIM_PLAN.league, at });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
 
     for (const game of games) {
@@ -81,8 +82,9 @@ describe("a sim day replayed through the live path", () => {
       .map((row) => ({ ...row, league: otherLeague, gameid: elsewhere(row.gameid!), teamid: elsewhere(row.teamid!), playerid: row.playerid ? elsewhere(row.playerid) : "" }));
     await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: SIM_PLAN.league });
     await t.mutation(internal.feeds.load.loadOracleElixir, { rows: lecRows, league: otherLeague });
-    await t.mutation(internal.admin.clock.startSimClock, { at: first!.startedAt - 1 });
-    await asAdmin(t).mutation(api.admin.sim.nextDay, { competition: SIM_PLAN.league });
+    const at = first!.startedAt - 1;
+    await t.mutation(internal.admin.clock.startSimClock, { at });
+    await asAdmin(t).mutation(api.admin.sim.nextDay, { competition: SIM_PLAN.league, at });
     const watched = await t.run(async (ctx) => (await ctx.db.query("liveFrames").collect()).map((row) => row.esportsGameId));
     expect(watched.sort()).toEqual(oeGames(rows, SIM_PLAN.league).map((game) => game.gameId).sort());
   });

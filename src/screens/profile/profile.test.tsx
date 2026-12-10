@@ -235,6 +235,16 @@ test("AC-836: an address naming no manager says so, never another manager's prof
   }
 });
 
+test("Highest's link opens the manager's team on its week; a week she hasn't opens her current (Craig, 8 Dec 2026)", async () => {
+  const weekOf = async (query: string) => plain(await htmlAt(`/manager/${PROFILE.manager.id}${query}`));
+  // As the router writes it, `?week=%221%22`, and as typed, `?week=1`.
+  for (const query of ["?week=%221%22", "?week=1"]) {
+    expect(await weekOf(query)).toContain("Week 1");
+    expect(await weekOf(query)).not.toContain("Week 3");
+  }
+  expect(await weekOf("?week=9")).toContain("Week 3");
+});
+
 test("a manager a league row links to opens a profile, not No such manager", async () => {
   expect(plain(await htmlAt("/manager/tom-reid"))).not.toContain(WORDS.noSuchManager);
   expect(plain(await htmlAt(`/manager/${PROFILE.manager.id}`))).toContain(PROFILE.manager.name);

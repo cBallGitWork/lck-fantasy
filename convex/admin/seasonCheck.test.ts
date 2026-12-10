@@ -101,6 +101,17 @@ describe("the backtest scorer re-derives the game's points", () => {
     expect(score.total).toBe(6 + 1 + 1 + 1 - 6);
     expect(weekMismatches("Hand", 3, score, rederiveWeek(week, games, RULES))).toEqual([]);
   });
+
+  // spec/05-scoring.md, The Captain: taken once, on the Captain's points for the week (Craig, 8 Dec 2026).
+  test("the Captain's ×1.5 is taken once on his week: 5 and 5 in two series make 10, so 15, not 7 + 7", () => {
+    // A mid's 9 kills score 3 and 6 score 2: each series' best 2 make 5.
+    const games = new Map([[pickKey(chovy), [series("mid", 9, 6), series("mid", 9, 6)]]]);
+    const week: ManagerWeek = { manager: "Hand", gameweek: 3, squad: validSquad(), armband: { captain: chovy.id }, buff: null, hits: 0 };
+    const score = scoreWeek(week, games, RULES);
+    expect(score.total).toBe(15);
+    expect(score.captainShare).toBe(5);
+    expect(weekMismatches("Hand", 3, score, rederiveWeek(week, games, RULES))).toEqual([]);
+  });
 });
 
 describe("a seeded mismatch is caught", () => {

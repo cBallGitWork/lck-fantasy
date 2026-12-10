@@ -60,6 +60,8 @@ Craig, 18 Nov 2026.
 
 - By default a gameweek is one LCK week.
 - Its deadline is 15 minutes before its first series.
+- Dates go by the competition's own clock, not UTC: a game at 00:30 KST on 1 January belongs to
+  the new year's season (Craig, 9 Dec 2026).
 - A gameweek is live from its deadline and final once its last series is final; then its auto-subs
   settle and its ranks lock (Craig, 9 Dec 2026).
 - A series counts in the gameweek it is played, as FPL counts a moved fixture (Craig, 8 Dec

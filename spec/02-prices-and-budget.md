@@ -19,6 +19,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 
 - A formula proposes each player's and coach's first price from last season's data, then an admin
   adjusts them by hand before the competition opens.
+- The season file is the truth for prices: reloaded before the season opens, a price row it no
+  longer has is removed. A row for a week already played is kept, with an admin alert (Craig, 9 Dec 2026).
 - A rookie with no data is priced by hand.
 - A player signed mid-split is off sale until an admin prices him, then on sale from the next
   transfer window (Craig, 8 Dec 2026).

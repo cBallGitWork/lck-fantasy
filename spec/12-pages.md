@@ -87,7 +87,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     show W, L, sets won and lost, +/−, Win % and the last 5.
   - Teams shows each team's LCK roster beside its academy (LCK CL) roster.
   - Sheep Esports' latest LCK headlines sit beside the tabs, each with a thumbnail, linking out.
-    They come from Sheep's LCK tag page (Craig, 15 Nov 2026).
+    They come from Sheep's LCK tag page (Craig, 15 Nov 2026). When it can't be reached, the
+    headlines hide (Craig, 9 Dec 2026).
   - The picture is `docs/design/approved/lck-hub/`.
   - Fixtures' ‹ stops at the current week; past weeks are on Results (Craig, 17 Nov 2026).
   - A stage not yet started says when it starts, from the competition's data. Example: "Starts
@@ -243,7 +244,8 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
   transfers, then (Craig, 27 Nov 2026, after FPL's Status and UCL Fantasy's Overview):
   - a warning for each starter who may not play, opening Pick Team. Starters only, never the bench.
     Example: `Siwoo · Not starting Wed`.
-  - the next three deadlines. Example: `Week 5 · Wed 14 Apr 7:45am`.
+  - the next three deadlines. Example: `Week 5 · Wed 14 Apr 7:45am`. Near a split's end they roll
+    on into the next split's first deadline once its date is known (Craig, 9 Dec 2026).
   - the buff played for the coming week, when there is one. Example: `Buff · Bench Boost`.
 - **A played buff** shows on Home and is played only on Pick Team (Craig, 27 Nov 2026). In the week
   it is on, its name is a tag by the week's total. Before the deadline the lineup shows what it

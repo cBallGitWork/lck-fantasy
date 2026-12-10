@@ -10,12 +10,6 @@ What Craig hasn't settled yet. Nothing here is the product until a `/grill` move
   team's memes, fanbase, mascots and lore, and the second draws from that alone (Craig, 17 Nov
   2026).
 
-## From the regression pack, round 3 (10 Dec 2026)
-
-- **Flol's fix and price moves** (TR-433). Do Flol's sales and buys count as transfers for price
-  moves and the tie-break? Recommended: no. Asked with the armband on 10 Dec 2026; the armband was
-  answered.
-
 ## The coach's level (9 Dec 2026)
 
 - In the 2026 backtest the coach scores 4.4 a series against support's 3.7, above the lowest role,

@@ -4,7 +4,7 @@ import type { ListedAlert } from "../../../convex/admin/alerts";
 import type { RoleSpread } from "../../../convex/admin/priceSpread";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { Played, SimState } from "../../../convex/admin/sim";
-import { DOT, Empty, ErrorState, formatWon, Loading, momentIn, NONE, PageFrame, PageHead, Table, TabPanel, Tabs } from "../../parts";
+import { DOT, Empty, ErrorState, formatWon, Loading, momentIn, NONE, PageFrame, PageHead, Select, Table, TabPanel, Tabs } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { TABS, WORDS, type AdminTab } from "./words";
 import "./admin.css";
@@ -143,14 +143,22 @@ const priced = (p: { name: string; won: number }) => WORDS.priced(p.name, format
 const ends = (side: RoleSpread["start"]) => (side === null ? NONE : `${priced(side.dearest)}, ${priced(side.cheapest)}`);
 const movers = (list: { name: string; won: number }[]) => (list.length === 0 ? WORDS.none : list.map(priced).join(DOT));
 
-/** The end-of-season report (#401): open alerts by kind, the mismatches, and the prices. */
-function Report({ report }: { report: Read<SeasonReport> }) {
+/** The end-of-season report (#401): its season, picked from those stored (spec/15); open alerts by kind, the mismatches, and the prices. */
+function Report({ report, onSeason }: { report: Read<SeasonReport>; onSeason?: (year: number) => void }) {
   if (report === undefined) return <Loading rows={3} />;
   if (report instanceof Error) return <Failed error={report} />;
   const { openAlerts, mismatches, prices } = report;
   return (
     <section className="admin__report">
       <h2>{report.season ?? WORDS.noSeason}</h2>
+      {report.year !== null && (
+        <Select
+          label={WORDS.seasonPicker}
+          value={String(report.year)}
+          options={report.seasons.map((s) => ({ value: String(s.year), label: WORDS.seasonOption(s.year, s.sim) }))}
+          onChange={(year) => onSeason?.(Number(year))}
+        />
+      )}
       <p>
         {WORDS.openAlerts}: {ALERT_KINDS.map((kind) => `${WORDS.kind[kind]} ${openAlerts[kind]}`).join(DOT)}
       </p>
@@ -200,10 +208,13 @@ export function AdminPage({
   onClose,
   zone,
   tab: firstTab = TABS[0],
+  onSeason,
 }: {
   sim: Read<SimState>;
   alerts: Read<Alert[]>;
   report: Read<SeasonReport>;
+  /** The Report's season picked, by year. */
+  onSeason?: (year: number) => void;
   onPress: OnPress;
   onClose: (alert: string) => Promise<unknown>;
   /** The admin's own time zone, which every moment is shown in. */
@@ -218,7 +229,7 @@ export function AdminPage({
       <TabPanel id={id} className="admin__panel">
         {tab === "Sim" && <Sim state={sim} onPress={onPress} zone={zone} />}
         {tab === "Alerts" && <Alerts alerts={alerts} onClose={onClose} zone={zone} />}
-        {tab === "Report" && <Report report={report} />}
+        {tab === "Report" && <Report report={report} onSeason={onSeason} />}
       </TabPanel>
     </AdminFrame>
   );

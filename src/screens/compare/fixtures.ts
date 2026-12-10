@@ -10,6 +10,7 @@ import { gamesOf } from "../../fixtures/standings";
 import { FAKER_SEASON, KKOMA_SEASON, T1_NEXT3, type T1MemberSeason } from "../../fixtures/t1Season";
 import { formOf, pickedAt, playerId, statsOf, STATS_PLAYERS, type TeamCode } from "../../fixtures/week3";
 import type { PersonRole } from "../../rift";
+import { canFace } from "./rules";
 
 
 /** A series already played: its week and day, the opponent, his points. */
@@ -148,7 +149,7 @@ export const COMPARE_PLAYERS: Record<string, ComparePlayer> = Object.fromEntries
 
 /** The made-up second player against `first`: the next one Compare has lines for, a coach only against a coach. */
 export const fixtureSecond = (first: ComparePlayer): ComparePlayer | null =>
-  Object.values(COMPARE_PLAYERS).find((p) => p.id !== first.id && (p.role === "coach") === (first.role === "coach")) ?? null;
+  Object.values(COMPARE_PLAYERS).find((p) => canFace(first, p)) ?? null;
 
 /** A row of the second player's search: name, team, price in m, season points. */
 export interface SearchRow {

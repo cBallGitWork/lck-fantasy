@@ -85,6 +85,8 @@ export function seriesPoints(games: readonly number[], coachResult = 0): number 
 export const MANAGER = {
   team: "Baron Steal FC",
   hangul: "바론 스틸 FC",
+  /** The team whose colours his hangul banner wears (spec/13). */
+  favouriteTeam: "T1",
   name: "Sam Lee",
   country: "United Kingdom",
 } as const;

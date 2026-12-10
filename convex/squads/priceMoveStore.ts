@@ -16,6 +16,7 @@ import { academyOf, pickOfPrice, pricedPickOf, priceRowsOf, pricesFor } from "..
 import { teamCodesOf } from "../world/teams";
 import { nextPrices, type PriceSettings, type PriceWeek } from "./prices";
 import { pickKey } from "./squad";
+import { keepSplitTeams } from "./splitBreakStore";
 import { latestPicks } from "./storedWeek";
 
 /**
@@ -23,7 +24,8 @@ import { latestPicks } from "./storedWeek";
  * before is stored: every priced pick moved a step at most and stored from the next gameweek. A
  * split's first deadline doesn't move prices, nor does its last, as the next split starts on fresh
  * ones; both return `moved: null`. Transfers are the changes from each squad saved at the last
- * deadline; a new squad counts only as owners. Each run is stored in `priceMoves`, so it runs once a
+ * deadline; a new squad counts only as owners. At a later split's first deadline, each team no one
+ * saved for the split is kept and fixed by Flol (splitBreakStore.ts). Each run is stored in `priceMoves`, so it runs once a
  * gameweek: a second is a broken call, said so.
  * With `thenTestManagers`, the season's test managers make their week after the last
  * (convex/admin/testManagerDeadline.ts).
@@ -112,6 +114,7 @@ async function moveAt(ctx: MutationCtx, seasonId: Id<"seasons">, gameweek: numbe
   if (!deadlinePassed(current.deadline, at)) throw new Error(`Gameweek ${gameweek}'s deadline hasn't passed: its squads can still change.`);
   if ((await moveRun(ctx, seasonId, gameweek)) !== null) throw new Error(`Gameweek ${gameweek}'s price move is already stored.`);
   const moved = await movedAt(ctx, current);
+  await keepSplitTeams(ctx, current);
   await ctx.db.insert("priceMoves", { season: seasonId, gameweek, at, moved });
   return { moved };
 }

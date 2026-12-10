@@ -11,7 +11,7 @@ export interface PlayerGameStats {
   deaths: number;
   assists: number;
   /** Gold against the lane opponent at 15:00; null when the source has none. A blank reading
-   *  scores 0 and does not hold the series back from final. */
+   *  in a game past the mark scores 0 and does not hold the series back from final. */
   goldLeadAt: number | null;
   /** Whether his team won the game, and its length: a game over before the gold mark gives its
    *  winners the gold line (spec/05, Craig, 8 Dec 2026). */

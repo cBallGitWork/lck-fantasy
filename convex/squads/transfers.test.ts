@@ -75,7 +75,7 @@ describe("undoing a transfer", () => {
     const sold: Confirm = { transfers: [confirmed(chovy, faker)] };
     const boughtBack: Confirm = { transfers: [confirmed(faker, chovy)] };
     expect(settleTransfers(1, transfersOf([sold, boughtBack]), counted, SETTINGS)).toEqual({ hit: 6, nextFree: 1 });
-    // Another pick bought into the sold one's place counts as well: two transfers.
+    // Bought back for another pick than the one he went for: two transfers still, both free with 2.
     expect(settleTransfers(2, transfersOf([sold, { transfers: [confirmed(showmaker, chovy)] }]), counted, SETTINGS)).toEqual({ hit: 0, nextFree: 1 });
   });
 

@@ -2,11 +2,11 @@
 import { describe, expect, test } from "vitest";
 import { isRedirect } from "@tanstack/react-router";
 import { expectInOrder, html, htmlAt, noop, plain, text } from "../../testing/render";
-import { BARE_COMPARE, compareGo, PATHS, pathTo } from "../../paths";
+import { BARE_COMPARE, COMPARE_WITH_SEARCH, compareGo, PATHS, pathTo } from "../../paths";
 import { sum } from "../../parts";
 import { better, searchGroups } from "./rules";
 import { CHOVY, COMPARE_PLAYERS, FAKER, KKOMA, RYU, SEARCH_ROWS } from "./fixtures";
-import { ComparePage, toStatsWithNoPlayer } from ".";
+import { ComparePage, secondPlayer, toStatsWithNoPlayer } from ".";
 
 /** The text of each bold (better) cell, in order. */
 const bold = (out: string) => [...out.matchAll(/compare__better">([^<]*)/g)].map((m) => m[1]);
@@ -136,6 +136,21 @@ describe("the route", () => {
     expectInOrder(plain(await htmlAt(pathTo(compareGo(CHOVY.id)))), ["Chovy", "v", "Faker"]);
     expect(await htmlAt(pathTo({ to: PATHS.playerCard, params: { playerId: FAKER.id } }))).toContain(`href="${pathTo(compareGo(FAKER.id))}"`);
     expect(await htmlAt(pathTo({ to: PATHS.coachCard, params: { coachId: KKOMA.id } }))).toContain(`href="${pathTo(compareGo(KKOMA.id))}"`);
+  });
+});
+
+describe("the pair in the address (spec/12, The pages; UI-240)", () => {
+  const at = (first: string, second: string) => `${pathTo(compareGo(first))}?${COMPARE_WITH_SEARCH}=${second}`;
+
+  test("the second player picked opens again on a reload or a pasted link", async () => {
+    expectInOrder(plain(await htmlAt(at(CHOVY.id, FAKER.id))), ["Chovy", "v", "Faker"]);
+    expectInOrder(plain(await htmlAt(at(KKOMA.id, RYU.id))), ["kkOma", "v", "Ryu"]);
+  });
+
+  test("a second Compare can't set against him opens the made-up one, unlogged", () => {
+    expect(secondPlayer(FAKER, CHOVY.id)).toBe(CHOVY);
+    for (const id of [FAKER.id, KKOMA.id, "nobody", undefined]) expect(secondPlayer(FAKER, id), String(id)).toBe(CHOVY);
+    expect(secondPlayer(KKOMA, FAKER.id)).toBe(RYU);
   });
 });
 

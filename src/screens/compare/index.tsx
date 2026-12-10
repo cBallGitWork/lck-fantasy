@@ -1,8 +1,8 @@
-import { Navigate, redirect, useNavigate, useParams } from "@tanstack/react-router";
+import { Navigate, redirect, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { PageFrame, useDevState } from "../../parts";
-import { PATHS } from "../../paths";
+import { COMPARE_WITH_SEARCH, PATHS } from "../../paths";
 import { CompareSheet, HeadToHead } from "./HeadToHead";
 import { COMPARE_PLAYERS, FAKER, fixtureSecond, SEARCH_ROWS, type ComparePlayer, type SearchRow } from "./fixtures";
 import { PickSecond } from "./PickSecond";
@@ -18,6 +18,7 @@ export function ComparePage({
   players = COMPARE_PLAYERS,
   rows = SEARCH_ROWS,
   onClose,
+  onPick,
 }: {
   left?: ComparePlayer;
   /** The second player; null opens on the search. */
@@ -26,9 +27,16 @@ export function ComparePage({
   players?: Record<string, ComparePlayer>;
   rows?: readonly SearchRow[];
   onClose?: () => void;
+  /** A second player was picked: the route keeps him in the address. */
+  onPick?: (second: ComparePlayer) => void;
 }) {
   const navigate = useNavigate();
   const [second, setSecond] = useState(right);
+  const pick = (name: string) => {
+    const picked = players[name];
+    setSecond(picked ?? null);
+    if (picked) onPick?.(picked);
+  };
   const backToCard = () =>
     left.role === "coach"
       ? void navigate({ to: PATHS.coachCard, params: { coachId: left.id } })
@@ -39,7 +47,7 @@ export function ComparePage({
         {second ? (
           <HeadToHead left={left} right={second} />
         ) : (
-          <PickSecond first={left} rows={rows} canPick={(name) => name in players} onPick={(name) => setSecond(players[name] ?? null)} />
+          <PickSecond first={left} rows={rows} canPick={(name) => name in players} onPick={pick} />
         )}
       </CompareSheet>
     </PageFrame>
@@ -54,11 +62,32 @@ export function toStatsWithNoPlayer(playerId: string | undefined): void {
   if (!firstPlayer(playerId)) throw redirect({ to: PATHS.stats });
 }
 
-/** The route `/compare/$playerId`: him v the fixture's second player (`/compare/kkoma` is kkOma v Ryu). `?state=pick` opens the search, in dev. */
+/**
+ * The second player an address names (`?v=chovy`), so a reload, Back or a pasted link opens the same pair (spec/12, The pages);
+ * else, or for one Compare can't set against `left` (himself, a coach against a player, one with no lines), the fixture's.
+ * A stale or hand-typed address is the manager's, not an error, so it is unlogged.
+ */
+export function secondPlayer(left: ComparePlayer, id: unknown): ComparePlayer | null {
+  const named = Object.values(COMPARE_PLAYERS).find((p) => p.id === id && p.id !== left.id && (p.role === "coach") === (left.role === "coach"));
+  return named ?? fixtureSecond(left);
+}
+
+/** The route `/compare/$playerId`: him v the address's second player, else the fixture's (`/compare/kkoma` is kkOma v Ryu). `?state=pick` opens the search, in dev. */
 export function CompareScreen() {
   const { playerId } = useParams({ strict: false });
+  const search: Record<string, unknown> = useSearch({ strict: false });
+  const navigate = useNavigate();
   const dev = useDevState({ pick: { right: null } });
   const left = firstPlayer(playerId);
   if (!left) return <Navigate to={PATHS.stats} replace />;
-  return <ComparePage left={left} {...dev} />;
+  const right = secondPlayer(left, search[COMPARE_WITH_SEARCH]);
+  return (
+    <ComparePage
+      key={`${left.id} ${right?.id}`}
+      left={left}
+      right={right}
+      onPick={(p) => void navigate({ to: PATHS.compare, params: { playerId: left.id }, search: { [COMPARE_WITH_SEARCH]: p.id }, replace: true })}
+      {...dev}
+    />
+  );
 }

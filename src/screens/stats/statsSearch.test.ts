@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
+import { PATHS } from "../../paths";
+import { htmlAt } from "../../testing/render";
 import { SPANS } from "./fixtures";
 import { nextView, START_VIEW, statsFromSearch, statsSearch, type StatsView } from "./stats";
 
@@ -10,6 +12,13 @@ describe("the view in the address (spec/12, The pages; UI-218)", () => {
     const view = nextView(START_VIEW, { role: "mid", team: "T1", figures: "Per game" });
     expect(statsSearch(view)).toEqual({ role: "mid", team: "T1", figures: "Per game" });
     expect(statsFromSearch(statsSearch(view), spanValues)).toEqual(view);
+  });
+
+  test("a pasted link opens Stats on its view", async () => {
+    const out = await htmlAt(`${PATHS.stats}?${new URLSearchParams({ role: "mid", team: "T1" })}`);
+    const names = [...out.matchAll(/class="stats__name hover-line hit-target"[^>]*>([^<]+)</g)].map((m) => m[1]);
+    // T1's mids: Faker, then Guwon from the academy.
+    expect(names).toEqual(["Faker", "Guwon"]);
   });
 
   test("every part round-trips, numbers read back as the router parses them", () => {

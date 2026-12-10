@@ -21,6 +21,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   Transfers](#pick-team-and-transfers).
 - **Points**: the current or last gameweek. Each player opens their series, with each game's
   points. Ranks show how far they moved, overall and in each league.
+  - During the week, a line under the total counts your starters played, live now and to play,
+    as LiveFPL shows it (Craig, 9 Dec 2026). Example: `4 played · 1 live · 1 to play`.
   - Rift view and Card view, Rift on the first visit, then remembered, as Pick Team.
   - Your own week (Craig, 14 Nov 2026; Stars and Killers, 27 Nov 2026): three Stars, your Flop and
     three Killers, each with points and effective ownership ([Home](#home) has its sum). Home
@@ -101,6 +103,12 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - Every LCK team has an academy roster in the LCK CL, so Teams has no empty academy column
     (Craig, 17 Nov 2026).
 - **Series page**: one series, its games and each player's lines in each game.
+  - Each player shows his effective ownership for the week, as does his card (Craig, 9 Dec 2026).
+  - Who to root for, before and during the series: beside each player, your stake in him minus
+    his effective ownership, your stake counted as effective ownership counts it (1 starting, 1.5
+    Captain, 2 under Double Captain, 0 if you don't have him). A signed figure, green for and red
+    against, explained once by a hover (Craig, 9 Dec 2026). Example: you start Chovy at 40%
+    effective ownership, so `+0.6`; you don't have Faker at 40%, so `−0.4`.
   - A page with its own link, opened from every series row anywhere (Craig, 16 Nov 2026).
   - Two tabs, as FPL's Match details and Player stats: Events, which opens first, and Player stats
     (Craig, 27 Nov 2026). On both, the two teams face each other across the centre, as the

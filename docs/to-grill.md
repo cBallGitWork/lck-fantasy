@@ -34,8 +34,7 @@ Asked on 8 Dec 2026 and not yet answered (the gold lead question was answered in
 Craig had livefpl.net gone through for what it tells an FPL manager that FPL doesn't, then six
 reviewers ranked it. The top four are grilled (27 Nov 2026: spec/08, spec/12).
 
-Not sent, for a later word: played, live and to play (3 of 6); who to root for, as points (3);
-effective ownership on every player (2).
+The last three were grilled on 9 Dec 2026 (spec/12: Points and the Series page).
 
 ## Open from the foundations work (11 Nov 2026)
 

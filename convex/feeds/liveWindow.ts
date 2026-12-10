@@ -220,9 +220,15 @@ export function biggestMultikill(killTimes: readonly (number | null)[]): number 
   return biggest >= 2 ? biggest : 0;
 }
 
+/** The game's length so far: its first frame with gold to its last. */
+function liveLengthSeconds(reading: LiveReading): number {
+  return reading.startedAt === null ? 0 : Math.round((reading.lastFrameAt - reading.startedAt) / MS_PER_SECOND);
+}
+
 /** A player's live stats in the scoring's shape. Gold lead at 15 is against the other team's
  *  player in the same role; with none, it is 0 and the reading carries an alert. Solo kills and
- *  steals are 0 until the series is final (spec/11). */
+ *  steals are 0 until the series is final (spec/11). The feed names no winner, so `won` is false
+ *  and a game over before the gold mark gives its winners the gold line only at final. */
 export function livePlayerStats(reading: LiveReading, participantId: number): PlayerGameStats {
   const player = reading.players.find((p) => p.participantId === participantId);
   if (player === undefined) throw new Error(`No participant ${participantId} in live game ${reading.gameId}.`);
@@ -231,6 +237,7 @@ export function livePlayerStats(reading: LiveReading, participantId: number): Pl
   const goldLeadAt = player.goldAt === null || theirs === null ? null : player.goldAt - theirs;
   return {
     role: player.role, kills: player.kills, deaths: player.deaths, assists: player.assists, goldLeadAt,
+    won: false, lengthSeconds: liveLengthSeconds(reading),
     soloKills: 0, firstBlood: player.firstBlood, biggestMultikill: biggestMultikill(player.killTimes), steals: 0,
   };
 }
@@ -241,6 +248,5 @@ export function liveTeamStats(reading: LiveReading, teamId: string): TeamGameSta
   const ours = reading.teams.find((t) => t.teamId === teamId);
   const theirs = reading.teams.find((t) => t.teamId !== teamId);
   if (ours === undefined || theirs === undefined) throw new Error(`Team ${teamId} isn't in live game ${reading.gameId}.`);
-  const lengthSeconds = reading.startedAt === null ? 0 : Math.round((reading.lastFrameAt - reading.startedAt) / MS_PER_SECOND);
-  return coachGameStats({ ...ours, won: false }, theirs, lengthSeconds);
+  return coachGameStats({ ...ours, won: false }, theirs, liveLengthSeconds(reading));
 }

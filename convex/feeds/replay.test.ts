@@ -35,7 +35,7 @@ function replayed(game: OeGame): LiveReading[] {
  *  (Craig, 19 Nov 2026). */
 const settled = (game: OeGame, participantId: number) => {
   const player = game.players.find((p) => p.participantId === participantId)!;
-  return playerGameStats(player, new Map([[participantId, { soloKills: 0, steals: 0 }]]));
+  return playerGameStats(game, player, new Map([[participantId, { soloKills: 0, steals: 0 }]]));
 };
 
 describe("a sim day replayed through the live path", () => {
@@ -61,7 +61,7 @@ describe("a sim day replayed through the live path", () => {
     for (const game of games) {
       const live = (await t.query(api.stats.live.liveGame, { esportsGameId: game.gameId }))!;
       expect(live.state, game.gameId).toBe("finished");
-      for (const p of game.players) expect(live.players.find((lp) => lp.esportsPlayerId === p.playerId)!.stats).toEqual(settled(game, p.participantId));
+      for (const p of game.players) expect(live.players.find((lp) => lp.esportsPlayerId === p.playerId)!.stats).toEqual({ ...settled(game, p.participantId), won: false });
       for (const team of game.teams) expect(live.teams.find((lt) => lt.teamId === team.teamId)!.stats).toEqual({ ...teamGameStats(game, team.teamId), won: false });
     }
     expect(await t.run((ctx) => ctx.db.query("alerts").collect())).toEqual([]);
@@ -93,8 +93,8 @@ describe("replayWindow", () => {
     for (const game of OE_2026_GAMES) {
       const final = replayed(game).at(-1)!;
       expect(final.finished, game.gameId).toBe(true);
-      for (const p of game.players) expect(livePlayerStats(final, p.participantId), `${game.gameId} ${p.playerName}`).toEqual(settled(game, p.participantId));
-      // The feed names no winner: the coach's win waits for the final stats (spec/11, Live).
+      // The feed names no winner: a player's and the coach's win wait for the final stats (spec/11, Live).
+      for (const p of game.players) expect(livePlayerStats(final, p.participantId), `${game.gameId} ${p.playerName}`).toEqual({ ...settled(game, p.participantId), won: false });
       for (const t of game.teams) expect(liveTeamStats(final, t.teamId), `${game.gameId} ${t.teamName}`).toEqual({ ...teamGameStats(game, t.teamId), won: false });
     }
   });

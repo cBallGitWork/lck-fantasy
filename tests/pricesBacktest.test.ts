@@ -11,7 +11,7 @@ import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../conve
 import { PRICE_SETTINGS } from "../convex/squads/squads.fixture";
 import { firstPrices, nextPrices, type FirstPriceInput } from "../convex/squads/prices";
 import { PLAYER_ROLES, type Role } from "../convex/squads/squad";
-import { teamGameStats } from "../convex/stats/gameStats";
+import { playerGameStats, teamGameStats } from "../convex/stats/gameStats";
 import { groupSeries } from "../convex/world/series";
 import { WON_PER_M } from "../shared/money";
 import { sum } from "../shared/sum";
@@ -39,8 +39,7 @@ function season2026() {
       for (const p of game.players) {
         const key = `player:${p.playerId}`;
         picks.set(key, { key, name: p.playerName, role: p.role, teamId: p.teamId });
-        const stats = { role: p.role, kills: p.kills, deaths: p.deaths, assists: p.assists, goldLeadAt: p.goldLeadAt, soloKills: 0, firstBlood: p.firstBlood, biggestMultikill: p.biggestMultikill, steals: 0 };
-        add(key, total(scorePlayerGame(stats, SPEC_PLAYER_TABLE)));
+        add(key, total(scorePlayerGame(playerGameStats(game, p, new Map([[p.participantId, { soloKills: 0, steals: 0 }]])), SPEC_PLAYER_TABLE)));
       }
       for (const team of game.teams) {
         const key = `coach:${team.teamId}`;

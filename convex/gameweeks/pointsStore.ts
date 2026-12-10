@@ -59,7 +59,7 @@ async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">, codes
 }
 
 /** An entry's week as it stood at the deadline: its squad and Captains (convex/squads/storedWeek.ts),
- *  its buff (under the gameweek's settings) and its hits, from its season and gameweeks already read. Null before its first
+ *  its buff (under the gameweek's settings) and its hits, from its season, gameweeks and competition's zone already read. Null before its first
  *  gameweek: no squad yet. */
 async function entryWeek(
   ctx: QueryCtx,
@@ -68,12 +68,13 @@ async function entryWeek(
   entry: Doc<"entries">,
   gameweek: number,
   buffs: Doc<"seasons">["settings"]["buffs"],
+  zone: string,
 ): Promise<ManagerWeek | null> {
   const stored = await storedWeek(ctx, entry._id, gameweek);
   if (stored === null) return null;
   const held = await playedBuff(ctx, entry._id, gameweek, buffs);
   const buff: PlayedBuff | null = held === null ? null : { effect: held.effect, multiplier: held.multiplier };
-  const { hits } = await transfersAt(ctx, season, gameweeks, entry, gameweek);
+  const { hits } = await transfersAt(ctx, season, gameweeks, entry, gameweek, zone);
   return { manager: entry.teamName, gameweek, squad: stored.squad, armband: stored.armband, buff, hits };
 }
 
@@ -100,7 +101,7 @@ export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gam
   const weeks = new Map<Id<"entries">, { entry: Doc<"entries">; week: ManagerWeek }>();
   for (const entry of entries.page) {
     if (entry.firstGameweek > gameweek) continue;
-    const week = await entryWeek(ctx, season, gameweeks, entry, gameweek, settings.buffs);
+    const week = await entryWeek(ctx, season, gameweeks, entry, gameweek, settings.buffs, competition.timeZone);
     if (week !== null) weeks.set(entry._id, { entry, week });
   }
   return { rules, series, games, weeks, entries: entries.page, state: row.state, continueCursor: entries.continueCursor, isDone: entries.isDone };

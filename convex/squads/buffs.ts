@@ -60,11 +60,6 @@ export interface BuffLineup {
   multipliers: Multipliers;
 }
 
-/** The multiplier each Captain takes: Double Captain's under it, else the Captain's. */
-export function captainTakes(buff: PlayedBuff | null, captainMultiplier: number): number {
-  return buff?.effect === "doubleCaptain" ? buffMultiplier(buff) : captainMultiplier;
-}
-
 /** Who scores and who is multiplied. Bench Boost: the bench scores too, so nobody is subbed, as in
  *  FPL. Double Captain: both Captains take its multiplier in place of the Captain's. Coach Diff: the
  *  coach takes its multiplier. A Captain who played no game takes nothing (spec/04, spec/06). */
@@ -94,6 +89,12 @@ export function buffLineup(
     return { lineup: [...squad.starters, ...bench], subs: [], multipliers };
   }
   return { ...autoSubs(squad, played), multipliers };
+}
+
+/** What each Captain is multiplied by this week: Double Captain's multiplier when it is played, the
+ *  Captain's otherwise (spec/04, spec/06). */
+export function captainTakes(buff: PlayedBuff | null, captainMultiplier: number): number {
+  return buff?.effect === "doubleCaptain" ? buffMultiplier(buff) : captainMultiplier;
 }
 
 function buffMultiplier(buff: PlayedBuff): number {

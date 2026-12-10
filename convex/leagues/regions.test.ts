@@ -65,11 +65,13 @@ describe("one account, two regions (spec/16)", () => {
     expect(await shape(craigLec)).toEqual([["overall", lec, 1], ["country", lec, 1], ["team", lec, 1]]);
   });
 
-  test("a private league belongs to its region: its code joins no other region's team", async () => {
+  test("a private league belongs to its region: its code joins no other region's team, and says whose it is (spec/08-leagues.md:88)", async () => {
     const { t, lck, craigLck, craigLec } = await twoRegions();
     const { league, code } = await make(t, craigLck);
     expect((await t.run((ctx) => ctx.db.get(league)))?.season).toBe(lck);
-    expect(await refusal((await as(t, craigLec)).mutation(store.joinPrivateLeague, { entry: craigLec, code }))).toEqual({ rule: "otherSeason" });
+    expect(await (await as(t, craigLec)).mutation(store.joinPrivateLeague, { entry: craigLec, code })).toEqual({
+      wrong: { rule: "otherRegion", competition: "LCK" },
+    });
     expect(await kinds(t, craigLec)).toEqual(["overall", "country", "team"]);
   });
 

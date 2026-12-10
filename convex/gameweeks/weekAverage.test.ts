@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { flooredAverage, weekAverages, type AveragedWeek } from "./weekAverage";
 
 const CAPTAIN_MULTIPLIER = 1.5; // spec/04's, a fixture value: the live one is data
-const DOUBLE_CAPTAIN = 2; // Double Captain's, a fixture value: the live one is data
+const DOUBLE_CAPTAIN_MULTIPLIER = 2; // spec/06's, a fixture value: the live one is data
 const GAMEWEEK = 3;
 const PLAYED = true;
 
@@ -41,8 +41,11 @@ describe("The average Captain (spec/12, Points; Craig, 30 Nov 2026)", () => {
     expect(weekAverages([week(0, 10), week(0, 30, GAMEWEEK + 1)], GAMEWEEK, PLAYED).captain).toBe(15);
   });
 
-  test("Faker's 10 as the first Captain under Double Captain puts 20 in (Craig, 8 Dec 2026)", () => {
-    expect(weekAverages([week(0, 10, 1, DOUBLE_CAPTAIN)], GAMEWEEK, PLAYED).captain).toBe(20);
-    expect(weekAverages([week(0, 10, 1, DOUBLE_CAPTAIN), week(0, 10)], GAMEWEEK, PLAYED).captain).toBe(17);
+  test("a Double Captain week puts the first Captain in at ×2: Faker's 10 is 20, not 15 (Craig, 8 Dec 2026)", () => {
+    expect(weekAverages([week(0, 10, 1, DOUBLE_CAPTAIN_MULTIPLIER)], GAMEWEEK, PLAYED).captain).toBe(20);
+  });
+
+  test("each Captain at his own manager's multiplier: 20 under Double Captain and 15 in a normal week average 17", () => {
+    expect(weekAverages([week(0, 10, 1, DOUBLE_CAPTAIN_MULTIPLIER), week(0, 10)], GAMEWEEK, PLAYED).captain).toBe(17);
   });
 });

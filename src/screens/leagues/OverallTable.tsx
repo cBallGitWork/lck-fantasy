@@ -24,7 +24,7 @@ export function OverallTable({
     <>
       <LeaguePanel
         title={league.name}
-        sub={table.tab === competition.seasonTab ? league.season : seasonSplit(league.season, table.tab)}
+        sub={table.tab === competition.seasonTab ? competition.season : seasonSplit(competition.season, table.tab)}
         label={league.name}
         tabs={<Tabs id={tabsId} tabs={competition.tabs} chosen={table.tab} onChoose={table.onTab} label={WORDS.table} />}
         keys={grouped && <ViewToggle options={competition.groups} chosen={group} onChoose={onGroup} label={WORDS.group} />}

@@ -17,15 +17,14 @@ export interface AveragedWeek {
   /** His Captain's week points before the multiplier, 0 for one with no game; under Double Captain,
    *  the first Captain's. */
   captain: number;
-  /** The multiplier his Captain took: the Captain's ×1.5, or Double Captain's ×2 under it (Craig,
-   *  8 Dec 2026). */
+  /** What his Captain is multiplied by: the Captain's ×1.5, or Double Captain's ×2 (Craig, 8 Dec 2026). */
   captainMultiplier: number;
 }
 
 /** Both are null before anyone has scored, shown as a dash, not 0 (Craig, 9 Dec 2026). */
 interface WeekAverages {
   average: number | null;
-  /** `Captains averaged 19`: each Captain's points after his multiplier. */
+  /** `Captains averaged 19`: each Captain's points after his own multiplier. */
   captain: number | null;
 }
 

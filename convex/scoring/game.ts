@@ -11,8 +11,12 @@ export interface PlayerGameStats {
   deaths: number;
   assists: number;
   /** Gold against the lane opponent at 15:00; null when the source has none. A blank reading
-   *  scores 0 and does not hold the series back from final. */
+   *  in a game past the mark scores 0 and does not hold the series back from final. */
   goldLeadAt: number | null;
+  /** Whether his team won the game, and its length: a game over before the gold mark gives its
+   *  winners the gold line (spec/05, Craig, 8 Dec 2026). */
+  won: boolean;
+  lengthSeconds: number;
   soloKills: number;
   /** The first blood's killer only; an assist on it scores nothing. */
   firstBlood: boolean;
@@ -63,12 +67,20 @@ const perPoints = (count: number, per: number, max: number) => Math.min(Math.flo
 const when = (line: Line, points: number) => (line.on ? points : 0);
 const flat = (line: FlatLine, earned: boolean) => when(line, earned ? line.points : 0);
 
+const SECONDS_PER_MINUTE = 60;
+
+/** Ahead of the lane opponent at the gold mark; in a game over before it, on the winning side. */
+function goldLeadEarned(stats: PlayerGameStats, atMinutes: number): boolean {
+  if (stats.lengthSeconds < atMinutes * SECONDS_PER_MINUTE) return stats.won;
+  return (stats.goldLeadAt ?? 0) > 0;
+}
+
 export function scorePlayerGame(stats: PlayerGameStats, table: PlayerTable): LinePoints<PlayerLine> {
   return {
     kills: when(table.kills, perPoints(stats.kills, table.kills.per[stats.role], table.kills.max)),
     assists: when(table.assists, perPoints(stats.assists, table.assists.per, table.assists.max)),
     deaths: when(table.deaths, 0 - perPoints(stats.deaths, table.deaths.per[stats.role], table.deaths.max)),
-    goldLeadAt: flat(table.goldLeadAt, (stats.goldLeadAt ?? 0) > 0),
+    goldLeadAt: flat(table.goldLeadAt, goldLeadEarned(stats, table.goldLeadAt.atMinutes)),
     soloKill: when(table.soloKill, stats.soloKills * table.soloKill.points),
     firstBlood: flat(table.firstBlood, stats.firstBlood),
     deathless: flat(table.deathless, stats.deaths === 0 && stats.playing !== true),
@@ -111,8 +123,6 @@ export interface CoachTable {
 }
 
 export type CoachLine = keyof CoachTable;
-
-const SECONDS_PER_MINUTE = 60;
 
 export function scoreCoachGame(stats: TeamGameStats, table: CoachTable): LinePoints<CoachLine> {
   const quick = stats.won && stats.lengthSeconds < table.quickWin.underMinutes * SECONDS_PER_MINUTE;

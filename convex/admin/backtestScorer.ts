@@ -15,7 +15,9 @@ function playerGame(g: PlayerGameStats, t: PlayerTable): number {
   if (t.kills.on) points += Math.min(Math.floor(g.kills / t.kills.per[g.role]), t.kills.max);
   if (t.assists.on) points += Math.min(Math.floor(g.assists / t.assists.per), t.assists.max);
   if (t.deaths.on) points -= Math.min(Math.floor(g.deaths / t.deaths.per[g.role]), t.deaths.max);
-  if (t.goldLeadAt.on && g.goldLeadAt !== null && g.goldLeadAt > 0) points += t.goldLeadAt.points;
+  // A game over before the gold mark has no reading: its winners score the line (Craig, 8 Dec 2026).
+  const quick = g.lengthSeconds / 60 < t.goldLeadAt.atMinutes;
+  if (t.goldLeadAt.on && (quick ? g.won : g.goldLeadAt !== null && g.goldLeadAt > 0)) points += t.goldLeadAt.points;
   if (t.soloKill.on) points += g.soloKills * t.soloKill.points;
   if (t.firstBlood.on && g.firstBlood) points += t.firstBlood.points;
   if (t.deathless.on && g.deaths === 0) points += t.deathless.points;

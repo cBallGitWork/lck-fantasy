@@ -145,7 +145,7 @@ async function joinMatchData(ctx: MutationCtx, game: Doc<"games">, payload: unkn
   const extras = v5Extras(payload);
   const { oe, stats } = await storedOeGame(ctx, game);
   for (const row of stats) {
-    const { soloKills, steals } = playerGameStats(oe.players.find((p) => p.participantId === row.participantId)!, extras);
+    const { soloKills, steals } = playerGameStats(oe, oe.players.find((p) => p.participantId === row.participantId)!, extras);
     await ctx.db.patch(row._id, { soloKills, steals });
   }
 }

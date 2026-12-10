@@ -4,10 +4,14 @@ import type { OeGame, OePlayerGame } from "../feeds/oraclesElixir";
 import { leaguepediaGameKey, v5Extras, type V5Extras } from "../feeds/leaguepedia";
 import { coachGameStats, type PlayerGameStats, type TeamGameStats } from "../scoring/game";
 
-export function playerGameStats(player: OePlayerGame, extras: ReadonlyMap<number, V5Extras>): PlayerGameStats {
+export function playerGameStats(game: OeGame, player: OePlayerGame, extras: ReadonlyMap<number, V5Extras>): PlayerGameStats {
   const joined = extras.get(player.participantId);
   if (joined === undefined) throw new Error(`No match data for participant ${player.participantId} (${player.playerName}).`);
+  const team = game.teams.find((one) => one.teamId === player.teamId);
+  if (team === undefined) throw new Error(`${player.playerName}'s team ${player.teamId} didn't play game ${game.gameId}.`);
   return {
+    won: team.won,
+    lengthSeconds: game.lengthSeconds,
     role: player.role,
     kills: player.kills,
     deaths: player.deaths,
@@ -58,7 +62,7 @@ export function seriesSettledStats(
       const extras = v5Extras(page);
       settled.push({
         gameId: game.gameId,
-        players: game.players.map((player) => ({ playerId: player.playerId, stats: playerGameStats(player, extras) })),
+        players: game.players.map((player) => ({ playerId: player.playerId, stats: playerGameStats(game, player, extras) })),
         teams: game.teams.map(({ teamId }) => ({ teamId, stats: teamGameStats(game, teamId) })),
       });
     }

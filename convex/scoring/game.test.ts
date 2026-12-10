@@ -35,6 +35,26 @@ describe("the player table", () => {
     expect(score(playerGame({ role: "mid", deaths: 1, goldLeadAt: null })).goldLeadAt).toBe(0);
   });
 
+  test("a game over in 14 minutes has no reading: every winner scores the gold line, no loser does (SC-012)", () => {
+    const quick = { lengthSeconds: 14 * 60, goldLeadAt: null };
+    for (const role of ["top", "jungle", "mid", "bot", "support"] as const) {
+      expect(score(playerGame({ role, ...quick, won: true })).goldLeadAt).toBe(1);
+      expect(score(playerGame({ role, ...quick, won: false })).goldLeadAt).toBe(0);
+    }
+  });
+
+  test("from 15 minutes the gold line reads the lead, win or lose", () => {
+    const full = { role: "mid", lengthSeconds: 15 * 60 } as const;
+    expect(score(playerGame({ ...full, won: true, goldLeadAt: -200 })).goldLeadAt).toBe(0);
+    expect(score(playerGame({ ...full, won: true, goldLeadAt: null })).goldLeadAt).toBe(0);
+    expect(score(playerGame({ ...full, won: false, goldLeadAt: 200 })).goldLeadAt).toBe(1);
+  });
+
+  test("the gold line's mark is the table's: at 20 minutes, a 19-minute winner scores it", () => {
+    const at20 = { ...SPEC_PLAYER_TABLE, goldLeadAt: { ...SPEC_PLAYER_TABLE.goldLeadAt, atMinutes: 20 } };
+    expect(scorePlayerGame(playerGame({ role: "top", lengthSeconds: 19 * 60, won: true }), at20).goldLeadAt).toBe(1);
+  });
+
   test("solo kills and steals score 1 each; first blood and a deathless game 1", () => {
     const lines = score(playerGame({ role: "jungle", deaths: 0, soloKills: 2, steals: 1, firstBlood: true }));
     expect(lines).toMatchObject({ soloKill: 2, steal: 1, firstBlood: 1, deathless: 1 });

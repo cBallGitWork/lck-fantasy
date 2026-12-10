@@ -11,8 +11,8 @@ import { marketAt, settingsOf } from "../world/season";
 import { requirePrice } from "./budget";
 import { allPicks, onRoster, pickKey, squadArg, squadProblems, type Squad } from "./squad";
 import { bankAtSplitStart, fixSquadForSplit } from "./splitBreak";
-import { passArmband, storedWeek, transferWeek, weekRules, writeWeek } from "./storedWeek";
-import { openWeek, refuseLocked, refuseOnMarket, refuseWeek, requireAccount, weekArgs, type WeekArgs } from "./weekStore";
+import { passArmband, storedWeek, weekRules, writeWeek } from "./storedWeek";
+import { openWeek, refuseOnMarket, refuseWeek, requireAccount, weekArgs, type WeekArgs } from "./weekStore";
 
 /** Save a later split's first team, on its empty pitch (spec/03): nine picks within the squad's rules
  *  and the split's budget at its prices, the priciest starting player Captain, as at sign-up
@@ -25,8 +25,8 @@ export const saveSplitTeam = internalMutation({
 
 /** `saveSplitTeam` for `account`. */
 export async function saveSplitTeamFor(ctx: MutationCtx, account: string, args: WeekArgs & { squad: Squad }) {
-  const { at, season, zone, entry, gameweeks, gameweek, prices, roster } = await openWeek(ctx, account, args, true);
-  refuseLocked(transferWeek(season, gameweeks, gameweek, entry, zone), at);
+  // Its window is checked as the week opens.
+  const { season, entry, gameweek, prices, roster } = await openWeek(ctx, account, args, true);
   const picks = allPicks(args.squad);
   refuseOnMarket(picks, prices, roster);
   const rules = weekRules(season, gameweek);

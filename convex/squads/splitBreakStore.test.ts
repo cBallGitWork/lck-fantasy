@@ -67,15 +67,17 @@ describe("Split 2 starts on an empty pitch (spec/03, Between the splits; Craig, 
     expect(await refusal(saveSplitTeam(1, SQUAD))).toEqual({ rule: "teamSaved", gameweek: 1 });
   });
 
-  test("between the splits the window is locked until it opens (spec/03)", async () => {
-    const { t, saveSplitTeam } = await split2();
+  test("TR-096: between the splits the window is locked until it opens, for a new team and the old alike (spec/03)", async () => {
+    const { t, saveSplitTeam, confirm } = await split2();
     // Gameweek 2 opens Split 2, 20 days off: its window opens 14 days before, in 6 days.
     const deadline = Date.now() + 20 * MS_PER_DAY;
     await t.run(async (ctx) => {
       const gameweek = (await ctx.db.query("gameweeks").collect()).find((row) => row.number === 2)!;
       await ctx.db.patch(gameweek._id, { deadline });
     });
-    expect(await refusal(saveSplitTeam(2, SQUAD))).toEqual({ rule: "transfersLocked", opensAt: deadline - 14 * MS_PER_DAY });
+    const locked = { rule: "transfersLocked", opensAt: deadline - 14 * MS_PER_DAY };
+    expect(await refusal(saveSplitTeam(2, SQUAD))).toEqual(locked);
+    expect(await refusal(confirm(2, [clozer, scout]))).toEqual(locked);
   });
 });
 

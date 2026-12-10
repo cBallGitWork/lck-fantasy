@@ -80,8 +80,8 @@ export async function requireAccount(ctx: MutationCtx, args: WeekArgs, kind: Wri
 /** The gameweek being picked for, refused once its deadline has passed or while an earlier one's is
  *  still to come; with the account's entry, the gameweek's prices and roster, and its squad as it
  *  stands, each pick on the team the roster lists him with now (spec/01; Craig, 8 Dec 2026). In a
- *  later split's first week the Split 1 team can't be changed until a new one is saved (spec/03,
- *  Between the splits); `newTeam` is that save, refused once one is. */
+ *  later split's first week, once its window opens, the Split 1 team can't be changed until a new one
+ *  is saved (spec/03, Between the splits); `newTeam` is that save, refused once one is. */
 export async function openWeek(ctx: MutationCtx, account: string, args: WeekArgs, newTeam = false) {
   const at = await now(ctx);
   const { season, competition } = await requireSeason(ctx, args.competition, args.year);
@@ -96,6 +96,7 @@ export async function openWeek(ctx: MutationCtx, account: string, args: WeekArgs
   const stored = await storedWeek(ctx, entry._id, gameweek.number);
   if (stored === null) throw new Error(`Entry ${entry._id} has no squad for gameweek ${gameweek.number}.`);
   const anew = startsAnew(gameweeks, gameweek, stored.savedFor);
+  if (anew) refuseLocked(transferWeek(season, gameweeks, gameweek, entry, competition.timeZone), at);
   if (anew !== newTeam) throw refuseWeek({ rule: anew ? "noTeamYet" : "teamSaved", gameweek: gameweek.number });
   const { prices, roster } = await marketAt(ctx, season._id, gameweek.number);
   const buyPrices = await buyPricesIn(ctx, gameweeks, gameweek, stored);
@@ -103,7 +104,7 @@ export async function openWeek(ctx: MutationCtx, account: string, args: WeekArgs
 }
 
 /** Refused while the gameweek's transfers are shut: between the splits, or while it loads (spec/03). */
-export function refuseLocked(window: TransferGameweek, at: number) {
+function refuseLocked(window: TransferGameweek, at: number) {
   if (!transfersOpen(window, at)) throw refuseWeek({ rule: window.opensSplit ? "transfersLocked" : "loading", opensAt: window.opensAt });
 }
 

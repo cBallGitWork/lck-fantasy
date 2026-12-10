@@ -158,10 +158,18 @@ export function legendAndRise(
   split1Overall: readonly TableRow[],
   split2Entries: readonly string[],
 ): { legend: string[]; rise: string[] } {
-  const half = Math.ceil(split1Overall.length / 2);
-  const legend = new Set(split1Overall.filter((row) => row.rank <= half).map((row) => row.entryId));
+  const legend = new Set(split1Overall.filter((row) => inLegend(row.rank, split1Overall.length)).map((row) => row.entryId));
   return {
     legend: split2Entries.filter((id) => legend.has(id)),
     rise: split2Entries.filter((id) => !legend.has(id)),
   };
+}
+
+/** Whether Split 1's Overall rank `rank` of `managers` goes into Legend: the top half, rounded up. */
+export const inLegend = (rank: number, managers: number) => rank <= Math.ceil(managers / 2);
+
+/** The group Overall's Split 2 tab opens on for a manager: their own, Legend or Rise (Craig,
+ *  9 Dec 2026). One who joined in Split 2 isn't on Split 1's table, so is Rise. */
+export function ownGroup(split1Overall: readonly TableRow[], entryId: string): "legend" | "rise" {
+  return legendAndRise(split1Overall, [entryId]).legend.length > 0 ? "legend" : "rise";
 }

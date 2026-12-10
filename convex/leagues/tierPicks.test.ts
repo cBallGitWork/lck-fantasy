@@ -49,7 +49,12 @@ describe("Captains and buffs by tier (spec/08)", () => {
     expect(rowOf(samePrice, "gold")?.captain).toEqual({ pick: CHOVY, share: 50 });
   });
 
-  test("a buff tie goes to the first by name, as a buff has no price", () => {
+  test("shares are whole per cent: Gold of 3, 1 captains Chovy, is 33% (spec/08-leagues.md:172)", () => {
+    const gold = [...managers(1, { captains: [CHOVY], buff: "Bench Boost" }), ...managers(2, { captains: [], buff: null })];
+    expect(rowOf(gold, "gold")).toMatchObject({ captain: { pick: CHOVY, share: 33 }, buff: { name: "Bench Boost", share: 33 } });
+  });
+
+  test("a buff tie goes to the first by name, as a buff has no price: Bench Boost before Coach Diff (spec/08-leagues.md:181)", () => {
     const tied = [...managers(1, { captains: [CHOVY], buff: "Coach Diff" }), ...managers(1, { captains: [CHOVY], buff: "Bench Boost" })];
     expect(rowOf(tied, "gold")?.buff).toEqual({ name: "Bench Boost", share: 50 });
   });

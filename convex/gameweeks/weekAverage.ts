@@ -17,20 +17,22 @@ export interface AveragedWeek {
   /** His Captain's week points before the multiplier, 0 for one with no game; under Double Captain,
    *  the first Captain's. */
   captain: number;
+  /** What his Captain is multiplied by: the Captain's ×1.5, or Double Captain's ×2 (Craig, 8 Dec 2026). */
+  captainMultiplier: number;
 }
 
 interface WeekAverages {
   average: number;
-  /** `Captains averaged 19`: each Captain's points after the Captain's multiplier. */
+  /** `Captains averaged 19`: each Captain's points after his own multiplier. */
   captain: number;
 }
 
 /** Over every manager whose team scores in `gameweek`; a late joiner yet to score is left out, and
  *  one whose players all sat out counts as 0. Both round down. */
-export function weekAverages(managers: readonly AveragedWeek[], gameweek: number, captainMultiplier: number): WeekAverages {
+export function weekAverages(managers: readonly AveragedWeek[], gameweek: number): WeekAverages {
   const scoring = managers.filter((manager) => manager.firstGameweek <= gameweek);
   return {
     average: flooredAverage(scoring.map((manager) => manager.total)),
-    captain: flooredAverage(scoring.map((manager) => multiplied(manager.captain, captainMultiplier))),
+    captain: flooredAverage(scoring.map((manager) => multiplied(manager.captain, manager.captainMultiplier))),
   };
 }

@@ -58,6 +58,27 @@ export function overallTier(rank: number | null, managers: number, cutoffs: read
   return { tier: line.tier, division: line.division };
 }
 
+/** Whether a manager holds a rank yet: not until their first gameweek is final, so nobody before
+ *  gameweek 1 is, and a late joiner not until theirs is (Craig, 28 Nov and 8 Dec 2026). Example: join
+ *  in week 5 and stay Unranked until week 5 is final. `lastFinal` is the latest final gameweek, null
+ *  before any is. */
+export function isRanked(firstGameweek: number, lastFinal: number | null): boolean {
+  return lastFinal !== null && firstGameweek <= lastFinal;
+}
+
+/** The whole Overall season table that ranks and tiers are read from: only the managers who hold a
+ *  rank (`isRanked`), ranked among themselves, so a late joiner shows no rank and isn't counted in
+ *  the field until their first gameweek is final. `firstGameweeks` is every entry's, by id. */
+export function rankedOverall(table: readonly TableRow[], firstGameweeks: ReadonlyMap<string, number>, lastFinal: number | null): TableRow[] {
+  return table
+    .filter((row) => {
+      const first = firstGameweeks.get(row.entryId);
+      if (first === undefined) throw new Error(`${row.entryId} has no first gameweek.`);
+      return isRanked(first, lastFinal);
+    })
+    .map((row, index) => ({ ...row, rank: index + 1 }));
+}
+
 /** Points across a tier line: to pass the manager at the line above, or of room over the
  *  manager just under one's own line. `tier` is where the move lands. */
 interface TierGap {

@@ -44,8 +44,13 @@ it, so all of this is Flol's own.
   ([spec/10](10-season-and-gameweeks.md#the-road-to-launch)); the same every run.
 - Next day plays each series as a replay. Play to end skips the replays and makes every series
   final at once.
-- Both buttons are greyed out until the day's replays are final.
+- Both buttons are greyed out until the day's replays are final. A replay whose feed goes down
+  doesn't hold them: that game is scored from the settled file, so one bad game can't lock the sim
+  (Craig, 8 Dec 2026).
 - A press shows the sim's date, the series played and any deadline passed.
+- The sim's deadlines are 15 minutes before each week's first scheduled series, as the real site's
+  are, not before the game's actual start (Craig, 9 Dec 2026). Example: a series scheduled for
+  17:00 KST gives 16:45.
 
 ## Test managers
 
@@ -93,6 +98,8 @@ The replay throws each of these at the game, and points and ranks must end up ri
   alert list. Its pages are plain, with no approved picture: admin-only tools skip the picture
   rule. An admin is a signed-in account the site names as one, with no password (Craig, 1 Dec
   2026, #617).
+- Two presses of Next day at once play one day: the second is ignored, with a line saying so
+  (Craig, 9 Dec 2026).
 
 ## Checking the season
 

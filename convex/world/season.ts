@@ -196,7 +196,8 @@ async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, data: Seaso
       inFile.add(rowKey(row));
       const held = byRow.get(rowKey(row));
       if (held !== undefined) {
-        await ctx.db.patch(held._id, pick);
+        // A mark the file dropped is dropped too.
+        await ctx.db.patch(held._id, { academy: undefined, ...pick });
         continue;
       }
       if (stored.length > 0 && !priced.has(key) && played(fromGameweek - 1)) {

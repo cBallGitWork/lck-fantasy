@@ -12,7 +12,7 @@ import { JOB_CHECKS, watchedJob } from "./healthchecks";
 /** A league's page on lolesports.com, by its slug: its schedule carries each game's feed id. */
 export const LEAGUE_PAGE = "https://lolesports.com/en-US/leagues/";
 /** How long a page may take before it counts as unread, so one hung page holds up no other. */
-export const PAGE_TIMEOUT_MS = 30 * MS_PER_SECOND;
+const PAGE_TIMEOUT_MS = 30 * MS_PER_SECOND;
 
 export const readSchedules = internalAction({
   args: {},

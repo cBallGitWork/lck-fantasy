@@ -12,7 +12,7 @@ import { storedSeriesGames } from "../stats/storedSeries";
 import type { PlayedBuff } from "../squads/buffs";
 import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/squad";
 import { playedBuff, storedWeek, transfersAt } from "../squads/storedWeek";
-import { pricedPickOf, settingsOf } from "../world/season";
+import { pricedPickOf, requireSeasonById, settingsOf } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { gameweekOf, gameweeksOf, nextGameweek } from "./gameweek";
 import { seriesLine, seriesYou, type SeriesLine, type SeriesPoints } from "./seriesLine";
@@ -73,9 +73,7 @@ export const ENTRIES_PER_PAGE = 100;
  *  entries on `page`, and the week of each whose team scores in it. The season and its gameweeks are read once a page, not once
  *  an entry. */
 export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number, page: PaginationOptions) {
-  const season = await ctx.db.get(seasonId);
-  const competition = season === null ? null : await ctx.db.get(season.competition);
-  if (season === null || competition === null) throw new Error(`No season ${seasonId}.`);
+  const { season, competition } = await requireSeasonById(ctx, seasonId, `Gameweek ${gameweek}`);
   const codes = await teamCodesOf(ctx, competition.name);
   const row = await gameweekOf(ctx, seasonId, gameweek);
   const { settings } = settingsOf(season, row);

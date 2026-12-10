@@ -92,7 +92,7 @@ async function loadPages(ctx: ActionCtx, s: DueSeason, alert: Alert, gameIds: st
 /** The league's rows of the file, read as it streams in: only lines naming the league are kept, so a
  *  whole year's file never sits in memory. Throws on a refusal, a page in place of the file, or a file
  *  that isn't Oracle's Elixir's. */
-export async function leagueRows(fileId: string, league: string): Promise<OeRow[]> {
+async function leagueRows(fileId: string, league: string): Promise<OeRow[]> {
   const response = await fetch(`${DRIVE_DOWNLOAD}?${new URLSearchParams({ id: fileId, export: "download", confirm: "t" })}`);
   if (!response.ok) throw new Error(`Drive answered ${response.status}`);
   if (response.headers.get("content-type")?.includes("text/html")) throw new Error("Drive sent a page, not the file: its quota may be exceeded");

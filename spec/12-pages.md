@@ -79,6 +79,11 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     highest first, as FPL's Max cost. Per game shows `—` for a player with no games, not 0.0.
     Filters that match no one show `No players` in place of the table (Craig, 17 Nov 2026).
   - It links to Price changes. The picture is `docs/design/approved/stats/`.
+- **Fixture difficulty**, as FPL's (Craig, 9 Dec 2026): each team's series is rated 1 (easy) to 5
+  (hard) by its opponent's strength, a rating an admin sets per split, held as data. Series length
+  doesn't change it: a Bo5 still scores its best 2 games. It shows on the player card's Fixtures,
+  beside each player's next 3 weeks in Transfers' list, and as a grid on the LCK hub's Fixtures
+  tab. How a rating is drawn waits for its `/design` round.
 - **LCK hub**: the LCK's own fixtures, standings and team rosters. There is no separate Fixtures
   page.
   - Its link in the top bar reads `Schedule`, in both regions (Craig, 29 Nov 2026;

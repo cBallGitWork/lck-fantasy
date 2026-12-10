@@ -186,14 +186,17 @@ export const leaguesOf = internalQuery({
   args: { entry: v.id("entries") },
   handler: async (ctx, { entry }) => {
     await ownEntry(ctx, entry);
-    const rows = await ctx.db.query("leagueEntries").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
-    const leagues = await Promise.all(
-      rows.map(async (row) => ({ ...(await leagueOf(ctx, row)), size: (await members(ctx, row.league)).length })),
-    );
-    const order: Doc<"leagues">["kind"][] = ["overall", "country", "team", "private"];
-    return leagues.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+    return leaguesWithSizes(ctx, entry);
   },
 });
+
+/** `leaguesOf` for an entry already checked as the caller's: the Leagues page's (page.ts). */
+export async function leaguesWithSizes(ctx: QueryCtx, entry: Id<"entries">) {
+  const rows = await ctx.db.query("leagueEntries").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
+  const leagues = await Promise.all(rows.map(async (row) => ({ ...(await leagueOf(ctx, row)), size: (await members(ctx, row.league)).length })));
+  const order: Doc<"leagues">["kind"][] = ["overall", "country", "team", "private"];
+  return leagues.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+}
 
 async function entryAndManager(ctx: QueryCtx, entry: Id<"entries">): Promise<{ row: Doc<"entries">; manager: Doc<"managers"> }> {
   const row = await ctx.db.get(entry);

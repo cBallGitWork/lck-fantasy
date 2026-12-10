@@ -260,6 +260,10 @@
         "perHours": 24
       }
     },
+    "wrongCodeLimit": {
+      "count": 10,
+      "perHours": 1
+    },
     "scoring": {
       "player": {
         "kills": {

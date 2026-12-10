@@ -69,7 +69,7 @@ describe("the report on the stored season", () => {
   test("counts open alerts by kind and every mismatch, and an admin closes an alert", async () => {
     const t = convexTest(schema, modules);
     await t.mutation(internal.world.season.loadSeason, {});
-    await t.run((ctx) => raiseMismatches(ctx, [mismatch(1), mismatch(2)], "Asia/Seoul"));
+    await t.run((ctx) => raiseMismatches(ctx, [mismatch(1), mismatch(2)], { region: "Korea", timeZone: "Asia/Seoul" }));
 
     const report = () => asAdmin(t).query(api.admin.seasonReport.seasonReport, { competition: "LCK" });
     expect(await report()).toMatchObject({ season: "LCK 2027", openAlerts: { feedDown: 0, noLaneOpponent: 0, pointsMismatch: 2 }, mismatches: 2 });

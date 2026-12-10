@@ -49,7 +49,23 @@ describe("the page", () => {
   });
 
   test("soon.html: a league whose scoring hasn't started says when its first week starts", async () => {
-    expectInOrder(plain(await htmlAt("/leagues?state=soon")), ["Office Rift", "Counts from Week 4", "No table yet", "Week 4 starts Wed 20 Jan"]);
+    expectInOrder(plain(await htmlAt("/leagues?state=soon")), ["Office Rift", "LCK 2027 · from Week 4", "No table yet", "Week 4 starts Wed 20 Jan"]);
+  });
+
+  test("LG-812: a league you're not in opens by its address, its table and nothing to join it with; your list marks none (spec/08-leagues.md:73)", async () => {
+    const out = await htmlAt("/leagues/gank-squad");
+    expectInOrder(plain(out), ["Leagues", "Gank Squad", "LCK 2027 · from Week 2", "No table yet", "Your leagues", "Pub League"]);
+    expect(plain(out)).not.toMatch(/GANK-4TQ1|Copy link|Leave|No such league/);
+    expect(out).not.toContain("leagues__list-row--on");
+  });
+
+  test("LG-819: a league deleted as you view it says so, and gives way to your leagues (spec/08-leagues.md:77)", async () => {
+    for (const at of ["/leagues?state=deleted", "/leagues/sunday-scrims"]) {
+      const out = await htmlAt(at);
+      expectInOrder(plain(out), ["Overall", "Unkillable FC", "Your leagues"]);
+      expect(out, at).toContain(`<div class="toast" aria-hidden="true">${WORDS.leagueDeleted}</div>`);
+      expect(plain(out), at).not.toContain(WORDS.noSuchLeague);
+    }
   });
 });
 

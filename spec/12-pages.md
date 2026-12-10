@@ -10,19 +10,27 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 
 ## The pages
 
+- Each page has one address. A typed address with a trailing slash, capitals or a leading zero
+  goes to it: `/Points/02/` opens `/points/2` (Craig, 9 Dec 2026).
+- When the connection drops, a small `Offline, reconnecting` line shows and Save and Confirm are
+  off until it is back; nothing queues to land later (Craig, 9 Dec 2026).
+- No other site can show Flol inside a frame (Craig, 9 Dec 2026).
 - **Home**: a status page, not the Points page: the deadline, the last gameweek's points, free
   transfers and league ranks. See [Home](#home).
 - **Pick Team** and **Transfers**, as FPL's. See [Pick Team and
   Transfers](#pick-team-and-transfers).
 - **Points**: the current or last gameweek. Each player opens their series, with each game's
   points. Ranks show how far they moved, overall and in each league.
+  - During the week, a line under the total counts your starters played, live now and to play,
+    as LiveFPL shows it (Craig, 9 Dec 2026). Example: `4 played · 1 live · 1 to play`.
   - Rift view and Card view, Rift on the first visit, then remembered, as Pick Team.
   - Your own week (Craig, 14 Nov 2026; Stars and Killers, 27 Nov 2026): three Stars, your Flop and
     three Killers, each with points and effective ownership ([Home](#home) has its sum). Home
     keeps the global star and flop.
     - Stars: your starters, by points × (1 − effective ownership), the Captain's after ×1.5.
+      Under Bench Boost the bench counts too (Craig, 9 Dec 2026).
       Example: your Kiin, 15 points at 8%, ranks above your Chovy, 18 at 45%.
-    - Flop: your lowest starter who played.
+    - Flop: your lowest starter who played. Until one has, there is no Flop row (Craig, 9 Dec 2026).
     - Killers: the players you don't own, by points × effective ownership. Example: Chovy, 15
       points at 41%, ranks above a 20-point player at 5%.
     - The sum only picks each three: no cost or gain number is shown, and the three are listed by
@@ -37,9 +45,11 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
       first scoring week is later is left out, and one whose players all sat out counts as 0.
     - It is taken after hits. Example: a manager scores 60 and takes a −4 hit, so 56 goes in.
     - It rounds down, as the Series line's: 61.7 shows as 61.
+    - Before anyone has scored it shows a dash, not 0 (Craig, 9 Dec 2026).
     - The average Captain's is after the ×1.5, over every scoring manager's Captain, one with no
       game counted as 0, rounded down. Example: Captains on 25, 19 and 0 average 14. Under Double
-      Captain only the first Captain counts.
+      Captain only the first Captain counts, at Double Captain's ×2 (Craig, 8 Dec 2026).
+      Example: Faker 10 and Chovy 8 under Double Captain put 20 into the average.
   - A player's breakdown shows his total alone; only the Captain's has the average Captain's under it,
     as FPL (Craig, 17 Nov 2026).
   - On a desk the breakdown sits under the Rift, a series a column, not over the page; before any
@@ -54,6 +64,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - Your Overall tier, with ≈ points to promote and ≈ points clear of demotion
     ([spec/08](08-leagues.md#overall-tiers)).
   - A manager with no team has no Points page, as they have no points (Craig, 28 Nov 2026).
+  - An address for a week that doesn't exist says so, with a link to the latest week (Craig,
+    9 Dec 2026).
   - Its layout is the approved picture (`docs/design/approved/points/`).
 - **Leagues** ([spec/08](08-leagues.md)).
 - **Stats**: every stat Flol holds, the scoring lines first ("Whatever stats we have with scoring
@@ -69,6 +81,11 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     highest first, as FPL's Max cost. Per game shows `—` for a player with no games, not 0.0.
     Filters that match no one show `No players` in place of the table (Craig, 17 Nov 2026).
   - It links to Price changes. The picture is `docs/design/approved/stats/`.
+- **Fixture difficulty**, as FPL's (Craig, 9 Dec 2026): each team's series is rated 1 (easy) to 5
+  (hard) by its opponent's strength, a rating an admin sets per split, held as data. Series length
+  doesn't change it: a Bo5 still scores its best 2 games. It shows on the player card's Fixtures,
+  beside each player's next 3 weeks in Transfers' list, and as a grid on the LCK hub's Fixtures
+  tab. How a rating is drawn waits for its `/design` round.
 - **LCK hub**: the LCK's own fixtures, standings and team rosters. There is no separate Fixtures
   page.
   - Its link in the top bar reads `Schedule`, in both regions (Craig, 29 Nov 2026;
@@ -77,7 +94,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     show W, L, sets won and lost, +/−, Win % and the last 5.
   - Teams shows each team's LCK roster beside its academy (LCK CL) roster.
   - Sheep Esports' latest LCK headlines sit beside the tabs, each with a thumbnail, linking out.
-    They come from Sheep's LCK tag page (Craig, 15 Nov 2026).
+    They come from Sheep's LCK tag page (Craig, 15 Nov 2026). When it can't be reached, the
+    headlines hide (Craig, 9 Dec 2026).
   - The picture is `docs/design/approved/lck-hub/`.
   - Fixtures' ‹ stops at the current week; past weeks are on Results (Craig, 17 Nov 2026).
   - A stage not yet started says when it starts, from the competition's data. Example: "Starts
@@ -85,6 +103,12 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - Every LCK team has an academy roster in the LCK CL, so Teams has no empty academy column
     (Craig, 17 Nov 2026).
 - **Series page**: one series, its games and each player's lines in each game.
+  - Each player shows his effective ownership for the week, as does his card (Craig, 9 Dec 2026).
+  - Who to root for, before and during the series: beside each player, your stake in him minus
+    his effective ownership, your stake counted as effective ownership counts it (1 starting, 1.5
+    Captain, 2 under Double Captain, 0 if you don't have him). A signed figure, green for and red
+    against, explained once by a hover (Craig, 9 Dec 2026). Example: you start Chovy at 40%
+    effective ownership, so `+0.6`; you don't have Faker at 40%, so `−0.4`.
   - A page with its own link, opened from every series row anywhere (Craig, 16 Nov 2026).
   - Two tabs, as FPL's Match details and Player stats: Events, which opens first, and Player stats
     (Craig, 27 Nov 2026). On both, the two teams face each other across the centre, as the
@@ -92,9 +116,10 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - Player stats: a row a role, the games as columns on each side. Each cell shows the champion,
     K/D/A and points; the best 2 are filled and a dropped game is greyed, as on Points (Craig,
     16 Nov 2026). A player's name sits beside his series total, at the centre (Craig, 27 Nov 2026).
-  - Each game shows its winner, length, a POG badge on its Player of the Game and a VOD link to
-    lolesports. No series POG, picks, bans or sides: "i dont think we need draft info overload"
-    (Craig, 16 Nov 2026).
+    A game sits in the row of the role he played in it, not his listed role (Craig, 8 Dec 2026).
+  - Each game shows its winner, length and a VOD link to lolesports. No POG badge, as no data
+    holds it (Craig, 8 Dec 2026). No series POG, picks, bans or sides: "i dont think we need
+    draft info overload" (Craig, 16 Nov 2026).
   - Events lists the series' events as FPL lists a finished match's: first blood, solo kills,
     steals, quadras and pentas, gold leads at 15, deathless games and the coach lines. Each event
     is centred, its name under its mark, with each team's names either side and a count when over
@@ -183,7 +208,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     and the pick is kept for next time (Craig, 17 Nov 2026).
   - Home's picker shows 5 streams, then More ▾ (Craig, 17 Nov 2026).
   - The points panel shows the week's total with Average and Highest, as Points (Craig, 14 Nov
-    2026).
+    2026). Highest opens that manager's team for the week, as FPL, here and on Points (Craig,
+    8 Dec 2026).
   - With nothing live, it shows the next series and a countdown.
   - If the live feed is down, the points panel says so; final points follow
     ([spec/11](11-live-points.md)).
@@ -211,6 +237,12 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the approved picture
 (`docs/design/approved/home/`).
 
+- A signed-in manager with no team yet sees the pick-a-team start on Home, as a visitor does
+  (Craig, 8 Dec 2026).
+- Any signed-out action, such as Follow or opening Points or Leagues, opens one small window with
+  two ways on: Log in, for a returning manager, and Pick a team, for someone new. After Log in they
+  land where they clicked (Craig, 9 Dec 2026). A league's own table opened by its address still
+  shows ([spec/08](08-leagues.md)).
 - **What Flol is:** one line, from Help's intro (Craig, 30 Nov 2026, "Yes to all"). Home alone;
   his no-explainer-lines rule holds everywhere else.
 - **A series live:** the stream, muted, with the Live page's picker and the manager's remembered
@@ -225,7 +257,8 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
   transfers, then (Craig, 27 Nov 2026, after FPL's Status and UCL Fantasy's Overview):
   - a warning for each starter who may not play, opening Pick Team. Starters only, never the bench.
     Example: `Siwoo · Not starting Wed`.
-  - the next three deadlines. Example: `Week 5 · Wed 14 Apr 7:45am`.
+  - the next three deadlines. Example: `Week 5 · Wed 14 Apr 7:45am`. Near a split's end they roll
+    on into the next split's first deadline once its date is known (Craig, 9 Dec 2026).
   - the buff played for the coming week, when there is one. Example: `Buff · Bench Boost`.
 - **A played buff** shows on Home and is played only on Pick Team (Craig, 27 Nov 2026). In the week
   it is on, its name is a tag by the week's total. Before the deadline the lineup shows what it
@@ -238,6 +271,7 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
   `Most bought Kiin 36,750`.
 - **Star and flop** of the last gameweek, the same pair for every manager, each shown with its
   points and effective ownership.
+  - It is hidden until gameweek 1 is final (Craig, 8 Dec 2026).
   - Effective ownership: the share of managers starting a player, a Captain counting 1.5. Example:
     40% of managers start Faker and 20% of all managers make him Captain, so 50%.
   - It counts the team as it scored, as FPL sites do: an auto-sub and a Bench Boost bench count
@@ -291,6 +325,16 @@ Grilled 14 Nov 2026.
   deadline, [spec/02](02-prices-and-budget.md)); his card shows the amount. Example: Faker
   ▲ ₩0.2m, one step ([spec/02](02-prices-and-budget.md): every step is ₩0.2m, Craig, 19 Nov 2026). Before a player's price first moves, nothing shows. Transfers' lists show no arrows
   (Craig, 16 and 26 Nov 2026).
+- Leaving Pick Team or Transfers with changes not saved or confirmed asks "Leave without saving?"
+  first, as FPL (Craig, 8 Dec 2026).
+- When a deadline passes on an open page, it moves on without a reload: the countdown turns to the
+  next gameweek's and Save goes off for the locked week (Craig, 8 Dec 2026).
+- With the same account open in two places, the latest save wins and every open page shows it
+  straight away (Craig, 8 Dec 2026). Example: tab A saves Faker as Captain, tab B then saves Zeus;
+  tab A shows Zeus.
+- A save made as the sign-in runs out asks to log in again, then finishes the save if the deadline
+  hasn't passed (Craig, 9 Dec 2026).
+- Transfers planned but not confirmed clear when the deadline passes (Craig, 8 Dec 2026).
 - Transfers lists each of the gameweek's confirms at the top, each with one Undo
   ([spec/03](03-transfers.md#undoing-a-transfer)).
 
@@ -299,6 +343,10 @@ Grilled 14 Nov 2026.
 What opens when a manager taps a player (the `/grill` of 13 Nov 2026, after a look at FPL,
 F1 Fantasy, Sleeper and gol.gg).
 
+- ✕ on a card opened from a link, with no earlier Flol page, goes to the Stats list
+  (Craig, 8 Dec 2026).
+- A card address with no such player shows that no player has it, never another card (Craig,
+  8 Dec 2026).
 - **Header**, as FPL's: team, role, price, owned by %, form (average of the last 2 gameweeks,
   Craig, 19 Nov 2026) and season total. The stats show their rank. Example: form 7.3, 2nd of 10 mids. Once the game
   is live it also shows the gameweek's transfers in and out.
@@ -308,7 +356,8 @@ F1 Fantasy, Sleeper and gol.gg).
   not by gameweek (Craig, 14 Nov 2026). Example: 10 · 12 · 5, next T1 v KT, Wednesday, Bo3.
 - **Tabs**:
   - This week: each series and each game, with the champion, the scoring lines, the points, and
-    which 2 games counted.
+    which 2 games counted. The Captain's line shows the sum, rounding done: `Captain 17 ×1.5 = 25`
+    (Craig, 8 Dec 2026).
   - Fixtures: his team's next series, Bo3 or Bo5.
   - History: each series' points, with each gameweek's price and total shown once, then past
     seasons: past LCK seasons scored by Flol's lines, as many years as the data allows (Craig,
@@ -348,16 +397,22 @@ Grilled 13 Nov 2026.
 - Favourite team and country: changeable until the manager's first gameweek starts, then shown
   "Locked since your first gameweek" ([spec/08](08-leagues.md)).
 - Time zone: the browser's, or one the manager picks. Every time shows in it alone, with no zone
-  and in am/pm (Craig, 19 Nov 2026). Example: a deadline at 4:45pm in Seoul shows as `7:45am`
-  in London.
+  and in am/pm (Craig, 19 Nov 2026). Example: a deadline at 4:45pm in Seoul shows as `7:45am` in
+  London. With no zone from the browser and none picked, or a picked zone that no longer exists,
+  times show in UTC, as Flol serves more than one region (Craig, 9 Dec 2026).
 - Light, dark, or follow the device.
 - Sign out, and delete the account and its data. A private league the manager made passes to
   its next member (Craig, 16 Nov 2026): the one who joined earliest; a league with no other
   member is deleted (Craig, 15 Nov 2026).
+- A manager with a team in more than one region can delete one region's team or the whole account
+  (Craig, 8 Dec 2026). Example: delete the LEC team and keep the LCK one, or delete both and the
+  account.
 - Reached from the team name at the right of the top bar. Four tabs, Team, Display, Emails and
   Account ("maybe get differen tparts into tabs", Craig, 15 Nov 2026), saved with one Save
   button for every tab. The picture is `docs/design/approved/settings/`.
-  The team name and the hangul banner are capped at 20 characters, as FPL's name is.
+  The team name and the hangul banner are capped at 20 characters, as FPL's name is. A character
+  is what the eye sees: an emoji or a flag is 1 (Craig, 8 Dec 2026). A name of only spaces is
+  empty, so Save goes off, as at sign-up (Craig, 8 Dec 2026).
 - Emails, both opt-in and off by default: a deadline reminder 24 hours before, and a weekly recap
   once the gameweek is final (points, rank moves in each league, best player, any jeer). No
   marketing. Off by default because Resend's free plan sends 100 emails a day.
@@ -377,7 +432,8 @@ Grilled 13 Nov 2026.
 - With the banner empty, the Settings preview shows a greyed 배너 in the hangul's place; Profile
   shows just the team name (Craig, 17 Nov 2026).
 - The save bar counts and names every unsaved change, across all tabs. Example: "2 changes:
-  team name, theme" (Craig, 17 Nov 2026).
+  team name, theme" (Craig, 17 Nov 2026). It shows on every tab, Account included, and Sign out
+  with changes unsaved asks "Leave without saving?" first (Craig, 9 Dec 2026).
 - Privacy and Terms are their own pages, `/privacy` and `/terms`, linked from Settings' foot and
   the sign-up tick (Craig, 17 Nov 2026).
 

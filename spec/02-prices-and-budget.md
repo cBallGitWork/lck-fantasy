@@ -19,6 +19,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 
 - A formula proposes each player's and coach's first price from last season's data, then an admin
   adjusts them by hand before the competition opens.
+- The season file is the truth for prices: reloaded before the season opens, a price row it no
+  longer has is removed. A row for a week already played is kept, with an admin alert (Craig, 9 Dec
+  2026).
 - A rookie with no data is priced by hand.
 - One command writes the formula's prices into the competition's data file (such as
   `data/lck/season-2027.json`); Craig changes any price there, and prices each rookie, before the
@@ -28,6 +31,11 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   checks the rosters before the command runs (Craig, 10 Dec 2026).
 - The LCK Cup opens on the formula's prices too, from the last two seasons (for 2027's Cup, 2026
   and 2025). Split 1 then starts on fresh prices, as each split does (Craig, 10 Dec 2026).
+- A player signed mid-split is off sale until an admin prices him, then on sale from the next
+  transfer window (Craig, 8 Dec 2026).
+- A player with no LCK data from last season, because he played in another league, is priced by
+  hand too, weighing his team's strength; how is set closer to the time (Craig, 8 Dec 2026).
+  Example: Peyz, Kanavi, Scout and Effort for 2026.
 - The formula is a mix of data and hand work (Craig, 14 Nov 2026): it sets a base, and Craig then
   sets each price by hand. Prices stay data he can edit, per competition.
 - The base weighs the player's own record and his team's strength, and is not a straight line: the
@@ -88,7 +96,12 @@ are set the same way for its Winter test.
   same line as first prices.
   A gap of ₩3m or more between form and price moves him a step that week (Craig, approved
   18 Nov 2026).
-- No price falls below a floor.
+- Weeks his team had no series are skipped: a bye in week 4 leaves form on weeks 1 and 3
+  (Craig, 8 Dec 2026).
+- Prices don't move at a split's last deadline, as the next split brings fresh prices
+  (Craig, 8 Dec 2026).
+- No price falls below a floor. An academy player's floor is the academy price, ₩5m
+  (Craig, 8 Dec 2026). Example: an academy mid at ₩5.2m can fall back to ₩5m.
 - The coach moves by the same rule, on its own score.
 - Every step is ₩0.2m, from form, transfers or ownership alike (Craig, 19 Nov 2026).
 - Each week the signals are read in order, and the first that moves him decides: net transfers
@@ -96,7 +109,9 @@ are set the same way for its Winter test.
   says rise, but 6% of managers sold him for bad fixtures, so he falls ₩0.2m (Craig, 19 Nov
   2026).
 - Form moves only a pick who played that gameweek; transfers and ownership count every week.
-  Example: DRX have a bye, so DuDu's form doesn't move him that week.
+- A player who hasn't played yet can't take the low-ownership step down (Craig, 8 Dec 2026).
+  Example: a rookie owned by 1% before his first series stays at his price. Example: DRX have a
+  bye, so DuDu's form doesn't move him that week.
 - Form reaches back into the earlier split or season when he has played under 2 gameweeks this
   split; a rookie's form uses only the gameweeks he has played. Example: after week 1 Peyz's
   form is week 1 and his last gameweek of last split (Craig, 19 Nov 2026).
@@ -117,4 +132,9 @@ are set the same way for its Winter test.
 
 ## Selling
 
-- A player or coach sells at his full current price.
+- A player or coach sells as in FPL: his buying price plus half of any rise since, so every ₩0.2m
+  step up gives ₩0.1m; a fall is taken in full, at his current price (Craig, 8 Dec 2026, over
+  14 Nov's full current price). Example: bought at ₩15m, Faker rises to ₩15.4m and sells for
+  ₩15.2m; had he fallen to ₩14.6m, he sells for ₩14.6m.
+- Split 2's fresh prices make each player's new price his buying price, so Split 1's rises aren't
+  halved again (Craig, 8 Dec 2026).

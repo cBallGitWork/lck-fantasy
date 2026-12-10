@@ -12,6 +12,8 @@ export const WORDS = {
   listView: "List view",
   yourTransfers: "Your transfers",
   freeTransfers: "Free transfers",
+  /** Free transfers in a week with no limit and no hits. */
+  unlimited: "Unlimited",
   cost: "Cost",
   bank: "Bank",
   reset: "Reset",

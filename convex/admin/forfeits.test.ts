@@ -4,10 +4,9 @@ import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { world, type Row } from "../gameweeks/pointsStore.fixture";
 import { refusal } from "../refusal.setup";
 import { lckOeId } from "../world/teams.fixture";
-import { ADMIN_PASSWORD_SETTING } from "./access";
+import { signedInAs } from "../test.setup";
+import { asAdmin } from "./access.setup";
 import { MS_PER_HOUR } from "../../shared/time";
-
-const PASSWORD = "admin-password";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -24,14 +23,14 @@ const squad = (coach: "BFX" | "DNS"): Row[] => [
   ["bench", "KRX", "jungle", "Sponge"],
 ];
 
-/** `world`'s gameweek 1, with DNS and BFX stored and the admin's password set. */
+/** `world`'s gameweek 1, with DNS and BFX stored, and `enter` entering a forfeit as the admin. */
 async function forfeitWorld() {
-  vi.stubEnv(ADMIN_PASSWORD_SETTING, PASSWORD);
   const stored = await world();
   await stored.t.run(async (ctx) => {
     for (const code of ["DNS", "BFX"]) await ctx.db.insert("teams", { name: code, oeId: lckOeId(code) });
   });
-  return stored;
+  const enter = () => asAdmin(stored.t).mutation(api.admin.forfeits.enterForfeit, DNS_2_0);
+  return { ...stored, enter };
 }
 
 /** DNS given a 2-0 over BFX in gameweek 1, after BRION v DRX. */
@@ -39,10 +38,10 @@ const DNS_2_0 = { competition: "LCK", winner: "DNS", loser: "BFX", winnerGames: 
 
 describe("a forfeit (SC-621; spec/05, The coach; Craig, 8 Dec 2026; #661)", () => {
   test("BFX can't field five and DNS is given a 2-0: DNS's coach scores 3 with no games, BFX's −1", async () => {
-    const { t, season, entry } = await forfeitWorld();
+    const { t, season, entry, enter } = await forfeitWorld();
     const ace = await entry("Ace", squad("BFX"));
     const bea = await entry("Bea", squad("DNS"));
-    await t.mutation(api.admin.forfeits.enterForfeit, { password: PASSWORD, ...DNS_2_0 });
+    await enter();
     const week = (one: typeof ace) => t.action(internal.gameweeks.pointsStore.weekPointsOf, { season, gameweek: 1, entry: one });
     const coach = async (one: typeof ace) => (await week(one)).mine!.picks.find((pick) => pick.pick.role === "coach")!;
     expect(await coach(ace)).toMatchObject({ pick: { team: "BFX" }, series: [{ games: [], points: -1 }], points: -1 });
@@ -50,9 +49,9 @@ describe("a forfeit (SC-621; spec/05, The coach; Craig, 8 Dec 2026; #661)", () =
   });
 
   test("both teams' players played no game: they score nothing and the bench comes on for them", async () => {
-    const { t, season, entry } = await forfeitWorld();
+    const { t, season, entry, enter } = await forfeitWorld();
     const ace = await entry("Ace", squad("BFX"));
-    await t.mutation(api.admin.forfeits.enterForfeit, { password: PASSWORD, ...DNS_2_0 });
+    await enter();
     const week = await t.action(internal.gameweeks.pointsStore.weekPointsOf, { season, gameweek: 1, entry: ace });
     for (const handle of ["Clear", "VicLa", "BuLLDoG"]) expect(week.mine!.picks.find((pick) => pick.pick.handle === handle)).toMatchObject({ series: [], points: 0 });
     // Rich 4 comes on for Clear and Sponge 2 for Raptor; VicLa, Captain, takes nothing; the coach −1.
@@ -60,10 +59,10 @@ describe("a forfeit (SC-621; spec/05, The coach; Craig, 8 Dec 2026; #661)", () =
   });
 
   test("only an admin enters one, and only once", async () => {
-    const { t } = await forfeitWorld();
-    expect(await refusal(t.mutation(api.admin.forfeits.enterForfeit, { password: "guess", ...DNS_2_0 }))).toEqual({ rule: "wrongPassword" });
-    await t.mutation(api.admin.forfeits.enterForfeit, { password: PASSWORD, ...DNS_2_0 });
-    await expect(t.mutation(api.admin.forfeits.enterForfeit, { password: PASSWORD, ...DNS_2_0 })).rejects.toThrow("already entered");
+    const { t, enter } = await forfeitWorld();
+    await enter();
+    expect(await refusal(signedInAs(t, "manager").mutation(api.admin.forfeits.enterForfeit, DNS_2_0))).toEqual({ rule: "notAdmin", account: "manager" });
+    await expect(enter()).rejects.toThrow("already entered");
     expect(await t.run((ctx) => ctx.db.query("series").withIndex("by_forfeitAt", (q) => q.eq("forfeitAt", DNS_2_0.at)).collect())).toHaveLength(1);
   });
 });

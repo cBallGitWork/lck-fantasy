@@ -20,6 +20,14 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 - A formula proposes each player's and coach's first price from last season's data, then an admin
   adjusts them by hand before the competition opens.
 - A rookie with no data is priced by hand.
+- One command writes the formula's prices into the competition's data file (such as
+  `data/lck/season-2027.json`); Craig changes any price there, and prices each rookie, before the
+  competition opens. There is no admin screen for it (Craig, 10 Dec 2026).
+- The formula reads each team's roster for the season, who plays for whom and who is academy,
+  fetched from Leaguepedia's team pages into the data the way the last season's were. Craig
+  checks the rosters before the command runs (Craig, 10 Dec 2026).
+- The LCK Cup opens on the formula's prices too, from the last two seasons (for 2027's Cup, 2026
+  and 2025). Split 1 then starts on fresh prices, as each split does (Craig, 10 Dec 2026).
 - The formula is a mix of data and hand work (Craig, 14 Nov 2026): it sets a base, and Craig then
   sets each price by hand. Prices stay data he can edit, per competition.
 - The base weighs the player's own record and his team's strength, and is not a straight line: the

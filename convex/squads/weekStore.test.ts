@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { internal } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import { refusal } from "../refusal.setup";
 import { LCK_2027 } from "../world/season";
 import { MS_PER_DAY, MS_PER_MINUTE } from "../../shared/time";
@@ -209,7 +209,7 @@ describe("the account is the sign-in's, never the call's (spec/09-onboarding.md:
     const { t, t1, read } = await world();
     const team = { ...LCK, squad: SQUAD, favouriteTeam: t1, country: "KR", agreedVersion: "2026-11-18" };
     const jun = t.withIdentity({ subject: "jun" });
-    await jun.mutation(internal.signIn.store.saveNewTeam, { ...team, teamName: "Jun FC" });
+    await jun.mutation(api.signIn.store.saveNewTeam, { ...team, teamName: "Jun FC" });
     const minjis = await read(1);
     const save = { ...LCK, gameweek: 1, squad: SQUAD, captain: "Ruler" };
     await expect(jun.mutation(week.saveLineup, { ...save, account: ACCOUNT } as never)).rejects.toThrow();

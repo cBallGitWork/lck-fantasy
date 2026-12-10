@@ -5,7 +5,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { sum } from "../../shared/sum";
 import type { Doc, Id } from "../_generated/dataModel";
-import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import type { TestManagerStyle } from "../admin/testManagers";
 import { refuse } from "../refusal";
@@ -40,8 +40,9 @@ const teamArgs = { ...seasonArgs, squad: squadArg, teamName: v.string(), favouri
 
 /** Save team: the guest's squad, bought at this moment's prices, becomes the account's entry for the
  *  season. It starts on 0 points and scores from its first deadline still to come (spec/09, Joining
- *  late); its Captain is the highest-priced starter. Refused, with every reason, when it can't. */
-export const saveNewTeam = internalMutation({
+ *  late); its Captain is the highest-priced starter. Refused, with every reason, when it can't.
+ *  Public, as the front door calls it; who saves is the sign-in's. */
+export const saveNewTeam = mutation({
   args: {
     ...teamArgs,
     country: v.string(),
@@ -181,8 +182,8 @@ async function storeEntry(ctx: MutationCtx, season: Doc<"seasons">, { firstGamew
 }
 
 /** On log-in: whether the signed-in account already has a team this season. If it has, that team wins
- *  and the guest's squad is dropped with no question (spec/09, Signing in again). */
-export const hasTeam = internalQuery({
+ *  and the guest's squad is dropped with no question (spec/09, Signing in again). Public, as the front door reads it. */
+export const hasTeam = query({
   args: seasonArgs,
   handler: async (ctx, args) => {
     const account = await requireSignedIn(ctx);

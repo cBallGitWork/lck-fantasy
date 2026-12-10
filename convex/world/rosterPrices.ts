@@ -7,7 +7,8 @@ import type { OeGame } from "../feeds/oraclesElixir";
 import { firstPrices, type FirstPriceInput } from "../squads/prices";
 import { coachKey, playerKey, type PlayerRole } from "../squads/squad";
 import type { SeasonFile } from "./season";
-import { seasonScores, type SimIds } from "./simPrices";
+import { seasonScores, seasonTeamShares, type SimIds } from "./simPrices";
+import { sum } from "../../shared/sum";
 
 /** A player on a rosters file: his team's code, role and handle, whether he is in its academy, and a
  *  price set by hand, in won. */
@@ -45,21 +46,12 @@ export function rosterPrices(
     const id = idOf.get(p.handle.toLowerCase());
     const seasonPoints = id === undefined ? seasons.map(() => []) : pointsOf(playerKey(id));
     // His past series stand in for series for his team: the most-played in a role is its starter.
-    const played = seasonPoints.reduce((n, xs) => n + xs.length, 0);
+    const played = sum(seasonPoints.map((xs) => xs.length));
     return { key: `${p.team}:${p.handle}`, role: p.role, teamId: p.team, seasonPoints, played, byHand: p.won, academy: p.academy };
   });
   const coaches = codes.map((code) => ({ key: coachKey(code), role: "coach" as const, teamId: code, seasonPoints: pointsOf(coachKey(code)), played: 0 }));
   const inputs: FirstPriceInput[] = [...players, ...coaches];
-  const teamShares = new Map(
-    codes.map((code) => [
-      code,
-      seasons.map(({ record }) => {
-        const r = record.get(code);
-        return r === undefined ? undefined : r.won / r.played;
-      }),
-    ]),
-  );
-  const { prices, line } = firstPrices(inputs, teamShares, settings.prices);
+  const { prices, line } = firstPrices(inputs, seasonTeamShares(seasons, codes), settings.prices);
   const priced = prices.map((price, i) => {
     const { team, role, handle } = i < roster.length ? roster[i]! : { team: codes[i - roster.length]!, role: "coach" as const, handle: undefined };
     return { pick: { team, role, ...(handle === undefined ? {} : { handle }), won: price.won ?? settings.prices.floor }, rookie: price.won === null, teamShare: price.teamShare };

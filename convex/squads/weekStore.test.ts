@@ -207,7 +207,7 @@ describe("two regions keep separate squads (spec/16)", () => {
 describe("the account is the sign-in's, never the call's (spec/09-onboarding.md:23)", () => {
   test("SQ-809: signed in as Jun, a Save sent with Minji's account is refused and her lineup stays as it was", async () => {
     const { t, t1, read } = await world();
-    const team = { ...LCK, squad: SQUAD, favouriteTeam: t1, country: "KR", agreedVersion: "2026-11-18" };
+    const team = { ...LCK, squad: SQUAD, favouriteTeam: t1, country: "South Korea", agreedVersion: "2026-11-18" };
     const jun = t.withIdentity({ subject: "jun" });
     await jun.mutation(api.signIn.store.saveNewTeam, { ...team, teamName: "Jun FC" });
     const minjis = await read(1);

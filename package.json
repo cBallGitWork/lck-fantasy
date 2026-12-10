@@ -19,6 +19,7 @@
     "@convex-dev/auth": "^0.0.98",
     "@tanstack/react-router": "^1.170.46",
     "convex": "^1.50.0",
+    "countries-and-timezones": "^3.11.0",
     "papaparse": "^5.7.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

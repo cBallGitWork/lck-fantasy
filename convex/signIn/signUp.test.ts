@@ -7,7 +7,7 @@ import { firstCaptain, firstScoringGameweek, overBudgetBy, signUpProblems } from
 const prices = byPick(allPicks(validSquad()).map((pick) => [pick, 10 * WON_PER_M]));
 // Fixture values: FPL caps team names at 20 characters; the real cap and teams are data.
 const RULES = { squad: REGULAR_SETTINGS, budget: 100 * WON_PER_M, teamNameMaxLength: 20, teamIds: ["t1", "gen", "hle"] };
-const FIELDS = { teamName: "Faker's Chair", favouriteTeamId: "t1", country: "GB" };
+const FIELDS = { teamName: "Faker's Chair", favouriteTeamId: "t1", country: "United Kingdom" };
 
 describe("signUpProblems", () => {
   test("a valid squad with a team name, favourite team and country becomes an entry", () => {
@@ -51,6 +51,20 @@ describe("signUpProblems", () => {
     expect(signUpProblems(validSquad(), prices, { ...FIELDS, teamName: "가".repeat(20).normalize("NFD") }, RULES)).toEqual([]);
   });
 
+  // spec/09-onboarding.md (Signing up): "Country is picked from a fixed list, so one country is one league".
+  test("the country is one of the fixed list's", () => {
+    expect(signUpProblems(validSquad(), prices, { ...FIELDS, country: "Narnia" }, RULES)).toEqual([{ rule: "unknownCountry", country: "Narnia" }]);
+  });
+
+  // spec/09-onboarding.md (Signing up): a line break becomes a space and invisible characters are
+  // removed, so a name that looks blank is empty (Craig, 9 Dec 2026).
+  test("a name is counted as it is kept: a line break is a space, and a soft hyphen alone is no name", () => {
+    expect(signUpProblems(validSquad(), prices, { ...FIELDS, teamName: "Faker's\nChair" }, RULES)).toEqual([]);
+    expect(signUpProblems(validSquad(), prices, { ...FIELDS, teamName: String.fromCodePoint(0xad, 0xad) }, RULES)).toEqual([
+      { rule: "missing", field: "teamName" },
+    ]);
+  });
+
   test("the favourite team is one of the competition's teams", () => {
     expect(signUpProblems(validSquad(), prices, { ...FIELDS, favouriteTeamId: "lec-team" }, RULES)).toEqual([
       { rule: "unknownTeam", teamId: "lec-team" },
@@ -83,7 +97,8 @@ describe("firstCaptain (spec/09: after Save team)", () => {
     expect(firstCaptain(validSquad(), dear)).toBe(ruler.id);
   });
 
-  test("a tie goes to the first in slot order: top before flex", () => {
+  // spec/09-onboarding.md (Signing up): "A tie on price goes to the first in the lineup, top to flex" (Craig, 9 Dec 2026).
+  test("a tie goes to the first in the lineup, top to flex", () => {
     const tied = new Map(prices).set(pickKey(ruler), 15 * WON_PER_M).set(pickKey(zeus), 15 * WON_PER_M);
     expect(firstCaptain(validSquad(), tied)).toBe(zeus.id);
   });

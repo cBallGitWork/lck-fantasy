@@ -28,14 +28,19 @@ describe("leagues every manager joins", () => {
   test("a change of country moves the manager to its league until the first gameweek's deadline", async () => {
     const { t, t1 } = await world();
     const craig = await entryOf(t, "Faker Fan", "GB", t1);
-    await (await as(t, craig)).mutation(store.changeCountry, { entry: craig, country: " KR " });
+    await (await as(t, craig)).mutation(store.changeCountry, { entry: craig, country: " South Korea " });
     const country = (await (await as(t, craig)).query(store.leaguesOf, { entry: craig })).filter((l) => l.kind === "country");
-    expect(country).toMatchObject([{ country: "KR", size: 1 }]);
+    expect(country).toMatchObject([{ country: "South Korea", size: 1 }]);
     expect(await refusal((await as(t, craig)).mutation(store.changeCountry, { entry: craig, country: " " }))).toEqual({ rule: "noCountry" });
+    // spec/09-onboarding.md (Signing up): "Country is picked from a fixed list, so one country is one league".
+    expect(await refusal((await as(t, craig)).mutation(store.changeCountry, { entry: craig, country: "Korea" }))).toEqual({
+      rule: "unknownCountry",
+      country: "Korea",
+    });
 
     await passFirstDeadline(t, craig);
-    expect(await refusal((await as(t, craig)).mutation(store.changeCountry, { entry: craig, country: "GB" }))).toEqual({ rule: "countryFixed" });
-    expect(await t.run(async (ctx) => (await ctx.db.query("managers").first())?.country)).toBe("KR");
+    expect(await refusal((await as(t, craig)).mutation(store.changeCountry, { entry: craig, country: "United Kingdom" }))).toEqual({ rule: "countryFixed" });
+    expect(await t.run(async (ctx) => (await ctx.db.query("managers").first())?.country)).toBe("South Korea");
   });
 
   test("an entry never entered into its leagues is a broken row: the change says so and changes nothing", async () => {

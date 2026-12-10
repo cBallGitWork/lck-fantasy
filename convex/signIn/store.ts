@@ -3,6 +3,7 @@
 // (spec/08). Each saves for the signed-in account, read from the sign-in and never from an argument (SQ-809).
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
+import { cleanName } from "../../shared/names";
 import { sum } from "../../shared/sum";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
@@ -169,7 +170,7 @@ async function storeEntry(ctx: MutationCtx, season: Doc<"seasons">, { firstGamew
   const entry = await ctx.db.insert("entries", {
     manager,
     season: season._id,
-    teamName: team.teamName.trim().normalize("NFC"),
+    teamName: cleanName(team.teamName),
     favouriteTeam: team.favouriteTeam,
     firstGameweek,
     bank: settings.budget === null ? null : settings.budget - cost,

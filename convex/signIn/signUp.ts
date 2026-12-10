@@ -1,5 +1,6 @@
 // Signing up and joining late (spec/09-onboarding.md): a guest's squad becomes an entry on Save.
-import { isBlankName, nameLength } from "../../shared/names";
+import { isCountry } from "../../shared/countries";
+import { cleanName, isBlankName, nameLength } from "../../shared/names";
 import { budgetProblems, requirePrice, type BudgetProblem, type Prices } from "../squads/budget";
 import { squadProblems, STARTER_SLOTS, type Pick, type Squad, type SquadProblem, type SquadSettings } from "../squads/squad";
 
@@ -23,6 +24,8 @@ export type SignUpProblem =
   | { rule: "missing"; field: keyof SignUpFields }
   | { rule: "teamNameTooLong"; maxLength: number }
   | { rule: "unknownTeam"; teamId: string }
+  /** A country the fixed list doesn't have (spec/09, Signing up). */
+  | { rule: "unknownCountry"; country: string }
   /** A pick sent with another team or role than his roster's (spec/01, Roles). */
   | { rule: "offRoster"; pickId: string };
 
@@ -32,15 +35,18 @@ export function signUpProblems(squad: Squad, prices: Prices, fields: SignUpField
     ...squadProblems(squad, rules.squad),
     ...budgetProblems(squad, prices, rules.budget),
   ].map((problem) => ({ rule: "squad", problem }));
+  const answers = { ...fields, teamName: cleanName(fields.teamName) };
   for (const field of ["teamName", "favouriteTeamId", "country"] as const) {
-    if (isBlankName(fields[field])) problems.push({ rule: "missing", field });
+    if (isBlankName(answers[field])) problems.push({ rule: "missing", field });
   }
-  if (nameLength(fields.teamName.trim()) > rules.teamNameMaxLength) {
+  if (nameLength(answers.teamName) > rules.teamNameMaxLength) {
     problems.push({ rule: "teamNameTooLong", maxLength: rules.teamNameMaxLength });
   }
-  if (fields.favouriteTeamId !== "" && !rules.teamIds.includes(fields.favouriteTeamId)) {
-    problems.push({ rule: "unknownTeam", teamId: fields.favouriteTeamId });
+  if (answers.favouriteTeamId !== "" && !rules.teamIds.includes(answers.favouriteTeamId)) {
+    problems.push({ rule: "unknownTeam", teamId: answers.favouriteTeamId });
   }
+  // One country is one league, so only the list's (Craig, 8 Dec 2026).
+  if (!isBlankName(answers.country) && !isCountry(answers.country.trim())) problems.push({ rule: "unknownCountry", country: answers.country });
   return problems;
 }
 

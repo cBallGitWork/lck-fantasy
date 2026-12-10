@@ -24,7 +24,7 @@ const Dash = () => (
   </div>
 );
 
-/** A player's game: the champion and the points on one line, the crown before them for Player of the Game; under it each K/D/A figure behind its mark. */
+/** A player's game: the champion and the points on one line; under it each K/D/A figure behind its mark. No Player of the Game, as no data holds it (Craig, 8 Dec 2026). */
 function PlayerCell({ game }: { game: GameCell | null }) {
   if (!game) return <Dash />;
   const [kills, deaths, assists] = game.kda;
@@ -33,7 +33,6 @@ function PlayerCell({ game }: { game: GameCell | null }) {
       <div className="series__cell-top">
         <span className="series__champ">{game.champion}</span>
         <span className="series__pts">
-          {game.pog && <LineMark kind="pog" label={WORDS.pog} />}
           <Points points={game.points} counts={game.counts} />
         </span>
       </div>

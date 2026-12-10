@@ -1,10 +1,9 @@
 import { useId, useState, type ReactNode } from "react";
-import { Crest, cx, DOT, FinalTag, GoLink, LinkGo, LiveTag, MeDot, NotFinalTag, PageFrame, score, TabPanel, Tabs, Tag, teamColour, Time, VERSUS, weekLine } from "../../parts";
+import { Crest, cx, DOT, FinalTag, GoLink, LinkGo, LiveTag, NotFinalTag, PageFrame, score, TabPanel, Tabs, Tag, teamColour, Time, VERSUS, weekLine } from "../../parts";
 import { PATHS } from "../../paths";
 import "./series.css";
 import { RosterBoard } from "./Board";
 import { EventsBoard } from "./EventsBoard";
-import { LineMark } from "./LineMark";
 import { gameWon, StatsBoard } from "./StatsBoard";
 import type { SeriesLine } from "../../../convex/gameweeks/seriesLine";
 import type { NextSeries, PlayedSeries, SeriesView, SeriesWhen, Side } from "./types";
@@ -79,15 +78,11 @@ function YouAverage({ line }: { line: SeriesLine }) {
   );
 }
 
-/** Player of the Game in the n-th game: the player whose cell carries the crown. */
-const pogOf = (series: PlayedSeries, i: number) => [...series.home.players, ...series.away.players].find((p) => p.games[i]?.pog);
-
-/** A line a game, side by side, its left edge the winner's colour: `Game 1`, his crest and `T1 won`, the crown and Player of the Game, the length and VOD ↗; a live game its Live tag and clock. */
+/** A line a game, side by side, its left edge the winner's colour: `Game 1`, his crest and `T1 won`, the length and VOD ↗, no Player of the Game (Craig, 8 Dec 2026); a live game its Live tag and clock. */
 function GameLines({ series }: { series: PlayedSeries }) {
   return (
     <div className="series__games" style={{ gridTemplateColumns: `repeat(${series.games.length}, minmax(0, 1fr))` }}>
       {series.games.map((game, i) => {
-        const pog = pogOf(series, i);
         return "clock" in game ? (
           <div key={i} className="series__game-line">
             <b>{gameName(i + 1)}</b>
@@ -99,16 +94,7 @@ function GameLines({ series }: { series: PlayedSeries }) {
             <b>{gameName(i + 1)}</b>
             <Crest team={game.winner} size="crestGame" />
             <span className="series__won">{wonBy(game.winner)}</span>
-            <span className="series__game-end series__pog">
-              {pog && (
-                <>
-                  <LineMark kind="pog" label={WORDS.pog} />
-                  {pog.name}
-                  {pog.mine && <MeDot />}
-                </>
-              )}
-            </span>
-            <span className="num">{game.length}</span>
+            <span className="series__game-end num">{game.length}</span>
             <LinkGo out={game.vod}>{WORDS.vod}</LinkGo>
           </div>
         );

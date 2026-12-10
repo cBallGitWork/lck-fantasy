@@ -23,7 +23,7 @@ export function when(list: Series[], id: string, week: number): SeriesWhen {
 }
 
 /** A game: champion, K/D/A, points and the lines earned; dropped from the best 2 when `counts` is false. */
-export const g = (champion: string, kda: Kda, points: number, lines: LineWord[] = [], counts = true, pog?: true): GameCell => ({ champion, kda, lines, points, counts, pog });
+export const g = (champion: string, kda: Kda, points: number, lines: LineWord[] = [], counts = true): GameCell => ({ champion, kda, lines, points, counts });
 
 export const c = (lines: LineWord[], points: number, counts = true): CoachCell => ({ lines, points, counts });
 
@@ -38,14 +38,14 @@ export const player = (role: RoleKey, name: string, games: (GameCell | null)[], 
 
 /**
  * A Baron Steal FC player's line: his games as every page shows them (src/fixtures/games.ts), the
- * points his squad gives them, at Points' moment or once final. `pog` marks his player-of-the-game games.
+ * points his squad gives them, at Points' moment or once final.
  */
-export function squadLine(role: RoleKey, name: string, seriesId: string, final: boolean, pog: number[] = []): PlayerLine {
+export function squadLine(role: RoleKey, name: string, seriesId: string, final: boolean): PlayerLine {
   const played = playedIn(name, seriesId, final);
   const counted = countedGames(played.games);
   const games = weekGamesOf(name, seriesId, final).map((d, i) => {
     if (!d.champion || !d.kda) throw new Error(`${name}'s game ${i + 1} in ${seriesId} has no champion or K/D/A`);
-    return g(d.champion, d.kda, played.games[i] ?? 0, [...d.lines], counted.has(i), pog.includes(i) || undefined);
+    return g(d.champion, d.kda, played.games[i] ?? 0, [...d.lines], counted.has(i));
   });
   return player(role, name, games, seriesPoints(played.games));
 }

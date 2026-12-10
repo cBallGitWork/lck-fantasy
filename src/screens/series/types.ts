@@ -40,8 +40,6 @@ export interface GameCell {
   lines: readonly LineWord[];
   points: number;
   counts: boolean;
-  /** Player of the Game. */
-  pog?: boolean;
 }
 
 /** The coach's game: the coach lines that scored, and points. */

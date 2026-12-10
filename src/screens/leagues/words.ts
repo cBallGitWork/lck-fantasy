@@ -72,8 +72,10 @@ export const WORDS = {
   openLeague: "Open league",
   /** The Join sheet's error: the code finds no league, or one the manager was removed from (spec/08). */
   noSuchCode: "No league with that code",
-  /** An address naming no league of yours: `/leagues/nobody`. */
+  /** An address naming no league: `/leagues/nobody`. */
   noSuchLeague: "No such league",
+  /** A league its maker deleted, said as it goes, even while you view it (spec/08). */
+  leagueDeleted: "League deleted",
   deleteKey: "Delete league",
 } as const;
 
@@ -85,6 +87,15 @@ export const ofSize = (size: string) => `of ${size}`;
 
 /** `Counts from Week 3`: a private league's first week. */
 export const scoringFrom = (week: number) => `${WORDS.scoringStarts} ${weekName(week)}`;
+
+/** `That code's for an LEC league`: a code from another region's league says whose it is (spec/08). */
+export const otherRegionCode = (competition: string) => `That code's for an ${competition} league`;
+
+/** `Too many wrong codes. Try again Wed 3:40pm.`: Join paused till the hour is up (spec/08). */
+export const joinPausedTill = (when: string) => `Too many wrong codes. Try again ${when}.`;
+
+/** `LCK 2027 · from Week 3`: under a private league's name, its season and the week it counts from (spec/08). */
+export const seasonFrom = (season: string, week: number) => `${season}${DOT}from ${weekName(week)}`;
 
 /** `Week 15 starts Wed 11 Aug`: when a table with none yet starts. */
 export const weekStartsOn = (week: number, starts: string) => `${weekName(week)} starts ${starts}`;

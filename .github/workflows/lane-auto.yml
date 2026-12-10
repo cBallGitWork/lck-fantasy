@@ -15,72 +15,106 @@ name: lane-auto
 on:
   pull_request_target:
     types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+  # The sweep: every open pull request, judged by the same rule. From 2 Dec 2026 every pull_request_target run of this
+  # file ended in a startup failure before any job started, Craig's events too, so nothing was approved or merged.
+  # workflow_run, schedule and workflow_dispatch also run main's copy, and still start (the lead uses them). It passes
+  # when `verify` ends (a pull request was opened or pushed), hourly, and by hand.
+  workflow_run:
+    workflows: [verify]
+    types: [completed]
+  schedule:
+    - cron: "17 * * * *"  # off the hour, GitHub's busiest minute
+  workflow_dispatch:
 
 permissions:
   pull-requests: write
   issues: write  # the one comment that says a pull request waits for Craig
 
+# One sweep at a time, so two never approve or comment on one pull request at once; a pull request's own event runs
+# in a group of its own.
+concurrency:
+  group: lane-auto-${{ github.event_name == 'pull_request_target' && github.event.pull_request.number || 'sweep' }}
+
+env:
+  GUARDS: '^(\.(claude|github)/|scripts/|package\.json$|CLAUDE\.md$)'  # the pipeline's own guards
+  BOT: github-actions[bot]  # the login this file's reviews carry
+  CRAIG_LABEL: lane:craig  # withholds the approval
+
 jobs:
   approve:
     if: >-
-      !contains(github.event.pull_request.labels.*.name, 'lane:craig')
-      && !github.event.pull_request.draft
-      && github.event.pull_request.head.repo.full_name == github.repository
+      github.event_name != 'pull_request_target'
+      || (!contains(github.event.pull_request.labels.*.name, 'lane:craig')
+          && !github.event.pull_request.draft
+          && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          BY_OWNER: ${{ github.event.pull_request.user.login == github.repository_owner }}
-          GUARDS: '^(\.(claude|github)/|scripts/|package\.json$|CLAUDE\.md$)'  # the pipeline's own guards
-          BOT: github-actions[bot]  # the login this job's reviews carry
+          ONE_PR: ${{ github.event.pull_request.number }}  # empty on a sweep
+          OWNER: ${{ github.repository_owner }}
           WAITS: Waits for Craig  # the opening of the one comment that says so
         run: |
-          if [ "$BY_OWNER" != true ]; then
-            # a file moved out of a guard folder counts too, so its old name is read as well
-            guarded=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" \
-              --jq '.[] | .filename, (.previous_filename // empty)' | grep -E "$GUARDS" || true)
-            if [ -n "$guarded" ]; then
-              echo "::notice::Not approved: #$PR is not by the repo's owner and touches the pipeline's guards, so it waits for Craig:"
-              echo "$guarded"
-              # an approval given before a later push added these files is taken back (stale approvals aren't dismissed on push)
-              ids=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews" \
-                --jq ".[] | select(.user.login == \"$BOT\" and .state == \"APPROVED\") | .id")
-              for id in $ids; do
-                gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews/$id/dismissals" \
-                  -f event=DISMISS -f message="Approval withdrawn: this pull request now touches the pipeline's guards and waits for Craig."
-              done
-              # says so on the pull request once, with the one command that merges it: Craig couldn't find
-              # GitHub's approve and bypass controls, and #419 sat green and unmerged (19 Nov 2026)
-              said=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
-                --jq ".[] | select(.user.login == \"$BOT\" and (.body | startswith(\"$WAITS\"))) | .id")
-              if [ -z "$said" ]; then
-                gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$WAITS: it touches the pipeline's guards, so the bot can't approve it.
+          # a sweep reads every open pull request and drops what the job's `if` drops for a single one
+          if [ -n "$ONE_PR" ]; then
+            prs="$ONE_PR"
+          else
+            prs=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq ".[]
+              | select(.draft | not) | select(.head.repo.full_name == \"$GITHUB_REPOSITORY\")
+              | select([.labels[].name] | index(\"$CRAIG_LABEL\") | not) | .number")
+          fi
+          for PR in $prs; do
+            author=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .user.login)
+            if [ "$author" != "$OWNER" ]; then
+              # a file moved out of a guard folder counts too, so its old name is read as well
+              guarded=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" \
+                --jq '.[] | .filename, (.previous_filename // empty)' | grep -E "$GUARDS" || true)
+              if [ -n "$guarded" ]; then
+                echo "::notice::Not approved: #$PR is not by the repo's owner and touches the pipeline's guards, so it waits for Craig:"
+                echo "$guarded"
+                # an approval given before a later push added these files is taken back (stale approvals aren't dismissed on push)
+                ids=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews" \
+                  --jq ".[] | select(.user.login == \"$BOT\" and .state == \"APPROVED\") | .id")
+                for id in $ids; do
+                  gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews/$id/dismissals" \
+                    -f event=DISMISS -f message="Approval withdrawn: this pull request now touches the pipeline's guards and waits for Craig."
+                done
+                # says so on the pull request once, with the one command that merges it: Craig couldn't find
+                # GitHub's approve and bypass controls, and #419 sat green and unmerged (19 Nov 2026)
+                said=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+                  --jq ".[] | select(.user.login == \"$BOT\" and (.body | startswith(\"$WAITS\"))) | .id")
+                if [ -z "$said" ]; then
+                  gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$WAITS: it touches the pipeline's guards, so the bot can't approve it.
           $(echo "$guarded" | sed 's/^/- `/; s/$/`/')
 
           Once its checks are green, Craig merges it with one command, which a session hands him to run:
 
               gh pr merge $PR --squash --admin --delete-branch"
+                fi
+                continue
               fi
-              exit 0
             fi
-          fi
-          gh pr review "$PR" --approve --repo "$GITHUB_REPOSITORY" --body "Approved by the lane-auto rule. The checks decide the merge." \
-            || echo "::warning::Couldn't approve #$PR. Is the repo setting \"Allow GitHub Actions to create and approve pull requests\" on (docs/PIPELINE.md)? It waits for an approval by hand."
+            # one approval is enough (stale approvals aren't dismissed on push), so a sweep never approves twice
+            approved=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews" \
+              --jq ".[] | select(.user.login == \"$BOT\" and .state == \"APPROVED\") | .id")
+            if [ -n "$approved" ]; then echo "#$PR: already approved."; continue; fi
+            gh pr review "$PR" --approve --repo "$GITHUB_REPOSITORY" --body "Approved by the lane-auto rule. The checks decide the merge." \
+              || echo "::warning::Couldn't approve #$PR. Is the repo setting \"Allow GitHub Actions to create and approve pull requests\" on (docs/PIPELINE.md)? It waits for an approval by hand."
+          done
 
   # Takes the approval back when `lane:craig` goes on: the ruleset does not dismiss a stale approval on push, so
   # nothing else would, and the pull request could merge on an approval its labels no longer give.
   withdraw:
     if: >-
-      github.event.action == 'labeled' && github.event.label.name == 'lane:craig'
+      github.event_name == 'pull_request_target' && github.event.action == 'labeled'
+      && github.event.label.name == 'lane:craig'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-          BOT: github-actions[bot]  # the login the approve job's reviews carry
           LABEL_CHANGE: ${{ github.event.action }} ${{ github.event.label.name }}
         run: |
           ids=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews" \

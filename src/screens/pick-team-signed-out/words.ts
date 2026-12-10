@@ -39,6 +39,13 @@ export const WORDS = {
   oneCoach: "One coach only. Remove yours first",
   /** The sign-up sheets (spec/09, Signing up). */
   saveTitle: "Save your team",
+  /** The Log in sheet's title (spec/09, Signing in again). */
+  logIn: "Log in",
+  /** While the server's players are on their way. */
+  loading: "Loading players",
+  /** Once every deadline this season has passed, or before the season is loaded. */
+  shut: "No team to pick",
+  shutLine: "Sign-up opens again before the next season.",
   noPassword: "No password is stored.",
   yourTeam: "Your team",
   teamName: "Team name",
@@ -93,3 +100,24 @@ export const SIGN_IN_FAILED = "Couldn't sign in. Try again. Your squad is kept i
 
 /** `Baron Steal FC is in. 화이팅!`: the one cheer on Save team (spec/09). */
 export const joinedCheer = (teamName: string) => `${teamName.trim()} is in. 화이팅!`;
+
+/** Why the server refused Save team, by its rule (convex/signIn/store.ts). The squad stays kept. */
+export const SAVE_REFUSED = {
+  signedOut: "Sign in first. Your squad is kept in this browser.",
+  seasonOver: "The last deadline has passed. Sign-up is shut for this season.",
+  hasTeam: "This account already has a team.",
+  noManager: "Sign up first. Your squad is kept in this browser.",
+  closed: "Sign-up is by invite only for now.",
+  noInvite: "That invite isn't one of ours.",
+  inviteUsed: "That invite has been used.",
+  signUp: "Not saved. Check your squad and answers, then try again.",
+} as const;
+
+/** `Not saved: ₩0.3m over at today's prices.`: a deadline moved prices since the pick (spec/09). */
+export const overAtToday = (over: string) => `Not saved: ${over} over at today's prices.`;
+
+/** `Too many new teams. Try again Thu 9:00am.`: the account's new-team limit (spec/09). */
+export const tryAgainAt = (when: string) => `Too many new teams. Try again ${when}.`;
+
+/** Save team when the server can't be reached or fails: nothing stored, the squad kept. */
+export const SAVE_FAILED = "Couldn't save. Try again. Your squad is kept in this browser.";

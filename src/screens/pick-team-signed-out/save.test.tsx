@@ -1,0 +1,88 @@
+// @vitest-environment node
+// The front door on the server (Craig, 10 Dec 2026): its list from the server's picks, Log in, and
+// what Save team says when the server refuses it.
+import { ConvexError } from "convex/values";
+import { describe, expect, test, vi } from "vitest";
+import { COUNTRIES } from "../../fixtures/managers";
+import { expectInOrder, html, noop, text } from "../../testing/render";
+import { EMPTY_SQUAD, guestPlayerOf } from "./pick";
+import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
+import { MADE_UP } from "./index";
+import { listed } from "./PlayerList";
+import { refusedLine, savedOrRefused } from "./save";
+import { teamOption } from "./SignUp";
+
+const props: FrontDoorProps = { ...MADE_UP, countries: COUNTRIES, country: "United Kingdom", initialSquad: EMPTY_SQUAD };
+
+/** Picks as the server's `frontDoor` lists them. */
+const SERVER_PLAYERS = [
+  { id: "Chovy", teamId: "GEN", role: "mid" as const, won: 17_000_000 },
+  { id: "Faker", teamId: "T1", role: "mid" as const, won: 18_500_000 },
+  { id: "KT", teamId: "KT", role: "coach" as const, won: 5_500_000 },
+].map(guestPlayerOf);
+
+describe("the list from the server (spec/09, Picking as a guest)", () => {
+  test("a server pick is the list's player, a coach by his team's code, with no points or Owned % yet", () => {
+    expect(SERVER_PLAYERS[1]).toEqual({ name: "Faker", team: "T1", role: "mid", priceWon: 18_500_000, points: null, ownedPct: null });
+    expect(SERVER_PLAYERS[2]).toMatchObject({ name: "KT", team: "KT", role: "coach" });
+  });
+
+  test("Points and Owned % show –, and the list sorts by price", () => {
+    const out = text(<FrontDoor {...props} players={SERVER_PLAYERS} />);
+    expectInOrder(out, ["Sort: Price ▾", "Faker", "₩18.5m", "——", "Chovy", "₩17.0m", "——", "KT", "₩5.5m"]);
+  });
+
+  test("a player with no points yet sorts last by Points", () => {
+    const scored = { ...SERVER_PLAYERS[0]!, name: "Zeus", points: 12 };
+    expect(listed([...SERVER_PLAYERS, scored], { role: null, search: "", team: null, sort: "points" })[0]?.name).toBe("Zeus");
+  });
+
+  test("step 2 offers the server's teams by full name, Save team sending the team's id", () => {
+    expect(teamOption("teams:1", "GEN")).toEqual({ value: "teams:1", label: "Gen.G" });
+    expect(teamOption("teams:9", "XYZ")).toEqual({ value: "teams:9", label: "XYZ" });
+  });
+});
+
+// spec/09, Signing in again; Craig, 10 Dec 2026.
+describe("Log in", () => {
+  test("the top bar's Log in opens the page's sheet, not a link", () => {
+    expect(html(<FrontDoor {...props} />)).toContain('<button type="button" class="top-bar__me top-bar__me--key">Log in ›</button>');
+  });
+
+  test("step 1's sheet, titled Log in: the two keys and the privacy line, no step count, no kept-squad line", () => {
+    const out = text(<FrontDoor {...props} initialStep="logIn" />);
+    expectInOrder(out, ["Log in", "GContinue with Google", "DContinue with Discord", "No password is stored.", "Privacy ›", "Terms ›"]);
+    expect(out).not.toContain("1 of 2");
+    expect(out).not.toContain("is kept while you sign up");
+  });
+});
+
+describe("Save team's refusals are said, never silent (spec/09, Signing up)", () => {
+  const zone = "Europe/London";
+
+  test("a deadline that moved prices says by how much it is over", () => {
+    const problems = [{ rule: "squad" as const, problem: { rule: "overBudget" as const, budget: 100_000_000, cost: 100_300_000 } }];
+    expect(refusedLine({ rule: "signUp", problems }, zone)).toBe("Not saved: ₩0.3m over at today's prices.");
+  });
+
+  test("each rule has its line; the new-team limit says when to try again", () => {
+    expect(refusedLine({ rule: "seasonOver" }, zone)).toBe("The last deadline has passed. Sign-up is shut for this season.");
+    expect(refusedLine({ rule: "signUp", problems: [{ rule: "teamNameTooLong", maxLength: 20 }] }, zone)).toBe("Not saved. Check your squad and answers, then try again.");
+    expect(refusedLine({ rule: "tooManyWrites", kind: "newTeams", retryAt: Date.parse("2027-01-21T09:00:00Z") }, zone)).toBe("Too many new teams. Try again Thu 9:00am.");
+  });
+
+  test("saved, refused by a rule, or failed: each said", async () => {
+    expect(await savedOrRefused(async () => ({}), zone)).toEqual({ saved: true });
+    const refused = async () => {
+      throw new ConvexError({ rule: "hasTeam" });
+    };
+    expect(await savedOrRefused(refused, zone)).toEqual({ refused: "This account already has a team." });
+    const error = vi.spyOn(console, "error").mockImplementation(noop);
+    const broken = async () => {
+      throw new Error("offline");
+    };
+    expect(await savedOrRefused(broken, zone)).toEqual({ refused: "Couldn't save. Try again. Your squad is kept in this browser." });
+    expect(error).toHaveBeenCalledOnce();
+    error.mockRestore();
+  });
+});

@@ -51,6 +51,15 @@
   font-weight: var(--w-semi);
   margin-left: calc(var(--s-2) * -1);
 }
+/* `Log in ›` as a key, where the page opens its own Log in sheet (the front door): read as the link. */
+.top-bar__me--key {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: var(--w-semi);
+  cursor: pointer;
+}
 /* `Menu ▾` shows only on a window narrower than the bar. */
 .top-bar > .menu:has(> .top-bar__menu) {
   display: none;

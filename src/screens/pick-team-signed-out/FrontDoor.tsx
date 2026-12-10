@@ -1,9 +1,8 @@
 import { useCallback, useState } from "react";
 import { allPicks, type Squad } from "../../../convex/squads/squad";
-import type { TeamCode } from "../../fixtures/week3";
 import { Cake, cx, Deadline, formatWon, MainAction, NO_SIGN_IN, NONE, OutlinedKey, PageFrame, PageHead, Toast, ViewToggle, type SignIn } from "../../parts";
 import { BENCH_SLOTS, BenchBar, BenchTile, isBench, LINEUP_ORDER, Rift, RIFT_SLOTS, RIFT_VIEW, ROLE_NAME, Tile, type SquadSlot } from "../../rift";
-import { PlayerList, type ListFilters } from "./PlayerList";
+import { firstSort, PlayerList, type ListFilters } from "./PlayerList";
 import {
   add,
   autoFilled,
@@ -19,8 +18,9 @@ import {
   type FrontDoorRules,
   type GuestPlayer,
 } from "./pick";
-import { continueSignIn, firstSignUpStep, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
-import { keyFor, nextAgainst, WORDS } from "./words";
+import type { SaveOutcome } from "./save";
+import { continueSignIn, firstSignUpStep, LogInSheet, SignUpStepOne, SignUpStepTwo, type SignUpAnswers, type TeamOption } from "./SignUp";
+import { joinedCheer, keyFor, nextAgainst, WORDS } from "./words";
 import "./pick-team-signed-out.css";
 
 /** The front door's two views, as Transfers'. */
@@ -28,10 +28,13 @@ const VIEWS = [RIFT_VIEW, WORDS.listView] as const;
 type View = (typeof VIEWS)[number];
 
 /** What Save team hands the host: the squad and the sign-up answers; who saves is the sign-in's. */
-interface SavedTeam {
+export interface SavedTeam {
   squad: Squad;
-  answers: SignUpAnswers & { favouriteTeam: TeamCode };
+  answers: SignUpAnswers & { favouriteTeam: string };
 }
+
+/** Which sheet is open over the page: none, Save team's two steps, or Log in. */
+type Sheet = 0 | 1 | 2 | "logIn";
 
 export interface FrontDoorProps {
   players: GuestPlayer[];
@@ -40,9 +43,11 @@ export interface FrontDoorProps {
   next: Record<string, string>;
   /** The teams the Team filter offers. */
   teams: string[];
+  /** The teams step 2 offers as the favourite. */
+  favouriteTeams: TeamOption[];
   competition: string;
   week: string;
-  deadline: { local: string; countdown: string };
+  deadline: { local: string; countdown?: string };
   countries: string[];
   /** Where the visitor is (spec/09: country is filled in from it). */
   country: string;
@@ -52,25 +57,44 @@ export interface FrontDoorProps {
   onSquad?: (squad: Squad) => void;
   /** Auto-fill's random, seeded in tests. */
   random?: () => number;
-  /** Opens on a sign-up step, in dev and tests. */
-  initialStep?: 1 | 2;
+  /** Opens on a sheet, in dev and tests. */
+  initialStep?: Sheet;
   /** Convex Auth's sign-in (`useSignIn`); nobody signed in and nothing open when not given. */
   signIn?: SignIn;
-  onSave: (saved: SavedTeam) => void;
+  /** Save team on the server: saved, or the line saying why not. */
+  onSave: (saved: SavedTeam) => Promise<SaveOutcome>;
+  /** Once the cheer has shown: the host takes the new manager to Pick Team (spec/09). */
+  onJoined?: () => void;
 }
 
 /** The front door (front-door/, Craig 17 Nov 2026): the squad on the Rift, its bench and the bar; the list beside it. */
 export function FrontDoor(props: FrontDoorProps) {
-  const { players, rules, signIn = NO_SIGN_IN } = props;
+  const { players, rules, signIn = NO_SIGN_IN, onJoined } = props;
   const [squad, setSquad] = useState(props.initialSquad);
   const [view, setView] = useState<View>(RIFT_VIEW);
-  const [filters, setFilters] = useState<ListFilters>({ role: null, search: "", team: null, sort: "points" });
+  const [filters, setFilters] = useState<ListFilters>({ role: null, search: "", team: null, sort: firstSort(players) });
   const [toast, setToast] = useState<{ message: string; n: number } | null>(null);
-  const [step, setStep] = useState<0 | 1 | 2>(props.initialStep ?? 0);
+  const [step, setStep] = useState<Sheet>(props.initialStep ?? 0);
   const [answers, setAnswers] = useState<SignUpAnswers>({ teamName: "", favouriteTeam: null, country: props.country, ticked: false });
-  const endToast = useCallback(() => setToast(null), []);
+  const [saving, setSaving] = useState(false);
+  // Saved: the cheer shows, then the host takes the manager to Pick Team.
+  const [joined, setJoined] = useState(false);
+  const endToast = useCallback(() => {
+    setToast(null);
+    if (joined) onJoined?.();
+  }, [joined, onJoined]);
 
   const say = (message: string) => setToast({ message, n: (toast?.n ?? 0) + 1 });
+  const continueWith = (chosen: Parameters<typeof continueSignIn>[0]) => void continueSignIn(chosen, signIn).then((line) => line && say(line));
+  const save = async (favouriteTeam: string) => {
+    setSaving(true);
+    const outcome = await props.onSave({ squad, answers: { ...answers, favouriteTeam } });
+    setSaving(false);
+    if ("refused" in outcome) return say(outcome.refused);
+    setStep(0);
+    setJoined(true);
+    say(joinedCheer(answers.teamName));
+  };
   const change = (next: Squad) => {
     setSquad(next);
     props.onSquad?.(next);
@@ -102,6 +126,7 @@ export function FrontDoor(props: FrontDoorProps) {
     <PageFrame
       screen="pick-team-signed-out"
       account={null}
+      onLogIn={() => setStep("logIn")}
       side={<PlayerList players={unpicked(squad, players)} next={props.next} teams={props.teams} filters={filters} onFilters={setFilters} onPick={pick} />}
     >
       <PageHead title={WORDS.title} hangul={WORDS.hangul} sub={<>{props.competition} {props.week} · <Deadline {...props.deadline} /></>}>
@@ -166,26 +191,23 @@ export function FrontDoor(props: FrontDoorProps) {
       )}
       <div className="pick-team-signed-out__bar">
         <span className="quiet">{block}</span>
-        <MainAction disabledReason={block === undefined ? undefined : ""} onClick={() => setStep(firstSignUpStep(signIn.signedIn))}>
+        <MainAction disabledReason={block === undefined && !joined ? undefined : ""} onClick={() => setStep(firstSignUpStep(signIn.signedIn))}>
           {WORDS.save}
         </MainAction>
       </div>
-      {step === 1 && (
-        <SignUpStepOne
-          squadSize={squadSize(rules.squad)}
-          onContinue={(chosen) => void continueSignIn(chosen, signIn).then((line) => line && say(line))}
-          onClose={() => setStep(0)}
-        />
-      )}
+      {step === "logIn" && <LogInSheet onContinue={continueWith} onClose={() => setStep(0)} />}
+      {step === 1 && <SignUpStepOne squadSize={squadSize(rules.squad)} onContinue={continueWith} onClose={() => setStep(0)} />}
       {step === 2 && (
         <SignUpStepTwo
           answers={answers}
           onChange={(patch) => setAnswers({ ...answers, ...patch })}
+          teams={props.favouriteTeams}
           countries={props.countries}
           nameMax={props.nameMax}
           deadline={props.deadline}
+          saving={saving}
           onBack={() => setStep(1)}
-          onSave={() => answers.favouriteTeam && props.onSave({ squad, answers: { ...answers, favouriteTeam: answers.favouriteTeam } })}
+          onSave={() => answers.favouriteTeam && void save(answers.favouriteTeam)}
           onClose={() => setStep(0)}
         />
       )}

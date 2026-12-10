@@ -90,6 +90,23 @@ describe("test managers make their week at each deadline (#400)", () => {
     expect(await play(t, season)).toEqual({ made: 0, gameweek: 1 });
   });
 
+  test("Split 2 starts anew: each picks a whole team on its budget, no transfers (spec/03; #714)", async () => {
+    const { t, season } = await signedUp(3);
+    await t.run(async (ctx) => {
+      for (const row of await ctx.db.query("gameweeks").collect()) if (row.number >= 3) await ctx.db.patch(row._id, { split: 2 });
+    });
+    await hourBefore(t, 3);
+    expect(await play(t, season)).toEqual({ made: 3, gameweek: 3 });
+    const picks = await t.run((ctx) => ctx.db.query("picks").collect());
+    for (const { week, bank, transfers } of await stored(t, 3)) {
+      expect(squadProblems(week.squad, LCK_2027.settings.squad)).toEqual([]);
+      expect(bank).toBeGreaterThanOrEqual(0);
+      expect(transfers).toEqual([]);
+    }
+    expect(picks.filter((row) => row.gameweek === 3)).toHaveLength(3 * 9);
+    expect(await t.run((ctx) => ctx.db.query("alerts").collect())).toEqual([]);
+  });
+
   test("a deadline's price move hands on to them: they make the week it opens", async () => {
     const { t, season } = await signedUp(3);
     await t.mutation(internal.admin.clock.startSimClock, { at: deadlineOf(1) + 2 * MS_PER_HOUR });

@@ -55,6 +55,9 @@ export const WORDS = {
   closedAlert: "Closed",
   close: "Close",
   noSeason: "No season loaded",
+  seasonPicker: "Season",
+  /** A season in the Report's picker: `2027`, or `2026 (sim)` for the simulated one. */
+  seasonOption: (year: number, sim: boolean) => (sim ? `${year} (sim)` : String(year)),
   openAlerts: "Open alerts",
   mismatches: "Points mismatches",
   mismatchesNote: "every one raised, open or closed",

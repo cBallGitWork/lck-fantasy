@@ -15,10 +15,10 @@ import { marketAt, pickOfPrice, pricedPickOf, requireSeason, seasonArgs } from "
 import { bankAfterTransfers, priceOf, requirePrice, requireSellingPrice, type Prices, type Transfer } from "./budget";
 import { buffProblems, type BuffProblem } from "./buffs";
 import { armbandProblems, type Armband, type ArmbandProblem } from "./carry";
-import { allPicks, offRoster, onRoster, pickArg, pickKey, squadArg, squadProblems, STARTER_SLOTS, type Squad, type SquadProblem } from "./squad";
+import { allPicks, offRoster, onRoster, pickArg, pickKey, squadArg, squadProblems, STARTER_SLOTS, type Pick, type Roster, type Squad, type SquadProblem } from "./squad";
 import { arrangeByRole, transferProblems, type TransferProblem } from "./squadAfterTransfers";
-import { buffPlaysOf, buffRules, buyPricesIn, playedBuff, storedWeek, transferWeek, transfersIn, weekRules, weekTransfers, writeWeek, type StoredWeek } from "./storedWeek";
-import { transfersOpen } from "./transfers";
+import { buffPlaysOf, buffRules, buyPricesIn, passArmband, playedBuff, startsAnew, storedWeek, transferWeek, transfersIn, weekRules, weekTransfers, writeWeek } from "./storedWeek";
+import { transfersOpen, type TransferGameweek } from "./transfers";
 
 /** Why a save was refused, for the screen to say; never a silent no. */
 export type WeekRefusal =
@@ -34,6 +34,12 @@ export type WeekRefusal =
   /** Just after the deadline before, while the gameweek loads and its prices move, until `opensAt`
    *  (spec/03, After a deadline): no trade at the old prices. */
   | { rule: "loading"; opensAt: number }
+  /** Split 2 starts anew: no change to the Split 1 team until a team is saved for the split (spec/03). */
+  | { rule: "noTeamYet"; gameweek: number }
+  /** A team is already saved for the split, or the gameweek doesn't open one: changes go through transfers. */
+  | { rule: "teamSaved"; gameweek: number }
+  /** A new team that breaks the squad's rules (spec/01). */
+  | { rule: "squad"; problems: SquadProblem[] }
   /** A confirm that sends no transfers. */
   | { rule: "noTransfers" }
   | { rule: "transfers"; problems: TransferProblem[] }
@@ -53,17 +59,17 @@ export type WeekRefusal =
   | { rule: "buff"; problems: BuffProblem[] }
   | { rule: "noBuffPlayed" };
 
-const refuseWeek = refuse<WeekRefusal>;
+export const refuseWeek = refuse<WeekRefusal>;
 
 /** The season and the gameweek being picked for; who is saving comes from the sign-in. */
-const weekArgs = { ...seasonArgs, gameweek: v.number() };
+export const weekArgs = { ...seasonArgs, gameweek: v.number() };
 
-type WeekArgs = { competition: string; year: number; gameweek: number };
+export type WeekArgs = { competition: string; year: number; gameweek: number };
 
 /** The signed-in account making a `kind` of write; refused as `signedOut` when nobody is signed in,
  *  and when the account's limit for that kind is reached (#617). Test managers' saves, which the
  *  server makes, don't count. */
-async function requireAccount(ctx: MutationCtx, args: WeekArgs, kind: WriteKind): Promise<string> {
+export async function requireAccount(ctx: MutationCtx, args: WeekArgs, kind: WriteKind): Promise<string> {
   const account = await signedInAccount(ctx);
   if (account === null) throw refuseWeek({ rule: "signedOut" });
   const { season } = await requireSeason(ctx, args.competition, args.year);
@@ -73,8 +79,10 @@ async function requireAccount(ctx: MutationCtx, args: WeekArgs, kind: WriteKind)
 
 /** The gameweek being picked for, refused once its deadline has passed or while an earlier one's is
  *  still to come; with the account's entry, the gameweek's prices and roster, and its squad as it
- *  stands, each pick on the team the roster lists him with now (spec/01; Craig, 8 Dec 2026). */
-async function openWeek(ctx: MutationCtx, account: string, args: WeekArgs) {
+ *  stands, each pick on the team the roster lists him with now (spec/01; Craig, 8 Dec 2026). In a
+ *  later split's first week, once its window opens, the Split 1 team can't be changed until a new one
+ *  is saved (spec/03, Between the splits); `newTeam` is that save, refused once one is. */
+export async function openWeek(ctx: MutationCtx, account: string, args: WeekArgs, newTeam = false) {
   const at = await now(ctx);
   const { season, competition } = await requireSeason(ctx, args.competition, args.year);
   const entry = await entryOf(ctx, account, season._id);
@@ -87,26 +95,26 @@ async function openWeek(ctx: MutationCtx, account: string, args: WeekArgs) {
   if (before !== undefined && at < before.deadline) throw refuseWeek({ rule: "notOpen", gameweek: gameweek.number });
   const stored = await storedWeek(ctx, entry._id, gameweek.number);
   if (stored === null) throw new Error(`Entry ${entry._id} has no squad for gameweek ${gameweek.number}.`);
+  const anew = startsAnew(gameweeks, gameweek, stored.savedFor);
+  if (anew) refuseLocked(transferWeek(season, gameweeks, gameweek, entry, competition.timeZone), at);
+  if (anew !== newTeam) throw refuseWeek({ rule: anew ? "noTeamYet" : "teamSaved", gameweek: gameweek.number });
   const { prices, roster } = await marketAt(ctx, season._id, gameweek.number);
   const buyPrices = await buyPricesIn(ctx, gameweeks, gameweek, stored);
   return { at, season, zone: competition.timeZone, entry, gameweeks, gameweek, prices, roster, stored: { ...stored, squad: onRoster(stored.squad, roster), buyPrices } };
 }
 
-/** The armband after the squad is arranged (spec/04): a Captain still starting keeps it; one sold or
- *  benched passes it to whoever now starts in his slot. A second Captain the first's pass landed on
- *  passes his own the same way. */
-function passArmband(before: StoredWeek, after: Squad): Armband {
-  const starting = new Set(after.starters.filter((s) => s.slot !== "coach").map((s) => s.pick.id));
-  const holderOfSlot = (id: string) => {
-    const slot = before.squad.starters.find((s) => s.slot !== "coach" && s.pick.id === id)?.slot;
-    return after.starters.find((s) => s.slot === slot)!.pick.id;
-  };
-  const pass = (id: string) => (starting.has(id) ? id : holderOfSlot(id));
-  const captain = pass(before.armband.captain);
-  const { secondCaptain } = before.armband;
-  if (secondCaptain === undefined) return { captain };
-  const second = pass(secondCaptain);
-  return { captain, secondCaptain: second === captain ? holderOfSlot(secondCaptain) : second };
+/** Refused while the gameweek's transfers are shut: between the splits, or while it loads (spec/03). */
+function refuseLocked(window: TransferGameweek, at: number) {
+  if (!transfersOpen(window, at)) throw refuseWeek({ rule: window.opensSplit ? "transfersLocked" : "loading", opensAt: window.opensAt });
+}
+
+/** Refused unless each pick sent is priced and has his roster's team and role, checked before any
+ *  rule counts them (spec/01). */
+export function refuseOnMarket(sent: readonly Pick[], prices: Prices, roster: Roster) {
+  const unpriced = sent.find((p) => priceOf(p, prices) === undefined);
+  if (unpriced !== undefined) throw refuseWeek({ rule: "unpriced", pickId: unpriced.id });
+  const [forged] = offRoster(sent, roster);
+  if (forged !== undefined) throw refuseWeek({ rule: "offRoster", pickId: forged.id });
 }
 
 /** Confirm transfers together (spec/03): each pick out sells at his selling price (spec/02, Selling)
@@ -123,14 +131,8 @@ export const confirmTransfers = internalMutation({
 export async function confirmTransfersFor(ctx: MutationCtx, account: string, args: WeekArgs & { transfers: Transfer[] }) {
   const { at, season, zone, entry, gameweeks, gameweek, prices, roster, stored } = await openWeek(ctx, account, args);
   if (args.transfers.length === 0) throw refuseWeek({ rule: "noTransfers" });
-  const window = transferWeek(season, gameweeks, gameweek, entry, zone);
-  if (!transfersOpen(window, at)) throw refuseWeek({ rule: window.opensSplit ? "transfersLocked" : "loading", opensAt: window.opensAt });
-  // Each pick's team and role are his roster's, checked before any rule counts them (spec/01).
-  const sent = args.transfers.flatMap((t) => [t.out, t.in]);
-  const unpriced = sent.find((p) => priceOf(p, prices) === undefined);
-  if (unpriced !== undefined) throw refuseWeek({ rule: "unpriced", pickId: unpriced.id });
-  const [forged] = offRoster(sent, roster);
-  if (forged !== undefined) throw refuseWeek({ rule: "offRoster", pickId: forged.id });
+  refuseLocked(transferWeek(season, gameweeks, gameweek, entry, zone), at);
+  refuseOnMarket(args.transfers.flatMap((t) => [t.out, t.in]), prices, roster);
   const rules = weekRules(season, gameweek);
   const problems = transferProblems(stored.squad, args.transfers, rules.squad);
   if (problems.length > 0) throw refuseWeek({ rule: "transfers", problems });

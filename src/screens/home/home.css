@@ -7,6 +7,12 @@
   align-items: center;
   margin-bottom: var(--s-2);
 }
+/* The hangul banner beside the team name, at the size the grey hangul had. */
+.home__banner {
+  margin-left: var(--s-3);
+  font-size: var(--size-lead);
+  vertical-align: middle;
+}
 .home__what {
   margin: 0 0 var(--s-4);
   font-size: var(--size-small);

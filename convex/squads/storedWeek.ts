@@ -53,6 +53,32 @@ export async function buyPricesIn(ctx: QueryCtx, gameweeks: readonly Doc<"gamewe
   return new Map([...buyPrices].map(([key, won]) => [key, fresh.get(key) ?? won]));
 }
 
+/** The armband after the squad is arranged (spec/04): a Captain still starting keeps it; one sold or
+ *  benched passes it to whoever now starts in his slot. A second Captain the first's pass landed on
+ *  passes his own the same way. */
+export function passArmband(before: StoredWeek, after: Squad): Armband {
+  const starting = new Set(after.starters.filter((s) => s.slot !== "coach").map((s) => s.pick.id));
+  const holderOfSlot = (id: string) => {
+    const slot = before.squad.starters.find((s) => s.slot !== "coach" && s.pick.id === id)?.slot;
+    return after.starters.find((s) => s.slot === slot)!.pick.id;
+  };
+  const pass = (id: string) => (starting.has(id) ? id : holderOfSlot(id));
+  const captain = pass(before.armband.captain);
+  const { secondCaptain } = before.armband;
+  if (secondCaptain === undefined) return { captain };
+  const second = pass(secondCaptain);
+  return { captain, secondCaptain: second === captain ? holderOfSlot(secondCaptain) : second };
+}
+
+/** Whether `gameweek` opens a later split and the entry has saved no team for it yet (`savedFor`
+ *  before it): Split 2 is a reset, so its first week starts on an empty pitch with the split's budget,
+ *  as the season's first does (spec/03, Between the splits; Craig, 10 Dec 2026). `gameweeks` is the
+ *  season's. */
+export function startsAnew(gameweeks: readonly Doc<"gameweeks">[], gameweek: Doc<"gameweeks">, savedFor: number): boolean {
+  const before = gameweeks.find((one) => one.number === gameweek.number - 1);
+  return before !== undefined && before.split !== gameweek.split && savedFor < gameweek.number;
+}
+
 /** An entry's pick rows standing for `gameweek`: those of the latest gameweek up to it that has any,
  *  as a squad carries over each deadline nobody changed it. Null before its first gameweek. */
 export async function latestPicks(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<Doc<"picks">[] | null> {

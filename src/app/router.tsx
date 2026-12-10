@@ -1,9 +1,18 @@
-import { createRootRoute, createRoute, createRouter, Outlet, useRouterState, type RouterHistory } from "@tanstack/react-router";
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+  redirect,
+  useRouterState,
+  type ParsedLocation,
+  type RouterHistory,
+} from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { DEV_STATES_PATH } from "./devStates";
 import { DevStatesPage } from "./DevStatesPage";
 import { AppFrame } from "../parts";
-import { BARE_COMPARE, pageTitle, PATHS, type ScreenKey } from "../paths";
+import { BARE_COMPARE, canonicalPath, pageTitle, PATHS, type ScreenKey } from "../paths";
 import { AdminScreen } from "../screens/admin";
 import { CoachCardScreen } from "../screens/coach-card";
 import { CompareScreen, toStatsWithNoPlayer } from "../screens/compare";
@@ -46,7 +55,13 @@ function Root() {
   );
 }
 
-const rootRoute = createRootRoute({ component: Root, notFoundComponent: NotFoundScreen });
+/** A typed address that isn't its page's one (`/Points/02/`) goes to it (`/points/2`), in place of it in history (spec/12). */
+export function toOneAddress({ location }: { location: Pick<ParsedLocation, "pathname" | "searchStr" | "hash"> }) {
+  const path = canonicalPath(location.pathname);
+  if (path !== location.pathname) throw redirect({ href: `${path}${location.searchStr}${location.hash ? `#${location.hash}` : ""}`, replace: true });
+}
+
+const rootRoute = createRootRoute({ component: Root, notFoundComponent: NotFoundScreen, beforeLoad: toOneAddress });
 
 const screen = <P extends (typeof PATHS)[ScreenKey]>(path: P, component: () => ReactElement) =>
   createRoute({ getParentRoute: () => rootRoute, path, component });

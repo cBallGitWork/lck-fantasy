@@ -113,6 +113,37 @@ describe("transfers (spec/03)", () => {
     expect(await refusal(confirm(2, [clozer, scout]))).toEqual({ rule: "transfersLocked", opensAt: deadline - 14 * MS_PER_DAY });
   });
 
+  describe("selling (spec/02, Selling)", () => {
+    const won = (handle: string) => LCK_2027.prices[0]!.picks.find((p) => p.handle === handle)!.won;
+    /** Zeus's price from a gameweek, as a move or a split's fresh prices store it. */
+    const zeusFrom = (t: Awaited<ReturnType<typeof world>>["t"], fromGameweek: number, price: number) =>
+      t.run(async (ctx) => {
+        const { _id } = (await ctx.db.query("seasons").first())!;
+        await ctx.db.insert("prices", { season: _id, fromGameweek, team: "HLE", role: "top", handle: "Zeus", won: price });
+      });
+
+    test("a sale pays the buying price plus half the rise; a fall is taken in full", async () => {
+      const { t, confirm, undo, pass } = await world();
+      await pass(1);
+      await zeusFrom(t, 2, won("Zeus") + m(0.4));
+      // Up ₩0.4m since he was bought: he sells for ₩0.2m more.
+      expect(await confirm(2, [zeus, kingen])).toMatchObject({ bank: m(6) + won("Zeus") + m(0.2) - won("Kingen") });
+      await undo(2, 1);
+      await zeusFrom(t, 3, won("Zeus") - m(0.4));
+      await pass(2);
+      expect(await confirm(3, [zeus, kingen])).toMatchObject({ bank: m(6) + won("Zeus") - m(0.4) - won("Kingen") });
+    });
+
+    test("Split 2's fresh price is the buying price, so Split 1's rise isn't halved again", async () => {
+      const { t, confirm, pass } = await world(season([1, 2, 2]));
+      await zeusFrom(t, 2, won("Zeus") + m(1));
+      await zeusFrom(t, 3, won("Zeus") + m(1.4));
+      await pass(2);
+      // Bought for Split 1, his squad unsaved since: he sells for Split 2's price and half the ₩0.4m since.
+      expect(await confirm(3, [zeus, kingen])).toMatchObject({ bank: m(6) + won("Zeus") + m(1.2) - won("Kingen") });
+    });
+  });
+
   test("TR-420: just after a deadline the next week loads, no confirm at the old prices; then it trades at the new", async () => {
     const { t, confirm, bank, pass } = await world();
     // Week 1's deadline 10 minutes ago, inside data/lck's 60 loading minutes; the move not yet stored.

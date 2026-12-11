@@ -199,7 +199,7 @@ export const adminItems = (actions: LeagueActions, setMode: (mode: MakerMode) =>
 ];
 
 /** Rename, in place on the band: the name as a box with its count, then Save and Back. Enter saves, Esc goes back. A blank name is refused, as Create refuses it; an unchanged one keeps the old. */
-function RenameField({ name, maxLength, onDone }: { name: string; maxLength: number; onDone: (name: string | null) => void }) {
+export function RenameField({ name, maxLength, onDone }: { name: string; maxLength: number; onDone: (name: string | null) => void }) {
   const [value, setValue] = useState(name);
   const refused = nameReason(value);
   const save = () => {
@@ -223,7 +223,7 @@ function RenameField({ name, maxLength, onDone }: { name: string; maxLength: num
         />
         <small className="num">{nameCount(value.length, maxLength)}</small>
       </span>
-      <MainAction disabledReason={refused} onClick={save}>
+      <MainAction saves disabledReason={refused} onClick={save}>
         {WORDS.save}
       </MainAction>
       <OutlinedKey onClick={() => onDone(null)}>{BACK}</OutlinedKey>

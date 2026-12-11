@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /** Calls `changed` whenever the browser goes offline or comes back. */
-const listen = (changed: () => void) => {
+export const listen =(changed: () => void) => {
   window.addEventListener("online", changed);
   window.addEventListener("offline", changed);
   return () => {
@@ -11,7 +11,7 @@ const listen = (changed: () => void) => {
 };
 
 /** Whether the browser has its connection; where nothing says it hasn't (a server, a test), it has. */
-const isOnline = () => typeof navigator === "undefined" || navigator.onLine !== false;
+export const isOnline =() => typeof navigator === "undefined" || navigator.onLine !== false;
 
 /** Whether the browser has its connection, as it changes: the offline line and the save keys read it (spec/12). */
 export const useOnline = () => useSyncExternalStore(listen, isOnline, isOnline);

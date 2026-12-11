@@ -28,7 +28,7 @@ export const WORDS = {
   you: "You",
   average: HEADS.average,
   /** The hover on each root-for figure, its one explanation (Craig, 9 Dec 2026). */
-  rootForHint: "Your stake minus his EO. Plus: cheer him on. Minus: he helps the field more than you.",
+  rootForHint: "Plus: his points help you. Minus: they help rivals more.",
   noSuchSeries: "No such series",
   /** The way on from a missing series: `LCK hub`. */
   hub: `${REGION.name} hub`,

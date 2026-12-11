@@ -207,6 +207,13 @@ const confirmedOf = (row: Doc<"transfers">): ConfirmedTransfer => ({
 export const transfersIn = (ctx: QueryCtx, entry: Id<"entries">, gameweek: number) =>
   ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).collect();
 
+/** How many regular transfers an entry made in `gameweek`, the tie chain's first step (spec/08, Tables):
+ *  every transfer in a week with a limit, none in an unlimited one (a split's first, an unlimited
+ *  stage's, the entry's own first), as FPL leaves out a Wildcard's. */
+export async function regularTransfers(ctx: QueryCtx, week: TransferGameweek, entry: Id<"entries">, gameweek: number): Promise<number> {
+  return week.unlimited ? 0 : (await transfersIn(ctx, entry, gameweek)).length;
+}
+
 /** The free transfers an entry has for `gameweek`, and the hits its confirms there take so far and
  *  the points they cost, from every gameweek's confirms since its first: each settled under its own
  *  settings, its unused free ones banked (spec/03, spec/10). Reads the entry's season, its competition's

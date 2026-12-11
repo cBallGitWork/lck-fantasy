@@ -6,6 +6,9 @@ import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fix
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { lckOeId } from "../world/teams.fixture";
+import { pickKey, type Pick } from "../squads/squad";
+import { pickOfPrice, priceRowsOf } from "../world/season";
+import { WON_PER_M } from "../../shared/money";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 
 /** DRX's 2025 team stands in for Kiwoom DRX, KRX, whose Oracle's Elixir id is 2026's. */
@@ -41,10 +44,22 @@ export const T1_SQUAD: Row[] = [
   ["bench", "T1", "jungle", "Guwon"],
 ];
 
-/** BRION v DRX loaded, as gameweek 1 of the LCK's 2027 season, DRX's row as KRX's. */
+/** Every pick of both squads costs ₩10m from gameweek 1, in place of any price the season file gives
+ *  him, so a squad of nine is worth ₩90m. */
+export const SQUAD_PRICE = 10 * WON_PER_M;
+
+/** BRION v DRX loaded, as gameweek 1 of the LCK's 2027 season, DRX's row as KRX's, and both squads priced. */
 export async function world() {
   const t = convexTest(schema, modules);
   const season = await t.mutation(internal.world.season.loadSeason, {});
+  await t.run(async (ctx) => {
+    const picks = new Map([...BRO_SQUAD, ...T1_SQUAD].map(([, team, role, handle]) => {
+      const priced = { team, role: role as Pick["role"], handle };
+      return [pickKey(pickOfPrice(priced)), priced];
+    }));
+    for (const row of await priceRowsOf(ctx, season)) if (picks.has(pickKey(pickOfPrice(row)))) await ctx.db.delete(row._id);
+    for (const priced of picks.values()) await ctx.db.insert("prices", { season, fromGameweek: 1, ...priced, won: SQUAD_PRICE });
+  });
   await t.mutation(internal.feeds.load.loadOracleElixir, { rows: OE_FIXTURE_ROWS, league: OE_FIXTURE_LEAGUE });
   const { series, t1 } = await t.run(async (ctx) => {
     const drx = (await ctx.db.query("teams").withIndex("by_oeId", (q) => q.eq("oeId", DRX)).unique())!;

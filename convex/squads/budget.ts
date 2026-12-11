@@ -57,6 +57,12 @@ export function bankAfterTransfers(bank: number, transfers: Transfer[], prices: 
   return transfers.reduce((total, transfer) => total + requireSellingPrice(transfer.out, prices, buyPrices) - requirePrice(transfer.in, prices), bank);
 }
 
+/** A team's value as FPL shows it: its picks at `prices` plus its bank, none with the budget off: the
+ *  tie chain's third step, the lower ranking higher (spec/08, Tables). Throws on a pick with no price. */
+export function teamValue(squad: Squad, bank: number | null, prices: Prices): number {
+  return sum(allPicks(squad).map((pick) => requirePrice(pick, prices))) + (bank ?? 0);
+}
+
 /** A pick's current price; throws when the price list doesn't know it, rather than count it as free. */
 export function requirePrice(pick: Pick, prices: Prices): number {
   const price = priceOf(pick, prices);

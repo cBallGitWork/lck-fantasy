@@ -21,7 +21,10 @@ const NOT_SCORING = { points: 0, hitPoints: 0, transfers: 0, captainPoints: 0, t
 
 /** An entry's scoring week as stored: its points after hits, what the hits took off, and the tie
  *  chain's steps (spec/08, Tables): its regular transfers, its Captains' points and its team's value
- *  at the gameweek's prices with the bank it holds now. */
+ *  at the gameweek's prices with the bank it holds now. Every pick has a price here: a squad is saved
+ *  only with each pick priced (`budgetProblems`), a transfer only with its pick in priced
+ *  (`bankAfterTransfers`), and a price row holds for every later gameweek
+ *  until a newer one replaces it (`pricesFor`), so `teamValue` throws only on a data fault. */
 async function weekRow(ctx: QueryCtx, stored: Awaited<ReturnType<typeof storedGameweek>>, entry: Doc<"entries">, week: ManagerWeek, prices: Prices) {
   const games = squadGames(week.squad, stored.games);
   const limits = transferWeek(stored.season, stored.gameweeks, stored.gameweek, entry, stored.zone);

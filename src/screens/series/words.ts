@@ -27,6 +27,8 @@ export const WORDS = {
   /** The line at the meta row's right: `You 31 · Average 24`, your points from the series and the average manager's. */
   you: "You",
   average: HEADS.average,
+  /** The hover on each root-for figure, its one explanation (Craig, 9 Dec 2026). */
+  rootForHint: "Your stake minus his EO. Plus: cheer him on. Minus: he helps the field more than you.",
   noSuchSeries: "No such series",
   /** The way on from a missing series: `LCK hub`. */
   hub: `${REGION.name} hub`,
@@ -47,6 +49,9 @@ export const EVENT = {
   elders: "Most elders",
   quickWin: "Quick win",
 } as const;
+
+/** `EO 40%`: a player's effective ownership for the week, under his name. */
+export const eoOf = (pct: string) => `EO ${pct}`;
 
 /** `Game 1`: a game line's and a game column's head. */
 export const gameName = (n: number) => `Game ${n}`;

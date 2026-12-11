@@ -14,14 +14,17 @@ const account = MANAGER.team;
 /** The page above its footer. */
 const page = (out: string) => out.split("<footer")[0] ?? "";
 
-/** Each side of each board row: its opening tag, its text and its markup. */
+/** Markup without each name's EO line, which ownership.test.tsx reads. */
+const withoutOwnership = (markup: string) => markup.replace(/<small class="series__eo[^"]*">.*?<\/small>/g, "");
+
+/** Each side of each board row: its opening tag, its text (each EO line left out) and its markup. */
 const halves = (out: string) =>
   page(out)
     .split('<div class="series__half')
     .slice(1)
     .map((piece) => {
       const markup = piece.split('<div class="series__spine')[0] ?? "";
-      return { tag: piece.split(">")[0] ?? "", words: plain(`<div${markup}`), markup };
+      return { tag: piece.split(">")[0] ?? "", words: plain(`<div${withoutOwnership(markup)}`), markup };
     });
 
 /** The half naming `name`. */
@@ -271,7 +274,7 @@ describe("before it starts (1440-next.png)", () => {
     const rows = out
       .split('<div class="series__row')
       .slice(1)
-      .map((row) => plain(`<div${row}`));
+      .map((row) => plain(`<div${withoutOwnership(row)}`));
     expect(rows).toEqual(["ZeusTopSiwoo", "KanaviJungleLucid", "ZekaMidShowMaker", "GumayusiBotAiming", "DelightSupportBeryL", "HommeCoachcvMax"].map((row) => expect.stringContaining(row)));
     expect(placeOfHalf(out, "Delight")).toContain("series__half--mine");
   });

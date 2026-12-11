@@ -1,10 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Cake, Crest, cx, GoLink, MeDot, teamColour, TeamBar } from "../../parts";
+import { Cake, Crest, cx, GoLink, Hint, MeDot, pct, signed, teamColour, TeamBar } from "../../parts";
 import { cardGo } from "../../paths";
 import { RoleIcon, ROLE_KEYS, ROLE_NAME, type IconKey } from "../../rift";
 import { measureVar } from "../../theme/tokens";
 import "./board.css";
+import "./ownership.css";
 import type { Person, Roster, Side } from "./types";
+import { eoOf, WORDS } from "./words";
 
 // The Series board's shared pieces (approved/series/, Layout): one panel for both teams, mirrored
 // about a centre spine as the broadcast's lineups strip. Events and Player stats draw on it, and the
@@ -65,6 +67,27 @@ export function Name({ person, coach = false, after }: { person: Person; coach?:
   );
 }
 
+/** Who to root for: your stake in him minus his effective ownership, in hundredths so the sum is
+ *  exact (spec/12, Series page; Craig, 9 Dec 2026). Example: you start Chovy at 40%, so +0.6; you
+ *  don't have Faker at 40%, so −0.4. */
+export const rootFor = (stake: number, eoPct: number) => (Math.round(stake * 100) - eoPct) / 100;
+
+/** Under a name: his effective ownership for the week, then, before and during the series and with
+ *  a team, who to root for, green for and red against, explained by its hover (Craig, 9 Dec 2026). */
+export function Ownership({ person, root }: { person: Person; root: boolean }) {
+  const figure = person.stake === undefined ? undefined : rootFor(person.stake, person.eoPct);
+  return (
+    <small className="series__eo quiet num">
+      {eoOf(pct(person.eoPct))}
+      {root && figure !== undefined && (
+        <Hint line={WORDS.rootForHint} className={cx("series__root", figure > 0 && "series__root--for", figure < 0 && "series__root--against")}>
+          {signed(figure)}
+        </Hint>
+      )}
+    </small>
+  );
+}
+
 /** A role's icon over its word, in the spine, as tall as the role's lines. */
 export function Spine({ icon, rows = 1 }: { icon: IconKey; rows?: number }) {
   return (
@@ -82,6 +105,7 @@ export function RosterBoard({ home, away }: { home: Roster; away: Roster }) {
       <div className={cx("series__half", "series__half--roster", `series__half--${end}`, person.mine && "series__half--mine")} style={sideColumn(end)}>
         <div className="series__name">
           <Name person={person} coach={coach} />
+          <Ownership person={person} root />
         </div>
       </div>
     );

@@ -93,6 +93,11 @@ describe("nothing live", () => {
   const out = text(<LiveIdle {...LIVE_IDLE} picker={idlePicker} />);
   const page = html(<LiveIdle {...LIVE_IDLE} picker={idlePicker} />);
 
+  test("the top bar's Live has no dot; with a series live it has (UI-012)", () => {
+    expect(page).not.toContain("top-bar__item--live");
+    expect(html(<LiveNow {...LIVE_NOW} picker={picker} />)).toContain("top-bar__item--live");
+  });
+
   test("shows the next series and its countdown, the last series final, and the week final", () => {
     expectInOrder(out, [
       "Next · Sunday · Split 1 Week 3 · Bo3", "KRXvBRO", "8:00am", "1h20m",

@@ -77,18 +77,21 @@ Craig, 13 Nov 2026:
   first series is Wednesday 17:00 KST, so the deadline is 16:45; transfers open at 16:45 two
   Wednesdays before. Two weeks by the calendar, at the same local clock time, even across a clock
   change (Craig, 9 Dec 2026).
-- Each split has a fresh set of prices (Craig, 17 Nov 2026). When Split 2's transfers reopen,
-  every squad is repriced at them and its bank becomes the split's budget minus the squad's new
-  value, so team value resets and the Road to MSI raise ([spec/10](10-season-and-gameweeks.md))
-  is gone. A bank can fall below zero. Example: a budget of ₩100m and a squad now worth ₩103m
-  leave −₩3m.
-- In that window every squad must get back to a bank of zero or more and to the regular cap of 2
-  per team, the coach included.
-- A squad still over at the deadline is fixed by Flol, at no points cost:
-  1. For each team over the cap, it sells the most expensive extra.
-  2. While the bank is below zero, it sells the most expensive player left.
+- Each split has a fresh set of prices (Craig, 17 Nov 2026), so team value resets and the Road to
+  MSI raise ([spec/10](10-season-and-gameweeks.md)) is gone.
+- Split 2 is a reset: every manager picks their team again, from an empty pitch, with the split's
+  budget at its prices, as in the season's first week (Craig, 10 Dec 2026).
+- A manager who saves no Split 2 team by its first deadline keeps their Split 1 team at Split 2's
+  prices, its bank the split's budget minus that value, and Flol fixes it at no points cost
+  (Craig, 10 Dec 2026). Example: a budget of ₩100m and the old team now worth ₩103m leave −₩3m,
+  so Flol sells.
+  1. For each team over the cap of 2, it sells the most expensive extra.
+  2. While the bank is below zero, it sells the most expensive pick left, the coach included
+     (Craig, 10 Dec 2026). Example: a ₩16m coach goes before a ₩9m player.
   3. For each sale, it buys the cheapest player of the same role, or the cheapest coach, that
      keeps the squad within the cap.
+- When Flol's fix sells the Captain, the armband passes as when a manager sells him: to whoever
+  starts in his slot ([spec/04](04-captain.md)) (Craig, 10 Dec 2026).
 - A manager whose squad Flol fixed sees it on Transfers, with the week's confirms: what it sold
   and bought (Craig, 8 Dec 2026). Example: `Flol: Peyz → Envyy`.
 - The same holds when the cap drops back to 2 after a knockout stage inside a split, such as Road

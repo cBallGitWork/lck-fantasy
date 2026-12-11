@@ -48,6 +48,8 @@ function madeUpSeries(pick: Pick, random: () => number): PickSeries {
         firstBlood: random() < 0.1,
         biggestMultikill: [0, 0, 0, 2, 3, 4, 5][upTo(random, 6)]!,
         steals: Number(random() < 0.05),
+        won: random() < 0.5,
+        lengthSeconds: 800 + upTo(random, 1800),
       }),
     ),
   };

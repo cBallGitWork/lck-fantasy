@@ -50,7 +50,7 @@ function seasonScores(games: readonly OeGame[], ids: SimIds, scoring: Settings["
     const perPick = new Map<string, number[]>();
     for (const game of series.games) {
       for (const p of game.players) {
-        const stats = playerGameStats(p, new Map([[p.participantId, { soloKills: 0, steals: 0 }]]));
+        const stats = playerGameStats(game, p, new Map([[p.participantId, { soloKills: 0, steals: 0 }]]));
         add(perPick, playerKey(ids.players.get(p.playerId) ?? p.playerId), [], (xs) => [...xs, total(scorePlayerGame(stats, scoring.player))]);
       }
       for (const team of game.teams) {

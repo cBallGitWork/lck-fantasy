@@ -1,6 +1,6 @@
 import { WON_PER_M } from "../../shared/money";
 import { describe, expect, test } from "vitest";
-import { bankAfterTransfers, budgetProblems } from "./budget";
+import { bankAfterTransfers, budgetProblems, sellingPrice, teamValue } from "./budget";
 import { byPick, chovy, coach, faker, ktCoach, player, validSquad } from "./squads.fixture";
 import { allPicks, pickKey } from "./squad";
 
@@ -51,26 +51,63 @@ describe("budgetProblems", () => {
   });
 });
 
+const m = (x: number) => Math.round(x * WON_PER_M);
+
+describe("sellingPrice (spec/02, Selling)", () => {
+  test("half of a rise: Faker bought at ₩15m, now ₩15.4m, sells for ₩15.2m", () => {
+    expect(sellingPrice(m(15), m(15.4))).toBe(m(15.2));
+  });
+
+  test("each ₩0.2m step up gives ₩0.1m, an odd ₩0.1m of rise rounded down", () => {
+    expect(sellingPrice(m(15), m(15.2))).toBe(m(15.1));
+    expect(sellingPrice(m(15), m(15.1))).toBe(m(15));
+    expect(sellingPrice(m(15), m(15.6))).toBe(m(15.3));
+  });
+
+  test("a fall is taken in full: at ₩14.6m he sells for ₩14.6m", () => {
+    expect(sellingPrice(m(15), m(14.6))).toBe(m(14.6));
+    expect(sellingPrice(m(15), m(15))).toBe(m(15));
+  });
+});
+
 describe("bankAfterTransfers", () => {
-  test("selling pays the full current price, buying costs the new pick's", () => {
-    // Bought at ₩7.5m, Chovy has risen to ₩9.0m: selling him pays all ₩9.0m.
+  test("selling pays the selling price, buying costs the new pick's current price", () => {
+    // Bought at ₩7.6m, Chovy has risen to ₩9.0m: he sells for ₩8.3m, ₩7.6m and half the ₩1.4m rise.
     const prices = byPick([
-      [chovy, 9 * WON_PER_M],
-      [faker, 8.5 * WON_PER_M],
+      [chovy, m(9)],
+      [faker, m(8.5)],
     ]);
-    const bank = bankAfterTransfers(0.5 * WON_PER_M, [{ out: chovy, in: faker }], prices);
-    expect(bank).toBe(1 * WON_PER_M);
+    const bank = bankAfterTransfers(m(0.5), [{ out: chovy, in: faker }], prices, byPick([[chovy, m(7.6)]]));
+    expect(bank).toBe(m(0.3));
   });
 
   test("swapping the coach moves the bank like a player", () => {
     const prices = byPick([
-      [ktCoach, 6 * WON_PER_M],
-      [coach("t1"), 7 * WON_PER_M],
+      [ktCoach, m(6)],
+      [coach("t1"), m(7)],
     ]);
-    expect(bankAfterTransfers(0, [{ out: ktCoach, in: coach("t1") }], prices)).toBe(-1 * WON_PER_M);
+    expect(bankAfterTransfers(0, [{ out: ktCoach, in: coach("t1") }], prices, byPick([[ktCoach, m(6)]]))).toBe(m(-1));
   });
 
   test("a swap with an unpriced pick throws rather than treat him as free", () => {
-    expect(() => bankAfterTransfers(0, [{ out: chovy, in: ktCoach }], new Map())).toThrow("No current price for player:chovy.");
+    expect(() => bankAfterTransfers(0, [{ out: chovy, in: ktCoach }], new Map(), byPick([[chovy, m(6)]]))).toThrow("No current price for player:chovy.");
+  });
+
+  test("a pick out with no buying price throws rather than guess one", () => {
+    expect(() => bankAfterTransfers(0, [{ out: chovy, in: ktCoach }], byPick([[chovy, m(6)]]), new Map())).toThrow("No buying price for player:chovy.");
+  });
+});
+
+describe("a team's value, the tie chain's third step (spec/08, Tables)", () => {
+  test("its picks at their prices plus the bank, as FPL shows it: nine at ₩10m and ₩1.5m banked is ₩91.5m", () => {
+    expect(teamValue(validSquad(), m(1.5), pricesAt(m(10)))).toBe(m(91.5));
+  });
+
+  test("with the budget off there is no bank: the picks alone", () => {
+    expect(teamValue(validSquad(), null, pricesAt(m(10)))).toBe(m(90));
+  });
+
+  test("a pick with no price throws rather than count as free", () => {
+    expect(() => teamValue(validSquad(), 0, byPick([[chovy, m(6)]]))).toThrow();
   });
 });

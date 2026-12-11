@@ -170,6 +170,22 @@ export const transfersBuying = (id: string) => `${PATHS.transfers}?${BUY_SEARCH}
 /** The search keys the hub keeps its view under, so Back from a card it opened comes back to it: `/lck?tab=Teams&team=T1`. */
 export const HUB_SEARCH = { tab: "tab", stage: "stage", fixturesWeek: "fixtures", resultsWeek: "results", team: "team" } as const;
 
+/** The search keys Stats keeps its view under, so a reload, Back or a pasted link opens it again: `/stats?role=mid&team=T1&figures=Per+game` (spec/12, The pages). */
+export const STATS_SEARCH = {
+  tab: "tab",
+  figures: "figures",
+  role: "role",
+  team: "team",
+  maxPrice: "max",
+  span: "span",
+  search: "find",
+  sort: "sort",
+  page: "page",
+} as const;
+
+/** The search key Compare keeps its second player under: `/compare/faker?with=zeus` (spec/12, The pages). */
+export const COMPARE_WITH_SEARCH = "with";
+
 /** The search key Pick Team opens with a player already tapped under: `/pick-team?swap=faker`. */
 export const SWAP_SEARCH = "swap";
 

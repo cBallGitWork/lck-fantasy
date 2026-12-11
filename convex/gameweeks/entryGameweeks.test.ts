@@ -3,7 +3,10 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { entryTotals, gameweeksPlayed, pointsTotals } from "./entryGameweeks";
 import { ENTRIES_PER_PAGE } from "./pointsStore";
-import { BRO_SQUAD, T1_SQUAD, world } from "./pointsStore.fixture";
+import { BRO_SQUAD, SQUAD_PRICE, T1_SQUAD, world } from "./pointsStore.fixture";
+import { multiplied } from "../squads/carry";
+import { LCK_2027 } from "../world/season";
+import { WON_PER_M } from "../../shared/money";
 import { gameOnePlayer, OE_FIXTURE_GAMES, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS } from "../feeds/fixtures/oe.fixture";
 import { leaguepediaPage } from "../feeds/fixtures/leaguepedia.fixture";
 import { leaguepediaGameKey } from "../feeds/leaguepedia";
@@ -98,6 +101,53 @@ describe("each entry's gameweek points, stored (#622)", () => {
     const rows = await rowsOf(w, 1);
     expect(rows.map((row) => row.entry).sort()).toEqual([...ids].sort());
     expect(rows.find((row) => row.entry === ids.at(-1))!.points).toBe(48);
+  });
+});
+
+describe("the tie chain stored with each week (spec/08, Tables; #38)", () => {
+  /** Three transfers stored for `entry` in `gameweek`. */
+  const threeTransfers = ({ t }: World, entry: Id<"entries">, gameweek: number) =>
+    t.run(async (ctx) => {
+      const out = { team: "KRX", role: "top", handle: "Rich" } as const;
+      const into = { team: "T1", role: "top", handle: "Zeus" } as const;
+      for (const confirm of [1, 2, 3]) await ctx.db.insert("transfers", { entry, gameweek, confirm, out, in: into, outPrice: 0, inPrice: 0, outBuyPrice: 0 });
+    });
+
+  test("regular transfers count; an unlimited week's don't, as FPL leaves out a Wildcard's", async () => {
+    const w = await world();
+    const ace = await w.entry("Ace", BRO_SQUAD);
+    // Gameweek 1 is the split's first and Ace's own: unlimited. Gameweek 2 has a limit.
+    await threeTransfers(w, ace, 1);
+    await threeTransfers(w, ace, 2);
+    await w.t.mutation(store, { season: w.season, gameweek: 1, cursor: null });
+    await w.t.mutation(store, { season: w.season, gameweek: 2, cursor: null });
+    expect(await rowsOf(w, 1)).toMatchObject([{ transfers: 0 }]);
+    expect(await rowsOf(w, 2)).toMatchObject([{ transfers: 3 }]);
+  });
+
+  test("the Captain's points, the multiplier included: Clozer's week as Points scores it, carried", async () => {
+    const w = await world();
+    const ace = await w.entry("Ace", BRO_SQUAD);
+    await w.t.mutation(store, { season: w.season, gameweek: 1, cursor: null });
+    const scored = await w.t.action(internal.gameweeks.pointsStore.weekPointsOf, { season: w.season, gameweek: 1, entry: ace });
+    const clozer = scored.mine!.picks.find((one) => one.pick.handle === "Clozer")!.points;
+    expect(clozer).toBeGreaterThan(0);
+    expect(await rowsOf(w, 1)).toMatchObject([{ captainPoints: multiplied(clozer, LCK_2027.settings.carryMultiplier) }]);
+  });
+
+  test("the team's value: nine picks at ₩10m and ₩1.5m in the bank make ₩91.5m", async () => {
+    const w = await world();
+    const ace = await w.entry("Ace", BRO_SQUAD);
+    await w.t.run((ctx) => ctx.db.patch(ace, { bank: 1.5 * WON_PER_M }));
+    await w.t.mutation(store, { season: w.season, gameweek: 1, cursor: null });
+    expect(await rowsOf(w, 1)).toMatchObject([{ teamValue: 9 * SQUAD_PRICE + 1.5 * WON_PER_M }]);
+  });
+
+  test("one whose team doesn't score yet stores 0 at every step", async () => {
+    const w = await world();
+    await w.entry("Cal", BRO_SQUAD, 2);
+    await w.t.mutation(store, { season: w.season, gameweek: 1, cursor: null });
+    expect(await rowsOf(w, 1)).toMatchObject([{ points: 0, transfers: 0, captainPoints: 0, teamValue: 0 }]);
   });
 });
 

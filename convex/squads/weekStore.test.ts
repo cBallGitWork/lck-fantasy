@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import { refusal } from "../refusal.setup";
 import { LCK_2027 } from "../world/season";
-import { MS_PER_DAY, MS_PER_MINUTE } from "../../shared/time";
+import { MS_PER_MINUTE } from "../../shared/time";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import type { Squad } from "./squad";
@@ -180,16 +180,26 @@ describe("transfers (spec/03)", () => {
     expect((await read(1))!.squad.starters.find((s) => s.slot === "mid")!.pick).toEqual(faker);
   });
 
-  test("between the splits transfers are locked until their window opens (spec/03)", async () => {
-    const { t, confirm, pass } = await world(season([1, 2, 2]));
-    await pass(1);
-    // Gameweek 2 opens Split 2, 20 days off: its window opens 14 days before, in 6 days.
-    const deadline = Date.now() + 20 * MS_PER_DAY;
-    await t.run(async (ctx) => {
-      const gameweek = (await ctx.db.query("gameweeks").collect()).find((row) => row.number === 2)!;
-      await ctx.db.patch(gameweek._id, { deadline });
+  describe("selling (spec/02, Selling)", () => {
+    const won = (handle: string) => LCK_2027.prices[0]!.picks.find((p) => p.handle === handle)!.won;
+    /** Zeus's price from a gameweek, as a move or a split's fresh prices store it. */
+    const zeusFrom = (t: Awaited<ReturnType<typeof world>>["t"], fromGameweek: number, price: number) =>
+      t.run(async (ctx) => {
+        const { _id } = (await ctx.db.query("seasons").first())!;
+        await ctx.db.insert("prices", { season: _id, fromGameweek, team: "HLE", role: "top", handle: "Zeus", won: price });
+      });
+
+    test("a sale pays the buying price plus half the rise; a fall is taken in full", async () => {
+      const { t, confirm, undo, pass } = await world();
+      await pass(1);
+      await zeusFrom(t, 2, won("Zeus") + m(0.4));
+      // Up ₩0.4m since he was bought: he sells for ₩0.2m more.
+      expect(await confirm(2, [zeus, kingen])).toMatchObject({ bank: m(6) + won("Zeus") + m(0.2) - won("Kingen") });
+      await undo(2, 1);
+      await zeusFrom(t, 3, won("Zeus") - m(0.4));
+      await pass(2);
+      expect(await confirm(3, [zeus, kingen])).toMatchObject({ bank: m(6) + won("Zeus") - m(0.4) - won("Kingen") });
     });
-    expect(await refusal(confirm(2, [clozer, scout]))).toEqual({ rule: "transfersLocked", opensAt: deadline - 14 * MS_PER_DAY });
   });
 
   test("TR-420: just after a deadline the next week loads, no confirm at the old prices; then it trades at the new", async () => {

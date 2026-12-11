@@ -2,7 +2,7 @@ import { useParams, useSearch } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { MADE_UP_MANAGER_IDS } from "../../fixtures/managers";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { Columns, Empty, Flag, LinkGo, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark, useDevState } from "../../parts";
+import { Columns, Empty, Flag, HangulBanner, LinkGo, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark, useDevState } from "../../parts";
 import { PATHS, PROFILE_WEEK_SEARCH } from "../../paths";
 import { PROFILE, PROFILES, type FollowState, type ProfileData, type ProfileManager } from "./fixtures";
 import "./profile.css";
@@ -77,12 +77,12 @@ export function Profile({
   );
 }
 
-/** The hangul banner (spec/13): the team name in hangul, in English, the manager, her Overall tier (spec/08), and the follow key. */
+/** The hangul banner (spec/13): the team name in hangul in the favourite team's colours, in English, the manager, her Overall tier (spec/08), and the follow key. */
 function Banner({ manager, follow, onFollow }: { manager: ProfileManager; follow: FollowState; onFollow: () => void }) {
   return (
     <header className="profile__banner">
-      <h1 className="profile__hangul" lang="ko">
-        {manager.hangul}
+      <h1 className="profile__hangul">
+        <HangulBanner hangul={manager.hangul} team={manager.favouriteTeam} />
       </h1>
       <p className="profile__team">
         <b>{manager.team}</b>

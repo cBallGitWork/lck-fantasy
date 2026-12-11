@@ -9,7 +9,7 @@ import { deadlinePassed, gameweeksOf } from "../gameweeks/gameweek";
 import { refuse } from "../refusal";
 import { moveRun } from "../squads/priceMoveStore";
 import { pickKey } from "../squads/squad";
-import { pickOfPrice, priceRowsOf, pricesFor, requireSeason, seasonArgs } from "../world/season";
+import { academyOf, pickOfPrice, priceRowsOf, pricesFor, requireSeason, seasonArgs } from "../world/season";
 import { codesByOeId } from "../world/teams";
 import { requireAdmin } from "./access";
 import { now } from "./clock";
@@ -57,7 +57,7 @@ export async function movePlayerFor(ctx: MutationCtx, args: { competition: strin
   for (const row of his) if (row.fromGameweek >= open.number) await ctx.db.patch(row._id, { team: args.team });
   if (current.fromGameweek < open.number) {
     const won = pricesFor(rows, open.number).get(pickKey(pickOfPrice(current)))!;
-    await ctx.db.insert("prices", { season: season._id, fromGameweek: open.number, team: args.team, role: current.role, handle: args.handle, won });
+    await ctx.db.insert("prices", { season: season._id, fromGameweek: open.number, team: args.team, role: current.role, handle: args.handle, won, ...academyOf(current), setBy: "admin" });
   }
   return { gameweek: open.number };
 }

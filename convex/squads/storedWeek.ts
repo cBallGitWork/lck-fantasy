@@ -5,7 +5,7 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { gameweeksOf } from "../gameweeks/gameweek";
-import { pickOfPrice, pricedPickOf, requireSeasonById, settingsOf } from "../world/season";
+import { pickOfPrice, pricedPickOf, pricesAt, requireSeasonById, settingsOf } from "../world/season";
 import type { Buff, BuffGameweek, BuffPlay } from "./buffs";
 import type { Armband } from "./carry";
 import { pickKey, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
@@ -20,10 +20,13 @@ export interface StoredWeek {
   buyPrices: ReadonlyMap<string, number>;
 }
 
+/** A stored week with the gameweek its picks were saved for. */
+type SavedWeek = StoredWeek & { savedFor: number };
+
 /** An entry's week as it stands for `gameweek`: its picks from the latest gameweek up to it, so a
  *  squad nobody changed carries over each deadline as it stood; starters in slot order. The Captain is the first captain row
  *  stored, the second Captain the next. Null before its first gameweek: no squad yet. */
-export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<StoredWeek | null> {
+export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<SavedWeek | null> {
   const picks = await latestPicks(ctx, entry, gameweek);
   if (picks === null) return null;
   const squad: Squad = {
@@ -36,7 +39,44 @@ export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: 
     squad,
     armband: secondCaptain === undefined ? { captain } : { captain, secondCaptain },
     buyPrices: new Map(picks.map((row) => [pickKey(pickOfPrice(row)), row.buyPrice])),
+    savedFor: picks[0]!.gameweek,
   };
+}
+
+/** The buying prices `gameweek`'s sales read (spec/02, Selling): those stored, but for a squad last
+ *  saved in an earlier split, each pick's fresh price at the split's start, so Split 1's rises aren't
+ *  halved again (Craig, 8 Dec 2026). `gameweeks` is the season's, in number order. */
+export async function buyPricesIn(ctx: QueryCtx, gameweeks: readonly Doc<"gameweeks">[], gameweek: Doc<"gameweeks">, { buyPrices, savedFor }: SavedWeek) {
+  const splitStart = gameweeks.find((one) => one.split === gameweek.split)!;
+  if (savedFor >= splitStart.number) return buyPrices;
+  const fresh = await pricesAt(ctx, gameweek.season, splitStart.number);
+  return new Map([...buyPrices].map(([key, won]) => [key, fresh.get(key) ?? won]));
+}
+
+/** The armband after the squad is arranged (spec/04): a Captain still starting keeps it; one sold or
+ *  benched passes it to whoever now starts in his slot. A second Captain the first's pass landed on
+ *  passes his own the same way. */
+export function passArmband(before: StoredWeek, after: Squad): Armband {
+  const starting = new Set(after.starters.filter((s) => s.slot !== "coach").map((s) => s.pick.id));
+  const holderOfSlot = (id: string) => {
+    const slot = before.squad.starters.find((s) => s.slot !== "coach" && s.pick.id === id)?.slot;
+    return after.starters.find((s) => s.slot === slot)!.pick.id;
+  };
+  const pass = (id: string) => (starting.has(id) ? id : holderOfSlot(id));
+  const captain = pass(before.armband.captain);
+  const { secondCaptain } = before.armband;
+  if (secondCaptain === undefined) return { captain };
+  const second = pass(secondCaptain);
+  return { captain, secondCaptain: second === captain ? holderOfSlot(secondCaptain) : second };
+}
+
+/** Whether `gameweek` opens a later split and the entry has saved no team for it yet (`savedFor`
+ *  before it): Split 2 is a reset, so its first week starts on an empty pitch with the split's budget,
+ *  as the season's first does (spec/03, Between the splits; Craig, 10 Dec 2026). `gameweeks` is the
+ *  season's. */
+export function startsAnew(gameweeks: readonly Doc<"gameweeks">[], gameweek: Doc<"gameweeks">, savedFor: number): boolean {
+  const before = gameweeks.find((one) => one.number === gameweek.number - 1);
+  return before !== undefined && before.split !== gameweek.split && savedFor < gameweek.number;
 }
 
 /** An entry's pick rows standing for `gameweek`: those of the latest gameweek up to it that has any,
@@ -166,6 +206,13 @@ const confirmedOf = (row: Doc<"transfers">): ConfirmedTransfer => ({
 /** An entry's transfers in a gameweek, by confirm and in the order made. */
 export const transfersIn = (ctx: QueryCtx, entry: Id<"entries">, gameweek: number) =>
   ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).collect();
+
+/** How many regular transfers an entry made in `gameweek`, the tie chain's first step (spec/08, Tables):
+ *  every transfer in a week with a limit, none in an unlimited one (a split's first, an unlimited
+ *  stage's, the entry's own first), as FPL leaves out a Wildcard's. */
+export async function regularTransfers(ctx: QueryCtx, week: TransferGameweek, entry: Id<"entries">, gameweek: number): Promise<number> {
+  return week.unlimited ? 0 : (await transfersIn(ctx, entry, gameweek)).length;
+}
 
 /** The free transfers an entry has for `gameweek`, and the hits its confirms there take so far and
  *  the points they cost, from every gameweek's confirms since its first: each settled under its own

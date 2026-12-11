@@ -82,3 +82,11 @@
 .page-frame__skip:focus {
   transform: none;
 }
+/* The offline line under the top bar: empty, it takes no room but stays a live region, so the line is read out as it shows. */
+.page-frame__offline {
+  margin: 0;
+  text-align: center;
+}
+.page-frame__offline:not(:empty) {
+  padding: var(--s-2) var(--s-6);
+}

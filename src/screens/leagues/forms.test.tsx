@@ -5,7 +5,7 @@ import { expectInOrder, html, noop, plain, text } from "../../testing/render";
 import { copy, CopyKeyFace, type CopyResult } from "./CopyKey";
 import { JOINABLE, LEAGUE_NAME_MAX, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_LEAGUE_TABLES, NEW_TABLE, PRIVATE_LEAGUE_CAP, REMOVED_FROM, SCORING_WEEKS } from "./fixtures";
 import { ELSEWHERE } from "./otherLeagues";
-import { codeOf, freeCode, joinBoxCode, joinLine, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague } from "./forms";
+import { codeOf, freeCode, joinBoxCode, joinLine, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague } from "./rules";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
 import { joinPausedTill, otherRegionCode, WORDS } from "./words";
 
@@ -74,7 +74,7 @@ describe("each sheet holds its picture's content in order", () => {
   });
 
   test("remove.html: the team, that they can't rejoin, Back, Remove on a red edge (spec/08)", () => {
-    const sheet = <RemoveSheet team="Zeus Juice" onRemove={noop} onClose={noop} />;
+    const sheet = <RemoveSheet teamName="Zeus Juice" onRemove={noop} onClose={noop} />;
     expectInOrder(text(sheet), ["Remove Zeus Juice?", "They can't rejoin.", "Back", "Remove"]);
     expect(html(sheet)).toContain('class="outlined-key outlined-key--ends"');
   });

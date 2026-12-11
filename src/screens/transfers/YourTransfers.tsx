@@ -1,5 +1,5 @@
 import { Cake, cx, formatWon, MainAction, NONE, Panel, signed } from "../../parts";
-import type { ListPlayer, SquadPlayer } from "./plan";
+import type { ListPlayer, SquadPlayer } from "./rules";
 import { WORDS } from "./words";
 
 /**

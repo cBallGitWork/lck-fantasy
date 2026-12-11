@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
-import { MANAGER } from "../fixtures/week3";
+import { SAMPLE_MANAGER } from "../fixtures/week3";
 import { html } from "../testing/render";
 import { Table, type Column } from ".";
 
@@ -13,7 +13,7 @@ test("a table right-aligns figures and truncates a long name with its full text"
     <Table
       rows={rows}
       rowKey={(r) => r.name}
-      selected={(r) => r.name === MANAGER.team}
+      selected={(r) => r.name === SAMPLE_MANAGER.teamName}
       stickyHead
       columns={[
         { key: "name", head: "Team", cell: (r) => r.name, fullText: (r) => r.name },

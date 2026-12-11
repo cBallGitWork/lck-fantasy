@@ -1,9 +1,9 @@
-import { BuffIcon, count, FinalTag, GoLink, LinkGo, MainAction, NONE, OutlinedKey, Panel, pct, RankMove, Table, Tag, Time, weekName } from "../../parts";
+import { ArrowLink, BuffIcon, count, FinalTag, GoLink, MainAction, NONE, OutlinedKey, Panel, pct, RankMove, Table, Tag, Time, weekName } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
 import { NewsFlag, ROLE_NAME } from "../../rift";
 import type { HomeDeadline, HomeLeague, HomeWeek } from "./types";
-import "./side.css";
-import { FactLabel, Who } from "./who";
+import "./Side.css";
+import { FactLabel, Who } from "./Who";
 import { COUNTDOWN_UNIT, deadlineTitle, WORDS } from "./words";
 
 /** What the Deadline panel's keys do; the route wires them. */
@@ -95,7 +95,7 @@ export function DeadlinePanel({ deadline, onPickTeam, onTransfers }: { deadline:
 export function WeekPanel({ week }: { week: HomeWeek }) {
   const { starFlop } = week;
   return (
-    <Panel title={weekName(week.week)} band go={<LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>} className="home__panel">
+    <Panel title={weekName(week.week)} band go={<ArrowLink go={{ to: PATHS.points }}>{WORDS.points}</ArrowLink>} className="home__panel">
       <p className="home__total">
         <b className="num">{week.points}</b>
         {week.buff && <Tag>{week.buff}</Tag>}
@@ -109,9 +109,9 @@ export function WeekPanel({ week }: { week: HomeWeek }) {
         <div>
           <dt>{WORDS.highest}</dt>
           <dd>
-            <LinkGo go={managerWeekGo(week.highestBy, week.week)}>
+            <ArrowLink go={managerWeekGo(week.highestBy, week.week)}>
               <span className="num">{week.highest}</span>
-            </LinkGo>
+            </ArrowLink>
           </dd>
         </div>
       </dl>
@@ -151,7 +151,7 @@ function StarFlop({ starFlop }: { starFlop: NonNullable<HomeWeek["starFlop"]> })
 /** Each league's rank and move (What binds 8); Overall is left out, since the head shows it. */
 export function Leagues({ leagues }: { leagues: HomeLeague[] }) {
   return (
-    <Panel title={WORDS.leagues} band go={<LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>} className="home__panel">
+    <Panel title={WORDS.leagues} band go={<ArrowLink go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</ArrowLink>} className="home__panel">
       <Table
         own="panel__rows home__rows"
         rows={leagues}

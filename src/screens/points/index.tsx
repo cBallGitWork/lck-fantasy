@@ -1,7 +1,7 @@
 import { useParams } from "@tanstack/react-router";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { PATHS } from "../../paths";
-import { Empty, LinkGo, PageFrame, rememberedView, rememberView, VIEW_KEYS, weekInPath, weekName } from "../../parts";
+import { ArrowLink, Empty, PageFrame, rememberedView, rememberView, VIEW_KEYS, weekInPath, weekName } from "../../parts";
 import { LATEST_WEEK, POINTS_WEEKS } from "./fixtures";
 import { PointsPage } from "./PointsPage";
 import { POINTS_VIEWS, type PointsView } from "./types";
@@ -22,7 +22,7 @@ export function PointsScreen() {
     return (
       <PageFrame screen="points" active="points" account={SIGNED_IN}>
         <Empty title={WORDS.noWeek}>
-          <LinkGo go={{ to: PATHS.points }}>{weekName(LATEST_WEEK)}</LinkGo>
+          <ArrowLink go={{ to: PATHS.points }}>{weekName(LATEST_WEEK)}</ArrowLink>
         </Empty>
       </PageFrame>
     );

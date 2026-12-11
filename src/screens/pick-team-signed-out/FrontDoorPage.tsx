@@ -17,7 +17,7 @@ import {
   unpicked,
   type FrontDoorRules,
   type GuestPlayer,
-} from "./pick";
+} from "./rules";
 import type { SaveOutcome } from "./save";
 import { continueSignIn, firstSignUpStep, LogInSheet, SignUpStepOne, SignUpStepTwo, type Provider, type SignUpAnswers, type TeamOption } from "./SignUp";
 import { joinedCheer, keyFor, nextAgainst, WORDS } from "./words";
@@ -68,7 +68,7 @@ export interface FrontDoorProps {
 }
 
 /** The front door (front-door/, Craig 17 Nov 2026): the squad on the Rift, its bench and the bar; the list beside it. */
-export function FrontDoor(props: FrontDoorProps) {
+export function FrontDoorPage(props: FrontDoorProps) {
   const { players, rules, signIn = NO_SIGN_IN, onJoined } = props;
   const [squad, setSquad] = useState(props.initialSquad);
   const [view, setView] = useState<View>(RIFT_VIEW);

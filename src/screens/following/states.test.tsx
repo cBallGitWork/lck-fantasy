@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import { describe, expect, test } from "vitest";
 import { expectInOrder, noop, text } from "../../testing/render";
 import { FOLLOWING, FOLLOWING_EMPTY } from "./fixtures";
-import { FollowingPage } from ".";
+import { FollowingPage } from "./FollowingPage";
 import { BlockSheet } from "./BlockSheet";
 import { FollowingView } from "./FollowingView";
 

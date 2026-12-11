@@ -11,7 +11,7 @@ export type OpenForm =
   | { kind: "created"; league: PrivateLeague }
   | { kind: "join" }
   | { kind: "leave" | "delete"; id: string }
-  | { kind: "remove"; id: string; managerId: string; team: string }
+  | { kind: "remove"; id: string; managerId: string; teamName: string }
   | null;
 
 /** Every league the manager is in: the list's lines, and each one's table by id. */

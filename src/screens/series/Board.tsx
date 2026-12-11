@@ -3,7 +3,7 @@ import { Cake, Crest, cx, GoLink, MeDot, teamColour, TeamBar } from "../../parts
 import { cardGo } from "../../paths";
 import { RoleIcon, ROLE_KEYS, ROLE_NAME, type IconKey } from "../../rift";
 import { measureVar } from "../../theme/tokens";
-import "./board.css";
+import "./Board.css";
 import type { Person, Roster, Side } from "./types";
 
 // The Series board's shared pieces (approved/series/, Layout): one panel for both teams, mirrored

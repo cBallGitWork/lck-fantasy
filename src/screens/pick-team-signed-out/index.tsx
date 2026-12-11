@@ -9,9 +9,9 @@ import { PATHS } from "../../paths";
 import { TERMS_VERSION } from "../../../shared/legal";
 import { REGION, REGION_SEASON } from "../../../shared/region";
 import { COMPETITION_ID, NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtures";
-import { FrontDoor, type FrontDoorProps, type SavedTeam } from "./FrontDoor";
+import { FrontDoorPage, type FrontDoorProps, type SavedTeam } from "./FrontDoorPage";
 import { forgetGuestSquad, keepGuestSquad, readGuestSquad } from "./guestSquad";
-import { countryFrom, EMPTY_SQUAD, guestPlayerOf } from "./pick";
+import { countryFrom, EMPTY_SQUAD, guestPlayerOf } from "./rules";
 import { savedOrRefused, type SaveOutcome } from "./save";
 import { teamOption } from "./SignUp";
 import { SAVE_NOT_LIVE, WORDS } from "./words";
@@ -98,7 +98,7 @@ function ServerFrontDoor() {
     return outcome;
   };
   return (
-    <FrontDoor
+    <FrontDoorPage
       {...guest}
       players={players}
       rules={read.rules}
@@ -142,5 +142,5 @@ export function FrontDoorScreen() {
 }
 
 function MadeUpFrontDoor() {
-  return <FrontDoor {...MADE_UP} {...useGuest()} />;
+  return <FrontDoorPage {...MADE_UP} {...useGuest()} />;
 }

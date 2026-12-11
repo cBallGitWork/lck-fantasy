@@ -122,10 +122,10 @@ export const leaveTitle = (name: string) => `Leave ${name}?`;
 export const deleteTitle = (name: string) => `Delete ${name}?`;
 
 /** `Remove Zeus Juice?` (spec/08). */
-export const removeTitle = (team: string) => `Remove ${team}?`;
+export const removeTitle = (teamName: string) => `Remove ${teamName}?`;
 
 /** `Remove Zeus Juice`: a row's Remove key, for a reader. */
-export const removeLabel = (team: string) => `Remove ${team}`;
+export const removeLabel = (teamName: string) => `Remove ${teamName}`;
 
 /** The chase tag's words: `16 pts to 1st`, `+16 clear` (spec/08). */
 export const chaseText = (tag: ChaseTag) => (tag.kind === "clear" ? `+${tag.points} clear` : `${tag.points} pts to ${ordinal(tag.rank)}`);

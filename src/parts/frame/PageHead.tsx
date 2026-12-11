@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Go } from "../../paths";
 import { GoLink } from "../controls/GoLink";
-import { LinkGo } from "../controls/LinkGo";
+import { ArrowLink } from "../controls/ArrowLink";
 import "./PageHead.css";
 import { WeekStep } from "../controls/WeekArrow";
 
@@ -66,7 +66,7 @@ export function PageHead({
               )
             : hangul}
         </h1>
-        {link && <LinkGo go={link.go}>{link.label}</LinkGo>}
+        {link && <ArrowLink go={link.go}>{link.label}</ArrowLink>}
         {line}
       </div>
       {week && (

@@ -7,7 +7,7 @@ import { captainSum, ptsSoFar, transferCount, WORDS } from "./words";
 export interface Manager {
   id: string;
   name: string;
-  team: string;
+  teamName: string;
 }
 
 export interface When {
@@ -128,7 +128,7 @@ export function receiverLine(data: FollowingData, manager: Manager): string {
     ?.items.find((i): i is DeadlineItem => i.kind === "deadline" && i.manager.id === manager.id);
   const points = data.receivers[manager.id]?.pointsSoFar;
   const soFar = [points !== undefined && ptsSoFar(points), moves && movesSummary(moves)].filter(Boolean).join(", ");
-  return [manager.team, weekName(data.week), soFar].join(DOT);
+  return [manager.teamName, weekName(data.week), soFar].join(DOT);
 }
 
 // The page's controls, each a step from one FollowingData to the next.

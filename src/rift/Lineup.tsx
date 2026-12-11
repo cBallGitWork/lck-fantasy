@@ -39,26 +39,26 @@ export interface LineupCardProps {
  * a news tag at its foot, name, team (a Flex's role after it), next, footer.
  */
 export function LineupCard(p: LineupCardProps) {
-  const mark = p.mark && <MarkBadge mark={p.mark} size="card" className="pcard__mark" />;
+  const mark = p.mark && <MarkBadge mark={p.mark} size="card" className="lineup-card__mark" />;
   return (
-    <div className={cx("pcard", p.selected && "pcard--selected", p.state && `pcard--${p.state}`)} {...selectable(p.onSelect, p.selected)}>
-      <div className="pcard__role">{p.strip ?? <SlotName slot={p.slot} label={ROLE_NAME[p.slot]} />}</div>
-      <div className="pcard__photo">
+    <div className={cx("lineup-card", p.selected && "lineup-card--selected", p.state && `lineup-card--${p.state}`)} {...selectable(p.onSelect, p.selected)}>
+      <div className="lineup-card__role">{p.strip ?? <SlotName slot={p.slot} label={ROLE_NAME[p.slot]} />}</div>
+      <div className="lineup-card__photo">
         {p.slot === "coach" ? <Crest team={p.team} size="crestPortrait" /> : <PlayerPhoto photo={p.photo} name={p.name} team={p.team} crest="crestPortrait" />}
         {mark}
         {p.news && (
-          <span className="pcard__news">
+          <span className="lineup-card__news">
             <Tag>{p.newsHint ? <Hint line={p.newsHint}>{p.news}</Hint> : p.news}</Tag>
           </span>
         )}
       </div>
-      <div className="pcard__name" title={p.name}>
+      <div className="lineup-card__name" title={p.name}>
         {p.name}
         {p.me && <MeDot />}
       </div>
-      <div className="pcard__team quiet">{p.plays ? teamPlays(p.team, p.plays) : p.team}</div>
-      {p.next !== undefined && <div className="pcard__next">{p.next}</div>}
-      {p.footer !== undefined && <div className="pcard__foot">{p.footer}</div>}
+      <div className="lineup-card__team quiet">{p.plays ? teamPlays(p.team, p.plays) : p.team}</div>
+      {p.next !== undefined && <div className="lineup-card__next">{p.next}</div>}
+      {p.footer !== undefined && <div className="lineup-card__foot">{p.footer}</div>}
     </div>
   );
 }

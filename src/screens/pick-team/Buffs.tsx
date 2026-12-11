@@ -1,6 +1,6 @@
 import { BUFF_KEYS, BuffCard, MainAction, Modal, Panel, SheetKeys, type BuffState } from "../../parts";
 import type { PickBuffInfo } from "./fixtures";
-import type { ViewProps } from "./format";
+import type { ViewProps } from "./rules";
 import { buffAsk, WORDS } from "./words";
 
 /**

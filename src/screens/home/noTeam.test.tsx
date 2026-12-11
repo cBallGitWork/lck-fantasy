@@ -36,19 +36,19 @@ const home = () =>
 
 test("with no team, Home sends him to the pick-a-team page, not the made-up team", () => {
   server.hasTeam = false;
-  expect(home()).not.toContain(HOME_LIVE.team);
+  expect(home()).not.toContain(HOME_LIVE.teamName);
 });
 
 test("with a team, or while the answer is coming, Home shows", () => {
   for (const answer of [true, undefined]) {
     server.hasTeam = answer;
-    expect(home()).toContain(HOME_LIVE.team);
+    expect(home()).toContain(HOME_LIVE.teamName);
   }
 });
 
 test("signed out, Home doesn't ask the server", () => {
   signedIn.value = false;
   server.hasTeam = false;
-  expect(home()).toContain(HOME_LIVE.team);
+  expect(home()).toContain(HOME_LIVE.teamName);
   expect(server.asked).toEqual(["skip"]);
 });

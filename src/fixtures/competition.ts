@@ -82,8 +82,8 @@ export function seriesPoints(games: readonly number[], coachResult = 0): number 
 }
 
 /** The sample manager every picture shows. */
-export const MANAGER = {
-  team: "Baron Steal FC",
+export const SAMPLE_MANAGER = {
+  teamName: "Baron Steal FC",
   hangul: "바론 스틸 FC",
   /** The team whose colours his hangul banner wears (spec/13). */
   favouriteTeam: "T1",
@@ -92,7 +92,7 @@ export const MANAGER = {
 } as const;
 
 /** The account the top bar shows on a signed-in screen: the sample manager's team until real sign-in (#42) reads it. */
-export const SIGNED_IN: string = MANAGER.team;
+export const SIGNED_IN: string = SAMPLE_MANAGER.teamName;
 
 /** A player's or coach's id, as his card is reached by: his name in lower case. */
 export const playerId = (name: string) => name.toLowerCase();

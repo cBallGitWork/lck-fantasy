@@ -41,7 +41,7 @@ export function Standings({
           figure: true,
           cell: (r) =>
             !r.mine && (
-              <OutlinedKey small label={removeLabel(r.team)} onClick={() => removing.onPick(r)}>
+              <OutlinedKey small label={removeLabel(r.teamName)} onClick={() => removing.onPick(r)}>
                 {WORDS.remove}
               </OutlinedKey>
             ),
@@ -56,7 +56,7 @@ export function Standings({
       selected={(r) => r.mine}
       rowClass={(r) => (r.managerId === removing?.picked ? "leagues__picked" : undefined)}
       subAbove={(r) => (runStarts.has(r) ? "gap" : undefined)}
-      open={removing ? undefined : { name: (r) => r.team, go: (r) => profileGo(r.managerId) }}
+      open={removing ? undefined : { name: (r) => r.teamName, go: (r) => profileGo(r.managerId) }}
     />
   );
 }
@@ -74,7 +74,7 @@ function columns(week: number, deadlinePassed: boolean, tiered: boolean, splitCo
               NONE
             ),
         } satisfies Column<StandingRow>] : []),
-    { key: "name", head: WORDS.teamManager, fullText: (r) => `${r.team} · ${r.manager}`, cell: Name },
+    { key: "name", head: WORDS.teamManager, fullText: (r) => `${r.teamName} · ${r.manager}`, cell: Name },
     ...(deadlinePassed
       ? [
           { key: "captain", head: WORDS.captain, width: "colCaptain", cell: (r) => <RowPlayer team={r.captain.team} name={r.captain.name} /> } satisfies Column<StandingRow>,
@@ -98,7 +98,7 @@ function Name(row: StandingRow) {
   return (
     <span className="leagues__name">
       <Flag country={row.country} className="leagues__flag" />
-      {row.team}
+      {row.teamName}
       <small>{row.manager}</small>
       {row.chase && (
         <span className="leagues__chase">

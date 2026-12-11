@@ -1,7 +1,7 @@
-import { CHEER_KEY, CHEER_LABEL, CHEER_WORD, count, DOT, Led, NotFinalTag, LinkGo, Panel, pct, TruckHire, type CheerKind, weekName } from "../../parts";
+import { CHEER_KEY, CHEER_LABEL, CHEER_WORD, count, DOT, Led, NotFinalTag, ArrowLink, Panel, pct, TruckHire, type CheerKind, weekName } from "../../parts";
 import { PATHS } from "../../paths";
 import type { FeedItem, HomeFollowing, ManagersWeek } from "./types";
-import { FactLabel, Who } from "./who";
+import { FactLabel, Who } from "./Who";
 import { fromLine, sentWord, weekSoFar, WORDS } from "./words";
 
 /** The Following panel's cheering: the cheer or jeer sent each manager this week, by manager id, and the key's action. */
@@ -78,7 +78,7 @@ export function Following({ following, ...cheering }: { following: HomeFollowing
         </div>
       )}
       <p className="home__foot">
-        <LinkGo go={{ to: PATHS.following }}>{WORDS.following}</LinkGo>
+        <ArrowLink go={{ to: PATHS.following }}>{WORDS.following}</ArrowLink>
       </p>
     </Panel>
   );

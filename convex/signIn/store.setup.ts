@@ -7,7 +7,8 @@ import { api, internal } from "../_generated/api";
 import schema from "../schema";
 import type { Pick, Squad } from "../squads/squad";
 import { modules, signedInAs } from "../test.setup";
-import { LCK_2027, type SeasonFile } from "../world/season";
+import type { SeasonFile } from "../world/season";
+import { MADE_UP_2027 } from "../world/season.fixture";
 import { lckOeId } from "../world/teams.fixture";
 
 /** Save team's calls: the front door's two public, the short sheet's internal until a screen calls it. */
@@ -22,13 +23,13 @@ export const ACCOUNT = "craig";
 const at = (ms: number) => new Date(ms).toISOString();
 export const player = (id: string, teamId: string, role: Pick["role"]): Pick => ({ id, teamId, role });
 
-/** data/lck's 2027 season, with gameweek 1's deadline gone and 2 and 3 to come, and `later` prices
- *  from gameweek 2. */
+/** data/lck's 2027 season on the made-up prices, with gameweek 1's deadline gone and 2 and 3 to
+ *  come, and `later` prices from gameweek 2. */
 export function season(later: SeasonFile["prices"][number]["picks"] = [], deadlinesFrom = Date.now() - MS_PER_DAY): SeasonFile {
   return {
-    ...LCK_2027,
+    ...MADE_UP_2027,
     gameweeks: [1, 2, 3].map((number) => ({ number, split: 1, deadline: at(deadlinesFrom + (number - 1) * 7 * MS_PER_DAY), state: "toCome" as const })),
-    prices: [LCK_2027.prices[0]!, ...(later.length > 0 ? [{ fromGameweek: 2, picks: later }] : [])],
+    prices: [MADE_UP_2027.prices[0]!,...(later.length > 0 ? [{ fromGameweek: 2, picks: later }] : [])],
   };
 }
 

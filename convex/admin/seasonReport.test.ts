@@ -5,6 +5,7 @@ import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
 import { modules } from "../test.setup";
+import { MADE_UP_2027 } from "../world/season.fixture";
 import { asAdmin } from "./access.setup";
 import { SIM_SETTING } from "./clock";
 import { priceSpread, type PriceRow } from "./priceSpread";
@@ -84,7 +85,7 @@ describe("the report on the stored season", () => {
 
   test("reads the season's stored prices", async () => {
     const t = convexTest(schema, modules);
-    await t.mutation(internal.world.season.loadSeason, {});
+    await t.mutation(internal.world.season.loadSeason, { data: MADE_UP_2027 });
     await t.run(async (ctx) => {
       const season = (await ctx.db.query("seasons").first())!;
       await ctx.db.insert("prices", { season: season._id, fromGameweek: 2, team: "T1", role: "mid", handle: "Faker", won: 18.7 * M });

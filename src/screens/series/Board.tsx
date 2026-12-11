@@ -1,12 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Cake, Crest, cx, GoLink, Hint, MeDot, pct, signed, teamColour, TeamBar } from "../../parts";
+import { Cake, Crest, cx, eoOf, GoLink, Hint, MeDot, pct, signed, teamColour, TeamBar } from "../../parts";
 import { cardGo } from "../../paths";
 import { RoleIcon, ROLE_KEYS, ROLE_NAME, type IconKey } from "../../rift";
 import { measureVar } from "../../theme/tokens";
 import "./board.css";
 import "./ownership.css";
 import type { Person, Roster, Side } from "./types";
-import { eoOf, WORDS } from "./words";
+import { WORDS } from "./words";
 
 // The Series board's shared pieces (approved/series/, Layout): one panel for both teams, mirrored
 // about a centre spine as the broadcast's lineups strip. Events and Player stats draw on it, and the

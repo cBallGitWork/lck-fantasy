@@ -50,9 +50,6 @@ export const EVENT = {
   quickWin: "Quick win",
 } as const;
 
-/** `EO 40%`: a player's effective ownership for the week, under his name. */
-export const eoOf = (pct: string) => `EO ${pct}`;
-
 /** `Game 1`: a game line's and a game column's head. */
 export const gameName = (n: number) => `Game ${n}`;
 

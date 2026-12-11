@@ -65,6 +65,8 @@ export interface CardWeek {
   series: WeekSeries[];
   /** The Captain's multiplier, when he is your Captain. */
   captain?: number;
+  /** His effective ownership for the week, in per cent, once its deadline has fixed the teams (Craig, 9 Dec 2026). */
+  eoPct?: number;
   /** The week's points, after the Captain. */
   total: number;
 }

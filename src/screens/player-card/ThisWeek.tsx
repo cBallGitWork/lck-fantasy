@@ -1,4 +1,4 @@
-import { gameNo, NONE, seriesResult, seriesTitle, sum, Table, Time, weekName } from "../../parts";
+import { eoOf, gameNo, NONE, pct, seriesResult, seriesTitle, sum, Table, Time, weekName } from "../../parts";
 import type { CardWeek, PlayedSeries, WeekSeries } from "./card";
 import { captainSum } from "./words";
 
@@ -9,7 +9,7 @@ const isPlayed = (s: WeekSeries): s is PlayedSeries => s.state !== "upcoming";
 
 /**
  * This week: each series with its score and points in its head (the strip carries its Live tag), each game with champion, K/D/A and points,
- * then the week's total. A series not yet started shows its time and — for points, and the total is — until his first game (spec/12).
+ * then the week's total, his effective ownership for the week beside it (Craig, 9 Dec 2026). A series not yet started shows its time and — for points, and the total is — until his first game (spec/12).
  */
 export function ThisWeek({ week }: { week: CardWeek }) {
   const played = week.series.filter(isPlayed);
@@ -57,7 +57,7 @@ export function ThisWeek({ week }: { week: CardWeek }) {
         rowKey={(w) => String(w.week)}
         columns={[
           { key: "week", cell: (w) => weekName(w.week) },
-          { key: "gap", cell: () => null },
+          { key: "eo", className: "player-card__quiet quiet", cell: (w) => w.eoPct !== undefined && eoOf(pct(w.eoPct)) },
           {
             key: "captain",
             figure: true,

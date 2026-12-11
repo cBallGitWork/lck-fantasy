@@ -75,7 +75,8 @@ describe("This week, opened from Points with T1 v DK game 2 live: the same card 
       "Sat · v DK", "1–0", "5",
       "G1", "Orianna", "· W", "5/2/8", "4",
       "G2", "Sylas", "· 14:20", "1/0/2", "1",
-      "Week 3", "Captain 17 ×1.5 =", "25",
+      // His effective ownership for the week beside the total (spec/12, Series page; Craig, 9 Dec 2026).
+      "Week 3", "EO 46%", "Captain 17 ×1.5 =", "25",
       ...PICK_TEAM_SEASON,
     ]);
   });

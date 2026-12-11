@@ -27,6 +27,8 @@ export const WORDS = {
   /** The line at the meta row's right: `You 31 · Average 24`, your points from the series and the average manager's. */
   you: "You",
   average: HEADS.average,
+  /** The hover on each root-for figure, its one explanation (Craig, 9 Dec 2026). */
+  rootForHint: "Plus: his points help you. Minus: they help rivals more.",
   noSuchSeries: "No such series",
   /** The way on from a missing series: `LCK hub`. */
   hub: `${REGION.name} hub`,

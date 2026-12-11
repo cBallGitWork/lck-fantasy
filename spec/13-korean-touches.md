@@ -63,3 +63,5 @@ sponsor; they and their lines are in [spec/14](14-following.md#cheers-and-jeers)
   page in their favourite team's colours. Optional, and moderated like team names.
 - Baron Steal FC's banner, the example on Home, is 바론 스틸 FC, never 바른 (Craig, 30 Nov 2026,
   "Yes to all").
+- The banner in team colours wins over the approved Home picture's grey text (Craig, 10 Dec
+  2026).

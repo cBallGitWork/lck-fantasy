@@ -119,6 +119,8 @@ export interface HomeLeague {
 export interface HomeShared {
   teamName: string;
   hangul: string;
+  /** The favourite team's code, whose colours the hangul banner wears (spec/13). */
+  favouriteTeam: string;
   /** Overall as a LoL tier (spec/08): the tier, its rank and move. */
   overall: Standing;
   deadline: HomeDeadline;

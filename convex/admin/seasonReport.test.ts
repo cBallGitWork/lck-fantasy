@@ -6,6 +6,7 @@ import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { asAdmin } from "./access.setup";
+import { SIM_SETTING } from "./clock";
 import { priceSpread, type PriceRow } from "./priceSpread";
 import { raiseMismatches, type Mismatch } from "./seasonCheck";
 
@@ -95,6 +96,46 @@ describe("the report on the stored season", () => {
 
   test("a competition with no season reports its alerts alone", async () => {
     const t = convexTest(schema, modules);
-    expect(await asAdmin(t).query(api.admin.seasonReport.seasonReport, { competition: "LEC" })).toMatchObject({ season: null, mismatches: 0 });
+    expect(await asAdmin(t).query(api.admin.seasonReport.seasonReport, { competition: "LEC" })).toMatchObject({
+      season: null,
+      year: null,
+      seasons: [],
+      mismatches: 0,
+    });
+  });
+
+  describe("the season picker (spec/15-beta-testing.md:112-113; DA-122)", () => {
+    const withBoth = async () => {
+      const t = convexTest(schema, modules);
+      await t.mutation(internal.world.simSeason.loadSimSeason, {});
+      await t.mutation(internal.world.season.loadSeason, {});
+      return t;
+    };
+    const report = (t: Awaited<ReturnType<typeof withBoth>>, year?: number) =>
+      asAdmin(t).query(api.admin.seasonReport.seasonReport, year === undefined ? { competition: "LCK" } : { competition: "LCK", year });
+
+    test("opens on the season being played, LCK 2027, and lists the 2026 sim to switch to", async () => {
+      const t = await withBoth();
+      expect(await report(t)).toMatchObject({
+        season: "LCK 2027",
+        year: 2027,
+        seasons: [
+          { year: 2027, sim: false },
+          { year: 2026, sim: true },
+        ],
+      });
+      expect(await report(t, 2026)).toMatchObject({ season: "LCK 2026", year: 2026 });
+    });
+
+    test("on the sim's deployment, the season being played is the sim", async () => {
+      const t = await withBoth();
+      vi.stubEnv(SIM_SETTING, "true");
+      expect(await report(t)).toMatchObject({ season: "LCK 2026", year: 2026 });
+    });
+
+    test("a season the competition hasn't stored is an error, never another season's report", async () => {
+      const t = await withBoth();
+      await expect(report(t, 2019)).rejects.toThrow("No LCK 2019 season is stored.");
+    });
   });
 });

@@ -22,7 +22,7 @@ function linksTo(keys: readonly (keyof typeof PATHS & keyof typeof SCREEN_NAME)[
 }
 
 /**
- * The same on every screen: Flol, the eight items (Live's dot always shown), `presented by` the
+ * The same on every screen: Flol, the eight items (Live's dot only while a series is live, UI-012), `presented by` the
  * sponsor, then the account menu. A visitor (`account` null) gets Stats and Schedule, then `Log in ›`.
  * On a window narrower than the bar the items and the sponsor give way to `Menu ▾`, which lists the
  * items (approved/pick-team/390.png).
@@ -31,9 +31,12 @@ export function TopBar({
   active,
   account,
   accountMenu,
+  seriesLive = false,
   onLogIn,
 }: {
   active?: TopBarItem;
+  /** A series is live now: Live carries its dot. */
+  seriesLive?: boolean;
   account: string | null;
   /** A visitor's `Log in ›` opens the page's own Log in sheet (the front door, spec/09); else it is a link. */
   onLogIn?: () => void;
@@ -51,7 +54,7 @@ export function TopBar({
         <GoLink
           key={key}
           go={{ to: PATHS[key] }}
-          className={cx("top-bar__item", key === active && "top-bar__item--on", key === "live" && "top-bar__item--live")}
+          className={cx("top-bar__item", key === active && "top-bar__item--on", key === "live" && seriesLive && "top-bar__item--live")}
           current={key === active}
         >
           {SCREEN_NAME[key]}

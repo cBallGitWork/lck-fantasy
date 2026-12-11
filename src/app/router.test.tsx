@@ -143,3 +143,25 @@ test("the host refuses framing on every address", () => {
   expect(all).toContainEqual({ key: "X-Frame-Options", value: "DENY" });
   expect(all).toContainEqual({ key: "Content-Security-Policy", value: "frame-ancestors 'none'" });
 });
+
+// UI-818 (fixes and upkeep, 10 Dec 2026): each screen is its own script, so the first page draws without
+// every other screen's. Only Page not found, drawn on any address, comes in the app's own script.
+test("the router fetches each screen when its route opens, all but Page not found", () => {
+  const router = readFileSync("src/app/router.tsx", "utf8");
+  const fixed = [...router.matchAll(/^import .* from "\.\.\/screens\/([^"]+)";$/gm)].map((m) => m[1]);
+  expect(fixed).toEqual(["not-found"]);
+  const fetched = new Set([...router.matchAll(/import\("\.\.\/screens\/([^"]+)"\)/g)].map((m) => m[1]));
+  expect([...fetched].sort()).toEqual([...new Set(Object.values(ROUTES).map(([, folder]) => folder))].sort());
+});
+
+// SM-006 (fixes and upkeep, 10 Dec 2026): an old tab asking for a script a deploy removed gets a 404, not
+// the page as text/html. Every other address opens the app, which draws its own Page not found.
+test("every address but a missing /assets/ file opens the app", () => {
+  const vercel = JSON.parse(readFileSync("vercel.json", "utf8")) as { rewrites: { source: string; destination: string }[] };
+  const [toApp, ...others] = vercel.rewrites;
+  expect(others).toEqual([]);
+  expect(toApp?.destination).toBe("/index.html");
+  const opensApp = (path: string) => new RegExp(`^${toApp?.source}$`).test(path);
+  for (const path of ["/", "/pick-team", "/points/2", "/nope", "/assets-and-more"]) expect(opensApp(path), path).toBe(true);
+  for (const path of ["/assets/nope.js", "/assets/index-old.css"]) expect(opensApp(path), path).toBe(false);
+});

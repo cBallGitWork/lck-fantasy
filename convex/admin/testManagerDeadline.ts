@@ -13,7 +13,8 @@ import { seeded } from "../../shared/seeded";
 import { sum } from "../../shared/sum";
 import { deadlinePassed, gameweeksOf } from "../gameweeks/gameweek";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
-import { buffPlaysOf, buffRules, buyPricesIn, storedWeek, transfersAt, transferWeek, weekRules } from "../squads/storedWeek";
+import { saveSplitTeamFor } from "../squads/splitBreakStore";
+import { buffPlaysOf, buffRules, buyPricesIn, startsAnew, storedWeek, transfersAt, transferWeek, weekRules } from "../squads/storedWeek";
 import { onRoster } from "../squads/squad";
 import { transfersOpen } from "../squads/transfers";
 import { confirmTransfersFor, playBuffFor, saveLineupFor } from "../squads/weekStore";
@@ -136,10 +137,12 @@ async function makeWeek(
   const window = transferWeek(season, gameweeks, gameweek, entry, zone);
   const buffs = buffRules(season, gameweeks, gameweek, await buffPlaysOf(ctx, entry._id));
   const { free } = await transfersAt(ctx, season, gameweeks, entry, gameweek.number, zone);
+  // Split 2 starts anew: he picks a whole team, as he did signing up (spec/03).
+  const anew = startsAnew(gameweeks, gameweek, stored.savedFor);
   const decisions = testManagerWeek(
     { style: manager.testStyle!, teamId: favourite },
     // Each pick on the team the roster lists him with now, as a manager's own saves read him.
-    { squad: onRoster(stored.squad, week.roster), bank: entry.bank ?? 0, buyPrices: await buyPricesIn(ctx, gameweeks, gameweek, stored), free, buffPlays: buffs.plays },
+    { squad: anew ? null : onRoster(stored.squad, week.roster), bank: entry.bank ?? 0, buyPrices: await buyPricesIn(ctx, gameweeks, gameweek, stored), free, buffPlays: buffs.plays },
     { ...week, budget: entry.bank === null ? null : week.budget, gameweek: { ...buffs.gameweek, unlimited: window.unlimited }, buffs: buffs.buffs },
     HABITS,
     seeded((testManagerNumber(manager.account) + 1) * WEEK_SEED + gameweek.number),
@@ -149,7 +152,10 @@ async function makeWeek(
   // Each save stands on its own, as a manager's do: a refused one leaves the earlier ones saved, and the alert says which.
   const saved: string[] = [];
   try {
-    if (decisions.transfers.length > 0) {
+    if (anew) {
+      await saveSplitTeamFor(ctx, manager.account, { ...saving, squad: decisions.squad });
+      saved.push("team");
+    } else if (decisions.transfers.length > 0) {
       await confirmTransfersFor(ctx, manager.account, { ...saving, transfers: decisions.transfers });
       saved.push("transfers");
     }

@@ -1,4 +1,4 @@
-import { PageFrame, PageHead, Placeholder, SeriesPanel, SideSponsor, TierMark } from "../../parts";
+import { HangulBanner, PageFrame, PageHead, Placeholder, SeriesPanel, SideSponsor, TierMark } from "../../parts";
 import { AllManagers, Following, type Cheering } from "./Band";
 import "./home.css";
 import { LineupPanel } from "./LineupPanel";
@@ -12,11 +12,11 @@ interface HomeActions extends Cheering, DeadlineKeys {
   onPickStream?: (id: string) => void;
 }
 
-/** The head (What binds 1): the team's name and hangul; beside it Overall as a tier, its rank and move, the sponsor's badge. */
+/** The head (What binds 1): the team's name and its hangul banner in the favourite team's colours (spec/13); beside it Overall as a tier, its rank and move, the sponsor's badge. */
 function HomeHead({ data }: { data: HomeData }) {
   return (
     <div className="home__head">
-      <PageHead title={data.teamName} hangul={data.hangul} />
+      <PageHead title={data.teamName} hangul={<HangulBanner hangul={data.hangul} team={data.favouriteTeam} className="home__banner" />} />
       <div className="home__tier">
         <TierMark standing={data.overall} />
         <span className="home__badge">
@@ -42,7 +42,7 @@ export function HomeView({ data, actions }: { data: HomeData; actions: HomeActio
     </>
   );
   return (
-    <PageFrame screen="home" active="home" account={data.teamName} side={side} sponsorNoted>
+    <PageFrame screen="home" active="home" account={data.teamName} side={side} sponsorNoted seriesLive={data.state === "live"}>
       <HomeHead data={data} />
       <p className="home__what">{WORDS.what}</p>
       {data.state === "live" ? <StreamPanel data={data} onPickStream={actions.onPickStream} /> : <LineupPanel data={data} buff={data.deadline.buff} />}

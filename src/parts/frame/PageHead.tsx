@@ -36,7 +36,8 @@ export function PageHead({
   children,
 }: {
   title: string;
-  hangul?: string;
+  /** The page's name in hangul, quiet beside the title; or a node of its own, as Home's team banner. */
+  hangul?: ReactNode;
   /** A link on the title's line (`Price changes ›`). */
   link?: { label: string; go: Go };
   /** What else stands on the title's line, after it (Pick Team's week, deadline and views). */
@@ -57,11 +58,13 @@ export function PageHead({
       <div className="page-head__title-line">
         <h1 className="page-head__title">
           {title}
-          {hangul && (
-            <span className="page-head__hangul" lang="ko">
-              {hangul}
-            </span>
-          )}
+          {typeof hangul === "string"
+            ? hangul && (
+                <span className="page-head__hangul" lang="ko">
+                  {hangul}
+                </span>
+              )
+            : hangul}
         </h1>
         {link && <ArrowLink go={link.go}>{link.label}</ArrowLink>}
         {line}

@@ -12,9 +12,9 @@ import { WORDS } from "./words";
 export const liveNews = (bug: LiveBug, week: WeekTotal) => `${bug.home} ${scoreText(bug.score)} ${bug.away}${DOT}${WORDS.yourWeek} ${week.total}`;
 
 /** The page: its h1, unseen, then the dark stage (stream, scorebug, picker) in the main column, your points beside it. */
-function LiveFrame({ screen, bug, picker, panel }: { screen: ReactNode; bug: ReactNode; picker: Picker; panel: ReactNode }) {
+function LiveFrame({ screen, bug, picker, panel, seriesLive = true }: { screen: ReactNode; bug: ReactNode; picker: Picker; panel: ReactNode; seriesLive?: boolean }) {
   return (
-    <PageFrame screen="live" active="live" account={SIGNED_IN} side={<div className="live__side">{panel}</div>}>
+    <PageFrame screen="live" active="live" account={SIGNED_IN} seriesLive={seriesLive} side={<div className="live__side">{panel}</div>}>
       <h1 className="unseen">{SCREEN_NAME.live}</h1>
       <div className="live__stage">
         <div className="live__screen">{screen}</div>
@@ -52,5 +52,5 @@ export function LiveDown({ bug, panel, picker }: LiveDownProps) {
 
 /** Nothing live: the next series and a countdown, the last series final on the scorebug. */
 export function LiveIdle({ next, last, panel, picker }: LiveIdleProps) {
-  return <LiveFrame screen={<IdleStage next={next} />} bug={<BugFinal bug={last} />} picker={picker} panel={<PointsPanel panel={panel} />} />;
+  return <LiveFrame screen={<IdleStage next={next} />} bug={<BugFinal bug={last} />} picker={picker} panel={<PointsPanel panel={panel} />} seriesLive={false} />;
 }

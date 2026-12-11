@@ -1,6 +1,7 @@
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { Go } from "../../paths";
 import { cx } from "../util/cx";
+import { onPressOutside } from "../util/pressOutside";
 import { GoLink } from "./GoLink";
 import "./Menu.css";
 
@@ -10,13 +11,18 @@ export type MenuItem = { label: string; apart?: boolean } & ({ go: Go } | { onCh
 
 /**
  * A key that opens a list of links and actions under it (the account menu, a league's Admin menu).
- * Esc or a choice closes it. `startOpen` opens it at once, as a picture draws it.
+ * Esc, a choice or a click outside it closes it. `startOpen` opens it at once, as a picture draws it.
  */
 export function Menu({ label, items, className, startOpen = false }: { label: ReactNode; items: MenuItem[]; className?: string; startOpen?: boolean }) {
   const [open, setOpen] = useState(startOpen);
   const id = useId();
+  const root = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open || !root.current) return;
+    return onPressOutside(document, root.current, () => setOpen(false));
+  }, [open]);
   return (
-    <span className="menu" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+    <span ref={root} className="menu" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
       <button
         type="button"
         className={cx("menu__key key-bare", className)}

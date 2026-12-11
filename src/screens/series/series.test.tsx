@@ -64,7 +64,7 @@ describe("final, 2–0 (1440.png)", () => {
   });
 
   test("shows the back link, scorebug, the final line, a line a game, then the two tabs (spec/12, Series page)", () => {
-    expectInOrder(words, ["‹ LCK", "T1", "5–1", "2–0", "3–3 · Dplus KIA", "DK", "Final", "Bo3 · Split 1 Week 3 · Sat 16 Jan", "10:30am"]);
+    expectInOrder(words, ["‹ Schedule", "T1", "5–1", "2–0", "3–3 · Dplus KIA", "DK", "Final", "Bo3 · Split 1 Week 3 · Sat 16 Jan", "10:30am"]);
     expectInOrder(words, ["Game 1", "T1 won", "31:42", "VOD ↗", "Game 2", "T1 won", "27:10", "VOD ↗", "Events", "Player stats"]);
     expect(words).not.toContain("Watch");
   });

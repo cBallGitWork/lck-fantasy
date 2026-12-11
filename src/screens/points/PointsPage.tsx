@@ -110,7 +110,7 @@ export function PointsPage({
   );
 
   return (
-    <PageFrame screen="points" active="points" account={data.teamName} side={side} stickMain sponsorNoted>
+    <PageFrame screen="points" active="points" account={data.teamName} side={side} stickMain sponsorNoted seriesLive={data.live !== undefined}>
       <PageHead
         title={data.teamName}
         hangul={data.hangul}

@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { Columns, Flag, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark } from "../../parts";
+import { Columns, Flag, HangulBanner, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark } from "../../parts";
 import type { FollowState, ProfileData, ProfileManager } from "./fixtures";
 import "./profile.css";
 import { ProfileHistory } from "./ProfileHistory";
@@ -65,12 +65,12 @@ export function ProfilePage({
   );
 }
 
-/** The hangul banner (spec/13): the team name in hangul, in English, the manager, her Overall tier (spec/08), and the follow key. */
+/** The hangul banner (spec/13): the team name in hangul in the favourite team's colours, in English, the manager, her Overall tier (spec/08), and the follow key. */
 function Banner({ manager, follow, onFollow }: { manager: ProfileManager; follow: FollowState; onFollow: () => void }) {
   return (
     <header className="profile__banner">
-      <h1 className="profile__hangul" lang="ko">
-        {manager.hangul}
+      <h1 className="profile__hangul">
+        <HangulBanner hangul={manager.hangul} team={manager.favouriteTeam} />
       </h1>
       <p className="profile__team">
         <b>{manager.teamName}</b>

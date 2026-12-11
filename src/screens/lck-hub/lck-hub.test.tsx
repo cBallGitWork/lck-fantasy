@@ -220,6 +220,15 @@ describe("the address keeps the view, so closing a card comes back to its link (
     expect(hubFromSearch(LCK_HUB, {}, "Standings")).toEqual(startHub(LCK_HUB, "Standings"));
   });
 
+  test("a reload or a pasted link opens the same tab and week: Results, and Fixtures on Week 4 (spec/12-pages.md:234-236; UI-153)", async () => {
+    const address = (action: HubAction) =>
+      `${PATHS.hub}?${new URLSearchParams(Object.entries(hubSearch(nextHub(LCK_HUB, startHub(LCK_HUB), action))).map(([k, v]) => [k, String(v)]))}`;
+    expect(await htmlAt(address({ type: "tab", tab: "Results" }))).toMatch(/aria-selected="true"[^>]*>Results</);
+    const week4Out = await htmlAt(address({ type: "week", tab: "Fixtures", step: 1 }));
+    expect(week4Out).toMatch(/aria-selected="true"[^>]*>Fixtures</);
+    expect(week4Out).toMatch(/Previous week">‹<\/button>Week 4</);
+  });
+
   test("/lck?tab=Teams&team=T1 opens on T1's team, Faker's link there for focus to come back to", async () => {
     const out = await htmlAt(`${PATHS.hub}?tab=Teams&team=T1`);
     expect(out).toMatch(/aria-selected="true"[^>]*>Teams</);

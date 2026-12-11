@@ -84,6 +84,11 @@ describe("the admin section (#398)", () => {
   test("Report shows open alerts by kind, the mismatches and the prices", () => {
     const report: SeasonReport = {
       season: "LCK 2027",
+      year: 2027,
+      seasons: [
+        { year: 2027, sim: false },
+        { year: 2026, sim: true },
+      ],
       openAlerts: { feedDown: 1, noLaneOpponent: 0, pointsMismatch: 2, pageError: 4, fetchFailed: 0, noNewGames: 0, noMatchData: 0, unplacedGame: 0, priceMove: 0, priceKept: 0, testManagerRefused: 0 },
       mismatches: 3,
       prices: {
@@ -95,6 +100,10 @@ describe("the admin section (#398)", () => {
     };
     const out = text(page({ sim: false }, [], "Report", report));
     expect(out).toContain("LCK 2027");
+    // The season picker opens on the season reported, and offers the sim (spec/15-beta-testing.md:112-113; DA-122).
+    const markup = html(page({ sim: false }, [], "Report", report));
+    expect(markup).toContain(`aria-label="${WORDS.seasonPicker}"`);
+    expect(markup).toContain('<option value="2027" selected="">2027</option><option value="2026">2026 (sim)</option>');
     expect(out).toContain(`${WORDS.kind.feedDown} 1 · ${WORDS.kind.noLaneOpponent} 0 · ${WORDS.kind.pointsMismatch} 2 · ${WORDS.kind.pageError} 4`);
     expect(out).toContain(`${WORDS.mismatches}: 3`);
     expect(out).toContain("Faker ₩18.5m, Zeka ₩15.0m");

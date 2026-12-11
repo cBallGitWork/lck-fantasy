@@ -1,11 +1,12 @@
 // The Series page's words, named once. Every word a player reads on this screen lives here.
 
 import { HEADS } from "../../parts";
+import { SCREEN_NAME } from "../../paths";
 import { REGION } from "../../../shared/region";
 
 export const WORDS = {
-  /** The way back to the region's hub, above the scorebug: `‹ LCK`. */
-  backToHub: `‹ ${REGION.name}`,
+  /** The way back to the region's hub, above the scorebug, named as the top bar names it: `‹ Schedule` (UI-189). */
+  backToHub: `‹ ${SCREEN_NAME.hub}`,
   /** By the Live and Not final tags: what isn't scored until the series is final. */
   liveNote: "Solo kills and steals count once final",
   watch: "Watch",

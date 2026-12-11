@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { HIT_POINTS, SAMPLE_MANAGER } from "../../fixtures/week3";
+import { HangulBanner, teamBanner } from "../../parts";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { PROFILE, type ProfileData } from "./fixtures";
 import { WORDS } from "./words";
@@ -135,6 +136,14 @@ test("her country's flag sits before her name in the banner, named, and nowhere 
   const markup = html(page("Points"));
   expectInOrder(markup, ["Chovy Was Right There", `class="flag profile__flag" role="img" aria-label="South Korea" title="South Korea"`, "Minji Park"]);
   expect(markup.match(/class="flag /g)).toHaveLength(1);
+});
+
+test("the hangul banner is in the favourite team's colours, not grey text (spec/13-korean-touches.md:62-68; UI-350)", () => {
+  const banner = (data: ProfileData) => html(page("Points", data)).match(/<h1 class="profile__hangul">(.*?)<\/h1>/)?.[1];
+  expect(banner(PROFILE)).toBe(html(<HangulBanner hangul="쵸비는 바로 거기 있었다" team="GEN" />));
+  const baron = { ...PROFILE, manager: { ...PROFILE.manager, hangul: SAMPLE_MANAGER.hangul, favouriteTeam: SAMPLE_MANAGER.favouriteTeam } };
+  expect(banner(baron)).toContain(`style="background:${teamBanner("T1")!.ground}`);
+  expect(banner(baron)).toContain(">바론 스틸 FC<");
 });
 
 describe("her tier", () => {

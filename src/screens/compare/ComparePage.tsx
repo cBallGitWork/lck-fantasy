@@ -18,6 +18,7 @@ export function ComparePage({
   players = COMPARE_PLAYERS,
   rows = SEARCH_ROWS,
   onClose,
+  onPick,
 }: {
   left?: ComparePlayer;
   /** The second player; null opens on the search. */
@@ -26,6 +27,8 @@ export function ComparePage({
   players?: Record<string, ComparePlayer>;
   rows?: readonly SearchRow[];
   onClose?: () => void;
+  /** The second player picked, for the route to keep in the address. */
+  onPick?: (second: ComparePlayer) => void;
 }) {
   const navigate = useNavigate();
   const [second, setSecond] = useState(right);
@@ -34,12 +37,21 @@ export function ComparePage({
       ? void navigate({ to: PATHS.coachCard, params: { coachId: left.id } })
       : void navigate({ to: PATHS.playerCard, params: { playerId: left.id } });
   return (
-    <PageFrame screen="compare" active="pickTeam" account={SIGNED_IN}>
+    <PageFrame screen="compare" account={SIGNED_IN}>
       <CompareSheet left={left} right={second} onChange={() => setSecond(null)} onClose={onClose ?? backToCard}>
         {second ? (
           <HeadToHead left={left} right={second} />
         ) : (
-          <PickSecond first={left} rows={rows} canPick={(name) => name in players} onPick={(name) => setSecond(players[name] ?? null)} />
+          <PickSecond
+            first={left}
+            rows={rows}
+            canPick={(name) => name in players}
+            onPick={(name) => {
+              const picked = players[name] ?? null;
+              setSecond(picked);
+              if (picked) onPick?.(picked);
+            }}
+          />
         )}
       </CompareSheet>
     </PageFrame>

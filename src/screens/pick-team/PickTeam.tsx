@@ -95,7 +95,7 @@ function SavePanel({ state, dispatch }: ViewProps) {
       </div>
       {/* `No changes` already leads the panel, so the disabled key's own reason stays empty. */}
       <div className="pick-team__save-key">
-        <MainAction wide disabledReason={changes === 0 ? "" : undefined} onClick={() => dispatch({ type: "save" })}>
+        <MainAction wide saves disabledReason={changes === 0 ? "" : undefined} onClick={() => dispatch({ type: "save" })}>
           {WORDS.save}
         </MainAction>
       </div>

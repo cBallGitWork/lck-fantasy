@@ -11,9 +11,10 @@ leagues and tables, on the same rules and the same pages.
 
 ## The LEC
 
-- The LEC region starts with the LEC's Spring split of 2027. Its first split (2026's Versus, from
-  mid-January) is not played: its single-game series don't fit a series' best 2 games
-  ([spec/05](05-scoring.md)).
+- The LEC region opens to the public with the LEC's Spring split of 2027. Its first split, Winter
+  (2026's was Versus, from mid-January), is January's closed test, beside the LCK Cup. A series
+  of one game scores its one game ([spec/05](05-scoring.md) counts a series' best 2; Craig, 10 Dec
+  2026).
 - Its season is Spring and Summer. The LEC's facts (teams, rosters, dates, series length) are data
   for that region, checked when the 2027 schedule is out. In 2026 each split was a single round
   robin of best-of-threes for 10 teams, then the top 6 in a double-elimination playoff of

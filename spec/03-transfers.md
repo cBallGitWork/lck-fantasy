@@ -92,6 +92,8 @@ Craig, 13 Nov 2026:
      keeps the squad within the cap.
 - When Flol's fix sells the Captain, the armband passes as when a manager sells him: to whoever
   starts in his slot ([spec/04](04-captain.md)) (Craig, 10 Dec 2026).
+- Flol's sales and buys don't count as transfers for price moves or the tie-break (Craig, 10 Dec
+  2026).
 - A manager whose squad Flol fixed sees it on Transfers, with the week's confirms: what it sold
   and bought (Craig, 8 Dec 2026). Example: `Flol: Peyz → Envyy`.
 - The same holds when the cap drops back to 2 after a knockout stage inside a split, such as Road

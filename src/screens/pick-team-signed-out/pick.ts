@@ -3,7 +3,7 @@
 // the rest; Save team is offered once all nine are picked and they fit the budget.
 import { autoFill, randomChooser } from "../../../convex/signIn/autoFill";
 import { budgetProblems, type Prices } from "../../../convex/squads/budget";
-import { allPicks, pickKey, picksPerTeam, type Pick, type PlayerRole, type Role, type Squad, type SquadSettings, type StarterSlot } from "../../../convex/squads/squad";
+import { allPicks, onRoster, pickKey, picksPerTeam, squadProblems, type Pick, type PlayerRole, type Role, type Squad, type SquadSettings, type StarterSlot } from "../../../convex/squads/squad";
 import { formatWon } from "../../parts";
 import { sum } from "../../../shared/sum";
 import { BENCH_SLOTS, type PersonRole, type RoleKey, type SquadSlot } from "../../rift";
@@ -67,6 +67,24 @@ export function holders(squad: Squad, players: readonly GuestPlayer[]): Partial<
   for (const { slot, pick } of squad.starters) held[RIFT_SLOT[slot]] = byKey.get(pickKey(pick));
   squad.bench.forEach((pick, i) => (held[BENCH_SLOTS[i]!] = byKey.get(pickKey(pick))));
   return held;
+}
+
+/** A kept squad as it stands against today's list (spec/09, Picking as a guest; Craig, 8 Dec 2026).
+ *  Null when it is impossible, so the pick starts fresh: more in a place than it holds, such as 12
+ *  starters, a pick in a place his role can't fill, the same pick twice, or one the list knows in
+ *  another role. A pick the list no longer has has left the roster: his place comes back empty, the
+ *  rest kept, each on the team the list gives him now. */
+export function keptToday(squad: Squad, players: readonly GuestPlayer[], settings: SquadSettings): Squad | null {
+  const impossible = squadProblems(squad, settings).some((problem) =>
+    problem.rule === "slotCount" ? problem.actual > problem.expected : problem.rule === "wrongRole" || problem.rule === "pickedTwice",
+  );
+  const roster = new Map(players.map((p) => [pickKey(pickOf(p)), pickOf(p)]));
+  const listed = (pick: Pick) => roster.get(pickKey(pick));
+  const otherRole = allPicks(squad).some((pick) => (listed(pick)?.role ?? pick.role) !== pick.role);
+  if (impossible || otherRole) return null;
+  const today = onRoster(squad, roster);
+  const stays = (pick: Pick) => listed(pick) !== undefined;
+  return { starters: today.starters.filter(({ pick }) => stays(pick)), bench: today.bench.filter(stays) };
 }
 
 /** How many places the squad has: the starters' slots and the bench. */
@@ -133,15 +151,6 @@ export function saveBlock(squad: Squad, players: readonly GuestPlayer[], rules: 
   const [over] = budgetProblems(squad, pricesOf(players), rules.budget);
   if (over?.rule === "overBudget") return `${formatWon(over.cost - over.budget)} ${WORDS.over}`;
   return undefined;
-}
-
-/** The country the sign-up sheet starts on: where the visitor is, from the browser's language
- *  (`en-GB` is United Kingdom), when it is one offered; else none, to choose (spec/09). */
-export function countryFrom(locale: string | undefined, countries: readonly string[]): string {
-  if (!locale) return "";
-  const region = new Intl.Locale(locale).maximize().region;
-  const name = region && new Intl.DisplayNames(["en"], { type: "region" }).of(region);
-  return name && countries.includes(name) ? name : "";
 }
 
 /** The role filter an empty slot sets: its own role, or every role for the Flex and the bench. */

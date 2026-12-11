@@ -35,6 +35,7 @@ product's set, because it is proven on these services.
 | Vitest with `convex-test` | game rules test as plain functions, and Convex functions run in memory, with no deployment |
 | TypeScript, ESLint | strict types and lint, both in `npm run verify` |
 | Papa Parse | reads Oracle's Elixir's daily CSV, quoted fields included, with errors reported, not skipped (#36) |
+| countries-and-timezones | which country a browser's time zone is in, so sign-up's country starts on where the visitor is (spec/09); browsers have no such table, and it is small, MIT, and has no dependencies |
 | Playwright | drives Chrome for Forge's QA panel walk tool (`scripts/qa-walk.mjs`); dev only |
 
 `convex/_generated/` is the output of `npx convex codegen`, run against the deployment, and is
@@ -79,7 +80,7 @@ Each folder has a README saying what goes in it.
 | `convex/signIn/` | Google and Discord sign-in, and turning a squad picked signed out into an entry. |
 | `convex/admin/` | Admin tools: the server's one clock, the sim's Next day and Play to end, alerts, test managers, the sim's check and end-of-season report; corrections, moving a series, re-running a job. |
 | `convex/outbound/` | Every call that leaves the server: email, the stats sources, the model API. |
-| `shared/` | What the server and the app both import, so `convex/` never imports `src/`: the region the app shows, its name, hub address and season label read from its data (`region.ts`), money, counts, `sum`, `seeded`, lengths of time (`time.ts`), a zone's calendar (`zone.ts`), birthday week (`birthday.ts`) and the checks on a typed team name or banner (`names.ts`). |
+| `shared/` | What the server and the app both import, so `convex/` never imports `src/`: the region the app shows, its name, hub address and season label read from its data (`region.ts`), money, counts, `sum`, `seeded`, lengths of time (`time.ts`), a zone's calendar (`zone.ts`), birthday week (`birthday.ts`), the checks on a typed team name or banner (`names.ts`) and sign-up's fixed list of countries (`countries.ts`). |
 | `src/` | Every screen's path (`paths.ts`) and the folders below. |
 | `src/app/` | The app's entry (`main.tsx`), Convex and its sign-in around the app (`app.tsx`), page errors sent to the admin (`pageErrors.ts`), its routes (`router.tsx`) and the dev states page. |
 | `src/theme/` | Every colour, font, size, gap and width, as tokens; nothing else holds a colour. |

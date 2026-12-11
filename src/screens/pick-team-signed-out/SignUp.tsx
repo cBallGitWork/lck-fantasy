@@ -115,7 +115,7 @@ export function SignUpStepTwo({
   onChange: (patch: Partial<SignUpAnswers>) => void;
   /** The competition's teams, one of them the favourite (spec/08). */
   teams: TeamOption[];
-  countries: string[];
+  countries: readonly string[];
   /** The season's cap on a team name (data, spec/09). */
   nameMax: number;
   /** The manager's first deadline, when favourite team and country lock. */

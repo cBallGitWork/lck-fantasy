@@ -4,6 +4,7 @@ Seed data held per region, competition and season: teams, kit colours, stages. D
 
 - `invites.json`: how many personal invites to the closed tests Craig can make, across every region (spec/10, The road to launch). `convex/signIn/invites.ts` reads it.
 - `testManagers.json`: the test managers (spec/10, The road to launch): how many play each competition in the sim and in January, their favourite-team and country weights, the made-up names they show in tables, and how they play. `convex/admin/testManagerStore.ts` reads it.
+- `countries.json`: the fixed list of countries sign-up offers, so one country is one league (spec/09), by ISO 3166 code, with countries-and-timezones' English names, plainer where its are formal (United States, Türkiye). `shared/countries.ts` reads it.
 - `flags/<country>.svg`: each country's flag, for its country league and a manager's flag (spec/16, Flags), by the country's name in lower case with hyphens (`united-kingdom`), shared by every region. `src/parts/display/Flag.tsx` draws them; 22 countries are drawn so far, and a country with none shows a dashed box.
 - `lck/2025/`: the LCK's 2025 from Oracle's Elixir, the season before 2026 for the sim's first prices (its own README). `tests/support/oe2025.ts` reads it.
 - `lck/2026/`: the LCK's 2026 from Oracle's Elixir and Leaguepedia (CC BY-SA 3.0), the sim's plan and the season they make (its own README). `convex/world/simSeason.ts` reads it; `tests/support/leaguepedia2026.ts` reads Leaguepedia's pages.

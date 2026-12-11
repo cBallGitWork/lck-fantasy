@@ -50,12 +50,14 @@ describe("one account, two regions (spec/16)", () => {
 
   test("a change of country moves both regions' country leagues, and locks at either entry's first deadline", async () => {
     const { t, craigLck, craigLec } = await twoRegions();
-    await (await as(t, craigLec)).mutation(store.changeCountry, { entry: craigLec, country: "DE" });
+    await (await as(t, craigLec)).mutation(store.changeCountry, { entry: craigLec, country: "Germany" });
     for (const entry of [craigLck, craigLec]) {
-      expect((await (await as(t, entry)).query(store.leaguesOf, { entry })).filter((l) => l.kind === "country")).toMatchObject([{ country: "DE", size: 1 }]);
+      expect((await (await as(t, entry)).query(store.leaguesOf, { entry })).filter((l) => l.kind === "country")).toMatchObject([{ country: "Germany", size: 1 }]);
     }
     await passFirstDeadline(t, craigLck);
-    expect(await refusal((await as(t, craigLec)).mutation(store.changeCountry, { entry: craigLec, country: "GB" }))).toEqual({ rule: "countryFixed" });
+    expect(await refusal((await as(t, craigLec)).mutation(store.changeCountry, { entry: craigLec, country: "United Kingdom" }))).toEqual({
+      rule: "countryFixed",
+    });
   });
 
   test("an LCK and an LEC entry land in two separate Overall, country and team leagues", async () => {

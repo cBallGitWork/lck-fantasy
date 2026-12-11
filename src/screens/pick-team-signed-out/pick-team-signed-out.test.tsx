@@ -2,7 +2,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { budgetProblems } from "../../../convex/squads/budget";
 import { squadProblems } from "../../../convex/squads/squad";
-import { COUNTRIES } from "../../fixtures/managers";
+import { COUNTRIES, countryOfZone } from "../../../shared/countries";
 import { PATHS } from "../../paths";
 import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, hovers, html, htmlAt, noop, text } from "../../testing/render";
@@ -10,7 +10,7 @@ import { NAME_MAX, PART_SQUAD, PLAYERS, RULES, WEEK } from "./fixtures";
 import { MADE_UP } from "./index";
 import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
 import { listed } from "./PlayerList";
-import { add, autoFilled, bankOf, countryFrom, EMPTY_SQUAD, holders, leftToPick, pricesOf, removeAt, saveBlock, squadSize, teamCapLine, unpicked, type GuestPlayer } from "./pick";
+import { add, autoFilled, bankOf, EMPTY_SQUAD, holders, leftToPick, pricesOf, removeAt, saveBlock, squadSize, teamCapLine, unpicked, type GuestPlayer } from "./pick";
 import { NO_SIGN_IN } from "../../parts";
 import { canSaveTeam, continueSignIn, firstSignUpStep, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
 import { joinedCheer, SIGN_IN_NOT_OPEN } from "./words";
@@ -248,10 +248,11 @@ describe("the sign-up sheets", () => {
     expect(joinedCheer("  Baron Steal FC ")).toBe("Baron Steal FC is in. 화이팅!");
   });
 
-  test("country is filled in from where the visitor is, when it is offered", () => {
-    expect(countryFrom("en-GB", COUNTRIES)).toBe("United Kingdom");
-    expect(countryFrom("ko", COUNTRIES)).toBe("South Korea");
-    expect(countryFrom("pt-BR", COUNTRIES)).toBe("");
-    expect(countryFrom(undefined, COUNTRIES)).toBe("");
+  // spec/09-onboarding.md (Signing up): where the visitor is comes from the browser's time zone, not
+  // its language; a Korean speaker in London gets United Kingdom (Craig, 9 Dec 2026).
+  test("country starts on where the browser's time zone is, from the fixed list", () => {
+    const sheet = html(<FrontDoor {...props} country={countryOfZone("Europe/London")} initialStep={2} signIn={{ ...NO_SIGN_IN, signedIn: true }} />);
+    expect(sheet).toContain('<option value="United Kingdom" selected="">United Kingdom</option>');
+    expect(sheet).toContain('<option value="Vietnam">Vietnam</option>');
   });
 });

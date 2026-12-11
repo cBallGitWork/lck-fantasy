@@ -2,6 +2,8 @@
 // left and deleted. Each acts only for an entry the signed-in account holds (SQ-809). The cap and
 // size, the gameweeks and the deadlines are read from the entry's season, never sent.
 import { v } from "convex/values";
+import { isCountry } from "../../shared/countries";
+import { cleanName } from "../../shared/names";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
@@ -32,7 +34,7 @@ export type LeagueRefusal =
   | ReturnType<typeof joinProblems>[number]
   | { rule: "noName" | "notMaker" | "makerLeaves" | "notMember" | "favouriteTeamFixed" | "countryFixed" | "noCountry" }
   | { rule: "startGameweek"; choices: number[] }
-  | { rule: "unknownTeam"; teamId: string }
+  | { rule: "unknownTeam"; teamId: string } | { rule: "unknownCountry"; country: string }
   | { rule: "joinPaused"; retryAt: number };
 
 const refuseLeague = refuse<LeagueRefusal>;
@@ -82,6 +84,7 @@ export const changeCountry = internalMutation({
     const { manager } = await ownEntryWriting(ctx, entry, "saves");
     const trimmed = country.trim();
     if (trimmed === "") throw refuseLeague({ rule: "noCountry" });
+    if (!isCountry(trimmed)) throw refuseLeague({ rule: "unknownCountry", country: trimmed });
     const entries = await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).collect();
     const deadlines = await Promise.all(entries.map((row) => firstDeadlineOf(ctx, row)));
     if (!canChangeFavouriteTeam(Math.min(...deadlines), await now(ctx))) throw refuseLeague({ rule: "countryFixed" });
@@ -102,7 +105,7 @@ export const createPrivateLeague = internalMutation({
   args: { entry: v.id("entries"), name: v.string(), startGameweek: v.number() },
   handler: async (ctx, { entry, name, startGameweek }) => {
     const { row: { season }, season: { settings } } = await ownEntryWriting(ctx, entry, "leagues");
-    const trimmed = name.trim();
+    const trimmed = cleanName(name);
     if (trimmed === "") throw refuseLeague({ rule: "noName" });
     const gameweeks = await gameweeksOf(ctx, season);
     const choices = startGameweekChoices(currentGameweek(gameweeks, await now(ctx)), Math.max(...gameweeks.map((gameweek) => gameweek.number)));
@@ -149,7 +152,7 @@ export const renamePrivateLeague = internalMutation({
   args: { entry: v.id("entries"), league: v.id("leagues"), name: v.string() },
   handler: async (ctx, { entry, league, name }) => {
     await allowed(ctx, "rename", entry, league);
-    const trimmed = name.trim();
+    const trimmed = cleanName(name);
     if (trimmed === "") throw refuseLeague({ rule: "noName" });
     await ctx.db.patch(league, { name: trimmed });
   },
@@ -258,8 +261,7 @@ async function autoLeague(ctx: MutationCtx, season: Id<"seasons">, auto: AutoLea
   return ctx.db.insert("leagues", { season, kind: "team", team: auto.teamId as Id<"teams"> });
 }
 
-const leagueByCode = (ctx: QueryCtx, code: string) =>
-  ctx.db.query("leagues").withIndex("by_code", (q) => q.eq("code", code)).first();
+const leagueByCode = (ctx: QueryCtx, code: string) => ctx.db.query("leagues").withIndex("by_code", (q) => q.eq("code", code)).first();
 
 const members = (ctx: QueryCtx, league: Id<"leagues">) =>
   ctx.db.query("leagueEntries").withIndex("by_league", (q) => q.eq("league", league)).collect();
@@ -293,8 +295,6 @@ async function checkJoin(ctx: QueryCtx, entry: Id<"entries">, size: number, sett
 async function allowed(ctx: MutationCtx, action: PrivateLeagueAction, entry: Id<"entries">, leagueId: Id<"leagues">) {
   await ownEntryWriting(ctx, entry, "leagues");
   const league = await ctx.db.get(leagueId);
-  if (league === null || league.kind !== "private" || (await membership(ctx, leagueId, entry)) === null) {
-    throw refuseLeague({ rule: "notMember" });
-  }
+  if (league === null || league.kind !== "private" || (await membership(ctx, leagueId, entry)) === null) throw refuseLeague({ rule: "notMember" });
   if (!mayAct(action, entry, league.maker)) throw refuseLeague({ rule: action === "leave" ? "makerLeaves" : "notMaker" });
 }

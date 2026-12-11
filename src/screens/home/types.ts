@@ -41,8 +41,8 @@ export interface HomeDeadline {
   buff?: PlayedBuff;
   /** Each starter who may not play; never the bench. */
   doubts: Doubt[];
-  /** The three deadlines after this one. */
-  next: { week: number; local: string }[];
+  /** The three deadlines after this one (deadlines.ts); `split` names one in the next split: `Split 2`. */
+  next: { week: number; split?: string; local: string }[];
 }
 
 /** A followed manager's series in the week, as the Following panel lists it. */

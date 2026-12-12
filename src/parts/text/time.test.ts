@@ -1,5 +1,5 @@
-import { describe, expect, test } from "vitest";
-import { momentIn } from "./time";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { browserZone, FALLBACK_ZONE, momentIn, shownZone } from "./time";
 
 const LONDON = "Europe/London";
 
@@ -14,5 +14,22 @@ describe("a moment reads am/pm, lower case, no space, no leading zero (Craig, 19
   test("with the date, and the date alone", () => {
     expect(momentIn("2026-12-30T07:45:00Z", LONDON, { date: true })).toBe("Wed 30 Dec 7:45am");
     expect(momentIn("2026-12-30T07:45:00Z", LONDON, { date: true, time: false })).toBe("Wed 30 Dec");
+  });
+});
+
+describe("with no zone, or one that no longer exists, times show in UTC (spec/12, Craig, 9 Dec 2026)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  test("a picked zone no browser knows shows UTC, and an empty one too", () => {
+    expect(momentIn("2027-01-20T07:45:00Z", "Mars/Olympus")).toBe("Wed 7:45am");
+    expect(momentIn("2027-01-20T07:45:00Z", "")).toBe("Wed 7:45am");
+    expect(shownZone("Mars/Olympus")).toBe(FALLBACK_ZONE);
+    expect(shownZone("Asia/Seoul")).toBe("Asia/Seoul");
+  });
+
+  test("a browser that reports no zone gives UTC", () => {
+    const options = Intl.DateTimeFormat().resolvedOptions();
+    vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions").mockReturnValue({ ...options, timeZone: "" });
+    expect(browserZone()).toBe(FALLBACK_ZONE);
   });
 });

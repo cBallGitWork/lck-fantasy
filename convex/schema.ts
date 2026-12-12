@@ -241,6 +241,11 @@ export default defineSchema({
     points: v.number(),
     hitPoints: v.number(),
     state: literals(["live", "final"]),
+    /** The tie chain's steps for the week (spec/08, Tables; #38): regular transfers, the Captains'
+     *  points and the team's value in won. Unset on a row stored before them; storing again fills them. */
+    transfers: v.optional(v.number()),
+    captainPoints: v.optional(v.number()),
+    teamValue: v.optional(v.number()),
   })
     .index("by_entry", ["entry", "gameweek"])
     .index("by_gameweek", ["season", "gameweek", "entry"]),

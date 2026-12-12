@@ -112,7 +112,7 @@ function Boards({ series, live, openOn }: { series: PlayedSeries; live: boolean;
       <div className="series__tabs">
         <Tabs id={id} tabs={TABS} chosen={tab} onChoose={setTab} label={WORDS.tabs} />
       </div>
-      <TabPanel id={id}>{tab === WORDS.events ? <EventsBoard series={series} live={live} /> : <StatsBoard series={series} />}</TabPanel>
+      <TabPanel id={id}>{tab === WORDS.events ? <EventsBoard series={series} live={live} /> : <StatsBoard series={series} live={live} />}</TabPanel>
     </>
   );
 }

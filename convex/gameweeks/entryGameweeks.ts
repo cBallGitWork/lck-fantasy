@@ -1,14 +1,41 @@
 // Each entry's points for a gameweek, stored (#622): what every league ranks on, for the season and
 // each split (spec/08, Tables). A gameweek is scored a page of entries at a time, each page its own
 // scheduled run, so 1,000 managers stay inside Convex's per-function read limit; a re-score after a
-// rule change or a corrected stat overwrites each row, never adds a second.
+// rule change or a corrected stat overwrites each row, never adds a second. Each row keeps the tie
+// chain's steps beside its points (#38).
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc } from "../_generated/dataModel";
 import { internalMutation, type QueryCtx } from "../_generated/server";
+import { teamValue, type Prices } from "../squads/budget";
+import { regularTransfers, transferWeek } from "../squads/storedWeek";
+import { pricesAt } from "../world/season";
 import { gameweeksOf } from "./gameweek";
 import { sum } from "../../shared/sum";
-import { ENTRIES_PER_PAGE, storedGameweek, weekTotal } from "./pointsStore";
+import { ENTRIES_PER_PAGE, squadGames, storedGameweek } from "./pointsStore";
+import { captainPoints, scoreWeek, type ManagerWeek } from "./weekPoints";
+
+/** The row of an entry whose team doesn't score in the gameweek yet: a late joiner's before their
+ *  first. Every member of a league needs one (convex/leagues/tables.ts). */
+const NOT_SCORING = { points: 0, hitPoints: 0, transfers: 0, captainPoints: 0, teamValue: 0 };
+
+/** An entry's scoring week as stored: its points after hits, what the hits took off, and the tie
+ *  chain's steps (spec/08, Tables): its regular transfers, its Captains' points and its team's value
+ *  at the gameweek's prices with the bank it holds now. Every pick has a price here: a squad is saved
+ *  only with each pick priced (`budgetProblems`), a transfer only with its pick in priced
+ *  (`bankAfterTransfers`), and a price row holds for every later gameweek
+ *  until a newer one replaces it (`pricesFor`), so `teamValue` throws only on a data fault. */
+async function weekRow(ctx: QueryCtx, stored: Awaited<ReturnType<typeof storedGameweek>>, entry: Doc<"entries">, week: ManagerWeek, prices: Prices) {
+  const games = squadGames(week.squad, stored.games);
+  const limits = transferWeek(stored.season, stored.gameweeks, stored.gameweek, entry, stored.zone);
+  return {
+    points: scoreWeek(week, games, stored.rules).total,
+    hitPoints: week.hits * stored.rules.hitPoints,
+    transfers: await regularTransfers(ctx, limits, entry._id, week.gameweek),
+    captainPoints: captainPoints(week, games, stored.rules),
+    teamValue: teamValue(week.squad, entry.bank, prices),
+  };
+}
 
 /**
  * One page of `gameweek`'s entries scored and stored from `cursor`, then the next page in its own
@@ -21,12 +48,12 @@ export const storeGameweekPoints = internalMutation({
   args: { season: v.id("seasons"), gameweek: v.number(), cursor: v.union(v.string(), v.null()), thenCheck: v.optional(v.boolean()) },
   handler: async (ctx, { season, gameweek, cursor, thenCheck }) => {
     const stored = await storedGameweek(ctx, season, gameweek, { cursor, numItems: ENTRIES_PER_PAGE });
-    const state = stored.state === "final" ? "final" : "live";
-    for (const { _id: entry } of stored.entries) {
+    const state = stored.state === "final" ? ("final" as const) : ("live" as const);
+    const prices = await pricesAt(ctx, season, gameweek);
+    for (const doc of stored.entries) {
+      const entry = doc._id;
       const scored = stored.weeks.get(entry);
-      const hitPoints = scored === undefined ? 0 : scored.week.hits * stored.rules.hitPoints;
-      const points = scored === undefined ? 0 : weekTotal(scored.week, stored.games, stored.rules);
-      const row = { season, entry, gameweek, points, hitPoints, state } as const;
+      const row = { season, entry, gameweek, state, ...(scored === undefined ? NOT_SCORING : await weekRow(ctx, stored, doc, scored.week, prices)) };
       const existing = await ctx.db
         .query("entryGameweeks")
         .withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek))

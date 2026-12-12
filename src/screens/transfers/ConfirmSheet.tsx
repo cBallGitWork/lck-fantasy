@@ -86,7 +86,7 @@ export function ConfirmSheet({
         <button type="button" className="transfers__back" onClick={onBack}>
           {WORDS.back}
         </button>
-        <MainAction onClick={onConfirm}>{WORDS.confirm}</MainAction>
+        <MainAction saves onClick={onConfirm}>{WORDS.confirm}</MainAction>
       </div>
     </Modal>
   );

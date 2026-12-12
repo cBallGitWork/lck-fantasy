@@ -33,6 +33,8 @@ export const WORDS = {
   birthday: "Birthday week",
   /** The foot links, for a screen reader. */
   foot: "Foot",
+  /** Under the top bar while the connection is down; Save and Confirm are off (spec/12, Craig's words, 9 Dec 2026). */
+  offline: "Offline, reconnecting",
 } as const;
 
 /** The dot between two things on one line: `T1 · Top`. */
@@ -55,6 +57,9 @@ export const birthdayBanner = (name: string) => `${name}'s birthday week`;
 
 /** A week's name: `Week 3`. */
 export const weekName = (week: number) => `Week ${week}`;
+
+/** `EO 40%`: a player's effective ownership for the week, on Series and his card (Craig, 9 Dec 2026). */
+export const eoOf = (pct: string) => `EO ${pct}`;
 
 /** A week with its competition: `LCK Week 3`. */
 export const weekLine = (competition: string, week: number) => `${competition} ${weekName(week)}`;

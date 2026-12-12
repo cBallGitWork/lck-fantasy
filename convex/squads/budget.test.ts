@@ -1,6 +1,6 @@
 import { WON_PER_M } from "../../shared/money";
 import { describe, expect, test } from "vitest";
-import { bankAfterTransfers, budgetProblems, sellingPrice } from "./budget";
+import { bankAfterTransfers, budgetProblems, sellingPrice, teamValue } from "./budget";
 import { byPick, chovy, coach, faker, ktCoach, player, validSquad } from "./squads.fixture";
 import { allPicks, pickKey } from "./squad";
 
@@ -95,5 +95,19 @@ describe("bankAfterTransfers", () => {
 
   test("a pick out with no buying price throws rather than guess one", () => {
     expect(() => bankAfterTransfers(0, [{ out: chovy, in: ktCoach }], byPick([[chovy, m(6)]]), new Map())).toThrow("No buying price for player:chovy.");
+  });
+});
+
+describe("a team's value, the tie chain's third step (spec/08, Tables)", () => {
+  test("its picks at their prices plus the bank, as FPL shows it: nine at ₩10m and ₩1.5m banked is ₩91.5m", () => {
+    expect(teamValue(validSquad(), m(1.5), pricesAt(m(10)))).toBe(m(91.5));
+  });
+
+  test("with the budget off there is no bank: the picks alone", () => {
+    expect(teamValue(validSquad(), null, pricesAt(m(10)))).toBe(m(90));
+  });
+
+  test("a pick with no price throws rather than count as free", () => {
+    expect(() => teamValue(validSquad(), 0, byPick([[chovy, m(6)]]))).toThrow();
   });
 });

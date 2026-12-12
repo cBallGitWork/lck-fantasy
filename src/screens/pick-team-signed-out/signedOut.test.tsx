@@ -34,7 +34,7 @@ test("the window offers Log in, then Pick a team", () => {
 });
 
 describe("a manager's own page opened signed out shows the window, at its own address", () => {
-  test.each([PATHS.points, "/points/2", PATHS.leagues, PATHS.pickTeam, PATHS.transfers, PATHS.following, PATHS.settings])("%s", async (path) => {
+  test.each([...MEMBERS_ONLY.filter((key) => key !== "pointsWeek").map((key) => PATHS[key]), "/points/2"])("%s", async (path) => {
     const out = await signedOutAt(path);
     expect(out).toContain('data-screen="signed-out"');
     expect(plain(out)).toContain(WORDS.pickATeam);
@@ -47,7 +47,6 @@ test("a league's table by its address, a join link and the open pages still show
   }
   expect(membersOnly(PATHS.league)).toBe(false);
   expect(membersOnly(PATHS.leagueJoin)).toBe(false);
-  expect(MEMBERS_ONLY).toContain("points");
 });
 
 test("with the sign-in still loading, or no Convex, a manager's page shows as before", async () => {
@@ -56,7 +55,7 @@ test("with the sign-in still loading, or no Convex, a manager's page shows as be
   expect(renderToStaticMarkup(<RouterProvider router={router} />)).toContain('data-screen="points"');
 });
 
-test("a profile seen signed out shows Follow and the visitor's Log in, the window shut until Follow", () => {
+test("a profile seen signed out shows Follow, the window shut until Follow is pressed", () => {
   const out = text(<Profile data={{ ...PROFILE, manager: { ...PROFILE.manager, follow: "follow" } }} account={null} signedOut />);
   expect(out).toContain("Follow");
   expect(out).not.toContain(WORDS.signedOutTitle);

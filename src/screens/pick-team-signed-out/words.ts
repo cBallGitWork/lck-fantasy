@@ -41,6 +41,9 @@ export const WORDS = {
   saveTitle: "Save your team",
   /** The Log in sheet's title (spec/09, Signing in again). */
   logIn: "Log in",
+  /** The window a signed-out action opens (spec/12, Home): Log in, or Pick a team for someone new. */
+  signedOutTitle: "Got a team?",
+  pickATeam: "Pick a team",
   /** While the server's players are on their way. */
   loading: "Loading players",
   /** Once every deadline this season has passed, or before the season is loaded. */

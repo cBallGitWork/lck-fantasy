@@ -2,8 +2,9 @@ import { useParams, useSearch } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { MADE_UP_MANAGER_IDS } from "../../fixtures/managers";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { Columns, Empty, Flag, HangulBanner, LinkGo, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark, useDevState } from "../../parts";
+import { Columns, Empty, Flag, HangulBanner, LinkGo, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark, useDevState, useSignIn } from "../../parts";
 import { PATHS, PROFILE_WEEK_SEARCH } from "../../paths";
+import { SignedOutWindow } from "../pick-team-signed-out/SignedOutWindow";
 import { PROFILE, PROFILES, type FollowState, type ProfileData, type ProfileManager } from "./fixtures";
 import "./profile.css";
 import { ProfileHistory } from "./ProfileHistory";
@@ -31,6 +32,7 @@ export function Profile({
   initialTab = "Points",
   initialWeek = data.currentWeek,
   onFollow,
+  signedOut = false,
 }: {
   data: ProfileData;
   /** Your team's name, for the account menu; null for a visitor. */
@@ -39,6 +41,8 @@ export function Profile({
   initialWeek?: number;
   /** Tells the backend the follow key was pressed, with the state it moves to. */
   onFollow?: (next: FollowState) => void;
+  /** Known signed out: Follow opens the signed-out window, and Log in comes back here (spec/12, Home). */
+  signedOut?: boolean;
 }) {
   const [tab, setTab] = useState<ProfileTab>(initialTab);
   const [weekNo, setWeekNo] = useState(initialWeek);
@@ -48,7 +52,9 @@ export function Profile({
   if (!week) throw new Error(`No Week ${weekNo} on ${data.manager.name}'s profile`);
   const hasWeek = (n: number) => data.weeks.some((w) => w.week === n);
 
+  const [askingIn, setAskingIn] = useState(false);
   const pressFollow = () => {
+    if (signedOut) return setAskingIn(true);
     const next = nextFollow(follow);
     setFollow(next);
     onFollow?.(next);
@@ -73,6 +79,7 @@ export function Profile({
         </aside>
       </Columns>
       <SponsorNote />
+      {askingIn && <SignedOutWindow onClose={() => setAskingIn(false)} />}
     </PageFrame>
   );
 }
@@ -110,6 +117,7 @@ export function ProfileScreen() {
   const { managerId = "" } = useParams({ strict: false });
   const initialTab = useDevState<ProfileTab>({ history: "History", transfers: "Transfers" });
   const search: Record<string, unknown> = useSearch({ strict: false });
+  const { signedOut } = useSignIn();
   if (!MADE_UP_MANAGER_IDS.has(managerId))
     return (
       <PageFrame screen="profile" account={SIGNED_IN}>
@@ -122,5 +130,5 @@ export function ProfileScreen() {
   // `?week=2` opens that week's team, as Highest links it; a week the profile hasn't, its current.
   const week = Number(search[PROFILE_WEEK_SEARCH]);
   const initialWeek = data.weeks.some((w) => w.week === week) ? week : data.currentWeek;
-  return <Profile key={data.manager.id} data={data} account={SIGNED_IN} initialTab={initialTab} initialWeek={initialWeek} />;
+  return <Profile key={data.manager.id} data={data} account={signedOut ? null : SIGNED_IN} initialTab={initialTab} initialWeek={initialWeek} signedOut={signedOut} />;
 }

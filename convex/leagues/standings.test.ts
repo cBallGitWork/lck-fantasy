@@ -1,0 +1,112 @@
+import { describe, expect, test } from "vitest";
+import { api } from "../_generated/api";
+import type { Id } from "../_generated/dataModel";
+import { signedInAs } from "../test.setup";
+import { LCK_2027 } from "../world/season";
+import { as, entryOf, newEntry, store, world, type T } from "./store.setup";
+
+const standings = api.leagues.standings.leagueStandings;
+const page = api.leagues.page;
+const LCK = { competition: LCK_2027.competition.name, year: LCK_2027.year };
+
+/** An entry's stored gameweek: its points, level with everyone on the tie chain's steps. */
+const storeWeek = (t: T, entry: Id<"entries">, gameweek: number, points: number) =>
+  t.run(async (ctx) => {
+    const { season } = (await ctx.db.get(entry))!;
+    await ctx.db.insert("entryGameweeks", { season, entry, gameweek, points, hitPoints: 0, state: "final", transfers: 0, captainPoints: 0, teamValue: 0 });
+  });
+
+/** Gameweeks up to `last` final, the rest to come. */
+const finalUpTo = (t: T, last: number) =>
+  t.run(async (ctx) => {
+    for (const gameweek of await ctx.db.query("gameweeks").collect()) await ctx.db.patch(gameweek._id, { state: gameweek.number <= last ? "final" : "toCome" });
+  });
+
+/** Craig's Pub League with Sam in it; Craig scores 50 then 10, Sam 40 then 30, both weeks final. */
+async function pub() {
+  const { t, t1, gen, lck } = await world();
+  const craig = await entryOf(t, "Faker Fan", "GB", t1);
+  const sam = await entryOf(t, "Sam's Squad", "KR", gen);
+  const asCraig = await as(t, craig);
+  const { league, code } = await asCraig.mutation(page.createLeague, { ...LCK, name: "Pub League", startGameweek: 1 });
+  await (await as(t, sam)).mutation(page.joinLeague, { ...LCK, code });
+  for (const [gameweek, craigs, sams] of [[1, 50, 40], [2, 10, 30]] as const) {
+    await storeWeek(t, craig, gameweek, craigs);
+    await storeWeek(t, sam, gameweek, sams);
+  }
+  await finalUpTo(t, 2);
+  return { t, t1, gen, lck, craig, sam, asCraig, league, code };
+}
+
+describe("a league's table from stored gameweeks (spec/08, Tables; The Leagues page)", () => {
+  test("ranked on total points, with the week's points, movement since the week before and the chase tag on your own row", async () => {
+    const { craig, sam, asCraig, league, code } = await pub();
+    expect(await asCraig.query(standings, { ...LCK, league })).toEqual({
+      league: { kind: "private", name: "Pub League", startGameweek: 1, role: "maker", code },
+      week: 2,
+      rows: [
+        { entry: sam, rank: 1, move: 1, teamName: "Sam's Squad", manager: null, country: "KR", week: 30, total: 70, mine: false, chase: null },
+        { entry: craig, rank: 2, move: -1, teamName: "Faker Fan", manager: null, country: "GB", week: 10, total: 60, mine: true, chase: { kind: "chasing", points: 10, rank: 1 } },
+      ],
+    });
+  });
+
+  test("anyone with the address reads the table, but only a member gets the code", async () => {
+    const { t, t1, league } = await pub();
+    const jo = await entryOf(t, "Jo's Team", "GB", t1);
+    const asJo = await (await as(t, jo)).query(standings, { ...LCK, league });
+    expect(asJo?.league).toEqual({ kind: "private", name: "Pub League", startGameweek: 1, role: "visitor" });
+    expect(asJo?.rows.map((row) => row.mine)).toEqual([false, false]);
+    expect((await t.query(standings, { ...LCK, league }))?.league).not.toHaveProperty("code");
+    expect((await (await signedInAs(t, "account-nobody")).query(standings, { ...LCK, league }))?.rows).toHaveLength(2);
+  });
+
+  test("until gameweek 1 is final a league has no table (spec/08, Overall tiers)", async () => {
+    const { t, asCraig, league } = await pub();
+    await finalUpTo(t, 0);
+    expect(await asCraig.query(standings, { ...LCK, league })).toMatchObject({ week: null, rows: [] });
+  });
+
+  test("a late joiner holds no rank until their first gameweek is final; then their weeks before it count 0 and they have no movement", async () => {
+    const { t, t1, asCraig, league, code } = await pub();
+    const jo = await newEntry(t, "Jo's Team", "GB", t1);
+    await t.run((ctx) => ctx.db.patch(jo, { firstGameweek: 2 }));
+    await (await as(t, jo)).mutation(store.enterAutoLeagues, { entry: jo });
+    await (await as(t, jo)).mutation(page.joinLeague, { ...LCK, code });
+    await storeWeek(t, jo, 2, 80);
+    await finalUpTo(t, 1);
+    expect((await asCraig.query(standings, { ...LCK, league }))?.rows.map((row) => row.teamName)).toEqual(["Sam's Squad", "Faker Fan"]);
+    await finalUpTo(t, 2);
+    const rows = (await asCraig.query(standings, { ...LCK, league }))!.rows;
+    expect(rows.map((row) => [row.teamName, row.rank, row.total, row.move])).toEqual([
+      ["Jo's Team", 1, 80, null],
+      ["Sam's Squad", 2, 70, 0],
+      ["Faker Fan", 3, 60, -2],
+    ]);
+  });
+
+  test("a split's tab counts only its weeks, and a private league counts from its first gameweek", async () => {
+    const { t, lck, craig, sam, asCraig, league } = await pub();
+    const later = await asCraig.mutation(page.createLeague, { ...LCK, name: "From Two", startGameweek: 2 });
+    await (await as(t, sam)).mutation(page.joinLeague, { ...LCK, code: later.code });
+    await t.run((ctx) => ctx.db.insert("gameweeks", { season: lck, number: 5, split: 2, deadline: Date.now(), state: "final" }));
+    await storeWeek(t, craig, 5, 25);
+    await storeWeek(t, sam, 5, 5);
+    const split2 = (await asCraig.query(standings, { ...LCK, league, split: 2 }))!;
+    expect(split2.rows.map((row) => [row.teamName, row.total, row.move])).toEqual([["Faker Fan", 25, null], ["Sam's Squad", 5, null]]);
+    expect((await asCraig.query(standings, { ...LCK, league, split: 1 }))?.week).toBe(2);
+    const fromTwo = (await asCraig.query(standings, { ...LCK, league: later.league, split: 1 }))!;
+    expect(fromTwo.rows.map((row) => [row.teamName, row.total, row.move])).toEqual([["Sam's Squad", 30, null], ["Faker Fan", 10, null]]);
+  });
+
+  test("Overall has no chase tag; a team league names its team by code", async () => {
+    const { t, craig, asCraig } = await pub();
+    const leagues = await t.run((ctx) => ctx.db.query("leagueEntries").withIndex("by_entry", (q) => q.eq("entry", craig)).collect());
+    const kinds = await t.run(async (ctx) => Promise.all(leagues.map(async (row) => (await ctx.db.get(row.league))!)));
+    const overall = kinds.find((league) => league.kind === "overall")!;
+    const team = kinds.find((league) => league.kind === "team")!;
+    const overallRows = (await asCraig.query(standings, { ...LCK, league: overall._id }))!.rows;
+    expect(overallRows.find((row) => row.mine)).toMatchObject({ rank: 2, chase: null });
+    expect((await asCraig.query(standings, { ...LCK, league: team._id }))?.league).toEqual({ kind: "team", team: "T1" });
+  });
+});

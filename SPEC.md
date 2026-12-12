@@ -99,7 +99,6 @@ and the detail waits for its `/grill`; `not built` means it is grilled and waits
 - Renaming Killer or the other buffs: a hover explains them (Craig, 16 Nov 2026). Carry became
   Captain, and Dual Carry Double Captain (Craig, 17 Nov 2026).
 - Keys, legends or explainer lines for a word ([spec/12](spec/12-pages.md#words)).
-- The LEC's first split (Versus) in 2027: its series are single games (Craig, 18 Nov 2026).
 - A sign-up per region; private leagues across regions; Legend and Rise in the LEC; the Korean
   theme in the LEC; players' flags in the LCK (Craig, 18 Nov 2026) ([spec/16](spec/16-regions.md)).
 

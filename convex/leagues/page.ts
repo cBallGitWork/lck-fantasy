@@ -22,7 +22,7 @@ const refusePage = refuse<PageRefusal>;
 
 /** The signed-in account's entry in the season; null when nobody is signed in, the season isn't
  *  stored or the account has no team in it. */
-async function myEntry(ctx: QueryCtx, { competition, year }: { competition: string; year: number }) {
+export async function myEntry(ctx: QueryCtx, { competition, year }: { competition: string; year: number }) {
   const account = await signedInAccount(ctx);
   if (account === null) return null;
   const found = await findSeason(ctx, competition, year);

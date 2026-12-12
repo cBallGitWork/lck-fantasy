@@ -39,7 +39,7 @@ describe("a role swap", () => {
   });
 
   test("Player stats draws each swapped player in both rows", () => {
-    const board = html(<StatsBoard series={{ ...series, away: { ...series.away, players: swapped } } satisfies PlayedSeries} />);
+    const board = html(<StatsBoard series={{ ...series, away: { ...series.away, players: swapped } } satisfies PlayedSeries} live={false} />);
     expect(board.match(/>Zeka</g)).toHaveLength(2);
     expect(board.match(/>Kanavi</g)).toHaveLength(2);
   });

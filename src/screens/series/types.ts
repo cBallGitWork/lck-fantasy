@@ -31,6 +31,11 @@ export interface Person {
   hangul: string;
   /** One of your players: the dot after his name. */
   mine?: boolean;
+  /** His effective ownership for the week, in per cent: `40` for 40% (Craig, 9 Dec 2026). */
+  eoPct: number;
+  /** Your stake in him, counted as effective ownership counts it: 1 starting, 1.5 Captain, 2 under
+   *  Double Captain, 0 when you don't start him. Unset with no team, so no root-for figure. */
+  stake?: number;
 }
 
 /** One player's game: champion, K/D/A, the lines he earned (Events) and points; `counts` fills it as one of his best 2. */

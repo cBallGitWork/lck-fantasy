@@ -102,6 +102,7 @@ export {
   CLOSE,
   DIVISION_NUMERAL,
   DOT,
+  eoOf,
   faceOff,
   HEADS,
   HINTS,

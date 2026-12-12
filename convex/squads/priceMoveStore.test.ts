@@ -6,16 +6,14 @@ import { SIM_SETTING } from "../admin/clock";
 import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { newEntry, world, type T } from "../leagues/store.setup";
 import { LCK_2027 } from "../world/season";
+import { fullStrengthLine } from "./squads.fixture";
 import { lckOeId } from "../world/teams.fixture";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 
 const movePrices = internal.squads.priceMoveStore.movePrices;
 const m = (x: number) => Math.round(x * WON_PER_M);
-/** A line where 10 points a series on the best team is the top price. */
-const LINE = { ownLow: 0, ownHigh: 10, teamLow: 0, teamHigh: 1, coachLow: 0, coachHigh: 10, topBlend: 1 };
 const FIRST = LCK_2027.prices[0]!.picks;
-/** Split 1's line, every team at full strength. */
-const PRICE_LINES = [{ split: 1, line: LINE, teamShares: [...new Set(FIRST.map((p) => p.team))].map((team) => ({ team, share: 1 })) }];
+const PRICE_LINES = [fullStrengthLine(1)];
 /** A price row's pick by handle, or a coach by its team's code. */
 const pick = (name: string) => FIRST.find((p) => p.handle === name || (p.role === "coach" && p.team === name))!;
 

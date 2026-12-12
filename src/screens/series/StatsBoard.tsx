@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { cx, LiveTag, NONE, outcome, pointsOf, signed } from "../../parts";
 import { ROLE_KEYS, type RoleKey } from "../../rift";
-import { Board, Name, Spine, statColumns, toSpine, type End } from "./Board";
+import { Board, Name, Ownership, Spine, statColumns, toSpine, type End } from "./Board";
 import { eventOf } from "./events";
 import { LineMark } from "./LineMark";
 import type { CoachCell, CoachLine, Game, GameCell, Person, PlayedSeries, PlayerLine, TeamSheet } from "./types";
@@ -72,13 +72,14 @@ function CoachGame({ game }: { game: CoachCell | undefined }) {
   );
 }
 
-/** One side of a row: a cell a game, the name, then the series total at the spine (mirrored for away). */
-function Half(props: { end: End; person: Person; coach?: boolean; sub?: boolean; total?: number; result?: number; cells: ReactNode[]; place: CSSProperties }) {
+/** One side of a row: a cell a game, the name with his effective ownership (and who to root for while `root`), then the series total at the spine (mirrored for away). */
+function Half(props: { end: End; person: Person; coach?: boolean; sub?: boolean; total?: number; result?: number; cells: ReactNode[]; place: CSSProperties; root: boolean }) {
   const { end, person, total, result } = props;
   const name = (
     <div key="name" className="series__name">
       <Name person={person} coach={props.coach} />
       {props.sub && <small className="quiet">{WORDS.sub}</small>}
+      <Ownership person={person} root={props.root} />
     </div>
   );
   const tot = (
@@ -103,8 +104,8 @@ const placeOf = (end: End, games: number, k: number, count: number, rows: number
 /** A player's line in a role's row: his series total in his listed role's row alone. */
 type RowLine = Omit<PlayerLine, "total"> & { total?: number };
 
-const playerHalf = (end: End, p: RowLine, place: CSSProperties) => (
-  <Half key={p.id} end={end} person={p} sub={p.sub} total={p.total} place={place} cells={p.games.map((game, i) => <PlayerCell key={i} game={game} />)} />
+const playerHalf = (end: End, p: RowLine, place: CSSProperties, root: boolean) => (
+  <Half key={p.id} end={end} person={p} sub={p.sub} total={p.total} place={place} root={root} cells={p.games.map((game, i) => <PlayerCell key={i} game={game} />)} />
 );
 
 const roleOf = (p: PlayerLine, game: GameCell) => game.played ?? p.role;
@@ -120,8 +121,8 @@ export function rowLines(players: readonly PlayerLine[], role: RoleKey): RowLine
   return [...listed, ...visiting];
 }
 
-const coachHalf = (games: Game[], end: End, coach: CoachLine) => (
-  <Half end={end} person={coach} coach total={coach.total} result={coach.result} place={statColumns(end, games.length)} cells={games.map((_, i) => <CoachGame key={i} game={coach.games[i]} />)} />
+const coachHalf = (games: Game[], end: End, coach: CoachLine, root: boolean) => (
+  <Half end={end} person={coach} coach total={coach.total} result={coach.result} place={statColumns(end, games.length)} root={root} cells={games.map((_, i) => <CoachGame key={i} game={coach.games[i]} />)} />
 );
 
 /** The head over a side: `Game 1` and this side's W or L (or the Live tag) a game, and Series over the totals. */
@@ -139,8 +140,9 @@ function HeadHalf({ games, team, end }: { games: Game[]; team: TeamSheet; end: E
   );
 }
 
-/** Player stats, the second tab: a row a role, each game in the row of the role played, the teams mirrored about the spine, each name beside its series total; a sub hangs under the player he replaced, the player facing them as tall as both (1440-stats.png, 1440-21.png). */
-export function StatsBoard({ series }: { series: PlayedSeries }) {
+/** Player stats, the second tab: a row a role, each game in the row of the role played, the teams mirrored about the spine, each name beside its series total; a sub hangs under the player he replaced, the player facing them as tall as both (1440-stats.png, 1440-21.png).
+ *  Who to root for shows while the series is `live`, as before it; once final, EO alone (Craig, 9 Dec 2026). */
+export function StatsBoard({ series, live }: { series: PlayedSeries; live: boolean }) {
   const { home, away, games } = series;
   return (
     <Board home={home} away={away}>
@@ -154,16 +156,16 @@ export function StatsBoard({ series }: { series: PlayedSeries }) {
         const rows = Math.max(a.length, b.length);
         return (
           <div key={role} className="series__row">
-            {a.map((p, k) => playerHalf("home", p, placeOf("home", games.length, k, a.length, rows)))}
+            {a.map((p, k) => playerHalf("home", p, placeOf("home", games.length, k, a.length, rows), live))}
             <Spine icon={role} rows={rows} />
-            {b.map((p, k) => playerHalf("away", p, placeOf("away", games.length, k, b.length, rows)))}
+            {b.map((p, k) => playerHalf("away", p, placeOf("away", games.length, k, b.length, rows), live))}
           </div>
         );
       })}
       <div className="series__row series__row--coach">
-        {coachHalf(games, "home", home.coach)}
+        {coachHalf(games, "home", home.coach, live)}
         <Spine icon="coach" />
-        {coachHalf(games, "away", away.coach)}
+        {coachHalf(games, "away", away.coach, live)}
       </div>
     </Board>
   );

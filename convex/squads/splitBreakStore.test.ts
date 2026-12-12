@@ -6,29 +6,29 @@ import { MS_PER_DAY } from "../../shared/time";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import type { Pick, Squad } from "./squad";
+import { fullStrengthLine } from "./squads.fixture";
 import { SQUAD, clozer, faker, kingen, m, player, scout, season, world, zeus } from "./weekStore.setup";
 
 const won = (handle: string) => LCK_2027.prices[0]!.picks.find((p) => p.handle === handle)!.won;
 const BUDGET = LCK_2027.settings.budget!;
 const bdd = player("Bdd", "KT", "mid");
 
-/** Split 1 is gameweek 1, Split 2 gameweeks 2 and 3; gameweek 1's deadline passed, so Split 2's window is open. */
-async function split2() {
-  const one = await world(season([1, 2, 2]));
+/** Split 1 is gameweek 1, Split 2 the rest (gameweeks 2 and 3 by default); gameweek 1's deadline passed, so Split 2's window is open. */
+async function split2(data = season([1, 2, 2])) {
+  const one = await world(data);
   await one.pass(1);
+  const seasonId = await one.t.run(async (ctx) => (await ctx.db.query("seasons").first())!._id);
   /** A price for `pick` from `fromGameweek`, as a split's fresh prices or a move store it. */
   const price = (pick: Pick, fromGameweek: number, money: number) =>
     one.t.run(async (ctx) => {
-      const { _id } = (await ctx.db.query("seasons").first())!;
-      await ctx.db.insert("prices", { season: _id, fromGameweek, team: pick.teamId, role: pick.role, handle: pick.id, won: money });
+      await ctx.db.insert("prices", { season: seasonId, fromGameweek, team: pick.teamId, role: pick.role, handle: pick.id, won: money });
     });
   /** Passes Split 2's first deadline and runs its deadline job, as the cron does. */
   const deadline = async () => {
     await one.pass(2);
-    const season = await one.t.run(async (ctx) => (await ctx.db.query("seasons").first())!._id);
-    await one.t.mutation(internal.squads.priceMoveStore.movePrices, { season, gameweeks: [2] });
+    await one.t.mutation(internal.squads.priceMoveStore.movePrices, { season: seasonId, gameweeks: [2] });
   };
-  return { ...one, price, deadline };
+  return { ...one, seasonId, price, deadline };
 }
 
 /** SQUAD with `out` swapped for `pickIn` where he stood. */
@@ -104,6 +104,29 @@ describe("a manager who saves no Split 2 team keeps his Split 1 team, fixed by F
     // Split 2's price is his buying price, so Split 1's rise isn't halved again.
     expect(week.buyPrices["player:Zeus"]).toBe(won("Zeus") + m(1));
     expect(await bank()).toBe(m(5));
+  });
+
+  test("TR-832: Flol's sale and buy don't move prices at the next deadline (Craig, 10 Dec 2026)", async () => {
+    const { t, seasonId, price, deadline, pass } = await split2(season([1, 2, 2, 2]));
+    await price(faker, 2, won("Faker") + m(9));
+    await deadline();
+    await t.run((ctx) => ctx.db.patch(seasonId, { priceLines: [fullStrengthLine(2)] }));
+    // The only manager, so a sale counted would be all of them selling Faker: a step down, Bdd a step up.
+    await pass(3);
+    await t.mutation(internal.squads.priceMoveStore.movePrices, { season: seasonId, gameweeks: [3] });
+    const moved = await t.run((ctx) => ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", seasonId).eq("fromGameweek", 4)).collect());
+    expect(moved.filter((row) => row.handle === "Faker" || row.handle === "Bdd")).toEqual([]);
+  });
+
+  test("TR-832: Flol's sale and buy don't count in the tie chain (Craig, 10 Dec 2026)", async () => {
+    const { t, entry, seasonId, price, deadline } = await split2();
+    await price(faker, 2, won("Faker") + m(9));
+    await deadline();
+    // The tie chain's first step counts the entry's stored transfers (regularTransfers): the fix stores none.
+    expect(await t.run((ctx) => ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry)).collect())).toEqual([]);
+    await t.mutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { season: seasonId, gameweek: 2, cursor: null });
+    const row = await t.run((ctx) => ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", 2)).unique());
+    expect(row?.transfers).toBe(0);
   });
 
   test("a team saved for Split 2 is left alone", async () => {

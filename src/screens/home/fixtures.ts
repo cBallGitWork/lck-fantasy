@@ -11,6 +11,7 @@ import { DEFAULT_STREAM, STREAMS } from "../../fixtures/streams";
 import {
   BEST_OF,
   COACH_DIFF_MULTIPLIER,
+  COMPETITION,
   countdown,
   LIVE_SERIES_ID,
   MANAGER,
@@ -36,6 +37,7 @@ import {
 import { momentIn, sum } from "../../parts";
 import { flexPlays, isBench, type RoleKey } from "../../rift";
 import { PICK_TEAM_DATA } from "../pick-team/fixtures";
+import { nextDeadlines, type Deadline } from "./deadlines";
 import { starAndFlop, type WeekPlayer } from "./starFlop";
 import type { Doubt, HomeData, HomeFollowing, HomeIdleData, HomeLiveData, HomeShared, InSeries, ManagersWeek, Named, PlayedBuff, WeekPick } from "./types";
 import { MS_PER_WEEK } from "../../../shared/time";
@@ -54,10 +56,14 @@ const matchup = (s: Series) => `${s.home} v ${s.away}`;
 /** The idle pictures' own moment, by design not Points' or Pick Team's: Tuesday evening, 9h 45m before Week 4's deadline. */
 const IDLE_AT = "2027-01-19T22:00:00Z";
 
-/** The three deadlines after Week 4's, a week apart, made up: the season's data holds Weeks 1 to 4. */
-const NEXT_DEADLINES = [5, 6, 7].map((week) => ({
-  week,
-  local: momentIn(Date.parse(WEEK4_DEADLINE.at) + (week - 4) * MS_PER_WEEK, ZONE, { date: true }),
+/** Split 1's calendar from Week 4 on: Weeks 5 to 7 a week apart, made up, as the season's data holds Weeks 1 to 4. */
+const CALENDAR: Deadline[] = [4, 5, 6, 7].map((week) => ({ split: COMPETITION, week, at: Date.parse(WEEK4_DEADLINE.at) + (week - 4) * MS_PER_WEEK }));
+
+/** The deadlines after Week 4's as the panel lists them, one in the next split named with it. */
+const NEXT_DEADLINES = nextDeadlines(CALENDAR, CALENDAR[0]!).map((d) => ({
+  week: d.week,
+  ...(d.split !== COMPETITION && { split: d.split }),
+  local: momentIn(d.at, ZONE, { date: true }),
 }));
 
 /** Each Week 4 starter who may not play: the admin's flag on him, as Pick Team shows it. Never the bench. */

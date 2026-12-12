@@ -1,4 +1,4 @@
-import { BuffIcon, count, FinalTag, GoLink, LinkGo, MainAction, NONE, OutlinedKey, Panel, pct, RankMove, Table, Tag, Time, weekName } from "../../parts";
+import { BuffIcon, count, FinalTag, GoLink, LinkGo, MainAction, NONE, OutlinedKey, Panel, pct, RankMove, Table, Tag, Time, weekLine, weekName } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
 import { NewsFlag, ROLE_NAME } from "../../rift";
 import type { HomeDeadline, HomeLeague, HomeWeek } from "./types";
@@ -30,7 +30,8 @@ function CountdownFigure({ countdown }: { countdown: HomeDeadline["countdown"] }
 /**
  * The side column's first panel (approved/home/, What binds 6): the countdown and the time under it,
  * Pick Team (the page's one filled key) and Transfers, free transfers, the played buff, a row for each
- * starter who may not play (opening Pick Team), then the next three deadlines.
+ * starter who may not play (opening Pick Team), then the next three deadlines, one in the next split
+ * named with it: `Split 2 Week 1` (Craig, 9 Dec 2026).
  */
 export function DeadlinePanel({ deadline, onPickTeam, onTransfers }: { deadline: HomeDeadline } & DeadlineKeys) {
   return (
@@ -74,8 +75,8 @@ export function DeadlinePanel({ deadline, onPickTeam, onTransfers }: { deadline:
           <dt>{WORDS.next}</dt>
         </div>
         {deadline.next.map((n) => (
-          <div key={n.week}>
-            <dt>{weekName(n.week)}</dt>
+          <div key={`${n.split ?? ""}${n.week}`}>
+            <dt>{n.split === undefined ? weekName(n.week) : weekLine(n.split, n.week)}</dt>
             <dd className="home__plain">
               <Time local={n.local} sans />
             </dd>

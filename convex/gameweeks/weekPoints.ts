@@ -4,7 +4,7 @@
 import { scoreCoachGame, scorePlayerGame, total, type CoachTable, type PlayerGameStats, type PlayerTable, type TeamGameStats } from "../scoring/game";
 import { coachSeriesPoints, playerSeriesPoints, type SeriesRules } from "../scoring/series";
 import { buffLineup, type PlayedBuff } from "../squads/buffs";
-import { lineupPoints, type Armband } from "../squads/carry";
+import { captainsOf, lineupPoints, type Armband } from "../squads/carry";
 import { pickKey, playerKey, type Squad } from "../squads/squad";
 import { sum } from "../../shared/sum";
 import type { Doc } from "../_generated/dataModel";
@@ -80,11 +80,17 @@ export function pickWeekPoints(games: WeekGames, rules: ScoringRules): { gamePoi
   return { gamePoints, weekPoints };
 }
 
-export function scoreWeek(week: ManagerWeek, games: WeekGames, rules: ScoringRules): WeekScore {
+/** A week's scoring line-up, after auto-subs or the buff's, each slot with its points, the
+ *  multiplied ones multiplied; and each pick's game and week points. */
+function scoredLineup(week: ManagerWeek, games: WeekGames, rules: ScoringRules) {
   const { gamePoints, weekPoints } = pickWeekPoints(games, rules);
   const played = new Set([...games].filter(([, series]) => series.length > 0).map(([key]) => key));
   const { lineup, multipliers } = buffLineup(week.buff, week.squad, week.armband, played, rules.captainMultiplier);
-  const scored = lineupPoints(lineup, weekPoints, multipliers);
+  return { gamePoints, weekPoints, scored: lineupPoints(lineup, weekPoints, multipliers) };
+}
+
+export function scoreWeek(week: ManagerWeek, games: WeekGames, rules: ScoringRules): WeekScore {
+  const { gamePoints, weekPoints, scored } = scoredLineup(week, games, rules);
   const extra = (key: string) => {
     const slot = scored.find((one) => pickKey(one.pick) === key);
     return slot === undefined ? 0 : slot.points - (weekPoints.get(key) ?? 0);
@@ -103,4 +109,12 @@ export function scoreWeek(week: ManagerWeek, games: WeekGames, rules: ScoringRul
     captainShare: extra(playerKey(week.armband.captain)),
     buffShare,
   };
+}
+
+/** What the week's Captains brought in, the multiplier included: the tie chain's second step (spec/08,
+ *  Tables). Faker's 10 as Captain counts 20; under Double Captain both count, Chovy's 8 and Faker's 10
+ *  making 36. A Captain who played no game brings 0. */
+export function captainPoints(week: ManagerWeek, games: WeekGames, rules: ScoringRules): number {
+  const captains = new Set(captainsOf(week.armband).map(playerKey));
+  return sum(scoredLineup(week, games, rules).scored.filter((one) => captains.has(pickKey(one.pick))).map((one) => one.points));
 }

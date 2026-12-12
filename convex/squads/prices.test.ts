@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { WON_PER_M } from "../../shared/money";
-import { PRICE_SETTINGS } from "./squads.fixture";
-import { firstPrices, formPrice, nextPrices, type FirstPriceInput, type PriceLine, type PriceWeek } from "./prices";
+import { PRICE_LINE as LINE, PRICE_SETTINGS } from "./squads.fixture";
+import { firstPrices, formPrice, nextPrices, type FirstPriceInput, type PriceWeek } from "./prices";
 import { PLAYER_ROLES, type Role } from "./squad";
 
 const m = (x: number) => Math.round(x * WON_PER_M);
@@ -78,8 +78,6 @@ describe("first prices (spec/02, The formula)", () => {
   });
 });
 
-/** A line where a player scoring 10 a series on the best team is the top, and a coach scoring 10 the coaches' top. */
-const LINE: PriceLine = { ownLow: 0, ownHigh: 10, teamLow: 0, teamHigh: 1, coachLow: 0, coachHigh: 10, topBlend: 1 };
 const MANAGERS = 1000;
 
 /** A pick at ₩15m in form for ₩22.5m, played this week, quiet in the market and widely owned. */
@@ -139,11 +137,22 @@ describe("price moves (spec/02, Price moves)", () => {
     expect(next(week({ won: m(21), owners: 19 }))).toBe(m(21)); // form ₩22.5m, above: he holds
   });
 
-  test("no price falls below the floor; an academy player under it never falls", () => {
-    const low = { owners: 0, weekSeriesPoints: [], playedThisWeek: false };
+  test("a pick who hasn't played yet can't take the low-ownership step down", () => {
+    // A rookie owned by 1% before his first series stays at his price (Craig, 8 Dec 2026).
+    expect(next(week({ owners: 10, weekSeriesPoints: [], playedThisWeek: false }))).toBe(m(15));
+  });
+
+  test("no price falls below the floor; one under it never falls", () => {
+    const low = { owners: 0, weekSeriesPoints: [[0]], teamShare: 0, playedThisWeek: false };
     expect(next(week({ ...low, won: S.floor }))).toBe(S.floor);
     expect(next(week({ ...low, won: m(6.1) }))).toBe(S.floor);
-    expect(next(week({ ...low, won: S.academy }))).toBe(S.academy);
+    expect(next(week({ ...low, won: m(5.5) }))).toBe(m(5.5));
+  });
+
+  test("an academy player's floor is the academy price: one at ₩5.2m can fall back to ₩5m", () => {
+    const academy = { academy: true, won: m(5.2), netTransfers: -100 };
+    expect(next(week(academy))).toBe(S.academy);
+    expect(next(week({ ...academy, won: S.academy }))).toBe(S.academy);
   });
 
   test("a coach moves by the same rule on its own score, through the coaches' line", () => {

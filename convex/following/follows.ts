@@ -1,6 +1,7 @@
 // Who follows whom (spec/14-following.md, Following): by request and one-way, so a follow shows
-// in the follower's feed once the followed manager accepts. Either side can end it, and a block
-// ends both ways and keeps them apart.
+// in the follower's feed once the followed manager accepts. Either side can end it. A block is one
+// way: it stops the blocked manager following the one who blocked, not the other way round, and it
+// can be undone (Craig, 9 Dec 2026).
 import { refuse, refuseFirst } from "../refusal";
 
 export interface Follow {
@@ -25,6 +26,7 @@ type FollowProblem =
   | { rule: "blocked" }
   | { rule: "noRequest" }
   | { rule: "notFollowing" }
+  | { rule: "notBlocked" }
   | { rule: "followCap"; cap: number };
 
 function findFollow(state: Follows, follower: string, followed: string): Follow | undefined {
@@ -35,18 +37,16 @@ function without(state: Follows, follower: string, followed: string): Follow[] {
   return state.follows.filter((follow) => !(follow.follower === follower && follow.followed === followed));
 }
 
-/** Whether either manager has blocked the other. */
-function blockedEitherWay(state: Follows, a: string, b: string): boolean {
-  return state.blocks.some(
-    (block) => (block.blocker === a && block.blocked === b) || (block.blocker === b && block.blocked === a),
-  );
+/** Whether `followed` has blocked `follower`, which stops `follower` following them. */
+function isBlockedBy(state: Follows, follower: string, followed: string): boolean {
+  return state.blocks.some((block) => block.blocker === followed && block.blocked === follower);
 }
 
 /** Why `follower` can't ask to follow `followed`; empty when they can. `cap` is the competition's
  *  follow cap (season settings' `followCap`): a request waiting counts toward it, as a follow does. */
 export function requestProblems(state: Follows, follower: string, followed: string, cap: number): FollowProblem[] {
   if (follower === followed) return [{ rule: "followSelf" }];
-  if (blockedEitherWay(state, follower, followed)) return [{ rule: "blocked" }];
+  if (isBlockedBy(state, follower, followed)) return [{ rule: "blocked" }];
   const existing = findFollow(state, follower, followed);
   if (existing) return [{ rule: "alreadyAsked", accepted: existing.accepted }];
   const asked = state.follows.filter((follow) => follow.follower === follower).length;
@@ -77,22 +77,26 @@ export function removeFollower(state: Follows, manager: string, follower: string
   return unfollow(state, follower, manager);
 }
 
-/** A block ends any follow between the two, either way, and stops either asking again. */
+/** A block ends the blocked manager's follow or request and stops them asking again. The blocker's
+ *  own follow of them stays, and the blocker may still ask (Craig, 9 Dec 2026). */
 export function block(state: Follows, blocker: string, blocked: string): Follows {
   if (blocker === blocked) throw refuse<FollowProblem>({ rule: "followSelf" });
-  const between = (follow: Follow) =>
-    (follow.follower === blocker && follow.followed === blocked) || (follow.follower === blocked && follow.followed === blocker);
-  const already = state.blocks.some((row) => row.blocker === blocker && row.blocked === blocked);
   return {
-    follows: state.follows.filter((follow) => !between(follow)),
-    blocks: already ? state.blocks : [...state.blocks, { blocker, blocked }],
+    follows: without(state, blocked, blocker),
+    blocks: isBlockedBy(state, blocked, blocker) ? state.blocks : [...state.blocks, { blocker, blocked }],
   };
 }
 
-/** The managers whose weeks show in `manager`'s feed: those who accepted them, and not blocked. */
+/** The blocker undoes a block, so the blocked manager may ask to follow again (Craig, 9 Dec 2026). */
+export function unblock(state: Follows, blocker: string, blocked: string): Follows {
+  if (!isBlockedBy(state, blocked, blocker)) throw refuse<FollowProblem>({ rule: "notBlocked" });
+  return { ...state, blocks: state.blocks.filter((row) => !(row.blocker === blocker && row.blocked === blocked)) };
+}
+
+/** The managers whose weeks show in `manager`'s feed: those who accepted them, and not blocked by them. */
 export function followedBy(state: Follows, manager: string): string[] {
   return state.follows
     .filter((follow) => follow.follower === manager && follow.accepted)
     .map((follow) => follow.followed)
-    .filter((followed) => !blockedEitherWay(state, manager, followed));
+    .filter((followed) => !isBlockedBy(state, manager, followed));
 }

@@ -11,6 +11,10 @@ export function better(left: number, right: number): Side {
   return left > right ? "left" : "right";
 }
 
+/** Who can face the first player: never himself, and a coach only against a coach (spec/12, Compare). */
+export const canFace = (first: { id: string; role: PersonRole }, second: { id: string; role: PersonRole }) =>
+  second.id !== first.id && (second.role === "coach") === (first.role === "coach");
+
 interface SearchGroup {
   role: PersonRole;
   rows: SearchRow[];

@@ -6,7 +6,7 @@ import { literals } from "../helpers";
 import { liveReading } from "./liveWindow";
 
 /** A live game's feed: read once a minute while `polling`, then `finished`, or `down` when it
- *  went quiet too long (spec/11, Live). */
+ *  went quiet too long, and still read until it comes back (spec/11, Live). */
 const LIVE_FEED_STATES = ["polling", "finished", "down"] as const;
 
 /** A scheduled series: `toCome` before its start, `reading` its games from then, `stopped` once it is

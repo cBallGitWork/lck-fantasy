@@ -14,6 +14,27 @@ const BAR: Record<string, string> = Object.fromEntries(
 /** A team's bar colour, for a part that draws its colour as an edge or a rule (Series' board and game lines). */
 export const teamColour = (team: string) => BAR[team] ?? color.text;
 
+/** The least contrast at which a banner's large hangul reads on its ground (WCAG 2.2, large text). */
+const READS = 3;
+
+/** A team's banner: its kit's body as the ground, the kit colour that reads best on it as the words, the other as the rule under it. */
+export interface TeamBanner {
+  ground: string;
+  words: string;
+  rule: string;
+}
+
+const BANNERS: Record<string, TeamBanner> = Object.fromEntries(
+  teams.teams.map((team) => {
+    const [best, other] = [team.accent, team.secondary].sort((a, b) => contrast(b, team.primary) - contrast(a, team.primary)) as [string, string];
+    const words = contrast(best, team.primary) >= READS ? best : [color.text, color.bg].sort((a, b) => contrast(b, team.primary) - contrast(a, team.primary))[0]!;
+    return [team.code, { ground: team.primary, words, rule: other }];
+  }),
+);
+
+/** A team's banner colours (spec/13, Hangul banner); none for a code the data doesn't hold. */
+export const teamBanner = (team: string): TeamBanner | undefined => BANNERS[team];
+
 /**
  * A small bar of a team's own colour before its code, wherever a list names a team; unseen by a screen
  * reader, as the code names the team. `wide` is Transfers' 6px (plate.md, A team's colour).

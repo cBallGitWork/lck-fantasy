@@ -16,7 +16,8 @@ export function YourTransfers({
   onReset,
   onReview,
 }: {
-  free: number;
+  /** The count, or `Unlimited`. */
+  free: number | string;
   hit: number;
   bank: number;
   /** Each sold slot: who went out, who came in (none yet), and what it costs. */

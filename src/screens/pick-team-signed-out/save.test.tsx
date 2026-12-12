@@ -5,7 +5,7 @@ import { ConvexError } from "convex/values";
 import { describe, expect, test, vi } from "vitest";
 import { COUNTRIES } from "../../fixtures/managers";
 import { expectInOrder, html, noop, text } from "../../testing/render";
-import { EMPTY_SQUAD, guestPlayerOf } from "./pick";
+import { EMPTY_SQUAD, guestPlayerOf, pickOf } from "./pick";
 import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
 import { MADE_UP } from "./index";
 import { listed } from "./PlayerList";
@@ -16,15 +16,22 @@ const props: FrontDoorProps = { ...MADE_UP, countries: COUNTRIES, country: "Unit
 
 /** Picks as the server's `frontDoor` lists them. */
 const SERVER_PLAYERS = [
-  { id: "Chovy", teamId: "GEN", role: "mid" as const, won: 17_000_000 },
-  { id: "Faker", teamId: "T1", role: "mid" as const, won: 18_500_000 },
-  { id: "KT", teamId: "KT", role: "coach" as const, won: 5_500_000 },
+  { id: "Chovy", teamId: "GEN", role: "mid" as const, won: 17_000_000, name: "Chovy" },
+  { id: "Faker", teamId: "T1", role: "mid" as const, won: 18_500_000, name: "Faker" },
+  { id: "KT", teamId: "KT", role: "coach" as const, won: 5_500_000, name: "KT" },
 ].map(guestPlayerOf);
 
 describe("the list from the server (spec/09, Picking as a guest)", () => {
   test("a server pick is the list's player, a coach by his team's code, with no points or Owned % yet", () => {
-    expect(SERVER_PLAYERS[1]).toEqual({ name: "Faker", team: "T1", role: "mid", priceWon: 18_500_000, points: null, ownedPct: null });
+    expect(SERVER_PLAYERS[1]).toEqual({ name: "Faker", id: "Faker", team: "T1", role: "mid", priceWon: 18_500_000, points: null, ownedPct: null });
     expect(SERVER_PLAYERS[2]).toMatchObject({ name: "KT", team: "KT", role: "coach" });
+  });
+
+  test("a renamed player shows his new name, his pick still the one the server keys him by (Craig, 8 Dec 2026, #685)", () => {
+    const renamed = guestPlayerOf({ id: "Clozer", teamId: "BRO", role: "mid", won: 9_000_000, name: "ClozerNew" });
+    expect(renamed.name).toBe("ClozerNew");
+    expect(pickOf(renamed)).toEqual({ id: "Clozer", teamId: "BRO", role: "mid" });
+    expect(text(<FrontDoor {...props} players={[renamed]} />)).toContain("ClozerNew");
   });
 
   test("Points and Owned % show –, and the list sorts by price", () => {

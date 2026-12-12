@@ -5,7 +5,7 @@ import { ALERT_SUBJECT } from "../admin/alerts";
 import { LIVE_WINDOWS } from "../feeds/fixtures/live.fixture";
 import schema from "../schema";
 import { modules } from "../test.setup";
-import { EMAIL_SETTINGS } from "./email";
+import { ALERT_EMAIL_TRIES, EMAIL_SETTINGS } from "./email";
 import { HEALTHCHECKS_SETTING, JOB_CHECKS, watchedJob } from "./healthchecks";
 
 afterEach(() => {
@@ -15,25 +15,38 @@ afterEach(() => {
 
 const EMAIL = { subject: ALERT_SUBJECT, text: "Live game 1: the feed is down." };
 
+/** A stored alert whose email is booked, and its id. */
+async function alerted() {
+  const t = convexTest(schema, modules);
+  const alert = await t.run((ctx) =>
+    ctx.db.insert("alerts", { at: Date.now(), matchDayEnd: Date.now(), region: "Korea", kind: "feedDown", message: EMAIL.text, names: ["1"], email: "pending" }),
+  );
+  return { t, alert };
+}
+
 test("an admin email goes to Resend with the deployment's key and addresses", async () => {
   vi.stubEnv(EMAIL_SETTINGS.key, "re_test");
   vi.stubEnv(EMAIL_SETTINGS.admin, "admin@example.com");
   vi.stubEnv(EMAIL_SETTINGS.from, "flol@example.com");
   const fetch = vi.fn(() => Promise.resolve(new Response("{}")));
   vi.stubGlobal("fetch", fetch);
-  await convexTest(schema, modules).action(internal.outbound.email.emailAdmin, EMAIL);
+  const { t, alert } = await alerted();
+  await t.action(internal.outbound.email.emailAdminAlert, { alert, attempt: 1 });
   const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
   expect(url).toBe("https://api.resend.com/emails");
   expect(new Headers(init.headers).get("Authorization")).toBe("Bearer re_test");
   expect(JSON.parse(init.body as string)).toEqual({ from: "flol@example.com", to: "admin@example.com", ...EMAIL });
+  expect((await t.run((ctx) => ctx.db.get(alert)))?.email).toBe("sent");
 });
 
-test("an email with no key set, or one Resend refuses, fails loudly", async () => {
+test("an email with no key set, or one Resend refuses, fails loudly on its last try", async () => {
   vi.stubGlobal("fetch", () => Promise.resolve(new Response("bad key", { status: 401 })));
-  const t = convexTest(schema, modules);
-  await expect(t.action(internal.outbound.email.emailAdmin, EMAIL)).rejects.toThrow(`The deployment setting ${EMAIL_SETTINGS.key} isn't set`);
+  const { t, alert } = await alerted();
+  const last = { alert, attempt: ALERT_EMAIL_TRIES };
+  await expect(t.action(internal.outbound.email.emailAdminAlert, last)).rejects.toThrow(`The deployment setting ${EMAIL_SETTINGS.key} isn't set`);
   for (const [name, value] of [[EMAIL_SETTINGS.key, "re_test"], [EMAIL_SETTINGS.admin, "a@example.com"], [EMAIL_SETTINGS.from, "f@example.com"]]) vi.stubEnv(name!, value!);
-  await expect(t.action(internal.outbound.email.emailAdmin, EMAIL)).rejects.toThrow("Resend refused the email (401): bad key");
+  await expect(t.action(internal.outbound.email.emailAdminAlert, last)).rejects.toThrow("Resend refused the email (401): bad key");
+  expect((await t.run((ctx) => ctx.db.get(alert)))?.email).toBe("failed");
 });
 
 test("a read of the feed hands its window, or what went wrong, to be stored", async () => {

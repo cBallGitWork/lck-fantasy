@@ -1,5 +1,7 @@
 # Transfers
 
+**Contents:** [Free transfers](#free-transfers) · [Roles in a transfer](#roles-in-a-transfer) · [Undoing a transfer](#undoing-a-transfer) · [After a deadline](#after-a-deadline) · [Between the splits](#between-the-splits) · [Top-ups](#top-ups) · [Knockouts](#knockouts)
+
 Craig's answers only, from the `/grill`s of 12 and 14 Nov 2026. Where this file is silent the rule is
 FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questions are in
 [docs/to-grill.md](../docs/to-grill.md).
@@ -41,6 +43,9 @@ Grilled 14 Nov 2026.
 - Selling a player and buying him back before the same deadline cancels out, as in FPL: no free
   transfer used, no −6, and his old price kept.
 - A manager makes as many transfers as they like, then confirms them together, as in FPL.
+- Selling a player bought earlier the same week, in a later confirm, is a new transfer, as FPL
+  (Craig, 8 Dec 2026). Example: with 1 free, Zeus → Kiin then Kiin → Doran is 2 transfers, the
+  second −6.
 - Undo works on a whole confirm, never one transfer of it, since one sale can pay for another
   buy (Craig, 14 Nov 2026). At the top of Transfers, each confirm this gameweek is one line with
   one Undo, until the deadline. Example: Siwoo → Kingen, Doran → Zeus · Undo.
@@ -50,6 +55,8 @@ Grilled 14 Nov 2026.
   used: free transfers return to the week's count (never above the bank cap of 3), and its −6s
   are dropped.
 - Undo also clears any changes the manager hasn't confirmed yet (Craig, 14 Nov 2026).
+- Undo puts the squad back exactly as before the confirm, the Captain included (Craig, 8 Dec 2026).
+  Example: sell Captain Faker and C passes to Bdd; Undo brings Faker back to his slot, wearing C.
 
 ## After a deadline
 
@@ -68,19 +75,30 @@ Craig, 13 Nov 2026:
 - Once Split 1 ends, transfers are locked through the break.
 - They reopen 2 weeks before Split 2's first deadline, unlimited and free. Example: Split 2's
   first series is Wednesday 17:00 KST, so the deadline is 16:45; transfers open at 16:45 two
-  Wednesdays before.
-- Each split has a fresh set of prices (Craig, 17 Nov 2026). When Split 2's transfers reopen,
-  every squad is repriced at them and its bank becomes the split's budget minus the squad's new
-  value, so team value resets and the Road to MSI raise ([spec/10](10-season-and-gameweeks.md))
-  is gone. A bank can fall below zero. Example: a budget of ₩100m and a squad now worth ₩103m
-  leave −₩3m.
-- In that window every squad must get back to a bank of zero or more and to the regular cap of 2
-  per team, the coach included.
-- A squad still over at the deadline is fixed by Flol, at no points cost:
-  1. For each team over the cap, it sells the most expensive extra.
-  2. While the bank is below zero, it sells the most expensive player left.
+  Wednesdays before. Two weeks by the calendar, at the same local clock time, even across a clock
+  change (Craig, 9 Dec 2026).
+- Each split has a fresh set of prices (Craig, 17 Nov 2026), so team value resets and the Road to
+  MSI raise ([spec/10](10-season-and-gameweeks.md)) is gone.
+- Split 2 is a reset: every manager picks their team again, from an empty pitch, with the split's
+  budget at its prices, as in the season's first week (Craig, 10 Dec 2026).
+- A manager who saves no Split 2 team by its first deadline keeps their Split 1 team at Split 2's
+  prices, its bank the split's budget minus that value, and Flol fixes it at no points cost
+  (Craig, 10 Dec 2026). Example: a budget of ₩100m and the old team now worth ₩103m leave −₩3m,
+  so Flol sells.
+  1. For each team over the cap of 2, it sells the most expensive extra.
+  2. While the bank is below zero, it sells the most expensive pick left, the coach included
+     (Craig, 10 Dec 2026). Example: a ₩16m coach goes before a ₩9m player.
   3. For each sale, it buys the cheapest player of the same role, or the cheapest coach, that
      keeps the squad within the cap.
+- When Flol's fix sells the Captain, the armband passes as when a manager sells him: to whoever
+  starts in his slot ([spec/04](04-captain.md)) (Craig, 10 Dec 2026).
+- Flol's sales and buys don't count as transfers for price moves or the tie-break (Craig, 10 Dec
+  2026).
+- A manager whose squad Flol fixed sees it on Transfers, with the week's confirms: what it sold
+  and bought (Craig, 8 Dec 2026). Example: `Flol: Peyz → Envyy`.
+- The same holds when the cap drops back to 2 after a knockout stage inside a split, such as Road
+  to MSI: a squad over it can be fixed until the next deadline, and Flol fixes any still over then
+  (Craig, 8 Dec 2026).
 
 ## Top-ups
 
@@ -92,5 +110,7 @@ Craig, 13 Nov 2026:
 
 - In knockout stages transfers are unlimited, with no hits; the team cap rises to 3 and the
   budget is raised ([spec/10](10-season-and-gameweeks.md)).
+- In any week with unlimited transfers (a season's or split's first window, the knockouts),
+  Transfers reads Free transfers `Unlimited` and Cost `0`, as FPL (Craig, 8 Dec 2026).
 - A knockout week keeps the free-transfer bank as it was: 1 banked, then a Road to MSI week, still
   1 after (Craig, 14 Nov 2026).

@@ -31,7 +31,8 @@ export function ConfirmSheet({
 }: {
   transfers: { out: SquadPlayer; in: ListPlayer }[];
   hit: number;
-  freeUsed: number;
+  /** The count, or `Unlimited`. */
+  freeUsed: number | string;
   bankFrom: number;
   bankTo: number;
   deadline: { local: string };
@@ -85,7 +86,7 @@ export function ConfirmSheet({
         <button type="button" className="transfers__back" onClick={onBack}>
           {WORDS.back}
         </button>
-        <MainAction onClick={onConfirm}>{WORDS.confirm}</MainAction>
+        <MainAction saves onClick={onConfirm}>{WORDS.confirm}</MainAction>
       </div>
     </Modal>
   );

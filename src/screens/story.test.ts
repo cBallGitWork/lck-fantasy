@@ -46,7 +46,7 @@ test("Home's warning row is Pick Team's news on the same starter", () => {
 
 describe("one owned % a player", () => {
   test("Home's star and flop, Points' Your week, Transfers, Pick Team and the card all show Stats'", () => {
-    for (const p of [...HOME_LIVE.week.starFlop.stars, ...HOME_LIVE.week.starFlop.flops]) expect(p.eoPct, p.name).toBe(statsOf(p.name).ownedPct);
+    for (const p of [...HOME_LIVE.week.starFlop!.stars, ...HOME_LIVE.week.starFlop!.flops]) expect(p.eoPct, p.name).toBe(statsOf(p.name).ownedPct);
     for (const [, week] of POINTS_WEEKS) for (const p of week.yourWeek) expect(p.ownedPct, p.name).toBe(statsOf(p.name).ownedPct);
     for (const p of [...TRANSFERS_NOW.squad, ...TRANSFERS_NOW.players]) expect(p.ownedPct, p.name).toBe(statsOf(p.name).ownedPct);
     for (const p of Object.values(PICK_TEAM_DATA.players)) expect(p.ownedPct, p.name).toBe(statsOf(p.name).ownedPct);
@@ -57,7 +57,7 @@ describe("one owned % a player", () => {
 describe("one figure a player a week", () => {
   test("Home's Week 2 star and flop score what Points' Week 2 and Stats' Week 2 give them", () => {
     const week2 = STATS_BY_SPAN["week-2"]?.players ?? [];
-    for (const p of [...HOME_LIVE.week.starFlop.stars, ...HOME_LIVE.week.starFlop.flops]) {
+    for (const p of [...HOME_LIVE.week.starFlop!.stars, ...HOME_LIVE.week.starFlop!.flops]) {
       expect(p.points, p.name).toBe(weekPointsOf(p.name, 2));
       const row = week2.find((r) => r.name === p.name) ?? STATS_BY_SPAN["week-2"]?.coaches.find((r) => r.name === p.name);
       expect(row?.points, p.name).toBe(p.points);

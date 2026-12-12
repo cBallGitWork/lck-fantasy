@@ -42,6 +42,11 @@ describe("top bar", () => {
     expect(out).toContain('href="/leagues"');
   });
 
+  test("Live carries its dot only while a series is live (UI-012)", () => {
+    expect(html(<TopBar account={MANAGER.team} seriesLive />)).toContain("top-bar__item--live");
+    expect(html(<TopBar account={MANAGER.team} />)).not.toContain("top-bar__item--live");
+  });
+
   test("a visitor's bar: Stats and Schedule, then Log in (front door picture; spec/16)", () => {
     expect(text(<TopBar account={null} />)).toBe("FlolStatsSchedulepresented by SponsorMenu ▾Log in ›");
   });

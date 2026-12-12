@@ -75,7 +75,7 @@ describe("cheers (spec/14, Cheers and jeers)", () => {
       madeAt: 0,
     });
     // Sora leads the season, but Minji tops the gameweek; Jun ties her points with more transfers.
-    const office = { id: "l1", name: "Office", members: [member("sora", 90, 40, 0), member("minji", 10, 58, 0), member("jun", 10, 58, 2)] };
+    const office = { id: "l1", name: "Office", startGameweek: 1, members: [member("sora", 90, 40, 0), member("minji", 10, 58, 0), member("jun", 10, 58, 2)] };
     const cheers = sponsorCheers([office], GAMEWEEK, lines, () => minji, LINE_SETTINGS, () => 0);
     expect(cheers).toEqual([
       {
@@ -92,11 +92,26 @@ describe("cheers (spec/14, Cheers and jeers)", () => {
     expect(leagueCheers(cheers, "l1", GAMEWEEK)).toEqual(cheers);
   });
 
-  // spec/14-following.md:58: "each private league's top manager of the gameweek gets one".
+  // spec/14-following.md:64: "each private league's top manager of the gameweek gets one".
   test("two private leagues with one name each show only their own sponsor cheer (AC-118)", () => {
-    const pub = (id: string, entryId: string) => ({ id, name: "Pub League", members: [{ entryId, gameweeks: [entryWeek(GAMEWEEK, 58)], madeAt: 0 }] });
+    const pub = (id: string, entryId: string) => ({ id, name: "Pub League", startGameweek: 1, members: [{ entryId, gameweeks: [entryWeek(GAMEWEEK, 58)], madeAt: 0 }] });
     const cheers = sponsorCheers([pub("l1", "minji"), pub("l2", "jun")], GAMEWEEK, lines, () => minji, LINE_SETTINGS, () => 0);
     expect(leagueCheers(cheers, "l1", GAMEWEEK).map((cheer) => cheer.to)).toEqual(["minji"]);
     expect(leagueCheers(cheers, "l2", GAMEWEEK).map((cheer) => cheer.to)).toEqual(["jun"]);
+  });
+
+  // spec/14-following.md:68: "A tie on the week's points goes through the table's tie-break, so one manager gets it".
+  test("a tie on points and transfers goes through the tie-break: one cheer, to the team made first (AC-116)", () => {
+    const tied = (entryId: string, madeAt: number) => ({ entryId, gameweeks: [entryWeek(GAMEWEEK, 58, { transfers: 1 })], madeAt });
+    const pub = { id: "l1", name: "Pub League", startGameweek: 1, members: [tied("jun", 2), tied("minji", 1)] };
+    expect(sponsorCheers([pub], GAMEWEEK, lines, () => minji, LINE_SETTINGS, () => 0).map((cheer) => cheer.to)).toEqual(["minji"]);
+  });
+
+  // spec/14-following.md:69: "None is sent before the league's first counted gameweek".
+  test("none before the league's first counted gameweek; the first goes in it (AC-117)", () => {
+    const member = { entryId: "minji", gameweeks: [entryWeek(GAMEWEEK, 58), entryWeek(GAMEWEEK + 2, 58)], madeAt: 0 };
+    const pub = { id: "l1", name: "Pub League", startGameweek: GAMEWEEK + 2, members: [member] };
+    expect(sponsorCheers([pub], GAMEWEEK, lines, () => minji, LINE_SETTINGS, () => 0)).toEqual([]);
+    expect(sponsorCheers([pub], GAMEWEEK + 2, lines, () => minji, LINE_SETTINGS, () => 0)).toHaveLength(1);
   });
 });

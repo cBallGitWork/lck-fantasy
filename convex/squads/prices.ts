@@ -28,7 +28,8 @@ export interface PriceSettings {
   gap: { low: number; high: number };
   /** Stars, and each role's starters and the coaches, at least this apart (The formula, 5 and 6). */
   spacing: number;
-  /** An academy player's price, by hand (The formula, 8). */
+  /** An academy player's price, by hand (The formula, 8), and the price no move takes him below
+   *  (Price moves; Craig, 8 Dec 2026). */
   academy: number;
   /** Form is points per series over this many of his last gameweeks (Price moves). */
   formWeeks: number;
@@ -213,6 +214,8 @@ export interface PriceWeek {
   netTransfers: number;
   /** Managers whose squad holds him at the deadline. */
   owners: number;
+  /** An academy player: his floor is the academy price. */
+  academy?: boolean;
 }
 
 /** His form price: points per series over his last few gameweeks with a series, through the first
@@ -223,26 +226,28 @@ export function formPrice(week: PriceWeek, line: PriceLine, settings: PriceSetti
   return linePrice(line, settings, mean(recent), week.teamShare, week.role === "coach");
 }
 
-/** Which way a pick moves this week: +1, -1 or 0. Transfers first, then form, then low ownership;
- *  one step at most (spec/02, Price moves). */
+/** Which way a pick moves this week: +1, -1 or 0. Transfers first, then form, then low ownership,
+ *  never before his first series; one step at most (spec/02, Price moves; Craig, 8 Dec 2026). */
 export function priceMove(week: PriceWeek, managers: number, line: PriceLine, settings: PriceSettings): -1 | 0 | 1 {
   if (managers > 0 && Math.abs(week.netTransfers) >= settings.transferShare * managers) return week.netTransfers > 0 ? 1 : -1;
   const form = formPrice(week, line, settings);
   if (week.playedThisWeek && form !== undefined && Math.abs(form - week.won) >= settings.formGap) return form > week.won ? 1 : -1;
-  if (managers > 0 && week.owners < settings.lowOwnership * managers && (form === undefined || form <= week.won)) return -1;
+  if (managers > 0 && week.owners < settings.lowOwnership * managers && form !== undefined && form <= week.won) return -1;
   return 0;
 }
 
 /**
  * Next week's prices at the deadline, keyed by `pickKey`: each pick moves a step at most, and never
- * below the floor; one already under it, as an academy player is, never falls. `managers` is every
- * manager with a saved squad in the competition at the deadline.
+ * below his floor, the academy price for an academy player and the first-team floor for the rest;
+ * one already under it never falls. `managers` is every manager with a saved squad in the
+ * competition at the deadline.
  */
 export function nextPrices(weeks: readonly PriceWeek[], managers: number, line: PriceLine, settings: PriceSettings): Map<string, number> {
   return new Map(
     weeks.map((week) => {
       const moved = week.won + priceMove(week, managers, line, settings) * settings.step;
-      return [week.key, Math.max(moved, Math.min(week.won, settings.floor))];
+      const floor = week.academy === true ? settings.academy : settings.floor;
+      return [week.key, Math.max(moved, Math.min(week.won, floor))];
     }),
   );
 }

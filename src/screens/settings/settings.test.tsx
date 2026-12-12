@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { timeIn, VIEW_KEYS } from "../../parts";
+import { LEAVE_WORDS } from "../../parts/words";
 import { expectDeadlinePart, expectInOrder, html, noop, text } from "../../testing/render";
 import { blockedStorage, keptStorage, stubStorage } from "../../testing/storage";
 import { DeleteSheet } from "./DeleteSheet";
@@ -130,6 +131,13 @@ describe("Settings, each tab as its picture draws it", () => {
     ]);
     // An unsaved team name shows on Account too (case AC-158).
     expect(text(<Settings firstTab="Account" draft={{ ...SAVED, teamName: "Gank Squad" }} browserZone={BROWSER_ZONE} />)).toContain("1 change: team name");
+  });
+
+  // spec/12, Settings (Craig, 9 Dec 2026): Sign out with changes unsaved asks first (AC-812).
+  test("Sign out with changes unsaved opens Leave without saving?, with Stay and Leave", () => {
+    const out = text(<Settings firstTab="Account" {...PICTURE} signingOut />);
+    expectInOrder(out, ["Sign out", ...SAVE_BAR, LEAVE_WORDS.title, LEAVE_WORDS.stay, LEAVE_WORDS.leave]);
+    expect(text(<Settings firstTab="Account" {...PICTURE} />)).not.toContain(LEAVE_WORDS.title);
   });
 
   test("Account with nothing unsaved has no save bar", () => {

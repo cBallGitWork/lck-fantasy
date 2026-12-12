@@ -10,7 +10,7 @@ import { groupSeries } from "../../../convex/world/series";
 import { scoreCoachGame, scorePlayerGame, total } from "../../../convex/scoring/game";
 import { coachSeriesPoints, playerSeriesPoints } from "../../../convex/scoring/series";
 import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../../../convex/scoring/scoring.fixture";
-import { teamGameStats } from "../../../convex/stats/gameStats";
+import { playerGameStats, teamGameStats } from "../../../convex/stats/gameStats";
 
 /** The draft settings Craig would tune: all data, in ₩m. */
 const SETTINGS = {
@@ -56,8 +56,7 @@ function seasonScores(file: string) {
       for (const player of game.players) {
         const key = `player:${player.playerId}`;
         picks.set(key, { key, name: player.playerName, role: player.role, teamId: player.teamId, team: teamName.get(player.teamId) ?? "" });
-        const stats = { role: player.role, kills: player.kills, deaths: player.deaths, assists: player.assists, goldLeadAt: player.goldLeadAt, soloKills: 0, firstBlood: player.firstBlood, biggestMultikill: player.biggestMultikill, steals: 0 };
-        add(key, total(scorePlayerGame(stats, SPEC_PLAYER_TABLE)));
+        add(key, total(scorePlayerGame(playerGameStats(game, player, new Map([[player.participantId, { soloKills: 0, steals: 0 }]])), SPEC_PLAYER_TABLE)));
       }
       for (const team of game.teams) {
         const key = `coach:${team.teamId}`;

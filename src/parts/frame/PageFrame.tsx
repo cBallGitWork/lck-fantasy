@@ -3,6 +3,7 @@ import { PATHS, SCREEN_NAME } from "../../paths";
 import { GoLink } from "../controls/GoLink";
 import "./Columns.css";
 import { cx } from "../util/cx";
+import { useOnline } from "../util/online";
 import { RIOT_NOTICE, WORDS } from "../words";
 import "./PageFrame.css";
 import { SponsorNote } from "./SponsorNote";
@@ -10,6 +11,16 @@ import { TopBar, type TopBarItem } from "./TopBar";
 
 /** The main column's id, which `Skip to content` jumps to. */
 const MAIN_ID = "main";
+
+/** `Offline, reconnecting` under the top bar while the connection is down, on every page (spec/12, Craig, 9 Dec 2026). */
+function OfflineLine() {
+  const online = useOnline();
+  return (
+    <p className="page-frame__offline quiet" role="status">
+      {online ? "" : WORDS.offline}
+    </p>
+  );
+}
 
 /** The foot's links, on every page: Help beside Privacy and Terms (spec/12, Help). */
 const FOOT_LINKS = ["help", "privacy", "terms"] as const;
@@ -29,6 +40,7 @@ export function PageFrame({
   stickMain,
   stackNarrow,
   sponsorNoted,
+  seriesLive,
   onLogIn,
   children,
 }: {
@@ -48,6 +60,8 @@ export function PageFrame({
   stackNarrow?: boolean;
   /** The page ends its own sponsor slot with `All sponsors are made up.` (SideSponsor, SponsorNote), so the foot doesn't repeat it. */
   sponsorNoted?: boolean;
+  /** A series is live now, so the top bar's Live carries its dot (UI-012); a page that doesn't know draws none. */
+  seriesLive?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -55,7 +69,8 @@ export function PageFrame({
       <a className="page-frame__skip" href={`#${MAIN_ID}`}>
         {WORDS.skip}
       </a>
-      <TopBar active={active} account={account} onLogIn={onLogIn} />
+      <TopBar active={active} account={account} seriesLive={seriesLive} onLogIn={onLogIn} />
+      <OfflineLine />
       <div
         className={cx("page-frame", side !== undefined && "page-frame--two columns", wideSide && "page-frame--wide-side", (wideSide || stickMain) && "page-frame--stick", stackNarrow && "page-frame--stack-narrow")}
         data-screen={screen}

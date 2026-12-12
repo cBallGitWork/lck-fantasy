@@ -105,9 +105,19 @@ describe("yourWeek", () => {
     expect(yourWeek(ownership, mine, null, SETTINGS).flop).toEqual(row(canyon, 2, 0.3));
   });
 
-  test("a Bench Boost bench is no Star", () => {
-    const boosted = { ...mine, lineup: [...mine.lineup, { slot: "bench" as const, pick: keria }] };
-    expect(keysOf(yourWeek(ownership, boosted, null, SETTINGS).stars)).not.toContain(pickKey(keria));
+  test("a Bench Boost bench can be a Star, never the Flop (Craig, 9 Dec 2026)", () => {
+    // Keria on the boosted bench: 9 × 0.1 = 0.9 is no Star; on 20 at 10%, 18.0 is the first.
+    const boosted = { ...mine, lineup: [...mine.lineup, { slot: "bench" as const, pick: keria }], played: new Set([...mine.played, pickKey(keria)]) };
+    expect(keysOf(yourWeek(ownership, boosted, null, SETTINGS).stars)).toEqual([pickKey(faker), pickKey(zeus), pickKey(t1Coach)]);
+    const big = new Map([...ownership, [pickKey(keria), row(keria, 20, 0.1)]]);
+    const week = yourWeek(big, boosted, null, SETTINGS);
+    expect(keysOf(week.stars)).toEqual([pickKey(keria), pickKey(faker), pickKey(zeus)]);
+    // Keria's 20 isn't a starter's: Canyon's 2 is still the Flop.
+    expect(week.flop).toEqual(row(canyon, 2, 0.3));
+  });
+
+  test("no Flop before a starter has played (Craig, 9 Dec 2026)", () => {
+    expect(yourWeek(ownership, { ...mine, played: new Set<string>() }, null, SETTINGS).flop).toBeNull();
   });
 
   test("both tier gaps in a middle tier: 160th of 10,000 is Diamond II", () => {

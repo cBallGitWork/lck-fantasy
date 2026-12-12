@@ -96,7 +96,7 @@ export function SettingsPage(props: SettingsProps) {
             {WORDS.reset}
           </button>
           {/* A blank team name keeps Save grey, as sign-up's Save team. */}
-          <MainAction disabledReason={canSave(saved, draft) ? undefined : ""} onClick={onSave}>
+          <MainAction saves disabledReason={canSave(saved, draft) ? undefined : ""} onClick={onSave}>
             {WORDS.save}
           </MainAction>
         </div>

@@ -31,6 +31,11 @@ export interface Person {
   hangul: string;
   /** One of your players: the dot after his name. */
   mine?: boolean;
+  /** His effective ownership for the week, in per cent: `40` for 40% (Craig, 9 Dec 2026). */
+  eoPct: number;
+  /** Your stake in him, counted as effective ownership counts it: 1 starting, 1.5 Captain, 2 under
+   *  Double Captain, 0 when you don't start him. Unset with no team, so no root-for figure. */
+  stake?: number;
 }
 
 /** One player's game: champion, K/D/A, the lines he earned (Events) and points; `counts` fills it as one of his best 2. */
@@ -40,8 +45,8 @@ export interface GameCell {
   lines: readonly LineWord[];
   points: number;
   counts: boolean;
-  /** Player of the Game. */
-  pog?: boolean;
+  /** The role he played in it, where not his listed one: the game sits in that role's row (Craig, 8 Dec 2026). */
+  played?: RoleKey;
 }
 
 /** The coach's game: the coach lines that scored, and points. */

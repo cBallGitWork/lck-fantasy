@@ -1,9 +1,10 @@
 // The Stats list's rules (docs/design/approved/stats/README.md; spec/12, Stats): which rows show,
 // in what order, and on which page. Pure, so the page and its tests share them.
 
-import type { TeamCode } from "../../fixtures/week3";
+import { TEAMS, type TeamCode } from "../../fixtures/week3";
 import { perGameValue, type Score } from "../../parts";
-import type { PersonRole, RoleKey } from "../../rift";
+import { STATS_SEARCH } from "../../paths";
+import { ROLE_KEYS, type PersonRole, type RoleKey } from "../../rift";
 import { FIGURES, LINE_HEADS, rowsOf, TABS } from "./words";
 
 export { FIGURES, TABS };
@@ -91,6 +92,42 @@ export const START_VIEW: StatsView = {
 export function nextView(view: StatsView, change: Partial<StatsView>): StatsView {
   const next = { ...view, page: 1, ...change };
   return sortKeys(next.tab).includes(next.sort) ? next : { ...next, sort: START_VIEW.sort };
+}
+
+/** The view as its address's search (`STATS_SEARCH`): only what differs from how the page opens, so a bare `/stats` stays bare. */
+export function statsSearch(view: StatsView): Record<string, string | number> {
+  const changed = (Object.keys(STATS_SEARCH) as (keyof StatsView)[]).filter((key) => view[key] !== START_VIEW[key]);
+  return Object.fromEntries(changed.map((key) => [STATS_SEARCH[key], view[key] as string | number]));
+}
+
+/**
+ * The view as an address's search left it: each value Stats has, else as the page opens. A stale or hand-typed value
+ * opens that control's default, unlogged, as the hub's (`hubFromSearch`): the address is the manager's, not an error.
+ */
+export function statsFromSearch(search: Record<string, unknown>, spans: readonly string[]): StatsView {
+  // The router reads `?find=12` as a number and `?team=T1` as a string; a control's value is either.
+  const read = (key: keyof typeof STATS_SEARCH) => {
+    const value = search[STATS_SEARCH[key]];
+    return typeof value === "number" || typeof value === "string" ? String(value) : undefined;
+  };
+  const among = <T extends string>(values: readonly T[], key: keyof typeof STATS_SEARCH) => values.find((v) => v === read(key));
+  const number = (key: keyof typeof STATS_SEARCH, ok: (n: number) => boolean) => {
+    const n = Number(read(key));
+    return read(key) !== undefined && ok(n) ? n : undefined;
+  };
+  const found: Partial<StatsView> = {
+    tab: among(TABS, "tab"),
+    figures: among(FIGURES, "figures"),
+    role: among(ROLE_KEYS, "role"),
+    team: among(Object.keys(TEAMS) as TeamCode[], "team"),
+    maxPrice: number("maxPrice", (n) => Number.isFinite(n) && n > 0),
+    span: among(spans, "span"),
+    search: read("search"),
+    sort: read("sort"),
+    page: number("page", (n) => Number.isInteger(n) && n >= 1),
+  };
+  const kept = Object.fromEntries(Object.entries(found).filter(([, v]) => v !== undefined)) as Partial<StatsView>;
+  return nextView(START_VIEW, { page: START_VIEW.page, ...kept });
 }
 
 /** The rows a page holds. */

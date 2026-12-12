@@ -1,13 +1,13 @@
-// Between the splits (spec/03-transfers.md): each split has fresh prices, so every squad is
-// repriced and its bank reset, and a squad still over the budget or the cap at Split 2's first
-// deadline is fixed by Flol, at no points cost.
+// Between the splits (spec/03-transfers.md): each split has fresh prices and Split 2 is a reset, every
+// manager picking a team again from an empty pitch. One who saves none by its first deadline keeps
+// his Split 1 team at Split 2's prices, and Flol fixes it, at no points cost (Craig, 10 Dec 2026).
 import { sum } from "../../shared/sum";
 import { priceOf, requirePrice, type Prices } from "./budget";
 import { allPicks, pickKey, pickKeysOf, picksPerTeam, type Pick, type Squad } from "./squad";
 
-/** The money bank when Split 2's transfers reopen: the split's budget less the squad's value at
+/** The money bank of a Split 1 team kept into Split 2: the split's budget less the team's value at
  *  the split's fresh prices, so team value and the Road to MSI raise are gone. It may fall below
- *  zero: a ₩100m budget and a squad now worth ₩103m leave −₩3m (spec/03, spec/02). */
+ *  zero, and Flol's fix then sells: a ₩100m budget and a team now worth ₩103m leave −₩3m (spec/03). */
 export function bankAtSplitStart(squad: Squad, freshPrices: Prices, budget: number): number {
   return budget - sum(allPicks(squad).map((pick) => requirePrice(pick, freshPrices)));
 }
@@ -21,8 +21,8 @@ interface SplitFix {
 
 /** Flol's fix, in spec/03's order: (1) for each team over the cap, sell its most expensive extra
  *  (over by one at most, from a knockout cap of 3 to 2; more is sold if more are over); (2) while
- *  the bank is below zero, sell the most expensive player left of the squad he had, never the
- *  coach and never a pick Flol just bought, so the loop ends; (3) for each sale, buy the cheapest
+ *  the bank is below zero, sell the most expensive pick left of the squad he had, the coach included
+ *  (Craig, 10 Dec 2026), never one Flol just bought, so the loop ends; (3) for each sale, buy the cheapest
  *  pick of the same role (a coach for a coach) that keeps the squad within the cap. The bank is
  *  read after each sale's buy. `pool` is every pick on sale. */
 export function fixSquadForSplit(squad: Squad, bank: number, teamCap: number, pool: Pick[], prices: Prices): SplitFix {
@@ -47,11 +47,9 @@ export function fixSquadForSplit(squad: Squad, bank: number, teamCap: number, po
 
   const original = pickKeysOf(squad);
   while (money < 0) {
-    const left = allPicks(current).filter(
-      (pick) => pick.role !== "coach" && original.has(pickKey(pick)),
-    );
+    const left = allPicks(current).filter((pick) => original.has(pickKey(pick)));
     const mostExpensive = mostExpensiveFirst(left, prices)[0];
-    if (!mostExpensive) throw new Error("Selling every player left still leaves the bank below zero.");
+    if (!mostExpensive) throw new Error("Selling every pick left still leaves the bank below zero.");
     swap(mostExpensive);
   }
   return { squad: current, bank: money, sold, bought };

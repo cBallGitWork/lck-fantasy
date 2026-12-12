@@ -55,6 +55,12 @@ describe("readWindow", () => {
     expect(livePlayerStats(reading, DHOKLA)).toMatchObject({ role: "top", kills: 2, deaths: 3, assists: 2, firstBlood: false });
   });
 
+  // spec/11-live-points.md, Live: Deathless is added when the game ends (Craig, 8 Dec 2026).
+  test("a live reading is still being played until its last frame, so Deathless waits for it", () => {
+    expect(livePlayerStats(fold(start, firstBlood), KIIN).playing).toBe(true);
+    expect(livePlayerStats(fold(start, firstBlood, end), KIIN).playing).toBeUndefined();
+  });
+
   test("solo kills and steals stay 0 live: they come with the final stats", () => {
     const reading = fold(start, firstBlood, end);
     expect(livePlayerStats(reading, KIIN)).toMatchObject({ soloKills: 0, steals: 0 });

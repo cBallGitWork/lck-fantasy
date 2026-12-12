@@ -69,9 +69,18 @@ describe("fixSquadForSplit", () => {
     expect(fix.bought).toEqual([cheapCoach]);
   });
 
-  test("below zero: the most expensive player left is sold, never the coach, until the bank is zero or more", () => {
+  test("TR-109: below zero the coach counts too: a ₩16m coach goes before a ₩9m player (Craig, 10 Dec 2026)", () => {
     const squad = validSquad();
-    const prices = pricesWith([...allPicks(squad), ...pool], [[ktCoach, 30], [chovy, 14], [cheapMid, 6]]);
+    const prices = pricesWith([...allPicks(squad), ...pool], [...allPicks(squad).map((pick): [Pick, number] => [pick, 9]), [ktCoach, 16], [cheapCoach, 4]]);
+    const fix = fixSquadForSplit(squad, -1 * WON_PER_M, CAP, pool, prices);
+    expect(fix.sold).toEqual([ktCoach]);
+    expect(fix.bought).toEqual([cheapCoach]);
+    expect(fix.bank).toBe(11 * WON_PER_M);
+  });
+
+  test("below zero: the most expensive pick left is sold until the bank is zero or more", () => {
+    const squad = validSquad();
+    const prices = pricesWith([...allPicks(squad), ...pool], [[chovy, 14], [cheapMid, 6]]);
     const fix = fixSquadForSplit(squad, -4 * WON_PER_M, CAP, pool, prices);
     expect(fix.sold).toEqual([chovy]);
     expect(fix.bought).toEqual([cheapMid]);

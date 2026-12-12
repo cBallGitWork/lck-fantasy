@@ -32,6 +32,9 @@ not 18 and 10. Either one playing no game just scores nothing; nobody steps in. 
 Captain's ×1.5: a player scores about 6–7 a series and plays 2 a week, so ×1.5 added only about
 6, a third of Bench Boost (Craig, 17 Nov 2026).
 
+Make Captain on the second Captain swaps the two, as FPL swaps captain and vice (Craig, 8 Dec 2026).
+Example: Faker C and Chovy second; Make Captain on Chovy gives Chovy C and Faker second.
+
 Coach Diff example: the coach scores 5 and 6 in the week's two series, so 33. A coach's points
 ride on his team's results, so it can score little in a bad week, or −3 for a lone series loss.
 

@@ -11,6 +11,8 @@ export type OverallGroup = string;
 
 /** The competition's tabs and Overall's groups: competition data, fed in as props, never held here. */
 export interface CompetitionTabs {
+  /** The competition and season under every league's name: `LCK 2027` (spec/08, The Leagues page). */
+  season: string;
   /** Every table's tabs, in order. */
   tabs: readonly TableTab[];
   /** The whole season's tab, which names no split. */
@@ -106,8 +108,9 @@ interface LeagueBase {
 }
 
 export type LeagueView =
-  | (LeagueBase & { kind: "private"; code: string; scoringFrom: number; role: "maker" | "member" })
-  | (LeagueBase & { kind: "overall"; season: string; openGroup: OverallGroup; tierPicks: TierPick[] })
+  /** A `visitor` reads the table by its address, as anyone may, with no code and nothing to do (spec/08). */
+  | (LeagueBase & { kind: "private"; code: string; scoringFrom: number; role: "maker" | "member" | "visitor" })
+  | (LeagueBase & { kind: "overall"; openGroup: OverallGroup; tierPicks: TierPick[] })
   | (LeagueBase & { kind: "general" });
 
 export type PrivateLeague = Extract<LeagueView, { kind: "private" }>;

@@ -4,7 +4,8 @@
 // Saved timelines come in their own PR (Craig, 19 Nov 2026); until then every game steps.
 import { v } from "convex/values";
 import { internalQuery, type MutationCtx } from "../_generated/server";
-import { findSeason } from "../world/season";
+import { competitionByName, findSeason } from "../world/season";
+import { zoneYear } from "../../shared/zone";
 import { teamCodesOf } from "../world/teams";
 import { liveRow, startWatching } from "./live";
 import { ELDER, FEED_ROLES, FINISHED, FRAME_GAP_MS, type FeedFrame, type FeedTeam, type LiveWindow } from "./liveWindow";
@@ -48,9 +49,12 @@ export const replayRead = internalQuery({
 /** Next day's replays: every game of the competition's that started from just after `from` up to
  *  `to`, one after another, each `replaySeconds` after the last (spec/15, The clock). A game is the
  *  competition's when its teams are (convex/world/teams.ts), so another league's games that day stay
- *  out (#577). A game's season is its competition's for the year it was played. Returns how many it started. */
+ *  out (#577). A game's season is its competition's for the year it was played, on the competition's
+ *  own clock (spec/10). Returns how many it started. */
 export async function replayDay(ctx: MutationCtx, competition: string, from: number, to: number): Promise<number> {
   const codes = await teamCodesOf(ctx, competition);
+  const zone = (await competitionByName(ctx, competition))?.timeZone;
+  if (zone === undefined) throw new Error(`No ${competition} competition is stored to replay.`);
   const games = (
     await ctx.db
       .query("games")
@@ -58,7 +62,7 @@ export async function replayDay(ctx: MutationCtx, competition: string, from: num
       .collect()
   ).filter((game) => codes.has(game.blue.team));
   for (const [i, game] of games.entries()) {
-    const year = new Date(game.startedAt).getUTCFullYear();
+    const year = zoneYear(game.startedAt, zone);
     const found = await findSeason(ctx, competition, year);
     const replaySeconds = found?.season.settings.live.replaySeconds;
     if (found === null || replaySeconds === undefined) throw new Error(`No ${competition} ${year} season with replays is stored for game ${game.oeId}.`);

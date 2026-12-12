@@ -1,0 +1,15 @@
+/* Under a name on the Series board: EO, then who to root for, green for and red against, its sign
+   never colour alone (spec/12, Series page; Craig, 9 Dec 2026). */
+.series__eo {
+  display: flex;
+  gap: var(--s-2);
+}
+.series__half--home .series__eo {
+  justify-content: flex-end;
+}
+.series__root--for {
+  color: var(--up);
+}
+.series__root--against {
+  color: var(--down);
+}

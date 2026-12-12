@@ -1,32 +1,49 @@
-import { createRootRoute, createRoute, createRouter, Outlet, useRouterState, type RouterHistory } from "@tanstack/react-router";
-import type { ReactElement } from "react";
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  lazyRouteComponent,
+  Outlet,
+  redirect,
+  useRouterState,
+  type AsyncRouteComponent,
+  type ParsedLocation,
+  type RouterHistory,
+} from "@tanstack/react-router";
 import { DEV_STATES_PATH } from "./devStates";
 import { DevStatesPage } from "./DevStatesPage";
 import { AppFrame } from "../parts";
-import { BARE_COMPARE, pageTitle, PATHS, type ScreenKey } from "../paths";
-import { AdminScreen } from "../screens/admin";
-import { CoachCardScreen } from "../screens/coach-card";
-import { CompareScreen, toStatsWithNoPlayer } from "../screens/compare";
-import { FollowingScreen } from "../screens/following";
-import { HelpScreen } from "../screens/help";
-import { HomeScreen } from "../screens/home";
-import { PrivacyScreen, TermsScreen } from "../screens/legal";
-import { LckHubScreen } from "../screens/lck-hub";
-import { LeaguesScreen } from "../screens/leagues";
-import { LiveScreen } from "../screens/live";
+import { BARE_COMPARE, canonicalPath, pageTitle, PATHS, type ScreenKey } from "../paths";
 import { NOT_FOUND_TITLE, NotFoundScreen } from "../screens/not-found";
-import { PerfectGameScreen } from "../screens/perfect-game";
-import { PickTeamScreen } from "../screens/pick-team";
-import { FrontDoorScreen } from "../screens/pick-team-signed-out";
-import { PlayerCardScreen } from "../screens/player-card";
-import { PointsScreen } from "../screens/points";
-import { PriceChangesScreen } from "../screens/price-changes";
-import { ProfileScreen } from "../screens/profile";
-import { SeriesScreen } from "../screens/series";
-import { SettingsScreen } from "../screens/settings";
-import { StatsScreen } from "../screens/stats";
-import { TransfersScreen } from "../screens/transfers";
 import { ThemeStyle } from "../theme";
+
+// Each screen is its own script, fetched when its route opens, so the first page draws without waiting for
+// every other screen's (UI-818). The router fetches it before it draws the route.
+const AdminScreen = lazyRouteComponent(() => import("../screens/admin"), "AdminScreen");
+const CoachCardScreen = lazyRouteComponent(() => import("../screens/coach-card"), "CoachCardScreen");
+const CompareScreen = lazyRouteComponent(() => import("../screens/compare"), "CompareScreen");
+const FollowingScreen = lazyRouteComponent(() => import("../screens/following"), "FollowingScreen");
+const HelpScreen = lazyRouteComponent(() => import("../screens/help"), "HelpScreen");
+const HomeScreen = lazyRouteComponent(() => import("../screens/home"), "HomeScreen");
+const PrivacyScreen = lazyRouteComponent(() => import("../screens/legal"), "PrivacyScreen");
+const TermsScreen = lazyRouteComponent(() => import("../screens/legal"), "TermsScreen");
+const LckHubScreen = lazyRouteComponent(() => import("../screens/lck-hub"), "LckHubScreen");
+const LeaguesScreen = lazyRouteComponent(() => import("../screens/leagues"), "LeaguesScreen");
+const LiveScreen = lazyRouteComponent(() => import("../screens/live"), "LiveScreen");
+const PerfectGameScreen = lazyRouteComponent(() => import("../screens/perfect-game"), "PerfectGameScreen");
+const PickTeamScreen = lazyRouteComponent(() => import("../screens/pick-team"), "PickTeamScreen");
+const FrontDoorScreen = lazyRouteComponent(() => import("../screens/pick-team-signed-out"), "FrontDoorScreen");
+const PlayerCardScreen = lazyRouteComponent(() => import("../screens/player-card"), "PlayerCardScreen");
+const PointsScreen = lazyRouteComponent(() => import("../screens/points"), "PointsScreen");
+const PriceChangesScreen = lazyRouteComponent(() => import("../screens/price-changes"), "PriceChangesScreen");
+const ProfileScreen = lazyRouteComponent(() => import("../screens/profile"), "ProfileScreen");
+const SeriesScreen = lazyRouteComponent(() => import("../screens/series"), "SeriesScreen");
+const SettingsScreen = lazyRouteComponent(() => import("../screens/settings"), "SettingsScreen");
+const StatsScreen = lazyRouteComponent(() => import("../screens/stats"), "StatsScreen");
+const TransfersScreen = lazyRouteComponent(() => import("../screens/transfers"), "TransfersScreen");
+
+/** Compare's rule, fetched with Compare's script. */
+const toStatsWithNoPlayer = async (playerId: string | undefined) => (await import("../screens/compare")).toStatsWithNoPlayer(playerId);
 
 /** How many parts a path has (`/series/w3%20sat` has 2), escaped or not. */
 const segments = (path: string) => path.split("/").filter(Boolean).length;
@@ -46,9 +63,15 @@ function Root() {
   );
 }
 
-const rootRoute = createRootRoute({ component: Root, notFoundComponent: NotFoundScreen });
+/** A typed address that isn't its page's one (`/Points/02/`) goes to it (`/points/2`), in place of it in history (spec/12). */
+export function toOneAddress({ location }: { location: Pick<ParsedLocation, "pathname" | "searchStr" | "hash"> }) {
+  const path = canonicalPath(location.pathname);
+  if (path !== location.pathname) throw redirect({ href: `${path}${location.searchStr}${location.hash ? `#${location.hash}` : ""}`, replace: true });
+}
 
-const screen = <P extends (typeof PATHS)[ScreenKey]>(path: P, component: () => ReactElement) =>
+const rootRoute = createRootRoute({ component: Root, notFoundComponent: NotFoundScreen, beforeLoad: toOneAddress });
+
+const screen = <P extends (typeof PATHS)[ScreenKey]>(path: P, component: AsyncRouteComponent<unknown>) =>
   createRoute({ getParentRoute: () => rootRoute, path, component });
 
 // Compare with no player, bare or one it has no lines for, goes to Stats.

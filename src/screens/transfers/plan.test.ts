@@ -10,6 +10,7 @@ import {
   EMPTY_PLAN,
   emptySlots,
   freeLeft,
+  freeShown,
   freeUsed,
   hitOf,
   listRows,
@@ -144,6 +145,18 @@ describe("the head's figures", () => {
     const rules = { ...RULES, freeTransfers: 1 };
     expect([pendingHit(rules, 1), freeLeft(rules, 1), freeUsed(rules, 1)]).toEqual([0, 0, 1]);
     expect([pendingHit(rules, 3), freeLeft(rules, 0), freeUsed(rules, 3)]).toEqual([12, 1, 1]);
+  });
+
+  test("in an unlimited week 3 transfers show Unlimited and cost 0, the free ones kept (spec/03, Knockouts; TR-408)", () => {
+    const rules = { ...RULES, freeTransfers: 1, unlimited: true };
+    expect([freeShown(rules, freeLeft(rules, 3)), freeShown(rules, freeUsed(rules, 3)), pendingHit(rules, 3)]).toEqual(["Unlimited", "Unlimited", 0]);
+    expect([0, 1, 2].map((i) => hitOf(rules, i))).toEqual([0, 0, 0]);
+    expect(freeLeft(rules, 3)).toBe(1);
+  });
+
+  test("in a regular week the count and the −6 are unchanged", () => {
+    const rules = { ...RULES, freeTransfers: 1 };
+    expect([freeShown(rules, freeLeft(rules, 2)), pendingHit(rules, 2), hitOf(rules, 1)]).toEqual([0, HIT_POINTS, HIT_POINTS]);
   });
 
   test("a sale with no buy yet puts his price in the bank", () => {

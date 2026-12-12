@@ -26,6 +26,17 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
   split's points.
 - So Overall gives three global tables: the season, Split 1 and Split 2 ("And have a split 1 and
   2 league", Craig, 13 Nov 2026).
+- Ties on points go to fewer transfers, as in FPL. Only regular transfers count (Craig, 14 Nov 2026).
+  Still level: the most Captain points, then the lowest team value, then the lowest team id, so no
+  two managers share a rank (Craig, 8 Dec 2026). The same in every league, Overall included.
+  - Transfers and Captain points count over the tab's weeks, as points do: a Split 2 tab counts
+    Split 2's, and a private league's tables count from its start.
+  - Captain points are what the Captain brought in, the doubling included; under Double Captain,
+    both Captains'. Example: Faker scores 10 as Captain, so 20 counts; Double Captain on Chovy (8)
+    and Faker (10) counts 36.
+  - Team value is the squad's value plus the bank, as FPL shows it, when the table is worked out.
+    Lower ranks higher.
+  - The team id is the order teams were made in, so the team made first ranks higher.
 
 ## Legend and Rise
 
@@ -41,33 +52,41 @@ In Split 2 the Overall league splits in two, as the LCK splits into its Legend a
 - A manager who joins in Split 2 goes into Rise.
 - On the Split 2 tab, Legend and Rise show season points as the total, with a Split 2 column
   beside it (Craig, 14 Nov 2026).
+- Overall's Split 2 tab opens on the manager's own group, Legend or Rise (Craig, 9 Dec 2026).
 - Only Overall splits. Country, team and private leagues stay whole, and the whole Overall table
   stays alongside Legend and Rise.
 
 ## Private leagues
 
 - Any manager can make a private league and invite others with a code or a link, as in FPL.
+- Two private leagues can share a name, each with its own code, as FPL (Craig, 9 Dec 2026).
 - A link only fills in the code: it opens Join a league with the code in, and the manager presses
   Join. A visitor with no account lands on the front door, picks a squad and signs up first; then
   Join a league opens with the code in. Nobody joins a league without pressing Join (Craig,
   17 Nov 2026).
 - A private league's scoring starts from the gameweek its maker picks. Example: a league made in
   gameweek 4 can count from gameweek 4. The choice is this gameweek or a later one, this one by
-  default (Craig, 14 Nov 2026).
+  default (Craig, 14 Nov 2026). This gameweek is the next one open for transfers, as FPL: a league
+  made on Saturday after week 4's deadline offers week 5 first (Craig, 8 Dec 2026).
+- A league's name is at most 30 letters, checked on the server too; the cap is data. An admin can
+  rename an offensive league (Craig, 8 Dec 2026).
+- Anyone with a league's address can read its table, member or not, as FPL; joining still needs
+  the code (Craig, 8 Dec 2026).
 - The maker can rename the league, remove a manager and delete it. Any member can leave. As in
   FPL.
+- A member viewing a league as its maker deletes it is told the league was deleted and goes to
+  their list of leagues (Craig, 8 Dec 2026).
 - The maker can't leave without deleting the league (Craig, 14 Nov 2026).
 - A manager the maker removes can't rejoin that league, as FPL bans them. The confirm reads
   "Remove Baron Steal FC? They can't rejoin." (Craig, 17 Nov 2026).
-- Ties on points go to fewer transfers, as in FPL. Only regular transfers count (Craig, 14 Nov 2026).
-- Still level, more Captain points over the tab's weeks rank higher, doubling included (Faker's 10
-  as Captain counts 20; under Double Captain both count). Then the lower team value (squad plus
-  bank), then the team made first. No two managers ever share a rank, in any league, Overall
-  included (Craig, 8 Dec 2026, #651).
 - A manager can be in up to 25 private leagues, and a private league has no size cap, as in FPL.
   Both numbers are data.
 - A code no league has keeps the Join sheet open, with "No league with that code" under the box,
   as FPL (Craig, 17 Nov 2026).
+- After 10 wrong codes in an hour, Join pauses for that manager until the hour is up; both numbers
+  are data (Craig, 9 Dec 2026).
+- A code for another region's league says which region it belongs to, such as the LEC, not "No
+  league with that code" (Craig, 9 Dec 2026).
 - A removed manager who tries the league's code again sees the same line, so the ban isn't
   announced (Craig, 28 Nov 2026).
 - A code for a league the manager is already in opens that league's table, with no error (Craig,
@@ -92,6 +111,8 @@ Overall shows each manager's place as a LoL ranked tier, Iron to Challenger (Cra
   does. Example: T1 v Gen.G turns final at 10pm KST; Emerald IV becomes Emerald III.
 - Everyone is Unranked until gameweek 1 is final: the crest is a grey ring, the tier reads `Unranked`
   and no rank shows under it. Until then a league has no table and no ranks (Craig, 28 Nov 2026).
+- A late joiner is Unranked the same way until their first gameweek is final (Craig, 8 Dec 2026).
+  Example: join in week 5 and the grey ring shows until week 6 is final.
 - Only Overall has tiers. Country, team and private leagues show plain ranks.
 - Where it shows:
   - Home: the crest, the tier and the rank beneath, by the team name, with no total of managers
@@ -106,6 +127,8 @@ Overall shows each manager's place as a LoL ranked tier, Iron to Challenger (Cra
     `Overall · Emerald I` (Craig, 27 Nov 2026, over 18 Nov's profile only).
   - The Leagues page's Overall table: a Tier column, the small crest and the short name, such as
     `Emerald I` (Craig, 18 Nov 2026).
+    A Challenger's cell reads `Challenger` alone; the rank is in the Rank column (Craig,
+    9 Dec 2026).
   - Help: a Ranks section with the cut-off table ([spec/09](09-onboarding.md)).
 - At the season's end each manager's final tier and rank are kept, and the profile's History tab
   lists them per season in a Past seasons table under the weeks, as FPL's: Season, Tier, Rank.
@@ -136,7 +159,7 @@ As FPL's (Craig, 13 Nov 2026):
 
 - It lists the manager's leagues: Overall, their country, their team, then their private leagues,
   each with their rank and how it moved. Example: Overall 12,408 ▲, United Kingdom 311 ▼, T1
-  1,920 ▲, Pub League 3rd.
+  1,920 ▲, Pub League 3. Ranks are plain numbers ([spec/12](12-pages.md)).
 - A league's table shows rank, a movement arrow, team and manager name, gameweek points and total,
   with the season and each split as tabs above it. A row opens that manager's team.
 - A Captain column shows each manager's Captain for the gameweek in the Week column, on every tab.
@@ -146,18 +169,21 @@ As FPL's (Craig, 13 Nov 2026):
 - Overall's tab has a panel of Captains and buffs by tier (Craig, 27 Nov 2026): a row for each of
   the ten tiers, Iron to Challenger, not each division, with the tier's most picked Captain and his
   share and its most played buff and its share. Example: `Challenger · GEN Chovy 61% · Double
-  Captain 9%`. Both shares are of every manager in the tier (Craig, 27 Nov 2026). A tier where
-  nobody played a buff shows a dash. A manager counts in the tier they held at that gameweek's
-  deadline. It follows the gameweek in the Week column and shows only once that deadline has passed,
-  as the Captain column. Craig, 28 Nov 2026:
+  Captain 9%`. Both shares are of every manager in the tier (Craig, 27 Nov 2026), in whole per cent
+  (Craig, 9 Dec 2026). A tier where nobody played a buff shows a dash. A manager counts in the tier
+  they held at that gameweek's deadline. It follows the gameweek in the Week column and shows only
+  once that deadline has passed, as the Captain column. Craig, 28 Nov 2026:
   - Gameweek 1 has no panel, as everyone is Unranked at its deadline. It shows from gameweek 2.
   - Under Double Captain both Captains count once each for that manager. Example: Gold has 100
     managers, 10 play Double Captain on Chovy and Faker and 30 others captain Chovy: Chovy 40%,
     Faker 10%.
   - Captains tied on share: the most expensive shows, then the first by name.
+  - Buffs tied on share: the first by name (Craig, 9 Dec 2026). Example: Bench Boost before
+    Coach Diff.
   - A tier nobody holds keeps its row, with a dash for its Captain and its buff.
 - A chase tag on the manager's own row shows the points to the rank above (16 pts to 1st), their
-  lead over 2nd when 1st (+16 clear), and nothing when level (Craig, 14 Nov 2026). Overall's table
+  lead over 2nd when 1st (+16 clear), and nothing when level on points, ranked apart by
+  the tie-break (Craig, 14 Nov 2026). Overall's table
   has none: Points shows the gap to the next tier (Craig, 27 Nov 2026).
 - Leagues in the top bar opens Overall's table, the manager's leagues listed beside it (Craig,
   17 Nov 2026).
@@ -170,4 +196,5 @@ As FPL's (Craig, 13 Nov 2026):
   manager's 14th.
 - A row's › opens that manager's Points for the latest gameweek, as FPL (Craig, 17 Nov 2026).
 - Under a league's name, the competition and season, with the split on a split tab: `LCK 2027`,
-  `LCK 2027 · Split 1` (Craig, 17 Nov 2026).
+  `LCK 2027 · Split 1` (Craig, 17 Nov 2026). A private league adds the week it counts from:
+  `LCK 2027 · from Week 3` (Craig, 9 Dec 2026).

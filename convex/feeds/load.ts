@@ -7,7 +7,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { rawRow } from "../schema";
 import { groupSeries, pairKey } from "../world/series";
-import { competitionByName } from "../world/season";
+import { competitionByName, shownName } from "../world/season";
 import { inFinalGameweek } from "../gameweeks/gameweek";
 import { playerGameStats, seriesSettledStats } from "../stats/gameStats";
 import { v5Extras } from "./leaguepedia";
@@ -120,9 +120,13 @@ async function upsertTeam(ctx: MutationCtx, oeId: string, name: string): Promise
 }
 
 /** A player by the feed's id. He keeps the handle he was first stored under, which his picks and
- *  prices name him by, so a rename in the feed leaves his old games and new his owners' (#577). */
-async function playerRow(ctx: MutationCtx, oeId: string, handle: string): Promise<Id<"players">> {
-  return (await byOeId(ctx, "players", oeId))?._id ?? (await ctx.db.insert("players", { handle, oeId }));
+ *  prices name him by, so a rename in the feed leaves his old games and new his owners' (#577); the
+ *  feed's name now is kept beside it, for screens to show (Craig, 8 Dec 2026, #685). */
+async function playerRow(ctx: MutationCtx, oeId: string, name: string): Promise<Id<"players">> {
+  const existing = await byOeId(ctx, "players", oeId);
+  if (existing === null) return await ctx.db.insert("players", { handle: name, oeId });
+  if (shownName(existing) !== name) await ctx.db.patch(existing._id, { name });
+  return existing._id;
 }
 
 export function gameByOeId(ctx: QueryCtx, oeId: string) {
@@ -141,7 +145,7 @@ async function joinMatchData(ctx: MutationCtx, game: Doc<"games">, payload: unkn
   const extras = v5Extras(payload);
   const { oe, stats } = await storedOeGame(ctx, game);
   for (const row of stats) {
-    const { soloKills, steals } = playerGameStats(oe.players.find((p) => p.participantId === row.participantId)!, extras);
+    const { soloKills, steals } = playerGameStats(oe, oe.players.find((p) => p.participantId === row.participantId)!, extras);
     await ctx.db.patch(row._id, { soloKills, steals });
   }
 }

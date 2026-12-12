@@ -4,9 +4,10 @@ import { dimCloses } from "../../parts/controls/Modal";
 import { expectInOrder, html, noop, plain, text } from "../../testing/render";
 import { copy, CopyKeyFace, type CopyResult } from "./CopyKey";
 import { JOINABLE, LEAGUE_NAME_MAX, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_LEAGUE_TABLES, NEW_TABLE, PRIVATE_LEAGUE_CAP, REMOVED_FROM, SCORING_WEEKS } from "./fixtures";
-import { codeOf, freeCode, joinBoxCode, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague } from "./forms";
+import { ELSEWHERE } from "./otherLeagues";
+import { codeOf, freeCode, joinBoxCode, joinLine, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague } from "./forms";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
-import { WORDS } from "./words";
+import { joinPausedTill, otherRegionCode, WORDS } from "./words";
 
 const MINE = MY_LEAGUES_NOW;
 const TWO_OF_CAP = { count: privateCount(MINE), cap: PRIVATE_LEAGUE_CAP };
@@ -186,7 +187,8 @@ describe("a sheet's dim", () => {
 });
 
 describe("Join's three outcomes (spec/08, Private leagues)", () => {
-  const join = (code: string) => joinOutcome(MINE, JOINABLE, REMOVED_FROM, code);
+  const join = (code: string) => joinOutcome(MINE, JOINABLE, REMOVED_FROM, ELSEWHERE, code);
+  const noCode = (code: string) => ({ kind: "refused", refused: { rule: "noCode", code } });
 
   test("a code finds its league typed in any case, or inside a link, to join", () => {
     expect(codeOf(" gank-4tq1 ")).toBe("GANK-4TQ1");
@@ -204,8 +206,8 @@ describe("Join's three outcomes (spec/08, Private leagues)", () => {
   });
 
   test("a code no league has finds nothing", () => {
-    expect(join("NOPE-0000")).toEqual({ kind: "none" });
-    expect(join("ZZZZ-9999")).toEqual({ kind: "none" });
+    expect(join("NOPE-0000")).toEqual(noCode("NOPE-0000"));
+    expect(join("ZZZZ-9999")).toEqual(noCode("ZZZZ-9999"));
   });
 
   test("the Join box opens empty, so Join joins nothing the manager didn't type; a link fills its code in", () => {
@@ -218,10 +220,20 @@ describe("Join's three outcomes (spec/08, Private leagues)", () => {
   });
 
   test("a removed manager's code finds nothing either, so the ban isn't announced", () => {
-    expect(join("DRGN-5PX3")).toEqual({ kind: "none" });
+    expect(join("DRGN-5PX3")).toEqual(noCode("DRGN-5PX3"));
   });
 
   test("a code for a league the manager is in opens its table, with no error", () => {
     expect(join("pub-7k2q")).toEqual({ kind: "open", id: "pub-league" });
+  });
+
+  test("LG-088: a code for another region's league names that region, not No league with that code (spec/08-leagues.md:88)", () => {
+    expect(join("knpe-8wq4")).toEqual({ kind: "refused", refused: { rule: "otherRegion", competition: "LEC" } });
+    expect(joinLine({ rule: "otherRegion", competition: "LEC" }, "UTC")).toBe(otherRegionCode("LEC"));
+    expect(joinLine({ rule: "noCode", code: "NOPE-0000" }, "UTC")).toBe(WORDS.noSuchCode);
+  });
+
+  test("LG-808: Join paused after too many wrong codes says when it opens again, in the manager's zone (spec/08-leagues.md:86)", () => {
+    expect(joinLine({ rule: "joinPaused", retryAt: Date.UTC(2027, 0, 13, 15, 40) }, "Europe/London")).toBe(joinPausedTill("Wed 3:40pm"));
   });
 });

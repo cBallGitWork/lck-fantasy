@@ -5,7 +5,7 @@
 import { internal } from "../_generated/api";
 import { internalAction, type ActionCtx } from "../_generated/server";
 import { isSim } from "../admin/clock";
-import type { DueSeason } from "../feeds/settled";
+import type { DueSeason, FetchAlertKind } from "../feeds/settled";
 import { leaguepediaGameKey } from "../feeds/leaguepedia";
 import { parseOeCsv, type OeRow } from "../feeds/oraclesElixir";
 import { errorText } from "../helpers";
@@ -33,11 +33,11 @@ export const fetchDueSeasons = internalAction({
 });
 
 /** Raises a fetch's alert, naming the season unless told otherwise. */
-type Alert = (kind: "fetchFailed" | "noMatchData", message: string, names?: string[]) => Promise<unknown>;
+type Alert = (kind: FetchAlertKind, message: string, names?: string[]) => Promise<unknown>;
 
 async function fetchSeason(ctx: ActionCtx, s: DueSeason) {
   const alert: Alert = (kind, message, names = [s.label]) =>
-    ctx.runMutation(internal.feeds.settled.alertFetch, { zone: s.zone, kind, message, names });
+    ctx.runMutation(internal.feeds.settled.alertFetch, { home: s.home, kind, message, names });
   if (s.oeFileId === null) {
     return alert("fetchFailed", `${s.label}: no Oracle's Elixir file is set, so nothing was loaded. Set its Drive id with feeds/settled:setOeFile.`);
   }
@@ -58,9 +58,13 @@ async function fetchSeason(ctx: ActionCtx, s: DueSeason) {
     }
   }
   const stored = await ctx.runQuery(internal.feeds.settled.storedGames, { gameIds });
+  // Read once the whole file is in, so a game 2 that came before its game 1 isn't named (spec/11, Live).
+  for (const gameId of gameIds.filter((id) => stored[id]?.placed === false)) {
+    await alert("unplacedGame", `${s.label}: game ${gameId} couldn't be placed in a series, so it scores for nobody: a remade game, or one whose earlier games are missing.`, [gameId]);
+  }
   await loadPages(ctx, s, alert, gameIds.filter((id) => stored[id]?.hasPage === false));
   const gameStarts = Object.values(stored).map((game) => game.startedAt);
-  await ctx.runMutation(internal.feeds.settled.checkMatchDays, { season: s.season, label: s.label, zone: s.zone, gameStarts });
+  await ctx.runMutation(internal.feeds.settled.checkMatchDays, { season: s.season, label: s.label, home: s.home, gameStarts });
 }
 
 /** Each game's Leaguepedia page loaded; a game with none yet is named, once a day, until it comes. */

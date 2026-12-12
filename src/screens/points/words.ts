@@ -1,6 +1,7 @@
 // Points' words, named once. Every word a player reads on this screen lives here.
 
 import { against, DOT, faceOff, HEADS } from "../../parts";
+import type { StartersProgress } from "./progress";
 import type { WeekPick } from "./types";
 
 export const WORDS = {
@@ -37,6 +38,10 @@ export const WORDS = {
 
 /** Your week's groups, each word on its group's first row. */
 export const PICK_WORDS = { Star: "Stars", Flop: "Flop", Killer: "Killers" } as const satisfies Record<WeekPick["label"], string>;
+
+/** `4 played · 1 live · 1 to play`: the starters so far, under the week's total until it is final; a part at 0 is left out. */
+export const progressLine = ({ played, live, toPlay }: StartersProgress) =>
+  [played > 0 && `${played} played`, live > 0 && `${live} live`, toPlay > 0 && `${toPlay} to play`].filter(Boolean).join(DOT);
 
 /** `T1 v DK, game 2`: the live game, in the Total panel. */
 export const liveGame = (home: string, away: string, game: number) => `${faceOff(home, away)}, game ${game}`;

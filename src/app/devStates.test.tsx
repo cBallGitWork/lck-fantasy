@@ -65,7 +65,7 @@ const KEY: Record<string, string> = {
   "lck-hub/standings": "Baron group",
   "lck-hub/teams": "Academy",
   "player-card/card": "+1,204 / −310 transfers this week",
-  "player-card/week": "Captain 17 ×1.5, rounded down",
+  "player-card/week": "Captain 17 ×1.5 =",
   "player-card/fixtures": "Rested for Wednesday",
   "player-card/champs": "Avg pts",
   "coach-card/coach": "+310 / −95 transfers this week",

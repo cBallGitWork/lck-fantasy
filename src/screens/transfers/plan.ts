@@ -41,6 +41,9 @@ export const EMPTY_PLAN: Plan = { sold: {}, replacing: null };
 export interface TransferRules {
   /** Free transfers left before any made now. */
   freeTransfers: number;
+  /** Unlimited transfers with no hits: a season's or split's first window, or a knockout week (spec/03).
+   *  The free transfers are kept as they were, for the week after. */
+  unlimited: boolean;
   /** Points each transfer past the free ones costs. */
   hitPoints: number;
   /** Players and coach from one LCK team, at most. */
@@ -152,16 +155,20 @@ export const transfersMade = (squad: SquadPlayer[], plan: Plan) => moves(squad, 
 /** Slots sold and not yet filled. */
 export const emptySlots = (plan: Plan) => emptyList(plan).length;
 
+/** Free transfers left: an unlimited week uses none. */
 export function freeLeft(rules: TransferRules, made: number): number {
-  return Math.max(0, rules.freeTransfers - made);
+  return rules.unlimited ? rules.freeTransfers : Math.max(0, rules.freeTransfers - made);
 }
 
 /** The free transfers the transfers made now use. */
 export const freeUsed = (rules: TransferRules, made: number) => Math.min(rules.freeTransfers, made);
 
-/** The points the transfers made now cost: each past the free ones. */
+/** A free-transfer figure as the page shows it: `Unlimited` in an unlimited week, as FPL, else the count. */
+export const freeShown = (rules: TransferRules, count: number) => (rules.unlimited ? WORDS.unlimited : count);
+
+/** The points the transfers made now cost: each past the free ones, none in an unlimited week. */
 export function pendingHit(rules: TransferRules, made: number): number {
-  return Math.max(0, made - rules.freeTransfers) * rules.hitPoints;
+  return rules.unlimited ? 0 : Math.max(0, made - rules.freeTransfers) * rules.hitPoints;
 }
 
 /** The bank now: every sale in, every buy out. Below zero while over the budget. */
@@ -169,8 +176,8 @@ export function bankNow(squad: SquadPlayer[], plan: Plan, bank: number): number 
   return moves(squad, plan).reduce((sum, m) => sum + m.out.priceWon - (m.in?.priceWon ?? 0), bank);
 }
 
-/** The points the `i`th transfer made now costs: none while free ones are left, then the hit. */
-export const hitOf = (rules: TransferRules, i: number) => (i < rules.freeTransfers ? 0 : rules.hitPoints);
+/** The points the `i`th transfer made now costs: none in an unlimited week or while free ones are left, then the hit. */
+export const hitOf = (rules: TransferRules, i: number) => (rules.unlimited || i < rules.freeTransfers ? 0 : rules.hitPoints);
 
 /** Why Review and confirm is off: players still to buy, nothing to confirm, or over the budget. */
 export function reviewBlock(squad: SquadPlayer[], plan: Plan, rules: TransferRules): string | undefined {

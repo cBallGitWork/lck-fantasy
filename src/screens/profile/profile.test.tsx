@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { HIT_POINTS, MANAGER } from "../../fixtures/week3";
+import { HangulBanner, teamBanner } from "../../parts";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { PROFILE, type ProfileData } from "./fixtures";
 import { WORDS } from "./words";
@@ -136,6 +137,14 @@ test("her country's flag sits before her name in the banner, named, and nowhere 
   expect(markup.match(/class="flag /g)).toHaveLength(1);
 });
 
+test("the hangul banner is in the favourite team's colours, not grey text (spec/13-korean-touches.md:62-68; UI-350)", () => {
+  const banner = (data: ProfileData) => html(page("Points", data)).match(/<h1 class="profile__hangul">(.*?)<\/h1>/)?.[1];
+  expect(banner(PROFILE)).toBe(html(<HangulBanner hangul="쵸비는 바로 거기 있었다" team="GEN" />));
+  const baron = { ...PROFILE, manager: { ...PROFILE.manager, hangul: MANAGER.hangul, favouriteTeam: MANAGER.favouriteTeam } };
+  expect(banner(baron)).toContain(`style="background:${teamBanner("T1")!.ground}`);
+  expect(banner(baron)).toContain(">바론 스틸 FC<");
+});
+
 describe("her tier", () => {
   test("shows by her team name in the banner, once: not again in the Leagues column (spec/08)", () => {
     const markup = html(page("Points"));
@@ -233,6 +242,16 @@ test("AC-836: an address naming no manager says so, never another manager's prof
     expectInOrder(plain(out), [WORDS.noSuchManager, `${WORDS.leagues} ›`]);
     expect(out).not.toContain(PROFILE.manager.name);
   }
+});
+
+test("Highest's link opens the manager's team on its week; a week she hasn't opens her current (Craig, 8 Dec 2026)", async () => {
+  const weekOf = async (query: string) => plain(await htmlAt(`/manager/${PROFILE.manager.id}${query}`));
+  // As the router writes it, `?week=%221%22`, and as typed, `?week=1`.
+  for (const query of ["?week=%221%22", "?week=1"]) {
+    expect(await weekOf(query)).toContain("Week 1");
+    expect(await weekOf(query)).not.toContain("Week 3");
+  }
+  expect(await weekOf("?week=9")).toContain("Week 3");
 });
 
 test("a manager a league row links to opens a profile, not No such manager", async () => {

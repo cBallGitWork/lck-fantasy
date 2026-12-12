@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test, vi } from "vitest";
-import { chooseOnKey, inertOutside, returnTo, selectable, wrapFocus, type InertNode } from ".";
+import { chooseOnKey, inertOutside, onPressOutside, returnTo, selectable, wrapFocus, type InertNode, type PressTarget } from ".";
 
 // The parts' keyboard rules, as plain functions, so they are tested without a browser.
 
@@ -51,4 +51,22 @@ test("a tile or card is chosen by click, Enter or Space, and Space doesn't scrol
   expect(onSelect).toHaveBeenCalledTimes(2);
   expect(preventDefault).toHaveBeenCalledTimes(2);
   expect(selectable(undefined)).toEqual({});
+});
+
+test("an open menu closes on a press outside it, not on one inside, and stops listening once closed (UI-016)", () => {
+  let listener: ((e: { target: EventTarget | null }) => void) | undefined;
+  const doc: PressTarget = {
+    addEventListener: (_, l) => void (listener = l),
+    removeEventListener: (_, l) => void (listener === l && (listener = undefined)),
+  };
+  const key = {} as EventTarget;
+  const elsewhere = {} as EventTarget;
+  const close = vi.fn();
+  const stop = onPressOutside(doc, { contains: (n) => n === key }, close);
+  listener?.({ target: key });
+  expect(close).not.toHaveBeenCalled();
+  listener?.({ target: elsewhere });
+  expect(close).toHaveBeenCalledTimes(1);
+  stop();
+  expect(listener).toBeUndefined();
 });

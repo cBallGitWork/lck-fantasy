@@ -159,6 +159,20 @@ describe("fetching settled stats", () => {
     expect(await alerts(t)).toHaveLength(2);
   });
 
+  // spec/11-live-points.md, Live: a game a load can't place in a series raises an admin alert naming
+  // its game id (Craig, 9 Dec 2026).
+  test("a game no series holds is named once, by its game id", async () => {
+    const withoutGame1 = OE_FIXTURE_TEXT.split("\n").filter((line) => !line.includes(GAME_1!)).join("\n");
+    serve({ drive: { text: withoutGame1 } });
+    const t = await season();
+    await run(t);
+    vi.setSystemTime(T0 + FETCH_EVERY);
+    await run(t);
+    const unplaced = (await alerts(t)).filter((a) => a.kind === "unplacedGame");
+    expect(unplaced.map((a) => a.names)).toEqual(GAME_IDS.slice(1).map((id) => [id]));
+    expect(unplaced[0]!.message).toContain(`game ${GAME_IDS[1]} couldn't be placed in a series`);
+  });
+
   test("an empty fetch after a match day the live feed watched names the day once, after the next day ends", async () => {
     // The file holds another league's rows only: nothing came back for the LCK.
     serve({ drive: { text: OE_FIXTURE_TEXT.replaceAll(",LCK,", ",LEC,") } });

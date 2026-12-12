@@ -4,7 +4,7 @@
 import { v } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import { internalMutation, internalQuery } from "../_generated/server";
-import { raiseAlert, raiseAlertOnce } from "../admin/alerts";
+import { alertHome, raiseAlert, raiseAlertOnce, type AlertHome } from "../admin/alerts";
 import { now } from "../admin/clock";
 import { literals } from "../helpers";
 import { deadlinePassed, gameweeksOf } from "../gameweeks/gameweek";
@@ -37,7 +37,8 @@ export interface DueSeason {
   season: Doc<"seasons">["_id"];
   label: string;
   league: string;
-  zone: string;
+  /** Its competition's region and zone, for its alerts. */
+  home: AlertHome;
   oeFileId: string | null;
 }
 
@@ -55,41 +56,50 @@ export const claimDueSeasons = internalMutation({
       const competition = await ctx.db.get(season.competition);
       if (competition === null) throw new Error(`Season ${season.year}'s competition is gone.`);
       await ctx.db.patch(season._id, { settledFetchedAt: at });
-      due.push({ season: season._id, label: `${competition.name} ${season.year}`, league: competition.name, zone: competition.timeZone, oeFileId: season.oeFileId ?? null });
+      due.push({ season: season._id, label: `${competition.name} ${season.year}`, league: competition.name, home: { region: competition.region, timeZone: competition.timeZone }, oeFileId: season.oeFileId ?? null });
     }
     return due;
   },
 });
 
 /** Each of the file's games that is stored: whether Oracle's Elixir marked it complete, whether its
- *  Leaguepedia page is in, and when it started. */
+ *  Leaguepedia page is in, whether it is placed in a series, and when it started. */
 export const storedGames = internalQuery({
   args: { gameIds: v.array(v.string()) },
   handler: async (ctx, { gameIds }) => {
-    const stored: Record<string, { complete: boolean; hasPage: boolean; startedAt: number }> = {};
+    const stored: Record<string, { complete: boolean; hasPage: boolean; placed: boolean; startedAt: number }> = {};
     for (const id of gameIds) {
       const game = await gameByOeId(ctx, id);
-      if (game !== null) stored[id] = { complete: game.complete, hasPage: game.matchDataKey !== undefined, startedAt: game.startedAt };
+      if (game !== null) {
+        stored[id] = { complete: game.complete, hasPage: game.matchDataKey !== undefined, placed: game.series !== undefined, startedAt: game.startedAt };
+      }
     }
     return stored;
   },
 });
 
-/** A fetch's alert: one each run for a failure; one a day per game for a missing Leaguepedia page. */
+/** The fetch kinds an alert is raised for: a failure each run; a missing Leaguepedia page once a day
+ *  per game; a game no series holds once ever per game (spec/11, Live). */
+const FETCH_ALERT_KINDS = ["fetchFailed", "noMatchData", "unplacedGame"] as const;
+export type FetchAlertKind = (typeof FETCH_ALERT_KINDS)[number];
+
+/** A fetch's alert, as often as its kind is raised (`FETCH_ALERT_KINDS`). */
 export const alertFetch = internalMutation({
-  args: { zone: v.string(), kind: literals(["fetchFailed", "noMatchData"]), message: v.string(), names: v.array(v.string()) },
-  handler: async (ctx, { zone, ...alert }) => {
-    if (alert.kind === "noMatchData") await raiseAlertOnce(ctx, alert, zone, "matchDay");
-    else await raiseAlert(ctx, alert, zone);
+  args: { home: alertHome, kind: literals(FETCH_ALERT_KINDS), message: v.string(), names: v.array(v.string()) },
+  handler: async (ctx, { home, ...alert }) => {
+    if (alert.kind === "noMatchData") await raiseAlertOnce(ctx, alert, home, "matchDay");
+    else if (alert.kind === "unplacedGame") await raiseAlertOnce(ctx, alert, home, "ever");
+    else await raiseAlert(ctx, alert, home);
   },
 });
 
 /** A match day is one on which the live feed watched one of the season's games (Craig, 2 Dec 2026). Once
  *  the day after it has ended, if the file holds no game started on it, one alert names the day. */
 export const checkMatchDays = internalMutation({
-  args: { season: v.id("seasons"), label: v.string(), zone: v.string(), gameStarts: v.array(v.number()) },
-  handler: async (ctx, { season, label, zone, gameStarts }) => {
+  args: { season: v.id("seasons"), label: v.string(), home: alertHome, gameStarts: v.array(v.number()) },
+  handler: async (ctx, { season, label, home, gameStarts }) => {
     const at = await now(ctx);
+    const zone = home.timeZone;
     const played = new Set(gameStarts.map((start) => zoneDate(start, zone)));
     const watched = await ctx.db.query("liveFrames").withIndex("by_season", (q) => q.eq("season", season)).collect();
     const days = new Map(watched.map((frame) => [zoneDate(frame.since, zone), frame.since]));
@@ -97,7 +107,7 @@ export const checkMatchDays = internalMutation({
       if (played.has(day) || at < nextMidnight(nextMidnight(instant, zone), zone)) continue;
       const date = new Date(day).toISOString().slice(0, 10);
       const message = `${label}: no game came in for ${date}, a match day the live feed watched. Its series stay provisional.`;
-      await raiseAlertOnce(ctx, { kind: "noNewGames", message, names: [label, date] }, zone, "ever");
+      await raiseAlertOnce(ctx, { kind: "noNewGames", message, names: [label, date] }, home, "ever");
     }
   },
 });

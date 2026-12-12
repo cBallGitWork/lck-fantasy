@@ -123,7 +123,7 @@ describe("a series live (1440.png)", () => {
   test("links Live, Highest, Points, Following, All leagues and the warning row; Star and Flop open their week's Perfect game", () => {
     const markup = html(<Home data={HOME_LIVE} />);
     // Highest opens the week's top manager (Craig, 30 Nov 2026).
-    for (const href of ["/live", "/manager/marco-ruiz", "/points", "/following", "/leagues", "/pick-team", "/perfect-game/2"]) expect(markup).toContain(`href="${href}"`);
+    for (const href of ["/live", "/manager/marco-ruiz?week=%223%22", "/points", "/following", "/leagues", "/pick-team", "/perfect-game/2"]) expect(markup).toContain(`href="${href}"`);
     expect(markup).not.toContain('href="/perfect-game"');
   });
 });
@@ -167,7 +167,7 @@ describe("nothing live (1440-idle.png)", () => {
   test("shows the same star and flop to every manager, every one still tied", () => {
     const kiin = { name: "Kiin", team: "GEN", points: 15, eoPct: 8 };
     const doran = { name: "Doran", team: "T1", points: 15, eoPct: 8 };
-    const tied = { ...HOME_IDLE, week: { ...HOME_IDLE.week, starFlop: { ...HOME_IDLE.week.starFlop, stars: [kiin, doran] } } };
+    const tied = { ...HOME_IDLE, week: { ...HOME_IDLE.week, starFlop: { ...HOME_IDLE.week.starFlop!, stars: [kiin, doran] } } };
     expectInOrder(page(tied), ["Star", "GEN Kiin", "15", "8%", "Star", "T1 Doran", "15", "8%", "Flop", "T1 Keria"]);
   });
 

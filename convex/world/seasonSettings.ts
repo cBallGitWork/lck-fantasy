@@ -106,6 +106,10 @@ export const seasonSettings = v.object({
   /** convex/signIn/writeLimits.ts's WriteLimits: how often one account may write, each kind a count
    *  over a number of hours (#617; Craig, 8 Dec 2026). Required, as `live` is. */
   writeLimits: v.object({ saves: writeLimit, transfers: writeLimit, leagues: writeLimit, newTeams: writeLimit }),
+  /** How many codes that join nothing one account may try in so many hours before Join pauses for
+   *  it until the window is up (spec/08, Private leagues; Craig, 9 Dec 2026). Missing, as on a season
+   *  stored before it, never pauses; loading data/lck sets it. */
+  wrongCodeLimit: v.optional(writeLimit),
   /** The scoring table (spec/05): convex/scoring/game.ts's PlayerTable and CoachTable, and
    *  convex/scoring/series.ts's SeriesRules. Required, as `live` is. */
   scoring: v.object({

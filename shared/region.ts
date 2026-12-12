@@ -26,3 +26,6 @@ export function regionOf({ competition: { name, timeZone, currency }, year }: Re
 }
 
 export const REGION = regionOf(season);
+
+/** The region's season as the server's calls name it: `{ competition: "LCK", year: 2027 }`. */
+export const REGION_SEASON = { competition: REGION.name, year: season.year };

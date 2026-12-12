@@ -6,19 +6,22 @@ export { FactMark, type FactKind } from "./display/FactMark";
 export { Crest } from "./display/Crest";
 export { Flag } from "./display/Flag";
 export { WarnMark } from "./display/WarnMark";
-export { TeamBar, teamColour } from "./display/TeamBar";
+export { TeamBar, teamBanner, teamColour } from "./display/TeamBar";
+export { HangulBanner } from "./display/HangulBanner";
 export { TeamCode } from "./display/TeamCode";
 export { Kit, kitUrl } from "./display/Kit";
 export { Columns } from "./frame/Columns";
 export { useBackToOpener } from "./util/backToOpener";
 export { cx } from "./util/cx";
 export { firstClick } from "./util/firstClick";
+export { onPressOutside, type PressTarget } from "./util/pressOutside";
 export { Deadline } from "./display/Deadline";
 export { DEV_STATE_PARAM, useDevState } from "./util/devState";
 export { NO_SIGN_IN, SignInProvider, useSignIn, type SignIn } from "./util/signIn";
 export { Field } from "./controls/Field";
 export { GoLink } from "./controls/GoLink";
 export { Hint } from "./display/Hint";
+export { LeaveGuard, LeaveSheet, leavesPage } from "./controls/LeaveGuard";
 export { LinkGo } from "./controls/LinkGo";
 export { MainAction } from "./controls/MainAction";
 export { MeDot } from "./display/MeDot";
@@ -99,6 +102,7 @@ export {
   CLOSE,
   DIVISION_NUMERAL,
   DOT,
+  eoOf,
   faceOff,
   HEADS,
   HINTS,

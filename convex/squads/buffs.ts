@@ -78,8 +78,8 @@ export function buffLineup(
     throw new Error("A second Captain is named without Double Captain.");
   }
   const multipliers = new Map<string, number>();
-  const captainTakes = effect === "doubleCaptain" ? buffMultiplier(buff!) : captainMultiplier;
-  for (const id of carryingPlayers(armband, played)) multipliers.set(playerKey(id), captainTakes);
+  const takes = captainTakes(buff, captainMultiplier);
+  for (const id of carryingPlayers(armband, played)) multipliers.set(playerKey(id), takes);
   if (effect === "coachMultiplier") {
     const coach = squad.starters.find((starter) => starter.slot === "coach");
     if (coach) multipliers.set(pickKey(coach.pick), buffMultiplier(buff!));
@@ -89,6 +89,12 @@ export function buffLineup(
     return { lineup: [...squad.starters, ...bench], subs: [], multipliers };
   }
   return { ...autoSubs(squad, played), multipliers };
+}
+
+/** What each Captain is multiplied by this week: Double Captain's multiplier when it is played, the
+ *  Captain's otherwise (spec/04, spec/06). */
+export function captainTakes(buff: PlayedBuff | null, captainMultiplier: number): number {
+  return buff?.effect === "doubleCaptain" ? buffMultiplier(buff) : captainMultiplier;
 }
 
 function buffMultiplier(buff: PlayedBuff): number {

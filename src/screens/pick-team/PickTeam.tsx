@@ -1,5 +1,5 @@
 import { useReducer } from "react";
-import { cx, Deadline, MainAction, PageFrame, PageHead, Panel, SeriesList, SideSponsor, useAnnounce, ViewToggle } from "../../parts";
+import { cx, Deadline, LeaveGuard, MainAction, PageFrame, PageHead, Panel, SeriesList, SideSponsor, useAnnounce, ViewToggle } from "../../parts";
 import { DoubleCaptainOn, VIEWS as BOARD_VIEWS } from "../../rift";
 import { Bench, CardBoard, RiftBoard } from "./boards";
 import { Buffs } from "./Buffs";
@@ -95,7 +95,7 @@ function SavePanel({ state, dispatch }: ViewProps) {
       </div>
       {/* `No changes` already leads the panel, so the disabled key's own reason stays empty. */}
       <div className="pick-team__save-key">
-        <MainAction wide disabledReason={changes === 0 ? "" : undefined} onClick={() => dispatch({ type: "save" })}>
+        <MainAction wide saves disabledReason={changes === 0 ? "" : undefined} onClick={() => dispatch({ type: "save" })}>
           {WORDS.save}
         </MainAction>
       </div>
@@ -134,5 +134,10 @@ export function PickTeamPage({
     if (news) announce(news);
     dispatch(action);
   };
-  return <PickTeamView data={data} state={state} dispatch={send} />;
+  return (
+    <>
+      <PickTeamView data={data} state={state} dispatch={send} />
+      <LeaveGuard unsaved={changeCount(state.saved, state.draft, state.landed) > 0} />
+    </>
+  );
 }

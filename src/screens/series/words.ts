@@ -1,11 +1,12 @@
 // The Series page's words, named once. Every word a player reads on this screen lives here.
 
 import { HEADS } from "../../parts";
+import { SCREEN_NAME } from "../../paths";
 import { REGION } from "../../../shared/region";
 
 export const WORDS = {
-  /** The way back to the region's hub, above the scorebug: `‹ LCK`. */
-  backToHub: `‹ ${REGION.name}`,
+  /** The way back to the region's hub, above the scorebug, named as the top bar names it: `‹ Schedule` (UI-189). */
+  backToHub: `‹ ${SCREEN_NAME.hub}`,
   /** By the Live and Not final tags: what isn't scored until the series is final. */
   liveNote: "Solo kills and steals count once final",
   watch: "Watch",
@@ -15,8 +16,6 @@ export const WORDS = {
   playerStats: "Player stats",
   /** The tabs, for a reader. */
   tabs: HEADS.series,
-  /** Player of the Game's crown, for a reader. */
-  pog: "Player of the Game",
   /** Each K/D/A figure's mark, for a reader. */
   kills: "Kills",
   deaths: "Deaths",
@@ -28,6 +27,8 @@ export const WORDS = {
   /** The line at the meta row's right: `You 31 · Average 24`, your points from the series and the average manager's. */
   you: "You",
   average: HEADS.average,
+  /** The hover on each root-for figure, its one explanation (Craig, 9 Dec 2026). */
+  rootForHint: "Plus: his points help you. Minus: they help rivals more.",
   noSuchSeries: "No such series",
   /** The way on from a missing series: `LCK hub`. */
   hub: `${REGION.name} hub`,

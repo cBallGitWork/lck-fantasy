@@ -179,7 +179,7 @@ export function SignUpStepTwo({
         </span>
       </label>
       <SheetKeys onBack={onBack}>
-        <MainAction onClick={onSave} disabledReason={canSaveTeam(answers) && !saving ? undefined : ""}>
+        <MainAction saves onClick={onSave} disabledReason={canSaveTeam(answers) && !saving ? undefined : ""}>
           {WORDS.save}
         </MainAction>
       </SheetKeys>

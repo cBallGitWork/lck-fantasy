@@ -3,7 +3,7 @@
 // function, and pass the same squad, money, transfer, armband and buff rules a manager's do.
 import { autoFill } from "../signIn/autoFill";
 import { arrangeByRole, transferProblems } from "../squads/squadAfterTransfers";
-import { bankAfterTransfers, priceOf, requirePrice, type Prices, type Transfer } from "../squads/budget";
+import { bankAfterTransfers, priceOf, requirePrice, requireSellingPrice, type Prices, type Transfer } from "../squads/budget";
 import { buffProblems, type Buff, type BuffGameweek, type BuffPlay } from "../squads/buffs";
 import type { Armband } from "../squads/carry";
 import { allPicks, pickKey, pickKeysOf, type Pick, type Squad, type SquadSettings } from "../squads/squad";
@@ -38,6 +38,8 @@ interface TestManagerEntry {
   squad: Squad | null;
   /** Money in the bank, in won. */
   bank: number;
+  /** What he bought each pick for, by `pickKey`: a sale pays its selling price (spec/02, Selling). */
+  buyPrices: Prices;
   /** Free transfers this week (`freeTransfersFor`). */
   free: number;
   buffPlays: readonly BuffPlay[];
@@ -96,9 +98,9 @@ export function testManagerWeek(
     squad = firstSquad(week, shortlisted);
     bank = week.budget === null ? entry.bank : week.budget - sum(allPicks(squad).map((pick) => requirePrice(pick, week.prices)));
   } else {
-    transfers = weekTransfers(entry.squad, entry.bank, transferCount(entry, week, habits, random), week, best, shortlisted);
+    transfers = weekTransfers(entry.squad, entry.bank, entry.buyPrices, transferCount(entry, week, habits, random), week, best, shortlisted);
     squad = arrangeByRole(entry.squad, transfers);
-    bank = bankAfterTransfers(entry.bank, transfers, week.prices);
+    bank = bankAfterTransfers(entry.bank, transfers, week.prices, entry.buyPrices);
   }
 
   const buff = playableBuff(entry, week, habits, random);
@@ -165,6 +167,7 @@ function transferCount(entry: TestManagerEntry, week: TestManagerWeek, habits: T
 function weekTransfers(
   squad: Squad,
   bank: number,
+  buyPrices: Prices,
   count: number,
   week: TestManagerWeek,
   best: (picks: readonly Pick[]) => Pick[],
@@ -172,7 +175,7 @@ function weekTransfers(
 ): Transfer[] {
   const made: Transfer[] = [];
   while (made.length < count) {
-    const transfer = nextTransfer(squad, bank, made, week, best, shortlisted);
+    const transfer = nextTransfer(squad, bank, buyPrices, made, week, best, shortlisted);
     if (!transfer) break;
     made.push(transfer);
   }
@@ -183,6 +186,7 @@ function weekTransfers(
 function nextTransfer(
   squad: Squad,
   bank: number,
+  buyPrices: Prices,
   made: readonly Transfer[],
   week: TestManagerWeek,
   best: (picks: readonly Pick[]) => Pick[],
@@ -190,14 +194,14 @@ function nextTransfer(
 ): Transfer | null {
   const sold = new Set(made.map((transfer) => pickKey(transfer.out)));
   const owned = pickKeysOf(arrangeByRole(squad, made));
-  const left = bankAfterTransfers(bank, [...made], week.prices);
+  const left = bankAfterTransfers(bank, [...made], week.prices, buyPrices);
   for (const out of best(allPicks(squad).filter((pick) => !sold.has(pickKey(pick)))).reverse()) {
     const affordable = week.pool.filter((pickIn) => {
       const price = priceOf(pickIn, week.prices);
       return price !== undefined
         && !owned.has(pickKey(pickIn))
         && !sold.has(pickKey(pickIn))
-        && (week.budget === null || price <= left + requirePrice(out, week.prices))
+        && (week.budget === null || price <= left + requireSellingPrice(out, week.prices, buyPrices))
         && transferProblems(squad, [...made, { out, in: pickIn }], week.squadSettings).length === 0;
     });
     if (affordable.length > 0) return { out, in: shortlisted(affordable) };

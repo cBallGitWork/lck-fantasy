@@ -45,7 +45,7 @@ for (const s of series) {
     if (page === undefined) throw new Error(`No Leaguepedia page for ${game.gameId}.`);
     const extras = v5Extras(page);
     for (const p of game.players) {
-      const lines = scorePlayerGame(playerGameStats(p, extras), scoring.player);
+      const lines = scorePlayerGame(playerGameStats(game, p, extras), scoring.player);
       for (const [line, pts] of Object.entries(lines)) lineTotals.set(line, (lineTotals.get(line) ?? 0) + pts);
       playerGames++;
       const team = game.teams.find((t) => t.teamId === p.teamId)!.teamName;

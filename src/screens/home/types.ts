@@ -41,8 +41,8 @@ export interface HomeDeadline {
   buff?: PlayedBuff;
   /** Each starter who may not play; never the bench. */
   doubts: Doubt[];
-  /** The three deadlines after this one. */
-  next: { week: number; local: string }[];
+  /** The three deadlines after this one (deadlines.ts); `split` names one in the next split: `Split 2`. */
+  next: { week: number; split?: string; local: string }[];
 }
 
 /** A followed manager's series in the week, as the Following panel lists it. */
@@ -95,14 +95,16 @@ export interface HomeWeek {
   week: number;
   final: boolean;
   points: number;
-  average: number;
+  /** Null before anyone has scored: a dash (Craig, 9 Dec 2026). */
+  average: number | null;
   highest: number;
-  /** The id of the manager with the week's Highest: Highest › opens his profile (Craig, 30 Nov 2026). */
+  /** The id of the manager with the week's Highest: Highest › opens his team for the week (Craig, 8 Dec 2026). */
   highestBy: string;
   /** The buff on in this week, a tag by the total. */
   buff?: string;
-  /** The last finished week's star and flop, the same for every manager (spec/12); more than one each when still tied. */
-  starFlop: { week: number; stars: WeekPick[]; flops: WeekPick[] };
+  /** The last finished week's star and flop, the same for every manager (spec/12); more than one each when still tied.
+   *  Absent until Week 1 is final (Craig, 8 Dec 2026). */
+  starFlop?: { week: number; stars: WeekPick[]; flops: WeekPick[] };
 }
 
 /** One of your leagues: its rank and move. A private league's rank reads as a place (`2nd`). */
@@ -117,6 +119,8 @@ export interface HomeLeague {
 export interface HomeShared {
   team: string;
   hangul: string;
+  /** The favourite team's code, whose colours the hangul banner wears (spec/13). */
+  favouriteTeam: string;
   /** Overall as a LoL tier (spec/08): the tier, its rank and move. */
   overall: Standing;
   deadline: HomeDeadline;

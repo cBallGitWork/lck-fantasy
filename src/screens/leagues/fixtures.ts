@@ -5,6 +5,7 @@
 // these once it is wired (#38); the panel of Captains and buffs by tier is #485's read.
 
 import type { BuffEffect } from "../../../convex/squads/buffs";
+import { inLegend } from "../../../convex/leagues/tables";
 import type { TierName } from "../../../convex/leagues/tiers";
 import { countryOf, managerIdOf, MANAGERS, MINJI_WEEK3, TOP_MANAGER, WEEK3_SO_FAR, type MadeUpManager } from "../../fixtures/managers";
 import { MY_LEAGUES, MY_OVERALL, MY_SEASON_TOTAL, overallTierOf, type MyLeague } from "../../fixtures/myLeagues";
@@ -18,6 +19,7 @@ const WEEK = POINTS_WEEK.week;
 
 /** The season's tabs and Overall's groups, as the competition's data will hold them (spec/08). */
 export const COMPETITION: CompetitionTabs = {
+  season: SEASON,
   tabs: ["Season", "Split 1", "Split 2"],
   seasonTab: "Season",
   groupedTab: "Split 2",
@@ -226,11 +228,11 @@ const OVERALL: Extract<LeagueView, { kind: "overall" }> = {
   kind: "overall",
   id: "overall",
   name: "Overall",
-  season: SEASON,
   week: WEEK,
   deadlinePassed: true,
   openTab: COMPETITION.seasonTab,
-  openGroup: "Legend",
+  // Split 2 opens on your own group: the sample manager's rank, as Split 1's, puts him in Legend or Rise (spec/08).
+  openGroup: inLegend(MY_OVERALL.rank, MY_OVERALL.size) ? "Legend" : "Rise",
   tables: seasonAndThisSplit(OVERALL_STANDINGS),
   tierPicks: TIER_PICKS,
 };

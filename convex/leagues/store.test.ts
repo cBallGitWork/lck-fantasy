@@ -87,10 +87,32 @@ describe("private leagues", () => {
     await (await as(t, sam)).mutation(store.joinPrivateLeague, { entry: sam, code });
     expect(await kinds(t, sam)).toEqual(["overall", "country", "team", "Pub League"]);
     expect((await (await as(t, craig)).query(store.leaguesOf, { entry: craig })).find((l) => l._id === league)?.size).toBe(2);
-    expect(await refusal((await as(t, sam)).mutation(store.joinPrivateLeague, { entry: sam, code: "NOPE-2222" }))).toEqual({
-      rule: "noCode",
-      code: "NOPE-2222",
+    expect(await (await as(t, sam)).mutation(store.joinPrivateLeague, { entry: sam, code: "NOPE-2222" })).toEqual({
+      wrong: { rule: "noCode", code: "NOPE-2222" },
     });
+  });
+
+  test("two private leagues can share a name, each with its own code (spec/08-leagues.md:62)", async () => {
+    const { t, t1, gen } = await world();
+    const craig = await entryOf(t, "Faker Fan", "GB", t1);
+    const sam = await entryOf(t, "Sam's Squad", "KR", gen);
+    const [first, second] = [await make(t, craig), await make(t, sam)];
+    expect(first.code).not.toBe(second.code);
+    expect(await kinds(t, craig)).toEqual(["overall", "country", "team", "Pub League"]);
+    expect(await kinds(t, sam)).toEqual(["overall", "country", "team", "Pub League"]);
+  });
+
+  test("after the season's wrong codes in an hour, 10 in data/lck, Join pauses, a right code too (spec/08-leagues.md:86)", async () => {
+    const { t, t1, gen } = await world();
+    const craig = await entryOf(t, "Faker Fan", "GB", t1);
+    const sam = await entryOf(t, "Sam's Squad", "KR", gen);
+    const { code } = await make(t, craig);
+    // The wrong codes would meet the league-writes limit first (#617), so it is raised here.
+    await setWriteLimit(t, "leagues", { count: 30, perHours: 1 });
+    const join = async (tried: string) => (await as(t, sam)).mutation(store.joinPrivateLeague, { entry: sam, code: tried });
+    for (let i = 0; i < 10; i++) expect(await join(`NOPE-${i}`)).toMatchObject({ wrong: { rule: "noCode" } });
+    expect(await refusal(join(code))).toEqual({ rule: "joinPaused", retryAt: expect.any(Number) });
+    expect(await kinds(t, sam)).toEqual(["overall", "country", "team"]);
   });
 
   test("up to the cap of private leagues, and a size cap when the data sets one (spec/08-leagues.md:61)", async () => {
@@ -145,7 +167,7 @@ describe("private leagues", () => {
     for (const entry of [sam, jo]) await (await as(t, entry)).mutation(store.joinPrivateLeague, { entry, code });
 
     await (await as(t, craig)).mutation(store.removeFromPrivateLeague, { entry: craig, league, member: jo });
-    expect(await refusal((await as(t, jo)).mutation(store.joinPrivateLeague, { entry: jo, code }))).toEqual({ rule: "removed" });
+    expect(await (await as(t, jo)).mutation(store.joinPrivateLeague, { entry: jo, code })).toEqual({ wrong: { rule: "removed" } });
     expect(await kinds(t, jo)).toEqual(["overall", "country", "team"]);
 
     await (await as(t, sam)).mutation(store.leavePrivateLeague, { entry: sam, league });

@@ -1,6 +1,9 @@
 // What the league forms do to the manager's leagues, kept apart from how they are drawn.
 import type { LeagueSummary, LeagueView, NewTable, PrivateEntry, PrivateLeague, ScoringWeek } from "./types";
-import { atCap, WORDS } from "./words";
+import type { LeagueRefusal } from "../../../convex/leagues/store";
+import type { WrongCode } from "../../../convex/leagues/wrongCodes";
+import { momentIn } from "../../parts";
+import { atCap, joinPausedTill, otherRegionCode, WORDS } from "./words";
 
 /** Which sheet is open over the page, and the league it is about. */
 export type OpenForm =
@@ -82,6 +85,19 @@ export function removeManager({ list, views }: MyLeagues, id: string, managerId:
   };
 }
 
+/** What a league's address opens: one of yours; one you're not in, read as anyone may; one its maker
+ *  deleted, which sends you to your leagues; or none. */
+type Opened = { kind: "mine" | "visiting"; view: LeagueView } | { kind: "deleted" | "none" };
+
+/** A league's address, member or not, opens its table; a deleted league says so, even as you view it (spec/08; Craig, 8 Dec 2026). */
+export function openedAt(mine: MyLeagues, others: Readonly<Record<string, LeagueView>>, deleted: ReadonlySet<string>, id: string): Opened {
+  const view = mine.views[id];
+  if (view) return { kind: "mine", view };
+  if (deleted.has(id)) return { kind: "deleted" };
+  const theirs = others[id];
+  return theirs ? { kind: "visiting", view: theirs } : { kind: "none" };
+}
+
 /** The code a typed code or link names: a link's last part, any case, past any `?query`, `#part` or trailing `/` a paste brings. */
 export const codeOf = (codeOrLink: string) =>
   (
@@ -96,17 +112,36 @@ export const codeOf = (codeOrLink: string) =>
 /** The code the Join box opens with: a league link's, a picture's, else none, so Join joins nothing the manager didn't type (spec/08). */
 export const joinBoxCode = (linkedCode?: string, pictureCode?: string) => pictureCode ?? (linkedCode ? codeOf(linkedCode) : "");
 
+/** Why Join joined nothing, as the server says it (convex/leagues/page.ts): a code that joined nothing, or Join paused. */
+export type JoinRefused = Exclude<WrongCode, { rule: "removed" }> | Extract<LeagueRefusal, { rule: "joinPaused" }>;
+
+/** The line under the Join box: no league, another region's, or paused till a time in `zone`, the manager's (spec/08). */
+export function joinLine(refused: JoinRefused, zone: string): string {
+  if (refused.rule === "otherRegion") return otherRegionCode(refused.competition);
+  if (refused.rule === "joinPaused") return joinPausedTill(momentIn(refused.retryAt, zone));
+  return WORDS.noSuchCode;
+}
+
 /** What Join does with a code (spec/08, Private leagues). */
-type JoinOutcome = { kind: "none" } | { kind: "open"; id: string } | { kind: "join"; entry: PrivateEntry };
+type JoinOutcome = { kind: "refused"; refused: JoinRefused } | { kind: "open"; id: string } | { kind: "join"; entry: PrivateEntry };
 
 /**
  * A code for a league the manager is in opens its table; a code for one they were removed from finds nothing, the same as a code
- * no league has, so the ban isn't announced; otherwise the league to join (Craig, 17 and 28 Nov 2026).
+ * no league has, so the ban isn't announced; a code for another region's league names that region; otherwise the league to join
+ * (Craig, 17 and 28 Nov, 9 Dec 2026). `elsewhere` holds other regions' codes, each with its competition.
  */
-export function joinOutcome(mine: MyLeagues, joinable: readonly PrivateEntry[], removedFrom: ReadonlySet<string>, codeOrLink: string): JoinOutcome {
+export function joinOutcome(
+  mine: MyLeagues,
+  joinable: readonly PrivateEntry[],
+  removedFrom: ReadonlySet<string>,
+  elsewhere: ReadonlyMap<string, string>,
+  codeOrLink: string,
+): JoinOutcome {
   const code = codeOf(codeOrLink);
   const already = Object.values(mine.views).find((view) => view.kind === "private" && view.code === code);
   if (already) return { kind: "open", id: already.id };
+  const competition = elsewhere.get(code);
+  if (competition) return { kind: "refused", refused: { rule: "otherRegion", competition } };
   const entry = joinable.find(({ view }) => view.code === code);
-  return entry && !removedFrom.has(code) ? { kind: "join", entry } : { kind: "none" };
+  return entry && !removedFrom.has(code) ? { kind: "join", entry } : { kind: "refused", refused: { rule: "noCode", code } };
 }

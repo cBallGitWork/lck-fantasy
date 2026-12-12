@@ -23,18 +23,30 @@ function week(managerId: string, changes: Partial<ManagerWeek> = {}): ManagerWee
 /** Jun follows Minji and Sora; nobody follows Jun. */
 const follows = following(NO_FOLLOWS, "jun", "minji", "sora");
 
+/** A week with a move, so it has a deadline row. */
+const moved = (managerId: string) => week(managerId, { transfers: [{ out: chovy, in: faker }] });
+
 describe("feed (spec/14, The feed)", () => {
   test("only accepted follows show, one-way", () => {
     const gameweek = { deadline: DEADLINE, series: [] };
-    const weeks = [week("minji"), week("jun"), week("stranger")];
+    const weeks = [moved("minji"), moved("jun"), moved("stranger")];
     expect(feed("jun", follows, gameweek, weeks, SETTINGS).map((item) => item.managerId)).toEqual(["minji"]);
     expect(feed("minji", follows, gameweek, weeks, SETTINGS)).toEqual([]);
   });
 
   test("a block hides the blocked manager's week", () => {
     const blocked = block(follows, "minji", "jun");
-    const items = feed("jun", blocked, { deadline: DEADLINE, series: [] }, [week("minji"), week("sora")], SETTINGS);
+    const items = feed("jun", blocked, { deadline: DEADLINE, series: [] }, [moved("minji"), moved("sora")], SETTINGS);
     expect(items.map((item) => item.managerId)).toEqual(["sora"]);
+  });
+
+  // spec/14-following.md:38: "A deadline with no transfers and no buff has no row".
+  test("a deadline with no transfers and no buff has no row; a buff alone has one (AC-094)", () => {
+    const gameweek = { deadline: DEADLINE, series: [] };
+    expect(feed("jun", follows, gameweek, [week("minji")], SETTINGS)).toEqual([]);
+    expect(feed("jun", follows, gameweek, [week("minji", { buff: "benchBoost" })], SETTINGS)).toEqual([
+      { kind: "moves", managerId: "minji", at: DEADLINE, buff: "benchBoost", swaps: [] },
+    ]);
   });
 
   test("each followed manager's points at the end of each series, newest first", () => {

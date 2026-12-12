@@ -6,7 +6,7 @@ import { CalendarMark } from "./Marks";
 import { Pager } from "./Pager";
 import { Standings, type Removing } from "./Standings";
 import type { CompetitionTabs, LeagueView, StandingRow, Standings as StandingsData, TableTab } from "./types";
-import { nameCount, scoringFrom, weekStartsOn, WORDS } from "./words";
+import { nameCount, seasonFrom, weekStartsOn, WORDS } from "./words";
 
 /** A table on its way, or one that didn't come (plate.md, States). */
 export type TableStatus = "loading" | "error";
@@ -161,8 +161,9 @@ export function LeagueTable({
     // A name is the manager's own text: isolated, so a right-to-left mark in it never turns the line after it (LG-807).
     <bdi>{league.name}</bdi>
   );
+  // A visitor reads the table and nothing more: joining needs the code, which only members are shown (spec/08).
   const keys =
-    league.kind === "private" ? (
+    league.kind === "private" && league.role !== "visitor" ? (
       <>
         <span className="leagues__code num">{league.code}</span>
         <CopyKey onCopy={actions.onCopyLink}>{WORDS.copyLink}</CopyKey>
@@ -178,7 +179,7 @@ export function LeagueTable({
   return (
     <LeaguePanel
       title={title}
-      sub={league.kind === "private" && !renaming ? scoringFrom(league.scoringFrom) : undefined}
+      sub={league.kind === "private" && !renaming ? seasonFrom(table.competition.season, league.scoringFrom) : undefined}
       label={league.name}
       tabs={<Tabs id={tabsId} tabs={table.competition.tabs} chosen={table.tab} onChoose={table.onTab} label={WORDS.table} />}
       keys={keys}
@@ -198,7 +199,7 @@ export const adminItems = (actions: LeagueActions, setMode: (mode: MakerMode) =>
 ];
 
 /** Rename, in place on the band: the name as a box with its count, then Save and Back. Enter saves, Esc goes back. A blank name is refused, as Create refuses it; an unchanged one keeps the old. */
-function RenameField({ name, maxLength, onDone }: { name: string; maxLength: number; onDone: (name: string | null) => void }) {
+export function RenameField({ name, maxLength, onDone }: { name: string; maxLength: number; onDone: (name: string | null) => void }) {
   const [value, setValue] = useState(name);
   const refused = nameReason(value);
   const save = () => {
@@ -222,7 +223,7 @@ function RenameField({ name, maxLength, onDone }: { name: string; maxLength: num
         />
         <small className="num">{nameCount(value.length, maxLength)}</small>
       </span>
-      <MainAction disabledReason={refused} onClick={save}>
+      <MainAction saves disabledReason={refused} onClick={save}>
         {WORDS.save}
       </MainAction>
       <OutlinedKey onClick={() => onDone(null)}>{BACK}</OutlinedKey>

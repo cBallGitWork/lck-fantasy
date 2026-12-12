@@ -23,13 +23,24 @@ export const zoneDate = (instant: number, zone: string) => {
   return wall - (((wall % MS_PER_DAY) + MS_PER_DAY) % MS_PER_DAY);
 };
 
+/** `instant`'s year in `zone`: 00:30 KST on 1 January is the new year, though UTC is still on the old
+ *  (spec/10, Craig, 9 Dec 2026). */
+export const zoneYear = (instant: number, zone: string) => new Date(zoneDate(instant, zone)).getUTCFullYear();
+
 /** How far `zone`'s wall clock runs ahead of UTC at `instant`, in ms. */
 const offset = (instant: number, zone: string) => wallClock(instant, zone) - Math.floor(instant / MS_PER_SECOND) * MS_PER_SECOND;
 
-/** The first moment of the day after `instant`'s, in `zone`: where a match day ends. */
-export function nextMidnight(instant: number, zone: string): number {
-  const midnightAsUtc = zoneDate(instant, zone) + MS_PER_DAY;
+/** The instant whose wall clock in `zone`, read as if it were UTC, is `wall`. */
+function instantAt(wall: number, zone: string): number {
   // The zone's offset from UTC, read at the guess and once more in case the guess crossed a change.
-  const guess = midnightAsUtc - offset(midnightAsUtc, zone);
-  return midnightAsUtc - offset(guess, zone);
+  const guess = wall - offset(wall, zone);
+  return wall - offset(guess, zone);
 }
+
+/** The first moment of the day after `instant`'s, in `zone`: where a match day ends. */
+export const nextMidnight = (instant: number, zone: string) => instantAt(zoneDate(instant, zone) + MS_PER_DAY, zone);
+
+/** `days` calendar days before `instant`, at the same wall clock in `zone`, even across a clock change. */
+export const daysBefore = (instant: number, days: number, zone: string) =>
+  // The wall clock is to the second: the milliseconds are added back.
+  instantAt(wallClock(instant, zone) + (instant % MS_PER_SECOND) - days * MS_PER_DAY, zone);

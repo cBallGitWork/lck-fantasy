@@ -35,7 +35,7 @@ function replayed(game: OeGame): LiveReading[] {
  *  (Craig, 19 Nov 2026). */
 const settled = (game: OeGame, participantId: number) => {
   const player = game.players.find((p) => p.participantId === participantId)!;
-  return playerGameStats(player, new Map([[participantId, { soloKills: 0, steals: 0 }]]));
+  return playerGameStats(game, player, new Map([[participantId, { soloKills: 0, steals: 0 }]]));
 };
 
 describe("a sim day replayed through the live path", () => {
@@ -54,14 +54,15 @@ describe("a sim day replayed through the live path", () => {
     const rows = simRows(SIM_PLAN, OE_2026_ROWS).filter((row) => row.date!.startsWith("2026-04-01"));
     await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: SIM_PLAN.league });
     const games = oeGames(rows, SIM_PLAN.league);
-    await t.mutation(internal.admin.clock.startSimClock, { at: Math.min(...games.map((g) => g.startedAt)) - 1 });
-    await asAdmin(t).mutation(api.admin.sim.nextDay, { competition: SIM_PLAN.league });
+    const at = Math.min(...games.map((g) => g.startedAt)) - 1;
+    await t.mutation(internal.admin.clock.startSimClock, { at });
+    await asAdmin(t).mutation(api.admin.sim.nextDay, { competition: SIM_PLAN.league, at });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
 
     for (const game of games) {
       const live = (await t.query(api.stats.live.liveGame, { esportsGameId: game.gameId }))!;
       expect(live.state, game.gameId).toBe("finished");
-      for (const p of game.players) expect(live.players.find((lp) => lp.esportsPlayerId === p.playerId)!.stats).toEqual(settled(game, p.participantId));
+      for (const p of game.players) expect(live.players.find((lp) => lp.esportsPlayerId === p.playerId)!.stats).toEqual({ ...settled(game, p.participantId), won: false });
       for (const team of game.teams) expect(live.teams.find((lt) => lt.teamId === team.teamId)!.stats).toEqual({ ...teamGameStats(game, team.teamId), won: false });
     }
     expect(await t.run((ctx) => ctx.db.query("alerts").collect())).toEqual([]);
@@ -81,8 +82,9 @@ describe("a sim day replayed through the live path", () => {
       .map((row) => ({ ...row, league: otherLeague, gameid: elsewhere(row.gameid!), teamid: elsewhere(row.teamid!), playerid: row.playerid ? elsewhere(row.playerid) : "" }));
     await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: SIM_PLAN.league });
     await t.mutation(internal.feeds.load.loadOracleElixir, { rows: lecRows, league: otherLeague });
-    await t.mutation(internal.admin.clock.startSimClock, { at: first!.startedAt - 1 });
-    await asAdmin(t).mutation(api.admin.sim.nextDay, { competition: SIM_PLAN.league });
+    const at = first!.startedAt - 1;
+    await t.mutation(internal.admin.clock.startSimClock, { at });
+    await asAdmin(t).mutation(api.admin.sim.nextDay, { competition: SIM_PLAN.league, at });
     const watched = await t.run(async (ctx) => (await ctx.db.query("liveFrames").collect()).map((row) => row.esportsGameId));
     expect(watched.sort()).toEqual(oeGames(rows, SIM_PLAN.league).map((game) => game.gameId).sort());
   });
@@ -93,8 +95,8 @@ describe("replayWindow", () => {
     for (const game of OE_2026_GAMES) {
       const final = replayed(game).at(-1)!;
       expect(final.finished, game.gameId).toBe(true);
-      for (const p of game.players) expect(livePlayerStats(final, p.participantId), `${game.gameId} ${p.playerName}`).toEqual(settled(game, p.participantId));
-      // The feed names no winner: the coach's win waits for the final stats (spec/11, Live).
+      // The feed names no winner: a player's and the coach's win wait for the final stats (spec/11, Live).
+      for (const p of game.players) expect(livePlayerStats(final, p.participantId), `${game.gameId} ${p.playerName}`).toEqual({ ...settled(game, p.participantId), won: false });
       for (const t of game.teams) expect(liveTeamStats(final, t.teamId), `${game.gameId} ${t.teamName}`).toEqual({ ...teamGameStats(game, t.teamId), won: false });
     }
   });

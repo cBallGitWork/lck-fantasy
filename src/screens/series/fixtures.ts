@@ -29,7 +29,7 @@ const T1_DK_FINAL = withLine({
     players: [
       player("top", "Doran", [g("K'Sante", [2, 1, 7], 3, [gold]), g("Rumble", [3, 0, 6], 4, [gold, deathless])], 7),
       player("jng", "Oner", [g("Viego", [3, 2, 9], 3, [gold]), g("Xin Zhao", [2, 2, 8], 3, [gold, steal])], 6),
-      squadLine("mid", "Faker", LIVE_SERIES_ID, true, [0, 1]),
+      squadLine("mid", "Faker", LIVE_SERIES_ID, true),
       player("bot", "Peyz", [g("Kalista", [6, 1, 5], 4, [gold]), g("Varus", [5, 0, 7], 4, [gold, deathless])], 8),
       player("sup", "Keria", [g("Rell", [0, 3, 12], 2), g("Nautilus", [1, 2, 13], 3, [gold])], 5),
     ],
@@ -61,8 +61,8 @@ const GEN_HLE_FINAL = withLine({
     ...side("GEN", recordOf("GEN")),
     players: [
       player("top", "Kiin", [g("Rumble", [3, 1, 5], 3, [gold]), g("Jax", [0, 4, 2], -1, [], false), g("K'Sante", [2, 2, 7], 2)], 5),
-      squadLine("jng", "Canyon", "w3-sat-1", true, [2]),
-      player("mid", "Chovy", [g("Azir", [4, 0, 6], 4, [gold, firstBlood, deathless], true, true), g("Orianna", [1, 4, 3], -1, [], false), g("Sylas", [7, 1, 5], 4, [gold])], 8),
+      squadLine("jng", "Canyon", "w3-sat-1", true),
+      player("mid", "Chovy", [g("Azir", [4, 0, 6], 4, [gold, firstBlood, deathless]), g("Orianna", [1, 4, 3], -1, [], false), g("Sylas", [7, 1, 5], 4, [gold])], 8),
       squadLine("bot", "Ruler", "w3-sat-1", true),
       player("sup", "Duro", [g("Rell", [1, 2, 12], 2), g("Braum", [0, 5, 5], 0, [], false), g("Rakan", [1, 2, 15], 3)], 5),
     ],
@@ -71,7 +71,7 @@ const GEN_HLE_FINAL = withLine({
   away: {
     ...side("HLE", recordOf("HLE")),
     players: [
-      squadLine("top", "Zeus", "w3-sat-1", true, [1]),
+      squadLine("top", "Zeus", "w3-sat-1", true),
       player("jng", "Kanavi", [g("Xin Zhao", [1, 4, 3], -1), g("Viego", [4, 2, 8], 3, [gold]), g("Maokai", [1, 6, 3], -2, [firstBlood], false)], 2),
       player("mid", "Zeka", [g("Taliyah", [2, 3, 2], -1), g("Ahri", [5, 1, 7], 3, [gold]), null], 2),
       player("mid", "Kael", [null, null, g("Azir", [2, 4, 3], -1)], -1, true, "김태율"),
@@ -92,7 +92,7 @@ const T1_DK_LIVE = withLine({
     players: [
       player("top", "Doran", [g("K'Sante", [2, 1, 7], 3, [gold]), g("Rumble", [1, 0, 1], 0)], 3),
       player("jng", "Oner", [g("Viego", [3, 2, 9], 3, [gold]), g("Xin Zhao", [1, 0, 2], 0)], 3),
-      squadLine("mid", "Faker", LIVE_SERIES_ID, false, [0]),
+      squadLine("mid", "Faker", LIVE_SERIES_ID, false),
       player("bot", "Peyz", [g("Kalista", [6, 1, 5], 4, [gold]), g("Varus", [1, 0, 3], 0)], 4),
       player("sup", "Keria", [g("Rell", [0, 3, 12], 2), g("Nautilus", [0, 1, 4], 0)], 2),
     ],

@@ -25,8 +25,8 @@ export type StandingsLeague =
 export interface StandingsRow {
   entry: Id<"entries">;
   rank: number;
-  /** Places gained (+) or lost (−) since the gameweek before; null on the tab's first week counted
-   *  or for a manager whose first gameweek is the one counted last. */
+  /** Places gained (+) or lost (−) since the table a gameweek earlier; null on the tab's first week
+   *  counted, or for a manager who held no rank on that table (their first gameweek is the one counted last). */
   move: number | null;
   teamName: string;
   /** Unset until the account brings one (convex/schema.ts, `managers.name`). */
@@ -140,7 +140,9 @@ export const leagueStandings = query({
     const byId = new Map(ranked.map((entry) => [entry._id as string, entry]));
     const members = await Promise.all(ranked.map((entry) => memberOf(ctx, entry, from, upTo)));
     const table = leagueTable(members, range, from, upTo);
-    const earlier = members.filter((member) => byId.get(member.entryId)!.firstGameweek < upTo);
+    // The table a gameweek earlier holds those ranked on it: a manager whose first gameweek is `upTo`
+    // wasn't, so has no movement; one whose first gameweek is before it was.
+    const earlier = members.filter((member) => isRanked(byId.get(member.entryId)!.firstGameweek, upTo - 1));
     const before: TableRow[] = upTo > from ? leagueTable(earlier, range, from, upTo - 1) : [];
     const moves = rankMovement(before, table);
     const rows = await Promise.all(

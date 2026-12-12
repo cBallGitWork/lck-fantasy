@@ -85,6 +85,22 @@ describe("a league's table from stored gameweeks (spec/08, Tables; The Leagues p
     ]);
   });
 
+  test("a late joiner ranked on the table a gameweek earlier has movement on the next", async () => {
+    const { t, t1, craig, sam, asCraig, league, code } = await pub();
+    const jo = await newEntry(t, "Jo's Team", "GB", t1);
+    await t.run((ctx) => ctx.db.patch(jo, { firstGameweek: 2 }));
+    await (await as(t, jo)).mutation(store.enterAutoLeagues, { entry: jo });
+    await (await as(t, jo)).mutation(page.joinLeague, { ...LCK, code });
+    await storeWeek(t, jo, 2, 80);
+    for (const [entry, points] of [[craig, 40], [sam, 5], [jo, 0]] as const) await storeWeek(t, entry, 3, points);
+    const rows = (await asCraig.query(standings, { ...LCK, league }))!.rows;
+    expect(rows.map((row) => [row.teamName, row.rank, row.total, row.move])).toEqual([
+      ["Faker Fan", 1, 100, 2],
+      ["Jo's Team", 2, 80, -1],
+      ["Sam's Squad", 3, 75, -1],
+    ]);
+  });
+
   test("a split's tab counts only its weeks, and a private league counts from its first gameweek", async () => {
     const { t, lck, craig, sam, asCraig, league } = await pub();
     const later = await asCraig.mutation(page.createLeague, { ...LCK, name: "From Two", startGameweek: 2 });

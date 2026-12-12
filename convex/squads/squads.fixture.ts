@@ -3,7 +3,7 @@
 // keep it out of the deployment.
 import { allPicks, pickKey, type Pick, type PlayerRole, type Squad, type SquadSettings, type StarterSlot } from "./squad";
 import type { ConfirmedTransfer, TransferSettings } from "./transfers";
-import type { PriceSettings } from "./prices";
+import type { PriceLine, PriceSettings } from "./prices";
 import season2027 from "../../data/lck/season-2027.json";
 
 export const TRANSFER_SETTINGS: TransferSettings = season2027.settings.transfers;
@@ -83,3 +83,13 @@ export function playedExcept(squad: Squad, ...sitOut: Pick[]): Set<string> {
 
 /** spec/02's approved formula and moves (The formula; Price moves), in won. */
 export const PRICE_SETTINGS: PriceSettings = season2027.settings.prices;
+
+/** A line where a player scoring 10 a series on the best team is the top, and a coach scoring 10 the coaches' top. */
+export const PRICE_LINE: PriceLine = { ownLow: 0, ownHigh: 10, teamLow: 0, teamHigh: 1, coachLow: 0, coachHigh: 10, topBlend: 1 };
+
+/** A split's price line on PRICE_LINE, every team in season-2027.json at full strength. */
+export const fullStrengthLine = (split: number) => ({
+  split,
+  line: PRICE_LINE,
+  teamShares: [...new Set(season2027.prices[0]!.picks.map((p) => p.team))].map((team) => ({ team, share: 1 })),
+});

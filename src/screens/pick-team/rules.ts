@@ -58,8 +58,8 @@ export type PickAction =
   | { type: "save" };
 
 /** The slot a player stands in. */
-export function slotOf(team: PickTeam, id: string): SquadSlot | undefined {
-  return (Object.keys(team.slots) as SquadSlot[]).find((slot) => team.slots[slot] === id);
+export function slotOf(pick: PickTeam, id: string): SquadSlot | undefined {
+  return (Object.keys(pick.slots) as SquadSlot[]).find((slot) => pick.slots[slot] === id);
 }
 
 /** Whether a player can stand in a slot: a role slot takes its own role, the Flex and the bench any role, the coach's slot only the coach (spec/01). */
@@ -74,37 +74,37 @@ function fits(slot: SquadSlot, role: PersonRole): boolean {
  * anyone whose slot his role fits; the two bench players with each other, as FPL sets its bench
  * order (Craig, 16 Nov 2026); the coach with nobody.
  */
-export function swapIds(team: PickTeam, id: string, roleOf: (id: string) => PersonRole): Set<string> {
-  const from = slotOf(team, id);
+export function swapIds(pick: PickTeam, id: string, roleOf: (id: string) => PersonRole): Set<string> {
+  const from = slotOf(pick, id);
   if (!from) return new Set();
-  const partners = (Object.keys(team.slots) as SquadSlot[]).filter((to) => {
+  const partners = (Object.keys(pick.slots) as SquadSlot[]).filter((to) => {
     if (to === from) return false;
-    return fits(to, roleOf(id)) && fits(from, roleOf(team.slots[to]));
+    return fits(to, roleOf(id)) && fits(from, roleOf(pick.slots[to]));
   });
-  return new Set(partners.map((to) => team.slots[to]));
+  return new Set(partners.map((to) => pick.slots[to]));
 }
 
 /** Who can be Captain: a starter who isn't the coach (spec/01, spec/04). */
-const isMarkable = (team: PickTeam, id: string) => {
-  const slot = slotOf(team, id);
+const isMarkable = (pick: PickTeam, id: string) => {
+  const slot = slotOf(pick, id);
   return slot !== undefined && !isBench(slot) && slot !== "coach";
 };
 
 /** The starters who can take the second C, in the broadcast's order: those who can be Captain, bar the Captain. */
-const secondCandidates = (team: PickTeam) => LINEUP_ORDER.map((slot) => team.slots[slot]).filter((id) => isMarkable(team, id) && id !== team.captain);
+const secondCandidates = (pick: PickTeam) => LINEUP_ORDER.map((slot) => pick.slots[slot]).filter((id) => isMarkable(pick, id) && id !== pick.captain);
 
 /**
  * Where Double Captain puts the second C when it is played: the priciest starter who isn't Captain
  * (spec/04). Two at the same price: the first in the broadcast's order, top to Flex.
  */
-export function landingOf(team: PickTeam, priceOf: (id: string) => number): string | undefined {
-  return secondCandidates(team).reduce<string | undefined>((best, id) => (best === undefined || priceOf(id) > priceOf(best) ? id : best), undefined);
+export function landingOf(pick: PickTeam, priceOf: (id: string) => number): string | undefined {
+  return secondCandidates(pick).reduce<string | undefined>((best, id) => (best === undefined || priceOf(id) > priceOf(best) ? id : best), undefined);
 }
 
-type MarkAt = { team: PickTeam; id?: string };
+type MarkAt = { pick: PickTeam; id?: string };
 
 /** A C counts as moved when both its player and his slot change, so a swap that hands it on, or one that moves him, is no change of its own. */
-const markMoved = (from: MarkAt, to: MarkAt) => from.id !== undefined && to.id !== undefined && from.id !== to.id && slotOf(from.team, from.id) !== slotOf(to.team, to.id);
+const markMoved = (from: MarkAt, to: MarkAt) => from.id !== undefined && to.id !== undefined && from.id !== to.id && slotOf(from.pick, from.id) !== slotOf(to.pick, to.id);
 
 /**
  * How many things the draft changes from the saved team: each swap (the fewest that turn the saved
@@ -125,8 +125,8 @@ export function changeCount(saved: PickTeam, draft: PickTeam, landed?: string): 
     }
     swaps += Math.max(length - 1, 0);
   }
-  const moved = Number(markMoved({ team: saved, id: saved.captain }, { team: draft, id: draft.captain }));
-  const secondMoved = Number(markMoved({ team: saved, id: saved.secondCaptain ?? landed }, { team: draft, id: draft.secondCaptain }));
+  const moved = Number(markMoved({ pick: saved, id: saved.captain }, { pick: draft, id: draft.captain }));
+  const secondMoved = Number(markMoved({ pick: saved, id: saved.secondCaptain ?? landed }, { pick: draft, id: draft.secondCaptain }));
   return swaps + moved + secondMoved + Number(saved.buff !== draft.buff);
 }
 

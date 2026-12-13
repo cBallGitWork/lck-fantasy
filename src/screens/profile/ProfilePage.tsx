@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { Columns, Flag, HangulBanner, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark } from "../../parts";
+import { SignedOutWindow } from "../pick-team-signed-out/SignedOutWindow";
 import type { FollowState, ProfileData, ProfileManager } from "./fixtures";
 import "./profile.css";
 import { ProfileHistory } from "./ProfileHistory";
@@ -19,6 +20,7 @@ export function ProfilePage({
   initialTab = "Points",
   initialWeek = data.currentWeek,
   onFollow,
+  signedOut = false,
 }: {
   data: ProfileData;
   /** Your team's name, for the account menu; null for a visitor. */
@@ -27,6 +29,8 @@ export function ProfilePage({
   initialWeek?: number;
   /** Tells the backend the follow key was pressed, with the state it moves to. */
   onFollow?: (next: FollowState) => void;
+  /** Known signed out: Follow opens the signed-out window, and Log in comes back here (spec/12, Home). */
+  signedOut?: boolean;
 }) {
   const [tab, setTab] = useState<ProfileTab>(initialTab);
   const [weekNo, setWeekNo] = useState(initialWeek);
@@ -36,7 +40,9 @@ export function ProfilePage({
   if (!week) throw new Error(`No Week ${weekNo} on ${data.manager.name}'s profile`);
   const hasWeek = (n: number) => data.weeks.some((w) => w.week === n);
 
+  const [askingIn, setAskingIn] = useState(false);
   const pressFollow = () => {
+    if (signedOut) return setAskingIn(true);
     const next = nextFollow(follow);
     setFollow(next);
     onFollow?.(next);
@@ -61,6 +67,7 @@ export function ProfilePage({
         </aside>
       </Columns>
       <SponsorNote />
+      {askingIn && <SignedOutWindow onClose={() => setAskingIn(false)} />}
     </PageFrame>
   );
 }

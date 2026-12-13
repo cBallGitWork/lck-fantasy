@@ -16,6 +16,8 @@ import { savedOrRefused, type SaveOutcome } from "./save";
 import { teamOption } from "./SignUp";
 import { SAVE_NOT_LIVE, WORDS } from "./words";
 
+export { SignedOutPage } from "./SignedOutWindow";
+
 /** Runs `run` on the browser's storage; where it is blocked (a private window), says so and goes on. */
 function withStorage<T>(run: (storage: Storage) => T, otherwise: T): T {
   const storage = browserStorage();

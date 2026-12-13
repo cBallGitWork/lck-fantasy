@@ -10,10 +10,11 @@ import {
   type ParsedLocation,
   type RouterHistory,
 } from "@tanstack/react-router";
+import { Suspense } from "react";
 import { DEV_STATES_PATH } from "./devStates";
 import { DevStatesPage } from "./DevStatesPage";
-import { AppFrame } from "../parts";
-import { BARE_COMPARE, canonicalPath, pageTitle, PATHS, type ScreenKey } from "../paths";
+import { AppFrame, useSignIn } from "../parts";
+import { BARE_COMPARE, canonicalPath, membersOnly, pageTitle, PATHS, type ScreenKey } from "../paths";
 import { NOT_FOUND_TITLE, NotFoundScreen } from "../screens/not-found";
 import { ThemeStyle } from "../theme";
 
@@ -41,6 +42,8 @@ const SeriesScreen = lazyRouteComponent(() => import("../screens/series"), "Seri
 const SettingsScreen = lazyRouteComponent(() => import("../screens/settings"), "SettingsScreen");
 const StatsScreen = lazyRouteComponent(() => import("../screens/stats"), "StatsScreen");
 const TransfersScreen = lazyRouteComponent(() => import("../screens/transfers"), "TransfersScreen");
+/** A manager's own page opened signed out (spec/12, Home), with the front door's script. */
+export const SignedOutPage = lazyRouteComponent(() => import("../screens/pick-team-signed-out"), "SignedOutPage");
 
 /** Compare's rule, fetched with Compare's script. */
 const toStatsWithNoPlayer = async (playerId: string | undefined) => (await import("../screens/compare")).toStatsWithNoPlayer(playerId);
@@ -55,10 +58,18 @@ function Root() {
   // The deepest route took less than the address (`/pick-team` of `/pick-team/extra`, the root of `/nope`): NotFoundScreen shows.
   const matched = useRouterState({ select: (s) => s.matches.at(-1)?.pathname });
   const notFound = segments(matched ?? "") < segments(path);
+  // A manager's own page opened signed out shows the window instead; Log in comes back to this address.
+  const { signedOut } = useSignIn();
   return (
     <AppFrame title={notFound ? NOT_FOUND_TITLE : pageTitle(routeId)} path={path}>
       <ThemeStyle />
-      <Outlet />
+      {signedOut && !notFound && membersOnly(routeId) ? (
+        <Suspense fallback={null}>
+          <SignedOutPage />
+        </Suspense>
+      ) : (
+        <Outlet />
+      )}
     </AppFrame>
   );
 }

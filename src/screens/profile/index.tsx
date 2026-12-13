@@ -1,7 +1,7 @@
 import { useParams, useSearch } from "@tanstack/react-router";
 import { MADE_UP_MANAGER_IDS } from "../../fixtures/managers";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { ArrowLink, Empty, PageFrame, useDevState } from "../../parts";
+import { ArrowLink, Empty, PageFrame, useDevState, useSignIn } from "../../parts";
 import { PATHS, PROFILE_WEEK_SEARCH } from "../../paths";
 import { PROFILE, PROFILES } from "./fixtures";
 import { ProfilePage } from "./ProfilePage";
@@ -17,6 +17,7 @@ export function ProfileScreen() {
   const { managerId = "" } = useParams({ strict: false });
   const initialTab = useDevState<ProfileTab>({ history: "History", transfers: "Transfers" });
   const search: Record<string, unknown> = useSearch({ strict: false });
+  const { signedOut } = useSignIn();
   if (!MADE_UP_MANAGER_IDS.has(managerId))
     return (
       <PageFrame screen="profile" account={SIGNED_IN}>
@@ -29,5 +30,5 @@ export function ProfileScreen() {
   // `?week=2` opens that week's team, as Highest links it; a week the profile hasn't, its current.
   const week = Number(search[PROFILE_WEEK_SEARCH]);
   const initialWeek = data.weeks.some((w) => w.week === week) ? week : data.currentWeek;
-  return <ProfilePage key={data.manager.id} data={data} account={SIGNED_IN} initialTab={initialTab} initialWeek={initialWeek} />;
+  return <ProfilePage key={data.manager.id} data={data} account={signedOut ? null : SIGNED_IN} initialTab={initialTab} initialWeek={initialWeek} signedOut={signedOut} />;
 }

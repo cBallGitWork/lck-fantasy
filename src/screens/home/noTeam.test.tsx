@@ -19,7 +19,7 @@ vi.mock("convex/react", async (actual) => ({
 const signedIn = vi.hoisted(() => ({ value: true }));
 vi.mock("../../parts", async (actual) => ({
   ...(await actual<typeof import("../../parts")>()),
-  useSignIn: () => ({ open: [], signedIn: signedIn.value, signIn: async () => {}, signOut: async () => {} }),
+  useSignIn: () => ({ open: [], signedIn: signedIn.value, signedOut: !signedIn.value, signIn: async () => {}, signOut: async () => {} }),
 }));
 
 beforeEach(() => {

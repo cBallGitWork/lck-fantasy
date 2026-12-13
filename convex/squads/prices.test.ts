@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { WON_PER_M } from "../../shared/money";
-import { PRICE_SETTINGS } from "./squads.fixture";
-import { firstPrices, formPrice, nextPrices, type FirstPriceInput, type PriceLine, type PriceWeek } from "./prices";
+import { PRICE_LINE as LINE, PRICE_SETTINGS } from "./squads.fixture";
+import { firstPrices, formPrice, nextPrices, type FirstPriceInput, type PriceWeek } from "./prices";
 import { PLAYER_ROLES, type Role } from "./squad";
 
 const m = (x: number) => Math.round(x * WON_PER_M);
@@ -78,8 +78,6 @@ describe("first prices (spec/02, The formula)", () => {
   });
 });
 
-/** A line where a player scoring 10 a series on the best team is the top, and a coach scoring 10 the coaches' top. */
-const LINE: PriceLine = { ownLow: 0, ownHigh: 10, teamLow: 0, teamHigh: 1, coachLow: 0, coachHigh: 10, topBlend: 1 };
 const MANAGERS = 1000;
 
 /** A pick at ₩15m in form for ₩22.5m, played this week, quiet in the market and widely owned. */

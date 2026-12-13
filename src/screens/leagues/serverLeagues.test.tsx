@@ -1,0 +1,107 @@
+// @vitest-environment node
+// The Leagues page on a deployment: its list and tables read from the server (spec/08, The Leagues page).
+import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import type { Standings, StandingsRow } from "../../../convex/leagues/standings";
+import { expectInOrder, htmlAt, plain } from "../../testing/render";
+import { chaseText, WORDS } from "./words";
+
+const server = vi.hoisted(() => ({ mine: undefined as unknown, tables: {} as Record<string, unknown> }));
+vi.mock("convex/react", async (actual) => ({
+  ...(await actual<typeof import("convex/react")>()),
+  useQuery: (_query: unknown, args: "skip" | { league?: string }) => (args === "skip" ? undefined : args.league === undefined ? server.mine : server.tables[args.league]),
+  useQueries: (requests: Record<string, { args: { league: string } }>) => Object.fromEntries(Object.entries(requests).map(([key, { args }]) => [key, server.tables[args.league]])),
+  useMutation: () => async () => null,
+}));
+
+const signedIn = vi.hoisted(() => ({ value: true }));
+vi.mock("../../parts", async (actual) => ({
+  ...(await actual<typeof import("../../parts")>()),
+  useSignIn: () => ({ open: [], signedIn: signedIn.value, signedOut: !signedIn.value, signIn: async () => {}, signOut: async () => {} }),
+}));
+
+beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
+afterAll(() => vi.unstubAllEnvs());
+
+const row = (rank: number, teamName: string, mine = false, chase: StandingsRow["chase"] = null): StandingsRow => ({
+  entry: `entry-${rank}` as StandingsRow["entry"],
+  rank,
+  move: rank === 1 ? 1 : null,
+  teamName,
+  manager: `Manager ${rank}`,
+  country: "United Kingdom",
+  week: 50 - rank,
+  total: 200 - rank,
+  mine,
+  chase,
+});
+
+const PUB: Standings = {
+  league: { kind: "private", name: "Pub League", startGameweek: 1, role: "maker", code: "PUB-7K2Q" },
+  week: 3,
+  rows: [row(1, "Minji's Mains"), row(2, "Baron Steal FC", true, { kind: "chasing", points: 1, rank: 1 })],
+};
+
+beforeEach(() => {
+  signedIn.value = true;
+  server.mine = {
+    leagues: [
+      { id: "overall", kind: "overall", size: 3 },
+      { id: "uk", kind: "country", country: "United Kingdom", size: 2 },
+      { id: "t1", kind: "team", team: "T1", size: 2 },
+      { id: "pub", kind: "private", name: "Pub League", code: "PUB-7K2Q", startGameweek: 1, maker: true, size: 2 },
+    ],
+    privates: { count: 1, cap: 25 },
+    gameweek: { number: 4, deadlinePassed: false },
+    startChoices: [{ gameweek: 4, deadline: Date.UTC(2027, 0, 20, 7, 45) }],
+  };
+  server.tables = {
+    overall: { league: { kind: "overall" }, week: 3, rows: [row(1, "Unkillable FC"), row(2, "Baron Steal FC", true), row(3, "Moss Rock")] },
+    uk: { league: { kind: "country", country: "United Kingdom" }, week: 3, rows: [row(1, "Baron Steal FC", true)] },
+    t1: { league: { kind: "team", team: "T1" }, week: 3, rows: [row(1, "Unkillable FC"), row(2, "Baron Steal FC", true)] },
+    pub: PUB,
+    nobody: null,
+  };
+});
+
+describe("the Leagues page on the server", () => {
+  test("spec/08: /leagues opens Overall's table, your leagues beside it with your rank in each", async () => {
+    const out = plain(await htmlAt("/leagues"));
+    expectInOrder(out, ["Leagues", "Overall", "Season", "Unkillable FC", "Baron Steal FC", "Moss Rock", "Your leagues", "Overall · ", "2", "of 3", "United Kingdom", "1", "T1 supporters", "2", "Pub League", "2", "2 managers"]);
+  });
+
+  test("spec/08: no Captain column until the server reads Captains, but the Week column shows once the week is stored", async () => {
+    const out = plain(await htmlAt("/leagues"));
+    expect(out).toContain("Week 3");
+    expect(out).not.toContain(WORDS.captain);
+  });
+
+  test("spec/08: a private league's table, with its code and your chase tag", async () => {
+    const out = plain(await htmlAt("/leagues/pub"));
+    expectInOrder(out, ["Pub League", "LCK 2027 · from Week 1", "PUB-7K2Q", "Minji's Mains", "Baron Steal FC", chaseText({ kind: "chasing", points: 1, rank: 1 })]);
+  });
+
+  test("LG-813: an address naming no league says so (plate.md, States: Empty)", async () => {
+    const out = plain(await htmlAt("/leagues/nobody"));
+    expect(out).toContain(WORDS.noSuchLeague);
+    expect(out).not.toContain("Unkillable FC");
+  });
+
+  test("spec/08: anyone signed out reads a league's table by its address, with no list and no code", async () => {
+    signedIn.value = false;
+    server.tables.pub = { ...PUB, league: { kind: "private", name: "Pub League", startGameweek: 1, role: "visitor" }, rows: PUB.rows.map((r) => ({ ...r, mine: false, chase: null })) };
+    const out = plain(await htmlAt("/leagues/pub"));
+    expect(out).toContain("Minji's Mains");
+    expect(out).not.toMatch(/Your leagues|PUB-7K2Q/);
+  });
+
+  test("spec/09: signed in with no team, /leagues starts at the front door, as Home does", async () => {
+    server.mine = null;
+    expect(plain(await htmlAt("/leagues"))).not.toContain("Your leagues");
+  });
+
+  test("spec/08: a league's link opens Join a league over your leagues, the code in", async () => {
+    const out = await htmlAt("/leagues/join/gank-4tq1");
+    expectInOrder(plain(out), ["Join a league", "Code or link"]);
+    expect(out).toContain('value="GANK-4TQ1"');
+  });
+});

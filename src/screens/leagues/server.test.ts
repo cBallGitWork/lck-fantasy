@@ -1,0 +1,127 @@
+// @vitest-environment node
+// The server's reads as the page's shapes (spec/08, The Leagues page).
+import { ConvexError } from "convex/values";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import type { Id } from "../../../convex/_generated/dataModel";
+import type { MyLeague } from "../../../convex/leagues/page";
+import type { Standings, StandingsRow } from "../../../convex/leagues/standings";
+import { overallTier } from "../../../convex/leagues/tiers";
+import { TIER_CUTOFFS } from "../../../shared/region";
+import { HEADS } from "../../parts";
+import { leagueName, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, summaryOf, viewOf } from "./server";
+import { atCap, WORDS } from "./words";
+
+const id = <T extends "leagues" | "entries">(s: string) => s as Id<T>;
+
+/** A table's row: ranked by its place, yours where `mine`. */
+const row = (rank: number, mine = false): StandingsRow => ({
+  entry: id(`e${rank}`),
+  rank,
+  move: mine ? 2 : null,
+  teamName: `Team ${rank}`,
+  manager: rank === 1 ? null : `Manager ${rank}`,
+  country: "United Kingdom",
+  week: 40,
+  total: 400 - rank,
+  mine,
+  chase: null,
+});
+
+const table = (league: Standings["league"], rows: StandingsRow[], week: number | null = 3): Standings => ({ league, week, rows });
+
+const overall: MyLeague = { id: id("overall"), kind: "overall", size: 100 };
+const pub: MyLeague = { id: id("pub"), kind: "private", name: "Pub League", code: "PUB-7K2Q", startGameweek: 1, maker: true, size: 12 };
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("the list", () => {
+  test("spec/08: Overall, a country, `T1 supporters` and a private league, each by its name", () => {
+    expect([overall, { id: id("c"), kind: "country", country: "United Kingdom", size: 3 } as MyLeague, { id: id("t"), kind: "team", team: "T1", size: 3 } as MyLeague, pub].map(leagueName)).toEqual([
+      "Overall",
+      "United Kingdom",
+      "T1 supporters",
+      "Pub League",
+    ]);
+  });
+
+  test("spec/08: each league with your rank and its move from its season table; Overall with your tier from it", () => {
+    const rows = Array.from({ length: 100 }, (_, i) => row(i + 1, i === 0));
+    expect(summaryOf(overall, table({ kind: "overall" }, rows))).toEqual({
+      id: "overall",
+      name: "Overall",
+      kind: "general",
+      mark: { kind: "tier", tier: overallTier(1, 100, TIER_CUTOFFS) },
+      rank: 1,
+      move: 2,
+      size: 100,
+    });
+    expect(summaryOf(pub, table({ kind: "private", name: "Pub League", startGameweek: 1, role: "maker" }, [row(1), row(2, true)]))).toMatchObject({ kind: "private", mark: { kind: "group" }, rank: 2 });
+  });
+
+  test("spec/08, Overall tiers: with no table yet, or while it loads, no rank, and Overall is Unranked", () => {
+    for (const read of [undefined, null, table({ kind: "overall" }, [], null)]) {
+      expect(summaryOf(overall, read)).toMatchObject({ rank: null, move: null, mark: { kind: "tier", tier: { tier: "unranked" } } });
+    }
+  });
+});
+
+describe("a table", () => {
+  test("spec/08: tabs are the season and each split in the season's data", () => {
+    expect(SERVER_TABS.tabs).toEqual([HEADS.season, "Split 1"]);
+    expect(splitOf(HEADS.season)).toBeUndefined();
+    expect(splitOf("Split 1")).toBe(1);
+    expect(() => splitOf("Split 9")).toThrow();
+  });
+
+  test("spec/08: rows carry the manager's flag and a tier on Overall's season table only; no Captain until the server reads one", () => {
+    const read = table({ kind: "overall" }, [row(1, true), row(2)]);
+    const [first] = rowsOf(read, true);
+    expect(first).toMatchObject({ rank: 1, team: "Team 1", manager: "", country: "United Kingdom", managerId: "e1", mine: true, tier: overallTier(1, 2, TIER_CUTOFFS) });
+    expect(first).not.toHaveProperty("captain", expect.anything());
+    expect(rowsOf(read, false)[0]?.tier).toBeUndefined();
+  });
+
+  test("spec/08: 50 rows a page; page 1 the top rows, a gap, then the rows round yours; Find me opens your page", () => {
+    const rows = rowsOf(table({ kind: "private", name: "Flol Discord", startGameweek: 3, role: "member" }, Array.from({ length: 86 }, (_, i) => row(i + 1, i === 13))), false);
+    const cut = { pageSize: 50, top: 5, around: 2 };
+    const first = pageOf(rows, 1, cut);
+    expect(first.pages).toBe(2);
+    expect(first.runs.map((run) => run.map((r) => r.rank))).toEqual([[1, 2, 3, 4, 5], [12, 13, 14, 15, 16]]);
+    expect(pageOf(rows, 2, cut).runs[0]?.map((r) => r.rank)).toEqual(Array.from({ length: 36 }, (_, i) => i + 51));
+    expect(pageWithMe(rows, 50)).toBe(1);
+    expect(pageWithMe(rowsOf(table({ kind: "overall" }, Array.from({ length: 86 }, (_, i) => row(i + 1, i === 60))), false), 50)).toBe(2);
+    expect(pageWithMe([], 50)).toBe(1);
+  });
+
+  test("spec/08: a visitor reads a private league with no code and nothing to do; a member gets the code", () => {
+    const visiting = viewOf("pub", table({ kind: "private", name: "Pub League", startGameweek: 1, role: "visitor" }, [row(1)]), HEADS.season, undefined, []);
+    expect(visiting).toMatchObject({ kind: "private", role: "visitor", code: "", name: "Pub League", week: 3, deadlinePassed: true });
+    const member = viewOf("pub", table({ kind: "private", name: "Pub League", startGameweek: 1, role: "member", code: "PUB-7K2Q" }, [row(1)]), HEADS.season, undefined, []);
+    expect(member).toMatchObject({ role: "member", code: "PUB-7K2Q" });
+  });
+
+  test("spec/08: a league still to start says the week it starts and that week's day; with no table, the Week column waits", () => {
+    const starts = [scoringWeekOf({ gameweek: 4, deadline: Date.UTC(2027, 0, 20, 7, 45) }, "Europe/London")];
+    const view = viewOf("new", table({ kind: "private", name: "Office Rift", startGameweek: 4, role: "maker", code: "OFF-9R3D" }, [], null), HEADS.season, undefined, starts);
+    expect(view).toMatchObject({ deadlinePassed: false, tables: {}, startsOn: { week: 4, starts: "Wed 20 Jan" } });
+  });
+
+  test("Overall and the other general leagues open on the Season tab", () => {
+    expect(viewOf("o", table({ kind: "overall" }, []), HEADS.season, undefined, [])).toMatchObject({ kind: "overall", openTab: HEADS.season, tierPicks: [] });
+    expect(viewOf("t", table({ kind: "team", team: "T1" }, []), HEADS.season, undefined, [])).toMatchObject({ kind: "general", name: "T1 supporters" });
+  });
+});
+
+describe("a refused call says why (spec/08, Private leagues)", () => {
+  test("at the cap, `25 leagues already`; Join paused, till when; anything else, that it couldn't be done", () => {
+    expect(refusalLine(new ConvexError({ rule: "privateLeagueCap", cap: 25 }), "UTC")).toBe(atCap(25));
+    expect(refusalLine(new ConvexError({ rule: "joinPaused", retryAt: Date.UTC(2027, 0, 20, 15, 40) }), "UTC")).toBe("Too many wrong codes. Try again Wed 3:40pm.");
+    expect(refusalLine(new ConvexError({ rule: "notMaker" }), "UTC")).toBe(WORDS.actionFailed);
+  });
+
+  test("a failure that isn't a refusal is logged as well as said", () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(refusalLine(new Error("offline"), "UTC")).toBe(WORDS.actionFailed);
+    expect(logged).toHaveBeenCalled();
+  });
+});

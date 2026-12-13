@@ -61,6 +61,11 @@ describe("a league's table from stored gameweeks (spec/08, Tables; The Leagues p
     expect((await (await signedInAs(t, "account-nobody")).query(standings, { ...LCK, league }))?.rows).toHaveLength(2);
   });
 
+  test("an address naming no league reads as none, never an error (plate.md, States: Empty)", async () => {
+    const { asCraig } = await pub();
+    expect(await asCraig.query(standings, { ...LCK, league: "nobody" })).toBeNull();
+  });
+
   test("until gameweek 1 is final a league has no table (spec/08, Overall tiers)", async () => {
     const { t, asCraig, league } = await pub();
     await finalUpTo(t, 0);

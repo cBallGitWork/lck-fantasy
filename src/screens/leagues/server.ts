@@ -76,6 +76,7 @@ export function rowsOf(read: StandingsRead, tiered: boolean): StandingRow[] {
     rank: row.rank,
     move: row.move,
     team: row.teamName,
+    // Blank, not an error: a manager has no name until their account brings one (convex/leagues/standings.ts).
     manager: row.manager ?? "",
     country: row.country,
     managerId: row.entry,

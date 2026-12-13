@@ -113,7 +113,7 @@ describe("a table", () => {
 });
 
 describe("a refused call says why (spec/08, Private leagues)", () => {
-  test("at the cap, `25 leagues already`; Join paused, till when; anything else, that it didn't go through", () => {
+  test("at the cap, `25 leagues already`; Join paused, till when; anything else, that it couldn't be done", () => {
     expect(refusalLine(new ConvexError({ rule: "privateLeagueCap", cap: 25 }), "UTC")).toBe(atCap(25));
     expect(refusalLine(new ConvexError({ rule: "joinPaused", retryAt: Date.UTC(2027, 0, 20, 15, 40) }), "UTC")).toBe("Too many wrong codes. Try again Wed 3:40pm.");
     expect(refusalLine(new ConvexError({ rule: "notMaker" }), "UTC")).toBe(WORDS.actionFailed);

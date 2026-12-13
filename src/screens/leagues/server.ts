@@ -104,7 +104,7 @@ export function pageWithMe(rows: readonly StandingRow[], pageSize: number): numb
 export const joinLink = (code: string) => new URL(pathTo(leagueJoinGo(code)), location.origin).href;
 
 /** The line for a league action the server refused, in `zone`, the manager's: the cap, Join paused, or
- *  that it didn't go through. Anything but a refusal is logged too, never only said (PHILOSOPHY.md). */
+ *  that it couldn't be done. Anything but a refusal is logged too, never only said (PHILOSOPHY.md). */
 export function refusalLine(error: unknown, zone: string): string {
   if (!(error instanceof ConvexError)) {
     console.error("A league action failed:", error);

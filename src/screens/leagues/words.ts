@@ -80,7 +80,7 @@ export const WORDS = {
   /** The league every manager is in. */
   overall: "Overall",
   /** A league action the server didn't take, for a reason with no line of its own. */
-  actionFailed: "That didn't go through. Try again.",
+  actionFailed: "Couldn't do that. Try again.",
 } as const;
 
 /** `T1 supporters`: a favourite team's league. */

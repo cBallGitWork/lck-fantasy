@@ -45,11 +45,14 @@ export const LOCKED = true;
 /** The season's cap on the team name and banner, as sign-up reads it: data/lck's season settings. */
 export const NAME_MAX = SEASON_DATA.settings.teamNameMaxLength;
 
+/** Baron Steal FC's team in the other region, for the `?state=` pictures of a manager in both (spec/16's example name). */
+export const OTHER_TEAM = "Baron Steal EU";
+
 /** What the Delete sheet lists for Baron Steal FC. */
 export const DELETE_ROWS: DeleteRow[] = [
   { what: WORDS.teamAndSquad },
   { what: WORDS.pointsAndHistory, detail: weeksPoints(1, 3, 187) },
   { what: ranksIn(5), detail: leagueList(["Overall", "United Kingdom", "T1"], 2) },
-  { what: WORDS.follows, detail: followCounts(12, 9) },
+  { what: WORDS.follows, detail: followCounts(12, 9), account: true },
   { what: "Pub League", detail: passesTo("Haru's Tower Divers") },
 ];

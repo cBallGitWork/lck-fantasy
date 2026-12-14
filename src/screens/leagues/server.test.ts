@@ -93,7 +93,7 @@ describe("a table", () => {
     expect(pageWithMe([], 50)).toBe(1);
   });
 
-  test("spec/08: a visitor reads a private league with no code and nothing to do; a member gets the code", () => {
+  test("spec/08: a visitor reads a private league with no code; a member gets the code", () => {
     const visiting = viewOf("pub", table({ kind: "private", name: "Pub League", startGameweek: 1, role: "visitor" }, [row(1)]), HEADS.season, undefined, []);
     expect(visiting).toMatchObject({ kind: "private", role: "visitor", code: "", name: "Pub League", week: 3, deadlinePassed: true });
     const member = viewOf("pub", table({ kind: "private", name: "Pub League", startGameweek: 1, role: "member", code: "PUB-7K2Q" }, [row(1)]), HEADS.season, undefined, []);
@@ -108,7 +108,7 @@ describe("a table", () => {
 
   test("Overall and the other general leagues open on the Season tab", () => {
     expect(viewOf("o", table({ kind: "overall" }, []), HEADS.season, undefined, [])).toMatchObject({ kind: "overall", openTab: HEADS.season, tierPicks: [] });
-    expect(viewOf("t", table({ kind: "team", team: "T1" }, []), HEADS.season, undefined, [])).toMatchObject({ kind: "general", name: "T1 supporters" });
+    expect(viewOf("t", table({ kind: "team", team: "T1" }, []), HEADS.season, undefined, [])).toMatchObject({ kind: "general", name: "T1 supporters", openTab: HEADS.season });
   });
 });
 

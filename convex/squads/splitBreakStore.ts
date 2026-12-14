@@ -4,12 +4,11 @@
 // Flol fixes it there and then (splitBreak.ts), the price move's deadline job running it.
 import type { Doc } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx } from "../_generated/server";
-import { sum } from "../../shared/sum";
 import { findGameweek } from "../gameweeks/gameweek";
 import { firstCaptain } from "../signIn/signUp";
 import { marketAt, settingsOf } from "../world/season";
-import { requirePrice } from "./budget";
-import { allPicks, onRoster, pickKey, squadArg, squadProblems, type Squad } from "./squad";
+import { buyPricesAt } from "./budget";
+import { allPicks, onRoster, squadArg, squadProblems, type Squad } from "./squad";
 import { bankAtSplitStart, fixSquadForSplit } from "./splitBreak";
 import { passArmband, storedWeek, weekRules, writeWeek } from "./storedWeek";
 import { openWeek, refuseOnMarket, refuseWeek, requireAccount, weekArgs, type WeekArgs } from "./weekStore";
@@ -33,12 +32,11 @@ export async function saveSplitTeamFor(ctx: MutationCtx, account: string, args: 
   const problems = squadProblems(args.squad, rules.squad);
   if (problems.length > 0) throw refuseWeek({ rule: "squad", problems });
   const { budget } = settingsOf(season, gameweek).settings;
-  const bank = budget === null ? null : budget - sum(picks.map((pick) => requirePrice(pick, prices)));
+  const bank = budget === null ? null : bankAtSplitStart(args.squad, prices, budget);
   if (bank !== null && rules.raise !== null && bank + rules.raise < 0) throw refuseWeek({ rule: "overBudget", bank });
 
   const captain = firstCaptain(args.squad, prices);
-  const buyPrices = new Map(picks.map((pick) => [pickKey(pick), requirePrice(pick, prices)]));
-  await writeWeek(ctx, entry._id, gameweek.number, { squad: args.squad, armband: { captain }, buyPrices });
+  await writeWeek(ctx, entry._id, gameweek.number, { squad: args.squad, armband: { captain }, buyPrices: buyPricesAt(args.squad, prices) });
   await ctx.db.patch(entry._id, { bank });
   return { bank, captain };
 }
@@ -68,8 +66,7 @@ export async function keepSplitTeams(ctx: MutationCtx, current: Doc<"gameweeks">
     const money = bank === null || rules.raise === null ? 0 : bank + rules.raise;
     const fix = fixSquadForSplit(squad, money, rules.squad.teamCap ?? Number.POSITIVE_INFINITY, pool, prices);
     const armband = passArmband({ squad, armband: { captain: stored.armband.captain }, buyPrices: stored.buyPrices }, fix.squad);
-    const buyPrices = new Map(allPicks(fix.squad).map((pick) => [pickKey(pick), requirePrice(pick, prices)]));
-    await writeWeek(ctx, entry._id, current.number, { squad: fix.squad, armband, buyPrices });
+    await writeWeek(ctx, entry._id, current.number, { squad: fix.squad, armband, buyPrices: buyPricesAt(fix.squad, prices) });
     await ctx.db.patch(entry._id, { bank: bank === null ? null : bank + fix.bank - money });
     kept++;
   }

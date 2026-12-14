@@ -133,5 +133,8 @@ export type NewTable = Pick<LeagueBase, "week" | "deadlinePassed" | "openTab">;
 /** This week, then each later one: never empty. */
 export type ScoringWeeks = [ScoringWeek, ...ScoringWeek[]];
 
+/** A table's first page: where a table opens, and where a new tab or Find me starts again. */
+export const FIRST_PAGE = 1;
+
 /** Where a table sits in `LeagueView.tables`: by tab, and by group on the grouped tab. */
 export const tableKey = (tabs: CompetitionTabs, tab: TableTab, group?: OverallGroup) => (group && tab === tabs.groupedTab ? `${tab}/${group}` : tab);

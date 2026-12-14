@@ -14,7 +14,7 @@ import { gameweeksOf } from "../gameweeks/gameweek";
 import { marketAt, requireSeason, seasonArgs } from "../world/season";
 import { joinAutoLeagues } from "../leagues/store";
 import { teamCodesOf } from "../world/teams";
-import { requirePrice, type Prices } from "../squads/budget";
+import { buyPricesAt, requirePrice, type Prices } from "../squads/budget";
 import { allPicks, offRoster, pickKey, squadArg, type Roster, type Squad } from "../squads/squad";
 import { writeWeek } from "../squads/storedWeek";
 import { admit, type InviteRefusal } from "./invites";
@@ -176,8 +176,7 @@ async function storeEntry(ctx: MutationCtx, season: Doc<"seasons">, { firstGamew
     bank: settings.budget === null ? null : settings.budget - cost,
   });
   const captain = firstCaptain(team.squad, prices);
-  const buyPrices = new Map(allPicks(team.squad).map((pick) => [pickKey(pick), requirePrice(pick, prices)]));
-  await writeWeek(ctx, entry, firstGameweek, { squad: team.squad, armband: { captain }, buyPrices });
+  await writeWeek(ctx, entry, firstGameweek, { squad: team.squad, armband: { captain }, buyPrices: buyPricesAt(team.squad, prices) });
   await joinAutoLeagues(ctx, entry);
   return { entry, firstGameweek, captain };
 }

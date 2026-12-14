@@ -18,4 +18,5 @@ The app is being built. The plan: a simulated season on 2026's data, closed test
 npm install
 npm run verify   # doc checks, the regression pack check, the kit check, the design lint, hook checks, lint, typecheck and tests
 npm run dev      # the app; /dev/states opens every approved state. Without VITE_CONVEX_URL (`npx convex dev` writes it) it warns and runs without Convex
+npm run sim:load # loads the 2026 sim's snapshot into a deployment (data/lck/2026/README.md)
 ```

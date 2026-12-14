@@ -1,10 +1,10 @@
 // The next deadlines roll on into the next split's first once its date is known (spec/12, Home;
 // Craig, 9 Dec 2026).
 import { describe, expect, test } from "vitest";
+import { MS_PER_WEEK } from "../../../shared/time";
 import { nextDeadlines, type Deadline } from "./deadlines";
 
-const DAY = 86_400_000;
-const week = (split: number, n: number, at: number): Deadline => ({ split: `Split ${split}`, week: n, at: at * 7 * DAY });
+const week = (split: number, n: number, at: number): Deadline => ({ split: `Split ${split}`, week: n, at: at * MS_PER_WEEK });
 
 /** A 9-week Split 1, then Split 2's first three weeks. */
 const SPLIT1 = Array.from({ length: 9 }, (_, i) => week(1, i + 1, i));

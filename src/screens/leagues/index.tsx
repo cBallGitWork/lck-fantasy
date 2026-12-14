@@ -48,11 +48,8 @@ import { joinLink } from "./server";
 import { ServerLeagues } from "./ServerLeagues";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
 import { AT_CAP, BEFORE_DEADLINE, NO_PRIVATE, SOON, SOON_ID, UNRANKED } from "./stateFixtures";
-import { tableKey, type OverallGroup, type PrivateEntry, type TableTab } from "./types";
+import { FIRST_PAGE, tableKey, type OverallGroup, type PrivateEntry, type TableTab } from "./types";
 import { WORDS } from "./words";
-
-/** The page the made-up tables are: the top rows and the rows round yours. */
-const FIRST_PAGE = 1;
 
 /**
  * The made-up leagues, kept here so a league made or left survives the move between `/leagues` and

@@ -7,7 +7,7 @@ import { query, type QueryCtx } from "../_generated/server";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { findSeason, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
-import { myEntry } from "./page";
+import { myEntry, teamCodeOf } from "./page";
 import { chaseTag, leagueTable, rankMovement, type ChaseTag, type EntryGameweek, type LeagueMember, type TableRow } from "./tables";
 import { isRanked } from "./tiers";
 
@@ -81,11 +81,8 @@ async function leagueOf(ctx: QueryCtx, competition: string, league: Doc<"leagues
       return { kind: "overall" };
     case "country":
       return { kind: "country", country: league.country };
-    case "team": {
-      const team = (await teamCodesOf(ctx, competition)).get(league.team);
-      if (team === undefined) throw new Error(`League ${league._id}'s team ${league.team} isn't one of its competition's.`);
-      return { kind: "team", team };
-    }
+    case "team":
+      return { kind: "team", team: teamCodeOf(league, await teamCodesOf(ctx, competition)) };
     case "private": {
       const role: Role = league.maker === reader ? "maker" : isMember ? "member" : "visitor";
       const base = { kind: "private" as const, name: league.name, startGameweek: league.startGameweek, role };

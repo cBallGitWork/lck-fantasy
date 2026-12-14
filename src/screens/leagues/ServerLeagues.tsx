@@ -18,10 +18,8 @@ import { LeagueTable, type LeagueActions, type TableProps } from "./LeagueTable"
 import { OverallTable } from "./OverallTable";
 import { joinLink, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, summaryOf, viewOf } from "./server";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
-import type { ScoringWeeks, TableTab } from "./types";
+import { FIRST_PAGE, type ScoringWeeks, type TableTab } from "./types";
 import { WORDS } from "./words";
-
-const FIRST_PAGE = 1;
 
 const standingsQuery = api.leagues.standings.leagueStandings;
 

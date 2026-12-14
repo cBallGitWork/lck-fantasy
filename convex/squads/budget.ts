@@ -63,6 +63,11 @@ export function teamValue(squad: Squad, bank: number | null, prices: Prices): nu
   return sum(allPicks(squad).map((pick) => requirePrice(pick, prices))) + (bank ?? 0);
 }
 
+/** Each pick of `squad` bought at `prices`, keyed by `pickKey`: a squad bought whole, as at sign-up. */
+export function buyPricesAt(squad: Squad, prices: Prices): Map<string, number> {
+  return new Map(allPicks(squad).map((pick) => [pickKey(pick), requirePrice(pick, prices)]));
+}
+
 /** A pick's current price; throws when the price list doesn't know it, rather than count it as free. */
 export function requirePrice(pick: Pick, prices: Prices): number {
   const price = priceOf(pick, prices);

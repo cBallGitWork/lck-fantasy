@@ -77,7 +77,14 @@ export const WORDS = {
   /** A league its maker deleted, said as it goes, even while you view it (spec/08). */
   leagueDeleted: "League deleted",
   deleteKey: "Delete league",
+  /** The league every manager is in. */
+  overall: "Overall",
+  /** A league action the server didn't take, for a reason with no line of its own. */
+  actionFailed: "Couldn't do that. Try again.",
 } as const;
+
+/** `T1 supporters`: a favourite team's league. */
+export const supporters = (team: string) => `${team} supporters`;
 
 /** `2027 · Split 1`: Overall's season, and the split on a split's tab. */
 export const seasonSplit = (season: string, split: string) => season + DOT + split;

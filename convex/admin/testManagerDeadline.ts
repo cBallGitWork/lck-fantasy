@@ -18,7 +18,7 @@ import { buffPlaysOf, buffRules, buyPricesIn, startsAnew, storedWeek, transfersA
 import { onRoster } from "../squads/squad";
 import { transfersOpen } from "../squads/transfers";
 import { confirmTransfersFor, playBuffFor, saveLineupFor } from "../squads/weekStore";
-import { marketAt, settingsOf } from "../world/season";
+import { marketAt, requireSeasonById, settingsOf } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { raiseAlert } from "./alerts";
 import { now } from "./clock";
@@ -47,10 +47,8 @@ export const playTestManagers = internalMutation({
   args: { season: v.id("seasons"), cursor: v.optional(v.string()), gameweek: v.optional(v.number()), form: v.optional(formArg) },
   handler: async (ctx, args) => {
     const at = await now(ctx);
-    const season = await ctx.db.get(args.season);
-    if (season === null) throw new Error(`No season ${args.season}.`);
+    const { season, competition } = await requireSeasonById(ctx, args.season, "playTestManagers");
     const gameweeks = await gameweeksOf(ctx, season._id);
-    const competition = (await ctx.db.get(season.competition))!;
     const zone = competition.timeZone;
     const gameweek = args.gameweek === undefined ? await gameweekToMake(ctx, season, gameweeks, at, zone) : gameweeks.find((one) => one.number === args.gameweek);
     if (gameweek === undefined || deadlinePassed(gameweek.deadline, at)) return { made: 0, gameweek: null };

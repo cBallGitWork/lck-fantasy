@@ -26,9 +26,9 @@ and later another league are rows, not code.
 | `seasons` | one year of it | competition, year, settings, stages, each split's price line (from its first prices) |
 | `stages` | a block with one format | season, name (LCK Cup, Rounds 1–2, Road to MSI, Rounds 3–4, Play-In, Playoffs), format (round robin, double elimination), series length (Bo3, Bo5), Fearless Draft or not, start and end dates, which split of the game it counts in |
 | `teams` | an LCK team | name, short code, crest |
-| `players` | a person | handle (Faker), real name, country, the feed's ids |
+| `players` | a person | handle (Faker, his first name, which picks name), his latest name once renamed, real name, country, the feed's ids |
 | `contracts` | a player at a team for a spell | player, team, role, from, to, starter or substitute |
-| `series` | one Bo3 or Bo5 | stage, the two teams, scheduled start (UTC), state (to come, live, final), score in games, winner |
+| `series` | one Bo3 or Bo5 | stage, the two teams, scheduled start (UTC), state (to come, live, final), score in games, winner; a forfeit's start as an admin entered it, with no game |
 | `games` | one game in a series | series, game number, sides (blue, red), length in seconds, winner, patch |
 | `gameLineups` | who played a game | game, player, team, role, champion |
 
@@ -92,14 +92,15 @@ Notes:
 | `picks` | an entry's squad for one gameweek | entry, gameweek, player (a team for the coach slot), slot (role, flex, coach, bench order), Captain (no vice-captain), buy price |
 | `transfers` | one player out, one in | entry, gameweek, which confirm, out, in, prices, the out player's buy price, the squad and armband just before the confirm (its Undo puts them back); free or a hit (−6) is worked out from the gameweek's rows, never stored |
 | `buffPlays` | a buff used | entry, gameweek, buff |
-| `prices` | a player's price over time | player, season, from gameweek, price in won |
-| `entryGameweeks` | an entry's result for a gameweek | season, entry, gameweek, points after hits, the points hits took off, live or final when scored; rank and the auto-subs made come later |
+| `prices` | a player's price over time | player, season, from gameweek, price in won, academy or not, set by a price move or an admin |
+| `entryGameweeks` | an entry's result for a gameweek | season, entry, gameweek, points after hits, the points hits took off, live or final when scored, the tie chain's regular transfers, Captain points and team value; rank and the auto-subs made come later |
 | `leagues` | a mini-league | name, kind (overall, country, supporter, private, Legend, Rise), join code |
 | `leagueEntries` | an entry in a league | league, entry, joined from gameweek |
 | `deadlineTiers` | an entry's Overall tier at a gameweek's deadline | season, gameweek, entry, tier |
 | `tierPicks` | Overall's Captains and buffs by tier for a gameweek | season, gameweek, the ten rows |
 | `priceMoves` | a gameweek's price move, run once after its deadline | season, gameweek, when, how many prices moved |
 | `accountWrites` | one write an account made, inside its limit's window | account, kind (saves, transfers, leagues, new teams), when; older rows are deleted as it goes |
+| `wrongCodes` | a league code an account tried that joined nothing, inside the season's window | account, when; older rows are deleted as it goes |
 
 - **Accounts.** Convex Auth's own tables hold accounts and sessions; a manager's account is its
   `users` row.

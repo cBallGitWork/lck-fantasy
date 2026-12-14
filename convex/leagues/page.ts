@@ -22,7 +22,7 @@ const refusePage = refuse<PageRefusal>;
 
 /** The signed-in account's entry in the season; null when nobody is signed in, the season isn't
  *  stored or the account has no team in it. */
-async function myEntry(ctx: QueryCtx, { competition, year }: { competition: string; year: number }) {
+export async function myEntry(ctx: QueryCtx, { competition, year }: { competition: string; year: number }) {
   const account = await signedInAccount(ctx);
   if (account === null) return null;
   const found = await findSeason(ctx, competition, year);
@@ -47,6 +47,13 @@ export type MyLeague = { id: Id<"leagues">; size: number } & (
   | { kind: "private"; name: string; code: string; startGameweek: number; maker: boolean }
 );
 
+/** A supporter league's team code, from its competition's `codes`; throws on a team the competition hasn't. */
+export function teamCodeOf(league: Doc<"leagues"> & { kind: "team" }, codes: ReadonlyMap<Id<"teams">, string>): string {
+  const team = codes.get(league.team);
+  if (team === undefined) throw new Error(`League ${league._id}'s team ${league.team} isn't one of its competition's.`);
+  return team;
+}
+
 function myLeague(league: Doc<"leagues"> & { size: number }, entry: Id<"entries">, codes: ReadonlyMap<Id<"teams">, string>): MyLeague {
   const base = { id: league._id, size: league.size };
   switch (league.kind) {
@@ -54,11 +61,8 @@ function myLeague(league: Doc<"leagues"> & { size: number }, entry: Id<"entries"
       return { ...base, kind: "overall" };
     case "country":
       return { ...base, kind: "country", country: league.country };
-    case "team": {
-      const team = codes.get(league.team);
-      if (team === undefined) throw new Error(`League ${league._id}'s team ${league.team} isn't one of its competition's.`);
-      return { ...base, kind: "team", team };
-    }
+    case "team":
+      return { ...base, kind: "team", team: teamCodeOf(league, codes) };
     case "private":
       return { ...base, kind: "private", name: league.name, code: league.code, startGameweek: league.startGameweek, maker: league.maker === entry };
   }

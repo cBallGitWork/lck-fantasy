@@ -25,10 +25,11 @@ const here = () => window.location.pathname + window.location.search;
  *  browser is signed in, which it stays until Sign out (spec/09, Signing in again). */
 function ConvexSignIn({ children }: { children: ReactNode }) {
   const open = useQuery(api.signIn.providers.signInOpen) ?? [];
-  const { isAuthenticated } = useConvexAuth();
+  const { isAuthenticated, isLoading } = useConvexAuth();
   const actions = useAuthActions();
   const signIn = async (provider: string) => void (await actions.signIn(provider, { redirectTo: here() }));
-  return <SignInProvider value={{ open, signedIn: isAuthenticated, signIn, signOut: actions.signOut }}>{children}</SignInProvider>;
+  const signedOut = !isLoading && !isAuthenticated;
+  return <SignInProvider value={{ open, signedIn: isAuthenticated, signedOut, signIn, signOut: actions.signOut }}>{children}</SignInProvider>;
 }
 
 /** The app, inside Convex and its sign-in when it has a client. */

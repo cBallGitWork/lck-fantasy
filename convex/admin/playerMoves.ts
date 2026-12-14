@@ -38,7 +38,7 @@ export const movePlayer = mutation({
 });
 
 /** `movePlayer` once the admin is checked. */
-export async function movePlayerFor(ctx: MutationCtx, args: { competition: string; year: number; handle: string; team: string }) {
+async function movePlayerFor(ctx: MutationCtx, args: { competition: string; year: number; handle: string; team: string }) {
   const { competition, season } = await requireSeason(ctx, args.competition, args.year);
   if (![...codesByOeId(competition.name).values()].includes(args.team)) throw refuseMove({ rule: "noSuchTeam", team: args.team });
   const at = await now(ctx);

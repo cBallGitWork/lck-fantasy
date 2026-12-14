@@ -2,7 +2,7 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { browserZone, Empty, Toast, useDevState } from "../../parts";
-import { leagueGo, leagueJoinGo, PATHS, pathTo } from "../../paths";
+import { leagueGo, PATHS } from "../../paths";
 import {
   BAD_CODE,
   COMPETITION,
@@ -43,22 +43,19 @@ import { LeagueTable, type LeagueActions, type MakerMode, type TableStatus } fro
 import { DELETED, ELSEWHERE, READABLE } from "./otherLeagues";
 import { OverallTable } from "./OverallTable";
 import { copy } from "./CopyKey";
+import { noteOnArrival, takeNote } from "./arrival";
+import { joinLink } from "./server";
+import { ServerLeagues } from "./ServerLeagues";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
 import { AT_CAP, BEFORE_DEADLINE, NO_PRIVATE, SOON, SOON_ID, UNRANKED } from "./stateFixtures";
-import { tableKey, type OverallGroup, type PrivateEntry, type TableTab } from "./types";
+import { FIRST_PAGE, tableKey, type OverallGroup, type PrivateEntry, type TableTab } from "./types";
 import { WORDS } from "./words";
-
-/** The page the made-up tables are: the top rows and the rows round yours. */
-const FIRST_PAGE = 1;
 
 /**
  * The made-up leagues, kept here so a league made or left survives the move between `/leagues` and
  * `/leagues/$leagueId`, two routes that each mount this screen. The backend holds them once wired (#38).
  */
 let kept: MyLeagues = MY_LEAGUES_NOW;
-
-/** A private league's link, as Copy link gives it: it opens Join a league with the code in (spec/08). */
-const joinLink = (code: string) => new URL(pathTo(leagueJoinGo(code)), location.origin).href;
 
 /** A picture's state (docs/design/approved/leagues/README.md): a sheet, the maker's mode, the leagues as they stand, the table's state, the league open. */
 interface DevLeagues {
@@ -74,9 +71,6 @@ interface DevLeagues {
   deleted?: ReadonlySet<string>;
 }
 
-/** A line the screen shows once it next mounts: a league deleted under you says so after the move to your leagues, a new route. */
-let noteOnArrival: string | undefined;
-
 /** How a league made here opens: with its maker's tables from this week, or no table till a later first week starts (spec/08). */
 const newLeagueOpens = (scoringFrom: number): NewLeagueOpens => {
   const startsOn = SCORING_WEEKS.find((w) => w.week === scoringFrom && w.week > NEW_TABLE.week);
@@ -91,8 +85,15 @@ const removePicked: OpenForm = REMOVE_PICK ? { kind: "remove", id: PICTURE_LEAGU
  * A league's link (`/leagues/join/$code`) opens Join a league with its code in; the manager still presses Join (spec/08).
  * In dev, `?state=` opens a picture's state: a sheet over the league, the maker's Admin menu, Rename or Remove, the cap, no private
  * league, a league yet to start, a table loading or failed, Overall before the deadline, or everyone Unranked.
+ * On a deployment it reads the server instead (`ServerLeagues`).
  */
 export function LeaguesScreen() {
+  if (!import.meta.env.VITE_CONVEX_URL) return <MadeUpLeagues />;
+  return <ServerLeagues />;
+}
+
+/** Without Convex (dev with no deployment, tests): the made-up Week 3. */
+function MadeUpLeagues() {
   const params = useParams({ strict: false });
   const navigate = useNavigate();
   const dev = useDevState<DevLeagues>({
@@ -126,16 +127,12 @@ export function LeaguesScreen() {
   // An address naming no league shows that, never another league's table under it (plate.md, States: Empty).
   const noSuchLeague = opened.kind === "none" && params.leagueId !== undefined;
   const league = "view" in opened ? opened.view : (mine.views[OPEN_LEAGUE_ID] ?? LEAGUES.overall!);
-  const [note, setNote] = useState(() => {
-    const arrived = noteOnArrival;
-    noteOnArrival = undefined;
-    return arrived;
-  });
+  const [note, setNote] = useState(takeNote);
   // A league deleted, even as you view it, says so and gives way to your leagues (spec/08; Craig, 8 Dec 2026).
   const deleted = opened.kind === "deleted";
   useEffect(() => {
     if (!deleted) return;
-    noteOnArrival = WORDS.leagueDeleted;
+    noteOnArrival(WORDS.leagueDeleted);
     void navigate({ to: PATHS.leagues, replace: true });
   }, [deleted, navigate]);
   const [tabs, setTabs] = useState<Record<string, TableTab>>({});

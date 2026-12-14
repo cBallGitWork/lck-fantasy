@@ -44,9 +44,12 @@ async function raised(...homes: AlertHome[]) {
   return t;
 }
 
-/** Runs every booked email, retries too. A failure on the last try throws, as it does in Convex. */
+/** Runs every booked email, retries too. A failure on the last try throws, as it does in Convex: that
+ *  refusal is expected, any other error fails the test. */
 async function sendAll(t: Awaited<ReturnType<typeof raised>>) {
-  await t.finishAllScheduledFunctions(vi.runAllTimers).catch(() => {});
+  await t.finishAllScheduledFunctions(vi.runAllTimers).catch((e: unknown) => {
+    if (!String(e).includes("Resend refused the email")) throw e;
+  });
 }
 
 describe("an alert's email", () => {

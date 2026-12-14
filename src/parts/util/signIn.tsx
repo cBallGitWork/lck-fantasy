@@ -9,6 +9,9 @@ export interface SignIn {
   open: readonly string[];
   /** Signed in on this device, until Sign out (spec/09, Signing in again). */
   signedIn: boolean;
+  /** Known signed out: the sign-in is live, has loaded, and nobody is in, so a manager's own page opens the
+   *  signed-out window (spec/12, Home). Without Convex nobody is, and the pages show their made-up data. */
+  signedOut: boolean;
   /** Leaves for the provider's sign-in, then back to this page; rejects when it fails, for the screen to say. */
   signIn: (provider: string) => Promise<void>;
   /** Rejects when it fails, for the screen to say. */
@@ -18,7 +21,7 @@ export interface SignIn {
 const nothing = async () => {};
 
 /** No Convex: nobody signed in, nothing open, and the actions do nothing. */
-export const NO_SIGN_IN: SignIn = { open: [], signedIn: false, signIn: nothing, signOut: nothing };
+export const NO_SIGN_IN: SignIn = { open: [], signedIn: false, signedOut: false, signIn: nothing, signOut: nothing };
 
 const SignInContext = createContext<SignIn>(NO_SIGN_IN);
 

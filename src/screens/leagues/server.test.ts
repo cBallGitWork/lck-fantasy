@@ -119,6 +119,11 @@ describe("a refused call says why (spec/08, Private leagues)", () => {
     expect(refusalLine(new ConvexError({ rule: "notMaker" }), "UTC")).toBe(WORDS.actionFailed);
   });
 
+  test("spec/09: over the league-write limit, till when it can be tried again", () => {
+    const refused = new ConvexError({ rule: "tooManyWrites", kind: "leagues", retryAt: Date.UTC(2027, 0, 20, 15, 40) });
+    expect(refusalLine(refused, "UTC")).toBe("Too many league changes. Try again Wed 3:40pm.");
+  });
+
   test("a failure that isn't a refusal is logged as well as said", () => {
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(refusalLine(new Error("offline"), "UTC")).toBe(WORDS.actionFailed);

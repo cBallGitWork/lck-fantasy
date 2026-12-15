@@ -23,6 +23,7 @@ import {
   POINTS_AT,
   POINTS_SQUAD,
   POINTS_WEEK,
+  PREVIEW_ZONE,
   rawWeekOf,
   seriesPoints,
   statsOf,
@@ -42,9 +43,6 @@ import { starAndFlop, type WeekPlayer } from "./starFlop";
 import type { Doubt, HomeData, HomeFollowing, HomeIdleData, HomeLiveData, HomeShared, InSeries, ManagersWeek, Named, PlayedBuff, WeekPick } from "./types";
 import { MS_PER_WEEK } from "../../../shared/time";
 
-/** The pictures' zone: London, UTC in January to March. */
-const ZONE = "Europe/London";
-
 /** A player as a row names him: team, name, and whether he is in Baron Steal FC's squad. */
 const named = (name: string): Named => {
   const { team } = statsOf(name);
@@ -63,7 +61,7 @@ const CALENDAR: Deadline[] = [4, 5, 6, 7].map((week) => ({ split: COMPETITION, w
 const NEXT_DEADLINES = nextDeadlines(CALENDAR, CALENDAR[0]!).map((d) => ({
   week: d.week,
   ...(d.split !== COMPETITION && { split: d.split }),
-  local: momentIn(d.at, ZONE, { date: true }),
+  local: momentIn(d.at, PREVIEW_ZONE, { date: true }),
 }));
 
 /** Each Week 4 starter who may not play: the admin's flag on him, as Pick Team shows it. Never the bench. */

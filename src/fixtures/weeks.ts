@@ -3,7 +3,10 @@
 import { SEASON_DATA as season, SEASON_FILE } from "../../shared/region";
 import type { SeriesRow } from "../parts";
 import type { TeamCode } from "./competition";
-import { MS_PER_MINUTE } from "../../shared/time";
+import { MS_PER_MINUTE, MS_PER_WEEK } from "../../shared/time";
+import { countdownOf, countdownText, momentIn, type Countdown } from "../parts/text/time";
+
+export { countdownText, type Countdown };
 
 /** A series as the pictures show it: a list's row, with its date, and while live its game and clock. */
 export type Series = SeriesRow & {
@@ -100,22 +103,20 @@ export const PICK_TEAM_AT = "2027-01-19T22:00:00Z";
 /** The preview's one moment, every route's clock: Points', Saturday of Week 3 with T1 v DK game 2 live. */
 export const NOW = POINTS_AT;
 
-/** The time from one instant to a later one, in whole minutes. */
-export interface Countdown {
-  days: number;
-  hours: number;
-  minutes: number;
-}
+/** The pictures' zone: London, UTC in January to March. */
+export const PREVIEW_ZONE = "Europe/London";
+
+const OPENED = Date.now();
+
+/** The preview's clock, in ms: its one moment when the app opened, running on in real time, so a deadline can pass on an open page (spec/12). */
+export const previewNow = () => Date.parse(NOW) + Date.now() - OPENED;
 
 /** The countdown from `from` to `to`; a `to` before `from` is a broken fixture. */
 export function countdown(from: string, to: string): Countdown {
   const minutes = Math.floor((Date.parse(to) - Date.parse(from)) / MS_PER_MINUTE);
   if (!(minutes >= 0)) throw new Error(`${to} is not after ${from}`);
-  return { days: Math.floor(minutes / 1440), hours: Math.floor((minutes % 1440) / 60), minutes: minutes % 60 };
+  return countdownOf(minutes);
 }
-
-/** A countdown in words: `9h 45m`, with days when there are any: `3d 19h 35m`. */
-export const countdownText = ({ days, hours, minutes }: Countdown) => `${days > 0 ? `${days}d ` : ""}${hours}h ${minutes}m`;
 
 /** Week 4's deadline as the season's data holds it. */
 const WEEK4_DEADLINE_AT = deadlineOf(4);
@@ -132,6 +133,11 @@ export const WEEK4_DEADLINE = {
   countdown: countdownText(countdown(NOW, WEEK4_DEADLINE_AT)),
   at: WEEK4_DEADLINE_AT,
 } as const;
+
+const WEEK5_DEADLINE_AT = new Date(Date.parse(WEEK4_DEADLINE_AT) + MS_PER_WEEK).toISOString();
+
+/** Week 5's deadline, a week after Week 4's, made up as the season's data holds Weeks 1 to 4: the countdown turns to it once Week 4's passes. */
+export const WEEK5_DEADLINE = { local: momentIn(WEEK5_DEADLINE_AT, PREVIEW_ZONE), at: WEEK5_DEADLINE_AT } as const;
 
 /** Free transfers Baron Steal FC has for Week 4 before he makes any: Home's and Transfers' figure. */
 export const WEEK4_FREE_TRANSFERS = 2;

@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { internal } from "../_generated/api";
 import { refusal } from "../refusal.setup";
-import { LCK_2027 } from "../world/season";
+import { MADE_UP_2027 } from "../world/season.fixture";
 import { MS_PER_DAY } from "../../shared/time";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
@@ -9,8 +9,8 @@ import type { Pick, Squad } from "./squad";
 import { fullStrengthLine } from "./squads.fixture";
 import { SQUAD, clozer, faker, kingen, m, player, scout, season, world, zeus } from "./weekStore.setup";
 
-const won = (handle: string) => LCK_2027.prices[0]!.picks.find((p) => p.handle === handle)!.won;
-const BUDGET = LCK_2027.settings.budget!;
+const won = (handle: string) => MADE_UP_2027.prices[0]!.picks.find((p) => p.handle === handle)!.won;
+const BUDGET = MADE_UP_2027.settings.budget!;
 const bdd = player("Bdd", "KT", "mid");
 
 /** Split 1 is gameweek 1, Split 2 the rest (gameweeks 2 and 3 by default); gameweek 1's deadline passed, so Split 2's window is open. */

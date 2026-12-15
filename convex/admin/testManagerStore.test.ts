@@ -42,7 +42,8 @@ describe("test managers sign up as managers do (#400)", () => {
       expect(leagues).toBe(3);
       expect(captains).toBe(1);
     }
-  });
+    // Three seconds alone on 2027's real rosters; the full suite in parallel slows it past the default.
+  }, 60_000);
 
   test("a loyal fan's favourite team is the one he is loyal to: his squad holds its players", async () => {
     const t = await world();

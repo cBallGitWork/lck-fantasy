@@ -6,11 +6,7 @@
 // out: he just gets no cake.
 //   node scripts/fetch-birthdays.mjs src/fixtures/rosters.ts > data/lck/birthdays.json
 import { readFileSync } from "node:fs";
-
-const API = "https://lol.fandom.com/api.php";
-const RETRY_MS = 60_000;
-const TRIES = 5;
-const HEADERS = { "User-Agent": "flol-data-snapshot/1.0 (one-off snapshot)" };
+import { cargoQuery, handleOf, quote } from "./leaguepedia.mjs";
 
 const [rosterFile] = process.argv.slice(2);
 if (!rosterFile) throw new Error("Usage: node scripts/fetch-birthdays.mjs <rosters.ts>");
@@ -20,39 +16,19 @@ const teams = readFileSync(rosterFile, "utf8")
   .filter((line) => /^\s+[A-Z0-9]+: \[\[/.test(line))
   .map((line) => [...line.matchAll(/\["([^"]+)", "([^"]+)"\]/g)].map(([, handle, hangul]) => ({ handle, hangul })));
 
-const quote = (s) => `"${s.replaceAll('"', '\\"')}"`;
 const everyone = teams.flat();
-const params = new URLSearchParams({
-  action: "cargoquery",
-  format: "json",
+const rows = await cargoQuery({
   tables: "Players",
   fields: "Players.ID=id,Players.NativeName=hangul,Players.Birthdate=birthdate",
   where: `Players.NativeName IN (${everyone.map((p) => quote(p.hangul)).join(",")})`,
   limit: "500",
 });
-const rows = await query(params);
 const birthdays = {};
 const missing = [];
 for (const { handle, hangul } of everyone) {
-  // A disambiguated page is `Peter (Jeong Yun-su)`: the handle before the bracket.
-  const match = rows.find((r) => r.hangul === hangul && r.id.replace(/ \(.*\)$/, "").toLowerCase() === handle.toLowerCase());
+  const match = rows.find((r) => r.hangul === hangul && handleOf(r.id).toLowerCase() === handle.toLowerCase());
   if (match?.birthdate) birthdays[handle] = match.birthdate;
   else missing.push(handle);
-}
-
-async function query(params) {
-  for (let i = 0; i < TRIES; i++) {
-    const response = await fetch(`${API}?${params}`, { headers: HEADERS });
-    if (!response.ok) throw new Error(`Leaguepedia: ${response.status}`);
-    const json = await response.json();
-    if (json.error?.code === "ratelimited") {
-      await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
-      continue;
-    }
-    if (json.error) throw new Error(`Leaguepedia: ${json.error.code}: ${json.error.info}`);
-    return json.cargoquery.map((r) => r.title);
-  }
-  throw new Error(`Leaguepedia: still rate limited after ${TRIES} tries.`);
 }
 console.error(`No birthday on Leaguepedia: ${missing.join(", ") || "none"}`);
 console.log(

@@ -5,14 +5,14 @@ import type { Id } from "../_generated/dataModel";
 import { SIM_SETTING } from "../admin/clock";
 import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { newEntry, world, type T } from "../leagues/store.setup";
-import { LCK_2027 } from "../world/season";
+import { MADE_UP_2027 } from "../world/season.fixture";
 import { fullStrengthLine } from "./squads.fixture";
 import { lckOeId } from "../world/teams.fixture";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 
 const movePrices = internal.squads.priceMoveStore.movePrices;
 const m = (x: number) => Math.round(x * WON_PER_M);
-const FIRST = LCK_2027.prices[0]!.picks;
+const FIRST = MADE_UP_2027.prices[0]!.picks;
 const PRICE_LINES = [fullStrengthLine(1)];
 /** A price row's pick by handle, or a coach by its team's code. */
 const pick = (name: string) => FIRST.find((p) => p.handle === name || (p.role === "coach" && p.team === name))!;

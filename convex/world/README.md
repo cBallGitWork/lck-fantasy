@@ -6,6 +6,8 @@ The real world, for every region: competitions, seasons, stages, teams, players,
 - `seasonSettings.ts`: the validators for a season's settings and its stages'.
 - `simSeason.ts`: the sim's season, the LCK's 2026 laid out as 2027's from `data/lck/2026/sim-plan.json` into `season-2026.json` (`loadSimSeason`), and the rows it plays (`simRows`).
 - `simPrices.ts`: a sim split's first prices and line from the formula, on the split before and 2025 (spec/15, The replay).
+- `rosterPrices.ts`: a real season's first prices and line from the formula, on a rosters file and the two seasons before (spec/02, First prices); `scripts/first-prices.mjs` (`npm run prices:first`) writes them into the season file.
+- `season.fixture.ts`: test-only: the 2027 season file on the made-up prices the screens and tests share (`src/fixtures/prices.json`).
 - `teams.ts`: a team code's stored row, and each stored team's code, through data/<region>/teams.json's Oracle's Elixir ids.
 - `series.ts`: games grouped into series, and when a series turns final (spec/11, Final).
 - `world.fixture.ts`: test times: an hour, and spec/11's 3 hours to final. Test-only files carry two dots in their name, so Convex never deploys them: `*.fixture.ts` for test data.

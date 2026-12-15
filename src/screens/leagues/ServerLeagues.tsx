@@ -8,6 +8,7 @@ import { REGION_SEASON } from "../../../shared/region";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { browserZone, Empty, Loading, Toast, useSignIn } from "../../parts";
 import { leagueGo, PATHS } from "../../paths";
+import { forgetLeagueCode, keepLeagueCode, withStorage } from "../pick-team-signed-out/guestSquad";
 import { noteOnArrival, takeNote } from "./arrival";
 import { copy } from "./CopyKey";
 import { LEAGUE_NAME_MAX } from "./fixtures";
@@ -81,7 +82,12 @@ export function ServerLeagues() {
   const leaveLeague = useMutation(api.leagues.page.leaveLeague);
 
   // With no team to act for, a bare /leagues or a league's link starts at the front door (spec/09, spec/08).
-  if ((read === null || signedOut) && params.leagueId === undefined) return <Navigate to={PATHS.createTeam} replace />;
+  // A link's code is kept, so Join a league opens with it once the visitor has a team; opened, it is forgotten.
+  if ((read === null || signedOut) && params.leagueId === undefined) {
+    if (linkedCode) withStorage((storage) => keepLeagueCode(storage, linkedCode), undefined);
+    return <Navigate to={PATHS.createTeam} replace />;
+  }
+  if (linkedCode && read) withStorage(forgetLeagueCode, undefined);
 
   /** Runs a call; a refusal is said in a toast. True when it went through. */
   const act = async (call: () => Promise<unknown>) => {

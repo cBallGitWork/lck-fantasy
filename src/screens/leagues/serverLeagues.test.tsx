@@ -3,6 +3,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Standings, StandingsRow } from "../../../convex/leagues/standings";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
+import { keptStorage, stubStorage } from "../../testing/storage";
+import { GUEST_LEAGUE_KEY } from "../pick-team-signed-out/guestSquad";
 import { chaseText, WORDS } from "./words";
 
 const server = vi.hoisted(() => ({ mine: undefined as unknown, tables: {} as Record<string, unknown> }));
@@ -103,5 +105,17 @@ describe("the Leagues page on the server", () => {
     const out = await htmlAt("/leagues/join/gank-4tq1");
     expectInOrder(plain(out), ["Join a league", "Code or link"]);
     expect(out).toContain('value="GANK-4TQ1"');
+  });
+
+  test("LG-080: a league's link with no team keeps its code for after sign-up; opened with a team, it is forgotten", async () => {
+    const storage = keptStorage();
+    stubStorage(storage);
+    signedIn.value = false;
+    expect(plain(await htmlAt("/leagues/join/GANK-4TQ1"))).not.toContain("Join a league");
+    expect(storage.getItem(GUEST_LEAGUE_KEY)).toBe("GANK-4TQ1");
+
+    signedIn.value = true;
+    expect(await htmlAt("/leagues/join/GANK-4TQ1")).toContain('value="GANK-4TQ1"');
+    expect(storage.getItem(GUEST_LEAGUE_KEY)).toBeNull();
   });
 });

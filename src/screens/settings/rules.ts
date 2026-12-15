@@ -38,11 +38,19 @@ export interface Account {
   provider: "Google" | "Discord";
 }
 
-/** A line of the Delete sheet: what goes, and its detail where the sentence above hasn't said it. */
+/** A line of the Delete sheet: what goes, and its detail where the sentence above hasn't said it. `account` marks
+ *  a line that is the person's, not a region's team's (follows, spec/16), so deleting one region's team keeps it. */
 export interface DeleteRow {
   what: string;
   detail?: string;
+  account?: true;
 }
+
+/** What a delete erases: this region's team alone, or the whole account with every team (spec/12, Settings). */
+export type Deleting = "team" | "account";
+
+/** The Delete sheet's lines for what is deleted: deleting one region's team leaves the person's own lines. */
+export const rowsDeleted = (rows: DeleteRow[], deleting: Deleting) => (deleting === "team" ? rows.filter((row) => !row.account) : rows);
 
 /** Each setting's tab, in the order the tabs show them. */
 const FIELD_TABS: { [K in keyof SettingsValues]: SettingsTab } = {

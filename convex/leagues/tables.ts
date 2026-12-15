@@ -124,7 +124,7 @@ export function chaseTag(table: readonly TableRow[], entryId: string): ChaseTag 
 
 /** How a long table's first page is cut: its rows a page, the top rows it keeps, and the rows either
  *  side of the manager's own. Data, as the page size is (spec/08, The Leagues page). */
-interface FirstPageCut {
+export interface FirstPageCut {
   pageSize: number;
   top: number;
   around: number;

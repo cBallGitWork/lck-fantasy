@@ -1,7 +1,8 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { browserZone } from "../../parts";
-import { leagueGo, leagueJoinGo, PATHS, pathTo } from "../../paths";
+import { leagueGo, PATHS } from "../../paths";
+import { noteOnArrival, takeNote } from "./arrival";
 import { copy } from "./CopyKey";
 import { COMPETITION, JOINABLE, LEAGUES, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_LEAGUE_TABLES, NEW_TABLE, OPEN_LEAGUE_ID, PRIVATE_LEAGUE_CAP, REMOVED_FROM, SCORING_WEEKS } from "./fixtures";
 import type { LeagueActions, MakerMode, TableStatus } from "./LeagueTable";
@@ -22,23 +23,15 @@ import {
   type NewLeagueOpens,
   type OpenForm,
 } from "./rules";
-import { tableKey, type OverallGroup, type PrivateEntry, type TableTab } from "./types";
+import { joinLink } from "./server";
+import { FIRST_PAGE, tableKey, type OverallGroup, type PrivateEntry, type TableTab } from "./types";
 import { WORDS } from "./words";
-
-/** The page the made-up tables are: the top rows and the rows round yours. */
-const FIRST_PAGE = 1;
 
 /**
  * The made-up leagues, kept here so a league made or left survives the move between `/leagues` and
  * `/leagues/$leagueId`, two routes that each mount this screen. The backend holds them once wired (#38).
  */
 let kept: MyLeagues = MY_LEAGUES_NOW;
-
-/** A line the screen shows once it next mounts: a league deleted under you says so after the move to your leagues, a new route. */
-let noteOnArrival: string | undefined;
-
-/** A private league's link, as Copy link gives it: it opens Join a league with the code in (spec/08). */
-const joinLink = (code: string) => new URL(pathTo(leagueJoinGo(code)), location.origin).href;
 
 /** A picture's state (docs/design/approved/leagues/README.md): a sheet, the maker's mode, the leagues as they stand, the table's state, the league open. */
 export interface DevLeagues {
@@ -76,16 +69,12 @@ export function useLeagues({ leagueId: named, linkedCode, dev }: { leagueId?: st
   // An address naming no league shows that, never another league's table under it (plate.md, States: Empty).
   const noSuchLeague = opened.kind === "none" && named !== undefined;
   const league = "view" in opened ? opened.view : (mine.views[OPEN_LEAGUE_ID] ?? LEAGUES.overall!);
-  const [note, setNote] = useState(() => {
-    const arrived = noteOnArrival;
-    noteOnArrival = undefined;
-    return arrived;
-  });
+  const [note, setNote] = useState(takeNote);
   // A league deleted, even as you view it, says so and gives way to your leagues (spec/08; Craig, 8 Dec 2026).
   const deleted = opened.kind === "deleted";
   useEffect(() => {
     if (!deleted) return;
-    noteOnArrival = WORDS.leagueDeleted;
+    noteOnArrival(WORDS.leagueDeleted);
     void navigate({ to: PATHS.leagues, replace: true });
   }, [deleted, navigate]);
   const [tabs, setTabs] = useState<Record<string, TableTab>>({});

@@ -37,6 +37,7 @@ Keys, links, tabs, sheets and fields.
 - `SheetKeys.tsx`: a sheet's foot: `Back`, a text link, then its main action (a league's Leave, Following's Block).
 - `MainAction.tsx`: the screen's one filled key; disabled with its reason.
 - `OutlinedKey.tsx`: any other key; disabled with its reason.
+- `LeaveGuard.tsx`: `Leave without saving?` when a page with changes not saved is left; the browser's own question on a reload or a closed tab.
 
 ## display/
 
@@ -63,6 +64,7 @@ What shows a fact: tags, tables, lists, crests, states.
 - `Cake.tsx`: a cake after a name in his birthday's gameweek, on every screen (spec/13, Birthday week); nothing otherwise.
 - `BirthdayBanner.tsx`: the band across a card's top in its player's or coach's birthday week.
 - `TeamBar.tsx`: a small bar of a team's own kit colour before its code, wherever a list names a team; the first kit colour that shows on the ground (`data/lck/teams.json`).
+- `HangulBanner.tsx`: a team name in hangul as a banner in the favourite team's colours: Home's head and the profile's top (spec/13).
 - `TeamCode.tsx`: a team's bar, then its code, wherever a row names a team; `wide` is Transfers' 6px bar.
 - `Kit.tsx`: a team's kit beside its code at a measure, from `data/lck/shirts/<code>.svg`: either side of a fixture's time.
 - `PlayerPhoto.tsx`: a player's media-day portrait credited `Photo: LCK` (`PHOTO_CREDIT`), or his team's crest without one (spec/13).
@@ -91,4 +93,6 @@ Helpers with no look of their own.
 - `signIn.tsx`: `useSignIn`, the sign-in a screen reads: the providers open, signed in or not, Sign in and Sign out; the app fills it from Convex Auth (`src/app/app.tsx`).
 - `backToOpener.ts`: `useBackToOpener`, a card's ✕ back to whichever page opened it.
 - `firstClick.ts`: a key's click that acts once: a double click's second click is dropped, for keys that change under the pointer (Transfers' Sell and Buy, a buff's Play).
+- `online.ts`: `useOnline`, whether the browser has its connection: the offline line and the save keys read it.
+- `pressOutside.ts`: `onPressOutside`, closing an open menu on a press outside it.
 - `devState.ts`: `useDevState`, the approved picture's state a screen opens on `?state=` in dev only (`src/app/devStates.ts` lists them).

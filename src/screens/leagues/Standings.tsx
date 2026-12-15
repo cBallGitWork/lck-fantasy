@@ -50,7 +50,7 @@ export function Standings({
     : [];
   return (
     <Table
-      columns={[...columns(week, deadlinePassed, tiered, table.splitColumn), ...removeColumn]}
+      columns={[...columns(week, deadlinePassed, tiered, table.splitColumn, table.runs.flat().some((r) => r.captain)), ...removeColumn]}
       rows={table.runs.flat()}
       rowKey={(r) => String(r.rank)}
       selected={(r) => r.mine}
@@ -61,7 +61,7 @@ export function Standings({
   );
 }
 
-function columns(week: number, deadlinePassed: boolean, tiered: boolean, splitColumn?: string): Column<StandingRow>[] {
+function columns(week: number, deadlinePassed: boolean, tiered: boolean, splitColumn: string | undefined, captains: boolean): Column<StandingRow>[] {
   return [
     { key: "rank", head: WORDS.rank, width: "colRank", cell: Rank },
     { key: "move", head: "", width: "colFigure", cell: (r) => <RankMove move={r.move} /> },
@@ -77,7 +77,9 @@ function columns(week: number, deadlinePassed: boolean, tiered: boolean, splitCo
     { key: "name", head: WORDS.teamManager, fullText: (r) => `${r.teamName} · ${r.manager}`, cell: Name },
     ...(deadlinePassed
       ? [
-          { key: "captain", head: WORDS.captain, width: "colCaptain", cell: (r) => <RowPlayer team={r.captain.team} name={r.captain.name} /> } satisfies Column<StandingRow>,
+          ...(captains
+            ? [{ key: "captain", head: WORDS.captain, width: "colCaptain", cell: (r) => (r.captain ? <RowPlayer team={r.captain.team} name={r.captain.name} /> : NONE) } satisfies Column<StandingRow>]
+            : []),
           { key: "week", head: weekName(week), figure: true, width: "colScore", cell: (r) => r.week } satisfies Column<StandingRow>,
         ]
       : []),

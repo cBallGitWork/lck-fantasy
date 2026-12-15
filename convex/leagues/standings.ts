@@ -7,7 +7,7 @@ import { query, type QueryCtx } from "../_generated/server";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { findSeason, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
-import { myEntry } from "./page";
+import { myEntry, teamCodeOf } from "./page";
 import { chaseTag, leagueTable, rankMovement, type ChaseTag, type EntryGameweek, type LeagueMember, type TableRow } from "./tables";
 import { isRanked } from "./tiers";
 
@@ -81,11 +81,8 @@ async function leagueOf(ctx: QueryCtx, competition: string, league: Doc<"leagues
       return { kind: "overall" };
     case "country":
       return { kind: "country", country: league.country };
-    case "team": {
-      const team = (await teamCodesOf(ctx, competition)).get(league.team);
-      if (team === undefined) throw new Error(`League ${league._id}'s team ${league.team} isn't one of its competition's.`);
-      return { kind: "team", team };
-    }
+    case "team":
+      return { kind: "team", team: teamCodeOf(league, await teamCodesOf(ctx, competition)) };
     case "private": {
       const role: Role = league.maker === reader ? "maker" : isMember ? "member" : "visitor";
       const base = { kind: "private" as const, name: league.name, startGameweek: league.startGameweek, role };
@@ -109,18 +106,20 @@ async function latestStored(ctx: QueryCtx, season: Id<"seasons">, last: number):
  * private league's first gameweek, up to the latest gameweek stored. Ranked on total points and the
  * tie chain (`leagueTable`); a manager holds a rank only once their first gameweek is final, so
  * before gameweek 1 is final a league has no table (spec/08, Overall tiers; `isRanked`). Movement is
- * against the same table a gameweek earlier. Null when the league isn't the season's.
+ * against the same table a gameweek earlier. Null when the address names none of the season's leagues.
  */
 export const leagueStandings = query({
-  args: { ...seasonArgs, league: v.id("leagues"), split: v.optional(v.number()) },
-  handler: async (ctx, { league: leagueId, split, ...args }): Promise<Standings | null> => {
+  args: { ...seasonArgs, league: v.string(), split: v.optional(v.number()) },
+  handler: async (ctx, { league: address, split, ...args }): Promise<Standings | null> => {
     const found = await findSeason(ctx, args.competition, args.year);
-    const league = await ctx.db.get(leagueId);
+    // The id comes from the page's address, so one naming no league reads as none, never a thrown error.
+    const leagueId = ctx.db.normalizeId("leagues", address);
+    const league = leagueId === null ? null : await ctx.db.get(leagueId);
     if (found === null || league === null || league.season !== found.season._id) return null;
     const season = found.season._id;
     const mine = await myEntry(ctx, args);
     const reader = mine?.entry._id ?? null;
-    const memberRows = await ctx.db.query("leagueEntries").withIndex("by_league", (q) => q.eq("league", leagueId)).collect();
+    const memberRows = await ctx.db.query("leagueEntries").withIndex("by_league", (q) => q.eq("league", league._id)).collect();
     const isMember = reader !== null && memberRows.some((row) => row.entry === reader);
     const noTable = { league: await leagueOf(ctx, found.competition.name, league, reader, isMember), week: null, rows: [] };
 

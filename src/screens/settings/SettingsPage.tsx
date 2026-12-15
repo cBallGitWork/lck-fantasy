@@ -1,8 +1,19 @@
 import { useRef, useState } from "react";
 import { browserZone, LeaveGuard, LeaveSheet, SAVED_NEWS, useAnnounce } from "../../parts";
+import { REGION } from "../../../shared/region";
 import { DeleteSheet } from "./DeleteSheet";
 import { ACCOUNT, COUNTRIES, DEADLINE_AT, DELETE_ROWS, LOCKED, NAME_MAX, REMINDER_HOURS, SAVED, ZONES } from "./fixtures";
-import { canSave, changedFields, keepTheme, keptTheme, type Account, type DeleteRow, type SettingsTab, type SettingsValues } from "./rules";
+import {
+  canSave,
+  changedFields,
+  keepTheme,
+  keptTheme,
+  type Account,
+  type DeleteRow,
+  type Deleting,
+  type SettingsTab,
+  type SettingsValues,
+} from "./rules";
 import { SettingsView } from "./SettingsView";
 
 const DATA_FILE = "flol-data.json";
@@ -37,11 +48,14 @@ export function SettingsPage({
   countries = COUNTRIES,
   deleteRows = DELETE_ROWS,
   firstTab = "Team",
-  deleting: deletingAtStart = false,
+  deleting: deletingAtStart = null,
+  region = REGION.name,
+  otherTeamName,
   signingOut: signingOutAtStart = false,
   onSave = notConnected("Save"),
   onSignOut = notConnected("Sign out"),
   onDeleteAccount = notConnected("Delete account"),
+  onDeleteTeam = notConnected("Delete team"),
 }: {
   saved?: SettingsValues;
   draft?: SettingsValues;
@@ -55,13 +69,18 @@ export function SettingsPage({
   countries?: string[];
   deleteRows?: DeleteRow[];
   firstTab?: SettingsTab;
-  /** The Delete account sheet opens at once. */
-  deleting?: boolean;
+  /** The Delete sheet opens at once, for the account or this region's team. */
+  deleting?: Deleting | null;
+  /** This region's name: `LCK`. */
+  region?: string;
+  /** The manager's team in the other region, if they have one (spec/12: delete one region's team or the whole account). */
+  otherTeamName?: string;
   /** "Leave without saving?" opens at once, as Sign out with changes unsaved opens it. */
   signingOut?: boolean;
   onSave?: (values: SettingsValues) => void;
   onSignOut?: () => void;
   onDeleteAccount?: () => void;
+  onDeleteTeam?: () => void;
 }) {
   const [tab, setTab] = useState<SettingsTab>(firstTab);
   const [saved, setSaved] = useState(savedAtStart);
@@ -105,10 +124,21 @@ export function SettingsPage({
         countries={countries}
         onSignOut={unsaved ? () => setSigningOut(true) : onSignOut}
         onDownload={download}
-        onDelete={() => setDeleting(true)}
+        onDelete={setDeleting}
+        region={region}
+        {...(otherTeamName !== undefined ? { otherTeamName } : {})}
       />
       {deleting && (
-        <DeleteSheet teamName={saved.teamName} rows={deleteRows} onBack={() => setDeleting(false)} onDelete={onDeleteAccount} onDownload={download} />
+        <DeleteSheet
+          deleting={deleting}
+          teamName={saved.teamName}
+          {...(otherTeamName !== undefined ? { otherTeamName } : {})}
+          region={region}
+          rows={deleteRows}
+          onBack={() => setDeleting(null)}
+          onDelete={deleting === "team" ? onDeleteTeam : onDeleteAccount}
+          onDownload={download}
+        />
       )}
       {signingOut && <LeaveSheet onStay={() => setSigningOut(false)} onLeave={signOut} />}
       <LeaveGuard unsaved={unsaved} letGo={letGo} />

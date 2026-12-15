@@ -7,6 +7,7 @@ import { LeagueList } from "./LeagueList";
 import { LeaguesPage } from "./LeaguesPage";
 import { LeagueTable } from "./LeagueTable";
 import { OverallTable } from "./OverallTable";
+import { ServerLeagues } from "./ServerLeagues";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
 import { AT_CAP, BEFORE_DEADLINE, NO_PRIVATE, SOON, SOON_ID, UNRANKED } from "./stateFixtures";
 import { newLeagueOpens, useLeagues, type DevLeagues } from "./useLeagues";
@@ -20,8 +21,15 @@ const removePicked: OpenForm = REMOVE_PICK ? { kind: "remove", id: PICTURE_LEAGU
  * A league's link (`/leagues/join/$code`) opens Join a league with its code in; the manager still presses Join (spec/08).
  * In dev, `?state=` opens a picture's state: a sheet over the league, the maker's Admin menu, Rename or Remove, the cap, no private
  * league, a league yet to start, a table loading or failed, Overall before the deadline, or everyone Unranked.
+ * On a deployment it reads the server instead (`ServerLeagues`).
  */
 export function LeaguesScreen() {
+  if (!import.meta.env.VITE_CONVEX_URL) return <MadeUpLeagues />;
+  return <ServerLeagues />;
+}
+
+/** Without Convex (dev with no deployment, tests): the made-up Week 3. */
+function MadeUpLeagues() {
   const params = useParams({ strict: false });
   const dev = useDevState<DevLeagues>({
     admin: { mode: "admin" },

@@ -75,6 +75,11 @@
     "followCap": 50,
     "signUpOpen": true,
     "overallSplits": true,
+    "leagueTablePage": {
+      "pageSize": 50,
+      "top": 5,
+      "around": 2
+    },
     "tierCutoffs": [
       {
         "tier": "challenger",

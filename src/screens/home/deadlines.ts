@@ -9,7 +9,7 @@ export interface Deadline {
 }
 
 /** How many deadlines the panel lists after this week's. */
-export const NEXT_DEADLINE_COUNT = 3;
+const NEXT_DEADLINE_COUNT = 3;
 
 /**
  * The deadlines after `current`, soonest first, at most `NEXT_DEADLINE_COUNT`. Near a split's end they

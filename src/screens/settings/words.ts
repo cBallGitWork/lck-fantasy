@@ -94,8 +94,19 @@ export const sentTo = (email: string) => `Sent to ${email}`;
 /** `from Google`: how the manager signs in. */
 export const fromProvider = (provider: string) => `from ${provider}`;
 
-/** The Delete sheet's sentence, erased at once (docs/decisions.md): `Baron Steal FC is deleted at once. You can't undo this.` */
-export const erased = (team: string) => `${team} is deleted at once. You can't undo this.`;
+/** The Delete sheet's sentence, erased at once (docs/decisions.md): `Baron Steal FC is deleted at once. You can't undo this.`,
+ *  or with both regions' teams, `Baron Steal FC and Baron Steal EU are deleted at once. You can't undo this.` */
+export const erased = (teamNames: readonly string[]) =>
+  `${teamNames.join(" and ")} ${teamNames.length > 1 ? "are" : "is"} deleted at once. You can't undo this.`;
+
+/** `Baron Steal EU and your account stay.`: what deleting one region's team keeps (spec/12, Settings). */
+export const stays = (otherTeamName: string) => `${otherTeamName} and your account stay.`;
+
+/** `Delete LCK team`: the key deleting this region's team alone, for a manager with a team in another region too (spec/12). */
+export const deleteTeam = (region: string) => `Delete ${region} team`;
+
+/** `Delete LCK team?`: its sheet's title. */
+export const deleteTeamTitle = (region: string) => `${deleteTeam(region)}?`;
 
 /** `Weeks 1–3 · 187 pts`: the weeks played and the points they scored. */
 export const weeksPoints = (from: number, to: number, points: number) => `Weeks ${from}–${to} · ${points} pts`;

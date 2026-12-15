@@ -135,9 +135,9 @@ describe("Settings, each tab as its picture draws it", () => {
 
   // spec/12, Settings (Craig, 9 Dec 2026): Sign out with changes unsaved asks first (AC-812).
   test("Sign out with changes unsaved opens Leave without saving?, with Stay and Leave", () => {
-    const out = text(<SettingsPage firstTab="Account" {...PICTURE}signingOut />);
+    const out = text(<SettingsPage firstTab="Account" {...PICTURE} signingOut />);
     expectInOrder(out, ["Sign out", ...SAVE_BAR, LEAVE_WORDS.title, LEAVE_WORDS.stay, LEAVE_WORDS.leave]);
-    expect(text(<SettingsPage firstTab="Account" {...PICTURE}/>)).not.toContain(LEAVE_WORDS.title);
+    expect(text(<SettingsPage firstTab="Account" {...PICTURE} />)).not.toContain(LEAVE_WORDS.title);
   });
 
   test("Account with nothing unsaved has no save bar", () => {
@@ -168,7 +168,7 @@ describe("Settings, each tab as its picture draws it", () => {
 });
 
 test("the Delete sheet lists what goes, then Back and Delete account", () => {
-  const out = text(<DeleteSheet teamName={SAVED.teamName} rows={DELETE_ROWS} onBack={noop} onDelete={noop} onDownload={noop} />);
+  const out = text(<DeleteSheet teamName={SAVED.teamName} region="LCK" rows={DELETE_ROWS} onBack={noop} onDelete={noop} onDownload={noop} />);
   expectInOrder(out, [
     "Delete account?",
     "Baron Steal FC is deleted at once. You can't undo this.",

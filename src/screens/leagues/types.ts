@@ -58,8 +58,8 @@ export interface StandingRow {
   /** The manager's country, for the flag leading the Team · Manager cell (spec/16, Flags). */
   country: string;
   managerId: string;
-  /** The manager's Captain this week. */
-  captain: NamedPlayer;
+  /** The manager's Captain this week; unset where the server doesn't read one yet, which drops the column. */
+  captain?: NamedPlayer;
   week: number;
   total: number;
   /** The grouped split's points, beside season points on a group's table. */
@@ -132,6 +132,9 @@ export type NewTable = Pick<LeagueBase, "week" | "deadlinePassed" | "openTab">;
 
 /** This week, then each later one: never empty. */
 export type ScoringWeeks = [ScoringWeek, ...ScoringWeek[]];
+
+/** A table's first page: where a table opens, and where a new tab or Find me starts again. */
+export const FIRST_PAGE = 1;
 
 /** Where a table sits in `LeagueView.tables`: by tab, and by group on the grouped tab. */
 export const tableKey = (tabs: CompetitionTabs, tab: TableTab, group?: OverallGroup) => (group && tab === tabs.groupedTab ? `${tab}/${group}` : tab);

@@ -27,12 +27,13 @@ import {
   THEMES,
   zoneOf,
   type Account,
+  type Deleting,
   type SettingsTab,
   type SettingsValues,
   type ThemeChoice,
 } from "./rules";
 import "./settings.css";
-import { browserZoneLabel, changeLine, fromProvider, hoursBefore, sentTo, TAB_NAMES, THEME_NAMES, WORDS } from "./words";
+import { browserZoneLabel, changeLine, deleteTeam, fromProvider, hoursBefore, sentTo, TAB_NAMES, THEME_NAMES, WORDS } from "./words";
 
 const ON_OFF = [
   { value: "on", label: WORDS.on },
@@ -63,7 +64,11 @@ interface SettingsProps {
   countries: string[];
   onSignOut: () => void;
   onDownload: () => void;
-  onDelete: () => void;
+  onDelete: (deleting: Deleting) => void;
+  /** This region's name, as the team key reads it: `LCK`. */
+  region: string;
+  /** The manager's team in the other region: Account then offers deleting this region's team alone (spec/12). */
+  otherTeamName?: string;
 }
 
 /** Settings: the head, the four tabs, the chosen tab, the save bar while anything is unsaved, then the foot. */
@@ -197,8 +202,8 @@ function EmailsTab({ draft, onChange, account, reminderHours }: SettingsProps) {
   );
 }
 
-/** Account: the email and Sign out, what is public, Download my data, then Delete account. */
-function AccountTab({ account, onSignOut, onDownload, onDelete }: SettingsProps) {
+/** Account: the email and Sign out, what is public, Download my data, then Delete account, after Delete LCK team for a manager in both regions. */
+function AccountTab({ account, onSignOut, onDownload, onDelete, region, otherTeamName }: SettingsProps) {
   return (
     <>
       <section>
@@ -222,7 +227,10 @@ function AccountTab({ account, onSignOut, onDownload, onDelete }: SettingsProps)
         </Row>
       </section>
       <div className="settings__danger">
-        <OutlinedKey onClick={onDelete}>{WORDS.deleteAccount}</OutlinedKey>
+        <span className="settings__acts">
+          {otherTeamName !== undefined && <OutlinedKey onClick={() => onDelete("team")}>{deleteTeam(region)}</OutlinedKey>}
+          <OutlinedKey onClick={() => onDelete("account")}>{WORDS.deleteAccount}</OutlinedKey>
+        </span>
       </div>
     </>
   );

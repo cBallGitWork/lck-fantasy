@@ -8,7 +8,7 @@ import { overallTier, type Tier } from "../../../convex/leagues/tiers";
 import { HEADS, momentIn } from "../../parts";
 import { leagueJoinGo, pathTo } from "../../paths";
 import { REGION, SEASON_DATA, TIER_CUTOFFS } from "../../../shared/region";
-import { joinLine } from "./forms";
+import { joinLine } from "./rules";
 import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, ScoringWeek, StandingRow, Standings, TableTab } from "./types";
 import { atCap, supporters, WORDS } from "./words";
 
@@ -75,7 +75,7 @@ export function rowsOf(read: StandingsRead, tiered: boolean): StandingRow[] {
   return read.rows.map((row) => ({
     rank: row.rank,
     move: row.move,
-    team: row.teamName,
+    teamName: row.teamName,
     // Blank, not an error: a manager has no name until their account brings one (convex/leagues/standings.ts).
     manager: row.manager ?? "",
     country: row.country,

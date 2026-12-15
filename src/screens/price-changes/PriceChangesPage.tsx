@@ -1,5 +1,5 @@
 import { SIGNED_IN } from "../../fixtures/week3";
-import { Cake, type Column, cx, Empty, GoLink, LinkGo, MeDot, money, MoveMark, PageFrame, PageHead, pct, Table, TeamCode, Time, WeekStep } from "../../parts";
+import { Cake, type Column, cx, Empty, GoLink, ArrowLink, MeDot, money, MoveMark, PageFrame, PageHead, pct, Table, TeamCode, Time, WeekStep } from "../../parts";
 import { cardGo, type Go } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { PriceMove, PriceWeek } from "./fixtures";
@@ -76,7 +76,7 @@ export function PriceChangesPage({
               {WORDS.changed} <Time local={week.set.local} />
             </span>
           )}
-          {howPricesMove && <LinkGo go={howPricesMove}>{WORDS.howPricesMove}</LinkGo>}
+          {howPricesMove && <ArrowLink go={howPricesMove}>{WORDS.howPricesMove}</ArrowLink>}
         </div>
       )}
       <div className="price-changes__lists">

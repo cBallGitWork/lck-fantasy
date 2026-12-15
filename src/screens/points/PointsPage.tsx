@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { cx, FinalTag, LinkGo, LiveTag, NONE, PageFrame, PageHead, Panel, SeriesPanel, SideSponsor, ViewToggle, WeekStep } from "../../parts";
+import { ArrowLink, cx, FinalTag, LiveTag, NONE, PageFrame, PageHead, Panel, SeriesPanel, SideSponsor, ViewToggle, WeekStep } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
 import { BenchBar, BenchTile, RIFT_VIEW } from "../../rift";
 import "./points.css";
@@ -28,9 +28,9 @@ function Total({ data }: { data: PointsData }) {
         <div>
           <dt>{WORDS.highest}</dt>
           <dd>
-            <LinkGo go={managerWeekGo(data.highestBy, data.weekNumber)}>
+            <ArrowLink go={managerWeekGo(data.highestBy, data.weekNumber)}>
               <span className="num">{data.highest}</span>
-            </LinkGo>
+            </ArrowLink>
           </dd>
         </div>
       </dl>
@@ -38,7 +38,7 @@ function Total({ data }: { data: PointsData }) {
         <p className="points__live">
           <LiveTag />
           <b>{liveGame(data.live.home, data.live.away, data.live.game)}</b>
-          <LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>
+          <ArrowLink go={{ to: PATHS.live }}>{WORDS.watch}</ArrowLink>
         </p>
       )}
     </Panel>
@@ -110,9 +110,9 @@ export function PointsPage({
   );
 
   return (
-    <PageFrame screen="points" active="points" account={data.team} side={side} stickMain sponsorNoted seriesLive={data.live !== undefined}>
+    <PageFrame screen="points" active="points" account={data.teamName} side={side} stickMain sponsorNoted seriesLive={data.live !== undefined}>
       <PageHead
-        title={data.team}
+        title={data.teamName}
         hangul={data.hangul}
         line={
           <>

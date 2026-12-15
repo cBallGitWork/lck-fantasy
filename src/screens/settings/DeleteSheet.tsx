@@ -1,5 +1,5 @@
 import { MainAction, Modal } from "../../parts";
-import { rowsDeleted, type DeleteRow, type Deleting } from "./settings";
+import { rowsDeleted, type DeleteRow, type Deleting } from "./rules";
 import "./settings.css";
 import { deleteTeam, deleteTeamTitle, erased, stays, WORDS } from "./words";
 
@@ -10,8 +10,8 @@ import { deleteTeam, deleteTeamTitle, erased, stays, WORDS } from "./words";
  */
 export function DeleteSheet({
   deleting = "account",
-  team,
-  otherTeam,
+  teamName,
+  otherTeamName,
   region,
   rows,
   onBack,
@@ -19,9 +19,9 @@ export function DeleteSheet({
   onDownload,
 }: {
   deleting?: Deleting;
-  team: string;
+  teamName: string;
   /** The manager's team in the other region, if they have one. */
-  otherTeam?: string;
+  otherTeamName?: string;
   /** This region's name, as the team key reads it: `LCK`. */
   region: string;
   rows: DeleteRow[];
@@ -29,13 +29,13 @@ export function DeleteSheet({
   onDelete: () => void;
   onDownload: () => void;
 }) {
-  const teamOnly = deleting === "team" && otherTeam !== undefined;
-  const goes = teamOnly || otherTeam === undefined ? [team] : [team, otherTeam];
+  const teamOnly = deleting === "team" && otherTeamName !== undefined;
+  const goes = teamOnly || otherTeamName === undefined ? [teamName] : [teamName, otherTeamName];
   return (
     <Modal kind="sheet" title={teamOnly ? deleteTeamTitle(region) : WORDS.deleteTitle} onClose={onBack}>
       <p className="settings__lead">
         {erased(goes)}
-        {teamOnly && ` ${stays(otherTeam)}`}
+        {teamOnly && ` ${stays(otherTeamName)}`}
       </p>
       <ul className="settings__list">
         {rowsDeleted(rows, teamOnly ? "team" : "account").map((row) => (

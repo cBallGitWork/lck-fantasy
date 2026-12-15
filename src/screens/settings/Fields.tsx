@@ -3,7 +3,7 @@ import { TEAMS, type TeamCode } from "../../fixtures/week3";
 import { GoLink } from "../../parts";
 import { PATHS } from "../../paths";
 import { capName } from "../../../shared/names";
-import { counter } from "./settings";
+import { counter } from "./rules";
 import { WORDS } from "./words";
 
 // Settings' form pieces.

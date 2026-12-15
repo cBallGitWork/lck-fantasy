@@ -11,7 +11,7 @@ import { FAKER_SEASON, KKOMA_SEASON, type T1MemberSeason } from "../../fixtures/
 import { formOf, MY_PLAYERS, OFF_PAGE_PLAYERS, playerId, STATS_PLAYERS, WEEK3_SERIES_AT_POINTS, type TeamCode } from "../../fixtures/week3";
 import { weekPointsOf } from "../../fixtures/players";
 import type { RoleKey } from "../../rift";
-import { COACH_LINES, PLAYER_LINES, SEASON, type StatsRow } from "./stats";
+import { COACH_LINES, PLAYER_LINES, SEASON, type StatsRow } from "./rules";
 import { WORDS } from "./words";
 
 /** A price move is 0.5m in the picture. */

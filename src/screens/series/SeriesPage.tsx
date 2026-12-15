@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { Crest, cx, DOT, FinalTag, GoLink, LinkGo, LiveTag, NotFinalTag, PageFrame, score, TabPanel, Tabs, Tag, teamColour, Time, VERSUS, weekLine } from "../../parts";
+import { ArrowLink, Crest, cx, DOT, FinalTag, GoLink, LiveTag, NotFinalTag, PageFrame, score, TabPanel, Tabs, Tag, teamColour, Time, VERSUS, weekLine } from "../../parts";
 import { PATHS } from "../../paths";
 import "./series.css";
 import { RosterBoard } from "./Board";
@@ -55,7 +55,7 @@ function Meta({ when, watch, end, children }: { when: SeriesWhen; watch: boolean
     <div className="series__meta">
       {children}
       <Time local={when.local} />
-      {watch && <LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>}
+      {watch && <ArrowLink go={{ to: PATHS.live }}>{WORDS.watch}</ArrowLink>}
       {end}
     </div>
   );
@@ -95,7 +95,7 @@ function GameLines({ series }: { series: PlayedSeries }) {
             <Crest team={game.winner} size="crestGame" />
             <span className="series__won">{wonBy(game.winner)}</span>
             <span className="series__game-end num">{game.length}</span>
-            <LinkGo out={game.vod}>{WORDS.vod}</LinkGo>
+            <ArrowLink out={game.vod}>{WORDS.vod}</ArrowLink>
           </div>
         );
       })}

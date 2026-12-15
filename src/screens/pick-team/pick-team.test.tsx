@@ -7,8 +7,8 @@ import { expectInOrder, hovers, html, htmlAt, text } from "../../testing/render"
 import { measure } from "../../theme";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM, type PickPlayer } from "./fixtures";
-import { changeCount, pickNews, pickReducer, swapIds, type PickAction, type PickState } from "./model";
-import { PickTeamView } from "./PickTeam";
+import { changeCount, pickNews, pickReducer, swapIds, type PickAction, type PickState } from "./rules";
+import { PickTeamView } from "./PickTeamView";
 
 const roleOf = (id: string) => (PICK_TEAM_DATA.players[id] as PickPlayer).role;
 const priceOf = (id: string) => (PICK_TEAM_DATA.players[id] as PickPlayer).priceM;
@@ -98,7 +98,7 @@ test("Rift view, Faker tapped, no changes: the picture's content in its order", 
   expect(markup.match(/aria-label="Play /g)).toHaveLength(3);
   expect(hovers(markup)).toContainEqual(["Coach Diff", "Your coach scores ×3 this week"]);
   expect(out).not.toMatch(/\d left/);
-  expect(markup).not.toMatch(/class="link-go[^"]*" href="\/transfers"/);
+  expect(markup).not.toMatch(/class="arrow-link[^"]*" href="\/transfers"/);
   expect(markup).toContain('href="/player/faker?from=pickTeam"');
 });
 
@@ -127,7 +127,7 @@ test("Card view (1440-cards.png): the seven starters, then the bench as the same
     ...SIDE_TAIL,
   ]);
   const markup = html(view(PICK_TEAM_STATES.cards));
-  expect(markup.match(/class="pcard[ "]/g)).toHaveLength(9);
+  expect(markup.match(/class="lineup-card[ "]/g)).toHaveLength(9);
   expect(markup).toContain("bench-bar--cards");
   expect(markup).not.toContain("rift-map");
   expect(markup).not.toContain("tile__card");

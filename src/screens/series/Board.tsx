@@ -3,7 +3,7 @@ import { Cake, Crest, cx, eoOf, GoLink, Hint, MeDot, pct, signed, teamColour, Te
 import { cardGo } from "../../paths";
 import { RoleIcon, ROLE_KEYS, ROLE_NAME, type IconKey } from "../../rift";
 import { measureVar } from "../../theme/tokens";
-import "./board.css";
+import "./Board.css";
 import "./ownership.css";
 import type { Person, Roster, Side } from "./types";
 import { WORDS } from "./words";

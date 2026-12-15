@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { expectDeadlinePart, expectInOrder, html, noop, text, trucksOutsideCredit } from "../../testing/render";
-import { accept, decline, movesSummary, playerPoints, receiverLine, removeFollower, sendCheer, unfollow, type DeadlineItem } from "./feed";
+import { accept, decline, movesSummary, playerPoints, receiverLine, removeFollower, sendCheer, unfollow, type DeadlineItem } from "./rules";
 import { FOLLOWING, PICKER_AS_DRAWN } from "./fixtures";
 import { FollowingScreen } from ".";
 import { FollowingView } from "./FollowingView";

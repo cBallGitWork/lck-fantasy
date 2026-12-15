@@ -1,0 +1,15 @@
+/* The Rift is square, as big as the first screen allows, at the main column's left (Craig, 19 Nov 2026):
+   no wider than its column, 940 at most, and short enough to fit under the title line. Its tiles size
+   with it (`--share-*`, a share of its side). */
+.rift {
+  position: relative;
+  width: min(100%, var(--m-rift), calc(100svh - var(--m-rift-top)));
+  aspect-ratio: var(--ratio-rift);
+  container-type: inline-size;
+}
+/* On a window narrower than the top bar, as 200% zoom on a desk: the column's width (`fillNarrow`). */
+@media (max-width: 1000px) {
+  .rift--fill-narrow {
+    width: min(100%, var(--m-rift));
+  }
+}

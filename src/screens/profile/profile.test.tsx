@@ -1,15 +1,16 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { HIT_POINTS, MANAGER } from "../../fixtures/week3";
+import { HIT_POINTS, SAMPLE_MANAGER } from "../../fixtures/week3";
 import { HangulBanner, teamBanner } from "../../parts";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { PROFILE, type ProfileData } from "./fixtures";
 import { WORDS } from "./words";
-import { nextFollow, Profile, type ProfileTab } from ".";
+import { ProfilePage } from "./ProfilePage";
+import { nextFollow, type ProfileTab } from "./rules";
 import { ProfileSide } from "./ProfileSide";
 
 const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
-  <Profile data={data} account={MANAGER.team} initialTab={tab} initialWeek={week} />
+  <ProfilePage data={data} account={SAMPLE_MANAGER.teamName} initialTab={tab} initialWeek={week} />
 );
 
 // Her tier by her name, from the tier function: 21,804th of the shared Overall's 712,480 is the top
@@ -140,7 +141,7 @@ test("her country's flag sits before her name in the banner, named, and nowhere 
 test("the hangul banner is in the favourite team's colours, not grey text (spec/13-korean-touches.md:62-68; UI-350)", () => {
   const banner = (data: ProfileData) => html(page("Points", data)).match(/<h1 class="profile__hangul">(.*?)<\/h1>/)?.[1];
   expect(banner(PROFILE)).toBe(html(<HangulBanner hangul="쵸비는 바로 거기 있었다" team="GEN" />));
-  const baron = { ...PROFILE, manager: { ...PROFILE.manager, hangul: MANAGER.hangul, favouriteTeam: MANAGER.favouriteTeam } };
+  const baron = { ...PROFILE, manager: { ...PROFILE.manager, hangul: SAMPLE_MANAGER.hangul, favouriteTeam: SAMPLE_MANAGER.favouriteTeam } };
   expect(banner(baron)).toContain(`style="background:${teamBanner("T1")!.ground}`);
   expect(banner(baron)).toContain(">바론 스틸 FC<");
 });

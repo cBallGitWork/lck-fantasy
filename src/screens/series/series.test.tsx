@@ -1,15 +1,15 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { MANAGER, WEEK1_SERIES, WEEK2_SERIES, WEEK3_SERIES_AT_POINTS, WEEK4_SERIES } from "../../fixtures/week3";
+import { SAMPLE_MANAGER, WEEK1_SERIES, WEEK2_SERIES, WEEK3_SERIES_AT_POINTS, WEEK4_SERIES } from "../../fixtures/week3";
 import { PATHS, pathTo, seriesGo } from "../../paths";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { LINE } from "../../fixtures/games";
-import { eventOf, eventRows } from "./events";
+import { eventOf, eventRows } from "./rules";
 import { SERIES_BY_ID, SERIES_VIEWS } from "./fixtures";
 import { SeriesFinal, SeriesLive, SeriesNext } from "./SeriesPage";
 import { EVENT, WORDS } from "./words";
 
-const account = MANAGER.team;
+const account = SAMPLE_MANAGER.teamName;
 
 /** The page above its footer. */
 const page = (out: string) => out.split("<footer")[0] ?? "";

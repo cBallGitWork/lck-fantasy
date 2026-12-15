@@ -9,7 +9,7 @@ import schema from "../convex/schema";
 import { modules } from "../convex/test.setup";
 import { PLAYERS, RULES } from "../src/screens/pick-team-signed-out/fixtures";
 import { keepGuestSquad, readGuestSquad } from "../src/screens/pick-team-signed-out/guestSquad";
-import { add, autoFilled, EMPTY_SQUAD, guestPlayerOf, saveBlock } from "../src/screens/pick-team-signed-out/pick";
+import { add, autoFilled, EMPTY_SQUAD, guestPlayerOf, saveBlock } from "../src/screens/pick-team-signed-out/rules";
 import { savedOrRefused } from "../src/screens/pick-team-signed-out/save";
 import { keptStorage } from "../src/testing/storage";
 import { MS_PER_DAY } from "../shared/time";

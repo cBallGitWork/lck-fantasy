@@ -3,9 +3,9 @@ import { useDevState } from "../../parts";
 import { STREAMS } from "../../fixtures/streams";
 import { keepStream, keptStream, streamToPlay } from "../home/stream";
 import { IDLE_STREAMS, LIVE_DOWN, LIVE_IDLE, LIVE_NOW } from "./fixtures";
-import { LiveDown, LiveIdle, LiveNow } from "./Live";
+import { LiveDown, LiveIdle, LiveNow } from "./LivePage";
 
-export { LiveDown, LiveIdle, LiveNow } from "./Live";
+export { LiveDown, LiveIdle, LiveNow } from "./LivePage";
 
 /**
  * Live (docs/design/approved/live/), on the made-up Week 3 until the backend feeds it. It plays the

@@ -1,19 +1,19 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { expectInOrder, html } from "../../testing/render";
-import { LegalScreen } from "./index";
-import { blocks, runs } from "./legal";
+import { LegalPage } from "./LegalPage";
+import { blocks, runs } from "./rules";
 
 describe("Privacy and Terms, docs/legal/'s text as a plain page", () => {
   test("Privacy shows its text below the file's note, bold heads and lists kept", () => {
-    const out = html(<LegalScreen page="privacy" />);
+    const out = html(<LegalPage page="privacy" />);
     expect(out).toContain('data-screen="legal"');
     expect(out).not.toContain("A first draft for the beta");
     expectInOrder(out, ["Privacy", "<b>Who we are.</b> Flol is a free fantasy game", "<li>Convex: our database and sign-in.</li>", "Last updated: [date]."]);
   });
 
   test("Terms links its Privacy page", () => {
-    const out = html(<LegalScreen page="terms" />);
+    const out = html(<LegalPage page="terms" />);
     expectInOrder(out, ["Terms", "<b>The game.</b>", 'href="/privacy"', ">Privacy</a> page says"]);
   });
 });

@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { PATHS } from "../../paths";
 import { htmlAt, plain } from "../../testing/render";
 import { SPANS } from "./fixtures";
-import { nextView, START_VIEW, statsFromSearch, statsSearch } from "./stats";
+import { nextView, START_VIEW, statsFromSearch, statsSearch } from "./rules";
 
 const SPAN_VALUES = SPANS.map((s) => s.value);
 

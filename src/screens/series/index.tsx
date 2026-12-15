@@ -1,6 +1,6 @@
 import { useParams } from "@tanstack/react-router";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { Empty, LinkGo, PageFrame, useDevState } from "../../parts";
+import { Empty, ArrowLink, PageFrame, useDevState } from "../../parts";
 import { PATHS } from "../../paths";
 import { SERIES_BY_ID, SERIES_VIEWS } from "./fixtures";
 import { SeriesPage } from "./SeriesPage";
@@ -14,7 +14,7 @@ export function SeriesScreen() {
     return (
       <PageFrame screen="series" active="hub" account={SIGNED_IN}>
         <Empty title={WORDS.noSuchSeries}>
-          <LinkGo go={{ to: PATHS.hub }}>{WORDS.hub}</LinkGo>
+          <ArrowLink go={{ to: PATHS.hub }}>{WORDS.hub}</ArrowLink>
         </Empty>
       </PageFrame>
     );

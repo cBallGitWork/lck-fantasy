@@ -11,7 +11,7 @@ import { leagueGo, PATHS } from "../../paths";
 import { noteOnArrival, takeNote } from "./arrival";
 import { copy } from "./CopyKey";
 import { LEAGUE_NAME_MAX } from "./fixtures";
-import { codeOf, joinBoxCode, joinLine, type OpenForm } from "./forms";
+import { codeOf, joinBoxCode, joinLine, type OpenForm } from "./rules";
 import { LeagueList } from "./LeagueList";
 import { LeaguesPage } from "./LeaguesPage";
 import { LeagueTable, type LeagueActions, type TableProps } from "./LeagueTable";
@@ -151,7 +151,7 @@ export function ServerLeagues() {
     const actions: LeagueActions = {
       onCopyLink: () => (league.kind === "private" ? copy(WORDS.copyLink, joinLink(league.code)) : Promise.resolve(false)),
       onRename: (name) => void act(() => renameLeague({ ...REGION_SEASON, league: asLeague(leagueId), name })),
-      onRemove: (row) => openForm({ kind: "remove", id: leagueId, managerId: row.managerId, team: row.team }),
+      onRemove: (row) => openForm({ kind: "remove", id: leagueId, managerId: row.managerId, teamName: row.teamName }),
       onDelete: () => openForm({ kind: "delete", id: leagueId }),
       onLeave: () => openForm({ kind: "leave", id: leagueId }),
     };
@@ -194,7 +194,7 @@ export function ServerLeagues() {
       {form?.kind === "leave" && summary && <LeaveSheet name={summary.name} rank={summary.rank} size={summary.size} onLeave={() => void drop(form.id, leaveLeague)} onClose={close} />}
       {form?.kind === "remove" && (
         <RemoveSheet
-          team={form.team}
+          teamName={form.teamName}
           onRemove={() => {
             close();
             void act(() => removeFromLeague({ ...REGION_SEASON, league: asLeague(form.id), member: form.managerId as Id<"entries"> }));

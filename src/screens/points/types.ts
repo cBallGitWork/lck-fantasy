@@ -77,7 +77,7 @@ interface LeagueRank {
 
 /** Everything Points shows; the backend feeds it once a later issue wires it. */
 export interface PointsData {
-  team: string;
+  teamName: string;
   hangul: string;
   week: WeekNav;
   /** The week's number, for Highest's link to that manager's week. */

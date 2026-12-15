@@ -3,8 +3,8 @@
 import { expect, test } from "vitest";
 import { text } from "../../testing/render";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES, type PickPlayer } from "./fixtures";
-import { canSave, changeCount, pickNews, pickReducer, type PickAction, type PickState } from "./model";
-import { PickTeamView } from "./PickTeam";
+import { canSave, changeCount, pickNews, pickReducer, type PickAction, type PickState } from "./rules";
+import { PickTeamView } from "./PickTeamView";
 
 const reduce = pickReducer(
   (id) => (PICK_TEAM_DATA.players[id] as PickPlayer).role,

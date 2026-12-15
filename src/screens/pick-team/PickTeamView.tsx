@@ -1,12 +1,9 @@
-import { useReducer } from "react";
-import { cx, Deadline, LeaveGuard, MainAction, PageFrame, PageHead, Panel, SeriesList, SideSponsor, useAnnounce, ViewToggle } from "../../parts";
+import { cx, Deadline, MainAction, PageFrame, PageHead, Panel, SeriesList, SideSponsor, ViewToggle } from "../../parts";
 import { DoubleCaptainOn, VIEWS as BOARD_VIEWS } from "../../rift";
-import { Bench, CardBoard, RiftBoard } from "./boards";
+import { Bench, CardBoard, RiftBoard } from "./Boards";
 import { Buffs } from "./Buffs";
-import type { PickTeamData } from "./fixtures";
-import type { ViewProps } from "./format";
-import { canSave, changeCount, DOUBLE_CAPTAIN, pickNews, pickReducer, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
-import { PlayerCard } from "./PlayerCard";
+import { changeCount, DOUBLE_CAPTAIN, type PickView, type ViewProps } from "./rules";
+import { PickCard } from "./PickCard";
 import { changes as changesWord, WORDS } from "./words";
 import "./pick-team.css";
 
@@ -36,7 +33,7 @@ export function PickTeamView({ data, state, dispatch }: ViewProps) {
       sponsorNoted
       side={
         <>
-          {selected && <PlayerCard state={state} dispatch={dispatch} player={selected} />}
+          {selected && <PickCard state={state} dispatch={dispatch} player={selected} />}
           <Panel title={WORDS.seriesTitle} className="pick-team__series">
             <SeriesList series={data.series} />
           </Panel>
@@ -100,44 +97,5 @@ function SavePanel({ state, dispatch }: ViewProps) {
         </MainAction>
       </div>
     </Panel>
-  );
-}
-
-/** The page with its state: it starts from `initial`, and hands a saved team to `onSave` and a chosen view to `onView`. */
-export function PickTeamPage({
-  data,
-  initial,
-  onSave,
-  onView,
-}: {
-  data: PickTeamData;
-  initial: PickState;
-  onSave?: (team: PickTeam) => void;
-  /** The chosen view, for the browser to remember (spec/12). */
-  onView?: (view: PickView) => void;
-}) {
-  const playerOf = (id: string) => {
-    const player = data.players[id];
-    if (!player) throw new Error(`No player with id ${id}`);
-    return player;
-  };
-  const reduce = pickReducer(
-    (id) => playerOf(id).role,
-    (id) => playerOf(id).priceM,
-  );
-  const [state, dispatch] = useReducer(reduce, initial);
-  const announce = useAnnounce();
-  const send = (action: PickAction) => {
-    if (action.type === "save" && canSave(state)) onSave?.(state.draft);
-    if (action.type === "view") onView?.(action.view);
-    const news = pickNews(action, state, reduce(state, action), (id) => playerOf(id).name);
-    if (news) announce(news);
-    dispatch(action);
-  };
-  return (
-    <>
-      <PickTeamView data={data} state={state} dispatch={send} />
-      <LeaveGuard unsaved={changeCount(state.saved, state.draft, state.landed) > 0} />
-    </>
   );
 }

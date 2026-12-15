@@ -1,5 +1,5 @@
 import { CHEER_KINDS, CHEER_LABEL, CHEER_WORD, cx, Led, MainAction, Modal, ViewToggle, type CheerKind } from "../../parts";
-import { firstName, type CheerLine, type Manager } from "./feed";
+import { firstName, type CheerLine, type Manager } from "./rules";
 import { pickerNote, pickerTitle, WORDS } from "./words";
 import "./following.css";
 

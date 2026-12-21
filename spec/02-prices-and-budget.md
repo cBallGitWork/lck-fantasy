@@ -109,6 +109,8 @@ are set the same way for its Winter test.
   says rise, but 6% of managers sold him for bad fixtures, so he falls ₩0.2m (Craig, 19 Nov
   2026).
 - Form moves only a pick who played that gameweek; transfers and ownership count every week.
+- A Limitless week is invisible to prices: its transfers count for no move, and ownership reads
+  the squad saved before it (Craig, 21 Dec 2026) ([spec/06](06-buffs.md#limitless)).
 - A player who hasn't played yet can't take the low-ownership step down (Craig, 8 Dec 2026).
   Example: a rookie owned by 1% before his first series stays at his price. Example: DRX have a
   bye, so DuDu's form doesn't move him that week.
@@ -120,7 +122,7 @@ are set the same way for its Winter test.
 - A new manager's first squad is not transfers in: only changes to a squad saved at the last
   deadline count. It counts towards ownership. Example: 400 managers join in week 3 and 120 pick
   Faker: no transfers in, 120 more owners (Craig, 30 Nov 2026).
-- Transfers in an unlimited week (a knockout week, a split's opening week) count towards the 5%
+- Transfers in an unlimited week (a split's opening week, a Remake week) count towards the 5%
   like any other (Craig, 30 Nov 2026).
 - Prices don't move at a split's first deadline: the first move comes at its second, as FPL holds
   prices until gameweek 1 is played (Craig, 30 Nov 2026).

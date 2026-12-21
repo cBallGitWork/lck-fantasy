@@ -101,10 +101,15 @@ each value held as a stage setting:
 - The cap on players from one team (the coach counts) is 2 in the regular season and 3 in the
   knockouts. Three is the most, since three teams of three fill all 9 slots. Example: in the
   final week, 3 T1, 3 Gen.G and 3 HLE is a legal squad.
+- The final week keeps the cap at 3, though only 2 teams play: 6 of the 7 starters can score, the
+  same gap for everyone (Craig, 21 Dec 2026).
 - The budget stays in the knockouts but is raised, so a squad from the few good teams left is
-  affordable ("Final 3 means all good teams", Craig). The amount is set when the 2027 prices are
-  made.
-- Transfers are unlimited, with no hits.
+  affordable ("Final 3 means all good teams", Craig): ₩110m against the regular ₩100m, in every
+  knockout stage of both regions (Craig, 21 Dec 2026).
+- Transfers are the ordinary ones: 1 free a week, banked up to 3, each extra −6 (Craig, 21 Dec
+  2026; they were unlimited) ([spec/03](03-transfers.md#knockouts)).
+- No bigger bench in the knockouts, and no free sale of a knocked-out team's players: transfers
+  and Remake cover them (Craig, 21 Dec 2026).
 - Every series a player plays that week counts, each scoring its best 2 games
   ([spec/05](05-scoring.md)). Example: a team plays Bo5s on Wednesday and Saturday, so both
   count.

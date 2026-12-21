@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { internal } from "../_generated/api";
 import schema from "../schema";
 import { modules } from "../test.setup";
-import { LEC_2027 } from "./season";
+import { LCK_2027, LEC_2027 } from "./season";
 import schedule from "../../data/lec/schedule-2027.json";
 import rosters from "../../data/lec/rosters-2027.json";
 import lecTeams from "../../data/lec/teams.json";
@@ -22,6 +22,11 @@ describe("the LEC's 2027 season in data/lec", () => {
     expect(got.competition).toEqual({ name: "LEC", region: "Europe", timeZone: "Europe/Berlin", currency: "€" });
     expect(got.splits).toEqual([{ number: 1, name: "Winter" }]);
     expect(got.gameweeks).toHaveLength(LEC_2027.gameweeks.length);
+  });
+
+  test("its live feed reads the LEC's league page, never the LCK's", () => {
+    expect(LEC_2027.settings.live.leagueSlug).toBe("lec");
+    expect(LEC_2027.settings.live.leagueSlug).not.toBe(LCK_2027.settings.live.leagueSlug);
   });
 
   test("each week with series is one gameweek, its deadline 15 minutes before its first series", () => {

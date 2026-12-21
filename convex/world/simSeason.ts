@@ -94,9 +94,13 @@ export function simSeasonFile(plan: SimPlan, games: readonly OeGame[], lastYear:
   };
 }
 
-/** The league's ids across years, from data/lck's teams.json and players.json. */
+/** Each league's players with a new id in a later year's file (data/<region>/players.json); a league with none has no file. */
+const RENAMED_IDS: Record<string, readonly { oeId: string; pastOeIds: string[] }[]> = { LCK: lckPlayers.players };
+
+/** The league's ids across years, from data/<region>'s teams.json and players.json. */
 export function simIds(league: string): SimIds {
-  return { teams: codesByOeId(league), players: new Map(lckPlayers.players.flatMap((p) => p.pastOeIds.map((past) => [past, p.oeId] as const))) };
+  const renamed = RENAMED_IDS[league] ?? [];
+  return { teams: codesByOeId(league), players: new Map(renamed.flatMap((p) => p.pastOeIds.map((past) => [past, p.oeId] as const))) };
 }
 
 /** The Monday that starts `instant`'s week in `zone`, as that date's UTC midnight: a week's key. */

@@ -3,9 +3,13 @@
 import type { Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
 import lckTeams from "../../data/lck/teams.json";
+import lecTeams from "../../data/lec/teams.json";
 
 /** Each competition's teams by code, with the Oracle's Elixir id their stored row keeps. */
-const TEAMS_BY_COMPETITION: Record<string, readonly { code: string; oeId: string; pastOeIds?: string[] }[]> = { LCK: lckTeams.teams };
+const TEAMS_BY_COMPETITION: Record<string, readonly { code: string; oeId: string; pastOeIds?: string[] }[]> = {
+  LCK: lckTeams.teams,
+  LEC: [...lecTeams.teams, ...lecTeams.pastTeams],
+};
 
 /** Each Oracle's Elixir team id the competition's teams have had, this year's and earlier years', to its code. */
 export function codesByOeId(competition: string): Map<string, string> {

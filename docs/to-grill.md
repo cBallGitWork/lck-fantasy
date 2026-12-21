@@ -3,13 +3,6 @@
 What Craig hasn't settled yet. Nothing here is the product until a `/grill` moves it into
 [SPEC.md](../SPEC.md). A grill deletes the lines it settles.
 
-## The LEC, left over (18 Nov 2026)
-
-- Crests for the LEC teams made as the LCK's were ([docs/design/approved/crests](design/approved/crests/README.md)):
-  the real logos fetched from the web, then one designer describes each to another, with the
-  team's memes, fanbase, mascots and lore, and the second draws from that alone (Craig, 17 Nov
-  2026).
-
 ## The coach's level (9 Dec 2026)
 
 - In the 2026 backtest the coach scores 4.4 a series against support's 3.7, above the lowest role,

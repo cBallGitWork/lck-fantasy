@@ -4,6 +4,8 @@ Craig's answers only, from the `/grill` of 11 Nov 2026. Where this file is silen
 FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questions are in
 [docs/to-grill.md](../docs/to-grill.md).
 
+**Contents:** [The season](#the-season) · [The road to launch](#the-road-to-launch) · [Stages and their settings](#stages-and-their-settings) · [Gameweeks](#gameweeks) · [Knockouts](#knockouts)
+
 ## The season
 
 - The LCK Cup 2027 is played as a closed test, beside the LEC's Winter split (Craig, 18 Nov

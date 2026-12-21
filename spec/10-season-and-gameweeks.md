@@ -4,6 +4,8 @@ Craig's answers only, from the `/grill` of 11 Nov 2026. Where this file is silen
 FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questions are in
 [docs/to-grill.md](../docs/to-grill.md).
 
+**Contents:** [The season](#the-season) · [The road to launch](#the-road-to-launch) · [Stages and their settings](#stages-and-their-settings) · [Gameweeks](#gameweeks) · [Knockouts](#knockouts)
+
 ## The season
 
 - The LCK Cup 2027 is played as a closed test, beside the LEC's Winter split (Craig, 18 Nov
@@ -38,9 +40,23 @@ Craig, 18 Nov 2026.
    15 Jan) and the LCK Cup. Live data and live points from day one. Up to 50 people Craig
    invites, each by a personal link, and 1,000 test managers play; sign-up is closed to everyone
    else. Some play both regions, some one each. The cap of 50 is a setting.
+   - Both regions are on the site at once, at their own addresses with the region switcher
+     ([spec/16](16-regions.md#one-account-two-regions)). If the switcher isn't ready by 15 Jan, the
+     LEC opens alone on the testers' site and the LCK Cup joins once it is (Craig, 21 Dec 2026).
+   - The LEC's test runs to its final on 14 Mar 2027. Its playoff gameweeks are added once Riot
+     publishes their dates (Craig, 21 Dec 2026).
+   - The LCK Cup is the LCK region's own split, with its own buffs and its own first prices from
+     the formula on the 2027 rosters ([spec/02](02-prices-and-budget.md)) (Craig, 21 Dec 2026).
+   - The Cup's play-in and playoffs are knockout weeks ([Knockouts](#knockouts)); its group weeks,
+     Super Week's best-of-fives included, run on the normal rules (Craig, 21 Dec 2026). The Cup's
+     format is data. Checked 21 Dec 2026: two groups of five, two weeks of best-of-threes, a Super
+     Week of best-of-fives, a double-elimination play-in, then double-elimination best-of-five
+     playoffs; its dates are not yet announced (2026's ran 14 Jan to 1 Mar).
 3. **Public launch in spring**, if the tests go well: the LEC's Spring split and the LCK's Split
    1 open together, the site open 3 weeks before spring starts. January is too soon: opening 3
    weeks before 15 Jan would mean promoting over Christmas.
+   - Everyone starts fresh: January's teams, leagues and ranks are wiped before launch (Craig, 21
+     Dec 2026).
 
 ## Stages and their settings
 

@@ -3,7 +3,8 @@
 // form, owned %, season points and each series' points are Stats' (src/fixtures/players.ts).
 
 import { rankAmong, seriesPlayedBy } from "../../fixtures/players";
-import { BUFF_DOES, COMPETITION, SIGNED_IN, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, type BuffName, type PickTeamPick, type Series, type TeamCode } from "../../fixtures/week3";
+import { BUFF_DOES, COMPETITION, SIGNED_IN, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, WEEK5_DEADLINE, type BuffName, type PickTeamPick, type Series, type TeamCode } from "../../fixtures/week3";
+import type { DeadlineAt } from "../../parts";
 import type { Mark, PersonRole, SquadSlot } from "../../rift";
 import type { PickBuff, PickState, PickTeam } from "./model";
 
@@ -47,7 +48,10 @@ export interface PickTeamData {
   week: string;
   players: Record<string, PickPlayer>;
   series: readonly Series[];
-  deadline: { local: string; countdown: string };
+  /** This week's deadline, the one Save is for, as the data gives it at the preview's moment. */
+  deadline: DeadlineAt & { countdown: string };
+  /** The next gameweek's: the countdown turns to it once this week's passes (spec/12). */
+  nextDeadline: DeadlineAt;
   buffs: readonly PickBuffInfo[];
 }
 
@@ -99,6 +103,7 @@ export const PICK_TEAM_DATA: PickTeamData = {
   players: Object.fromEntries(PICK_TEAM_SQUAD.map((p) => [playerId(p.name), player(p)])),
   series: WEEK4_SERIES,
   deadline: WEEK4_DEADLINE,
+  nextDeadline: WEEK5_DEADLINE,
   buffs: [
     { name: "Bench Boost", does: BUFF_DOES["Bench Boost"], here: "benchBoost" },
     { name: "Double Captain", does: BUFF_DOES["Double Captain"], here: "doubleCaptain" },

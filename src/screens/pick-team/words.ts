@@ -12,6 +12,8 @@ export const WORDS = {
   saved: SAVED_NEWS,
   reset: "Reset",
   save: "Save team",
+  /** Save's reason once the week's deadline passes on the open page (spec/12). */
+  locked: "Deadline passed",
   /** The Save panel's name for a screen reader: it has no title. */
   saveLabel: "Your changes",
   buffs: "Buffs",

@@ -56,6 +56,7 @@ export {
 } from "./text/figures";
 export { money, mToWon, formatWon, WON_PER_M } from "./text/money";
 export { browserZone, momentIn, timeIn } from "./text/time";
+export { deadlineAt, untilChange, useDeadline, type DeadlineAt, type DeadlineNow } from "./util/deadline";
 export { MoveMark, PriceMove, RankMove } from "./display/Move";
 export { RowPlayer } from "./display/RowPlayer";
 export { browserStorage, rememberedView, rememberView, VIEW_KEYS, type ViewKey } from "./util/rememberedView";

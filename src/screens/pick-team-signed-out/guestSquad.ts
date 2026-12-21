@@ -1,6 +1,9 @@
 // A guest's squad, kept in this browser until sign-up (spec/09-onboarding.md, Picking as a guest).
 // It is only kept, never entered or scored: sign-up turns it into an entry (convex/signIn).
+// A league's link a guest opened is kept too, so Join a league opens with its code once they have a team (spec/08).
 import { PLAYER_ROLES, STARTER_SLOTS, type Pick, type Squad, type SquadPick } from "../../../convex/squads/squad";
+import { browserStorage } from "../../parts";
+import { leagueJoinGo, PATHS, type Go } from "../../paths";
 
 /** The browser storage key the guest's squad is kept under. */
 export const GUEST_SQUAD_KEY = "flol.guestSquad";
@@ -42,6 +45,40 @@ export function readGuestSquad(storage: Storage, competitionId: string): GuestSq
 /** Forget the kept squad: once it has become an entry, or when it can't be read. */
 export function forgetGuestSquad(storage: Storage): void {
   storage.removeItem(GUEST_SQUAD_KEY);
+}
+
+/** The browser storage key a league link's code is kept under while its guest signs up. */
+export const GUEST_LEAGUE_KEY = "flol.guestLeagueCode";
+
+// `Pick` here is a squad's pick, so the storage's three calls are named in full.
+type CodeStorage = { getItem: Storage["getItem"]; setItem: Storage["setItem"]; removeItem: Storage["removeItem"] };
+
+/** Keep the code of the league link a visitor with no team opened (spec/08, Private leagues). */
+export function keepLeagueCode(storage: CodeStorage, code: string): void {
+  storage.setItem(GUEST_LEAGUE_KEY, code);
+}
+
+/** Forget the kept code: Join a league has opened with it. */
+export function forgetLeagueCode(storage: CodeStorage): void {
+  storage.removeItem(GUEST_LEAGUE_KEY);
+}
+
+/** Where a manager goes once they have a team: Join a league with a kept link's code in, else Pick Team (spec/08, spec/09). */
+export function onwardGo(storage: CodeStorage): Go {
+  const code = storage.getItem(GUEST_LEAGUE_KEY);
+  return code ? leagueJoinGo(code) : { to: PATHS.pickTeam };
+}
+
+/** Runs `run` on the browser's storage; where it is blocked (a private window), says so and goes on. */
+export function withStorage<T>(run: (storage: Storage) => T, otherwise: T): T {
+  const storage = browserStorage();
+  if (storage === undefined) return otherwise;
+  try {
+    return run(storage);
+  } catch (error) {
+    console.error("A guest's squad or league link can't be kept in this browser:", error);
+    return otherwise;
+  }
 }
 
 /** On log-in: an account that already has a team keeps it, and the guest's squad is dropped with no

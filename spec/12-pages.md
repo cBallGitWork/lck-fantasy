@@ -135,7 +135,7 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     14.6 shows as 14 (Craig, 27 Nov 2026). It shows while
     the series is live, under the Not final tag (Craig, 27 Nov 2026, over 16 Nov's cut of your
     players' total alone). Craig, 28 Nov 2026:
-    - No multiplier counts in You: not a second Captain's under Double Captain, nor Coach Diff's.
+    - No multiplier counts in You: not a second Captain's under Double Captain.
       Bench Boost counts, as your bench's plain points are on the page. Example: bench Zeka scores
       12 under Bench Boost, so 12 is in You.
     - An auto-sub's points from the series count once the sub is made at the week's end, as on
@@ -263,10 +263,11 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
   - the next three deadlines. Example: `Week 5 · Wed 14 Apr 7:45am`. Near a split's end they roll
     on into the next split's first deadline once its date is known (Craig, 9 Dec 2026).
   - the buff played for the coming week, when there is one. Example: `Buff · Bench Boost`.
-- **A played buff** shows on Home and is played only on Pick Team (Craig, 27 Nov 2026). In the week
-  it is on, its name is a tag by the week's total. Before the deadline the lineup shows what it
-  changes: Bench Boost all nine as cards with no bench row, Double Captain both Captains' C, Coach
-  Diff `×3` on the coach's card.
+- **A played buff** shows on Home (Craig, 27 Nov 2026). Bench Boost and Double Captain are played
+  on Pick Team, Remake and Limitless on Transfers ([spec/06](06-buffs.md)) (Craig, 21 Dec 2026). In
+  the week it is on, its name is a tag by the week's total. Before the deadline the lineup shows
+  what it changes: Bench Boost all nine as cards with no bench row, Double Captain both Captains' C,
+  Limitless the week's squad.
 - **The week's series** with each one's result, live state or time, as Points' panel
   (Craig, 27 Nov 2026).
 - **All managers** (Craig, 27 Nov 2026): the week's most captained as a share of managers, and the
@@ -451,8 +452,9 @@ team's players and prices, replaces Champions.
 
 ## Buffs
 
-Buffs confirm as in FPL's Bench Boost: each can be cancelled until the deadline
-([spec/06](06-buffs.md)). Each has a Play key, which turns to Cancel while it is on this week (Craig, 19 Nov 2026).
+Bench Boost and Double Captain confirm as in FPL's Bench Boost: each can be cancelled until the
+deadline. Remake and Limitless, as FPL's Wildcard and Free Hit, can't be cancelled once confirmed
+([spec/06](06-buffs.md)) (Craig, 21 Dec 2026). Each has a Play key, which turns to Cancel while it is on this week (Craig, 19 Nov 2026).
 
 ## Words
 

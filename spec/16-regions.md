@@ -33,8 +33,9 @@ leagues and tables, on the same rules and the same pages.
 - LEC weeks are uneven: a team can play one series in a week and another two. Every series a
   player plays that week counts, as FPL's double gameweeks. Example: in Spring 2026's first week,
   six teams played twice and four once.
-- The playoffs use the LCK's knockout rules: the team cap rises from 2 to 3, the budget is raised,
-  transfers are unlimited and every series counts ([spec/10](10-season-and-gameweeks.md#knockouts)).
+- The playoffs use the LCK's knockout rules: the team cap rises from 2 to 3, the budget to ₩110m,
+  transfers are the ordinary ones and every series counts
+  ([spec/10](10-season-and-gameweeks.md#knockouts)) (Craig, 21 Dec 2026).
   The values are data for the region.
 - A week with no series is no gameweek: the game waits, as the LCK's does over MSI.
 

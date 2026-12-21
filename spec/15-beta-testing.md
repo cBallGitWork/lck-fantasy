@@ -22,8 +22,9 @@ it, so all of this is Flol's own.
   [spec/10](10-season-and-gameweeks.md#the-road-to-launch) sets out.
 - The LCK Cup is left out: the sim starts at Rounds 1-2, on 1 Apr 2026.
 - 2026's real dates are kept.
-- Knockout weeks (Road to MSI and the playoffs) loosen the rules: 3 per team, unlimited
-  transfers, ₩110m. Every other week: 2 per team, 1 free transfer, ₩100m. All are stage settings.
+- Knockout weeks (Road to MSI and the playoffs) loosen the rules: 3 per team and ₩110m. Every
+  other week: 2 per team and ₩100m. Transfers are the ordinary ones in both (Craig, 21 Dec 2026).
+  All are stage settings.
 - Its data is a snapshot kept in the repo (Oracle's Elixir's rows for the season, and the
   Leaguepedia pages for it), read by the same loaders as live data. A run needs no internet and
   comes out the same each time.

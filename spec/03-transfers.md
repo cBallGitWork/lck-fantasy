@@ -11,10 +11,12 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 - A manager gets one free transfer a gameweek. Each transfer beyond the free ones costs −6 points (Craig, 14 Nov 2026; it was −4).
 - Swapping the coach counts as a transfer, like swapping a player.
 - Unused free transfers bank, up to 3.
-- Before a season's first deadline, transfers are free and unlimited. Every manager then has 2
-  free transfers for gameweek 2, and gains 1 a week after that, up to the cap.
-- Split 2 starts the same way: unlimited before its first deadline, 2 free for its second
-  gameweek, then 1 a week up to 3.
+- Before a season's first deadline, transfers are free and unlimited. Every manager then has 3
+  free transfers for gameweek 2, and gains 1 a week after that, up to the cap (Craig, 21 Dec
+  2026; it was 2): more to do early keeps managers coming back.
+- Split 2 starts the same way: unlimited before its first deadline, 3 free for its second
+  gameweek, then 1 a week up to 3. So does every split in every region, the January tests
+  included (Craig, 21 Dec 2026).
 - All these numbers are data per competition, never code.
 - Wherever a transfer's cost shows, it says what it is, such as `−6 pts` and that it is a hit for
   an extra transfer, in Broadcast words (Craig, 30 Nov 2026, "Yes to all").
@@ -108,9 +110,10 @@ Craig, 13 Nov 2026:
 
 ## Knockouts
 
-- In knockout stages transfers are unlimited, with no hits; the team cap rises to 3 and the
-  budget is raised ([spec/10](10-season-and-gameweeks.md)).
-- In any week with unlimited transfers (a season's or split's first window, the knockouts),
+- Knockout weeks (Road to MSI, the playoffs, the LEC's playoffs) use the ordinary rules: 1 free
+  transfer a week, banked up to 3, each extra −6 (Craig, 21 Dec 2026; they were unlimited, which
+  made every knockout week a Free Hit). The team cap rises to 3 and the budget to ₩110m
+  ([spec/10](10-season-and-gameweeks.md#knockouts)).
+- Remake is the way to rebuild for the knockouts ([spec/06](06-buffs.md#remake)).
+- In any week with unlimited transfers (a season's or split's first window, a Remake week),
   Transfers reads Free transfers `Unlimited` and Cost `0`, as FPL (Craig, 8 Dec 2026).
-- A knockout week keeps the free-transfer bank as it was: 1 banked, then a Road to MSI week, still
-  1 after (Craig, 14 Nov 2026).

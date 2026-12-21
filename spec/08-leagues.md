@@ -26,7 +26,8 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
   split's points.
 - So Overall gives three global tables: the season, Split 1 and Split 2 ("And have a split 1 and
   2 league", Craig, 13 Nov 2026).
-- Ties on points go to fewer transfers, as in FPL. Only regular transfers count (Craig, 14 Nov 2026).
+- Ties on points go to fewer transfers, as in FPL. Only regular transfers count (Craig, 14 Nov 2026):
+  not those of an unlimited week, a Remake or a Limitless week (Craig, 21 Dec 2026).
   Still level: the most Captain points, then the lowest team value, then the lowest team id, so no
   two managers share a rank (Craig, 8 Dec 2026). The same in every league, Overall included.
   - Transfers and Captain points count over the tab's weeks, as points do: a Split 2 tab counts
@@ -179,7 +180,7 @@ As FPL's (Craig, 13 Nov 2026):
     Faker 10%.
   - Captains tied on share: the most expensive shows, then the first by name.
   - Buffs tied on share: the first by name (Craig, 9 Dec 2026). Example: Bench Boost before
-    Coach Diff.
+    Double Captain.
   - A tier nobody holds keeps its row, with a dash for its Captain and its buff.
 - A chase tag on the manager's own row shows the points to the rank above (16 pts to 1st), their
   lead over 2nd when 1st (+16 clear), and nothing when level on points, ranked apart by

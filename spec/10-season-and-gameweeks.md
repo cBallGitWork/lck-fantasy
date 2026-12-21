@@ -19,8 +19,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 
 Craig, 18 Nov 2026.
 
-1. **A simulated season** on its own copy of the site, which can be wiped and rerun, never
-   touching the real game's data.
+1. **A simulated season** on staging, which can be wiped and rerun, never touching the real
+   game's data ([spec/15](15-beta-testing.md)). No separate sim site: staging takes every merge
+   and runs the sim; the testers' live site is the other (Craig, 21 Dec 2026).
    - It replays the LCK's whole 2026 season under 2027's format: Split 1 with Road to MSI, Split 2
      with Legend and Rise, the playoffs. Buffs reset at the split and prices refresh.
    - Prices come from the approved formula ([spec/02](02-prices-and-budget.md)) run on 2025's

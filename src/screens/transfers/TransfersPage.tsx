@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Deadline, LeaveGuard, PageFrame, PageHead, SideSponsor, useAnnounce, ViewToggle } from "../../parts";
+import { Deadline, LeaveGuard, PageFrame, PageHead, SideSponsor, useAnnounce, useDeadline, ViewToggle, type DeadlineAt } from "../../parts";
 import { PATHS } from "../../paths";
 import { RIFT_VIEW, type SquadSlot } from "../../rift";
 import type { CardFacts } from "./card";
@@ -55,7 +55,12 @@ export interface TransfersPageProps {
   week: string;
   /** The last week whose points the List view shows. */
   lastWeek: number;
-  deadline: { local: string; countdown: string };
+  /** This week's deadline, the one Confirm is for. */
+  deadline: DeadlineAt & { countdown: string };
+  /** The next gameweek's: the countdown turns to it once this week's passes (spec/12). */
+  nextDeadline: DeadlineAt;
+  /** The clock, in ms: with it the deadline counts down, and passing it on the open page clears the plan and locks Confirm (spec/12, Craig, 8 Dec 2026). */
+  now?: () => number;
   squad: SquadPlayer[];
   players: ListPlayer[];
   rules: TransferRules;
@@ -97,9 +102,20 @@ function firstShown(squad: SquadPlayer[], plan: Plan): string | null {
 export function TransfersPage(props: TransfersPageProps) {
   const { squad, rules, fixtures } = props;
   const announce = useAnnounce();
-  const [plan, setPlan] = useState<Plan>(props.initialPlan ?? EMPTY_PLAN);
+  const deadline = useDeadline(props.deadline, props.nextDeadline, props.now);
+  /**
+   * Each plan is kept for the deadline it was made before: one made before a deadline that has since
+   * passed clears (spec/12, Craig, 8 Dec 2026). The page opens with its plan made before this week's.
+   */
+  const madeFor = `${props.deadline.at}${deadline.passed ? " passed" : ""}`;
+  const [planned, setPlanned] = useState({ for: props.deadline.at, plan: props.initialPlan ?? EMPTY_PLAN });
+  const plan = planned.for === madeFor ? planned.plan : EMPTY_PLAN;
+  const setPlan = (next: Plan) => setPlanned({ for: madeFor, plan: next });
   const [view, setView] = useState<View>(props.view ?? RIFT_VIEW);
-  const [reviewing, setReviewing] = useState(props.reviewing ?? false);
+  /** The confirm sheet, open for the plan it was opened on: a deadline passing closes it with the plan. */
+  const [reviewingFor, setReviewingFor] = useState(props.reviewing ? props.deadline.at : null);
+  const reviewing = reviewingFor === madeFor;
+  const setReviewing = (open: boolean) => setReviewingFor(open ? madeFor : null);
   const [note, setNote] = useState<Note | null>(null);
   const picked = props.players.find((p) => p.id === props.picked);
   const [shown, setShown] = useState<string | null>(() => picked?.id ?? firstShown(squad, plan));
@@ -179,7 +195,7 @@ export function TransfersPage(props: TransfersPageProps) {
               {props.competition} {props.week}
             </span>
             <span className="transfers__deadline">
-              <Deadline {...props.deadline} />
+              <Deadline local={deadline.local} countdown={deadline.countdown} />
             </span>
             <span className="transfers__views">
               <ViewToggle options={TRANSFER_VIEWS} chosen={view} onChoose={chooseView} label={WORDS.view} />
@@ -207,7 +223,7 @@ export function TransfersPage(props: TransfersPageProps) {
             hit={hit}
             bank={bank}
             draft={all.map((m, i) => ({ ...m, hit: hitOf(rules, i) }))}
-            block={props.loading ? WORDS.loading : reviewBlock(squad, plan, rules)}
+            block={props.loading || deadline.passed ? WORDS.loading : reviewBlock(squad, plan, rules)}
             onReset={reset}
             onReview={() => setReviewing(true)}
           />

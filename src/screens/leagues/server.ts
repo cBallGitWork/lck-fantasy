@@ -5,12 +5,13 @@ import type { MyLeague, PageRefusal } from "../../../convex/leagues/page";
 import type { Standings as StandingsRead, StandingsLeague } from "../../../convex/leagues/standings";
 import { firstPage, type FirstPageCut } from "../../../convex/leagues/tables";
 import { overallTier, type Tier } from "../../../convex/leagues/tiers";
+import type { WriteRefusal } from "../../../convex/signIn/writeLimits";
 import { HEADS, momentIn } from "../../parts";
 import { leagueJoinGo, pathTo } from "../../paths";
 import { REGION, SEASON_DATA, TIER_CUTOFFS } from "../../../shared/region";
 import { joinLine } from "./forms";
 import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, ScoringWeek, StandingRow, Standings, TableTab } from "./types";
-import { atCap, supporters, WORDS } from "./words";
+import { atCap, leagueWritesTill, supporters, WORDS } from "./words";
 
 /** The season's tabs, from its splits in data/<region>. Overall's Legend and Rise groups aren't read
  *  from the server yet, so no tab is grouped. */
@@ -104,16 +105,17 @@ export function pageWithMe(rows: readonly StandingRow[], pageSize: number): numb
 /** A private league's link, as Copy link gives it: it opens Join a league with the code in (spec/08). */
 export const joinLink = (code: string) => new URL(pathTo(leagueJoinGo(code)), location.origin).href;
 
-/** The line for a league action the server refused, in `zone`, the manager's: the cap, Join paused, or
- *  that it couldn't be done. Anything but a refusal is logged too, never only said (PHILOSOPHY.md). */
+/** The line for a league action the server refused, in `zone`, the manager's: the cap, Join paused, the
+ *  account's league-write limit, or that it couldn't be done. Anything but a refusal is logged too, never only said (PHILOSOPHY.md). */
 export function refusalLine(error: unknown, zone: string): string {
   if (!(error instanceof ConvexError)) {
     console.error("A league action failed:", error);
     return WORDS.actionFailed;
   }
-  const refusal = error.data as PageRefusal;
+  const refusal = error.data as PageRefusal | WriteRefusal;
   if (refusal.rule === "privateLeagueCap") return atCap(refusal.cap);
   if (refusal.rule === "joinPaused") return joinLine(refusal, zone);
+  if (refusal.rule === "tooManyWrites") return leagueWritesTill(momentIn(refusal.retryAt, zone));
   return WORDS.actionFailed;
 }
 

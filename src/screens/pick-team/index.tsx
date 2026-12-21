@@ -2,6 +2,7 @@ import { useSearch } from "@tanstack/react-router";
 import { SWAP_SEARCH } from "../../paths";
 import { rememberedView, rememberView, useDevState, VIEW_KEYS } from "../../parts";
 import { VIEWS as BOARD_VIEWS } from "../../rift";
+import { previewNow } from "../../fixtures/weeks";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES } from "./fixtures";
 import { slotOf, type PickView } from "./model";
 import { PickTeamPage, VIEWS } from "./PickTeam";
@@ -20,7 +21,7 @@ const keepView = (view: PickView) => {
 /**
  * Pick Team (docs/design/approved/pick-team/), on its made-up data until the backend feeds it. It opens on
  * the view shared with Points and Perfect game (spec/12). `?swap=faker` opens with that player tapped and
- * those he can swap with lit, as the player card's Swap with bench does. `?state=cards` or `swap` opens
+ * those he can swap with lit, as the player card's Swap with bench does. Its clock is the preview's, running on. `?state=cards` or `swap` opens
  * those pictures, in dev.
  */
 export function PickTeamScreen() {
@@ -30,5 +31,5 @@ export function PickTeamScreen() {
   const asked = search[SWAP_SEARCH];
   const swapping = typeof asked === "string" && slotOf(rift.draft, asked) ? asked : undefined;
   const initial = dev ?? { ...rift, view: keptView(), ...(swapping && { selected: swapping }) };
-  return <PickTeamPage data={PICK_TEAM_DATA} initial={initial} onView={keepView} />;
+  return <PickTeamPage data={PICK_TEAM_DATA} initial={initial} now={previewNow} onView={keepView} />;
 }

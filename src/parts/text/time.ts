@@ -43,3 +43,16 @@ export function momentIn(instant: string | number, zone: string, { date = false,
 export function timeIn(instant: string, zone: string): { local: string } {
   return { local: momentIn(instant, zone) };
 }
+
+/** The time left to a moment, in whole minutes. */
+export interface Countdown {
+  days: number;
+  hours: number;
+  minutes: number;
+}
+
+/** A number of minutes as days, hours and minutes. */
+export const countdownOf = (minutes: number): Countdown => ({ days: Math.floor(minutes / 1440), hours: Math.floor((minutes % 1440) / 60), minutes: minutes % 60 });
+
+/** A countdown in words: `9h 45m`, with days when there are any: `3d 19h 35m`. */
+export const countdownText = ({ days, hours, minutes }: Countdown) => `${days > 0 ? `${days}d ` : ""}${hours}h ${minutes}m`;

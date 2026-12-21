@@ -71,7 +71,9 @@ describe("test managers sign up as managers do (#400)", () => {
 
   test("a competition with no teams in data is said so, not skipped", async () => {
     const t = await world();
-    await t.mutation(internal.world.season.loadSeason, { data: LEC_2027 });
-    await expect(add(t, 1, [LCK, "LEC"])).rejects.toThrow("No LEC teams in data");
+    // The LEC's teams are data (#376): a made-up LPL has none.
+    const LPL = { ...LEC_2027, competition: { ...LEC_2027.competition, name: "LPL" } };
+    await t.mutation(internal.world.season.loadSeason, { data: LPL });
+    await expect(add(t, 1, [LCK, "LPL"])).rejects.toThrow("No LPL teams in data");
   });
 });

@@ -101,6 +101,9 @@ export const otherRegionCode = (competition: string) => `That code is for an ${c
 /** `Too many wrong codes. Try again Wed 3:40pm.`: Join paused till the hour is up (spec/08). */
 export const joinPausedTill = (when: string) => `Too many wrong codes. Try again ${when}.`;
 
+/** `Too many league changes. Try again Wed 3:40pm.`: the account's league-write limit is reached (spec/09). */
+export const leagueWritesTill = (when: string) => `Too many league changes. Try again ${when}.`;
+
 /** `LCK 2027 · from Week 3`: under a private league's name, its season and the week it counts from (spec/08). */
 export const seasonFrom = (season: string, week: number) => `${season}${DOT}from ${weekName(week)}`;
 

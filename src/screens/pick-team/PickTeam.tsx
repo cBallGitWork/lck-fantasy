@@ -1,5 +1,5 @@
 import { useReducer } from "react";
-import { cx, Deadline, LeaveGuard, MainAction, PageFrame, PageHead, Panel, SeriesList, SideSponsor, useAnnounce, ViewToggle } from "../../parts";
+import { cx, Deadline, LeaveGuard, MainAction, PageFrame, PageHead, Panel, SeriesList, SideSponsor, useAnnounce, useDeadline, ViewToggle } from "../../parts";
 import { DoubleCaptainOn, VIEWS as BOARD_VIEWS } from "../../rift";
 import { Bench, CardBoard, RiftBoard } from "./boards";
 import { Buffs } from "./Buffs";
@@ -21,9 +21,10 @@ export const VIEWS = [
  * deadline and the views; in Rift view the Rift at the left with the buffs, bench and Save in a column
  * beside it; in Card view (1440-cards.png) the seven cards in a row, the bench's two cards with the buffs
  * beside them under it, then Save as one bar.
- * The side column holds the tapped player's card and the week's series, both panels.
+ * The side column holds the tapped player's card and the week's series, both panels. Once the week's
+ * deadline has passed, `locked`, Save is off.
  */
-export function PickTeamView({ data, state, dispatch }: ViewProps) {
+export function PickTeamView({ data, state, dispatch, locked = false }: ViewProps & { locked?: boolean }) {
   const selected = state.selected ? data.players[state.selected] : undefined;
   const props = { data, state, dispatch };
   const rift = state.view === "rift";
@@ -75,14 +76,14 @@ export function PickTeamView({ data, state, dispatch }: ViewProps) {
             </>
           )}
         </DoubleCaptainOn>
-        <SavePanel {...props} />
+        <SavePanel {...props} locked={locked} />
       </div>
     </PageFrame>
   );
 }
 
 /** The changes not saved yet (a buff's card says it is on), Reset, then Save team (spec/12: nothing counts until Save). Just after a save it says Saved, as the live region does. */
-function SavePanel({ state, dispatch }: ViewProps) {
+function SavePanel({ state, dispatch, locked }: ViewProps & { locked: boolean }) {
   const changes = changeCount(state.saved, state.draft, state.landed);
   return (
     <Panel label={WORDS.saveLabel} className="pick-team__save">
@@ -95,7 +96,7 @@ function SavePanel({ state, dispatch }: ViewProps) {
       </div>
       {/* `No changes` already leads the panel, so the disabled key's own reason stays empty. */}
       <div className="pick-team__save-key">
-        <MainAction wide saves disabledReason={changes === 0 ? "" : undefined} onClick={() => dispatch({ type: "save" })}>
+        <MainAction wide saves disabledReason={locked ? WORDS.locked : changes === 0 ? "" : undefined} onClick={() => dispatch({ type: "save" })}>
           {WORDS.save}
         </MainAction>
       </div>
@@ -103,15 +104,22 @@ function SavePanel({ state, dispatch }: ViewProps) {
   );
 }
 
-/** The page with its state: it starts from `initial`, and hands a saved team to `onSave` and a chosen view to `onView`. */
+/**
+ * The page with its state: it starts from `initial`, and hands a saved team to `onSave` and a chosen view
+ * to `onView`. With a clock, `now`, its deadline counts down and, when it passes, turns to the next
+ * gameweek's and Save goes off for the locked week, without a reload (spec/12, Craig, 8 Dec 2026).
+ */
 export function PickTeamPage({
   data,
   initial,
+  now,
   onSave,
   onView,
 }: {
   data: PickTeamData;
   initial: PickState;
+  /** The clock, in ms. */
+  now?: () => number;
   onSave?: (team: PickTeam) => void;
   /** The chosen view, for the browser to remember (spec/12). */
   onView?: (view: PickView) => void;
@@ -126,8 +134,10 @@ export function PickTeamPage({
     (id) => playerOf(id).priceM,
   );
   const [state, dispatch] = useReducer(reduce, initial);
+  const { passed, local, countdown } = useDeadline(data.deadline, data.nextDeadline, now);
   const announce = useAnnounce();
   const send = (action: PickAction) => {
+    if (action.type === "save" && passed) return;
     if (action.type === "save" && canSave(state)) onSave?.(state.draft);
     if (action.type === "view") onView?.(action.view);
     const news = pickNews(action, state, reduce(state, action), (id) => playerOf(id).name);
@@ -136,7 +146,7 @@ export function PickTeamPage({
   };
   return (
     <>
-      <PickTeamView data={data} state={state} dispatch={send} />
+      <PickTeamView data={{ ...data, deadline: { ...data.deadline, local, countdown } }} state={state} dispatch={send} locked={passed} />
       <LeaveGuard unsaved={changeCount(state.saved, state.draft, state.landed) > 0} />
     </>
   );

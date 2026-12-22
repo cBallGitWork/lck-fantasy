@@ -22,8 +22,8 @@ const DATA = testManagerData as typeof testManagerData & { habits: TestManagerHa
  *  so a run of 1,000 is split to stay well inside a mutation's limits. */
 const BATCH = 25;
 
-/** The Terms' version a test manager's row holds: he never ticked the box. */
-const NO_TERMS = "none: never shown";
+/** The Terms' version held for an account the server made, a test manager's or a Spark run's: nobody ticked the box. */
+export const NO_TERMS = "none: never shown";
 
 const group = v.object({ competitions: v.array(v.string()), managers: v.number() });
 

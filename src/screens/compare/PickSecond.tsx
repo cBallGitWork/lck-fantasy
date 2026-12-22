@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { money, Table, TeamCode } from "../../parts";
+import { Empty, money, Table, TeamCode } from "../../parts";
 import { searchGroups } from "./rules";
 import type { ComparePlayer, SearchRow } from "./fixtures";
-import { findA, moreRoles, ROLE_PLURAL } from "./words";
+import { findA, moreRoles, noneFound, ROLE_PLURAL } from "./words";
 
 /**
  * The second player not picked yet: a search, his role listed first, then `All mids · Other roles ›`.
@@ -34,6 +34,7 @@ export function PickSecond({
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
+      {groups.length === 0 && <Empty title={noneFound(first.role)} />}
       {groups.map((group) => (
         <section key={group.role}>
           <h3 className="compare__group quiet">{ROLE_PLURAL[group.role]}</h3>

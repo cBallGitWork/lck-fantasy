@@ -1,5 +1,5 @@
 import { Link, type LinkComponentProps } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 import type { Go } from "../../paths";
 
 /**
@@ -11,6 +11,7 @@ export function GoLink({
   className,
   label,
   current,
+  onClick,
   children,
 }: {
   go: Go;
@@ -22,12 +23,14 @@ export function GoLink({
    * Points). The router marks a link to the page you are on itself.
    */
   current?: boolean;
+  /** Runs as the link is followed: a menu's closes the menu. */
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
   children: ReactNode;
 }) {
   // `Go` is checked against PATHS, the router's own paths, so this one cast is safe.
   const target = go as unknown as LinkComponentProps;
   return (
-    <Link {...target} className={className} aria-label={label} aria-current={current ? "page" : undefined}>
+    <Link {...target} className={className} aria-label={label} aria-current={current ? "page" : undefined} onClick={onClick}>
       {children}
     </Link>
   );

@@ -97,32 +97,45 @@ export function landingOf(team: PickTeam, priceOf: (id: string) => number): stri
   return secondCandidates(team).reduce<string | undefined>((best, id) => (best === undefined || priceOf(id) > priceOf(best) ? id : best), undefined);
 }
 
-type MarkAt = { team: PickTeam; id?: string };
+/** The slots that traded players through `start`: each one's saved player stands in the next in the draft, round to `start`; alone while nobody left it. */
+function tradedThrough(saved: PickTeam, draft: PickTeam, start: SquadSlot): SquadSlot[] {
+  const slots = [start];
+  let at = slotOf(draft, saved.slots[start]);
+  while (at && at !== start) {
+    slots.push(at);
+    at = slotOf(draft, saved.slots[at]);
+  }
+  return slots;
+}
 
-/** A C counts as moved when both its player and his slot change, so a swap that hands it on, or one that moves him, is no change of its own. */
-const markMoved = (from: MarkAt, to: MarkAt) => from.id !== undefined && to.id !== undefined && from.id !== to.id && slotOf(from.team, from.id) !== slotOf(to.team, to.id);
+/**
+ * Whether a C went from one player to another by its own key. A swap that takes its wearer to the bench hands it to whoever
+ * comes on in his slot (spec/04), so it is no change of its own there; with no bench slot in the trade, the key moved it.
+ */
+function markMoved(saved: PickTeam, draft: PickTeam, from?: string, to?: string): boolean {
+  if (from === undefined || to === undefined || from === to) return false;
+  const slot = slotOf(saved, from);
+  const handedOn = slot !== undefined && slot === slotOf(draft, to) && tradedThrough(saved, draft, slot).some(isBench);
+  return !handedOn;
+}
 
 /**
  * How many things the draft changes from the saved team: each swap (the fewest that turn the saved
- * places into the draft's, bench order included), the C handed to another player in another slot,
- * the buff, and the second C moved on from where it was saved or where Double Captain `landed` it
- * (spec/04: playing it counts one, the C it lands included).
+ * places into the draft's, bench order included), the C moved by its key, the buff, and the second C
+ * moved on from where it was saved or where Double Captain `landed` it (spec/04: playing it counts
+ * one, the C it lands included).
  */
 export function changeCount(saved: PickTeam, draft: PickTeam, landed?: string): number {
   const seen = new Set<SquadSlot>();
   let swaps = 0;
   for (const start of Object.keys(saved.slots) as SquadSlot[]) {
-    let at: SquadSlot | undefined = start;
-    let length = 0;
-    while (at && !seen.has(at)) {
-      seen.add(at);
-      length += 1;
-      at = slotOf(draft, saved.slots[at]);
-    }
-    swaps += Math.max(length - 1, 0);
+    if (seen.has(start)) continue;
+    const traded = tradedThrough(saved, draft, start);
+    for (const slot of traded) seen.add(slot);
+    swaps += traded.length - 1;
   }
-  const moved = Number(markMoved({ team: saved, id: saved.captain }, { team: draft, id: draft.captain }));
-  const secondMoved = Number(markMoved({ team: saved, id: saved.secondCaptain ?? landed }, { team: draft, id: draft.secondCaptain }));
+  const moved = Number(markMoved(saved, draft, saved.captain, draft.captain));
+  const secondMoved = Number(markMoved(saved, draft, saved.secondCaptain ?? landed, draft.secondCaptain));
   return swaps + moved + secondMoved + Number(saved.buff !== draft.buff);
 }
 

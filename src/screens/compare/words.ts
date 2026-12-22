@@ -43,3 +43,6 @@ export const findA = (role: PersonRole) => (role === "coach" ? "Find a coach" : 
 
 /** `Compare Faker`: the card's title before the second player is picked. */
 export const compareOne = (name: string) => `Compare ${name}`;
+
+/** `No players found`, `No coaches found`: under the search when no name matches. */
+export const noneFound = (role: PersonRole) => (role === "coach" ? "No coaches found" : "No players found");

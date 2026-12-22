@@ -123,7 +123,7 @@ describe("a series live (1440.png)", () => {
   test("links Live, Highest, Points, Following, All leagues and the warning row; Star and Flop open their week's Perfect game", () => {
     const markup = html(<Home data={HOME_LIVE} />);
     // Highest opens the week's top manager (Craig, 30 Nov 2026).
-    for (const href of ["/live", "/manager/marco-ruiz?week=%223%22", "/points", "/following", "/leagues", "/pick-team", "/perfect-game/2"]) expect(markup).toContain(`href="${href}"`);
+    for (const href of ["/live", "/manager/marco-ruiz?week=3", "/points", "/following", "/leagues", "/pick-team", "/perfect-game/2"]) expect(markup).toContain(`href="${href}"`);
     expect(markup).not.toContain('href="/perfect-game"');
   });
 });

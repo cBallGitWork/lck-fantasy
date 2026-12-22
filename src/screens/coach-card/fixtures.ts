@@ -29,7 +29,7 @@ const FORMAT = bestOf(BEST_OF);
 const NEXT: StripNext[] = T1_NEXT3.map(({ id, week, day, opponent, bestOf }) => ({ id, week, day, opponent, bestOf }));
 
 /** T1's next series, as the player card's Fixtures draws them. */
-const FIXTURES: FixtureRow[] = T1_FIXTURES.map(({ week, day, opponent, local }) => ({ week, day, opponent, format: FORMAT, local }));
+const FIXTURES: FixtureRow[] = T1_FIXTURES.map(({ id, week, day, opponent, local }) => ({ id, week, day, opponent, format: FORMAT, local }));
 
 /** His price in m in each of T1's series, in T1_PLAYED's order (newest first). */
 const HISTORY_PRICES = [7.0, 6.5, 6.5, 6.5, 6.5];
@@ -86,7 +86,7 @@ export const WEEK4_BEFORE_SERIES: CoachWeek = {
 const PLAYED_ROWS: HistoryRow[] = playedBy(KKOMA_SEASON).map(({ week, day, opponent, score, games, points, id }, i) => {
   const priceM = HISTORY_PRICES[i];
   if (priceM === undefined) throw new Error(`${HEAD.name} has no price for ${id}`);
-  return { week, day, opponent, score, games, priceM, points };
+  return { id, week, day, opponent, score, games, priceM, points };
 });
 
 const PAST_SEASONS = [
@@ -110,7 +110,7 @@ const PAST: StripPast[] = [
 const HISTORY_AT_POINTS: CoachHistory = {
   competition: COMPETITION_TITLE,
   rows: [
-    { week: WEEK3.week, day: LIVE.day, opponent: LIVE.opponent, score: LIVE.score, games: LIVE.games.length, priceM: AT_PICK_TEAM.priceM, points: LIVE.points, live: true },
+    { id: LIVE.id, week: WEEK3.week, day: LIVE.day, opponent: LIVE.opponent, score: LIVE.score, games: LIVE.games.length, priceM: AT_PICK_TEAM.priceM, points: LIVE.points, live: true },
     ...PLAYED_ROWS,
   ],
   past: PAST_SEASONS,

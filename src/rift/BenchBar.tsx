@@ -27,7 +27,6 @@ export function BenchTile({
   role,
   name,
   team,
-  detail,
   line,
   points,
   state,
@@ -44,9 +43,7 @@ export function BenchTile({
   price?: ReactNode;
   sell?: boolean;
   empty?: boolean;
-  /** Under his points, such as `Didn't play`. */
-  detail?: string;
-  /** The week's fixtures. */
+  /** The week's fixtures, or under his points, such as `Didn't play`. */
   line?: ReactNode;
   points?: ReactNode;
   /** `out` didn't play; `dim` while another is moved; `fit` where a move could go. */
@@ -66,7 +63,7 @@ export function BenchTile({
         name={name}
         team={team}
         points={points}
-        line={line ?? detail}
+        line={line}
         state={state === "out" ? "dim" : state}
         selected={selected}
         onSelect={onSelect}

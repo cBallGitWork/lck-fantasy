@@ -1,11 +1,11 @@
 import { cx } from "../parts";
 import "./RoleIcon.css";
-import type { IconKey } from "./roles";
+import type { SlotKey } from "./roles";
 import { ROLE_NAME } from "./words";
 
 // Position icons drawn after LoL's own: Top and Bot are opposite corners, Mid the diagonal,
 // Jungle a claw, Support a crest (points.html). Three tones: a, b and c, set in RoleIcon.css.
-function Paths({ role }: { role: IconKey }) {
+function Paths({ role }: { role: SlotKey }) {
   switch (role) {
     case "top":
       return (
@@ -47,7 +47,7 @@ function Paths({ role }: { role: IconKey }) {
 }
 
 /** A role's icon, 16 units square, drawn at the size its box gives it. */
-export function RoleIcon({ role, className }: { role: IconKey; className?: string }) {
+export function RoleIcon({ role, className }: { role: SlotKey; className?: string }) {
   return (
     <svg className={cx("role-icon", className)} viewBox="0 0 16 16" role="img" aria-label={ROLE_NAME[role]}>
       <Paths role={role} />

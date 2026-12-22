@@ -2,9 +2,8 @@
 // Pure, so the page's every control is tested without a browser. The rules themselves are built
 // in convex/squads/; this is only what the page shows while the manager is still choosing.
 
-import { against } from "../../parts";
-import { BENCH_SLOTS, LINEUP_ORDER, ROLE_KEYS, ROLE_NAME, type Mark, type PersonRole, type SquadSlot } from "../../rift";
-import { teamFull } from "../../parts";
+import { against, teamFull } from "../../parts";
+import { ROLE_KEYS, ROLE_NAME, SQUAD_SLOTS, type Mark, type PersonRole, type SquadSlot } from "../../rift";
 import { added, removed, restored, roleEmpty, toBuy, WORDS } from "./words";
 
 /** A player or coach as Transfers shows him: price in won, the last week's points, form, season total. */
@@ -63,12 +62,9 @@ export interface Step {
 /** What the last step did, as the list's top says it. */
 export type Note = Pick<Step, "toast" | "refused">;
 
-/** The nine slots in squad order. */
-export const SQUAD_SLOTS: readonly SquadSlot[] = [...LINEUP_ORDER, ...BENCH_SLOTS];
-
 const soldSlots = (plan: Plan) => SQUAD_SLOTS.filter((slot) => slot in plan.sold);
-const isEmpty = (plan: Plan, slot: SquadSlot) => slot in plan.sold && !plan.sold[slot];
-const emptyList = (plan: Plan) => SQUAD_SLOTS.filter((slot) => isEmpty(plan, slot));
+const isEmpty = (plan: Pick<Plan, "sold">, slot: SquadSlot) => slot in plan.sold && !plan.sold[slot];
+const emptyList = (plan: Pick<Plan, "sold">) => SQUAD_SLOTS.filter((slot) => isEmpty(plan, slot));
 
 export function outOf(squad: SquadPlayer[], slot: SquadSlot): SquadPlayer {
   const out = squad.find((p) => p.slot === slot);
@@ -152,11 +148,11 @@ export function add(squad: SquadPlayer[], plan: Plan, player: ListPlayer, rules:
   const own = squad.find((p) => p.id === player.id)?.slot;
   if (own) return buyBack(squad, plan, own, slot);
   const sold = { ...plan.sold, [slot]: player };
-  return { plan: { sold, replacing: SQUAD_SLOTS.find((s) => s in sold && !sold[s]) ?? null }, toast: added(player.name) };
+  return { plan: { sold, replacing: emptyList({ sold })[0] ?? null }, toast: added(player.name) };
 }
 
 /** A sold slot: who went out, and who came in (null until he picks). */
-interface Move {
+export interface Move {
   out: SquadPlayer;
   in: ListPlayer | null;
 }
@@ -191,17 +187,20 @@ export function pendingHit(rules: TransferRules, made: number): number {
   return rules.unlimited ? 0 : Math.max(0, made - rules.freeTransfers) * rules.hitPoints;
 }
 
-/** The bank now: every sale in, every buy out. Below zero while over the budget. */
-export function bankNow(squad: SquadPlayer[], plan: Plan, bank: number): number {
-  return moves(squad, plan).reduce((sum, m) => sum + m.out.priceWon - (m.in?.priceWon ?? 0), bank);
-}
+/** The bank after some moves: every sale in, every buy out. */
+const bankAfter = (made: readonly { out: ListPlayer; in: ListPlayer | null }[], bank: number) =>
+  made.reduce((sum, m) => sum + m.out.priceWon - (m.in?.priceWon ?? 0), bank);
+
+/** The bank now. Below zero while over the budget. */
+export const bankNow = (squad: SquadPlayer[], plan: Plan, bank: number) => bankAfter(moves(squad, plan), bank);
 
 /** The points the `i`th transfer made now costs: none in an unlimited week or while free ones are left, then the hit. */
 export const hitOf = (rules: TransferRules, i: number) => (rules.unlimited || i < rules.freeTransfers ? 0 : rules.hitPoints);
 
 /** Why Review and confirm is off: players still to buy, nothing to confirm, or over the budget. */
 export function reviewBlock(squad: SquadPlayer[], plan: Plan, rules: TransferRules): string | undefined {
-  if (emptySlots(plan) > 0) return toBuy(emptySlots(plan));
+  const empty = emptySlots(plan);
+  if (empty > 0) return toBuy(empty);
   if (transfersMade(squad, plan) === 0) return WORDS.noChanges;
   if (bankNow(squad, plan, rules.bank) < 0) return WORDS.overBudget;
   return undefined;
@@ -312,7 +311,7 @@ export function confirmTransfers(
       const p: SquadPlayer = { ...find(lineup[slot]), slot };
       return p.mark || !passed.has(slot) ? p : { ...p, mark: passed.get(slot) };
     }),
-    rules: { ...rules, freeTransfers: freeLeft(rules, pairs.length), bank: pairs.reduce((sum, m) => sum + m.out.priceWon - m.in.priceWon, rules.bank) },
+    rules: { ...rules, freeTransfers: freeLeft(rules, pairs.length), bank: bankAfter(pairs, rules.bank) },
     moves: pairs.map((m) => ({ out: m.out.name, in: m.in.name })),
     hit: pendingHit(rules, pairs.length),
   };

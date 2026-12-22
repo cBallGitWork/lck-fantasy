@@ -23,7 +23,7 @@ interface TileProps {
   flag?: string;
   /** One of your players. */
   me?: boolean;
-  /** His price in a dark chip over the card (Transfers). */
+  /** His price in a dark chip over the card (front door). */
   price?: ReactNode;
   /** A dark strip across the card's top, over the shirt: Transfers' `×` to sell and the price (approved/transfers/). */
   strip?: ReactNode;
@@ -33,8 +33,6 @@ interface TileProps {
   grouped?: boolean;
   /** A `×` at the card's top left: tapping the tile sells him (front door). */
   sell?: boolean;
-  /** A `↺` in the same corner: tapping the tile puts a sold player back (Transfers). */
-  restore?: boolean;
   /** The week's points, in the dark band under the name (Points, Perfect game). */
   points?: ReactNode;
   /** The band's line: the week's fixtures (Pick Team, Transfers), or each series' points under the points. */
@@ -44,7 +42,7 @@ interface TileProps {
   selected?: boolean;
   /** `dim` while another tile is being moved, or a bench player who didn't play; `fit` where it could go. */
   state?: "dim" | "fit";
-  /** An empty slot (front door, a sold one on Transfers): dashed, `name` its role, `+` under it. */
+  /** An empty slot (front door): dashed, `name` its role, `+` under it. */
   empty?: boolean;
   onSelect?: () => void;
 }
@@ -67,7 +65,7 @@ export function NewsFlag({ flag, className = "tile__flag" }: { flag: string; cla
 
 /**
  * One player on the Rift or the bench, as the approved picture draws him (docs/design/approved/pick-team/):
- * his price chip on Transfers; on the Rift, his role strip; his team's kit on a solid card with C past its
+ * his price chip on the front door; on the Rift, his role strip; his team's kit on a solid card with C past its
  * top right corner and his news on the strip; his team code and name on a white plate; then a band: his
  * points and series, or his fixtures.
  */
@@ -88,9 +86,9 @@ export function Tile(p: TileProps) {
             <SlotName slot={p.slot} label={ROLE_NAME[p.slot]} />
           </div>
         )}
-        {(p.sell || p.restore) && (
+        {p.sell && (
           <span className="tile__sell" aria-hidden="true">
-            {p.restore ? "↺" : "×"}
+            ×
           </span>
         )}
         {p.flag && <NewsFlag flag={p.flag} />}

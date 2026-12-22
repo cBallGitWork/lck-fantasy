@@ -25,7 +25,6 @@ import {
   reviewBlock,
   roleFilterFor,
   slotHolding,
-  transfersMade,
   type Confirm,
   type Fixture,
   type ListFilters,
@@ -125,43 +124,32 @@ export function TransfersPage(props: TransfersPageProps) {
   const [shown, setShown] = useState<string | null>(() => picked?.id ?? firstShown(squad, plan));
   const [filters, setFilters] = useState<ListFilters>({ ...NO_FILTERS, role: picked?.role ?? roleFilterFor(squad, plan) });
 
-  const made = transfersMade(squad, plan);
-  const hit = pendingHit(rules, made);
-  const bank = bankNow(squad, plan, rules.bank);
   const all = moves(squad, plan);
   const done = all.filter(isMade);
+  const made = done.length;
+  const hit = pendingHit(rules, made);
+  const bank = bankNow(squad, plan, rules.bank);
   const groups = byRole(squad, plan);
   const card = shown ? [...squad, ...props.players].find((p) => p.id === shown) : undefined;
   const bought = new Set(done.map((m) => m.in.id));
   const isNew = (holder: SlotHolder) => !holder.empty && bought.has(holder.player.id);
   const show = (holder: SlotHolder) => setShown(holder.player.id);
 
-  /** A step taken: the plan after it; the list moves to a newly sold player's role; his card shows. */
+  /**
+   * A step taken: the plan after it; the list moves to a newly sold player's role; his card shows.
+   * What it did, or why not, is said at the list's top (Craig, 26 Nov 2026), a sale's and a restore's
+   * too, so it never still names a buy a later step undid. The line is a live region, so it is read out.
+   */
   const take = (step: Step, who: string) => {
+    setNote(step);
     if (step.plan === plan) return;
     if (step.plan.replacing && step.plan.replacing !== plan.replacing) setFilters({ ...filters, role: roleFilterFor(squad, step.plan) });
     setPlan(step.plan);
     setShown(who);
   };
-  /**
-   * What the last step did is said at the list's top (Craig, 26 Nov 2026), a sale's and a restore's
-   * too, so it never still names a buy a later step undid. The line is a live region, so it is read out.
-   */
-  const sell = (slot: SquadSlot) => {
-    const step = remove(squad, plan, slot);
-    take(step, (inSlot(squad, plan, slot) ?? outOf(squad, slot)).id);
-    setNote(step);
-  };
-  const putBack = (slot: SquadSlot) => {
-    const step = restore(squad, plan, slot, rules);
-    take(step, outOf(squad, slot).id);
-    setNote(step);
-  };
-  const buy = (p: ListPlayer) => {
-    const step = add(squad, plan, p, rules);
-    take(step, p.id);
-    setNote(step);
-  };
+  const sell = (slot: SquadSlot) => take(remove(squad, plan, slot), (inSlot(squad, plan, slot) ?? outOf(squad, slot)).id);
+  const putBack = (slot: SquadSlot) => take(restore(squad, plan, slot, rules), outOf(squad, slot).id);
+  const buy = (p: ListPlayer) => take(add(squad, plan, p, rules), p.id);
   /** An empty slot's `+`: the list fills it, on its sold player's role. */
   const fill = (slot: SquadSlot) => {
     const next = { ...plan, replacing: slot };

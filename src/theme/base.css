@@ -101,9 +101,12 @@ a {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* A search field's edge: mid, 3:1 or more on its ground, as a field must be (plate, Accessibility); never --line. */
+/* A search field's edge and its hint: mid, 3:1 or more on its ground, as a field must be (plate, Accessibility); never --line. */
 input[type="search"] {
   border: var(--m-rule) solid var(--mid);
+}
+input[type="search"]::placeholder {
+  color: var(--mid);
 }
 /* Every table: full width, collapsed rules; its head cells in mid grey over a --line rule. */
 table {

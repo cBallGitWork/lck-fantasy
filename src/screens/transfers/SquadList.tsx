@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { Cake, cx, firstClick, formatWon, oneDecimal, Panel, pointsOf, TeamCode, weekName } from "../../parts";
-import { ROLE_NAME, Shirt, type PersonRole } from "../../rift";
-import type { SlotHolder } from "./lineup";
+import { ROLE_NAME, Shirt } from "../../rift";
+import type { RoleGroup, SlotHolder } from "./lineup";
 import { weekAgainst, type Fixture } from "./plan";
 import { keyFor, WORDS } from "./words";
 import "./SquadList.css";
@@ -20,7 +20,7 @@ export function SquadList({
   onShow,
   onTap,
 }: {
-  groups: { role: PersonRole; holders: SlotHolder[] }[];
+  groups: RoleGroup[];
   fixtures: Record<string, Fixture[]>;
   /** The last week whose points the list shows. */
   lastWeek: number;

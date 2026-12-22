@@ -1,5 +1,6 @@
 // The roles and lineup slots, named once (spec/01; plate.md, Card view). Their names are words.ts's.
 
+import type { SquadSettings, StarterSlot } from "../../convex/squads/squad";
 import { sum } from "../../shared/sum";
 import { SEASON_DATA } from "../../shared/region";
 
@@ -13,8 +14,6 @@ export const BENCH_SLOTS: readonly BenchSlot[] = ["bench1", "bench2"];
 /** Any of the nine places in a squad. */
 export type SquadSlot = SlotKey | BenchSlot;
 export const isBench = (slot: SquadSlot | undefined): slot is BenchSlot => slot === "bench1" || slot === "bench2";
-/** What a role icon can show. */
-export type IconKey = SlotKey;
 
 /** The five player roles, in lineup order. */
 export const ROLE_KEYS: readonly RoleKey[] = ["top", "jng", "mid", "bot", "sup"];
@@ -25,10 +24,22 @@ export const PERSON_ROLES: readonly PersonRole[] = [...ROLE_KEYS, "coach"];
 /** The seven starters in the LCK broadcast's lineup order. */
 export const LINEUP_ORDER: readonly SlotKey[] = [...ROLE_KEYS, "flex", "coach"];
 
-const { starterSlots, benchSize } = SEASON_DATA.settings.squad;
+/** The nine places in squad order: the starters, then the bench. */
+export const SQUAD_SLOTS: readonly SquadSlot[] = [...LINEUP_ORDER, ...BENCH_SLOTS];
 
-/** A squad's nine: the seven starters and the bench, as the season's data holds them. */
-export const SQUAD_SIZE = sum(Object.values(starterSlots)) + benchSize;
+/** How many places a squad has: the starters' slots and the bench. */
+export const squadSize = ({ starterSlots, benchSize }: Pick<SquadSettings, "starterSlots" | "benchSize">) => sum(Object.values(starterSlots)) + benchSize;
+
+/** A squad's nine, as the season's data holds them. */
+export const SQUAD_SIZE = squadSize(SEASON_DATA.settings.squad);
+
+/** The server's starter slots, its roles among them, as the Rift's. */
+export const RIFT_SLOT_OF = { top: "top", jungle: "jng", mid: "mid", bot: "bot", support: "sup", flex: "flex", coach: "coach" } as const satisfies Record<StarterSlot, SlotKey>;
+
+/** The Rift's slots as the server's. */
+export const STARTER_SLOT_OF = Object.fromEntries(Object.entries(RIFT_SLOT_OF).map(([starter, rift]) => [rift, starter])) as {
+  [S in StarterSlot as (typeof RIFT_SLOT_OF)[S]]: S;
+};
 
 /** The role a Flex plays; every other slot, and the coach, plays none. */
 export function flexPlays(slot: SquadSlot, role: PersonRole): RoleKey | undefined {

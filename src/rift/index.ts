@@ -11,9 +11,12 @@ export {
   isBench,
   LINEUP_ORDER,
   PERSON_ROLES,
+  RIFT_SLOT_OF,
   ROLE_KEYS,
   SQUAD_SIZE,
-  type IconKey,
+  SQUAD_SLOTS,
+  squadSize,
+  STARTER_SLOT_OF,
   type PersonRole,
   type RoleKey,
   type SlotKey,
@@ -25,4 +28,4 @@ export { RIFT_SLOTS, type RiftPoint } from "./slots";
 export { DoubleCaptainOn, MarkBadge, type Mark } from "./MarkBadge";
 export { NewsFlag, Rift, Tile } from "./Tile";
 export { RIFT_VIEW, type BoardView } from "./views";
-export { benchPlace, MARK_NAME, markKey, markNews, ROLE_NAME, VIEWS } from "./words";
+export { benchPlace, MARK_NAME, markKey, markNews, rankedAmong, ROLE_NAME, ROLE_PLURAL, SQUAD_WORDS, VIEWS } from "./words";

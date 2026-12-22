@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Cake, Crest, cx, eoOf, GoLink, Hint, MeDot, pct, signed, teamColour, TeamBar } from "../../parts";
 import { cardGo } from "../../paths";
-import { RoleIcon, ROLE_KEYS, ROLE_NAME, type IconKey } from "../../rift";
+import { RoleIcon, ROLE_KEYS, ROLE_NAME, type SlotKey } from "../../rift";
 import { measureVar } from "../../theme/tokens";
 import "./board.css";
 import "./ownership.css";
@@ -89,7 +89,7 @@ export function Ownership({ person, root }: { person: Person; root: boolean }) {
 }
 
 /** A role's icon over its word, in the spine, as tall as the role's lines. */
-export function Spine({ icon, rows = 1 }: { icon: IconKey; rows?: number }) {
+export function Spine({ icon, rows = 1 }: { icon: SlotKey; rows?: number }) {
   return (
     <div className="series__spine" style={{ gridColumn: 2, gridRow: `1 / span ${rows}` }}>
       <RoleIcon role={icon} className="series__spine-icon" />

@@ -1,6 +1,6 @@
 import type { SlotKey } from "./roles";
 
-/** A tile's centre on the Rift, in the map's own 720 square (`PLAN`, riftPlan.ts). A tile stands at the same share of the Rift at any width. */
+/** A point on the Rift, in the map's own 720 square (`PLAN`, riftPlan.ts). A tile's centre stands at the same share of the Rift at any width. */
 export type RiftPoint = readonly [x: number, y: number];
 
 /** A tile's centre on a desk's Rift and on a phone's, where a tile is a bigger share of the map and is pulled in so none hangs off it. */

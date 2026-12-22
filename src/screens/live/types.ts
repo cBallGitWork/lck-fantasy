@@ -2,7 +2,7 @@
 import type { Stream } from "../../fixtures/streams";
 import type { TeamCode } from "../../fixtures/week3";
 import type { Score } from "../../parts";
-import type { IconKey, Mark } from "../../rift";
+import type { Mark, SlotKey } from "../../rift";
 
 /** The picker: the streams, the manager's pick, and what a chip or More ▾ does. */
 export interface Picker {
@@ -15,7 +15,7 @@ interface Pick {
   id: string;
   name: string;
   team: TeamCode;
-  role: IconKey;
+  role: SlotKey;
   mark?: Mark;
   /** His week points, the Captain ×1.5 included. */
   points: number;

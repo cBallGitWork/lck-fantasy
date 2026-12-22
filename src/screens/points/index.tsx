@@ -1,7 +1,7 @@
 import { useParams } from "@tanstack/react-router";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { PATHS } from "../../paths";
-import { Empty, LinkGo, PageFrame, rememberedView, rememberView, VIEW_KEYS, weekInPath, weekName } from "../../parts";
+import { NoSuchPage, rememberedView, rememberView, VIEW_KEYS, weekInPath, weekName } from "../../parts";
 import { LATEST_WEEK, POINTS_WEEKS } from "./fixtures";
 import { PointsPage } from "./PointsPage";
 import { POINTS_VIEWS, type PointsView } from "./types";
@@ -19,13 +19,7 @@ export function PointsScreen() {
   const week = weekOf(param);
   const data = week === undefined ? undefined : POINTS_WEEKS.get(week);
   if (!data)
-    return (
-      <PageFrame screen="points" active="points" account={SIGNED_IN}>
-        <Empty wholePage title={WORDS.noWeek}>
-          <LinkGo go={{ to: PATHS.points }}>{weekName(LATEST_WEEK)}</LinkGo>
-        </Empty>
-      </PageFrame>
-    );
+    return <NoSuchPage screen="points" active="points" account={SIGNED_IN} title={WORDS.noWeek} go={{ to: PATHS.points }} word={weekName(LATEST_WEEK)} />;
   // Keyed by week, so stepping to another week closes the open player's card.
   return <PointsPage key={week} data={data} view={rememberedView(VIEW_KEYS.board, POINTS_VIEWS)} onView={keepView} />;
 }

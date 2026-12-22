@@ -2,7 +2,7 @@ import { useParams, useSearch } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { MADE_UP_MANAGER_IDS } from "../../fixtures/managers";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { Columns, Empty, Flag, HangulBanner, LinkGo, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark, useDevState, useSignIn } from "../../parts";
+import { Columns, Flag, HangulBanner, NoSuchPage, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark, useDevState, useSignIn } from "../../parts";
 import { PATHS, PROFILE_WEEK_SEARCH } from "../../paths";
 import { SignedOutWindow } from "../pick-team-signed-out/SignedOutWindow";
 import { PROFILE, PROFILES, type FollowState, type ProfileData, type ProfileManager } from "./fixtures";
@@ -117,13 +117,7 @@ export function ProfileScreen() {
   const search: Record<string, unknown> = useSearch({ strict: false });
   const { signedOut } = useSignIn();
   if (!MADE_UP_MANAGER_IDS.has(managerId))
-    return (
-      <PageFrame screen="profile" account={SIGNED_IN}>
-        <Empty wholePage title={WORDS.noSuchManager}>
-          <LinkGo go={{ to: PATHS.leagues }}>{WORDS.leagues}</LinkGo>
-        </Empty>
-      </PageFrame>
-    );
+    return <NoSuchPage screen="profile" account={SIGNED_IN} title={WORDS.noSuchManager} go={{ to: PATHS.leagues }} word={WORDS.leagues} />;
   const data = PROFILES[managerId] ?? PROFILE;
   // `?week=2` opens that week's team, as Highest links it; a week the profile hasn't, its current.
   const week = Number(search[PROFILE_WEEK_SEARCH]);

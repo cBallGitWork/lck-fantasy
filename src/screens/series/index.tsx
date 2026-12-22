@@ -1,6 +1,6 @@
 import { useParams } from "@tanstack/react-router";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { Empty, LinkGo, ownOf, PageFrame, useDevState } from "../../parts";
+import { NoSuchPage, ownOf, useDevState } from "../../parts";
 import { PATHS } from "../../paths";
 import { SERIES_BY_ID, SERIES_VIEWS } from "./fixtures";
 import { SeriesPage } from "./SeriesPage";
@@ -11,12 +11,6 @@ export function SeriesScreen() {
   const { seriesId } = useParams({ strict: false });
   const view = useDevState({ series: SERIES_VIEWS.final }) ?? (seriesId === undefined ? undefined : ownOf(SERIES_BY_ID, seriesId));
   if (!view)
-    return (
-      <PageFrame screen="series" active="hub" account={SIGNED_IN}>
-        <Empty wholePage title={WORDS.noSuchSeries}>
-          <LinkGo go={{ to: PATHS.hub }}>{WORDS.hub}</LinkGo>
-        </Empty>
-      </PageFrame>
-    );
+    return <NoSuchPage screen="series" active="hub" account={SIGNED_IN} title={WORDS.noSuchSeries} go={{ to: PATHS.hub }} word={WORDS.hub} />;
   return <SeriesPage view={view} account={SIGNED_IN} />;
 }

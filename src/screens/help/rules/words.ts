@@ -3,7 +3,8 @@
 import { captained, HIT_POINTS, TEAM_CAP } from "../../../fixtures/week3";
 import { formatWon, MINUS, plural, signed } from "../../../parts";
 import { PRICES_RULE } from "../../../paths";
-import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, PRICE_STEP, SQUAD_SIZE, STARTERS } from "../facts";
+import { SQUAD_SIZE } from "../../../rift";
+import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, PRICE_STEP, STARTERS } from "../facts";
 import { CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, type Item } from "../words";
 
 /** Faker's price in the prices example, before his one step up. */

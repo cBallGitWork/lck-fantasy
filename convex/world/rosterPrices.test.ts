@@ -11,12 +11,14 @@ const IDS = simIds("LCK");
 const PAST = [OE_2026_GAMES, OE_2025_GAMES];
 const ROSTER = rosters.players as RosterPlayer[];
 const price = (roster: RosterPlayer[]) => rosterPrices(roster, PAST, IDS, LCK_2027.settings);
+/** The 2027 roster priced once: the formula reads two seasons each time it runs. */
+const PRICED = price(ROSTER);
 const wonOf = (picks: { handle?: string; won: number }[], handle: string) => picks.find((p) => p.handle === handle)?.won;
 /** The handles marked academy, in order. */
 const academyHandles = (players: { handle?: string; academy?: boolean }[]) => players.filter((p) => p.academy === true).map((p) => p.handle).sort();
 
 describe("rosterPrices: a real season's first prices (spec/02, First prices; Craig, 10 Dec 2026)", () => {
-  const { picks, rookies } = price(ROSTER);
+  const { picks, rookies } = PRICED;
 
   test("every rostered player and each team's coach is priced, coaches by their team's code", () => {
     expect(picks.filter((p) => p.role !== "coach").map((p) => p.handle)).toEqual(ROSTER.map((p) => p.handle));
@@ -66,7 +68,7 @@ describe("data/lck/season-2027.json's first prices (npm run prices:first)", () =
 
   test("are from Split 1's first gameweek, for every rostered player and each team's coach", () => {
     expect(first.fromGameweek).toBe(LCK_2027.gameweeks.find((gw) => gw.split === LCK_2027.splits[0]!.number)!.number);
-    expect(first.picks.map((p) => p.handle ?? `coach ${p.team}`).sort()).toEqual(price(ROSTER).picks.map((p) => p.handle ?? `coach ${p.team}`).sort());
+    expect(first.picks.map((p) => p.handle ?? `coach ${p.team}`).sort()).toEqual(PRICED.picks.map((p) => p.handle ?? `coach ${p.team}`).sort());
   });
 
   test("mark each academy player the rosters file has", () => {
@@ -75,7 +77,7 @@ describe("data/lck/season-2027.json's first prices (npm run prices:first)", () =
   });
 
   test("hold the formula's line and team strengths for Split 1, so its first move has a line to price form on", () => {
-    const { line, teamShares } = price(ROSTER);
+    const { line, teamShares } = PRICED;
     expect(LCK_2027.priceLines).toEqual([{ split: 1, line, teamShares }]);
   });
 });

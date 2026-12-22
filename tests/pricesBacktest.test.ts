@@ -2,9 +2,8 @@
 // squads (spec/02, First prices), then 2026 replayed week by week through the deadline's move. Scored
 // with the game's own code on data/lck/2026's Oracle's Elixir rows; solo kills and steals score 0
 // there, as the rows don't hold them.
-import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { oeGames, oeSeriesGame, parseOeCsv } from "../convex/feeds/oraclesElixir";
+import { oeSeriesGame } from "../convex/feeds/oraclesElixir";
 import { scoreCoachGame, scorePlayerGame, total } from "../convex/scoring/game";
 import { coachSeriesPoints, playerSeriesPoints } from "../convex/scoring/series";
 import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../convex/scoring/scoring.fixture";
@@ -15,6 +14,7 @@ import { playerGameStats, teamGameStats } from "../convex/stats/gameStats";
 import { groupSeries } from "../convex/world/series";
 import { sum } from "../shared/sum";
 import { MS_PER_WEEK } from "../shared/time";
+import { OE_2026_GAMES } from "./support/oe2026";
 
 const S = PRICE_SETTINGS;
 const BUDGET = m(100);
@@ -25,8 +25,7 @@ interface Pick { key: string; name: string; role: Role; teamId: string }
 interface SeriesScore { key: string; endedAt: number; points: number }
 
 function season2026() {
-  const rows = parseOeCsv(readFileSync(new URL("../data/lck/2026/oe-2026-lck.csv", import.meta.url), "utf8"));
-  const games = oeGames(rows, "LCK").filter((g) => g.complete);
+  const games = OE_2026_GAMES.filter((g) => g.complete);
   const picks = new Map<string, Pick>();
   const scores: SeriesScore[] = [];
   const record = new Map<string, { won: number; played: number }>();

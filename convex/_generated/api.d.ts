@@ -66,6 +66,7 @@ import type * as leagues_tierPicksStore from "../leagues/tierPicksStore.js";
 import type * as leagues_tiers from "../leagues/tiers.js";
 import type * as leagues_wrongCodes from "../leagues/wrongCodes.js";
 import type * as outbound_email from "../outbound/email.js";
+import type * as outbound_fetchOk from "../outbound/fetchOk.js";
 import type * as outbound_healthchecks from "../outbound/healthchecks.js";
 import type * as outbound_liveFeed from "../outbound/liveFeed.js";
 import type * as outbound_schedulePage from "../outbound/schedulePage.js";
@@ -169,6 +170,7 @@ declare const fullApi: ApiFromModules<{
   "leagues/tiers": typeof leagues_tiers;
   "leagues/wrongCodes": typeof leagues_wrongCodes;
   "outbound/email": typeof outbound_email;
+  "outbound/fetchOk": typeof outbound_fetchOk;
   "outbound/healthchecks": typeof outbound_healthchecks;
   "outbound/liveFeed": typeof outbound_liveFeed;
   "outbound/schedulePage": typeof outbound_schedulePage;

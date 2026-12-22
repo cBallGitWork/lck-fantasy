@@ -11,7 +11,7 @@ import { bookPoints, gameweeksPlayed } from "../gameweeks/entryGameweeks";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { competitionByName } from "../world/season";
 import { requireAdmin } from "./access";
-import { isSim, nextGame, playNextDay, playRest, requireSim, simClock, type ClockMove } from "./clock";
+import { gamesBetween, isSim, nextGame, playNextDay, playRest, requireSim, simClock, type ClockMove } from "./clock";
 import { MS_PER_DAY } from "../../shared/time";
 
 /** The Sim page: not the sim, a sim whose clock isn't started, or its moment, whether a game is left
@@ -56,8 +56,11 @@ export const nextDay = mutation({
   handler: async (ctx, { competition, at }): Promise<Played> => {
     if (!(await requirePress(ctx, at))) return IGNORED;
     const move = await playNextDay(ctx, competition);
-    if (move.to !== null) await replayDay(ctx, competition, move.from, move.to);
-    return played(ctx, competition, move, await seriesInDay(ctx, move));
+    if (move.to === null) return played(ctx, competition, move, 0);
+    const games = await gamesBetween(ctx, move.from, move.to);
+    await replayDay(ctx, competition, games);
+    // Each series the day played is counted once, by its game 1.
+    return played(ctx, competition, move, games.filter((game) => game.gameNumber === 1).length);
   },
 });
 
@@ -69,16 +72,6 @@ export const playToEnd = mutation({
     return played(ctx, competition, move, await seriesLeft(ctx, move.from));
   },
 });
-
-/** The series a day's move played, each counted once, by its game 1. */
-async function seriesInDay(ctx: QueryCtx, { from, to }: ClockMove): Promise<number> {
-  if (to === null) return 0;
-  const games = await ctx.db
-    .query("games")
-    .withIndex("by_startedAt", (q) => q.gt("startedAt", from).lte("startedAt", to))
-    .collect();
-  return games.filter((game) => game.gameNumber === 1).length;
-}
 
 /** The series whose game 1 starts after `from`, counted from the series rows: the season's games, each
  *  with its Leaguepedia page, are more than one mutation may read. A series ending more than a day

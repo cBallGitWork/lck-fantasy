@@ -7,6 +7,7 @@ import { isSim } from "../admin/clock";
 import { errorText } from "../helpers";
 import { readSchedulePage } from "../feeds/schedulePage";
 import { MS_PER_SECOND } from "../../shared/time";
+import { fetchOk } from "./fetchOk";
 import { JOB_CHECKS, watchedJob } from "./healthchecks";
 
 /** A league's page on lolesports.com, by its slug: its schedule carries each game's feed id. */
@@ -23,8 +24,7 @@ export const readSchedules = internalAction({
       for (const { competition, year, leagueSlug } of await ctx.runQuery(internal.feeds.schedule.schedulesToRead, {})) {
         const page = LEAGUE_PAGE + encodeURIComponent(leagueSlug);
         try {
-          const response = await fetch(page, { signal: AbortSignal.timeout(PAGE_TIMEOUT_MS) });
-          if (!response.ok) throw new Error(`the page answered ${response.status}`);
+          const response = await fetchOk(page, "the page", PAGE_TIMEOUT_MS);
           const series = readSchedulePage(await response.text(), leagueSlug);
           await ctx.runMutation(internal.feeds.schedule.storeSchedule, { competition, year, series });
         } catch (e) {

@@ -8,7 +8,7 @@ import type { OeGame } from "../feeds/oraclesElixir";
 import { firstPrices, type FirstPriceInput } from "../squads/prices";
 import { coachKey, playerKey, type PlayerRole } from "../squads/squad";
 import { academyOf, type SeasonFile } from "./season";
-import { seasonScores, seasonTeamShares, type SimIds } from "./simPrices";
+import { playerIdOf, seasonScores, seasonTeamShares, type SimIds, type SplitPriceLine } from "./simPrices";
 import { sum } from "../../shared/sum";
 
 /** A player on a rosters file: his team's code, role and handle, whether he is in its academy, and a
@@ -21,8 +21,6 @@ export interface RosterPlayer {
   won?: number;
 }
 
-type Split = NonNullable<SeasonFile["priceLines"]>[number];
-
 /**
  * First prices for `roster`, on `past` (each season's games, last season first). A player is matched
  * to his past games by handle, in any case. Each roster's team gets a coach. A rookie, under the
@@ -34,12 +32,12 @@ export function rosterPrices(
   past: readonly (readonly OeGame[])[],
   ids: SimIds,
   settings: SeasonFile["settings"],
-): { picks: SeasonFile["prices"][number]["picks"]; line: Split["line"]; teamShares: Split["teamShares"]; rookies: string[] } {
+): { picks: SeasonFile["prices"][number]["picks"]; line: SplitPriceLine["line"]; teamShares: SplitPriceLine["teamShares"]; rookies: string[] } {
   const seasons = past.map((games) => seasonScores(games, ids, settings.scoring));
-  // Each handle's id as the scores key it, the latest season's first.
+  // Each handle's id, the latest season's first.
   const idOf = new Map<string, string>();
   for (const games of [...past].reverse()) {
-    for (const p of games.flatMap((g) => g.players)) idOf.set(p.playerName.toLowerCase(), ids.players.get(p.playerId) ?? p.playerId);
+    for (const p of games.flatMap((g) => g.players)) idOf.set(p.playerName.toLowerCase(), playerIdOf(ids, p.playerId));
   }
   const pointsOf = (key: string) => seasons.map((s) => s.points.get(key) ?? []);
   const codes = [...new Set(roster.map((p) => p.team))];

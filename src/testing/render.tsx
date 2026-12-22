@@ -1,3 +1,4 @@
+// Renders a part or a screen to HTML for a test, inside the app's router so its links resolve.
 import { createMemoryHistory, RouterContextProvider, RouterProvider } from "@tanstack/react-router";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -5,7 +6,6 @@ import { expect } from "vitest";
 import { makeRouter } from "../app/router";
 import { TRUCK_HIRE } from "../parts";
 
-// Renders a part or a screen to HTML for a test, inside the app's router so its links resolve.
 /** The app's router on the last of these addresses, the ones before it behind it in the history. */
 export const routerAt = (...entries: string[]) => makeRouter(createMemoryHistory({ initialEntries: entries, initialIndex: entries.length - 1 }));
 

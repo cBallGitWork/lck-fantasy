@@ -7,7 +7,6 @@ import { PICK_TEAM_STATES, SAVED_TEAM } from "./fixtures";
 import { changeCount, type PickState } from "./model";
 import { NONE_TAPPED, run, view } from "./pick-team.setup";
 
-
 test("a swap can start from the bench: tap Bdd, then Faker lit, and they trade places (spec/01)", () => {
   const tapped = run(NONE_TAPPED, { type: "select", id: "bdd" });
   expect(html(view(tapped))).toMatch(/class="tile tile--fit"(?:(?!class="tile[ "]).)*title="Faker"/);

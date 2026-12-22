@@ -7,7 +7,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { refuse } from "../refusal";
-import { signedInAccount } from "../signIn/store";
+import { requireSignedIn } from "../signIn/store";
 import { countWrite, type WriteKind } from "../signIn/writeLimits";
 import { gameweekOf, gameweeksOf } from "../gameweeks/gameweek";
 import { requireSeasonById } from "../world/season";
@@ -248,8 +248,7 @@ async function entryAndManager(ctx: QueryCtx, entry: Id<"entries">): Promise<{ r
 
 /** The entry and its manager; refused when nobody is signed in or the entry is another account's (SQ-809). */
 async function ownEntry(ctx: QueryCtx, entry: Id<"entries">) {
-  const account = await signedInAccount(ctx);
-  if (account === null) throw refuseLeague({ rule: "signedOut" });
+  const account = await requireSignedIn(ctx);
   const found = await entryAndManager(ctx, entry);
   if (found.manager.account !== account) throw refuseLeague({ rule: "notYours" });
   return found;

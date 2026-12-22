@@ -47,7 +47,8 @@ type PickDemand = Demand["picks"][number];
  * ones; both return `moved: null`. Transfers are the changes from each squad saved at the last
  * deadline; a new squad counts only as owners. At a later split's first deadline, each team no one
  * saved for the split is kept and fixed by Flol (splitBreakStore.ts). Each run is stored in `priceMoves`, so it runs once a
- * gameweek: a second is a broken call, said so.
+ * gameweek: a second is a broken call, said so. One that throws is an admin alert too, as Convex never
+ * retries an action and the moves after it wait for it.
  * With `thenTestManagers`, the season's test managers make their week after the last
  * (convex/admin/testManagerDeadline.ts).
  */
@@ -55,9 +56,14 @@ export const movePrices = internalAction({
   args: { season: v.id("seasons"), gameweeks: v.array(v.number()), thenTestManagers: v.optional(v.boolean()) },
   handler: async (ctx, { season, gameweeks: [gameweek, ...rest], thenTestManagers }): Promise<{ moved: number | null }> => {
     if (gameweek === undefined) throw new Error("No gameweek to move prices at.");
-    const result = await moveAt(ctx, { season, gameweek }, { gameweeks: rest, thenTestManagers });
-    if (result === null) throw new Error(`Gameweek ${gameweek}'s price move is already stored.`);
-    return result;
+    try {
+      const result = await moveAt(ctx, { season, gameweek }, { gameweeks: rest, thenTestManagers });
+      if (result === null) throw new Error(`Gameweek ${gameweek}'s price move is already stored.`);
+      return result;
+    } catch (e) {
+      await ctx.runMutation(internal.squads.priceMoveStore.moveFailed, { season, gameweek, error: errorText(e) });
+      throw e;
+    }
   },
 });
 
@@ -110,7 +116,8 @@ export const moveFailed = internalMutation({
     if (await hasOpenAlert(ctx, "priceMove", names)) return;
     const { year, competition } = (await ctx.db.get(season))!;
     const home = (await ctx.db.get(competition))!;
-    const message = `Prices didn't move at ${home.name} ${year} gameweek ${gameweek}'s deadline, and the deadline job tries again each minute: ${error}`;
+    const next = isSim() ? "and the sim's later moves and test managers wait for it" : "and the deadline job tries again each minute";
+    const message = `Prices didn't move at ${home.name} ${year} gameweek ${gameweek}'s deadline, ${next}: ${error}`;
     await raiseAlert(ctx, { kind: "priceMove", message, names }, home);
   },
 });

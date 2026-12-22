@@ -8,8 +8,6 @@ import { flooredAverage } from "./weekAverage";
 /** A manager's gameweek, as the line reads it. */
 export interface SeriesManager {
   squad: Squad;
-  /** The first gameweek his team scores (spec/09, Joining late). */
-  firstGameweek: number;
   /** Bench Boost is played this gameweek: the bench's points count too. */
   benchBoost: boolean;
   /** Each pick who played at least one game this gameweek, by `pickKey`: read once the subs are made. */
@@ -36,6 +34,7 @@ export function seriesYou(manager: SeriesManager, points: ReadonlyMap<string, nu
 
 /** A manager's points from the series (`seriesYou`), with the first gameweek his team scores. */
 export interface SeriesPoints {
+  /** The first gameweek his team scores (spec/09, Joining late). */
   firstGameweek: number;
   points: number;
 }

@@ -4,8 +4,7 @@
 // (priceMoveStore.ts) and by Overall's Captains by tier (convex/leagues/tierPicksStore.ts).
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
-import { gameweeksOf } from "../gameweeks/gameweek";
-import { pickOfPrice, pricedPickOf, pricesAt, requireSeasonById, settingsOf } from "../world/season";
+import { pickOfPrice, pricedPickOf, pricesAt, settingsOf } from "../world/season";
 import type { Buff, BuffGameweek, BuffPlay } from "./buffs";
 import type { Armband } from "./carry";
 import { pickKey, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
@@ -207,25 +206,10 @@ const confirmedOf = (row: Doc<"transfers">): ConfirmedTransfer => ({
 export const transfersIn = (ctx: QueryCtx, entry: Id<"entries">, gameweek: number) =>
   ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).collect();
 
-/** How many regular transfers an entry made in `gameweek`, the tie chain's first step (spec/08, Tables):
- *  every transfer in a week with a limit, none in an unlimited one (a split's first, an unlimited
- *  stage's, the entry's own first), as FPL leaves out a Wildcard's. */
-export async function regularTransfers(ctx: QueryCtx, week: TransferGameweek, entry: Id<"entries">, gameweek: number): Promise<number> {
-  return week.unlimited ? 0 : (await transfersIn(ctx, entry, gameweek)).length;
-}
-
 /** The free transfers an entry has for `gameweek`, and the hits its confirms there take so far and
  *  the points they cost, from every gameweek's confirms since its first: each settled under its own
- *  settings, its unused free ones banked (spec/03, spec/10). Reads the entry's season, its competition's
- *  zone and its gameweeks; `transfersAt` takes them read. */
-export async function weekTransfers(ctx: QueryCtx, entry: Doc<"entries">, gameweek: number): Promise<WeekTransfers> {
-  const { season, competition } = await requireSeasonById(ctx, entry.season, `Entry ${entry._id}`);
-  return transfersAt(ctx, season, await gameweeksOf(ctx, entry.season), entry, gameweek, competition.timeZone);
-}
-
-/** An entry's free transfers and hits for `gameweek`, as `weekTransfers`, with its season, the
- *  season's gameweeks and its competition's zone already read: a read over every entry reads them
- *  once, not once an entry. */
+ *  settings, its unused free ones banked (spec/03, spec/10). Its season, the season's gameweeks and
+ *  its competition's zone come already read: a read over every entry reads them once, not once an entry. */
 export async function transfersAt(
   ctx: QueryCtx,
   season: Doc<"seasons">,
@@ -243,7 +227,9 @@ export async function transfersAt(
     const free = freeTransfersFor(carried ?? settings.freePerGameweek, week, settings);
     const made = rows.filter((one) => one.gameweek === row.number).map(confirmedOf);
     const settled = settleTransfers(free, made, week, settings);
-    if (row.number === gameweek) return { free, hits: settings.hitPoints === 0 ? 0 : settled.hit / settings.hitPoints, hit: settled.hit };
+    if (row.number === gameweek) {
+      return { free, hits: settings.hitPoints === 0 ? 0 : settled.hit / settings.hitPoints, hit: settled.hit, regular: week.unlimited ? 0 : made.length };
+    }
     carried = settled.nextFree;
   }
   throw new Error(`Gameweek ${gameweek} isn't one of entry ${entry._id}'s.`);
@@ -254,4 +240,8 @@ export interface WeekTransfers {
   free: number;
   hits: number;
   hit: number;
+  /** The tie chain's first step (spec/08, Tables): every transfer made in a week with a limit, none in
+   *  an unlimited one (a split's first, an unlimited stage's, the entry's own first), as FPL leaves out
+   *  a Wildcard's. */
+  regular: number;
 }

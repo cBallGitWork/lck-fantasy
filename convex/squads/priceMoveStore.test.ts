@@ -241,6 +241,18 @@ describe("the real site's deadline job (spec/02, Price moves; spec/03, After a d
     expect(await moves(t)).toMatchObject([{ gameweek: 3 }]);
   });
 
+  test("a sim move that throws is an admin alert, as the moves after it wait for it", async () => {
+    vi.useFakeTimers();
+    vi.stubEnv(SIM_SETTING, "true");
+    const { t, lck } = await season(1, ["Chovy"]);
+    await t.mutation(internal.admin.clock.startSimClock, { at: Date.now() });
+    await t.run((ctx) => ctx.db.patch(lck, { priceLines: undefined }));
+    await expect(move(t, lck, 3)).rejects.toThrow("no price line");
+    const [alert, ...more] = await priceAlerts(t);
+    expect(more).toEqual([]);
+    expect(alert!.message).toContain("the sim's later moves and test managers wait for it");
+  });
+
   test("does nothing on the sim, whose presses move prices at each deadline they pass", async () => {
     vi.useFakeTimers();
     vi.stubEnv(SIM_SETTING, "true");

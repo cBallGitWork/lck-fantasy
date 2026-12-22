@@ -5,7 +5,7 @@ import { multiplied } from "../squads/carry";
 import { chovy, ruler, validSquad } from "../squads/squads.fixture";
 import { pickKey, type Pick, type PlayerRole } from "../squads/squad";
 import { LCK_2027 } from "../world/season";
-import { captainPoints, pickWeekPoints, scoringRulesOf, type ManagerWeek, type PickSeries, type WeekGames } from "./weekPoints";
+import { pickWeekPoints, scoreWeek, scoringRulesOf, type ManagerWeek, type PickSeries, type WeekGames } from "./weekPoints";
 
 const RULES = scoringRulesOf(LCK_2027.settings);
 const DOUBLE_CAPTAIN = LCK_2027.settings.buffs.find((buff) => buff.effect === "doubleCaptain")!;
@@ -22,16 +22,16 @@ const base = (games: WeekGames, pick: Pick) => pickWeekPoints(games, RULES).week
 describe("the Captains' points (spec/08, Tables)", () => {
   test("the Captain's points with the multiplier: what he brought in", () => {
     const games = gamesFor([chovy, 4], [ruler, 2]);
-    expect(captainPoints(week({ captain: chovy.id }), games, RULES)).toBe(multiplied(base(games, chovy), RULES.captainMultiplier));
+    expect(scoreWeek(week({ captain: chovy.id }), games, RULES).captainPoints).toBe(multiplied(base(games, chovy), RULES.captainMultiplier));
   });
 
   test("under Double Captain both Captains count, each at the buff's multiplier", () => {
     const games = gamesFor([chovy, 4], [ruler, 2]);
-    const both = captainPoints(week({ captain: chovy.id, secondCaptain: ruler.id }, DOUBLE_CAPTAIN), games, RULES);
+    const both = scoreWeek(week({ captain: chovy.id, secondCaptain: ruler.id }, DOUBLE_CAPTAIN), games, RULES).captainPoints;
     expect(both).toBe(multiplied(base(games, chovy), DOUBLE_CAPTAIN.multiplier!) + multiplied(base(games, ruler), DOUBLE_CAPTAIN.multiplier!));
   });
 
   test("a Captain who played no game brings 0", () => {
-    expect(captainPoints(week({ captain: chovy.id }), gamesFor([ruler, 2]), RULES)).toBe(0);
+    expect(scoreWeek(week({ captain: chovy.id }), gamesFor([ruler, 2]), RULES).captainPoints).toBe(0);
   });
 });

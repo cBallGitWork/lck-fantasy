@@ -51,9 +51,9 @@ describe("leagueTable", () => {
     expect(table.map((r) => [r.entryId, r.rank])).toEqual([["b", 1], ["a", 2], ["d", 3]]);
   });
 
-  test("level on points and transfers, more Captain points ranks higher, doubling included (LG-404)", () => {
-    // Faker 10 as Captain is 20; under Double Captain, Chovy 8 and Faker 10 are 36.
-    const table = leagueTable([level("single", { captainPoints: 20 }), level("double", { captainPoints: 36 })], SEASON, 1, 1);
+  test("level on points and transfers, more Captain points ranks higher, the multiplier included (LG-404)", () => {
+    // Faker 10 as Captain is 15; under Double Captain, Chovy 8 and Faker 10 are 36.
+    const table = leagueTable([level("single", { captainPoints: 15 }), level("double", { captainPoints: 36 })], SEASON, 1, 1);
     expect(table.map((r) => [r.entryId, r.rank])).toEqual([["double", 1], ["single", 2]]);
   });
 

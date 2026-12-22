@@ -30,7 +30,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
       {
         id: "positions",
         title: "Positions",
-        blocks: [{ list: ["Your squad needs at least one player for each position. Beyond that, your Flex and bench can be anyone.", "A player counts as the position his team lists him in, even if he plays somewhere else for a game."] }],
+        blocks: [{ list: ["Your squad needs at least one player for each position. Beyond that, your Flex and bench can be anyone.", "In your squad, a player counts as the position his team lists him in, even if he plays somewhere else for a game."] }],
       },
       { id: "budget", title: "Budget", blocks: [{ list: [`Your squad must cost no more than ${BUDGET} of game money. In the playoffs you get more.`] }] },
       { id: "per-team", title: "Players per team", blocks: [{ list: [`You can have no more than ${TEAM_CAP} from one LCK team, counting the coach. In the playoffs it's ${KNOCKOUT_TEAM_CAP}.`] }] },
@@ -104,7 +104,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
       {
         id: "undo",
         title: "Undoing transfers",
-        blocks: [{ list: ["Each time you confirm transfers, you can undo that whole batch until the deadline, latest first. Your old players come back at their old prices, and any free transfers and points it used are given back.", "Selling a player and buying him back before the deadline costs nothing."] }],
+        blocks: [{ list: ["Each time you confirm transfers, you can undo that whole batch until the deadline, latest first. Your old players come back at their old prices, and any free transfers and points it used are given back.", "Selling a player and buying him back before you confirm costs nothing.", "Once you've confirmed the sale, buying him back is a new transfer. To get him back for free, use Undo."] }],
       },
       {
         id: "between-splits",
@@ -113,8 +113,9 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
           {
             list: [
               "Once Split 1 ends, transfers are locked until 2 weeks before Split 2's first deadline. Then they're free and unlimited.",
-              "Each split starts with new prices. Your squad is priced at them, so your bank can go below zero. Your squad must be back within budget, and back to the limit per team, by the deadline.",
-              "If it isn't, Flol fixes it for you at no points cost, selling your most expensive extra players and buying the cheapest who fit.",
+              "In Split 2 you pick your team again. You start with an empty squad, the full budget and new prices.",
+              "If you don't save a new team by Split 2's first deadline, you keep your Split 1 team at the new prices. If it's over budget or over the limit per team, Flol fixes it at no points cost.",
+              "To fix it, Flol first sells the most expensive extra from each team over the limit. Then it sells your most expensive picks until you're within budget. Each one is replaced by the cheapest who fits in the same position.",
             ],
           },
         ],
@@ -198,7 +199,20 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
         title: "Private leagues",
         blocks: [{ list: ["Anyone can start a private league and invite friends with a code or link. You can be in up to 25, and there's no limit on how many people join one.", "When you make a league, choose the week it starts counting from: this week or a later one.", "The person who made it can rename it, remove someone or delete it. Anyone else can leave."] }],
       },
-      { id: "ties", title: "Ties", blocks: [{ list: ["If two people have the same points, the one who made fewer transfers goes ahead."] }] },
+      {
+        id: "ties",
+        title: "Ties",
+        blocks: [
+          {
+            list: [
+              "If two people have the same points, the one who made fewer transfers goes ahead. Transfers made in a week when they're unlimited don't count.",
+              "If they're still level, the one whose Captains scored more goes ahead. The Captain's extra points count.",
+              "If they're still level, the lower team value goes ahead. That's what your squad is worth plus your bank.",
+              "If they're still level, the team made first goes ahead.",
+            ],
+          },
+        ],
+      },
       {
         id: "ranks",
         title: "Ranks",

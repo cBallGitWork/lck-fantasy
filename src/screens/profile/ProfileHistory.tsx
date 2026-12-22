@@ -37,7 +37,7 @@ export function ProfileHistory({
   onOpenWeek: (week: number) => void;
 }) {
   return (
-    <section className="profile__history">
+    <section>
       <Table
         columns={COLUMNS}
         rows={rows}

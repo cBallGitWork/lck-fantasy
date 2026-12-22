@@ -108,7 +108,7 @@ export function HelpPage({ hash, data, account = SIGNED_IN, onTab }: { hash: str
       <PageHead title={SCREEN_NAME.help} hangul={HANGUL} sub={COMPETITION_TITLE} />
       <Tabs id={tabsId} tabs={TABS} chosen={view.tab} onChoose={onTab} label={SCREEN_NAME.help} />
       <Columns className="help">
-        <TabPanel id={tabsId} className="help__main">
+        <TabPanel id={tabsId}>
           {view.tab === "Help" ? <GuidePage page={view.page} data={data} /> : <RulesList key={view.open} open={view.open} data={data} />}
         </TabPanel>
         <aside className="help__side">

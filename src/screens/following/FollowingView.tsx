@@ -60,14 +60,14 @@ export function FollowingView({ data, ...act }: { data: FollowingData } & Follow
     <PageFrame screen="following" account={SIGNED_IN} sponsorNoted>
       <PageHead title={WORDS.following} hangul={WORDS.hangul} />
       <Columns className="following__grid">
-        <div className="following__feed">
+        <div>
           {data.following.length === 0 ? (
             <Empty title={WORDS.followNoOne} />
           ) : (
             data.feed.map((week) => <Week key={week.week} week={week} data={data} onCheer={act.onCheer} />)
           )}
         </div>
-        <div className="following__side">
+        <div>
           <SideSection title={WORDS.requests} note={data.requests.length}>
             {data.requests.length === 0 && <Empty title={WORDS.noRequests} />}
             {data.requests.map((m) => (
@@ -134,7 +134,7 @@ function Week({ week, data, onCheer }: { week: FeedWeek; data: FollowingData; on
       {week.items.map((item) => (
         <div key={item.id} className="following__item">
           <Who manager={item.manager} />
-          <div className="following__what">
+          <div>
             {item.kind === "series" ? <Series item={item} multiplier={data.captainMultiplier} /> : <Moves item={item} />}
           </div>
           <CheerCell item={item} week={week} data={data} onCheer={onCheer} />

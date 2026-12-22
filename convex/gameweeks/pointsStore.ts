@@ -15,10 +15,11 @@ import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/
 import { playedBuff, storedWeek, transfersAt } from "../squads/storedWeek";
 import { pricedPickOf, requireSeasonById, settingsOf } from "../world/season";
 import { teamCodesOf } from "../world/teams";
-import { deadlinePassed, gameweekIn, gameweekOf, gameweeksOf, nextGameweek } from "./gameweek";
+import { deadlinePassed, endOf, gameweekIn, gameweekOf, gameweeksOf, nextGameweek } from "./gameweek";
 import { seriesLine, seriesYou, type SeriesLine, type SeriesPoints } from "./seriesLine";
 import { weekAverages, type AveragedWeek } from "./weekAverage";
 import { pickSeriesPoints, pickWeekPoints, scoreLineup, scoringRulesOf, type ManagerWeek, type PickSeries, type ScoringRules, type WeekGames } from "./weekPoints";
+import { addTo } from "../../shared/addTo";
 
 /** When a series started: its game 1's start, or a forfeit's scheduled start (#661). */
 async function seriesStart(ctx: QueryCtx, series: Doc<"series">): Promise<number> {
@@ -45,7 +46,7 @@ async function seriesInGameweek(ctx: QueryCtx, { deadline }: Doc<"gameweeks">, n
   const at = await now(ctx);
   if (!deadlinePassed(deadline, at)) return [];
   // `end` is left out of the week, and a game starting at `at` is played, as the sim's press counts it.
-  const end = Math.min(next?.deadline ?? Number.POSITIVE_INFINITY, at + 1);
+  const end = Math.min(endOf(next), at + 1);
   const games = await ctx.db
     .query("games")
     .withIndex("by_startedAt", (q) => q.gte("startedAt", deadline).lt("startedAt", end))
@@ -96,7 +97,7 @@ async function entryWeek(
  *  dozen documents, so a page stays far inside Convex's per-function read limit. */
 export const ENTRIES_PER_PAGE = 100;
 
-/** A season's gameweek as stored: the scoring rules it ran under (spec/10), its series and each pick's
+/** A season's gameweek as stored: its competition, the scoring rules it ran under (spec/10), its series and each pick's
  *  games in each, the entries on `page`, and the week of each whose team scores in it.
  *  The season and its gameweeks are read once a page, not once an entry. */
 export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number, page: PaginationOptions) {
@@ -108,7 +109,7 @@ export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gam
   const rules = scoringRulesOf(settings);
   const series = await seriesInGameweek(ctx, row, gameweeks.find((one) => one.number === gameweek + 1) ?? null, codes);
   const games = new Map<string, PickSeries[]>();
-  for (const one of series) for (const [key, played] of one.picks) games.set(key, [...(games.get(key) ?? []), played]);
+  for (const one of series) for (const [key, played] of one.picks) addTo(games, key, played);
   const entries = await ctx.db.query("entries").withIndex("by_season", (q) => q.eq("season", seasonId)).paginate(page);
   const weeks = new Map<Id<"entries">, ScoringEntry>();
   for (const entry of entries.page) {
@@ -116,7 +117,7 @@ export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gam
     const scoring = await entryWeek(ctx, season, gameweeks, entry, gameweek, settings.buffs, competition.timeZone);
     if (scoring !== null) weeks.set(entry._id, scoring);
   }
-  return { rules, series, games, weeks, entries: entries.page, state: row.state, continueCursor: entries.continueCursor, isDone: entries.isDone };
+  return { competition, rules, series, games, weeks, entries: entries.page, state: row.state, continueCursor: entries.continueCursor, isDone: entries.isDone };
 }
 
 /** Every page of a paged read, from the first, `ENTRIES_PER_PAGE` a page; `read` is one function run each. */
@@ -138,7 +139,7 @@ export async function gameweekSeriesPoints(ctx: QueryCtx, season: Doc<"seasons">
   const rules = scoringRulesOf(settingsOf(season, row).settings);
   const points = new Map<string, number[]>();
   for (const { picks } of await seriesInGameweek(ctx, row, await nextGameweek(ctx, row), codes)) {
-    for (const [key, played] of picks) points.set(key, [...(points.get(key) ?? []), pickSeriesPoints(played, rules).points]);
+    for (const [key, played] of picks) addTo(points, key, pickSeriesPoints(played, rules).points);
   }
   return points;
 }

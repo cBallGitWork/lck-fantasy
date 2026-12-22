@@ -9,7 +9,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { teamValue, type Prices } from "../squads/budget";
 import { pricesAt } from "../world/season";
-import { gameweeksOf } from "./gameweek";
+import { endOf, gameweeksOf } from "./gameweek";
 import { sum } from "../../shared/sum";
 import { ENTRIES_PER_PAGE, storedGameweek, type ScoringEntry } from "./pointsStore";
 import { pickWeekPoints, scoreLineup, type PickWeekPoints, type ScoringRules } from "./weekPoints";
@@ -97,8 +97,7 @@ export async function entryTotals(ctx: QueryCtx, entry: Doc<"entries">): Promise
 }
 
 /** The gameweeks a stretch of the clock from `from` to `to` played games in: each whose deadline is
- *  by `to` and whose next deadline is after `from`. */
+ *  by `to` and whose next deadline is after `from`. `gameweeks` come in number order. */
 export function gameweeksPlayed(gameweeks: readonly Pick<Doc<"gameweeks">, "number" | "deadline">[], from: number, to: number): number[] {
-  const sorted = [...gameweeks].sort((a, b) => a.number - b.number);
-  return sorted.filter((gameweek, i) => gameweek.deadline <= to && (sorted[i + 1]?.deadline ?? Number.POSITIVE_INFINITY) > from).map((gameweek) => gameweek.number);
+  return gameweeks.filter((gameweek, i) => gameweek.deadline <= to && endOf(gameweeks[i + 1]) > from).map((gameweek) => gameweek.number);
 }

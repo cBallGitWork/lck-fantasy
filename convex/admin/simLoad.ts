@@ -7,6 +7,7 @@ import { internal } from "../_generated/api";
 import { leaguepediaGameKey } from "../feeds/leaguepedia";
 import { oeGames, type OeRow } from "../feeds/oraclesElixir";
 import { SIM_PLAN, simRows } from "../world/simSeason";
+import { addTo } from "../../shared/addTo";
 
 /** One internal mutation to run, with its arguments and what it loads, for the script's progress. */
 export type SimLoadStep = { label: string; fn: FunctionReference<"mutation", "internal">; args: Record<string, unknown> };
@@ -17,8 +18,7 @@ export function simLoadSteps(rows: readonly OeRow[], pages: ReadonlyMap<string, 
   const played = simRows(SIM_PLAN, rows);
   const days = new Map<string, OeRow[]>();
   for (const row of played) {
-    const day = row.date!.slice(0, 10);
-    days.set(day, [...(days.get(day) ?? []), row]);
+    addTo(days, row.date!.slice(0, 10), row);
   }
   const games = oeGames(played, SIM_PLAN.league);
   return [

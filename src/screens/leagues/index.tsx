@@ -158,19 +158,27 @@ function MadeUpLeagues() {
     void navigate({ to: PATHS.leagues });
   };
   const create = (name: string, scoringFrom: number) => {
-    if (capReason(privates.count, privates.cap)) return;
+    if (capReason(privates.count, privates.cap)) return false;
     const made = makeLeague(name, scoringFrom, freeCode(NEW_LEAGUE.code, mine), NEW_TABLE, newLeagueOpens(scoringFrom));
     add(made);
     open({ kind: "created", league: made.view });
+    return true;
   };
   const join = (codeOrLink: string) => {
     const outcome = joinOutcome(mine, JOINABLE, REMOVED_FROM, ELSEWHERE, codeOrLink);
-    if (outcome.kind === "refused") return setJoinError(joinLine(outcome.refused, browserZone()));
+    if (outcome.kind === "refused") {
+      setJoinError(joinLine(outcome.refused, browserZone()));
+      return false;
+    }
     setJoinError(undefined);
     close();
-    if (outcome.kind === "open") return void navigate(leagueGo(outcome.id));
-    if (capReason(privates.count, privates.cap)) return;
+    if (outcome.kind === "open") {
+      void navigate(leagueGo(outcome.id));
+      return true;
+    }
+    if (capReason(privates.count, privates.cap)) return false;
     add(outcome.entry);
+    return true;
   };
 
   const tab = tabs[league.id] ?? league.openTab;

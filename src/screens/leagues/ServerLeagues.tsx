@@ -104,22 +104,27 @@ export function ServerLeagues() {
     close();
     if (await act(() => call({ ...REGION_SEASON, league: asLeague(id) }))) void navigate({ to: PATHS.leagues });
   };
-  const create = async (name: string, startGameweek: number) => {
-    await act(async () => {
+  const create = (name: string, startGameweek: number) =>
+    act(async () => {
       const made = await createLeague({ ...REGION_SEASON, name, startGameweek });
       const league = { kind: "private", id: made.league, name, code: made.code, scoringFrom: startGameweek, role: "maker", week: 0, deadlinePassed: false, openTab: SERVER_TABS.seasonTab, tables: {} } as const;
       openForm({ kind: "created", league });
     });
-  };
+  /** Joins by a code; why not is said under the box. True when it went through. */
   const join = async (codeOrLink: string) => {
     try {
       const outcome = await joinLeague({ ...REGION_SEASON, code: codeOf(codeOrLink) });
-      if ("wrong" in outcome) return setJoinError(joinLine(outcome.wrong, zone));
+      if ("wrong" in outcome) {
+        setJoinError(joinLine(outcome.wrong, zone));
+        return false;
+      }
       setJoinError(undefined);
       close();
       void navigate(leagueGo(outcome.joined));
+      return true;
     } catch (error) {
       setJoinError(refusalLine(error, zone));
+      return false;
     }
   };
 
@@ -175,7 +180,7 @@ export function ServerLeagues() {
     <LeaguesPage account={signedIn ? SIGNED_IN : null} list={list}>
       {body()}
       {form?.kind === "create" && starts.length > 0 && (
-        <CreateSheet weeks={starts as ScoringWeeks} nameMax={LEAGUE_NAME_MAX} privates={privates} initialName="" onCreate={(name, from) => void create(name, from)} onClose={close} />
+        <CreateSheet weeks={starts as ScoringWeeks} nameMax={LEAGUE_NAME_MAX} privates={privates} initialName="" onCreate={create} onClose={close} />
       )}
       {form?.kind === "created" && (
         <CreatedSheet
@@ -190,7 +195,7 @@ export function ServerLeagues() {
           privates={privates}
           initialCode={joinBoxCode(linkedCode)}
           error={joinError}
-          onJoin={(code) => void join(code)}
+          onJoin={join}
           onClose={() => {
             setJoinError(undefined);
             close();

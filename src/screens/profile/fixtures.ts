@@ -20,7 +20,7 @@ export interface ProfileManager {
   team: string;
   /** The manager's country: the flag before their name (spec/16, Flags). */
   country: string;
-  /** The team name in hangul, on the banner (spec/13). */
+  /** The team name in hangul, on the banner (spec/13); empty for none. */
   hangul: string;
   /** The favourite team's code, whose colours the banner wears (spec/13). */
   favouriteTeam: TeamCode;

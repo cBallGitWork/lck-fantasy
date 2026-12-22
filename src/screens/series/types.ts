@@ -38,7 +38,7 @@ export interface Person {
   stake?: number;
 }
 
-/** One player's game: champion, K/D/A, the lines he earned (Events) and points; `counts` fills it as one of his best 2. */
+/** One player's game: champion, K/D/A, the lines he earned (Events), one twice for two solo kills or steals, and points; `counts` fills it as one of his best 2. */
 export interface GameCell {
   champion: string;
   kda: Kda;

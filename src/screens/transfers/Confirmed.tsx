@@ -1,9 +1,9 @@
-import { Panel, signed } from "../../parts";
+import { hitPts, Panel } from "../../parts";
 import { newestFirst, type Confirm } from "./plan";
 import { confirmedIn, whenCost, WORDS } from "./words";
 
-/** The hit a transfer cost, or `No cost`. */
-export const costLabel = (hit: number) => (hit > 0 ? signed(-hit) : WORDS.free);
+/** The hit a transfer cost, `−6 pts`, or `No cost`. */
+export const costLabel = (hit: number) => (hit > 0 ? hitPts(hit) : WORDS.free);
 
 /**
  * Confirmed · Week 4, the panel under Your transfers (approved/transfers/, What binds 5): each confirm

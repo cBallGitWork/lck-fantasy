@@ -84,15 +84,13 @@ export function Profile({
   );
 }
 
-/** The hangul banner (spec/13): the team name in hangul in the favourite team's colours, in English, the manager, her Overall tier (spec/08), and the follow key. */
+/** The hangul banner (spec/13): the team name in hangul in the favourite team's colours, in English, the manager, her Overall tier (spec/08), and the follow key. With no hangul, the team name alone (Craig, 17 Nov 2026). */
 function Banner({ manager, follow, onFollow }: { manager: ProfileManager; follow: FollowState; onFollow: () => void }) {
   return (
     <header className="profile__banner">
-      <h1 className="profile__hangul">
-        <HangulBanner hangul={manager.hangul} team={manager.favouriteTeam} />
-      </h1>
+      <h1 className="profile__hangul">{manager.hangul ? <HangulBanner hangul={manager.hangul} team={manager.favouriteTeam} /> : manager.team}</h1>
       <p className="profile__team">
-        <b>{manager.team}</b>
+        {manager.hangul && <b>{manager.team}</b>}
         <span className="profile__name">
           <Flag country={manager.country} className="profile__flag" />
           {manager.name}
@@ -130,5 +128,6 @@ export function ProfileScreen() {
   // `?week=2` opens that week's team, as Highest links it; a week the profile hasn't, its current.
   const week = Number(search[PROFILE_WEEK_SEARCH]);
   const initialWeek = data.weeks.some((w) => w.week === week) ? week : data.currentWeek;
-  return <Profile key={data.manager.id} data={data} account={signedOut ? null : SIGNED_IN} initialTab={initialTab} initialWeek={initialWeek} signedOut={signedOut} />;
+  // Keyed by week too, so Highest on this manager's own profile opens its week.
+  return <Profile key={`${data.manager.id}-${initialWeek}`} data={data} account={signedOut ? null : SIGNED_IN} initialTab={initialTab} initialWeek={initialWeek} signedOut={signedOut} />;
 }

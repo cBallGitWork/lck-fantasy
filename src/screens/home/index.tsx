@@ -52,12 +52,12 @@ export function HomeScreen() {
   return <ServerHome />;
 }
 
-/** On the server, a signed-in manager with no team yet starts where a visitor does, on the pick-a-team
- *  page (spec/09; Craig, 8 Dec 2026); anyone else sees Home. */
+/** On the server, a visitor lands on the pick-a-team page (spec/09), and so does a signed-in manager with
+ *  no team yet (Craig, 8 Dec 2026); a manager with a team sees Home. */
 export function ServerHome() {
-  const { signedIn } = useSignIn();
+  const { signedIn, signedOut } = useSignIn();
   const hasTeam = useQuery(api.signIn.store.hasTeam, signedIn ? REGION_SEASON : "skip");
-  if (hasTeam === false) return <Navigate to={PATHS.createTeam} replace />;
+  if (signedOut || hasTeam === false) return <Navigate to={PATHS.createTeam} replace />;
   return <MadeUpHome />;
 }
 

@@ -1,8 +1,8 @@
 import { useId, type ReactNode } from "react";
 import { TEAMS } from "../../fixtures/week3";
 import {
-  cx,
   Deadline,
+  HangulBanner,
   MainAction,
   OutlinedKey,
   PageFrame,
@@ -111,13 +111,17 @@ export function SettingsPage(props: SettingsProps) {
   );
 }
 
-/** Your team's banner as Profile shows it, redrawn as you type: the hangul and the team name (favourite team and country are the rows below). */
+/** Your team's banner as Profile shows it, redrawn as you type: the hangul in the favourite team's colours and the team name (favourite team and country are the rows below). */
 function Banner({ values }: { values: SettingsValues }) {
   return (
     <div className="settings__banner">
-      <span className={cx("settings__banner-hangul", !values.banner && "settings__banner-hangul--empty")} lang="ko">
-        {values.banner || WORDS.emptyBanner}
-      </span>
+      {values.banner ? (
+        <HangulBanner hangul={values.banner} team={values.favouriteTeam} className="settings__banner-hangul" />
+      ) : (
+        <span className="settings__banner-hangul settings__banner-hangul--empty" lang="ko">
+          {WORDS.emptyBanner}
+        </span>
+      )}
       <b className="settings__banner-name">{values.teamName}</b>
     </div>
   );

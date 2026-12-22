@@ -1,6 +1,6 @@
 // The coach card's tabs: This week, Fixtures, History and Roster (coach.html; Fixtures as the player card's).
 import { Fragment } from "react";
-import { Cake, DOT, gameNo, GoLink, LiveTag, MeDot, money, NONE, pct, perGame, seriesResult, seriesTitle, signed, sum, Table, TeamCode, Time, VERSUS, weekName, YOUR_TIME } from "../../parts";
+import { Cake, DOT, gameNo, GoLink, LiveTag, MeDot, money, NONE, pct, perGame, pointsOf, seriesResult, seriesTitle, signed, sum, Table, TeamCode, Time, VERSUS, weekName, YOUR_TIME } from "../../parts";
 import { seriesGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { CoachHistory, CoachWeek, FixtureRow, HistoryRow, PastSeason, PlayedSeries, RosterRow, WeekSeries } from "./types";
@@ -23,7 +23,7 @@ export function CoachThisWeek({ week }: { week: CoachWeek }) {
               {seriesTitle(s.day, s.opponent)}{" "}
               <span className="coach-card__soft">{isPlayed(s) ? seriesResult(s.score, s.state === "live") : <Time local={s.local} />}</span>
             </span>
-            <b className="num">{isPlayed(s) ? s.points : NONE}</b>
+            <b className="num">{isPlayed(s) ? pointsOf(s.points) : NONE}</b>
           </h2>
           {isPlayed(s) && (
             <table className="coach-card__games">
@@ -33,7 +33,7 @@ export function CoachThisWeek({ week }: { week: CoachWeek }) {
                     <td className="coach-card__g coach-card__soft">{gameNo(i + 1)}</td>
                     <td className="coach-card__g coach-card__soft">{g.result ?? ""}</td>
                     <td className="coach-card__soft">{g.clock ?? (g.lines.length > 0 ? g.lines.join(DOT) : NONE)}</td>
-                    <td className="coach-card__pts num">{g.points}</td>
+                    <td className="coach-card__pts num">{pointsOf(g.points)}</td>
                   </tr>
                 ))}
                 <SeriesLine series={s} week={week} />
@@ -46,7 +46,7 @@ export function CoachThisWeek({ week }: { week: CoachWeek }) {
         <tbody>
           <tr className="coach-card__total">
             <td>{weekName(week.week)}</td>
-            <td className="coach-card__pts num">{started ? week.total : NONE}</td>
+            <td className="coach-card__pts num">{started ? pointsOf(week.total) : NONE}</td>
           </tr>
         </tbody>
       </table>
@@ -133,8 +133,8 @@ export function CoachHistoryTab({ history, shown, team }: { history: CoachHistor
           },
           { key: "games", head: WORDS.games, figure: true, cell: (r) => r.games },
           { key: "price", head: WORDS.weekPrice, figure: true, cell: (r) => (firstOfWeek(shown, r) ? <span className="coach-card__soft">{money(r.priceM)}</span> : "") },
-          { key: "pts", head: WORDS.pts, figure: true, cell: (r) => <b>{r.points}</b> },
-          { key: "weekPts", head: WORDS.weekPts, figure: true, cell: (r) => (firstOfWeek(shown, r) ? <b>{weekTotal(r.week)}</b> : "") },
+          { key: "pts", head: WORDS.pts, figure: true, cell: (r) => <b>{pointsOf(r.points)}</b> },
+          { key: "weekPts", head: WORDS.weekPts, figure: true, cell: (r) => (firstOfWeek(shown, r) ? <b>{pointsOf(weekTotal(r.week))}</b> : "") },
         ]}
       />
       <h2 className="coach-card__block">
@@ -148,7 +148,7 @@ export function CoachHistoryTab({ history, shown, team }: { history: CoachHistor
           { key: "season", head: WORDS.season, cell: (r) => r.season },
           { key: "games", head: WORDS.games, figure: true, cell: (r) => r.games },
           { key: "per", head: WORDS.perGame, figure: true, cell: (r) => <span className="coach-card__soft">{perGame(r.points, r.games)}</span> },
-          { key: "pts", head: WORDS.pts, figure: true, cell: (r) => <b>{r.points}</b> },
+          { key: "pts", head: WORDS.pts, figure: true, cell: (r) => <b>{pointsOf(r.points)}</b> },
         ]}
       />
     </div>
@@ -177,7 +177,7 @@ export function CoachRoster({ rows }: { rows: RosterRow[] }) {
             ),
           },
           { key: "price", head: WORDS.rosterPrice, figure: true, cell: (r) => money(r.priceM) },
-          { key: "season", head: WORDS.seasonPts, figure: true, cell: (r) => <b>{r.points}</b> },
+          { key: "season", head: WORDS.seasonPts, figure: true, cell: (r) => <b>{pointsOf(r.points)}</b> },
           { key: "owned", head: WORDS.owned, figure: true, cell: (r) => <span className="coach-card__soft">{pct(r.ownedPct)}</span> },
         ]}
       />

@@ -16,7 +16,7 @@ interface HomeActions extends Cheering, DeadlineKeys {
 function HomeHead({ data }: { data: HomeData }) {
   return (
     <div className="home__head">
-      <PageHead title={data.team} hangul={<HangulBanner hangul={data.hangul} team={data.favouriteTeam} className="home__banner" />} />
+      <PageHead title={data.team} hangul={data.hangul && <HangulBanner hangul={data.hangul} team={data.favouriteTeam} className="home__banner" />} />
       <div className="home__tier">
         <TierMark standing={data.overall} />
         <span className="home__badge">

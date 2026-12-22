@@ -11,6 +11,9 @@ import { cargoQuery, handleOf, quote } from "./leaguepedia.mjs";
 /** Leaguepedia's lane roles, as a pick names them; any other role (coach, streamer) is no player pick. */
 const ROLES = { Top: "top", Jungle: "jungle", Mid: "mid", Bot: "bot", Support: "support" };
 
+/** Leaguepedia's country names that aren't Flol's: a flag's file is found by the country's name (data/flags/). */
+const COUNTRY = { Turkey: "Türkiye", "Czech Republic": "Czechia" };
+
 const [teamsPath, outPath] = process.argv.slice(2);
 if (!teamsPath || !outPath) throw new Error("Usage: node scripts/fetch-rosters.mjs <teams.json> <rosters.json>");
 
@@ -36,7 +39,7 @@ const players = sides.flatMap(({ code, name, academy }) =>
     .map((r) => {
       const handle = handleOf(r.id);
       const won = byHand.get(handle.toLowerCase());
-      const nationality = r.nationality || undefined;
+      const nationality = COUNTRY[r.nationality] ?? (r.nationality || undefined);
       return { team: code, role: ROLES[r.role], handle, ...(nationality ? { nationality } : {}), ...(academy ? { academy } : {}), ...(won === undefined ? {} : { won }) };
     })
     .sort((a, b) => roleOrder.indexOf(a.role) - roleOrder.indexOf(b.role) || a.handle.localeCompare(b.handle)),

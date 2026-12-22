@@ -1,11 +1,11 @@
-import { DOT, money, NONE, ordinal, RankMove, SectionHead, signed, Table, TierTag, type Column, weekName } from "../../parts";
+import { type Column, DOT, money, NONE, ordinal, pointsOf, RankMove, SectionHead, signed, Table, TierTag, weekName } from "../../parts";
 import type { HistoryRow, PastSeason } from "./fixtures";
 import { countOrNone } from "./format";
 import { WORDS } from "./words";
 
 const COLUMNS: Column<HistoryRow>[] = [
   { key: "week", head: WORDS.week, cell: (r) => weekName(r.week) },
-  { key: "pts", head: WORDS.pts, figure: true, cell: (r) => r.points },
+  { key: "pts", head: WORDS.pts, figure: true, cell: (r) => pointsOf(r.points) },
   { key: "total", head: WORDS.total, figure: true, cell: (r) => countOrNone(r.total) },
   { key: "weekRank", head: WORDS.weekRank, figure: true, cell: (r) => countOrNone(r.weekRank) },
   { key: "overall", head: WORDS.overall, figure: true, cell: (r) => countOrNone(r.overall) },

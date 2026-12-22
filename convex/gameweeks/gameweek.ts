@@ -15,8 +15,15 @@ export function findGameweek(ctx: QueryCtx, season: Id<"seasons">, number: numbe
 
 /** A season's gameweek by its number; one that isn't stored is a broken call, said so. */
 export async function gameweekOf(ctx: QueryCtx, season: Id<"seasons">, number: number): Promise<Doc<"gameweeks">> {
-  const gameweek = await findGameweek(ctx, season, number);
-  if (gameweek === null) throw new Error(`No gameweek ${number} in season ${season}.`);
+  return stored(await findGameweek(ctx, season, number), season, number);
+}
+
+/** `gameweekOf` from the season's gameweeks already read. */
+export const gameweekIn = (gameweeks: readonly Doc<"gameweeks">[], season: Id<"seasons">, number: number): Doc<"gameweeks"> =>
+  stored(gameweeks.find((one) => one.number === number), season, number);
+
+function stored(gameweek: Doc<"gameweeks"> | null | undefined, season: Id<"seasons">, number: number): Doc<"gameweeks"> {
+  if (!gameweek) throw new Error(`No gameweek ${number} in season ${season}.`);
   return gameweek;
 }
 
@@ -38,6 +45,11 @@ export async function inFinalGameweek(ctx: QueryCtx, competition: Id<"competitio
   }
   return (at) => windows.some(({ from, to }) => at >= from && at < to);
 }
+
+/** The gameweek open at `now`: the first, in number order, whose deadline is still to come. Undefined
+ *  once every one has passed. */
+export const openGameweek = <Gameweek extends { deadline: number }>(gameweeks: readonly Gameweek[], now: number): Gameweek | undefined =>
+  gameweeks.find((gameweek) => !deadlinePassed(gameweek.deadline, now));
 
 /** Whether a deadline has passed at `now`: from that moment a gameweek's squads are fixed and its
  *  picks are shown (spec/08). */

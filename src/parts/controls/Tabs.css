@@ -14,3 +14,9 @@
   border-bottom: var(--m-rule-heavy) solid var(--text);
   margin-bottom: calc(var(--m-rule) * -1);
 }
+/* On the phone the tabs sit closer, so a card's row of them fits (`closePhone`). */
+@media (max-width: 600px) {
+  .tabs--close-phone .tabs__tab {
+    padding: var(--s-2);
+  }
+}

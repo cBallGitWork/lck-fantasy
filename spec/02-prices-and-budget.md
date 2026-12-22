@@ -129,8 +129,8 @@ are set the same way for its Winter test.
 - A move lands straight after the deadline. Example: at week 4's deadline it reads the transfers
   made for week 4, the owners at that deadline and form up to week 3, and the new price shows at
   once, for week 5's transfers (Craig, 30 Nov 2026).
-- Step sizes, the ownership step's included, weights and the floor are data. The formula is
-  public, on a help page.
+- Step sizes, the ownership step's included, weights and the floor are data. Help explains a
+  move in plain words with one example, not the formula ([spec/12](12-pages.md), Craig, 17 Nov 2026).
 
 ## Selling
 

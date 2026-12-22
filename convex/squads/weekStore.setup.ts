@@ -5,14 +5,16 @@ import { convexTest } from "convex-test";
 import { WON_PER_M } from "../../shared/money";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 import { api, internal } from "../_generated/api";
-import type { Id } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
+import type { QueryCtx } from "../_generated/server";
+import { gameweeksOf } from "../gameweeks/gameweek";
 import schema from "../schema";
 import { modules, signedInAs } from "../test.setup";
-import type { SeasonFile } from "../world/season";
+import { requireSeasonById, type SeasonFile } from "../world/season";
 import { MADE_UP_2027 } from "../world/season.fixture";
 import { lckOeId } from "../world/teams.fixture";
 import type { Pick, Squad } from "./squad";
-import { storedWeek } from "./storedWeek";
+import { storedWeek, transfersAt } from "./storedWeek";
 
 export const week = internal.squads.weekStore;
 export const LCK = { competition: "LCK", year: 2027 };
@@ -107,3 +109,10 @@ export const weekOf = (t: ReturnType<typeof convexTest>, entry: Id<"entries">, g
     const read = await storedWeek(ctx, entry, gameweek);
     return read && { ...read, buyPrices: Object.fromEntries(read.buyPrices) };
   });
+
+/** An entry's free transfers and hits for `gameweek`, its season read for it. */
+export async function weekTransfers(ctx: QueryCtx, entry: Doc<"entries">, gameweek: number) {
+  const { season, competition } = await requireSeasonById(ctx, entry.season, `Entry ${entry._id}`);
+  const { free, hits, hit } = await transfersAt(ctx, season, await gameweeksOf(ctx, entry.season), entry, gameweek, competition.timeZone);
+  return { free, hits, hit };
+}

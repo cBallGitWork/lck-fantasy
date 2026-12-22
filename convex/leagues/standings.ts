@@ -5,9 +5,10 @@ import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
 import { gameweeksOf } from "../gameweeks/gameweek";
+import { entryOf, signedInAccount } from "../signIn/store";
 import { findSeason, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
-import { myEntry, teamCodeOf } from "./page";
+import { teamCodeOf } from "./page";
 import { chaseTag, leagueTable, rankMovement, type ChaseTag, type EntryGameweek, type LeagueMember, type TableRow } from "./tables";
 import { isRanked } from "./tiers";
 
@@ -117,8 +118,8 @@ export const leagueStandings = query({
     const league = leagueId === null ? null : await ctx.db.get(leagueId);
     if (found === null || league === null || league.season !== found.season._id) return null;
     const season = found.season._id;
-    const mine = await myEntry(ctx, args);
-    const reader = mine?.entry._id ?? null;
+    const account = await signedInAccount(ctx);
+    const reader = account === null ? null : ((await entryOf(ctx, account, season))?._id ?? null);
     const memberRows = await ctx.db.query("leagueEntries").withIndex("by_league", (q) => q.eq("league", league._id)).collect();
     const isMember = reader !== null && memberRows.some((row) => row.entry === reader);
     const noTable = { league: await leagueOf(ctx, found.competition.name, league, reader, isMember), week: null, rows: [] };

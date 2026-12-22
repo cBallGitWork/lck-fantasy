@@ -5,7 +5,21 @@ import { budgetProblems } from "../squads/budget";
 import { squadProblems, type Squad } from "../squads/squad";
 import { LEC_2027 } from "../leagues/store.setup";
 import { LCK_2027, pickOfPrice, pricesFor } from "../world/season";
-import { add, LCK, world } from "./testManagerStore.setup";
+import { inKnockouts } from "../signIn/store.setup";
+import { add, LCK, world, type World } from "./testManagerStore.setup";
+
+/** How many of his favourite team's picks each loyal test manager's squad holds. */
+const picksOfOwnTeam = (t: World) =>
+  t.run(async (ctx) => {
+    const managers = (await ctx.db.query("managers").collect()).filter((m) => m.testStyle === "loyal");
+    return Promise.all(managers.map(async (manager) => {
+      const entry = (await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).unique())!;
+      const team = (await ctx.db.get(entry.favouriteTeam))!;
+      const code = lckTeams.teams.find((known) => known.oeId === team.oeId)!.code;
+      const picks = await ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect();
+      return picks.filter((pick) => pick.team === code).length;
+    }));
+  });
 
 describe("test managers sign up as managers do (#400)", () => {
   beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout"] }));
@@ -48,18 +62,14 @@ describe("test managers sign up as managers do (#400)", () => {
   test("a loyal fan's favourite team is the one he is loyal to: his squad holds its players", async () => {
     const t = await world();
     await add(t, 8);
-    const loyal = await t.run(async (ctx) => {
-      const managers = (await ctx.db.query("managers").collect()).filter((m) => m.testStyle === "loyal");
-      return Promise.all(managers.map(async (manager) => {
-        const entry = (await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).unique())!;
-        const team = (await ctx.db.get(entry.favouriteTeam))!;
-        const code = lckTeams.teams.find((known) => known.oeId === team.oeId)!.code;
-        const picks = await ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect();
-        return picks.filter((pick) => pick.team === code).length;
-      }));
-    });
-    expect(loyal).toHaveLength(2);
-    for (const own of loyal) expect(own).toBe(LCK_2027.settings.squad.teamCap);
+    expect(await picksOfOwnTeam(t)).toEqual([LCK_2027.settings.squad.teamCap, LCK_2027.settings.squad.teamCap]);
+  });
+
+  test("signed up for a knockout week, a loyal fan holds the three the knockouts allow (spec/10, Knockouts)", async () => {
+    const t = await world();
+    await t.mutation(internal.world.season.loadSeason, { data: inKnockouts(LCK_2027) });
+    await add(t, 8);
+    expect(await picksOfOwnTeam(t)).toEqual([3, 3]);
   });
 
   test("run again, a test manager with a team keeps it", async () => {

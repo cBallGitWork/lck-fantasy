@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { MS_PER_DAY } from "../../shared/time";
 import { api } from "../_generated/api";
-import { LCK, season, world } from "./store.setup";
+import { LCK, inKnockouts, season, world } from "./store.setup";
 
 const frontDoor = api.signIn.frontDoor.frontDoor;
 
@@ -21,6 +21,11 @@ describe("the front door reads the server (spec/09, Picking as a guest; Craig, 1
     expect(read?.nameMax).toBeGreaterThan(0);
     expect(read?.picks).toContainEqual({ id: "Faker", teamId: "T1", role: "mid", won: 24_800_000, name: "Faker" });
     expect(read?.picks).toContainEqual({ id: "KT", teamId: "KT", role: "coach", won: 5_500_000, name: "KT" });
+  });
+
+  test("the team cap is the first gameweek's stage's, so a knockout joiner may pick three from one team (spec/10, Knockouts)", async () => {
+    const { t } = await world(inKnockouts(season()));
+    expect((await t.query(frontDoor, LCK))?.rules.squad.teamCap).toBe(3);
   });
 
   test("a renamed player is listed under his new name, his pick still the handle he was stored under (Craig, 8 Dec 2026, #685)", async () => {

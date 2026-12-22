@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { api } from "../_generated/api";
 import { refusal } from "../refusal.setup";
+import { setWriteLimit } from "../signIn/writeLimits.setup";
 import { signedInAs } from "../test.setup";
 import { LCK_2027 } from "../world/season";
 import { as, entryOf, passDeadlines, setLeagueCaps, store, world } from "./store.setup";
@@ -99,6 +100,24 @@ describe("private league actions from the page act for the signed-in account's o
     expect(await refusal(stranger.mutation(page.joinLeague, { ...LCK, code }))).toEqual({ rule: "noTeam" });
     expect(await refusal(stranger.mutation(page.deleteLeague, { ...LCK, league }))).toEqual({ rule: "noTeam" });
     expect(await t.run((ctx) => ctx.db.query("leagueEntries").collect())).toEqual(before);
+  });
+
+  test("every action counts one league write, and is refused at the limit (#617)", async () => {
+    const { t, sam, asCraig, asSam, league, code } = await pub();
+    const writes = () => t.run(async (ctx) => (await ctx.db.query("accountWrites").collect()).filter((row) => row.kind === "leagues").length);
+    const before = await writes();
+    await asCraig.mutation(page.renameLeague, { ...LCK, league, name: "Bar League" });
+    expect(await writes()).toBe(before + 1);
+    await setWriteLimit(t, "leagues", { count: 0, perHours: 1 });
+    const actions = [
+      asCraig.mutation(page.createLeague, { ...LCK, name: "Two", startGameweek: 1 }),
+      asSam.mutation(page.joinLeague, { ...LCK, code }),
+      asCraig.mutation(page.renameLeague, { ...LCK, league, name: "Again" }),
+      asCraig.mutation(page.removeFromLeague, { ...LCK, league, member: sam }),
+      asCraig.mutation(page.deleteLeague, { ...LCK, league }),
+      asSam.mutation(page.leaveLeague, { ...LCK, league }),
+    ];
+    for (const action of actions) expect(await refusal(action)).toMatchObject({ rule: "tooManyWrites", kind: "leagues" });
   });
 
   test("a league made from the page has the signed-in entry as its maker", async () => {

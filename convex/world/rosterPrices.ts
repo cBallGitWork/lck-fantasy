@@ -1,12 +1,13 @@
 // A real season's first prices (spec/02, First prices and The formula; Craig, 10 Dec 2026): the
 // formula over past seasons' games for each player on the competition's rosters file
 // (data/<region>/rosters-<year>.json, from Leaguepedia), and each team's coach. Craig then edits any
-// price in the season file and prices each rookie there. An academy player takes the academy price; a
-// price set by hand in the rosters file stands. Past games are scored as the sim's are (simPrices.ts).
+// price in the season file and prices each rookie there. An academy player takes the academy price
+// and carries his mark, which sets his floor; a price set by hand in the rosters file stands. Past
+// games are scored as the sim's are (simPrices.ts).
 import type { OeGame } from "../feeds/oraclesElixir";
 import { firstPrices, type FirstPriceInput } from "../squads/prices";
 import { coachKey, playerKey, type PlayerRole } from "../squads/squad";
-import type { SeasonFile } from "./season";
+import { academyOf, type SeasonFile } from "./season";
 import { seasonScores, seasonTeamShares, type SimIds } from "./simPrices";
 import { sum } from "../../shared/sum";
 
@@ -53,8 +54,8 @@ export function rosterPrices(
   const inputs: FirstPriceInput[] = [...players, ...coaches];
   const { prices, line } = firstPrices(inputs, seasonTeamShares(seasons, codes), settings.prices);
   const priced = prices.map((price, i) => {
-    const { team, role, handle } = i < roster.length ? roster[i]! : { team: codes[i - roster.length]!, role: "coach" as const, handle: undefined };
-    return { pick: { team, role, ...(handle === undefined ? {} : { handle }), won: price.won ?? settings.prices.floor }, rookie: price.won === null, teamShare: price.teamShare };
+    const { team, role, handle, academy } = i < roster.length ? roster[i]! : { team: codes[i - roster.length]!, role: "coach" as const, handle: undefined, academy: undefined };
+    return { pick: { team, role, ...(handle === undefined ? {} : { handle }), won: price.won ?? settings.prices.floor, ...academyOf({ academy }) }, rookie: price.won === null, teamShare: price.teamShare };
   });
   return {
     picks: priced.map((p) => p.pick),

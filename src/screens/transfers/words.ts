@@ -1,28 +1,29 @@
 // Transfers' words, named once. Every word a player reads on this screen lives here.
 
-import { DOT, HEADS, placeOf } from "../../parts";
-import type { PersonRole } from "../../rift";
+import { BACK, DOT, HEADS, placeOf, plural, SCORING_LINE } from "../../parts";
+import { SCREEN_NAME } from "../../paths";
+import { rankedAmong, SQUAD_WORDS, type PersonRole } from "../../rift";
 import type { SortKey } from "./plan";
 
 export const WORDS = {
-  title: "Transfers",
+  title: SCREEN_NAME.transfers,
   hangul: "이적",
-  priceChanges: "Price changes",
-  view: "View",
+  priceChanges: SCREEN_NAME.priceChanges,
+  view: HEADS.view,
   listView: "List view",
   yourTransfers: "Your transfers",
-  freeTransfers: "Free transfers",
+  freeTransfers: HEADS.freeTransfers,
   /** Free transfers in a week with no limit and no hits. */
   unlimited: "Unlimited",
   cost: "Cost",
-  bank: "Bank",
+  bank: HEADS.bank,
   reset: "Reset",
   review: "Review and confirm ›",
   sheetTitle: "Confirm your transfers",
   out: "Out",
   in: "In",
   freeUsed: "Free transfers used",
-  back: "Back",
+  back: BACK,
   confirm: "Confirm",
   /** A move's arrow, for a reader. */
   for: "for",
@@ -55,24 +56,21 @@ export const WORDS = {
   /** The tapped player's card under the Rift. */
   sellKey: "× Sell",
   buyKey: "+ Buy",
-  fullCard: "Full card",
-  goldLead: "Gold lead at 15",
-  soloKills: "Solo kills",
+  fullCard: SQUAD_WORDS.fullCard,
+  goldLead: SCORING_LINE.goldLead,
+  soloKills: SCORING_LINE.soloKills,
   killsPerGame: "Kills per game",
   deathsPerGame: "Deaths per game",
   assistsPerGame: "Assists per game",
-  firstBlood: "First blood",
-  last3: "Last 3",
-  next3: "Next 3",
+  firstBlood: SCORING_LINE.firstBlood,
+  last3: SQUAD_WORDS.last3,
+  next3: SQUAD_WORDS.next3,
 } as const;
 
 export const SORT_WORDS = { points: "Points", price: "Price", owned: "Owned" } as const satisfies Record<SortKey, string>;
 
-/** A role's players, for the group a card's ranks are among. */
-const ROLE_PLURAL: Record<PersonRole, string> = { top: "tops", jng: "junglers", mid: "mids", bot: "bots", sup: "supports", coach: "coaches" };
-
 /** `Season · 4th of 10 tops`: before the card's season points, their rank among his role. */
-export const seasonRank = (rank: number, n: number, role: PersonRole) => `${HEADS.season}${DOT}${placeOf(rank, `${n} ${ROLE_PLURAL[role]}`)}`;
+export const seasonRank = (rank: number, n: number, role: PersonRole) => `${HEADS.season}${DOT}${placeOf(rank, rankedAmong(n, role))}`;
 
 /** `Kingen added`, `Siwoo removed`, `Siwoo restored`: what a step did. */
 export const added = (name: string) => `${name} added`;
@@ -80,8 +78,7 @@ export const removed = (name: string) => `${name} removed`;
 export const restored = (name: string) => `${name} restored`;
 
 /** `1 player to buy`: why Review and confirm is off while a slot is empty. */
-export const toBuy = (n: number) => `${n} ${n === 1 ? "player" : "players"} to buy`;
-
+export const toBuy = (n: number) => `${plural(n, "player")} to buy`;
 
 /** `You'd have no Top`: the buy would leave the squad without one. */
 export const roleEmpty = (role: string) => `You'd have no ${role}`;

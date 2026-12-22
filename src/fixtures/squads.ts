@@ -4,7 +4,8 @@
 export { POINTS_SQUAD, WEEK1_PLAYED, WEEK2_PLAYED, type Played, type PointsPick } from "./played";
 
 import { against, DOT, pointsOf, sum } from "../parts";
-import { LINEUP_ORDER, type Mark, type PersonRole, type SlotKey, type SquadSlot } from "../rift";
+import type { Mark, PersonRole, SlotKey, SquadSlot } from "../rift";
+import { LINEUP_ORDER } from "../rift/roles"; // Not the index: its MarkBadge reads the fixtures.
 import { POINTS_SQUAD, WEEK1_PLAYED, WEEK2_PLAYED, type Played, type PointsPick } from "./played";
 import { captained, playerId, seriesPoints, TEAM_CAP, type TeamCode } from "./competition";
 import { EVERYONE, formOf, SERIES_BY_WEEK, seriesPointsIn, statsOf, weekPointsOf } from "./players";

@@ -11,6 +11,7 @@ The Rift view and Card view: the map, the tiles, the shirts, the role icons, the
 - `RoleIcon.tsx`: the role icons: top, jungle, mid, bot, support, coach, flex.
 - `Shirt.tsx`: a team's kit (`data/lck/shirts/`), as a tile wears it, or the plain shirt with a team code.
 - `roles.ts`: role names, the five player roles (`ROLE_KEYS`), the lineup order, the squad's size (`squadSize`), the role a Flex plays (`flexPlays`); a player's role or coach (`PersonRole`), the squad's nine places (`SquadSlot`, `SQUAD_SLOTS`, `BENCH_SLOTS`, `isBench`), and the server's slots as the Rift's and back (`RIFT_SLOT_OF`, `STARTER_SLOT_OF`).
+- `words.ts`: the Rift's words, and those the squad's screens share: `SQUAD_WORDS`, and a role's players as a group (`ROLE_PLURAL`).
 - `views.ts`: the two views' names, `Rift view | Card view` (`VIEWS`, `RIFT_VIEW`, `BoardView`).
 - `BenchBar.tsx`: the bench, a panel on the Rift's ground, its tiles (`BenchTile`: the Rift's own `Tile` under its order and role, `1. Mid`, as FPL's bench and its `1. DEF`; it can be chosen). No swap key: tap one bench player, then the other (Craig, 16 Nov 2026).
 - `RiftCard.tsx`: the player's card under the Rift, one part for Points and Transfers (plate.md, The player's card): its head on the blue band read as a tile (crest, role strip, team bar and code, name, the page's marks, the key figure at the right); `ResultChip` (`W` and `L` outlined, `Live` filled) and `CardPoints` (boxed when counted) for its body.

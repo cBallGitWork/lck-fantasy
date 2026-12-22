@@ -1,17 +1,19 @@
 // Pick Team's words, named once. Every word a player reads on this screen lives here.
 
-import { HEADS, playBuff, SAVED_NEWS } from "../../parts";
+import { HEADS, playBuff, plural, SAVED_NEWS } from "../../parts";
+import { SCREEN_NAME } from "../../paths";
+import { SQUAD_WORDS } from "../../rift";
 
 export const WORDS = {
-  title: "Pick Team",
+  title: SCREEN_NAME.pickTeam,
   hangul: "팀 선택",
-  seriesTitle: "This week's series",
-  view: "View",
+  seriesTitle: HEADS.weeksSeries,
+  view: HEADS.view,
   noChanges: "No changes",
   /** In No changes' place just after a save, the word the live region says. */
   saved: SAVED_NEWS,
   reset: "Reset",
-  save: "Save team",
+  save: SQUAD_WORDS.save,
   /** Save's reason once the week's deadline passes on the open page (spec/12). */
   locked: "Deadline passed",
   /** The Save panel's name for a screen reader: it has no title. */
@@ -22,7 +24,7 @@ export const WORDS = {
   season: HEADS.season,
   last3: "Last 3 series",
   plays: "plays",
-  fullCard: "Full card",
+  fullCard: SQUAD_WORDS.fullCard,
 } as const;
 
 /** Double Captain's second Captain (spec/04). */
@@ -38,7 +40,7 @@ export const secondCaptainNews = (name: string) => `${name} is your ${SECOND_CAP
 export const buffAsk = (buff: string) => `${playBuff(buff)}?`;
 
 /** `1 change`, `2 changes`. */
-export const changes = (n: number) => `${n} ${n === 1 ? "change" : "changes"}`;
+export const changes = (n: number) => plural(n, "change");
 
 /** Said once over the card's ranks: `Among 10 mids`. */
 export const among = (group: string) => `Among ${group}`;

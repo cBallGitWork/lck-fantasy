@@ -37,25 +37,16 @@ export interface CheerSend {
   gameweek: number;
 }
 
-/** Why a cheer can't be sent; empty when it can. `receiver` is the receiver's week as seen by the
- *  sender (their shared leagues). */
-function cheerProblems(
-  cheers: readonly Cheer[],
-  follows: Follows,
-  send: CheerSend,
-  lines: readonly CheerLine[],
-  receiver: Receiver,
-  settings: LineSettings,
-): CheerProblem[] {
+/** Why a cheer can't be sent, whatever its line; empty when it can. */
+function cheerProblems(cheers: readonly Cheer[], follows: Follows, send: CheerSend): CheerProblem[] {
   if (send.kind === "sponsor") return [{ rule: "sponsorOnly" }];
   if (!followedBy(follows, send.from).includes(send.to)) return [{ rule: "notFollowing" }];
   const sent = cheers.some((cheer) => cheer.from === send.from && cheer.to === send.to && cheer.gameweek === send.gameweek);
-  if (sent) return [{ rule: "alreadySent" }];
-  const fits = linesThatFit(lines, send.kind, receiver, settings).some((one) => one.line.id === send.lineId);
-  return fits ? [] : [{ rule: "lineDoesNotFit", lineId: send.lineId }];
+  return sent ? [{ rule: "alreadySent" }] : [];
 }
 
-/** A manager sends a cheer or jeer with a line that fits the receiver's week. */
+/** A manager sends a cheer or jeer with a line that fits the receiver's week, as seen by the sender
+ *  (their shared leagues). */
 export function sendCheer(
   cheers: readonly Cheer[],
   follows: Follows,
@@ -64,9 +55,9 @@ export function sendCheer(
   receiver: Receiver,
   settings: LineSettings,
 ): Cheer[] {
-  refuseFirst(cheerProblems(cheers, follows, send, lines, receiver, settings));
+  refuseFirst(cheerProblems(cheers, follows, send));
   const fitting = linesThatFit(lines, send.kind, receiver, settings).find((one) => one.line.id === send.lineId);
-  if (!fitting) throw refuse<CheerProblem>({ rule: "lineDoesNotFit", lineId: send.lineId }); // narrows only
+  if (!fitting) throw refuse<CheerProblem>({ rule: "lineDoesNotFit", lineId: send.lineId });
   const { from, to, kind, lineId, gameweek } = send;
   return [...cheers, { kind, from, to, gameweek, lineId, text: fitting.text }];
 }

@@ -8,12 +8,11 @@ import { internal } from "../_generated/api";
 import type { Doc } from "../_generated/dataModel";
 import { internalMutation, type QueryCtx } from "../_generated/server";
 import { teamValue, type Prices } from "../squads/budget";
-import { regularTransfers, transferWeek } from "../squads/storedWeek";
 import { pricesAt } from "../world/season";
 import { gameweeksOf } from "./gameweek";
 import { sum } from "../../shared/sum";
-import { ENTRIES_PER_PAGE, squadGames, storedGameweek } from "./pointsStore";
-import { captainPoints, scoreWeek, type ManagerWeek } from "./weekPoints";
+import { ENTRIES_PER_PAGE, squadGames, storedGameweek, type ScoringEntry } from "./pointsStore";
+import { scoreWeek } from "./weekPoints";
 
 /** The row of an entry whose team doesn't score in the gameweek yet: a late joiner's before their
  *  first. Every member of a league needs one (convex/leagues/tables.ts). */
@@ -25,14 +24,13 @@ const NOT_SCORING = { points: 0, hitPoints: 0, transfers: 0, captainPoints: 0, t
  *  only with each pick priced (`budgetProblems`), a transfer only with its pick in priced
  *  (`bankAfterTransfers`), and a price row holds for every later gameweek
  *  until a newer one replaces it (`pricesFor`), so `teamValue` throws only on a data fault. */
-async function weekRow(ctx: QueryCtx, stored: Awaited<ReturnType<typeof storedGameweek>>, entry: Doc<"entries">, week: ManagerWeek, prices: Prices) {
-  const games = squadGames(week.squad, stored.games);
-  const limits = transferWeek(stored.season, stored.gameweeks, stored.gameweek, entry, stored.zone);
+function weekRow({ games, rules }: Awaited<ReturnType<typeof storedGameweek>>, { entry, week, regularTransfers }: ScoringEntry, prices: Prices) {
+  const { total, captainPoints } = scoreWeek(week, squadGames(week.squad, games), rules);
   return {
-    points: scoreWeek(week, games, stored.rules).total,
-    hitPoints: week.hits * stored.rules.hitPoints,
-    transfers: await regularTransfers(ctx, limits, entry._id, week.gameweek),
-    captainPoints: captainPoints(week, games, stored.rules),
+    points: total,
+    hitPoints: week.hits * rules.hitPoints,
+    transfers: regularTransfers,
+    captainPoints,
     teamValue: teamValue(week.squad, entry.bank, prices),
   };
 }
@@ -53,7 +51,7 @@ export const storeGameweekPoints = internalMutation({
     for (const doc of stored.entries) {
       const entry = doc._id;
       const scored = stored.weeks.get(entry);
-      const row = { season, entry, gameweek, state, ...(scored === undefined ? NOT_SCORING : await weekRow(ctx, stored, doc, scored.week, prices)) };
+      const row = { season, entry, gameweek, state, ...(scored === undefined ? NOT_SCORING : weekRow(stored, scored, prices)) };
       const existing = await ctx.db
         .query("entryGameweeks")
         .withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek))

@@ -122,7 +122,7 @@ describe("a manager who saves no Split 2 team keeps his Split 1 team, fixed by F
     const { t, entry, seasonId, price, deadline } = await split2();
     await price(faker, 2, won("Faker") + m(9));
     await deadline();
-    // The tie chain's first step counts the entry's stored transfers (regularTransfers): the fix stores none.
+    // The tie chain's first step counts the entry's stored transfers (transfersAt): the fix stores none.
     expect(await t.run((ctx) => ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry)).collect())).toEqual([]);
     await t.mutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { season: seasonId, gameweek: 2, cursor: null });
     const row = await t.run((ctx) => ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", 2)).unique());

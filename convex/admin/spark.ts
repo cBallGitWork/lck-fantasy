@@ -46,18 +46,19 @@ export const makeAccounts = internalMutation({
     const { competition, year } = REGION_SEASON;
     const { season } = await requireSeason(ctx, competition, year);
     const at = await now(ctx);
-    const market = await signUpMarket(ctx, competition, season._id, at);
+    const market = await signUpMarket(ctx, competition, season, at);
     if (market === null) throw new Error(`Every ${competition} ${year} deadline has passed: a Spark account can't sign up.`);
-    const { squad: squadSettings, budget, autoFillGap } = season.settings;
+    const { budget, autoFillGap } = season.settings;
+    const teams = [...market.teamCodes.keys()];
     const accounts = [];
     for (let index = 0; index < count; index++) {
       const email = sparkEmail(runId, index);
       const userId = await ctx.db.insert("users", { email, emailVerificationTime: Date.now() });
       const teamName = `Spark ${runId.slice(-4)} ${letter(index)}`;
       const empty = { starters: [], bench: [] };
-      const squad = autoFill(empty, [...market.roster.values()], market.prices, squadSettings, { budget, gap: autoFillGap }, randomChooser(seeded(index + 1)));
-      const favouriteTeam = market.teamIds[index % market.teamIds.length] as Id<"teams">;
-      const { entry, firstGameweek } = await storeNewTeam(ctx, season, market, at, { account: userId, squad, teamName, favouriteTeam, country: COUNTRY, agreedVersion: NO_TERMS });
+      const squad = autoFill(empty, [...market.roster.values()], market.prices, market.squadSettings, { budget, gap: autoFillGap }, randomChooser(seeded(index + 1)));
+      const favouriteTeam = teams[index % teams.length]!;
+      const { entry, firstGameweek } = await storeNewTeam(ctx, season, market, at, null, { account: userId, squad, teamName, favouriteTeam, country: COUNTRY, agreedVersion: NO_TERMS });
       accounts.push({ userId, email, entry, teamName, firstGameweek, role: `manages ${teamName}, in no private league` });
     }
     return accounts;

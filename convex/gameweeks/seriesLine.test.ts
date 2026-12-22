@@ -16,7 +16,6 @@ const GAMEWEEK = 3;
 
 const manager = (squad: Squad, more: Partial<SeriesManager> = {}): SeriesManager => ({
   squad,
-  firstGameweek: 1,
   benchBoost: false,
   played: playedExcept(squad),
   ...more,
@@ -63,11 +62,11 @@ describe("You (spec/12, Series page)", () => {
   });
 });
 
-/** The line from whole managers: each one's points from `points` by `seriesYou`, subs made. */
-const lineOf = (mine: SeriesManager | null, managers: readonly SeriesManager[], points: ReadonlyMap<string, number>) =>
+/** The line from whole managers: each one's points from `points` by `seriesYou`, subs made, scoring from gameweek 1 unless he joined late. */
+const lineOf = (mine: SeriesManager | null, managers: readonly (SeriesManager & { firstGameweek?: number })[], points: ReadonlyMap<string, number>) =>
   seriesLine(
     mine === null ? null : seriesYou(mine, points, true),
-    managers.map((one) => ({ firstGameweek: one.firstGameweek, points: seriesYou(one, points, true) })),
+    managers.map((one) => ({ firstGameweek: one.firstGameweek ?? 1, points: seriesYou(one, points, true) })),
     GAMEWEEK,
   );
 
@@ -82,7 +81,7 @@ describe("the line", () => {
   });
 
   test("a late joiner whose first gameweek is still to come is left out", () => {
-    const late = manager(fourFromT1(), { firstGameweek: GAMEWEEK + 1 });
+    const late = { ...manager(fourFromT1()), firstGameweek: GAMEWEEK + 1 };
     expect(lineOf(t1, [twoIn, elsewhere, late], T1_DK).average).toBe(5);
   });
 

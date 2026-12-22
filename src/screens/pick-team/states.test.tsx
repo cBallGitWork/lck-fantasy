@@ -3,18 +3,10 @@
 // from the bench, Make Captain on starters only, and the bar's count.
 import { expect, test } from "vitest";
 import { expectInOrder, html, text } from "../../testing/render";
-import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM, type PickPlayer } from "./fixtures";
-import { changeCount, pickReducer, type PickAction, type PickState } from "./model";
-import { PickTeamView } from "./PickTeam";
+import { PICK_TEAM_STATES, SAVED_TEAM } from "./fixtures";
+import { changeCount, type PickState } from "./model";
+import { NONE_TAPPED, run, view } from "./pick-team.setup";
 
-const playerOf = (id: string) => PICK_TEAM_DATA.players[id] as PickPlayer;
-const reduce = pickReducer(
-  (id) => playerOf(id).role,
-  (id) => playerOf(id).priceM,
-);
-const run = (state: PickState, ...actions: PickAction[]) => actions.reduce(reduce, state);
-const view = (state: PickState) => <PickTeamView data={PICK_TEAM_DATA} state={state} dispatch={() => {}} />;
-const NONE_TAPPED: PickState = { ...PICK_TEAM_STATES.rift, selected: undefined };
 
 test("a swap can start from the bench: tap Bdd, then Faker lit, and they trade places (spec/01)", () => {
   const tapped = run(NONE_TAPPED, { type: "select", id: "bdd" });

@@ -10,13 +10,13 @@ import { internalMutation, type MutationCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { refuse } from "../refusal";
 import { deadlinePassed, gameweeksOf } from "../gameweeks/gameweek";
-import { entryOf, signedInAccount } from "../signIn/store";
+import { entryOf, requireSignedIn } from "../signIn/store";
 import { countWrite, type WriteKind } from "../signIn/writeLimits";
-import { marketAt, pickOfPrice, pricedPickOf, requireSeason, seasonArgs } from "../world/season";
-import { bankAfterTransfers, priceOf, requirePrice, requireSellingPrice, type Prices, type Transfer } from "./budget";
+import { marketAt, pickOfPrice, pricedPickKey, pricedPickOf, requireSeason, seasonArgs } from "../world/season";
+import { bankAfterTransfers, priceOf, priciestStarter, requirePrice, requireSellingPrice, type Prices, type Transfer } from "./budget";
 import { buffProblems, type BuffProblem } from "./buffs";
 import { armbandProblems, type Armband, type ArmbandProblem } from "./carry";
-import { allPicks, offRoster, onRoster, pickArg, pickKey, squadArg, squadProblems, STARTER_SLOTS, type Pick, type Roster, type Squad, type SquadProblem } from "./squad";
+import { allPicks, offRoster, onRoster, pickArg, pickKey, squadArg, squadProblems, type Pick, type Roster, type Squad, type SquadProblem } from "./squad";
 import { arrangeByRole, transferProblems, type TransferProblem } from "./squadAfterTransfers";
 import { buffPlaysOf, buffRules, buyPricesIn, passArmband, playedBuff, startsAnew, storedWeek, transfersAt, transferWeek, transfersIn, weekRules, writeWeek } from "./storedWeek";
 import { transfersOpen, type TransferGameweek } from "./transfers";
@@ -80,8 +80,7 @@ export interface Saver {
  *  and when the account's limit for that kind is reached (#617). Test managers' saves, which the
  *  server makes, don't count. */
 export async function requireAccount(ctx: MutationCtx, args: { competition: string; year: number }, kind: WriteKind): Promise<Saver> {
-  const account = await signedInAccount(ctx);
-  if (account === null) throw refuseWeek({ rule: "signedOut" });
+  const account = await requireSignedIn(ctx);
   const { season, competition } = await requireSeason(ctx, args.competition, args.year);
   const at = await now(ctx);
   await countWrite(ctx, account, kind, season.settings.writeLimits, at);
@@ -126,6 +125,12 @@ export function refuseOnMarket(sent: readonly Pick[], prices: Prices, roster: Ro
   if (forged !== undefined) throw refuseWeek({ rule: "offRoster", pickId: forged.id });
 }
 
+/** Refused when the bank a save would leave is below zero by more than the stage's raise (spec/10);
+ *  never with the budget off, when either is null. */
+export function refuseOverBudget(bank: number | null, raise: number | null) {
+  if (bank !== null && raise !== null && bank + raise < 0) throw refuseWeek({ rule: "overBudget", bank });
+}
+
 /** Confirm transfers together (spec/03): each pick out sells at his selling price (spec/02, Selling)
  *  and each pick in costs his current one, the bank kept at zero or more (with a stage's raise), the
  *  squad arranged by role and the armband passed. Each is a transfer, a pick bought back from an
@@ -146,7 +151,7 @@ export async function confirmTransfersFor(ctx: MutationCtx, saver: Saver, args: 
   const problems = transferProblems(stored.squad, args.transfers, rules.squad);
   if (problems.length > 0) throw refuseWeek({ rule: "transfers", problems });
   const bank = entry.bank === null ? null : bankAfterTransfers(entry.bank, args.transfers, prices, stored.buyPrices);
-  if (bank !== null && rules.raise !== null && bank + rules.raise < 0) throw refuseWeek({ rule: "overBudget", bank });
+  refuseOverBudget(bank, rules.raise);
 
   const earlier = await transfersIn(ctx, entry._id, gameweek.number);
   const confirm = Math.max(0, ...earlier.map((row) => row.confirm)) + 1;
@@ -178,7 +183,7 @@ export async function confirmTransfersFor(ctx: MutationCtx, saver: Saver, args: 
 function armbandBefore(before: Armband, now: Armband, squad: Squad, prices: Prices): Armband {
   const { captain } = before;
   if (now.secondCaptain === undefined) return { captain };
-  return { captain, secondCaptain: before.secondCaptain ?? landingOf({ squad, armband: { captain } }, prices) };
+  return { captain, secondCaptain: before.secondCaptain ?? priciestStarter(squad, prices, captain)!.id };
 }
 
 /** Undo a whole confirm, the latest only (spec/03): the squad goes back exactly as it was before it,
@@ -196,7 +201,7 @@ export const undoTransfers = internalMutation({
     const undone = rows.filter((row) => row.confirm === latest).reverse();
     const back = undone.map((row) => ({ out: pickOfPrice(row.in), in: pickOfPrice(row.out) }));
     const buyPrices = new Map(stored.buyPrices);
-    for (const row of undone) buyPrices.set(pickKey(pickOfPrice(row.out)), row.outBuyPrice);
+    for (const row of undone) buyPrices.set(pricedPickKey(row.out), row.outBuyPrice);
     const before = undone[0]!.weekBefore;
     const squad = before ? onRoster(before.squad, roster) : arrangeByRole(stored.squad, back);
     const armband = before ? armbandBefore(before.armband, stored.armband, squad, prices) : passArmband(stored, squad);
@@ -260,18 +265,8 @@ export async function playBuffFor(ctx: MutationCtx, saver: Saver, args: WeekArgs
   if (problems.length > 0) throw refuseWeek({ rule: "buff", problems });
   await ctx.db.insert("buffPlays", { entry: entry._id, gameweek: gameweek.number, buff: held.name });
   if (held.effect !== "doubleCaptain") return { secondCaptain: null };
-  const secondCaptain = landingOf(stored, prices);
-  await writeWeek(ctx, entry._id, gameweek.number, { ...stored, armband: { captain: stored.armband.captain, secondCaptain } });
+  const { captain } = stored.armband;
+  const secondCaptain = priciestStarter(stored.squad, prices, captain)!.id;
+  await writeWeek(ctx, entry._id, gameweek.number, { ...stored, armband: { captain, secondCaptain } });
   return { secondCaptain };
-}
-
-/** Where Double Captain's second C lands: the priciest starting player who isn't Captain, the first
- *  in slot order, top to flex, on a tie (spec/04). */
-function landingOf({ squad, armband }: { squad: Squad; armband: Armband }, prices: Prices): string {
-  const order = (slot: string) => STARTER_SLOTS.indexOf(slot as (typeof STARTER_SLOTS)[number]);
-  const candidates = squad.starters
-    .filter((s) => s.slot !== "coach" && s.pick.id !== armband.captain)
-    .sort((a, b) => order(a.slot) - order(b.slot));
-  const best = candidates.reduce((top, s) => (requirePrice(s.pick, prices) > requirePrice(top.pick, prices) ? s : top));
-  return best.pick.id;
 }

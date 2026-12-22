@@ -1,8 +1,9 @@
 import { WON_PER_M } from "../../shared/money";
 import { describe, expect, test } from "vitest";
+import { openGameweek } from "../gameweeks/gameweek";
 import { bdd, byPick, chovy, keria, ktCoach, REGULAR_SETTINGS, ruler, validSquad, zeus } from "../squads/squads.fixture";
 import { allPicks, pickKey } from "../squads/squad";
-import { firstCaptain, firstScoringGameweek, overBudgetBy, signUpProblems } from "./signUp";
+import { firstCaptain, overBudgetBy, signUpProblems } from "./signUp";
 
 const prices = byPick(allPicks(validSquad()).map((pick) => [pick, 10 * WON_PER_M]));
 // Fixture values: FPL caps team names at 20 characters; the real cap and teams are data.
@@ -89,18 +90,19 @@ describe("firstCaptain (spec/09: after Save team)", () => {
   });
 });
 
-describe("firstScoringGameweek", () => {
+describe("the first gameweek a new team scores", () => {
   const gameweeks = [5, 6, 7].map((number) => ({ number, deadline: number * 1000 }));
+  const firstScoring = (joinedAt: number) => openGameweek(gameweeks, joinedAt)?.number ?? null;
 
   test("joining after gameweek 5's deadline scores from gameweek 6", () => {
-    expect(firstScoringGameweek(5001, gameweeks)).toBe(6);
+    expect(firstScoring(5001)).toBe(6);
   });
 
   test("joining before a deadline scores from that gameweek", () => {
-    expect(firstScoringGameweek(4999, gameweeks)).toBe(5);
+    expect(firstScoring(4999)).toBe(5);
   });
 
   test("after the last deadline there is none", () => {
-    expect(firstScoringGameweek(7000, gameweeks)).toBeNull();
+    expect(firstScoring(7000)).toBeNull();
   });
 });

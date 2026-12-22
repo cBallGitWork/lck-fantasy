@@ -147,7 +147,7 @@ export function PickTeamPage({
   return (
     <>
       <PickTeamView data={{ ...data, deadline: { ...data.deadline, local, countdown } }} state={state} dispatch={send} locked={passed} />
-      <LeaveGuard unsaved={changeCount(state.saved, state.draft, state.landed) > 0} />
+      <LeaveGuard unsaved={canSave(state)} />
     </>
   );
 }

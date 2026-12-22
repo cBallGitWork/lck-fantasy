@@ -12,8 +12,14 @@ export interface SlotHolder {
   mark?: Mark;
 }
 
+/** A role and those of the nine who play it. */
+export interface RoleGroup {
+  role: PersonRole;
+  holders: SlotHolder[];
+}
+
 /** The nine grouped by role, the coach last; inside a role, the one in its own slot first, then squad order. */
-export function byRole(squad: SquadPlayer[], plan: Plan): { role: PersonRole; holders: SlotHolder[] }[] {
+export function byRole(squad: SquadPlayer[], plan: Plan): RoleGroup[] {
   const nine = SQUAD_SLOTS.map((slot): SlotHolder => {
     const now = inSlot(squad, plan, slot);
     const before = outOf(squad, slot);

@@ -3,7 +3,7 @@
 // Discord like any manager.
 import type { QueryCtx } from "../_generated/server";
 import { refuse } from "../refusal";
-import { signedInAccount } from "../signIn/store";
+import { requireSignedIn } from "../signIn/store";
 
 /** The deployment setting naming the admins: Convex Auth account ids, comma separated. */
 export const ADMINS_SETTING = "ADMIN_ACCOUNTS";
@@ -22,8 +22,7 @@ const adminAccounts = (): string[] =>
 /** The signed-in admin's account; refused when nobody is signed in, the deployment names no admin, or
  *  the account isn't one it names. */
 export async function requireAdmin(ctx: QueryCtx): Promise<string> {
-  const account = await signedInAccount(ctx);
-  if (account === null) throw refuse<AdminRefusal>({ rule: "signedOut" });
+  const account = await requireSignedIn(ctx);
   const admins = adminAccounts();
   if (admins.length === 0) throw refuse<AdminRefusal>({ rule: "noAdminsSet" });
   if (!admins.includes(account)) throw refuse<AdminRefusal>({ rule: "notAdmin", account });

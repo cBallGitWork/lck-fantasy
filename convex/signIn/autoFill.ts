@@ -1,10 +1,10 @@
 // Auto-fill (spec/09-onboarding.md, Picking as a guest): fill a guest's empty slots with a valid
 // squad under budget, as UCL Fantasy and FPL do, at random but spending close to the budget.
-import { sum } from "../../shared/sum";
-import { priceOf, requirePrice, type Prices } from "../squads/budget";
+import { oneOf } from "../../shared/seeded";
+import { priceOf, squadCost, type Prices } from "../squads/budget";
 import {
-  fitsSlot, pickKey, picksPerTeam, STARTER_SLOTS,
-  type Pick, type Squad, type SquadSettings, type StarterSlot,
+  allPicks, fitsSlot, pickKey, picksPerTeam, STARTER_SLOTS,
+  type AnySlot, type Pick, type Squad, type SquadSettings,
 } from "../squads/squad";
 
 /** Picks one of the affordable candidates: at random in the app, as FPL's Auto Pick does; the
@@ -13,8 +13,7 @@ export type Chooser = (candidates: Pick[]) => Pick;
 
 /** Any candidate, evenly: a new squad each press. `random` returns a number in [0, 1), as
  *  Math.random does; tests seed it. */
-export const randomChooser = (random: () => number): Chooser => (candidates) =>
-  candidates[Math.floor(random() * candidates.length)]!;
+export const randomChooser = (random: () => number): Chooser => (candidates) => oneOf(candidates, random);
 
 /** The budget, null for none, and how far under it Auto-fill aims to spend at most: both in won,
  *  both the season's data (spec/09: "spends close to the budget"). */
@@ -39,7 +38,7 @@ export function autoFill(
 ): Squad {
   const starters = [...squad.starters];
   const bench = [...squad.bench];
-  const empty: (StarterSlot | "bench")[] = [
+  const empty: AnySlot[] = [
     ...STARTER_SLOTS.flatMap((slot) =>
       Array(Math.max(0, settings.starterSlots[slot] - starters.filter((s) => s.slot === slot).length)).fill(slot),
     ),
@@ -54,7 +53,7 @@ export function autoFill(
     const taken = new Set(picks.map(pickKey));
     return (pick: Pick) => !taken.has(pickKey(pick)) && (settings.teamCap === null || (perTeam.get(pick.teamId) ?? 0) < settings.teamCap);
   };
-  const fill = (picks: Pick[], slot: StarterSlot | "bench") => {
+  const fill = (picks: Pick[], slot: AnySlot) => {
     const joins = canJoin(picks);
     return priced.filter((pick) => fitsSlot(pick.role, slot) && joins(pick));
   };
@@ -62,7 +61,7 @@ export function autoFill(
   const dearestFirst = (a: Pick, b: Pick) => cost(b) - cost(a);
   /** The cost of filling `slots` in turn, each with the first distinct pick within the cap in
    *  `order`; null if a slot has none. */
-  const completion = (picks: Pick[], slots: (StarterSlot | "bench")[], order: typeof cheapestFirst): number | null => {
+  const completion = (picks: Pick[], slots: AnySlot[], order: typeof cheapestFirst): number | null => {
     const chosen = [...picks];
     let total = 0;
     for (const slot of slots) {
@@ -76,7 +75,7 @@ export function autoFill(
   /** The least that filling `slots` costs over every legal fill, where `completion` tries one; null when
    *  there is none. Slower, so it is asked only when `completion` finds nothing. The teams are taken in
    *  turn, keeping the least each set of filled slots (a bit per slot) has cost so far. */
-  const cheapestFill = (picks: Pick[], slots: (StarterSlot | "bench")[]): number | null => {
+  const cheapestFill = (picks: Pick[], slots: AnySlot[]): number | null => {
     const perTeam = picksPerTeam(picks);
     const unpicked = priced.filter(canJoin(picks));
     let least = new Map([[0, 0]]);
@@ -104,8 +103,8 @@ export function autoFill(
 
   while (empty.length > 0) {
     const slot = empty.shift()!;
-    const picks = [...starters.map((s) => s.pick), ...bench];
-    const spent = sum(picks.map((pick) => requirePrice(pick, prices)));
+    const picks = allPicks({ starters, bench });
+    const spent = squadCost({ starters, bench }, prices);
     const affordable = (restOf: (picks: Pick[]) => number | null) => fill(picks, slot).filter((pick) => {
       const rest = restOf([...picks, pick]);
       return rest !== null && (budget === null || spent + cost(pick) + rest <= budget);

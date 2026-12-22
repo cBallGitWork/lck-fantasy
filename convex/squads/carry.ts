@@ -1,5 +1,5 @@
 // The Captain (spec/04-captain.md): FPL's captain, with no vice-captain.
-import { pickKey, playerKey, type Pick, type ScoringPick, type Squad } from "./squad";
+import { pickKey, playerKey, startingPlayers, type Pick, type ScoringPick, type Squad } from "./squad";
 
 /** Player ids: the armband is only ever on a player, never the coach. `secondCaptain` is the
  *  Double Captain buff's (spec/04, spec/06). */
@@ -15,11 +15,9 @@ export type ArmbandProblem =
 /** The armband's rule: on one of the six starting players, the five roles and the flex, never the
  *  coach or the bench; a second Captain by the same rules, and not the first (spec/04, The armband). */
 export function armbandProblems(squad: Squad, armband: Armband): ArmbandProblem[] {
-  const startingPlayers = new Set(
-    squad.starters.filter((starter) => starter.slot !== "coach").map((starter) => starter.pick.id),
-  );
+  const starting = new Set(startingPlayers(squad).map((pick) => pick.id));
   const problems: ArmbandProblem[] = captainsOf(armband)
-    .filter((pickId) => !startingPlayers.has(pickId))
+    .filter((pickId) => !starting.has(pickId))
     .map((pickId) => ({ rule: "armbandOffStarters", pickId }));
   if (armband.secondCaptain === armband.captain) problems.push({ rule: "sameCaptainTwice", pickId: armband.captain });
   return problems;

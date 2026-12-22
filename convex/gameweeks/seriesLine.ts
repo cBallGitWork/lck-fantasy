@@ -2,7 +2,7 @@
 // Nov 2026, #484): your points from one series beside the average manager's.
 import { sum } from "../../shared/sum";
 import { autoSubs } from "../squads/autoSubs";
-import { pickKey, type Pick, type Squad } from "../squads/squad";
+import { allPicks, pickKey, type Pick, type Squad } from "../squads/squad";
 import { flooredAverage } from "./weekAverage";
 
 /** A manager's gameweek, as the line reads it. */
@@ -27,7 +27,7 @@ export interface SeriesLine {
 export function seriesYou(manager: SeriesManager, points: ReadonlyMap<string, number>, subsMade: boolean): number {
   const { squad } = manager;
   const scoring: Pick[] = manager.benchBoost
-    ? [...squad.starters.map((one) => one.pick), ...squad.bench]
+    ? allPicks(squad)
     : (subsMade ? autoSubs(squad, manager.played).lineup : squad.starters).map((one) => one.pick);
   return sum(scoring.map((pick) => points.get(pickKey(pick)) ?? 0));
 }

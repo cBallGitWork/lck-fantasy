@@ -4,10 +4,10 @@
 // (priceMoveStore.ts) and by Overall's Captains by tier (convex/leagues/tierPicksStore.ts).
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
-import { pickOfPrice, pricedPickOf, pricesAt, settingsOf } from "../world/season";
+import { pickOfPrice, pricedPickKey, pricedPickOf, pricesAt, settingsOf } from "../world/season";
 import type { Buff, BuffGameweek, BuffPlay } from "./buffs";
 import type { Armband } from "./carry";
-import { pickKey, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
+import { pickKey, startingPlayers, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
 import { freeTransfersFor, settleTransfers, type ConfirmedTransfer, type TransferGameweek } from "./transfers";
 import { MS_PER_MINUTE } from "../../shared/time";
 import { daysBefore } from "../../shared/zone";
@@ -41,7 +41,7 @@ export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: 
   return {
     squad,
     armband: secondCaptain === undefined ? { captain } : { captain, secondCaptain },
-    buyPrices: new Map(picks.map((row) => [pickKey(pickOfPrice(row)), row.buyPrice])),
+    buyPrices: new Map(picks.map((row) => [pricedPickKey(row), row.buyPrice])),
     savedFor,
   };
 }
@@ -60,7 +60,7 @@ export async function buyPricesIn(ctx: QueryCtx, gameweeks: readonly Doc<"gamewe
  *  benched passes it to whoever now starts in his slot. A second Captain the first's pass landed on
  *  passes his own the same way. */
 export function passArmband(before: StoredWeek, after: Squad): Armband {
-  const starting = new Set(after.starters.filter((s) => s.slot !== "coach").map((s) => s.pick.id));
+  const starting = new Set(startingPlayers(after).map((pick) => pick.id));
   const holderOfSlot = (id: string) => {
     const slot = before.squad.starters.find((s) => s.slot !== "coach" && s.pick.id === id)?.slot;
     return after.starters.find((s) => s.slot === slot)!.pick.id;

@@ -12,7 +12,7 @@ import { buyPricesAt } from "./budget";
 import { allPicks, onRoster, squadArg, squadProblems, type Squad } from "./squad";
 import { bankAtSplitStart, fixSquadForSplit } from "./splitBreak";
 import { passArmband, storedWeek, weekRules, writeWeek } from "./storedWeek";
-import { openWeek, refuseOnMarket, refuseWeek, requireAccount, weekArgs, type Saver, type WeekArgs } from "./weekStore";
+import { openWeek, refuseOnMarket, refuseOverBudget, refuseWeek, requireAccount, weekArgs, type Saver, type WeekArgs } from "./weekStore";
 
 /** Save a later split's first team, on its empty pitch (spec/03): nine picks within the squad's rules
  *  and the split's budget at its prices, the priciest starting player Captain, as at sign-up
@@ -34,7 +34,7 @@ export async function saveSplitTeamFor(ctx: MutationCtx, saver: Saver, args: Wee
   if (problems.length > 0) throw refuseWeek({ rule: "squad", problems });
   const { budget } = settingsOf(season, gameweek).settings;
   const bank = budget === null ? null : bankAtSplitStart(args.squad, prices, budget);
-  if (bank !== null && rules.raise !== null && bank + rules.raise < 0) throw refuseWeek({ rule: "overBudget", bank });
+  refuseOverBudget(bank, rules.raise);
 
   const captain = firstCaptain(args.squad, prices);
   await writeWeek(ctx, entry._id, gameweek.number, { squad: args.squad, armband: { captain }, buyPrices: buyPricesAt(args.squad, prices) });

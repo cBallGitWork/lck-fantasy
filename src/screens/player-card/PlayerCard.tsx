@@ -94,10 +94,10 @@ export function PlayerCard({
         </span>
         {card.transfers && <span className="player-card__quiet quiet">{transfersThisWeek(inOut(card.transfers.in, card.transfers.out))}</span>}
       </div>
-      <div className="player-card__body">
+      <div className="player-card__body table__words-narrow">
         <div className="player-card__main">
           <SeriesStrip past={card.past} next={card.next} />
-          <Tabs id={tabsId} tabs={CARD_TABS} chosen={tab} onChoose={setTab} label={WORDS.card} />
+          <Tabs closePhone id={tabsId} tabs={CARD_TABS} chosen={tab} onChoose={setTab} label={WORDS.card} />
           <TabPanel id={tabsId} className="player-card__tab">
             {tabBody(tab, card)}
           </TabPanel>

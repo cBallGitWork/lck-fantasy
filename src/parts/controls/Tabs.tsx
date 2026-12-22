@@ -15,6 +15,7 @@ export function Tabs<T extends string>({
   chosen,
   onChoose,
   label,
+  closePhone,
 }: {
   /** Shared with this switch's `TabPanel`, such as from `useId()`. */
   id: string;
@@ -22,9 +23,11 @@ export function Tabs<T extends string>({
   chosen: T;
   onChoose?: (tab: T) => void;
   label?: string;
+  /** On the phone the tabs sit closer together, for a card's long row of them. */
+  closePhone?: boolean;
 }) {
   return (
-    <div className="tabs" role="tablist" aria-label={label}>
+    <div className={cx("tabs", closePhone && "tabs--close-phone")} role="tablist" aria-label={label}>
       {tabs.map((tab) => (
         <button
           key={tab}

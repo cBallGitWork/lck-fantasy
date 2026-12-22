@@ -240,7 +240,7 @@ describe("what the last step did, at the list's top", () => {
 
 describe("Rift view or List view", () => {
   test("the first visit opens on Rift view", () => {
-    expect(html(<TransfersPage {...TRANSFERS_PICTURE} />)).toContain('class="rift"');
+    expect(html(<TransfersPage {...TRANSFERS_PICTURE} />)).toContain('class="rift rift--fill-narrow"');
   });
 
   test("the manager's last choice, List view, is what opens", () => {

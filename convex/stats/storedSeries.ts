@@ -6,6 +6,7 @@ import type { QueryCtx } from "../_generated/server";
 import type { PickSeries } from "../gameweeks/weekPoints";
 import { coachGameStats, type PlayerGameStats, type TeamGameStats } from "../scoring/game";
 import { pickKey } from "../squads/squad";
+import { sum } from "../../shared/sum";
 
 /** A player's stored game. Solo kills and steals come with Leaguepedia's match data; until it is in
  *  they score 0. */
@@ -26,15 +27,18 @@ function playerGame(game: Doc<"games">, stats: Doc<"gameStats">, lineup: Doc<"ga
 }
 
 /** Each pick's games in the series, by `pickKey`, in game order: a player by his handle, a coach by
- *  its team's code from `codes`. A team in the series with no code is a broken load, said so. */
-export async function storedSeriesGames(ctx: QueryCtx, series: Doc<"series">, codes: ReadonlyMap<Id<"teams">, string>): Promise<Map<string, PickSeries>> {
+ *  its team's code from `codes`. A team in the series with no code is a broken load, said so. `held`
+ *  is any of its games already read: its score counts every game (convex/world/series.ts), so they are
+ *  read again only when some are missing, such as a game started after the next deadline. */
+export async function storedSeriesGames(ctx: QueryCtx, series: Doc<"series">, codes: ReadonlyMap<Id<"teams">, string>, held: readonly Doc<"games">[] = []): Promise<Map<string, PickSeries>> {
   const codeOf = (team: Id<"teams">) => {
     const code = codes.get(team);
     if (code === undefined) throw new Error(`Team ${team} in series ${series._id} has no code in data.`);
     return code;
   };
-  const games = await ctx.db.query("games").withIndex("by_series", (q) => q.eq("series", series._id)).collect();
+  const games = held.length === sum(series.score) ? [...held] : await ctx.db.query("games").withIndex("by_series", (q) => q.eq("series", series._id)).collect();
   games.sort((a, b) => a.gameNumber - b.gameNumber);
+  const rowOf = new Map<Id<"players">, Doc<"players"> | null>();
   const players = new Map<string, PlayerGameStats[]>();
   const coaches = new Map<Id<"teams">, TeamGameStats[]>(series.teams.map((team) => [team, []]));
   for (const game of games) {
@@ -44,7 +48,8 @@ export async function storedSeriesGames(ctx: QueryCtx, series: Doc<"series">, co
     const stats = await ctx.db.query("gameStats").withIndex("by_game", (q) => q.eq("game", game._id)).collect();
     for (const lineup of lineups) {
       const row = stats.find((one) => one.player === lineup.player);
-      const player = await ctx.db.get(lineup.player);
+      const player = rowOf.get(lineup.player) ?? (await ctx.db.get(lineup.player));
+      rowOf.set(lineup.player, player);
       if (row === undefined || player === null) throw new Error(`Game ${game.oeId} has no stats for player ${lineup.player}.`);
       const key = pickKey({ id: player.handle, teamId: codeOf(lineup.team), role: lineup.role });
       players.set(key, [...(players.get(key) ?? []), playerGame(game, row, lineup)]);

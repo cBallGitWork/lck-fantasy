@@ -42,17 +42,22 @@ const GAMES = [
   { startedAt: kst(3, 17), gameNumber: 1 },
 ];
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.useRealTimers();
+});
 
-async function setUp({ startClock = true } = {}) {
+/** The sim before its season, its made-up `games` stored, each in its series as a load would put it. */
+async function setUp({ startClock = true, games = GAMES } = {}) {
   vi.stubEnv(SIM_SETTING, "true");
-  const t = convexTest(schema, modules);
+  const t = convexTest({ schema, modules, transactionLimits: true });
   await t.mutation(internal.world.season.loadSeason, { data: SEASON });
   await t.run(async (ctx) => {
     const teams: Id<"teams">[] = [await ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }), await ctx.db.insert("teams", { name: "Gen.G", oeId: lckOeId("GEN") })];
     const line = (team: Id<"teams">, won: boolean) => ({ team, won, firstTower: won, drakes: 0, barons: 0, elders: 0, raw: {} });
-    for (const [i, { startedAt, gameNumber }] of GAMES.entries()) {
-      await ctx.db.insert("games", {
+    let series: Id<"series">;
+    for (const [i, { startedAt, gameNumber }] of games.entries()) {
+      const game = await ctx.db.insert("games", {
         oeId: `game-${i}`,
         pair: teams.join("|"),
         gameNumber,
@@ -64,6 +69,10 @@ async function setUp({ startClock = true } = {}) {
         blue: line(teams[0]!, true),
         red: line(teams[1]!, false),
       });
+      const endedAt = startedAt + MS_PER_HOUR;
+      if (gameNumber === 1) series = await ctx.db.insert("series", { firstGame: game, teams, score: [1, 0], endedAt, settledStatsIn: true, waiting: [] });
+      else await ctx.db.patch(series!, { endedAt });
+      await ctx.db.patch(game, { series: series! });
     }
   });
   if (startClock) await t.mutation(internal.admin.clock.startSimClock, { at: kst(0, 12) });
@@ -146,6 +155,30 @@ describe("the admin's Sim page (#398)", () => {
     // Each gameweek it played games in has its entries' points stored (#622).
     const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
     expect(jobs.filter((job) => job.name.includes("storeGameweekPoints")).map((job) => (job.args[0] as { gameweek: number }).gameweek)).toEqual([1, 2]);
+  });
+
+  test("Play to end from the middle of a series doesn't count that series again", async () => {
+    const t = await setUp({ startClock: false });
+    /** Between day 1's first series' two games, at 17:00 and 18:00. */
+    await t.mutation(internal.admin.clock.startSimClock, { at: kst(1, 17) + MS_PER_HOUR / 2 });
+    expect(await asAdmin(t).mutation(sim.playToEnd, await press(t))).toEqual({ to: kst(4, 0), series: 2, deadlines: [2] });
+  });
+
+  test("Play to end from the season's start stays inside Convex's read limit", async () => {
+    // The jobs a press books stay unrun: only the press is measured.
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    const DAYS = 120;
+    const t = await setUp({ games: Array.from({ length: DAYS }, (_, i) => ({ startedAt: kst(1 + i, 17), gameNumber: 1 })) });
+    // Each game's Leaguepedia page, about 150 KB as 2026's were: together more than one press may
+    // read. Stored a few at a time, as one write is limited too.
+    const games = await t.run(async (ctx) => (await ctx.db.query("games").collect()).map((game) => game._id));
+    const PER_WRITE = 40;
+    for (let i = 0; i < DAYS; i += PER_WRITE) {
+      await t.run(async (ctx) => {
+        for (const game of games.slice(i, i + PER_WRITE)) await ctx.db.patch(game, { matchData: "x".repeat(150_000) });
+      });
+    }
+    expect(await asAdmin(t).mutation(sim.playToEnd, await press(t))).toEqual({ to: kst(1 + DAYS, 0), series: DAYS, deadlines: [1, 2] });
   });
 
   test("a sim whose clock isn't started says so", async () => {

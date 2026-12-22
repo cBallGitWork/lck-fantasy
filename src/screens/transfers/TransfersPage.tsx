@@ -186,13 +186,13 @@ export function TransfersPage(props: TransfersPageProps) {
         link={{ label: WORDS.priceChanges, go: { to: PATHS.priceChanges } }}
         line={
           <>
-            <span className="transfers__week quiet">
+            <span className="page-head__line-week quiet">
               {props.competition} {props.week}
             </span>
-            <span className="transfers__deadline">
+            <span className="page-head__deadline">
               <Deadline local={deadline.local} countdown={deadline.countdown} />
             </span>
-            <span className="transfers__views">
+            <span className="page-head__views">
               <ViewToggle options={TRANSFER_VIEWS} chosen={view} onChoose={chooseView} label={WORDS.view} />
             </span>
           </>

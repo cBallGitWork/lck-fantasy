@@ -1,18 +1,5 @@
 /* Transfers (docs/design/approved/transfers/): the page, its panels and its tables. Every value is a
-   token. The phone is the theme's `measure.phone` (a media query can't read a token). */
-
-/* The title line: the week, then the deadline after a rule, then the views at the right. */
-.transfers__week {
-  font-size: var(--size-body);
-}
-.transfers__deadline {
-  padding-left: var(--s-4);
-  border-left: var(--m-rule) solid var(--line);
-}
-.transfers__views {
-  margin-left: auto;
-  align-self: center;
-}
+   token. The narrow window is the theme's `measure.narrow` (a media query can't read a token). */
 
 /* The Rift (or List view's table) at the left, Your transfers and Confirmed in a column beside it. */
 .transfers__object {
@@ -186,16 +173,5 @@
   }
   .transfers__rift {
     width: 100%;
-  }
-}
-/* The phone has no picture yet: one column, nothing stuck. */
-@media (max-width: 600px) {
-  .transfers__deadline {
-    flex-basis: 100%;
-    padding-left: 0;
-    border-left: 0;
-  }
-  .transfers__views {
-    margin-left: 0;
   }
 }

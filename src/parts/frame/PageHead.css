@@ -19,6 +19,30 @@
   font-weight: var(--w-regular);
   margin-left: var(--s-2);
 }
+/* A squad page's title line, after its title: the week, then the deadline after a rule, then the views
+   at the right. The week is named inside its line, so its size wins over `.quiet`'s whichever file loads first. */
+.page-head__title-line .page-head__line-week {
+  font-size: var(--size-body);
+}
+.page-head__deadline {
+  padding-left: var(--s-4);
+  border-left: var(--m-rule) solid var(--line);
+}
+.page-head__views {
+  margin-left: auto;
+  align-self: center;
+}
+/* The phone: the deadline on its own line, and the views after it at the left. */
+@media (max-width: 600px) {
+  .page-head__deadline {
+    flex-basis: 100%;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .page-head__deadline ~ .page-head__views {
+    margin-left: 0;
+  }
+}
 .page-head__week {
   margin: var(--s-1) 0 var(--s-3);
   font-size: var(--size-head);

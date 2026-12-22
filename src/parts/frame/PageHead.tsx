@@ -40,7 +40,7 @@ export function PageHead({
   hangul?: ReactNode;
   /** A link on the title's line (`Price changes ›`). */
   link?: { label: string; go: Go };
-  /** What else stands on the title's line, after it (Pick Team's week, deadline and views). */
+  /** What else stands on the title's line, after it (Pick Team's week, deadline and views, in PageHead.css's classes for them). */
   line?: ReactNode;
   week?: WeekNav;
   /** A plain line under the title, where there are no week arrows (`Split 1 Week 4`). */

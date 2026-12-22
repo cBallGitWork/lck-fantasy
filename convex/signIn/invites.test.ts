@@ -55,6 +55,18 @@ describe("a closed test signs up only those Craig invites (spec/10, The road to 
     expect(await hasTeam({ competition: "LEC", year: 2027 })).toBe(true);
   });
 
+  test("someone already let in uses up nobody else's invite", async () => {
+    const { t, save, hasTeam } = await world(closed());
+    await t.mutation(internal.world.season.loadSeason, { data: closed("LEC") });
+    const [sams, jos] = [await t.mutation(invites.makeInvite, { for: "Sam" }), await t.mutation(invites.makeInvite, { for: "Jo" })];
+    await save({ account: "sam", invite: sams });
+    const g2 = await t.run((ctx) => ctx.db.insert("teams", { name: "G2", oeId: "oe-g2" }));
+    await save({ account: "sam", invite: jos, competition: "LEC", favouriteTeam: g2 });
+    expect(await t.query(invites.invites, {})).toMatchObject([{ for: "Sam", usedAt: expect.any(Number) }, { for: "Jo", usedAt: null }]);
+    await save({ account: "jo", invite: jos });
+    expect(await hasTeam(LCK, "jo")).toBe(true);
+  });
+
   test("a refused Save leaves the invite unused", async () => {
     const { t, save } = await world(closed());
     const code = await t.mutation(invites.makeInvite, { for: "Sam" });

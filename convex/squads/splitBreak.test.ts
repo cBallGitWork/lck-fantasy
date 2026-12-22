@@ -1,6 +1,6 @@
 import { WON_PER_M } from "../../shared/money";
 import { describe, expect, test } from "vitest";
-import { byPick, chovy, coach, ktCoach, oner, player, REGULAR_SETTINGS, validSquad, withStarter } from "./squads.fixture";
+import { byPick, chovy, coach, ktCoach, lucid, oner, player, REGULAR_SETTINGS, validSquad, withStarter } from "./squads.fixture";
 import { bankAtSplitStart, fixSquadForSplit } from "./splitBreak";
 import { allPicks, pickKey, squadProblems, type Pick } from "./squad";
 
@@ -9,6 +9,7 @@ const CAP = 2;
 const cheapMid = player("cheapmid", "bro", "mid");
 const cheaperMidOverCap = player("cheapermid", "hle", "mid"); // HLE already has 2 in validSquad
 const cheapCoach = coach("bro");
+const cheapJungler = player("cheapjungle", "bro", "jungle");
 const pool: Pick[] = [cheapMid, cheaperMidOverCap, cheapCoach, player("dearmid", "ns", "mid")];
 
 /** Every pick at 10m, then the overrides in m. */
@@ -89,7 +90,6 @@ describe("fixSquadForSplit", () => {
 
   test("it keeps selling while the bank stays below zero", () => {
     const squad = validSquad();
-    const cheapJungler = player("cheapjungle", "bro", "jungle");
     const prices = pricesWith([...allPicks(squad), ...pool, cheapJungler], [
       [chovy, 14], [oner, 11], [cheapMid, 13], [pool[3]!, 16], [cheapJungler, 2],
     ]);
@@ -98,5 +98,24 @@ describe("fixSquadForSplit", () => {
     // left, Oner at 11m, goes for a 2m jungler: −2 + 9 = 7m.
     expect(fix.sold.map((pick) => pick.id)).toEqual(["chovy", "oner"]);
     expect(fix.bank).toBe(7 * WON_PER_M);
+  });
+
+  test("a pick already in the squad is never bought again, though he is the cheapest", () => {
+    const squad = validSquad();
+    const onSale = [...pool, lucid, cheapJungler];
+    // Oner goes; Lucid, on the bench, is the cheapest jungler on sale.
+    const fix = fixSquadForSplit(squad, -1 * WON_PER_M, CAP, onSale, pricesWith([...allPicks(squad), ...onSale], [[oner, 14], [lucid, 4], [cheapJungler, 6]]));
+    expect(fix.bought).toEqual([cheapJungler]);
+    expect(new Set(allPicks(fix.squad).map(pickKey)).size).toBe(9);
+  });
+
+  test("the pick sold frees his team's place: another of his team can take his slot", () => {
+    const squad = validSquad();
+    const cheapGenMid = player("cheapgenmid", "gen", "mid");
+    const onSale = [...pool, cheapGenMid];
+    // GEN has Chovy and Ruler, the cap of 2, until Chovy goes.
+    const fix = fixSquadForSplit(squad, -1 * WON_PER_M, CAP, onSale, pricesWith([...allPicks(squad), ...onSale], [[chovy, 14], [cheapMid, 6], [cheapGenMid, 5]]));
+    expect(fix.sold).toEqual([chovy]);
+    expect(fix.bought).toEqual([cheapGenMid]);
   });
 });

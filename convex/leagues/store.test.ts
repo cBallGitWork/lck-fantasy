@@ -194,6 +194,33 @@ describe("private leagues", () => {
     expect(await t.run((ctx) => ctx.db.get(league))).toBeNull();
   });
 
+  test("the maker can't remove himself: he deletes the league or stays in it", async () => {
+    const { t, t1 } = await world();
+    const craig = await entryOf(t, "Faker Fan", "GB", t1);
+    const { league } = await make(t, craig);
+    expect(await refusal((await as(t, craig)).mutation(store.removeFromPrivateLeague, { entry: craig, league, member: craig }))).toEqual({ rule: "makerLeaves" });
+    expect(await kinds(t, craig)).toContain("Pub League");
+  });
+
+  test("a rename to a blank name is refused, and the name stays", async () => {
+    const { t, t1 } = await world();
+    const craig = await entryOf(t, "Faker Fan", "GB", t1);
+    const { league } = await make(t, craig);
+    expect(await refusal((await as(t, craig)).mutation(store.renamePrivateLeague, { entry: craig, league, name: "  " }))).toEqual({ rule: "noName" });
+    expect(await kinds(t, craig)).toContain("Pub League");
+  });
+
+  test("a rename counts towards the hour's league writes, as a make does (spec/09-onboarding.md:80)", async () => {
+    const { t, t1 } = await world();
+    const craig = await entryOf(t, "Faker Fan", "GB", t1);
+    await setWriteLimit(t, "leagues", { count: 2, perHours: 1 });
+    const { league } = await make(t, craig);
+    const rename = async (name: string) => (await as(t, craig)).mutation(store.renamePrivateLeague, { entry: craig, league, name });
+    await rename("Office Rift");
+    expect(await refusal(rename("Home Rift"))).toMatchObject({ rule: "tooManyWrites", kind: "leagues" });
+    expect(await kinds(t, craig)).toContain("Office Rift");
+  });
+
   test("a manager the maker removes can't rejoin; one who left can", async () => {
     const { t, t1 } = await world();
     const craig = await entryOf(t, "Faker Fan", "GB", t1);

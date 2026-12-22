@@ -7,9 +7,18 @@ import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fix
 import { ENTRIES_PER_PAGE, storedGameweek } from "./pointsStore";
 import { BRO_SQUAD, KRX_OE_ID, T1_SQUAD, world, type Row } from "./pointsStore.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
+import { lckOeId } from "../world/teams.fixture";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 
 const store = internal.gameweeks.pointsStore;
+type T = Awaited<ReturnType<typeof world>>["t"];
+
+/** A 2-0 forfeit to the first of `teams`, due to start in gameweek 1. */
+const forfeit = (t: T, teams: Id<"teams">[]) =>
+  t.run((ctx) => {
+    const at = OE_GAME_1.startedAt + 6 * MS_PER_HOUR;
+    return ctx.db.insert("series", { forfeitAt: at, teams, score: [2, 0], endedAt: at, settledStatsIn: true, waiting: [] });
+  });
 
 describe("a series' points from stored games (#503)", () => {
   test("each pick's game points and series points, a coach matched by its team's code", async () => {
@@ -79,9 +88,42 @@ describe("a series' points from stored games (#503)", () => {
   });
 });
 
+describe("the other region's week, played at the same time, stays out of this one's (spec/10, spec/16)", () => {
+  /** `world` with Ace in it, and the LEC's G2 and Fnatic stored. */
+  async function withLec() {
+    const stored = await world();
+    const { t, season, entry } = stored;
+    const ace = await entry("Ace", BRO_SQUAD);
+    const lec = await t.run(async (ctx) => [await ctx.db.insert("teams", { name: "G2", oeId: "oe-g2" }), await ctx.db.insert("teams", { name: "Fnatic", oeId: "oe-fnc" })] as const);
+    return { ...stored, lec, week: () => t.action(store.weekPointsOf, { season, gameweek: 1, entry: ace }) };
+  }
+
+  test("its series", async () => {
+    const { t, series, lec: [g2, fnc], week } = await withLec();
+    const before = await week();
+    // BRION v DRX's game 1 again, as G2 v Fnatic's only game.
+    await t.run(async (ctx) => {
+      const { gameNumber, startedAt, patch, lengthSeconds, complete, blue, red } = (await ctx.db.get((await ctx.db.get(series))!.firstGame!))!;
+      const firstGame = await ctx.db.insert("games", {
+        oeId: "oe-g2-fnc", pair: [g2, fnc].sort().join(), winner: g2, blue: { ...blue, team: g2 }, red: { ...red, team: fnc }, gameNumber, startedAt, patch, lengthSeconds, complete,
+      });
+      const theirs = await ctx.db.insert("series", { firstGame, teams: [g2, fnc], score: [1, 0], endedAt: startedAt + 1, settledStatsIn: true, waiting: [] });
+      await ctx.db.patch(firstGame, { series: theirs });
+    });
+    expect(await week()).toEqual(before);
+  });
+
+  test("its forfeits", async () => {
+    const { t, lec, week } = await withLec();
+    const before = await week();
+    await forfeit(t, [...lec]);
+    expect(await week()).toEqual(before);
+  });
+});
+
 /** data/lck's season loaded again with `change` made to its settings, gameweeks 1 and 2 at `world`'s
  *  deadlines, both passed. */
-async function reloaded(t: Awaited<ReturnType<typeof world>>["t"], change: (settings: SeasonFile["settings"]) => void) {
+async function reloaded(t: T, change: (settings: SeasonFile["settings"]) => void) {
   const data = structuredClone(LCK_2027);
   change(data.settings);
   data.gameweeks[0]!.deadline = new Date(OE_GAME_1.startedAt - MS_PER_HOUR).toISOString();
@@ -140,6 +182,31 @@ describe("the Series line from stored games (spec/12, Series page)", () => {
     const ace = await entry("Ace", BRO_SQUAD, 1, "Bench Boost");
     // Rich 4 and Sponge 2 on the bench.
     expect(await t.action(store.seriesLineOf, { season, series, entry: ace })).toMatchObject({ you: 51 });
+  });
+
+  test("a sub's points count once the week is final, not while it is live (spec/12, Series page)", async () => {
+    const { t, season, series, entry } = await world();
+    // T1's Doran, with no game, at top in Morgan's place.
+    const ace = await entry("Ace", BRO_SQUAD.map((row): Row => (row[0] === "top" ? ["top", "T1", "top", "Doran"] : row)));
+    const youWhen = async (state: "live" | "final") => {
+      await t.run(async (ctx) => {
+        const row = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", 1)).unique())!;
+        await ctx.db.patch(row._id, { state });
+      });
+      return (await t.action(store.seriesLineOf, { season, series, entry: ace })).you;
+    };
+    // The 45 less Morgan's 8; Rich, off the bench for Doran, adds 4 at the week's end.
+    expect(await youWhen("live")).toBe(37);
+    expect(await youWhen("final")).toBe(41);
+  });
+
+  test("a forfeited series has its line too: the coach's win and nothing else (spec/05, #661)", async () => {
+    const { t, season, series, entry } = await world();
+    const ace = await entry("Ace", BRO_SQUAD);
+    const teams = await t.run(async (ctx) => (await ctx.db.get(series))!.teams);
+    const bro = await t.run(async (ctx) => (await ctx.db.query("teams").collect()).find((team) => team.oeId === lckOeId("BRO"))!._id);
+    const given = await forfeit(t, [bro, teams.find((team) => team !== bro)!]);
+    expect((await t.action(store.seriesLineOf, { season, series: given, entry: ace })).you).toBe(3);
   });
 
   test("signed out, or before your team scores, the Average alone", async () => {

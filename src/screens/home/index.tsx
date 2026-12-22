@@ -2,7 +2,7 @@ import { Navigate, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
-import { Loading, PageFrame, PageHead, useDevState, useSignIn } from "../../parts";
+import { Loading, PageFrame, PageHead, useDevState, useFocusOnceLoaded, useSignIn } from "../../parts";
 import { PATHS, SCREEN_NAME } from "../../paths";
 import type { FollowingData } from "../following/feed";
 import { FOLLOWING } from "../following/fixtures";
@@ -64,6 +64,7 @@ export function ServerHome() {
 
 /** Home before it knows whose it is: the front door's loading bars, and no team's name (plate.md, States). */
 function LoadingHome() {
+  useFocusOnceLoaded();
   return (
     <PageFrame screen="home" active="home" account={null}>
       <PageHead title={SCREEN_NAME.home} />

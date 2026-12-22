@@ -1,5 +1,5 @@
 // The shared parts. They never import src/rift: the Rift builds on the parts, not the other way.
-export { AppFrame, LiveRegion, useAnnounce, useAnnounceChange } from "./frame/AppFrame";
+export { AppFrame, LiveRegion, useAnnounce, useAnnounceChange, useFocusOnceLoaded } from "./frame/AppFrame";
 export { BuffCard, type BuffState } from "./display/BuffCard";
 export { BuffIcon } from "./display/BuffIcon";
 export { FactMark, type FactKind } from "./display/FactMark";

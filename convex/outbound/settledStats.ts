@@ -11,7 +11,9 @@ import type { DueSeason, FetchAlertKind } from "../feeds/settled";
 import { leaguepediaGameKey } from "../feeds/leaguepedia";
 import { parseOeCsv, type OeRow } from "../feeds/oraclesElixir";
 import { errorText } from "../helpers";
+import { fetchOk } from "./fetchOk";
 import { JOB_CHECKS, watchedJob } from "./healthchecks";
+import { addTo } from "../../shared/addTo";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "../../shared/time";
 
 /** Google Drive's download for a file by id; `confirm` skips the page Drive shows before a big file. */
@@ -123,8 +125,7 @@ function batchesOf<T>(size: number, items: readonly T[]): T[][] {
  *  that isn't Oracle's Elixir's. */
 async function leagueRows(fileId: string, league: string): Promise<OeRow[]> {
   const query = new URLSearchParams({ id: fileId, export: "download", confirm: "t" });
-  const response = await fetch(`${DRIVE_DOWNLOAD}?${query}`, { signal: AbortSignal.timeout(DRIVE_TIMEOUT_MS) });
-  if (!response.ok) throw new Error(`Drive answered ${response.status}`);
+  const response = await fetchOk(`${DRIVE_DOWNLOAD}?${query}`, "Drive", DRIVE_TIMEOUT_MS);
   if (response.headers.get("content-type")?.includes("text/html")) throw new Error("Drive sent a page, not the file: its quota may be exceeded");
   if (response.body === null) throw new Error("Drive sent nothing");
   const marker = `,${league},`;
@@ -153,7 +154,7 @@ async function leagueRows(fileId: string, league: string): Promise<OeRow[]> {
 
 function groupByGame(rows: readonly OeRow[]): Map<string, OeRow[]> {
   const byGame = new Map<string, OeRow[]>();
-  for (const row of rows) byGame.set(row.gameid!, [...(byGame.get(row.gameid!) ?? []), row]);
+  for (const row of rows) addTo(byGame, row.gameid!, row);
   return byGame;
 }
 
@@ -172,8 +173,7 @@ async function leaguepediaPages(keys: readonly string[]): Promise<Map<string, st
     format: "json",
     formatversion: "2",
   });
-  const response = await fetch(`${LEAGUEPEDIA_API}?${query}`, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(LEAGUEPEDIA_TIMEOUT_MS) });
-  if (!response.ok) throw new Error(`Leaguepedia answered ${response.status}`);
+  const response = await fetchOk(`${LEAGUEPEDIA_API}?${query}`, "Leaguepedia", LEAGUEPEDIA_TIMEOUT_MS, { headers: { "User-Agent": USER_AGENT } });
   const pages = ((await response.json()) as LeaguepediaAnswer).query?.pages;
   if (pages === undefined) throw new Error("Leaguepedia's answer has no pages");
   const found = new Map<string, string>();

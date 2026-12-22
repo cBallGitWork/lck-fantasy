@@ -2,9 +2,9 @@
 // preview's moment (src/fixtures/weeks.ts, NOW): Week 4's team, picked while Week 3 is played. Prices,
 // form, owned %, season points and each series' points are Stats' (src/fixtures/players.ts).
 
-import { rankAmong, seriesPlayedBy } from "../../fixtures/players";
+import { last3PlayedBy, rankAmong } from "../../fixtures/players";
 import { BUFF_DOES, COMPETITION, SIGNED_IN, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, WEEK5_DEADLINE, type BuffName, type PickTeamPick, type Series, type TeamCode } from "../../fixtures/week3";
-import type { DeadlineAt } from "../../parts";
+import { weekLine, type DeadlineAt } from "../../parts";
 import type { Mark, PersonRole, SquadSlot } from "../../rift";
 import type { PickBuff, PickState, PickTeam } from "./model";
 
@@ -57,10 +57,7 @@ export interface PickTeamData {
 
 
 /** His points in his last three series, oldest first (spec/12, the player card's front): every page's, T1 v DK so far. */
-const last3Of = (name: string): number[] =>
-  seriesPlayedBy(name)
-    .slice(-3)
-    .map((s) => s.points);
+const last3Of = (name: string): number[] => last3PlayedBy(name).map((s) => s.points);
 
 /** Each player's card words, by name; his ranks are among his role in Stats (form is season points over the weeks, so it ranks as they do). */
 const CARDS: Record<string, Pick<PickPlayer, "among" | "priceMove" | "news">> = {
@@ -99,7 +96,7 @@ const player = (p: PickTeamPick): PickPlayer => {
 
 export const PICK_TEAM_DATA: PickTeamData = {
   account: SIGNED_IN,
-  week: `${COMPETITION} Week 4`,
+  week: weekLine(COMPETITION, 4),
   players: Object.fromEntries(PICK_TEAM_SQUAD.map((p) => [playerId(p.name), player(p)])),
   series: WEEK4_SERIES,
   deadline: WEEK4_DEADLINE,

@@ -64,7 +64,7 @@ export function StreamPanel({ data, onPickStream }: { data: HomeLiveData; onPick
               <button
                 key={s.id}
                 type="button"
-                className={cx("home__pick", s.id === picked && "home__pick--on", !s.live && "home__pick--off")}
+                className={cx("home__pick key-bare", s.id === picked && "home__pick--on", !s.live && "home__pick--off")}
                 aria-pressed={s.id === picked}
                 disabled={!s.live}
                 onClick={() => pick(s.id)}

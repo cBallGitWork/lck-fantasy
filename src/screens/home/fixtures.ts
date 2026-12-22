@@ -33,9 +33,8 @@ import {
   WEEK4_FREE_TRANSFERS,
   WEEK4_SERIES,
   type BuffName,
-  type Series,
 } from "../../fixtures/week3";
-import { momentIn, sum } from "../../parts";
+import { faceOff, momentIn, sum } from "../../parts";
 import { flexPlays, isBench, type RoleKey } from "../../rift";
 import { PICK_TEAM_DATA } from "../pick-team/fixtures";
 import { nextDeadlines, type Deadline } from "./deadlines";
@@ -48,8 +47,6 @@ const named = (name: string): Named => {
   const { team } = statsOf(name);
   return MY_PLAYERS.has(name) ? { name, team, mine: true } : { name, team };
 };
-
-const matchup = (s: Series) => `${s.home} v ${s.away}`;
 
 /** The idle pictures' own moment, by design not Points' or Pick Team's: Tuesday evening, 9h 45m before Week 4's deadline. */
 const IDLE_AT = "2027-01-19T22:00:00Z";
@@ -85,7 +82,8 @@ const COACH_DIFF: BuffName = "Coach Diff";
 /** A followed manager's Week 3 series, as the Following panel lists it. */
 function followed(who: keyof typeof FOLLOWED_WEEK3) {
   const { seriesId, points } = FOLLOWED_WEEK3[who];
-  return { id: `${who}-${seriesId}`, managerId: MANAGERS[who].id, manager: MANAGERS[who].first, series: matchup(seriesById(WEEK3_SERIES_AT_POINTS, seriesId)), points };
+  const { home, away } = seriesById(WEEK3_SERIES_AT_POINTS, seriesId);
+  return { id: `${who}-${seriesId}`, managerId: MANAGERS[who].id, manager: MANAGERS[who].first, series: faceOff(home, away), points };
 }
 
 const following = (final: boolean): HomeFollowing => ({
@@ -100,7 +98,7 @@ const SHARED: Pick<HomeShared, "team" | "hangul" | "favouriteTeam" | "overall" |
   hangul: MANAGER.hangul,
   favouriteTeam: MANAGER.favouriteTeam,
   overall: { tier: MY_OVERALL.tier, rank: MY_OVERALL.rank, move: MY_OVERALL.move },
-  leagues: MY_LEAGUES.map(({ id, name, kind, rank, move }) => ({ id, name, kind, rank, move })),
+  leagues: MY_LEAGUES.map(({ id, name, rank, move }) => ({ id, name, rank, move })),
 };
 
 const deadline = (from: string, buff?: PlayedBuff): HomeShared["deadline"] => ({

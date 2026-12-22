@@ -3,11 +3,11 @@
 // function, and pass the same squad, money, transfer, armband and buff rules a manager's do.
 import { autoFill } from "../signIn/autoFill";
 import { arrangeByRole, transferProblems } from "../squads/squadAfterTransfers";
-import { bankAfterTransfers, priceOf, requirePrice, requireSellingPrice, type Prices, type Transfer } from "../squads/budget";
+import { bankAfterTransfers, priceOf, requireSellingPrice, squadCost, type Prices, type Transfer } from "../squads/budget";
 import { buffProblems, type Buff, type BuffGameweek, type BuffPlay } from "../squads/buffs";
 import type { Armband } from "../squads/carry";
-import { allPicks, pickKey, pickKeysOf, type Pick, type Squad, type SquadSettings } from "../squads/squad";
-import { sum } from "../../shared/sum";
+import { allPicks, pickKey, pickKeysOf, startingPlayers, type Pick, type Squad, type SquadSettings } from "../squads/squad";
+import { oneOf } from "../../shared/seeded";
 
 /** Chases form; loyal to one team; the cheap stars, the most points for the money; close to random. */
 export const TEST_MANAGER_STYLES = ["form", "loyal", "cheapStars", "random"] as const;
@@ -96,7 +96,7 @@ export function testManagerWeek(
   let bank: number;
   if (entry.squad === null) {
     squad = firstSquad(week, shortlisted);
-    bank = week.budget === null ? entry.bank : week.budget - sum(allPicks(squad).map((pick) => requirePrice(pick, week.prices)));
+    bank = week.budget === null ? entry.bank : week.budget - squadCost(squad, week.prices);
   } else {
     transfers = weekTransfers(entry.squad, entry.bank, entry.buyPrices, transferCount(entry, week, habits, random), week, best, shortlisted);
     squad = arrangeByRole(entry.squad, transfers);
@@ -105,10 +105,10 @@ export function testManagerWeek(
 
   const buff = playableBuff(entry, week, habits, random);
   // The armband goes on a starting player, never the coach (spec/04).
-  const startingPlayers = squad.starters.filter((starter) => starter.slot !== "coach").map((starter) => starter.pick);
-  const captain = shortlisted(startingPlayers).id;
+  const players = startingPlayers(squad);
+  const captain = shortlisted(players).id;
   const armband: Armband = buff?.effect === "doubleCaptain"
-    ? { captain, secondCaptain: shortlisted(startingPlayers.filter((pick) => pick.id !== captain)).id }
+    ? { captain, secondCaptain: shortlisted(players.filter((pick) => pick.id !== captain)).id }
     : { captain };
   return { squad, transfers, bank, armband, buffId: buff?.id ?? null };
 }
@@ -213,5 +213,5 @@ function nextTransfer(
 function playableBuff(entry: TestManagerEntry, week: TestManagerWeek, habits: TestManagerHabits, random: () => number): Buff | null {
   const playable = week.buffs.filter((buff) => buffProblems(buff, entry.buffPlays, week.gameweek).length === 0);
   if (playable.length === 0 || random() >= habits.buffChance) return null;
-  return playable[Math.floor(random() * playable.length)]!;
+  return oneOf(playable, random);
 }

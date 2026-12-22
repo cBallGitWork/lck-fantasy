@@ -2,6 +2,7 @@
 
 Every call that leaves the server: email, the stats sources, the model API.
 
+- `fetchOk.ts`: a fetch with a time limit that throws when the answer isn't OK, naming who answered and the status.
 - `healthchecks.ts`: each scheduled job's ping to its Healthchecks check, ok or failed, once the deployment setting `HEALTHCHECKS_PING_URL` is set.
 - `email.ts`: one email to the admin through Resend; its key and addresses are deployment settings.
 - `liveFeed.ts`: one read of Riot's live feed for a game, handed to `convex/feeds/live.ts`.

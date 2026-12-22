@@ -12,7 +12,7 @@ import { hasOpenAlert, raiseAlert } from "../admin/alerts";
 import { now } from "../admin/clock";
 import { requireSeason, seasonArgs } from "../world/season";
 import { liveRow, startWatching } from "./live";
-import { scheduledGame } from "./liveTables";
+import { listedSeries } from "./liveTables";
 import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 
 /** How many polls after a series stops its games may be read again. A dropped game's last read is
@@ -50,7 +50,7 @@ export const schedulesToRead = internalQuery({
 export const storeSchedule = internalMutation({
   args: {
     ...seasonArgs,
-    series: v.array(v.object({ matchId: v.string(), startsAt: v.number(), over: v.boolean(), games: v.array(scheduledGame) })),
+    series: v.array(listedSeries),
   },
   handler: async (ctx, args) => {
     const { season } = await requireSeason(ctx, args.competition, args.year);

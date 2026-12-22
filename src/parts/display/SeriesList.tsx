@@ -1,5 +1,6 @@
 import { seriesGo } from "../../paths";
 import { score, type Score } from "../text/figures";
+import { VERSUS } from "../words";
 import { GoLink } from "../controls/GoLink";
 import "./SeriesList.css";
 import { TeamBar } from "./TeamBar";
@@ -52,7 +53,9 @@ export function SeriesList({ series, ruled }: { series: readonly SeriesRow[]; ru
         const teams = (
           <>
             <TeamBar team={s.home} />
-            <b>{s.home}</b> v <TeamBar team={s.away} />
+            <b>{s.home}</b>
+            {` ${VERSUS} `}
+            <TeamBar team={s.away} />
             <b>{s.away}</b>
           </>
         );

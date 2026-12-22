@@ -17,10 +17,9 @@ import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
 import { deadlinePassed, findGameweek, gameweekOf, gameweeksOf, nextGameweek } from "../gameweeks/gameweek";
 import { bookPoints } from "../gameweeks/entryGameweeks";
 import { everyPage, gameweekSeriesPoints } from "../gameweeks/pointsStore";
-import { academyOf, latestRows, pickOfPrice, pricedPickOf, priceRowsOf, requireSeasonById } from "../world/season";
+import { academyOf, latestRows, pickOfPrice, pricedPickKey, pricedPickOf, priceRowsOf, requireSeasonById } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { nextPrices, type PriceWeek } from "./prices";
-import { pickKey } from "./squad";
 import { latestPicks } from "./storedWeek";
 
 /** A season's gameweek, whose deadline's move is meant. */
@@ -202,7 +201,7 @@ async function movingMarket(ctx: QueryCtx, current: Doc<"gameweeks">) {
   const stored = await priceRowsOf(ctx, seasonId);
   const rows = latestRows(stored, gameweek);
   // A player signed mid-split, priced from the next gameweek, has no price to move (spec/02, First prices).
-  if (stored.some((row) => row.fromGameweek === gameweek + 1 && rows.has(pickKey(pickOfPrice(row))))) throw new Error(`Gameweek ${gameweek + 1}'s prices are already stored.`);
+  if (stored.some((row) => row.fromGameweek === gameweek + 1 && rows.has(pricedPickKey(row)))) throw new Error(`Gameweek ${gameweek + 1}'s prices are already stored.`);
   const season = (await ctx.db.get(seasonId))!;
   const priceLine = season.priceLines?.find((one) => one.split === split);
   if (priceLine === undefined) throw new Error(`Season ${seasonId} has no price line for split ${split}: form has nothing to be priced on.`);
@@ -300,5 +299,5 @@ export const demandPage = internalQuery({
 /** An entry's squad as saved at `gameweek`'s deadline, by `pickKey`; null before its first. */
 async function squadAt(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<Set<string> | null> {
   const picks = await latestPicks(ctx, entry, gameweek);
-  return picks && new Set(picks.map((pick) => pickKey(pickOfPrice(pick))));
+  return picks && new Set(picks.map(pricedPickKey));
 }

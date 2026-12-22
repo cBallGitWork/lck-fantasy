@@ -3,13 +3,13 @@
 
 import type { Squad } from "../../../convex/squads/squad";
 import { opponent, seriesOf } from "../../fixtures/series";
-import { COMPETITION, OFF_PAGE_PLAYERS, STATS_PLAYERS, WEEK4_DEADLINE, WEEK4_SERIES } from "../../fixtures/week3";
-import { mToWon } from "../../parts";
+import { COMPETITION, EVERYONE, WEEK4_DEADLINE, WEEK4_SERIES } from "../../fixtures/week3";
+import { mToWon, weekName } from "../../parts";
 import { SEASON_DATA as season } from "../../../shared/region";
 import { pickOf, type FrontDoorRules, type GuestPlayer } from "./pick";
 
 /** Every player and coach the list offers, at Stats' prices, points and owned %. */
-export const PLAYERS: GuestPlayer[] = [...STATS_PLAYERS, ...OFF_PAGE_PLAYERS]
+export const PLAYERS: GuestPlayer[] = EVERYONE
   .map((p) => ({ name: p.name, team: p.team, role: p.role, priceWon: mToWon(p.priceM), points: p.points, ownedPct: p.ownedPct }))
   .sort((a, b) => b.points - a.points);
 
@@ -31,7 +31,7 @@ export const NEXT: Record<string, string> = Object.fromEntries(
   [...new Set(WEEK4_SERIES.flatMap((s) => [s.home, s.away]))].map((team) => [team, opponent(seriesOf(WEEK4_SERIES, team)[0]!, team)]),
 );
 
-export const WEEK = { competition: COMPETITION, week: "Week 4", deadline: WEEK4_DEADLINE };
+export const WEEK = { competition: COMPETITION, week: weekName(4), deadline: WEEK4_DEADLINE };
 
 /** The teams the Team filter offers. */
 export const TEAMS = [...new Set(PLAYERS.map((p) => p.team))].sort();

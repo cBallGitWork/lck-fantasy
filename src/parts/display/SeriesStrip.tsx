@@ -2,6 +2,7 @@ import { seriesGo } from "../../paths";
 import { GoLink } from "../controls/GoLink";
 import { cx } from "../util/cx";
 import { bestOf, pointsOf } from "../text/figures";
+import { against } from "../words";
 import { LiveTag } from "./Tag";
 import "./SeriesStrip.css";
 
@@ -47,7 +48,7 @@ export function SeriesStrip({ past, next }: { past: readonly StripPast[]; next: 
             {pointsOf(s.points)}
             {s.live && <LiveTag />}
           </b>
-          <span className="series-strip__when quiet">v {s.opponent}</span>
+          <span className="series-strip__when quiet">{against([s.opponent])}</span>
         </GoLink>
       ))}
       <span className="series-strip__now" />
@@ -56,7 +57,7 @@ export function SeriesStrip({ past, next }: { past: readonly StripPast[]; next: 
           <span className="series-strip__when quiet">
             W{s.week} · {s.day} · {bestOf(s.bestOf)}
           </span>
-          <span className={cx("series-strip__next num", i === 0 && "series-strip__next--first")}>v {s.opponent}</span>
+          <span className={cx("series-strip__next num", i === 0 && "series-strip__next--first")}>{against([s.opponent])}</span>
         </GoLink>
       ))}
     </div>

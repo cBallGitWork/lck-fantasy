@@ -92,16 +92,16 @@ function sameRows(a: readonly OeRow[], b: readonly OeRow[]): boolean {
   return asText(a) === asText(b);
 }
 
-/** Each of the file's games that is stored: whether Oracle's Elixir marked it complete, whether its
- *  Leaguepedia page is in, whether it is placed in a series, and when it started. */
+/** Each of the file's games that is stored: whether its Leaguepedia page is in, whether it is
+ *  placed in a series, and when it started. */
 export const storedGames = internalQuery({
   args: { gameIds: v.array(v.string()) },
   handler: async (ctx, { gameIds }) => {
-    const stored: Record<string, { complete: boolean; hasPage: boolean; placed: boolean; startedAt: number }> = {};
+    const stored: Record<string, { hasPage: boolean; placed: boolean; startedAt: number }> = {};
     for (const id of gameIds) {
       const game = await gameByOeId(ctx, id);
       if (game !== null) {
-        stored[id] = { complete: game.complete, hasPage: game.matchDataKey !== undefined, placed: game.series !== undefined, startedAt: game.startedAt };
+        stored[id] = { hasPage: game.matchDataKey !== undefined, placed: game.series !== undefined, startedAt: game.startedAt };
       }
     }
     return stored;

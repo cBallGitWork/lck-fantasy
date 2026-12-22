@@ -31,6 +31,9 @@ function stored(gameweek: Doc<"gameweeks"> | null | undefined, season: Id<"seaso
 export const nextGameweek = (ctx: QueryCtx, { season, number }: Doc<"gameweeks">): Promise<Doc<"gameweeks"> | null> =>
   findGameweek(ctx, season, number + 1);
 
+/** When a gameweek ends, from the one after it: at that one's deadline, or never for the season's last. */
+export const endOf = (next: Pick<Doc<"gameweeks">, "deadline"> | null | undefined): number => next?.deadline ?? Number.POSITIVE_INFINITY;
+
 /** Whether an instant falls in one of a competition's final gameweeks, from its deadline to its
  *  season's next: a game played then is kept as it stood, so the week's points never move (spec/10,
  *  spec/11, Final; Craig, 8 Dec 2026). Every season's gameweeks are read once, for a whole load. */
@@ -40,7 +43,7 @@ export async function inFinalGameweek(ctx: QueryCtx, competition: Id<"competitio
   for (const season of seasons) {
     const gameweeks = await gameweeksOf(ctx, season._id);
     gameweeks.forEach((gameweek, i) => {
-      if (gameweek.state === "final") windows.push({ from: gameweek.deadline, to: gameweeks[i + 1]?.deadline ?? Number.POSITIVE_INFINITY });
+      if (gameweek.state === "final") windows.push({ from: gameweek.deadline, to: endOf(gameweeks[i + 1]) });
     });
   }
   return (at) => windows.some(({ from, to }) => at >= from && at < to);

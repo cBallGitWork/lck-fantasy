@@ -9,6 +9,7 @@ import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { BRION, DRX, gameOnePlayer, OE_FIXTURE_GAMES, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1, OE_SERIES_GAMES, playerIn } from "./fixtures/oe.fixture";
 import { leaguepediaPage } from "./fixtures/leaguepedia.fixture";
 import { leaguepediaGameKey } from "./leaguepedia";
+import type { OeRow } from "./oraclesElixir";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 import { storedSeriesGames } from "../stats/storedSeries";
 import { pickKey } from "../squads/squad";
@@ -21,15 +22,19 @@ const [, GAME_2, GAME_3] = OE_FIXTURE_GAMES;
 
 async function loaded() {
   const t = convexTest(schema, modules);
-  await t.mutation(internal.feeds.load.loadOracleElixir, { rows: OE_FIXTURE_ROWS, league: OE_FIXTURE_LEAGUE });
+  await loadRows(t, OE_FIXTURE_ROWS);
   return t;
 }
+type Test = Awaited<ReturnType<typeof loaded>>;
 
-const loadPage = (t: Awaited<ReturnType<typeof loaded>>, gameId: string, payload: unknown = leaguepediaPage(gameId)) =>
+/** Rows of Oracle's Elixir's file loaded, as the LCK's. */
+const loadRows = (t: Test, rows: OeRow[]) => t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: OE_FIXTURE_LEAGUE });
+
+const loadPage = (t: Test, gameId: string, payload: unknown = leaguepediaPage(gameId)) =>
   t.mutation(internal.feeds.load.loadLeaguepedia, { gameId, key: leaguepediaGameKey(gameId), payload, league: OE_FIXTURE_LEAGUE });
 
 /** Everything stored, with each row's ids swapped for the feed's, to compare across loads. */
-function snapshot(t: Awaited<ReturnType<typeof loaded>>) {
+function snapshot(t: Test) {
   return t.run(async (ctx) => {
     const all = async <T extends "teams" | "players" | "series" | "games" | "gameLineups" | "gameStats">(table: T) =>
       ctx.db.query(table).collect();
@@ -55,7 +60,7 @@ function snapshot(t: Awaited<ReturnType<typeof loaded>>) {
 }
 
 /** How many of the one stored series' games each pick has, by `pickKey`, read as Points reads them. */
-const seriesGames = (t: Awaited<ReturnType<typeof loaded>>) =>
+const seriesGames = (t: Test) =>
   t.run(async (ctx) => {
     const picks = await storedSeriesGames(ctx, (await ctx.db.query("series").unique())!, await teamCodesOf(ctx, OE_FIXTURE_LEAGUE));
     return Object.fromEntries([...picks].map(([key, played]) => [key, played.games.length]));
@@ -104,7 +109,7 @@ describe("loadOracleElixir", () => {
   test("a game out of sequence is left unplaced, and the rest still load", async () => {
     const t = convexTest(schema, modules);
     const rows = OE_FIXTURE_ROWS.filter((row) => row.gameid !== GAME_IDS[0]);
-    expect(await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: OE_FIXTURE_LEAGUE })).toEqual({
+    expect(await loadRows(t, rows)).toEqual({
       games: 2, unplaced: GAME_IDS.slice(1), kept: [],
     });
     const snap = await snapshot(t);
@@ -151,30 +156,29 @@ describe("re-running a load", () => {
     const t = await loaded();
     await loadPage(t, GAME_3!.gameId);
     const first = await snapshot(t);
-    await t.mutation(internal.feeds.load.loadOracleElixir, { rows: OE_FIXTURE_ROWS, league: OE_FIXTURE_LEAGUE });
+    await loadRows(t, OE_FIXTURE_ROWS);
     expect(await snapshot(t)).toEqual(first);
   });
 
   test("a player who changes handle keeps the one his picks name him by, his old games and new (DA-606)", async () => {
     const t = convexTest(schema, modules);
     const [gameOne, ...later] = OE_FIXTURE_GAMES.map((game) => OE_FIXTURE_ROWS.filter((row) => row.gameid === game.gameId));
-    await t.mutation(internal.feeds.load.loadOracleElixir, { rows: gameOne!, league: OE_FIXTURE_LEAGUE });
+    await loadRows(t, gameOne!);
     const renamed = later.flat().map((row) => (row.playername === "Clozer" ? { ...row, playername: "ClozerNew" } : row));
-    await t.mutation(internal.feeds.load.loadOracleElixir, { rows: renamed, league: OE_FIXTURE_LEAGUE });
+    await loadRows(t, renamed);
     const games = await seriesGames(t);
     expect(games[pickKey({ id: "Clozer", teamId: "BRO", role: "mid" })]).toBe(3);
     expect(games[pickKey({ id: "ClozerNew", teamId: "BRO", role: "mid" })]).toBeUndefined();
     // Shown under the new name (Craig, 8 Dec 2026, #685), and renamed back, under his first.
     const clozer = () => t.run((ctx) => ctx.db.query("players").withIndex("by_handle", (q) => q.eq("handle", "Clozer")).unique());
     expect(await clozer()).toMatchObject({ handle: "Clozer", name: "ClozerNew" });
-    await t.mutation(internal.feeds.load.loadOracleElixir, { rows: later.flat(), league: OE_FIXTURE_LEAGUE });
+    await loadRows(t, later.flat());
     expect(await clozer()).toMatchObject({ handle: "Clozer", name: "Clozer" });
   });
 
   // spec/11-live-points.md, Final: "shown under the new name" (Craig, 8 Dec 2026), whatever order games load in.
   test("an older game corrected after a rename leaves the new names, a player's and a team's; a later game back under the old ones shows them", async () => {
     const t = convexTest(schema, modules);
-    const load = (rows: typeof OE_FIXTURE_ROWS) => t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: OE_FIXTURE_LEAGUE });
     /** The fixture's series again, `days` later. */
     const seriesAfter = (days: number) =>
       OE_FIXTURE_ROWS.map((row) => ({
@@ -182,7 +186,7 @@ describe("re-running a load", () => {
         gameid: `${row.gameid}-${days}`,
         date: new Date(Date.parse(`${row.date}Z`) + days * MS_PER_DAY).toISOString().slice(0, 19).replace("T", " "),
       }));
-    const renamed = (rows: typeof OE_FIXTURE_ROWS) =>
+    const renamed = (rows: OeRow[]) =>
       rows.map((row) => ({ ...row, playername: row.playername === "Clozer" ? "ClozerNew" : row.playername!, teamname: row.teamid === BRION ? "BRION New" : row.teamname! }));
     const names = () =>
       t.run(async (ctx) => {
@@ -192,26 +196,26 @@ describe("re-running a load", () => {
       });
     const oldNames = ["Clozer", OE_FIXTURE_ROWS.find((row) => row.teamid === BRION)!.teamname];
     const newNames = ["ClozerNew", "BRION New"];
-    await load(OE_FIXTURE_ROWS);
-    await load(renamed(seriesAfter(3)));
+    await loadRows(t, OE_FIXTURE_ROWS);
+    await loadRows(t, renamed(seriesAfter(3)));
     expect(await names()).toEqual(newNames);
     // Corrected one by one, and an older series loaded for the first time.
-    for (const gameId of GAME_IDS) await load(OE_FIXTURE_ROWS.filter((row) => row.gameid === gameId));
-    await load(seriesAfter(-3));
+    for (const gameId of GAME_IDS) await loadRows(t, OE_FIXTURE_ROWS.filter((row) => row.gameid === gameId));
+    await loadRows(t, seriesAfter(-3));
     expect(await names()).toEqual(newNames);
     // The latest series' own last game corrected to the old names: it is the latest, so it says them.
-    await load(seriesAfter(3).filter((row) => row.gameid === `${GAME_IDS.at(-1)}-3`));
+    await loadRows(t, seriesAfter(3).filter((row) => row.gameid === `${GAME_IDS.at(-1)}-3`));
     expect(await names()).toEqual(oldNames);
-    await load(renamed(seriesAfter(6)));
+    await loadRows(t, renamed(seriesAfter(6)));
     expect(await names()).toEqual(newNames);
-    await load(seriesAfter(9));
+    await loadRows(t, seriesAfter(9));
     expect(await names()).toEqual(oldNames);
     // One load with the newer series first in the file.
-    await load([...renamed(seriesAfter(15)), ...seriesAfter(12)]);
+    await loadRows(t, [...renamed(seriesAfter(15)), ...seriesAfter(12)]);
     expect(await names()).toEqual(newNames);
     // The latest game's start put right too, ten minutes earlier: still the latest.
     const latest = seriesAfter(15).filter((row) => row.gameid === `${GAME_IDS.at(-1)}-15`);
-    await load(latest.map((row) => ({ ...row, date: new Date(Date.parse(`${row.date}Z`) - 10 * MS_PER_MINUTE).toISOString().slice(0, 19).replace("T", " ") })));
+    await loadRows(t, latest.map((row) => ({ ...row, date: new Date(Date.parse(`${row.date}Z`) - 10 * MS_PER_MINUTE).toISOString().slice(0, 19).replace("T", " ") })));
     expect(await names()).toEqual(oldNames);
     // A later forfeit names nobody.
     await t.run(async (ctx) => {
@@ -219,7 +223,7 @@ describe("re-running a load", () => {
       const at = Date.parse(`${latest[0]!.date}Z`) + 30 * MS_PER_DAY;
       await ctx.db.insert("series", { teams, score, forfeitAt: at, endedAt: at, settledStatsIn: true, waiting: [] });
     });
-    await load(renamed(seriesAfter(18)));
+    await loadRows(t, renamed(seriesAfter(18)));
     expect(await names()).toEqual(newNames);
   });
 
@@ -231,8 +235,7 @@ describe("re-running a load", () => {
 
   test("a game 2 loaded before its game 1 joins the series once game 1 lands, and the series settles", async () => {
     const t = convexTest(schema, modules);
-    const load = (gameId: string) =>
-      t.mutation(internal.feeds.load.loadOracleElixir, { rows: OE_FIXTURE_ROWS.filter((row) => row.gameid === gameId), league: OE_FIXTURE_LEAGUE });
+    const load = (gameId: string) => loadRows(t, OE_FIXTURE_ROWS.filter((row) => row.gameid === gameId));
     const [first, second, third] = GAME_IDS;
     expect((await load(second!)).unplaced).toEqual([second]);
     await loadPage(t, second!);
@@ -248,10 +251,9 @@ describe("re-running a load", () => {
 
   test("a remade game 1's replay takes its place when it loads later: one series, known by the replay (SC-620)", async () => {
     const t = convexTest(schema, modules);
-    const load = (rows: typeof OE_FIXTURE_ROWS) => t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: OE_FIXTURE_LEAGUE });
     const remakeRows = OE_FIXTURE_ROWS.filter((row) => row.gameid === GAME_IDS[0]).map((row) => ({ ...row, gameid: "remake", date: row.date!.replace(/ .*/, " 05:00:00") }));
-    await load(remakeRows);
-    expect((await load(OE_FIXTURE_ROWS)).unplaced).toEqual(["remake"]);
+    await loadRows(t, remakeRows);
+    expect((await loadRows(t, OE_FIXTURE_ROWS)).unplaced).toEqual(["remake"]);
     const snap = await snapshot(t);
     expect(snap.series.map((s) => [s.firstGame, s.score])).toEqual([[GAME_IDS[0], groupSeries(OE_SERIES_GAMES).series[0]!.score]]);
     expect(snap.games.filter((g) => !g.inSeries).map((g) => g.oeId)).toEqual(["remake"]);
@@ -262,7 +264,7 @@ describe("re-running a load", () => {
     for (const id of GAME_IDS) await loadPage(t, id);
     const reload = (complete: string) => {
       const rows = OE_FIXTURE_ROWS.filter((row) => row.gameid === GAME_IDS[1]).map((row) => ({ ...row, datacompleteness: complete }));
-      return t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: OE_FIXTURE_LEAGUE });
+      return loadRows(t, rows);
     };
     await reload("partial");
     expect((await snapshot(t)).series[0]).toMatchObject({ settledStatsIn: false, waiting: [`${GAME_IDS[1]}: Oracle's Elixir marks it partial`] });
@@ -294,7 +296,7 @@ describe("re-running a load", () => {
     expect(games).toHaveLength(GAMES);
     for (const [i, { gameId, rows, page }] of games.entries()) {
       try {
-        expect((await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: OE_FIXTURE_LEAGUE })).unplaced).toEqual([]);
+        expect((await loadRows(t, rows)).unplaced).toEqual([]);
         await loadPage(t, gameId, page);
       } catch (cause) {
         throw new Error(`Game ${i + 1} of ${GAMES}: ${String(cause)}`, { cause });
@@ -309,7 +311,7 @@ describe("re-running a load", () => {
     const t = await loaded();
     const clozer = gameOnePlayer("Clozer");
     const rows = OE_FIXTURE_ROWS.map((row) => (row === clozer.raw ? { ...row, kills: "5" } : row));
-    await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: OE_FIXTURE_LEAGUE });
+    await loadRows(t, rows);
     const snap = await snapshot(t);
     expect(statsOf(snap, GAME_IDS[0]!, "Clozer")).toMatchObject({ kills: 5, raw: { kills: "5" } });
     expect(snap.stats).toHaveLength(30);

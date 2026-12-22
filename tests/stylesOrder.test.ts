@@ -1,16 +1,17 @@
 // @vitest-environment node
 // Two classes on one element weigh the same (`.tabs__tab key-bare`), so whichever stylesheet loads last is what a player
 // sees. The order is the base styles (src/theme/base.css), the parts, the Rift, then the screen, on the dev server and in a build.
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { build, type Rolldown } from "vite";
 import { expect, test } from "vitest";
+import { filesUnder } from "./support/files";
 
 const SRC = join(import.meta.dirname, "..", "src");
 const read = (path: string) => readFileSync(join(SRC, path), "utf8");
 const uncomment = (code: string) => code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
-const FILES = new Set(readdirSync(SRC, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => relative(SRC, join(e.parentPath, e.name))));
+const FILES = new Set(filesUnder(SRC).map((path) => relative(SRC, path)));
 
 /** The stylesheets a file loads, in the order the browser runs its imports; a page fetched when it opens is not among them. */
 function stylesOf(entry: string, seen = new Set<string>()): string[] {

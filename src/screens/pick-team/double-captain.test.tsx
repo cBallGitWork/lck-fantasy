@@ -5,19 +5,11 @@
 import { expect, test } from "vitest";
 import { DOUBLE_CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
 import { expectInOrder, hovers, html, text } from "../../testing/render";
-import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM, type PickPlayer } from "./fixtures";
-import { changeCount, DOUBLE_CAPTAIN, landingOf, pickNews, pickReducer, type PickAction, type PickState } from "./model";
-import { PickTeamView } from "./PickTeam";
+import { SAVED_TEAM } from "./fixtures";
+import { changeCount, DOUBLE_CAPTAIN, landingOf, pickNews, type PickAction, type PickState } from "./model";
+import { NONE_TAPPED, playerOf, reduce, run, view } from "./pick-team.setup";
 
-const playerOf = (id: string) => PICK_TEAM_DATA.players[id] as PickPlayer;
-const reduce = pickReducer(
-  (id) => playerOf(id).role,
-  (id) => playerOf(id).priceM,
-);
-const run = (state: PickState, ...actions: PickAction[]) => actions.reduce(reduce, state);
-const view = (state: PickState) => <PickTeamView data={PICK_TEAM_DATA} state={state} dispatch={() => {}} />;
 const count = (s: PickState) => changeCount(s.saved, s.draft, s.landed);
-const NONE_TAPPED: PickState = { ...PICK_TEAM_STATES.rift, selected: undefined };
 const PLAY: PickAction = { type: "playBuff", buff: DOUBLE_CAPTAIN };
 /** Faker is Captain; Double Captain on, its second C on Ruler, the priciest starter after him (₩16.0m). */
 const PLAYED = run(NONE_TAPPED, PLAY);

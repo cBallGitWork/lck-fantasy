@@ -1,7 +1,8 @@
 // @vitest-environment node
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { describe, expect, test } from "vitest";
+import { filesUnder } from "../../tests/support/files";
 import { game } from "./game";
 import { leagues, type League } from "./league";
 import { contrast } from "./contrast";
@@ -10,16 +11,9 @@ import { color, leagueOf, measure, size, themeCss, themeVars, tokensOf } from ".
 const SRC = join(import.meta.dirname, "..");
 const THEME = import.meta.dirname + sep;
 
-function files(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    return statSync(path).isDirectory() ? files(path) : [path];
-  });
-}
-
 const CODE = /\.(m?[jt]sx?|css)$/;
 /** Every source file under src/, and those outside src/theme/, which may hold no colour or size. */
-const SOURCES = files(SRC).filter((path) => CODE.test(path) && !/\.test\.[jt]sx?$/.test(path));
+const SOURCES = filesUnder(SRC).filter((path) => CODE.test(path) && !/\.test\.[jt]sx?$/.test(path));
 const OUTSIDE_THEME = SOURCES.filter((path) => !path.startsWith(THEME));
 
 /** Code with its comments taken out, so a comment may say `40px` or cite issue #135. */

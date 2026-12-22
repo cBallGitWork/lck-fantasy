@@ -2,12 +2,13 @@
 // Multi-dotted, as test.setup.ts, so Convex never deploys it.
 import { convexTest } from "convex-test";
 import { internal } from "../_generated/api";
-import type { Id } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
+import { patchGameweek } from "../gameweeks/gameweek.setup";
 import schema from "../schema";
 import { modules, signedInAs } from "../test.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import { MADE_UP_2027 } from "../world/season.fixture";
-import { lckOeId } from "../world/teams.fixture";
+import { storeTeam } from "../world/teams.fixture";
 import { MS_PER_HOUR } from "../../shared/time";
 
 export const store = internal.leagues.store;
@@ -20,8 +21,8 @@ export type T = Awaited<ReturnType<typeof world>>["t"];
 export async function world({ transactionLimits = false }: Pick<Parameters<typeof convexTest>[0], "transactionLimits"> = {}) {
   const t = convexTest({ schema, modules, transactionLimits });
   const [t1, gen] = await t.run(async (ctx) => [
-    await ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }),
-    await ctx.db.insert("teams", { name: "Gen.G", oeId: lckOeId("GEN") }),
+    await storeTeam(ctx, "T1"),
+    await storeTeam(ctx, "GEN", "Gen.G"),
   ]);
   const lck = await t.mutation(internal.world.season.loadSeason, { data: MADE_UP_2027 });
   await passDeadlines(t, 0);
@@ -88,12 +89,10 @@ export async function entryOf(t: T, teamName: string, country: string, favourite
 }
 
 /** Moves the deadline of the entry's first gameweek an hour into the past. */
-export const passFirstDeadline = (t: T, entry: Id<"entries">) =>
-  t.run(async (ctx) => {
-    const { season, firstGameweek } = (await ctx.db.get(entry))!;
-    const gameweek = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", firstGameweek)).unique())!;
-    await ctx.db.patch(gameweek._id, { deadline: Date.now() - MS_PER_HOUR });
-  });
+export async function passFirstDeadline(t: T, entry: Id<"entries">): Promise<void> {
+  const { season, firstGameweek } = await t.run(async (ctx) => (await ctx.db.get(entry))!);
+  await patchGameweek(t, season, firstGameweek, { deadline: Date.now() - MS_PER_HOUR });
+}
 
 export const kinds = async (t: T, entry: Id<"entries">) =>
   (await (await as(t, entry)).query(store.leaguesOf, { entry })).map((l) => (l.kind === "private" ? l.name : l.kind));
@@ -101,9 +100,14 @@ export const kinds = async (t: T, entry: Id<"entries">) =>
 export const make = async (t: T, entry: Id<"entries">, name = "Pub League", startGameweek = 1) =>
   (await as(t, entry)).mutation(store.createPrivateLeague, { entry, name, startGameweek });
 
-/** The season's private league cap and size, as Craig would tune them in its data. */
-export const setLeagueCaps = (t: T, season: Id<"seasons">, privateLeagueCap: number, privateLeagueSize: number | null) =>
+/** A season's settings with `changes` over them, as Craig would tune them in its data; one changed to
+ *  undefined is taken out. */
+export const patchSettings = (t: T, season: Id<"seasons">, changes: Partial<Doc<"seasons">["settings"]>) =>
   t.run(async (ctx) => {
     const { settings } = (await ctx.db.get(season))!;
-    await ctx.db.patch(season, { settings: { ...settings, privateLeagueCap, privateLeagueSize } });
+    await ctx.db.patch(season, { settings: { ...settings, ...changes } });
   });
+
+/** The season's private league cap and size. */
+export const setLeagueCaps = (t: T, season: Id<"seasons">, privateLeagueCap: number, privateLeagueSize: number | null) =>
+  patchSettings(t, season, { privateLeagueCap, privateLeagueSize });

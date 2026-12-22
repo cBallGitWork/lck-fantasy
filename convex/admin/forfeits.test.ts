@@ -3,7 +3,7 @@ import { api, internal } from "../_generated/api";
 import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { world, type Row } from "../gameweeks/pointsStore.fixture";
 import { refusal } from "../refusal.setup";
-import { lckOeId } from "../world/teams.fixture";
+import { storeTeam } from "../world/teams.fixture";
 import { signedInAs } from "../test.setup";
 import { asAdmin } from "./access.setup";
 import { SIM_SETTING } from "./clock";
@@ -28,7 +28,7 @@ const squad = (coach: "BFX" | "DNS"): Row[] => [
 async function forfeitWorld() {
   const stored = await world();
   await stored.t.run(async (ctx) => {
-    for (const code of ["DNS", "BFX"]) await ctx.db.insert("teams", { name: code, oeId: lckOeId(code) });
+    for (const code of ["DNS", "BFX"]) await storeTeam(ctx, code);
   });
   return stored;
 }

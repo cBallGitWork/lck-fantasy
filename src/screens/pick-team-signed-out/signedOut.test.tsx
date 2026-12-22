@@ -2,13 +2,13 @@
 // spec/12, Home (Craig, 9 Dec 2026): any signed-out action, such as Follow or opening Points or Leagues, opens one
 // small window with Log in and Pick a team; after Log in they land where they clicked. A league's own table opened by
 // its address still shows.
-import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
+import { RouterProvider } from "@tanstack/react-router";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import { makeRouter, SignedOutPage } from "../../app/router";
+import { SignedOutPage } from "../../app/router";
 import { MEMBERS_ONLY, membersOnly, PATHS, pathTo } from "../../paths";
 import { NO_SIGN_IN, SignInProvider } from "../../parts";
-import { noop, plain, text } from "../../testing/render";
+import { htmlAt, noop, plain, routerAt, text } from "../../testing/render";
 import { Profile } from "../profile";
 import { PROFILE } from "../profile/fixtures";
 import { SignedOutWindow } from "./SignedOutWindow";
@@ -16,7 +16,7 @@ import { WORDS } from "./words";
 
 /** The app at a path as a known signed-out visitor sees it. */
 async function signedOutAt(path: string) {
-  const router = makeRouter(createMemoryHistory({ initialEntries: [path] }));
+  const router = routerAt(path);
   await router.load();
   // The browser fetches the window's script as it shows; here it is fetched first, as a static render can't wait.
   await SignedOutPage.preload?.();
@@ -50,9 +50,7 @@ test("a league's table by its address, a join link and the open pages still show
 });
 
 test("with the sign-in still loading, or no Convex, a manager's page shows as before", async () => {
-  const router = makeRouter(createMemoryHistory({ initialEntries: [PATHS.points] }));
-  await router.load();
-  expect(renderToStaticMarkup(<RouterProvider router={router} />)).toContain('data-screen="points"');
+  expect(await htmlAt(PATHS.points)).toContain('data-screen="points"');
 });
 
 test("a profile seen signed out shows Follow, the window shut until Follow is pressed", () => {

@@ -4,8 +4,9 @@ import { internal } from "../_generated/api";
 import { ALERT_SUBJECT } from "../admin/alerts";
 import { LIVE_WINDOWS } from "../feeds/fixtures/live.fixture";
 import schema from "../schema";
-import { modules } from "../test.setup";
+import { modules, pendingJobs } from "../test.setup";
 import { ALERT_EMAIL_TRIES, EMAIL_SETTINGS } from "./email";
+import { emailSettings } from "./email.setup";
 import { HEALTHCHECKS_SETTING, JOB_CHECKS, watchedJob } from "./healthchecks";
 
 afterEach(() => {
@@ -16,13 +17,6 @@ afterEach(() => {
 
 const EMAIL = { subject: ALERT_SUBJECT, text: "Live game 1: the feed is down." };
 
-/** Every setting an email needs, set. */
-function emailSettings() {
-  vi.stubEnv(EMAIL_SETTINGS.key, "re_test");
-  vi.stubEnv(EMAIL_SETTINGS.admin, "admin@example.com");
-  vi.stubEnv(EMAIL_SETTINGS.from, "flol@example.com");
-}
-
 /** A service that never answers, and time limits that run out at once: a fetch with no limit hangs. */
 function hungFetch() {
   vi.spyOn(AbortSignal, "timeout").mockImplementation(() => AbortSignal.abort(new Error("timed out")));
@@ -32,10 +26,7 @@ function hungFetch() {
 }
 
 /** The arguments of each run of `name` still booked. */
-async function booked(t: ReturnType<typeof convexTest>, name: string) {
-  const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
-  return jobs.filter((job) => job.name.includes(name) && job.state.kind === "pending").map((job) => job.args[0] as unknown);
-}
+const booked = async (t: ReturnType<typeof convexTest>, name: string) => (await pendingJobs(t, name)).map((job) => job.args[0] as unknown);
 
 /** A stored alert whose email is booked, and its id. */
 async function alerted() {
@@ -64,7 +55,7 @@ test("an email with no key set, or one Resend refuses, fails loudly on its last 
   const { t, alert } = await alerted();
   const last = { alert, attempt: ALERT_EMAIL_TRIES };
   await expect(t.action(internal.outbound.email.emailAdminAlert, last)).rejects.toThrow(`The deployment setting ${EMAIL_SETTINGS.key} isn't set`);
-  for (const [name, value] of [[EMAIL_SETTINGS.key, "re_test"], [EMAIL_SETTINGS.admin, "a@example.com"], [EMAIL_SETTINGS.from, "f@example.com"]]) vi.stubEnv(name!, value!);
+  emailSettings();
   await expect(t.action(internal.outbound.email.emailAdminAlert, last)).rejects.toThrow("Resend refused the email (401): bad key");
   expect((await t.run((ctx) => ctx.db.get(alert)))?.email).toBe("failed");
 });

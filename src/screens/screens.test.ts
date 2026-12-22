@@ -2,17 +2,11 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { expect, test } from "vitest";
+import { filesUnder } from "../../tests/support/files";
 
 // All CSS is global, so each screen's classes captain its folder's name: `.points__side`, never
 // `.side`. Two screens can then never restyle each other, nor a screen restyle a shared part.
 const SCREENS = import.meta.dirname;
-
-function files(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    return statSync(path).isDirectory() ? files(path) : [path];
-  });
-}
 
 /** The classes a stylesheet names that don't start with its screen's name. */
 function strayClasses(screen: string, css: string): string[] {
@@ -25,7 +19,7 @@ test("every class in a screen's CSS starts with the screen's name", () => {
   const stray = readdirSync(SCREENS)
     .filter((name) => statSync(join(SCREENS, name)).isDirectory())
     .flatMap((screen) =>
-      files(join(SCREENS, screen))
+      filesUnder(join(SCREENS, screen))
         .filter((path) => path.endsWith(".css"))
         .flatMap((path) => strayClasses(screen, readFileSync(path, "utf8")).map((name) => `${relative(SCREENS, path)}: .${name}`)),
     );
@@ -34,7 +28,7 @@ test("every class in a screen's CSS starts with the screen's name", () => {
 
 test("no screen or part writes a word a player reads inline as a prop: each is in its words.ts (CLAUDE.md, Broadcast voice; UI-064)", () => {
   const SRC = join(SCREENS, "..");
-  const inline = files(SRC)
+  const inline = filesUnder(SRC)
     .filter((path) => path.endsWith(".tsx") && !path.endsWith(".test.tsx"))
     .flatMap((path) => [...readFileSync(path, "utf8").matchAll(/\b(?:aria-label|word|title|placeholder|alt)="[^"]*\p{L}[^"]*"/gu)].map((m) => `${relative(SRC, path)}: ${m[0]}`));
   expect(inline).toEqual([]);

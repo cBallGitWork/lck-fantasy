@@ -72,7 +72,7 @@ export { Placeholder } from "./frame/Placeholder";
 export { PlayerPhoto } from "./display/PlayerPhoto";
 export { chooseOnKey, selectable } from "./util/selectable";
 export { sum } from "../../shared/sum";
-export { weekInPath, weekSteps } from "./util/weeks";
+export { weekInPath, weekStarts, weekSteps } from "./util/weeks";
 export { SectionHead } from "./frame/SectionHead";
 export { SeriesList, type SeriesRow, type SeriesState } from "./display/SeriesList";
 export { SeriesPanel } from "./display/SeriesPanel";

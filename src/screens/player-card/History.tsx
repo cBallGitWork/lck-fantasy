@@ -1,7 +1,7 @@
-import { DOT, GoLink, money, perGame, pointsOf, result, sum, Table } from "../../parts";
+import { DOT, GoLink, money, perGame, pointsOf, result, sum, Table, weekStarts } from "../../parts";
 import { seriesGo } from "../../paths";
 import type { CardHistory, HistoryRow } from "./card";
-import { WeekCell, weekStarts } from "./WeekCell";
+import { WeekCell } from "./WeekCell";
 import { WORDS } from "./words";
 
 /**

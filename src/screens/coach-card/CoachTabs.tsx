@@ -1,6 +1,6 @@
 // The coach card's tabs: This week, Fixtures, History and Roster (coach.html; Fixtures as the player card's).
 import { Fragment } from "react";
-import { Cake, DOT, gameNo, GoLink, LiveTag, MeDot, money, NONE, pct, perGame, pointsOf, seriesResult, seriesTitle, signed, sum, Table, TeamCode, Time, VERSUS, weekName, YOUR_TIME } from "../../parts";
+import { Cake, DOT, gameNo, GoLink, LiveTag, MeDot, money, NONE, pct, perGame, pointsOf, seriesResult, seriesTitle, signed, sum, Table, TeamCode, Time, VERSUS, weekName, weekStarts, YOUR_TIME } from "../../parts";
 import { seriesGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { CoachHistory, CoachWeek, FixtureRow, HistoryRow, PastSeason, PlayedSeries, RosterRow, WeekSeries } from "./types";
@@ -74,13 +74,14 @@ function SeriesLine({ series, week }: { series: PlayedSeries; week: CoachWeek })
 
 /** The team's next series, each opening its page: each week's number once, and your time. */
 export function CoachFixtures({ rows, team }: { rows: FixtureRow[]; team: string }) {
+  const starts = weekStarts(rows);
   return (
     <Table<FixtureRow>
       label={WORDS.fixtures}
       rows={rows}
       rowKey={(r) => r.id}
       columns={[
-        { key: "week", head: WORDS.week, width: "goCol", cell: (r) => (firstOfWeek(rows, r) ? <span className="coach-card__soft">{r.week}</span> : "") },
+        { key: "week", head: WORDS.week, width: "goCol", cell: (r) => (starts.has(r.id) ? <span className="coach-card__soft">{r.week}</span> : "") },
         {
           key: "series",
           head: WORDS.series,
@@ -107,6 +108,7 @@ export function CoachFixtures({ rows, team }: { rows: FixtureRow[]; team: string
  * `shown` is the rows the strip doesn't show, and a live one; a week's total still counts them all.
  */
 export function CoachHistoryTab({ history, shown, team }: { history: CoachHistory; shown: HistoryRow[]; team: string }) {
+  const starts = weekStarts(shown);
   const weekTotal = (week: number) => sum(history.rows.filter((r) => r.week === week).map((r) => r.points));
   return (
     <div className="coach-card__history">
@@ -115,9 +117,9 @@ export function CoachHistoryTab({ history, shown, team }: { history: CoachHistor
         label={history.competition}
         rows={shown}
         rowKey={(r) => r.id}
-        ruleAbove={(r) => r !== shown[0] && firstOfWeek(shown, r)}
+        ruleAbove={(r) => r !== shown[0] && starts.has(r.id)}
         columns={[
-          { key: "week", head: WORDS.week, width: "goCol", cell: (r) => (firstOfWeek(shown, r) ? <span className="coach-card__soft">{r.week}</span> : "") },
+          { key: "week", head: WORDS.week, width: "goCol", cell: (r) => (starts.has(r.id) ? <span className="coach-card__soft">{r.week}</span> : "") },
           {
             key: "series",
             head: WORDS.series,
@@ -132,9 +134,9 @@ export function CoachHistoryTab({ history, shown, team }: { history: CoachHistor
             ),
           },
           { key: "games", head: WORDS.games, figure: true, cell: (r) => r.games },
-          { key: "price", head: WORDS.weekPrice, figure: true, cell: (r) => (firstOfWeek(shown, r) ? <span className="coach-card__soft">{money(r.priceM)}</span> : "") },
+          { key: "price", head: WORDS.weekPrice, figure: true, cell: (r) => (starts.has(r.id) ? <span className="coach-card__soft">{money(r.priceM)}</span> : "") },
           { key: "pts", head: WORDS.pts, figure: true, cell: (r) => <b>{pointsOf(r.points)}</b> },
-          { key: "weekPts", head: WORDS.weekPts, figure: true, cell: (r) => (firstOfWeek(shown, r) ? <b>{pointsOf(weekTotal(r.week))}</b> : "") },
+          { key: "weekPts", head: WORDS.weekPts, figure: true, cell: (r) => (starts.has(r.id) ? <b>{pointsOf(weekTotal(r.week))}</b> : "") },
         ]}
       />
       <h2 className="coach-card__block">
@@ -183,10 +185,4 @@ export function CoachRoster({ rows }: { rows: RosterRow[] }) {
       />
     </div>
   );
-}
-
-/** A row that opens its week, where the week's number, price and total show once. */
-function firstOfWeek<R extends { week: number }>(rows: R[], row: R): boolean {
-  const i = rows.indexOf(row);
-  return i === 0 || rows[i - 1]?.week !== row.week;
 }

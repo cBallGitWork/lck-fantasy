@@ -1,5 +1,6 @@
 // Signing up and joining late (spec/09-onboarding.md): a guest's squad becomes an entry on Save.
 import { isBlankName, nameLength } from "../../shared/names";
+import { openGameweek } from "../gameweeks/gameweek";
 import { budgetProblems, requirePrice, type BudgetProblem, type Prices } from "../squads/budget";
 import { squadProblems, STARTER_SLOTS, type Pick, type Squad, type SquadProblem, type SquadSettings } from "../squads/squad";
 
@@ -69,8 +70,8 @@ export function firstCaptain(squad: Squad, prices: Prices): string {
 }
 
 /** The first gameweek a new entry scores: the first whose deadline is still to come when it joins,
- *  starting on 0 points (spec/09, Joining late). Null when every deadline has passed. */
+ *  starting on 0 points (spec/09, Joining late). `gameweeks` in number order; null when every deadline
+ *  has passed. */
 export function firstScoringGameweek(joinedAt: number, gameweeks: readonly { number: number; deadline: number }[]): number | null {
-  const open = gameweeks.filter((gw) => gw.deadline > joinedAt).sort((a, b) => a.deadline - b.deadline);
-  return open[0]?.number ?? null;
+  return openGameweek(gameweeks, joinedAt)?.number ?? null;
 }

@@ -33,7 +33,7 @@ export function PlayerList({
   teams: string[];
   plan: Plan;
   filters: ListFilters;
-  /** What the last step did: `Kingen added`, or why a buy was refused, with the warning triangle. */
+  /** What the last step did: `Kingen added`, or why a buy or a ↺ was refused, with the warning triangle. */
   note: Note | null;
   /** Whose card shows. */
   shown: string | null;

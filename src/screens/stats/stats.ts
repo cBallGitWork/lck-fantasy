@@ -55,8 +55,11 @@ export interface StatsRow {
 const FIXED_SORTS = ["priceM", "form", "ownedPct", "points", "games"] as const;
 export type SortKey = (typeof FIXED_SORTS)[number] | string;
 
+/** Coaches' Series column, sorted by series won. */
+export const SERIES_SORT = "series";
+
 /** Every column a tab can sort by. */
-const sortKeys = (tab: Tab): readonly SortKey[] => [...FIXED_SORTS, ...linesFor(tab).map((l) => l.key)];
+const sortKeys = (tab: Tab): readonly SortKey[] => [...FIXED_SORTS, ...(tab === COACHES ? [SERIES_SORT] : []), ...linesFor(tab).map((l) => l.key)];
 
 export const ALL = "all";
 
@@ -88,9 +91,13 @@ export const START_VIEW: StatsView = {
   page: 1,
 };
 
-/** A control's change: any but a page turn starts the list at page 1; a tab without the sorted column sorts by points. */
+/**
+ * A control's change: any but a page turn starts the list at page 1; a new tab drops Max price, whose box lists only that
+ * tab's prices; a tab without the sorted column sorts by points.
+ */
 export function nextView(view: StatsView, change: Partial<StatsView>): StatsView {
-  const next = { ...view, page: 1, ...change };
+  const newTab = change.tab !== undefined && change.tab !== view.tab;
+  const next = { ...view, page: 1, ...(newTab && { maxPrice: START_VIEW.maxPrice }), ...change };
   return sortKeys(next.tab).includes(next.sort) ? next : { ...next, sort: START_VIEW.sort };
 }
 
@@ -144,6 +151,8 @@ function sortValue(row: StatsRow, key: SortKey, figures: Figures): number {
       return row[key];
     case "points":
       return divide(row.points);
+    case SERIES_SORT:
+      return row.series?.[0] ?? 0;
     default:
       return divide(row.lines[key] ?? 0);
   }

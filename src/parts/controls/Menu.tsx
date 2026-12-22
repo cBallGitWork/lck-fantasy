@@ -11,19 +11,26 @@ export type MenuItem = { label: string; apart?: boolean } & ({ go: Go } | { onCh
 
 /**
  * A key that opens a list of links and actions under it (the account menu, a league's Admin menu).
- * Esc, a choice or a click outside it closes it. `startOpen` opens it at once, as a picture draws it.
+ * Esc, a choice or a click outside it closes it; Esc and a choice give focus back to its key. `startOpen` opens it at once, as a picture draws it.
  */
 export function Menu({ label, items, className, startOpen = false }: { label: ReactNode; items: MenuItem[]; className?: string; startOpen?: boolean }) {
   const [open, setOpen] = useState(startOpen);
   const id = useId();
   const root = useRef<HTMLSpanElement>(null);
+  const key = useRef<HTMLButtonElement>(null);
+  /** Closes it by its own keys: focus goes to its key before the list, which may hold it, goes. */
+  const close = () => {
+    key.current?.focus();
+    setOpen(false);
+  };
   useEffect(() => {
     if (!open || !root.current) return;
     return onPressOutside(document, root.current, () => setOpen(false));
   }, [open]);
   return (
-    <span ref={root} className="menu" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+    <span ref={root} className="menu" onKeyDown={(e) => open && e.key === "Escape" && close()}>
       <button
+        ref={key}
         type="button"
         className={cx("menu__key key-bare", className)}
         aria-expanded={open}
@@ -37,7 +44,7 @@ export function Menu({ label, items, className, startOpen = false }: { label: Re
           {items.map((item) => {
             const cls = cx("menu__item key-bare", item.apart && "menu__item--apart");
             return "go" in item ? (
-              <GoLink key={item.label} className={cls} go={item.go}>
+              <GoLink key={item.label} className={cls} go={item.go} onClick={close}>
                 {item.label}
               </GoLink>
             ) : (
@@ -47,7 +54,7 @@ export function Menu({ label, items, className, startOpen = false }: { label: Re
                 className={cx(cls, item.off && "menu__item--off")}
                 disabled={item.off}
                 onClick={() => {
-                  setOpen(false);
+                  close();
                   item.onChoose();
                 }}
               >

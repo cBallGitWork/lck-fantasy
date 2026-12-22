@@ -3,13 +3,13 @@ import { SIGNED_IN } from "../../fixtures/week3";
 import { useDevState } from "../../parts";
 import { PATHS } from "../../paths";
 import { LCK_HUB } from "./fixtures";
-import { hubFromSearch, hubSearch } from "./hubState";
+import { hubFromSearch, hubSearch, nextHub } from "./hubState";
 import { LckHub } from "./LckHub";
 import type { HubTab } from "./types";
 
 /**
- * The LCK hub's route, on its made-up data until the backend feeds it (#36, #116). Its view is kept in
- * the address (`HUB_SEARCH`), so closing a card it opened comes back to the same tab with focus on the link.
+ * The LCK hub's route, on its made-up data until the backend feeds it (#36, #116). Its view is the
+ * address's (`HUB_SEARCH`), so Back, a link or closing a card it opened shows the tab the address names.
  * `?state=results`, `standings` or `teams` opens that tab, in dev.
  */
 export function LckHubScreen() {
@@ -20,8 +20,15 @@ export function LckHubScreen() {
     <LckHub
       data={LCK_HUB}
       account={SIGNED_IN}
-      start={hubFromSearch(LCK_HUB, search, tab)}
-      onState={(state) => void navigate({ to: PATHS.hub, search: hubSearch(state), replace: true })}
+      state={hubFromSearch(LCK_HUB, search, tab)}
+      onAct={(action) =>
+        void navigate({
+          to: PATHS.hub,
+          // From the address as it is now, so two quick presses of › move two weeks.
+          search: (now: Record<string, unknown>) => hubSearch(nextHub(LCK_HUB, hubFromSearch(LCK_HUB, now, tab), action)),
+          replace: true,
+        })
+      }
     />
   );
 }

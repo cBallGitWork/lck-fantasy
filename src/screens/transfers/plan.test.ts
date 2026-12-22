@@ -50,7 +50,7 @@ describe("removing and restoring", () => {
   });
 
   test("restoring puts the sold player back and moves the list to the next empty slot", () => {
-    const step = restore(SQUAD, removed("top", "bot"), "top");
+    const step = restore(SQUAD, removed("top", "bot"), "top", RULES);
     expect(step.toast).toBe("Zeus restored");
     expect(step.plan).toEqual({ sold: { bot: null }, replacing: "bot" });
   });
@@ -67,6 +67,26 @@ describe("removing and restoring", () => {
   test("buying back the player just sold says he is restored, never added, since no transfer is made", () => {
     const flex = SQUAD.find((p) => p.slot === "flex")!;
     expect(add(SQUAD, removed("flex"), flex, RULES).toast).toBe("Siwoo restored");
+  });
+});
+
+describe("↺ is refused as a + is, when the squad could then never be confirmed", () => {
+  test("no Support left: Faker and Delight sold, Clozer bought in Delight's place, then ↺ on Faker; ↺ on Delight is fine", () => {
+    const noSupport = bought(removed("mid", "sup"), "Clozer");
+    expect(restore(SQUAD, noSupport, "mid", RULES)).toEqual({ plan: noSupport, toast: "You'd have no Support", refused: true });
+    const midBought = bought(removed("sup", "mid"), "Clozer");
+    expect(restore(SQUAD, midBought, "sup", RULES)).toEqual({ plan: { sold: { mid: named("Clozer") }, replacing: null }, toast: "Delight restored" });
+  });
+
+  test("his team at the cap with the ones bought since", () => {
+    const plan = bought(removed("jng", "flex"), "Chovy");
+    expect(plan.sold.jng).toBeNull();
+    expect(restore(SQUAD, plan, "jng", RULES)).toEqual({ plan, toast: "Max 2 from GEN", refused: true });
+  });
+
+  test("never before a buy: a squad over the cap, which keeps its players (spec/01), can be put back as it was", () => {
+    const over = { ...RULES, teamCap: 1 };
+    expect(restore(SQUAD, removed("jng"), "jng", over)).toEqual({ plan: EMPTY_PLAN, toast: "Canyon restored" });
   });
 });
 

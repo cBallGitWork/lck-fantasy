@@ -15,6 +15,7 @@ import { errorText } from "../helpers";
 import { sum } from "../../shared/sum";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
 import { deadlinePassed, findGameweek, gameweekOf, gameweeksOf, nextGameweek } from "../gameweeks/gameweek";
+import { bookPoints } from "../gameweeks/entryGameweeks";
 import { everyPage, gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import { academyOf, latestRows, pickOfPrice, pricedPickOf, priceRowsOf, requireSeasonById } from "../world/season";
 import { teamCodesOf } from "../world/teams";
@@ -26,8 +27,10 @@ import { latestPicks } from "./storedWeek";
 const deadlineArgs = { season: v.id("seasons"), gameweek: v.number() };
 type Deadline = { season: Id<"seasons">; gameweek: number };
 
-/** What a run books once its move is stored: the deadlines still to move, then the test managers' week. */
-const nextRunArg = v.object({ gameweeks: v.array(v.number()), thenTestManagers: v.optional(v.boolean()) });
+/** What a sim press books after its last move: the gameweeks whose points to store, and the test managers' week. */
+const thenArgs = { thenPoints: v.optional(v.array(v.number())), thenTestManagers: v.optional(v.boolean()) };
+/** What a run books once its move is stored: the deadlines still to move, then what the press asked for. */
+const nextRunArg = v.object({ gameweeks: v.array(v.number()), ...thenArgs });
 
 /** Each priced pick's points per series, one list per gameweek he played, oldest first, and whether he
  *  played the week before (spec/02: form moves only a pick who played that gameweek). */
@@ -49,15 +52,16 @@ type PickDemand = Demand["picks"][number];
  * saved for the split is kept and fixed by Flol (splitBreakStore.ts). Each run is stored in `priceMoves`, so it runs once a
  * gameweek: a second is a broken call, said so. One that throws is an admin alert too, as Convex never
  * retries an action and the moves after it wait for it.
- * With `thenTestManagers`, the season's test managers make their week after the last
+ * After the last, the gameweeks in `thenPoints` have their entries' points stored, so a kept team is
+ * scored as Flol fixed it, and with `thenTestManagers` the season's test managers make their week
  * (convex/admin/testManagerDeadline.ts).
  */
 export const movePrices = internalAction({
-  args: { season: v.id("seasons"), gameweeks: v.array(v.number()), thenTestManagers: v.optional(v.boolean()) },
-  handler: async (ctx, { season, gameweeks: [gameweek, ...rest], thenTestManagers }): Promise<{ moved: number | null }> => {
+  args: { season: v.id("seasons"), gameweeks: v.array(v.number()), ...thenArgs },
+  handler: async (ctx, { season, gameweeks: [gameweek, ...rest], ...then }): Promise<{ moved: number | null }> => {
     if (gameweek === undefined) throw new Error("No gameweek to move prices at.");
     try {
-      const result = await moveAt(ctx, { season, gameweek }, { gameweeks: rest, thenTestManagers });
+      const result = await moveAt(ctx, { season, gameweek }, { gameweeks: rest, ...then });
       if (result === null) throw new Error(`Gameweek ${gameweek}'s price move is already stored.`);
       return result;
     } catch (e) {
@@ -116,7 +120,7 @@ export const moveFailed = internalMutation({
     if (await hasOpenAlert(ctx, "priceMove", names)) return;
     const { year, competition } = (await ctx.db.get(season))!;
     const home = (await ctx.db.get(competition))!;
-    const next = isSim() ? "and the sim's later moves and test managers wait for it" : "and the deadline job tries again each minute";
+    const next = isSim() ? "and the sim's later moves, points and test managers wait for it" : "and the deadline job tries again each minute";
     const message = `Prices didn't move at ${home.name} ${year} gameweek ${gameweek}'s deadline, ${next}: ${error}`;
     await raiseAlert(ctx, { kind: "priceMove", message, names }, home);
   },
@@ -168,8 +172,11 @@ export const storeMove = internalMutation({
     const moved = start.market === null ? null : await storePrices(ctx, gameweek, start.market, form, demand);
     await ctx.db.insert("priceMoves", { season, gameweek, at: start.at, moved });
     if (next.gameweeks.length > 0) await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.movePrices, { season, ...next });
-    // Test managers trade at the moved prices, so they make their week once the last move is stored.
-    else if (next.thenTestManagers === true) await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season });
+    else {
+      await bookPoints(ctx, season, next.thenPoints ?? []);
+      // Test managers trade at the moved prices, so they make their week once the last move is stored.
+      if (next.thenTestManagers === true) await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season });
+    }
     return { moved };
   },
 });

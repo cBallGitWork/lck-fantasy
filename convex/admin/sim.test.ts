@@ -10,7 +10,11 @@ import { modules, signedInAs } from "../test.setup";
 import { ADMINS_SETTING } from "./access";
 import { ADMIN, asAdmin } from "./access.setup";
 import { SIM_SETTING } from "./clock";
-import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
+import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
+import { BRO_SQUAD, world as pointsWorld } from "../gameweeks/pointsStore.fixture";
+import { allPicks } from "../squads/squad";
+import { weekOf } from "../squads/weekStore.setup";
 import { leaguepediaGameKey, v5Extras } from "../feeds/leaguepedia";
 import { oeGames } from "../feeds/oraclesElixir";
 import { SIM_PLAN, simRows } from "../world/simSeason";
@@ -149,10 +153,12 @@ describe("the admin's Sim page (#398)", () => {
   });
 
   test("Play to end plays every day left at once, with no replays", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
     const t = await setUp();
     expect(await asAdmin(t).mutation(sim.playToEnd, await press(t))).toEqual({ to: kst(4, 0), series: 3, deadlines: [1, 2] });
     expect(await t.run((ctx) => ctx.db.query("liveFrames").collect())).toEqual([]);
-    // Each gameweek it played games in has its entries' points stored (#622).
+    // Each gameweek it played games in has its entries' points stored (#622), once the last price move is.
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
     const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
     expect(jobs.filter((job) => job.name.includes("storeGameweekPoints")).map((job) => (job.args[0] as { gameweek: number }).gameweek)).toEqual([1, 2]);
   });
@@ -205,6 +211,62 @@ describe("the admin's Sim page (#398)", () => {
     expect(await signedInAs(t, "manager").query(sim.simState, {})).toMatchObject({ sim: true });
     vi.stubEnv(ADMINS_SETTING, "");
     expect(await refusal(signedInAs(t, ADMIN).query(sim.simState, {}))).toEqual({ rule: "noAdminsSet" });
+  });
+});
+
+describe("a press into Split 2 (spec/03, Between the splits)", () => {
+  /** BRION v DRX as Split 2's first gameweek, 2, an hour after its deadline, and one manager who saved
+   *  no team for it: BRO_SQUAD, six from BRION, is far over the cap. The clock is just before the deadline. */
+  async function intoSplit2() {
+    const w = await pointsWorld();
+    const entry = await w.entry("Ace", BRO_SQUAD);
+    const deadline = OE_GAME_1.startedAt - MS_PER_HOUR;
+    await w.t.run(async (ctx) => {
+      const { settings } = (await ctx.db.get(w.season))!;
+      // The fixture's games are 2025's, and a replay reads the season of its game's year.
+      await ctx.db.patch(w.season, { year: 2025, settings: { ...settings, live: { ...settings.live, replaySeconds: 60 } } });
+      for (const row of await ctx.db.query("gameweeks").collect()) {
+        await ctx.db.patch(row._id, { split: row.number === 1 ? 1 : 2, deadline: deadline + (row.number - 2) * 7 * MS_PER_DAY });
+      }
+    });
+    vi.stubEnv(SIM_SETTING, "true");
+    await w.t.mutation(internal.admin.clock.startSimClock, { at: deadline - MS_PER_HOUR });
+    return { ...w, entry };
+  }
+
+  test.each([["Next day", sim.nextDay], ["Play to end", sim.playToEnd]])("%s scores the week on the team Flol fixed, not the one kept", async (_name, pressed) => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    const { t, season, entry } = await intoSplit2();
+    const rowOf = () => t.run((ctx) => ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", 2)).unique());
+    expect(await asAdmin(t).mutation(pressed, await press(t))).toMatchObject({ deadlines: [2] });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+
+    const fixed = (await weekOf(t, entry, 2))!;
+    expect(fixed.savedFor).toBe(2);
+    expect(allPicks(fixed.squad).filter((pick) => pick.teamId === "BRO")).toHaveLength(2);
+    const scored = (await rowOf())!;
+    // Scored again now the team is fixed, nothing changes; BRO_SQUAD unfixed scores 48.
+    await t.mutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { season, gameweek: 2, cursor: null });
+    expect(scored).toEqual(await rowOf());
+    expect(scored.points).not.toBe(48);
+  });
+
+  test("a price move that fails holds the points back, and its alert says so", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    const { t } = await intoSplit2();
+    // Its run is stored twice, so reading it throws.
+    await t.run(async (ctx) => {
+      const season = (await ctx.db.query("seasons").first())!._id;
+      for (let i = 0; i < 2; i++) await ctx.db.insert("priceMoves", { season, gameweek: 2, at: 0, moved: null });
+    });
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    await asAdmin(t).mutation(sim.playToEnd, await press(t));
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    logged.mockRestore();
+    expect(await t.run((ctx) => ctx.db.query("entryGameweeks").collect())).toEqual([]);
+    expect((await t.run((ctx) => ctx.db.query("alerts").collect())).filter((alert) => alert.kind === "priceMove").map((alert) => alert.message)).toEqual([
+      expect.stringContaining("the sim's later moves, points and test managers wait for it"),
+    ]);
   });
 });
 

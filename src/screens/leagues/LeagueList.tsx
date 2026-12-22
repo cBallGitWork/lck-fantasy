@@ -10,12 +10,14 @@ import { ofSize, privateCountLine, WORDS } from "./words";
  * Every league you're in, in the side column's panel: general (Overall with your tier, your country, your
  * team), then private, each with its mark, your rank and its move; the open one marked. The private
  * leagues scroll in place past eight, Create and Join staying in view below; at the cap both are off,
- * with the count and the reason under them (spec/08; plate.md, Parts).
+ * with the count and the reason under them, and Create is off with no week left to count from
+ * (spec/08; plate.md, Parts).
  */
 export function LeagueList({
   leagues,
   openId,
   privates,
+  weeksLeft = true,
   onCreate,
   onJoin,
 }: {
@@ -23,6 +25,8 @@ export function LeagueList({
   /** The league open beside the list; none on an address naming no league. */
   openId?: string;
   privates: PrivateCount;
+  /** Whether a week is left for a new league to count from. */
+  weeksLeft?: boolean;
   onCreate: () => void;
   onJoin: () => void;
 }) {
@@ -49,7 +53,7 @@ export function LeagueList({
         </div>
       </nav>
       <div className="leagues__list-actions">
-        <MainAction onClick={onCreate} disabledReason={off}>
+        <MainAction onClick={onCreate} disabledReason={off ?? (weeksLeft ? undefined : WORDS.noWeeksLeft)}>
           {WORDS.create}
         </MainAction>
         <OutlinedKey onClick={onJoin} disabledReason={off}>

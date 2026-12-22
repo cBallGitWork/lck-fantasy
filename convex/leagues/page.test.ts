@@ -37,14 +37,13 @@ describe("the Leagues page's list (spec/08, The Leagues page)", () => {
     });
   });
 
-  test("the maker is marked, and a new league counts from this gameweek or a later one", async () => {
+  test("the maker is marked, and a new league counts from the next gameweek open or a later one", async () => {
     const { t, asCraig } = await pub();
     await passDeadlines(t, 3);
     const read = (await asCraig.query(page.myLeagues, LCK))!;
     expect(read.leagues.at(-1)).toMatchObject({ kind: "private", maker: true });
     expect(read.gameweek).toEqual({ number: 3, deadlinePassed: true });
-    expect(read.startChoices[0]?.gameweek).toBe(3);
-    expect(read.startChoices.map((choice) => choice.gameweek)).not.toContain(2);
+    expect(read.startChoices.map((choice) => choice.gameweek)).toEqual([4]);
   });
 
   test("nobody signed in, or signed in with no team in the season: no list", async () => {

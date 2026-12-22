@@ -33,8 +33,19 @@ describe("joinProblems", () => {
 });
 
 describe("startGameweekChoices", () => {
-  test("a league made in gameweek 4 counts from gameweek 4 by default, or a later one", () => {
-    expect(startGameweekChoices(4, 7)).toEqual([4, 5, 6, 7]);
+  const gameweeks = [1, 2, 3, 4, 5, 6].map((number) => ({ number, deadline: number * 100 }));
+  const choices = (now: number) => startGameweekChoices(gameweeks, now).map((gameweek) => gameweek.number);
+
+  test("the first, before its deadline, or a later one", () => {
+    expect(choices(50)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  test("LG-075: made after gameweek 4's deadline, it counts from gameweek 5 by default, or a later one", () => {
+    expect(choices(400)).toEqual([5, 6]);
+  });
+
+  test("none once the season's last deadline has passed", () => {
+    expect(choices(600)).toEqual([]);
   });
 });
 

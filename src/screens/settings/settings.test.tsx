@@ -11,7 +11,7 @@ import { canSave, changedFields, counter, dirtyTabs, keepTheme, keptTheme, THEME
 import { changeLine, hoursBefore } from "./words";
 
 /** What the drawn page hands its Leave sheet and its unsaved-changes guard. */
-const leaving = vi.hoisted(() => ({ onLeave: (): void => {}, letGo: { current: false } }));
+const leaving = vi.hoisted(() => ({ onLeave: (): void => {}, letGo: { current: false }, onSignOut: (): void => {} }));
 vi.mock("../../parts", async (actual) => {
   const parts = await actual<typeof import("../../parts")>();
   return {
@@ -23,6 +23,17 @@ vi.mock("../../parts", async (actual) => {
     LeaveGuard: (props: Parameters<typeof parts.LeaveGuard>[0]) => {
       leaving.letGo = props.letGo ?? leaving.letGo;
       return <parts.LeaveGuard {...props} />;
+    },
+  };
+});
+// The page's own Sign out key, as the page hands it over.
+vi.mock("./SettingsPage", async (actual) => {
+  const page = await actual<typeof import("./SettingsPage")>();
+  return {
+    ...page,
+    SettingsPage: (props: Parameters<typeof page.SettingsPage>[0]) => {
+      leaving.onSignOut = props.onSignOut;
+      return <page.SettingsPage {...props} />;
     },
   };
 });
@@ -168,6 +179,14 @@ describe("Settings, each tab as its picture draws it", () => {
     await vi.waitFor(() => expect(leaving.letGo.current).toBe(false));
     expect(logged).toHaveBeenCalledWith("Sign out failed:", new Error("offline"));
     logged.mockRestore();
+  });
+
+  test("Sign out with nothing unsaved asked nobody, so the guard stays while it runs: an edit made meanwhile still asks (spec/12)", () => {
+    let asked = 0;
+    settingsOn("Account", { draft: SAVED, onSignOut: () => new Promise<void>(() => asked++) });
+    leaving.onSignOut();
+    expect(asked).toBe(1);
+    expect(leaving.letGo.current).toBe(false);
   });
 
   test("Account with nothing unsaved has no save bar", () => {

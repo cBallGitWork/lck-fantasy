@@ -117,10 +117,11 @@ export function Settings({
   const changed = changedFields(saved, draft);
   const unsaved = changed.length > 0;
   const download = () => saveJson({ settings: saved, account });
-  // Leave has asked already, so the guard lets the move Sign out starts go while it runs.
+  // Leave has asked already, so the guard lets the move Sign out starts go while it runs. With nothing
+  // unsaved nobody was asked, so the guard stays: a change made while a slow Sign out runs still asks.
   const letGo = useRef(false);
   const signOut = async () => {
-    letGo.current = true;
+    letGo.current = unsaved;
     setSigningOut(false);
     try {
       await onSignOut();

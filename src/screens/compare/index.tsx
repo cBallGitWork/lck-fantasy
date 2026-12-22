@@ -76,6 +76,8 @@ export function secondFromSearch(left: ComparePlayer, search: Record<string, unk
  * The route `/compare/$playerId`: him v the player the address names (`/compare/faker?with=chovy`), kept there as he is
  * changed so a reload, Back or a pasted link opens the same pair (spec/12, The pages); with none named, the fixture's second
  * player (`/compare/kkoma` is kkOma v Ryu). `?state=pick` opens the search, in dev.
+ * Keyed by the first player alone: only a pick changes the second in the address, and a sheet drawn afresh for that
+ * would move focus to ✕ and drop a key pressed meanwhile.
  */
 export function CompareScreen() {
   const { playerId } = useParams({ strict: false });
@@ -87,7 +89,7 @@ export function CompareScreen() {
   const named = secondFromSearch(left, search);
   return (
     <ComparePage
-      key={`${left.id}:${named?.id ?? ""}`}
+      key={left.id}
       left={left}
       {...(named && { right: named })}
       {...dev}

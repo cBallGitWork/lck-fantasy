@@ -65,8 +65,9 @@ export const claimDueSeasons = internalMutation({
 });
 
 /** Which of the file's games to load: a new one, one stored partial, and one whose rows the file has
- *  corrected while its week is open (spec/11, Final). A complete game the file now marks partial
- *  stays as it is. */
+ *  corrected while its week is open (spec/11, Final). One in a final week whose date the file has moved
+ *  goes to the load too, which keeps it and tells an admin. A complete game the file now marks
+ *  partial stays as it is. */
 export const gamesToLoad = internalQuery({
   args: { league: v.string(), games: v.array(v.object({ gameId: v.string(), rows: v.array(rawRow) })) },
   handler: async (ctx, { league, games }): Promise<string[]> => {
@@ -75,7 +76,7 @@ export const gamesToLoad = internalQuery({
     for (const { gameId, rows } of games) {
       const game = await gameByOeId(ctx, gameId);
       if (game === null || !game.complete) toLoad.push(gameId);
-      else if (markedComplete(rows) && !isKept(game)) {
+      else if (markedComplete(rows) && !(isKept(game) && rows[0]!.date === game.blue.raw.date)) {
         const { oe } = await storedOeGame(ctx, game);
         const storedRows = [...oe.players, ...oe.teams].map((line) => line.raw);
         if (!sameRows(storedRows, rows)) toLoad.push(gameId);

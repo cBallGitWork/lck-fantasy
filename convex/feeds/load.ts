@@ -1,24 +1,27 @@
 // Storing what the feeds send (ARCHITECTURE.md, Data): Oracle's Elixir's rows into teams, players,
 // games, lineups and stats, grouped into series, and Leaguepedia's match data joined to them. Each
 // load can be run again: it replaces what the same game held, so an admin can re-run a day. A game
-// in a final gameweek is kept as it stood: a correction never moves a final week (Craig, 8 Dec 2026).
+// in a final gameweek, or that a corrected date would move into one, is kept as it stood: a correction
+// never moves a final week (Craig, 8 Dec 2026).
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { rawRow } from "../schema";
-import { groupSeries, pairKey } from "../world/series";
+import { raiseAlertOnce } from "../admin/alerts";
+import { gameEnd, groupSeries, pairKey } from "../world/series";
 import { competitionByName, shownName } from "../world/season";
 import { inFinalGameweek } from "../gameweeks/gameweek";
 import { playerGameStats, seriesSettledStats } from "../stats/gameStats";
 import { v5Extras } from "./leaguepedia";
-import { oeGame, oeGames, oeSeriesGame, sides, type OeGame, type OeTeamGame } from "./oraclesElixir";
+import { oeGame, oeGames, oeSeriesGame, rowStart, sides, type OeGame, type OeTeamGame } from "./oraclesElixir";
 
-/** Whether a stored game is kept as it stood: it was played in one of `league`'s final gameweeks. */
-export async function keptGames(ctx: QueryCtx, league: string): Promise<(game: Doc<"games">) => boolean> {
+/** Whether a stored game is kept as it stood: it was played in one of `league`'s final gameweeks, or
+ *  its corrected start, when one is given, is in one. */
+export async function keptGames(ctx: QueryCtx, league: string): Promise<(game: Doc<"games">, corrected?: number) => boolean> {
   const competition = await competitionByName(ctx, league);
   if (competition === null) return () => false;
   const inFinal = await inFinalGameweek(ctx, competition._id);
-  return (game) => inFinal(game.startedAt);
+  return (game, corrected = game.startedAt) => inFinal(game.startedAt) || inFinal(corrected);
 }
 
 /** Oracle's Elixir's rows for one league (the file's `league`, such as "LCK"). Returns the games
@@ -28,13 +31,16 @@ export const loadOracleElixir = internalMutation({
   handler: async (ctx, { rows, league }) => {
     // Each pair to regroup, with its games just loaded.
     const pairs = new Map<string, Set<Id<"games">>>();
-    const games = oeGames(rows, league);
+    // Oldest first, so a name changed between two of them ends as the later one has it.
+    const games = oeGames(rows, league).sort((a, b) => a.startedAt - b.startedAt);
     const isKept = await keptGames(ctx, league);
     const kept: string[] = [];
     for (const game of games) {
       const existing = await gameByOeId(ctx, game.gameId);
-      if (existing !== null && isKept(existing)) kept.push(game.gameId);
-      else {
+      if (existing !== null && isKept(existing, game.startedAt)) {
+        kept.push(game.gameId);
+        if (game.startedAt !== existing.startedAt) await alertKeptDate(ctx, league, existing, game);
+      } else {
         const { pair, gameId } = await storeGame(ctx, game, existing);
         pairs.set(pair, (pairs.get(pair) ?? new Set()).add(gameId));
       }
@@ -44,6 +50,16 @@ export const loadOracleElixir = internalMutation({
     return { games: games.length, unplaced, kept };
   },
 });
+
+/** A corrected date refused for a final gameweek's sake: an admin is told, once ever for the game. */
+async function alertKeptDate(ctx: MutationCtx, league: string, existing: Doc<"games">, game: OeGame) {
+  const home = await competitionByName(ctx, league);
+  if (home === null) throw new Error(`No competition ${league}, so none of its gameweeks is final.`);
+  const message =
+    `${league}: Oracle's Elixir's file moved game ${game.gameId} from ${existing.blue.raw.date} to ${game.teams[0].raw.date} (UTC). ` +
+    `One of those dates is in a final gameweek, so the game is kept as it was.`;
+  await raiseAlertOnce(ctx, { kind: "fetchFailed", message, names: [game.gameId] }, home, "ever");
+}
 
 /** One game's Leaguepedia match data, from the page `key`: solo kills and steals join its stats.
  *  Returns whether the game was kept as it stood instead, in one of `league`'s final gameweeks. */
@@ -63,8 +79,8 @@ export const loadLeaguepedia = internalMutation({
 async function storeGame(ctx: MutationCtx, game: OeGame, existing: Doc<"games"> | null): Promise<{ pair: string; gameId: Id<"games"> }> {
   oeSeriesGame(game); // throws on a game with no single winner
   const [blueSide, redSide] = sides(game);
-  const blue = await teamLine(ctx, blueSide);
-  const red = await teamLine(ctx, redSide);
+  const blue = await teamLine(ctx, blueSide, game, existing);
+  const red = await teamLine(ctx, redSide, game, existing);
   const fields = {
     oeId: game.gameId,
     pair: pairKey([blue.team, red.team]),
@@ -87,7 +103,7 @@ async function storeGame(ctx: MutationCtx, game: OeGame, existing: Doc<"games"> 
   }
   const teams = new Map([[blueSide.teamId, blue.team], [redSide.teamId, red.team]]);
   for (const p of game.players) {
-    const player = await playerRow(ctx, p.playerId, p.playerName);
+    const player = await playerRow(ctx, p.playerId, p.playerName, game.startedAt);
     await ctx.db.insert("gameLineups", { game: gameId, player, team: teams.get(p.teamId)!, role: p.role, champion: p.champion });
     await ctx.db.insert("gameStats", {
       game: gameId,
@@ -106,8 +122,8 @@ async function storeGame(ctx: MutationCtx, game: OeGame, existing: Doc<"games"> 
   return { pair: fields.pair, gameId };
 }
 
-async function teamLine(ctx: MutationCtx, team: OeTeamGame) {
-  const id = await upsertTeam(ctx, team.teamId, team.teamName);
+async function teamLine(ctx: MutationCtx, team: OeTeamGame, game: OeGame, stored: Doc<"games"> | null) {
+  const id = await upsertTeam(ctx, team, game, stored);
   const { won, firstTower, drakes, barons, elders, raw } = team;
   return { team: id, won, firstTower, drakes, barons, elders, raw };
 }
@@ -115,22 +131,43 @@ async function teamLine(ctx: MutationCtx, team: OeTeamGame) {
 const byOeId = <T extends "teams" | "players">(ctx: QueryCtx, table: T, oeId: string) =>
   ctx.db.query(table).withIndex("by_oeId", (q) => q.eq("oeId", oeId as never)).unique();
 
-/** A team by the feed's id, its name kept up to date. */
-async function upsertTeam(ctx: MutationCtx, oeId: string, name: string): Promise<Id<"teams">> {
+/** A team by the feed's id, under the name its latest game gives it: an older game corrected leaves it
+ *  (spec/11, Final). `stored` is the game as it stood before this load. */
+async function upsertTeam(ctx: MutationCtx, { teamId: oeId, teamName: name }: OeTeamGame, game: OeGame, stored: Doc<"games"> | null): Promise<Id<"teams">> {
   const existing = await byOeId(ctx, "teams", oeId);
   if (existing === null) return await ctx.db.insert("teams", { name, oeId });
-  await ctx.db.patch(existing._id, { name });
+  if (existing.name !== name && !(await teamPlayedLater(ctx, existing._id, game, stored))) await ctx.db.patch(existing._id, { name });
   return existing._id;
+}
+
+/** Whether a team has a series, or a game of this one, that ended after `game`. Read from the series,
+ *  which are small, as a game holds its whole match data. A forfeit has no game to take a name from. */
+async function teamPlayedLater(ctx: QueryCtx, team: Id<"teams">, game: OeGame, stored: Doc<"games"> | null): Promise<boolean> {
+  for await (const series of ctx.db.query("series").order("desc")) {
+    if (series.firstGame === undefined || !series.teams.includes(team)) continue;
+    // Its own series' end was worked out from the game as it was stored.
+    const end = gameEnd(stored !== null && series._id === stored.series ? stored : game);
+    if (series.endedAt > end) return true;
+  }
+  return false;
 }
 
 /** A player by the feed's id. He keeps the handle he was first stored under, which his picks and
  *  prices name him by, so a rename in the feed leaves his old games and new his owners' (#577); the
- *  feed's name now is kept beside it, for screens to show (Craig, 8 Dec 2026, #685). */
-async function playerRow(ctx: MutationCtx, oeId: string, name: string): Promise<Id<"players">> {
+ *  feed's name in his latest game is kept beside it, for screens to show (Craig, 8 Dec 2026, #685). */
+async function playerRow(ctx: MutationCtx, oeId: string, name: string, startedAt: number): Promise<Id<"players">> {
   const existing = await byOeId(ctx, "players", oeId);
   if (existing === null) return await ctx.db.insert("players", { handle: name, oeId });
-  if (shownName(existing) !== name) await ctx.db.patch(existing._id, { name });
+  if (shownName(existing) !== name && !(await playedLater(ctx, existing._id, startedAt))) await ctx.db.patch(existing._id, { name });
   return existing._id;
+}
+
+/** Whether a player has a stored game that started after `startedAt`. */
+async function playedLater(ctx: QueryCtx, player: Id<"players">, startedAt: number): Promise<boolean> {
+  for await (const { raw } of ctx.db.query("gameStats").withIndex("by_player", (q) => q.eq("player", player)).order("desc")) {
+    if (rowStart(raw) > startedAt) return true;
+  }
+  return false;
 }
 
 export function gameByOeId(ctx: QueryCtx, oeId: string) {

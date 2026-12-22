@@ -25,6 +25,9 @@ export interface Series<G extends SeriesGame> {
   endedAt: number;
 }
 
+/** When a game ended, in ms since the epoch. */
+export const gameEnd = (game: { startedAt: number; lengthSeconds: number }): number => game.startedAt + game.lengthSeconds * MS_PER_SECOND;
+
 /** The same two teams, either way round: a series is a pair's games. */
 export function pairKey(teamIds: readonly [string, string]): string {
   return [...teamIds].sort().join(" v ");
@@ -61,9 +64,8 @@ export function groupSeries<G extends SeriesGame>(games: readonly G[]): { series
   const series = all.map((seriesGames) => {
     const teamIds: [string, string] = [...seriesGames[0]!.teamIds];
     const wins = (teamId: string) => seriesGames.filter((game) => game.winnerId === teamId).length;
-    const last = seriesGames.at(-1)!;
     const score: [number, number] = [wins(teamIds[0]), wins(teamIds[1])];
-    return { teamIds, games: seriesGames, score, endedAt: last.startedAt + last.lengthSeconds * MS_PER_SECOND };
+    return { teamIds, games: seriesGames, score, endedAt: gameEnd(seriesGames.at(-1)!) };
   });
   return { series, unplaced };
 }

@@ -15,9 +15,9 @@ import { liveRow, startWatching } from "./live";
 import { scheduledGame } from "./liveTables";
 import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 
-/** How many polls ahead a new start must be before a series already started waits for it. A dropped
- *  game's last read is booked up to one poll on; by two it has found no game and ended, so the new
- *  start never leaves a game read twice over. */
+/** How many polls after a series stops its games may be read again. A dropped game's last read is
+ *  booked up to one poll on; by two it has found no game and ended, so a new start never leaves a
+ *  game read twice over. */
 const LAST_READ_POLLS = 2;
 
 /** A league page to read: the competition's latest season and its page's slug. */
@@ -46,7 +46,7 @@ export const schedulesToRead = internalQuery({
 
 /** The league page's series, as schedulePage.ts reads them, stored for the season. A series new to it
  *  is stored only while it is still to be read, and booked to start and to stop; one the page now says
- *  is over stops; one moved is booked again. */
+ *  is over stops; one moved is booked again (`readFrom`), or read on until its new start's hours are up. */
 export const storeSchedule = internalMutation({
   args: {
     ...seasonArgs,
@@ -57,33 +57,46 @@ export const storeSchedule = internalMutation({
     const at = await now(ctx);
     const { stopAfterHours, pollSeconds } = season.settings.live;
     const stopAfterMs = stopAfterHours * MS_PER_HOUR;
-    const lastReadsEndedAt = at + LAST_READ_POLLS * pollSeconds * MS_PER_SECOND;
+    const lastReadsMs = LAST_READ_POLLS * pollSeconds * MS_PER_SECOND;
     for (const { matchId, startsAt, over, games } of args.series) {
       const row = await seriesRow(ctx, matchId);
       if (row === null) {
         if (over || at >= startsAt + stopAfterMs) continue;
         await ctx.db.insert("scheduledSeries", { season: season._id, matchId, startsAt, games, state: "toCome", started: [] });
-        await book(ctx, matchId, startsAt, stopAfterMs);
+        await book(ctx, matchId, startsAt, startsAt + stopAfterMs);
         continue;
       }
-      // A booking left at the old time does nothing.
-      const bookAgain = !over && startsAt !== row.startsAt && (row.state === "toCome" || startsAt > lastReadsEndedAt);
-      if (row.state === "stopped" && !bookAgain) continue;
       if (over) {
-        await stop(ctx, row);
+        if (row.state !== "stopped") await stop(ctx, row);
         continue;
       }
-      if (bookAgain) {
+      const moved = startsAt !== row.startsAt;
+      const from = moved ? readFrom(row, startsAt, at, stopAfterMs, lastReadsMs) : null;
+      // A booking left at the old time does nothing.
+      if (from !== null) {
         if (row.state === "reading") await stop(ctx, row);
         await ctx.db.patch(row._id, { games, startsAt, state: "toCome", started: [] });
-        await book(ctx, matchId, startsAt, stopAfterMs);
+        await book(ctx, matchId, from, startsAt + stopAfterMs);
         continue;
       }
-      await ctx.db.patch(row._id, { games });
+      if (row.state === "stopped") continue;
+      await ctx.db.patch(row._id, { games, startsAt });
+      if (moved) await bookStop(ctx, matchId, startsAt + stopAfterMs);
       if (row.state === "reading") await watchGames(ctx, { ...row, games });
     }
   },
 });
+
+/** When a series moved to `startsAt` is booked to be read from, or null when it isn't booked again: one
+ *  being read, moved to a time gone or nearly here, reads on; one stopped before its hours were up was
+ *  over, so it stays stopped; and one whose new hours are up too has nothing left to read. One stopped
+ *  by its hours is read at once if its new start has gone, after its last booked reads have ended. */
+function readFrom(row: Doc<"scheduledSeries">, startsAt: number, at: number, stopAfterMs: number, lastReadsMs: number): number | null {
+  if (row.state === "toCome" || startsAt > at + lastReadsMs) return startsAt;
+  const hoursUpAt = row.startsAt + stopAfterMs;
+  if (row.state === "reading" || at < hoursUpAt || at >= startsAt + stopAfterMs) return null;
+  return Math.max(at, startsAt, hoursUpAt + lastReadsMs);
+}
 
 /** A series' scheduled start: its games are read from now on. */
 export const startSeries = internalMutation({
@@ -125,10 +138,12 @@ function seriesRow(ctx: MutationCtx, matchId: string) {
   return ctx.db.query("scheduledSeries").withIndex("by_matchId", (q) => q.eq("matchId", matchId)).unique();
 }
 
-async function book(ctx: MutationCtx, matchId: string, startsAt: number, stopAfterMs: number) {
-  await ctx.scheduler.runAt(startsAt, internal.feeds.schedule.startSeries, { matchId });
-  await ctx.scheduler.runAt(startsAt + stopAfterMs, internal.feeds.schedule.stopSeries, { matchId });
+async function book(ctx: MutationCtx, matchId: string, from: number, until: number) {
+  await ctx.scheduler.runAt(from, internal.feeds.schedule.startSeries, { matchId });
+  await bookStop(ctx, matchId, until);
 }
+
+const bookStop = (ctx: MutationCtx, matchId: string, until: number) => ctx.scheduler.runAt(until, internal.feeds.schedule.stopSeries, { matchId });
 
 /** Each of the series' games not yet read starts being read, noted as one the series started. */
 async function watchGames(ctx: MutationCtx, row: Doc<"scheduledSeries">) {

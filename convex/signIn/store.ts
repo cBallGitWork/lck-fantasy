@@ -14,8 +14,8 @@ import { marketAt, requireSeason, seasonArgs } from "../world/season";
 import { joinAutoLeagues } from "../leagues/store";
 import { teamCodesOf } from "../world/teams";
 import { buyPricesAt, requirePrice, type Prices } from "../squads/budget";
-import { allPicks, offRoster, pickKey, squadArg, type Roster, type Squad } from "../squads/squad";
-import { writeWeek } from "../squads/storedWeek";
+import { allPicks, offRoster, pickKey, squadArg, type Roster, type Squad, type SquadSettings } from "../squads/squad";
+import { weekRules, writeWeek } from "../squads/storedWeek";
 import { admit, type InviteRefusal } from "./invites";
 import { firstCaptain, firstScoringGameweek, signUpProblems, type SignUpProblem } from "./signUp";
 import { countWrite } from "./writeLimits";
@@ -51,8 +51,9 @@ export const saveNewTeam = mutation({
   },
   handler: async (ctx, args) => {
     const account = await requireSignedIn(ctx);
-    const { season, open, at } = await openSeason(ctx, account, args);
-    return storeNewTeam(ctx, season, open, at, { ...args, account, favouriteTeam: args.favouriteTeam as Id<"teams"> });
+    const manager = await managerOf(ctx, account);
+    const { season, open, at } = await openSeason(ctx, account, manager, args);
+    return storeNewTeam(ctx, season, open, at, manager, { ...args, account, favouriteTeam: args.favouriteTeam as Id<"teams"> });
   },
 });
 
@@ -67,7 +68,7 @@ export const saveSecondTeam = internalMutation({
     const account = await requireSignedIn(ctx);
     const manager = await managerOf(ctx, account);
     if (manager === null) throw refuseSave({ rule: "noManager" });
-    const { season, open } = await openSeason(ctx, account, args);
+    const { season, open } = await openSeason(ctx, account, manager, args);
     const team = { ...args, favouriteTeam: args.favouriteTeam as Id<"teams">, country: manager.country };
     refuseProblems(season, open, team);
     return storeEntry(ctx, season, open, manager._id, team);
@@ -77,36 +78,38 @@ export const saveSecondTeam = internalMutation({
 /** The season a Save joins, what it buys at and when: refused when the account already has a team
  *  in it, a closed test turns it away, every deadline has passed, or the account's new-team limit is
  *  reached (#617). */
-async function openSeason(ctx: MutationCtx, account: string, args: { competition: string; year: number; invite?: string }) {
+async function openSeason(ctx: MutationCtx, account: string, manager: Doc<"managers"> | null, args: { competition: string; year: number; invite?: string }) {
   const at = await now(ctx);
   const { season } = await requireSeason(ctx, args.competition, args.year);
   await countWrite(ctx, account, "newTeams", season.settings.writeLimits, at);
-  if ((await entryOf(ctx, account, season._id)) !== null) throw refuseSave({ rule: "hasTeam" });
+  if ((await entryIn(ctx, manager, season._id)) !== null) throw refuseSave({ rule: "hasTeam" });
   if (season.settings.signUpOpen === false) {
     const turnedAway = await admit(ctx, account, args.invite, at);
     if (turnedAway !== null) throw refuseSave(turnedAway);
   }
-  const open = await signUpMarket(ctx, args.competition, season._id, at);
+  const open = await signUpMarket(ctx, args.competition, season, at);
   if (open === null) throw refuseSave({ rule: "seasonOver" });
   return { season, open, at };
 }
 
-/** What a sign-up at `at` buys at: its first scoring gameweek, that gameweek's prices and roster, and
- *  the teams a favourite team is one of: its own competition's, so an LCK team never backs an LEC one.
- *  Null when every deadline has passed. */
+/** What a sign-up at `at` buys at: its first scoring gameweek, that gameweek's squad rules (its stage's
+ *  team cap, spec/10), prices and roster, and the teams a favourite team is one of, each code by its
+ *  row: its own competition's, so an LCK team never backs an LEC one. Null when every deadline has passed. */
 export interface SignUpMarket {
-  firstGameweek: number;
+  gameweek: Doc<"gameweeks">;
+  squadSettings: SquadSettings;
   prices: Prices;
   roster: Roster;
-  teamIds: string[];
+  teamCodes: Map<Id<"teams">, string>;
 }
 
-export async function signUpMarket(ctx: QueryCtx, competition: string, season: Id<"seasons">, at: number): Promise<SignUpMarket | null> {
-  const firstGameweek = firstScoringGameweek(at, await gameweeksOf(ctx, season));
-  if (firstGameweek === null) return null;
-  const { prices, roster } = await marketAt(ctx, season, firstGameweek);
-  const teamIds = [...(await teamCodesOf(ctx, competition)).keys()] as string[];
-  return { firstGameweek, prices, roster, teamIds };
+export async function signUpMarket(ctx: QueryCtx, competition: string, season: Doc<"seasons">, at: number): Promise<SignUpMarket | null> {
+  const gameweeks = await gameweeksOf(ctx, season._id);
+  const first = firstScoringGameweek(at, gameweeks);
+  const gameweek = gameweeks.find(({ number }) => number === first);
+  if (gameweek === undefined) return null;
+  const { prices, roster } = await marketAt(ctx, season._id, gameweek.number);
+  return { gameweek, squadSettings: weekRules(season, gameweek).squad, prices, roster, teamCodes: await teamCodesOf(ctx, competition) };
 }
 
 /** A sign-up's answers: the squad, the three questions and the Terms' version. A test manager also
@@ -122,20 +125,21 @@ interface NewTeam {
   testStyle?: TestManagerStyle;
 }
 
-/** Save team's store, for an account with no team in `season` yet: checked by the sign-up rules,
- *  then the manager, the entry, its picks and its three leagues. */
-export async function storeNewTeam(ctx: MutationCtx, season: Doc<"seasons">, market: SignUpMarket, at: number, team: NewTeam) {
+/** Save team's store, for an account with no team in `season` yet and its manager, null for none:
+ *  checked by the sign-up rules, then the manager, the entry, its picks and its three leagues. */
+export async function storeNewTeam(ctx: MutationCtx, season: Doc<"seasons">, market: SignUpMarket, at: number, existing: Doc<"managers"> | null, team: NewTeam) {
   refuseProblems(season, market, team);
 
   // One manager per person (docs/data-model.md): an account back for a later season keeps its
-  // manager, with this sign-up's answers.
+  // manager, with this sign-up's answers. The country is set once for every region (spec/16), so a
+  // second region's sign-up keeps the first's.
+  const keepsCountry = existing !== null && (await playsIn(ctx, existing, season.year));
   const answers = {
-    country: team.country.trim(),
+    country: keepsCountry ? existing.country : team.country.trim(),
     agreed: { at, version: team.agreedVersion },
     ...(team.name === undefined ? {} : { name: team.name }),
     ...(team.testStyle === undefined ? {} : { testStyle: team.testStyle }),
   };
-  const existing = await managerOf(ctx, team.account);
   if (existing !== null) await ctx.db.patch(existing._id, answers);
   const manager = existing?._id ?? (await ctx.db.insert("managers", { account: team.account, ...answers }));
   return storeEntry(ctx, season, market, manager, team);
@@ -145,7 +149,7 @@ export async function storeNewTeam(ctx: MutationCtx, season: Doc<"seasons">, mar
 type TeamAnswers = Pick<NewTeam, "squad" | "teamName" | "favouriteTeam" | "country">;
 
 /** Throws every sign-up rule the team breaks in `season`, at the market's prices; nothing when it breaks none. */
-function refuseProblems({ settings }: Doc<"seasons">, { prices, roster, teamIds }: SignUpMarket, team: TeamAnswers) {
+function refuseProblems({ settings }: Doc<"seasons">, { squadSettings, prices, roster, teamCodes }: SignUpMarket, team: TeamAnswers) {
   // A pick's team and role are his roster's, checked before any rule counts them (spec/01). One off
   // the price list altogether is the rules' to refuse, as unpriced.
   const listed = allPicks(team.squad).filter((pick) => roster.has(pickKey(pick)));
@@ -153,18 +157,19 @@ function refuseProblems({ settings }: Doc<"seasons">, { prices, roster, teamIds 
   if (forged.length > 0) throw refuseSave({ rule: "signUp", problems: forged });
   const fields = { teamName: team.teamName, favouriteTeamId: team.favouriteTeam, country: team.country };
   const problems = signUpProblems(team.squad, prices, fields, {
-    squad: settings.squad,
+    squad: squadSettings,
     budget: settings.budget,
     teamNameMaxLength: settings.teamNameMaxLength,
-    teamIds,
+    teamIds: [...teamCodes.keys()],
   });
   if (problems.length > 0) throw refuseSave({ rule: "signUp", problems });
 }
 
 /** The manager's entry for `season`, already checked: the entry, its picks at the market's prices,
  *  its first Captain and its three leagues. */
-async function storeEntry(ctx: MutationCtx, season: Doc<"seasons">, { firstGameweek, prices }: SignUpMarket, manager: Id<"managers">, team: TeamAnswers) {
+async function storeEntry(ctx: MutationCtx, season: Doc<"seasons">, { gameweek, prices }: SignUpMarket, manager: Id<"managers">, team: TeamAnswers) {
   const { settings } = season;
+  const firstGameweek = gameweek.number;
   const cost = sum(allPicks(team.squad).map((p) => requirePrice(p, prices)));
   const entry = await ctx.db.insert("entries", {
     manager,
@@ -203,12 +208,21 @@ async function requireSignedIn(ctx: QueryCtx): Promise<string> {
 }
 
 /** The account's manager, if it has signed up before. */
-const managerOf = (ctx: QueryCtx, account: string) =>
+export const managerOf = (ctx: QueryCtx, account: string) =>
   ctx.db.query("managers").withIndex("by_account", (q) => q.eq("account", account)).unique();
 
-/** The account's entry for a season, if it has one. */
-export async function entryOf(ctx: QueryCtx, account: string, season: Id<"seasons">) {
-  const manager = await managerOf(ctx, account);
+/** The manager's entry for a season, if there is a manager and they have one. */
+export async function entryIn(ctx: QueryCtx, manager: Doc<"managers"> | null, season: Id<"seasons">) {
   if (manager === null) return null;
   return ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id).eq("season", season)).unique();
 }
+
+/** Whether the manager already has a team in any region's season of `year`. */
+async function playsIn(ctx: QueryCtx, manager: Doc<"managers">, year: number): Promise<boolean> {
+  const entries = await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).collect();
+  const seasons = await Promise.all(entries.map((entry) => ctx.db.get(entry.season)));
+  return seasons.some((season) => season?.year === year);
+}
+
+/** The account's entry for a season, if it has one. */
+export const entryOf = async (ctx: QueryCtx, account: string, season: Id<"seasons">) => entryIn(ctx, await managerOf(ctx, account), season);

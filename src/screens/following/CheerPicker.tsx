@@ -40,7 +40,7 @@ export function CheerPicker({
       <div className="following__kinds">
         <ViewToggle options={KIND_OPTIONS} chosen={kind} onChoose={onKind} label={CHEER_LABEL} />
       </div>
-      <div className="following__lines" role="radiogroup" aria-label={WORDS.line}>
+      <div role="radiogroup" aria-label={WORDS.line}>
         {shown.map((l) => (
           <label key={l.id} className={cx("following__line", l.id === picked && "following__line--on")}>
             <input type="radio" className="following__radio" name="cheer-line" checked={l.id === picked} onChange={() => onPick(l.id)} />

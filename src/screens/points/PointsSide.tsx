@@ -45,7 +45,7 @@ export function Leagues({ leagues, tierGaps }: Pick<PointsData, "leagues" | "tie
   return (
     <Panel title={WORDS.leagues} band className="points__side">
       <Table
-        own="panel__rows points__ranks"
+        own="panel__rows"
         rows={leagues}
         rowKey={(l) => l.name}
         rowBelow={(l) =>

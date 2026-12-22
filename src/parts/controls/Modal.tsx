@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { inertOutside } from "../frame/pageFocus";
 import { cx } from "../util/cx";
+import { firstClick } from "../util/firstClick";
 import { CLOSE } from "../words";
 import "./Modal.css";
 
@@ -14,9 +15,6 @@ export function wrapFocus<T>(inside: readonly T[], active: T | null, back: boole
   if (!back && active === last) return first;
   return undefined;
 }
-
-/** Whether a click on the dim closes: a single one does; the second of a double-click, landing on the dim of a sheet the first just opened, doesn't. */
-export const dimCloses = (clicks: number) => clicks < 2;
 
 /**
  * A card (1056 wide) or a sheet (544) over a dimmed page: ✕ top right, Esc closes, the page behind
@@ -71,7 +69,7 @@ export function Modal({
   }, []);
   return (
     <div ref={shell} className="modal">
-      <div className="modal__dim" onClick={(e) => dimCloses(e.detail) && onClose()} />
+      <div className="modal__dim" onClick={firstClick(onClose)} />
       <div ref={box} className={cx("modal__box", `modal__box--${kind}`, strong && "modal__box--strong")} role="dialog" aria-modal="true" aria-label={title}>
         <button type="button" className="modal__close key-bare" aria-label={CLOSE} onClick={onClose}>
           ✕

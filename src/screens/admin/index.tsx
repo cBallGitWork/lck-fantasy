@@ -8,7 +8,7 @@ import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { SimState } from "../../../convex/admin/sim";
 import { browserZone, Empty, type SignIn, useSignIn } from "../../parts";
 import { REGION } from "../../../shared/region";
-import { AdminFrame, AdminPage, Shut, type Alert, type Press, type Read } from "./AdminPage";
+import { AdminFrame, AdminPage, asError, Shut, type Alert, type Press, type Read } from "./AdminPage";
 import { WORDS } from "./words";
 
 /** Why an admin read was refused, if it was refused for who is signed in. */
@@ -64,7 +64,7 @@ export async function signInError(signIn: SignIn["signIn"], provider: string): P
     return undefined;
   } catch (error) {
     console.error(`Sign-in with ${provider} failed:`, error);
-    return error instanceof Error ? error : new Error(String(error));
+    return asError(error);
   }
 }
 

@@ -39,7 +39,7 @@ export function LeagueMark({ mark }: { mark: Mark }) {
       );
     case "crest":
       return (
-        <span className="leagues__mark leagues__mark--crest">
+        <span className="leagues__mark">
           <Crest team={mark.team} size="mark" />
         </span>
       );

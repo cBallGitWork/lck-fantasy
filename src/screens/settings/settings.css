@@ -1,6 +1,6 @@
 /* Settings (docs/design/approved/settings/): one 960 column of label-and-control rows. */
 .settings__column {
-  width: calc(var(--s-6) * 30);
+  width: var(--m-reading);
   max-width: 100%;
   margin-top: var(--s-5);
 }
@@ -124,7 +124,7 @@
 
 /* The save bar, then the foot. */
 .settings__save-bar {
-  width: calc(var(--s-6) * 30);
+  width: var(--m-reading);
   max-width: 100%;
   margin-top: var(--s-1);
   display: flex;
@@ -139,13 +139,8 @@
 }
 .settings__text-key,
 .settings__inline-key {
-  font: inherit;
-  color: var(--text);
-  background: none;
-  border: 0;
   text-decoration: underline;
   text-underline-offset: var(--s-1);
-  cursor: pointer;
 }
 .settings__text-key {
   min-height: var(--m-target);

@@ -10,8 +10,6 @@ import { addTo } from "../../../shared/addTo";
 import { SEASON_DATA as season } from "../../../shared/region";
 import { SQUAD_SIZE } from "../../rift";
 
-export { SQUAD_SIZE };
-
 const settings = season.settings;
 
 export const BENCH = settings.squad.benchSize;

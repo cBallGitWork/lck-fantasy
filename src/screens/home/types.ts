@@ -107,11 +107,10 @@ export interface HomeWeek {
   starFlop?: { week: number; stars: WeekPick[]; flops: WeekPick[] };
 }
 
-/** One of your leagues: its rank and move. A private league's rank reads as a place (`2nd`). */
+/** One of your leagues: its rank and move. */
 export interface HomeLeague {
   id: string;
   name: string;
-  kind: "country" | "team" | "private";
   rank: number;
   move: number;
 }

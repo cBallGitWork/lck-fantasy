@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { dimCloses } from "../../parts/controls/Modal";
+import { firstClick } from "../../parts";
 import { expectInOrder, html, noop, plain, text } from "../../testing/render";
 import { copy, CopyKeyFace, type CopyResult } from "./CopyKey";
 import { JOINABLE, LEAGUE_NAME_MAX, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_LEAGUE_TABLES, NEW_TABLE, PRIVATE_LEAGUE_CAP, REMOVED_FROM, SCORING_WEEKS } from "./fixtures";
@@ -185,9 +185,14 @@ describe("copying a code or link", () => {
 
 describe("a sheet's dim", () => {
   test("closes on a click, but not on a double-click's second, which lands on the sheet the first opened", () => {
-    expect(dimCloses(1)).toBe(true);
-    expect(dimCloses(0)).toBe(true);
-    expect(dimCloses(2)).toBe(false);
+    const closes = (detail: number) => {
+      const onClose = vi.fn();
+      firstClick(onClose)({ detail });
+      return onClose.mock.calls.length === 1;
+    };
+    expect(closes(1)).toBe(true);
+    expect(closes(0)).toBe(true);
+    expect(closes(2)).toBe(false);
   });
 });
 

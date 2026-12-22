@@ -86,7 +86,7 @@ export const membersOnly = (routeId: string | undefined) => MEMBERS_ONLY.some((k
 export const PRODUCT = "Flol";
 
 /** A path's parts: `/points/2/` gives `["points", "2"]`. */
-const partsOf = (path: string) => path.split("/").filter(Boolean);
+export const partsOf = (path: string) => path.split("/").filter(Boolean);
 
 /** Every screen's path as parts, the fewest `$params` first, so `/leagues/join/x` is never read as a league. */
 const SHAPES = Object.values(PATHS)

@@ -3,7 +3,7 @@
 // the cards' own; Chovy's and Ryu's figures are Stats', their series every page's. Only these four
 // have lines until the backend (#36).
 
-import { rankAmong, roleCount, seriesPlayedBy } from "../../fixtures/players";
+import { last3PlayedBy, rankAmong, roleCount } from "../../fixtures/players";
 import { hangulOf } from "../../fixtures/rosters";
 import { opponent, weekOfSeries } from "../../fixtures/series";
 import { gamesOf } from "../../fixtures/standings";
@@ -83,9 +83,7 @@ function t1Member(season: T1MemberSeason, role: PersonRole): ComparePlayer {
 
 /** His last three series, oldest first, with his points in each, every page's: T1 v DK so far. */
 const last3Of = (name: string, team: TeamCode): PastSeries[] =>
-  seriesPlayedBy(name)
-    .slice(-3)
-    .map(({ series, points }) => ({ week: weekOfSeries(series.id), day: series.day, opponent: opponent(series, team), points }));
+  last3PlayedBy(name).map(({ series, points }) => ({ week: weekOfSeries(series.id), day: series.day, opponent: opponent(series, team), points }));
 
 /** Chovy's or Ryu's side: price, form, owned and season from Stats, games and series from every page's. */
 function fromStats(name: string, next3: NextSeries[], lines: ScoringLine[]): ComparePlayer {

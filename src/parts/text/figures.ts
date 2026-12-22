@@ -1,6 +1,7 @@
 // How every page writes its figures, once each: counts, places, signed points and scores. The minus
 // sign and a count are shared/figures.ts's, which the server shares.
 import { count, MINUS } from "../../../shared/figures";
+import { against, DOT } from "../words";
 
 export { count, MINUS };
 
@@ -69,7 +70,7 @@ export const bestOf = (n: number) => `Bo${n}`;
 export const gameNo = (n: number) => `G${n}`;
 
 /** A series by its day and the other side: `Wed · v HLE`. */
-export const seriesTitle = (day: string, opponent: string) => `${day} · v ${opponent}`;
+export const seriesTitle = (day: string, opponent: string) => day + DOT + against([opponent]);
 
 /** A place, alone or among so many: `2nd`, `2nd of 10 mids`. */
 export const placeOf = (place: number, of?: string) => (of === undefined ? ordinal(place) : `${ordinal(place)} of ${of}`);

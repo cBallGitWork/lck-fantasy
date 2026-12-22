@@ -47,13 +47,13 @@ export function DeleteSheet({
       </ul>
       <p className="settings__warn quiet">
         {WORDS.backups}{" "}
-        <button type="button" className="settings__inline-key" onClick={onDownload}>
+        <button type="button" className="settings__inline-key key-bare" onClick={onDownload}>
           {WORDS.download}
         </button>{" "}
         {WORDS.keepCopy}
       </p>
       <div className="settings__sheet-keys">
-        <button type="button" className="settings__text-key" onClick={onBack}>
+        <button type="button" className="settings__text-key key-bare" onClick={onBack}>
           {WORDS.back}
         </button>
         <MainAction onClick={onDelete}>{teamOnly ? deleteTeam(region) : WORDS.deleteAccount}</MainAction>

@@ -44,7 +44,7 @@ export function Following({ following, ...cheering }: { following: HomeFollowing
   const { received } = following;
   return (
     <Panel title={WORDS.following} band className="home__panel">
-      <table className="panel__rows home__rows home__feed">
+      <table className="panel__rows home__rows">
         <thead>
           <tr className="home__sub">
             <th>
@@ -88,7 +88,7 @@ export function Following({ following, ...cheering }: { following: HomeFollowing
 export function AllManagers({ weeks }: { weeks: ManagersWeek[] }) {
   return (
     <Panel title={WORDS.allManagers} band className="home__panel">
-      <table className="panel__rows home__rows home__managers">
+      <table className="panel__rows home__rows">
         {weeks.map((w) => (
           <tbody key={w.week}>
             <tr className="home__sub">

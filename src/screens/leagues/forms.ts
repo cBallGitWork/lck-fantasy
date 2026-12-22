@@ -3,6 +3,7 @@ import type { LeagueSummary, LeagueView, NewTable, PrivateEntry, PrivateLeague, 
 import type { LeagueRefusal } from "../../../convex/leagues/store";
 import type { WrongCode } from "../../../convex/leagues/wrongCodes";
 import { momentIn, ownOf } from "../../parts";
+import { partsOf } from "../../paths";
 import { atCap, joinPausedTill, otherRegionCode, WORDS } from "./words";
 
 /** Which sheet is open over the page, and the league it is about. */
@@ -100,14 +101,7 @@ export function openedAt(mine: MyLeagues, others: Readonly<Record<string, League
 
 /** The code a typed code or link names: a link's last part, any case, past any `?query`, `#part` or trailing `/` a paste brings. */
 export const codeOf = (codeOrLink: string) =>
-  (
-    codeOrLink
-      .trim()
-      .replace(/[?#].*$/, "")
-      .split("/")
-      .filter(Boolean)
-      .pop() ?? ""
-  ).toUpperCase();
+  (partsOf(codeOrLink.trim().replace(/[?#].*$/, "")).pop() ?? "").toUpperCase();
 
 /** The code the Join box opens with: a league link's, a picture's, else none, so Join joins nothing the manager didn't type (spec/08). */
 export const joinBoxCode = (linkedCode?: string, pictureCode?: string) => pictureCode ?? (linkedCode ? codeOf(linkedCode) : "");

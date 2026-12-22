@@ -97,7 +97,7 @@ export function SettingsPage(props: SettingsProps) {
       {changed.length > 0 && (
         <div className="settings__save-bar">
           <span className="settings__save-line">{changeLine(changed)}</span>
-          <button type="button" className="settings__text-key" onClick={onReset}>
+          <button type="button" className="settings__text-key key-bare" onClick={onReset}>
             {WORDS.reset}
           </button>
           {/* A blank team name keeps Save grey, as sign-up's Save team. */}

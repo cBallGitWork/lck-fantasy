@@ -53,7 +53,7 @@ export interface WeekScore {
 }
 
 /** A week's score with what its Captains brought in, the multiplier included: the tie chain's second
- *  step (spec/08, Tables). Faker's 10 as Captain counts 20; under Double Captain both count, Chovy's 8
+ *  step (spec/08, Tables). Faker's 10 as Captain counts 15; under Double Captain both count, Chovy's 8
  *  and Faker's 10 making 36. A Captain who played no game brings 0. */
 interface CaptainedWeekScore extends WeekScore {
   captainPoints: number;

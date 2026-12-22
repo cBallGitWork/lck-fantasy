@@ -2,13 +2,12 @@ import { describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import { refusal } from "../refusal.setup";
 import { LCK_2027 } from "../world/season";
-import { MADE_UP_2027 } from "../world/season.fixture";
 import { MS_PER_MINUTE } from "../../shared/time";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import type { Squad } from "./squad";
 import {
-  ACCOUNT, LCK, SQUAD, clear, clozer, delight, diable, faker, hype, kellin, kingen, kt, m, oner, player, ruler, scout, season, week, weekOf, weekTransfers, world, zeus,
+  ACCOUNT, LCK, SQUAD, clear, clozer, delight, diable, faker, hype, kellin, kingen, kt, m, oner, player, ruler, scout, season, week, weekOf, weekTransfers, won, world, zeus,
 } from "./weekStore.setup";
 
 describe("transfers (spec/03)", () => {
@@ -155,6 +154,31 @@ describe("transfers (spec/03)", () => {
     expect(stored).toEqual({ free: 3, hits: 0, hit: 0 });
   });
 
+  test("a late joiner's first week is unlimited, and he has 1 free transfer the week after (spec/09, Craig, 8 Dec 2026)", async () => {
+    const { t, entry, confirm, pass } = await world();
+    await t.run((ctx) => ctx.db.patch(entry, { firstGameweek: 2 }));
+    await pass(1);
+    expect(await confirm(2, [clear, kingen], [hype, diable], [delight, kellin])).toMatchObject({ hit: 0 });
+    await pass(2);
+    expect(await t.run(async (ctx) => weekTransfers(ctx, (await ctx.db.get(entry))!, 3))).toMatchObject({ free: 1 });
+  });
+
+  test("a knockout stage's own team cap and raised budget rule its gameweeks alone (spec/03, spec/10)", async () => {
+    const data = season();
+    const playoffs = { name: "Playoffs", split: 1, teamCap: 3, budget: m(110), unlimitedTransfers: false };
+    const { confirm, pass } = await world({
+      ...data,
+      stages: [playoffs],
+      gameweeks: data.gameweeks.map((gameweek) => (gameweek.number === 2 ? { ...gameweek, stage: playoffs.name } : gameweek)),
+    });
+    const chovy = player("Chovy", "GEN", "mid");
+    expect(await refusal(confirm(1, [clozer, chovy]))).toEqual({ rule: "overBudget", bank: m(-6.5) });
+    await pass(1);
+    expect(await confirm(2, [clozer, chovy])).toMatchObject({ bank: m(-6.5) });
+    // Gen.G's coach beside Ruler and Chovy: a third from one team.
+    expect(await confirm(2, [kt, player("GEN", "GEN", "coach")])).toMatchObject({ confirm: 2 });
+  });
+
   test("each refusal says why, and nothing is saved", async () => {
     const { confirm, read, bank, pass } = await world();
     const before = await read(1);
@@ -193,24 +217,26 @@ describe("transfers (spec/03)", () => {
   });
 
   describe("selling (spec/02, Selling)", () => {
-    const won = (handle: string) => MADE_UP_2027.prices[0]!.picks.find((p) => p.handle === handle)!.won;
-    /** Zeus's price from a gameweek, as a move or a split's fresh prices store it. */
-    const zeusFrom = (t: Awaited<ReturnType<typeof world>>["t"], fromGameweek: number, price: number) =>
-      t.run(async (ctx) => {
-        const { _id } = (await ctx.db.query("seasons").first())!;
-        await ctx.db.insert("prices", { season: _id, fromGameweek, team: "HLE", role: "top", handle: "Zeus", won: price });
-      });
-
     test("a sale pays the buying price plus half the rise; a fall is taken in full", async () => {
-      const { t, confirm, undo, pass } = await world();
+      const { price, confirm, undo, pass } = await world();
       await pass(1);
-      await zeusFrom(t, 2, won("Zeus") + m(0.4));
+      await price(zeus, 2, won("Zeus") + m(0.4));
       // Up ₩0.4m since he was bought: he sells for ₩0.2m more.
       expect(await confirm(2, [zeus, kingen])).toMatchObject({ bank: m(6) + won("Zeus") + m(0.2) - won("Kingen") });
       await undo(2, 1);
-      await zeusFrom(t, 3, won("Zeus") - m(0.4));
+      await price(zeus, 3, won("Zeus") - m(0.4));
       await pass(2);
       expect(await confirm(3, [zeus, kingen])).toMatchObject({ bank: m(6) + won("Zeus") - m(0.4) - won("Kingen") });
+    });
+
+    test("undo gives back what he was bought at, not what he sold for, so selling him again pays the same (spec/03)", async () => {
+      const { price, confirm, undo, read, pass } = await world();
+      await pass(1);
+      await price(zeus, 2, won("Zeus") + m(0.4));
+      const { bank } = await confirm(2, [zeus, kingen]);
+      await undo(2, 1);
+      expect((await read(2))!.buyPrices["player:Zeus"]).toBe(won("Zeus"));
+      expect(await confirm(2, [zeus, kingen])).toMatchObject({ bank });
     });
   });
 
@@ -270,6 +296,29 @@ describe("buffs (spec/06)", () => {
     await buff(1, null);
     expect((await read(1))!.armband).toEqual({ captain: "Faker" });
     expect(await refusal(lineup(1, SQUAD, "Faker", "Zeus"))).toEqual({ rule: "secondCaptain", doubleCaptain: false });
+  });
+
+  test("the second C never lands on the coach, however dear (spec/04)", async () => {
+    const { buff, pass, price } = await world();
+    await pass(1);
+    await price(kt, 2, m(20));
+    expect(await buff(2, "Double Captain")).toEqual({ secondCaptain: "Ruler" });
+  });
+
+  test("two starters level on price: the second C lands on the first in slot order", async () => {
+    const { buff, pass, price } = await world();
+    await pass(1);
+    await price(zeus, 2, won("Ruler"));
+    expect(await buff(2, "Double Captain")).toEqual({ secondCaptain: "Zeus" });
+  });
+
+  test("a sold Captain's C landing on the second Captain passes the second C on, so there are still two (spec/04)", async () => {
+    const { buff, lineup, confirm, read } = await world();
+    await buff(1, "Double Captain");
+    await lineup(1, SQUAD, "Faker", "Clozer");
+    // Clozer moves from flex to mid and takes the C; Pyosik fills the flex and takes his second C.
+    await confirm(1, [faker, player("Pyosik", "DNS", "jungle")]);
+    expect((await read(1))!.armband).toEqual({ captain: "Clozer", secondCaptain: "Pyosik" });
   });
 
   test("a squad carried over from a Double Captain week has one Captain, and each save after it keeps one (spec/04)", async () => {

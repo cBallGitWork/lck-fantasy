@@ -130,6 +130,17 @@ describe("each deadline's price move stored (spec/02, Price moves)", () => {
     expect(rows.find((row) => row.handle === "Rookie")).toMatchObject({ won: m(5) });
   });
 
+  test("an academy player falls to the academy price, below the first-team floor (spec/02, Price moves)", async () => {
+    const { t, lck, entries } = await season(20, ["Ruler"]);
+    for (const entry of entries) await save(t, entry, 2, ["Chovy"]);
+    await t.run(async (ctx) => {
+      const ruler = (await ctx.db.query("prices").collect()).find((row) => row.handle === "Ruler")!;
+      await ctx.db.patch(ruler._id, { academy: true, won: m(5.2) });
+    });
+    await move(t, lck, 2);
+    expect((await storedFrom(t, lck, 3)).get("Ruler")).toBe(m(5));
+  });
+
   test("form from stored games, on the split's line, moves a pick who played last week; a coach on its own", async () => {
     const { t, lck } = await seasonWithGames();
     await move(t, lck, 2);

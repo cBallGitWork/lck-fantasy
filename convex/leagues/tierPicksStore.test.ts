@@ -60,6 +60,19 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     expect(row("challenger")).toEqual({ tier: "challenger", managers: 0, captain: null, buff: null });
   });
 
+  test("tiers are cut from ranked managers alone: two Unranked beside them leave 1st of two in Gold", async () => {
+    const { t, t1, lck } = await world();
+    await setDeadline(t, lck, 2, Date.now() - MS_PER_HOUR);
+    const ranks: { entry: Id<"entries">; rank: number | null }[] = [];
+    for (const rank of [1, 2, null, null]) {
+      const entry = await newEntry(t, `Manager ${ranks.length}`, "GB", t1, lck);
+      await pick(t, entry, 2, "Faker");
+      ranks.push({ entry, rank });
+    }
+    await t.mutation(store.countTierPicks, { season: lck, gameweek: 2, ranks });
+    expect((await t.query(store.tierPicksOf, { season: lck, gameweek: 2, entry: ranks[0]!.entry }))?.mine).toBe("gold");
+  });
+
   test("nothing before the deadline, and none for gameweek 1 (Craig, 28 Nov 2026)", async () => {
     const { t, lck, ace, bea, count } = await twoManagers();
     await pick(t, ace, 2, "Chovy");

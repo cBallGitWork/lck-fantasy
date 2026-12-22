@@ -1,9 +1,9 @@
 import { playerId } from "../../fixtures/week3";
 import { cx, Empty, formatWon, GoLink, Menu, NONE, pct, pointsOrNone, RowPlayer, SideSection } from "../../parts";
 import { cardGo } from "../../paths";
-import { ROLE_KEYS, ROLE_NAME, RoleIcon, type RoleKey } from "../../rift";
+import { keyFor, ROLE_KEYS, ROLE_NAME, RoleIcon, SORT_WORDS, sortLabel, teamLabel, type RoleKey, type SortKey } from "../../rift";
 import type { GuestPlayer } from "./pick";
-import { keyFor, nextAgainst, SORT_WORDS, sortLabel, teamLabel, WORDS, type SortKey } from "./words";
+import { nextAgainst, WORDS } from "./words";
 
 /** The list's filters: a role (null for all; an empty Coach slot sets coach), a search, a team (null for all), a sort. */
 export interface ListFilters {

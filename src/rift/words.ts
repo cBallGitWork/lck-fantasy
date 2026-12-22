@@ -44,6 +44,29 @@ export const SQUAD_WORDS = {
   next3: "Next 3",
 } as const;
 
+/** The words both player lists show, Transfers' and the front door's, with each page's third view. */
+export const LIST_WORDS = {
+  listView: "List view",
+  players: "Players",
+  allRoles: "All roles",
+  search: "Find a player",
+  all: "All",
+  noPlayers: "No players found",
+} as const;
+
+/** What a player list sorts by, each as its menu names it. */
+export const SORT_WORDS = { points: "Points", price: "Price", owned: "Owned" } as const;
+export type SortKey = keyof typeof SORT_WORDS;
+
+/** `Sort: Points ▾`. */
+export const sortLabel = (sort: string) => `Sort: ${sort} ▾`;
+
+/** `Team: All ▾`. */
+export const teamLabel = (team: string) => `Team: ${team} ▾`;
+
+/** `Buy Chovy`, `Pick Chovy`, `Remove Zeus`: a key's name for a reader. */
+export const keyFor = (key: string, name: string) => `${key} ${name}`;
+
 /** The two ways a squad is drawn: the Rift view first. */
 export const VIEWS = ["Rift view", "Card view"] as const;
 

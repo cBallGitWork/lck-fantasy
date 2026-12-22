@@ -14,7 +14,7 @@ import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/
 import { playedBuff, storedWeek, transfersAt } from "../squads/storedWeek";
 import { pricedPickOf, requireSeasonById, settingsOf } from "../world/season";
 import { teamCodesOf } from "../world/teams";
-import { gameweekOf, gameweeksOf, nextGameweek } from "./gameweek";
+import { gameweekIn, gameweekOf, gameweeksOf, nextGameweek } from "./gameweek";
 import { seriesLine, seriesYou, type SeriesLine, type SeriesPoints } from "./seriesLine";
 import { weekAverages, type AveragedWeek } from "./weekAverage";
 import { pickSeriesPoints, pickWeekPoints, scoreWeek, scoringRulesOf, type ManagerWeek, type PickSeries, type ScoringRules, type WeekGames } from "./weekPoints";
@@ -36,11 +36,10 @@ async function gameweekOfSeries(ctx: QueryCtx, season: Id<"seasons">, series: Do
   return Math.max(...before.map((gameweek) => gameweek.number));
 }
 
-/** The competition's series in a gameweek: each whose game 1 started from its deadline to the next,
- *  and each forfeit due to start then (#661). */
-async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">, codes: ReadonlyMap<Id<"teams">, string>): Promise<Doc<"series">[]> {
-  const { deadline } = gameweek;
-  const end = (await nextGameweek(ctx, gameweek))?.deadline ?? Number.POSITIVE_INFINITY;
+/** Each pick's games in the competition's series of a gameweek: each series whose game 1 started from
+ *  its deadline to `next`'s, and each forfeit due to start then (#661). The week's games are read once. */
+async function seriesInGameweek(ctx: QueryCtx, { deadline }: Doc<"gameweeks">, next: Doc<"gameweeks"> | null, codes: ReadonlyMap<Id<"teams">, string>): Promise<{ id: Id<"series">; picks: Map<string, PickSeries> }[]> {
+  const end = next?.deadline ?? Number.POSITIVE_INFINITY;
   const games = await ctx.db
     .query("games")
     .withIndex("by_startedAt", (q) => q.gte("startedAt", deadline).lt("startedAt", end))
@@ -55,7 +54,8 @@ async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">, codes
     .query("series")
     .withIndex("by_forfeitAt", (q) => q.gte("forfeitAt", deadline).lt("forfeitAt", end))
     .collect();
-  return [...found, ...forfeits.filter((series) => codes.has(series.teams[0]!))];
+  const all = [...found, ...forfeits.filter((series) => codes.has(series.teams[0]!))];
+  return Promise.all(all.map(async (series) => ({ id: series._id, picks: await storedSeriesGames(ctx, series, codes, games.filter((game) => game.series === series._id)) })));
 }
 
 /** An entry's week as it stood at the deadline: its squad and Captains (convex/squads/storedWeek.ts),
@@ -88,16 +88,14 @@ export const ENTRIES_PER_PAGE = 100;
 export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number, page: PaginationOptions) {
   const { season, competition } = await requireSeasonById(ctx, seasonId, `Gameweek ${gameweek}`);
   const codes = await teamCodesOf(ctx, competition.name);
-  const row = await gameweekOf(ctx, seasonId, gameweek);
+  const gameweeks = await gameweeksOf(ctx, seasonId);
+  const row = gameweekIn(gameweeks, seasonId, gameweek);
   const { settings } = settingsOf(season, row);
   const rules = scoringRulesOf(settings);
-  const series = await Promise.all(
-    (await seriesInGameweek(ctx, row, codes)).map(async (one) => ({ id: one._id, picks: await storedSeriesGames(ctx, one, codes) })),
-  );
+  const series = await seriesInGameweek(ctx, row, gameweeks.find((one) => one.number === gameweek + 1) ?? null, codes);
   const games = new Map<string, PickSeries[]>();
   for (const one of series) for (const [key, played] of one.picks) games.set(key, [...(games.get(key) ?? []), played]);
   const entries = await ctx.db.query("entries").withIndex("by_season", (q) => q.eq("season", seasonId)).paginate(page);
-  const gameweeks = await gameweeksOf(ctx, seasonId);
   const weeks = new Map<Id<"entries">, { entry: Doc<"entries">; week: ManagerWeek }>();
   for (const entry of entries.page) {
     if (entry.firstGameweek > gameweek) continue;
@@ -107,8 +105,8 @@ export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gam
   return { season, gameweeks, gameweek: row, zone: competition.timeZone, rules, series, games, weeks, entries: entries.page, state: row.state, continueCursor: entries.continueCursor, isDone: entries.isDone };
 }
 
-/** Every page of a paged read, from the first, `ENTRIES_PER_PAGE` a page; `read` is one query each. */
-async function everyPage<R extends Pick<PaginationResult<unknown>, "continueCursor" | "isDone">>(read: (paginationOpts: PaginationOptions) => Promise<R>): Promise<R[]> {
+/** Every page of a paged read, from the first, `ENTRIES_PER_PAGE` a page; `read` is one function run each. */
+export async function everyPage<R extends Pick<PaginationResult<unknown>, "continueCursor" | "isDone">>(read: (paginationOpts: PaginationOptions) => Promise<R>): Promise<R[]> {
   const pages: R[] = [];
   let cursor: string | null = null;
   for (;;) {
@@ -125,8 +123,8 @@ export async function gameweekSeriesPoints(ctx: QueryCtx, season: Doc<"seasons">
   const row = await gameweekOf(ctx, season._id, gameweek);
   const rules = scoringRulesOf(settingsOf(season, row).settings);
   const points = new Map<string, number[]>();
-  for (const one of await seriesInGameweek(ctx, row, codes)) {
-    for (const [key, played] of await storedSeriesGames(ctx, one, codes)) points.set(key, [...(points.get(key) ?? []), pickSeriesPoints(played, rules).points]);
+  for (const { picks } of await seriesInGameweek(ctx, row, await nextGameweek(ctx, row), codes)) {
+    for (const [key, played] of picks) points.set(key, [...(points.get(key) ?? []), pickSeriesPoints(played, rules).points]);
   }
   return points;
 }

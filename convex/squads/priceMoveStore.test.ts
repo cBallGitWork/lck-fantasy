@@ -5,10 +5,24 @@ import type { Id } from "../_generated/dataModel";
 import { SIM_SETTING } from "../admin/clock";
 import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { newEntry, world, type T } from "../leagues/store.setup";
+import { ENTRIES_PER_PAGE, gameweekSeriesPoints } from "../gameweeks/pointsStore";
+import type * as PointsStore from "../gameweeks/pointsStore";
 import { MADE_UP_2027 } from "../world/season.fixture";
 import { fullStrengthLine } from "./squads.fixture";
+import { latestPicks } from "./storedWeek";
+import type * as StoredWeek from "./storedWeek";
 import { lckOeId } from "../world/teams.fixture";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
+
+// Each read counted by the function run it is in, its `ctx`: convex-test enforces none of Convex's limits.
+vi.mock("../gameweeks/pointsStore", async (real) => {
+  const store = await real<typeof PointsStore>();
+  return { ...store, gameweekSeriesPoints: vi.fn(store.gameweekSeriesPoints) };
+});
+vi.mock("./storedWeek", async (real) => {
+  const store = await real<typeof StoredWeek>();
+  return { ...store, latestPicks: vi.fn(store.latestPicks) };
+});
 
 const movePrices = internal.squads.priceMoveStore.movePrices;
 const m = (x: number) => Math.round(x * WON_PER_M);
@@ -61,10 +75,18 @@ async function storedFrom(t: T, lck: Id<"seasons">, gameweek: number) {
   return new Map(rows.map((row) => [row.handle ?? row.team, row.won]));
 }
 
-const move = (t: T, lck: Id<"seasons">, gameweek: number) => t.mutation(movePrices, { season: lck, gameweeks: [gameweek] });
+const move = (t: T, lck: Id<"seasons">, gameweek: number) => t.action(movePrices, { season: lck, gameweeks: [gameweek] });
+
+/** How many of `reads` the function run that made the most made. */
+const mostInOneRun = (reads: { mock: { calls: unknown[][] } }) => {
+  const runs = new Map<unknown, number>();
+  for (const [ctx] of reads.mock.calls) runs.set(ctx, (runs.get(ctx) ?? 0) + 1);
+  return Math.max(...runs.values());
+};
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.clearAllMocks();
 });
 
 describe("each deadline's price move stored (spec/02, Price moves)", () => {
@@ -128,13 +150,25 @@ describe("each deadline's price move stored (spec/02, Price moves)", () => {
     expect(await move(t, lck, 3)).toEqual({ moved: 0 });
   });
 
+  test("a later split's price row, already stored with a player's next team, leaves his team as it is", async () => {
+    const { t, lck, entries } = await season(20, ["Chovy"]);
+    for (const entry of entries) await save(t, entry, 2, ["Faker"]);
+    const { won, ...faker } = pick("Faker");
+    await t.run((ctx) => ctx.db.insert("prices", { season: lck, fromGameweek: 5, ...faker, team: "GEN", won, academy: true }));
+    await move(t, lck, 2);
+    const rows = await t.run((ctx) => ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", lck).eq("fromGameweek", 3)).collect());
+    const moved = rows.find((row) => row.handle === "Faker")!;
+    expect(moved).toMatchObject({ team: "T1", won: won + m(0.2) });
+    expect(moved.academy).toBeUndefined();
+  });
+
   test("one run moves each deadline in turn, the next once the one before is stored", async () => {
     vi.useFakeTimers();
     const { t, lck, entries } = await season(20, ["Chovy"]);
     for (const entry of entries.slice(0, 2)) await save(t, entry, 2, ["Faker"]);
     for (const entry of entries.slice(2)) await save(t, entry, 2, ["Chovy"]);
     for (const entry of entries.slice(2, 4)) await save(t, entry, 3, ["Faker"]);
-    await t.mutation(movePrices, { season: lck, gameweeks: [2, 3] });
+    await t.action(movePrices, { season: lck, gameweeks: [2, 3] });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     expect((await storedFrom(t, lck, 3)).get("Faker")).toBe(pick("Faker").won + m(0.2));
     // Faker, bought by 10% of managers at both deadlines, rises at both: gameweek 3's move started from gameweek 2's.
@@ -213,5 +247,33 @@ describe("the real site's deadline job (spec/02, Price moves; spec/03, After a d
     const { t } = await season(1, ["Chovy"]);
     await job(t);
     expect(await moves(t)).toEqual([]);
+  });
+});
+
+describe("the move inside Convex's per-function read limits", () => {
+  const moveAtDeadline = internal.squads.priceMoveStore.moveAtDeadline;
+  const runs = (t: T) => t.run((ctx) => ctx.db.query("priceMoves").collect());
+
+  test("form reaches back week by week for a pick who has never played, no function reading two weeks", async () => {
+    const { t, lck } = await seasonWithGames();
+    await t.action(moveAtDeadline, { season: lck, gameweek: 3 });
+    expect(await runs(t)).toMatchObject([{ gameweek: 3 }]);
+    expect(vi.mocked(gameweekSeriesPoints).mock.calls.map((call) => call[3])).toEqual([2, 1]);
+    expect(mostInOneRun(vi.mocked(gameweekSeriesPoints))).toBe(1);
+  });
+
+  test("past one page of managers, each page is a function of its own, and every manager is counted", async () => {
+    const managers = ENTRIES_PER_PAGE + 1;
+    const { t, lck, entries } = await season(managers, ["Chovy"]);
+    // 5% of 101 managers is 5.05: five buyers on the first page aren't enough without the one on the last.
+    for (const entry of [...entries.slice(0, 5), entries.at(-1)!]) await save(t, entry, 2, ["Chovy", "Faker"]);
+    for (const entry of entries.slice(0, 5)) await save(t, entry, 2, ["Ruler"]);
+    await t.action(moveAtDeadline, { season: lck, gameweek: 2 });
+    const next = await storedFrom(t, lck, 3);
+    expect(next.get("Faker")).toBe(pick("Faker").won + m(0.2));
+    expect(next.has("Ruler")).toBe(false);
+    // Each manager's squad at the deadline and at the one before.
+    expect(vi.mocked(latestPicks)).toHaveBeenCalledTimes(2 * managers);
+    expect(mostInOneRun(vi.mocked(latestPicks))).toBe(2 * ENTRIES_PER_PAGE);
   });
 });

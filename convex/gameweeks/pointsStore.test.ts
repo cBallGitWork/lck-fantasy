@@ -193,9 +193,9 @@ describe("Points' week Average and average Captain (spec/12, Points; Craig, 30 N
 });
 
 describe("one read for every manager (Convex's per-function read limit)", () => {
-  /** `ctx` with its reads of the season row and of its gameweeks counted. */
+  /** `ctx` with its reads of the season row, of its gameweeks and of games counted. */
   function counted(ctx: QueryCtx, season: Id<"seasons">) {
-    const reads = { season: 0, gameweeks: 0 };
+    const reads = { season: 0, gameweeks: 0, games: 0 };
     const db = new Proxy(ctx.db, {
       get(target, prop) {
         if (prop === "get") {
@@ -205,8 +205,8 @@ describe("one read for every manager (Convex's per-function read limit)", () => 
           };
         }
         if (prop === "query") {
-          return (table: "gameweeks") => {
-            if (table === "gameweeks") reads.gameweeks++;
+          return (table: "gameweeks" | "games") => {
+            if (table === "gameweeks" || table === "games") reads[table]++;
             return target.query(table);
           };
         }
@@ -229,6 +229,26 @@ describe("one read for every manager (Convex's per-function read limit)", () => 
     const one = await reads();
     for (let i = 0; i < 9; i++) await entry(`Manager ${i}`, T1_SQUAD);
     expect(await reads()).toEqual(one);
+  });
+
+  test("a week's games are read once; a series run past the next deadline is read again, whole", async () => {
+    const { t, season } = await world();
+    const read = () =>
+      t.run(async (ctx) => {
+        const watched = counted(ctx, season);
+        const { series } = await storedGameweek(watched.ctx, season, 1, { cursor: null, numItems: ENTRIES_PER_PAGE });
+        return { reads: watched.reads, series: series.map(({ id, picks }) => ({ id, picks: [...picks] })) };
+      });
+    const inWeek = await read();
+    expect(inWeek.reads).toEqual({ season: 1, gameweeks: 1, games: 1 });
+    // Gameweek 2's deadline moved to between game 1 and game 2.
+    await t.run(async (ctx) => {
+      const row = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", 2)).unique())!;
+      await ctx.db.patch(row._id, { deadline: OE_GAME_1.startedAt + 1 });
+    });
+    const past = await read();
+    expect(past.reads.games).toBe(2);
+    expect(past.series).toEqual(inWeek.series);
   });
 
   test("past one page of managers, the averages count every page and yours is found on the last", async () => {

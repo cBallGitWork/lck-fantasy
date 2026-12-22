@@ -259,7 +259,7 @@ export const pricedPickOf = (pick: Pick): PricedPick =>
 type PriceRow = PricedPick & { fromGameweek: number; won: number };
 
 /** Each pick's row for `gameweek`, keyed by `pickKey`: its row from the latest gameweek up to it. */
-function latestRows<Row extends PriceRow>(rows: readonly Row[], gameweek: number): Map<string, Row> {
+export function latestRows<Row extends PriceRow>(rows: readonly Row[], gameweek: number): Map<string, Row> {
   const latest = new Map<string, Row>();
   for (const row of rows) {
     if (row.fromGameweek > gameweek) continue;

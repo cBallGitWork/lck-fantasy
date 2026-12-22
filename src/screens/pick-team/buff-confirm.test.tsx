@@ -5,17 +5,10 @@ import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { expect, test } from "vitest";
 import { expectInOrder, html, text } from "../../testing/render";
 import { Buffs } from "./Buffs";
-import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM, type PickPlayer } from "./fixtures";
-import { changeCount, pickReducer, type PickAction, type PickState } from "./model";
-import { PickTeamView } from "./PickTeam";
+import { PICK_TEAM_DATA, SAVED_TEAM } from "./fixtures";
+import { changeCount, type PickAction, type PickState } from "./model";
+import { NONE_TAPPED, reduce, view } from "./pick-team.setup";
 
-const playerOf = (id: string) => PICK_TEAM_DATA.players[id] as PickPlayer;
-const reduce = pickReducer(
-  (id) => playerOf(id).role,
-  (id) => playerOf(id).priceM,
-);
-const view = (state: PickState) => <PickTeamView data={PICK_TEAM_DATA} state={state} dispatch={() => {}} />;
-const START: PickState = { ...PICK_TEAM_STATES.rift, selected: undefined };
 const SHEET = 'role="dialog"';
 
 type Keyed = ReactElement<Record<string, unknown> & { children?: ReactNode }>;
@@ -40,12 +33,12 @@ function press(state: PickState, match: (props: Record<string, unknown>) => bool
 
 const card = (name: string) => (props: Record<string, unknown>) => props.name === name;
 const sheet = (props: Record<string, unknown>) => props.buff !== undefined;
-const asked = press(START, card("Double Captain"), "onPlay");
+const asked = press(NONE_TAPPED, card("Double Captain"), "onPlay");
 
 test("Play opens the sheet: the buff's name, its one line, then Cancel and Play; nothing on the team changes", () => {
   expect(asked.draft).toBe(SAVED_TEAM);
   expect(changeCount(asked.saved, asked.draft, asked.landed)).toBe(0);
-  expect(html(view(START))).not.toContain(SHEET);
+  expect(html(view(NONE_TAPPED))).not.toContain(SHEET);
   expect(html(view(asked))).toContain(SHEET);
   expectInOrder(text(view(asked)), ["Play Double Captain?", PICK_TEAM_DATA.buffs[1]!.does, "Cancel", "Play"]);
   // Every buff still says Available behind it.
@@ -70,6 +63,6 @@ test("Play then the sheet's Play plays it and greys the others", () => {
 });
 
 test("a buff already on this week asks nothing more", () => {
-  const on = reduce(START, { type: "playBuff", buff: "benchBoost" });
+  const on = reduce(NONE_TAPPED, { type: "playBuff", buff: "benchBoost" });
   expect(reduce(on, { type: "askBuff", buff: "doubleCaptain" })).toBe(on);
 });

@@ -1,13 +1,13 @@
 // @vitest-environment node
-import { createMemoryHistory, isRedirect } from "@tanstack/react-router";
+import { isRedirect } from "@tanstack/react-router";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { canonicalPath, pageTitle, PATHS, pathTo, PRODUCT, SCREEN_NAME, type Go, type ScreenKey } from "../paths";
 import { PAGE_FAILED, RIOT_NOTICE } from "../parts";
 import { WORDS as PART_WORDS } from "../parts/words";
 import { WORDS as NOT_FOUND_WORDS } from "../screens/not-found/words";
-import { html, htmlAt, noop, plain } from "../testing/render";
-import { makeRouter, toOneAddress } from "./router";
+import { html, htmlAt, noop, plain, routerAt } from "../testing/render";
+import { toOneAddress } from "./router";
 
 // Each route, with its params, and the screen folder it renders. A screen's own content is
 // tested in its folder, so building a screen never touches this file.
@@ -140,7 +140,7 @@ test("opening a typed address goes to the page's one in its place, its query and
 // The router compares addresses without their last slash, so its own redirect from `/stats/` never ends: the address is
 // put right before the router loads (tests/browser.test.ts opens one in a browser).
 test("the router starts on the page's one address, its query and hash kept; any other address as it was", () => {
-  const startsAt = (typed: string) => makeRouter(createMemoryHistory({ initialEntries: [typed] })).history.location.href;
+  const startsAt = (typed: string) => routerAt(typed).history.location.href;
   expect(startsAt("/stats/")).toBe("/stats");
   expect(startsAt("/stats/?role=mid#x")).toBe("/stats?role=mid#x");
   expect(startsAt("/Points/02/")).toBe("/points/2");
@@ -150,7 +150,7 @@ test("the router starts on the page's one address, its query and hash kept; any 
 
 // plate.md, States: an error is a title, one line and Try again ›. The page's own boundary, then the root's, which draws the theme too.
 test("a page that fails keeps the top bar, says so as its h1 and offers Try again", () => {
-  const router = makeRouter(createMemoryHistory({ initialEntries: ["/stats"] }));
+  const router = routerAt("/stats");
   const failed = { error: new Error("Failed to fetch dynamically imported module"), reset: noop };
   const Page = router.options.defaultErrorComponent;
   const Root = router.routesById.__root__.options.errorComponent;

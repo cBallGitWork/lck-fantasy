@@ -6,15 +6,12 @@ import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, hovers, html, htmlAt, text } from "../../testing/render";
 import { measure } from "../../theme";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
-import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM, type PickPlayer } from "./fixtures";
-import { changeCount, pickNews, pickReducer, swapIds, type PickAction, type PickState } from "./model";
+import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM } from "./fixtures";
+import { changeCount, pickNews, swapIds, type PickAction, type PickState } from "./model";
 import { PickTeamView } from "./PickTeam";
+import { NONE_TAPPED, playerOf, reduce, run, view } from "./pick-team.setup";
 
-const roleOf = (id: string) => (PICK_TEAM_DATA.players[id] as PickPlayer).role;
-const priceOf = (id: string) => (PICK_TEAM_DATA.players[id] as PickPlayer).priceM;
-const reduce = pickReducer(roleOf, priceOf);
-const run = (state: PickState, ...actions: PickAction[]) => actions.reduce(reduce, state);
-const view = (state: PickState) => <PickTeamView data={PICK_TEAM_DATA} state={state} dispatch={() => {}} />;
+const roleOf = (id: string) => playerOf(id).role;
 
 /** The buffs, each its name, state and key; what it does is its hover. */
 const BUFFS = ["Buffs", "Bench Boost", "Available", "Play", "Double Captain", "Available", "Play", "Coach Diff", "Available", "Play"];
@@ -217,14 +214,14 @@ test("tap a player, then one lit up, and they swap: a role starter with the benc
 });
 
 test("Zeus and the Flex swap places, the C staying with Zeus: the swap and the C counted once each", () => {
-  const s = run({ ...PICK_TEAM_STATES.rift, selected: undefined }, { type: "makeCaptain", id: "zeus" }, { type: "select", id: "zeus" }, { type: "select", id: "siwoo" });
+  const s = run(NONE_TAPPED, { type: "makeCaptain", id: "zeus" }, { type: "select", id: "zeus" }, { type: "select", id: "siwoo" });
   expect([s.draft.slots.top, s.draft.slots.flex, s.draft.captain]).toEqual(["siwoo", "zeus", "zeus"]);
   expect(changeCount(s.saved, s.draft)).toBe(2);
   expect(text(view({ ...s, selected: undefined }))).toContain("FlexCHLE Zeusv DK, NS");
 });
 
 test("a new Captain who also takes the old one's place with no bench between them counts twice, in either order; put back, none", () => {
-  const zeusCaptain = { ...PICK_TEAM_STATES.rift, selected: undefined, saved: { ...SAVED_TEAM, captain: "zeus" }, draft: { ...SAVED_TEAM, captain: "zeus" } };
+  const zeusCaptain = { ...NONE_TAPPED, saved: { ...SAVED_TEAM, captain: "zeus" }, draft: { ...SAVED_TEAM, captain: "zeus" } };
   const swap: PickAction[] = [{ type: "select", id: "zeus" }, { type: "select", id: "siwoo" }];
   const captain: PickAction = { type: "makeCaptain", id: "siwoo" };
   for (const order of [[...swap, captain], [captain, ...swap]]) {
@@ -243,7 +240,7 @@ test("a Captain benched, his C handed on, then brought back on at Flex is two sw
 
 /** Faker, Captain, moved to Flex for `flex`, a mid there, then benched from Flex for `on`. */
 const MID_AT_FLEX = { ...SAVED_TEAM, slots: { ...SAVED_TEAM.slots, flex: "bdd", bench1: "siwoo" } };
-const midAtFlex: PickState = { ...PICK_TEAM_STATES.rift, selected: undefined, saved: MID_AT_FLEX, draft: MID_AT_FLEX };
+const midAtFlex: PickState = { ...NONE_TAPPED, saved: MID_AT_FLEX, draft: MID_AT_FLEX };
 const tap = (...ids: string[]): PickAction[] => ids.map((id) => ({ type: "select", id }));
 
 test("a Captain moved to Flex, then benched from there, hands his C on in the swap: two swaps, never a new Captain too (spec/04)", () => {
@@ -256,7 +253,7 @@ test("a Captain moved to Flex, then benched from there, hands his C on in the sw
 
 test("a C no swap of the trade could hand on was moved by its key, and counts, though its new wearer came off the bench", () => {
   // Bdd comes on for Faker and takes his C, Cuzz comes on for Canyon, the two on the bench swap, then Cuzz takes the C by its key.
-  const s = run({ ...PICK_TEAM_STATES.rift, selected: undefined }, ...tap("faker", "bdd", "canyon", "cuzz", "faker", "canyon"), { type: "makeCaptain", id: "cuzz" });
+  const s = run(NONE_TAPPED, ...tap("faker", "bdd", "canyon", "cuzz", "faker", "canyon"), { type: "makeCaptain", id: "cuzz" });
   expect([s.draft.slots.mid, s.draft.slots.jng, s.draft.captain]).toEqual(["bdd", "cuzz", "cuzz"]);
   expect(changeCount(s.saved, s.draft)).toBe(4);
 });
@@ -277,7 +274,7 @@ test("Make Captain moves the one C, never to the coach; the old Captain is left 
 });
 
 test("the live region says Saved on a save and the new Captain on Make Captain; nothing else", () => {
-  const nameOf = (id: string) => (PICK_TEAM_DATA.players[id] as PickPlayer).name;
+  const nameOf = (id: string) => playerOf(id).name;
   const news = (action: PickAction, state = PICK_TEAM_STATES.rift) => pickNews(action, state, reduce(state, action), nameOf);
   expect(news({ type: "save" }, PICK_TEAM_STATES.swap)).toBe("Saved");
   expect(news({ type: "save" })).toBeUndefined();

@@ -1,23 +1,17 @@
 // @vitest-environment node
-import { createMemoryHistory, RouterContextProvider } from "@tanstack/react-router";
-import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
-import { makeRouter } from "../app/router";
+import { htmlOn, routerAt } from "../testing/render";
 import { useBackToOpener } from "./util/backToOpener";
 
 /** A card's ✕, on a router at `entries`' last page. */
 function closeOn(entries: string[]) {
-  const router = makeRouter(createMemoryHistory({ initialEntries: entries, initialIndex: entries.length - 1 }));
+  const router = routerAt(...entries);
   let close = () => {};
   const Probe = () => {
     close = useBackToOpener();
     return null;
   };
-  renderToStaticMarkup(
-    <RouterContextProvider router={router}>
-      <Probe />
-    </RouterContextProvider>,
-  );
+  htmlOn(router, <Probe />);
   return { router, close: () => close() };
 }
 

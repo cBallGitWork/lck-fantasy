@@ -2,14 +2,11 @@
 // The front door on a deployment, with a squad kept in this browser: against the server's list
 // (spec/09, Picking as a guest) and on log-in (spec/09, Signing in again).
 import { getFunctionName, type FunctionReference } from "convex/server";
-import { createMemoryHistory, RouterContextProvider } from "@tanstack/react-router";
 import type { EffectCallback } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
-import { makeRouter } from "../../app/router";
 import { PATHS } from "../../paths";
 import { NO_SIGN_IN, SignInProvider } from "../../parts";
-import { expectInOrder, plain } from "../../testing/render";
+import { expectInOrder, htmlOn, plain, routerAt } from "../../testing/render";
 import { keptStorage, stubStorage } from "../../testing/storage";
 import { COMPETITION_ID, NAME_MAX, PLAYERS, RULES } from "./fixtures";
 import { GUEST_SQUAD_KEY, keepGuestSquad, readGuestSquad } from "./guestSquad";
@@ -64,14 +61,13 @@ beforeEach(() => {
 
 /** The front door as this browser opens it, and where it has sent the visitor once its effects have run. */
 function open(signedIn = false) {
-  const router = makeRouter(createMemoryHistory({ initialEntries: [PATHS.createTeam] }));
+  const router = routerAt(PATHS.createTeam);
   const navigate = vi.spyOn(router, "navigate").mockResolvedValue();
-  const markup = renderToStaticMarkup(
-    <RouterContextProvider router={router}>
-      <SignInProvider value={{ ...NO_SIGN_IN, signedIn }}>
-        <FrontDoorScreen />
-      </SignInProvider>
-    </RouterContextProvider>,
+  const markup = htmlOn(
+    router,
+    <SignInProvider value={{ ...NO_SIGN_IN, signedIn }}>
+      <FrontDoorScreen />
+    </SignInProvider>,
   );
   return { markup, navigate };
 }

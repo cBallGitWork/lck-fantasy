@@ -44,7 +44,7 @@ function SheetForm({ disabledReason, onSubmit, children }: { disabledReason?: st
   );
 }
 
-/** Create a league: its name, and the week scoring starts, this week by default (create.html). */
+/** Create a league: its name, and the week scoring starts, the next open week by default (create.html). */
 export function CreateSheet({
   weeks,
   nameMax,

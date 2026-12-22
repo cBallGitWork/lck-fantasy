@@ -7,7 +7,7 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { replayDay } from "../feeds/replay";
-import { gameweeksPlayed } from "../gameweeks/entryGameweeks";
+import { bookPoints, gameweeksPlayed } from "../gameweeks/entryGameweeks";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { competitionByName } from "../world/season";
 import { requireAdmin } from "./access";
@@ -104,18 +104,21 @@ async function refuseWhileReplaying(ctx: QueryCtx) {
 }
 
 /** What a move played: its `series`, and the competition's deadlines it passed. Prices move at each of
- *  those deadlines, in turn, straight after (spec/02, Price moves), then test managers make the week
- *  now open (#400), and each gameweek it played games in has its entries' points stored again (#622),
- *  then checked against the backtest's scorer (spec/10, The road to launch, step 1; #401). */
+ *  those deadlines, in turn, straight after (spec/02, Price moves), then each gameweek it played
+ *  games in has its entries' points stored again (#622) and checked against the backtest's scorer
+ *  (spec/10, The road to launch, step 1; #401), and test managers make the week now open (#400). Points
+ *  wait for the last move, as a split's first deadline keeps and fixes teams (spec/03, Between the splits). */
 async function played(ctx: MutationCtx, name: string, { from, to }: ClockMove, series: number): Promise<Played> {
   if (to === null) return { to, series: 0, deadlines: [] };
   const passed = await deadlinesPassed(ctx, name, from, to);
   for (const { season, gameweeks, scored } of passed) {
-    // Test managers make the week now open once its prices have moved; a press that passed no
-    // deadline lets them make it once its transfers open, as between the splits.
-    if (gameweeks.length > 0) await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.movePrices, { season, gameweeks, thenTestManagers: true });
-    else await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season });
-    for (const gameweek of scored) await ctx.scheduler.runAfter(0, internal.gameweeks.entryGameweeks.storeGameweekPoints, { season, gameweek, cursor: null, thenCheck: true });
+    if (gameweeks.length > 0) {
+      await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.movePrices, { season, gameweeks, thenPoints: scored, thenTestManagers: true });
+      continue;
+    }
+    // A press that passed no deadline lets test managers make the week once its transfers open, as between the splits.
+    await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season });
+    await bookPoints(ctx, season, scored);
   }
   return { to, series, deadlines: passed.flatMap((one) => one.gameweeks).sort((a, b) => a - b) };
 }

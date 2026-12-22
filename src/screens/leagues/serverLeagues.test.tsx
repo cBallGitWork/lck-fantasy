@@ -93,6 +93,14 @@ describe("the Leagues page on the server", () => {
     expectInOrder(out, ["Pub League", "LCK 2027 · from Week 1", "PUB-7K2Q", "Minji's Mains", "Baron Steal FC", chaseText({ kind: "chasing", points: 1, rank: 1 })]);
   });
 
+  test("spec/08: once the season's last deadline has passed no week is left to count from, so Create is off and says why", async () => {
+    expect(plain(await htmlAt("/leagues"))).not.toContain(WORDS.noWeeksLeft);
+    server.mine = { ...(server.mine as object), startChoices: [] };
+    const out = await htmlAt("/leagues");
+    expectInOrder(plain(out), [WORDS.noWeeksLeft, WORDS.create, WORDS.join]);
+    expect(out.match(/<button[^>]*disabled=""[^>]*>(Create a league|Join a league)<\/button>/g)).toHaveLength(1);
+  });
+
   test("LG-813: an address naming no league says so (plate.md, States: Empty)", async () => {
     const out = plain(await htmlAt("/leagues/nobody"));
     expect(out).toContain(WORDS.noSuchLeague);

@@ -5,7 +5,7 @@ import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { mutation, query, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
-import { deadlinePassed, gameweeksOf } from "../gameweeks/gameweek";
+import { deadlinePassed, gameweekIn, gameweeksOf } from "../gameweeks/gameweek";
 import { refuse } from "../refusal";
 import { entryOf, signedInAccount } from "../signIn/store";
 import { findSeason, seasonArgs } from "../world/season";
@@ -94,13 +94,11 @@ export const myLeagues = query({
     const gameweeks = await gameweeksOf(ctx, season._id);
     const at = await now(ctx);
     const current = currentGameweek(gameweeks, at);
-    const choices = startGameweekChoices(current, Math.max(...gameweeks.map((gameweek) => gameweek.number)));
-    const deadlineOf = (number: number) => gameweeks.find((gameweek) => gameweek.number === number)!.deadline;
     return {
       leagues,
       privates: { count: leagues.filter((league) => league.kind === "private").length, cap: season.settings.privateLeagueCap },
-      gameweek: { number: current, deadlinePassed: deadlinePassed(deadlineOf(current), at) },
-      startChoices: choices.map((gameweek) => ({ gameweek, deadline: deadlineOf(gameweek) })),
+      gameweek: { number: current, deadlinePassed: deadlinePassed(gameweekIn(gameweeks, season._id, current).deadline, at) },
+      startChoices: startGameweekChoices(gameweeks, at).map(({ number, deadline }) => ({ gameweek: number, deadline })),
     };
   },
 });

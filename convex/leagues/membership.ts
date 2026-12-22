@@ -1,5 +1,5 @@
 // Who is in which league, and who may change it (spec/08-leagues.md).
-import { deadlinePassed } from "../gameweeks/gameweek";
+import { deadlinePassed, openGameweek } from "../gameweeks/gameweek";
 
 export interface LeagueSettings {
   /** The most private leagues one manager can be in: 25, as in FPL. */
@@ -48,12 +48,12 @@ export function currentGameweek(gameweeks: readonly { number: number; deadline: 
   return sorted.filter((gameweek) => deadlinePassed(gameweek.deadline, now)).at(-1)?.number ?? first.number;
 }
 
-/** The gameweeks a new private league can count from: this one or a later one, this one first as
- *  the default (spec/08, Private leagues). */
-export function startGameweekChoices(current: number, lastOfSeason: number): number[] {
-  const choices: number[] = [];
-  for (let gameweek = current; gameweek <= lastOfSeason; gameweek++) choices.push(gameweek);
-  return choices;
+/** The gameweeks a new private league can count from: the next one open for transfers, first as the
+ *  default, or a later one; none once the season's last deadline has passed (spec/08, Private leagues).
+ *  `gameweeks` in number order. */
+export function startGameweekChoices<Gameweek extends { number: number; deadline: number }>(gameweeks: readonly Gameweek[], now: number): Gameweek[] {
+  const open = openGameweek(gameweeks, now);
+  return open === undefined ? [] : gameweeks.filter((gameweek) => gameweek.number >= open.number);
 }
 
 export type PrivateLeagueAction = "rename" | "remove" | "delete" | "leave";

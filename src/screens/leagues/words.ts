@@ -63,6 +63,8 @@ export const WORDS = {
   name: "Name",
   scoringStarts: "Counts from",
   createKey: "Create",
+  /** Why Create a league is off once the season's last deadline has passed (spec/08). */
+  noWeeksLeft: "No weeks left",
   /** Why Create is off. */
   noName: "No name",
   codeOrLink: "Code or link",

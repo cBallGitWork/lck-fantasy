@@ -130,7 +130,7 @@ export interface PrivateCount {
 /** How a league made or joined here opens: its week, the deadline, and its first tab. */
 export type NewTable = Pick<LeagueBase, "week" | "deadlinePassed" | "openTab">;
 
-/** This week, then each later one: never empty. */
+/** The next open week, then each later one: never empty. */
 export type ScoringWeeks = [ScoringWeek, ...ScoringWeek[]];
 
 /** A table's first page: where a table opens, and where a new tab or Find me starts again. */

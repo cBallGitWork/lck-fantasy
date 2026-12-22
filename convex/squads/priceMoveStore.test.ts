@@ -261,7 +261,7 @@ describe("the real site's deadline job (spec/02, Price moves; spec/03, After a d
     await expect(move(t, lck, 3)).rejects.toThrow("no price line");
     const [alert, ...more] = await priceAlerts(t);
     expect(more).toEqual([]);
-    expect(alert!.message).toContain("the sim's later moves and test managers wait for it");
+    expect(alert!.message).toContain("the sim's later moves, points and test managers wait for it");
   });
 
   test("does nothing on the sim, whose presses move prices at each deadline they pass", async () => {

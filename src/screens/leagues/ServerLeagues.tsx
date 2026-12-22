@@ -132,7 +132,7 @@ export function ServerLeagues() {
   const privates = read?.privates ?? { count: 0, cap: 0 };
   const starts = (read?.startChoices ?? []).map((choice) => scoringWeekOf(choice, zone));
   const list = read && (
-    <LeagueList leagues={summaries} openId={open ? leagueId : undefined} privates={privates} onCreate={() => openForm({ kind: "create" })} onJoin={() => openForm({ kind: "join" })} />
+    <LeagueList leagues={summaries} openId={open ? leagueId : undefined} privates={privates} weeksLeft={starts.length > 0} onCreate={() => openForm({ kind: "create" })} onJoin={() => openForm({ kind: "join" })} />
   );
   const summary = summaries.find((league) => league.id === leagueId);
 

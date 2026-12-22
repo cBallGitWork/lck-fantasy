@@ -5,8 +5,8 @@
 // chain's steps beside its points (#38).
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
-import type { Doc } from "../_generated/dataModel";
-import { internalMutation, type QueryCtx } from "../_generated/server";
+import type { Doc, Id } from "../_generated/dataModel";
+import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { teamValue, type Prices } from "../squads/budget";
 import { pricesAt } from "../world/season";
 import { gameweeksOf } from "./gameweek";
@@ -67,6 +67,11 @@ export const storeGameweekPoints = internalMutation({
     return { stored: stored.entries.length, isDone: stored.isDone };
   },
 });
+
+/** Books each of `gameweeks`' points, stored then checked, for the sim's presses. */
+export async function bookPoints(ctx: MutationCtx, season: Id<"seasons">, gameweeks: readonly number[]): Promise<void> {
+  for (const gameweek of gameweeks) await ctx.scheduler.runAfter(0, internal.gameweeks.entryGameweeks.storeGameweekPoints, { season, gameweek, cursor: null, thenCheck: true });
+}
 
 /** An entry's season total and each split's, in split order; a split with no stored gameweek is 0. */
 export interface EntryTotals {

@@ -2,14 +2,7 @@
 
 /* Out → In, one row a transfer, under small heads. */
 .transfers__sheet-moves {
-  width: 100%;
   margin-bottom: var(--s-2);
-}
-.transfers__sheet-moves th {
-  font-size: var(--size-small);
-  font-weight: var(--w-regular);
-  color: var(--mid);
-  text-align: left;
 }
 .transfers__sheet-moves td {
   height: calc(var(--m-row) + var(--s-2));

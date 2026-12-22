@@ -40,6 +40,8 @@ const following = (tag: string[]) => [
   ...["Sell your bot laner", "Jeer from Minji · Week 3", "Truck hire by Sponsor", "Following ›"],
 ];
 const page = (data: HomeData) => text(<Home data={data} />);
+/** Home drawn live. */
+const LIVE = html(<Home data={HOME_LIVE} />);
 
 test("says once, under the head, what Flol is, live or not", () => {
   for (const data of [HOME_LIVE, HOME_IDLE]) {
@@ -52,7 +54,7 @@ describe("a series live (1440.png)", () => {
   const out = page(HOME_LIVE);
 
   test("a stream's language is read in its own tongue (plate.md, Accessibility; UI-353)", () => {
-    expect(html(<Home data={HOME_LIVE} />)).toContain('LCK · <span lang="ko">한국어</span>');
+    expect(LIVE).toContain('LCK · <span lang="ko">한국어</span>');
   });
 
   test("holds the picture's content in its order", () => {
@@ -78,23 +80,20 @@ describe("a series live (1440.png)", () => {
   });
 
   test("names a day once, on its first series, in the series panel Points shares", () => {
-    const markup = html(<Home data={HOME_LIVE} />);
-    expect(markup).toContain('class="panel panel--band series-panel home__panel"');
+    expect(LIVE).toContain('class="panel panel--band series-panel home__panel"');
     expect(html(<PointsPage data={POINTS_FIXTURE} />)).toContain('class="panel panel--band series-panel points__side"');
-    const days = markup.slice(markup.indexOf("series-list")).match(/<span class="quiet">(Wed|Thu|Fri|Sat|Sun)?<\/span><span>/g);
+    const days = LIVE.slice(LIVE.indexOf("series-list")).match(/<span class="quiet">(Wed|Thu|Fri|Sat|Sun)?<\/span><span>/g);
     expect(days?.filter((d) => d.includes("quiet\"><"))).toHaveLength(5);
     expect(days).toHaveLength(10);
   });
 
   test("the live band is a row, not a heading: the panel is named Live, the band holds the score", () => {
-    const markup = html(<Home data={HOME_LIVE} />);
-    expect(markup).toContain('<section class="panel panel--band panel--flush home__object" aria-label="Live"><div class="panel__title">');
+    expect(LIVE).toContain('<section class="panel panel--band panel--flush home__object" aria-label="Live"><div class="panel__title">');
   });
 
   test("marks the remembered pick, greys out a stream not live, and shows the pick on the screen", () => {
-    const markup = html(<Home data={HOME_LIVE} />);
-    expect(markup).toMatch(/aria-pressed="true"[^>]*>LCK · <span lang="en">English<\/span><small[^>]*>Twitch/);
-    expect(markup).toMatch(/home__pick--off" aria-pressed="false" disabled="">LCK · <span lang="vi">Tiếng Việt/);
+    expect(LIVE).toMatch(/aria-pressed="true"[^>]*>LCK · <span lang="en">English<\/span><small[^>]*>Twitch/);
+    expect(LIVE).toMatch(/home__pick--off" aria-pressed="false" disabled="">LCK · <span lang="vi">Tiếng Việt/);
     expect(page({ ...HOME_LIVE, pickedStream: "caedrel" })).toContain("Caedrel · English · Twitch");
   });
 
@@ -109,7 +108,7 @@ describe("a series live (1440.png)", () => {
   test("shows Live's one streams list: five rows, Kameto sixth under More ▾", () => {
     expect(HOME_LIVE.streams).toBe(STREAMS);
     expect(STREAMS[5]?.name).toBe("Kameto");
-    expect(html(<Home data={HOME_LIVE} />).match(/class="home__pick[ "]/g)).toHaveLength(5);
+    expect(LIVE.match(/class="home__pick[ "]/g)).toHaveLength(5);
   });
 
   test("lists only your players in the live series, the Captain's points before ×1.5", () => {
@@ -121,10 +120,9 @@ describe("a series live (1440.png)", () => {
   });
 
   test("links Live, Highest, Points, Following, All leagues and the warning row; Star and Flop open their week's Perfect game", () => {
-    const markup = html(<Home data={HOME_LIVE} />);
     // Highest opens the week's top manager (Craig, 30 Nov 2026).
-    for (const href of ["/live", "/manager/marco-ruiz?week=3", "/points", "/following", "/leagues", "/pick-team", "/perfect-game/2"]) expect(markup).toContain(`href="${href}"`);
-    expect(markup).not.toContain('href="/perfect-game"');
+    for (const href of ["/live", "/manager/marco-ruiz?week=3", "/points", "/following", "/leagues", "/pick-team", "/perfect-game/2"]) expect(LIVE).toContain(`href="${href}"`);
+    expect(LIVE).not.toContain('href="/perfect-game"');
   });
 });
 
@@ -211,23 +209,21 @@ describe("a played buff (spec/12, Home)", () => {
 });
 
 test("Star, Flop, Most captained, Most bought and Most sold each carry their mark before the word (plate.md, A fact's mark)", () => {
-  const markup = html(<Home data={HOME_LIVE} />);
   for (const [mark, word] of [
     ["star", "Star"],
     ["flop", "Flop"],
     ["bought", "Most bought"],
     ["sold", "Most sold"],
   ])
-    expect(markup).toMatch(new RegExp(`<svg class="fact-mark fact-mark--${mark}"[^>]*>.*?</svg>${word}<`));
-  expect(markup).toMatch(/<span class="mark-badge mark-badge--small" aria-hidden="true">C<\/span>Most captained/);
+    expect(LIVE).toMatch(new RegExp(`<svg class="fact-mark fact-mark--${mark}"[^>]*>.*?</svg>${word}<`));
+  expect(LIVE).toMatch(/<span class="mark-badge mark-badge--small" aria-hidden="true">C<\/span>Most captained/);
 });
 
 test("dates, Cheer sent and the cheer key are words, in sans; mono is for figures (plate.md, Type; approved/home/)", () => {
-  const markup = html(<Home data={HOME_LIVE} />);
-  for (const when of ["Wed 7:45am", "Wed 27 Jan 7:45am", "Wed 3 Feb 7:45am", "Wed 10 Feb 7:45am"]) expect(markup).toContain(`<span class="time">${when}</span>`);
-  expect(markup).toMatch(/<td class="home__fig"><span class="home__sent quiet">Cheer sent<\/span>/);
-  expect(markup).toMatch(/<td class="home__fig"><button type="button" class="home__cheer /);
-  expect(markup).not.toMatch(/class="home__fig num"><(span class="home__sent|button)/);
+  for (const when of ["Wed 7:45am", "Wed 27 Jan 7:45am", "Wed 3 Feb 7:45am", "Wed 10 Feb 7:45am"]) expect(LIVE).toContain(`<span class="time">${when}</span>`);
+  expect(LIVE).toMatch(/<td class="home__fig"><span class="home__sent quiet">Cheer sent<\/span>/);
+  expect(LIVE).toMatch(/<td class="home__fig"><button type="button" class="home__cheer /);
+  expect(LIVE).not.toMatch(/class="home__fig num"><(span class="home__sent|button)/);
 });
 
 describe("cheers and jeers on the Following panel (spec/14)", () => {

@@ -2,7 +2,7 @@
 
 Gameweeks, deadlines and settling a gameweek.
 
-- `gameweek.ts`: every read of a stored gameweek row, the next one, when one ends, the one open now, and whether a deadline has passed.
+- `gameweek.ts`: every read of a stored gameweek row, the next one, when one ends, the one open now, and whether a deadline has passed. `gameweek.setup.ts` changes one stored gameweek for a test.
 - `entryGameweeks.ts`: each entry's gameweek points stored (`entryGameweeks`), a page of entries at a time, and an entry's season and split totals, for league tables to rank on (spec/08, Tables; #622).
 - `weekPoints.ts`: a manager's gameweek points by the game's own scoring, with the Captain's and the buff's shares.
 - `starAndFlop.ts`: effective ownership, and the gameweek's star and flop (spec/12, Home).

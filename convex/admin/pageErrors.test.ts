@@ -3,7 +3,7 @@ import { convexTest } from "convex-test";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api } from "../_generated/api";
 import schema from "../schema";
-import { modules } from "../test.setup";
+import { modules, noNetwork } from "../test.setup";
 import { MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 import { MAX_ERROR_LENGTH, MAX_PAGE_LENGTH, PAGE_ERRORS_PER_HOUR } from "./pageErrors";
 
@@ -14,7 +14,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(T0);
   // Tests never reach the network: the day's first alert books an email, which would fail here.
-  vi.stubGlobal("fetch", () => Promise.reject(new Error("No network in tests.")));
+  vi.stubGlobal("fetch", noNetwork);
 });
 afterEach(() => {
   vi.useRealTimers();

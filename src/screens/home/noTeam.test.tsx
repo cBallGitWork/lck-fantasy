@@ -1,9 +1,7 @@
 // @vitest-environment node
 // A signed-in manager with no team yet sees the pick-a-team start on Home, as a visitor does (spec/12, Home; Craig, 8 Dec 2026).
-import { createMemoryHistory, RouterContextProvider } from "@tanstack/react-router";
-import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, test, vi } from "vitest";
-import { makeRouter } from "../../app/router";
+import { html } from "../../testing/render";
 import { HOME_LIVE } from "./fixtures";
 import { HomeScreen, ServerHome } from "./index";
 
@@ -27,12 +25,7 @@ beforeEach(() => {
   Object.assign(signIn, { signedIn: true, signedOut: false });
 });
 
-const home = (page = <ServerHome />) =>
-  renderToStaticMarkup(
-    <RouterContextProvider router={makeRouter(createMemoryHistory({ initialEntries: ["/"] }))}>
-      {page}
-    </RouterContextProvider>,
-  );
+const home = (page = <ServerHome />) => html(page);
 
 test("with no team, Home sends him to the pick-a-team page, not the made-up team", () => {
   server.hasTeam = false;

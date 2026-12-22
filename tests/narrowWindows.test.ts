@@ -3,16 +3,12 @@
 // browser can lay out: Pick Team against its phone picture (approved/pick-team/390.png), and every approved
 // state's top bar inside 320 (plate.md, The phone and Accessibility). The player card, the coach card and
 // Transfers from a phone up to the narrow step, where their side column sits under the main.
-import { createRequire } from "node:module";
-import type { Browser, Page } from "@playwright/test";
-import { createServer, type ViteDevServer } from "vite";
+import type { Page } from "@playwright/test";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { DEV_STATES } from "../src/app/devStates";
 import { PATHS } from "../src/paths";
 import { measure } from "../src/theme";
-
-const require = createRequire(import.meta.url);
-const { chromium } = require("@playwright/test") as typeof import("@playwright/test");
+import { START_TIMEOUT, startApp, type RunningApp } from "./support/browser";
 
 /** The phone widths the regression pack runs (SQ-821), and 200% zoom on a 1440 desk. */
 const PHONES = [320, 390] as const;
@@ -23,27 +19,19 @@ const RIFT_VIEW = PICK_TEAM.filter((s) => s.state !== "cards");
 /** Each page's first approved state, for the top bar. */
 const PAGES = DEV_STATES.filter((s, i) => DEV_STATES.findIndex((t) => t.page === s.page) === i);
 
-let server: ViteDevServer;
-let browser: Browser;
-let base: string;
+let app: RunningApp;
 
 beforeAll(async () => {
-  server = await createServer({ logLevel: "silent", server: { port: 0, strictPort: false } });
-  await server.listen();
-  base = server.resolvedUrls?.local[0]?.replace(/\/$/, "") ?? "";
-  if (!base) throw new Error("The dev server gave no local URL");
-  // The browser Playwright downloads, or the machine's Chrome where it has none (as shoot.mjs).
-  browser = await chromium.launch().catch(() => chromium.launch({ channel: "chrome" }));
-}, 60_000);
+  app = await startApp();
+}, START_TIMEOUT);
 
 afterAll(async () => {
-  await browser?.close();
-  await server?.close();
-});
+  await app?.close();
+}, START_TIMEOUT);
 
 async function open(url: string, viewport: { width: number; height: number }): Promise<Page> {
-  const page = await browser.newPage({ viewport });
-  await page.goto(base + url, { waitUntil: "networkidle" });
+  const page = await app.browser.newPage({ viewport });
+  await page.goto(app.base + url, { waitUntil: "networkidle" });
   await page.locator(".top-bar").waitFor();
   return page;
 }
@@ -167,13 +155,13 @@ test("no page scrolls sideways: every route and approved state at 390, each page
   const every = [...DEV_STATES, ...UNDRAWN];
   const pages = [...PAGES, ...UNDRAWN];
   for (const [width, states] of [[390, every], [900, pages], [1024, pages]] as const) {
-    const page = await browser.newPage({ viewport: { width, height: 844 } });
+    const page = await app.browser.newPage({ viewport: { width, height: 844 } });
     for (const state of states) {
       // The dev server now and then aborts a load mid-way (a reload while it re-bundles), leaving the page
       // blank: one more load before a missing top bar counts against the route.
       let drawn = false;
       for (let tries = 0; tries < 2 && !drawn; tries++) {
-        await page.goto(base + state.url, { waitUntil: "load" });
+        await page.goto(app.base + state.url, { waitUntil: "load" });
         drawn = await page.locator(".top-bar").waitFor({ timeout: 15_000 }).then(() => true, () => false);
       }
       if (!drawn) {
@@ -192,9 +180,9 @@ test("no page scrolls sideways: every route and approved state at 390, each page
 test("every page's top bar fits 320 and 200% zoom", async () => {
   const wide: string[] = [];
   for (const viewport of [{ width: 320, height: 640 }, ZOOMED]) {
-    const page = await browser.newPage({ viewport });
+    const page = await app.browser.newPage({ viewport });
     for (const state of PAGES) {
-      await page.goto(base + state.url, { waitUntil: "networkidle" });
+      await page.goto(app.base + state.url, { waitUntil: "networkidle" });
       const bar = await page.locator(".top-bar").evaluate((e) => e.scrollWidth);
       if (bar > viewport.width) wide.push(`${state.page}/${state.state} at ${viewport.width}: ${bar}`);
     }

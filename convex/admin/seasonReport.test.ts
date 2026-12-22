@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
-import { modules } from "../test.setup";
+import { modules, noNetwork } from "../test.setup";
 import { MADE_UP_2027 } from "../world/season.fixture";
 import { LCK_2026_SIM } from "../world/simSeason";
 import { asAdmin } from "./access.setup";
@@ -61,7 +61,7 @@ describe("the price spread and moves", () => {
 });
 
 describe("the report on the stored season", () => {
-  beforeEach(() => vi.stubGlobal("fetch", () => Promise.reject(new Error("No network in tests."))));
+  beforeEach(() => vi.stubGlobal("fetch", noNetwork));
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();

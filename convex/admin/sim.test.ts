@@ -2,7 +2,7 @@ import { convexTest } from "convex-test";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
-import { lckOeId } from "../world/teams.fixture";
+import { storeTeam } from "../world/teams.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import schema from "../schema";
 import { refusal } from "../refusal.setup";
@@ -57,7 +57,7 @@ async function setUp({ startClock = true, games = GAMES } = {}) {
   const t = convexTest({ schema, modules, transactionLimits: true });
   await t.mutation(internal.world.season.loadSeason, { data: SEASON });
   await t.run(async (ctx) => {
-    const teams: Id<"teams">[] = [await ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }), await ctx.db.insert("teams", { name: "Gen.G", oeId: lckOeId("GEN") })];
+    const teams: Id<"teams">[] = [await storeTeam(ctx, "T1"), await storeTeam(ctx, "GEN", "Gen.G")];
     const line = (team: Id<"teams">, won: boolean) => ({ team, won, firstTower: won, drakes: 0, barons: 0, elders: 0, raw: {} });
     let series: Id<"series">;
     for (const [i, { startedAt, gameNumber }] of games.entries()) {

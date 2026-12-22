@@ -2,12 +2,11 @@ import { describe, expect, test } from "vitest";
 import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { signedInAs } from "../test.setup";
-import { LCK_2027 } from "../world/season";
+import { LCK } from "../world/season.fixture";
 import { LEC_2027, as, entryOf, make, newEntry, passDeadlines, store, world, type T } from "./store.setup";
 
 const standings = api.leagues.standings.leagueStandings;
 const page = api.leagues.page;
-const LCK = { competition: LCK_2027.competition.name, year: LCK_2027.year };
 
 /** An entry's stored gameweek: its points, level with everyone on the tie chain's steps. */
 const storeWeek = (t: T, entry: Id<"entries">, gameweek: number, points: number) =>

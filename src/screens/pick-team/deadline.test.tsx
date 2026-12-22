@@ -4,17 +4,12 @@
 import { expect, test } from "vitest";
 import { MS_PER_MINUTE } from "../../../shared/time";
 import { html, text } from "../../testing/render";
-import { PICK_TEAM_DATA, PICK_TEAM_STATES, type PickPlayer } from "./fixtures";
-import { pickReducer } from "./model";
+import { PICK_TEAM_DATA, PICK_TEAM_STATES } from "./fixtures";
 import { PickTeamPage } from "./PickTeam";
+import { reduce } from "./pick-team.setup";
 import { WORDS } from "./words";
 
 const deadline = Date.parse(PICK_TEAM_DATA.deadline.at);
-const player = (id: string) => PICK_TEAM_DATA.players[id] as PickPlayer;
-const reduce = pickReducer(
-  (id) => player(id).role,
-  (id) => player(id).priceM,
-);
 // Ruler made Captain and not saved.
 const changed = reduce(PICK_TEAM_STATES.rift, { type: "makeCaptain", id: "ruler" });
 const page = (now: number) => <PickTeamPage data={PICK_TEAM_DATA} initial={changed} now={() => now} />;

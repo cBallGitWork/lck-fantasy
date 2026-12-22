@@ -64,6 +64,9 @@ describe("the sim's first prices (spec/02, The formula; Craig, 30 Nov 2026)", ()
     for (const g of [...gamesOfSplit(n)].sort((a, b) => a.startedAt - b.startedAt)) for (const p of g.players) if (!team.has(p.playerName)) team.set(p.playerName, p.teamId);
     return team;
   };
+  const IDS = simIds(SIM_PLAN.league);
+  /** Split 1's prices and line as the formula gives them. */
+  const SPLIT_1 = splitPrices(gamesOfSplit(1), [OE_2025_GAMES], IDS, LCK_2026_SIM.settings);
   const codeOf = new Map(lckTeams.teams.map((t) => [t.oeId, t.code]));
 
   test("each split starts on fresh prices: Split 1 from gameweek 1, Split 2 from its first, gameweek 12", () => {
@@ -97,14 +100,12 @@ describe("the sim's first prices (spec/02, The formula; Craig, 30 Nov 2026)", ()
   test("Split 2 is priced on 2026's Split 1 (75%) and 2025 (25%), on Split 2's rosters", () => {
     expect(SIM_PLAN.splits.length).toBe(2);
     expect(LCK_2026_SIM.settings.prices.seasonWeights).toEqual([0.75, 0.25]);
-    const ids = simIds(SIM_PLAN.league);
-    expect(split2.picks).toEqual(splitPrices(gamesOfSplit(2), [gamesOfSplit(1), OE_2025_GAMES], ids, LCK_2026_SIM.settings).picks);
-    expect(split1.picks).toEqual(splitPrices(gamesOfSplit(1), [OE_2025_GAMES], ids, LCK_2026_SIM.settings).picks);
+    expect(split2.picks).toEqual(splitPrices(gamesOfSplit(2), [gamesOfSplit(1), OE_2025_GAMES], IDS, LCK_2026_SIM.settings).picks);
+    expect(split1.picks).toEqual(SPLIT_1.picks);
   });
 
   test("each split's line and team strengths are kept with the season, so form is priced on the same line", () => {
-    const ids = simIds(SIM_PLAN.league);
-    const { line, teamShares } = splitPrices(gamesOfSplit(1), [OE_2025_GAMES], ids, LCK_2026_SIM.settings);
+    const { line, teamShares } = SPLIT_1;
     expect(LCK_2026_SIM.priceLines!.map((l) => l.split)).toEqual([1, 2]);
     expect(LCK_2026_SIM.priceLines![0]).toEqual({ split: 1, line, teamShares });
   });

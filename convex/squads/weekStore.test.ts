@@ -7,8 +7,12 @@ import { MS_PER_MINUTE } from "../../shared/time";
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import type { Squad } from "./squad";
 import {
-  ACCOUNT, LCK, SQUAD, clear, clozer, delight, diable, faker, hype, kellin, kingen, kt, m, oner, player, ruler, scout, season, week, weekOf, weekTransfers, won, world, zeus,
-} from "./weekStore.setup";
+  ACCOUNT, AGREED_VERSION, SQUAD, clear, clozer, delight, diable, faker, hype, kellin, kingen, kt, oner, player, ruler, scout, zeus,
+} from "../signIn/store.setup";
+import { LCK } from "../world/season.fixture";
+import { storeTeam } from "../world/teams.fixture";
+import { m } from "./squads.fixture";
+import { season, week, weekOf, weekTransfers, won, world } from "./weekStore.setup";
 
 describe("transfers (spec/03)", () => {
   test("a confirm is saved: the squad arranged, the bank spent, and past the free ones a −6", async () => {
@@ -244,17 +248,14 @@ describe("transfers (spec/03)", () => {
   });
 
   test("TR-420: just after a deadline the next week loads, no confirm at the old prices; then it trades at the new", async () => {
-    const { t, confirm, bank, pass } = await world();
+    const { t, confirm, bank, pass, price } = await world();
     // Week 1's deadline 10 minutes ago, inside data/lck's 60 loading minutes; the move not yet stored.
     await pass(1, 10 * MS_PER_MINUTE);
     const deadline = await t.run(async (ctx) => (await ctx.db.query("gameweeks").collect()).find((row) => row.number === 1)!.deadline);
     expect(await refusal(confirm(2, [clozer, scout]))).toEqual({ rule: "loading", opensAt: deadline + LCK_2027.settings.transfers.loadingMinutes! * MS_PER_MINUTE });
     expect(await bank()).toBe(m(6));
     // The move lands in the window: Scout rises ₩0.2m from week 2. Once loaded, he costs the new price.
-    await t.run(async (ctx) => {
-      const { _id } = (await ctx.db.query("seasons").first())!;
-      await ctx.db.insert("prices", { season: _id, fromGameweek: 2, team: "NS", role: "mid", handle: "Scout", won: m(8) + m(0.2) });
-    });
+    await price(scout, 2, m(8) + m(0.2));
     await pass(1);
     expect(await confirm(2, [clozer, scout])).toMatchObject({ bank: m(3) - m(0.2) });
   });
@@ -357,7 +358,7 @@ describe("two regions keep separate squads (spec/16)", () => {
     const { t, me, confirm, read } = await world();
     const lec = { ...LCK_2027, ...season(), competition: { ...LCK_2027.competition, name: "LEC" } };
     await t.mutation(internal.world.season.loadSeason, { data: lec });
-    const g2 = await t.run((ctx) => ctx.db.insert("teams", { name: "G2", oeId: "oe-g2" }));
+    const g2 = await t.run((ctx) => storeTeam(ctx, "G2"));
     const { entry: lecEntry } = await me.mutation(internal.signIn.store.saveSecondTeam, {
       competition: "LEC",
       year: 2027,
@@ -374,7 +375,7 @@ describe("two regions keep separate squads (spec/16)", () => {
 describe("the account is the sign-in's, never the call's (spec/09-onboarding.md:23)", () => {
   test("SQ-809: signed in as Jun, a Save sent with Minji's account is refused and her lineup stays as it was", async () => {
     const { t, t1, read } = await world();
-    const team = { ...LCK, squad: SQUAD, favouriteTeam: t1, country: "KR", agreedVersion: "2026-11-18" };
+    const team = { ...LCK, squad: SQUAD, favouriteTeam: t1, country: "KR", agreedVersion: AGREED_VERSION };
     const jun = t.withIdentity({ subject: "jun" });
     await jun.mutation(api.signIn.store.saveNewTeam, { ...team, teamName: "Jun FC" });
     const minjis = await read(1);

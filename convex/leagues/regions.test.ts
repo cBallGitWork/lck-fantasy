@@ -6,6 +6,7 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { LEC_2027, as, entryOf, kinds, make, passDeadlines, passFirstDeadline, secondEntry, setLeagueCaps, store, world, type T } from "./store.setup";
 import { overallSplits } from "./tables";
+import { storeTeam } from "../world/teams.fixture";
 
 describe("one account, two regions (spec/16)", () => {
   /** The LCK world with the LEC's season and two of its teams beside it, and Craig in both. */
@@ -14,8 +15,8 @@ describe("one account, two regions (spec/16)", () => {
     const lec = await t.mutation(internal.world.season.loadSeason, { data: LEC_2027 });
     await passDeadlines(t, 0);
     const [g2, fnc] = await t.run(async (ctx) => [
-      await ctx.db.insert("teams", { name: "G2 Esports", oeId: "oe-g2" }),
-      await ctx.db.insert("teams", { name: "Fnatic", oeId: "oe-fnc" }),
+      await storeTeam(ctx, "G2", "G2 Esports"),
+      await storeTeam(ctx, "FNC", "Fnatic"),
     ]);
     const craigLck = await entryOf(t, "Faker Fan", "GB", t1);
     const craigLec = await secondEntry(t, craigLck, lec, "Caps Lock", g2);

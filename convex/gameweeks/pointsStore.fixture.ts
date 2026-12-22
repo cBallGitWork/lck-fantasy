@@ -1,15 +1,17 @@
 // Stored points' test world, for pointsStore.test.ts and entryGameweeks.test.ts: BRION v DRX loaded as
 // gameweek 1 of the LCK's 2027 season, and squads to enter in it.
-import { convexTest } from "convex-test";
+import { convexTest, type TestConvex } from "convex-test";
 import { internal } from "../_generated/api";
+import type { Id } from "../_generated/dataModel";
 import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import schema from "../schema";
 import { modules } from "../test.setup";
-import { lckOeId } from "../world/teams.fixture";
+import { lckOeId, storeTeam } from "../world/teams.fixture";
 import { pickKey, type Pick } from "../squads/squad";
 import { pickOfPrice, priceRowsOf } from "../world/season";
 import { WON_PER_M } from "../../shared/money";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
+import { patchGameweek } from "./gameweek.setup";
 
 /** DRX's 2025 team stands in for Kiwoom DRX, KRX, whose Oracle's Elixir id is 2026's. */
 export const KRX_OE_ID = lckOeId("KRX");
@@ -64,13 +66,11 @@ export async function world() {
   const { series, t1 } = await t.run(async (ctx) => {
     const drx = (await ctx.db.query("teams").withIndex("by_oeId", (q) => q.eq("oeId", DRX)).unique())!;
     await ctx.db.patch(drx._id, { oeId: KRX_OE_ID });
-    const t1 = await ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") });
-    for (const [number, deadline] of [[1, OE_GAME_1.startedAt - MS_PER_HOUR], [2, OE_GAME_1.startedAt + MS_PER_DAY]]) {
-      const row = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", number!)).unique())!;
-      await ctx.db.patch(row._id, { deadline: deadline! });
-    }
+    const t1 = await storeTeam(ctx, "T1");
     return { series: (await ctx.db.query("series").first())!._id, t1 };
   });
+  await patchGameweek(t, season, 1, { deadline: OE_GAME_1.startedAt - MS_PER_HOUR });
+  await patchGameweek(t, season, 2, { deadline: OE_GAME_1.startedAt + MS_PER_DAY });
   const entry = (name: string, rows: Row[], firstGameweek = 1, buff?: string) =>
     t.run(async (ctx) => {
       const manager = await ctx.db.insert("managers", { account: name, country: "KR", agreed: { at: 0, version: "test" } });
@@ -85,3 +85,16 @@ export async function world() {
     });
   return { t, season, series, entry };
 }
+
+/** Three transfers stored for `entry` in `gameweek`, a confirm each, none netting with another. */
+export const threeTransfers = (t: TestConvex<typeof schema>, entry: Id<"entries">, gameweek: number) =>
+  t.run(async (ctx) => {
+    const swaps = [
+      [{ team: "KRX", role: "top", handle: "Rich" }, { team: "T1", role: "top", handle: "Zeus" }],
+      [{ team: "KRX", role: "jungle", handle: "Sponge" }, { team: "T1", role: "jungle", handle: "Guwon" }],
+      [{ team: "BRO", role: "top", handle: "Morgan" }, { team: "T1", role: "top", handle: "Doran" }],
+    ] as const;
+    for (const [i, [out, into]] of swaps.entries()) {
+      await ctx.db.insert("transfers", { entry, gameweek, confirm: i + 1, out, in: into, outPrice: 0, inPrice: 0, outBuyPrice: 0 });
+    }
+  });

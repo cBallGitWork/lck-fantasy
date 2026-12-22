@@ -5,9 +5,11 @@ import type { Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
 import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { ENTRIES_PER_PAGE, storedGameweek } from "./pointsStore";
-import { BRO_SQUAD, KRX_OE_ID, T1_SQUAD, world, type Row } from "./pointsStore.fixture";
+import { BRO_SQUAD, KRX_OE_ID, T1_SQUAD, threeTransfers, world, type Row } from "./pointsStore.fixture";
+import { gameweekOf } from "./gameweek";
+import { patchGameweek } from "./gameweek.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
-import { lckOeId } from "../world/teams.fixture";
+import { lckOeId, storeTeam } from "../world/teams.fixture";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 
 const store = internal.gameweeks.pointsStore;
@@ -66,7 +68,7 @@ describe("a series' points from stored games (#503)", () => {
     const ace = await entry("Ace", BRO_SQUAD);
     const before = await t.action(store.weekPointsOf, { season, gameweek: 1, entry: ace });
     await t.run(async (ctx) => {
-      const row = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", 1)).unique())!;
+      const row = await gameweekOf(ctx, season, 1);
       const { settings, stages } = row.ranUnder!;
       const player = { ...settings.scoring.player, deathless: { on: true, points: 4 } };
       await ctx.db.patch(row._id, { ranUnder: { settings: { ...settings, scoring: { ...settings.scoring, player } }, stages } });
@@ -94,7 +96,7 @@ describe("the other region's week, played at the same time, stays out of this on
     const stored = await world();
     const { t, season, entry } = stored;
     const ace = await entry("Ace", BRO_SQUAD);
-    const lec = await t.run(async (ctx) => [await ctx.db.insert("teams", { name: "G2", oeId: "oe-g2" }), await ctx.db.insert("teams", { name: "Fnatic", oeId: "oe-fnc" })] as const);
+    const lec = await t.run(async (ctx) => [await storeTeam(ctx, "G2"), await storeTeam(ctx, "FNC", "Fnatic")] as const);
     return { ...stored, lec, week: () => t.action(store.weekPointsOf, { season, gameweek: 1, entry: ace }) };
   }
 
@@ -136,16 +138,7 @@ describe("a closed gameweek keeps the settings it ran under (spec/10, Stages and
     const { t, season, entry } = await world();
     const ace = await entry("Ace", BRO_SQUAD);
     // Three transfers in gameweek 2, after gameweek 1's unlimited: 2 free and one hit.
-    await t.run(async (ctx) => {
-      const swaps = [
-        [{ team: "KRX", role: "top", handle: "Rich" }, { team: "T1", role: "top", handle: "Zeus" }],
-        [{ team: "KRX", role: "jungle", handle: "Sponge" }, { team: "T1", role: "jungle", handle: "Guwon" }],
-        [{ team: "BRO", role: "top", handle: "Morgan" }, { team: "T1", role: "top", handle: "Doran" }],
-      ] as const;
-      for (const [i, [out, into]] of swaps.entries()) {
-        await ctx.db.insert("transfers", { entry: ace, gameweek: 2, confirm: i + 1, out, in: into, outPrice: 0, inPrice: 0, outBuyPrice: 0 });
-      }
-    });
+    await threeTransfers(t, ace, 2);
     const week2 = () => t.action(store.weekPointsOf, { season, gameweek: 2, entry: ace });
     // Nobody plays in gameweek 2: the hit alone.
     expect((await week2()).mine!.total).toBe(-6);
@@ -189,10 +182,7 @@ describe("the Series line from stored games (spec/12, Series page)", () => {
     // T1's Doran, with no game, at top in Morgan's place.
     const ace = await entry("Ace", BRO_SQUAD.map((row): Row => (row[0] === "top" ? ["top", "T1", "top", "Doran"] : row)));
     const youWhen = async (state: "live" | "final") => {
-      await t.run(async (ctx) => {
-        const row = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", 1)).unique())!;
-        await ctx.db.patch(row._id, { state });
-      });
+      await patchGameweek(t, season, 1, { state });
       return (await t.action(store.seriesLineOf, { season, series, entry: ace })).you;
     };
     // The 45 less Morgan's 8; Rich, off the bench for Doran, adds 4 at the week's end.
@@ -351,10 +341,7 @@ describe("one read for every manager (Convex's per-function read limit)", () => 
     const inWeek = await read();
     expect(inWeek.reads).toEqual({ season: 1, gameweeks: 1, games: 1 });
     // Gameweek 2's deadline moved to between game 1 and game 2.
-    await t.run(async (ctx) => {
-      const row = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", 2)).unique())!;
-      await ctx.db.patch(row._id, { deadline: OE_GAME_1.startedAt + 1 });
-    });
+    await patchGameweek(t, season, 2, { deadline: OE_GAME_1.startedAt + 1 });
     const past = await read();
     expect(past.reads.games).toBe(2);
     expect(past.series).toEqual(inWeek.series);

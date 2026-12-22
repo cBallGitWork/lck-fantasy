@@ -5,11 +5,13 @@ import { MADE_UP_2027 } from "../world/season.fixture";
 import { MS_PER_DAY } from "../../shared/time";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
+import { patchGameweek } from "../gameweeks/gameweek.setup";
 import { ENTRIES_PER_PAGE } from "../gameweeks/pointsStore";
+import { SQUAD, clozer, faker, kingen, player, scout, zeus } from "../signIn/store.setup";
 import { allPicks, pickKey, type Pick, type Squad } from "./squad";
-import { fullStrengthLine } from "./squads.fixture";
+import { fullStrengthLine, m } from "./squads.fixture";
 import { writeWeek } from "./storedWeek";
-import { SQUAD, clozer, faker, kingen, m, player, scout, season, won, world, zeus } from "./weekStore.setup";
+import { season, won, world } from "./weekStore.setup";
 
 const BUDGET = MADE_UP_2027.settings.budget!;
 const bdd = player("Bdd", "KT", "mid");
@@ -18,13 +20,12 @@ const bdd = player("Bdd", "KT", "mid");
 async function split2(data = season([1, 2, 2])) {
   const one = await world(data);
   await one.pass(1);
-  const seasonId = await one.t.run(async (ctx) => (await ctx.db.query("seasons").first())!._id);
   /** Passes Split 2's first deadline and runs its deadline job, as the cron does. */
   const deadline = async () => {
     await one.pass(2);
-    await one.t.action(internal.squads.priceMoveStore.movePrices, { season: seasonId, gameweeks: [2] });
+    await one.t.action(internal.squads.priceMoveStore.movePrices, { season: one.seasonId, gameweeks: [2] });
   };
-  return { ...one, seasonId, deadline };
+  return { ...one, deadline };
 }
 
 /** SQUAD with `out` swapped for `pickIn` where he stood. */
@@ -71,13 +72,10 @@ describe("Split 2 starts on an empty pitch (spec/03, Between the splits; Craig, 
   });
 
   test("TR-096: between the splits the window is locked until it opens, for a new team and the old alike (spec/03)", async () => {
-    const { t, saveSplitTeam, confirm } = await split2();
+    const { t, seasonId, saveSplitTeam, confirm } = await split2();
     // Gameweek 2 opens Split 2, 20 days off: its window opens 14 days before, in 6 days.
     const deadline = Date.now() + 20 * MS_PER_DAY;
-    await t.run(async (ctx) => {
-      const gameweek = (await ctx.db.query("gameweeks").collect()).find((row) => row.number === 2)!;
-      await ctx.db.patch(gameweek._id, { deadline });
-    });
+    await patchGameweek(t, seasonId, 2, { deadline });
     const locked = { rule: "transfersLocked", opensAt: deadline - 14 * MS_PER_DAY };
     expect(await refusal(saveSplitTeam(2, SQUAD))).toEqual(locked);
     expect(await refusal(confirm(2, [clozer, scout]))).toEqual(locked);

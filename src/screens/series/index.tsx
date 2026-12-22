@@ -13,7 +13,7 @@ export function SeriesScreen() {
   if (!view)
     return (
       <PageFrame screen="series" active="hub" account={SIGNED_IN}>
-        <Empty title={WORDS.noSuchSeries}>
+        <Empty wholePage title={WORDS.noSuchSeries}>
           <LinkGo go={{ to: PATHS.hub }}>{WORDS.hub}</LinkGo>
         </Empty>
       </PageFrame>

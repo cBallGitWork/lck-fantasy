@@ -129,8 +129,8 @@ type ParamName<P extends string> = P extends `${string}$${infer Name}/${infer Re
 type GoTo<P extends string> = ([ParamName<P>] extends [never] ? { to: P; params?: never } : { to: P; params: Record<ParamName<P>, string> }) & {
   /** A place on the page, after `#`: `/help#prices`. */
   hash?: string;
-  /** The query, after `?`: a card's opener, `?from=pickTeam`. */
-  search?: Record<string, string>;
+  /** The query, after `?`: a card's opener, `?from=pickTeam`. A number is passed as one, since the router quotes text that looks like it: `?week=%223%22`. */
+  search?: Record<string, string | number>;
 };
 
 /** Where a link goes inside Flol: a screen's path and every param it names, checked by the typecheck. */
@@ -140,7 +140,7 @@ export type Go = { [K in ScreenKey]: GoTo<(typeof PATHS)[K]> }[ScreenKey];
 export function pathTo(go: Go): string {
   const params: Record<string, string> = go.params ?? {};
   const path = go.to.replace(/\$(\w+)/g, (_, name: string) => encodeURIComponent(params[name] ?? ""));
-  const query = go.search ? `?${new URLSearchParams(go.search)}` : "";
+  const query = go.search ? `?${new URLSearchParams(Object.entries(go.search).map(([key, value]) => [key, String(value)]))}` : "";
   return `${path}${query}${go.hash ? `#${go.hash}` : ""}`;
 }
 
@@ -230,4 +230,4 @@ export const profileGo = (id: string): Go => ({ to: PATHS.profile, params: { man
 export const PROFILE_WEEK_SEARCH = "week";
 
 /** A manager's team for one week, his profile's Points on it, as FPL's Highest opens (Craig, 8 Dec 2026). */
-export const managerWeekGo = (id: string, week: number): Go => ({ ...profileGo(id), search: { [PROFILE_WEEK_SEARCH]: String(week) } });
+export const managerWeekGo = (id: string, week: number): Go => ({ ...profileGo(id), search: { [PROFILE_WEEK_SEARCH]: week } });

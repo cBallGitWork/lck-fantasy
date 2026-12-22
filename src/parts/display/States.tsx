@@ -15,24 +15,52 @@ export function Loading({ rows = 3, label = WORDS.loading }: { rows?: number; la
   );
 }
 
-/** Empty: a mark over it where the page draws one, a title and at most one short line (`No moves yet`), then at most one way on (`LCK hub ›`). `centre`: centred in a table's place, as Leagues'. */
-export function Empty({ title, line, mark, centre = false, children }: { title: string; line?: string; mark?: ReactNode; centre?: boolean; children?: ReactNode }) {
+/** Empty: a mark over it where the page draws one, a title and at most one short line (`No moves yet`), then at most one way on (`LCK hub ›`). `centre`: centred in a table's place, as Leagues'. `wholePage`: nothing else is on the page, so its title is the h1 focus lands on. */
+export function Empty({
+  title,
+  line,
+  mark,
+  centre = false,
+  wholePage = false,
+  children,
+}: {
+  title: string;
+  line?: string;
+  mark?: ReactNode;
+  centre?: boolean;
+  wholePage?: boolean;
+  children?: ReactNode;
+}) {
+  const Title = wholePage ? "h1" : "b";
   return (
     <div className={cx("state", centre && "state--centre")}>
       {mark}
-      <b className="state__title">{title}</b>
+      <Title className="state__title">{title}</Title>
       {line && <p className="state__line">{line}</p>}
       {children}
     </div>
   );
 }
 
-/** Error: the warning mark over a title and one line, and `Try again ›` where trying again can help (plate.md, States). `centre` as Empty's. */
-export function ErrorState({ title, line, onRetry, centre = false }: { title: string; line: string; onRetry?: () => void; centre?: boolean }) {
+/** Error: the warning mark over a title and one line, and `Try again ›` where trying again can help (plate.md, States). `centre` and `wholePage` as Empty's. */
+export function ErrorState({
+  title,
+  line,
+  onRetry,
+  centre = false,
+  wholePage = false,
+}: {
+  title: string;
+  line: string;
+  onRetry?: () => void;
+  centre?: boolean;
+  wholePage?: boolean;
+}) {
+  const Title = wholePage ? "h1" : "b";
   return (
     <div className={cx("state", centre && "state--centre")} role="alert">
       <WarnMark big />
-      <b className="state__title">{title}</b>
+      <Title className="state__title">{title}</Title>
       <p className="state__line">{line}</p>
       {onRetry && (
         <button type="button" className="state__retry key-bare" onClick={onRetry}>

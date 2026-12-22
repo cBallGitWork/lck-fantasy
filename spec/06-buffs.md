@@ -17,7 +17,7 @@ Open questions are in [docs/to-grill.md](../docs/to-grill.md).
   - the coach scores ×3 for one gameweek: kept in the code, unused by the 2027 buffs, so it can
     come back as data (Craig, 21 Dec 2026);
   - the week's transfers are free and unlimited (FPL's Wildcard);
-  - a squad for one week with no budget, no team cap and no roles (FPL's Free Hit, loosened).
+  - a squad for one week with no budget and no team cap (FPL's Free Hit, loosened).
 - A manager plays at most one buff a gameweek.
 - Playing a buff asks for a confirm first (Craig, 30 Nov 2026, "Yes to all").
 - Only Remake and Limitless change the transfers or a limit; the other buffs change points only
@@ -30,7 +30,7 @@ Open questions are in [docs/to-grill.md](../docs/to-grill.md).
 | Bench Boost | The bench scores too | Pick Team | FPL's Bench Boost |
 | Double Captain | A second Captain for the gameweek; both score ×2 and wear C (Craig, 17 Nov 2026; Dual Carry before) | Pick Team | none |
 | Remake | The week's transfers are free and unlimited, and stay (Craig, 21 Dec 2026) | Transfers | FPL's Wildcard |
-| Limitless | A squad for one week with no budget, no team cap and no roles; the old squad is back at the next deadline (Craig, 21 Dec 2026) | Transfers | FPL's Free Hit |
+| Limitless | A squad for one week with no budget and no team cap; the old squad is back at the next deadline (Craig, 21 and 22 Dec 2026) | Transfers | FPL's Free Hit |
 
 Where each is played follows FPL: the rebuilds on Transfers, the rest on Pick Team (Craig, 21 Dec
 2026).
@@ -59,13 +59,13 @@ Craig, 21 Dec 2026. It came back once knockouts stopped being unlimited
 
 ## Limitless
 
-Craig, 21 Dec 2026.
+Craig, 21 Dec 2026; roles kept, 22 Dec 2026.
 
 - For one gameweek the squad has no budget and no cap on players from one team.
-- Roles are off too: the 8 players may sit in any player slot. The coach slot still takes a
-  coach, and the squad is still 9. Example: four mids, a jungler, two supports and a top laner.
-- Auto-subs that week go into any empty player slot, not only the player's role or the flex.
-  Example: your mid plays no game and bench 1, a support, comes on in his place.
+- Everything else about the squad stays as in any week ([spec/01](01-squad-and-slots.md)): 9 in
+  the squad, each slot's role, at least one of each role, and auto-subs into the player's own role
+  or the flex. Example: five T1 starters over budget is fine; a mid in the top slot is not.
+- Roles were off in the first version; looser slots bring too many bugs (Craig, 22 Dec 2026).
 - At the next deadline the squad saved before Limitless comes back, with its bank.
 - Once confirmed it can't be cancelled or undone, as FPL's Free Hit.
 - It is invisible to the market, so the prices don't crash when the squads switch back: its

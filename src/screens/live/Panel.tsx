@@ -1,12 +1,12 @@
-import { Cake, DOT, gameNo, GoLink, LinkGo, LiveTag, NONE, NotFinalTag, SectionHead, TeamCode, VERSUS } from "../../parts";
-import { cardGo, PATHS, profileGo } from "../../paths";
+import { Cake, DOT, gameNo, GoLink, LinkGo, LiveTag, NotFinalTag, pointsOf, pointsOrNone, SectionHead, TeamCode, VERSUS } from "../../parts";
+import { cardGo, managerWeekGo, PATHS } from "../../paths";
 import { MarkBadge, RoleIcon } from "../../rift";
 import type { Panel, PanelPlayer, RestPlayer } from "./types";
 import { WORDS } from "./words";
 
 /** This series' games: `G1 4 · G2 1 Live 3/0/2`, a dash for a game with no reading. */
 function GameLine({ player }: { player: PanelPlayer }) {
-  const games = player.games.map((g, i) => `${gameNo(i + 1)} ${g ?? NONE}`).join(DOT);
+  const games = player.games.map((g, i) => `${gameNo(i + 1)} ${pointsOrNone(g)}`).join(DOT);
   return (
     <span className="live__games quiet num">
       {games}
@@ -32,7 +32,7 @@ function PlayerRow({ player }: { player: PanelPlayer }) {
         </span>
         <GameLine player={player} />
       </span>
-      <span className="live__points num">{player.points}</span>
+      <span className="live__points num">{pointsOf(player.points)}</span>
     </GoLink>
   );
 }
@@ -49,7 +49,7 @@ function RestRow({ player }: { player: RestPlayer }) {
         </small>
         {player.mark && <MarkBadge mark={player.mark} className="live__mark" />}
       </span>
-      <span className="live__points num">{player.points}</span>
+      <span className="live__points num">{pointsOf(player.points)}</span>
     </GoLink>
   );
 }
@@ -70,11 +70,11 @@ export function PointsPanel({ panel, down }: { panel: Panel; down?: boolean }) {
         {week.notFinal && <NotFinalTag />}
       </SectionHead>
       <div className="live__total">
-        <span className="live__key num">{week.total}</span>
+        <span className="live__key num">{pointsOf(week.total)}</span>
         <span className="live__avg">
           {WORDS.average} <b className="live__figure num">{week.average}</b>
         </span>
-        <GoLink className="live__avg" go={profileGo(week.highestBy)}>
+        <GoLink className="live__avg" go={managerWeekGo(week.highestBy, week.week)}>
           {WORDS.highest} <b className="live__figure num">{week.highest}</b>
           <span className="live__go">›</span>
         </GoLink>

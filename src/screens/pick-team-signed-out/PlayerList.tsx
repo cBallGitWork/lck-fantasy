@@ -1,5 +1,5 @@
 import { playerId } from "../../fixtures/week3";
-import { cx, Empty, formatWon, GoLink, Menu, NONE, pct, RowPlayer, SideSection } from "../../parts";
+import { cx, Empty, formatWon, GoLink, Menu, NONE, pct, pointsOrNone, RowPlayer, SideSection } from "../../parts";
 import { cardGo } from "../../paths";
 import { ROLE_KEYS, ROLE_NAME, RoleIcon, type RoleKey } from "../../rift";
 import type { GuestPlayer } from "./pick";
@@ -108,7 +108,7 @@ export function PlayerList({
                   </GoLink>
                 </td>
                 <td className="pick-team-signed-out__num num">{formatWon(p.priceWon)}</td>
-                <td className="pick-team-signed-out__num num">{p.points ?? NONE}</td>
+                <td className="pick-team-signed-out__num num">{pointsOrNone(p.points)}</td>
                 <td className="pick-team-signed-out__num num">{p.ownedPct === null ? NONE : pct(p.ownedPct)}</td>
                 <td className="pick-team-signed-out__next">{nextAgainst(next[p.team])}</td>
                 <td>

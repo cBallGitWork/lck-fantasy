@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Crest, cx, Hint, MeDot, PlayerPhoto, selectable, Tag } from "../parts";
+import { Cake, Crest, cx, Hint, MeDot, PlayerPhoto, selectable, Tag } from "../parts";
 import "./Lineup.css";
 import type { RoleKey, SlotKey } from "./roles";
 import { LINEUP_ORDER } from "./roles";
@@ -55,6 +55,7 @@ export function LineupCard(p: LineupCardProps) {
       <div className="pcard__name" title={p.name}>
         {p.name}
         {p.me && <MeDot />}
+        <Cake name={p.name} />
       </div>
       <div className="pcard__team quiet">{p.plays ? teamPlays(p.team, p.plays) : p.team}</div>
       {p.next !== undefined && <div className="pcard__next">{p.next}</div>}

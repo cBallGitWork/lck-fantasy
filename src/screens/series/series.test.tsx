@@ -226,6 +226,15 @@ describe("final, 2–1 (1440-21.png)", () => {
   });
 });
 
+test("two solo kills in one game count as two, as each scores (spec/05, Solo kill +1 each; approved/series/series.html)", () => {
+  const { series } = SERIES_VIEWS.final;
+  const [first, ...rest] = series.home.players;
+  const twice = first!.games.map((game, i) => (game && i === 0 ? { ...game, lines: [LINE.solo, LINE.solo] } : game && { ...game, lines: [] }));
+  const home = { ...series.home, players: [{ ...first!, games: twice }, ...rest] };
+  const rows = events(html(<SeriesFinal series={{ ...series, home }} account={account} />));
+  expect(rows.find((row) => row[1] === EVENT.solo)?.[0]).toContain(`${first!.name} (2)`);
+});
+
 describe("live (1440-live.png)", () => {
   const view = <SeriesLive series={SERIES_VIEWS.live.series} account={account} />;
   const out = html(view);

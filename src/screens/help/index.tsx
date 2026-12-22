@@ -1,6 +1,5 @@
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../../../convex/scoring/scoring.fixture";
 import { browserZone } from "../../parts";
 import { PATHS, RULES_HASH } from "../../paths";
 import { SEASON_DATA as season, TIER_CUTOFFS } from "../../../shared/region";
@@ -8,14 +7,12 @@ import type { HelpData } from "./facts";
 import { HelpPage } from "./HelpPage";
 import "./help.css";
 
-/**
- * The scoring tables the game's own tests score with (spec/05), and the tier cut-offs (spec/08) and
- * the split's deadlines from the season's data, until the backend serves the competition's live ones.
- */
+/** The scoring tables (spec/05), the tier cut-offs (spec/08) and the split's deadlines, from the season's
+ *  data until the backend serves the competition's live ones. */
 export const HELP_DATA: Omit<HelpData, "zone"> = {
-  player: SPEC_PLAYER_TABLE,
-  coach: SPEC_COACH_TABLE,
-  series: SPEC_SERIES_RULES,
+  player: season.settings.scoring.player,
+  coach: season.settings.scoring.coach,
+  series: season.settings.scoring.series,
   tiers: TIER_CUTOFFS,
   deadlines: season.gameweeks.map((gw) => ({ week: gw.number, deadline: gw.deadline })),
 };

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { bestOf, cx, DOT, LinkGo, LiveTag, Menu, Panel, score, TeamCode } from "../../parts";
+import { bestOf, cx, DOT, LinkGo, LiveTag, Menu, Panel, pointsOf, score, TeamCode } from "../../parts";
 import { PATHS } from "../../paths";
 import { MarkBadge } from "../../rift";
 import { streamLabel, type Stream } from "../../fixtures/streams";
@@ -92,7 +92,7 @@ export function StreamPanel({ data, onPickStream }: { data: HomeLiveData; onPick
                       </span>
                     </td>
                     <td className="home__fig num">
-                      <b>{p.points}</b>
+                      <b>{pointsOf(p.points)}</b>
                     </td>
                   </tr>
                 ))}

@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { Crest, cx, DOT, FinalTag, GoLink, LinkGo, LiveTag, NotFinalTag, PageFrame, score, TabPanel, Tabs, Tag, teamColour, Time, VERSUS, weekLine } from "../../parts";
+import { Crest, cx, DOT, FinalTag, GoLink, LinkGo, LiveTag, NotFinalTag, PageFrame, pointsOf, score, TabPanel, Tabs, Tag, teamColour, Time, VERSUS, weekLine } from "../../parts";
 import { PATHS } from "../../paths";
 import "./series.css";
 import { RosterBoard } from "./Board";
@@ -68,7 +68,7 @@ function YouAverage({ line }: { line: SeriesLine }) {
       {line.you !== null && (
         <>
           <span className="series__you">
-            {WORDS.you} <b className="num">{line.you}</b>
+            {WORDS.you} <b className="num">{pointsOf(line.you)}</b>
           </span>
           <i>{DOT}</i>
         </>

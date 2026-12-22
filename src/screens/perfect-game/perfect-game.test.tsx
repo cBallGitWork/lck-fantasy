@@ -177,3 +177,7 @@ test("a path names its week: /perfect-game the current one; a week with no perfe
     expect(out, at).not.toContain("Split 1 Week 3");
   }
 });
+
+test("Highest › opens that week's team, not the top manager's current week (Craig, 8 Dec 2026)", () => {
+  expect(html(<PerfectGame game={WEEK2} view="Rift view" />)).toContain(`href="/manager/${WEEK2.highestBy}?week=%222%22"`);
+});

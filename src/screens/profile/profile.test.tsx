@@ -70,7 +70,7 @@ describe("Points", () => {
     expect(markup).toContain('href="/player/kiin"');
     expect(markup).toContain('href="/coach/kkoma"');
     expect(markup).not.toContain('href="/player/kkoma"');
-    expect(markup).toContain('href="/manager/marco-ruiz"');
+    expect(markup).toContain('href="/manager/marco-ruiz?week=%223%22"');
     expect(markup).not.toContain('href="/perfect-game"');
     for (const id of ["overall", "south-korea", "gen-supporters", "pub-league"]) expect(markup).toContain(`href="/leagues/${id}"`);
   });
@@ -143,6 +143,13 @@ test("the hangul banner is in the favourite team's colours, not grey text (spec/
   const baron = { ...PROFILE, manager: { ...PROFILE.manager, hangul: MANAGER.hangul, favouriteTeam: MANAGER.favouriteTeam } };
   expect(banner(baron)).toContain(`style="background:${teamBanner("T1")!.ground}`);
   expect(banner(baron)).toContain(">바론 스틸 FC<");
+});
+
+test("with no hangul banner the profile shows just the team name, once (spec/12-pages.md:436-437; Craig, 17 Nov 2026)", () => {
+  const markup = html(page("Points", { ...PROFILE, manager: { ...PROFILE.manager, hangul: "" } }));
+  expect(markup).not.toContain("hangul-banner");
+  expect(markup).toContain(`<h1 class="profile__hangul">${PROFILE.manager.team}</h1>`);
+  expect(markup.split(PROFILE.manager.team)).toHaveLength(2);
 });
 
 describe("her tier", () => {

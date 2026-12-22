@@ -2,7 +2,8 @@
 // before it starts, and every game of it is read from the series' scheduled start. A game that never
 // starts is read until its series is over on the page, or its season's `stopAfterHours` pass, then no
 // more, with no alert (Craig, 2 Dec 2026). A game already being read, or pasted in, is left as it is.
-// A series postponed after its start waits again, and is read on its new date.
+// A series postponed after its start waits again, and is read on its new date, but for a game that had
+// already sent a reading: an admin pastes that one in again.
 import { v } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import { internal } from "../_generated/api";

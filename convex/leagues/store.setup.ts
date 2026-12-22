@@ -8,7 +8,7 @@ import schema from "../schema";
 import { modules, signedInAs } from "../test.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import { MADE_UP_2027 } from "../world/season.fixture";
-import { lckOeId } from "../world/teams.fixture";
+import { storeTeam } from "../world/teams.fixture";
 import { MS_PER_HOUR } from "../../shared/time";
 
 export const store = internal.leagues.store;
@@ -21,8 +21,8 @@ export type T = Awaited<ReturnType<typeof world>>["t"];
 export async function world({ transactionLimits = false }: Pick<Parameters<typeof convexTest>[0], "transactionLimits"> = {}) {
   const t = convexTest({ schema, modules, transactionLimits });
   const [t1, gen] = await t.run(async (ctx) => [
-    await ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }),
-    await ctx.db.insert("teams", { name: "Gen.G", oeId: lckOeId("GEN") }),
+    await storeTeam(ctx, "T1"),
+    await storeTeam(ctx, "GEN", "Gen.G"),
   ]);
   const lck = await t.mutation(internal.world.season.loadSeason, { data: MADE_UP_2027 });
   await passDeadlines(t, 0);

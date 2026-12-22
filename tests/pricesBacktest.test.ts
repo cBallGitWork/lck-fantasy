@@ -8,17 +8,15 @@ import { oeGames, oeSeriesGame, parseOeCsv } from "../convex/feeds/oraclesElixir
 import { scoreCoachGame, scorePlayerGame, total } from "../convex/scoring/game";
 import { coachSeriesPoints, playerSeriesPoints } from "../convex/scoring/series";
 import { SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../convex/scoring/scoring.fixture";
-import { PRICE_SETTINGS } from "../convex/squads/squads.fixture";
+import { m, PRICE_SETTINGS } from "../convex/squads/squads.fixture";
 import { firstPrices, nextPrices, type FirstPriceInput } from "../convex/squads/prices";
 import { PLAYER_ROLES, type Role } from "../convex/squads/squad";
 import { playerGameStats, teamGameStats } from "../convex/stats/gameStats";
 import { groupSeries } from "../convex/world/series";
-import { WON_PER_M } from "../shared/money";
 import { sum } from "../shared/sum";
 import { MS_PER_WEEK } from "../shared/time";
 
 const S = PRICE_SETTINGS;
-const m = (x: number) => x * WON_PER_M;
 const BUDGET = m(100);
 /** spec/02, The formula, 8: Craig's hand prices for the backtest. */
 const BY_HAND: Record<string, number> = { Chovy: m(23), Faker: m(15) };

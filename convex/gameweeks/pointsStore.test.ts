@@ -9,7 +9,7 @@ import { BRO_SQUAD, KRX_OE_ID, T1_SQUAD, threeTransfers, world, type Row } from 
 import { gameweekOf } from "./gameweek";
 import { patchGameweek } from "./gameweek.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
-import { lckOeId } from "../world/teams.fixture";
+import { lckOeId, storeTeam } from "../world/teams.fixture";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 
 const store = internal.gameweeks.pointsStore;
@@ -96,7 +96,7 @@ describe("the other region's week, played at the same time, stays out of this on
     const stored = await world();
     const { t, season, entry } = stored;
     const ace = await entry("Ace", BRO_SQUAD);
-    const lec = await t.run(async (ctx) => [await ctx.db.insert("teams", { name: "G2", oeId: "oe-g2" }), await ctx.db.insert("teams", { name: "Fnatic", oeId: "oe-fnc" })] as const);
+    const lec = await t.run(async (ctx) => [await storeTeam(ctx, "G2"), await storeTeam(ctx, "FNC", "Fnatic")] as const);
     return { ...stored, lec, week: () => t.action(store.weekPointsOf, { season, gameweek: 1, entry: ace }) };
   }
 

@@ -4,6 +4,7 @@ import { api, internal } from "../_generated/api";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { LCK_2027 } from "../world/season";
+import { LCK } from "../world/season.fixture";
 import { GEN, KIIN, LIVE_WINDOWS, LYON } from "./fixtures/live.fixture";
 import type { LiveWindow } from "./liveWindow";
 import { MS_PER_MINUTE } from "../../shared/time";
@@ -32,7 +33,7 @@ afterEach(() => {
 async function watched(...games: string[]) {
   const t = convexTest(schema, modules);
   await t.mutation(internal.world.season.loadSeason, {});
-  for (const esportsGameId of games) await t.mutation(internal.feeds.live.watchLiveGame, { competition: "LCK", year: 2027, esportsGameId });
+  for (const esportsGameId of games) await t.mutation(internal.feeds.live.watchLiveGame, { ...LCK, esportsGameId });
   return t;
 }
 

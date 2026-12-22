@@ -6,7 +6,7 @@ import type { Id } from "../_generated/dataModel";
 import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import schema from "../schema";
 import { modules } from "../test.setup";
-import { lckOeId } from "../world/teams.fixture";
+import { lckOeId, storeTeam } from "../world/teams.fixture";
 import { pickKey, type Pick } from "../squads/squad";
 import { pickOfPrice, priceRowsOf } from "../world/season";
 import { WON_PER_M } from "../../shared/money";
@@ -66,7 +66,7 @@ export async function world() {
   const { series, t1 } = await t.run(async (ctx) => {
     const drx = (await ctx.db.query("teams").withIndex("by_oeId", (q) => q.eq("oeId", DRX)).unique())!;
     await ctx.db.patch(drx._id, { oeId: KRX_OE_ID });
-    const t1 = await ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") });
+    const t1 = await storeTeam(ctx, "T1");
     return { series: (await ctx.db.query("series").first())!._id, t1 };
   });
   await patchGameweek(t, season, 1, { deadline: OE_GAME_1.startedAt - MS_PER_HOUR });

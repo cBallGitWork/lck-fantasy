@@ -7,10 +7,11 @@ import { MS_PER_DAY } from "../../shared/time";
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import { patchGameweek } from "../gameweeks/gameweek.setup";
 import { ENTRIES_PER_PAGE } from "../gameweeks/pointsStore";
+import { SQUAD, clozer, faker, kingen, player, scout, zeus } from "../signIn/store.setup";
 import { allPicks, pickKey, type Pick, type Squad } from "./squad";
-import { fullStrengthLine } from "./squads.fixture";
+import { fullStrengthLine, m } from "./squads.fixture";
 import { writeWeek } from "./storedWeek";
-import { SQUAD, clozer, faker, kingen, m, player, scout, season, won, world, zeus } from "./weekStore.setup";
+import { season, won, world } from "./weekStore.setup";
 
 const BUDGET = MADE_UP_2027.settings.budget!;
 const bdd = player("Bdd", "KT", "mid");
@@ -19,13 +20,12 @@ const bdd = player("Bdd", "KT", "mid");
 async function split2(data = season([1, 2, 2])) {
   const one = await world(data);
   await one.pass(1);
-  const seasonId = await one.t.run(async (ctx) => (await ctx.db.query("seasons").first())!._id);
   /** Passes Split 2's first deadline and runs its deadline job, as the cron does. */
   const deadline = async () => {
     await one.pass(2);
-    await one.t.action(internal.squads.priceMoveStore.movePrices, { season: seasonId, gameweeks: [2] });
+    await one.t.action(internal.squads.priceMoveStore.movePrices, { season: one.seasonId, gameweeks: [2] });
   };
-  return { ...one, seasonId, deadline };
+  return { ...one, deadline };
 }
 
 /** SQUAD with `out` swapped for `pickIn` where he stood. */

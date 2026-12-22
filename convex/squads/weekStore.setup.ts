@@ -1,57 +1,23 @@
-// The weekly saves' test world (weekStore.ts): data/lck's 2027 season, one manager signed in with a
-// squad, and each save as he sends it. Its name's two dots keep it out of the deployment. A test file
-// using it mocks convex/world/teams with the made-up LEC, as weekStore.test.ts does.
-import { convexTest } from "convex-test";
-import { WON_PER_M } from "../../shared/money";
+// The weekly saves' test world (weekStore.ts): sign-up's (signIn/store.setup.ts, which never imports
+// this one), its manager signed up with SQUAD, and each weekly save as he sends it. Its name's two
+// dots keep it out of the deployment. A test file using it mocks convex/world/teams with the made-up
+// LEC, as weekStore.test.ts does.
+import type { convexTest } from "convex-test";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
-import { api, internal } from "../_generated/api";
+import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
 import { gameweeksOf } from "../gameweeks/gameweek";
-import schema from "../schema";
-import { modules, signedInAs } from "../test.setup";
+import { world as signUpWorld } from "../signIn/store.setup";
 import { pricedPickOf, requireSeasonById, type SeasonFile } from "../world/season";
-import { MADE_UP_2027 } from "../world/season.fixture";
-import { lckOeId } from "../world/teams.fixture";
+import { LCK, MADE_UP_2027 } from "../world/season.fixture";
 import type { Pick, Squad } from "./squad";
 import { storedWeek, transfersAt } from "./storedWeek";
 
 export const week = internal.squads.weekStore;
-export const LCK = { competition: "LCK", year: 2027 };
-export const ACCOUNT = "craig";
 const at = (ms: number) => new Date(ms).toISOString();
-export const player = (id: string, teamId: string, role: Pick["role"]): Pick => ({ id, teamId, role });
-export const m = (won: number) => won * WON_PER_M;
 /** A player's made-up first price, by handle. */
 export const won = (handle: string) => MADE_UP_2027.prices[0]!.picks.find((p) => p.handle === handle)!.won;
-
-export const zeus = player("Zeus", "HLE", "top");
-export const oner = player("Oner", "T1", "jungle");
-export const faker = player("Faker", "T1", "mid");
-export const ruler = player("Ruler", "GEN", "bot");
-export const delight = player("Delight", "HLE", "support");
-export const clozer = player("Clozer", "BRO", "mid");
-export const kt = player("KT", "KT", "coach");
-export const clear = player("Clear", "BFX", "top");
-export const hype = player("Hype", "KRX", "bot");
-export const scout = player("Scout", "NS", "mid");
-export const kingen = player("Kingen", "NS", "top");
-export const diable = player("Diable", "BFX", "bot");
-export const kellin = player("Kellin", "BFX", "support");
-
-// ₩94m of 100: a bank of 6. Faker, the priciest starter, is Captain.
-export const SQUAD: Squad = {
-  starters: [
-    { slot: "top", pick: zeus },
-    { slot: "jungle", pick: oner },
-    { slot: "mid", pick: faker },
-    { slot: "bot", pick: ruler },
-    { slot: "support", pick: delight },
-    { slot: "flex", pick: clozer },
-    { slot: "coach", pick: kt },
-  ],
-  bench: [clear, hype],
-};
 
 /** Long enough ago that the gameweek after has loaded: past data/lck's loading minutes (spec/03). */
 const LOADED = 2 * MS_PER_HOUR;
@@ -67,22 +33,14 @@ export function season(splits = [1, 1, 1]): SeasonFile {
 }
 
 export async function world(data = season()) {
-  const t = convexTest(schema, modules);
-  await t.mutation(internal.world.season.loadSeason, { data });
-  const t1 = await t.run((ctx) => ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }));
-  const me = signedInAs(t, ACCOUNT);
-  const { entry } = await me.mutation(api.signIn.store.saveNewTeam, {
-    ...LCK,
-    squad: SQUAD,
-    teamName: "Baron Steal FC",
-    favouriteTeam: t1,
-    country: "GB",
-    agreedVersion: "2026-11-18",
-  });
+  const { t, t1, seasonId, as, save } = await signUpWorld(data);
+  const me = as();
+  const { entry } = await save();
   const args = (gameweek: number) => ({ ...LCK, gameweek });
   return {
     t,
     t1,
+    seasonId,
     me,
     entry,
     confirm: (gameweek: number, ...transfers: [Pick, Pick][]) =>
@@ -96,10 +54,7 @@ export async function world(data = season()) {
     bank: () => t.run(async (ctx) => (await ctx.db.get(entry))!.bank),
     /** A price for `pick` from `fromGameweek`, as a move or a split's fresh prices store it. */
     price: (pick: Pick, fromGameweek: number, money: number) =>
-      t.run(async (ctx) => {
-        const { _id } = (await ctx.db.query("seasons").first())!;
-        await ctx.db.insert("prices", { season: _id, fromGameweek, ...pricedPickOf(pick), won: money });
-      }),
+      t.run((ctx) => ctx.db.insert("prices", { season: seasonId, fromGameweek, ...pricedPickOf(pick), won: money })),
     /** Moves gameweek `number`'s deadline `ago` into the past, the week after loaded by default, and
      *  every earlier one an hour apart before it. */
     pass: (number: number, ago = LOADED) =>

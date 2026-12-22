@@ -6,7 +6,9 @@ vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture"
 import { refusal } from "../refusal.setup";
 import { INVITE_CAP } from "./invites";
 import type { SaveRefusal } from "./store";
-import { LCK, season, stored, world } from "./store.setup";
+import { season, stored, world } from "./store.setup";
+import { LCK } from "../world/season.fixture";
+import { storeTeam } from "../world/teams.fixture";
 
 describe("a closed test signs up only those Craig invites (spec/10, The road to launch, step 2)", () => {
   const invites = internal.signIn.invites;
@@ -50,7 +52,7 @@ describe("a closed test signs up only those Craig invites (spec/10, The road to 
     await t.mutation(internal.world.season.loadSeason, { data: closed("LEC") });
     const code = await t.mutation(invites.makeInvite, { for: "Sam" });
     await save({ invite: code });
-    const g2 = await t.run((ctx) => ctx.db.insert("teams", { name: "G2", oeId: "oe-g2" }));
+    const g2 = await t.run((ctx) => storeTeam(ctx, "G2"));
     await save({ competition: "LEC", favouriteTeam: g2 });
     expect(await hasTeam({ competition: "LEC", year: 2027 })).toBe(true);
   });
@@ -60,7 +62,7 @@ describe("a closed test signs up only those Craig invites (spec/10, The road to 
     await t.mutation(internal.world.season.loadSeason, { data: closed("LEC") });
     const [sams, jos] = [await t.mutation(invites.makeInvite, { for: "Sam" }), await t.mutation(invites.makeInvite, { for: "Jo" })];
     await save({ account: "sam", invite: sams });
-    const g2 = await t.run((ctx) => ctx.db.insert("teams", { name: "G2", oeId: "oe-g2" }));
+    const g2 = await t.run((ctx) => storeTeam(ctx, "G2"));
     await save({ account: "sam", invite: jos, competition: "LEC", favouriteTeam: g2 });
     expect(await t.query(invites.invites, {})).toMatchObject([{ for: "Sam", usedAt: expect.any(Number) }, { for: "Jo", usedAt: null }]);
     await save({ account: "jo", invite: jos });

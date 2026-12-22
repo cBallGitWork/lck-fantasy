@@ -4,18 +4,16 @@ import { convexTest } from "convex-test";
 import { expect, test } from "vitest";
 import { api, internal } from "../convex/_generated/api";
 import type { SeasonFile } from "../convex/world/season";
-import { MADE_UP_2027 } from "../convex/world/season.fixture";
-import { lckOeId } from "../convex/world/teams.fixture";
+import { LCK, MADE_UP_2027 } from "../convex/world/season.fixture";
+import { storeTeam } from "../convex/world/teams.fixture";
 import schema from "../convex/schema";
-import { modules } from "../convex/test.setup";
+import { modules, signedInAs } from "../convex/test.setup";
 import { PLAYERS, RULES } from "../src/screens/pick-team-signed-out/fixtures";
 import { keepGuestSquad, readGuestSquad } from "../src/screens/pick-team-signed-out/guestSquad";
 import { add, autoFilled, EMPTY_SQUAD, guestPlayerOf, saveBlock } from "../src/screens/pick-team-signed-out/pick";
 import { savedOrRefused } from "../src/screens/pick-team-signed-out/save";
 import { keptStorage } from "../src/testing/storage";
 import { MS_PER_DAY } from "../shared/time";
-
-const LCK = { competition: "LCK", year: 2027 };
 
 /** data/lck's 2027 season on the screens' made-up prices, its next deadline a day off. */
 const season: SeasonFile = {
@@ -40,8 +38,8 @@ test("pick as a guest, Auto-fill, come back, Save team: the squad becomes the en
   // Save team: signs in, names the team, and the server takes it.
   const t = convexTest(schema, modules);
   await t.mutation(internal.world.season.loadSeason, { data: season });
-  const t1 = await t.run((ctx) => ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }));
-  const guest = t.withIdentity({ subject: "guest|session" });
+  const t1 = await t.run((ctx) => storeTeam(ctx, "T1"));
+  const guest = signedInAs(t, "guest");
   const saved = await guest.mutation(api.signIn.store.saveNewTeam, {
     ...LCK,
     squad: back.kept === "squad" ? back.squad : EMPTY_SQUAD,
@@ -59,14 +57,14 @@ test("pick as a guest, Auto-fill, come back, Save team: the squad becomes the en
 test("on the server's players: Auto-fill, Save team saves, a second Save is refused and said, and Log in finds the team", async () => {
   const t = convexTest(schema, modules);
   await t.mutation(internal.world.season.loadSeason, { data: season });
-  await t.run((ctx) => ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }));
+  await t.run((ctx) => storeTeam(ctx, "T1"));
   const read = await t.query(api.signIn.frontDoor.frontDoor, LCK);
   if (read === null) throw new Error("The front door has nothing to pick for.");
   const players = read.picks.map(guestPlayerOf);
   const squad = autoFilled(EMPTY_SQUAD, players, read.rules, () => 0.5);
   expect(saveBlock(squad, players, read.rules)).toBeUndefined();
 
-  const guest = t.withIdentity({ subject: "guest|session" });
+  const guest = signedInAs(t, "guest");
   const [t1] = read.teams;
   const save = () =>
     savedOrRefused(

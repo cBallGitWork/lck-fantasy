@@ -6,3 +6,6 @@ import madeUp from "../../src/fixtures/prices.json";
 
 /** data/lck/season-2027.json with the made-up first prices and no price line. */
 export const MADE_UP_2027: SeasonFile = { ...LCK_2027, prices: madeUp.prices as SeasonFile["prices"], priceLines: undefined };
+
+/** The LCK's 2027 season as a call names it. */
+export const LCK = { competition: LCK_2027.competition.name, year: LCK_2027.year };

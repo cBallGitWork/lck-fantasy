@@ -8,6 +8,7 @@ import type { OeRow } from "../feeds/oraclesElixir";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { LCK_2027 } from "../world/season";
+import { LCK } from "../world/season.fixture";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 
 /** Thu 14 Jan 2027, 12:00 KST: after Week 1's deadline, with Week 4 still to come, so LCK 2027 is in play. */
@@ -73,7 +74,7 @@ afterEach(() => {
 async function season({ driveId = DRIVE_ID }: { driveId?: string | null } = {}) {
   const t = convexTest({ schema, modules, transactionLimits: true });
   await t.mutation(internal.world.season.loadSeason, {});
-  if (driveId !== null) await t.mutation(internal.feeds.settled.setOeFile, { competition: "LCK", year: 2027, driveId });
+  if (driveId !== null) await t.mutation(internal.feeds.settled.setOeFile, { ...LCK, driveId });
   return t;
 }
 

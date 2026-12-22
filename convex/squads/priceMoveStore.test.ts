@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { WON_PER_M } from "../../shared/money";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { SIM_SETTING } from "../admin/clock";
@@ -9,7 +8,7 @@ import { ENTRIES_PER_PAGE, gameweekSeriesPoints } from "../gameweeks/pointsStore
 import type * as PointsStore from "../gameweeks/pointsStore";
 import { patchGameweek } from "../gameweeks/gameweek.setup";
 import { MADE_UP_2027 } from "../world/season.fixture";
-import { fullStrengthLine } from "./squads.fixture";
+import { fullStrengthLine, m } from "./squads.fixture";
 import { latestPicks } from "./storedWeek";
 import type * as StoredWeek from "./storedWeek";
 import { lckOeId } from "../world/teams.fixture";
@@ -26,7 +25,6 @@ vi.mock("./storedWeek", async (real) => {
 });
 
 const movePrices = internal.squads.priceMoveStore.movePrices;
-const m = (x: number) => Math.round(x * WON_PER_M);
 const FIRST = MADE_UP_2027.prices[0]!.picks;
 const PRICE_LINES = [fullStrengthLine(1)];
 /** A price row's pick by handle, or a coach by its team's code. */

@@ -112,7 +112,7 @@ export function oeGame(gameId: string, rows: readonly OeRow[]): OeGame {
   return {
     gameId,
     league: text(first, "league"),
-    startedAt: utc(text(first, "date")),
+    startedAt: rowStart(first),
     gameNumber: num(first, "game"),
     patch: text(first, "patch"),
     lengthSeconds: num(first, "gamelength"),
@@ -174,6 +174,9 @@ export function num(row: OeRow, column: string): number {
 function flag(row: OeRow, column: string): boolean {
   return num(row, column) === 1;
 }
+
+/** The start of the game a row is of, in ms since the epoch. */
+export const rowStart = (row: OeRow): number => utc(text(row, "date"));
 
 function utc(date: string): number {
   const ms = Date.parse(`${date.replace(" ", "T")}Z`);

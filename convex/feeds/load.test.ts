@@ -9,7 +9,7 @@ import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { BRION, DRX, gameOnePlayer, OE_FIXTURE_GAMES, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1, OE_SERIES_GAMES, playerIn } from "./fixtures/oe.fixture";
 import { leaguepediaPage } from "./fixtures/leaguepedia.fixture";
 import { leaguepediaGameKey } from "./leaguepedia";
-import { MS_PER_HOUR } from "../../shared/time";
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 import { storedSeriesGames } from "../stats/storedSeries";
 import { pickKey } from "../squads/squad";
 import { teamCodesOf } from "../world/teams";
@@ -169,6 +169,58 @@ describe("re-running a load", () => {
     expect(await clozer()).toMatchObject({ handle: "Clozer", name: "ClozerNew" });
     await t.mutation(internal.feeds.load.loadOracleElixir, { rows: later.flat(), league: OE_FIXTURE_LEAGUE });
     expect(await clozer()).toMatchObject({ handle: "Clozer", name: "Clozer" });
+  });
+
+  // spec/11-live-points.md, Final: "shown under the new name" (Craig, 8 Dec 2026), whatever order games load in.
+  test("an older game corrected after a rename leaves the new names, a player's and a team's; a later game back under the old ones shows them", async () => {
+    const t = convexTest(schema, modules);
+    const load = (rows: typeof OE_FIXTURE_ROWS) => t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: OE_FIXTURE_LEAGUE });
+    /** The fixture's series again, `days` later. */
+    const seriesAfter = (days: number) =>
+      OE_FIXTURE_ROWS.map((row) => ({
+        ...row,
+        gameid: `${row.gameid}-${days}`,
+        date: new Date(Date.parse(`${row.date}Z`) + days * MS_PER_DAY).toISOString().slice(0, 19).replace("T", " "),
+      }));
+    const renamed = (rows: typeof OE_FIXTURE_ROWS) =>
+      rows.map((row) => ({ ...row, playername: row.playername === "Clozer" ? "ClozerNew" : row.playername!, teamname: row.teamid === BRION ? "BRION New" : row.teamname! }));
+    const names = () =>
+      t.run(async (ctx) => {
+        const clozer = await ctx.db.query("players").withIndex("by_oeId", (q) => q.eq("oeId", gameOnePlayer("Clozer").playerId)).unique();
+        const brion = await ctx.db.query("teams").withIndex("by_oeId", (q) => q.eq("oeId", BRION)).unique();
+        return [clozer!.name ?? clozer!.handle, brion!.name];
+      });
+    const oldNames = ["Clozer", OE_FIXTURE_ROWS.find((row) => row.teamid === BRION)!.teamname];
+    const newNames = ["ClozerNew", "BRION New"];
+    await load(OE_FIXTURE_ROWS);
+    await load(renamed(seriesAfter(3)));
+    expect(await names()).toEqual(newNames);
+    // Corrected one by one, and an older series loaded for the first time.
+    for (const gameId of GAME_IDS) await load(OE_FIXTURE_ROWS.filter((row) => row.gameid === gameId));
+    await load(seriesAfter(-3));
+    expect(await names()).toEqual(newNames);
+    // The latest series' own last game corrected to the old names: it is the latest, so it says them.
+    await load(seriesAfter(3).filter((row) => row.gameid === `${GAME_IDS.at(-1)}-3`));
+    expect(await names()).toEqual(oldNames);
+    await load(renamed(seriesAfter(6)));
+    expect(await names()).toEqual(newNames);
+    await load(seriesAfter(9));
+    expect(await names()).toEqual(oldNames);
+    // One load with the newer series first in the file.
+    await load([...renamed(seriesAfter(15)), ...seriesAfter(12)]);
+    expect(await names()).toEqual(newNames);
+    // The latest game's start put right too, ten minutes earlier: still the latest.
+    const latest = seriesAfter(15).filter((row) => row.gameid === `${GAME_IDS.at(-1)}-15`);
+    await load(latest.map((row) => ({ ...row, date: new Date(Date.parse(`${row.date}Z`) - 10 * MS_PER_MINUTE).toISOString().slice(0, 19).replace("T", " ") })));
+    expect(await names()).toEqual(oldNames);
+    // A later forfeit names nobody.
+    await t.run(async (ctx) => {
+      const { teams, score } = (await ctx.db.query("series").first())!;
+      const at = Date.parse(`${latest[0]!.date}Z`) + 30 * MS_PER_DAY;
+      await ctx.db.insert("series", { teams, score, forfeitAt: at, endedAt: at, settledStatsIn: true, waiting: [] });
+    });
+    await load(renamed(seriesAfter(18)));
+    expect(await names()).toEqual(newNames);
   });
 
   test("a team's games under a past Oracle's Elixir id score under its code (DA-604)", async () => {

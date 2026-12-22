@@ -161,6 +161,37 @@ describe("fetching settled stats", () => {
     expect(await clozerKills(t)).toBe(before);
   });
 
+  // spec/11-live-points.md, Final: once the gameweek is final "the week's points and ranks never move".
+  test.each([
+    ["into", "final", "toCome"],
+    ["out of", "toCome", "final"],
+  ] as const)("a date corrected %s a final week leaves the game as it was, and one alert names it", async (_, week1, week2) => {
+    serve();
+    const t = await season();
+    await run(t);
+    const before = await games(t);
+    const game1Start = before.find((g) => g.oeId === GAME_1)!.startedAt;
+    const setWeek = (number: number, deadline: number, state: "final" | "toCome") =>
+      t.run(async (ctx) => {
+        const week = (await ctx.db.query("gameweeks").collect()).find((gw) => gw.number === number)!;
+        await ctx.db.patch(week._id, { deadline, state });
+      });
+    await setWeek(1, game1Start - 7 * MS_PER_DAY, week1);
+    await setWeek(2, game1Start - MS_PER_HOUR, week2);
+    const corrected = new Date(game1Start - 3 * MS_PER_DAY).toISOString().slice(0, 19).replace("T", " ");
+    serve({ drive: { text: fileWith("date", corrected, (row) => row.gameid === GAME_1) } });
+    // The next two fetches, and one days later: told once, ever.
+    for (const after of [FETCH_EVERY, 2 * FETCH_EVERY, 3 * MS_PER_DAY]) {
+      vi.setSystemTime(T0 + after);
+      await run(t);
+    }
+    expect(await games(t)).toEqual(before);
+    const [alert, ...rest] = await alerts(t);
+    expect(rest).toEqual([]);
+    expect(alert).toMatchObject({ kind: "fetchFailed", names: [GAME_1] });
+    expect(alert!.message).toContain(corrected);
+  });
+
   test("a complete game a later file marks partial stays as it is", async () => {
     serve();
     const t = await season();

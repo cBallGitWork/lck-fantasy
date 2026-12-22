@@ -177,6 +177,81 @@ describe("a series postponed after its start", () => {
   });
 });
 
+// spec/11, Live: a game is read from its series' scheduled start until 6 hours after it, however late the page gives that start.
+describe("a new start posted late", () => {
+  const STOPPED_AT = START + STOP_AFTER_MS;
+  const LATE = START + 2 * MS_PER_DAY;
+  const FIVE_MINUTES = 5 * MS_PER_MINUTE;
+
+  async function started() {
+    const t = await loaded();
+    await store(t, series());
+    await runAt(t, START, "startSeries");
+    return t;
+  }
+  async function stoppedByHours() {
+    const t = await started();
+    await runAt(t, STOPPED_AT, "stopSeries");
+    return t;
+  }
+
+  test.each([
+    ["5 minutes ago", LATE - FIVE_MINUTES, LATE],
+    ["a minute from now", LATE + MS_PER_MINUTE, LATE + MS_PER_MINUTE],
+  ])("a stopped series whose new start is %s is read from then, once a game, until 6 hours after it", async (_when, newStart, readFrom) => {
+    const t = await stoppedByHours();
+    const bookedBefore = await booked(t, "startSeries");
+    vi.setSystemTime(LATE);
+    await store(t, series(false, newStart));
+    expect(await booked(t, "startSeries")).toEqual([...bookedBefore, readFrom]);
+    await runAt(t, readFrom, "startSeries");
+    const reads = await booked(t, "readLiveGame");
+    await store(t, series(false, newStart));
+    expect(await frames(t)).toHaveLength(LYON_GEN.games.length);
+    expect(await booked(t, "readLiveGame")).toEqual(reads);
+    await runAt(t, newStart + STOP_AFTER_MS - MS_PER_MINUTE, "stopSeries");
+    expect(await frames(t)).toHaveLength(LYON_GEN.games.length);
+    await runAt(t, newStart + STOP_AFTER_MS, "stopSeries");
+    expect(await frames(t)).toEqual([]);
+  });
+
+  test("a series only just stopped waits for its last booked reads to end, so no game is read twice a minute", async () => {
+    const t = await stoppedByHours();
+    vi.setSystemTime(STOPPED_AT + 10 * MS_PER_SECOND);
+    await store(t, series(false, STOPPED_AT - MS_PER_HOUR));
+    expect((await booked(t, "startSeries")).at(-1)).toBe(STOPPED_AT + 2 * LCK_2027.settings.live.pollSeconds * MS_PER_SECOND);
+  });
+
+  test("a new start already past its 6 hours is left alone", async () => {
+    const t = await stoppedByHours();
+    vi.setSystemTime(LATE + STOP_AFTER_MS);
+    await store(t, series(false, LATE));
+    expect((await stored(t))[0]).toMatchObject({ state: "stopped", startsAt: START });
+  });
+
+  test("a series still being read, moved to a time just gone, is read until 6 hours after that", async () => {
+    const t = await started();
+    const newStart = START + MS_PER_HOUR;
+    vi.setSystemTime(newStart + FIVE_MINUTES);
+    await store(t, series(false, newStart));
+    expect(await booked(t, "stopSeries")).toEqual([STOPPED_AT, newStart + STOP_AFTER_MS]);
+    await runAt(t, STOPPED_AT, "stopSeries");
+    expect(await frames(t)).toHaveLength(LYON_GEN.games.length);
+    await runAt(t, newStart + STOP_AFTER_MS, "stopSeries");
+    expect(await frames(t)).toEqual([]);
+  });
+
+  test("a series stopped because it was over stays stopped", async () => {
+    const t = await started();
+    vi.setSystemTime(START + 2 * MS_PER_HOUR);
+    await store(t, series(true));
+    await store(t, series(true, START + MS_PER_HOUR));
+    await store(t, series(false, START + MS_PER_HOUR));
+    expect((await stored(t))[0]!.state).toBe("stopped");
+    expect(await frames(t)).toEqual([]);
+  });
+});
+
 describe("a game that never starts stops being read", () => {
   // Craig, 2 Dec 2026 (#34): once its series is over on the schedule page; no alert.
   test("once the page says the series is over, its unstarted games are read no more; a started one carries on", async () => {

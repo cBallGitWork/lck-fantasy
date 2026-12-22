@@ -3,6 +3,7 @@
 import { convexTest } from "convex-test";
 import { describe, expect, test } from "vitest";
 import { internal } from "../_generated/api";
+import { overallSplits } from "../leagues/tables";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { LCK_2027, LEC_2027 } from "./season";
@@ -22,6 +23,10 @@ describe("the LEC's 2027 season in data/lec", () => {
     expect(got.competition).toEqual({ name: "LEC", region: "Europe", timeZone: "Europe/Berlin", currency: "€" });
     expect(got.splits).toEqual([{ number: 1, name: "Winter" }]);
     expect(got.gameweeks).toHaveLength(LEC_2027.gameweeks.length);
+  });
+
+  test("its Overall stays whole all year, with no Legend and Rise (spec/16, Leagues in the LEC)", () => {
+    expect(overallSplits(LEC_2027.settings)).toBe(false);
   });
 
   test("its live feed reads the LEC's league page, never the LCK's", () => {

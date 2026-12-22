@@ -6,6 +6,7 @@ import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { MADE_UP_2027 } from "../world/season.fixture";
+import { LCK_2026_SIM } from "../world/simSeason";
 import { asAdmin } from "./access.setup";
 import { SIM_SETTING } from "./clock";
 import { priceSpread, type PriceRow } from "./priceSpread";
@@ -108,7 +109,7 @@ describe("the report on the stored season", () => {
   describe("the season picker (spec/15-beta-testing.md:112-113; DA-122)", () => {
     const withBoth = async () => {
       const t = convexTest(schema, modules);
-      await t.mutation(internal.world.simSeason.loadSimSeason, {});
+      await t.mutation(internal.world.season.loadSeason, { data: LCK_2026_SIM });
       await t.mutation(internal.world.season.loadSeason, {});
       return t;
     };

@@ -37,10 +37,11 @@ export interface PanelPlayer extends Pick {
 export type RestPlayer = Pick;
 
 export interface WeekTotal {
+  week: number;
   total: number;
   average: number;
   highest: number;
-  /** The id of the manager with the week's Highest: Highest › opens his Points, as FPL's does. */
+  /** The id of the manager with the week's Highest: Highest › opens his team that week, as FPL's does. */
   highestBy: string;
   notFinal: boolean;
 }

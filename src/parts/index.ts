@@ -17,6 +17,7 @@ export { firstClick } from "./util/firstClick";
 export { onPressOutside, type PressTarget } from "./util/pressOutside";
 export { Deadline } from "./display/Deadline";
 export { DEV_STATE_PARAM, useDevState } from "./util/devState";
+export { ownOf } from "./util/ownOf";
 export { NO_SIGN_IN, SignInProvider, useSignIn, type SignIn } from "./util/signIn";
 export { Field } from "./controls/Field";
 export { GoLink } from "./controls/GoLink";
@@ -35,6 +36,7 @@ export {
   bestOf,
   count,
   gameNo,
+  hitPts,
   inOut,
   MINUS,
   NONE,
@@ -47,6 +49,7 @@ export {
   placeOf,
   plural,
   pointsOf,
+  pointsOrNone,
   result,
   score,
   seriesResult,
@@ -108,6 +111,7 @@ export {
   HEADS,
   HINTS,
   LOG_IN,
+  PAGE_FAILED,
   PHOTO_CREDIT,
   playBuff,
   RIOT_NOTICE,

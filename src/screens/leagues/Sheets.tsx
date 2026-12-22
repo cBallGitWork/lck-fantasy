@@ -1,6 +1,6 @@
 // The league forms as the pictures draw them (docs/design/approved/leagues/): each a sheet over the
 // Leagues page. Each is fed by props; the screen (index.tsx) holds the leagues.
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { count, Field, GoLink, MainAction, Modal, OutlinedKey, placeOf, plural, SheetKeys } from "../../parts";
 import { leagueGo } from "../../paths";
 import { CopyKey } from "./CopyKey";
@@ -30,6 +30,20 @@ function useActsOnce<Args extends unknown[]>(call: (...args: Args) => WentThroug
   };
 }
 
+/** A sheet's box and keys as a form: Enter in the box, or a phone's Go, does what its main key does, and nothing while that is off. */
+function SheetForm({ disabledReason, onSubmit, children }: { disabledReason?: string; onSubmit: () => void; children: ReactNode }) {
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (disabledReason === undefined) onSubmit();
+      }}
+    >
+      {children}
+    </form>
+  );
+}
+
 /** Create a league: its name, and the week scoring starts, this week by default (create.html). */
 export function CreateSheet({
   weeks,
@@ -50,26 +64,30 @@ export function CreateSheet({
   const [week, setWeek] = useState(weeks[0].week);
   const weekId = useId();
   const createOnce = useActsOnce(onCreate);
+  const create = () => void createOnce(name.trim(), week);
+  const disabledReason = capReason(privates.count, privates.cap) ?? nameReason(name);
   return (
     <Modal kind="sheet" title={WORDS.create} onClose={onClose}>
-      <Field label={WORDS.name} value={name} maxLength={nameMax} aside={nameCount(name.length, nameMax)} onChange={(e) => setName(e.target.value)} />
-      <div className="leagues__week">
-        <label className="leagues__label" htmlFor={weekId}>
-          {WORDS.scoringStarts}
-        </label>
-        <select id={weekId} className="leagues__select" value={week} onChange={(e) => setWeek(Number(e.target.value))}>
-          {weeks.map((w) => (
-            <option key={w.week} value={w.week}>
-              {weekStarts(w.week, w.starts)}
-            </option>
-          ))}
-        </select>
-      </div>
-      <SheetKeys onBack={onClose}>
-        <MainAction disabledReason={capReason(privates.count, privates.cap) ?? nameReason(name)} onClick={() => void createOnce(name.trim(), week)}>
-          {WORDS.createKey}
-        </MainAction>
-      </SheetKeys>
+      <SheetForm disabledReason={disabledReason} onSubmit={create}>
+        <Field label={WORDS.name} value={name} maxLength={nameMax} aside={nameCount(name.length, nameMax)} onChange={(e) => setName(e.target.value)} />
+        <div className="leagues__week">
+          <label className="leagues__label" htmlFor={weekId}>
+            {WORDS.scoringStarts}
+          </label>
+          <select id={weekId} className="leagues__select" value={week} onChange={(e) => setWeek(Number(e.target.value))}>
+            {weeks.map((w) => (
+              <option key={w.week} value={w.week}>
+                {weekStarts(w.week, w.starts)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <SheetKeys onBack={onClose}>
+          <MainAction disabledReason={disabledReason} onClick={create}>
+            {WORDS.createKey}
+          </MainAction>
+        </SheetKeys>
+      </SheetForm>
       <CountLine {...privates} />
     </Modal>
   );
@@ -122,16 +140,20 @@ export function JoinSheet({
 }) {
   const [code, setCode] = useState(initialCode);
   const joinOnce = useActsOnce(onJoin);
+  const join = () => void joinOnce(code);
+  const disabledReason = capReason(privates.count, privates.cap) ?? (code.trim() === "" ? WORDS.noCode : undefined);
   return (
     <Modal kind="sheet" title={WORDS.join} onClose={onClose}>
-      <div className="leagues__code-field">
-        <Field label={WORDS.codeOrLink} value={code} error={error} onChange={(e) => setCode(e.target.value)} />
-      </div>
-      <SheetKeys onBack={onClose}>
-        <MainAction disabledReason={capReason(privates.count, privates.cap) ?? (code.trim() === "" ? WORDS.noCode : undefined)} onClick={() => void joinOnce(code)}>
-          {WORDS.joinKey}
-        </MainAction>
-      </SheetKeys>
+      <SheetForm disabledReason={disabledReason} onSubmit={join}>
+        <div className="leagues__code-field">
+          <Field label={WORDS.codeOrLink} value={code} error={error} onChange={(e) => setCode(e.target.value)} />
+        </div>
+        <SheetKeys onBack={onClose}>
+          <MainAction disabledReason={disabledReason} onClick={join}>
+            {WORDS.joinKey}
+          </MainAction>
+        </SheetKeys>
+      </SheetForm>
       <CountLine {...privates} />
     </Modal>
   );

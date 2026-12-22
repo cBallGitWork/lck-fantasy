@@ -180,8 +180,9 @@ describe("fetching settled stats", () => {
     await setWeek(2, game1Start - MS_PER_HOUR, week2);
     const corrected = new Date(game1Start - 3 * MS_PER_DAY).toISOString().slice(0, 19).replace("T", " ");
     serve({ drive: { text: fileWith("date", corrected, (row) => row.gameid === GAME_1) } });
-    for (const fetches of [1, 2]) {
-      vi.setSystemTime(T0 + fetches * FETCH_EVERY);
+    // The next two fetches, and one days later: told once, ever.
+    for (const after of [FETCH_EVERY, 2 * FETCH_EVERY, 3 * MS_PER_DAY]) {
+      vi.setSystemTime(T0 + after);
       await run(t);
     }
     expect(await games(t)).toEqual(before);

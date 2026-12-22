@@ -9,7 +9,7 @@ import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { BRION, DRX, gameOnePlayer, OE_FIXTURE_GAMES, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1, OE_SERIES_GAMES, playerIn } from "./fixtures/oe.fixture";
 import { leaguepediaPage } from "./fixtures/leaguepedia.fixture";
 import { leaguepediaGameKey } from "./leaguepedia";
-import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 import { storedSeriesGames } from "../stats/storedSeries";
 import { pickKey } from "../squads/squad";
 import { teamCodesOf } from "../world/teams";
@@ -206,6 +206,21 @@ describe("re-running a load", () => {
     expect(await names()).toEqual(newNames);
     await load(seriesAfter(9));
     expect(await names()).toEqual(oldNames);
+    // One load with the newer series first in the file.
+    await load([...renamed(seriesAfter(15)), ...seriesAfter(12)]);
+    expect(await names()).toEqual(newNames);
+    // The latest game's start put right too, ten minutes earlier: still the latest.
+    const latest = seriesAfter(15).filter((row) => row.gameid === `${GAME_IDS.at(-1)}-15`);
+    await load(latest.map((row) => ({ ...row, date: new Date(Date.parse(`${row.date}Z`) - 10 * MS_PER_MINUTE).toISOString().slice(0, 19).replace("T", " ") })));
+    expect(await names()).toEqual(oldNames);
+    // A later forfeit names nobody.
+    await t.run(async (ctx) => {
+      const { teams, score } = (await ctx.db.query("series").first())!;
+      const at = Date.parse(`${latest[0]!.date}Z`) + 30 * MS_PER_DAY;
+      await ctx.db.insert("series", { teams, score, forfeitAt: at, endedAt: at, settledStatsIn: true, waiting: [] });
+    });
+    await load(renamed(seriesAfter(18)));
+    expect(await names()).toEqual(newNames);
   });
 
   test("a team's games under a past Oracle's Elixir id score under its code (DA-604)", async () => {

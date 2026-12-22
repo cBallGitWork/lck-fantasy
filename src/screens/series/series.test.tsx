@@ -226,6 +226,15 @@ describe("final, 2–1 (1440-21.png)", () => {
   });
 });
 
+test("two solo kills in one game count as two, as each scores (spec/05, Solo kill +1 each; approved/series/series.html)", () => {
+  const { series } = SERIES_VIEWS.final;
+  const [first, ...rest] = series.home.players;
+  const twice = first!.games.map((game, i) => (game && i === 0 ? { ...game, lines: [LINE.solo, LINE.solo] } : game && { ...game, lines: [] }));
+  const home = { ...series.home, players: [{ ...first!, games: twice }, ...rest] };
+  const rows = events(html(<SeriesFinal series={{ ...series, home }} account={account} />));
+  expect(rows.find((row) => row[1] === EVENT.solo)?.[0]).toContain(`${first!.name} (2)`);
+});
+
 describe("live (1440-live.png)", () => {
   const view = <SeriesLive series={SERIES_VIEWS.live.series} account={account} />;
   const out = html(view);
@@ -285,6 +294,10 @@ test("a link to a series that doesn't exist shows No such series and LCK hub ›
   expect(out).toContain('data-screen="series"');
   expectInOrder(plain(out), [WORDS.noSuchSeries, `${WORDS.hub} ›`]);
   expect(out).toMatch(new RegExp(`href="${PATHS.hub}"[^>]*>${WORDS.hub} ›`));
+});
+
+test("an address that is a word every object holds is no series either: it says so, never a blank page", async () => {
+  for (const id of ["constructor", "toString", "__proto__"]) expect(plain(await htmlAt(pathTo(seriesGo(id)))), id).toContain(WORDS.noSuchSeries);
 });
 
 test("each series a link opens is in the fixture, at the preview's moment: every series of Weeks 1 to 4", () => {

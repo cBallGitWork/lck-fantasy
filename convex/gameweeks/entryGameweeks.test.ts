@@ -3,11 +3,12 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { entryTotals, gameweeksPlayed, pointsTotals } from "./entryGameweeks";
 import { ENTRIES_PER_PAGE } from "./pointsStore";
-import { BRO_SQUAD, SQUAD_PRICE, T1_SQUAD, world } from "./pointsStore.fixture";
+import { BRO_SQUAD, SQUAD_PRICE, T1_SQUAD, world, type Row } from "./pointsStore.fixture";
 import { multiplied } from "../squads/carry";
 import { LCK_2027 } from "../world/season";
 import { WON_PER_M } from "../../shared/money";
-import { gameOnePlayer, OE_FIXTURE_GAMES, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS } from "../feeds/fixtures/oe.fixture";
+import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
+import { gameOnePlayer, OE_GAME_1, OE_FIXTURE_GAMES, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS } from "../feeds/fixtures/oe.fixture";
 import { leaguepediaPage } from "../feeds/fixtures/leaguepedia.fixture";
 import { leaguepediaGameKey } from "../feeds/leaguepedia";
 import { gameByOeId } from "../feeds/load";
@@ -101,6 +102,32 @@ describe("each entry's gameweek points, stored (#622)", () => {
     const rows = await rowsOf(w, 1);
     expect(rows.map((row) => row.entry).sort()).toEqual([...ids].sort());
     expect(rows.find((row) => row.entry === ids.at(-1))!.points).toBe(48);
+  });
+});
+
+describe("picks carried over from a Double Captain week (spec/04)", () => {
+  /** BRO_SQUAD with Ucal, in the flex, the second Captain, Double Captain played in gameweek 1. */
+  const TWO_CAPTAINS = BRO_SQUAD.map((row): Row => (row[3] === "Ucal" ? [row[0], row[1], row[2], row[3], true] : row));
+
+  test("a manager who saved nothing since scores with one Captain, and so does everyone on the page", async () => {
+    const w = await world();
+    // Gameweek 1 is over, and the series is played in gameweek 2, whose picks nobody saved.
+    await w.t.run(async (ctx) => {
+      for (const [number, before] of [[1, MS_PER_DAY], [2, MS_PER_HOUR]] as const) {
+        const row = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", w.season).eq("number", number)).unique())!;
+        await ctx.db.patch(row._id, { deadline: OE_GAME_1.startedAt - before });
+      }
+    });
+    const ace = await w.entry("Ace", TWO_CAPTAINS, 1, "Double Captain");
+    const bea = await w.entry("Bea", BRO_SQUAD);
+    await w.t.mutation(store, { season: w.season, gameweek: 2, cursor: null });
+    const points = new Map((await rowsOf(w, 2)).map((row) => [row.entry, row.points]));
+    expect(points.get(bea)).toBe(48);
+    expect(points.get(ace)).toBe(48);
+    const scored = await w.t.action(internal.gameweeks.pointsStore.weekPointsOf, { season: w.season, gameweek: 2, entry: ace });
+    expect(scored.mine!.total).toBe(48);
+    // The week it was played in still counts both.
+    expect(await w.t.mutation(store, { season: w.season, gameweek: 1, cursor: null })).toEqual({ stored: 2, isDone: true });
   });
 });
 

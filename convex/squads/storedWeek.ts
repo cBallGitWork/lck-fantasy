@@ -23,8 +23,10 @@ export interface StoredWeek {
 type SavedWeek = StoredWeek & { savedFor: number };
 
 /** An entry's week as it stands for `gameweek`: its picks from the latest gameweek up to it, so a
- *  squad nobody changed carries over each deadline as it stood; starters in slot order. The Captain is the first captain row
- *  stored, the second Captain the next. Null before its first gameweek: no squad yet. */
+ *  squad nobody changed carries over each deadline as it stood; starters in slot order. The Captain is
+ *  the first captain row stored. The second Captain is the next, only in the gameweek the picks were
+ *  saved for: Double Captain is that week's alone (spec/04), so it never carries over. Null before its
+ *  first gameweek: no squad yet. */
 export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<SavedWeek | null> {
   const picks = await latestPicks(ctx, entry, gameweek);
   if (picks === null) return null;
@@ -32,13 +34,15 @@ export async function storedWeek(ctx: QueryCtx, entry: Id<"entries">, gameweek: 
     starters: STARTER_SLOTS.flatMap((slot) => picks.filter((row) => row.slot === slot).map((row) => ({ slot, pick: pickOfPrice(row) }))),
     bench: picks.filter((row) => row.slot === "bench").sort((a, b) => a.benchOrder! - b.benchOrder!).map(pickOfPrice),
   };
-  const [captain, secondCaptain] = picks.filter((row) => row.captain).map((row) => pickOfPrice(row).id);
+  const [captain, second] = picks.filter((row) => row.captain).map((row) => pickOfPrice(row).id);
   if (captain === undefined) throw new Error(`Entry ${entry} has no Captain in gameweek ${gameweek}.`);
+  const savedFor = picks[0]!.gameweek;
+  const secondCaptain = savedFor === gameweek ? second : undefined;
   return {
     squad,
     armband: secondCaptain === undefined ? { captain } : { captain, secondCaptain },
     buyPrices: new Map(picks.map((row) => [pickKey(pickOfPrice(row)), row.buyPrice])),
-    savedFor: picks[0]!.gameweek,
+    savedFor,
   };
 }
 
@@ -79,18 +83,19 @@ export function startsAnew(gameweeks: readonly Doc<"gameweeks">[], gameweek: Doc
 }
 
 /** An entry's pick rows standing for `gameweek`: those of the latest gameweek up to it that has any,
- *  as a squad carries over each deadline nobody changed it. Null before its first gameweek. */
+ *  as a squad carries over each deadline nobody changed it, in the order stored. One index range, as a
+ *  read over every entry counts them against Convex's limit. Null before its first gameweek. */
 export async function latestPicks(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<Doc<"picks">[] | null> {
-  const latest = await ctx.db
+  const newestFirst = ctx.db
     .query("picks")
     .withIndex("by_entry", (q) => q.eq("entry", entry).lte("gameweek", gameweek))
-    .order("desc")
-    .first();
-  if (latest === null) return null;
-  return ctx.db
-    .query("picks")
-    .withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", latest.gameweek))
-    .collect();
+    .order("desc");
+  const picks: Doc<"picks">[] = [];
+  for await (const row of newestFirst) {
+    if (picks.length > 0 && row.gameweek !== picks[0]!.gameweek) break;
+    picks.push(row);
+  }
+  return picks.length === 0 ? null : picks.reverse();
 }
 
 /** The buff an entry played in a gameweek, as its season's `buffs` hold it; null for none. */

@@ -16,9 +16,9 @@ export const store = internal.leagues.store;
 export type T = Awaited<ReturnType<typeof world>>["t"];
 
 /** data/lck's 2027 season on the made-up prices, every deadline still to come whatever the date the
- *  test runs on. */
-export async function world() {
-  const t = convexTest(schema, modules);
+ *  test runs on; `transactionLimits` as convexTest takes them. */
+export async function world({ transactionLimits = false }: Pick<Parameters<typeof convexTest>[0], "transactionLimits"> = {}) {
+  const t = convexTest({ schema, modules, transactionLimits });
   const [t1, gen] = await t.run(async (ctx) => [
     await ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }),
     await ctx.db.insert("teams", { name: "Gen.G", oeId: lckOeId("GEN") }),

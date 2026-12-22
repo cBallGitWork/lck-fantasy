@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
+import { T1_FIXTURES, T1_PLAYED } from "../../fixtures/t1Season";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { WORDS } from "./words";
 import { CARD_FROM_PICK_TEAM, CARD_FROM_POINTS, CARD_WITH_NEWS, WEEK4_BEFORE_GAMES } from "./fixtures";
@@ -105,6 +106,13 @@ describe("the strip's series show once", () => {
     expect(fixtures).not.toContain("T1 v KT");
     expect(fixtures).not.toContain("T1 v BRO");
   });
+});
+
+test("each series in Fixtures and History opens its page (spec/12, Series page: opened from every series row anywhere)", () => {
+  /** The series the tab's own rows open, without the strip's above it. */
+  const opened = (tab: "Fixtures" | "History") => [...html(<FromPickTeam initialTab={tab} />).split('role="tabpanel"')[1]!.matchAll(/href="\/series\/([^"]+)"/g)].map((m) => m[1]);
+  expect(opened("Fixtures")).toEqual(T1_FIXTURES.slice(3).map((s) => s.id));
+  expect(opened("History")).toEqual(T1_PLAYED.slice(2).map((s) => s.id));
 });
 
 describe("Fixtures, with a news line", () => {
@@ -236,6 +244,7 @@ describe("the route", () => {
   test("AC-836: an address naming no player says so, never Faker's card (plate.md, States: Empty)", async () => {
     const out = await htmlAt("/player/nobody");
     expectInOrder(plain(out), [WORDS.noSuchPlayer, "Stats ›"]);
+    expect(out).toMatch(new RegExp(`<h1[^>]*>${WORDS.noSuchPlayer}</h1>`));
     expect(out).not.toContain("Faker");
   });
 

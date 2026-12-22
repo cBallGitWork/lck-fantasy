@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { Cake, cx, Empty, firstClick, formatWon, Menu, Panel, pct, TeamCode, WarnMark } from "../../parts";
+import { Cake, cx, Empty, firstClick, formatWon, Menu, Panel, pct, pointsOf, TeamCode, WarnMark } from "../../parts";
 import { PERSON_ROLES, ROLE_NAME } from "../../rift";
 import { ALL, listRows, outOf, weekAgainst, type Fixture, type ListFilters, type ListPlayer, type Note, type Plan, type RoleFilter, type SortKey, type SquadPlayer } from "./plan";
 import { keyFor, replacing, SORT_WORDS, sortLabel, teamLabel, WORDS } from "./words";
@@ -33,7 +33,7 @@ export function PlayerList({
   teams: string[];
   plan: Plan;
   filters: ListFilters;
-  /** What the last step did: `Kingen added`, or why a buy was refused, with the warning triangle. */
+  /** What the last step did: `Kingen added`, or why a buy or a ↺ was refused, with the warning triangle. */
   note: Note | null;
   /** Whose card shows. */
   shown: string | null;
@@ -118,7 +118,7 @@ export function PlayerList({
                       </span>
                     </td>
                     <td className="transfers__num num">{formatWon(p.priceWon)}</td>
-                    <td className="transfers__num num">{p.points}</td>
+                    <td className="transfers__num num">{pointsOf(p.points)}</td>
                     <td className="transfers__num num">{pct(p.ownedPct)}</td>
                     <td>{weekAgainst(fixtures, p.team)}</td>
                     <td className="transfers__act">

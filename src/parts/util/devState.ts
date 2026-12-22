@@ -1,4 +1,5 @@
 import { useRouterState } from "@tanstack/react-router";
+import { ownOf } from "./ownOf";
 
 /** The search param that opens an approved picture's state in dev: `/?state=idle` (`src/app/devStates.ts` lists them). */
 export const DEV_STATE_PARAM = "state";
@@ -12,7 +13,8 @@ export function useDevState<T>(states: Record<string, T>): T | undefined {
   if (!import.meta.env.DEV) return undefined;
   const name = search[DEV_STATE_PARAM];
   if (name === undefined) return undefined;
-  if (typeof name === "string" && Object.hasOwn(states, name)) return states[name];
+  const state = typeof name === "string" ? ownOf(states, name) : undefined;
+  if (state !== undefined) return state;
   console.warn(`No dev state "${String(name)}" here; this screen opens ${Object.keys(states).join(", ") || "none"}`);
   return undefined;
 }

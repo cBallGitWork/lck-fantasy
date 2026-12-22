@@ -55,8 +55,11 @@ export interface StatsRow {
 const FIXED_SORTS = ["priceM", "form", "ownedPct", "points", "games"] as const;
 export type SortKey = (typeof FIXED_SORTS)[number] | string;
 
+/** Coaches' Series column, sorted by series won. */
+export const SERIES_SORT = "series";
+
 /** Every column a tab can sort by. */
-const sortKeys = (tab: Tab): readonly SortKey[] => [...FIXED_SORTS, ...linesFor(tab).map((l) => l.key)];
+const sortKeys = (tab: Tab): readonly SortKey[] => [...FIXED_SORTS, ...(tab === COACHES ? [SERIES_SORT] : []), ...linesFor(tab).map((l) => l.key)];
 
 export const ALL = "all";
 
@@ -88,9 +91,13 @@ export const START_VIEW: StatsView = {
   page: 1,
 };
 
-/** A control's change: any but a page turn starts the list at page 1; a tab without the sorted column sorts by points. */
+/**
+ * A control's change: any but a page turn starts the list at page 1; a new tab drops Max price, whose box lists only that
+ * tab's prices; a tab without the sorted column sorts by points.
+ */
 export function nextView(view: StatsView, change: Partial<StatsView>): StatsView {
-  const next = { ...view, page: 1, ...change };
+  const newTab = change.tab !== undefined && change.tab !== view.tab;
+  const next = { ...view, page: 1, ...(newTab && { maxPrice: START_VIEW.maxPrice }), ...change };
   return sortKeys(next.tab).includes(next.sort) ? next : { ...next, sort: START_VIEW.sort };
 }
 
@@ -103,8 +110,9 @@ export function statsSearch(view: StatsView): Record<string, string | number> {
 /**
  * The view as an address's search left it: each value Stats has, else as the page opens. A stale or hand-typed value
  * opens that control's default, unlogged, as the hub's (`hubFromSearch`): the address is the manager's, not an error.
+ * `rowsOn` is the list a view's tab and span hold, whose prices are the ones Max price offers.
  */
-export function statsFromSearch(search: Record<string, unknown>, spans: readonly string[]): StatsView {
+export function statsFromSearch(search: Record<string, unknown>, spans: readonly string[], rowsOn: (view: StatsView) => readonly StatsRow[]): StatsView {
   // The router reads `?find=12` as a number and `?team=T1` as a string; a control's value is either.
   const read = (key: keyof typeof STATS_SEARCH) => {
     const value = search[STATS_SEARCH[key]];
@@ -120,14 +128,15 @@ export function statsFromSearch(search: Record<string, unknown>, spans: readonly
     figures: among(FIGURES, "figures"),
     role: among(ROLE_KEYS, "role"),
     team: among(Object.keys(TEAMS) as TeamCode[], "team"),
-    maxPrice: number("maxPrice", (n) => Number.isFinite(n) && n > 0),
+    maxPrice: number("maxPrice", Number.isFinite),
     span: among(spans, "span"),
     search: read("search"),
     sort: read("sort"),
     page: number("page", (n) => Number.isInteger(n) && n >= 1),
   };
   const kept = Object.fromEntries(Object.entries(found).filter(([, v]) => v !== undefined)) as Partial<StatsView>;
-  return nextView(START_VIEW, { page: START_VIEW.page, ...kept });
+  const view = nextView(START_VIEW, { page: START_VIEW.page, ...kept });
+  return view.maxPrice === null || priceChoices(rowsOn(view)).includes(view.maxPrice) ? view : { ...view, maxPrice: START_VIEW.maxPrice };
 }
 
 /** The rows a page holds. */
@@ -144,6 +153,8 @@ function sortValue(row: StatsRow, key: SortKey, figures: Figures): number {
       return row[key];
     case "points":
       return divide(row.points);
+    case SERIES_SORT:
+      return row.series?.[0] ?? 0;
     default:
       return divide(row.lines[key] ?? 0);
   }

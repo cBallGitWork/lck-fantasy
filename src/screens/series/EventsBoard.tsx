@@ -5,7 +5,7 @@ import { LineMark } from "./LineMark";
 import type { PlayedSeries } from "./types";
 import { countOf, gameName } from "./words";
 
-/** A side's names on an event: `Faker (2)` when over one game; a coach and his games, `kkOma Game 1 Game 2`; a dash when none. */
+/** A side's names on an event: `Faker (2)` when over one; a coach and his games, `kkOma Game 1 Game 2`; a dash when none. */
 function EventSide({ names }: { names: EventName[] }) {
   if (names.length === 0) return <span className="quiet">{NONE}</span>;
   return names.map((one) =>

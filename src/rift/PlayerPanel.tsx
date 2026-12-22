@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Cake, CLOSE, Crest, cx, gameNo, LinkGo } from "../parts";
+import { Cake, CLOSE, Crest, cx, gameNo, LinkGo, pointsOf } from "../parts";
 import type { Go } from "../paths";
 import { Shirt } from "./Shirt";
 import { WORDS } from "./words";
@@ -60,7 +60,7 @@ export function PanelGame({ no, what, points, counted }: { no: number; what: Rea
     <div className={cx("player-panel__game", !counted && "player-panel__game--dropped")}>
       <span className="quiet">{gameNo(no)}</span>
       <span className="player-panel__game-what">{what}</span>
-      <span className="player-panel__game-points num">{counted ? <span className="counted">{points}</span> : points}</span>
+      <span className="player-panel__game-points num">{counted ? <span className="counted">{pointsOf(points)}</span> : pointsOf(points)}</span>
     </div>
   );
 }

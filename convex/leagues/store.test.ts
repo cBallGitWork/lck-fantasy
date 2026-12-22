@@ -107,12 +107,48 @@ describe("private leagues", () => {
     const craig = await entryOf(t, "Faker Fan", "GB", t1);
     const sam = await entryOf(t, "Sam's Squad", "KR", gen);
     const { code } = await make(t, craig);
-    // The wrong codes would meet the league-writes limit first (#617), so it is raised here.
-    await setWriteLimit(t, "leagues", { count: 30, perHours: 1 });
     const join = async (tried: string) => (await as(t, sam)).mutation(store.joinPrivateLeague, { entry: sam, code: tried });
     for (let i = 0; i < 10; i++) expect(await join(`NOPE-${i}`)).toMatchObject({ wrong: { rule: "noCode" } });
     expect(await refusal(join(code))).toEqual({ rule: "joinPaused", retryAt: expect.any(Number) });
     expect(await kinds(t, sam)).toEqual(["overall", "country", "team"]);
+    // Wrong codes have their own limit: none of the 10 league writes is used.
+    await make(t, sam, "Sam's League");
+  });
+
+  test("with the hour's league writes used, no code is looked up, right or wrong, so none can be guessed", async () => {
+    const { t, t1, gen } = await world();
+    const craig = await entryOf(t, "Faker Fan", "GB", t1);
+    const sam = await entryOf(t, "Sam's Squad", "KR", gen);
+    const { code } = await make(t, craig);
+    await setWriteLimit(t, "leagues", { count: 1, perHours: 1 });
+    await make(t, sam, "Sam's League");
+    for (const tried of [code, "NOPE-2222"]) {
+      expect(await refusal((await as(t, sam)).mutation(store.joinPrivateLeague, { entry: sam, code: tried }))).toMatchObject({ rule: "tooManyWrites", kind: "leagues" });
+    }
+  });
+
+  test("a season with no wrong-code limit still counts each wrong code as a league write", async () => {
+    const { t, t1, lck } = await world();
+    const sam = await entryOf(t, "Sam's Squad", "KR", t1);
+    await t.run(async (ctx) => {
+      const { settings } = (await ctx.db.get(lck))!;
+      await ctx.db.patch(lck, { settings: { ...settings, wrongCodeLimit: undefined } });
+    });
+    const join = async () => (await as(t, sam)).mutation(store.joinPrivateLeague, { entry: sam, code: "NOPE-2222" });
+    for (let i = 0; i < 10; i++) await join();
+    expect(await refusal(join())).toMatchObject({ rule: "tooManyWrites", kind: "leagues" });
+  });
+
+  test("with no size limit set, a join doesn't read the league's members", async () => {
+    const { t, t1 } = await world({ transactionLimits: { documentsRead: 100 } });
+    const craig = await entryOf(t, "Faker Fan", "GB", t1);
+    const sam = await entryOf(t, "Sam's Squad", "GB", t1);
+    const { league, code } = await make(t, craig);
+    for (let i = 0; i < 100; i++) {
+      const entry = await newEntry(t, `Member ${i}`, "GB", t1);
+      await t.run((ctx) => ctx.db.insert("leagueEntries", { league, entry }));
+    }
+    expect(await (await as(t, sam)).mutation(store.joinPrivateLeague, { entry: sam, code })).toEqual({ joined: league });
   });
 
   test("up to the cap of private leagues, and a size cap when the data sets one (spec/08-leagues.md:61)", async () => {

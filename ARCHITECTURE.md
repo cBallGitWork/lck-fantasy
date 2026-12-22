@@ -86,7 +86,7 @@ Each folder has a README saying what goes in it.
 | `convex/outbound/` | Every call that leaves the server: email, the stats sources, the model API. |
 | `shared/` | What the server and the app both import, so `convex/` never imports `src/`: the region the app shows, its name, hub address and season label read from its data (`region.ts`), money, counts, `sum`, `seeded`, lengths of time (`time.ts`), a zone's calendar (`zone.ts`), birthday week (`birthday.ts`), the checks on a typed team name or banner (`names.ts`) and the Terms' version (`legal.ts`). |
 | `src/` | Every screen's path (`paths.ts`) and the folders below. |
-| `src/app/` | The app's entry (`main.tsx`), Convex and its sign-in around the app (`app.tsx`), page errors sent to the admin (`pageErrors.ts`), its routes (`router.tsx`) and the dev states page. |
+| `src/app/` | The app's entry (`main.tsx`), Convex and its sign-in around the app (`app.tsx`), page errors sent to the admin (`pageErrors.ts`), its routes (`router.tsx`), the page shown when one fails (`ErrorPage.tsx`) and the dev states page. |
 | `src/theme/` | Every colour, font, size, gap and width, as tokens; nothing else holds a colour. |
 | `src/fixtures/` | Made-up data the screens are built on until the backend wires real data. |
 | `src/testing/` | Test helpers: a part or screen rendered to HTML or text inside the app's router. |

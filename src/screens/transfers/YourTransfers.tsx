@@ -1,4 +1,4 @@
-import { Cake, cx, formatWon, MainAction, NONE, Panel, signed } from "../../parts";
+import { Cake, cx, formatWon, hitPts, MainAction, NONE, Panel } from "../../parts";
 import type { ListPlayer, SquadPlayer } from "./plan";
 import { WORDS } from "./words";
 
@@ -36,7 +36,7 @@ export function YourTransfers({
         </div>
         <div>
           <dt>{WORDS.cost}</dt>
-          <dd className={cx("num", hit > 0 && "transfers__chip-red")}>{signed(-hit)}</dd>
+          <dd className={cx("num", hit > 0 && "transfers__chip-red")}>{hit > 0 ? hitPts(hit) : hit}</dd>
         </div>
         <div>
           <dt>{WORDS.bank}</dt>
@@ -58,7 +58,7 @@ export function YourTransfers({
                 <span className="quiet">{NONE}</span>
               )}
             </span>
-            {m.in && m.hit > 0 && <b className="num">{signed(-m.hit)}</b>}
+            {m.in && m.hit > 0 && <b className="num">{hitPts(m.hit)}</b>}
           </li>
         ))}
       </ul>

@@ -27,7 +27,7 @@ export function PerfectGameScreen() {
   if (week === undefined || !game)
     return (
       <PageFrame screen="perfect-game" active="points" account={SIGNED_IN}>
-        <Empty title={WORDS.noWeek} />
+        <Empty wholePage title={WORDS.noWeek} />
       </PageFrame>
     );
   // Keyed by week, so stepping to another week opens with no one tapped.

@@ -1,6 +1,7 @@
 // Leagues stored (spec/08): the three every manager joins, and private leagues made, joined, renamed,
 // left and deleted. Each acts only for an entry the signed-in account holds (SQ-809). The cap and
-// size, the gameweeks and the deadlines are read from the entry's season, never sent.
+// size, the gameweeks and the deadlines are read from the entry's season, never sent. A private league
+// action's own work is its `…For`, run by the Leagues page's calls (page.ts) for the entry they found.
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
@@ -61,7 +62,7 @@ export async function joinAutoLeagues(ctx: MutationCtx, entry: Id<"entries">) {
 export const changeFavouriteTeam = internalMutation({
   args: { entry: v.id("entries"), team: v.id("teams") },
   handler: async (ctx, { entry, team }) => {
-    const { row, competition } = await ownEntryWriting(ctx, entry, "saves");
+    const { entry: row, competition } = await ownEntryWriting(ctx, entry, "saves");
     if (!canChangeFavouriteTeam(await firstDeadlineOf(ctx, row), await now(ctx))) throw refuseLeague({ rule: "favouriteTeamFixed" });
     if (!(await teamCodesOf(ctx, competition.name)).has(team)) throw refuseLeague({ rule: "unknownTeam", teamId: team });
     // Every entry joins its team's league at sign-up, so one that isn't in it is a broken row, said so.
@@ -100,22 +101,26 @@ export const changeCountry = internalMutation({
  *  this gameweek or a later one. */
 export const createPrivateLeague = internalMutation({
   args: { entry: v.id("entries"), name: v.string(), startGameweek: v.number() },
-  handler: async (ctx, { entry, name, startGameweek }) => {
-    const { row: { season }, season: { settings } } = await ownEntryWriting(ctx, entry, "leagues");
-    const trimmed = name.trim();
-    if (trimmed === "") throw refuseLeague({ rule: "noName" });
-    const gameweeks = await gameweeksOf(ctx, season);
-    const choices = startGameweekChoices(currentGameweek(gameweeks, await now(ctx)), Math.max(...gameweeks.map((gameweek) => gameweek.number)));
-    if (!choices.includes(startGameweek)) throw refuseLeague({ rule: "startGameweek", choices });
-    await checkJoin(ctx, entry, 0, settings);
-    let code: string;
-    do code = joinCode(trimmed, Math.random);
-    while ((await leagueByCode(ctx, code)) !== null);
-    const league = await ctx.db.insert("leagues", { season, kind: "private", name: trimmed, code, maker: entry, startGameweek });
-    await join(ctx, league, entry);
-    return { league, code };
-  },
+  handler: async (ctx, { entry, ...args }) => createPrivateLeagueFor(ctx, await ownActing(ctx, entry), args),
 });
+
+/** `createPrivateLeague` for `acting`. */
+export async function createPrivateLeagueFor(ctx: MutationCtx, acting: Acting, { name, startGameweek }: { name: string; startGameweek: number }) {
+  await countActing(ctx, acting, "leagues");
+  const { entry: { _id: entry }, season: { _id: season, settings } } = acting;
+  const trimmed = name.trim();
+  if (trimmed === "") throw refuseLeague({ rule: "noName" });
+  const gameweeks = await gameweeksOf(ctx, season);
+  const choices = startGameweekChoices(currentGameweek(gameweeks, await now(ctx)), Math.max(...gameweeks.map((gameweek) => gameweek.number)));
+  if (!choices.includes(startGameweek)) throw refuseLeague({ rule: "startGameweek", choices });
+  await checkJoin(ctx, entry, 0, settings);
+  let code: string;
+  do code = joinCode(trimmed, Math.random);
+  while ((await leagueByCode(ctx, code)) !== null);
+  const league = await ctx.db.insert("leagues", { season, kind: "private", name: trimmed, code, maker: entry, startGameweek });
+  await join(ctx, league, entry);
+  return { league, code };
+}
 
 /** Join a private league by its code, any case. Joining one already in changes nothing; a manager
  *  its maker removed can't rejoin (spec/08). A code joins only its own season's entries, so never
@@ -123,69 +128,90 @@ export const createPrivateLeague = internalMutation({
  *  `wrongCodeLimit`; at the limit Join pauses, every code refused, until the window is up. */
 export const joinPrivateLeague = internalMutation({
   args: { entry: v.id("entries"), code: v.string() },
-  handler: async (ctx, { entry, code }): Promise<{ joined: Id<"leagues"> } | { wrong: WrongCode }> => {
-    const { row, manager, season, competition } = await ownEntryWriting(ctx, entry, "leagues");
-    const at = await now(ctx);
-    const pausedUntil = await joinPausedUntil(ctx, manager.account, season.settings.wrongCodeLimit, at);
-    if (pausedUntil !== null) throw refuseLeague({ rule: "joinPaused", retryAt: pausedUntil });
-    const wrong = (why: WrongCode) => wrongCode(ctx, manager.account, at, why);
-    const league = await leagueByCode(ctx, normalCode(code));
-    if (league === null) return wrong({ rule: "noCode", code });
-    if (league.season !== row.season) {
-      const theirs = (await requireSeasonById(ctx, league.season, `League ${league._id}`)).competition.name;
-      // The same competition's other season is an old code, which joins nothing here either.
-      return wrong(theirs === competition.name ? { rule: "noCode", code } : { rule: "otherRegion", competition: theirs });
-    }
-    if ((await membership(ctx, league._id, entry)) === null) {
-      if ((await removal(ctx, league._id, entry)) !== null) return wrong({ rule: "removed" });
-      await checkJoin(ctx, entry, (await members(ctx, league._id)).length, season.settings);
-      await join(ctx, league._id, entry);
-    }
-    return { joined: league._id };
-  },
+  handler: async (ctx, { entry, code }) => joinPrivateLeagueFor(ctx, await ownActing(ctx, entry), code),
 });
+
+/** `joinPrivateLeague` for `acting`. */
+export async function joinPrivateLeagueFor(ctx: MutationCtx, acting: Acting, code: string): Promise<{ joined: Id<"leagues"> } | { wrong: WrongCode }> {
+  await countActing(ctx, acting, "leagues");
+  const { account, entry: { _id: entry }, season, competition } = acting;
+  const at = await now(ctx);
+  const pausedUntil = await joinPausedUntil(ctx, account, season.settings.wrongCodeLimit, at);
+  if (pausedUntil !== null) throw refuseLeague({ rule: "joinPaused", retryAt: pausedUntil });
+  const wrong = (why: WrongCode) => wrongCode(ctx, account, at, why);
+  const league = await leagueByCode(ctx, normalCode(code));
+  if (league === null) return wrong({ rule: "noCode", code });
+  if (league.season !== season._id) {
+    const theirs = (await requireSeasonById(ctx, league.season, `League ${league._id}`)).competition.name;
+    // The same competition's other season is an old code, which joins nothing here either.
+    return wrong(theirs === competition.name ? { rule: "noCode", code } : { rule: "otherRegion", competition: theirs });
+  }
+  if ((await membership(ctx, league._id, entry)) === null) {
+    if ((await removal(ctx, league._id, entry)) !== null) return wrong({ rule: "removed" });
+    await checkJoin(ctx, entry, (await members(ctx, league._id)).length, season.settings);
+    await join(ctx, league._id, entry);
+  }
+  return { joined: league._id };
+}
 
 export const renamePrivateLeague = internalMutation({
   args: { entry: v.id("entries"), league: v.id("leagues"), name: v.string() },
-  handler: async (ctx, { entry, league, name }) => {
-    await allowed(ctx, "rename", entry, league);
-    const trimmed = name.trim();
-    if (trimmed === "") throw refuseLeague({ rule: "noName" });
-    await ctx.db.patch(league, { name: trimmed });
-  },
+  handler: async (ctx, { entry, league, name }) => renamePrivateLeagueFor(ctx, await ownActing(ctx, entry), league, name),
 });
+
+/** `renamePrivateLeague` for `acting`. */
+export async function renamePrivateLeagueFor(ctx: MutationCtx, acting: Acting, league: Id<"leagues">, name: string) {
+  await allowed(ctx, "rename", acting, league);
+  const trimmed = name.trim();
+  if (trimmed === "") throw refuseLeague({ rule: "noName" });
+  await ctx.db.patch(league, { name: trimmed });
+}
 
 /** The maker takes a manager out of the league for good: they can't rejoin it (spec/08). */
 export const removeFromPrivateLeague = internalMutation({
   args: { entry: v.id("entries"), league: v.id("leagues"), member: v.id("entries") },
-  handler: async (ctx, { entry, league, member }) => {
-    await allowed(ctx, "remove", entry, league);
-    if (member === entry) throw refuseLeague({ rule: "makerLeaves" });
-    await leave(ctx, league, member);
-    await ctx.db.insert("leagueRemovals", { league, entry: member });
-  },
+  handler: async (ctx, { entry, league, member }) => removeFromPrivateLeagueFor(ctx, await ownActing(ctx, entry), league, member),
 });
+
+/** `removeFromPrivateLeague` for `acting`. */
+export async function removeFromPrivateLeagueFor(ctx: MutationCtx, acting: Acting, league: Id<"leagues">, member: Id<"entries">) {
+  await allowed(ctx, "remove", acting, league);
+  if (member === acting.entry._id) throw refuseLeague({ rule: "makerLeaves" });
+  await leave(ctx, league, member);
+  await ctx.db.insert("leagueRemovals", { league, entry: member });
+}
 
 /** The maker deletes the league, and every membership and removal with it. */
 export const deletePrivateLeague = internalMutation({
   args: { entry: v.id("entries"), league: v.id("leagues") },
-  handler: async (ctx, { entry, league }) => {
-    await allowed(ctx, "delete", entry, league);
-    for (const row of await members(ctx, league)) await ctx.db.delete(row._id);
-    const removals = await ctx.db.query("leagueRemovals").withIndex("by_league", (q) => q.eq("league", league)).collect();
-    for (const row of removals) await ctx.db.delete(row._id);
-    await ctx.db.delete(league);
-  },
+  handler: async (ctx, { entry, league }) => deletePrivateLeagueFor(ctx, await ownActing(ctx, entry), league),
 });
+
+/** `deletePrivateLeague` for `acting`. */
+export async function deletePrivateLeagueFor(ctx: MutationCtx, acting: Acting, league: Id<"leagues">) {
+  await allowed(ctx, "delete", acting, league);
+  await deleteLeague(ctx, league);
+}
+
+/** A league gone, and every membership and removal with it; who may delete it is the caller's to check. */
+export async function deleteLeague(ctx: MutationCtx, league: Id<"leagues">) {
+  for (const row of await members(ctx, league)) await ctx.db.delete(row._id);
+  const removals = await ctx.db.query("leagueRemovals").withIndex("by_league", (q) => q.eq("league", league)).collect();
+  for (const row of removals) await ctx.db.delete(row._id);
+  await ctx.db.delete(league);
+}
 
 /** Any member but the maker leaves (spec/08). */
 export const leavePrivateLeague = internalMutation({
   args: { entry: v.id("entries"), league: v.id("leagues") },
-  handler: async (ctx, { entry, league }) => {
-    await allowed(ctx, "leave", entry, league);
-    await leave(ctx, league, entry);
-  },
+  handler: async (ctx, { entry, league }) => leavePrivateLeagueFor(ctx, await ownActing(ctx, entry), league),
 });
+
+/** `leavePrivateLeague` for `acting`. */
+export async function leavePrivateLeagueFor(ctx: MutationCtx, acting: Acting, league: Id<"leagues">) {
+  await allowed(ctx, "leave", acting, league);
+  await leave(ctx, league, acting.entry._id);
+}
 
 /** Every league an entry is in, Overall, country and team first, then its private leagues, each
  *  with its member count. */
@@ -222,13 +248,32 @@ async function ownEntry(ctx: QueryCtx, entry: Id<"entries">) {
   return found;
 }
 
-/** The entry, its manager, its season and competition for a write: refused as `ownEntry` is, and when
- *  the account's limit for this `kind` of write is reached (#617). */
+/** Who a league action is for: the signed-in account and its own entry, with the entry's season and
+ *  competition. Made from the sign-in only: `ownActing` checks an entry sent against it, and page.ts's
+ *  `actingEntry` finds the account's own. */
+export interface Acting {
+  account: string;
+  entry: Doc<"entries">;
+  season: Doc<"seasons">;
+  competition: Doc<"competitions">;
+}
+
+/** An entry sent, as `Acting`, with its manager: refused as `ownEntry` is. */
+async function ownActing(ctx: QueryCtx, entry: Id<"entries">): Promise<Acting & { manager: Doc<"managers"> }> {
+  const { row, manager } = await ownEntry(ctx, entry);
+  const { season, competition } = await requireSeasonById(ctx, row.season, `Entry ${entry}`);
+  return { account: manager.account, entry: row, manager, season, competition };
+}
+
+/** Counts a `kind` of write by the account; refused when its limit is reached (#617). */
+const countActing = async (ctx: MutationCtx, { account, season }: Acting, kind: WriteKind) =>
+  countWrite(ctx, account, kind, season.settings.writeLimits, await now(ctx));
+
+/** `ownActing` for a `kind` of write, counted. */
 async function ownEntryWriting(ctx: MutationCtx, entry: Id<"entries">, kind: WriteKind) {
-  const found = await ownEntry(ctx, entry);
-  const seasonAndCompetition = await requireSeasonById(ctx, found.row.season, `Entry ${entry}`);
-  await countWrite(ctx, found.manager.account, kind, seasonAndCompetition.season.settings.writeLimits, await now(ctx));
-  return { ...found, ...seasonAndCompetition };
+  const acting = await ownActing(ctx, entry);
+  await countActing(ctx, acting, kind);
+  return acting;
 }
 
 /** The deadline of an entry's first gameweek, in ms since the epoch. */
@@ -288,10 +333,11 @@ async function checkJoin(ctx: QueryCtx, entry: Id<"entries">, size: number, sett
   if (problem !== undefined) throw refuseLeague(problem);
 }
 
-/** Refused unless the entry is the signed-in account's, the league is private, the entry is in it,
- *  and the rule lets it act (spec/08). */
-async function allowed(ctx: MutationCtx, action: PrivateLeagueAction, entry: Id<"entries">, leagueId: Id<"leagues">) {
-  await ownEntryWriting(ctx, entry, "leagues");
+/** Counts the write, then refused unless the league is private, `acting`'s entry is in it, and the rule
+ *  lets it act (spec/08). */
+async function allowed(ctx: MutationCtx, action: PrivateLeagueAction, acting: Acting, leagueId: Id<"leagues">) {
+  await countActing(ctx, acting, "leagues");
+  const entry = acting.entry._id;
   const league = await ctx.db.get(leagueId);
   if (league === null || league.kind !== "private" || (await membership(ctx, leagueId, entry)) === null) {
     throw refuseLeague({ rule: "notMember" });

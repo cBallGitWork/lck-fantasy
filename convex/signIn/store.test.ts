@@ -6,7 +6,7 @@ import { MS_PER_DAY } from "../../shared/time";
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import { refusal } from "../refusal.setup";
 import type { SaveRefusal } from "./store";
-import { ACCOUNT, LCK, SQUAD, player, season, store, stored, world } from "./store.setup";
+import { ACCOUNT, LCK, SQUAD, THREE_FROM_T1, inKnockouts, player, season, store, stored, world } from "./store.setup";
 
 describe("Save team makes the entry (spec/09, Signing up)", () => {
   test("the squad becomes the account's entry, bought at today's prices, from the next deadline on 0 points", async () => {
@@ -70,6 +70,18 @@ describe("Save team makes the entry (spec/09, Signing up)", () => {
     expect(await stored(t)).toEqual({ managers: [], entries: [], picks: [] });
   });
 
+  test("a joiner whose first gameweek is a knockout may hold three from one team, and one in a regular week may not (spec/10, Knockouts)", async () => {
+    const { t, save } = await world(inKnockouts(season()));
+    await save({ squad: THREE_FROM_T1 });
+    expect((await stored(t)).picks.filter((p) => p.team === "T1")).toHaveLength(3);
+
+    const regular = await world();
+    expect(await refusal<SaveRefusal>(regular.save({ squad: THREE_FROM_T1 }))).toEqual({
+      rule: "signUp",
+      problems: [{ rule: "squad", problem: { rule: "overTeamCap", teamId: "T1", cap: 2, actual: 3 } }],
+    });
+  });
+
   test("after the last deadline there is no gameweek left to join", async () => {
     const { save } = await world(season([], Date.now() - 30 * MS_PER_DAY));
     expect(await refusal<SaveRefusal>(save())).toEqual({ rule: "seasonOver" });
@@ -95,6 +107,16 @@ describe("logging in (spec/09, Signing in again)", () => {
     expect(managers).toMatchObject([{ account: ACCOUNT, country: "GB", agreed: { version: "2026-11-18" } }]);
     expect(entries).toMatchObject([{ manager: managers[0]!._id }]);
     expect(await hasTeam()).toBe(true);
+  });
+
+  test("an account with only last year's team gives this year's answers too", async () => {
+    const { t, save } = await world();
+    await t.mutation(internal.world.season.loadSeason, { data: { ...season(), year: LCK.year - 1 } });
+    await save({ year: LCK.year - 1, country: "KR" });
+    await save();
+    const { managers, entries } = await stored(t);
+    expect(managers).toMatchObject([{ country: "GB" }]);
+    expect(entries).toHaveLength(2);
   });
 });
 
@@ -132,6 +154,16 @@ describe("the short sheet starts a second region (spec/16, One account, two regi
       { kind: "country", season, country: "GB" },
       { kind: "team", season, team: g2 },
     ]);
+  });
+
+  test("signing up through Save team for a second region keeps the account's country, in both regions' leagues (spec/16: set once)", async () => {
+    const { t, as, save, g2 } = await twoRegions();
+    const lck = await save();
+    const lec = await save({ competition: LEC.competition, teamName: "Caps Lock", favouriteTeam: g2, country: "FR" });
+    expect((await stored(t)).managers).toMatchObject([{ account: ACCOUNT, country: "GB" }]);
+    for (const { entry } of [lck, lec]) {
+      expect(await as().query(internal.leagues.store.leaguesOf, { entry })).toContainEqual(expect.objectContaining({ kind: "country", country: "GB" }));
+    }
   });
 
   test("a favourite team is one of the region's own: an LCK team can't back an LEC entry", async () => {

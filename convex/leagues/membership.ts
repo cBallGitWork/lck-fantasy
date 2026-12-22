@@ -1,4 +1,5 @@
 // Who is in which league, and who may change it (spec/08-leagues.md).
+import { deadlinePassed } from "../gameweeks/gameweek";
 
 export interface LeagueSettings {
   /** The most private leagues one manager can be in: 25, as in FPL. */
@@ -23,7 +24,7 @@ export function autoLeagues(manager: { country: string; favouriteTeamId: string 
  *  first gameweek; after that it is fixed (spec/08, Craig, 15 Nov 2026). The country follows the
  *  same rule. Both times in ms since the epoch. */
 export function canChangeFavouriteTeam(firstDeadline: number, now: number): boolean {
-  return now < firstDeadline;
+  return !deadlinePassed(firstDeadline, now);
 }
 
 type JoinProblem = { rule: "privateLeagueCap"; cap: number } | { rule: "leagueFull"; size: number };
@@ -44,7 +45,7 @@ export function currentGameweek(gameweeks: readonly { number: number; deadline: 
   const sorted = [...gameweeks].sort((a, b) => a.number - b.number);
   const first = sorted[0];
   if (first === undefined) throw new Error("A season with no gameweeks has no current one.");
-  return sorted.filter((gameweek) => gameweek.deadline <= now).at(-1)?.number ?? first.number;
+  return sorted.filter((gameweek) => deadlinePassed(gameweek.deadline, now)).at(-1)?.number ?? first.number;
 }
 
 /** The gameweeks a new private league can count from: this one or a later one, this one first as

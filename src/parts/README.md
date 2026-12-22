@@ -54,7 +54,7 @@ What shows a fact: tags, tables, lists, crests, states.
 - `SeriesList.tsx`: the week's series: day, teams, then score and state, or the time.
 - `SeriesPanel.tsx`: the week's series panel, one part on Points and Home: its title on the band, then each series in a ruled row with both teams' bars, its result, `Live` with the score, or its time.
 - `SeriesStrip.tsx`: a card's series strip: the last 3 with points (`Live` while live), a 2px `--text` rule, the next 3 with `Bo3`, the first in `--text` (player card, coach card).
-- `States.tsx`: `Loading` (fill bars), `Empty` (a mark where drawn, a title, one line), `ErrorState` (the warning mark, a title, one line, `Try again ›`).
+- `States.tsx`: `Loading` (fill bars), `Empty` (a mark where drawn, a title, one line), `ErrorState` (the warning mark, a title, one line, `Try again ›`); `wholePage`, its title is the page's h1.
 - `WarnMark.tsx`: the warning triangle in `--down` every error carries, before a field's line or over a panel's title (plate.md, States).
 - `BuffIcon.tsx`: a buff's gold icon by its effect, one way everywhere: its buff card on Pick Team, Home's Deadline panel.
 - `BuffCard.tsx`: a buff: its gold icon, its name with what it does as its hover, its state, and Play or Cancel. Never a count.

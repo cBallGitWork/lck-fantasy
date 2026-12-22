@@ -79,7 +79,7 @@ export const counter = (text: string, max: number) => `${nameLength(text)}/${max
 
 /** Save is offered once something has changed and the team still has a name: spaces alone, or
  *  invisible characters, count as empty (spec/09, as sign-up). */
-export const canSave = (saved: SettingsValues, draft: SettingsValues) => changedFields(saved, draft).length > 0 && !isBlankName(draft.teamName);
+export const canSave = (changed: (keyof SettingsValues)[], draft: SettingsValues) => changed.length > 0 && !isBlankName(draft.teamName);
 
 /** The zone a time shows in: the browser's, or the one picked. */
 export const zoneOf = (timeZone: string, browserZone: string) => (timeZone === BROWSER ? browserZone : timeZone);

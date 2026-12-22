@@ -223,6 +223,24 @@ test("Zeus and the Flex swap places, the C staying with Zeus: the swap and the C
   expect(text(view({ ...s, selected: undefined }))).toContain("FlexCHLE Zeusv DK, NS");
 });
 
+test("a new Captain who also takes the old one's place with no bench between them counts twice, in either order; put back, none", () => {
+  const zeusCaptain = { ...PICK_TEAM_STATES.rift, selected: undefined, saved: { ...SAVED_TEAM, captain: "zeus" }, draft: { ...SAVED_TEAM, captain: "zeus" } };
+  const swap: PickAction[] = [{ type: "select", id: "zeus" }, { type: "select", id: "siwoo" }];
+  const captain: PickAction = { type: "makeCaptain", id: "siwoo" };
+  for (const order of [[...swap, captain], [captain, ...swap]]) {
+    const s = run(zeusCaptain, ...order);
+    expect([s.draft.slots.top, s.draft.slots.flex, s.draft.captain]).toEqual(["siwoo", "zeus", "siwoo"]);
+    expect(changeCount(s.saved, s.draft)).toBe(2);
+    expect(changeCount(s.saved, run(s, ...swap, { type: "makeCaptain", id: "zeus" }).draft)).toBe(0);
+  }
+});
+
+test("a Captain benched, his C handed on, then brought back on at Flex is two swaps, never a new Captain too", () => {
+  const s = run(PICK_TEAM_STATES.rift, { type: "select", id: "bdd" }, { type: "select", id: "faker" }, { type: "select", id: "siwoo" });
+  expect([s.draft.slots.mid, s.draft.slots.flex, s.draft.slots.bench1, s.draft.captain]).toEqual(["bdd", "faker", "siwoo", "bdd"]);
+  expect(changeCount(s.saved, s.draft)).toBe(2);
+});
+
 test("the coach can't swap; a Captain going to the bench hands his C to the player coming on", () => {
   const s = run(PICK_TEAM_STATES.rift, { type: "select", id: "bdd" });
   expect([s.draft.slots.mid, s.draft.slots.bench1, s.draft.captain]).toEqual(["bdd", "faker", "bdd"]);

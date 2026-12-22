@@ -15,6 +15,7 @@ import {
   freeUsed,
   hitOf,
   inSlot,
+  isMade,
   moves,
   NO_FILTERS,
   outOf,
@@ -89,8 +90,8 @@ export interface TransfersPageProps {
 
 /** Whose card shows before any tap: the latest bought, else the player just sold, else no one. */
 function firstShown(squad: SquadPlayer[], plan: Plan): string | null {
-  const bought = moves(squad, plan).filter((m) => m.in !== null);
-  return bought.at(-1)?.in?.id ?? (plan.replacing ? outOf(squad, plan.replacing).id : null);
+  const bought = moves(squad, plan).filter(isMade);
+  return bought.at(-1)?.in.id ?? (plan.replacing ? outOf(squad, plan.replacing).id : null);
 }
 
 /**
@@ -116,7 +117,10 @@ export function TransfersPage(props: TransfersPageProps) {
   const [reviewingFor, setReviewingFor] = useState(props.reviewing ? props.deadline.at : null);
   const reviewing = reviewingFor === madeFor;
   const setReviewing = (open: boolean) => setReviewingFor(open ? madeFor : null);
-  const [note, setNote] = useState<Note | null>(null);
+  /** What the last step did, kept as the plan is: a deadline passing clears it. */
+  const [noted, setNoted] = useState<{ for: string; note: Note | null }>({ for: madeFor, note: null });
+  const note = noted.for === madeFor ? noted.note : null;
+  const setNote = (next: Note | null) => setNoted({ for: madeFor, note: next });
   const picked = props.players.find((p) => p.id === props.picked);
   const [shown, setShown] = useState<string | null>(() => picked?.id ?? firstShown(squad, plan));
   const [filters, setFilters] = useState<ListFilters>({ ...NO_FILTERS, role: picked?.role ?? roleFilterFor(squad, plan) });
@@ -125,7 +129,7 @@ export function TransfersPage(props: TransfersPageProps) {
   const hit = pendingHit(rules, made);
   const bank = bankNow(squad, plan, rules.bank);
   const all = moves(squad, plan);
-  const done = all.filter((m): m is { out: SquadPlayer; in: ListPlayer } => m.in !== null);
+  const done = all.filter(isMade);
   const groups = byRole(squad, plan);
   const card = shown ? [...squad, ...props.players].find((p) => p.id === shown) : undefined;
   const bought = new Set(done.map((m) => m.in.id));
@@ -149,7 +153,7 @@ export function TransfersPage(props: TransfersPageProps) {
     setNote(step);
   };
   const putBack = (slot: SquadSlot) => {
-    const step = restore(squad, plan, slot);
+    const step = restore(squad, plan, slot, rules);
     take(step, outOf(squad, slot).id);
     setNote(step);
   };
@@ -170,7 +174,10 @@ export function TransfersPage(props: TransfersPageProps) {
     if (slot) sell(slot);
     else buy(p);
   };
-  const reset = () => setPlan(EMPTY_PLAN);
+  const reset = () => {
+    setPlan(EMPTY_PLAN);
+    setNote(null);
+  };
   const chooseView = (next: View) => {
     setView(next);
     props.onViewChange?.(next);
@@ -222,7 +229,7 @@ export function TransfersPage(props: TransfersPageProps) {
             free={freeShown(rules, freeLeft(rules, made))}
             hit={hit}
             bank={bank}
-            draft={all.map((m, i) => ({ ...m, hit: hitOf(rules, i) }))}
+            draft={all.map((m, i) => ({ ...m, hit: hitOf(rules, all.slice(0, i).filter(isMade).length) }))}
             block={props.loading || deadline.passed ? WORDS.loading : reviewBlock(squad, plan, rules)}
             onReset={reset}
             onReview={() => setReviewing(true)}

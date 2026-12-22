@@ -69,6 +69,17 @@ export function holders(squad: Squad, players: readonly GuestPlayer[]): Partial<
   return held;
 }
 
+/** The squad as today's list has it: a pick no longer listed has left, so his place is empty and the
+ *  rest stay (spec/09, Picking as a guest); one who has changed team since counts for his team now. */
+export function stillListed(squad: Squad, players: readonly GuestPlayer[]): Squad {
+  const listed = new Map(players.map((p) => [pickKey(pickOf(p)), pickOf(p)]));
+  const today = (pick: Pick) => {
+    const now = listed.get(pickKey(pick));
+    return now === undefined ? [] : [now];
+  };
+  return { starters: squad.starters.flatMap(({ slot, pick }) => today(pick).map((now) => ({ slot, pick: now }))), bench: squad.bench.flatMap(today) };
+}
+
 /** How many places the squad has: the starters' slots and the bench. */
 export const squadSize = (settings: SquadSettings) => sum(Object.values(settings.starterSlots)) + settings.benchSize;
 

@@ -1,0 +1,7 @@
+{
+  "accounts": { "make": "admin/spark:makeAccounts", "clear": "admin/spark:clearAccounts" },
+  "identity": { "subject": "{userId}|spark", "email": "{email}" },
+  "huntUrl": "https://oceanic-gerbil-527.convex.cloud",
+  "maxAccounts": 7,
+  "maxWrites": 50
+}

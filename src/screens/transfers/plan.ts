@@ -56,7 +56,7 @@ export interface TransferRules {
 export interface Step {
   plan: Plan;
   toast: string;
-  /** A buy refused: the toast says why, and carries the error's warning triangle (plate.md, States). */
+  /** A buy or a ↺ refused: the toast says why, and carries the error's warning triangle (plate.md, States). */
   refused?: true;
 }
 
@@ -91,8 +91,8 @@ export function remove(squad: SquadPlayer[], plan: Plan, slot: SquadSlot): Step 
   return { plan: { sold: { ...plan.sold, [slot]: null }, replacing: slot }, toast: removed(who.name) };
 }
 
-/** Puts a sold player back in his slot, as if never sold. */
-export function restore(squad: SquadPlayer[], plan: Plan, slot: SquadSlot): Step {
+/** A sold player back in his slot, as if never sold. */
+function backIn(squad: SquadPlayer[], plan: Plan, slot: SquadSlot): Step {
   const sold = { ...plan.sold };
   delete sold[slot];
   const next = { sold, replacing: plan.replacing };
@@ -107,7 +107,7 @@ function targetFor(plan: Plan, role: PersonRole): SquadSlot | undefined {
 }
 
 /**
- * Why a buy into a slot can never be valid, or nothing: his team at the cap, or a role left with no one
+ * Why a buy or a ↺ into a slot can never be valid, or nothing: his team at the cap, or a role left with no one
  * that the other empty slots can't still fill (the squad keeps at least one of each role). Over the
  * budget is allowed while choosing; it only stops the confirm, as FPL.
  */
@@ -121,36 +121,56 @@ function refusal(squad: SquadPlayer[], plan: Plan, slot: SquadSlot, player: List
   return missing.length > stillOpen ? roleEmpty(ROLE_NAME[missing[0]!]) : undefined;
 }
 
+/** An empty slot's ↺: its sold player back, refused as a buy is, with why. With nobody bought he always can be: the squad is then only as it was. */
+export function restore(squad: SquadPlayer[], plan: Plan, slot: SquadSlot, rules: TransferRules): Step {
+  const why = transfersMade(squad, plan) > 0 ? refusal(squad, plan, slot, outOf(squad, slot), rules) : undefined;
+  return why ? { plan, toast: why, refused: true } : backIn(squad, plan, slot);
+}
+
 /** No empty slot he fits: sell a player, or the coach, first (spec/12, Before anyone is sold). */
 const noRoom = (role: PersonRole) => (role === "coach" ? WORDS.sellCoach : WORDS.sellPlayer);
 
 /**
+ * One of the nine bought back: he returns to his own slot at his old price, no buy at all (spec/03,
+ * Undoing a transfer). Whoever was bought into it moves to the open slot first.
+ */
+function buyBack(squad: SquadPlayer[], plan: Plan, own: SquadSlot, open: SquadSlot): Step {
+  const inHis = plan.sold[own];
+  return backIn(squad, inHis ? { sold: { ...plan.sold, [open]: inHis }, replacing: own } : plan, own);
+}
+
+/**
  * A row's `+`: buys him into the slot being filled, or the first empty one he fits, then moves on to the
- * next empty slot, if any. Refused, with why, when no slot is open or the move can never be valid.
+ * next empty slot, if any; one of the nine is bought back. Refused, with why, when no slot is open or the
+ * move can never be valid.
  */
 export function add(squad: SquadPlayer[], plan: Plan, player: ListPlayer, rules: TransferRules): Step {
   const slot = targetFor(plan, player.role);
   if (!slot) return { plan, toast: noRoom(player.role), refused: true };
   const why = refusal(squad, plan, slot, player, rules);
   if (why) return { plan, toast: why, refused: true };
+  const own = squad.find((p) => p.id === player.id)?.slot;
+  if (own) return buyBack(squad, plan, own, slot);
   const sold = { ...plan.sold, [slot]: player };
-  /** One of the nine bought back is no buy at all (moves), so the toast says he is restored. */
-  const back = squad.some((p) => p.id === player.id);
-  return { plan: { sold, replacing: SQUAD_SLOTS.find((s) => s in sold && !sold[s]) ?? null }, toast: back ? restored(player.name) : added(player.name) };
+  return { plan: { sold, replacing: SQUAD_SLOTS.find((s) => s in sold && !sold[s]) ?? null }, toast: added(player.name) };
 }
 
-/**
- * Each sold slot with who went out and who came in. Selling a player and buying him back cancels out
- * (spec/03): no transfer, no hit, his old price kept, so it is no move at all.
- */
-export function moves(squad: SquadPlayer[], plan: Plan): { out: SquadPlayer; in: ListPlayer | null }[] {
-  return soldSlots(plan)
-    .map((slot) => ({ out: outOf(squad, slot), in: plan.sold[slot] ?? null }))
-    .filter((m) => m.in?.id !== m.out.id);
+/** A sold slot: who went out, and who came in (null until he picks). */
+interface Move {
+  out: SquadPlayer;
+  in: ListPlayer | null;
 }
 
-/** Transfers made: a sale with its buy. */
-export const transfersMade = (squad: SquadPlayer[], plan: Plan) => moves(squad, plan).filter((m) => m.in !== null).length;
+/** Each sold slot with who went out and who came in. One bought back is no move: his slot is no longer sold (buyBack). */
+export function moves(squad: SquadPlayer[], plan: Plan): Move[] {
+  return soldSlots(plan).map((slot) => ({ out: outOf(squad, slot), in: plan.sold[slot] ?? null }));
+}
+
+/** A transfer made: a sale with its buy. */
+export const isMade = (move: Move): move is Move & { in: ListPlayer } => move.in !== null;
+
+/** How many transfers are made. */
+export const transfersMade = (squad: SquadPlayer[], plan: Plan) => moves(squad, plan).filter(isMade).length;
 
 /** Slots sold and not yet filled. */
 export const emptySlots = (plan: Plan) => emptyList(plan).length;
@@ -277,7 +297,8 @@ export function confirmTransfers(
   transfers: { out: string; in: string }[],
   lineup: Record<SquadSlot, string>,
 ): AfterConfirm {
-  const byId = new Map<string, ListPlayer>([...squad, ...players].map((p) => [p.id, p]));
+  /** The squad's own over the list's copy, which has no C. */
+  const byId = new Map<string, ListPlayer>([...players, ...squad].map((p) => [p.id, p]));
   const find = (id: string) => {
     const p = byId.get(id);
     if (!p) throw new Error(`Transfers: no player ${id}`);

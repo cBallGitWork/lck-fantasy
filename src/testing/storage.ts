@@ -23,6 +23,18 @@ export const blockedStorage: Pick<Storage, "getItem" | "setItem"> = {
 export function stubStorage(storage: Pick<Storage, "getItem" | "setItem">) {
   vi.stubGlobal("localStorage", storage);
 }
+
+/** Makes merely reading `localStorage` throw for the test, as a browser that blocks all site data does. */
+export function denyStorage() {
+  stubStorage(blockedStorage);
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    get: () => {
+      throw new Error("Access is denied for this document.");
+    },
+  });
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });

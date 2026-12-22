@@ -8,7 +8,7 @@ import { internalMutation, type MutationCtx } from "../_generated/server";
 import { ENTRIES_PER_PAGE, squadGames, storedGameweek } from "../gameweeks/pointsStore";
 import { scoreWeek, type WeekScore } from "../gameweeks/weekPoints";
 import type { NewAlert } from "./alertKinds";
-import { raiseAlert, type AlertHome } from "./alerts";
+import { openAlerts, raiseAlerts, type AlertHome } from "./alerts";
 import { rederiveWeek } from "./backtestScorer";
 
 type MismatchPart = "total" | "gamePoints" | "captainShare" | "buffShare";
@@ -70,14 +70,15 @@ export function mismatchAlert(m: Mismatch): NewAlert {
  *  week checked again after each press is one row while it stays wrong. */
 export async function raiseMismatches(ctx: MutationCtx, mismatches: readonly Mismatch[], home: AlertHome): Promise<void> {
   if (mismatches.length === 0) return;
-  const open = await ctx.db.query("alerts").withIndex("by_closedAt", (q) => q.eq("closedAt", undefined)).collect();
-  const raised = new Set(open.filter((alert) => alert.kind === "pointsMismatch").map((alert) => alert.message));
+  const raised = new Set((await openAlerts(ctx)).filter((alert) => alert.kind === "pointsMismatch").map((alert) => alert.message));
+  const fresh: NewAlert[] = [];
   for (const m of mismatches) {
     const alert = mismatchAlert(m);
     if (raised.has(alert.message)) continue;
     raised.add(alert.message);
-    await raiseAlert(ctx, alert, home);
+    fresh.push(alert);
   }
+  await raiseAlerts(ctx, fresh, home);
 }
 
 /**

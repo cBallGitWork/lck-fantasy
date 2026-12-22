@@ -153,7 +153,7 @@ async function upsertGameweeks(ctx: MutationCtx, season: Id<"seasons">, data: Se
     }
     // Read only on a reload: a sim's season is first loaded before its clock starts.
     at ??= await now(ctx);
-    const closed = existing.deadline <= at;
+    const closed = deadlinePassed(existing.deadline, at);
     await ctx.db.patch(existing._id, {
       ...fields,
       state: laterState(existing.state, state),

@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { chovy, validSquad, zeus } from "../../../convex/squads/squads.fixture";
 import { leagueJoinGo, PATHS } from "../../paths";
-import { forgetGuestSquad, forgetLeagueCode, GUEST_SQUAD_KEY, keepGuestSquad, keepLeagueCode, onLogIn, onwardGo, readGuestSquad } from "./guestSquad";
+import { denyStorage } from "../../testing/storage";
+import { forgetGuestSquad, forgetLeagueCode, GUEST_SQUAD_KEY, keepGuestSquad, keepLeagueCode, onwardGo, readGuestSquad, withStorage } from "./guestSquad";
 
 const THIS_COMPETITION = "lck-2027-split-1";
 const OTHER_COMPETITION = "lck-2027-split-2";
@@ -59,22 +60,6 @@ describe("a guest's squad kept in the browser (spec/09, Picking as a guest)", ()
   });
 });
 
-describe("logging in with a guest squad kept (spec/09, Signing in again)", () => {
-  test("an account that has a team gets it; the guest squad is dropped", () => {
-    const storage = browserStorage();
-    keepGuestSquad(storage, THIS_COMPETITION, validSquad());
-    onLogIn(storage, true);
-    expect(readGuestSquad(storage, THIS_COMPETITION)).toEqual({ kept: "none" });
-  });
-
-  test("an account with no team keeps the guest squad, to save on sign-up", () => {
-    const storage = browserStorage();
-    keepGuestSquad(storage, THIS_COMPETITION, validSquad());
-    onLogIn(storage, false);
-    expect(readGuestSquad(storage, THIS_COMPETITION)).toEqual({ kept: "squad", squad: validSquad() });
-  });
-});
-
 describe("a league's link kept through sign-up (spec/08, Private leagues)", () => {
   test("with no link kept, a new team goes to Pick Team", () => {
     expect(onwardGo(browserStorage())).toEqual({ to: PATHS.pickTeam });
@@ -87,4 +72,9 @@ describe("a league's link kept through sign-up (spec/08, Private leagues)", () =
     forgetLeagueCode(storage);
     expect(onwardGo(storage)).toEqual({ to: PATHS.pickTeam });
   });
+});
+
+test("where merely reading the browser's storage throws, nothing is kept and the page goes on", () => {
+  denyStorage();
+  expect(withStorage(onwardGo, { to: PATHS.pickTeam })).toEqual({ to: PATHS.pickTeam });
 });

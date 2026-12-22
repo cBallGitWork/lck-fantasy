@@ -7,9 +7,8 @@ import { MS_PER_MINUTE } from "../../shared/time";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import type { Squad } from "./squad";
-import { weekTransfers } from "./storedWeek";
 import {
-  ACCOUNT, LCK, SQUAD, clear, clozer, delight, diable, faker, hype, kellin, kingen, kt, m, oner, player, ruler, scout, season, week, weekOf, world, zeus,
+  ACCOUNT, LCK, SQUAD, clear, clozer, delight, diable, faker, hype, kellin, kingen, kt, m, oner, player, ruler, scout, season, week, weekOf, weekTransfers, world, zeus,
 } from "./weekStore.setup";
 
 describe("transfers (spec/03)", () => {
@@ -20,7 +19,7 @@ describe("transfers (spec/03)", () => {
     await pass(1);
     // Gameweek 2 has 2 free: three transfers take one −6.
     expect(await confirm(2, [clear, kingen], [hype, diable])).toMatchObject({ confirm: 1, bank: m(0.5), free: 2, hit: 0 });
-    expect(await confirm(2, [delight, kellin])).toMatchObject({ confirm: 2, bank: m(4.5), free: 2, hits: 1, hit: 6 });
+    expect(await confirm(2, [delight, kellin])).toEqual({ confirm: 2, bank: m(4.5), free: 2, hits: 1, hit: 6 });
     const after = (await read(2))!;
     expect(after.squad.starters.find((s) => s.slot === "support")!.pick).toEqual(kellin);
     expect(after.squad.bench).toEqual([kingen, diable]);
@@ -36,7 +35,7 @@ describe("transfers (spec/03)", () => {
     await confirm(2, [clear, kingen], [hype, diable]);
     await confirm(2, [delight, kellin]);
     expect(await refusal(undo(2, 1))).toEqual({ rule: "notLatestConfirm", latest: 2 });
-    expect(await undo(2, 2)).toMatchObject({ bank: m(3.5), free: 2, hit: 0 });
+    expect(await undo(2, 2)).toEqual({ bank: m(3.5), free: 2, hits: 0, hit: 0 });
     expect((await read(2))!.squad.starters.find((s) => s.slot === "support")!.pick).toEqual(delight);
     expect((await read(2))!.buyPrices["player:Delight"]).toBe(m(10));
     expect(await bank()).toBe(m(3.5));
@@ -45,6 +44,15 @@ describe("transfers (spec/03)", () => {
     expect(await bank()).toBe(m(6));
     expect(await refusal(undo(2, 1))).toEqual({ rule: "nothingToUndo" });
     expect(await t.run((ctx) => ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry)).collect())).toEqual([]);
+  });
+
+  test("undo gives back the free transfer it used, banked no higher than 3 (spec/03)", async () => {
+    const { t, entry, confirm, undo, pass } = await world(season([1, 1, 1, 1]));
+    await pass(2);
+    expect(await confirm(3, [clear, kingen])).toMatchObject({ free: 3, hit: 0 });
+    await undo(3, 1);
+    // Gameweek 3's 3 free, all unused again, and gameweek 4's 1: capped at 3.
+    expect(await t.run(async (ctx) => weekTransfers(ctx, (await ctx.db.get(entry))!, 4))).toMatchObject({ free: 3 });
   });
 
   test("TR-080, TR-083: a buy-back or onward sale in a later confirm is a new transfer (Craig, 8 Dec 2026)", async () => {

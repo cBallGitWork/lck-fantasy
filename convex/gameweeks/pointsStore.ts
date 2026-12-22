@@ -8,13 +8,14 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalAction, internalQuery, type QueryCtx } from "../_generated/server";
+import { now } from "../admin/clock";
 import { storedSeriesGames } from "../stats/storedSeries";
 import { captainTakes, type PlayedBuff } from "../squads/buffs";
 import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/squad";
 import { playedBuff, storedWeek, transfersAt } from "../squads/storedWeek";
 import { pricedPickOf, requireSeasonById, settingsOf } from "../world/season";
 import { teamCodesOf } from "../world/teams";
-import { gameweekOf, gameweeksOf, nextGameweek } from "./gameweek";
+import { deadlinePassed, gameweekOf, gameweeksOf, nextGameweek } from "./gameweek";
 import { seriesLine, seriesYou, type SeriesLine, type SeriesPoints } from "./seriesLine";
 import { weekAverages, type AveragedWeek } from "./weekAverage";
 import { pickSeriesPoints, pickWeekPoints, scoreWeek, scoringRulesOf, type ManagerWeek, type PickSeries, type ScoringRules, type WeekGames } from "./weekPoints";
@@ -36,11 +37,15 @@ async function gameweekOfSeries(ctx: QueryCtx, season: Id<"seasons">, series: Do
   return Math.max(...before.map((gameweek) => gameweek.number));
 }
 
-/** The competition's series in a gameweek: each whose game 1 started from its deadline to the next,
- *  and each forfeit due to start then (#661). */
+/** The competition's series played so far in a gameweek: each whose game 1 started from its deadline to
+ *  the next, and each forfeit due to start then (#661). The sim holds its whole season's games from the
+ *  start, so one its clock hasn't reached isn't played yet. */
 async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">, codes: ReadonlyMap<Id<"teams">, string>): Promise<Doc<"series">[]> {
   const { deadline } = gameweek;
-  const end = (await nextGameweek(ctx, gameweek))?.deadline ?? Number.POSITIVE_INFINITY;
+  const at = await now(ctx);
+  if (!deadlinePassed(deadline, at)) return [];
+  // `end` is left out of the week, and a game starting at `at` is played, as the sim's press counts it.
+  const end = Math.min((await nextGameweek(ctx, gameweek))?.deadline ?? Number.POSITIVE_INFINITY, at + 1);
   const games = await ctx.db
     .query("games")
     .withIndex("by_startedAt", (q) => q.gte("startedAt", deadline).lt("startedAt", end))
@@ -58,9 +63,16 @@ async function seriesInGameweek(ctx: QueryCtx, gameweek: Doc<"gameweeks">, codes
   return [...found, ...forfeits.filter((series) => codes.has(series.teams[0]!))];
 }
 
+/** An entry whose team scores in a gameweek, its week, and the regular transfers it made for it. */
+export interface ScoringEntry {
+  entry: Doc<"entries">;
+  week: ManagerWeek;
+  regularTransfers: number;
+}
+
 /** An entry's week as it stood at the deadline: its squad and Captains (convex/squads/storedWeek.ts),
- *  its buff (under the gameweek's settings) and its hits, from its season, gameweeks and competition's zone already read. Null before its first
- *  gameweek: no squad yet. */
+ *  its buff (under the gameweek's settings), its hits and its regular transfers, from its season,
+ *  gameweeks and competition's zone already read. Null before its first gameweek: no squad yet. */
 async function entryWeek(
   ctx: QueryCtx,
   season: Doc<"seasons">,
@@ -69,21 +81,22 @@ async function entryWeek(
   gameweek: number,
   buffs: Doc<"seasons">["settings"]["buffs"],
   zone: string,
-): Promise<ManagerWeek | null> {
+): Promise<ScoringEntry | null> {
   const stored = await storedWeek(ctx, entry._id, gameweek);
   if (stored === null) return null;
   const held = await playedBuff(ctx, entry._id, gameweek, buffs);
   const buff: PlayedBuff | null = held === null ? null : { effect: held.effect, multiplier: held.multiplier };
-  const { hits } = await transfersAt(ctx, season, gameweeks, entry, gameweek, zone);
-  return { manager: entry.teamName, gameweek, squad: stored.squad, armband: stored.armband, buff, hits };
+  const { hits, regular } = await transfersAt(ctx, season, gameweeks, entry, gameweek, zone);
+  const week = { manager: entry.teamName, gameweek, squad: stored.squad, armband: stored.armband, buff, hits };
+  return { entry, week, regularTransfers: regular };
 }
 
 /** Managers read in one query. Each one's week reads his picks, his buff and his transfers, a few
  *  dozen documents, so a page stays far inside Convex's per-function read limit. */
 export const ENTRIES_PER_PAGE = 100;
 
-/** A season's gameweek as stored: the season, its gameweeks and its competition's zone, the scoring rules it ran under
- *  (spec/10), its series and each pick's games in each, the entries on `page`, and the week of each whose team scores in it.
+/** A season's gameweek as stored: the scoring rules it ran under (spec/10), its series and each pick's
+ *  games in each, the entries on `page`, and the week of each whose team scores in it.
  *  The season and its gameweeks are read once a page, not once an entry. */
 export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number, page: PaginationOptions) {
   const { season, competition } = await requireSeasonById(ctx, seasonId, `Gameweek ${gameweek}`);
@@ -98,13 +111,13 @@ export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gam
   for (const one of series) for (const [key, played] of one.picks) games.set(key, [...(games.get(key) ?? []), played]);
   const entries = await ctx.db.query("entries").withIndex("by_season", (q) => q.eq("season", seasonId)).paginate(page);
   const gameweeks = await gameweeksOf(ctx, seasonId);
-  const weeks = new Map<Id<"entries">, { entry: Doc<"entries">; week: ManagerWeek }>();
+  const weeks = new Map<Id<"entries">, ScoringEntry>();
   for (const entry of entries.page) {
     if (entry.firstGameweek > gameweek) continue;
-    const week = await entryWeek(ctx, season, gameweeks, entry, gameweek, settings.buffs, competition.timeZone);
-    if (week !== null) weeks.set(entry._id, { entry, week });
+    const scoring = await entryWeek(ctx, season, gameweeks, entry, gameweek, settings.buffs, competition.timeZone);
+    if (scoring !== null) weeks.set(entry._id, scoring);
   }
-  return { season, gameweeks, gameweek: row, zone: competition.timeZone, rules, series, games, weeks, entries: entries.page, state: row.state, continueCursor: entries.continueCursor, isDone: entries.isDone };
+  return { rules, series, games, weeks, entries: entries.page, state: row.state, continueCursor: entries.continueCursor, isDone: entries.isDone };
 }
 
 /** Every page of a paged read, from the first, `ENTRIES_PER_PAGE` a page; `read` is one query each. */
@@ -162,7 +175,7 @@ export const seriesLinePage = internalQuery({
     const played = new Set(stored.games.keys());
     const pointsOf = ({ entry: row, week }: { entry: Doc<"entries">; week: ManagerWeek }): SeriesPoints => ({
       firstGameweek: row.firstGameweek,
-      points: seriesYou({ squad: week.squad, firstGameweek: row.firstGameweek, benchBoost: week.buff?.effect === "benchBoost", played }, points, stored.state === "final"),
+      points: seriesYou({ squad: week.squad, benchBoost: week.buff?.effect === "benchBoost", played }, points, stored.state === "final"),
     });
     const mine = entry === undefined ? undefined : stored.weeks.get(entry);
     return {

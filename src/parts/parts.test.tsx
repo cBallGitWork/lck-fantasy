@@ -173,7 +173,7 @@ test("the main action is one filled key, disabled with its reason", () => {
   expect(html(<MainAction>Save team</MainAction>)).not.toContain("key-off");
   expect(text(<OutlinedKey>Join a league</OutlinedKey>)).toBe("Join a league");
   const keyOff = html(<OutlinedKey disabledReason="League full">Join a league</OutlinedKey>);
-  expect(keyOff).toContain('class="outlined-key key-off" disabled=""');
+  expect(keyOff).toContain('class="outlined-key key-outlined key-off" disabled=""');
   expect(text(<OutlinedKey disabledReason="League full">Join a league</OutlinedKey>)).toBe("Join a leagueLeague full");
 });
 

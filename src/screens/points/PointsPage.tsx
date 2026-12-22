@@ -116,10 +116,10 @@ export function PointsPage({
         hangul={data.hangul}
         line={
           <>
-            <WeekStep prev={data.week.prev} next={data.week.next} className="points__week">
+            <WeekStep prev={data.week.prev} next={data.week.next} className="page-head__line-week">
               <span className="quiet">{data.week.label}</span>
             </WeekStep>
-            <span className="points__views">
+            <span className="page-head__views">
               <ViewToggle options={POINTS_VIEWS} chosen={view} onChoose={chooseView} label={WORDS.view} />
             </span>
           </>

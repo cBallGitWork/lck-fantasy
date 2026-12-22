@@ -50,11 +50,11 @@ export function PickTeamView({ data, state, dispatch, locked = false }: ViewProp
         hangul={WORDS.hangul}
         line={
           <>
-            <span className="pick-team__week quiet">{data.week}</span>
-            <span className="pick-team__deadline">
+            <span className="page-head__line-week quiet">{data.week}</span>
+            <span className="page-head__deadline">
               <Deadline {...data.deadline} />
             </span>
-            <span className="pick-team__views">
+            <span className="page-head__views">
               <ViewToggle label={WORDS.view} options={VIEWS} chosen={state.view} onChoose={(view: PickView) => dispatch({ type: "view", view })} />
             </span>
           </>

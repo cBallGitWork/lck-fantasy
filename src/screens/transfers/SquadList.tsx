@@ -1,9 +1,9 @@
 import { Fragment } from "react";
 import { Cake, cx, firstClick, formatWon, oneDecimal, Panel, pointsOf, TeamCode, weekName } from "../../parts";
-import { ROLE_NAME, Shirt } from "../../rift";
+import { keyFor, ROLE_NAME, Shirt } from "../../rift";
 import type { RoleGroup, SlotHolder } from "./lineup";
 import { weekAgainst, type Fixture } from "./plan";
-import { keyFor, WORDS } from "./words";
+import { WORDS } from "./words";
 import "./SquadList.css";
 
 /**

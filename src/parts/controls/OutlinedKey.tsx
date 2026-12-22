@@ -29,7 +29,7 @@ export function OutlinedKey({
   const key = (
     <button
       type="button"
-      className={cx("outlined-key", ends && "outlined-key--ends", small && "outlined-key--small", off && "key-off")}
+      className={cx("outlined-key key-outlined", ends && "outlined-key--ends", small && "outlined-key--small", off && "key-off")}
       disabled={off}
       onClick={onClick}
       aria-label={label}

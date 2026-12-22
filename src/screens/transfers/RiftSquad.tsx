@@ -1,9 +1,9 @@
 import { firstClick, formatWon, NONE } from "../../parts";
-import { ofRift, Rift, ROLE_NAME, Tile, type SquadSlot } from "../../rift";
+import { keyFor, ofRift, Rift, ROLE_NAME, Tile, type SquadSlot } from "../../rift";
 import type { RoleGroup, SlotHolder } from "./lineup";
 import { weekAgainst, type Fixture } from "./plan";
 import { groupAt } from "./spots";
-import { buyA, keyFor, putBack, WORDS } from "./words";
+import { buyA, putBack, WORDS } from "./words";
 import "./RiftSquad.css";
 
 /**

@@ -94,7 +94,7 @@ function CardKeys({ state, player: p, starter, dispatch }: Omit<ViewProps, "data
 /** A Captain's key: pressed, and a state rather than an action, while he wears that C. */
 function MarkKey({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" className={cx("pick-team__key", on && "pick-team__key--on")} aria-pressed={on} onClick={onClick}>
+    <button type="button" className={cx("pick-team__key key-outlined", on && "pick-team__key--on")} aria-pressed={on} onClick={onClick}>
       {children}
     </button>
   );

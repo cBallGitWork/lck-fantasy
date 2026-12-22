@@ -2,7 +2,7 @@
 
 import { against, HEADS } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
-import { SQUAD_WORDS } from "../../rift";
+import { LIST_WORDS, SQUAD_WORDS } from "../../rift";
 
 export const WORDS = {
   title: SCREEN_NAME.createTeam,
@@ -11,18 +11,18 @@ export const WORDS = {
   bank: HEADS.bank,
   teamCap: "Team cap",
   view: HEADS.view,
-  listView: "List view",
+  listView: LIST_WORDS.listView,
   reset: "Reset",
   autoFill: "Auto-fill",
   save: SQUAD_WORDS.save,
   bench: HEADS.bench,
   /** An empty bench place's name; an empty Flex is named Flex, as Pick Team names the slot. */
   anyRole: "Any role",
-  players: "Players",
-  allRoles: "All roles",
-  search: "Find a player",
-  all: "All",
-  noPlayers: "No players found",
+  players: LIST_WORDS.players,
+  allRoles: LIST_WORDS.allRoles,
+  search: LIST_WORDS.search,
+  all: LIST_WORDS.all,
+  noPlayers: LIST_WORDS.noPlayers,
   role: HEADS.role,
   player: HEADS.player,
   price: HEADS.price,
@@ -66,9 +66,6 @@ export const WORDS = {
   privacy: SCREEN_NAME.privacy,
 } as const;
 
-export const SORT_WORDS = { points: "Points", price: "Price", owned: "Owned" } as const;
-export type SortKey = keyof typeof SORT_WORDS;
-
 /** `v KT`: a team's next opponent; nothing when it has none. */
 export const nextAgainst = (opponent: string | undefined) => (opponent ? against([opponent]) : "");
 
@@ -77,15 +74,6 @@ export const toPick = (left: number) => `${left} to pick`;
 
 /** `Your squad of 9 is kept while you sign up.`: its size from the competition's data. */
 export const keptLead = (size: number) => `Your squad of ${size} is kept while you sign up.`;
-
-/** `Pick Chovy`, `Remove Zeus`: a key's name for a reader. */
-export const keyFor = (key: string, name: string) => `${key} ${name}`;
-
-/** `Sort: Points ▾`. */
-export const sortLabel = (sort: string) => `Sort: ${sort} ▾`;
-
-/** `Team: All ▾`. */
-export const teamLabel = (team: string) => `Team: ${team} ▾`;
 
 /** `Continue with Google`. */
 export const continueWith = (provider: string) => `Continue with ${provider}`;

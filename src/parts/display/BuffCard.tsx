@@ -32,11 +32,11 @@ export function BuffCard({
 }) {
   const key =
     state.kind === "available" ? (
-      <button type="button" className="buff-card__key" aria-label={playBuff(name)} onClick={onPlay && firstClick(onPlay)}>
+      <button type="button" className="buff-card__key key-outlined" aria-label={playBuff(name)} onClick={onPlay && firstClick(onPlay)}>
         {WORDS.play}
       </button>
     ) : state.kind === "on" ? (
-      <button type="button" className="buff-card__key" aria-label={cancelBuff(name)} onClick={onCancel && firstClick(onCancel)}>
+      <button type="button" className="buff-card__key key-outlined" aria-label={cancelBuff(name)} onClick={onCancel && firstClick(onCancel)}>
         {WORDS.cancel}
       </button>
     ) : null;

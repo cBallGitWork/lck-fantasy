@@ -75,7 +75,7 @@ test("Pick Team at 200% zoom: one column, nothing over anything else, no sideway
     expect(await pageWidth(page), state.state).toBe(ZOOMED.width);
     // The board, the views, the buffs and the tapped player's card each stand clear of the others, and so
     // does each tile on the Rift.
-    const groups = [[".pick-team__views", ".pick-team__buffs", ".pick-team__rift, .pick-team__cards", ".player-panel"], [".pick-team__rift .tile"]];
+    const groups = [[".page-head__views", ".pick-team__buffs", ".pick-team__rift, .pick-team__cards", ".player-panel"], [".pick-team__rift .tile"]];
     for (const selectors of groups) {
       const boxes = await page.evaluate((list) => {
         const found = list.length === 1 ? [...document.querySelectorAll(list[0] ?? "")] : list.map((s) => document.querySelector(s));

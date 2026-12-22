@@ -1,19 +1,6 @@
 /* Pick Team (docs/design/approved/pick-team/), every value a token. The phone is the theme's `measure.phone`
    (a media query can't read a token). */
 
-/* The title line: the week, then the deadline after a rule, then the views at the right. */
-.pick-team__week {
-  font-size: var(--size-body);
-}
-.pick-team__deadline {
-  padding-left: var(--s-4);
-  border-left: var(--m-rule) solid var(--line);
-}
-.pick-team__views {
-  margin-left: auto;
-  align-self: center;
-}
-
 /* Rift view: the Rift at the main column's left, as big as the first screen allows; beside it a column
    the Rift's height of three panels: the buffs, the bench, then Save (plate.md, The Rift). */
 .pick-team__object {
@@ -141,12 +128,6 @@
 .pick-team__key {
   flex: 1;
   min-height: var(--m-row);
-  font: inherit;
-  font-weight: var(--w-semi);
-  color: var(--text);
-  background: none;
-  border: var(--m-rule) solid var(--text);
-  cursor: pointer;
 }
 /* `✓ Captain` is a state, not a key: gold edge and words on --fill, never filled, so Save stays the one filled key (plate.md, Colour). */
 .pick-team__key--on {
@@ -202,17 +183,8 @@
   }
 }
 
-/* The phone (approved/pick-team/390.png): the deadline on its own line, the buffs one row of three tiles,
-   and every target 44 tall (plate.md, Accessibility). */
+/* The phone (approved/pick-team/390.png): the buffs one row of three tiles, and every target 44 tall (plate.md, Accessibility). */
 @media (max-width: 600px) {
-  .pick-team__deadline {
-    flex-basis: 100%;
-    padding-left: 0;
-    border-left: 0;
-  }
-  .pick-team__views {
-    margin-left: 0;
-  }
   /* The tiles stand alone, the panel's title kept for a screen reader. */
   .pick-team__buffs {
     padding: 0;

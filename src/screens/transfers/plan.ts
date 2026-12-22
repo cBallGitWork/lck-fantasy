@@ -3,7 +3,7 @@
 // in convex/squads/; this is only what the page shows while the manager is still choosing.
 
 import { against, teamFull } from "../../parts";
-import { ROLE_KEYS, ROLE_NAME, SQUAD_SLOTS, type Mark, type PersonRole, type SquadSlot } from "../../rift";
+import { ROLE_KEYS, ROLE_NAME, SQUAD_SLOTS, type Mark, type PersonRole, type SortKey, type SquadSlot } from "../../rift";
 import { added, removed, restored, roleEmpty, toBuy, WORDS } from "./words";
 
 /** A player or coach as Transfers shows him: price in won, the last week's points, form, season total. */
@@ -209,7 +209,6 @@ export function reviewBlock(squad: SquadPlayer[], plan: Plan, rules: TransferRul
 /** The list's no-filter value, for role and team alike. */
 export const ALL = "all";
 export type RoleFilter = PersonRole | typeof ALL;
-export type SortKey = "points" | "price" | "owned";
 
 export interface ListFilters {
   role: RoleFilter;

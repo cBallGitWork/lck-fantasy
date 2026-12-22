@@ -1,15 +1,6 @@
 /* Points (docs/design/approved/points/points.html). Every value is a theme token. The phone is the
    theme's `measure.phone` (a media query can't read a token). */
 
-/* The title line: ‹ week › after the title, the views at the right. */
-.points__week {
-  font-size: var(--size-body);
-}
-.points__views {
-  margin-left: auto;
-  align-self: center;
-}
-
 /* The Rift at the left, Total and the bench in a column beside it, the Rift's height. */
 .points__object {
   display: grid;
@@ -73,10 +64,6 @@
 }
 
 /* The tapped player's week under the Rift: the shared card (RiftCard.css) with Points' ruled table. */
-.points__card-table {
-  width: 100%;
-  border-collapse: collapse;
-}
 .points__card-table th {
   padding: 0 var(--s-4) 0 0;
   font-size: var(--size-small);

@@ -2,15 +2,14 @@
 
 import { BACK, DOT, HEADS, placeOf, plural, SCORING_LINE } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
-import { rankedAmong, SQUAD_WORDS, type PersonRole } from "../../rift";
-import type { SortKey } from "./plan";
+import { LIST_WORDS, rankedAmong, SQUAD_WORDS, type PersonRole } from "../../rift";
 
 export const WORDS = {
   title: SCREEN_NAME.transfers,
   hangul: "이적",
   priceChanges: SCREEN_NAME.priceChanges,
   view: HEADS.view,
-  listView: "List view",
+  listView: LIST_WORDS.listView,
   yourTransfers: "Your transfers",
   freeTransfers: HEADS.freeTransfers,
   /** Free transfers in a week with no limit and no hits. */
@@ -29,11 +28,11 @@ export const WORDS = {
   for: "for",
   free: "No cost",
   undo: "Undo",
-  players: "Players",
-  allRoles: "All roles",
-  search: "Find a player",
-  all: "All",
-  noPlayers: "No players found",
+  players: LIST_WORDS.players,
+  allRoles: LIST_WORDS.allRoles,
+  search: LIST_WORDS.search,
+  all: LIST_WORDS.all,
+  noPlayers: LIST_WORDS.noPlayers,
   price: HEADS.price,
   pts: HEADS.pts,
   owned: HEADS.owned,
@@ -67,8 +66,6 @@ export const WORDS = {
   next3: SQUAD_WORDS.next3,
 } as const;
 
-export const SORT_WORDS = { points: "Points", price: "Price", owned: "Owned" } as const satisfies Record<SortKey, string>;
-
 /** `Season · 4th of 10 tops`: before the card's season points, their rank among his role. */
 export const seasonRank = (rank: number, n: number, role: PersonRole) => `${HEADS.season}${DOT}${placeOf(rank, rankedAmong(n, role))}`;
 
@@ -85,15 +82,6 @@ export const roleEmpty = (role: string) => `You'd have no ${role}`;
 
 /** `Replacing Siwoo`: the list's title while it fills his slot. */
 export const replacing = (name: string) => `Replacing ${name}`;
-
-/** `Sort: Points ▾`. */
-export const sortLabel = (sort: string) => `Sort: ${sort} ▾`;
-
-/** `Team: All ▾`. */
-export const teamLabel = (team: string) => `Team: ${team} ▾`;
-
-/** `Buy Chovy`, `Sell Zeus`, `Restore Zeus`: a key's name for a reader. */
-export const keyFor = (key: string, name: string) => `${key} ${name}`;
 
 /** `Buy a Top`: an empty slot's `+`, for a reader. */
 export const buyA = (role: string) => `Buy a ${role}`;

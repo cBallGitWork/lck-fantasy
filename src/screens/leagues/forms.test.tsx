@@ -75,19 +75,19 @@ describe("each sheet holds its picture's content in order", () => {
   test("leave.html: the league, your rank of its size, Back, Leave on a red edge", () => {
     const sheet = <LeaveSheet name="Flol Discord" rank={14} size={86} onLeave={noop} onClose={noop} />;
     expectInOrder(text(sheet), ["Leave Flol Discord?", "14th of 86", "Back", "Leave"]);
-    expect(html(sheet)).toContain('class="outlined-key outlined-key--ends"');
+    expect(html(sheet)).toContain('class="outlined-key key-outlined outlined-key--ends"');
   });
 
   test("remove.html: the team, that they can't rejoin, Back, Remove on a red edge (spec/08)", () => {
     const sheet = <RemoveSheet team="Zeus Juice" onRemove={noop} onClose={noop} />;
     expectInOrder(text(sheet), ["Remove Zeus Juice?", "They can't rejoin.", "Back", "Remove"]);
-    expect(html(sheet)).toContain('class="outlined-key outlined-key--ends"');
+    expect(html(sheet)).toContain('class="outlined-key key-outlined outlined-key--ends"');
   });
 
   test("delete.html: the league, its size and first week, Back, Delete league on a red edge, never gold", () => {
     const sheet = <DeleteSheet name="Pub League" size={12} scoringFrom={1} onDelete={noop} onClose={noop} />;
     expectInOrder(text(sheet), ["Delete Pub League?", "12 managers · scoring from Week 1", "Back", "Delete league"]);
-    expect(html(sheet)).toContain('class="outlined-key outlined-key--ends"');
+    expect(html(sheet)).toContain('class="outlined-key key-outlined outlined-key--ends"');
     expect(html(sheet)).not.toContain("main-action");
     expect(text(<DeleteSheet name="Office Rift" size={1} scoringFrom={3} onDelete={noop} onClose={noop} />)).toContain("1 manager · scoring from Week 3");
   });

@@ -199,7 +199,7 @@ const week = (n: number) => {
 test("‹ › are keys by the router: Week 1's ‹ is off, the latest's › is off, each other links its week", () => {
   expect([...POINTS_WEEKS.keys()]).toEqual([1, 2, 3]);
   expect(LATEST_WEEK).toBe(3);
-  const head = (n: number) => html(<PointsPage data={week(n)} />).split('class="points__views"')[0] ?? "";
+  const head = (n: number) => html(<PointsPage data={week(n)} />).split('class="page-head__views"')[0] ?? "";
   expect(head(1)).toContain('<button type="button" class="week-arrow key-off" aria-label="Previous week" disabled="">‹</button>');
   expect(head(1)).toContain('href="/points/2"');
   expect(head(2)).toContain('href="/points/1"');

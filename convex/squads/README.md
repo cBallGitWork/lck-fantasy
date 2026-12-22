@@ -6,7 +6,7 @@ A manager's entry: picks, lineup, Captain, bench, auto-subs, transfers, buffs, p
 - `budget.ts`: money, the budget check and the money bank after transfers (spec/02).
 - `autoSubs.ts`: the lineup that scores, after auto-subs (spec/01).
 - `carry.ts`: the Captain, and each slot's points with the multiplier (spec/04).
-- `transfers.ts`: free transfers, their bank, hits, each confirmed transfer counted, undoing a confirm, unlimited and locked windows, top-ups (spec/03).
+- `transfers.ts`: free transfers, their bank, hits, each confirmed transfer counted, unlimited and locked windows, top-ups (spec/03).
 - `squadAfterTransfers.ts`: any role for any role while the squad keeps one of each, and Flol arranging it by role after (spec/03).
 - `splitBreak.ts`: the raise coming off at Split 2, and Flol's fix of a squad still over (spec/03).
 - `splitBreakStore.ts`: Split 2 starting on an empty pitch, its new team saved; at its first deadline, a Split 1 team nobody replaced kept at Split 2's prices and fixed by Flol (spec/03).

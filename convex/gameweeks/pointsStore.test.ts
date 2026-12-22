@@ -1,8 +1,9 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { SIM_SETTING } from "../admin/clock";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
-import { OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
+import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { ENTRIES_PER_PAGE, storedGameweek } from "./pointsStore";
 import { BRO_SQUAD, KRX_OE_ID, T1_SQUAD, world, type Row } from "./pointsStore.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
@@ -189,6 +190,47 @@ describe("Points' week Average and average Captain (spec/12, Points; Craig, 30 N
   test("no entry, no breakdown", async () => {
     const { t, season } = await world();
     expect((await t.action(store.weekPointsOf, { season, gameweek: 1 })).mine).toBeNull();
+  });
+});
+
+describe("the sim scores only what its clock has played (spec/15, The clock)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  /** `world` on the sim, every game loaded up front: BRION v DRX, and the two again 12 hours later, both in gameweek 1. */
+  async function simWorld() {
+    const stored = await world();
+    const { t } = stored;
+    const later = OE_FIXTURE_ROWS.map((row) => ({
+      ...row,
+      gameid: `${row.gameid}-later`,
+      teamid: row.teamid === DRX ? KRX_OE_ID : row.teamid!,
+      date: new Date(Date.parse(`${row.date}Z`) + 12 * MS_PER_HOUR).toISOString().slice(0, 19).replace("T", " "),
+    }));
+    await t.mutation(internal.feeds.load.loadOracleElixir, { rows: later, league: OE_FIXTURE_LEAGUE });
+    vi.stubEnv(SIM_SETTING, "true");
+    return { ...stored, clockAt: (at: number) => t.mutation(internal.admin.clock.startSimClock, { at }) };
+  }
+
+  test("a week's games still to come score nothing; each series counts once the clock has reached it", async () => {
+    const { t, season, entry, clockAt } = await simWorld();
+    const ace = await entry("Ace", BRO_SQUAD);
+    const week = () => t.action(store.weekPointsOf, { season, gameweek: 1, entry: ace });
+    const morgans = async () => (await week()).mine!.picks.find((one) => one.pick.handle === "Morgan")!.series.length;
+    await clockAt(OE_GAME_1.startedAt - 1);
+    expect(await week()).toMatchObject({ average: null, captain: null, mine: { total: 0 } });
+    await clockAt(OE_GAME_1.startedAt);
+    expect(await morgans()).toBe(1);
+    expect(await week()).toMatchObject({ average: 48, mine: { total: 48 } });
+    // The week over, both series count: a finished week scores every game in it.
+    await clockAt(OE_GAME_1.startedAt + 2 * MS_PER_DAY);
+    expect(await morgans()).toBe(2);
+    expect(await week()).toMatchObject({ average: 96, mine: { total: 96 } });
+  });
+
+  test("a week whose deadline is still to come has no games", async () => {
+    const { t, season, clockAt } = await simWorld();
+    await clockAt(OE_GAME_1.startedAt - 2 * MS_PER_HOUR);
+    expect(await t.query(store.weekPointsPage, { season, gameweek: 1, paginationOpts: { cursor: null, numItems: 1 } })).toMatchObject({ played: false });
   });
 });
 

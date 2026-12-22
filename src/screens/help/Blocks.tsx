@@ -156,7 +156,7 @@ function DeadlinesTable({ data }: { data: HelpData }) {
 
 function Glossary() {
   return (
-    <table className="help__table help__table--named help__glossary">
+    <table className="help__table help__table--named">
       {GLOSSARY.map(({ group, terms }) => (
         <tbody key={group}>
           <tr>

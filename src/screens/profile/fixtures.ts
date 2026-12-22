@@ -7,7 +7,7 @@ import { seriesPointsIn } from "../../fixtures/players";
 import { playedFromSide, seriesById } from "../../fixtures/series";
 import { figuresOf, HIT_POINTS, playerId, statsOf, WEEK3_SERIES_AT_POINTS, type BuffName, type TeamCode } from "../../fixtures/week3";
 import { overallTierOf } from "../../fixtures/myLeagues";
-import { score, type CheerKind, type Standing } from "../../parts";
+import { against, DOT, score, type CheerKind, type Standing } from "../../parts";
 import type { Tier } from "../../../convex/leagues/tiers";
 import type { Mark, RoleKey, SlotKey, SquadSlot } from "../../rift";
 
@@ -136,7 +136,7 @@ const player = (name: string, team: TeamCode): ProfilePlayer => ({ id: playerId(
 function seriesLine(team: TeamCode, id: string): string {
   const s = seriesById(WEEK3_SERIES_AT_POINTS, id);
   const side = playedFromSide(s, team);
-  return `v ${side.opponent} ${score(side.score)} · ${s.day}`;
+  return `${against([side.opponent])} ${score(side.score)}${DOT}${s.day}`;
 }
 
 /** Why a pick has no series this week. */

@@ -1,31 +1,12 @@
 // What a player card shows, as props: the backend feeds these once it is wired (#36, #22, #23, #20, #19).
 
 import type { TeamCode } from "../../fixtures/week3";
-import type { Score } from "../../parts";
+import type { Score, StripNext, StripPast } from "../../parts";
 import type { Mark, RoleKey } from "../../rift";
-import { TABS } from "./words";
+import type { TABS } from "./words";
 
-export const CARD_TABS = TABS;
-export type CardTab = (typeof CARD_TABS)[number];
-
-/** A series already played, in the strip: his points, `live` while it is. */
-export interface PastSeries {
-  id: string;
-  week: number;
-  day: string;
-  opponent: TeamCode;
-  points: number;
-  live?: boolean;
-}
-
-/** A series to come, in the strip. */
-export interface NextSeries {
-  id: string;
-  week: number;
-  day: string;
-  bestOf: number;
-  opponent: TeamCode;
-}
+/** The card's tabs, in order (`words.ts`). */
+export type CardTab = (typeof TABS)[number];
 
 /** One game in This week. `counts` is false for a game whose points don't count, struck through. */
 export interface CardGame {
@@ -144,8 +125,8 @@ export interface PlayerCardData {
   /** The gameweek's transfers in and out, once the game is live; none before (spec/12-pages.md:301-302). */
   transfers?: { in: number; out: number };
   /** The last 3 series, then the next 3. */
-  past: PastSeries[];
-  next: NextSeries[];
+  past: StripPast[];
+  next: StripNext[];
   /** Each tab's content; a tab without it shows nothing yet. */
   thisWeek?: CardWeek;
   fixtures?: FixtureRow[];

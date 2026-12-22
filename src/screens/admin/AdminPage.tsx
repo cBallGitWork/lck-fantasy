@@ -12,6 +12,9 @@ import "./admin.css";
 /** A read from the server: undefined while loading, else its value or why it failed. */
 export type Read<T> = T | undefined | Error;
 
+/** What was thrown, as an Error the page can say. */
+export const asError = (thrown: unknown): Error => (thrown instanceof Error ? thrown : new Error(String(thrown)));
+
 export type Alert = ListedAlert;
 export type Press = "nextDay" | "playToEnd";
 /** A press, from the sim's moment the page showed when it was pressed. */
@@ -78,7 +81,7 @@ function Sim({ state, onPress, zone }: { state: Read<SimState>; onPress: OnPress
     try {
       setResult(await onPress(which, at));
     } catch (e) {
-      setResult(e instanceof Error ? e : new Error(String(e)));
+      setResult(asError(e));
     } finally {
       setPressing(false);
     }
@@ -113,7 +116,7 @@ function Alerts({ alerts, onClose, zone }: { alerts: Read<Alert[]>; onClose: (id
   if (alerts.length === 0) return <Empty title={WORDS.noAlerts} />;
   const close = (id: string) => {
     setCloseFailed(undefined);
-    onClose(id).catch((e: unknown) => setCloseFailed(e instanceof Error ? e : new Error(String(e))));
+    onClose(id).catch((e: unknown) => setCloseFailed(asError(e)));
   };
   return (
     <>

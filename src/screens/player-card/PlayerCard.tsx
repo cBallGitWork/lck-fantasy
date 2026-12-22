@@ -2,13 +2,13 @@ import { useId, useState, type ReactNode } from "react";
 import { beyondStrip, BirthdayBanner, Cake, money, inOut, LinkGo, oneDecimal, ordinal, OutlinedKey, pct, placeOf, PlayerPhoto, pointsOf, PriceMove, SeriesStrip, TabPanel, Tabs, Tag } from "../../parts";
 import type { Go } from "../../paths";
 import { markKey, ROLE_NAME } from "../../rift";
-import { CARD_TABS, type CardActions, type CardTab, type CardTransfer, type PlayerCardData } from "./card";
+import type { CardActions, CardTab, CardTransfer, PlayerCardData } from "./card";
 import { Champions } from "./Champions";
 import { FixturesTab } from "./FixturesTab";
 import { History } from "./History";
 import { SeasonRail } from "./SeasonRail";
 import { ThisWeek } from "./ThisWeek";
-import { formPlace, ownedPlace, seasonPlace, transfersThisWeek, WORDS } from "./words";
+import { formPlace, ownedPlace, seasonPlace, TABS, transfersThisWeek, WORDS } from "./words";
 import "./player-card.css";
 
 
@@ -97,7 +97,7 @@ export function PlayerCard({
       <div className="player-card__body table__words-narrow">
         <div className="player-card__main">
           <SeriesStrip past={card.past} next={card.next} />
-          <Tabs closePhone id={tabsId} tabs={CARD_TABS} chosen={tab} onChoose={setTab} label={WORDS.card} />
+          <Tabs closePhone id={tabsId} tabs={TABS} chosen={tab} onChoose={setTab} label={WORDS.card} />
           <TabPanel id={tabsId} className="player-card__tab">
             {tabBody(tab, card)}
           </TabPanel>

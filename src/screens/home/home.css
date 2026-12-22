@@ -86,13 +86,8 @@
   width: 100%;
   min-height: var(--m-row);
   padding: 0 var(--s-4);
-  font: inherit;
-  color: var(--text);
   text-align: left;
-  background: none;
-  border: 0;
   border-top: var(--m-rule) solid var(--line);
-  cursor: pointer;
 }
 .home__pick small {
   font-size: var(--size-small);

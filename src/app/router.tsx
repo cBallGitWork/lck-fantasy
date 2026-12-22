@@ -15,7 +15,7 @@ import { DEV_STATES_PATH } from "./devStates";
 import { DevStatesPage } from "./DevStatesPage";
 import { ErrorPage, RootErrorPage } from "./ErrorPage";
 import { AppFrame, useSignIn } from "../parts";
-import { BARE_COMPARE, canonicalPath, membersOnly, pageTitle, PATHS, type ScreenKey } from "../paths";
+import { BARE_COMPARE, canonicalPath, membersOnly, pageTitle, partsOf, PATHS, type ScreenKey } from "../paths";
 import { NOT_FOUND_TITLE, NotFoundScreen } from "../screens/not-found";
 import { ThemeStyle } from "../theme";
 
@@ -49,9 +49,6 @@ export const SignedOutPage = lazyRouteComponent(() => import("../screens/pick-te
 /** Compare's rule, fetched with Compare's script. */
 const toStatsWithNoPlayer = async (playerId: string | undefined) => (await import("../screens/compare")).toStatsWithNoPlayer(playerId);
 
-/** How many parts a path has (`/series/w3%20sat` has 2), escaped or not. */
-const segments = (path: string) => path.split("/").filter(Boolean).length;
-
 // One route per approved screen (docs/design/approved/), each its folder's index.tsx; in dev also /dev/states.
 function Root() {
   const routeId = useRouterState({ select: (s) => s.matches.at(-1)?.routeId });
@@ -61,7 +58,7 @@ function Root() {
   // The deepest route took less than the address (`/pick-team` of `/pick-team/extra`, the root of `/nope`): NotFoundScreen shows.
   // While a page loads the two are of different pages, so nothing is said until it has.
   const matched = useRouterState({ select: (s) => s.matches.at(-1)?.pathname });
-  const notFound = settled && segments(matched ?? "") < segments(path);
+  const notFound = settled && partsOf(matched ?? "").length < partsOf(path).length;
   // A manager's own page opened signed out shows the window instead; Log in comes back to this address.
   const { signedOut } = useSignIn();
   return (

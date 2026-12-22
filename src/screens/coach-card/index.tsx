@@ -54,7 +54,7 @@ export function CoachCardScreen() {
   if (!COACH_IDS.has(coachId))
     return (
       <PageFrame screen="coach-card" account={SIGNED_IN}>
-        <Empty title={WORDS.noSuchCoach}>
+        <Empty wholePage title={WORDS.noSuchCoach}>
           <LinkGo go={{ to: PATHS.stats }}>{SCREEN_NAME.stats}</LinkGo>
         </Empty>
       </PageFrame>

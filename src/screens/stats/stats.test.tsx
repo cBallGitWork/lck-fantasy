@@ -7,7 +7,7 @@ import { MANAGER } from "../../fixtures/week3";
 import { NONE, sum } from "../../parts";
 import { expectInOrder, html, noop, plain, text } from "../../testing/render";
 import { given, Stepped, type Step } from "../../testing/steps";
-import { SEASON_COACHES, SEASON_PLAYERS, SPANS, STATS_BY_SPAN } from "./fixtures";
+import { SEASON_COACHES, SEASON_PLAYERS, SPANS, STATS_BY_SPAN, statsRows } from "./fixtures";
 import { listRows, nextView, pageLabel, pageRows, priceChoices, START_VIEW, statsFromSearch, statsSearch, type StatsView } from "./stats";
 import { Find, StatsPage } from "./StatsPage";
 
@@ -287,7 +287,7 @@ describe("the controls work on the list", () => {
     expect(nextView(players, { tab: "Coaches" }).maxPrice).toBeNull();
     expect(nextView(players, { team: "T1" }).maxPrice).toBe(14.7);
     const coaches = nextView(nextView(START_VIEW, { tab: "Coaches" }), { maxPrice: 7 });
-    expect(statsFromSearch(statsSearch(coaches), [START_VIEW.span])).toEqual(coaches);
+    expect(statsFromSearch(statsSearch(coaches), [START_VIEW.span], statsRows)).toEqual(coaches);
   });
 
   test("Coaches sorts by series won, highest first (spec/12, Stats: any column sorts); Players has no such column", () => {

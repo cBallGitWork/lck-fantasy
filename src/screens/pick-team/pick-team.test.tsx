@@ -241,6 +241,26 @@ test("a Captain benched, his C handed on, then brought back on at Flex is two sw
   expect(changeCount(s.saved, s.draft)).toBe(2);
 });
 
+/** Faker, Captain, moved to Flex for `flex`, a mid there, then benched from Flex for `on`. */
+const MID_AT_FLEX = { ...SAVED_TEAM, slots: { ...SAVED_TEAM.slots, flex: "bdd", bench1: "siwoo" } };
+const midAtFlex: PickState = { ...PICK_TEAM_STATES.rift, selected: undefined, saved: MID_AT_FLEX, draft: MID_AT_FLEX };
+const tap = (...ids: string[]): PickAction[] => ids.map((id) => ({ type: "select", id }));
+
+test("a Captain moved to Flex, then benched from there, hands his C on in the swap: two swaps, never a new Captain too (spec/04)", () => {
+  const s = run(midAtFlex, ...tap("faker", "bdd", "faker", "siwoo"));
+  expect([s.draft.slots.mid, s.draft.slots.flex, s.draft.slots.bench1, s.draft.captain]).toEqual(["bdd", "siwoo", "faker", "siwoo"]);
+  expect(changeCount(s.saved, s.draft)).toBe(2);
+  // Moved on by his key after, it is a third change.
+  expect(changeCount(s.saved, run(s, { type: "makeCaptain", id: "ruler" }).draft)).toBe(3);
+});
+
+test("a C no swap of the trade could hand on was moved by its key, and counts, though its new wearer came off the bench", () => {
+  // Bdd comes on for Faker and takes his C, Cuzz comes on for Canyon, the two on the bench swap, then Cuzz takes the C by its key.
+  const s = run({ ...PICK_TEAM_STATES.rift, selected: undefined }, ...tap("faker", "bdd", "canyon", "cuzz", "faker", "canyon"), { type: "makeCaptain", id: "cuzz" });
+  expect([s.draft.slots.mid, s.draft.slots.jng, s.draft.captain]).toEqual(["bdd", "cuzz", "cuzz"]);
+  expect(changeCount(s.saved, s.draft)).toBe(4);
+});
+
 test("the coach can't swap; a Captain going to the bench hands his C to the player coming on", () => {
   const s = run(PICK_TEAM_STATES.rift, { type: "select", id: "bdd" });
   expect([s.draft.slots.mid, s.draft.slots.bench1, s.draft.captain]).toEqual(["bdd", "faker", "bdd"]);

@@ -1,14 +1,16 @@
 // @vitest-environment node
 // What only a real browser shows, where the router runs as a visitor's does (in node it takes its server path): a trailing
-// slash opens the page, a page change moves focus and names the tab, a page that fails keeps the top bar, and Enter sends a form.
+// slash opens the page, a page change moves focus and names the tab, a page that fails keeps the top bar, Enter sends a form, focus is never lost, and a preview keeps its height.
 import { createRequire } from "node:module";
-import type { Browser, Page } from "@playwright/test";
+import type { Browser, Locator, Page } from "@playwright/test";
 import { createServer, type ViteDevServer } from "vite";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { PAGE_FAILED, WORDS } from "../src/parts/words";
-import { NEW_LEAGUE } from "../src/screens/leagues/fixtures";
+import { moreRoles, WORDS as COMPARE_WORDS } from "../src/screens/compare/words";
+import { NEW_LEAGUE, PICTURE_LEAGUE_ID } from "../src/screens/leagues/fixtures";
 import { WORDS as LEAGUE_WORDS } from "../src/screens/leagues/words";
-import { PATHS, SCREEN_NAME, tabTitle } from "../src/paths";
+import { WORDS as SETTINGS_WORDS } from "../src/screens/settings/words";
+import { compareGo, PATHS, pathTo, SCREEN_NAME, tabTitle } from "../src/paths";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("@playwright/test") as typeof import("@playwright/test");
@@ -105,5 +107,51 @@ test("Enter in Join a league and Create a league does what their key does, and n
   await name.fill(NEW_LEAGUE.name);
   await name.press("Enter");
   await sheet(NEW_LEAGUE.name).waitFor(DRAWN);
+  await page.close();
+}, 180_000);
+
+/** Fails unless focus lands on `target`: it moves a frame after the page draws. */
+const expectFocus = (target: Locator, what: string) => expect.poll(() => target.evaluate((el) => el === document.activeElement), { message: `focus on ${what}` }).toBe(true);
+
+test("deleting a league puts focus on the page's h1, by keys alone", async () => {
+  const page = await open(`${PATHS.leagues}/${PICTURE_LEAGUE_ID}`);
+  await page.getByRole("button", { name: LEAGUE_WORDS.admin }).press("Enter");
+  await page.getByRole("button", { name: LEAGUE_WORDS.deleteLeague }).press("Enter");
+  await page.getByRole("dialog").getByRole("button", { name: LEAGUE_WORDS.deleteKey }).press("Enter");
+  await page.waitForURL(base + PATHS.leagues, DRAWN);
+  await expectFocus(pageHeading(page, LEAGUE_WORDS.title), "Leagues' h1");
+  await page.close();
+}, 180_000);
+
+test("Compare never loses focus: Change › opens on the search, and picking the same player again gives it back to Change ›", async () => {
+  const page = await open(pathTo(compareGo("faker")));
+  const change = page.getByRole("button", { name: COMPARE_WORDS.change });
+  const search = page.getByRole("searchbox");
+  await change.press("Enter");
+  await expectFocus(search, "the search");
+  await page.getByRole("button", { name: moreRoles("mid") }).press("Enter");
+  await expectFocus(search, "the search, more roles shown");
+  const pickChovy = async () => {
+    await search.fill("chovy");
+    await page.locator(".compare__result--pick").press("Enter");
+  };
+  await pickChovy();
+  await page.waitForURL(/with=chovy/, DRAWN);
+  await change.press("Enter");
+  await pickChovy();
+  await expectFocus(change, "Change ›");
+  await page.close();
+}, 180_000);
+
+test("Settings' banner preview keeps its height as the first letter is typed", async () => {
+  const page = await open(PATHS.settings);
+  const banner = page.getByLabel(SETTINGS_WORDS.banner);
+  const height = () => page.locator(".settings__banner").evaluate((el) => el.getBoundingClientRect().height);
+  await banner.fill("");
+  const empty = await height();
+  for (const letter of ["바", "B"]) {
+    await banner.fill(letter);
+    expect(await height(), letter).toBe(empty);
+  }
   await page.close();
 }, 180_000);

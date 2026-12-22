@@ -110,8 +110,9 @@ export function statsSearch(view: StatsView): Record<string, string | number> {
 /**
  * The view as an address's search left it: each value Stats has, else as the page opens. A stale or hand-typed value
  * opens that control's default, unlogged, as the hub's (`hubFromSearch`): the address is the manager's, not an error.
+ * `rowsOn` is the list a view's tab and span hold, whose prices are the ones Max price offers.
  */
-export function statsFromSearch(search: Record<string, unknown>, spans: readonly string[]): StatsView {
+export function statsFromSearch(search: Record<string, unknown>, spans: readonly string[], rowsOn: (view: StatsView) => readonly StatsRow[]): StatsView {
   // The router reads `?find=12` as a number and `?team=T1` as a string; a control's value is either.
   const read = (key: keyof typeof STATS_SEARCH) => {
     const value = search[STATS_SEARCH[key]];
@@ -127,14 +128,15 @@ export function statsFromSearch(search: Record<string, unknown>, spans: readonly
     figures: among(FIGURES, "figures"),
     role: among(ROLE_KEYS, "role"),
     team: among(Object.keys(TEAMS) as TeamCode[], "team"),
-    maxPrice: number("maxPrice", (n) => Number.isFinite(n) && n > 0),
+    maxPrice: number("maxPrice", Number.isFinite),
     span: among(spans, "span"),
     search: read("search"),
     sort: read("sort"),
     page: number("page", (n) => Number.isInteger(n) && n >= 1),
   };
   const kept = Object.fromEntries(Object.entries(found).filter(([, v]) => v !== undefined)) as Partial<StatsView>;
-  return nextView(START_VIEW, { page: START_VIEW.page, ...kept });
+  const view = nextView(START_VIEW, { page: START_VIEW.page, ...kept });
+  return view.maxPrice === null || priceChoices(rowsOn(view)).includes(view.maxPrice) ? view : { ...view, maxPrice: START_VIEW.maxPrice };
 }
 
 /** The rows a page holds. */

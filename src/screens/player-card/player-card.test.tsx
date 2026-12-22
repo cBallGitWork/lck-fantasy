@@ -244,6 +244,7 @@ describe("the route", () => {
   test("AC-836: an address naming no player says so, never Faker's card (plate.md, States: Empty)", async () => {
     const out = await htmlAt("/player/nobody");
     expectInOrder(plain(out), [WORDS.noSuchPlayer, "Stats ›"]);
+    expect(out).toMatch(new RegExp(`<h1[^>]*>${WORDS.noSuchPlayer}</h1>`));
     expect(out).not.toContain("Faker");
   });
 

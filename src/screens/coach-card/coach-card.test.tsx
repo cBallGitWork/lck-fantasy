@@ -60,6 +60,7 @@ describe("the route", () => {
       const out = await htmlAt(`/coach/${id}`);
       expectInOrder(plain(out), [WORDS.noSuchCoach, "Stats ›"]);
       expect(out, id).not.toContain("kkOma");
+      expect(out, id).toMatch(new RegExp(`<h1[^>]*>${WORDS.noSuchCoach}</h1>`));
     }
   });
 

@@ -6,7 +6,7 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import type { Standings as StandingsRead } from "../../../convex/leagues/standings";
 import { REGION_SEASON } from "../../../shared/region";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { browserZone, Empty, Loading, Toast, useSignIn } from "../../parts";
+import { browserZone, Empty, Loading, ownOf, Toast, useSignIn } from "../../parts";
 import { leagueGo, PATHS } from "../../paths";
 import { forgetLeagueCode, keepLeagueCode, withStorage } from "../pick-team-signed-out/guestSquad";
 import { noteOnArrival, takeNote } from "./arrival";
@@ -50,7 +50,7 @@ export function ServerLeagues() {
   const linkedCode = params.code;
 
   const [tabs, setTabs] = useState<Record<string, TableTab>>({});
-  const tab = (leagueId === undefined ? undefined : tabs[leagueId]) ?? SERVER_TABS.seasonTab;
+  const tab = (leagueId === undefined ? undefined : ownOf(tabs, leagueId)) ?? SERVER_TABS.seasonTab;
   const [pages, setPages] = useState<Record<string, number>>({});
   const seasonTables = useQueries(Object.fromEntries(mine.map((league) => [league.id, { query: standingsQuery, args: { ...REGION_SEASON, league: league.id } }])));
   const open = useQuery(standingsQuery, leagueId === undefined ? "skip" : { ...REGION_SEASON, league: leagueId, split: splitOf(tab) });
@@ -141,7 +141,7 @@ export function ServerLeagues() {
     if (open === null) return <Empty centre title={WORDS.noSuchLeague} />;
     const tiered = open.league.kind === "overall" && tab === SERVER_TABS.seasonTab;
     const rows = open.week === null ? [] : rowsOf(open, tiered);
-    const page = Math.min(pages[leagueId] ?? FIRST_PAGE, pageOf(rows, FIRST_PAGE, PAGE_CUT).pages);
+    const page = Math.min(ownOf(pages, leagueId) ?? FIRST_PAGE, pageOf(rows, FIRST_PAGE, PAGE_CUT).pages);
     const setPage = (next: number) => setPages({ ...pages, [leagueId]: next });
     const league = viewOf(leagueId, open, tab, open.week === null ? undefined : pageOf(rows, page, PAGE_CUT), starts);
     const table: TableProps = {

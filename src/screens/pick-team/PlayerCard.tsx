@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx, DOT, money, LinkGo, oneDecimal, ordinal, pct, PriceMove, Tag } from "../../parts";
+import { cx, DOT, money, LinkGo, oneDecimal, ordinal, pct, pointsOf, PriceMove, Tag } from "../../parts";
 import { cardGo } from "../../paths";
 import { isBench, markKey, PlayerPanel, ROLE_NAME } from "../../rift";
 import type { PickPlayer } from "./fixtures";
@@ -36,12 +36,12 @@ export function PlayerCard({ state, player: p, dispatch }: Omit<ViewProps, "data
       <dl className="pick-team__rows">
         <Row k={WORDS.form} figure={oneDecimal(p.form)} rank={p.formRank} />
         <Row k={WORDS.owned} figure={pct(p.ownedPct)} rank={p.ownedRank} />
-        <Row k={WORDS.season} figure={p.season} rank={p.seasonRank} />
+        <Row k={WORDS.season} figure={pointsOf(p.season)} rank={p.seasonRank} />
         <div className="pick-team__row">
           <dt className="pick-team__label">{WORDS.last3}</dt>
           <dd className="pick-team__last3 num">
             {p.last3.map((points, i) => (
-              <b key={i}>{points}</b>
+              <b key={i}>{pointsOf(points)}</b>
             ))}
           </dd>
         </div>

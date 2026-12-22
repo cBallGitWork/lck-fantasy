@@ -107,13 +107,13 @@ describe("Rules: every rule in groups that open and close", () => {
 
   test("a buy-back is free only before the confirm; after it, Undo is the free way back (spec/03, Undoing a transfer; TR-080, TR-081)", () => {
     const out = plain(page("undo"));
-    expectInOrder(out, ["buying him back before you confirm costs nothing", "buying him back is a new transfer", "Undo is the free way to get him back"]);
+    expectInOrder(out, ["buying him back before you confirm costs nothing", "buying him back is a new transfer", "To get him back for free, use Undo"]);
     expect(out).not.toContain("before the deadline costs nothing");
   });
 
   test("Split 2 is a new pick from an empty squad; Flol fixes only the old team of someone who saves none (spec/03, Between the splits)", () => {
     const out = plain(page("between-splits"));
-    expectInOrder(out, ["In Split 2 everyone picks their team again", "empty squad", "If you don't save a new team", "you keep your Split 1 team", "at no points cost"]);
+    expectInOrder(out, ["In Split 2 you pick your team again", "empty squad", "If you don't save a new team", "you keep your Split 1 team", "at no points cost"]);
   });
 
   test("the listed position is for squad places; kills and deaths go by the one played (spec/01, Roles; spec/05, The player table)", () => {
@@ -122,7 +122,7 @@ describe("Rules: every rule in groups that open and close", () => {
   });
 
   test("a game over before the gold reading gives the winners the point (spec/05, The player table)", () => {
-    expect(plain(page("scoring"))).toContain("If a game ends too early for the gold lead to be checked, everyone on the winning team gets that point.");
+    expect(plain(page("scoring"))).toContain("If a game ends before the gold lead is checked, everyone on the winning team gets the point for it.");
   });
 
   test("Ties gives every step in order (spec/08, Tables)", () => {

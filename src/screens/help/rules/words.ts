@@ -104,7 +104,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
       {
         id: "undo",
         title: "Undoing transfers",
-        blocks: [{ list: ["Each time you confirm transfers, you can undo that whole batch until the deadline, latest first. Your old players come back at their old prices, and any free transfers and points it used are given back.", "Selling a player and buying him back before you confirm costs nothing. Once the sale is confirmed, buying him back is a new transfer. Undo is the free way to get him back."] }],
+        blocks: [{ list: ["Each time you confirm transfers, you can undo that whole batch until the deadline, latest first. Your old players come back at their old prices, and any free transfers and points it used are given back.", "Selling a player and buying him back before you confirm costs nothing.", "Once you've confirmed the sale, buying him back is a new transfer. To get him back for free, use Undo."] }],
       },
       {
         id: "between-splits",
@@ -113,9 +113,9 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
           {
             list: [
               "Once Split 1 ends, transfers are locked until 2 weeks before Split 2's first deadline. Then they're free and unlimited.",
-              "In Split 2 everyone picks their team again. You start with an empty squad, the split's full budget and new prices.",
+              "In Split 2 you pick your team again. You start with an empty squad, the full budget and new prices.",
               "If you don't save a new team by Split 2's first deadline, you keep your Split 1 team at the new prices. If it's over budget or over the limit per team, Flol fixes it at no points cost.",
-              "Flol sells the most expensive extra from each team over the limit, then your most expensive picks until you're within budget. For each one it buys the cheapest who fits in the same position.",
+              "To fix it, Flol first sells the most expensive extra from each team over the limit. Then it sells your most expensive picks until you're within budget. Each one is replaced by the cheapest who fits in the same position.",
             ],
           },
         ],
@@ -206,7 +206,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
           {
             list: [
               "If two people have the same points, the one who made fewer transfers goes ahead. Transfers made in a week when they're unlimited don't count.",
-              "If they're still level, the one whose Captains scored more goes ahead, with the Captain's extra points counted.",
+              "If they're still level, the one whose Captains scored more goes ahead. The Captain's extra points count.",
               "If they're still level, the lower team value goes ahead. That's what your squad is worth plus your bank.",
               "If they're still level, the team made first goes ahead.",
             ],

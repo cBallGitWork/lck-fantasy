@@ -26,7 +26,7 @@ Flol has no sponsors, so made-up Korean sponsors drawn from LCK memes fill the s
 
 Each team has a fun shirt and a crest, Flol's own drawings (Craig, 16 Nov 2026).
 
-- A player in your squad on a pitch or lineup gets a shirt: the Rift, the bench, Home's lineup.
+- A player in your squad on a pitch gets a shirt: the Rift and its bench.
 - A team on its own gets a crest: fixtures, results, standings, the Series scorebug, the Teams
   tab, the coach, a supporter league. An empty portrait slot takes the crest until photos exist.
 - A player or team row carries the team's crest beside its team bar, role icon or not: about 24px

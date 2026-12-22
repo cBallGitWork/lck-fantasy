@@ -105,6 +105,30 @@ describe("Rules: every rule in groups that open and close", () => {
     expectInOrder(out, ["Transfer rules", "Road to MSI and playoffs", "Unlimited, never cost points"]);
   });
 
+  test("a buy-back is free only before the confirm; after it, Undo is the free way back (spec/03, Undoing a transfer; TR-080, TR-081)", () => {
+    const out = plain(page("undo"));
+    expectInOrder(out, ["buying him back before you confirm costs nothing", "buying him back is a new transfer", "To get him back for free, use Undo"]);
+    expect(out).not.toContain("before the deadline costs nothing");
+  });
+
+  test("Split 2 is a new pick from an empty squad; Flol fixes only the old team of someone who saves none (spec/03, Between the splits)", () => {
+    const out = plain(page("between-splits"));
+    expectInOrder(out, ["In Split 2 you pick your team again", "empty squad", "If you don't save a new team", "you keep your Split 1 team", "at no points cost"]);
+  });
+
+  test("the listed position is for squad places; kills and deaths go by the one played (spec/01, Roles; spec/05, The player table)", () => {
+    expect(plain(page("positions"))).toContain("In your squad, a player counts as the position his team lists him in");
+    expect(plain(page("scoring"))).toContain("Kills and deaths score by the position a player plays in that game");
+  });
+
+  test("a game over before the gold reading gives the winners the point (spec/05, The player table)", () => {
+    expect(plain(page("scoring"))).toContain("If a game ends before the gold lead is checked, everyone on the winning team gets the point for it.");
+  });
+
+  test("Ties gives every step in order (spec/08, Tables)", () => {
+    expectInOrder(plain(page("ties")), ["fewer transfers", "unlimited don't count", "Captains scored more", "lower team value", "team made first"]);
+  });
+
   test("the Captain rule shows C and works ×1.5 rounding towards zero", () => {
     const out = page("captain");
     expect(out).toContain('aria-label="Captain"');

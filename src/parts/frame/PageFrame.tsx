@@ -56,7 +56,7 @@ export function PageFrame({
   wideSide?: boolean;
   /** The main column kept on screen while the side scrolls (Points, approved/points/; Transfers, with `wideSide`). */
   stickMain?: boolean;
-  /** One column, the side under the main, already on a window narrower than the top bar, as 200% zoom on a desk (Pick Team). */
+  /** One column, the side under the main, already on a window narrower than the top bar, as 200% zoom on a desk (Pick Team, Transfers). */
   stackNarrow?: boolean;
   /** The page ends its own sponsor slot with `All sponsors are made up.` (SideSponsor, SponsorNote), so the foot doesn't repeat it. */
   sponsorNoted?: boolean;

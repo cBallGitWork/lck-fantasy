@@ -12,11 +12,14 @@
   top: var(--s-4);
   align-self: start;
 }
-/* A window narrower than the top bar, as 200% zoom on a desk: one column where the page asks (Pick Team). */
+/* A window narrower than the top bar, as 200% zoom on a desk: one column where the page asks, nothing stuck (Pick Team, Transfers). */
 @media (max-width: 1000px) {
   .page-frame--stack-narrow {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s-5);
+  }
+  .page-frame--stack-narrow > .page-frame__main {
+    position: static;
   }
 }
 /* The phone (up to 600px, approved/pick-team/): 16 each side; one column, nothing stuck. */

@@ -145,3 +145,34 @@
 .coach-card__roster {
   max-width: var(--m-modal-sheet);
 }
+
+/* A window narrower than the top bar: one column, the Season panel under the main (plate.md, The phone).
+   A table's columns fit their words, and one wider than the card scrolls in its own box, never the page (#592). */
+@media (max-width: 1000px) {
+  .coach-card__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .coach-card__rail {
+    border-left: 0;
+  }
+  .coach-card__body .table:not(.table--own) {
+    table-layout: auto;
+  }
+}
+/* The phone: the season's points and the keys on their own row, every row wraps and every tab
+   fits inside the card. */
+@media (max-width: 600px) {
+  .coach-card__head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .coach-card__side {
+    grid-column: 1 / -1;
+  }
+  .coach-card__acts,
+  .coach-card__meta {
+    flex-wrap: wrap;
+  }
+  .coach-card__left .tabs__tab {
+    padding: var(--s-2);
+  }
+}

@@ -34,3 +34,12 @@
   color: var(--text);
   font-weight: var(--w-semi);
 }
+/* The phone: six cells across, so each is close to its neighbour and Live drops under the points. */
+@media (max-width: 600px) {
+  .series-strip__cell {
+    padding: 0 var(--s-1);
+  }
+  .series-strip__points {
+    flex-wrap: wrap;
+  }
+}

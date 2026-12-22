@@ -26,17 +26,21 @@ export async function keptGames(ctx: QueryCtx, league: string): Promise<(game: D
 export const loadOracleElixir = internalMutation({
   args: { rows: v.array(rawRow), league: v.string() },
   handler: async (ctx, { rows, league }) => {
-    const pairs = new Set<string>();
+    // Each pair to regroup, with its games just loaded.
+    const pairs = new Map<string, Set<Id<"games">>>();
     const games = oeGames(rows, league);
     const isKept = await keptGames(ctx, league);
     const kept: string[] = [];
     for (const game of games) {
       const existing = await gameByOeId(ctx, game.gameId);
       if (existing !== null && isKept(existing)) kept.push(game.gameId);
-      else pairs.add(await storeGame(ctx, game, existing));
+      else {
+        const { pair, gameId } = await storeGame(ctx, game, existing);
+        pairs.set(pair, (pairs.get(pair) ?? new Set()).add(gameId));
+      }
     }
     const unplaced: string[] = [];
-    for (const pair of pairs) unplaced.push(...(await regroupPair(ctx, pair)));
+    for (const [pair, loaded] of pairs) unplaced.push(...(await regroupPair(ctx, pair, loaded)));
     return { games: games.length, unplaced, kept };
   },
 });
@@ -56,7 +60,7 @@ export const loadLeaguepedia = internalMutation({
   },
 });
 
-async function storeGame(ctx: MutationCtx, game: OeGame, existing: Doc<"games"> | null): Promise<string> {
+async function storeGame(ctx: MutationCtx, game: OeGame, existing: Doc<"games"> | null): Promise<{ pair: string; gameId: Id<"games"> }> {
   oeSeriesGame(game); // throws on a game with no single winner
   const [blueSide, redSide] = sides(game);
   const blue = await teamLine(ctx, blueSide);
@@ -99,7 +103,7 @@ async function storeGame(ctx: MutationCtx, game: OeGame, existing: Doc<"games"> 
     });
   }
   if (existing?.matchData !== undefined) await joinMatchData(ctx, (await ctx.db.get(gameId))!, existing.matchData);
-  return fields.pair;
+  return { pair: fields.pair, gameId };
 }
 
 async function teamLine(ctx: MutationCtx, team: OeTeamGame) {
@@ -150,8 +154,10 @@ async function joinMatchData(ctx: MutationCtx, game: Doc<"games">, payload: unkn
   }
 }
 
-/** A pair's games grouped into series again, after a load. Returns the games left unplaced. */
-async function regroupPair(ctx: MutationCtx, pair: string): Promise<string[]> {
+/** A pair's games grouped into series again, after a load. Only a game whose series changed is written,
+ *  and only a series that is new, gained or lost a game, or holds one of `loaded` is settled again, so
+ *  a load's cost stays inside Convex's limits as the pair's seasons add up. Returns the games left unplaced. */
+async function regroupPair(ctx: MutationCtx, pair: string, loaded: ReadonlySet<Id<"games">>): Promise<string[]> {
   const games = await ctx.db.query("games").withIndex("by_pair", (q) => q.eq("pair", pair)).collect();
   const before = new Set(games.flatMap((g) => (g.series === undefined ? [] : [g.series])));
   const { series, unplaced } = groupSeries(
@@ -164,10 +170,12 @@ async function regroupPair(ctx: MutationCtx, pair: string): Promise<string[]> {
     const id = existing?._id ?? (await ctx.db.insert("series", { ...fields, settledStatsIn: false, waiting: [] }));
     if (existing !== null) await ctx.db.patch(id, fields);
     before.delete(id);
-    for (const g of s.games) await ctx.db.patch(g._id, { series: id });
-    await settleSeries(ctx, id);
+    const gained = s.games.filter((g) => g.series !== id);
+    const lost = games.filter((g) => g.series === id).length > s.games.length - gained.length;
+    for (const g of gained) await ctx.db.patch(g._id, { series: id });
+    if (gained.length > 0 || lost || s.games.some((g) => loaded.has(g._id))) await settleSeries(ctx, id);
   }
-  for (const g of unplaced) await ctx.db.patch(g._id, { series: undefined });
+  for (const g of unplaced.filter((one) => one.series !== undefined)) await ctx.db.patch(g._id, { series: undefined });
   for (const stale of before) await ctx.db.delete(stale);
   return unplaced.map((g) => g.oeId);
 }

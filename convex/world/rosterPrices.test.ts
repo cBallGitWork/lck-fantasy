@@ -12,6 +12,8 @@ const PAST = [OE_2026_GAMES, OE_2025_GAMES];
 const ROSTER = rosters.players as RosterPlayer[];
 const price = (roster: RosterPlayer[]) => rosterPrices(roster, PAST, IDS, LCK_2027.settings);
 const wonOf = (picks: { handle?: string; won: number }[], handle: string) => picks.find((p) => p.handle === handle)?.won;
+/** The handles marked academy, in order. */
+const academyHandles = (players: { handle?: string; academy?: boolean }[]) => players.filter((p) => p.academy === true).map((p) => p.handle).sort();
 
 describe("rosterPrices: a real season's first prices (spec/02, First prices; Craig, 10 Dec 2026)", () => {
   const { picks, rookies } = price(ROSTER);
@@ -25,6 +27,14 @@ describe("rosterPrices: a real season's first prices (spec/02, First prices; Cra
     for (const p of ROSTER.filter((one) => one.academy)) expect(wonOf(picks, p.handle), p.handle).toBe(S.academy);
     expect(wonOf(picks, "Chovy")).toBe(23_000_000);
     expect(wonOf(picks, "Faker")).toBe(15_000_000);
+  });
+
+  test("an academy player carries his mark, so his floor is the academy price; nobody else has one", () => {
+    expect(academyHandles(picks)).toEqual(academyHandles(ROSTER));
+  });
+
+  test("ShowMaker keeps ₩0.5m clear of Faker's hand price", () => {
+    expect(wonOf(picks, "ShowMaker")).toBe(wonOf(picks, "Faker")! + S.spacing);
   });
 
   test("a first-teamer is priced on 2026 and 2025 between the floor and the top, never in the gap", () => {
@@ -57,6 +67,11 @@ describe("data/lck/season-2027.json's first prices (npm run prices:first)", () =
   test("are from Split 1's first gameweek, for every rostered player and each team's coach", () => {
     expect(first.fromGameweek).toBe(LCK_2027.gameweeks.find((gw) => gw.split === LCK_2027.splits[0]!.number)!.number);
     expect(first.picks.map((p) => p.handle ?? `coach ${p.team}`).sort()).toEqual(price(ROSTER).picks.map((p) => p.handle ?? `coach ${p.team}`).sort());
+  });
+
+  test("mark each academy player the rosters file has", () => {
+    expect(academyHandles(first.picks)).not.toEqual([]);
+    expect(academyHandles(first.picks)).toEqual(academyHandles(ROSTER));
   });
 
   test("hold the formula's line and team strengths for Split 1, so its first move has a line to price form on", () => {

@@ -1,6 +1,11 @@
 // Series from games, and when a series turns final (spec/11, Final). Oracle's Elixir has no series
 // id, so a series is a pair of teams' games from game 1 on.
-import { MS_PER_SECOND } from "../../shared/time";
+import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
+
+/** Two game 1s of a pair starting closer than this are on one match day, even one past midnight. In
+ *  2025 and 2026 the LCK's and LEC's match days ran under 8 hours from first start to last, and a
+ *  pair's series started 69 hours apart at the closest. */
+const SAME_MATCH_DAY_MS = 12 * MS_PER_HOUR;
 
 export interface SeriesGame {
   gameId: string;
@@ -27,9 +32,9 @@ export function pairKey(teamIds: readonly [string, string]): string {
 
 /** Games grouped into series, in start order: game 1 opens a series for its two teams, and each
  *  later game joins the pair's open series; a later game with its last game's number is that game's
- *  replay after a remake, and takes the remake's place. A remake, or a game out of sequence (the
- *  file has game 2 but no game 1, as DK v Gen.G on 1 Aug 2026), is returned in `unplaced`, for an
- *  admin to see, rather than stop the rest of the day's games loading. */
+ *  replay after a remake, and takes the remake's place, a game 1 only on the same match day. A remake,
+ *  or a game out of sequence (the file has game 2 but no game 1, as DK v Gen.G on 1 Aug 2026), is
+ *  returned in `unplaced`, for an admin to see, rather than stop the rest of the day's games loading. */
 export function groupSeries<G extends SeriesGame>(games: readonly G[]): { series: Series<G>[]; unplaced: G[] } {
   const open = new Map<string, G[]>();
   const all: G[][] = [];
@@ -37,13 +42,15 @@ export function groupSeries<G extends SeriesGame>(games: readonly G[]): { series
   for (const game of [...games].sort((a, b) => a.startedAt - b.startedAt)) {
     const key = pairKey(game.teamIds);
     const current = open.get(key);
-    if (game.gameNumber === 1) {
+    const last = current?.at(-1);
+    const remadeGameOne = last?.gameNumber === 1 && game.startedAt - last.startedAt < SAME_MATCH_DAY_MS;
+    if (game.gameNumber === 1 && !remadeGameOne) {
       const fresh = [game];
       open.set(key, fresh);
       all.push(fresh);
-    } else if (current !== undefined && current.at(-1)!.gameNumber === game.gameNumber - 1) {
+    } else if (current !== undefined && last?.gameNumber === game.gameNumber - 1) {
       current.push(game);
-    } else if (current !== undefined && current.at(-1)!.gameNumber === game.gameNumber) {
+    } else if (current !== undefined && last?.gameNumber === game.gameNumber) {
       // The same game again: the first was remade, and only the replay counts (spec/15, Feed trouble).
       unplaced.push(current.pop()!);
       current.push(game);

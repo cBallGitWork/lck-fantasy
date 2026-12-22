@@ -209,7 +209,7 @@ async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, data: Seaso
         await ctx.db.patch(held._id, { academy: undefined, setBy: undefined, ...pick });
         continue;
       }
-      if (stored.length > 0 && !priced.has(key) && played(fromGameweek - 1)) {
+      if (stored.length > 0 && !priced.has(key) && (played(fromGameweek - 1) || played(fromGameweek))) {
         throw new Error(`${key} is new from gameweek ${fromGameweek}, whose transfers have opened: price him from the next gameweek.`);
       }
       await ctx.db.insert("prices", { season, ...row });

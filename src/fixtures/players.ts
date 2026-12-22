@@ -221,12 +221,15 @@ export function weekPointsOf(name: string, week: number): number {
   return sum([...his].filter(([id]) => ids.has(id)).map(([, points]) => points));
 }
 
-/** Every series he has points in so far, oldest first, a live one's so far: a card's Last 3 is the last three. */
+/** Every series he has points in so far, oldest first, a live one's so far. */
 export const seriesPlayedBy = (name: string): { series: Series; points: number }[] =>
   SERIES_BY_WEEK.flat().flatMap((series) => {
     const points = seriesPointsIn(name, series.id);
     return points === undefined ? [] : [{ series, points }];
   });
+
+/** His last three series with points, oldest first: a card's Last 3. */
+export const last3PlayedBy = (name: string) => seriesPlayedBy(name).slice(-3);
 
 /** Where a figure places him among his role: 1st for the most, a tie sharing the higher place. */
 export function rankAmong(name: string, figure: (p: StatsPlayer) => number): number {

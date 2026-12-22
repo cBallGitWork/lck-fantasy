@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { api } from "../_generated/api";
 import { refusal } from "../refusal.setup";
-import { LCK, SQUAD, clear, faker, kingen, m, oner, player, world, zeus } from "../squads/weekStore.setup";
+import { SQUAD, clear, faker, kingen, oner, player, zeus } from "../signIn/store.setup";
+import { m } from "../squads/squads.fixture";
+import { world } from "../squads/weekStore.setup";
 import { signedInAs } from "../test.setup";
+import { LCK } from "../world/season.fixture";
 import { asAdmin } from "./access.setup";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));

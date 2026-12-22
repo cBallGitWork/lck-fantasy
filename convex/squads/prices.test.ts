@@ -1,10 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { WON_PER_M } from "../../shared/money";
-import { PRICE_LINE as LINE, PRICE_SETTINGS } from "./squads.fixture";
+import { m, PRICE_LINE as LINE, PRICE_SETTINGS } from "./squads.fixture";
 import { firstPrices, formPrice, nextPrices, type FirstPriceInput, type PriceWeek } from "./prices";
 import { PLAYER_ROLES, type Role } from "./squad";
 
-const m = (x: number) => Math.round(x * WON_PER_M);
 const S = PRICE_SETTINGS;
 const TEAMS = Array.from({ length: 10 }, (_, i) => `team${i}`);
 

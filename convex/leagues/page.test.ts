@@ -4,10 +4,10 @@ import { refusal } from "../refusal.setup";
 import { setWriteLimit } from "../signIn/writeLimits.setup";
 import { signedInAs } from "../test.setup";
 import { LCK_2027 } from "../world/season";
+import { LCK } from "../world/season.fixture";
 import { as, entryOf, passDeadlines, setLeagueCaps, store, world } from "./store.setup";
 
 const page = api.leagues.page;
-const LCK = { competition: LCK_2027.competition.name, year: LCK_2027.year };
 
 /** Craig's Pub League with Sam in it. */
 async function pub() {

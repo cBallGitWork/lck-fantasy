@@ -6,7 +6,9 @@ import { MS_PER_DAY } from "../../shared/time";
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import { refusal } from "../refusal.setup";
 import type { SaveRefusal } from "./store";
-import { ACCOUNT, LCK, SQUAD, THREE_FROM_T1, inKnockouts, player, season, store, stored, world } from "./store.setup";
+import { ACCOUNT, AGREED_VERSION, SQUAD, THREE_FROM_T1, inKnockouts, player, season, store, stored, world } from "./store.setup";
+import { LCK } from "../world/season.fixture";
+import { storeTeam } from "../world/teams.fixture";
 
 describe("Save team makes the entry (spec/09, Signing up)", () => {
   test("the squad becomes the account's entry, bought at today's prices, from the next deadline on 0 points", async () => {
@@ -14,7 +16,7 @@ describe("Save team makes the entry (spec/09, Signing up)", () => {
     const saved = await save();
     expect(saved).toMatchObject({ firstGameweek: 2, captain: "Faker" });
     const { managers, entries, picks } = await stored(t);
-    expect(managers).toMatchObject([{ account: ACCOUNT, country: "GB", agreed: { version: "2026-11-18" } }]);
+    expect(managers).toMatchObject([{ account: ACCOUNT, country: "GB", agreed: { version: AGREED_VERSION } }]);
     expect(entries).toMatchObject([{ teamName: "Baron Steal FC", favouriteTeam: t1, firstGameweek: 2, bank: 6 * WON_PER_M }]);
     expect(picks).toHaveLength(9);
     expect(picks.filter((p) => p.captain).map((p) => p.handle)).toEqual(["Faker"]);
@@ -104,7 +106,7 @@ describe("logging in (spec/09, Signing in again)", () => {
     await t.run((ctx) => ctx.db.insert("managers", { account: ACCOUNT, country: "KR", agreed: { at: 0, version: "2026-01-01" } }));
     await save();
     const { managers, entries } = await stored(t);
-    expect(managers).toMatchObject([{ account: ACCOUNT, country: "GB", agreed: { version: "2026-11-18" } }]);
+    expect(managers).toMatchObject([{ account: ACCOUNT, country: "GB", agreed: { version: AGREED_VERSION } }]);
     expect(entries).toMatchObject([{ manager: managers[0]!._id }]);
     expect(await hasTeam()).toBe(true);
   });
@@ -127,7 +129,7 @@ describe("the short sheet starts a second region (spec/16, One account, two regi
     const { t, t1, as, save, hasTeam } = await world();
     const data = season();
     await t.mutation(internal.world.season.loadSeason, { data: { ...data, competition: { ...data.competition, name: LEC.competition } } });
-    const g2 = await t.run((ctx) => ctx.db.insert("teams", { name: "G2", oeId: "oe-g2" }));
+    const g2 = await t.run((ctx) => storeTeam(ctx, "G2"));
     const saveLec = (fields: Partial<{ teamName: string; favouriteTeam: string }> = {}) =>
       as().mutation(store.saveSecondTeam, { ...LEC, squad: SQUAD, teamName: "Caps Lock", favouriteTeam: g2, ...fields });
     return { t, t1, as, save, hasTeam, g2, saveLec };
@@ -138,7 +140,7 @@ describe("the short sheet starts a second region (spec/16, One account, two regi
     await save();
     const { entry } = await saveLec();
     const { managers, entries } = await stored(t);
-    expect(managers).toMatchObject([{ account: ACCOUNT, country: "GB", agreed: { version: "2026-11-18" } }]);
+    expect(managers).toMatchObject([{ account: ACCOUNT, country: "GB", agreed: { version: AGREED_VERSION } }]);
     expect(entries).toHaveLength(2);
     expect(entries[1]).toMatchObject({ _id: entry, manager: managers[0]!._id, teamName: "Caps Lock", favouriteTeam: g2, firstGameweek: 2 });
     expect(await hasTeam(LEC)).toBe(true);
@@ -198,7 +200,7 @@ describe("the account is the sign-in's, never the call's (SQ-809, spec/09-onboar
     const { t, t1, save, as } = await world();
     await save({ account: "minji", teamName: "Minji FC" });
     const team = { ...LCK, squad: SQUAD, teamName: "Not Minji's", favouriteTeam: t1, account: "minji" };
-    await expect(as().mutation(store.saveNewTeam, { ...team, country: "GB", agreedVersion: "2026-11-18" } as never)).rejects.toThrow();
+    await expect(as().mutation(store.saveNewTeam, { ...team, country: "GB", agreedVersion: AGREED_VERSION } as never)).rejects.toThrow();
     await expect(as().mutation(store.saveSecondTeam, team as never)).rejects.toThrow();
     await expect(as().query(store.hasTeam, { ...LCK, account: "minji" } as never)).rejects.toThrow();
     expect((await stored(t)).entries.map((e) => e.teamName)).toEqual(["Minji FC"]);
@@ -207,7 +209,7 @@ describe("the account is the sign-in's, never the call's (SQ-809, spec/09-onboar
   test("signed out, each is refused as signedOut and nothing is stored", async () => {
     const { t, t1 } = await world();
     const team = { ...LCK, squad: SQUAD, teamName: "Nobody FC", favouriteTeam: t1 };
-    expect(await refusal<SaveRefusal>(t.mutation(store.saveNewTeam, { ...team, country: "GB", agreedVersion: "2026-11-18" }))).toEqual({ rule: "signedOut" });
+    expect(await refusal<SaveRefusal>(t.mutation(store.saveNewTeam, { ...team, country: "GB", agreedVersion: AGREED_VERSION }))).toEqual({ rule: "signedOut" });
     expect(await refusal<SaveRefusal>(t.mutation(store.saveSecondTeam, team))).toEqual({ rule: "signedOut" });
     expect(await refusal<SaveRefusal>(t.query(store.hasTeam, LCK))).toEqual({ rule: "signedOut" });
     expect(await stored(t)).toEqual({ managers: [], entries: [], picks: [] });

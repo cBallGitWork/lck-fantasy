@@ -8,9 +8,9 @@ import type { SquadSettings } from "../squads/squad";
 import type { TransferSettings } from "../squads/transfers";
 import { modules } from "../test.setup";
 import { LCK_2027, type SeasonFile } from "./season";
+import { LCK } from "./season.fixture";
 
 const season = internal.world.season;
-const LCK = { competition: LCK_2027.competition.name, year: LCK_2027.year };
 
 /** data/lck's 2027 season loaded, and how to read it back. */
 async function loaded(data?: SeasonFile) {

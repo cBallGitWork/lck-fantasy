@@ -2,8 +2,9 @@ import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { internal } from "../_generated/api";
 import schema from "../schema";
-import { modules } from "../test.setup";
+import { modules, noNetwork, pendingJobs } from "../test.setup";
 import { LCK_2027 } from "../world/season";
+import { LCK } from "../world/season.fixture";
 import { SIM_SETTING } from "../admin/clock";
 import { LEAGUE_PAGE } from "../outbound/schedulePage";
 import { LIVE_WINDOWS } from "./fixtures/live.fixture";
@@ -11,7 +12,6 @@ import { LYON_GEN, lyonGenToCome, pageOf } from "./fixtures/schedule.fixture";
 import type { ScheduledSeries } from "./schedulePage";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE, MS_PER_SECOND } from "../../shared/time";
 
-const SEASON = { competition: "LCK", year: 2027 };
 const { leagueSlug, stopAfterHours } = LCK_2027.settings.live;
 /** LYON v Gen.G's scheduled start: 25 Oct 2026, 22:00 UTC. */
 const START = Date.UTC(2026, 9, 25, 22);
@@ -28,7 +28,7 @@ const series = (over = false, startsAt = START): ScheduledSeries => ({
 beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(START - 2 * MS_PER_HOUR);
-  vi.stubGlobal("fetch", () => Promise.reject(new Error("No network in tests.")));
+  vi.stubGlobal("fetch", noNetwork);
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -43,7 +43,7 @@ async function loaded() {
 }
 type Test = Awaited<ReturnType<typeof loaded>>;
 
-const store = (t: Test, ...list: ScheduledSeries[]) => t.mutation(internal.feeds.schedule.storeSchedule, { ...SEASON, series: list });
+const store = (t: Test, ...list: ScheduledSeries[]) => t.mutation(internal.feeds.schedule.storeSchedule, { ...LCK, series: list });
 /** The clock moved to `at`, and what was booked for then run. */
 async function runAt(t: Test, at: number, name: "startSeries" | "stopSeries") {
   vi.setSystemTime(at);
@@ -52,10 +52,8 @@ async function runAt(t: Test, at: number, name: "startSeries" | "stopSeries") {
 const stored = (t: Test) => t.run((ctx) => ctx.db.query("scheduledSeries").collect());
 const frames = (t: Test) => t.run((ctx) => ctx.db.query("liveFrames").collect());
 const alerts = (t: Test) => t.run((ctx) => ctx.db.query("alerts").collect());
-async function booked(t: Test, name: string) {
-  const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
-  return jobs.filter((job) => job.name.includes(name) && job.state.kind === "pending").map((job) => job.scheduledTime);
-}
+/** When each run of `name` still booked is due. */
+const booked = async (t: Test, name: string) => (await pendingJobs(t, name)).map((job) => job.scheduledTime);
 
 describe("reading starts on its own", () => {
   // spec/11-live-points.md:16-19 and 33-36: ids from the schedule; each game read from the series' scheduled start.
@@ -84,7 +82,7 @@ describe("reading starts on its own", () => {
 
   test("a game an admin already pasted in is left as it is", async () => {
     const t = await loaded();
-    await t.mutation(internal.feeds.live.watchLiveGame, { ...SEASON, esportsGameId: GAME_1 });
+    await t.mutation(internal.feeds.live.watchLiveGame, { ...LCK, esportsGameId: GAME_1 });
     await t.mutation(internal.feeds.live.storeLiveRead, { esportsGameId: GAME_1, window: LIVE_WINDOWS.end });
     await store(t, series());
     await runAt(t, START, "startSeries");
@@ -97,7 +95,7 @@ describe("reading starts on its own", () => {
 
   test("a game an admin pasted in, still with no reading, carries on when its series stops", async () => {
     const t = await loaded();
-    await t.mutation(internal.feeds.live.watchLiveGame, { ...SEASON, esportsGameId: GAME_3 });
+    await t.mutation(internal.feeds.live.watchLiveGame, { ...LCK, esportsGameId: GAME_3 });
     await store(t, series());
     await runAt(t, START, "startSeries");
     await store(t, series(true));

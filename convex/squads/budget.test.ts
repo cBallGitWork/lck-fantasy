@@ -1,7 +1,7 @@
 import { WON_PER_M } from "../../shared/money";
 import { describe, expect, test } from "vitest";
 import { bankAfterTransfers, budgetProblems, sellingPrice, teamValue } from "./budget";
-import { byPick, chovy, coach, faker, ktCoach, player, validSquad } from "./squads.fixture";
+import { byPick, chovy, coach, faker, ktCoach, m, player, validSquad } from "./squads.fixture";
 import { allPicks, pickKey } from "./squad";
 
 const BUDGET = 100 * WON_PER_M;
@@ -50,8 +50,6 @@ describe("budgetProblems", () => {
     expect(budgetProblems(validSquad(), prices, null)).toEqual([{ rule: "unpriced", pickId: "chovy" }]);
   });
 });
-
-const m = (x: number) => Math.round(x * WON_PER_M);
 
 describe("sellingPrice (spec/02, Selling)", () => {
   test("half of a rise: Faker bought at ₩15m, now ₩15.4m, sells for ₩15.2m", () => {

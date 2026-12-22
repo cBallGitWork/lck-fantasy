@@ -1,7 +1,7 @@
 import { refusal } from "../refusal.setup";
 import { describe, expect, test } from "vitest";
 import { setWriteLimit } from "../signIn/writeLimits.setup";
-import { as, entryOf, kinds, make, newEntry, passDeadlines, passFirstDeadline, setLeagueCaps, store, world } from "./store.setup";
+import { as, entryOf, kinds, make, newEntry, passDeadlines, passFirstDeadline, patchSettings, setLeagueCaps, store, world } from "./store.setup";
 
 describe("leagues every manager joins", () => {
   test("a new manager is in Overall, their country's league and their team's, each made once", async () => {
@@ -132,10 +132,7 @@ describe("private leagues", () => {
   test("a season with no wrong-code limit still counts each wrong code as a league write", async () => {
     const { t, t1, lck } = await world();
     const sam = await entryOf(t, "Sam's Squad", "KR", t1);
-    await t.run(async (ctx) => {
-      const { settings } = (await ctx.db.get(lck))!;
-      await ctx.db.patch(lck, { settings: { ...settings, wrongCodeLimit: undefined } });
-    });
+    await patchSettings(t, lck, { wrongCodeLimit: undefined });
     const join = async () => (await as(t, sam)).mutation(store.joinPrivateLeague, { entry: sam, code: "NOPE-2222" });
     for (let i = 0; i < 10; i++) await join();
     expect(await refusal(join())).toMatchObject({ rule: "tooManyWrites", kind: "leagues" });

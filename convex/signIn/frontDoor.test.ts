@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { MS_PER_DAY } from "../../shared/time";
 import { api } from "../_generated/api";
-import { LCK, inKnockouts, season, world } from "./store.setup";
+import { LCK } from "../world/season.fixture";
+import { inKnockouts, season, world } from "./store.setup";
 
 const frontDoor = api.signIn.frontDoor.frontDoor;
 

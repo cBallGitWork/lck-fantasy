@@ -6,8 +6,8 @@ import { modules } from "../test.setup";
 import { refusal } from "../refusal.setup";
 import { LCK_2027 } from "../world/season";
 import { as as leagueAs, entryOf, make, store, world as leagueWorld } from "../leagues/store.setup";
-import { world as weekWorld, SQUAD as WEEK_SQUAD, faker, zeus, clear } from "../squads/weekStore.setup";
-import { world as signUpWorld } from "./store.setup";
+import { world as weekWorld } from "../squads/weekStore.setup";
+import { SQUAD, clear, faker, world as signUpWorld, zeus } from "./store.setup";
 import { countWrite, retryAt, type WriteLimits } from "./writeLimits";
 import { setWriteLimit } from "./writeLimits.setup";
 
@@ -63,7 +63,7 @@ describe("every manager write has a limit (#617)", () => {
   test("Pick Team's Save and a buff count as saves; a confirm and an undo as transfers", async () => {
     const { t, lineup, buff, confirm, undo } = await weekWorld();
     await setWriteLimit(t, "saves", shut);
-    expect(await refusal(lineup(1, WEEK_SQUAD, faker.id))).toMatchObject(tooMany("saves"));
+    expect(await refusal(lineup(1, SQUAD, faker.id))).toMatchObject(tooMany("saves"));
     expect(await refusal(buff(1, "Bench Boost"))).toMatchObject(tooMany("saves"));
     await setWriteLimit(t, "transfers", shut);
     expect(await refusal(confirm(1, [zeus, clear]))).toMatchObject(tooMany("transfers"));

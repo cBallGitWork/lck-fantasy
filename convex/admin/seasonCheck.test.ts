@@ -2,6 +2,7 @@
 // the sim's season once #399 and #400 land), and on a stored gameweek.
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { convexTest } from "convex-test";
+import { seeded } from "../../shared/seeded";
 import { internal } from "../_generated/api";
 import type { MutationCtx } from "../_generated/server";
 import { BRO_SQUAD, world } from "../gameweeks/pointsStore.fixture";
@@ -9,7 +10,7 @@ import { scoreWeek, type ManagerWeek, type PickSeries, type ScoringRules, type W
 import { playerGame, SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../scoring/scoring.fixture";
 import type { TeamGameStats } from "../scoring/game";
 import type { PlayedBuff } from "../squads/buffs";
-import { bdd, chovy, keria, lucid, ruler, seeded, validSquad, zeus } from "../squads/squads.fixture";
+import { bdd, chovy, keria, lucid, ruler, validSquad, zeus } from "../squads/squads.fixture";
 import { allPicks, pickKey, type Pick, type PlayerRole } from "../squads/squad";
 import schema from "../schema";
 import { modules } from "../test.setup";

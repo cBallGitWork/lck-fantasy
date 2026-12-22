@@ -5,7 +5,8 @@ import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import schema from "../schema";
 import { modules } from "../test.setup";
-import { ALERT_EMAIL_LOST_AFTER_MS, ALERT_EMAIL_TRIES, EMAIL_SETTINGS } from "../outbound/email";
+import { ALERT_EMAIL_LOST_AFTER_MS, ALERT_EMAIL_TRIES } from "../outbound/email";
+import { emailSettings } from "../outbound/email.setup";
 import { MS_PER_DAY } from "../../shared/time";
 import { hasOpenAlert, raiseAlert, type AlertHome } from "./alerts";
 
@@ -25,7 +26,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(T0);
   vi.spyOn(console, "error").mockImplementation(() => {});
-  for (const [name, value] of [[EMAIL_SETTINGS.key, "re_test"], [EMAIL_SETTINGS.admin, "a@example.com"], [EMAIL_SETTINGS.from, "f@example.com"]] as const) vi.stubEnv(name, value);
+  emailSettings();
 });
 afterEach(() => {
   vi.useRealTimers();

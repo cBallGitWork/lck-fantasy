@@ -1,8 +1,9 @@
 import { WON_PER_M } from "../../shared/money";
 import { describe, expect, test } from "vitest";
+import { seeded } from "../../shared/seeded";
 import { sum } from "../../shared/sum";
 import { budgetProblems, type Prices } from "../squads/budget";
-import { byPick, coach, player, REGULAR_SETTINGS, seeded, validSquad } from "../squads/squads.fixture";
+import { byPick, coach, player, REGULAR_SETTINGS, validSquad } from "../squads/squads.fixture";
 import { allPicks, pickKey, PLAYER_ROLES, squadProblems, type Pick, type Squad, type SquadPick } from "../squads/squad";
 import { autoFill, randomChooser, type AutoFillMoney, type Chooser } from "./autoFill";
 

@@ -104,8 +104,7 @@ export const checkGameweek = internalMutation({
       found.push(...weekMismatches(week.manager, gameweek, app, rederiveWeek(week, games, stored.rules)));
       checked++;
     }
-    const competition = await ctx.db.get((await ctx.db.get(season))!.competition);
-    await raiseMismatches(ctx, found, competition!);
+    await raiseMismatches(ctx, found, stored.competition);
     if (!stored.isDone) await ctx.scheduler.runAfter(0, internal.admin.seasonCheck.checkGameweek, { season, gameweek, cursor: stored.continueCursor });
     return { checked, mismatches: found.length, isDone: stored.isDone };
   },

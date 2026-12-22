@@ -75,8 +75,16 @@ export function pickSeriesPoints(one: PickSeries, rules: ScoringRules): { games:
   return { games, points: playerSeriesPoints(games, rules.series) };
 }
 
-/** Each pick's points in each game he played, and his gameweek's points, by `pickKey`. */
-export function pickWeekPoints(games: WeekGames, rules: ScoringRules): { gamePoints: Map<string, number[]>; weekPoints: Map<string, number> } {
+/** A gameweek's games scored, by `pickKey`: each pick's points in each game he played, his
+ *  gameweek's points, and who played. */
+export interface PickWeekPoints {
+  gamePoints: Map<string, number[]>;
+  weekPoints: Map<string, number>;
+  played: Set<string>;
+}
+
+/** Each pick's games in a gameweek scored, once for every manager's week scored on them. */
+export function pickWeekPoints(games: WeekGames, rules: ScoringRules): PickWeekPoints {
   const gamePoints = new Map<string, number[]>();
   const weekPoints = new Map<string, number>();
   for (const [key, series] of games) {
@@ -84,14 +92,19 @@ export function pickWeekPoints(games: WeekGames, rules: ScoringRules): { gamePoi
     gamePoints.set(key, scored.flatMap((one) => one.games));
     weekPoints.set(key, sum(scored.map((one) => one.points)));
   }
-  return { gamePoints, weekPoints };
+  const played = new Set([...games].filter(([, series]) => series.length > 0).map(([key]) => key));
+  return { gamePoints, weekPoints, played };
+}
+
+/** A manager's week scored from its own games, each pick's game points with it. */
+export function scoreWeek(week: ManagerWeek, games: WeekGames, rules: ScoringRules): CaptainedWeekScore {
+  const scored = pickWeekPoints(games, rules);
+  return { ...scoreLineup(week, scored, rules), gamePoints: scored.gamePoints };
 }
 
 /** A manager's week scored on its line-up after auto-subs or the buff's, the multiplied slots
- *  multiplied. */
-export function scoreWeek(week: ManagerWeek, games: WeekGames, rules: ScoringRules): CaptainedWeekScore {
-  const { gamePoints, weekPoints } = pickWeekPoints(games, rules);
-  const played = new Set([...games].filter(([, series]) => series.length > 0).map(([key]) => key));
+ *  multiplied. The points may be the whole gameweek's: only his squad's picks are looked up. */
+export function scoreLineup(week: ManagerWeek, { weekPoints, played }: Pick<PickWeekPoints, "weekPoints" | "played">, rules: ScoringRules): Omit<CaptainedWeekScore, "gamePoints"> {
   const { lineup, multipliers } = buffLineup(week.buff, week.squad, week.armband, played, rules.captainMultiplier);
   const scored = lineupPoints(lineup, weekPoints, multipliers);
   const extra = (key: string) => {
@@ -109,7 +122,6 @@ export function scoreWeek(week: ManagerWeek, games: WeekGames, rules: ScoringRul
   const captains = new Set(captainsOf(week.armband).map(playerKey));
   return {
     total: sum(scored.map((one) => one.points)) - week.hits * rules.hitPoints,
-    gamePoints,
     captainShare: extra(playerKey(week.armband.captain)),
     buffShare,
     captainPoints: sum(scored.filter((one) => captains.has(pickKey(one.pick))).map((one) => one.points)),

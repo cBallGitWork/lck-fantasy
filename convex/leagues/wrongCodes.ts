@@ -4,24 +4,20 @@
 import { defineTable } from "convex/server";
 import { v } from "convex/values";
 import type { MutationCtx } from "../_generated/server";
-import { retryAt, type WriteLimit } from "../signIn/writeLimits";
-import { MS_PER_HOUR } from "../../shared/time";
+import { windowRetryAt, type WriteLimit } from "../signIn/writeLimits";
 
 /** Each account's codes that joined nothing, in its wrong-code window. */
 export const wrongCodes = defineTable({ account: v.string(), at: v.number() }).index("by_account", ["account", "at"]);
 
-/** When `account` may try a code again at `at`, in ms since the epoch: null while it may now. The
- *  codes older than the window are deleted as it goes, so the table holds only the last window's.
+/** When `account` may try a code again at `at`, in ms since the epoch: null while it may now.
  *  No limit, as on a season stored before it, never pauses. */
 export async function joinPausedUntil(ctx: MutationCtx, account: string, limit: WriteLimit | undefined, at: number): Promise<number | null> {
   if (limit === undefined) return null;
-  const since = at - limit.perHours * MS_PER_HOUR;
   const rows = await ctx.db
     .query("wrongCodes")
     .withIndex("by_account", (q) => q.eq("account", account))
     .collect();
-  for (const row of rows) if (row.at <= since) await ctx.db.delete(row._id);
-  return retryAt(rows.filter((row) => row.at > since).map((row) => row.at), limit);
+  return windowRetryAt(ctx, rows, limit, at);
 }
 
 /** A code that joined nothing: no league has it, its maker removed this manager, or it is another

@@ -3,6 +3,7 @@
 // its live points end equal to its settled ones on every line the feed carries (spec/11, Live).
 // Saved timelines come in their own PR (Craig, 19 Nov 2026); until then every game steps.
 import { v } from "convex/values";
+import type { Doc } from "../_generated/dataModel";
 import { internalQuery, type MutationCtx } from "../_generated/server";
 import { competitionByName, findSeason } from "../world/season";
 import { zoneYear } from "../../shared/zone";
@@ -46,21 +47,16 @@ export const replayRead = internalQuery({
   },
 });
 
-/** Next day's replays: every game of the competition's that started from just after `from` up to
- *  `to`, one after another, each `replaySeconds` after the last (spec/15, The clock). A game is the
+/** Next day's replays: every game of the competition's among `played`, the day's games, one after
+ *  another, each `replaySeconds` after the last (spec/15, The clock). A game is the
  *  competition's when its teams are (convex/world/teams.ts), so another league's games that day stay
  *  out (#577). A game's season is its competition's for the year it was played, on the competition's
  *  own clock (spec/10). Returns how many it started. */
-export async function replayDay(ctx: MutationCtx, competition: string, from: number, to: number): Promise<number> {
+export async function replayDay(ctx: MutationCtx, competition: string, played: readonly Doc<"games">[]): Promise<number> {
   const codes = await teamCodesOf(ctx, competition);
   const zone = (await competitionByName(ctx, competition))?.timeZone;
   if (zone === undefined) throw new Error(`No ${competition} competition is stored to replay.`);
-  const games = (
-    await ctx.db
-      .query("games")
-      .withIndex("by_startedAt", (q) => q.gt("startedAt", from).lte("startedAt", to))
-      .collect()
-  ).filter((game) => codes.has(game.blue.team));
+  const games = played.filter((game) => codes.has(game.blue.team));
   for (const [i, game] of games.entries()) {
     const year = zoneYear(game.startedAt, zone);
     const found = await findSeason(ctx, competition, year);
@@ -97,7 +93,7 @@ export function replayWindow(game: OeGame, goldAtMinutes: number): LiveWindow {
   const teams = new Map<OeTeamGame, RunningTeam>([blue, red].map((t) => [t, { towers: 0, barons: 0, drakes: 0, elders: 0 }]));
   const frames: FeedFrame[] = [];
   let at = startedAt;
-  const push = (state: string = IN_GAME) => frames.push(frame(game, players, teams, at, state));
+  const push = (state: string = IN_GAME) => frames.push(frame(game, blue, red, players, teams, at, state));
   const kill = (player: OePlayerGame) => {
     at += BURST_MS;
     players.get(player.participantId)!.kills++;
@@ -184,7 +180,7 @@ function lerp<T extends Record<string, number>>(from: T, to: T, share: number): 
   return Object.fromEntries(Object.entries(from).map(([key, was]) => [key, Math.max(was, Math.round(was + (to[key]! - was) * share))])) as T;
 }
 
-function frame(game: OeGame, players: Map<number, Running>, teams: Map<OeTeamGame, RunningTeam>, at: number, gameState: string): FeedFrame {
+function frame(game: OeGame, blue: OeTeamGame, red: OeTeamGame, players: Map<number, Running>, teams: Map<OeTeamGame, RunningTeam>, at: number, gameState: string): FeedFrame {
   const team = (side: OeTeamGame): FeedTeam => {
     const running = teams.get(side)!;
     const participants = game.players
@@ -198,7 +194,6 @@ function frame(game: OeGame, players: Map<number, Running>, teams: Map<OeTeamGam
       participants,
     };
   };
-  const [blue, red] = sides(game);
   return { rfc460Timestamp: new Date(at).toISOString(), gameState, blueTeam: team(blue), redTeam: team(red) };
 }
 

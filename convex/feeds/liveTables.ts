@@ -16,6 +16,15 @@ const SCHEDULED_SERIES_STATES = ["toCome", "reading", "stopped"] as const;
 /** One game of a scheduled series, by the live feed's game id. */
 export const scheduledGame = v.object({ esportsGameId: v.string(), number: v.number() });
 
+/** One series of a league as its page lists it: `over` once won or every game is done. */
+export const listedSeries = v.object({
+  matchId: v.string(),
+  /** Its scheduled start, in ms since the epoch. */
+  startsAt: v.number(),
+  over: v.boolean(),
+  games: v.array(scheduledGame),
+});
+
 /** A game in play: the live feed's latest reading, folded from every window read so far (spec/11). */
 export const liveFrames = defineTable({
   /** The feed's own game id, from lolesports.com's schedule pages or pasted in by an admin. */

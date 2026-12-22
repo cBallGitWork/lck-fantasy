@@ -2,21 +2,11 @@
 // every game's feed id, which the page carries before the game starts. The page is Next.js: its data
 // sits in Apollo's server-rendered pushes, plain JSON but for `undefined` where a query is loading.
 // Riot's schedule API is never called (SPEC.md, Out of scope).
+import type { Infer } from "convex/values";
+import type { listedSeries } from "./liveTables";
 
-/** One game of a series, by the live feed's game id. */
-export interface ScheduledGame {
-  esportsGameId: string;
-  number: number;
-}
-
-/** One series of a league as the page lists it: `over` once won or every game is done. */
-export interface ScheduledSeries {
-  matchId: string;
-  /** Its scheduled start, in ms since the epoch. */
-  startsAt: number;
-  over: boolean;
-  games: ScheduledGame[];
-}
+/** One series of a league, as `storeSchedule` is sent it. */
+export type ScheduledSeries = Infer<typeof listedSeries>;
 
 const PUSH_START = 'window[Symbol.for("ApolloSSRDataTransport")] ??= []).push(';
 const PUSH_END = ")</script>";

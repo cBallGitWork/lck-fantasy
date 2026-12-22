@@ -3,6 +3,7 @@
 import Papa from "papaparse";
 import type { PlayerRole } from "../squads/squad";
 import type { SeriesGame } from "../world/series";
+import { addTo } from "../../shared/addTo";
 
 export type OeRow = Record<string, string>;
 
@@ -77,8 +78,7 @@ export function oeGames(rows: readonly OeRow[], league: string): OeGame[] {
   const byGame = new Map<string, OeRow[]>();
   for (const row of rows) {
     if (row.league !== league) continue;
-    const id = text(row, "gameid");
-    byGame.set(id, [...(byGame.get(id) ?? []), row]);
+    addTo(byGame, text(row, "gameid"), row);
   }
   return [...byGame.entries()].map(([gameId, gameRows]) => oeGame(gameId, gameRows));
 }

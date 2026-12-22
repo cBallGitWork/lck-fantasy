@@ -6,7 +6,7 @@ import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import { seriesState } from "../world/series";
 import schema from "../schema";
-import { firstScoringGameweek } from "../signIn/signUp";
+import { openGameweek as openGameweekAt } from "../gameweeks/gameweek";
 import { modules } from "../test.setup";
 import { refusal } from "../refusal.setup";
 import { now as clockNow, playNextDay, playRest, SIM_SETTING } from "./clock";
@@ -70,7 +70,7 @@ async function sim() {
   const now = () => nowOf(t);
   const openGameweek = async () => {
     const gameweeks = await t.run((ctx) => ctx.db.query("gameweeks").collect());
-    return firstScoringGameweek(await now(), gameweeks);
+    return openGameweekAt(gameweeks, await now())?.number ?? null;
   };
   const stateOf = async (id: Id<"series">) => {
     const row = (await t.run((ctx) => ctx.db.get(id)))!;

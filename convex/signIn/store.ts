@@ -3,21 +3,20 @@
 // (spec/08). Each saves for the signed-in account, read from the sign-in and never from an argument (SQ-809).
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
-import { sum } from "../../shared/sum";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import type { TestManagerStyle } from "../admin/testManagers";
 import { refuse } from "../refusal";
-import { gameweeksOf } from "../gameweeks/gameweek";
+import { gameweeksOf, openGameweek } from "../gameweeks/gameweek";
 import { marketAt, requireSeason, seasonArgs } from "../world/season";
 import { joinAutoLeagues } from "../leagues/store";
 import { teamCodesOf } from "../world/teams";
-import { buyPricesAt, requirePrice, type Prices } from "../squads/budget";
+import { buyPricesAt, squadCost, type Prices } from "../squads/budget";
 import { allPicks, offRoster, pickKey, squadArg, type Roster, type Squad, type SquadSettings } from "../squads/squad";
 import { weekRules, writeWeek } from "../squads/storedWeek";
 import { admit, type InviteRefusal } from "./invites";
-import { firstCaptain, firstScoringGameweek, signUpProblems, type SignUpProblem } from "./signUp";
+import { firstCaptain, signUpProblems, type SignUpProblem } from "./signUp";
 import { countWrite } from "./writeLimits";
 
 /** Why a Save was refused, for the sheet to say: nobody signed in, a sign-up rule, every deadline
@@ -104,9 +103,9 @@ export interface SignUpMarket {
 }
 
 export async function signUpMarket(ctx: QueryCtx, competition: string, season: Doc<"seasons">, at: number): Promise<SignUpMarket | null> {
-  const gameweeks = await gameweeksOf(ctx, season._id);
-  const first = firstScoringGameweek(at, gameweeks);
-  const gameweek = gameweeks.find(({ number }) => number === first);
+  // A new entry scores from the first gameweek whose deadline is still to come when it joins, starting on
+  // 0 points (spec/09, Joining late).
+  const gameweek = openGameweek(await gameweeksOf(ctx, season._id), at);
   if (gameweek === undefined) return null;
   const { prices, roster } = await marketAt(ctx, season._id, gameweek.number);
   return { gameweek, squadSettings: weekRules(season, gameweek).squad, prices, roster, teamCodes: await teamCodesOf(ctx, competition) };
@@ -170,14 +169,13 @@ function refuseProblems({ settings }: Doc<"seasons">, { squadSettings, prices, r
 async function storeEntry(ctx: MutationCtx, season: Doc<"seasons">, { gameweek, prices }: SignUpMarket, manager: Id<"managers">, team: TeamAnswers) {
   const { settings } = season;
   const firstGameweek = gameweek.number;
-  const cost = sum(allPicks(team.squad).map((p) => requirePrice(p, prices)));
   const entry = await ctx.db.insert("entries", {
     manager,
     season: season._id,
     teamName: team.teamName.trim().normalize("NFC"),
     favouriteTeam: team.favouriteTeam,
     firstGameweek,
-    bank: settings.budget === null ? null : settings.budget - cost,
+    bank: settings.budget === null ? null : settings.budget - squadCost(team.squad, prices),
   });
   const captain = firstCaptain(team.squad, prices);
   await writeWeek(ctx, entry, firstGameweek, { squad: team.squad, armband: { captain }, buyPrices: buyPricesAt(team.squad, prices) });
@@ -200,8 +198,8 @@ export const hasTeam = query({
  *  null when nobody is signed in. It is Convex Auth's user id (convex/auth.ts). */
 export const signedInAccount = (ctx: QueryCtx): Promise<string | null> => getAuthUserId(ctx);
 
-/** The signed-in account; refused as `signedOut` when nobody is signed in. */
-async function requireSignedIn(ctx: QueryCtx): Promise<string> {
+/** The signed-in account; refused as `signedOut` when nobody is signed in. Every page's calls share it. */
+export async function requireSignedIn(ctx: QueryCtx): Promise<string> {
   const account = await signedInAccount(ctx);
   if (account === null) throw refuseSave({ rule: "signedOut" });
   return account;

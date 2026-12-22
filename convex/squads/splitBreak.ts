@@ -1,15 +1,14 @@
 // Between the splits (spec/03-transfers.md): each split has fresh prices and Split 2 is a reset, every
 // manager picking a team again from an empty pitch. One who saves none by its first deadline keeps
 // his Split 1 team at Split 2's prices, and Flol fixes it, at no points cost (Craig, 10 Dec 2026).
-import { sum } from "../../shared/sum";
-import { priceOf, requirePrice, type Prices } from "./budget";
+import { priceOf, requirePrice, squadCost, type Prices } from "./budget";
 import { allPicks, pickKey, pickKeysOf, picksPerTeam, type Pick, type Squad } from "./squad";
 
 /** The money bank of a Split 1 team kept into Split 2: the split's budget less the team's value at
  *  the split's fresh prices, so team value and the Road to MSI raise are gone. It may fall below
  *  zero, and Flol's fix then sells: a ₩100m budget and a team now worth ₩103m leave −₩3m (spec/03). */
 export function bankAtSplitStart(squad: Squad, freshPrices: Prices, budget: number): number {
-  return budget - sum(allPicks(squad).map((pick) => requirePrice(pick, freshPrices)));
+  return budget - squadCost(squad, freshPrices);
 }
 
 interface SplitFix {

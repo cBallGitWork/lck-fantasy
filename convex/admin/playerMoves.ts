@@ -8,8 +8,7 @@ import { mutation, type MutationCtx } from "../_generated/server";
 import { gameweeksOf, openGameweek } from "../gameweeks/gameweek";
 import { refuse } from "../refusal";
 import { moveRun } from "../squads/priceMoveStore";
-import { pickKey } from "../squads/squad";
-import { academyOf, pickOfPrice, priceRowsOf, pricesFor, requireSeason, seasonArgs } from "../world/season";
+import { academyOf, pricedPickKey, priceRowsOf, pricesFor, requireSeason, seasonArgs } from "../world/season";
 import { codesByOeId } from "../world/teams";
 import { requireAdmin } from "./access";
 import { now } from "./clock";
@@ -54,7 +53,7 @@ async function movePlayerFor(ctx: MutationCtx, args: { competition: string; year
 
   for (const row of his) if (row.fromGameweek >= open.number) await ctx.db.patch(row._id, { team: args.team });
   if (current.fromGameweek < open.number) {
-    const won = pricesFor(rows, open.number).get(pickKey(pickOfPrice(current)))!;
+    const won = pricesFor(rows, open.number).get(pricedPickKey(current))!;
     await ctx.db.insert("prices", { season: season._id, fromGameweek: open.number, team: args.team, role: current.role, handle: args.handle, won, ...academyOf(current), setBy: "admin" });
   }
   return { gameweek: open.number };

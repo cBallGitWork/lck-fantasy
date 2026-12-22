@@ -2,7 +2,7 @@
 // them in m (shared/money.ts). The budget and every price are data per competition.
 import { WON_PER_M } from "../../shared/money";
 import { sum } from "../../shared/sum";
-import { allPicks, pickKey, type Pick, type Squad } from "./squad";
+import { allPicks, pickKey, startingPlayers, STARTER_SLOTS, type Pick, type Squad } from "./squad";
 
 /** Current prices in won, keyed by `pickKey`: players and coaches alike (spec/02, Money). */
 export type Prices = ReadonlyMap<string, number>;
@@ -57,10 +57,24 @@ export function bankAfterTransfers(bank: number, transfers: Transfer[], prices: 
   return transfers.reduce((total, transfer) => total + requireSellingPrice(transfer.out, prices, buyPrices) - requirePrice(transfer.in, prices), bank);
 }
 
+/** What a squad's picks cost together at `prices`. Throws on a pick with no price. */
+export function squadCost(squad: Squad, prices: Prices): number {
+  return sum(allPicks(squad).map((pick) => requirePrice(pick, prices)));
+}
+
+/** The highest-priced starting player, never the coach, the first in slot order, top to flex, on a tie
+ *  (spec/04, spec/09); `except` is a player id left out. Undefined with nobody to choose from. */
+export function priciestStarter(squad: Squad, prices: Prices, except?: string): Pick | undefined {
+  const starters = STARTER_SLOTS.flatMap((slot) => squad.starters.filter((starter) => starter.slot === slot));
+  return startingPlayers({ ...squad, starters })
+    .filter((pick) => pick.id !== except)
+    .reduce<Pick | undefined>((best, pick) => (best === undefined || requirePrice(pick, prices) > requirePrice(best, prices) ? pick : best), undefined);
+}
+
 /** A team's value as FPL shows it: its picks at `prices` plus its bank, none with the budget off: the
  *  tie chain's third step, the lower ranking higher (spec/08, Tables). Throws on a pick with no price. */
 export function teamValue(squad: Squad, bank: number | null, prices: Prices): number {
-  return sum(allPicks(squad).map((pick) => requirePrice(pick, prices))) + (bank ?? 0);
+  return squadCost(squad, prices) + (bank ?? 0);
 }
 
 /** Each pick of `squad` bought at `prices`, keyed by `pickKey`: a squad bought whole, as at sign-up. */

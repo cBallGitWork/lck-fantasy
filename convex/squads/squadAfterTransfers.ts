@@ -4,7 +4,7 @@
 import type { Transfer } from "./budget";
 import {
   allPicks, fitsSlot, pickKey, pickKeysOf, roleShortfalls, squadProblems,
-  type Pick, type Squad, type SquadProblem, type SquadSettings, type StarterSlot,
+  type AnySlot, type Pick, type Squad, type SquadProblem, type SquadSettings, type StarterSlot,
 } from "./squad";
 
 export type TransferProblem =
@@ -32,7 +32,7 @@ export function transferProblems(squad: Squad, transfers: readonly Transfer[], s
   return squadProblems(arrangeByRole(squad, transfers), settings);
 }
 
-interface Seat<Slot extends StarterSlot | "bench" = StarterSlot | "bench"> {
+interface Seat<Slot extends AnySlot = AnySlot> {
   slot: Slot;
   pick: Pick | null;
 }

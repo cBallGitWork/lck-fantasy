@@ -10,6 +10,8 @@ export type PlayerRole = (typeof PLAYER_ROLES)[number];
 /** A pick's listed role on its team's roster. A coach pick is the team itself. */
 export type Role = PlayerRole | "coach";
 export type StarterSlot = PlayerRole | "flex" | "coach";
+/** Any seat in a squad. */
+export type AnySlot = StarterSlot | "bench";
 
 /** One pick. `id` is the player's, or for a coach the team's: the pick is the team, not the
  *  person, so a new head coach changes no pick (spec/01, The coach). */
@@ -27,7 +29,7 @@ export interface SquadPick {
 
 /** A pick in a gameweek's scoring line-up: a starter, or a bench player when the bench scores. */
 export interface ScoringPick {
-  slot: StarterSlot | "bench";
+  slot: AnySlot;
   pick: Pick;
 }
 
@@ -48,8 +50,8 @@ export interface SquadSettings {
 }
 
 export type SquadProblem =
-  | { rule: "slotCount"; slot: StarterSlot | "bench"; expected: number; actual: number }
-  | { rule: "wrongRole"; slot: StarterSlot | "bench"; pickId: string }
+  | { rule: "slotCount"; slot: AnySlot; expected: number; actual: number }
+  | { rule: "wrongRole"; slot: AnySlot; pickId: string }
   | { rule: "pickedTwice"; pickId: string }
   | { rule: "roleShort"; role: PlayerRole; min: number; actual: number }
   | { rule: "overTeamCap"; teamId: string; cap: number; actual: number };
@@ -64,7 +66,7 @@ export const placedWeekArg = v.object({ squad: squadArg, armband: v.object({ cap
 
 /** Whether a pick of `role` may fill `slot`: its own role, a player in the flex, a coach in the
  *  coach slot, and only players on the bench (spec/01: there is no bench coach). */
-export function fitsSlot(role: Role, slot: StarterSlot | "bench"): boolean {
+export function fitsSlot(role: Role, slot: AnySlot): boolean {
   if (slot === "flex" || slot === "bench") return role !== "coach";
   return role === slot;
 }
@@ -134,6 +136,11 @@ export function coachKey(teamCode: string): string {
 
 export function allPicks(squad: Squad): Pick[] {
   return [...squad.starters.map((starter) => starter.pick), ...squad.bench];
+}
+
+/** The starters who are players, the five roles and the flex: never the coach. */
+export function startingPlayers(squad: Squad): Pick[] {
+  return squad.starters.filter((starter) => starter.slot !== "coach").map((starter) => starter.pick);
 }
 
 /** Every pick's `pickKey` in the squad. */

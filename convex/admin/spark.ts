@@ -14,6 +14,7 @@ import { autoFill, randomChooser } from "../signIn/autoFill";
 import { signUpMarket, storeNewTeam } from "../signIn/store";
 import { findSeason, LCK_2027, requireSeason, storeSeason } from "../world/season";
 import { now } from "./clock";
+import { NO_TERMS } from "./testManagerStore";
 
 /** The deployment setting that marks a Convex deployment as Spark's to hunt on: `true` there, unset everywhere else. */
 export const HUNT_SETTING = "FLOL_SPARK";
@@ -23,9 +24,8 @@ export const MOST_ACCOUNTS = 7;
 const RUN_ID = /^spark-\d{12}-[a-z0-9]{4}$/;
 /** example.com never receives mail. */
 const EMAIL_DOMAIN = "spark.example.com";
-/** Every account's answers no hunt is about. */
+/** Every account's country, which no hunt is about. */
 const COUNTRY = "GB";
-const NO_TERMS = "none: never shown";
 
 /** Account `index`'s letter, as Cortana names it: A, B, C… */
 const letter = (index: number) => String.fromCharCode("A".charCodeAt(0) + index);

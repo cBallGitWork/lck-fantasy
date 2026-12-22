@@ -188,9 +188,9 @@ export const settingsOf = (season: Doc<"seasons">, gameweek: Doc<"gameweeks">): 
  */
 async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, data: SeasonFile) {
   const stored = await priceRowsOf(ctx, season);
-  const rowKey = (row: PriceRow) => `${row.fromGameweek} ${pickKey(pickOfPrice(row))}`;
+  const rowKey = (row: PriceRow) => `${row.fromGameweek} ${pricedPickKey(row)}`;
   const byRow = new Map(stored.map((row) => [rowKey(row), row]));
-  const priced = new Set(stored.map((row) => pickKey(pickOfPrice(row))));
+  const priced = new Set(stored.map(pricedPickKey));
   const gameweeks = await gameweeksOf(ctx, season);
   // Read only on a reload: a sim's season is first loaded before its clock starts.
   const at = stored.length === 0 ? Number.NEGATIVE_INFINITY : await now(ctx);
@@ -198,7 +198,7 @@ async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, data: Seaso
   const inFile = new Set<string>();
   for (const { fromGameweek, picks } of data.prices) {
     for (const pick of picks) {
-      const key = pickKey(pickOfPrice(pick));
+      const key = pricedPickKey(pick);
       const row = { fromGameweek, ...pick };
       if ((pick.role === "coach") !== (pick.handle === undefined)) throw new Error(`Price ${key}: a coach has no handle and a player has one.`);
       if (inFile.has(rowKey(row))) throw new Error(`Price ${key} is twice in gameweek ${fromGameweek}.`);
@@ -222,7 +222,7 @@ async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, data: Seaso
       await ctx.db.delete(row._id);
       continue;
     }
-    const key = pickKey(pickOfPrice(row));
+    const key = pricedPickKey(row);
     const message = `${name} ${data.year}'s season file no longer has ${key}'s price from gameweek ${row.fromGameweek}, a week already played, so it is kept.`;
     const names = [season, key, String(row.fromGameweek)];
     await ctx.scheduler.runAfter(0, internal.admin.alerts.raiseAlertOnceRun, { kind: "priceKept", message, names, home: { region, timeZone }, scope: "ever" });
@@ -236,6 +236,9 @@ type PricedPick = { team: string; role: Pick["role"]; handle?: string };
 
 /** A price row's pick as a squad holds it: a player by handle, a coach by its team's code (spec/01). */
 export const pickOfPrice = ({ team, role, handle }: PricedPick): Pick => ({ id: handle ?? team, teamId: team, role });
+
+/** A price row's `pickKey`. */
+export const pricedPickKey = (row: PricedPick): string => pickKey(pickOfPrice(row));
 
 /** A player's name as screens show it: the feed's latest, after a rename; else the handle his picks
  *  name him by (Craig, 8 Dec 2026, #685: renamed, he keeps his picks, shown under the new name). */
@@ -263,7 +266,7 @@ export function latestRows<Row extends PriceRow>(rows: readonly Row[], gameweek:
   const latest = new Map<string, Row>();
   for (const row of rows) {
     if (row.fromGameweek > gameweek) continue;
-    const key = pickKey(pickOfPrice(row));
+    const key = pricedPickKey(row);
     const held = latest.get(key);
     if (held === undefined || row.fromGameweek > held.fromGameweek) latest.set(key, row);
   }
@@ -275,11 +278,6 @@ export function pricesFor(rows: readonly PriceRow[], gameweek: number): Prices {
   return new Map([...latestRows(rows, gameweek)].map(([key, row]) => [key, row.won]));
 }
 
-/** Each pick's team and role for `gameweek`, as its latest price row names them. */
-function rosterFor(rows: readonly PriceRow[], gameweek: number): Roster {
-  return new Map([...latestRows(rows, gameweek)].map(([key, row]) => [key, pickOfPrice(row)]));
-}
-
 /** Every price row a season holds, each gameweek's moves included. */
 export const priceRowsOf = (ctx: QueryCtx, season: Id<"seasons">): Promise<Doc<"prices">[]> =>
   ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season)).collect();
@@ -289,10 +287,13 @@ export async function pricesAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: n
   return pricesFor(await priceRowsOf(ctx, season), gameweek);
 }
 
-/** A season's prices and roster for `gameweek`, read together. */
+/** A season's prices and roster for `gameweek`, each pick's from its latest row up to it. */
 export async function marketAt(ctx: QueryCtx, season: Id<"seasons">, gameweek: number): Promise<{ prices: Prices; roster: Roster }> {
-  const rows = await priceRowsOf(ctx, season);
-  return { prices: pricesFor(rows, gameweek), roster: rosterFor(rows, gameweek) };
+  const latest = [...latestRows(await priceRowsOf(ctx, season), gameweek)];
+  return {
+    prices: new Map(latest.map(([key, row]) => [key, row.won])),
+    roster: new Map(latest.map(([key, row]) => [key, pickOfPrice(row)])),
+  };
 }
 
 /** An ISO 8601 time with its zone as ms since the epoch; throws on one that isn't. */

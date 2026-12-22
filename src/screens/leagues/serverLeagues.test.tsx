@@ -2,24 +2,35 @@
 // The Leagues page on a deployment: its list and tables read from the server (spec/08, The Leagues page).
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Standings, StandingsRow } from "../../../convex/leagues/standings";
-import { expectInOrder, htmlAt, plain } from "../../testing/render";
+import { expectInOrder, html, htmlAt, noop, plain } from "../../testing/render";
 import { keptStorage, stubStorage } from "../../testing/storage";
 import { GUEST_LEAGUE_KEY } from "../pick-team-signed-out/guestSquad";
+import { LEAGUE_NAME_MAX, SCORING_WEEKS } from "./fixtures";
+import { CreateSheet } from "./Sheets";
 import { chaseText, WORDS } from "./words";
 
-const server = vi.hoisted(() => ({ mine: undefined as unknown, tables: {} as Record<string, unknown> }));
+const server = vi.hoisted(() => ({ mine: undefined as unknown, tables: {} as Record<string, unknown>, mutation: vi.fn(async (): Promise<unknown> => null) }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (_query: unknown, args: "skip" | { league?: string }) => (args === "skip" ? undefined : args.league === undefined ? server.mine : server.tables[args.league]),
   useQueries: (requests: Record<string, { args: { league: string } }>) => Object.fromEntries(Object.entries(requests).map(([key, { args }]) => [key, server.tables[args.league]])),
-  useMutation: () => async () => null,
+  useMutation: () => server.mutation,
 }));
 
 const signedIn = vi.hoisted(() => ({ value: true }));
-vi.mock("../../parts", async (actual) => ({
-  ...(await actual<typeof import("../../parts")>()),
-  useSignIn: () => ({ open: [], signedIn: signedIn.value, signedOut: !signedIn.value, signIn: async () => {}, signOut: async () => {} }),
-}));
+/** What each main action the page drew does when pressed, by its label. */
+const mainActions = vi.hoisted(() => new Map<unknown, () => void>());
+vi.mock("../../parts", async (actual) => {
+  const parts = await actual<typeof import("../../parts")>();
+  return {
+    ...parts,
+    useSignIn: () => ({ open: [], signedIn: signedIn.value, signedOut: !signedIn.value, signIn: async () => {}, signOut: async () => {} }),
+    MainAction: (props: Parameters<typeof parts.MainAction>[0]) => {
+      mainActions.set(props.children, props.onClick ?? noop);
+      return <parts.MainAction {...props} />;
+    },
+  };
+});
 
 beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
 afterAll(() => vi.unstubAllEnvs());
@@ -117,5 +128,45 @@ describe("the Leagues page on the server", () => {
     signedIn.value = true;
     expect(await htmlAt("/leagues/join/GANK-4TQ1")).toContain('value="GANK-4TQ1"');
     expect(storage.getItem(GUEST_LEAGUE_KEY)).toBeNull();
+  });
+});
+
+describe("a sheet's key while its call runs", () => {
+  const press = (label: string) => mainActions.get(label)?.();
+  /** Lets a call's answer land. */
+  const answered = () => new Promise((resolve) => setTimeout(resolve));
+
+  const createSheet = (onCreate: () => Promise<boolean>) =>
+    html(<CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={{ count: 1, cap: 25 }} initialName="Office Rift" onCreate={onCreate} onClose={noop} />);
+
+  test("a refused Create can be pressed again; a league made can't be made twice", async () => {
+    const onCreate = vi.fn(async () => true).mockResolvedValueOnce(false);
+    createSheet(onCreate);
+    press(WORDS.createKey);
+    press(WORDS.createKey);
+    expect(onCreate).toHaveBeenCalledTimes(1);
+    await answered();
+    press(WORDS.createKey);
+    expect(onCreate).toHaveBeenCalledTimes(2);
+    await answered();
+    press(WORDS.createKey);
+    expect(onCreate).toHaveBeenCalledTimes(2);
+  });
+
+  test.each([
+    ["a wrong code", async () => ({ wrong: { rule: "noCode", code: "NOPE-0000" } })],
+    ["a call that fails", () => Promise.reject(new Error("offline"))],
+  ])("spec/08: a double click on Join sends the code once, and %s can be tried again", async (_outcome, answer) => {
+    const logged = vi.spyOn(console, "error").mockImplementation(noop);
+    server.mutation.mockReset().mockImplementation(answer);
+    await htmlAt("/leagues/join/NOPE-0000");
+    press(WORDS.joinKey);
+    press(WORDS.joinKey);
+    expect(server.mutation).toHaveBeenCalledTimes(1);
+    await answered();
+    press(WORDS.joinKey);
+    expect(server.mutation).toHaveBeenCalledTimes(2);
+    await answered();
+    logged.mockRestore();
   });
 });

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { bestOf, count, money, mToWon, inOut, MINUS, NONE, oneDecimal, ordinal, outcome, pct, perGame, perGameValue, placeOf, result, score, signed } from "..";
+import { bestOf, count, money, mToWon, inOut, MINUS, NONE, oneDecimal, ordinal, outcome, pct, perGame, perGameValue, placeOf, pointsOf, pointsOrNone, result, score, signed } from "..";
 
 test("a count marks its thousands", () => {
   expect([0, 999, 1204, 48211].map(count)).toEqual(["0", "999", "1,204", "48,211"]);
@@ -41,4 +41,11 @@ test("a place alone or among so many", () => {
 test("a price held in m reads as money and as won", () => {
   expect(money(18.5)).toBe("₩18.5m");
   expect(mToWon(7.5)).toBe(7_500_000);
+});
+
+test("a figure below zero carries the minus sign, never a hyphen; points there are none of are a dash", () => {
+  expect([pointsOf(-2), pointsOf(5), pointsOf(0)]).toEqual([`${MINUS}2`, "5", "0"]);
+  expect(count(-1204)).toBe(`${MINUS}1,204`);
+  expect(oneDecimal(-0.5)).toBe(`${MINUS}0.5`);
+  expect([pointsOrNone(-2), pointsOrNone(0), pointsOrNone(undefined), pointsOrNone(null)]).toEqual([`${MINUS}2`, "0", NONE, NONE]);
 });

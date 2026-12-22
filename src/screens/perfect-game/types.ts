@@ -26,10 +26,12 @@ export interface PerfectPlayer extends PerfectPick {
 export interface PerfectGameData {
   /** `Split 1 Week 3`. */
   week: string;
+  /** The week by its number: Highest › opens its top manager's team for it (Craig, 8 Dec 2026). */
+  weekNumber: number;
   final: boolean;
   average: number;
   highest: number;
-  /** The id of the manager with the week's Highest: Highest › opens his profile (Craig, 30 Nov 2026). */
+  /** The id of the manager with the week's Highest: Highest › opens his team that week. */
   highestBy: string;
   /** Your own points this week. */
   yours: number;

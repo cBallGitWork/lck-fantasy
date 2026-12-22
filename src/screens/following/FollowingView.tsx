@@ -15,6 +15,7 @@ import {
   OutlinedKey,
   PageFrame,
   PageHead,
+  pointsOf,
   score,
   SideSection,
   signed,
@@ -146,7 +147,7 @@ function Week({ week, data, onCheer }: { week: FeedWeek; data: FollowingData; on
 function Series({ item, multiplier }: { item: SeriesItem; multiplier: number }) {
   return (
     <>
-      <span className="following__pts num">{item.points}</span>
+      <span className="following__pts num">{pointsOf(item.points)}</span>
       <TeamCode team={item.home} /> {score(item.score)} <TeamCode team={item.away} />
       {item.bigCaptain && (
         <>

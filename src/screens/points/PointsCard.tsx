@@ -1,4 +1,4 @@
-import { against, Crest, cx, DOT, gameNo, GoLink, LinkGo, NONE, outcome, seriesResult, signed } from "../../parts";
+import { against, Crest, cx, DOT, gameNo, GoLink, LinkGo, outcome, pointsOf, pointsOrNone, seriesResult, signed } from "../../parts";
 import { cardGo, seriesGo } from "../../paths";
 import { CardPoints, MARK_NAME, MarkBadge, ResultChip, RiftCard } from "../../rift";
 import type { PointsGame, PointsPlayer, PointsSeries, PointsStarter } from "./types";
@@ -26,7 +26,7 @@ function SeriesRow({ s, span }: { s: PointsSeries; span: number }) {
         </span>
       </td>
       <td className="points__fig num">
-        <b>{s.points}</b>
+        <b>{pointsOf(s.points)}</b>
       </td>
     </tr>
   );
@@ -54,7 +54,7 @@ function GameRow({ g, coach, counts }: { g: PointsGame; coach: boolean; counts: 
       )}
       <td className="points__card-lines quiet">{g.lines.join(DOT)}</td>
       <td className="points__fig num">
-        <CardPoints points={g.points} counted={counted} />
+        <CardPoints points={pointsOf(g.points)} counted={counted} />
       </td>
     </tr>
   );
@@ -92,7 +92,7 @@ export function PointsCard({ player }: { player: PointsPlayer & Partial<Pick<Poi
       hangul={player.hangul}
       marks={player.mark && <MarkBadge mark={player.mark} size="dock" />}
       note={note}
-      figure={<span className={cx(!player.counts && "points__off")}>{player.points ?? NONE}</span>}
+      figure={<span className={cx(!player.counts && "points__off")}>{pointsOrNone(player.points)}</span>}
     >
       {player.series.length > 0 && (
         <table className="points__card-table">

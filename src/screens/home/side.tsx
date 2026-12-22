@@ -1,4 +1,4 @@
-import { BuffIcon, count, FinalTag, GoLink, LinkGo, MainAction, NONE, OutlinedKey, Panel, pct, RankMove, Table, Tag, Time, weekLine, weekName } from "../../parts";
+import { BuffIcon, count, FinalTag, GoLink, LinkGo, MainAction, NONE, OutlinedKey, Panel, pct, pointsOf, RankMove, Table, Tag, Time, weekLine, weekName } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
 import { NewsFlag, ROLE_NAME } from "../../rift";
 import type { HomeDeadline, HomeLeague, HomeWeek } from "./types";
@@ -98,7 +98,7 @@ export function WeekPanel({ week }: { week: HomeWeek }) {
   return (
     <Panel title={weekName(week.week)} band go={<LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>} className="home__panel">
       <p className="home__total">
-        <b className="num">{week.points}</b>
+        <b className="num">{pointsOf(week.points)}</b>
         {week.buff && <Tag>{week.buff}</Tag>}
         <FinalTag final={week.final} />
       </p>
@@ -142,7 +142,7 @@ function StarFlop({ starFlop }: { starFlop: NonNullable<HomeWeek["starFlop"]> })
           ),
         },
         { key: "who", cell: (r) => <Who who={r.pick} /> },
-        { key: "points", head: WORDS.pts, headClass: "num", figure: true, cell: (r) => <b>{r.pick.points}</b> },
+        { key: "points", head: WORDS.pts, headClass: "num", figure: true, cell: (r) => <b>{pointsOf(r.pick.points)}</b> },
         { key: "owned", head: WORDS.owned, headClass: "num", figure: true, className: "home__owned quiet", cell: (r) => pct(r.pick.eoPct) },
       ]}
     />

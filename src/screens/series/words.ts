@@ -56,5 +56,5 @@ export const gameName = (n: number) => `Game ${n}`;
 /** `T1 won`: a game line's winner. */
 export const wonBy = (code: string) => `${code} won`;
 
-/** `Faker (2)`: a name on an event he earned in more than one game. */
+/** `Faker (2)`: a name on an event he earned more than once. */
 export const countOf = (count: number) => `(${count})`;

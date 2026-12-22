@@ -65,8 +65,8 @@ describe("a series live", () => {
     expect(page).toContain('href="/points"');
   });
 
-  test("links Highest › to the week's top manager's Points, his profile", () => {
-    expect(page).toMatch(new RegExp(`href="/manager/${LIVE_NOW.panel.week.highestBy}"[^>]*>Highest`));
+  test("links Highest › to the week's top manager's team that week, as FPL's (Craig, 8 Dec 2026)", () => {
+    expect(page).toMatch(new RegExp(`href="/manager/${LIVE_NOW.panel.week.highestBy}\\?week=3"[^>]*>Highest`));
   });
 });
 

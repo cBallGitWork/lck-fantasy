@@ -79,7 +79,7 @@ const bug = (s: Series) => {
 export const LIVE_NOW: Omit<LiveNowProps, "picker"> = {
   bug: { ...bug(LIVE_SERIES), game: LIVE_SERIES.liveGame ?? 1, format: FORMAT, stage: STAGE },
   panel: {
-    week: { total: MY_WEEK3.liveTotal, average: POINTS_WEEK.average, highest: POINTS_WEEK.highest, highestBy: TOP_MANAGER, notFinal: true },
+    week: { week: POINTS_WEEK.week, total: MY_WEEK3.liveTotal, average: POINTS_WEEK.average, highest: POINTS_WEEK.highest, highestBy: TOP_MANAGER, notFinal: true },
     series: { home: LIVE_SERIES.home, away: LIVE_SERIES.away },
     players: livePlayers,
     rest: rest("live"),
@@ -103,7 +103,7 @@ export const LIVE_IDLE: Omit<LiveIdleProps, "picker"> = {
   },
   last: { ...bug(LAST_SERIES), day: "Saturday", format: FORMAT, stage: STAGE },
   panel: {
-    week: { total: MY_WEEK3.finalTotal, ...WEEK3_FINAL, highestBy: TOP_MANAGER, notFinal: false },
+    week: { week: POINTS_WEEK.week, total: MY_WEEK3.finalTotal, ...WEEK3_FINAL, highestBy: TOP_MANAGER, notFinal: false },
     series: { home: LAST_SERIES.home, away: LAST_SERIES.away },
     players: finalPlayers,
     rest: rest("idle"),

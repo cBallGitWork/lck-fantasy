@@ -1,5 +1,5 @@
 import { photoOf } from "../../fixtures/photos";
-import { against, DOT, NONE } from "../../parts";
+import { against, DOT, pointsOf, pointsOrNone } from "../../parts";
 import { Lineup, Rift, RIFT_SLOTS, Tile } from "../../rift";
 import type { PointsPlayer, PointsSeries, PointsStarter } from "./types";
 import { stillToPlay, WORDS } from "./words";
@@ -12,7 +12,7 @@ export function TileTotal({ player }: { player: PointsPlayer }) {
   const next = player.series.find((s) => s.state === "next");
   return (
     <>
-      {player.points ?? NONE}
+      {pointsOrNone(player.points)}
       {next && <span className="points__next">{stillToPlay(next.opponent)}</span>}
     </>
   );
@@ -26,7 +26,7 @@ export function SeriesLine({ series }: { series: PointsSeries[] }) {
       {series.map((s, i) => (
         <span key={s.id}>
           {i > 0 && DOT}
-          {against([s.opponent])} {s.points}
+          {against([s.opponent])} {pointsOf(s.points)}
         </span>
       ))}
     </>
@@ -74,7 +74,7 @@ export function PointsCards({ starters, open, onOpen }: TeamProps) {
         photo: photoOf(p.name),
         mark: p.mark,
         next: <SeriesLine series={p.series} />,
-        footer: <span className="points__card-points num">{p.points ?? NONE}</span>,
+        footer: <span className="points__card-points num">{pointsOrNone(p.points)}</span>,
         selected: p.name === open,
         onSelect: () => onOpen(p.name),
       }))}

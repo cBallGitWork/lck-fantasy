@@ -6,13 +6,19 @@ import { makeRouter } from "../app/router";
 import { TRUCK_HIRE } from "../parts";
 
 // Renders a part or a screen to HTML for a test, inside the app's router so its links resolve.
-const router = makeRouter(createMemoryHistory({ initialEntries: ["/"] }));
+/** The app's router on the last of these addresses, the ones before it behind it in the history. */
+export const routerAt = (...entries: string[]) => makeRouter(createMemoryHistory({ initialEntries: entries, initialIndex: entries.length - 1 }));
 
-export const html = (node: ReactNode) => renderToStaticMarkup(<RouterContextProvider router={router}>{node}</RouterContextProvider>);
+/** A part or a screen's HTML inside a router the test keeps, to watch where it goes. */
+export const htmlOn = (router: ReturnType<typeof routerAt>, node: ReactNode) => renderToStaticMarkup(<RouterContextProvider router={router}>{node}</RouterContextProvider>);
+
+const home = routerAt("/");
+
+export const html = (node: ReactNode) => htmlOn(home, node);
 
 /** The app's HTML at a path, through the router as the browser opens it. */
 export async function htmlAt(path: string): Promise<string> {
-  const atPath = makeRouter(createMemoryHistory({ initialEntries: [path] }));
+  const atPath = routerAt(path);
   await atPath.load();
   return renderToStaticMarkup(<RouterProvider router={atPath} />);
 }

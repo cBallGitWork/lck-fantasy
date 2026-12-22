@@ -1,9 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { createMemoryHistory, isRedirect, RouterContextProvider } from "@tanstack/react-router";
-import { renderToStaticMarkup } from "react-dom/server";
-import { makeRouter } from "../../app/router";
-import { expectInOrder, html, htmlAt, noop, plain, text } from "../../testing/render";
+import { isRedirect } from "@tanstack/react-router";
+import { expectInOrder, html, htmlAt, htmlOn, noop, plain, routerAt, text } from "../../testing/render";
 import { given } from "../../testing/steps";
 import { BARE_COMPARE, COMPARE_WITH_SEARCH, compareGo, PATHS, pathTo } from "../../paths";
 import { sum } from "../../parts";
@@ -167,18 +165,14 @@ describe("the route", () => {
 
 /** Compare's ✕ and Esc, on a router whose history is `entries`, Compare the last. */
 function closeCompare(entries: string[]) {
-  const router = makeRouter(createMemoryHistory({ initialEntries: entries, initialIndex: entries.length - 1 }));
+  const router = routerAt(...entries);
   let close = () => {};
   const Compare = () => {
     const page = ComparePage({});
     close = given(page, CompareSheet).onClose;
     return page;
   };
-  renderToStaticMarkup(
-    <RouterContextProvider router={router}>
-      <Compare />
-    </RouterContextProvider>,
-  );
+  htmlOn(router, <Compare />);
   close();
   return router;
 }

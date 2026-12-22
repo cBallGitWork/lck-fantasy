@@ -108,6 +108,7 @@ export {
   HEADS,
   HINTS,
   LOG_IN,
+  PAGE_FAILED,
   PHOTO_CREDIT,
   playBuff,
   RIOT_NOTICE,

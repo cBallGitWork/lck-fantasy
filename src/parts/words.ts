@@ -84,6 +84,9 @@ export const HEADS = {
 /** Riot's Legal Jibber Jabber notice, word for word as its policy requires (spec/13, Shirts and crests). */
 export const RIOT_NOTICE = `${PRODUCT} was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.`;
 
+/** In place of a page that broke or whose script didn't load. */
+export const PAGE_FAILED = { title: "Page didn't load", line: "Try again, or pick another page." } as const;
+
 /** The link a visitor with an account takes (spec/09, Signing in again). */
 export const LOG_IN = "Log in ›";
 

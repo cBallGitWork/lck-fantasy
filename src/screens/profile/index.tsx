@@ -121,7 +121,7 @@ export function ProfileScreen() {
   if (!MADE_UP_MANAGER_IDS.has(managerId))
     return (
       <PageFrame screen="profile" account={SIGNED_IN}>
-        <Empty title={WORDS.noSuchManager}>
+        <Empty wholePage title={WORDS.noSuchManager}>
           <LinkGo go={{ to: PATHS.leagues }}>{WORDS.leagues}</LinkGo>
         </Empty>
       </PageFrame>

@@ -2,7 +2,7 @@
 // Multi-dotted, as test.setup.ts, so Convex never deploys it.
 import { convexTest } from "convex-test";
 import { internal } from "../_generated/api";
-import type { Id } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
 import { patchGameweek } from "../gameweeks/gameweek.setup";
 import schema from "../schema";
 import { modules, signedInAs } from "../test.setup";
@@ -100,9 +100,14 @@ export const kinds = async (t: T, entry: Id<"entries">) =>
 export const make = async (t: T, entry: Id<"entries">, name = "Pub League", startGameweek = 1) =>
   (await as(t, entry)).mutation(store.createPrivateLeague, { entry, name, startGameweek });
 
-/** The season's private league cap and size, as Craig would tune them in its data. */
-export const setLeagueCaps = (t: T, season: Id<"seasons">, privateLeagueCap: number, privateLeagueSize: number | null) =>
+/** A season's settings with `changes` over them, as Craig would tune them in its data; one changed to
+ *  undefined is taken out. */
+export const patchSettings = (t: T, season: Id<"seasons">, changes: Partial<Doc<"seasons">["settings"]>) =>
   t.run(async (ctx) => {
     const { settings } = (await ctx.db.get(season))!;
-    await ctx.db.patch(season, { settings: { ...settings, privateLeagueCap, privateLeagueSize } });
+    await ctx.db.patch(season, { settings: { ...settings, ...changes } });
   });
+
+/** The season's private league cap and size. */
+export const setLeagueCaps = (t: T, season: Id<"seasons">, privateLeagueCap: number, privateLeagueSize: number | null) =>
+  patchSettings(t, season, { privateLeagueCap, privateLeagueSize });

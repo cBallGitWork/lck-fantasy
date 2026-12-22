@@ -3,7 +3,7 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { patchGameweek } from "../gameweeks/gameweek.setup";
 import { SPEC_TIER_CUTOFFS } from "./leagues.fixture";
-import { newEntry, world, type T } from "./store.setup";
+import { newEntry, patchSettings, world, type T } from "./store.setup";
 import { MS_PER_HOUR } from "../../shared/time";
 
 const store = internal.leagues.tierPicksStore;
@@ -125,10 +125,7 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     await pick(t, bea, 2, "Faker");
     // Both in one tier: Faker is on both teams in week 2, and only on Bea's once Ace's second C is off.
     const oneTier = [{ tier: "gold", division: 1, topPercent: 100 }] as const;
-    await t.run(async (ctx) => {
-      const { settings } = (await ctx.db.get(lck))!;
-      await ctx.db.patch(lck, { settings: { ...settings, tierCutoffs: [...oneTier] } });
-    });
+    await patchSettings(t, lck, { tierCutoffs: [...oneTier] });
     await count(2, ace, bea);
     await count(3, ace, bea);
     const captainIn = async (gameweek: number) =>
@@ -163,10 +160,7 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
       { tier: "challenger", division: null, topPercent: 50 },
       { tier: "bronze", division: 1, topPercent: 100 },
     ] as const;
-    await t.run(async (ctx) => {
-      const { settings } = (await ctx.db.get(lck))!;
-      await ctx.db.patch(lck, { settings: { ...settings, tierCutoffs: [...halves] } });
-    });
+    await patchSettings(t, lck, { tierCutoffs: [...halves] });
     await pick(t, ace, 2, "Chovy");
     await pick(t, bea, 2, "Faker");
     await count(2, ace, bea);

@@ -2,7 +2,7 @@ import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { internal } from "../_generated/api";
 import schema from "../schema";
-import { modules } from "../test.setup";
+import { modules, noNetwork, pendingJobs } from "../test.setup";
 import { LCK_2027 } from "../world/season";
 import { LCK } from "../world/season.fixture";
 import { SIM_SETTING } from "../admin/clock";
@@ -28,7 +28,7 @@ const series = (over = false, startsAt = START): ScheduledSeries => ({
 beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(START - 2 * MS_PER_HOUR);
-  vi.stubGlobal("fetch", () => Promise.reject(new Error("No network in tests.")));
+  vi.stubGlobal("fetch", noNetwork);
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -52,10 +52,8 @@ async function runAt(t: Test, at: number, name: "startSeries" | "stopSeries") {
 const stored = (t: Test) => t.run((ctx) => ctx.db.query("scheduledSeries").collect());
 const frames = (t: Test) => t.run((ctx) => ctx.db.query("liveFrames").collect());
 const alerts = (t: Test) => t.run((ctx) => ctx.db.query("alerts").collect());
-async function booked(t: Test, name: string) {
-  const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
-  return jobs.filter((job) => job.name.includes(name) && job.state.kind === "pending").map((job) => job.scheduledTime);
-}
+/** When each run of `name` still booked is due. */
+const booked = async (t: Test, name: string) => (await pendingJobs(t, name)).map((job) => job.scheduledTime);
 
 describe("reading starts on its own", () => {
   // spec/11-live-points.md:16-19 and 33-36: ids from the schedule; each game read from the series' scheduled start.

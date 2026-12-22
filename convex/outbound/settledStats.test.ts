@@ -6,7 +6,7 @@ import { LEAGUEPEDIA_PAGES } from "../feeds/fixtures/leaguepedia.fixture";
 import { OE_FIXTURE_GAMES, OE_FIXTURE_ROWS, OE_FIXTURE_TEXT } from "../feeds/fixtures/oe.fixture";
 import type { OeRow } from "../feeds/oraclesElixir";
 import schema from "../schema";
-import { modules } from "../test.setup";
+import { modules, noNetwork } from "../test.setup";
 import { LCK_2027 } from "../world/season";
 import { LCK } from "../world/season.fixture";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
@@ -55,7 +55,7 @@ function serve({ drive = { text: OE_FIXTURE_TEXT }, pages = GAME_IDS, unreadable
       });
       return Promise.resolve(Response.json({ query: { pages: answer } }));
     }
-    return Promise.reject(new Error("No network in tests."));
+    return noNetwork();
   });
 }
 

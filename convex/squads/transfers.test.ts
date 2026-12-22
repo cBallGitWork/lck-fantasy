@@ -3,7 +3,7 @@ import {
   chovy, coach, confirmed, confirmedTransfers as transfers, doran, faker, ktCoach, player, showmaker, TRANSFER_SETTINGS as SETTINGS, zeus,
 } from "./squads.fixture";
 import {
-  freeTransfersFor, settleTransfers, transfersOf, transfersOpen, undoConfirm, type Confirm, type TransferGameweek,
+  freeTransfersFor, settleTransfers, transfersOpen, type TransferGameweek,
 } from "./transfers";
 import { MS_PER_DAY } from "../../shared/time";
 
@@ -59,45 +59,21 @@ describe("settleTransfers", () => {
   });
 });
 
-describe("undoing a transfer", () => {
-  const kingen = player("kingen", "kt", "top");
-  const siwoo = player("siwoo", "dk", "top");
-
+describe("a later confirm in the same week", () => {
   // TR-083: with 1 free, Zeus → Kiin then Kiin → Doran in a later confirm is 2 transfers, the second −6.
   test("selling in a later confirm a player bought earlier the same week is a new transfer", () => {
     const kiin = player("kiin", "kt", "top");
-    expect(settleTransfers(1, transfersOf([{ transfers: [confirmed(zeus, kiin)] }, { transfers: [confirmed(kiin, doran)] }]), counted, SETTINGS))
+    expect(settleTransfers(1, [confirmed(zeus, kiin), confirmed(kiin, doran)], counted, SETTINGS))
       .toEqual({ hit: 6, nextFree: 1 });
   });
 
   // TR-080: buying back in a later confirm a player sold earlier is a new transfer too.
   test("buying back in a later confirm a player sold earlier the same week is a new transfer", () => {
-    const sold: Confirm = { transfers: [confirmed(chovy, faker)] };
-    const boughtBack: Confirm = { transfers: [confirmed(faker, chovy)] };
-    expect(settleTransfers(1, transfersOf([sold, boughtBack]), counted, SETTINGS)).toEqual({ hit: 6, nextFree: 1 });
+    const sold = confirmed(chovy, faker);
+    const boughtBack = confirmed(faker, chovy);
+    expect(settleTransfers(1, [sold, boughtBack], counted, SETTINGS)).toEqual({ hit: 6, nextFree: 1 });
     // Bought back for another pick than the one he went for: two transfers still, both free with 2.
-    expect(settleTransfers(2, transfersOf([sold, { transfers: [confirmed(showmaker, chovy)] }]), counted, SETTINGS)).toEqual({ hit: 0, nextFree: 1 });
-  });
-
-  // Two confirms: Chovy → Faker, then Siwoo → Kingen and Doran → Zeus, one free transfer: −12.
-  const first: Confirm = { transfers: [confirmed(chovy, faker, { outPrice: 20, inPrice: 19 })] };
-  const latest: Confirm = { transfers: [confirmed(siwoo, kingen), confirmed(doran, zeus)] };
-
-  test("undoing the latest confirm undoes all of it and gives back exactly its hits", () => {
-    expect(settleTransfers(1, transfersOf([first, latest]), counted, SETTINGS).hit).toBe(12);
-    const left = undoConfirm([first, latest], 1);
-    expect(left).toEqual([first]);
-    expect(settleTransfers(1, transfersOf(left), counted, SETTINGS)).toEqual({ hit: 0, nextFree: 1 });
-  });
-
-  test("an undo gives back the free transfer, never above the bank cap of 3", () => {
-    expect(settleTransfers(1, transfersOf(undoConfirm([first], 0)), counted, SETTINGS).nextFree).toBe(2);
-    expect(settleTransfers(3, transfersOf(undoConfirm([first], 0)), counted, SETTINGS).nextFree).toBe(3);
-  });
-
-  test("the earlier confirm can't be undone while the later one stands; after it, it can", () => {
-    expect(() => undoConfirm([first, latest], 0)).toThrow("Only the latest confirm can be undone, not confirm 0.");
-    expect(undoConfirm(undoConfirm([first, latest], 1), 0)).toEqual([]);
+    expect(settleTransfers(2, [sold, confirmed(showmaker, chovy)], counted, SETTINGS)).toEqual({ hit: 0, nextFree: 1 });
   });
 });
 

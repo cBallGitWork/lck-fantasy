@@ -1,10 +1,10 @@
-// Leaguepedia's Cargo tables (https://lol.fandom.com, CC BY-SA 3.0), for the fetch scripts. Politely:
-// a generic User-Agent; a refusal (rate limit) is waited out a minute at a time, and any other error
-// stops it.
-const API = "https://lol.fandom.com/api.php";
+// Leaguepedia (https://lol.fandom.com, CC BY-SA 3.0) for the fetch scripts: its address, the headers
+// every request sends, and its Cargo tables. Politely: a generic User-Agent; a Cargo refusal (rate
+// limit) is waited out a minute at a time, and any other error stops it.
+export const API = "https://lol.fandom.com/api.php";
 const RETRY_MS = 60_000;
 const TRIES = 5;
-const HEADERS = { "User-Agent": "flol-data-snapshot/1.0 (one-off snapshot)" };
+export const HEADERS = { "User-Agent": "flol-data-snapshot/1.0 (one-off snapshot)" };
 
 /** A Cargo query's rows; `params` are the query's own (tables, fields, where, limit). */
 export async function cargoQuery(params) {

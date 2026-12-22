@@ -1,8 +1,9 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { SIM_SETTING } from "../admin/clock";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
-import { OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
+import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { ENTRIES_PER_PAGE, storedGameweek } from "./pointsStore";
 import { BRO_SQUAD, KRX_OE_ID, T1_SQUAD, world, type Row } from "./pointsStore.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
@@ -192,10 +193,51 @@ describe("Points' week Average and average Captain (spec/12, Points; Craig, 30 N
   });
 });
 
+describe("the sim scores only what its clock has played (spec/15, The clock)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  /** `world` on the sim, every game loaded up front: BRION v DRX, and the two again 12 hours later, both in gameweek 1. */
+  async function simWorld() {
+    const stored = await world();
+    const { t } = stored;
+    const later = OE_FIXTURE_ROWS.map((row) => ({
+      ...row,
+      gameid: `${row.gameid}-later`,
+      teamid: row.teamid === DRX ? KRX_OE_ID : row.teamid!,
+      date: new Date(Date.parse(`${row.date}Z`) + 12 * MS_PER_HOUR).toISOString().slice(0, 19).replace("T", " "),
+    }));
+    await t.mutation(internal.feeds.load.loadOracleElixir, { rows: later, league: OE_FIXTURE_LEAGUE });
+    vi.stubEnv(SIM_SETTING, "true");
+    return { ...stored, clockAt: (at: number) => t.mutation(internal.admin.clock.startSimClock, { at }) };
+  }
+
+  test("a week's games still to come score nothing; each series counts once the clock has reached it", async () => {
+    const { t, season, entry, clockAt } = await simWorld();
+    const ace = await entry("Ace", BRO_SQUAD);
+    const week = () => t.action(store.weekPointsOf, { season, gameweek: 1, entry: ace });
+    const morgans = async () => (await week()).mine!.picks.find((one) => one.pick.handle === "Morgan")!.series.length;
+    await clockAt(OE_GAME_1.startedAt - 1);
+    expect(await week()).toMatchObject({ average: null, captain: null, mine: { total: 0 } });
+    await clockAt(OE_GAME_1.startedAt);
+    expect(await morgans()).toBe(1);
+    expect(await week()).toMatchObject({ average: 48, mine: { total: 48 } });
+    // The week over, both series count: a finished week scores every game in it.
+    await clockAt(OE_GAME_1.startedAt + 2 * MS_PER_DAY);
+    expect(await morgans()).toBe(2);
+    expect(await week()).toMatchObject({ average: 96, mine: { total: 96 } });
+  });
+
+  test("a week whose deadline is still to come has no games", async () => {
+    const { t, season, clockAt } = await simWorld();
+    await clockAt(OE_GAME_1.startedAt - 2 * MS_PER_HOUR);
+    expect(await t.query(store.weekPointsPage, { season, gameweek: 1, paginationOpts: { cursor: null, numItems: 1 } })).toMatchObject({ played: false });
+  });
+});
+
 describe("one read for every manager (Convex's per-function read limit)", () => {
-  /** `ctx` with its reads of the season row and of its gameweeks counted. */
+  /** `ctx` with its reads of the season row, of its gameweeks and of games counted. */
   function counted(ctx: QueryCtx, season: Id<"seasons">) {
-    const reads = { season: 0, gameweeks: 0 };
+    const reads = { season: 0, gameweeks: 0, games: 0 };
     const db = new Proxy(ctx.db, {
       get(target, prop) {
         if (prop === "get") {
@@ -205,8 +247,8 @@ describe("one read for every manager (Convex's per-function read limit)", () => 
           };
         }
         if (prop === "query") {
-          return (table: "gameweeks") => {
-            if (table === "gameweeks") reads.gameweeks++;
+          return (table: "gameweeks" | "games") => {
+            if (table === "gameweeks" || table === "games") reads[table]++;
             return target.query(table);
           };
         }
@@ -229,6 +271,26 @@ describe("one read for every manager (Convex's per-function read limit)", () => 
     const one = await reads();
     for (let i = 0; i < 9; i++) await entry(`Manager ${i}`, T1_SQUAD);
     expect(await reads()).toEqual(one);
+  });
+
+  test("a week's games are read once; a series run past the next deadline is read again, whole", async () => {
+    const { t, season } = await world();
+    const read = () =>
+      t.run(async (ctx) => {
+        const watched = counted(ctx, season);
+        const { series } = await storedGameweek(watched.ctx, season, 1, { cursor: null, numItems: ENTRIES_PER_PAGE });
+        return { reads: watched.reads, series: series.map(({ id, picks }) => ({ id, picks: [...picks] })) };
+      });
+    const inWeek = await read();
+    expect(inWeek.reads).toEqual({ season: 1, gameweeks: 1, games: 1 });
+    // Gameweek 2's deadline moved to between game 1 and game 2.
+    await t.run(async (ctx) => {
+      const row = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", 2)).unique())!;
+      await ctx.db.patch(row._id, { deadline: OE_GAME_1.startedAt + 1 });
+    });
+    const past = await read();
+    expect(past.reads.games).toBe(2);
+    expect(past.series).toEqual(inWeek.series);
   });
 
   test("past one page of managers, the averages count every page and yours is found on the last", async () => {

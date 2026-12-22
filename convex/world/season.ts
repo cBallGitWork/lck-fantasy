@@ -153,7 +153,7 @@ async function upsertGameweeks(ctx: MutationCtx, season: Id<"seasons">, data: Se
     }
     // Read only on a reload: a sim's season is first loaded before its clock starts.
     at ??= await now(ctx);
-    const closed = existing.deadline <= at;
+    const closed = deadlinePassed(existing.deadline, at);
     await ctx.db.patch(existing._id, {
       ...fields,
       state: laterState(existing.state, state),
@@ -259,7 +259,7 @@ export const pricedPickOf = (pick: Pick): PricedPick =>
 type PriceRow = PricedPick & { fromGameweek: number; won: number };
 
 /** Each pick's row for `gameweek`, keyed by `pickKey`: its row from the latest gameweek up to it. */
-function latestRows<Row extends PriceRow>(rows: readonly Row[], gameweek: number): Map<string, Row> {
+export function latestRows<Row extends PriceRow>(rows: readonly Row[], gameweek: number): Map<string, Row> {
   const latest = new Map<string, Row>();
   for (const row of rows) {
     if (row.fromGameweek > gameweek) continue;

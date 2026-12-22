@@ -2,6 +2,8 @@
 // before it starts, and every game of it is read from the series' scheduled start. A game that never
 // starts is read until its series is over on the page, or its season's `stopAfterHours` pass, then no
 // more, with no alert (Craig, 2 Dec 2026). A game already being read, or pasted in, is left as it is.
+// A series postponed after its start waits again, and is read on its new date, but for a game that had
+// already sent a reading: an admin pastes that one in again.
 import { v } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
@@ -11,7 +13,12 @@ import { now } from "../admin/clock";
 import { requireSeason, seasonArgs } from "../world/season";
 import { liveRow, startWatching } from "./live";
 import { scheduledGame } from "./liveTables";
-import { MS_PER_HOUR } from "../../shared/time";
+import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
+
+/** How many polls ahead a new start must be before a series already started waits for it. A dropped
+ *  game's last read is booked up to one poll on; by two it has found no game and ended, so the new
+ *  start never leaves a game read twice over. */
+const LAST_READ_POLLS = 2;
 
 /** A league page to read: the competition's latest season and its page's slug. */
 export interface ScheduleToRead {
@@ -39,7 +46,7 @@ export const schedulesToRead = internalQuery({
 
 /** The league page's series, as schedulePage.ts reads them, stored for the season. A series new to it
  *  is stored only while it is still to be read, and booked to start and to stop; one the page now says
- *  is over stops. */
+ *  is over stops; one moved is booked again. */
 export const storeSchedule = internalMutation({
   args: {
     ...seasonArgs,
@@ -48,7 +55,9 @@ export const storeSchedule = internalMutation({
   handler: async (ctx, args) => {
     const { season } = await requireSeason(ctx, args.competition, args.year);
     const at = await now(ctx);
-    const stopAfterMs = season.settings.live.stopAfterHours * MS_PER_HOUR;
+    const { stopAfterHours, pollSeconds } = season.settings.live;
+    const stopAfterMs = stopAfterHours * MS_PER_HOUR;
+    const lastReadsEndedAt = at + LAST_READ_POLLS * pollSeconds * MS_PER_SECOND;
     for (const { matchId, startsAt, over, games } of args.series) {
       const row = await seriesRow(ctx, matchId);
       if (row === null) {
@@ -57,15 +66,20 @@ export const storeSchedule = internalMutation({
         await book(ctx, matchId, startsAt, stopAfterMs);
         continue;
       }
-      if (row.state === "stopped") continue;
+      // A booking left at the old time does nothing.
+      const bookAgain = !over && startsAt !== row.startsAt && (row.state === "toCome" || startsAt > lastReadsEndedAt);
+      if (row.state === "stopped" && !bookAgain) continue;
       if (over) {
         await stop(ctx, row);
         continue;
       }
-      // A series moved before it starts is booked again; a booking left at the old time does nothing.
-      const moved = row.state === "toCome" && startsAt !== row.startsAt;
-      await ctx.db.patch(row._id, { games, ...(moved ? { startsAt } : {}) });
-      if (moved) await book(ctx, matchId, startsAt, stopAfterMs);
+      if (bookAgain) {
+        if (row.state === "reading") await stop(ctx, row);
+        await ctx.db.patch(row._id, { games, startsAt, state: "toCome", started: [] });
+        await book(ctx, matchId, startsAt, stopAfterMs);
+        continue;
+      }
+      await ctx.db.patch(row._id, { games });
       if (row.state === "reading") await watchGames(ctx, { ...row, games });
     }
   },
@@ -127,7 +141,7 @@ async function watchGames(ctx: MutationCtx, row: Doc<"scheduledSeries">) {
   if (started.length > row.started.length) await ctx.db.patch(row._id, { started });
 }
 
-/** The series is done with: a game it started that still waits for its first reading is read no more.
+/** The series is done with, or postponed: a game it started that still waits for its first reading is read no more.
  *  A game with a reading ends as any does, on its last frame or once its feed is down past its window; one an admin
  *  pasted in is left to the admin. */
 async function stop(ctx: MutationCtx, row: Doc<"scheduledSeries">) {

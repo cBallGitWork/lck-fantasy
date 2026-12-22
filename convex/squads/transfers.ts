@@ -1,4 +1,4 @@
-// Free transfers, the bank of them, hits, and undoing a transfer (spec/03-transfers.md). Every
+// Free transfers, the bank of them and hits (spec/03-transfers.md). Every
 // number is the competition's data; whether a gameweek is unlimited or topped up is the gameweek's.
 import type { Transfer } from "./budget";
 
@@ -49,26 +49,6 @@ export interface ConfirmedTransfer extends Transfer {
   outPrice: number;
   /** What the pick in cost, in won. */
   inPrice: number;
-}
-
-/** Transfers a manager confirmed together (spec/03). */
-export interface Confirm {
-  transfers: readonly ConfirmedTransfer[];
-}
-
-/** Every transfer of the gameweek's confirms, oldest first, for `settleTransfers`. */
-export const transfersOf = (confirms: readonly Confirm[]): ConfirmedTransfer[] =>
-  confirms.flatMap((confirm) => confirm.transfers);
-
-/** Undo a whole confirm, never one transfer of it: only the latest, then the one before
- *  (spec/03). Returns the confirms left: its old players come
- *  back at the prices it sold them for, and settling the rest gives back exactly the free transfers
- *  and hits it used. */
-export function undoConfirm(confirms: readonly Confirm[], index: number): Confirm[] {
-  const confirm = confirms[index];
-  if (!confirm) throw new Error(`No confirm ${index} this gameweek.`);
-  if (index !== confirms.length - 1) throw new Error(`Only the latest confirm can be undone, not confirm ${index}.`);
-  return confirms.slice(0, index);
 }
 
 interface GameweekTransferResult {

@@ -105,6 +105,13 @@
   border: 0;
   cursor: pointer;
 }
+/* On a window narrower than the top bar, a table inside a `table__words-narrow` box has columns as wide
+   as their words, so they never print over each other (the player and coach cards). */
+@media (max-width: 1000px) {
+  .table__words-narrow .table:not(.table--own) {
+    table-layout: auto;
+  }
+}
 /* A table wider than its column scrolls sideways in here, not the page (#592). */
 .table__fit {
   overflow-x: auto;

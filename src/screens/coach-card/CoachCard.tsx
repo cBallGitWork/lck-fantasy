@@ -62,10 +62,10 @@ export function CoachCard({
         <Figure figure={pct(meta.ownedPct)}>{ownedPlace(ordinal(meta.ownedRank))}</Figure>
         {meta.transfers && <span className="quiet">{transfersThisWeek(inOut(meta.transfers.in, meta.transfers.out))}</span>}
       </div>
-      <div className="coach-card__body">
+      <div className="coach-card__body table__words-narrow">
         <div className="coach-card__left">
           <SeriesStrip past={data.past} next={data.next} />
-          <Tabs id={tabsId} tabs={COACH_TABS} chosen={tab} onChoose={onTab} label={WORDS.card} />
+          <Tabs closePhone id={tabsId} tabs={COACH_TABS} chosen={tab} onChoose={onTab} label={WORDS.card} />
           <TabPanel id={tabsId} className="coach-card__main">
             <TabBody data={data} tab={tab} />
           </TabPanel>

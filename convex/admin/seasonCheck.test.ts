@@ -1,7 +1,9 @@
 // The sim's check on made-up managers and games (Craig, 19 Nov 2026, #401: build it now, run it on
 // the sim's season once #399 and #400 land), and on a stored gameweek.
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { convexTest } from "convex-test";
 import { internal } from "../_generated/api";
+import type { MutationCtx } from "../_generated/server";
 import { BRO_SQUAD, world } from "../gameweeks/pointsStore.fixture";
 import { scoreWeek, type ManagerWeek, type PickSeries, type ScoringRules, type WeekGames } from "../gameweeks/weekPoints";
 import { playerGame, SPEC_COACH_TABLE, SPEC_PLAYER_TABLE, SPEC_SERIES_RULES } from "../scoring/scoring.fixture";
@@ -9,9 +11,11 @@ import type { TeamGameStats } from "../scoring/game";
 import type { PlayedBuff } from "../squads/buffs";
 import { bdd, chovy, keria, lucid, ruler, seeded, validSquad, zeus } from "../squads/squads.fixture";
 import { allPicks, pickKey, type Pick, type PlayerRole } from "../squads/squad";
+import schema from "../schema";
+import { modules } from "../test.setup";
 import { LCK_2027 } from "../world/season";
 import { rederiveWeek } from "./backtestScorer";
-import { mismatchAlert, weekMismatches } from "./seasonCheck";
+import { mismatchAlert, raiseMismatches, weekMismatches, type Mismatch } from "./seasonCheck";
 import { TEST_MANAGER_STYLES } from "./testManagers";
 
 const SETTINGS = LCK_2027.settings;
@@ -200,5 +204,49 @@ describe("the check on a stored gameweek, after each sim press", () => {
     const { t, season } = await stored();
     expect(await t.mutation(check, { season, gameweek: 1, cursor: null })).toEqual({ checked: 1, mismatches: 1, isDone: true });
     expect((await alerts(t))[0]!.message).toBe("Ace, Week 1: week total missing in the game, 48 in the backtest.");
+  });
+});
+
+describe("many mismatches at once (Convex's per-function read limit)", () => {
+  afterEach(() => vi.useRealTimers());
+
+  /** `ctx` with the alert rows its indexed reads return counted. */
+  function counted(ctx: MutationCtx) {
+    const read = { rows: 0 };
+    const query = (table: "alerts") => ({
+      withIndex: (...range: Parameters<ReturnType<typeof ctx.db.query<"alerts">>["withIndex"]>) => ({
+        collect: async () => {
+          const rows = await ctx.db.query(table).withIndex(...range).collect();
+          read.rows += rows.length;
+          return rows;
+        },
+      }),
+    });
+    const db = new Proxy(ctx.db, {
+      get(target, prop) {
+        if (prop === "query") return query;
+        const value = Reflect.get(target, prop) as unknown;
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
+    return { ctx: { ...ctx, db } as MutationCtx, read };
+  }
+
+  test("300 mismatches read the day's alerts once: 300 rows, the first alone emails, and none again on the next check", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    const t = convexTest(schema, modules);
+    const mismatches = Array.from({ length: 300 }, (_, i): Mismatch => ({ manager: `Manager ${i}`, gameweek: 1, part: "total", app: 47, backtest: 46 }));
+    const check = () =>
+      t.run(async (ctx) => {
+        const watched = counted(ctx);
+        await raiseMismatches(watched.ctx, mismatches, { region: "Korea", timeZone: "Asia/Seoul" });
+        return watched.read.rows;
+      });
+    // No alert is stored yet, so there is none to read.
+    expect(await check()).toBe(0);
+    const stored = () => t.run((ctx) => ctx.db.query("alerts").collect());
+    expect((await stored()).map((row) => row.email)).toEqual(["pending", ...Array<undefined>(299).fill(undefined)]);
+    await check();
+    expect(await stored()).toHaveLength(300);
   });
 });

@@ -32,6 +32,8 @@ import { formatWon, WON_PER_M } from "../../parts";
 import type { SquadSlot } from "../../rift";
 
 const named = (name: string) => PLAYERS.find((p) => p.name === name)!;
+/** One of the nine. */
+const mine = (name: string) => SQUAD.find((p) => p.name === name)!;
 const names = (plan: Plan, filters: Partial<ListFilters> = {}) => listRows(SQUAD, plan, PLAYERS, { ...NO_FILTERS, ...filters }).map((p) => p.name);
 /** Removes each slot in turn, from no changes. */
 const removed = (...slots: SquadSlot[]) => slots.reduce((plan, slot) => remove(SQUAD, plan, slot).plan, EMPTY_PLAN);
@@ -65,6 +67,45 @@ describe("removing and restoring", () => {
   test("buying back the player just sold says he is restored, never added, since no transfer is made", () => {
     const flex = SQUAD.find((p) => p.slot === "flex")!;
     expect(add(SQUAD, removed("flex"), flex, RULES).toast).toBe("Siwoo restored");
+  });
+});
+
+describe("buying a sold player back with more than one slot sold: he returns to his own (spec/03, Undoing a transfer)", () => {
+  const buyBack = (plan: Plan, name: string) => add(SQUAD, plan, mine(name), RULES);
+  /** Siwoo and Zeus sold, Kingen bought into Zeus's slot, Siwoo's still open. */
+  const kingenAtTop = bought(removed("flex", "top"), "Kingen");
+
+  test("into the slot being filled or not, two bought back are no transfers, whatever the list asks for them", () => {
+    const dearer = { ...mine("Zeus"), priceWon: mine("Zeus").priceWon + WON_PER_M };
+    const one = add(SQUAD, removed("top", "flex"), dearer, RULES);
+    expect(one).toEqual({ plan: { sold: { flex: null }, replacing: "flex" }, toast: "Zeus restored" });
+    const both = buyBack(one.plan, "Siwoo").plan;
+    expect(both).toEqual(EMPTY_PLAN);
+    expect([transfersMade(SQUAD, both), bankNow(SQUAD, both, RULES.bank)]).toEqual([0, RULES.bank]);
+  });
+
+  test("a buy in his slot moves to the open one, so only that buy is a transfer", () => {
+    expect(kingenAtTop.sold.top?.name).toBe("Kingen");
+    const step = buyBack(kingenAtTop, "Zeus");
+    expect(step).toEqual({ plan: { sold: { flex: named("Kingen") }, replacing: null }, toast: "Zeus restored" });
+    expect(transfersMade(SQUAD, step.plan)).toBe(1);
+  });
+
+  test("with a third slot still open, the list moves on to it", () => {
+    const step = buyBack(bought(removed("flex", "bench1", "top"), "Kingen"), "Zeus");
+    expect(step.plan).toEqual({ sold: { flex: named("Kingen"), bench1: null }, replacing: "bench1" });
+  });
+
+  test("a buy in his slot that fits no open one stays, and he is refused", () => {
+    const plan = bought(removed("coach", "top"), "Kingen");
+    expect(buyBack(plan, "Zeus")).toEqual({ plan, toast: "Sell a player first", refused: true });
+  });
+
+  test("he is still refused when he would leave a role empty or pass the team cap", () => {
+    const noBot = bought(removed("bot", "flex"), "Clozer");
+    expect(buyBack(noBot, "Siwoo")).toEqual({ plan: noBot, toast: "You'd have no Bot", refused: true });
+    const capped = bought(removed("jng", "flex"), "Chovy");
+    expect(buyBack(capped, "Canyon")).toEqual({ plan: capped, toast: "Max 2 from GEN", refused: true });
   });
 });
 
@@ -263,4 +304,13 @@ test("selling the Captain passes the C to whoever starts in his slot once the sq
   const at = (slot: SquadSlot) => after.squad.find((p) => p.slot === slot)!;
   expect([at("mid").name, at("mid").mark, at("bench1").name, at("bench1").mark]).toEqual(["Bdd", "C", "Lucid", undefined]);
   expect(after.squad.filter((p) => p.mark)).toHaveLength(1);
+});
+
+test("a bought Captain keeps the C through a later confirm that leaves him in (spec/04)", () => {
+  const mid = bought(removed("mid"), "Clozer");
+  const first = confirmTransfers(SQUAD, PLAYERS, RULES, [{ out: mine("Faker").id, in: named("Clozer").id }], lineupIds(SQUAD, mid));
+  const captains = (squad: typeof SQUAD) => squad.filter((p) => p.mark).map((p) => [p.name, p.mark]);
+  expect(captains(first.squad)).toEqual([["Clozer", "C"]]);
+  const second = confirmTransfers(first.squad, PLAYERS, first.rules, [{ out: mine("Siwoo").id, in: named("Kingen").id }], lineupIds(first.squad, PICTURE_PLAN));
+  expect(captains(second.squad)).toEqual([["Clozer", "C"]]);
 });

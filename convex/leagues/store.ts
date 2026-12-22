@@ -190,6 +190,11 @@ export const deletePrivateLeague = internalMutation({
 /** `deletePrivateLeague` for `acting`. */
 export async function deletePrivateLeagueFor(ctx: MutationCtx, acting: Acting, league: Id<"leagues">) {
   await allowed(ctx, "delete", acting, league);
+  await deleteLeague(ctx, league);
+}
+
+/** A league gone, and every membership and removal with it; who may delete it is the caller's to check. */
+export async function deleteLeague(ctx: MutationCtx, league: Id<"leagues">) {
   for (const row of await members(ctx, league)) await ctx.db.delete(row._id);
   const removals = await ctx.db.query("leagueRemovals").withIndex("by_league", (q) => q.eq("league", league)).collect();
   for (const row of removals) await ctx.db.delete(row._id);

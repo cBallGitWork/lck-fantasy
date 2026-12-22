@@ -23,13 +23,13 @@ const PAGES_PER_REQUEST = 20;
 const PAUSE_MS = 3000;
 const USER_AGENT = "flol-settled-stats/1.0";
 /** The longest a source may take, its whole answer read; then the fetch fails, and alerts. Drive's file
- *  is a whole year's, about 80 MB. Two seasons' files both hanging still end inside the 10 minutes
- *  Convex gives a run, so each alerts. */
+ *  is a whole year's, about 80 MB. Two seasons' files both hanging still end well inside the 30
+ *  minutes Convex gives a run, so each alerts. */
 const DRIVE_TIMEOUT_MS = 4 * MS_PER_MINUTE;
 const LEAGUEPEDIA_TIMEOUT_MS = 30 * MS_PER_SECOND;
-/** The most games one query reads: Convex refuses one past 16 MiB, and a game with its Leaguepedia page
- *  and its rows is about 0.2 MB. */
-const GAMES_PER_READ = 50;
+/** The most games one query reads: Convex refuses one past 16 MiB or a second of its own work. A game with
+ *  its Leaguepedia page and its rows is about 0.2 MB, and comparing 50 takes about a quarter of a second. */
+const GAMES_PER_READ = 20;
 
 /** The cron's hourly run (convex/crons.ts): each season due is fetched. The sim fetches nothing: its
  *  games are stored rows, replayed (convex/feeds/replay.ts). */

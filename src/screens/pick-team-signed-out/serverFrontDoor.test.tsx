@@ -14,7 +14,7 @@ import { keptStorage, stubStorage } from "../../testing/storage";
 import { COMPETITION_ID, NAME_MAX, PLAYERS, RULES } from "./fixtures";
 import { GUEST_SQUAD_KEY, keepGuestSquad, readGuestSquad } from "./guestSquad";
 import { FrontDoorScreen } from "./index";
-import { autoFilled, EMPTY_SQUAD, pickOf, type GuestPlayer } from "./pick";
+import { autoFilled, EMPTY_SQUAD, pickOf, stillListed, type GuestPlayer } from "./pick";
 import { WORDS } from "./words";
 
 const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, hasTeam: undefined as boolean | undefined }));
@@ -92,6 +92,13 @@ describe("a kept squad against the server's list (spec/09, Picking as a guest; #
     expectInOrder(plain(markup), ["Picked 8 / 9", "1 to pick"]);
     expect(markup).toMatch(SAVE_OFF);
     expect(markup).not.toMatch(new RegExp(`disabled="">${WORDS.autoFill}`));
+  });
+
+  test("a kept player who has changed team counts for his team now, so Save team sends what the server lists", () => {
+    const mid = FULL.starters.find((s) => s.slot === "mid")!.pick;
+    const moved = PLAYERS.map((p) => (pickOf(p).id === mid.id ? { ...p, team: "NEW" } : p));
+    expect(stillListed(FULL, moved).starters.find((s) => s.slot === "mid")!.pick).toEqual({ ...mid, teamId: "NEW" });
+    expect(stillListed(FULL, moved).bench).toEqual(FULL.bench);
   });
 
   test("while the players load, nobody is taken for gone: the kept squad stays whole", () => {

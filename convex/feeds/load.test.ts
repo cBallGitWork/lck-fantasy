@@ -13,6 +13,8 @@ import { MS_PER_HOUR } from "../../shared/time";
 import { storedSeriesGames } from "../stats/storedSeries";
 import { pickKey } from "../squads/squad";
 import { teamCodesOf } from "../world/teams";
+import { OE_2026_GAMES } from "../../tests/support/oe2026";
+import { leaguepedia2026Pages } from "../../tests/support/leaguepedia2026";
 
 const GAME_IDS = OE_FIXTURE_GAMES.map((g) => g.gameId);
 const [, GAME_2, GAME_3] = OE_FIXTURE_GAMES;
@@ -174,6 +176,82 @@ describe("re-running a load", () => {
     expect(games[pickKey({ id: "KRX", teamId: "KRX", role: "coach" })]).toBe(3);
     expect(games[pickKey({ id: "BRO", teamId: "BRO", role: "coach" })]).toBe(3);
   });
+
+  test("a game 2 loaded before its game 1 joins the series once game 1 lands, and the series settles", async () => {
+    const t = convexTest(schema, modules);
+    const load = (gameId: string) =>
+      t.mutation(internal.feeds.load.loadOracleElixir, { rows: OE_FIXTURE_ROWS.filter((row) => row.gameid === gameId), league: OE_FIXTURE_LEAGUE });
+    const [first, second, third] = GAME_IDS;
+    expect((await load(second!)).unplaced).toEqual([second]);
+    await loadPage(t, second!);
+    for (const gameId of [first!, third!]) {
+      expect((await load(gameId)).unplaced).toEqual([]);
+      await loadPage(t, gameId);
+    }
+    const snap = await snapshot(t);
+    expect(snap.series).toHaveLength(1);
+    expect(snap.series[0]).toMatchObject({ firstGame: first, score: groupSeries(OE_SERIES_GAMES).series[0]!.score, settledStatsIn: true, waiting: [] });
+    expect(snap.games.every((g) => g.inSeries)).toBe(true);
+  });
+
+  test("a remade game 1's replay takes its place when it loads later: one series, known by the replay (SC-620)", async () => {
+    const t = convexTest(schema, modules);
+    const load = (rows: typeof OE_FIXTURE_ROWS) => t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: OE_FIXTURE_LEAGUE });
+    const remakeRows = OE_FIXTURE_ROWS.filter((row) => row.gameid === GAME_IDS[0]).map((row) => ({ ...row, gameid: "remake", date: row.date!.replace(/ .*/, " 05:00:00") }));
+    await load(remakeRows);
+    expect((await load(OE_FIXTURE_ROWS)).unplaced).toEqual(["remake"]);
+    const snap = await snapshot(t);
+    expect(snap.series.map((s) => [s.firstGame, s.score])).toEqual([[GAME_IDS[0], groupSeries(OE_SERIES_GAMES).series[0]!.score]]);
+    expect(snap.games.filter((g) => !g.inSeries).map((g) => g.oeId)).toEqual(["remake"]);
+  });
+
+  test("a corrected game reaches its settled series: marked partial it waits again, and corrected back it settles", async () => {
+    const t = await loaded();
+    for (const id of GAME_IDS) await loadPage(t, id);
+    const reload = (complete: string) => {
+      const rows = OE_FIXTURE_ROWS.filter((row) => row.gameid === GAME_IDS[1]).map((row) => ({ ...row, datacompleteness: complete }));
+      return t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: OE_FIXTURE_LEAGUE });
+    };
+    await reload("partial");
+    expect((await snapshot(t)).series[0]).toMatchObject({ settledStatsIn: false, waiting: [`${GAME_IDS[1]}: Oracle's Elixir marks it partial`] });
+    await reload("complete");
+    expect((await snapshot(t)).series[0]).toMatchObject({ settledStatsIn: true, waiting: [] });
+  });
+
+  test("a pair's 40 games load one at a time inside Convex's limits, and every series settles", async () => {
+    const t = convexTest({ schema, modules, transactionLimits: true });
+    const PAIR = ["Hanwha Life Esports", "T1"];
+    const GAMES = 40;
+    const played = OE_2026_GAMES.filter((g) => g.teams.every((team) => PAIR.includes(team.teamName))).sort((a, b) => a.startedAt - b.startedAt);
+    // 2026's real games with their real pages, then the same games a year on, as a second season stores them.
+    const yearOn = (id: string) => `${id}-2027`;
+    const seasons = [
+      { idOf: (id: string) => id, dateOf: (date: string) => date },
+      { idOf: yearOn, dateOf: (date: string) => date.replace("2026-", "2027-") },
+    ];
+    const games = seasons
+      .flatMap(({ idOf, dateOf }) =>
+        played.map((game) => ({
+          gameId: idOf(game.gameId),
+          gameNumber: game.gameNumber,
+          rows: [...game.players, ...game.teams].map(({ raw }) => ({ ...raw, gameid: idOf(game.gameId), date: dateOf(raw.date!) })),
+          page: leaguepedia2026Pages().get(leaguepediaGameKey(game.gameId)),
+        })),
+      )
+      .slice(0, GAMES);
+    expect(games).toHaveLength(GAMES);
+    for (const [i, { gameId, rows, page }] of games.entries()) {
+      try {
+        expect((await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: OE_FIXTURE_LEAGUE })).unplaced).toEqual([]);
+        await loadPage(t, gameId, page);
+      } catch (cause) {
+        throw new Error(`Game ${i + 1} of ${GAMES}: ${String(cause)}`, { cause });
+      }
+    }
+    const series = await t.run((ctx) => ctx.db.query("series").collect());
+    expect(series).toHaveLength(games.filter(({ gameNumber }) => gameNumber === 1).length);
+    expect(series.filter((s) => !s.settledStatsIn)).toEqual([]);
+  }, 120_000);
 
   test("a corrected row replaces what the game held", async () => {
     const t = await loaded();

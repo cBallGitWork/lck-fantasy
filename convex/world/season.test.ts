@@ -83,6 +83,13 @@ describe("a season loaded from data/lck", () => {
     expect(got.prices.filter((p) => p.role === "coach")).toHaveLength(10);
   });
 
+  test("an academy player's stored price row carries his mark, so his price can fall to the academy floor (spec/02, Price moves)", async () => {
+    const { t } = await loaded();
+    const marked = await t.run(async (ctx) => (await ctx.db.query("prices").collect()).filter((row) => row.academy === true));
+    expect(marked.length).toBeGreaterThan(0);
+    expect(new Set(marked.map((row) => row.won))).toEqual(new Set([LCK_2027.settings.prices.academy]));
+  });
+
   test("each gameweek has its number, split, UTC deadline and state", async () => {
     const got = (await (await loaded()).read())!;
     expect(got.gameweeks).toEqual([
@@ -224,7 +231,7 @@ describe("the season file is the truth for prices (spec/02, First prices)", () =
       data.prices.push({ fromGameweek, picks: [{ team: "T1", role: "mid", handle: "Poby", won: 6_000_000 }] });
       return data;
     };
-    await expect(t.mutation(season.loadSeason, { data: signed(2) })).rejects.toThrow("whose transfers have opened");
+    for (const open of [1, 2]) await expect(t.mutation(season.loadSeason, { data: signed(open) })).rejects.toThrow("whose transfers have opened");
     await t.mutation(season.loadSeason, { data: signed(3) });
     expect((await read())!.prices).toContainEqual({ team: "T1", role: "mid", handle: "Poby", fromGameweek: 3, won: 6_000_000 });
   });

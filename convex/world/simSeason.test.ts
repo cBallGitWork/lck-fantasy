@@ -1,6 +1,8 @@
 import { convexTest } from "convex-test";
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { internal } from "../_generated/api";
+import { SIM_SETTING } from "../admin/clock";
+import { refusal } from "../refusal.setup";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { OE_2025_GAMES } from "../../tests/support/oe2025";
@@ -109,7 +111,16 @@ describe("the sim's first prices (spec/02, The formula; Craig, 30 Nov 2026)", ()
 });
 
 describe("loadSimSeason", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  test("off the sim it is refused, so the load stops at its first step with nothing stored (DA-091)", async () => {
+    const t = convexTest(schema, modules);
+    expect(await refusal(t.mutation(internal.world.simSeason.loadSimSeason, {}))).toEqual({ rule: "notSim" });
+    expect(await t.run((ctx) => ctx.db.query("competitions").collect())).toEqual([]);
+  });
+
   test("the loaded season matches 2026's series count and results", async () => {
+    vi.stubEnv(SIM_SETTING, "true");
     const t = convexTest(schema, modules);
     await t.mutation(internal.world.simSeason.loadSimSeason, {});
     // A pair's unplaced game is named again each time a later day's load regroups that pair.

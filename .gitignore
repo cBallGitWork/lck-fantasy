@@ -11,5 +11,7 @@ dist/
 .vercel/
 test-results/
 playwright-report/
+# A Spark hunt's log and run accounts (scripts/cortana.mjs).
+.spark/
 # A per-machine dev-server config.
 .claude/launch.json

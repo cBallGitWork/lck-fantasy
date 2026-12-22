@@ -96,6 +96,7 @@ export interface CoachWeek {
 }
 
 export interface FixtureRow {
+  id: string;
   week: number;
   day: string;
   opponent: TeamCode;
@@ -104,6 +105,7 @@ export interface FixtureRow {
 }
 
 export interface HistoryRow {
+  id: string;
   week: number;
   day: string;
   opponent: TeamCode;

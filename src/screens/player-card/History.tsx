@@ -1,10 +1,11 @@
-import { DOT, money, perGame, result, sum, Table } from "../../parts";
+import { DOT, GoLink, money, perGame, result, sum, Table } from "../../parts";
+import { seriesGo } from "../../paths";
 import type { CardHistory, HistoryRow } from "./card";
 import { WeekCell, weekStarts } from "./WeekCell";
 import { WORDS } from "./words";
 
 /**
- * History: each series with games, K/D/A and points, each week's price and total once; then past LCK
+ * History: each series, opening its page, with games, K/D/A and points, each week's price and total once; then past LCK
  * seasons scored by Flol. `shown` is the rows the strip doesn't show; a week's total still counts them all.
  */
 export function History({ history, shown }: { history: CardHistory; shown: HistoryRow[] }) {
@@ -20,7 +21,15 @@ export function History({ history, shown }: { history: CardHistory; shown: Histo
         rowKey={(r) => r.id}
         columns={[
           { key: "week", head: WORDS.week, cell: (r) => <WeekCell week={r.week} starts={starts.has(r.id)} /> },
-          { key: "series", head: WORDS.series, cell: (r) => `${r.day}${DOT}${result(r.score)} ${r.opponent}` },
+          {
+            key: "series",
+            head: WORDS.series,
+            cell: (r) => (
+              <GoLink go={seriesGo(r.id)} className="hover-line hit-target">
+                {`${r.day}${DOT}${result(r.score)} ${r.opponent}`}
+              </GoLink>
+            ),
+          },
           { key: "games", head: WORDS.games, figure: true, cell: (r) => r.games },
           { key: "kda", head: WORDS.kda, figure: true, cell: (r) => r.kda },
           { key: "price", head: WORDS.weekPrice, figure: true, cell: (r) => <span className="player-card__quiet quiet">{onStart(r, money(r.priceM))}</span> },

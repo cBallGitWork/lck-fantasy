@@ -48,6 +48,11 @@ describe("each sheet holds its picture's content in order", () => {
     expect(disabledKey(join, "Join")).toBe(true);
   });
 
+  test("Create and Join are forms, so Enter in their box, or a phone's Go, sends them (tests/browser.test.ts)", () => {
+    expect(html(<CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={TWO_OF_CAP} onCreate={resolves} onClose={noop} />)).toContain("<form>");
+    expect(html(<JoinSheet privates={TWO_OF_CAP} onJoin={resolves} onClose={noop} />)).toContain("<form>");
+  });
+
   test("created.html: the name, its first week, the code with Copy code and Copy link, then Open league", () => {
     const sheet = <CreatedSheet league={OFFICE_RIFT.view} onCopyCode={resolves} onCopyLink={resolves} onClose={noop} />;
     expectInOrder(text(sheet), ["Office Rift", "Counts from Week 3", "OFF-9R3D", "Copy code", "Copy link", "Open league"]);

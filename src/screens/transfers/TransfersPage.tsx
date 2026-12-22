@@ -15,6 +15,7 @@ import {
   freeUsed,
   hitOf,
   inSlot,
+  isMade,
   moves,
   NO_FILTERS,
   outOf,
@@ -89,8 +90,8 @@ export interface TransfersPageProps {
 
 /** Whose card shows before any tap: the latest bought, else the player just sold, else no one. */
 function firstShown(squad: SquadPlayer[], plan: Plan): string | null {
-  const bought = moves(squad, plan).filter((m) => m.in !== null);
-  return bought.at(-1)?.in?.id ?? (plan.replacing ? outOf(squad, plan.replacing).id : null);
+  const bought = moves(squad, plan).filter(isMade);
+  return bought.at(-1)?.in.id ?? (plan.replacing ? outOf(squad, plan.replacing).id : null);
 }
 
 /**
@@ -128,7 +129,7 @@ export function TransfersPage(props: TransfersPageProps) {
   const hit = pendingHit(rules, made);
   const bank = bankNow(squad, plan, rules.bank);
   const all = moves(squad, plan);
-  const done = all.filter((m): m is { out: SquadPlayer; in: ListPlayer } => m.in !== null);
+  const done = all.filter(isMade);
   const groups = byRole(squad, plan);
   const card = shown ? [...squad, ...props.players].find((p) => p.id === shown) : undefined;
   const bought = new Set(done.map((m) => m.in.id));
@@ -152,7 +153,7 @@ export function TransfersPage(props: TransfersPageProps) {
     setNote(step);
   };
   const putBack = (slot: SquadSlot) => {
-    const step = restore(squad, plan, slot);
+    const step = restore(squad, plan, slot, rules);
     take(step, outOf(squad, slot).id);
     setNote(step);
   };
@@ -228,7 +229,7 @@ export function TransfersPage(props: TransfersPageProps) {
             free={freeShown(rules, freeLeft(rules, made))}
             hit={hit}
             bank={bank}
-            draft={all.map((m, i) => ({ ...m, hit: hitOf(rules, all.slice(0, i).filter((before) => before.in !== null).length) }))}
+            draft={all.map((m, i) => ({ ...m, hit: hitOf(rules, all.slice(0, i).filter(isMade).length) }))}
             block={props.loading || deadline.passed ? WORDS.loading : reviewBlock(squad, plan, rules)}
             onReset={reset}
             onReview={() => setReviewing(true)}

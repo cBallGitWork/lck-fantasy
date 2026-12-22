@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { browserZone, LeaveGuard, LeaveSheet, SAVED_NEWS, useAnnounce, useDevState, useSignIn } from "../../parts";
+import { browserZone, LeaveGuard, LeaveSheet, SAVED_NEWS, Toast, useAnnounce, useDevState, useSignIn } from "../../parts";
 import { DeleteSheet } from "./DeleteSheet";
 import { REGION } from "../../../shared/region";
 import { ACCOUNT, COUNTRIES, DEADLINE_AT, DELETE_ROWS, DRAFT, LOCKED, NAME_MAX, OTHER_TEAM, REMINDER_HOURS, SAVED, ZONES } from "./fixtures";
@@ -52,26 +52,20 @@ export function SettingsScreen() {
     "delete-team": { firstTab: "Account", otherTeam: OTHER_TEAM, deleting: "team" },
     "delete-both": { firstTab: "Account", otherTeam: OTHER_TEAM, deleting: "account" },
   });
-  const signIn = useSignIn();
-  const announce = useAnnounce();
-  const signOut = () =>
-    void signIn.signOut().catch((error: unknown) => {
-      console.error("Sign out failed:", error);
-      announce(WORDS.signOutFailed);
-    });
-  return <Settings {...dev} {...(signIn.signedIn ? { onSignOut: signOut } : {})} />;
+  const { signedIn, signOut } = useSignIn();
+  return <Settings {...dev} {...(signedIn ? { onSignOut: signOut } : {})} />;
 }
 
 /** Settings (docs/design/approved/settings/), holding the draft (the saved settings, unless given) until Save; the backend saves, signs out and deletes for real. */
 export function Settings({
-  saved: savedAtStart = savedHere(),
-  draft: draftAtStart = savedAtStart,
+  saved: savedAtStart,
+  draft: draftAtStart,
   account = ACCOUNT,
   locked = LOCKED,
   nameMax = NAME_MAX,
   deadlineAt = DEADLINE_AT,
   reminderHours = REMINDER_HOURS,
-  browserZone: zone = browserZone(),
+  browserZone: zoneAtStart,
   zones = ZONES,
   countries = COUNTRIES,
   deleteRows = DELETE_ROWS,
@@ -106,25 +100,38 @@ export function Settings({
   /** "Leave without saving?" opens at once, as Sign out with changes unsaved opens it. */
   signingOut?: boolean;
   onSave?: (values: SettingsValues) => void;
-  onSignOut?: () => void;
+  /** Rejects when it fails: the page then says so and keeps what isn't saved. */
+  onSignOut?: () => void | Promise<void>;
   onDeleteAccount?: () => void;
   onDeleteTeam?: () => void;
 }) {
   const [tab, setTab] = useState<SettingsTab>(firstTab);
-  const [saved, setSaved] = useState(savedAtStart);
+  const [saved, setSaved] = useState(() => savedAtStart ?? savedHere());
   const announce = useAnnounce();
-  const [draft, setDraft] = useState(draftAtStart);
+  const [draft, setDraft] = useState(draftAtStart ?? saved);
+  const [zone] = useState(() => zoneAtStart ?? browserZone());
   const [deleting, setDeleting] = useState(deletingAtStart);
   const [signingOut, setSigningOut] = useState(signingOutAtStart);
-  const unsaved = changedFields(saved, draft).length > 0;
+  /** Sign outs that failed, while the toast says so; 0 shows none. */
+  const [signOutsFailed, setSignOutsFailed] = useState(0);
+  const changed = changedFields(saved, draft);
+  const unsaved = changed.length > 0;
   const download = () => saveJson({ settings: saved, account });
-  // Leave has asked already, so the guard lets the move Sign out starts go.
+  // Leave has asked already, so the guard lets the move Sign out starts go while it runs. With nothing
+  // unsaved nobody was asked, so the guard stays: a change made while a slow Sign out runs still asks.
   const letGo = useRef(false);
-  const signOut = () => {
-    letGo.current = true;
+  const signOut = async () => {
+    letGo.current = unsaved;
     setSigningOut(false);
-    setDraft(saved);
-    onSignOut();
+    try {
+      await onSignOut();
+      setDraft(saved);
+    } catch (error) {
+      console.error("Sign out failed:", error);
+      setSignOutsFailed((failed) => failed + 1);
+    } finally {
+      letGo.current = false;
+    }
   };
   return (
     <>
@@ -133,10 +140,11 @@ export function Settings({
         onTab={setTab}
         saved={saved}
         draft={draft}
+        changed={changed}
         onChange={(patch) => setDraft({ ...draft, ...patch })}
         onReset={() => setDraft(saved)}
         onSave={() => {
-          if (!canSave(saved, draft)) return;
+          if (!canSave(changed, draft)) return;
           setSaved(draft);
           keepTheme(draft.theme);
           onSave(draft);
@@ -150,7 +158,7 @@ export function Settings({
         browserZone={zone}
         zones={zones}
         countries={countries}
-        onSignOut={unsaved ? () => setSigningOut(true) : onSignOut}
+        onSignOut={unsaved ? () => setSigningOut(true) : () => void signOut()}
         onDownload={download}
         onDelete={setDeleting}
         region={region}
@@ -168,8 +176,9 @@ export function Settings({
           onDownload={download}
         />
       )}
-      {signingOut && <LeaveSheet onStay={() => setSigningOut(false)} onLeave={signOut} />}
+      {signingOut && <LeaveSheet onStay={() => setSigningOut(false)} onLeave={() => void signOut()} />}
       <LeaveGuard unsaved={unsaved} letGo={letGo} />
+      {signOutsFailed > 0 && <Toast message={WORDS.signOutFailed} n={signOutsFailed} onDone={() => setSignOutsFailed(0)} />}
     </>
   );
 }

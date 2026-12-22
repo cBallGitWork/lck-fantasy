@@ -11,6 +11,25 @@ import "./Sheets.css";
 
 const CountLine = ({ count, cap }: PrivateCount) => <p className="leagues__count quiet">{privateCountLine(count, cap)}</p>;
 
+/** Whether a sheet's call went through, at once or once the server answers. */
+type WentThrough = boolean | Promise<boolean>;
+
+/** A sheet's key that acts once: a press while its call runs, as a double-click's second, does nothing,
+ *  nor does one after it went through. A call refused or thrown gives the key back. */
+function useActsOnce<Args extends unknown[]>(call: (...args: Args) => WentThrough) {
+  const pressed = useRef(false);
+  return async (...args: Args) => {
+    if (pressed.current) return;
+    pressed.current = true;
+    let wentThrough = false;
+    try {
+      wentThrough = await call(...args);
+    } finally {
+      pressed.current = wentThrough;
+    }
+  };
+}
+
 /** Create a league: its name, and the week scoring starts, this week by default (create.html). */
 export function CreateSheet({
   weeks,
@@ -24,19 +43,13 @@ export function CreateSheet({
   nameMax: number;
   privates: PrivateCount;
   initialName?: string;
-  onCreate: (name: string, scoringFrom: number) => void;
+  onCreate: (name: string, scoringFrom: number) => WentThrough;
   onClose: () => void;
 }) {
   const [name, setName] = useState(initialName);
   const [week, setWeek] = useState(weeks[0].week);
   const weekId = useId();
-  // Create makes one league: a second click, as a double-click gives, does nothing.
-  const made = useRef(false);
-  const createOnce = () => {
-    if (made.current) return;
-    made.current = true;
-    onCreate(name.trim(), week);
-  };
+  const createOnce = useActsOnce(onCreate);
   return (
     <Modal kind="sheet" title={WORDS.create} onClose={onClose}>
       <Field label={WORDS.name} value={name} maxLength={nameMax} aside={nameCount(name.length, nameMax)} onChange={(e) => setName(e.target.value)} />
@@ -53,7 +66,7 @@ export function CreateSheet({
         </select>
       </div>
       <SheetKeys onBack={onClose}>
-        <MainAction disabledReason={capReason(privates.count, privates.cap) ?? nameReason(name)} onClick={createOnce}>
+        <MainAction disabledReason={capReason(privates.count, privates.cap) ?? nameReason(name)} onClick={() => void createOnce(name.trim(), week)}>
           {WORDS.createKey}
         </MainAction>
       </SheetKeys>
@@ -104,17 +117,18 @@ export function JoinSheet({
   initialCode?: string;
   /** Why the last code found nothing. */
   error?: string;
-  onJoin: (codeOrLink: string) => void;
+  onJoin: (codeOrLink: string) => WentThrough;
   onClose: () => void;
 }) {
   const [code, setCode] = useState(initialCode);
+  const joinOnce = useActsOnce(onJoin);
   return (
     <Modal kind="sheet" title={WORDS.join} onClose={onClose}>
       <div className="leagues__code-field">
         <Field label={WORDS.codeOrLink} value={code} error={error} onChange={(e) => setCode(e.target.value)} />
       </div>
       <SheetKeys onBack={onClose}>
-        <MainAction disabledReason={capReason(privates.count, privates.cap) ?? (code.trim() === "" ? WORDS.noCode : undefined)} onClick={() => onJoin(code)}>
+        <MainAction disabledReason={capReason(privates.count, privates.cap) ?? (code.trim() === "" ? WORDS.noCode : undefined)} onClick={() => void joinOnce(code)}>
           {WORDS.joinKey}
         </MainAction>
       </SheetKeys>

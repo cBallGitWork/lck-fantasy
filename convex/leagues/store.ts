@@ -171,12 +171,17 @@ export const deletePrivateLeague = internalMutation({
   args: { entry: v.id("entries"), league: v.id("leagues") },
   handler: async (ctx, { entry, league }) => {
     await allowed(ctx, "delete", entry, league);
-    for (const row of await members(ctx, league)) await ctx.db.delete(row._id);
-    const removals = await ctx.db.query("leagueRemovals").withIndex("by_league", (q) => q.eq("league", league)).collect();
-    for (const row of removals) await ctx.db.delete(row._id);
-    await ctx.db.delete(league);
+    await deleteLeague(ctx, league);
   },
 });
+
+/** A league gone, and every membership and removal with it; who may delete it is the caller's to check. */
+export async function deleteLeague(ctx: MutationCtx, league: Id<"leagues">) {
+  for (const row of await members(ctx, league)) await ctx.db.delete(row._id);
+  const removals = await ctx.db.query("leagueRemovals").withIndex("by_league", (q) => q.eq("league", league)).collect();
+  for (const row of removals) await ctx.db.delete(row._id);
+  await ctx.db.delete(league);
+}
 
 /** Any member but the maker leaves (spec/08). */
 export const leavePrivateLeague = internalMutation({

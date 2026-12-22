@@ -125,28 +125,33 @@ function refusal(squad: SquadPlayer[], plan: Plan, slot: SquadSlot, player: List
 const noRoom = (role: PersonRole) => (role === "coach" ? WORDS.sellCoach : WORDS.sellPlayer);
 
 /**
+ * One of the nine bought back: he returns to his own slot at his old price, no buy at all (spec/03,
+ * Undoing a transfer). Whoever was bought into it moves to the open slot first.
+ */
+function buyBack(squad: SquadPlayer[], plan: Plan, own: SquadSlot, open: SquadSlot): Step {
+  const inHis = plan.sold[own];
+  return restore(squad, inHis ? { sold: { ...plan.sold, [open]: inHis }, replacing: own } : plan, own);
+}
+
+/**
  * A row's `+`: buys him into the slot being filled, or the first empty one he fits, then moves on to the
- * next empty slot, if any. Refused, with why, when no slot is open or the move can never be valid.
+ * next empty slot, if any; one of the nine is bought back. Refused, with why, when no slot is open or the
+ * move can never be valid.
  */
 export function add(squad: SquadPlayer[], plan: Plan, player: ListPlayer, rules: TransferRules): Step {
   const slot = targetFor(plan, player.role);
   if (!slot) return { plan, toast: noRoom(player.role), refused: true };
   const why = refusal(squad, plan, slot, player, rules);
   if (why) return { plan, toast: why, refused: true };
+  const own = squad.find((p) => p.id === player.id)?.slot;
+  if (own) return buyBack(squad, plan, own, slot);
   const sold = { ...plan.sold, [slot]: player };
-  /** One of the nine bought back is no buy at all (moves), so the toast says he is restored. */
-  const back = squad.some((p) => p.id === player.id);
-  return { plan: { sold, replacing: SQUAD_SLOTS.find((s) => s in sold && !sold[s]) ?? null }, toast: back ? restored(player.name) : added(player.name) };
+  return { plan: { sold, replacing: SQUAD_SLOTS.find((s) => s in sold && !sold[s]) ?? null }, toast: added(player.name) };
 }
 
-/**
- * Each sold slot with who went out and who came in. Selling a player and buying him back cancels out
- * (spec/03): no transfer, no hit, his old price kept, so it is no move at all.
- */
+/** Each sold slot with who went out and who came in. One bought back is no move: his slot is no longer sold (buyBack). */
 export function moves(squad: SquadPlayer[], plan: Plan): { out: SquadPlayer; in: ListPlayer | null }[] {
-  return soldSlots(plan)
-    .map((slot) => ({ out: outOf(squad, slot), in: plan.sold[slot] ?? null }))
-    .filter((m) => m.in?.id !== m.out.id);
+  return soldSlots(plan).map((slot) => ({ out: outOf(squad, slot), in: plan.sold[slot] ?? null }));
 }
 
 /** Transfers made: a sale with its buy. */
@@ -277,7 +282,8 @@ export function confirmTransfers(
   transfers: { out: string; in: string }[],
   lineup: Record<SquadSlot, string>,
 ): AfterConfirm {
-  const byId = new Map<string, ListPlayer>([...squad, ...players].map((p) => [p.id, p]));
+  /** The squad's own over the list's copy, which has no C. */
+  const byId = new Map<string, ListPlayer>([...players, ...squad].map((p) => [p.id, p]));
   const find = (id: string) => {
     const p = byId.get(id);
     if (!p) throw new Error(`Transfers: no player ${id}`);

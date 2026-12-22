@@ -52,6 +52,11 @@ account its id), and sign-in's
 `AUTH_DISCORD_ID` and `AUTH_DISCORD_SECRET`. `vercel.json` sends every address to the app, so a
 refresh or a shared link opens its page.
 
+Spark, the bug hunt (`/spark`), calls its own database, never staging: `oceanic-gerbil-527`, the `dev/spark` deployment
+in the `flol-staging` project (Craig, 22 Dec 2026). Its settings are `FLOL_SPARK`, which alone lets run accounts be made,
+and `FLOL_SIM`, which stops every outside call; it pauses itself past 20,000 calls a day. Before a hunt, from the checkout:
+`npx convex deployment select flol:flol-staging:dev/spark`, then `npx convex dev --once` to put that checkout's code on it.
+
 ## Data
 
 [docs/data-model.md](docs/data-model.md) is the model, approved by Craig on 14 Nov 2026. Two rules are fixed:

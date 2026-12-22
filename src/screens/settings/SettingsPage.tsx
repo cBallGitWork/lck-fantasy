@@ -21,7 +21,6 @@ import { CappedInput, LegalNames, Row, TEAM_OPTIONS } from "./form";
 import {
   BROWSER,
   canSave,
-  changedFields,
   dirtyTabs,
   TABS,
   THEMES,
@@ -47,6 +46,8 @@ interface SettingsProps {
   onTab: (tab: SettingsTab) => void;
   saved: SettingsValues;
   draft: SettingsValues;
+  /** The settings the draft changes. */
+  changed: (keyof SettingsValues)[];
   onChange: (patch: Partial<SettingsValues>) => void;
   onReset: () => void;
   onSave: () => void;
@@ -73,8 +74,7 @@ interface SettingsProps {
 
 /** Settings: the head, the four tabs, the chosen tab, the save bar while anything is unsaved, then the foot. */
 export function SettingsPage(props: SettingsProps) {
-  const { tab, onTab, saved, draft, onReset, onSave } = props;
-  const changed = changedFields(saved, draft);
+  const { tab, onTab, saved, draft, changed, onReset, onSave } = props;
   const dirty = dirtyTabs(changed);
   const tabLabel = (t: SettingsTab) => (dirty.has(t) ? `${TAB_NAMES[t]}${WORDS.dirtyMark}` : TAB_NAMES[t]);
   const tabsId = useId();
@@ -101,7 +101,7 @@ export function SettingsPage(props: SettingsProps) {
             {WORDS.reset}
           </button>
           {/* A blank team name keeps Save grey, as sign-up's Save team. */}
-          <MainAction saves disabledReason={canSave(saved, draft) ? undefined : ""} onClick={onSave}>
+          <MainAction saves disabledReason={canSave(changed, draft) ? undefined : ""} onClick={onSave}>
             {WORDS.save}
           </MainAction>
         </div>

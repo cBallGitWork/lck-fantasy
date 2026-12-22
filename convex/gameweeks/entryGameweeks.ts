@@ -11,8 +11,8 @@ import { teamValue, type Prices } from "../squads/budget";
 import { pricesAt } from "../world/season";
 import { gameweeksOf } from "./gameweek";
 import { sum } from "../../shared/sum";
-import { ENTRIES_PER_PAGE, squadGames, storedGameweek, type ScoringEntry } from "./pointsStore";
-import { scoreWeek } from "./weekPoints";
+import { ENTRIES_PER_PAGE, storedGameweek, type ScoringEntry } from "./pointsStore";
+import { pickWeekPoints, scoreLineup, type PickWeekPoints, type ScoringRules } from "./weekPoints";
 
 /** The row of an entry whose team doesn't score in the gameweek yet: a late joiner's before their
  *  first. Every member of a league needs one (convex/leagues/tables.ts). */
@@ -24,8 +24,8 @@ const NOT_SCORING = { points: 0, hitPoints: 0, transfers: 0, captainPoints: 0, t
  *  only with each pick priced (`budgetProblems`), a transfer only with its pick in priced
  *  (`bankAfterTransfers`), and a price row holds for every later gameweek
  *  until a newer one replaces it (`pricesFor`), so `teamValue` throws only on a data fault. */
-function weekRow({ games, rules }: Awaited<ReturnType<typeof storedGameweek>>, { entry, week, regularTransfers }: ScoringEntry, prices: Prices) {
-  const { total, captainPoints } = scoreWeek(week, squadGames(week.squad, games), rules);
+function weekRow({ entry, week, regularTransfers }: ScoringEntry, points: PickWeekPoints, rules: ScoringRules, prices: Prices) {
+  const { total, captainPoints } = scoreLineup(week, points, rules);
   return {
     points: total,
     hitPoints: week.hits * rules.hitPoints,
@@ -48,10 +48,11 @@ export const storeGameweekPoints = internalMutation({
     const stored = await storedGameweek(ctx, season, gameweek, { cursor, numItems: ENTRIES_PER_PAGE });
     const state = stored.state === "final" ? ("final" as const) : ("live" as const);
     const prices = await pricesAt(ctx, season, gameweek);
+    const points = pickWeekPoints(stored.games, stored.rules);
     for (const doc of stored.entries) {
       const entry = doc._id;
       const scored = stored.weeks.get(entry);
-      const row = { season, entry, gameweek, state, ...(scored === undefined ? NOT_SCORING : weekRow(stored, scored, prices)) };
+      const row = { season, entry, gameweek, state, ...(scored === undefined ? NOT_SCORING : weekRow(scored, points, stored.rules, prices)) };
       const existing = await ctx.db
         .query("entryGameweeks")
         .withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek))

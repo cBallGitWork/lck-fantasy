@@ -18,7 +18,7 @@ import { teamCodesOf } from "../world/teams";
 import { deadlinePassed, gameweekIn, gameweekOf, gameweeksOf, nextGameweek } from "./gameweek";
 import { seriesLine, seriesYou, type SeriesLine, type SeriesPoints } from "./seriesLine";
 import { weekAverages, type AveragedWeek } from "./weekAverage";
-import { pickSeriesPoints, pickWeekPoints, scoreWeek, scoringRulesOf, type ManagerWeek, type PickSeries, type ScoringRules, type WeekGames } from "./weekPoints";
+import { pickSeriesPoints, pickWeekPoints, scoreLineup, scoringRulesOf, type ManagerWeek, type PickSeries, type ScoringRules, type WeekGames } from "./weekPoints";
 
 /** When a series started: its game 1's start, or a forfeit's scheduled start (#661). */
 async function seriesStart(ctx: QueryCtx, series: Doc<"series">): Promise<number> {
@@ -147,9 +147,6 @@ export async function gameweekSeriesPoints(ctx: QueryCtx, season: Doc<"seasons">
 export const squadGames = (squad: Squad, games: WeekGames): WeekGames =>
   new Map([...pickKeysOf(squad)].flatMap((key) => (games.has(key) ? [[key, games.get(key)!] as const] : [])));
 
-/** An entry's week scored from the gameweek's games, after hits. */
-export const weekTotal = (week: ManagerWeek, games: WeekGames, rules: ScoringRules): number => scoreWeek(week, squadGames(week.squad, games), rules).total;
-
 /** One page of a series' line: each scoring manager's points from the series on the page, and
  *  `entry`'s when he is on it. */
 interface SeriesLinePage {
@@ -226,18 +223,18 @@ export const weekPointsPage = internalQuery({
   args: { season: v.id("seasons"), gameweek: v.number(), entry: v.optional(v.id("entries")), paginationOpts: paginationOptsValidator },
   handler: async (ctx, { season, gameweek, entry, paginationOpts }): Promise<WeekPointsPage> => {
     const stored = await storedGameweek(ctx, season, gameweek, paginationOpts);
-    const { weekPoints } = pickWeekPoints(stored.games, stored.rules);
+    const points = pickWeekPoints(stored.games, stored.rules);
     const scored = [...stored.weeks.values()].map(({ entry: row, week }) => ({
       entry: row._id,
       firstGameweek: row.firstGameweek,
-      total: weekTotal(week, stored.games, stored.rules),
-      captain: weekPoints.get(playerKey(week.armband.captain)) ?? 0,
+      total: scoreLineup(week, points, stored.rules).total,
+      captain: points.weekPoints.get(playerKey(week.armband.captain)) ?? 0,
       captainMultiplier: captainTakes(week.buff, stored.rules.captainMultiplier),
     }));
     const mine = entry === undefined ? undefined : stored.weeks.get(entry);
     return {
       managers: scored.map(({ firstGameweek, total, captain, captainMultiplier }) => ({ firstGameweek, total, captain, captainMultiplier })),
-      mine: mine === undefined ? null : { total: scored.find((one) => one.entry === entry)!.total, picks: pickWeeks(mine.week.squad, stored.series, weekPoints, stored.rules) },
+      mine: mine === undefined ? null : { total: scored.find((one) => one.entry === entry)!.total, picks: pickWeeks(mine.week.squad, stored.series, points.weekPoints, stored.rules) },
       played: stored.games.size > 0,
       continueCursor: stored.continueCursor,
       isDone: stored.isDone,

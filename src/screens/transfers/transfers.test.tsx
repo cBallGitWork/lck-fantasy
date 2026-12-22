@@ -287,7 +287,7 @@ describe("the list's words read on navy (plate, Colour)", () => {
     const search = rule("PlayerList.css", ".transfers__search");
     expect(search).toContain("color: var(--text);");
     expect(search).toContain("background: var(--paper);");
-    expect(rule("PlayerList.css", ".transfers__search::placeholder")).toContain("color: var(--mid);");
+    expect(rule("../../theme/base.css", `input[type="search"]::placeholder`)).toContain("color: var(--mid);");
   });
 
   test("what the last step did sticks at the list's top while the list scrolls", () => {

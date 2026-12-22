@@ -57,9 +57,6 @@
   color: var(--text);
   background: var(--paper);
 }
-.transfers__search::placeholder {
-  color: var(--mid);
-}
 .transfers__tool {
   padding: var(--s-1) var(--s-2);
   border: var(--m-rule) solid var(--line);

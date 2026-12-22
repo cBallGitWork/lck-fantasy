@@ -83,6 +83,7 @@
   font-size: var(--size-small);
 }
 .pick-team-signed-out__tool {
+  color: var(--mid);
   border: var(--m-rule) solid var(--line);
 }
 .pick-team-signed-out__chip--on {
@@ -98,7 +99,6 @@
 }
 .pick-team-signed-out__search::placeholder,
 .pick-team-signed-out__tool {
-  color: var(--mid);
   white-space: nowrap;
 }
 

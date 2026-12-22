@@ -62,9 +62,6 @@
   color: var(--text);
   padding: var(--s-2) var(--s-3);
 }
-.stats__find::placeholder {
-  color: var(--mid);
-}
 
 /* The list: rank, role and name in the sticking column, then price and its move. */
 .stats col:nth-child(1) {

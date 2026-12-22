@@ -10,6 +10,8 @@ export type OeRow = Record<string, string>;
 const OE_POSITIONS: Record<string, PlayerRole> = { top: "top", jng: "jungle", mid: "mid", bot: "bot", sup: "support" };
 const OE_TEAM_POSITION = "team";
 const PLAYERS_PER_GAME = 10;
+/** The file's `datacompleteness` for a game with every stat in; else "partial". */
+const OE_COMPLETE = "complete";
 /** The file's multikill columns, biggest first, with the size each counts. */
 const MULTIKILL_COLUMNS: [string, number][] = [["pentakills", 5], ["quadrakills", 4], ["triplekills", 3], ["doublekills", 2]];
 
@@ -96,6 +98,9 @@ export function sides(game: OeGame): [blue: OeTeamGame, red: OeTeamGame] {
   return [blue, red];
 }
 
+/** Whether the file marks a game complete, from its rows. */
+export const markedComplete = (rows: readonly OeRow[]) => rows[0]?.datacompleteness === OE_COMPLETE;
+
 /** One game from its rows, ten players' and two teams', as the file or a stored copy holds them. */
 export function oeGame(gameId: string, rows: readonly OeRow[]): OeGame {
   const teamRows = rows.filter((row) => row.position === OE_TEAM_POSITION);
@@ -111,7 +116,7 @@ export function oeGame(gameId: string, rows: readonly OeRow[]): OeGame {
     gameNumber: num(first, "game"),
     patch: text(first, "patch"),
     lengthSeconds: num(first, "gamelength"),
-    complete: text(first, "datacompleteness") === "complete",
+    complete: text(first, "datacompleteness") === OE_COMPLETE,
     teams: [toTeam(teamRows[0]!), toTeam(teamRows[1]!)],
     players: playerRows.map(toPlayer),
   };

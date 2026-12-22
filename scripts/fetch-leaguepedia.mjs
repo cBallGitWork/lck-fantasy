@@ -4,8 +4,8 @@
 //   node scripts/fetch-leaguepedia.mjs data/lck/2026/oe-2026-lck.csv data/lck/2026/leaguepedia-2026-lck.json.gz
 import { readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
+import { API, HEADERS } from "./leaguepedia.mjs";
 
-const API = "https://lol.fandom.com/api.php";
 const PER_REQUEST = 20;
 const PAUSE_MS = 3000;
 
@@ -28,7 +28,7 @@ for (let i = 0; i < keys.length; i += PER_REQUEST) {
     format: "json",
     formatversion: "2",
   });
-  const response = await fetch(`${API}?${query}`, { headers: { "User-Agent": "flol-data-snapshot/1.0 (one-off snapshot)" } });
+  const response = await fetch(`${API}?${query}`, { headers: HEADERS });
   if (!response.ok) throw new Error(`Leaguepedia answered ${response.status}.`);
   for (const page of (await response.json()).query.pages) {
     const key = page.title.split(":", 2)[1];

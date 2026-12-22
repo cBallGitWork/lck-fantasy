@@ -25,12 +25,6 @@
 .transfers__back {
   min-height: var(--m-row);
   padding: 0 var(--s-4);
-  font: inherit;
-  font-weight: var(--w-semi);
-  color: var(--text);
-  background: none;
-  border: var(--m-rule) solid var(--text);
-  cursor: pointer;
 }
 /* The phone: the deadline on its own line, so Confirm stays inside the sheet. */
 @media (max-width: 600px) {

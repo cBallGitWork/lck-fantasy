@@ -1,11 +1,5 @@
 .outlined-key {
-  font: inherit;
-  font-weight: var(--w-semi);
   padding: var(--s-2) var(--s-4);
-  color: var(--text);
-  background: none;
-  border: var(--m-rule) solid var(--text);
-  cursor: pointer;
 }
 /* A key that ends something, in its confirm sheet (plate.md, Parts; Craig, 27 Nov 2026). */
 .outlined-key--ends {

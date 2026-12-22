@@ -24,6 +24,16 @@ a {
   border: 0;
   cursor: pointer;
 }
+/* An outlined key: its words semi-bold in the page's type, edged in --text. Its part sets its size and
+   padding: `:where`, so the part's own CSS wins whichever loads first (a build puts the parts' before this file). */
+:where(.key-outlined) {
+  font: inherit;
+  font-weight: var(--w-semi);
+  color: var(--text);
+  background: none;
+  border: var(--m-rule) solid var(--text);
+  cursor: pointer;
+}
 .num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;

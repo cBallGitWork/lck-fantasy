@@ -20,7 +20,7 @@ export function Confirmed({ week, confirms, onUndo }: { week: string; confirms: 
             <span className="transfers__when quiet">{whenCost(c.local, costLabel(c.hit))}</span>
           </div>
           {i === 0 && (
-            <button type="button" className="transfers__undo" onClick={() => onUndo(c.id)}>
+            <button type="button" className="transfers__undo key-outlined" onClick={() => onUndo(c.id)}>
               {WORDS.undo}
             </button>
           )}

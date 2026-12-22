@@ -83,7 +83,7 @@ export function ConfirmSheet({
         <span className="transfers__sheet-deadline">
           <Deadline local={deadline.local} />
         </span>
-        <button type="button" className="transfers__back" onClick={onBack}>
+        <button type="button" className="transfers__back key-outlined" onClick={onBack}>
           {WORDS.back}
         </button>
         <MainAction saves onClick={onConfirm}>{WORDS.confirm}</MainAction>

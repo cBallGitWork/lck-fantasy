@@ -26,12 +26,6 @@
   min-width: var(--m-col-figure);
   min-height: var(--m-target);
   padding: 0 var(--s-3);
-  font: inherit;
-  font-weight: var(--w-semi);
-  color: var(--text);
-  background: none;
-  border: var(--m-rule) solid var(--text);
-  cursor: pointer;
 }
 
 /* On a phone the buffs are one row of three tiles (approved/pick-team/390.png): icon, name, state, then the key under them. */

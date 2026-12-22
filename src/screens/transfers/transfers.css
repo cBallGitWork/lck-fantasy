@@ -93,12 +93,6 @@
 .transfers__undo {
   min-height: var(--s-6);
   padding: 0 var(--s-3);
-  font: inherit;
-  font-weight: var(--w-semi);
-  color: var(--text);
-  background: none;
-  border: var(--m-rule) solid var(--text);
-  cursor: pointer;
 }
 
 /* The tables, the list's and List view's: Panel's ruled 40px rows (`panel__rows`), figures right. */

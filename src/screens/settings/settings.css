@@ -68,7 +68,6 @@
   border-bottom: var(--s-1) solid var(--banner-rule);
 }
 .settings__banner-hangul {
-  color: var(--banner);
   font-size: var(--size-head);
   font-weight: var(--w-bold);
 }

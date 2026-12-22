@@ -1,6 +1,6 @@
 // Settings' words, named once. Every word a player reads on this screen lives here.
 
-import { plural } from "../../parts";
+import { plural, pointsOf } from "../../parts";
 import type { SettingsTab, SettingsValues, ThemeChoice } from "./settings";
 
 export const WORDS = {
@@ -109,7 +109,7 @@ export const deleteTeam = (region: string) => `Delete ${region} team`;
 export const deleteTeamTitle = (region: string) => `${deleteTeam(region)}?`;
 
 /** `Weeks 1–3 · 187 pts`: the weeks played and the points they scored. */
-export const weeksPoints = (from: number, to: number, points: number) => `Weeks ${from}–${to} · ${points} pts`;
+export const weeksPoints = (from: number, to: number, points: number) => `Weeks ${from}–${to} · ${pointsOf(points)} pts`;
 
 /** `Ranks in 5 leagues`. */
 export const ranksIn = (leagues: number) => `Ranks in ${plural(leagues, "league")}`;

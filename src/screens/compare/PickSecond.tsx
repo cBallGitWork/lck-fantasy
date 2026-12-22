@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Empty, money, Table, TeamCode } from "../../parts";
+import { Cake, Empty, money, Table, TeamCode } from "../../parts";
 import { searchGroups } from "./rules";
 import type { ComparePlayer, SearchRow } from "./fixtures";
 import { findA, moreRoles, noneFound, ROLE_PLURAL } from "./words";
@@ -46,7 +46,16 @@ export function PickSecond({
             onRow={(row) => (canPick(row.name) ? () => onPick(row.name) : undefined)}
             columns={[
               { key: "team", width: "colFigure", className: "quiet", cell: (row) => <TeamCode team={row.team} /> },
-              { key: "name", className: "compare__result-name", cell: (row) => row.name },
+              {
+                key: "name",
+                className: "compare__result-name",
+                cell: (row) => (
+                  <>
+                    {row.name}
+                    <Cake name={row.name} />
+                  </>
+                ),
+              },
               { key: "price", width: "colPrice", className: "compare__result-price", cell: (row) => money(row.priceM) },
               { key: "points", className: "compare__result-points", cell: (row) => row.points },
             ]}

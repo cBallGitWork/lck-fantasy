@@ -43,7 +43,7 @@ export function eventOf(line: LineWord): EventKind {
   return kind;
 }
 
-/** One name on an event's side: a player and how many games he earned it in, or a coach and those games (1 on). */
+/** One name on an event's side: a player and how many times he earned it, or a coach and those games (1 on). */
 export type EventName = { person: Person; count: number } | { person: Person; games: number[] };
 
 export interface EventRow {
@@ -54,10 +54,10 @@ export interface EventRow {
   away: EventName[];
 }
 
-/** A team's players who earned the line, each with the games he earned it in; none is an empty side. */
+/** A team's players who earned the line, each with how many times he did, as each solo kill and steal scores (spec/05); none is an empty side. */
 const playersWith = (team: TeamSheet, line: LineWord): EventName[] =>
   team.players.flatMap((p) => {
-    const count = p.games.filter((game) => game?.lines.includes(line)).length;
+    const count = p.games.flatMap((game) => game?.lines ?? []).filter((earned) => earned === line).length;
     return count > 0 ? [{ person: p, count }] : [];
   });
 

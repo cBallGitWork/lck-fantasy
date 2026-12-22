@@ -139,3 +139,9 @@ describe("before the first move", () => {
     expect(out).not.toContain("Changed ");
   });
 });
+
+test("equal moves go by most owned at any price, not by a decimal's rounding (spec/12, Price changes)", () => {
+  const rise = (id: string, wasM: number, nowM: number, ownedPct: number) => ({ ...WEEK4_PRICES.rises[0]!, id, wasM, nowM, ownedPct });
+  const rises = [rise("owned5", 5, 5.2, 5), rise("owned30", 11, 11.2, 30), rise("owned60", 18, 18.2, 60)];
+  expect(biggestFirst(rises).map((row) => row.id)).toEqual(["owned60", "owned30", "owned5"]);
+});

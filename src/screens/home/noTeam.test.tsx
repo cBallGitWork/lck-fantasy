@@ -46,9 +46,8 @@ test("with a team, or while the answer is coming, Home shows", () => {
   }
 });
 
-test("signed out, Home doesn't ask the server", () => {
+test("a visitor lands on the pick-a-team page, never a made-up team, and the server isn't asked (spec/09, Picking as a guest)", () => {
   signedIn.value = false;
-  server.hasTeam = false;
-  expect(home()).toContain(HOME_LIVE.team);
+  expect(home()).not.toContain(HOME_LIVE.team);
   expect(server.asked).toEqual(["skip"]);
 });

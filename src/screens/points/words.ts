@@ -1,6 +1,6 @@
 // Points' words, named once. Every word a player reads on this screen lives here.
 
-import { against, DOT, faceOff, HEADS } from "../../parts";
+import { against, DOT, faceOff, HEADS, pointsOf } from "../../parts";
 import type { StartersProgress } from "./progress";
 import type { WeekPick } from "./types";
 
@@ -53,4 +53,4 @@ export const stillToPlay = (opponent: string) => `, ${against([opponent])}`;
 export const approx = (points: number) => `≈${points}`;
 
 /** `17 ×1.5 · Average Captain 19`: the Captain's working and the average Captain's points (spec/12), once, on his card. */
-export const captainNote = (before: number, by: number, who: string, average: number) => `${before} ×${by}${DOT}Average ${who} ${average}`;
+export const captainNote = (before: number, by: number, who: string, average: number) => `${pointsOf(before)} ×${by}${DOT}Average ${who} ${pointsOf(average)}`;

@@ -3,7 +3,7 @@
 // only the draft; Save makes the draft the saved team, Reset drops it.
 
 import { SAVED_NEWS } from "../../parts";
-import { isBench, LINEUP_ORDER, markNews, type PersonRole, type SquadSlot } from "../../rift";
+import { isBench, LINEUP_ORDER, markNews, SQUAD_SLOTS, type PersonRole, type SquadSlot } from "../../rift";
 import type { BuffEffect } from "../../../convex/squads/buffs";
 import { secondCaptainNews } from "./words";
 
@@ -55,7 +55,7 @@ export type PickAction =
 
 /** The slot a player stands in. */
 export function slotOf(team: PickTeam, id: string): SquadSlot | undefined {
-  return (Object.keys(team.slots) as SquadSlot[]).find((slot) => team.slots[slot] === id);
+  return SQUAD_SLOTS.find((slot) => team.slots[slot] === id);
 }
 
 /** Whether a player can stand in a slot: a role slot takes its own role, the Flex and the bench any role, the coach's slot only the coach (spec/01). */
@@ -73,7 +73,7 @@ function fits(slot: SquadSlot, role: PersonRole): boolean {
 export function swapIds(team: PickTeam, id: string, roleOf: (id: string) => PersonRole): Set<string> {
   const from = slotOf(team, id);
   if (!from) return new Set();
-  const partners = (Object.keys(team.slots) as SquadSlot[]).filter((to) => {
+  const partners = SQUAD_SLOTS.filter((to) => {
     if (to === from) return false;
     return fits(to, roleOf(id)) && fits(from, roleOf(team.slots[to]));
   });
@@ -149,7 +149,7 @@ const markMoved = (saved: PickTeam, draft: PickTeam, from?: string, to?: string)
 export function changeCount(saved: PickTeam, draft: PickTeam, landed?: string): number {
   const seen = new Set<SquadSlot>();
   let swaps = 0;
-  for (const start of Object.keys(saved.slots) as SquadSlot[]) {
+  for (const start of SQUAD_SLOTS) {
     if (seen.has(start)) continue;
     const traded = tradedThrough(saved, draft, start);
     for (const slot of traded) seen.add(slot);

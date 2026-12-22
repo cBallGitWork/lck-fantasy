@@ -1,18 +1,18 @@
 import { useCallback, useState } from "react";
 import { allPicks, type Squad } from "../../../convex/squads/squad";
 import { Cake, cx, Deadline, formatWon, MainAction, NO_SIGN_IN, NONE, OutlinedKey, PageFrame, PageHead, Toast, ViewToggle, type SignIn } from "../../parts";
-import { BENCH_SLOTS, BenchBar, BenchTile, isBench, LINEUP_ORDER, Rift, RIFT_SLOTS, RIFT_VIEW, ROLE_NAME, Tile, type SquadSlot } from "../../rift";
+import { BENCH_SLOTS, BenchBar, BenchTile, isBench, LINEUP_ORDER, Rift, RIFT_SLOTS, RIFT_VIEW, ROLE_NAME, SQUAD_SLOTS, squadSize, Tile, type SquadSlot } from "../../rift";
 import { firstSort, PlayerList, type ListFilters } from "./PlayerList";
 import {
   add,
   autoFilled,
   bankOf,
+  EMPTY_SQUAD,
   filterFor,
   holders,
   leftToPick,
   removeAt,
   saveBlock,
-  squadSize,
   stillListed,
   teamCapLine,
   unpicked,
@@ -114,6 +114,7 @@ export function FrontDoor(props: FrontDoorProps) {
   };
 
   const held = holders(squad, players);
+  const count = allPicks(squad).length;
   const left = leftToPick(squad, rules.squad);
   const bank = bankOf(squad, players, rules.budget);
   const block = saveBlock(squad, players, rules);
@@ -134,7 +135,7 @@ export function FrontDoor(props: FrontDoorProps) {
       <PageHead title={WORDS.title} hangul={WORDS.hangul} sub={<>{props.competition} {props.week} · <Deadline {...props.deadline} /></>}>
         <div className="pick-team-signed-out__figures">
           <span className="pick-team-signed-out__figure quiet">
-            {WORDS.picked} <b className="num">{allPicks(squad).length} / {allPicks(squad).length + left}</b>
+            {WORDS.picked} <b className="num">{count} / {count + left}</b>
           </span>
           {bank !== null && (
             <span className={cx("pick-team-signed-out__figure quiet", bank < 0 && "pick-team-signed-out__figure--over")}>
@@ -149,7 +150,7 @@ export function FrontDoor(props: FrontDoorProps) {
       <div className="pick-team-signed-out__controls">
         <ViewToggle options={VIEWS} chosen={view} onChoose={setView} label={WORDS.view} />
         <span className="pick-team-signed-out__keys">
-          {allPicks(squad).length > 0 && <OutlinedKey onClick={() => change({ starters: [], bench: [] })}>{WORDS.reset}</OutlinedKey>}
+          {count > 0 && <OutlinedKey onClick={() => change(EMPTY_SQUAD)}>{WORDS.reset}</OutlinedKey>}
           <OutlinedKey onClick={() => change(autoFilled(squad, players, rules, props.random))} disabledReason={left === 0 ? "" : undefined}>
             {WORDS.autoFill}
           </OutlinedKey>
@@ -172,7 +173,7 @@ export function FrontDoor(props: FrontDoorProps) {
       ) : (
         <table className="pick-team-signed-out__squad">
           <tbody>
-            {[...LINEUP_ORDER, ...BENCH_SLOTS].map((slot, i) => {
+            {SQUAD_SLOTS.map((slot, i) => {
               const p = held[slot];
               const name = i < LINEUP_ORDER.length ? ROLE_NAME[slot as keyof typeof ROLE_NAME] : `${WORDS.bench} ${i - LINEUP_ORDER.length + 1}`;
               return (

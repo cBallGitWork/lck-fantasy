@@ -239,7 +239,7 @@ test("the panel's body: a series head, its games with the counted boxed, the sum
 test("the bench bar holds the Rift's tiles, each under its order and role, with no swap key; a bench tile can be chosen", () => {
   const out = text(
     <BenchBar>
-      <BenchTile order={1} role="mid" name="Bdd" team="KT" detail="Didn't play" points="—" state="out" />
+      <BenchTile order={1} role="mid" name="Bdd" team="KT" line="Didn't play" points="—" state="out" />
       <BenchTile order={2} role="jng" name="Cuzz" team="KT" line="v DK · v T1" />
     </BenchBar>,
   );

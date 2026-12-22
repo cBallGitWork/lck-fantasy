@@ -1,8 +1,8 @@
 // The nine after the plan, by role: how the views group them, and how the squad is arranged on confirm
 // (the squad rule, Craig 16 Nov 2026: at least one of each role, any role for any role past that).
 
-import { BENCH_SLOTS, PERSON_ROLES, ROLE_KEYS, type Mark, type PersonRole, type SquadSlot } from "../../rift";
-import { inSlot, outOf, SQUAD_SLOTS, type ListPlayer, type Plan, type SquadPlayer } from "./plan";
+import { BENCH_SLOTS, PERSON_ROLES, ROLE_KEYS, SQUAD_SLOTS, type Mark, type PersonRole, type SquadSlot } from "../../rift";
+import { inSlot, outOf, type ListPlayer, type Plan, type SquadPlayer } from "./plan";
 
 /** One of the nine as the views draw him: his slot, who holds it (the sold one while empty), and whether it is empty. */
 export interface SlotHolder {

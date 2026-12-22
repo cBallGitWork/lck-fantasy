@@ -3,7 +3,7 @@
 // in convex/squads/; this is only what the page shows while the manager is still choosing.
 
 import { against } from "../../parts";
-import { BENCH_SLOTS, LINEUP_ORDER, ROLE_KEYS, ROLE_NAME, type Mark, type PersonRole, type SquadSlot } from "../../rift";
+import { ROLE_KEYS, ROLE_NAME, SQUAD_SLOTS, type Mark, type PersonRole, type SquadSlot } from "../../rift";
 import { teamFull } from "../../parts";
 import { added, removed, restored, roleEmpty, toBuy, WORDS } from "./words";
 
@@ -62,9 +62,6 @@ export interface Step {
 
 /** What the last step did, as the list's top says it. */
 export type Note = Pick<Step, "toast" | "refused">;
-
-/** The nine slots in squad order. */
-export const SQUAD_SLOTS: readonly SquadSlot[] = [...LINEUP_ORDER, ...BENCH_SLOTS];
 
 const soldSlots = (plan: Plan) => SQUAD_SLOTS.filter((slot) => slot in plan.sold);
 const isEmpty = (plan: Plan, slot: SquadSlot) => slot in plan.sold && !plan.sold[slot];

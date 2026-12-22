@@ -3,7 +3,7 @@
 // league (Craig, 19 Nov 2026: "the rift is sacred"). Every point is in a 720 square (`PLAN`); the blue side's
 // base is bottom-left, the red side's top-right.
 
-export type Point = readonly [x: number, y: number];
+import type { RiftPoint } from "./slots";
 
 /** The plan's own square: every point below, and each tile's place (slots.ts), is in it. */
 export const PLAN = 720;
@@ -78,7 +78,7 @@ export const FADE: readonly (readonly [number, number, number, number])[] = [
   [121, 156, 297, 346],
   [597, 569, 401, 377],
 ];
-export const PITS: readonly Point[] = [
+export const PITS: readonly RiftPoint[] = [
   [240, 212],
   [482, 508],
 ];
@@ -87,7 +87,7 @@ export const PIT_R = 26;
 export type Side = "blue" | "red";
 
 /** Towers, inhibitors and each nexus where the game stands them: outer, inner and inhibitor tower for top, mid and bot, then the nexus pair. */
-export const STANDING: Record<Side, { towers: readonly Point[]; inhibs: readonly Point[]; nexus: Point }> = {
+export const STANDING: Record<Side, { towers: readonly RiftPoint[]; inhibs: readonly RiftPoint[]; nexus: RiftPoint }> = {
   blue: {
     towers: [[53, 216], [78, 395], [62, 510], [287, 409], [248, 485], [181, 538], [510, 665], [338, 644], [211, 655], [90, 606], [110, 628]],
     inhibs: [[62, 544], [160, 561], [172, 655]],
@@ -101,7 +101,7 @@ export const STANDING: Record<Side, { towers: readonly Point[]; inhibs: readonly
 };
 
 /** Each base: a quarter of a round stone court cut to the playfield, its well a stone disc in the corner (Craig, 19 Nov 2026). */
-export const COURT: Record<Side, { centre: Point; corner: Point }> = {
+export const COURT: Record<Side, { centre: RiftPoint; corner: RiftPoint }> = {
   blue: { centre: [58, 662], corner: [36, 685.5] },
   red: { centre: [662, 58], corner: [684, 34.5] },
 };

@@ -1,10 +1,11 @@
 // Following's words, named once. Every word a player reads on this screen lives here.
 
 import { CHEER_LABEL, plural, pointsOf } from "../../parts";
+import { SCREEN_NAME } from "../../paths";
 
 export const WORDS = {
   /** The page's title, and its list of the managers you follow. */
-  following: "Following",
+  following: SCREEN_NAME.following,
   hangul: "팔로잉",
   followNoOne: "You follow no one",
   requests: "Requests",

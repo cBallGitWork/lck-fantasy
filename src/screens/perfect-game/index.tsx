@@ -1,7 +1,7 @@
 import { useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { Empty, PageFrame, rememberedView, rememberView, useDevState, VIEW_KEYS, weekInPath, weekSteps } from "../../parts";
+import { NoSuchPage, rememberedView, rememberView, useDevState, VIEW_KEYS, weekInPath, weekSteps } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import type { SlotKey } from "../../rift";
 import { PERFECT_LATEST_WEEK, PERFECT_WEEKS } from "./fixtures";
@@ -25,11 +25,7 @@ export function PerfectGameScreen() {
   const week = weekOf(param);
   const game = week === undefined ? undefined : PERFECT_WEEKS.get(week);
   if (week === undefined || !game)
-    return (
-      <PageFrame screen="perfect-game" active="points" account={SIGNED_IN}>
-        <Empty wholePage title={WORDS.noWeek} />
-      </PageFrame>
-    );
+    return <NoSuchPage screen="perfect-game" active="points" account={SIGNED_IN} title={WORDS.noWeek} />;
   // Keyed by week, so stepping to another week opens with no one tapped.
   return <PerfectGameWeek key={week} game={game} week={week} />;
 }

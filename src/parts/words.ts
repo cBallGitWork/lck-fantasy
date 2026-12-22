@@ -58,13 +58,16 @@ export const birthdayBanner = (name: string) => `${name}'s birthday week`;
 /** A week's name: `Week 3`. */
 export const weekName = (week: number) => `Week ${week}`;
 
+/** A week's series' title, on Home and Perfect game: `Week 3 series`. */
+export const weekSeries = (week: number) => `${weekName(week)} series`;
+
 /** `EO 40%`: a player's effective ownership for the week, on Series and his card (Craig, 9 Dec 2026). */
 export const eoOf = (pct: string) => `EO ${pct}`;
 
 /** A week with its competition: `LCK Week 3`. */
 export const weekLine = (competition: string, week: number) => `${competition} ${weekName(week)}`;
 
-/** The column heads more than one table shows. */
+/** The column heads, panel titles and labels more than one screen shows. */
 export const HEADS = {
   pts: "Pts",
   owned: "Owned",
@@ -79,6 +82,47 @@ export const HEADS = {
   next: "Next",
   form: "Form",
   bench: "Bench",
+  week: "Week",
+  games: "Games",
+  perGame: "Per game",
+  pastSeasons: "Past seasons",
+  view: "View",
+  weeksSeries: "This week's series",
+  allLeagues: "All leagues",
+  freeTransfers: "Free transfers",
+  bank: "Bank",
+} as const;
+
+/** The words the player card and the coach card both show. */
+export const CARD_WORDS = {
+  compare: "Compare",
+  transferOut: "Sell",
+  price: "price",
+  fixtures: "Fixtures",
+  /** History: the price that week, on the week's first row. */
+  weekPrice: "Week price",
+  /** History: the week's points, on the week's first row. */
+  weekPts: "Week pts",
+  /** `Season · 2nd of 10 mids`: under the season's points. */
+  seasonPlace: (place: string) => `${HEADS.season}${DOT}${place}`,
+  /** `form · 2nd`, `owned · 1st`: after the figure in the meta line. */
+  formPlace: (place: string) => `form${DOT}${place}`,
+  ownedPlace: (place: string) => `owned${DOT}${place}`,
+  /** `+1,204 / −310 transfers this week`: the week's transfers in and out. */
+  transfersThisWeek: (inOut: string) => `${inOut} transfers this week`,
+} as const;
+
+/** The scoring lines' names (spec/05) that Series and Stats both show. */
+export const SCORING_LINE = {
+  firstBlood: "First blood",
+  soloKills: "Solo kills",
+  steals: "Steals",
+  goldLead: "Gold lead at 15",
+  deathless: "Deathless",
+  firstTower: "First tower",
+  drakes: "Most drakes",
+  barons: "Most barons",
+  elders: "Most elders",
 } as const;
 
 /** Riot's Legal Jibber Jabber notice, word for word as its policy requires (spec/13, Shirts and crests). */

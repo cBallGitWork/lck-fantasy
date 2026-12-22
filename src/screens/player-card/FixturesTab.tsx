@@ -1,8 +1,8 @@
-import { bestOf, DOT, faceOff, GoLink, Table, YOUR_TIME } from "../../parts";
+import { bestOf, DOT, faceOff, GoLink, Table, weekStarts, YOUR_TIME } from "../../parts";
 import { seriesGo } from "../../paths";
 import type { TeamCode } from "../../fixtures/week3";
 import type { FixtureRow } from "./card";
-import { WeekCell, weekStarts } from "./WeekCell";
+import { WeekCell } from "./WeekCell";
 import { WORDS } from "./words";
 
 /** Fixtures: his team's next series, each opening its page, each week's number once, and your time. */

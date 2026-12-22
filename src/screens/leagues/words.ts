@@ -1,10 +1,11 @@
 // Leagues' words, named once. Every word a player reads on this screen lives here.
 
 import { DOT, HEADS, ordinal, weekName } from "../../parts";
+import { SCREEN_NAME } from "../../paths";
 import type { ChaseTag, CompetitionTabs, TableTab } from "./types";
 
 export const WORDS = {
-  title: "Leagues",
+  title: SCREEN_NAME.leagues,
   hangul: "리그",
   /** The list's sections. */
   general: "General",

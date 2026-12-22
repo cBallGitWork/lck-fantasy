@@ -1,6 +1,6 @@
 // The Series page's words, named once. Every word a player reads on this screen lives here.
 
-import { HEADS } from "../../parts";
+import { HEADS, SCORING_LINE } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { REGION } from "../../../shared/region";
 
@@ -36,17 +36,17 @@ export const WORDS = {
 
 /** Events' rows, in the picture's order: the players' events, then the coach's lines. */
 export const EVENT = {
-  firstBlood: "First blood",
-  solo: "Solo kills",
-  steal: "Steals",
+  firstBlood: SCORING_LINE.firstBlood,
+  solo: SCORING_LINE.soloKills,
+  steal: SCORING_LINE.steals,
   quadra: "Quadras",
   penta: "Pentas",
-  gold: "Gold lead at 15",
-  deathless: "Deathless",
-  firstTower: "First tower",
-  drakes: "Most drakes",
-  baron: "Most barons",
-  elders: "Most elders",
+  gold: SCORING_LINE.goldLead,
+  deathless: SCORING_LINE.deathless,
+  firstTower: SCORING_LINE.firstTower,
+  drakes: SCORING_LINE.drakes,
+  baron: SCORING_LINE.barons,
+  elders: SCORING_LINE.elders,
   quickWin: "Quick win",
 } as const;
 

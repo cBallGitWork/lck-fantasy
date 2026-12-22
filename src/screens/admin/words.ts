@@ -1,6 +1,6 @@
 // The admin section's words: read by the admin alone, never a player.
 import type { AdminRefusal } from "../../../convex/admin/access";
-import { HEADS, weekName } from "../../parts";
+import { HEADS, plural, weekName } from "../../parts";
 import type { AlertKind } from "../../../convex/admin/alertKinds";
 
 export const TABS = ["Sim", "Alerts", "Report"] as const;
@@ -32,7 +32,7 @@ export const WORDS = {
   /** A second press from a moment another press had already played past. */
   ignored: "Ignored: another press had already played that day.",
   /** `2 games replaying`: the keys wait until they're final. */
-  replaying: (games: number) => `${games} game${games === 1 ? "" : "s"} replaying`,
+  replaying: (games: number) => `${plural(games, "game")} replaying`,
   /** `Thu 15 Jan: 2 series played, Week 1 deadline passed`. */
   played: (day: string, series: number, deadlines: number[]) => {
     const passed = deadlines.length === 0 ? "" : `, ${deadlines.map(weekName).join(", ")} deadline${deadlines.length === 1 ? "" : "s"} passed`;

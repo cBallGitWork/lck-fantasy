@@ -1,9 +1,10 @@
 // Price changes' words, named once. Every word a player reads on this screen lives here.
 
 import { HEADS, weekName } from "../../parts";
+import { SCREEN_NAME } from "../../paths";
 
 export const WORDS = {
-  title: "Price changes",
+  title: SCREEN_NAME.priceChanges,
   hangul: "가격 변동",
   /** The table's column heads. */
   player: HEADS.player,

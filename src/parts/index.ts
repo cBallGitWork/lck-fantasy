@@ -72,7 +72,7 @@ export { Placeholder } from "./frame/Placeholder";
 export { PlayerPhoto } from "./display/PlayerPhoto";
 export { chooseOnKey, selectable } from "./util/selectable";
 export { sum } from "../../shared/sum";
-export { weekInPath, weekSteps } from "./util/weeks";
+export { weekInPath, weekStarts, weekSteps } from "./util/weeks";
 export { SectionHead } from "./frame/SectionHead";
 export { SeriesList, type SeriesRow, type SeriesState } from "./display/SeriesList";
 export { SeriesPanel } from "./display/SeriesPanel";
@@ -82,6 +82,7 @@ export { SideSection } from "./frame/SideSection";
 export { SideSponsor } from "./frame/SideSponsor";
 export { SponsorNote } from "./frame/SponsorNote";
 export { Empty, ErrorState, Loading } from "./display/States";
+export { NoSuchPage } from "./frame/NoSuchPage";
 export { Table, type Column } from "./display/Table";
 export { SheetKeys } from "./controls/SheetKeys";
 export { TabPanel, Tabs } from "./controls/Tabs";
@@ -98,6 +99,7 @@ export {
   BACK,
   BUFF_KEYS,
   captainHint,
+  CARD_WORDS,
   CHEER_KEY,
   CHEER_LABEL,
   CHEER_WORD,
@@ -116,6 +118,7 @@ export {
   playBuff,
   RIOT_NOTICE,
   SAVED_NEWS,
+  SCORING_LINE,
   SPONSOR_CHEER,
   TAG_WORD,
   teamFull,
@@ -127,5 +130,6 @@ export {
   VERSUS,
   weekLine,
   weekName,
+  weekSeries,
   YOUR_TIME,
 } from "./words";

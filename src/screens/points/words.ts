@@ -5,18 +5,18 @@ import type { StartersProgress } from "./progress";
 import type { WeekPick } from "./types";
 
 export const WORDS = {
-  seriesTitle: "This week's series",
+  seriesTitle: HEADS.weeksSeries,
   total: HEADS.total,
   average: HEADS.average,
   highest: HEADS.highest,
   watch: "Watch",
-  view: "View",
+  view: HEADS.view,
   /** A player with no games this week, on his tile, his bench tile and his card. */
   didntPlay: "Didn't play",
   noWeek: "No points for this week",
   yourWeek: "Your week",
   leagues: "Leagues",
-  allLeagues: "All leagues",
+  allLeagues: HEADS.allLeagues,
   fullStats: "Full stats",
   /** The heads of the player's card's table; a coach's has no K, D and A. */
   game: "Game",

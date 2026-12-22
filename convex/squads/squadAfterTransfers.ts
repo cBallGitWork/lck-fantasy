@@ -39,8 +39,9 @@ interface Seat<Slot extends StarterSlot | "bench" = StarterSlot | "bench"> {
 
 /** The squad after valid transfers, arranged by role (spec/03):
  *  1. a pick in takes the seat of the pick he replaced where he fits it, as in FPL;
- *  2. each role slot left empty takes a player of that role: a pick in first, then the bench in
- *     bench order, and the flex only last, since a player already starting keeps his place;
+ *  2. each role slot left empty takes a player of that role: a pick in first, wherever step 1 seated
+ *     him, then the bench in bench order, and the flex only last, since a player already starting
+ *     keeps his place;
  *  3. the picks in left over fill the seats left over, the flex before the bench, in transfer order.
  *  Every other pick keeps his seat, so the bench order holds where it can. Throws when no
  *  arrangement exists: check `transferProblems` first. */
@@ -49,6 +50,7 @@ export function arrangeByRole(squad: Squad, transfers: readonly Transfer[]): Squ
   const bench: Seat<"bench">[] = squad.bench.map((pick) => ({ slot: "bench", pick }));
   const seats: Seat[] = [...starters, ...bench];
   const unplaced: Pick[] = [];
+  const boughtKeys = new Set(transfers.map((transfer) => pickKey(transfer.in)));
 
   for (const { out, in: pickIn } of transfers) {
     const seat = seats.find((s) => s.pick !== null && pickKey(s.pick) === pickKey(out));
@@ -69,7 +71,8 @@ export function arrangeByRole(squad: Squad, transfers: readonly Transfer[]): Squ
       seat.pick = unplaced.splice(pickIn, 1)[0]!;
       continue;
     }
-    const donor = [...bench, ...starters.filter((s) => s.slot === "flex")].find((s) => s.pick?.role === role);
+    const holders = [...bench, ...starters.filter((s) => s.slot === "flex")].filter((s) => s.pick?.role === role);
+    const donor = holders.find((s) => boughtKeys.has(pickKey(s.pick!))) ?? holders[0];
     if (!donor) throw new Error(`No ${role} left to fill the ${role} slot.`);
     seat.pick = donor.pick;
     donor.pick = null;

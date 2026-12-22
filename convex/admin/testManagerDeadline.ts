@@ -28,9 +28,10 @@ import testManagerData from "../../data/testManagers.json";
 
 const HABITS: TestManagerHabits = testManagerData.habits;
 
-/** Test managers per run: each save reads the season's prices and rewrites his picks, so a page
- *  stays well inside a mutation's read and write limits, as at sign-up. */
-const PAGE = 25;
+/** Test managers per run: each of a manager's saves reads the season's prices and gameweeks again, and
+ *  the first page reads the form weeks' games too, so ten stays inside a mutation's read limits late in
+ *  a season, where 25 didn't. */
+const PAGE = 10;
 
 /** Seeds a week's rolls apart from his sign-up's (`seeded(n + 1)`) and from his other weeks'. */
 const WEEK_SEED = 1_000;

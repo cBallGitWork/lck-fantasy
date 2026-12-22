@@ -68,6 +68,25 @@ describe("a transfer of any role for any role", () => {
     expect(after.bench).toEqual([bdd, lucid]);
   });
 
+  describe("an empty role slot takes a new player of that role before the bench, wherever he was seated", () => {
+    // Lucid, the old bench jungler, never starts ahead of Canyon, the new one.
+    test("a new jungler paired with a bench sale starts, the same as paired with the jungler's", () => {
+      const squad: Squad = { ...validSquad(), bench: [lucid, bdd] };
+      const crossed = arrangeByRole(squad, [{ out: oner, in: faker }, { out: bdd, in: canyon }]);
+      expect(starterIn(crossed, "jungle")).toBe(canyon);
+      expect(crossed.bench).toEqual([lucid, faker]);
+      expect(arrangeByRole(squad, [{ out: oner, in: canyon }, { out: bdd, in: faker }])).toEqual(crossed);
+    });
+
+    test("a new jungler paired with the flex's sale starts, and the new mid takes the flex", () => {
+      const crossed = arrangeByRole(validSquad(), [{ out: oner, in: faker }, { out: ruler, in: canyon }]);
+      expect(starterIn(crossed, "jungle")).toBe(canyon);
+      expect(starterIn(crossed, "flex")).toBe(faker);
+      expect(crossed.bench).toEqual([bdd, lucid]);
+      expect(arrangeByRole(validSquad(), [{ out: oner, in: canyon }, { out: ruler, in: faker }])).toEqual(crossed);
+    });
+  });
+
   test("the coach is swapped for a coach, into the coach slot", () => {
     const transfers = [{ out: ktCoach, in: coach("dk") }];
     expect(transferProblems(validSquad(), transfers, REGULAR_SETTINGS)).toEqual([]);

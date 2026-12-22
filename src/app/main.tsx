@@ -1,5 +1,3 @@
-// The base styles load before every screen's CSS, so a screen's own wins; a build puts the parts' CSS before them (theme/README.md).
-import "../theme/base.css";
 import { createRoot } from "react-dom/client";
 import { api } from "../../convex/_generated/api";
 import { appTree, convexClient } from "./app";

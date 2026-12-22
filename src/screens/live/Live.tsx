@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { DOT, PageFrame, Placeholder, pointsOf, score as scoreText, useAnnounceChange } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
-import "./live.css";
 import { PointsPanel } from "./Panel";
 import { BugFinal, BugNow, Idle, StreamPicker } from "./Stage";
 import type { LiveBug, LiveDownProps, LiveIdleProps, LiveNowProps, Picker, WeekTotal } from "./types";
 import { WORDS } from "./words";
+// After the Rift's CSS, which Panel brings, so the page's own icon sizes win.
+import "./live.css";
 
 /** What the live region says as a series moves: the score, then your week (`T1 1–0 DK · Your week 94`). */
 export const liveNews = (bug: LiveBug, week: WeekTotal) => `${bug.home} ${scoreText(bug.score)} ${bug.away}${DOT}${WORDS.yourWeek} ${pointsOf(week.total)}`;

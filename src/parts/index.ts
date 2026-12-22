@@ -1,4 +1,7 @@
 // The shared parts. They never import src/rift: the Rift builds on the parts, not the other way.
+// The base styles come first, so a part's own CSS, then a screen's, wins over them. They are loaded here, not in
+// main.tsx: a build puts the parts in their own file, which loads before main.tsx's.
+import "../theme/base.css";
 export { AppFrame, LiveRegion, useAnnounce, useAnnounceChange, useFocusOnceLoaded } from "./frame/AppFrame";
 export { BuffCard, type BuffState } from "./display/BuffCard";
 export { BuffIcon } from "./display/BuffIcon";

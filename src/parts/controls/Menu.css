@@ -2,9 +2,6 @@
   position: relative;
   display: flex;
 }
-.menu__key {
-  color: inherit;
-}
 .menu__list {
   position: absolute;
   right: 0;

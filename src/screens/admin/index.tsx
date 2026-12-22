@@ -6,7 +6,7 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import type { AdminRefusal } from "../../../convex/admin/access";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { SimState } from "../../../convex/admin/sim";
-import { browserZone, Empty, useSignIn } from "../../parts";
+import { browserZone, Empty, type SignIn, useSignIn } from "../../parts";
 import { REGION } from "../../../shared/region";
 import { AdminFrame, AdminPage, Shut, type Alert, type Press, type Read } from "./AdminPage";
 import { WORDS } from "./words";
@@ -57,14 +57,27 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
   );
 }
 
+/** Leaves for the provider's sign-in; what went wrong when it can't, for the page to say. */
+export async function signInError(signIn: SignIn["signIn"], provider: string): Promise<Error | undefined> {
+  try {
+    await signIn(provider);
+    return undefined;
+  } catch (error) {
+    console.error(`Sign-in with ${provider} failed:`, error);
+    return error instanceof Error ? error : new Error(String(error));
+  }
+}
+
 function Admin() {
   const { signedIn, open, signIn } = useSignIn();
+  const [failed, setFailed] = useState<Error>();
+  const onSignIn = (provider: string) => void signInError(signIn, provider).then(setFailed);
   const [refused, setRefused] = useState<AdminRefusal>();
   const onRefused = useCallback((refusal: AdminRefusal) => setRefused(refusal), []);
   if (!signedIn)
     return (
       <AdminFrame>
-        <Shut line={WORDS.refused({ rule: "signedOut" })} providers={open} onSignIn={(provider) => void signIn(provider)} />
+        <Shut line={WORDS.refused({ rule: "signedOut" })} providers={open} failed={failed} onSignIn={onSignIn} />
       </AdminFrame>
     );
   if (refused !== undefined)
@@ -73,7 +86,8 @@ function Admin() {
         <Shut
           line={WORDS.refused(refused)}
           providers={refused.rule === "signedOut" ? open : []}
-          onSignIn={(provider) => void signIn(provider)}
+          failed={failed}
+          onSignIn={onSignIn}
         />
       </AdminFrame>
     );

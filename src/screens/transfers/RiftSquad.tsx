@@ -34,7 +34,7 @@ export function RiftSquad({
 }) {
   return (
     <div className="transfers__rift">
-      <Rift>
+      <Rift fillNarrow>
         {groups.map(({ role, holders }) => {
           const [x, y] = groupAt(role, holders.length);
           return (

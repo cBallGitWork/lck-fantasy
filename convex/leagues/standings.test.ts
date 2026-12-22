@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { api } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { signedInAs } from "../test.setup";
 import { LCK_2027 } from "../world/season";
-import { as, entryOf, newEntry, store, world, type T } from "./store.setup";
+import { LEC_2027, as, entryOf, make, newEntry, passDeadlines, store, world, type T } from "./store.setup";
 
 const standings = api.leagues.standings.leagueStandings;
 const page = api.leagues.page;
@@ -64,6 +64,17 @@ describe("a league's table from stored gameweeks (spec/08, Tables; The Leagues p
   test("an address naming no league reads as none, never an error (plate.md, States: Empty)", async () => {
     const { asCraig } = await pub();
     expect(await asCraig.query(standings, { ...LCK, league: "nobody" })).toBeNull();
+  });
+
+  test("a league's address works in its own region alone (spec/16)", async () => {
+    const { t, t1 } = await world();
+    const lec = await t.mutation(internal.world.season.loadSeason, { data: LEC_2027 });
+    await passDeadlines(t, 0);
+    const caps = await newEntry(t, "Caps Lock", "DE", t1, lec);
+    const { league } = await make(t, caps, "Kneipe");
+    const asCaps = await as(t, caps);
+    expect(await asCaps.query(standings, { ...LCK, league })).toBeNull();
+    expect((await asCaps.query(standings, { ...LCK, competition: "LEC", league }))?.league).toMatchObject({ kind: "private", name: "Kneipe" });
   });
 
   test("until gameweek 1 is final a league has no table (spec/08, Overall tiers)", async () => {

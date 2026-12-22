@@ -31,9 +31,21 @@ export function playedLine(played: Played, zone: string): string {
 
 /** Why the admin section is shut, and, signed out, a key for each sign-in open on the deployment: an
  *  admin signs in like any manager (#617). */
-export function Shut({ line, providers = [], onSignIn }: { line: string; providers?: readonly string[]; onSignIn?: (provider: string) => void }) {
+export function Shut({
+  line,
+  providers = [],
+  failed,
+  onSignIn,
+}: {
+  line: string;
+  providers?: readonly string[];
+  /** Why the last sign-in pressed didn't start. */
+  failed?: Error;
+  onSignIn?: (provider: string) => void;
+}) {
   return (
     <div className="admin__shut">
+      {failed && <Failed error={failed} />}
       <p>{line}</p>
       {providers.length > 0 && (
         <div className="admin__presses">

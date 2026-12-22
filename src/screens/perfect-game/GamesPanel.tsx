@@ -1,6 +1,6 @@
 import { fromSide, seriesById } from "../../fixtures/series";
 import type { Series } from "../../fixtures/week3";
-import { outcome, seriesResult, seriesTitle } from "../../parts";
+import { outcome, pointsOf, seriesResult, seriesTitle } from "../../parts";
 import { cardGo } from "../../paths";
 import { MARK_NAME, PanelFoot, PanelGame, PanelSeries, PanelSum, PanelSumLabel, PlayerPanel, ROLE_NAME } from "../../rift";
 import type { PerfectPlayer, PlayerSeries } from "./types";
@@ -26,7 +26,7 @@ export function GamesPanel({
   const role = ROLE_NAME[player.slot];
   // The Captain is named by his C and his sum's label, so the meta leaves it out.
   const meta = teamRole(player.team, role);
-  const sum = player.series.map((s) => s.points).join(" + ");
+  const sum = player.series.map((s) => pointsOf(s.points)).join(" + ");
   return (
     <PlayerPanel name={player.name} meta={meta} onClose={onClose}>
       {player.series.map((s) => {
@@ -48,7 +48,7 @@ export function GamesPanel({
           </PanelSeries>
         );
       })}
-      <PanelSum lines={player.captain ? <PanelSumLabel>{MARK_NAME.C}</PanelSumLabel> : sum} figure={player.points} />
+      <PanelSum lines={player.captain ? <PanelSumLabel>{MARK_NAME.C}</PanelSumLabel> : sum} figure={pointsOf(player.points)} />
       <PanelFoot go={cardGo(player.id, player.slot === "coach")} />
     </PlayerPanel>
   );

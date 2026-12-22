@@ -1,8 +1,8 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import type { TeamCode } from "../../fixtures/week3";
 import { Columns, Deadline, Empty, PageFrame, PageHead, score, TabPanel, Tabs, ViewToggle } from "../../parts";
 import { Fixtures } from "./FixturesTab";
-import { nextHub, startHub, weeksOf, type HubAction, type HubState, type WeekTab } from "./hubState";
+import { startHub, weeksOf, type HubAction, type HubState, type WeekTab } from "./hubState";
 import { News } from "./News";
 import { Results } from "./ResultsTab";
 import { Standings } from "./StandingsTab";
@@ -44,23 +44,17 @@ export function LckHub({
   data,
   account,
   tab,
-  start,
-  onState,
+  state = startHub(data, tab),
+  onAct: act = () => {},
 }: {
   data: LckHubData;
   account: string | null;
   tab?: HubTab;
-  /** The view it opens on, as its address kept it; else `tab`'s first. */
-  start?: HubState;
-  /** Told each move, so the address keeps the view (focus comes back to a card's link on Back, plate.md:191). */
-  onState?: (state: HubState) => void;
+  /** The view, as its address holds it; else `tab`'s first. */
+  state?: HubState;
+  /** A move on the page, for the address to hold (focus comes back to a card's link on Back, plate.md:191). */
+  onAct?: (action: HubAction) => void;
 }) {
-  const [state, setState] = useState(() => start ?? startHub(data, tab));
-  const act = (action: HubAction) => {
-    const next = nextHub(data, state, action);
-    setState(next);
-    onState?.(next);
-  };
   const stageNames = data.stages.map((s) => s.name);
   const tabsId = useId();
   return (

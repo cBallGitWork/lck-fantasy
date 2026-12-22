@@ -54,6 +54,7 @@ function perfectWeek(week: number, picks: PerfectPick[]): PerfectGameData {
   const players: PerfectPlayer[] = picks.map((pick) => ({ ...pick, id: playerId(pick.name), series: seriesFor(pick, week) }));
   return {
     week: weekLine(COMPETITION, week),
+    weekNumber: week,
     final: series.every((s) => s.state === "final"),
     ...figuresOf(week),
     highestBy: TOP_MANAGER.id,

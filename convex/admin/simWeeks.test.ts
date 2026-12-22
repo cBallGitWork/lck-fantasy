@@ -4,7 +4,6 @@ import { convexTest } from "convex-test";
 import { afterEach, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import { sum } from "../../shared/sum";
-import { MS_PER_HOUR } from "../../shared/time";
 import { OE_2026_ROWS } from "../../tests/support/oe2026";
 import { leaguepedia2026Pages } from "../../tests/support/leaguepedia2026";
 import { ENTRIES_PER_PAGE } from "../gameweeks/pointsStore";
@@ -36,8 +35,6 @@ test("two weeks of Next day score every manager once a week, and Overall's total
   const weekThree = deadlineOf(3);
   const rows = OE_2026_ROWS.filter((row) => Date.parse(`${row.date!.replace(" ", "T")}Z`) < weekThree);
   for (const step of simLoadSteps(rows, leaguepedia2026Pages())) await t.mutation(step.fn, step.args);
-  // The load leaves the clock after gameweek 1's deadline, when nobody signing up scores in it.
-  await t.mutation(internal.admin.clock.startSimClock, { at: deadlineOf(1) - MS_PER_HOUR });
   const finish = () => t.finishAllScheduledFunctions(vi.runAllTimers, MAX_RUNS);
   await t.mutation(internal.admin.testManagerStore.addTestManagers, { year: SIM_PLAN.year, groups: [{ competitions: [SIM_PLAN.league], managers: MANAGERS }] });
   await finish();

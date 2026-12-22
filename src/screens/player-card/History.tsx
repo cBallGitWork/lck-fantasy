@@ -1,10 +1,11 @@
-import { DOT, money, perGame, result, sum, Table } from "../../parts";
+import { DOT, GoLink, money, perGame, pointsOf, result, sum, Table } from "../../parts";
+import { seriesGo } from "../../paths";
 import type { CardHistory, HistoryRow } from "./card";
 import { WeekCell, weekStarts } from "./WeekCell";
 import { WORDS } from "./words";
 
 /**
- * History: each series with games, K/D/A and points, each week's price and total once; then past LCK
+ * History: each series, opening its page, with games, K/D/A and points, each week's price and total once; then past LCK
  * seasons scored by Flol. `shown` is the rows the strip doesn't show; a week's total still counts them all.
  */
 export function History({ history, shown }: { history: CardHistory; shown: HistoryRow[] }) {
@@ -20,12 +21,20 @@ export function History({ history, shown }: { history: CardHistory; shown: Histo
         rowKey={(r) => r.id}
         columns={[
           { key: "week", head: WORDS.week, cell: (r) => <WeekCell week={r.week} starts={starts.has(r.id)} /> },
-          { key: "series", head: WORDS.series, cell: (r) => `${r.day}${DOT}${result(r.score)} ${r.opponent}` },
+          {
+            key: "series",
+            head: WORDS.series,
+            cell: (r) => (
+              <GoLink go={seriesGo(r.id)} className="hover-line hit-target">
+                {`${r.day}${DOT}${result(r.score)} ${r.opponent}`}
+              </GoLink>
+            ),
+          },
           { key: "games", head: WORDS.games, figure: true, cell: (r) => r.games },
           { key: "kda", head: WORDS.kda, figure: true, cell: (r) => r.kda },
           { key: "price", head: WORDS.weekPrice, figure: true, cell: (r) => <span className="player-card__quiet quiet">{onStart(r, money(r.priceM))}</span> },
-          { key: "points", head: WORDS.pts, figure: true, cell: (r) => <b>{r.points}</b> },
-          { key: "weekPoints", head: WORDS.weekPts, figure: true, cell: (r) => <b>{onStart(r, weekPoints(r.week))}</b> },
+          { key: "points", head: WORDS.pts, figure: true, cell: (r) => <b>{pointsOf(r.points)}</b> },
+          { key: "weekPoints", head: WORDS.weekPts, figure: true, cell: (r) => <b>{onStart(r, pointsOf(weekPoints(r.week)))}</b> },
         ]}
       />
       <h3 className="player-card__section">
@@ -41,7 +50,7 @@ export function History({ history, shown }: { history: CardHistory; shown: Histo
           { key: "games", head: WORDS.games, figure: true, cell: (s) => s.games },
           { key: "kda", head: WORDS.kda, figure: true, cell: (s) => s.kda },
           { key: "perGame", head: WORDS.perGame, figure: true, cell: (s) => <span className="player-card__quiet quiet">{perGame(s.points, s.games)}</span> },
-          { key: "points", head: WORDS.pts, figure: true, cell: (s) => <b>{s.points}</b> },
+          { key: "points", head: WORDS.pts, figure: true, cell: (s) => <b>{pointsOf(s.points)}</b> },
           { key: "end", head: "", cell: () => null },
         ]}
       />

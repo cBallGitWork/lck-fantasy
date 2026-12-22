@@ -1,10 +1,11 @@
-import { bestOf, DOT, faceOff, Table, YOUR_TIME } from "../../parts";
+import { bestOf, DOT, faceOff, GoLink, Table, YOUR_TIME } from "../../parts";
+import { seriesGo } from "../../paths";
 import type { TeamCode } from "../../fixtures/week3";
 import type { FixtureRow } from "./card";
 import { WeekCell, weekStarts } from "./WeekCell";
 import { WORDS } from "./words";
 
-/** Fixtures: his team's next series, each week's number once, and your time. */
+/** Fixtures: his team's next series, each opening its page, each week's number once, and your time. */
 export function FixturesTab({ team, rows }: { team: TeamCode; rows: FixtureRow[] }) {
   const starts = weekStarts(rows);
   return (
@@ -19,13 +20,13 @@ export function FixturesTab({ team, rows }: { team: TeamCode; rows: FixtureRow[]
             key: "series",
             head: WORDS.series,
             cell: (r) => (
-              <>
+              <GoLink go={seriesGo(r.id)} className="hover-line hit-target">
                 {r.day}
                 {DOT}
                 <b>{faceOff(team, r.opponent)}</b>
                 {DOT}
                 {bestOf(r.bestOf)}
-              </>
+              </GoLink>
             ),
           },
           { key: "local", head: YOUR_TIME, figure: true, cell: (r) => r.local },

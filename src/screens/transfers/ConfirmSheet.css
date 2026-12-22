@@ -39,3 +39,13 @@
   border: var(--m-rule) solid var(--text);
   cursor: pointer;
 }
+/* The phone: the deadline on its own line, so Confirm stays inside the sheet. */
+@media (max-width: 600px) {
+  .transfers__sheet-keys {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .transfers__sheet-deadline {
+    flex-basis: 100%;
+  }
+}

@@ -32,6 +32,7 @@ test("each Week 3 game's points are what spec/05 gives its K/D/A and lines; a co
   const squad: (PointsPlayer & { plays?: string })[] = [...POINTS_FIXTURE.starters, ...POINTS_FIXTURE.bench];
   for (const p of squad) {
     for (const s of p.series) {
+      if (s.state === "next") continue;
       for (const g of s.games) {
         const live = g.clock !== undefined;
         const worked = g.kda ? playerGame(p.plays ?? p.role, g.kda, g.lines, live) : g.lines.length;

@@ -9,9 +9,8 @@ import { ENTRIES_PER_PAGE } from "../gameweeks/pointsStore";
 import { allPicks, pickKey, type Pick, type Squad } from "./squad";
 import { fullStrengthLine } from "./squads.fixture";
 import { writeWeek } from "./storedWeek";
-import { SQUAD, clozer, faker, kingen, m, player, scout, season, world, zeus } from "./weekStore.setup";
+import { SQUAD, clozer, faker, kingen, m, player, scout, season, won, world, zeus } from "./weekStore.setup";
 
-const won = (handle: string) => MADE_UP_2027.prices[0]!.picks.find((p) => p.handle === handle)!.won;
 const BUDGET = MADE_UP_2027.settings.budget!;
 const bdd = player("Bdd", "KT", "mid");
 
@@ -20,17 +19,12 @@ async function split2(data = season([1, 2, 2])) {
   const one = await world(data);
   await one.pass(1);
   const seasonId = await one.t.run(async (ctx) => (await ctx.db.query("seasons").first())!._id);
-  /** A price for `pick` from `fromGameweek`, as a split's fresh prices or a move store it. */
-  const price = (pick: Pick, fromGameweek: number, money: number) =>
-    one.t.run(async (ctx) => {
-      await ctx.db.insert("prices", { season: seasonId, fromGameweek, team: pick.teamId, role: pick.role, handle: pick.id, won: money });
-    });
   /** Passes Split 2's first deadline and runs its deadline job, as the cron does. */
   const deadline = async () => {
     await one.pass(2);
     await one.t.action(internal.squads.priceMoveStore.movePrices, { season: seasonId, gameweeks: [2] });
   };
-  return { ...one, seasonId, price, deadline };
+  return { ...one, seasonId, deadline };
 }
 
 /** SQUAD with `out` swapped for `pickIn` where he stood. */
@@ -64,6 +58,13 @@ describe("Split 2 starts on an empty pitch (spec/03, Between the splits; Craig, 
     expect(await refusal(saveSplitTeam(2, thirdHle))).toMatchObject({ rule: "squad", problems: [{ rule: "overTeamCap", teamId: "HLE" }] });
   });
 
+  test("a new team's picks are the market's: one sent as another team's, or with no price, is refused (spec/01, spec/03)", async () => {
+    const { saveSplitTeam } = await split2();
+    // Faker sent as Gen.G's would slip past the cap of 2 from T1.
+    expect(await refusal(saveSplitTeam(2, swapped("Faker", player("Faker", "GEN", "mid"))))).toEqual({ rule: "offRoster", pickId: "Faker" });
+    expect(await refusal(saveSplitTeam(2, swapped("Faker", player("Nobody", "NS", "mid"))))).toEqual({ rule: "unpriced", pickId: "Nobody" });
+  });
+
   test("Split 1's first week is no new start: its team is changed by transfers", async () => {
     const { saveSplitTeam } = await world(season([1, 2, 2]));
     expect(await refusal(saveSplitTeam(1, SQUAD))).toEqual({ rule: "teamSaved", gameweek: 1 });
@@ -94,6 +95,15 @@ describe("a manager who saves no Split 2 team keeps his Split 1 team, fixed by F
     expect(week.armband).toEqual({ captain: "Bdd" });
     expect(week.buyPrices["player:Bdd"]).toBe(won("Bdd"));
     expect(await bank()).toBe(-m(3) + won("Faker") + m(9) - won("Bdd"));
+  });
+
+  test("a kept player who moved team counts for his new one: Clear's move to T1 makes three, so Faker, the dearest, goes (spec/01)", async () => {
+    const { read, price, deadline } = await split2();
+    await price(player("Clear", "T1", "top"), 2, won("Clear"));
+    await deadline();
+    const picks = allPicks((await read(2))!.squad);
+    expect(picks.filter((pick) => pick.teamId === "T1").map((pick) => pick.id).sort()).toEqual(["Clear", "Oner"]);
+    expect(picks.map((pick) => pick.id)).not.toContain("Faker");
   });
 
   test("a kept team within the budget stands as it was, its bank the budget less its Split 2 value", async () => {

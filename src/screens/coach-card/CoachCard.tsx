@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { beyondStrip, BirthdayBanner, Cake, Crest, Empty, inOut, LinkGo, money, oneDecimal, ordinal, OutlinedKey, pct, perGame, placeOf, PriceMove, SeriesStrip, SideSection, signed, Table, TabPanel, Tabs, Tag } from "../../parts";
+import { beyondStrip, BirthdayBanner, Cake, Crest, Empty, inOut, LinkGo, money, oneDecimal, ordinal, OutlinedKey, pct, perGame, placeOf, pointsOf, PriceMove, SeriesStrip, SideSection, signed, Table, TabPanel, Tabs, Tag } from "../../parts";
 import { playerId } from "../../fixtures/week3";
 import { compareGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
@@ -43,7 +43,7 @@ export function CoachCard({
         </div>
         <div className="coach-card__side">
           <p className="coach-card__hero">
-            <b className="coach-card__hero-figure num">{season.points}</b>
+            <b className="coach-card__hero-figure num">{pointsOf(season.points)}</b>
             <span className="quiet">
               {seasonPlace(placeOf(season.rank, coachesOf(season.of)))}
             </span>
@@ -62,10 +62,10 @@ export function CoachCard({
         <Figure figure={pct(meta.ownedPct)}>{ownedPlace(ordinal(meta.ownedRank))}</Figure>
         {meta.transfers && <span className="quiet">{transfersThisWeek(inOut(meta.transfers.in, meta.transfers.out))}</span>}
       </div>
-      <div className="coach-card__body">
+      <div className="coach-card__body table__words-narrow">
         <div className="coach-card__left">
           <SeriesStrip past={data.past} next={data.next} />
-          <Tabs id={tabsId} tabs={COACH_TABS} chosen={tab} onChoose={onTab} label={WORDS.card} />
+          <Tabs closePhone id={tabsId} tabs={COACH_TABS} chosen={tab} onChoose={onTab} label={WORDS.card} />
           <TabPanel id={tabsId} className="coach-card__main">
             <TabBody data={data} tab={tab} />
           </TabPanel>

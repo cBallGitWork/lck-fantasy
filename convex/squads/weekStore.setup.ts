@@ -10,7 +10,7 @@ import type { QueryCtx } from "../_generated/server";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import schema from "../schema";
 import { modules, signedInAs } from "../test.setup";
-import { requireSeasonById, type SeasonFile } from "../world/season";
+import { pricedPickOf, requireSeasonById, type SeasonFile } from "../world/season";
 import { MADE_UP_2027 } from "../world/season.fixture";
 import { lckOeId } from "../world/teams.fixture";
 import type { Pick, Squad } from "./squad";
@@ -22,6 +22,8 @@ export const ACCOUNT = "craig";
 const at = (ms: number) => new Date(ms).toISOString();
 export const player = (id: string, teamId: string, role: Pick["role"]): Pick => ({ id, teamId, role });
 export const m = (won: number) => won * WON_PER_M;
+/** A player's made-up first price, by handle. */
+export const won = (handle: string) => MADE_UP_2027.prices[0]!.picks.find((p) => p.handle === handle)!.won;
 
 export const zeus = player("Zeus", "HLE", "top");
 export const oner = player("Oner", "T1", "jungle");
@@ -92,6 +94,12 @@ export async function world(data = season()) {
     saveSplitTeam: (gameweek: number, squad: Squad) => me.mutation(internal.squads.splitBreakStore.saveSplitTeam, { ...args(gameweek), squad }),
     read: (gameweek: number) => weekOf(t, entry, gameweek),
     bank: () => t.run(async (ctx) => (await ctx.db.get(entry))!.bank),
+    /** A price for `pick` from `fromGameweek`, as a move or a split's fresh prices store it. */
+    price: (pick: Pick, fromGameweek: number, money: number) =>
+      t.run(async (ctx) => {
+        const { _id } = (await ctx.db.query("seasons").first())!;
+        await ctx.db.insert("prices", { season: _id, fromGameweek, ...pricedPickOf(pick), won: money });
+      }),
     /** Moves gameweek `number`'s deadline `ago` into the past, the week after loaded by default, and
      *  every earlier one an hour apart before it. */
     pass: (number: number, ago = LOADED) =>

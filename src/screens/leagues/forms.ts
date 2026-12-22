@@ -2,7 +2,7 @@
 import type { LeagueSummary, LeagueView, NewTable, PrivateEntry, PrivateLeague, ScoringWeek } from "./types";
 import type { LeagueRefusal } from "../../../convex/leagues/store";
 import type { WrongCode } from "../../../convex/leagues/wrongCodes";
-import { momentIn } from "../../parts";
+import { momentIn, ownOf } from "../../parts";
 import { atCap, joinPausedTill, otherRegionCode, WORDS } from "./words";
 
 /** Which sheet is open over the page, and the league it is about. */
@@ -91,10 +91,10 @@ type Opened = { kind: "mine" | "visiting"; view: LeagueView } | { kind: "deleted
 
 /** A league's address, member or not, opens its table; a deleted league says so, even as you view it (spec/08; Craig, 8 Dec 2026). */
 export function openedAt(mine: MyLeagues, others: Readonly<Record<string, LeagueView>>, deleted: ReadonlySet<string>, id: string): Opened {
-  const view = mine.views[id];
+  const view = ownOf(mine.views, id);
   if (view) return { kind: "mine", view };
   if (deleted.has(id)) return { kind: "deleted" };
-  const theirs = others[id];
+  const theirs = ownOf(others, id);
   return theirs ? { kind: "visiting", view: theirs } : { kind: "none" };
 }
 

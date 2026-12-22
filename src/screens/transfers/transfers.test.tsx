@@ -37,13 +37,13 @@ describe("Rift view mid-transfer (approved/transfers/1440.png)", () => {
   });
 
   test("Your transfers beside it: free transfers, cost and bank on their chips, the draft, Reset, Review and confirm", () => {
-    expectInOrder(out, ["Your transfers", "Free transfers0", "Cost−6", "Bank₩5.5m", "Siwoo ₩11.5m → Kingen ₩6.5m", "−6", "Reset", "Review and confirm ›"]);
-    expect(page).toMatch(/transfers__chip-red">−6/);
+    expectInOrder(out, ["Your transfers", "Free transfers0", "Cost−6 pts", "Bank₩5.5m", "Siwoo ₩11.5m → Kingen ₩6.5m", "−6 pts", "Reset", "Review and confirm ›"]);
+    expect(page).toMatch(/transfers__chip-red">−6 pts</);
     expect(page).toMatch(/transfers__chip-green">₩5.5m/);
   });
 
   test("Confirmed · Week 4 under it: newest first, when and what it cost, Undo on the newest only", () => {
-    expectInOrder(out, ["Confirmed · Week 4", "Kiin → Zeus", "Tue 9:10pm · −6", "Undo", "Peyz → Ruler, Lehends → Delight", "Mon 6:02pm · No cost"]);
+    expectInOrder(out, ["Confirmed · Week 4", "Kiin → Zeus", "Tue 9:10pm · −6 pts", "Undo", "Peyz → Ruler, Lehends → Delight", "Mon 6:02pm · No cost"]);
     expect(out.match(/Undo/g)).toHaveLength(1);
   });
 
@@ -151,7 +151,7 @@ describe("the confirm sheet (approved/transfers/1440-confirm.png)", () => {
       "→",
       "Hype KRX ₩5.5m",
       "Free transfers used0",
-      "Cost−12",
+      "Cost−12 pts",
       "Bank₩0.5m → ₩5.0m",
       "Deadline Wed 7:45am",
       "Back",
@@ -209,14 +209,14 @@ describe("once Siwoo → Kingen is confirmed (#215)", () => {
   });
 
   test("the swap heads Confirmed · Week 4 with its cost and the only Undo", () => {
-    expectInOrder(out, ["Confirmed · Week 4", "Siwoo → Kingen", "Tue 10:00pm · −6", "Undo", "Kiin → Zeus", "Peyz → Ruler"]);
+    expectInOrder(out, ["Confirmed · Week 4", "Siwoo → Kingen", "Tue 10:00pm · −6 pts", "Undo", "Kiin → Zeus", "Peyz → Ruler"]);
     expect(out.match(/Undo/g)).toHaveLength(1);
   });
 });
 
 test("confirms on different days list newest first, whatever order they come in, the latest with the only Undo", () => {
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} confirms={[...TRANSFERS_PICTURE.confirms].reverse()} />);
-  expectInOrder(out, ["Confirmed · Week 4", "Kiin → Zeus", "Tue 9:10pm · −6", "Undo", "Peyz → Ruler, Lehends → Delight", "Mon 6:02pm · No cost"]);
+  expectInOrder(out, ["Confirmed · Week 4", "Kiin → Zeus", "Tue 9:10pm · −6 pts", "Undo", "Peyz → Ruler, Lehends → Delight", "Mon 6:02pm · No cost"]);
   expect(out.match(/Undo/g)).toHaveLength(1);
 });
 
@@ -240,7 +240,7 @@ describe("what the last step did, at the list's top", () => {
 
 describe("Rift view or List view", () => {
   test("the first visit opens on Rift view", () => {
-    expect(html(<TransfersPage {...TRANSFERS_PICTURE} />)).toContain('class="rift"');
+    expect(html(<TransfersPage {...TRANSFERS_PICTURE} />)).toContain('class="rift rift--fill-narrow"');
   });
 
   test("the manager's last choice, List view, is what opens", () => {

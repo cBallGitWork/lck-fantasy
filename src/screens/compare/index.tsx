@@ -1,8 +1,8 @@
 import { Navigate, redirect, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { PageFrame, useDevState } from "../../parts";
-import { COMPARE_WITH_SEARCH, compareGo, PATHS } from "../../paths";
+import { PageFrame, useBackToOpener, useDevState } from "../../parts";
+import { cardGo, COMPARE_WITH_SEARCH, compareGo, PATHS } from "../../paths";
 import { CompareSheet, HeadToHead } from "./HeadToHead";
 import { COMPARE_PLAYERS, FAKER, fixtureSecond, SEARCH_ROWS, type ComparePlayer, type SearchRow } from "./fixtures";
 import { PickSecond } from "./PickSecond";
@@ -11,7 +11,8 @@ import { canFace } from "./rules";
 /**
  * Compare (docs/design/approved/compare/): two players side by side, a card over the card it
  * opened from. Change › reopens the search; picking a player compares him; ✕ goes back to the
- * first player's card. The made-up Faker v Chovy until the backend feeds these props.
+ * card it opened from, or, opened from a link, to the first player's. The made-up Faker v Chovy
+ * until the backend feeds these props.
  */
 export function ComparePage({
   left = FAKER,
@@ -31,15 +32,12 @@ export function ComparePage({
   /** The second player picked, for the route to keep in the address. */
   onPick?: (second: ComparePlayer) => void;
 }) {
-  const navigate = useNavigate();
+  const backToCard = useBackToOpener(cardGo(left.id, left.role === "coach"));
   const [second, setSecond] = useState(right);
-  const backToCard = () =>
-    left.role === "coach"
-      ? void navigate({ to: PATHS.coachCard, params: { coachId: left.id } })
-      : void navigate({ to: PATHS.playerCard, params: { playerId: left.id } });
+  const [picked, setPicked] = useState(false);
   return (
     <PageFrame screen="compare" account={SIGNED_IN}>
-      <CompareSheet left={left} right={second} onChange={() => setSecond(null)} onClose={onClose ?? backToCard}>
+      <CompareSheet left={left} right={second} backOnChange={picked} onChange={() => setSecond(null)} onClose={onClose ?? backToCard}>
         {second ? (
           <HeadToHead left={left} right={second} />
         ) : (
@@ -48,9 +46,10 @@ export function ComparePage({
             rows={rows}
             canPick={(name) => name in players}
             onPick={(name) => {
-              const picked = players[name] ?? null;
-              setSecond(picked);
-              if (picked) onPick?.(picked);
+              const player = players[name] ?? null;
+              setSecond(player);
+              setPicked(true);
+              if (player) onPick?.(player);
             }}
           />
         )}

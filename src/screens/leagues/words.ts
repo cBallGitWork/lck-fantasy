@@ -1,7 +1,7 @@
 // Leagues' words, named once. Every word a player reads on this screen lives here.
 
 import { DOT, HEADS, ordinal, weekName } from "../../parts";
-import type { ChaseTag } from "./types";
+import type { ChaseTag, CompetitionTabs, TableTab } from "./types";
 
 export const WORDS = {
   title: "Leagues",
@@ -63,6 +63,8 @@ export const WORDS = {
   name: "Name",
   scoringStarts: "Counts from",
   createKey: "Create",
+  /** Why Create a league is off once the season's last deadline has passed (spec/08). */
+  noWeeksLeft: "No weeks left",
   /** Why Create is off. */
   noName: "No name",
   codeOrLink: "Code or link",
@@ -86,9 +88,6 @@ export const WORDS = {
 /** `T1 supporters`: a favourite team's league. */
 export const supporters = (team: string) => `${team} supporters`;
 
-/** `2027 · Split 1`: Overall's season, and the split on a split's tab. */
-export const seasonSplit = (season: string, split: string) => season + DOT + split;
-
 /** `of 212,480`: a general league's size under your rank. */
 export const ofSize = (size: string) => `of ${size}`;
 
@@ -104,8 +103,9 @@ export const joinPausedTill = (when: string) => `Too many wrong codes. Try again
 /** `Too many league changes. Try again Wed 3:40pm.`: the account's league-write limit is reached (spec/09). */
 export const leagueWritesTill = (when: string) => `Too many league changes. Try again ${when}.`;
 
-/** `LCK 2027 · from Week 3`: under a private league's name, its season and the week it counts from (spec/08). */
-export const seasonFrom = (season: string, week: number) => `${season}${DOT}from ${weekName(week)}`;
+/** `LCK 2027 · Split 1 · from Week 3`: under every league's name, its season, the split on a split's tab, and the week a private league counts from (spec/08). */
+export const seasonLine = ({ season, seasonTab }: Pick<CompetitionTabs, "season" | "seasonTab">, tab: TableTab, from?: number) =>
+  [season, ...(tab === seasonTab ? [] : [tab]), ...(from === undefined ? [] : [`from ${weekName(from)}`])].join(DOT);
 
 /** `Week 15 starts Wed 11 Aug`: when a table with none yet starts. */
 export const weekStartsOn = (week: number, starts: string) => `${weekName(week)} starts ${starts}`;

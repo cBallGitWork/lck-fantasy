@@ -179,11 +179,17 @@
   border: var(--m-rule) solid var(--text);
 }
 
-/* The phone has no picture yet: one column, nothing stuck. */
-@media (max-width: 600px) {
+/* Below the Rift's minimum width (plate.md, The phone): one column, Your transfers under the Rift. */
+@media (max-width: 1000px) {
   .transfers__object {
     grid-template-columns: minmax(0, 1fr);
   }
+  .transfers__rift {
+    width: 100%;
+  }
+}
+/* The phone has no picture yet: one column, nothing stuck. */
+@media (max-width: 600px) {
   .transfers__deadline {
     flex-basis: 100%;
     padding-left: 0;
@@ -191,8 +197,5 @@
   }
   .transfers__views {
     margin-left: 0;
-  }
-  .transfers__rift {
-    width: 100%;
   }
 }

@@ -16,7 +16,6 @@ import { joinPausedUntil, wrongCode, type WrongCode } from "./wrongCodes";
 import {
   autoLeagues,
   canChangeFavouriteTeam,
-  currentGameweek,
   joinCode,
   joinProblems,
   mayAct,
@@ -98,7 +97,7 @@ export const changeCountry = internalMutation({
 });
 
 /** A private league in its maker's season, so its region, its maker its first member, counting from
- *  this gameweek or a later one. */
+ *  the next gameweek open for transfers or a later one, never a locked one. */
 export const createPrivateLeague = internalMutation({
   args: { entry: v.id("entries"), name: v.string(), startGameweek: v.number() },
   handler: async (ctx, { entry, ...args }) => createPrivateLeagueFor(ctx, await ownActing(ctx, entry), args),
@@ -110,8 +109,7 @@ export async function createPrivateLeagueFor(ctx: MutationCtx, acting: Acting, {
   const { entry: { _id: entry }, season: { _id: season, settings } } = acting;
   const trimmed = name.trim();
   if (trimmed === "") throw refuseLeague({ rule: "noName" });
-  const gameweeks = await gameweeksOf(ctx, season);
-  const choices = startGameweekChoices(currentGameweek(gameweeks, await now(ctx)), Math.max(...gameweeks.map((gameweek) => gameweek.number)));
+  const choices = startGameweekChoices(await gameweeksOf(ctx, season), await now(ctx)).map((gameweek) => gameweek.number);
   if (!choices.includes(startGameweek)) throw refuseLeague({ rule: "startGameweek", choices });
   await checkJoin(ctx, entry, 0, settings);
   let code: string;

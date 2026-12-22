@@ -1,6 +1,7 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import ts from "typescript";
+import { filesUnder } from "./files";
 
 /** The repo's root, from this file's place in it. */
 export const ROOT = join(import.meta.dirname, "..", "..");
@@ -14,16 +15,9 @@ export interface ShownString {
   text: string;
 }
 
-function walk(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    return statSync(path).isDirectory() ? walk(path) : [path];
-  });
-}
-
 /** Every words file: each screen's or part's `words.ts` under `src/`. */
 export function wordsFiles(): string[] {
-  return walk(join(ROOT, "src")).filter((path) => path.endsWith("/words.ts"));
+  return filesUnder(join(ROOT, "src")).filter((path) => path.endsWith("/words.ts"));
 }
 
 /**

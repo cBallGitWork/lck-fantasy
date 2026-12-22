@@ -5,6 +5,7 @@ import { MADE_UP_2027 } from "../world/season.fixture";
 import { MS_PER_DAY } from "../../shared/time";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
+import { patchGameweek } from "../gameweeks/gameweek.setup";
 import { ENTRIES_PER_PAGE } from "../gameweeks/pointsStore";
 import { allPicks, pickKey, type Pick, type Squad } from "./squad";
 import { fullStrengthLine } from "./squads.fixture";
@@ -71,13 +72,10 @@ describe("Split 2 starts on an empty pitch (spec/03, Between the splits; Craig, 
   });
 
   test("TR-096: between the splits the window is locked until it opens, for a new team and the old alike (spec/03)", async () => {
-    const { t, saveSplitTeam, confirm } = await split2();
+    const { t, seasonId, saveSplitTeam, confirm } = await split2();
     // Gameweek 2 opens Split 2, 20 days off: its window opens 14 days before, in 6 days.
     const deadline = Date.now() + 20 * MS_PER_DAY;
-    await t.run(async (ctx) => {
-      const gameweek = (await ctx.db.query("gameweeks").collect()).find((row) => row.number === 2)!;
-      await ctx.db.patch(gameweek._id, { deadline });
-    });
+    await patchGameweek(t, seasonId, 2, { deadline });
     const locked = { rule: "transfersLocked", opensAt: deadline - 14 * MS_PER_DAY };
     expect(await refusal(saveSplitTeam(2, SQUAD))).toEqual(locked);
     expect(await refusal(confirm(2, [clozer, scout]))).toEqual(locked);

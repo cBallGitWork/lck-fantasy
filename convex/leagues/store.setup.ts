@@ -3,6 +3,7 @@
 import { convexTest } from "convex-test";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
+import { patchGameweek } from "../gameweeks/gameweek.setup";
 import schema from "../schema";
 import { modules, signedInAs } from "../test.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
@@ -88,12 +89,10 @@ export async function entryOf(t: T, teamName: string, country: string, favourite
 }
 
 /** Moves the deadline of the entry's first gameweek an hour into the past. */
-export const passFirstDeadline = (t: T, entry: Id<"entries">) =>
-  t.run(async (ctx) => {
-    const { season, firstGameweek } = (await ctx.db.get(entry))!;
-    const gameweek = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", firstGameweek)).unique())!;
-    await ctx.db.patch(gameweek._id, { deadline: Date.now() - MS_PER_HOUR });
-  });
+export async function passFirstDeadline(t: T, entry: Id<"entries">): Promise<void> {
+  const { season, firstGameweek } = await t.run(async (ctx) => (await ctx.db.get(entry))!);
+  await patchGameweek(t, season, firstGameweek, { deadline: Date.now() - MS_PER_HOUR });
+}
 
 export const kinds = async (t: T, entry: Id<"entries">) =>
   (await (await as(t, entry)).query(store.leaguesOf, { entry })).map((l) => (l.kind === "private" ? l.name : l.kind));

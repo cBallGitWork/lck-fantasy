@@ -7,6 +7,7 @@ import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fix
 import { newEntry, world, type T } from "../leagues/store.setup";
 import { ENTRIES_PER_PAGE, gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import type * as PointsStore from "../gameweeks/pointsStore";
+import { patchGameweek } from "../gameweeks/gameweek.setup";
 import { MADE_UP_2027 } from "../world/season.fixture";
 import { fullStrengthLine } from "./squads.fixture";
 import { latestPicks } from "./storedWeek";
@@ -69,13 +70,19 @@ const save = (t: T, entry: Id<"entries">, gameweek: number, names: string[]) =>
     }
   });
 
+/** The price rows stored from a gameweek. */
+const rowsFrom = (t: T, lck: Id<"seasons">, gameweek: number) =>
+  t.run((ctx) => ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", lck).eq("fromGameweek", gameweek)).collect());
+
 /** The prices stored from a gameweek, by handle or coach's team. */
 async function storedFrom(t: T, lck: Id<"seasons">, gameweek: number) {
-  const rows = await t.run((ctx) => ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", lck).eq("fromGameweek", gameweek)).collect());
-  return new Map(rows.map((row) => [row.handle ?? row.team, row.won]));
+  return new Map((await rowsFrom(t, lck, gameweek)).map((row) => [row.handle ?? row.team, row.won]));
 }
 
 const move = (t: T, lck: Id<"seasons">, gameweek: number) => t.action(movePrices, { season: lck, gameweeks: [gameweek] });
+
+/** Every price move stored. */
+const moves = (t: T) => t.run((ctx) => ctx.db.query("priceMoves").collect());
 
 /** How many of `reads` the function run that made the most made. */
 const mostInOneRun = (reads: { mock: { calls: unknown[][] } }) => {
@@ -125,7 +132,7 @@ describe("each deadline's price move stored (spec/02, Price moves)", () => {
       await ctx.db.insert("prices", { season: lck, fromGameweek: 3, team: "GEN", role: "mid", handle: "Rookie", won: m(5) });
     });
     await move(t, lck, 2);
-    const rows = await t.run((ctx) => ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", lck).eq("fromGameweek", 3)).collect());
+    const rows = await rowsFrom(t, lck, 3);
     expect(rows.find((row) => row.handle === "Ruler")).toMatchObject({ won: pick("Ruler").won + m(0.2), academy: true, setBy: "move" });
     expect(rows.find((row) => row.handle === "Rookie")).toMatchObject({ won: m(5) });
   });
@@ -154,9 +161,7 @@ describe("each deadline's price move stored (spec/02, Price moves)", () => {
 
   test("a week with no series: form, reaching back to his last, doesn't move him", async () => {
     const { t, lck } = await seasonWithGames();
-    await t.run(async (ctx) => {
-      for (const gameweek of await ctx.db.query("gameweeks").collect()) if (gameweek.number === 4) await ctx.db.patch(gameweek._id, { deadline: OE_GAME_1.startedAt + 3 * MS_PER_DAY });
-    });
+    await patchGameweek(t, lck, 4, { deadline: OE_GAME_1.startedAt + 3 * MS_PER_DAY });
     // The split's last deadline is gameweek 4, so gameweek 3 still moves; Clozer played only in gameweek 1.
     expect(await move(t, lck, 3)).toEqual({ moved: 0 });
   });
@@ -167,7 +172,7 @@ describe("each deadline's price move stored (spec/02, Price moves)", () => {
     const { won, ...faker } = pick("Faker");
     await t.run((ctx) => ctx.db.insert("prices", { season: lck, fromGameweek: 5, ...faker, team: "GEN", won, academy: true }));
     await move(t, lck, 2);
-    const rows = await t.run((ctx) => ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", lck).eq("fromGameweek", 3)).collect());
+    const rows = await rowsFrom(t, lck, 3);
     const moved = rows.find((row) => row.handle === "Faker")!;
     expect(moved).toMatchObject({ team: "T1", won: won + m(0.2) });
     expect(moved.academy).toBeUndefined();
@@ -189,25 +194,19 @@ describe("each deadline's price move stored (spec/02, Price moves)", () => {
   test("no move at a split's first deadline, nor its last, as the next split starts on fresh prices", async () => {
     const { t, lck } = await season(1, ["Chovy"]);
     expect(await move(t, lck, 1)).toEqual({ moved: null });
-    await t.run(async (ctx) => {
-      for (const gameweek of await ctx.db.query("gameweeks").collect()) if (gameweek.number === 4) await ctx.db.patch(gameweek._id, { deadline: Date.now() - MS_PER_HOUR });
-    });
+    await patchGameweek(t, lck, 4, { deadline: Date.now() - MS_PER_HOUR });
     expect(await move(t, lck, 4)).toEqual({ moved: null });
     expect((await storedFrom(t, lck, 2)).size).toBe(0);
   });
 
   test("before the deadline, twice, or with no price line is a broken call, said so", async () => {
     const { t, lck } = await season(1, ["Chovy"]);
-    await t.run(async (ctx) => {
-      for (const gameweek of await ctx.db.query("gameweeks").collect()) if (gameweek.number === 3) await ctx.db.patch(gameweek._id, { deadline: Date.now() + MS_PER_HOUR });
-    });
+    await patchGameweek(t, lck, 3, { deadline: Date.now() + MS_PER_HOUR });
     await expect(move(t, lck, 3)).rejects.toThrow("hasn't passed");
     await move(t, lck, 2);
     await expect(move(t, lck, 2)).rejects.toThrow("already stored");
     await t.run((ctx) => ctx.db.patch(lck, { priceLines: undefined }));
-    await t.run(async (ctx) => {
-      for (const gameweek of await ctx.db.query("gameweeks").collect()) if (gameweek.number === 3) await ctx.db.patch(gameweek._id, { deadline: Date.now() - MS_PER_HOUR });
-    });
+    await patchGameweek(t, lck, 3, { deadline: Date.now() - MS_PER_HOUR });
     await expect(move(t, lck, 3)).rejects.toThrow("no price line");
   });
 });
@@ -217,7 +216,6 @@ describe("the real site's deadline job (spec/02, Price moves; spec/03, After a d
     await t.mutation(internal.squads.priceMoveStore.moveDuePrices, {});
     await t.finishAllScheduledFunctions(vi.runAllTimers);
   };
-  const moves = (t: T) => t.run((ctx) => ctx.db.query("priceMoves").collect());
   const priceAlerts = (t: T) => t.run(async (ctx) => (await ctx.db.query("alerts").collect()).filter((alert) => alert.kind === "priceMove"));
 
   afterEach(() => {
@@ -275,12 +273,11 @@ describe("the real site's deadline job (spec/02, Price moves; spec/03, After a d
 
 describe("the move inside Convex's per-function read limits", () => {
   const moveAtDeadline = internal.squads.priceMoveStore.moveAtDeadline;
-  const runs = (t: T) => t.run((ctx) => ctx.db.query("priceMoves").collect());
 
   test("form reaches back week by week for a pick who has never played, no function reading two weeks", async () => {
     const { t, lck } = await seasonWithGames();
     await t.action(moveAtDeadline, { season: lck, gameweek: 3 });
-    expect(await runs(t)).toMatchObject([{ gameweek: 3 }]);
+    expect(await moves(t)).toMatchObject([{ gameweek: 3 }]);
     expect(vi.mocked(gameweekSeriesPoints).mock.calls.map((call) => call[3])).toEqual([2, 1]);
     expect(mostInOneRun(vi.mocked(gameweekSeriesPoints))).toBe(1);
   });

@@ -1,7 +1,8 @@
 // Home's words, named once. Every word a player reads on this screen lives here
 // (approved/home/, as the pictures have them).
 
-import { DOT, HEADS, weekName } from "../../parts";
+import { DOT, HEADS, weekName, weekSeries } from "../../parts";
+import { SCREEN_NAME } from "../../paths";
 import type { FactKind } from "./types";
 
 export const WORDS = {
@@ -14,9 +15,9 @@ export const WORDS = {
   /** The picker's sub-band over your players in the live series, and its figures' head. */
   yourPlayers: "Your players",
   pts: HEADS.pts,
-  pickTeam: "Pick Team",
-  transfers: "Transfers",
-  freeTransfers: "Free transfers",
+  pickTeam: SCREEN_NAME.pickTeam,
+  transfers: SCREEN_NAME.transfers,
+  freeTransfers: HEADS.freeTransfers,
   /** The Deadline panel's row for the buff played for the coming week. */
   buff: "Buff",
   /** The sub-band over the next three deadlines. */
@@ -26,10 +27,10 @@ export const WORDS = {
   average: HEADS.average,
   highest: HEADS.highest,
   owned: HEADS.owned,
-  following: "Following",
+  following: SCREEN_NAME.following,
   allManagers: "All managers",
-  leagues: "Leagues",
-  allLeagues: "All leagues",
+  leagues: SCREEN_NAME.leagues,
+  allLeagues: HEADS.allLeagues,
   /** The sponsor's badge by Overall's tier, its slot until its name is approved. */
   badge: "Sponsor",
   /** A stream's picker, for a screen reader. */
@@ -55,7 +56,7 @@ export const deadlineTitle = (week: number) => `${weekName(week)} deadline`;
 export const lineupTitle = (week: number) => `${weekName(week)} lineup`;
 
 /** `Week 3 series`: the series panel's title. */
-export const seriesTitle = (week: number) => `${weekName(week)} series`;
+export const seriesTitle = weekSeries;
 
 /** `Week 4 so far`: All managers' sub-band over the coming week's transfers. */
 export const weekSoFar = (week: number) => `${weekName(week)} so far`;

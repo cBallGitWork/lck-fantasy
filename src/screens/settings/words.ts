@@ -1,10 +1,11 @@
 // Settings' words, named once. Every word a player reads on this screen lives here.
 
-import { plural, pointsOf } from "../../parts";
+import { BACK, plural, pointsOf } from "../../parts";
+import { SCREEN_NAME } from "../../paths";
 import type { SettingsTab, SettingsValues, ThemeChoice } from "./settings";
 
 export const WORDS = {
-  title: "Settings",
+  title: SCREEN_NAME.settings,
   hangul: "설정",
   /** The tabs, for a reader. */
   tabs: "Settings",
@@ -47,7 +48,7 @@ export const WORDS = {
   deleteTitle: "Delete account?",
   backups: "Backups are deleted within 30 days.",
   keepCopy: "first to keep a copy.",
-  back: "Back",
+  back: BACK,
   /** The Delete sheet's rows. */
   teamAndSquad: "Team and squad",
   pointsAndHistory: "Points and history",

@@ -99,6 +99,7 @@ export {
   BACK,
   BUFF_KEYS,
   captainHint,
+  CARD_WORDS,
   CHEER_KEY,
   CHEER_LABEL,
   CHEER_WORD,
@@ -117,6 +118,7 @@ export {
   playBuff,
   RIOT_NOTICE,
   SAVED_NEWS,
+  SCORING_LINE,
   SPONSOR_CHEER,
   TAG_WORD,
   teamFull,
@@ -128,5 +130,6 @@ export {
   VERSUS,
   weekLine,
   weekName,
+  weekSeries,
   YOUR_TIME,
 } from "./words";

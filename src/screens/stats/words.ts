@@ -1,11 +1,12 @@
 // Stats' words, named once. Every word a player reads on this screen lives here.
 
-import { HEADS } from "../../parts";
+import { HEADS, SCORING_LINE } from "../../parts";
+import { SCREEN_NAME } from "../../paths";
 
 export const WORDS = {
-  title: "Stats",
+  title: SCREEN_NAME.stats,
   hangul: "통계",
-  priceChanges: "Price changes",
+  priceChanges: SCREEN_NAME.priceChanges,
   /** The tabs' name, for a reader. */
   tabsLabel: "Players or coaches",
   all: "All",
@@ -24,7 +25,7 @@ export const WORDS = {
   form: HEADS.form,
   owned: HEADS.owned,
   pts: HEADS.pts,
-  games: "Games",
+  games: HEADS.games,
   series: HEADS.series,
   pageBefore: "Previous page",
   pageAfter: "Next page",
@@ -41,16 +42,16 @@ export const LINE_HEADS = {
   kills: "K",
   deaths: "D",
   assists: "A",
-  gd15: "Gold lead at 15",
-  soloKills: "Solo kills",
-  firstBlood: "First blood",
-  deathless: "Deathless",
+  gd15: SCORING_LINE.goldLead,
+  soloKills: SCORING_LINE.soloKills,
+  firstBlood: SCORING_LINE.firstBlood,
+  deathless: SCORING_LINE.deathless,
   quadra: "Quadra+",
-  steals: "Steals",
-  firstTower: "First tower",
-  drakes: "Most drakes",
-  barons: "Most barons",
-  elders: "Most elders",
+  steals: SCORING_LINE.steals,
+  firstTower: SCORING_LINE.firstTower,
+  drakes: SCORING_LINE.drakes,
+  barons: SCORING_LINE.barons,
+  elders: SCORING_LINE.elders,
   quickWins: "Quick wins",
 } as const;
 

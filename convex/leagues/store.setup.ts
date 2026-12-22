@@ -6,6 +6,7 @@ import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
 import { modules, signedInAs } from "../test.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
+import { MADE_UP_2027 } from "../world/season.fixture";
 import { lckOeId } from "../world/teams.fixture";
 import { MS_PER_HOUR } from "../../shared/time";
 
@@ -14,14 +15,15 @@ export const store = internal.leagues.store;
 /** The test world, typed by the schema, so a run reads its tables and indexes. */
 export type T = Awaited<ReturnType<typeof world>>["t"];
 
-/** data/lck's 2027 season, every deadline still to come whatever the date the test runs on. */
+/** data/lck's 2027 season on the made-up prices, every deadline still to come whatever the date the
+ *  test runs on. */
 export async function world() {
   const t = convexTest(schema, modules);
   const [t1, gen] = await t.run(async (ctx) => [
     await ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }),
     await ctx.db.insert("teams", { name: "Gen.G", oeId: lckOeId("GEN") }),
   ]);
-  const lck = await t.mutation(internal.world.season.loadSeason, {});
+  const lck = await t.mutation(internal.world.season.loadSeason, { data: MADE_UP_2027 });
   await passDeadlines(t, 0);
   return { t, t1, gen, lck };
 }

@@ -6,6 +6,7 @@ Tests that cross features, such as the signed-out pick to sign-up path and the p
 - `pricesBacktest.test.ts`: the price formula over the LCK's 2026: first prices against Craig's squads, then the season replayed through each deadline's move (spec/02).
 - `narrowWindows.test.ts`: the app in a browser (Playwright's, or the machine's Chrome) on the dev server: Pick Team's Rift view at 320 and 390 with no sideways scroll and every key 44 each way, Pick Team at 200% zoom on a 1440 desk with nothing overlapping, every page's top bar inside 320 and 720, and no route wider than the window at 390, 900 and 1024.
 - `voice.test.ts`: no words file uses a word from the Broadcast voice's Never table (`.claude/agents/broadcast.md`), an em dash in a sentence, a `!` but 화이팅's, or a US spelling.
+- `seasonJson.test.ts`: the season file's writer (`scripts/seasonJson.mjs`): one line a part where it fits.
 - `designLint.test.ts`: the slop lint (`scripts/design/lint.mjs`): a passing and a failing page per rule, its levels and exit codes, and Flol's approved pictures clean under `.studio/design.json`.
 - `glossary.test.ts`: no words file uses a word from SPEC.md's Glossary Not column.
 - `support/oe2025.ts`: the LCK's 2025 games from `data/lck/2025`, for the sim's first prices in its tests, kept out of `convex/`.

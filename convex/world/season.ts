@@ -11,6 +11,7 @@ import { seasonSettings, split, splitPriceLine, stage } from "./seasonSettings";
 import type { Prices } from "../squads/budget";
 import { pickKey, type Pick, type Roster } from "../squads/squad";
 import season2027 from "../../data/lck/season-2027.json";
+import lecSeason2027 from "../../data/lec/season-2027.json";
 
 /** A season file in data/<region>/, such as data/lck/season-2027.json. */
 const seasonFile = v.object({
@@ -32,6 +33,8 @@ export type SeasonFile = Infer<typeof seasonFile>;
 
 /** The LCK's 2027 season as data/lck holds it. The tables' validators check it as it is written. */
 export const LCK_2027 = season2027 as SeasonFile;
+/** The LEC's 2027 season as data/lec holds it: the Winter split, January's closed test (spec/16). */
+export const LEC_2027 = lecSeason2027 as SeasonFile;
 
 /** Store a season file, or by default data/lck's 2027 season. Run again, it updates each row in place:
  *  a competition by name, a season by year, a gameweek by number, a price by pick and gameweek, and

@@ -42,7 +42,8 @@ describe("test managers sign up as managers do (#400)", () => {
       expect(leagues).toBe(3);
       expect(captains).toBe(1);
     }
-  });
+    // Three seconds alone on 2027's real rosters; the full suite in parallel slows it past the default.
+  }, 60_000);
 
   test("a loyal fan's favourite team is the one he is loyal to: his squad holds its players", async () => {
     const t = await world();
@@ -70,7 +71,9 @@ describe("test managers sign up as managers do (#400)", () => {
 
   test("a competition with no teams in data is said so, not skipped", async () => {
     const t = await world();
-    await t.mutation(internal.world.season.loadSeason, { data: LEC_2027 });
-    await expect(add(t, 1, [LCK, "LEC"])).rejects.toThrow("No LEC teams in data");
+    // The LEC's teams are data (#376): a made-up LPL has none.
+    const LPL = { ...LEC_2027, competition: { ...LEC_2027.competition, name: "LPL" } };
+    await t.mutation(internal.world.season.loadSeason, { data: LPL });
+    await expect(add(t, 1, [LCK, "LPL"])).rejects.toThrow("No LPL teams in data");
   });
 });

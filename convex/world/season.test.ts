@@ -76,9 +76,10 @@ describe("a season loaded from data/lck", () => {
 
   test("each player and each team's coach has a price in won from a gameweek", async () => {
     const got = (await (await loaded()).read())!;
-    expect(got.prices).toHaveLength(60);
-    expect(got.prices).toContainEqual({ team: "T1", role: "mid", handle: "Faker", fromGameweek: 1, won: 18_500_000 });
-    expect(got.prices).toContainEqual({ team: "T1", role: "coach", handle: undefined, fromGameweek: 1, won: 7_000_000 });
+    const first = LCK_2027.prices[0]!.picks;
+    expect(got.prices).toHaveLength(first.length);
+    expect(got.prices).toContainEqual({ team: "T1", role: "mid", handle: "Faker", fromGameweek: 1, won: priceOf(first, "Faker") });
+    expect(got.prices).toContainEqual({ team: "T1", role: "coach", handle: undefined, fromGameweek: 1, won: first.find((p) => p.role === "coach" && p.team === "T1")!.won });
     expect(got.prices.filter((p) => p.role === "coach")).toHaveLength(10);
   });
 
@@ -104,7 +105,7 @@ describe("a season loaded from data/lck", () => {
     const got = (await read())!;
     expect(await rowCounts(t)).toEqual(before);
     expect(priceOf(got.prices, "Faker")).toBe(19_000_000);
-    expect(priceOf(got.prices, "Chovy")).toBe(17_500_000);
+    expect(priceOf(got.prices, "Chovy")).toBe(priceOf(LCK_2027.prices[0]!.picks, "Chovy"));
     expect(got.gameweeks[3]!.deadline).toBe(Date.UTC(2027, 0, 20, 9, 45));
     expect(got.gameweeks[2]!.deadline).toBe(Date.UTC(2027, 0, 13, 7, 45));
   });
@@ -164,6 +165,8 @@ describe("a season loaded from data/lck", () => {
 });
 
 describe("the season file is the truth for prices (spec/02, First prices)", () => {
+  const first = LCK_2027.prices[0]!.picks;
+  const chovy = priceOf(first, "Chovy")!;
   /** The file without Faker's gameweek 1 price. */
   const withoutFaker = () => {
     const data = structuredClone(LCK_2027);
@@ -181,7 +184,7 @@ describe("the season file is the truth for prices (spec/02, First prices)", () =
     const { t, read } = await loaded();
     await t.mutation(season.loadSeason, { data: withoutFaker() });
     const got = (await read())!;
-    expect(got.prices).toHaveLength(59);
+    expect(got.prices).toHaveLength(first.length - 1);
     expect(priceOf(got.prices, "Faker")).toBeUndefined();
   });
 
@@ -194,8 +197,8 @@ describe("the season file is the truth for prices (spec/02, First prices)", () =
     await t.mutation(season.loadSeason, { data: withoutFaker() });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     const got = (await read())!;
-    expect(priceOf(got.prices, "Faker")).toBe(18_500_000);
-    expect(got.prices.filter((p) => p.handle === "Chovy").map((p) => p.won)).toEqual([17_500_000, 17_700_000]);
+    expect(priceOf(got.prices, "Faker")).toBe(priceOf(first, "Faker"));
+    expect(got.prices.filter((p) => p.handle === "Chovy").map((p) => p.won)).toEqual([chovy, 17_700_000]);
     const alerts = await t.run((ctx) => ctx.db.query("alerts").collect());
     expect(alerts.map((alert) => alert.kind)).toEqual(["priceKept"]);
     expect(alerts[0]!.message).toContain("player:Faker's price from gameweek 1");
@@ -208,9 +211,9 @@ describe("the season file is the truth for prices (spec/02, First prices)", () =
     const withChovy = structuredClone(LCK_2027);
     withChovy.prices.push({ fromGameweek: 2, picks: [{ team: "GEN", role: "mid", handle: "Chovy", won: 17_600_000 }] });
     await t.mutation(season.loadSeason, { data: withChovy });
-    expect((await read())!.prices.filter((p) => p.handle === "Chovy").map((p) => p.won)).toEqual([17_500_000, 17_600_000]);
+    expect((await read())!.prices.filter((p) => p.handle === "Chovy").map((p) => p.won)).toEqual([chovy, 17_600_000]);
     await t.mutation(season.loadSeason, { data: LCK_2027 });
-    expect((await read())!.prices.filter((p) => p.handle === "Chovy").map((p) => p.won)).toEqual([17_500_000]);
+    expect((await read())!.prices.filter((p) => p.handle === "Chovy").map((p) => p.won)).toEqual([chovy]);
   });
 
   test("TR-603: a player signed mid-split is on sale from the next transfer window, never one already open", async () => {

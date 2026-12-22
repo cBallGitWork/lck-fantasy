@@ -7,5 +7,5 @@ match data files, downloaded 12 Nov 2026, headers kept and nothing else changed.
 
 The LEC starts with its Spring split of 2027 ([spec/16](../../spec/16-regions.md)). Its first prices need last
 season and the one before, as the LCK's do ([spec/02](../../spec/02-prices-and-budget.md#first-prices)); these are
-kept ready for the LEC's data build (https://github.com/cBallGitWork/lck-fantasy/issues/376). Nothing reads them
-yet, and the simulated season stays the LCK's alone (Craig, 30 Nov 2026).
+read by `npm run prices:first -- lec` through `tests/support/oeLec.ts`. The simulated season stays the LCK's alone
+(Craig, 30 Nov 2026).

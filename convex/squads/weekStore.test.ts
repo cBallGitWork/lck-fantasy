@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import { refusal } from "../refusal.setup";
 import { LCK_2027 } from "../world/season";
+import { MADE_UP_2027 } from "../world/season.fixture";
 import { MS_PER_MINUTE } from "../../shared/time";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
@@ -169,7 +170,7 @@ describe("transfers (spec/03)", () => {
   });
 
   describe("selling (spec/02, Selling)", () => {
-    const won = (handle: string) => LCK_2027.prices[0]!.picks.find((p) => p.handle === handle)!.won;
+    const won = (handle: string) => MADE_UP_2027.prices[0]!.picks.find((p) => p.handle === handle)!.won;
     /** Zeus's price from a gameweek, as a move or a split's fresh prices store it. */
     const zeusFrom = (t: Awaited<ReturnType<typeof world>>["t"], fromGameweek: number, price: number) =>
       t.run(async (ctx) => {

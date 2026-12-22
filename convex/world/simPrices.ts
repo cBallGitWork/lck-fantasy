@@ -42,7 +42,7 @@ function codeOf(ids: SimIds, oeId: string): string {
 }
 
 /** `games` scored as series with the season's table. A game the file marks partial is left out. */
-function seasonScores(games: readonly OeGame[], ids: SimIds, scoring: Settings["scoring"]): SeasonScores {
+export function seasonScores(games: readonly OeGame[], ids: SimIds, scoring: Settings["scoring"]): SeasonScores {
   const points = new Map<string, number[]>();
   const record = new Map<string, { won: number; played: number }>();
   const add = <V>(map: Map<string, V>, key: string, fallback: V, change: (held: V) => V) => map.set(key, change(map.get(key) ?? fallback));
@@ -69,6 +69,20 @@ function seasonScores(games: readonly OeGame[], ids: SimIds, scoring: Settings["
     }
   }
   return { points, record };
+}
+
+/** Each of `codes`' share of series won in each season, as the formula's team strength takes them;
+ *  undefined in a season it didn't play. */
+export function seasonTeamShares(seasons: readonly SeasonScores[], codes: readonly string[]): Map<string, (number | undefined)[]> {
+  return new Map(
+    codes.map((code) => [
+      code,
+      seasons.map(({ record }) => {
+        const r = record.get(code);
+        return r === undefined ? undefined : r.won / r.played;
+      }),
+    ]),
+  );
 }
 
 /** A split's picks: everyone who plays a game in it, on the team and in the role of his first game,
@@ -115,15 +129,7 @@ export function splitPrices(
     seasonPoints: seasons.map((s) => s.points.get(key) ?? []),
     played: pick.series.size,
   }));
-  const teamShares = new Map(
-    [...new Set([...picks.values()].map((p) => p.code))].map((code) => [
-      code,
-      seasons.map(({ record }) => {
-        const r = record.get(code);
-        return r === undefined ? undefined : r.won / r.played;
-      }),
-    ]),
-  );
+  const teamShares = seasonTeamShares(seasons, [...new Set([...picks.values()].map((p) => p.code))]);
   const { prices, line } = firstPrices(inputs, teamShares, settings.prices);
   const shareOf = new Map(prices.map(({ key, teamShare }) => [picks.get(key)!.code, teamShare]));
   return {

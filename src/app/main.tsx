@@ -1,4 +1,4 @@
-// The base styles load first, so each part's and screen's own CSS wins over them.
+// The base styles load before every screen's CSS, so a screen's own wins; a build puts the parts' CSS before them (theme/README.md).
 import "../theme/base.css";
 import { createRoot } from "react-dom/client";
 import { api } from "../../convex/_generated/api";

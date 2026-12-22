@@ -42,19 +42,15 @@ export async function playNextDay(ctx: MutationCtx, competition: string): Promis
   return { from: clock.now, to };
 }
 
-/** Every match day left played, and how many. Each day is one indexed read; the clock is written
- *  once, at the end, so a full split stays one small mutation. */
-export async function playRest(ctx: MutationCtx, competition: string): Promise<ClockMove & { days: number }> {
+/** Every match day left played: the clock moves to the end of the last day a game starts on. Only the
+ *  last game is read: a season's games, each with its Leaguepedia page, are more than one mutation may. */
+export async function playRest(ctx: MutationCtx, competition: string): Promise<ClockMove> {
   const zone = await zoneOf(ctx, competition);
   const clock = await startedSimClock(ctx);
-  let at = clock.now;
-  let days = 0;
-  for (let to = await nextMatchDayEnd(ctx, at, zone); to !== null; to = await nextMatchDayEnd(ctx, at, zone)) {
-    at = to;
-    days++;
-  }
-  if (days > 0) await ctx.db.patch(clock._id, { now: at });
-  return { from: clock.now, to: days > 0 ? at : null, days };
+  const last = await gamesAfter(ctx, clock.now).order("desc").first();
+  const to = last === null ? null : nextMidnight(last.startedAt, zone);
+  if (to !== null) await ctx.db.patch(clock._id, { now: to });
+  return { from: clock.now, to };
 }
 
 /** The end of the next day after `from` that a game starts on, or null when no game is left. */
@@ -63,8 +59,11 @@ async function nextMatchDayEnd(ctx: QueryCtx, from: number, zone: string): Promi
   return next === null ? null : nextMidnight(next.startedAt, zone);
 }
 
+/** The games starting after `from`, in order of start. */
+const gamesAfter = (ctx: QueryCtx, from: number) => ctx.db.query("games").withIndex("by_startedAt", (q) => q.gt("startedAt", from));
+
 /** The first game starting after `from`, or null when no game is left. */
-export const nextGame = (ctx: QueryCtx, from: number) => ctx.db.query("games").withIndex("by_startedAt", (q) => q.gt("startedAt", from)).first();
+export const nextGame = (ctx: QueryCtx, from: number) => gamesAfter(ctx, from).first();
 
 /** Why a sim-only call was refused: the deployment isn't marked as the sim (`FLOL_SIM=true`). */
 export type SimRefusal = { rule: "notSim" };

@@ -3,8 +3,9 @@ import { useState } from "react";
 import { browserZone, rememberedView, rememberView, timeIn, useDevState, VIEW_KEYS } from "../../parts";
 import { BUY_SEARCH, SELL_SEARCH } from "../../paths";
 import { previewNow } from "../../fixtures/weeks";
+import { SQUAD_SLOTS } from "../../rift";
 import { TRANSFERS_NOW } from "./fixtures";
-import { confirmTransfers, EMPTY_PLAN, remove, SQUAD_SLOTS, type Confirm, type SquadPlayer, type TransferRules } from "./plan";
+import { confirmTransfers, EMPTY_PLAN, remove, type Confirm, type SquadPlayer, type TransferRules } from "./plan";
 import { TRANSFER_VIEWS, TransfersPage, type TransfersPageProps, type View } from "./TransfersPage";
 
 /** Transfers keeps its own view, apart from the one Pick Team, Points and Perfect game share (spec/12). */

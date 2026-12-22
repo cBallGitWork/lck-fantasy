@@ -177,9 +177,6 @@
   font: inherit;
   color: var(--text);
 }
-.compare__find::placeholder {
-  color: var(--mid);
-}
 .compare__group {
   padding: var(--s-3) 0 var(--s-1);
   font-weight: var(--w-semi);

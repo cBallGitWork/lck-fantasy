@@ -94,7 +94,7 @@ export function PointsPage({
             role={p.role}
             name={p.name}
             team={p.team}
-            detail={played ? undefined : WORDS.didntPlay}
+            line={played ? undefined : WORDS.didntPlay}
             points={
               <span className={cx(!p.counts && "points__off")}>
                 <TileTotal player={p} />

@@ -1,18 +1,20 @@
 // The front door's words, named once. Every word a player reads on this screen lives here.
 
 import { against, HEADS } from "../../parts";
+import { SCREEN_NAME } from "../../paths";
+import { SQUAD_WORDS } from "../../rift";
 
 export const WORDS = {
-  title: "Pick your squad",
+  title: SCREEN_NAME.createTeam,
   hangul: "스쿼드 선택",
   picked: "Picked",
-  bank: "Bank",
+  bank: HEADS.bank,
   teamCap: "Team cap",
-  view: "View",
+  view: HEADS.view,
   listView: "List view",
   reset: "Reset",
   autoFill: "Auto-fill",
-  save: "Save team",
+  save: SQUAD_WORDS.save,
   bench: HEADS.bench,
   /** An empty bench place's name; an empty Flex is named Flex, as Pick Team names the slot. */
   anyRole: "Any role",
@@ -29,7 +31,6 @@ export const WORDS = {
   next: HEADS.next,
   pick: "Pick",
   remove: "Remove",
-  slot: "Slot",
   /** The news once a pick goes in: `Zeus added`. */
   added: "added",
   /** Why Save team is off once all nine are in: `0.3m over`, the league's money sign in front. */
@@ -60,9 +61,9 @@ export const WORDS = {
    *  `Both lock when your first week starts: Wed 7:45am.` */
   lockAt: "Both lock when your first week starts:",
   tickStart: "I'm 16 or over and accept the",
-  terms: "Terms",
+  terms: SCREEN_NAME.terms,
   and: "and",
-  privacy: "Privacy",
+  privacy: SCREEN_NAME.privacy,
 } as const;
 
 export const SORT_WORDS = { points: "Points", price: "Price", owned: "Owned" } as const;

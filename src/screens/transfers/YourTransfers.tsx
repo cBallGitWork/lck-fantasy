@@ -1,5 +1,5 @@
 import { Cake, cx, formatWon, hitPts, MainAction, NONE, Panel } from "../../parts";
-import type { ListPlayer, SquadPlayer } from "./plan";
+import type { Move } from "./plan";
 import { WORDS } from "./words";
 
 /**
@@ -21,7 +21,7 @@ export function YourTransfers({
   hit: number;
   bank: number;
   /** Each sold slot: who went out, who came in (none yet), and what it costs. */
-  draft: { out: SquadPlayer; in: ListPlayer | null; hit: number }[];
+  draft: (Move & { hit: number })[];
   /** Why Review and confirm is off, or nothing. */
   block?: string;
   onReset: () => void;

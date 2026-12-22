@@ -3,11 +3,9 @@
 // the rest; Save team is offered once all nine are picked and they fit the budget.
 import { autoFill, randomChooser } from "../../../convex/signIn/autoFill";
 import { budgetProblems, type Prices } from "../../../convex/squads/budget";
-import { allPicks, pickKey, picksPerTeam, type Pick, type PlayerRole, type Role, type Squad, type SquadSettings, type StarterSlot } from "../../../convex/squads/squad";
-import { formatWon } from "../../parts";
-import { sum } from "../../../shared/sum";
-import { BENCH_SLOTS, type PersonRole, type RoleKey, type SquadSlot } from "../../rift";
-import { teamFull } from "../../parts";
+import { allPicks, pickKey, picksPerTeam, type Pick, type PlayerRole, type Squad, type SquadSettings, type StarterSlot } from "../../../convex/squads/squad";
+import { formatWon, NONE, teamFull } from "../../parts";
+import { BENCH_SLOTS, isBench, RIFT_SLOT_OF, squadSize, STARTER_SLOT_OF, type PersonRole, type SquadSlot } from "../../rift";
 import { WORDS, toPick } from "./words";
 
 /** A player or coach the list offers. A coach is his team's pick (spec/01), shown by his name. Points
@@ -32,18 +30,8 @@ export interface FrontDoorRules {
 
 export const EMPTY_SQUAD: Squad = { starters: [], bench: [] };
 
-/** The Rift's role keys as the squad's roles. */
-const ROLE_OF: Record<PersonRole, Role> = { top: "top", jng: "jungle", mid: "mid", bot: "bot", sup: "support", coach: "coach" };
-
-/** The squad's starter slots as the Rift's. */
-const RIFT_SLOT: Record<StarterSlot, SquadSlot> = { top: "top", jungle: "jng", mid: "mid", bot: "bot", support: "sup", flex: "flex", coach: "coach" };
-const STARTER_OF = Object.fromEntries(Object.entries(RIFT_SLOT).map(([starter, rift]) => [rift, starter])) as Partial<Record<SquadSlot, StarterSlot>>;
-
-/** The squad's roles as the Rift's role keys. */
-const PERSON_ROLE = Object.fromEntries(Object.entries(ROLE_OF).map(([person, role]) => [role, person])) as Record<Role, PersonRole>;
-
 /** A player's pick, as the server prices it: a player by handle, a coach by team (convex/world/season.ts). */
-export const pickOf = (p: GuestPlayer): Pick => ({ id: p.role === "coach" ? p.team : (p.id ?? p.name), teamId: p.team, role: ROLE_OF[p.role] });
+export const pickOf = (p: GuestPlayer): Pick => ({ id: p.role === "coach" ? p.team : (p.id ?? p.name), teamId: p.team, role: STARTER_SLOT_OF[p.role] });
 
 /** A pick the server lists (convex/signIn/frontDoor.ts) as the list shows it: under the name the
  *  server gives, a renamed player's new one, a coach his team's code; no points or Owned % yet. */
@@ -51,7 +39,7 @@ export const guestPlayerOf = (pick: Pick & { won: number; name: string }): Guest
   name: pick.name,
   id: pick.id,
   team: pick.teamId,
-  role: PERSON_ROLE[pick.role],
+  role: RIFT_SLOT_OF[pick.role],
   priceWon: pick.won,
   points: null,
   ownedPct: null,
@@ -64,7 +52,7 @@ export const pricesOf = (players: readonly GuestPlayer[]): Prices => new Map(pla
 export function holders(squad: Squad, players: readonly GuestPlayer[]): Partial<Record<SquadSlot, GuestPlayer>> {
   const byKey = new Map(players.map((p) => [pickKey(pickOf(p)), p]));
   const held: Partial<Record<SquadSlot, GuestPlayer>> = {};
-  for (const { slot, pick } of squad.starters) held[RIFT_SLOT[slot]] = byKey.get(pickKey(pick));
+  for (const { slot, pick } of squad.starters) held[RIFT_SLOT_OF[slot]] = byKey.get(pickKey(pick));
   squad.bench.forEach((pick, i) => (held[BENCH_SLOTS[i]!] = byKey.get(pickKey(pick))));
   return held;
 }
@@ -72,16 +60,13 @@ export function holders(squad: Squad, players: readonly GuestPlayer[]): Partial<
 /** The squad as today's list has it: a pick no longer listed has left, so his place is empty and the
  *  rest stay (spec/09, Picking as a guest); one who has changed team since counts for his team now. */
 export function stillListed(squad: Squad, players: readonly GuestPlayer[]): Squad {
-  const listed = new Map(players.map((p) => [pickKey(pickOf(p)), pickOf(p)]));
+  const listed = new Map(players.map(pickOf).map((pick) => [pickKey(pick), pick]));
   const today = (pick: Pick) => {
     const now = listed.get(pickKey(pick));
     return now === undefined ? [] : [now];
   };
   return { starters: squad.starters.flatMap(({ slot, pick }) => today(pick).map((now) => ({ slot, pick: now }))), bench: squad.bench.flatMap(today) };
 }
-
-/** How many places the squad has: the starters' slots and the bench. */
-export const squadSize = (settings: SquadSettings) => sum(Object.values(settings.starterSlots)) + settings.benchSize;
 
 /** How many places are still empty. */
 export const leftToPick = (squad: Squad, settings: SquadSettings) => squadSize(settings) - allPicks(squad).length;
@@ -114,7 +99,7 @@ export function add(squad: Squad, player: GuestPlayer, settings: SquadSettings):
 export function removeAt(squad: Squad, slot: SquadSlot): Squad {
   const bench = BENCH_SLOTS.indexOf(slot as (typeof BENCH_SLOTS)[number]);
   if (bench >= 0) return { ...squad, bench: squad.bench.filter((_, i) => i !== bench) };
-  return { ...squad, starters: squad.starters.filter((s) => RIFT_SLOT[s.slot] !== slot) };
+  return { ...squad, starters: squad.starters.filter((s) => RIFT_SLOT_OF[s.slot] !== slot) };
 }
 
 /** Auto-fill: the empty places filled at random, close to the budget (convex/signIn/autoFill.ts). */
@@ -133,7 +118,7 @@ export function bankOf(squad: Squad, players: readonly GuestPlayer[], budget: nu
 export function teamCapLine(squad: Squad, cap: number | null): string {
   const counts = [...picksPerTeam(allPicks(squad))].sort((a, b) => b[1] - a[1]);
   const [team, most] = counts[0] ?? [null, 0];
-  const of = `${most} / ${cap ?? "—"}`;
+  const of = `${most} / ${cap ?? NONE}`;
   return team === null ? of : `${team} ${of}`;
 }
 
@@ -156,8 +141,4 @@ export function countryFrom(locale: string | undefined, countries: readonly stri
 }
 
 /** The role filter an empty slot sets: its own role, or every role for the Flex and the bench. */
-export const filterFor = (slot: SquadSlot): RoleKey | "coach" | null => {
-  const starter = STARTER_OF[slot];
-  if (starter === undefined || starter === "flex") return null;
-  return slot as RoleKey | "coach";
-};
+export const filterFor = (slot: SquadSlot): PersonRole | null => (isBench(slot) || slot === "flex" ? null : slot);

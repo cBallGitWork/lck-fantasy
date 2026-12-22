@@ -4,7 +4,7 @@
 import type { PlayerRole } from "../../../convex/squads/squad";
 import { BUFF_DOES, CAPTAIN_MULTIPLIER, TEAM_CAP, type BuffName } from "../../fixtures/week3";
 import { NONE } from "../../parts";
-import { ROLE_NAME, type RoleKey } from "../../rift";
+import { RIFT_SLOT_OF, ROLE_NAME } from "../../rift";
 import type { CoachRow, PlayerRow, RoleGroup } from "./facts";
 
 export const HANGUL = "도움말";
@@ -62,8 +62,7 @@ export const NOTES = {
   ],
 };
 
-const PLAYER_ROLE_KEY: Record<PlayerRole, RoleKey> = { top: "top", jungle: "jng", mid: "mid", bot: "bot", support: "sup" };
-const rolesOr = (roles: readonly PlayerRole[]) => orList(roles.map((r) => ROLE_NAME[PLAYER_ROLE_KEY[r]]));
+const rolesOr = (roles: readonly PlayerRole[]) => orList(roles.map((r) => ROLE_NAME[RIFT_SLOT_OF[r]]));
 
 /** `Every 3 kills, or every 2 for a Top or Support`: a value most roles share is said for everyone else. */
 function perRole(noun: string, groups: readonly RoleGroup[]): string {

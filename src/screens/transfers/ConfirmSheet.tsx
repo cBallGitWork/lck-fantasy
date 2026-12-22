@@ -1,6 +1,6 @@
 import { Cake, Deadline, formatWon, MainAction, Modal, TeamCode } from "../../parts";
 import { costLabel } from "./Confirmed";
-import type { ListPlayer, SquadPlayer } from "./plan";
+import type { ListPlayer, Move } from "./plan";
 import { WORDS } from "./words";
 import "./ConfirmSheet.css";
 
@@ -29,7 +29,7 @@ export function ConfirmSheet({
   onBack,
   onConfirm,
 }: {
-  transfers: { out: SquadPlayer; in: ListPlayer }[];
+  transfers: (Move & { in: ListPlayer })[];
   hit: number;
   /** The count, or `Unlimited`. */
   freeUsed: number | string;

@@ -8,8 +8,15 @@ export type ViewKey = (typeof VIEW_KEYS)[keyof typeof VIEW_KEYS];
 
 type ViewStorage = Pick<Storage, "getItem" | "setItem">;
 
-/** This browser's storage; none outside a browser. */
-export const browserStorage = (): Storage | undefined => (typeof localStorage === "undefined" ? undefined : localStorage);
+/** This browser's storage, read here and nowhere else; none outside a browser, or where the browser blocks it so that merely reading it throws. */
+export function browserStorage(): Storage | undefined {
+  try {
+    return typeof localStorage === "undefined" ? undefined : localStorage;
+  } catch (error) {
+    console.error("This browser blocks storage, so nothing is kept in it:", error);
+    return undefined;
+  }
+}
 
 /** The view kept under `key`, or the first of `views` on the first visit, for an unknown value, or where storage can't be read. */
 export function rememberedView<T extends string>(key: ViewKey, views: readonly [T, ...T[]], storage: ViewStorage | undefined = browserStorage()): T {

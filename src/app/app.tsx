@@ -1,9 +1,9 @@
-import { ConvexAuthProvider, useAuthActions } from "@convex-dev/auth/react";
+import { ConvexAuthProvider, useAuthActions, type TokenStorage } from "@convex-dev/auth/react";
 import { RouterProvider } from "@tanstack/react-router";
 import { ConvexReactClient, useConvexAuth, useQuery } from "convex/react";
 import { StrictMode, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
-import { SignInProvider } from "../parts";
+import { browserStorage, SignInProvider } from "../parts";
 import { router } from "./router";
 
 /** Said once when the app starts without Convex. */
@@ -32,13 +32,25 @@ function ConvexSignIn({ children }: { children: ReactNode }) {
   return <SignInProvider value={{ open, signedIn: isAuthenticated, signedOut, signIn, signOut: actions.signOut }}>{children}</SignInProvider>;
 }
 
+/** Where Convex Auth keeps the sign-in: this browser's storage, or, where that is blocked, this page until it closes, so the app still opens. */
+function signInStorage(): TokenStorage {
+  const onThisPage = new Map<string, string>();
+  return (
+    browserStorage() ?? {
+      getItem: (key) => onThisPage.get(key),
+      setItem: (key, value) => void onThisPage.set(key, value),
+      removeItem: (key) => void onThisPage.delete(key),
+    }
+  );
+}
+
 /** The app, inside Convex and its sign-in when it has a client. */
 export function appTree(client: ConvexReactClient | null) {
   const app = <RouterProvider router={router} />;
   return (
     <StrictMode>
       {client ? (
-        <ConvexAuthProvider client={client}>
+        <ConvexAuthProvider client={client} storage={signInStorage()}>
           <ConvexSignIn>{app}</ConvexSignIn>
         </ConvexAuthProvider>
       ) : (

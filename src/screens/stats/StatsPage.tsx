@@ -1,4 +1,4 @@
-import { useId, type ChangeEvent, type ReactNode } from "react";
+import { useId, useState, type ChangeEvent, type ReactNode } from "react";
 import { TEAMS, type TeamCode as Code } from "../../fixtures/week3";
 import { Cake, type Column, cx, Empty, GoLink, MeDot, money, oneDecimal, PageFrame, PageHead, pct, perGame, PriceMove, score, Table, TabPanel, Tabs, TeamCode, ViewToggle } from "../../parts";
 import { cardGo, PATHS } from "../../paths";
@@ -15,6 +15,7 @@ import {
   PER_GAME,
   PLAYERS,
   priceChoices,
+  SERIES_SORT,
   TABS,
   type Figures,
   type Line,
@@ -122,14 +123,7 @@ function Controls({ view, rows, spans, onChange }: Omit<StatsPageProps, "account
         label={WORDS.figuresLabel}
       />
       <span className="stats__gap" />
-      <input
-        className="stats__find"
-        type="search"
-        placeholder={findA(who(view.tab))}
-        aria-label={findA(who(view.tab))}
-        value={view.search}
-        onChange={(e) => onChange({ search: e.target.value })}
-      />
+      <Find label={findA(who(view.tab))} search={view.search} onSearch={(search) => onChange({ search })} />
     </div>
   );
 }
@@ -156,6 +150,28 @@ function Select({
         ))}
       </select>
     </label>
+  );
+}
+
+/**
+ * The name search. The address holds it, a moment after each letter, so the box shows what was typed until the address
+ * has caught up: shown from the address alone, a letter typed mid-word would throw the cursor to the end.
+ */
+export function Find({ label, search, onSearch }: { label: string; search: string; onSearch: (search: string) => void }) {
+  const [typed, setTyped] = useState<string | null>(null);
+  if (typed === search) setTyped(null);
+  return (
+    <input
+      className="stats__find"
+      type="search"
+      placeholder={label}
+      aria-label={label}
+      value={typed ?? search}
+      onChange={(e) => {
+        setTyped(e.target.value);
+        onSearch(e.target.value);
+      }}
+    />
   );
 }
 
@@ -193,17 +209,10 @@ function columns(view: StatsView, onChange: StatsPageProps["onChange"]): Column<
     sortable("ownedPct", WORDS.owned, (r) => pct(r.ownedPct)),
     sortable("points", WORDS.pts, (r) => <Count n={r.points} games={r.games} figures={view.figures} />),
     sortable("games", WORDS.games, (r) => r.games, true),
-    ...(coaches ? [seriesColumn] : []),
+    ...(coaches ? [sortable(SERIES_SORT, WORDS.series, (r) => (r.series ? score(r.series) : ""))] : []),
     ...linesFor(view.tab).map(line),
   ];
 }
-
-const seriesColumn: Column<Ranked> = {
-  key: "series",
-  head: WORDS.series,
-  cell: (r) => (r.series ? score(r.series) : ""),
-  figure: true,
-};
 
 /** Rank, role icon (none for a coach: the tab says it), then the name (to his card), team and your dot. */
 function Lead({ row }: { row: Ranked }) {

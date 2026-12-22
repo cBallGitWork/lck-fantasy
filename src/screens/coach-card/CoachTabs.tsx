@@ -1,6 +1,7 @@
 // The coach card's tabs: This week, Fixtures, History and Roster (coach.html; Fixtures as the player card's).
 import { Fragment } from "react";
-import { Cake, DOT, gameNo, LiveTag, MeDot, money, NONE, pct, perGame, pointsOf, seriesResult, seriesTitle, signed, sum, Table, TeamCode, Time, VERSUS, weekName, YOUR_TIME } from "../../parts";
+import { Cake, DOT, gameNo, GoLink, LiveTag, MeDot, money, NONE, pct, perGame, pointsOf, seriesResult, seriesTitle, signed, sum, Table, TeamCode, Time, VERSUS, weekName, YOUR_TIME } from "../../parts";
+import { seriesGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { CoachHistory, CoachWeek, FixtureRow, HistoryRow, PastSeason, PlayedSeries, RosterRow, WeekSeries } from "./types";
 import { scoredBy, seriesIfs, WORDS } from "./words";
@@ -71,20 +72,20 @@ function SeriesLine({ series, week }: { series: PlayedSeries; week: CoachWeek })
   );
 }
 
-/** The team's next series: each week's number once, and your time. */
+/** The team's next series, each opening its page: each week's number once, and your time. */
 export function CoachFixtures({ rows, team }: { rows: FixtureRow[]; team: string }) {
   return (
     <Table<FixtureRow>
       label={WORDS.fixtures}
       rows={rows}
-      rowKey={(r) => `${r.week}-${r.day}`}
+      rowKey={(r) => r.id}
       columns={[
         { key: "week", head: WORDS.week, width: "goCol", cell: (r) => (firstOfWeek(rows, r) ? <span className="coach-card__soft">{r.week}</span> : "") },
         {
           key: "series",
           head: WORDS.series,
           cell: (r) => (
-            <>
+            <GoLink go={seriesGo(r.id)} className="hover-line hit-target">
               {r.day}
               {DOT}
               <b>
@@ -92,7 +93,7 @@ export function CoachFixtures({ rows, team }: { rows: FixtureRow[]; team: string
               </b>
               {DOT}
               {r.format}
-            </>
+            </GoLink>
           ),
         },
         { key: "local", head: YOUR_TIME, figure: true, cell: (r) => r.local },
@@ -102,7 +103,7 @@ export function CoachFixtures({ rows, team }: { rows: FixtureRow[]; team: string
 }
 
 /**
- * History: each series' points, the week's price and total once; then past seasons, the team's.
+ * History: each series, opening its page, with its points, the week's price and total once; then past seasons, the team's.
  * `shown` is the rows the strip doesn't show, and a live one; a week's total still counts them all.
  */
 export function CoachHistoryTab({ history, shown, team }: { history: CoachHistory; shown: HistoryRow[]; team: string }) {
@@ -113,7 +114,7 @@ export function CoachHistoryTab({ history, shown, team }: { history: CoachHistor
       <Table<HistoryRow>
         label={history.competition}
         rows={shown}
-        rowKey={(r) => `${r.week}-${r.day}`}
+        rowKey={(r) => r.id}
         ruleAbove={(r) => r !== shown[0] && firstOfWeek(shown, r)}
         columns={[
           { key: "week", head: WORDS.week, width: "goCol", cell: (r) => (firstOfWeek(shown, r) ? <span className="coach-card__soft">{r.week}</span> : "") },
@@ -122,8 +123,10 @@ export function CoachHistoryTab({ history, shown, team }: { history: CoachHistor
             head: WORDS.series,
             cell: (r) => (
               <>
-                {`${r.day}${DOT}${seriesResult(r.score, r.live ?? false)} `}
-                <TeamCode team={r.opponent} />
+                <GoLink go={seriesGo(r.id)} className="hover-line hit-target">
+                  {`${r.day}${DOT}${seriesResult(r.score, r.live ?? false)} `}
+                  <TeamCode team={r.opponent} />
+                </GoLink>
                 {r.live && <> <LiveTag /></>}
               </>
             ),

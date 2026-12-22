@@ -296,6 +296,10 @@ test("a link to a series that doesn't exist shows No such series and LCK hub ›
   expect(out).toMatch(new RegExp(`href="${PATHS.hub}"[^>]*>${WORDS.hub} ›`));
 });
 
+test("an address that is a word every object holds is no series either: it says so, never a blank page", async () => {
+  for (const id of ["constructor", "toString", "__proto__"]) expect(plain(await htmlAt(pathTo(seriesGo(id)))), id).toContain(WORDS.noSuchSeries);
+});
+
 test("each series a link opens is in the fixture, at the preview's moment: every series of Weeks 1 to 4", () => {
   const ids = [...WEEK1_SERIES, ...WEEK2_SERIES, ...WEEK3_SERIES_AT_POINTS, ...WEEK4_SERIES].map((s) => s.id).sort();
   expect(Object.keys(SERIES_BY_ID).sort()).toEqual(ids);

@@ -125,7 +125,8 @@ export async function createPrivateLeagueFor(ctx: MutationCtx, acting: Acting, {
 /** Join a private league by its code, any case. Joining one already in changes nothing; a manager
  *  its maker removed can't rejoin (spec/08). A code joins only its own season's entries, so never
  *  another region's (spec/16). Each code that joins nothing counts towards the season's
- *  `wrongCodeLimit`; at the limit Join pauses, every code refused, until the window is up. */
+ *  `wrongCodeLimit`, never its league writes; at the limit Join pauses, every code refused, until the
+ *  window is up. */
 export const joinPrivateLeague = internalMutation({
   args: { entry: v.id("entries"), code: v.string() },
   handler: async (ctx, { entry, code }) => joinPrivateLeagueFor(ctx, await ownActing(ctx, entry), code),
@@ -133,12 +134,18 @@ export const joinPrivateLeague = internalMutation({
 
 /** `joinPrivateLeague` for `acting`. */
 export async function joinPrivateLeagueFor(ctx: MutationCtx, acting: Acting, code: string): Promise<{ joined: Id<"leagues"> } | { wrong: WrongCode }> {
-  await countActing(ctx, acting, "leagues");
   const { account, entry: { _id: entry }, season, competition } = acting;
+  const { wrongCodeLimit, privateLeagueSize } = season.settings;
   const at = await now(ctx);
-  const pausedUntil = await joinPausedUntil(ctx, account, season.settings.wrongCodeLimit, at);
+  const pausedUntil = await joinPausedUntil(ctx, account, wrongCodeLimit, at);
   if (pausedUntil !== null) throw refuseLeague({ rule: "joinPaused", retryAt: pausedUntil });
-  const wrong = (why: WrongCode) => wrongCode(ctx, account, at, why);
+  // Counted before the code is looked up, so an account out of league writes can't try codes either.
+  const write = await countActing(ctx, acting, "leagues");
+  const wrong = async (why: WrongCode) => {
+    // A wrong code has its own limit, so it gives its league write back; a season without that limit keeps it.
+    if (wrongCodeLimit !== undefined) await ctx.db.delete(write);
+    return wrongCode(ctx, account, at, why);
+  };
   const league = await leagueByCode(ctx, normalCode(code));
   if (league === null) return wrong({ rule: "noCode", code });
   if (league.season !== season._id) {
@@ -148,7 +155,9 @@ export async function joinPrivateLeagueFor(ctx: MutationCtx, acting: Acting, cod
   }
   if ((await membership(ctx, league._id, entry)) === null) {
     if ((await removal(ctx, league._id, entry)) !== null) return wrong({ rule: "removed" });
-    await checkJoin(ctx, entry, (await members(ctx, league._id)).length, season.settings);
+    // With no size limit the members aren't read: a big league's would count against the read limit for nothing.
+    const size = privateLeagueSize === null ? 0 : (await members(ctx, league._id)).length;
+    await checkJoin(ctx, entry, size, season.settings);
     await join(ctx, league._id, entry);
   }
   return { joined: league._id };
@@ -265,7 +274,7 @@ async function ownActing(ctx: QueryCtx, entry: Id<"entries">): Promise<Acting & 
   return { account: manager.account, entry: row, manager, season, competition };
 }
 
-/** Counts a `kind` of write by the account; refused when its limit is reached (#617). */
+/** Counts a `kind` of write by the account, and gives the count's row; refused when its limit is reached (#617). */
 const countActing = async (ctx: MutationCtx, { account, season }: Acting, kind: WriteKind) =>
   countWrite(ctx, account, kind, season.settings.writeLimits, await now(ctx));
 

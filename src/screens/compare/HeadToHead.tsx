@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
-import { against, Cake, cx, faceOff, Modal, money, oneDecimal, pct, perGame, Placeholder, placeOf, PriceMove, signed, Tag, TeamCode, VERSUS } from "../../parts";
+import { against, Cake, cx, faceOff, Modal, money, oneDecimal, pct, perGame, Placeholder, placeOf, pointsOf, PriceMove, signed, Tag, TeamCode, VERSUS } from "../../parts";
 import { ROLE_NAME } from "../../rift";
 import { better, type Side } from "./rules";
 import type { ComparePlayer, NextSeries, PastSeries } from "./fixtures";
 import { compareOne, rankedAmong, seriesWhen, WORDS } from "./words";
 import "./compare.css";
 
-/** One side's lower third: portrait, role and team, name and hangul; Change › under the second player. */
-function Face({ player, right, onChange }: { player: ComparePlayer; right?: boolean; onChange?: () => void }) {
+/** One side's lower third: portrait, role and team, name and hangul; Change › under the second player, `backOnChange` as below. */
+function Face({ player, right, onChange, backOnChange }: { player: ComparePlayer; right?: boolean; onChange?: () => void; backOnChange?: boolean }) {
   return (
     <div className={cx("compare__face", right && "compare__face--right")}>
       <span className="compare__portrait">
@@ -27,7 +27,7 @@ function Face({ player, right, onChange }: { player: ComparePlayer; right?: bool
           </span>
         </h2>
         {onChange && (
-          <button type="button" className="compare__go key-bare hover-line" onClick={onChange}>
+          <button type="button" className="compare__go key-bare hover-line" autoFocus={backOnChange} onClick={onChange}>
             {WORDS.change}
           </button>
         )}
@@ -37,12 +37,12 @@ function Face({ player, right, onChange }: { player: ComparePlayer; right?: bool
 }
 
 /** The head: the two lower thirds facing each other across a `v`; the second empty until picked. */
-function Faces({ left, right, onChange }: { left: ComparePlayer; right: ComparePlayer | null; onChange?: () => void }) {
+function Faces({ left, right, onChange, backOnChange }: { left: ComparePlayer; right: ComparePlayer | null; onChange?: () => void; backOnChange?: boolean }) {
   return (
     <div className="compare__faces">
       <Face player={left} />
       <span className="compare__v">{VERSUS}</span>
-      {right ? <Face player={right} right onChange={onChange} /> : <span />}
+      {right ? <Face player={right} right onChange={onChange} backOnChange={backOnChange} /> : <span />}
     </div>
   );
 }
@@ -71,7 +71,7 @@ function Season({ player }: { player: ComparePlayer }) {
   const { points, rank, among } = player.season;
   return (
     <>
-      {points}
+      {pointsOf(points)}
       <small className="compare__rank">
         {placeOf(rank, rankedAmong(among, player.role))}
       </small>
@@ -86,7 +86,7 @@ function Past({ series }: { series: PastSeries[] }) {
       {series.map((s) => (
         <span key={s.week + s.day + s.opponent} className="compare__series">
           {seriesWhen(s.week, s.day)}
-          <b className="compare__series-points">{s.points}</b>
+          <b className="compare__series-points">{pointsOf(s.points)}</b>
           {against([s.opponent])}
         </span>
       ))}
@@ -180,19 +180,22 @@ export function CompareSheet({
   left,
   right,
   onChange,
+  backOnChange,
   onClose,
   children,
 }: {
   left: ComparePlayer;
   right: ComparePlayer | null;
   onChange?: () => void;
+  /** A player was just picked: focus goes back to Change ›, the key that opened the search. */
+  backOnChange?: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
   return (
     <Modal kind="card" title={right ? faceOff(left.name, right.name) : compareOne(left.name)} onClose={onClose}>
       <div className="compare">
-        <Faces left={left} right={right} onChange={onChange} />
+        <Faces left={left} right={right} onChange={onChange} backOnChange={backOnChange} />
         {children}
       </div>
     </Modal>

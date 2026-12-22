@@ -49,8 +49,8 @@ describe("a league you made (league.html)", () => {
     expectInOrder(out, ["Pub League", `${SEASON} · from Week 1`, "Season", "Split 1", "Split 2", "PUB-7K2Q", "Copy link", "Admin ▾", "Rank", "Team · Manager", "Captain", "Week 3", "Total"]);
     expect(out).not.toContain("Leave");
     expect(html(table())).toContain(`<h2 class="panel__title"><bdi>Pub League</bdi><span class="panel__sub">${SEASON} · from Week 1</span></h2>`);
-    // The same on a split's tab: a private league's line names no split.
-    expect(text(table({ tab: "Split 1", table: league.tables["Split 1"] }))).toContain(`Pub League${SEASON} · from Week 1Season`);
+    // A split's tab names the split before the week.
+    expect(text(table({ tab: "Split 1", table: league.tables["Split 1"] }))).toContain(`Pub League${SEASON} · Split 1 · from Week 1Season`);
   });
 
   test("LG-807: a name with a right-to-left override is isolated, so the scoring week after it reads as written (spec/08-leagues.md:134)", () => {
@@ -127,6 +127,16 @@ describe("a league you made (league.html)", () => {
     expect(markup).toContain('value="Pub League"');
     expect(plain(markup)).not.toContain("from Week 1");
   });
+});
+
+test("a country and a team league head with the season, and the split on a split's tab (spec/08-leagues.md:199)", () => {
+  const leagues = Object.values(LEAGUES).filter((league) => league.kind === "general");
+  expect(leagues).toHaveLength(2);
+  for (const league of leagues) {
+    const on = (tab: string) => text(<LeagueTable league={league} nameMax={LEAGUE_NAME_MAX} actions={ACTIONS} {...tableProps(league)} tab={tab} />);
+    expect(on(COMPETITION.seasonTab)).toContain(`${league.name}${SEASON}Season`);
+    expect(on("Split 1")).toContain(`${league.name}${SEASON} · Split 1Season`);
+  }
 });
 
 describe("spec/08: a split's table shows once a week of it has scored", () => {

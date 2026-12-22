@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { BRION, DRX, OE_SERIES_GAMES as games } from "../feeds/fixtures/oe.fixture";
 import { SPEC_FINAL_AFTER_MS } from "./world.fixture";
 import { forfeitSeries, groupSeries, seriesState } from "./series";
-import { MS_PER_HOUR } from "../../shared/time";
+import { MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 
 describe("groupSeries", () => {
   test("three games of BRION v DRX are one series, DRX winning 2–1", () => {
@@ -36,6 +36,25 @@ describe("groupSeries", () => {
     expect(series.map((s) => s.games.map((g) => g.gameId))).toEqual([[one!.gameId, two!.gameId, three!.gameId]]);
     expect(series[0]!.score).toEqual([1, 2]);
     expect(unplaced.map((g) => g.gameId)).toEqual(["remake"]);
+  });
+
+  test("a remade game 1 gives way to its replay, even past midnight: one series, the remake set aside (SC-620, spec/11, Final)", () => {
+    const [one, two, three] = games;
+    const midnight = Date.UTC(2027, 0, 15, 15); // 00:00 KST
+    const at = (g: typeof one, minutes: number) => ({ ...g!, startedAt: midnight + minutes * MS_PER_MINUTE });
+    const remake = { ...at(one, -20), gameId: "remake", lengthSeconds: 180, winnerId: DRX };
+    const { series, unplaced } = groupSeries([remake, at(one, 10), at(two, 70), at(three, 130)]);
+    expect(series.map((s) => s.games.map((g) => g.gameId))).toEqual([[one!.gameId, two!.gameId, three!.gameId]]);
+    expect(series[0]!.score).toEqual([1, 2]);
+    expect(unplaced.map((g) => g.gameId)).toEqual(["remake"]);
+  });
+
+  test("a one-game series, then the pair's next one the following day, are two series", () => {
+    const [one] = games;
+    const nextDay = { ...one!, gameId: "next-day", startedAt: one!.startedAt + 20 * MS_PER_HOUR };
+    const { series, unplaced } = groupSeries([one!, nextDay]);
+    expect(series.map((s) => s.games.map((g) => g.gameId))).toEqual([[one!.gameId], ["next-day"]]);
+    expect(unplaced).toEqual([]);
   });
 });
 

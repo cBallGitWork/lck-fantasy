@@ -28,8 +28,9 @@ export function retryAt(recent: readonly number[], { count, perHours }: WriteLim
   return recent[recent.length - count]! + perHours * MS_PER_HOUR;
 }
 
-/** Counts one of `account`'s writes at `at`, refused when its kind's limit is reached. The writes
- *  older than the window are deleted as it goes, so the table holds only the last window's. */
+/** Counts one of `account`'s writes at `at`, refused when its kind's limit is reached, and
+ *  gives the count's row, which a caller may delete to uncount it. The writes older than the window
+ *  are deleted as it goes, so the table holds only the last window's. */
 export async function countWrite(ctx: MutationCtx, account: string, kind: WriteKind, limits: WriteLimits, at: number) {
   const limit = limits[kind];
   const since = at - limit.perHours * MS_PER_HOUR;
@@ -41,5 +42,5 @@ export async function countWrite(ctx: MutationCtx, account: string, kind: WriteK
   const recent = rows.filter((row) => row.at > since).map((row) => row.at);
   const retry = retryAt(recent, limit);
   if (retry !== null) throw refuse<WriteRefusal>({ rule: "tooManyWrites", kind, retryAt: retry });
-  await ctx.db.insert("accountWrites", { account, kind, at });
+  return ctx.db.insert("accountWrites", { account, kind, at });
 }

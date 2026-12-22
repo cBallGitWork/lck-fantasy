@@ -111,6 +111,39 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     expect(week3?.rows.find((r) => r.tier === "iron")).toMatchObject({ captain: { handle: "Chovy" }, buff: { name: "Double Captain" } });
   });
 
+  test("a second Captain counts only in the week his picks were saved for, not once they carry over (spec/04)", async () => {
+    const { t, lck, ace, bea, count } = await twoManagers();
+    await pick(t, ace, 2, "Chovy", "Double Captain");
+    await t.run((ctx) => ctx.db.insert("picks", { entry: ace, gameweek: 2, slot: "flex", team: "T1", role: "mid", handle: "Faker", captain: true, buyPrice: 0 }));
+    await pick(t, bea, 2, "Faker");
+    // Both in one tier: Faker is on both teams in week 2, and only on Bea's once Ace's second C is off.
+    const oneTier = [{ tier: "gold", division: 1, topPercent: 100 }] as const;
+    await t.run(async (ctx) => {
+      const { settings } = (await ctx.db.get(lck))!;
+      await ctx.db.patch(lck, { settings: { ...settings, tierCutoffs: [...oneTier] } });
+    });
+    await count(2, ace, bea);
+    await count(3, ace, bea);
+    const captainIn = async (gameweek: number) =>
+      (await t.query(store.tierPicksOf, { season: lck, gameweek }))?.rows.find((r) => r.tier === "gold")?.captain;
+    expect(await captainIn(2)).toMatchObject({ handle: "Faker", share: 100 });
+    expect(await captainIn(3)).toMatchObject({ share: 50 });
+  });
+
+  test("a count of more managers than one run could read two ranges each for stays inside Convex's limits", async () => {
+    const { t, t1, lck } = await world({ transactionLimits: true });
+    await setDeadline(t, lck, 2, Date.now() - MS_PER_HOUR);
+    const MANAGERS = 1_030;
+    const ranks: { entry: Id<"entries">; rank: number }[] = [];
+    for (let i = 0; i < MANAGERS; i++) {
+      const entry = await newEntry(t, `Manager ${i}`, "GB", t1, lck);
+      await pick(t, entry, 2, "Faker");
+      ranks.push({ entry, rank: i + 1 });
+    }
+    await t.mutation(store.countTierPicks, { season: lck, gameweek: 2, ranks });
+    expect((await t.query(store.tierPicksOf, { season: lck, gameweek: 2 }))?.rows).toHaveLength(10);
+  }, 120_000);
+
   test("the stored season's cut-offs are spec/08's starting table", async () => {
     const { t, lck } = await twoManagers();
     const stored = await t.run(async (ctx) => (await ctx.db.get(lck))!.settings.tierCutoffs);

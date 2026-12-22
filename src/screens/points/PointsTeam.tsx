@@ -1,5 +1,5 @@
 import { photoOf } from "../../fixtures/photos";
-import { against, DOT, pointsOf, pointsOrNone } from "../../parts";
+import { against, DOT, NONE, pointsOf, pointsOrNone } from "../../parts";
 import { Lineup, Rift, RIFT_SLOTS, Tile } from "../../rift";
 import type { PointsPlayer, PointsSeries, PointsStarter } from "./types";
 import { stillToPlay, WORDS } from "./words";
@@ -18,7 +18,7 @@ export function TileTotal({ player }: { player: PointsPlayer }) {
   );
 }
 
-/** Each series' points after its opponent, as a lineup card shows them: `v HLE 12 · v DK 5`. */
+/** Each series' points after its opponent, as a lineup card shows them: `v HLE 12 · v DK 5`; a dash for one still to come. */
 export function SeriesLine({ series }: { series: PointsSeries[] }) {
   if (series.length === 0) return <>{WORDS.didntPlay}</>;
   return (
@@ -26,7 +26,7 @@ export function SeriesLine({ series }: { series: PointsSeries[] }) {
       {series.map((s, i) => (
         <span key={s.id}>
           {i > 0 && DOT}
-          {against([s.opponent])} {pointsOf(s.points)}
+          {against([s.opponent])} {s.state === "next" ? NONE : pointsOf(s.points)}
         </span>
       ))}
     </>

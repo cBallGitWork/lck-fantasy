@@ -1,4 +1,4 @@
-import { eoOf, gameNo, NONE, pct, seriesResult, seriesTitle, sum, Table, Time, weekName } from "../../parts";
+import { eoOf, gameNo, NONE, pct, pointsOf, seriesResult, seriesTitle, sum, Table, Time, weekName } from "../../parts";
 import type { CardWeek, PlayedSeries, WeekSeries } from "./card";
 import { captainSum } from "./words";
 
@@ -26,7 +26,7 @@ export function ThisWeek({ week }: { week: CardWeek }) {
                 {isPlayed(s) ? seriesResult(s.score, s.state === "live") : <Time local={s.local} />}
               </span>
             </span>
-            <b className="num">{isPlayed(s) ? seriesPoints(s) : NONE}</b>
+            <b className="num">{isPlayed(s) ? pointsOf(seriesPoints(s)) : NONE}</b>
           </h3>
           {isPlayed(s) && (
             <Table
@@ -45,7 +45,7 @@ export function ThisWeek({ week }: { week: CardWeek }) {
                   ),
                 },
                 { key: "kda", figure: true, cell: (r) => r.game.kda },
-                { key: "points", figure: true, className: "player-card__points", cell: (r) => r.game.points },
+                { key: "points", figure: true, className: "player-card__points", cell: (r) => pointsOf(r.game.points) },
               ]}
             />
           )}
@@ -64,7 +64,7 @@ export function ThisWeek({ week }: { week: CardWeek }) {
             className: "player-card__quiet quiet",
             cell: (w) => started && w.captain !== undefined && captainSum(raw, w.captain),
           },
-          { key: "total", figure: true, className: "player-card__points", cell: (w) => (started ? w.total : NONE) },
+          { key: "total", figure: true, className: "player-card__points", cell: (w) => (started ? pointsOf(w.total) : NONE) },
         ]}
       />
     </div>

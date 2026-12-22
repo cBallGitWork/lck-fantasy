@@ -4,6 +4,7 @@
 // 15 minutes before its first series (spec/10, Gameweeks); 2026's real dates are kept.
 import type { Infer } from "convex/values";
 import { internalMutation } from "../_generated/server";
+import { requireSim } from "../admin/clock";
 import type { OeGame, OeRow } from "../feeds/oraclesElixir";
 import { LCK_2027, storeSeason, type SeasonFile } from "./season";
 import type { split, stage } from "./seasonSettings";
@@ -35,8 +36,15 @@ export const LCK_2026_SIM = season2026 as SeasonFile;
 const MONDAY = 1;
 
 /** Stores the sim's season: its competition, settings, stages and gameweeks. Its games load
- *  through convex/feeds/load.ts's `loadOracleElixir`, fed `simRows`. */
-export const loadSimSeason = internalMutation({ args: {}, handler: (ctx) => storeSeason(ctx, LCK_2026_SIM) });
+ *  through convex/feeds/load.ts's `loadOracleElixir`, fed `simRows`. The load's first step, so off the
+ *  sim it is refused before anything is stored. */
+export const loadSimSeason = internalMutation({
+  args: {},
+  handler: (ctx) => {
+    requireSim();
+    return storeSeason(ctx, LCK_2026_SIM);
+  },
+});
 
 /** The stage a row's game is in; undefined for one the plan leaves out. */
 export function stageOf(plan: SimPlan, row: OeRow): SimPlan["stages"][number] | undefined {

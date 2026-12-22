@@ -91,7 +91,8 @@ Helpers with no look of their own.
 - `weeks.ts`: a week in the address (`/points/2`, `/perfect-game/3`).
 - `rememberedView.ts`: the view a manager last chose, kept in the browser under `VIEW_KEYS` (Pick Team, Points and Perfect game share one; Transfers its own).
 - `signIn.tsx`: `useSignIn`, the sign-in a screen reads: the providers open, signed in or not, Sign in and Sign out; the app fills it from Convex Auth (`src/app/app.tsx`).
-- `backToOpener.ts`: `useBackToOpener`, a card's ✕ back to whichever page opened it.
+- `backToOpener.ts`: `useBackToOpener`, a card's or Compare's ✕ back to whichever page opened it; opened from a link, to the page named as `behind` (Compare's first player's card), else Stats.
+- `ownOf.ts`: a record's value under a key an address gave, never a word every object holds (`constructor`): a series, a league, a dev state.
 - `firstClick.ts`: a key's click that acts once: a double click's second click is dropped, for keys that change under the pointer (Transfers' Sell and Buy, a buff's Play).
 - `online.ts`: `useOnline`, whether the browser has its connection: the offline line and the save keys read it.
 - `pressOutside.ts`: `onPressOutside`, closing an open menu on a press outside it.

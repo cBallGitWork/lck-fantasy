@@ -1,12 +1,11 @@
-import { against, Crest, cx, DOT, gameNo, GoLink, LinkGo, outcome, pointsOf, pointsOrNone, seriesResult, signed } from "../../parts";
+import { against, Crest, cx, DOT, gameNo, GoLink, LinkGo, NONE, outcome, pointsOf, pointsOrNone, seriesResult, signed, Time } from "../../parts";
 import { cardGo, seriesGo } from "../../paths";
 import { CardPoints, MARK_NAME, MarkBadge, ResultChip, RiftCard } from "../../rift";
 import type { PointsGame, PointsPlayer, PointsSeries, PointsStarter } from "./types";
 import { captainNote, WORDS } from "./words";
 
-/** A series' header row: day, the opponent's crest, `v HLE ›` to its Series page, `W 2–1` or `Live 1–0`, its points. */
+/** A series' header row: day, the opponent's crest, `v HLE ›` to its Series page, `W 2–1` or `Live 1–0`, its points; still to come, its time and a dash. */
 function SeriesRow({ s, span }: { s: PointsSeries; span: number }) {
-  const live = s.state === "live";
   return (
     <tr className="points__card-series">
       <td colSpan={span}>
@@ -16,7 +15,11 @@ function SeriesRow({ s, span }: { s: PointsSeries; span: number }) {
           <GoLink go={seriesGo(s.id)} className="points__card-go hover-line hit-target">
             {against([s.opponent])} ›
           </GoLink>
-          {live ? (
+          {s.state === "next" ? (
+            <span className="quiet">
+              <Time local={s.local} />
+            </span>
+          ) : s.state === "live" ? (
             <>
               <ResultChip /> <span className="quiet num">{seriesResult(s.score, true)}</span>
             </>
@@ -26,7 +29,7 @@ function SeriesRow({ s, span }: { s: PointsSeries; span: number }) {
         </span>
       </td>
       <td className="points__fig num">
-        <b>{pointsOf(s.points)}</b>
+        <b>{s.state === "next" ? NONE : pointsOf(s.points)}</b>
       </td>
     </tr>
   );
@@ -129,10 +132,8 @@ function SeriesBlock({ s, coach, span, counts }: { s: PointsSeries; coach: boole
   return (
     <>
       <SeriesRow s={s} span={span} />
-      {s.games.map((g) => (
-        <GameRow key={g.game} g={g} coach={coach} counts={counts} />
-      ))}
-      {s.coachResult !== undefined && <CoachRow result={s.coachResult} span={span} counts={counts} />}
+      {s.state !== "next" && s.games.map((g) => <GameRow key={g.game} g={g} coach={coach} counts={counts} />)}
+      {s.state !== "next" && s.coachResult !== undefined && <CoachRow result={s.coachResult} span={span} counts={counts} />}
     </>
   );
 }

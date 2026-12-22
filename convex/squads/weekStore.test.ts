@@ -75,6 +75,21 @@ describe("transfers (spec/03)", () => {
     expect(after.squad.starters.find((s) => s.slot === "flex")!.pick.id).toBe("Pyosik");
   });
 
+  test("a sold Captain's C goes to the new player who starts in his slot, not the old bench's, however the sales are paired (spec/03, spec/04)", async () => {
+    const pyosik = player("Pyosik", "DNS", "jungle");
+    const cuzz = player("Cuzz", "KT", "jungle");
+    for (const crossed of [true, false]) {
+      const { confirm, lineup, read } = await world();
+      await confirm(1, [clear, cuzz]);
+      await lineup(1, { ...SQUAD, bench: [cuzz, hype] }, "Oner");
+      await (crossed ? confirm(1, [oner, scout], [hype, pyosik]) : confirm(1, [oner, pyosik], [hype, scout]));
+      const after = (await read(1))!;
+      expect(after.squad.starters.find((s) => s.slot === "jungle")!.pick.id).toBe("Pyosik");
+      expect(after.squad.bench.map((p) => p.id)).toEqual(["Cuzz", "Scout"]);
+      expect(after.armband).toEqual({ captain: "Pyosik" });
+    }
+  });
+
   test("undo after selling the Captain puts the squad back as it was, Faker in his slot wearing C (spec/03; #686)", async () => {
     const { confirm, undo, read } = await world();
     const before = (await read(1))!;
@@ -255,6 +270,20 @@ describe("buffs (spec/06)", () => {
     await buff(1, null);
     expect((await read(1))!.armband).toEqual({ captain: "Faker" });
     expect(await refusal(lineup(1, SQUAD, "Faker", "Zeus"))).toEqual({ rule: "secondCaptain", doubleCaptain: false });
+  });
+
+  test("a squad carried over from a Double Captain week has one Captain, and each save after it keeps one (spec/04)", async () => {
+    const { t, entry, read, buff, confirm, pass } = await world();
+    await buff(1, "Double Captain");
+    const played = await read(1);
+    await pass(1);
+    expect(await read(1)).toEqual(played);
+    expect((await read(2))!).toEqual({ ...played!, armband: { captain: "Faker" } });
+    await buff(2, "Bench Boost");
+    await confirm(2, [clozer, scout]);
+    expect((await read(2))!.armband).toEqual({ captain: "Faker" });
+    const rows = await t.run((ctx) => ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", 2)).collect());
+    expect(rows.filter((row) => row.captain)).toHaveLength(1);
   });
 
   test("one buff a gameweek, one of each a split, and one already used is refused", async () => {

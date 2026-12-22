@@ -3,6 +3,7 @@
 // slash opens the page, a page change moves focus and names the tab, a page that fails keeps the top bar, Enter sends a form, focus is never lost, and a preview keeps its height.
 import { createRequire } from "node:module";
 import type { Browser, Locator, Page } from "@playwright/test";
+import type { AnyRouter } from "@tanstack/react-router";
 import { createServer, type ViteDevServer } from "vite";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { PAGE_FAILED, WORDS } from "../src/parts/words";
@@ -10,7 +11,7 @@ import { moreRoles, WORDS as COMPARE_WORDS } from "../src/screens/compare/words"
 import { NEW_LEAGUE, PICTURE_LEAGUE_ID } from "../src/screens/leagues/fixtures";
 import { WORDS as LEAGUE_WORDS } from "../src/screens/leagues/words";
 import { WORDS as SETTINGS_WORDS } from "../src/screens/settings/words";
-import { compareGo, PATHS, pathTo, SCREEN_NAME, tabTitle } from "../src/paths";
+import { COMPARE_WITH_SEARCH, compareGo, PATHS, pathTo, SCREEN_NAME, tabTitle } from "../src/paths";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("@playwright/test") as typeof import("@playwright/test");
@@ -165,6 +166,24 @@ test("Compare never loses focus: Change › opens on the search, and picking the
   await page.waitForURL(/with=chovy/, DRAWN);
   await change.press("Enter");
   await pickChovy();
+  await expectFocus(change, "Change ›");
+  await page.close();
+}, 180_000);
+
+test("picking Compare's second player leaves focus on Change › once the page has caught up with the address naming him", async () => {
+  const page = await open(pathTo(compareGo("faker")));
+  const change = page.getByRole("button", { name: COMPARE_WORDS.change });
+  await change.press("Enter");
+  await page.locator(".compare__result--pick").press("Enter");
+  // The address changes before the router draws the page for it, so the wait is for the router to have drawn it.
+  await page.waitForFunction(
+    ([key, id]) => {
+      const { status, resolvedLocation } = (window as unknown as { __TSR_ROUTER__: AnyRouter }).__TSR_ROUTER__.state;
+      return status === "idle" && resolvedLocation?.search[key] === id;
+    },
+    [COMPARE_WITH_SEARCH, "chovy"] as const,
+    DRAWN,
+  );
   await expectFocus(change, "Change ›");
   await page.close();
 }, 180_000);

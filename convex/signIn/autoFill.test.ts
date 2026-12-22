@@ -97,6 +97,65 @@ describe("autoFill", () => {
   });
 });
 
+describe("autoFill finds a legal squad whenever there is one (spec/09: Auto-fill fills the empty slots with a valid squad)", () => {
+  test("the cheapest for one slot would fill his team's cap and price out a later slot: it passes him over", () => {
+    // Every slot left can be filled at 6m, 30m in all, but only with GX's support. GX has one place
+    // left, and its jungler and mid are listed first at the same 6m; the only other support is 20m.
+    const kept: Squad = {
+      starters: [
+        { slot: "top", pick: player("g2-top", "g2", "top") },
+        { slot: "flex", pick: player("kc-support", "kc", "support") },
+        { slot: "coach", pick: coach("g2") },
+      ],
+      bench: [player("gx-top", "gx", "top")],
+    };
+    const left: Pick[] = [
+      player("gx-jungle", "gx", "jungle"), player("shft-jungle", "shft", "jungle"),
+      player("gx-mid", "gx", "mid"), player("sk-mid", "sk", "mid"),
+      player("th-bot", "th", "bot"),
+      player("gx-support", "gx", "support"), player("kc-support2", "kc", "support"),
+      player("vit-mid", "vit", "mid"),
+    ];
+    const trapPrices = byPick([
+      ...allPicks(kept).map((pick) => [pick, 0] as const),
+      ...left.map((pick) => [pick, (pick.id === "kc-support2" ? 20 : 6) * WON_PER_M] as const),
+    ]);
+    const squad = autoFill(kept, left, trapPrices, REGULAR_SETTINGS, anySpend(30), first);
+    expectValid(squad, 30 * WON_PER_M, trapPrices);
+    expect(allPicks(squad).map((pick) => pick.id)).toContain("gx-support");
+  });
+
+  test("on small random pools it fills on exactly what the cheapest legal squad costs, and throws on a won less", () => {
+    const { starters, bench } = validSquad();
+    const kept: Squad = { starters: starters.filter(({ slot }) => slot === "top" || slot === "jungle" || slot === "coach"), bench: bench.slice(1) };
+    let filled = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const random = seeded(seed);
+      const small = ["t1", "gen", "hle", "kt", "dk", "bro"].flatMap((team) =>
+        (["mid", "bot", "support"] as const).filter(() => random() < 0.5).map((role) => player(`${team}-${role}`, team, role)));
+      const smallPrices = byPick([
+        ...allPicks(kept).map((pick) => [pick, 0] as const),
+        ...small.map((pick) => [pick, (5 + Math.floor(random() * 10)) * WON_PER_M] as const),
+      ]);
+      const inRole = (role: Pick["role"]) => small.filter((pick) => pick.role === role);
+      const everyFill = inRole("mid").flatMap((mid) => inRole("bot").flatMap((bot) => inRole("support").flatMap((support) =>
+        small.flatMap((flex) => small.map((last): Squad => ({
+          starters: [...kept.starters, { slot: "mid", pick: mid }, { slot: "bot", pick: bot }, { slot: "support", pick: support }, { slot: "flex", pick: flex }],
+          bench: [...kept.bench, last],
+        }))))));
+      const legalCosts = everyFill.filter((squad) => squadProblems(squad, REGULAR_SETTINGS).length === 0)
+        .map((squad) => sum(allPicks(squad).map((pick) => smallPrices.get(pickKey(pick))!)));
+      if (legalCosts.length === 0) continue;
+      const cheapest = Math.min(...legalCosts);
+      const fillOn = (budget: number) => autoFill(kept, small, smallPrices, REGULAR_SETTINGS, { budget, gap: 0 }, randomChooser(random));
+      expectValid(fillOn(cheapest), cheapest, smallPrices);
+      expect(() => fillOn(cheapest - 1)).toThrow(/Auto-fill found no pick/);
+      filled++;
+    }
+    expect(filled).toBeGreaterThan(10);
+  });
+});
+
 describe("autoFill spends close to the budget (spec/09: random, but a half-decent team)", () => {
   // Ten teams, each a coach and one player per role, at prices from 5m to 20m in 0.5m steps.
   const LEAGUE = Array.from({ length: 10 }, (_, i) => `t${i}`);

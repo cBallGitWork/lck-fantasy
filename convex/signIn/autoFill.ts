@@ -26,8 +26,9 @@ export interface AutoFillMoney {
 /** The squad with every empty slot filled from `pool`. Each choice leaves a fill of the slots still
  *  empty, the cheapest distinct picks within the cap, that the budget covers. Among those it chooses
  *  from the picks that still let the squad reach the budget less the gap, where any do; where none
- *  do, it takes the dearest, the closest it can get. Throws when no valid fill exists, rather than
- *  hand back a squad that breaks a rule. */
+ *  do, it takes the dearest, the closest it can get. Where filling slot by slot with the cheapest finds
+ *  no such choice, every legal fill is weighed. Throws when no valid fill exists, rather than hand
+ *  back a squad that breaks a rule. */
 export function autoFill(
   squad: Squad,
   pool: readonly Pick[],
@@ -47,15 +48,15 @@ export function autoFill(
   // A pool pick with no price can't be bought, so Auto-fill never offers it.
   const priced = pool.filter((pick) => priceOf(pick, prices) !== undefined);
   const cost = (pick: Pick) => priceOf(pick, prices)!;
-  const fill = (picks: Pick[], slot: StarterSlot | "bench") => {
+  /** Whether a pick can join `picks`: not one of them already, and his team under the cap. */
+  const canJoin = (picks: Pick[]) => {
     const perTeam = picksPerTeam(picks);
     const taken = new Set(picks.map(pickKey));
-    return priced.filter(
-      (pick) =>
-        fitsSlot(pick.role, slot) &&
-        !taken.has(pickKey(pick)) &&
-        (settings.teamCap === null || (perTeam.get(pick.teamId) ?? 0) < settings.teamCap),
-    );
+    return (pick: Pick) => !taken.has(pickKey(pick)) && (settings.teamCap === null || (perTeam.get(pick.teamId) ?? 0) < settings.teamCap);
+  };
+  const fill = (picks: Pick[], slot: StarterSlot | "bench") => {
+    const joins = canJoin(picks);
+    return priced.filter((pick) => fitsSlot(pick.role, slot) && joins(pick));
   };
   const cheapestFirst = (a: Pick, b: Pick) => cost(a) - cost(b);
   const dearestFirst = (a: Pick, b: Pick) => cost(b) - cost(a);
@@ -72,15 +73,45 @@ export function autoFill(
     }
     return total;
   };
+  /** The least that filling `slots` costs over every legal fill, where `completion` tries one; null when
+   *  there is none. Slower, so it is asked only when `completion` finds nothing. The teams are taken in
+   *  turn, keeping the least each set of filled slots (a bit per slot) has cost so far. */
+  const cheapestFill = (picks: Pick[], slots: (StarterSlot | "bench")[]): number | null => {
+    const perTeam = picksPerTeam(picks);
+    const unpicked = priced.filter(canJoin(picks));
+    let least = new Map([[0, 0]]);
+    for (const teamId of new Set(unpicked.map((pick) => pick.teamId))) {
+      const teamPicks = unpicked.filter((pick) => pick.teamId === teamId);
+      const room = settings.teamCap === null ? teamPicks.length : settings.teamCap - (perTeam.get(teamId) ?? 0);
+      // The least by how many of this team's picks it uses: none, one, up to its room under the cap.
+      const using = [least, ...Array.from({ length: room }, () => new Map<number, number>())];
+      for (const pick of teamPicks) {
+        // Most used first, so no pick fills two slots.
+        for (let used = using.length - 2; used >= 0; used--) {
+          for (const [filled, total] of using[used]!) {
+            slots.forEach((slot, i) => {
+              const nowFilled = filled | (1 << i);
+              if (nowFilled !== filled && fitsSlot(pick.role, slot)) keepLeast(using[used + 1]!, nowFilled, total + cost(pick));
+            });
+          }
+        }
+      }
+      least = new Map(least);
+      for (const costs of using.slice(1)) for (const [filled, total] of costs) keepLeast(least, filled, total);
+    }
+    return least.get((1 << slots.length) - 1) ?? null;
+  };
 
   while (empty.length > 0) {
     const slot = empty.shift()!;
     const picks = [...starters.map((s) => s.pick), ...bench];
     const spent = sum(picks.map((pick) => requirePrice(pick, prices)));
-    const candidates = fill(picks, slot).filter((pick) => {
-      const rest = completion([...picks, pick], empty, cheapestFirst);
+    const affordable = (restOf: (picks: Pick[]) => number | null) => fill(picks, slot).filter((pick) => {
+      const rest = restOf([...picks, pick]);
       return rest !== null && (budget === null || spent + cost(pick) + rest <= budget);
     });
+    const bySlot = affordable((chosen) => completion(chosen, empty, cheapestFirst));
+    const candidates = bySlot.length > 0 ? bySlot : affordable((chosen) => cheapestFill(chosen, empty));
     if (candidates.length === 0) throw new Error(`Auto-fill found no pick for the ${slot} slot within the rules.`);
     const near = budget === null ? candidates : candidates.filter((pick) => {
       const most = completion([...picks, pick], empty, dearestFirst);
@@ -91,4 +122,9 @@ export function autoFill(
     else starters.push({ slot, pick });
   }
   return { starters, bench };
+}
+
+/** Keeps `total` under `key` where it is the least so far. */
+function keepLeast(least: Map<number, number>, key: number, total: number) {
+  if (total < (least.get(key) ?? Infinity)) least.set(key, total);
 }

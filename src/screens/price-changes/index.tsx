@@ -1,6 +1,6 @@
 import { useParams } from "@tanstack/react-router";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { Empty, PageFrame, weekInPath, weekSteps } from "../../parts";
+import { NoSuchPage, weekInPath, weekSteps } from "../../parts";
 import { helpGo, PATHS, PRICES_RULE, type Go } from "../../paths";
 import { FIRST_PRICE_WEEK, LATEST_PRICE_WEEK, PRICE_WEEKS } from "./fixtures";
 import { PriceChangesPage } from "./PriceChangesPage";
@@ -19,10 +19,6 @@ export function PriceChangesScreen() {
   const week = weekOf(param);
   const data = week === undefined ? undefined : PRICE_WEEKS.get(week);
   if (week === undefined || !data)
-    return (
-      <PageFrame screen="price-changes" active="stats" account={SIGNED_IN}>
-        <Empty wholePage title={WORDS.noWeek} />
-      </PageFrame>
-    );
+    return <NoSuchPage screen="price-changes" active="stats" account={SIGNED_IN} title={WORDS.noWeek} />;
   return <PriceChangesPage week={data} {...weekNav(week)} howPricesMove={helpGo(PRICES_RULE)} />;
 }

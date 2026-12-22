@@ -82,6 +82,7 @@ export { SideSection } from "./frame/SideSection";
 export { SideSponsor } from "./frame/SideSponsor";
 export { SponsorNote } from "./frame/SponsorNote";
 export { Empty, ErrorState, Loading } from "./display/States";
+export { NoSuchPage } from "./frame/NoSuchPage";
 export { Table, type Column } from "./display/Table";
 export { SheetKeys } from "./controls/SheetKeys";
 export { TabPanel, Tabs } from "./controls/Tabs";

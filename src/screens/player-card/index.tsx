@@ -3,7 +3,7 @@ import { useState } from "react";
 import { EVERYONE } from "../../fixtures/players";
 import { ROSTERS } from "../../fixtures/rosters";
 import { MY_PLAYERS, playerId, SIGNED_IN } from "../../fixtures/week3";
-import { Empty, LinkGo, Modal, PageFrame, useAnnounce, useBackToOpener, useDevState } from "../../parts";
+import { Modal, NoSuchPage, PageFrame, useAnnounce, useBackToOpener, useDevState } from "../../parts";
 import { cardFrom, compareGo, PATHS, pickTeamSwapping, SCREEN_NAME, transfersBuying, transfersSelling, type CardFrom } from "../../paths";
 import { markNews, type Mark } from "../../rift";
 import type { CardMark, CardTab, PlayerCardData } from "./card";
@@ -31,13 +31,7 @@ export function PlayerCardScreen() {
     champs: { initialTab: "Champions" },
   });
   if (!PLAYER_IDS.has(id))
-    return (
-      <PageFrame screen="player-card" account={SIGNED_IN}>
-        <Empty wholePage title={WORDS.noSuchPlayer}>
-          <LinkGo go={{ to: PATHS.stats }}>{SCREEN_NAME.stats}</LinkGo>
-        </Empty>
-      </PageFrame>
-    );
+    return <NoSuchPage screen="player-card" account={SIGNED_IN} title={WORDS.noSuchPlayer} go={{ to: PATHS.stats }} word={SCREEN_NAME.stats} />;
   return <PlayerCardPage id={id} openedFrom={openedFrom} {...dev} />;
 }
 

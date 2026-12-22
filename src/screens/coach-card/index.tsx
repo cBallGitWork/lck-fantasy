@@ -2,7 +2,7 @@ import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { EVERYONE } from "../../fixtures/players";
 import { playerId, SIGNED_IN } from "../../fixtures/week3";
-import { Empty, LinkGo, Modal, PageFrame, useBackToOpener, useDevState } from "../../parts";
+import { Modal, NoSuchPage, PageFrame, useBackToOpener, useDevState } from "../../parts";
 import { cardFrom, PATHS, SCREEN_NAME, transfersSelling } from "../../paths";
 import { CoachCard } from "./CoachCard";
 import "./coach-card.css";
@@ -52,13 +52,7 @@ export function CoachCardScreen() {
   const navigate = useNavigate();
   const initialTab = useDevState<CoachTab>({ roster: "Roster" });
   if (!COACH_IDS.has(coachId))
-    return (
-      <PageFrame screen="coach-card" account={SIGNED_IN}>
-        <Empty wholePage title={WORDS.noSuchCoach}>
-          <LinkGo go={{ to: PATHS.stats }}>{SCREEN_NAME.stats}</LinkGo>
-        </Empty>
-      </PageFrame>
-    );
+    return <NoSuchPage screen="coach-card" account={SIGNED_IN} title={WORDS.noSuchCoach} go={{ to: PATHS.stats }} word={SCREEN_NAME.stats} />;
   return (
     <CoachCardPage
       data={from === "points" ? FROM_POINTS : FROM_PICK_TEAM}

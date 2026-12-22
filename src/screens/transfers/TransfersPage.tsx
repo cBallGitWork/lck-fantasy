@@ -116,7 +116,10 @@ export function TransfersPage(props: TransfersPageProps) {
   const [reviewingFor, setReviewingFor] = useState(props.reviewing ? props.deadline.at : null);
   const reviewing = reviewingFor === madeFor;
   const setReviewing = (open: boolean) => setReviewingFor(open ? madeFor : null);
-  const [note, setNote] = useState<Note | null>(null);
+  /** What the last step did, kept as the plan is: a deadline passing clears it. */
+  const [noted, setNoted] = useState<{ for: string; note: Note | null }>({ for: madeFor, note: null });
+  const note = noted.for === madeFor ? noted.note : null;
+  const setNote = (next: Note | null) => setNoted({ for: madeFor, note: next });
   const picked = props.players.find((p) => p.id === props.picked);
   const [shown, setShown] = useState<string | null>(() => picked?.id ?? firstShown(squad, plan));
   const [filters, setFilters] = useState<ListFilters>({ ...NO_FILTERS, role: picked?.role ?? roleFilterFor(squad, plan) });
@@ -170,7 +173,10 @@ export function TransfersPage(props: TransfersPageProps) {
     if (slot) sell(slot);
     else buy(p);
   };
-  const reset = () => setPlan(EMPTY_PLAN);
+  const reset = () => {
+    setPlan(EMPTY_PLAN);
+    setNote(null);
+  };
   const chooseView = (next: View) => {
     setView(next);
     props.onViewChange?.(next);
@@ -222,7 +228,7 @@ export function TransfersPage(props: TransfersPageProps) {
             free={freeShown(rules, freeLeft(rules, made))}
             hit={hit}
             bank={bank}
-            draft={all.map((m, i) => ({ ...m, hit: hitOf(rules, i) }))}
+            draft={all.map((m, i) => ({ ...m, hit: hitOf(rules, all.slice(0, i).filter((before) => before.in !== null).length) }))}
             block={props.loading || deadline.passed ? WORDS.loading : reviewBlock(squad, plan, rules)}
             onReset={reset}
             onReview={() => setReviewing(true)}

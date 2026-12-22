@@ -108,6 +108,14 @@ describe("a player just sold (approved/transfers/1440-sold.png)", () => {
   });
 });
 
+test("with 1 free, a buy made while an earlier slot is still empty shows no −6, as Cost says 0", () => {
+  const plan = { sold: { top: null, flex: named("Kingen") }, replacing: "top" as const };
+  const out = text(<TransfersPage {...TRANSFERS_PICTURE} rules={{ ...TRANSFERS_PICTURE.rules, freeTransfers: 1 }} initialPlan={plan} />);
+  const yours = out.slice(out.indexOf(WORDS.yourTransfers), out.indexOf(WORDS.reset));
+  expectInOrder(yours, ["Cost0", "Zeus ₩14.0m → —", "Siwoo ₩11.5m → Kingen ₩6.5m"]);
+  expect(yours).not.toContain("−6");
+});
+
 describe("List view (approved/transfers/1440-list.png)", () => {
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} view="List view" />);
   const page = html(<TransfersPage {...TRANSFERS_PICTURE} view="List view" />);

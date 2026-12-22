@@ -11,7 +11,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { seeded } from "../../shared/seeded";
 import { sum } from "../../shared/sum";
-import { deadlinePassed, gameweeksOf } from "../gameweeks/gameweek";
+import { deadlinePassed, gameweeksOf, openGameweek } from "../gameweeks/gameweek";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import { saveSplitTeamFor } from "../squads/splitBreakStore";
 import { buffPlaysOf, buffRules, buyPricesIn, startsAnew, storedWeek, transfersAt, transferWeek, weekRules } from "../squads/storedWeek";
@@ -79,7 +79,7 @@ export const playTestManagers = internalMutation({
 
 /** The gameweek open now whose transfers have opened, unless its test managers have made it already. */
 async function gameweekToMake(ctx: QueryCtx, season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], at: number, zone: string) {
-  const open = gameweeks.find((one) => !deadlinePassed(one.deadline, at));
+  const open = openGameweek(gameweeks, at);
   // Every entry's window opens together: only its first gameweek's unlimited differs.
   if (open === undefined || !transfersOpen(transferWeek(season, gameweeks, open, { firstGameweek: 0 }, zone), at)) return undefined;
   const made = await ctx.db.query("testManagerWeeks").withIndex("by_gameweek", (q) => q.eq("season", season._id).eq("gameweek", open.number)).first();

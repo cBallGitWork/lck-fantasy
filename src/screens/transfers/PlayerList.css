@@ -48,7 +48,7 @@
   padding: var(--s-3) 0;
   font-size: var(--size-small);
 }
-/* The search field: --text words on --paper, its placeholder --mid (plate, Colour), as Stats' Find. */
+/* The search field: --text words on --paper, its placeholder from base.css (plate, Colour), as Stats' Find. */
 .transfers__search {
   flex: 1;
   min-width: 0;

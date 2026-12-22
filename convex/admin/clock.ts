@@ -62,6 +62,11 @@ async function nextMatchDayEnd(ctx: QueryCtx, from: number, zone: string): Promi
 /** The games starting after `from`, in order of start. */
 const gamesAfter = (ctx: QueryCtx, from: number) => ctx.db.query("games").withIndex("by_startedAt", (q) => q.gt("startedAt", from));
 
+/** The games starting after `from`, up to `to`, in order of start: a day's at most, as each carries its
+ *  Leaguepedia page. */
+export const gamesBetween = (ctx: QueryCtx, from: number, to: number) =>
+  ctx.db.query("games").withIndex("by_startedAt", (q) => q.gt("startedAt", from).lte("startedAt", to)).collect();
+
 /** The first game starting after `from`, or null when no game is left. */
 export const nextGame = (ctx: QueryCtx, from: number) => gamesAfter(ctx, from).first();
 

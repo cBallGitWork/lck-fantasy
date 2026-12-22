@@ -14,7 +14,7 @@ import { v5Extras } from "./leaguepedia";
 import { oeGame, oeGames, oeSeriesGame, sides, type OeGame, type OeTeamGame } from "./oraclesElixir";
 
 /** Whether a stored game is kept as it stood: it was played in one of `league`'s final gameweeks. */
-async function keptGames(ctx: QueryCtx, league: string): Promise<(game: Doc<"games">) => boolean> {
+export async function keptGames(ctx: QueryCtx, league: string): Promise<(game: Doc<"games">) => boolean> {
   const competition = await competitionByName(ctx, league);
   if (competition === null) return () => false;
   const inFinal = await inFinalGameweek(ctx, competition._id);

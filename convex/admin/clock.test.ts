@@ -32,11 +32,11 @@ const GAME_STARTS = [kst(1, 17), kst(3, 17)];
 afterEach(() => vi.unstubAllEnvs());
 
 type Test = ReturnType<typeof convexTest>;
-/** Now, Next day's move (the clock's new moment) and Play to end's (how many match days), run as
- *  the Sim page's presses run them, without the replay. */
+/** Now, and Next day's and Play to end's moves (the clock's new moment), run as the Sim page's presses
+ *  run them, without the replay. */
 const nowOf = (t: Test) => t.run((ctx) => clockNow(ctx));
 const nextDay = async (t: Test) => (await t.run((ctx) => playNextDay(ctx, LCK))).to;
-const playToEnd = async (t: Test) => (await t.run((ctx) => playRest(ctx, LCK))).days;
+const playToEnd = async (t: Test) => (await t.run((ctx) => playRest(ctx, LCK))).to;
 
 async function sim() {
   vi.stubEnv(SIM_SETTING, "true");
@@ -103,7 +103,10 @@ describe("the sim's clock (#398)", () => {
 
   test("Play to end runs every match day left without stopping", async () => {
     const { t, now } = await sim();
-    expect(await playToEnd(t)).toBe(GAME_STARTS.length);
+    expect(await playToEnd(t)).toBe(kst(4, 0));
+    expect(await now()).toBe(kst(4, 0));
+    // No game left: the clock stays.
+    expect(await playToEnd(t)).toBeNull();
     expect(await now()).toBe(kst(4, 0));
   });
 

@@ -1,6 +1,6 @@
 // Settled stats on a schedule (spec/11, Final; Craig, 2 Dec 2026, #618): which seasons are due a fetch
-// of Oracle's Elixir's file and Leaguepedia's pages, which of the file's games are stored, and the
-// admin alerts a fetch raises. The fetching itself is convex/outbound/settledStats.ts's.
+// of Oracle's Elixir's file and Leaguepedia's pages, which of the file's games to load and which are
+// stored, and the admin alerts a fetch raises. The fetching itself is convex/outbound/settledStats.ts's.
 import { v } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import { internalMutation, internalQuery } from "../_generated/server";
@@ -11,7 +11,9 @@ import { deadlinePassed, gameweeksOf } from "../gameweeks/gameweek";
 import { requireSeason, seasonArgs } from "../world/season";
 import { MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 import { nextMidnight, zoneDate } from "../../shared/zone";
-import { gameByOeId } from "./load";
+import { rawRow } from "../schema";
+import { gameByOeId, keptGames, storedOeGame } from "./load";
+import { markedComplete, type OeRow } from "./oraclesElixir";
 
 /** The cron runs hourly, so a season counts as due this much before its hours are up: a run a few
  *  seconds early still fetches. */
@@ -61,6 +63,33 @@ export const claimDueSeasons = internalMutation({
     return due;
   },
 });
+
+/** Which of the file's games to load: a new one, one stored partial, and one whose rows the file has
+ *  corrected while its week is open (spec/11, Final). A complete game the file now marks partial
+ *  stays as it is. */
+export const gamesToLoad = internalQuery({
+  args: { league: v.string(), games: v.array(v.object({ gameId: v.string(), rows: v.array(rawRow) })) },
+  handler: async (ctx, { league, games }): Promise<string[]> => {
+    const isKept = await keptGames(ctx, league);
+    const toLoad: string[] = [];
+    for (const { gameId, rows } of games) {
+      const game = await gameByOeId(ctx, gameId);
+      if (game === null || !game.complete) toLoad.push(gameId);
+      else if (markedComplete(rows) && !isKept(game)) {
+        const { oe } = await storedOeGame(ctx, game);
+        const storedRows = [...oe.players, ...oe.teams].map((line) => line.raw);
+        if (!sameRows(storedRows, rows)) toLoad.push(gameId);
+      }
+    }
+    return toLoad;
+  },
+});
+
+/** Whether two copies of a game's rows hold the same values, whatever order the rows and columns are in. */
+function sameRows(a: readonly OeRow[], b: readonly OeRow[]): boolean {
+  const asText = (rows: readonly OeRow[]) => JSON.stringify(rows.map((row) => JSON.stringify(Object.entries(row).sort())).sort());
+  return asText(a) === asText(b);
+}
 
 /** Each of the file's games that is stored: whether Oracle's Elixir marked it complete, whether its
  *  Leaguepedia page is in, whether it is placed in a series, and when it started. */

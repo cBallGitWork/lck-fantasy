@@ -111,7 +111,7 @@ describe("test managers make their week at each deadline (#400)", () => {
   test("a deadline's price move hands on to them: they make the week it opens", async () => {
     const { t, season } = await signedUp(3);
     await t.mutation(internal.admin.clock.startSimClock, { at: deadlineOf(1) + 2 * MS_PER_HOUR });
-    await t.mutation(internal.squads.priceMoveStore.movePrices, { season, gameweeks: [1], thenTestManagers: true });
+    await t.action(internal.squads.priceMoveStore.movePrices, { season, gameweeks: [1], thenTestManagers: true });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     const made = await t.run((ctx) => ctx.db.query("testManagerWeeks").collect());
     expect(made.map((row) => row.gameweek)).toEqual([2]);

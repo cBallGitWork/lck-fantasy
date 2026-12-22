@@ -1,6 +1,6 @@
 import { useId, useState, type ChangeEvent, type ReactNode } from "react";
 import { TEAMS, type TeamCode as Code } from "../../fixtures/week3";
-import { Cake, type Column, cx, Empty, GoLink, MeDot, money, oneDecimal, PageFrame, PageHead, pct, perGame, PriceMove, score, Table, TabPanel, Tabs, TeamCode, ViewToggle } from "../../parts";
+import { Cake, type Column, cx, Empty, GoLink, MeDot, money, oneDecimal, PageFrame, PageHead, pct, perGame, pointsOf, PriceMove, score, Table, TabPanel, Tabs, TeamCode, ViewToggle } from "../../parts";
 import { cardGo, PATHS } from "../../paths";
 import { ROLE_KEYS, ROLE_NAME, RoleIcon, type RoleKey } from "../../rift";
 import {
@@ -177,7 +177,7 @@ export function Find({ label, search, onSearch }: { label: string; search: strin
 
 /** A count as the toggle shows it: as it is, or over games to one decimal. Zero in mid grey. */
 function Count({ n, games, figures }: { n: number; games: number; figures: Figures }) {
-  return <span className={cx(n === 0 && "stats__zero")}>{figures === PER_GAME ? perGame(n, games) : n}</span>;
+  return <span className={cx(n === 0 && "stats__zero")}>{figures === PER_GAME ? perGame(n, games) : pointsOf(n)}</span>;
 }
 
 /** The list's columns: the name, price and move, form, owned, Pts, then Games and the lines. */

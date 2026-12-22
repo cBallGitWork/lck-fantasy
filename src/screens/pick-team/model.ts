@@ -109,15 +109,36 @@ function tradedThrough(saved: PickTeam, draft: PickTeam, start: SquadSlot): Squa
 }
 
 /**
- * Whether a C went from one player to another by its own key. A swap that takes its wearer to the bench hands it to whoever
- * comes on in his slot (spec/04), so it is no change of its own there; with no bench slot in the trade, the key moved it.
+ * Whether the fewest swaps that make the draft's trade can hand `from`'s C to `to`, each benched wearer giving it to whoever
+ * comes on (spec/04), in any order of those swaps: straight to the bench, or by way of the Flex. A role slot takes only the
+ * two players who stand in it, saved or in the draft, the ones known to play it.
  */
-function markMoved(saved: PickTeam, draft: PickTeam, from?: string, to?: string): boolean {
-  if (from === undefined || to === undefined || from === to) return false;
+function handedOn(saved: PickTeam, draft: PickTeam, from: string, to: string): boolean {
   const slot = slotOf(saved, from);
-  const handedOn = slot !== undefined && slot === slotOf(draft, to) && tradedThrough(saved, draft, slot).some(isBench);
-  return !handedOn;
+  if (slot === undefined) return false;
+  const trade = tradedThrough(saved, draft, slot);
+  const takes = (at: SquadSlot, id: string) => at === "flex" || isBench(at) || saved.slots[at] === id || draft.slots[at] === id;
+  const seen = new Set<string>();
+  const reaches = (team: PickTeam): boolean => {
+    const key = [team.captain, ...trade.map((at) => team.slots[at])].join();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    const unsettled = trade.filter((at) => team.slots[at] !== draft.slots[at]);
+    if (unsettled.length === 0) return team.captain === to;
+    // Two still in one trade swap: each such swap is one of the fewest.
+    return unsettled.some((at) =>
+      tradedThrough(team, draft, at).some((other) => {
+        const [a, b] = [team.slots[at], team.slots[other]];
+        return other !== at && takes(at, b) && takes(other, a) && reaches(swap(team, a, b));
+      }),
+    );
+  };
+  return reaches({ slots: saved.slots, captain: from });
 }
+
+/** Whether a C went from one player to another by its own key: one the swaps hand on is no change of its own (spec/04). */
+const markMoved = (saved: PickTeam, draft: PickTeam, from?: string, to?: string): boolean =>
+  from !== undefined && to !== undefined && from !== to && !handedOn(saved, draft, from, to);
 
 /**
  * How many things the draft changes from the saved team: each swap (the fewest that turn the saved

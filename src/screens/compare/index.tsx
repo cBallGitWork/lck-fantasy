@@ -34,9 +34,10 @@ export function ComparePage({
 }) {
   const backToCard = useBackToOpener(cardGo(left.id, left.role === "coach"));
   const [second, setSecond] = useState(right);
+  const [picked, setPicked] = useState(false);
   return (
     <PageFrame screen="compare" account={SIGNED_IN}>
-      <CompareSheet left={left} right={second} onChange={() => setSecond(null)} onClose={onClose ?? backToCard}>
+      <CompareSheet left={left} right={second} backOnChange={picked} onChange={() => setSecond(null)} onClose={onClose ?? backToCard}>
         {second ? (
           <HeadToHead left={left} right={second} />
         ) : (
@@ -45,9 +46,10 @@ export function ComparePage({
             rows={rows}
             canPick={(name) => name in players}
             onPick={(name) => {
-              const picked = players[name] ?? null;
-              setSecond(picked);
-              if (picked) onPick?.(picked);
+              const player = players[name] ?? null;
+              setSecond(player);
+              setPicked(true);
+              if (player) onPick?.(player);
             }}
           />
         )}

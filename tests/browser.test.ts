@@ -1,0 +1,109 @@
+// @vitest-environment node
+// What only a real browser shows, where the router runs as a visitor's does (in node it takes its server path): a trailing
+// slash opens the page, a page change moves focus and names the tab, a page that fails keeps the top bar, and Enter sends a form.
+import { createRequire } from "node:module";
+import type { Browser, Page } from "@playwright/test";
+import { createServer, type ViteDevServer } from "vite";
+import { afterAll, beforeAll, expect, test } from "vitest";
+import { PAGE_FAILED, WORDS } from "../src/parts/words";
+import { NEW_LEAGUE } from "../src/screens/leagues/fixtures";
+import { WORDS as LEAGUE_WORDS } from "../src/screens/leagues/words";
+import { PATHS, SCREEN_NAME, tabTitle } from "../src/paths";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("@playwright/test") as typeof import("@playwright/test");
+
+/** The first load waits for the dev server to bundle; a page drawn once is quick. */
+const DRAWN = { timeout: 30_000 };
+
+let server: ViteDevServer;
+let browser: Browser;
+let base: string;
+
+beforeAll(async () => {
+  server = await createServer({ logLevel: "silent", server: { port: 0, strictPort: false } });
+  await server.listen();
+  base = server.resolvedUrls?.local[0]?.replace(/\/$/, "") ?? "";
+  if (!base) throw new Error("The dev server gave no local URL");
+  // The browser Playwright downloads, or the machine's Chrome where it has none (as shoot.mjs).
+  browser = await chromium.launch().catch(() => chromium.launch({ channel: "chrome" }));
+}, 60_000);
+
+afterAll(async () => {
+  await browser?.close();
+  await server?.close();
+}, 60_000);
+
+async function open(path: string): Promise<Page> {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(base + path, { waitUntil: "commit" });
+  await page.locator(".top-bar").waitFor(DRAWN);
+  return page;
+}
+
+const followInTopBar = (page: Page, name: string) => page.locator(".top-bar").getByRole("link", { name, exact: true }).click();
+const pageHeading = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
+
+test("a page typed with a trailing slash opens at its one address (UI-042, UI-804)", async () => {
+  // Home first: a later wait is then for the page, not for the dev server's first bundle.
+  await (await open(PATHS.home)).close();
+  const page = await open(`${PATHS.stats}/`);
+  await pageHeading(page, SCREEN_NAME.stats).waitFor(DRAWN);
+  expect(page.url()).toBe(base + PATHS.stats);
+  await page.close();
+}, 180_000);
+
+test("the first visit to a page puts focus on its h1, and the tab never says No such page on the way (UI-027)", async () => {
+  const page = await open(PATHS.home);
+  await page.evaluate(() => {
+    const titles: string[] = [];
+    Object.assign(window, { titles });
+    new MutationObserver(() => titles.push(document.title)).observe(document.head, { childList: true, characterData: true, subtree: true });
+  });
+  await followInTopBar(page, SCREEN_NAME.stats);
+  await pageHeading(page, SCREEN_NAME.stats).waitFor(DRAWN);
+  // Focus moves a frame after the page draws.
+  await page.waitForTimeout(500);
+  expect.soft(await page.evaluate(() => document.activeElement?.tagName)).toBe("H1");
+  const titles = await page.evaluate(() => (window as unknown as { titles: string[] }).titles);
+  expect(titles.at(-1)).toBe(tabTitle(SCREEN_NAME.stats));
+  expect(titles.filter((title) => title.startsWith("No such"))).toEqual([]);
+  await page.close();
+}, 180_000);
+
+test("a page whose script doesn't load keeps the top bar and says so; Try again opens it once it can", async () => {
+  const page = await open(PATHS.home);
+  const statsScript = "**/screens/stats/index.tsx*";
+  await page.route(statsScript, (route) => route.abort());
+  await followInTopBar(page, SCREEN_NAME.stats);
+  await pageHeading(page, PAGE_FAILED.title).waitFor(DRAWN);
+  expect(await page.locator(".top-bar").count()).toBe(1);
+  expect(await page.title()).toBe(tabTitle(SCREEN_NAME.stats));
+  await page.unroute(statsScript);
+  await page.getByRole("button", { name: WORDS.tryAgain }).click();
+  await pageHeading(page, SCREEN_NAME.stats).waitFor(DRAWN);
+  await page.close();
+}, 180_000);
+
+test("Enter in Join a league and Create a league does what their key does, and nothing while the key is off", async () => {
+  const page = await open(PATHS.leagues);
+  const sheet = (title: string) => page.getByRole("dialog", { name: title });
+  await page.getByRole("button", { name: LEAGUE_WORDS.join }).click();
+  const code = page.getByLabel(LEAGUE_WORDS.codeOrLink);
+  await code.press("Enter");
+  expect(await sheet(LEAGUE_WORDS.join).innerText()).not.toContain(LEAGUE_WORDS.noSuchCode);
+  await code.fill("NOPE-0000");
+  await code.press("Enter");
+  await sheet(LEAGUE_WORDS.join).getByText(LEAGUE_WORDS.noSuchCode).waitFor(DRAWN);
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: LEAGUE_WORDS.create }).click();
+  const name = sheet(LEAGUE_WORDS.create).getByLabel(LEAGUE_WORDS.name);
+  await name.fill(" ");
+  await name.press("Enter");
+  expect(await sheet(LEAGUE_WORDS.create).count()).toBe(1);
+  await name.fill(NEW_LEAGUE.name);
+  await name.press("Enter");
+  await sheet(NEW_LEAGUE.name).waitFor(DRAWN);
+  await page.close();
+}, 180_000);

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { teamBanner, timeIn, VIEW_KEYS } from "../../parts";
 import { LEAVE_WORDS } from "../../parts/words";
 import { expectDeadlinePart, expectInOrder, html, noop, text } from "../../testing/render";
@@ -7,8 +7,36 @@ import { blockedStorage, keptStorage, stubStorage } from "../../testing/storage"
 import { DeleteSheet } from "./DeleteSheet";
 import { BROWSER_ZONE, DEADLINE_AT, DELETE_ROWS, DRAFT, NAME_MAX, REMINDER_HOURS, SAVED } from "./fixtures";
 import { Settings } from "./index";
-import { canSave, changedFields, counter, dirtyTabs, keepTheme, keptTheme, THEMES, type SettingsTab } from "./settings";
+import { canSave, changedFields, counter, dirtyTabs, keepTheme, keptTheme, THEMES, type SettingsTab, type SettingsValues } from "./settings";
 import { changeLine, hoursBefore } from "./words";
+
+/** What the drawn page hands its Leave sheet and its unsaved-changes guard. */
+const leaving = vi.hoisted(() => ({ onLeave: (): void => {}, letGo: { current: false }, onSignOut: (): void => {} }));
+vi.mock("../../parts", async (actual) => {
+  const parts = await actual<typeof import("../../parts")>();
+  return {
+    ...parts,
+    LeaveSheet: (props: Parameters<typeof parts.LeaveSheet>[0]) => {
+      leaving.onLeave = props.onLeave;
+      return <parts.LeaveSheet {...props} />;
+    },
+    LeaveGuard: (props: Parameters<typeof parts.LeaveGuard>[0]) => {
+      leaving.letGo = props.letGo ?? leaving.letGo;
+      return <parts.LeaveGuard {...props} />;
+    },
+  };
+});
+// The page's own Sign out key, as the page hands it over.
+vi.mock("./SettingsPage", async (actual) => {
+  const page = await actual<typeof import("./SettingsPage")>();
+  return {
+    ...page,
+    SettingsPage: (props: Parameters<typeof page.SettingsPage>[0]) => {
+      leaving.onSignOut = props.onSignOut;
+      return <page.SettingsPage {...props} />;
+    },
+  };
+});
 
 const PICTURE = { draft: DRAFT, browserZone: BROWSER_ZONE };
 
@@ -147,6 +175,27 @@ describe("Settings, each tab as its picture draws it", () => {
     expect(text(<Settings firstTab="Account" {...PICTURE} />)).not.toContain(LEAVE_WORDS.title);
   });
 
+  test("the guard lets go while Sign out runs, and asks again once it fails", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(noop);
+    let fail = noop;
+    const onSignOut = () => new Promise<void>((_, reject) => (fail = () => reject(new Error("offline"))));
+    settingsOn("Account", { signingOut: true, onSignOut });
+    leaving.onLeave();
+    expect(leaving.letGo.current).toBe(true);
+    fail();
+    await vi.waitFor(() => expect(leaving.letGo.current).toBe(false));
+    expect(logged).toHaveBeenCalledWith("Sign out failed:", new Error("offline"));
+    logged.mockRestore();
+  });
+
+  test("Sign out with nothing unsaved asked nobody, so the guard stays while it runs: an edit made meanwhile still asks (spec/12)", () => {
+    let asked = 0;
+    settingsOn("Account", { draft: SAVED, onSignOut: () => new Promise<void>(() => asked++) });
+    leaving.onSignOut();
+    expect(asked).toBe(1);
+    expect(leaving.letGo.current).toBe(false);
+  });
+
   test("Account with nothing unsaved has no save bar", () => {
     expect(text(<Settings firstTab="Account" browserZone={BROWSER_ZONE} />)).not.toContain("change:");
   });
@@ -191,6 +240,8 @@ test("the Delete sheet lists what goes, then Back and Delete account", () => {
 });
 
 describe("the rules", () => {
+  const savable = (draft: SettingsValues) => canSave(changedFields(SAVED, draft), draft);
+
   test("the save bar names every change, and their tabs captain the dot", () => {
     const draft = { ...SAVED, banner: "바론", theme: "Dark" as const, weeklyRecap: true };
     const changed = changedFields(SAVED, draft);
@@ -200,18 +251,18 @@ describe("the rules", () => {
   });
 
   test("Save needs a change and a typed team name; spaces alone are no name (spec/09)", () => {
-    expect(canSave(SAVED, SAVED)).toBe(false);
-    expect(canSave(SAVED, { ...SAVED, teamName: "Faker's Chair" })).toBe(true);
-    expect(canSave(SAVED, { ...SAVED, teamName: "" })).toBe(false);
-    expect(canSave(SAVED, { ...SAVED, teamName: "  " })).toBe(false);
-    expect(canSave(SAVED, { ...SAVED, teamName: "", theme: "Dark" })).toBe(false);
+    expect(savable(SAVED)).toBe(false);
+    expect(savable({ ...SAVED, teamName: "Faker's Chair" })).toBe(true);
+    expect(savable({ ...SAVED, teamName: "" })).toBe(false);
+    expect(savable({ ...SAVED, teamName: "  " })).toBe(false);
+    expect(savable({ ...SAVED, teamName: "", theme: "Dark" })).toBe(false);
   });
 
   // spec/12-pages.md:358; spec/09-onboarding.md:34. AC-803, AC-804, AC-809.
   test("names count hangul one each, typed as letters or not; invisible names are no name; the cap is the season's data", () => {
     expect(counter("바론 스틸 FC", 20)).toBe("8/20");
     expect(counter("바론 스틸 FC".normalize("NFD"), 20)).toBe("8/20");
-    expect(canSave(SAVED, { ...SAVED, teamName: "​​" })).toBe(false);
+    expect(savable({ ...SAVED, teamName: "​​" })).toBe(false);
     expect(settingsOn("Team")).toContain(`>${SAVED.teamName.length}/${NAME_MAX}<`);
     expect(settingsOn("Team", { nameMax: 25 })).toContain(`>${SAVED.teamName.length}/25<`);
   });

@@ -13,6 +13,7 @@ import {
   removeAt,
   saveBlock,
   squadSize,
+  stillListed,
   teamCapLine,
   unpicked,
   type FrontDoorRules,
@@ -70,7 +71,8 @@ export interface FrontDoorProps {
 /** The front door (front-door/, Craig 17 Nov 2026): the squad on the Rift, its bench and the bar; the list beside it. */
 export function FrontDoor(props: FrontDoorProps) {
   const { players, rules, signIn = NO_SIGN_IN, onJoined } = props;
-  const [squad, setSquad] = useState(props.initialSquad);
+  const [picked, setPicked] = useState(props.initialSquad);
+  const squad = stillListed(picked, players);
   const [view, setView] = useState<View>(RIFT_VIEW);
   const [filters, setFilters] = useState<ListFilters>({ role: null, search: "", team: null, sort: firstSort(players) });
   const [toast, setToast] = useState<{ message: string; n: number } | null>(null);
@@ -96,7 +98,7 @@ export function FrontDoor(props: FrontDoorProps) {
     say(joinedCheer(answers.teamName));
   };
   const change = (next: Squad) => {
-    setSquad(next);
+    setPicked(next);
     props.onSquad?.(next);
   };
   const pick = (player: GuestPlayer) => {

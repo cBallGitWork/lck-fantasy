@@ -21,7 +21,7 @@ export function PriceChangesScreen() {
   if (week === undefined || !data)
     return (
       <PageFrame screen="price-changes" active="stats" account={SIGNED_IN}>
-        <Empty title={WORDS.noWeek} />
+        <Empty wholePage title={WORDS.noWeek} />
       </PageFrame>
     );
   return <PriceChangesPage week={data} {...weekNav(week)} howPricesMove={helpGo(PRICES_RULE)} />;

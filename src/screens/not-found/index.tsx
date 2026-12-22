@@ -10,7 +10,7 @@ export const NOT_FOUND_TITLE = tabTitle(WORDS.title);
 export function NotFoundScreen() {
   return (
     <PageFrame screen="not-found" account={SIGNED_IN}>
-      <Empty title={WORDS.title}>
+      <Empty wholePage title={WORDS.title}>
         <LinkGo go={{ to: PATHS.home }}>{WORDS.home}</LinkGo>
       </Empty>
     </PageFrame>

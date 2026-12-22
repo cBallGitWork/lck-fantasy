@@ -84,7 +84,6 @@ and the detail waits for its `/grill`; `not built` means it is grilled and waits
 - A draft game.
 - Cash prizes.
 - A gameweek per match day: "lots of transfers… more admin" (Craig, 11 Nov 2026).
-- FPL's selling price, keeping half of a rise: a player sells at his full current price (Craig, 12 Nov 2026).
 - A coach scored as the average of his players' points, CBLOL's 2026 way (Craig, 11 Nov 2026).
 - The coach as Captain (Craig, 12 Nov 2026).
 - A vice-captain (Craig, 17 Nov 2026): substitutes are rare in the LCK.

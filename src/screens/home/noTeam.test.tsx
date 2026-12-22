@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, test, vi } from "vitest";
 import { makeRouter } from "../../app/router";
 import { HOME_LIVE } from "./fixtures";
-import { ServerHome } from "./index";
+import { HomeScreen, ServerHome } from "./index";
 
 const server = vi.hoisted(() => ({ hasTeam: undefined as boolean | undefined, asked: [] as unknown[] }));
 vi.mock("convex/react", async (actual) => ({
@@ -16,21 +16,21 @@ vi.mock("convex/react", async (actual) => ({
   },
 }));
 
-const signedIn = vi.hoisted(() => ({ value: true }));
+const signIn = vi.hoisted(() => ({ signedIn: true, signedOut: false }));
 vi.mock("../../parts", async (actual) => ({
   ...(await actual<typeof import("../../parts")>()),
-  useSignIn: () => ({ open: [], signedIn: signedIn.value, signedOut: !signedIn.value, signIn: async () => {}, signOut: async () => {} }),
+  useSignIn: () => ({ open: [], ...signIn, signIn: async () => {}, signOut: async () => {} }),
 }));
 
 beforeEach(() => {
   server.asked = [];
-  signedIn.value = true;
+  Object.assign(signIn, { signedIn: true, signedOut: false });
 });
 
-const home = () =>
+const home = (page = <ServerHome />) =>
   renderToStaticMarkup(
     <RouterContextProvider router={makeRouter(createMemoryHistory({ initialEntries: ["/"] }))}>
-      <ServerHome />
+      {page}
     </RouterContextProvider>,
   );
 
@@ -39,15 +39,37 @@ test("with no team, Home sends him to the pick-a-team page, not the made-up team
   expect(home()).not.toContain(HOME_LIVE.team);
 });
 
-test("with a team, or while the answer is coming, Home shows", () => {
-  for (const answer of [true, undefined]) {
-    server.hasTeam = answer;
-    expect(home()).toContain(HOME_LIVE.team);
-  }
+test("with a team, Home shows", () => {
+  server.hasTeam = true;
+  expect(home()).toContain(HOME_LIVE.team);
+});
+
+/** The loading bars, and nothing of the made-up team's. */
+const expectLoading = (markup: string) => {
+  expect(markup).toContain("state-loading__bar");
+  expect(markup).not.toContain(HOME_LIVE.team);
+  expect(markup).not.toContain("home__tier");
+};
+
+test("until sign-in is known, Home shows the loading bars, not the made-up team (plate.md, States)", () => {
+  signIn.signedIn = false;
+  expectLoading(home());
+});
+
+test("signed in, until the server says whether he has a team, Home shows the loading bars", () => {
+  server.hasTeam = undefined;
+  expectLoading(home());
+});
+
+test("with no server, Home shows the made-up season", () => {
+  vi.stubEnv("VITE_CONVEX_URL", "");
+  signIn.signedIn = false;
+  expect(home(<HomeScreen />)).toContain(HOME_LIVE.team);
+  vi.unstubAllEnvs();
 });
 
 test("a visitor lands on the pick-a-team page, never a made-up team, and the server isn't asked (spec/09, Picking as a guest)", () => {
-  signedIn.value = false;
+  Object.assign(signIn, { signedIn: false, signedOut: true });
   expect(home()).not.toContain(HOME_LIVE.team);
   expect(server.asked).toEqual(["skip"]);
 });

@@ -3,6 +3,7 @@ import { RouterProvider } from "@tanstack/react-router";
 import { ConvexReactClient, useConvexAuth, useQuery } from "convex/react";
 import { StrictMode, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
+import { REGION_SEASON } from "../../shared/region";
 import { browserStorage, SignInProvider } from "../parts";
 import { router } from "./router";
 
@@ -26,6 +27,8 @@ const here = () => window.location.pathname + window.location.search;
 function ConvexSignIn({ children }: { children: ReactNode }) {
   const open = useQuery(api.signIn.providers.signInOpen) ?? [];
   const { isAuthenticated, isLoading } = useConvexAuth();
+  // Kept read across pages, so coming back to Home doesn't load again, its top bar a visitor's meanwhile.
+  useQuery(api.signIn.store.hasTeam, isAuthenticated ? REGION_SEASON : "skip");
   const actions = useAuthActions();
   const signIn = async (provider: string) => void (await actions.signIn(provider, { redirectTo: here() }));
   const signedOut = !isLoading && !isAuthenticated;

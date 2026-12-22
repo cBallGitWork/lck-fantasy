@@ -55,6 +55,32 @@ test("a page typed with a trailing slash opens at its one address (UI-042, UI-80
   await page.close();
 }, 180_000);
 
+test("a page that loads first hands its focus to the page that takes its place, and takes none on the first visit (WCAG 2.4.3)", async () => {
+  const page = await open(PATHS.home);
+  const focused = () => page.evaluate(() => document.activeElement?.textContent);
+  /** Presses a key without giving it focus, as an answer arriving does. */
+  const press = (name: string) => page.getByRole("button", { name, exact: true }).evaluate((key: HTMLElement) => key.click());
+  const draw = async () => {
+    await page.addScriptTag({ type: "module", url: "/tests/support/loadingPage.tsx" });
+    await page.getByRole("button", { name: "Go", exact: true }).waitFor(DRAWN);
+  };
+
+  await draw();
+  await press("Go");
+  await expect.poll(focused).toBe("Loading page");
+  await press("Load");
+  await expect.poll(focused).toBe("Loaded page");
+
+  await page.reload({ waitUntil: "commit" });
+  await page.locator(".top-bar").waitFor(DRAWN);
+  await draw();
+  await press("Load");
+  await pageHeading(page, "Loaded page").waitFor(DRAWN);
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await page.close();
+}, 180_000);
+
 test("the first visit to a page puts focus on its h1, and the tab never says No such page on the way (UI-027)", async () => {
   const page = await open(PATHS.home);
   await page.evaluate(() => {

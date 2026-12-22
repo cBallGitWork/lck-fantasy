@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import { COUNTRIES } from "../../fixtures/managers";
 import { TEAMS as TEAM_NAMES, type TeamCode } from "../../fixtures/week3";
-import { browserZone, Empty, Loading, momentIn, PageFrame, PageHead, useDevState, useSignIn, weekName } from "../../parts";
+import { browserZone, Empty, Loading, momentIn, PageFrame, PageHead, useDevState, useFocusOnceLoaded, useSignIn, weekName } from "../../parts";
 import { PATHS } from "../../paths";
 import { TERMS_VERSION } from "../../../shared/legal";
 import { REGION, REGION_SEASON } from "../../../shared/region";
@@ -46,6 +46,7 @@ function useGuest() {
 
 /** The page while the players load, or with none to pick once the season's deadlines have all gone. */
 function Shut({ loading }: { loading: boolean }) {
+  useFocusOnceLoaded();
   return (
     <PageFrame screen="pick-team-signed-out" account={null}>
       <PageHead title={WORDS.title} hangul={WORDS.hangul} />

@@ -42,7 +42,7 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 
 Grilled 14 Nov 2026.
 
-- Selling a player and buying him back before the same deadline cancels out, as in FPL: no free
+- Selling a player and buying him back in the same confirm cancels out, as in FPL: no free
   transfer used, no −6, and his old price kept.
 - A manager makes as many transfers as they like, then confirms them together, as in FPL.
 - Selling a player bought earlier the same week, in a later confirm, is a new transfer, as FPL

@@ -32,8 +32,8 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
   two managers share a rank (Craig, 8 Dec 2026). The same in every league, Overall included.
   - Transfers and Captain points count over the tab's weeks, as points do: a Split 2 tab counts
     Split 2's, and a private league's tables count from its start.
-  - Captain points are what the Captain brought in, the doubling included; under Double Captain,
-    both Captains'. Example: Faker scores 10 as Captain, so 20 counts; Double Captain on Chovy (8)
+  - Captain points are what the Captain brought in, the multiplier included; under Double Captain,
+    both Captains'. Example: Faker scores 10 as Captain, so 15 counts; Double Captain on Chovy (8)
     and Faker (10) counts 36.
   - Team value is the squad's value plus the bank, as FPL shows it, when the table is worked out.
     Lower ranks higher.

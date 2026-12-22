@@ -53,6 +53,8 @@ export const NOTES = {
   players: (bestGames: number) => [
     `Players score in every game of a series, and their best ${bestGames} games count. In a series of ${bestGames} games every one counts; in a longer one the weaker ones are dropped.`,
     "Nobody gets points just for playing or for their team winning.",
+    "Kills and deaths score by the position a player plays in that game, not the one his team lists him in. If a Support plays Top for a game, his kills and deaths score as a Top's.",
+    "If a game ends too early for the gold lead to be checked, everyone on the winning team gets that point.",
   ],
   coach: (bestGames: number) => [
     `As with players, the coach's best ${bestGames} games count, then the series win or loss is added. A coach can end a series below zero.`,

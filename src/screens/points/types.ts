@@ -18,20 +18,32 @@ export interface PointsGame {
   counted: boolean;
 }
 
-/** One series a player played this week, from his team's side. */
-export interface PointsSeries {
+/** One series a player's team has under way or over this week, from his team's side. */
+export interface StartedSeries {
   id: string;
   /** `Wed`. */
   day: string;
   opponent: string;
   /** Games won, his team's first. */
   score: Score;
-  state: SeriesState;
+  state: Exclude<SeriesState, "next">;
   /** The coach's +3 for a series won or −1 for one lost, once it's over. */
   coachResult?: number;
   points: number;
   games: PointsGame[];
 }
+
+/** One still to come: its time in the manager's own zone, with no score and no points yet. */
+export interface ComingSeries {
+  id: string;
+  day: string;
+  opponent: string;
+  state: "next";
+  /** `8:00am`. */
+  local: string;
+}
+
+export type PointsSeries = StartedSeries | ComingSeries;
 
 export interface PointsPlayer {
   name: string;

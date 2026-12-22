@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
+import lecRosters from "../../data/lec/rosters-2027.json";
 import { COUNTRIES } from "../fixtures/managers";
 import { html } from "../testing/render";
 import { Flag } from ".";
@@ -18,4 +19,13 @@ test("a country with no flag drawn is the dashed box, still named", () => {
 
 test("every country a manager can pick at sign-up has its flag drawn", () => {
   for (const country of COUNTRIES) expect(html(<Flag country={country} />), country).toContain("flag__art");
+});
+
+/** LEC players' countries with no flag drawn yet (https://github.com/cBallGitWork/lck-fantasy/issues/510). */
+const NOT_DRAWN = ["Canada", "Croatia", "Lithuania", "Slovenia", "Taiwan"];
+
+test("an LEC player's nationality finds its flag: Turkey and the Czech Republic go by the names Flol's flags have", () => {
+  const nationalities = new Set(lecRosters.players.map((player) => player.nationality));
+  const boxed = [...nationalities].filter((country) => !html(<Flag country={country} />).includes("flag__art"));
+  expect(boxed.sort()).toEqual(NOT_DRAWN);
 });

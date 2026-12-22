@@ -1,7 +1,7 @@
 import { photoOf } from "../../fixtures/photos";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { FinalTag, PageFrame, PageHead, SeriesList, SideSection, SideSponsor, sum, ViewToggle, type WeekNav } from "../../parts";
-import { PATHS, profileGo } from "../../paths";
+import { FinalTag, PageFrame, PageHead, pointsOf, SeriesList, SideSection, SideSponsor, sum, ViewToggle, type WeekNav } from "../../parts";
+import { managerWeekGo, PATHS } from "../../paths";
 import { flexPlays, Lineup, Rift, RIFT_SLOTS, Tile } from "../../rift";
 import { GamesPanel } from "./GamesPanel";
 import "./perfect-game.css";
@@ -21,7 +21,7 @@ export function PerfectGameRift({ game, selected, onSelect }: { game: PerfectGam
           at={RIFT_SLOTS[p.slot]}
           mark={p.captain ? "C" : undefined}
           me={p.mine}
-          points={p.points}
+          points={pointsOf(p.points)}
           line={p.line}
           wholeLine
           selected={selected === p.slot}
@@ -50,7 +50,7 @@ export function PerfectGameCards({ game, selected, onSelect }: { game: PerfectGa
               {series}
             </span>
           )),
-          footer: <b className="perfect-game__card-points">{p.points}</b>,
+          footer: <b className="perfect-game__card-points">{pointsOf(p.points)}</b>,
           selected: selected === p.slot,
           onSelect: onSelect && (() => onSelect(p.slot)),
         }))}
@@ -97,12 +97,12 @@ export function PerfectGame({
         title={WORDS.title}
         hangul={WORDS.hangul}
         week={{ label: game.week, ...weekNav }}
-        figure={total}
+        figure={pointsOf(total)}
         tags={<FinalTag final={game.final} />}
         figures={[
           { label: WORDS.average, value: game.average },
-          { label: WORDS.highest, value: game.highest, go: profileGo(game.highestBy) },
-          { label: WORDS.yours, value: game.yours, go: { to: PATHS.points } },
+          { label: WORDS.highest, value: game.highest, go: managerWeekGo(game.highestBy, game.weekNumber) },
+          { label: WORDS.yours, value: pointsOf(game.yours), go: { to: PATHS.points } },
         ]}
       />
       <div className="perfect-game__toggle">

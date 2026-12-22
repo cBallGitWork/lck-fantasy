@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test, vi } from "vitest";
-import { timeIn, VIEW_KEYS } from "../../parts";
+import { teamBanner, timeIn, VIEW_KEYS } from "../../parts";
 import { LEAVE_WORDS } from "../../parts/words";
 import { expectDeadlinePart, expectInOrder, html, noop, text } from "../../testing/render";
 import { blockedStorage, keptStorage, stubStorage } from "../../testing/storage";
@@ -85,6 +85,13 @@ describe("Settings, each tab as its picture draws it", () => {
     const out = settingsOn("Team", { draft: { ...DRAFT, banner: "" } });
     expectInOrder(out, ["0/20", 'class="settings__banner-hangul settings__banner-hangul--empty" lang="ko">배너<', "Baron Steal FC"]);
     expect(settingsOn("Team")).not.toContain("settings__banner-hangul--empty");
+  });
+
+  test("the preview is the profile's banner, in the favourite team's colours as they are picked (approved/settings/, Profile)", () => {
+    for (const favouriteTeam of ["T1", "GEN"] as const) {
+      const out = settingsOn("Team", { draft: { ...DRAFT, favouriteTeam } });
+      expect(out).toContain(`style="background:${teamBanner(favouriteTeam)!.ground};`);
+    }
   });
 
   test("the foot links Privacy and Terms", () => {

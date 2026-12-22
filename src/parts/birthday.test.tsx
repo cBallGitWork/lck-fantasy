@@ -1,7 +1,10 @@
 // @vitest-environment node
 import { expect, test, vi } from "vitest";
 import { PATHS } from "../paths";
-import { html, htmlAt, plain } from "../testing/render";
+import { CHOVY, SEARCH_ROWS } from "../screens/compare/fixtures";
+import { PickSecond } from "../screens/compare/PickSecond";
+import { LineupCard } from "../rift";
+import { html, htmlAt, noop, plain } from "../testing/render";
 import { BirthdayBanner, Cake } from ".";
 import { birthdayBanner, WORDS } from "./words";
 
@@ -32,4 +35,10 @@ test("his card carries the birthday band; another's doesn't (spec/13-korean-touc
   // Every card is the pictures' Faker until the backend feeds it, so another's is drawn alone.
   expect(html(<BirthdayBanner name="Chovy" />)).toBe("");
   expect(html(<Cake name="Chovy" />)).toBe("");
+});
+
+test("his card in Card view, which Home's lineup shares, and his row in Compare's list carry the cake too (spec/13-korean-touches.md:53-54)", () => {
+  expect(caked(html(<LineupCard slot="mid" name="Faker" team="T1" />))).toEqual(["Faker"]);
+  expect(html(<LineupCard slot="mid" name="Chovy" team="GEN" />)).not.toContain(CAKE);
+  expect(new Set(caked(html(<PickSecond first={CHOVY} rows={SEARCH_ROWS} canPick={() => true} onPick={noop} />)))).toEqual(new Set(["Faker"]));
 });

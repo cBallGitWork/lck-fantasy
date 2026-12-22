@@ -33,7 +33,7 @@ export function PlayerCardScreen() {
   if (!PLAYER_IDS.has(id))
     return (
       <PageFrame screen="player-card" account={SIGNED_IN}>
-        <Empty title={WORDS.noSuchPlayer}>
+        <Empty wholePage title={WORDS.noSuchPlayer}>
           <LinkGo go={{ to: PATHS.stats }}>{SCREEN_NAME.stats}</LinkGo>
         </Empty>
       </PageFrame>

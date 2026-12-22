@@ -1,6 +1,6 @@
 // Following's words, named once. Every word a player reads on this screen lives here.
 
-import { CHEER_LABEL, plural } from "../../parts";
+import { CHEER_LABEL, plural, pointsOf } from "../../parts";
 
 export const WORDS = {
   /** The page's title, and its list of the managers you follow. */
@@ -54,10 +54,10 @@ export const sent = (kind: string) => `${kind} sent`;
 export const transferCount = (n: number) => plural(n, "transfer");
 
 /** `12 ×1.5`: the Captain's points before the multiplier, and the multiplier. */
-export const captainSum = (before: number, multiplier: number) => `${before} ×${multiplier}`;
+export const captainSum = (before: number, multiplier: number) => `${pointsOf(before)} ×${multiplier}`;
 
 /** `31 pts so far`: a picker's receiver's week. */
-export const ptsSoFar = (points: number) => `${points} pts so far`;
+export const ptsSoFar = (points: number) => `${pointsOf(points)} pts so far`;
 
 /** The picker's title: `Cheer or jeer Jae Kim`. */
 export const pickerTitle = (name: string) => named(CHEER_LABEL, name);

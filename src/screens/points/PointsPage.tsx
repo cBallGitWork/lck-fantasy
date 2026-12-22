@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { cx, FinalTag, LinkGo, LiveTag, NONE, PageFrame, PageHead, Panel, SeriesPanel, SideSponsor, ViewToggle, WeekStep } from "../../parts";
+import { cx, FinalTag, LinkGo, LiveTag, NONE, PageFrame, PageHead, Panel, pointsOf, SeriesPanel, SideSponsor, ViewToggle, WeekStep } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
 import { BenchBar, BenchTile, RIFT_VIEW } from "../../rift";
 import "./points.css";
@@ -16,7 +16,7 @@ function Total({ data }: { data: PointsData }) {
   return (
     <Panel title={WORDS.total} band className="points__total">
       <p className="points__total-big">
-        <b className="num">{data.total}</b>
+        <b className="num">{pointsOf(data.total)}</b>
         <FinalTag final={data.final} />
       </p>
       {!data.final && <p className="points__progress quiet">{progressLine(startersProgress(data.starters))}</p>}

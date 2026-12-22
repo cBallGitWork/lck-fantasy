@@ -107,7 +107,7 @@ export const putBack = (name: string) => `↺ ${name}`;
 /** `Confirmed · Week 4`. */
 export const confirmedIn = (week: string) => `Confirmed${DOT}${week}`;
 
-/** `Tue 9:10pm · −6`: when a confirm was made and what it cost. */
+/** `Tue 9:10pm · −6 pts`: when a confirm was made and what it cost. */
 export const whenCost = (when: string, cost: string) => `${when}${DOT}${cost}`;
 
 /** `5 of 10`: games with a gold lead at 15, of those played. */

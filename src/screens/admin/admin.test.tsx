@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { describe, expect, test } from "vitest";
-import { html, text } from "../../testing/render";
+import { describe, expect, test, vi } from "vitest";
+import { expectInOrder, html, noop, text } from "../../testing/render";
 import { AdminPage, playedLine, Shut, simMoment, type Alert, type Read } from "./AdminPage";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { SimState } from "../../../convex/admin/sim";
@@ -10,7 +10,7 @@ import { getFunctionName } from "convex/server";
 import { ConvexError } from "convex/values";
 import type { AdminRefusal } from "../../../convex/admin/access";
 import { useState } from "react";
-import { Opened } from "./index";
+import { Opened, signInError } from "./index";
 
 /** A day in January 2027, at `hour` in KST (UTC+9), the league's zone the sim runs on. */
 const kst = (day: number, hour: number) => Date.UTC(2027, 0, day, hour - 9);
@@ -198,5 +198,21 @@ describe("a press's line", () => {
     expect(simMoment(kst(15, 17), ZONE)).toBe("Fri 15 Jan 8:00am");
     expect(simMoment(kst(15, 17), "Asia/Seoul")).toBe("Fri 15 Jan 5:00pm");
     expect(simMoment(kst(15, 17), ZONE, false)).toBe("Fri 15 Jan");
+  });
+});
+
+describe("a sign-in that fails", () => {
+  test("is handed back to say, never swallowed", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(noop);
+    const refused = new Error("the provider said no");
+    expect(await signInError(() => Promise.reject(refused), "google")).toBe(refused);
+    expect(logged).toHaveBeenCalledOnce();
+    logged.mockRestore();
+    expect(await signInError(() => Promise.resolve(), "google")).toBeUndefined();
+  });
+
+  test("shows its error over the sign-in keys, which stay", () => {
+    const shut = text(<Shut line={WORDS.refused({ rule: "signedOut" })} providers={["google"]} failed={new Error("the provider said no")} />);
+    expectInOrder(shut, [WORDS.failed, "the provider said no", "Sign in with Google"]);
   });
 });

@@ -1,7 +1,7 @@
 // What the Following page shows, as plain data and plain functions, so each control is tested
 // without a browser. The backend feeds `FollowingData` later (#89, #90); the page takes it as props.
 import type { BuffName, TeamCode } from "../../fixtures/week3";
-import { type CheerKind, DOT, type Score, signed, weekName } from "../../parts";
+import { type CheerKind, DOT, hitPts, pointsOf, type Score, weekName } from "../../parts";
 import { captainSum, ptsSoFar, transferCount, WORDS } from "./words";
 
 export interface Manager {
@@ -105,17 +105,17 @@ export interface FollowingData {
 /** Swaps a deadline row lists before `+ 2 more` (the picture). */
 export const SWAPS_SHOWN = 3;
 
-/** `Bench Boost, 5 transfers, −18`, `2 transfers, −6`, `no transfers`. */
+/** `Bench Boost, 5 transfers, −18 pts`, `2 transfers, −6 pts`, `no transfers`. */
 export function movesSummary(item: DeadlineItem): string {
   const transfers = item.transfers === 0 ? WORDS.noTransfers : transferCount(item.transfers);
-  return [item.buff, transfers, item.hit ? signed(-item.hit) : undefined].filter(Boolean).join(", ");
+  return [item.buff, transfers, item.hit ? hitPts(item.hit) : undefined].filter(Boolean).join(", ");
 }
 
 /** A player's points after his team and name in the series line: `5`, `2 (Captain)`, `18 (12 × 1.5)`. */
 export function playerPoints(p: SeriesPlayer, multiplier: number): string {
-  if (!p.captain) return `${p.points}`;
+  if (!p.captain) return pointsOf(p.points);
   const note = p.captain.before === undefined ? WORDS.captain : captainSum(p.captain.before, multiplier);
-  return `${p.points} (${note})`;
+  return `${pointsOf(p.points)} (${note})`;
 }
 
 /** `Minji` of Minji Park, as a sheet speaks to or of a manager. */

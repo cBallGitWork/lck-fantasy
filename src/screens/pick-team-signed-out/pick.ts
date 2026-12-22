@@ -69,6 +69,14 @@ export function holders(squad: Squad, players: readonly GuestPlayer[]): Partial<
   return held;
 }
 
+/** The squad as today's list has it: a pick no longer listed has left, so his place is empty and the
+ *  rest stay (spec/09, Picking as a guest). */
+export function stillListed(squad: Squad, players: readonly GuestPlayer[]): Squad {
+  const prices = pricesOf(players);
+  const isListed = (pick: Pick) => prices.has(pickKey(pick));
+  return { starters: squad.starters.filter(({ pick }) => isListed(pick)), bench: squad.bench.filter(isListed) };
+}
+
 /** How many places the squad has: the starters' slots and the bench. */
 export const squadSize = (settings: SquadSettings) => sum(Object.values(settings.starterSlots)) + settings.benchSize;
 

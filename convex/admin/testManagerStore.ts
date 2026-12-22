@@ -7,7 +7,7 @@ import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type QueryCtx } from "../_generated/server";
 import { seeded } from "../../shared/seeded";
-import { entryOf, signUpMarket, storeNewTeam, type SignUpMarket } from "../signIn/store";
+import { entryIn, managerOf, signUpMarket, storeNewTeam, type SignUpMarket } from "../signIn/store";
 import { pickKey } from "../squads/squad";
 import { requireSeason } from "../world/season";
 import { now } from "./clock";
@@ -46,8 +46,9 @@ export const addTestManagers = internalMutation({
         seasons.set(competition, season);
         const favourite = rollFavouriteTeam(season.teamCodes, DATA.favouriteTeams, DATA.otherTeams, random);
         const squad = testManagerFirstSquad({ style: roll.style, teamId: favourite }, season.week, DATA.habits, random);
-        if ((await entryOf(ctx, roll.account, season.season._id)) !== null) continue;
-        await storeNewTeam(ctx, season.season, season.market, at, {
+        const manager = await managerOf(ctx, roll.account);
+        if ((await entryIn(ctx, manager, season.season._id)) !== null) continue;
+        await storeNewTeam(ctx, season.season, season.market, at, manager, {
           account: roll.account,
           squad,
           teamName: roll.teamName,
@@ -82,7 +83,7 @@ interface SeasonForTestManagers {
 
 async function seasonForTestManagers(ctx: QueryCtx, competition: string, year: number, at: number): Promise<SeasonForTestManagers> {
   const { season } = await requireSeason(ctx, competition, year);
-  const market = await signUpMarket(ctx, competition, season._id, at);
+  const market = await signUpMarket(ctx, competition, season, at);
   if (market === null) throw new Error(`Every ${competition} ${year} deadline has passed: test managers can't sign up.`);
   // Each pick on his team and in his role at the first gameweek, as the sign-up rules check him: a
   // later price row may list him on another team (the 2026 sim's Aiming, #401).
@@ -94,7 +95,7 @@ async function seasonForTestManagers(ctx: QueryCtx, competition: string, year: n
     season,
     market,
     // No form before he has seen a game: his style picks among the season's prices.
-    week: { squadSettings: settings.squad, budget: settings.budget, autoFillGap: settings.autoFillGap, pool, prices: market.prices, form: new Map() },
+    week: { squadSettings: market.squadSettings, budget: settings.budget, autoFillGap: settings.autoFillGap, pool, prices: market.prices, form: new Map() },
     teamCodes,
     teamRow: (code) => teamRows.get(code)!,
   };

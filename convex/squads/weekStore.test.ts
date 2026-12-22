@@ -166,7 +166,7 @@ describe("transfers (spec/03)", () => {
   test("a knockout stage's own team cap and raised budget rule its gameweeks alone (spec/03, spec/10)", async () => {
     const data = season();
     const playoffs = { name: "Playoffs", split: 1, teamCap: 3, budget: m(110), unlimitedTransfers: false };
-    const { confirm, pass } = await world({
+    const { t, entry, confirm, pass } = await world({
       ...data,
       stages: [playoffs],
       gameweeks: data.gameweeks.map((gameweek) => (gameweek.number === 2 ? { ...gameweek, stage: playoffs.name } : gameweek)),
@@ -177,6 +177,9 @@ describe("transfers (spec/03)", () => {
     expect(await confirm(2, [clozer, chovy])).toMatchObject({ bank: m(-6.5) });
     // Gen.G's coach beside Ruler and Chovy: a third from one team.
     expect(await confirm(2, [kt, player("GEN", "GEN", "coach")])).toMatchObject({ confirm: 2 });
+    // Its transfers are ordinary ones (Craig, 21 Dec 2026): one free the week after, not an unlimited week's two.
+    await pass(2);
+    expect(await t.run(async (ctx) => weekTransfers(ctx, (await ctx.db.get(entry))!, 3))).toMatchObject({ free: 1 });
   });
 
   test("each refusal says why, and nothing is saved", async () => {

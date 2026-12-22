@@ -66,7 +66,7 @@ describe("a series live", () => {
   });
 
   test("links Highest › to the week's top manager's team that week, as FPL's (Craig, 8 Dec 2026)", () => {
-    expect(page).toMatch(new RegExp(`href="/manager/${LIVE_NOW.panel.week.highestBy}\\?week=%223%22"[^>]*>Highest`));
+    expect(page).toMatch(new RegExp(`href="/manager/${LIVE_NOW.panel.week.highestBy}\\?week=3"[^>]*>Highest`));
   });
 });
 

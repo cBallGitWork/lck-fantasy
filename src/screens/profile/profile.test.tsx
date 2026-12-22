@@ -70,7 +70,7 @@ describe("Points", () => {
     expect(markup).toContain('href="/player/kiin"');
     expect(markup).toContain('href="/coach/kkoma"');
     expect(markup).not.toContain('href="/player/kkoma"');
-    expect(markup).toContain('href="/manager/marco-ruiz?week=%223%22"');
+    expect(markup).toContain('href="/manager/marco-ruiz?week=3"');
     expect(markup).not.toContain('href="/perfect-game"');
     for (const id of ["overall", "south-korea", "gen-supporters", "pub-league"]) expect(markup).toContain(`href="/leagues/${id}"`);
   });
@@ -253,7 +253,7 @@ test("AC-836: an address naming no manager says so, never another manager's prof
 
 test("Highest's link opens the manager's team on its week; a week she hasn't opens her current (Craig, 8 Dec 2026)", async () => {
   const weekOf = async (query: string) => plain(await htmlAt(`/manager/${PROFILE.manager.id}${query}`));
-  // As the router writes it, `?week=%221%22`, and as typed, `?week=1`.
+  // As the router writes it, `?week=1`, and as links once held it, `?week=%221%22`.
   for (const query of ["?week=%221%22", "?week=1"]) {
     expect(await weekOf(query)).toContain("Week 1");
     expect(await weekOf(query)).not.toContain("Week 3");

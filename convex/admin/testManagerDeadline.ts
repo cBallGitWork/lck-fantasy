@@ -11,7 +11,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { seeded } from "../../shared/seeded";
 import { sum } from "../../shared/sum";
-import { deadlinePassed, gameweeksOf } from "../gameweeks/gameweek";
+import { deadlinePassed, gameweeksOf, openGameweek } from "../gameweeks/gameweek";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import { saveSplitTeamFor } from "../squads/splitBreakStore";
 import { buffPlaysOf, buffRules, buyPricesIn, startsAnew, storedWeek, transfersAt, transferWeek, weekRules } from "../squads/storedWeek";
@@ -60,7 +60,7 @@ export const playTestManagers = internalMutation({
       .query("entries")
       .withIndex("by_season", (q) => q.eq("season", season._id))
       .paginate({ cursor: args.cursor ?? null, numItems: PAGE });
-    const week = await weekOf(ctx, { season, competition: competition.name, zone, gameweeks, gameweek }, form);
+    const week = await weekOf(ctx, { at, season, competition, zone, gameweeks, gameweek }, form);
     let made = 0;
     for (const entry of page.page) {
       const manager = (await ctx.db.get(entry.manager))!;
@@ -79,7 +79,7 @@ export const playTestManagers = internalMutation({
 
 /** The gameweek open now whose transfers have opened, unless its test managers have made it already. */
 async function gameweekToMake(ctx: QueryCtx, season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], at: number, zone: string) {
-  const open = gameweeks.find((one) => !deadlinePassed(one.deadline, at));
+  const open = openGameweek(gameweeks, at);
   // Every entry's window opens together: only its first gameweek's unlimited differs.
   if (open === undefined || !transfersOpen(transferWeek(season, gameweeks, open, { firstGameweek: 0 }, zone), at)) return undefined;
   const made = await ctx.db.query("testManagerWeeks").withIndex("by_gameweek", (q) => q.eq("season", season._id).eq("gameweek", open.number)).first();
@@ -96,10 +96,11 @@ async function formBefore(ctx: QueryCtx, season: Doc<"seasons">, gameweek: Doc<"
   return [...points].map(([key, total]) => ({ key, points: total }));
 }
 
-/** The season, its competition's name and zone and gameweeks, and the gameweek being made. */
+/** Now, the season, its competition, its zone and gameweeks, and the gameweek being made. */
 interface SeasonAt {
+  at: number;
   season: Doc<"seasons">;
-  competition: string;
+  competition: Doc<"competitions">;
   zone: string;
   gameweeks: Doc<"gameweeks">[];
   gameweek: Doc<"gameweeks">;
@@ -129,7 +130,7 @@ async function makeWeek(
   ctx: MutationCtx,
   { entry, manager, favourite, week }: { entry: Doc<"entries">; manager: Doc<"managers">; favourite: string | undefined; week: Week },
 ): Promise<string | null> {
-  const { season, competition, zone, gameweeks, gameweek } = week;
+  const { at, season, competition, zone, gameweeks, gameweek } = week;
   const stored = await storedWeek(ctx, entry._id, gameweek.number);
   if (stored === null) throw new Error(`Test manager ${manager.account} has no squad for gameweek ${gameweek.number}.`);
   const window = transferWeek(season, gameweeks, gameweek, entry, zone);
@@ -146,22 +147,23 @@ async function makeWeek(
     seeded((testManagerNumber(manager.account) + 1) * WEEK_SEED + gameweek.number),
   );
 
-  const saving = { competition, year: season.year, gameweek: gameweek.number };
+  const saver = { account: manager.account, at, season, competition };
+  const saving = { gameweek: gameweek.number };
   // Each save stands on its own, as a manager's do: a refused one leaves the earlier ones saved, and the alert says which.
   const saved: string[] = [];
   try {
     if (anew) {
-      await saveSplitTeamFor(ctx, manager.account, { ...saving, squad: decisions.squad });
+      await saveSplitTeamFor(ctx, saver, { ...saving, squad: decisions.squad });
       saved.push("team");
     } else if (decisions.transfers.length > 0) {
-      await confirmTransfersFor(ctx, manager.account, { ...saving, transfers: decisions.transfers });
+      await confirmTransfersFor(ctx, saver, { ...saving, transfers: decisions.transfers });
       saved.push("transfers");
     }
     if (decisions.buffId !== null) {
-      await playBuffFor(ctx, manager.account, { ...saving, buff: decisions.buffId });
+      await playBuffFor(ctx, saver, { ...saving, buff: decisions.buffId });
       saved.push("buff");
     }
-    await saveLineupFor(ctx, manager.account, { ...saving, squad: decisions.squad, ...decisions.armband });
+    await saveLineupFor(ctx, saver, { ...saving, squad: decisions.squad, ...decisions.armband });
     return null;
   } catch (error) {
     if (!(error instanceof ConvexError)) throw error;

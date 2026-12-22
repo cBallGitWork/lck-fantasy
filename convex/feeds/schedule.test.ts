@@ -9,7 +9,7 @@ import { LEAGUE_PAGE } from "../outbound/schedulePage";
 import { LIVE_WINDOWS } from "./fixtures/live.fixture";
 import { LYON_GEN, lyonGenToCome, pageOf } from "./fixtures/schedule.fixture";
 import type { ScheduledSeries } from "./schedulePage";
-import { MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE, MS_PER_SECOND } from "../../shared/time";
 
 const SEASON = { competition: "LCK", year: 2027 };
 const { leagueSlug, stopAfterHours } = LCK_2027.settings.live;
@@ -113,6 +113,67 @@ describe("reading starts on its own", () => {
     expect(await frames(t)).toEqual([]);
     await runAt(t, START + MS_PER_HOUR, "startSeries");
     expect(await frames(t)).toHaveLength(3);
+  });
+});
+
+// spec/11, Live: a game is read from its series' scheduled start, until 6 hours after it.
+describe("a series postponed after its start", () => {
+  const POSTPONED = START + 2 * MS_PER_DAY;
+  const everyGamePolling = LYON_GEN.games.map((id) => [id, "polling"]);
+  const watched = async (t: Test) => (await frames(t)).map((row) => [row.esportsGameId, row.state]);
+
+  async function started() {
+    const t = await loaded();
+    await store(t, series());
+    await runAt(t, START, "startSeries");
+    return t;
+  }
+
+  test("is read no more until its new date, and there every game is read", async () => {
+    const t = await started();
+    vi.setSystemTime(START + 30 * MS_PER_MINUTE);
+    await store(t, series(false, POSTPONED));
+    expect(await frames(t)).toEqual([]);
+    await runAt(t, START + STOP_AFTER_MS, "stopSeries");
+    await store(t, series(false, POSTPONED));
+    expect(await booked(t, "startSeries")).toEqual([START, POSTPONED]);
+    await runAt(t, POSTPONED, "startSeries");
+    expect(await watched(t)).toEqual(everyGamePolling);
+    expect((await stored(t))[0]!.state).toBe("reading");
+    await runAt(t, POSTPONED + STOP_AFTER_MS, "stopSeries");
+    expect(await frames(t)).toEqual([]);
+  });
+
+  test("is read on its new date when the page gives it only after the series stopped", async () => {
+    const t = await started();
+    await runAt(t, START + STOP_AFTER_MS, "stopSeries");
+    await store(t, series(false, POSTPONED));
+    await runAt(t, POSTPONED, "startSeries");
+    expect(await watched(t)).toEqual(everyGamePolling);
+  });
+
+  test("by 4 hours keeps its played game, and reads the rest past the first date's stop", async () => {
+    const t = await started();
+    await t.mutation(internal.feeds.live.storeLiveRead, { esportsGameId: GAME_1, window: LIVE_WINDOWS.end });
+    vi.setSystemTime(START + MS_PER_HOUR);
+    const delayed = START + 4 * MS_PER_HOUR;
+    await store(t, series(false, delayed));
+    await runAt(t, delayed, "startSeries");
+    await runAt(t, START + STOP_AFTER_MS, "stopSeries");
+    expect(await watched(t)).toEqual([[GAME_1, "finished"], [GAME_2, "polling"], [GAME_3, "polling"]]);
+  });
+
+  test.each([
+    ["already past", -MS_PER_MINUTE],
+    ["so near that a read is still booked", 30 * MS_PER_SECOND],
+  ])("to a time %s carries on as it is, each game read once a minute and no more", async (_when, ahead) => {
+    const t = await started();
+    const at = START + MS_PER_HOUR;
+    vi.setSystemTime(at);
+    await store(t, series(false, at + ahead));
+    await runAt(t, at + 30 * MS_PER_SECOND, "startSeries");
+    expect(await watched(t)).toEqual(everyGamePolling);
+    expect(await booked(t, "readLiveGame")).toHaveLength(LYON_GEN.games.length);
   });
 });
 

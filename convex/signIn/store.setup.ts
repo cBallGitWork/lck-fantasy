@@ -33,6 +33,12 @@ export function season(later: SeasonFile["prices"][number]["picks"] = [], deadli
   };
 }
 
+/** `data` with every gameweek in a knockout stage: three from one team, not two (spec/10, Knockouts). */
+export function inKnockouts(data: SeasonFile): SeasonFile {
+  const stage = { name: "Playoffs", split: 1, teamCap: 3, budget: data.settings.budget, unlimitedTransfers: false };
+  return { ...data, stages: [stage], gameweeks: data.gameweeks.map((gameweek) => ({ ...gameweek, split: stage.split, stage: stage.name })) };
+}
+
 // Zeus 14, Oner 14, Faker 18.5, Ruler 16, Delight 10, Clozer 5, KT 5.5, Clear 5.5, Hype 5.5: ₩94m of 100.
 export const SQUAD: Squad = {
   starters: [
@@ -47,13 +53,19 @@ export const SQUAD: Squad = {
   bench: [player("Clear", "BFX", "top"), player("Hype", "KRX", "bot")],
 };
 
+/** The squad with T1's coach for KT's: three from T1, legal only in the knockouts. */
+export const THREE_FROM_T1: Squad = {
+  ...SQUAD,
+  starters: SQUAD.starters.map((s) => (s.slot === "coach" ? { ...s, pick: player("T1", "T1", "coach") } : s)),
+};
+
 export async function world(data = season()) {
   const t = convexTest(schema, modules);
   await t.mutation(internal.world.season.loadSeason, { data });
   const t1 = await t.run((ctx) => ctx.db.insert("teams", { name: "T1", oeId: lckOeId("T1") }));
   /** The world as `account` sees it, signed in: Save team reads the account from the sign-in. */
   const as = (account = ACCOUNT) => signedInAs(t, account);
-  const save = ({ account, ...fields }: Partial<{ squad: Squad; teamName: string; favouriteTeam: string; country: string; account: string; invite: string; competition: string }> = {}) =>
+  const save = ({ account, ...fields }: Partial<{ squad: Squad; teamName: string; favouriteTeam: string; country: string; account: string; invite: string; competition: string; year: number }> = {}) =>
     as(account).mutation(store.saveNewTeam, {
       ...LCK,
       squad: SQUAD,

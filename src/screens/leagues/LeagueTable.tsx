@@ -6,7 +6,7 @@ import { CalendarMark } from "./Marks";
 import { Pager } from "./Pager";
 import { Standings, type Removing } from "./Standings";
 import type { CompetitionTabs, LeagueView, StandingRow, Standings as StandingsData, TableTab } from "./types";
-import { nameCount, seasonFrom, weekStartsOn, WORDS } from "./words";
+import { nameCount, seasonLine, weekStartsOn, WORDS } from "./words";
 
 /** A table on its way, or one that didn't come (plate.md, States). */
 export type TableStatus = "loading" | "error";
@@ -124,7 +124,7 @@ function LoadingTable({ week, deadlinePassed }: { week: number; deadlinePassed: 
 }
 
 /**
- * A league that isn't Overall: its name on the band and when its scoring starts; the competition's tabs, and for a private
+ * A league that isn't Overall: its name on the band with its season, the split on a split's tab and a private league's first week; the competition's tabs, and for a private
  * league its code, Copy link, and Admin ▾ for the maker or Leave for a member; the table. The maker renames in place on the
  * band, and removes a manager by a Remove key on each row, Done in Admin's place.
  */
@@ -179,7 +179,7 @@ export function LeagueTable({
   return (
     <LeaguePanel
       title={title}
-      sub={league.kind === "private" && !renaming ? seasonFrom(table.competition.season, league.scoringFrom) : undefined}
+      sub={renaming ? undefined : seasonLine(table.competition, table.tab, league.kind === "private" ? league.scoringFrom : undefined)}
       label={league.name}
       tabs={<Tabs id={tabsId} tabs={table.competition.tabs} chosen={table.tab} onChoose={table.onTab} label={WORDS.table} />}
       keys={keys}

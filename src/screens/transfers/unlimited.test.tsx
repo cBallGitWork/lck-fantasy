@@ -18,6 +18,6 @@ describe("an unlimited week (spec/03, Knockouts; TR-408)", () => {
   });
 
   test("a regular week still shows the count and the −6", () => {
-    expectInOrder(text(<TransfersPage {...TRANSFERS_PICTURE} />), ["Free transfers0", "Cost−6", "Siwoo ₩11.5m → Kingen ₩6.5m−6Reset"]);
+    expectInOrder(text(<TransfersPage {...TRANSFERS_PICTURE} />), ["Free transfers0", "Cost−6 pts", "Siwoo ₩11.5m → Kingen ₩6.5m−6 ptsReset"]);
   });
 });

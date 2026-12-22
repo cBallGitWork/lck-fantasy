@@ -178,3 +178,8 @@ describe("a sheet's key while its call runs", () => {
     logged.mockRestore();
   });
 });
+
+test.each(["nobody", "constructor", "toString", "__proto__"])("an address that names no league says so: %s", async (id) => {
+  server.tables = Object.assign(Object.create(null), { [id]: null });
+  expect(plain(await htmlAt(`/leagues/${id}`))).toContain(WORDS.noSuchLeague);
+});

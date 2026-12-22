@@ -23,6 +23,12 @@ export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `${MINUS}${-n}` 
 /** Points as a total shows them, a minus its only sign: `6`, `0`, `−1`. */
 export const pointsOf = (n: number) => (n < 0 ? signed(n) : String(n));
 
+/** Points, or `—` where there are none yet. */
+export const pointsOrNone = (n: number | null | undefined) => (n === null || n === undefined ? NONE : pointsOf(n));
+
+/** What a week's extra transfers cost, saying it's points: `−6 pts` (spec/03). */
+export const hitPts = (hit: number) => `${signed(-hit)} pts`;
+
 /** Transfers in and out: `+1,204 / −310`. */
 export const inOut = (into: number, out: number) => `+${count(into)} / ${MINUS}${count(out)}`;
 
@@ -41,8 +47,8 @@ export const result = (s: Score) => `${outcome(s[0] > s[1])} ${score(s)}`;
 /** A series' score as a player's or coach's week shows it: `1–0` while live (no W or L yet), else `W 2–1`. */
 export const seriesResult = (s: Score, live: boolean) => (live ? score(s) : result(s));
 
-/** A figure to one decimal: form, an average. `9.0`. */
-export const oneDecimal = (n: number) => n.toFixed(1);
+/** A figure to one decimal: form, an average. `9.0`, `−0.5`. */
+export const oneDecimal = (n: number) => n.toFixed(1).replace("-", MINUS);
 
 /** A figure per game as a number, 0 where there are no games; for sorting. */
 export const perGameValue = (total: number, games: number) => (games === 0 ? 0 : total / games);

@@ -1,4 +1,4 @@
-import { CHEER_KEY, CHEER_LABEL, CHEER_WORD, count, DOT, Led, NotFinalTag, LinkGo, Panel, pct, TruckHire, type CheerKind, weekName } from "../../parts";
+import { CHEER_KEY, CHEER_LABEL, CHEER_WORD, type CheerKind, count, DOT, Led, LinkGo, NotFinalTag, Panel, pct, pointsOf, TruckHire, weekName } from "../../parts";
 import { PATHS } from "../../paths";
 import type { FeedItem, HomeFollowing, ManagersWeek } from "./types";
 import { FactLabel, Who } from "./who";
@@ -24,7 +24,7 @@ export function FeedRow({ item, sent, onCheer }: { item: FeedItem } & Cheering) 
         </span>
       </td>
       <td className="home__fig num">
-        <b>{item.points}</b>
+        <b>{pointsOf(item.points)}</b>
       </td>
       <td className="home__fig">
         {already ? (

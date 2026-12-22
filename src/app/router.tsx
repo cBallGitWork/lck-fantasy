@@ -13,6 +13,7 @@ import {
 import { Suspense } from "react";
 import { DEV_STATES_PATH } from "./devStates";
 import { DevStatesPage } from "./DevStatesPage";
+import { ErrorPage, RootErrorPage } from "./ErrorPage";
 import { AppFrame, useSignIn } from "../parts";
 import { BARE_COMPARE, canonicalPath, membersOnly, pageTitle, PATHS, type ScreenKey } from "../paths";
 import { NOT_FOUND_TITLE, NotFoundScreen } from "../screens/not-found";
@@ -54,10 +55,13 @@ const segments = (path: string) => path.split("/").filter(Boolean).length;
 // One route per approved screen (docs/design/approved/), each its folder's index.tsx; in dev also /dev/states.
 function Root() {
   const routeId = useRouterState({ select: (s) => s.matches.at(-1)?.routeId });
-  const path = useRouterState({ select: (s) => s.location.pathname });
+  // The address of the page drawn, not of one still loading, so focus moves once the new page is there.
+  const path = useRouterState({ select: (s) => (s.resolvedLocation ?? s.location).pathname });
+  const settled = useRouterState({ select: (s) => s.status === "idle" });
   // The deepest route took less than the address (`/pick-team` of `/pick-team/extra`, the root of `/nope`): NotFoundScreen shows.
+  // While a page loads the two are of different pages, so nothing is said until it has.
   const matched = useRouterState({ select: (s) => s.matches.at(-1)?.pathname });
-  const notFound = segments(matched ?? "") < segments(path);
+  const notFound = settled && segments(matched ?? "") < segments(path);
   // A manager's own page opened signed out shows the window instead; Log in comes back to this address.
   const { signedOut } = useSignIn();
   return (
@@ -80,7 +84,7 @@ export function toOneAddress({ location }: { location: Pick<ParsedLocation, "pat
   if (path !== location.pathname) throw redirect({ href: `${path}${location.searchStr}${location.hash ? `#${location.hash}` : ""}`, replace: true });
 }
 
-const rootRoute = createRootRoute({ component: Root, notFoundComponent: NotFoundScreen, beforeLoad: toOneAddress });
+const rootRoute = createRootRoute({ component: Root, notFoundComponent: NotFoundScreen, errorComponent: RootErrorPage, beforeLoad: toOneAddress });
 
 const screen = <P extends (typeof PATHS)[ScreenKey]>(path: P, component: AsyncRouteComponent<unknown>) =>
   createRoute({ getParentRoute: () => rootRoute, path, component });
@@ -127,9 +131,23 @@ const routeTree = rootRoute.addChildren([
   ...(import.meta.env.DEV ? [createRoute({ getParentRoute: () => rootRoute, path: DEV_STATES_PATH, component: DevStatesPage })] : []),
 ]);
 
+/**
+ * Puts the typed address right before the first load. toOneAddress can't for one off only by its last slash (`/stats/`):
+ * the router takes the two as the same place, so it loads the old address again, for ever.
+ */
+function startAtOneAddress({ history }: { history?: RouterHistory }) {
+  // The app's own router has no history outside a browser.
+  if (!history) return;
+  const { pathname, search, hash } = history.location;
+  const path = canonicalPath(pathname);
+  if (path !== pathname) history.replace(`${path}${search}${hash}`);
+}
+
 /** The app's router; tests pass a memory history. */
 export function makeRouter(history?: RouterHistory) {
-  return createRouter({ routeTree, history });
+  const made = createRouter({ routeTree, history, defaultErrorComponent: ErrorPage });
+  startAtOneAddress(made);
+  return made;
 }
 
 export const router = makeRouter();

@@ -1,11 +1,16 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { isRedirect } from "@tanstack/react-router";
+import { createMemoryHistory, isRedirect, RouterContextProvider } from "@tanstack/react-router";
+import { renderToStaticMarkup } from "react-dom/server";
+import { makeRouter } from "../../app/router";
 import { expectInOrder, html, htmlAt, noop, plain, text } from "../../testing/render";
+import { given } from "../../testing/steps";
 import { BARE_COMPARE, COMPARE_WITH_SEARCH, compareGo, PATHS, pathTo } from "../../paths";
 import { sum } from "../../parts";
 import { better, searchGroups } from "./rules";
+import { CompareSheet } from "./HeadToHead";
 import { CHOVY, COMPARE_PLAYERS, FAKER, KKOMA, RYU, SEARCH_ROWS } from "./fixtures";
+import { PickSecond } from "./PickSecond";
 import { ComparePage, secondFromSearch, toStatsWithNoPlayer } from ".";
 
 /** The text of each bold (better) cell, in order. */
@@ -75,6 +80,13 @@ describe("the second player not picked yet", () => {
   test("lists his role only, never himself, and no coach", () => {
     expect(out).not.toMatch(/Ruler|kkOma|Tops|Coaches/);
     expect(out.match(/Faker/g)).toHaveLength(1);
+  });
+
+  test("a search no one matches says so, for a player and for a coach", () => {
+    const nobody = { rows: [], canPick: () => true, onPick: noop };
+    expect(text(<PickSecond first={FAKER} {...nobody} />)).toContain("No players found");
+    expect(text(<PickSecond first={KKOMA} {...nobody} />)).toContain("No coaches found");
+    expect(out).not.toContain("found");
   });
 
   test("a row is a key only where Compare has his lines", () => {
@@ -150,6 +162,41 @@ describe("the route", () => {
     expectInOrder(plain(await htmlAt(pathTo(compareGo(CHOVY.id)))), ["Chovy", "v", "Faker"]);
     expect(await htmlAt(pathTo({ to: PATHS.playerCard, params: { playerId: FAKER.id } }))).toContain(`href="${pathTo(compareGo(FAKER.id))}"`);
     expect(await htmlAt(pathTo({ to: PATHS.coachCard, params: { coachId: KKOMA.id } }))).toContain(`href="${pathTo(compareGo(KKOMA.id))}"`);
+  });
+});
+
+/** Compare's ✕ and Esc, on a router whose history is `entries`, Compare the last. */
+function closeCompare(entries: string[]) {
+  const router = makeRouter(createMemoryHistory({ initialEntries: entries, initialIndex: entries.length - 1 }));
+  let close = () => {};
+  const Compare = () => {
+    const page = ComparePage({});
+    close = given(page, CompareSheet).onClose;
+    return page;
+  };
+  renderToStaticMarkup(
+    <RouterContextProvider router={router}>
+      <Compare />
+    </RouterContextProvider>,
+  );
+  close();
+  return router;
+}
+
+describe("✕ closes back to the card (approved/compare/README.md)", () => {
+  const card = "/player/faker?from=pickTeam";
+
+  test("in place, so the card keeps the page that opened it and its own ✕ goes back there, never round to Compare", () => {
+    const { history } = closeCompare(["/pick-team", card, "/compare/faker"]);
+    expect(history.location.href).toBe(card);
+    history.back();
+    expect(history.location.pathname).toBe("/pick-team");
+  });
+
+  test("opened from a link, with no card behind it, on the first player's card in Compare's place", () => {
+    const { history } = closeCompare(["/compare/faker"]);
+    expect(history.location.pathname).toBe("/player/faker");
+    expect(history.canGoBack()).toBe(false);
   });
 });
 

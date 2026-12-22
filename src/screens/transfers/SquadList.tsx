@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { Cake, cx, firstClick, formatWon, oneDecimal, Panel, TeamCode, weekName } from "../../parts";
+import { Cake, cx, firstClick, formatWon, oneDecimal, Panel, pointsOf, TeamCode, weekName } from "../../parts";
 import { ROLE_NAME, Shirt, type PersonRole } from "../../rift";
 import type { SlotHolder } from "./lineup";
 import { weekAgainst, type Fixture } from "./plan";
@@ -72,10 +72,10 @@ export function SquadList({
                     <td className="transfers__team quiet">
                       <TeamCode team={p.team} wide />
                     </td>
-                    <td className="transfers__num num">{p.weekPoints}</td>
+                    <td className="transfers__num num">{pointsOf(p.weekPoints)}</td>
                     <td className="transfers__num num">{formatWon(p.priceWon)}</td>
                     <td className="transfers__num num">{oneDecimal(p.form)}</td>
-                    <td className="transfers__num num">{p.points}</td>
+                    <td className="transfers__num num">{pointsOf(p.points)}</td>
                     <td>{weekAgainst(fixtures, p.team)}</td>
                     <td className="transfers__act">
                       <button

@@ -1,6 +1,6 @@
 // The player card's words, named once. Every word a player reads on this screen lives here.
 
-import { DOT, HEADS } from "../../parts";
+import { DOT, HEADS, pointsOf } from "../../parts";
 
 /** The card's tabs, in their order; each is also the tab's key. */
 export const TABS = ["This week", "Fixtures", "History", "Champions"] as const;
@@ -51,4 +51,4 @@ export const transfersThisWeek = (inOut: string) => `${inOut} transfers this wee
 export const gamesCount = (n: number) => `${n} ${n === 1 ? "game" : "games"}`;
 
 /** `Captain 17 ×1.5 =`: his points before the Captain and the multiplier, before the week's total, the rounding done (spec/05; Craig, 8 Dec 2026). */
-export const captainSum = (raw: number, multiplier: number) => `Captain ${raw} ×${multiplier} =`;
+export const captainSum = (raw: number, multiplier: number) => `Captain ${pointsOf(raw)} ×${multiplier} =`;

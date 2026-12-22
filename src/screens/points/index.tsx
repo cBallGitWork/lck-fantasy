@@ -21,7 +21,7 @@ export function PointsScreen() {
   if (!data)
     return (
       <PageFrame screen="points" active="points" account={SIGNED_IN}>
-        <Empty title={WORDS.noWeek}>
+        <Empty wholePage title={WORDS.noWeek}>
           <LinkGo go={{ to: PATHS.points }}>{weekName(LATEST_WEEK)}</LinkGo>
         </Empty>
       </PageFrame>

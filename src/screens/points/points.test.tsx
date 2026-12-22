@@ -45,8 +45,8 @@ test("the picture's state holds its head, Rift, Total, bench, the Captain's week
     "≈6 pts to Diamond IV≈5 pts clear of Emerald II",
     "United Kingdom1,402233",
     "T1 supporters3,118510",
-    "Pub League2nd1",
-    "Flol Discord14th2",
+    "Pub League21",
+    "Flol Discord142",
     "All leagues ›",
     "This week's seriesWedT1 v HLE2–1",
     "SatGEN v HLE2–1 Not final",
@@ -103,13 +103,17 @@ test("the Captain's ×1.5 shows once, on his card; no tile shows it, and nothing
 
 test("a tile's band is the week's total alone; with a series still to come, the total so far and that opponent", () => {
   const zeus = POINTS_FIXTURE.starters[0]!;
-  const coming: PointsSeries = { id: "w3-sun-9", day: "Sun", opponent: "GEN", score: [0, 0], state: "next", points: 0, games: [] };
+  const coming: PointsSeries = { id: "w3-sun-9", day: "Sun", opponent: "GEN", state: "next", local: "8:00am" };
   const data = { ...POINTS_FIXTURE, starters: POINTS_FIXTURE.starters.map((p) => (p === zeus ? { ...zeus, series: [...zeus.series, coming] } : p)) };
   const out = text(<PointsPage data={data} />);
   expectInOrder(out, ["TopHLE Zeus14, v GEN", "JungleGEN Canyon14Mid"]);
   // Faker's live series is under way: his total alone.
   expect(out).toContain("MidCT1 Faker25Bot");
   expect(out.match(/, v /g)).toHaveLength(1);
+  // His card gives the series to come its time and a dash, never a result it doesn't have; his lineup card a dash.
+  expectInOrder(text(<PointsPage data={data} open="Zeus" />), ["Sunv GEN ›8:00am—", "Full stats ›"]);
+  const cards = text(<PointsPage data={data} view="Card view" />);
+  expect(cards).toContain("v GEN —");
 });
 
 test("Live shows in Total, on the card's live series and game, and in the week's series, never on a tile", () => {
@@ -130,7 +134,7 @@ test("each series on the card opens its Series page: day, the opponent's crest, 
 
 test("the links go where the README says: Highest (the week's top manager's team for the week, Craig 8 Dec 2026), Watch, Full stats, All leagues", () => {
   const out = html(PICTURE);
-  expect(out).toContain('href="/manager/marco-ruiz?week=%223%22"');
+  expect(out).toContain('href="/manager/marco-ruiz?week=3"');
   expect(out).toContain('href="/live"');
   expect(out).toContain('href="/player/faker?from=points"');
   expect(out).toContain('href="/leagues"');

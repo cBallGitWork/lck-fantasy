@@ -20,7 +20,6 @@ describe("the week panel", () => {
 
   test("Highest opens that manager's team for the week", () => {
     const { highestBy, week } = HOME_IDLE.week;
-    // The router writes the week as JSON in the query: `?week=%223%22` reads back as Week 3.
-    expect(html(<WeekPanel week={HOME_IDLE.week} />)).toContain(`href="/manager/${highestBy}?week=%22${week}%22"`);
+    expect(html(<WeekPanel week={HOME_IDLE.week} />)).toContain(`href="/manager/${highestBy}?week=${week}"`);
   });
 });

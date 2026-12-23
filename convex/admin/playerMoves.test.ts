@@ -15,7 +15,10 @@ const cuzz = player("Cuzz", "KT", "jungle");
 /** Zeus, once he has moved from Hanwha Life to T1. */
 const zeusOfT1 = { ...zeus, teamId: "T1" };
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.useRealTimers();
+});
 
 async function moving() {
   const at = await world();
@@ -151,5 +154,22 @@ describe("the season file loaded again after a player moved team", () => {
       data.prices[0]!.picks = data.prices[0]!.picks.filter((pick) => pick.handle !== "Zeus");
     });
     expect(await his()).toEqual([]);
+  });
+
+  test("once the season has opened, a moved player the file drops is kept, with one admin alert", async () => {
+    const { t, move, pass, reload, his } = await reloading();
+    await move("Zeus", "T1");
+    await pass(1);
+    const dropped = (data: SeasonFile) => {
+      data.prices[0]!.picks = data.prices[0]!.picks.filter((pick) => pick.handle !== "Zeus");
+    };
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    await reload(dropped);
+    await reload(dropped);
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect((await his()).map((row) => row.team)).toEqual(["T1"]);
+    const alerts = await t.run((ctx) => ctx.db.query("alerts").collect());
+    expect(alerts.map((alert) => alert.kind)).toEqual(["priceKept"]);
+    expect(alerts[0]!.message).toContain("player:Zeus's price from gameweek 1");
   });
 });

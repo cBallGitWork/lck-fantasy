@@ -227,11 +227,13 @@ async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, data: Seaso
   const { name, region, timeZone } = data.competition;
   const opened = gameweeks.some((gameweek) => played(gameweek.number));
   for (const row of stored) {
-    if (inFile.has(rowKey(row)) || (row.setBy !== undefined && (opened || named.has(pricedPickKey(row))))) continue;
+    const byServer = row.setBy !== undefined;
+    if (inFile.has(rowKey(row)) || (byServer && named.has(pricedPickKey(row)))) continue;
     if (!played(row.fromGameweek)) {
-      await ctx.db.delete(row._id);
+      if (!byServer || !opened) await ctx.db.delete(row._id);
       continue;
     }
+    if (row.setBy === "move") continue;
     const key = pricedPickKey(row);
     const message = `${name} ${data.year}'s season file no longer has ${key}'s price from gameweek ${row.fromGameweek}, a week already played, so it is kept.`;
     const names = [season, key, String(row.fromGameweek)];

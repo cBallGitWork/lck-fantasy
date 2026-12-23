@@ -1,6 +1,7 @@
 // The one clock every server read and write takes its "now" from (#398; no spec file covers the sim yet):
 // real time on the real site, the stored moment on the sim. On the sim an admin's Next day plays one
-// match day, passing its deadline when it comes, and Play to end runs the rest a deadline at a time.
+// match day, passing its deadline when it comes, End of week plays the rest of a week, and Play to end
+// runs the rest of the season a deadline at a time.
 import { v } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
@@ -53,6 +54,22 @@ export async function playNextDay(ctx: MutationCtx, competition: string): Promis
   const next = await nextGame(ctx, clock.now);
   const to = next === null ? null : Math.min(nextMidnight(next.startedAt, zone), ...(await splitWindows(ctx, competition, clock.now)));
   if (to !== null) await ctx.db.patch(clock._id, { now: to });
+  return { from: clock.now, to };
+}
+
+/** The gameweek being played, or the next one, played to its end: the clock moves to the end of its last match
+ *  day, before the next deadline, so a team can still be changed for the week after (Craig, 23 Dec 2026). A later
+ *  split's window opening first stops it there, as Next day; unmoved when no game is left. */
+export async function playToWeekEnd(ctx: MutationCtx, competition: string): Promise<ClockMove> {
+  const clock = await startedSimClock(ctx);
+  const next = await nextGame(ctx, clock.now);
+  if (next === null) return { from: clock.now, to: null };
+  const zone = await zoneOf(ctx, competition);
+  const deadlines = (await seasonsOf(ctx, competition)).flatMap(({ gameweeks }) => gameweeks.map((gameweek) => gameweek.deadline));
+  const nextDeadline = Math.min(...deadlines.filter((deadline) => deadline > next.startedAt));
+  const last = (await gamesAfter(ctx, clock.now, nextDeadline).order("desc").first())!;
+  const to = Math.min(nextMidnight(last.startedAt, zone), nextDeadline - 1, ...(await splitWindows(ctx, competition, clock.now)));
+  await ctx.db.patch(clock._id, { now: to });
   return { from: clock.now, to };
 }
 
@@ -109,8 +126,9 @@ export async function markPlaying(ctx: MutationCtx, playing: boolean): Promise<v
   if (clock !== null) await ctx.db.patch(clock._id, { playing: playing ? Date.now() : undefined });
 }
 
-/** The games starting after `from`, in order of start. */
-const gamesAfter = (ctx: QueryCtx, from: number) => ctx.db.query("games").withIndex("by_startedAt", (q) => q.gt("startedAt", from));
+/** The games starting after `from` and before `before`, in order of start. */
+const gamesAfter = (ctx: QueryCtx, from: number, before = Infinity) =>
+  ctx.db.query("games").withIndex("by_startedAt", (q) => q.gt("startedAt", from).lt("startedAt", before));
 
 /** The games starting after `from`, up to `to`, in order of start: a day's at most, as each carries its
  *  Leaguepedia page. */

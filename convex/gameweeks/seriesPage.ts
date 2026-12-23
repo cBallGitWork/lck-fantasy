@@ -4,8 +4,8 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
-import { isSim, now } from "../admin/clock";
-import { beingRead } from "../feeds/live";
+import { now } from "../admin/clock";
+import { replayingSeries } from "../feeds/live";
 import { findSeason, seasonArgs, settingsOf } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { gameweeksOf } from "./gameweek";
@@ -49,17 +49,6 @@ const recordOf = (played: readonly Doc<"series">[], codes: Codes, team: string):
   return [won.filter(Boolean).length, won.filter((one) => !one).length];
 };
 
-/** On the sim, the series being replayed: its clock has already passed them, so a record would give their results away. */
-async function replaying(ctx: QueryCtx): Promise<ReadonlySet<Id<"series"> | undefined>> {
-  if (!isSim()) return new Set();
-  const held = (await beingRead(ctx)).map(async ({ esportsGameId }) => {
-    const game = await ctx.db.query("games").withIndex("by_oeId", (q) => q.eq("oeId", esportsGameId)).unique();
-    if (!game) console.error(`The game being replayed as ${esportsGameId} isn't stored: its series' result shows early in the records.`);
-    return game?.series;
-  });
-  return new Set(await Promise.all(held));
-}
-
 /** Null for no series of this season's, or one whose teams aren't both known yet. */
 export const seriesPlace = query({
   args: { ...seasonArgs, series: v.string() },
@@ -78,7 +67,7 @@ export const seriesPlace = query({
     const next = gameweeks.find((one) => one.split > row.split)?.deadline ?? Infinity;
     const until = Math.min(await now(ctx), next);
     const ended = await ctx.db.query("series").withIndex("by_endedAt", (q) => q.gte("endedAt", from).lte("endedAt", until)).collect();
-    const held = await replaying(ctx);
+    const held = await replayingSeries(ctx);
     const played = ended.filter(({ _id }) => !held.has(_id));
     return {
       gameweek: row.number,

@@ -51,32 +51,19 @@ function lineFor(rank: number, managers: number, cutoffs: readonly TierCutoff[])
 }
 
 /** A manager's tier from their rank on the whole Overall season table of `managers` ranked
- *  managers. `rank` is null until gameweek 1 is final, which is Unranked. */
+ *  managers. `rank` is null for a manager with no tier yet (`hasTier`), which is Unranked. */
 export function overallTier(rank: number | null, managers: number, cutoffs: readonly TierCutoff[]): Tier {
   if (rank === null) return { tier: "unranked" };
   const { line } = lineFor(rank, managers, cutoffs);
   return { tier: line.tier, division: line.division };
 }
 
-/** Whether a manager holds a rank yet: not until their first gameweek is final, so nobody before
- *  gameweek 1 is, and a late joiner not until theirs is (Craig, 28 Nov and 8 Dec 2026). Example: join
- *  in week 5 and stay Unranked until week 5 is final. `lastFinal` is the latest final gameweek, null
- *  before any is. */
-export function isRanked(firstGameweek: number, lastFinal: number | null): boolean {
+/** Whether a manager has a tier yet: not until their first gameweek is final, so nobody before
+ *  gameweek 1 is, and a late joiner not until theirs is (Craig, 28 Nov and 8 Dec 2026). Their place on
+ *  the tables shows before it (Craig, 23 Dec 2026). Example: join in week 5 and stay Unranked until
+ *  week 5 is final. `lastFinal` is the latest final gameweek, null before any is. */
+export function hasTier(firstGameweek: number, lastFinal: number | null): boolean {
   return lastFinal !== null && firstGameweek <= lastFinal;
-}
-
-/** The whole Overall season table that ranks and tiers are read from: only the managers who hold a
- *  rank (`isRanked`), ranked among themselves, so a late joiner shows no rank and isn't counted in
- *  the field until their first gameweek is final. `firstGameweeks` is every entry's, by id. */
-export function rankedOverall(table: readonly TableRow[], firstGameweeks: ReadonlyMap<string, number>, lastFinal: number | null): TableRow[] {
-  return table
-    .filter((row) => {
-      const first = firstGameweeks.get(row.entryId);
-      if (first === undefined) throw new Error(`${row.entryId} has no first gameweek.`);
-      return isRanked(first, lastFinal);
-    })
-    .map((row, index) => ({ ...row, rank: index + 1 }));
 }
 
 /** Points across a tier line: to pass the manager at the line above, or of room over the

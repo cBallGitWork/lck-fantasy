@@ -34,6 +34,7 @@ export const WORDS = {
   notStarted: "No season is loaded: run npm run sim:load.",
   simDate: "Sim date",
   nextDay: "Next day",
+  weekEnd: "End of week",
   playToEnd: "Play to end",
   testManagers: "Test managers",
   start: "Start",

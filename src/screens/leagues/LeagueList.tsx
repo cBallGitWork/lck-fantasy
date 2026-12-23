@@ -70,7 +70,7 @@ export function LeagueList({
   );
 }
 
-/** A league's line: its mark and name, Overall's with your tier; your rank and its move; its size under. Before gameweek 1 is final, no rank (spec/08). */
+/** A league's line: its mark and name, Overall's with your tier; your rank and its move; its size under. Before gameweek 1's first series is final, no rank (spec/08). */
 function ListRow({ league, open }: { league: LeagueSummary; open: boolean }) {
   const { mark, rank, size } = league;
   // Overall's tier carries its hover, as Home's does (spec/12, Words); the row is the key, so the link takes the tap.

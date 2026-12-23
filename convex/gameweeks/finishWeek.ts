@@ -9,7 +9,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internalAction, internalMutation, internalQuery, type ActionCtx, type QueryCtx } from "../_generated/server";
 import { hasOpenAlert, raiseAlert, raiseAlertOnce } from "../admin/alerts";
 import { isSim, markPlaying, now } from "../admin/clock";
-import { beingRead, stopReplay } from "../feeds/live";
+import { beingRead, replayingSeries, stopReplay } from "../feeds/live";
 import { errorText } from "../helpers";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
 import { countedSeries } from "../schema";
@@ -33,7 +33,7 @@ type Counted = NonNullable<Doc<"gameweeks">["counted"]>;
 const storingArg = { counted: v.array(countedSeries), last: v.boolean() };
 type Storing = { counted: Counted; last: boolean };
 /** What a gameweek's step is to do: a storing; its figures alone, with no points to store yet; or, on the
- *  sim, wait for the day's replays. */
+ *  sim, wait for the day's next series to finish its replay. */
 type Step = Storing | "figures" | "replays";
 
 /** How often a sim press looks whether the day's replays are over. */
@@ -80,7 +80,8 @@ export const openWeeks = internalQuery({
 /** Past its deadline and not final yet. */
 export const isOpen = ({ deadline, state }: Doc<"gameweeks">, at: number): boolean => deadlinePassed(deadline, at) && state !== "final";
 
-/** A gameweek's step in a sim press, once the day's replays are over, then the check of what it stored (convex/admin/seasonCheck.ts, #401),
+/** A gameweek's step in a sim press, taken again as each of the day's series ends its replay, so the tables move once
+ *  per series (spec/11, What moves when), then the check of what they stored (convex/admin/seasonCheck.ts, #401),
  *  which books what is left of the press (`then`). One that throws stops the press and is an admin alert:
  *  the next press runs it again. */
 export const playWeek = internalAction({
@@ -89,7 +90,7 @@ export const playWeek = internalAction({
     try {
       const done = await finishWeek(ctx, week);
       if (done === "replays") await ctx.runMutation(internal.gameweeks.finishWeek.playWeekLater, { ...week, then, waited });
-      else if (done === "stored") await ctx.scheduler.runAfter(0, internal.admin.seasonCheck.checkGameweek, { ...week, cursor: null, then });
+      else if (done === "stored" || waited !== undefined) await ctx.scheduler.runAfter(0, internal.admin.seasonCheck.checkGameweek, { ...week, cursor: null, then });
       else await ctx.runMutation(internal.gameweeks.entryGameweeks.bookLeft, { season: week.season, left: then });
     } catch (e) {
       await ctx.runMutation(internal.gameweeks.finishWeek.weekFailed, { ...week, error: errorText(e) });
@@ -127,8 +128,7 @@ async function finishWeek(ctx: ActionCtx, week: Week): Promise<"stored" | "repla
     return finishWeek(ctx, week);
   }
   const pages = await everyPage(({ cursor }): Promise<TallyPage> => ctx.runMutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { ...week, cursor, last: step.last }));
-  await ctx.runMutation(internal.gameweeks.finishWeek.endWeek, { ...week, ...step, tally: addTallies(pages) });
-  return "stored";
+  return ctx.runMutation(internal.gameweeks.finishWeek.endWeek, { ...week, ...step, tally: addTallies(pages) });
 }
 
 /** Sets a gameweek live, and says what its points are to count; null with nothing new. It waits for its
@@ -146,35 +146,36 @@ export const startWeek = internalMutation({
       await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [...names, "settings"], season: season._id }, competition, "ever");
       return null;
     }
-    const late = waiting.filter(({ startedAt }) => startedAt <= at);
+    const late = waiting.filter(({ startedAt, isReplaying }) => startedAt <= at && !isReplaying);
     if (at >= row.deadline + WEEK_MS && (late.length > 0 || (waiting.length === 0 && !last))) {
       const what = late.length > 0 ? `waits for ${late.map((one) => one.name).join(", ")}` : "has no series stored";
       const message = `${name} should be over but isn't final: it ${what}. Its auto-subs wait until then.`;
       await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [...names, "late"], season: season._id }, competition, "ever");
     }
     if (!deadlinePassed(endOf(next), at) && (await moveRun(ctx, season._id, row.number)) === null) return null;
-    const toStore = last || !sameSeries(counted, row.counted ?? []);
-    // The sim's clock has already passed the day's series: they count once their replays have played (spec/15, The clock).
-    const held = toStore && isSim() && (await beingRead(ctx)).length > 0;
-    if (toStore && !held) return { counted, last };
+    if (last || !sameSeries(counted, row.counted ?? [])) return { counted, last };
     if ((await figuresOf(ctx, week)) === null) return "figures";
-    return held ? "replays" : null;
+    return (await stillReplaying(ctx)) ? "replays" : null;
   },
 });
 
+/** Whether any of the sim's day is still being replayed: its press waits for it (spec/15, The clock). */
+const stillReplaying = async (ctx: QueryCtx): Promise<boolean> => isSim() && (await beingRead(ctx)).length > 0;
+
 /** A storing done: what it counted and the week's figures are kept, league tables count the week, and its last makes it final. One
- *  whose week changed under its last storing keeps nothing, so the next run stores it again. */
+ *  whose week changed under its last storing keeps nothing, so the next run stores it again. Says whether replays are still to count. */
 export const endWeek = internalMutation({
   args: { ...weekArgs, ...storingArg, tally: weekTally },
-  handler: async (ctx, { counted, last, tally, ...week }): Promise<null> => {
+  handler: async (ctx, { counted, last, tally, ...week }): Promise<"stored" | "replays"> => {
+    const done = (await stillReplaying(ctx)) ? "replays" : "stored";
     if (last) {
       const still = await standing(ctx, week);
-      if (!still.last || !sameSeries(still.counted, counted)) return null;
+      if (!still.last || !sameSeries(still.counted, counted)) return done;
     }
     const row = await gameweekOf(ctx, week.season, week.gameweek);
     await ctx.db.patch(row._id, { counted, pointsIn: true, ...(last && { state: "final" as const }) });
     await keepFigures(ctx, week, tally, counted.length > 0);
-    return null;
+    return done;
   },
 });
 
@@ -193,7 +194,8 @@ export const weekFailed = internalMutation({
 });
 
 /** Where a gameweek stands: the final series its points count, whether every series of it is final, and
- *  those it waits for, each with its start and as an alert names it: `T1 v GEN on 2027-01-20`. */
+ *  those it waits for, each with its start and as an alert names it: `T1 v GEN on 2027-01-20`. One the sim is
+ *  still replaying isn't final until its last game has played. */
 async function standing(ctx: QueryCtx, { season: seasonId, gameweek }: Week) {
   const { season, competition } = await requireSeasonById(ctx, seasonId, `Gameweek ${gameweek}`);
   const gameweeks = await gameweeksOf(ctx, seasonId);
@@ -201,11 +203,15 @@ async function standing(ctx: QueryCtx, { season: seasonId, gameweek }: Week) {
   const next = gameweeks.find((one) => one.number === gameweek + 1) ?? null;
   const codes = await teamCodesOf(ctx, competition.name);
   const at = await now(ctx);
-  const series = (await weekSeries(ctx, row, next, codes)).map((one) => ({ ...one, teams: one.teams.map((team) => codes.get(team) ?? null), isFinal: isFinalSeries(one, season.settings.settled, at) }));
+  const replaying = await replayingSeries(ctx);
+  const series = (await weekSeries(ctx, row, next, codes)).map((one) => {
+    const isReplaying = replaying.has(one._id);
+    return { ...one, teams: one.teams.map((team) => codes.get(team) ?? null), isReplaying, isFinal: !isReplaying && isFinalSeries(one, season.settings.settled, at) };
+  });
   const listed = await listedInWeek(ctx, row, next);
   const nameOf = ({ teams, startedAt }: { teams: readonly (string | null)[]; startedAt: number }) =>
     `${teams.map((team) => team ?? "a team not known yet").join(" v ")} on ${new Date(zoneDate(startedAt, competition.timeZone)).toISOString().slice(0, 10)}`;
-  const waiting = [...series.filter((one) => !one.isFinal), ...unplayed(listed, series)].map((one) => ({ startedAt: one.startedAt, name: nameOf(one) }));
+  const waiting = [...series.filter((one) => !one.isFinal), ...unplayed(listed, series).map((one) => ({ ...one, isReplaying: false }))].map((one) => ({ startedAt: one.startedAt, isReplaying: one.isReplaying, name: nameOf(one) }));
   // The sim holds its whole season's series, those still to come with them; the live site knows of one to come only from the league page.
   const allKnown = isSim() || listed.length > 0 || at >= row.deadline + WEEK_MS;
   const counted: Counted = series.filter((one) => one.isFinal).map(({ _id, version = 0 }) => ({ series: _id, version }));

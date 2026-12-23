@@ -1,0 +1,127 @@
+// What Schedule reads (spec/12, LCK hub): the season's stages and every series in them, played and to come, and
+// each team's roster at this week's prices. Small rows alone: no game is read, each with its Leaguepedia page.
+// The page works the standings and records from the results. Open to a visitor, as the page is.
+import type { Id } from "../_generated/dataModel";
+import { query } from "../_generated/server";
+import { isSim, now } from "../admin/clock";
+import { replayingSeries } from "../feeds/live";
+import { requirePrice } from "../squads/budget";
+import type { Pick } from "../squads/squad";
+import { findSeason, marketAt, pickName, seasonArgs } from "../world/season";
+import { teamCodesOf } from "../world/teams";
+import { gameweeksOf, openGameweek } from "./gameweek";
+
+/** A stage of the season, or a whole split where its season has none yet, and its first deadline. */
+export interface ScheduleStage {
+  name: string;
+  startsAt: number;
+  gameweeks: number[];
+}
+
+/** A series over, with its score, or still to finish: one under way tells no score here. */
+export interface ScheduleSeries {
+  id: string;
+  gameweek: number;
+  startsAt: number;
+  teams: [string, string];
+  score: [number, number] | null;
+}
+
+/** A series as lolesports.com's league page lists it, its two teams known. */
+export interface ListedSeries extends Omit<ScheduleSeries, "score"> {
+  wins?: number[];
+  bestOf?: number;
+  over: boolean;
+}
+
+export interface SeasonSchedule {
+  /** The split being played, or the next one once a split is over. */
+  split: number;
+  /** The first gameweek not final, or the season's last. */
+  gameweek: number;
+  /** The next deadline and the one after, null once there is none. */
+  deadline: number | null;
+  nextDeadline: number | null;
+  stages: ScheduleStage[];
+  series: ScheduleSeries[];
+  listed: ListedSeries[];
+  /** The sim's clock, null on the real site, for the page to count down by. */
+  simNow: number | null;
+}
+
+export const seasonSchedule = query({
+  args: seasonArgs,
+  handler: async (ctx, { competition: name, year }): Promise<SeasonSchedule | null> => {
+    const found = await findSeason(ctx, name, year);
+    if (found === null) return null;
+    const { season } = found;
+    const gameweeks = await gameweeksOf(ctx, season._id);
+    const current = gameweeks.find((one) => one.state !== "final") ?? gameweeks.at(-1);
+    if (current === undefined) return null;
+    const at = await now(ctx);
+    const codes = await teamCodesOf(ctx, name);
+    const from = gameweeks[0]!.deadline;
+    const weekAt = (startsAt: number) => gameweeks.filter((one) => one.deadline <= startsAt).at(-1)!;
+
+    const kinds = season.stages ?? season.splits.map(({ name: split, number }) => ({ name: split, split: number, unlimitedTransfers: false }));
+    const stageOf = ({ split, stage }: (typeof gameweeks)[number]) => kinds.findIndex((kind) => kind.split === split && (stage === undefined || kind.name === stage));
+    const stages = kinds.flatMap((kind, i) => {
+      const weeks = gameweeks.filter((one) => stageOf(one) === i);
+      return weeks.length === 0 ? [] : [{ name: kind.name, startsAt: weeks[0]!.deadline, gameweeks: weeks.map((one) => one.number) }];
+    });
+    /** The sim holds its whole season from the start: a later stage's teams, or a knockout's later rounds', would
+     *  say who gets there, so they wait for the stage, or the week, to be the one being played. */
+    const tellsTooMuch = (week: (typeof gameweeks)[number]) =>
+      isSim() && week.number > current.number && (stageOf(week) !== stageOf(current) || kinds[stageOf(week)]!.unlimitedTransfers);
+
+    const held = await replayingSeries(ctx);
+    const rows = await ctx.db.query("series").withIndex("by_startedAt", (q) => q.gte("startedAt", from)).collect();
+    const series = rows.flatMap((row): ScheduleSeries[] => {
+      const [first, second] = row.teams.map((team) => codes.get(team));
+      const startsAt = row.startedAt!;
+      const week = weekAt(startsAt);
+      if (!first || !second || (startsAt > at && tellsTooMuch(week))) return [];
+      const [one, other] = row.score as [number, number];
+      // Level in games, its file was read part-way through it.
+      const over = row.endedAt <= at && one !== other && !held.has(row._id);
+      return [{ id: row._id, gameweek: week.number, startsAt, teams: [first, second], score: over ? [one, other] : null }];
+    });
+    const onPage = await ctx.db.query("scheduledSeries").withIndex("by_season", (q) => q.eq("season", season._id).gte("startsAt", from)).collect();
+    const listed = onPage.flatMap(({ matchId, teams, startsAt, wins, bestOf, state }): ListedSeries[] => {
+      const [first, second] = teams ?? [];
+      return first && second ? [{ id: matchId, gameweek: weekAt(startsAt).number, startsAt, teams: [first, second], wins, bestOf, over: state === "stopped" }] : [];
+    });
+
+    const open = openGameweek(gameweeks, at);
+    return {
+      split: current.split,
+      gameweek: current.number,
+      deadline: open?.deadline ?? null,
+      nextDeadline: gameweeks.find((one) => one.number === (open?.number ?? Infinity) + 1)?.deadline ?? null,
+      stages,
+      series,
+      listed,
+      simNow: isSim() ? at : null,
+    };
+  },
+});
+
+/** Anyone in the game on his team, at his price and under the name screens show. */
+export type RosterPick = Pick & { won: number; name: string };
+
+/** Each team by its code, once however many names it has had, with everyone in the game on it at the open
+ *  gameweek's prices, or the last's once every deadline has passed. */
+export const teamRosters = query({
+  args: seasonArgs,
+  handler: async (ctx, args): Promise<{ team: string; picks: RosterPick[] }[]> => {
+    const found = await findSeason(ctx, args.competition, args.year);
+    if (found === null) return [];
+    const gameweeks = await gameweeksOf(ctx, found.season._id);
+    const gameweek = openGameweek(gameweeks, await now(ctx)) ?? gameweeks.at(-1);
+    if (gameweek === undefined) return [];
+    const { prices, roster } = await marketAt(ctx, found.season._id, gameweek.number);
+    const picks = await Promise.all([...roster.values()].map(async (pick) => ({ ...pick, won: requirePrice(pick, prices), name: await pickName(ctx, args, pick) })));
+    const codes: ReadonlyMap<Id<"teams">, string> = await teamCodesOf(ctx, args.competition);
+    return [...new Set(codes.values())].map((team) => ({ team, picks: picks.filter((pick) => pick.teamId === team) })).filter((one) => one.picks.length > 0);
+  },
+});

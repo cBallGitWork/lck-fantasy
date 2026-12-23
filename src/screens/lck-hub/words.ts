@@ -13,7 +13,15 @@ export const WORDS = {
   photo: "Photo",
   /** The team picker's name, for a reader. */
   team: "Team",
+  /** Fixtures once a stage's last series is over, and Results before its first is. */
+  noFixtures: "No fixtures left",
+  noResults: "No results yet",
+  /** The page with no season to show. */
+  noSeries: "No series yet",
 } as const;
+
+/** A split's name in hangul: `스플릿 1`. */
+export const hangulSplit = (split: number) => `스플릿 ${split}`;
 
 /** The tabs, by the id the page's address keeps (`HUB_SEARCH`). */
 export const HUB_TABS = ["Fixtures", "Results", "Standings", "Teams"] as const;

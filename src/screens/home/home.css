@@ -143,6 +143,10 @@
 .home__under .home__panel {
   margin-bottom: 0;
 }
+/* Alone until Following and All managers have data, the series take the row. */
+.home__under > :only-child {
+  grid-column: 1 / -1;
+}
 .home__fig {
   text-align: right;
 }

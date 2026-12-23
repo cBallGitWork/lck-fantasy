@@ -6,6 +6,7 @@ Gameweeks, deadlines and settling a gameweek.
 - `entryGameweeks.ts`: each entry's gameweek points stored (`entryGameweeks`), a page of entries at a time, and an entry's season and split totals, for league tables to rank on (spec/08, Tables; #622).
 - `finishWeek.ts`: the job that finishes gameweeks, on the live site's timer and in a sim press: live at the deadline, points stored each time a series turns final or is corrected, final after the last (spec/10, Gameweeks; #758).
 - `weekPoints.ts`: a manager's gameweek points by the game's own scoring, with the Captain's and the buff's shares.
+- `homeFacts.ts`: what Home alone reads: the team, its banner and favourite team, the deadlines to come, and the last final gameweek's star and flop, named.
 - `starAndFlop.ts`: effective ownership, and the gameweek's star and flop (spec/12, Home).
 - `seriesLine.ts`: the Series page's `You · Average` line: a manager's points from one series beside the average manager's (spec/12, Series page).
 - `weekFigures.ts`: a gameweek's figures over every manager in one stored row (`weekFigures`), for a page anyone can open: the Average, the average Captain, the Highest and whose, and each pick's points, effective ownership and managers counting (#758).

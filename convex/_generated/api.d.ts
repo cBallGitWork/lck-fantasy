@@ -50,6 +50,7 @@ import type * as gameweeks_deadlineTables from "../gameweeks/deadlineTables.js";
 import type * as gameweeks_entryGameweeks from "../gameweeks/entryGameweeks.js";
 import type * as gameweeks_finishWeek from "../gameweeks/finishWeek.js";
 import type * as gameweeks_gameweek from "../gameweeks/gameweek.js";
+import type * as gameweeks_homeFacts from "../gameweeks/homeFacts.js";
 import type * as gameweeks_liveWeek from "../gameweeks/liveWeek.js";
 import type * as gameweeks_myPoints from "../gameweeks/myPoints.js";
 import type * as gameweeks_pointsStore from "../gameweeks/pointsStore.js";
@@ -166,6 +167,7 @@ declare const fullApi: ApiFromModules<{
   "gameweeks/entryGameweeks": typeof gameweeks_entryGameweeks;
   "gameweeks/finishWeek": typeof gameweeks_finishWeek;
   "gameweeks/gameweek": typeof gameweeks_gameweek;
+  "gameweeks/homeFacts": typeof gameweeks_homeFacts;
   "gameweeks/liveWeek": typeof gameweeks_liveWeek;
   "gameweeks/myPoints": typeof gameweeks_myPoints;
   "gameweeks/pointsStore": typeof gameweeks_pointsStore;

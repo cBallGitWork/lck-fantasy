@@ -8,6 +8,9 @@ import { pickKey } from "../squads/squad";
  *  Captains under Double Captain 2 (spec/12, Home: "as it scored", Craig, 15 and 17 Nov 2026). */
 export type ManagerLineup = Pick<BuffLineup, "lineup" | "multipliers">;
 
+/** How many of the most owned, by effective ownership, the flop is picked from (spec/12, Home). */
+export const FLOP_POOL_SIZE = 10;
+
 interface StarAndFlopSettings {
   /** How many picks, highest effective ownership first, the flop is picked from. */
   flopPoolSize: number;

@@ -42,7 +42,7 @@ export function StreamPanel({ data, onPickStream }: { data: HomeLiveData; onPick
           <b className="home__band-title">
             <TeamCode team={live.home} /> <span className="num">{score(live.score)}</span> <TeamCode team={live.away} />
           </b>
-          <span>{gameOf(live.game, bestOf(live.bestOf))}</span>
+          <span>{gameOf(live.game, live.bestOf === undefined ? undefined : bestOf(live.bestOf))}</span>
         </>
       }
       go={<LinkGo go={{ to: PATHS.live }}>{WORDS.live}</LinkGo>}

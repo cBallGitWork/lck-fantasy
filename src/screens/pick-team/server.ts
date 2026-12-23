@@ -3,10 +3,9 @@
 import type { FunctionArgs } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import { allPicks, type StarterSlot } from "../../../convex/squads/squad";
-import { BUFF_DOES } from "../../fixtures/week3";
-import { momentIn, ownOf, refusalLine, weekLine, WON_PER_M } from "../../parts";
+import { momentIn, refusalLine, weekLine, WON_PER_M } from "../../parts";
 import { BENCH_SLOTS, isBench, RIFT_SLOT_OF, SQUAD_SLOTS, STARTER_SLOT_OF, type SquadSlot } from "../../rift";
-import { heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
+import { doesOf, heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
 import type { PickPlayer, PickTeamData } from "./fixtures";
 import type { PickTeam } from "./model";
 import { SAVE_FAILED, SAVE_REFUSED, savesTill } from "./words";
@@ -43,13 +42,6 @@ export function sentTeam(team: PickTeam, { squad, buffs }: ServerWeek): SentTeam
     ...(team.secondCaptain !== undefined && { secondCaptain: pickOf(team.secondCaptain).id }),
     buff: buffs.find((one) => one.effect === team.buff)?.name ?? null,
   };
-}
-
-/** What a buff does, by its name in the season's data. */
-function doesOf(name: string): string {
-  const does = ownOf<string>(BUFF_DOES, name);
-  if (does === undefined) console.error(`Flol has no words for the buff ${name}.`);
-  return does ?? "";
 }
 
 /**

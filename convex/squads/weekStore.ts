@@ -8,7 +8,7 @@
 import { v } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
-import { now } from "../admin/clock";
+import { isSim, now } from "../admin/clock";
 import { refuse } from "../refusal";
 import { deadlinePassed, gameweeksOf, openGameweek } from "../gameweeks/gameweek";
 import { entryOf, requireSignedIn } from "../signIn/store";
@@ -319,7 +319,13 @@ async function readWeek(ctx: QueryCtx, { season, competition }: Omit<Saver, "acc
   const made = await transfersIn(ctx, entry._id, gameweek.number);
   const rules = weekRules(season, gameweek);
   const buffs = buffRules(season, gameweeks, gameweek, await buffPlaysOf(ctx, entry._id));
+  const playedEarlier = (buff: string) => {
+    const play = buffs.plays.find((one) => one.buffId === buff && one.splitId === buffs.gameweek.splitId && one.gameweekId !== buffs.gameweek.id);
+    return play === undefined ? null : Number(play.gameweekId);
+  };
   return {
+    /** The sim's moment, which its deadlines are on; null on the real site, where a page has the real time. */
+    simNow: isSim() ? at : null,
     teamName: entry.teamName,
     gameweek: gameweek.number,
     split: gameweek.split,
@@ -330,9 +336,10 @@ async function readWeek(ctx: QueryCtx, { season, competition }: Omit<Saver, "acc
     startsAnew: startsAnew(gameweeks, gameweek, stored.savedFor),
     squad,
     armband: stored.armband,
-    /** The buff played this gameweek, by name; and each buff with why it can't be played now, if it can't. */
+    /** The buff played this gameweek, by name; and each buff with why it can't be played now, if it can't, and the
+     *  earlier gameweek of this split it was played in, if it was. */
     buff: buffs.plays.find((play) => play.gameweekId === buffs.gameweek.id)?.buffId ?? null,
-    buffs: buffs.buffs.map((buff) => ({ name: buff.name, effect: buff.effect, problems: buffProblems(buff, buffs.plays, buffs.gameweek) })),
+    buffs: buffs.buffs.map((buff) => ({ name: buff.name, effect: buff.effect, problems: buffProblems(buff, buffs.plays, buffs.gameweek), playedIn: playedEarlier(buff.id) })),
     bank: entry.bank,
     /** What each of the nine sells for now (spec/02, Selling). */
     sells: allPicks(squad).map((pick) => ({ ...pick, won: requireSellingPrice(pick, prices, buyPrices) })),

@@ -36,6 +36,8 @@ export interface PickState {
   landed?: string;
   /** The last thing done was a save, so the panel says Saved until the draft next changes. */
   justSaved?: boolean;
+  /** A save is with the server: the draft can't change until it answers. */
+  saving?: boolean;
   /** The buff whose Play was pressed: its sheet asks before it plays, and nothing changes until it does (Craig, 30 Nov 2026). */
   asking?: PickBuff;
 }
@@ -51,7 +53,12 @@ export type PickAction =
   | { type: "playBuff"; buff: PickBuff }
   | { type: "cancelBuff" }
   | { type: "reset" }
-  | { type: "save" };
+  | { type: "save" }
+  /** The save has gone to the server; `save` follows if it goes through, `refused` if not. */
+  | { type: "sending" }
+  | { type: "refused" }
+  /** The server's team has changed: this save landing, or one from another page. */
+  | { type: "server"; team: PickTeam };
 
 /** The slot a player stands in. */
 export function slotOf(team: PickTeam, id: string): SquadSlot | undefined {
@@ -163,6 +170,21 @@ export function changeCount(saved: PickTeam, draft: PickTeam, landed?: string): 
 /** Save team does something only while a change waits, so a second press or a double-click is harmless. */
 export const canSave = (state: PickState) => changeCount(state.saved, state.draft, state.landed) > 0;
 
+/** Whether two teams are the same: every place, both Captains and the buff. */
+export const sameTeam = (a: PickTeam, b: PickTeam) =>
+  SQUAD_SLOTS.every((slot) => a.slots[slot] === b.slots[slot]) && a.captain === b.captain && a.secondCaptain === b.secondCaptain && a.buff === b.buff;
+
+/** Every action but those a save brings: each changes the draft, the tapped player or the view. */
+type EditAction = Exclude<PickAction, { type: "save" | "sending" | "refused" | "server" }>;
+
+/** The state once the server's team changes: its own save landing keeps the page as it is; any other is shown straight away,
+ *  the latest save winning over what this page hadn't saved (spec/12; Craig, 8 Dec 2026). */
+function fromServer(state: PickState, team: PickTeam): PickState {
+  if (sameTeam(team, state.saved)) return state;
+  if (state.saving && sameTeam(team, state.draft)) return { ...state, saved: team, landed: undefined };
+  return { ...state, saved: team, draft: team, selected: undefined, landed: undefined, justSaved: undefined, asking: undefined };
+}
+
 const withDraft =(state: PickState, draft: PickTeam): PickState => ({
   ...state,
   draft,
@@ -203,16 +225,26 @@ export function pickNews(action: PickAction, before: PickState, after: PickState
 export function pickReducer(roleOf: (id: string) => PersonRole, priceOf: (id: string) => number) {
   const edit = editReducer(roleOf, priceOf);
   return (state: PickState, action: PickAction): PickState => {
-    if (action.type === "save") return canSave(state) ? { ...state, saved: state.draft, selected: undefined, landed: undefined, justSaved: true } : state;
+    switch (action.type) {
+      case "save":
+        if (!state.saving && !canSave(state)) return state;
+        return { ...state, saved: state.draft, selected: undefined, landed: undefined, justSaved: true, saving: undefined };
+      case "sending":
+        return { ...state, saving: true };
+      case "refused":
+        return { ...state, saving: undefined };
+      case "server":
+        return fromServer(state, action.team);
+    }
+    if (state.saving && action.type !== "view") return state;
     const after = edit(state, action);
     // Saved stays said until the draft changes; tapping a player or switching view keeps it.
     return after.draft === state.draft ? after : { ...after, justSaved: undefined };
   };
 }
 
-/** Every action but Save: each changes the draft, the tapped player or the view. */
 function editReducer(roleOf: (id: string) => PersonRole, priceOf: (id: string) => number) {
-  return (state: PickState, action: Exclude<PickAction, { type: "save" }>): PickState => {
+  return (state: PickState, action: EditAction): PickState => {
     const { draft, selected } = state;
     switch (action.type) {
       case "select":

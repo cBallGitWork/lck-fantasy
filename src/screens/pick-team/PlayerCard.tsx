@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx, DOT, money, LinkGo, oneDecimal, ordinal, pct, pointsOf, PriceMove, Tag } from "../../parts";
+import { cx, DOT, money, LinkGo, NONE, oneDecimal, ordinal, pct, pointsOf, PriceMove, Tag } from "../../parts";
 import { cardGo } from "../../paths";
 import { isBench, markKey, PlayerPanel, ROLE_NAME } from "../../rift";
 import type { PickPlayer } from "./fixtures";
@@ -16,6 +16,7 @@ export function PlayerCard({ state, player: p, dispatch }: Omit<ViewProps, "data
   const slot = slotOf(state.draft, p.id);
   const role = slot === "flex" ? `${ROLE_NAME.flex}${DOT}${WORDS.plays} ${ROLE_NAME[p.role]}` : ROLE_NAME[p.role];
   const move = p.priceMove;
+  const { stats } = p;
   return (
     <PlayerPanel
       name={p.name}
@@ -32,17 +33,15 @@ export function PlayerCard({ state, player: p, dispatch }: Omit<ViewProps, "data
           <Tag>{p.news.flag}</Tag> {p.news.note}
         </div>
       )}
-      <p className="pick-team__among quiet">{among(p.among)}</p>
+      {stats && <p className="pick-team__among quiet">{among(stats.among)}</p>}
       <dl className="pick-team__rows">
-        <Row k={WORDS.form} figure={oneDecimal(p.form)} rank={p.formRank} />
-        <Row k={WORDS.owned} figure={pct(p.ownedPct)} rank={p.ownedRank} />
-        <Row k={WORDS.season} figure={pointsOf(p.season)} rank={p.seasonRank} />
+        <Row k={WORDS.form} figure={stats && oneDecimal(stats.form)} rank={stats?.formRank} />
+        <Row k={WORDS.owned} figure={stats && pct(stats.ownedPct)} rank={stats?.ownedRank} />
+        <Row k={WORDS.season} figure={stats && pointsOf(stats.season)} rank={stats?.seasonRank} />
         <div className="pick-team__row">
           <dt className="pick-team__label">{WORDS.last3}</dt>
           <dd className="pick-team__last3 num">
-            {p.last3.map((points, i) => (
-              <b key={i}>{pointsOf(points)}</b>
-            ))}
+            {stats ? stats.last3.map((points, i) => <b key={i}>{pointsOf(points)}</b>) : <b>{NONE}</b>}
           </dd>
         </div>
       </dl>
@@ -51,14 +50,14 @@ export function PlayerCard({ state, player: p, dispatch }: Omit<ViewProps, "data
   );
 }
 
-/** A figure and its rank in its own column: `Form  19.3  1st`. */
-function Row({ k, figure, rank }: { k: string; figure: ReactNode; rank: number }) {
+/** A figure and its rank in its own column: `Form  19.3  1st`; `—` where there is none yet. */
+function Row({ k, figure, rank }: { k: string; figure: string | null; rank?: number }) {
   return (
     <div className="pick-team__row">
       <dt className="pick-team__label">{k}</dt>
       <dd className="num">
-        <b>{figure}</b>
-        <span className="pick-team__rank quiet">{ordinal(rank)}</span>
+        <b>{figure ?? NONE}</b>
+        <span className="pick-team__rank quiet">{rank !== undefined && ordinal(rank)}</span>
       </dd>
     </div>
   );

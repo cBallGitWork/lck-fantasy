@@ -1,11 +1,11 @@
-import { useReducer } from "react";
-import { cx, Deadline, LeaveGuard, MainAction, PageFrame, PageHead, Panel, SeriesList, SideSponsor, useAnnounce, useDeadline, ViewToggle } from "../../parts";
+import { useCallback, useReducer, useState } from "react";
+import { cx, Deadline, LeaveGuard, MainAction, PageFrame, PageHead, Panel, SAVED_NEWS, SeriesList, SideSponsor, Toast, useAnnounce, useDeadline, ViewToggle, type SaveOutcome } from "../../parts";
 import { DoubleCaptainOn, VIEWS as BOARD_VIEWS } from "../../rift";
 import { Bench, CardBoard, RiftBoard } from "./boards";
 import { Buffs } from "./Buffs";
 import type { PickTeamData } from "./fixtures";
 import type { ViewProps } from "./format";
-import { canSave, changeCount, DOUBLE_CAPTAIN, pickNews, pickReducer, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
+import { canSave, changeCount, DOUBLE_CAPTAIN, pickNews, pickReducer, sameTeam, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
 import { PlayerCard } from "./PlayerCard";
 import { changes as changesWord, WORDS } from "./words";
 import "./pick-team.css";
@@ -38,9 +38,11 @@ export function PickTeamView({ data, state, dispatch, locked = false }: ViewProp
       side={
         <>
           {selected && <PlayerCard state={state} dispatch={dispatch} player={selected} />}
-          <Panel title={WORDS.seriesTitle} className="pick-team__series">
-            <SeriesList series={data.series} />
-          </Panel>
+          {data.series.length > 0 && (
+            <Panel title={WORDS.seriesTitle} className="pick-team__series">
+              <SeriesList series={data.series} />
+            </Panel>
+          )}
           <SideSponsor />
         </>
       }
@@ -96,7 +98,7 @@ function SavePanel({ state, dispatch, locked }: ViewProps & { locked: boolean })
       </div>
       {/* `No changes` already leads the panel, so the disabled key's own reason stays empty. */}
       <div className="pick-team__save-key">
-        <MainAction wide saves disabledReason={locked ? WORDS.locked : changes === 0 ? "" : undefined} onClick={() => dispatch({ type: "save" })}>
+        <MainAction wide saves disabledReason={locked ? WORDS.locked : changes === 0 || state.saving ? "" : undefined} onClick={() => dispatch({ type: "save" })}>
           {WORDS.save}
         </MainAction>
       </div>
@@ -108,19 +110,24 @@ function SavePanel({ state, dispatch, locked }: ViewProps & { locked: boolean })
  * The page with its state: it starts from `initial`, and hands a saved team to `onSave` and a chosen view
  * to `onView`. With a clock, `now`, its deadline counts down and, when it passes, turns to the next
  * gameweek's and Save goes off for the locked week, without a reload (spec/12, Craig, 8 Dec 2026).
+ * On the server, `team` is the team it holds, shown as soon as it changes, and `onSave` answers: a save
+ * refused says why and the draft stays.
  */
 export function PickTeamPage({
   data,
   initial,
+  team,
   now,
   onSave,
   onView,
 }: {
   data: PickTeamData;
   initial: PickState;
+  /** The server's team now; none on made-up data. */
+  team?: PickTeam;
   /** The clock, in ms. */
   now?: () => number;
-  onSave?: (team: PickTeam) => void;
+  onSave?: (team: PickTeam) => Promise<SaveOutcome>;
   /** The chosen view, for the browser to remember (spec/12). */
   onView?: (view: PickView) => void;
 }) {
@@ -134,11 +141,30 @@ export function PickTeamPage({
     (id) => playerOf(id).priceM,
   );
   const [state, dispatch] = useReducer(reduce, initial);
+  const [seen, setSeen] = useState(team);
+  if (team && !(seen && sameTeam(team, seen))) {
+    setSeen(team);
+    dispatch({ type: "server", team });
+  }
+  const [refusal, setRefusal] = useState<{ message: string; n: number }>();
   const { passed, local, countdown } = useDeadline(data.deadline, data.nextDeadline, now);
   const announce = useAnnounce();
+  const endRefusal = useCallback(() => setRefusal(undefined), []);
+  /** A save on its way: Saved once it is stored, or why not, the draft kept. */
+  const store = async (saving: Promise<SaveOutcome>) => {
+    dispatch({ type: "sending" });
+    const outcome = await saving;
+    if ("refused" in outcome) {
+      dispatch({ type: "refused" });
+      setRefusal((last) => ({ message: outcome.refused, n: (last?.n ?? 0) + 1 }));
+      return;
+    }
+    dispatch({ type: "save" });
+    announce(SAVED_NEWS);
+  };
   const send = (action: PickAction) => {
-    if (action.type === "save" && passed) return;
-    if (action.type === "save" && canSave(state)) onSave?.(state.draft);
+    if (action.type === "save" && (passed || state.saving)) return;
+    if (action.type === "save" && canSave(state) && onSave) return void store(onSave(state.draft));
     if (action.type === "view") onView?.(action.view);
     const news = pickNews(action, state, reduce(state, action), (id) => playerOf(id).name);
     if (news) announce(news);
@@ -147,6 +173,7 @@ export function PickTeamPage({
   return (
     <>
       <PickTeamView data={{ ...data, deadline: { ...data.deadline, local, countdown } }} state={state} dispatch={send} locked={passed} />
+      {refusal && <Toast message={refusal.message} n={refusal.n} onDone={endRefusal} />}
       <LeaveGuard unsaved={canSave(state)} />
     </>
   );

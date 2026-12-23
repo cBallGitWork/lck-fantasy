@@ -14,6 +14,7 @@ import type { TopBarItem } from "./TopBar";
 /** The pages a manager has only once they have a team: each one's folder, and its top bar item. */
 const TEAM_PAGES = {
   home: { screen: "home", active: "home" },
+  pickTeam: { screen: "pick-team", active: "pickTeam" },
   points: { screen: "points", active: "points" },
   live: { screen: "live", active: "live" },
   perfectGame: { screen: "perfect-game", active: "points" },
@@ -27,7 +28,7 @@ interface NeedsTeamProps {
 }
 
 /** A page only a manager with a team has: anyone else is sent to pick one (spec/12: Home, Craig, 8 Dec 2026;
- *  Points, Live and Perfect game, 23 Dec 2026). Without Convex there is nobody to ask about, so the page shows its made-up data. */
+ *  Points, Live and Perfect game, 23 Dec 2026; Pick Team, which has no team to show). Without Convex there is nobody to ask about, so the page shows its made-up data. */
 export function NeedsTeam(props: NeedsTeamProps) {
   if (!import.meta.env.VITE_CONVEX_URL) return props.children;
   return <AskedForTeam {...props} />;
@@ -43,7 +44,7 @@ function AskedForTeam({ page, children }: NeedsTeamProps) {
 }
 
 /** The page before it knows whose it is: the front door's loading bars, and no team's name (plate.md, States). */
-function LoadingPage({ page }: { page: TeamPage }) {
+export function LoadingPage({ page }: { page: TeamPage }) {
   useFocusOnceLoaded();
   return (
     <PageFrame {...TEAM_PAGES[page]} account={null}>

@@ -9,11 +9,11 @@ import { shownWeek, type ShownWeek } from "./liveWeek";
 const T0 = Date.UTC(2027, 0, 13, 8);
 const BEST = 2;
 const KDA: [number, number, number] = [1, 2, 3];
-const player = { champion: "Azir", kda: KDA, multikill: 0 };
+const player = { role: "mid" as const, champion: "Azir", kda: KDA, multikill: 0 };
 
 /** T1 v GEN stored: `won` says who took each game, and Faker scored `points` in it. */
 function stored(won: ("T1" | "GEN")[], points: number[]): PlayedWeekSeries {
-  const games = (team: string, of: (i: number) => number): PlayedGame[] => won.map((winner, i) => ({ id: `oe${i + 1}`, game: i + 1, won: winner === team, points: of(i), counted: true, lines: [] }));
+  const games = (team: string, of: (i: number) => number): PlayedGame[] => won.map((winner, i) => ({ id: `oe${i + 1}`, game: i + 1, won: winner === team, points: of(i), counted: true, lengthSeconds: 1800, lines: [] }));
   const winsOf = (team: string) => won.filter((one) => one === team).length;
   return {
     id: "s1" as Id<"series">, startedAt: T0, teams: ["T1", "GEN"], score: [winsOf("T1"), winsOf("GEN")], final: true,

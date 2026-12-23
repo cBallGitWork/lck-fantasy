@@ -17,7 +17,7 @@ const FRIDAY = WEDNESDAY + 2 * MS_PER_DAY;
 const LISTED: WeekSeries = { id: "m1", teams: ["GEN", "DK"], startsAt: FRIDAY, wins: [1, 0], bestOf: 3, over: false, games: [{ id: "x1", number: 1 }, { id: "x2", number: 2 }] };
 const read = (id: string, points: number, finished: boolean, state: LiveGame["state"] = finished ? "finished" : "polling"): LiveGame => ({
   id, state,
-  reading: { startedAt: FRIDAY, lengthSeconds: 860, finished, teams: ["GEN", "DK"], picks: [{ key: "player:Canyon", team: "GEN", points, lines: [], player: { champion: "Vi", kda: [3, 0, 2], multikill: 0 } }] },
+  reading: { startedAt: FRIDAY, lengthSeconds: 860, finished, teams: ["GEN", "DK"], picks: [{ key: "player:Canyon", team: "GEN", points, lines: [], player: { role: "jungle", champion: "Vi", kda: [3, 0, 2], multikill: 0 } }] },
 });
 const weekOf = (live: LiveGame[], schedule: WeekSeries[] = []) => shownWeek(GAMES, live, schedule, MY_WEEK.rules.bestGames);
 

@@ -14,10 +14,10 @@ import { MS_PER_HOUR } from "../../shared/time";
 export type PlayedGames = NonNullable<FunctionReturnType<typeof api.gameweeks.myPoints.playedGames>>;
 
 /** A game as it stands: `won` is null once it is over with no winner known yet, and unset while it is played. */
-export interface ShownGame extends Pick<PlayedGame, "game" | "points" | "counted" | "lines" | "player"> {
+export interface ShownGame extends Pick<PlayedGame, "game" | "points" | "counted" | "lines" | "player" | "lengthSeconds"> {
   won?: boolean | null;
-  /** The live game's length so far. */
-  lengthSeconds?: number;
+  /** It is being played, and `lengthSeconds` is its clock. */
+  live?: true;
 }
 
 export interface ShownPick extends Omit<PlayedPick, "games"> {
@@ -82,6 +82,10 @@ export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedu
   }
   return { final: played.final, series: series.sort((a, b) => a.startedAt - b.startedAt), toCome: toCome.sort((a, b) => a.startsAt - b.startsAt) };
 }
+
+/** The week's series of these two teams that starts about then: its id changes once its games are stored. */
+export const seriesAt = ({ series, toCome }: ShownWeek, teams: [string, string], startsAt: number): ShownSeries | ToCome | undefined =>
+  series.find((one) => isSame(one, { teams, startedAt: startsAt })) ?? toCome.find((one) => isSame({ ...one, startedAt: one.startsAt }, { teams, startedAt: startsAt }));
 
 const isSame = (one: Pick<ShownSeries, "teams" | "startedAt">, other: Pick<ShownSeries, "teams" | "startedAt">) =>
   samePair(one.teams, other.teams) && Math.abs(one.startedAt - other.startedAt) < SAME_SERIES_MS;
@@ -172,7 +176,7 @@ function withReadings(picks: readonly ShownPick[], games: readonly ReadGame[], w
   for (const { number, reading } of games) {
     const playing = !reading.finished && underWay;
     for (const { key, team, points, lines, player } of reading.picks) {
-      addTo(read, key, { team, game: { game: number, points, lines, player, counted: false, ...(playing ? { lengthSeconds: reading.lengthSeconds } : { won: wonBy(team) ?? null }) } });
+      addTo(read, key, { team, game: { game: number, points, lines, player, lengthSeconds: reading.lengthSeconds, counted: false, ...(playing ? { live: true as const } : { won: wonBy(team) ?? null }) } });
     }
   }
   const held = new Map(picks.map((pick) => [pick.key, pick]));

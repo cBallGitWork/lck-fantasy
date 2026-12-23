@@ -9,7 +9,7 @@ import { isSim, now } from "../admin/clock";
 import { scoreCoachGame, scorePlayerGame, type CoachLine, type PlayerLine } from "../scoring/game";
 import { bestGames } from "../scoring/series";
 import { entryOf, requireSignedIn } from "../signIn/store";
-import { allPicks, coachKey, pickKey, type Squad } from "../squads/squad";
+import { allPicks, coachKey, pickKey, type PlayerRole, type Squad } from "../squads/squad";
 import type { StoredPickSeries } from "../stats/storedSeries";
 import { findSeason, pickName, seasonArgs, settingsOf } from "../world/season";
 import { teamCodesOf } from "../world/teams";
@@ -25,9 +25,11 @@ export interface PlayedGame {
   won: boolean;
   points: number;
   counted: boolean;
+  /** A solo kill or a steal is in once for each. */
   lines: (PlayerLine | CoachLine)[];
-  /** A player's champion, his kills, deaths and assists, and his biggest multikill; a coach has none. */
-  player?: { champion: string; kda: [number, number, number]; multikill: number };
+  lengthSeconds: number;
+  /** The role a player played in it, his champion, his kills, deaths and assists, and his biggest multikill; a coach has none. */
+  player?: { role: PlayerRole; champion: string; kda: [number, number, number]; multikill: number };
 }
 
 /** A pick's part in a series: his team in it, his points, and a coach's for the series won or lost, which `points` holds. */
@@ -53,7 +55,7 @@ export interface PlayedWeekSeries {
 function playedPick(key: string, one: StoredPickSeries, rules: ScoringRules): Omit<PlayedPick, "team"> {
   const { games: gamePoints, points } = pickSeriesPoints(one, rules);
   const best = bestGames(gamePoints, rules.series);
-  const base = (game: StoredPickSeries["games"][number], index: number) => ({ id: game.oeId, game: game.gameNumber, won: game.won, points: gamePoints[index]!, counted: best.has(index) });
+  const base = (game: StoredPickSeries["games"][number], index: number) => ({ id: game.oeId, game: game.gameNumber, won: game.won, points: gamePoints[index]!, counted: best.has(index), lengthSeconds: game.lengthSeconds });
   if ("wonSeries" in one) {
     return {
       key,
@@ -67,8 +69,8 @@ function playedPick(key: string, one: StoredPickSeries, rules: ScoringRules): Om
     points,
     games: one.games.map((game, index) => ({
       ...base(game, index),
-      lines: scoredLines(scorePlayerGame(game, rules.player)),
-      player: { champion: game.champion, kda: [game.kills, game.deaths, game.assists], multikill: game.biggestMultikill },
+      lines: scoredLines(scorePlayerGame(game, rules.player)).flatMap((line) => Array<PlayerLine>(line === "soloKill" ? game.soloKills : line === "steal" ? game.steals : 1).fill(line)),
+      player: { role: game.role, champion: game.champion, kda: [game.kills, game.deaths, game.assists], multikill: game.biggestMultikill },
     })),
   };
 }

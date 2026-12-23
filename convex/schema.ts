@@ -107,7 +107,7 @@ export default defineSchema({
     /** Every game's settled stats are in (spec/11, Final); else `waiting` says which and why. */
     settledStatsIn: v.boolean(),
     waiting: v.array(v.string()),
-  }).index("by_firstGame", ["firstGame"]).index("by_forfeitAt", ["forfeitAt"]),
+  }).index("by_firstGame", ["firstGame"]).index("by_forfeitAt", ["forfeitAt"]).index("by_endedAt", ["endedAt"]),
   games: defineTable({
     oeId: v.string(),
     /** Unset for a game out of sequence, for an admin to place. */

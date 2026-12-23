@@ -74,7 +74,7 @@ const GEN_HLE_FINAL = withLine({
       squadLine("top", "Zeus", "w3-sat-1", true),
       player("jng", "Kanavi", [g("Xin Zhao", [1, 4, 3], -1), g("Viego", [4, 2, 8], 3, [gold]), g("Maokai", [1, 6, 3], -2, [firstBlood], false)], 2),
       player("mid", "Zeka", [g("Taliyah", [2, 3, 2], -1), g("Ahri", [5, 1, 7], 3, [gold]), null], 2),
-      player("mid", "Kael", [null, null, g("Azir", [2, 4, 3], -1)], -1, true, "김태율"),
+      player("mid", "Kael", [null, null, g("Azir", [2, 4, 3], -1)], -1, true),
       player("bot", "Gumayusi", [g("Ezreal", [1, 3, 3], -1), g("Varus", [5, 1, 6], 3, [gold]), g("Zeri", [2, 4, 2], -1, [], false)], 2),
       squadLine("sup", "Delight", "w3-sat-1", true),
     ],

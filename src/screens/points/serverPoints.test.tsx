@@ -71,7 +71,7 @@ describe("the week, scored", () => {
 
 describe("live (spec/11, Live)", () => {
   const LISTED: WeekSeries = { id: "m1", teams: ["GEN", "DK"], startsAt: WEDNESDAY + 2 * 86_400_000, wins: [1, 0], bestOf: 3, over: false, games: [{ id: "x1", number: 1 }, { id: "x2", number: 2 }] };
-  const canyon = (points: number) => ({ key: "player:Canyon", team: "GEN", points, lines: ["goldLeadAt" as const], player: { champion: "Vi", kda: [1, 0, 2] as [number, number, number], multikill: 0 } });
+  const canyon = (points: number) => ({ key: "player:Canyon", team: "GEN", points, lines: ["goldLeadAt" as const], player: { role: "jungle" as const, champion: "Vi", kda: [1, 0, 2] as [number, number, number], multikill: 0 } });
   const read = (id: string, points: number, lengthSeconds: number, finished: boolean): LiveGame => ({
     id, state: finished ? "finished" : "polling", reading: { startedAt: LISTED.startsAt, lengthSeconds, finished, teams: ["DK", "GEN"], picks: [canyon(points)] },
   });

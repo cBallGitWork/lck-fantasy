@@ -1,6 +1,6 @@
 // The two sign-up sheets over the front door on Save team (spec/09, Signing up; the Settings
 // picture's sign-up sheets, docs/design/approved/settings/).
-import { TEAMS, type TeamCode } from "../../fixtures/week3";
+import { teamName } from "../../fixtures/competition";
 import { Field, GoLink, MainAction, Modal, OutlinedKey, plainOptions, ProviderMark, Select, SheetKeys, Time, type SignIn } from "../../parts";
 import { PATHS } from "../../paths";
 import { capName, isBlankName, nameLength } from "../../../shared/names";
@@ -42,7 +42,7 @@ export interface TeamOption {
 }
 
 /** A team as step 2 offers it: by its full name where it has one, else its code. */
-export const teamOption = (value: string, code: string): TeamOption => ({ value, label: code in TEAMS ? TEAMS[code as TeamCode] : code });
+export const teamOption = (value: string, code: string): TeamOption => ({ value, label: teamName(code) });
 
 /** Save team is offered once the team is named (spaces alone are no name), a favourite team picked,
  *  a country set and the 16+ box ticked (spec/09). */

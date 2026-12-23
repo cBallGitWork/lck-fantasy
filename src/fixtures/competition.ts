@@ -19,6 +19,9 @@ export const TEAMS = {
 
 export type TeamCode = keyof typeof TEAMS;
 
+/** A team's full name where it has one, else its code. */
+export const teamName = (code: string): string => (code in TEAMS ? TEAMS[code as TeamCode] : code);
+
 /** The split the pictures show, Split 1 the beta (spec/10). */
 export const COMPETITION = "Split 1";
 

@@ -1,0 +1,32 @@
+import { useQuery } from "convex/react";
+import { api } from "../../../convex/_generated/api";
+import { REGION_SEASON } from "../../../shared/region";
+import { browserZone, Loading, NoSuchPage, PageFrame, useSignIn } from "../../parts";
+import { PATHS } from "../../paths";
+import { seriesAt } from "../../server/liveWeek";
+import { useShownWeek } from "../../server/useShownWeek";
+import { SeriesPage } from "./SeriesPage";
+import { viewOf } from "./server";
+import { WORDS } from "./words";
+
+/** A series on the server (spec/12, Series page), moving with each reading while it is live. Open to a visitor,
+ *  who has no points of their own in it. */
+export function ServerSeries({ id }: { id: string }) {
+  const { signedIn } = useSignIn();
+  const place = useQuery(api.gameweeks.seriesPage.seriesPlace, { ...REGION_SEASON, series: id });
+  const market = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
+  const team = useQuery(api.gameweeks.myPoints.myWeekPoints, signedIn && place ? { ...REGION_SEASON, gameweek: place.gameweek } : "skip");
+  const week = useShownWeek(place);
+  const account = team?.teamName ?? null;
+  const loading = place === undefined || (place !== null && (market === undefined || week === undefined || (signedIn && team === undefined)));
+  if (loading) {
+    return (
+      <PageFrame screen="series" active="hub" account={account}>
+        <Loading />
+      </PageFrame>
+    );
+  }
+  const series = place && week && seriesAt(week, place.teams, place.startsAt);
+  if (!series) return <NoSuchPage screen="series" active="hub" account={account} title={WORDS.noSuchSeries} go={{ to: PATHS.hub }} word={WORDS.hub} />;
+  return <SeriesPage view={viewOf(series, { place, week, mine: team?.week ?? null, onSale: market?.picks ?? [], zone: browserZone() })} account={account} />;
+}

@@ -4,7 +4,8 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
-import { now } from "../admin/clock";
+import { isSim, now } from "../admin/clock";
+import { beingRead } from "../feeds/live";
 import { findSeason, seasonArgs, settingsOf } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { gameweeksOf } from "./gameweek";
@@ -48,6 +49,13 @@ const recordOf = (played: readonly Doc<"series">[], codes: Codes, team: string):
   return [won.filter(Boolean).length, won.filter((one) => !one).length];
 };
 
+/** On the sim, the series being replayed: its clock has already passed them, so a record would give their results away. */
+async function replaying(ctx: QueryCtx): Promise<ReadonlySet<Id<"series"> | undefined>> {
+  if (!isSim()) return new Set();
+  const games = (await beingRead(ctx)).map(({ esportsGameId }) => ctx.db.query("games").withIndex("by_oeId", (q) => q.eq("oeId", esportsGameId)).unique());
+  return new Set((await Promise.all(games)).map((game) => game?.series));
+}
+
 /** Null for no series of this season's, or one whose teams aren't both known yet. */
 export const seriesPlace = query({
   args: { ...seasonArgs, series: v.string() },
@@ -65,7 +73,9 @@ export const seriesPlace = query({
     // Up to now, or to the next split's start for one that is over: a split's series, small rows, about a hundred a league.
     const next = gameweeks.find((one) => one.split > row.split)?.deadline ?? Infinity;
     const until = Math.min(await now(ctx), next);
-    const played = await ctx.db.query("series").withIndex("by_endedAt", (q) => q.gte("endedAt", from).lte("endedAt", until)).collect();
+    const ended = await ctx.db.query("series").withIndex("by_endedAt", (q) => q.gte("endedAt", from).lte("endedAt", until)).collect();
+    const held = await replaying(ctx);
+    const played = ended.filter(({ _id }) => !held.has(_id));
     return {
       gameweek: row.number,
       split: row.split,

@@ -5,6 +5,7 @@
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import { internalMutation, type MutationCtx } from "../_generated/server";
+import { bookNext, pressArg } from "../gameweeks/entryGameweeks";
 import { ENTRIES_PER_PAGE, squadGames, storedGameweek } from "../gameweeks/pointsStore";
 import { scoreWeek, type WeekScore } from "../gameweeks/weekPoints";
 import type { NewAlert } from "./alertKinds";
@@ -84,12 +85,13 @@ export async function raiseMismatches(ctx: MutationCtx, mismatches: readonly Mis
 /**
  * One page of `gameweek`'s test managers checked from `cursor`, then the next page in its own run: the
  * points stored for each (convex/gameweeks/entryGameweeks.ts, which runs it after storing them on a
- * sim press) and the game's scoring of his week, against the backtest scorer's. Pages match the
+ * sim press) and the game's scoring of his week, against the backtest scorer's. The last page books
+ * what is left of the press (`then`). Pages match the
  * store's, so a season of 1,000 stays inside Convex's per-function read limit.
  */
 export const checkGameweek = internalMutation({
-  args: { season: v.id("seasons"), gameweek: v.number(), cursor: v.union(v.string(), v.null()) },
-  handler: async (ctx, { season, gameweek, cursor }) => {
+  args: { season: v.id("seasons"), gameweek: v.number(), cursor: v.union(v.string(), v.null()), then: v.optional(pressArg) },
+  handler: async (ctx, { season, gameweek, cursor, then }): Promise<{ checked: number; mismatches: number; isDone: boolean }> => {
     const stored = await storedGameweek(ctx, season, gameweek, { cursor, numItems: ENTRIES_PER_PAGE });
     const found: Mismatch[] = [];
     let checked = 0;
@@ -105,7 +107,8 @@ export const checkGameweek = internalMutation({
       checked++;
     }
     await raiseMismatches(ctx, found, stored.competition);
-    if (!stored.isDone) await ctx.scheduler.runAfter(0, internal.admin.seasonCheck.checkGameweek, { season, gameweek, cursor: stored.continueCursor });
+    if (!stored.isDone) await ctx.scheduler.runAfter(0, internal.admin.seasonCheck.checkGameweek, { season, gameweek, cursor: stored.continueCursor, then });
+    else if (then !== undefined) await bookNext(ctx, season, then);
     return { checked, mismatches: found.length, isDone: stored.isDone };
   },
 });

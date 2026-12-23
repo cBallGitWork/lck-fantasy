@@ -168,7 +168,7 @@ const PAIRS = [
   ["banner", "stage"],
   ["stageText", "stage"],
   ["onTilePlate", "tilePlate"],
-  ["text", "headBand"],
+  ["onHeadBand", "headBand"],
   ["bg", "add"],
   ["bg", "rise"],
 ] as const;
@@ -199,7 +199,25 @@ test("the type refuses a league map with a key missing or a key too many", () =>
 });
 
 test("a league with no map is an error, never another league's look", () => {
-  expect(() => leagueOf("LEC")).toThrow(/No theme for the league LEC/);
+  expect(() => leagueOf("LPL")).toThrow(/No theme for the league LPL/);
+});
+
+test("the LEC draws in its approved colours (docs/design/approved/regions/lec.css; Craig, 29 Nov 2026)", () => {
+  const css = readFileSync(join(SRC, "../docs/design/approved/regions/lec.css"), "utf8");
+  // The picture's names for the tokens the app names by their job.
+  const APP_NAME: Record<string, string> = { gold: "ink", "on-gold": "on-ink", wordmark: "ink" };
+  const approved = [...css.matchAll(/--([\w-]+): (#[0-9A-F]{6})/g)].map(([, name = "", value = ""]) => [`--${APP_NAME[name] ?? name}`, value]);
+  expect(approved).toHaveLength(14);
+  const drawn = themeVars(tokensOf(leagueOf("LEC")));
+  for (const token of approved) expect(drawn).toContainEqual(token);
+});
+
+/** Every rule that fills with the title band's colour sets its words' colour with it: the LEC's band is teal, its words dark. */
+test("words on a title band are drawn in the band's own word colour", () => {
+  const bare = SOURCES.filter((path) => path.endsWith(".css")).flatMap((path) =>
+    [...code(path).matchAll(/([^{}]+)\{([^}]*background: var\(--head-band\)[^}]*)\}/g)].filter(([, , body = ""]) => !body.includes("color: var(--on-head-band)")).map(([, selector = ""]) => selector.trim()),
+  );
+  expect(bare).toEqual([]);
 });
 
 /** The colour a rule in a stylesheet draws a property with, from its token: `border: … var(--mid)` gives mid's hex. */

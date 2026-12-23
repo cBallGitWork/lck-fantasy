@@ -94,7 +94,7 @@ map and the tile keep their earlier values until their own pictures are redrawn.
 
 - Gold is the one accent, and on these alone: the one main action on a screen, the only filled key; the Captain's
   C; his `✓ Captain` state, edged and never filled; a buff's icon (Craig, 19 Nov 2026); the Flol
-  wordmark; Star's star (Craig, 27 Nov 2026); a league table's rank 1 (Craig, 27 Nov 2026); all `--ink`. The banner's hangul and the yours state are their own gold (`--banner`) (Craig, 30 Nov 2026, "Yes to all"). Section rules, tabs,
+  wordmark; Star's star (Craig, 27 Nov 2026); all `--ink`. A league table's rank 1 is gold too (Craig, 27 Nov 2026), as `--tier-gold`, so it stays gold where `--ink` is orange. The banner's hangul and the yours state are their own gold (`--banner`) (Craig, 30 Nov 2026, "Yes to all"). Section rules, tabs,
   selected borders, links, tags and a page title's hangul are `--text` or grey
   (`--mid`, `--line`), never gold (Craig, 16 Nov 2026).
 - Overall's tier mark is Flol's own winged crest in its tier's colour (`--tier-*`), wherever a tier is shown (Craig, 28 Nov 2026, after League's ranked crests; over 27 Nov's coloured shield and 16 Nov's white one; `approved/tier-crests/`). Its blades multiply, spread and rise with the tier; Challenger's gem and crown are `--ink`. The tier's name always sits beside it. It is 24px wide in a row, 48px on Home. Unranked is a ring. On Leagues' tier panel a Captain's share is a bar out of 100% in that colour; a buff's share has no bar.
@@ -109,7 +109,7 @@ map and the tile keep their earlier values until their own pictures are redrawn.
 - In the LEC the same tokens take the LEC's values (Craig, 29 Nov 2026; `approved/regions/lec.css`): `--bg` #0A0820,
   `--paper` #14112E, `--line` #2B2752, `--fill` #1E1A42, `--band` #050414, `--text` #F2F1F8, `--mid` #A7A4C8,
   `--soft` #55508A, `--ink` #FF5A1F (orange, with `--on-ink` #0A0820), `--head-band` #2FE0B5 with dark words
-  (#0A0820) and `--signal` #2FE0B5. A token not listed keeps the LCK's value.
+  (`--on-head-band` #0A0820) and `--signal` #2FE0B5. A token not listed keeps the LCK's value.
 
 ## Parts
 

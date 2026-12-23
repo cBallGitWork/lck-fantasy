@@ -19,8 +19,8 @@ export function TileTotal({ player }: { player: PointsPlayer }) {
 }
 
 /** Each series' points after its opponent, as a lineup card shows them: `v HLE 12 · v DK 5`; a dash for one still to come. */
-export function SeriesLine({ series }: { series: PointsSeries[] }) {
-  if (series.length === 0) return <>{WORDS.didntPlay}</>;
+export function SeriesLine({ series, satOut }: { series: PointsSeries[]; satOut: boolean }) {
+  if (satOut) return <>{WORDS.didntPlay}</>;
   return (
     <>
       {series.map((s, i) => (
@@ -53,7 +53,7 @@ export function PointsRift({ starters, open, onOpen }: TeamProps) {
           at={RIFT_SLOTS[p.slot]}
           mark={p.mark}
           points={<TileTotal player={p} />}
-          line={p.series.length === 0 ? WORDS.didntPlay : undefined}
+          line={p.satOut ? WORDS.didntPlay : undefined}
           selected={p.name === open}
           onSelect={() => onOpen(p.name)}
         />
@@ -73,7 +73,7 @@ export function PointsCards({ starters, open, onOpen }: TeamProps) {
         team: p.team,
         photo: photoOf(p.name),
         mark: p.mark,
-        next: <SeriesLine series={p.series} />,
+        next: <SeriesLine series={p.series} satOut={p.satOut} />,
         footer: <span className="points__card-points num">{pointsOrNone(p.points)}</span>,
         selected: p.name === open,
         onSelect: () => onOpen(p.name),

@@ -85,7 +85,7 @@ export function PointsCard({ player }: { player: PointsPlayer & Partial<Pick<Poi
   const coach = player.role === "coach";
   const span = coach ? 2 : 5;
   const c = player.captain;
-  const note = c ? captainNote(c.before, c.by, MARK_NAME.C, c.average) : player.series.length === 0 ? WORDS.didntPlay : undefined;
+  const note = c ? captainNote(c.before, c.by, MARK_NAME.C, c.average) : player.satOut ? WORDS.didntPlay : undefined;
   return (
     <RiftCard
       className="points__card"

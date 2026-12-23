@@ -2,16 +2,16 @@
 // shapes (types.ts). Pure, so each is tested without a deployment.
 import { ConvexError } from "convex/values";
 import type { MyLeague, PageRefusal } from "../../../convex/leagues/page";
-import type { Standings as StandingsRead, StandingsLeague } from "../../../convex/leagues/standings";
+import type { Standings as StandingsRead } from "../../../convex/leagues/standings";
 import { firstPage, type FirstPageCut } from "../../../convex/leagues/tables";
-import { overallTier, type Tier } from "../../../convex/leagues/tiers";
 import type { WriteRefusal } from "../../../convex/signIn/writeLimits";
 import { HEADS, momentIn } from "../../parts";
 import { leagueJoinGo, addressOf } from "../../paths";
-import { REGION, SEASON_DATA, TIER_CUTOFFS } from "../../../shared/region";
+import { leagueName, myRow, tierOf } from "../../server/leagues";
+import { REGION, SEASON_DATA } from "../../../shared/region";
 import { joinLine } from "./forms";
 import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, ScoringWeek, StandingRow, Standings, TableTab } from "./types";
-import { atCap, leagueWritesTill, supporters, WORDS } from "./words";
+import { atCap, leagueWritesTill, WORDS } from "./words";
 
 /** The season's tabs, from its splits in data/<region>. Overall's Legend and Rise groups aren't read
  *  from the server yet, so no tab is grouped. */
@@ -33,26 +33,6 @@ export function splitOf(tab: TableTab): number | undefined {
   if (split === undefined) throw new Error(`No split is named ${tab}.`);
   return split.number;
 }
-
-/** A league's name as the page shows it: Overall, the country, `T1 supporters`, or a private league's own. */
-export function leagueName(league: MyLeague | StandingsLeague): string {
-  switch (league.kind) {
-    case "overall":
-      return WORDS.overall;
-    case "country":
-      return league.country;
-    case "team":
-      return supporters(league.team);
-    case "private":
-      return league.name;
-  }
-}
-
-/** Overall's tier for a rank on its whole season table of `ranked` managers; Unranked with no rank. */
-export const tierOf = (rank: number | null, ranked: number): Tier => overallTier(rank, ranked, TIER_CUTOFFS);
-
-/** Your row on a league's season table, or none before you hold a rank there. */
-const myRow = (read: StandingsRead | null | undefined) => read?.rows.find((row) => row.mine);
 
 /** A league's line in the list: its mark, and your rank and move from its season table (none until it
  *  has one, or while it loads). */

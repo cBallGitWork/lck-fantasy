@@ -95,12 +95,12 @@ export interface TierGaps {
 /** spec/08, Points: the points to promote and the room before demotion, each the gap now to the
  *  nearest manager across the line, so only ≈ while others still score. Null where there is no
  *  line: Challenger, or the top tier this field can reach, has none above; the last tier none below. */
-export function tierGaps(table: readonly TableRow[], entryId: string, cutoffs: readonly TierCutoff[]): TierGaps {
+export function tierGaps(table: readonly Pick<TableRow, "entryId" | "rank" | "total">[], entryId: string, cutoffs: readonly TierCutoff[]): TierGaps {
   const own = table.find((row) => row.entryId === entryId);
   if (own === undefined) throw new Error(`${entryId} is not in the Overall table.`);
   const managers = table.length;
   const { line, above } = lineFor(own.rank, managers, cutoffs);
-  const tierOf = (row: TableRow) => overallTier(row.rank, managers, cutoffs);
+  const tierOf = (row: Pick<TableRow, "rank">) => overallTier(row.rank, managers, cutoffs);
 
   const lineAbove = above === undefined ? 0 : seats(above, managers);
   const atLine = table.filter((row) => row.rank <= lineAbove).at(-1);

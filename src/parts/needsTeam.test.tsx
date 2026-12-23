@@ -1,6 +1,7 @@
 // @vitest-environment node
 // A signed-in manager with no team yet is sent to pick one from Home (spec/12, Home; Craig, 8 Dec 2026) and from
 // Points, whichever week he opens (spec/12, The pages; Craig, 23 Dec 2026).
+import { getFunctionName, type FunctionReference } from "convex/server";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { REGION_SEASON } from "../../shared/region";
 import { PATHS } from "../paths";
@@ -11,10 +12,12 @@ import { NO_SIGN_IN, type SignIn } from "./index";
 const server = vi.hoisted(() => ({ hasTeam: undefined as boolean | undefined, asked: [] as unknown[] }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
-  useQuery: (_query: unknown, args: unknown) => {
+  // Only whether he has a team is answered: a page's own reads never land.
+  useQuery: (query: FunctionReference<"query">, args: unknown) => {
     server.asked.push(args);
-    return args === "skip" ? undefined : server.hasTeam;
+    return args === "skip" || !getFunctionName(query).endsWith(":hasTeam") ? undefined : server.hasTeam;
   },
+  useQueries: () => ({}),
 }));
 
 // A static render never moves on, so where the page sends him is drawn instead.
@@ -49,9 +52,10 @@ describe.each([PATHS.home, PATHS.points, "/points/2", "/points/99", PATHS.live, 
     expect(server.asked).toEqual([REGION_SEASON]);
   });
 
-  test("with a team, it shows", async () => {
+  test("with a team, it shows; Points, which reads the server, waits for his own", async () => {
     server.hasTeam = true;
     const out = await htmlAt(path, SIGNED_IN);
+    if (path.startsWith(PATHS.points)) return expectLoading(out);
     expect(out).toContain(HOME_LIVE.team);
     expect(out).not.toContain("data-sent-to");
   });

@@ -4,6 +4,7 @@ import { PATHS } from "../../paths";
 import { NeedsTeam, NoSuchPage, rememberedView, rememberView, VIEW_KEYS, weekInPath, weekName } from "../../parts";
 import { LATEST_WEEK, POINTS_WEEKS } from "./fixtures";
 import { PointsPage } from "./PointsPage";
+import { ServerPoints } from "./ServerPoints";
 import { POINTS_VIEWS, type PointsView } from "./types";
 import { WORDS } from "./words";
 
@@ -17,12 +18,12 @@ export const weekOf = (param: string | undefined) => weekInPath(param, POINTS_WE
 export function PointsScreen() {
   return (
     <NeedsTeam page="points">
-      <PointsWeek />
+      {import.meta.env.VITE_CONVEX_URL ? <ServerPoints view={rememberedView(VIEW_KEYS.board, POINTS_VIEWS)} onView={keepView} /> : <PointsWeek />}
     </NeedsTeam>
   );
 }
 
-/** The path's week, on made-up Weeks 1 to 3 until the backend feeds them. */
+/** The path's week on made-up Weeks 1 to 3, where there is no server. */
 function PointsWeek() {
   const { week: param } = useParams({ strict: false });
   const week = weekOf(param);

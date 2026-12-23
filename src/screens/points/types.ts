@@ -47,7 +47,8 @@ export type PointsSeries = StartedSeries | ComingSeries;
 
 export interface PointsPlayer {
   name: string;
-  hangul: string;
+  /** None where no data holds it yet. */
+  hangul?: string;
   team: string;
   role: PersonRole;
   /** The id his player or coach card is reached by. */
@@ -55,6 +56,8 @@ export interface PointsPlayer {
   mark?: Mark;
   /** The week's points; absent when he didn't play. */
   points?: number;
+  /** He had no game all week, said as `Didn't play`; before the week is over he may still have one. */
+  satOut: boolean;
   /** His points count towards the total: false for a bench player with no Bench Boost and no auto-sub (spec/12, Points). */
   counts: boolean;
   series: PointsSeries[];
@@ -64,8 +67,8 @@ export interface PointsStarter extends PointsPlayer {
   slot: SlotKey;
   /** The role a Flex plays. */
   plays?: RoleKey;
-  /** The Captain's week: his points before the multiplier, the multiplier, and the average Captain's points. His own points are already the result. */
-  captain?: { before: number; by: number; average: number };
+  /** The Captain's week: his points before the multiplier, the multiplier, and the average Captain's points, null where the server keeps none yet. His own points are already the result. */
+  captain?: { before: number; by: number; average: number | null };
 }
 
 /** A line of Your week: one of the Stars, the Flop or one of the Killers; each group listed by points. */
@@ -82,15 +85,17 @@ interface LeagueRank {
   name: string;
   /** Overall's tier after its name (`Overall · Emerald I`). */
   tier?: Tier;
+  /** A dash before you hold one. */
   rank: string;
-  /** Places moved: up when positive. */
-  move: number;
+  /** Places moved: up when positive; null when it held. */
+  move: number | null;
 }
 
-/** Everything Points shows; the backend feeds it once a later issue wires it. */
+/** Everything Points shows. */
 export interface PointsData {
   team: string;
-  hangul: string;
+  /** The team's banner, where it has one. */
+  hangul?: string;
   week: WeekNav;
   /** The week's number, for Highest's link to that manager's week. */
   weekNumber: number;
@@ -99,9 +104,8 @@ export interface PointsData {
   final: boolean;
   /** Null before anyone has scored: a dash (Craig, 9 Dec 2026). */
   average: number | null;
-  highest: number;
-  /** The id of the manager with the week's Highest: Highest › opens his team for the week (Craig, 8 Dec 2026). */
-  highestBy: string;
+  /** The week's Highest and the id of the manager who has it: Highest › opens their team for the week (Craig, 8 Dec 2026). A dash where the server keeps none yet. */
+  highest: { points: number; by: string } | null;
   /** The series being played now, if one is. */
   live?: { home: string; away: string; game: number };
   starters: PointsStarter[];

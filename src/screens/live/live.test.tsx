@@ -66,7 +66,7 @@ describe("a series live", () => {
   });
 
   test("links Highest › to the week's top manager's team that week, as FPL's (Craig, 8 Dec 2026)", () => {
-    expect(page).toMatch(new RegExp(`href="/manager/${LIVE_NOW.panel.week.highestBy}\\?week=3"[^>]*>Highest`));
+    expect(page).toMatch(new RegExp(`href="/manager/${LIVE_NOW.panel.week.highest?.by}\\?week=3"[^>]*>Highest`));
   });
 });
 
@@ -90,6 +90,14 @@ describe("the live feed down", () => {
 });
 
 describe("nothing live", () => {
+  test("a series days away counts them, and with none to come and none played the stage is empty", () => {
+    const away = { ...LIVE_IDLE.next!, countdown: { days: 3, hours: 2, minutes: 5 } };
+    expect(text(<LiveIdle {...LIVE_IDLE} next={away} picker={idlePicker} />)).toContain("3d2h5m");
+    const none = text(<LiveIdle {...LIVE_IDLE} next={undefined} last={undefined} picker={idlePicker} />);
+    expect(none).not.toContain("Next");
+    expect(none).not.toContain("Last series");
+  });
+
   const out = text(<LiveIdle {...LIVE_IDLE} picker={idlePicker} />);
   const page = html(<LiveIdle {...LIVE_IDLE} picker={idlePicker} />);
 

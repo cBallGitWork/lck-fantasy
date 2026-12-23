@@ -4,45 +4,19 @@ import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Id } from "../../../convex/_generated/dataModel";
 import type { LiveGame, WeekSeries } from "../../../convex/gameweeks/liveWeek";
-import type { PlayedGame, PlayedPick, PlayedWeekSeries } from "../../../convex/gameweeks/myPoints";
 import type { MyLeague } from "../../../convex/leagues/page";
 import type { Standings, StandingsRow } from "../../../convex/leagues/standings";
 import { LINE } from "../../fixtures/games";
 import { NO_SIGN_IN } from "../../parts";
 import { PATHS } from "../../paths";
 import { expectInOrder, htmlAt, plain, text } from "../../testing/render";
-import { WEEK } from "../../testing/serverWeek";
+import { GAMES, MINE, MY_WEEK, WEDNESDAY, WEEKS } from "../../testing/playedWeek";
 import { keptStorage, stubStorage } from "../../testing/storage";
 import { PointsPage } from "./PointsPage";
 import { shownWeek, type PlayedGames } from "../../server/liveWeek";
-import { dataOf, leaguesOf, type MyPoints } from "./server";
+import { dataOf, leaguesOf } from "./server";
 import { WORDS } from "./words";
 
-const game = (number: number, points: number, counted: boolean, more: Partial<PlayedGame> = {}): PlayedGame => ({
-  id: `g${number}`, game: number, won: true, points, counted, lines: [], player: { champion: "Azir", kda: [3, 1, 5], multikill: 0 }, ...more,
-});
-const pick = (key: string, team: string, points: number, games = [game(1, points, true)], coachResult?: number): PlayedPick => ({ key, team, points, games, coachResult });
-const series = (id: string, startedAt: number, picks: PlayedPick[], more: Partial<PlayedWeekSeries> = {}): PlayedWeekSeries => ({
-  id: id as Id<"series">, startedAt, teams: ["HLE", "T1"], score: [1, 2], final: true, picks, ...more,
-});
-
-const WEDNESDAY = Date.UTC(2027, 0, 13, 8);
-const FAKER = pick("player:Faker", "T1", 9, [game(1, 4, true, { lines: ["kills", "goldLeadAt", "multikill"], player: { champion: "Azir", kda: [6, 1, 9], multikill: 5 } }), game(2, 1, false, { won: false }), game(3, 5, true)]);
-const COACH = pick("coach:T1", "T1", 4, [game(1, 1, true, { lines: ["firstTower", "mostBarons"], player: undefined })], 3);
-/** T1 v HLE on Wednesday: Zeus 7, Faker 9 and T1's coach 4; and KT's Bdd, benched, 6 on Thursday. */
-const GAMES: PlayedGames = {
-  final: false,
-  series: [
-    series("s1", WEDNESDAY, [pick("player:Zeus", "HLE", 7), FAKER, COACH]),
-    series("s2", WEDNESDAY + 86_400_000, [pick("player:Bdd", "KT", 6)], { teams: ["KT", "DNS"], score: [2, 0], final: false }),
-  ],
-};
-const WEEKS = { first: 2, latest: 4 };
-const MY_WEEK: NonNullable<MyPoints["week"]> = {
-  gameweek: 3, split: 1, squad: WEEK.squad, armband: { captain: "Faker" }, buff: null, hits: 1,
-  names: [{ key: "player:Bdd", name: "Bidi" }], rules: { captainMultiplier: 1.5, hitPoints: 6, bestGames: 2 },
-};
-const MINE: MyPoints = { teamName: "Sam's Nine", banner: "샘", weeks: WEEKS, week: MY_WEEK };
 const LEAGUE: MyLeague = { id: "overall" as Id<"leagues">, kind: "overall", size: 3 };
 const row = (rank: number, total: number, mine = false): StandingsRow => ({
   entry: `e${rank}` as Id<"entries">, rank, total, mine, move: mine ? 1 : null, teamName: `Team ${rank}`, manager: null, country: "GB", week: 40, chase: null,

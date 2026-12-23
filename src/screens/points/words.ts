@@ -15,7 +15,7 @@ export const WORDS = {
   didntPlay: "Didn't play",
   noWeek: "No points for this week",
   /** Before the team's first deadline. */
-  noPoints: "No points yet",
+  noPoints: HEADS.noPoints,
   yourWeek: "Your week",
   leagues: "Leagues",
   allLeagues: HEADS.allLeagues,

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { SIGNED_IN } from "../../fixtures/week3";
 import { DOT, PageFrame, Placeholder, pointsOf, score as scoreText, useAnnounceChange } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { PointsPanel } from "./Panel";
@@ -13,9 +12,9 @@ import "./live.css";
 export const liveNews = (bug: LiveBug, week: WeekTotal) => `${bug.home} ${scoreText(bug.score)} ${bug.away}${DOT}${WORDS.yourWeek} ${pointsOf(week.total)}`;
 
 /** The page: its h1, unseen, then the dark stage (stream, scorebug, picker) in the main column, your points beside it. */
-function LiveFrame({ screen, bug, picker, panel, seriesLive = true }: { screen: ReactNode; bug: ReactNode; picker: Picker; panel: ReactNode; seriesLive?: boolean }) {
+function LiveFrame({ account, screen, bug, picker, panel, seriesLive = true }: { account: string; screen: ReactNode; bug: ReactNode; picker: Picker; panel: ReactNode; seriesLive?: boolean }) {
   return (
-    <PageFrame screen="live" active="live" account={SIGNED_IN} seriesLive={seriesLive} side={<div className="live__side">{panel}</div>}>
+    <PageFrame screen="live" active="live" account={account} seriesLive={seriesLive} side={<div className="live__side">{panel}</div>}>
       <h1 className="unseen">{SCREEN_NAME.live}</h1>
       <div className="live__stage">
         <div className="live__screen">{screen}</div>
@@ -27,10 +26,11 @@ function LiveFrame({ screen, bug, picker, panel, seriesLive = true }: { screen: 
 }
 
 /** A series live: the stream, the scorebug with the live game, your live points; a screen reader hears the score and your week as they move. */
-export function LiveNow({ bug, panel, picker }: LiveNowProps) {
+export function LiveNow({ account, bug, panel, picker }: LiveNowProps) {
   useAnnounceChange(liveNews(bug, panel.week));
   return (
     <LiveFrame
+      account={account}
       screen={<Placeholder word={WORDS.stream} fill />}
       bug={<BugNow bug={bug} />}
       picker={picker}
@@ -40,9 +40,10 @@ export function LiveNow({ bug, panel, picker }: LiveNowProps) {
 }
 
 /** The live feed down: the same stage; the panel says so, and every point stays at the last reading (spec/11, Live). */
-export function LiveDown({ bug, panel, picker }: LiveDownProps) {
+export function LiveDown({ account, bug, panel, picker }: LiveDownProps) {
   return (
     <LiveFrame
+      account={account}
       screen={<Placeholder word={WORDS.stream} fill />}
       bug={<BugNow bug={bug} />}
       picker={picker}
@@ -51,7 +52,7 @@ export function LiveDown({ bug, panel, picker }: LiveDownProps) {
   );
 }
 
-/** Nothing live: the next series and a countdown, the last series final on the scorebug. */
-export function LiveIdle({ next, last, panel, picker }: LiveIdleProps) {
-  return <LiveFrame screen={<Idle next={next} />} bug={<BugFinal bug={last} />} picker={picker} panel={<PointsPanel panel={panel} />} seriesLive={false} />;
+/** Nothing live: the next series and a countdown, the last series on the scorebug. */
+export function LiveIdle({ account, next, last, panel, picker }: LiveIdleProps) {
+  return <LiveFrame account={account} screen={next && <Idle next={next} />} bug={last && <BugFinal bug={last} />} picker={picker} panel={<PointsPanel panel={panel} />} seriesLive={false} />;
 }

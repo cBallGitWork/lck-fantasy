@@ -4,6 +4,10 @@ import { HEADS, SCORING_LINE } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { REGION } from "../../../shared/region";
 
+/** The page's two tabs, by id, Events first (spec/12, Series page). */
+export const TABS = ["Events", "Player stats"] as const;
+export type SeriesTab = (typeof TABS)[number];
+
 export const WORDS = {
   /** The way back to the region's hub, above the scorebug, named as the top bar names it: `‹ Schedule` (UI-189). */
   backToHub: `‹ ${SCREEN_NAME.hub}`,
@@ -11,7 +15,7 @@ export const WORDS = {
   liveNote: "Solo kills and steals count once final",
   watch: "Watch",
   vod: "VOD",
-  /** The page's two tabs, Events first (spec/12, Series page). */
+  /** The page's two tabs (`TABS`). */
   events: "Events",
   playerStats: "Player stats",
   /** The tabs, for a reader. */
@@ -33,6 +37,12 @@ export const WORDS = {
   /** The way on from a missing series: `LCK hub`. */
   hub: `${REGION.name} hub`,
 } as const;
+
+/** The word each tab shows. */
+export const TAB_NAMES: Record<SeriesTab, string> = {
+  Events: WORDS.events,
+  "Player stats": WORDS.playerStats,
+};
 
 /** Events' rows, in the picture's order: the players' events, then the coach's lines. */
 export const EVENT = {

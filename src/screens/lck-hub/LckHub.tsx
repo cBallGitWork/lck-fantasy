@@ -8,7 +8,7 @@ import { Results } from "./ResultsTab";
 import { Standings } from "./StandingsTab";
 import { Teams } from "./TeamsTab";
 import type { HubStage, HubTab, LckHubData } from "./types";
-import { HUB_TABS, starts, WORDS } from "./words";
+import { HUB_TABS, starts, TAB_NAMES, WORDS } from "./words";
 import "./lck-hub.css";
 
 /** A stage with nothing to show yet, the Play-In before it starts, says when it starts. */
@@ -63,7 +63,7 @@ export function LckHub({
         <PageHead title={data.title} hangul={data.hangul} />
         <Deadline {...data.deadline} />
       </div>
-      <Tabs id={tabsId} tabs={HUB_TABS} chosen={state.tab} onChoose={(t) => act({ type: "tab", tab: t })} label={WORDS.hub} />
+      <Tabs id={tabsId} tabs={HUB_TABS} nameOf={(t) => TAB_NAMES[t]} chosen={state.tab} onChoose={(t) => act({ type: "tab", tab: t })} label={WORDS.hub} />
       {state.tab !== "Teams" && (
         <div className="lck-hub__stages">
           <ViewToggle

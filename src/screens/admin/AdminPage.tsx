@@ -6,7 +6,7 @@ import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { Played, SimState } from "../../../convex/admin/sim";
 import { DOT, Empty, ErrorState, formatWon, Loading, momentIn, NONE, PageFrame, PageHead, Select, Table, TabPanel, Tabs } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
-import { TABS, WORDS, type AdminTab } from "./words";
+import { TAB_NAMES, TABS, WORDS, type AdminTab } from "./words";
 import "./admin.css";
 
 /** A read from the server: undefined while loading, else its value or why it failed. */
@@ -240,7 +240,7 @@ export function AdminPage({
   const [tab, setTab] = useState(firstTab);
   return (
     <AdminFrame>
-      <Tabs id={id} tabs={TABS} chosen={tab} onChoose={setTab} />
+      <Tabs id={id} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} />
       <TabPanel id={id} className="admin__panel">
         {tab === "Sim" && <Sim state={sim} onPress={onPress} zone={zone} />}
         {tab === "Alerts" && <Alerts alerts={alerts} onClose={onClose} zone={zone} />}

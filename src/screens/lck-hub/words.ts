@@ -15,8 +15,16 @@ export const WORDS = {
   team: "Team",
 } as const;
 
-/** The tabs, each its own word. */
+/** The tabs, by the id the page's address keeps (`HUB_SEARCH`). */
 export const HUB_TABS = ["Fixtures", "Results", "Standings", "Teams"] as const;
+
+/** The word each tab shows. */
+export const TAB_NAMES: Record<(typeof HUB_TABS)[number], string> = {
+  Fixtures: "Fixtures",
+  Results: "Results",
+  Standings: "Standings",
+  Teams: "Teams",
+};
 
 /** Standings' column heads, by column. */
 export const STANDINGS_HEADS = {

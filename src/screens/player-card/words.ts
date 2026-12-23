@@ -2,8 +2,16 @@
 
 import { CARD_WORDS, HEADS, plural, pointsOf } from "../../parts";
 
-/** The card's tabs, in their order; each is also the tab's key. */
+/** The card's tabs, by id, in their order. */
 export const TABS = ["This week", "Fixtures", "History", "Champions"] as const;
+
+/** The word each tab shows. */
+export const TAB_NAMES: Record<(typeof TABS)[number], string> = {
+  "This week": "This week",
+  Fixtures: "Fixtures",
+  History: "History",
+  Champions: "Champions",
+};
 
 export const WORDS = {
   /** The tab list's name, for a reader. */

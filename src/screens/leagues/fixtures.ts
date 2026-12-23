@@ -109,7 +109,7 @@ const PUB_LEAGUE: LeagueView = {
   role: "maker",
   week: WEEK,
   deadlinePassed: true,
-  openTab: "Season",
+  openTab: COMPETITION.seasonTab,
   tables: seasonAndThisSplit({
     pages: 1,
     runs: [
@@ -147,7 +147,7 @@ const FLOL_DISCORD: LeagueView = {
   role: "member",
   week: WEEK,
   deadlinePassed: true,
-  openTab: "Season",
+  openTab: COMPETITION.seasonTab,
   tables: seasonAndThisSplit({
     pages: 2,
     runs: [
@@ -240,8 +240,8 @@ const OVERALL: Extract<LeagueView, { kind: "overall" }> = {
 /** Each league the list opens, by its id. The two general leagues past Overall have no picture yet. */
 export const LEAGUES: Record<string, LeagueView> = {
   overall: OVERALL,
-  "united-kingdom": { kind: "general", id: "united-kingdom", name: "United Kingdom", week: WEEK, deadlinePassed: true, openTab: "Season", tables: {} },
-  "t1-supporters": { kind: "general", id: "t1-supporters", name: "T1 supporters", week: WEEK, deadlinePassed: true, openTab: "Season", tables: {} },
+  "united-kingdom": { kind: "general", id: "united-kingdom", name: "United Kingdom", week: WEEK, deadlinePassed: true, openTab: COMPETITION.seasonTab, tables: {} },
+  "t1-supporters": { kind: "general", id: "t1-supporters", name: "T1 supporters", week: WEEK, deadlinePassed: true, openTab: COMPETITION.seasonTab, tables: {} },
   "pub-league": PUB_LEAGUE,
   "flol-discord": FLOL_DISCORD,
 };

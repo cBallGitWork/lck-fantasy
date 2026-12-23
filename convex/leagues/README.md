@@ -7,6 +7,7 @@ Global, supporter and private leagues, and their tables.
 - `membership.ts`: the three leagues every manager joins, the favourite-team lock, the private league cap, and who may rename, remove, delete or leave.
 - `tierPicks.ts`: Overall's Captains and buffs by tier: each tier's most picked Captain and buff from the managers' picks at a deadline (spec/08).
 - `tierPicksStore.ts`: that count stored once at a gameweek's deadline, with the tier each manager held then (`deadlineTiers`, `tierPicks`), and read as its ten rows.
+- `seasonFinishes.ts`: each manager's final Overall rank and tier, kept as a season's last gameweek turns final (`seasonFinishes`), and a manager's past seasons read from them (spec/08).
 - `store.ts`: the three leagues every manager joins, stored, and a change of favourite team or country.
 - `privateLeagues.ts`: private leagues stored: made, joined, renamed, left and deleted, each run by its `page.ts` call.
 - `acting.ts`: who a league action is for, the write it counts, and why it is refused.

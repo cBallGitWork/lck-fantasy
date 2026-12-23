@@ -10,7 +10,7 @@ import { wrongCodes } from "./leagues/wrongCodes";
 import { writeKind } from "./signIn/writeLimits";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { placedWeekArg, PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
-import { seasonSettings, split, splitPriceLine, stage } from "./world/seasonSettings";
+import { seasonSettings, split, splitPriceLine, stage, tierDivision } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
 
@@ -64,6 +64,9 @@ const tierPicksRow = v.object({
   captain: v.union(v.object({ ...pricedPick, share: v.number() }), v.null()),
   buff: v.union(v.object({ name: v.string(), effect: literals(BUFF_EFFECTS), share: v.number() }), v.null()),
 });
+
+/** Where an entry finished its season: its rank and tier on the whole Overall table (`seasonFinishes`). */
+export const seasonFinish = { entry: v.id("entries"), manager: v.id("managers"), rank: v.number(), tier: v.object({ tier: tierName, division: tierDivision }) };
 
 export default defineSchema({
   ...authTables, // Convex Auth's accounts and sessions (convex/auth.ts); a manager's `account` is its `users` id.
@@ -311,6 +314,11 @@ export default defineSchema({
   /** Overall's Captains and buffs by tier for a gameweek, counted once at its deadline (spec/08; convex/leagues/tierPicks.ts). */
   tierPicks: defineTable({ season: v.id("seasons"), gameweek: v.number(), rows: v.array(tierPicksRow) }).index("by_gameweek", ["season", "gameweek"]),
   priceMoves, // convex/gameweeks/deadlineTables.ts
+  /** An entry's final rank and tier on the whole Overall season table, kept as its season's last gameweek
+   *  turns final (spec/08, Overall tiers; convex/leagues/seasonFinishes.ts): a profile's Past seasons. */
+  seasonFinishes: defineTable({ season: v.id("seasons"), ...seasonFinish })
+    .index("by_entry", ["entry"])
+    .index("by_manager", ["manager"]),
 
   // The sim (convex/admin/clock.ts): its one stored moment, which Next day and Play to end move (spec/10);
   // and each gameweek its test managers have made their week for, once (convex/admin/testManagerDeadline.ts).

@@ -15,6 +15,10 @@ const COMPLETED = "completed";
 /** A game's states once it will never be played again: played, or not needed as the series was won. */
 const DONE_GAME_STATES = new Set([COMPLETED, "unneeded"]);
 const WON = "win";
+/** The code the page gives a side whose team isn't settled yet. */
+const UNDECIDED = "TBD";
+/** The sides of a series. */
+const SIDES = [0, 1] as const;
 
 interface PageGame {
   id: string;
@@ -27,7 +31,7 @@ interface PageEvent {
   startTime: string;
   state: string;
   league: { slug: string };
-  matchTeams?: { result?: { outcome?: string | null } | null }[];
+  matchTeams?: { code?: string | null; result?: { outcome?: string | null } | null }[] | null;
   match: { state: string; games: PageGame[] };
 }
 
@@ -54,11 +58,15 @@ function seriesOf(event: PageEvent): ScheduledSeries {
     event.state === COMPLETED || event.match.state === COMPLETED || won || (games.length > 0 && games.every((game) => DONE_GAME_STATES.has(game.state)));
   return {
     matchId: event.id,
+    teams: SIDES.map((side) => teamCode(event.matchTeams?.[side]?.code)),
     startsAt: Date.parse(event.startTime),
     over,
     games: games.map((game) => ({ esportsGameId: game.id, number: game.number })),
   };
 }
+
+/** A side's team code, or null while its team isn't settled. */
+const teamCode = (code: string | null | undefined): string | null => (code === undefined || code === UNDECIDED ? null : code);
 
 /** Each Apollo push on the page, parsed. */
 function apolloPushes(html: string): unknown[] {

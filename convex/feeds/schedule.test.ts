@@ -18,8 +18,9 @@ const START = Date.UTC(2026, 9, 25, 22);
 const STOP_AFTER_MS = stopAfterHours * MS_PER_HOUR;
 const [GAME_1, GAME_2, GAME_3] = LYON_GEN.games as [string, string, string];
 
-const series = (over = false, startsAt = START): ScheduledSeries => ({
+const series = (over = false, startsAt = START, teams: ScheduledSeries["teams"] = ["T1", "GEN"]): ScheduledSeries => ({
   matchId: LYON_GEN.matchId,
+  teams,
   startsAt,
   over,
   games: LYON_GEN.games.map((esportsGameId, i) => ({ esportsGameId, number: i + 1 })),
@@ -111,6 +112,37 @@ describe("reading starts on its own", () => {
     expect(await frames(t)).toEqual([]);
     await runAt(t, START + MS_PER_HOUR, "startSeries");
     expect(await frames(t)).toHaveLength(3);
+  });
+});
+
+// #515: Points and Live say who a series to come is against.
+describe("a series' two teams", () => {
+  const teams = async (t: Test) => (await stored(t)).map((row) => row.teams);
+
+  test("are kept by code, and one settled later is filled in", async () => {
+    const t = await loaded();
+    await store(t, series(false, START, ["T1", null]));
+    expect(await teams(t)).toEqual([["T1", null]]);
+    await store(t, series(false, START, ["T1", "GEN"]));
+    expect(await teams(t)).toEqual([["T1", "GEN"]]);
+    expect(await alerts(t)).toEqual([]);
+  });
+
+  test("moved to a new date keep up with the page", async () => {
+    const t = await loaded();
+    await store(t, series(false, START, ["T1", null]));
+    await store(t, series(false, START + MS_PER_HOUR, ["T1", "HLE"]));
+    expect(await teams(t)).toEqual([["T1", "HLE"]]);
+  });
+
+  test("a code that isn't one of ours is left out, its games still read, and an admin told once", async () => {
+    const t = await loaded();
+    await store(t, series(false, START, ["LYON", "GEN"]));
+    await store(t, series(false, START, ["LYON", "GEN"]));
+    expect(await teams(t)).toEqual([[null, "GEN"]]);
+    expect((await alerts(t)).map(({ kind, names }) => [kind, names])).toEqual([["unknownTeam", ["LYON"]]]);
+    await runAt(t, START, "startSeries");
+    expect(await frames(t)).toHaveLength(LYON_GEN.games.length);
   });
 });
 

@@ -64,6 +64,7 @@ export const WORDS = {
     noNewGames: "No new games",
     noMatchData: "No Leaguepedia page",
     unplacedGame: "Game not in a series",
+    unknownTeam: "Team not known",
     priceMove: "Price move failed",
     priceKept: "Price kept for played week",
     testManagerRefused: "Test manager save refused",

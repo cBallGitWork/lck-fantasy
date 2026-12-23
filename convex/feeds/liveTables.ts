@@ -16,9 +16,14 @@ const SCHEDULED_SERIES_STATES = ["toCome", "reading", "stopped"] as const;
 /** One game of a scheduled series, by the live feed's game id. */
 export const scheduledGame = v.object({ esportsGameId: v.string(), number: v.number() });
 
+/** A series' two teams, each by its code, or null while the page doesn't name it: a later round's before
+ *  its teams are settled. */
+const seriesTeams = v.array(v.union(v.string(), v.null()));
+
 /** One series of a league as its page lists it: `over` once won or every game is done. */
 export const listedSeries = v.object({
   matchId: v.string(),
+  teams: seriesTeams,
   /** Its scheduled start, in ms since the epoch. */
   startsAt: v.number(),
   over: v.boolean(),
@@ -51,10 +56,14 @@ export const scheduledSeries = defineTable({
   season: v.id("seasons"),
   /** lolesports.com's id for the series. */
   matchId: v.string(),
+  /** Its two teams by our codes, null for one not known yet; missing on a row stored before they were kept. */
+  teams: v.optional(seriesTeams),
   /** Its scheduled start, in ms since the epoch. */
   startsAt: v.number(),
   games: v.array(scheduledGame),
   state: literals(SCHEDULED_SERIES_STATES),
   /** The games this series started reading: only these stop with it, never one an admin pasted in. */
   started: v.array(v.string()),
-}).index("by_matchId", ["matchId"]);
+})
+  .index("by_matchId", ["matchId"])
+  .index("by_season", ["season", "startsAt"]);

@@ -3,7 +3,7 @@
 import { oneOf } from "../../shared/seeded";
 import { priceOf, squadCost, type Prices } from "../squads/budget";
 import {
-  allPicks, fitsSlot, pickKey, picksPerTeam, STARTER_SLOTS,
+  allPicks, fitsSlot, pickKey, picksPerTeam, squadProblems, STARTER_SLOTS,
   type AnySlot, type Pick, type Squad, type SquadSettings,
 } from "../squads/squad";
 
@@ -22,7 +22,7 @@ export interface AutoFillMoney {
   gap: number;
 }
 
-/** No legal squad fits the money left. The front door's Auto-fill then does nothing (spec/09; Craig, 23 Dec 2026). */
+/** No legal squad fits the money left, or the picks already in break a rule. The front door's Auto-fill then does nothing (spec/09; Craig, 23 Dec 2026). */
 export class NoLegalFill extends Error {}
 
 /** The squad with every empty slot filled from `pool`. Each choice leaves a fill of the slots still
@@ -123,7 +123,11 @@ export function autoFill(
     if (slot === "bench") bench.push(pick);
     else starters.push({ slot, pick });
   }
-  return { starters, bench };
+  const filled = { starters, bench };
+  // The fills keep to the rules, so what is broken came in with the squad: a kept player moved team (spec/01, The coach).
+  const [broken] = squadProblems(filled, settings);
+  if (broken) throw new NoLegalFill(`Auto-fill was given a squad that breaks the ${broken.rule} rule.`);
+  return filled;
 }
 
 /** Keeps `total` under `key` where it is the least so far. */

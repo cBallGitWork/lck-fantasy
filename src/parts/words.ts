@@ -46,7 +46,7 @@ export const VERSUS = "v";
 /** Who a team plays, in order: `v GEN, HLE`. */
 export const against = (opponents: readonly string[]) => `${VERSUS} ${opponents.join(", ")}`;
 
-/** `Max 2 from T1`: why a pick past the team cap is refused, on the front door and Transfers. */
+/** `Max 2 from T1`: why a pick past the team cap is refused, on the front door and Transfers, and why the front door's Save team is off over it. */
 export const teamFull = (cap: number, team: string) => `Max ${cap} from ${team}`;
 
 /** Two sides face to face: `Faker v Chovy`. */

@@ -16,9 +16,8 @@ Flol has no sponsors, so made-up Korean sponsors drawn from LCK memes fill the s
 - Real players appear only as memes and nicknames, never as a real person endorsing a product.
   Example: Unkillable Demon King Energy is fine; Faker drinks X is not.
 - Tapping an ad opens a short card explaining the meme behind it, with its source.
-- An ad shows its name in English, with no hangul (Craig, 23 Dec 2026, over 13 Nov's hangul with
-  the English beneath; see [Hangul](#hangul)). Every page with an ad carries the line "All
-  sponsors are made up."
+- An ad shows its name in hangul with the English beneath. Every page with an ad carries the line
+  "All sponsors are made up."
 - Each slot shows one approved ad, picked at random on each visit. About 10 are ready for the
   beta.
 - The 10 are drawn and shown to Craig one by one for his yes (Craig, 30 Nov 2026, "Yes to all").

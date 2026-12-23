@@ -163,13 +163,10 @@ test("a deleted league's address goes to your leagues (LG-819)", async () => {
   await page.close();
 }, 180_000);
 
-// A known fault: the two addresses share one mounted screen, so the note `arrival.ts` keeps for the next mount
-// isn't shown until Leagues is next opened. Once that is fixed this goes red: make it a plain `test`.
-test.fails("your leagues say the league was deleted, as its address gives way to them (LG-819, spec/08-leagues.md:80)", async () => {
+test("your leagues say the league was deleted, as its address gives way to them (LG-819, spec/08-leagues.md:80)", async () => {
   const page = await openDeletedLeague();
-  const said = await page.locator(".toast").allInnerTexts();
+  expect(await page.locator(".toast").allInnerTexts()).toEqual([LEAGUE_WORDS.leagueDeleted]);
   await page.close();
-  expect(said).toEqual([LEAGUE_WORDS.leagueDeleted]);
 }, 180_000);
 
 test("Copy link copies a league's link and Copy code its code, and Open league closes the sheet of the league just made", async () => {

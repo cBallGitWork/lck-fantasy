@@ -27,7 +27,7 @@ describe("test managers sign up as managers do (#400)", () => {
 
   test("a run past one batch signs up every one, each with a legal squad, his name and his three leagues", async () => {
     const t = await world();
-    expect(await add(t, 30)).toEqual({ added: 25, upTo: 25, of: 30 });
+    expect(await add(t, 30)).toEqual({ added: 10, upTo: 10, of: 30 });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
 
     const stored = await t.run(async (ctx) => {

@@ -192,9 +192,9 @@ export function transferWeek(
   const before = gameweeks.find((one) => one.number === gameweek.number - 1);
   const opensSplit = before === undefined || before.split !== gameweek.split;
   const { reopenDays, loadingMinutes = 0 } = settingsOf(season, gameweek).settings.transfers;
-  const reopens = daysBefore(gameweek.deadline, reopenDays, zone);
+  const reopens = () => daysBefore(gameweek.deadline, reopenDays, zone);
   return {
-    opensAt: before === undefined ? Number.NEGATIVE_INFINITY : opensSplit ? reopens : before.deadline + loadingMinutes * MS_PER_MINUTE,
+    opensAt: before === undefined ? Number.NEGATIVE_INFINITY : opensSplit ? reopens() : before.deadline + loadingMinutes * MS_PER_MINUTE,
     deadline: gameweek.deadline,
     unlimited: opensSplit || weekRules(season, gameweek).unlimited || gameweek.number === entry.firstGameweek,
     opensSplit,

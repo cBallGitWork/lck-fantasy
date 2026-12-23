@@ -18,9 +18,9 @@ import { teamRowsOf } from "../world/teams";
 
 const DATA = testManagerData as typeof testManagerData & { habits: TestManagerHabits; plans: Record<string, TestManagerGroup[]> };
 
-/** Test managers signed up per mutation: each writes an entry, its picks and its leagues per region,
- *  so a run of 1,000 is split to stay well inside a mutation's limits. */
-const BATCH = 25;
+/** Test managers signed up per mutation: each builds a squad and writes an entry, its picks and its leagues
+ *  per region, and Convex stops a mutation whose own code runs for a second, as 25 did on staging. */
+const BATCH = 10;
 
 /** The Terms' version held for an account the server made, a test manager's or a Spark run's: nobody ticked the box. */
 export const NO_TERMS = "none: never shown";

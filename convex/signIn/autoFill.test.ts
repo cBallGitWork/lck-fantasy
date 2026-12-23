@@ -37,6 +37,15 @@ describe("autoFill", () => {
     expect(allPicks(squad).filter((pick) => pick.teamId === "a").length).toBeGreaterThan(0);
   });
 
+  // Convex stops a job whose own code runs for a second, as 25 test managers' squads did on staging (23 Dec 2026).
+  test("a whole squad reads each pick's price a few hundred times, not tens of thousands", () => {
+    let reads = 0;
+    const counted: Prices = new Map(prices);
+    counted.get = (key) => (reads++, prices.get(key));
+    autoFill(emptySquad, pool, counted, REGULAR_SETTINGS, anySpend(100), randomChooser(seeded(1)));
+    expect(reads).toBeLessThan(2_000);
+  });
+
   test("a guest pick with no price throws, rather than count as free", () => {
     const partial: Squad = { starters: [{ slot: "mid", pick: player("unpriced-mid", "a", "mid") }], bench: [] };
     expect(() => autoFill(partial, pool, prices, REGULAR_SETTINGS, anySpend(100), first)).toThrow("No current price for player:unpriced-mid");

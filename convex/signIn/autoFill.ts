@@ -50,28 +50,39 @@ export function autoFill(
   // A pool pick with no price can't be bought, so Auto-fill never offers it.
   const priced = pool.filter((pick) => priceOf(pick, prices) !== undefined);
   const cost = (pick: Pick) => priceOf(pick, prices)!;
-  /** Whether a pick can join `picks`: not one of them already, and his team under the cap. */
+  /** Whether a pick, by his key, can join those `taken`: not one of them already, and his team under the cap. */
+  const joins = (taken: ReadonlySet<string>, perTeam: ReadonlyMap<string, number>, key: string, { teamId }: Pick) =>
+    !taken.has(key) && (settings.teamCap === null || (perTeam.get(teamId) ?? 0) < settings.teamCap);
   const canJoin = (picks: Pick[]) => {
     const perTeam = picksPerTeam(picks);
     const taken = new Set(picks.map(pickKey));
-    return (pick: Pick) => !taken.has(pickKey(pick)) && (settings.teamCap === null || (perTeam.get(pick.teamId) ?? 0) < settings.teamCap);
+    return (pick: Pick) => joins(taken, perTeam, pickKey(pick), pick);
   };
   const fill = (picks: Pick[], slot: AnySlot) => {
-    const joins = canJoin(picks);
-    return priced.filter((pick) => fitsSlot(pick.role, slot) && joins(pick));
+    const fits = canJoin(picks);
+    return priced.filter((pick) => fitsSlot(pick.role, slot) && fits(pick));
   };
-  const cheapestFirst = (a: Pick, b: Pick) => cost(a) - cost(b);
   const dearestFirst = (a: Pick, b: Pick) => cost(b) - cost(a);
+  /** Each empty slot's picks in `order`, sorted once: a fill is tried twice for every candidate, and the
+   *  server gets a second a job (convex/admin/testManagerStore.ts). */
+  const sortedBySlot = (order: (a: Pick, b: Pick) => number) => {
+    const sorted = [...priced].sort(order).map((pick) => ({ pick, key: pickKey(pick), won: cost(pick) }));
+    return new Map(empty.map((slot) => [slot, sorted.filter(({ pick }) => fitsSlot(pick.role, slot))]));
+  };
+  const cheapest = sortedBySlot((a, b) => cost(a) - cost(b));
+  const dearest = sortedBySlot(dearestFirst);
   /** The cost of filling `slots` in turn, each with the first distinct pick within the cap in
    *  `order`; null if a slot has none. */
-  const completion = (picks: Pick[], slots: AnySlot[], order: typeof cheapestFirst): number | null => {
-    const chosen = [...picks];
+  const completion = (picks: Pick[], slots: AnySlot[], order: typeof cheapest): number | null => {
+    const perTeam = picksPerTeam(picks);
+    const taken = new Set(picks.map(pickKey));
     let total = 0;
     for (const slot of slots) {
-      const next = fill(chosen, slot).sort(order)[0];
+      const next = order.get(slot)!.find(({ pick, key }) => joins(taken, perTeam, key, pick));
       if (!next) return null;
-      chosen.push(next);
-      total += cost(next);
+      taken.add(next.key);
+      perTeam.set(next.pick.teamId, (perTeam.get(next.pick.teamId) ?? 0) + 1);
+      total += next.won;
     }
     return total;
   };
@@ -112,11 +123,11 @@ export function autoFill(
       const rest = restOf([...picks, pick]);
       return rest !== null && (budget === null || spent + cost(pick) + rest <= budget);
     });
-    const bySlot = affordable((chosen) => completion(chosen, empty, cheapestFirst));
+    const bySlot = affordable((chosen) => completion(chosen, empty, cheapest));
     const candidates = bySlot.length > 0 ? bySlot : affordable((chosen) => cheapestFill(chosen, empty));
     if (candidates.length === 0) throw new NoLegalFill(`Auto-fill found no pick for the ${slot} slot within the rules.`);
     const near = budget === null ? candidates : candidates.filter((pick) => {
-      const most = completion([...picks, pick], empty, dearestFirst);
+      const most = completion([...picks, pick], empty, dearest);
       return most !== null && spent + cost(pick) + most >= budget - gap;
     });
     const pick = near.length > 0 ? choose(near) : [...candidates].sort(dearestFirst)[0]!;

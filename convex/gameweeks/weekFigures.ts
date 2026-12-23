@@ -16,7 +16,7 @@ import { sum } from "../../shared/sum";
 import { storedGameweek } from "./pointsStore";
 import { weighPicks } from "./starAndFlop";
 import { average } from "./weekAverage";
-import { pickWeekPoints, scoreLineup, weekLineup, type PickWeekPoints } from "./weekPoints";
+import { scoreLineup, weekLineup, type PickWeekPoints } from "./weekPoints";
 
 /** Some managers' share of a gameweek's figures: how many score in it, their totals and their Captains'
  *  points added up, the highest of them, and how they hold each pick; with every pick's points so far. */
@@ -81,12 +81,15 @@ export function addTallies(pages: readonly TallyPage[]): WeekTally {
 const weekArgs = { season: v.id("seasons"), gameweek: v.number() };
 type Week = { season: Id<"seasons">; gameweek: number };
 
-/** A page of managers tallied with nothing stored, for a gameweek at its deadline. */
+/** A gameweek nobody has scored in yet. */
+const NOTHING_PLAYED: PickWeekPoints = { gamePoints: new Map(), weekPoints: new Map(), played: new Set() };
+
+/** A page of managers tallied with nothing stored, before anyone has scored: who holds each pick. */
 export const tallyPage = internalQuery({
   args: { ...weekArgs, paginationOpts: paginationOptsValidator },
   handler: async (ctx, { season, gameweek, paginationOpts }): Promise<TallyPage> => {
     const stored = await storedGameweek(ctx, season, gameweek, paginationOpts);
-    return { tally: tallyOf(stored, pickWeekPoints(stored.games, stored.rules), stored.state === "final"), continueCursor: stored.continueCursor, isDone: stored.isDone };
+    return { tally: tallyOf(stored, NOTHING_PLAYED, false), continueCursor: stored.continueCursor, isDone: stored.isDone };
   },
 });
 
@@ -112,11 +115,11 @@ export async function keepFigures(ctx: MutationCtx, week: Week, tally: WeekTally
   else await ctx.db.replace(before._id, row);
 }
 
-/** `keepFigures` for an action, which can't write. */
+/** `tallyPage`'s figures kept, before anyone has scored. */
 export const storeFigures = internalMutation({
-  args: { ...weekArgs, tally: weekTally, scored: v.boolean() },
-  handler: async (ctx, { tally, scored, ...week }): Promise<null> => {
-    await keepFigures(ctx, week, tally, scored);
+  args: { ...weekArgs, tally: weekTally },
+  handler: async (ctx, { tally, ...week }): Promise<null> => {
+    await keepFigures(ctx, week, tally, false);
     return null;
   },
 });

@@ -6,7 +6,7 @@ import { LCK_2027, pickOfPrice } from "../world/season";
 import { LCK } from "../world/season.fixture";
 import { ENTRIES_PER_PAGE } from "./pointsStore";
 import { BRO_SQUAD, T1_SQUAD, world, type Row } from "./pointsStore.fixture";
-import { addTallies, type TallyPage, type WeekFigures } from "./weekFigures";
+import { addTallies, keepFigures, type TallyPage, type WeekFigures } from "./weekFigures";
 
 type World = Awaited<ReturnType<typeof world>>;
 
@@ -16,17 +16,20 @@ const DOUBLE_CAPTAIN = buffNamed("doubleCaptain");
 
 const key = (team: string, role: string, handle?: string) => pickKey(pickOfPrice({ team, role: role as "mid", handle }));
 
-/** Gameweek 1's figures kept from every page of managers, as the finishing job keeps them, then read as a page does. */
-async function figures({ t, season }: World, scored = true): Promise<WeekFigures> {
+const read = ({ t }: World) => t.query(api.gameweeks.weekFigures.weekFigures, { ...LCK, gameweek: 1 });
+
+/** Gameweek 1's figures as the finishing job keeps them with every page's points, then read as a page does. */
+async function figures(w: World): Promise<WeekFigures> {
+  const { t, season } = w;
   const pages: TallyPage[] = [];
   for (let cursor: string | null = null, done = false; !done; ) {
-    const page: TallyPage = await t.query(internal.gameweeks.weekFigures.tallyPage, { season, gameweek: 1, paginationOpts: { cursor, numItems: ENTRIES_PER_PAGE } });
+    const page: TallyPage = await t.mutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { season, gameweek: 1, cursor });
     pages.push(page);
     cursor = page.continueCursor;
     done = page.isDone;
   }
-  await t.mutation(internal.gameweeks.weekFigures.storeFigures, { season, gameweek: 1, tally: addTallies(pages), scored });
-  return (await t.query(api.gameweeks.weekFigures.weekFigures, { ...LCK, gameweek: 1 }))!;
+  await t.run((ctx) => keepFigures(ctx, { season, gameweek: 1 }, addTallies(pages), true));
+  return (await read(w))!;
 }
 
 const pickOf = (week: WeekFigures, wanted: string) => week.picks.find((pick) => pick.key === wanted);
@@ -89,14 +92,18 @@ describe("a gameweek's figures over every manager (#758)", () => {
   test("before anyone has scored, ownership alone: no Average, average Captain or Highest", async () => {
     const w = await world();
     await w.entry("Ace", BRO_SQUAD);
-    const week = await figures(w, false);
+    const page = await w.t.query(internal.gameweeks.weekFigures.tallyPage, { season: w.season, gameweek: 1, paginationOpts: { cursor: null, numItems: ENTRIES_PER_PAGE } });
+    await w.t.mutation(internal.gameweeks.weekFigures.storeFigures, { season: w.season, gameweek: 1, tally: page.tally });
+    const week = (await read(w))!;
     expect(week).toMatchObject({ managers: 1, average: null, captain: null, highest: null });
     expect(pickOf(week, key("BRO", "mid", "Clozer"))).toMatchObject({ effectiveOwnership: 1.5 });
+    // His games are stored, and give nothing away.
+    expect(week.picks.every((pick) => pick.points === 0)).toBe(true);
   });
 
   test("with no managers there is nobody to average; a week with none kept is null", async () => {
     const w = await world();
-    expect(await w.t.query(api.gameweeks.weekFigures.weekFigures, { ...LCK, gameweek: 1 })).toBeNull();
+    expect(await read(w)).toBeNull();
     expect(await figures(w)).toMatchObject({ managers: 0, average: null, captain: null, highest: null });
   });
 
@@ -105,6 +112,6 @@ describe("a gameweek's figures over every manager (#758)", () => {
     const ace: Id<"entries"> = await w.entry("Ace", BRO_SQUAD);
     await figures(w);
     await w.t.run((ctx) => ctx.db.delete(ace));
-    expect((await w.t.query(api.gameweeks.weekFigures.weekFigures, { ...LCK, gameweek: 1 }))!.highest).toEqual({ points: 48, team: null });
+    expect((await read(w))!.highest).toEqual({ points: 48, team: null });
   });
 });

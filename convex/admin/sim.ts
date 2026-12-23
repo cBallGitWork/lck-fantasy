@@ -8,6 +8,7 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { beingRead } from "../feeds/live";
 import { replayDay } from "../feeds/replay";
 import { bookNext } from "../gameweeks/entryGameweeks";
 import { isOpen } from "../gameweeks/finishWeek";
@@ -40,7 +41,7 @@ export const simState = query({
     if (clock === null) return { sim: true, now: null };
     const competitions = await ctx.db.query("competitions").collect();
     const weeks = await Promise.all(competitions.map(({ name }) => anyWeekOpen(ctx, name, clock.now)));
-    return { sim: true, now: clock.now, gamesLeft: (await nextGame(ctx, clock.now)) !== null, weekLeft: weeks.includes(true), playing: pressPlaying(clock), replaying: (await replaying(ctx)).length, start: (await startOf(ctx)) === null ? null : simManagers() };
+    return { sim: true, now: clock.now, gamesLeft: (await nextGame(ctx, clock.now)) !== null, weekLeft: weeks.includes(true), playing: pressPlaying(clock), replaying: (await beingRead(ctx)).length, start: (await startOf(ctx)) === null ? null : simManagers() };
   },
 });
 
@@ -171,18 +172,14 @@ async function seriesLeft(ctx: QueryCtx, from: number): Promise<number> {
   return count;
 }
 
-/** The games still being read. On the sim every live game is a replay; one whose feed went down has
- *  raised its alert, so it holds nothing up while it is checked. */
-const replaying = (ctx: QueryCtx) => ctx.db.query("liveFrames").withIndex("by_state", (q) => q.eq("state", "polling")).collect();
-
 /** Both presses wait until the day's replays are final (spec/15, The clock). */
 async function refuseWhileReplaying(ctx: QueryCtx) {
-  const games = (await replaying(ctx)).length;
+  const games = (await beingRead(ctx)).length;
   if (games > 0) throw new Error(`Still replaying ${games} of the day's games: press again once they're final.`);
 }
 
 /** Books what the clock moving to `to` sets off, one job after another. Prices move at each deadline it passed,
- *  in turn (spec/02, Price moves), then each gameweek past its deadline and not final has its entries' points
+ *  in turn (spec/02, Price moves), then, once the day's replays have played, each gameweek past its deadline and not final has its entries' points
  *  stored, turns final after its last series (convex/gameweeks/finishWeek.ts, #758), and is checked against the backtest's scorer (spec/10, The road to launch, step 1; #401),
  *  and test managers make the week now open (#400). Points wait for the last move, as a split's first
  *  deadline keeps and fixes teams (spec/03, Between the splits). A move an earlier press failed at runs

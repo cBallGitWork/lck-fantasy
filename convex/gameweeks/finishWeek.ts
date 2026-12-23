@@ -9,6 +9,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internalAction, internalMutation, internalQuery, type ActionCtx, type QueryCtx } from "../_generated/server";
 import { hasOpenAlert, raiseAlert, raiseAlertOnce } from "../admin/alerts";
 import { isSim, markPlaying, now } from "../admin/clock";
+import { beingRead } from "../feeds/live";
 import { errorText } from "../helpers";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
 import { countedSeries } from "../schema";
@@ -16,7 +17,7 @@ import { moveRun } from "../squads/priceMoveStore";
 import { requireSeasonById } from "../world/season";
 import { isFinalSeries, pairKey } from "../world/series";
 import { teamCodesOf } from "../world/teams";
-import { DAYS_PER_WEEK, MS_PER_DAY } from "../../shared/time";
+import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_SECOND } from "../../shared/time";
 import { sum } from "../../shared/sum";
 import { zoneDate } from "../../shared/zone";
 import { pressArg } from "./entryGameweeks";
@@ -31,8 +32,12 @@ type Counted = NonNullable<Doc<"gameweeks">["counted"]>;
 /** What a storing of a gameweek's points counts, and whether it is the last, its final one. */
 const storingArg = { counted: v.array(countedSeries), last: v.boolean() };
 type Storing = { counted: Counted; last: boolean };
-/** What a gameweek's step is to do: a storing, or at its deadline, with no series final yet, its figures alone. */
-type Step = Storing | "figures";
+/** What a gameweek's step is to do: a storing; its figures alone, with no points to store yet; or, on the
+ *  sim, wait for the day's replays. */
+type Step = Storing | "figures" | "replays";
+
+/** How often a sim press looks whether the day's replays are over. */
+const REPLAYS_CHECK_MS = 10 * MS_PER_SECOND;
 
 /** How long after its deadline a gameweek should be over, an LCK week long: from then an admin is told
  *  what it waits for, and a week the league page never listed no longer waits for the page. */
@@ -70,14 +75,16 @@ export const openWeeks = internalQuery({
 /** Past its deadline and not final yet. */
 export const isOpen = ({ deadline, state }: Doc<"gameweeks">, at: number): boolean => deadlinePassed(deadline, at) && state !== "final";
 
-/** A gameweek's step in a sim press, then the check of what it stored (convex/admin/seasonCheck.ts, #401),
+/** A gameweek's step in a sim press, once the day's replays are over, then the check of what it stored (convex/admin/seasonCheck.ts, #401),
  *  which books what is left of the press (`then`). One that throws stops the press and is an admin alert:
  *  the next press runs it again. */
 export const playWeek = internalAction({
   args: { ...weekArgs, then: pressArg },
   handler: async (ctx, { then, ...week }): Promise<null> => {
     try {
-      if (await finishWeek(ctx, week)) await ctx.scheduler.runAfter(0, internal.admin.seasonCheck.checkGameweek, { ...week, cursor: null, then });
+      const done = await finishWeek(ctx, week);
+      if (done === "replays") await ctx.runMutation(internal.gameweeks.finishWeek.playWeekLater, { ...week, then });
+      else if (done === "stored") await ctx.scheduler.runAfter(0, internal.admin.seasonCheck.checkGameweek, { ...week, cursor: null, then });
       else await ctx.runMutation(internal.gameweeks.entryGameweeks.bookLeft, { season: week.season, left: then });
     } catch (e) {
       await ctx.runMutation(internal.gameweeks.finishWeek.weekFailed, { ...week, error: errorText(e) });
@@ -87,20 +94,30 @@ export const playWeek = internalAction({
   },
 });
 
+/** Books a gameweek's step again, the press still playing. */
+export const playWeekLater = internalMutation({
+  args: { ...weekArgs, then: pressArg },
+  handler: async (ctx, args): Promise<null> => {
+    await markPlaying(ctx, true);
+    await ctx.scheduler.runAfter(REPLAYS_CHECK_MS, internal.gameweeks.finishWeek.playWeek, args);
+    return null;
+  },
+});
+
 /** One step of a gameweek: its points stored a page of entries at a time where there is something new to
- *  count, then what they counted kept with the week's figures. Returns whether it stored them: at its
- *  deadline the figures alone are, as who holds each pick is fixed then, and no table moves. */
-async function finishWeek(ctx: ActionCtx, week: Week): Promise<boolean> {
+ *  count, then what they counted kept with the week's figures. Before there is anything
+ *  to count the figures alone are kept, as who holds each pick is fixed at the deadline, and no table moves. */
+async function finishWeek(ctx: ActionCtx, week: Week): Promise<"stored" | "replays" | null> {
   const step: Step | null = await ctx.runMutation(internal.gameweeks.finishWeek.startWeek, week);
-  if (step === null) return false;
+  if (step === null || step === "replays") return step;
   if (step === "figures") {
     const pages = await everyPage((paginationOpts): Promise<TallyPage> => ctx.runQuery(internal.gameweeks.weekFigures.tallyPage, { ...week, paginationOpts }));
-    await ctx.runMutation(internal.gameweeks.weekFigures.storeFigures, { ...week, tally: addTallies(pages), scored: false });
-    return false;
+    await ctx.runMutation(internal.gameweeks.weekFigures.storeFigures, { ...week, tally: addTallies(pages) });
+    return finishWeek(ctx, week);
   }
   const pages = await everyPage(({ cursor }): Promise<TallyPage> => ctx.runMutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { ...week, cursor, last: step.last }));
   await ctx.runMutation(internal.gameweeks.finishWeek.endWeek, { ...week, ...step, tally: addTallies(pages) });
-  return true;
+  return "stored";
 }
 
 /** Sets a gameweek live, and says what its points are to count; null with nothing new. It waits for its
@@ -125,8 +142,12 @@ export const startWeek = internalMutation({
       await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [...names, "late"], season: season._id }, competition, "ever");
     }
     if (!deadlinePassed(endOf(next), at) && (await moveRun(ctx, season._id, row.number)) === null) return null;
-    if (last || !sameSeries(counted, row.counted ?? [])) return { counted, last };
-    return (await figuresOf(ctx, week)) === null ? "figures" : null;
+    const toStore = last || !sameSeries(counted, row.counted ?? []);
+    // The sim's clock has already passed the day's series: they count once their replays have played (spec/15, The clock).
+    const held = toStore && isSim() && (await beingRead(ctx)).length > 0;
+    if (toStore && !held) return { counted, last };
+    if ((await figuresOf(ctx, week)) === null) return "figures";
+    return held ? "replays" : null;
   },
 });
 

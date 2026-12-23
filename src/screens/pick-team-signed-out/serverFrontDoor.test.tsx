@@ -5,7 +5,7 @@ import { getFunctionName, type FunctionReference } from "convex/server";
 import type { EffectCallback } from "react";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { PATHS } from "../../paths";
-import { NO_SIGN_IN, SignInProvider } from "../../parts";
+import { NO_SIGN_IN, SignInProvider, teamFull } from "../../parts";
 import { expectInOrder, htmlOn, plain, routerAt } from "../../testing/render";
 import { keptStorage, stubStorage } from "../../testing/storage";
 import { COMPETITION_ID, NAME_MAX, PLAYERS, RULES } from "./fixtures";
@@ -95,6 +95,25 @@ describe("a kept squad against the server's list (spec/09, Picking as a guest; #
     const moved = PLAYERS.map((p) => (pickOf(p).id === mid.id ? { ...p, team: "NEW" } : p));
     expect(stillListed(FULL, moved).starters.find((s) => s.slot === "mid")!.pick).toEqual({ ...mid, teamId: "NEW" });
     expect(stillListed(FULL, moved).bench).toEqual(FULL.bench);
+  });
+
+  // spec/01, The coach: he is kept even over the cap, and the next confirm is refused until it is back within it.
+  describe("kept players who have moved to one team put it over the cap", () => {
+    const cap = RULES.squad.teamCap!;
+    const movers = new Set(FULL.starters.filter((s) => s.slot !== "coach").slice(0, cap + 1).map((s) => s.pick.id));
+    const moved = PLAYERS.map((p) => (movers.has(pickOf(p).id) ? { ...p, team: "NEW" } : p));
+
+    test("Save team is off, saying why, as the server would refuse it", () => {
+      server.frontDoor = reads(moved);
+      const { markup } = open();
+      expectInOrder(plain(markup), ["Picked 9 / 9", `Team cap NEW ${cap + 1} / ${cap}`, teamFull(cap, "NEW")]);
+      expect(markup).toMatch(SAVE_OFF);
+    });
+
+    test("Auto-fill leaves the squad as it was, never whole and over the cap", () => {
+      const short = stillListed({ ...FULL, bench: [] }, moved);
+      expect(autoFilled(short, moved, RULES, () => 0.5)).toEqual(short);
+    });
   });
 
   test("while the players load, nobody is taken for gone: the kept squad stays whole", () => {

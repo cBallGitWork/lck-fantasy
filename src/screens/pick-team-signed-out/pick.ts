@@ -1,9 +1,9 @@
 // The front door's rules (spec/09, Picking as a guest): a guest picks nine into an empty squad, each
 // pick to his own role's slot, then the Flex, then the bench, within the team cap; Auto-fill fills
-// the rest; Save team is offered once all nine are picked and they fit the budget.
+// the rest; Save team is offered once all nine are picked, within the team cap and the budget.
 import { autoFill, NoLegalFill, randomChooser } from "../../../convex/signIn/autoFill";
 import { budgetProblems, type Prices } from "../../../convex/squads/budget";
-import { allPicks, pickKey, picksPerTeam, type Pick, type PlayerRole, type Squad, type SquadSettings, type StarterSlot } from "../../../convex/squads/squad";
+import { allPicks, pickKey, picksPerTeam, squadProblems, type Pick, type PlayerRole, type Squad, type SquadSettings, type StarterSlot } from "../../../convex/squads/squad";
 import { formatWon, NONE, teamFull } from "../../parts";
 import { BENCH_SLOTS, isBench, RIFT_SLOT_OF, squadSize, STARTER_SLOT_OF, type PersonRole, type SquadSlot } from "../../rift";
 import { WORDS, toPick } from "./words";
@@ -103,7 +103,8 @@ export function removeAt(squad: Squad, slot: SquadSlot): Squad {
 }
 
 /** Auto-fill: the empty places filled at random, close to the budget (convex/signIn/autoFill.ts). When no
- *  legal squad fits the money left, the squad comes back as it was (spec/09; Craig, 23 Dec 2026). */
+ *  legal squad fits the money left, the squad comes back as it was (spec/09; Craig, 23 Dec 2026), as it
+ *  does when it is already over the team cap. */
 export function autoFilled(squad: Squad, players: readonly GuestPlayer[], rules: FrontDoorRules, random: () => number = Math.random): Squad {
   try {
     return autoFill(squad, players.map(pickOf), pricesOf(players), rules.squad, { budget: rules.budget, gap: rules.autoFillGap }, randomChooser(random));
@@ -128,10 +129,13 @@ export function teamCapLine(squad: Squad, cap: number | null): string {
   return team === null ? of : `${team} ${of}`;
 }
 
-/** Why Save team is off, for the bar: `5 to pick`, or `0.3m over` after the money sign (spec/09); none when it can save. */
+/** Why Save team is off, for the bar: `5 to pick`, `Max 2 from T1` once a kept player's move put it over
+ *  the cap (spec/01, The coach), or `0.3m over` after the money sign (spec/09); none when it can save. */
 export function saveBlock(squad: Squad, players: readonly GuestPlayer[], rules: FrontDoorRules): string | undefined {
   const left = leftToPick(squad, rules.squad);
   if (left > 0) return toPick(left);
+  const overCap = squadProblems(squad, rules.squad).find((problem) => problem.rule === "overTeamCap");
+  if (overCap) return teamFull(overCap.cap, overCap.teamId);
   const [over] = budgetProblems(squad, pricesOf(players), rules.budget);
   if (over?.rule === "overBudget") return `${formatWon(over.cost - over.budget)} ${WORDS.over}`;
   return undefined;

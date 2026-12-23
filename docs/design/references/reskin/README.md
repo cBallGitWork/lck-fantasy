@@ -2,7 +2,11 @@
 
 Step 1 of the reskin: real pictures first, and what each one gives, before any look is written or
 drawn. Shot on 23 Dec 2026 in Chrome, 1316 wide (FPL, UCL) or 1512 wide (the rest): not 1440, the
-window would not go there. Other people's work, kept to learn from: never copied or shipped.
+window would not go there. The LEC's frames are cropped to the picture, 1320 or 1394 wide. Other
+people's work, kept to learn from: never copied or shipped.
+
+The site has two regions that share one UI and differ in colour, so another region can be added the
+same way (Craig, 23 Dec 2026). The LCK's and the LEC's broadcasts are the pair to read for that.
 
 The five signed-in shots (FPL's Pick Team, Status and Transfers; UCL Fantasy's Overview and My
 team) show an account, so they are not here: this repo is public. They are on Craig's Mac in
@@ -13,6 +17,7 @@ Every file's name ends `-2026-12-23.jpg`; the names below leave that off.
 ## Contents
 
 - [The LCK's 2026 broadcast](#the-lcks-2026-broadcast)
+- [The LEC's 2026 broadcast](#the-lecs-2026-broadcast)
 - [LoL Park and its fans](#lol-park-and-its-fans)
 - [Korean sports pages](#korean-sports-pages)
 - [FPL](#fpl)
@@ -35,6 +40,22 @@ https://www.youtube.com/watch?v=fQFeYy7ZqPU
 - `lck-2026-finals-arena-screens`: 1:40:00. The brush field again, with crest, score, crest.
 
 **Gives:** hierarchy by one huge figure and little else; everything two-sided is mirrored about a centre; a wide heavy face for figures and codes; a ground with movement in it; hairlines and square edges; role icon with name as the unit.
+
+## The LEC's 2026 broadcast
+
+Frames from a regular-season day, Summer Split week 5 day 1 (SK v TH, NAVI v VIT), on the LEC's
+channel, picked by Craig: https://www.youtube.com/watch?v=43kKbl-nA78
+
+- `lec-2026-summer-countdown`: 1:30. A bright ground running from blue at the left to mint at the right, flat, nothing on it. The clock is a very wide, heavy face in navy, the same kind of face as the LCK's. Under it two small lines of capitals, then the day's series stacked down the left: crest, code, two rings for the games, `VS`, a rule, the time. Two players cut out and very large, in their shirts.
+- `lec-2026-summer-studio-standings`: 45:00. A black studio lit by teal strips. On its wall, `TOP 6` and `TOP 4`: a teal header bar, then a row a team of code, bar and percentage; a bar at 100% is teal, the rest white.
+- `lec-2026-summer-draft`: 1:05:15. Ten columns, five a side, mirrored about a navy centre block that holds both crests and codes, the league's mark, the games as small squares and the patch. Each column is a tall portrait with the player's name set upright and a role icon at its foot; bans are small tiles above the outer ends. A thin teal rule runs over the top.
+- `lec-2026-summer-in-game`: 1:30:00. The scoreboard bar ends in teal for one side and orange for the other, each code over its record (`2W-4L`). At the foot, five rows mirrored about the gold gap: items, name, CS, K/D/A, then the same back out. Each side's player on camera, the name under in heavy condensed capitals.
+- `lec-2026-summer-studio-sofa`: 1:40:00. The desk is a grey sofa covered in plush toys. Behind it two screens on a teal to violet to orange ground cut by slanted stripes: the league's mark, and crest, score, `VS`, score, crest.
+
+The Summer Finals (MKOI v G2, https://www.youtube.com/watch?v=_FIISlt5g5Q) was looked at and not
+kept: the same countdown, draft and scoreboard, recoloured amber and cream for the event.
+
+**Gives:** the LCK's skeleton in other colours: mirrored about a centre, a countdown under one wide heavy clock, role icon with name. Teal and orange on navy where the LCK has violet and peach on violet-black; a bright ground as well as a dark one; a lighter voice (plush toys, big cut-out players); one layout that takes a whole new colour set for an event.
 
 ## LoL Park and its fans
 
@@ -93,6 +114,7 @@ Step 2 writes each look with its layout, density, type and colour taken from dif
 | | Layout | Density | Type | Colour |
 |---|---|---|---|---|
 | LCK broadcast | mirrored about a centre | sparse, one huge figure | wide heavy sans | violet-black with indigo and peach strokes |
+| LEC broadcast | the LCK's, mirrored about a centre | sparse, big cut-out players | wide heavy sans, condensed capitals for names | navy with teal and orange; blue to mint when light |
 | LoL Park and fans | pinned sheets, stickers | busy | marker, script, chunky | two flat colours a piece |
 | KBO | left links, wide tabs | 36px, twelve columns | heavy hangul heads | none |
 | K League | crest bar, crest filter | medium | heavy capitals | black and one red |
@@ -107,4 +129,5 @@ Step 2 writes each look with its layout, density, type and colour taken from dif
 - lolesports.com: off season, its schedule is empty.
 - Bundesliga's and LaLiga's fantasy games: phone apps only. The Bundesliga app's own shots are in `../pick-team/`.
 - A regular-season LCK broadcast (lineup cards, standings, player of the game): only the Grand Finals was looked at.
+- The LEC's arena crowd and its fans' own work, to set beside LoL Park's: only the studio was looked at.
 - Everything at phone width.

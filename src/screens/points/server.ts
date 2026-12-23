@@ -6,8 +6,7 @@ import { tierGaps, type TierGaps } from "../../../convex/leagues/tiers";
 import type { Ownership } from "../../../convex/gameweeks/starAndFlop";
 import { pickKey, pickKeysOf } from "../../../convex/squads/squad";
 import { yourWeek } from "../../../convex/gameweeks/yourWeek";
-import { TIER_CUTOFFS } from "../../../shared/region";
-import { YOUR_WEEK_PICKS } from "../../fixtures/competition";
+import { SEASON_DATA, TIER_CUTOFFS } from "../../../shared/region";
 import { count, momentIn, NONE, weekLine, weekSteps, type SeriesRow } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import { flexPlays, RIFT_SLOT_OF } from "../../rift";
@@ -78,7 +77,7 @@ function yourWeekOf(week: MyWeek, games: ShownWeek, figures: WeekFigures | null,
   const { lineup, multipliers } = scoringLineup(week, games);
   const ownership = new Map([...played].map(([key, { points }]) => [key, { key, points, effectiveOwnership: ownedOf(key) }]));
   const own = { lineup: lineup.filter(({ pick }) => played.has(pickKey(pick))), multipliers, squad: pickKeysOf(week.squad), played: new Set(played.keys()) };
-  const { stars, flop, killers } = yourWeek(ownership, own, null, { picks: YOUR_WEEK_PICKS });
+  const { stars, flop, killers } = yourWeek(ownership, own, null, SEASON_DATA.settings.yourWeek);
   const line = (label: WeekPick["label"]) => (one: Ownership): WeekPick => ({ label, name: nameOf(one.key), team: played.get(one.key)!.team, points: one.points, ownedPct: wholePct(one.effectiveOwnership) });
   return [...stars.map(line("Star")), ...(flop ? [line("Flop")(flop)] : []), ...killers.map(line("Killer"))];
 }
@@ -97,7 +96,11 @@ export interface PointsReads {
 /** Everyone's name by his key: those on sale, else your squad's own, else the id he goes by. */
 export function namesFrom(week: MyWeek, onSale: OnSale): (key: string) => string {
   const names = new Map([...week.names.map(({ key, name }) => [key, name] as const), ...onSale.map((pick) => [pickKey(pick), pick.name] as const)]);
-  return (key) => names.get(key) ?? idOfKey(key);
+  return (key) => {
+    const name = names.get(key);
+    if (name === undefined) console.error(`No name for ${key}: neither in the squad nor on sale.`);
+    return name ?? idOfKey(key);
+  };
 }
 
 /** Points' week. */

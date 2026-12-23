@@ -80,6 +80,9 @@
       "top": 5,
       "around": 2
     },
+    "yourWeek": {
+      "picks": 3
+    },
     "tierCutoffs": [
       {
         "tier": "challenger",

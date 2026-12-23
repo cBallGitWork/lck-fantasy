@@ -128,6 +128,15 @@ describe("the week's figures (spec/12, Points; #758)", () => {
     const boosted = yours(data({ buff: { effect: "benchBoost" } }, more, [], [], figures));
     expect(boosted.filter(([label]) => label === "Star").map(([, name]) => name)).toEqual(["Zeus", "Bidi", "T1"]);
   });
+
+  test("a pick nobody can name goes by his id, and says so in the log", () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const nameOf = namesFrom(MY_WEEK, ON_SALE);
+    expect([nameOf("player:Zeka"), logged.mock.calls.length]).toEqual(["Zekka", 0]);
+    expect(nameOf("player:Nobody")).toBe("Nobody");
+    expect(logged).toHaveBeenCalledWith(expect.stringContaining("player:Nobody"));
+    logged.mockRestore();
+  });
 });
 
 describe("your leagues", () => {

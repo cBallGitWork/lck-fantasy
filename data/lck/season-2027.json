@@ -27,6 +27,7 @@
     "signUpOpen": true,
     "overallSplits": true,
     "leagueTablePage": { "pageSize": 50, "top": 5, "around": 2 },
+    "yourWeek": { "picks": 3 },
     "tierCutoffs": [
       { "tier": "challenger", "division": null, "topPercent": 0.02 },
       { "tier": "grandmaster", "division": null, "topPercent": 0.06 },

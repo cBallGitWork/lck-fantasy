@@ -52,8 +52,12 @@ const recordOf = (played: readonly Doc<"series">[], codes: Codes, team: string):
 /** On the sim, the series being replayed: its clock has already passed them, so a record would give their results away. */
 async function replaying(ctx: QueryCtx): Promise<ReadonlySet<Id<"series"> | undefined>> {
   if (!isSim()) return new Set();
-  const games = (await beingRead(ctx)).map(({ esportsGameId }) => ctx.db.query("games").withIndex("by_oeId", (q) => q.eq("oeId", esportsGameId)).unique());
-  return new Set((await Promise.all(games)).map((game) => game?.series));
+  const held = (await beingRead(ctx)).map(async ({ esportsGameId }) => {
+    const game = await ctx.db.query("games").withIndex("by_oeId", (q) => q.eq("oeId", esportsGameId)).unique();
+    if (!game) console.error(`The game being replayed as ${esportsGameId} isn't stored: its series' result shows early in the records.`);
+    return game?.series;
+  });
+  return new Set(await Promise.all(held));
 }
 
 /** Null for no series of this season's, or one whose teams aren't both known yet. */

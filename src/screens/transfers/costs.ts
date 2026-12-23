@@ -22,9 +22,9 @@ export function pendingHit(rules: TransferRules, made: number): number {
 /** The points the `i`th transfer made now costs: none in an unlimited week or while free ones are left, then the hit. */
 export const hitOf = (rules: TransferRules, i: number) => (rules.unlimited || i < rules.freeTransfers ? 0 : rules.hitPoints);
 
-/** The bank after some moves: every sale in, every buy out. */
-export const bankAfter = (made: readonly { out: ListPlayer; in: ListPlayer | null }[], bank: number) =>
-  made.reduce((sum, m) => sum + m.out.priceWon - (m.in?.priceWon ?? 0), bank);
+/** The bank after some moves: every sale in, every buy out; none with the budget off. */
+export const bankAfter = (made: readonly { out: ListPlayer; in: ListPlayer | null }[], bank: number | null) =>
+  bank === null ? null : made.reduce((sum, m) => sum + m.out.priceWon - (m.in?.priceWon ?? 0), bank);
 
 /** The bank now. Below zero while over the budget. */
-export const bankNow = (squad: SquadPlayer[], plan: Plan, bank: number) => bankAfter(moves(squad, plan), bank);
+export const bankNow = (squad: SquadPlayer[], plan: Plan, bank: number | null) => bankAfter(moves(squad, plan), bank);

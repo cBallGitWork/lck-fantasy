@@ -95,6 +95,35 @@ export const confirmedIn = (week: string) => `Confirmed${DOT}${week}`;
 /** `Tue 9:10pm · −6 pts`: when a confirm was made and what it cost. */
 export const whenCost = (when: string, cost: string) => `${when}${DOT}${cost}`;
 
+/** Why Confirm stays off between the splits: when transfers open, and then that the split starts a new team (spec/03). */
+export const opensOn = (when: string) => `Transfers open ${when}`;
+export const NEW_TEAM_FIRST = "Pick your new team first";
+
+/** What a refusal opens with: what didn't happen. */
+export const NOT_DONE = { confirm: "Not confirmed.", undo: "Not undone." } as const;
+
+/** Why the server refused, by its rule (convex/squads/weekStore.ts), said after `NOT_DONE`. */
+export const REFUSED_WHY = {
+  signedOut: "Log in again first.",
+  noEntry: "Pick a team first.",
+  deadlinePassed: "The deadline has passed.",
+  notOpen: "This week isn't open yet.",
+  loading: "Next week is loading.",
+  noTeamYet: "Pick your team for the new split first.",
+  transfers: "Your squad has changed. Check it and try again.",
+  unpriced: "One player isn't on sale. Check your transfers.",
+  offRoster: "One player has a new team or role. Check your transfers.",
+  overBudget: "You're over budget.",
+  nothingToUndo: "Your transfers have changed.",
+  notLatestConfirm: "Your transfers have changed.",
+} as const;
+
+/** `Too many tries. Try again Thu 9:00am.`: the account's limit on confirms and Undos. */
+export const triesTill = (when: string) => `Too many tries. Try again ${when}.`;
+
+/** A confirm or an Undo the server couldn't be asked for, or failed at. */
+export const FAILED = { confirm: "Couldn't confirm. Try again.", undo: "Couldn't undo. Try again." } as const;
+
 /** `5 of 10`: games with a gold lead at 15, of those played. */
 export const of = (n: number, total: number) => `${n} of ${total}`;
 

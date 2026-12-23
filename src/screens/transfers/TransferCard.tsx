@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Crest, firstClick, formatWon, LinkGo, ordinal, pct, perGame, pointsOf } from "../../parts";
+import { Crest, firstClick, formatWon, LinkGo, NONE, ordinal, pct, perGame, pointsOf, pointsOrNone } from "../../parts";
 import { cardGo } from "../../paths";
 import { RiftCard } from "../../rift";
 import type { CardFacts } from "./card";
@@ -24,11 +24,11 @@ export function TransferCard({ player: p, facts, mine, onKey }: { player: ListPl
       role={p.role}
       marks={<span className="num">{formatWon(p.priceWon)}</span>}
       note={facts && seasonRank(facts.pointsRank, facts.among, p.role)}
-      figure={pointsOf(p.points)}
+      figure={pointsOrNone(p.stats?.points)}
     >
       {facts && (
         <dl className="transfers__card-strip">
-          <Stat k={WORDS.owned} figure={pct(p.ownedPct)} rank={ordinal(facts.ownedRank)} />
+          <Stat k={WORDS.owned} figure={p.stats ? pct(p.stats.ownedPct) : NONE} rank={ordinal(facts.ownedRank)} />
           {s && (
             <>
               <Stat k={WORDS.goldLead} figure={of(s.goldLead, s.games)} />

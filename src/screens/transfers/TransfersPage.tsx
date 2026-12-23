@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Deadline, LeaveGuard, PageFrame, PageHead, SideSponsor, useAnnounce, useDeadline, ViewToggle, type DeadlineAt } from "../../parts";
+import { Deadline, LeaveGuard, PageFrame, PageHead, SideSponsor, useAnnounce, useDeadline, useToast, ViewToggle, type DeadlineAt, type SaveOutcome } from "../../parts";
 import { PATHS } from "../../paths";
 import { RIFT_VIEW, type SquadSlot } from "../../rift";
 import type { CardFacts } from "./card";
@@ -8,7 +8,7 @@ import { Confirmed } from "./Confirmed";
 import { reviewBlock, type Confirm } from "./confirm";
 import { bankNow, freeLeft, freeShown, freeUsed, hitOf, pendingHit } from "./costs";
 import { byRole, lineupIds, type SlotHolder } from "./lineup";
-import { NO_FILTERS, roleFilterFor, type ListFilters } from "./list";
+import { firstFilters, roleFilterFor, type ListFilters } from "./list";
 import { add, EMPTY_PLAN, inSlot, isMade, moves, outOf, remove, restore, slotHolding, type ListPlayer, type Note, type Plan, type SquadPlayer, type Step, type TransferRules } from "./plan";
 import type { Fixture } from "./weekAgainst";
 import { PlayerList } from "./PlayerList";
@@ -23,18 +23,27 @@ import { YourTransfers } from "./YourTransfers";
 export const TRANSFER_VIEWS = [RIFT_VIEW, WORDS.listView] as const;
 export type View = (typeof TRANSFER_VIEWS)[number];
 
+/** Why Confirm is off, and until when, in ms: null until the page's data says otherwise. */
+export interface Shut {
+  why: string;
+  until: number | null;
+}
+
+/** What a confirm or an Undo does where nothing answers it, as in a picture. */
+const DONE = Promise.resolve<SaveOutcome>({ saved: true });
+
 export interface TransfersPageProps {
   /** The account menu's team name. */
   account: string;
   competition: string;
   /** `Week 4`. */
   week: string;
-  /** The last week whose points the List view shows. */
-  lastWeek: number;
+  /** The last week whose points the List view shows; null in the first. */
+  lastWeek: number | null;
   /** This week's deadline, the one Confirm is for. */
   deadline: DeadlineAt & { countdown: string };
-  /** The next gameweek's: the countdown turns to it once this week's passes (spec/12). */
-  nextDeadline: DeadlineAt;
+  /** The next gameweek's: the countdown turns to it once this week's passes (spec/12); null in the last. */
+  nextDeadline: DeadlineAt | null;
   /** The clock, in ms: with it the deadline counts down, and passing it on the open page clears the plan and locks Confirm (spec/12, Craig, 8 Dec 2026). */
   now?: () => number;
   squad: SquadPlayer[];
@@ -56,11 +65,11 @@ export interface TransfersPageProps {
   onViewChange?: (view: View) => void;
   /** Opens on the confirm sheet. */
   reviewing?: boolean;
-  /** Just after a deadline, while next week loads and prices move: no confirm (spec/03, After a deadline). */
-  loading?: boolean;
-  /** Each transfer by id, and the nine after them, arranged by role. */
-  onConfirm?: (transfers: { out: string; in: string }[], lineup: Record<SquadSlot, string>) => void;
-  onUndo?: (confirmId: string) => void;
+  /** Confirm is off, and why: just after a deadline, while next week loads and prices move, or between the splits (spec/03). */
+  shut?: Shut;
+  /** Each transfer by id, and the nine after them, arranged by role: done, or why not. */
+  onConfirm?: (transfers: { out: string; in: string }[], lineup: Record<SquadSlot, string>) => Promise<SaveOutcome>;
+  onUndo?: (confirmId: string) => Promise<SaveOutcome>;
 }
 
 /** Whose card shows before any tap: the latest bought, else the player just sold, else no one. */
@@ -73,7 +82,7 @@ function firstShown(squad: SquadPlayer[], plan: Plan): string | null {
  * Transfers (docs/design/approved/transfers/): the title line with the week, the deadline and the views;
  * the Rift with all nine by role (or List view's table) and beside it Your transfers and Confirmed; the
  * tapped player's card under both; the player list in the side column. The main column stays on screen
- * while the list scrolls.
+ * while the list scrolls. A confirm refused says why and keeps the plan.
  */
 export function TransfersPage(props: TransfersPageProps) {
   const { squad, rules, fixtures } = props;
@@ -82,14 +91,16 @@ export function TransfersPage(props: TransfersPageProps) {
   /**
    * Each plan is kept for the deadline it was made before: one made before a deadline that has since
    * passed clears (spec/12, Craig, 8 Dec 2026). The page opens with its plan made before this week's.
+   * It is kept for its squad too: a confirm or an Undo landing, from here or another page, clears it.
    */
-  const madeFor = `${props.deadline.at}${deadline.passed ? " passed" : ""}`;
-  const [planned, setPlanned] = useState({ for: props.deadline.at, plan: props.initialPlan ?? EMPTY_PLAN });
+  const openFor = [props.deadline.at, ...squad.map((p) => `${p.slot}:${p.id}`)].join(" ");
+  const madeFor = `${openFor}${deadline.passed ? " passed" : ""}`;
+  const [planned, setPlanned] = useState({ for: openFor, plan: props.initialPlan ?? EMPTY_PLAN });
   const plan = planned.for === madeFor ? planned.plan : EMPTY_PLAN;
   const setPlan = (next: Plan) => setPlanned({ for: madeFor, plan: next });
   const [view, setView] = useState<View>(props.view ?? RIFT_VIEW);
   /** The confirm sheet, open for the plan it was opened on: a deadline passing closes it with the plan. */
-  const [reviewingFor, setReviewingFor] = useState(props.reviewing ? props.deadline.at : null);
+  const [reviewingFor, setReviewingFor] = useState(props.reviewing ? openFor : null);
   const reviewing = reviewingFor === madeFor;
   const setReviewing = (open: boolean) => setReviewingFor(open ? madeFor : null);
   /** What the last step did, kept as the plan is: a deadline passing clears it. */
@@ -98,7 +109,9 @@ export function TransfersPage(props: TransfersPageProps) {
   const setNote = (next: Note | null) => setNoted({ for: madeFor, note: next });
   const picked = props.players.find((p) => p.id === props.picked);
   const [shown, setShown] = useState<string | null>(() => picked?.id ?? firstShown(squad, plan));
-  const [filters, setFilters] = useState<ListFilters>({ ...NO_FILTERS, role: picked?.role ?? roleFilterFor(squad, plan) });
+  const [filters, setFilters] = useState<ListFilters>(() => firstFilters(props.players, picked?.role ?? roleFilterFor(squad, plan)));
+  const [sending, setSending] = useState(false);
+  const { toast, say } = useToast();
 
   const all = moves(squad, plan);
   const done = all.filter(isMade);
@@ -142,6 +155,30 @@ export function TransfersPage(props: TransfersPageProps) {
     setPlan(EMPTY_PLAN);
     setNote(null);
   };
+  /** A confirm or an Undo on its way, one at a time: whether it was done, and if not why, said. */
+  const send = async (answer: Promise<SaveOutcome>) => {
+    setSending(true);
+    const outcome = await answer;
+    setSending(false);
+    if ("refused" in outcome) say(outcome.refused);
+    return "saved" in outcome;
+  };
+  const confirm = async () => {
+    setNote(null);
+    const sent = done.map((m) => ({ out: m.out.id, in: m.in.id }));
+    const confirmed = await send(props.onConfirm?.(sent, lineupIds(squad, plan)) ?? DONE);
+    setReviewing(false);
+    if (!confirmed) return;
+    reset();
+    announce(WORDS.confirmed);
+  };
+  /** Undo clears the changes not confirmed yet too (spec/03). */
+  const undo = (id: string) => {
+    reset();
+    void send(props.onUndo?.(id) ?? DONE);
+  };
+  const now = props.now?.();
+  const shut = props.shut && (props.shut.until === null || now === undefined || now < props.shut.until) ? props.shut.why : undefined;
   const chooseView = (next: View) => {
     setView(next);
     props.onViewChange?.(next);
@@ -194,17 +231,15 @@ export function TransfersPage(props: TransfersPageProps) {
             hit={hit}
             bank={bank}
             draft={all.map((m, i) => ({ ...m, hit: hitOf(rules, all.slice(0, i).filter(isMade).length) }))}
-            block={props.loading || deadline.passed ? WORDS.loading : reviewBlock(squad, plan, rules)}
+            block={deadline.passed ? WORDS.loading : (shut ?? reviewBlock(squad, plan, rules))}
             onReset={reset}
             onReview={() => setReviewing(true)}
           />
           <Confirmed
             week={props.week}
             confirms={props.confirms}
-            onUndo={(id) => {
-              reset();
-              props.onUndo?.(id);
-            }}
+            sending={sending}
+            onUndo={undo}
           />
         </div>
       </div>
@@ -220,17 +255,11 @@ export function TransfersPage(props: TransfersPageProps) {
           bankTo={bank}
           deadline={props.deadline}
           onBack={() => setReviewing(false)}
-          onConfirm={() => {
-            props.onConfirm?.(
-              done.map((m) => ({ out: m.out.id, in: m.in.id })),
-              lineupIds(squad, plan),
-            );
-            setReviewing(false);
-            reset();
-            announce(WORDS.confirmed);
-          }}
+          sending={sending}
+          onConfirm={() => void confirm()}
         />
       )}
+      {toast}
     </PageFrame>
   );
 }

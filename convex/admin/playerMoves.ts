@@ -2,7 +2,8 @@
 // the gameweek being picked for his price rows list him with it, at the price he had. Every squad
 // holding him keeps him, even over the cap; its next confirm must bring that team back within it
 // (convex/squads/weekStore.ts). No bank is topped up. His points stay his: a player is scored by his
-// handle, whichever team's games he plays in.
+// handle, whichever team's games he plays in. The season file loaded again leaves him where the admin
+// put him (convex/world/season.ts).
 import { v } from "convex/values";
 import { mutation, type MutationCtx } from "../_generated/server";
 import { gameweeksOf, openGameweek } from "../gameweeks/gameweek";
@@ -51,7 +52,7 @@ async function movePlayerFor(ctx: MutationCtx, args: { competition: string; year
   if (current === undefined) throw refuseMove({ rule: "noSuchPlayer", handle: args.handle });
   if (current.team === args.team) throw refuseMove({ rule: "sameTeam", team: args.team });
 
-  for (const row of his) if (row.fromGameweek >= open.number) await ctx.db.patch(row._id, { team: args.team });
+  for (const row of his) if (row.fromGameweek >= open.number) await ctx.db.patch(row._id, { team: args.team, setBy: "admin" });
   if (current.fromGameweek < open.number) {
     await ctx.db.insert("prices", { season: season._id, fromGameweek: open.number, team: args.team, role: current.role, handle: args.handle, won: current.won, ...academyOf(current), setBy: "admin" });
   }

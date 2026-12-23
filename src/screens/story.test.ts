@@ -122,7 +122,7 @@ test("Week 3 has one set of figures: Home, Points, Live and Perfect game", () =>
   const sets = [
     { points: HOME_LIVE.week.points, average: HOME_LIVE.week.average, highest: HOME_LIVE.week.highest },
     { points: POINTS_FIXTURE.total, average: POINTS_FIXTURE.average, highest: POINTS_FIXTURE.highest?.points },
-    { points: LIVE_NOW.panel.week.total, average: LIVE_NOW.panel.week.average, highest: LIVE_NOW.panel.week.highest },
+    { points: LIVE_NOW.panel.week.total, average: LIVE_NOW.panel.week.average, highest: LIVE_NOW.panel.week.highest?.points },
     { points: perfect?.yours, average: perfect?.average, highest: perfect?.highest },
   ];
   for (const set of sets) expect(set).toEqual({ points: MY_WEEK3.liveTotal, average: POINTS_WEEK.average, highest: POINTS_WEEK.highest });
@@ -133,7 +133,7 @@ test("Week 3 has one set of figures: Home, Points, Live and Perfect game", () =>
 test("every Highest › opens the top manager, whose week shows that Highest", () => {
   const top = PROFILES[TOP_MANAGER.id];
   const weekOf = (n: number) => top?.weeks.find((w) => w.week === n)?.points;
-  expect([HOME_LIVE.week.highestBy, POINTS_FIXTURE.highest?.by, LIVE_NOW.panel.week.highestBy, PERFECT_WEEKS.get(3)?.highestBy]).toEqual(Array(4).fill(TOP_MANAGER.id));
+  expect([HOME_LIVE.week.highestBy, POINTS_FIXTURE.highest?.by, LIVE_NOW.panel.week.highest?.by, PERFECT_WEEKS.get(3)?.highestBy]).toEqual(Array(4).fill(TOP_MANAGER.id));
   for (const [week, data] of POINTS_WEEKS) expect(weekOf(week), `Week ${week}`).toBe(data.highest?.points);
   for (const [week, data] of PERFECT_WEEKS) expect(weekOf(week), `Week ${week}`).toBe(data.highest);
   const overall = LEAGUES.overall?.tables.Season?.runs.flat().find((r) => r.managerId === TOP_MANAGER.id);

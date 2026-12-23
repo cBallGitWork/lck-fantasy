@@ -76,6 +76,8 @@ export const HEADS = {
   season: "Season",
   average: "Average",
   highest: "Highest",
+  /** Before a team's first deadline, on Points and Live. */
+  noPoints: "No points yet",
   player: "Player",
   role: "Role",
   series: "Series",

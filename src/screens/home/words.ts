@@ -47,9 +47,6 @@ export const FACT_WORD: Record<FactKind, string> = {
   sold: "Most sold",
 };
 
-/** The countdown's units, small after each figure: `3d 22h 45m`. */
-export const COUNTDOWN_UNIT = { days: "d", hours: "h", minutes: "m" } as const;
-
 /** `Week 4 deadline`: the Deadline panel's title. */
 export const deadlineTitle = (week: number) => `${weekName(week)} deadline`;
 

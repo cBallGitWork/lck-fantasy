@@ -1,10 +1,10 @@
-import { BuffIcon, count, FinalTag, GoLink, LinkGo, MainAction, NONE, OutlinedKey, Panel, pct, pointsOf, RankMove, Table, Tag, Time, weekLine, weekName } from "../../parts";
+import { BuffIcon, count, countdownFigures, FinalTag, GoLink, LinkGo, MainAction, NONE, OutlinedKey, Panel, pct, pointsOf, RankMove, Table, Tag, Time, weekLine, weekName } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
 import { NewsFlag, ROLE_NAME } from "../../rift";
 import type { HomeDeadline, HomeLeague, HomeWeek } from "./types";
 import "./side.css";
 import { FactLabel, Who } from "./who";
-import { COUNTDOWN_UNIT, deadlineTitle, WORDS } from "./words";
+import { deadlineTitle, WORDS } from "./words";
 
 /** What the Deadline panel's keys do; the route wires them. */
 export interface DeadlineKeys {
@@ -14,13 +14,12 @@ export interface DeadlineKeys {
 
 /** The countdown, Home's one key figure: its numbers large, its units small and grey; days only while there are any. */
 function CountdownFigure({ countdown }: { countdown: HomeDeadline["countdown"] }) {
-  const units = (["days", "hours", "minutes"] as const).filter((unit, i) => i > 0 || countdown[unit] > 0);
   return (
     <p className="home__count num">
-      {units.map((unit) => (
+      {countdownFigures(countdown).map(({ n, unit }) => (
         <span key={unit}>
-          {countdown[unit]}
-          <small>{COUNTDOWN_UNIT[unit]}</small>
+          {n}
+          <small>{unit}</small>
         </span>
       ))}
     </p>

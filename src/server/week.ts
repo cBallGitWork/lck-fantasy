@@ -16,6 +16,9 @@ export type OnSale = readonly (Pick & { won: number; name: string })[];
 /** Why a save, a confirm or an undo was refused, by its rule. */
 export type Refusal = WeekRefusal | WriteRefusal;
 
+/** A key's own id, as a squad's picks and a series' both name him: `Faker` of `player:Faker`. */
+export const idOfKey = (key: string) => key.slice(key.indexOf(":") + 1);
+
 /** A pick's id on a page and in an address: `faker`; a coach's is his team's, `t1`. */
 export const pageId = (pick: Pick) => pick.id.toLowerCase();
 

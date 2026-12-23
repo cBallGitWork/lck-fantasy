@@ -38,10 +38,10 @@ export type RestPlayer = Pick;
 export interface WeekTotal {
   week: number;
   total: number;
-  /** Null where the server keeps none yet: a dash, as Points. */
+  /** Null before anyone has scored: a dash, as Points. */
   average: number | null;
-  /** The week's Highest and the id of the manager who has it: Highest › opens their team that week, as FPL's does. */
-  highest: { points: number; by: string } | null;
+  /** The week's Highest and the id of the manager who has it: Highest › opens their team that week, as FPL's does, the number alone where they have no page (`by` null). */
+  highest: { points: number; by: string | null } | null;
   notFinal: boolean;
 }
 

@@ -3,16 +3,20 @@
 import type { MyLeague } from "../../../convex/leagues/page";
 import type { Standings } from "../../../convex/leagues/standings";
 import { tierGaps, type TierGaps } from "../../../convex/leagues/tiers";
-import { TIER_CUTOFFS } from "../../../shared/region";
+import type { Ownership } from "../../../convex/gameweeks/starAndFlop";
+import { pickKey, pickKeysOf } from "../../../convex/squads/squad";
+import { yourWeek } from "../../../convex/gameweeks/yourWeek";
+import { SEASON_DATA, TIER_CUTOFFS } from "../../../shared/region";
 import { count, momentIn, NONE, weekLine, weekSteps, type SeriesRow } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import { flexPlays, RIFT_SLOT_OF } from "../../rift";
 import { clockOf, wordsOf } from "../../server/games";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
 import type { ShownPick, ShownSeries, ShownWeek, ToCome } from "../../server/liveWeek";
-import { scoredWeek, type MyPick, type MyPoints, type MyWeek } from "../../server/myPoints";
-import { splitName } from "../../server/week";
-import type { ComingSeries, PointsData, PointsPlayer, PointsStarter, StartedSeries } from "./types";
+import { scoredWeek, scoringLineup, type MyPick, type MyPoints, type MyWeek } from "../../server/myPoints";
+import { idOfKey, splitName, type OnSale } from "../../server/week";
+import { headFigures, ownershipIn, wholePct, type WeekFigures } from "../../server/weekFigures";
+import type { ComingSeries, PointsData, PointsPlayer, PointsStarter, StartedSeries, WeekPick } from "./types";
 
 /** A series from a pick's side: his team's games won first. */
 function startedSeries(series: ShownSeries, played: ShownPick, zone: string): StartedSeries {
@@ -63,8 +67,44 @@ export function leaguesOf(leagues: readonly MyLeague[], tableOf: (league: string
   return { leagues: ranks, tierGaps: gaps };
 }
 
-/** Points' week. The Average, the Highest, the average Captain and Your week wait for the server to keep them. */
-export function dataOf(mine: MyPoints, week: MyWeek, weeks: NonNullable<MyPoints["weeks"]>, games: ShownWeek, zone: string): Omit<PointsData, "leagues" | "tierGaps"> {
+/** Your week (spec/12, Points, Your own week), by the game's own picks, among those who have played: his points
+ *  move with each reading, his effective ownership is the week's. None before the week's figures are in. */
+function yourWeekOf(week: MyWeek, games: ShownWeek, figures: WeekFigures | null, nameOf: (key: string) => string): WeekPick[] {
+  const ownedOf = ownershipIn(figures);
+  if (ownedOf === null) return [];
+  const played = new Map<string, { team: string; points: number }>();
+  for (const { key, team, points } of games.series.flatMap(({ picks }) => picks)) played.set(key, { team, points: (played.get(key)?.points ?? 0) + points });
+  const { lineup, multipliers } = scoringLineup(week, games);
+  const ownership = new Map([...played].map(([key, { points }]) => [key, { key, points, effectiveOwnership: ownedOf(key) }]));
+  const own = { lineup: lineup.filter(({ pick }) => played.has(pickKey(pick))), multipliers, squad: pickKeysOf(week.squad), played: new Set(played.keys()) };
+  const { stars, flop, killers } = yourWeek(ownership, own, null, SEASON_DATA.settings.yourWeek);
+  const line = (label: WeekPick["label"]) => (one: Ownership): WeekPick => ({ label, name: nameOf(one.key), team: played.get(one.key)!.team, points: one.points, ownedPct: wholePct(one.effectiveOwnership) });
+  return [...stars.map(line("Star")), ...(flop ? [line("Flop")(flop)] : []), ...killers.map(line("Killer"))];
+}
+
+/** What Points' week is drawn from; `figures` is null before the week's are in, `nameOf` names a pick by his key. */
+export interface PointsReads {
+  mine: MyPoints;
+  week: MyWeek;
+  weeks: NonNullable<MyPoints["weeks"]>;
+  games: ShownWeek;
+  figures: WeekFigures | null;
+  nameOf: (key: string) => string;
+  zone: string;
+}
+
+/** Everyone's name by his key: those on sale, else your squad's own, else the id he goes by. */
+export function namesFrom(week: MyWeek, onSale: OnSale): (key: string) => string {
+  const names = new Map([...week.names.map(({ key, name }) => [key, name] as const), ...onSale.map((pick) => [pickKey(pick), pick.name] as const)]);
+  return (key) => {
+    const name = names.get(key);
+    if (name === undefined) console.error(`No name for ${key}: neither in the squad nor on sale.`);
+    return name ?? idOfKey(key);
+  };
+}
+
+/** Points' week. */
+export function dataOf({ mine, week, weeks, games, figures, nameOf, zone }: PointsReads): Omit<PointsData, "leagues" | "tierGaps"> {
   const { total, starters, bench } = scoredWeek(week, games);
   const playerOf = ({ pick, id, name, captain, points, before, by, counts, played }: MyPick): PointsPlayer & Pick<PointsStarter, "captain"> => ({
     name,
@@ -79,7 +119,7 @@ export function dataOf(mine: MyPoints, week: MyWeek, weeks: NonNullable<MyPoints
       ...played.map((one) => startedSeries(one.series, one.pick, zone)),
       ...games.toCome.filter(({ teams }) => teams.includes(pick.teamId)).map((one) => comingSeries(one, pick.teamId, zone)),
     ],
-    ...(by !== undefined && before !== undefined && { captain: { before, by, average: null } }),
+    ...(by !== undefined && before !== undefined && { captain: { before, by, average: figures?.captain ?? null } }),
   });
   const live = games.series.find((series) => series.live !== undefined);
   const to = (n: number): Go => ({ to: PATHS.pointsWeek, params: { week: String(n) } });
@@ -90,12 +130,11 @@ export function dataOf(mine: MyPoints, week: MyWeek, weeks: NonNullable<MyPoints
     weekNumber: week.gameweek,
     total,
     final: games.final,
-    average: null,
-    highest: null,
+    ...headFigures(figures),
     live: live?.live && { home: live.teams[0], away: live.teams[1], game: live.live.game },
     starters: starters.map((one) => ({ ...playerOf(one), slot: RIFT_SLOT_OF[one.slot], plays: flexPlays(RIFT_SLOT_OF[one.slot], RIFT_SLOT_OF[one.pick.role]) })),
     bench: bench.map(playerOf),
-    yourWeek: [],
+    yourWeek: yourWeekOf(week, games, figures, nameOf),
     series: [...games.series, ...games.toCome].map((series) => seriesRow(series, zone)),
   };
 }

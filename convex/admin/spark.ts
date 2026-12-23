@@ -9,7 +9,8 @@ import { REGION_SEASON } from "../../shared/region";
 import { seeded } from "../../shared/seeded";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
-import { deleteLeague } from "../leagues/store";
+import { deleteLeague } from "../leagues/privateLeagues";
+import { membershipsOf } from "../leagues/rows";
 import { autoFill, randomChooser } from "../signIn/autoFill";
 import { signUpMarket, storeNewTeam } from "../signIn/store";
 import { findSeason, LCK_2027, requireSeason, storeSeason } from "../world/season";
@@ -107,7 +108,7 @@ async function clearAccount(ctx: MutationCtx, user: Doc<"users">) {
 }
 
 async function clearEntry(ctx: MutationCtx, entry: Id<"entries">) {
-  const memberships = await ctx.db.query("leagueEntries").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
+  const memberships = await membershipsOf(ctx, entry);
   for (const membership of memberships) {
     const league = await ctx.db.get(membership.league);
     // A private league goes with its maker, who can never leave it, and takes this membership with it.

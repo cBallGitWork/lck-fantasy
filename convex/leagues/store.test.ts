@@ -1,7 +1,7 @@
 import { refusal } from "../refusal.setup";
 import { describe, expect, test } from "vitest";
 import { setWriteLimit } from "../signIn/writeLimits.setup";
-import { as, entryOf, kinds, make, newEntry, passDeadlines, passFirstDeadline, patchSettings, setLeagueCaps, store, world } from "./store.setup";
+import { as, entryOf, kinds, make, newEntry, onPage, passDeadlines, passFirstDeadline, patchSettings, setLeagueCaps, store, world } from "./store.setup";
 
 describe("leagues every manager joins", () => {
   test("a new manager is in Overall, their country's league and their team's, each made once", async () => {
@@ -85,11 +85,11 @@ describe("private leagues", () => {
     const craig = await entryOf(t, "Faker Fan", "GB", t1);
     const sam = await entryOf(t, "Sam's Squad", "KR", gen);
     const { league, code } = await make(t, craig);
-    await (await as(t, sam)).mutation(store.joinPrivateLeague, { entry: sam, code: ` ${code.toLowerCase()} ` });
-    await (await as(t, sam)).mutation(store.joinPrivateLeague, { entry: sam, code });
+    await (await onPage(t, sam)).join(` ${code.toLowerCase()} `);
+    await (await onPage(t, sam)).join(code);
     expect(await kinds(t, sam)).toEqual(["overall", "country", "team", "Pub League"]);
     expect((await (await as(t, craig)).query(store.leaguesOf, { entry: craig })).find((l) => l._id === league)?.size).toBe(2);
-    expect(await (await as(t, sam)).mutation(store.joinPrivateLeague, { entry: sam, code: "NOPE-2222" })).toEqual({
+    expect(await (await onPage(t, sam)).join("NOPE-2222")).toEqual({
       wrong: { rule: "noCode", code: "NOPE-2222" },
     });
   });
@@ -109,7 +109,7 @@ describe("private leagues", () => {
     const craig = await entryOf(t, "Faker Fan", "GB", t1);
     const sam = await entryOf(t, "Sam's Squad", "KR", gen);
     const { code } = await make(t, craig);
-    const join = async (tried: string) => (await as(t, sam)).mutation(store.joinPrivateLeague, { entry: sam, code: tried });
+    const join = async (tried: string) => (await onPage(t, sam)).join(tried);
     for (let i = 0; i < 10; i++) expect(await join(`NOPE-${i}`)).toMatchObject({ wrong: { rule: "noCode" } });
     expect(await refusal(join(code))).toEqual({ rule: "joinPaused", retryAt: expect.any(Number) });
     expect(await kinds(t, sam)).toEqual(["overall", "country", "team"]);
@@ -125,7 +125,7 @@ describe("private leagues", () => {
     await setWriteLimit(t, "leagues", { count: 1, perHours: 1 });
     await make(t, sam, "Sam's League");
     for (const tried of [code, "NOPE-2222"]) {
-      expect(await refusal((await as(t, sam)).mutation(store.joinPrivateLeague, { entry: sam, code: tried }))).toMatchObject({ rule: "tooManyWrites", kind: "leagues" });
+      expect(await refusal((await onPage(t, sam)).join(tried))).toMatchObject({ rule: "tooManyWrites", kind: "leagues" });
     }
   });
 
@@ -133,7 +133,7 @@ describe("private leagues", () => {
     const { t, t1, lck } = await world();
     const sam = await entryOf(t, "Sam's Squad", "KR", t1);
     await patchSettings(t, lck, { wrongCodeLimit: undefined });
-    const join = async () => (await as(t, sam)).mutation(store.joinPrivateLeague, { entry: sam, code: "NOPE-2222" });
+    const join = async () => (await onPage(t, sam)).join("NOPE-2222");
     for (let i = 0; i < 10; i++) await join();
     expect(await refusal(join())).toMatchObject({ rule: "tooManyWrites", kind: "leagues" });
   });
@@ -147,7 +147,7 @@ describe("private leagues", () => {
       const entry = await newEntry(t, `Member ${i}`, "GB", t1);
       await t.run((ctx) => ctx.db.insert("leagueEntries", { league, entry }));
     }
-    expect(await (await as(t, sam)).mutation(store.joinPrivateLeague, { entry: sam, code })).toEqual({ joined: league });
+    expect(await (await onPage(t, sam)).join(code)).toEqual({ joined: league });
   });
 
   test("up to the cap of private leagues, and a size cap when the data sets one (spec/08-leagues.md:61)", async () => {
@@ -157,7 +157,7 @@ describe("private leagues", () => {
     await setLeagueCaps(t, lck, 1, 1);
     const { code } = await make(t, craig);
     expect(await refusal(make(t, craig, "Two"))).toEqual({ rule: "privateLeagueCap", cap: 1 });
-    expect(await refusal((await as(t, sam)).mutation(store.joinPrivateLeague, { entry: sam, code }))).toEqual({ rule: "leagueFull", size: 1 });
+    expect(await refusal((await onPage(t, sam)).join(code))).toEqual({ rule: "leagueFull", size: 1 });
   });
 
   test("the cap is the season's data, never the call's: 25 in data/lck (spec/08-leagues.md:61)", async () => {
@@ -175,20 +175,20 @@ describe("private leagues", () => {
     const sam = await entryOf(t, "Sam's Squad", "GB", t1);
     const jo = await entryOf(t, "Jo's Rift", "GB", t1);
     const { league, code } = await make(t, craig);
-    for (const entry of [sam, jo]) await (await as(t, entry)).mutation(store.joinPrivateLeague, { entry, code });
+    for (const entry of [sam, jo]) await (await onPage(t, entry)).join(code);
 
-    expect(await refusal((await as(t, sam)).mutation(store.renamePrivateLeague, { entry: sam, league, name: "Mine" }))).toEqual({ rule: "notMaker" });
-    await (await as(t, craig)).mutation(store.renamePrivateLeague, { entry: craig, league, name: "Office Rift" });
+    expect(await refusal((await onPage(t, sam)).rename(league, "Mine"))).toEqual({ rule: "notMaker" });
+    await (await onPage(t, craig)).rename(league, "Office Rift");
     expect(await kinds(t, sam)).toContain("Office Rift");
 
-    await (await as(t, craig)).mutation(store.removeFromPrivateLeague, { entry: craig, league, member: jo });
+    await (await onPage(t, craig)).remove(league, jo);
     expect(await kinds(t, jo)).toEqual(["overall", "country", "team"]);
 
-    await (await as(t, sam)).mutation(store.leavePrivateLeague, { entry: sam, league });
+    await (await onPage(t, sam)).leave(league);
     expect(await kinds(t, sam)).toEqual(["overall", "country", "team"]);
-    expect(await refusal((await as(t, craig)).mutation(store.leavePrivateLeague, { entry: craig, league }))).toEqual({ rule: "makerLeaves" });
+    expect(await refusal((await onPage(t, craig)).leave(league))).toEqual({ rule: "makerLeaves" });
 
-    await (await as(t, craig)).mutation(store.deletePrivateLeague, { entry: craig, league });
+    await (await onPage(t, craig)).delete(league);
     expect(await kinds(t, craig)).toEqual(["overall", "country", "team"]);
     expect(await t.run((ctx) => ctx.db.get(league))).toBeNull();
   });
@@ -197,7 +197,7 @@ describe("private leagues", () => {
     const { t, t1 } = await world();
     const craig = await entryOf(t, "Faker Fan", "GB", t1);
     const { league } = await make(t, craig);
-    expect(await refusal((await as(t, craig)).mutation(store.removeFromPrivateLeague, { entry: craig, league, member: craig }))).toEqual({ rule: "makerLeaves" });
+    expect(await refusal((await onPage(t, craig)).remove(league, craig))).toEqual({ rule: "makerLeaves" });
     expect(await kinds(t, craig)).toContain("Pub League");
   });
 
@@ -205,7 +205,7 @@ describe("private leagues", () => {
     const { t, t1 } = await world();
     const craig = await entryOf(t, "Faker Fan", "GB", t1);
     const { league } = await make(t, craig);
-    expect(await refusal((await as(t, craig)).mutation(store.renamePrivateLeague, { entry: craig, league, name: "  " }))).toEqual({ rule: "noName" });
+    expect(await refusal((await onPage(t, craig)).rename(league, "  "))).toEqual({ rule: "noName" });
     expect(await kinds(t, craig)).toContain("Pub League");
   });
 
@@ -214,7 +214,7 @@ describe("private leagues", () => {
     const craig = await entryOf(t, "Faker Fan", "GB", t1);
     await setWriteLimit(t, "leagues", { count: 2, perHours: 1 });
     const { league } = await make(t, craig);
-    const rename = async (name: string) => (await as(t, craig)).mutation(store.renamePrivateLeague, { entry: craig, league, name });
+    const rename = async (name: string) => (await onPage(t, craig)).rename(league, name);
     await rename("Office Rift");
     expect(await refusal(rename("Home Rift"))).toMatchObject({ rule: "tooManyWrites", kind: "leagues" });
     expect(await kinds(t, craig)).toContain("Office Rift");
@@ -226,17 +226,17 @@ describe("private leagues", () => {
     const sam = await entryOf(t, "Sam's Squad", "GB", t1);
     const jo = await entryOf(t, "Jo's Rift", "GB", t1);
     const { league, code } = await make(t, craig);
-    for (const entry of [sam, jo]) await (await as(t, entry)).mutation(store.joinPrivateLeague, { entry, code });
+    for (const entry of [sam, jo]) await (await onPage(t, entry)).join(code);
 
-    await (await as(t, craig)).mutation(store.removeFromPrivateLeague, { entry: craig, league, member: jo });
-    expect(await (await as(t, jo)).mutation(store.joinPrivateLeague, { entry: jo, code })).toEqual({ wrong: { rule: "removed" } });
+    await (await onPage(t, craig)).remove(league, jo);
+    expect(await (await onPage(t, jo)).join(code)).toEqual({ wrong: { rule: "noCode", code } });
     expect(await kinds(t, jo)).toEqual(["overall", "country", "team"]);
 
-    await (await as(t, sam)).mutation(store.leavePrivateLeague, { entry: sam, league });
-    await (await as(t, sam)).mutation(store.joinPrivateLeague, { entry: sam, code });
+    await (await onPage(t, sam)).leave(league);
+    await (await onPage(t, sam)).join(code);
     expect(await kinds(t, sam)).toContain("Pub League");
 
-    await (await as(t, craig)).mutation(store.deletePrivateLeague, { entry: craig, league });
+    await (await onPage(t, craig)).delete(league);
     expect(await t.run((ctx) => ctx.db.query("leagueRemovals").collect())).toEqual([]);
   });
 });

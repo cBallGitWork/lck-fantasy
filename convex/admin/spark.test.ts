@@ -64,10 +64,10 @@ test("clearing takes a run's leagues, joins, removals and wrong codes with it, a
   await make(1, OTHER_RUN);
   const before = await rowsLeft();
   const [maker, joiner, removed] = await make(3);
-  const { league, code } = await signedInAs(t, maker!.userId).mutation(internal.leagues.store.createPrivateLeague, { entry: maker!.entry, name: "Hunt", startGameweek: maker!.firstGameweek });
-  for (const { userId, entry } of [joiner!, removed!]) await signedInAs(t, userId).mutation(internal.leagues.store.joinPrivateLeague, { entry, code });
-  await signedInAs(t, maker!.userId).mutation(internal.leagues.store.removeFromPrivateLeague, { entry: maker!.entry, league, member: removed!.entry });
-  await signedInAs(t, joiner!.userId).mutation(internal.leagues.store.joinPrivateLeague, { entry: joiner!.entry, code: "NOPE-0000" });
+  const { league, code } = await signedInAs(t, maker!.userId).mutation(api.leagues.page.createLeague, { ...REGION_SEASON, name: "Hunt", startGameweek: maker!.firstGameweek });
+  for (const { userId } of [joiner!, removed!]) await signedInAs(t, userId).mutation(api.leagues.page.joinLeague, { ...REGION_SEASON, code });
+  await signedInAs(t, maker!.userId).mutation(api.leagues.page.removeFromLeague, { ...REGION_SEASON, league, member: removed!.entry });
+  await signedInAs(t, joiner!.userId).mutation(api.leagues.page.joinLeague, { ...REGION_SEASON, code: "NOPE-0000" });
   const during = await rowsLeft();
   expect(during).toMatchObject({ leagueRemovals: 1, wrongCodes: 1 });
   expect(during.accountWrites).toBeGreaterThan(before.accountWrites!);
@@ -80,8 +80,8 @@ test("clearing takes a run's leagues, joins, removals and wrong codes with it, a
 test("a run's account in another run's league leaves that league standing", async () => {
   const [host] = await make(1, OTHER_RUN);
   const [guest] = await make(1);
-  const { code } = await signedInAs(t, host!.userId).mutation(internal.leagues.store.createPrivateLeague, { entry: host!.entry, name: "Theirs", startGameweek: host!.firstGameweek });
-  await signedInAs(t, guest!.userId).mutation(internal.leagues.store.joinPrivateLeague, { entry: guest!.entry, code });
+  const { code } = await signedInAs(t, host!.userId).mutation(api.leagues.page.createLeague, { ...REGION_SEASON, name: "Theirs", startGameweek: host!.firstGameweek });
+  await signedInAs(t, guest!.userId).mutation(api.leagues.page.joinLeague, { ...REGION_SEASON, code });
   await clear();
   expect(await privateLeagues()).toHaveLength(1);
 });

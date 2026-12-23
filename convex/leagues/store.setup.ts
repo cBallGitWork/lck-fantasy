@@ -1,7 +1,7 @@
 // The leagues store's test world: an LCK season, two teams, managers entered into their leagues.
 // Multi-dotted, as test.setup.ts, so Convex never deploys it.
 import { convexTest } from "convex-test";
-import { internal } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { patchGameweek } from "../gameweeks/gameweek.setup";
 import schema from "../schema";
@@ -12,6 +12,7 @@ import { storeTeam } from "../world/teams.fixture";
 import { MS_PER_HOUR } from "../../shared/time";
 
 export const store = internal.leagues.store;
+const page = api.leagues.page;
 
 /** The test world, typed by the schema, so a run reads its tables and indexes. */
 export type T = Awaited<ReturnType<typeof world>>["t"];
@@ -71,6 +72,23 @@ export async function as(t: T, entry: Id<"entries">) {
   return signedInAs(t, account);
 }
 
+/** The Leagues page's private league calls, as the entry's account makes them in the entry's season. */
+export async function onPage(t: T, entry: Id<"entries">) {
+  const caller = await as(t, entry);
+  const season = await t.run(async (ctx) => {
+    const { competition, year } = (await ctx.db.get((await ctx.db.get(entry))!.season))!;
+    return { competition: (await ctx.db.get(competition))!.name, year };
+  });
+  return {
+    create: (name: string, startGameweek: number) => caller.mutation(page.createLeague, { ...season, name, startGameweek }),
+    join: (code: string) => caller.mutation(page.joinLeague, { ...season, code }),
+    rename: (league: Id<"leagues">, name: string) => caller.mutation(page.renameLeague, { ...season, league, name }),
+    remove: (league: Id<"leagues">, member: Id<"entries">) => caller.mutation(page.removeFromLeague, { ...season, league, member }),
+    delete: (league: Id<"leagues">) => caller.mutation(page.deleteLeague, { ...season, league }),
+    leave: (league: Id<"leagues">) => caller.mutation(page.leaveLeague, { ...season, league }),
+  };
+}
+
 /** The same manager's entry in another season, entered into its three leagues. */
 export async function secondEntry(t: T, first: Id<"entries">, season: Id<"seasons">, teamName: string, favouriteTeam: Id<"teams">) {
   const entry = await t.run(async (ctx) => {
@@ -98,7 +116,7 @@ export const kinds = async (t: T, entry: Id<"entries">) =>
   (await (await as(t, entry)).query(store.leaguesOf, { entry })).map((l) => (l.kind === "private" ? l.name : l.kind));
 
 export const make = async (t: T, entry: Id<"entries">, name = "Pub League", startGameweek = 1) =>
-  (await as(t, entry)).mutation(store.createPrivateLeague, { entry, name, startGameweek });
+  (await onPage(t, entry)).create(name, startGameweek);
 
 /** A season's settings with `changes` over them, as Craig would tune them in its data; one changed to
  *  undefined is taken out. */

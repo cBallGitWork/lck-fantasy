@@ -1,4 +1,5 @@
-import teams from "../../../data/lck/teams.json";
+import lck from "../../../data/lck/teams.json";
+import lec from "../../../data/lec/teams.json";
 import { contrast } from "../../theme/contrast";
 import { color } from "../../theme/tokens";
 import "./TeamBar.css";
@@ -6,9 +7,12 @@ import "./TeamBar.css";
 /** The least contrast with the panel's ground at which a bar still shows: under it, a kit's next colour is tried. */
 const SEEN = 2.5;
 
+/** Every region's teams with their kits' colours. */
+const TEAMS = [...lck.teams, ...lec.teams];
+
 /** Each team's bar colour: the first of its kit's colours (body, pattern, collar) that shows on the ground. */
 const BAR: Record<string, string> = Object.fromEntries(
-  teams.teams.map((team) => [team.code, [team.primary, team.secondary, team.accent].find((kit) => contrast(kit, color.paper) >= SEEN) ?? color.text]),
+  TEAMS.map((team) => [team.code, [team.primary, team.secondary, team.accent].find((kit) => contrast(kit, color.paper) >= SEEN) ?? color.text]),
 );
 
 /** A team's bar colour, for a part that draws its colour as an edge or a rule (Series' board and game lines). */
@@ -25,7 +29,7 @@ export interface TeamBanner {
 }
 
 const BANNERS: Record<string, TeamBanner> = Object.fromEntries(
-  teams.teams.map((team) => {
+  TEAMS.map((team) => {
     const [best, other] = [team.accent, team.secondary].sort((a, b) => contrast(b, team.primary) - contrast(a, team.primary)) as [string, string];
     const words = contrast(best, team.primary) >= READS ? best : [color.text, color.bg].sort((a, b) => contrast(b, team.primary) - contrast(a, team.primary))[0]!;
     return [team.code, { ground: team.primary, words, rule: other }];

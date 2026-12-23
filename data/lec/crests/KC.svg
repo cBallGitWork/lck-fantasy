@@ -1,0 +1,13 @@
+<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+<path d="M8 6 H112 V56 C112 88 90 106 60 116 C30 106 8 88 8 56 Z" fill="#0A0E1A" stroke="#00CCFF" stroke-width="3.5" stroke-linejoin="round"></path>
+<circle cx="60" cy="54" r="44" fill="none" stroke="#00CCFF" stroke-width="2.5"></circle>
+<circle cx="60" cy="54" r="31" fill="none" stroke="#00CCFF" stroke-width="1.5"></circle>
+
+<defs><path id="r8t" d="M26.01 69.85 A37.5 37.5 0 1 1 93.99 69.85"></path>
+<path id="r8b" d="M26.89 71.61 A37.5 37.5 0 0 0 93.11 71.61"></path></defs>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" font-size="8.2" fill="#00CCFF" letter-spacing="0.5" dominant-baseline="central"><textPath href="#r8t" startOffset="50%">KARMINE CORP</textPath></text>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" font-size="6.2" fill="#00CCFF" letter-spacing="0.5" dominant-baseline="central"><textPath href="#r8b" startOffset="50%">PARIS</textPath></text>
+<g transform="translate(60 55) scale(0.78) translate(-60 -61)">
+<ellipse cx="60" cy="61" rx="31" ry="12" fill="none" stroke="#00CCFF" stroke-width="5.5" transform="rotate(-15 60 61)"></ellipse>
+<path d="M45 40 H56 V58 L69 40 H82 L66 60 L82 82 H69 L56 64 V82 H45 Z" fill="#00CCFF" stroke="#0A0E1A" stroke-width="3" paint-order="stroke" stroke-linejoin="miter"></path></g>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" x="60" y="106" font-size="6.2" fill="#00CCFF" letter-spacing="0.5" dominant-baseline="central">2020</text></svg>

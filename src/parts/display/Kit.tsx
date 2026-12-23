@@ -2,8 +2,8 @@ import { measureVar, type MeasureKey } from "../../theme/tokens";
 import { byFileName } from "../util/byFileName";
 import "./Kit.css";
 
-/** Each team's kit, held as data per competition (`data/lck/shirts/<code>.svg`), keyed by team code. */
-const KITS = byFileName(import.meta.glob<string>("../../../data/lck/shirts/*.svg", { eager: true, query: "?url", import: "default" }));
+/** Each team's kit, held as data per competition (`data/<region>/shirts/<code>.svg`), keyed by team code. */
+const KITS = byFileName(import.meta.glob<string>("../../../data/*/shirts/*.svg", { eager: true, query: "?url", import: "default" }));
 
 /** A team's kit file, or nothing where none is drawn: the one home of the kits, for this part and the Rift's shirt. */
 export const kitUrl = (team: string): string | undefined => KITS[team];

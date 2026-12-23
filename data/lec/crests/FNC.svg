@@ -1,0 +1,9 @@
+<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+<path d="M14 6 H106 V46 C106 76 86 94 60 104 C34 94 14 76 14 46 Z" fill="#000" stroke="#FF5900" stroke-width="4" stroke-linejoin="round"></path>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" x="60" y="16" font-size="6.2" fill="#FF5900" letter-spacing="0.5" dominant-baseline="central">EST. 2004</text>
+<g transform="translate(60 56) scale(0.92) translate(-60 -59)"><path d="M58 82 C42 82 24 68 20 38 L33 40 C37 58 46 68 58 68 Z" fill="#FF5900"></path>
+<path d="M62 82 C78 82 96 68 100 38 L87 40 C83 58 74 68 62 68 Z" fill="#FF5900"></path>
+<path d="M60 36 L67 48 L60 60 L53 48 Z" fill="#FF5900"></path></g>
+<path d="M3 96 H17 V113 H3 L8 104.5 Z" fill="#A33A00"></path><path d="M117 96 H103 V113 H117 L112 104.5 Z" fill="#A33A00"></path>
+<path d="M12 91 H108 V109 H12 Z" fill="#FF5900" stroke="#000" stroke-width="1.2"></path>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" x="60" y="100.5" font-size="8.2" fill="#000" letter-spacing="0.5" dominant-baseline="central" textLength="88" lengthAdjust="spacingAndGlyphs">FNATIC · LONDON</text></svg>

@@ -1,0 +1,27 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SK Gaming shirt"><defs><path id="s18-torso" d="M37 12 Q49 18 61 12 L75 16 L73.5 40 L74 91 Q49 96 25 91 L25.5 40 L23 16 Z"/><path id="s18-near" d="M37 12 L23 15.5 Q12.5 20 5 39 L17 47 L25.5 38 Z"/><path id="s18-far" d="M61 12 L75 15.5 Q84.5 20 90.5 37 L80.5 44.5 L73.5 37 Z"/>
+<clipPath id="s18-clip"><use href="#s18-torso"/><use href="#s18-near"/><use href="#s18-far"/></clipPath>
+<clipPath id="s18-tclip"><use href="#s18-torso"/></clipPath><clipPath id="s18-nclip"><use href="#s18-near"/></clipPath><clipPath id="s18-fclip"><use href="#s18-far"/></clipPath>
+<linearGradient id="s18-shade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>
+<linearGradient id="s18-vshade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".06"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+<radialGradient id="s18-glow" cx=".38" cy=".3" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<g id="s18-light"><g clip-path="url(#s18-clip)">
+<rect width="100" height="100" fill="url(#s18-shade)"/><rect width="100" height="100" fill="url(#s18-vshade)"/>
+<ellipse cx="40" cy="38" rx="22" ry="26" fill="url(#s18-glow)"/>
+<path d="M69 15 L75 16 L73.5 40 L74 92 L68.5 93 L68.5 40 Z" fill="#000" opacity=".14"/>
+<path d="M61 12 L75 15.5 Q84.5 20 90.5 37 L80.5 44.5 L73.5 37 Z" fill="#000" opacity=".14"/>
+<path d="M17 47 L25.5 38" stroke="#000" stroke-opacity=".3" stroke-width="1.4"/><path d="M80.5 44.5 L73.5 37" stroke="#000" stroke-opacity=".3" stroke-width="1.4"/>
+<path d="M29 62 Q35 70 31 84" stroke="#000" stroke-opacity=".1" stroke-width="2" fill="none"/><path d="M64 56 Q60 68 65 80" stroke="#000" stroke-opacity=".09" stroke-width="1.8" fill="none"/>
+<path d="M26 41 Q31 44 30 50" stroke="#000" stroke-opacity=".12" stroke-width="1.2" fill="none"/><path d="M73 41 Q68 44 69 50" stroke="#000" stroke-opacity=".12" stroke-width="1.2" fill="none"/>
+<path d="M25 90 Q49 95 74 90" stroke="#000" stroke-opacity=".18" stroke-width="1" fill="none"/></g>
+<g fill="none" stroke="#000" stroke-opacity=".6" stroke-width="1" stroke-linejoin="round"><use href="#s18-near"/><use href="#s18-far"/><use href="#s18-torso"/></g></g>
+<path id="s18-maker" d="M-2.6 2.2 L-0.6 -2.2 L2.8 -2.2 L2.2 -1 L0.2 -1 L-0.2 -0.1 L1.6 -0.1 L1.1 1 L-0.7 1 L-1.2 2.2 Z"/></defs><g clip-path="url(#s18-clip)"><rect width="100" height="100" fill="#5B32C8"/>
+<g stroke="#7A58DA" stroke-width=".55" fill="none"><path d="M20 62 Q34 58 40 68 Q46 80 60 76 Q72 72 80 80"/><path d="M20 66 Q34 62 40 72 Q46 84 60 80 Q72 76 80 84"/><path d="M30 16 L36 34 L28 37"/><path d="M62 16 L66 30 L72 34"/><path d="M34 86 L46 90 L54 86"/><path d="M28 74 L35 82"/><path d="M64 60 L70 66"/></g>
+<g stroke="#D6CBF7" stroke-width=".7" fill="none" stroke-opacity=".8"><path d="M38 13 Q32 26 25.6 38"/><path d="M60 13 Q66 26 73.4 38"/></g>
+<g clip-path="url(#s18-tclip)"><rect x="0" y="40" width="100" height="16" fill="#C9B8F5"/></g>
+<path d="M5 39 L17 47 L18.7 44.5 L6.7 36.5 Z" fill="#5B32C8"/><path d="M6.7 36.5 L18.7 44.5" stroke="#C9B8F5" stroke-width="1"/><path d="M90.5 37 L80.5 44.5 L78.8 42 L88.8 34.6 Z" fill="#5B32C8"/><path d="M88.8 34.6 L78.8 42" stroke="#C9B8F5" stroke-width="1"/>
+<text x="49.5" y="51.6" text-anchor="middle" font-family='"Arial Black","Helvetica Neue",Arial,sans-serif' font-weight="900"  font-size="8.5" textLength="32" lengthAdjust="spacingAndGlyphs" fill="#3F1F9E" >FERNKOM</text>
+<svg x="56" y="22" width="12" height="12" viewBox="0 0 120 120">
+<path d="M16 6 H104 V64 C104 92 84 108 60 116 C36 108 16 92 16 64 Z" fill="#3D1A78" stroke="#FFF" stroke-width="3.5" stroke-linejoin="round"></path>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" x="60" y="17" font-size="8.2" fill="#FFF" letter-spacing="0.5" dominant-baseline="central">SK GAMING</text>
+<path d="M84 37 H50 A11 11 0 0 0 39 48 V57.5 H81 V70 A11 11 0 0 1 70 81 H36" fill="none" stroke="#FFF" stroke-width="12.5"></path>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" x="60" y="97" font-size="6.2" fill="#FFF" letter-spacing="0.5" dominant-baseline="central">KÖLN · 1997</text></svg><use href="#s18-maker" transform="translate(37 29)" fill="#fff"/></g><use href="#s18-light"/><path d="M37 12 Q49 8.5 61 12 Q49 17.5 37 12 Z" fill="#4A26AE"/><path d="M37 12 Q49 8.5 61 12" stroke="#C9B8F5" stroke-width="1.6" fill="none"/><path d="M36.6 12 Q49 19.6 61.4 12" stroke="#5B32C8" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M38.4 12.4 Q49 18 59.6 12.4" fill="none" stroke="#C9B8F5" stroke-width=".8"/></svg>

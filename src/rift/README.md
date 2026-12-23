@@ -9,7 +9,7 @@ The Rift view and Card view: the map, the tiles, the shirts, the role icons, the
 - `MarkBadge.tsx`: the Captain's C, round and filled, one way everywhere, `small`, `card` or `sheet`; `Mark` and `MARK_NAME`. The page places it.
 - `SlotName.tsx`: a slot's label on a tile or a lineup card; the Flex's with its hover, Any role.
 - `RoleIcon.tsx`: the role icons: top, jungle, mid, bot, support, coach, flex.
-- `Shirt.tsx`: a team's kit (`data/lck/shirts/`), as a tile wears it, or the plain shirt with a team code.
+- `Shirt.tsx`: a team's kit (`data/<region>/shirts/`), as a tile wears it, or the plain shirt with a team code.
 - `roles.ts`: role names, the five player roles (`ROLE_KEYS`), the lineup order, the squad's size (`squadSize`), the role a Flex plays (`flexPlays`); a player's role or coach (`PersonRole`), the squad's nine places (`SquadSlot`, `SQUAD_SLOTS`, `BENCH_SLOTS`, `isBench`), and the server's slots as the Rift's and back (`RIFT_SLOT_OF`, `STARTER_SLOT_OF`).
 - `sort.ts`: how a list of players to pick from is sorted, one with no figure yet last.
 - `words.ts`: the Rift's words, and those the squad's screens share: `SQUAD_WORDS`, a role's players as a group (`ROLE_PLURAL`), and the player lists' (`LIST_WORDS`, `SORT_WORDS`, `sortLabel`, `teamLabel`, `keyFor`).

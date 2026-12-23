@@ -9,7 +9,7 @@ import { now } from "../admin/clock";
 import type { TestManagerStyle } from "../admin/testManagers";
 import { refuse } from "../refusal";
 import { gameweeksOf, openGameweek } from "../gameweeks/gameweek";
-import { marketAt, requireSeason, seasonArgs } from "../world/season";
+import { findSeason, marketAt, requireSeason, seasonArgs } from "../world/season";
 import { joinAutoLeagues } from "../leagues/store";
 import { teamCodesOf } from "../world/teams";
 import { buyPricesAt, squadCost, type Prices } from "../squads/budget";
@@ -189,8 +189,9 @@ export const hasTeam = query({
   args: seasonArgs,
   handler: async (ctx, args) => {
     const account = await requireSignedIn(ctx);
-    const { season } = await requireSeason(ctx, args.competition, args.year);
-    return (await entryOf(ctx, account, season._id)) !== null;
+    // Every page asks, so with no season stored, as after the sim's Wipe, nobody has a team and /admin still opens.
+    const found = await findSeason(ctx, args.competition, args.year);
+    return found !== null && (await entryOf(ctx, account, found.season._id)) !== null;
   },
 });
 

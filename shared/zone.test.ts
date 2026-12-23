@@ -1,9 +1,17 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { daysBefore, nextMidnight, zoneDate, zoneYear } from "./zone";
 
 const KST = "Asia/Seoul";
 /** A moment in Seoul in Jan 2027, `day` days after the 12th. */
 const kst = (day: number, hour: number, minute = 0) => Date.UTC(2027, 0, 12 + day, hour - 9, minute);
+
+// Convex stops a job whose own code runs for a second, and a season of deadlines is read once a manager.
+test("a zone's clock is made once, however many moments are read", () => {
+  const made = vi.spyOn(Intl, "DateTimeFormat");
+  for (let day = 0; day < 20; day++) zoneDate(kst(day, 8), "Asia/Tokyo");
+  expect(made).toHaveBeenCalledTimes(1);
+  made.mockRestore();
+});
 
 describe("zoneDate", () => {
   test("is the instant's date in the zone, not in UTC", () => {

@@ -9,7 +9,7 @@ export const costLabel = (hit: number) => (hit > 0 ? hitPts(hit) : WORDS.free);
  * Confirmed · Week 4, the panel under Your transfers (approved/transfers/, What binds 5): each confirm
  * this week, newest first, with when and what it cost; only the newest has Undo (spec/03).
  */
-export function Confirmed({ week, confirms, onUndo }: { week: string; confirms: Confirm[]; onUndo: (id: string) => void }) {
+export function Confirmed({ week, confirms, sending, onUndo }: { week: string; confirms: Confirm[]; /** A confirm or an Undo is on its way: Undo is off. */ sending?: boolean; onUndo: (id: string) => void }) {
   if (confirms.length === 0) return null;
   return (
     <Panel title={confirmedIn(week)} band className="transfers__confirmed">
@@ -20,7 +20,7 @@ export function Confirmed({ week, confirms, onUndo }: { week: string; confirms: 
             <span className="transfers__when quiet">{whenCost(c.local, costLabel(c.hit))}</span>
           </div>
           {i === 0 && (
-            <button type="button" className="transfers__undo key-outlined" onClick={() => onUndo(c.id)}>
+            <button type="button" className="transfers__undo key-outlined" disabled={sending} onClick={() => onUndo(c.id)}>
               {WORDS.undo}
             </button>
           )}

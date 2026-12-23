@@ -49,17 +49,14 @@ export const SQUAD: SquadPlayer[] = PICK_TEAM_SQUAD.map((p) => ({
   team: p.team,
   role: p.role,
   priceWon: mToWon(p.priceM),
-  weekPoints: weekPointsOf(p.name, 3),
-  form: p.form,
-  points: statsOf(p.name).points,
-  ownedPct: statsOf(p.name).ownedPct,
+  stats: { weekPoints: weekPointsOf(p.name, 3), form: p.form, points: statsOf(p.name).points, ownedPct: statsOf(p.name).ownedPct },
   mark: p.mark,
 }));
 
 /** A player in Stats' list: his form follows from his season points, his Week 3 is every page's. */
 function listed(name: string): ListPlayer {
   const { role, team, priceM, points, ownedPct } = statsOf(name);
-  return { id: playerId(name), name, team, role, priceWon: mToWon(priceM), weekPoints: weekPointsOf(name, 3), form: formOf(points), points, ownedPct };
+  return { id: playerId(name), name, team, role, priceWon: mToWon(priceM), stats: { weekPoints: weekPointsOf(name, 3), form: formOf(points), points, ownedPct } };
 }
 
 /** The picture's list (Stats' figures where Stats lists him), and Stats' coaches so the Coach can be sold too. */

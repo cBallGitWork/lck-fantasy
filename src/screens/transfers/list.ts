@@ -1,6 +1,6 @@
 // The list of who to buy: its filters, its sort, and the role it opens on.
 
-import { SQUAD_SLOTS, type PersonRole, type SortKey } from "../../rift";
+import { firstSort, highestFirst, SQUAD_SLOTS, type PersonRole, type SortKey } from "../../rift";
 import { inSlot, outOf, type ListPlayer, type Plan, type SquadPlayer } from "./plan";
 
 /** The list's no-filter value, for role and team alike. */
@@ -17,17 +17,20 @@ export interface ListFilters {
 /** The list with nothing filtered, best points first. */
 export const NO_FILTERS: ListFilters = { role: ALL, search: "", team: ALL, sort: "points" };
 
-const SORT_VALUE: Record<SortKey, (p: ListPlayer) => number> = {
-  points: (p) => p.points,
+const SORT_VALUE: Record<SortKey, (p: ListPlayer) => number | null> = {
+  points: (p) => p.stats?.points ?? null,
   price: (p) => p.priceWon,
-  owned: (p) => p.ownedPct,
+  owned: (p) => p.stats?.ownedPct ?? null,
 };
+
+/** The list as it opens: on `role`, by points, or by price while any player has none yet, as the front door's (spec/09). */
+export const firstFilters = (players: readonly ListPlayer[], role: RoleFilter): ListFilters => ({ ...NO_FILTERS, role, sort: firstSort(players.map(SORT_VALUE.points)) });
 
 /** The role tab the list opens on: the sold player's role once someone is sold, All roles before (approved/transfers/, What binds 9). */
 export const roleFilterFor = (squad: SquadPlayer[], plan: Plan): RoleFilter => (plan.replacing ? outOf(squad, plan.replacing).role : ALL);
 
 /**
- * The list: everyone not standing in the squad who matches the filters, best first by the sort. None is
+ * The list: everyone not standing in the squad who matches the filters, best first by the sort, one with no figure yet last. None is
  * greyed: a buy that can't be made is refused when tried, with why (Craig, 16 Nov 2026).
  */
 export function listRows(squad: SquadPlayer[], plan: Plan, players: ListPlayer[], filters: ListFilters): ListPlayer[] {
@@ -39,5 +42,5 @@ export function listRows(squad: SquadPlayer[], plan: Plan, players: ListPlayer[]
     .filter((p) => filters.role === ALL || p.role === filters.role)
     .filter((p) => filters.team === ALL || p.team === filters.team)
     .filter((p) => p.name.toLowerCase().includes(query))
-    .sort((a, b) => value(b) - value(a));
+    .sort(highestFirst(value));
 }

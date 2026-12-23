@@ -1,6 +1,7 @@
-// Every screen's path, in one home: the router, the top bar and every link read it.
+// Every screen's path, in one home: the router, the top bar and every link read it. Each is inside its
+// region: the router puts the region's address in front (`/lck/points`, #738).
 
-import { REGION } from "../shared/region";
+import { CLOSED_REGION, REGION_BASE } from "../shared/region";
 
 export const PATHS = {
   home: "/",
@@ -27,8 +28,8 @@ export const PATHS = {
   /** One week's new prices, so a week can be linked: `/price-changes/4`. */
   priceChangesWeek: "/price-changes/$week",
   settings: "/settings",
-  /** The region's hub at the region's own address: `/lck` (#374). */
-  hub: REGION.hub,
+  /** The league's own page; the region's bare address, `/lck`, is its Home (spec/16; Craig, 9 Dec 2026). */
+  hub: "/schedule",
   playerCard: "/player/$playerId",
   coachCard: "/coach/$coachId",
   profile: "/manager/$managerId",
@@ -147,6 +148,19 @@ export function pathTo(go: Go): string {
   return `${path}${query}${go.hash ? `#${go.hash}` : ""}`;
 }
 
+/** A link's whole address on this site, its region's in front, for what the router doesn't write: a copied link, a step in the history. */
+export const addressOf = (go: Go): string => insideRegion(pathTo(go));
+
+/** Whether an address is a region's: `/lck` and `/LCK/points` are `/lck`'s. */
+const isIn = (address: string, base: string) => base !== "" && `${address.toLowerCase()}/`.startsWith(`${base}/`);
+
+/** A path inside a region as its whole address: `/points` in `/lck` gives `/lck/points`, its Home `/lck`. The address of a region the site doesn't open stays, for its page to say so. */
+export const insideRegion = (path: string, base = REGION_BASE): string =>
+  base === "" || (CLOSED_REGION && isIn(path, `/${CLOSED_REGION.toLowerCase()}`)) ? path : `${base}${path === "/" ? "" : path}`;
+
+/** The way back: `/lck/points` in `/lck` gives `/points`, and an address with no region's stays. */
+export const outOfRegion = (address: string, base = REGION_BASE): string => (isIn(address, base) ? address.slice(base.length) || "/" : address);
+
 /** The search key a card opens with, naming the page that opened it: `/player/faker?from=pickTeam`. */
 export const CARD_FROM_SEARCH = "from";
 
@@ -177,7 +191,7 @@ export const BUY_SEARCH = "buy";
 /** Transfers on a player's role with him picked, as a card's Buy opens it (Craig, 1 Dec 2026, on #585). */
 export const transfersBuying = (id: string) => `${PATHS.transfers}?${BUY_SEARCH}=${encodeURIComponent(id)}`;
 
-/** The search keys the hub keeps its view under, so Back from a card it opened comes back to it: `/lck?tab=Teams&team=T1`. */
+/** The search keys the hub keeps its view under, so Back from a card it opened comes back to it: `/schedule?tab=Teams&team=T1`. */
 export const HUB_SEARCH = { tab: "tab", stage: "stage", fixturesWeek: "fixtures", resultsWeek: "results", team: "team" } as const;
 
 /** The search keys Stats keeps its view under, so a reload, Back or a pasted link opens it again: `/stats?role=mid&team=T1&figures=Per+game` (spec/12, The pages). */

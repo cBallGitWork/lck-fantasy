@@ -7,7 +7,7 @@ import { firstPage, type FirstPageCut } from "../../../convex/leagues/tables";
 import { overallTier, type Tier } from "../../../convex/leagues/tiers";
 import type { WriteRefusal } from "../../../convex/signIn/writeLimits";
 import { HEADS, momentIn } from "../../parts";
-import { leagueJoinGo, pathTo } from "../../paths";
+import { leagueJoinGo, addressOf } from "../../paths";
 import { REGION, SEASON_DATA, TIER_CUTOFFS } from "../../../shared/region";
 import { joinLine } from "./forms";
 import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, ScoringWeek, StandingRow, Standings, TableTab } from "./types";
@@ -103,7 +103,7 @@ export function pageWithMe(rows: readonly StandingRow[], pageSize: number): numb
 }
 
 /** A private league's link, as Copy link gives it: it opens Join a league with the code in (spec/08). */
-export const joinLink = (code: string) => new URL(pathTo(leagueJoinGo(code)), location.origin).href;
+export const joinLink = (code: string) => new URL(addressOf(leagueJoinGo(code)), location.origin).href;
 
 /** The line for a league action the server refused, in `zone`, the manager's: the cap, Join paused, the
  *  account's league-write limit, or that it couldn't be done. Anything but a refusal is logged too, never only said (PHILOSOPHY.md). */

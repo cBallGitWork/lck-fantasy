@@ -1,6 +1,7 @@
 // The made-up Split 1's Weeks 1 to 4: their series and deadlines, Weeks 3 and 4 at the pictures' moments.
 
-import { SEASON_DATA as season, SEASON_FILE } from "../../shared/region";
+// The made-up story is the LCK's January 2027, whichever region and season a site opens.
+import season from "../../data/lck/season-2027.json";
 import type { SeriesRow } from "../parts";
 import type { TeamCode } from "./competition";
 import { MS_PER_MINUTE, MS_PER_WEEK } from "../../shared/time";
@@ -123,7 +124,7 @@ const WEEK4_DEADLINE_AT = deadlineOf(4);
 
 function deadlineOf(gameweek: number): string {
   const deadline = season.gameweeks.find((g) => g.number === gameweek)?.deadline;
-  if (deadline === undefined) throw new Error(`Gameweek ${gameweek} is not in ${SEASON_FILE}`);
+  if (deadline === undefined) throw new Error(`Gameweek ${gameweek} is not in data/lck/season-2027.json`);
   return deadline;
 }
 

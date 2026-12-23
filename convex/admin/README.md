@@ -4,13 +4,13 @@ Admin tools: the server's one clock, the sim's Next day and Play to end, alerts,
 
 - `access.ts`: who may use the admin section: a signed-in account named in `ADMIN_ACCOUNTS` on the deployment, its Convex Auth ids comma separated (#617). `access.setup.ts` signs a test in as the admin.
 - Next day, Play to end and setting the sim's clock are refused (`notSim`) on any deployment not marked as the sim (`clock.ts`'s `requireSim`, #617).
-- `alerts.ts`: admin alerts, each a stored row on the admin's list with its kind (`alertKinds.ts`), what it names, and open until an admin closes it; the first of a region's match day also emails the admin, tried again when it fails (spec/11, Live; #401, #708). Its table is `alertTables.ts`, held apart from schema.ts.
+- `alerts.ts`: admin alerts, each a stored row on the admin's list with its kind (`alertKinds.ts`), what it names, its season where it has one, and open until an admin closes it; the first of a region's match day also emails the admin, tried again when it fails (spec/11, Live; #401, #708). Its table is `alertTables.ts`, held apart from schema.ts.
 - `forfeits.ts`: `enterForfeit`, an admin entering a forfeited series: its coaches score the win and loss with no games played (spec/05; #661).
 - `pageErrors.ts`: `reportPageError`, a page error in a manager's browser stored as a `pageError` alert naming its page, cut short, each stored once an hour and the hour's total capped (#620).
 - `backtestScorer.ts`: the backtest's scorer, a manager's week re-derived by code apart from the game's, for the check (#401).
 - `seasonCheck.ts`: the sim's check: the game's week against the backtest's, each difference a points mismatch alert (#401).
 - `playerMoves.ts`: `movePlayer`, an admin moving a player to another team mid-split: from the gameweek being picked for, his price rows show the new team at his price; a squad holding him keeps him over the cap until its next confirm (spec/01; #663).
-- `priceSpread.ts` and `seasonReport.ts`: the end-of-season report on the Report tab: open alerts, mismatches, the price spread and moves (#401).
+- `priceSpread.ts` and `seasonReport.ts`: the end-of-season report on the Report tab: the season's open alerts and the site's own, its mismatches, the price spread and moves (#401, #768).
 - `clock.ts`: the one clock every server read and write takes its "now" from: real time on the real site, the stored moment on the sim (`FLOL_SIM=true`), which Next day and Play to end move (#398).
 - `sim.ts`: the admin's Sim page: the sim's date, and Next day and Play to end, each saying the series it plays and the deadlines it passes (#398). A press books its jobs one after another, and Play to end moves a deadline at a time, so test managers make every week; neither key works until the last press is done (#768).
 - `simLoad.ts`: the steps that load the 2026 sim's snapshot into a deployment, run by `scripts/load-sim.mjs` on staging and by `sim.test.ts` in memory (#624).

@@ -236,11 +236,13 @@ describe("many mismatches at once (Convex's per-function read limit)", () => {
   test("300 mismatches read the day's alerts once: 300 rows, the first alone emails, and none again on the next check", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout"] });
     const t = convexTest(schema, modules);
+    await t.mutation(internal.world.season.loadSeason, {});
+    const season = (await t.run((ctx) => ctx.db.query("seasons").first()))!._id;
     const mismatches = Array.from({ length: 300 }, (_, i): Mismatch => ({ manager: `Manager ${i}`, gameweek: 1, part: "total", app: 47, backtest: 46 }));
     const check = () =>
       t.run(async (ctx) => {
         const watched = counted(ctx);
-        await raiseMismatches(watched.ctx, mismatches, { region: "Korea", timeZone: "Asia/Seoul" });
+        await raiseMismatches(watched.ctx, mismatches, season, { region: "Korea", timeZone: "Asia/Seoul" });
         return watched.read.rows;
       });
     // No alert is stored yet, so there is none to read.

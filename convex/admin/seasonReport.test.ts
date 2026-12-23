@@ -8,6 +8,7 @@ import { modules, noNetwork } from "../test.setup";
 import { MADE_UP_2027 } from "../world/season.fixture";
 import { LCK_2026_SIM } from "../world/simSeason";
 import { asAdmin } from "./access.setup";
+import { raiseAlert } from "./alerts";
 import { SIM_SETTING } from "./clock";
 import { priceSpread, type PriceRow } from "./priceSpread";
 import { raiseMismatches, type Mismatch } from "./seasonCheck";
@@ -67,12 +68,13 @@ describe("the report on the stored season", () => {
     vi.unstubAllGlobals();
   });
 
+  const KOREA = { region: "Korea", timeZone: "Asia/Seoul" };
   const mismatch = (gameweek: number): Mismatch => ({ manager: "Test 1", gameweek, part: "total", app: 47, backtest: 46 });
 
   test("counts open alerts by kind and every mismatch, and an admin closes an alert", async () => {
     const t = convexTest(schema, modules);
     await t.mutation(internal.world.season.loadSeason, {});
-    await t.run((ctx) => raiseMismatches(ctx, [mismatch(1), mismatch(2)], { region: "Korea", timeZone: "Asia/Seoul" }));
+    await t.run(async (ctx) => raiseMismatches(ctx, [mismatch(1), mismatch(2)], (await ctx.db.query("seasons").first())!._id, KOREA));
 
     const report = () => asAdmin(t).query(api.admin.seasonReport.seasonReport, { competition: "LCK" });
     expect(await report()).toMatchObject({ season: "LCK 2027", openAlerts: { feedDown: 0, noLaneOpponent: 0, pointsMismatch: 2 }, mismatches: 2 });
@@ -133,6 +135,19 @@ describe("the report on the stored season", () => {
       const t = await withBoth();
       vi.stubEnv(SIM_SETTING, "true");
       expect(await report(t)).toMatchObject({ season: "LCK 2026", year: 2026 });
+    });
+
+    test("each season counts its own alerts, and one of no season is the site's own in both (#768)", async () => {
+      const t = await withBoth();
+      await t.run(async (ctx) => {
+        const [sim, real] = [2026, 2027].map((year) => async () => (await ctx.db.query("seasons").collect()).find((one) => one.year === year)!._id);
+        // The same line in both seasons is a mismatch in each.
+        await raiseMismatches(ctx, [mismatch(1), mismatch(2)], await sim!(), KOREA);
+        await raiseMismatches(ctx, [mismatch(1)], await real!(), KOREA);
+        await raiseAlert(ctx, { kind: "pageError", message: "Broke", names: ["home"] }, KOREA);
+      });
+      expect(await report(t, 2026)).toMatchObject({ mismatches: 2, openAlerts: { pointsMismatch: 2, pageError: 0 }, siteAlerts: { pointsMismatch: 0, pageError: 1 } });
+      expect(await report(t, 2027)).toMatchObject({ mismatches: 1, openAlerts: { pointsMismatch: 1, pageError: 0 }, siteAlerts: { pointsMismatch: 0, pageError: 1 } });
     });
 
     test("a season the competition hasn't stored is an error, never another season's report", async () => {

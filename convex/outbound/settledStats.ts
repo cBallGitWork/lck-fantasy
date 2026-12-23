@@ -50,7 +50,7 @@ type Alert = (kind: FetchAlertKind, message: string, names?: string[]) => Promis
 
 async function fetchSeason(ctx: ActionCtx, s: DueSeason) {
   const alert: Alert = (kind, message, names = [s.label]) =>
-    ctx.runMutation(internal.feeds.settled.alertFetch, { home: s.home, kind, message, names });
+    ctx.runMutation(internal.feeds.settled.alertFetch, { home: s.home, season: s.season, kind, message, names });
   if (s.oeFileId === null) {
     return alert("fetchFailed", `${s.label}: no Oracle's Elixir file is set, so nothing was loaded. Set its Drive id with feeds/settled:setOeFile.`);
   }
@@ -77,10 +77,7 @@ async function fetchSeason(ctx: ActionCtx, s: DueSeason) {
   for (const batch of batchesOf(GAMES_PER_READ, gameIds)) {
     Object.assign(stored, await ctx.runQuery(internal.feeds.settled.storedGames, { gameIds: batch }));
   }
-  // Read once the whole file is in, so a game 2 that came before its game 1 isn't named (spec/11, Live).
-  for (const gameId of gameIds.filter((id) => stored[id]?.placed === false)) {
-    await alert("unplacedGame", `${s.label}: game ${gameId} couldn't be placed in a series, so it scores for nobody: a remade game, or one whose earlier games are missing.`, [gameId]);
-  }
+  await ctx.runMutation(internal.feeds.settled.alertUnplacedGames, { competition: s.league, year: s.year });
   await loadPages(ctx, s, alert, gameIds.filter((id) => stored[id]?.hasPage === false));
   const gameStarts = Object.values(stored).map((game) => game.startedAt);
   await ctx.runMutation(internal.feeds.settled.checkMatchDays, { season: s.season, label: s.label, home: s.home, gameStarts });

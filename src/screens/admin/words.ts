@@ -67,6 +67,8 @@ export const WORDS = {
   /** A season in the Report's picker: `2027`, or `2026 (sim)` for the simulated one. */
   seasonOption: (year: number, sim: boolean) => (sim ? `${year} (sim)` : String(year)),
   openAlerts: "Open alerts",
+  /** Those of no season, such as a page that broke. */
+  siteAlerts: "Open alerts of no season",
   mismatches: "Points mismatches",
   mismatchesNote: "every one raised, open or closed",
   prices: "Prices",

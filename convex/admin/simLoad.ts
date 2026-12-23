@@ -1,5 +1,6 @@
 // The 2026 sim's snapshot loaded into a deployment (#624): the season, Oracle's Elixir's rows a match
-// day at a time, each game's Leaguepedia page, and the clock set just before gameweek 1's deadline. One list
+// day at a time, each game's Leaguepedia page, the clock set just before gameweek 1's deadline, and an alert
+// for any game no series holds, which is dated by that clock. One list
 // of steps, run by scripts/load-sim.mjs on staging and by admin/sim.test.ts in memory, so both load
 // it the same way. The data files stay out of convex/: the caller reads them and passes them in.
 import type { FunctionReference } from "convex/server";
@@ -34,5 +35,6 @@ export function simLoadSteps(rows: readonly OeRow[], pages: ReadonlyMap<string, 
       return { label: `Leaguepedia ${key}`, fn: internal.feeds.load.loadLeaguepedia, args: { gameId, key, payload: pages.get(key), league: SIM_PLAN.league } };
     }),
     { label: "clock", fn: internal.admin.clock.startSimClock, args: { at: Math.min(...LCK_2026_SIM.gameweeks.map((gameweek) => Date.parse(gameweek.deadline))) - 1 } },
+    { label: "games in no series", fn: internal.feeds.settled.alertUnplacedGames, args: { competition: SIM_PLAN.league, year: SIM_PLAN.year } },
   ];
 }

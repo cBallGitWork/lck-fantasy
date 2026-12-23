@@ -359,7 +359,7 @@ describe("the 2026 sim on its snapshot (#577)", () => {
       await asAdmin(t).mutation(sim.playToEnd, await press(t, SIM_PLAN.league));
       await t.finishAllScheduledFunctions(vi.runAllTimers, MAX_RUNS);
 
-      const { now, series, stats, gameweeks, points, checks, transfers, buffPlays, splitTwoTeams, playedWeeks, refused } = await t.run(async (ctx) => ({
+      const { now, series, stats, gameweeks, points, checks, transfers, buffPlays, splitTwoTeams, playedWeeks, alerts } = await t.run(async (ctx) => ({
         now: (await ctx.db.query("simClock").unique())!.now,
         series: await ctx.db.query("series").collect(),
         stats: await ctx.db.query("gameStats").collect(),
@@ -367,10 +367,10 @@ describe("the 2026 sim on its snapshot (#577)", () => {
         points: await ctx.db.query("entryGameweeks").collect(),
         transfers: await ctx.db.query("transfers").collect(),
         buffPlays: await ctx.db.query("buffPlays").collect(),
-        // Each manager's Split 2 team, saved for its first gameweek, and what test managers were refused.
+        // Each manager's Split 2 team, saved for its first gameweek.
         splitTwoTeams: new Set((await ctx.db.query("picks").collect()).filter((row) => row.gameweek === SPLIT_TWO_STARTS).map((row) => row.entry)).size,
         playedWeeks: (await ctx.db.query("testManagerWeeks").collect()).map((row) => row.gameweek),
-        refused: (await ctx.db.query("alerts").collect()).filter((alert) => alert.kind === "testManagerRefused").map((alert) => alert.message),
+        alerts: (await ctx.db.query("alerts").collect()).map(({ kind, names }) => ({ kind, names })),
         checks: (await ctx.db.system.query("_scheduled_functions").collect()).filter((job) => job.name === "admin/seasonCheck:checkGameweek"),
       }));
       expect(series.length).toBe(simGames.filter((g) => g.gameNumber === 1).length);
@@ -385,9 +385,12 @@ describe("the 2026 sim on its snapshot (#577)", () => {
         expect(stats.reduce((sum, row) => sum + row[field]!, 0)).toBe(fromPages(field));
       }
 
+      // One alert the season through: DK v Gen.G on 1 August 2026 has a game 2 and no game 1, so it scores
+      // for nobody (spec/11, Live; #768). No test manager was refused, and no point differs.
+      expect(alerts).toEqual([{ kind: "unplacedGame", names: ["LOLTMNT02_444730"] }]);
+
       // Test managers play every week on the way (#768): transfers past gameweek 1, some with hits, buffs in
       // both splits, and a Split 2 team each. A week is in `playedWeeks` only if made before its deadline.
-      expect(refused).toEqual([]);
       expect(new Set(transfers.map((row) => row.gameweek)).size).toBeGreaterThan(gameweeks.length / 2);
       expect(points.some((row) => row.hitPoints > 0)).toBe(true);
       expect(buffPlays.some((play) => play.gameweek > 1 && play.gameweek < SPLIT_TWO_STARTS)).toBe(true);

@@ -237,7 +237,7 @@ async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, data: Seaso
     const key = pricedPickKey(row);
     const message = `${name} ${data.year}'s season file no longer has ${key}'s price from gameweek ${row.fromGameweek}, a week already played, so it is kept.`;
     const names = [season, key, String(row.fromGameweek)];
-    await ctx.scheduler.runAfter(0, internal.admin.alerts.raiseAlertOnceRun, { kind: "priceKept", message, names, home: { region, timeZone }, scope: "ever" });
+    await ctx.scheduler.runAfter(0, internal.admin.alerts.raiseAlertOnceRun, { kind: "priceKept", message, names, season, home: { region, timeZone }, scope: "ever" });
   }
 }
 

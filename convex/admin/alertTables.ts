@@ -21,8 +21,10 @@ export const alerts = defineTable({
   kind: literals(ALERT_KINDS),
   message: v.string(),
   names: v.array(v.string()),
+  season: v.optional(v.id("seasons")),
   closedAt: v.optional(v.number()),
 })
   .index("by_region_matchDayEnd", ["region", "matchDayEnd"])
   .index("by_kind_at", ["kind", "at"])
-  .index("by_closedAt", ["closedAt"]);
+  .index("by_closedAt", ["closedAt"])
+  .index("by_season_kind", ["season", "kind"]);

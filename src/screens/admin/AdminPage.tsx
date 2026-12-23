@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 import { ALERT_KINDS } from "../../../convex/admin/alertKinds";
-import type { ListedAlert } from "../../../convex/admin/alerts";
+import type { AlertCounts, ListedAlert } from "../../../convex/admin/alerts";
 import type { RoleSpread } from "../../../convex/admin/priceSpread";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { Played, SimState } from "../../../convex/admin/sim";
@@ -164,7 +164,8 @@ const movers = (list: { name: string; won: number }[]) => (list.length === 0 ? W
 function Report({ report, onSeason }: { report: Read<SeasonReport>; onSeason?: (year: number) => void }) {
   if (report === undefined) return <Loading rows={3} />;
   if (report instanceof Error) return <Failed error={report} />;
-  const { openAlerts, mismatches, prices } = report;
+  const { openAlerts, siteAlerts, mismatches, prices } = report;
+  const byKind = (counts: AlertCounts) => ALERT_KINDS.map((kind) => `${WORDS.kind[kind]} ${counts[kind]}`).join(DOT);
   return (
     <section className="admin__report">
       <h2>{report.season ?? WORDS.noSeason}</h2>
@@ -177,7 +178,10 @@ function Report({ report, onSeason }: { report: Read<SeasonReport>; onSeason?: (
         />
       )}
       <p>
-        {WORDS.openAlerts}: {ALERT_KINDS.map((kind) => `${WORDS.kind[kind]} ${openAlerts[kind]}`).join(DOT)}
+        {WORDS.openAlerts}: {byKind(openAlerts)}
+      </p>
+      <p>
+        {WORDS.siteAlerts}: {byKind(siteAlerts)}
       </p>
       <p>
         {WORDS.mismatches}: <b className="num">{mismatches}</b> <span className="quiet">({WORDS.mismatchesNote})</span>

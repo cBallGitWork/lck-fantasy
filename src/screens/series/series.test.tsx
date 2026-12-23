@@ -63,7 +63,7 @@ describe("final, 2–0 (1440.png)", () => {
   test("is the series screen, under Schedule", () => {
     expect(out).toContain('data-screen="series"');
     expect(out).toMatch(/aria-current="page"[^>]*>Schedule/);
-    expect(out).toContain('href="/lck"');
+    expect(out).toContain('href="/schedule"');
   });
 
   test("shows the back link, scorebug, the final line, a line a game, then the two tabs (spec/12, Series page)", () => {

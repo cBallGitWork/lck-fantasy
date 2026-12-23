@@ -1,8 +1,77 @@
 // The region the app shows, read from its season's data (#374): its name, its address, its season's
-// label, its time zone and its money. The LCK's, the one region until the region switcher (#375).
+// label, its time zone and its money. The page's address says which (`/lec/points`, #738), out of the
+// regions the site opens; the server, which has no address, reads the site's first, the LCK.
 
 import type { TierCutoff } from "../convex/leagues/tiers";
-import season from "../data/lck/season-2027.json";
+import lck2026 from "../data/lck/2026/season-2026.json";
+import lck2027 from "../data/lck/season-2027.json";
+import lec2027 from "../data/lec/season-2027.json";
+
+/** A season's file and what it holds. */
+type SeasonFile = { file: string; data: typeof lck2027 };
+
+/** Every season a site can show, by its region's address and its year: 2026 is the simulated one, staging's alone (spec/15, Where). */
+const SEASONS = {
+  lck: {
+    2026: { file: "data/lck/2026/season-2026.json", data: lck2026 },
+    2027: { file: "data/lck/season-2027.json", data: lck2027 },
+  },
+  lec: { 2027: { file: "data/lec/season-2027.json", data: lec2027 } },
+} satisfies Record<string, Record<number, SeasonFile>>;
+
+export type RegionKey = keyof typeof SEASONS;
+
+const isRegion = (key: string): key is RegionKey => Object.hasOwn(SEASONS, key);
+
+/** The season a site opens with no setting. */
+const LIVE_YEAR = 2027;
+
+/** What a site opens: its regions, the first where bare flol.gg goes, and the season they play. */
+export type Site = { regions: readonly [RegionKey, ...RegionKey[]]; year: number };
+
+/**
+ * A site from its two settings (ARCHITECTURE.md, Deploys): `FLOL_REGIONS`, the regions it opens (`lec`, or `lck,lec`), and
+ * `FLOL_YEAR`, its season. Unset, it opens the LCK's 2027. A region or a season with no data stops the build, never a page.
+ */
+export function siteFrom(regions: string | undefined, year: string | undefined): Site {
+  const keys = (regions || "lck").split(",").map((key) => key.trim());
+  const [first, ...rest] = keys.map((key) => {
+    if (!isRegion(key)) throw new Error(`FLOL_REGIONS names no region "${key}": it takes ${Object.keys(SEASONS).join(" and ")}, split by commas.`);
+    seasonOf(key, Number(year || LIVE_YEAR));
+    return key;
+  });
+  return { regions: [first as RegionKey, ...rest], year: Number(year || LIVE_YEAR) };
+}
+
+/** A region's season of a year; none is an error, never another year's. */
+function seasonOf(key: RegionKey, year: number): SeasonFile {
+  const season = (SEASONS[key] as Record<number, SeasonFile>)[year];
+  if (!season) throw new Error(`There is no ${key.toUpperCase()} season for FLOL_YEAR ${year}.`);
+  return season;
+}
+
+/**
+ * The region an address opens: the one it names, else the site's first. One it names that this site doesn't open is `closed`,
+ * shown in the first's frame.
+ */
+export function regionAt(path: string, { regions }: Site): { region: RegionKey; closed?: RegionKey } {
+  const named = path.split("/").find(Boolean)?.toLowerCase() ?? "";
+  if (!isRegion(named)) return { region: regions[0] };
+  return regions.includes(named) ? { region: named } : { region: regions[0], closed: named };
+}
+
+// Written into the pages by vite.config.ts; on the server neither is there.
+declare const __FLOL_REGIONS__: string | undefined;
+declare const __FLOL_YEAR__: string | undefined;
+
+const site = siteFrom(
+  typeof __FLOL_REGIONS__ === "undefined" ? undefined : __FLOL_REGIONS__,
+  typeof __FLOL_YEAR__ === "undefined" ? undefined : __FLOL_YEAR__,
+);
+/** The page's address in a browser; the server and most tests have none. */
+const address = (globalThis as { location?: { pathname?: string } }).location?.pathname;
+const { region, closed } = regionAt(address ?? "", site);
+const { file, data: season } = seasonOf(region, site.year);
 
 /** The region's season, as data/<region>/ holds it: read here once, every other file reads it from here. */
 export const SEASON_DATA = season;
@@ -10,7 +79,7 @@ export const SEASON_DATA = season;
  *  convex/world/season.ts's validators check the file's tiers and divisions as it is loaded. */
 export const TIER_CUTOFFS = season.settings.tierCutoffs as readonly TierCutoff[];
 /** The season's file, as an error names it. */
-export const SEASON_FILE = "data/lck/season-2027.json";
+export const SEASON_FILE = file;
 
 /** What a region is made from, as data/<region>/ holds it: its competition and its season's year. */
 type RegionSeason = {
@@ -18,14 +87,20 @@ type RegionSeason = {
   year: number;
 };
 
-/** A region's name (`LCK`), its hub's address (`/lck`, #374), its season's label, as Overall's head
+/** A region's name (`LCK`), its address (`/lck`, #374), its season's label, as Overall's head
  *  names it (`LCK 2027`), its time zone and the sign its money is written with. Its zone is never shown:
  *  every time on screen is the manager's own (Craig, 19 Nov 2026). */
 export function regionOf({ competition: { name, timeZone, currency }, year }: RegionSeason) {
-  return { name, hub: `/${name.toLowerCase()}` as const, season: `${name} ${year}`, timeZone, currency };
+  return { name, address: `/${name.toLowerCase()}`, season: `${name} ${year}`, timeZone, currency };
 }
 
 export const REGION = regionOf(season);
+
+/** What every page's address starts with: the region's own (`/lec`). Nothing where there is no address. */
+export const REGION_BASE = address === undefined ? "" : REGION.address;
+
+/** The region the address names that this site doesn't open (`LCK`); none on every other page. */
+export const CLOSED_REGION = closed?.toUpperCase();
 
 /** The region's season as the server's calls name it: `{ competition: "LCK", year: 2027 }`. */
 export const REGION_SEASON = { competition: REGION.name, year: season.year };

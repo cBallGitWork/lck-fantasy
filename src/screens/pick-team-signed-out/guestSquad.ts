@@ -2,11 +2,12 @@
 // It is only kept, never entered or scored: sign-up turns it into an entry (convex/signIn).
 // A league's link a guest opened is kept too, so Join a league opens with its code once they have a team (spec/08).
 import { PLAYER_ROLES, STARTER_SLOTS, type Pick, type Squad, type SquadPick } from "../../../convex/squads/squad";
+import { REGION } from "../../../shared/region";
 import { browserStorage } from "../../parts";
 import { leagueJoinGo, PATHS, type Go } from "../../paths";
 
-/** The browser storage key the guest's squad is kept under. */
-export const GUEST_SQUAD_KEY = "flol.guestSquad";
+/** The browser storage key the guest's squad is kept under, one a region, so an LEC squad never replaces an LCK one. */
+export const GUEST_SQUAD_KEY = `flol.guestSquad.${REGION.name}`;
 
 /** What is kept: the squad, part-picked or whole, and the competition it was picked for. */
 interface KeptSquad {
@@ -47,8 +48,8 @@ export function forgetGuestSquad(storage: Storage): void {
   storage.removeItem(GUEST_SQUAD_KEY);
 }
 
-/** The browser storage key a league link's code is kept under while its guest signs up. */
-export const GUEST_LEAGUE_KEY = "flol.guestLeagueCode";
+/** The browser storage key a league link's code is kept under while its guest signs up: a league is one region's. */
+export const GUEST_LEAGUE_KEY = `flol.guestLeagueCode.${REGION.name}`;
 
 // `Pick` here is a squad's pick, so the storage's three calls are named in full.
 type CodeStorage = { getItem: Storage["getItem"]; setItem: Storage["setItem"]; removeItem: Storage["removeItem"] };

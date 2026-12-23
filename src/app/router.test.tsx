@@ -113,7 +113,7 @@ test.each([
   ["/stats/", "/stats"],
   ["//pick-team", "/pick-team"],
   ["/Pick-Team/", "/pick-team"],
-  ["/LCK", PATHS.hub],
+  ["/Schedule", PATHS.hub],
   ["/Leagues/Join/GANK-4TQ1", "/leagues/join/GANK-4TQ1"],
   ["/Manager/AbC123", "/manager/AbC123"],
 ])("a typed address, %s, goes to the page's one, %s", (typed, one) => {

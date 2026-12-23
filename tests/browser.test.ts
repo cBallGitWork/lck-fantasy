@@ -10,7 +10,7 @@ import { NEW_LEAGUE, PICTURE_LEAGUE_ID } from "../src/screens/leagues/fixtures";
 import { DELETED } from "../src/screens/leagues/otherLeagues";
 import { WORDS as LEAGUE_WORDS } from "../src/screens/leagues/words";
 import { WORDS as SETTINGS_WORDS } from "../src/screens/settings/words";
-import { COMPARE_WITH_SEARCH, compareGo, leagueGo, leagueJoinGo, PATHS, pathTo, SCREEN_NAME, tabTitle } from "../src/paths";
+import { COMPARE_WITH_SEARCH, compareGo, insideRegion, leagueGo, leagueJoinGo, PATHS, pathTo, SCREEN_NAME, tabTitle } from "../src/paths";
 import { START_TIMEOUT, startApp, type RunningApp } from "./support/browser";
 
 /** The first load waits for the dev server to bundle; a page drawn once is quick. */
@@ -33,6 +33,9 @@ async function open(path: string): Promise<Page> {
   return page;
 }
 
+/** A path's whole address on the dev server, which opens the LCK. */
+const inLck = (path: string) => app.base + insideRegion(path, "/lck");
+
 const followInTopBar = (page: Page, name: string) => page.locator(".top-bar").getByRole("link", { name, exact: true }).click();
 const pageHeading = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
 
@@ -41,7 +44,23 @@ test("a page typed with a trailing slash opens at its one address (UI-042, UI-80
   await (await open(PATHS.home)).close();
   const page = await open(`${PATHS.stats}/`);
   await pageHeading(page, SCREEN_NAME.stats).waitFor(DRAWN);
-  expect(page.url()).toBe(app.base + PATHS.stats);
+  expect(page.url()).toBe(inLck(PATHS.stats));
+  await page.close();
+}, 180_000);
+
+test("each page opens in its region: the typed address gains `/lck`, a link keeps it, and Back returns (#738)", async () => {
+  const page = await open(`${PATHS.stats}?`);
+  await pageHeading(page, SCREEN_NAME.stats).waitFor(DRAWN);
+  expect(page.url()).toMatch(new RegExp(`^${inLck(PATHS.stats)}\\??$`));
+  await followInTopBar(page, SCREEN_NAME.home);
+  await drawnAt(page, PATHS.home);
+  await followInTopBar(page, SCREEN_NAME.hub);
+  await drawnAt(page, PATHS.hub);
+  expect(page.url()).toBe(inLck(PATHS.hub));
+  await page.goBack();
+  await drawnAt(page, PATHS.home);
+  expect(page.url()).toBe(inLck(PATHS.home));
+  await expect.poll(() => page.evaluate(() => document.activeElement?.textContent)).toBe(SCREEN_NAME.hub);
   await page.close();
 }, 180_000);
 
@@ -134,7 +153,7 @@ test("deleting a league puts focus on the page's h1, by keys alone", async () =>
   await page.getByRole("button", { name: LEAGUE_WORDS.admin }).press("Enter");
   await page.getByRole("button", { name: LEAGUE_WORDS.deleteLeague }).press("Enter");
   await page.getByRole("dialog").getByRole("button", { name: LEAGUE_WORDS.deleteKey }).press("Enter");
-  await page.waitForURL(app.base + PATHS.leagues, DRAWN);
+  await page.waitForURL(inLck(PATHS.leagues), DRAWN);
   await expectFocus(pageHeading(page, LEAGUE_WORDS.title), "Leagues' h1");
   await page.close();
 }, 180_000);
@@ -159,7 +178,7 @@ const openDeletedLeague = async () => {
 
 test("a deleted league's address goes to your leagues (LG-819)", async () => {
   const page = await openDeletedLeague();
-  expect(page.url()).toBe(app.base + PATHS.leagues);
+  expect(page.url()).toBe(inLck(PATHS.leagues));
   await page.close();
 }, 180_000);
 
@@ -178,7 +197,7 @@ test("Copy link copies a league's link and Copy code its code, and Open league c
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async (words: string) => void copied.push(words) } });
   });
   const copied = () => page.evaluate(() => (window as unknown as { copied: string[] }).copied);
-  const link = (code: string) => app.base + pathTo(leagueJoinGo(code));
+  const link = (code: string) => inLck(pathTo(leagueJoinGo(code)));
 
   // The open league's own Copy link first.
   await page.getByRole("button", { name: LEAGUE_WORDS.copyLink }).click();

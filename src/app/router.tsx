@@ -15,7 +15,8 @@ import { DEV_STATES_PATH } from "./devStates";
 import { DevStatesPage } from "./DevStatesPage";
 import { ErrorPage, RootErrorPage } from "./ErrorPage";
 import { AppFrame, useSignIn } from "../parts";
-import { BARE_COMPARE, canonicalPath, membersOnly, pageTitle, partsOf, PATHS, type ScreenKey } from "../paths";
+import { REGION_BASE } from "../../shared/region";
+import { BARE_COMPARE, canonicalPath, insideRegion, membersOnly, outOfRegion, pageTitle, partsOf, PATHS, type ScreenKey } from "../paths";
 import { NOT_FOUND_TITLE, NotFoundScreen } from "../screens/not-found";
 import { ThemeStyle } from "../theme";
 
@@ -62,7 +63,7 @@ function Root() {
   // A manager's own page opened signed out shows the window instead; Log in comes back to this address.
   const { signedOut } = useSignIn();
   return (
-    <AppFrame title={notFound ? NOT_FOUND_TITLE : pageTitle(routeId)} path={path}>
+    <AppFrame title={notFound ? NOT_FOUND_TITLE : pageTitle(routeId)} path={insideRegion(path)}>
       <ThemeStyle />
       {signedOut && !notFound && membersOnly(routeId) ? (
         <Suspense fallback={null}>
@@ -129,21 +130,33 @@ const routeTree = rootRoute.addChildren([
 ]);
 
 /**
- * Puts the typed address right before the first load. toOneAddress can't for one off only by its last slash (`/stats/`):
- * the router takes the two as the same place, so it loads the old address again, for ever.
+ * Puts the typed address right before the first load: in its region (`/points` goes to `/lck/points`), then to the page's one
+ * address. toOneAddress can't for one off only by its last slash (`/stats/`): the router takes the two as the same place, so
+ * it loads the old address again, for ever.
  */
-function startAtOneAddress({ history }: { history?: RouterHistory }) {
+function startAtOneAddress({ history }: { history?: RouterHistory }, base: string) {
   // The app's own router has no history outside a browser.
   if (!history) return;
   const { pathname, search, hash } = history.location;
-  const path = canonicalPath(pathname);
+  const path = insideRegion(canonicalPath(outOfRegion(pathname, base)), base);
   if (path !== pathname) history.replace(`${path}${search}${hash}`);
 }
 
-/** The app's router; tests pass a memory history. */
-export function makeRouter(history?: RouterHistory) {
-  const made = createRouter({ routeTree, history, defaultErrorComponent: ErrorPage });
-  startAtOneAddress(made);
+/** The address with this path, its query and hash kept. */
+function moved(url: URL, path: string): URL {
+  url.pathname = path;
+  return url;
+}
+
+/** The app's router, every address inside its region's; tests pass a memory history. */
+export function makeRouter(history?: RouterHistory, base = REGION_BASE) {
+  // Not the router's own basepath, which writes the region's Home as `/lck/`: each page has one address, with no last slash.
+  const rewrite = base !== "" && {
+    input: ({ url }: { url: URL }) => moved(url, outOfRegion(url.pathname, base)),
+    output: ({ url }: { url: URL }) => moved(url, insideRegion(url.pathname, base)),
+  };
+  const made = createRouter({ routeTree, history, ...(rewrite && { rewrite }), defaultErrorComponent: ErrorPage });
+  startAtOneAddress(made, base);
   return made;
 }
 

@@ -46,7 +46,8 @@ rules are pure functions; Convex functions run in memory under `convex-test`.
 Staging is the Vercel project `flol-staging`, deploying `main` only with `npx convex deploy --cmd
 'npm run build'`: the pages build against the deployment `perfect-otter-50`, then the Convex
 functions go up to it. Settings, by name only: on Vercel `CONVEX_DEPLOY_KEY` (the deploy sets `VITE_CONVEX_URL`
-for the build); on the Convex deployment `ADMIN_ACCOUNTS`, the admins' account ids (comma separated; /admin shows a signed-in
+for the build), `FLOL_REGIONS`, the regions the site opens (`lec`, or `lck,lec`; unset, the LCK), and `FLOL_YEAR`, its
+season (2026 is the simulated one; unset, 2027), both read as the pages are built; on the Convex deployment `ADMIN_ACCOUNTS`, the admins' account ids (comma separated; /admin shows a signed-in
 account its id), and sign-in's
 `SITE_URL`, `JWT_PRIVATE_KEY`, `JWKS` and each provider's `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`,
 `AUTH_DISCORD_ID` and `AUTH_DISCORD_SECRET`. `vercel.json` sends every address to the app, so a
@@ -84,7 +85,7 @@ Each folder has a README saying what goes in it.
 | `convex/signIn/` | Google and Discord sign-in, and turning a squad picked signed out into an entry. |
 | `convex/admin/` | Admin tools: the server's one clock, the sim's Next day and Play to end, alerts, test managers, the sim's check and end-of-season report; corrections, moving a series, re-running a job. |
 | `convex/outbound/` | Every call that leaves the server: email, the stats sources, the model API. |
-| `shared/` | What the server and the app both import, so `convex/` never imports `src/`: the region the app shows, its name, hub address and season label read from its data (`region.ts`), money, counts, `sum`, `addTo`, `seeded`, lengths of time (`time.ts`), a zone's calendar (`zone.ts`), birthday week (`birthday.ts`), the checks on a typed team name or banner (`names.ts`) and the Terms' version (`legal.ts`). |
+| `shared/` | What the server and the app both import, so `convex/` never imports `src/`: the region the page's address names, out of those the site opens, with its name, address and season label read from its data (`region.ts`), money, counts, `sum`, `addTo`, `seeded`, lengths of time (`time.ts`), a zone's calendar (`zone.ts`), birthday week (`birthday.ts`), the checks on a typed team name or banner (`names.ts`) and the Terms' version (`legal.ts`). |
 | `src/` | Every screen's path (`paths.ts`) and the folders below. |
 | `src/app/` | The app's entry (`main.tsx`), Convex and its sign-in around the app (`app.tsx`), page errors sent to the admin (`pageErrors.ts`), its routes (`router.tsx`), the page shown when one fails (`ErrorPage.tsx`) and the dev states page. |
 | `src/theme/` | Every colour, font, size, gap and width, as tokens; nothing else holds a colour. |

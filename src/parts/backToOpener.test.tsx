@@ -16,7 +16,7 @@ function closeOn(entries: string[]) {
 }
 
 test("a card's ✕ goes back to the page that opened it, never a fixed page (plate.md, Modal; UI-284)", () => {
-  for (const opener of ["/lck", "/stats", "/points"]) {
+  for (const opener of ["/schedule", "/stats", "/points"]) {
     const { router, close } = closeOn([opener, "/coach/kkoma"]);
     close();
     expect(router.history.location.pathname).toBe(opener);

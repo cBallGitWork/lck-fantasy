@@ -17,7 +17,7 @@ const VISITOR_ITEMS: readonly TopBarItem[] = ["stats", "hub"];
 export const ACCOUNT_MENU: MenuItem[] = linksTo(["settings", "help"]);
 
 /** A menu row per screen, named and linked as the top bar names it. */
-function linksTo(keys: readonly (keyof typeof PATHS & keyof typeof SCREEN_NAME)[]): MenuItem[] {
+function linksTo(keys: readonly (TopBarItem | "settings" | "help")[]): MenuItem[] {
   return keys.map((key) => ({ label: SCREEN_NAME[key], go: { to: PATHS[key] } }));
 }
 

@@ -229,7 +229,7 @@ describe("the address keeps the view, so closing a card comes back to its link (
     expect(week4Out).toMatch(/Previous week">‹<\/button>Week 4</);
   });
 
-  test("/lck?tab=Teams&team=T1 opens on T1's team, Faker's link there for focus to come back to", async () => {
+  test("/schedule?tab=Teams&team=T1 opens on T1's team, Faker's link there for focus to come back to", async () => {
     const out = await htmlAt(`${PATHS.hub}?tab=Teams&team=T1`);
     expect(out).toMatch(/aria-selected="true"[^>]*>Teams</);
     expect(out).toContain('href="/player/faker"');

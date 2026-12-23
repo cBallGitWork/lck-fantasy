@@ -22,6 +22,22 @@ describe("a series' link", () => {
     expect(Object.fromEntries(place.teams.map((team, i) => [team, place.records[i]]))).toEqual({ BRO: [0, 1], KRX: [1, 0] });
   });
 
+  test("a record counts neither the next split's series nor one read part-way", async () => {
+    const { t, series, season } = await world();
+    await t.run(async (ctx) => {
+      const deadline = START + 48 * MS_PER_HOUR;
+      for (const { _id, number } of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect()) {
+        if (number !== 1) await ctx.db.patch(_id, { split: 2, deadline: deadline + (number - 2) * MS_PER_HOUR });
+      }
+      const { teams, score, endedAt, settledStatsIn, waiting } = (await ctx.db.get(series))!;
+      const other = { teams, settledStatsIn, waiting };
+      await ctx.db.insert("series", { ...other, score, endedAt: deadline + MS_PER_HOUR });
+      await ctx.db.insert("series", { ...other, score: [1, 1], endedAt: endedAt + MS_PER_HOUR });
+    });
+    const place = (await placeOf(t, series))!;
+    expect(Object.fromEntries(place.teams.map((team, i) => [team, place.records[i]]))).toEqual({ BRO: [0, 1], KRX: [1, 0] });
+  });
+
   test("lolesports.com's id opens the series before it is stored and after", async () => {
     const { t, season } = await world();
     const listed = { season, startsAt: START + 2 * MS_PER_HOUR, games: [], started: [], state: "toCome" as const };

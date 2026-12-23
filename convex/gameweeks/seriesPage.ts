@@ -39,11 +39,11 @@ async function startOf(ctx: QueryCtx, id: string, codes: Codes): Promise<{ teams
   return game && { teams: [codes.get(game.blue.team), codes.get(game.red.team)], startsAt: game.startedAt };
 }
 
-/** A team's record over `played`. */
+/** A team's record over `played`. One level in games isn't over: its file was read part-way through it. */
 const recordOf = (played: readonly Doc<"series">[], codes: Codes, team: string): SeriesRecord => {
   const won = played.flatMap(({ teams, score }) => {
     const at = teams.findIndex((one) => codes.get(one) === team);
-    return at === -1 ? [] : [score[at]! > score[1 - at]!];
+    return at === -1 || score[0] === score[1] ? [] : [score[at]! > score[1 - at]!];
   });
   return [won.filter(Boolean).length, won.filter((one) => !one).length];
 };
@@ -62,8 +62,10 @@ export const seriesPlace = query({
     const row = gameweeks.filter((one) => one.deadline <= start.startsAt).at(-1);
     if (row === undefined) return null;
     const from = gameweeks.find((one) => one.split === row.split)!.deadline;
-    const at = await now(ctx);
-    const played = await ctx.db.query("series").withIndex("by_endedAt", (q) => q.gte("endedAt", from).lte("endedAt", at)).collect();
+    // Up to now, or to the next split's start for one that is over: a split's series, small rows, about a hundred a league.
+    const next = gameweeks.find((one) => one.split > row.split)?.deadline ?? Infinity;
+    const until = Math.min(await now(ctx), next);
+    const played = await ctx.db.query("series").withIndex("by_endedAt", (q) => q.gte("endedAt", from).lte("endedAt", until)).collect();
     return {
       gameweek: row.number,
       split: row.split,

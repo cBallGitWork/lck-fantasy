@@ -7,7 +7,7 @@ import { DRX, gameOnePlayer, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } fro
 import { signedInAs } from "../test.setup";
 import { LCK } from "../world/season.fixture";
 import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
-import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 import { unplayed } from "./finishWeek";
 import { patchGameweek } from "./gameweek.setup";
 import { BRO_SQUAD, KRX_OE_ID, settleAll, T1_SQUAD, world, type Row } from "./pointsStore.fixture";
@@ -69,13 +69,30 @@ describe("the sim's presses finish a week, with no state set by hand (#758)", ()
     });
     vi.stubEnv(SIM_SETTING, "true");
     await t.mutation(internal.admin.clock.startSimClock, { at: DEADLINE - 1 });
-    const nextDay = async () => {
+    const press = async () => {
       const at = await t.run(async (ctx) => (await ctx.db.query("simClock").unique())!.now);
       await asAdmin(t).mutation(api.admin.sim.nextDay, { competition: "LCK", at });
+    };
+    const nextDay = async () => {
+      await press();
       await t.finishAllScheduledFunctions(vi.runAllTimers);
     };
 
-    await nextDay();
+    // Two of the day's three games a minute each: the third is still replaying (spec/15, The clock).
+    await press();
+    for (let second = 0; second < 150; second++) {
+      await vi.advanceTimersByTimeAsync(MS_PER_SECOND);
+      await t.finishInProgressScheduledFunctions();
+    }
+    expect((await t.run((ctx) => ctx.db.query("liveFrames").collect())).map((game) => game.state)).toEqual(["finished", "finished", "polling"]);
+    expect(await points(ace)).toBeNull();
+    expect(await asAdmin(t).query(api.admin.sim.simState, {})).toMatchObject({ playing: true, replaying: 1 });
+    // Who holds each pick is known already, with nobody's points given away.
+    const held = (await t.query(api.gameweeks.weekFigures.weekFigures, { ...LCK, year: 2025, gameweek: 1 }))!;
+    expect(held).toMatchObject({ managers: 2, average: null, highest: null });
+    expect(held.picks.every((pick) => pick.points === 0)).toBe(true);
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(await asAdmin(t).query(api.admin.sim.simState, {})).toMatchObject({ playing: false, replaying: 0 });
     expect(await row()).toMatchObject({ state: "live", pointsIn: true });
     const wednesday = await points(ace);
     // BRO_SQUAD's 48 less Morgan's 8, Doran in his place: Rich isn't on for him yet.

@@ -109,7 +109,7 @@
     ${off ? `<p class="off small mid">${off}</p>` : ""}<div class="tpanel__keys">${NONE ? `<span class="bar__reset">Reset</span>` : `<button class="link" type="button">Reset</button>`}<button class="save${off ? " key-off" : ""}" type="button"${off ? " disabled" : ""}>Review and confirm ›</button></div>
   </section>`;
   const confirmed = `<section class="tpanel" aria-label="Confirmed"><h2 class="tpanel__title">Confirmed · Week 4</h2>
-    <div class="conf"><div><b>Kiin → Zeus</b><span class="small mid">Tue 9:10pm · ${ON === "Remake" ? "No cost" : HIT}</span></div><button class="key" type="button">Undo</button></div>
+    <div class="conf"><div><b>Kiin → Zeus</b><span class="small mid">Tue 9:10pm · ${ON === "Remake" ? "No cost" : HIT}</span></div>${ON === "Limitless" ? "" : `<button class="key" type="button">Undo</button>`}</div>
     <div class="conf"><div><b>Peyz → Ruler, Lehends → Delight</b><span class="small mid">Mon 6:02pm · No cost</span></div></div>
   </section>`;
 

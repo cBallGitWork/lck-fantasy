@@ -20,7 +20,7 @@ function refusalOf(read: unknown): AdminRefusal | undefined {
 const reportArgs = (year: number | undefined): Record<string, string | number> =>
   year === undefined ? { competition: REGION.name } : { competition: REGION.name, year };
 
-/** The admin section for a signed-in account: the Sim tab's state, the alerts and the two presses. An
+/** The admin section for a signed-in account: the Sim tab's state, the alerts and its presses. An
  *  account that isn't an admin is handed back to `onRefused`, once. */
 export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => void }) {
   // The Report's season: none picked opens the season being played (spec/15).
@@ -37,6 +37,8 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
   const reads = useQueries(queries);
   const nextDay = useMutation(api.admin.sim.nextDay);
   const playToEnd = useMutation(api.admin.sim.playToEnd);
+  const start = useMutation(api.admin.sim.start);
+  const wipe = useMutation(api.admin.sim.wipe);
   const closeAlert = useMutation(api.admin.alerts.closeAlert);
   const sim = reads.sim as Read<SimState>;
   const refused = refusalOf(sim);
@@ -51,6 +53,8 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
       report={reads.report as Read<SeasonReport>}
       onSeason={setYear}
       onPress={press}
+      onStart={(managers) => start({ managers })}
+      onWipe={() => wipe({})}
       onClose={(alert) => closeAlert({ alert: alert as Id<"alerts"> })}
       zone={browserZone()}
     />

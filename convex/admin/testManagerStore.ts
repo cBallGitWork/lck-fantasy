@@ -7,11 +7,11 @@ import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type QueryCtx } from "../_generated/server";
 import { seeded } from "../../shared/seeded";
-import { entryIn, managerOf, signUpMarket, storeNewTeam, type SignUpMarket } from "../signIn/store";
+import { entryIn, entryOf, managerOf, signUpMarket, storeNewTeam, type SignUpMarket } from "../signIn/store";
 import { pickKey } from "../squads/squad";
 import { requireSeason } from "../world/season";
-import { now } from "./clock";
-import { competitionsOf, rollFavouriteTeam, rollTestManager, testManagerCount, type TestManagerGroup } from "./testManagerRoll";
+import { markPlaying, now } from "./clock";
+import { competitionsOf, rollFavouriteTeam, rollTestManager, testManagerAccount, testManagerCount, type TestManagerGroup } from "./testManagerRoll";
 import { testManagerFirstSquad, type FirstSquadWeek, type TestManagerHabits } from "./testManagers";
 import testManagerData from "../../data/testManagers.json";
 import { teamRowsOf } from "../world/teams";
@@ -28,7 +28,7 @@ export const NO_TERMS = "none: never shown";
 const group = v.object({ competitions: v.array(v.string()), managers: v.number() });
 
 /** Signs up a run's test managers from number `from`, `BATCH` at a time, each batch scheduling the
- *  next. The run is a plan in data/testManagers.json (`sim`, `january`), or `groups` given instead. */
+ *  next; the sim's keys wait until the last is in. The run is a plan in data/testManagers.json (`sim`, `january`), or `groups` given instead. */
 export const addTestManagers = internalMutation({
   args: { year: v.number(), plan: v.optional(v.string()), groups: v.optional(v.array(group)), from: v.optional(v.number()) },
   handler: async (ctx, { year, plan, groups: given, from = 0 }) => {
@@ -61,10 +61,19 @@ export const addTestManagers = internalMutation({
         added++;
       }
     }
+    await markPlaying(ctx, to < total);
     if (to < total) await ctx.scheduler.runAfter(0, internal.admin.testManagerStore.addTestManagers, { year, plan, groups: given, from: to });
     return { added, upTo: to, of: total };
   },
 });
+
+/** How many test managers the sim's plan signs up. */
+export const simManagers = (): number => testManagerCount(planOf("sim"));
+
+/** Whether a season's test managers have begun to sign up: its first has a team. */
+export async function testManagersIn(ctx: QueryCtx, season: Id<"seasons">): Promise<boolean> {
+  return (await entryOf(ctx, testManagerAccount(0), season)) !== null;
+}
 
 function planOf(plan: string | undefined): TestManagerGroup[] {
   const groups = plan === undefined ? undefined : DATA.plans[plan];

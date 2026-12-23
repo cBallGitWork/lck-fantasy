@@ -1,6 +1,6 @@
 // The Leagues page's calls (spec/08): the signed-in manager's leagues in a season, and the private
 // league actions, each for the account's own entry there. Public, as the page calls them; who acts is
-// the sign-in's, never sent. Each action runs the leagues store's own (store.ts), its rules and checks.
+// the sign-in's, never sent. Each action runs its own in privateLeagues.ts, its rules and checks.
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { mutation, query, type QueryCtx } from "../_generated/server";
@@ -10,21 +10,20 @@ import { refuse } from "../refusal";
 import { entryOf, signedInAccount } from "../signIn/store";
 import { findSeason, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
+import type { Acting, LeagueRefusal } from "./acting";
 import { currentGameweek, startGameweekChoices } from "./membership";
 import {
   createPrivateLeagueFor,
   deletePrivateLeagueFor,
   joinPrivateLeagueFor,
-  leaguesWithSizes,
   leavePrivateLeagueFor,
   removeFromPrivateLeagueFor,
   renamePrivateLeagueFor,
-  type Acting,
-  type LeagueRefusal,
-} from "./store";
+} from "./privateLeagues";
+import { leaguesWithSizes } from "./rows";
 import type { WrongCode } from "./wrongCodes";
 
-/** Why a page call was refused: the store's reasons, or no team in the season to act for. */
+/** Why a page call was refused: a league action's reasons, or no team in the season to act for. */
 export type PageRefusal = LeagueRefusal | { rule: "noTeam" };
 
 const refusePage = refuse<PageRefusal>;

@@ -8,7 +8,7 @@ import { FixturesTab } from "./FixturesTab";
 import { History } from "./History";
 import { SeasonRail } from "./SeasonRail";
 import { ThisWeek } from "./ThisWeek";
-import { formPlace, ownedPlace, seasonPlace, TABS, transfersThisWeek, WORDS } from "./words";
+import { formPlace, ownedPlace, seasonPlace, TAB_NAMES, TABS, transfersThisWeek, WORDS } from "./words";
 import "./player-card.css";
 
 
@@ -97,7 +97,7 @@ export function PlayerCard({
       <div className="player-card__body table__words-narrow">
         <div className="player-card__main">
           <SeriesStrip past={card.past} next={card.next} />
-          <Tabs closePhone id={tabsId} tabs={TABS} chosen={tab} onChoose={setTab} label={WORDS.card} />
+          <Tabs closePhone id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.card} />
           <TabPanel id={tabsId} className="player-card__tab">
             {tabBody(tab, card)}
           </TabPanel>

@@ -25,7 +25,9 @@ import { mToWon, sum, timeIn, weekName } from "../../parts";
 import { last3PlayedBy, weekPointsOf } from "../../fixtures/players";
 import { SEASON_PLAYERS } from "../stats/fixtures";
 import type { CardFacts } from "./card";
-import { EMPTY_PLAN, type Confirm, type Fixture, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
+import type { Confirm } from "./confirm";
+import { EMPTY_PLAN, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
+import type { Fixture } from "./weekAgainst";
 import type { TransfersPageProps } from "./TransfersPage";
 
 

@@ -9,8 +9,15 @@ import type { CoachRow, PlayerRow, RoleGroup } from "./facts";
 
 export const HANGUL = "도움말";
 
+/** The page's two tabs, by id. */
 export const TABS = ["Help", "Rules"] as const;
 export type HelpTab = (typeof TABS)[number];
+
+/** The word each tab shows. */
+export const TAB_NAMES: Record<HelpTab, string> = {
+  Help: "Help",
+  Rules: "Rules",
+};
 
 /** A piece of an item's text. A table, or notes that read the series rules, are drawn from the game's data. */
 export type Block =

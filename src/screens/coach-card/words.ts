@@ -1,8 +1,16 @@
 // The coach card's words, named once. Every word a player reads on this screen lives here.
 import { CARD_WORDS, DOT, HEADS, plural } from "../../parts";
 
-/** The card's tabs, in their order; each is also the tab's key. Roster replaces the player card's Champions (spec/12). */
+/** The card's tabs, by id, in their order. Roster replaces the player card's Champions (spec/12). */
 export const TABS = ["This week", "Fixtures", "History", "Roster"] as const;
+
+/** The word each tab shows. */
+export const TAB_NAMES: Record<(typeof TABS)[number], string> = {
+  "This week": "This week",
+  Fixtures: "Fixtures",
+  History: "History",
+  Roster: "Roster",
+};
 
 export const WORDS = {
   /** The tab list's name, for a reader. */

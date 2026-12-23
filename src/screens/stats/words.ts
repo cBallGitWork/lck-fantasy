@@ -31,8 +31,14 @@ export const WORDS = {
   pageAfter: "Next page",
 } as const;
 
-/** The tabs, each its own word. */
+/** The tabs, by the id the page's address keeps (`STATS_SEARCH`). */
 export const TABS = ["Players", "Coaches"] as const;
+
+/** The word each tab shows. */
+export const TAB_NAMES: Record<(typeof TABS)[number], string> = {
+  Players: "Players",
+  Coaches: "Coaches",
+};
 
 /** The toggle's two ways to show a count. */
 export const FIGURES = ["Totals", "Per game"] as const;

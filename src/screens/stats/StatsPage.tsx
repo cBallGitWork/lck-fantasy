@@ -24,7 +24,7 @@ import {
   type StatsView,
   type Tab,
 } from "./stats";
-import { findA, noneFound, pageName, WORDS } from "./words";
+import { findA, noneFound, pageName, TAB_NAMES, WORDS } from "./words";
 import "./stats.css";
 
 type Ranked = StatsRow & { rank: number };
@@ -53,7 +53,7 @@ export function StatsPage({ account, view, rows, spans, onChange }: StatsPagePro
     <PageFrame screen="stats" active="stats" account={account}>
       <div className="stats">
         <PageHead title={WORDS.title} hangul={WORDS.hangul} link={{ label: WORDS.priceChanges, go: { to: PATHS.priceChanges } }} />
-        <Tabs id={tabsId} tabs={TABS} chosen={view.tab} onChoose={(tab) => onChange({ tab })} label={WORDS.tabsLabel} />
+        <Tabs id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={view.tab} onChoose={(tab) => onChange({ tab })} label={WORDS.tabsLabel} />
         <TabPanel id={tabsId}>
           <Controls view={view} rows={rows} spans={spans} onChange={onChange} />
           {listed.length === 0 ? (
@@ -66,7 +66,7 @@ export function StatsPage({ account, view, rows, spans, onChange }: StatsPagePro
                 rowKey={(r) => r.id}
                 stickyHead
                 stickyFirst
-                label={view.tab}
+                label={TAB_NAMES[view.tab]}
               />
               <div className="stats__foot">
                 <span>{pageLabel(listed.length, page)}</span>

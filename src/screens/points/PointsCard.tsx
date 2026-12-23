@@ -43,7 +43,7 @@ function GameRow({ g, coach, counts }: { g: PointsGame; coach: boolean; counts: 
       <td>
         <span className="points__card-cell">
           <span className="quiet">{gameNo(g.game)}</span>
-          {g.won === undefined ? <ResultChip /> : <ResultChip won={g.won}>{outcome(g.won)}</ResultChip>}
+          {g.won === undefined ? <ResultChip /> : g.won !== null && <ResultChip won={g.won}>{outcome(g.won)}</ResultChip>}
           {g.champion && <b className="points__card-champion">{g.champion}</b>}
           {g.clock && <span className="quiet num">{g.clock}</span>}
         </span>

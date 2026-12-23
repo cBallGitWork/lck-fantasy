@@ -11,7 +11,8 @@ export interface PointsGame {
   kda?: Kda;
   /** The scoring lines that gave points, as words; empty when none did or none are known. */
   lines: readonly LineWord[];
-  won?: boolean;
+  /** Null once it is over with its winner still to come: the live feed names none. */
+  won?: boolean | null;
   /** The live game's clock. */
   clock?: string;
   points: number;

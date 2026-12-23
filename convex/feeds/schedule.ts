@@ -69,15 +69,16 @@ export const storeSchedule = internalMutation({
     };
     const stopAfterMs = stopAfterHours * MS_PER_HOUR;
     const lastReadsMs = LAST_READ_POLLS * pollSeconds * MS_PER_SECOND;
-    for (const { matchId, startsAt, over, games, teams: listed } of args.series) {
+    for (const { matchId, startsAt, over, games, teams: listed, wins, bestOf } of args.series) {
       const row = await seriesRow(ctx, matchId);
       if (row === null) {
         if (over || at >= startsAt + stopAfterMs) continue;
-        await ctx.db.insert("scheduledSeries", { season: season._id, matchId, teams: await ourTeams(listed), startsAt, games, state: "toCome", started: [] });
+        await ctx.db.insert("scheduledSeries", { season: season._id, matchId, teams: await ourTeams(listed), startsAt, wins, bestOf, games, state: "toCome", started: [] });
         await book(ctx, matchId, startsAt, startsAt + stopAfterMs);
         continue;
       }
       if (over) {
+        await ctx.db.patch(row._id, { wins, bestOf });
         if (row.state !== "stopped") await stop(ctx, row);
         continue;
       }
@@ -86,12 +87,12 @@ export const storeSchedule = internalMutation({
       // A booking left at the old time does nothing.
       if (from !== null) {
         if (row.state === "reading") await stop(ctx, row);
-        await ctx.db.patch(row._id, { teams: await ourTeams(listed), games, startsAt, state: "toCome", started: [] });
+        await ctx.db.patch(row._id, { teams: await ourTeams(listed), wins, bestOf, games, startsAt, state: "toCome", started: [] });
         await book(ctx, matchId, from, startsAt + stopAfterMs);
         continue;
       }
       if (row.state === "stopped") continue;
-      await ctx.db.patch(row._id, { teams: await ourTeams(listed), games, startsAt });
+      await ctx.db.patch(row._id, { teams: await ourTeams(listed), wins, bestOf, games, startsAt });
       if (moved) await bookStop(ctx, matchId, startsAt + stopAfterMs);
       if (row.state === "reading") await watchGames(ctx, { ...row, games });
     }

@@ -11,7 +11,11 @@ import { now } from "../admin/clock";
 import { requireSeason, requireSeasonById } from "../world/season";
 import { errorText } from "../helpers";
 import { parseLiveWindow, readWindow } from "./liveWindow";
-import { MS_PER_HOUR, MS_PER_SECOND, SECONDS_PER_MINUTE } from "../../shared/time";
+import { MS_PER_HOUR, MS_PER_MINUTE, MS_PER_SECOND, SECONDS_PER_MINUTE } from "../../shared/time";
+
+/** How long after a game ends the league pages are read again: they carry who won it, which the feed
+ *  never says, so the score is right before the next game starts. */
+const SCORE_AFTER_MINUTES = 2;
 
 /** Starts reading a live game's feed, by the feed's game id: an admin pastes one in. A game already
  *  being read is left as it is; one that finished or went down starts again, its reading kept. */
@@ -69,6 +73,7 @@ export const storeLiveRead = internalMutation({
       const state = reading.finished ? "finished" : "polling";
       await ctx.db.patch(row._id, { reading, readAt: at, state, lastError: undefined });
       if (state === "polling") await readAgain(ctx, esportsGameId, live.pollSeconds);
+      else await ctx.scheduler.runAfter(SCORE_AFTER_MINUTES * MS_PER_MINUTE, internal.outbound.schedulePage.readSchedules, {});
       return;
     }
     // A game with no reading yet hasn't started, so it is never down (spec/11, Live).

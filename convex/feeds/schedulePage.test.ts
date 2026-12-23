@@ -12,6 +12,8 @@ describe("reading lolesports.com's league page", () => {
       matchId: LYON_GEN.matchId,
       teams: LYON_GEN.teams,
       startsAt: Date.UTC(2026, 9, 25, 22),
+      wins: [1, 2],
+      bestOf: 3,
       over: true,
       games: LYON_GEN.games.map((esportsGameId, i) => ({ esportsGameId, number: i + 1 })),
     });

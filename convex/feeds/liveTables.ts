@@ -20,12 +20,17 @@ export const scheduledGame = v.object({ esportsGameId: v.string(), number: v.num
  *  its teams are settled. */
 const seriesTeams = v.array(v.union(v.string(), v.null()));
 
+/** A series' score as the page has it, which the live feed never names: each side's games won, in `teams`'
+ *  order, and how many games it is the best of. Unset where the page leaves one out. */
+const seriesScore = { wins: v.optional(v.array(v.number())), bestOf: v.optional(v.number()) };
+
 /** One series of a league as its page lists it: `over` once won or every game is done. */
 export const listedSeries = v.object({
   matchId: v.string(),
   teams: seriesTeams,
   /** Its scheduled start, in ms since the epoch. */
   startsAt: v.number(),
+  ...seriesScore,
   over: v.boolean(),
   games: v.array(scheduledGame),
 });
@@ -48,7 +53,8 @@ export const liveFrames = defineTable({
 })
   .index("by_esportsGameId", ["esportsGameId"])
   .index("by_state", ["state"])
-  .index("by_season", ["season", "since"]);
+  .index("by_season", ["season", "since"])
+  .index("by_season_state", ["season", "state", "since"]);
 
 /** A series from lolesports.com's league page, stored before it starts so its games are read from
  *  its scheduled start (convex/feeds/schedule.ts). */
@@ -60,6 +66,7 @@ export const scheduledSeries = defineTable({
   teams: v.optional(seriesTeams),
   /** Its scheduled start, in ms since the epoch. */
   startsAt: v.number(),
+  ...seriesScore,
   games: v.array(scheduledGame),
   state: literals(SCHEDULED_SERIES_STATES),
   /** The games this series started reading: only these stop with it, never one an admin pasted in. */

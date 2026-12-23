@@ -31,8 +31,8 @@ interface PageEvent {
   startTime: string;
   state: string;
   league: { slug: string };
-  matchTeams?: { code?: string | null; result?: { outcome?: string | null } | null }[] | null;
-  match: { state: string; games: PageGame[] };
+  matchTeams?: { code?: string | null; result?: { outcome?: string | null; gameWins?: number | null } | null }[] | null;
+  match: { state: string; games: PageGame[]; strategy?: { count?: number | null } | null };
 }
 
 /** Every series of the league with `leagueSlug` (such as `lck`) on a saved or fetched page, each once.
@@ -54,12 +54,15 @@ export function readSchedulePage(html: string, leagueSlug: string): ScheduledSer
 function seriesOf(event: PageEvent): ScheduledSeries {
   const { games } = event.match;
   const won = event.matchTeams?.some((team) => team.result?.outcome === WON) ?? false;
+  const wins = SIDES.map((side) => event.matchTeams?.[side]?.result?.gameWins);
   const over =
     event.state === COMPLETED || event.match.state === COMPLETED || won || (games.length > 0 && games.every((game) => DONE_GAME_STATES.has(game.state)));
   return {
     matchId: event.id,
     teams: SIDES.map((side) => teamCode(event.matchTeams?.[side]?.code)),
     startsAt: Date.parse(event.startTime),
+    ...(wins.every((won) => typeof won === "number") && { wins }),
+    ...(typeof event.match.strategy?.count === "number" && { bestOf: event.match.strategy.count }),
     over,
     games: games.map((game) => ({ esportsGameId: game.id, number: game.number })),
   };

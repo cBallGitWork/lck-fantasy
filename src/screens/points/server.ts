@@ -2,7 +2,7 @@
 // week's played games by the game's own code. Pure, so it is tested without a deployment.
 import type { FunctionReturnType } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
-import type { PlayedGame, PlayedPick, PlayedWeekSeries } from "../../../convex/gameweeks/myPoints";
+import type { PlayedGame } from "../../../convex/gameweeks/myPoints";
 import type { MyLeague } from "../../../convex/leagues/page";
 import type { Standings } from "../../../convex/leagues/standings";
 import { tierGaps, type TierGaps } from "../../../convex/leagues/tiers";
@@ -11,17 +11,18 @@ import { captainsOf, lineupPoints } from "../../../convex/squads/carry";
 import { pickKey, pickKeysOf, playerKey, type Pick as SquadPick } from "../../../convex/squads/squad";
 import { addTo } from "../../../shared/addTo";
 import { TIER_CUTOFFS } from "../../../shared/region";
+import { SECONDS_PER_MINUTE } from "../../../shared/time";
 import { LINE, type LineWord } from "../../fixtures/games";
 import { count, momentIn, NONE, sum, weekLine, weekSteps, type SeriesRow } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import { flexPlays, RIFT_SLOT_OF } from "../../rift";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
+import type { ShownGame, ShownPick, ShownSeries, ShownWeek, ToCome } from "../../server/liveWeek";
 import { pageId, splitName } from "../../server/week";
-import type { PointsData, PointsPlayer, StartedSeries } from "./types";
+import type { ComingSeries, PointsData, PointsPlayer, StartedSeries } from "./types";
 
-/** The manager's week, and the week's played games. */
+/** The manager's week. */
 export type MyPoints = NonNullable<FunctionReturnType<typeof api.gameweeks.myPoints.myWeekPoints>>;
-export type PlayedGames = NonNullable<FunctionReturnType<typeof api.gameweeks.myPoints.playedGames>>;
 
 /** A penta's size, over a quadra's. */
 const PENTA = 5;
@@ -40,13 +41,14 @@ const LINE_WORD: Partial<Record<PlayedGame["lines"][number], LineWord>> = {
   quickWin: LINE.quickWin,
 };
 
-const wordsOf = ({ lines, player }: PlayedGame): LineWord[] =>
+const wordsOf = ({ lines, player }: ShownGame): LineWord[] =>
   lines.flatMap((line) => (line === "multikill" ? [player?.multikill === PENTA ? LINE.penta : LINE.quadra] : (LINE_WORD[line] ?? [])));
 
-const stateOf = ({ final }: PlayedWeekSeries) => (final ? "final" : "notFinal");
+/** A game's clock, as a live one shows it: `14:20`. */
+const clockOf = (seconds: number) => `${Math.floor(seconds / SECONDS_PER_MINUTE)}:${String(seconds % SECONDS_PER_MINUTE).padStart(2, "0")}`;
 
 /** A series from a pick's side: his team's games won first. */
-function startedSeries(series: PlayedWeekSeries, played: PlayedPick, zone: string): StartedSeries {
+function startedSeries(series: ShownSeries, played: ShownPick, zone: string): StartedSeries {
   const [first, second] = series.teams;
   const home = played.team === first;
   const [won, lost] = series.score;
@@ -55,23 +57,25 @@ function startedSeries(series: PlayedWeekSeries, played: PlayedPick, zone: strin
     day: momentIn(series.startedAt, zone, { time: false }),
     opponent: home ? second : first,
     score: home ? [won, lost] : [lost, won],
-    state: stateOf(series),
+    state: series.state,
     coachResult: played.coachResult,
     points: played.points,
-    games: played.games.map((game) => ({ game: game.game, champion: game.player?.champion, kda: game.player?.kda, lines: wordsOf(game), won: game.won, points: game.points, counted: game.counted })),
+    games: played.games.map((game) => ({ game: game.game, champion: game.player?.champion, kda: game.player?.kda, lines: wordsOf(game), won: game.won, clock: game.lengthSeconds === undefined ? undefined : clockOf(game.lengthSeconds), points: game.points, counted: game.counted })),
   };
 }
 
-/** A series in the week's panel. */
-const seriesRow = (series: PlayedWeekSeries, zone: string): SeriesRow => ({
-  id: series.id,
-  day: momentIn(series.startedAt, zone, { time: false }),
-  local: momentIn(series.startedAt, zone),
-  home: series.teams[0],
-  away: series.teams[1],
-  score: series.score,
-  state: stateOf(series),
+/** A series still to come, for a player on `team`. */
+const comingSeries = ({ id, startsAt, teams: [first, second] }: ToCome, team: string, zone: string): ComingSeries => ({
+  id, day: momentIn(startsAt, zone, { time: false }), opponent: team === first ? second : first, state: "next", local: momentIn(startsAt, zone),
 });
+
+/** A series in the week's panel. */
+function seriesRow(series: ShownSeries | ToCome, zone: string): SeriesRow {
+  const at = "score" in series ? series.startedAt : series.startsAt;
+  const [home, away] = series.teams;
+  const row = { id: series.id, day: momentIn(at, zone, { time: false }), local: momentIn(at, zone), home, away };
+  return "score" in series ? { ...row, score: series.score, state: series.state } : { ...row, state: "next" };
+}
 
 /** Your rank in each league from its season table, and under Overall both tier gaps; no rank yet reads as a dash. */
 export function leaguesOf(leagues: readonly MyLeague[], tableOf: (league: string) => Standings | null | undefined): Pick<PointsData, "leagues" | "tierGaps"> {
@@ -93,10 +97,10 @@ export function leaguesOf(leagues: readonly MyLeague[], tableOf: (league: string
 }
 
 /** Points' week. Auto-subs are made once it is final (spec/01), so until then each starter stands. The Average, the
- *  Highest, the average Captain and Your week wait for the server to keep them, as does a series still to come. */
-export function dataOf(mine: MyPoints, week: NonNullable<MyPoints["week"]>, weeks: NonNullable<MyPoints["weeks"]>, games: PlayedGames, zone: string): Omit<PointsData, "leagues" | "tierGaps"> {
+ *  Highest, the average Captain and Your week wait for the server to keep them. */
+export function dataOf(mine: MyPoints, week: NonNullable<MyPoints["week"]>, weeks: NonNullable<MyPoints["weeks"]>, games: ShownWeek, zone: string): Omit<PointsData, "leagues" | "tierGaps"> {
   const { squad, armband, buff, hits, rules } = week;
-  const played = new Map<string, { series: PlayedWeekSeries; pick: PlayedPick }[]>();
+  const played = new Map<string, { series: ShownSeries; pick: ShownPick }[]>();
   for (const series of games.series) for (const pick of series.picks) addTo(played, pick.key, { series, pick });
   const weekPoints = new Map([...played].map(([key, all]) => [key, sum(all.map((one) => one.pick.points))]));
   const { lineup, multipliers } = buffLineup(buff, squad, armband, games.final ? new Set(played.keys()) : pickKeysOf(squad), rules.captainMultiplier);
@@ -117,10 +121,14 @@ export function dataOf(mine: MyPoints, week: NonNullable<MyPoints["week"]>, week
       points: all.length === 0 ? undefined : (scored.get(key) ?? weekPoints.get(key)),
       counts: scored.has(key),
       satOut: all.length === 0 && games.final,
-      series: all.map((one) => startedSeries(one.series, one.pick, zone)),
+      series: [
+        ...all.map((one) => startedSeries(one.series, one.pick, zone)),
+        ...games.toCome.filter(({ teams }) => teams.includes(pick.teamId)).map((one) => comingSeries(one, pick.teamId, zone)),
+      ],
       ...(by !== undefined && all.length > 0 && { captain: { before: weekPoints.get(key)!, by, average: null } }),
     };
   };
+  const live = games.series.find((series) => series.live !== undefined);
   const to = (n: number): Go => ({ to: PATHS.pointsWeek, params: { week: String(n) } });
   return {
     team: mine.teamName,
@@ -131,9 +139,10 @@ export function dataOf(mine: MyPoints, week: NonNullable<MyPoints["week"]>, week
     final: games.final,
     average: null,
     highest: null,
+    live: live?.live && { home: live.teams[0], away: live.teams[1], game: live.live.game },
     starters: squad.starters.map(({ slot, pick }) => ({ ...playerOf(pick), slot: RIFT_SLOT_OF[slot], plays: flexPlays(RIFT_SLOT_OF[slot], RIFT_SLOT_OF[pick.role]) })),
     bench: squad.bench.map(playerOf),
     yourWeek: [],
-    series: games.series.map((series) => seriesRow(series, zone)),
+    series: [...games.series, ...games.toCome].map((series) => seriesRow(series, zone)),
   };
 }

@@ -1,5 +1,8 @@
 // @vitest-environment node
-import { expect, test } from "vitest";
+import { readFileSync } from "node:fs";
+import { describe, expect, test } from "vitest";
+import lck from "../../data/lck/teams.json";
+import lec from "../../data/lec/teams.json";
 import { TEAMS } from "../fixtures/week3";
 import { cssFile } from "../testing/css";
 import { html, text } from "../testing/render";
@@ -38,6 +41,42 @@ test("a kit is its team's drawn shirt at a measure, unseen by a screen reader; n
   expect(kit).toMatch(/<img class="kit" src="[^"]*T1[^"]*\.svg" alt=""/);
   expect(kit).toContain("width:var(--m-role-icon);height:var(--m-role-icon)");
   expect(html(<Kit team="XYZ" size="roleIcon" />)).toBe("");
+});
+
+describe("the LEC's teams wear their own art (spec/16, The LEC)", () => {
+  const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+  const art = (kind: "crests" | "shirts", team: string) => read(`data/lec/${kind}/${team}.svg`);
+  /** A shirt's own paint: its crest, a drawing inside it, taken out, and each short hex written long. */
+  const paint = (shirt: string) =>
+    shirt.replace(/<svg x=.*?<\/svg>/s, "").replace(/#[0-9a-f]{3,6}\b/gi, (hex) => (hex.length === 4 ? hex.replace(/[^#]/g, "$&$&") : hex).toUpperCase());
+
+  test.each(lec.teams.map(({ code }) => code))("%s's crest and shirt are the approved drawings, shown by the parts", (team) => {
+    for (const kind of ["crests", "shirts"] as const) {
+      const approved = read(`docs/design/approved/lec-${kind}/${kind}.html`).replace(/(<svg) width="\d+" height="\d+"/g, "$1");
+      expect(approved, kind).toContain(art(kind, team).trimEnd());
+    }
+    expect(html(<Crest team={team} />)).toContain(`alt="${team} crest"`);
+    expect(html(<Kit team={team} size="roleIcon" />)).toContain('<img class="kit"');
+  });
+
+  test.each(lec.teams)("$code's colours are its shirt's: the body, then two more it is painted in", ({ code, primary, secondary, accent }) => {
+    const shirt = paint(art("shirts", code));
+    // The body fills the shirt with one colour, or with a fade whose first colour is the team's.
+    const body = shirt.match(/<g clip-path="url\(#s\d+-clip\)"><rect width="100" height="100" fill="([^"]+)"/)?.[1] ?? "";
+    const fade = body.match(/^url\((#.+)\)$/)?.[1]?.slice(1);
+    expect(fade ? shirt.split(`<linearGradient id="${fade}"`)[1]?.match(/stop-color="([^"]+)"/)?.[1] : body).toBe(primary);
+    for (const colour of [secondary, accent]) expect(shirt).toMatch(new RegExp(`(fill|stroke|stop-color)="${colour}"`));
+  });
+
+  test("a team's bar takes its shirt's colour", () => {
+    expect(html(<TeamBar team="FNC" />)).toContain("background:#FF5A00");
+    expect(html(<TeamBar team="VIT" />)).toContain("background:#FFE500");
+  });
+
+  test("no team code is in two regions, so a code finds one team's art", () => {
+    const codes = [...lck.teams, ...lec.teams].map(({ code }) => code);
+    expect(new Set(codes).size).toBe(codes.length);
+  });
 });
 
 test("a hangul banner wears its team's kit: the body as ground, the kit colour that reads best as words, the other as its rule (spec/13-korean-touches.md:62-68)", () => {

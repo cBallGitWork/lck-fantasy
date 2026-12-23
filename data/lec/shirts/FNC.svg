@@ -1,0 +1,32 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fnatic shirt"><defs><path id="s3-torso" d="M37 12 Q49 18 61 12 L75 16 L73.5 40 L74 91 Q49 96 25 91 L25.5 40 L23 16 Z"/><path id="s3-near" d="M37 12 L23 15.5 Q12.5 20 5 39 L17 47 L25.5 38 Z"/><path id="s3-far" d="M61 12 L75 15.5 Q84.5 20 90.5 37 L80.5 44.5 L73.5 37 Z"/>
+<clipPath id="s3-clip"><use href="#s3-torso"/><use href="#s3-near"/><use href="#s3-far"/></clipPath>
+<clipPath id="s3-tclip"><use href="#s3-torso"/></clipPath><clipPath id="s3-nclip"><use href="#s3-near"/></clipPath><clipPath id="s3-fclip"><use href="#s3-far"/></clipPath>
+<linearGradient id="s3-shade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>
+<linearGradient id="s3-vshade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".06"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+<radialGradient id="s3-glow" cx=".38" cy=".3" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<g id="s3-light"><g clip-path="url(#s3-clip)">
+<rect width="100" height="100" fill="url(#s3-shade)"/><rect width="100" height="100" fill="url(#s3-vshade)"/>
+<ellipse cx="40" cy="38" rx="22" ry="26" fill="url(#s3-glow)"/>
+<path d="M69 15 L75 16 L73.5 40 L74 92 L68.5 93 L68.5 40 Z" fill="#000" opacity=".14"/>
+<path d="M61 12 L75 15.5 Q84.5 20 90.5 37 L80.5 44.5 L73.5 37 Z" fill="#000" opacity=".14"/>
+<path d="M17 47 L25.5 38" stroke="#000" stroke-opacity=".3" stroke-width="1.4"/><path d="M80.5 44.5 L73.5 37" stroke="#000" stroke-opacity=".3" stroke-width="1.4"/>
+<path d="M29 62 Q35 70 31 84" stroke="#000" stroke-opacity=".1" stroke-width="2" fill="none"/><path d="M64 56 Q60 68 65 80" stroke="#000" stroke-opacity=".09" stroke-width="1.8" fill="none"/>
+<path d="M26 41 Q31 44 30 50" stroke="#000" stroke-opacity=".12" stroke-width="1.2" fill="none"/><path d="M73 41 Q68 44 69 50" stroke="#000" stroke-opacity=".12" stroke-width="1.2" fill="none"/>
+<path d="M25 90 Q49 95 74 90" stroke="#000" stroke-opacity=".18" stroke-width="1" fill="none"/></g>
+<g fill="none" stroke="#000" stroke-opacity=".6" stroke-width="1" stroke-linejoin="round"><use href="#s3-near"/><use href="#s3-far"/><use href="#s3-torso"/></g></g>
+<path id="s3-maker" d="M-2.6 2.2 L-0.6 -2.2 L2.8 -2.2 L2.2 -1 L0.2 -1 L-0.2 -0.1 L1.6 -0.1 L1.1 1 L-0.7 1 L-1.2 2.2 Z"/></defs><g clip-path="url(#s3-clip)"><rect width="100" height="100" fill="#2A2A2C"/>
+<g clip-path="url(#s3-tclip)"><path d="M39.5 13 Q25 42 30 96" stroke="#FF5A00" stroke-width="6.2" fill="none"/><path d="M58.5 13 Q73 42 68 96" stroke="#FF5A00" stroke-width="6.2" fill="none"/></g>
+<path d="M5 39 L17 47 L18.7 44.5 L6.7 36.5 Z" fill="#1a1a1a"/><path d="M90.5 37 L80.5 44.5 L78.8 42 L88.8 34.6 Z" fill="#1a1a1a"/><g stroke="#000" stroke-opacity=".5" stroke-width=".8" fill="none"><path d="M25.5 40 L25 91"/><path d="M73.5 40 L74 91"/><path d="M37 12.4 L23.4 16"/><path d="M61 12.4 L74.6 16"/></g>
+<text x="49.5" y="54" text-anchor="middle" font-family='"Arial Black","Helvetica Neue",Arial,sans-serif' font-weight="900"  font-size="9.5" textLength="29" lengthAdjust="spacingAndGlyphs" fill="#fff" >FNATIC</text><g transform="translate(37.2 17.4)"><rect width="8.4" height="4.6" rx=".9" fill="#F4F4F0" stroke="#000" stroke-opacity=".3" stroke-width=".25"/>
+<path d="M1.2 2.6 q0 -1.3 1.2 -1.3 q.9 0 .9 .8 q0 .6 -.6 .6" stroke="#1C8C78" stroke-width=".55" fill="none" stroke-linecap="round"/><path d="M7.2 2.6 q0 -1.3 -1.2 -1.3 q-.9 0 -.9 .8 q0 .6 .6 .6" stroke="#1C8C78" stroke-width=".55" fill="none" stroke-linecap="round"/>
+<path d="M4.5 .6 L3.6 2.3 L4.4 2.3 L3.9 3.3 L4.9 1.8 L4.1 1.8 Z" fill="#A6CE1E"/>
+<text x="4.2" y="4.25" text-anchor="middle" font-family='"Arial Black","Helvetica Neue",Arial,sans-serif' font-weight="900" font-size="1" textLength="5" lengthAdjust="spacingAndGlyphs" fill="#1C8C78">RAMMO</text></g>
+<svg x="56" y="22" width="12" height="12" viewBox="0 0 120 120">
+<path d="M14 6 H106 V46 C106 76 86 94 60 104 C34 94 14 76 14 46 Z" fill="#000" stroke="#FF5900" stroke-width="4" stroke-linejoin="round"></path>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" x="60" y="16" font-size="6.2" fill="#FF5900" letter-spacing="0.5" dominant-baseline="central">EST. 2004</text>
+<g transform="translate(60 56) scale(0.92) translate(-60 -59)"><path d="M58 82 C42 82 24 68 20 38 L33 40 C37 58 46 68 58 68 Z" fill="#FF5900"></path>
+<path d="M62 82 C78 82 96 68 100 38 L87 40 C83 58 74 68 62 68 Z" fill="#FF5900"></path>
+<path d="M60 36 L67 48 L60 60 L53 48 Z" fill="#FF5900"></path></g>
+<path d="M3 96 H17 V113 H3 L8 104.5 Z" fill="#A33A00"></path><path d="M117 96 H103 V113 H117 L112 104.5 Z" fill="#A33A00"></path>
+<path d="M12 91 H108 V109 H12 Z" fill="#FF5900" stroke="#000" stroke-width="1.2"></path>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" x="60" y="100.5" font-size="8.2" fill="#000" letter-spacing="0.5" dominant-baseline="central" textLength="88" lengthAdjust="spacingAndGlyphs">FNATIC · LONDON</text></svg><use href="#s3-maker" transform="translate(37 29)" fill="#fff"/></g><use href="#s3-light"/><path d="M37 12 Q49 8.5 61 12 Q49 17.5 37 12 Z" fill="#151515"/><path d="M36.2 11.6 Q42 10 49 17.6 Q56 10 62 11.6 L63.6 15.8 Q56 17 49 21 Q42 17 34.6 15.8 Z" fill="#1a1a1a" stroke="#000" stroke-opacity=".35" stroke-width=".5"/><path d="M47.6 17 L49 21 L50.4 17 Z" fill="#2A2A2C"/></svg>

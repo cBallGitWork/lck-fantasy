@@ -1,0 +1,14 @@
+<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+<path d="M38 22 L35 8 L46 14 L53 4 L60 12 L67 4 L74 14 L85 8 L82 22 Z" fill="#009DE1" stroke="#FFF" stroke-width="1.2" stroke-linejoin="round"></path>
+<path d="M14 26 H106 V78 A46 38 0 0 1 14 78 Z" fill="#FFF" stroke="#009DE1" stroke-width="4"></path>
+<defs><clipPath id="r12q"><path d="M14 26 H106 V78 A46 38 0 0 1 14 78 Z"></path></clipPath></defs>
+<g clip-path="url(#r12q)">
+<rect x="0" y="26" width="120" height="14" fill="#009DE1"></rect>
+<rect x="0" y="40" width="60" height="27" fill="#009DE1"></rect><rect x="60" y="77" width="60" height="45" fill="#009DE1"></rect>
+<rect x="0" y="67" width="120" height="10" fill="#009DE1"></rect><rect x="0" y="68.5" width="120" height="7" fill="#FFF"></rect></g>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" x="60" y="33.5" font-size="8.2" fill="#FFF" letter-spacing="0.5" dominant-baseline="central">MOVISTAR KOI</text>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" x="60" y="72.2" font-size="5.6000000000000005" fill="#009DE1" letter-spacing="0.5" dominant-baseline="central">MADRID · 2021</text>
+<path d="M24 56 C28 50 33 50 36 53.5 C40 57 44 57 47 53 C50 50 54 50 56 54" fill="none" stroke="#FFF" stroke-width="3.2" stroke-linecap="round"></path>
+<g transform="translate(21 -11.5)"><path d="M51 56 H57 V64 L64 56 H70.5 L62.5 65 L70.5 74 H64 L57 66 V74 H51 Z" fill="#009DE1"></path></g>
+<circle cx="40" cy="92" r="7" fill="none" stroke="#009DE1" stroke-width="4.6"></circle>
+<rect x="77" y="84" width="6.5" height="16" fill="#FFF"></rect></svg>

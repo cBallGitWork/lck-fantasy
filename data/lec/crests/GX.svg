@@ -1,0 +1,7 @@
+<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><polygon points="60,6 106.77,33 106.77,87 60,114 13.23,87 13.23,33" fill="#FFF" stroke="#FFF" stroke-width="8" stroke-linejoin="round"></polygon>
+<polygon points="60,6 106.77,33 106.77,87 60,114 13.23,87 13.23,33" fill="#FFF" stroke="#000" stroke-width="4" stroke-linejoin="round"></polygon>
+<defs><clipPath id="r28h"><polygon points="60,6 106.77,33 106.77,87 60,114 13.23,87 13.23,33"></polygon></clipPath></defs>
+<path d="M47 27 L73 65 M73 27 L47 65" stroke="#000" stroke-width="10"></path>
+<path clip-path="url(#r28h)" d="M0 70 H120 V92 H0 Z" fill="#000"></path>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" x="60" y="77.5" font-size="8.2" fill="#FFF" letter-spacing="0.5" dominant-baseline="central">GIANTX</text>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" x="60" y="86.5" font-size="6.2" fill="#FFF" letter-spacing="0.5" dominant-baseline="central">MÁLAGA · EST. 2023</text></svg>

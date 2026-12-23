@@ -1,0 +1,5 @@
+<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+<path d="M16 6 H104 V64 C104 92 84 108 60 116 C36 108 16 92 16 64 Z" fill="#3D1A78" stroke="#FFF" stroke-width="3.5" stroke-linejoin="round"></path>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" x="60" y="17" font-size="8.2" fill="#FFF" letter-spacing="0.5" dominant-baseline="central">SK GAMING</text>
+<path d="M84 37 H50 A11 11 0 0 0 39 48 V57.5 H81 V70 A11 11 0 0 1 70 81 H36" fill="none" stroke="#FFF" stroke-width="12.5"></path>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" x="60" y="97" font-size="6.2" fill="#FFF" letter-spacing="0.5" dominant-baseline="central">KÖLN · 1997</text></svg>

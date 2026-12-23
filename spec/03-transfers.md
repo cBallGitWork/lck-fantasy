@@ -119,5 +119,5 @@ Craig, 13 Nov 2026:
   made every knockout week a Free Hit). The team cap rises to 3 and the budget to ₩110m
   ([spec/10](10-season-and-gameweeks.md#knockouts)).
 - Remake is the way to rebuild for the knockouts ([spec/06](06-buffs.md#remake)).
-- In any week with unlimited transfers (a season's or split's first window, a Remake week),
+- In any week with unlimited transfers (a season's or split's first window, a Remake or Limitless week),
   Transfers reads Free transfers `Unlimited` and Cost `0`, as FPL (Craig, 8 Dec 2026).

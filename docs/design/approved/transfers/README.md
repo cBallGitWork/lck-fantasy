@@ -4,7 +4,9 @@ Where a manager sells and buys players. Reached from **Transfers** in the top ba
 
 **Approved:** Craig, 26 Nov 2026: "Yes, save it". The redraw of the 13 to 16 Nov pictures in the new look. He said it lacked colour beside FPL and UCL Fantasy, and picked the colour round's merged recipe ("Yes, use it"); asked for even, aligned columns in the list and both of the week's opponents in Next; had the review panel rule on the open layout calls; picked the player's card for the gap under the Rift over the week's series; then asked for the opponent on each of the last 3 series and the scoring stats in Form's place. Names, teams and numbers are a made-up Split 1 Week 4, not roster data. This binds layout, content and order; plate.md how it is drawn.
 
-**Overruled, 30 Nov 2026** (Craig, "Yes to all", after the design panel on the built site; [plate.md](../../plate.md#decided)): only the page's one main panel takes the blue title band, the rest the 2px rule; a bought player gets a filled mark, not an outline (plate.md, State colours); tiles on a team-colour card; a hit's `−6` says what it is (spec/03). The picture is to be redrawn.
+**Buffs added, 23 Dec 2026** (Craig: "Yes to all, ship it"): Remake and Limitless ([#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)), with a −6 confirmed before Limitless staying and no Undo on those transfers while it is on. The panel won back the card's height, put why on each greyed buff, and had each sheet say what happens to a −6.
+
+**Overruled, 30 Nov 2026** (Craig, "Yes to all", after the design panel on the built site; [plate.md](../../plate.md#decided)): only the page's one main panel takes the blue title band, the rest the 2px rule; a bought player gets a filled mark, not an outline (plate.md, State colours); tiles on a team-colour card; a hit's `−6` says what it is (spec/03). The blue band, the `−6 pts` and the top bar's region switcher are redrawn (23 Dec 2026); the tiles' cards and the bought mark are still to be.
 
 | File | Shows |
 |---|---|
@@ -12,6 +14,12 @@ Where a manager sells and buys players. Reached from **Transfers** in the top ba
 | `1440-sold.png`, `transfers.html?s=sold` | Siwoo just sold: his slot empty, the list on Tops, PerfecT tapped and his card with `+ Buy`, a refused buy said at the list's top |
 | `1440-confirm.png`, `transfers.html?s=confirm` | The confirm sheet: out, in, cost, bank |
 | `1440-list.png`, `transfers.html?v=list` | List view: the nine as a table in the Rift's place |
+| `1440-ask-remake.png`, `transfers.html?s=ask-remake` | The sheet Remake's Play opens |
+| `1440-remake.png`, `transfers.html?s=remake` | Remake on: Free transfers Unlimited, Cost 0, the week's earlier −6 dropped |
+| `1440-ask-limitless.png`, `transfers.html?s=ask-limitless` | The sheet Limitless's Play opens |
+| `1440-limitless.png`, `transfers.html?s=limitless` | Limitless on: five from T1, Bank No limit |
+| `1440-limitless-confirm.png`, `transfers.html?s=limitless-confirm` | The confirm sheet with Limitless on |
+| `1440-boost.png`, `transfers.html?s=boost` | Bench Boost on from Pick Team: neither can be played |
 
 Also drawn, not shot: `?s=none` (before any sale) and `?s=over` (Viper bought over the budget). `render.js` draws every state from Pick Team's made-up week (`../pick-team/data.js`).
 
@@ -33,6 +41,10 @@ Also drawn, not shot: `?s=none` (before any sale) and `?s=over` (Viper bought ov
 14. **Any role for any role** (spec/03): the squad keeps at least one of each role; a buy that would leave a role empty is refused with why.
 15. **Colour** (Craig, 26 Nov 2026; plate.md, Colour): panel titles on the brighter blue band; green on the bank chip, `+` and the bought player's outline; red on the cost and over-budget chips and `×`; a 6px team bar in the lists.
 
+16. **Buffs** ([#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)): one row over the Rift, in both views, Remake then Limitless, each its gold icon, name, state and Play. One a week: with any buff on, the rest are greyed with why (`Unavailable, Bench Boost on`). Also greyed with no key: `Played Week 3`, and Remake in a week already unlimited (`Unavailable, already unlimited`). Neither has Cancel once on. Until Limitless goes live, Remake has the row to itself.
+17. **Play asks first**: what the buff does, what happens to a −6 already confirmed, and `Can't be undone`; Back or Play. Limitless says when the old squad is back.
+18. **With a buff on**: Free transfers `Unlimited`, Cost `0`; under Limitless the Bank is `No limit`, and the transfers confirmed before it have no Undo, as they are in the squad that comes back.
+
 ## Borrowed
 
 - **FPL's Transfers**: the squad beside a player list with role, search, sort and team filters; `×` and the price on each shirt; every row buyable and a refusal said in a short message; then a confirm step.
@@ -48,6 +60,7 @@ Also drawn, not shot: `?s=none` (before any sale) and `?s=over` (Viper bought ov
 - **Full card ›**: opens the whole player card (spec/12).
 - **Reset**: clears the unconfirmed changes. **Review and confirm ›**: opens the confirm sheet.
 - **Undo**: undoes the latest confirm, until the deadline (spec/03); it also clears unconfirmed changes.
+- **Play** on a buff: opens its sheet. **Back** closes it, **Play** there puts the buff on for the week.
 - **Role tabs, Find a player, Sort, Team**: narrow and order the list.
 - **Back, Confirm**: on the sheet.
 
@@ -58,6 +71,8 @@ Also drawn, not shot: `?s=none` (before any sale) and `?s=over` (Viper bought ov
 | Free transfers, bank, hits | #20 |
 | Confirms and Undo | #96 |
 | Prices and the budget | #22 |
+| Remake | #750, #752 |
+| Limitless | #753, #754 |
 | Squad shape, coach, team cap | #13 |
 | Ownership, next series, the card's season lines | #36 |
 | Sponsor slot | spec/13 |

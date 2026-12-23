@@ -3,7 +3,7 @@
 // check (convex/admin/seasonCheck.ts) re-derives the same week by other code and compares.
 import { scoreCoachGame, scorePlayerGame, total, type CoachTable, type PlayerGameStats, type PlayerTable, type TeamGameStats } from "../scoring/game";
 import { coachSeriesPoints, playerSeriesPoints, type SeriesRules } from "../scoring/series";
-import { buffLineup, type PlayedBuff } from "../squads/buffs";
+import { buffLineup, type BuffLineup, type PlayedBuff } from "../squads/buffs";
 import { captainsOf, lineupPoints, type Armband } from "../squads/carry";
 import { pickKey, pickKeysOf, playerKey, type Squad } from "../squads/squad";
 import { sum } from "../../shared/sum";
@@ -102,11 +102,14 @@ export function scoreWeek(week: ManagerWeek, games: WeekGames, rules: ScoringRul
   return { ...scoreLineup(week, scored, rules, subsMade), gamePoints: scored.gamePoints };
 }
 
-/** A manager's week scored on its line-up after auto-subs or the buff's, the multiplied slots
- *  multiplied. Auto-subs are made once the gameweek is final (spec/10): until `subsMade`, each starter
- *  stands. The points may be the whole gameweek's: only his squad's picks are looked up. */
+/** Who counts in a manager's week and who is multiplied, on his line-up after auto-subs or the buff's: until
+ *  `subsMade`, once the gameweek is final (spec/10), each starter stands. */
+export const weekLineup = (week: ManagerWeek, played: ReadonlySet<string>, rules: ScoringRules, subsMade: boolean): BuffLineup =>
+  buffLineup(week.buff, week.squad, week.armband, subsMade ? played : pickKeysOf(week.squad), rules.captainMultiplier);
+
+/** A manager's week scored on its line-up (`weekLineup`), the multiplied slots multiplied. The points may be the whole gameweek's: only his squad's picks are looked up. */
 export function scoreLineup(week: ManagerWeek, { weekPoints, played }: Pick<PickWeekPoints, "weekPoints" | "played">, rules: ScoringRules, subsMade: boolean): Omit<CaptainedWeekScore, "gamePoints"> {
-  const { lineup, multipliers } = buffLineup(week.buff, week.squad, week.armband, subsMade ? played : pickKeysOf(week.squad), rules.captainMultiplier);
+  const { lineup, multipliers } = weekLineup(week, played, rules, subsMade);
   const scored = lineupPoints(lineup, weekPoints, multipliers);
   const extra = (key: string) => {
     const slot = scored.find((one) => pickKey(one.pick) === key);

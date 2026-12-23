@@ -359,12 +359,13 @@ describe("the 2026 sim on its snapshot (#577)", () => {
       await asAdmin(t).mutation(sim.playToEnd, await press(t, SIM_PLAN.league));
       await t.finishAllScheduledFunctions(vi.runAllTimers, MAX_RUNS);
 
-      const { now, series, stats, gameweeks, points, checks, transfers, buffPlays, splitTwoTeams, playedWeeks, alerts } = await t.run(async (ctx) => ({
+      const { now, series, stats, gameweeks, points, figures, checks, transfers, buffPlays, splitTwoTeams, playedWeeks, alerts } = await t.run(async (ctx) => ({
         now: (await ctx.db.query("simClock").unique())!.now,
         series: await ctx.db.query("series").collect(),
         stats: await ctx.db.query("gameStats").collect(),
         gameweeks: await ctx.db.query("gameweeks").collect(),
         points: await ctx.db.query("entryGameweeks").collect(),
+        figures: await ctx.db.query("weekFigures").collect(),
         transfers: await ctx.db.query("transfers").collect(),
         buffPlays: await ctx.db.query("buffPlays").collect(),
         // Each manager's Split 2 team, saved for its first gameweek.
@@ -379,6 +380,12 @@ describe("the 2026 sim on its snapshot (#577)", () => {
       // So is every gameweek, by the presses alone, and each manager's row in it (#758).
       expect(gameweeks.filter((gameweek) => gameweek.state !== "final").map((gameweek) => gameweek.number)).toEqual([]);
       expect(points.every((row) => row.state === "final")).toBe(true);
+
+      // And its figures are its managers' stored points', averaged and topped.
+      const ofWeek = (gameweek: number) => points.filter((row) => row.gameweek === gameweek).map((row) => row.points);
+      expect(figures.map(({ gameweek, managers, average, highest }) => ({ gameweek, managers, average, highest: highest?.points }))).toEqual(
+        gameweeks.map(({ number }) => ({ gameweek: number, managers: 10, average: Math.floor(ofWeek(number).reduce((a, b) => a + b, 0) / 10), highest: Math.max(...ofWeek(number)) })),
+      );
 
       // Every player's solo kills and steals are the pages', not 0.
       const fromPages = (field: "soloKills" | "steals") =>

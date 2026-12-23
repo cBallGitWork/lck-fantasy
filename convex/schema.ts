@@ -53,6 +53,11 @@ const teamLine = v.object({
 
 /** A tier's row on Overall's panel (`TierPicksRow`): its top Captain as a price row names him, and its
  *  top buff with its effect for the icon; null where nobody in the tier picked one. Shares in whole per cent. */
+/** The most points a manager has in a gameweek, and whose; null before anyone has scored. */
+export const highest = v.union(v.object({ entry: v.id("entries"), points: v.number() }), v.null());
+/** A pick by `pickKey`, how many managers have him counting, and that with each one's multiplier, a Captain 1.5. */
+export const pickHeld = { key: v.string(), counting: v.number(), weight: v.number() };
+
 const tierPicksRow = v.object({
   tier: tierName,
   managers: v.number(),
@@ -290,6 +295,18 @@ export default defineSchema({
   /** Managers a private league's maker removed: they can't rejoin it (spec/08). */
   leagueRemovals: defineTable({ league: v.id("leagues"), entry: v.id("entries") }).index("by_league", ["league", "entry"]),
   wrongCodes, // convex/leagues/wrongCodes.ts
+  /** A gameweek's figures over every manager whose team scores in it, for the pages to read in one row
+   *  (convex/gameweeks/weekFigures.ts): counted at its deadline, and again each time its points are stored.
+   *  The Average, the average Captain and the Highest are null before anyone has scored. */
+  weekFigures: defineTable({
+    season: v.id("seasons"),
+    gameweek: v.number(),
+    managers: v.number(),
+    average: v.union(v.number(), v.null()),
+    captain: v.union(v.number(), v.null()),
+    highest,
+    picks: v.array(v.object({ ...pickHeld, points: v.number() })),
+  }).index("by_gameweek", ["season", "gameweek"]),
   deadlineTiers, // convex/gameweeks/deadlineTables.ts
   /** Overall's Captains and buffs by tier for a gameweek, counted once at its deadline (spec/08; convex/leagues/tierPicks.ts). */
   tierPicks: defineTable({ season: v.id("seasons"), gameweek: v.number(), rows: v.array(tierPicksRow) }).index("by_gameweek", ["season", "gameweek"]),

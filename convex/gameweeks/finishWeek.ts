@@ -22,6 +22,7 @@ import { zoneDate } from "../../shared/zone";
 import { pressArg } from "./entryGameweeks";
 import { deadlinePassed, endOf, gameweekIn, gameweekOf, gameweeksOf } from "./gameweek";
 import { everyPage, weekSeries } from "./pointsStore";
+import { addTallies, figuresOf, keepFigures, weekTally, type TallyPage } from "./weekFigures";
 
 const weekArgs = { season: v.id("seasons"), gameweek: v.number() };
 type Week = { season: Id<"seasons">; gameweek: number };
@@ -30,6 +31,8 @@ type Counted = NonNullable<Doc<"gameweeks">["counted"]>;
 /** What a storing of a gameweek's points counts, and whether it is the last, its final one. */
 const storingArg = { counted: v.array(countedSeries), last: v.boolean() };
 type Storing = { counted: Counted; last: boolean };
+/** What a gameweek's step is to do: a storing, or at its deadline, with no series final yet, its figures alone. */
+type Step = Storing | "figures";
 
 /** How long after its deadline a gameweek should be over, an LCK week long: from then an admin is told
  *  what it waits for, and a week the league page never listed no longer waits for the page. */
@@ -85,12 +88,18 @@ export const playWeek = internalAction({
 });
 
 /** One step of a gameweek: its points stored a page of entries at a time where there is something new to
- *  count, then what they counted kept. Returns whether it stored them. */
+ *  count, then what they counted kept with the week's figures. Returns whether it stored them: at its
+ *  deadline the figures alone are, as who holds each pick is fixed then, and no table moves. */
 async function finishWeek(ctx: ActionCtx, week: Week): Promise<boolean> {
-  const storing: Storing | null = await ctx.runMutation(internal.gameweeks.finishWeek.startWeek, week);
-  if (storing === null) return false;
-  await everyPage(({ cursor }) => ctx.runMutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { ...week, cursor, last: storing.last }));
-  await ctx.runMutation(internal.gameweeks.finishWeek.endWeek, { ...week, ...storing });
+  const step: Step | null = await ctx.runMutation(internal.gameweeks.finishWeek.startWeek, week);
+  if (step === null) return false;
+  if (step === "figures") {
+    const pages = await everyPage((paginationOpts): Promise<TallyPage> => ctx.runQuery(internal.gameweeks.weekFigures.tallyPage, { ...week, paginationOpts }));
+    await ctx.runMutation(internal.gameweeks.weekFigures.storeFigures, { ...week, tally: addTallies(pages), scored: false });
+    return false;
+  }
+  const pages = await everyPage(({ cursor }): Promise<TallyPage> => ctx.runMutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { ...week, cursor, last: step.last }));
+  await ctx.runMutation(internal.gameweeks.finishWeek.endWeek, { ...week, ...step, tally: addTallies(pages) });
   return true;
 }
 
@@ -98,7 +107,7 @@ async function finishWeek(ctx: ActionCtx, week: Week): Promise<boolean> {
  *  deadline's price move, which fixes a split's kept teams (#768), until the next deadline, when that can no longer run. */
 export const startWeek = internalMutation({
   args: weekArgs,
-  handler: async (ctx, week): Promise<Storing | null> => {
+  handler: async (ctx, week): Promise<Step | null> => {
     const { row, next, at, counted, last, waiting, competition, season } = await standing(ctx, week);
     if (!isOpen(row, at)) return null;
     if (row.state === "toCome") await ctx.db.patch(row._id, { state: "live" });
@@ -116,21 +125,23 @@ export const startWeek = internalMutation({
       await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [...names, "late"], season: season._id }, competition, "ever");
     }
     if (!deadlinePassed(endOf(next), at) && (await moveRun(ctx, season._id, row.number)) === null) return null;
-    return last || !sameSeries(counted, row.counted ?? []) ? { counted, last } : null;
+    if (last || !sameSeries(counted, row.counted ?? [])) return { counted, last };
+    return (await figuresOf(ctx, week)) === null ? "figures" : null;
   },
 });
 
-/** A storing done: what it counted is kept, league tables count the week, and its last makes it final. One
+/** A storing done: what it counted and the week's figures are kept, league tables count the week, and its last makes it final. One
  *  whose week changed under its last storing keeps nothing, so the next run stores it again. */
 export const endWeek = internalMutation({
-  args: { ...weekArgs, ...storingArg },
-  handler: async (ctx, { counted, last, ...week }): Promise<null> => {
+  args: { ...weekArgs, ...storingArg, tally: weekTally },
+  handler: async (ctx, { counted, last, tally, ...week }): Promise<null> => {
     if (last) {
       const still = await standing(ctx, week);
       if (!still.last || !sameSeries(still.counted, counted)) return null;
     }
     const row = await gameweekOf(ctx, week.season, week.gameweek);
     await ctx.db.patch(row._id, { counted, pointsIn: true, ...(last && { state: "final" as const }) });
+    await keepFigures(ctx, week, tally, counted.length > 0);
     return null;
   },
 });

@@ -1,13 +1,13 @@
 import { Navigate, useNavigate, useParams } from "@tanstack/react-router";
-import { useMutation, useQueries, useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import type { Standings as StandingsRead } from "../../../convex/leagues/standings";
 import { REGION_SEASON } from "../../../shared/region";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { browserZone, Empty, Loading, ownOf, Toast, useSignIn } from "../../parts";
 import { leagueGo, PATHS } from "../../paths";
+import { useSeasonTables } from "../../server/leagues";
 import { forgetLeagueCode, keepLeagueCode, withStorage } from "../pick-team-signed-out/guestSquad";
 import { useNote } from "./arrival";
 import { copyCode, copyLink } from "./CopyKey";
@@ -24,14 +24,6 @@ import { useSheet } from "./useSheet";
 import { WORDS } from "./words";
 
 const standingsQuery = api.leagues.standings.leagueStandings;
-
-/** A read `useQueries` gave back: the table, none, still on its way, or the error it threw, logged and
- *  read as still to come so the list shows no rank rather than a wrong one. */
-function readOf(read: unknown, league: string): StandingsRead | null | undefined {
-  if (!(read instanceof Error)) return read as StandingsRead | null | undefined;
-  console.error(`League ${league}'s table didn't load:`, read);
-  return undefined;
-}
 
 /**
  * The Leagues page on the server (spec/08): your leagues from `myLeagues`, each with your rank and its
@@ -53,7 +45,7 @@ export function ServerLeagues() {
   const [tabs, setTabs] = useState<Record<string, TableTab>>({});
   const tab = (leagueId === undefined ? undefined : ownOf(tabs, leagueId)) ?? SERVER_TABS.seasonTab;
   const [pages, setPages] = useState<Record<string, number>>({});
-  const seasonTables = useQueries(Object.fromEntries(mine.map((league) => [league.id, { query: standingsQuery, args: { ...REGION_SEASON, league: league.id } }])));
+  const seasonTable = useSeasonTables(read?.leagues);
   const open = useQuery(standingsQuery, leagueId === undefined ? "skip" : { ...REGION_SEASON, league: leagueId, split: splitOf(tab) });
 
   // A league that was in your list and now reads as none was deleted, even as you view it (`useNote`).
@@ -120,7 +112,7 @@ export function ServerLeagues() {
     }
   };
 
-  const summaries = mine.map((league) => summaryOf(league, readOf(seasonTables[league.id], league.id)));
+  const summaries = mine.map((league) => summaryOf(league, seasonTable(league.id)));
   const privates = read?.privates ?? { count: 0, cap: 0 };
   const starts = (read?.startChoices ?? []).map((choice) => scoringWeekOf(choice, zone));
   const list = read && (

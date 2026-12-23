@@ -129,13 +129,13 @@ export function teamCapLine(squad: Squad, cap: number | null): string {
   return team === null ? of : `${team} ${of}`;
 }
 
-/** Why Save team is off, for the bar: `5 to pick`, `Max 2 from T1` once a kept player's move put it over
- *  the cap (spec/01, The coach), or `0.3m over` after the money sign (spec/09); none when it can save. */
+/** Why Save team is off, for the bar: `Max 2 from T1` once a kept player's move put it over the cap, places
+ *  still empty or not (spec/01, The coach; Craig, 23 Dec 2026), `5 to pick`, or `0.3m over` after the money sign (spec/09); none when it can save. */
 export function saveBlock(squad: Squad, players: readonly GuestPlayer[], rules: FrontDoorRules): string | undefined {
-  const left = leftToPick(squad, rules.squad);
-  if (left > 0) return toPick(left);
   const overCap = squadProblems(squad, rules.squad).find((problem) => problem.rule === "overTeamCap");
   if (overCap) return teamFull(overCap.cap, overCap.teamId);
+  const left = leftToPick(squad, rules.squad);
+  if (left > 0) return toPick(left);
   const [over] = budgetProblems(squad, pricesOf(players), rules.budget);
   if (over?.rule === "overBudget") return `${formatWon(over.cost - over.budget)} ${WORDS.over}`;
   return undefined;

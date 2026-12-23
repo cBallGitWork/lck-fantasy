@@ -242,23 +242,30 @@ describe("the live site's timer finishes a week (#758)", () => {
 });
 
 describe("the listed series a week still waits for", () => {
-  const listed = (teams: (string | null)[], over = true) => ({ teams, startedAt: 0, over });
+  const listed = (teams: (string | null)[], { over = true, gamesWon = 2 } = {}) => ({ teams, startedAt: 0, over, gamesWon });
+  const played = (...teams: string[]) => ({ teams, score: [2, 0] });
 
   test("each stored series is one listed for its pair, either way round: a pair meeting twice needs both", () => {
     const twice = [listed(["T1", "GEN"]), listed(["GEN", "T1"])];
-    expect(unplayed(twice, [{ teams: ["GEN", "T1"] }])).toEqual([twice[1]]);
-    expect(unplayed(twice, [{ teams: ["GEN", "T1"] }, { teams: ["T1", "GEN"] }])).toEqual([]);
+    expect(unplayed(twice, [played("GEN", "T1")])).toEqual([twice[1]]);
+    expect(unplayed(twice, [played("GEN", "T1"), played("T1", "GEN")])).toEqual([]);
   });
 
   test("one listed with a team not known is any stored series left over", () => {
     const unknown = listed([null, "T1"]);
     const known = listed(["HLE", "KT"]);
-    expect(unplayed([unknown, known], [{ teams: ["KT", "HLE"] }])).toEqual([unknown]);
-    expect(unplayed([unknown, known], [{ teams: ["KT", "HLE"] }, { teams: ["GEN", "T1"] }])).toEqual([]);
+    expect(unplayed([unknown, known], [played("KT", "HLE")])).toEqual([unknown]);
+    expect(unplayed([unknown, known], [played("KT", "HLE"), played("GEN", "T1")])).toEqual([]);
   });
 
   test("one still going on isn't over, though the file has some of its games", () => {
-    const going = listed(["T1", "GEN"], false);
-    expect(unplayed([going], [{ teams: ["T1", "GEN"] }])).toEqual([going]);
+    const going = listed(["T1", "GEN"], { over: false });
+    expect(unplayed([going], [played("T1", "GEN")])).toEqual([going]);
+  });
+
+  test("one the page has at 2-1 with only two games stored isn't all in yet", () => {
+    const threeGames = listed(["T1", "GEN"], { gamesWon: 3 });
+    expect(unplayed([threeGames], [played("T1", "GEN")])).toEqual([threeGames]);
+    expect(unplayed([threeGames], [{ teams: ["T1", "GEN"], score: [2, 1] }])).toEqual([]);
   });
 });

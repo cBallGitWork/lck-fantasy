@@ -43,7 +43,7 @@ function GameRow({ g, coach, counts }: { g: PointsGame; coach: boolean; counts: 
       <td>
         <span className="points__card-cell">
           <span className="quiet">{gameNo(g.game)}</span>
-          {g.won === undefined ? <ResultChip /> : <ResultChip won={g.won}>{outcome(g.won)}</ResultChip>}
+          {g.won === undefined ? <ResultChip /> : g.won !== null && <ResultChip won={g.won}>{outcome(g.won)}</ResultChip>}
           {g.champion && <b className="points__card-champion">{g.champion}</b>}
           {g.clock && <span className="quiet num">{g.clock}</span>}
         </span>
@@ -85,7 +85,7 @@ export function PointsCard({ player }: { player: PointsPlayer & Partial<Pick<Poi
   const coach = player.role === "coach";
   const span = coach ? 2 : 5;
   const c = player.captain;
-  const note = c ? captainNote(c.before, c.by, MARK_NAME.C, c.average) : player.series.length === 0 ? WORDS.didntPlay : undefined;
+  const note = c ? captainNote(c.before, c.by, MARK_NAME.C, c.average) : player.satOut ? WORDS.didntPlay : undefined;
   return (
     <RiftCard
       className="points__card"

@@ -83,6 +83,7 @@ function playerOf(list: readonly Series[], pick: PointsPick, games: Record<strin
     points: pick.subbedOut ? undefined : sum(series.map((s) => s.points)),
     // No week here plays a Bench Boost or makes an auto-sub, so only the seven count.
     counts: pick.slot !== "bench",
+    satOut: series.length === 0,
     series,
   };
 }
@@ -173,6 +174,7 @@ function pointsWeek(facts: WeekFacts, latest: number): PointsData {
     return [{ ...player, slot: pick.slot, plays, points: captained(player.points), captain }];
   });
   const live = list.find((s) => s.state === "live");
+  const { average, highest } = figuresOf(facts.week);
   return {
     team: MANAGER.team,
     hangul: MANAGER.hangul,
@@ -180,8 +182,8 @@ function pointsWeek(facts: WeekFacts, latest: number): PointsData {
     weekNumber: facts.week,
     total: sum(starters.map((p) => p.points ?? 0)),
     final: list.every((s) => s.state === "final"),
-    ...figuresOf(facts.week),
-    highestBy: TOP_MANAGER.id,
+    average,
+    highest: { points: highest, by: TOP_MANAGER.id },
     live: live?.liveGame ? { home: live.home, away: live.away, game: live.liveGame } : undefined,
     starters,
     bench: squad.filter((p) => p.slot === "bench").map((p) => playerOf(list, p, games)),

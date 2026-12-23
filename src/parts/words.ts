@@ -113,6 +113,9 @@ export const CARD_WORDS = {
   transfersThisWeek: (inOut: string) => `${inOut} transfers this week`,
 } as const;
 
+/** The general leagues' names (spec/08): the one every manager is in, and a favourite team's (`T1 supporters`). */
+export const LEAGUE_NAME = { overall: "Overall", supporters: (team: string) => `${team} supporters` } as const;
+
 /** The scoring lines' names (spec/05) that Series and Stats both show. */
 export const SCORING_LINE = {
   firstBlood: "First blood",

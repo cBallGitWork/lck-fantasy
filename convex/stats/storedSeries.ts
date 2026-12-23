@@ -8,8 +8,9 @@ import { pickKey } from "../squads/squad";
 import { addTo } from "../../shared/addTo";
 import { sum } from "../../shared/sum";
 
-/** Where a stored game was played: its number in the series, and the pick's team's code. */
+/** Where a stored game was played: its Oracle's Elixir id, its number in the series, and the pick's team's code. */
 interface InSeries {
+  oeId: string;
   gameNumber: number;
   team: string;
 }
@@ -53,9 +54,9 @@ export async function storedSeriesGames(ctx: QueryCtx, series: Doc<"series">, co
   const players = new Map<string, (PlayerGameStats & InSeries & { champion: string })[]>();
   const coaches = new Map<Id<"teams">, (TeamGameStats & InSeries)[]>(series.teams.map((team) => [team, []]));
   for (const game of games) {
-    const { gameNumber } = game;
-    coaches.get(game.blue.team)?.push({ ...coachGameStats(game.blue, game.red, game.lengthSeconds), gameNumber, team: codeOf(game.blue.team) });
-    coaches.get(game.red.team)?.push({ ...coachGameStats(game.red, game.blue, game.lengthSeconds), gameNumber, team: codeOf(game.red.team) });
+    const { oeId, gameNumber } = game;
+    coaches.get(game.blue.team)?.push({ ...coachGameStats(game.blue, game.red, game.lengthSeconds), oeId, gameNumber, team: codeOf(game.blue.team) });
+    coaches.get(game.red.team)?.push({ ...coachGameStats(game.red, game.blue, game.lengthSeconds), oeId, gameNumber, team: codeOf(game.red.team) });
     const lineups = await ctx.db.query("gameLineups").withIndex("by_game", (q) => q.eq("game", game._id)).collect();
     const stats = await ctx.db.query("gameStats").withIndex("by_game", (q) => q.eq("game", game._id)).collect();
     for (const lineup of lineups) {
@@ -65,7 +66,7 @@ export async function storedSeriesGames(ctx: QueryCtx, series: Doc<"series">, co
       if (row === undefined || player === null) throw new Error(`Game ${game.oeId} has no stats for player ${lineup.player}.`);
       const team = codeOf(lineup.team);
       const key = pickKey({ id: player.handle, teamId: team, role: lineup.role });
-      addTo(players, key, { ...playerGame(game, row, lineup), gameNumber, team, champion: lineup.champion });
+      addTo(players, key, { ...playerGame(game, row, lineup), oeId, gameNumber, team, champion: lineup.champion });
     }
   }
   const won = (team: Id<"teams">) => {

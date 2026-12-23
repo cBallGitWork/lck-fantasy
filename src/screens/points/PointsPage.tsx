@@ -28,9 +28,13 @@ function Total({ data }: { data: PointsData }) {
         <div>
           <dt>{WORDS.highest}</dt>
           <dd>
-            <LinkGo go={managerWeekGo(data.highestBy, data.weekNumber)}>
-              <span className="num">{data.highest}</span>
-            </LinkGo>
+            {data.highest === null ? (
+              <span className="num">{NONE}</span>
+            ) : (
+              <LinkGo go={managerWeekGo(data.highest.by, data.weekNumber)}>
+                <span className="num">{pointsOf(data.highest.points)}</span>
+              </LinkGo>
+            )}
           </dd>
         </div>
       </dl>
@@ -75,10 +79,10 @@ export function PointsPage({
 
   const side = (
     <>
-      <Leagues leagues={data.leagues} tierGaps={data.tierGaps} />
+      {data.leagues.length > 0 && <Leagues leagues={data.leagues} tierGaps={data.tierGaps} />}
       {/* This week's series (What binds 8), the panel Home shares. */}
-      <SeriesPanel title={WORDS.seriesTitle} series={data.series} className="points__side" />
-      <YourWeek picks={data.yourWeek} />
+      {data.series.length > 0 && <SeriesPanel title={WORDS.seriesTitle} series={data.series} className="points__side" />}
+      {data.yourWeek.length > 0 && <YourWeek picks={data.yourWeek} />}
       <SideSponsor />
     </>
   );
@@ -86,7 +90,6 @@ export function PointsPage({
   const bench = (
     <BenchBar band className="points__bench">
       {data.bench.map((p, i) => {
-        const played = p.series.length > 0;
         return (
           <BenchTile
             key={p.name}
@@ -94,13 +97,13 @@ export function PointsPage({
             role={p.role}
             name={p.name}
             team={p.team}
-            line={played ? undefined : WORDS.didntPlay}
+            line={p.satOut ? WORDS.didntPlay : undefined}
             points={
               <span className={cx(!p.counts && "points__off")}>
                 <TileTotal player={p} />
               </span>
             }
-            state={played ? undefined : "out"}
+            state={p.satOut ? "out" : undefined}
             selected={p.name === open}
             onSelect={() => setOpen(p.name)}
           />

@@ -14,6 +14,8 @@ export const WORDS = {
   /** A player with no games this week, on his tile, his bench tile and his card. */
   didntPlay: "Didn't play",
   noWeek: "No points for this week",
+  /** Before the team's first deadline. */
+  noPoints: "No points yet",
   yourWeek: "Your week",
   leagues: "Leagues",
   allLeagues: HEADS.allLeagues,
@@ -52,5 +54,6 @@ export const stillToPlay = (opponent: string) => `, ${against([opponent])}`;
 /** `≈6`: a tier gap's points, ≈ as others still score; `pts to` or `pts clear of` and the tier follow. */
 export const approx = (points: number) => `≈${points}`;
 
-/** `17 ×1.5 · Average Captain 19`: the Captain's working and the average Captain's points (spec/12), once, on his card. */
-export const captainNote = (before: number, by: number, who: string, average: number) => `${pointsOf(before)} ×${by}${DOT}Average ${who} ${pointsOf(average)}`;
+/** `17 ×1.5 · Average Captain 19`: the Captain's working and the average Captain's points (spec/12) where they are known, once, on his card. */
+export const captainNote = (before: number, by: number, who: string, average: number | null) =>
+  [`${pointsOf(before)} ×${by}`, average !== null && `Average ${who} ${pointsOf(average)}`].filter(Boolean).join(DOT);

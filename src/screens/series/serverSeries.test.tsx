@@ -9,7 +9,7 @@ import { LINE } from "../../fixtures/games";
 import { NO_SIGN_IN } from "../../parts";
 import { seriesAt, shownWeek, type PlayedGames } from "../../server/liveWeek";
 import type { OnSale } from "../../server/week";
-import { GAMES, MINE, MY_WEEK, WEDNESDAY } from "../../testing/playedWeek";
+import { FIGURES, GAMES, MINE, MY_WEEK, WEDNESDAY } from "../../testing/playedWeek";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { viewOf, type SeriesReads } from "./server";
 import type { PlayedSeries } from "./types";
@@ -28,7 +28,7 @@ const ON_SALE: OnSale = [
 ];
 const read = (place: SeriesPlace, games: PlayedGames = GAMES, live: LiveGame[] = [], schedule: WeekSeries[] = [], more: Partial<SeriesReads> = {}) => {
   const week = shownWeek(games, live, schedule, 2);
-  return viewOf(seriesAt(week, place.teams, place.startsAt)!, { place, week, mine: MY_WEEK, onSale: ON_SALE, zone: "Europe/London", ...more });
+  return viewOf(seriesAt(week, place.teams, place.startsAt)!, { place, week, mine: MY_WEEK, figures: null, onSale: ON_SALE, zone: "Europe/London", ...more });
 };
 const played = (view: ReturnType<typeof read>) => view.series as PlayedSeries;
 
@@ -46,7 +46,7 @@ describe("a series over", () => {
 
   test("a player's games in their columns, a dash where he sat out, his lines, and your own marked", () => {
     const { home, away } = played(read(PLACE));
-    expect(home.players).toEqual([{ id: "zeus", name: "Zeus", mine: true, role: "top", total: 7, games: [expect.objectContaining({ points: 7, played: "mid" }), null, null] }]);
+    expect(home.players).toEqual([{ id: "zeus", name: "Zeus", mine: true, stake: 1, role: "top", total: 7, games: [expect.objectContaining({ points: 7, played: "mid" }), null, null] }]);
     expect(away.players[0]).toMatchObject({ name: "Faker", role: "mid", total: 9, games: [{ kda: [6, 1, 9], lines: [LINE.gold, LINE.penta], counts: true }, { counts: false }, { points: 5 }] });
     expect(away.players[0]!.games[0]).not.toHaveProperty("played");
     expect(away.coach).toMatchObject({ name: "T1", total: 4, result: 3, games: [{ lines: [LINE.firstTower, LINE.baron], points: 1 }, { points: 0, counts: false }, { points: 0 }] });
@@ -66,6 +66,30 @@ describe("a series over", () => {
     expect(played(read(KT)).line.you).toBe(0);
     expect(played(read(KT, GAMES, [], [], { mine: { ...MY_WEEK, buff: { effect: "benchBoost" } } })).line.you).toBe(6);
     expect(played(read(PLACE, GAMES, [], [], { mine: null })).line.you).toBeNull();
+  });
+});
+
+describe("beside every other manager (spec/12, Series page; #758)", () => {
+  const withFigures = (place: SeriesPlace, more: Partial<SeriesReads> = {}) => read(place, GAMES, [], [LISTED], { figures: FIGURES, ...more });
+
+  test("the average manager's points from the series, no Captain's ×1.5 in, a visitor's too", () => {
+    // Three have Zeus's 7, seven Faker's 9 and two the coach's 4: 92 over ten.
+    expect(played(withFigures(PLACE)).line).toEqual({ you: 20, average: 9 });
+    expect(played(withFigures(PLACE, { mine: null })).line).toEqual({ you: null, average: 9 });
+  });
+
+  test("each one's effective ownership and your stake: a Captain's 1.5, a starter's 1, 0 on the bench or not yours, none with no team", () => {
+    const { home, away } = played(withFigures(PLACE));
+    expect([home.players[0], away.players[0], away.coach, home.coach]).toMatchObject([{ eoPct: 31, stake: 1 }, { eoPct: 95, stake: 1.5 }, { eoPct: 20, stake: 1 }, { eoPct: 0, stake: 0 }]);
+    const double = { ...MY_WEEK, buff: { effect: "doubleCaptain" as const, multiplier: 2 }, armband: { captain: "Faker", secondCaptain: "Zeus" } };
+    expect(played(withFigures(PLACE, { mine: double })).home.players[0]).toMatchObject({ stake: 2 });
+    expect(played(withFigures(PLACE, { mine: null })).home.players[0]).not.toHaveProperty("stake");
+    const KT = { ...PLACE, teams: ["KT", "DNS"] as [string, string], startsAt: WEDNESDAY + MS_PER_DAY };
+    expect(played(withFigures(KT)).home.players[0]).toMatchObject({ mine: true, eoPct: 0, stake: 0 });
+  });
+
+  test("before it starts, both rosters carry them", () => {
+    expect(withFigures(GEN_DK)).toMatchObject({ state: "next", series: { home: { players: [{ name: "Canyon", eoPct: 40, stake: 1 }, { name: "Chobby", eoPct: 0, stake: 0 }] } } });
   });
 });
 
@@ -94,7 +118,7 @@ test("to come: both rosters off the week's list, yours marked", () => {
   });
 });
 
-const server = vi.hoisted(() => ({ place: undefined as unknown, asked: [] as string[] }));
+const server = vi.hoisted(() => ({ place: undefined as unknown, figures: null as unknown, asked: [] as string[] }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
@@ -104,6 +128,7 @@ vi.mock("convex/react", async (actual) => ({
     if (name.endsWith(":seriesPlace")) return server.place;
     if (name.endsWith(":frontDoor")) return { picks: ON_SALE };
     if (name.endsWith(":playedGames")) return GAMES;
+    if (name.endsWith(":weekFigures")) return server.figures;
     if (name.endsWith(":liveGames")) return [];
     if (name.endsWith(":weekSchedule")) return [LISTED];
     if (name.endsWith(":myWeekPoints")) return MINE;
@@ -114,13 +139,20 @@ vi.mock("convex/react", async (actual) => ({
 describe("the page", () => {
   beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
   afterAll(() => vi.unstubAllEnvs());
-  beforeEach(() => Object.assign(server, { place: PLACE, asked: [] }));
+  beforeEach(() => Object.assign(server, { place: PLACE, figures: null, asked: [] }));
   const page = async (signedIn = true) => plain(await htmlAt("/series/s1", { ...NO_SIGN_IN, signedIn, signedOut: !signedIn }));
 
-  test("your line beside the series, with no Average or effective ownership until the server keeps them", async () => {
+  test("your line beside the series, with no Average or effective ownership before the week's figures are in", async () => {
     const out = await page();
     expectInOrder(out, ["Sam's Nine", "HLE", "1–2", "T1", "Final", "You 20", "Game 1", "T1 won", "30:00", "Gold lead", "Faker"]);
     for (const absent of [WORDS.average, "EO", WORDS.vod]) expect(out).not.toContain(absent);
+  });
+
+  test("the Average once they are, and before a series each player's effective ownership and who to root for", async () => {
+    server.figures = FIGURES;
+    expectInOrder(await page(), ["You 20", "Average 9", "Game 1"]);
+    server.place = GEN_DK;
+    expectInOrder(await page(), ["Canyon", "EO 40%", "+0.6", "Chobby", "EO 0%"]);
   });
 
   test("a visitor sees the series with no You, and the server isn't asked for a team", async () => {

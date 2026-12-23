@@ -1,5 +1,6 @@
 // A manager's played gameweek as the server gives it, for the tests of Points and Live on a deployment.
 import type { Id } from "../../convex/_generated/dataModel";
+import type { WeekFigures } from "../../convex/gameweeks/weekFigures";
 import type { PlayedGame, PlayedPick, PlayedWeekSeries } from "../../convex/gameweeks/myPoints";
 import type { PlayedGames } from "../server/liveWeek";
 import type { MyPoints } from "../server/myPoints";
@@ -23,6 +24,12 @@ export const GAMES: PlayedGames = {
     series("s1", WEDNESDAY, [pick("player:Zeus", "HLE", 7), FAKER, COACH]),
     series("s2", WEDNESDAY + 86_400_000, [pick("player:Bdd", "KT", 6)], { teams: ["KT", "DNS"], score: [2, 0], final: false }),
   ],
+};
+const held = (key: string, effectiveOwnership: number, counting: number) => ({ key, effectiveOwnership, counting, points: 0 });
+/** The week's figures over ten managers: seven of them have Faker counting, five as Captain. */
+export const FIGURES: WeekFigures = {
+  managers: 10, average: 21, captain: 14, highest: { points: 44, team: { entry: "e1" as Id<"entries">, teamName: "Baron Nashers" } },
+  picks: [held("player:Zeus", 0.31, 3), held("player:Faker", 0.95, 7), held("coach:T1", 0.2, 2), held("player:Canyon", 0.4, 4)],
 };
 export const WEEKS = { first: 2, latest: 4 };
 export const MY_WEEK: NonNullable<MyPoints["week"]> = {

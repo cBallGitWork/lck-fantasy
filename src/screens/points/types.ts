@@ -68,7 +68,7 @@ export interface PointsStarter extends PointsPlayer {
   slot: SlotKey;
   /** The role a Flex plays. */
   plays?: RoleKey;
-  /** The Captain's week: his points before the multiplier, the multiplier, and the average Captain's points, null where the server keeps none yet. His own points are already the result. */
+  /** The Captain's week: his points before the multiplier, the multiplier, and the average Captain's points, null before anyone has scored. His own points are already the result. */
   captain?: { before: number; by: number; average: number | null };
 }
 
@@ -105,8 +105,8 @@ export interface PointsData {
   final: boolean;
   /** Null before anyone has scored: a dash (Craig, 9 Dec 2026). */
   average: number | null;
-  /** The week's Highest and the id of the manager who has it: Highest › opens their team for the week (Craig, 8 Dec 2026). A dash where the server keeps none yet. */
-  highest: { points: number; by: string } | null;
+  /** The week's Highest and the id of the manager who has it: Highest › opens their team for the week (Craig, 8 Dec 2026), the number alone where they have no page (`by` null). A dash before anyone has scored. */
+  highest: { points: number; by: string | null } | null;
   /** The series being played now, if one is. */
   live?: { home: string; away: string; game: number };
   starters: PointsStarter[];

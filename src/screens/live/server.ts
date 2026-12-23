@@ -6,6 +6,7 @@ import { RIFT_SLOT_OF } from "../../rift";
 import type { ShownPick, ShownSeries, ShownWeek, ToCome } from "../../server/liveWeek";
 import { scoredWeek, type MyPick, type MyWeek } from "../../server/myPoints";
 import { splitName } from "../../server/week";
+import { headFigures, type WeekFigures } from "../../server/weekFigures";
 import { MS_PER_MINUTE } from "../../../shared/time";
 import type { FinalBug, LiveBug, NextSeries, Panel, PanelPlayer, RestPlayer } from "./types";
 
@@ -35,7 +36,7 @@ export function nextSeries(one: ToCome, week: MyWeek | undefined, zone: string, 
 }
 
 /** The panel: the week's total, then who scores for the manager in the series on the stage, and the rest of them. */
-export function panelOf(week: MyWeek, games: ShownWeek): Panel {
+export function panelOf(week: MyWeek, games: ShownWeek, figures: WeekFigures | null): Panel {
   const { total, starters, bench } = scoredWeek(week, games);
   const stage = onStage(games);
   const inSeries = (one: MyPick) => one.played.find(({ series }) => series === stage)?.pick;
@@ -48,7 +49,7 @@ export function panelOf(week: MyWeek, games: ShownWeek): Panel {
     else players.push({ ...base, ...gamesOf(pick, stage!) });
   }
   return {
-    week: { week: week.gameweek, total, average: null, highest: null, notFinal: !games.final },
+    week: { week: week.gameweek, total, ...headFigures(figures), notFinal: !games.final },
     series: stage && { home: stage.teams[0], away: stage.teams[1] },
     players,
     rest,

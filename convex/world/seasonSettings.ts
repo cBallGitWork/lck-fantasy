@@ -81,6 +81,9 @@ export const seasonSettings = v.object({
    *  The page reads it from data/<region>; missing, as on a season stored before it, the server has
    *  no use for it. */
   leagueTablePage: v.optional(v.object({ pageSize: v.number(), top: v.number(), around: v.number() })),
+  /** convex/gameweeks/yourWeek.ts's YourWeekSettings: how many Stars and Killers Points' Your week lists
+   *  (spec/12, Points). The page reads it from data/<region>; missing, as leagueTablePage's is. */
+  yourWeek: v.optional(v.object({ picks: v.number() })),
   /** convex/leagues/tiers.ts's TierCutoff lines, best first: Overall's tier cut-offs (spec/08,
    *  Overall tiers). Required, as `live` is. */
   tierCutoffs: v.array(

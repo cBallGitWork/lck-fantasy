@@ -74,9 +74,9 @@ export function PointsPanel({ panel, down }: { panel: Panel; down?: boolean }) {
         <span className="live__avg">
           {WORDS.average} <b className="live__figure num">{week.average ?? NONE}</b>
         </span>
-        {week.highest === null ? (
+        {week.highest === null || week.highest.by === null ? (
           <span className="live__avg">
-            {WORDS.highest} <b className="live__figure num">{NONE}</b>
+            {WORDS.highest} <b className="live__figure num">{week.highest === null ? NONE : pointsOf(week.highest.points)}</b>
           </span>
         ) : (
           <GoLink className="live__avg" go={managerWeekGo(week.highest.by, week.week)}>

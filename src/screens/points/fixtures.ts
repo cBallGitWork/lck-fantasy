@@ -5,6 +5,7 @@
 
 import type { Ownership } from "../../../convex/gameweeks/starAndFlop";
 import { pickFlop, pickKillers, pickStars } from "../../../convex/gameweeks/yourWeek";
+import { SEASON_DATA } from "../../../shared/region";
 import { MY_LEAGUES, MY_OVERALL } from "../../fixtures/myLeagues";
 import { playedFromSide, seriesById } from "../../fixtures/series";
 import {
@@ -27,7 +28,6 @@ import {
   WEEK2_SERIES,
   WEEK3_GAMES,
   WEEK3_SERIES_AT_POINTS,
-  YOUR_WEEK_PICKS,
   type GameDetail,
   type Played,
   type PointsPick,
@@ -116,9 +116,9 @@ function yourWeekOf(played: readonly PointsStarter[], others: readonly Other[]):
   });
   const flop = pickFlop(mine);
   return [
-    ...pickStars(mine, YOUR_WEEK_PICKS).map(line("Star")),
+    ...pickStars(mine, SEASON_DATA.settings.yourWeek.picks).map(line("Star")),
     ...(flop ? [line("Flop")(flop)] : []),
-    ...pickKillers(others.map((o) => row(o.name, o.points, o.ownedPct)), YOUR_WEEK_PICKS).map(line("Killer")),
+    ...pickKillers(others.map((o) => row(o.name, o.points, o.ownedPct)), SEASON_DATA.settings.yourWeek.picks).map(line("Killer")),
   ];
 }
 

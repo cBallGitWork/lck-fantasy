@@ -56,6 +56,27 @@ describe("a series' link", () => {
     expect(await placeOf(t, OE_GAME_1.gameId)).toMatchObject({ gameweek: 1, startsAt: START, records: [[0, 0], [0, 0]] });
   });
 
+  test("on the sim, one still being replayed is in no record until its replay ends", async () => {
+    const { t, season, series } = await world();
+    vi.stubEnv(SIM_SETTING, "true");
+    await t.mutation(internal.admin.clock.startSimClock, { at: START + 24 * MS_PER_HOUR });
+    const replay = await t.run((ctx) => ctx.db.insert("liveFrames", { season, esportsGameId: OE_GAME_1.gameId, state: "polling", since: START, readAt: null, reading: null }));
+    expect((await placeOf(t, series))!.records).toEqual([[0, 0], [0, 0]]);
+    await t.run((ctx) => ctx.db.patch(replay, { state: "finished" }));
+    expect((await placeOf(t, series))!.records.flat().sort()).toEqual([0, 0, 1, 1]);
+  });
+
+  test("on the sim, a replayed game that isn't stored is logged, and the rest still show", async () => {
+    const { t, season, series } = await world();
+    vi.stubEnv(SIM_SETTING, "true");
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    await t.mutation(internal.admin.clock.startSimClock, { at: START + 24 * MS_PER_HOUR });
+    await t.run((ctx) => ctx.db.insert("liveFrames", { season, esportsGameId: "not-stored", state: "polling", since: START, readAt: null, reading: null }));
+    expect((await placeOf(t, series))!.records.flat().sort()).toEqual([0, 0, 1, 1]);
+    expect(logged).toHaveBeenCalledWith(expect.stringContaining("not-stored"));
+    logged.mockRestore();
+  });
+
   test("none for an id no series has, or one from before the season", async () => {
     const { t, series, season } = await world();
     expect(await placeOf(t, "nobody")).toBeNull();

@@ -1,0 +1,51 @@
+// Which gameweek a series' link is in and its teams' records, as the server reads them (spec/12, Series page; #515).
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { MS_PER_HOUR } from "../../shared/time";
+import { SIM_SETTING } from "../admin/clock";
+import { api, internal } from "../_generated/api";
+import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
+import { LCK } from "../world/season.fixture";
+import { world } from "./pointsStore.fixture";
+
+type T = Awaited<ReturnType<typeof world>>["t"];
+const START = OE_GAME_1.startedAt;
+const placeOf = (t: T, series: string) => t.query(api.gameweeks.seriesPage.seriesPlace, { ...LCK, series });
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe("a series' link", () => {
+  test("a stored series: its gameweek, its start, and each team's record in the split", async () => {
+    const { t, series } = await world();
+    const place = (await placeOf(t, series))!;
+    expect(place).toMatchObject({ gameweek: 1, split: 1, startsAt: START, teams: expect.arrayContaining(["BRO", "KRX"]), rules: { bestGames: 2 } });
+    // BRION lost it (myPoints.test.ts), and it is the only one played.
+    expect(Object.fromEntries(place.teams.map((team, i) => [team, place.records[i]]))).toEqual({ BRO: [0, 1], KRX: [1, 0] });
+  });
+
+  test("lolesports.com's id opens the series before it is stored and after", async () => {
+    const { t, season } = await world();
+    const listed = { season, startsAt: START + 2 * MS_PER_HOUR, games: [], started: [], state: "toCome" as const };
+    await t.run(async (ctx) => {
+      await ctx.db.insert("scheduledSeries", { ...listed, matchId: "m1", teams: ["T1", "BRO"] });
+      await ctx.db.insert("scheduledSeries", { ...listed, matchId: "m2", teams: ["T1", null] });
+    });
+    expect(await placeOf(t, "m1")).toMatchObject({ gameweek: 1, teams: ["T1", "BRO"], startsAt: listed.startsAt, records: [[0, 0], [0, 1]] });
+    expect(await placeOf(t, "m2")).toBeNull();
+  });
+
+  test("on the sim, one its clock hasn't reached is in no record yet", async () => {
+    const { t } = await world();
+    vi.stubEnv(SIM_SETTING, "true");
+    await t.mutation(internal.admin.clock.startSimClock, { at: START - 1 });
+    expect(await placeOf(t, OE_GAME_1.gameId)).toMatchObject({ gameweek: 1, startsAt: START, records: [[0, 0], [0, 0]] });
+  });
+
+  test("none for an id no series has, or one from before the season", async () => {
+    const { t, series, season } = await world();
+    expect(await placeOf(t, "nobody")).toBeNull();
+    await t.run(async (ctx) => {
+      for (const row of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect()) await ctx.db.patch(row._id, { deadline: row.deadline + 365 * 24 * MS_PER_HOUR });
+    });
+    expect(await placeOf(t, series)).toBeNull();
+  });
+});

@@ -1,8 +1,8 @@
 // Storing what the feeds send (ARCHITECTURE.md, Data): Oracle's Elixir's rows into teams, players,
 // games, lineups and stats, grouped into series, and Leaguepedia's match data joined to them. Each
 // load can be run again: it replaces what the same game held, so an admin can re-run a day. A game
-// in a final gameweek, or that a corrected date would move into one, is kept as it stood: a correction
-// never moves a final week (Craig, 8 Dec 2026).
+// in a final gameweek, or that a corrected date would move into one, is kept as it stood, and one new
+// to a final gameweek isn't stored: nothing the file sends moves a final week (Craig, 8 Dec 2026; #758).
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
@@ -15,9 +15,9 @@ import { playerGameStats, seriesSettledStats } from "../stats/gameStats";
 import { v5Extras } from "./leaguepedia";
 import { oeGame, oeGames, oeSeriesGame, rowStart, sides, type OeGame, type OeTeamGame } from "./oraclesElixir";
 
-/** Whether a stored game is kept as it stood: it was played in one of `league`'s final gameweeks, or
+/** Whether a game, stored or new to the file, is left as it stands: it was played in one of `league`'s final gameweeks, or
  *  its corrected start, when one is given, is in one. */
-export async function keptGames(ctx: QueryCtx, league: string): Promise<(game: Doc<"games">, corrected?: number) => boolean> {
+export async function keptGames(ctx: QueryCtx, league: string): Promise<(game: { startedAt: number }, corrected?: number) => boolean> {
   const competition = await competitionByName(ctx, league);
   if (competition === null) return () => false;
   const inFinal = await inFinalGameweek(ctx, competition._id);
@@ -25,7 +25,7 @@ export async function keptGames(ctx: QueryCtx, league: string): Promise<(game: D
 }
 
 /** Oracle's Elixir's rows for one league (the file's `league`, such as "LCK"). Returns the games
- *  stored, those out of sequence, which wait unplaced for an admin, and those kept as they stood. */
+ *  stored, those out of sequence, which wait unplaced for an admin, and those left as they stood. */
 export const loadOracleElixir = internalMutation({
   args: { rows: v.array(rawRow), league: v.string() },
   handler: async (ctx, { rows, league }) => {
@@ -37,9 +37,9 @@ export const loadOracleElixir = internalMutation({
     const kept: string[] = [];
     for (const game of games) {
       const existing = await gameByOeId(ctx, game.gameId);
-      if (existing !== null && isKept(existing, game.startedAt)) {
+      if (isKept(existing ?? game, game.startedAt)) {
         kept.push(game.gameId);
-        if (game.startedAt !== existing.startedAt) await alertKeptDate(ctx, league, existing, game);
+        if (game.startedAt !== existing?.startedAt) await alertFinalWeek(ctx, league, existing, game);
       } else {
         const { pair, gameId } = await storeGame(ctx, game, existing);
         pairs.set(pair, (pairs.get(pair) ?? new Set()).add(gameId));
@@ -51,14 +51,18 @@ export const loadOracleElixir = internalMutation({
   },
 });
 
-/** A corrected date refused for a final gameweek's sake: an admin is told, once ever for the game. */
-async function alertKeptDate(ctx: MutationCtx, league: string, existing: Doc<"games">, game: OeGame) {
+/** A corrected date, or a game not stored before, refused for a final gameweek's sake: an admin is told,
+ *  once ever for the game. */
+async function alertFinalWeek(ctx: MutationCtx, league: string, existing: Doc<"games"> | null, game: OeGame) {
   const home = await competitionByName(ctx, league);
   if (home === null) throw new Error(`No competition ${league}, so none of its gameweeks is final.`);
-  const season = (await findSeason(ctx, league, Number(existing.blue.raw.year)))?.season._id;
+  const sent = game.teams[0].raw;
+  const season = (await findSeason(ctx, league, Number((existing?.blue.raw ?? sent).year)))?.season._id;
   const message =
-    `${league}: Oracle's Elixir's file moved game ${game.gameId} from ${existing.blue.raw.date} to ${game.teams[0].raw.date} (UTC). ` +
-    `One of those dates is in a final gameweek, so the game is kept as it was.`;
+    existing === null
+      ? `${league}: Oracle's Elixir's file has a new game ${game.gameId}, played ${sent.date} (UTC). That is in a final gameweek, so the game isn't stored and scores for nobody.`
+      : `${league}: Oracle's Elixir's file moved game ${game.gameId} from ${existing.blue.raw.date} to ${sent.date} (UTC). ` +
+        `One of those dates is in a final gameweek, so the game is kept as it was.`;
   await raiseAlertOnce(ctx, { kind: "fetchFailed", message, names: [game.gameId], season }, home, "ever");
 }
 

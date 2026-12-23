@@ -11,7 +11,7 @@ import { markPlaying } from "../admin/clock";
 import { teamValue, type Prices } from "../squads/budget";
 import { bankAtDeadline } from "../squads/storedWeek";
 import { pricesAt } from "../world/season";
-import { endOf, gameweeksOf } from "./gameweek";
+import { endOf, gameweekIn, gameweeksOf } from "./gameweek";
 import { sum } from "../../shared/sum";
 import { ENTRIES_PER_PAGE, storedGameweek, type ScoringEntry } from "./pointsStore";
 import { pickWeekPoints, scoreLineup, type PickWeekPoints, type ScoringRules } from "./weekPoints";
@@ -61,7 +61,8 @@ export async function bookNext(ctx: MutationCtx, season: Id<"seasons">, { points
  * One page of `gameweek`'s entries scored and stored from `cursor`, then the next page in its own
  * run until the last. Every entry on a page gets a row, one whose team doesn't score yet a 0, as a
  * league table needs a row for each member (convex/leagues/tables.ts). The row's state is its
- * gameweek's: final once the gameweek is, else live. With `then` (the sim's presses), the last page
+ * gameweek's: final once the gameweek is, else live. The last page marks the gameweek's points in, so no
+ * league table counts a week part-way through its first storing (#758). With `then` (the sim's presses), the last page
  * hands on to the sim's check of the rows just stored (convex/admin/seasonCheck.ts, #401), which books what is left.
  */
 export const storeGameweekPoints = internalMutation({
@@ -83,6 +84,8 @@ export const storeGameweekPoints = internalMutation({
       if (existing === null) await ctx.db.insert("entryGameweeks", row);
       else await ctx.db.replace(existing._id, row);
     }
+    const row = gameweekIn(stored.gameweeks, season, gameweek);
+    if (stored.isDone && row.pointsIn !== true) await ctx.db.patch(row._id, { pointsIn: true });
     if (!stored.isDone) {
       await ctx.scheduler.runAfter(0, internal.gameweeks.entryGameweeks.storeGameweekPoints, { season, gameweek, cursor: stored.continueCursor, then });
     } else if (then !== undefined) {

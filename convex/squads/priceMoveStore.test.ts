@@ -290,8 +290,8 @@ describe("the move inside Convex's per-function read limits", () => {
     const next = await storedFrom(t, lck, 3);
     expect(next.get("Faker")).toBe(pick("Faker").won + m(0.2));
     expect(next.has("Ruler")).toBe(false);
-    // Each manager's squad at the deadline and at the one before.
-    expect(vi.mocked(latestPicks)).toHaveBeenCalledTimes(2 * managers);
-    expect(mostInOneRun(vi.mocked(latestPicks))).toBe(2 * ENTRIES_PER_PAGE);
+    // Each manager's squad at the deadline, and at the one before only for the six who saved since: five on the first page.
+    expect(vi.mocked(latestPicks)).toHaveBeenCalledTimes(managers + 6);
+    expect(mostInOneRun(vi.mocked(latestPicks))).toBe(ENTRIES_PER_PAGE + 5);
   });
 });

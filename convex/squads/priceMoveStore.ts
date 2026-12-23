@@ -276,7 +276,8 @@ function addedUp(counts: readonly PickDemand[]): PickDemand[] {
 
 type DemandPage = Demand & Pick<PaginationResult<unknown>, "continueCursor" | "isDone">;
 
-/** The demand of one page of the season's entries; a squad first saved this gameweek counts only as owners. */
+/** The demand of one page of the season's entries; a squad first saved this gameweek counts only as
+ *  owners. One last saved before it stood at the deadline before too, so it is read once. */
 export const demandPage = internalQuery({
   args: { ...deadlineArgs, paginationOpts: paginationOptsValidator },
   handler: async (ctx, { season, gameweek, paginationOpts }): Promise<DemandPage> => {
@@ -287,16 +288,16 @@ export const demandPage = internalQuery({
       const squad = await squadAt(ctx, entry._id, gameweek);
       if (squad === null) continue;
       managers++;
-      const before = await squadAt(ctx, entry._id, gameweek - 1);
-      for (const key of squad) counts.push({ key, owners: 1, netTransfers: before === null || before.has(key) ? 0 : 1 });
-      for (const key of before ?? []) if (!squad.has(key)) counts.push({ key, owners: 0, netTransfers: -1 });
+      const before = squad.savedFor < gameweek ? squad : await squadAt(ctx, entry._id, gameweek - 1);
+      for (const key of squad.keys) counts.push({ key, owners: 1, netTransfers: before === null || before.keys.has(key) ? 0 : 1 });
+      for (const key of before?.keys ?? []) if (!squad.keys.has(key)) counts.push({ key, owners: 0, netTransfers: -1 });
     }
     return { managers, picks: addedUp(counts), continueCursor: entries.continueCursor, isDone: entries.isDone };
   },
 });
 
-/** An entry's squad as saved at `gameweek`'s deadline, by `pickKey`; null before its first. */
-async function squadAt(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<Set<string> | null> {
+/** An entry's squad as it stood at `gameweek`'s deadline, by `pickKey`, and the gameweek it was saved for; null before its first. */
+async function squadAt(ctx: QueryCtx, entry: Id<"entries">, gameweek: number): Promise<{ keys: Set<string>; savedFor: number } | null> {
   const picks = await latestPicks(ctx, entry, gameweek);
-  return picks && new Set(picks.map(pricedPickKey));
+  return picks && { keys: new Set(picks.map(pricedPickKey)), savedFor: picks[0]!.gameweek };
 }

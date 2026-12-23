@@ -183,7 +183,9 @@ export const settingsOf = (season: Doc<"seasons">, gameweek: Doc<"gameweeks">): 
  * The file's prices stored, each in place by pick and gameweek. The file is the truth for its own rows
  * (spec/02, First prices; Craig, 8 and 9 Dec 2026): a stored row it no longer has is removed, but one
  * for a gameweek whose deadline has passed is kept, with an admin alert. The server's own rows, a
- * deadline's move or an admin's player move, are never the file's. A player new to a stored season
+ * deadline's move or an admin's player move, are never the file's, except that before the season opens
+ * a player the file has dropped goes, moved or not. An admin's player move stands (Craig, 23 Dec 2026):
+ * the file still sets his price, never his team, for the rest of that split. A player new to a stored season
  * is on sale from the next transfer window, never from a gameweek whose window has opened.
  */
 async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, data: SeasonFile) {
@@ -195,18 +197,25 @@ async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, data: Seaso
   // Read only on a reload: a sim's season is first loaded before its clock starts.
   const at = stored.length === 0 ? Number.NEGATIVE_INFINITY : await now(ctx);
   const played = (gameweek: number) => gameweeks.some((one) => one.number === gameweek && deadlinePassed(one.deadline, at));
+  const splitOf = new Map(gameweeks.map((gameweek) => [gameweek.number, gameweek.split]));
+  const movedByAdmin = stored.filter((row) => row.setBy === "admin").sort((a, b) => b.fromGameweek - a.fromGameweek);
+  /** The team an admin last moved the pick to by that gameweek, in its split. */
+  const movedTo = (key: string, fromGameweek: number) =>
+    movedByAdmin.find((row) => pricedPickKey(row) === key && row.fromGameweek <= fromGameweek && splitOf.get(row.fromGameweek) === splitOf.get(fromGameweek))?.team;
   const inFile = new Set<string>();
+  const named = new Set<string>();
   for (const { fromGameweek, picks } of data.prices) {
     for (const pick of picks) {
       const key = pricedPickKey(pick);
-      const row = { fromGameweek, ...pick };
+      const row = { fromGameweek, ...pick, team: movedTo(key, fromGameweek) ?? pick.team };
+      named.add(key);
       if ((pick.role === "coach") !== (pick.handle === undefined)) throw new Error(`Price ${key}: a coach has no handle and a player has one.`);
       if (inFile.has(rowKey(row))) throw new Error(`Price ${key} is twice in gameweek ${fromGameweek}.`);
       inFile.add(rowKey(row));
       const held = byRow.get(rowKey(row));
       if (held !== undefined) {
-        // A mark the file dropped is dropped too, and a row the server stored is the file's from now on.
-        await ctx.db.patch(held._id, { academy: undefined, setBy: undefined, ...pick });
+        // A mark the file dropped is dropped too, and a deadline's move the file prices is the file's from now on.
+        await ctx.db.patch(held._id, { academy: undefined, ...row, setBy: held.setBy === "admin" ? "admin" : undefined });
         continue;
       }
       if (stored.length > 0 && !priced.has(key) && (played(fromGameweek - 1) || played(fromGameweek))) {
@@ -216,8 +225,9 @@ async function upsertPrices(ctx: MutationCtx, season: Id<"seasons">, data: Seaso
     }
   }
   const { name, region, timeZone } = data.competition;
+  const opened = gameweeks.some((gameweek) => played(gameweek.number));
   for (const row of stored) {
-    if (row.setBy !== undefined || inFile.has(rowKey(row))) continue;
+    if (inFile.has(rowKey(row)) || (row.setBy !== undefined && (opened || named.has(pricedPickKey(row))))) continue;
     if (!played(row.fromGameweek)) {
       await ctx.db.delete(row._id);
       continue;

@@ -22,6 +22,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 - The season file is the truth for prices: reloaded before the season opens, a price row it no
   longer has is removed. A row for a week already played is kept, with an admin alert (Craig, 9 Dec
   2026).
+- An admin's player move stands when the season file is loaded again (Craig, 23 Dec 2026). The file
+  still sets his price; a later split's prices name his team afresh. Example: an admin moves Zeus to
+  T1, and a file still listing him with Hanwha Life leaves him at T1.
 - A rookie with no data is priced by hand.
 - One command writes the formula's prices into the competition's data file (such as
   `data/lck/season-2027.json`); Craig changes any price there, and prices each rookie, before the

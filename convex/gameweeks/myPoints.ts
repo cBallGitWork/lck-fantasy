@@ -5,7 +5,7 @@
 import { v } from "convex/values";
 import type { Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
-import { now } from "../admin/clock";
+import { isSim, now } from "../admin/clock";
 import { scoreCoachGame, scorePlayerGame, type CoachLine, type PlayerLine } from "../scoring/game";
 import { bestGames } from "../scoring/series";
 import { entryOf, requireSignedIn } from "../signIn/store";
@@ -125,10 +125,10 @@ type MyWeek = Omit<ManagerWeek, "manager"> & {
 
 /** The signed-in manager's week: `gameweek`'s, or the latest whose deadline has passed. `first` and `latest` are
  *  the weeks there are to show, null before the team's first deadline; `week` is null for any other. Null with
- *  no team this season. */
+ *  no team this season. `simNow` is the sim's clock, null on the real site, for a page to count down by. */
 export const myWeekPoints = query({
   args: { ...seasonArgs, gameweek: v.optional(v.number()) },
-  handler: async (ctx, { competition: name, year, gameweek }): Promise<{ teamName: string; banner: string | null; weeks: { first: number; latest: number } | null; week: MyWeek | null } | null> => {
+  handler: async (ctx, { competition: name, year, gameweek }): Promise<{ teamName: string; banner: string | null; simNow: number | null; weeks: { first: number; latest: number } | null; week: MyWeek | null } | null> => {
     const account = await requireSignedIn(ctx);
     const found = await findSeason(ctx, name, year);
     const entry = found && (await entryOf(ctx, account, found.season._id));
@@ -138,7 +138,7 @@ export const myWeekPoints = query({
     const gameweeks = await gameweeksOf(ctx, season._id);
     const mine = gameweeks.filter((one) => one.number >= entry.firstGameweek && deadlinePassed(one.deadline, at));
     const latest = mine.at(-1);
-    const team = { teamName: entry.teamName, banner: entry.banner ?? null };
+    const team = { teamName: entry.teamName, banner: entry.banner ?? null, simNow: isSim() ? at : null };
     if (latest === undefined) return { ...team, weeks: null, week: null };
     const weeks = { first: entry.firstGameweek, latest: latest.number };
     const row = gameweek === undefined ? latest : mine.find((one) => one.number === gameweek);

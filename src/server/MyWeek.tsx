@@ -1,9 +1,10 @@
 import { useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
-import { useMemo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import { REGION_SEASON } from "../../shared/region";
 import { browserZone, LoadingPage, SeasonOver } from "../parts";
+import { useClock } from "./useClock";
 import type { ServerWeek } from "./week";
 
 type Market = NonNullable<FunctionReturnType<typeof api.signIn.frontDoor.frontDoor>>;
@@ -30,7 +31,7 @@ export function MyWeek({ page, hangul, children }: { page: "pickTeam" | "transfe
   const week = useQuery(api.squads.weekStore.myWeek, REGION_SEASON);
   const market = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
   const simNow = week?.simNow ?? null;
-  const now = useMemo(() => (simNow === null ? Date.now : () => simNow), [simNow]);
+  const now = useClock(simNow);
   if (week === undefined || market === undefined) return <LoadingPage page={page} />;
   if (week === null) return <SeasonOver page={page} hangul={hangul} />;
   return children({ week, market: market ?? NOTHING_ON_SALE, now, zone: browserZone() });

@@ -1,4 +1,4 @@
-import { Cake, DOT, gameNo, GoLink, LinkGo, LiveTag, NotFinalTag, pointsOf, pointsOrNone, SectionHead, TeamCode, VERSUS } from "../../parts";
+import { Cake, DOT, gameNo, GoLink, LinkGo, LiveTag, NONE, NotFinalTag, pointsOf, pointsOrNone, SectionHead, TeamCode, VERSUS } from "../../parts";
 import { cardGo, managerWeekGo, PATHS } from "../../paths";
 import { MarkBadge, RoleIcon } from "../../rift";
 import type { Panel, PanelPlayer, RestPlayer } from "./types";
@@ -32,7 +32,7 @@ function PlayerRow({ player }: { player: PanelPlayer }) {
         </span>
         <GameLine player={player} />
       </span>
-      <span className="live__points num">{pointsOf(player.points)}</span>
+      <span className="live__points num">{pointsOrNone(player.points)}</span>
     </GoLink>
   );
 }
@@ -49,7 +49,7 @@ function RestRow({ player }: { player: RestPlayer }) {
         </small>
         {player.mark && <MarkBadge mark={player.mark} className="live__mark" />}
       </span>
-      <span className="live__points num">{pointsOf(player.points)}</span>
+      <span className="live__points num">{pointsOrNone(player.points)}</span>
     </GoLink>
   );
 }
@@ -72,20 +72,28 @@ export function PointsPanel({ panel, down }: { panel: Panel; down?: boolean }) {
       <div className="live__total">
         <span className="live__key num">{pointsOf(week.total)}</span>
         <span className="live__avg">
-          {WORDS.average} <b className="live__figure num">{week.average}</b>
+          {WORDS.average} <b className="live__figure num">{week.average ?? NONE}</b>
         </span>
-        <GoLink className="live__avg" go={managerWeekGo(week.highestBy, week.week)}>
-          {WORDS.highest} <b className="live__figure num">{week.highest}</b>
-          <span className="live__go">›</span>
-        </GoLink>
+        {week.highest === null ? (
+          <span className="live__avg">
+            {WORDS.highest} <b className="live__figure num">{NONE}</b>
+          </span>
+        ) : (
+          <GoLink className="live__avg" go={managerWeekGo(week.highest.by, week.week)}>
+            {WORDS.highest} <b className="live__figure num">{pointsOf(week.highest.points)}</b>
+            <span className="live__go">›</span>
+          </GoLink>
+        )}
       </div>
-      <SectionHead>
-        <TeamCode team={series.home} /> {VERSUS} <TeamCode team={series.away} />
-      </SectionHead>
+      {series && (
+        <SectionHead>
+          <TeamCode team={series.home} /> {VERSUS} <TeamCode team={series.away} />
+        </SectionHead>
+      )}
       {panel.players.map((p) => (
         <PlayerRow key={p.id} player={p} />
       ))}
-      <SectionHead className="live__apart">{WORDS.rest}</SectionHead>
+      {series && <SectionHead className="live__apart">{WORDS.rest}</SectionHead>}
       {panel.rest.map((p) => (
         <RestRow key={p.id} player={p} />
       ))}

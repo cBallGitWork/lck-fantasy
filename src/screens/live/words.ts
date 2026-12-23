@@ -4,6 +4,8 @@ import { HEADS } from "../../parts";
 
 export const WORDS = {
   stream: "stream",
+  /** Before the team's first deadline, as Points. */
+  noPoints: HEADS.noPoints,
   game: "Game",
   lastSeries: "Last series",
   next: HEADS.next,
@@ -16,7 +18,5 @@ export const WORDS = {
   downTitle: "Live points down",
   downNote: "Final points follow",
   won: "won",
-  hours: "h",
-  minutes: "m",
 } as const;
 

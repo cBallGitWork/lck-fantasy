@@ -1,4 +1,5 @@
-import { DOT, TeamCode, cx, FinalTag, Kit, LiveTag, Menu, score as scoreText, Time, VERSUS } from "../../parts";
+import { Fragment } from "react";
+import { countdownFigures, DOT, TeamCode, cx, FinalTag, Kit, LiveTag, Menu, score as scoreText, Time, VERSUS } from "../../parts";
 import { streamLabel } from "../../fixtures/streams";
 import { StreamLabel } from "../home/StreamLabel";
 import type { FinalBug, LiveBug, NextSeries, Picker } from "./types";
@@ -62,9 +63,7 @@ export function BugNow({ bug }: { bug: LiveBug }) {
           <LiveTag />
           {WORDS.game} {bug.game}
         </b>
-        {bug.format}
-        {DOT}
-        {bug.stage}
+        {[bug.format, bug.stage].filter(Boolean).join(DOT)}
       </span>
     </>
   );
@@ -76,10 +75,10 @@ export function BugFinal({ bug }: { bug: FinalBug }) {
       <Score {...bug} />
       <span className="live__bug-game">
         <b className="live__bug-state num">
-          <FinalTag final />
+          <FinalTag final={bug.final} />
           {WORDS.lastSeries}
         </b>
-        {[bug.day, bug.format, bug.stage].join(DOT)}
+        {[bug.day, bug.format, bug.stage].filter(Boolean).join(DOT)}
       </span>
     </>
   );
@@ -88,7 +87,7 @@ export function BugFinal({ bug }: { bug: FinalBug }) {
 export function Idle({ next }: { next: NextSeries }) {
   return (
     <div className="live__idle">
-      <span className="live__idle-line">{[WORDS.next, next.day, next.stage, next.format].join(DOT)}</span>
+      <span className="live__idle-line">{[WORDS.next, next.day, next.stage, next.format].filter(Boolean).join(DOT)}</span>
       <div className="live__idle-teams">
         {next.home}
         <Kit team={next.home} size="roleIcon" />
@@ -100,10 +99,12 @@ export function Idle({ next }: { next: NextSeries }) {
         <Time local={next.local} />
       </span>
       <div className="live__idle-count num">
-        {next.countdown.hours}
-        <small className="live__idle-unit">{WORDS.hours}</small>
-        {next.countdown.minutes}
-        <small className="live__idle-unit">{WORDS.minutes}</small>
+        {countdownFigures(next.countdown).map(({ n, unit }) => (
+          <Fragment key={unit}>
+            {n}
+            <small className="live__idle-unit">{unit}</small>
+          </Fragment>
+        ))}
       </div>
     </div>
   );

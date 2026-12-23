@@ -70,7 +70,7 @@ Notes:
 |---|---|---|
 | `gameStats` | one player in one game, as the feed sent it | game, player, kills, deaths, assists, CS, gold, gold difference at 15, CS difference at 15, plus the raw payload |
 | `liveFrames` | the latest live reading for a game in play | the feed's game id, season, state (polling, finished, down), read at, the reading so far for each player |
-| `scheduledSeries` | a series from lolesports.com's league page, stored before it starts | season, its id there, its two teams' codes (none until settled), scheduled start, its games' feed ids, state (to come, reading, stopped) |
+| `scheduledSeries` | a series from lolesports.com's league page, stored before it starts | season, its id there, its two teams' codes (none until settled), scheduled start, the games each side has won and how many it is the best of, its games' feed ids, state (to come, reading, stopped) |
 | `scoringRules` | one toggle of the scoring | season, stat, role, the rule (per N, threshold, bonus), points, on or off |
 | `seriesPoints` | one player's points for one series | series, player, points, the breakdown line by line, provisional or final |
 

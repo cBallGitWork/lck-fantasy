@@ -5,6 +5,7 @@ import { REGION_SEASON } from "../../../shared/region";
 import { browserZone, LoadingPage, NoSuchPage, weekName } from "../../parts";
 import { PATHS, SCREEN_NAME } from "../../paths";
 import { useSeasonTables } from "../../server/leagues";
+import { useShownWeek } from "../../server/useShownWeek";
 import { PointsPage } from "./PointsPage";
 import { dataOf, leaguesOf } from "./server";
 import type { PointsView } from "./types";
@@ -15,14 +16,14 @@ const NO_WEEK = 0;
 
 /**
  * Points on the server (spec/12): the manager's own squad for the path's week, the latest at a bare `/points`,
- * scored on the week's stored games, with your rank in each league. Before the team's first deadline there are no points.
+ * scored on the week's games, its live ones as they are read, with your rank in each league. Before the team's first deadline there are no points.
  */
 export function ServerPoints({ view, onView }: { view: PointsView; onView: (view: PointsView) => void }) {
   const { week: param } = useParams({ strict: false });
   const asked = param === undefined ? undefined : /^\d+$/.test(param) ? Number(param) : NO_WEEK;
   const mine = useQuery(api.gameweeks.myPoints.myWeekPoints, { ...REGION_SEASON, gameweek: asked });
   const week = mine?.week;
-  const games = useQuery(api.gameweeks.myPoints.playedGames, week ? { ...REGION_SEASON, gameweek: week.gameweek } : "skip");
+  const games = useShownWeek(week);
   const leagues = useQuery(api.leagues.page.myLeagues, REGION_SEASON)?.leagues;
   const tableOf = useSeasonTables(leagues);
 

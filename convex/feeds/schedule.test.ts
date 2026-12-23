@@ -58,6 +58,18 @@ const booked = async (t: Test, name: string) => (await pendingJobs(t, name)).map
 
 describe("reading starts on its own", () => {
   // spec/11-live-points.md:16-19 and 33-36: ids from the schedule; each game read from the series' scheduled start.
+  test("its score follows the page to its last win, which comes as the series is over (spec/11, Live)", async () => {
+    const t = await loaded();
+    const score = async () => (await stored(t)).map(({ wins, bestOf }) => [wins, bestOf]);
+    await store(t, { ...series(), bestOf: 3 });
+    expect(await score()).toEqual([[undefined, 3]]);
+    await runAt(t, START, "startSeries");
+    await store(t, { ...series(), wins: [1, 1], bestOf: 3 });
+    expect(await score()).toEqual([[[1, 1], 3]]);
+    await store(t, { ...series(true), wins: [2, 1], bestOf: 3 });
+    expect(await score()).toEqual([[[2, 1], 3]]);
+  });
+
   test("a series to come is stored and booked for its start; there every game starts being read", async () => {
     const t = await loaded();
     await store(t, series());

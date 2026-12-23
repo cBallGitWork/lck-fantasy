@@ -1,0 +1,86 @@
+// A gameweek's live games and series to come, as the server reads them (spec/11, Live; #515).
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { SIM_SETTING } from "../admin/clock";
+import { api, internal } from "../_generated/api";
+import { LIVE_WINDOWS } from "../feeds/fixtures/live.fixture";
+import { readWindow, type LiveWindow } from "../feeds/liveWindow";
+import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
+import { LCK } from "../world/season.fixture";
+import { MS_PER_HOUR } from "../../shared/time";
+import { world } from "./pointsStore.fixture";
+
+const { liveGames, weekSchedule } = api.gameweeks.liveWeek;
+type T = Awaited<ReturnType<typeof world>>["t"];
+type World = Awaited<ReturnType<typeof world>>;
+const { start, beforeFirstBlood, firstBlood, at15, end } = LIVE_WINDOWS;
+const SINCE = OE_GAME_1.startedAt;
+const AT = 15;
+
+const readingOf = (...windows: LiveWindow[]) => windows.reduce<ReturnType<typeof readWindow> | null>((read, window) => readWindow(read, window, AT), null)!;
+const games = (t: T, finished: boolean, gameweek = 1) => t.query(liveGames, { ...LCK, gameweek, finished });
+
+async function frame({ t, season }: World, esportsGameId: string, state: "polling" | "down" | "finished", reading: ReturnType<typeof readingOf> | null, since = SINCE) {
+  await t.run((ctx) => ctx.db.insert("liveFrames", { esportsGameId, season, state, since, readAt: reading && since, reading }));
+}
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe("the week's live games", () => {
+  test("each pick we know scores by the season's table, by the key his squad holds him under", async () => {
+    const all = await world();
+    await frame(all, "x1", "finished", readingOf(start, beforeFirstBlood, firstBlood, at15, end));
+    const [game] = await games(all.t, true);
+    // LYON aren't one of the LCK's, so only Gen.G's six score.
+    expect(game!.reading).toMatchObject({ finished: true, teams: ["GEN"] });
+    expect(game!.reading!.picks.map(({ key }) => key).sort()).toEqual(["coach:GEN", "player:Canyon", "player:Chovy", "player:Duro", "player:Kiin", "player:Ruler"]);
+    const kiin = game!.reading!.picks.find(({ key }) => key === "player:Kiin")!;
+    expect(kiin).toMatchObject({ team: "GEN", lines: expect.arrayContaining(["goldLeadAt", "firstBlood"]), player: { champion: expect.any(String), kda: expect.any(Array) } });
+    // The feed carries neither, so both wait for the final stats.
+    expect(kiin.lines).not.toContain("soloKill");
+    expect(kiin.lines).not.toContain("steal");
+  });
+
+  test("those in play, a feed that went down among them, are read apart from those over", async () => {
+    const all = await world();
+    await frame(all, "x1", "finished", readingOf(start, end));
+    await frame(all, "x2", "down", readingOf(start));
+    await frame(all, "x3", "polling", null);
+    expect((await games(all.t, true)).map(({ id }) => id)).toEqual(["x1"]);
+    expect((await games(all.t, false)).map(({ id, state, reading }) => [id, state, reading === null])).toEqual([["x3", "polling", true], ["x2", "down", false]]);
+  });
+
+  test("only the week's own: none from another gameweek, nor for one the season hasn't", async () => {
+    const all = await world();
+    await frame(all, "x1", "polling", null, SINCE - 365 * 24 * MS_PER_HOUR);
+    expect(await games(all.t, false)).toEqual([]);
+    expect(await games(all.t, false, 99)).toEqual([]);
+  });
+});
+
+describe("the week's schedule", () => {
+  test("the league page's series, with the score it gives and whether it is over", async () => {
+    const { t, season } = await world();
+    const row = { season, startsAt: SINCE + MS_PER_HOUR, games: [{ esportsGameId: "x1", number: 1 }], started: [] };
+    await t.run(async (ctx) => {
+      await ctx.db.insert("scheduledSeries", { ...row, matchId: "m1", teams: ["T1", null], wins: [1, 0], bestOf: 3, state: "reading" });
+      // Stored before its teams were kept.
+      await ctx.db.insert("scheduledSeries", { ...row, matchId: "m2", state: "stopped" });
+    });
+    expect(await t.query(weekSchedule, { ...LCK, gameweek: 1 })).toEqual([
+      { id: "m1", teams: ["T1", null], startsAt: row.startsAt, wins: [1, 0], bestOf: 3, over: false, games: [{ id: "x1", number: 1 }] },
+      { id: "m2", teams: [null, null], startsAt: row.startsAt, wins: undefined, bestOf: undefined, over: true, games: [{ id: "x1", number: 1 }] },
+    ]);
+  });
+
+  test("the sim's are its stored games its clock hasn't reached, with no result told", async () => {
+    const { t } = await world();
+    const week = () => t.query(weekSchedule, { ...LCK, gameweek: 1 });
+    vi.stubEnv(SIM_SETTING, "true");
+    await t.mutation(internal.admin.clock.startSimClock, { at: SINCE - 1 });
+    const [series, ...more] = await week();
+    expect(more).toEqual([]);
+    expect(series).toEqual({ id: OE_GAME_1.gameId, teams: expect.arrayContaining(["BRO", "KRX"]), startsAt: SINCE, over: false, games: [] });
+    await t.mutation(internal.admin.clock.startSimClock, { at: SINCE });
+    expect(await week()).toEqual([]);
+  });
+});

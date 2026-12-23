@@ -6,7 +6,7 @@ One adapter per stats source (Oracle's Elixir, Leaguepedia, the live feed). Each
 - `leaguepedia.ts`: solo kills and steals from a game's match-v5 data, by participant id.
 - `load.ts`: stores both, grouped into series; a load run again replaces what the same game held.
 - `liveWindow.ts`: Riot's live feed windows folded into a running reading per game, provisional (spec/11, Live).
-- `live.ts`: a live game watched by its feed id, each read stored in `liveFrames`, the next booked at the season's pace, and an admin alert when the feed goes down.
+- `live.ts`: a live game watched by its feed id, each read stored in `liveFrames`, the next booked at the season's pace, the league pages read again once it ends for who won, and an admin alert when the feed goes down.
 - `schedulePage.ts`: lolesports.com's league page read into each series' two teams, scheduled start and games' feed ids.
 - `schedule.ts`: those series stored, each game read from its series' scheduled start on its own (its new date if postponed), and a game that never started read no more once its series is over or `stopAfterHours` pass.
 - `liveTables.ts`: the live tables, `liveFrames` and `scheduledSeries`.

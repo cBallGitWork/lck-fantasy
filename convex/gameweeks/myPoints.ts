@@ -19,6 +19,8 @@ import { pickSeriesPoints, scoringRulesOf, type ManagerWeek, type ScoringRules }
 
 /** A game a pick played: its points, whether it is one of the series' best that count, and the lines that gave points. */
 export interface PlayedGame {
+  /** Oracle's Elixir's id for it, which a sim replay's reading goes by. */
+  id: string;
   game: number;
   won: boolean;
   points: number;
@@ -51,7 +53,7 @@ export interface PlayedWeekSeries {
 function playedPick(key: string, one: StoredPickSeries, rules: ScoringRules): Omit<PlayedPick, "team"> {
   const { games: gamePoints, points } = pickSeriesPoints(one, rules);
   const best = bestGames(gamePoints, rules.series);
-  const base = (game: StoredPickSeries["games"][number], index: number) => ({ game: game.gameNumber, won: game.won, points: gamePoints[index]!, counted: best.has(index) });
+  const base = (game: StoredPickSeries["games"][number], index: number) => ({ id: game.oeId, game: game.gameNumber, won: game.won, points: gamePoints[index]!, counted: best.has(index) });
   if ("wonSeries" in one) {
     return {
       key,
@@ -72,7 +74,7 @@ function playedPick(key: string, one: StoredPickSeries, rules: ScoringRules): Om
 }
 
 /** The lines that gave points, or took them, in the scoring table's order. */
-const scoredLines = <Line extends string>(lines: Record<Line, number>) => (Object.keys(lines) as Line[]).filter((line) => lines[line] !== 0);
+export const scoredLines = <Line extends string>(lines: Record<Line, number>) => (Object.keys(lines) as Line[]).filter((line) => lines[line] !== 0);
 
 /** A coach's team in a series with no game to name it: a forfeit's, where only the two coaches score. */
 function forfeited(key: string, teams: readonly string[]): string {
@@ -116,7 +118,7 @@ type MyWeek = Omit<ManagerWeek, "manager"> & {
   split: number;
   /** Each pick's name as screens show it, by `pickKey`. */
   names: { key: string; name: string }[];
-  rules: Pick<ScoringRules, "captainMultiplier" | "hitPoints">;
+  rules: Pick<ScoringRules, "captainMultiplier" | "hitPoints"> & Pick<ScoringRules["series"], "bestGames">;
 };
 
 /** The signed-in manager's week: `gameweek`'s, or the latest whose deadline has passed. `first` and `latest` are
@@ -143,8 +145,8 @@ export const myWeekPoints = query({
     const scoring = await entryWeek(ctx, season, gameweeks, entry, row.number, settings.buffs, competition.timeZone);
     if (scoring === null) throw new Error(`Entry ${entry._id} has no squad for gameweek ${row.number}.`);
     const { squad, armband, buff, hits } = scoring.week;
-    const { captainMultiplier, hitPoints } = scoringRulesOf(settings);
-    return { ...team, weeks, week: { gameweek: row.number, split: row.split, squad, armband, buff, hits, names: await namesOf(ctx, squad), rules: { captainMultiplier, hitPoints } } };
+    const { captainMultiplier, hitPoints, series } = scoringRulesOf(settings);
+    return { ...team, weeks, week: { gameweek: row.number, split: row.split, squad, armband, buff, hits, names: await namesOf(ctx, squad), rules: { captainMultiplier, hitPoints, bestGames: series.bestGames } } };
   },
 });
 

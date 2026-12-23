@@ -3,6 +3,7 @@
 import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Id } from "../../../convex/_generated/dataModel";
+import type { LiveGame, WeekSeries } from "../../../convex/gameweeks/liveWeek";
 import type { PlayedGame, PlayedPick, PlayedWeekSeries } from "../../../convex/gameweeks/myPoints";
 import type { MyLeague } from "../../../convex/leagues/page";
 import type { Standings, StandingsRow } from "../../../convex/leagues/standings";
@@ -13,11 +14,12 @@ import { expectInOrder, htmlAt, plain, text } from "../../testing/render";
 import { WEEK } from "../../testing/serverWeek";
 import { keptStorage, stubStorage } from "../../testing/storage";
 import { PointsPage } from "./PointsPage";
-import { dataOf, leaguesOf, type MyPoints, type PlayedGames } from "./server";
+import { shownWeek, type PlayedGames } from "../../server/liveWeek";
+import { dataOf, leaguesOf, type MyPoints } from "./server";
 import { WORDS } from "./words";
 
 const game = (number: number, points: number, counted: boolean, more: Partial<PlayedGame> = {}): PlayedGame => ({
-  game: number, won: true, points, counted, lines: [], player: { champion: "Azir", kda: [3, 1, 5], multikill: 0 }, ...more,
+  id: `g${number}`, game: number, won: true, points, counted, lines: [], player: { champion: "Azir", kda: [3, 1, 5], multikill: 0 }, ...more,
 });
 const pick = (key: string, team: string, points: number, games = [game(1, points, true)], coachResult?: number): PlayedPick => ({ key, team, points, games, coachResult });
 const series = (id: string, startedAt: number, picks: PlayedPick[], more: Partial<PlayedWeekSeries> = {}): PlayedWeekSeries => ({
@@ -38,7 +40,7 @@ const GAMES: PlayedGames = {
 const WEEKS = { first: 2, latest: 4 };
 const MY_WEEK: NonNullable<MyPoints["week"]> = {
   gameweek: 3, split: 1, squad: WEEK.squad, armband: { captain: "Faker" }, buff: null, hits: 1,
-  names: [{ key: "player:Bdd", name: "Bidi" }], rules: { captainMultiplier: 1.5, hitPoints: 6 },
+  names: [{ key: "player:Bdd", name: "Bidi" }], rules: { captainMultiplier: 1.5, hitPoints: 6, bestGames: 2 },
 };
 const MINE: MyPoints = { teamName: "Sam's Nine", banner: "샘", weeks: WEEKS, week: MY_WEEK };
 const LEAGUE: MyLeague = { id: "overall" as Id<"leagues">, kind: "overall", size: 3 };
@@ -47,7 +49,7 @@ const row = (rank: number, total: number, mine = false): StandingsRow => ({
 });
 const TABLE: Standings = { league: { kind: "overall" }, week: 3, rows: [row(1, 110), row(2, 100, true), row(3, 90)] };
 
-const data = (week: Partial<typeof MY_WEEK> = {}, games: Partial<PlayedGames> = {}) => dataOf(MINE, { ...MY_WEEK, ...week }, WEEKS, { ...GAMES, ...games }, "Europe/London");
+const data = (week: Partial<typeof MY_WEEK> = {}, games: Partial<PlayedGames> = {}, live: LiveGame[] = [], schedule: WeekSeries[] = []) => dataOf(MINE, { ...MY_WEEK, ...week }, WEEKS, shownWeek({ ...GAMES, ...games }, live, schedule, MY_WEEK.rules.bestGames), "Europe/London");
 const starter = (read: ReturnType<typeof data>, slot: string) => read.starters.find((one) => one.slot === slot)!;
 
 describe("the week, scored", () => {
@@ -93,6 +95,30 @@ describe("the week, scored", () => {
   });
 });
 
+describe("live (spec/11, Live)", () => {
+  const LISTED: WeekSeries = { id: "m1", teams: ["GEN", "DK"], startsAt: WEDNESDAY + 2 * 86_400_000, wins: [1, 0], bestOf: 3, over: false, games: [{ id: "x1", number: 1 }, { id: "x2", number: 2 }] };
+  const canyon = (points: number) => ({ key: "player:Canyon", team: "GEN", points, lines: ["goldLeadAt" as const], player: { champion: "Vi", kda: [1, 0, 2] as [number, number, number], multikill: 0 } });
+  const read = (id: string, points: number, lengthSeconds: number, finished: boolean): LiveGame => ({
+    id, state: finished ? "finished" : "polling", reading: { startedAt: LISTED.startsAt, lengthSeconds, finished, teams: ["DK", "GEN"], picks: [canyon(points)] },
+  });
+
+  test("a live game's points count at once, with its clock, and the series is live in every place", () => {
+    const now = data({}, {}, [read("x1", 5, 1800, true), read("x2", 3, 860, false)], [LISTED]);
+    expect(now.total).toBe(18 + 8);
+    expect(starter(now, "jng")).toMatchObject({ points: 8, series: [{ id: "m1", opponent: "DK", state: "live", score: [1, 0], games: [{ game: 1, won: true, clock: undefined }, { game: 2, won: undefined, clock: "14:20" }] }] });
+    expect(now.live).toEqual({ home: "GEN", away: "DK", game: 2 });
+    expect(now.series.at(-1)).toMatchObject({ home: "GEN", away: "DK", score: [1, 0], state: "live" });
+  });
+
+  test("a series still to come is on his card and in the week's list, with its time", () => {
+    const next = data({}, {}, [], [{ ...LISTED, startsAt: Date.UTC(2027, 0, 15, 8), wins: [0, 0] }]);
+    const coming = { id: "m1", day: "Fri", local: "8:00am", state: "next" };
+    expect(starter(next, "jng")).toMatchObject({ points: undefined, series: [{ ...coming, opponent: "DK" }] });
+    expect(next.series.at(-1)).toMatchObject({ ...coming, home: "GEN", away: "DK" });
+    expect(next.live).toBeUndefined();
+  });
+});
+
 describe("your leagues", () => {
   test("your rank and its move, with Overall's tier and both gaps in points", () => {
     const read = leaguesOf([LEAGUE], () => TABLE);
@@ -116,6 +142,7 @@ vi.mock("convex/react", async (actual) => ({
     if (name.endsWith(":hasTeam")) return true;
     if (name.endsWith(":myLeagues")) return { leagues: [LEAGUE] };
     if (name.endsWith(":playedGames")) return server.games;
+    if (name.endsWith(":liveGames") || name.endsWith(":weekSchedule")) return [];
     server.asked.push((args as { gameweek?: number }).gameweek);
     return server.mine;
   },

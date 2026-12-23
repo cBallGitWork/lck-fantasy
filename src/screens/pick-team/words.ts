@@ -44,3 +44,26 @@ export const changes = (n: number) => plural(n, "change");
 
 /** Said once over the card's ranks: `Among 10 mids`. */
 export const among = (group: string) => `Among ${group}`;
+
+/** Pick Team once the season's last deadline has passed: nothing is left to pick. */
+export const SEASON_OVER = { title: "The season's over", line: "Every deadline has passed." } as const;
+
+/** Why the server refused a save, by its rule (convex/squads/weekStore.ts). The page keeps the changes. */
+export const SAVE_REFUSED = {
+  signedOut: "Not saved. Log in again, then save.",
+  noEntry: "Not saved. Pick a team first.",
+  deadlinePassed: "Not saved. The deadline has passed.",
+  notOpen: "Not saved. This week isn't open yet.",
+  noTeamYet: "Not saved. Pick your team for the new split first.",
+  notYourSquad: "Not saved. Your squad has changed. Check it and try again.",
+  lineup: "Not saved. That lineup isn't allowed. Change it.",
+  secondCaptain: "Not saved. Check your Captains and try again.",
+  noSuchBuff: "Not saved. That buff isn't available. Cancel it.",
+  buff: "Not saved. You can't play that buff this week. Cancel it.",
+} as const;
+
+/** `Not saved. Too many saves. Try again Thu 9:00am.`: the account's limit on saves. */
+export const savesTill = (when: string) => `Not saved. Too many saves. Try again ${when}.`;
+
+/** A save the server couldn't be asked for, or failed at. */
+export const SAVE_FAILED = "Couldn't save. Try again.";

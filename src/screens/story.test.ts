@@ -49,7 +49,7 @@ describe("one owned % a player", () => {
     for (const p of [...HOME_LIVE.week.starFlop!.stars, ...HOME_LIVE.week.starFlop!.flops]) expect(p.eoPct, p.name).toBe(statsOf(p.name).ownedPct);
     for (const [, week] of POINTS_WEEKS) for (const p of week.yourWeek) expect(p.ownedPct, p.name).toBe(statsOf(p.name).ownedPct);
     for (const p of [...TRANSFERS_NOW.squad, ...TRANSFERS_NOW.players]) expect(p.ownedPct, p.name).toBe(statsOf(p.name).ownedPct);
-    for (const p of Object.values(PICK_TEAM_DATA.players)) expect(p.ownedPct, p.name).toBe(statsOf(p.name).ownedPct);
+    for (const p of Object.values(PICK_TEAM_DATA.players)) expect(p.stats?.ownedPct, p.name).toBe(statsOf(p.name).ownedPct);
     expect(CARD_FROM_PICK_TEAM.ownedPct).toBe(statsOf("Faker").ownedPct);
   });
 });
@@ -93,20 +93,20 @@ describe("one figure a player a week", () => {
 describe("one card a player", () => {
   test("Pick Team, Transfers, Compare and the cards give the same last 3, T1 v DK so far", () => {
     const faker = [11, 12, 5];
-    expect(PICK_TEAM_DATA.players.faker?.last3).toEqual(faker);
+    expect(PICK_TEAM_DATA.players.faker?.stats?.last3).toEqual(faker);
     expect(CARD_FROM_PICK_TEAM.past.map((s) => s.points)).toEqual(faker);
     expect(TRANSFERS_NOW.cards.faker?.last3.map((s) => s.points)).toEqual(faker);
     expect(FAKER.last3.map((s) => s.points)).toEqual(faker);
     expect(KKOMA.last3.map((s) => s.points)).toEqual(FROM_PICK_TEAM.past.map((s) => s.points));
-    expect(PICK_TEAM_DATA.players.kkoma?.last3).toEqual(FROM_PICK_TEAM.past.map((s) => s.points));
+    expect(PICK_TEAM_DATA.players.kkoma?.stats?.last3).toEqual(FROM_PICK_TEAM.past.map((s) => s.points));
   });
 
   test("Pick Team, Transfers, Compare and the cards rank him the same among his role", () => {
-    const faker = PICK_TEAM_DATA.players.faker;
+    const faker = PICK_TEAM_DATA.players.faker?.stats;
     expect([faker?.formRank, faker?.ownedRank, faker?.seasonRank]).toEqual([CARD_FROM_PICK_TEAM.formPlace, CARD_FROM_PICK_TEAM.ownedPlace, CARD_FROM_PICK_TEAM.season.place]);
     expect([faker?.seasonRank, faker?.ownedRank]).toEqual([TRANSFERS_NOW.cards.faker?.pointsRank, TRANSFERS_NOW.cards.faker?.ownedRank]);
     expect(FAKER.season.rank).toBe(faker?.seasonRank);
-    const kkoma = PICK_TEAM_DATA.players.kkoma;
+    const kkoma = PICK_TEAM_DATA.players.kkoma?.stats;
     expect([kkoma?.formRank, kkoma?.ownedRank, kkoma?.seasonRank]).toEqual([FROM_PICK_TEAM.meta.formRank, FROM_PICK_TEAM.meta.ownedRank, FROM_PICK_TEAM.season.rank]);
     expect(KKOMA.season.rank).toBe(kkoma?.seasonRank);
   });

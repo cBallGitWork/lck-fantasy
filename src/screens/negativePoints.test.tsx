@@ -48,7 +48,7 @@ function belowZero<T>(data: T): T {
 }
 
 /** Pick Team's players, each season and last series below zero: its data names points by those. */
-const pickPlayersBelowZero = Object.fromEntries(Object.entries(PICK_TEAM_DATA.players).map(([id, p]) => [id, "last3" in p ? { ...p, season: -7, last3: p.last3.map(() => -7) } : p]));
+const pickPlayersBelowZero = Object.fromEntries(Object.entries(PICK_TEAM_DATA.players).map(([id, p]) => [id, { ...p, stats: p.stats && { ...p.stats, season: -7, last3: p.stats.last3.map(() => -7) } }]));
 
 const picker = { streams: STREAMS, picked: DEFAULT_STREAM, onPick: noop };
 const following = { onCheer: noop, onAccept: noop, onDecline: noop, onUnfollow: noop, onRemove: noop, onBlock: noop };

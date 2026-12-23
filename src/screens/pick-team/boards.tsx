@@ -1,5 +1,5 @@
 import { photoOf } from "../../fixtures/photos";
-import { money, oneDecimal } from "../../parts";
+import { money, NONE, oneDecimal } from "../../parts";
 import { BENCH_SLOTS, BenchBar, benchPlace, BenchTile, flexPlays, Lineup, LineupCard, LINEUP_ORDER, RIFT_SLOTS, Rift, Tile, type LineupCardProps } from "../../rift";
 import type { PickPlayer } from "./fixtures";
 import { fixtureLine, markOf, type ViewProps } from "./format";
@@ -62,7 +62,7 @@ function cardOf(props: ViewProps, swap: ReturnType<typeof swapState>, p: PickPla
     footer: (
       <>
         <span>
-          {WORDS.form} <b>{oneDecimal(p.form)}</b>
+          {WORDS.form} <b>{p.stats ? oneDecimal(p.stats.form) : NONE}</b>
         </span>
         <b>{money(p.priceM)}</b>
       </>

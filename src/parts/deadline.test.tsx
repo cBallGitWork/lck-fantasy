@@ -40,3 +40,9 @@ test("with no clock, as a test or a picture draws it, the deadline stands as the
 test("with a clock, the page draws the deadline at its moment", () => {
   expect(text(<Shown now={() => week4 + MS_PER_MINUTE} />)).toBe(`locked ${WEEK5_DEADLINE.local} 6d 23h 59m`);
 });
+
+test("after the season's last deadline its time stands, locked, with no countdown and nothing more to wait for", () => {
+  expect(deadlineAt(WEEK4_DEADLINE, null, week4)).toEqual({ passed: true, local: WEEK4_DEADLINE.local, countdown: "" });
+  expect(untilChange(WEEK4_DEADLINE, null, week4)).toBeNull();
+  expect(untilChange(WEEK4_DEADLINE, null, week4 - 1)).toBe(1);
+});

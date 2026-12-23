@@ -17,7 +17,7 @@ const saveKey = /<button[^>]*>Save team/;
 
 test("passed, Save is off with its reason and the countdown is next week's", () => {
   const out = text(page(deadline + MS_PER_MINUTE));
-  expect(out).toContain(`Deadline ${PICK_TEAM_DATA.nextDeadline.local} 6d 23h 59m`);
+  expect(out).toContain(`Deadline ${PICK_TEAM_DATA.nextDeadline?.local} 6d 23h 59m`);
   expect(out).toContain(WORDS.locked);
   expect(html(page(deadline + MS_PER_MINUTE)).match(saveKey)?.[0]).toContain('disabled=""');
 });

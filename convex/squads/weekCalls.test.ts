@@ -27,7 +27,7 @@ describe("a manager's own week (spec/12, Pick Team and Transfers)", () => {
     const { myWeek } = await world();
     const mine = (await myWeek())!;
     expect(mine).toMatchObject({
-      teamName: "Baron Steal FC", gameweek: 1, startsAnew: false, squad: SQUAD, armband: { captain: "Faker" }, buff: null, bank: m(6),
+      simNow: null, teamName: "Baron Steal FC", gameweek: 1, startsAnew: false, squad: SQUAD, armband: { captain: "Faker" }, buff: null, bank: m(6),
       transfers: { opensAt: null, unlimited: true, hits: 0, hit: 0, confirms: [] },
     });
     // The fixture reads the clock once a gameweek, so its deadlines are a week and a few ms apart.
@@ -114,6 +114,15 @@ describe("Pick Team's Save (spec/12): the lineup, the Captain and the buff toget
     expect(await myWeek()).toMatchObject({ gameweek: 2, squad: SQUAD, buff: null });
   });
 
+  test("a buff played earlier in the split says the gameweek, not one played this week", async () => {
+    const { myWeek, saveTeam, pass } = await world();
+    await saveTeam(1, { squad: SQUAD, captain: "Zeus", buff: "Bench Boost" });
+    const playedIn = async () => (await myWeek())!.buffs.map((buff) => [buff.name, buff.playedIn]);
+    expect(await playedIn()).toEqual([["Bench Boost", null], ["Double Captain", null], ["Coach Diff", null]]);
+    await pass(1);
+    expect(await playedIn()).toEqual([["Bench Boost", 1], ["Double Captain", null], ["Coach Diff", null]]);
+  });
+
   test("a Save after the deadline is refused", async () => {
     const { saveTeam, pass } = await world();
     await pass(1);
@@ -162,7 +171,8 @@ test("the simulated 2026 season: a manager signs up, reads his week, saves it an
 
   const me = as();
   const mine = (await me.query(week.myWeek, SIM))!;
-  expect(mine).toMatchObject({ gameweek: 1, squad });
+  // The page counts down on the sim's clock.
+  expect(mine).toMatchObject({ simNow: mine.deadline - MS_PER_DAY, gameweek: 1, squad });
   // The bench's two trade places and another starter takes the C.
   const captain = squad.starters.find((s) => s.slot !== "coach" && s.pick.id !== mine.armband.captain)!.pick.id;
   const benched: Squad = { ...squad, bench: [...squad.bench].reverse() };

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import { COUNTRIES } from "../../fixtures/managers";
 import { TEAMS as TEAM_NAMES, type TeamCode } from "../../fixtures/week3";
-import { browserZone, Empty, Loading, momentIn, PageFrame, PageHead, useDevState, useFocusOnceLoaded, useSignIn, weekName } from "../../parts";
+import { browserZone, Empty, Loading, momentIn, PageFrame, PageHead, useDevState, useFocusOnceLoaded, useSignIn, weekName, type SaveOutcome } from "../../parts";
 import { PATHS } from "../../paths";
 import { TERMS_VERSION } from "../../../shared/legal";
 import { REGION, REGION_SEASON } from "../../../shared/region";
@@ -12,7 +12,7 @@ import { COMPETITION_ID, NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK
 import { FrontDoor, type FrontDoorProps, type SavedTeam } from "./FrontDoor";
 import { forgetGuestSquad, forgetInviteCode, keepGuestSquad, keepInviteCode, onwardGo, readGuestSquad, readInviteCode, withStorage } from "./guestSquad";
 import { countryFrom, EMPTY_SQUAD, guestPlayerOf } from "./pick";
-import { savedOrRefused, type SaveOutcome } from "./save";
+import { savedOrRefused } from "./save";
 import { teamOption } from "./SignUp";
 import { SAVE_NOT_LIVE, WORDS } from "./words";
 

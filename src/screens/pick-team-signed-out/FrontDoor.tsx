@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { allPicks, type Squad } from "../../../convex/squads/squad";
-import { Cake, cx, Deadline, formatWon, MainAction, NO_SIGN_IN, NONE, OutlinedKey, PageFrame, PageHead, Toast, ViewToggle, type SignIn } from "../../parts";
+import { Cake, cx, Deadline, formatWon, MainAction, NO_SIGN_IN, NONE, OutlinedKey, PageFrame, PageHead, Toast, ViewToggle, type SignIn, type SaveOutcome } from "../../parts";
 import { BENCH_SLOTS, BenchBar, BenchTile, isBench, keyFor, LINEUP_ORDER, Rift, RIFT_SLOTS, RIFT_VIEW, ROLE_NAME, SQUAD_SLOTS, squadSize, Tile, type SquadSlot } from "../../rift";
 import { firstSort, PlayerList, type ListFilters } from "./PlayerList";
 import {
@@ -19,7 +19,6 @@ import {
   type FrontDoorRules,
   type GuestPlayer,
 } from "./pick";
-import type { SaveOutcome } from "./save";
 import { continueSignIn, firstSignUpStep, LogInSheet, SignUpStepOne, SignUpStepTwo, type Provider, type SignUpAnswers, type TeamOption } from "./SignUp";
 import { joinedCheer, nextAgainst, WORDS } from "./words";
 import "./pick-team-signed-out.css";

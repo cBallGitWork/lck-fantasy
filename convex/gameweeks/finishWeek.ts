@@ -120,8 +120,9 @@ export const playWeekLater = internalMutation({
 });
 
 /** One step of a gameweek: its points stored a page of entries at a time where there is something new to
- *  count, the season's finishes kept where it ends the season, then what they counted kept with the week's figures. Before there is anything
- *  to count the figures alone are kept, as who holds each pick is fixed at the deadline, and no table moves. */
+ *  count, the season's finishes kept where it ends the season, then what they counted kept with the week's
+ *  figures. Before there is anything to count the figures alone are kept, as who holds each pick is fixed at
+ *  the deadline, and no table moves. */
 async function finishWeek(ctx: ActionCtx, week: Week): Promise<"stored" | "replays" | null> {
   const step: Step | null = await ctx.runMutation(internal.gameweeks.finishWeek.startWeek, week);
   if (step === null || step === "replays") return step;

@@ -78,8 +78,11 @@ describe("reading a live game", () => {
     await read(t, 0, start);
     const next = await pendingJobs(t, "readLiveGame");
     expect(next.map((job) => job.scheduledTime)).toContain(at(0) + LIVE.pollSeconds * 1000);
+    expect(await pendingJobs(t, "readSchedules")).toEqual([]);
     await read(t, 1, end);
     expect((await pendingJobs(t, "readLiveGame")).filter((job) => job.scheduledTime > at(0) + LIVE.pollSeconds * 1000)).toEqual([]);
+    // The feed names no winner: the league page does, so it is read again soon after.
+    expect((await pendingJobs(t, "readSchedules")).map((job) => job.scheduledTime)).toEqual([expect.closeTo(at(3), -2)]);
   });
 });
 

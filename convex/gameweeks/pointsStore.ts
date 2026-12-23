@@ -9,7 +9,7 @@ import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalAction, internalQuery, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
-import { storedSeriesGames } from "../stats/storedSeries";
+import { storedSeriesGames, type StoredPickSeries } from "../stats/storedSeries";
 import { captainTakes, type PlayedBuff } from "../squads/buffs";
 import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/squad";
 import { playedBuff, storedWeek, transfersAt } from "../squads/storedWeek";
@@ -37,11 +37,19 @@ async function gameweekOfSeries(ctx: QueryCtx, season: Id<"seasons">, gameweeks:
   return Math.max(...before.map((gameweek) => gameweek.number));
 }
 
+/** A series played in a gameweek: its row, when it started, and each pick's games in it, by `pickKey`. */
+interface PlayedSeries {
+  id: Id<"series">;
+  row: Doc<"series">;
+  startedAt: number;
+  picks: Map<string, StoredPickSeries>;
+}
+
 /** Each pick's games in the competition's series played so far in a gameweek: each series whose game 1
  *  started from its deadline to `next`'s, and each forfeit due to start then (#661). The sim holds its
  *  whole season's games from the start, so one its clock hasn't reached isn't played yet. The week's
  *  games are read once. */
-async function seriesInGameweek(ctx: QueryCtx, { deadline }: Doc<"gameweeks">, next: Doc<"gameweeks"> | null, codes: ReadonlyMap<Id<"teams">, string>): Promise<{ id: Id<"series">; picks: Map<string, PickSeries> }[]> {
+export async function seriesInGameweek(ctx: QueryCtx, { deadline }: Doc<"gameweeks">, next: Doc<"gameweeks"> | null, codes: ReadonlyMap<Id<"teams">, string>): Promise<PlayedSeries[]> {
   const at = await now(ctx);
   if (!deadlinePassed(deadline, at)) return [];
   // `end` is left out of the week, and a game starting at `at` is played, as the sim's press counts it.
@@ -50,18 +58,18 @@ async function seriesInGameweek(ctx: QueryCtx, { deadline }: Doc<"gameweeks">, n
     .query("games")
     .withIndex("by_startedAt", (q) => q.gte("startedAt", deadline).lt("startedAt", end))
     .collect();
-  const found: Doc<"series">[] = [];
+  const found: { row: Doc<"series">; startedAt: number }[] = [];
   for (const game of games) {
     if (game.gameNumber !== 1 || game.series === undefined || !codes.has(game.blue.team)) continue;
     const series = await ctx.db.get(game.series);
-    if (series !== null) found.push(series);
+    if (series !== null) found.push({ row: series, startedAt: game.startedAt });
   }
   const forfeits = await ctx.db
     .query("series")
     .withIndex("by_forfeitAt", (q) => q.gte("forfeitAt", deadline).lt("forfeitAt", end))
     .collect();
-  const all = [...found, ...forfeits.filter((series) => codes.has(series.teams[0]!))];
-  return Promise.all(all.map(async (series) => ({ id: series._id, picks: await storedSeriesGames(ctx, series, codes, games.filter((game) => game.series === series._id)) })));
+  const all = [...found, ...forfeits.filter((row) => codes.has(row.teams[0]!)).map((row) => ({ row, startedAt: row.forfeitAt! }))];
+  return Promise.all(all.map(async (one) => ({ ...one, id: one.row._id, picks: await storedSeriesGames(ctx, one.row, codes, games.filter((game) => game.series === one.row._id)) })));
 }
 
 /** An entry whose team scores in a gameweek, its week, and the regular transfers it made for it. */
@@ -74,7 +82,7 @@ export interface ScoringEntry {
 /** An entry's week as it stood at the deadline: its squad and Captains (convex/squads/storedWeek.ts),
  *  its buff (under the gameweek's settings), its hits and its regular transfers, from its season,
  *  gameweeks and competition's zone already read. Null before its first gameweek: no squad yet. */
-async function entryWeek(
+export async function entryWeek(
   ctx: QueryCtx,
   season: Doc<"seasons">,
   gameweeks: readonly Doc<"gameweeks">[],

@@ -1,0 +1,110 @@
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { SIM_SETTING } from "../admin/clock";
+import { api } from "../_generated/api";
+import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
+import { signedInAs } from "../test.setup";
+import { LCK } from "../world/season.fixture";
+import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
+import { patchGameweek } from "./gameweek.setup";
+import { BRO_SQUAD, threeTransfers, world } from "./pointsStore.fixture";
+
+const { playedGames, myWeekPoints } = api.gameweeks.myPoints;
+type T = Awaited<ReturnType<typeof world>>["t"];
+
+const played = async (t: T, gameweek = 1) => (await t.query(playedGames, { ...LCK, gameweek }))!;
+const pickOf = (week: Awaited<ReturnType<typeof played>>, key: string) => week.series[0]!.picks.find((pick) => pick.key === key)!;
+
+describe("a gameweek's played series (#515)", () => {
+  test("each game says who played what, what gave points and which count", async () => {
+    const { t, series } = await world();
+    const week = await played(t);
+    expect(week.series).toHaveLength(1);
+    expect(week.series[0]).toMatchObject({ id: series, startedAt: OE_GAME_1.startedAt, teams: expect.arrayContaining(["BRO", "KRX"]) });
+    const morgan = pickOf(week, "player:Morgan");
+    // 5/0/6 ahead at 15, 1/2/3 and 4/4/7 ahead: 5, 0 and 3, his best two making 8 (pointsStore.test.ts).
+    expect(morgan).toMatchObject({ team: "BRO", points: 8 });
+    expect(morgan.games.map(({ game, points, counted }) => [game, points, counted])).toEqual([[1, 5, true], [2, 0, false], [3, 3, true]]);
+    expect(morgan.games[0]!.player).toMatchObject({ kda: [5, 0, 6], champion: expect.any(String) });
+    expect(morgan.games[0]!.lines).toEqual(expect.arrayContaining(["kills", "goldLeadAt"]));
+    expect(morgan.games[1]!.lines).toEqual([]);
+  });
+
+  test("a coach's games have no champion, and the series lost is a row of its own", async () => {
+    const { t } = await world();
+    const coach = pickOf(await played(t), "coach:BRO");
+    expect(coach).toMatchObject({ team: "BRO", coachResult: -1, points: 2 });
+    expect(coach.games[0]).toEqual({ game: 1, won: expect.any(Boolean), points: 3, counted: true, lines: ["firstTower", "mostDrakes", "mostBarons"] });
+  });
+
+  test("a forfeit gives its winner's coach the series, with no games", async () => {
+    const { t } = await world();
+    await t.run(async (ctx) => {
+      const { teams } = (await ctx.db.query("series").first())!;
+      const at = OE_GAME_1.startedAt + 6 * MS_PER_HOUR;
+      await ctx.db.insert("series", { forfeitAt: at, teams, score: [2, 0], endedAt: at, settledStatsIn: true, waiting: [] });
+    });
+    const forfeit = (await played(t)).series[1]!;
+    expect(forfeit).toMatchObject({ score: [2, 0], startedAt: OE_GAME_1.startedAt + 6 * MS_PER_HOUR });
+    expect(forfeit.picks.map(({ team, games, points }) => [team, games, points])).toEqual([[forfeit.teams[0], [], 3], [forfeit.teams[1], [], -1]]);
+  });
+
+  test("a series is Not final until its settled stats are in, or the week is final", async () => {
+    const { t, season, series } = await world();
+    await patchGameweek(t, season, 1, { state: "live" });
+    await t.run((ctx) => ctx.db.patch(series, { settledStatsIn: false }));
+    expect(await played(t)).toMatchObject({ final: false, series: [{ final: false }] });
+    await t.run((ctx) => ctx.db.patch(series, { settledStatsIn: true }));
+    expect(await played(t)).toMatchObject({ final: false, series: [{ final: true }] });
+    await t.run((ctx) => ctx.db.patch(series, { settledStatsIn: false }));
+    await patchGameweek(t, season, 1, { state: "final" });
+    expect(await played(t)).toMatchObject({ final: true, series: [{ final: true }] });
+  });
+
+  test("a week still to come, one the season hasn't and a season not stored have none", async () => {
+    const { t, season } = await world();
+    await patchGameweek(t, season, 2, { deadline: Date.now() + MS_PER_DAY });
+    expect(await t.query(playedGames, { ...LCK, gameweek: 2 })).toBeNull();
+    expect(await t.query(playedGames, { ...LCK, gameweek: 99 })).toBeNull();
+    expect(await t.query(playedGames, { ...LCK, year: 1999, gameweek: 1 })).toBeNull();
+  });
+});
+
+describe("the manager's own week (#515)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  /** The sim's clock at `at`, so gameweeks 1 and 2 are the ones a test says. */
+  const clockAt = async (t: T, at: number) => {
+    vi.stubEnv(SIM_SETTING, "true");
+    await t.run((ctx) => ctx.db.insert("simClock", { now: at }));
+  };
+  const mine = (t: T, gameweek?: number) => signedInAs(t, "Ace").query(myWeekPoints, { ...LCK, gameweek });
+
+  test("the squad, Captain and hits as they stood, the latest week first", async () => {
+    const { t, entry } = await world();
+    const ace = await entry("Ace", BRO_SQUAD);
+    await threeTransfers(t, ace, 2);
+    await clockAt(t, OE_GAME_1.startedAt + MS_PER_DAY);
+    const read = (await mine(t))!;
+    expect(read).toMatchObject({ teamName: "Ace", banner: null, weeks: { first: 1, latest: 2 }, week: { gameweek: 2, split: 1, armband: { captain: "Clozer" }, buff: null } });
+    expect(read.week!.hits).toBeGreaterThan(0);
+    const before = (await mine(t, 1))!.week!;
+    expect(before).toMatchObject({ gameweek: 1, hits: 0 });
+    expect(before.squad.starters.map(({ slot, pick }) => [slot, pick.id])).toContainEqual(["flex", "Ucal"]);
+    expect(before.names).toContainEqual({ key: "player:Clozer", name: "Clozer" });
+  });
+
+  test("no week before the team's first deadline, and none for an address outside its weeks", async () => {
+    const { t, entry } = await world();
+    await entry("Ace", BRO_SQUAD, 2);
+    await clockAt(t, OE_GAME_1.startedAt);
+    expect(await mine(t)).toMatchObject({ weeks: null, week: null });
+    await t.run(async (ctx) => ctx.db.patch((await ctx.db.query("simClock").first())!._id, { now: OE_GAME_1.startedAt + MS_PER_DAY }));
+    expect(await mine(t)).toMatchObject({ weeks: { first: 2, latest: 2 }, week: { gameweek: 2 } });
+    expect(await mine(t, 1)).toMatchObject({ weeks: { first: 2, latest: 2 }, week: null });
+  });
+
+  test("nobody signed in is refused, and an account with no team has no week", async () => {
+    const { t } = await world();
+    await expect(t.query(myWeekPoints, LCK)).rejects.toThrow("signedOut");
+    expect(await mine(t)).toBeNull();
+  });
+});

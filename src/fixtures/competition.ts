@@ -1,6 +1,7 @@
 // The made-up Split 1's teams and values, and the sample manager, as the approved pictures share
 // them. Every name and number is an example.
 
+import { bestGames } from "../../convex/scoring/series";
 import { REGION, SEASON_DATA as season } from "../../shared/region";
 
 export const TEAMS = {
@@ -68,11 +69,7 @@ export const captained = (points: number) => Math.trunc(points * CAPTAIN_MULTIPL
 
 /** The games of a series that count, by index: its best ones (spec/05). */
 export function countedGames(games: readonly number[]): Set<number> {
-  const best = games
-    .map((points, index) => ({ points, index }))
-    .sort((a, b) => b.points - a.points)
-    .slice(0, COUNTED_PER_SERIES);
-  return new Set(best.map((g) => g.index));
+  return bestGames(games, { bestGames: COUNTED_PER_SERIES });
 }
 
 /** A series' points: its counted games' sum, and a coach's series result (spec/05). */

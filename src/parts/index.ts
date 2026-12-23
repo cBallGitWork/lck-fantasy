@@ -62,15 +62,15 @@ export {
 } from "./text/figures";
 export { money, mToWon, formatWon, WON_PER_M } from "./text/money";
 export { browserZone, momentIn, timeIn } from "./text/time";
-export { deadlineAt, untilChange, useDeadline, type DeadlineAt, type DeadlineNow } from "./util/deadline";
+export { deadlineAt, untilChange, useDeadline, type DeadlineAt } from "./util/deadline";
 export { MoveMark, PriceMove, RankMove } from "./display/Move";
 export { RowPlayer } from "./display/RowPlayer";
-export { browserStorage, rememberedView, rememberView, VIEW_KEYS, type ViewKey } from "./util/rememberedView";
+export { browserStorage, rememberedView, rememberView, VIEW_KEYS } from "./util/rememberedView";
 export { OutlinedKey } from "./controls/OutlinedKey";
 export { PageFrame } from "./frame/PageFrame";
 export { PageHead, type WeekNav } from "./frame/PageHead";
 export { Panel } from "./frame/Panel";
-export { focusPage, inertOutside, openerOf, returnTo, type InertNode, type Opener } from "./frame/pageFocus";
+export { inertOutside, returnTo, type InertNode } from "./frame/pageFocus";
 export { Placeholder } from "./frame/Placeholder";
 export { PlayerPhoto } from "./display/PlayerPhoto";
 export { chooseOnKey, selectable } from "./util/selectable";
@@ -115,9 +115,7 @@ export {
   faceOff,
   HEADS,
   HINTS,
-  LOG_IN,
   PAGE_FAILED,
-  PHOTO_CREDIT,
   playBuff,
   RIOT_NOTICE,
   SAVED_NEWS,
@@ -125,7 +123,6 @@ export {
   SPONSOR_CHEER,
   TAG_WORD,
   teamFull,
-  TIER_WORDS,
   tierHangul,
   tierName,
   topping,

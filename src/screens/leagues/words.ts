@@ -115,7 +115,7 @@ export const weekStartsOn = (week: number, starts: string) => `${weekName(week)}
 export const deleteLine = (managers: string, week: number) => `${managers}${DOT}scoring from ${weekName(week)}`;
 
 /** `Week 3 · Wed 13 Jan`: a week scoring can start from, and its first day. */
-export const weekStarts = (week: number, starts: string) => weekName(week) + DOT + starts;
+export const weekChoice = (week: number, starts: string) => weekName(week) + DOT + starts;
 
 /** `11 / 30`: the name's length of the most it takes. */
 export const nameCount = (length: number, max: number) => `${length} / ${max}`;

@@ -6,7 +6,7 @@ import { leagueGo } from "../../paths";
 import { CopyKey } from "./CopyKey";
 import { capReason, nameReason } from "./forms";
 import type { PrivateCount, PrivateLeague, ScoringWeeks } from "./types";
-import { deleteLine, deleteTitle, leaveTitle, nameCount, privateCountLine, removeTitle, scoringFrom, weekStarts, WORDS } from "./words";
+import { deleteLine, deleteTitle, leaveTitle, nameCount, privateCountLine, removeTitle, scoringFrom, weekChoice, WORDS } from "./words";
 import "./Sheets.css";
 
 const CountLine = ({ count, cap }: PrivateCount) => <p className="leagues__count quiet">{privateCountLine(count, cap)}</p>;
@@ -77,7 +77,7 @@ export function CreateSheet({
           <select id={weekId} className="leagues__select" value={week} onChange={(e) => setWeek(Number(e.target.value))}>
             {weeks.map((w) => (
               <option key={w.week} value={w.week}>
-                {weekStarts(w.week, w.starts)}
+                {weekChoice(w.week, w.starts)}
               </option>
             ))}
           </select>

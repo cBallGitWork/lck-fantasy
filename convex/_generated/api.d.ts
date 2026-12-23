@@ -71,6 +71,7 @@ import type * as leagues_membership from "../leagues/membership.js";
 import type * as leagues_page from "../leagues/page.js";
 import type * as leagues_privateLeagues from "../leagues/privateLeagues.js";
 import type * as leagues_rows from "../leagues/rows.js";
+import type * as leagues_seasonFinishes from "../leagues/seasonFinishes.js";
 import type * as leagues_standings from "../leagues/standings.js";
 import type * as leagues_store from "../leagues/store.js";
 import type * as leagues_tables from "../leagues/tables.js";
@@ -188,6 +189,7 @@ declare const fullApi: ApiFromModules<{
   "leagues/page": typeof leagues_page;
   "leagues/privateLeagues": typeof leagues_privateLeagues;
   "leagues/rows": typeof leagues_rows;
+  "leagues/seasonFinishes": typeof leagues_seasonFinishes;
   "leagues/standings": typeof leagues_standings;
   "leagues/store": typeof leagues_store;
   "leagues/tables": typeof leagues_tables;

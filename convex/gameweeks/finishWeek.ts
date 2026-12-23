@@ -1,7 +1,8 @@
 // The job that finishes gameweeks (spec/10, Gameweeks; spec/11, Final; #758), run by the live site's timer
 // and by the sim's presses. A gameweek is live from its deadline. Each time one of its series turns final,
 // or a final one is corrected, every entry's points are stored again, and ranks move; once its last is, the
-// points are stored with the auto-subs made and the gameweek is final. What the points count is kept on the
+// points are stored with the auto-subs made and the gameweek is final; the season's last keeps every manager's
+// final rank and tier first (spec/08, Overall tiers). What the points count is kept on the
 // gameweek (`counted`), so a run with nothing new reads a few small rows and stores nothing.
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
@@ -11,6 +12,7 @@ import { hasOpenAlert, raiseAlert, raiseAlertOnce } from "../admin/alerts";
 import { isSim, markPlaying, now } from "../admin/clock";
 import { beingRead, replayingSeries, stopReplay } from "../feeds/live";
 import { errorText } from "../helpers";
+import { keepFinishes } from "../leagues/seasonFinishes";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
 import { countedSeries } from "../schema";
 import { moveRun } from "../squads/priceMoveStore";
@@ -32,9 +34,10 @@ type Counted = NonNullable<Doc<"gameweeks">["counted"]>;
 /** What a storing of a gameweek's points counts, and whether it is the last, its final one. */
 const storingArg = { counted: v.array(countedSeries), last: v.boolean() };
 type Storing = { counted: Counted; last: boolean };
-/** What a gameweek's step is to do: a storing; its figures alone, with no points to store yet; or, on the
- *  sim, wait for the day's next series to finish its replay. */
-type Step = Storing | "figures" | "replays";
+/** What a gameweek's step is to do: a storing, and whether it ends the season, as the last storing of its last
+ *  gameweek does; its figures alone, with no points to store yet; or, on the sim, wait for the day's next series
+ *  to finish its replay. */
+type Step = (Storing & { endsSeason: boolean }) | "figures" | "replays";
 
 /** How often a sim press looks whether the day's replays are over. */
 const REPLAYS_CHECK_MS = 10 * MS_PER_SECOND;
@@ -117,8 +120,9 @@ export const playWeekLater = internalMutation({
 });
 
 /** One step of a gameweek: its points stored a page of entries at a time where there is something new to
- *  count, then what they counted kept with the week's figures. Before there is anything
- *  to count the figures alone are kept, as who holds each pick is fixed at the deadline, and no table moves. */
+ *  count, the season's finishes kept where it ends the season, then what they counted kept with the week's
+ *  figures. Before there is anything to count the figures alone are kept, as who holds each pick is fixed at
+ *  the deadline, and no table moves. */
 async function finishWeek(ctx: ActionCtx, week: Week): Promise<"stored" | "replays" | null> {
   const step: Step | null = await ctx.runMutation(internal.gameweeks.finishWeek.startWeek, week);
   if (step === null || step === "replays") return step;
@@ -127,8 +131,11 @@ async function finishWeek(ctx: ActionCtx, week: Week): Promise<"stored" | "repla
     await ctx.runMutation(internal.gameweeks.weekFigures.storeFigures, { ...week, tally: addTallies(pages) });
     return finishWeek(ctx, week);
   }
-  const pages = await everyPage(({ cursor }): Promise<TallyPage> => ctx.runMutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { ...week, cursor, last: step.last }));
-  return ctx.runMutation(internal.gameweeks.finishWeek.endWeek, { ...week, ...step, tally: addTallies(pages) });
+  const { endsSeason, ...storing } = step;
+  const pages = await everyPage(({ cursor }): Promise<TallyPage> => ctx.runMutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { ...week, cursor, last: storing.last }));
+  // Before the week turns final, so a keeping that fails leaves it open and the next run keeps them again.
+  if (endsSeason) await keepFinishes(ctx, week.season);
+  return ctx.runMutation(internal.gameweeks.finishWeek.endWeek, { ...week, ...storing, tally: addTallies(pages) });
 }
 
 /** Sets a gameweek live, and says what its points are to count; null with nothing new. It waits for its
@@ -153,7 +160,7 @@ export const startWeek = internalMutation({
       await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [...names, "late"], season: season._id }, competition, "ever");
     }
     if (!deadlinePassed(endOf(next), at) && (await moveRun(ctx, season._id, row.number)) === null) return null;
-    if (last || !sameSeries(counted, row.counted ?? [])) return { counted, last };
+    if (last || !sameSeries(counted, row.counted ?? [])) return { counted, last, endsSeason: last && next === null };
     if ((await figuresOf(ctx, week)) === null) return "figures";
     return (await stillReplaying(ctx)) ? "replays" : null;
   },

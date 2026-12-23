@@ -58,7 +58,7 @@ export function panelOf(week: MyWeek, games: ShownWeek): Panel {
 /** A pick's games in the series, null for one he sat out, and the live one's K/D/A. */
 function gamesOf({ games, coachResult }: ShownPick, { picks }: ShownSeries): Omit<PanelPlayer, keyof RestPlayer> {
   const count = Math.max(0, ...picks.flatMap((pick) => pick.games.map(({ game }) => game)));
-  const live = games.find((game) => game.lengthSeconds !== undefined);
+  const live = games.find((game) => game.live);
   return {
     games: Array.from({ length: count }, (_, i) => games.find(({ game }) => game === i + 1)?.points ?? null),
     ...(live && { liveGame: true, kda: live.player && kdaText(live.player.kda) }),

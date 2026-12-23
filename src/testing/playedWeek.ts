@@ -6,7 +6,7 @@ import type { MyPoints } from "../server/myPoints";
 import { WEEK } from "./serverWeek";
 
 const game = (number: number, points: number, counted: boolean, more: Partial<PlayedGame> = {}): PlayedGame => ({
-  id: `g${number}`, game: number, won: true, points, counted, lines: [], player: { champion: "Azir", kda: [3, 1, 5], multikill: 0 }, ...more,
+  id: `g${number}`, game: number, won: true, points, counted, lengthSeconds: 1800, lines: [], player: { role: "mid", champion: "Azir", kda: [3, 1, 5], multikill: 0 }, ...more,
 });
 const pick = (key: string, team: string, points: number, games = [game(1, points, true)], coachResult?: number): PlayedPick => ({ key, team, points, games, coachResult });
 const series = (id: string, startedAt: number, picks: PlayedPick[], more: Partial<PlayedWeekSeries> = {}): PlayedWeekSeries => ({
@@ -14,7 +14,7 @@ const series = (id: string, startedAt: number, picks: PlayedPick[], more: Partia
 });
 
 export const WEDNESDAY = Date.UTC(2027, 0, 13, 8);
-const FAKER = pick("player:Faker", "T1", 9, [game(1, 4, true, { lines: ["kills", "goldLeadAt", "multikill"], player: { champion: "Azir", kda: [6, 1, 9], multikill: 5 } }), game(2, 1, false, { won: false }), game(3, 5, true)]);
+const FAKER = pick("player:Faker", "T1", 9, [game(1, 4, true, { lines: ["kills", "goldLeadAt", "multikill"], player: { role: "mid", champion: "Azir", kda: [6, 1, 9], multikill: 5 } }), game(2, 1, false, { won: false }), game(3, 5, true)]);
 const COACH = pick("coach:T1", "T1", 4, [game(1, 1, true, { lines: ["firstTower", "mostBarons"], player: undefined })], 3);
 /** T1 v HLE on Wednesday: Zeus 7, Faker 9 and T1's coach 4; and KT's Bdd, benched, 6 on Thursday. */
 export const GAMES: PlayedGames = {

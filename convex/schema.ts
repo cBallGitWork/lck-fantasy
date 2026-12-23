@@ -116,7 +116,7 @@ export default defineSchema({
     waiting: v.array(v.string()),
     /** How many times its games were stored or corrected, so a week counts it again; unset for none. */
     version: v.optional(v.number()),
-  }).index("by_firstGame", ["firstGame"]).index("by_forfeitAt", ["forfeitAt"]).index("by_startedAt", ["startedAt"]),
+  }).index("by_firstGame", ["firstGame"]).index("by_forfeitAt", ["forfeitAt"]).index("by_startedAt", ["startedAt"]).index("by_endedAt", ["endedAt"]),
   games: defineTable({
     oeId: v.string(),
     /** Unset for a game out of sequence, for an admin to place. */

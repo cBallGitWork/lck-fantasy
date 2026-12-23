@@ -272,6 +272,15 @@ describe("re-running a load", () => {
     expect((await snapshot(t)).series[0]).toMatchObject({ settledStatsIn: true, waiting: [] });
   });
 
+  test("a game corrected out of its series no longer holds it back: the series settles without it", async () => {
+    const t = await loaded();
+    const [first, second, third] = GAME_IDS;
+    for (const id of [first!, second!]) await loadPage(t, id);
+    const renumbered = OE_FIXTURE_ROWS.filter((row) => row.gameid === third).map((row) => ({ ...row, game: "5" }));
+    expect((await loadRows(t, renumbered)).unplaced).toEqual([third]);
+    expect((await snapshot(t)).series[0]).toMatchObject({ settledStatsIn: true, waiting: [] });
+  });
+
   test("a pair's 40 games load one at a time inside Convex's limits, and every series settles", async () => {
     const t = convexTest({ schema, modules, transactionLimits: true });
     const PAIR = ["Hanwha Life Esports", "T1"];

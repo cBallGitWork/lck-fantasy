@@ -71,7 +71,11 @@ export const loadLeaguepedia = internalMutation({
     if ((await keptGames(ctx, league))(game)) return { kept: true };
     await joinMatchData(ctx, game, payload);
     await ctx.db.patch(game._id, { matchData: payload, matchDataKey: key });
-    if (game.series !== undefined) await settleSeries(ctx, game.series);
+    const { series } = game;
+    if (series !== undefined) {
+      const games = await ctx.db.query("games").withIndex("by_series", (q) => q.eq("series", series)).collect();
+      await settleSeries(ctx, series, games);
+    }
     return { kept: false };
   },
 });
@@ -210,17 +214,17 @@ async function regroupPair(ctx: MutationCtx, pair: string, loaded: ReadonlySet<I
     const gained = s.games.filter((g) => g.series !== id);
     const lost = games.filter((g) => g.series === id).length > s.games.length - gained.length;
     for (const g of gained) await ctx.db.patch(g._id, { series: id });
-    if (gained.length > 0 || lost || s.games.some((g) => loaded.has(g._id))) await settleSeries(ctx, id);
+    if (gained.length > 0 || lost || s.games.some((g) => loaded.has(g._id))) await settleSeries(ctx, id, s.games);
   }
   for (const g of unplaced.filter((one) => one.series !== undefined)) await ctx.db.patch(g._id, { series: undefined });
   for (const stale of before) await ctx.db.delete(stale);
   return unplaced.map((g) => g.oeId);
 }
 
-/** Whether every game of a series has its settled stats, and if not which wait and why (spec/11, Final). */
-async function settleSeries(ctx: MutationCtx, seriesId: Id<"series">) {
-  const games = await ctx.db.query("games").withIndex("by_series", (q) => q.eq("series", seriesId)).collect();
-  games.sort((a, b) => a.gameNumber - b.gameNumber);
+/** Whether every game of a series has its settled stats, and if not which wait and why (spec/11, Final).
+ *  `held` is its games as already read: each holds its whole Leaguepedia page, so none is read again. */
+async function settleSeries(ctx: MutationCtx, seriesId: Id<"series">, held: readonly Doc<"games">[]) {
+  const games = [...held].sort((a, b) => a.gameNumber - b.gameNumber);
   const oeGamesStored = await Promise.all(games.map(async (g) => (await storedOeGame(ctx, g)).oe));
   const withPages = games.filter((g) => g.matchDataKey !== undefined);
   const stats = seriesSettledStats(

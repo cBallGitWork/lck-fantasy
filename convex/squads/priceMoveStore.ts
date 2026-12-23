@@ -117,8 +117,7 @@ export const moveFailed = internalMutation({
   handler: async (ctx, { season, gameweek, error }) => {
     const names = [season, String(gameweek)];
     if (await hasOpenAlert(ctx, "priceMove", names)) return;
-    const { year, competition } = (await ctx.db.get(season))!;
-    const home = (await ctx.db.get(competition))!;
+    const { season: { year }, competition: home } = await requireSeasonById(ctx, season, `Gameweek ${gameweek}`);
     const next = isSim() ? "and the sim's later moves, points and test managers wait for it" : "and the deadline job tries again each minute";
     const message = `Prices didn't move at ${home.name} ${year} gameweek ${gameweek}'s deadline, ${next}: ${error}`;
     await raiseAlert(ctx, { kind: "priceMove", message, names }, home);

@@ -1,6 +1,6 @@
 // What the league forms do to the manager's leagues, kept apart from how they are drawn.
 import type { LeagueSummary, LeagueView, NewTable, PrivateEntry, PrivateLeague, ScoringWeek } from "./types";
-import type { LeagueRefusal } from "../../../convex/leagues/store";
+import type { LeagueRefusal } from "../../../convex/leagues/acting";
 import type { WrongCode } from "../../../convex/leagues/wrongCodes";
 import { momentIn, ownOf } from "../../parts";
 import { partsOf } from "../../paths";

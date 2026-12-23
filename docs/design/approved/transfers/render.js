@@ -1,7 +1,9 @@
 // Draws Transfers from Pick Team's made-up week (../pick-team/data.js) into #app, in the same look (../pick-team/look.css).
 // Which picture: transfers.html is Rift view mid-transfer (Siwoo sold, Kingen bought at −6); ?s=none is before anyone is
 // sold; ?s=sold is Siwoo just sold, his slot empty and a buy refused; ?s=over is Viper bought over the budget;
-// ?s=confirm is the confirm sheet; ?v=list is List view (README.md).
+// ?s=confirm is the confirm sheet; ?v=list is List view (README.md). The buffs: ?s=ask-remake and ?s=ask-limitless are the
+// sheets Play opens, ?s=remake and ?s=limitless the page with each on, ?s=limitless-confirm its confirm sheet, and
+// ?s=boost is Bench Boost on from Pick Team, so neither can be played.
 (function () {
   const T = window.TRIAL;
   const ROLE = { top: "Top", jng: "Jungle", mid: "Mid", bot: "Bot", sup: "Support", coach: "Coach" };
@@ -12,7 +14,10 @@
   const NONE = Q.get("s") === "none";
   const SOLD = Q.get("s") === "sold";
   const OVER = Q.get("s") === "over";
-  const CONFIRM = Q.get("s") === "confirm";
+  const CONFIRM = Q.get("s") === "confirm" || Q.get("s") === "limitless-confirm";
+  const BOOST = Q.get("s") === "boost";
+  const ASK = { "ask-remake": "Remake", "ask-limitless": "Limitless" }[Q.get("s")];
+  const ON = { remake: "Remake", limitless: "Limitless", "limitless-confirm": "Limitless" }[Q.get("s")];
   // The colour round's recipe (Craig, 26 Nov 2026), scoped to this page by a body class.
   document.body.classList.add("c-u");
   const INK = { DK: "#0A1226", BFX: "#0A1226" };
@@ -30,16 +35,22 @@
 
   // The nine by role, as they stand after the draft: Kingen takes Siwoo's place among the tops.
   const VIPER = { name: "Viper", team: "HLE", role: "bot", priceM: 15, form: 14.5, ownedPct: 26, season: 30, last3: [9, 8, 6], opponents: ["DK", "NS"] };
-  const P = { ...T.players, kingen: KINGEN, viper: VIPER };
+  // Bought in the buffs' weeks, his other figures made up as his row's in the market.
+  const buy = (name, teamCode, role, priceM, season, ownedPct) => ({ name, team: teamCode, role, priceM, season, ownedPct, form: 0, last3: [0, 0, 0] });
+  const BUYS = { doran: buy("Doran", "T1", "top", 9, 31, 11), oner: buy("Oner", "T1", "jng", 13, 25, 22), chovy: { ...buy("Chovy", "GEN", "mid", 17.5, 61, 41), last3: [14, 9, 11] }, keria: { ...buy("Keria", "T1", "sup", 12, 52, 47), last3: [11, 8, 9] }, lucid: { ...buy("Lucid", "DK", "jng", 9, 26, 5), last3: [7, 5, 6] }, pollu: { ...buy("Pollu", "BRO", "sup", 4.5, 14, 1), last3: [3, 2, 4] } };
+  const P = { ...T.players, kingen: KINGEN, viper: VIPER, ...BUYS };
   const inId = NONE || SOLD ? null : OVER ? "viper" : "kingen";
-  const squadIds = Object.values(T.slots).map((id) => (id === "siwoo" && !NONE ? inId : id));
+  // The draft: who goes out for whom. Remake's three keep to the budget and the team cap; Limitless's four don't.
+  const MOVES = NONE ? [] : ON === "Remake" ? [["siwoo", "kingen"], ["cuzz", "lucid"], ["delight", "pollu"]] : ON === "Limitless" ? [["siwoo", "doran"], ["cuzz", "oner"], ["bdd", "chovy"], ["delight", "keria"]] : [["siwoo", inId]];
+  const goesTo = new Map(MOVES);
+  const squadIds = Object.values(T.slots).map((id) => (goesTo.has(id) ? goesTo.get(id) : id));
   const byRole = Object.fromEntries(ROLES.map((r) => [r, squadIds.filter((id) => id && P[id].role === r)]));
-  const bought = inId ? [inId] : [];
+  const bought = MOVES.map(([, into]) => into).filter(Boolean);
 
   const money = (m) => `₩${m.toFixed(1)}m`;
   const bankStart = 0.5;
-  const bank = NONE ? bankStart : bankStart + P.siwoo.priceM - (inId ? P[inId].priceM : 0);
-  const cost = inId ? -6 : 0;
+  const bank = NONE ? bankStart : bankStart + MOVES.reduce((sum, [out, into]) => sum + P[out].priceM - (into ? P[into].priceM : 0), 0);
+  const cost = inId && !ON ? -6 : 0;
   // Why Review and confirm is off, said beside it (plate.md, States).
   const off = NONE ? "No changes" : SOLD ? "1 player to buy" : OVER ? "Over budget" : "";
 
@@ -89,17 +100,43 @@
     .join("")}`).join("")}</table></div>`;
 
   // The column beside the Rift: what the draft costs, the draft itself and its one key; then the week's confirms.
-  const draft = NONE
-    ? ""
-    : `<p class="draft__row"><span><s>Siwoo</s> <span class="fig">${money(P.siwoo.priceM)}</span> → ${inId ? `<b>${P[inId].name}</b> <span class="fig">${money(P[inId].priceM)}</span>` : `<span class="mid">—</span>`}</span>${inId ? `<b class="fig">−6</b>` : ""}</p>`;
+  const HIT = "−6 pts";
+  const draft = MOVES.map(([out, into]) => `<p class="draft__row"><span><s>${P[out].name}</s> <span class="fig">${money(P[out].priceM)}</span> → ${into ? `<b>${P[into].name}</b> <span class="fig">${money(P[into].priceM)}</span>` : `<span class="mid">—</span>`}</span>${into && !ON ? `<b class="fig">${HIT}</b>` : ""}</p>`).join("");
+  const bankChip = ON === "Limitless" ? `<dd>No limit</dd>` : `<dd class="fig bank ${bank < 0 ? "is-over rise" : "is-ok"}">${bank < 0 ? "−" : ""}${money(Math.abs(bank))}</dd>`;
   const yours = `<section class="tpanel tpanel--yours" aria-label="Your transfers"><h2 class="tpanel__title">Your transfers</h2>
-    <dl class="figs"><div><dt>Free transfers</dt><dd class="fig">0</dd></div><div><dt>Cost</dt><dd class="fig cost${cost ? " is-hit" : ""}">${cost ? "−6" : "0"}</dd></div><div><dt>Bank</dt><dd class="fig bank ${bank < 0 ? "is-over rise" : "is-ok"}">${bank < 0 ? "−" : ""}${money(Math.abs(bank))}</dd></div></dl>
+    <dl class="figs"><div><dt>Free transfers</dt><dd class="fig">${ON ? "Unlimited" : "0"}</dd></div><div><dt>Cost</dt><dd class="fig cost${cost ? " is-hit" : ""}">${cost ? HIT : "0"}</dd></div><div><dt>Bank</dt>${bankChip}</div></dl>
     <div class="draft">${draft}</div>
     ${off ? `<p class="off small mid">${off}</p>` : ""}<div class="tpanel__keys">${NONE ? `<span class="bar__reset">Reset</span>` : `<button class="link" type="button">Reset</button>`}<button class="save${off ? " key-off" : ""}" type="button"${off ? " disabled" : ""}>Review and confirm ›</button></div>
   </section>`;
   const confirmed = `<section class="tpanel" aria-label="Confirmed"><h2 class="tpanel__title">Confirmed · Week 4</h2>
-    <div class="conf"><div><b>Kiin → Zeus</b><span class="small mid">Tue 9:10pm · <span class="fig">−6</span></span></div><button class="key" type="button">Undo</button></div>
+    <div class="conf"><div><b>Kiin → Zeus</b><span class="small mid">Tue 9:10pm · ${ON === "Remake" ? "No cost" : HIT}</span></div><button class="key" type="button">Undo</button></div>
     <div class="conf"><div><b>Peyz → Ruler, Lehends → Delight</b><span class="small mid">Mon 6:02pm · No cost</span></div></div>
+  </section>`;
+
+  // The two rebuild buffs over the Rift (spec/06: played on Transfers, as FPL's Wildcard and Free Hit), each as Pick Team's:
+  // icon, name, state and Play. One a week, so the other is Unavailable while one is on; neither has Cancel once played.
+  const DOES = { Remake: "Free, unlimited transfers this week", Limitless: "No budget or team cap for one week" };
+  const ICON = {
+    Remake: '<path d="M4.5 9.5A8 8 0 0 1 19 7.5M19.5 14.5A8 8 0 0 1 5 16.5"/><path d="M19.5 3.5v4.2h-4.2M4.5 20.5v-4.2h4.2"/>',
+    Limitless: '<path d="M12 12c-1.8-2.6-3.4-4-5.3-4a4 4 0 0 0 0 8c1.9 0 3.5-1.4 5.3-4s3.4-4 5.3-4a4 4 0 0 1 0 8c-1.9 0-3.5-1.4-5.3-4z"/>',
+  };
+  const icon = (name) => `<svg class="buff__icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${ICON[name]}</svg>`;
+  const buffs = `<section class="tbuffs" aria-label="Buffs"><h2 class="tbuffs__title">Buffs</h2>${Object.keys(DOES)
+    .map((name) => {
+      // Greyed, it says which buff is on (plate.md, States: the reason beside it). Limitless on says when the old squad is back.
+      const other = ON ?? (BOOST ? "Bench Boost" : null);
+      const state = ON === name ? (name === "Limitless" ? "On this week, old squad back Week 5" : "On this week") : other ? `Unavailable, ${other} on` : "Available";
+      return `<div class="tbuff${ON === name ? " is-on" : other ? " is-off" : ""}" title="${DOES[name]}">${icon(name)}<div><b class="buff__name">${name}</b><span class="buff__left">${state}</span></div>${other ? "" : `<button class="key" type="button">Play</button>`}</div>`;
+    })
+    .join("")}</section>`;
+  // The sheet Play opens: what it does, what it does to a −6 already confirmed, and that it can't be undone.
+  const ASKS = {
+    Remake: `<dl class="figs"><div><dt>Week 4 cost</dt><dd class="fig">${HIT} → 0</dd></div></dl>`,
+    Limitless: `<dl class="figs"><div><dt>Week 4 cost</dt><dd class="fig">${HIT} stays</dd></div><div><dt>Old squad back</dt><dd>Week 5</dd></div></dl>`,
+  };
+  const askSheet = ASK && `<div class="scrim"></div><section class="sheet sheet--ask" role="dialog" aria-label="Play ${ASK}?"><button class="card__close sheet__close" type="button" aria-label="Close">✕</button><h2 class="sheet__title sheet__title--buff">${icon(ASK)}Play ${ASK}?</h2>
+    <p class="sheet__does">${DOES[ASK]}</p>${ASKS[ASK]}
+    <div class="sheet__keys"><span class="sheet__warn">Can't be undone</span><button class="key" type="button">Back</button><button class="save" type="button">Play</button></div>
   </section>`;
 
   // The player list: grouped by role under All roles, as FPL's; no row greyed, a refused buy says why at the list's top.
@@ -111,7 +148,7 @@
     .join("")}`).join("");
   const chips = ["All roles", ...ROLES.map((r) => ROLE[r])].map((c, i) => `<button class="chip${i === (SOLD ? 1 : 0) ? " is-here" : ""}" type="button">${c}</button>`).join("");
   // What the last + did, said where it was pressed: an add, or why a buy was refused.
-  const note = NONE ? "Sell a player first" : SOLD ? "Max 2 from GEN" : `${P[inId].name} added`;
+  const note = NONE ? "Sell a player first" : SOLD ? "Max 2 from GEN" : `${P[MOVES.at(-1)[1]].name} added`;
   const players = `<section class="tpanel plist" aria-label="Players"><h2 class="tpanel__title">${SOLD ? "Replacing Siwoo" : "Players"}</h2>
     <p class="note" role="status">${note}</p>
     <div class="chips">${chips}</div>
@@ -120,9 +157,9 @@
   </section>`;
 
   // The confirm sheet: a heavy frame, one row a transfer, then what it costs.
-  const sheet = `<div class="scrim"></div><section class="sheet" role="dialog" aria-label="Confirm transfers"><button class="card__close sheet__close" type="button" aria-label="Close">✕</button><h2 class="sheet__title">Confirm your transfers</h2>
-    <table class="sheet__moves"><tr><th>Out</th><th></th><th>In</th></tr><tr><td><b>Siwoo</b>${team("DK")}<span class="fig">${money(P.siwoo.priceM)}</span></td><td class="sheet__arrow">→</td><td><b>Kingen</b>${team("NS")}<span class="fig">${money(KINGEN.priceM)}</span></td></tr></table>
-    <dl class="figs"><div><dt>Free transfers used</dt><dd class="fig">0</dd></div><div><dt>Cost</dt><dd class="fig">−6</dd></div><div><dt>Bank</dt><dd class="fig">${money(bankStart)} → ${money(bank)}</dd></div></dl>
+  const sheet = CONFIRM && `<div class="scrim"></div><section class="sheet" role="dialog" aria-label="Confirm transfers"><button class="card__close sheet__close" type="button" aria-label="Close">✕</button><h2 class="sheet__title">Confirm your transfers</h2>
+    <table class="sheet__moves"><tr><th>Out</th><th></th><th>In</th></tr>${MOVES.map(([out, into]) => `<tr><td><b>${P[out].name}</b>${team(P[out].team)}<span class="fig">${money(P[out].priceM)}</span></td><td class="sheet__arrow">→</td><td><b>${P[into].name}</b>${team(P[into].team)}<span class="fig">${money(P[into].priceM)}</span></td></tr>`).join("")}</table>
+    <dl class="figs"><div><dt>Free transfers used</dt><dd class="fig">0</dd></div><div><dt>Cost</dt><dd class="fig">${ON ? "0" : HIT}</dd></div><div><dt>Bank</dt><dd class="fig">${ON === "Limitless" ? "No limit" : `${money(bankStart)} → ${money(bank)}`}</dd></div></dl>
     <div class="sheet__keys"><span class="deadline"><span class="deadline__word">Deadline</span> <b class="fig">${T.deadline.local}</b></span><button class="key" type="button">Back</button><button class="save" type="button">Confirm</button></div>
   </section>`;
 
@@ -136,14 +173,16 @@
     Kingen: { seasonRank: 4, ownedRank: 5, of: "10 tops", kda: [2.8, 2.6, 5.1], gold: "5 of 10", solo: 3, fb: 1, was: ["KT", "GEN", "BRO"] },
     PerfecT: { seasonRank: 6, ownedRank: 8, of: "10 tops", kda: [2.1, 2.9, 4.4], gold: "4 of 10", solo: 2, fb: 1, was: ["NS", "HLE", "KRX"] },
     Viper: { seasonRank: 4, ownedRank: 2, of: "10 bots", kda: [4.6, 1.8, 5.9], gold: "7 of 10", solo: 1, fb: 2, was: ["T1", "BFX", "KT"] },
+    Pollu: { seasonRank: 9, ownedRank: 10, of: "10 supports", kda: [0.5, 3.1, 7.2], gold: "3 of 10", solo: 0, fb: 0, was: ["KT", "NS", "DNS"] },
+    Keria: { seasonRank: 1, ownedRank: 1, of: "10 supports", kda: [0.9, 1.6, 11.2], gold: "7 of 10", solo: 1, fb: 3, was: ["DNS", "DK", "HLE"] },
     Faker: { seasonRank: 2, ownedRank: 1, of: "10 mids", kda: [3.9, 1.7, 6.8], gold: "8 of 10", solo: 4, fb: 2, was: ["GEN", "DK", "HLE"] },
   };
   const PERFECT = { name: "PerfecT", team: "KT", role: "top", priceM: 7, ownedPct: 3, season: 27, last3: [9, 4, 6] };
-  const sel = NONE ? P.faker : SOLD ? PERFECT : OVER ? VIPER : KINGEN;
+  const sel = NONE ? P.faker : SOLD ? PERFECT : ON ? P[MOVES.at(-1)[1]] : OVER ? VIPER : KINGEN;
   const L = LINES[sel.name];
   const mine = !SOLD;
-  // His next 3 series in the order played: the week's two, then a third (made up, on a later day so the three read in order).
-  const AFTER = { T1: ["DK", "Sun"], KT: ["BRO", "Sun"], NS: ["KT", "Sun"], HLE: ["GEN", "Sun"] };
+  // His next 3 series in the order played: the week's two, then the next week's first (made up).
+  const AFTER = { T1: ["DK", "Wed"], KT: ["BRO", "Wed"], NS: ["KT", "Wed"], HLE: ["GEN", "Wed"], BRO: ["DNS", "Wed"] };
   const next3 = [...T.series.filter((g) => g.home === sel.team || g.away === sel.team).map((g) => [g.home === sel.team ? g.away : g.home, g.day]), AFTER[sel.team]];
   const ord = (n) => n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th");
   // The card family of the card round (27 Nov 2026), shared with Points: the panels' blue band holding one line, read as
@@ -160,15 +199,16 @@
       <span class="pcard__keys"><a class="link" href="#">Full card ›</a>${mine ? `<button class="key pcard__sell" type="button">× Sell</button>` : `<button class="key pcard__buy" type="button">+ Buy</button>`}</span></div>
   </section>`;
 
-  const nav = T.nav.map((n) => (n === "Live" ? `<a class="nav__live" href="#"><span class="dot"></span>Live</a>` : `<a href="#"${n === "Transfers" ? ' class="is-here"' : ""}>${n}</a>`)).join("");
+  const nav = T.nav.map((n) => (n === "Live" ? `<a class="nav__live" href="#"><span class="dot"></span>Live</a>` : `<a href="#"${n === "Transfers" ? ' class="is-here"' : ""}>${n === "LCK" ? "Schedule" : n}</a>`)).join("");
   const d = T.deadline;
   const deadline = `<span class="deadline"><span class="deadline__word">Deadline</span> <b class="fig">${d.local}</b> <span class="deadline__count fig">${d.countdown}</span></span>`;
 
   document.getElementById("app").innerHTML = `
-  <header class="top"><b class="wordmark">Flol</b><nav class="nav">${nav}</nav><span class="top__gap"></span><span class="sponsor-top">presented by <span class="placeholder">Sponsor</span></span><span class="account">${T.account} ▾</span></header>
+  <header class="top"><b class="wordmark">Flol</b><div class="region" role="group" aria-label="Region">${["LCK", "LEC"].map((code, i) => `<a href="#"${i ? "" : ' class="is-here" aria-current="true"'}>${window.regionBadge(code, 20)}${code}</a>`).join("")}</div><nav class="nav">${nav}</nav><span class="top__gap"></span><span class="sponsor-top">presented by <span class="placeholder">Sponsor</span></span><span class="account">${T.account} ▾</span></header>
   <div class="page">
     <main class="main">
       <div class="head"><h1 class="title"><span class="title__en">Transfers</span> <span class="title__ko" lang="ko">이적</span></h1><span class="head__week">${T.week}</span>${deadline}<div class="views" role="tablist"><button${LIST ? "" : ' class="is-here"'} type="button">Rift view</button><button${LIST ? ' class="is-here"' : ""} type="button">List view</button></div></div>
+      ${buffs}
       <div class="object${LIST ? " object--list" : ""}">
         ${LIST ? squadList : `<div class="rift-stage">${rift}</div>`}
         <div class="squad-foot">${yours}${confirmed}</div>
@@ -178,7 +218,7 @@
     <aside class="side">${players}<div class="placeholder sponsor-side">Sponsor</div><p class="small mid">All sponsors are made up.</p></aside>
   </div>
   <footer class="foot small mid">${RIOT}</footer>
-  ${CONFIRM ? sheet : ""}`;
+  ${CONFIRM ? sheet : ASK ? askSheet : ""}`;
 
   const riftEl = document.querySelector(".rift");
   if (riftEl) new ResizeObserver(() => document.documentElement.style.setProperty("--rift-w", `${riftEl.getBoundingClientRect().width}px`)).observe(riftEl);

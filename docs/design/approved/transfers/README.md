@@ -12,6 +12,12 @@ Where a manager sells and buys players. Reached from **Transfers** in the top ba
 | `1440-sold.png`, `transfers.html?s=sold` | Siwoo just sold: his slot empty, the list on Tops, PerfecT tapped and his card with `+ Buy`, a refused buy said at the list's top |
 | `1440-confirm.png`, `transfers.html?s=confirm` | The confirm sheet: out, in, cost, bank |
 | `1440-list.png`, `transfers.html?v=list` | List view: the nine as a table in the Rift's place |
+| `1440-ask-remake.png`, `transfers.html?s=ask-remake` | The sheet Remake's Play opens |
+| `1440-remake.png`, `transfers.html?s=remake` | Remake on: Free transfers Unlimited, Cost 0, the week's earlier −6 dropped |
+| `1440-ask-limitless.png`, `transfers.html?s=ask-limitless` | The sheet Limitless's Play opens |
+| `1440-limitless.png`, `transfers.html?s=limitless` | Limitless on: five from T1, Bank No limit |
+| `1440-limitless-confirm.png`, `transfers.html?s=limitless-confirm` | The confirm sheet with Limitless on |
+| `1440-boost.png`, `transfers.html?s=boost` | Bench Boost on from Pick Team: neither can be played |
 
 Also drawn, not shot: `?s=none` (before any sale) and `?s=over` (Viper bought over the budget). `render.js` draws every state from Pick Team's made-up week (`../pick-team/data.js`).
 
@@ -32,6 +38,10 @@ Also drawn, not shot: `?s=none` (before any sale) and `?s=over` (Viper bought ov
 13. **The confirm sheet** stands off the page in a heavy frame: one row a transfer, out → in with each price, then Free transfers used, Cost and Bank, the deadline, Back and Confirm.
 14. **Any role for any role** (spec/03): the squad keeps at least one of each role; a buy that would leave a role empty is refused with why.
 15. **Colour** (Craig, 26 Nov 2026; plate.md, Colour): panel titles on the brighter blue band; green on the bank chip, `+` and the bought player's outline; red on the cost and over-budget chips and `×`; a 6px team bar in the lists.
+
+16. **Buffs** ([#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)): one row over the Rift, in both views, Remake then Limitless, each its gold icon, name, state and Play. One a week: with any buff on, the rest are greyed with why (`Unavailable, Bench Boost on`). Also greyed with no key: `Played Week 3`, and Remake in a week already unlimited (`Unavailable, already unlimited`). Neither has Cancel once on. Until Limitless goes live, Remake has the row to itself.
+17. **Play asks first**: what the buff does, what happens to a −6 already confirmed, and `Can't be undone`; Back or Play. Limitless says when the old squad is back.
+18. **With a buff on**: Free transfers `Unlimited`, Cost `0`; under Limitless the Bank is `No limit`.
 
 ## Borrowed
 

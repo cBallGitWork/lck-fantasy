@@ -11,7 +11,7 @@ import { ALERT_KINDS, type AlertKind, type NewAlert } from "./alertKinds";
 import { nextMidnight } from "../../shared/zone";
 import { now } from "./clock";
 import { literals } from "../helpers";
-import type { Doc } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
 import { ALERT_EMAIL_LOST_AFTER_MS } from "../outbound/email";
 
 /** The email's subject: the message itself is its body. */
@@ -100,7 +100,7 @@ export async function raiseAlertOnce(ctx: MutationCtx, alert: NewAlert, home: Al
 /** `raiseAlertOnce` in a run of its own, scheduled by a module that can't import this one without
  *  a cycle through the sign-in, as convex/world/season.ts can't. */
 export const raiseAlertOnceRun = internalMutation({
-  args: { kind: literals(ALERT_KINDS), message: v.string(), names: v.array(v.string()), home: alertHome, scope: v.union(v.literal("matchDay"), v.literal("ever")) },
+  args: { kind: literals(ALERT_KINDS), message: v.string(), names: v.array(v.string()), season: v.optional(v.id("seasons")), home: alertHome, scope: v.union(v.literal("matchDay"), v.literal("ever")) },
   handler: async (ctx, { home, scope, ...alert }) => {
     await raiseAlertOnce(ctx, alert, home, scope);
   },
@@ -142,14 +142,22 @@ export const closeAlert = mutation({
   },
 });
 
-/** Each kind's open alerts, counted, for the season report. */
-export async function openAlertCounts(ctx: QueryCtx): Promise<Record<AlertKind, number>> {
-  const counts = Object.fromEntries(ALERT_KINDS.map((kind) => [kind, 0])) as Record<AlertKind, number>;
-  for (const { kind } of await openAlerts(ctx)) counts[kind] += 1;
+export type AlertCounts = Record<AlertKind, number>;
+
+const noAlerts = () => Object.fromEntries(ALERT_KINDS.map((kind) => [kind, 0])) as AlertCounts;
+
+/** Each kind's open alerts, counted, for the season report: the season's, and the site's own, which name
+ *  no season. Another season's are in neither. */
+export async function openAlertCounts(ctx: QueryCtx, season: Id<"seasons"> | undefined): Promise<{ season: AlertCounts; site: AlertCounts }> {
+  const counts = { season: noAlerts(), site: noAlerts() };
+  for (const alert of await openAlerts(ctx)) {
+    if (alert.season === undefined) counts.site[alert.kind] += 1;
+    else if (alert.season === season) counts.season[alert.kind] += 1;
+  }
   return counts;
 }
 
-/** Every points mismatch raised, open or closed, for the season report. */
-export async function mismatchCount(ctx: QueryCtx): Promise<number> {
-  return (await ctx.db.query("alerts").withIndex("by_kind_at", (q) => q.eq("kind", "pointsMismatch")).collect()).length;
+/** Every points mismatch raised in a season, open or closed, for its report. */
+export async function mismatchCount(ctx: QueryCtx, season: Id<"seasons">): Promise<number> {
+  return (await ctx.db.query("alerts").withIndex("by_season_kind", (q) => q.eq("season", season).eq("kind", "pointsMismatch")).collect()).length;
 }

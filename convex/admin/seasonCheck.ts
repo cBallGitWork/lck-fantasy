@@ -4,6 +4,7 @@
 // each (Craig, 19 Nov 2026, #401). It runs after each sim press, on every gameweek the press scored.
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
+import type { Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx } from "../_generated/server";
 import { bookNext, pressArg } from "../gameweeks/entryGameweeks";
 import { ENTRIES_PER_PAGE, squadGames, storedGameweek } from "../gameweeks/pointsStore";
@@ -67,14 +68,14 @@ export function mismatchAlert(m: Mismatch): NewAlert {
   };
 }
 
-/** Raises one alert per mismatch, for the competition's region, unless the same one stands open: a
+/** Raises one alert per mismatch in `season`, for the competition's region, unless the same one stands open: a
  *  week checked again after each press is one row while it stays wrong. */
-export async function raiseMismatches(ctx: MutationCtx, mismatches: readonly Mismatch[], home: AlertHome): Promise<void> {
+export async function raiseMismatches(ctx: MutationCtx, mismatches: readonly Mismatch[], season: Id<"seasons">, home: AlertHome): Promise<void> {
   if (mismatches.length === 0) return;
-  const raised = new Set((await openAlerts(ctx)).filter((alert) => alert.kind === "pointsMismatch").map((alert) => alert.message));
+  const raised = new Set((await openAlerts(ctx)).filter((alert) => alert.kind === "pointsMismatch" && alert.season === season).map((alert) => alert.message));
   const fresh: NewAlert[] = [];
   for (const m of mismatches) {
-    const alert = mismatchAlert(m);
+    const alert = { ...mismatchAlert(m), season };
     if (raised.has(alert.message)) continue;
     raised.add(alert.message);
     fresh.push(alert);
@@ -106,7 +107,7 @@ export const checkGameweek = internalMutation({
       found.push(...weekMismatches(week.manager, gameweek, app, rederiveWeek(week, games, stored.rules)));
       checked++;
     }
-    await raiseMismatches(ctx, found, stored.competition);
+    await raiseMismatches(ctx, found, season, stored.competition);
     if (!stored.isDone) await ctx.scheduler.runAfter(0, internal.admin.seasonCheck.checkGameweek, { season, gameweek, cursor: stored.continueCursor, then });
     else if (then !== undefined) await bookNext(ctx, season, then);
     return { checked, mismatches: found.length, isDone: stored.isDone };

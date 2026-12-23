@@ -1,5 +1,6 @@
 // What an admin alert is about (Craig, 19 Nov 2026, #401): its kind, held apart from alerts.ts so the
 // schema and the admin page can read it.
+import type { Id } from "../_generated/dataModel";
 
 /** A live game's feed went down; a live player has no lane opponent; a test manager's points, as
  *  the app scored them, differ from the backtest scorer's (spec/10, The road to launch, step 1); a page
@@ -23,9 +24,11 @@ export const ALERT_KINDS = [
 ] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 
-/** An alert to raise: its kind, its line, and what it names (a game, a manager, a pick). */
+/** An alert to raise: its kind, its line, what it names (a game, a manager, a pick), and its season; one
+ *  with none, such as a page that broke, is the site's own (#768). */
 export interface NewAlert {
   kind: AlertKind;
   message: string;
   names: string[];
+  season?: Id<"seasons">;
 }

@@ -9,7 +9,7 @@ import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated
 import { rawRow } from "../schema";
 import { raiseAlertOnce } from "../admin/alerts";
 import { gameEnd, groupSeries, pairKey } from "../world/series";
-import { competitionByName, shownName } from "../world/season";
+import { competitionByName, findSeason, shownName } from "../world/season";
 import { inFinalGameweek } from "../gameweeks/gameweek";
 import { playerGameStats, seriesSettledStats } from "../stats/gameStats";
 import { v5Extras } from "./leaguepedia";
@@ -55,10 +55,11 @@ export const loadOracleElixir = internalMutation({
 async function alertKeptDate(ctx: MutationCtx, league: string, existing: Doc<"games">, game: OeGame) {
   const home = await competitionByName(ctx, league);
   if (home === null) throw new Error(`No competition ${league}, so none of its gameweeks is final.`);
+  const season = (await findSeason(ctx, league, Number(existing.blue.raw.year)))?.season._id;
   const message =
     `${league}: Oracle's Elixir's file moved game ${game.gameId} from ${existing.blue.raw.date} to ${game.teams[0].raw.date} (UTC). ` +
     `One of those dates is in a final gameweek, so the game is kept as it was.`;
-  await raiseAlertOnce(ctx, { kind: "fetchFailed", message, names: [game.gameId] }, home, "ever");
+  await raiseAlertOnce(ctx, { kind: "fetchFailed", message, names: [game.gameId], season }, home, "ever");
 }
 
 /** One game's Leaguepedia match data, from the page `key`: solo kills and steals join its stats.

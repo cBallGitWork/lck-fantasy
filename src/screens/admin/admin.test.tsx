@@ -2,6 +2,8 @@
 import { describe, expect, test, vi } from "vitest";
 import { expectInOrder, html, noop, text } from "../../testing/render";
 import { AdminPage, playedLine, Shut, simMoment, type Alert, type Read } from "./AdminPage";
+import { ALERT_KINDS } from "../../../convex/admin/alertKinds";
+import type { AlertCounts } from "../../../convex/admin/alerts";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { SimState } from "../../../convex/admin/sim";
 import { TABS, WORDS, type AdminTab } from "./words";
@@ -17,6 +19,8 @@ const kst = (day: number, hour: number) => Date.UTC(2027, 0, day, hour - 9);
 
 /** The admin's own zone: London, UTC+0 in January. */
 const ZONE = "Europe/London";
+
+const NO_ALERTS = Object.fromEntries(ALERT_KINDS.map((kind) => [kind, 0])) as AlertCounts;
 
 const page = (sim: Read<SimState>, alerts: Read<Alert[]> = [], tab?: AdminTab, report: Read<SeasonReport> = undefined) => (
   <AdminPage
@@ -101,7 +105,8 @@ describe("the admin section (#398)", () => {
         { year: 2027, sim: false },
         { year: 2026, sim: true },
       ],
-      openAlerts: { feedDown: 1, noLaneOpponent: 0, pointsMismatch: 2, pageError: 4, fetchFailed: 0, noNewGames: 0, noMatchData: 0, unplacedGame: 0, priceMove: 0, priceKept: 0, testManagerRefused: 0 },
+      openAlerts: { ...NO_ALERTS, feedDown: 1, pointsMismatch: 2 },
+      siteAlerts: { ...NO_ALERTS, pageError: 4 },
       mismatches: 3,
       prices: {
         roles: [{ role: "mid", start: { dearest: { name: "Faker", won: 18_500_000 }, cheapest: { name: "Zeka", won: 15_000_000 } }, end: null }],
@@ -116,7 +121,9 @@ describe("the admin section (#398)", () => {
     const markup = html(page({ sim: false }, [], "Report", report));
     expect(markup).toContain(`aria-label="${WORDS.seasonPicker}"`);
     expect(markup).toContain('<option value="2027" selected="">2027</option><option value="2026">2026 (sim)</option>');
-    expect(out).toContain(`${WORDS.kind.feedDown} 1 · ${WORDS.kind.noLaneOpponent} 0 · ${WORDS.kind.pointsMismatch} 2 · ${WORDS.kind.pageError} 4`);
+    expect(out).toContain(`${WORDS.kind.feedDown} 1 · ${WORDS.kind.noLaneOpponent} 0 · ${WORDS.kind.pointsMismatch} 2 · ${WORDS.kind.pageError} 0`);
+    expect(out).toContain(`${WORDS.siteAlerts}: ${WORDS.kind.feedDown} 0 · `);
+    expect(out).toContain(`${WORDS.kind.pageError} 4`);
     expect(out).toContain(`${WORDS.mismatches}: 3`);
     expect(out).toContain("Faker ₩18.5m, Zeka ₩15.0m");
     expect(out).toContain("Week 2: 3 up, 1 down");

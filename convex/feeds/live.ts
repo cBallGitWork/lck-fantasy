@@ -64,7 +64,7 @@ export const storeLiveRead = internalMutation({
     if (reading !== null && reading.lastFrameAt > (row.reading?.lastFrameAt ?? 0)) {
       // The first reading names any player with no lane opponent (spec/11, Live).
       if (row.reading === null) {
-        await raiseAlerts(ctx, reading.alerts.map((message) => ({ kind: "noLaneOpponent", message, names: [esportsGameId] })), home);
+        await raiseAlerts(ctx, reading.alerts.map((message) => ({ kind: "noLaneOpponent", message, names: [esportsGameId], season: row.season })), home);
       }
       const state = reading.finished ? "finished" : "polling";
       await ctx.db.patch(row._id, { reading, readAt: at, state, lastError: undefined });
@@ -88,7 +88,7 @@ export const storeLiveRead = internalMutation({
     const message =
       `Live game ${esportsGameId}: the feed is down, no new reading for ${live.downAfterSeconds / SECONDS_PER_MINUTE} minutes` +
       `${why === undefined ? "" : ` (${why})`}. Its live points stay at the last reading until it comes back or the series is final.`;
-    await raiseAlert(ctx, { kind: "feedDown", message, names: [esportsGameId] }, home);
+    await raiseAlert(ctx, { kind: "feedDown", message, names: [esportsGameId], season: row.season }, home);
     await readAgain(ctx, esportsGameId, live.pollSeconds);
   },
 });

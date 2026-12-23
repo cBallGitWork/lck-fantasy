@@ -8,7 +8,7 @@ export const SCHEDULE_PAGE = pageText;
 /** The page's league for its four series. */
 export const SCHEDULE_LEAGUE = "worlds";
 /** LYON v Gen.G, Bo3, 25 Oct 2026 22:00 UTC: won 2-1, every game played. */
-export const LYON_GEN = { matchId: "115660540726095041", games: ["115660540726095042", "115660540726095043", "115660540726095044"] };
+export const LYON_GEN = { matchId: "115660540726095041", teams: ["LYON", "GEN"], games: ["115660540726095042", "115660540726095043", "115660540726095044"] };
 
 const PUSH = /\.push\((.*)\)<\/script>/;
 
@@ -26,7 +26,7 @@ export function lyonGenToCome(leagueSlug = SCHEDULE_LEAGUE) {
     state: string;
     league: { slug: string };
     match: { state: string; games: { state: string }[] };
-    matchTeams: { result: unknown }[];
+    matchTeams: { code: string; result: unknown }[];
   };
   event.state = event.match.state = "unstarted";
   event.league.slug = leagueSlug;

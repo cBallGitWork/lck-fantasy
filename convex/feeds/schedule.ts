@@ -8,9 +8,10 @@ import { v } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
 import { internalMutation, internalQuery, type MutationCtx } from "../_generated/server";
-import { hasOpenAlert, raiseAlert } from "../admin/alerts";
+import { hasOpenAlert, raiseAlert, raiseAlertOnce } from "../admin/alerts";
 import { now } from "../admin/clock";
 import { requireSeason, seasonArgs } from "../world/season";
+import { codesByOeId } from "../world/teams";
 import { liveRow, startWatching } from "./live";
 import { listedSeries } from "./liveTables";
 import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
@@ -53,16 +54,26 @@ export const storeSchedule = internalMutation({
     series: v.array(listedSeries),
   },
   handler: async (ctx, args) => {
-    const { season } = await requireSeason(ctx, args.competition, args.year);
+    const { season, competition } = await requireSeason(ctx, args.competition, args.year);
     const at = await now(ctx);
+    const known = new Set(codesByOeId(competition.name).values());
     const { stopAfterHours, pollSeconds } = season.settings.live;
+    /** The page's codes as ours: one that isn't is left out, and an admin told once. */
+    const ourTeams = async (codes: readonly (string | null)[]): Promise<(string | null)[]> => {
+      for (const code of codes) {
+        if (code === null || known.has(code)) continue;
+        const message = `The ${competition.name} schedule page names a team ${code}, which isn't one of ours, so its series show no team there. Its code needs adding to the league's teams.json.`;
+        await raiseAlertOnce(ctx, { kind: "unknownTeam", message, names: [code], season: season._id }, competition, "ever");
+      }
+      return codes.map((code) => (code !== null && known.has(code) ? code : null));
+    };
     const stopAfterMs = stopAfterHours * MS_PER_HOUR;
     const lastReadsMs = LAST_READ_POLLS * pollSeconds * MS_PER_SECOND;
-    for (const { matchId, startsAt, over, games } of args.series) {
+    for (const { matchId, startsAt, over, games, teams: listed } of args.series) {
       const row = await seriesRow(ctx, matchId);
       if (row === null) {
         if (over || at >= startsAt + stopAfterMs) continue;
-        await ctx.db.insert("scheduledSeries", { season: season._id, matchId, startsAt, games, state: "toCome", started: [] });
+        await ctx.db.insert("scheduledSeries", { season: season._id, matchId, teams: await ourTeams(listed), startsAt, games, state: "toCome", started: [] });
         await book(ctx, matchId, startsAt, startsAt + stopAfterMs);
         continue;
       }
@@ -75,12 +86,12 @@ export const storeSchedule = internalMutation({
       // A booking left at the old time does nothing.
       if (from !== null) {
         if (row.state === "reading") await stop(ctx, row);
-        await ctx.db.patch(row._id, { games, startsAt, state: "toCome", started: [] });
+        await ctx.db.patch(row._id, { teams: await ourTeams(listed), games, startsAt, state: "toCome", started: [] });
         await book(ctx, matchId, from, startsAt + stopAfterMs);
         continue;
       }
       if (row.state === "stopped") continue;
-      await ctx.db.patch(row._id, { games, startsAt });
+      await ctx.db.patch(row._id, { teams: await ourTeams(listed), games, startsAt });
       if (moved) await bookStop(ctx, matchId, startsAt + stopAfterMs);
       if (row.state === "reading") await watchGames(ctx, { ...row, games });
     }

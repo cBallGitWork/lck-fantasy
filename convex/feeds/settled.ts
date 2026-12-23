@@ -108,15 +108,15 @@ export const storedGames = internalQuery({
   },
 });
 
-/** One alert, once ever, for each of the competition's games that no series holds, so it scores for
- *  nobody (spec/11, Live), filed under the season being loaded. Run by the live fetch and the sim's load
- *  alike (#768), once every game is in, so a game 2 that came before its game 1 isn't named. */
+/** One alert, once ever, for each of a season's games that no series holds, so it scores for nobody
+ *  (spec/11, Live). Run by the live fetch and the sim's load alike (#768), once every game is in, so a
+ *  game 2 that came before its game 1 isn't named. */
 export const alertUnplacedGames = internalMutation({
   args: seasonArgs,
   handler: async (ctx, { competition: name, year }) => {
     const { competition, season } = await requireSeason(ctx, name, year);
     for await (const { oeId, blue } of ctx.db.query("games").withIndex("by_series", (q) => q.eq("series", undefined))) {
-      if (blue.raw.league !== name) continue;
+      if (blue.raw.league !== name || blue.raw.year !== String(year)) continue;
       const message = `${name} ${year}: game ${oeId} couldn't be placed in a series, so it scores for nobody: a remade game, or one whose earlier games are missing.`;
       await raiseAlertOnce(ctx, { kind: "unplacedGame", message, names: [oeId], season: season._id }, competition, "ever");
     }

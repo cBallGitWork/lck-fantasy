@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { browserZone, Empty, Toast, useDevState } from "../../parts";
 import { leagueGo, PATHS } from "../../paths";
@@ -42,13 +42,13 @@ import { LeaguesPage } from "./LeaguesPage";
 import { LeagueTable, type LeagueActions, type MakerMode, type TableStatus } from "./LeagueTable";
 import { DELETED, ELSEWHERE, READABLE } from "./otherLeagues";
 import { OverallTable } from "./OverallTable";
-import { copy } from "./CopyKey";
-import { noteOnArrival, takeNote } from "./arrival";
-import { joinLink } from "./server";
+import { useNote } from "./arrival";
+import { copyCode, copyLink } from "./CopyKey";
 import { ServerLeagues } from "./ServerLeagues";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
 import { AT_CAP, BEFORE_DEADLINE, NO_PRIVATE, SOON, SOON_ID, UNRANKED } from "./stateFixtures";
 import { FIRST_PAGE, tableKey, type OverallGroup, type PrivateEntry, type TableTab } from "./types";
+import { useSheet } from "./useSheet";
 import { WORDS } from "./words";
 
 /**
@@ -127,14 +127,7 @@ function MadeUpLeagues() {
   // An address naming no league shows that, never another league's table under it (plate.md, States: Empty).
   const noSuchLeague = opened.kind === "none" && params.leagueId !== undefined;
   const league = "view" in opened ? opened.view : (mine.views[OPEN_LEAGUE_ID] ?? LEAGUES.overall!);
-  const [note, setNote] = useState(takeNote);
-  // A league deleted, even as you view it, says so and gives way to your leagues (spec/08; Craig, 8 Dec 2026).
-  const deleted = opened.kind === "deleted";
-  useEffect(() => {
-    if (!deleted) return;
-    noteOnArrival(WORDS.leagueDeleted);
-    void navigate({ to: PATHS.leagues, replace: true });
-  }, [deleted, navigate]);
+  const [note, setNote] = useNote(opened.kind === "deleted");
   const [tabs, setTabs] = useState<Record<string, TableTab>>({});
   const [chosenGroup, setGroup] = useState<OverallGroup | null>(null);
   const group = league.kind === "overall" ? (chosenGroup ?? league.openGroup) : undefined;
@@ -142,11 +135,7 @@ function MadeUpLeagues() {
   const page = pages[league.id] ?? FIRST_PAGE;
   const setPage = (next: number) => setPages({ ...pages, [league.id]: next });
   const [status, setStatus] = useState(dev?.status);
-  // A sheet belongs to the league it opened over, so Open league, moving to another, closes it.
-  const [sheet, setSheet] = useState<{ on: string; form: OpenForm }>({ on: leagueId, form: dev?.form ?? (linkedCode ? { kind: "join" } : null) });
-  const form = sheet.on === leagueId ? sheet.form : null;
-  const open = (next: OpenForm) => setSheet({ on: leagueId, form: next });
-  const close = () => open(null);
+  const { form, open, close } = useSheet(leagueId, dev?.form ?? (linkedCode ? { kind: "join" } : null));
   const [joinError, setJoinError] = useState<string | undefined>(dev?.joinBad ? WORDS.noSuchCode : undefined);
   const privates = { count: privateCount(mine), cap: PRIVATE_LEAGUE_CAP };
 
@@ -197,7 +186,7 @@ function MadeUpLeagues() {
     onFindMe: () => setPage(FIRST_PAGE),
   };
   const actions: LeagueActions = {
-    onCopyLink: () => (league.kind === "private" ? copy(WORDS.copyLink, joinLink(league.code)) : Promise.resolve(false)),
+    onCopyLink: () => copyLink(league),
     onRename: (name) => setMine(renameLeague(mine, league.id, name)),
     onRemove: (row) => open({ kind: "remove", id: league.id, managerId: row.managerId, team: row.team }),
     onDelete: () => open({ kind: "delete", id: league.id }),
@@ -248,8 +237,8 @@ function MadeUpLeagues() {
       {form?.kind === "created" && (
         <CreatedSheet
           league={form.league}
-          onCopyCode={() => copy(WORDS.copyCode, form.league.code)}
-          onCopyLink={() => copy(WORDS.copyLink, joinLink(form.league.code))}
+          onCopyCode={() => copyCode(form.league)}
+          onCopyLink={() => copyLink(form.league)}
           onClose={close}
         />
       )}
@@ -279,7 +268,7 @@ function MadeUpLeagues() {
           onClose={close}
         />
       )}
-      {(deleted || note) && <Toast message={deleted ? WORDS.leagueDeleted : note!} n={1} onDone={() => setNote(undefined)} />}
+      {note && <Toast message={note} n={1} onDone={() => setNote(undefined)} />}
     </LeaguesPage>
   );
 }

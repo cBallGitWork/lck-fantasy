@@ -54,6 +54,13 @@ describe("autoFill", () => {
     expect(autoFill(full, pool, prices, REGULAR_SETTINGS, { budget: null, gap: 0 }, first)).toEqual(full);
   });
 
+  test("throws when the picks it is given are already over the team cap: no fill can make them legal", () => {
+    const partial: Squad = { starters: [], bench: [player("b-mid", "b", "mid"), player("b-top", "b", "top")] };
+    const over: Squad = { ...partial, starters: [{ slot: "coach", pick: coach("b") }] };
+    expectValid(autoFill(partial, pool, prices, REGULAR_SETTINGS, anySpend(100), first), 100 * WON_PER_M);
+    expect(() => autoFill(over, pool, prices, REGULAR_SETTINGS, anySpend(100), first)).toThrow(NoLegalFill);
+  });
+
   test("throws when no valid fill fits the budget, never returning a broken squad", () => {
     expect(() => autoFill(emptySquad, pool, prices, REGULAR_SETTINGS, anySpend(50), first)).toThrow(NoLegalFill);
   });

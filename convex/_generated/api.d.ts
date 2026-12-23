@@ -28,6 +28,7 @@ import type * as admin_testManagerDeadline from "../admin/testManagerDeadline.js
 import type * as admin_testManagerRoll from "../admin/testManagerRoll.js";
 import type * as admin_testManagerStore from "../admin/testManagerStore.js";
 import type * as admin_testManagers from "../admin/testManagers.js";
+import type * as admin_wipe from "../admin/wipe.js";
 import type * as auth from "../auth.js";
 import type * as crons from "../crons.js";
 import type * as feeds_leaguepedia from "../feeds/leaguepedia.js";
@@ -135,6 +136,7 @@ declare const fullApi: ApiFromModules<{
   "admin/testManagerRoll": typeof admin_testManagerRoll;
   "admin/testManagerStore": typeof admin_testManagerStore;
   "admin/testManagers": typeof admin_testManagers;
+  "admin/wipe": typeof admin_wipe;
   auth: typeof auth;
   crons: typeof crons;
   "feeds/leaguepedia": typeof feeds_leaguepedia;

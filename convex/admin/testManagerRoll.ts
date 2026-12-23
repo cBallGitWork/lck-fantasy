@@ -32,7 +32,7 @@ interface TestManagerRoll {
 
 /** The account a test manager signs up with: never shown to a manager. */
 const TEST_MANAGER_ACCOUNT = "test-manager-";
-const testManagerAccount = (n: number) => `${TEST_MANAGER_ACCOUNT}${n}`;
+export const testManagerAccount = (n: number) => `${TEST_MANAGER_ACCOUNT}${n}`;
 
 /** A test manager's number from his account, so his rolls come out the same on every run. */
 export function testManagerNumber(account: string): number {

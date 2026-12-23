@@ -9,6 +9,7 @@ import { leaguepediaGameKey } from "../feeds/leaguepedia";
 import { oeGames, type OeRow } from "../feeds/oraclesElixir";
 import { LCK_2026_SIM, SIM_PLAN, simRows } from "../world/simSeason";
 import { addTo } from "../../shared/addTo";
+import { runStart } from "./clock";
 
 /** One internal mutation to run, with its arguments and what it loads, for the script's progress. */
 export type SimLoadStep = { label: string; fn: FunctionReference<"mutation", "internal">; args: Record<string, unknown> };
@@ -34,7 +35,7 @@ export function simLoadSteps(rows: readonly OeRow[], pages: ReadonlyMap<string, 
       if (!pages.has(key)) throw new Error(`No Leaguepedia page ${key} in the snapshot.`);
       return { label: `Leaguepedia ${key}`, fn: internal.feeds.load.loadLeaguepedia, args: { gameId, key, payload: pages.get(key), league: SIM_PLAN.league } };
     }),
-    { label: "clock", fn: internal.admin.clock.startSimClock, args: { at: Math.min(...LCK_2026_SIM.gameweeks.map((gameweek) => Date.parse(gameweek.deadline))) - 1 } },
+    { label: "clock", fn: internal.admin.clock.startSimClock, args: { at: runStart(LCK_2026_SIM.gameweeks.map((gameweek) => Date.parse(gameweek.deadline))) } },
     { label: "games in no series", fn: internal.feeds.settled.alertUnplacedGames, args: { competition: SIM_PLAN.league, year: SIM_PLAN.year } },
   ];
 }

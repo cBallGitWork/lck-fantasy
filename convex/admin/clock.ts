@@ -22,16 +22,24 @@ export async function now(ctx: QueryCtx): Promise<number> {
   return isSim() ? (await startedSimClock(ctx)).now : Date.now();
 }
 
-/** Sets the sim's clock, such as to the start of its season after a wipe. */
+/** The moment a run of the sim starts at: just before its season's first deadline, so a team can still be picked for it. */
+export const runStart = (deadlines: readonly number[]): number => Math.min(...deadlines) - 1;
+
+/** Sets the sim's clock, such as to the start of its season once it is loaded. */
 export const startSimClock = internalMutation({
   args: { at: v.number() },
   handler: async (ctx, { at }) => {
     requireSim();
-    const clock = await simClock(ctx);
-    if (clock === null) await ctx.db.insert("simClock", { now: at });
-    else await ctx.db.patch(clock._id, { now: at, playing: undefined });
+    await setSimClock(ctx, at);
   },
 });
+
+/** The sim's clock at `at`, with no press playing. */
+export async function setSimClock(ctx: MutationCtx, at: number): Promise<void> {
+  const clock = await simClock(ctx);
+  if (clock === null) await ctx.db.insert("simClock", { now: at });
+  else await ctx.db.patch(clock._id, { now: at, playing: undefined });
+}
 
 /** Where a press moved the clock: from its old moment to its new one, or null when no game was left. */
 export type ClockMove = { from: number; to: number | null };

@@ -109,7 +109,7 @@ async function finishReplays(t: Awaited<ReturnType<typeof setUp>>) {
 describe("the admin's Sim page (#398)", () => {
   test("shows the sim's moment, and whether a game is left", async () => {
     const t = await setUp();
-    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(0, 12), gamesLeft: true, moveLeft: false, playing: false, replaying: 0 });
+    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(0, 12), gamesLeft: true, moveLeft: false, playing: false, replaying: 0, start: null });
   });
 
   test("Next day says the day it played to, its series and the deadline it passed", async () => {
@@ -118,7 +118,7 @@ describe("the admin's Sim page (#398)", () => {
     await finishReplays(t);
     expect(await asAdmin(t).mutation(sim.nextDay, await press(t))).toEqual({ to: kst(4, 0), series: 1, deadlines: [2] });
     await finishReplays(t);
-    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(4, 0), gamesLeft: false, moveLeft: false, playing: false, replaying: 0 });
+    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(4, 0), gamesLeft: false, moveLeft: false, playing: false, replaying: 0, start: null });
     expect(await asAdmin(t).mutation(sim.nextDay, await press(t))).toEqual({ to: null, series: 0, deadlines: [] });
   });
 
@@ -171,7 +171,7 @@ describe("the admin's Sim page (#398)", () => {
     expect(await t.run((ctx) => ctx.db.query("liveFrames").collect())).toEqual([]);
     // Each gameweek it played games in has its entries' points stored (#622), a deadline at a time.
     await t.finishAllScheduledFunctions(vi.runAllTimers);
-    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(4, 0), gamesLeft: false, moveLeft: false, playing: false, replaying: 0 });
+    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(4, 0), gamesLeft: false, moveLeft: false, playing: false, replaying: 0, start: null });
     const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
     expect(jobs.filter((job) => job.name.includes("storeGameweekPoints")).map((job) => (job.args[0] as { gameweek: number }).gameweek)).toEqual([1, 1, 2]);
   });

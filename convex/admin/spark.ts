@@ -7,15 +7,14 @@ import { v } from "convex/values";
 import lckTeams from "../../data/lck/teams.json";
 import { REGION_SEASON } from "../../shared/region";
 import { seeded } from "../../shared/seeded";
-import type { Doc, Id } from "../_generated/dataModel";
+import type { Doc } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
-import { deleteLeague } from "../leagues/privateLeagues";
-import { membershipsOf } from "../leagues/rows";
 import { autoFill, randomChooser } from "../signIn/autoFill";
 import { signUpMarket, storeNewTeam } from "../signIn/store";
 import { findSeason, LCK_2027, requireSeason, storeSeason } from "../world/season";
 import { now } from "./clock";
 import { NO_TERMS } from "./testManagerStore";
+import { clearEntry } from "./wipe";
 
 /** The deployment setting that marks a Convex deployment as Spark's to hunt on: `true` there, unset everywhere else. */
 export const HUNT_SETTING = "FLOL_SPARK";
@@ -105,20 +104,4 @@ async function clearAccount(ctx: MutationCtx, user: Doc<"users">) {
   const codes = await ctx.db.query("wrongCodes").withIndex("by_account", (q) => q.eq("account", account)).collect();
   for (const row of [...writes, ...codes]) await ctx.db.delete(row._id);
   await ctx.db.delete(account);
-}
-
-async function clearEntry(ctx: MutationCtx, entry: Id<"entries">) {
-  const memberships = await membershipsOf(ctx, entry);
-  for (const membership of memberships) {
-    const league = await ctx.db.get(membership.league);
-    // A private league goes with its maker, who can never leave it, and takes this membership with it.
-    if (league?.kind === "private" && league.maker === entry) await deleteLeague(ctx, league._id);
-    else await ctx.db.delete(membership._id);
-  }
-  const picks = await ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
-  const transfers = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
-  const plays = await ctx.db.query("buffPlays").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
-  const weeks = await ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
-  for (const row of [...picks, ...transfers, ...plays, ...weeks]) await ctx.db.delete(row._id);
-  await ctx.db.delete(entry);
 }

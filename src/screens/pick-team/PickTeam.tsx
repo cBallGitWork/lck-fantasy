@@ -1,5 +1,5 @@
-import { useCallback, useReducer, useState } from "react";
-import { cx, Deadline, LeaveGuard, MainAction, PageFrame, PageHead, Panel, SAVED_NEWS, SeriesList, SideSponsor, Toast, useAnnounce, useDeadline, ViewToggle, type SaveOutcome } from "../../parts";
+import { useReducer, useState } from "react";
+import { cx, Deadline, LeaveGuard, MainAction, PageFrame, PageHead, Panel, SAVED_NEWS, SeriesList, SideSponsor, useAnnounce, useDeadline, useToast, ViewToggle, type SaveOutcome } from "../../parts";
 import { DoubleCaptainOn, VIEWS as BOARD_VIEWS } from "../../rift";
 import { Bench, CardBoard, RiftBoard } from "./boards";
 import { Buffs } from "./Buffs";
@@ -146,17 +146,16 @@ export function PickTeamPage({
     setSeen(team);
     dispatch({ type: "server", team });
   }
-  const [refusal, setRefusal] = useState<{ message: string; n: number }>();
+  const { toast, say } = useToast();
   const { passed, local, countdown } = useDeadline(data.deadline, data.nextDeadline, now);
   const announce = useAnnounce();
-  const endRefusal = useCallback(() => setRefusal(undefined), []);
   /** A save on its way: Saved once it is stored, or why not, the draft kept. */
   const store = async (saving: Promise<SaveOutcome>) => {
     dispatch({ type: "sending" });
     const outcome = await saving;
     if ("refused" in outcome) {
       dispatch({ type: "refused" });
-      setRefusal((last) => ({ message: outcome.refused, n: (last?.n ?? 0) + 1 }));
+      say(outcome.refused);
       return;
     }
     dispatch({ type: "save" });
@@ -173,7 +172,7 @@ export function PickTeamPage({
   return (
     <>
       <PickTeamView data={{ ...data, deadline: { ...data.deadline, local, countdown } }} state={state} dispatch={send} locked={passed} />
-      {refusal && <Toast message={refusal.message} n={refusal.n} onDone={endRefusal} />}
+      {toast}
       <LeaveGuard unsaved={canSave(state)} />
     </>
   );

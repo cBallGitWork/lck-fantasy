@@ -45,3 +45,4 @@ export {
   VIEWS,
   type SortKey,
 } from "./words";
+export { firstSort, highestFirst } from "./sort";

@@ -5,15 +5,17 @@ import { ConvexError } from "convex/values";
 import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { SEASON_DATA } from "../../../shared/region";
-import { MS_PER_DAY, MS_PER_MINUTE } from "../../../shared/time";
+import { MS_PER_MINUTE } from "../../../shared/time";
 import { BUFF_DOES } from "../../fixtures/week3";
-import { NO_SIGN_IN, savedOrRefused } from "../../parts";
+import { NO_SIGN_IN, savedOrRefused, SEASON_OVER } from "../../parts";
 import { PATHS, pickTeamSwapping } from "../../paths";
+import type { Refusal } from "../../server/week";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
+import { bdd, cuzz, DEADLINE, faker, ON_SALE, WEEK } from "../../testing/serverWeek";
 import { stubStorage, keptStorage } from "../../testing/storage";
 import { canSave, pickReducer, sameTeam, type PickState, type PickTeam } from "./model";
-import { dataOf, refusedLine, sentTeam, teamOf, type OnSale, type Refusal, type ServerWeek } from "./server";
-import { SAVE_FAILED, SEASON_OVER } from "./words";
+import { dataOf, refusedLine, sentTeam, teamOf } from "./server";
+import { SAVE_FAILED } from "./words";
 
 const server = vi.hoisted(() => ({ week: undefined as unknown, market: undefined as unknown, hasTeam: true as boolean | undefined }));
 vi.mock("convex/react", async (actual) => ({
@@ -25,43 +27,6 @@ vi.mock("convex/react", async (actual) => ({
   },
   useMutation: () => async () => null,
 }));
-
-const player = (id: string, teamId: string, role: "top" | "jungle" | "mid" | "bot" | "support") => ({ id, teamId, role });
-const [zeus, canyon, faker, ruler, delight, siwoo, coach, bdd, cuzz] = [
-  player("Zeus", "HLE", "top"), player("Canyon", "GEN", "jungle"), player("Faker", "T1", "mid"), player("Ruler", "GEN", "bot"), player("Delight", "HLE", "support"),
-  player("Siwoo", "DK", "top"), { id: "T1", teamId: "T1", role: "coach" as const }, player("Bdd", "KT", "mid"), player("Cuzz", "KT", "jungle"),
-];
-const NINE = [zeus, canyon, faker, ruler, delight, siwoo, coach, bdd, cuzz];
-const DEADLINE = Date.UTC(2027, 0, 20, 7, 45);
-
-const WEEK: ServerWeek = {
-  simNow: DEADLINE - 2 * MS_PER_DAY,
-  teamName: "Sam's Nine",
-  gameweek: 4,
-  split: 1,
-  deadline: DEADLINE,
-  nextDeadline: DEADLINE + 7 * MS_PER_DAY,
-  startsAnew: false,
-  squad: {
-    starters: [
-      { slot: "top", pick: zeus }, { slot: "jungle", pick: canyon }, { slot: "mid", pick: faker }, { slot: "bot", pick: ruler },
-      { slot: "support", pick: delight }, { slot: "flex", pick: siwoo }, { slot: "coach", pick: coach },
-    ],
-    bench: [bdd, cuzz],
-  },
-  armband: { captain: "Ruler" },
-  buff: null,
-  buffs: [
-    { name: "Bench Boost", effect: "benchBoost", problems: [], playedIn: null },
-    { name: "Double Captain", effect: "doubleCaptain", problems: [{ rule: "noneLeftThisSplit", perSplit: 1 }], playedIn: 2 },
-  ],
-  bank: 500_000,
-  sells: NINE.map((pick) => ({ ...pick, won: 9_000_000 })),
-  rules: { squad: SEASON_DATA.settings.squad, raise: 0 },
-  transfers: { opensAt: null, unlimited: false, freeLeft: 1, hitPoints: 6, hits: 0, hit: 0, confirms: [] },
-};
-/** Everyone on sale but Cuzz, who has left the list; Bdd renamed. */
-const ON_SALE: OnSale = NINE.filter((pick) => pick !== cuzz).map((pick) => ({ ...pick, won: 10_500_000, name: pick === bdd ? "Bidi" : pick.id }));
 
 const saved = teamOf(WEEK);
 const data = dataOf(WEEK, ON_SALE, "Europe/London");

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useAnnounce } from "../frame/AppFrame";
 import "./Toast.css";
 
@@ -24,4 +24,12 @@ export function Toast({ message, n, onDone }: { message: string; n: number; onDo
       {message}
     </div>
   );
+}
+
+/** A page's toast: `say` shows a message, and `toast` is where the page draws it. */
+export function useToast(): { toast: ReactNode; say: (message: string) => void } {
+  const [said, setSaid] = useState<{ message: string; n: number }>();
+  const end = useCallback(() => setSaid(undefined), []);
+  const say = useCallback((message: string) => setSaid((last) => ({ message, n: (last?.n ?? 0) + 1 })), []);
+  return { toast: said && <Toast {...said} onDone={end} />, say };
 }

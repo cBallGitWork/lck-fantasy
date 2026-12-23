@@ -1,12 +1,15 @@
 // @vitest-environment node
+import { useState } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { firstClick } from "../../parts";
 import { expectInOrder, html, noop, plain, text } from "../../testing/render";
+import { Stepped } from "../../testing/steps";
 import { copy, CopyKeyFace, type CopyResult } from "./CopyKey";
 import { JOINABLE, LEAGUE_NAME_MAX, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_LEAGUE_TABLES, NEW_TABLE, PRIVATE_LEAGUE_CAP, REMOVED_FROM, SCORING_WEEKS } from "./fixtures";
 import { ELSEWHERE } from "./otherLeagues";
-import { codeOf, freeCode, joinBoxCode, joinLine, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague } from "./forms";
+import { codeOf, freeCode, joinBoxCode, joinLine, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague, type OpenForm } from "./forms";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
+import { useSheet } from "./useSheet";
 import { joinPausedTill, otherRegionCode, WORDS } from "./words";
 
 const MINE = MY_LEAGUES_NOW;
@@ -180,6 +183,21 @@ describe("copying a code or link", () => {
     expect(face("failed")).toMatch(/role="alert"><svg class="warn-mark"/);
     expect(plain(face("copied"))).toBe(WORDS.copied);
     expect(plain(face(null))).toBe(WORDS.copyLink);
+  });
+});
+
+describe("the sheet over the page", () => {
+  test("closes as the page moves to another league, and stays open while it doesn't", () => {
+    const seen: OpenForm[] = [];
+    let page: { sheet: ReturnType<typeof useSheet>; moveTo: (league: string) => void };
+    const usePage = () => {
+      const [league, moveTo] = useState("pub-league");
+      page = { sheet: useSheet(league, null), moveTo };
+      return null;
+    };
+    const look = () => seen.push(page.sheet.form);
+    html(<Stepped draw={usePage} steps={[() => page.sheet.open({ kind: "join" }), look, () => page.moveTo("flol-discord"), look]} />);
+    expect(seen).toEqual([{ kind: "join" }, null]);
   });
 });
 

@@ -18,6 +18,19 @@ import { SIM_SETTING } from "./clock";
 import { simLoadSteps } from "./simLoad";
 import { add, world, type World } from "./testManagerStore.setup";
 
+/** How many of the next weeks decided name a Captain who isn't in the squad, so the lineup's save is refused. */
+const badCaptains = vi.hoisted(() => ({ left: 0 }));
+vi.mock("./testManagers", async (actual) => {
+  const real = await actual<typeof import("./testManagers")>();
+  const testManagerWeek: typeof real.testManagerWeek = (...args) => {
+    const week = real.testManagerWeek(...args);
+    if (badCaptains.left === 0) return week;
+    badCaptains.left--;
+    return { ...week, armband: { ...week.armband, captain: "nobody" } };
+  };
+  return { ...real, testManagerWeek };
+});
+
 const deadlineOf = (gameweek: number) => Date.parse(LCK_2027.gameweeks.find((one) => one.number === gameweek)!.deadline);
 
 /** Test managers signed up on the sim before gameweek 1's deadline. */
@@ -93,6 +106,23 @@ describe("test managers make their week at each deadline (#400)", () => {
     await hourBefore(t, 2);
     expect(await play(t, season)).toEqual({ made: 3, gameweek: 2 });
     expect(await play(t, season)).toEqual({ made: 0, gameweek: null });
+  });
+
+  test("each week refused raises its own alert, two in one run, the first emailed, and the rest carry on (#645)", async () => {
+    const { t, season } = await signedUp(3);
+    await hourBefore(t, 2);
+    badCaptains.left = 2;
+    expect(await t.mutation(internal.admin.testManagerDeadline.playTestManagers, { season })).toEqual({ made: 1, gameweek: 2 });
+    const { alerts, managers } = await t.run(async (ctx) => ({ alerts: await ctx.db.query("alerts").collect(), managers: await ctx.db.query("managers").collect() }));
+    expect(alerts.map(({ kind, names, email }) => ({ kind, names, email }))).toEqual([
+      { kind: "testManagerRefused", names: [managers[0]!.account], email: "pending" },
+      { kind: "testManagerRefused", names: [managers[1]!.account], email: undefined },
+    ]);
+    for (const [i, { message }] of alerts.entries()) {
+      expect(message).toContain(`${managers[i]!.name}'s gameweek 2 was refused: `);
+      expect(message).toContain("armbandOffStarters");
+      expect(message).toMatch(/\((nothing saved|week partly saved: .+ kept)\)$/);
+    }
   });
 
   test("a gameweek they picked their squad for at sign-up is left as it is", async () => {

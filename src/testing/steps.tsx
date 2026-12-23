@@ -3,12 +3,12 @@ import { expect } from "vitest";
 
 // A stateful page taken through steps for a test, with no browser: each step presses what the page last drew.
 
-/** The props `page` gives a part or a tag, the first of its kind on it, wherever it stands. */
-export function given<T extends ElementType>(page: ReactNode, part: T): ComponentProps<T> {
+/** The props `page` gives a part or a tag, the first of its kind on it, wherever it stands; with `where`, the first it holds for. */
+export function given<T extends ElementType>(page: ReactNode, part: T, where: (props: ComponentProps<T>) => boolean = () => true): ComponentProps<T> {
   const find = (node: ReactNode): ReactElement | undefined => {
     if (Array.isArray(node)) return (node as ReactNode[]).map(find).find(Boolean);
     if (!isValidElement<{ children?: ReactNode; side?: ReactNode }>(node)) return undefined;
-    return node.type === part ? node : (find(node.props.side) ?? find(node.props.children));
+    return node.type === part && where(node.props as ComponentProps<T>) ? node : (find(node.props.side) ?? find(node.props.children));
   };
   const found = find(page);
   expect(found, `${typeof part === "string" ? part : part.name} on the page`).toBeDefined();

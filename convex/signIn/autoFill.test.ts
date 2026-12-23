@@ -5,7 +5,7 @@ import { sum } from "../../shared/sum";
 import { budgetProblems, type Prices } from "../squads/budget";
 import { byPick, coach, player, REGULAR_SETTINGS, validSquad } from "../squads/squads.fixture";
 import { allPicks, pickKey, PLAYER_ROLES, squadProblems, type Pick, type Squad, type SquadPick } from "../squads/squad";
-import { autoFill, randomChooser, type AutoFillMoney, type Chooser } from "./autoFill";
+import { autoFill, NoLegalFill, randomChooser, type AutoFillMoney, type Chooser } from "./autoFill";
 
 const first: Chooser = (candidates) => candidates[0]!;
 const dearestFirst: Chooser = (candidates) => [...candidates].sort((a, b) => prices.get(pickKey(b))! - prices.get(pickKey(a))!)[0]!;
@@ -55,7 +55,7 @@ describe("autoFill", () => {
   });
 
   test("throws when no valid fill fits the budget, never returning a broken squad", () => {
-    expect(() => autoFill(emptySquad, pool, prices, REGULAR_SETTINGS, anySpend(50), first)).toThrow(/Auto-fill found no pick/);
+    expect(() => autoFill(emptySquad, pool, prices, REGULAR_SETTINGS, anySpend(50), first)).toThrow(NoLegalFill);
   });
 
   /** The starters free, and each pick of `benchPool` at its price in m. */
@@ -150,7 +150,7 @@ describe("autoFill finds a legal squad whenever there is one (spec/09: Auto-fill
       const cheapest = Math.min(...legalCosts);
       const fillOn = (budget: number) => autoFill(kept, small, smallPrices, REGULAR_SETTINGS, { budget, gap: 0 }, randomChooser(random));
       expectValid(fillOn(cheapest), cheapest, smallPrices);
-      expect(() => fillOn(cheapest - 1)).toThrow(/Auto-fill found no pick/);
+      expect(() => fillOn(cheapest - 1)).toThrow(NoLegalFill);
       filled++;
     }
     expect(filled).toBeGreaterThan(10);

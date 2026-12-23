@@ -16,6 +16,7 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
 - An Auto-fill button fills the empty slots with a valid squad under budget, as UCL Fantasy and
   FPL have. It picks at random, different each press, but spends close to the budget, so it
   suggests a half-decent team (Craig, 17 Nov 2026).
+  - When no legal squad fits the money left, it does nothing and says nothing (Craig, 23 Dec 2026).
 - The pick-a-team page lists the real players, prices and teams, and Save team saves for real.
   Until the server keeps a player's season points and Owned %, both show `–` and the list sorts
   by price (Craig, 10 Dec 2026).

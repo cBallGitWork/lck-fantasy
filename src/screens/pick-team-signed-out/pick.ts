@@ -1,7 +1,7 @@
 // The front door's rules (spec/09, Picking as a guest): a guest picks nine into an empty squad, each
 // pick to his own role's slot, then the Flex, then the bench, within the team cap; Auto-fill fills
 // the rest; Save team is offered once all nine are picked and they fit the budget.
-import { autoFill, randomChooser } from "../../../convex/signIn/autoFill";
+import { autoFill, NoLegalFill, randomChooser } from "../../../convex/signIn/autoFill";
 import { budgetProblems, type Prices } from "../../../convex/squads/budget";
 import { allPicks, pickKey, picksPerTeam, type Pick, type PlayerRole, type Squad, type SquadSettings, type StarterSlot } from "../../../convex/squads/squad";
 import { formatWon, NONE, teamFull } from "../../parts";
@@ -102,9 +102,15 @@ export function removeAt(squad: Squad, slot: SquadSlot): Squad {
   return { ...squad, starters: squad.starters.filter((s) => RIFT_SLOT_OF[s.slot] !== slot) };
 }
 
-/** Auto-fill: the empty places filled at random, close to the budget (convex/signIn/autoFill.ts). */
+/** Auto-fill: the empty places filled at random, close to the budget (convex/signIn/autoFill.ts). When no
+ *  legal squad fits the money left, the squad comes back as it was (spec/09; Craig, 23 Dec 2026). */
 export function autoFilled(squad: Squad, players: readonly GuestPlayer[], rules: FrontDoorRules, random: () => number = Math.random): Squad {
-  return autoFill(squad, players.map(pickOf), pricesOf(players), rules.squad, { budget: rules.budget, gap: rules.autoFillGap }, randomChooser(random));
+  try {
+    return autoFill(squad, players.map(pickOf), pricesOf(players), rules.squad, { budget: rules.budget, gap: rules.autoFillGap }, randomChooser(random));
+  } catch (error) {
+    if (error instanceof NoLegalFill) return squad;
+    throw error;
+  }
 }
 
 /** The bank: the budget less what the squad costs; below zero when over. Null with no budget. */

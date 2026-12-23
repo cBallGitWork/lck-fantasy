@@ -96,7 +96,7 @@ async function entryWeek(
  *  dozen documents, so a page stays far inside Convex's per-function read limit. */
 export const ENTRIES_PER_PAGE = 100;
 
-/** A season's gameweek as stored: its competition, the scoring rules it ran under (spec/10), its series and each pick's
+/** A season's gameweek as stored: its season with every gameweek and its competition, the scoring rules it ran under (spec/10), its series and each pick's
  *  games in each, the entries on `page`, and the week of each whose team scores in it.
  *  The season and its gameweeks are read once a page, not once an entry; `held` is its gameweeks where
  *  the caller has read them. */
@@ -117,7 +117,7 @@ export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gam
     const scoring = await entryWeek(ctx, season, gameweeks, entry, gameweek, settings.buffs, competition.timeZone);
     if (scoring !== null) weeks.set(entry._id, scoring);
   }
-  return { competition, rules, series, games, weeks, entries: entries.page, state: row.state, continueCursor: entries.continueCursor, isDone: entries.isDone };
+  return { season, gameweeks, competition, rules, series, games, weeks, entries: entries.page, state: row.state, continueCursor: entries.continueCursor, isDone: entries.isDone };
 }
 
 /** Every page of a paged read, from the first, `ENTRIES_PER_PAGE` a page; `read` is one function run each. */

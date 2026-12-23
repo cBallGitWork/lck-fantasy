@@ -11,7 +11,7 @@ import { ProfileHistory } from "./ProfileHistory";
 import { ProfilePoints } from "./ProfilePoints";
 import { ProfileSide } from "./ProfileSide";
 import { ProfileTransfers } from "./ProfileTransfers";
-import { FOLLOW_LABEL, TABS, WORDS } from "./words";
+import { FOLLOW_LABEL, TAB_NAMES, TABS, WORDS } from "./words";
 
 export type ProfileTab = (typeof TABS)[number];
 
@@ -67,7 +67,7 @@ export function Profile({
   return (
     <PageFrame screen="profile" account={account} sponsorNoted>
       <Banner manager={data.manager} follow={follow} onFollow={pressFollow} />
-      <Tabs id={tabsId} tabs={TABS} chosen={tab} onChoose={setTab} label={WORDS.profile} />
+      <Tabs id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.profile} />
       <Columns className="profile__grid">
         <TabPanel id={tabsId} className="profile__main">
           {tab === "Points" && <ProfilePoints week={week} hasPrev={hasWeek(weekNo - 1)} hasNext={hasWeek(weekNo + 1)} onWeek={setWeekNo} />}

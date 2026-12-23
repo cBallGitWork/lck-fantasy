@@ -5,7 +5,7 @@ import { compareGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import { CoachFixtures, CoachHistoryTab, CoachRoster, CoachThisWeek } from "./CoachTabs";
 import type { CoachCardData, CoachFrom, CoachSeason, CoachTab, SeasonLine } from "./types";
-import { coachesOf, EMPTY_TAB, formPlace, gamesCount, ownedPlace, seasonPlace, TABS, transfersThisWeek, WORDS } from "./words";
+import { coachesOf, EMPTY_TAB, formPlace, gamesCount, ownedPlace, seasonPlace, TAB_NAMES, TABS, transfersThisWeek, WORDS } from "./words";
 
 /**
  * The coach card's body, inside the card the page opens (spec/12, The coach card): the header,
@@ -65,7 +65,7 @@ export function CoachCard({
       <div className="coach-card__body table__words-narrow">
         <div className="coach-card__left">
           <SeriesStrip past={data.past} next={data.next} />
-          <Tabs closePhone id={tabsId} tabs={TABS} chosen={tab} onChoose={onTab} label={WORDS.card} />
+          <Tabs closePhone id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={onTab} label={WORDS.card} />
           <TabPanel id={tabsId} className="coach-card__main">
             <TabBody data={data} tab={tab} />
           </TabPanel>

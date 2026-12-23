@@ -1,14 +1,16 @@
 // A manager's week as stored (#523): the squad and Captains of an entry's latest picks, the rules its
-// gameweek runs under, and its free transfers and hits worked out from the confirms stored. Read by
+// gameweek runs under, and its free transfers, hits and bank worked out from the confirms stored. Read by
 // weekStore.ts, which writes the week, by Points (convex/gameweeks/pointsStore.ts), by the price move
 // (priceMoveStore.ts) and by Overall's Captains by tier (convex/leagues/tierPicksStore.ts).
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { gameweekIn } from "../gameweeks/gameweek";
 import { pickOfPrice, pricedPickKey, pricedPickOf, pricesAt, settingsOf } from "../world/season";
 import type { Buff, BuffGameweek, BuffPlay } from "./buffs";
 import type { Armband } from "./carry";
 import { pickKey, startingPlayers, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
 import { freeTransfersFor, settleTransfers, type ConfirmedTransfer, type TransferGameweek } from "./transfers";
+import { sum } from "../../shared/sum";
 import { MS_PER_MINUTE } from "../../shared/time";
 import { daysBefore } from "../../shared/zone";
 
@@ -210,6 +212,29 @@ const confirmedOf = (row: Doc<"transfers">): ConfirmedTransfer => ({
 /** An entry's transfers in a gameweek, by confirm and in the order made. */
 export const transfersIn = (ctx: QueryCtx, entry: Id<"entries">, gameweek: number) =>
   ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).collect();
+
+/** An entry's bank as it stood at `gameweek`'s deadline (spec/08, Tables; Craig, 23 Dec 2026), null
+ *  with the budget off. Only a confirm, its Undo and a later split's start change a bank, so it is the
+ *  bank now less what the later confirms made. Once the entry has a team for the next split its bank
+ *  has started again from that split's budget: it is then the split's own budget, less what the week's
+ *  picks were bought at, plus what each sale since the split's start made on its buying price. A budget
+ *  changed between a manager's sign-up and his first deadline is read as changed. */
+export async function bankAtDeadline(ctx: QueryCtx, season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], entry: Doc<"entries">, gameweek: number): Promise<number | null> {
+  const { split } = gameweekIn(gameweeks, season._id, gameweek);
+  const nextSplit = gameweeks.find((one) => one.number > gameweek && one.split !== split);
+  const savedForNext = nextSplit && (await ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry._id).eq("gameweek", nextSplit.number)).first());
+  if (!savedForNext) {
+    if (entry.bank === null) return null;
+    const later = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry._id).gt("gameweek", gameweek)).collect();
+    return entry.bank - sum(later.map((row) => row.outPrice - row.inPrice));
+  }
+  const first = gameweeks.find((one) => one.split === split && one.number >= entry.firstGameweek)!;
+  const { budget } = settingsOf(season, first).settings;
+  if (budget === null) return null;
+  const picks = (await latestPicks(ctx, entry._id, gameweek))!;
+  const made = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry._id).gte("gameweek", first.number).lte("gameweek", gameweek)).collect();
+  return budget - sum(picks.map((pick) => pick.buyPrice)) + sum(made.map((row) => row.outPrice - row.outBuyPrice));
+}
 
 /** The free transfers an entry has for `gameweek`, and the hits its confirms there take so far and
  *  the points they cost, from every gameweek's confirms since its first: each settled under its own

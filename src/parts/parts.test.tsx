@@ -1,7 +1,8 @@
 // @vitest-environment node
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { MANAGER, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE } from "../fixtures/week3";
 import { html, text } from "../testing/render";
+import { given } from "../testing/steps";
 import {
   Deadline,
   Empty,
@@ -103,6 +104,14 @@ test("tabs are a tab list whose chosen tab names the panel it controls", () => {
   expect(out).toContain('role="tab" id="t-tab" class="tabs__tab key-bare tabs__tab--on" aria-selected="true" aria-controls="t-panel">Players');
   expect(out).toContain('role="tab" class="tabs__tab key-bare" aria-selected="false" aria-controls="t-panel">Coaches');
   expect(out).toContain('<div role="tabpanel" id="t-panel" aria-labelledby="t-tab">Table</div>');
+});
+
+test("a tab shows its name and is chosen by its id, so a word can change alone", () => {
+  const onChoose = vi.fn();
+  const tabs = Tabs({ id: "t", tabs: ["players", "coaches"], nameOf: (tab) => ({ players: "Pros", coaches: "Staff" })[tab], chosen: "coaches", onChoose });
+  expect(html(tabs)).toMatch(/aria-selected="false"[^>]*>Pros<.*aria-selected="true"[^>]*>Staff</);
+  given(tabs, "button").onClick?.({} as never);
+  expect(onChoose).toHaveBeenCalledWith("players");
 });
 
 test("a toggle's key can show more than a word", () => {

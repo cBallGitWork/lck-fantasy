@@ -34,6 +34,10 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 - An empty role slot takes a new player of that role first, then the bench in bench order (bench
   1 before bench 2), and the flex only last. New players left over fill the flex before the
   bench (Craig, 16 Nov 2026).
+- Of two new players of one role, one bought for a starter and one for a bench player, the one
+  bought for the starter starts, whatever order they were bought in (Craig, 23 Dec 2026). Example:
+  sell your jungler for a mid, your flex for Canyon and your bench for Cuzz; Canyon starts at
+  jungle, the new mid at flex, and Cuzz sits on the bench.
 - Crossed transfers each fill the other's role slot. Example: sell your jungler for a mid and
   your mid for a jungler; the new jungler starts at jungle, the new mid at mid, and the bench is
   left alone (Craig, 16 Nov 2026).

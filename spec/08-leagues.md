@@ -35,8 +35,10 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
   - Captain points are what the Captain brought in, the multiplier included; under Double Captain,
     both Captains'. Example: Faker scores 10 as Captain, so 15 counts; Double Captain on Chovy (8)
     and Faker (10) counts 36.
-  - Team value is the squad's value plus the bank, as FPL shows it, when the table is worked out.
-    Lower ranks higher.
+  - Team value is the squad's value plus the bank, as FPL shows it, at the deadline of the last week
+    counted: that week's squad at that week's prices, plus the bank held then. Lower ranks higher.
+    A week scored again after a correction keeps it (Craig, 23 Dec 2026). Example: a transfer made
+    for week 5 never changes week 4's team value.
   - The team id is the order teams were made in, so the team made first ranks higher.
 
 ## Legend and Rise

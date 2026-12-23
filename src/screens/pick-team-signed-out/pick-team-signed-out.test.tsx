@@ -6,15 +6,16 @@ import { COUNTRIES } from "../../fixtures/managers";
 import { PATHS } from "../../paths";
 import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, hovers, html, htmlAt, noop, text } from "../../testing/render";
+import { given, Stepped } from "../../testing/steps";
 import { NAME_MAX, PART_SQUAD, PLAYERS, RULES, WEEK } from "./fixtures";
 import { MADE_UP } from "./index";
 import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
 import { listed } from "./PlayerList";
 import { add, autoFilled, bankOf, countryFrom, EMPTY_SQUAD, holders, leftToPick, pricesOf, removeAt, saveBlock, teamCapLine, unpicked, type GuestPlayer } from "./pick";
 import { squadSize } from "../../rift";
-import { NO_SIGN_IN } from "../../parts";
+import { formatWon, NO_SIGN_IN, OutlinedKey } from "../../parts";
 import { canSaveTeam, continueSignIn, firstSignUpStep, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
-import { joinedCheer, SIGN_IN_NOT_OPEN } from "./words";
+import { joinedCheer, SIGN_IN_NOT_OPEN, WORDS } from "./words";
 
 const props: FrontDoorProps = { ...MADE_UP, countries: COUNTRIES, country: "United Kingdom", initialSquad: EMPTY_SQUAD };
 
@@ -128,6 +129,30 @@ describe("Auto-fill (spec/09)", () => {
   test("off once all nine are picked", () => {
     const full = autoFilled(EMPTY_SQUAD, PLAYERS, RULES, seeded(7));
     expect(html(<FrontDoor {...props} initialSquad={full} />)).toMatch(/disabled="">Auto-fill/);
+  });
+
+  // spec/09, Picking as a guest (Craig, 23 Dec 2026).
+  describe("when no legal squad fits the money left", () => {
+    const spent = RULES.budget! - bankOf(PART_SQUAD, PLAYERS, RULES.budget)!;
+    const broke = { ...RULES, budget: spent };
+
+    test("the squad comes back as it was", () => {
+      expect(autoFilled(PART_SQUAD, PLAYERS, broke, seeded(1))).toEqual(PART_SQUAD);
+    });
+
+    test("pressing it leaves the page as it was, and says nothing", () => {
+      const page = { ...props, rules: broke, initialSquad: PART_SQUAD };
+      const press = (drawn: Parameters<typeof given>[0]) => given(drawn, OutlinedKey, (key) => key.children === WORDS.autoFill).onClick!();
+      const before = html(<Stepped draw={() => FrontDoor(page)} steps={[]} />);
+      expect(before).toContain(formatWon(0));
+      expect(html(<Stepped draw={() => FrontDoor(page)} steps={[press]} />)).toBe(before);
+    });
+
+    test("any other fault is still thrown: a pick with no price", () => {
+      const unlisted = PLAYERS.filter((p) => p.name !== "Zeus");
+      expect(PART_SQUAD.starters.some(({ pick }) => pick.id === "Zeus")).toBe(true);
+      expect(() => autoFilled(PART_SQUAD, unlisted, RULES, seeded(1))).toThrow("No current price for player:Zeus");
+    });
   });
 });
 

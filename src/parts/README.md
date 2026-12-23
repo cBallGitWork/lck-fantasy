@@ -1,5 +1,7 @@
 # src/parts
 
+**Contents:** [frame/](#frame) · [controls/](#controls) · [display/](#display) · [text/](#text) · [util/](#util)
+
 Parts shared by two or more screens, each drawn one way everywhere (`docs/design/plate.md`, Parts and States). Each has its own CSS file, using theme tokens only. Import them from `src/parts` (`index.ts`), never from a folder inside it. The server (`convex/`) never imports `src/`: what both share is in `shared/`. Parts never import `src/rift`; the Rift builds on the parts.
 
 - `words.ts`: the shared parts' words, named once; a figure's format stays in `text/figures.ts`.
@@ -18,6 +20,7 @@ The page's frame and its sections.
 - `SideSection.tsx`: a side column section: 2px rule, 16px title, its count or state.
 - `SponsorNote.tsx`: `All sponsors are made up.`
 - `SideSponsor.tsx`: the side column's sponsor slot, then `SponsorNote`, on every side column that shows one.
+- `NeedsTeam.tsx`: a page only a manager with a team has (Home, Points): anyone else goes to the pick-a-team page; the loading bars until the server says.
 - `NoSuchPage.tsx`: an address that names nothing: the page's frame, one line and at most one link on (`No such player`, `Stats ›`).
 - `Placeholder.tsx`: a dashed box with one word (sponsor, photo).
 
@@ -27,7 +30,7 @@ Keys, links, tabs, sheets and fields.
 
 - `WeekArrow.tsx`: `WeekStep`, `‹ Week 3 ›` on every page that steps through weeks; each `WeekArrow` a 32px key, a link or a button, disabled where there is no week that way.
 - `ViewToggle.tsx`: butted keys, the chosen one on paper (`Rift view | Card view`).
-- `Tabs.tsx`: a page's or a card's sections, the chosen one underlined, as a tab list; `TabPanel`, the chosen one's section.
+- `Tabs.tsx`: a page's or a card's sections, the chosen one underlined, as a tab list, each known by its id and showing its `nameOf` word; `TabPanel`, the chosen one's section.
 - `LinkGo.tsx`: a link ending `›` (`go`), or `↗` leaving Flol (`out`).
 - `GoLink.tsx`: a link inside Flol through the router, typed by `src/paths.ts` (`Go`).
 - `Menu.tsx`: a key that opens a list of links and actions (a league's Admin menu; the account menu once its items are settled).

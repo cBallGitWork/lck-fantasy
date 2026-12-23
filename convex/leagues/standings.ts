@@ -9,6 +9,7 @@ import { entryOf, signedInAccount } from "../signIn/store";
 import { findSeason, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { teamCodeOf } from "./page";
+import { membersOf } from "./rows";
 import { chaseTag, leagueTable, rankMovement, type ChaseTag, type EntryGameweek, type LeagueMember, type TableRow } from "./tables";
 import { isRanked } from "./tiers";
 
@@ -120,7 +121,7 @@ export const leagueStandings = query({
     const season = found.season._id;
     const account = await signedInAccount(ctx);
     const reader = account === null ? null : ((await entryOf(ctx, account, season))?._id ?? null);
-    const memberRows = await ctx.db.query("leagueEntries").withIndex("by_league", (q) => q.eq("league", league._id)).collect();
+    const memberRows = await membersOf(ctx, league._id);
     const isMember = reader !== null && memberRows.some((row) => row.entry === reader);
     const noTable = { league: await leagueOf(ctx, found.competition.name, league, reader, isMember), week: null, rows: [] };
 

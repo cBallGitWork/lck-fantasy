@@ -75,11 +75,14 @@ export const SCREEN_NAME: Record<ScreenKey, string> = {
   admin: "Admin",
 };
 
-/** A manager's own pages: opened signed out, each shows the signed-out window (spec/12, Home; Craig, 9 Dec 2026).
+/** The pages a visitor opens only once signed in: signed out, each shows the signed-out window (spec/12, Home; Craig,
+ *  9 Dec 2026), Live and Perfect game too (Craig, 23 Dec 2026).
  *  A league's own table by its address still shows, and a league's join link goes to the front door (spec/08). */
-export const MEMBERS_ONLY: readonly ScreenKey[] = ["pickTeam", "transfers", "points", "pointsWeek", "leagues", "following", "settings"];
+export const MEMBERS_ONLY: readonly ScreenKey[] = [
+  "pickTeam", "transfers", "points", "pointsWeek", "leagues", "live", "perfectGame", "perfectGameWeek", "following", "settings",
+];
 
-/** Whether a route is a manager's own page. */
+/** Whether a route is one of them. */
 export const membersOnly = (routeId: string | undefined) => MEMBERS_ONLY.some((key) => PATHS[key] === routeId);
 
 /** The product's name, the tab's title on a page with none of its own. */

@@ -12,6 +12,7 @@ const panelId = (id: string) => `${id}-panel`;
 export function Tabs<T extends string>({
   id,
   tabs,
+  nameOf = (tab) => tab,
   chosen,
   onChoose,
   label,
@@ -19,7 +20,10 @@ export function Tabs<T extends string>({
 }: {
   /** Shared with this switch's `TabPanel`, such as from `useId()`. */
   id: string;
+  /** Each tab by its id: what `chosen` and `onChoose` hold, and any address keeps. */
   tabs: readonly T[];
+  /** The word a tab shows; left out where the tabs are names from data, each its own word. */
+  nameOf?: (tab: T) => string;
   chosen: T;
   onChoose?: (tab: T) => void;
   label?: string;
@@ -39,7 +43,7 @@ export function Tabs<T extends string>({
           aria-controls={panelId(id)}
           onClick={() => onChoose?.(tab)}
         >
-          {tab}
+          {nameOf(tab)}
         </button>
       ))}
     </div>

@@ -7,11 +7,7 @@ import { EventsBoard } from "./EventsBoard";
 import { gameWon, StatsBoard } from "./StatsBoard";
 import type { SeriesLine } from "../../../convex/gameweeks/seriesLine";
 import type { NextSeries, PlayedSeries, SeriesView, SeriesWhen, Side } from "./types";
-import { gameName, WORDS, wonBy } from "./words";
-
-/** The page's two tabs, Events first (spec/12, Series page). */
-const TABS = [WORDS.events, WORDS.playerStats] as const;
-export type SeriesTab = (typeof TABS)[number];
+import { gameName, TAB_NAMES, TABS, WORDS, wonBy, type SeriesTab } from "./words";
 
 /** The page, its one h1 the series (`T1 v DK`), unseen as Live's: the scorebug draws it (UI-811). */
 function Frame({ home, away, account, children }: { home: Side; away: Side; account: string | null; children: ReactNode }) {
@@ -110,9 +106,9 @@ function Boards({ series, live, openOn }: { series: PlayedSeries; live: boolean;
   return (
     <>
       <div className="series__tabs">
-        <Tabs id={id} tabs={TABS} chosen={tab} onChoose={setTab} label={WORDS.tabs} />
+        <Tabs id={id} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.tabs} />
       </div>
-      <TabPanel id={id}>{tab === WORDS.events ? <EventsBoard series={series} live={live} /> : <StatsBoard series={series} live={live} />}</TabPanel>
+      <TabPanel id={id}>{tab === "Events" ? <EventsBoard series={series} live={live} /> : <StatsBoard series={series} live={live} />}</TabPanel>
     </>
   );
 }
@@ -150,12 +146,12 @@ function Played({ series, live, account, openOn }: { series: PlayedSeries; live:
 }
 
 /** Final: the loser's code at plain weight, the coach's W +3 or L −1 (1440.png, 1440-21.png). Opens on Events unless `openOn` says. */
-export function SeriesFinal({ series, account, openOn = WORDS.events }: { series: PlayedSeries; account: string | null; openOn?: SeriesTab }) {
+export function SeriesFinal({ series, account, openOn = "Events" }: { series: PlayedSeries; account: string | null; openOn?: SeriesTab }) {
   return <Played series={series} live={false} account={account} openOn={openOn} />;
 }
 
 /** Live: the live game's clock, `Not final`, and Watch › (1440-live.png). */
-export function SeriesLive({ series, account, openOn = WORDS.events }: { series: PlayedSeries; account: string | null; openOn?: SeriesTab }) {
+export function SeriesLive({ series, account, openOn = "Events" }: { series: PlayedSeries; account: string | null; openOn?: SeriesTab }) {
   return <Played series={series} live account={account} openOn={openOn} />;
 }
 

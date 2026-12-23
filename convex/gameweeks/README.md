@@ -9,5 +9,6 @@ Gameweeks, deadlines and settling a gameweek.
 - `seriesLine.ts`: the Series page's `You · Average` line: a manager's points from one series beside the average manager's (spec/12, Series page).
 - `weekAverage.ts`: Points' week Average and the average Captain's, over every manager whose team scores that week (spec/12, Points).
 - `pointsStore.ts`: the Series line and Points' breakdown and averages, read from stored games and the season's scoring table, the managers a page at a time (#503). `pointsStore.fixture.ts` is its test world, BRION v DRX as gameweek 1; test-only files carry two dots in their name, so Convex never deploys them.
+- `myPoints.ts`: what Points and Live read (#515): a gameweek's played series with every pick's points, one answer for every manager, and the manager's own squad, Captains, buff and hits.
 - `deadlineTables.ts`: the tables stored once at a deadline, held apart from schema.ts: each entry's tier then, and the price move run after it.
 - `yourWeek.ts`: a manager's own week on Points: three Stars, the Flop, three Killers and both Overall tier gaps (spec/12, Points; spec/08).

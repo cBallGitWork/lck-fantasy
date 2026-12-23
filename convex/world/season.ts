@@ -10,6 +10,7 @@ import { competitionFields, gameweekState, pricedPick } from "../schema";
 import { seasonSettings, split, splitPriceLine, stage } from "./seasonSettings";
 import type { Prices } from "../squads/budget";
 import { pickKey, type Pick, type Roster } from "../squads/squad";
+import { headCoachOf } from "./teams";
 import season2027 from "../../data/lck/season-2027.json";
 import lecSeason2027 from "../../data/lec/season-2027.json";
 
@@ -257,11 +258,11 @@ export const pricedPickKey = (row: PricedPick): string => pickKey(pickOfPrice(ro
 export const shownName = (player: { handle: string; name?: string }): string => player.name ?? player.handle;
 
 /** A pick's name as screens show it: a player's `shownName`, his handle before the feed has stored
- *  him; a coach by his team's code, as no coach's name is kept. Where two players were stored under
+ *  him; a coach by his name that season (spec/01), his team's code where the data names none. Where two players were stored under
  *  one handle (a newcomer took a renamed player's old one), the pick can't tell them apart, so it
  *  shows the handle, and says so in the log. */
-export async function pickName(ctx: QueryCtx, pick: Pick): Promise<string> {
-  if (pick.role === "coach") return pick.id;
+export async function pickName(ctx: QueryCtx, { competition, year }: { competition: string; year: number }, pick: Pick): Promise<string> {
+  if (pick.role === "coach") return headCoachOf(competition, year, pick.id) ?? pick.id;
   const players = await ctx.db.query("players").withIndex("by_handle", (q) => q.eq("handle", pick.id)).collect();
   if (players.length > 1) console.error(`${players.length} players are stored under the handle ${pick.id}; shown by the handle.`);
   return players.length === 1 ? shownName(players[0]!) : pick.id;

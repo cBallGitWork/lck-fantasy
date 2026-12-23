@@ -11,6 +11,7 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 - Money is shown as ₩ then m, to one decimal, as FPL shows £ and m: `₩18.5m` (Craig, 16 Nov 2026;
   it was 억). As a guide: a budget of ₩100m, stars at about ₩21–23m, first-team picks from ₩6m, academy players ₩5m (Craig, 17 Nov 2026). The values are data per
   competition, set before each split. The approved pictures still show 억; read it as ₩ and m.
+- The money a manager has left is labelled Budget, not Bank, on every page (Craig, 23 Dec 2026).
 - The coach (the team) has a price, like a player ([spec/01](01-squad-and-slots.md)).
 - Knockout stages can lift the budget through their stage settings
   ([spec/10](10-season-and-gameweeks.md)).

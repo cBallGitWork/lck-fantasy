@@ -209,7 +209,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
             list: [
               "If two people have the same points, the one who made fewer transfers goes ahead. Transfers made in a week when they're unlimited don't count.",
               "If they're still level, the one whose Captains scored more goes ahead. The Captain's extra points count.",
-              "If they're still level, the lower team value goes ahead. That's what your squad is worth plus your bank.",
+              "If they're still level, the lower team value goes ahead. That's what your squad is worth plus the budget you have left.",
               "If they're still level, the team made first goes ahead.",
             ],
           },

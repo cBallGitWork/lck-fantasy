@@ -24,7 +24,7 @@ export const frontDoor = query({
     const { settings } = season;
     const { gameweek } = market;
     const picks: FrontDoorPick[] = await Promise.all(
-      [...market.roster.values()].map(async (pick) => ({ ...pick, won: requirePrice(pick, market.prices), name: await pickName(ctx, pick) })),
+      [...market.roster.values()].map(async (pick) => ({ ...pick, won: requirePrice(pick, market.prices), name: await pickName(ctx, args, pick) })),
     );
     return {
       split: season.splits.find((split) => split.number === gameweek.split)?.name ?? null,

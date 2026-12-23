@@ -60,7 +60,7 @@ describe("the page", () => {
 
   test("shows the manager's squad, week and bank on the server's clock, and no made-up figure", async () => {
     const out = await page();
-    expectInOrder(out, ["Split 1 Week 4", "2d 0h 0m", "₩9.0m", "Free transfers1", "Cost0", "Bank₩0.5m", WORDS.noChanges]);
+    expectInOrder(out, ["Split 1 Week 4", "2d 0h 0m", "₩9.0m", "Free transfers1", "Cost0", "Budget₩0.5m", WORDS.noChanges]);
     expect(out).toContain("Sam's Nine");
     expect(out).toContain("Bidi");
     expect(out).toContain("Sort: Price");
@@ -98,7 +98,7 @@ describe("the server's week as the page's", () => {
     expect(off.rules.bank).toBeNull();
     expect(reviewBlock(off.squad, swapSiwoo("showmaker"), off.rules)).toBeUndefined();
     expect(reviewBlock(data.squad, swapSiwoo("showmaker"), data.rules)).toBe(WORDS.overBudget);
-    expect(text(<TransfersPage {...off} />)).toContain("Bank—");
+    expect(text(<TransfersPage {...off} />)).toContain("Budget—");
   });
 
   test("each confirm shows the hit its own transfers took, the free ones going to the first made", () => {

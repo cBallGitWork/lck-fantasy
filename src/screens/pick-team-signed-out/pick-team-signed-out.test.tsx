@@ -12,7 +12,6 @@ import { MADE_UP } from "./index";
 import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
 import { listed } from "./PlayerList";
 import { add, autoFilled, bankOf, countryFrom, EMPTY_SQUAD, holders, leftToPick, pricesOf, removeAt, saveBlock, teamCapLine, unpicked, type GuestPlayer } from "./pick";
-import { squadSize } from "../../rift";
 import { formatWon, NO_SIGN_IN, OutlinedKey } from "../../parts";
 import { canSaveTeam, continueSignIn, firstSignUpStep, SignUpStepOne, SignUpStepTwo, type SignUpAnswers } from "./SignUp";
 import { joinedCheer, SIGN_IN_NOT_OPEN, WORDS } from "./words";
@@ -31,7 +30,7 @@ function seeded(seed: number): () => number {
 }
 
 describe("a new visitor lands on the front door (spec/09, Picking as a guest)", () => {
-  test("the head's Picked, Bank and Team cap are plain figures, no boxed tiles (plate.md, Never 1)", () => {
+  test("the head's Picked, Budget and Team cap are plain figures, no boxed tiles (plate.md, Never 1)", () => {
     expect(html(<FrontDoor {...props} />).match(/class="pick-team-signed-out__figure[ "]/g)).toHaveLength(3);
     const css = cssFile(import.meta.dirname, "pick-team-signed-out.css");
     for (const selector of [".pick-team-signed-out__figures", ".pick-team-signed-out__figure"]) {
@@ -51,7 +50,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
       "스쿼드 선택",
       "Split 1 Week 4 · Deadline Wed 7:45am",
       "Picked 0 / 9",
-      "Bank ₩100.0m",
+      "Budget ₩100.0m",
       "Team cap 0 / 2",
       "Rift view",
       "List view",
@@ -62,7 +61,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
       "9 to pick",
       "Save team",
       "Players",
-      "All roles",
+      ...["All roles", "Top", "Jungle", "Mid", "Bot", "Support", "Coach"],
     ]);
     expect(out).not.toContain("Reset");
     expect(out).not.toContain("Pick Team");
@@ -77,7 +76,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
 
   test("the part-picked picture: Reset beside Auto-fill, the team cap, 5 to pick, the picked not in the list", () => {
     const out = text(<FrontDoor {...props} initialSquad={PART_SQUAD} />);
-    expectInOrder(out, ["Picked 4 / 9", "Bank ₩44.5m", "Team cap T1 2 / 2", "Reset", "Auto-fill", "₩14.0m", "Zeus", "5 to pick"]);
+    expectInOrder(out, ["Picked 4 / 9", "Budget ₩44.5m", "Team cap T1 2 / 2", "Reset", "Auto-fill", "₩14.0m", "Zeus", "5 to pick"]);
     expect(listed(unpicked(PART_SQUAD, PLAYERS), { role: null, search: "", team: null, sort: "points" }).map((p) => p.name)).not.toContain("Faker");
   });
 
@@ -182,20 +181,13 @@ describe("the sign-up sheets", () => {
     html(<SignUpStepTwo answers={answers} onChange={noop} teams={MADE_UP.favouriteTeams} countries={COUNTRIES} nameMax={NAME_MAX} deadline={WEEK.deadline} onBack={noop} onSave={noop} onClose={noop} />);
 
   test("step 1 offers Google and Discord, and stores no password", () => {
-    expectInOrder(text(<SignUpStepOne squadSize={squadSize(RULES.squad)} onContinue={noop} onClose={noop} />), [
+    expectInOrder(text(<SignUpStepOne onContinue={noop} onClose={noop} />), [
       "Save your team",
       "1 of 2",
-      "Your squad of 9 is kept while you sign up.",
       "GContinue with Google",
       "DContinue with Discord",
       "No password is stored.",
     ]);
-  });
-
-  test("step 1's squad size follows the competition's data", () => {
-    const bigger = { ...RULES.squad, benchSize: RULES.squad.benchSize + 1 };
-    expect(squadSize(bigger)).toBe(10);
-    expect(text(<SignUpStepOne squadSize={squadSize(bigger)} onContinue={noop} onClose={noop} />)).toContain("Your squad of 10 is kept while you sign up.");
   });
 
   test("step 2 asks name, team and country, says when they lock, and holds Save team until a name, a team and the tick", () => {

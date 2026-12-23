@@ -62,6 +62,3 @@ export const ptsSoFar = (points: number) => `${pointsOf(points)} pts so far`;
 
 /** The picker's title: `Cheer or jeer Jae Kim`. */
 export const pickerTitle = (name: string) => named(CHEER_LABEL, name);
-
-/** Under the picker's lines: `You can send Jae one cheer or jeer a week.` */
-export const pickerNote = (first: string) => `You can send ${first} one cheer or jeer a week.`;

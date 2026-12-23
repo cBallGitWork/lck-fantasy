@@ -152,10 +152,6 @@
   top: var(--s-5);
   right: var(--s-7);
 }
-.pick-team-signed-out__lead {
-  margin-bottom: var(--s-4);
-  color: var(--mid);
-}
 .pick-team-signed-out__providers {
   display: flex;
   flex-direction: column;

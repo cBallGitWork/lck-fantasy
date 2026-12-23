@@ -4,7 +4,7 @@ import { WORDS } from "./words";
 
 /**
  * Your transfers, the panel beside the Rift (approved/transfers/, What binds 4): Free transfers, Cost and
- * Bank, the draft's rows (out → in with each price and its hit), why the key is off, Reset, and Review
+ * Budget, the draft's rows (out → in with each price and its hit), why the key is off, Reset, and Review
  * and confirm ›, the page's one main action. Green on the bank, red on a cost and a bank below zero.
  */
 export function YourTransfers({

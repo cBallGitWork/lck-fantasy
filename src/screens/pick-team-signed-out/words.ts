@@ -72,9 +72,6 @@ export const nextAgainst = (opponent: string | undefined) => (opponent ? against
 /** `5 to pick`: why Save team is off. */
 export const toPick = (left: number) => `${left} to pick`;
 
-/** `Your squad of 9 is kept while you sign up.`: its size from the competition's data. */
-export const keptLead = (size: number) => `Your squad of ${size} is kept while you sign up.`;
-
 /** `Continue with Google`. */
 export const continueWith = (provider: string) => `Continue with ${provider}`;
 

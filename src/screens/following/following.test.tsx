@@ -179,7 +179,6 @@ describe("the cheer picker (1440-truck.png)", () => {
       "66 POINTS. WE ARE NOT ANGRY. WE ARE GUTTED.",
       "THE TEMPLATE WAS RIGHT THERE, MATE.",
       "MANAGEMENT MUST EXPLAIN THIS CAPTAIN PICK. 2 PTS.",
-      "You can send Jae one cheer or jeer a week.",
       "Cancel",
       "Send",
     ]);

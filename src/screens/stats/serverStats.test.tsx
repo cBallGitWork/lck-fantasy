@@ -1,0 +1,92 @@
+// @vitest-environment node
+// Stats on a deployment (spec/12, Stats): the season's players and coaches from the server's weekly counts.
+import { getFunctionName, type FunctionReference } from "convex/server";
+import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
+import { NO_SIGN_IN, NONE } from "../../parts";
+import { PATHS } from "../../paths";
+import { expectInOrder, htmlAt, plain } from "../../testing/render";
+import { spansOf, statsRowsOf } from "./server";
+import { COACHES, PLAYERS, SEASON } from "./stats";
+
+const NONE_HELD = new Set<string>();
+const on = (key: string, points: number, games: number, lines: Record<string, number>) => ({ key, points, games, series: 1, lines });
+const READ: SeasonStats = {
+  picks: [
+    { id: "Bdd", teamId: "KT", role: "mid", won: 14_000_000, name: "Bdd", move: 200_000, form: 9.5, owned: 0.456 },
+    { id: "Faker", teamId: "T1", role: "mid", won: 15_000_000, name: "Faker", move: 0, form: 4, owned: 0.3 },
+    { id: "Guwon", teamId: "T1", role: "mid", won: 4_000_000, name: "Guwon", move: 0, form: 0, owned: 0 },
+    { id: "KT", teamId: "KT", role: "coach", won: 6_000_000, name: "Score", move: 0, form: 5, owned: 0.1 },
+  ],
+  weeks: [
+    { gameweek: 1, picks: [on("player:Bdd", 8, 2, { kills: 7, quadra: 1 }), on("player:Faker", 4, 3, { kills: 9 }), { ...on("coach:KT", 6, 2, { firstTower: 2 }), seriesWon: 1 }] },
+    { gameweek: 2, picks: [on("player:Bdd", 11, 3, { kills: 4 }), { ...on("coach:KT", 4, 3, { drakes: 1 }), seriesWon: 0 }] },
+  ],
+};
+
+describe("the server's season as the list", () => {
+  test("the season adds up its weeks, and a week is its own", () => {
+    const rows = (span: string) => statsRowsOf(READ, { tab: PLAYERS, span }, new Set(["player:Bdd"]));
+    const bdd = (span: string) => rows(span).find((row) => row.id === "bdd")!;
+    expect(bdd(SEASON)).toMatchObject({ role: "mid", priceM: 14, moveM: 0.2, form: 9.5, ownedPct: 46, points: 19, games: 5, mine: true });
+    expect(bdd(SEASON).lines).toMatchObject({ kills: 11, quadra: 1, steals: 0 });
+    expect(bdd("week-2")).toMatchObject({ points: 11, games: 3, priceM: 14 });
+    // The dearest first, one with no games listed all the same.
+    expect(rows(SEASON).map((row) => [row.id, row.games])).toEqual([["faker", 3], ["bdd", 5], ["guwon", 0]]);
+    expect(spansOf(READ).map(({ value, label }) => [value, label])).toEqual([[SEASON, "Season"], ["week-1", "Week 1"], ["week-2", "Week 2"]]);
+  });
+
+  test("a coach carries his series won and lost, and his team's lines", () => {
+    const [score] = statsRowsOf(READ, { tab: COACHES, span: SEASON }, NONE_HELD);
+    expect(score).toMatchObject({ id: "kt", name: "Score", role: "coach", series: [1, 1], points: 10 });
+    expect(score!.lines).toEqual({ firstTower: 2, drakes: 1, barons: 0, elders: 0, quickWins: 0 });
+  });
+});
+
+const server = vi.hoisted(() => ({ season: undefined as unknown, team: undefined as unknown, week: undefined as unknown, signedIn: false }));
+vi.mock("convex/react", async (actual) => ({
+  ...(await actual<typeof import("convex/react")>()),
+  useQuery: (query: FunctionReference<"query">, args: unknown) => {
+    if (args === "skip") return undefined;
+    const name = getFunctionName(query);
+    return name.endsWith(":seasonStats") ? server.season : name.endsWith(":myWeek") ? server.week : server.team;
+  },
+}));
+vi.mock("../../parts", async (actual) => ({ ...(await actual<typeof import("../../parts")>()), useSignIn: () => ({ ...NO_SIGN_IN, signedIn: server.signedIn }) }));
+
+describe("the page", () => {
+  beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
+  afterAll(() => vi.unstubAllEnvs());
+  beforeEach(() => Object.assign(server, { season: READ, team: undefined, week: undefined, signedIn: false }));
+  const page = async (search = "") => plain(await htmlAt(`${PATHS.stats}${search}`));
+
+  test("a visitor sees the season's players by points, and none of the made-up ones", async () => {
+    const out = await page();
+    expectInOrder(out, ["Bdd", "46%", "19", "Faker", "Guwon", "1–3 of 3"]);
+    expect(out).not.toContain("Chovy");
+  });
+
+  test("the address opens a week, a team or the coaches; a week or team it doesn't have opens as the page does", async () => {
+    expect(await page("?span=week-1&team=T1")).toContain("1–2 of 2");
+    expectInOrder(await page("?tab=Coaches"), ["Score", "10", "1–1"]);
+    expect(await page("?span=week-9&team=GEN")).toContain("1–3 of 3");
+  });
+
+  test("a manager's own squad carries the dot, and their team name is on the page", async () => {
+    Object.assign(server, { signedIn: true, team: { teamName: "TSM Fans" }, week: { sells: [{ id: "Faker", teamId: "T1", role: "mid", won: 1 }] } });
+    const out = await htmlAt(PATHS.stats);
+    expect(plain(out)).toContain("TSM Fans");
+    const dots = (html: string) => html.split("me-dot").length - 1;
+    server.week = { sells: [] };
+    expect(dots(out)).toBeGreaterThan(dots(await htmlAt(PATHS.stats)));
+  });
+
+  test("before the first deadline owned shows none; loading shows no made-up player; no season lists nobody", async () => {
+    server.season = { picks: READ.picks.map((pick) => ({ ...pick, owned: null })), weeks: [] };
+    expect(await page()).toContain(NONE);
+    server.season = undefined;
+    expect(await page()).not.toContain("Faker");
+    server.season = null;
+    expect(await page()).toContain("No players");
+  });
+});

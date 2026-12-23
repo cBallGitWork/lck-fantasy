@@ -1,8 +1,8 @@
 // What Schedule reads (spec/12, LCK hub): the season's stages and every series in them, played and to come, and
 // each team's roster at this week's prices. Small rows alone: no game is read, each with its Leaguepedia page.
 // The page works the standings and records from the results. Open to a visitor, as the page is.
-import type { Id } from "../_generated/dataModel";
-import { query } from "../_generated/server";
+import type { Doc, Id } from "../_generated/dataModel";
+import { query, type QueryCtx } from "../_generated/server";
 import { isSim, now } from "../admin/clock";
 import { replayingSeries } from "../feeds/live";
 import { requirePrice } from "../squads/budget";
@@ -109,19 +109,23 @@ export const seasonSchedule = query({
 /** Anyone in the game on his team, at his price and under the name screens show. */
 export type RosterPick = Pick & { won: number; name: string };
 
-/** Each team by its code, once however many names it has had, with everyone in the game on it at the open
- *  gameweek's prices, or the last's once every deadline has passed. */
+/** Everyone in the game at the open gameweek's prices, or the last's once every deadline has passed, and which it is. */
+export async function pricedRoster(ctx: QueryCtx, names: { competition: string; year: number }, season: Id<"seasons">, gameweeks: readonly Doc<"gameweeks">[], at: number): Promise<{ gameweek: number; picks: RosterPick[] }> {
+  const gameweek = openGameweek(gameweeks, at) ?? gameweeks.at(-1);
+  if (gameweek === undefined) return { gameweek: 0, picks: [] };
+  const { prices, roster } = await marketAt(ctx, season, gameweek.number);
+  const picks = await Promise.all([...roster.values()].map(async (pick) => ({ ...pick, won: requirePrice(pick, prices), name: await pickName(ctx, names, pick) })));
+  return { gameweek: gameweek.number, picks };
+}
+
+/** Each team by its code, once however many names it has had, with everyone in the game on it (`pricedRoster`). */
 export const teamRosters = query({
   args: seasonArgs,
   handler: async (ctx, args): Promise<{ team: string; picks: RosterPick[] }[]> => {
     const found = await findSeason(ctx, args.competition, args.year);
     if (found === null) return [];
-    const gameweeks = await gameweeksOf(ctx, found.season._id);
-    const gameweek = openGameweek(gameweeks, await now(ctx)) ?? gameweeks.at(-1);
-    if (gameweek === undefined) return [];
-    const { prices, roster } = await marketAt(ctx, found.season._id, gameweek.number);
-    const picks = await Promise.all([...roster.values()].map(async (pick) => ({ ...pick, won: requirePrice(pick, prices), name: await pickName(ctx, args, pick) })));
-    const codes: ReadonlyMap<Id<"teams">, string> = await teamCodesOf(ctx, args.competition);
+    const { picks } = await pricedRoster(ctx, args, found.season._id, await gameweeksOf(ctx, found.season._id), await now(ctx));
+    const codes = await teamCodesOf(ctx, args.competition);
     return [...new Set(codes.values())].map((team) => ({ team, picks: picks.filter((pick) => pick.teamId === team) })).filter((one) => one.picks.length > 0);
   },
 });

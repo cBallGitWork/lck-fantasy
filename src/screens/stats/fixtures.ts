@@ -227,7 +227,7 @@ function split(total: number, games: readonly number[]): number[] {
 
 function weekRows(season: readonly StatsRow[], week: number): StatsRow[] {
   return season.map((r) => {
-    const weeks = teamWeeks(r.team);
+    const weeks = teamWeeks(r.team as TeamCode);
     const games = r.games === 0 ? [0, 0, 0] : weeks.map((w) => w.games);
     const at = (total: number) => split(total, games)[week - 1] ?? 0;
     return {

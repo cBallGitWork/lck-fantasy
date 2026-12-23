@@ -69,7 +69,7 @@ const when = (line: Line, points: number) => (line.on ? points : 0);
 const flat = (line: FlatLine, earned: boolean) => when(line, earned ? line.points : 0);
 
 /** Ahead of the lane opponent at the gold mark; in a game over before it, on the winning side. */
-function goldLeadEarned(stats: PlayerGameStats, atMinutes: number): boolean {
+export function goldLeadEarned(stats: PlayerGameStats, atMinutes: number): boolean {
   if (stats.lengthSeconds < atMinutes * SECONDS_PER_MINUTE) return stats.won;
   return (stats.goldLeadAt ?? 0) > 0;
 }
@@ -123,14 +123,16 @@ export interface CoachTable {
 
 export type CoachLine = keyof CoachTable;
 
+/** A win inside the quick win's time. */
+export const isQuickWin = (stats: TeamGameStats, underMinutes: number): boolean => stats.won && stats.lengthSeconds < underMinutes * SECONDS_PER_MINUTE;
+
 export function scoreCoachGame(stats: TeamGameStats, table: CoachTable): LinePoints<CoachLine> {
-  const quick = stats.won && stats.lengthSeconds < table.quickWin.underMinutes * SECONDS_PER_MINUTE;
   return {
     firstTower: flat(table.firstTower, stats.firstTower),
     mostDrakes: flat(table.mostDrakes, stats.drakes > stats.opponent.drakes),
     mostBarons: flat(table.mostBarons, stats.barons > stats.opponent.barons),
     mostElders: flat(table.mostElders, stats.elders > stats.opponent.elders),
-    quickWin: flat(table.quickWin, quick),
+    quickWin: flat(table.quickWin, isQuickWin(stats, table.quickWin.underMinutes)),
   };
 }
 

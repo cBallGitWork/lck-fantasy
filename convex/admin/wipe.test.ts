@@ -76,6 +76,7 @@ describe("wiping January's test on the live site (#742)", () => {
       await ctx.db.insert("deadlineTiers", { season, gameweek: 1, entry, tier: "unranked" });
       await ctx.db.insert("tierPicks", { season, gameweek: 1, rows: [] });
       await ctx.db.insert("weekFigures", { season, gameweek: 1, managers: 1, average: 50, captain: 0, highest: { entry, points: 50 }, picks: [] });
+      await ctx.db.insert("weekStats", { season, gameweek: 1, managers: 1, picks: [] });
       await ctx.db.insert("testManagerWeeks", { season, gameweek: 1 });
       await ctx.db.insert("priceMoves", { season, gameweek: 1, at: 0, moved: null });
       await ctx.db.insert("buffPlays", { entry, gameweek: 1, buff: "Remake" });
@@ -91,7 +92,7 @@ describe("wiping January's test on the live site (#742)", () => {
     await wipe(t, LCK);
     const after = await held(t);
     for (const table of ["competitions", "seasons", "gameweeks", "prices", "teams", "priceMoves"]) expect([table, after[table]]).toEqual([table, before[table]]);
-    for (const table of ["leagueRemovals", "entryGameweeks", "deadlineTiers", "tierPicks", "weekFigures", "testManagerWeeks", "buffPlays"]) expect([table, after[table]]).toEqual([table, undefined]);
+    for (const table of ["leagueRemovals", "entryGameweeks", "deadlineTiers", "tierPicks", "weekFigures", "weekStats", "testManagerWeeks", "buffPlays"]) expect([table, after[table]]).toEqual([table, undefined]);
     expect(after.entries).toBe(lecEntries);
     // A new league's table must not count a week whose points are gone (#758).
     expect((await t.run((ctx) => ctx.db.query("gameweeks").collect())).filter((week) => week.pointsIn)).toEqual([]);

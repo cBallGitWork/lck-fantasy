@@ -98,6 +98,7 @@ Notes:
 | `leagueEntries` | an entry in a league | league, entry, joined from gameweek |
 | `deadlineTiers` | an entry's Overall tier at a gameweek's deadline | season, gameweek, entry, tier |
 | `weekFigures` | a gameweek's figures over every manager | season, gameweek, how many score in it, the Average, the average Captain, the Highest and whose (none before anyone has scored), and each pick's points, managers counting and weight with multipliers; counted at the deadline, then with each storing of points |
+| `weekStats` | a gameweek's counts for Stats | season, gameweek, how many managers, and each pick's owners, games, series, points and each line's count, its final series alone; stored with `weekFigures` |
 | `tierPicks` | Overall's Captains and buffs by tier for a gameweek | season, gameweek, the ten rows |
 | `priceMoves` | a gameweek's price move, run once after its deadline | season, gameweek, when, how many prices moved |
 | `accountWrites` | one write an account made, inside its limit's window | account, kind (saves, transfers, leagues, new teams), when; older rows are deleted as it goes |

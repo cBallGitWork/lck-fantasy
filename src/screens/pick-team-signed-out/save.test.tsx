@@ -74,6 +74,9 @@ describe("Save team's refusals are said, never silent (spec/09, Signing up)", ()
 
   test("each rule has its line; the new-team limit says when to try again", () => {
     expect(refusedLine({ rule: "seasonOver" }, zone)).toBe("Not saved. The season's last deadline has passed.");
+    expect(refusedLine({ rule: "closed" }, zone)).toBe("Not saved. Sign-up is by invite only. Got one? Open its link.");
+    expect(refusedLine({ rule: "noInvite", code: "NOPE-NOPE" }, zone)).toBe("Not saved. That invite link doesn't work. Ask for a new one.");
+    expect(refusedLine({ rule: "inviteUsed" }, zone)).toBe("Not saved. That invite link has been used. Ask for a new one.");
     expect(refusedLine({ rule: "signUp", problems: [{ rule: "teamNameTooLong", maxLength: 20 }] }, zone)).toBe("Not saved. Check your squad and answers, then try again.");
     expect(refusedLine({ rule: "tooManyWrites", kind: "newTeams", retryAt: Date.parse("2027-01-21T09:00:00Z") }, zone)).toBe("Not saved. Too many new teams. Try again Thu 9:00am.");
   });

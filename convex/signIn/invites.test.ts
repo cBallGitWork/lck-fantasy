@@ -1,6 +1,6 @@
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { internal } from "../_generated/api";
-import type { SeasonFile } from "../world/season";
+import { LCK_2027, LEC_2027, type SeasonFile } from "../world/season";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import { refusal } from "../refusal.setup";
@@ -18,13 +18,31 @@ describe("a closed test signs up only those Craig invites (spec/10, The road to 
     return { ...data, competition: { ...data.competition, name: competition }, settings: { ...data.settings, signUpOpen: false } };
   };
 
+  beforeEach(() => void vi.stubEnv("SITE_URL", "https://flol.example"));
+  afterEach(() => void vi.unstubAllEnvs());
+
   test("an unused invite's link signs up, any case, and the invite shows as used", async () => {
     const { t, save, hasTeam } = await world(closed());
-    const code = await t.mutation(invites.makeInvite, { for: "Sam from Discord" });
-    expect(await t.query(invites.invites, {})).toEqual([{ for: "Sam from Discord", code, usedAt: null }]);
+    const { code } = await t.mutation(invites.makeInvite, { for: "Sam from Discord" });
+    expect(await t.query(invites.invites, {})).toEqual([{ for: "Sam from Discord", link: `https://flol.example/invite/${code}`, usedAt: null }]);
     await save({ invite: code.toLowerCase() });
     expect(await hasTeam()).toBe(true);
     expect((await t.query(invites.invites, {}))[0]!.usedAt).toEqual(expect.any(Number));
+  });
+
+  test("making one gives the personal link to send; with no site address set it says so and makes none", async () => {
+    const { t } = await world(closed());
+    const { code, link } = await t.mutation(invites.makeInvite, { for: "Sam" });
+    expect(link).toBe(`https://flol.example/invite/${code}`);
+    vi.stubEnv("SITE_URL", "");
+    await expect(t.mutation(invites.makeInvite, { for: "Jo" })).rejects.toThrow("SITE_URL is empty");
+    vi.stubEnv("SITE_URL", "https://flol.example");
+    expect(await t.query(invites.invites, {})).toHaveLength(1);
+  });
+
+  test("the LEC's Winter split, January's test, is by invite only; the LCK's 2027 file is still open", () => {
+    expect(LEC_2027.settings.signUpOpen).toBe(false);
+    expect(LCK_2027.settings.signUpOpen).toBe(true);
   });
 
   test("with no invite, or a code that isn't one, sign-up is closed and nothing is stored", async () => {
@@ -42,7 +60,7 @@ describe("a closed test signs up only those Craig invites (spec/10, The road to 
 
   test("an invite someone else used turns a second person away", async () => {
     const { t, save } = await world(closed());
-    const code = await t.mutation(invites.makeInvite, { for: "Sam" });
+    const { code } = await t.mutation(invites.makeInvite, { for: "Sam" });
     await save({ invite: code });
     expect(await refusal<SaveRefusal>(save({ invite: code, account: "jo" }))).toEqual({ rule: "inviteUsed" });
   });
@@ -50,7 +68,7 @@ describe("a closed test signs up only those Craig invites (spec/10, The road to 
   test("one invite lets its person into both regions' tests", async () => {
     const { t, save, hasTeam } = await world(closed());
     await t.mutation(internal.world.season.loadSeason, { data: closed("LEC") });
-    const code = await t.mutation(invites.makeInvite, { for: "Sam" });
+    const { code } = await t.mutation(invites.makeInvite, { for: "Sam" });
     await save({ invite: code });
     const g2 = await t.run((ctx) => storeTeam(ctx, "G2"));
     await save({ competition: "LEC", favouriteTeam: g2 });
@@ -60,7 +78,8 @@ describe("a closed test signs up only those Craig invites (spec/10, The road to 
   test("someone already let in uses up nobody else's invite", async () => {
     const { t, save, hasTeam } = await world(closed());
     await t.mutation(internal.world.season.loadSeason, { data: closed("LEC") });
-    const [sams, jos] = [await t.mutation(invites.makeInvite, { for: "Sam" }), await t.mutation(invites.makeInvite, { for: "Jo" })];
+    const { code: sams } = await t.mutation(invites.makeInvite, { for: "Sam" });
+    const { code: jos } = await t.mutation(invites.makeInvite, { for: "Jo" });
     await save({ account: "sam", invite: sams });
     const g2 = await t.run((ctx) => storeTeam(ctx, "G2"));
     await save({ account: "sam", invite: jos, competition: "LEC", favouriteTeam: g2 });
@@ -71,7 +90,7 @@ describe("a closed test signs up only those Craig invites (spec/10, The road to 
 
   test("a refused Save leaves the invite unused", async () => {
     const { t, save } = await world(closed());
-    const code = await t.mutation(invites.makeInvite, { for: "Sam" });
+    const { code } = await t.mutation(invites.makeInvite, { for: "Sam" });
     await refusal(save({ invite: code, teamName: " " }));
     expect((await t.query(invites.invites, {}))[0]!.usedAt).toBeNull();
   });

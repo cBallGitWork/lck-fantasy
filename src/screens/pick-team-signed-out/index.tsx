@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../../convex/_generated/api";
@@ -10,7 +10,7 @@ import { TERMS_VERSION } from "../../../shared/legal";
 import { REGION, REGION_SEASON } from "../../../shared/region";
 import { COMPETITION_ID, NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtures";
 import { FrontDoor, type FrontDoorProps, type SavedTeam } from "./FrontDoor";
-import { forgetGuestSquad, keepGuestSquad, onwardGo, readGuestSquad, withStorage } from "./guestSquad";
+import { forgetGuestSquad, forgetInviteCode, keepGuestSquad, keepInviteCode, onwardGo, readGuestSquad, readInviteCode, withStorage } from "./guestSquad";
 import { countryFrom, EMPTY_SQUAD, guestPlayerOf } from "./pick";
 import { savedOrRefused, type SaveOutcome } from "./save";
 import { teamOption } from "./SignUp";
@@ -30,7 +30,12 @@ const keptSquad = () =>
     return EMPTY_SQUAD;
   }, EMPTY_SQUAD);
 
-const forgetKept = () => withStorage(forgetGuestSquad, undefined);
+/** The account has a team: its guest squad and its invite have done their work. */
+const forgetKept = () =>
+  withStorage((storage) => {
+    forgetGuestSquad(storage);
+    forgetInviteCode(storage);
+  }, undefined);
 
 /** What both front doors share: the visitor's country, the kept squad, kept again on each change. */
 function useGuest() {
@@ -60,11 +65,21 @@ function Shut({ loading }: { loading: boolean }) {
  * read from `frontDoor`, and Save team calls `saveNewTeam`. Points and Owned % show `–` and the list
  * sorts by price until the server keeps them (#678). A signed-in account that already has a team goes
  * to Pick Team, its guest squad dropped (spec/09, Signing in again). A league link opened on the way
- * sends the manager on to Join a league with its code in instead (spec/08, Private leagues).
+ * sends the manager on to Join a league with its code in instead (spec/08, Private leagues). A closed
+ * test's invite link (`/invite/$code`) opens it too, its code kept for Save team to send (spec/10).
  */
 function ServerFrontDoor() {
   const guest = useGuest();
   const navigate = useNavigate();
+  const linkedInvite = useRouterState({
+    select: ({ matches }) => {
+      const match = matches.at(-1);
+      return match?.routeId === PATHS.invite ? match.params.code : undefined;
+    },
+  });
+  useEffect(() => {
+    if (linkedInvite) withStorage((storage) => keepInviteCode(storage, linkedInvite), undefined);
+  }, [linkedInvite]);
   const read = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
   // Once Save team is pressed, the account's new team is the cheer's to announce, not hasTeam's.
   const [saving, setSaving] = useState(false);
@@ -84,7 +99,11 @@ function ServerFrontDoor() {
   const onSave = async ({ squad, answers }: SavedTeam): Promise<SaveOutcome> => {
     setSaving(true);
     const { teamName, favouriteTeam, country } = answers;
-    const outcome = await savedOrRefused(() => saveNewTeam({ ...REGION_SEASON, squad, teamName, favouriteTeam, country, agreedVersion: TERMS_VERSION }), browserZone());
+    const invite = linkedInvite ?? withStorage(readInviteCode, undefined);
+    const outcome = await savedOrRefused(
+      () => saveNewTeam({ ...REGION_SEASON, squad, teamName, favouriteTeam, country, agreedVersion: TERMS_VERSION, ...(invite && { invite }) }),
+      browserZone(),
+    );
     if ("saved" in outcome) forgetKept();
     else setSaving(false);
     return outcome;

@@ -38,6 +38,20 @@ describe("leagues every manager joins", () => {
     expect(await t.run(async (ctx) => (await ctx.db.query("managers").first())?.country)).toBe("KR");
   });
 
+  test.each(["overall", "country", "team"])("nobody leaves, renames or deletes the %s league, or removes a manager from it (spec/08-leagues.md:78)", async (kind) => {
+    const { t, t1 } = await world();
+    const craig = await entryOf(t, "Faker Fan", "GB", t1);
+    const sam = await entryOf(t, "Sam's Squad", "GB", t1);
+    const { _id: league } = (await (await as(t, craig)).query(store.leaguesOf, { entry: craig })).find((l) => l.kind === kind)!;
+    const rows = () => t.run(async (ctx) => ({ league: await ctx.db.get(league), members: await ctx.db.query("leagueEntries").collect() }));
+    const before = await rows();
+    const page = await onPage(t, craig);
+    for (const call of [() => page.leave(league), () => page.rename(league, "Mine"), () => page.delete(league), () => page.remove(league, sam)]) {
+      expect(await refusal(call)).toEqual({ rule: "notMember" });
+    }
+    expect(await rows()).toEqual(before);
+  });
+
   test("an entry never entered into its leagues is a broken row: the change says so and changes nothing", async () => {
     const { t, t1, gen } = await world();
     const entry = await newEntry(t, "Faker Fan", "GB", t1);

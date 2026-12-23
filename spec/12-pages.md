@@ -64,6 +64,7 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - Your Overall tier, with ≈ points to promote and ≈ points clear of demotion
     ([spec/08](08-leagues.md#overall-tiers)).
   - A manager with no team has no Points page, as they have no points (Craig, 28 Nov 2026).
+    Opening it sends them to pick a team, as Home does (Craig, 23 Dec 2026).
   - An address for a week that doesn't exist says so, with a link to the latest week (Craig,
     9 Dec 2026).
   - Its layout is the approved picture (`docs/design/approved/points/`).
@@ -244,7 +245,8 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
   (Craig, 8 Dec 2026).
 - Any signed-out action, such as Follow or opening Points or Leagues, opens one small window with
   two ways on: Log in, for a returning manager, and Pick a team, for someone new. After Log in they
-  land where they clicked (Craig, 9 Dec 2026). A league's own table opened by its address still
+  land where they clicked (Craig, 9 Dec 2026). Live and Perfect game open it too (Craig, 23 Dec
+  2026); Series, Stats and Schedule stay open to all. A league's own table opened by its address still
   shows ([spec/08](08-leagues.md)).
 - **What Flol is:** one line, from Help's intro (Craig, 30 Nov 2026, "Yes to all"). Home alone;
   his no-explainer-lines rule holds everywhere else.

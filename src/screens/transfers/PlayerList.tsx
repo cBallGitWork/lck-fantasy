@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { Cake, cx, Empty, firstClick, formatWon, Menu, Panel, pct, pointsOf, TeamCode, WarnMark } from "../../parts";
+import { Cake, cx, Empty, firstClick, formatWon, Menu, NONE, Panel, pct, pointsOrNone, TeamCode, WarnMark } from "../../parts";
 import { keyFor, PERSON_ROLES, ROLE_NAME, SORT_WORDS, sortLabel, teamLabel, type SortKey } from "../../rift";
 import { ALL, listRows, type ListFilters, type RoleFilter } from "./list";
 import { outOf, type ListPlayer, type Note, type Plan, type SquadPlayer } from "./plan";
@@ -120,9 +120,9 @@ export function PlayerList({
                       </span>
                     </td>
                     <td className="transfers__num num">{formatWon(p.priceWon)}</td>
-                    <td className="transfers__num num">{pointsOf(p.points)}</td>
-                    <td className="transfers__num num">{pct(p.ownedPct)}</td>
-                    <td>{weekAgainst(fixtures, p.team)}</td>
+                    <td className="transfers__num num">{pointsOrNone(p.stats?.points)}</td>
+                    <td className="transfers__num num">{p.stats ? pct(p.stats.ownedPct) : NONE}</td>
+                    <td>{weekAgainst(fixtures, p.team) || NONE}</td>
                     <td className="transfers__act">
                       <button type="button" className="transfers__add" aria-label={keyFor(WORDS.buy, p.name)} onClick={firstClick(() => onBuy(p))}>
                         +

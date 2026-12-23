@@ -177,9 +177,9 @@ describe("the confirm sheet (approved/transfers/1440-confirm.png)", () => {
 
 describe("just after a deadline, while next week loads (spec/03, After a deadline; TR-420)", () => {
   test("the locked line, and Review and confirm off even with transfers made", () => {
-    const out = text(<TransfersPage {...TRANSFERS_PICTURE} loading />);
+    const out = text(<TransfersPage {...TRANSFERS_PICTURE} shut={{ why: WORDS.loading, until: null }} />);
     expectInOrder(out, [WORDS.loading, "Review and confirm ›"]);
-    expect(html(<TransfersPage {...TRANSFERS_PICTURE} loading />)).toMatch(/<button[^>]*disabled=""[^>]*>Review and confirm/);
+    expect(html(<TransfersPage {...TRANSFERS_PICTURE} shut={{ why: WORDS.loading, until: null }} />)).toMatch(/<button[^>]*disabled=""[^>]*>Review and confirm/);
   });
 });
 

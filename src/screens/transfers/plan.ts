@@ -7,19 +7,24 @@ import { teamFull } from "../../parts";
 import { ROLE_KEYS, ROLE_NAME, SQUAD_SLOTS, type Mark, type PersonRole, type SquadSlot } from "../../rift";
 import { added, removed, restored, roleEmpty, WORDS } from "./words";
 
-/** A player or coach as Transfers shows him: price in won, the last week's points, form, season total. */
-export interface ListPlayer {
-  id: string;
-  name: string;
-  team: string;
-  role: PersonRole;
-  priceWon: number;
+/** A player's figures: the last week's points, form, season total and owned. */
+interface PlayerFigures {
   /** The last week's points. */
   weekPoints: number;
   form: number;
   /** Season points. */
   points: number;
   ownedPct: number;
+}
+
+/** A player or coach as Transfers shows him: price in won, and his figures, none until the server keeps them. */
+export interface ListPlayer {
+  id: string;
+  name: string;
+  team: string;
+  role: PersonRole;
+  priceWon: number;
+  stats: PlayerFigures | null;
 }
 
 /** One of the nine: his slot, his sell price, his C. */
@@ -48,8 +53,8 @@ export interface TransferRules {
   hitPoints: number;
   /** Players and coach from one LCK team, at most. */
   teamCap: number;
-  /** The bank before any transfer made now, in won. */
-  bank: number;
+  /** The bank before any transfer made now, in won; null with the budget off. */
+  bank: number | null;
 }
 
 /** A step's outcome: the plan after it, and the toast that says what happened or why not. */

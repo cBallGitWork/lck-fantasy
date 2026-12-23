@@ -19,7 +19,8 @@ export function YourTransfers({
   /** The count, or `Unlimited`. */
   free: number | string;
   hit: number;
-  bank: number;
+  /** Null with the budget off. */
+  bank: number | null;
   /** Each sold slot: who went out, who came in (none yet), and what it costs. */
   draft: (Move & { hit: number })[];
   /** Why Review and confirm is off, or nothing. */
@@ -40,7 +41,7 @@ export function YourTransfers({
         </div>
         <div>
           <dt>{WORDS.bank}</dt>
-          <dd className={cx("num", bank < 0 ? "transfers__chip-red" : "transfers__chip-green")}>{formatWon(bank)}</dd>
+          <dd className={cx("num", bank !== null && (bank < 0 ? "transfers__chip-red" : "transfers__chip-green"))}>{bank === null ? NONE : formatWon(bank)}</dd>
         </div>
       </dl>
       <ul className="transfers__draft">

@@ -16,7 +16,7 @@ test("passed, the plan clears, the sheet closes, Confirm locks and the countdown
   const out = text(<TransfersPage {...props} />);
   expect(out).not.toContain(planned);
   expect(out).not.toContain(WORDS.sheetTitle);
-  expectInOrder(out, [`Deadline ${TRANSFERS_PICTURE.nextDeadline.local} 6d 23h 59m`, "Free transfers0", "Cost0", WORDS.loading, "Review and confirm ›"]);
+  expectInOrder(out, [`Deadline ${TRANSFERS_PICTURE.nextDeadline!.local} 6d 23h 59m`, "Free transfers0", "Cost0", WORDS.loading, "Review and confirm ›"]);
   expect(html(<TransfersPage {...props} />)).toMatch(/<button[^>]*disabled=""[^>]*>Review and confirm/);
 });
 

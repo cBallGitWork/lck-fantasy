@@ -10,7 +10,7 @@ export function reviewBlock(squad: SquadPlayer[], plan: Plan, rules: TransferRul
   const empty = emptySlots(plan);
   if (empty > 0) return toBuy(empty);
   if (transfersMade(squad, plan) === 0) return WORDS.noChanges;
-  if (bankNow(squad, plan, rules.bank) < 0) return WORDS.overBudget;
+  if ((bankNow(squad, plan, rules.bank) ?? 0) < 0) return WORDS.overBudget;
   return undefined;
 }
 

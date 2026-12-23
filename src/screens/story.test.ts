@@ -48,7 +48,7 @@ describe("one owned % a player", () => {
   test("Home's star and flop, Points' Your week, Transfers, Pick Team and the card all show Stats'", () => {
     for (const p of [...HOME_LIVE.week.starFlop!.stars, ...HOME_LIVE.week.starFlop!.flops]) expect(p.eoPct, p.name).toBe(statsOf(p.name).ownedPct);
     for (const [, week] of POINTS_WEEKS) for (const p of week.yourWeek) expect(p.ownedPct, p.name).toBe(statsOf(p.name).ownedPct);
-    for (const p of [...TRANSFERS_NOW.squad, ...TRANSFERS_NOW.players]) expect(p.ownedPct, p.name).toBe(statsOf(p.name).ownedPct);
+    for (const p of [...TRANSFERS_NOW.squad, ...TRANSFERS_NOW.players]) expect(p.stats?.ownedPct, p.name).toBe(statsOf(p.name).ownedPct);
     for (const p of Object.values(PICK_TEAM_DATA.players)) expect(p.stats?.ownedPct, p.name).toBe(statsOf(p.name).ownedPct);
     expect(CARD_FROM_PICK_TEAM.ownedPct).toBe(statsOf("Faker").ownedPct);
   });

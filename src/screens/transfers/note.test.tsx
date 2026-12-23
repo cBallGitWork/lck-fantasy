@@ -26,7 +26,10 @@ vi.mock("../../parts", async (actual) => {
 const beforeDeadline = Date.parse(TRANSFERS_PICTURE.deadline.at) - MS_PER_MINUTE;
 const clock = { now: beforeDeadline };
 
-const draw = () => TransfersPage({ ...TRANSFERS_PICTURE, initialPlan: EMPTY_PLAN, now: () => clock.now });
+/** The nine as the server has them. */
+const held = { squad: TRANSFERS_PICTURE.squad };
+
+const draw = () => TransfersPage({ ...TRANSFERS_PICTURE, squad: held.squad, initialPlan: EMPTY_PLAN, now: () => clock.now });
 
 const kingen = TRANSFERS_PICTURE.players.find((p) => p.name === "Kingen")!;
 const sellSiwoo: Step = (page) => given(page, RiftSquad).onSell("flex");
@@ -35,9 +38,15 @@ const passDeadline: Step = () => {
   clock.now = beforeDeadline + 2 * MS_PER_MINUTE;
 };
 
+/** Siwoo sold for Kingen on another page. */
+const confirmElsewhere: Step = () => {
+  held.squad = held.squad.map((p) => (p.name === "Siwoo" ? { ...kingen, slot: p.slot } : p));
+};
+
 /** The note's words after the steps. */
 function noteAfter(...steps: Step[]): string | undefined {
   clock.now = beforeDeadline;
+  held.squad = TRANSFERS_PICTURE.squad;
   return html(<Stepped draw={draw} steps={steps} />).match(/class="transfers__note" role="status">(.*?)<\/p>/)?.[1];
 }
 
@@ -51,6 +60,7 @@ test.each<[string, Step[]]>([
   ["Undo", [(page) => given(page, Confirmed).onUndo("c2")]],
   ["Confirm", [(page) => given(page, YourTransfers).onReview(), (page) => given(page, ConfirmSheet).onConfirm()]],
   ["the deadline passing", [passDeadline]],
+  ["a confirm made on another page", [confirmElsewhere]],
 ])("%s clears it with the changes", (_name, steps) => {
   expect(noteAfter(sellSiwoo, buyKingen, ...steps)).toBe("");
 });

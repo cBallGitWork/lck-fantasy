@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
+import type { Transfer } from "./budget";
 import {
-  bdd, canyon, chovy, coach, doran, faker, ktCoach, lucid, oner, peyz, REGULAR_SETTINGS, ruler, showmaker, validSquad, withStarter, zeus,
+  bdd, canyon, chovy, coach, doran, faker, ktCoach, lucid, oner, peyz, player, REGULAR_SETTINGS, ruler, showmaker, validSquad, withStarter, zeus,
 } from "./squads.fixture";
 import { arrangeByRole, transferProblems } from "./squadAfterTransfers";
 import type { Squad, StarterSlot } from "./squad";
@@ -84,6 +85,35 @@ describe("a transfer of any role for any role", () => {
       expect(starterIn(crossed, "flex")).toBe(faker);
       expect(crossed.bench).toEqual([bdd, lucid]);
       expect(arrangeByRole(validSquad(), [{ out: oner, in: canyon }, { out: ruler, in: faker }])).toEqual(crossed);
+    });
+  });
+
+  describe("two new players of one role: the one bought for the starter starts, in any order (Craig, 23 Dec 2026)", () => {
+    const cuzz = player("cuzz", "kt", "jungle");
+    /** The squad after `transfers`, the same whatever order they were made in. */
+    const inAnyOrder = (...transfers: Transfer[]) => {
+      const after = arrangeByRole(validSquad(), transfers);
+      for (const [i, first] of transfers.entries()) {
+        const rest = transfers.filter((_, j) => j !== i);
+        expect(arrangeByRole(validSquad(), [first, ...rest])).toEqual(after);
+        expect(arrangeByRole(validSquad(), [first, ...rest.reverse()])).toEqual(after);
+      }
+      return after;
+    };
+
+    test("bought for the jungler himself", () => {
+      const after = inAnyOrder({ out: oner, in: canyon }, { out: bdd, in: cuzz });
+      expect([starterIn(after, "jungle"), after.bench]).toEqual([canyon, [cuzz, lucid]]);
+    });
+
+    test("bought for another role's starter, the jungler sold too", () => {
+      const after = inAnyOrder({ out: oner, in: faker }, { out: chovy, in: canyon }, { out: bdd, in: cuzz });
+      expect([starterIn(after, "jungle"), starterIn(after, "mid"), after.bench]).toEqual([canyon, faker, [cuzz, lucid]]);
+    });
+
+    test("bought for the flex, the jungler sold for a mid: he takes jungle, the mid the flex, and the bench's stays there", () => {
+      const after = inAnyOrder({ out: oner, in: faker }, { out: ruler, in: canyon }, { out: bdd, in: cuzz });
+      expect([starterIn(after, "jungle"), starterIn(after, "flex"), after.bench]).toEqual([canyon, faker, [cuzz, lucid]]);
     });
   });
 

@@ -9,7 +9,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internalAction, internalMutation, internalQuery, type ActionCtx, type QueryCtx } from "../_generated/server";
 import { hasOpenAlert, raiseAlert, raiseAlertOnce } from "../admin/alerts";
 import { isSim, markPlaying, now } from "../admin/clock";
-import { beingRead } from "../feeds/live";
+import { beingRead, stopReplay } from "../feeds/live";
 import { errorText } from "../helpers";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
 import { countedSeries } from "../schema";
@@ -17,7 +17,7 @@ import { moveRun } from "../squads/priceMoveStore";
 import { requireSeasonById } from "../world/season";
 import { isFinalSeries, pairKey } from "../world/series";
 import { teamCodesOf } from "../world/teams";
-import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_SECOND } from "../../shared/time";
+import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_MINUTE, MS_PER_SECOND } from "../../shared/time";
 import { sum } from "../../shared/sum";
 import { zoneDate } from "../../shared/zone";
 import { pressArg } from "./entryGameweeks";
@@ -38,6 +38,11 @@ type Step = Storing | "figures" | "replays";
 
 /** How often a sim press looks whether the day's replays are over. */
 const REPLAYS_CHECK_MS = 10 * MS_PER_SECOND;
+/** How long the day's replays may go with no new reading before they are stopped: a replay is read every few
+ *  seconds, and one whose read died, as when the site is deployed, would never end. */
+const REPLAYS_QUIET_MS = 2 * MS_PER_MINUTE;
+/** How far the day's replays had got when a press last looked, and how many looks running found the same. */
+const waitedArg = v.optional(v.object({ readTo: v.string(), looks: v.number() }));
 
 /** How long after its deadline a gameweek should be over, an LCK week long: from then an admin is told
  *  what it waits for, and a week the league page never listed no longer waits for the page. */
@@ -79,11 +84,11 @@ export const isOpen = ({ deadline, state }: Doc<"gameweeks">, at: number): boole
  *  which books what is left of the press (`then`). One that throws stops the press and is an admin alert:
  *  the next press runs it again. */
 export const playWeek = internalAction({
-  args: { ...weekArgs, then: pressArg },
-  handler: async (ctx, { then, ...week }): Promise<null> => {
+  args: { ...weekArgs, then: pressArg, waited: waitedArg },
+  handler: async (ctx, { then, waited, ...week }): Promise<null> => {
     try {
       const done = await finishWeek(ctx, week);
-      if (done === "replays") await ctx.runMutation(internal.gameweeks.finishWeek.playWeekLater, { ...week, then });
+      if (done === "replays") await ctx.runMutation(internal.gameweeks.finishWeek.playWeekLater, { ...week, then, waited });
       else if (done === "stored") await ctx.scheduler.runAfter(0, internal.admin.seasonCheck.checkGameweek, { ...week, cursor: null, then });
       else await ctx.runMutation(internal.gameweeks.entryGameweeks.bookLeft, { season: week.season, left: then });
     } catch (e) {
@@ -94,12 +99,18 @@ export const playWeek = internalAction({
   },
 });
 
-/** Books a gameweek's step again, the press still playing. */
+/** Books a gameweek's step again, the press still playing, and stops replays gone quiet. */
 export const playWeekLater = internalMutation({
-  args: { ...weekArgs, then: pressArg },
-  handler: async (ctx, args): Promise<null> => {
+  args: { ...weekArgs, then: pressArg, waited: waitedArg },
+  handler: async (ctx, { waited, ...args }): Promise<null> => {
+    const replays = await beingRead(ctx);
+    const readTo = replays.map((replay) => `${replay.esportsGameId}:${replay.reading?.lastFrameAt ?? 0}`).join();
+    const looks = waited?.readTo === readTo ? waited.looks + 1 : 0;
+    if (looks * REPLAYS_CHECK_MS >= REPLAYS_QUIET_MS) {
+      for (const replay of replays) await stopReplay(ctx, replay, `no new reading for ${REPLAYS_QUIET_MS / MS_PER_MINUTE} minutes`);
+    }
     await markPlaying(ctx, true);
-    await ctx.scheduler.runAfter(REPLAYS_CHECK_MS, internal.gameweeks.finishWeek.playWeek, args);
+    await ctx.scheduler.runAfter(REPLAYS_CHECK_MS, internal.gameweeks.finishWeek.playWeek, { ...args, waited: { readTo, looks } });
     return null;
   },
 });

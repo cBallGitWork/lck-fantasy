@@ -79,8 +79,7 @@ export const storeLiveRead = internalMutation({
     // The sim's clock stands still while a replay plays, and its stored game won't change: one that can't
     // be read is down at once and read no more, so it holds nothing up (spec/15, The clock).
     if (isSim() && problem !== undefined) {
-      await ctx.db.patch(row._id, { state: "down", lastError: problem });
-      await raiseAlert(ctx, { kind: "feedDown", message: `Replay of game ${esportsGameId} stopped: ${problem}. Its points come from its settled stats.`, names: [esportsGameId], season: row.season }, home);
+      await stopReplay(ctx, row, problem);
       return;
     }
     // A game with no reading yet hasn't started, so it is never down (spec/11, Live).
@@ -104,6 +103,14 @@ export const storeLiveRead = internalMutation({
     await readAgain(ctx, esportsGameId, live.pollSeconds);
   },
 });
+
+/** A sim's replay that can't go on: down, with an alert, so it holds nothing up (spec/15, The clock). */
+export async function stopReplay(ctx: MutationCtx, row: Doc<"liveFrames">, problem: string): Promise<void> {
+  const { home } = await liveSettings(ctx, row);
+  const { esportsGameId, season } = row;
+  await ctx.db.patch(row._id, { state: "down", lastError: problem });
+  await raiseAlert(ctx, { kind: "feedDown", message: `Replay of game ${esportsGameId} stopped: ${problem}. Its points come from its settled stats.`, names: [esportsGameId], season }, home);
+}
 
 /** The games still being read. On the sim every live game is a replay; one whose feed went down has
  *  raised its alert, so it holds nothing up. */

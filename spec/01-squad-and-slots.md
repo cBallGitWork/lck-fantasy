@@ -48,7 +48,8 @@ FPL's rule, with role in place of formation:
 ## The coach
 
 - The coach slot is the team. It scores the team's play (wins, towers, drakes and the like),
-  never its players' points. The head coach is only its face and name. What it scores and how
+  never its players' points. The head coach is only its face and name,
+  and every page shows him by name, `T1 Tom` (Craig, 23 Dec 2026). What it scores and how
   much is settled by the scoring grill ([spec/05](05-scoring.md)).
 - A team with no series in the gameweek scores 0 in the coach slot.
 - The coach counts towards the cap on players from one team ([spec/10](10-season-and-gameweeks.md)

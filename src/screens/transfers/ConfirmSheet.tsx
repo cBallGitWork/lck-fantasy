@@ -16,7 +16,7 @@ function Side({ p }: { p: ListPlayer }) {
 
 /**
  * The confirm sheet (transfers.html?s=confirm, approved/transfers/1440-confirm.png): in a heavy frame,
- * one row a transfer, out → in with each price; then Free transfers used, Cost and Bank; the deadline,
+ * one row a transfer, out → in with each price; then Free transfers used, Cost and Budget; the deadline,
  * Back and Confirm.
  */
 export function ConfirmSheet({

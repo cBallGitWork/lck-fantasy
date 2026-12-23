@@ -240,7 +240,7 @@ describe("live (1440-live.png)", () => {
   const out = html(view);
 
   test("shows the score so far, Live and Not final, Watch ›, and the live game's Live tag and clock", () => {
-    expectInOrder(text(view), ["T1", "4–1", "1–0", "3–2 · Dplus KIA", "DK", "Live", "Not final", "Solo kills and steals count once final", "Bo3 · Split 1 Week 3 · Sat 16 Jan", "10:30amWatch ›", "Game 1", "T1 won", "31:42", "VOD ↗", "Game 2", "Live", "14:20"]);
+    expectInOrder(text(view), ["T1", "4–1", "1–0", "3–2 · Dplus KIA", "DK", "Live", "Not final", "Bo3 · Split 1 Week 3 · Sat 16 Jan", "10:30amWatch ›", "Game 1", "T1 won", "31:42", "VOD ↗", "Game 2", "Live", "14:20"]);
     expect(out).toContain('href="/live"');
     expect(text(view).match(/14:20/g)).toHaveLength(1);
   });

@@ -93,7 +93,7 @@ export const HEADS = {
   weeksSeries: "This week's series",
   allLeagues: "All leagues",
   freeTransfers: "Free transfers",
-  bank: "Bank",
+  bank: "Budget",
 } as const;
 
 /** The words the player card and the coach card both show. */

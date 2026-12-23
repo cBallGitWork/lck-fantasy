@@ -67,7 +67,7 @@ Craig, 21 Dec 2026; roles kept, 22 Dec 2026.
   or the flex. Example: five T1 starters over budget is fine; a mid in the top slot is not.
 - Roles were off in the first version; looser slots bring too many bugs (Craig, 22 Dec 2026).
 - Its transfers are free and unlimited, as FPL's Free Hit: Transfers reads Free transfers
-  `Unlimited`, Cost `0` and Bank `No limit` (Craig, 23 Dec 2026, on the picture).
+  `Unlimited`, Cost `0` and Budget `No limit` (Craig, 23 Dec 2026, on the picture).
 - At the next deadline the squad saved before Limitless comes back, with its bank.
 - A −6 confirmed before Limitless stays, unlike Remake's, and that transfer can't be undone while
   Limitless is on: he is in the squad that comes back (Craig, 23 Dec 2026). Example: Zeus bought at

@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { allPicks, type Squad } from "../../../convex/squads/squad";
 import { Cake, cx, Deadline, formatWon, MainAction, NO_SIGN_IN, NONE, OutlinedKey, PageFrame, PageHead, Toast, ViewToggle, type SignIn, type SaveOutcome } from "../../parts";
-import { BENCH_SLOTS, BenchBar, BenchTile, firstSort, isBench, keyFor, LINEUP_ORDER, Rift, RIFT_SLOTS, RIFT_VIEW, ROLE_NAME, SQUAD_SLOTS, squadSize, Tile, type SquadSlot } from "../../rift";
+import { BENCH_SLOTS, BenchBar, BenchTile, firstSort, isBench, keyFor, LINEUP_ORDER, Rift, RIFT_SLOTS, RIFT_VIEW, ROLE_NAME, SQUAD_SLOTS, Tile, type SquadSlot } from "../../rift";
 import { PlayerList, type ListFilters } from "./PlayerList";
 import {
   add,
@@ -198,7 +198,7 @@ export function FrontDoor(props: FrontDoorProps) {
         </MainAction>
       </div>
       {step === "logIn" && <LogInSheet onContinue={signInWith} onClose={() => setStep(0)} />}
-      {step === 1 && <SignUpStepOne squadSize={squadSize(rules.squad)} onContinue={signInWith} onClose={() => setStep(0)} />}
+      {step === 1 && <SignUpStepOne onContinue={signInWith} onClose={() => setStep(0)} />}
       {step === 2 && (
         <SignUpStepTwo
           answers={answers}

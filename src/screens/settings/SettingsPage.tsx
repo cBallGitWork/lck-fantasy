@@ -1,5 +1,4 @@
-import { useId, type ReactNode } from "react";
-import { TEAMS } from "../../fixtures/week3";
+import { useId } from "react";
 import {
   Deadline,
   HangulBanner,
@@ -13,7 +12,6 @@ import {
   Select,
   TabPanel,
   Tabs,
-  Tag,
   timeIn,
   ViewToggle,
 } from "../../parts";
@@ -129,16 +127,7 @@ function Banner({ values }: { values: SettingsValues }) {
   );
 }
 
-function Locked({ children }: { children: ReactNode }) {
-  return (
-    <span className="settings__locked">
-      <b className="settings__locked-value">{children}</b>
-      <Tag>{WORDS.locked}</Tag>
-    </span>
-  );
-}
-
-/** Team: name, hangul banner and its preview (none in the LEC, spec/16), favourite team, country. */
+/** Team: name, hangul banner and its preview (none in the LEC, spec/16), favourite team, country, both greyed once `locked`. */
 function TeamTab({ draft, onChange, locked, nameMax, countries }: SettingsProps) {
   return (
     <section>
@@ -152,18 +141,10 @@ function TeamTab({ draft, onChange, locked, nameMax, countries }: SettingsProps)
         </Row>
       )}
       <Row label={WORDS.favouriteTeam}>
-        {locked ? (
-          <Locked>{TEAMS[draft.favouriteTeam]}</Locked>
-        ) : (
-          <Select label={WORDS.favouriteTeam} value={draft.favouriteTeam} options={TEAM_OPTIONS} onChange={(favouriteTeam) => onChange({ favouriteTeam })} />
-        )}
+        <Select label={WORDS.favouriteTeam} value={draft.favouriteTeam} options={TEAM_OPTIONS} locked={locked} onChange={(favouriteTeam) => onChange({ favouriteTeam })} />
       </Row>
       <Row label={WORDS.country}>
-        {locked ? (
-          <Locked>{draft.country}</Locked>
-        ) : (
-          <Select label={WORDS.country} value={draft.country} options={plainOptions(countries)} onChange={(country) => onChange({ country })} />
-        )}
+        <Select label={WORDS.country} value={draft.country} options={plainOptions(countries)} locked={locked} onChange={(country) => onChange({ country })} />
       </Row>
     </section>
   );

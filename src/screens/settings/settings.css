@@ -84,16 +84,7 @@
   font-size: var(--size-lead);
 }
 
-/* This row, the switch and Account's keys wrap on a narrow window rather than widen the page (#592). */
-.settings__locked {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-3);
-}
-.settings__locked-value {
-  font-weight: var(--w-semi);
-}
+/* The switch and Account's keys wrap on a narrow window rather than widen the page (#592). */
 .settings__switch {
   display: flex;
   flex-wrap: wrap;

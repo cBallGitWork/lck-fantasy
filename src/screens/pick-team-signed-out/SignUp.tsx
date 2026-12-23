@@ -4,7 +4,7 @@ import { teamName } from "../../fixtures/competition";
 import { Field, GoLink, MainAction, Modal, OutlinedKey, plainOptions, ProviderMark, Select, SheetKeys, Time, type SignIn } from "../../parts";
 import { PATHS } from "../../paths";
 import { capName, isBlankName, nameLength } from "../../../shared/names";
-import { continueWith, keptLead, SIGN_IN_FAILED, SIGN_IN_NOT_OPEN, stepOf, WORDS } from "./words";
+import { continueWith, SIGN_IN_FAILED, SIGN_IN_NOT_OPEN, stepOf, WORDS } from "./words";
 
 const PROVIDERS = ["Google", "Discord"] as const;
 export type Provider = (typeof PROVIDERS)[number];
@@ -52,19 +52,18 @@ function Step({ of }: { of: 1 | 2 }) {
   return <span className="pick-team-signed-out__step quiet num">{stepOf(of)}</span>;
 }
 
-/** Step 1, on Save team: sign in with Google or Discord. `squadSize` is the competition's, from its data. */
-export function SignUpStepOne({ squadSize, onContinue, onClose }: { squadSize: number; onContinue: (provider: Provider) => void; onClose: () => void }) {
+/** Step 1, on Save team: sign in with Google or Discord. */
+export function SignUpStepOne({ onContinue, onClose }: { onContinue: (provider: Provider) => void; onClose: () => void }) {
   return (
     <Modal kind="sheet" title={WORDS.saveTitle} onClose={onClose}>
       <Step of={1} />
-      <p className="pick-team-signed-out__lead">{keptLead(squadSize)}</p>
       <Providers onContinue={onContinue} />
     </Modal>
   );
 }
 
 /** Log in (spec/09, Signing in again; Craig, 10 Dec 2026): step 1's sheet titled Log in, with no step
- *  count and no kept-squad line. */
+ *  count. */
 export function LogInSheet({ onContinue, onClose }: { onContinue: (provider: Provider) => void; onClose: () => void }) {
   return (
     <Modal kind="sheet" title={WORDS.logIn} onClose={onClose}>

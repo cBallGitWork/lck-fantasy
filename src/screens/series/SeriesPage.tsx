@@ -129,13 +129,10 @@ function Played({ series, live, final = false, account, openOn }: { series: Play
       <Scorebug home={home} away={away} middle={score(series.score)} loser={loser} />
       <Meta when={when} watch={live} end={<YouAverage line={series.line} />}>
         {live ? (
-          <>
-            <span className="series__tags">
-              <LiveTag />
-              <NotFinalTag />
-            </span>
-            <span>{WORDS.liveNote}</span>
-          </>
+          <span className="series__tags">
+            <LiveTag />
+            <NotFinalTag />
+          </span>
         ) : (
           <FinalTag final={final} />
         )}

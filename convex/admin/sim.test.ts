@@ -95,7 +95,12 @@ async function press(t: ReturnType<typeof convexTest>, competition = "LCK") {
 /** The press done and every replay still being read final, as its jobs and last windows would make them. */
 async function finishReplays(t: Awaited<ReturnType<typeof setUp>>) {
   await t.run(async (ctx) => {
-    await ctx.db.patch((await ctx.db.query("simClock").unique())!._id, { playing: undefined });
+    const clock = (await ctx.db.query("simClock").unique())!;
+    await ctx.db.patch(clock._id, { playing: undefined });
+    const moved = new Set((await ctx.db.query("priceMoves").collect()).map((move) => move.gameweek));
+    for (const { season, number, deadline } of await ctx.db.query("gameweeks").collect()) {
+      if (deadline <= clock.now && !moved.has(number)) await ctx.db.insert("priceMoves", { season, gameweek: number, at: clock.now, moved: null });
+    }
     const rows = await ctx.db.query("liveFrames").withIndex("by_state", (q) => q.eq("state", "polling")).collect();
     for (const row of rows) await ctx.db.patch(row._id, { state: "finished" });
   });
@@ -104,7 +109,7 @@ async function finishReplays(t: Awaited<ReturnType<typeof setUp>>) {
 describe("the admin's Sim page (#398)", () => {
   test("shows the sim's moment, and whether a game is left", async () => {
     const t = await setUp();
-    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(0, 12), gamesLeft: true, playing: false, replaying: 0 });
+    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(0, 12), gamesLeft: true, moveLeft: false, playing: false, replaying: 0 });
   });
 
   test("Next day says the day it played to, its series and the deadline it passed", async () => {
@@ -113,7 +118,7 @@ describe("the admin's Sim page (#398)", () => {
     await finishReplays(t);
     expect(await asAdmin(t).mutation(sim.nextDay, await press(t))).toEqual({ to: kst(4, 0), series: 1, deadlines: [2] });
     await finishReplays(t);
-    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(4, 0), gamesLeft: false, playing: false, replaying: 0 });
+    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(4, 0), gamesLeft: false, moveLeft: false, playing: false, replaying: 0 });
     expect(await asAdmin(t).mutation(sim.nextDay, await press(t))).toEqual({ to: null, series: 0, deadlines: [] });
   });
 
@@ -166,7 +171,7 @@ describe("the admin's Sim page (#398)", () => {
     expect(await t.run((ctx) => ctx.db.query("liveFrames").collect())).toEqual([]);
     // Each gameweek it played games in has its entries' points stored (#622), a deadline at a time.
     await t.finishAllScheduledFunctions(vi.runAllTimers);
-    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(4, 0), gamesLeft: false, playing: false, replaying: 0 });
+    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(4, 0), gamesLeft: false, moveLeft: false, playing: false, replaying: 0 });
     const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
     expect(jobs.filter((job) => job.name.includes("storeGameweekPoints")).map((job) => (job.args[0] as { gameweek: number }).gameweek)).toEqual([1, 1, 2]);
   });
@@ -305,6 +310,27 @@ describe("a press into Split 2 (spec/03, Between the splits)", () => {
     expect((await weekOf(t, entry, 2))!.savedFor).toBe(2);
     expect(await t.run((ctx) => ctx.db.query("priceMoves").withIndex("by_gameweek", (q) => q.eq("season", season).eq("gameweek", 2)).collect())).toHaveLength(1);
     expect(await points()).toHaveLength(1);
+  });
+
+  test.each([["Next day", sim.nextDay], ["Play to end", sim.playToEnd]])("%s runs a price move that failed at the season's last deadline again, with no game left (#768)", async (_name, pressed) => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    const { t, entry } = await intoSplit2();
+    const points = () => t.run((ctx) => ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", 2)).collect());
+    await pricesFrom(t, NEVER);
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    await asAdmin(t).mutation(sim.playToEnd, await press(t));
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    logged.mockRestore();
+    expect(await asAdmin(t).query(sim.simState, {})).toMatchObject({ gamesLeft: false, moveLeft: true, playing: false });
+
+    await pricesFrom(t, 1);
+    const { at } = await press(t);
+    expect(await asAdmin(t).mutation(pressed, { competition: "LCK", at })).toEqual({ to: at, series: 0, deadlines: [] });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(await points()).toHaveLength(1);
+    expect(await asAdmin(t).query(sim.simState, {})).toMatchObject({ now: at, moveLeft: false, playing: false });
+    // Nothing failed and no game left: a press plays nothing.
+    expect(await asAdmin(t).mutation(pressed, { competition: "LCK", at })).toEqual({ to: null, series: 0, deadlines: [] });
   });
 });
 

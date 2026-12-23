@@ -15,12 +15,13 @@ import { gamesBetween, isSim, markPlaying, nextGame, playNextDay, playToNextStop
 import { MS_PER_DAY } from "../../shared/time";
 
 /** The Sim page: not the sim, a sim whose clock isn't started, or its moment, whether a game is left,
+ *  whether a passed deadline's price move is still to be stored (one that failed, once no press is playing),
  *  whether the last press is still playing and how many games are still replaying. */
-export type SimState = { sim: false } | { sim: true; now: null } | { sim: true; now: number; gamesLeft: boolean; playing: boolean; replaying: number };
+export type SimState = { sim: false } | { sim: true; now: null } | { sim: true; now: number; gamesLeft: boolean; moveLeft: boolean; playing: boolean; replaying: number };
 
 /** What a press plays: the clock's new moment (null when no game was left; for Play to end, the season's
- *  end, reached a deadline at a time), the series it plays and the gameweeks whose deadlines it passes; or that it was ignored, as another press had already
- *  moved the clock from the moment it was pressed at. */
+ *  end, reached a deadline at a time), the series it plays and the gameweeks whose deadlines it passes;
+ *  or that it was ignored, as another press had already moved the clock from the moment it was pressed at. */
 export type Played = { to: number | null; series: number; deadlines: number[] } | { ignored: true };
 
 export const simState = query({
@@ -30,7 +31,9 @@ export const simState = query({
     if (!isSim()) return { sim: false };
     const clock = await simClock(ctx);
     if (clock === null) return { sim: true, now: null };
-    return { sim: true, now: clock.now, gamesLeft: (await nextGame(ctx, clock.now)) !== null, playing: pressPlaying(clock), replaying: (await replaying(ctx)).length };
+    const competitions = await ctx.db.query("competitions").collect();
+    const moves = await Promise.all(competitions.map(({ name }) => anyMoveDue(ctx, name, clock.now)));
+    return { sim: true, now: clock.now, gamesLeft: (await nextGame(ctx, clock.now)) !== null, moveLeft: moves.includes(true), playing: pressPlaying(clock), replaying: (await replaying(ctx)).length };
   },
 });
 
@@ -57,7 +60,7 @@ export const nextDay = mutation({
   handler: async (ctx, { competition, at }): Promise<Played> => {
     if (!(await requirePress(ctx, at))) return IGNORED;
     const move = await playNextDay(ctx, competition);
-    if (move.to === null) return NOTHING_LEFT;
+    if (move.to === null) return retryMoves(ctx, competition, move.from);
     const games = await gamesBetween(ctx, move.from, move.to);
     await replayDay(ctx, competition, games);
     await bookPress(ctx, competition, move, false);
@@ -71,7 +74,7 @@ export const playToEnd = mutation({
   handler: async (ctx, { competition, at }): Promise<Played> => {
     if (!(await requirePress(ctx, at))) return IGNORED;
     const rest = await restOfSeason(ctx, competition);
-    if (rest.to === null) return NOTHING_LEFT;
+    if (rest.to === null) return retryMoves(ctx, competition, rest.from);
     await bookPress(ctx, competition, await playToNextStop(ctx, competition), true);
     return { to: rest.to, series: await seriesLeft(ctx, rest.from), deadlines: await deadlinesPassed(ctx, competition, rest) };
   },
@@ -89,7 +92,13 @@ export const finishPress = internalMutation({
   },
 });
 
-const NOTHING_LEFT: Played = { to: null, series: 0, deadlines: [] };
+/** A press with no game left: a price move that failed at the season's end runs again, with the points and
+ *  test managers that waited for it, the clock staying put; with none, nothing is left to play. */
+async function retryMoves(ctx: MutationCtx, competition: string, at: number): Promise<Played> {
+  if (!(await anyMoveDue(ctx, competition, at))) return { to: null, series: 0, deadlines: [] };
+  await bookPress(ctx, competition, { from: at, to: at }, false);
+  return { to: at, series: 0, deadlines: [] };
+}
 
 /** The series whose game 1 starts after `from`, counted from the series rows: the season's games, each
  *  with its Leaguepedia page, are more than one mutation may read. A series ending more than a day
@@ -144,6 +153,12 @@ async function movesDue(ctx: QueryCtx, season: Id<"seasons">, gameweeks: readonl
   const passed = gameweeks.filter((gameweek) => gameweek.deadline <= to);
   const runs = await Promise.all(passed.map((gameweek) => moveRun(ctx, season, gameweek.number)));
   return passed.filter((_, i) => runs[i] === null);
+}
+
+/** Whether any of the competition's passed deadlines has no price move stored. */
+async function anyMoveDue(ctx: QueryCtx, name: string, at: number): Promise<boolean> {
+  const due = await Promise.all((await seasonsOf(ctx, name)).map(({ season, gameweeks }) => movesDue(ctx, season._id, gameweeks, at)));
+  return due.some((gameweeks) => gameweeks.length > 0);
 }
 
 /** The competition's gameweeks whose deadlines fall in the move, in order. */

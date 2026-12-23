@@ -57,6 +57,22 @@ describe("a player moving team mid-split (TR-602)", () => {
     ]);
   });
 
+  test("he moves from his newest team by gameweek, whatever order his prices were stored in", async () => {
+    const { t, move, pass } = await moving();
+    await pass(1);
+    await t.run(async (ctx) => {
+      const season = (await ctx.db.query("seasons").first())!._id;
+      await ctx.db.insert("priceMoves", { season, gameweek: 1, at: Date.now(), moved: null });
+      const { fromGameweek, team, role, handle, won, _id } = (await ctx.db.query("prices").collect()).find((row) => row.handle === "Zeus")!;
+      const first = { season, fromGameweek, team, role, handle, won };
+      await ctx.db.delete(_id);
+      await ctx.db.insert("prices", { ...first, fromGameweek: 2, team: "KT" });
+      await ctx.db.insert("prices", first);
+    });
+    expect(await refusal(move("Zeus", "KT"))).toEqual({ rule: "sameTeam", team: "KT" });
+    expect(await move("Zeus", "HLE")).toEqual({ gameweek: 2 });
+  });
+
   test("a move names a player on sale, another of the competition's teams, and comes from an admin", async () => {
     const { t, move } = await moving();
     expect(await refusal(move("Nobody", "T1"))).toEqual({ rule: "noSuchPlayer", handle: "Nobody" });

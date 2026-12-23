@@ -100,6 +100,7 @@ const routeTree = rootRoute.addChildren([
   screen(PATHS.home, HomeScreen),
   screen(PATHS.pickTeam, PickTeamScreen),
   screen(PATHS.createTeam, FrontDoorScreen),
+  screen(PATHS.invite, FrontDoorScreen),
   screen(PATHS.transfers, TransfersScreen),
   screen(PATHS.points, PointsScreen),
   screen(PATHS.pointsWeek, PointsScreen),

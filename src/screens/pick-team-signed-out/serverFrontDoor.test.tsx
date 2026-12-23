@@ -1,28 +1,43 @@
 // @vitest-environment node
 // The front door on a deployment, with a squad kept in this browser: against the server's list
-// (spec/09, Picking as a guest) and on log-in (spec/09, Signing in again).
+// (spec/09, Picking as a guest), on log-in (spec/09, Signing in again) and with an invite (spec/10, The road to launch).
 import { getFunctionName, type FunctionReference } from "convex/server";
+import { ConvexError } from "convex/values";
 import type { EffectCallback } from "react";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { PATHS } from "../../paths";
 import { NO_SIGN_IN, SignInProvider, teamFull } from "../../parts";
-import { expectInOrder, htmlOn, plain, routerAt } from "../../testing/render";
-import { keptStorage, stubStorage } from "../../testing/storage";
+import { expectInOrder, htmlAt, htmlOn, noop, plain, routerAt } from "../../testing/render";
+import { denyStorage, keptStorage, stubStorage } from "../../testing/storage";
 import { COMPETITION_ID, NAME_MAX, PLAYERS, RULES } from "./fixtures";
-import { GUEST_SQUAD_KEY, keepGuestSquad, readGuestSquad } from "./guestSquad";
+import type { FrontDoorProps } from "./FrontDoor";
+import { GUEST_SQUAD_KEY, INVITE_KEY, keepGuestSquad, readGuestSquad } from "./guestSquad";
 import { FrontDoorScreen } from "./index";
 import { autoFilled, EMPTY_SQUAD, pickOf, stillListed, type GuestPlayer } from "./pick";
 import { WORDS } from "./words";
 
-const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, hasTeam: undefined as boolean | undefined }));
+const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, hasTeam: undefined as boolean | undefined, save: vi.fn() }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
     return getFunctionName(query).endsWith(":hasTeam") ? server.hasTeam : server.frontDoor;
   },
-  useMutation: () => async () => null,
+  useMutation: () => server.save,
 }));
+
+// What the page last gave the front door, so a test can press Save team.
+const door = vi.hoisted(() => ({ props: undefined as FrontDoorProps | undefined }));
+vi.mock("./FrontDoor", async (actual) => {
+  const real = await actual<typeof import("./FrontDoor")>();
+  return {
+    ...real,
+    FrontDoor: (props: FrontDoorProps) => {
+      door.props = props;
+      return real.FrontDoor(props);
+    },
+  };
+});
 
 // A static render never runs an effect, so each is held for `afterRender` to run, as the browser does.
 const effects = vi.hoisted(() => [] as EffectCallback[]);
@@ -57,11 +72,11 @@ beforeEach(() => {
   keepGuestSquad(browser, COMPETITION_ID, FULL);
   server.frontDoor = reads(PLAYERS);
   server.hasTeam = undefined;
+  server.save.mockReset().mockResolvedValue(null);
 });
 
 /** The front door as this browser opens it, and where it has sent the visitor once its effects have run. */
-function open(signedIn = false) {
-  const router = routerAt(PATHS.createTeam);
+function open(signedIn = false, router = routerAt(PATHS.createTeam)) {
   const navigate = vi.spyOn(router, "navigate").mockResolvedValue();
   const markup = htmlOn(
     router,
@@ -140,5 +155,68 @@ describe("logging in with a guest squad kept (spec/09, Signing in again)", () =>
     expect(plain(markup)).toContain("Picked 9 / 9");
     expect(readGuestSquad(browser, COMPETITION_ID)).toEqual({ kept: "squad", squad: FULL });
     expect(navigate).not.toHaveBeenCalled();
+  });
+});
+
+describe("a closed test's invite link (spec/10, The road to launch, step 2; #759)", () => {
+  const CODE = "AAAA-4TQ1";
+  const saveTeam = () => door.props!.onSave({ squad: FULL, answers: { teamName: "Baron Steal FC", favouriteTeam: "t1", country: "United Kingdom", ticked: true } });
+
+  /** The page an invite's link opens. */
+  const openLink = async () => {
+    const router = routerAt(`/invite/${CODE}`);
+    await router.load();
+    return open(true, router);
+  };
+
+  test("it opens the front door, its code kept for a visitor who looks round or comes back another day", async () => {
+    expect(await htmlAt(`/invite/${CODE}`)).toContain('data-screen="pick-team-signed-out"');
+    effects.length = 0;
+    await openLink();
+    afterRender();
+    expect(browser.getItem(INVITE_KEY)).toBe(CODE);
+  });
+
+  test("Save team on the link's own page sends its code, over an older link's and where the browser keeps nothing", async () => {
+    browser.setItem(INVITE_KEY, "AAAA-OLD2");
+    await openLink();
+    await saveTeam();
+    expect(server.save).toHaveBeenLastCalledWith(expect.objectContaining({ invite: CODE }));
+    server.save.mockClear();
+    denyStorage();
+    vi.spyOn(console, "error").mockImplementation(noop);
+    await openLink();
+    await saveTeam();
+    expect(server.save).toHaveBeenLastCalledWith(expect.objectContaining({ invite: CODE }));
+  });
+
+  test("Save team sends the code, then forgets it with the squad", async () => {
+    browser.setItem(INVITE_KEY, CODE);
+    open(true);
+    expect(await saveTeam()).toEqual({ saved: true });
+    expect(server.save).toHaveBeenCalledWith(expect.objectContaining({ invite: CODE, teamName: "Baron Steal FC" }));
+    expect(browser.getItem(INVITE_KEY)).toBeNull();
+  });
+
+  test("a refused Save keeps the code for the next try", async () => {
+    browser.setItem(INVITE_KEY, CODE);
+    server.save.mockRejectedValue(new ConvexError({ rule: "seasonOver" }));
+    open(true);
+    expect(await saveTeam()).toHaveProperty("refused");
+    expect(browser.getItem(INVITE_KEY)).toBe(CODE);
+  });
+
+  test("with no link opened, Save team sends no invite", async () => {
+    open(true);
+    await saveTeam();
+    expect(server.save.mock.calls[0]![0]).not.toHaveProperty("invite");
+  });
+
+  test("an account that already has a team drops the code", () => {
+    browser.setItem(INVITE_KEY, CODE);
+    server.hasTeam = true;
+    open(true);
+    afterRender();
+    expect(browser.getItem(INVITE_KEY)).toBeNull();
   });
 });

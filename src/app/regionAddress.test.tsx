@@ -80,6 +80,14 @@ test("no LEC page shows hangul or a hangul banner, and its cheer is FIGHTING! (s
   expect(joinedCheer("Baron Steal EU ")).toBe("Baron Steal EU is in. FIGHTING!");
 });
 
+test("an invite's link names no region: it opens the site's first, and its code serves every region (spec/10; #759)", async () => {
+  const testers = await siteAt("/invite/AAAA-4TQ1", "lec");
+  expect(testers.startsAt("/invite/AAAA-4TQ1")).toBe("/lec/invite/AAAA-4TQ1");
+  vi.resetModules();
+  const both = await siteAt("/lck", "lck,lec");
+  expect(both.INVITE_KEY).toBe(testers.INVITE_KEY);
+});
+
 test("an address goes to its page's one in its region: `/points` to `/lck/points`, bare flol.gg to the region's Home", async () => {
   const { startsAt } = await siteAt("/", "lck,lec");
   expect(startsAt("/")).toBe("/lck");

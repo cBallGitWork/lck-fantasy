@@ -59,8 +59,10 @@ async function week() {
 }
 
 describe("the sim's presses finish a week, with no state set by hand (#758)", () => {
-  test("a Wednesday and Sunday week through Next day: Wednesday's series alone counts, then Sunday's ends it with a table and its auto-subs", async () => {
-    const { t, season, ace, bea, row, points, overall, alerts, loadSunday } = await week();
+  /** `week` on the sim, its clock just before the deadline. */
+  async function sim() {
+    const w = await week();
+    const { t, season, loadSunday } = w;
     await loadSunday();
     await t.run(async (ctx) => {
       const { settings } = (await ctx.db.get(season))!;
@@ -78,6 +80,11 @@ describe("the sim's presses finish a week, with no state set by hand (#758)", ()
       await t.finishAllScheduledFunctions(vi.runAllTimers);
     };
 
+    return { ...w, press, nextDay };
+  }
+
+  test("a Wednesday and Sunday week through Next day: Wednesday's series alone counts, then Sunday's ends it with a table and its auto-subs", async () => {
+    const { t, ace, bea, row, points, overall, alerts, press, nextDay } = await sim();
     // Two of the day's three games a minute each: the third is still replaying (spec/15, The clock).
     await press();
     for (let second = 0; second < 150; second++) {
@@ -106,6 +113,18 @@ describe("the sim's presses finish a week, with no state set by hand (#758)", ()
     expect(await points(ace)).toBe(2 * (wednesday! + 4));
     expect((await overall(2025)).rows.map(({ teamName, rank, total }) => [teamName, rank, total])).toEqual([["Ace", 1, 88], ["Bea", 2, 0]]);
     expect(await alerts()).toEqual([]);
+  });
+
+  // A replay's read that dies, as when the site is deployed, books no next one.
+  test("a replay whose reads stopped coming is down after two quiet minutes, told once, and the press finishes", async () => {
+    const { t, season, ace, points, alerts, press } = await sim();
+    await press();
+    await t.run((ctx) => ctx.db.insert("liveFrames", { esportsGameId: "DIED", season, state: "polling", since: DEADLINE, readAt: null, reading: null }));
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect((await t.run((ctx) => ctx.db.query("liveFrames").collect())).map((game) => game.state)).toEqual(["finished", "finished", "finished", "down"]);
+    expect(await points(ace)).toBe(40);
+    expect(await asAdmin(t).query(api.admin.sim.simState, {})).toMatchObject({ playing: false, replaying: 0 });
+    expect(await alerts()).toEqual([expect.objectContaining({ kind: "feedDown", message: expect.stringContaining("Replay of game DIED stopped: no new reading for 2 minutes") })]);
   });
 });
 

@@ -51,13 +51,13 @@ const teamLine = v.object({
   raw: rawRow,
 });
 
-/** A tier's row on Overall's panel (`TierPicksRow`): its top Captain as a price row names him, and its
- *  top buff with its effect for the icon; null where nobody in the tier picked one. Shares in whole per cent. */
 /** The most points a manager has in a gameweek, and whose; null before anyone has scored. */
 export const highest = v.union(v.object({ entry: v.id("entries"), points: v.number() }), v.null());
 /** A pick by `pickKey`, how many managers have him counting, and that with each one's multiplier, a Captain 1.5. */
 export const pickHeld = { key: v.string(), counting: v.number(), weight: v.number() };
 
+/** A tier's row on Overall's panel (`TierPicksRow`): its top Captain as a price row names him, and its
+ *  top buff with its effect for the icon; null where nobody in the tier picked one. Shares in whole per cent. */
 const tierPicksRow = v.object({
   tier: tierName,
   managers: v.number(),

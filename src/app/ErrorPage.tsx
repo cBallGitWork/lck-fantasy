@@ -1,5 +1,5 @@
 import { SIGNED_IN } from "../fixtures/week3";
-import { ErrorState, PAGE_FAILED, PageFrame, useSignIn } from "../parts";
+import { ErrorState, PAGE_FAILED, PageFrame } from "../parts";
 import { PRODUCT } from "../paths";
 import { ThemeStyle } from "../theme";
 
@@ -8,9 +8,8 @@ const reload = () => window.location.reload();
 
 /** In place of a page that broke or whose script didn't load: the normal frame, so every other page is a link away. */
 export function ErrorPage() {
-  const { signedOut } = useSignIn();
   return (
-    <PageFrame screen="error" account={signedOut ? null : SIGNED_IN}>
+    <PageFrame screen="error" account={SIGNED_IN}>
       <ErrorState wholePage title={PAGE_FAILED.title} line={PAGE_FAILED.line} onRetry={reload} />
     </PageFrame>
   );

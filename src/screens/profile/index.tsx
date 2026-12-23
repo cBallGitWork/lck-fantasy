@@ -123,5 +123,5 @@ export function ProfileScreen() {
   const week = Number(search[PROFILE_WEEK_SEARCH]);
   const initialWeek = data.weeks.some((w) => w.week === week) ? week : data.currentWeek;
   // Keyed by week too, so Highest on this manager's own profile opens its week.
-  return <Profile key={`${data.manager.id}-${initialWeek}`} data={data} account={signedOut ? null : SIGNED_IN} initialTab={initialTab} initialWeek={initialWeek} signedOut={signedOut} />;
+  return <Profile key={`${data.manager.id}-${initialWeek}`} data={data} account={SIGNED_IN} initialTab={initialTab} initialWeek={initialWeek} signedOut={signedOut} />;
 }

@@ -20,7 +20,8 @@ import { transfersOpen } from "../squads/transfers";
 import { confirmTransfersFor, playBuffFor, saveLineupFor } from "../squads/weekStore";
 import { marketAt, requireSeasonById, settingsOf } from "../world/season";
 import { teamCodesOf } from "../world/teams";
-import { raiseAlert } from "./alerts";
+import type { NewAlert } from "./alertKinds";
+import { raiseAlerts } from "./alerts";
 import { now } from "./clock";
 import { testManagerNumber } from "./testManagerRoll";
 import { testManagerWeek, type TestManagerHabits } from "./testManagers";
@@ -63,14 +64,16 @@ export const playTestManagers = internalMutation({
       .paginate({ cursor: args.cursor ?? null, numItems: PAGE });
     const week = await weekOf(ctx, { at, season, competition, zone, gameweeks, gameweek }, form);
     let made = 0;
+    const refusals: NewAlert[] = [];
     for (const entry of page.page) {
       const manager = (await ctx.db.get(entry.manager))!;
       // A test manager picked his first gameweek's squad as he signed up.
       if (manager.testStyle === undefined || entry.firstGameweek >= gameweek.number) continue;
       const refused = await makeWeek(ctx, { entry, manager, favourite: codes.get(entry.favouriteTeam), week });
       if (refused === null) made++;
-      else await raiseAlert(ctx, { kind: "testManagerRefused", message: `${manager.name}'s gameweek ${gameweek.number} was refused: ${refused}`, names: [manager.account] }, competition);
+      else refusals.push({ kind: "testManagerRefused", message: `${manager.name}'s gameweek ${gameweek.number} was refused: ${refused}`, names: [manager.account] });
     }
+    await raiseAlerts(ctx, refusals, competition);
     if (!page.isDone) {
       await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season: season._id, cursor: page.continueCursor, gameweek: gameweek.number, form });
     }

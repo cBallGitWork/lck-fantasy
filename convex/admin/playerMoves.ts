@@ -8,7 +8,8 @@ import { mutation, type MutationCtx } from "../_generated/server";
 import { gameweeksOf, openGameweek } from "../gameweeks/gameweek";
 import { refuse } from "../refusal";
 import { moveRun } from "../squads/priceMoveStore";
-import { academyOf, pricedPickKey, priceRowsOf, pricesFor, requireSeason, seasonArgs } from "../world/season";
+import { playerKey } from "../squads/squad";
+import { academyOf, latestRows, priceRowsOf, requireSeason, seasonArgs } from "../world/season";
 import { codesByOeId } from "../world/teams";
 import { requireAdmin } from "./access";
 import { now } from "./clock";
@@ -45,16 +46,14 @@ async function movePlayerFor(ctx: MutationCtx, args: { competition: string; year
   // A row stored before the move at the deadline before would stop that move storing its prices.
   if (open.number > 1 && (await moveRun(ctx, season._id, open.number - 1)) === null) throw refuseMove({ rule: "pricesMoving", gameweek: open.number });
 
-  const rows = await priceRowsOf(ctx, season._id);
-  const his = rows.filter((row) => row.role !== "coach" && row.handle === args.handle);
-  const current = his.filter((row) => row.fromGameweek <= open.number).at(-1);
+  const his = (await priceRowsOf(ctx, season._id)).filter((row) => row.role !== "coach" && row.handle === args.handle);
+  const current = latestRows(his, open.number).get(playerKey(args.handle));
   if (current === undefined) throw refuseMove({ rule: "noSuchPlayer", handle: args.handle });
   if (current.team === args.team) throw refuseMove({ rule: "sameTeam", team: args.team });
 
   for (const row of his) if (row.fromGameweek >= open.number) await ctx.db.patch(row._id, { team: args.team });
   if (current.fromGameweek < open.number) {
-    const won = pricesFor(rows, open.number).get(pricedPickKey(current))!;
-    await ctx.db.insert("prices", { season: season._id, fromGameweek: open.number, team: args.team, role: current.role, handle: args.handle, won, ...academyOf(current), setBy: "admin" });
+    await ctx.db.insert("prices", { season: season._id, fromGameweek: open.number, team: args.team, role: current.role, handle: args.handle, won: current.won, ...academyOf(current), setBy: "admin" });
   }
   return { gameweek: open.number };
 }

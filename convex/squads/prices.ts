@@ -114,6 +114,60 @@ function outOfGap(won: number, { low, high }: PriceSettings["gap"]): number {
   return won - low < high - won ? low : high;
 }
 
+/** A pick the formula prices, with what his price is worked out from. */
+interface FormulaPick {
+  pick: FirstPriceInput;
+  pointsPerSeries: number;
+}
+
+const byHand = (r: FormulaPick) => r.pick.byHand !== undefined;
+const handPrices = (among: readonly FormulaPick[]) => among.flatMap((r) => r.pick.byHand ?? []);
+
+/** A hand price is a fixed point: from `won`, a formula price moves `way` (up 1, down -1) to the next
+ *  rounded price a step clear of every one in `fixed`. */
+function clearOf(fixed: readonly number[], won: number, way: 1 | -1, settings: PriceSettings): number {
+  const near = fixed.find((hand) => Math.abs(won - hand) < settings.spacing);
+  return near === undefined ? won : clearOf(fixed, way * Math.ceil((way * near + settings.spacing) / settings.rounding) * settings.rounding, way, settings);
+}
+
+/** The stars among `players` set in `won` a step apart, dearest first, starting a step under the
+ *  dearest star priced by hand (The formula, 5): one below the gap, such as Faker's ₩15m, holds no star down. */
+function spaceStars(players: readonly FormulaPick[], won: Map<string, number>, settings: PriceSettings) {
+  const handStars = handPrices(players).filter((hand) => hand >= settings.gap.high);
+  const stars = players
+    .filter((r) => !byHand(r) && won.get(r.pick.key)! >= settings.gap.high)
+    .sort((a, b) => won.get(b.pick.key)! - won.get(a.pick.key)! || b.pointsPerSeries - a.pointsPerSeries);
+  let next = Math.min(settings.top, ...(handStars.length > 0 ? [Math.max(...handStars) - settings.spacing] : []));
+  for (const star of stars) {
+    next = clearOf(handStars, next, -1, settings);
+    won.set(star.pick.key, Math.max(settings.gap.high, next));
+    next -= settings.spacing;
+  }
+}
+
+/** One role's starters, or the coaches, set in `won` a step apart from the cheapest up and clear of the
+ *  starters priced by hand, never into the gap (The formula, 6). A team's most-played in the role is its starter. */
+function spaceStarters(ofRole: readonly FormulaPick[], won: Map<string, number>, settings: PriceSettings) {
+  const starterOf = new Map<string, FormulaPick>();
+  for (const r of ofRole) {
+    const held = starterOf.get(r.pick.teamId);
+    if (!held || r.pick.played > held.pick.played) starterOf.set(r.pick.teamId, r);
+  }
+  const fixed = handPrices([...starterOf.values()]);
+  const below = [...starterOf.values()]
+    .filter((r) => !byHand(r) && won.get(r.pick.key)! <= settings.gap.low)
+    .sort((a, b) => won.get(a.pick.key)! - won.get(b.pick.key)! || a.pointsPerSeries - b.pointsPerSeries);
+  below.forEach((r, i) => {
+    const under = i === 0 ? -Infinity : won.get(below[i - 1]!.pick.key)!;
+    won.set(r.pick.key, Math.min(settings.gap.low, clearOf(fixed, Math.max(won.get(r.pick.key)!, under + settings.spacing), 1, settings)));
+  });
+  // Those pushed against the gap's foot are taken down instead, a step apart.
+  for (let i = below.length - 1; i >= 0; i--) {
+    const over = i === below.length - 1 ? Infinity : won.get(below[i + 1]!.pick.key)!;
+    won.set(below[i]!.pick.key, clearOf(fixed, Math.min(won.get(below[i]!.pick.key)!, over - settings.spacing), -1, settings));
+  }
+}
+
 /**
  * spec/02's formula (The formula, 1 to 8): each pick's proposed first price, which Craig then sets
  * by hand, and the line weekly form is priced on. `teamShares` is each team's share of series won,
@@ -153,51 +207,8 @@ export function firstPrices(
 
   const won = new Map<string, number>();
   for (const r of priced) won.set(r.pick.key, outOfGap(linePrice(line, settings, r.pointsPerSeries, r.teamShare, r.pick.role === "coach"), settings.gap));
-  const byHand = (r: (typeof rows)[number]) => r.pick.byHand !== undefined;
-
-  // A hand price is a fixed point: from `won`, a formula price moves `way` (up 1, down -1) to the next
-  // rounded price a step clear of every one in `fixed`.
-  const clearOf = (fixed: readonly number[], won: number, way: 1 | -1): number => {
-    const near = fixed.find((hand) => Math.abs(won - hand) < settings.spacing);
-    return near === undefined ? won : clearOf(fixed, way * Math.ceil((way * near + settings.spacing) / settings.rounding) * settings.rounding, way);
-  };
-  const handPrices = (among: readonly (typeof rows)[number][]) => among.flatMap((r) => r.pick.byHand ?? []);
-
-  // Stars, dearest first, a step apart, starting a step under the dearest star priced by hand (The
-  // formula, 5): one below the gap, such as Faker's ₩15m, holds no star down.
-  const handStars = handPrices(players).filter((hand) => hand >= settings.gap.high);
-  const stars = priced
-    .filter((r) => r.pick.role !== "coach" && !byHand(r) && won.get(r.pick.key)! >= settings.gap.high)
-    .sort((a, b) => won.get(b.pick.key)! - won.get(a.pick.key)! || b.pointsPerSeries - a.pointsPerSeries);
-  let next = Math.min(settings.top, ...(handStars.length > 0 ? [Math.max(...handStars) - settings.spacing] : []));
-  for (const star of stars) {
-    next = clearOf(handStars, next, -1);
-    won.set(star.pick.key, Math.max(settings.gap.high, next));
-    next -= settings.spacing;
-  }
-
-  // Each role's starters, and the coaches, a step apart from the cheapest up and clear of the starters
-  // priced by hand, never into the gap (The formula, 6).
-  for (const role of new Set(priced.map((r) => r.pick.role))) {
-    const starterOf = new Map<string, (typeof priced)[number]>();
-    for (const r of priced.filter((x) => x.pick.role === role)) {
-      const held = starterOf.get(r.pick.teamId);
-      if (!held || r.pick.played > held.pick.played) starterOf.set(r.pick.teamId, r);
-    }
-    const fixed = handPrices([...starterOf.values()]);
-    const below = [...starterOf.values()]
-      .filter((r) => !byHand(r) && won.get(r.pick.key)! <= settings.gap.low)
-      .sort((a, b) => won.get(a.pick.key)! - won.get(b.pick.key)! || a.pointsPerSeries - b.pointsPerSeries);
-    below.forEach((r, i) => {
-      const under = i === 0 ? -Infinity : won.get(below[i - 1]!.pick.key)!;
-      won.set(r.pick.key, Math.min(settings.gap.low, clearOf(fixed, Math.max(won.get(r.pick.key)!, under + settings.spacing), 1)));
-    });
-    // Those pushed against the gap's foot are taken down instead, a step apart.
-    for (let i = below.length - 1; i >= 0; i--) {
-      const over = i === below.length - 1 ? Infinity : won.get(below[i + 1]!.pick.key)!;
-      won.set(below[i]!.pick.key, clearOf(fixed, Math.min(won.get(below[i]!.pick.key)!, over - settings.spacing), -1));
-    }
-  }
+  spaceStars(players, won, settings);
+  for (const role of new Set(priced.map((r) => r.pick.role))) spaceStarters(priced.filter((r) => r.pick.role === role), won, settings);
 
   const prices = rows.map((r) => ({
     key: r.pick.key,

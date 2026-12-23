@@ -6,7 +6,7 @@ import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
-import { raiseAlert } from "../admin/alerts";
+import { raiseAlert, raiseAlerts } from "../admin/alerts";
 import { now } from "../admin/clock";
 import { requireSeason, requireSeasonById } from "../world/season";
 import { errorText } from "../helpers";
@@ -64,7 +64,7 @@ export const storeLiveRead = internalMutation({
     if (reading !== null && reading.lastFrameAt > (row.reading?.lastFrameAt ?? 0)) {
       // The first reading names any player with no lane opponent (spec/11, Live).
       if (row.reading === null) {
-        for (const message of reading.alerts) await raiseAlert(ctx, { kind: "noLaneOpponent", message, names: [esportsGameId] }, home);
+        await raiseAlerts(ctx, reading.alerts.map((message) => ({ kind: "noLaneOpponent", message, names: [esportsGameId] })), home);
       }
       const state = reading.finished ? "finished" : "polling";
       await ctx.db.patch(row._id, { reading, readAt: at, state, lastError: undefined });

@@ -30,9 +30,8 @@ async function seriesStart(ctx: QueryCtx, series: Doc<"series">): Promise<number
 }
 
 /** The gameweek a series is played in: the last whose deadline it started after. */
-async function gameweekOfSeries(ctx: QueryCtx, season: Id<"seasons">, series: Doc<"series">): Promise<number> {
+async function gameweekOfSeries(ctx: QueryCtx, season: Id<"seasons">, gameweeks: readonly Doc<"gameweeks">[], series: Doc<"series">): Promise<number> {
   const startedAt = await seriesStart(ctx, series);
-  const gameweeks = await gameweeksOf(ctx, season);
   const before = gameweeks.filter((gameweek) => gameweek.deadline <= startedAt);
   if (before.length === 0) throw new Error(`Series ${series._id} started before season ${season}'s first deadline.`);
   return Math.max(...before.map((gameweek) => gameweek.number));
@@ -99,11 +98,12 @@ export const ENTRIES_PER_PAGE = 100;
 
 /** A season's gameweek as stored: its competition, the scoring rules it ran under (spec/10), its series and each pick's
  *  games in each, the entries on `page`, and the week of each whose team scores in it.
- *  The season and its gameweeks are read once a page, not once an entry. */
-export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number, page: PaginationOptions) {
+ *  The season and its gameweeks are read once a page, not once an entry; `held` is its gameweeks where
+ *  the caller has read them. */
+export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number, page: PaginationOptions, held?: readonly Doc<"gameweeks">[]) {
   const { season, competition } = await requireSeasonById(ctx, seasonId, `Gameweek ${gameweek}`);
   const codes = await teamCodesOf(ctx, competition.name);
-  const gameweeks = await gameweeksOf(ctx, seasonId);
+  const gameweeks = held ?? (await gameweeksOf(ctx, seasonId));
   const row = gameweekIn(gameweeks, seasonId, gameweek);
   const { settings } = settingsOf(season, row);
   const rules = scoringRulesOf(settings);
@@ -163,8 +163,9 @@ export const seriesLinePage = internalQuery({
   handler: async (ctx, { season, series: seriesId, entry, paginationOpts }): Promise<SeriesLinePage> => {
     const series = await ctx.db.get(seriesId);
     if (series === null) throw new Error(`No series ${seriesId}.`);
-    const gameweek = await gameweekOfSeries(ctx, season, series);
-    const stored = await storedGameweek(ctx, season, gameweek, paginationOpts);
+    const gameweeks = await gameweeksOf(ctx, season);
+    const gameweek = await gameweekOfSeries(ctx, season, gameweeks, series);
+    const stored = await storedGameweek(ctx, season, gameweek, paginationOpts, gameweeks);
     const picks = stored.series.find((one) => one.id === seriesId)?.picks;
     if (picks === undefined) throw new Error(`Series ${seriesId} isn't in gameweek ${gameweek}'s series.`);
     const points = new Map([...picks].map(([key, one]) => [key, pickSeriesPoints(one, stored.rules).points]));

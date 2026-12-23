@@ -4,7 +4,7 @@
 // LEC, as weekStore.test.ts does.
 import type { convexTest } from "convex-test";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
-import { internal } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
 import { gameweeksOf } from "../gameweeks/gameweek";
@@ -14,7 +14,15 @@ import { LCK, MADE_UP_2027 } from "../world/season.fixture";
 import type { Pick, Squad } from "./squad";
 import { storedWeek, transfersAt } from "./storedWeek";
 
-export const week = internal.squads.weekStore;
+/** The weekly calls: those the pages make are public, a lineup or a buff saved alone internal. */
+export const week = {
+  myWeek: api.squads.weekStore.myWeek,
+  confirmTransfers: api.squads.weekStore.confirmTransfers,
+  undoTransfers: api.squads.weekStore.undoTransfers,
+  saveTeam: api.squads.weekStore.saveTeam,
+  saveLineup: internal.squads.weekStore.saveLineup,
+  playBuff: internal.squads.weekStore.playBuff,
+};
 const at = (ms: number) => new Date(ms).toISOString();
 /** A player's made-up first price, by handle. */
 export const won = (handle: string) => MADE_UP_2027.prices[0]!.picks.find((p) => p.handle === handle)!.won;
@@ -49,6 +57,9 @@ export async function world(data = season()) {
     lineup: (gameweek: number, squad: Squad, captain: string, secondCaptain?: string) =>
       me.mutation(week.saveLineup, { ...args(gameweek), squad, captain, ...(secondCaptain === undefined ? {} : { secondCaptain }) }),
     buff: (gameweek: number, buff: string | null) => me.mutation(week.playBuff, { ...args(gameweek), buff }),
+    /** Pick Team's Save: the lineup, the Captain and the buff together. */
+    saveTeam: (gameweek: number, team: { squad: Squad; captain: string; secondCaptain?: string; buff: string | null }) => me.mutation(week.saveTeam, { ...args(gameweek), ...team }),
+    myWeek: () => me.query(week.myWeek, LCK),
     saveSplitTeam: (gameweek: number, squad: Squad) => me.mutation(internal.squads.splitBreakStore.saveSplitTeam, { ...args(gameweek), squad }),
     read: (gameweek: number) => weekOf(t, entry, gameweek),
     bank: () => t.run(async (ctx) => (await ctx.db.get(entry))!.bank),

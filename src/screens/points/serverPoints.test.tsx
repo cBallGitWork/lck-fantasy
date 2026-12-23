@@ -112,7 +112,7 @@ describe("live (spec/11, Live)", () => {
 
   test("a series still to come is on his card and in the week's list, with its time", () => {
     const next = data({}, {}, [], [{ ...LISTED, startsAt: Date.UTC(2027, 0, 15, 8), wins: [0, 0] }]);
-    const coming = { id: "m1", day: "Fri", local: "Fri 8:00am", state: "next" };
+    const coming = { id: "m1", day: "Fri", local: "8:00am", state: "next" };
     expect(starter(next, "jng")).toMatchObject({ points: undefined, series: [{ ...coming, opponent: "DK" }] });
     expect(next.series.at(-1)).toMatchObject({ ...coming, home: "GEN", away: "DK" });
     expect(next.live).toBeUndefined();

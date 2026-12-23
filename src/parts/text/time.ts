@@ -22,9 +22,9 @@ export const browserZone = () => shownZone(Intl.DateTimeFormat().resolvedOptions
 
 /**
  * A moment in a zone, the one format every screen prints: `Wed 7:45am`; with the date, `Wed 30 Dec 7:45am`;
- * with the date and no time, `Wed 30 Dec`. A zone this browser doesn't know shows UTC. Times are am/pm, lower case, no space, no leading zero (Craig, 19 Nov 2026).
+ * with the date and no time, `Wed 30 Dec`; the time alone, beside its day, `7:45am`. A zone this browser doesn't know shows UTC. Times are am/pm, lower case, no space, no leading zero (Craig, 19 Nov 2026).
  */
-export function momentIn(instant: string | number, zone: string, { date = false, time = true } = {}): string {
+export function momentIn(instant: string | number, zone: string, { date = false, time = true, day: named = true } = {}): string {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: shownZone(zone),
     weekday: "short",
@@ -36,7 +36,8 @@ export function momentIn(instant: string | number, zone: string, { date = false,
   }).formatToParts(new Date(instant));
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
   const day = date ? `${part("weekday")} ${part("day")} ${part("month")}` : part("weekday");
-  return time ? `${day} ${part("hour")}:${part("minute")}${part("dayPeriod").toLowerCase()}` : day;
+  const clock = time && `${part("hour")}:${part("minute")}${part("dayPeriod").toLowerCase()}`;
+  return [named && day, clock].filter(Boolean).join(" ");
 }
 
 /** An instant as the Time part shows it: in the manager's zone with its day (`Wed 7:45am`). */

@@ -66,14 +66,14 @@ function startedSeries(series: ShownSeries, played: ShownPick, zone: string): St
 
 /** A series still to come, for a player on `team`. */
 const comingSeries = ({ id, startsAt, teams: [first, second] }: ToCome, team: string, zone: string): ComingSeries => ({
-  id, day: momentIn(startsAt, zone, { time: false }), opponent: team === first ? second : first, state: "next", local: momentIn(startsAt, zone),
+  id, day: momentIn(startsAt, zone, { time: false }), opponent: team === first ? second : first, state: "next", local: momentIn(startsAt, zone, { day: false }),
 });
 
 /** A series in the week's panel. */
 function seriesRow(series: ShownSeries | ToCome, zone: string): SeriesRow {
   const at = "score" in series ? series.startedAt : series.startsAt;
   const [home, away] = series.teams;
-  const row = { id: series.id, day: momentIn(at, zone, { time: false }), local: momentIn(at, zone), home, away };
+  const row = { id: series.id, day: momentIn(at, zone, { time: false }), local: momentIn(at, zone, { day: false }), home, away };
   return "score" in series ? { ...row, score: series.score, state: series.state } : { ...row, state: "next" };
 }
 

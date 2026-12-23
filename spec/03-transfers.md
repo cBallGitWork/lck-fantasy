@@ -38,6 +38,10 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   bought for the starter starts, whatever order they were bought in (Craig, 23 Dec 2026). Example:
   sell your jungler for a mid, your flex for Canyon and your bench for Cuzz; Canyon starts at
   jungle, the new mid at flex, and Cuzz sits on the bench.
+- Of two new players of one role both bought for starters, with one place in that role, the one
+  bought first starts (Craig, 23 Dec 2026). Example: sell your top for Canyon, then your mid for
+  Cuzz, and your jungler for a mid, with a top on the bench; Canyon starts at jungle and Cuzz
+  sits on the bench.
 - Crossed transfers each fill the other's role slot. Example: sell your jungler for a mid and
   your mid for a jungler; the new jungler starts at jungle, the new mid at mid, and the bench is
   left alone (Craig, 16 Nov 2026).
@@ -119,5 +123,5 @@ Craig, 13 Nov 2026:
   made every knockout week a Free Hit). The team cap rises to 3 and the budget to ₩110m
   ([spec/10](10-season-and-gameweeks.md#knockouts)).
 - Remake is the way to rebuild for the knockouts ([spec/06](06-buffs.md#remake)).
-- In any week with unlimited transfers (a season's or split's first window, a Remake week),
+- In any week with unlimited transfers (a season's or split's first window, a Remake or Limitless week),
   Transfers reads Free transfers `Unlimited` and Cost `0`, as FPL (Craig, 8 Dec 2026).

@@ -117,6 +117,16 @@ describe("a transfer of any role for any role", () => {
     });
   });
 
+  test("two new junglers both bought for starters, one place at jungle: the one bought first starts (Craig, 23 Dec 2026)", () => {
+    const cuzz = player("cuzz", "kt", "jungle");
+    const squad: Squad = { ...validSquad(), bench: [doran, lucid] };
+    const [first, second, mid] = [{ out: zeus, in: canyon }, { out: chovy, in: cuzz }, { out: oner, in: faker }];
+    const after = arrangeByRole(squad, [first, second, mid]);
+    expect([starterIn(after, "top"), starterIn(after, "jungle"), starterIn(after, "mid"), after.bench]).toEqual([doran, canyon, faker, [cuzz, lucid]]);
+    const swapped = arrangeByRole(squad, [second, first, mid]);
+    expect([starterIn(swapped, "jungle"), swapped.bench]).toEqual([cuzz, [canyon, lucid]]);
+  });
+
   test("the coach is swapped for a coach, into the coach slot", () => {
     const transfers = [{ out: ktCoach, in: coach("dk") }];
     expect(transferProblems(validSquad(), transfers, REGULAR_SETTINGS)).toEqual([]);

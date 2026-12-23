@@ -59,8 +59,9 @@ export async function buyPricesIn(ctx: QueryCtx, gameweeks: readonly Doc<"gamewe
 }
 
 /** The armband after the squad is arranged (spec/04): a Captain still starting keeps it; one sold or
- *  benched passes it to whoever now starts in his slot. A second Captain the first's pass landed on
- *  passes his own the same way. */
+ *  benched passes it to whoever now starts in his slot. Where both
+ *  would land on one player, the second goes to whoever starts in the seat that player left: a kept Captain
+ *  moved into the sold second's slot (Craig, 23 Dec 2026), or a kept second into the sold Captain's. */
 export function passArmband(before: StoredWeek, after: Squad): Armband {
   const starting = new Set(startingPlayers(after).map((pick) => pick.id));
   const holderOfSlot = (id: string) => {
@@ -72,7 +73,7 @@ export function passArmband(before: StoredWeek, after: Squad): Armband {
   const { secondCaptain } = before.armband;
   if (secondCaptain === undefined) return { captain };
   const second = pass(secondCaptain);
-  return { captain, secondCaptain: second === captain ? holderOfSlot(secondCaptain) : second };
+  return { captain, secondCaptain: second === captain ? holderOfSlot(captain) : second };
 }
 
 /** Whether `gameweek` opens a later split and the entry has saved no team for it yet (`savedFor`

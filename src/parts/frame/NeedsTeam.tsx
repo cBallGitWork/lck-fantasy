@@ -3,15 +3,23 @@ import { useQuery } from "convex/react";
 import type { ReactNode } from "react";
 import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
-import { PATHS, SCREEN_NAME } from "../../paths";
+import { PATHS, SCREEN_NAME, type ScreenKey } from "../../paths";
 import { Loading } from "../display/States";
 import { useSignIn } from "../util/signIn";
 import { useFocusOnceLoaded } from "./AppFrame";
 import { PageFrame } from "./PageFrame";
 import { PageHead } from "./PageHead";
+import type { TopBarItem } from "./TopBar";
 
-/** The pages a manager has only once they have a team, each also its folder's and its top bar item's name. */
-type TeamPage = "home" | "points";
+/** The pages a manager has only once they have a team: each one's folder, and its top bar item. */
+const TEAM_PAGES = {
+  home: { screen: "home", active: "home" },
+  points: { screen: "points", active: "points" },
+  live: { screen: "live", active: "live" },
+  perfectGame: { screen: "perfect-game", active: "points" },
+} as const satisfies Partial<Record<ScreenKey, { screen: string; active: TopBarItem }>>;
+
+type TeamPage = keyof typeof TEAM_PAGES;
 
 interface NeedsTeamProps {
   page: TeamPage;
@@ -19,7 +27,7 @@ interface NeedsTeamProps {
 }
 
 /** A page only a manager with a team has: anyone else is sent to pick one (spec/12: Home, Craig, 8 Dec 2026;
- *  Points, 23 Dec 2026). Without Convex there is nobody to ask about, so the page shows its made-up data. */
+ *  Points, Live and Perfect game, 23 Dec 2026). Without Convex there is nobody to ask about, so the page shows its made-up data. */
 export function NeedsTeam(props: NeedsTeamProps) {
   if (!import.meta.env.VITE_CONVEX_URL) return props.children;
   return <AskedForTeam {...props} />;
@@ -38,7 +46,7 @@ function AskedForTeam({ page, children }: NeedsTeamProps) {
 function LoadingPage({ page }: { page: TeamPage }) {
   useFocusOnceLoaded();
   return (
-    <PageFrame screen={page} active={page} account={null}>
+    <PageFrame {...TEAM_PAGES[page]} account={null}>
       <PageHead title={SCREEN_NAME[page]} />
       <Loading />
     </PageFrame>

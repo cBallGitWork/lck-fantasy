@@ -206,7 +206,7 @@ Each part is drawn one way on every screen.
   inside. A card is 1056 wide; a sheet 544.
 - **Form:** label above its field, 14px; the field 40px tall, 1px `--line`, `--text` when focused;
   an error is one line in `--text` under the field with a 1px `--text` edge on the field (Craig, 16 Nov 2026).
-- **A buff**: its gold icon, its name, its state under it (`Available`, `On this week`, `Unavailable` or `Played Week 3`), and an outlined key: `Play` when available, `Cancel` when on this week, none otherwise, as FPL's chips. What it does is its hover (spec/06). Never a count left (Craig, 19 Nov 2026).
+- **A buff**: its gold icon, its name, its state under it (`Available`, `On this week`, `Unavailable` or `Played Week 3`), and an outlined key: `Play` when available, `Cancel` when on this week, none otherwise, as FPL's chips. Remake and Limitless have no `Cancel`, and an `Unavailable` buff on Transfers says why after it: `Unavailable, Bench Boost on` (Craig, 23 Dec 2026). What it does is its hover (spec/06). Never a count left (Craig, 19 Nov 2026).
 - **One main action** per screen, filled `--ink` gold with `--on-ink` words, `Save team` (Craig, 16 Nov 2026). Everything else is a link or
   an outlined key, save Transfers' small `+` and `×` and its card's `+ Buy` and `× Sell`, filled green and red (Craig, 26 Nov 2026).
 - **Placeholders** (sponsor, photo) are dashed `--soft` boxes with one word.

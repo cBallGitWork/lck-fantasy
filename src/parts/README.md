@@ -20,7 +20,7 @@ The page's frame and its sections.
 - `SideSection.tsx`: a side column section: 2px rule, 16px title, its count or state.
 - `SponsorNote.tsx`: `All sponsors are made up.`
 - `SideSponsor.tsx`: the side column's sponsor slot, then `SponsorNote`, on every side column that shows one.
-- `NeedsTeam.tsx`: a page only a manager with a team has (Home, Points): anyone else goes to the pick-a-team page; the loading bars until the server says.
+- `NeedsTeam.tsx`: a page only a manager with a team has (Home, Points, Live, Perfect game): anyone else goes to the pick-a-team page; the loading bars until the server says.
 - `NoSuchPage.tsx`: an address that names nothing: the page's frame, one line and at most one link on (`No such player`, `Stats ›`).
 - `Placeholder.tsx`: a dashed box with one word (sponsor, photo).
 

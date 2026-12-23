@@ -179,7 +179,7 @@ describe("the check on a stored gameweek, after each sim press", () => {
 
   test("a press's store hands on to the check, which checks each test manager only and finds nothing", async () => {
     const { t, season } = await stored();
-    await t.mutation(store, { season, gameweek: 1, cursor: null, thenCheck: true });
+    await t.mutation(store, { season, gameweek: 1, cursor: null, then: { points: [], testManagers: false } });
     const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
     expect(jobs.map((job) => job.name)).toEqual(["admin/seasonCheck:checkGameweek"]);
     await t.finishAllScheduledFunctions(vi.runAllTimers);

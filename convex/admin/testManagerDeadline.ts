@@ -12,6 +12,7 @@ import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated
 import { seeded } from "../../shared/seeded";
 import { sum } from "../../shared/sum";
 import { deadlinePassed, gameweeksOf, openGameweek } from "../gameweeks/gameweek";
+import { bookNext, pressArg } from "../gameweeks/entryGameweeks";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import { saveSplitTeamFor } from "../squads/splitBreakStore";
 import { buffPlaysOf, buffRules, buyPricesIn, startsAnew, storedWeek, transfersAt, transferWeek, weekRules } from "../squads/storedWeek";
@@ -43,17 +44,22 @@ const formArg = v.array(v.object({ key: v.string(), points: v.number() }));
  * The season's test managers make their week for the gameweek open now, a page at a time from
  * `cursor`, each page its own run, once a gameweek however many presses fall before its deadline.
  * Nothing when no gameweek is open, its transfers haven't opened yet (between the splits) or it has
- * been made already: a later press makes it once they open.
+ * been made already: a later press makes it once they open. The last page, or a run with nothing to
+ * make, books what is left of the press (`then`).
  */
 export const playTestManagers = internalMutation({
-  args: { season: v.id("seasons"), cursor: v.optional(v.string()), gameweek: v.optional(v.number()), form: v.optional(formArg) },
-  handler: async (ctx, args) => {
+  args: { season: v.id("seasons"), cursor: v.optional(v.string()), gameweek: v.optional(v.number()), form: v.optional(formArg), then: v.optional(pressArg) },
+  handler: async (ctx, args): Promise<{ made: number; gameweek: number | null }> => {
+    const { then } = args;
     const at = await now(ctx);
     const { season, competition } = await requireSeasonById(ctx, args.season, "playTestManagers");
     const gameweeks = await gameweeksOf(ctx, season._id);
     const zone = competition.timeZone;
     const gameweek = args.gameweek === undefined ? await gameweekToMake(ctx, season, gameweeks, at, zone) : gameweeks.find((one) => one.number === args.gameweek);
-    if (gameweek === undefined || deadlinePassed(gameweek.deadline, at)) return { made: 0, gameweek: null };
+    if (gameweek === undefined || deadlinePassed(gameweek.deadline, at)) {
+      if (then !== undefined) await bookNext(ctx, args.season, then);
+      return { made: 0, gameweek: null };
+    }
     if (args.cursor === undefined) await ctx.db.insert("testManagerWeeks", { season: season._id, gameweek: gameweek.number });
 
     const codes = await teamCodesOf(ctx, competition.name);
@@ -75,8 +81,8 @@ export const playTestManagers = internalMutation({
     }
     await raiseAlerts(ctx, refusals, competition);
     if (!page.isDone) {
-      await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season: season._id, cursor: page.continueCursor, gameweek: gameweek.number, form });
-    }
+      await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season: season._id, cursor: page.continueCursor, gameweek: gameweek.number, form, then });
+    } else if (then !== undefined) await bookNext(ctx, season._id, then);
     return { made, gameweek: gameweek.number };
   },
 });

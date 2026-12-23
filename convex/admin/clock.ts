@@ -1,10 +1,14 @@
 // The one clock every server read and write takes its "now" from (#398; no spec file covers the sim yet):
 // real time on the real site, the stored moment on the sim. On the sim an admin's Next day plays one
-// match day, passing its deadline when it comes, and Play to end runs the rest without stopping.
+// match day, passing its deadline when it comes, and Play to end runs the rest a deadline at a time.
 import { v } from "convex/values";
+import type { Doc } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
+import { gameweeksOf } from "../gameweeks/gameweek";
 import { refuse } from "../refusal";
+import { transferWeek } from "../squads/storedWeek";
 import { competitionByName } from "../world/season";
+import { MS_PER_MINUTE } from "../../shared/time";
 import { nextMidnight } from "../../shared/zone";
 
 /** The deployment setting that makes a Convex project the sim: `true` there, unset on the real site. */
@@ -25,7 +29,7 @@ export const startSimClock = internalMutation({
     requireSim();
     const clock = await simClock(ctx);
     if (clock === null) await ctx.db.insert("simClock", { now: at });
-    else await ctx.db.patch(clock._id, { now: at });
+    else await ctx.db.patch(clock._id, { now: at, playing: undefined });
   },
 });
 
@@ -33,30 +37,68 @@ export const startSimClock = internalMutation({
 export type ClockMove = { from: number; to: number | null };
 
 /** One match day played: the clock moves to the end of the next day a game starts on, in the
- *  competition's zone, passing that day's deadline if it has one; unmoved when no game is left. */
+ *  competition's zone, passing that day's deadline if it has one; unmoved when no game is left. A later
+ *  split's window opening first stops it there, so test managers pick a team for the split (#768). */
 export async function playNextDay(ctx: MutationCtx, competition: string): Promise<ClockMove> {
   const zone = await zoneOf(ctx, competition);
   const clock = await startedSimClock(ctx);
-  const to = await nextMatchDayEnd(ctx, clock.now, zone);
+  const next = await nextGame(ctx, clock.now);
+  const to = next === null ? null : Math.min(nextMidnight(next.startedAt, zone), ...(await splitWindows(ctx, competition, clock.now)));
   if (to !== null) await ctx.db.patch(clock._id, { now: to });
   return { from: clock.now, to };
 }
 
-/** Every match day left played: the clock moves to the end of the last day a game starts on. Only the
- *  last game is read: a season's games, each with its Leaguepedia page, are more than one mutation may. */
-export async function playRest(ctx: MutationCtx, competition: string): Promise<ClockMove> {
+/** Where Play to end ends: the end of the last day a game starts on, or null when no game is left.
+ *  Only the last game is read: a season's games, each with its Leaguepedia page, are more than one
+ *  mutation may. */
+export async function restOfSeason(ctx: QueryCtx, competition: string): Promise<ClockMove> {
   const zone = await zoneOf(ctx, competition);
-  const clock = await startedSimClock(ctx);
-  const last = await gamesAfter(ctx, clock.now).order("desc").first();
-  const to = last === null ? null : nextMidnight(last.startedAt, zone);
-  if (to !== null) await ctx.db.patch(clock._id, { now: to });
-  return { from: clock.now, to };
+  const { now: from } = await startedSimClock(ctx);
+  const last = await gamesAfter(ctx, from).order("desc").first();
+  return { from, to: last === null ? null : nextMidnight(last.startedAt, zone) };
 }
 
-/** The end of the next day after `from` that a game starts on, or null when no game is left. */
-async function nextMatchDayEnd(ctx: QueryCtx, from: number, zone: string): Promise<number | null> {
-  const next = await nextGame(ctx, from);
-  return next === null ? null : nextMidnight(next.startedAt, zone);
+/** One of Play to end's steps (#768): the clock moves to the end of the next deadline's day or a later
+ *  split's window opening, whichever is first, so every week is played on the way; past the last of
+ *  them, to the season's end. Unmoved when no game is left. */
+export async function playToNextStop(ctx: MutationCtx, competition: string): Promise<ClockMove> {
+  const { from, to: end } = await restOfSeason(ctx, competition);
+  if (end === null) return { from, to: null };
+  const zone = await zoneOf(ctx, competition);
+  const deadlines = (await seasonsOf(ctx, competition)).flatMap(({ gameweeks }) => gameweeks.map((gameweek) => gameweek.deadline));
+  const days = deadlines.filter((deadline) => deadline > from).map((deadline) => nextMidnight(deadline, zone));
+  const to = Math.min(end, ...days, ...(await splitWindows(ctx, competition, from)));
+  await ctx.db.patch((await startedSimClock(ctx))._id, { now: to });
+  return { from, to };
+}
+
+/** The competition's seasons, each with its gameweeks. */
+export async function seasonsOf(ctx: QueryCtx, name: string) {
+  const competition = await competitionByName(ctx, name);
+  if (competition === null) return [];
+  const seasons = await ctx.db.query("seasons").withIndex("by_competition", (q) => q.eq("competition", competition._id)).collect();
+  return Promise.all(seasons.map(async (season) => ({ season, zone: competition.timeZone, gameweeks: await gameweeksOf(ctx, season._id) })));
+}
+
+/** When each later split's transfers open after `from` (spec/03, Between the splits). */
+async function splitWindows(ctx: QueryCtx, competition: string, from: number): Promise<number[]> {
+  return (await seasonsOf(ctx, competition))
+    .flatMap(({ season, zone, gameweeks }) => gameweeks.map((gameweek) => transferWeek(season, gameweeks, gameweek, { firstGameweek: 1 }, zone)))
+    .filter((week) => week.opensSplit && week.opensAt > from)
+    .map((week) => week.opensAt);
+}
+
+/** How long a press's jobs may go without moving on before they are taken as stopped, in real time:
+ *  longer than any one of them runs, so a crashed press never locks the sim. */
+const STOPPED_AFTER_MS = 15 * MS_PER_MINUTE;
+
+/** Whether a press's jobs are still running: its price moves, points and test managers. */
+export const pressPlaying = (clock: Doc<"simClock">): boolean => clock.playing !== undefined && Date.now() - clock.playing < STOPPED_AFTER_MS;
+
+/** Marks a press's jobs as moving on, or, with `false`, as done. Nothing on the real site. */
+export async function markPlaying(ctx: MutationCtx, playing: boolean): Promise<void> {
+  const clock = isSim() ? await simClock(ctx) : null;
+  if (clock !== null) await ctx.db.patch(clock._id, { playing: playing ? Date.now() : undefined });
 }
 
 /** The games starting after `from`, in order of start. */

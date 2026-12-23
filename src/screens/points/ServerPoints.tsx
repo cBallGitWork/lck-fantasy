@@ -6,8 +6,9 @@ import { browserZone, LoadingPage, NoSuchPage, weekName } from "../../parts";
 import { PATHS, SCREEN_NAME } from "../../paths";
 import { useSeasonTables } from "../../server/leagues";
 import { useShownWeek } from "../../server/useShownWeek";
+import { useWeekFigures } from "../../server/weekFigures";
 import { PointsPage } from "./PointsPage";
-import { dataOf, leaguesOf } from "./server";
+import { dataOf, leaguesOf, namesFrom } from "./server";
 import type { PointsView } from "./types";
 import { WORDS } from "./words";
 
@@ -24,14 +25,16 @@ export function ServerPoints({ view, onView }: { view: PointsView; onView: (view
   const mine = useQuery(api.gameweeks.myPoints.myWeekPoints, { ...REGION_SEASON, gameweek: asked });
   const week = mine?.week;
   const games = useShownWeek(week);
+  const figures = useWeekFigures(week);
+  const market = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
   const leagues = useQuery(api.leagues.page.myLeagues, REGION_SEASON)?.leagues;
   const tableOf = useSeasonTables(leagues);
 
   if (!mine) return <LoadingPage page="points" />;
   if (!mine.weeks) return <NoSuchPage screen="points" active="points" account={mine.teamName} title={WORDS.noPoints} go={{ to: PATHS.pickTeam }} word={SCREEN_NAME.pickTeam} />;
   if (!week) return <NoSuchPage screen="points" active="points" account={mine.teamName} title={WORDS.noWeek} go={{ to: PATHS.points }} word={weekName(mine.weeks.latest)} />;
-  if (!games) return <LoadingPage page="points" />;
-  const data = { ...dataOf(mine, week, mine.weeks, games, browserZone()), ...leaguesOf(leagues ?? [], tableOf) };
+  if (!games || figures === undefined || market === undefined) return <LoadingPage page="points" />;
+  const data = { ...dataOf({ mine, week, weeks: mine.weeks, games, figures, nameOf: namesFrom(week, market?.picks ?? []), zone: browserZone() }), ...leaguesOf(leagues ?? [], tableOf) };
   // Keyed by week, so stepping to another week closes the open player's card.
   return <PointsPage key={week.gameweek} data={data} view={view} onView={onView} />;
 }

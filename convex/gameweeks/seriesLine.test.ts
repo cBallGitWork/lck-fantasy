@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { byPick, coach, doran, faker, fourFromT1, keria, lucid, oner, playedExcept, validSquad } from "../squads/squads.fixture";
-import type { Squad } from "../squads/squad";
-import { seriesLine, seriesYou, type SeriesManager } from "./seriesLine";
+import { pickKey, type Squad } from "../squads/squad";
+import { seriesAverage, seriesLine, seriesYou, type SeriesManager } from "./seriesLine";
+import { weighPicks } from "./starAndFlop";
 
 // T1 v DK: each pick's points from the series, the coach's +3 included once final.
 const T1_DK = byPick([
@@ -83,6 +84,13 @@ describe("the line", () => {
   test("a late joiner whose first gameweek is still to come is left out", () => {
     const late = { ...manager(fourFromT1()), firstGameweek: GAMEWEEK + 1 };
     expect(lineOf(t1, [twoIn, elsewhere, late], T1_DK).average).toBe(5);
+  });
+
+  test("the stored figures come to the same Average as every manager's own points, with no Captain's ×1.5", () => {
+    const lineups = [t1, twoIn, elsewhere].map(({ squad }) => ({ lineup: squad.starters, multipliers: new Map([[pickKey(faker), 1.5]]) }));
+    const picks = [...weighPicks(lineups)].map(([key, { counting }]) => ({ key, counting }));
+    expect(seriesAverage(T1_DK, { managers: 3, picks })).toBe(13);
+    expect(seriesAverage(T1_DK, { managers: 0, picks: [] })).toBeNull();
   });
 
   test("signed out or with no team: no You, the average alone", () => {

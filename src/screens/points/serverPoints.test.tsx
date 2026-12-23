@@ -10,11 +10,12 @@ import { LINE } from "../../fixtures/games";
 import { NO_SIGN_IN } from "../../parts";
 import { PATHS } from "../../paths";
 import { expectInOrder, htmlAt, plain, text } from "../../testing/render";
-import { GAMES, MINE, MY_WEEK, WEDNESDAY, WEEKS } from "../../testing/playedWeek";
+import { FIGURES, GAMES, MINE, MY_WEEK, WEDNESDAY, WEEKS } from "../../testing/playedWeek";
 import { keptStorage, stubStorage } from "../../testing/storage";
 import { PointsPage } from "./PointsPage";
 import { shownWeek, type PlayedGames } from "../../server/liveWeek";
-import { dataOf, leaguesOf } from "./server";
+import type { OnSale } from "../../server/week";
+import { dataOf, leaguesOf, namesFrom, type PointsReads } from "./server";
 import { WORDS } from "./words";
 
 const LEAGUE: MyLeague = { id: "overall" as Id<"leagues">, kind: "overall", size: 3 };
@@ -23,7 +24,11 @@ const row = (rank: number, total: number, mine = false): StandingsRow => ({
 });
 const TABLE: Standings = { league: { kind: "overall" }, week: 3, rows: [row(1, 110), row(2, 100, true), row(3, 90)] };
 
-const data = (week: Partial<typeof MY_WEEK> = {}, games: Partial<PlayedGames> = {}, live: LiveGame[] = [], schedule: WeekSeries[] = []) => dataOf(MINE, { ...MY_WEEK, ...week }, WEEKS, shownWeek({ ...GAMES, ...games }, live, schedule, MY_WEEK.rules.bestGames), "Europe/London");
+const ON_SALE: OnSale = [{ id: "Zeka", teamId: "HLE", role: "mid", won: 1, name: "Zekka" }];
+const data = (week: Partial<typeof MY_WEEK> = {}, games: Partial<PlayedGames> = {}, live: LiveGame[] = [], schedule: WeekSeries[] = [], figures: PointsReads["figures"] = null) => {
+  const own = { ...MY_WEEK, ...week };
+  return dataOf({ mine: MINE, week: own, weeks: WEEKS, games: shownWeek({ ...GAMES, ...games }, live, schedule, MY_WEEK.rules.bestGames), figures, nameOf: namesFrom(own, ON_SALE), zone: "Europe/London" });
+};
 const starter = (read: ReturnType<typeof data>, slot: string) => read.starters.find((one) => one.slot === slot)!;
 
 describe("the week, scored", () => {
@@ -93,6 +98,38 @@ describe("live (spec/11, Live)", () => {
   });
 });
 
+describe("the week's figures (spec/12, Points; #758)", () => {
+  const [first, ...rest] = GAMES.series;
+  const other = (key: string, points: number) => ({ ...first!.picks[0]!, key, points });
+  /** Zeka and Gumayusi, whom you don't own, score too. */
+  const more = { series: [{ ...first!, picks: [...first!.picks, other("player:Zeka", 10), other("player:Gumayusi", 12)] }, ...rest] };
+  const figures = { ...FIGURES, picks: [...FIGURES.picks, { key: "player:Zeka", points: 0, effectiveOwnership: 0.405, counting: 4 }] };
+  const yours = (read: ReturnType<typeof data>) => read.yourWeek.map(({ label, name, points, ownedPct }) => [label, name, points, ownedPct]);
+
+  test("the Average, the Highest with nobody's page to open yet, and the average Captain by your own", () => {
+    const read = data({}, {}, [], [], FIGURES);
+    expect(read).toMatchObject({ average: 21, highest: { points: 44, by: null } });
+    expect(starter(read, "mid").captain).toEqual({ before: 9, by: 1.5, average: 14 });
+    expect(data({}, {}, [], [], { ...FIGURES, average: null, captain: null, highest: null })).toMatchObject({ average: null, highest: null });
+  });
+
+  test("Your week: Stars with the Captain's ×1.5 in, the Flop, and Killers from those you don't own, each listed by points", () => {
+    expect(yours(data({}, more, [], [], figures))).toEqual([
+      ["Star", "Faker", 13, 95], ["Star", "Zeus", 7, 31], ["Star", "T1", 4, 20],
+      ["Flop", "T1", 4, 20],
+      ["Killer", "Gumayusi", 12, 0], ["Killer", "Zekka", 10, 41],
+    ]);
+  });
+
+  test("only those who have played are in it, and it waits for the week's figures", () => {
+    const none = data({}, { series: [] }, [], [], FIGURES);
+    expect(none.yourWeek).toEqual([]);
+    expect(data({}, more).yourWeek).toEqual([]);
+    const boosted = yours(data({ buff: { effect: "benchBoost" } }, more, [], [], figures));
+    expect(boosted.filter(([label]) => label === "Star").map(([, name]) => name)).toEqual(["Zeus", "Bidi", "T1"]);
+  });
+});
+
 describe("your leagues", () => {
   test("your rank and its move, with Overall's tier and both gaps in points", () => {
     const read = leaguesOf([LEAGUE], () => TABLE);
@@ -107,7 +144,7 @@ describe("your leagues", () => {
   });
 });
 
-const server = vi.hoisted(() => ({ mine: undefined as unknown, games: undefined as unknown, asked: [] as unknown[] }));
+const server = vi.hoisted(() => ({ mine: undefined as unknown, games: undefined as unknown, figures: null as unknown, asked: [] as unknown[] }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
@@ -116,6 +153,8 @@ vi.mock("convex/react", async (actual) => ({
     if (name.endsWith(":hasTeam")) return true;
     if (name.endsWith(":myLeagues")) return { leagues: [LEAGUE] };
     if (name.endsWith(":playedGames")) return server.games;
+    if (name.endsWith(":weekFigures")) return server.figures;
+    if (name.endsWith(":frontDoor")) return { picks: ON_SALE };
     if (name.endsWith(":liveGames") || name.endsWith(":weekSchedule")) return [];
     server.asked.push((args as { gameweek?: number }).gameweek);
     return server.mine;
@@ -129,7 +168,7 @@ describe("the page", () => {
   afterEach(() => vi.restoreAllMocks());
   beforeEach(() => {
     stubStorage(keptStorage() as Storage);
-    Object.assign(server, { mine: MINE, games: GAMES, asked: [] });
+    Object.assign(server, { mine: MINE, games: GAMES, figures: null, asked: [] });
   });
   const page = async (path: string = PATHS.points) => plain(await htmlAt(path, { ...NO_SIGN_IN, signedIn: true }));
 
@@ -137,6 +176,12 @@ describe("the page", () => {
     const out = await page();
     expectInOrder(out, ["Sam's Nine", "Split 1 Week 3", "Total", "18", "Not final", "Average", "—", "Highest", "—", "Bidi", "9 ×1.5", "Overall"]);
     for (const absent of [WORDS.didntPlay, WORDS.yourWeek, "Average Captain", "kkOma", "Baron Steal"]) expect(out).not.toContain(absent);
+  });
+
+  test("with the week's figures: the Average, the Highest with no link, the average Captain and Your week", async () => {
+    server.figures = FIGURES;
+    expectInOrder(await page(), ["Average", "21", "Highest", "44", "Average Captain", "14", WORDS.yourWeek, "Star", "Faker", "95%"]);
+    expect(await htmlAt(PATHS.points, { ...NO_SIGN_IN, signedIn: true })).not.toContain("/manager/");
   });
 
   test("the address's week is the one asked for: none for the latest, and never one for an address that is no number", async () => {

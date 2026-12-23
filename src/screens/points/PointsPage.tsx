@@ -28,8 +28,8 @@ function Total({ data }: { data: PointsData }) {
         <div>
           <dt>{WORDS.highest}</dt>
           <dd>
-            {data.highest === null ? (
-              <span className="num">{NONE}</span>
+            {data.highest === null || data.highest.by === null ? (
+              <span className="num">{data.highest === null ? NONE : pointsOf(data.highest.points)}</span>
             ) : (
               <LinkGo go={managerWeekGo(data.highest.by, data.weekNumber)}>
                 <span className="num">{pointsOf(data.highest.points)}</span>

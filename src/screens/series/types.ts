@@ -29,7 +29,7 @@ export interface Person {
   name: string;
   /** One of your players: the dot after his name. */
   mine?: boolean;
-  /** His effective ownership for the week, in per cent: `40` for 40% (Craig, 9 Dec 2026). Unset until the server keeps it. */
+  /** His effective ownership for the week, in per cent: `40` for 40% (Craig, 9 Dec 2026). Unset before the week's deadline. */
   eoPct?: number;
   /** Your stake in him, counted as effective ownership counts it: 1 starting, 1.5 Captain, 2 under
    *  Double Captain, 0 when you don't start him. Unset with no team, so no root-for figure. */
@@ -81,7 +81,7 @@ export interface TeamSheet extends Side {
 export type Game = { winner: string | null; length: string; vod?: string } | { clock: string };
 
 /** A series under way or over: the games, both teams' grids, and your points beside the average
- *  manager's (convex/gameweeks/seriesLine.ts), the Average null until the server keeps it. */
+ *  manager's (convex/gameweeks/seriesLine.ts), the Average null before the week's figures are in. */
 export interface PlayedSeries {
   id: string;
   when: SeriesWhen;

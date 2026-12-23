@@ -3,7 +3,7 @@
 import { sum } from "../../shared/sum";
 import { autoSubs } from "../squads/autoSubs";
 import { allPicks, pickKey, type Pick, type Squad } from "../squads/squad";
-import { flooredAverage } from "./weekAverage";
+import { average, flooredAverage } from "./weekAverage";
 
 /** A manager's gameweek, as the line reads it. */
 export interface SeriesManager {
@@ -31,6 +31,11 @@ export function seriesYou(manager: SeriesManager, points: ReadonlyMap<string, nu
     : (subsMade ? autoSubs(squad, manager.played).lineup : squad.starters).map((one) => one.pick);
   return sum(scoring.map((pick) => points.get(pickKey(pick)) ?? 0));
 }
+
+/** The line's Average from the gameweek's stored figures (weekFigures.ts), which come to the same as every
+ *  manager's `seriesYou`: each pick's points from the series for each of the `managers` he counts for. Null with nobody scoring. */
+export const seriesAverage = (points: ReadonlyMap<string, number>, { managers, picks }: { managers: number; picks: readonly { key: string; counting: number }[] }): number | null =>
+  average(sum(picks.map(({ key, counting }) => (points.get(key) ?? 0) * counting)), managers);
 
 /** A manager's points from the series (`seriesYou`), with the first gameweek his team scores. */
 export interface SeriesPoints {

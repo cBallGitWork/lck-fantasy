@@ -8,6 +8,7 @@ Gameweeks, deadlines and settling a gameweek.
 - `weekPoints.ts`: a manager's gameweek points by the game's own scoring, with the Captain's and the buff's shares.
 - `starAndFlop.ts`: effective ownership, and the gameweek's star and flop (spec/12, Home).
 - `seriesLine.ts`: the Series page's `You · Average` line: a manager's points from one series beside the average manager's (spec/12, Series page).
+- `weekFigures.ts`: a gameweek's figures over every manager in one stored row (`weekFigures`), for a page anyone can open: the Average, the average Captain, the Highest and whose, and each pick's points, effective ownership and managers counting (#758).
 - `weekAverage.ts`: Points' week Average and the average Captain's, over every manager whose team scores that week (spec/12, Points).
 - `pointsStore.ts`: the Series line and Points' breakdown and averages, read from stored games and the season's scoring table, the managers a page at a time (#503). `pointsStore.fixture.ts` is its test world, BRION v DRX as gameweek 1; test-only files carry two dots in their name, so Convex never deploys them.
 - `myPoints.ts`: what Points and Live read (#515): a gameweek's played series with every pick's points, one answer for every manager, and the manager's own squad, Captains, buff and hits.

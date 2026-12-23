@@ -142,6 +142,29 @@ describe("the live site's timer finishes a week (#758)", () => {
     expect(await alerts()).toEqual([]);
   });
 
+  test("who holds each pick is counted at the deadline, with no table moved; the Average and Highest come with the first final series, and the auto-subs with the last", async () => {
+    const { t, ace, wednesdayEnds, sundayEnds, points, row, loadSunday, runAt, over } = await live();
+    const figures = () => t.query(api.gameweeks.weekFigures.weekFigures, { ...LCK, gameweek: 1 });
+    const rich = async () => (await figures())!.picks.find((pick) => pick.key.includes("Rich"));
+    await runAt(DEADLINE - 1);
+    expect(await figures()).toBeNull();
+    await runAt(DEADLINE);
+    expect(await figures()).toMatchObject({ managers: 2, average: null, captain: null, highest: null });
+    expect((await figures())!.picks.find((pick) => pick.key.includes("Clozer"))).toMatchObject({ points: 0, effectiveOwnership: 0.75, counting: 1 });
+    expect(await points(ace)).toBeNull();
+    expect((await row()).pointsIn).toBeUndefined();
+
+    await over("wednesday");
+    await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await figures()).toMatchObject({ average: 20, highest: { points: 40, team: { entry: ace, teamName: "Ace" } } });
+    expect(await rich()).toMatchObject({ points: 4, counting: 0 });
+    await loadSunday();
+    await over("sunday");
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await figures()).toMatchObject({ average: 44, highest: { points: 88 } });
+    expect(await rich()).toMatchObject({ points: 8, counting: 1 });
+  });
+
   test("a run with nothing new stores nothing; a corrected series is counted again", async () => {
     const { t, ace, wednesdayEnds, points, runAt, over } = await live();
     await over("wednesday");

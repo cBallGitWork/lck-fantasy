@@ -94,8 +94,9 @@ describe("a league's table from stored gameweeks (spec/08, Tables; The Leagues p
     expect(await t.run((ctx) => ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", craig).eq("gameweek", 3)).unique())).not.toBeNull();
     expect(await table()).toEqual(before);
 
-    expect((await page(first.continueCursor)).isDone).toBe(true);
-    await t.mutation(internal.gameweeks.finishWeek.endWeek, { season: lck, gameweek: 3, counted: [], last: false });
+    const second = await page(first.continueCursor);
+    expect(second.isDone).toBe(true);
+    await t.mutation(internal.gameweeks.finishWeek.endWeek, { season: lck, gameweek: 3, counted: [], last: false, tally: second.tally });
     expect((await table()).week).toBe(3);
   });
 

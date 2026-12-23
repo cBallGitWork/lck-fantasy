@@ -159,6 +159,9 @@ describe("Auto-fill (spec/09)", () => {
 describe("the Save team bar (spec/09, Signing up)", () => {
   test("says how many are left, or by how much it is over at today's prices", () => {
     expect(saveBlock(PART_SQUAD, PLAYERS, RULES)).toBe("5 to pick");
+    // Zeus moves to T1, which has two in the squad, with 5 places still empty (Craig, 23 Dec 2026).
+    const moved = { ...PART_SQUAD, starters: PART_SQUAD.starters.map((s) => (s.pick.id === "Zeus" ? { ...s, pick: { ...s.pick, teamId: "T1" } } : s)) };
+    expect(saveBlock(moved, PLAYERS, RULES)).toBe("Max 2 from T1");
     const full = autoFilled(EMPTY_SQUAD, PLAYERS, RULES, seeded(3));
     const left = bankOf(full, PLAYERS, RULES.budget)!;
     // Since the pick, a deadline put the bank and 0.3m more on his top.

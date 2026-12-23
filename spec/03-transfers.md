@@ -38,6 +38,10 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   bought for the starter starts, whatever order they were bought in (Craig, 23 Dec 2026). Example:
   sell your jungler for a mid, your flex for Canyon and your bench for Cuzz; Canyon starts at
   jungle, the new mid at flex, and Cuzz sits on the bench.
+- Of two new players of one role both bought for starters, with one place in that role, the one
+  bought first starts (Craig, 23 Dec 2026). Example: sell your top for Canyon, then your mid for
+  Cuzz, and your jungler for a mid, with a top on the bench; Canyon starts at jungle and Cuzz
+  sits on the bench.
 - Crossed transfers each fill the other's role slot. Example: sell your jungler for a mid and
   your mid for a jungler; the new jungler starts at jungle, the new mid at mid, and the bench is
   left alone (Craig, 16 Nov 2026).

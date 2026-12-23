@@ -50,7 +50,13 @@ export const T1_SQUAD: Row[] = [
  *  him, so a squad of nine is worth ₩90m. */
 export const SQUAD_PRICE = 10 * WON_PER_M;
 
-/** BRION v DRX loaded, as gameweek 1 of the LCK's 2027 season, DRX's row as KRX's, and both squads priced. */
+/** Every stored series' settled stats counted as in, with no Leaguepedia page loaded: each is final, long over. */
+export const settleAll = (t: TestConvex<typeof schema>) =>
+  t.run(async (ctx) => {
+    for (const { _id } of await ctx.db.query("series").collect()) await ctx.db.patch(_id, { settledStatsIn: true, waiting: [] });
+  });
+
+/** BRION v DRX loaded and final, as gameweek 1 of the LCK's 2027 season, DRX's row as KRX's, and both squads priced. */
 export async function world() {
   const t = convexTest(schema, modules);
   const season = await t.mutation(internal.world.season.loadSeason, {});
@@ -63,6 +69,7 @@ export async function world() {
     for (const priced of picks.values()) await ctx.db.insert("prices", { season, fromGameweek: 1, ...priced, won: SQUAD_PRICE });
   });
   await t.mutation(internal.feeds.load.loadOracleElixir, { rows: OE_FIXTURE_ROWS, league: OE_FIXTURE_LEAGUE });
+  await settleAll(t);
   const { series, t1 } = await t.run(async (ctx) => {
     const drx = (await ctx.db.query("teams").withIndex("by_oeId", (q) => q.eq("oeId", DRX)).unique())!;
     await ctx.db.patch(drx._id, { oeId: KRX_OE_ID });

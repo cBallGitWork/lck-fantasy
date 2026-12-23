@@ -7,7 +7,8 @@ import type { Id } from "../_generated/dataModel";
  *  broke in a manager's browser (#620); a settled stats fetch failed, a match day's games never came
  *  in, a game has no Leaguepedia page yet (spec/11, Final; #618), or a load couldn't place a game in a
  *  series (spec/11, Live); the league page names a team that isn't one of ours (#515); a deadline's price
- *  move couldn't run (spec/02, Price moves); a reloaded season file dropped a price for a week already
+ *  move couldn't run (spec/02, Price moves); a gameweek can't store its points or turn final (spec/10,
+ *  Gameweeks; #758); a reloaded season file dropped a price for a week already
  *  played, so it was kept (spec/02, First prices); a test manager's week was refused by a save's rules
  *  (#400). */
 export const ALERT_KINDS = [
@@ -21,6 +22,7 @@ export const ALERT_KINDS = [
   "unplacedGame",
   "unknownTeam",
   "priceMove",
+  "weekStuck",
   "priceKept",
   "testManagerRefused",
 ] as const;

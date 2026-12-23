@@ -41,20 +41,22 @@ describe("a gameweek's played series (#515)", () => {
     await t.run(async (ctx) => {
       const { teams } = (await ctx.db.query("series").first())!;
       const at = OE_GAME_1.startedAt + 6 * MS_PER_HOUR;
-      await ctx.db.insert("series", { forfeitAt: at, teams, score: [2, 0], endedAt: at, settledStatsIn: true, waiting: [] });
+      await ctx.db.insert("series", { forfeitAt: at, startedAt: at, teams, score: [2, 0], endedAt: at, settledStatsIn: true, waiting: [] });
     });
     const forfeit = (await played(t)).series[1]!;
     expect(forfeit).toMatchObject({ score: [2, 0], startedAt: OE_GAME_1.startedAt + 6 * MS_PER_HOUR });
     expect(forfeit.picks.map(({ team, games, points }) => [team, games, points])).toEqual([[forfeit.teams[0], [], 3], [forfeit.teams[1], [], -1]]);
   });
 
-  test("a series is Not final until its settled stats are in, or the week is final", async () => {
+  test("a series is Not final until 3 hours after it ends with its settled stats in, or the week is final", async () => {
     const { t, season, series } = await world();
     await patchGameweek(t, season, 1, { state: "live" });
     await t.run((ctx) => ctx.db.patch(series, { settledStatsIn: false }));
     expect(await played(t)).toMatchObject({ final: false, series: [{ final: false }] });
     await t.run((ctx) => ctx.db.patch(series, { settledStatsIn: true }));
     expect(await played(t)).toMatchObject({ final: false, series: [{ final: true }] });
+    await t.run((ctx) => ctx.db.patch(series, { endedAt: Date.now() - 2 * MS_PER_HOUR }));
+    expect(await played(t)).toMatchObject({ final: false, series: [{ final: false }] });
     await t.run((ctx) => ctx.db.patch(series, { settledStatsIn: false }));
     await patchGameweek(t, season, 1, { state: "final" });
     expect(await played(t)).toMatchObject({ final: true, series: [{ final: true }] });

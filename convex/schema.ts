@@ -19,6 +19,9 @@ export const rawRow = v.record(v.string(), v.string());
 
 const playerRole = literals(PLAYER_ROLES);
 
+/** A final series as a gameweek's stored points count it. */
+export const countedSeries = v.object({ series: v.id("series"), version: v.number() });
+
 /** A gameweek's state (docs/data-model.md, Gameweeks). */
 export const gameweekState = literals(["toCome", "live", "final"]);
 
@@ -88,6 +91,8 @@ export default defineSchema({
     ranUnder: v.optional(v.object({ settings: seasonSettings, stages: v.optional(v.array(stage)) })),
     /** Every entry's points for it have been stored at least once: from then league tables count it (spec/08, Tables; #758). */
     pointsIn: v.optional(v.boolean()),
+    /** The final series its stored points count, each at the `version` they counted (convex/gameweeks/finishWeek.ts). */
+    counted: v.optional(v.array(countedSeries)),
   }).index("by_season", ["season", "number"]),
   /** A pick's price in won from a gameweek on, until its next row (docs/data-model.md, `prices`). */
   prices: defineTable({ season: v.id("seasons"), fromGameweek: v.number(), ...pricedPick, won: v.number(), ...priceRowFlags }).index("by_season", ["season", "fromGameweek"]),
@@ -99,6 +104,8 @@ export default defineSchema({
     firstGame: v.optional(v.id("games")),
     /** A forfeit's scheduled start, as an admin entered it: it has no game 1 (#661). */
     forfeitAt: v.optional(v.number()),
+    /** Game 1's start, or a forfeit's scheduled one; missing on a row stored before #758, which no gameweek counts until it is loaded again. */
+    startedAt: v.optional(v.number()),
     teams: v.array(v.id("teams")),
     /** Games won by each team, in `teams` order. */
     score: v.array(v.number()),
@@ -107,7 +114,9 @@ export default defineSchema({
     /** Every game's settled stats are in (spec/11, Final); else `waiting` says which and why. */
     settledStatsIn: v.boolean(),
     waiting: v.array(v.string()),
-  }).index("by_firstGame", ["firstGame"]).index("by_forfeitAt", ["forfeitAt"]).index("by_endedAt", ["endedAt"]),
+    /** How many times its games were stored or corrected, so a week counts it again; unset for none. */
+    version: v.optional(v.number()),
+  }).index("by_firstGame", ["firstGame"]).index("by_forfeitAt", ["forfeitAt"]).index("by_startedAt", ["startedAt"]).index("by_endedAt", ["endedAt"]),
   games: defineTable({
     oeId: v.string(),
     /** Unset for a game out of sequence, for an admin to place. */

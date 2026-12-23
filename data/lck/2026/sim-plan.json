@@ -8,6 +8,7 @@
   ],
   "deadlineMinutesBefore": 15,
   "live": { "pollSeconds": 5, "replaySeconds": 60 },
+  "settled": { "finalAfterHours": 0 },
   "stages": [
     {
       "name": "Rounds 1-2",

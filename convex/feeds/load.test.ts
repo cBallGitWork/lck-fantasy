@@ -3,9 +3,9 @@ import { describe, expect, test } from "vitest";
 import { internal } from "../_generated/api";
 import schema from "../schema";
 import { modules } from "../test.setup";
-import { groupSeries, seriesState } from "../world/series";
+import { groupSeries, isFinalSeries } from "../world/series";
 import { OE_2025_BRION_DRX } from "../scoring/scoring.fixture";
-import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
+import { SPEC_FINAL, SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { BRION, DRX, gameOnePlayer, OE_FIXTURE_GAMES, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1, OE_SERIES_GAMES, playerIn } from "./fixtures/oe.fixture";
 import { leaguepediaPage } from "./fixtures/leaguepedia.fixture";
 import { leaguepediaGameKey } from "./leaguepedia";
@@ -136,12 +136,12 @@ describe("loadLeaguepedia", () => {
     for (const id of GAME_IDS.slice(0, 2)) await loadPage(t, id);
     const before = (await snapshot(t)).series[0]!;
     expect(before).toMatchObject({ settledStatsIn: false, waiting: [`${GAME_IDS[2]}: no Leaguepedia page "${leaguepediaGameKey(GAME_IDS[2]!)}"`] });
-    expect(seriesState(before.endedAt, before.settledStatsIn, before.endedAt + 10 * MS_PER_HOUR, SPEC_FINAL_AFTER_MS)).toBe("provisional");
+    expect(isFinalSeries(before, SPEC_FINAL, before.endedAt + 10 * MS_PER_HOUR)).toBe(false);
     await loadPage(t, GAME_IDS[2]!);
     const after = (await snapshot(t)).series[0]!;
     expect(after).toMatchObject({ settledStatsIn: true, waiting: [] });
-    expect(seriesState(after.endedAt, after.settledStatsIn, after.endedAt + SPEC_FINAL_AFTER_MS - 1, SPEC_FINAL_AFTER_MS)).toBe("provisional");
-    expect(seriesState(after.endedAt, after.settledStatsIn, after.endedAt + SPEC_FINAL_AFTER_MS, SPEC_FINAL_AFTER_MS)).toBe("final");
+    expect(isFinalSeries(after, SPEC_FINAL, after.endedAt + SPEC_FINAL_AFTER_MS - 1)).toBe(false);
+    expect(isFinalSeries(after, SPEC_FINAL, after.endedAt + SPEC_FINAL_AFTER_MS)).toBe(true);
   });
 
   test("a game not loaded yet, or a page with a field missing, throws", async () => {
@@ -152,12 +152,13 @@ describe("loadLeaguepedia", () => {
 });
 
 describe("re-running a load", () => {
-  test("loading the same rows again changes nothing, and keeps Leaguepedia's join", async () => {
+  test("loading the same rows again changes nothing but the series' version, and keeps Leaguepedia's join", async () => {
     const t = await loaded();
     await loadPage(t, GAME_3!.gameId);
     const first = await snapshot(t);
+    expect(first.series).toMatchObject([{ version: 2 }]);
     await loadRows(t, OE_FIXTURE_ROWS);
-    expect(await snapshot(t)).toEqual(first);
+    expect(await snapshot(t)).toEqual({ ...first, series: first.series.map((one) => ({ ...one, version: 3 })) });
   });
 
   test("a player who changes handle keeps the one his picks name him by, his old games and new (DA-606)", async () => {

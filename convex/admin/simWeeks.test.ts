@@ -46,17 +46,15 @@ test("two weeks of Next day score every manager once a week, and Overall's total
     if (!("to" in played) || played.to === null) break;
   }
 
-  const { points, overall, alerts, failed } = await t.run(async (ctx) => {
-    // Nothing turns a gameweek final yet (#758), and a table holds only managers whose first is.
-    for (const gameweek of await ctx.db.query("gameweeks").collect()) if (gameweek.number <= 2) await ctx.db.patch(gameweek._id, { state: "final" });
-    return {
-      points: await ctx.db.query("entryGameweeks").collect(),
-      overall: (await ctx.db.query("leagues").collect()).find((league) => league.kind === "overall")!._id,
-      alerts: (await ctx.db.query("alerts").collect()).map((alert) => alert.message),
-      failed: (await ctx.db.system.query("_scheduled_functions").collect()).filter((job) => job.state.kind !== "success").map((job) => job.name),
-    };
-  });
+  const { points, overall, alerts, failed, states } = await t.run(async (ctx) => ({
+    points: await ctx.db.query("entryGameweeks").collect(),
+    overall: (await ctx.db.query("leagues").collect()).find((league) => league.kind === "overall")!._id,
+    alerts: (await ctx.db.query("alerts").collect()).map((alert) => alert.message),
+    failed: (await ctx.db.system.query("_scheduled_functions").collect()).filter((job) => job.state.kind !== "success").map((job) => job.name),
+    states: (await ctx.db.query("gameweeks").collect()).slice(0, 3).map((gameweek) => gameweek.state),
+  }));
   expect({ alerts, failed }).toEqual({ alerts: [], failed: [] });
+  expect(states).toEqual(["final", "final", "toCome"]);
   for (const gameweek of [1, 2]) {
     const week = points.filter((row) => row.gameweek === gameweek);
     expect(week).toHaveLength(MANAGERS);

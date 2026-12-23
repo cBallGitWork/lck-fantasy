@@ -5,6 +5,7 @@ import { world, type Row } from "../gameweeks/pointsStore.fixture";
 import { refusal } from "../refusal.setup";
 import { storeTeam } from "../world/teams.fixture";
 import { signedInAs } from "../test.setup";
+import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { asAdmin } from "./access.setup";
 import { SIM_SETTING } from "./clock";
 import { MS_PER_HOUR } from "../../shared/time";
@@ -58,7 +59,7 @@ describe("a forfeit (SC-621; spec/05, The coach; Craig, 8 Dec 2026; #661)", () =
     expect(week.mine!.total).toBe(4 + 2 - 1);
   });
 
-  test("entered before it was due to start, it scores from then, when it ends", async () => {
+  test("entered before it was due to start, it ends then and scores 3 hours later, as any series does", async () => {
     const { t, season, entry } = await forfeitWorld();
     const bea = await entry("Bea", squad("DNS"));
     await asAdmin(t).mutation(api.admin.forfeits.enterForfeit, DNS_2_0);
@@ -68,8 +69,8 @@ describe("a forfeit (SC-621; spec/05, The coach; Craig, 8 Dec 2026; #661)", () =
       const week = await t.action(internal.gameweeks.pointsStore.weekPointsOf, { season, gameweek: 1, entry: bea });
       return week.mine!.picks.find((pick) => pick.pick.role === "coach")!.points;
     };
-    expect(await coachAt(DNS_2_0.at - 1)).toBe(0);
-    expect(await coachAt(DNS_2_0.at)).toBe(3);
+    expect(await coachAt(DNS_2_0.at + SPEC_FINAL_AFTER_MS - 1)).toBe(0);
+    expect(await coachAt(DNS_2_0.at + SPEC_FINAL_AFTER_MS)).toBe(3);
   });
 
   test("only an admin enters one, and only once", async () => {

@@ -1,0 +1,271 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { api, internal } from "../_generated/api";
+import type { Id } from "../_generated/dataModel";
+import { asAdmin } from "../admin/access.setup";
+import { SIM_SETTING } from "../admin/clock";
+import { DRX, gameOnePlayer, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
+import { signedInAs } from "../test.setup";
+import { LCK } from "../world/season.fixture";
+import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
+import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
+import { unplayed } from "./finishWeek";
+import { patchGameweek } from "./gameweek.setup";
+import { BRO_SQUAD, KRX_OE_ID, settleAll, T1_SQUAD, world, type Row } from "./pointsStore.fixture";
+
+const DEADLINE = OE_GAME_1.startedAt - MS_PER_HOUR;
+/** The week's Wednesday series is BRION v DRX as played; its Sunday one, the same games four days later. */
+const TO_SUNDAY = 4 * MS_PER_DAY;
+
+/** BRION's five with T1's Doran at top, who has no game: bench 1, Rich, comes on for him once the week is final. */
+const WITH_DORAN = BRO_SQUAD.map((row): Row => (row[0] === "top" ? ["top", "T1", "top", "Doran"] : row));
+
+/** The Sunday series' rows, as the file would send them. */
+const SUNDAY_ROWS = OE_FIXTURE_ROWS.map((row) => ({
+  ...row,
+  gameid: `${row.gameid}-sunday`,
+  teamid: row.teamid === DRX ? KRX_OE_ID : row.teamid!,
+  date: new Date(Date.parse(`${row.date}Z`) + TO_SUNDAY).toISOString().slice(0, 19).replace("T", " "),
+}));
+
+// The test database's clock never runs back, so each test starts before the gameweek's deadline.
+beforeEach(() => vi.useFakeTimers({ now: DEADLINE - MS_PER_DAY, toFake: ["setTimeout", "Date"] }));
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.useRealTimers();
+});
+
+/** Gameweek 1 still to come, its Wednesday series alone stored, gameweek 2's deadline a week on, and two managers in Overall. */
+async function week() {
+  const w = await world();
+  const { t, season } = w;
+  for (const number of [1, 2, 3]) await patchGameweek(t, season, number, { state: "toCome", deadline: DEADLINE + (number - 1) * 7 * MS_PER_DAY });
+  const ace = await w.entry("Ace", WITH_DORAN);
+  const bea = await w.entry("Bea", T1_SQUAD);
+  for (const [account, entry] of [["Ace", ace], ["Bea", bea]] as const) await signedInAs(t, account).mutation(internal.leagues.store.enterAutoLeagues, { entry });
+  const wednesdayEnds = await t.run(async (ctx) => (await ctx.db.query("series").first())!.endedAt);
+  const row = (gameweek = 1) => t.run(async (ctx) => (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", gameweek)).unique())!);
+  const points = async (entry: Id<"entries">) =>
+    (await t.run((ctx) => ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", 1)).unique()))?.points ?? null;
+  const overall = async (year = LCK.year) => {
+    const league = await t.run(async (ctx) => (await ctx.db.query("leagues").collect()).find((one) => one.kind === "overall")!._id);
+    return (await t.query(api.leagues.standings.leagueStandings, { ...LCK, year, league }))!;
+  };
+  const alerts = async () => (await t.run((ctx) => ctx.db.query("alerts").collect())).map(({ kind, message }) => ({ kind, message }));
+  const loadSunday = async () => {
+    await t.mutation(internal.feeds.load.loadOracleElixir, { rows: SUNDAY_ROWS, league: OE_FIXTURE_LEAGUE });
+    await settleAll(t);
+  };
+  return { ...w, ace, bea, wednesdayEnds, sundayEnds: wednesdayEnds + TO_SUNDAY, row, points, overall, alerts, loadSunday };
+}
+
+describe("the sim's presses finish a week, with no state set by hand (#758)", () => {
+  test("a Wednesday and Sunday week through Next day: Wednesday's series alone counts, then Sunday's ends it with a table and its auto-subs", async () => {
+    const { t, season, ace, bea, row, points, overall, alerts, loadSunday } = await week();
+    await loadSunday();
+    await t.run(async (ctx) => {
+      const { settings } = (await ctx.db.get(season))!;
+      // The fixture's games are 2025's, and a replay reads the season of its game's year. The sim's series are final at once.
+      await ctx.db.patch(season, { year: 2025, settings: { ...settings, live: { ...settings.live, replaySeconds: 60 }, settled: { ...settings.settled, finalAfterHours: 0 } } });
+    });
+    vi.stubEnv(SIM_SETTING, "true");
+    await t.mutation(internal.admin.clock.startSimClock, { at: DEADLINE - 1 });
+    const nextDay = async () => {
+      const at = await t.run(async (ctx) => (await ctx.db.query("simClock").unique())!.now);
+      await asAdmin(t).mutation(api.admin.sim.nextDay, { competition: "LCK", at });
+      await t.finishAllScheduledFunctions(vi.runAllTimers);
+    };
+
+    await nextDay();
+    expect(await row()).toMatchObject({ state: "live", pointsIn: true });
+    const wednesday = await points(ace);
+    // BRO_SQUAD's 48 less Morgan's 8, Doran in his place: Rich isn't on for him yet.
+    expect(wednesday).toBe(40);
+    expect(await points(bea)).toBe(0);
+    expect(await overall(2025)).toMatchObject({ week: null, rows: [] });
+
+    await nextDay();
+    expect(await row()).toMatchObject({ state: "final" });
+    // Both series, and Rich's 4 in each.
+    expect(await points(ace)).toBe(2 * (wednesday! + 4));
+    expect((await overall(2025)).rows.map(({ teamName, rank, total }) => [teamName, rank, total])).toEqual([["Ace", 1, 88], ["Bea", 2, 0]]);
+    expect(await alerts()).toEqual([]);
+  });
+});
+
+describe("the live site's timer finishes a week (#758)", () => {
+  /** `week` on the live site: both series listed on the league page, and the deadline's price move stored. */
+  async function live({ listed = true, moved = true } = {}) {
+    const w = await week();
+    const { t, season } = w;
+    await t.run(async (ctx) => {
+      if (moved) await ctx.db.insert("priceMoves", { season, gameweek: 1, at: DEADLINE, moved: null });
+      if (!listed) return;
+      for (const [matchId, startsAt] of [["wednesday", OE_GAME_1.startedAt], ["sunday", OE_GAME_1.startedAt + TO_SUNDAY]] as const) {
+        await ctx.db.insert("scheduledSeries", { season, matchId, teams: ["KRX", "BRO"], startsAt, games: [], state: "toCome", started: [] });
+      }
+    });
+    /** The timer's run at `at`. */
+    const runAt = async (at: number) => {
+      vi.setSystemTime(at);
+      await t.action(internal.gameweeks.finishWeek.watchWeeks, {});
+    };
+    const over = (matchId: string) =>
+      t.run(async (ctx) => {
+        const row = (await ctx.db.query("scheduledSeries").withIndex("by_matchId", (q) => q.eq("matchId", matchId)).unique())!;
+        await ctx.db.patch(row._id, { state: "stopped" });
+      });
+    return { ...w, runAt, over };
+  }
+
+  test("live from its deadline, a series counts 3 hours after it ends, and the last makes the week final with its auto-subs", async () => {
+    const { ace, wednesdayEnds, sundayEnds, row, points, overall, alerts, loadSunday, runAt, over } = await live();
+    await runAt(DEADLINE - 1);
+    expect((await row()).state).toBe("toCome");
+    await runAt(DEADLINE);
+    expect((await row()).state).toBe("live");
+    await over("wednesday");
+    await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS - 1);
+    expect(await points(ace)).toBeNull();
+    await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await points(ace)).toBe(40);
+    expect((await row()).state).toBe("live");
+    expect((await overall()).week).toBeNull();
+
+    await loadSunday();
+    await over("sunday");
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS - 1);
+    expect(await points(ace)).toBe(40);
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await points(ace)).toBe(88);
+    expect((await row()).state).toBe("final");
+    expect((await overall()).rows.map(({ teamName, rank }) => [teamName, rank])).toEqual([["Ace", 1], ["Bea", 2]]);
+    expect(await alerts()).toEqual([]);
+  });
+
+  test("a run with nothing new stores nothing; a corrected series is counted again", async () => {
+    const { t, ace, wednesdayEnds, points, runAt, over } = await live();
+    await over("wednesday");
+    await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
+    await t.run(async (ctx) => {
+      const row = (await ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", ace).eq("gameweek", 1)).unique())!;
+      await ctx.db.patch(row._id, { points: 999 });
+    });
+    await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS + MS_PER_HOUR);
+    expect(await points(ace)).toBe(999);
+    // Clozer, Ace's Captain, given 5 more kills in game 1.
+    const clozer = gameOnePlayer("Clozer").raw;
+    const rows = OE_FIXTURE_ROWS.map((row) => ({ ...row, teamid: row.teamid === DRX ? KRX_OE_ID : row.teamid!, ...(row === clozer && { kills: String(Number(row.kills) + 5) }) }));
+    await t.mutation(internal.feeds.load.loadOracleElixir, { rows, league: OE_FIXTURE_LEAGUE });
+    await settleAll(t);
+    await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS + 2 * MS_PER_HOUR);
+    const corrected = await points(ace);
+    expect(corrected).toBeGreaterThan(40);
+    expect(corrected).toBeLessThan(999);
+  });
+
+  test("a series the page still has going on holds the week open, whatever the file says", async () => {
+    const { sundayEnds, row, loadSunday, runAt, over } = await live();
+    await loadSunday();
+    await over("wednesday");
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
+    expect((await row()).state).toBe("live");
+    await over("sunday");
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
+    expect((await row()).state).toBe("final");
+  });
+
+  test("a week the page never listed waits out its week, in case a series is still to come", async () => {
+    const { wednesdayEnds, row, runAt } = await live({ listed: false });
+    await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
+    expect((await row()).state).toBe("live");
+    await runAt(DEADLINE + 7 * MS_PER_DAY);
+    expect((await row()).state).toBe("final");
+  });
+
+  test("a week still open after 7 days tells an admin what it waits for, once", async () => {
+    const { row, alerts, runAt, over } = await live();
+    await over("wednesday");
+    await runAt(DEADLINE + 7 * MS_PER_DAY);
+    await runAt(DEADLINE + 8 * MS_PER_DAY);
+    expect((await row()).state).toBe("live");
+    expect((await alerts()).filter(({ message }) => message.includes("gameweek 1 "))).toEqual([
+      { kind: "weekStuck", message: "LCK 2027 gameweek 1 should be over but isn't final: it waits for KRX v BRO on 2025-01-19. Its auto-subs wait until then." },
+    ]);
+  });
+
+  test("points wait for the deadline's price move while it can still run", async () => {
+    const { t, season, ace, wednesdayEnds, points, runAt } = await live({ moved: false });
+    await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await points(ace)).toBeNull();
+    await t.run((ctx) => ctx.db.insert("priceMoves", { season, gameweek: 1, at: DEADLINE, moved: null }));
+    await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await points(ace)).toBe(40);
+  });
+
+  test("a season stored before it held the 3 hours scores nothing and tells an admin to load it again", async () => {
+    const { t, season, ace, wednesdayEnds, points, alerts, runAt } = await live();
+    await t.run(async (ctx) => {
+      const { settings } = (await ctx.db.get(season))!;
+      await ctx.db.patch(season, { settings: { ...settings, settled: { fetchEveryHours: 3 } } });
+    });
+    await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
+    await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await points(ace)).toBeNull();
+    expect(await alerts()).toEqual([{ kind: "weekStuck", message: expect.stringContaining("Load its season file again.") }]);
+  });
+
+  test("a week that throws is one alert, nothing kept of it, and is tried again until it stores", async () => {
+    const { t, season, ace, wednesdayEnds, row, points, alerts, runAt } = await live();
+    const prices = await t.run((ctx) => ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", season)).collect());
+    await t.run(async (ctx) => {
+      for (const { _id } of prices) await ctx.db.patch(_id, { fromGameweek: 99 });
+    });
+    await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
+    await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await row()).toMatchObject({ state: "live" });
+    expect((await row()).counted).toBeUndefined();
+    expect(await alerts()).toEqual([{ kind: "weekStuck", message: expect.stringContaining("LCK 2027 gameweek 1's points weren't stored, and the job tries again in a few minutes: ") }]);
+    await t.run(async (ctx) => {
+      for (const { _id, fromGameweek } of prices) await ctx.db.patch(_id, { fromGameweek });
+    });
+    await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await points(ace)).toBe(40);
+  });
+
+  test("the sim's weeks are its presses' own: the timer leaves them", async () => {
+    const { t, row } = await live();
+    vi.stubEnv(SIM_SETTING, "true");
+    await t.mutation(internal.admin.clock.startSimClock, { at: DEADLINE });
+    await t.action(internal.gameweeks.finishWeek.watchWeeks, {});
+    expect((await row()).state).toBe("toCome");
+  });
+});
+
+describe("the listed series a week still waits for", () => {
+  const listed = (teams: (string | null)[], { over = true, gamesWon = 2 } = {}) => ({ teams, startedAt: 0, over, gamesWon });
+  const played = (...teams: string[]) => ({ teams, score: [2, 0] });
+
+  test("each stored series is one listed for its pair, either way round: a pair meeting twice needs both", () => {
+    const twice = [listed(["T1", "GEN"]), listed(["GEN", "T1"])];
+    expect(unplayed(twice, [played("GEN", "T1")])).toEqual([twice[1]]);
+    expect(unplayed(twice, [played("GEN", "T1"), played("T1", "GEN")])).toEqual([]);
+  });
+
+  test("one listed with a team not known is any stored series left over", () => {
+    const unknown = listed([null, "T1"]);
+    const known = listed(["HLE", "KT"]);
+    expect(unplayed([unknown, known], [played("KT", "HLE")])).toEqual([unknown]);
+    expect(unplayed([unknown, known], [played("KT", "HLE"), played("GEN", "T1")])).toEqual([]);
+  });
+
+  test("one still going on isn't over, though the file has some of its games", () => {
+    const going = listed(["T1", "GEN"], { over: false });
+    expect(unplayed([going], [played("T1", "GEN")])).toEqual([going]);
+  });
+
+  test("one the page has at 2-1 with only two games stored isn't all in yet", () => {
+    const threeGames = listed(["T1", "GEN"], { gamesWon: 3 });
+    expect(unplayed([threeGames], [played("T1", "GEN")])).toEqual([threeGames]);
+    expect(unplayed([threeGames], [{ teams: ["T1", "GEN"], score: [2, 1] }])).toEqual([]);
+  });
+});

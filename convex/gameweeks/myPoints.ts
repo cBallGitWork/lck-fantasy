@@ -12,6 +12,7 @@ import { entryOf, requireSignedIn } from "../signIn/store";
 import { allPicks, coachKey, pickKey, type PlayerRole, type Squad } from "../squads/squad";
 import type { StoredPickSeries } from "../stats/storedSeries";
 import { findSeason, pickName, seasonArgs, settingsOf } from "../world/season";
+import { isFinalSeries } from "../world/series";
 import { teamCodesOf } from "../world/teams";
 import { deadlinePassed, gameweeksOf } from "./gameweek";
 import { entryWeek, seriesInGameweek } from "./pointsStore";
@@ -47,7 +48,7 @@ export interface PlayedWeekSeries {
   startedAt: number;
   teams: [string, string];
   score: [number, number];
-  /** Its settled stats are in, so its points no longer move. */
+  /** It is final, or its week is: until then its points are provisional (spec/11, Final). */
   final: boolean;
   picks: PlayedPick[];
 }
@@ -95,7 +96,8 @@ export const playedGames = query({
     const { season, competition } = found;
     const gameweeks = await gameweeksOf(ctx, season._id);
     const row = gameweeks.find((one) => one.number === gameweek);
-    if (row === undefined || !deadlinePassed(row.deadline, await now(ctx))) return null;
+    const at = await now(ctx);
+    if (row === undefined || !deadlinePassed(row.deadline, at)) return null;
     const rules = scoringRulesOf(settingsOf(season, row).settings);
     const codes = await teamCodesOf(ctx, competition.name);
     const final = row.state === "final";
@@ -107,7 +109,7 @@ export const playedGames = query({
         startedAt,
         teams,
         score: stored.score as [number, number],
-        final: final || stored.settledStatsIn,
+        final: final || isFinalSeries(stored, season.settings.settled, at),
         picks: [...picks].map(([key, one]) => ({ ...playedPick(key, one, rules), team: one.games[0]?.team ?? forfeited(key, teams) })),
       };
     });

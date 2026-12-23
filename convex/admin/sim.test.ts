@@ -19,8 +19,7 @@ import { leaguepediaGameKey, v5Extras } from "../feeds/leaguepedia";
 import { oeGames } from "../feeds/oraclesElixir";
 import { LCK_2026_SIM, SIM_PLAN, simRows } from "../world/simSeason";
 import { simLoadSteps } from "./simLoad";
-import { seriesState } from "../world/series";
-import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
+import { isFinalSeries } from "../world/series";
 import { OE_2026_ROWS } from "../../tests/support/oe2026";
 import { leaguepedia2026Pages } from "../../tests/support/leaguepedia2026";
 
@@ -33,7 +32,7 @@ const kst = (day: number, hour: number) => Date.UTC(2027, 0, 12 + day, hour - 9)
 // two games; day 3 has one series.
 const SEASON: SeasonFile = {
   ...LCK_2027,
-  settings: { ...LCK_2027.settings, live: { ...LCK_2027.settings.live, replaySeconds: 60 } },
+  settings: { ...LCK_2027.settings, live: { ...LCK_2027.settings.live, replaySeconds: 60 }, settled: LCK_2026_SIM.settings.settled },
   gameweeks: [
     { number: 1, split: 1, deadline: new Date(kst(1, 16)).toISOString(), state: "toCome" },
     { number: 2, split: 1, deadline: new Date(kst(3, 16)).toISOString(), state: "toCome" },
@@ -77,7 +76,7 @@ async function setUp({ startClock = true, games = GAMES } = {}) {
         red: line(teams[1]!, false),
       });
       const endedAt = startedAt + MS_PER_HOUR;
-      if (gameNumber === 1) series = await ctx.db.insert("series", { firstGame: game, teams, score: [1, 0], endedAt, settledStatsIn: true, waiting: [] });
+      if (gameNumber === 1) series = await ctx.db.insert("series", { firstGame: game, startedAt, teams, score: [1, 0], endedAt, settledStatsIn: true, waiting: [] });
       else await ctx.db.patch(series!, { endedAt });
       await ctx.db.patch(game, { series: series! });
     }
@@ -103,13 +102,14 @@ async function finishReplays(t: Awaited<ReturnType<typeof setUp>>) {
     }
     const rows = await ctx.db.query("liveFrames").withIndex("by_state", (q) => q.eq("state", "polling")).collect();
     for (const row of rows) await ctx.db.patch(row._id, { state: "finished" });
+    for (const gameweek of await ctx.db.query("gameweeks").collect()) if (gameweek.deadline <= clock.now) await ctx.db.patch(gameweek._id, { state: "final" });
   });
 }
 
 describe("the admin's Sim page (#398)", () => {
   test("shows the sim's moment, and whether a game is left", async () => {
     const t = await setUp();
-    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(0, 12), gamesLeft: true, moveLeft: false, playing: false, replaying: 0, start: null });
+    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(0, 12), gamesLeft: true, weekLeft: false, playing: false, replaying: 0, start: null });
   });
 
   test("Next day says the day it played to, its series and the deadline it passed", async () => {
@@ -118,7 +118,7 @@ describe("the admin's Sim page (#398)", () => {
     await finishReplays(t);
     expect(await asAdmin(t).mutation(sim.nextDay, await press(t))).toEqual({ to: kst(4, 0), series: 1, deadlines: [2] });
     await finishReplays(t);
-    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(4, 0), gamesLeft: false, moveLeft: false, playing: false, replaying: 0, start: null });
+    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(4, 0), gamesLeft: false, weekLeft: false, playing: false, replaying: 0, start: null });
     expect(await asAdmin(t).mutation(sim.nextDay, await press(t))).toEqual({ to: null, series: 0, deadlines: [] });
   });
 
@@ -169,11 +169,11 @@ describe("the admin's Sim page (#398)", () => {
     const t = await setUp();
     expect(await asAdmin(t).mutation(sim.playToEnd, await press(t))).toEqual({ to: kst(4, 0), series: 3, deadlines: [1, 2] });
     expect(await t.run((ctx) => ctx.db.query("liveFrames").collect())).toEqual([]);
-    // Each gameweek it played games in has its entries' points stored (#622), a deadline at a time.
+    // Each gameweek has its entries' points stored and turns final (#622, #758), a deadline at a time.
     await t.finishAllScheduledFunctions(vi.runAllTimers);
-    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(4, 0), gamesLeft: false, moveLeft: false, playing: false, replaying: 0, start: null });
+    expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: true, now: kst(4, 0), gamesLeft: false, weekLeft: false, playing: false, replaying: 0, start: null });
     const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
-    expect(jobs.filter((job) => job.name.includes("storeGameweekPoints")).map((job) => (job.args[0] as { gameweek: number }).gameweek)).toEqual([1, 1, 2]);
+    expect(jobs.filter((job) => job.name.includes("playWeek")).map((job) => (job.args[0] as { gameweek: number }).gameweek)).toEqual([1, 2]);
   });
 
   test("Play to end from the middle of a series doesn't count that series again", async () => {
@@ -237,9 +237,9 @@ describe("a press into Split 2 (spec/03, Between the splits)", () => {
     await w.t.run(async (ctx) => {
       const { settings } = (await ctx.db.get(w.season))!;
       // The fixture's games are 2025's, and a replay reads the season of its game's year.
-      await ctx.db.patch(w.season, { year: 2025, settings: { ...settings, live: { ...settings.live, replaySeconds: 60 } } });
+      await ctx.db.patch(w.season, { year: 2025, settings: { ...settings, live: { ...settings.live, replaySeconds: 60 }, settled: LCK_2026_SIM.settings.settled } });
       for (const row of await ctx.db.query("gameweeks").collect()) {
-        await ctx.db.patch(row._id, { split: row.number === 1 ? 1 : 2, deadline: deadline + (row.number - 2) * 7 * MS_PER_DAY });
+        await ctx.db.patch(row._id, { split: row.number === 1 ? 1 : 2, state: row.number === 1 ? "final" : "toCome", deadline: deadline + (row.number - 2) * 7 * MS_PER_DAY });
       }
     });
     vi.stubEnv(SIM_SETTING, "true");
@@ -321,14 +321,14 @@ describe("a press into Split 2 (spec/03, Between the splits)", () => {
     await asAdmin(t).mutation(sim.playToEnd, await press(t));
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     logged.mockRestore();
-    expect(await asAdmin(t).query(sim.simState, {})).toMatchObject({ gamesLeft: false, moveLeft: true, playing: false });
+    expect(await asAdmin(t).query(sim.simState, {})).toMatchObject({ gamesLeft: false, weekLeft: true, playing: false });
 
     await pricesFrom(t, 1);
     const { at } = await press(t);
     expect(await asAdmin(t).mutation(pressed, { competition: "LCK", at })).toEqual({ to: at, series: 0, deadlines: [] });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     expect(await points()).toHaveLength(1);
-    expect(await asAdmin(t).query(sim.simState, {})).toMatchObject({ now: at, moveLeft: false, playing: false });
+    expect(await asAdmin(t).query(sim.simState, {})).toMatchObject({ now: at, weekLeft: false, playing: false });
     // Nothing failed and no game left: a press plays nothing.
     expect(await asAdmin(t).mutation(pressed, { competition: "LCK", at })).toEqual({ to: null, series: 0, deadlines: [] });
   });
@@ -349,7 +349,7 @@ describe("the 2026 sim on its snapshot (#577)", () => {
     expect(() => simLoadSteps(OE_2026_ROWS, pages)).toThrow(`No Leaguepedia page ${missing} in the snapshot.`);
   });
 
-  test("Play to end makes every series final, its solo kills and steals scored, and its test managers checked (DA-075, DA-617, #401)", async () => {
+  test("Play to end makes every series and gameweek final, its solo kills and steals scored, and its test managers checked (DA-075, DA-617, #401)", async () => {
     vi.stubEnv(SIM_SETTING, "true");
     vi.useFakeTimers({ toFake: ["setTimeout"] });
     try {
@@ -374,7 +374,11 @@ describe("the 2026 sim on its snapshot (#577)", () => {
         checks: (await ctx.db.system.query("_scheduled_functions").collect()).filter((job) => job.name === "admin/seasonCheck:checkGameweek"),
       }));
       expect(series.length).toBe(simGames.filter((g) => g.gameNumber === 1).length);
-      expect(series.filter((s) => seriesState(s.endedAt, s.settledStatsIn, now, SPEC_FINAL_AFTER_MS) !== "final").map((s) => s.waiting)).toEqual([]);
+      expect(series.filter((s) => !isFinalSeries(s, LCK_2026_SIM.settings.settled, now)).map((s) => s.waiting)).toEqual([]);
+
+      // So is every gameweek, by the presses alone, and each manager's row in it (#758).
+      expect(gameweeks.filter((gameweek) => gameweek.state !== "final").map((gameweek) => gameweek.number)).toEqual([]);
+      expect(points.every((row) => row.state === "final")).toBe(true);
 
       // Every player's solo kills and steals are the pages', not 0.
       const fromPages = (field: "soloKills" | "steals") =>

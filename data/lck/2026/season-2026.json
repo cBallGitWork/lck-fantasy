@@ -245,7 +245,8 @@
       "replaySeconds": 60
     },
     "settled": {
-      "fetchEveryHours": 3
+      "fetchEveryHours": 3,
+      "finalAfterHours": 0
     },
     "writeLimits": {
       "saves": {

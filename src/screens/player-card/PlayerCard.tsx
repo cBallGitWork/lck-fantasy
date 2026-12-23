@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { beyondStrip, BirthdayBanner, Cake, money, inOut, LinkGo, oneDecimal, ordinal, OutlinedKey, pct, placeOf, PlayerPhoto, pointsOf, PriceMove, SeriesStrip, TabPanel, Tabs, Tag } from "../../parts";
+import { beyondStrip, BirthdayBanner, Cake, Hangul, money, inOut, LinkGo, oneDecimal, ordinal, OutlinedKey, pct, placeOf, PlayerPhoto, pointsOf, PriceMove, SeriesStrip, TabPanel, Tabs, Tag } from "../../parts";
 import type { Go } from "../../paths";
 import { markKey, ROLE_NAME } from "../../rift";
 import type { CardActions, CardTab, CardTransfer, PlayerCardData } from "./card";
@@ -61,9 +61,7 @@ export function PlayerCard({
           <h1 className="player-card__name">
             {card.name}
             <Cake name={card.name} />
-            <span className="player-card__hangul" lang="ko">
-              {card.hangul}
-            </span>
+            <Hangul className="player-card__hangul">{card.hangul}</Hangul>
           </h1>
           <p className="player-card__quiet quiet">{card.legalName}</p>
         </div>

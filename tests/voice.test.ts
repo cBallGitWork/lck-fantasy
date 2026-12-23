@@ -3,12 +3,12 @@ import { expect, test } from "vitest";
 import { allShownStrings, cellWords, tableUnder, wholeWord, without, wordsFiles } from "./support/wordsFiles";
 
 // The Broadcast voice's Never table (.claude/agents/broadcast.md), and its rules a test can hold:
-// no em dash in a sentence, no `!` but 화이팅's, UK spelling. Every words file, every shown string.
+// no em dash in a sentence, no `!` but the cheer's, UK spelling. Every words file, every shown string.
 const WRITER = ".claude/agents/broadcast.md";
 const NEVER = tableUnder(WRITER, "Never").flatMap((row) => cellWords(row[0] ?? ""));
 
-/** The one `!` the voice allows: Craig's cheer (spec/09, Signing up). */
-const CHEER = "화이팅!";
+/** The one `!` the voice allows: Craig's cheer, 화이팅! in the LCK and FIGHTING! in the LEC (spec/09, Signing up; spec/16). */
+const CHEER = /화이팅!|FIGHTING!/g;
 
 /** US spellings, as the writer's Never list names them. */
 const US = ["color", "colors", "favorite", "favorites", "organize", "organizer", "center", "gray", "canceled", "defense"];
@@ -30,7 +30,7 @@ test("no words file has an em dash in a sentence; a lone — as an empty value i
   expect(strings.filter((s) => s.text.includes("—") && s.text.trim() !== "—").map(where)).toEqual([]);
 });
 
-test("no words file has a ! except in 화이팅!", () => {
+test("no words file has a ! except in 화이팅! and FIGHTING!", () => {
   expect(strings.filter((s) => s.text.replaceAll(CHEER, "").includes("!")).map(where)).toEqual([]);
 });
 

@@ -3,6 +3,7 @@
 import { captained, HIT_POINTS, TEAM_CAP } from "../../../fixtures/week3";
 import { formatWon, MINUS, plural, signed } from "../../../parts";
 import { PRICES_RULE } from "../../../paths";
+import { KOREAN, REGION } from "../../../../shared/region";
 import { SQUAD_SIZE } from "../../../rift";
 import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, PRICE_STEP, STARTERS } from "../facts";
 import { CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, type Item } from "../words";
@@ -34,7 +35,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
         blocks: [{ list: ["Your squad needs at least one player for each position. Beyond that, your Flex and bench can be anyone.", "In your squad, a player counts as the position his team lists him in, even if he plays somewhere else for a game."] }],
       },
       { id: "budget", title: "Budget", blocks: [{ list: [`Your squad must cost no more than ${BUDGET} of game money. In the playoffs you get more.`] }] },
-      { id: "per-team", title: "Players per team", blocks: [{ list: [`You can have no more than ${TEAM_CAP} from one LCK team, counting the coach. In the playoffs it's ${KNOCKOUT_TEAM_CAP}.`] }] },
+      { id: "per-team", title: "Players per team", blocks: [{ list: [`You can have no more than ${TEAM_CAP} from one ${REGION.name} team, counting the coach. In the playoffs it's ${KNOCKOUT_TEAM_CAP}.`] }] },
     ],
   },
   {
@@ -48,8 +49,8 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
       { id: "flex", title: "The Flex", blocks: [{ list: ["Your sixth starter can be a player from any position, so a second Mid is fine. The coach can't be your Flex."] }] },
       {
         id: "coach",
-        title: "The coach 감독",
-        blocks: [{ list: ["Your seventh starter is a whole LCK team, shown by its head coach (감독 is Korean for coach). It scores for what the team does, not for its players' points.", "If that team changes head coach during the season, your pick stays and shows the new one."] }],
+        title: KOREAN ? "The coach 감독" : "The coach",
+        blocks: [{ list: [`Your seventh starter is a whole ${REGION.name} team, shown by its head coach${KOREAN ? " (감독 is Korean for coach)" : ""}. It scores for what the team does, not for its players' points.`, "If that team changes head coach during the season, your pick stays and shows the new one."] }],
       },
       {
         id: "captain",
@@ -188,7 +189,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
       {
         id: "leagues",
         title: "Leagues you're in",
-        blocks: [{ list: ["When you join, you're put in three leagues: Overall, which is everyone; one for the country you picked when you signed up; and one for fans of your favourite LCK team.", "You can change your favourite team or country until your first week's deadline."] }],
+        blocks: [{ list: [`When you join, you're put in three leagues: Overall, which is everyone; one for the country you picked when you signed up; and one for fans of your favourite ${REGION.name} team.`, "You can change your favourite team or country until your first week's deadline."] }],
       },
       {
         id: "tables",

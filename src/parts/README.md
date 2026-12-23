@@ -68,7 +68,8 @@ What shows a fact: tags, tables, lists, crests, states.
 - `Cake.tsx`: a cake after a name in his birthday's gameweek, on every screen (spec/13, Birthday week); nothing otherwise.
 - `BirthdayBanner.tsx`: the band across a card's top in its player's or coach's birthday week.
 - `TeamBar.tsx`: a small bar of a team's own kit colour before its code, wherever a list names a team; the first kit colour that shows on the ground (`data/lck/teams.json`).
-- `HangulBanner.tsx`: a team name in hangul as a banner in the favourite team's colours: Home's head and the profile's top (spec/13).
+- `Hangul.tsx`: a name's hangul beside it, read out as Korean; nothing in the LEC (spec/16).
+- `HangulBanner.tsx`: a team name in hangul as a banner in the favourite team's colours: Home's head and the profile's top (spec/13); nothing in the LEC.
 - `TeamCode.tsx`: a team's bar, then its code, wherever a row names a team; `wide` is Transfers' 6px bar.
 - `Kit.tsx`: a team's kit beside its code at a measure, from `data/lck/shirts/<code>.svg`: either side of a fixture's time.
 - `PlayerPhoto.tsx`: a player's media-day portrait credited `Photo: LCK` (`PHOTO_CREDIT`), or his team's crest without one (spec/13).

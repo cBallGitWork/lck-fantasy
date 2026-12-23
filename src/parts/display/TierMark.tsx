@@ -1,6 +1,7 @@
 import type { Tier } from "../../../convex/leagues/tiers";
 import { count } from "../text/figures";
 import { cx } from "../util/cx";
+import { Hangul } from "./Hangul";
 import { HINTS, tierHangul, tierName } from "../words";
 import { Hint } from "./Hint";
 import { RankMove } from "./Move";
@@ -22,18 +23,13 @@ export interface Standing {
 export function TierMark({ standing, className }: { standing: Standing; className?: string }) {
   const { tier, rank, move } = standing;
   const unranked = tier.tier === "unranked";
-  const hangul = tierHangul(tier);
   return (
     <div className={cx("tier-mark", className)}>
       <TierCrest tier={tier.tier} home />
       <div>
         <div className="tier-mark__name">
           <Hint line={HINTS.tier}>{tierName(tier)}</Hint>
-          {hangul && (
-            <span className="tier-mark__hangul quiet" lang="ko">
-              {hangul}
-            </span>
-          )}
+          <Hangul className="tier-mark__hangul quiet">{tierHangul(tier)}</Hangul>
         </div>
         {!unranked && rank !== null && (
           <div className="tier-mark__rank">

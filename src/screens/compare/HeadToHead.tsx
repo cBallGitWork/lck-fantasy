@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { against, Cake, cx, faceOff, Modal, money, oneDecimal, pct, perGame, Placeholder, placeOf, pointsOf, PriceMove, signed, Tag, TeamCode, VERSUS } from "../../parts";
+import { against, Cake, cx, faceOff, Hangul, Modal, money, oneDecimal, pct, perGame, Placeholder, placeOf, pointsOf, PriceMove, signed, Tag, TeamCode, VERSUS } from "../../parts";
 import { ROLE_NAME } from "../../rift";
 import { better, type Side } from "./rules";
 import type { ComparePlayer, NextSeries, PastSeries } from "./fixtures";
@@ -22,9 +22,7 @@ function Face({ player, right, onChange, backOnChange }: { player: ComparePlayer
         <h2 className="compare__name">
           {player.name}
           <Cake name={player.name} />
-          <span className="compare__hangul" lang="ko">
-            {player.hangul}
-          </span>
+          <Hangul className="compare__hangul">{player.hangul}</Hangul>
         </h2>
         {onChange && (
           <button type="button" className="compare__go key-bare hover-line" autoFocus={backOnChange} onClick={onChange}>

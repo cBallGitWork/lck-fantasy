@@ -2,6 +2,7 @@
 // Each region at its own address (spec/16, One account, two regions; #738), and what a site opens (#815).
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { regionAt, siteFrom } from "../../shared/region";
+import { ROUTES } from "../testing/routes";
 
 const BOTH = siteFrom("lck,lec", "");
 
@@ -62,6 +63,21 @@ test("in the LEC every link, money, season and server call is the LEC's, in its 
   const transfers = await site.htmlAt("/lec/transfers");
   expect(transfers).toContain("€");
   expect(transfers).not.toContain("₩");
+});
+
+test("no LEC page shows hangul or a hangul banner, and its cheer is FIGHTING! (spec/16, The LEC)", async () => {
+  const site = await siteAt("/lec", "lck,lec");
+  for (const [go, folder] of Object.values(ROUTES)) {
+    const path = site.addressOf(go);
+    const out = await site.htmlAt(path);
+    expect(out, path).toContain(`data-screen="${folder}"`);
+    expect(out.match(/.{0,60}[가-힣].{0,20}/)?.[0], path).toBeUndefined();
+    expect(out, path).not.toContain('lang="ko"');
+  }
+  expect(await site.htmlAt("/lec/settings")).not.toContain("Hangul banner");
+  expect(await site.htmlAt("/lec/help")).toContain("real LEC players, from Europe&#x27;s League of Legends league");
+  const { joinedCheer } = await import("../screens/pick-team-signed-out/words");
+  expect(joinedCheer("Baron Steal EU ")).toBe("Baron Steal EU is in. FIGHTING!");
 });
 
 test("an address goes to its page's one in its region: `/points` to `/lck/points`, bare flol.gg to the region's Home", async () => {

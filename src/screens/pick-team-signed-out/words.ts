@@ -1,6 +1,6 @@
 // The front door's words, named once. Every word a player reads on this screen lives here.
 
-import { against, HEADS } from "../../parts";
+import { against, FIGHTING, HEADS } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { LIST_WORDS, SQUAD_WORDS } from "../../rift";
 
@@ -90,8 +90,8 @@ export const SIGN_IN_NOT_OPEN = "Sign-in isn't open yet. Your squad is kept in t
 /** Continue with Google or Discord when its sign-in fails: the squad stays kept. */
 export const SIGN_IN_FAILED = "Couldn't sign in. Try again. Your squad is kept in this browser.";
 
-/** `Baron Steal FC is in. 화이팅!`: the one cheer on Save team (spec/09). */
-export const joinedCheer = (teamName: string) => `${teamName.trim()} is in. 화이팅!`;
+/** `Baron Steal FC is in. 화이팅!`, in the LEC `Baron Steal EU is in. FIGHTING!`: the one cheer on Save team (spec/09, spec/16). */
+export const joinedCheer = (teamName: string) => `${teamName.trim()} is in. ${FIGHTING}`;
 
 /** Why the server refused Save team, by its rule (convex/signIn/store.ts). The squad stays kept, unless
  *  the account already has a team: then the page takes it to Pick Team (spec/09, Signing in again). */

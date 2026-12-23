@@ -102,5 +102,8 @@ export const REGION_BASE = address === undefined ? "" : REGION.address;
 /** The region the address names that this site doesn't open (`LCK`); none on every other page. */
 export const CLOSED_REGION = closed?.toUpperCase();
 
+/** Whether the region has the Korean touches (spec/13): hangul and 화이팅!. The LEC has none (spec/16). */
+export const KOREAN = season.competition.region === "Korea";
+
 /** The region's season as the server's calls name it: `{ competition: "LCK", year: 2027 }`. */
 export const REGION_SEASON = { competition: REGION.name, year: season.year };

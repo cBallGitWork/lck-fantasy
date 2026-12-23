@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import { MADE_UP_MANAGER_IDS } from "../../fixtures/managers";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { Columns, Flag, HangulBanner, NoSuchPage, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark, useDevState, useSignIn } from "../../parts";
+import { KOREAN } from "../../../shared/region";
 import { PATHS, PROFILE_WEEK_SEARCH } from "../../paths";
 import { SignedOutWindow } from "../pick-team-signed-out/SignedOutWindow";
 import { PROFILE, PROFILES, type FollowState, type ProfileData, type ProfileManager } from "./fixtures";
@@ -84,13 +85,14 @@ export function Profile({
   );
 }
 
-/** The hangul banner (spec/13): the team name in hangul in the favourite team's colours, in English, the manager, her Overall tier (spec/08), and the follow key. With no hangul, the team name alone (Craig, 17 Nov 2026). */
+/** The hangul banner (spec/13): the team name in hangul in the favourite team's colours, in English, the manager, her Overall tier (spec/08), and the follow key. With no hangul, as in the LEC, the team name alone (Craig, 17 Nov 2026; spec/16). */
 function Banner({ manager, follow, onFollow }: { manager: ProfileManager; follow: FollowState; onFollow: () => void }) {
+  const hangul = KOREAN && manager.hangul;
   return (
     <header className="profile__banner">
-      <h1 className="profile__hangul">{manager.hangul ? <HangulBanner hangul={manager.hangul} team={manager.favouriteTeam} /> : manager.team}</h1>
+      <h1 className="profile__hangul">{hangul ? <HangulBanner hangul={hangul} team={manager.favouriteTeam} /> : manager.team}</h1>
       <p className="profile__team">
-        {manager.hangul && <b>{manager.team}</b>}
+        {hangul && <b>{manager.team}</b>}
         <span className="profile__name">
           <Flag country={manager.country} className="profile__flag" />
           {manager.name}

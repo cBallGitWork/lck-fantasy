@@ -17,6 +17,7 @@ import {
   timeIn,
   ViewToggle,
 } from "../../parts";
+import { KOREAN } from "../../../shared/region";
 import { CappedInput, LegalNames, Row, TEAM_OPTIONS } from "./form";
 import {
   BROWSER,
@@ -137,17 +138,19 @@ function Locked({ children }: { children: ReactNode }) {
   );
 }
 
-/** Team: name, hangul banner and its preview, favourite team, country. */
+/** Team: name, hangul banner and its preview (none in the LEC, spec/16), favourite team, country. */
 function TeamTab({ draft, onChange, locked, nameMax, countries }: SettingsProps) {
   return (
     <section>
       <Row label={WORDS.teamName}>
         <CappedInput label={WORDS.teamName} value={draft.teamName} max={nameMax} onChange={(teamName) => onChange({ teamName })} />
       </Row>
-      <Row label={WORDS.banner} note={WORDS.optional}>
-        <CappedInput label={WORDS.banner} value={draft.banner} max={nameMax} onChange={(banner) => onChange({ banner })} />
-        <Banner values={draft} />
-      </Row>
+      {KOREAN && (
+        <Row label={WORDS.banner} note={WORDS.optional}>
+          <CappedInput label={WORDS.banner} value={draft.banner} max={nameMax} onChange={(banner) => onChange({ banner })} />
+          <Banner values={draft} />
+        </Row>
+      )}
       <Row label={WORDS.favouriteTeam}>
         {locked ? (
           <Locked>{TEAMS[draft.favouriteTeam]}</Locked>

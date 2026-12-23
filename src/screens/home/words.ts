@@ -1,13 +1,14 @@
 // Home's words, named once. Every word a player reads on this screen lives here
 // (approved/home/, as the pictures have them).
 
+import { REGION } from "../../../shared/region";
 import { DOT, HEADS, weekName, weekSeries } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import type { FactKind } from "./types";
 
 export const WORDS = {
   /** The one line under the head saying what Flol is, from Help's intro (spec/12, Home). Home alone. */
-  what: "Flol is a free fantasy game for the LCK. Pick real players and score from their games.",
+  what: `Flol is a free fantasy game for the ${REGION.name}. Pick real players and score from their games.`,
   live: "Live",
   streams: "Streams",
   more: "More ▾",

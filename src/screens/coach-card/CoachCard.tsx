@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { beyondStrip, BirthdayBanner, Cake, Crest, Empty, inOut, LinkGo, money, oneDecimal, ordinal, OutlinedKey, pct, perGame, placeOf, pointsOf, PriceMove, SeriesStrip, SideSection, signed, Table, TabPanel, Tabs, Tag } from "../../parts";
+import { beyondStrip, BirthdayBanner, Cake, Crest, Empty, Hangul, inOut, LinkGo, money, oneDecimal, ordinal, OutlinedKey, pct, perGame, placeOf, pointsOf, PriceMove, SeriesStrip, SideSection, signed, Table, TabPanel, Tabs, Tag } from "../../parts";
 import { playerId } from "../../fixtures/week3";
 import { compareGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
@@ -37,7 +37,7 @@ export function CoachCard({
           <h1 className="coach-card__name">
             {head.name}
             <Cake name={head.name} />
-            <span className="coach-card__hangul" lang="ko">{head.hangul}</span>
+            <Hangul className="coach-card__hangul">{head.hangul}</Hangul>
           </h1>
           <p className="coach-card__legal quiet">{head.legal}</p>
         </div>

@@ -86,9 +86,10 @@ function Sim({ state, onPress, zone }: { state: Read<SimState>; onPress: OnPress
       setPressing(false);
     }
   };
-  // Greyed out while a press plays, until the day's replays are final, and once no game is left.
+  // Greyed out while a press plays, here or on the server, until the day's replays are final, and once no game is left.
+  const playing = pressing || state.playing;
   const replaying = state.replaying > 0;
-  const off = pressing || replaying || !state.gamesLeft;
+  const off = playing || replaying || !state.gamesLeft;
   return (
     <section className="admin__sim">
       <p>
@@ -100,9 +101,9 @@ function Sim({ state, onPress, zone }: { state: Read<SimState>; onPress: OnPress
             {WORDS[which]}
           </button>
         ))}
-        {pressing && <span className="quiet">{WORDS.pressing}</span>}
-        {!pressing && replaying && <span className="quiet">{WORDS.replaying(state.replaying)}</span>}
-        {!pressing && !replaying && !state.gamesLeft && <span className="quiet">{WORDS.noGamesLeft}</span>}
+        {playing && <span className="quiet">{WORDS.pressing}</span>}
+        {!playing && replaying && <span className="quiet">{WORDS.replaying(state.replaying)}</span>}
+        {!playing && !replaying && !state.gamesLeft && <span className="quiet">{WORDS.noGamesLeft}</span>}
       </div>
       {result instanceof Error ? <Failed error={result} /> : result && <p role="status">{playedLine(result, zone)}</p>}
     </section>

@@ -12,7 +12,7 @@ Admin tools: the server's one clock, the sim's Next day and Play to end, alerts,
 - `playerMoves.ts`: `movePlayer`, an admin moving a player to another team mid-split: from the gameweek being picked for, his price rows show the new team at his price; a squad holding him keeps him over the cap until its next confirm (spec/01; #663).
 - `priceSpread.ts` and `seasonReport.ts`: the end-of-season report on the Report tab: open alerts, mismatches, the price spread and moves (#401).
 - `clock.ts`: the one clock every server read and write takes its "now" from: real time on the real site, the stored moment on the sim (`FLOL_SIM=true`), which Next day and Play to end move (#398).
-- `sim.ts`: the admin's Sim page: the sim's date, and Next day and Play to end, each saying the series it played and the deadlines it passed (#398).
+- `sim.ts`: the admin's Sim page: the sim's date, and Next day and Play to end, each saying the series it plays and the deadlines it passes (#398). A press books its jobs one after another, and Play to end moves a deadline at a time, so test managers make every week; neither key works until the last press is done (#768).
 - `simLoad.ts`: the steps that load the 2026 sim's snapshot into a deployment, run by `scripts/load-sim.mjs` on staging and by `sim.test.ts` in memory (#624).
 - `spark.ts`: a Spark hunt's throwaway accounts, each a manager with a team, made and cleared by `scripts/cortana.mjs`; refused on any deployment without `FLOL_SPARK=true`.
 - `teamNames.ts`: `resetTeamName`, an admin resetting an offensive team name to a plain stand-in, such as `Team 48213`, as FPL (spec/09; #42), and `clearBanner`, an admin emptying an offensive banner and keeping the team name (spec/12, spec/13; #584).

@@ -10,12 +10,12 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
 import { internalAction, internalMutation, internalQuery, type ActionCtx, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { hasOpenAlert, raiseAlert } from "../admin/alerts";
-import { isSim, now } from "../admin/clock";
+import { isSim, markPlaying, now } from "../admin/clock";
 import { errorText } from "../helpers";
 import { sum } from "../../shared/sum";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
 import { deadlinePassed, findGameweek, gameweekOf, gameweeksOf, nextGameweek } from "../gameweeks/gameweek";
-import { bookPoints } from "../gameweeks/entryGameweeks";
+import { bookNext, pressArg } from "../gameweeks/entryGameweeks";
 import { everyPage, gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import { academyOf, latestRows, pickOfPrice, pricedPickKey, pricedPickOf, priceRowsOf, requireSeasonById } from "../world/season";
 import { teamCodesOf } from "../world/teams";
@@ -26,10 +26,8 @@ import { latestPicks } from "./storedWeek";
 const deadlineArgs = { season: v.id("seasons"), gameweek: v.number() };
 type Deadline = { season: Id<"seasons">; gameweek: number };
 
-/** What a sim press books after its last move: the gameweeks whose points to store, and the test managers' week. */
-const thenArgs = { thenPoints: v.optional(v.array(v.number())), thenTestManagers: v.optional(v.boolean()) };
-/** What a run books once its move is stored: the deadlines still to move, then what the press asked for. */
-const nextRunArg = v.object({ gameweeks: v.array(v.number()), ...thenArgs });
+/** What a run books once its move is stored: the deadlines still to move, then what is left of the sim's press. */
+const nextRunArg = v.object({ gameweeks: v.array(v.number()), then: v.optional(pressArg) });
 
 /** Each priced pick's points per series, one list per gameweek he played, oldest first, and whether he
  *  played the week before (spec/02: form moves only a pick who played that gameweek). */
@@ -51,16 +49,15 @@ type PickDemand = Demand["picks"][number];
  * saved for the split is kept and fixed by Flol (splitBreakStore.ts). Each run is stored in `priceMoves`, so it runs once a
  * gameweek: a second is a broken call, said so. One that throws is an admin alert too, as Convex never
  * retries an action and the moves after it wait for it.
- * After the last, the gameweeks in `thenPoints` have their entries' points stored, so a kept team is
- * scored as Flol fixed it, and with `thenTestManagers` the season's test managers make their week
- * (convex/admin/testManagerDeadline.ts).
+ * After the last, what is left of the sim's press (`then`): its points, so a kept team is scored as Flol
+ * fixed it, then its test managers, who trade at the moved prices.
  */
 export const movePrices = internalAction({
-  args: { season: v.id("seasons"), gameweeks: v.array(v.number()), ...thenArgs },
-  handler: async (ctx, { season, gameweeks: [gameweek, ...rest], ...then }): Promise<{ moved: number | null }> => {
+  args: { season: v.id("seasons"), gameweeks: v.array(v.number()), then: v.optional(pressArg) },
+  handler: async (ctx, { season, gameweeks: [gameweek, ...rest], then }): Promise<{ moved: number | null }> => {
     if (gameweek === undefined) throw new Error("No gameweek to move prices at.");
     try {
-      const result = await moveAt(ctx, { season, gameweek }, { gameweeks: rest, ...then });
+      const result = await moveAt(ctx, { season, gameweek }, { gameweeks: rest, then });
       if (result === null) throw new Error(`Gameweek ${gameweek}'s price move is already stored.`);
       return result;
     } catch (e) {
@@ -115,6 +112,8 @@ export const moveAtDeadline = internalAction({
 export const moveFailed = internalMutation({
   args: { ...deadlineArgs, error: v.string() },
   handler: async (ctx, { season, gameweek, error }) => {
+    // The press stops here: the next one runs the move again before it scores or plays anything (#768).
+    await markPlaying(ctx, false);
     const names = [season, String(gameweek)];
     if (await hasOpenAlert(ctx, "priceMove", names)) return;
     const { season: { year }, competition: home } = await requireSeasonById(ctx, season, `Gameweek ${gameweek}`);
@@ -170,11 +169,7 @@ export const storeMove = internalMutation({
     const moved = start.market === null ? null : await storePrices(ctx, gameweek, start.market, form, demand);
     await ctx.db.insert("priceMoves", { season, gameweek, at: start.at, moved });
     if (next.gameweeks.length > 0) await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.movePrices, { season, ...next });
-    else {
-      await bookPoints(ctx, season, next.thenPoints ?? []);
-      // Test managers trade at the moved prices, so they make their week once the last move is stored.
-      if (next.thenTestManagers === true) await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season });
-    }
+    else if (next.then !== undefined) await bookNext(ctx, season, next.then);
     return { moved };
   },
 });

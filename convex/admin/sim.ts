@@ -2,7 +2,8 @@
 // played: the series and any deadline passed. Next day replays the day's games through the live
 // path (convex/feeds/replay.ts); Play to end skips the replay (Craig, 19 Nov 2026) and plays a deadline
 // at a time, so test managers make every week on the way (#768). Both wait until the last press is done
-// and the day's replays are final (spec/15, The clock).
+// and the day's replays are final (spec/15, The clock). Start begins a loaded run and Wipe clears one
+// (spec/15, Playing along).
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
@@ -11,13 +12,18 @@ import { replayDay } from "../feeds/replay";
 import { bookNext, gameweeksPlayed } from "../gameweeks/entryGameweeks";
 import { moveRun } from "../squads/priceMoveStore";
 import { requireAdmin } from "./access";
-import { gamesBetween, isSim, markPlaying, nextGame, playNextDay, playToNextStop, pressPlaying, requireSim, restOfSeason, seasonsOf, simClock, type ClockMove } from "./clock";
+import { gamesBetween, isSim, markPlaying, nextGame, playNextDay, playToNextStop, pressPlaying, requireSim, restOfSeason, runStart, seasonsOf, setSimClock, simClock, type ClockMove } from "./clock";
+import { gameweeksOf } from "../gameweeks/gameweek";
+import { findSeason, requireSeason } from "../world/season";
+import { SIM_PLAN } from "../world/simSeason";
+import { simManagers, testManagersIn } from "./testManagerStore";
 import { MS_PER_DAY } from "../../shared/time";
 
 /** The Sim page: not the sim, a sim whose clock isn't started, or its moment, whether a game is left,
  *  whether a passed deadline's price move is still to be stored (one that failed, once no press is playing),
- *  whether the last press is still playing and how many games are still replaying. */
-export type SimState = { sim: false } | { sim: true; now: null } | { sim: true; now: number; gamesLeft: boolean; moveLeft: boolean; playing: boolean; replaying: number };
+ *  whether the last press is still playing, how many games are still replaying and, while a loaded run
+ *  waits for Start, how many test managers its plan signs up. */
+export type SimState = { sim: false } | { sim: true; now: null } | { sim: true; now: number; gamesLeft: boolean; moveLeft: boolean; playing: boolean; replaying: number; start: number | null };
 
 /** What a press plays: the clock's new moment (null when no game was left; for Play to end, the season's
  *  end, reached a deadline at a time), the series it plays and the gameweeks whose deadlines it passes;
@@ -33,9 +39,60 @@ export const simState = query({
     if (clock === null) return { sim: true, now: null };
     const competitions = await ctx.db.query("competitions").collect();
     const moves = await Promise.all(competitions.map(({ name }) => anyMoveDue(ctx, name, clock.now)));
-    return { sim: true, now: clock.now, gamesLeft: (await nextGame(ctx, clock.now)) !== null, moveLeft: moves.includes(true), playing: pressPlaying(clock), replaying: (await replaying(ctx)).length };
+    return { sim: true, now: clock.now, gamesLeft: (await nextGame(ctx, clock.now)) !== null, moveLeft: moves.includes(true), playing: pressPlaying(clock), replaying: (await replaying(ctx)).length, start: (await startOf(ctx)) === null ? null : simManagers() };
   },
 });
+
+/** Where a run waiting for Start begins: null until the load's last steps set the clock, and once the
+ *  clock has moved on or test managers have signed up. */
+async function startOf(ctx: QueryCtx): Promise<number | null> {
+  const clock = await simClock(ctx);
+  const found = await findSeason(ctx, SIM_PLAN.league, SIM_PLAN.year);
+  if (clock === null || found === null) return null;
+  const gameweeks = await gameweeksOf(ctx, found.season._id);
+  // A wipe that stopped part-way leaves a season with none.
+  if (gameweeks.length === 0) return null;
+  const at = runStart(gameweeks.map((gameweek) => gameweek.deadline));
+  return clock.now > at || (await testManagersIn(ctx, found.season._id)) ? null : at;
+}
+
+/** Begins a loaded run: the clock at its season's start and `managers` test managers signed up. */
+export const start = mutation({
+  args: { managers: v.number() },
+  handler: async (ctx, { managers }): Promise<null> => {
+    await requireAdmin(ctx);
+    requireSim();
+    await refuseWhilePlaying(ctx);
+    const most = simManagers();
+    if (!Number.isInteger(managers) || managers < 1 || managers > most) throw new Error(`A run has 1 to ${most} test managers.`);
+    const at = await startOf(ctx);
+    if (at === null) throw new Error("No run is waiting to start: wipe this one, then load the season again.");
+    await setSimClock(ctx, at);
+    await markPlaying(ctx, true);
+    await ctx.scheduler.runAfter(0, internal.admin.testManagerStore.addTestManagers, { year: SIM_PLAN.year, groups: [{ competitions: [SIM_PLAN.league], managers }] });
+    return null;
+  },
+});
+
+/** Clears the run (wipe.ts), replays and all; its season is loaded again before the next Start. */
+export const wipe = mutation({
+  args: {},
+  handler: async (ctx): Promise<null> => {
+    await requireAdmin(ctx);
+    requireSim();
+    await refuseWhilePlaying(ctx);
+    const { competition, season } = await requireSeason(ctx, SIM_PLAN.league, SIM_PLAN.year);
+    await markPlaying(ctx, true);
+    await ctx.scheduler.runAfter(0, internal.admin.wipe.wipeSeason, { competition: competition.name, year: season.year });
+    return null;
+  },
+});
+
+/** Refuses a press while the last one's jobs are still running. */
+async function refuseWhilePlaying(ctx: QueryCtx) {
+  const clock = await simClock(ctx);
+  if (clock !== null && pressPlaying(clock)) throw new Error("Still playing the last press: press again once it's done.");
+}
 
 /** `at` is the sim's moment the admin pressed at, as their page showed it. */
 const pressArgs = { competition: v.string(), at: v.number() };
@@ -48,7 +105,7 @@ async function requirePress(ctx: QueryCtx, at: number): Promise<boolean> {
   requireSim();
   const clock = await simClock(ctx);
   if (clock !== null && clock.now !== at) return false;
-  if (clock !== null && pressPlaying(clock)) throw new Error("Still playing the last press: press again once it's done.");
+  await refuseWhilePlaying(ctx);
   await refuseWhileReplaying(ctx);
   return true;
 }

@@ -1,6 +1,6 @@
 # convex/admin
 
-Admin tools: the server's one clock, the sim's Next day and Play to end, alerts, test managers, the sim's check and end-of-season report; corrections, moving a series, re-running a job.
+Admin tools: the server's one clock, the sim's Start, Next day, Play to end and Wipe, alerts, test managers, the sim's check and end-of-season report; corrections, moving a series, re-running a job.
 
 - `access.ts`: who may use the admin section: a signed-in account named in `ADMIN_ACCOUNTS` on the deployment, its Convex Auth ids comma separated (#617). `access.setup.ts` signs a test in as the admin.
 - Next day, Play to end and setting the sim's clock are refused (`notSim`) on any deployment not marked as the sim (`clock.ts`'s `requireSim`, #617).
@@ -13,6 +13,8 @@ Admin tools: the server's one clock, the sim's Next day and Play to end, alerts,
 - `priceSpread.ts` and `seasonReport.ts`: the end-of-season report on the Report tab: the season's open alerts and the site's own, its mismatches, the price spread and moves (#401, #768).
 - `clock.ts`: the one clock every server read and write takes its "now" from: real time on the real site, the stored moment on the sim (`FLOL_SIM=true`), which Next day and Play to end move (#398).
 - `sim.ts`: the admin's Sim page: the sim's date, and Next day and Play to end, each saying the series it plays and the deadlines it passes (#398). A press books its jobs one after another, and Play to end moves a deadline at a time, so test managers make every week; neither key works until the last press is done (#768).
+- Start, on the same page, begins a loaded run: the clock at its season's start and up to 1,000 test managers signed up. Wipe clears the run, which is then loaded again before the next Start (#768).
+- `wipe.ts`: `wipeSeason`, one wipe in batches: a season's teams, squads, leagues, points and test managers go; its prices and gameweeks, and real managers' accounts, stay. On a sim site the games, prices, gameweeks, the season's alerts and the clock go too. No key runs it on the live site: before the public launch it is run by hand for each region, `npx convex run admin/wipe:wipeSeason '{"competition": "LCK", "year": 2027}'` against the live deployment (#742).
 - `simLoad.ts`: the steps that load the 2026 sim's snapshot into a deployment, run by `scripts/load-sim.mjs` on staging and by `sim.test.ts` in memory (#624).
 - `spark.ts`: a Spark hunt's throwaway accounts, each a manager with a team, made and cleared by `scripts/cortana.mjs`; refused on any deployment without `FLOL_SPARK=true`.
 - `teamNames.ts`: `resetTeamName`, an admin resetting an offensive team name to a plain stand-in, such as `Team 48213`, as FPL (spec/09; #42), and `clearBanner`, an admin emptying an offensive banner and keeping the team name (spec/12, spec/13; #584).

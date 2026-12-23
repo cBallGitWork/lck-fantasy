@@ -83,7 +83,7 @@ Each folder has a README saying what goes in it.
 | `convex/leagues/` | Global, supporter and private leagues, and their tables. |
 | `convex/following/` | Follow requests, blocks, the feed of followed managers, and cheers and jeers. |
 | `convex/signIn/` | Google and Discord sign-in, and turning a squad picked signed out into an entry. |
-| `convex/admin/` | Admin tools: the server's one clock, the sim's Next day and Play to end, alerts, test managers, the sim's check and end-of-season report; corrections, moving a series, re-running a job. |
+| `convex/admin/` | Admin tools: the server's one clock, the sim's Start, Next day, Play to end and Wipe, alerts, test managers, the sim's check and end-of-season report; corrections, moving a series, re-running a job. |
 | `convex/outbound/` | Every call that leaves the server: email, the stats sources, the model API. |
 | `shared/` | What the server and the app both import, so `convex/` never imports `src/`: the region the page's address names, out of those the site opens, with its name, address and season label read from its data (`region.ts`), money, counts, `sum`, `addTo`, `seeded`, lengths of time (`time.ts`), a zone's calendar (`zone.ts`), an invite's link (`invite.ts`), birthday week (`birthday.ts`), the checks on a typed team name or banner (`names.ts`) and the Terms' version (`legal.ts`). |
 | `src/` | Every screen's path (`paths.ts`) and the folders below. |

@@ -93,15 +93,10 @@ async function leagueOf(ctx: QueryCtx, competition: string, league: Doc<"leagues
   }
 }
 
-/** The latest gameweek stored in `season` up to `last`, or null before any is. */
-async function latestStored(ctx: QueryCtx, season: Id<"seasons">, last: number): Promise<number | null> {
-  const row = await ctx.db
-    .query("entryGameweeks")
-    .withIndex("by_gameweek", (q) => q.eq("season", season).lte("gameweek", last))
-    .order("desc")
-    .first();
-  return row?.gameweek ?? null;
-}
+/** The latest gameweek up to `last` with every entry's points in, or null before any is: a week whose points
+ *  are part-way through being stored waits, as some members have no row yet (#758). */
+const latestStored = (gameweeks: readonly Doc<"gameweeks">[], last: number): number | null =>
+  gameweeks.filter((gameweek) => gameweek.pointsIn === true && gameweek.number <= last).at(-1)?.number ?? null;
 
 /**
  * A league's table on a tab: the season, or split `split` (Road to MSI inside Split 1's), from a
@@ -130,7 +125,7 @@ export const leagueStandings = query({
     if (tab.length === 0) throw new Error(`Season ${season} has no split ${split}.`);
     const range = { first: Math.min(...tab), last: Math.max(...tab) };
     const from = Math.max(range.first, league.kind === "private" ? league.startGameweek : range.first);
-    const upTo = await latestStored(ctx, season, range.last);
+    const upTo = latestStored(gameweeks, range.last);
     if (upTo === null || upTo < from) return noTable;
 
     const finals = gameweeks.filter((gameweek) => gameweek.state === "final").map((gameweek) => gameweek.number);

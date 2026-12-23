@@ -6,6 +6,7 @@
 import { internal } from "../_generated/api";
 import type { Doc, Id, TableNames } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx } from "../_generated/server";
+import { gameweeksOf } from "../gameweeks/gameweek";
 import { deleteLeague } from "../leagues/privateLeagues";
 import { membershipsOf } from "../leagues/rows";
 import { requireSeason, seasonArgs } from "../world/season";
@@ -44,6 +45,8 @@ type Step = () => Promise<number>;
 
 /** What a season's managers made. Entries go before leagues, so a league has no members left to read. */
 const gameSteps = (ctx: MutationCtx, season: Id<"seasons">): Step[] => [
+  // First, so no league table counts a week whose points are going.
+  () => unmarkPoints(ctx, season),
   () => clearEntries(ctx, season),
   () => clearLeagues(ctx, season),
   async () => clearRows(ctx, await ctx.db.query("deadlineTiers").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
@@ -82,6 +85,13 @@ async function clearEntries(ctx: MutationCtx, season: Id<"seasons">): Promise<nu
     if (elsewhere === null) await ctx.db.delete(manager._id);
   }
   return entries.length;
+}
+
+/** Each gameweek with every entry's points in counted as without them; the gameweeks stay on the live site. */
+async function unmarkPoints(ctx: MutationCtx, season: Id<"seasons">): Promise<number> {
+  const marked = (await gameweeksOf(ctx, season)).filter((gameweek) => gameweek.pointsIn === true);
+  for (const { _id } of marked) await ctx.db.patch(_id, { pointsIn: undefined });
+  return marked.length;
 }
 
 async function clearLeagues(ctx: MutationCtx, season: Id<"seasons">): Promise<number> {

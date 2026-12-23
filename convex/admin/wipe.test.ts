@@ -6,6 +6,7 @@ import lecTeams from "../../data/lec/teams.json";
 import { OE_2026_ROWS } from "../../tests/support/oe2026";
 import { leaguepedia2026Pages } from "../../tests/support/leaguepedia2026";
 import { api, internal } from "../_generated/api";
+import { gameweekOf } from "../gameweeks/gameweek";
 import { refusal } from "../refusal.setup";
 import schema from "../schema";
 import { modules, signedInAs } from "../test.setup";
@@ -71,6 +72,7 @@ describe("wiping January's test on the live site (#742)", () => {
       const { season, _id: entry } = (await ctx.db.query("entries").collect()).find((row) => row.manager === real.maker._id)!;
       await ctx.db.insert("leagueRemovals", { league, entry });
       await ctx.db.insert("entryGameweeks", { season, entry, gameweek: 1, points: 50, hitPoints: 0, state: "final" });
+      await ctx.db.patch((await gameweekOf(ctx, season, 1))._id, { pointsIn: true });
       await ctx.db.insert("deadlineTiers", { season, gameweek: 1, entry, tier: "unranked" });
       await ctx.db.insert("tierPicks", { season, gameweek: 1, rows: [] });
       await ctx.db.insert("testManagerWeeks", { season, gameweek: 1 });
@@ -90,6 +92,8 @@ describe("wiping January's test on the live site (#742)", () => {
     for (const table of ["competitions", "seasons", "gameweeks", "prices", "teams", "priceMoves"]) expect([table, after[table]]).toEqual([table, before[table]]);
     for (const table of ["leagueRemovals", "entryGameweeks", "deadlineTiers", "tierPicks", "testManagerWeeks", "buffPlays"]) expect([table, after[table]]).toEqual([table, undefined]);
     expect(after.entries).toBe(lecEntries);
+    // A new league's table must not count a week whose points are gone (#758).
+    expect((await t.run((ctx) => ctx.db.query("gameweeks").collect())).filter((week) => week.pointsIn)).toEqual([]);
     // Every manager still has an LEC team, so none is gone yet.
     expect(after.managers).toBe(before.managers);
     const leagueSeasons = await t.run(async (ctx) => (await ctx.db.query("leagues").collect()).map((league) => league.season));

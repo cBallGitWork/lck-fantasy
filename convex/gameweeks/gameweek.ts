@@ -35,17 +35,13 @@ export const nextGameweek = (ctx: QueryCtx, { season, number }: Doc<"gameweeks">
 export const endOf = (next: Pick<Doc<"gameweeks">, "deadline"> | null | undefined): number => next?.deadline ?? Number.POSITIVE_INFINITY;
 
 /** Whether an instant falls in one of a competition's final gameweeks, from its deadline to its
- *  season's next: a game played then is kept as it stood, so the week's points never move (spec/10,
- *  spec/11, Final; Craig, 8 Dec 2026). Every season's gameweeks are read once, for a whole load. */
+ *  next, a season's last to the next season's first, so a finished season never holds up the one after:
+ *  a game played then is kept as it stood, so the week's points never move (spec/10, spec/11, Final;
+ *  Craig, 8 Dec 2026). Every season's gameweeks are read once, for a whole load. */
 export async function inFinalGameweek(ctx: QueryCtx, competition: Id<"competitions">): Promise<(at: number) => boolean> {
   const seasons = await ctx.db.query("seasons").withIndex("by_competition", (q) => q.eq("competition", competition)).collect();
-  const windows: { from: number; to: number }[] = [];
-  for (const season of seasons) {
-    const gameweeks = await gameweeksOf(ctx, season._id);
-    gameweeks.forEach((gameweek, i) => {
-      if (gameweek.state === "final") windows.push({ from: gameweek.deadline, to: endOf(gameweeks[i + 1]) });
-    });
-  }
+  const gameweeks = (await Promise.all(seasons.map((season) => gameweeksOf(ctx, season._id)))).flat().sort((a, b) => a.deadline - b.deadline);
+  const windows = gameweeks.map((gameweek, i) => ({ state: gameweek.state, from: gameweek.deadline, to: endOf(gameweeks[i + 1]) })).filter(({ state }) => state === "final");
   return (at) => windows.some(({ from, to }) => at >= from && at < to);
 }
 

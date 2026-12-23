@@ -1,6 +1,8 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
+import { gameweekOf } from "../gameweeks/gameweek";
+import { ENTRIES_PER_PAGE } from "../gameweeks/pointsStore";
 import { signedInAs } from "../test.setup";
 import { LCK } from "../world/season.fixture";
 import { LEC_2027, as, entryOf, make, newEntry, passDeadlines, store, world, type T } from "./store.setup";
@@ -8,11 +10,12 @@ import { LEC_2027, as, entryOf, make, newEntry, passDeadlines, store, world, typ
 const standings = api.leagues.standings.leagueStandings;
 const page = api.leagues.page;
 
-/** An entry's stored gameweek: its points, level with everyone on the tie chain's steps. */
+/** An entry's stored gameweek, the last the week waited for: its points, level with everyone on the tie chain's steps. */
 const storeWeek = (t: T, entry: Id<"entries">, gameweek: number, points: number) =>
   t.run(async (ctx) => {
     const { season } = (await ctx.db.get(entry))!;
     await ctx.db.insert("entryGameweeks", { season, entry, gameweek, points, hitPoints: 0, state: "final", transfers: 0, captainPoints: 0, teamValue: 0 });
+    await ctx.db.patch((await gameweekOf(ctx, season, gameweek))._id, { pointsIn: true });
   });
 
 /** Gameweeks up to `last` final, the rest to come. */
@@ -74,6 +77,29 @@ describe("a league's table from stored gameweeks (spec/08, Tables; The Leagues p
     const asCaps = await as(t, caps);
     expect(await asCaps.query(standings, { ...LCK, league })).toBeNull();
     expect((await asCaps.query(standings, { ...LCK, competition: "LEC", league }))?.league).toMatchObject({ kind: "private", name: "Kneipe" });
+  });
+
+  // #758: points are stored a page of managers at a time, so a week is part-way in between two pages.
+  test("a week part-way through being stored isn't counted: the table stays on the last complete week until its last page is in", async () => {
+    vi.useFakeTimers();
+    try {
+      const { t, t1, lck, craig, asCraig, league } = await pub();
+      await passDeadlines(t, 3);
+      for (let i = 0; i < ENTRIES_PER_PAGE; i++) await newEntry(t, `Manager ${i}`, "GB", t1);
+      const table = async () => (await asCraig.query(standings, { ...LCK, league }))!;
+      const before = await table();
+      expect(before.week).toBe(2);
+
+      const first = await t.mutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { season: lck, gameweek: 3, cursor: null });
+      expect(first.isDone).toBe(false);
+      expect(await t.run((ctx) => ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", craig).eq("gameweek", 3)).unique())).not.toBeNull();
+      expect(await table()).toEqual(before);
+
+      await t.finishAllScheduledFunctions(vi.runAllTimers);
+      expect((await table()).week).toBe(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   test("until gameweek 1 is final a league has no table (spec/08, Overall tiers)", async () => {

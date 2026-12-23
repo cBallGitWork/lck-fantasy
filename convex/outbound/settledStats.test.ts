@@ -94,6 +94,11 @@ function fileWith(column: string, value: string, picked: (row: OeRow) => boolean
   const changed = lines.map((line, i) => (picked(OE_FIXTURE_ROWS[i]!) ? line.split(",").map((cell, at) => (at === changedCell ? value : cell)).join(",") : line));
   return [header, ...changed].join("\n");
 }
+/** The year the fixture's games were played. */
+const FIXTURE_YEAR = 2025;
+/** The fixture's file with no game 1, so no series holds the rest; the rows `in2027` picks are filed as 2027's. */
+const withoutGame1 = (in2027: (row: OeRow) => boolean) =>
+  fileWith("year", String(LCK.year), in2027).split("\n").filter((line) => !line.includes(GAME_1!)).join("\n");
 const CORRECTED_KILLS = 9;
 const correctedFile = () => fileWith("kills", `${CORRECTED_KILLS}`, (row) => row.gameid === GAME_1 && row.playername === "Clozer");
 /** Clozer's stored kills in game 1. */
@@ -325,8 +330,7 @@ describe("fetching settled stats", () => {
   // spec/11-live-points.md, Live: a game a load can't place in a series raises an admin alert naming
   // its game id (Craig, 9 Dec 2026).
   test("a game no series holds is named once, by its game id", async () => {
-    const withoutGame1 = OE_FIXTURE_TEXT.split("\n").filter((line) => !line.includes(GAME_1!)).join("\n");
-    serve({ drive: { text: withoutGame1 } });
+    serve({ drive: { text: withoutGame1(() => true) } });
     const t = await season();
     await run(t);
     vi.setSystemTime(T0 + FETCH_EVERY);
@@ -334,6 +338,21 @@ describe("fetching settled stats", () => {
     const unplaced = (await alerts(t)).filter((a) => a.kind === "unplacedGame");
     expect(unplaced.map((a) => a.names)).toEqual(GAME_IDS.slice(1).map((id) => [id]));
     expect(unplaced[0]!.message).toContain(`game ${GAME_IDS[1]} couldn't be placed in a series`);
+  });
+
+  test("a game no series holds is named in its own year's season, never another's (#768)", async () => {
+    serve({ drive: { text: withoutGame1((row) => row.gameid !== GAME_3) } });
+    const t = await season();
+    await t.mutation(internal.world.season.loadSeason, { data: { ...LCK_2027, year: FIXTURE_YEAR } });
+    await run(t);
+    const unplaced = () =>
+      t.run(async (ctx) => {
+        const rows = (await ctx.db.query("alerts").collect()).filter((alert) => alert.kind === "unplacedGame");
+        return Promise.all(rows.map(async (alert) => [(await ctx.db.get(alert.season!))!.year, ...alert.names]));
+      });
+    expect(await unplaced()).toEqual([[2027, GAME_IDS[1]]]);
+    await t.mutation(internal.feeds.settled.alertUnplacedGames, { ...LCK, year: FIXTURE_YEAR });
+    expect(await unplaced()).toEqual([[2027, GAME_IDS[1]], [FIXTURE_YEAR, GAME_3]]);
   });
 
   test("an empty fetch after a match day the live feed watched names the day once, after the next day ends", async () => {

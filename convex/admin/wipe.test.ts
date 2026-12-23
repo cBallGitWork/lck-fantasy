@@ -182,6 +182,22 @@ describe("the Sim page's Start and Wipe (#768)", () => {
     expect(await state(t)).toEqual({ sim: true, now: null });
   }, 300_000);
 
+  test("a wipe that stopped part-way can't be started, only wiped again", async () => {
+    vi.stubEnv(SIM_SETTING, "true");
+    const t = convexTest(schema, modules);
+    await t.mutation(internal.world.simSeason.loadSimSeason, {});
+    await t.mutation(internal.admin.clock.startSimClock, { at: startsAt });
+    expect(await state(t)).toMatchObject({ start: 1000 });
+    await t.run(async (ctx) => {
+      for (const gameweek of await ctx.db.query("gameweeks").collect()) await ctx.db.delete(gameweek._id);
+    });
+    expect(await state(t)).toMatchObject({ start: null });
+    await expect(asAdmin(t).mutation(sim.start, { managers: MANAGERS })).rejects.toThrow("No run is waiting to start");
+    await asAdmin(t).mutation(sim.wipe, {});
+    await finish(t);
+    expect(await state(t)).toEqual({ sim: true, now: null });
+  });
+
   test("Start wants a loaded season and 1 to 1,000 test managers", async () => {
     vi.stubEnv(SIM_SETTING, "true");
     const t = convexTest(schema, modules);

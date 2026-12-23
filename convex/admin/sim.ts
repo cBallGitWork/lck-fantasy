@@ -49,7 +49,10 @@ async function startOf(ctx: QueryCtx): Promise<number | null> {
   const clock = await simClock(ctx);
   const found = await findSeason(ctx, SIM_PLAN.league, SIM_PLAN.year);
   if (clock === null || found === null) return null;
-  const at = runStart((await gameweeksOf(ctx, found.season._id)).map((gameweek) => gameweek.deadline));
+  const gameweeks = await gameweeksOf(ctx, found.season._id);
+  // A wipe that stopped part-way leaves a season with none.
+  if (gameweeks.length === 0) return null;
+  const at = runStart(gameweeks.map((gameweek) => gameweek.deadline));
   return clock.now > at || (await testManagersIn(ctx, found.season._id)) ? null : at;
 }
 

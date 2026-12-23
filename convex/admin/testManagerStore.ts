@@ -28,7 +28,8 @@ export const NO_TERMS = "none: never shown";
 const group = v.object({ competitions: v.array(v.string()), managers: v.number() });
 
 /** Signs up a run's test managers from number `from`, `BATCH` at a time, each batch scheduling the
- *  next; the sim's keys wait until the last is in. The run is a plan in data/testManagers.json (`sim`, `january`), or `groups` given instead. */
+ *  next; the sim's keys wait until the last is in. The run is a plan in data/testManagers.json
+ *  (`sim`, `january`), or `groups` given instead. */
 export const addTestManagers = internalMutation({
   args: { year: v.number(), plan: v.optional(v.string()), groups: v.optional(v.array(group)), from: v.optional(v.number()) },
   handler: async (ctx, { year, plan, groups: given, from = 0 }) => {

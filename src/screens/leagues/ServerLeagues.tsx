@@ -1,6 +1,6 @@
 import { Navigate, useNavigate, useParams } from "@tanstack/react-router";
 import { useMutation, useQueries, useQuery } from "convex/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import type { Standings as StandingsRead } from "../../../convex/leagues/standings";
@@ -9,17 +9,18 @@ import { SIGNED_IN } from "../../fixtures/week3";
 import { browserZone, Empty, Loading, ownOf, Toast, useSignIn } from "../../parts";
 import { leagueGo, PATHS } from "../../paths";
 import { forgetLeagueCode, keepLeagueCode, withStorage } from "../pick-team-signed-out/guestSquad";
-import { noteOnArrival, takeNote } from "./arrival";
-import { copy } from "./CopyKey";
+import { useNote } from "./arrival";
+import { copyCode, copyLink } from "./CopyKey";
 import { LEAGUE_NAME_MAX } from "./fixtures";
-import { codeOf, joinBoxCode, joinLine, type OpenForm } from "./forms";
+import { codeOf, joinBoxCode, joinLine } from "./forms";
 import { LeagueList } from "./LeagueList";
 import { LeaguesPage } from "./LeaguesPage";
 import { LeagueTable, type LeagueActions, type TableProps } from "./LeagueTable";
 import { OverallTable } from "./OverallTable";
-import { joinLink, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, summaryOf, viewOf } from "./server";
+import { PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, summaryOf, viewOf } from "./server";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
 import { FIRST_PAGE, type ScoringWeeks, type TableTab } from "./types";
+import { useSheet } from "./useSheet";
 import { WORDS } from "./words";
 
 const standingsQuery = api.leagues.standings.leagueStandings;
@@ -55,23 +56,14 @@ export function ServerLeagues() {
   const seasonTables = useQueries(Object.fromEntries(mine.map((league) => [league.id, { query: standingsQuery, args: { ...REGION_SEASON, league: league.id } }])));
   const open = useQuery(standingsQuery, leagueId === undefined ? "skip" : { ...REGION_SEASON, league: leagueId, split: splitOf(tab) });
 
-  // A league that was in your list and now reads as none was deleted, even as you view it: it says so
-  // and gives way to your leagues (spec/08; Craig, 8 Dec 2026).
+  // A league that was in your list and now reads as none was deleted, even as you view it (`useNote`).
   const [listed, setListed] = useState<ReadonlySet<string>>(() => new Set());
   const unseen = mine.filter((league) => !listed.has(league.id));
   if (unseen.length > 0) setListed(new Set([...listed, ...unseen.map((league) => league.id)]));
   const deleted = open === null && leagueId !== undefined && listed.has(leagueId) && !mine.some((league) => league.id === leagueId);
-  useEffect(() => {
-    if (!deleted) return;
-    noteOnArrival(WORDS.leagueDeleted);
-    void navigate({ to: PATHS.leagues, replace: true });
-  }, [deleted, navigate]);
-  const [note, setNote] = useState(takeNote);
+  const [note, setNote] = useNote(deleted);
 
-  const [sheet, setSheet] = useState<{ on: string | undefined; form: OpenForm }>({ on: leagueId, form: linkedCode ? { kind: "join" } : null });
-  const form = sheet.on === leagueId ? sheet.form : null;
-  const openForm = (next: OpenForm) => setSheet({ on: leagueId, form: next });
-  const close = () => openForm(null);
+  const { form, open: openForm, close } = useSheet(leagueId, linkedCode ? { kind: "join" } : null);
   const [joinError, setJoinError] = useState<string>();
 
   const createLeague = useMutation(api.leagues.page.createLeague);
@@ -160,7 +152,7 @@ export function ServerLeagues() {
     };
     if (league.kind === "overall") return <OverallTable league={league} group={league.openGroup} onGroup={() => {}} {...table} />;
     const actions: LeagueActions = {
-      onCopyLink: () => (league.kind === "private" ? copy(WORDS.copyLink, joinLink(league.code)) : Promise.resolve(false)),
+      onCopyLink: () => copyLink(league),
       onRename: (name) => void act(() => renameLeague({ ...REGION_SEASON, league: asLeague(leagueId), name })),
       onRemove: (row) => openForm({ kind: "remove", id: leagueId, managerId: row.managerId, team: row.team }),
       onDelete: () => openForm({ kind: "delete", id: leagueId }),
@@ -185,8 +177,8 @@ export function ServerLeagues() {
       {form?.kind === "created" && (
         <CreatedSheet
           league={form.league}
-          onCopyCode={() => copy(WORDS.copyCode, form.league.code)}
-          onCopyLink={() => copy(WORDS.copyLink, joinLink(form.league.code))}
+          onCopyCode={() => copyCode(form.league)}
+          onCopyLink={() => copyLink(form.league)}
           onClose={close}
         />
       )}
@@ -213,7 +205,7 @@ export function ServerLeagues() {
           onClose={close}
         />
       )}
-      {(deleted || note) && <Toast message={deleted ? WORDS.leagueDeleted : note!} n={1} onDone={() => setNote(undefined)} />}
+      {note && <Toast message={note} n={1} onDone={() => setNote(undefined)} />}
     </LeaguesPage>
   );
 }

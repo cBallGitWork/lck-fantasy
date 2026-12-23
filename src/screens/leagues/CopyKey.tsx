@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { OutlinedKey, WarnMark } from "../../parts";
+import { joinLink } from "./server";
+import type { LeagueView, PrivateLeague } from "./types";
 import { WORDS } from "./words";
 
 /** How long a copy key reads Copied before its own words come back. */
@@ -19,6 +21,12 @@ export async function copy(what: string, words: string): Promise<boolean> {
     return false;
   }
 }
+
+/** Copies a private league's code. */
+export const copyCode = (league: PrivateLeague) => copy(WORDS.copyCode, league.code);
+
+/** Copies a private league's join link; no other league has one. */
+export const copyLink = (league: LeagueView) => (league.kind === "private" ? copy(WORDS.copyLink, joinLink(league.code)) : Promise.resolve(false));
 
 /**
  * Copy code, Copy link: reads Copied for a moment once the clipboard holds it. A clipboard that refuses says so beside the key, after

@@ -251,3 +251,6 @@ export function tierHangul(tier: Tier): string | null {
   const { hangul } = TIER_WORDS[tier.tier];
   return tier.division === null ? hangul : `${hangul} ${tier.division}`;
 }
+
+/** A squad page once the season's last deadline has passed: nothing is left to pick. */
+export const SEASON_OVER = { title: "The season's over", line: "Every deadline has passed." } as const;

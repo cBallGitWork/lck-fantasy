@@ -8,6 +8,7 @@ import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { teamValue, type Prices } from "../squads/budget";
+import { bankAtDeadline } from "../squads/storedWeek";
 import { pricesAt } from "../world/season";
 import { endOf, gameweeksOf } from "./gameweek";
 import { sum } from "../../shared/sum";
@@ -20,18 +21,18 @@ const NOT_SCORING = { points: 0, hitPoints: 0, transfers: 0, captainPoints: 0, t
 
 /** An entry's scoring week as stored: its points after hits, what the hits took off, and the tie
  *  chain's steps (spec/08, Tables): its regular transfers, its Captains' points and its team's value
- *  at the gameweek's prices with the bank it holds now. Every pick has a price here: a squad is saved
+ *  at its deadline: the gameweek's prices, with the `bank` held then. Every pick has a price here: a squad is saved
  *  only with each pick priced (`budgetProblems`), a transfer only with its pick in priced
  *  (`bankAfterTransfers`), and a price row holds for every later gameweek
  *  until a newer one replaces it (`pricesFor`), so `teamValue` throws only on a data fault. */
-function weekRow({ entry, week, regularTransfers }: ScoringEntry, points: PickWeekPoints, rules: ScoringRules, prices: Prices) {
+function weekRow({ week, regularTransfers }: ScoringEntry, bank: number | null, points: PickWeekPoints, rules: ScoringRules, prices: Prices) {
   const { total, captainPoints } = scoreLineup(week, points, rules);
   return {
     points: total,
     hitPoints: week.hits * rules.hitPoints,
     transfers: regularTransfers,
     captainPoints,
-    teamValue: teamValue(week.squad, entry.bank, prices),
+    teamValue: teamValue(week.squad, bank, prices),
   };
 }
 
@@ -52,7 +53,8 @@ export const storeGameweekPoints = internalMutation({
     for (const doc of stored.entries) {
       const entry = doc._id;
       const scored = stored.weeks.get(entry);
-      const row = { season, entry, gameweek, state, ...(scored === undefined ? NOT_SCORING : weekRow(scored, points, stored.rules, prices)) };
+      const result = scored === undefined ? NOT_SCORING : weekRow(scored, await bankAtDeadline(ctx, stored.season, stored.gameweeks, doc, gameweek), points, stored.rules, prices);
+      const row = { season, entry, gameweek, state, ...result };
       const existing = await ctx.db
         .query("entryGameweeks")
         .withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek))

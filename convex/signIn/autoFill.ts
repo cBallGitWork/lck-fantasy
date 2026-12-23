@@ -22,12 +22,15 @@ export interface AutoFillMoney {
   gap: number;
 }
 
+/** No legal squad fits the money left. The front door's Auto-fill then does nothing (spec/09; Craig, 23 Dec 2026). */
+export class NoLegalFill extends Error {}
+
 /** The squad with every empty slot filled from `pool`. Each choice leaves a fill of the slots still
  *  empty, the cheapest distinct picks within the cap, that the budget covers. Among those it chooses
  *  from the picks that still let the squad reach the budget less the gap, where any do; where none
  *  do, it takes the dearest, the closest it can get. Where filling slot by slot with the cheapest finds
- *  no such choice, every legal fill is weighed. Throws when no valid fill exists, rather than hand
- *  back a squad that breaks a rule. */
+ *  no such choice, every legal fill is weighed. Throws `NoLegalFill` when no valid fill exists, rather
+ *  than hand back a squad that breaks a rule. */
 export function autoFill(
   squad: Squad,
   pool: readonly Pick[],
@@ -111,7 +114,7 @@ export function autoFill(
     });
     const bySlot = affordable((chosen) => completion(chosen, empty, cheapestFirst));
     const candidates = bySlot.length > 0 ? bySlot : affordable((chosen) => cheapestFill(chosen, empty));
-    if (candidates.length === 0) throw new Error(`Auto-fill found no pick for the ${slot} slot within the rules.`);
+    if (candidates.length === 0) throw new NoLegalFill(`Auto-fill found no pick for the ${slot} slot within the rules.`);
     const near = budget === null ? candidates : candidates.filter((pick) => {
       const most = completion([...picks, pick], empty, dearestFirst);
       return most !== null && spent + cost(pick) + most >= budget - gap;

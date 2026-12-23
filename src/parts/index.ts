@@ -14,6 +14,7 @@ export { HangulBanner } from "./display/HangulBanner";
 export { TeamCode } from "./display/TeamCode";
 export { Kit, kitUrl } from "./display/Kit";
 export { Columns } from "./frame/Columns";
+export { NeedsTeam } from "./frame/NeedsTeam";
 export { useBackToOpener } from "./util/backToOpener";
 export { cx } from "./util/cx";
 export { firstClick } from "./util/firstClick";

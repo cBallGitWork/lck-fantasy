@@ -1,7 +1,7 @@
 import { useParams } from "@tanstack/react-router";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { PATHS } from "../../paths";
-import { NoSuchPage, rememberedView, rememberView, VIEW_KEYS, weekInPath, weekName } from "../../parts";
+import { NeedsTeam, NoSuchPage, rememberedView, rememberView, VIEW_KEYS, weekInPath, weekName } from "../../parts";
 import { LATEST_WEEK, POINTS_WEEKS } from "./fixtures";
 import { PointsPage } from "./PointsPage";
 import { POINTS_VIEWS, type PointsView } from "./types";
@@ -13,8 +13,17 @@ const keepView = (view: PointsView) => rememberView(VIEW_KEYS.board, view);
 /** The week a path names: `/points` the latest, `/points/2` Week 2; undefined for any other. */
 export const weekOf = (param: string | undefined) => weekInPath(param, POINTS_WEEKS, LATEST_WEEK);
 
-/** The Points routes, `/points` and `/points/$week`, on made-up Weeks 1 to 3 until the backend feeds them. */
+/** The Points routes, `/points` and `/points/$week`: a manager with no team has no Points page, so goes to pick one (spec/12). */
 export function PointsScreen() {
+  return (
+    <NeedsTeam page="points">
+      <PointsWeek />
+    </NeedsTeam>
+  );
+}
+
+/** The path's week, on made-up Weeks 1 to 3 until the backend feeds them. */
+function PointsWeek() {
   const { week: param } = useParams({ strict: false });
   const week = weekOf(param);
   const data = week === undefined ? undefined : POINTS_WEEKS.get(week);

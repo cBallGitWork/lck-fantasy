@@ -7,7 +7,7 @@ import { DRX, gameOnePlayer, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } fro
 import { signedInAs } from "../test.setup";
 import { LCK } from "../world/season.fixture";
 import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
-import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 import { unplayed } from "./finishWeek";
 import { patchGameweek } from "./gameweek.setup";
 import { BRO_SQUAD, KRX_OE_ID, settleAll, T1_SQUAD, world, type Row } from "./pointsStore.fixture";
@@ -59,8 +59,10 @@ async function week() {
 }
 
 describe("the sim's presses finish a week, with no state set by hand (#758)", () => {
-  test("a Wednesday and Sunday week through Next day: Wednesday's series alone counts, then Sunday's ends it with a table and its auto-subs", async () => {
-    const { t, season, ace, bea, row, points, overall, alerts, loadSunday } = await week();
+  /** `week` on the sim, its clock just before the deadline. */
+  async function sim() {
+    const w = await week();
+    const { t, season, loadSunday } = w;
     await loadSunday();
     await t.run(async (ctx) => {
       const { settings } = (await ctx.db.get(season))!;
@@ -69,13 +71,35 @@ describe("the sim's presses finish a week, with no state set by hand (#758)", ()
     });
     vi.stubEnv(SIM_SETTING, "true");
     await t.mutation(internal.admin.clock.startSimClock, { at: DEADLINE - 1 });
-    const nextDay = async () => {
+    const press = async () => {
       const at = await t.run(async (ctx) => (await ctx.db.query("simClock").unique())!.now);
       await asAdmin(t).mutation(api.admin.sim.nextDay, { competition: "LCK", at });
+    };
+    const nextDay = async () => {
+      await press();
       await t.finishAllScheduledFunctions(vi.runAllTimers);
     };
 
-    await nextDay();
+    return { ...w, press, nextDay };
+  }
+
+  test("a Wednesday and Sunday week through Next day: Wednesday's series alone counts, then Sunday's ends it with a table and its auto-subs", async () => {
+    const { t, ace, bea, row, points, overall, alerts, press, nextDay } = await sim();
+    // Two of the day's three games a minute each: the third is still replaying (spec/15, The clock).
+    await press();
+    for (let second = 0; second < 150; second++) {
+      await vi.advanceTimersByTimeAsync(MS_PER_SECOND);
+      await t.finishInProgressScheduledFunctions();
+    }
+    expect((await t.run((ctx) => ctx.db.query("liveFrames").collect())).map((game) => game.state)).toEqual(["finished", "finished", "polling"]);
+    expect(await points(ace)).toBeNull();
+    expect(await asAdmin(t).query(api.admin.sim.simState, {})).toMatchObject({ playing: true, replaying: 1 });
+    // Who holds each pick is known already, with nobody's points given away.
+    const held = (await t.query(api.gameweeks.weekFigures.weekFigures, { ...LCK, year: 2025, gameweek: 1 }))!;
+    expect(held).toMatchObject({ managers: 2, average: null, highest: null });
+    expect(held.picks.every((pick) => pick.points === 0)).toBe(true);
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(await asAdmin(t).query(api.admin.sim.simState, {})).toMatchObject({ playing: false, replaying: 0 });
     expect(await row()).toMatchObject({ state: "live", pointsIn: true });
     const wednesday = await points(ace);
     // BRO_SQUAD's 48 less Morgan's 8, Doran in his place: Rich isn't on for him yet.
@@ -89,6 +113,18 @@ describe("the sim's presses finish a week, with no state set by hand (#758)", ()
     expect(await points(ace)).toBe(2 * (wednesday! + 4));
     expect((await overall(2025)).rows.map(({ teamName, rank, total }) => [teamName, rank, total])).toEqual([["Ace", 1, 88], ["Bea", 2, 0]]);
     expect(await alerts()).toEqual([]);
+  });
+
+  // A replay's read that dies, as when the site is deployed, books no next one.
+  test("a replay whose reads stopped coming is down after two quiet minutes, told once, and the press finishes", async () => {
+    const { t, season, ace, points, alerts, press } = await sim();
+    await press();
+    await t.run((ctx) => ctx.db.insert("liveFrames", { esportsGameId: "DIED", season, state: "polling", since: DEADLINE, readAt: null, reading: null }));
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect((await t.run((ctx) => ctx.db.query("liveFrames").collect())).map((game) => game.state)).toEqual(["finished", "finished", "finished", "down"]);
+    expect(await points(ace)).toBe(40);
+    expect(await asAdmin(t).query(api.admin.sim.simState, {})).toMatchObject({ playing: false, replaying: 0 });
+    expect(await alerts()).toEqual([expect.objectContaining({ kind: "feedDown", message: expect.stringContaining("Replay of game DIED stopped: no new reading for 2 minutes") })]);
   });
 });
 
@@ -140,6 +176,29 @@ describe("the live site's timer finishes a week (#758)", () => {
     expect((await row()).state).toBe("final");
     expect((await overall()).rows.map(({ teamName, rank }) => [teamName, rank])).toEqual([["Ace", 1], ["Bea", 2]]);
     expect(await alerts()).toEqual([]);
+  });
+
+  test("who holds each pick is counted at the deadline, with no table moved; the Average and Highest come with the first final series, and the auto-subs with the last", async () => {
+    const { t, ace, wednesdayEnds, sundayEnds, points, row, loadSunday, runAt, over } = await live();
+    const figures = () => t.query(api.gameweeks.weekFigures.weekFigures, { ...LCK, gameweek: 1 });
+    const rich = async () => (await figures())!.picks.find((pick) => pick.key.includes("Rich"));
+    await runAt(DEADLINE - 1);
+    expect(await figures()).toBeNull();
+    await runAt(DEADLINE);
+    expect(await figures()).toMatchObject({ managers: 2, average: null, captain: null, highest: null });
+    expect((await figures())!.picks.find((pick) => pick.key.includes("Clozer"))).toMatchObject({ points: 0, effectiveOwnership: 0.75, counting: 1 });
+    expect(await points(ace)).toBeNull();
+    expect((await row()).pointsIn).toBeUndefined();
+
+    await over("wednesday");
+    await runAt(wednesdayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await figures()).toMatchObject({ average: 20, highest: { points: 40, team: { entry: ace, teamName: "Ace" } } });
+    expect(await rich()).toMatchObject({ points: 4, counting: 0 });
+    await loadSunday();
+    await over("sunday");
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
+    expect(await figures()).toMatchObject({ average: 44, highest: { points: 88 } });
+    expect(await rich()).toMatchObject({ points: 8, counting: 1 });
   });
 
   test("a run with nothing new stores nothing; a corrected series is counted again", async () => {

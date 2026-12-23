@@ -57,6 +57,7 @@ import type * as gameweeks_seriesPage from "../gameweeks/seriesPage.js";
 import type * as gameweeks_seriesLine from "../gameweeks/seriesLine.js";
 import type * as gameweeks_starAndFlop from "../gameweeks/starAndFlop.js";
 import type * as gameweeks_weekAverage from "../gameweeks/weekAverage.js";
+import type * as gameweeks_weekFigures from "../gameweeks/weekFigures.js";
 import type * as gameweeks_weekPoints from "../gameweeks/weekPoints.js";
 import type * as gameweeks_yourWeek from "../gameweeks/yourWeek.js";
 import type * as helpers from "../helpers.js";
@@ -169,6 +170,7 @@ declare const fullApi: ApiFromModules<{
   "gameweeks/seriesLine": typeof gameweeks_seriesLine;
   "gameweeks/starAndFlop": typeof gameweeks_starAndFlop;
   "gameweeks/weekAverage": typeof gameweeks_weekAverage;
+  "gameweeks/weekFigures": typeof gameweeks_weekFigures;
   "gameweeks/weekPoints": typeof gameweeks_weekPoints;
   "gameweeks/yourWeek": typeof gameweeks_yourWeek;
   helpers: typeof helpers;

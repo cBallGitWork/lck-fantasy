@@ -1,6 +1,7 @@
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
+import { SIM_SETTING } from "../admin/clock";
 import schema from "../schema";
 import { modules, noNetwork, pendingJobs } from "../test.setup";
 import { LCK_2027 } from "../world/season";
@@ -28,6 +29,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 async function watched(...games: string[]) {
@@ -121,6 +123,19 @@ describe("the feed going down", () => {
     expect(after.state).toBe("down");
     expect(after.players).toEqual(before!.players);
     expect((await pendingJobs(t, "readLiveGame")).filter((job) => job.scheduledTime > at(4))).toHaveLength(1);
+  });
+
+  // spec/15, The clock: the sim's clock stands still while a day replays, so no quiet spell is ever long enough.
+  test("on the sim, a replay that can't be read is down at once, told once and read no more", async () => {
+    vi.stubEnv(SIM_SETTING, "true");
+    const t = convexTest(schema, modules);
+    await t.mutation(internal.world.season.loadSeason, {});
+    await t.mutation(internal.admin.clock.startSimClock, { at: T0 });
+    await t.mutation(internal.feeds.live.watchLiveGame, { ...LCK, esportsGameId: GAME });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect((await t.run((ctx) => ctx.db.query("liveFrames").collect())).map((row) => row.state)).toEqual(["down"]);
+    expect(await pendingJobs(t, "readLiveGame")).toHaveLength(0);
+    expect((await alerts(t)).map(({ kind, message }) => [kind, message])).toEqual([["feedDown", expect.stringContaining(`Replay of game ${GAME} stopped: `)]]);
   });
 
   // spec/11-live-points.md: a feed that went down is still checked; when readings come back, live

@@ -7,7 +7,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { raiseAlert, raiseAlerts } from "../admin/alerts";
-import { now } from "../admin/clock";
+import { isSim, now } from "../admin/clock";
 import { requireSeason, requireSeasonById } from "../world/season";
 import { errorText } from "../helpers";
 import { parseLiveWindow, readWindow } from "./liveWindow";
@@ -76,6 +76,12 @@ export const storeLiveRead = internalMutation({
       else await ctx.scheduler.runAfter(SCORE_AFTER_MINUTES * MS_PER_MINUTE, internal.outbound.schedulePage.readSchedules, {});
       return;
     }
+    // The sim's clock stands still while a replay plays, and its stored game won't change: one that can't
+    // be read is down at once and read no more, so it holds nothing up (spec/15, The clock).
+    if (isSim() && problem !== undefined) {
+      await stopReplay(ctx, row, problem);
+      return;
+    }
     // A game with no reading yet hasn't started, so it is never down (spec/11, Live).
     if (row.readAt === null || at - Math.max(row.since, row.readAt) < live.downAfterSeconds * MS_PER_SECOND) {
       await ctx.db.patch(row._id, { lastError: problem });
@@ -97,6 +103,18 @@ export const storeLiveRead = internalMutation({
     await readAgain(ctx, esportsGameId, live.pollSeconds);
   },
 });
+
+/** A sim's replay that can't go on: down, with an alert, so it holds nothing up (spec/15, The clock). */
+export async function stopReplay(ctx: MutationCtx, row: Doc<"liveFrames">, problem: string): Promise<void> {
+  const { home } = await liveSettings(ctx, row);
+  const { esportsGameId, season } = row;
+  await ctx.db.patch(row._id, { state: "down", lastError: problem });
+  await raiseAlert(ctx, { kind: "feedDown", message: `Replay of game ${esportsGameId} stopped: ${problem}. Its points come from its settled stats.`, names: [esportsGameId], season }, home);
+}
+
+/** The games still being read. On the sim every live game is a replay; one whose feed went down has
+ *  raised its alert, so it holds nothing up. */
+export const beingRead = (ctx: QueryCtx) => ctx.db.query("liveFrames").withIndex("by_state", (q) => q.eq("state", "polling")).collect();
 
 export function liveRow(ctx: QueryCtx, esportsGameId: string) {
   return ctx.db.query("liveFrames").withIndex("by_esportsGameId", (q) => q.eq("esportsGameId", esportsGameId)).unique();

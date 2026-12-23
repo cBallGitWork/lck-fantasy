@@ -14,6 +14,7 @@ import { pricesAt } from "../world/season";
 import { gameweeksOf } from "./gameweek";
 import { sum } from "../../shared/sum";
 import { ENTRIES_PER_PAGE, storedGameweek, type ScoringEntry } from "./pointsStore";
+import { tallyOf, type WeekTally } from "./weekFigures";
 import { pickWeekPoints, scoreLineup, type PickWeekPoints, type ScoringRules } from "./weekPoints";
 
 /** The row of an entry whose team doesn't score in the gameweek yet: a late joiner's before their
@@ -69,10 +70,11 @@ export const bookLeft = internalMutation({
 /** One page of `gameweek`'s entries scored and stored from `cursor`: convex/gameweeks/finishWeek.ts runs
  *  every page. Every entry on a page gets a row, one whose team doesn't score yet a 0, as a league table
  *  needs a row for each member (convex/leagues/tables.ts). On the gameweek's `last` storing, and any
- *  after it is final, the auto-subs are made and the row is final; until then it is live. */
+ *  after it is final, the auto-subs are made and the row is final; until then it is live. The page's share
+ *  of the week's figures goes back with it. */
 export const storeGameweekPoints = internalMutation({
   args: { season: v.id("seasons"), gameweek: v.number(), cursor: v.union(v.string(), v.null()), last: v.optional(v.boolean()) },
-  handler: async (ctx, { season, gameweek, cursor, last = false }): Promise<{ stored: number; continueCursor: string; isDone: boolean }> => {
+  handler: async (ctx, { season, gameweek, cursor, last = false }): Promise<{ stored: number; tally: WeekTally; continueCursor: string; isDone: boolean }> => {
     const stored = await storedGameweek(ctx, season, gameweek, { cursor, numItems: ENTRIES_PER_PAGE });
     const isFinal = last || stored.state === "final";
     const prices = await pricesAt(ctx, season, gameweek);
@@ -89,7 +91,7 @@ export const storeGameweekPoints = internalMutation({
       if (existing === null) await ctx.db.insert("entryGameweeks", row);
       else await ctx.db.replace(existing._id, row);
     }
-    return { stored: stored.entries.length, continueCursor: stored.continueCursor, isDone: stored.isDone };
+    return { stored: stored.entries.length, tally: tallyOf(stored, points, isFinal), continueCursor: stored.continueCursor, isDone: stored.isDone };
   },
 });
 

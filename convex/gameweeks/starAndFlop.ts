@@ -38,12 +38,7 @@ export function starAndFlop(
 ): StarAndFlop {
   // Weights stay as counts (a Captain 1.5) so the comparisons below are exact, not float shares.
   const weights = new Map<string, number>([...points.keys()].map((key) => [key, 0]));
-  for (const { lineup, multipliers } of managers) {
-    for (const { pick } of lineup) {
-      const key = pickKey(pick);
-      weights.set(key, (weights.get(key) ?? 0) + (multipliers.get(key) ?? 1));
-    }
-  }
+  for (const [key, { weight }] of weighPicks(managers)) weights.set(key, weight);
 
   const count = managers.length;
   const ownership = new Map<string, Ownership>();
@@ -55,6 +50,20 @@ export function starAndFlop(
   const picks = [...ownership.values()].map((owned) => ({ owned, points: owned.points, weight: weights.get(owned.key) ?? 0 }));
   const { stars, flops } = pickStarAndFlop(picks, count, settings.flopPoolSize);
   return { ownership, stars: stars.map((p) => p.owned), flops: flops.map((p) => p.owned) };
+}
+
+/** How `managers` hold each pick that counts for one of them, by `pickKey`: how many have him counting,
+ *  and that with each one's multiplier, a Captain 1.5: over the managers' count, his effective ownership. */
+export function weighPicks(managers: readonly ManagerLineup[]): Map<string, { counting: number; weight: number }> {
+  const held = new Map<string, { counting: number; weight: number }>();
+  for (const { lineup, multipliers } of managers) {
+    for (const { pick } of lineup) {
+      const key = pickKey(pick);
+      const { counting, weight } = held.get(key) ?? { counting: 0, weight: 0 };
+      held.set(key, { counting: counting + 1, weight: weight + (multipliers.get(key) ?? 1) });
+    }
+  }
+  return held;
 }
 
 /** What a pick is judged on: his points, and how much of the full weight has him. */

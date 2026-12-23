@@ -256,7 +256,9 @@ describe("the sim scores only what its clock has played (spec/15, The clock)", (
   /** `world` on the sim, every game loaded up front: BRION v DRX, and the two again 12 hours later, both in gameweek 1. */
   async function simWorld() {
     const stored = await world();
-    const { t } = stored;
+    const { t, season } = stored;
+    // Still in play, or the later series would come too late for it.
+    await patchGameweek(t, season, 1, { state: "live" });
     const later = OE_FIXTURE_ROWS.map((row) => ({
       ...row,
       gameid: `${row.gameid}-later`,

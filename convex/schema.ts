@@ -86,6 +86,8 @@ export default defineSchema({
     stage: v.optional(v.string()),
     /** The settings it ran under, kept from its deadline (spec/10): read by world/season.ts's `settingsOf`. */
     ranUnder: v.optional(v.object({ settings: seasonSettings, stages: v.optional(v.array(stage)) })),
+    /** Every entry's points for it have been stored at least once: from then league tables count it (spec/08, Tables; #758). */
+    pointsIn: v.optional(v.boolean()),
   }).index("by_season", ["season", "number"]),
   /** A pick's price in won from a gameweek on, until its next row (docs/data-model.md, `prices`). */
   prices: defineTable({ season: v.id("seasons"), fromGameweek: v.number(), ...pricedPick, won: v.number(), ...priceRowFlags }).index("by_season", ["season", "fromGameweek"]),

@@ -67,7 +67,7 @@ export const claimDueSeasons = internalMutation({
 
 /** Which of the file's games to load: a new one, one stored partial, and one whose rows the file has
  *  corrected while its week is open (spec/11, Final). One in a final week whose date the file has moved
- *  goes to the load too, which keeps it and tells an admin. A complete game the file now marks
+ *  goes to the load too, which keeps it and tells an admin, as does a new one dated in a final week. A complete game the file now marks
  *  partial stays as it is. */
 export const gamesToLoad = internalQuery({
   args: { league: v.string(), games: v.array(v.object({ gameId: v.string(), rows: v.array(rawRow) })) },

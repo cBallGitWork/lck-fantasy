@@ -286,7 +286,8 @@ export default defineSchema({
 
   // The sim (convex/admin/clock.ts): its one stored moment, which Next day and Play to end move (spec/10);
   // and each gameweek its test managers have made their week for, once (convex/admin/testManagerDeadline.ts).
-  simClock: defineTable({ now: v.number() }),
+  // `playing` is when a press's jobs last moved on, in real time, and unset once they are done.
+  simClock: defineTable({ now: v.number(), playing: v.optional(v.number()) }),
   testManagerWeeks: defineTable({ season: v.id("seasons"), gameweek: v.number() }).index("by_gameweek", ["season", "gameweek"]),
 
   alerts, // convex/admin/alertTables.ts

@@ -36,7 +36,7 @@ const alert = (fields: Partial<Alert>): Alert => ({
 
 describe("the admin section (#398)", () => {
   test("the Sim tab shows the sim's date in the admin's own time, and both keys", () => {
-    const state = { sim: true, now: kst(16, 0), gamesLeft: true, replaying: 0 } as const;
+    const state = { sim: true, now: kst(16, 0), gamesLeft: true, moveLeft: false, playing: false, replaying: 0 } as const;
     const out = html(page(state));
     expect(out).toContain('data-screen="admin"');
     expect(text(page(state))).toContain("Sim date: Fri 15 Jan 3:00pm");
@@ -45,16 +45,28 @@ describe("the admin section (#398)", () => {
   });
 
   test("the keys are greyed out once no game is left", () => {
-    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: false, replaying: 0 }));
+    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: false, moveLeft: false, playing: false, replaying: 0 }));
     expect(out.match(/disabled=""/g)).toHaveLength(2);
     expect(out).toContain(WORDS.noGamesLeft);
   });
 
   test("the keys are greyed out until the day's replays are final, saying how many are left", () => {
-    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: true, replaying: 2 }));
+    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: true, moveLeft: false, playing: false, replaying: 2 }));
     expect(out.match(/disabled=""/g)).toHaveLength(2);
     expect(out).toContain(WORDS.replaying(2));
     expect(WORDS.replaying(1)).toBe("1 game replaying");
+  });
+
+  test("with no game left, a price move that failed keeps the keys on to run it again (#768)", () => {
+    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: false, moveLeft: true, playing: false, replaying: 0 }));
+    expect(out).not.toContain('disabled=""');
+    expect(out).not.toContain(WORDS.noGamesLeft);
+  });
+
+  test("the keys are greyed out while the last press is still playing (#768)", () => {
+    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: true, moveLeft: false, playing: true, replaying: 0 }));
+    expect(out.match(/disabled=""/g)).toHaveLength(2);
+    expect(out).toContain(WORDS.pressing);
   });
 
   test("the real site, a sim whose clock isn't started, and a failed read say so", () => {
@@ -160,7 +172,7 @@ const opened = (client: ConvexReactClient) => (
 describe("the admin section, opened through useQueries (#575)", () => {
   test("an admin sees Sim, Alerts and Report, reading each query once", () => {
     const { client, counted } = fakeConvex({
-      "admin/sim:simState": { sim: true, now: kst(16, 0), gamesLeft: true, replaying: 0 },
+      "admin/sim:simState": { sim: true, now: kst(16, 0), gamesLeft: true, moveLeft: false, playing: false, replaying: 0 },
       "admin/alerts:alertList": [],
       "admin/seasonReport:seasonReport": undefined,
     });

@@ -5,6 +5,7 @@ import { v } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "../_generated/server";
 import { joinCode, normalCode } from "../leagues/membership";
+import { inviteLink } from "../../shared/invite";
 import inviteData from "../../data/invites.json";
 
 /** How many invites Craig can make, across every region: data/invites.json, which he raises. */
@@ -34,7 +35,14 @@ export async function admit(ctx: MutationCtx, account: string, code: string | un
   return refusal;
 }
 
-/** Craig makes an invite for one person; its code goes in their personal link. Refused past the cap. */
+/** The personal link for `code`, on this deployment's own site (ARCHITECTURE.md, Deploys: `SITE_URL`). */
+function linkFor(code: string): string {
+  const site = process.env.SITE_URL;
+  if (!site) throw new Error("SITE_URL is empty: set it to the site's address on this deployment, so an invite's link can be written.");
+  return inviteLink(site, code);
+}
+
+/** Craig makes an invite for one person and sends them its link. Refused past the cap. */
 export const makeInvite = internalMutation({
   args: { for: v.string() },
   handler: async (ctx, args) => {
@@ -44,15 +52,15 @@ export const makeInvite = internalMutation({
     do code = joinCode("", Math.random);
     while ((await inviteByCode(ctx, code)) !== null);
     await ctx.db.insert("invites", { code, for: args.for.trim() });
-    return code;
+    return { code, link: linkFor(code) };
   },
 });
 
-/** Every invite, oldest first: who it is for, its code, and when it was used, if it has been. */
+/** Every invite, oldest first: who it is for, its link, and when it was used, if it has been. */
 export const invites = internalQuery({
   args: {},
   handler: async (ctx) =>
-    (await ctx.db.query("invites").collect()).map((invite) => ({ for: invite.for, code: invite.code, usedAt: invite.used?.at ?? null })),
+    (await ctx.db.query("invites").collect()).map((invite) => ({ for: invite.for, link: linkFor(invite.code), usedAt: invite.used?.at ?? null })),
 });
 
 const inviteByCode = (ctx: MutationCtx, code: string) => ctx.db.query("invites").withIndex("by_code", (q) => q.eq("code", code)).unique();

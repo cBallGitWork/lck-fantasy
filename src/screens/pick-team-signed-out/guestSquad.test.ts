@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { chovy, validSquad, zeus } from "../../../convex/squads/squads.fixture";
 import { leagueJoinGo, PATHS } from "../../paths";
 import { denyStorage } from "../../testing/storage";
-import { forgetGuestSquad, forgetLeagueCode, GUEST_SQUAD_KEY, keepGuestSquad, keepLeagueCode, onwardGo, readGuestSquad, withStorage } from "./guestSquad";
+import { forgetGuestSquad, forgetInviteCode, forgetLeagueCode, GUEST_SQUAD_KEY, keepGuestSquad, keepInviteCode, keepLeagueCode, onwardGo, readGuestSquad, readInviteCode, withStorage } from "./guestSquad";
 
 const THIS_COMPETITION = "lck-2027-split-1";
 const OTHER_COMPETITION = "lck-2027-split-2";
@@ -72,6 +72,16 @@ describe("a league's link kept through sign-up (spec/08, Private leagues)", () =
     forgetLeagueCode(storage);
     expect(onwardGo(storage)).toEqual({ to: PATHS.pickTeam });
   });
+});
+
+test("an invite link's code is kept until it is forgotten, a newer link's in its place (spec/10, The road to launch)", () => {
+  const storage = browserStorage();
+  expect(readInviteCode(storage)).toBeUndefined();
+  keepInviteCode(storage, "AAAA-4TQ1");
+  keepInviteCode(storage, "AAAA-7K2Q");
+  expect(readInviteCode(storage)).toBe("AAAA-7K2Q");
+  forgetInviteCode(storage);
+  expect(readInviteCode(storage)).toBeUndefined();
 });
 
 test("where merely reading the browser's storage throws, nothing is kept and the page goes on", () => {

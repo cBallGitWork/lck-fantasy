@@ -1,5 +1,5 @@
 {
-  "note": "The LEC's 2027 season: its settings, the Winter split's gameweeks (data/lec/schedule-2027.json's weeks, each deadline 15 minutes before its week's first series) and every pick's first price, in euros on the LCK's scale (spec/16). The settings, stages and buffs are the LCK's until Craig sets the LEC's (SPEC.md, Later), but Overall stays whole (spec/16). The playoffs' gameweeks are added once their dates are out. Prices: `npm run prices:first -- lec`.",
+  "note": "The LEC's 2027 season: its settings, the Winter split's gameweeks (data/lec/schedule-2027.json's weeks, each deadline 15 minutes before its week's first series) and every pick's first price, in euros on the LCK's scale (spec/16). The settings, stages and buffs are the LCK's until Craig sets the LEC's (SPEC.md, Later), but Overall stays whole (spec/16). The playoffs' gameweeks are added once their dates are out. `signUpOpen` is false for January's closed test (spec/10); set it true for the spring launch. Prices: `npm run prices:first -- lec`.",
   "madeUp": false,
   "competition": { "name": "LEC", "region": "Europe", "timeZone": "Europe/Berlin", "currency": "€" },
   "year": 2027,
@@ -24,7 +24,7 @@
     "privateLeagueCap": 25,
     "privateLeagueSize": null,
     "followCap": 50,
-    "signUpOpen": true,
+    "signUpOpen": false,
     "overallSplits": false,
     "leagueTablePage": { "pageSize": 50, "top": 5, "around": 2 },
     "tierCutoffs": [

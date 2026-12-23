@@ -1,6 +1,7 @@
 // A guest's squad, kept in this browser until sign-up (spec/09-onboarding.md, Picking as a guest).
 // It is only kept, never entered or scored: sign-up turns it into an entry (convex/signIn).
-// A league's link a guest opened is kept too, so Join a league opens with its code once they have a team (spec/08).
+// A league's link a guest opened is kept too, so Join a league opens with its code once they have a team (spec/08),
+// and a closed test's invite, so Save team sends its code after the trip to Google or Discord (spec/10).
 import { PLAYER_ROLES, STARTER_SLOTS, type Pick, type Squad, type SquadPick } from "../../../convex/squads/squad";
 import { REGION } from "../../../shared/region";
 import { browserStorage } from "../../parts";
@@ -70,6 +71,22 @@ export function onwardGo(storage: CodeStorage): Go {
   return code ? leagueJoinGo(code) : { to: PATHS.pickTeam };
 }
 
+/** The browser storage key an invite link's code is kept under: one for every region, as one invite is. */
+export const INVITE_KEY = "flol.inviteCode";
+
+/** Keep the code of the invite link this visitor opened, replacing any kept before. */
+export function keepInviteCode(storage: CodeStorage, code: string): void {
+  storage.setItem(INVITE_KEY, code);
+}
+
+/** The kept invite's code, for Save team to send; none with no invite link opened. */
+export const readInviteCode = (storage: CodeStorage): string | undefined => storage.getItem(INVITE_KEY) ?? undefined;
+
+/** Forget the kept invite: its account has a team. */
+export function forgetInviteCode(storage: CodeStorage): void {
+  storage.removeItem(INVITE_KEY);
+}
+
 /** Runs `run` on the browser's storage; where it is blocked (a private window), says so and goes on. */
 export function withStorage<T>(run: (storage: Storage) => T, otherwise: T): T {
   const storage = browserStorage();
@@ -77,7 +94,7 @@ export function withStorage<T>(run: (storage: Storage) => T, otherwise: T): T {
   try {
     return run(storage);
   } catch (error) {
-    console.error("A guest's squad or league link can't be kept in this browser:", error);
+    console.error("A guest's squad, league link or invite can't be kept in this browser:", error);
     return otherwise;
   }
 }

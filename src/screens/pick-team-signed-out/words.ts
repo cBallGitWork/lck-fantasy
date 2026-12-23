@@ -100,9 +100,9 @@ export const SAVE_REFUSED = {
   seasonOver: "Not saved. The season's last deadline has passed.",
   hasTeam: "Not saved. This account already has a team.",
   noManager: "Not saved. Sign up first. Your squad is kept in this browser.",
-  closed: "Not saved. Sign-up is by invite only for now.",
-  noInvite: "That invite code doesn't work. Check it and try again.",
-  inviteUsed: "That invite code has been used. Ask for a new one.",
+  closed: "Not saved. Sign-up is by invite only. Got one? Open its link.",
+  noInvite: "Not saved. That invite link doesn't work. Ask for a new one.",
+  inviteUsed: "Not saved. That invite link has been used. Ask for a new one.",
   signUp: "Not saved. Check your squad and answers, then try again.",
 } as const;
 

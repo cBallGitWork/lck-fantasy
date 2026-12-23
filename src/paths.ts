@@ -1,6 +1,7 @@
 // Every screen's path, in one home: the router, the top bar and every link read it. Each is inside its
 // region: the router puts the region's address in front (`/lck/points`, #738).
 
+import { INVITE_PATH } from "../shared/invite";
 import { CLOSED_REGION, REGION_BASE } from "../shared/region";
 
 export const PATHS = {
@@ -8,6 +9,8 @@ export const PATHS = {
   pickTeam: "/pick-team",
   /** The front door: a visitor picks a squad, then signs up on Save team (spec/09), as UCL Fantasy's /create-team. */
   createTeam: "/create-team",
+  /** A closed test's personal link: the front door, its code sent on Save team (spec/10, The road to launch). */
+  invite: INVITE_PATH,
   transfers: "/transfers",
   points: "/points",
   /** Points for one week, so a week can be linked: `/points/2`. */
@@ -49,6 +52,7 @@ export const SCREEN_NAME: Record<ScreenKey, string> = {
   home: "Home",
   pickTeam: "Pick Team",
   createTeam: "Pick your squad",
+  invite: "Pick your squad",
   transfers: "Transfers",
   points: "Points",
   pointsWeek: "Points",

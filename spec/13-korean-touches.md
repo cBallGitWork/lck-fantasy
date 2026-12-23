@@ -16,8 +16,9 @@ Flol has no sponsors, so made-up Korean sponsors drawn from LCK memes fill the s
 - Real players appear only as memes and nicknames, never as a real person endorsing a product.
   Example: Unkillable Demon King Energy is fine; Faker drinks X is not.
 - Tapping an ad opens a short card explaining the meme behind it, with its source.
-- An ad shows its name in hangul with the English beneath. Every page with an ad carries the line
-  "All sponsors are made up."
+- An ad shows its name in English, with no hangul (Craig, 23 Dec 2026, over 13 Nov's hangul with
+  the English beneath; see [Hangul](#hangul)). Every page with an ad carries the line "All
+  sponsors are made up."
 - Each slot shows one approved ad, picked at random on each visit. About 10 are ready for the
   beta.
 - The 10 are drawn and shown to Craig one by one for his yes (Craig, 30 Nov 2026, "Yes to all").
@@ -57,11 +58,13 @@ sponsor; they and their lines are in [spec/14](14-following.md#cheers-and-jeers)
 - In the gameweek of a player's birthday, a cake shows by his name everywhere and a banner on his
   card. Looks only, no points. Birthdays come with the player data.
 
-## Hangul banner
+## Hangul
 
-- A manager can type a hangul version of their team name. It shows as a banner on their team
-  page in their favourite team's colours. Optional, and moderated like team names.
-- Baron Steal FC's banner, the example on Home, is 바론 스틸 FC, never 바른 (Craig, 30 Nov 2026,
-  "Yes to all").
-- The banner in team colours wins over the approved Home picture's grey text (Craig, 10 Dec
-  2026).
+- No hangul shows on any screen, in any region (Craig, 23 Dec 2026: "its just confusing and
+  extra ui"). Example: the Leagues page's title reads `Leagues`, not `Leagues 리그`, and a team, a
+  tier and a role show their English name alone.
+- Two things keep theirs: the sponsor word on each team's shirt, as artwork, and the 화이팅 in the
+  sign-up cheer ([spec/09](09-onboarding.md)).
+- So the hangul banner is gone: a manager types no hangul version of their team name, and Home and
+  the profile show the team name alone (Craig, 23 Dec 2026, over 13 Nov's banner in the favourite
+  team's colours).

@@ -400,7 +400,8 @@ Grilled 13 Nov 2026.
 
 - Team name, changeable any time, as in FPL.
 - The email address, from the Google or Discord account.
-- The hangul banner text ([spec/13](13-korean-touches.md), once it merges).
+- No hangul banner text: no hangul shows on any screen (Craig, 23 Dec 2026, over 13 Nov's banner
+  field; [spec/13](13-korean-touches.md#hangul)).
 - Favourite team and country: changeable until the manager's first gameweek starts, then greyed out, with
   no words saying why (Craig, 23 Dec 2026) ([spec/08](08-leagues.md)).
 - Time zone: the browser's, or one the manager picks. Every time shows in it alone, with no zone
@@ -417,7 +418,7 @@ Grilled 13 Nov 2026.
 - Reached from the team name at the right of the top bar. Four tabs, Team, Display, Emails and
   Account ("maybe get differen tparts into tabs", Craig, 15 Nov 2026), saved with one Save
   button for every tab. The picture is `docs/design/approved/settings/`.
-  The team name and the hangul banner are capped at 20 characters, as FPL's name is. A character
+  The team name is capped at 20 characters, as FPL's name is. A character
   is what the eye sees: an emoji or a flag is 1 (Craig, 8 Dec 2026). A name of only spaces is
   empty, so Save goes off, as at sign-up (Craig, 8 Dec 2026).
 - Emails, both opt-in and off by default: a deadline reminder 24 hours before, and a weekly recap
@@ -427,17 +428,13 @@ Grilled 13 Nov 2026.
   taking every recommendation):
   - Download my data: a JSON file at once, of the team, squads, transfers, leagues, follows and
     settings.
-  - A line saying what is public: team name, favourite team, country, banner, points.
+  - A line saying what is public: team name, favourite team, country, points.
   - Delete erases at once; backups clear within 30 days, and the sheet says so. The sheet lists
     what goes and who each private league passes to.
   - Privacy and Terms links and a privacy contact email at the foot. Their text is
     [docs/legal/](../docs/legal/), plain pages with no picture (Craig, 15 Nov 2026).
   - No cookie banner: Flol keeps only essential cookies and browser storage (sign-in, the guest
     squad, remembered views and theme), with no analytics or ads.
-  - The banner text is any text up to 20 characters, moderated like team names (spec/13); Latin
-    letters are allowed, as in 바론 스틸 FC (Claude's call on Craig's "your call").
-- With the banner empty, the Settings preview shows a greyed 배너 in the hangul's place; Profile
-  shows just the team name (Craig, 17 Nov 2026).
 - The save bar counts and names every unsaved change, across all tabs. Example: "2 changes:
   team name, theme" (Craig, 17 Nov 2026). It shows on every tab, Account included, and Sign out
   with changes unsaved asks "Leave without saving?" first (Craig, 9 Dec 2026).

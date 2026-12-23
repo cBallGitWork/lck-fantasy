@@ -12,6 +12,7 @@ export const JOB_CHECKS = {
   scheduleRead: "flol-schedule-read",
   settledStats: "flol-settled-stats",
   priceMoves: "flol-price-moves",
+  finishWeeks: "flol-finish-weeks",
 } as const;
 /** How long a ping may take, so a slow Healthchecks holds up no job. */
 const PING_TIMEOUT_MS = 10 * MS_PER_SECOND;

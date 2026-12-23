@@ -66,6 +66,7 @@ export const WORDS = {
     unplacedGame: "Game not in a series",
     unknownTeam: "Team not known",
     priceMove: "Price move failed",
+    weekStuck: "Week not finishing",
     priceKept: "Price kept for played week",
     testManagerRefused: "Test manager save refused",
   } satisfies Record<AlertKind, string>,

@@ -24,6 +24,8 @@ interface SimPlan {
   deadlineMinutesBefore: number;
   /** The sim's live settings, over the season's: a quicker read, and how long a replayed game takes. */
   live: { pollSeconds: number; replaySeconds: number };
+  /** Each series is final as soon as a press has played it (spec/15, The clock), as the clock stops at midnight. */
+  settled: { finalAfterHours: number };
   /** Each stage with its source: the file's `split`, and whether its `playoffs` column is 1. */
   stages: (Infer<typeof stage> & { source: { split: string; playoffs: boolean } })[];
 }
@@ -80,7 +82,7 @@ export function simSeasonFile(plan: SimPlan, games: readonly OeGame[], lastYear:
       state: "toCome" as const,
       stage: s.name,
     }));
-  const settings = { ...base.settings, live: { ...base.settings.live, ...plan.live } };
+  const settings = { ...base.settings, live: { ...base.settings.live, ...plan.live }, settled: { ...base.settings.settled, ...plan.settled } };
   const ids = simIds(plan.league);
   const gamesOf = (splitNumber: number) => games.filter((g) => stageOf(plan, g.teams[0].raw)?.split === splitNumber);
   const priced = plan.splits.map(({ number }, i) => ({

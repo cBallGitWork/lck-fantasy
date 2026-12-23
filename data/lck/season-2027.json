@@ -61,7 +61,7 @@
       { "tier": "iron", "division": 4, "topPercent": 100 }
     ],
     "live": { "pollSeconds": 60, "downAfterSeconds": 180, "leagueSlug": "lck", "stopAfterHours": 6 },
-    "settled": { "fetchEveryHours": 3 },
+    "settled": { "fetchEveryHours": 3, "finalAfterHours": 3 },
     "writeLimits": {
       "saves": { "count": 30, "perHours": 1 },
       "transfers": { "count": 20, "perHours": 1 },

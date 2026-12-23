@@ -1,6 +1,6 @@
 // Each entry's points for a gameweek, stored (#622): what every league ranks on, for the season and
 // each split (spec/08, Tables). A gameweek is scored a page of entries at a time, each page its own
-// scheduled run, so 1,000 managers stay inside Convex's per-function read limit; a re-score after a
+// run, so 1,000 managers stay inside Convex's per-function read limit; a re-score after a
 // rule change or a corrected stat overwrites each row, never adds a second. Each row keeps the tie
 // chain's steps beside its points (#38).
 import { v, type Infer } from "convex/values";
@@ -11,7 +11,7 @@ import { markPlaying } from "../admin/clock";
 import { teamValue, type Prices } from "../squads/budget";
 import { bankAtDeadline } from "../squads/storedWeek";
 import { pricesAt } from "../world/season";
-import { endOf, gameweekIn, gameweeksOf } from "./gameweek";
+import { gameweeksOf } from "./gameweek";
 import { sum } from "../../shared/sum";
 import { ENTRIES_PER_PAGE, storedGameweek, type ScoringEntry } from "./pointsStore";
 import { pickWeekPoints, scoreLineup, type PickWeekPoints, type ScoringRules } from "./weekPoints";
@@ -26,8 +26,8 @@ const NOT_SCORING = { points: 0, hitPoints: 0, transfers: 0, captainPoints: 0, t
  *  only with each pick priced (`budgetProblems`), a transfer only with its pick in priced
  *  (`bankAfterTransfers`), and a price row holds for every later gameweek
  *  until a newer one replaces it (`pricesFor`), so `teamValue` throws only on a data fault. */
-function weekRow({ week, regularTransfers }: ScoringEntry, bank: number | null, points: PickWeekPoints, rules: ScoringRules, prices: Prices) {
-  const { total, captainPoints } = scoreLineup(week, points, rules);
+function weekRow({ week, regularTransfers }: ScoringEntry, bank: number | null, points: PickWeekPoints, rules: ScoringRules, prices: Prices, isFinal: boolean) {
+  const { total, captainPoints } = scoreLineup(week, points, rules, isFinal);
   return {
     points: total,
     hitPoints: week.hits * rules.hitPoints,
@@ -49,7 +49,7 @@ export async function bookNext(ctx: MutationCtx, season: Id<"seasons">, { points
   // Only the season the press ends on keeps it open: another's last job may come after the press is done.
   if (finish !== undefined) await markPlaying(ctx, true);
   if (gameweek !== undefined) {
-    await ctx.scheduler.runAfter(0, internal.gameweeks.entryGameweeks.storeGameweekPoints, { season, gameweek, cursor: null, then: { points, testManagers, finish } });
+    await ctx.scheduler.runAfter(0, internal.gameweeks.finishWeek.playWeek, { season, gameweek, then: { points, testManagers, finish } });
   } else if (testManagers) {
     await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season, then: { points, testManagers: false, finish } });
   } else if (finish !== undefined) {
@@ -57,26 +57,31 @@ export async function bookNext(ctx: MutationCtx, season: Id<"seasons">, { points
   }
 }
 
-/**
- * One page of `gameweek`'s entries scored and stored from `cursor`, then the next page in its own
- * run until the last. Every entry on a page gets a row, one whose team doesn't score yet a 0, as a
- * league table needs a row for each member (convex/leagues/tables.ts). The row's state is its
- * gameweek's: final once the gameweek is, else live. The last page marks the gameweek's points in, so no
- * league table counts a week part-way through its first storing (#758). With `then` (the sim's presses), the last page
- * hands on to the sim's check of the rows just stored (convex/admin/seasonCheck.ts, #401), which books what is left.
- */
+/** `bookNext` for an action, which can't write. */
+export const bookLeft = internalMutation({
+  args: { season: v.id("seasons"), left: pressArg },
+  handler: async (ctx, { season, left }): Promise<null> => {
+    await bookNext(ctx, season, left);
+    return null;
+  },
+});
+
+/** One page of `gameweek`'s entries scored and stored from `cursor`: convex/gameweeks/finishWeek.ts runs
+ *  every page. Every entry on a page gets a row, one whose team doesn't score yet a 0, as a league table
+ *  needs a row for each member (convex/leagues/tables.ts). On the gameweek's `last` storing, and any
+ *  after it is final, the auto-subs are made and the row is final; until then it is live. */
 export const storeGameweekPoints = internalMutation({
-  args: { season: v.id("seasons"), gameweek: v.number(), cursor: v.union(v.string(), v.null()), then: v.optional(pressArg) },
-  handler: async (ctx, { season, gameweek, cursor, then }): Promise<{ stored: number; isDone: boolean }> => {
+  args: { season: v.id("seasons"), gameweek: v.number(), cursor: v.union(v.string(), v.null()), last: v.optional(v.boolean()) },
+  handler: async (ctx, { season, gameweek, cursor, last = false }): Promise<{ stored: number; continueCursor: string; isDone: boolean }> => {
     const stored = await storedGameweek(ctx, season, gameweek, { cursor, numItems: ENTRIES_PER_PAGE });
-    const state = stored.state === "final" ? ("final" as const) : ("live" as const);
+    const isFinal = last || stored.state === "final";
     const prices = await pricesAt(ctx, season, gameweek);
     const points = pickWeekPoints(stored.games, stored.rules);
     for (const doc of stored.entries) {
       const entry = doc._id;
       const scored = stored.weeks.get(entry);
-      const result = scored === undefined ? NOT_SCORING : weekRow(scored, await bankAtDeadline(ctx, stored.season, stored.gameweeks, doc, gameweek), points, stored.rules, prices);
-      const row = { season, entry, gameweek, state, ...result };
+      const result = scored === undefined ? NOT_SCORING : weekRow(scored, await bankAtDeadline(ctx, stored.season, stored.gameweeks, doc, gameweek), points, stored.rules, prices, isFinal);
+      const row = { season, entry, gameweek, state: isFinal ? ("final" as const) : ("live" as const), ...result };
       const existing = await ctx.db
         .query("entryGameweeks")
         .withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek))
@@ -84,14 +89,7 @@ export const storeGameweekPoints = internalMutation({
       if (existing === null) await ctx.db.insert("entryGameweeks", row);
       else await ctx.db.replace(existing._id, row);
     }
-    const row = gameweekIn(stored.gameweeks, season, gameweek);
-    if (stored.isDone && row.pointsIn !== true) await ctx.db.patch(row._id, { pointsIn: true });
-    if (!stored.isDone) {
-      await ctx.scheduler.runAfter(0, internal.gameweeks.entryGameweeks.storeGameweekPoints, { season, gameweek, cursor: stored.continueCursor, then });
-    } else if (then !== undefined) {
-      await ctx.scheduler.runAfter(0, internal.admin.seasonCheck.checkGameweek, { season, gameweek, cursor: null, then });
-    }
-    return { stored: stored.entries.length, isDone: stored.isDone };
+    return { stored: stored.entries.length, continueCursor: stored.continueCursor, isDone: stored.isDone };
   },
 });
 
@@ -115,10 +113,4 @@ export function pointsTotals(rows: readonly Pick<Doc<"entryGameweeks">, "gamewee
 export async function entryTotals(ctx: QueryCtx, entry: Doc<"entries">): Promise<EntryTotals> {
   const rows = await ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect();
   return pointsTotals(rows, await gameweeksOf(ctx, entry.season));
-}
-
-/** The gameweeks a stretch of the clock from `from` to `to` played games in: each whose deadline is
- *  by `to` and whose next deadline is after `from`. `gameweeks` come in number order. */
-export function gameweeksPlayed(gameweeks: readonly Pick<Doc<"gameweeks">, "number" | "deadline">[], from: number, to: number): number[] {
-  return gameweeks.filter((gameweek, i) => gameweek.deadline <= to && endOf(gameweeks[i + 1]) > from).map((gameweek) => gameweek.number);
 }

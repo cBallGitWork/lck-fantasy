@@ -5,7 +5,7 @@ import { scoreCoachGame, scorePlayerGame, total, type CoachTable, type PlayerGam
 import { coachSeriesPoints, playerSeriesPoints, type SeriesRules } from "../scoring/series";
 import { buffLineup, type PlayedBuff } from "../squads/buffs";
 import { captainsOf, lineupPoints, type Armband } from "../squads/carry";
-import { pickKey, playerKey, type Squad } from "../squads/squad";
+import { pickKey, pickKeysOf, playerKey, type Squad } from "../squads/squad";
 import { sum } from "../../shared/sum";
 import type { Doc } from "../_generated/dataModel";
 
@@ -96,16 +96,17 @@ export function pickWeekPoints(games: WeekGames, rules: ScoringRules): PickWeekP
   return { gamePoints, weekPoints, played };
 }
 
-/** A manager's week scored from its own games, each pick's game points with it. */
-export function scoreWeek(week: ManagerWeek, games: WeekGames, rules: ScoringRules): CaptainedWeekScore {
+/** A manager's week scored from its own games, each pick's game points with it (`scoreLineup`). */
+export function scoreWeek(week: ManagerWeek, games: WeekGames, rules: ScoringRules, subsMade: boolean): CaptainedWeekScore {
   const scored = pickWeekPoints(games, rules);
-  return { ...scoreLineup(week, scored, rules), gamePoints: scored.gamePoints };
+  return { ...scoreLineup(week, scored, rules, subsMade), gamePoints: scored.gamePoints };
 }
 
 /** A manager's week scored on its line-up after auto-subs or the buff's, the multiplied slots
- *  multiplied. The points may be the whole gameweek's: only his squad's picks are looked up. */
-export function scoreLineup(week: ManagerWeek, { weekPoints, played }: Pick<PickWeekPoints, "weekPoints" | "played">, rules: ScoringRules): Omit<CaptainedWeekScore, "gamePoints"> {
-  const { lineup, multipliers } = buffLineup(week.buff, week.squad, week.armband, played, rules.captainMultiplier);
+ *  multiplied. Auto-subs are made once the gameweek is final (spec/10): until `subsMade`, each starter
+ *  stands. The points may be the whole gameweek's: only his squad's picks are looked up. */
+export function scoreLineup(week: ManagerWeek, { weekPoints, played }: Pick<PickWeekPoints, "weekPoints" | "played">, rules: ScoringRules, subsMade: boolean): Omit<CaptainedWeekScore, "gamePoints"> {
+  const { lineup, multipliers } = buffLineup(week.buff, week.squad, week.armband, subsMade ? played : pickKeysOf(week.squad), rules.captainMultiplier);
   const scored = lineupPoints(lineup, weekPoints, multipliers);
   const extra = (key: string) => {
     const slot = scored.find((one) => pickKey(one.pick) === key);

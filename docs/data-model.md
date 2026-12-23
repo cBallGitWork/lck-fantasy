@@ -28,7 +28,7 @@ and later another league are rows, not code.
 | `teams` | an LCK team | name, short code, crest |
 | `players` | a person | handle (Faker, his first name, which picks name), his latest name once renamed, real name, country, the feed's ids |
 | `contracts` | a player at a team for a spell | player, team, role, from, to, starter or substitute |
-| `series` | one Bo3 or Bo5 | stage, the two teams, scheduled start (UTC), state (to come, live, final), score in games, winner; a forfeit's start as an admin entered it, with no game |
+| `series` | one Bo3 or Bo5 | stage, the two teams, scheduled start (UTC), state (to come, live, final), score in games, winner; its start, a forfeit's as an admin entered it, with no game; how many times its stats have been stored |
 | `games` | one game in a series | series, game number, sides (blue, red), length in seconds, winner, patch |
 | `gameLineups` | who played a game | game, player, team, role, champion |
 
@@ -52,7 +52,7 @@ Notes:
 
 | Table | One row is | Key fields |
 |---|---|---|
-| `gameweeks` | one round of the fantasy game | season, number, split, deadline (UTC), first and last series, state (to come, live, final), the settings and stages it ran under (kept from its deadline), whether every entry's points are in |
+| `gameweeks` | one round of the fantasy game | season, number, split, deadline (UTC), first and last series, state (to come, live, final), the settings and stages it ran under (kept from its deadline), whether every entry's points are in, and which series, each at which storing, those points count |
 
 - A gameweek is a list of series, not a date range worked out in code. An admin can move a
   series between gameweeks, which covers postponements.

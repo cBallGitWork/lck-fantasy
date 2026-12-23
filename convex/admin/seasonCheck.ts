@@ -85,7 +85,7 @@ export async function raiseMismatches(ctx: MutationCtx, mismatches: readonly Mis
 
 /**
  * One page of `gameweek`'s test managers checked from `cursor`, then the next page in its own run: the
- * points stored for each (convex/gameweeks/entryGameweeks.ts, which runs it after storing them on a
+ * points stored for each (convex/gameweeks/finishWeek.ts, which runs it after storing them on a
  * sim press) and the game's scoring of his week, against the backtest scorer's. The last page books
  * what is left of the press (`then`). Pages match the
  * store's, so a season of 1,000 stays inside Convex's per-function read limit.
@@ -94,6 +94,7 @@ export const checkGameweek = internalMutation({
   args: { season: v.id("seasons"), gameweek: v.number(), cursor: v.union(v.string(), v.null()), then: v.optional(pressArg) },
   handler: async (ctx, { season, gameweek, cursor, then }): Promise<{ checked: number; mismatches: number; isDone: boolean }> => {
     const stored = await storedGameweek(ctx, season, gameweek, { cursor, numItems: ENTRIES_PER_PAGE });
+    const weekFinal = stored.state === "final";
     const found: Mismatch[] = [];
     let checked = 0;
     for (const { entry, week } of stored.weeks.values()) {
@@ -103,8 +104,8 @@ export const checkGameweek = internalMutation({
         .withIndex("by_entry", (q) => q.eq("entry", entry._id).eq("gameweek", gameweek))
         .unique();
       const games = squadGames(week.squad, stored.games);
-      const app = { ...scoreWeek(week, games, stored.rules), total: row?.points ?? null };
-      found.push(...weekMismatches(week.manager, gameweek, app, rederiveWeek(week, games, stored.rules)));
+      const app = { ...scoreWeek(week, games, stored.rules, weekFinal), total: row?.points ?? null };
+      found.push(...weekMismatches(week.manager, gameweek, app, rederiveWeek(week, games, stored.rules, weekFinal)));
       checked++;
     }
     await raiseMismatches(ctx, found, season, stored.competition);

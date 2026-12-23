@@ -2,9 +2,9 @@ import { convexTest } from "convex-test";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
-import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
+import { SPEC_FINAL } from "../world/world.fixture";
 import { LCK_2027, type SeasonFile } from "../world/season";
-import { seriesState } from "../world/series";
+import { isFinalSeries } from "../world/series";
 import schema from "../schema";
 import { openGameweek as openGameweekAt } from "../gameweeks/gameweek";
 import { modules } from "../test.setup";
@@ -72,16 +72,16 @@ async function sim() {
     const gameweeks = await t.run((ctx) => ctx.db.query("gameweeks").collect());
     return openGameweekAt(gameweeks, await now())?.number ?? null;
   };
-  const stateOf = async (id: Id<"series">) => {
+  const isFinal = async (id: Id<"series">) => {
     const row = (await t.run((ctx) => ctx.db.get(id)))!;
-    return seriesState(row.endedAt, row.settledStatsIn, await now(), SPEC_FINAL_AFTER_MS);
+    return isFinalSeries(row, SPEC_FINAL, await now());
   };
-  return { t, series, now, openGameweek, stateOf };
+  return { t, series, now, openGameweek, isFinal };
 }
 
 describe("the sim's clock (#398)", () => {
   test("Next day plays one match day at a time, through a deadline and a series turning final", async () => {
-    const { t, series, now, openGameweek, stateOf } = await sim();
+    const { t, series, now, openGameweek, isFinal } = await sim();
     expect(await now()).toBe(kst(0, 12));
     expect(await openGameweek()).toBe(1);
 
@@ -89,12 +89,12 @@ describe("the sim's clock (#398)", () => {
     expect(await nextDay(t)).toBe(kst(2, 0));
     expect(await now()).toBe(kst(2, 0));
     expect(await openGameweek()).toBe(2);
-    expect(await stateOf(series[0]!)).toBe("final");
-    expect(await stateOf(series[1]!)).toBe("provisional");
+    expect(await isFinal(series[0]!)).toBe(true);
+    expect(await isFinal(series[1]!)).toBe(false);
 
     // Day 2 has no game: the next press plays day 3.
     expect(await nextDay(t)).toBe(kst(4, 0));
-    expect(await stateOf(series[1]!)).toBe("final");
+    expect(await isFinal(series[1]!)).toBe(true);
 
     // No game left: the clock stays.
     expect(await nextDay(t)).toBeNull();

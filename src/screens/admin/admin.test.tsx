@@ -45,7 +45,7 @@ const alert = (fields: Partial<Alert>): Alert => ({
 
 describe("the admin section (#398)", () => {
   test("the Sim tab shows the sim's date in the admin's own time, and its three keys", () => {
-    const state = { sim: true, now: kst(16, 0), gamesLeft: true, moveLeft: false, playing: false, replaying: 0, start: null } as const;
+    const state = { sim: true, now: kst(16, 0), gamesLeft: true, weekLeft: false, playing: false, replaying: 0, start: null } as const;
     const out = html(page(state));
     expect(out).toContain('data-screen="admin"');
     expect(text(page(state))).toContain("Sim date: Fri 15 Jan 3:00pm");
@@ -54,26 +54,26 @@ describe("the admin section (#398)", () => {
   });
 
   test("the keys are greyed out once no game is left", () => {
-    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: false, moveLeft: false, playing: false, replaying: 0, start: null }));
+    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: false, weekLeft: false, playing: false, replaying: 0, start: null }));
     expect(out.match(/disabled=""/g)).toHaveLength(2);
     expect(out).toContain(WORDS.noGamesLeft);
   });
 
   test("the keys are greyed out until the day's replays are final, saying how many are left", () => {
-    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: true, moveLeft: false, playing: false, replaying: 2, start: null }));
+    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: true, weekLeft: false, playing: false, replaying: 2, start: null }));
     expect(out.match(/disabled=""/g)).toHaveLength(2);
     expect(out).toContain(WORDS.replaying(2));
     expect(WORDS.replaying(1)).toBe("1 game replaying");
   });
 
   test("with no game left, a price move that failed keeps the keys on to run it again (#768)", () => {
-    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: false, moveLeft: true, playing: false, replaying: 0, start: null }));
+    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: false, weekLeft: true, playing: false, replaying: 0, start: null }));
     expect(out).not.toContain('disabled=""');
     expect(out).not.toContain(WORDS.noGamesLeft);
   });
 
   test("a loaded run waits for Start, with its plan's test managers filled in, and nothing plays before it (#768)", () => {
-    const waiting = { sim: true, now: kst(16, 0), gamesLeft: true, moveLeft: false, playing: false, replaying: 0, start: 1000 } as const;
+    const waiting = { sim: true, now: kst(16, 0), gamesLeft: true, weekLeft: false, playing: false, replaying: 0, start: 1000 } as const;
     const out = html(page(waiting));
     expect(keys(out)).toEqual([WORDS.start, WORDS.wipe]);
     expect(out).toContain('value="1000"');
@@ -81,14 +81,14 @@ describe("the admin section (#398)", () => {
   });
 
   test("Wipe can be pressed with replays still playing or no game left, and says what goes before it does (#768)", () => {
-    const state = { sim: true, now: kst(16, 0), gamesLeft: false, moveLeft: false, playing: false, replaying: 0, start: null } as const;
+    const state = { sim: true, now: kst(16, 0), gamesLeft: false, weekLeft: false, playing: false, replaying: 0, start: null } as const;
     expect(keys(html(page(state)))).toEqual([WORDS.wipe]);
     expect(keys(html(page({ ...state, gamesLeft: true, replaying: 2 })))).toEqual([WORDS.wipe]);
     expectInOrder(html(<WipeSheet onClose={noop} onWipe={noop} />), [WORDS.wipeTitle, WORDS.wipeLine, WORDS.wipe]);
   });
 
   test("the keys are greyed out while the last press is still playing (#768)", () => {
-    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: true, moveLeft: false, playing: true, replaying: 0, start: null }));
+    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: true, weekLeft: false, playing: true, replaying: 0, start: null }));
     expect(out.match(/disabled=""/g)).toHaveLength(3);
     expect(out).toContain(WORDS.pressing);
   });
@@ -199,7 +199,7 @@ const opened = (client: ConvexReactClient) => (
 describe("the admin section, opened through useQueries (#575)", () => {
   test("an admin sees Sim, Alerts and Report, reading each query once", () => {
     const { client, counted } = fakeConvex({
-      "admin/sim:simState": { sim: true, now: kst(16, 0), gamesLeft: true, moveLeft: false, playing: false, replaying: 0, start: null },
+      "admin/sim:simState": { sim: true, now: kst(16, 0), gamesLeft: true, weekLeft: false, playing: false, replaying: 0, start: null },
       "admin/alerts:alertList": [],
       "admin/seasonReport:seasonReport": undefined,
     });

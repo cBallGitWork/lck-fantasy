@@ -19,6 +19,6 @@ export const enterForfeit = mutation({
     const teams = [rows.get(winner)!, rows.get(loser)!];
     const same = await ctx.db.query("series").withIndex("by_forfeitAt", (q) => q.eq("forfeitAt", at)).collect();
     if (same.some((one) => teams.every((team) => one.teams.includes(team)))) throw new Error(`${winner} v ${loser}'s forfeit at ${new Date(at).toISOString()} is already entered.`);
-    return ctx.db.insert("series", { forfeitAt: at, teams, score, endedAt, settledStatsIn: true, waiting: [] });
+    return ctx.db.insert("series", { forfeitAt: at, startedAt: at, teams, score, endedAt, settledStatsIn: true, waiting: [] });
   },
 });

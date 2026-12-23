@@ -90,10 +90,10 @@ function Sim({ state, onPress, onStart, onWipe, zone }: { state: Read<SimState>;
       setPressing(false);
     }
   };
-  // Greyed out while a press plays, here or on the server, until the day's replays are final, and once no game is left, unless a failed price move is left to run again.
+  // Greyed out while a press plays, here or on the server, until the day's replays are final, and once no game is left, unless a gameweek that failed is left to run again.
   const playing = pressing || state.playing;
   const replaying = state.replaying > 0;
-  const done = !state.gamesLeft && !state.moveLeft;
+  const done = !state.gamesLeft && !state.weekLeft;
   const off = playing || replaying || done;
   const signUps = managers ?? String(state.start);
   return (

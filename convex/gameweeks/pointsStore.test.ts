@@ -5,11 +5,12 @@ import type { Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
 import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { ENTRIES_PER_PAGE, storedGameweek } from "./pointsStore";
-import { BRO_SQUAD, KRX_OE_ID, T1_SQUAD, threeTransfers, world, type Row } from "./pointsStore.fixture";
+import { BRO_SQUAD, KRX_OE_ID, settleAll, T1_SQUAD, threeTransfers, world, type Row } from "./pointsStore.fixture";
 import { gameweekOf } from "./gameweek";
 import { patchGameweek } from "./gameweek.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import { lckOeId, storeTeam } from "../world/teams.fixture";
+import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 
 const store = internal.gameweeks.pointsStore;
@@ -19,7 +20,7 @@ type T = Awaited<ReturnType<typeof world>>["t"];
 const forfeit = (t: T, teams: Id<"teams">[]) =>
   t.run((ctx) => {
     const at = OE_GAME_1.startedAt + 6 * MS_PER_HOUR;
-    return ctx.db.insert("series", { forfeitAt: at, teams, score: [2, 0], endedAt: at, settledStatsIn: true, waiting: [] });
+    return ctx.db.insert("series", { forfeitAt: at, startedAt: at, teams, score: [2, 0], endedAt: at, settledStatsIn: true, waiting: [] });
   });
 
 describe("a series' points from stored games (#503)", () => {
@@ -51,6 +52,7 @@ describe("a series' points from stored games (#503)", () => {
     const { t, season, entry } = await world();
     const renamed = OE_FIXTURE_ROWS.map((row) => (row.playername === "Clozer" ? { ...row, playername: "ClozerNew" } : row));
     await t.mutation(internal.feeds.load.loadOracleElixir, { rows: renamed, league: OE_FIXTURE_LEAGUE });
+    await settleAll(t);
     const week = await t.action(store.weekPointsOf, { season, gameweek: 1, entry: await entry("Ace", BRO_SQUAD) });
     expect(week.mine!.picks.find((one) => one.pick.handle === "Clozer")!.points).toBeGreaterThan(0);
     expect(week.mine!.total).toBe(48);
@@ -266,18 +268,22 @@ describe("the sim scores only what its clock has played (spec/15, The clock)", (
       date: new Date(Date.parse(`${row.date}Z`) + 12 * MS_PER_HOUR).toISOString().slice(0, 19).replace("T", " "),
     }));
     await t.mutation(internal.feeds.load.loadOracleElixir, { rows: later, league: OE_FIXTURE_LEAGUE });
+    await settleAll(t);
+    const ends = await t.run(async (ctx) => (await ctx.db.query("series").collect()).map((series) => series.endedAt));
     vi.stubEnv(SIM_SETTING, "true");
-    return { ...stored, clockAt: (at: number) => t.mutation(internal.admin.clock.startSimClock, { at }) };
+    return { ...stored, ends, clockAt: (at: number) => t.mutation(internal.admin.clock.startSimClock, { at }) };
   }
 
-  test("a week's games still to come score nothing; each series counts once the clock has reached it", async () => {
-    const { t, season, entry, clockAt } = await simWorld();
+  test("a week's games still to come score nothing; each series counts once it is final by the clock", async () => {
+    const { t, season, entry, ends, clockAt } = await simWorld();
     const ace = await entry("Ace", BRO_SQUAD);
     const week = () => t.action(store.weekPointsOf, { season, gameweek: 1, entry: ace });
     const morgans = async () => (await week()).mine!.picks.find((one) => one.pick.handle === "Morgan")!.series.length;
     await clockAt(OE_GAME_1.startedAt - 1);
     expect(await week()).toMatchObject({ average: null, captain: null, mine: { total: 0 } });
-    await clockAt(OE_GAME_1.startedAt);
+    await clockAt(ends[0]! + SPEC_FINAL_AFTER_MS - 1);
+    expect(await week()).toMatchObject({ average: null, captain: null, mine: { total: 0 } });
+    await clockAt(ends[0]! + SPEC_FINAL_AFTER_MS);
     expect(await morgans()).toBe(1);
     expect(await week()).toMatchObject({ average: 48, mine: { total: 48 } });
     // The week over, both series count: a finished week scores every game in it.

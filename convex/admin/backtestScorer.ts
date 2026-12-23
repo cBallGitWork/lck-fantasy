@@ -45,7 +45,7 @@ const times = (points: number, by: number) => {
   return raw < 0 ? Math.ceil(raw) : Math.floor(raw);
 };
 
-export function rederiveWeek(week: ManagerWeek, games: WeekGames, rules: ScoringRules): WeekScore {
+export function rederiveWeek(week: ManagerWeek, games: WeekGames, rules: ScoringRules, weekFinal: boolean): WeekScore {
   const gamePoints = new Map<string, number[]>();
   const weekOf = new Map<string, number>();
   for (const [key, list] of games) {
@@ -65,10 +65,11 @@ export function rederiveWeek(week: ManagerWeek, games: WeekGames, rules: Scoring
 
   // spec/01, Auto-subs: in bench order, a bench player who played replaces a starter who didn't, in
   // his own role first, then the flex. The coach is never replaced. Bench Boost: the bench scores too.
+  // spec/10, Gameweeks: the subs settle once the week is final.
   const lineup: SquadPick[] = week.squad.starters.map((s) => ({ ...s }));
   const bench: Pick[] = [];
   if (effect === "benchBoost") bench.push(...week.squad.bench);
-  else {
+  else if (weekFinal) {
     for (const sub of week.squad.bench.filter(played)) {
       const out = (slot: string) => lineup.find((s) => s.slot === slot && s.slot !== "coach" && !played(s.pick));
       const into = out(sub.role) ?? out("flex");

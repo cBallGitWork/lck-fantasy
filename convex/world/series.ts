@@ -79,10 +79,10 @@ export function forfeitSeries(winner: string, loser: string, winnerGames: number
   return { teamIds: [winner, loser], games: [], score: [winnerGames, 0], endedAt: at };
 }
 
-export type SeriesState = "provisional" | "final";
-
-/** A series turns final `finalAfterMs` after it ends (3 hours, data), once its settled stats are in;
- *  until then it stays provisional (spec/11, Final). */
-export function seriesState(endedAt: number, settledStatsIn: boolean, now: number, finalAfterMs: number): SeriesState {
-  return settledStatsIn && now >= endedAt + finalAfterMs ? "final" : "provisional";
+/** Whether a series is final at `now`: the season's `finalAfterHours` after it ended, once its settled
+ *  stats are in; until then it is provisional (spec/11, Final). One level in games isn't over: the file
+ *  was read part-way through it. In a season stored before the hours were kept, none is. */
+export function isFinalSeries(series: { endedAt: number; settledStatsIn: boolean; score: readonly number[] }, { finalAfterHours }: { finalAfterHours?: number }, now: number): boolean {
+  const [one, other] = series.score;
+  return finalAfterHours !== undefined && series.settledStatsIn && one !== other && now >= series.endedAt + finalAfterHours * MS_PER_HOUR;
 }

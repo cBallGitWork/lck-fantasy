@@ -126,6 +126,7 @@ const JOBS = [
   [JOB_CHECKS.scheduleRead, internal.outbound.schedulePage.readSchedules],
   [JOB_CHECKS.settledStats, internal.outbound.settledStats.fetchDueSeasons],
   [JOB_CHECKS.priceMoves, internal.squads.priceMoveStore.watchDeadlines],
+  [JOB_CHECKS.finishWeeks, internal.gameweeks.finishWeek.watchWeeks],
 ] as const;
 
 test.each(JOBS)("%s pings its Healthchecks check when it ends, and pings nothing with no ping URL set", async (check, job) => {

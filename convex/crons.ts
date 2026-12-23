@@ -10,10 +10,15 @@ const SCHEDULE_READ_MINUTES = 15;
  *  a minute or so of a deadline, inside the window transfers stay locked after it (spec/03, After a deadline). */
 const DEADLINE_CHECK_MINUTES = 1;
 
+/** How often open gameweeks are checked for a series now final: ranks move about 3 hours after it ends
+ *  (spec/11, What moves when), so a few minutes more is soon enough. */
+const WEEK_CHECK_MINUTES = 5;
+
 const crons = cronJobs();
 
 crons.interval("read the league schedules", { minutes: SCHEDULE_READ_MINUTES }, internal.outbound.schedulePage.readSchedules);
 crons.interval("move prices at each deadline", { minutes: DEADLINE_CHECK_MINUTES }, internal.squads.priceMoveStore.watchDeadlines);
+crons.interval("finish gameweeks", { minutes: WEEK_CHECK_MINUTES }, internal.gameweeks.finishWeek.watchWeeks);
 
 // Settled stats (spec/11, Final): each hour checks which seasons in play are due, each by its own
 // `settled.fetchEveryHours` (convex/outbound/settledStats.ts).

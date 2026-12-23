@@ -106,8 +106,10 @@ export const seasonSettings = v.object({
     replaySeconds: v.optional(v.number()),
   }),
   /** Settled stats (spec/11, Final): how many hours apart Oracle's Elixir's file and Leaguepedia's
-   *  pages are fetched for a season in play (Craig, 2 Dec 2026, #618). Required, as `live` is. */
-  settled: v.object({ fetchEveryHours: v.number() }),
+   *  pages are fetched for a season in play (Craig, 2 Dec 2026, #618), and how many after a series ends
+   *  it turns final (#758). Required, as `live` is, but for `finalAfterHours`: missing on a season stored
+   *  before it, whose series never turn final until its file is loaded again. */
+  settled: v.object({ fetchEveryHours: v.number(), finalAfterHours: v.optional(v.number()) }),
   /** convex/signIn/writeLimits.ts's WriteLimits: how often one account may write, each kind a count
    *  over a number of hours (#617; Craig, 8 Dec 2026). Required, as `live` is. */
   writeLimits: v.object({ saves: writeLimit, transfers: writeLimit, leagues: writeLimit, newTeams: writeLimit }),

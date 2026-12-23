@@ -210,8 +210,8 @@ async function regroupPair(ctx: MutationCtx, pair: string, loaded: ReadonlySet<I
     games.map((g) => ({ ...g, gameId: g._id, teamIds: [g.blue.team, g.red.team] as const, winnerId: g.winner })),
   );
   for (const s of series) {
-    const { _id: firstGame, blue, red } = s.games[0]!;
-    const fields = { firstGame, teams: [blue.team, red.team], score: s.score, endedAt: s.endedAt };
+    const { _id: firstGame, startedAt, blue, red } = s.games[0]!;
+    const fields = { firstGame, startedAt, teams: [blue.team, red.team], score: s.score, endedAt: s.endedAt };
     const existing = await ctx.db.query("series").withIndex("by_firstGame", (q) => q.eq("firstGame", firstGame)).unique();
     const id = existing?._id ?? (await ctx.db.insert("series", { ...fields, settledStatsIn: false, waiting: [] }));
     if (existing !== null) await ctx.db.patch(id, fields);
@@ -226,7 +226,8 @@ async function regroupPair(ctx: MutationCtx, pair: string, loaded: ReadonlySet<I
   return unplaced.map((g) => g.oeId);
 }
 
-/** Whether every game of a series has its settled stats, and if not which wait and why (spec/11, Final).
+/** Whether every game of a series has its settled stats, and if not which wait and why (spec/11, Final);
+ *  its `version` goes up, so an open week that counted it stores its points again.
  *  `held` is its games as already read: each holds its whole Leaguepedia page, so none is read again. */
 async function settleSeries(ctx: MutationCtx, seriesId: Id<"series">, held: readonly Doc<"games">[]) {
   const games = [...held].sort((a, b) => a.gameNumber - b.gameNumber);
@@ -237,5 +238,6 @@ async function settleSeries(ctx: MutationCtx, seriesId: Id<"series">, held: read
     new Map(withPages.map((g) => [g.matchDataKey!, g.matchData])),
     new Map(withPages.map((g) => [g.oeId, g.matchDataKey!])),
   );
-  await ctx.db.patch(seriesId, { settledStatsIn: stats.settled, waiting: stats.settled ? [] : stats.waiting });
+  const { version = 0 } = (await ctx.db.get(seriesId))!;
+  await ctx.db.patch(seriesId, { settledStatsIn: stats.settled, waiting: stats.settled ? [] : stats.waiting, version: version + 1 });
 }

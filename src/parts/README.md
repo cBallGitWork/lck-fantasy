@@ -20,7 +20,7 @@ The page's frame and its sections.
 - `SideSection.tsx`: a side column section: 2px rule, 16px title, its count or state.
 - `SponsorNote.tsx`: `All sponsors are made up.`
 - `SideSponsor.tsx`: the side column's sponsor slot, then `SponsorNote`, on every side column that shows one.
-- `NeedsTeam.tsx`: a page only a manager with a team has (Home, Points, Live, Perfect game): anyone else goes to the pick-a-team page; the loading bars until the server says.
+- `NeedsTeam.tsx`: a page only a manager with a team has (Home, Pick Team, Transfers, Points, Live, Perfect game): anyone else goes to the pick-a-team page; the loading bars until the server says; `SeasonOver`, a squad page once every deadline has passed.
 - `NoSuchPage.tsx`: an address that names nothing: the page's frame, one line and at most one link on (`No such player`, `Stats ›`).
 - `Placeholder.tsx`: a dashed box with one word (sponsor, photo).
 
@@ -37,7 +37,7 @@ Keys, links, tabs, sheets and fields.
 - `Modal.tsx`: a card (1056) or sheet (544) over a dimmed page; ✕, Esc, focus kept inside. A sheet shows its title.
 - `Field.tsx`: a form field: label above, 40px, an error line under.
 - `Select.tsx`: a choice from a list, 40px, edged, with its words before a choice (`Choose a team`); `plainOptions`, options that are their own words.
-- `Toast.tsx`: a short message at the foot of the page that goes by itself after `TOAST_MS` (`Kingen added`, `Max 2 from T1`).
+- `Toast.tsx`: a short message at the foot of the page that goes by itself after `TOAST_MS` (`Kingen added`, `Max 2 from T1`); `useToast`, a page's own.
 - `SheetKeys.tsx`: a sheet's foot: `Back`, a text link, then its main action (a league's Leave, Following's Block).
 - `MainAction.tsx`: the screen's one filled key; disabled with its reason.
 - `OutlinedKey.tsx`: any other key; disabled with its reason.

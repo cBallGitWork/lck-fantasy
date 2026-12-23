@@ -1,0 +1,37 @@
+import { useQuery } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
+import { useMemo, type ReactNode } from "react";
+import { api } from "../../convex/_generated/api";
+import { REGION_SEASON } from "../../shared/region";
+import { browserZone, LoadingPage, SeasonOver } from "../parts";
+import type { ServerWeek } from "./week";
+
+type Market = NonNullable<FunctionReturnType<typeof api.signIn.frontDoor.frontDoor>>;
+
+/** What a squad page is drawn from on the server. */
+interface MyWeekRead {
+  week: ServerWeek;
+  /** Everyone on sale, and the teams. */
+  market: Pick<Market, "picks" | "teams">;
+  /** The clock, in ms: the real one, or the sim's on the sim. */
+  now: () => number;
+  /** The manager's zone. */
+  zone: string;
+}
+
+const NOTHING_ON_SALE: MyWeekRead["market"] = { picks: [], teams: [] };
+
+/**
+ * A squad page on the server (spec/12, Pick Team and Transfers): the manager's own open week and the players on
+ * sale for it. It shows what the server holds now, a save made on another page included. Loading until both are
+ * read, and the season's end once every deadline has passed.
+ */
+export function MyWeek({ page, hangul, children }: { page: "pickTeam" | "transfers"; hangul: string; children: (read: MyWeekRead) => ReactNode }) {
+  const week = useQuery(api.squads.weekStore.myWeek, REGION_SEASON);
+  const market = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
+  const simNow = week?.simNow ?? null;
+  const now = useMemo(() => (simNow === null ? Date.now : () => simNow), [simNow]);
+  if (week === undefined || market === undefined) return <LoadingPage page={page} />;
+  if (week === null) return <SeasonOver page={page} hangul={hangul} />;
+  return children({ week, market: market ?? NOTHING_ON_SALE, now, zone: browserZone() });
+}

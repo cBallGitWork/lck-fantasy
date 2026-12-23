@@ -1,8 +1,8 @@
 import { useCallback, useState } from "react";
 import { allPicks, type Squad } from "../../../convex/squads/squad";
 import { Cake, cx, Deadline, formatWon, MainAction, NO_SIGN_IN, NONE, OutlinedKey, PageFrame, PageHead, Toast, ViewToggle, type SignIn, type SaveOutcome } from "../../parts";
-import { BENCH_SLOTS, BenchBar, BenchTile, isBench, keyFor, LINEUP_ORDER, Rift, RIFT_SLOTS, RIFT_VIEW, ROLE_NAME, SQUAD_SLOTS, squadSize, Tile, type SquadSlot } from "../../rift";
-import { firstSort, PlayerList, type ListFilters } from "./PlayerList";
+import { BENCH_SLOTS, BenchBar, BenchTile, firstSort, isBench, keyFor, LINEUP_ORDER, Rift, RIFT_SLOTS, RIFT_VIEW, ROLE_NAME, SQUAD_SLOTS, squadSize, Tile, type SquadSlot } from "../../rift";
+import { PlayerList, type ListFilters } from "./PlayerList";
 import {
   add,
   autoFilled,
@@ -73,7 +73,7 @@ export function FrontDoor(props: FrontDoorProps) {
   const [picked, setPicked] = useState(props.initialSquad);
   const squad = stillListed(picked, players);
   const [view, setView] = useState<View>(RIFT_VIEW);
-  const [filters, setFilters] = useState<ListFilters>({ role: null, search: "", team: null, sort: firstSort(players) });
+  const [filters, setFilters] = useState<ListFilters>({ role: null, search: "", team: null, sort: firstSort(players.map((p) => p.points)) });
   const [toast, setToast] = useState<{ message: string; n: number } | null>(null);
   const [step, setStep] = useState<Sheet>(props.initialStep ?? 0);
   const [answers, setAnswers] = useState<SignUpAnswers>({ teamName: "", favouriteTeam: null, country: props.country, ticked: false });

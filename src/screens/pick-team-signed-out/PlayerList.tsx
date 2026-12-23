@@ -1,7 +1,7 @@
 import { playerId } from "../../fixtures/week3";
 import { cx, Empty, formatWon, GoLink, Menu, NONE, pct, pointsOrNone, RowPlayer, SideSection } from "../../parts";
 import { cardGo } from "../../paths";
-import { keyFor, ROLE_KEYS, ROLE_NAME, RoleIcon, SORT_WORDS, sortLabel, teamLabel, type RoleKey, type SortKey } from "../../rift";
+import { highestFirst, keyFor, ROLE_KEYS, ROLE_NAME, RoleIcon, SORT_WORDS, sortLabel, teamLabel, type RoleKey, type SortKey } from "../../rift";
 import type { GuestPlayer } from "./pick";
 import { nextAgainst, WORDS } from "./words";
 
@@ -17,16 +17,12 @@ const ROLE_CHIPS: { value: RoleKey | null; label: string }[] = [{ value: null, l
 
 const SORTS: Record<SortKey, (p: GuestPlayer) => number | null> = { points: (p) => p.points, price: (p) => p.priceWon, owned: (p) => p.ownedPct };
 
-/** The list's first sort: Points, or Price while any player has none yet (spec/09, Craig 10 Dec 2026). */
-export const firstSort = (players: readonly GuestPlayer[]): SortKey => (players.some((p) => p.points === null) ? "price" : "points");
-
 /** The players a filter shows, highest first by its sort; one with no figure yet last. */
 export function listed(players: readonly GuestPlayer[], f: ListFilters): GuestPlayer[] {
   const search = f.search.trim().toLowerCase();
-  const by = (p: GuestPlayer) => SORTS[f.sort](p) ?? -Infinity;
   return players
     .filter((p) => (f.role === null || p.role === f.role) && (f.team === null || p.team === f.team) && p.name.toLowerCase().includes(search))
-    .sort((a, b) => (by(a) === by(b) ? 0 : by(b) > by(a) ? 1 : -1));
+    .sort(highestFirst(SORTS[f.sort]));
 }
 
 /** The list beside the squad: role chips, search, sort and team, then each player's `+` (front door picture, as Transfers'). */

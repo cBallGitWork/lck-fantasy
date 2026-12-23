@@ -45,9 +45,6 @@ export const changes = (n: number) => plural(n, "change");
 /** Said once over the card's ranks: `Among 10 mids`. */
 export const among = (group: string) => `Among ${group}`;
 
-/** Pick Team once the season's last deadline has passed: nothing is left to pick. */
-export const SEASON_OVER = { title: "The season's over", line: "Every deadline has passed." } as const;
-
 /** Why the server refused a save, by its rule (convex/squads/weekStore.ts). The page keeps the changes. */
 export const SAVE_REFUSED = {
   signedOut: "Not saved. Log in again, then save.",

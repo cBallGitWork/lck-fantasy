@@ -50,15 +50,17 @@ export function autoFill(
   // A pool pick with no price can't be bought, so Auto-fill never offers it.
   const priced = pool.filter((pick) => priceOf(pick, prices) !== undefined);
   const cost = (pick: Pick) => priceOf(pick, prices)!;
-  /** Whether a pick can join `picks`: not one of them already, and his team under the cap. */
+  /** Whether a pick, by his key, can join those `taken`: not one of them already, and his team under the cap. */
+  const joins = (taken: ReadonlySet<string>, perTeam: ReadonlyMap<string, number>, key: string, { teamId }: Pick) =>
+    !taken.has(key) && (settings.teamCap === null || (perTeam.get(teamId) ?? 0) < settings.teamCap);
   const canJoin = (picks: Pick[]) => {
     const perTeam = picksPerTeam(picks);
     const taken = new Set(picks.map(pickKey));
-    return (pick: Pick) => !taken.has(pickKey(pick)) && (settings.teamCap === null || (perTeam.get(pick.teamId) ?? 0) < settings.teamCap);
+    return (pick: Pick) => joins(taken, perTeam, pickKey(pick), pick);
   };
   const fill = (picks: Pick[], slot: AnySlot) => {
-    const joins = canJoin(picks);
-    return priced.filter((pick) => fitsSlot(pick.role, slot) && joins(pick));
+    const fits = canJoin(picks);
+    return priced.filter((pick) => fitsSlot(pick.role, slot) && fits(pick));
   };
   const dearestFirst = (a: Pick, b: Pick) => cost(b) - cost(a);
   /** Each empty slot's picks in `order`, sorted once: a fill is tried twice for every candidate, and the
@@ -76,7 +78,7 @@ export function autoFill(
     const taken = new Set(picks.map(pickKey));
     let total = 0;
     for (const slot of slots) {
-      const next = order.get(slot)!.find(({ pick, key }) => !taken.has(key) && (settings.teamCap === null || (perTeam.get(pick.teamId) ?? 0) < settings.teamCap));
+      const next = order.get(slot)!.find(({ pick, key }) => joins(taken, perTeam, key, pick));
       if (!next) return null;
       taken.add(next.key);
       perTeam.set(next.pick.teamId, (perTeam.get(next.pick.teamId) ?? 0) + 1);

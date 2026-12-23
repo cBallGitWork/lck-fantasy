@@ -102,7 +102,10 @@ describe("logging in (spec/09, Signing in again)", () => {
 
   test("with no season stored, as after the sim's Wipe, an account has no team rather than an error on every page", async () => {
     const { hasTeam } = await world();
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(await hasTeam({ ...LCK, year: 1999 })).toBe(false);
+    expect(warned).toHaveBeenCalledWith("No LCK 1999 season is stored, so nobody has a team in it.");
+    warned.mockRestore();
   });
 
   test("an account back for a new season keeps its one manager, with this sign-up's answers", async () => {

@@ -191,7 +191,11 @@ export const hasTeam = query({
     const account = await requireSignedIn(ctx);
     // Every page asks, so with no season stored, as after the sim's Wipe, nobody has a team and /admin still opens.
     const found = await findSeason(ctx, args.competition, args.year);
-    return found !== null && (await entryOf(ctx, account, found.season._id)) !== null;
+    if (found === null) {
+      console.warn(`No ${args.competition} ${args.year} season is stored, so nobody has a team in it.`);
+      return false;
+    }
+    return (await entryOf(ctx, account, found.season._id)) !== null;
   },
 });
 

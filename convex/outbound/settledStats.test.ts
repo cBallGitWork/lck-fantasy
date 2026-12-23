@@ -198,6 +198,44 @@ describe("fetching settled stats", () => {
     expect(alert!.message).toContain(corrected);
   });
 
+  // spec/11-live-points.md, Final: the week's points never move once it is final, so nor can a game that comes late (#758).
+  describe("a game the file first has once its week is final", () => {
+    const START = Math.min(...OE_FIXTURE_GAMES.map((g) => g.startedAt));
+
+    test("isn't stored, and one alert names it, however often it is fetched", async () => {
+      serve();
+      const t = await season();
+      await t.run(async (ctx) => {
+        for (const week of await ctx.db.query("gameweeks").collect()) {
+          await ctx.db.patch(week._id, { deadline: START - MS_PER_HOUR + (week.number - 1) * 7 * MS_PER_DAY, state: week.number === 1 ? "final" : "toCome" });
+        }
+      });
+      for (const after of [0, FETCH_EVERY, 3 * MS_PER_DAY]) {
+        vi.setSystemTime(T0 + after);
+        await run(t);
+      }
+      expect(await games(t)).toEqual([]);
+      expect(await series(t)).toEqual([]);
+      const raised = await alerts(t);
+      expect(raised.map(({ kind, names }) => [kind, names[0]]).sort()).toEqual([...GAME_IDS].sort().map((id) => ["fetchFailed", id]));
+      expect(raised[0]!.message).toContain("in a final gameweek");
+    });
+
+    test("a season's final last week ends at the next season's first deadline, so its games load", async () => {
+      const t = await season();
+      await t.run(async (ctx) => {
+        const weeks = await ctx.db.query("gameweeks").collect();
+        for (const week of weeks) await ctx.db.patch(week._id, { deadline: START - (weeks.length + 1 - week.number) * MS_PER_DAY, state: "final" });
+        const { competition, year, splits, settings, stages, madeUp } = (await ctx.db.query("seasons").first())!;
+        const next = await ctx.db.insert("seasons", { competition, year: year + 1, splits, settings, stages, madeUp });
+        await ctx.db.insert("gameweeks", { season: next, number: 1, split: 1, deadline: START - MS_PER_HOUR, state: "toCome" });
+      });
+      const loaded = await t.mutation(internal.feeds.load.loadOracleElixir, { rows: OE_FIXTURE_ROWS, league: LCK.competition });
+      expect(loaded.kept).toEqual([]);
+      expect(await games(t)).toHaveLength(GAME_IDS.length);
+    });
+  });
+
   test("a complete game a later file marks partial stays as it is", async () => {
     serve();
     const t = await season();

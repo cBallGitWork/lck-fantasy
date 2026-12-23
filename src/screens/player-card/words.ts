@@ -1,5 +1,6 @@
 // The player card's words, named once. Every word a player reads on this screen lives here.
 
+import { REGION } from "../../../shared/region";
 import { CARD_WORDS, HEADS, plural, pointsOf } from "../../parts";
 
 /** The card's tabs, by id, in their order. */
@@ -42,7 +43,7 @@ export const WORDS = {
   record: "W–L",
   average: "Avg pts",
   pastSeasons: HEADS.pastSeasons,
-  scoredBy: "LCK, scored by Flol",
+  scoredBy: `${REGION.name}, scored by Flol`,
 } as const;
 
 /** The season's place, form's and owned's, and the week's transfers, as both cards say them. */

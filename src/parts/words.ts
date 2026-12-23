@@ -2,6 +2,7 @@
 // format (`2–1`, `Bo3`, `G2`) stays in text/figures.ts.
 
 import type { Tier, TierName } from "../../convex/leagues/tiers";
+import { KOREAN } from "../../shared/region";
 import { PRODUCT } from "../paths";
 
 export const WORDS = {
@@ -210,6 +211,9 @@ export const SPONSOR_CHEER = "Sponsor cheer for";
 
 /** `topping Pub League`: the league a sponsor's cheer went to the top of. */
 export const topping = (league: string) => `topping ${league}`;
+
+/** The cheer that ends a line, its region's own (spec/09, spec/16): the one `!` the voice allows. */
+export const FIGHTING = KOREAN ? "화이팅!" : "FIGHTING!";
 
 /** The only place a screen says Truck (plate.md, One name per thing): the credit's words. */
 export const TRUCK_HIRE = "Truck hire by";

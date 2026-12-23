@@ -2,12 +2,13 @@
 // glossary (spec/12, Help).
 import { BUFFS, CAPTAIN_MULTIPLIER, captained, HIT_POINTS, TEAM_CAP, TEAMS } from "../../../fixtures/week3";
 import { plural } from "../../../parts";
+import { KOREAN, REGION, SEASON_DATA } from "../../../../shared/region";
 import { SQUAD_SIZE } from "../../../rift";
 import { BANK_CAP, BENCH, BUDGET, FREE_PER_WEEK, STARTERS } from "../facts";
 import { CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, orList, type Item } from "../words";
 
 export const INTRO = {
-  big: "Flol is a free fantasy game where you pick real LCK players, from Korea's League of Legends league, and score points from how they play in their actual games.",
+  big: `Flol is a free fantasy game where you pick real ${REGION.name} players, from ${SEASON_DATA.competition.region}'s League of Legends league, and score points from how they play in their actual games.`,
   rest: "You start by building a squad, choosing your starters, picking a Captain each week, and then managing your team across the whole season. You play against everyone else on Flol, and you can make leagues to take on your friends.",
 };
 
@@ -23,8 +24,8 @@ export const GUIDE: readonly Item[] = [
     blocks: [
       {
         facts: [
-          ["Squad", `${SQUAD_SIZE}`, "real LCK players"],
-          ["Starters", `${STARTERS}`, "one in each position, a Flex, and a whole LCK team as your coach"],
+          ["Squad", `${SQUAD_SIZE}`, `real ${REGION.name} players`],
+          ["Starters", `${STARTERS}`, `one in each position, a Flex, and a whole ${REGION.name} team as your coach`],
           ["Bench", `${BENCH}`, "come on if a starter doesn't play"],
           ["Budget", BUDGET, "game money, not real money"],
           ["Captain", `×${CAPTAIN_MULTIPLIER}`, `his points count ${CAPTAIN_TIMES}`],
@@ -38,7 +39,7 @@ export const GUIDE: readonly Item[] = [
     id: "weeks",
     title: "How a week works",
     blocks: [
-      { p: "A Flol week is one LCK week. Week 1, Week 2 and so on." },
+      { p: `A Flol week is one ${REGION.name} week. Week 1, Week 2 and so on.` },
       {
         facts: [
           ["Days", "Usually Wednesday to Sunday"],
@@ -55,7 +56,7 @@ export const GUIDE: readonly Item[] = [
     step: 1,
     title: "Build your squad",
     blocks: [
-      { p: `Pick ${SQUAD_SIZE} players on Pick Team, spending no more than ${BUDGET}. You need at least one player in each of the five positions, and no more than ${TEAM_CAP} from one LCK team. You'll be asked to sign up when you save.` },
+      { p: `Pick ${SQUAD_SIZE} players on Pick Team, spending no more than ${BUDGET}. You need at least one player in each of the five positions, and no more than ${TEAM_CAP} from one ${REGION.name} team. You'll be asked to sign up when you save.` },
       { p: "A good first squad usually has:" },
       {
         list: [
@@ -126,7 +127,7 @@ export const GUIDE: readonly Item[] = [
     step: 7,
     title: "Join leagues and take on your friends",
     blocks: [
-      { p: "You're put in three leagues when you join: Overall, your country, and fans of your favourite LCK team." },
+      { p: `You're put in three leagues when you join: Overall, your country, and fans of your favourite ${REGION.name} team.` },
       { p: "To play your friends, go to Leagues and press Create a league, then send them its code or link. If a friend sends you a code, press Join a league on Leagues and enter it." },
     ],
   },
@@ -156,10 +157,10 @@ export const GLOSSARY: readonly { group: string; terms: readonly (readonly [stri
   {
     group: "The week",
     terms: [
-      ["Week", "One LCK week, usually Wednesday to Sunday. Most teams play two series in it, and your players score for what they do in them."],
+      ["Week", `One ${REGION.name} week, usually Wednesday to Sunday. Most teams play two series in it, and your players score for what they do in them.`],
       ["Deadline", `${DEADLINE_RULE} Make your changes before it.`],
-      ["Series", "Two LCK teams playing best of 3 or best of 5 games."],
-      ["Split", "Half of the LCK season. Buffs reset each split."],
+      ["Series", `Two ${REGION.name} teams playing best of 3 or best of 5 games.`],
+      ["Split", `Half of the ${REGION.name} season. Buffs reset each split.`],
       ["Playoffs", `The knockout end of a split, with unlimited transfers and up to ${KNOCKOUT_TEAM_CAP} players from one team.`],
     ],
   },
@@ -171,7 +172,7 @@ export const GLOSSARY: readonly { group: string; terms: readonly (readonly [stri
       ["Bench", `Your other ${BENCH}, who come on if a starter doesn't play.`],
       ["Positions", "Top, Jungle, Mid, Bot and Support: the five places in a League of Legends team."],
       ["Flex", "A starter from any position."],
-      ["Coach 감독", "Your starter that is a whole LCK team, shown by its head coach."],
+      [KOREAN ? "Coach 감독" : "Coach", `Your starter that is a whole ${REGION.name} team, shown by its head coach.`],
       ["Captain", `The player whose points count ${CAPTAIN_TIMES}.`],
       ["Transfer", "Selling one player and buying another."],
       ["Free transfer", "A transfer that costs no points."],

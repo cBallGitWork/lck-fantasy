@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Cake, Crest, cx, TAG_WORD, TeamCode } from "../parts";
+import { Cake, Crest, cx, Hangul, TAG_WORD, TeamCode } from "../parts";
 import type { PersonRole, RoleKey } from "./roles";
 import { ROLE_NAME } from "./words";
 import "./RiftCard.css";
@@ -46,11 +46,7 @@ export function RiftCard({
           {name}
           <Cake name={name} />
         </h2>
-        {hangul && (
-          <span className="rift-card__hangul" lang="ko">
-            {hangul}
-          </span>
-        )}
+        <Hangul className="rift-card__hangul">{hangul}</Hangul>
         {marks}
         <span className="rift-card__total">
           {note && <span className="rift-card__note">{note}</span>}

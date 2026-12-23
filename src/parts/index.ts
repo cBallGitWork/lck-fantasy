@@ -10,6 +10,7 @@ export { Crest } from "./display/Crest";
 export { Flag } from "./display/Flag";
 export { WarnMark } from "./display/WarnMark";
 export { TeamBar, teamBanner, teamColour } from "./display/TeamBar";
+export { Hangul } from "./display/Hangul";
 export { HangulBanner } from "./display/HangulBanner";
 export { TeamCode } from "./display/TeamCode";
 export { Kit, kitUrl } from "./display/Kit";
@@ -125,6 +126,7 @@ export {
   TAG_WORD,
   teamFull,
   tierHangul,
+  FIGHTING,
   tierName,
   topping,
   TRUCK_HIRE,

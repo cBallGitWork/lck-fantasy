@@ -9,7 +9,7 @@ import schema from "../schema";
 import { openGameweek as openGameweekAt } from "../gameweeks/gameweek";
 import { modules } from "../test.setup";
 import { refusal } from "../refusal.setup";
-import { now as clockNow, playNextDay, playToNextStop, SIM_SETTING } from "./clock";
+import { now as clockNow, playNextDay, playToNextStop, playToWeekEnd, SIM_SETTING } from "./clock";
 import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
 
 const clock = internal.admin.clock;
@@ -36,6 +36,7 @@ type Test = ReturnType<typeof convexTest>;
  *  run them, without the replay. */
 const nowOf = (t: Test) => t.run((ctx) => clockNow(ctx));
 const nextDay = async (t: Test) => (await t.run((ctx) => playNextDay(ctx, LCK))).to;
+const weekEnd = async (t: Test) => (await t.run((ctx) => playToWeekEnd(ctx, LCK))).to;
 const playOn = async (t: Test) => (await t.run((ctx) => playToNextStop(ctx, LCK))).to;
 
 async function sim() {
@@ -111,7 +112,37 @@ describe("the sim's clock (#398)", () => {
     expect(await now()).toBe(kst(4, 0));
   });
 
-  test.each([["Next day", nextDay], ["Play to end", playOn]])("%s stops as a later split's window opens, before its deadline (#768)", async (_name, play) => {
+  test("End of week stops after the week's last match day, before the next deadline (Craig, 23 Dec 2026)", async () => {
+    const { t, series, now, openGameweek, isFinal } = await sim();
+    // Gameweek 2's deadline just after the second series starts: a day's end would pass it.
+    const second = async (deadline: number) => t.run(async (ctx) => {
+      const row = (await ctx.db.query("gameweeks").collect()).find((gameweek) => gameweek.number === 2)!;
+      await ctx.db.patch(row._id, { deadline });
+    });
+    await second(kst(3, 16, 45));
+    expect(await weekEnd(t)).toBe(kst(2, 0));
+    expect(await openGameweek()).toBe(2);
+    expect(await isFinal(series[1]!)).toBe(false);
+    await second(kst(3, 20));
+    expect(await weekEnd(t)).toBe(kst(3, 20) - 1);
+    expect(await openGameweek()).toBe(2);
+    // No game left: the clock stays.
+    expect(await weekEnd(t)).toBeNull();
+    expect(await now()).toBe(kst(3, 20) - 1);
+  });
+
+  test("End of week plays every day of the week in one press", async () => {
+    const { t, series, isFinal } = await sim();
+    expect(await weekEnd(t)).toBe(kst(4, 0));
+    expect(await isFinal(series[1]!)).toBe(true);
+  });
+
+  const [DAY_1_ENDS, WINDOW_OPENS, DAY_3_ENDS] = [kst(2, 0), kst(2, 16, 45), kst(4, 0)];
+  test.each([
+    { name: "Next day", play: nextDay, stops: [DAY_1_ENDS, WINDOW_OPENS, DAY_3_ENDS] },
+    { name: "End of week", play: weekEnd, stops: [WINDOW_OPENS, DAY_3_ENDS] },
+    { name: "Play to end", play: playOn, stops: [DAY_1_ENDS, WINDOW_OPENS, DAY_3_ENDS] },
+  ])("$name stops as a later split's window opens, before its deadline (#768)", async ({ play, stops }) => {
     const { t } = await sim();
     // Gameweek 2 opens Split 2, its window a day before the second series: day 2 at 16:45.
     await t.run(async (ctx) => {
@@ -121,9 +152,7 @@ describe("the sim's clock (#398)", () => {
       await ctx.db.patch(season._id, { settings: { ...settings, transfers: { ...settings.transfers, reopenDays: 6 } } });
       await ctx.db.patch(second._id, { split: 2, ranUnder: undefined });
     });
-    expect(await play(t)).toBe(kst(2, 0));
-    expect(await play(t)).toBe(kst(2, 16, 45));
-    expect(await play(t)).toBe(kst(4, 0));
+    for (const stop of stops) expect(await play(t)).toBe(stop);
   });
 
   test("a sim whose clock was never started says so", async () => {

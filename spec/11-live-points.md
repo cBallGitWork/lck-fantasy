@@ -73,5 +73,6 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
 ## What moves when
 
 - League ranks move once per series, when it turns final. Example: T1 v Gen.G ends at 7pm KST;
-  the tables move at about 10pm.
+  the tables move at about 10pm. On the sim, whose series are final at once, they move as each series
+  ends its replay (Craig, 23 Dec 2026: "should update after every series").
 - Prices move only at the gameweek deadline, never daily ([spec/02](02-prices-and-budget.md)).

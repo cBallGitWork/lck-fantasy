@@ -116,6 +116,18 @@ export async function stopReplay(ctx: MutationCtx, row: Doc<"liveFrames">, probl
  *  raised its alert, so it holds nothing up. */
 export const beingRead = (ctx: QueryCtx) => ctx.db.query("liveFrames").withIndex("by_state", (q) => q.eq("state", "polling")).collect();
 
+/** On the sim, the series with a game still being replayed: its clock has already passed them, so a table or a
+ *  record counting one would give its result away. None on the real site, where a game being read has no stored result. */
+export async function replayingSeries(ctx: QueryCtx): Promise<ReadonlySet<Id<"series"> | undefined>> {
+  if (!isSim()) return new Set();
+  const held = (await beingRead(ctx)).map(async ({ esportsGameId }) => {
+    const game = await ctx.db.query("games").withIndex("by_oeId", (q) => q.eq("oeId", esportsGameId)).unique();
+    if (!game) console.error(`The game being replayed as ${esportsGameId} isn't stored: its series' result shows early.`);
+    return game?.series;
+  });
+  return new Set(await Promise.all(held));
+}
+
 export function liveRow(ctx: QueryCtx, esportsGameId: string) {
   return ctx.db.query("liveFrames").withIndex("by_esportsGameId", (q) => q.eq("esportsGameId", esportsGameId)).unique();
 }

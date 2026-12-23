@@ -45,6 +45,7 @@ const row = (rank: number, teamName: string, mine = false, chase: StandingsRow["
   week: 50 - rank,
   total: 200 - rank,
   mine,
+  hasTier: true,
   chase,
 });
 

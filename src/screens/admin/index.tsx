@@ -5,7 +5,7 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import type { AdminRefusal } from "../../../convex/admin/access";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
-import type { SimState } from "../../../convex/admin/sim";
+import type { Played, SimState } from "../../../convex/admin/sim";
 import { browserZone, Empty, type SignIn, useSignIn } from "../../parts";
 import { REGION } from "../../../shared/region";
 import { AdminFrame, AdminPage, asError, Shut, type Alert, type Press, type Read } from "./AdminPage";
@@ -35,8 +35,11 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
     [year],
   );
   const reads = useQueries(queries);
-  const nextDay = useMutation(api.admin.sim.nextDay);
-  const playToEnd = useMutation(api.admin.sim.playToEnd);
+  const presses: Record<Press, (args: { competition: string; at: number }) => Promise<Played>> = {
+    nextDay: useMutation(api.admin.sim.nextDay),
+    weekEnd: useMutation(api.admin.sim.weekEnd),
+    playToEnd: useMutation(api.admin.sim.playToEnd),
+  };
   const start = useMutation(api.admin.sim.start);
   const wipe = useMutation(api.admin.sim.wipe);
   const closeAlert = useMutation(api.admin.alerts.closeAlert);
@@ -45,7 +48,7 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
   useEffect(() => {
     if (refused !== undefined) onRefused(refused);
   }, [refused, onRefused]);
-  const press = (which: Press, at: number) => (which === "nextDay" ? nextDay : playToEnd)({ competition: REGION.name, at });
+  const press = (which: Press, at: number) => presses[which]({ competition: REGION.name, at });
   return (
     <AdminPage
       sim={sim}

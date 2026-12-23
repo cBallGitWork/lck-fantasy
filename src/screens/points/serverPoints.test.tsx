@@ -20,7 +20,7 @@ import { WORDS } from "./words";
 
 const LEAGUE: MyLeague = { id: "overall" as Id<"leagues">, kind: "overall", size: 3 };
 const row = (rank: number, total: number, mine = false): StandingsRow => ({
-  entry: `e${rank}` as Id<"entries">, rank, total, mine, move: mine ? 1 : null, teamName: `Team ${rank}`, manager: null, country: "GB", week: 40, chase: null,
+  entry: `e${rank}` as Id<"entries">, rank, total, mine, move: mine ? 1 : null, teamName: `Team ${rank}`, manager: null, country: "GB", week: 40, hasTier: true, chase: null,
 });
 const TABLE: Standings = { league: { kind: "overall" }, week: 3, rows: [row(1, 110), row(2, 100, true), row(3, 90)] };
 
@@ -144,6 +144,11 @@ describe("your leagues", () => {
     const read = leaguesOf([LEAGUE], () => TABLE);
     expect(read.leagues).toMatchObject([{ name: "Overall", rank: "2", move: 1 }]);
     expect([read.tierGaps.promote?.points, read.tierGaps.demote?.points]).toEqual([10, 10]);
+  });
+
+  test("until gameweek 1 is final, your rank with no tier or gaps (Craig, 23 Dec 2026)", () => {
+    const underWay = { ...TABLE, rows: TABLE.rows.map((row) => ({ ...row, hasTier: false })) };
+    expect(leaguesOf([LEAGUE], () => underWay)).toEqual({ leagues: [{ name: "Overall", tier: { tier: "unranked" }, rank: "2", move: 1 }], tierGaps: { promote: null, demote: null } });
   });
 
   test("a dash before a table holds you, and while it loads", () => {

@@ -25,6 +25,7 @@ const row = (rank: number, mine = false): StandingsRow => ({
   week: 40,
   total: 400 - rank,
   mine,
+  hasTier: true,
   chase: null,
 });
 
@@ -56,6 +57,10 @@ describe("the list", () => {
       move: 2,
       size: 100,
     });
+    // Gameweek 1 under way: a rank, and no tier until the week is final (Craig, 23 Dec 2026).
+    const underWay = table({ kind: "overall" }, rows.map((one) => ({ ...one, hasTier: false })));
+    expect(summaryOf(overall, underWay)).toMatchObject({ rank: 1, move: 2, mark: { kind: "tier", tier: { tier: "unranked" } } });
+    expect(rowsOf(underWay, true)[0]).toMatchObject({ rank: 1, tier: { tier: "unranked" } });
     expect(summaryOf(pub, table({ kind: "private", name: "Pub League", startGameweek: 1, role: "maker" }, [row(1), row(2, true)]))).toMatchObject({ kind: "private", mark: { kind: "group" }, rank: 2 });
   });
 

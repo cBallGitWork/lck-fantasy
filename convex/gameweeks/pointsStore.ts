@@ -9,6 +9,7 @@ import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalAction, internalQuery, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
+import { replayingSeries } from "../feeds/live";
 import { storedSeriesGames, type StoredPickSeries } from "../stats/storedSeries";
 import { captainTakes, type PlayedBuff } from "../squads/buffs";
 import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/squad";
@@ -109,7 +110,8 @@ export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gam
   const rules = scoringRulesOf(settings);
   const at = await now(ctx);
   const played = await seriesInGameweek(ctx, row, gameweeks.find((one) => one.number === gameweek + 1) ?? null, codes);
-  const series = played.map((one) => ({ ...one, isFinal: isFinalSeries(one.row, season.settings.settled, at) }));
+  const replaying = await replayingSeries(ctx);
+  const series = played.map((one) => ({ ...one, isFinal: !replaying.has(one.id) && isFinalSeries(one.row, season.settings.settled, at) }));
   const games = new Map<string, PickSeries[]>();
   for (const one of series) if (one.isFinal) for (const [key, picked] of one.picks) addTo(games, key, picked);
   const entries = await ctx.db.query("entries").withIndex("by_season", (q) => q.eq("season", seasonId)).paginate(page);

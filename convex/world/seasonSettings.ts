@@ -6,6 +6,9 @@ import { PLAYER_ROLES, STARTER_SLOTS } from "../squads/squad";
 import { literals } from "../helpers";
 import { writeLimit } from "../signIn/writeLimits";
 
+/** A tier's division, I to IV; Master, Grandmaster and Challenger have none (convex/leagues/tiers.ts, `Division`). */
+export const tierDivision = v.union(v.literal(1), v.literal(2), v.literal(3), v.literal(4), v.null());
+
 /** A number for each of `keys`: slot sizes, role minimums. */
 const countPer = <K extends string>(keys: readonly K[]) =>
   v.object(Object.fromEntries(keys.map((key) => [key, v.number()])) as Record<K, ReturnType<typeof v.number>>);
@@ -89,7 +92,7 @@ export const seasonSettings = v.object({
   tierCutoffs: v.array(
     v.object({
       tier: literals(TIER_NAMES),
-      division: v.union(v.literal(1), v.literal(2), v.literal(3), v.literal(4), v.null()),
+      division: tierDivision,
       topPercent: v.number(),
     }),
   ),

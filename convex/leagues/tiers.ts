@@ -17,7 +17,13 @@ export interface TierCutoff {
   topPercent: number;
 }
 
-export type Tier = { tier: "unranked" } | { tier: TierName; division: Division | null };
+/** A tier a rank gives: every one but Unranked. */
+export interface RankedTier {
+  tier: TierName;
+  division: Division | null;
+}
+
+export type Tier = { tier: "unranked" } | RankedTier;
 
 /** Percentages are held to hundredths (0.02%), so a rank is compared in whole basis points and a
  *  rank exactly on a cut-off can't fall either side by float error. */
@@ -53,7 +59,10 @@ function lineFor(rank: number, managers: number, cutoffs: readonly TierCutoff[])
 /** A manager's tier from their rank on the whole Overall season table of `managers` ranked
  *  managers. `rank` is null for a manager with no tier yet (`hasTier`), which is Unranked. */
 export function overallTier(rank: number | null, managers: number, cutoffs: readonly TierCutoff[]): Tier {
-  if (rank === null) return { tier: "unranked" };
+  return rank === null ? { tier: "unranked" } : rankedTier(rank, managers, cutoffs);
+}
+
+function rankedTier(rank: number, managers: number, cutoffs: readonly TierCutoff[]): RankedTier {
   const { line } = lineFor(rank, managers, cutoffs);
   return { tier: line.tier, division: line.division };
 }
@@ -100,10 +109,10 @@ export function tierGaps(table: readonly Pick<TableRow, "entryId" | "rank" | "to
 
 
 /** What the season keeps of each manager when it ends: their final rank and tier on the whole
- *  Overall season table (spec/08; the profile's History tab lists them per season). */
+ *  Overall season table (spec/08; the profile's History tab lists them per season), stored by seasonFinishes.ts. */
 export function finalTiers(
   table: readonly TableRow[],
   cutoffs: readonly TierCutoff[],
-): { entryId: string; rank: number; tier: Tier }[] {
-  return table.map((row) => ({ entryId: row.entryId, rank: row.rank, tier: overallTier(row.rank, table.length, cutoffs) }));
+): { entryId: string; rank: number; tier: RankedTier }[] {
+  return table.map((row) => ({ entryId: row.entryId, rank: row.rank, tier: rankedTier(row.rank, table.length, cutoffs) }));
 }

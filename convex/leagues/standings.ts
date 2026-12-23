@@ -64,7 +64,7 @@ const tableWeek = (row: Doc<"entryGameweeks">): EntryGameweek => ({
 /** An entry's stored gameweeks from `from` to `to`, a 0 week for each one before its first that
  *  has no row (a team made after the week was stored). A missing row from its first on stays
  *  missing, so `leagueTable` throws on the data gap rather than show a 0. */
-async function memberOf(ctx: QueryCtx, entry: Doc<"entries">, from: number, to: number): Promise<LeagueMember> {
+export async function memberOf(ctx: QueryCtx, entry: Doc<"entries">, from: number, to: number): Promise<LeagueMember> {
   const rows = await ctx.db
     .query("entryGameweeks")
     .withIndex("by_entry", (q) => q.eq("entry", entry._id).gte("gameweek", from).lte("gameweek", to))

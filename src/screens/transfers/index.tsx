@@ -5,7 +5,8 @@ import { BUY_SEARCH, SELL_SEARCH } from "../../paths";
 import { previewNow } from "../../fixtures/weeks";
 import { SQUAD_SLOTS } from "../../rift";
 import { TRANSFERS_NOW } from "./fixtures";
-import { confirmTransfers, EMPTY_PLAN, remove, type Confirm, type SquadPlayer, type TransferRules } from "./plan";
+import { confirmTransfers, type Confirm } from "./confirm";
+import { EMPTY_PLAN, remove, type SquadPlayer, type TransferRules } from "./plan";
 import { TRANSFER_VIEWS, TransfersPage, type TransfersPageProps, type View } from "./TransfersPage";
 
 /** Transfers keeps its own view, apart from the one Pick Team, Points and Perfect game share (spec/12). */

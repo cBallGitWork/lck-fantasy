@@ -1,5 +1,5 @@
 import { hitPts, Panel } from "../../parts";
-import { newestFirst, type Confirm } from "./plan";
+import { newestFirst, type Confirm } from "./confirm";
 import { confirmedIn, whenCost, WORDS } from "./words";
 
 /** The hit a transfer cost, `−6 pts`, or `No cost`. */

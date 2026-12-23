@@ -8,7 +8,9 @@ import { expectDeadlinePart, expectInOrder, html, htmlAt, text } from "../../tes
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PICTURE_PLAN, TRANSFERS_PICTURE } from "./fixtures";
 import { lineupIds } from "./lineup";
-import { add, confirmTransfers, EMPTY_PLAN, NO_FILTERS, remove, type Note } from "./plan";
+import { confirmTransfers } from "./confirm";
+import { NO_FILTERS } from "./list";
+import { add, EMPTY_PLAN, remove, type Note } from "./plan";
 import { PlayerList } from "./PlayerList";
 import { TransfersPage } from "./TransfersPage";
 import { WORDS } from "./words";

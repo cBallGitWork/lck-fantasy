@@ -1,10 +1,11 @@
-// The transfers a manager is making before he confirms: who he sold, who he bought, what it costs.
-// Pure, so the page's every control is tested without a browser. The rules themselves are built
-// in convex/squads/; this is only what the page shows while the manager is still choosing.
+// The transfers a manager is making before he confirms: who he sold and who he bought, step by step.
+// What they cost is in costs.ts, the list to buy from in list.ts, and the confirm in confirm.ts. All pure,
+// so the page's every control is tested without a browser. The rules themselves are built in
+// convex/squads/; this is only what the page shows while the manager is still choosing.
 
-import { against, teamFull } from "../../parts";
-import { ROLE_KEYS, ROLE_NAME, SQUAD_SLOTS, type Mark, type PersonRole, type SortKey, type SquadSlot } from "../../rift";
-import { added, removed, restored, roleEmpty, toBuy, WORDS } from "./words";
+import { teamFull } from "../../parts";
+import { ROLE_KEYS, ROLE_NAME, SQUAD_SLOTS, type Mark, type PersonRole, type SquadSlot } from "../../rift";
+import { added, removed, restored, roleEmpty, WORDS } from "./words";
 
 /** A player or coach as Transfers shows him: price in won, the last week's points, form, season total. */
 export interface ListPlayer {
@@ -171,147 +172,5 @@ export const transfersMade = (squad: SquadPlayer[], plan: Plan) => moves(squad, 
 /** Slots sold and not yet filled. */
 export const emptySlots = (plan: Plan) => emptyList(plan).length;
 
-/** Free transfers left: an unlimited week uses none. */
-export function freeLeft(rules: TransferRules, made: number): number {
-  return rules.unlimited ? rules.freeTransfers : Math.max(0, rules.freeTransfers - made);
-}
-
-/** The free transfers the transfers made now use. */
-export const freeUsed = (rules: TransferRules, made: number) => Math.min(rules.freeTransfers, made);
-
-/** A free-transfer figure as the page shows it: `Unlimited` in an unlimited week, as FPL, else the count. */
-export const freeShown = (rules: TransferRules, count: number) => (rules.unlimited ? WORDS.unlimited : count);
-
-/** The points the transfers made now cost: each past the free ones, none in an unlimited week. */
-export function pendingHit(rules: TransferRules, made: number): number {
-  return rules.unlimited ? 0 : Math.max(0, made - rules.freeTransfers) * rules.hitPoints;
-}
-
-/** The bank after some moves: every sale in, every buy out. */
-const bankAfter = (made: readonly { out: ListPlayer; in: ListPlayer | null }[], bank: number) =>
-  made.reduce((sum, m) => sum + m.out.priceWon - (m.in?.priceWon ?? 0), bank);
-
-/** The bank now. Below zero while over the budget. */
-export const bankNow = (squad: SquadPlayer[], plan: Plan, bank: number) => bankAfter(moves(squad, plan), bank);
-
-/** The points the `i`th transfer made now costs: none in an unlimited week or while free ones are left, then the hit. */
-export const hitOf = (rules: TransferRules, i: number) => (rules.unlimited || i < rules.freeTransfers ? 0 : rules.hitPoints);
-
-/** Why Review and confirm is off: players still to buy, nothing to confirm, or over the budget. */
-export function reviewBlock(squad: SquadPlayer[], plan: Plan, rules: TransferRules): string | undefined {
-  const empty = emptySlots(plan);
-  if (empty > 0) return toBuy(empty);
-  if (transfersMade(squad, plan) === 0) return WORDS.noChanges;
-  if (bankNow(squad, plan, rules.bank) < 0) return WORDS.overBudget;
-  return undefined;
-}
-
-/** The list's no-filter value, for role and team alike. */
-export const ALL = "all";
-export type RoleFilter = PersonRole | typeof ALL;
-
-export interface ListFilters {
-  role: RoleFilter;
-  search: string;
-  team: string | typeof ALL;
-  sort: SortKey;
-}
-
-/** The list with nothing filtered, best points first. */
-export const NO_FILTERS: ListFilters = { role: ALL, search: "", team: ALL, sort: "points" };
-
-const SORT_VALUE: Record<SortKey, (p: ListPlayer) => number> = {
-  points: (p) => p.points,
-  price: (p) => p.priceWon,
-  owned: (p) => p.ownedPct,
-};
-
-/** The role tab the list opens on: the sold player's role once someone is sold, All roles before (approved/transfers/, What binds 9). */
-export const roleFilterFor = (squad: SquadPlayer[], plan: Plan): RoleFilter => (plan.replacing ? outOf(squad, plan.replacing).role : ALL);
-
-/**
- * The list: everyone not standing in the squad who matches the filters, best first by the sort. None is
- * greyed: a buy that can't be made is refused when tried, with why (Craig, 16 Nov 2026).
- */
-export function listRows(squad: SquadPlayer[], plan: Plan, players: ListPlayer[], filters: ListFilters): ListPlayer[] {
-  const inSquad = new Set(SQUAD_SLOTS.map((s) => inSlot(squad, plan, s)?.id));
-  const query = filters.search.trim().toLowerCase();
-  const value = SORT_VALUE[filters.sort];
-  return players
-    .filter((p) => !inSquad.has(p.id))
-    .filter((p) => filters.role === ALL || p.role === filters.role)
-    .filter((p) => filters.team === ALL || p.team === filters.team)
-    .filter((p) => p.name.toLowerCase().includes(query))
-    .sort((a, b) => value(b) - value(a));
-}
-
-/** One of a team's series this week: who against, and the day. */
-export interface Fixture {
-  opponent: string;
-  day: string;
-}
-
-/** `v DK, NS`: both of a team's opponents this week, in the order played (Craig, 26 Nov 2026), or nothing. */
-export function weekAgainst(fixtures: Record<string, Fixture[]>, team: string): string {
-  const opponents = (fixtures[team] ?? []).map((f) => f.opponent);
-  return opponents.length > 0 ? against(opponents) : "";
-}
-
 /** The slot a player stands in now, if he is one of the nine. */
 export const slotHolding = (squad: SquadPlayer[], plan: Plan, id: string) => SQUAD_SLOTS.find((slot) => inSlot(squad, plan, slot)?.id === id);
-
-/** One confirm this week: when, who went out and came in, and its hit (0 is free). */
-export interface Confirm {
-  id: string;
-  /** When it was made, an ISO instant: what orders the week's confirms. */
-  at: string;
-  /** `Tue 9:10pm`: `at` in the manager's zone. */
-  local: string;
-  moves: { out: string; in: string }[];
-  hit: number;
-}
-
-/** The week's confirms newest first by when each was made, whatever order they came in (approved/transfers/, What binds 5). */
-export const newestFirst = (confirms: Confirm[]) => [...confirms].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-
-/** The week after a confirm: the nine as arranged, the bank and free transfers left, and the line Confirmed lists. */
-interface AfterConfirm {
-  squad: SquadPlayer[];
-  rules: TransferRules;
-  moves: Confirm["moves"];
-  hit: number;
-}
-
-/**
- * A confirm applied, as the page hands it over: each transfer by id and the nine by slot. A player kept
- * keeps his C; a sold Captain's C goes to whoever starts in his slot once the squad is arranged
- * (spec/04, Selling the Captain); one bought comes at his list price. Free transfers and the bank are
- * what is left.
- */
-export function confirmTransfers(
-  squad: SquadPlayer[],
-  players: ListPlayer[],
-  rules: TransferRules,
-  transfers: { out: string; in: string }[],
-  lineup: Record<SquadSlot, string>,
-): AfterConfirm {
-  /** The squad's own over the list's copy, which has no C. */
-  const byId = new Map<string, ListPlayer>([...players, ...squad].map((p) => [p.id, p]));
-  const find = (id: string) => {
-    const p = byId.get(id);
-    if (!p) throw new Error(`Transfers: no player ${id}`);
-    return p;
-  };
-  const pairs = transfers.map((t) => ({ out: find(t.out), in: find(t.in) }));
-  const soldIds = new Set(transfers.map((t) => t.out));
-  const passed = new Map(squad.filter((p) => p.mark && soldIds.has(p.id)).map((p) => [p.slot, p.mark]));
-  return {
-    squad: SQUAD_SLOTS.map((slot) => {
-      const p: SquadPlayer = { ...find(lineup[slot]), slot };
-      return p.mark || !passed.has(slot) ? p : { ...p, mark: passed.get(slot) };
-    }),
-    rules: { ...rules, freeTransfers: freeLeft(rules, pairs.length), bank: bankAfter(pairs, rules.bank) },
-    moves: pairs.map((m) => ({ out: m.out.name, in: m.in.name })),
-    hit: pendingHit(rules, pairs.length),
-  };
-}

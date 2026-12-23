@@ -113,6 +113,12 @@ describe("several transfers in one go", () => {
     expect([lineup.top.name, lineup.flex.name, lineup.mid.name]).toEqual(["Siwoo", "Clozer", "Faker"]);
   });
 
+  test("arranged as the server arranges it: of two new Junglers, the one bought for the Flex starts at Jungle, not the bench's (Craig, 23 Dec 2026)", () => {
+    const plan: Plan = { sold: { jng: named("ShowMaker"), flex: named("Oner"), bench1: named("Lucid") }, replacing: null };
+    const lineup = arrange(SQUAD, plan);
+    expect([lineup.jng.name, lineup.flex.name, lineup.bench1.name]).toEqual(["Oner", "ShowMaker", "Lucid"]);
+  });
+
   test("a buy that would leave a role empty is refused, with why", () => {
     const plan = removed("bot");
     expect(add(SQUAD, plan, named("Clozer"), RULES)).toEqual({ plan, toast: "You'd have no Bot", refused: true });

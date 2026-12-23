@@ -9,7 +9,7 @@ export interface EntryGameweek {
   transfers: number;
   /** The Captains' points, the multiplier included (Faker 10 → 15); under Double Captain both count. */
   captainPoints: number;
-  /** Squad plus bank after the gameweek, in won: the lower ranks higher when still level. */
+  /** Squad plus bank at the gameweek's deadline, in won: the lower ranks higher when still level. */
   teamValue: number;
 }
 

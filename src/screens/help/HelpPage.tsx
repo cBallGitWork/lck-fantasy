@@ -6,7 +6,7 @@ import { BlockView } from "./Blocks";
 import type { HelpData } from "./facts";
 import { GUIDE, INTRO } from "./guide/words";
 import { FIRST_RULE, RULES } from "./rules/words";
-import { HANGUL, MENU_TITLE, RULES_MENU_TITLE, TABS, type HelpTab, type Item } from "./words";
+import { HANGUL, MENU_TITLE, RULES_MENU_TITLE, TAB_NAMES, TABS, type HelpTab, type Item } from "./words";
 
 /** What a link's hash opens: a guide page on Help, or a rule open on Rules. Anything else is the guide's first page. */
 type HelpView = { tab: "Help"; page: Item } | { tab: "Rules"; open: string };
@@ -106,7 +106,7 @@ export function HelpPage({ hash, data, account = SIGNED_IN, onTab }: { hash: str
   return (
     <PageFrame screen="help" account={account}>
       <PageHead title={SCREEN_NAME.help} hangul={HANGUL} sub={COMPETITION_TITLE} />
-      <Tabs id={tabsId} tabs={TABS} chosen={view.tab} onChoose={onTab} label={SCREEN_NAME.help} />
+      <Tabs id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={view.tab} onChoose={onTab} label={SCREEN_NAME.help} />
       <Columns className="help">
         <TabPanel id={tabsId}>
           {view.tab === "Help" ? <GuidePage page={view.page} data={data} /> : <RulesList key={view.open} open={view.open} data={data} />}

@@ -3,8 +3,16 @@ import type { AdminRefusal } from "../../../convex/admin/access";
 import { HEADS, plural, weekName } from "../../parts";
 import type { AlertKind } from "../../../convex/admin/alertKinds";
 
+/** The section's tabs, by id. */
 export const TABS = ["Sim", "Alerts", "Report"] as const;
 export type AdminTab = (typeof TABS)[number];
+
+/** The word each tab shows. */
+export const TAB_NAMES: Record<AdminTab, string> = {
+  Sim: "Sim",
+  Alerts: "Alerts",
+  Report: "Report",
+};
 
 export const WORDS = {
   noConvex: "Not connected to Convex: VITE_CONVEX_URL is empty.",

@@ -84,9 +84,10 @@ export function SettingsPage(props: SettingsProps) {
       <Tabs
         id={tabsId}
         label={WORDS.tabs}
-        tabs={TABS.map(tabLabel)}
-        chosen={tabLabel(tab)}
-        onChoose={(label) => onTab(TABS.find((t) => tabLabel(t) === label) ?? tab)}
+        tabs={TABS}
+        nameOf={tabLabel}
+        chosen={tab}
+        onChoose={onTab}
       />
       <TabPanel id={tabsId} className="settings__column">
         {tab === "Team" && <TeamTab {...props} />}

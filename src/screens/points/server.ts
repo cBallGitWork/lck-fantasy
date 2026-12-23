@@ -1,43 +1,18 @@
 // The server's reads (convex/gameweeks/myPoints.ts) as Points' shapes: the manager's own week scored on the
 // week's played games by the game's own code. Pure, so it is tested without a deployment.
-import type { PlayedGame } from "../../../convex/gameweeks/myPoints";
 import type { MyLeague } from "../../../convex/leagues/page";
 import type { Standings } from "../../../convex/leagues/standings";
 import { tierGaps, type TierGaps } from "../../../convex/leagues/tiers";
 import { TIER_CUTOFFS } from "../../../shared/region";
-import { SECONDS_PER_MINUTE } from "../../../shared/time";
-import { LINE, type LineWord } from "../../fixtures/games";
 import { count, momentIn, NONE, weekLine, weekSteps, type SeriesRow } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import { flexPlays, RIFT_SLOT_OF } from "../../rift";
+import { clockOf, wordsOf } from "../../server/games";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
-import type { ShownGame, ShownPick, ShownSeries, ShownWeek, ToCome } from "../../server/liveWeek";
+import type { ShownPick, ShownSeries, ShownWeek, ToCome } from "../../server/liveWeek";
 import { scoredWeek, type MyPick, type MyPoints, type MyWeek } from "../../server/myPoints";
 import { splitName } from "../../server/week";
 import type { ComingSeries, PointsData, PointsPlayer, PointsStarter, StartedSeries } from "./types";
-
-/** A penta's size, over a quadra's. */
-const PENTA = 5;
-
-/** The scoring lines a game shows as words; kills, assists and deaths have their own columns. */
-const LINE_WORD: Partial<Record<PlayedGame["lines"][number], LineWord>> = {
-  goldLeadAt: LINE.gold,
-  soloKill: LINE.solo,
-  firstBlood: LINE.firstBlood,
-  deathless: LINE.deathless,
-  steal: LINE.steal,
-  firstTower: LINE.firstTower,
-  mostDrakes: LINE.drakes,
-  mostBarons: LINE.baron,
-  mostElders: LINE.elders,
-  quickWin: LINE.quickWin,
-};
-
-const wordsOf = ({ lines, player }: ShownGame): LineWord[] =>
-  lines.flatMap((line) => (line === "multikill" ? [player?.multikill === PENTA ? LINE.penta : LINE.quadra] : (LINE_WORD[line] ?? [])));
-
-/** A game's clock, as a live one shows it: `14:20`. */
-const clockOf = (seconds: number) => `${Math.floor(seconds / SECONDS_PER_MINUTE)}:${String(seconds % SECONDS_PER_MINUTE).padStart(2, "0")}`;
 
 /** A series from a pick's side: his team's games won first. */
 function startedSeries(series: ShownSeries, played: ShownPick, zone: string): StartedSeries {
@@ -52,7 +27,7 @@ function startedSeries(series: ShownSeries, played: ShownPick, zone: string): St
     state: series.state,
     coachResult: played.coachResult,
     points: played.points,
-    games: played.games.map((game) => ({ game: game.game, champion: game.player?.champion, kda: game.player?.kda, lines: wordsOf(game), won: game.won, clock: game.lengthSeconds === undefined ? undefined : clockOf(game.lengthSeconds), points: game.points, counted: game.counted })),
+    games: played.games.map((game) => ({ game: game.game, champion: game.player?.champion, kda: game.player?.kda, lines: [...new Set(wordsOf(game))], won: game.won, clock: game.live && clockOf(game.lengthSeconds), points: game.points, counted: game.counted })),
   };
 }
 

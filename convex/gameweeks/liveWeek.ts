@@ -72,7 +72,7 @@ function scoredReading(reading: LiveReading, codes: ReadonlyMap<string, string>,
         const handle = player.name.startsWith(`${code} `) ? player.name.slice(code.length + 1) : player.name;
         return {
           key: pickKey({ id: handle, teamId: code, role: player.role }), team: code, points: total(lines), lines: scoredLines(lines),
-          player: { champion: player.champion, kda: [stats.kills, stats.deaths, stats.assists] as [number, number, number], multikill: stats.biggestMultikill },
+          player: { role: player.role, champion: player.champion, kda: [stats.kills, stats.deaths, stats.assists] as [number, number, number], multikill: stats.biggestMultikill },
         };
       }),
     ];

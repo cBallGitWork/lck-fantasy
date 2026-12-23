@@ -15,7 +15,7 @@ import { WORDS } from "./words";
 const account = MANAGER.team;
 
 /** A person at an effective ownership, with your stake in him. */
-const at = (eoPct: number, stake?: number): Person => ({ id: "x", name: "X", hangul: "X", eoPct, stake });
+const at = (eoPct: number, stake?: number): Person => ({ id: "x", name: "X", eoPct, stake });
 
 /** The name cell's ownership line for `name`, as text. */
 const ownershipOf = (out: string, name: string) => {

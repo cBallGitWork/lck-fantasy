@@ -20,6 +20,7 @@ type LeagueColour =
   | "stageText"
   | "band"
   | "headBand"
+  | "onHeadBand"
   | "signal"
   | "dim"
   | "tileCard"
@@ -73,6 +74,8 @@ const lck: League = {
     band: "#050A18",
     /** A panel title's band, a brighter LCK blue (Craig, 26 Nov 2026; plate.md, Panel): Transfers on. */
     headBand: "#1D46A8",
+    /** Words on that band. */
+    onHeadBand: "#EEF1F8",
     /** The second accent, used sparingly: the live dot, the focus ring. */
     signal: "#2BC4B5",
     /** The page behind a modal. */
@@ -90,5 +93,27 @@ const lck: League = {
   },
 };
 
+/** The LEC: orange where you act and teal title bands with dark words, on near-black indigo (Craig, 29 Nov 2026,
+ *  from the LEC's broadcast; docs/design/approved/regions/lec.css). A colour not named there keeps the LCK's (plate.md, Colour). */
+const lec: League = {
+  color: {
+    ...lck.color,
+    bg: "#0A0820",
+    paper: "#14112E",
+    line: "#2B2752",
+    fill: "#1E1A42",
+    ink: "#FF5A1F",
+    onInk: "#0A0820",
+    text: "#F2F1F8",
+    mid: "#A7A4C8",
+    soft: "#55508A",
+    band: "#050414",
+    headBand: "#2FE0B5",
+    onHeadBand: "#0A0820",
+    signal: "#2FE0B5",
+  },
+  font: lck.font,
+};
+
 /** Each league's map, by its competition's name as its data holds it (`LCK`). */
-export const leagues: Record<string, League> = { LCK: lck };
+export const leagues: Record<string, League> = { LCK: lck, LEC: lec };

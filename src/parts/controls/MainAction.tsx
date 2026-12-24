@@ -12,6 +12,7 @@ export function MainAction({
   onClick,
   disabledReason,
   wide,
+  tall,
   saves,
 }: {
   children: ReactNode;
@@ -20,13 +21,15 @@ export function MainAction({
   disabledReason?: string;
   /** As wide as its box (Pick Team's Save panel). */
   wide?: boolean;
+  /** As tall as its box (the save bar's key). */
+  tall?: boolean;
   /** A Save or Confirm: off while the connection is down, as the offline line says, and nothing queues to land later (spec/12). */
   saves?: boolean;
 }) {
   const online = useOnline();
   const off = disabledReason !== undefined || (saves === true && !online);
   return (
-    <span className={cx("main-action", wide && "main-action--wide")}>
+    <span className={cx("main-action", wide && "main-action--wide", tall && "main-action--tall")}>
       {off &&<span className="main-action__reason">{disabledReason}</span>}
       <button type="button" className={cx("main-action__key", off && "key-off")} disabled={off} onClick={onClick}>
         {children}

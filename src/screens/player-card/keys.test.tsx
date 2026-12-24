@@ -9,11 +9,12 @@ import { cardKeysGo } from ".";
 describe("the Pick Team keys go on", () => {
   const goes = cardKeysGo("faker");
 
-  test("Swap with bench to Pick Team with him tapped, Bdd lit to swap with him", async () => {
+  test("Swap with bench to Pick Team with him tapped, Bdd framed with the swap mark to swap with him", async () => {
     expect(goes.swap).toBe("/pick-team?swap=faker");
     const markup = await htmlAt(goes.swap);
-    expect(markup).toMatch(/class="tile tile--selected[^"]*"(?:(?!class="tile ).)*title="Faker"/);
-    expect(markup.match(/tile--bench tile--fit/g)).toHaveLength(1);
+    expect(markup).toMatch(/starter-slot--tapped(?:(?!class="starter-slot ).)*Faker/);
+    expect(markup.match(/starter-slot--bench starter-slot--swap/g)).toHaveLength(1);
+    expect(markup).toMatch(/starter-slot--bench starter-slot--swap(?:(?!class="starter-slot ).)*Bdd(?:(?!class="starter-slot ).)*aria-label="Can swap"/);
   });
 
   test("Sell to Transfers with him already sold", async () => {

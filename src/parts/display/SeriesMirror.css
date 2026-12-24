@@ -98,6 +98,83 @@
   height: 100%;
 }
 
+/* A column a day (approved/pick-team/): the day over its rows, a thin rule between two days, each row at its own
+   height under a rule across them all. */
+.series-mirror--columns {
+  flex-direction: row;
+  border-top: var(--m-rule) solid var(--rule);
+}
+.series-mirror--columns > .series-mirror__day {
+  flex: 1 1 0;
+  justify-content: flex-start;
+  min-width: 0;
+  padding: var(--s-3) var(--s-1) 0;
+}
+.series-mirror--columns > .series-mirror__day + .series-mirror__day {
+  border-top: 0;
+  border-left: var(--m-rule) solid var(--rule);
+}
+.series-mirror--columns .series-mirror__row {
+  display: block;
+  flex: none;
+  min-height: 0;
+}
+.series-mirror--columns .series-mirror__day-name {
+  display: block;
+  margin-bottom: var(--s-1);
+  text-align: center;
+}
+.series-mirror--columns .series-mirror__day-name:empty,
+.series-mirror--columns .series-mirror__starters:empty {
+  display: none;
+}
+.series-mirror--columns .series-mirror__go {
+  grid-template-columns: minmax(0, 1fr) var(--m-crest-cell) var(--m-mirror-time-short) var(--m-crest-cell) minmax(0, 1fr);
+  column-gap: var(--s-1);
+  height: var(--m-mirror-row-short);
+}
+.series-mirror--columns .series-mirror__code {
+  font-size: var(--size-sub);
+}
+.series-mirror--columns .series-mirror__time {
+  font-size: var(--size-label);
+}
+/* A narrow window: rows by day again, the day at the left of its first row. */
+@media (max-width: 1000px) {
+  .series-mirror--columns {
+    flex-direction: column;
+    border-top: 0;
+  }
+  .series-mirror--columns > .series-mirror__day {
+    padding: 0;
+    border-top: var(--m-rule) solid var(--rule);
+  }
+  .series-mirror--columns > .series-mirror__day + .series-mirror__day {
+    border-left: 0;
+    border-top: var(--m-rule) solid var(--rule);
+  }
+  .series-mirror--columns .series-mirror__row {
+    display: grid;
+    min-height: var(--m-target-phone);
+  }
+  .series-mirror--columns .series-mirror__day-name,
+  .series-mirror--columns .series-mirror__day-name:empty {
+    display: block;
+    margin: 0;
+    text-align: left;
+  }
+  .series-mirror--columns .series-mirror__go {
+    grid-template-columns: var(--m-mirror-code) var(--m-crest-cell) var(--m-mirror-time) var(--m-crest-cell) var(--m-mirror-code);
+    column-gap: var(--s-2);
+    height: auto;
+  }
+  .series-mirror--columns .series-mirror__code {
+    font-size: var(--size-lead);
+  }
+  .series-mirror--columns .series-mirror__time {
+    font-size: var(--size-sub);
+  }
+}
 @media (max-width: 600px) {
   .series-mirror__row {
     position: relative;

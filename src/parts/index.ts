@@ -76,6 +76,7 @@ export { browserStorage, rememberedView, rememberView, VIEW_KEYS } from "./util/
 export { OutlinedKey } from "./controls/OutlinedKey";
 export { Backdrop } from "./frame/Backdrop";
 export { FootBar } from "./frame/FootBar";
+export { SaveBar } from "./frame/SaveBar";
 export { PageFrame } from "./frame/PageFrame";
 export { PageHead, type WeekNav } from "./frame/PageHead";
 export { Panel } from "./frame/Panel";
@@ -116,6 +117,7 @@ export {
   CHEERS_RECEIVED,
   type CheerKind,
   CLOSE,
+  DEADLINE,
   DIVISION_NUMERAL,
   DOT,
   eoOf,
@@ -143,7 +145,7 @@ export {
 } from "./words";
 // The new look's shared display parts (docs/design/approved/home/; issue 865).
 export { BenchRow } from "./display/BenchRow";
-export { CaptainMark } from "./display/CaptainMark";
+export { CaptainMark, CaptainState } from "./display/CaptainMark";
 export { FigureRow } from "./display/FigureRow";
 export { ListRow } from "./display/ListRow";
 export { NewsStrip, type PlayerNews } from "./display/NewsStrip";
@@ -151,7 +153,10 @@ export { OverallLine } from "./display/OverallLine";
 export { PlayerName } from "./display/PlayerName";
 export { SeriesMirror, type MirrorSeries, type MirrorStarter } from "./display/SeriesMirror";
 export { ShirtTile, takesPaleKeyline } from "./display/ShirtTile";
-export { StarterSlot, type SlotSeries } from "./display/StarterSlot";
+export { StarterSlot, type SlotSeries, type SlotState } from "./display/StarterSlot";
+export { SwapMark } from "./display/SwapMark";
+export { ShortCard, type ShortCardRow, type ShortCardSeries } from "./display/ShortCard";
+export { FootPlayer } from "./display/FootPlayer";
 export { WarningBar } from "./display/WarningBar";
 export { WarningTriangle } from "./display/WarningTriangle";
 export { CAPTAIN_MARK, seriesSaid, starterSaid } from "./words";

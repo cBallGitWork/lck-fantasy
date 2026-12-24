@@ -32,7 +32,7 @@ const saved = teamOf(WEEK);
 const data = dataOf(WEEK, ON_SALE, "Europe/London");
 const roleOf = (id: string) => data.players[id]!.role;
 const reduce = pickReducer(roleOf, (id) => data.players[id]!.priceM);
-const fresh: PickState = { saved, draft: saved, view: "rift" };
+const fresh: PickState = { saved, draft: saved };
 const changed = reduce(fresh, { type: "makeCaptain", id: "zeus" });
 
 beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
@@ -49,10 +49,11 @@ describe("the page", () => {
 
   test("shows the saved team, its week, its deadline on the server's clock, and no made-up figure or series", async () => {
     const out = await page();
-    expectInOrder(out, ["Split 1 Week 4", "2d 0h 0m", "Double Captain", "Played Week 2", "Zeus—", "Bidi", "Cuzz", "No changes", "Save team"]);
+    expectInOrder(out, ["Pick Team", "Week 4", "2d 0h 0m", "ZeusForm — ₩", "Bidi", "Cuzz", "Double Captain", "Played Week 2", "No changes", "Save team"]);
     expect(out).toContain("Sam's Nine");
     expect(out).not.toContain("kkOma");
-    expect(out).not.toContain("This week's series");
+    expect(out).not.toContain("Split 1");
+    expect(out).not.toContain("Week 4 series");
   });
 
   test("the sim's clock, not today's, says whether the deadline has passed", async () => {
@@ -78,7 +79,10 @@ describe("the page", () => {
   });
 
   test("a player card's Swap opens with him tapped", async () => {
-    expect(await at(pickTeamSwapping("faker"))).toContain("tile--selected");
+    const out = await at(pickTeamSwapping("faker"));
+    expect(out).toMatch(/starter-slot--tapped(?:(?!class="starter-slot ).)*Faker/);
+    // The server keeps no figures on him yet, so his card's are dashes.
+    expect(plain(out)).toContain("Form—Owned—Season—Last 3 series—");
   });
 });
 

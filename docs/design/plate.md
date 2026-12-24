@@ -90,6 +90,8 @@ this table.
 | `--keyline` | #1B1730 | #0B1238 | the line round a shirt on its team's colour |
 | `--keyline-pale` | white at 62% | white at 62% | the line round a shirt on a near-black tile (G2); a team's bar's edge on the dark plate |
 | `--bar-edge` | none | navy at 45% | the line that holds a pale team bar off a pale ground |
+| `--frame`, `--frame-ink` | #F4F5FC, #1B1730 | #FFFFFF, #0B1238 | the frame round a tapped slot and those it can swap with, the swap mark; the words on it |
+| `--wash` | #1B1730 | #F2F7FC | what a lowered tile fades towards |
 | `--scrim` | near-black at 72% | navy at 64% | the page behind a sheet |
 | `--screen` | #07060F | #0B1238 | a video's own dark |
 | `--motif-a`, `--motif-b` | violet-blue at 62%, pale sky at 16% | navy at 9%, white at 20% | the backdrop behind a head figure: the brush stroke, the slanted bands |

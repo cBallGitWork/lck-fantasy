@@ -41,8 +41,9 @@ const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 24, 6: 32, 7: 48, 8: 64 } as const;
 /** Opacities: an empty slot's shirt outline (front door picture). A
  *  dimmed tile is darkened, never see-through: its brightness and its colour, kept (approved/pick-team/).
  *  The towers, inhibitors and nexus on the Rift, quieter than the tiles. The coin behind Double Captain's icon.
- *  A flag's faint light edge (approved/regions/flags.js). */
-const opacity = { emptyShirt: 0.25, dim: 0.6, dimColour: 0.3, mapMarks: 0.7, buffIconBack: 0.55, flagEdge: 0.4 } as const;
+ *  A flag's faint light edge (approved/regions/flags.js). How much of a lowered slot's tile is left, a step down
+ *  with its colour still itself (approved/pick-team/, What binds 5). */
+const opacity = { emptyShirt: 0.25, dim: 0.6, dimColour: 0.3, mapMarks: 0.7, buffIconBack: 0.55, flagEdge: 0.4, lowered: 0.78 } as const;
 
 /** A Rift tile's sizes as shares of the Rift's side, so tiles size with it (approved/pick-team/): the
  *  tile, its card, its kit. */

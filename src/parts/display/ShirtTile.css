@@ -34,6 +34,14 @@
 .shirt-tile--row .shirt-tile__shirt {
   width: var(--m-row-shirt);
 }
+/* The short player card's: square. */
+.shirt-tile--card {
+  width: var(--m-short-card-tile);
+  height: var(--m-short-card-tile);
+}
+.shirt-tile--card .shirt-tile__shirt {
+  width: var(--m-short-card-shirt);
+}
 /* The phone: a starter's tile leads his row and is as tall; the small tile is square, as tall as its row. */
 @media (max-width: 600px) {
   .shirt-tile--slot {

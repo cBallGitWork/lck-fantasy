@@ -220,4 +220,54 @@ export const measure = {
   /** The Overall line's tier crest, on Home's head and on a phone. */
   overallCrest: 106,
   overallCrestPhone: 50,
+  /** The new look's parts from Pick Team (approved/pick-team/; plate.md, Parts). The short starter slot: its role's
+   *  line, its tile and the shirt across it, a series' line, the Form and price line, how far a tapped slot rises;
+   *  as a row on a phone, with its icon's column, its tile and its shirt; laid on its side on the bench, with its tile. */
+  slotRoleShort: 40,
+  slotTileShort: 120,
+  slotShirtShort: 112,
+  slotSeriesShort: 28,
+  slotFigures: 32,
+  slotRise: 14,
+  slotRowShort: 57,
+  slotIconShort: 32,
+  slotTileShortPhone: 58,
+  slotShirtShortPhone: 54,
+  slotBench: 64,
+  slotBenchTile: 56,
+  /** The Captain's C on a short slot's tile, and beside the word where Captain is a state. */
+  markShort: 30,
+  markState: 28,
+  /** The swap mark's square. */
+  swapMark: 32,
+  /** The short player card: its shirt's tile and the shirt on it, a ruled row, the figure's and the rank's columns, the row of its state and keys. */
+  shortCardTile: 104,
+  shortCardShirt: 96,
+  shortCardRow: 46,
+  shortCardFigure: 70,
+  shortCardRank: 110,
+  shortCardFoot: 58,
+  /** A buff's row, the box its icon sits in, and the icon in it and in a phone's cell. */
+  buffRow: 76,
+  buffBox: 52,
+  buffRowIcon: 30,
+  buffCellIcon: 22,
+  /** The save bar pinned to the window's foot, its filled key, and a phone's one row there. */
+  saveBar: 72,
+  saveKey: 380,
+  footRow: 54,
+  /** The week's series a column a day: a row, and the time's column. */
+  mirrorRowShort: 34,
+  mirrorTimeShort: 56,
+  /** Pick Team (approved/pick-team/): the card's column at the right with the rule's room, and the least it narrows
+   *  to; the least the seven slots stand across; the window from which the two stand side by side; the head's
+   *  deadline, and its backdrop on a phone. */
+  pickCard: 380,
+  pickCardMin: 320,
+  pickStage: 912,
+  pickTwoColumns: 1352,
+  pickDue: 355,
+  pickBackdrop: 452,
+  pickBackdropPhone: 150,
+  pickBackdropPhoneH: 46,
 } as const;

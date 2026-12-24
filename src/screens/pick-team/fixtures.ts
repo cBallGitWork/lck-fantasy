@@ -3,8 +3,9 @@
 // form, owned %, season points and each series' points are Stats' (src/fixtures/players.ts).
 
 import { last3PlayedBy, rankAmong } from "../../fixtures/players";
-import { BUFF_DOES, COMPETITION, SIGNED_IN, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, WEEK5_DEADLINE, type PickTeamPick, type Series } from "../../fixtures/week3";
-import { weekLine, type DeadlineAt } from "../../parts";
+import { BUFF_DOES, SIGNED_IN, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, WEEK5_DEADLINE, type PickTeamPick, type Series } from "../../fixtures/week3";
+import { opponent } from "../../fixtures/series";
+import type { DeadlineAt } from "../../parts";
 import type { Mark, PersonRole, SquadSlot } from "../../rift";
 import type { PickBuff, PickState, PickTeam } from "./model";
 
@@ -34,8 +35,8 @@ export interface PickStats {
   ownedRank: number;
   season: number;
   seasonRank: number;
-  /** His points in each of his last three series, oldest first. */
-  last3: readonly number[];
+  /** His points in each of his last three series, oldest first, and the side he played where the data names it. */
+  last3: readonly { opponent?: string; points: number }[];
 }
 
 /** A buff's box: name, one line (spec/06), the week it was played in, if it was, and the buff it plays. */
@@ -51,8 +52,8 @@ export interface PickBuffInfo {
 export interface PickTeamData {
   /** The manager's team name, for the account menu. */
   account: string;
-  /** `Split 1 Week 4`. */
-  week: string;
+  /** The gameweek the team is picked for: the head says `Week 4`, the series `Week 4 series`. */
+  weekNumber: number;
   players: Record<string, PickPlayer>;
   /** The week's series; none where the server has none to give. */
   series: readonly Series[];
@@ -65,7 +66,7 @@ export interface PickTeamData {
 
 
 /** His points in his last three series, oldest first (spec/12, the player card's front): every page's, T1 v DK so far. */
-const last3Of = (name: string): number[] => last3PlayedBy(name).map((s) => s.points);
+const last3Of = (name: string, team: string) => last3PlayedBy(name).map(({ series, points }) => ({ opponent: opponent(series, team), points }));
 
 /** Each player's card words, by name; his ranks are among his role in Stats (form is season points over the weeks, so it ranks as they do). */
 const CARDS: Record<string, Pick<PickStats, "among"> & Pick<PickPlayer, "priceMove" | "news">> = {
@@ -100,7 +101,7 @@ const player = (p: PickTeamPick): PickPlayer => {
       ownedRank: rankAmong(p.name, (o) => o.ownedPct),
       season: points,
       seasonRank: byPoints,
-      last3: last3Of(p.name),
+      last3: last3Of(p.name, p.team),
     },
     ...head,
   };
@@ -108,7 +109,7 @@ const player = (p: PickTeamPick): PickPlayer => {
 
 export const PICK_TEAM_DATA: PickTeamData = {
   account: SIGNED_IN,
-  week: weekLine(COMPETITION, 4),
+  weekNumber: 4,
   players: Object.fromEntries(PICK_TEAM_SQUAD.map((p) => [playerId(p.name), player(p)])),
   series: WEEK4_SERIES,
   deadline: WEEK4_DEADLINE,
@@ -131,12 +132,10 @@ export const SAVED_TEAM: PickTeam = {
   captain: markOf("C"),
 };
 
-/** The three states the picture folder draws. */
-export const PICK_TEAM_STATES: Record<"rift" | "cards" | "swap", PickState> = {
-  /** 1440.png: Rift view, Faker tapped (Bdd lit to swap with him), no changes. */
-  rift: { saved: SAVED_TEAM, draft: SAVED_TEAM, view: "rift", selected: "faker" },
-  /** 1440-cards.png: Card view, Faker tapped. */
-  cards: { saved: SAVED_TEAM, draft: SAVED_TEAM, view: "cards", selected: "faker" },
-  /** 1440-swap.png: Siwoo, the Flex, tapped (Zeus and both bench players lit), Bench Boost on and unsaved. */
-  swap: { saved: SAVED_TEAM, draft: { ...SAVED_TEAM, buff: "benchBoost" }, view: "rift", selected: "siwoo" },
+/** The states the page opens in, in dev. */
+export const PICK_TEAM_STATES: Record<"pick" | "swap", PickState> = {
+  /** 1440.png: Faker tapped (Bdd framed to swap with him), no changes. */
+  pick: { saved: SAVED_TEAM, draft: SAVED_TEAM, selected: "faker" },
+  /** Mid-swap: Siwoo, the Flex, tapped (Zeus and both bench players framed), Bench Boost on and unsaved. */
+  swap: { saved: SAVED_TEAM, draft: { ...SAVED_TEAM, buff: "benchBoost" }, selected: "siwoo" },
 };

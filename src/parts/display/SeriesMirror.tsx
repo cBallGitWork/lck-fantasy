@@ -81,11 +81,12 @@ function byDay(series: readonly MirrorSeries[]): MirrorSeries[][] {
  * 10 and 20; plate.md, Rules 13). The day is named once, at the left of its first row, a thin rule between days. A
  * series that holds one of your starters has its time lit, his role's icon beside his team on the row's outer side,
  * and beside the icon, never on it, the Captain's small C and the warning triangle. On a phone the lit time stands
- * alone. Every row opens its Series page (spec/12, Series page).
+ * alone. Every row opens its Series page (spec/12, Series page). `columns` is Pick Team's (approved/pick-team/, What
+ * binds 8): a column a day across the page, the day over its rows; rows by day again on a narrow window.
  */
-export function SeriesMirror({ series }: { series: readonly MirrorSeries[] }) {
+export function SeriesMirror({ series, columns = false }: { series: readonly MirrorSeries[]; columns?: boolean }) {
   return (
-    <div className="series-mirror">
+    <div className={cx("series-mirror", columns && "series-mirror--columns")}>
       {byDay(series).map((day) => (
         <div key={day[0]?.id} className="series-mirror__day">
           {day.map((one, i) => {
@@ -98,9 +99,9 @@ export function SeriesMirror({ series }: { series: readonly MirrorSeries[] }) {
                 <Starters starters={home} side="home" />
                 <GoLink go={seriesGo(one.id)} className="series-mirror__go" label={seriesSaid(one.home, one.away, `${one.day} ${one.local}`)}>
                   <b className="series-mirror__code series-mirror__code--home">{one.home}</b>
-                  <Crest team={one.home} size="crestGame" />
+                  <Crest team={one.home} size={columns ? "crestCell" : "crestGame"} />
                   <span className={cx("series-mirror__time", yours && "series-mirror__time--lit")}>{one.result ?? one.local}</span>
-                  <Crest team={one.away} size="crestGame" />
+                  <Crest team={one.away} size={columns ? "crestCell" : "crestGame"} />
                   <b className="series-mirror__code">{one.away}</b>
                 </GoLink>
                 <Starters starters={away} side="away" />

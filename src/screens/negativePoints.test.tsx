@@ -48,7 +48,7 @@ function belowZero<T>(data: T): T {
 }
 
 /** Pick Team's players, each season and last series below zero: its data names points by those. */
-const pickPlayersBelowZero = Object.fromEntries(Object.entries(PICK_TEAM_DATA.players).map(([id, p]) => [id, { ...p, stats: p.stats && { ...p.stats, season: -7, last3: p.stats.last3.map(() => -7) } }]));
+const pickPlayersBelowZero = Object.fromEntries(Object.entries(PICK_TEAM_DATA.players).map(([id, p]) => [id, { ...p, stats: p.stats && { ...p.stats, season: -7, last3: p.stats.last3.map((one) => ({ ...one, points: -7 })) } }]));
 
 const picker = { streams: STREAMS, picked: DEFAULT_STREAM, onPick: noop };
 const following = { onCheer: noop, onAccept: noop, onDecline: noop, onUnfollow: noop, onRemove: noop, onBlock: noop };
@@ -73,7 +73,7 @@ test.each([
   ["Compare", <HeadToHead left={belowZero(FAKER)} right={belowZero(COMPARE_PLAYERS.Chovy!)} />],
   ["Compare's search", <PickSecond first={FAKER} rows={belowZero(SEARCH_ROWS)} canPick={() => true} onPick={noop} />],
   ["Stats", <StatsPage account={null} view={START_VIEW} rows={belowZero(SEASON_PLAYERS)} spans={SPANS} onChange={noop} />],
-  ["Pick Team, a player's card open", <PickTeamView data={{ ...PICK_TEAM_DATA, players: pickPlayersBelowZero }} state={PICK_TEAM_STATES.rift} dispatch={noop} />],
+  ["Pick Team, a player's card open", <PickTeamView data={{ ...PICK_TEAM_DATA, players: pickPlayersBelowZero }} state={PICK_TEAM_STATES.pick} dispatch={noop} />],
   ["Transfers", <TransfersPage {...TRANSFERS_PICTURE} squad={belowZero(TRANSFERS_PICTURE.squad)} players={belowZero(TRANSFERS_PICTURE.players)} />],
   ["Transfers' List view", <TransfersPage {...TRANSFERS_PICTURE} squad={belowZero(TRANSFERS_PICTURE.squad)} view={TRANSFER_VIEWS[1]} />],
 ])("points below zero read −7, never -7, on %s", (_, page) => {

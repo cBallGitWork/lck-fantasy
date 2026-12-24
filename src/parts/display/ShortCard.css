@@ -1,0 +1,140 @@
+/* The short player card (approved/pick-team/): no box round it; its head, then ruled rows. */
+.short-card {
+  min-width: 0;
+}
+.short-card__who {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--s-4);
+}
+/* The team's bar, its code, then his name in the wide face; a long one steps down a size, and wraps before it is cut. */
+.short-card__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s-2);
+  font-size: var(--size-mark);
+  line-height: var(--lh-snug);
+}
+.short-card__name--long {
+  font-size: var(--size-head);
+}
+.short-card__name > .team-bar {
+  height: 1em;
+  margin-right: 0;
+  box-shadow: 0 0 0 var(--m-rule) var(--bar-edge);
+}
+.short-card__team {
+  font-weight: var(--w-bold);
+}
+.short-card__handle {
+  font-family: var(--font-display);
+  font-size: 0.9em;
+  font-weight: var(--w-heavy);
+  letter-spacing: var(--track-head);
+}
+.short-card__role {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+  font-size: var(--size-lead);
+  font-weight: var(--w-bold);
+}
+.short-card__price {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+  font-size: var(--size-lead);
+}
+.short-card__price b {
+  font-weight: var(--w-heavy);
+}
+/* The move's chip: base.css's rise and fall, at the card's size. */
+.short-card__move {
+  padding: var(--s-1) var(--s-2);
+  font-size: var(--size-sub);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.short-card__move::before {
+  margin-right: var(--s-1);
+}
+/* His news, where he has any: the dark plate's line under his head. */
+.short-card__news {
+  margin-top: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+}
+/* The group his ranks are among, said once over their column. */
+.short-card__among {
+  display: flex;
+  margin-top: var(--s-4);
+  align-items: center;
+  justify-content: flex-end;
+  height: var(--s-6);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+}
+.short-card__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--m-short-card-figure) var(--m-short-card-rank);
+  align-items: center;
+  height: var(--m-short-card-row);
+  border-top: var(--m-rule) solid var(--rule);
+  font-weight: var(--w-bold);
+}
+.short-card__figure {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+  text-align: right;
+}
+.short-card__rank {
+  text-align: right;
+}
+/* His last series: three across, a thin rule between two. */
+.short-card__last {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: var(--s-3) 0;
+  border-top: var(--m-rule) solid var(--rule);
+}
+.short-card__last > dt {
+  grid-column: 1 / -1;
+  margin-bottom: var(--s-2);
+  font-weight: var(--w-bold);
+}
+.short-card__series {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding-right: var(--s-2);
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+  white-space: nowrap;
+}
+.short-card__series + .short-card__series {
+  padding-left: var(--s-2);
+  border-left: var(--m-rule) solid var(--rule);
+}
+.short-card__series:last-child {
+  padding-right: 0;
+}
+.short-card__series > b {
+  margin-left: auto;
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+}
+/* His state and keys, then his full card, between two rules. */
+.short-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-4);
+  min-height: var(--m-short-card-foot);
+  padding: var(--s-2) 0;
+  border-top: var(--m-rule) solid var(--rule);
+  border-bottom: var(--m-rule) solid var(--rule);
+}

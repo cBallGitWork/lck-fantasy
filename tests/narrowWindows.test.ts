@@ -14,8 +14,6 @@ import { START_TIMEOUT, startApp, type RunningApp } from "./support/browser";
 const PHONES = [320, 390] as const;
 const ZOOMED = { width: 1440 / 2, height: 900 / 2 };
 const PICK_TEAM = DEV_STATES.filter((s) => s.page === "pick-team");
-/** Rift view's states: Card view has no phone picture yet, so the phone checks leave it out. */
-const RIFT_VIEW = PICK_TEAM.filter((s) => s.state !== "cards");
 /** Each page's first approved state, for the top bar. */
 const PAGES = DEV_STATES.filter((s, i) => DEV_STATES.findIndex((t) => t.page === s.page) === i);
 
@@ -39,13 +37,13 @@ async function open(url: string, viewport: { width: number; height: number }): P
 /** How wide the page is: wider than the window means a sideways scroll. */
 const pageWidth = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth);
 
-test("Pick Team's Rift view at 320 and 390: no sideways scroll, and every key and link at least 44 each way", async () => {
+test("Pick Team at 320 and 390: no sideways scroll, and every key and link at least 44 each way", async () => {
   for (const width of PHONES) {
-    for (const state of RIFT_VIEW) {
+    for (const state of PICK_TEAM) {
       const page = await open(state.url, { width, height: 844 });
       expect(await pageWidth(page), `${state.state} at ${width}`).toBe(width);
       const small = await page.evaluate((min) => {
-        const targets = [...document.querySelectorAll<HTMLElement>("button, a[href]")].filter((e) => e.checkVisibility() && !e.closest(".page-frame__skip"));
+        const targets = [...document.querySelectorAll<HTMLElement>("button, a[href], [role=button]")].filter((e) => e.checkVisibility() && !e.closest(".page-frame__skip"));
         return targets
           .map((e) => ({ name: e.textContent?.trim() || e.getAttribute("aria-label"), box: e.getBoundingClientRect() }))
           .filter(({ box }) => box.width < min || box.height < min)
@@ -61,9 +59,9 @@ test("Pick Team at 200% zoom: one column, nothing over anything else, no sideway
   for (const state of PICK_TEAM) {
     const page = await open(state.url, ZOOMED);
     expect(await pageWidth(page), state.state).toBe(ZOOMED.width);
-    // The board, the views, the buffs and the tapped player's card each stand clear of the others, and so
-    // does each tile on the Rift.
-    const groups = [[".page-head__views", ".pick-team__buffs", ".pick-team__rift, .pick-team__cards", ".player-panel"], [".pick-team__rift .tile"]];
+    // The head, the starters, the bench, the tapped player's card, the buffs and the week's series each stand clear
+    // of the others, and so does each of the nine slots.
+    const groups = [[".pick-team__head", ".pick-team__slots", ".pick-team__bench", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work .starter-slot"]];
     for (const selectors of groups) {
       const boxes = await page.evaluate((list) => {
         const found = list.length === 1 ? [...document.querySelectorAll(list[0] ?? "")] : list.map((s) => document.querySelector(s));

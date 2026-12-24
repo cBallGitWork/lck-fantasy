@@ -4,7 +4,7 @@ import type { FunctionArgs } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import { freesTransfers } from "../../../convex/squads/buffs";
 import { allPicks, type StarterSlot } from "../../../convex/squads/squad";
-import { momentIn, refusalLine, weekLine, WON_PER_M } from "../../parts";
+import { momentIn, refusalLine, WON_PER_M } from "../../parts";
 import { BENCH_SLOTS, isBench, RIFT_SLOT_OF, SQUAD_SLOTS, STARTER_SLOT_OF, type SquadSlot } from "../../rift";
 import { doesOf, heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
 import type { PickPlayer, PickTeamData } from "./fixtures";
@@ -53,10 +53,12 @@ export function dataOf(week: ServerWeek, onSale: OnSale, zone: string): PickTeam
   const players = heldOf(week, onSale).map(({ pick, name, price }): PickPlayer => ({
     id: pageId(pick), name, team: pick.teamId, role: RIFT_SLOT_OF[pick.role], priceM: price / WON_PER_M, stats: null,
   }));
-  const { split, ...facts } = weekFacts(week, zone);
+  const { account, deadline, nextDeadline } = weekFacts(week, zone);
   return {
-    ...facts,
-    week: weekLine(split, week.gameweek),
+    account,
+    deadline,
+    nextDeadline,
+    weekNumber: week.gameweek,
     players: Object.fromEntries(players.map((p) => [p.id, p])),
     series: [],
     buffs: week.buffs.filter((buff) => !freesTransfers(buff)).map(({ name, effect, playedIn }) => ({ name, does: doesOf(name), here: effect, ...(playedIn !== null && { playedWeek: playedIn }) })),

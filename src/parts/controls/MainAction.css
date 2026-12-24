@@ -16,6 +16,12 @@
 .main-action--wide .main-action__key {
   flex: 1;
 }
+.main-action--tall {
+  align-self: stretch;
+}
+.main-action--tall .main-action__key {
+  align-self: stretch;
+}
 /* The filled key, one a page (plate.md, Parts). Its edge is unseen until the key is off, when `.key-off` greys it. */
 .main-action__key {
   font: inherit;

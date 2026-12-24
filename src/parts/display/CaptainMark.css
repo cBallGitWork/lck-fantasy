@@ -26,11 +26,49 @@
   height: var(--m-mark-series);
   font-size: var(--size-small);
 }
+/* On a short slot's tile (approved/pick-team/). */
+.captain-mark--short {
+  width: var(--m-mark-short);
+  height: var(--m-mark-short);
+  font-size: var(--size-sub);
+  box-shadow: 0 0 0 var(--m-rule-bold) var(--keyline);
+}
+/* Captain as a state: the C ringed, then the word. */
+.captain-mark--state {
+  width: var(--m-mark-state);
+  height: var(--m-mark-state);
+  font-size: var(--size-label);
+  box-shadow: 0 0 0 var(--m-rule-heavy) var(--keyline);
+}
+.captain-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
 @media (max-width: 600px) {
   .captain-mark--tile {
     width: var(--m-mark-slot-phone);
     height: var(--m-mark-slot-phone);
     font-size: var(--size-label);
     box-shadow: 0 0 0 var(--m-rule-heavy) var(--keyline);
+  }
+  .captain-mark--short {
+    width: var(--m-mark-slot-phone);
+    height: var(--m-mark-slot-phone);
+    font-size: var(--size-small);
+    box-shadow: 0 0 0 var(--m-rule-heavy) var(--keyline);
+  }
+  .captain-mark--state {
+    width: var(--m-mark-slot-phone);
+    height: var(--m-mark-slot-phone);
+    font-size: var(--size-small);
+  }
+  .captain-state {
+    gap: var(--s-2);
+    font-size: var(--size-label);
   }
 }

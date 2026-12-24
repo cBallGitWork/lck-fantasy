@@ -15,10 +15,10 @@ export const takesPaleKeyline = (tile: string, keyline: string = color.keyline) 
 /**
  * A team's shirt on a solid tile of the team's colour, at full strength (plate.md, The look), a line round the shirt
  * cut to its own shape. `slot` is a starter's tile, as wide as its slot; `row` the small tile of a bench row and the
- * warning bar. What it is given lies over it: the Captain's C, a player's news. Unseen by a screen reader, as the
+ * warning bar; `card` the square one that leads the short player card. What it is given lies over it: the Captain's C, a player's news. Unseen by a screen reader, as the
  * player's name beside it names him.
  */
-export function ShirtTile({ team, size, className, children }: { team: string; size: "slot" | "row"; className?: string; children?: ReactNode }) {
+export function ShirtTile({ team, size, className, children }: { team: string; size: "slot" | "row" | "card"; className?: string; children?: ReactNode }) {
   const colour = teamColour(team);
   const shirt = kitUrl(team);
   return (

@@ -1,100 +1,80 @@
-import type { ReactNode } from "react";
-import { cx, DOT, money, LinkGo, NONE, oneDecimal, ordinal, pct, pointsOf, PriceMove, Tag } from "../../parts";
+import { CaptainState, FootPlayer, LinkGo, money, NONE, oneDecimal, ordinal, pct, pointsOf, ShortCard } from "../../parts";
 import { cardGo } from "../../paths";
-import { isBench, markKey, PlayerPanel, ROLE_NAME } from "../../rift";
+import { isBench, markKey, ROLE_NAME } from "../../rift";
 import type { PickPlayer } from "./fixtures";
 import type { ViewProps } from "./format";
 import { DOUBLE_CAPTAIN, slotOf } from "./model";
-import { among, secondCaptainKey, WORDS } from "./words";
+import { among, flexPlays, secondCaptainKey, WORDS } from "./words";
+
+type CardProps = Omit<ViewProps, "data"> & { player: PickPlayer };
 
 /**
- * The tapped player's card, as the approved picture: his crest, price and last move; news; form, owned
- * and season each with its rank, the group said once over the ranks; last 3 series; his keys. His series
- * are on his tile.
+ * The tapped player's short card (approved/pick-team/, What binds 9): his shirt, his team and name, role and price
+ * with its last move; his news; form, owned and season each with its rank, the group said once over the ranks; his
+ * last 3 series; then Captain as a state or its key, and his full card. His series are on his slot.
  */
-export function PlayerCard({ state, player: p, dispatch }: Omit<ViewProps, "data"> & { player: PickPlayer }) {
-  const slot = slotOf(state.draft, p.id);
-  const role = slot === "flex" ? `${ROLE_NAME.flex}${DOT}${WORDS.plays} ${ROLE_NAME[p.role]}` : ROLE_NAME[p.role];
-  const move = p.priceMove;
-  const { stats } = p;
+export function PlayerCard({ state, player: p, dispatch }: CardProps) {
+  const { stats, priceMove: move } = p;
+  const rank = (place: number | undefined) => (place === undefined ? undefined : ordinal(place));
   return (
-    <PlayerPanel
-      name={p.name}
-      team={p.team}
-      meta={
-        <>
-          {[p.team, role, money(p.priceM)].join(DOT)} {move !== undefined && <PriceMove money={move} />}
-        </>
-      }
-      onClose={() => dispatch({ type: "close" })}
-    >
-      {p.news && (
-        <div className="pick-team__news">
-          <Tag>{p.news.flag}</Tag> {p.news.note}
-        </div>
-      )}
-      {stats && <p className="pick-team__among quiet">{among(stats.among)}</p>}
-      <dl className="pick-team__rows">
-        <Row k={WORDS.form} figure={stats && oneDecimal(stats.form)} rank={stats?.formRank} />
-        <Row k={WORDS.owned} figure={stats && pct(stats.ownedPct)} rank={stats?.ownedRank} />
-        <Row k={WORDS.season} figure={stats && pointsOf(stats.season)} rank={stats?.seasonRank} />
-        <div className="pick-team__row">
-          <dt className="pick-team__label">{WORDS.last3}</dt>
-          <dd className="pick-team__last3 num">
-            {stats ? stats.last3.map((points, i) => <b key={i}>{pointsOf(points)}</b>) : <b>{NONE}</b>}
-          </dd>
-        </div>
-      </dl>
-      <CardKeys state={state} player={p} starter={slot !== undefined && !isBench(slot)} dispatch={dispatch} />
-    </PlayerPanel>
-  );
-}
-
-/** A figure and its rank in its own column: `Form  19.3  1st`; `—` where there is none yet. */
-function Row({ k, figure, rank }: { k: string; figure: string | null; rank?: number }) {
-  return (
-    <div className="pick-team__row">
-      <dt className="pick-team__label">{k}</dt>
-      <dd className="num">
-        <b>{figure ?? NONE}</b>
-        <span className="pick-team__rank quiet">{rank !== undefined && ordinal(rank)}</span>
-      </dd>
+    <div className="pick-team__card">
+      <ShortCard
+        team={p.team}
+        name={p.name}
+        role={slotOf(state.draft, p.id) === "flex" ? `${ROLE_NAME.flex}${flexPlays(ROLE_NAME[p.role])}` : ROLE_NAME[p.role]}
+        price={money(p.priceM)}
+        move={move ? { up: move > 0, amount: money(Math.abs(move)) } : undefined}
+        news={p.news}
+        among={stats ? among(stats.among) : undefined}
+        rows={[
+          { label: WORDS.form, figure: stats ? oneDecimal(stats.form) : NONE, rank: rank(stats?.formRank) },
+          { label: WORDS.owned, figure: stats ? pct(stats.ownedPct) : NONE, rank: rank(stats?.ownedRank) },
+          { label: WORDS.season, figure: stats ? pointsOf(stats.season) : NONE, rank: rank(stats?.seasonRank) },
+        ]}
+        last={{ label: WORDS.last3, series: stats ? stats.last3.map((one) => ({ opponent: one.opponent, points: pointsOf(one.points) })) : [{ points: NONE }] }}
+      >
+        <CardKeys state={state} player={p} dispatch={dispatch} />
+      </ShortCard>
     </div>
   );
 }
 
-/**
- * The card's keys: Make Captain, or `✓ Captain` as a state on the Captain (gold edge and words on
- * `--bar`, never filled); while Double Captain is on, every other starter's `Make 2nd Captain`, or
- * `✓ 2nd Captain` on the second Captain (spec/04); Full card ›. A swap needs no key: the players he
- * can swap with are lit on the board. The coach, and a bench player, have only Full card.
- */
-function CardKeys({ state, player: p, starter, dispatch }: Omit<ViewProps, "data"> & { player: PickPlayer; starter: boolean }) {
-  const full = <LinkGo go={cardGo(p.id, p.role === "coach", "pickTeam")}>{WORDS.fullCard}</LinkGo>;
-  if (p.role === "coach" || !starter) return <div className="pick-team__keys">{full}</div>;
-  const { captain, secondCaptain, buff } = state.draft;
-  const captainOn = captain === p.id;
-  const secondOn = secondCaptain === p.id;
+/** The phone's one row for the tapped player, in the foot of the window in place of his card (What binds 19). */
+export function PlayerFoot({ state, player: p, dispatch }: CardProps) {
   return (
-    <div className="pick-team__keys">
-      <MarkKey on={captainOn} onClick={() => dispatch({ type: "makeCaptain", id: p.id })}>
-        {markKey("C", captainOn)}
-      </MarkKey>
-      {buff === DOUBLE_CAPTAIN && !captainOn && (
-        <MarkKey on={secondOn} onClick={() => dispatch({ type: "makeSecondCaptain", id: p.id })}>
-          {secondCaptainKey(secondOn)}
-        </MarkKey>
+    <FootPlayer team={p.team} name={p.name}>
+      <CardKeys state={state} player={p} dispatch={dispatch} />
+    </FootPlayer>
+  );
+}
+
+/**
+ * Captain as a state on the Captain, never a key; `Make Captain` on every other starter; while Double Captain is on,
+ * `2nd Captain` as the second's state and `Make 2nd Captain` on the rest (spec/04); then `Full card ›`. A swap needs
+ * no key: those he can swap with carry the frame and the swap mark. The coach, and a bench player, have only Full card.
+ */
+function CardKeys({ state, player: p, dispatch }: CardProps) {
+  const slot = slotOf(state.draft, p.id);
+  const full = <LinkGo go={cardGo(p.id, p.role === "coach", "pickTeam")}>{WORDS.fullCard}</LinkGo>;
+  if (p.role === "coach" || slot === undefined || isBench(slot)) return full;
+  const { captain, secondCaptain, buff } = state.draft;
+  const second = buff === DOUBLE_CAPTAIN;
+  return (
+    <>
+      {captain === p.id ? (
+        <CaptainState />
+      ) : (
+        <button type="button" className="pick-team__key key-outlined" onClick={() => dispatch({ type: "makeCaptain", id: p.id })}>
+          {markKey("C", false)}
+        </button>
+      )}
+      {second && secondCaptain === p.id && <CaptainState word={secondCaptainKey(true)} />}
+      {second && captain !== p.id && secondCaptain !== p.id && (
+        <button type="button" className="pick-team__key key-outlined" onClick={() => dispatch({ type: "makeSecondCaptain", id: p.id })}>
+          {secondCaptainKey(false)}
+        </button>
       )}
       {full}
-    </div>
-  );
-}
-
-/** A Captain's key: pressed, and a state rather than an action, while he wears that C. */
-function MarkKey({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button type="button" className={cx("pick-team__key key-outlined", on && "pick-team__key--on")} aria-pressed={on} onClick={onClick}>
-      {children}
-    </button>
+    </>
   );
 }

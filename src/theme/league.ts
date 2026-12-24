@@ -25,6 +25,9 @@ type LeagueColour =
   | "lit"
   | "litInk"
   | "keyline"
+  | "frame"
+  | "frameInk"
+  | "wash"
   | "barEdge"
   | "scrim"
   | "screen"
@@ -90,6 +93,11 @@ const lck: League = {
     litInk: "#FFFFFF",
     /** The line round a shirt on its team's colour. */
     keyline: "#1B1730",
+    /** The frame round a tapped slot and those it can swap with, the swap mark's square, and the words on it. */
+    frame: "#F4F5FC",
+    frameInk: "#1B1730",
+    /** What a lowered tile fades towards: the ground itself. */
+    wash: "#1B1730",
     /** The line that holds a pale team bar off a pale ground: none needed on this one. */
     barEdge: "transparent",
     /** The page behind a sheet. */
@@ -133,6 +141,11 @@ const lec: League = {
     lit: "#0B1238",
     litInk: "#FFFFFF",
     keyline: "#0B1238",
+    /** White here, with the keyline round it, so it shows on the light ground. */
+    frame: "#FFFFFF",
+    frameInk: "#0B1238",
+    /** A pale wash, so a lowered shirt turns pastel, never muddy with the ground's blue. */
+    wash: "#F2F7FC",
     barEdge: "rgba(11, 18, 56, 0.45)",
     scrim: "rgba(11, 18, 56, 0.64)",
     screen: "#0B1238",

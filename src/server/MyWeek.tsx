@@ -27,7 +27,7 @@ const NOTHING_ON_SALE: MyWeekRead["market"] = { picks: [], teams: [] };
  * sale for it. It shows what the server holds now, a save made on another page included. Loading until both are
  * read, and the season's end once every deadline has passed.
  */
-export function MyWeek({ page, hangul, children }: { page: "pickTeam" | "transfers"; hangul: string; children: (read: MyWeekRead) => ReactNode }) {
+export function MyWeek({ page, hangul, children }: { page: "pickTeam" | "transfers"; hangul?: string; children: (read: MyWeekRead) => ReactNode }) {
   const week = useQuery(api.squads.weekStore.myWeek, REGION_SEASON);
   const market = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
   const simNow = week?.simNow ?? null;

@@ -16,5 +16,5 @@ export const run = (state: PickState, ...actions: PickAction[]) => actions.reduc
 
 export const view = (state: PickState) => <PickTeamView data={PICK_TEAM_DATA} state={state} dispatch={noop} />;
 
-/** Rift view with nobody tapped. */
-export const NONE_TAPPED: PickState = { ...PICK_TEAM_STATES.rift, selected: undefined };
+/** The page with nobody tapped. */
+export const NONE_TAPPED: PickState = { ...PICK_TEAM_STATES.pick, selected: undefined };

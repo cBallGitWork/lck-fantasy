@@ -93,12 +93,12 @@ describe("one figure a player a week", () => {
 describe("one card a player", () => {
   test("Pick Team, Transfers, Compare and the cards give the same last 3, T1 v DK so far", () => {
     const faker = [11, 12, 5];
-    expect(PICK_TEAM_DATA.players.faker?.stats?.last3).toEqual(faker);
+    expect(PICK_TEAM_DATA.players.faker?.stats?.last3.map((s) => s.points)).toEqual(faker);
     expect(CARD_FROM_PICK_TEAM.past.map((s) => s.points)).toEqual(faker);
     expect(TRANSFERS_NOW.cards.faker?.last3.map((s) => s.points)).toEqual(faker);
     expect(FAKER.last3.map((s) => s.points)).toEqual(faker);
     expect(KKOMA.last3.map((s) => s.points)).toEqual(FROM_PICK_TEAM.past.map((s) => s.points));
-    expect(PICK_TEAM_DATA.players.kkoma?.stats?.last3).toEqual(FROM_PICK_TEAM.past.map((s) => s.points));
+    expect(PICK_TEAM_DATA.players.kkoma?.stats?.last3.map((s) => s.points)).toEqual(FROM_PICK_TEAM.past.map((s) => s.points));
   });
 
   test("Pick Team, Transfers, Compare and the cards rank him the same among his role", () => {

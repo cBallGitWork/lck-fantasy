@@ -1,211 +1,347 @@
 /* Pick Team (docs/design/approved/pick-team/), every value a token. The phone is the theme's `measure.phone`
    (a media query can't read a token). */
 
-/* Rift view: the Rift at the main column's left, as big as the first screen allows; beside it a column
-   the Rift's height of three panels: the buffs, the bench, then Save (plate.md, The Rift). */
-.pick-team__object {
-  display: grid;
-  gap: var(--s-2) var(--s-4);
-}
-.pick-team__object--rift {
-  grid-template-columns: minmax(0, 1fr) var(--m-pick-column);
-  grid-template-rows: auto 1fr auto;
-  grid-template-areas:
-    "rift buffs"
-    "rift bench"
-    "rift save";
-}
-.pick-team__object--rift .pick-team__buffs {
-  grid-area: buffs;
-}
-.pick-team__object--rift .pick-team__bench {
-  grid-area: bench;
-}
-.pick-team__object--rift .pick-team__save {
-  grid-area: save;
-}
-.pick-team__rift {
-  grid-area: rift;
-  align-self: start;
-  width: min(100%, calc(100svh - var(--m-rift-top)));
+/* A section's name: display capitals over its rows. */
+.pick-team__label {
+  margin-bottom: var(--s-3);
+  font-family: var(--font-display);
+  font-size: var(--size-body);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  text-transform: uppercase;
 }
 
-/* Card view (approved/pick-team/1440-cards.png): the seven cards in a row; under them the bench panel, its
-   two cards each a starter's width, with Buffs beside it, level at top and foot; then Save as one bar. */
-.pick-team__object--cards {
-  grid-template-columns: calc((100% - 6 * var(--s-2)) / 7 * 2 + var(--s-2) + 2 * var(--s-4) + 2 * var(--m-rule)) minmax(0, 1fr);
-  grid-template-areas:
-    "cards cards"
-    "bench buffs"
-    "save save";
+/* The head (What binds 1): the page's name and the week at the left; the deadline and its countdown at the right,
+   on the region's backdrop, which runs out to the page's edge. */
+.pick-team__head {
+  display: flex;
+  align-items: center;
   gap: var(--s-4);
+  min-height: calc(var(--s-8) + var(--s-6));
+  margin-top: calc(-1 * var(--s-5));
 }
-.pick-team__cards {
-  grid-area: cards;
+.pick-team__title {
+  font-size: var(--size-title);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
 }
-.pick-team__object--cards .pick-team__bench {
-  grid-area: bench;
+.pick-team__week {
+  flex: 1;
+  align-self: center;
+  padding-top: var(--s-3);
+  font-size: var(--size-head);
+  font-weight: var(--w-bold);
+  white-space: nowrap;
 }
-/* The buffs share the bench's height, a row each. */
-.pick-team__object--cards .pick-team__buffs {
-  grid-area: buffs;
+.pick-team__due {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  justify-content: space-between;
+  gap: var(--s-5);
+  min-width: var(--m-pick-due);
+  margin-left: auto;
+}
+.pick-team__due .pick-team__backdrop {
+  inset: 0 calc(-1 * var(--s-7)) 0 auto;
+  width: var(--m-pick-backdrop);
+}
+.pick-team__deadline {
   display: flex;
   flex-direction: column;
+  gap: var(--s-1);
+  white-space: nowrap;
 }
-.pick-team__object--cards .pick-team__buff-list {
-  flex: 1;
-  display: grid;
-  grid-auto-rows: 1fr;
+.pick-team__deadline-label {
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
 }
-.pick-team__object--cards .pick-team__save {
-  grid-area: save;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-4);
+.pick-team__deadline b {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
 }
-.pick-team__object--cards .pick-team__changes {
-  margin-bottom: 0;
+.pick-team__count {
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  white-space: nowrap;
 }
-.pick-team__object--cards .pick-team__save-key {
-  width: var(--m-pick-save);
+.pick-team__count small {
+  margin: 0 var(--s-3) 0 var(--s-1);
+  font-size: var(--size-head);
+}
+.pick-team__count > :last-child small {
+  margin-right: 0;
 }
 
-/* Save: the changes and Reset on one line, Save team under them, as wide as the panel. */
-.pick-team__changes {
+/* The work area, under a heavy rule the page's width (What binds 2): the starters, the bench and the week's series
+   at the left; at the right, past a thin rule, the card's column. A window too narrow for the seven slots beside
+   the card stands them one over the other: the column wraps under, and takes the row's width. */
+.pick-team__work {
   display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  margin-bottom: var(--s-2);
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--s-5);
+  margin: 0 calc(-1 * var(--s-7));
+  padding: var(--s-4) var(--s-7) 0;
+  border-top: var(--m-rule-bold) solid var(--ink);
 }
+.pick-team__stage {
+  flex: 1 1 var(--m-pick-stage);
+  min-width: 0;
+}
+.pick-team__side {
+  flex: 999 1 var(--m-pick-card-min);
+  min-width: 0;
+  max-width: max(var(--m-pick-card), calc((var(--m-pick-two-columns) - 100vw) * 999));
+  padding-left: clamp(0rem, calc((100vw - var(--m-pick-two-columns)) * 999), var(--s-5));
+  border-left: var(--m-rule) solid var(--rule);
+  border-left-width: clamp(0rem, calc((100vw - var(--m-pick-two-columns)) * 999), var(--m-rule));
+}
+
+/* The seven starters in one row (What binds 3): five roles, a gap, then the Flex and the Coach; a thin rule between
+   two slots. The row's head room is what a tapped slot rises into. */
+.pick-team__slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) var(--s-4) repeat(2, minmax(0, 1fr));
+}
+.pick-team__slots > :nth-child(6) {
+  grid-column: 7;
+}
+
+/* The bench (What binds 7): its name, then its two thin rows side by side. */
+.pick-team__bench {
+  margin-top: var(--s-5);
+  padding-top: var(--s-4);
+  border-top: var(--m-rule) solid var(--rule);
+}
+.pick-team__bench-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--s-3);
+}
+
+/* The week's series (What binds 8): a column a day. */
+.pick-team__series {
+  margin-top: var(--s-6);
+}
+
+/* The buffs (What binds 11): two ruled rows under the card. */
+.pick-team__buffs {
+  min-width: 0;
+}
+.pick-team__card + .pick-team__buffs {
+  margin-top: var(--s-6);
+}
+
+/* A Captain's key on the card: outlined, 44 high. */
+.pick-team__key {
+  min-height: var(--m-target-phone);
+  padding: 0 var(--s-4);
+  white-space: nowrap;
+}
+
+/* Reset, set apart in the save bar: grey, and doing nothing, until there is a change to drop. */
 .pick-team__reset {
-  min-height: var(--m-target);
+  min-width: var(--m-target-phone);
+  min-height: var(--m-target-phone);
   color: var(--ink);
+  font-weight: var(--w-bold);
 }
 .pick-team__reset--idle {
-  color: var(--quiet);
-}
-.pick-team__save-key {
-  display: flex;
+  color: var(--off-ink);
+  font-weight: var(--w-semi);
 }
 
-/* The tapped player's card: the group his ranks are among, said once over their column; each row a figure and its rank. */
-.pick-team__news {
-  padding: var(--s-2) var(--s-4) 0;
-  color: var(--quiet);
+/* A window narrower than the top bar's one row: 32 each side, and one column, read starters, bench, the card, the
+   buffs, then the week's series. */
+@media (max-width: 1240px) {
+  .pick-team__work {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    margin: 0 calc(-1 * var(--s-6));
+    padding: var(--s-4) var(--s-6) 0;
+  }
+  .pick-team__due .pick-team__backdrop {
+    right: calc(-1 * var(--s-6));
+  }
+  .pick-team__stage {
+    display: contents;
+  }
+  .pick-team__slots {
+    order: 1;
+  }
+  .pick-team__bench {
+    order: 2;
+    margin-top: 0;
+  }
+  /* The card and the buffs side by side. */
+  .pick-team__side {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--s-5) var(--s-6);
+    order: 3;
+  }
+  .pick-team__card + .pick-team__buffs {
+    margin-top: 0;
+  }
+  .pick-team__series {
+    order: 5;
+    margin-top: 0;
+  }
 }
-.pick-team__among {
-  padding: var(--s-2) var(--s-4) 0;
-  text-align: right;
-}
-.pick-team__row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: var(--m-row);
-  padding: 0 var(--s-4);
-  border-top: var(--m-rule) solid var(--rule);
-}
-.pick-team__label {
-  color: var(--quiet);
-}
-.pick-team__rank {
-  display: inline-block;
-  width: var(--m-col-figure);
-  text-align: right;
-}
-.pick-team__last3 {
-  display: flex;
-  gap: var(--s-4);
-}
-.pick-team__keys {
-  display: flex;
-  align-items: center;
-  gap: var(--s-5);
-  padding: var(--s-4);
-  border-top: var(--m-rule) solid var(--rule);
-}
-.pick-team__key {
-  flex: 1;
-  min-height: var(--m-row);
-}
-/* `✓ Captain` is a state, not a key: ink edge and words on --bar, never filled, so Save stays the one filled key (plate.md, Colour). */
-.pick-team__key--on {
-  color: var(--ink);
-  background: var(--bar);
-  border-color: var(--ink);
-  cursor: default;
-}
-
-.pick-team__series {
-  margin-bottom: var(--s-5);
-}
-
-/* A window narrower than the top bar, as 200% zoom on a desk: one column, as the phone
-   (approved/pick-team/390.png). The buffs over the whole Rift, the bench under it, then the changes, Reset
-   and Save stuck to the foot; the side column, the tapped player's card first, follows in the page. */
+/* Narrower still, as 200% zoom on a desk: the slots four a row, the swap mark's room between the rows; the head's
+   two sides one over the other. */
 @media (max-width: 1000px) {
-  .pick-team__object--rift {
+  .pick-team__head {
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    margin-top: 0;
+    padding-bottom: var(--s-3);
+  }
+  .pick-team__due {
+    align-self: auto;
+    min-height: var(--s-8);
+  }
+  .pick-team__slots {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: var(--s-6);
+  }
+  .pick-team__slots > :nth-child(6) {
+    grid-column: auto;
+  }
+  /* The bench's two rows one over the other, the swap mark's room between them. */
+  .pick-team__bench-rows {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-template-areas:
-      "buffs"
-      "rift"
-      "bench"
-      "save";
-  }
-  .pick-team__rift {
-    width: 100%;
-  }
-  .pick-team__object--cards {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "cards"
-      "bench"
-      "buffs"
-      "save";
-  }
-  .pick-team__save {
-    position: sticky;
-    bottom: 0;
-    z-index: 3;
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-  }
-  .pick-team__changes {
-    margin-bottom: 0;
-  }
-  .pick-team__save-key,
-  .pick-team__object--cards .pick-team__save-key {
-    flex: 1;
-    width: auto;
+    row-gap: var(--s-5);
   }
 }
-
-/* The phone (approved/pick-team/390.png): the buffs one row of three tiles, and every target 44 tall (plate.md, Accessibility). */
+/* The phone (What binds 14 to 19): the head in two short lines; the slots short rows, the bench under a heavy rule;
+   the buffs two cells side by side; the card gives way to the tapped player's row in the foot. */
 @media (max-width: 600px) {
-  /* The tiles stand alone, the panel's title kept for a screen reader. */
-  .pick-team__buffs {
-    padding: 0;
-    background: none;
-    border: 0;
+  .pick-team__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title count"
+      "week deadline";
+    position: relative;
+    z-index: 0;
+    align-items: center;
+    gap: var(--s-1) var(--s-3);
+    min-height: 0;
+    padding-bottom: var(--s-2);
   }
-  .pick-team__buffs > :first-child {
-    position: absolute;
-    clip-path: inset(50%);
+  .pick-team__title {
+    grid-area: title;
+    font-size: var(--size-head);
+  }
+  .pick-team__week {
+    grid-area: week;
+    padding: 0;
+    font-size: var(--size-sub);
+    font-weight: var(--w-heavy);
+  }
+  .pick-team__due {
+    display: contents;
+  }
+  .pick-team__due .pick-team__backdrop {
+    inset: 0 calc(-1 * var(--s-4)) auto auto;
+    width: var(--m-pick-backdrop-phone);
+    height: var(--m-pick-backdrop-phone-h);
+  }
+  .pick-team__count {
+    grid-area: count;
+    font-size: var(--size-mark);
+    text-align: right;
+  }
+  .pick-team__count small {
+    margin: 0 var(--s-2) 0 var(--m-rule-heavy);
+    font-size: var(--size-sub);
+  }
+  /* With days in it the countdown steps down, so it stays beside the page's name. */
+  .pick-team__count--long {
+    font-size: var(--size-lead);
+  }
+  .pick-team__count--long small {
+    font-size: var(--size-small);
+  }
+  .pick-team__deadline {
+    flex-direction: row;
+    grid-area: deadline;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: var(--s-2);
+  }
+  .pick-team__deadline-label {
+    font-size: var(--size-small);
+  }
+  .pick-team__deadline b {
+    font-size: var(--size-body);
+  }
+  .pick-team__work {
+    gap: var(--s-4);
+    margin: 0 calc(-1 * var(--s-4));
+    padding: 0 var(--s-3);
+    border-top-width: var(--m-rule-heavy);
+  }
+  .pick-team__slots,
+  .pick-team__bench-rows {
+    display: block;
+  }
+  .pick-team__slots {
+    border-bottom: var(--m-rule) solid var(--rule);
+  }
+  .pick-team__bench {
+    padding-top: var(--s-2);
+    border-top: var(--m-rule-heavy) solid var(--ink);
+  }
+  .pick-team__bench .pick-team__label {
+    margin: 0 var(--s-1) var(--s-2);
+    font-size: var(--size-label);
+  }
+  .pick-team__bench-rows {
+    border-bottom: var(--m-rule) solid var(--rule);
+  }
+  .pick-team__side {
+    display: contents;
+  }
+  .pick-team__card {
+    display: none;
+  }
+  .pick-team__buffs {
+    order: 4;
+    background: var(--bar);
+    border: solid var(--rule);
+    border-width: var(--m-rule) 0;
+  }
+  .pick-team__buffs > .pick-team__label {
+    display: none;
   }
   .pick-team__buff-list {
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    gap: var(--s-2);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .pick-team__reset {
-    min-height: var(--m-target-phone);
-    padding: 0 var(--s-3);
+  .pick-team__buff-list > * + * {
+    border-left: var(--m-rule) solid var(--rule);
   }
   .pick-team__key {
-    min-height: var(--m-target-phone);
+    padding: 0 var(--s-2);
+    font-size: var(--size-label);
+  }
+  .pick-team__reset {
+    padding: 0;
   }
 }

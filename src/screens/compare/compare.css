@@ -6,7 +6,7 @@
   grid-template-columns: 1fr calc(var(--s-7) + var(--s-5)) 1fr;
   align-items: end;
   padding: var(--s-7) var(--s-5) var(--s-4);
-  border-bottom: var(--m-rule) solid var(--line);
+  border-bottom: var(--m-rule) solid var(--rule);
 }
 .compare__face {
   display: flex;
@@ -31,7 +31,7 @@
   display: flex;
   align-items: baseline;
   gap: var(--s-2);
-  font-size: var(--size-title);
+  font-size: var(--size-mark);
   font-weight: var(--w-bold);
   line-height: var(--lh-snug);
 }
@@ -39,15 +39,15 @@
   justify-content: flex-end;
 }
 .compare__hangul {
-  font-size: var(--size-lead);
+  font-size: var(--size-body);
   font-weight: var(--w-regular);
-  color: var(--mid);
+  color: var(--quiet);
 }
 .compare__v {
   text-align: center;
   padding-bottom: var(--s-4);
-  font: var(--w-semi) var(--size-head) var(--font-mono);
-  color: var(--mid);
+  font: var(--w-semi) var(--size-head) var(--font-sans);
+  color: var(--quiet);
 }
 .compare__go {
   display: inline-flex;
@@ -55,7 +55,7 @@
   min-height: var(--m-target);
   margin-top: var(--s-1);
   padding: 0;
-  color: var(--text);
+  color: var(--ink);
 }
 
 /* The head-to-head: the top table, then the lines, each side mirrored about the line's name. */
@@ -72,7 +72,7 @@
 }
 .compare__lines {
   margin-top: var(--s-5);
-  border-top: var(--m-rule-heavy) solid var(--text);
+  border-top: var(--m-rule-heavy) solid var(--ink);
 }
 .compare__label-col {
   width: calc(var(--s-7) * 3 + var(--s-4));
@@ -87,14 +87,13 @@
   padding: var(--s-2);
   font-size: var(--size-small);
   font-weight: var(--w-semi);
-  color: var(--mid);
+  color: var(--quiet);
 }
 .compare__top td,
 .compare__lines td {
   height: var(--m-row);
   padding: 0 var(--s-2);
-  border-top: var(--m-rule) solid var(--line);
-  font-family: var(--font-mono);
+  border-top: var(--m-rule) solid var(--rule);
   font-variant-numeric: tabular-nums;
 }
 .compare__left {
@@ -107,8 +106,8 @@
 .compare__lines td.compare__label {
   text-align: center;
   font-family: var(--font-sans);
-  font-size: var(--size-body);
-  background: var(--bg);
+  font-size: var(--size-sub);
+  background: var(--ground) fixed;
 }
 .compare__better {
   font-weight: var(--w-bold);
@@ -116,17 +115,17 @@
 .compare__rank {
   margin: 0 var(--s-2);
   font: var(--size-small) var(--font-sans);
-  color: var(--mid);
+  color: var(--quiet);
 }
 .compare__move {
   margin-left: var(--s-2);
 }
 .compare__top .compare__row--big td {
   height: calc(var(--s-7) + var(--s-4));
-  font-size: var(--size-title);
+  font-size: var(--size-mark);
 }
 .compare__top .compare__row--big td.compare__label {
-  font-size: var(--size-body);
+  font-size: var(--size-sub);
 }
 .compare__top .compare__row--strip td {
   height: calc(var(--s-7) + var(--s-3));
@@ -146,20 +145,20 @@
   padding: 0 var(--s-2);
   text-align: center;
   font: var(--size-small) var(--font-sans);
-  color: var(--mid);
+  color: var(--quiet);
 }
 .compare__series-points {
-  font: var(--w-semi) var(--size-head) / var(--lh-snug) var(--font-mono);
-  color: var(--text);
+  font: var(--w-semi) var(--size-head) / var(--lh-snug) var(--font-sans);
+  color: var(--ink);
 }
 .compare__series-opp {
-  font-size: var(--size-body);
+  font-size: var(--size-sub);
   font-style: normal;
   line-height: var(--lh-body);
 }
 .compare__series-opp--first {
   font-weight: var(--w-bold);
-  color: var(--text);
+  color: var(--ink);
 }
 
 /* The second player's search. */
@@ -172,10 +171,10 @@
   height: var(--m-row);
   padding: 0 var(--s-3);
   margin-bottom: var(--s-2);
-  border: var(--m-rule) solid var(--text);
-  background: var(--paper);
+  border: var(--m-rule) solid var(--ink);
+  background: var(--ground) fixed;
   font: inherit;
-  color: var(--text);
+  color: var(--ink);
 }
 .compare__group {
   padding: var(--s-3) 0 var(--s-1);
@@ -187,24 +186,20 @@
 .compare__results td {
   height: var(--m-row);
   padding: 0 var(--s-2);
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .compare__result--pick {
   cursor: pointer;
 }
 .compare__result--pick:hover {
-  background: var(--fill);
+  background: var(--bar);
 }
 .compare__result-name {
   font-weight: var(--w-semi);
 }
 
-.compare__result-price {
-  font-family: var(--font-mono);
-}
 .compare__result-points {
   text-align: right;
-  font-family: var(--font-mono);
   font-weight: var(--w-semi);
 }
 .compare__more {

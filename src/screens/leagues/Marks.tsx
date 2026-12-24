@@ -1,5 +1,5 @@
 // Leagues' own marks (approved/leagues/render.js): the 20px mark before each league in the list, and
-// the calendar over a table that hasn't started. Drawn for Flol, in `--text`; the name beside each says it.
+// the calendar over a table that hasn't started. Drawn for Flol, in `--ink`; the name beside each says it.
 import type { ReactNode } from "react";
 import { Crest, Flag, TierCrest } from "../../parts";
 import type { LeagueMark as Mark } from "./types";

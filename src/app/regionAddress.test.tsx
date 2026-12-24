@@ -55,7 +55,7 @@ test("in the LEC every link, money, season and server call is the LEC's, in its 
   expect(site.REGION_SEASON).toEqual({ competition: "LEC", year: 2027 });
   const home = await site.htmlAt("/lec");
   expect(home).toContain('data-screen="home"');
-  expect(home).toContain("--ink:#FF5A1F;");
+  expect(home).toContain("--act:#FF5A1F;");
   const links = [...home.matchAll(/ href="(\/[^"]*)"/g)].map(([, href]) => href);
   expect(links).toContain("/lec");
   expect(links).toContain("/lec/pick-team");

@@ -3,7 +3,7 @@
 **Contents:** [The look](#the-look) · [Frame](#frame) · [Type](#type) · [Colour](#colour) · [Parts](#parts) ·
 [Rules](#rules) · [States](#states) · [Words](#words) · [Never](#never) · [The phone](#the-phone) ·
 [Accessibility](#accessibility) ·
-[What the site still draws with](#what-the-site-still-draws-with) · [Decided](#decided)
+[Decided](#decided)
 
 Every screen is drawn to this file. An approved picture in [approved/](approved/README.md) settles a
 screen's layout (what sits where); this file settles how it is drawn (frame, type, colour, parts,
@@ -41,8 +41,8 @@ from memory.
   round a section. Sections end level across columns, with no dead stretch under one.
 - The thing you act on is in the first screen: above 900 at 1440, in the first 844 on a phone.
 - The foot is Riot's notice with Help, Privacy and Terms at its right, on every page.
-- Gaps follow the reference pages. No scale is set yet: one is set when the look's values are
-  written into `src/theme/`.
+- Gaps come from one scale: 4, 8, 12, 16, 24, 32, 48, 64. A gap in a reference page that is off
+  the scale takes the nearest step when its page is built.
 
 ## Type
 
@@ -53,33 +53,50 @@ from memory.
   are tabular.
 - Nothing under 12. A player's name is one size within a set, never shrunk to fit: the layout gives
   it room.
-- The pages use more sizes than a scale should hold. The sizes are tightened to a few, each with one
-  job, when the values go into `src/theme/`; until then the reference pages' sizes stand.
+- Ten sizes, each with one job: 12 a table's head, a tag, the smallest note; 13 a small-capitals
+  label; 14 secondary lines, chips, the foot; 16 body words, the top bar, a section head, a key;
+  18 a player's name in a row; 22 a row's figure, a sub-head; 30 the wordmark, a big figure in a
+  row, a name on a card; 52 a page's name in its head, a head's smaller figure; 96 a big total;
+  168 Home's countdown. A size in a reference page that is off this list takes the nearest when
+  its page is built.
+- Five weights: 500 body, 600, 700, 800 labels, 900 the display face's heads.
 
 ## Colour
 
-Colours are named by their job, one set a region. The names below are the jobs; each gets its CSS name
-when the look is built into `src/theme/`, and nothing outside `src/theme/` holds a colour (Craig,
-16 Nov 2026). Until then the site draws with Arena's values, kept under
-[What the site still draws with](#what-the-site-still-draws-with).
+Colours are named by their job, one set a region. Each job's name below is its CSS name, held in
+`src/theme/` (`league.ts` for a region's, `game.ts` for the ones every region shares), and nothing
+outside `src/theme/` holds a colour (Craig, 16 Nov 2026). `theme.test.ts` checks the site draws with
+this table.
 
 | Job | LCK | LEC | Use |
 |---|---|---|---|
-| `ground` | #1B1730 | #4F8BF0 to #35E0C4, left to right | the page |
-| `ink` | #FFFFFF | #0B1238 | words and figures, rules that carry weight, the chosen tab |
-| `quiet` | #DEE1F3 | #1F3A6E | secondary words, a role icon's quieter parts |
-| `bar` | ink at 10% | ink at 10% | the quiet tint: a row's ground, the phone's nav rows, small tiles and keys |
-| `rule` | pale sky at 28% | navy at 30% | thin rules |
-| `act` | #FFA584 | #FF5A1F | where you act: the one filled key, the rule under a link |
-| `act-ink` | #1B1730 | #0B1238 | the words on the filled key |
-| `plate` | #353058 | #0B1238 | the dark plate: the warning's bar, a tile's strip |
-| `chip` | #0E0B1D | #FFFFFF | the flat chip under a rise or a fall |
-| `up`, `down` | #3DD68C, #FF5C61 | #08733A, #C2182B | a rise and a fall, with ▲ or ▼ |
-| `star` | #FFD24A | #8A5F00 | Star's star |
-| `lit`, `lit-ink` | #5145C8, #FFFFFF | #0B1238, #FFFFFF | yours inside a line: the lit chip, the lit time of a series you have players in |
-| `captain` | #F2C230 | #F2C230 | the Captain's C, its letter #1B1730 |
-| `warn` | #FFE14D | #FFE14D | the warning's words and triangle, always on the dark plate |
-| `disc` | #FFFFFF | #FFFFFF | the pale disc behind a crest that would sink into its ground |
+| `--ground` | #1B1730 | #4F8BF0 to #35E0C4, left to right | the page |
+| `--ground-flat` | #1B1730 | #42B6DA | the ground as one colour, for a line or a cut-out that can't run between two |
+| `--ink` | #FFFFFF | #0B1238 | words and figures, rules that carry weight, the chosen tab, the focus ring |
+| `--on-ink` | #1B1730 | #FFFFFF | words on a fill of ink |
+| `--quiet` | #DEE1F3 | #13224F | secondary words, a role icon's quieter parts |
+| `--off-ink` | pale sky at 74% | navy at 90% | an off key's words, a figure that doesn't count |
+| `--bar` | pale sky at 10% | navy at 10% | the quiet tint: a row's ground, the phone's nav rows, small tiles and keys |
+| `--mine` | pale sky at 15% | white at 36% | the lifted ground of a row that is yours |
+| `--rule` | pale sky at 28% | navy at 30% | thin rules |
+| `--act` | #FFA584 | #FF5A1F | where you act: the one filled key, the rule under a link |
+| `--act-ink` | #1B1730 | #0B1238 | the words on the filled key |
+| `--plate` | #353058 | #0B1238 | the dark plate: the warning's bar, a tile's strip |
+| `--plate-ink`, `--plate-quiet` | #FFFFFF, #DEE1F3 | #FFFFFF, #C9D5EC | words on the plate, and its quieter words |
+| `--chip` | #0E0B1D | #FFFFFF | the flat chip under a rise or a fall |
+| `--up`, `--down` | #3DD68C, #FF5C61 | #08733A, #C2182B | a rise and a fall, with ▲ or ▼ |
+| `--star` | #FFD24A | #8A5F00 | Star's star |
+| `--lit`, `--lit-ink` | #5145C8, #FFFFFF | #0B1238, #FFFFFF | yours inside a line: the lit chip, the lit time of a series you have players in |
+| `--keyline` | #1B1730 | #0B1238 | the line round a shirt on its team's colour |
+| `--bar-edge` | none | navy at 45% | the line that holds a pale team bar off a pale ground |
+| `--scrim` | near-black at 72% | navy at 64% | the page behind a sheet |
+| `--screen` | #07060F | #0B1238 | a video's own dark |
+| `--motif-a`, `--motif-b` | violet-blue at 62%, pale sky at 16% | navy at 9%, white at 20% | the backdrop behind a head figure: the brush stroke, the slanted bands |
+| `--captain`, `--captain-ink` | #F2C230, #1B1730 | #F2C230, #1B1730 | the Captain's C and its letter |
+| `--warn`, `--warn-ink` | #FFE14D, #17152B | #FFE14D, #17152B | the warning's words and triangle, always on the dark plate; the mark inside the triangle |
+| `--disc` | #FFFFFF | #FFFFFF | the pale disc behind a crest that would sink into its ground |
+
+Pale sky is #DEE1F3, navy #0B1238.
 
 - The act colour is spent only where you act. A page has one filled key.
 - Green and red are a rise and a fall and nothing else, in both regions, always on the flat chip so
@@ -276,49 +293,12 @@ Every page is drawn at 390 in both regions.
 ## Accessibility
 
 - Text 4.5:1 against its ground, large text and marks 3:1, in both regions. The values in this file
-  are the pictures'; each pair is measured when it goes into `src/theme/`, and one that falls short
-  is changed there and here.
+  are the pictures', measured as they went into `src/theme/` (24 Dec 2026); `theme.test.ts` holds
+  each pair. One fell short and was changed: the LEC's quiet words, #1F3A6E in the pictures, read
+  at 3.3:1 on the ground's blue end, so they are #13224F, the player card's own secondary navy
+  (4.6:1).
 - Every target at least 24px on the desk, 44px on the phone.
 - Focus always shows.
-
-## What the site still draws with
-
-The site as built is Arena's until this look is built. These are the values `src/theme/` and the tab
-icon hold today, from the plate before this look (its full text is in this file's history). This
-section goes when the look's values land in `src/theme/`; nothing new is drawn with it.
-
-| Token | Value | Use |
-|---|---|---|
-| `--bg` | #0A1226 | the page |
-| `--paper` | #111B36 | panels and tables; to be lifted so a panel reaches about 1.5–2:1 on `--bg` (1.09:1, measured 30 Nov 2026), drawn in the next `/design` round (Craig, 30 Nov 2026, "Yes to all") |
-| `--line` | #22305A | table rules, a panel's edge; to be lifted so a rule reaches about 1.5–2:1 on `--paper` (1.33:1, measured 30 Nov 2026), drawn in the next `/design` round (Craig, 30 Nov 2026, "Yes to all") |
-| `--fill` | #18244A | a selected row, a toggle's ground; a selected row must reach 3:1 against its panel (WCAG 1.4.11) (Craig, 30 Nov 2026, "Yes to all") |
-| `--band` | #050A18 | the darkest ground: the top bar |
-| `--text` | #EEF1F8 | words and figures; section rules, the selected thing, every emphasis |
-| `--mid` | #9AA6C8 | secondary text (7.0:1 on `--paper`, 6.2:1 on `--fill`) |
-| `--soft` | #4A5884 | never text; dashed outlines and placeholders only |
-| `--ink` | #E0B04A | gold, the one accent: the one main action's fill, the Captain's C, a buff's icon, the wordmark |
-| `--on-ink` | #0A1226 | the words on a filled `--ink` ground |
-| `--banner` | #F0D58C | the hangul on your team's banner, and the yours state: your players and your own row (Craig, 30 Nov 2026, "Yes to all") |
-| `--banner-rule` | #785A28 | the banner's rule under that hangul |
-| `--rise` | #FF6B78 | a price rise, Korean red lightened for navy |
-| `--fall` | #6EA2FF | a price fall, Korean blue lightened for navy |
-| `--up`, `--down` | #4CD98A, #FF6B78 | a rank's move in a league: up green, down red, with its ▲ or ▼ (Craig, 24 Nov 2026) |
-| `--over` | #FF6B78 | the bank below zero, over the budget, with its − (Craig, 16 Nov 2026) |
-| `--head-band` | #1D46A8 | the title band of each page's one main panel, a brighter LCK blue (Craig, 26 Nov 2026; one panel a page, Craig, 30 Nov 2026, "Yes to all") |
-| `--add` | #4CD98A | what a transfer adds: the bank chip, `+` to buy (Craig, 26 Nov 2026) |
-| `--tier-iron`, `--tier-bronze`, `--tier-silver`, `--tier-gold`, `--tier-platinum`, `--tier-emerald`, `--tier-diamond`, `--tier-master`, `--tier-grandmaster`, `--tier-challenger` | #948D86, #B0733F, #A9B6C6, #E3B552, #3FB0A6, #2FBF74, #6F94FF, #B46AE6, #F0606B, #5CCFF2 | a tier's crest and its share bar (Craig, 28 Nov 2026) |
-| `--signal` | #2BC4B5 | the second accent, teal, sparingly: the live dot, the focus ring |
-| `--stage` | #000508 | Live's dark stage |
-| `--stage-text` | #9AA6C8 | grey text on the stage |
-| `--dim` | rgba(10, 18, 38, 0.72) | the page behind a modal |
-| `--map-ground`, `--map-river`, `--map-lane`, `--map-base`, `--map-tower` | #0B1A2C, #0D2B3E, #1A2C42, #22374F, #5B5A56 | the Rift map's ground, river, lanes, bases and towers |
-| `--tile-card`, `--tile-plate`, `--on-tile-plate` | rgba(240, 230, 210, 0.12), #FFFFFF, #010A13 | a Rift tile's card, its white name plate and the words on it (Craig, 16 Nov 2026); the card becomes the team's colour (Craig, 30 Nov 2026, "Yes to all") |
-
-- In the LEC the same tokens take the LEC's values (Craig, 29 Nov 2026; `approved/regions/lec.css`): `--bg` #0A0820,
-  `--paper` #14112E, `--line` #2B2752, `--fill` #1E1A42, `--band` #050414, `--text` #F2F1F8, `--mid` #A7A4C8,
-  `--soft` #55508A, `--ink` #FF5A1F (orange, with `--on-ink` #0A0820), `--head-band` #2FE0B5 with dark words
-  (`--on-head-band` #0A0820) and `--signal` #2FE0B5. A token not listed keeps the LCK's value.
 
 ## Decided
 

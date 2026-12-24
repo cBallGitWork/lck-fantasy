@@ -5,10 +5,10 @@
   gap: var(--s-1);
   height: var(--m-card-head);
   padding: 0 var(--s-5);
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--act);
+  color: var(--act-ink);
   font-weight: var(--w-semi);
 }
 [role="dialog"]:has(> * > .birthday-banner:first-child) > [aria-label="Close"] {
-  color: var(--on-ink);
+  color: var(--act-ink);
 }

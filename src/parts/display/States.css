@@ -6,7 +6,7 @@
 .state-loading__bar {
   display: block;
   height: var(--m-target);
-  background: var(--fill);
+  background: var(--bar);
 }
 .state {
   display: flex;
@@ -22,13 +22,13 @@
   padding: var(--s-7) var(--s-4);
 }
 .state__title {
-  font-size: var(--size-lead);
+  font-size: var(--size-body);
   font-weight: var(--w-bold);
 }
 .state__line {
-  color: var(--mid);
+  color: var(--quiet);
 }
 .state__retry {
-  color: var(--text);
+  color: var(--ink);
   padding: 0;
 }

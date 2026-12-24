@@ -19,7 +19,7 @@
   right: var(--s-1);
   bottom: var(--s-1);
   padding: 0 var(--s-1);
-  background: var(--paper);
-  color: var(--mid);
+  background: var(--ground) fixed;
+  color: var(--quiet);
   font-size: var(--size-small);
 }

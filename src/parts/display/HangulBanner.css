@@ -3,9 +3,12 @@
 .hangul-banner {
   display: inline-block;
   padding: var(--s-1) var(--s-3);
-  background: var(--stage);
-  color: var(--banner);
-  border-bottom: var(--s-1) solid var(--banner-rule);
+  background: var(--screen);
+  color: var(--plate-ink);
+  border-bottom: var(--s-1) solid var(--rule);
   font-weight: var(--w-bold);
   line-height: var(--lh-snug);
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
 }

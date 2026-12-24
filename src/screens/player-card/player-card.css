@@ -6,7 +6,7 @@
 .player-card__figure {
   font-size: var(--size-head);
   font-weight: var(--w-semi);
-  color: var(--text);
+  color: var(--ink);
   margin-right: var(--s-2);
 }
 
@@ -16,12 +16,12 @@
   align-items: center;
   height: var(--m-card-head);
   padding: 0 var(--s-5);
-  background: var(--text);
-  color: var(--bg);
+  background: var(--ink);
+  color: var(--on-ink);
   font-weight: var(--w-semi);
 }
 [role="dialog"]:has(.player-card__news) > [aria-label="Close"] {
-  color: var(--bg);
+  color: var(--on-ink);
 }
 
 /* The lower third: portrait, role and team, name and hangul, legal name; the season's points and the keys. */
@@ -42,14 +42,14 @@
   align-items: baseline;
   gap: var(--s-2);
   margin-top: var(--s-2);
-  font-size: var(--size-card);
+  font-size: var(--size-mark);
   font-weight: var(--w-bold);
   line-height: var(--lh-snug);
 }
 .player-card__hangul {
   font-size: var(--size-head);
   font-weight: var(--w-regular);
-  color: var(--mid);
+  color: var(--quiet);
 }
 .player-card__side {
   display: flex;
@@ -66,7 +66,7 @@
   padding-right: var(--s-6);
 }
 .player-card__hero b {
-  font-size: var(--size-key);
+  font-size: var(--size-title);
   font-weight: var(--w-semi);
   line-height: var(--lh-tight);
 }
@@ -83,7 +83,7 @@
   align-items: baseline;
   gap: var(--s-5);
   padding: 0 var(--s-5) var(--s-4);
-  border-bottom: var(--m-rule) solid var(--line);
+  border-bottom: var(--m-rule) solid var(--rule);
 }
 
 /* The main column beside the Season panel. */
@@ -106,8 +106,8 @@
   gap: var(--s-2);
   margin: var(--s-5) 0 var(--s-2);
   padding-top: var(--s-2);
-  border-top: var(--m-rule-heavy) solid var(--text);
-  font-size: var(--size-lead);
+  border-top: var(--m-rule-heavy) solid var(--ink);
+  font-size: var(--size-body);
   font-weight: var(--w-bold);
 }
 .player-card__tab > div > :first-child > .player-card__section,
@@ -124,7 +124,7 @@
 .player-card__games td {
   height: var(--m-row);
   padding: 0 var(--s-2);
-  border-top: var(--m-rule) solid var(--fill);
+  border-top: var(--m-rule) solid var(--bar);
 }
 .player-card__games td:first-child {
   width: 8%;
@@ -139,13 +139,13 @@
   font-weight: var(--w-semi);
 }
 .player-card__dropped .player-card__points {
-  color: var(--mid);
+  color: var(--quiet);
   font-weight: var(--w-regular);
   text-decoration: line-through;
 }
 .player-card__total td {
   height: var(--m-card-head);
-  border-top: var(--m-rule-heavy) solid var(--text);
+  border-top: var(--m-rule-heavy) solid var(--ink);
   font-weight: var(--w-semi);
 }
 .player-card__total td:first-child {
@@ -158,7 +158,7 @@
 /* Fixtures and History: each week's first row ruled above. */
 .player-card__fixtures tr:has(.player-card__week-start) td,
 .player-card__history tr:has(.player-card__week-start) td {
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .player-card__fixtures col:first-child {
   width: 15%;
@@ -187,15 +187,15 @@
 /* The Season panel, on every tab. */
 .player-card__rail {
   padding: var(--s-4) var(--s-5) var(--s-5);
-  border-left: var(--m-rule) solid var(--line);
+  border-left: var(--m-rule) solid var(--rule);
 }
 .player-card__rail-head {
   display: flex;
   align-items: baseline;
   gap: var(--s-2);
   padding: var(--s-2) 0;
-  border-top: var(--m-rule-heavy) solid var(--text);
-  font-size: var(--size-lead);
+  border-top: var(--m-rule-heavy) solid var(--ink);
+  font-size: var(--size-body);
   font-weight: var(--w-bold);
 }
 .player-card__rail col:nth-child(n + 2) {

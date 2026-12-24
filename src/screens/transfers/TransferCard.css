@@ -11,7 +11,7 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   margin: 0;
-  border-bottom: var(--m-rule) solid var(--line);
+  border-bottom: var(--m-rule) solid var(--rule);
 }
 .transfers__card-stat {
   display: flex;
@@ -20,7 +20,7 @@
   white-space: nowrap;
 }
 .transfers__card-stat + .transfers__card-stat {
-  border-left: var(--m-rule) solid var(--line);
+  border-left: var(--m-rule) solid var(--rule);
 }
 .transfers__card-stat dt,
 .transfers__card-stat dd + dd {
@@ -57,10 +57,10 @@
   align-items: center;
   width: var(--m-series-cell);
   padding: var(--s-1) 0;
-  background: var(--fill);
+  background: var(--bar);
 }
 .transfers__card-cells b {
-  font-size: var(--size-body);
+  font-size: var(--size-sub);
 }
 .transfers__card-keys {
   display: flex;
@@ -75,15 +75,15 @@
   min-width: var(--m-card-key);
   font: inherit;
   font-weight: var(--w-bold);
-  color: var(--bg);
+  color: var(--on-ink);
   border: 0;
   cursor: pointer;
 }
 .transfers__card-sell {
-  background: var(--rise);
+  background: var(--ink);
 }
 .transfers__card-buy {
-  background: var(--add);
+  background: var(--ink);
 }
 
 /* The phone has no picture yet: the strip wraps and the foot stacks. */

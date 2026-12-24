@@ -20,7 +20,7 @@
   opacity: var(--opacity-flag-edge);
 }
 .flag--none {
-  border: var(--m-rule) dashed var(--soft);
+  border: var(--m-rule) dashed var(--rule);
 }
 .flag--none::after {
   content: none;

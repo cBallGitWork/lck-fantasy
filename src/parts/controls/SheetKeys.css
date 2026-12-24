@@ -7,6 +7,6 @@
 }
 .sheet-keys__back {
   margin-right: var(--s-2);
-  color: var(--text);
+  color: var(--ink);
   text-decoration: underline;
 }

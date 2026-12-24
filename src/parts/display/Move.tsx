@@ -4,7 +4,7 @@ import { cx } from "../util/cx";
 import { count, NONE, oneDecimal } from "../text/figures";
 import { moveWay, moveWords } from "../words";
 
-/** A price move's mark alone, ▲ in `--rise` or ▼ in `--fall`, said `up` or `down`; nothing when it held. */
+/** A price move's mark alone, ▲ in `--up` or ▼ in `--down`, said `up` or `down`; nothing when it held. */
 export function MoveMark({ money }: { money: number }) {
   if (money === 0) return null;
   return <span className={money > 0 ? "rise" : "fall"} role="img" aria-label={moveWay(money > 0)} />;
@@ -21,7 +21,7 @@ export function PriceMove({ money, className }: { money: number; className?: str
   );
 }
 
-/** A rank's move in `--text`, never gold: ▲ or ▼ and the places; `—` in mid grey when it held or has none yet. */
+/** A rank's move in `--ink`, never gold: ▲ or ▼ and the places; `—` in mid grey when it held or has none yet. */
 export function RankMove({ move }: { move: number | null | undefined }) {
   if (!move) return <span className="rank-held">{NONE}</span>;
   const figure = count(Math.abs(move));

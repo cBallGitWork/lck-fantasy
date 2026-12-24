@@ -42,7 +42,7 @@ function Result({ s }: { s: SeriesRow }) {
 
 /**
  * The week's series, one row each: day, `T1 v DK`, then the score and its state, or the time. `ruled`:
- * 40px rows under 1px `--line` rules, edge to edge in a banded panel, each day named once, on its first
+ * 40px rows under 1px `--rule` rules, edge to edge in a banded panel, each day named once, on its first
  * series (approved/points/, approved/home/). Every row's teams open its Series page (spec/12-pages.md:88).
  */
 export function SeriesList({ series, ruled }: { series: readonly SeriesRow[]; ruled?: boolean }) {

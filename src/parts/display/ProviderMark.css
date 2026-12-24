@@ -5,8 +5,8 @@
   width: var(--m-mark);
   height: var(--m-mark);
   margin-right: var(--s-2);
-  border: var(--m-rule) solid var(--line);
-  background: var(--paper);
+  border: var(--m-rule) solid var(--rule);
+  background: var(--ground) fixed;
   font-size: var(--size-small);
   font-weight: var(--w-bold);
 }

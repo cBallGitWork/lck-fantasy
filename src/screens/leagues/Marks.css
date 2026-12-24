@@ -1,4 +1,4 @@
-/* A league's mark: 20px before its name (plate.md, A league's mark); the calendar over a table yet to start, 32px in `--mid`. */
+/* A league's mark: 20px before its name (plate.md, A league's mark); the calendar over a table yet to start, 32px in `--quiet`. */
 .leagues__mark {
   display: inline-flex;
   flex: none;
@@ -24,5 +24,5 @@
   width: var(--s-6);
   height: var(--s-6);
   margin-right: 0;
-  color: var(--mid);
+  color: var(--quiet);
 }

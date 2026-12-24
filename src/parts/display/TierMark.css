@@ -15,7 +15,7 @@
 }
 .tier-mark__rank b {
   margin-right: var(--s-2);
-  font-size: var(--size-lead);
+  font-size: var(--size-body);
 }
 
 /* A table's tier: the small crest and the short name. */

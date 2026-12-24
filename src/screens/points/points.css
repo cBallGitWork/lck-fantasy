@@ -20,11 +20,11 @@
 .points__next {
   font-size: var(--size-small);
   font-weight: var(--w-regular);
-  color: var(--mid);
+  color: var(--quiet);
 }
 /* Points that don't count (a bench player's, with no Bench Boost or auto-sub): grey. */
 .points__off {
-  color: var(--mid);
+  color: var(--quiet);
 }
 
 /* Total: the week's points and its tag, then Average, Highest and the live game, each a ruled row. */
@@ -35,7 +35,7 @@
   padding: var(--s-1) 0 var(--s-2);
 }
 .points__total-big b {
-  font-size: var(--size-title);
+  font-size: var(--size-mark);
   line-height: var(--lh-tight);
 }
 .points__figs > div,
@@ -45,10 +45,10 @@
   align-items: center;
   gap: var(--s-2);
   min-height: var(--m-row);
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .points__figs dt {
-  color: var(--mid);
+  color: var(--quiet);
 }
 .points__figs dd {
   font-weight: var(--w-semi);
@@ -69,14 +69,14 @@
   font-size: var(--size-small);
   font-weight: var(--w-regular);
   line-height: var(--lh-body);
-  color: var(--mid);
+  color: var(--quiet);
   text-align: left;
   white-space: nowrap;
 }
 .points__card-table td {
   height: var(--m-row-game);
   padding: 0 var(--s-4) 0 0;
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
   white-space: nowrap;
 }
 .points__card-table th:first-child,
@@ -99,10 +99,10 @@
 }
 /* Deaths in grey. */
 .points__card-d {
-  color: var(--mid);
+  color: var(--quiet);
 }
 .points__card-series td {
-  background: var(--fill);
+  background: var(--bar);
   font-weight: var(--w-semi);
 }
 .points__card-cell {
@@ -111,21 +111,21 @@
   gap: var(--s-2);
 }
 .points__card-go {
-  color: var(--text);
+  color: var(--ink);
 }
 .points__card-lines {
   font-size: var(--size-small);
 }
 .points__card-game--dropped .points__card-champion,
 .points__card-game--dropped .points__card-k {
-  color: var(--mid);
+  color: var(--quiet);
   font-weight: var(--w-regular);
 }
 .points__card-foot {
   display: flex;
   justify-content: flex-end;
   padding: var(--s-2) var(--s-4);
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
   font-weight: var(--w-semi);
 }
 
@@ -143,7 +143,7 @@
   white-space: normal;
   font-size: var(--size-small);
   font-weight: var(--w-regular);
-  color: var(--mid);
+  color: var(--quiet);
 }
 /* Your week's fact: its mark, then its word. */
 .points__fact {
@@ -181,10 +181,10 @@
   min-height: var(--m-row);
   margin: 0 calc(var(--s-4) * -1);
   padding: 0 var(--s-4);
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .points__gap b {
-  color: var(--text);
+  color: var(--ink);
 }
 .points__owned {
   font-size: var(--size-small);

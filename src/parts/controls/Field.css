@@ -3,7 +3,7 @@
 }
 .field__label {
   display: block;
-  font-size: var(--size-body);
+  font-size: var(--size-sub);
   margin-bottom: var(--s-2);
 }
 .field__box {
@@ -11,11 +11,11 @@
   align-items: center;
   height: var(--m-row);
   padding: 0 var(--s-3);
-  border: var(--m-rule) solid var(--line);
-  background: var(--paper);
+  border: var(--m-rule) solid var(--rule);
+  background: var(--ground) fixed;
 }
 .field__box:focus-within {
-  border-color: var(--text);
+  border-color: var(--ink);
 }
 /* An error: a `--down` edge, and its line in `--down` after the warning mark (plate.md, States; Craig, 28 Nov 2026). */
 .field__box--error {
@@ -27,21 +27,22 @@
   min-width: 0;
   height: 100%;
   font: inherit;
-  font-size: var(--size-lead);
-  color: var(--text);
+  font-size: var(--size-body);
+  color: var(--ink);
   background: none;
   border: 0;
   outline: none;
 }
 .field__aside {
-  color: var(--mid);
-  font-size: var(--size-body);
+  color: var(--quiet);
+  font-size: var(--size-sub);
 }
 .field__error {
   display: flex;
   align-items: center;
   gap: var(--s-2);
   margin-top: var(--s-2);
-  font-size: var(--size-body);
+  font-size: var(--size-sub);
   color: var(--down);
+  background: var(--chip);
 }

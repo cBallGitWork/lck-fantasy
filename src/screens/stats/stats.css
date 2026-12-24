@@ -25,7 +25,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--s-5);
-  min-width: var(--m-stats-deadline);
+  min-width: var(--m-stats-due);
   white-space: nowrap;
 }
 .stats__backdrop {
@@ -147,9 +147,11 @@
     width: 100%;
     height: var(--m-stats-phone-band);
   }
+  /* The label beside its day; on the narrowest phone over it, so the countdown stays on the screen. */
   .stats__due {
-    flex-direction: row;
+    flex-flow: row wrap;
     align-items: baseline;
+    row-gap: var(--s-1);
   }
   .stats__due .stats__label {
     font-size: var(--size-small);

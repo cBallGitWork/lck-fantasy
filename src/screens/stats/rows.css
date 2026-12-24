@@ -19,7 +19,7 @@
   .stats__table tr {
     position: relative;
     display: grid;
-    grid-template-columns: var(--s-6) var(--s-5) var(--m-stats-phone-price) var(--m-stats-phone-move) var(--m-stats-phone-form) minmax(0, 1fr) var(--s-7) var(--m-role-icon-small);
+    grid-template-columns: var(--s-6) var(--s-5) var(--m-stats-phone-price) var(--m-stats-phone-move) minmax(calc(var(--s-5) + var(--s-1)), var(--m-stats-phone-form)) minmax(calc(var(--s-6) + var(--s-1)), 1fr) var(--s-7) var(--m-role-icon-small);
     grid-template-areas:
       "rank role who who who who sorted open"
       "rank role price move form owned sorted open";
@@ -31,7 +31,7 @@
   }
   /* A coach's row has no role icon (What binds 12), so no track for one. */
   .stats__table--coaches tr {
-    grid-template-columns: var(--s-6) var(--m-stats-phone-price) var(--m-stats-phone-move) var(--m-stats-phone-form) minmax(0, 1fr) var(--s-7) var(--m-role-icon-small);
+    grid-template-columns: var(--s-6) var(--m-stats-phone-price) var(--m-stats-phone-move) minmax(calc(var(--s-5) + var(--s-1)), var(--m-stats-phone-form)) minmax(calc(var(--s-6) + var(--s-1)), 1fr) var(--s-7) var(--m-role-icon-small);
     grid-template-areas:
       "rank who who who who sorted open"
       "rank price move form owned sorted open";
@@ -92,15 +92,36 @@
     grid-area: form;
     text-align: left;
   }
-  /* Form and Owned carry their words here, so they sit a step smaller and never meet. */
+  /* Form and Owned carry their words here, so they sit a step smaller and never meet. Each is one line that
+     wraps and shows its first: on the narrowest phone, where the two can't both be worded, the word drops to
+     the line under, out of sight, and the figure keeps its place. */
   .stats__table .stats__form,
   .stats__table .stats__owned {
+    display: flex;
+    flex-wrap: wrap;
+    height: calc(var(--size-small) * var(--lh-body));
+    overflow: hidden;
     font-size: var(--size-small);
+  }
+  /* Form's word comes first, so the row runs backwards from its left end and the figure is the line's first. */
+  .stats__table .stats__form {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+  .stats__form .stats__phone {
+    order: 1;
+  }
+  /* Every row's figure asks the same room, so a word drops in all of them or in none. */
+  .stats__worded {
+    min-width: calc(var(--s-5) + var(--s-1) / 2);
+  }
+  .stats__owned .stats__worded {
+    text-align: right;
   }
   .stats__table .stats__owned {
     grid-area: owned;
-    padding-right: var(--s-2);
-    text-align: right;
+    justify-content: flex-end;
+    padding-right: calc(var(--s-1) / 2);
   }
   .stats__move {
     padding: calc(var(--s-1) / 2) var(--s-1);
@@ -112,6 +133,7 @@
   .stats__phone {
     display: inline;
     font-weight: var(--w-regular);
+    white-space: pre;
   }
   /* The sorted figure follows the Sort key: whichever column it is stands in the bar. */
   .stats__table td.stats__sorted:not(.stats__sub) {

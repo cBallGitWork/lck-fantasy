@@ -222,8 +222,9 @@ export const measure = {
   overallCrestPhone: 50,
   /** Stats (approved/stats/): the deadline at the head's right; the tabs' row, and on a phone; the list's head and
    *  a row; a crest in a row; each column, the three widths a line's count takes among them; then the phone: the
-   *  deadline's band, a role's cell in the strip, a row and its price, move and Form, and an opened row's pair. */
-  statsDeadline: 355,
+   *  deadline's band, a role's cell in the strip, a row and its price, move and Form, the least a filter's key is
+   *  across (four fit the picture's 390), and an opened row's pair. */
+  statsDue: 355,
   statsBar: 68,
   statsBarPhone: 46,
   statsHead: 52,
@@ -246,6 +247,7 @@ export const measure = {
   statsPhoneRow: 62,
   statsPhonePrice: 53,
   statsPhoneMove: 44,
-  statsPhoneForm: 66,
+  statsPhoneForm: 62,
+  statsPhoneKey: 82,
   statsPhonePair: 30,
 } as const;

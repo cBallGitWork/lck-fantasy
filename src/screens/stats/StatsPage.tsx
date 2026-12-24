@@ -414,12 +414,13 @@ function columns(view: StatsView, open: string | null, onOpen: (id: string) => v
   ];
 }
 
-/** A figure a phone's row words (`Form 8.7`, `33% owned`): on a desk its column's head says it, so the words are the phone's alone. */
+/** A figure a phone's row words (`Form 8.7`, `33% owned`): on a desk its column's head says it, so the words are the
+ *  phone's alone. The figure is its own box, so the word can drop on the narrowest phone and leave it standing. */
 function Worded({ before, after, children }: { before?: string; after?: string; children: ReactNode }) {
   return (
     <>
       {before && <span className="stats__phone">{before}</span>}
-      {children}
+      {before || after ? <span className="stats__worded">{children}</span> : children}
       {after && <span className="stats__phone">{after}</span>}
     </>
   );

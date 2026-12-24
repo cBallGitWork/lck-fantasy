@@ -77,15 +77,14 @@
 
 @media (max-width: 600px) {
   /* The filters, three rows: the role strip, each role's name under its icon; four keys across; Totals | Per game
-     beside the search. */
+     beside the search. On a phone narrower than the picture's a key keeps the width its words need, so the fourth
+     drops to the next row beside Totals | Per game, and the search takes a row of its own. */
   .stats__controls {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: var(--s-2);
     padding: var(--s-2) 0;
   }
   .stats__roles {
-    grid-column: 1 / -1;
+    flex: 1 0 100%;
   }
   .stats__role-cell {
     flex-direction: column;
@@ -100,7 +99,7 @@
   /* A key on a phone: its label over its value, and all of it opens its list. */
   .stats__key,
   .stats__key--phone {
-    grid-column: span 3;
+    flex: 1 0 var(--m-stats-phone-key);
     display: block;
     min-width: 0;
     padding-left: 0;
@@ -123,10 +122,10 @@
     bottom: var(--s-3);
   }
   .stats__figures {
-    grid-column: span 6;
+    flex: 1 0 auto;
   }
   .stats__find {
-    grid-column: span 6;
+    flex: 1 0 calc(var(--s-8) * 2 + var(--s-5));
     min-width: 0;
     padding: 0 var(--s-3);
   }

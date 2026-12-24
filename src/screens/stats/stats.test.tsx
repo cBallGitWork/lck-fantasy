@@ -216,9 +216,9 @@ describe("the new look (approved/stats/, What binds)", () => {
 
   test("sorted by a figure on the phone's line under the name, the line stays whole and the figure stands again in the bar", () => {
     const byForm = rowOf(list({ sort: "form" }, null), "Faker");
-    expect(byForm).toContain('<td class="table__figure num stats__form stats__sub stats__sorted"><span class="stats__phone">Form </span>18.3<span class="stats__big num" aria-hidden="true">18.3</span></td>');
+    expect(byForm).toContain('<td class="table__figure num stats__form stats__sub stats__sorted"><span class="stats__phone">Form </span><span class="stats__worded">18.3</span><span class="stats__big num" aria-hidden="true">18.3</span></td>');
     expect(byForm.match(/stats__big/g)).toHaveLength(1);
-    expect(rowOf(list({ sort: "ownedPct" }, null), "Faker")).toContain('46%<span class="stats__phone"> owned</span><span class="stats__big num" aria-hidden="true">46%</span>');
+    expect(rowOf(list({ sort: "ownedPct" }, null), "Faker")).toContain('<span class="stats__worded">46%</span><span class="stats__phone"> owned</span><span class="stats__big num" aria-hidden="true">46%</span>');
     expect(rowOf(list({ sort: "priceM" }, null), "Faker")).toContain('stats__price stats__sub stats__sorted">₩18.5m<span class="stats__big num" aria-hidden="true">₩18.5m</span>');
     // Pts and the lines are not on that line: the cell itself is the bar's figure.
     expect(out).not.toContain("stats__big");

@@ -152,14 +152,14 @@ describe("Rules: every rule in groups that open and close", () => {
     const out = await htmlAt(pathTo(helpGo(PRICES_RULE)));
     expect(out).toContain('data-screen="help"');
     expect(openRule(out)).toEqual([PRICES_RULE]);
-    expectInOrder(plain(out), ["Player prices", "Prices change once a week, at the deadline.", "Say lots of people bought Faker", "Price changes ›"]);
-    expect(out).toContain('his price went up <span class="rise help__rise">₩0.2m</span>, from');
+    expectInOrder(plain(out), ["Player prices", "Prices change once a week, at the deadline.", "Say a huge number of people bought Faker", "Price changes ›"]);
+    expect(out).toContain('his price went up <span class="rise help__rise">₩0.3m</span>, from');
     expect(out).toContain(`href="${PATHS.priceChanges}"`);
   });
 
-  test("Player prices: one ₩0.2m step, transfers named before form, in the rule and its example (spec/02-prices-and-budget.md:85-86; UI-401)", () => {
+  test("Player prices: ₩0.1m to ₩0.3m a week, transfers named before form, in the rule and its example (spec/02-prices-and-budget.md:85-86; UI-401)", () => {
     const out = plain(page(PRICES_RULE));
-    expectInOrder(out, ["goes up ₩0.2m", "his form does", "Say lots of people bought Faker", "he scored 22", "went up ₩0.2m, from ₩15.0m to ₩15.2m"]);
+    expectInOrder(out, ["The more who do, the bigger the change: ₩0.1m to ₩0.3m", "his form does", "by ₩0.1m to ₩0.3m", "Say a huge number of people bought Faker", "he scored 22", "went up ₩0.3m, from ₩15.0m to ₩15.3m"]);
     expect(out).not.toContain("₩0.5m");
   });
 

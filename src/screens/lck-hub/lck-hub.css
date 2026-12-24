@@ -468,8 +468,13 @@
     margin: 0 calc(var(--s-4) * -1);
     padding: 0 var(--s-4);
   }
+  /* Where a 320 window has no room for both, the countdown takes a line of its own, at the right. */
   .lck-hub__deadline {
-    gap: var(--s-3);
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-3);
+  }
+  .lck-hub__count {
+    margin-left: auto;
   }
   /* With days in it the countdown steps down, so it stays on its line. */
   .lck-hub__count--days {

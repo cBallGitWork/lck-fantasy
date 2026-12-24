@@ -15,6 +15,8 @@ export interface SignIn {
   /** The signed-in manager's team name, for every page's top bar; null until read, or with no team. Left out
    *  without Convex, where a page names its made-up team. */
   teamName?: string | null;
+  /** The signed-in account is an admin, so the top bar links to the admin section; left out until read. */
+  admin?: boolean;
   /** Leaves for the provider's sign-in, then back to this page; rejects when it fails, for the screen to say. */
   signIn: (provider: string) => Promise<void>;
   /** Rejects when it fails, for the screen to say. */

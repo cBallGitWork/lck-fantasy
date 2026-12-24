@@ -3,8 +3,9 @@
 .side-section__title,
 .panel__title {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--s-3);
+  gap: var(--s-1) var(--s-3);
   margin-bottom: var(--s-3);
   font-family: var(--font-display);
   font-size: var(--size-head);

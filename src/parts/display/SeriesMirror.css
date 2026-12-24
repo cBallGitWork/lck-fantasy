@@ -111,6 +111,8 @@
   /* No role marks on a phone, the lit time alone: unseen, yet still read out. */
   .series-mirror__starters {
     position: absolute;
+    top: 0;
+    left: 0;
     width: var(--m-rule);
     height: var(--m-rule);
     overflow: hidden;

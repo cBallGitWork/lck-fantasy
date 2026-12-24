@@ -184,7 +184,7 @@ function Sides({ series }: { series: string }) {
   );
 }
 
-/** One followed manager's row (What binds 11): his name; under it the series and his points in it; `Cheer / Jeer ›`, or what was sent him this week. */
+/** One followed manager's row (What binds 11): his team's name, never his own (spec/08); under it the series and his points in it; `Cheer / Jeer ›`, or what was sent him this week. */
 export function FeedRow({ item, sent, onCheer }: { item: FeedItem } & Cheering) {
   const already = sent?.[item.managerId];
   return (

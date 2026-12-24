@@ -1,7 +1,7 @@
 /* Transfers' Rift view (approved/transfers/, What binds 1 to 3). Every value is a token. */
 
 .transfers__rift {
-  width: min(100%, calc(100svh - var(--m-rift-top)));
+  max-width: calc(100svh - var(--m-rift-top));
 }
 
 /* A role's group on the Rift: its name, said once, over its tiles side by side. */

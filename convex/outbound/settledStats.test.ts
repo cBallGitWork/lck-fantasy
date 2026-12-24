@@ -4,9 +4,9 @@ import { internal } from "../_generated/api";
 import { SIM_SETTING } from "../admin/clock";
 import { LEAGUEPEDIA_PAGES } from "../feeds/fixtures/leaguepedia.fixture";
 import { OE_FIXTURE_GAMES, OE_FIXTURE_ROWS, OE_FIXTURE_TEXT } from "../feeds/fixtures/oe.fixture";
-import type { OeRow } from "../feeds/oraclesElixir";
+import { rowsFingerprint, type OeRow } from "../feeds/oraclesElixir";
 import schema from "../schema";
-import { modules, noNetwork } from "../test.setup";
+import { bytesReadBy, modules, noNetwork } from "../test.setup";
 import { LCK_2027 } from "../world/season";
 import { LCK } from "../world/season.fixture";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
@@ -103,6 +103,44 @@ const CORRECTED_KILLS = 9;
 const correctedFile = () => fileWith("kills", `${CORRECTED_KILLS}`, (row) => row.gameid === GAME_1 && row.playername === "Clozer");
 /** Clozer's stored kills in game 1. */
 const clozerKills = async (t: Test) => (await gameStats(t)).find((row) => row.raw.gameid === GAME_1 && row.raw.playername === "Clozer")!.kills;
+
+/** Games stored as many as a split's season holds by its end. */
+const STORED_GAMES = 125;
+
+/** A season holding `STORED_GAMES` games, each with its stats and a page of about 150 KB, as 2026's
+ *  were, and the file serving them with the fixture's. */
+async function withStoredGames() {
+  const [header, ...lines] = OE_FIXTURE_TEXT.trim().split(/\r?\n/);
+  const game1Rows = OE_FIXTURE_ROWS.filter((row) => row.gameid === GAME_1);
+  const game1Lines = lines.filter((line) => line.startsWith(`${GAME_1},`));
+  const storedIds = Array.from({ length: STORED_GAMES }, (_, i) => `STORED_${i}`);
+  const t = await season();
+  /** Seeded a few at a time, as one write is limited too. */
+  const PER_WRITE = 40;
+  const page = "x".repeat(150_000);
+  for (let i = 0; i < storedIds.length; i += PER_WRITE) {
+    await t.run(async (ctx) => {
+      const team = await ctx.db.insert("teams", { name: "T1", oeId: "seeded" });
+      const player = await ctx.db.insert("players", { handle: "Faker", oeId: "seeded" });
+      const seededSeries = await ctx.db.insert("series", { teams: [team, team], score: [1, 0], endedAt: T0, settledStatsIn: true, waiting: [] });
+      for (const oeId of storedIds.slice(i, i + PER_WRITE)) {
+        const rows: OeRow[] = game1Rows.map((row) => ({ ...row, gameid: oeId }));
+        const line = (id: string) => ({ team, won: true, firstTower: true, drakes: 0, barons: 0, elders: 0, raw: rows.find((row) => row.participantid === id)! });
+        const game = await ctx.db.insert("games", {
+          oeId, series: seededSeries, pair: oeId, gameNumber: 1, startedAt: T0, patch: "27.1", lengthSeconds: 1, complete: true,
+          winner: team, blue: line("100"), red: line("200"), matchDataKey: oeId, rowsFingerprint: rowsFingerprint(rows),
+        });
+        await ctx.db.insert("gamePages", { game, page });
+        for (const raw of rows.filter((row) => row.position !== "team")) {
+          await ctx.db.insert("gameStats", { game, player, participantId: Number(raw.participantid), kills: 0, deaths: 0, assists: 0, goldLeadAt: null, firstBlood: false, biggestMultikill: 0, raw });
+        }
+      }
+    });
+  }
+  const storedLines = storedIds.flatMap((id) => game1Lines.map((line) => line.replace(GAME_1!, id)));
+  serve({ drive: { text: [header, ...storedLines, ...lines].join("\n") } });
+  return t;
+}
 
 describe("fetching settled stats", () => {
   test("a good fetch loads the season's games from Drive and each game's Leaguepedia page, and the series settles", async () => {
@@ -247,40 +285,25 @@ describe("fetching settled stats", () => {
     expect((await series(t)).map((s) => s.settledStatsIn)).toEqual([true]);
   });
 
-  test("a season past 110 games, more than one read can hold, still loads its new games", async () => {
-    const [header, ...lines] = OE_FIXTURE_TEXT.trim().split(/\r?\n/);
-    const game1Rows = OE_FIXTURE_ROWS.filter((row) => row.gameid === GAME_1);
-    const game1Lines = lines.filter((line) => line.startsWith(`${GAME_1},`));
-    const storedIds = Array.from({ length: 120 }, (_, i) => `STORED_${i}`);
-    const t = await season();
-    /** Seeded a few at a time, as one write is limited too. A page is about 150 KB, as 2026's were. */
-    const PER_WRITE = 40;
-    const page = "x".repeat(150_000);
-    for (let i = 0; i < storedIds.length; i += PER_WRITE) {
-      await t.run(async (ctx) => {
-        const team = await ctx.db.insert("teams", { name: "T1", oeId: "seeded" });
-        const player = await ctx.db.insert("players", { handle: "Faker", oeId: "seeded" });
-        const seededSeries = await ctx.db.insert("series", { teams: [team, team], score: [1, 0], endedAt: T0, settledStatsIn: true, waiting: [] });
-        for (const oeId of storedIds.slice(i, i + PER_WRITE)) {
-          const rows: OeRow[] = game1Rows.map((row) => ({ ...row, gameid: oeId }));
-          const line = (id: string) => ({ team, won: true, firstTower: true, drakes: 0, barons: 0, elders: 0, raw: rows.find((row) => row.participantid === id)! });
-          const game = await ctx.db.insert("games", {
-            oeId, series: seededSeries, pair: oeId, gameNumber: 1, startedAt: T0, patch: "27.1", lengthSeconds: 1, complete: true,
-            winner: team, blue: line("100"), red: line("200"), matchData: page, matchDataKey: oeId,
-          });
-          for (const raw of rows.filter((row) => row.position !== "team")) {
-            await ctx.db.insert("gameStats", { game, player, participantId: Number(raw.participantid), kills: 0, deaths: 0, assists: 0, goldLeadAt: null, firstBlood: false, biggestMultikill: 0, raw });
-          }
-        }
-      });
-    }
-    const storedLines = storedIds.flatMap((id) => game1Lines.map((line) => line.replace(GAME_1!, id)));
-    serve({ drive: { text: [header, ...storedLines, ...lines].join("\n") } });
+  test("a season of 125 stored games, more than one read checks, still loads its new games", async () => {
+    const t = await withStoredGames();
     await run(t);
     const loaded = await t.run((ctx) => Promise.all(GAME_IDS.map((id) => ctx.db.query("games").withIndex("by_oeId", (q) => q.eq("oeId", id)).unique())));
     expect(loaded.map((game) => game?.matchDataKey !== undefined)).toEqual(GAME_IDS.map(() => true));
     expect(await alerts(t)).toEqual([]);
-  });
+  }, 30_000);
+
+  test("a fetch of 128 unchanged games reads under 8 KB a game, so a month of fetches stays under a quarter of 1 GB (#785)", async () => {
+    const t = await withStoredGames();
+    await run(t);
+    vi.setSystemTime(T0 + FETCH_EVERY);
+    const bytes = await bytesReadBy(() => run(t));
+    // Read with its page and its stats, twice, a game was about 350 KB a fetch: 320 MB a day at 125 games.
+    const games = STORED_GAMES + GAME_IDS.length;
+    expect(bytes / games).toBeLessThan(8_000);
+    const month = bytes * (MS_PER_DAY / FETCH_EVERY) * 31;
+    expect(month).toBeLessThan(250_000_000);
+  }, 30_000);
 
   test("a season not in play, before its first deadline, isn't fetched; nor is anything on the sim", async () => {
     serve();

@@ -1,12 +1,12 @@
-/* The list of your leagues: General and Private as sub-heads on `--fill`, the private leagues scrolling in place past eight. */
+/* The list of your leagues: General and Private as sub-heads on `--bar`, the private leagues scrolling in place past eight. */
 .leagues__list {
   padding-bottom: 0;
 }
 .leagues__list-sub {
   margin: 0 calc(var(--s-4) * -1);
   padding: var(--s-1) var(--s-4);
-  background: var(--fill);
-  color: var(--mid);
+  background: var(--bar);
+  color: var(--quiet);
   font-size: var(--size-small);
   font-weight: var(--w-regular);
 }
@@ -25,10 +25,10 @@
   align-items: baseline;
   margin: 0 calc(var(--s-4) * -1);
   padding: var(--s-2) var(--s-4);
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .leagues__list-row:hover {
-  background: var(--fill);
+  background: var(--bar);
 }
 .leagues__list-name {
   display: inline-flex;
@@ -37,15 +37,15 @@
 .leagues__list-row small {
   grid-column: 1;
   padding-left: calc(var(--m-mark) + var(--s-2));
-  color: var(--mid);
+  color: var(--quiet);
   font-size: var(--size-small);
 }
 .leagues__list-move {
   text-align: right;
 }
 .leagues__list-row--on {
-  box-shadow: inset var(--m-rule-heavy) 0 0 var(--text);
-  background: var(--fill);
+  box-shadow: inset var(--m-rule-heavy) 0 0 var(--ink);
+  background: var(--bar);
   font-weight: var(--w-semi);
 }
 .leagues__list-row--on small {
@@ -55,14 +55,14 @@
   display: flex;
   align-items: center;
   padding: var(--s-3) var(--s-4);
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .leagues__list-actions {
   display: flex;
   gap: var(--s-2);
   margin: 0 calc(var(--s-4) * -1);
   padding: var(--s-3) var(--s-4);
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .leagues__list-cap {
   display: flex;

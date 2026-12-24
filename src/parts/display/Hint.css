@@ -12,8 +12,8 @@
   z-index: 5;
   margin-top: var(--s-1);
   padding: var(--s-1) var(--s-2);
-  background: var(--text);
-  color: var(--bg);
+  background: var(--ink);
+  color: var(--on-ink);
   font-family: var(--font-sans);
   font-size: var(--size-small);
   font-weight: var(--w-regular);

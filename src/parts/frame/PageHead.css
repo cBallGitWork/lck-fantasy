@@ -8,25 +8,25 @@
   gap: var(--s-4);
 }
 .page-head__title {
-  font-size: var(--size-title);
+  font-size: var(--size-mark);
   font-weight: var(--w-bold);
   line-height: var(--lh-snug);
   letter-spacing: var(--track-head);
 }
 .page-head__hangul {
-  color: var(--mid);
-  font-size: var(--size-lead);
+  color: var(--quiet);
+  font-size: var(--size-body);
   font-weight: var(--w-regular);
   margin-left: var(--s-2);
 }
 /* A squad page's title line, after its title: the week, then the deadline after a rule, then the views
    at the right. The week is named inside its line, so its size wins over `.quiet`'s whichever file loads first. */
 .page-head__title-line .page-head__line-week {
-  font-size: var(--size-body);
+  font-size: var(--size-sub);
 }
 .page-head__deadline {
   padding-left: var(--s-4);
-  border-left: var(--m-rule) solid var(--line);
+  border-left: var(--m-rule) solid var(--rule);
 }
 .page-head__views {
   margin-left: auto;
@@ -57,28 +57,29 @@
   gap: var(--s-3);
 }
 .page-head__figure {
-  font-size: var(--size-key);
+  font-size: var(--size-title);
   font-weight: var(--w-bold);
   line-height: var(--lh-tight);
 }
 .page-head__figures {
   display: flex;
-  gap: var(--s-3);
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
   align-items: baseline;
-  color: var(--mid);
-  font-size: var(--size-lead);
+  color: var(--quiet);
+  font-size: var(--size-body);
 }
 .page-head__fig b {
-  color: var(--text);
+  color: var(--ink);
 }
 .page-head__fig--link {
-  color: var(--mid);
+  color: var(--quiet);
   display: inline-flex;
   align-items: baseline;
   min-height: var(--m-target);
 }
 .page-head__fig--link i {
   font-style: normal;
-  color: var(--text);
+  color: var(--ink);
   margin-left: var(--s-1);
 }

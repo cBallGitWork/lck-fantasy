@@ -8,22 +8,26 @@
   align-items: center;
   gap: var(--s-5);
   padding: var(--s-4) var(--s-5);
-  background: var(--stage);
-  border-bottom: var(--s-1) solid var(--banner-rule);
+  background: var(--screen);
+  border-bottom: var(--s-1) solid var(--rule);
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+  color: var(--plate-ink);
 }
 .profile__hangul {
-  font-size: var(--size-title);
+  font-size: var(--size-mark);
   font-weight: var(--w-bold);
   line-height: var(--lh-snug);
 }
 .profile__team {
-  color: var(--stage-text);
+  color: var(--plate-quiet);
   font-size: var(--size-small);
 }
 .profile__team b {
   display: block;
-  color: var(--text);
-  font-size: var(--size-lead);
+  color: var(--ink);
+  font-size: var(--size-body);
 }
 /* The manager's flag before the name (approved/regions/profile-top.html). */
 .profile__name {
@@ -37,7 +41,7 @@
 /* Her tier by her team name, ruled off as on Home. */
 .profile__tier {
   padding-left: var(--s-5);
-  border-left: var(--m-rule) solid var(--line);
+  border-left: var(--m-rule) solid var(--rule);
 }
 .profile__follow {
   margin-left: auto;
@@ -61,20 +65,20 @@
 }
 .profile__week-points {
   margin-left: var(--s-2);
-  font-size: var(--size-title);
+  font-size: var(--size-mark);
   font-weight: var(--w-semi);
 }
 .profile__week-fig {
-  color: var(--mid);
+  color: var(--quiet);
 }
 .profile__week-fig b {
-  color: var(--text);
+  color: var(--ink);
 }
 
 /* Points' and Transfers' tables: the Table part's, a player's team and price in mid grey. */
 .profile__points td small,
 .profile__transfers td small {
-  color: var(--mid);
+  color: var(--quiet);
   font-size: var(--size-small);
 }
 .profile__series + .profile__series {
@@ -90,10 +94,10 @@
 
 .profile__left {
   margin-top: var(--s-4);
-  color: var(--mid);
+  color: var(--quiet);
 }
 .profile__left b {
-  color: var(--text);
+  color: var(--ink);
   font-weight: var(--w-semi);
 }
 .profile__past {
@@ -103,25 +107,25 @@
 /* The side column: leagues, then cheers and jeers. */
 .profile__leagues {
   list-style: none;
-  background: var(--paper);
+  background: var(--ground) fixed;
 }
 .profile__league {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: var(--s-2) var(--s-3);
-  border-bottom: var(--m-rule) solid var(--fill);
+  border-bottom: var(--m-rule) solid var(--bar);
 }
 .profile__league:hover {
-  background: var(--fill);
+  background: var(--bar);
 }
 .profile__cheer {
   margin-bottom: var(--s-2);
-  background: var(--paper);
+  background: var(--ground) fixed;
 }
 .profile__cheer-by {
   padding: var(--s-1) var(--s-3);
 }
 .profile__cheer-by b {
-  color: var(--text);
+  color: var(--ink);
 }

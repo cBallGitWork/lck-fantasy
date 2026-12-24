@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: var(--m-rule) dashed var(--soft);
+  border: var(--m-rule) dashed var(--rule);
 }
 .placeholder--fill {
   width: 100%;

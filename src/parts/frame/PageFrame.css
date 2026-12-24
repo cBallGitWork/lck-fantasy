@@ -38,7 +38,7 @@
 .page-frame__foot {
   margin: 0 var(--s-6);
   padding: var(--s-4) 0 var(--s-6);
-  border-top: var(--m-rule) solid var(--soft);
+  border-top: var(--m-rule) solid var(--rule);
   font-size: var(--size-small);
 }
 .page-frame__foot p {
@@ -54,10 +54,10 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--m-target);
-  color: var(--mid);
+  color: var(--quiet);
 }
 .page-frame__foot-link[aria-current="page"] {
-  color: var(--text);
+  color: var(--ink);
 }
 /* The phone: each foot link 44 each way (plate.md, Accessibility). */
 @media (max-width: 600px) {
@@ -77,8 +77,8 @@
   top: var(--s-2);
   z-index: 30;
   padding: var(--s-2) var(--s-3);
-  background: var(--text);
-  color: var(--bg);
+  background: var(--ink);
+  color: var(--on-ink);
   font-weight: var(--w-semi);
   transform: translateY(-200%);
 }

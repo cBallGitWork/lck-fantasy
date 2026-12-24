@@ -9,7 +9,9 @@
 }
 .series__root--for {
   color: var(--up);
+  background: var(--chip);
 }
 .series__root--against {
   color: var(--down);
+  background: var(--chip);
 }

@@ -1,30 +1,41 @@
 // Flol's core layer: the sizes, weights, tracking, gaps and widths every league draws with (docs/design/plate.md).
 // No colour and no font: those are the game's and the league's.
 
-/** Type sizes in px. Nothing under 12. */
+/** Type sizes in px, each with one job (plate.md, Type). Nothing under 12. */
 const size = {
-  /** Table heads, notes and every tag. */
+  /** A table's head, a tag, the smallest note. */
   small: 12,
-  body: 14,
-  lead: 16,
-  head: 20,
-  title: 28,
-  /** A player's or coach's name on his card, as a broadcast lower third. */
-  card: 40,
-  /** The page's one key figure. */
-  key: 44,
+  /** A small-capitals label. */
+  label: 13,
+  /** Secondary lines, chips, the foot. */
+  sub: 14,
+  /** Body words, the top bar's pages, a section head, a key. */
+  body: 16,
+  /** A player's name in a row; a row's main words. */
+  lead: 18,
+  /** A row's figure, a sub-head. */
+  head: 22,
+  /** The wordmark, a big figure in a row, a name on a card. */
+  mark: 30,
+  /** A page's name in its head; a head's smaller figure. */
+  title: 52,
+  /** A big total. */
+  total: 96,
+  /** Home's countdown, the one head figure that large. */
+  count: 168,
 } as const;
 
-const weight = { regular: 400, semi: 600, bold: 700 } as const;
+/** Body words are 500, labels 800, the display face's heads 900 (plate.md, Type). */
+const weight = { regular: 500, semi: 600, bold: 700, heavy: 800, black: 900 } as const;
 
 /** Line heights, as multiples of the type size. */
-const lineHeight = { tight: 1, snug: 1.2, mid: 1.3, body: 1.4 } as const;
+const lineHeight = { tight: 1, snug: 1.2, mid: 1.3, body: 1.35 } as const;
 
-/** Letter spacing, in em: a 28 or 20 head sits a touch tighter. */
+/** Letter spacing, in em: a display head sits a touch tighter. Capitals are never tracked out. */
 const tracking = { head: "-0.01em" } as const;
 
-/** The one spacing scale, in px. No other gap, padding or margin. */
-const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 24, 6: 32, 7: 48 } as const;
+/** The one scale of gaps, in px (plate.md, Frame). No other gap, padding or margin. */
+const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 24, 6: 32, 7: 48, 8: 64 } as const;
 
 /** Heights, widths and rules, in px. */
 const measure = {
@@ -42,7 +53,8 @@ const measure = {
   /** A window narrower than the desk's top bar, as 200% zoom on a 1440 screen (720): the top bar folds its
    *  items into `Menu ▾` and Pick Team takes one column. Written out in each media query, as `phone` is. */
   narrow: 1000,
-  topBar: 56,
+  /** The top bar is 72 high (plate.md, Frame). */
+  topBar: 72,
   side: 360,
   /** The one column of a page read down: Settings, Privacy, Terms and the admin section. */
   reading: 960,

@@ -20,13 +20,13 @@
   height: 100%;
 }
 .shirt__body {
-  fill: var(--paper);
-  stroke: var(--text);
+  fill: var(--ground-flat);
+  stroke: var(--ink);
   stroke-width: var(--stroke-shirt);
 }
 .shirt__collar {
   fill: none;
-  stroke: var(--text);
+  stroke: var(--ink);
   stroke-width: var(--stroke-shirt);
 }
 .shirt__code {

@@ -7,7 +7,7 @@
 }
 .perfect-game__card-series {
   display: block;
-  color: var(--mid);
+  color: var(--quiet);
 }
 /* The points at the card's foot, on its right. */
 .perfect-game__card-points {

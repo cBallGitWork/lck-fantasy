@@ -26,7 +26,7 @@ const MARK: Record<FactKind, ReactNode> = {
 /**
  * A fact's 20px mark before its word (plate.md, Parts, A fact's mark): Star a gold star, Flop a red
  * falling line, Most bought a green plus in a ring, Most sold a red minus in a ring, Killer crossed
- * swords in `--text`. One mark a fact, the same on every page; the word beside it names the fact, so a
+ * swords in `--ink`. One mark a fact, the same on every page; the word beside it names the fact, so a
  * screen reader skips the mark.
  */
 export function FactMark({ kind }: { kind: FactKind }) {

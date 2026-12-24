@@ -1,7 +1,7 @@
 // Every colour, font, size, weight, gap and width the app draws with (docs/design/plate.md), in three
 // layers with the same keys: Flol's core (`core.ts`), the game (`game.ts`) and the league
 // (`league.ts`). Nothing outside src/theme/ holds a colour: parts and screens use the CSS custom
-// properties these become (`var(--ink)`), so a reskin changes src/theme/ only.
+// properties these become (`var(--act)`), so a reskin changes src/theme/ only.
 
 import { REGION } from "../../shared/region";
 import { core } from "./core";

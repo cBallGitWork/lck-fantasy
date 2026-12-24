@@ -9,8 +9,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--captain);
+  color: var(--captain-ink);
   font-weight: var(--w-bold);
   line-height: var(--lh-tight);
 }
@@ -26,12 +26,12 @@
   width: var(--m-mark-tile);
   height: var(--m-mark-tile);
   font-size: var(--size-head);
-  border: var(--m-rule-heavy) solid var(--on-ink);
-  outline: var(--m-rule-heavy) solid var(--text);
+  border: var(--m-rule-heavy) solid var(--keyline);
+  outline: var(--m-rule-heavy) solid var(--ink);
 }
 /* In the head of the player's card under the Rift (approved/points/). */
 .mark-badge--dock {
   width: var(--m-mark-dock);
   height: var(--m-mark-dock);
-  font-size: var(--size-body);
+  font-size: var(--size-sub);
 }

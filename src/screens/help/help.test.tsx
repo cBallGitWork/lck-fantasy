@@ -54,7 +54,7 @@ describe("Help: the guide, one page at a time (spec/12, Help)", () => {
     expect(table.match(/<td class="help__note">/g)).toHaveLength(6);
     expect(table).not.toContain("quiet");
     const note = cssRule(cssFile(import.meta.dirname, "help.css"), ".help__note");
-    expect(note).toContain("color: var(--mid);");
+    expect(note).toContain("color: var(--quiet);");
     expect(note).not.toContain("font-size");
   });
 });

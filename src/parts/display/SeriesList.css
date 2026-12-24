@@ -3,16 +3,16 @@
   grid-template-columns: var(--s-6) 1fr auto;
   gap: var(--s-2);
   padding: var(--s-2) 0;
-  border-bottom: var(--m-rule) solid var(--fill);
+  border-bottom: var(--m-rule) solid var(--bar);
   align-items: center;
 }
 
-/* In a banded panel: 40px rows, each under a 1px `--line` rule save the first (approved/points/). */
+/* In a banded panel: 40px rows, each under a 1px `--rule` rule save the first (approved/points/). */
 .series-list--ruled .series-list__row {
   min-height: var(--m-row);
   padding: 0;
   border-bottom: 0;
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .series-list--ruled .series-list__row:first-child {
   border-top: 0;

@@ -1,14 +1,14 @@
 .deadline {
-  color: var(--mid);
+  color: var(--quiet);
   white-space: nowrap;
 }
 .deadline b {
-  color: var(--text);
+  color: var(--ink);
   font-weight: var(--w-regular);
   margin: 0 var(--s-1);
 }
 /* The countdown: a figure in mid, no box round it (approved/pick-team/, Craig, 19 Nov 2026). */
 .deadline b.deadline__count {
   margin-left: var(--s-2);
-  color: var(--mid);
+  color: var(--quiet);
 }

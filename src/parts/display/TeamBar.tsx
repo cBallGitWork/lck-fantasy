@@ -42,8 +42,7 @@ export const teamBanner = (team: string): TeamBanner | undefined => BANNERS[team
 
 /**
  * A small bar of a team's own colour before its code, wherever a list names a team; unseen by a screen
- * reader, as the code names the team. `wide` is Transfers' 6px (plate.md, A team's colour). What holds it places it
- * with `className`.
+ * reader, as the code names the team. `wide` is Transfers' 6px (plate.md, A team's colour). `className` is its holder's own class.
  */
 export function TeamBar({ team, wide, className }: { team: string; wide?: boolean; className?: string }) {
   const colour = BAR[team];

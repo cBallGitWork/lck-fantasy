@@ -22,6 +22,7 @@ export function OutlinedKey({
   quiet = false,
   low = false,
   autoFocus,
+  className,
 }: {
   children: ReactNode;
   onClick?: () => void;
@@ -36,12 +37,14 @@ export function OutlinedKey({
   low?: boolean;
   /** Takes focus as it is drawn: the key a closed search gives focus back to. */
   autoFocus?: boolean;
+  /** The page's own class, where a row sets the key's size (Following's rows). */
+  className?: string;
 }) {
   const off = disabledReason !== undefined;
   const key = (
     <button
       type="button"
-      className={cx("outlined-key key-outlined", ends && "outlined-key--ends", small && "outlined-key--small", tight && "outlined-key--tight", quiet && "outlined-key--quiet", low && "outlined-key--low", off && "key-off")}
+      className={cx("outlined-key key-outlined", ends && "outlined-key--ends", small && "outlined-key--small", tight && "outlined-key--tight", quiet && "outlined-key--quiet", low && "outlined-key--low", off && "key-off", className)}
       disabled={off}
       autoFocus={autoFocus}
       onClick={onClick}

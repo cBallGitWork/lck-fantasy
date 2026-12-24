@@ -5,7 +5,7 @@ import type { Locator, Page } from "@playwright/test";
 import type { AnyRouter } from "@tanstack/react-router";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { REGION } from "../shared/region";
-import { PAGE_FAILED, WORDS } from "../src/parts/words";
+import { CLOSE, PAGE_FAILED, WORDS } from "../src/parts/words";
 import { moreRoles, WORDS as COMPARE_WORDS } from "../src/screens/compare/words";
 import { NEW_LEAGUE, PICTURE_LEAGUE_ID } from "../src/screens/leagues/fixtures";
 import { DELETED } from "../src/screens/leagues/otherLeagues";
@@ -214,6 +214,42 @@ test("Copy link copies a league's link and Copy code its code, and Open league c
   await made.getByRole("link", { name: LEAGUE_WORDS.openLeague }).click();
   await drawnAt(page, pathTo(leagueGo(NEW_LEAGUE.code.toLowerCase())));
   expect(await page.getByRole("dialog").count()).toBe(0);
+  await page.close();
+}, 180_000);
+
+test("Compare opens with focus on the first key drawn: Close on the desk, Change in a phone's top row", async () => {
+  const page = await open(pathTo(compareGo("faker")));
+  await expectFocus(page.getByRole("button", { name: CLOSE }), "Close");
+  // The phone's own Change comes first in its pinned row, and is hidden on the desk.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload({ waitUntil: "commit" });
+  await expectFocus(page.locator(".modal__act").getByRole("button", { name: COMPARE_WORDS.change }), "the phone's Change");
+  await page.close();
+}, 180_000);
+
+test("Compare's two names step down together until each stands on one line, whatever its letters' widths", async () => {
+  const page = await open(pathTo(compareGo("faker")));
+  await page.locator(".compare__head[data-names]").waitFor(DRAWN);
+  await page.evaluate(() => document.fonts.ready);
+  /** Each name's type size and how many lines it stands on, with `name` in the second player's place. */
+  const drawn = (name: string) =>
+    page.locator(".compare__name").evaluateAll((names, text) => {
+      names[1]!.firstChild!.nodeValue = text;
+      window.dispatchEvent(new Event("resize"));
+      return names.map((e) => ({ size: getComputedStyle(e).fontSize, lines: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) }));
+    }, name);
+  const [full] = await drawn("Chovy");
+  for (const width of [1440, 1241, 720, 601]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const name of ["Jojopyun", "ShowMaker", "SkewMond", "BrokenBlade"]) {
+      const [first, second] = await drawn(name);
+      expect([first!.lines, second!.lines], `${name} at ${width}`).toEqual([1, 1]);
+      expect(first!.size, `${name} at ${width}`).toBe(second!.size);
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  expect((await drawn("Jojopyun"))[1]).toEqual(full);
+  expect((await drawn("ShowMaker"))[1]!.size).not.toBe(full!.size);
   await page.close();
 }, 180_000);
 

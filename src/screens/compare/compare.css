@@ -80,11 +80,19 @@
   font-weight: var(--w-black);
   line-height: var(--lh-snug);
   letter-spacing: var(--track-head);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
-/* The two names are one size: one too long for its place steps both down. */
-.compare__head--long .compare__name {
+/* The two names are one size: one too wide for its place steps both down (useNamesFit.ts), and wraps only past the last. */
+.compare__head[data-names="long"] .compare__name {
   font-size: var(--size-head);
+}
+.compare__head[data-names="longer"] .compare__name {
+  font-size: var(--size-lead);
+}
+.compare__head[data-names="longest"] .compare__name {
+  font-size: var(--size-body);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .compare__price {
   flex-wrap: wrap;
@@ -412,9 +420,6 @@
   .compare__name {
     font-size: var(--size-head);
   }
-  .compare__head--long .compare__name {
-    font-size: var(--size-lead);
-  }
   .compare__row {
     grid-template-columns:
       minmax(var(--m-compare-least-total), 40fr) minmax(var(--m-compare-least-game), 40fr) minmax(var(--m-compare-least-pts), 47fr)
@@ -482,8 +487,7 @@
   .compare__head--one .compare__v {
     display: none;
   }
-  .compare__name,
-  .compare__head--long .compare__name {
+  .compare__name {
     position: absolute;
     width: var(--m-rule);
     height: var(--m-rule);

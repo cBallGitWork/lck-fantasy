@@ -3,11 +3,10 @@ import { Backdrop, Cake, Crest, cx, Modal, money, OutlinedKey, placeOf, PlayerNa
 import { ROLE_NAME, RoleIcon } from "../../rift";
 import { Figure } from "./Figure";
 import type { ComparePlayer } from "./fixtures";
+import { useNamesFit } from "./useNamesFit";
 import { compareOne, rankedAmong, teamAndName, versus, WORDS } from "./words";
 import "./compare.css";
 
-/** A team and name longer than this step both names down a size, and a phone's; nothing is ever cut. */
-const LONG_NAME = 9;
 /** A Season this many characters long (`104`) steps both head figures down, so the names keep their room. */
 const LONG_SEASON = 3;
 
@@ -79,9 +78,9 @@ function Seasons({ left, right }: { left: ComparePlayer; right: ComparePlayer })
  * Change under the second's price. Until he is picked, the first alone and the `v`.
  */
 export function CompareHead({ left, right, onChange, backOnChange }: { left: ComparePlayer; right: ComparePlayer | null; onChange?: () => void; backOnChange?: boolean }) {
-  const long = [left, right].some((p) => p && p.name.length > LONG_NAME);
+  const head = useNamesFit(right ? versus(left, right) : teamAndName(left));
   return (
-    <header className={cx("compare__head", !right && "compare__head--one", long && "compare__head--long")}>
+    <header ref={head} className={cx("compare__head", !right && "compare__head--one")}>
       <Side player={left} />
       {right ? <Seasons left={left} right={right} /> : <span className="compare__v">{VERSUS}</span>}
       {right && (

@@ -106,11 +106,10 @@ describe("Faker v Chovy", () => {
     expect(saidHigher(both)).toEqual([]);
   });
 
-  test("a Season in three figures, or a long name, steps both sides down together", () => {
+  test("a Season in three figures steps both head figures down together", () => {
     const head = (right: ComparePlayer) => html(<CompareHead left={FAKER} right={right} />);
-    expect(head(CHOVY)).not.toMatch(/compare__(score|head)--long/);
+    expect(head(CHOVY)).not.toContain("compare__score--long");
     expect(head({ ...CHOVY, season: { ...CHOVY.season, points: 104 } })).toContain("compare__score--long");
-    expect(head({ ...CHOVY, name: "BrokenBlade" })).toContain("compare__head--long");
   });
 });
 

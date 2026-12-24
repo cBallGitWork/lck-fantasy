@@ -302,7 +302,7 @@ export function AdminPage({
 /** The admin section's frame: its page and its title. */
 export function AdminFrame({ children }: { children: ReactNode }) {
   return (
-    <PageFrame screen="admin" account={null}>
+    <PageFrame screen="admin" active="admin" account={null}>
       <PageHead title={SCREEN_NAME.admin} />
       <div className="admin">{children}</div>
     </PageFrame>

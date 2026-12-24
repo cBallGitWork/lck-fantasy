@@ -128,7 +128,7 @@ test("the links and tabs drawn under 24px on the desk are hit at 24 (plate.md, A
     ["parts/display/SeriesList.tsx", /className="series-list__go hover-line hit-target"/],
     ["screens/home/columns.tsx", /className="home__feed-key link-go key-bare hit-target"/],
     ["screens/stats/StatsPage.tsx", /className="stats__name hover-line hit-target"/],
-    ["screens/series/Board.tsx", /<GoLink go=\{cardGo\(person.id, coach\)\} className=\{cx\("hit-target", /],
+    ["screens/series/Board.tsx", /<GoLink go=\{cardGo\(person.id, coach\)\} className="hit-target series__chip"/],
     ["screens/price-changes/PriceChangesPage.tsx", /className="price-changes__name hover-line hit-target"/],
     ["screens/help/HelpPage.tsx", /className="help__pager-link hit-target"/],
     ["screens/help/HelpPage.tsx", /className="help__pager-link help__pager-link--next hit-target"/],
@@ -137,13 +137,12 @@ test("the links and tabs drawn under 24px on the desk are hit at 24 (plate.md, A
   }
   const following = code(join(SRC, "screens/following/FollowingView.tsx"));
   expect(following.match(/className="following__name hover-line hit-target"/g)).toHaveLength(2);
-  const stats = code(join(SRC, "screens/stats/stats.css"));
-  // A Stats name's hit area is clipped by no box round it but sideways, for its ellipsis.
-  expect(stats).toMatch(/\.stats__lead \{[^}]*overflow-x: clip;/);
-  expect(stats).toMatch(/\.stats__name \{[^}]*overflow-x: clip;/);
-  // Stats' filters: the select fills its box's height, so all of it opens the list.
-  expect(stats).toMatch(/\.stats__select \{[^}]*padding: 0 var\(--s-3\);/);
-  expect(stats).toMatch(/\.stats__select-input \{[^}]*padding-block: var\(--s-2\);/);
+  // A Stats name's hit area is clipped by no box round it: its list's rows clip nothing.
+  expect(code(join(SRC, "screens/stats/list.css"))).not.toMatch(/overflow/);
+  // Stats' filters: the select fills its key's height, so all of it opens the list.
+  const statsFilters = code(join(SRC, "screens/stats/filters.css"));
+  expect(statsFilters).toMatch(/\.stats__key \{[^}]*height: var\(--m-target-phone\);/);
+  expect(statsFilters).toMatch(/\.stats__key-input \{[^}]*align-self: stretch;/);
 });
 
 /** A colour's solid stops: one for a flat colour, each end for a ground that runs between two. */

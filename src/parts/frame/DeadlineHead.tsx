@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Time } from "../display/Time";
-import { figuresOfCountdown } from "../text/time";
+import { countdownFiguresIn } from "../text/time";
 import { cx } from "../util/cx";
 import { DEADLINE } from "../words";
 import { Backdrop } from "./Backdrop";
@@ -18,6 +18,7 @@ export function DeadlineHead({
   local,
   countdown,
   wide = false,
+  views,
   children,
 }: {
   title: string;
@@ -28,17 +29,20 @@ export function DeadlineHead({
   /** `9h 45m`; empty once the last deadline has passed. */
   countdown: string;
   wide?: boolean;
+  /** The page's views (Pick Team's Rift view and Slots view), after the week; on a narrower window a row of their own. */
+  views?: ReactNode;
   /** What else stands on the name's line: a link on (`Price changes ›`). */
   children?: ReactNode;
 }) {
-  const figures = figuresOfCountdown(countdown);
+  const figures = countdownFiguresIn(countdown);
   return (
-    <header className={cx("deadline-head", wide && "deadline-head--wide")}>
+    <header className={cx("deadline-head", wide && "deadline-head--wide", views !== undefined && "deadline-head--views")}>
       <h1 className="deadline-head__title">{title}</h1>
       <span className="deadline-head__week">
         {week}
         {children}
       </span>
+      {views !== undefined && <span className="deadline-head__views">{views}</span>}
       <div className="deadline-head__due">
         <Backdrop className="deadline-head__backdrop" />
         <p className="deadline-head__deadline">

@@ -21,3 +21,11 @@ export function LinkGo({ children, ...to }: { children: ReactNode } & ({ go: Go 
     </GoLink>
   );
 }
+
+/**
+ * A link's words where what holds them is the link (the profile's Highest, whose whole cell is the tap): its look,
+ * ending `›`, with no target of its own.
+ */
+export function GoWord({ children }: { children: ReactNode }) {
+  return <span className="link-go link-go--word">{children} ›</span>;
+}

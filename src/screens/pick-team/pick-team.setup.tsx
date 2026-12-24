@@ -16,5 +16,9 @@ export const run = (state: PickState, ...actions: PickAction[]) => actions.reduc
 
 export const view = (state: PickState) => <PickTeamView data={PICK_TEAM_DATA} state={state} dispatch={noop} />;
 
-/** The page with nobody tapped. */
-export const NONE_TAPPED: PickState = { ...PICK_TEAM_STATES.pick, selected: undefined };
+/** Slots view mid-swap: the dev state's is Rift view's. */
+export const SLOTS_SWAP: PickState = { ...PICK_TEAM_STATES.swap, view: "slots" };
+
+/** The page with nobody tapped, in Slots view, and in Rift view. */
+export const NONE_TAPPED: PickState = { ...PICK_TEAM_STATES.slots, selected: undefined };
+export const RIFT_NONE_TAPPED: PickState = { ...PICK_TEAM_STATES.pick, selected: undefined };

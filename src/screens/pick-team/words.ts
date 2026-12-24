@@ -1,6 +1,6 @@
 // Pick Team's words, named once. Every word a player reads on this screen lives here.
 
-import { askBuff, DOT, HEADS, plural, SAVED_NEWS } from "../../parts";
+import { askBuff, HEADS, plural, SAVED_NEWS } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { SQUAD_WORDS } from "../../rift";
 
@@ -9,6 +9,9 @@ export const WORDS = {
   /** The seven slots' name for a screen reader: they have no title. */
   starters: "Starters",
   bench: HEADS.bench,
+  /** The two views' name for a screen reader, and the second view's key beside `Rift view`: the starters as a row of slots. */
+  view: HEADS.view,
+  slotsView: "Slots view",
   noChanges: "No changes",
   /** In No changes' place just after a save, the word the live region says. */
   saved: SAVED_NEWS,
@@ -25,9 +28,6 @@ export const WORDS = {
   last3: "Last 3 series",
   fullCard: SQUAD_WORDS.fullCard,
 } as const;
-
-/** `Flex · Top`: the Flex's slot, with the role he plays. */
-export const flexPlays = (role: string) => `${DOT}${role}`;
 
 /** Double Captain's second Captain (spec/04). */
 const SECOND_CAPTAIN = "2nd Captain";

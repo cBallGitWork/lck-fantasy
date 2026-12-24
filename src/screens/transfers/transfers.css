@@ -14,8 +14,7 @@
 
 /* The work area, under a heavy rule the page's width: the money, the starters and the bench at the left; at the
    right, past a thin rule, the player list (What binds 8); under both, across the page, the band with the card and
-   what is waiting and done. The frame is Pick Team's: a window too narrow for the seven slots beside the list stands
-   them one over the other, the list wrapping under at the row's width. */
+   what is waiting and done. The frame is Pick Team's: the list's column narrows before the starters do. */
 .transfers__work {
   display: flex;
   flex-wrap: wrap;
@@ -26,20 +25,18 @@
   border-top: var(--m-rule-bold) solid var(--ink);
 }
 .transfers__stage {
-  flex: 1 1 var(--m-pick-stage);
+  flex: 1 1 0;
   min-width: 0;
 }
 /* The column is as tall as the squad beside it, so the list ends level with the bench. */
 .transfers__side {
   display: flex;
-  flex: 999 1 var(--m-pick-card-min);
+  flex: none;
   flex-direction: column;
   align-self: stretch;
-  min-width: 0;
-  max-width: max(var(--m-pick-card), calc((var(--m-pick-two-columns) - 100vw) * 999));
-  padding-left: clamp(0rem, calc((100vw - var(--m-pick-two-columns)) * 999), var(--s-5));
+  width: clamp(var(--m-pick-card-min), calc(100% - var(--s-5) - var(--m-pick-stage)), var(--m-pick-card));
+  padding-left: var(--s-5);
   border-left: var(--m-rule) solid var(--rule);
-  border-left-width: clamp(0rem, calc((100vw - var(--m-pick-two-columns)) * 999), var(--m-rule));
 }
 
 /* The money, over the squad (What binds 4): three big figures, all ink, a thin rule between two. */
@@ -82,15 +79,28 @@
   color: var(--down);
 }
 
-/* The seven starters in one row (What binds 1): five roles, a gap, then the Flex and the Coach. */
+/* The seven starters in one row (What binds 1): five roles, a gap, then the Flex and the Coach. Where the window has no
+   room for seven beside the list, those two stand under the roles at a role's width, as Pick Team's. */
 .transfers__slots {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) var(--s-4) repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-5) var(--s-4);
   margin-top: var(--s-4);
   padding-top: var(--s-3);
 }
-.transfers__slots > :nth-child(6) {
-  grid-column: 7;
+.transfers__roles-row,
+.transfers__apart {
+  display: grid;
+  min-width: 0;
+}
+.transfers__roles-row {
+  flex: 5 1 calc(5 * var(--m-pick-slot));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.transfers__apart {
+  flex: 2 1 calc(2 * var(--m-pick-slot));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 40%;
 }
 
 /* The bench (What binds 1): its name, then its two thin rows side by side, past a rule. */
@@ -240,10 +250,9 @@
   font-weight: var(--w-heavy);
 }
 /* The rows scroll in the height the squad leaves the column (the front door's list), so the band under both stays in
-   reach. Where the list stands under the squad instead, on a window too narrow for the two, they have a height of
-   their own, never past their last row. */
+   reach, never past their last row. */
 .transfers__players > .transfers__rows {
-  flex: 1 1 clamp(0rem, calc((var(--m-pick-two-columns) - 100vw) * 999), calc(8 * var(--s-8)));
+  flex: 1 1 0;
   min-height: 0;
   max-height: max-content;
   overflow-y: auto;
@@ -532,6 +541,24 @@
     margin: 0 calc(-1 * var(--s-6));
     padding: var(--s-5) var(--s-6);
   }
+  .transfers__side {
+    width: auto;
+    padding-left: 0;
+    border-left: 0;
+  }
+  /* Seven across again, the page's width. */
+  .transfers__slots {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) var(--s-4) repeat(2, minmax(0, 1fr));
+    gap: 0;
+  }
+  .transfers__roles-row,
+  .transfers__apart {
+    display: contents;
+  }
+  .transfers__apart > :first-child {
+    grid-column: 7;
+  }
   .transfers__stage,
   .transfers__side,
   .transfers__under,
@@ -550,7 +577,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     row-gap: var(--s-5);
   }
-  .transfers__slots > :nth-child(6) {
+  .transfers__apart > :first-child {
     grid-column: auto;
   }
   .transfers__bench-rows {
@@ -584,8 +611,9 @@
   }
   .transfers__meta {
     display: flex;
+    flex-wrap: wrap;
     grid-area: meta;
-    gap: var(--s-2);
+    gap: 0 var(--s-2);
   }
   .transfers__paid::before {
     content: "·";

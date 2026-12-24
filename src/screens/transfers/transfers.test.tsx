@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { firstClick, mToWon } from "../../parts";
+import { firstClick, mToWon, VIEW_KEYS } from "../../parts";
 import { PATHS, transfersSelling } from "../../paths";
 import { BUFFS } from "../../fixtures/week3";
 import { cssFile, cssRule } from "../../testing/css";
 import { expectDeadlinePart, expectInOrder, html, htmlAt, text } from "../../testing/render";
 import { given, Stepped, type Step } from "../../testing/steps";
+import { keptStorage, stubStorage } from "../../testing/storage";
 import { Buffs } from "./Buffs";
 import { PICTURE_PLAN, REMAKE, SOLD_PLAN, TRANSFERS_PICTURE } from "./fixtures";
 import { lineupIds } from "./lineup";
@@ -88,7 +89,7 @@ describe("a player bought (approved/transfers/, What binds 1 to 6)", () => {
       "NS Kingen",
       "Top",
       "₩6.5m",
-      "₩0.2m",
+      "₩0.1m",
       "Among 10 tops",
       "Season points246th",
       "Owned3%5th",
@@ -124,7 +125,7 @@ describe("a player bought (approved/transfers/, What binds 1 to 6)", () => {
 
   test("the save bar at the foot: how many transfers wait, Review and confirm, and Reset set apart", () => {
     expectInOrder(out, ["Buffs", "1 transfer", "Review and confirm ›", "Reset"]);
-    expect(page).toContain('class="save-bar save-bar--aside"');
+    expect(page).toContain('class="save-bar__aside" style="width:var(--m-pick-card)"');
     expect(page).not.toMatch(/<button[^>]*disabled=""[^>]*>Review and confirm/);
     expect(page).not.toContain("transfers__reset--idle");
   });
@@ -205,11 +206,12 @@ describe("a tap shows a player's card (What binds 6; Controls)", () => {
     expect(card(page)).toMatch(/DuDu.*<\/svg> Sell</s);
   });
 
-  test("on a phone the card is not drawn: a tapped player has his row in the foot, over the save bar, with the card's key", () => {
+  test("on a phone the card is not drawn: a tapped player has the foot's one row, with the card's key, in the save bar's place, and a second tap gives the bar back", () => {
     const page = after(tapRow);
     expect(between(page, "save-bar__over", "save-bar__row")).toMatch(/PerfecT.*<\/svg> Buy</s);
     expect(cssRule(css.slice(css.indexOf("@media (max-width: 600px)")), ".transfers__card")).toContain("display: none;");
-    expect(html(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={SOLD_PLAN} />)).not.toContain("save-bar__over");
+    expect(page).toContain("save-bar__row--yields");
+    for (const bare of [after(tapRow, tapRow), html(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={SOLD_PLAN} />)]) expect(bare).not.toMatch(/save-bar__over|save-bar__row--yields/);
   });
 });
 
@@ -222,8 +224,10 @@ describe("four of one role fit (the Rift's tiles ran off the page)", () => {
     expectInOrder(out, ["TopHLE Zeus", "Flex · TopNS Kingen", "1 · TopKT PerfecT", "2 · TopDNS DuDu"]);
   });
 
-  test("the slots are a fixed seven across and the bench two, whoever holds them, and each column can shrink", () => {
-    expect(cssRule(css, ".transfers__slots")).toContain("grid-template-columns: repeat(5, minmax(0, 1fr)) var(--s-4) repeat(2, minmax(0, 1fr));");
+  test("the slots are a fixed five and two across and the bench two, whoever holds them, and each column can shrink", () => {
+    expect(cssRule(css, ".transfers__roles-row")).toContain("grid-template-columns: repeat(5, minmax(0, 1fr));");
+    expect(cssRule(css.slice(css.lastIndexOf(".transfers__apart {\n  flex")), ".transfers__apart")).toContain("grid-template-columns: repeat(2, minmax(0, 1fr));");
+    expect(cssRule(css.slice(css.indexOf("@media (max-width: 1240px)")), ".transfers__slots")).toContain("grid-template-columns: repeat(5, minmax(0, 1fr)) var(--s-4) repeat(2, minmax(0, 1fr));");
     expect(cssRule(css, ".transfers__bench-rows")).toContain("grid-template-columns: repeat(2, minmax(0, 1fr));");
   });
 });
@@ -462,6 +466,15 @@ describe("the buffs (spec/06; What binds 16 and 17)", () => {
     expect(played).toContain("On this week");
     expect(played).toMatch(/Free transfers<\/dt><dd class="num">Unlimited/);
   });
+});
+
+test("a view kept for another page, or from when Transfers had two, changes nothing: the slots, and the kept views left alone (TR-044; Craig, 24 Dec 2026)", async () => {
+  const fresh = await htmlAt(PATHS.transfers);
+  expect(fresh.match(/class="starter-slot /g)).toHaveLength(9);
+  const kept = keptStorage({ [VIEW_KEYS.board]: "Card view", [VIEW_KEYS.transfers]: "List view" });
+  stubStorage(kept);
+  expect(await htmlAt(PATHS.transfers)).toBe(fresh);
+  expect([kept.getItem(VIEW_KEYS.board), kept.getItem(VIEW_KEYS.transfers)]).toEqual(["Card view", "List view"]);
 });
 
 test("arriving from a player card's Sell, his slot is sold, whatever slot he stands in", async () => {

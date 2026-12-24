@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { browserZone, FALLBACK_ZONE, momentIn, shownZone } from "./time";
+import { browserZone, countdownFigures, countdownFiguresIn, countdownOf, countdownText, FALLBACK_ZONE, momentIn, shownZone } from "./time";
 
 const LONDON = "Europe/London";
 
@@ -32,4 +32,10 @@ describe("with no zone, or one that no longer exists, times show in UTC (spec/12
     vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions").mockReturnValue({ ...options, timeZone: "" });
     expect(browserZone()).toBe(FALLBACK_ZONE);
   });
+});
+
+test("a countdown's words give back the figures they were written from, days only while there are any", () => {
+  for (const minutes of [5495, 585, 1]) expect(countdownFiguresIn(countdownText(countdownOf(minutes)))).toEqual(countdownFigures(countdownOf(minutes)));
+  expect(countdownFiguresIn("3d 19h 35m")).toEqual([{ n: 3, unit: "d" }, { n: 19, unit: "h" }, { n: 35, unit: "m" }]);
+  expect(countdownFiguresIn("")).toEqual([]);
 });

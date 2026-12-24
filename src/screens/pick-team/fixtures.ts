@@ -5,7 +5,7 @@
 import { last3PlayedBy, rankAmong } from "../../fixtures/players";
 import { BUFF_DOES, SIGNED_IN, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, WEEK5_DEADLINE, type PickTeamPick, type Series } from "../../fixtures/week3";
 import { opponent } from "../../fixtures/series";
-import type { DeadlineAt } from "../../parts";
+import type { Countdown, DeadlineAt } from "../../parts";
 import type { Mark, PersonRole, SquadSlot } from "../../rift";
 import type { PickBuff, PickState, PickTeam } from "./model";
 
@@ -58,7 +58,7 @@ export interface PickTeamData {
   /** The week's series; none where the server has none to give. */
   series: readonly Series[];
   /** This week's deadline, the one Save is for, as the data gives it at the preview's moment. */
-  deadline: DeadlineAt & { countdown: string };
+  deadline: DeadlineAt & { countdown: string; left?: Countdown };
   /** The next gameweek's: the countdown turns to it once this week's passes (spec/12). None after the season's last. */
   nextDeadline: DeadlineAt | null;
   buffs: readonly PickBuffInfo[];
@@ -133,9 +133,11 @@ export const SAVED_TEAM: PickTeam = {
 };
 
 /** The states the page opens in, in dev. */
-export const PICK_TEAM_STATES: Record<"pick" | "swap", PickState> = {
-  /** 1440.png: Faker tapped (Bdd framed to swap with him), no changes. */
-  pick: { saved: SAVED_TEAM, draft: SAVED_TEAM, selected: "faker" },
-  /** Mid-swap: Siwoo, the Flex, tapped (Zeus and both bench players framed), Bench Boost on and unsaved. */
-  swap: { saved: SAVED_TEAM, draft: { ...SAVED_TEAM, buff: "benchBoost" }, selected: "siwoo" },
+export const PICK_TEAM_STATES: Record<"pick" | "slots" | "swap", PickState> = {
+  /** Rift view, as a first visit opens: Faker tapped (Bdd lit to swap with him), no changes. */
+  pick: { saved: SAVED_TEAM, draft: SAVED_TEAM, view: "rift", selected: "faker" },
+  /** 1440.png: Slots view, Faker tapped (Bdd framed to swap with him), no changes. */
+  slots: { saved: SAVED_TEAM, draft: SAVED_TEAM, view: "slots", selected: "faker" },
+  /** Mid-swap in Rift view: Siwoo, the Flex, tapped (Zeus and both bench players lit), Bench Boost on and unsaved. */
+  swap: { saved: SAVED_TEAM, draft: { ...SAVED_TEAM, buff: "benchBoost" }, view: "rift", selected: "siwoo" },
 };

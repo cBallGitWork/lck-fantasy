@@ -13,15 +13,13 @@
 }
 
 /* The work area, under a heavy rule the page's width (What binds 2): the starters, the bench and the week's series
-   at the left; at the right, past a thin rule, the card's column. A window too narrow for the seven slots beside
-   the card stands them one over the other: the column wraps under, and takes the row's width. */
+   at the left; at the right, past a thin rule, the card's column, which narrows before the starters do. */
 .pick-team__work {
   display: flex;
-  flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--s-5);
   margin: 0 calc(-1 * var(--s-7));
-  padding: var(--s-4) var(--s-7) 0;
+  padding: var(--s-5) var(--s-7) 0;
   border-top: var(--m-rule-bold) solid var(--ink);
 }
 .pick-team__stage {
@@ -29,22 +27,53 @@
   min-width: 0;
 }
 .pick-team__side {
-  flex: 999 1 var(--m-pick-card-min);
-  min-width: 0;
-  max-width: max(var(--m-pick-card), calc((var(--m-pick-two-columns) - 100vw) * 999));
-  padding-left: clamp(0rem, calc((100vw - var(--m-pick-two-columns)) * 999), var(--s-5));
+  flex: 0 999 var(--m-pick-card);
+  min-width: var(--m-pick-card-min);
+  padding-left: var(--s-5);
   border-left: var(--m-rule) solid var(--rule);
-  border-left-width: clamp(0rem, calc((100vw - var(--m-pick-two-columns)) * 999), var(--m-rule));
 }
 
-/* The seven starters in one row (What binds 3): five roles, a gap, then the Flex and the Coach; a thin rule between
-   two slots. The row's head room is what a tapped slot rises into. */
-.pick-team__slots {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) var(--s-4) repeat(2, minmax(0, 1fr));
+/* Rift view (spec/12; Craig, 24 Dec 2026): the Rift, square and clear of the save bar on the first screen, down to
+   the least it reads at in a short window, with the bench in a column beside it. The Rift is the squad's drawing,
+   the same in every look. */
+.pick-team__squad {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-4);
 }
-.pick-team__slots > :nth-child(6) {
-  grid-column: 7;
+.pick-team__rift {
+  flex: 0 1 max(var(--m-pick-rift-least), calc(100svh - var(--m-pick-rift-top) - var(--m-save-bar)));
+  min-width: 0;
+  max-width: var(--m-rift);
+}
+.pick-team__rift-bench {
+  flex: none;
+  width: var(--m-pick-bench);
+}
+
+/* The seven starters (What binds 3): the five roles, a gap, then the Flex and the Coach; a thin rule between two
+   slots. One row where the window has room for seven beside the card; where it hasn't, the Flex and the Coach
+   stand under the roles at a role's width, the swap mark's room between the rows. The row's head room is what a
+   tapped slot rises into. */
+.pick-team__slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-6) var(--s-4);
+  margin-top: var(--m-slot-rise);
+}
+.pick-team__roles,
+.pick-team__apart {
+  display: grid;
+  min-width: 0;
+}
+.pick-team__roles {
+  flex: 5 1 calc(5 * var(--m-pick-slot));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.pick-team__apart {
+  flex: 2 1 calc(2 * var(--m-pick-slot));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 40%;
 }
 
 /* The bench (What binds 7): its name, then its two thin rows side by side. */
@@ -96,16 +125,32 @@
 @media (max-width: 1240px) {
   .pick-team__work {
     flex-direction: column;
-    flex-wrap: nowrap;
     align-items: stretch;
     margin: 0 calc(-1 * var(--s-6));
-    padding: var(--s-4) var(--s-6) 0;
+    padding: var(--s-5) var(--s-6) 0;
   }
   .pick-team__stage {
     display: contents;
   }
-  .pick-team__slots {
+  .pick-team__squad {
     order: 1;
+  }
+  .pick-team__rift {
+    flex-basis: max(var(--m-pick-rift-least), calc(100svh - var(--m-pick-rift-top-narrow) - var(--m-save-bar)));
+  }
+  /* Seven across again, the page's width. */
+  .pick-team__slots {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) var(--s-4) repeat(2, minmax(0, 1fr));
+    gap: 0;
+    order: 1;
+  }
+  .pick-team__roles,
+  .pick-team__apart {
+    display: contents;
+  }
+  .pick-team__apart > :first-child {
+    grid-column: 7;
   }
   .pick-team__bench {
     order: 2;
@@ -119,6 +164,9 @@
     align-items: start;
     gap: var(--s-5) var(--s-6);
     order: 3;
+    min-width: 0;
+    padding-left: 0;
+    border-left: 0;
   }
   .pick-team__card + .pick-team__buffs {
     margin-top: 0;
@@ -134,7 +182,19 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     row-gap: var(--s-6);
   }
-  .pick-team__slots > :nth-child(6) {
+  /* The Rift the column's width, the bench under it. */
+  .pick-team__squad {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-2);
+  }
+  .pick-team__rift {
+    flex: none;
+  }
+  .pick-team__rift-bench {
+    width: auto;
+  }
+  .pick-team__apart > :first-child {
     grid-column: auto;
   }
   /* The bench's two rows one over the other, the swap mark's room between them. */
@@ -157,6 +217,7 @@
     display: block;
   }
   .pick-team__slots {
+    margin-top: 0;
     border-bottom: var(--m-rule) solid var(--rule);
   }
   .pick-team__bench {
@@ -178,6 +239,7 @@
   }
   .pick-team__buffs {
     order: 4;
+    margin: 0 calc(-1 * var(--s-3));
     background: var(--bar);
     border: solid var(--rule);
     border-width: var(--m-rule) 0;
@@ -189,8 +251,11 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .pick-team__buff-list > * + * {
+  .pick-team__buffs .pick-team__buff-list > * + * {
     border-left: var(--m-rule) solid var(--rule);
+  }
+  .pick-team__series {
+    margin: 0 var(--s-1);
   }
   .pick-team__key {
     padding: 0 var(--s-2);

@@ -82,7 +82,8 @@ function firstShown(squad: SquadPlayer[], plan: Plan): string | null {
  * Transfers (docs/design/approved/transfers/): the head with the week, the deadline and its countdown; under a heavy
  * rule the money over the seven starters and the bench, and at the right the player list; under both a band with the
  * player's card, the change waiting, the week's confirms and the buffs; and the save bar pinned to the window's foot.
- * On a phone the squad is short rows, then the list, and a tapped player has one row in the foot in his card's place.
+ * On a phone the squad is short rows, then the list, and a tapped player has the foot's one row in his card's place;
+ * a second tap on him, or his key, gives the save bar back.
  * A confirm refused says why and keeps the plan.
  */
 export function TransfersPage(props: TransfersPageProps) {
@@ -240,11 +241,10 @@ export function TransfersPage(props: TransfersPageProps) {
         )}
       </div>
       <SaveBar
-        aside
+        aside="pickCard"
         label={WORDS.saveLabel}
         count={block ?? transfersReady(made)}
         over={tappedCard && <TransferFoot {...tappedCard} />}
-        yields={tappedCard !== undefined && all.length === 0}
         apart={
           // With nothing to clear Reset stands grey, as Pick Team's, and does nothing.
           <button type="button" className={cx("transfers__reset key-bare hover-line", all.length === 0 && "transfers__reset--idle")} onClick={reset}>

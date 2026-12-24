@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test, vi } from "vitest";
-import { teamBanner, timeIn, VIEW_KEYS } from "../../parts";
+import { timeIn, VIEW_KEYS } from "../../parts";
 import { LEAVE_WORDS } from "../../parts/words";
 import { expectDeadlinePart, expectInOrder, html, noop, text } from "../../testing/render";
 import { blockedStorage, keptStorage, stubStorage } from "../../testing/storage";
@@ -8,7 +8,7 @@ import { DeleteSheet } from "./DeleteSheet";
 import { BROWSER_ZONE, DEADLINE_AT, DELETE_ROWS, DRAFT, NAME_MAX, REMINDER_HOURS, SAVED } from "./fixtures";
 import { Settings } from "./index";
 import { canSave, changedFields, counter, dirtyTabs, keepTheme, keptTheme, THEMES, type SettingsTab, type SettingsValues } from "./settings";
-import { changeLine, hoursBefore } from "./words";
+import { changeCount, changeNames, hoursBefore } from "./words";
 
 /** What the drawn page hands its Leave sheet and its unsaved-changes guard. */
 const leaving = vi.hoisted(() => ({ onLeave: (): void => {}, letGo: { current: false }, onSignOut: (): void => {} }));
@@ -43,62 +43,82 @@ const PICTURE = { draft: DRAFT, browserZone: BROWSER_ZONE };
 const settingsOn = (tab: SettingsTab, props: Partial<Parameters<typeof Settings>[0]> = {}) =>
   html(<Settings firstTab={tab} {...PICTURE} {...props} />);
 
-const SAVE_BAR = ["1 change: hangul banner", "Reset", "Save"];
-const FOOT = ["Privacy ›", "Terms ›", "privacy email"];
+/** The save bar, pinned to the window's foot: the changes, Save, then Reset (What binds 10). */
+const SAVE_BAR = ["1 change: team name", "Save", "Reset"];
+const FOOT = ["Help", "Privacy", "Terms", "privacy email"];
+/** A tab's word with the dot of an unsaved change after it. */
+const DOTTED = (tab: string) => `>${tab}<span class="settings__dot" role="img" aria-label="unsaved change"></span><`;
+const HANGUL = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/;
 
 describe("Settings, each tab as its picture draws it", () => {
-  test("Team: name, banner and its preview, locked favourite team and country, the save bar, the foot", () => {
+  test("Team opens as its picture: the head, the tabs with Team's dot, three ruled fields in order, the save bar, the foot", () => {
     const out = settingsOn("Team");
     expect(out).toContain('data-screen="settings"');
     expectInOrder(out, [
       "Baron Steal FC ▾",
-      "Settings",
-      "설정",
+      '<h1 class="settings__title">Settings</h1>',
       'aria-selected="true"',
-      ">Team •<",
+      DOTTED("Team"),
       ">Display<",
       ">Emails<",
       ">Account<",
       "Team name",
-      'value="Baron Steal FC"',
-      "14/20",
-      "Hangul banner",
-      "Optional",
-      'value="바론 스틸 FC"',
-      "8/20",
-      ">바론 스틸 FC<",
-      "Baron Steal FC",
-      // Greyed once the first week starts, with no words saying why (Craig, 23 Dec 2026; case LG-007).
-      'class="select key-off" disabled="" aria-label="Favourite team"',
-      '<option value="T1" selected="">T1</option>',
-      'class="select key-off" disabled="" aria-label="Country"',
-      '<option value="United Kingdom" selected="">United Kingdom</option>',
-      ...SAVE_BAR,
+      'value="Baron Steal Club"',
+      'role="img" aria-label="16 of 20 characters">16/20<',
+      "Favourite team",
+      "Locked since your first week",
+      'alt="T1 crest"',
+      "<span>T1</span>",
+      "Country",
+      "Locked since your first week",
+      'aria-label="United Kingdom"',
+      "<span>United Kingdom</span>",
+      "<span>1 change:</span> <span>team name</span>",
+      ">Save<",
+      ">Reset<",
       ...FOOT,
     ]);
-    expect(out).not.toContain("T1 · United Kingdom");
   });
 
-  test("with no banner, the preview greys 배너 in the hangul's place", () => {
-    const out = settingsOn("Team", { draft: { ...DRAFT, banner: "" } });
-    expectInOrder(out, ["0/20", 'class="settings__banner-hangul settings__banner-hangul--empty" lang="ko">배너<', "Baron Steal FC"]);
-    expect(settingsOn("Team")).not.toContain("settings__banner-hangul--empty");
+  test("a locked favourite team and country are each one value, never a list, a tile or a greyed control", () => {
+    const out = settingsOn("Team");
+    expect(out).not.toContain("<select");
+    expect(out).not.toContain("key-off");
+    expect(out.match(/class="settings__lock"/g)).toHaveLength(2);
+    expect(out.match(/class="settings__value"/g)).toHaveLength(2);
   });
 
-  test("the preview is the profile's banner, in the favourite team's colours as they are picked (approved/settings/, Profile)", () => {
-    for (const favouriteTeam of ["T1", "GEN"] as const) {
-      const out = settingsOn("Team", { draft: { ...DRAFT, favouriteTeam } });
-      expect(out).toContain(`style="background:${teamBanner(favouriteTeam)!.ground};`);
+  test("the top bar shows the saved name while another is typed, and the name carries the rule: no page of the eight is on", () => {
+    const out = settingsOn("Team");
+    expect(out).toMatch(/class="[^"]*top-bar__me--on[^"]*"[^>]*>Baron Steal FC ▾</);
+    expect(out).not.toContain("top-bar__item--on");
+    expect(text(<Settings firstTab="Team" {...PICTURE} />)).not.toContain("Baron Steal Club");
+  });
+
+  test("no tab shows hangul, a banner field or a sponsor", () => {
+    for (const tab of ["Team", "Display", "Emails", "Account"] as const) {
+      const out = text(<Settings firstTab={tab} {...PICTURE} />);
+      expect(out).not.toMatch(HANGUL);
+      expect(out).not.toMatch(/banner|presented by/i);
     }
   });
 
-  test("the foot links Privacy and Terms", () => {
-    expectInOrder(settingsOn("Team"), ['href="/privacy"', "Privacy ›", 'href="/terms"', "Terms ›"]);
+  test("the tabs are the shared display tabs, and the frame ends at the foot, which stands clear of the save bar only while it shows", () => {
+    const changed = settingsOn("Team");
+    expect(changed).toContain('class="tabs tabs--display"');
+    expect(changed).toContain("page-frame--flush");
+    expect(changed).toContain('<footer class="page-frame__foot settings__foot">');
+    expect(settingsOn("Team", { draft: SAVED })).toContain('<footer class="page-frame__foot">');
+  });
+
+  test("the foot is the frame's: Help, Privacy and Terms as links, then the privacy email as plain words", () => {
+    expectInOrder(settingsOn("Team"), ['href="/help"', "Help", 'href="/privacy"', "Privacy", 'href="/terms"', "Terms", '<span class="page-frame__foot-link">privacy email</span>']);
+    expect(settingsOn("Team")).not.toContain("›");
   });
 
   test("Display: the browser's zone, the deadline in it alone, and the theme", () => {
     const out = settingsOn("Display");
-    expectInOrder(out, [">Team •<", 'aria-selected="true"', ">Display<", "Time zone", "Browser · Europe/London", "Deadline", "Wed 7:45am", "Theme"]);
+    expectInOrder(out, [DOTTED("Team"), 'aria-selected="true"', ">Display<", "Time zone", "Browser · Europe/London", "Deadline", "Wed 7:45am", "Theme"]);
     expect(out).not.toContain("KST");
     expectInOrder(text(<Settings firstTab="Display" {...PICTURE} />), ["DeviceDark", ...SAVE_BAR, ...FOOT]);
     expect(out).toMatch(/aria-pressed="true">Device</);
@@ -155,7 +175,7 @@ describe("Settings, each tab as its picture draws it", () => {
       "from Google",
       "Sign out",
       "Public",
-      "Team name, favourite team, country, banner, points",
+      "Team name, favourite team, country, points",
       "Your data",
       "Download my data",
       "Delete account",
@@ -201,7 +221,7 @@ describe("Settings, each tab as its picture draws it", () => {
   test("it opens with nothing unsaved: no save bar and no tab carries a dot", () => {
     const out = text(<Settings browserZone={BROWSER_ZONE} />);
     expect(out).not.toContain("change:");
-    expect(out).not.toContain("•");
+    expect(html(<Settings browserZone={BROWSER_ZONE} />)).not.toContain("settings__dot");
   });
 
   test("a cleared team name keeps Save grey, as sign-up does, and the top bar keeps the saved name", () => {
@@ -214,9 +234,15 @@ describe("Settings, each tab as its picture draws it", () => {
     }
   });
 
-  test("before the first deadline, favourite team and country are dropdowns", () => {
+  test("before the first deadline, favourite team and country are dropdowns with no lock line", () => {
     const out = settingsOn("Team", { locked: false });
     expectInOrder(out, ['class="select" aria-label="Favourite team"', ">Gen.G<", 'class="select" aria-label="Country"', ">South Korea<"]);
+    expect(out).not.toContain("Locked since");
+  });
+
+  test("a change on another tab dots that tab too, and the save bar names both", () => {
+    const out = settingsOn("Team", { draft: { ...DRAFT, theme: "Dark" } });
+    expectInOrder(out, [DOTTED("Team"), DOTTED("Display"), ">Emails<", "<span>2 changes:</span> <span>team name, theme</span>"]);
   });
 });
 
@@ -240,9 +266,9 @@ describe("the rules", () => {
   const savable = (draft: SettingsValues) => canSave(changedFields(SAVED, draft), draft);
 
   test("the save bar names every change, and their tabs captain the dot", () => {
-    const draft = { ...SAVED, banner: "바론", theme: "Dark" as const, weeklyRecap: true };
+    const draft = { ...SAVED, teamName: "Gank Squad", theme: "Dark" as const, weeklyRecap: true };
     const changed = changedFields(SAVED, draft);
-    expect(changeLine(changed)).toBe("3 changes: hangul banner, theme, weekly recap");
+    expect([changeCount(changed), changeNames(changed)]).toEqual(["3 changes:", "team name, theme, weekly recap"]);
     expect([...dirtyTabs(changed)]).toEqual(["Team", "Display", "Emails"]);
     expect(changedFields(SAVED, SAVED)).toEqual([]);
   });
@@ -260,8 +286,8 @@ describe("the rules", () => {
     expect(counter("바론 스틸 FC", 20)).toBe("8/20");
     expect(counter("바론 스틸 FC".normalize("NFD"), 20)).toBe("8/20");
     expect(savable({ ...SAVED, teamName: "​​" })).toBe(false);
-    expect(settingsOn("Team")).toContain(`>${SAVED.teamName.length}/${NAME_MAX}<`);
-    expect(settingsOn("Team", { nameMax: 25 })).toContain(`>${SAVED.teamName.length}/25<`);
+    expect(settingsOn("Team")).toContain(`>${DRAFT.teamName.length}/${NAME_MAX}<`);
+    expect(settingsOn("Team", { nameMax: 25 })).toContain(`>${DRAFT.teamName.length}/25<`);
   });
 
   test("the deadline shows in the chosen zone, and only there", () => {

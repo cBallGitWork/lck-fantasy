@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { EmptySlot, firstClick, formatWon, QuietKey, StarterSlot } from "../../parts";
-import { BENCH_SLOTS, isBench, keyFor, LINEUP_ORDER, ROLE_NAME, RoleIcon, type PersonRole, type SquadSlot } from "../../rift";
+import { BENCH_SLOTS, isBench, keyFor, LINEUP_ORDER, ROLE_KEYS, ROLE_NAME, RoleIcon, type PersonRole, type SquadSlot } from "../../rift";
 import type { SlotHolder } from "./lineup";
 import type { Fixture } from "./weekAgainst";
 import { benchPlace, buyA, flexPlays, WORDS } from "./words";
@@ -70,11 +70,17 @@ function Slot(props: SquadProps & { slot: SquadSlot; benchOrder?: number }) {
 
 /** The seven starters in one row, a column a slot (What binds 1): five roles, a gap, then the Flex and the Coach. */
 export function Starters(props: SquadProps) {
-  return (
-    <section className="transfers__slots" aria-label={WORDS.starters}>
-      {LINEUP_ORDER.map((slot) => (
+  const group = (name: string, slots: readonly SquadSlot[]) => (
+    <div className={name}>
+      {slots.map((slot) => (
         <Slot key={slot} {...props} slot={slot} />
       ))}
+    </div>
+  );
+  return (
+    <section className="transfers__slots" aria-label={WORDS.starters}>
+      {group("transfers__roles-row", LINEUP_ORDER.slice(0, ROLE_KEYS.length))}
+      {group("transfers__apart", LINEUP_ORDER.slice(ROLE_KEYS.length))}
     </section>
   );
 }

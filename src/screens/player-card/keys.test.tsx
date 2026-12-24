@@ -9,12 +9,12 @@ import { cardKeysGo } from ".";
 describe("the Pick Team keys go on", () => {
   const goes = cardKeysGo("faker");
 
-  test("Swap with bench to Pick Team with him tapped, Bdd framed with the swap mark to swap with him", async () => {
+  test("Swap with bench to Pick Team with him tapped, Bdd lit to swap with him", async () => {
     expect(goes.swap).toBe("/pick-team?swap=faker");
+    // Pick Team opens on Rift view on a first visit (spec/12).
     const markup = await htmlAt(goes.swap);
-    expect(markup).toMatch(/starter-slot--tapped(?:(?!class="starter-slot ).)*Faker/);
-    expect(markup.match(/starter-slot--bench starter-slot--swap/g)).toHaveLength(1);
-    expect(markup).toMatch(/starter-slot--bench starter-slot--swap(?:(?!class="starter-slot ).)*Bdd(?:(?!class="starter-slot ).)*aria-label="Can swap"/);
+    expect(markup).toMatch(/class="tile tile--selected[^"]*"(?:(?!class="tile ).)*title="Faker"/);
+    expect(markup.match(/tile--bench tile--fit/g)).toHaveLength(1);
   });
 
   test("Sell to Transfers with him already sold", async () => {
@@ -22,7 +22,7 @@ describe("the Pick Team keys go on", () => {
     // His slot is the dashed empty slot, ↺ to put him back (spec/12, A sold player's slot), the list on mids.
     const markup = await htmlAt(goes.transferOut);
     expect(markup).toContain('aria-label="Restore Faker"');
-    expect(markup).toMatch(/aria-pressed="true"[^>]*>Mid</);
+    expect(markup).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>).)*<\/svg>Mid</);
     expect(markup).not.toContain('aria-label="Sell Faker"');
   });
 });
@@ -57,7 +57,7 @@ describe("the keys follow where the card opened (spec/12-pages.md:317; UI-262)",
   test("Buy opens Transfers on his role with him picked, nobody sold", async () => {
     expect(cardKeysGo("chovy").transferIn).toBe("/transfers?buy=chovy");
     const markup = await htmlAt("/transfers?buy=chovy");
-    expect(markup).toMatch(/aria-pressed="true"[^>]*>Mid</);
+    expect(markup).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>).)*<\/svg>Mid</);
     expect(markup).toContain('href="/player/chovy"');
     expect(markup).not.toContain('aria-label="Restore');
   });

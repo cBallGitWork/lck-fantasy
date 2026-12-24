@@ -16,10 +16,10 @@
     var(--ground) fixed;
   border-top: var(--m-rule-heavy) solid var(--ink);
 }
-/* Beside a card's column the group ends where the main column does, from the window the two stand side by side at;
-   a narrower window's group runs the bar's width. */
-.save-bar--aside .save-bar__row {
-  padding-right: clamp(var(--s-7), calc((100vw - var(--m-pick-two-columns)) * 999), calc(var(--s-7) + var(--s-5) + var(--m-pick-card)));
+/* Beside the page's column at the right, whose measure the page gives, the group ends where the main column does;
+   a window too narrow for the two side by side has the group run the bar's width. */
+.save-bar__aside {
+  flex: none;
 }
 .save-bar__over {
   display: none;
@@ -33,7 +33,7 @@
 .save-bar__key {
   display: flex;
   flex: 0 1 var(--m-save-key);
-  align-items: center;
+  align-items: stretch;
   height: var(--s-7);
   font-size: var(--size-lead);
 }
@@ -53,15 +53,16 @@
   margin-bottom: var(--m-save-bar);
 }
 @media (max-width: 1240px) {
-  .save-bar__row,
-  .save-bar--aside .save-bar__row {
+  .save-bar__row {
     padding: 0 var(--s-6);
   }
+  .save-bar__aside {
+    display: none;
+  }
 }
-/* The phone: one row, the filled key taking what the count and the key set apart leave; the page's row over it. */
+/* The phone: one row, the filled key taking what the count and the key set apart leave; the page's row in its place. */
 @media (max-width: 600px) {
-  .save-bar__row,
-  .save-bar--aside .save-bar__row {
+  .save-bar__row {
     gap: var(--s-3);
     height: var(--m-foot-row);
     padding: 0 var(--s-3);
@@ -95,8 +96,5 @@
   }
   .page-frame:has(.save-bar) + .page-frame__foot {
     margin-bottom: var(--m-foot-row);
-  }
-  .page-frame:has(.save-bar__over ~ .save-bar__row:not(.save-bar__row--yields)) + .page-frame__foot {
-    margin-bottom: calc(2 * var(--m-foot-row));
   }
 }

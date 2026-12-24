@@ -55,7 +55,7 @@ describe("the reads as the page's shapes", () => {
   });
 
   test("a stage yet to start says when, and the page opens on the one being played", () => {
-    expect(hub().stages.map(({ starts }) => starts)).toEqual([undefined, "Sat 6 Jun"]);
+    expect(hub().stages.map(({ starts }) => starts)).toEqual([undefined, "6 Jun"]);
     expect(startHub(hub()).stage).toBe(0);
     expect(startHub(hub({ gameweek: 3 })).stage).toBe(1);
   });
@@ -122,7 +122,7 @@ describe("the page", () => {
 
   test("a visitor sees the season's own weeks, counting down by the sim's clock, and none of the made-up ones", async () => {
     const out = await page();
-    expectInOrder(out, ["Split 1", "Wed 8:45am", "5d 23h 45m", "Rounds 1-2", "Road to MSI", "Week 1", "1–5 Apr · Bo3", "0–1", "BRO", "9:00am", "T1", "1–0"]);
+    expectInOrder(out, ["Split 1", "Wed 8:45am", "5d 23h 45m", "Rounds 1-2", "Road to MSI", "Week 1", "1–5 Apr · Best of 3", "0–1", "BRO", "9:00am", "T1", "1–0"]);
     expect(out).not.toContain("Baron group");
     expect(out).not.toContain("Sheep Esports");
   });
@@ -139,7 +139,7 @@ describe("the page", () => {
   });
 
   test("a stage with nothing on a tab says why: not started, no results yet, no fixtures left", async () => {
-    expect(await page("?stage=1")).toContain("Starts Sat 6 Jun");
+    expect(await page("?stage=1")).toContain("Starts 6 Jun");
     server.schedule = { ...READ, series: [SERIES[2]!] };
     expect(await page("?tab=Results")).toContain(WORDS.noResults);
     server.schedule = { ...READ, series: [SERIES[0]!] };

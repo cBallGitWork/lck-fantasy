@@ -32,7 +32,7 @@ export { Field } from "./controls/Field";
 export { GoLink } from "./controls/GoLink";
 export { Hint } from "./display/Hint";
 export { LeaveGuard, LeaveSheet, leavesPage } from "./controls/LeaveGuard";
-export { LinkGo } from "./controls/LinkGo";
+export { GoWord, LinkGo } from "./controls/LinkGo";
 export { MainAction } from "./controls/MainAction";
 export { Yours } from "./display/Yours";
 export { RegionBadge } from "./display/RegionBadge";
@@ -68,7 +68,7 @@ export {
   type Score,
 } from "./text/figures";
 export { money, mToWon, formatWon, WON_PER_M } from "./text/money";
-export { browserZone, countdownFigures, countdownOf, countdownText, figuresOfCountdown, momentIn, timeIn, type Countdown } from "./text/time";
+export { browserZone, countdownFigures, countdownFiguresIn, countdownOf, countdownText, momentIn, timeIn, type Countdown } from "./text/time";
 export { deadlineAt, untilChange, useDeadline, type DeadlineAt } from "./util/deadline";
 export { MoveMark, PriceMove, RankMove } from "./display/Move";
 export { RowPlayer } from "./display/RowPlayer";
@@ -123,6 +123,7 @@ export {
   DEADLINE,
   DIVISION_NUMERAL,
   DOT,
+  flexAs,
   eoOf,
   faceOff,
   HEADS,

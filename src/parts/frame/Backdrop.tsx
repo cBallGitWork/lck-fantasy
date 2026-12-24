@@ -97,6 +97,12 @@ const STROKES = [
   { fill: MOTIF_A, ...stroke([40, 132], [1010, 66], 112, -10, 23) },
 ];
 
+/** The same two strokes for a head figure in the middle of the page, both ending inside the box (docs/design/approved/series/page.html). */
+const CENTRED_STROKES = [
+  { fill: MOTIF_B, ...stroke([96, 88], [420, 46], 36, 8, 7) },
+  { fill: MOTIF_A, ...stroke([60, 146], [720, 92], 112, -10, 23) },
+];
+
 /** The LEC's bands: four rows of squares on a 20° slant, some filled, cut off on the slant. */
 const BANDS = (() => {
   const ROWS = 4;
@@ -112,15 +118,17 @@ const BANDS = (() => {
       if (roll < 0.42) cells.push({ x: column * cell, y: row * cell, fill: roll < 0.26 ? MOTIF_A : MOTIF_B });
     }
   }
-  return { cell, skew, slant: SLANT, cells, edge: `${skew.toFixed(1)},0 ${BOX.width},0 ${BOX.width},${BOX.height} 0,${BOX.height}` };
+  const edge = (right: number) => `${skew.toFixed(1)},0 ${BOX.width},0 ${right.toFixed(1)},${BOX.height} 0,${BOX.height}`;
+  // Centred, the bands are cut on the slant at both ends.
+  return { cell, skew, slant: SLANT, cells, edge: edge(BOX.width), centredEdge: edge(BOX.width - skew) };
 })();
 
 /** A mask's and a fill's reach: wider than the box, so a stroke that runs off it is never cut short. */
 const REACH = { x: -400, y: -400, width: 2400, height: 1200 };
 
-const DRAWING: Record<RegionKey, (id: string) => ReactNode> = {
-  lck: (id) =>
-    STROKES.map(({ fill, body, gaps }, index) => (
+const DRAWING: Record<RegionKey, (id: string, centred: boolean) => ReactNode> = {
+  lck: (id, centred) =>
+    (centred ? CENTRED_STROKES : STROKES).map(({ fill, body, gaps }, index) => (
       <g key={fill}>
         <mask id={`${id}-${index}`} maskUnits="userSpaceOnUse" {...REACH}>
           <path fill={color.maskKeep} d={body} />
@@ -129,10 +137,10 @@ const DRAWING: Record<RegionKey, (id: string) => ReactNode> = {
         <rect {...REACH} fill={fill} mask={`url(#${id}-${index})`} />
       </g>
     )),
-  lec: (id) => (
+  lec: (id, centred) => (
     <>
       <clipPath id={id}>
-        <polygon points={BANDS.edge} />
+        <polygon points={centred ? BANDS.centredEdge : BANDS.edge} />
       </clipPath>
       <g clipPath={`url(#${id})`}>
         <g transform={`translate(${BANDS.skew.toFixed(1)} 0) skewX(${-BANDS.slant})`}>
@@ -145,12 +153,13 @@ const DRAWING: Record<RegionKey, (id: string) => ReactNode> = {
   ),
 };
 
-/** The region's backdrop, filling the box its page gives it; drawn under the head figure, never read out. */
-export function Backdrop({ className }: { className?: string }) {
+/** The region's backdrop, filling the box its page gives it; drawn under the head figure, never read out. `centred` where
+ *  the figure stands in the middle of the page, so the drawing ends inside its box at both ends (Series' score). */
+export function Backdrop({ className, centred = false }: { className?: string; centred?: boolean }) {
   const id = useId();
   return (
     <svg className={cx("backdrop", className)} viewBox={`0 0 ${BOX.width} ${BOX.height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      {DRAWING[REGION_KEY](id)}
+      {DRAWING[REGION_KEY](id, centred)}
     </svg>
   );
 }

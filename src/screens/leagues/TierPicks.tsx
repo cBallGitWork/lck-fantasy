@@ -21,17 +21,23 @@ const COLUMNS: Column<TierPick>[] = [
     key: "tier",
     head: WORDS.tier,
     width: "colTier",
+    className: "leagues__p-tier",
+    headClass: "leagues__p-tier",
     cell: (p) => <TierTag tier={{ tier: p.tier, division: null }} />,
   },
   {
     key: "captain",
     head: WORDS.topCaptain,
     width: "colCaptain",
+    className: "leagues__p-captain",
+    headClass: "leagues__p-captain",
     cell: (p) => (p.captain ? <RowPlayer team={p.captain.player.team} name={p.captain.player.name} /> : NONE),
   },
   {
     key: "captainShare",
     head: WORDS.share,
+    className: "leagues__p-share",
+    headClass: "leagues__p-share",
     cell: (p) =>
       p.captain && (
         <span className="leagues__share">
@@ -46,6 +52,8 @@ const COLUMNS: Column<TierPick>[] = [
     key: "buff",
     head: WORDS.topBuff,
     width: "colCaptain",
+    className: "leagues__p-buff",
+    headClass: "leagues__p-buff",
     cell: (p) =>
       p.buff ? (
         <span className="leagues__buff">
@@ -56,5 +64,5 @@ const COLUMNS: Column<TierPick>[] = [
         NONE
       ),
   },
-  { key: "buffShare", head: WORDS.share, figure: true, width: "colFigure", cell: (p) => (p.buff ? pct(p.buff.share) : "") },
+  { key: "buffShare", head: WORDS.share, figure: true, width: "colFigure", className: "leagues__p-buff-share", headClass: "leagues__p-buff-share", cell: (p) => (p.buff ? pct(p.buff.share) : "") },
 ];

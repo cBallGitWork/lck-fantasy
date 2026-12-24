@@ -3,8 +3,9 @@
 
 /* A narrow window (What binds 20): a table row is two lines. Rank, the team, the week and the total; under them the
    move, the flag and the Captain as bar, code and name, with no crest, and never the manager's own name (spec/08); on
-   your row the chase tag ends the second line; `›` ends the row. The head reads Rank, Team, the week, Total. A table with a Tier, a
-   split or a Remove column has no picture here: it keeps its one line and scrolls in its own box. */
+   your row the chase tag ends the second line; `›` ends the row. The head reads Rank, Team, the week, Total. Overall's tier
+   ends the second line, so its team, Captain and points stay in sight. A table with a split or a Remove column has no
+   picture here: it keeps its one line and scrolls in its own box. */
 @media (max-width: 1000px) {
   .leagues__table--lines.leagues__table tr {
     display: grid;
@@ -28,6 +29,28 @@
   }
   .leagues__table--lines.leagues__table--long-ranks tbody tr {
     grid-template-columns: var(--m-list-move) var(--m-leagues-flag-phone) minmax(0, 1fr) var(--s-6) calc(var(--s-7) + var(--s-1)) var(--s-3);
+  }
+  /* Overall's one-line least width ends here, named as strongly. */
+  .leagues__table.leagues__table.leagues__table--tiered.leagues__table--lines {
+    min-width: 0;
+  }
+  /* Overall's tier, small, under the week and the total. */
+  .leagues__table--lines.leagues__table--tiered.leagues__table tbody tr {
+    grid-template-areas: "rank team team week total go" "move flag captain tier tier go";
+  }
+  .leagues__table--lines th.leagues__c-tier {
+    display: none;
+  }
+  .leagues__table--lines td.leagues__c-tier {
+    grid-area: tier;
+    align-self: start;
+    justify-self: end;
+    font-size: var(--size-small);
+    line-height: var(--lh-snug);
+    white-space: nowrap;
+  }
+  .leagues__table--lines .leagues__c-tier .tier-tag {
+    gap: var(--s-1);
   }
   .leagues__table--lines.leagues__table th,
   .leagues__table--lines.leagues__table td {
@@ -158,5 +181,18 @@
   }
   .leagues__table--lines.leagues__table .leagues__gap {
     display: flex;
+  }
+}
+/* The phone: the tier's crest alone, its name unseen yet still read out, so a Captain's name keeps its line. */
+@media (max-width: 600px) {
+  .leagues__table--lines .leagues__c-tier .tier-tag__name {
+    position: absolute;
+    width: var(--m-rule);
+    height: var(--m-rule);
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .leagues__table--lines.leagues__table--tiered.leagues__table tbody tr {
+    grid-template-areas: "rank team team week total go" "move flag captain captain tier go";
   }
 }

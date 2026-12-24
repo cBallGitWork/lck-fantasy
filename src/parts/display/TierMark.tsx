@@ -47,7 +47,7 @@ export function TierTag({ tier }: { tier: Tier }) {
   return (
     <span className="tier-tag">
       <TierCrest tier={tier.tier} />
-      {tierName(tier)}
+      <span className="tier-tag__name">{tierName(tier)}</span>
     </span>
   );
 }

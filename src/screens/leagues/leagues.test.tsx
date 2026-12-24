@@ -67,7 +67,7 @@ describe("a league you made (league.html)", () => {
     ]);
   });
 
-  test("a table with no Tier, split or Remove column takes two-line rows on a narrow window; one with any of them keeps one line", () => {
+  test("a table with no split or Remove column takes two-line rows on a narrow window; one with either keeps one line", () => {
     expect([html(table()), html(table({ startMode: "removing" }))].map((markup) => markup.includes("leagues__table--lines"))).toEqual([true, false]);
   });
 
@@ -242,12 +242,12 @@ describe("Overall in Split 1 (overall.html's layout)", () => {
     expectInOrder(plain(markup), ["Rank", "Tier", "Team", "Captain", "Challenger", "Unkillable FC", "Emerald I", "Rookie Mistake", "Emerald I", MANAGER.team]);
     expect(markup).toContain('<span class="tier-tag"><svg class="tier-crest tier-ink--challenger"');
     // LG-122: a Challenger's cell reads Challenger alone; the rank is in the Rank column (spec/08-leagues.md:130).
-    expect(markup).toMatch(/<span class="tier-tag"><svg class="tier-crest tier-ink--challenger"[^]*?<\/svg>Challenger<\/span>/);
+    expect(markup).toMatch(/<span class="tier-tag"><svg class="tier-crest tier-ink--challenger"[^]*?<\/svg><span class="tier-tag__name">Challenger<\/span>/);
   });
 
   test("LG-141: each tier in the table carries its hover, as Home's does (spec/12-pages.md:411)", () => {
     const markup = html(overall({ tab: COMPETITION.seasonTab }));
-    expect(markup).toMatch(/class="hint"[^>]*><span class="tier-tag">.*?Emerald I<\/span><span class="hint__line" role="tooltip"[^>]*>Overall rank as a LoL tier</);
+    expect(markup).toMatch(/class="hint"[^>]*><span class="tier-tag">.*?Emerald I<\/span><\/span><span class="hint__line" role="tooltip"[^>]*>Overall rank as a LoL tier</);
   });
 
   test("once the deadline has passed: Captains and buffs by tier, Challenger to Iron, a Captain's share as a bar in the tier's colour, no bar for a buff, a dash where none was played", () => {
@@ -293,6 +293,13 @@ describe("Overall in Split 2, Legend (overall.html)", () => {
   const key = tableKey(COMPETITION, COMPETITION.groupedTab, "Legend");
   const league = { ...overall, tables: { [key]: { ...overall.tables.Season!, splitColumn: COMPETITION.groupedTab } } };
   const props = { ...tableProps(league), tab: COMPETITION.groupedTab, table: league.tables[key] };
+
+  test("a split with no table yet shows no Legend, Rise and All to choose from", () => {
+    const none = text(<OverallTable league={league} group="Legend" onGroup={noop} {...props} table={undefined} />);
+    expect(none).toContain("No table yet");
+    expect(none).not.toMatch(/Legend|Rise/);
+    expect(text(<OverallTable league={league} group="Legend" onGroup={noop} {...props} table={undefined} status="loading" />)).toContain("Legend");
+  });
 
   test("heads with the season and split, the tabs with Legend, Rise and All at their right, and a Split 2 column", () => {
     const grouped = text(<OverallTable league={league} group="Legend" onGroup={noop} {...props} />);

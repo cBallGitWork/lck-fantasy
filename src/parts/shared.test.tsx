@@ -127,6 +127,6 @@ test("the tier mark: the 48 crest, tier and hangul, the rank and move beneath; U
   const unranked = html(<TierMark standing={{ tier: { tier: "unranked" }, rank: null, move: null }} />);
   expect(unranked).toContain('<svg class="tier-crest tier-crest--unranked"');
   expect(unranked).not.toContain("tier-mark__rank");
-  expect(html(<TierTag tier={{ tier: "master", division: null }} />)).toMatch(/^<span class="tier-tag"><svg class="tier-crest tier-ink--master" style="width:var\(--m-tier-crest\)".*<\/svg>Master<\/span>$/);
+  expect(html(<TierTag tier={{ tier: "master", division: null }} />)).toMatch(/^<span class="tier-tag"><svg class="tier-crest tier-ink--master" style="width:var\(--m-tier-crest\)".*<\/svg><span class="tier-tag__name">Master<\/span><\/span>$/);
 });
 

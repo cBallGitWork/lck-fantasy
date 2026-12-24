@@ -39,7 +39,7 @@ export interface Removing {
  * own (spec/08; your row lifted, with a bar of ink at its left and its chase tag), then once the deadline has passed the Captain and the week's points;
  * the split's on a group's table; the total; and `›` to the manager's team, or `Remove` while the maker removes a manager.
  * Runs of rows have a `⋯` between them: the top rows, then the rows round yours (`firstPage`). On a narrow window a row
- * is two lines; a table with a Tier, a split or a Remove column has no picture there, and keeps its one line.
+ * is two lines, Overall's tier at the second's end; a table with a split or a Remove column keeps its one line.
  */
 export function Standings({
   table,
@@ -72,7 +72,7 @@ export function Standings({
         },
       ]
     : [];
-  const twoLines = !tiered && !table.splitColumn && !removing;
+  const twoLines = !table.splitColumn && !removing;
   return (
     <Table
       own={cx(TABLE, twoLines && `${TABLE}--lines`, tiered && `${TABLE}--tiered`, table.splitColumn && `${TABLE}--split`, rows.some((r) => r.rank > SHORT_RANK) && `${TABLE}--long-ranks`)}

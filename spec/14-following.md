@@ -9,7 +9,8 @@ has no following, so most of this is Flol's own. Open questions are in
 
 ## Following
 
-- In the beta, Split 1 (Craig, 16 Nov 2026).
+- In the beta, Split 1 (Craig, 16 Nov 2026), and in January's closed tests, where testers can follow
+  test managers (Craig, 24 Dec 2026).
 - By request, one-way: a manager asks to follow Minji, she accepts, and Minji's week shows in his
   feed. She sees his only if she asks too.
 - A manager can unfollow, and can remove or block a follower.
@@ -54,10 +55,10 @@ truck hire as a sponsor").
   (Craig, 16 Nov 2026).
 - The picker opens on Cheer with its first line chosen; nothing sends until Send (Craig, 17 Nov
   2026).
-- What arrives is a plain row: Cheer or Jeer as its label, the line, then the sender as team name
-  and person. No truck, no LED panel and no truck-hire credit (Craig, 23 Dec 2026: "remove the
+- What arrives is a plain row: Cheer or Jeer as its label, the line, then the sender's team
+  name. No truck, no LED panel and no truck-hire credit (Craig, 23 Dec 2026: "remove the
   truck feature too, keep it simple nobody knew what it means", over 16 and 30 Nov's LED panel).
-  Example: `JEER`, SELL YOUR BOT LANER, then Minji's team name and Minji.
+  Example: `JEER`, SELL YOUR BOT LANER, then Minji's team name.
 - It shows on the receiver's profile for the gameweek.
 - No sponsor cheer: Flol has no sponsors (Craig, 23 Dec 2026, [spec/13](13-korean-touches.md),
   over 17 Nov's cheer to each private league's weekly top).

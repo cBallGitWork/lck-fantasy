@@ -83,7 +83,7 @@ export function AllManagers({ weeks, starFlop }: { weeks: ManagersWeek[]; starFl
             <FactRow key={`${kind}-${pick.name}`} kind={kind} who={pick}>
               <span className="home__fact-two">
                 <span>
-                  <b className="num">{pick.points}</b> {WORDS.ptsAfter}
+                  <b className="num">{pointsOf(pick.points)}</b> {WORDS.ptsAfter}
                 </span>
                 <span>
                   <b className="num">{pct(pick.eoPct)}</b> {WORDS.ownedAfter}

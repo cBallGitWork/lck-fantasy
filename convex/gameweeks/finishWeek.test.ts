@@ -296,6 +296,23 @@ describe("the live site's timer finishes a week (#758)", () => {
     });
   });
 
+  test("Split 1's last gameweek turning final keeps Overall's Legend and Rise (spec/08, Legend and Rise)", async () => {
+    const { t, season, ace, bea, sundayEnds, row, loadSunday, runAt, over } = await live();
+    await t.run(async (ctx) => {
+      const { splits } = (await ctx.db.get(season))!;
+      await ctx.db.patch(season, { splits: [...splits, { number: 2, name: "Split 2" }] });
+      for (const later of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).gt("number", 1)).collect()) await ctx.db.patch(later._id, { split: 2 });
+    });
+    const groups = async () => (await t.run((ctx) => ctx.db.query("overallGroups").collect())).map(({ entry, group }) => [entry, group]);
+    await runAt(DEADLINE);
+    await loadSunday();
+    await over("wednesday");
+    await over("sunday");
+    await runAt(sundayEnds + SPEC_FINAL_AFTER_MS);
+    expect((await row()).state).toBe("final");
+    expect(await groups()).toEqual([[ace, "legend"], [bea, "rise"]]);
+  });
+
   test("who holds each pick is counted at the deadline, with no table moved; the Average and Highest come with the first final series, and the auto-subs with the last", async () => {
     const { t, ace, wednesdayEnds, sundayEnds, points, row, loadSunday, runAt, over } = await live();
     const figures = () => t.query(api.gameweeks.weekFigures.weekFigures, { ...LCK, gameweek: 1 });

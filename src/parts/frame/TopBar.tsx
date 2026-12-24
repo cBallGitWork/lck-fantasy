@@ -8,7 +8,10 @@ import "./TopBar.css";
 
 const TOP_BAR_ITEMS = ["home", "pickTeam", "transfers", "points", "leagues", "stats", "hub", "live"] as const;
 
-export type TopBarItem = (typeof TOP_BAR_ITEMS)[number];
+/** Shown last, to an admin alone (spec/15, Playing along). */
+const ADMIN_ITEM = "admin";
+
+export type TopBarItem = (typeof TOP_BAR_ITEMS)[number] | typeof ADMIN_ITEM;
 
 /** A visitor's items: only what needs no team (front door picture, Craig 17 Nov 2026). */
 const VISITOR_ITEMS: readonly TopBarItem[] = ["stats", "hub"];
@@ -24,13 +27,14 @@ function linksTo(keys: readonly (TopBarItem | "settings" | "help")[]): MenuItem[
 /**
  * The same on every screen: Flol, the eight items (Live's dot only while a series is live, UI-012), `presented by` the
  * sponsor, then the account menu. A visitor (`account` null) gets Stats and Schedule, then `Log in ›`.
- * On a window narrower than the bar the items and the sponsor give way to `Menu ▾`, which lists the
+ * An admin has Admin after them. On a window narrower than the bar the items and the sponsor give way to `Menu ▾`, which lists the
  * items (approved/pick-team/390.png).
  */
 export function TopBar({
   active,
   account,
   accountMenu,
+  admin = false,
   seriesLive = false,
   onLogIn,
 }: {
@@ -38,15 +42,18 @@ export function TopBar({
   /** A series is live now: Live carries its dot. */
   seriesLive?: boolean;
   account: string | null;
+  /** The signed-in account is an admin. */
+  admin?: boolean;
   /** A visitor's `Log in ›` opens the page's own Log in sheet (the front door, spec/09); else it is a link. */
   onLogIn?: () => void;
   /** The account menu's items: Settings and Help, until a picture settles more. */
   accountMenu?: MenuItem[];
 }) {
   const menu = accountMenu ?? ACCOUNT_MENU;
-  const items = account === null ? VISITOR_ITEMS : TOP_BAR_ITEMS;
+  const shared: readonly TopBarItem[] = account === null ? VISITOR_ITEMS : TOP_BAR_ITEMS;
+  const items: readonly TopBarItem[] = admin ? [...shared, ADMIN_ITEM] : shared;
   return (
-    <nav className="top-bar" aria-label={PRODUCT}>
+    <nav className={cx("top-bar", admin && "top-bar--admin")} aria-label={PRODUCT}>
       <GoLink className="top-bar__word" go={{ to: PATHS.home }}>
         {PRODUCT}
       </GoLink>

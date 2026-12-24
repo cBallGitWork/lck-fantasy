@@ -84,11 +84,10 @@ Changed by the reskin (the old README's Controls, by name):
 
 ## Spec lines owed
 
-The spec was changed to match this picture on 24 Dec 2026 on price colours and ads. The Rift is settled, its line waiting to be written; the other two are open ([docs/to-grill.md](../../../to-grill.md)):
+The spec was changed to match this picture on 24 Dec 2026 on price colours and ads. The Rift is settled and written into spec/12; these two are open ([docs/to-grill.md](../../../to-grill.md)):
 
 | Spec | The line says | The picture shows |
 |---|---|---|
-| [spec/12](../../../../spec/12-pages.md), Pick Team and Transfers | Pick Team has Rift view and Card view, Rift on the first visit, then remembered, shared with Points and Perfect game | Rift view and Slots view, Rift on the first visit; Card view chosen on Points opens Slots view (Craig, 24 Dec 2026) |
 | [spec/13](../../../../spec/13-korean-touches.md), Shirts and crests | Player photos go in Card view; the Rift keeps shirts | Slots view draws shirts and has no portrait slot |
 | [spec/01](../../../../spec/01-squad-and-slots.md) | A swap is tap one, then the other; there is no swap key | The phone's foot row has a `Swap` key; 1440 has none |
 

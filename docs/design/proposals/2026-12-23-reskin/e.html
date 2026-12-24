@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flol Home: look E, Home end's rows in Countdown's look</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Cinzel:wght@500;700;900&family=IBM+Plex+Sans:wght@700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+<script src="shared.js"></script>
+<script src="../../approved/tier-crests/crest.js"></script>
+<script src="../../approved/regions/badges.js"></script>
+<style>
+/* Every colour is named by its job, with one block of values a region (a.html's values). One design, two palettes. */
+html.lck {
+  --ground: #1B1730; --ground-flat: #1B1730;
+  --motif-a: #6052E6; --motif-b: #F9C0A8;
+  --ink: #FFFFFF; --quiet: #DEE1F3; --on-ink: #1B1730;
+  --bar: rgba(222, 225, 243, .10); --rule: rgba(222, 225, 243, .28);
+  --region: #FFFFFF; --count: #FFFFFF;
+  --act: #F9C0A8; --act-ink: #1B1730;
+  --up: #3DDC84; --down: #FF5A5F; --move-ground: #0D0A1B; --flop: #FF5A5F; --star: #FFD24A;
+  --key: #1B1730; --captain: #F2C230; --captain-ink: #1B1730; --warn: #F2C230;
+}
+html.lec {
+  --ground: linear-gradient(90deg, #4F8BF0, #35E0C4); --ground-flat: #43B4DB;
+  --motif-a: rgba(11, 18, 56, .09); --motif-b: rgba(255, 255, 255, .20);
+  --ink: #0B1238; --quiet: #1F3A6E; --on-ink: #FFFFFF;
+  --bar: rgba(11, 18, 56, .10); --rule: rgba(11, 18, 56, .30);
+  --region: #0B1238; --count: #0B1238;
+  --act: #FF5A1F; --act-ink: #0B1238;
+  --up: #3DDC84; --down: #FF5A5F; --move-ground: #0B1238; --flop: #C2182B; --star: #0B1238;
+  --key: #0B1238; --captain: #F2C230; --captain-ink: #0B1238; --warn: #F2C230;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--ground); min-height: 100%; }
+body { color: var(--ink); font: 500 16px/1.3 "Pretendard Variable", Pretendard, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; flex: none; }
+.disp { font-family: Unbounded, sans-serif; }
+.page { position: relative; overflow: hidden; }
+.page > * { position: relative; z-index: 1; }
+.wrap { width: 1152px; margin: 0 auto; }
+/* the one backdrop, behind the head only: strokes in the LCK, slanted cells in the LEC */
+.motif { position: absolute; z-index: 0; pointer-events: none; top: 0; }
+.brush { left: 50%; margin-left: -720px; width: 1440px; height: 520px; }
+.grid { left: 50%; margin-left: 0; top: 72px; width: 720px; height: 190px; }
+.brush.narrow, .grid.narrow { display: none; }
+
+/* a move: green up, red down, on its own dark ground so both read in both regions */
+.mv { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; background: var(--move-ground); padding: 5px 9px 4px; line-height: 1; }
+.mv.up { color: var(--up); } .mv.down { color: var(--down); }
+/* a link: one look of its own, the quiet ink underlined, never the data's weight or a bright colour */
+.go { font-weight: 600; color: var(--quiet); white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.go::after { content: "›"; display: inline-block; margin-left: 6px; font-weight: 800; }
+
+/* 1. Top bar */
+.top { height: 72px; display: flex; align-items: center; gap: 32px; }
+.word { font: 900 30px/1 Unbounded, sans-serif; letter-spacing: -.02em; }
+.nav { display: flex; gap: 26px; flex: 1; min-width: 0; font-weight: 600; }
+.nav a { padding: 8px 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+.nav a.on { font-weight: 800; border-color: var(--region); }
+.region { display: flex; background: var(--bar); }
+.region a { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; padding: 9px 14px 6px 10px; border-bottom: 3px solid transparent; }
+.region a.on { border-color: var(--region); }
+.account { font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+
+/* 2, 3, 5. Head: who you are on the left, the deadline on the right */
+.head { display: grid; grid-template-columns: 560px 560px; gap: 32px; padding: 22px 0 26px; }
+/* left of the head: the name across the top; under it the tier and the next deadlines, and the region's
+   badge as the head's one piece of art, on the inside edge beside the keys */
+.who { display: grid; grid-template-columns: minmax(0, 1fr) 232px; grid-template-rows: auto 1fr auto; column-gap: 20px; min-width: 0; }
+.club { grid-column: 1 / -1; font: 900 49px/1 Unbounded, sans-serif; letter-spacing: -.035em; white-space: nowrap; padding-top: 12px; }
+.tier { grid-column: 1; align-self: start; display: flex; align-items: center; gap: 14px; margin-top: 22px; font-weight: 800; font-size: 22px; line-height: 1; }
+.tier > div { display: flex; flex-direction: column; gap: 9px; }
+.tier > div > span { display: flex; align-items: center; gap: 12px; }
+.tier .mv { font-size: 17px; }
+.art { grid-column: 2; grid-row: 2 / 4; align-self: end; height: 232px; }
+.art .badge { display: block; width: 232px; height: 232px; }
+.next { grid-column: 1; height: 170px; display: flex; flex-direction: column; font-size: 17px; }
+.next div { display: grid; grid-template-columns: 62px 88px 1fr; align-items: center; flex: 1; border-top: 1px solid var(--rule); white-space: nowrap; }
+.next b { font-weight: 800; }
+.next .lab { font-weight: 800; font-size: 13px; text-transform: uppercase; }
+.dead { text-align: left; }
+.count { color: var(--count); font: 900 158px/.84 Unbounded, sans-serif; letter-spacing: -.045em; white-space: nowrap; }
+.count .u { font-size: 52px; letter-spacing: 0; margin: 0 20px 0 6px; }
+.count .u:last-child { margin-right: 0; }
+.when { font-weight: 800; font-size: 16px; letter-spacing: .03em; text-transform: uppercase; margin-top: 20px; }
+.keys { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; height: 64px; background: var(--bar); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.keys a { display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 19px; }
+.keys a.fill { background: var(--act); color: var(--act-ink); margin: -1px 0; }
+.free { display: flex; align-items: center; justify-content: space-between; height: 46px; font-weight: 600; }
+.free b { font-weight: 900; font-size: 26px; }
+/* the warning: its own ground and a thick rule in the warning's yellow */
+.warn { display: flex; align-items: center; gap: 12px; height: 60px; background: var(--bar); border-left: 6px solid var(--warn); padding-right: 16px; font-weight: 600; font-size: 17px; }
+.warn .tok { --tok: 60px; --shirt: 50px; }
+.warn .pl .nm { font-size: 18px; }
+.warn .wp, .warn .wn { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.warn .ns { font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
+.warn .chev { margin-left: auto; font-weight: 800; font-size: 20px; }
+
+/* the token: a shirt on a solid field of its team's colour */
+.tok { flex: none; align-self: stretch; width: var(--tok); background: var(--tc); display: grid; place-items: center; position: relative; }
+.tok img { width: var(--shirt); height: var(--shirt);
+  filter: drop-shadow(2px 0 0 var(--key)) drop-shadow(-2px 0 0 var(--key)) drop-shadow(0 2px 0 var(--key)) drop-shadow(0 -2px 0 var(--key)); }
+.cee { position: absolute; right: -12px; top: -8px; z-index: 2; width: 38px; height: 38px; border-radius: 50%; background: var(--captain); color: var(--captain-ink); font: 900 18px/38px Unbounded, sans-serif; text-align: center; box-shadow: 0 0 0 3px var(--key); }
+.pl { white-space: nowrap; display: inline-flex; align-items: baseline; gap: 8px; }
+.pl .code { font-weight: 700; }
+.pl .nm { font-family: Unbounded, sans-serif; font-weight: 800; letter-spacing: -.02em; }
+
+/* sections: a head, then plain rows under thin rules; no boxes */
+.cols { display: grid; grid-template-columns: 560px 560px; gap: 32px; align-items: stretch; border-top: 3px solid var(--region); padding-top: 26px; }
+.col { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-width: 0; }
+.h { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; }
+.h h2 { font: 900 24px/1 Unbounded, sans-serif; letter-spacing: -.02em; text-transform: uppercase; color: var(--region); }
+.h.low h2 { font-size: 16px; }
+.h .sub { font-weight: 600; }
+.h .go { margin-left: auto; }
+.rows > * { border-top: 1px solid var(--rule); }
+.rows > *:last-child { border-bottom: 1px solid var(--rule); }
+.row { display: flex; align-items: center; gap: 16px; min-height: 52px; }
+.plate { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 7px; }
+.kind { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; white-space: nowrap; }
+.fig { font-weight: 900; font-size: 26px; text-align: right; white-space: nowrap; letter-spacing: -.02em; }
+
+/* 4. Lineup: token, role, then the two-line plate: team and name; opponents */
+.lrow { --tok: 120px; --shirt: 104px; min-height: 120px; gap: 0; }
+.lrow .role { flex: none; width: 108px; display: flex; flex-direction: column; align-items: center; gap: 7px; font-weight: 700; font-size: 13px; text-transform: uppercase; white-space: nowrap; }
+.lrow .pl { font-size: 17px; }
+.lrow .pl .nm { font-size: 23px; }
+.opp { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 15px; white-space: nowrap; }
+.opp span { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+.opp img { width: 24px; height: 24px; }
+.ns { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 14px; white-space: nowrap; }
+.lrow .ns { background: var(--ink); color: var(--on-ink); height: 28px; padding: 0 9px 0 7px; margin-right: 0; }
+/* the bench: lower status, smaller and quieter */
+.brow { --tok: 64px; --shirt: 54px; min-height: 64px; }
+.brow .ord { font-weight: 900; font-size: 20px; width: 14px; margin-left: 4px; }
+.brow .pl .nm { font-size: 17px; }
+.brow .kind { margin-left: auto; }
+
+/* 6. Last week */
+.status { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: var(--bar); height: 168px; text-align: center; }
+.status .side { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; }
+.status .side b { font-weight: 900; font-size: 40px; line-height: 1; letter-spacing: -.03em; }
+.status .total { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 36px; border-left: 1px solid var(--rule); border-right: 1px solid var(--rule); }
+.status .total b { font-weight: 900; font-size: 112px; line-height: .86; letter-spacing: -.05em; }
+.final { background: var(--ink); color: var(--on-ink); font-weight: 800; font-size: 12px; line-height: 1; text-transform: uppercase; padding: 5px 9px; }
+.srow, .mrow { --tok: 68px; --shirt: 58px; min-height: 68px; }
+.srow .pl .nm, .mrow .pl .nm { font-size: 18px; }
+.star svg { color: var(--star); } .flop svg { color: var(--flop); }
+.srow .figs { display: flex; align-items: baseline; }
+.srow .fig { width: 84px; font-size: 22px; }
+.srow .fig.own { width: 104px; }
+.srow .fig small { font-size: 13px; font-weight: 600; margin-left: 4px; letter-spacing: 0; }
+
+/* 7. Series: one a row, the time in its own column */
+.fx { display: grid; grid-template-columns: 64px 28px 56px 18px 56px 28px 1fr; align-items: center; column-gap: 10px; height: 44px; }
+.fx img { width: 28px; height: 28px; }
+.fx .d { font-weight: 900; font-size: 15px; text-transform: uppercase; }
+.fx .c { font-weight: 800; font-size: 17px; }
+.fx .c.a { text-align: right; }
+.fx .v { font-size: 14px; text-align: center; }
+.fx .t { text-align: right; font-weight: 700; }
+.fx.cont { border-top-color: transparent; }
+
+/* 8. Following, 10. Leagues */
+.grow .n, .frow .n { font-weight: 700; font-size: 17px; }
+.grow .rank { font-weight: 900; font-size: 20px; margin-left: auto; }
+.grow .mv { min-width: 72px; justify-content: flex-end; margin-left: 8px; }
+.frow .n { width: 96px; font-weight: 800; }
+.frow .lab { font-weight: 600; }
+.frow .pts { font-weight: 900; font-size: 22px; margin-left: auto; width: 44px; text-align: right; }
+.frow .go { width: 124px; text-align: right; }
+.mrow .cmark { width: 22px; height: 22px; border-radius: 50%; background: var(--captain); color: var(--captain-ink); font: 900 11px/22px Unbounded, sans-serif; text-align: center; }
+
+/* 11. Foot */
+.riot { color: var(--quiet); font-size: 14px; line-height: 1.5; padding: 30px 0 48px; margin-top: 44px; border-top: 1px solid var(--rule); }
+.riot p { max-width: 640px; }
+.bar { display: none; }
+
+/* the phone: one column, the two keys stuck to the foot */
+@media (max-width: 700px) {
+  .wrap { width: auto; margin: 0 16px; }
+  .brush.wide, .grid.wide { display: none; }
+  html.lck .brush.narrow { display: block; left: 0; margin: 0; width: 100%; height: 620px; }
+  .grid.narrow { display: block; left: 0; margin: 0; top: 318px; width: 100%; height: 150px; }
+  .top { height: auto; flex-wrap: wrap; gap: 0 10px; padding-top: 12px; }
+  .word { font-size: 24px; margin-right: auto; }
+  .region { order: 2; } .region a { font-size: 12px; padding: 7px 9px 4px 7px; gap: 6px; }
+  .account { order: 3; font-size: 14px; max-width: 132px; }
+  .account span { overflow: hidden; text-overflow: ellipsis; }
+  .nav { order: 4; flex: none; width: calc(100% + 32px); margin: 8px -16px 0; padding: 0 16px; gap: 26px; overflow-x: auto; scrollbar-width: none; font-size: 15px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--bar); }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { padding: 11px 0 8px; }
+  .head { grid-template-columns: minmax(0, 1fr) 136px; gap: 0 12px; padding: 22px 0 24px; align-items: center; }
+  .who { display: contents; }
+  .club { font-size: 31px; padding-top: 0; }
+  .tier { font-size: 18px; gap: 10px; margin-top: 14px; align-self: center; } .tier .mv { font-size: 16px; }
+  .tier > svg { width: 60px; height: auto; }
+  .art { grid-column: 2; grid-row: auto; align-self: center; height: 136px; margin-top: 14px; } .art .badge { width: 136px; height: 136px; }
+  .dead, .next { grid-column: 1 / -1; }
+  .next { margin-top: 18px; order: 3; height: auto; display: block; font-size: 16px; }
+  .next div { flex: none; height: 36px; grid-template-columns: 76px 90px 1fr; }
+  .club, .tier { order: 0; } .art { order: 1; } .dead { order: 2; }
+  .dead { margin-top: 26px; }
+  .count { font-size: 100px; } .count .u { font-size: 34px; margin: 0 12px 0 4px; }
+  .when { font-size: 14px; margin-top: 16px; margin-bottom: 10px; }
+  .keys { display: none; }
+  .free { border-top: 1px solid var(--rule); }
+  .warn { font-size: 14px; gap: 12px; padding-right: 12px; } .warn .pl .nm { font-size: 17px; }
+  .warn .wp { flex-direction: column; align-items: flex-start; gap: 4px; } .warn .wn { gap: 8px; } .warn .wn svg { width: 16px; height: 16px; }
+  .cols { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 22px; }
+  .col { gap: 36px; }
+  .h h2 { font-size: 20px; } .h.low h2 { font-size: 15px; }
+  .row { gap: 12px; }
+  .lrow { --tok: 92px; --shirt: 80px; min-height: 92px; gap: 0; }
+  .lrow .role { width: 76px; font-size: 11px; gap: 6px; }
+  .lrow .role svg { width: 30px; height: 30px; }
+  .lrow .pl { font-size: 15px; gap: 6px; } .lrow .pl .nm { font-size: 18px; }
+  .lrow .plate { gap: 6px; }
+  .opp { font-size: 14px; gap: 8px; } .opp img { width: 22px; height: 22px; }
+  .lrow .ns { position: absolute; left: 0; bottom: 0; width: 92px; height: 22px; font-size: 10px; padding: 0 2px; gap: 3px; justify-content: center; }
+  .lrow .ns svg { width: 12px; height: 12px; }
+  .lrow { position: relative; }
+  .cee { width: 32px; height: 32px; font-size: 15px; line-height: 32px; right: -10px; top: -6px; }
+  .status { height: 148px; } .status .total { padding: 0 18px; }
+  .status .total b { font-size: 88px; } .status .side b { font-size: 30px; } .status .side { font-size: 14px; }
+  .srow, .mrow { --tok: 64px; --shirt: 54px; min-height: 64px; }
+  .srow .pl .nm, .mrow .pl .nm { font-size: 16px; } .srow .pl, .mrow .pl { font-size: 15px; gap: 6px; }
+  .kind { font-size: 14px; }
+  .srow .figs { flex-direction: column; align-items: flex-end; gap: 2px; }
+  .srow .fig { width: auto; font-size: 19px; } .srow .fig.own { width: auto; font-size: 15px; }
+  .fig { font-size: 21px; }
+  .fx { grid-template-columns: 44px 28px 50px 14px 50px 28px 1fr; column-gap: 8px; }
+  .fx .c { font-size: 16px; } .fx .t { font-size: 15px; }
+  .frow .n { width: 62px; font-size: 16px; } .frow .lab { font-size: 14px; } .frow .pts { width: 30px; font-size: 19px; } .frow .go { width: auto; font-size: 14px; }
+  .grow .mv { min-width: 66px; margin-left: 0; }
+  .riot { font-size: 13px; padding: 22px 0 104px; margin-top: 36px; }
+  .bar { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--ground-flat); border-top: 1px solid var(--rule); }
+  .bar .wrap { display: grid; grid-template-columns: 1fr 1fr; padding: 12px 0; }
+  .bar a { height: 54px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; background: var(--bar); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .bar a.fill { background: var(--act); color: var(--act-ink); border-color: var(--act); }
+}
+</style>
+</head>
+<body>
+<div id="page" class="page"></div>
+<script>
+(function () {
+  const H = window.HOME, d = H.data, lec = H.region === "lec", lck = !lec;
+  const col = (c) => H.teamColour[c];
+  const INK = lec ? "#0B1238" : "#FFFFFF", QUIET = lec ? "#1F3A6E" : "#DEE1F3";
+  const caret = '<svg viewBox="0 0 12 8" width="11" height="7" fill="currentColor" aria-hidden="true"><path d="M0 0h12L6 8z"/></svg>';
+  const tri = (up) => `<svg viewBox="0 0 12 11" width="12" height="11" fill="currentColor" aria-hidden="true"><path d="${up ? "M6 0l6 11H0z" : "M0 0h12L6 11z"}"/></svg>`;
+  const mv = (up, n) => `<span class="mv ${up ? "up" : "down"}" aria-label="${up ? "Up" : "Down"} ${n}">${tri(up)}${n}</span>`;
+  const tok = (team, captain) => `<div class="tok" style="--tc:${col(team)}"><img src="${H.shirt(team)}" alt="">${captain ? '<span class="cee" aria-label="Captain">C</span>' : ""}</div>`;
+  const pl = (team, name) => `<span class="pl"><span class="code">${team}</span><span class="nm">${name}</span></span>`;
+  const head = (title, sub, link, low) => `<div class="h${low ? " low" : ""}"><h2>${title}</h2>${sub ? `<span class="sub">${sub}</span>` : ""}${link ? `<a class="go" href="#">${link}</a>` : ""}</div>`;
+  const icon = (slot, size) => H.roleIcon(slot, size, INK, QUIET, QUIET);
+  const SLOT = { Top: "top", Jungle: "jng", Mid: "mid", Bot: "bot", Support: "sup" };
+  const warnOf = d.lineup.filter((p) => p.news);
+
+  // the backdrop's drawing, from a.html
+  let uid = 0;
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  // The LCK's ground: a few slow brush strokes. Each is a sheaf of wide bristles that make one solid
+  // body; they stop at different lengths, and dry gaps open towards the tail, so both ends tear.
+  function stroke(fill, alpha, x0, y0, x1, y1, W, bend, seed) {
+    const r = rng(seed), dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+    const cx = (x0 + x1) / 2 + nx * bend, cy = (y0 + y1) / 2 + ny * bend;
+    const pt = (t) => { const u = 1 - t; return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]; };
+    const nrm = (t) => { const u = 1 - t, tx = 2 * u * (cx - x0) + 2 * t * (x1 - cx), ty = 2 * u * (cy - y0) + 2 * t * (y1 - cy), l = Math.hypot(tx, ty); return [-ty / l, tx / l]; };
+    const ribbon = (off, a, b, wid) => { // wid(s) is the half-width along the ribbon, s from 0 to 1
+      const S = 18, up = [], lo = []; let wob = 0;
+      for (let k = 0; k <= S; k++) {
+        const s = k / S, t = a + (b - a) * s, w = wid(s), p = pt(t), q = nrm(t), o = off * (1 - 0.3 * t * t);
+        wob += (r() - 0.5) * w * 0.22;
+        up.push([p[0] + q[0] * (o + w + wob), p[1] + q[1] * (o + w + wob)]);
+        lo.unshift([p[0] + q[0] * (o - w + wob), p[1] + q[1] * (o - w + wob)]);
+      }
+      return "M" + up.concat(lo).map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
+    };
+    const n = Math.max(7, Math.round(W / 11)), gapN = Math.max(4, Math.round(W / 22));
+    let body = "", gaps = "";
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1), e = Math.abs(2 * u - 1), hw = W / n * (1.1 + r() * 0.9);
+      const a = r() * 0.08 + e * e * 0.05, b = 1 - r() * 0.3 - Math.pow(e, 1.5) * 0.14;
+      body += ribbon((u - 0.5) * W * 0.94, a, b, (s) => hw * Math.pow(Math.min(1, s * 16), 0.5) * Math.pow(Math.min(1, (1 - s) * 3.2), 1.25));
+    }
+    for (let g = 0; g < gapN; g++) { // dry gaps that widen towards the tail
+      const a = 0.42 + r() * 0.36, w = W * (0.012 + r() * 0.03);
+      gaps += ribbon((r() - 0.5) * W * 0.86, a, 1.04, (s) => w * Math.pow(s, 1.4));
+    }
+    for (let g = 0; g < Math.ceil(gapN / 2); g++) { // and a few short ones where the brush lands
+      const b = 0.1 + r() * 0.14, w = W * (0.01 + r() * 0.02);
+      gaps += ribbon((r() - 0.5) * W * 0.8, -0.03, b, (s) => w * Math.pow(1 - s, 1.2));
+    }
+    const id = "bm" + (uid++);
+    return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-400" y="-400" width="2600" height="1900"><path fill="#fff" d="${body}"/><path fill="#000" d="${gaps}"/></mask><rect x="-400" y="-400" width="2600" height="1900" fill="${fill}" fill-opacity="${alpha}" mask="url(#${id})"/>`;
+  }
+  const A = "var(--motif-a)", B = "var(--motif-b)";
+  const sheaf = (list) => list.map((s) => stroke.apply(null, s)).join("");
+  // The LEC's motif: an angled grid, a few of its cells filled. Cut off on the slant.
+  function grid(cls, w, h, cell, seed, flip) {
+    const r = rng(seed), cols = Math.ceil((w + h) / cell) + 2, rows = Math.ceil(h / cell);
+    let cells = "", lines = "";
+    for (let j = 0; j < rows; j++) for (let i = -1; i < cols; i++) {
+      const v = r();
+      if (v < 0.42) cells += `<rect x="${i * cell}" y="${j * cell}" width="${cell}" height="${cell}" fill="var(${v < 0.26 ? "--motif-a" : "--motif-b"})"/>`;
+    }
+    for (let i = -1; i <= cols; i++) lines += `M${i * cell} 0V${rows * cell}`;
+    for (let j = 0; j <= rows; j++) lines += `M${-cell} ${j * cell}H${cols * cell}`;
+    const skew = Math.tan(20 * Math.PI / 180) * h, clip = flip ? `${skew},0 ${w},0 ${w},${h} 0,${h}` : `0,0 ${w},0 ${w - skew},${h} 0,${h}`;
+    const id = "gc" + (uid++);
+    return `<svg class="motif grid ${cls}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="${flip ? "xMaxYMax" : "xMinYMin"} slice" aria-hidden="true"><clipPath id="${id}"><polygon points="${clip}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${skew} 0) skewX(-20)">${cells}</g></g></svg>`;
+  }
+  const backdrop = lck ? `<svg class="motif brush wide" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${sheaf([
+    [A, 1, 724, 196, 1650, 118, 132, -12, 23],
+  ])}</svg><svg class="motif brush narrow" viewBox="0 0 390 620" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${sheaf([
+    [A, 1, -50, 388, 560, 354, 78, -6, 23],
+  ])}</svg>` : grid("wide", 720, 190, 76, 4, true) + grid("narrow", 390, 150, 62, 4, true);
+
+  const top = `<header class="wrap top">
+    <a class="word" href="#">Flol</a>
+    <nav class="nav">${d.nav.map((n, i) => `<a href="#"${i ? "" : ' class="on"'}>${n}</a>`).join("")}</nav>
+    <div class="region">${["LCK", "LEC"].map((r) => `<a href="e.html${r === "LEC" ? "?r=lec" : ""}"${(r === "LEC") === lec ? ' class="on"' : ""}>${window.regionBadge(r, 24)}${r}</a>`).join("")}</div>
+    <a class="account" href="#"><span>${d.account}</span>${caret}</a>
+  </header>`;
+
+  const who = `<div class="who">
+      <h1 class="club">${d.account}</h1>
+      <div class="tier">${window.tierCrest(d.tier.key, 76)}<div><b>${d.tier.name}</b><span><span class="t-rank">${d.tier.rank}</span>${mv(d.tier.up, d.tier.move)}</span></div></div>
+      <div class="art">${window.regionBadge(d.league, 232)}</div>
+      <div class="next">${d.deadline.next.map(([w, t], i) => `<div><span class="lab">${i ? "" : "Next"}</span><b>${w}</b><span>${t}</span></div>`).join("")}</div>
+    </div>`;
+  const dead = `<div class="dead">
+      <div class="count">${d.deadline.count.map(([n, u]) => `${n}<span class="u">${u}</span>`).join("")}</div>
+      <div class="when">${d.deadline.week} deadline / ${d.deadline.when}</div>
+      <div class="keys"><a class="fill" href="#">Pick Team</a><a href="#">Transfers</a></div>
+      <div class="free"><span>Free transfers</span><b>${d.deadline.freeTransfers}</b></div>
+      ${warnOf.map((p) => `<a class="warn" href="#">${tok(p.team)}<span class="wp">${pl(p.team, p.name)}<span class="wn"><span class="ns">${H.mark("warn", 20)}${p.news}</span><span>${p.newsDay}</span></span></span><span class="chev" aria-label="Pick Team">›</span></a>`).join("")}
+    </div>`;
+
+  const lineup = `<section>${head(d.deadline.week + " lineup")}<div class="rows">${d.lineup.map((p) => `<div class="row lrow">${tok(p.team, p.captain)}
+      <div class="role">${icon(p.slot, 34)}<span>${H.ROLE_NAME[p.slot]}${p.role ? " · " + p.role : ""}</span></div>
+      <div class="plate">${pl(p.team, p.name)}<div class="opp">v ${p.v.map((o) => `<span><img src="${H.crest(o)}" alt="">${o}</span>`).join("")}</div></div>
+      ${p.news ? `<span class="ns">${H.mark("warn", 16)}${p.news}</span>` : ""}
+    </div>`).join("")}</div></section>`;
+  const bench = `<section>${head("Bench", "", "", true)}<div class="rows">${d.bench.map((p) => `<div class="row brow">${tok(p.team)}<span class="ord">${p.order}</span>${pl(p.team, p.name)}<span class="kind">${icon(SLOT[p.role], 28)}<span>${p.role}</span></span></div>`).join("")}</div></section>`;
+
+  const a = d.all;
+  const mrow = (label, markHtml, p) => `<div class="row mrow">${tok(p.team)}<div class="plate"><div class="kind">${markHtml}<span>${label}</span></div>${pl(p.team, p.name)}</div><span class="fig">${p.fig}</span></div>`;
+  const all = `<section>${head("All managers", a.week)}<div class="rows">
+    ${mrow("Most captained", '<span class="cmark">C</span>', a.captained)}${mrow("Most bought", H.mark("bought", 22), a.bought)}${mrow("Most sold", H.mark("sold", 22), a.sold)}
+  </div></section>`;
+
+  const w = d.lastWeek;
+  const sf = (kind, label, p) => `<div class="row srow">${tok(p.team)}<div class="plate"><div class="kind ${kind}">${H.mark(kind, 22)}<span>${label}</span></div>${pl(p.team, p.name)}</div><div class="figs"><span class="fig">${p.pts}<small>pts</small></span><span class="fig own">${p.owned}<small>own</small></span></div></div>`;
+  const last = `<section>${head(w.week, "", "Points")}
+      <div class="status"><div class="side"><b>${w.average}</b>Average</div><div class="total"><b>${w.total}</b><span class="final">${w.state}</span></div><div class="side"><b>${w.highest}</b>Highest</div></div>
+      <div class="rows">${sf("star", "Star", w.star)}${sf("flop", "Flop", w.flop)}</div></section>`;
+
+  let day = "";
+  const series = `<section>${head(d.deadline.week + " series")}<div class="rows">${d.series.map((m) => { const first = m[0] !== day; day = m[0]; return `<div class="fx${first ? "" : " cont"}"><span class="d">${first ? m[0] : ""}</span><img src="${H.crest(m[1])}" alt=""><span class="c">${m[1]}</span><span class="v">v</span><span class="c a">${m[2]}</span><img src="${H.crest(m[2])}" alt=""><span class="t">${m[3]}</span></div>`; }).join("")}</div></section>`;
+
+  const leagues = `<section>${head("Leagues", "", "All leagues")}<div class="rows">${d.leagues.map((l) => `<div class="row grow"><span class="n">${l[0]}</span><span class="rank">${l[1]}</span>${mv(l[2] > 0, l[3])}</div>`).join("")}</div></section>`;
+
+  const f = d.following;
+  const following = `<section>${head("Following", f.week, "Following")}<div class="rows">${f.rows.map((r) => `<div class="row frow"><span class="n">${r[0]}</span><span class="lab">${r[1]}</span><span class="pts">${r[2]}</span><a class="go" href="#">Cheer / Jeer</a></div>`).join("")}</div></section>`;
+
+  document.getElementById("page").innerHTML = backdrop + top + `<main class="wrap">
+    <div class="head">${who}${dead}</div>
+    <div class="cols"><div class="col">${lineup}${bench}${all}</div><div class="col">${last}${series}${leagues}${following}</div></div>
+    <div class="riot"><p>${H.riot}</p></div>
+  </main>
+  <div class="bar"><div class="wrap"><a class="fill" href="#">Pick Team</a><a href="#">Transfers</a></div></div>`;
+
+  document.fonts.ready.then(() => {
+    const h = Math.ceil(document.getElementById("page").getBoundingClientRect().height);
+    const el = document.documentElement;
+    el.dataset.h = h;
+    el.dataset.cols = [...document.querySelectorAll(".col")].map((c) => [...c.children].reduce((t, x) => t + x.offsetHeight, 0)).join("/");
+    el.dataset.lineup = Math.round(document.querySelector(".cols").getBoundingClientRect().top);
+    el.dataset.fonts = [...document.fonts].filter((x) => x.status === "loaded").map((x) => x.family + " " + x.weight).filter((v, i, s) => s.indexOf(v) === i).join(",");
+    if (parent !== window) parent.postMessage({ flolHeight: h }, "*");
+  });
+})();
+</script>
+</body>
+</html>

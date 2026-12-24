@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · Flol</title>
+<!-- H. Your week, in time order. One spine of days and times down the left; the deadline, each series and
+     the next deadlines are rows on it, and the seven starters are the board's columns. Notes: h-notes.md -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<script src="shared.js"></script>
+<script src="../../approved/regions/badges.js"></script>
+<script src="../../approved/tier-crests/crest.js"></script>
+<style>
+/* Colours, named by job. A region changes these and nothing else. */
+:root{
+  --rise:#3DDC84; --fall:#FF6B6B;              /* on the dark grounds */
+  --rise-pale:#06602F; --fall-pale:#C4162A;    /* on the pale ground */
+  --captain:#F2C230; --captain-ink:#16181B;
+  --flag:#F2C230; --flag-ink:#16181B;
+  --rail:246px; --gutter:48px;
+}
+html.lck{
+  --bar-ground:#131120; --bar-ink:#FFFFFF; --bar-quiet:#BDB8D6; --bar-rule:rgba(255,255,255,.16);
+  --now-ground:#FBC3AE; --now-ink:#1C192B; --now-quiet:#4A3440; --now-rule:rgba(28,25,43,.28);
+  --key-ground:#6454ED; --key-ink:#FFFFFF;
+  --strap-ground:#1C192B; --strap-ink:#FFFFFF;
+  --board-ground:#1C192B; --board-row:#2A2640; --board-band:#131120; --board-ink:#FFFFFF; --board-quiet:#BDB8D6;
+  --board-rule:rgba(255,255,255,.14); --board-accent:#FBC3AE;
+  --past-ground:#E2E4F2; --past-ink:#1C192B; --past-quiet:#4F4D66; --past-rule:rgba(28,25,43,.2); --past-link:#4A3BD0;
+}
+html.lec{
+  --bar-ground:#070B24; --bar-ink:#FFFFFF; --bar-quiet:#B4BCDD; --bar-rule:rgba(255,255,255,.16);
+  --now-ground:linear-gradient(90deg,#5A95F8 0%,#3FE3C4 100%); --now-ink:#0A1033; --now-quiet:#141B45; --now-rule:rgba(10,16,51,.3);
+  --key-ground:#FF7A1A; --key-ink:#0A1033;
+  --strap-ground:#0A1033; --strap-ink:#FFFFFF;
+  --board-ground:#0B1030; --board-row:#18204F; --board-band:#070B24; --board-ink:#FFFFFF; --board-quiet:#B4BCDD;
+  --board-rule:rgba(255,255,255,.14); --board-accent:#3FE3C4;
+  --past-ground:#E6F2F4; --past-ink:#0A1033; --past-quiet:#3E4670; --past-rule:rgba(10,16,51,.2); --past-link:#00627A;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Archivo","Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.3;background:var(--bar-ground);color:var(--bar-ink);
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{display:block}
+svg{display:block;flex:none}
+.in{max-width:1440px;margin:0 auto;padding:0 var(--gutter)}
+.label{font-size:12px;font-weight:700;font-stretch:112%;letter-spacing:.09em;text-transform:uppercase}
+.code{font-size:12px;font-weight:700;font-stretch:108%;letter-spacing:.03em}
+.name{font-weight:800;font-stretch:96%;letter-spacing:-.01em;white-space:nowrap}
+.teambar{display:inline-block;width:5px;height:18px;background:var(--team);box-shadow:0 0 0 1px rgba(128,128,128,.55);flex:none}
+.rise,.fall{display:inline-flex;align-items:center;gap:5px;font-weight:700}
+.rise{color:var(--rise)} .fall{color:var(--fall)}
+.rise::before,.fall::before{content:"";border:5px solid transparent}
+.rise::before{border-bottom:8px solid currentColor;border-top:0}
+.fall::before{border-top:8px solid currentColor;border-bottom:0}
+.go{font-weight:700;border-bottom:2px solid currentColor;padding-bottom:1px;white-space:nowrap}
+
+/* Top bar */
+.bar .in{display:flex;align-items:center;gap:36px;height:64px}
+.mark{font-size:30px;font-weight:900;font-stretch:88%;letter-spacing:-.03em}
+.nav{display:flex;gap:26px;font-weight:600;font-size:15px;flex:1;white-space:nowrap}
+.nav a{padding:21px 0 17px;border-bottom:4px solid transparent;color:var(--bar-quiet)}
+.nav a.on{color:var(--bar-ink);border-bottom-color:var(--board-accent)}
+.region{display:flex;border:1px solid var(--bar-rule)}
+.region a{display:flex;align-items:center;gap:7px;padding:7px 13px 7px 9px;font-weight:700;font-size:13px;letter-spacing:.05em;color:var(--bar-quiet)}
+.region a.on{background:var(--bar-ink);color:var(--bar-ground)}
+.region a.on svg{background:var(--bar-ground);border-radius:50%}
+.acct{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.acct::after{content:"";border:5px solid transparent;border-top:7px solid currentColor;border-bottom:0}
+
+/* Head: whose week */
+.title{border-top:1px solid var(--bar-rule)}
+.title .in{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:22px;padding-bottom:22px}
+.title h1{margin:0;font-size:48px;line-height:1;font-weight:900;font-stretch:86%;letter-spacing:-.02em}
+.tier{display:flex;align-items:center;gap:16px}
+.tier .label{color:var(--bar-quiet);display:block;margin-bottom:2px}
+.tier .tname{font-size:24px;font-weight:800;line-height:1}
+.tier .rank{display:flex;align-items:baseline;gap:14px;font-size:20px;font-weight:700;padding-left:20px;margin-left:4px;border-left:1px solid var(--bar-rule);height:44px;align-items:center}
+
+/* Now: the deadline, the first row on the rail */
+.now{background:var(--now-ground);color:var(--now-ink)}
+.now-row{display:grid;grid-template-columns:var(--rail) auto 1fr;align-items:stretch}
+.railcell{padding-right:20px}
+.now .railcell{border-right:1px solid var(--now-rule);padding-top:40px;padding-bottom:40px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.now .railcell .label{color:var(--now-quiet)}
+.when{font-weight:900;font-stretch:86%;line-height:.95;font-size:50px;letter-spacing:-.02em}
+.when span{display:block}
+.when .t{font-size:34px;font-weight:800;margin-top:6px}
+.count{display:flex;align-items:baseline;padding:34px 44px 30px 40px;font-weight:900;font-stretch:84%;letter-spacing:-.035em;line-height:.8;white-space:nowrap;align-self:center}
+.count .n{font-size:208px}
+.count .u{font-size:74px;margin:0 26px 0 6px;letter-spacing:0}
+.count .u:last-child{margin-right:0}
+.act{align-self:center;padding:34px 0 34px 8px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.keys{display:flex;align-items:stretch;gap:12px}
+.key{display:flex;align-items:center;justify-content:center;height:58px;padding:0 22px;font-size:19px;font-weight:800;font-stretch:104%;white-space:nowrap}
+.key.fill{background:var(--key-ground);color:var(--key-ink);flex:1}
+.key.line{box-shadow:inset 0 0 0 2px var(--now-ink);color:var(--now-ink);flex:1}
+.ft{display:flex;align-items:center;gap:10px;padding-left:10px;font-weight:700;white-space:nowrap;flex:none}
+.ft b{font-size:44px;font-weight:900;font-stretch:86%;line-height:1}
+.strap{display:flex;align-items:center;gap:12px;background:var(--strap-ground);color:var(--strap-ink);height:52px;padding:0 16px 0 0;font-size:17px}
+.strap .tri{background:var(--flag);align-self:stretch;width:52px;display:flex;align-items:center;justify-content:center;flex:none}
+.strap .why{font-weight:700}
+.strap .day{margin-left:auto;font-weight:700}
+.strap .chev{font-weight:800;font-size:20px}
+.all{border-top:2px solid var(--now-ink);margin-top:4px}
+.all .label{display:block;padding:9px 0 3px;color:var(--now-quiet)}
+.arow{display:flex;align-items:center;gap:10px;height:35px;border-top:1px solid var(--now-rule);font-size:16px}
+.all .label + .arow{border-top:0}
+.arow .what{display:flex;align-items:center;gap:9px;width:168px;font-weight:600;flex:none}
+.arow .fig{margin-left:auto;font-weight:800;font-size:18px}
+.all.onboard{display:none}
+.cdot{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--captain);color:var(--captain-ink);font-size:12px;font-weight:900;flex:none;box-shadow:0 0 0 1.5px var(--captain-ink)}
+
+/* The board: the week's days down the rail, the seven starters across */
+.board{background:var(--board-ground);color:var(--board-ink)}
+.grid{display:grid;grid-template-columns:var(--rail) repeat(7,minmax(0,1fr))}
+.board .railcell{border-right:1px solid var(--board-rule)}
+.corner{padding-top:30px;display:flex;flex-direction:column;gap:6px}
+.corner b{font-size:50px;font-weight:900;font-stretch:86%;line-height:.95;letter-spacing:-.02em}
+.corner .label{color:var(--board-accent)}
+.col{padding:30px 10px 18px;border-left:1px solid var(--board-rule);min-width:0}
+.col:nth-child(2){border-left:0}
+.col .role{display:flex;align-items:center;gap:8px;height:22px;color:var(--board-quiet)}
+.col .bigtile{position:relative;height:104px;margin-top:10px;background:var(--team);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.col .bigtile img{width:104px;height:104px;margin-bottom:-8px}
+.col .bigtile .cdot{position:absolute;top:6px;right:6px;width:26px;height:26px;font-size:15px}
+.col .bigtile .ns{position:absolute;left:0;right:0;bottom:0;background:var(--flag);color:var(--flag-ink);font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px;height:24px}
+.col .who{display:flex;flex-direction:column;margin-top:10px}
+.col .who .code{color:var(--board-quiet)}
+.col .who .name{font-size:21px;line-height:1.15}
+.col .vs{display:flex;align-items:center;gap:5px;margin-top:6px;color:var(--board-quiet);font-size:12.5px;font-weight:600}
+.col .vs img{width:18px;height:18px}
+.col .vs .o{display:flex;align-items:center;gap:3px;margin-left:2px}
+
+.bench{background:var(--board-band);border-top:1px solid var(--board-rule)}
+.bench .railcell{display:flex;align-items:center;color:var(--board-accent)}
+.benchlist{grid-column:2 / -1;display:flex;gap:0}
+.benchlist .pin{padding:10px 10px;width:calc(200% / 7);border-left:1px solid var(--board-rule);grid-template-columns:auto auto minmax(0,1fr)}
+.benchlist .pin:first-child{border-left:0}
+.ord{font-size:22px;font-weight:900;width:20px;text-align:center;flex:none}
+
+.day{background:var(--board-band);border-top:1px solid var(--board-rule)}
+.day .railcell{grid-column:1 / 2;padding-top:9px;padding-bottom:8px;font-size:21px;font-weight:900;font-stretch:86%;letter-spacing:.03em;text-transform:uppercase}
+.series{border-top:1px solid var(--board-rule);min-height:48px}
+.series.mine{min-height:64px}
+.series.mine{background:var(--board-row)}
+.fix{display:flex;align-items:center;gap:14px;padding-top:8px;padding-bottom:8px}
+.fix .time{width:68px;font-weight:800;font-size:15px;color:var(--board-quiet);flex:none}
+.series.mine .time{color:var(--board-accent)}
+.teams{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;font-stretch:104%;color:var(--board-quiet)}
+.series.mine .teams{color:var(--board-ink)}
+.teams img{width:24px;height:24px}
+.teams i{font-style:normal;font-weight:600;font-size:12px;color:var(--board-quiet);margin:0 1px}
+.cell{border-left:1px solid var(--board-rule);padding:8px 8px 8px 10px;display:flex;align-items:center;min-width:0}
+.fix + .cell{border-left:0}
+.pin{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:8px;row-gap:5px;min-width:0;width:100%}
+.tile{position:relative;width:40px;height:40px;background:var(--team);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);flex:none;display:flex;align-items:flex-end;justify-content:center}
+.tile img{width:38px;height:38px}
+.tile .cdot{position:absolute;top:-6px;right:-6px}
+.pin .txt{display:flex;flex-direction:column;min-width:0}
+.pin .l1{display:flex;align-items:center;gap:5px;color:var(--board-quiet)}
+.pin .l1 .rolename{font-size:12.5px;font-weight:600}
+.pin .name{font-size:15.5px;font-stretch:88%;line-height:1.2}
+.pin .flagged{display:flex;align-items:center;gap:5px;background:var(--flag);color:var(--flag-ink);font-size:12.5px;font-weight:800;padding:2px 7px 2px 5px;grid-column:1 / -1}
+.nextrow{display:grid;grid-template-columns:var(--rail) 1fr;border-top:1px solid var(--board-rule);min-height:46px}
+.nextrow .fix .time{width:auto;color:var(--board-ink)}
+.nextrow .fix .date{font-weight:600;color:var(--board-quiet);width:86px;flex:none}
+.nextrow .what{display:flex;align-items:center;padding:8px 10px;font-weight:700;font-size:16px}
+.boardend{height:36px}
+.boardend .railcell{height:100%}
+
+/* The past: last week, finished */
+.past{background:var(--past-ground);color:var(--past-ink)}
+.past-row{display:grid;grid-template-columns:var(--rail) 1fr}
+.past .railcell{border-right:1px solid var(--past-rule);padding-top:40px;padding-bottom:44px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.past .wk{font-size:50px;font-weight:900;font-stretch:86%;line-height:.95;letter-spacing:-.02em}
+.tag{background:var(--past-ink);color:var(--past-ground);padding:4px 9px 3px}
+.past .go{color:var(--past-link);margin-top:8px}
+.past .rise{color:var(--rise-pale)} .past .fall{color:var(--fall-pale)}
+.pastmain{display:grid;grid-template-columns:1.2fr 1fr 1.15fr;padding:40px 0 44px}
+.pastmain > div{padding:0 24px;border-left:1px solid var(--past-rule);min-width:0}
+.pastmain > div:first-child{border-left:0;padding-left:28px}
+.pastmain > div:last-child{padding-right:0}
+.trio{display:flex;align-items:stretch;gap:26px}
+.trio .total{font-size:132px;font-weight:900;font-stretch:84%;line-height:.76;letter-spacing:-.035em}
+.trio .sides{display:flex;flex-direction:column;justify-content:space-between;margin:-3px 0 -4px}
+.trio .side{display:flex;flex-direction:column;gap:2px}
+.trio .side .label{color:var(--past-quiet)}
+.trio .side b{font-size:34px;font-weight:800;font-stretch:90%;line-height:1}
+.sf{margin-top:24px;border-top:2px solid var(--past-ink)}
+.sfrow{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid var(--past-rule);white-space:nowrap}
+.sf .sfrow:first-child{border-top:0}
+.sfrow .tile{width:42px;height:42px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.sfrow .tile img{width:38px;height:38px}
+.sfrow .txt{display:flex;flex-direction:column;min-width:0}
+.sfrow .kind{display:flex;align-items:center;gap:5px;color:var(--past-quiet)}
+.sfrow .name{font-size:17px}
+.sfrow .nums{margin-left:auto;display:flex;gap:16px;align-items:baseline;font-size:14px;color:var(--past-quiet)}
+.sfrow .nums b{font-size:20px;font-weight:800;color:var(--past-ink)}
+.phead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--past-ink);padding-bottom:9px}
+.phead .label{font-size:13px}
+.phead .label span{color:var(--past-quiet);margin-left:8px}
+.phead .go{color:var(--past-link);font-size:14px}
+.prow{display:flex;align-items:center;gap:12px;min-height:47px;border-top:1px solid var(--past-rule);font-size:16px}
+.phead + .prow{border-top:0}
+.prow .lname{font-weight:600;flex:1;min-width:0;white-space:nowrap}
+.prow .rk{font-weight:800;font-size:19px;width:60px;text-align:right}
+.prow .mv{width:64px;display:flex;justify-content:flex-end}
+.prow .fname{font-weight:700;width:62px;flex:none}
+.prow .ser{display:flex;align-items:center;gap:5px;font-weight:700;font-size:13.5px;flex:1;color:var(--past-quiet);white-space:nowrap}
+.prow .ser img{width:20px;height:20px}
+.prow .pts{font-weight:800;font-size:20px;width:34px;text-align:right}
+.prow .go{color:var(--past-link);font-size:14px}
+
+.foot .in{padding-top:26px;padding-bottom:34px;color:var(--bar-quiet);font-size:13px;line-height:1.45}
+.foot p{margin:0;max-width:720px}
+.footkeys{display:none}
+
+/* Phone */
+@media (max-width:760px){
+  :root{--gutter:16px}
+  .bar .in{display:grid;grid-template-columns:auto 1fr auto;gap:0 12px;height:auto;padding-top:8px}
+  .mark{font-size:25px}
+  .region{justify-self:start;margin-left:4px}
+  .region a{padding:5px 9px 5px 6px;font-size:12px}
+  .acct{font-size:13px}
+  .nav{grid-column:1 / -1;grid-row:2;gap:20px;font-size:14px;overflow:hidden;margin:4px -16px 0;padding:0 16px}
+  .nav a{padding:10px 0 8px;border-bottom-width:3px}
+  .title .in{padding-top:12px;padding-bottom:12px;flex-wrap:wrap;gap:8px 12px}
+  .title h1{font-size:28px}
+  .tier{gap:8px;display:grid;grid-template-columns:auto auto;align-items:center}
+  .tier svg.tcrest{width:38px;height:auto;grid-row:1 / 3}
+  .tier .label{display:none}
+  .tier .tname{font-size:16px;display:block}
+  .tier .rank{font-size:14px;height:auto;padding:0;margin:0;border:0;gap:8px;grid-column:2}
+  .now-row{display:block;padding-top:16px;padding-bottom:18px}
+  .now .railcell{border:0;padding:0;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:10px}
+  .when{font-size:15px;font-weight:800;letter-spacing:0;line-height:1.3;text-transform:uppercase;font-stretch:108%}
+  .when span{display:inline}
+  .when .t{font-size:15px;margin:0}
+  .count{padding:10px 0 12px}
+  .count .n{font-size:142px}
+  .count .u{font-size:52px;margin:0 16px 0 4px}
+  .act{padding:0;gap:10px}
+  .keys .key{display:none}
+  .ft{padding:0;width:100%;justify-content:space-between;border-top:2px solid var(--now-ink);padding-top:8px}
+  .ft b{font-size:34px}
+  .strap{font-size:16px;gap:10px;padding-right:12px}
+  .strap .tri{width:46px}
+  .act .all{display:none}
+  .all.onboard{display:block;margin:0;padding:6px 16px 8px;border-top:1px solid var(--board-rule)}
+  .all.onboard .label{color:var(--board-accent)}
+  .all.onboard .arow{border-top-color:var(--board-rule)}
+  .arow .what{width:150px}
+
+  .board .in{padding:0}
+  .grid.head{grid-template-columns:repeat(7,minmax(0,1fr));padding:0 13px}
+  .board .railcell{border:0;padding-left:16px;padding-right:16px}
+  .board .corner{grid-column:1 / -1;flex-direction:row;align-items:baseline;gap:10px;padding:18px 3px 2px}
+  .corner b{font-size:30px}
+  .col{padding:10px 3px 14px;border-left:1px solid var(--board-rule)}
+  .col .role{justify-content:center;height:20px}
+  .col .role .label{display:none}
+  .col .bigtile{height:48px;margin-top:8px}
+  .col .bigtile img{width:46px;height:46px;margin-bottom:-2px}
+  .col .bigtile .cdot{width:18px;height:18px;font-size:11px;top:2px;right:2px}
+  .col .bigtile .ns{left:auto;right:0;top:0;bottom:auto;width:20px;height:20px;padding:0}
+  .col .bigtile .ns span{display:none}
+  .col .who{writing-mode:vertical-rl;flex-direction:row;align-items:center;gap:6px;height:148px;margin:8px auto 0;width:100%;justify-content:flex-start}
+  .col .who .name{font-size:17px;line-height:1}
+  .col .vs{flex-direction:column;gap:4px;margin-top:8px;font-size:11px}
+  .col .vs .o{margin:0}
+  .col .vs .o span{display:none}
+  .col .vs img{width:20px;height:20px}
+
+  .bench.grid{display:block;padding:8px 0 10px}
+  .bench .railcell{padding-bottom:2px}
+  .benchlist{padding:0 16px}
+  .benchlist .pin{width:50%;padding:4px 0;border:0}
+  .day.grid{display:block}
+  .day .railcell{font-size:17px}
+  .series.grid{display:block;padding:0 16px 4px;min-height:0}
+  .series .railcell{padding-left:0;padding-right:0}
+  .fix{min-height:48px}
+  .fix .time{width:66px}
+  .cell{border:0;padding:0 0 8px}
+  .cell:empty{display:none}
+  .series .pin{grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px}
+  .series .pin .txt{flex-direction:row;align-items:center;gap:8px}
+  .series .pin .l1 .rolename{display:none}
+  .series .pin .l1 .code{color:var(--board-ink);font-size:13px}
+  .pin .name{font-size:17px}
+  .pin .flagged{grid-column:auto;font-size:13px;padding:4px 8px 4px 6px}
+  .nextrow{padding:0 16px}
+  .nextrow .railcell{padding-left:0}
+  .nextrow{grid-template-columns:auto 1fr}
+  .nextrow .what{justify-content:flex-end;padding-right:0}
+  .boardend{height:18px}
+
+  .past-row{display:block;padding-top:22px;padding-bottom:26px}
+  .past .railcell{border:0;padding:0;flex-direction:row;align-items:center;gap:10px}
+  .past .wk{font-size:32px}
+  .past .railcell .go{margin:0 0 0 auto}
+  .pastmain{display:block;padding:18px 0 0}
+  .pastmain > div,.pastmain > div:first-child{padding:0;border:0}
+  .pastmain > div + div{margin-top:30px}
+  .trio{gap:20px}
+  .trio .total{font-size:124px}
+  .sf{margin-top:18px}
+  .foot .in{padding-bottom:104px}
+  .footkeys{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;padding:10px 16px 14px;background:var(--bar-ground);border-top:1px solid var(--bar-rule);z-index:5}
+  .footkeys .key{flex:1;height:52px;font-size:18px;padding:0}
+  .footkeys .key.line{box-shadow:inset 0 0 0 2px var(--bar-ink);color:var(--bar-ink)}
+}
+</style>
+</head>
+<body>
+<div id="page"></div>
+<script>
+(function () {
+  const H = window.HOME, d = H.data, col = H.teamColour;
+  const R = d.league;
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const shirt = (t, cls) => `<img src="${H.shirt(t)}" alt="" class="${cls || ""}">`;
+  const crest = (t) => `<img src="${H.crest(t)}" alt="">`;
+  const cdot = `<span class="cdot" aria-label="Captain">C</span>`;
+  const roleOf = (p) => (p.slot === "flex" ? "Flex · " + p.role : H.ROLE_NAME[p.slot]);
+  const slotOfRole = { Top: "top", Jungle: "jng", Mid: "mid", Bot: "bot", Support: "sup" };
+
+  // Top bar and head
+  const bar = `<header class="bar"><div class="in">
+    <a class="mark" href="#">Flol</a>
+    <nav class="nav">${d.nav.map((n, i) => `<a href="#" class="${i ? "" : "on"}">${n}</a>`).join("")}</nav>
+    <div class="region">${["LCK", "LEC"].map((r) => `<a href="?r=${r.toLowerCase()}" class="${r === R ? "on" : ""}">${window.regionBadge(r, 24)}${r}</a>`).join("")}</div>
+    <button class="acct">${esc(d.account)}</button>
+  </div></header>`;
+
+  const tierSvg = window.tierCrest(d.tier.key, 58).replace("<svg", '<svg class="tcrest"');
+  const title = `<section class="title"><div class="in">
+    <h1>${esc(d.account)}</h1>
+    <div class="tier">${tierSvg}
+      <div><span class="label">Overall</span><span class="tname">${d.tier.name}</span></div>
+      <div class="rank"><span>${d.tier.rank}</span><span class="${d.tier.up ? "rise" : "fall"}">${d.tier.move}</span></div>
+    </div>
+  </div></section>`;
+
+  // Now: the deadline row
+  const [wDay, wTime] = d.deadline.when.split(" ");
+  const flagged = d.lineup.filter((p) => p.news);
+  const who = (p) => `<span class="teambar" style="--team:${col[p.team]}"></span><span class="code">${p.team}</span><span class="name">${p.name}</span>`;
+  const strap = flagged.map((p) => `<a class="strap" href="#"><span class="tri">${H.mark("warn", 26)}</span>${who(p)}<span class="why">${p.news}</span><span class="day">${p.newsDay}</span><span class="chev">›</span></a>`).join("");
+  const a = d.all;
+  const arow = (label, icon, p) => `<div class="arow"><span class="what">${icon}${label}</span>${who(p)}<b class="fig">${p.fig}</b></div>`;
+  const allManagers = (cls) => `<div class="all ${cls}"><span class="label">All managers · ${a.week}</span>
+    ${arow("Most captained", cdot, a.captained)}${arow("Most bought", H.mark("bought", 20), a.bought)}${arow("Most sold", H.mark("sold", 20), a.sold)}</div>`;
+  const now = `<section class="now"><div class="in now-row">
+    <div class="railcell"><span class="label">${d.deadline.week} deadline</span><div class="when"><span>${wDay}</span> <span class="t">${wTime}</span></div></div>
+    <div class="count" aria-label="${d.deadline.count.map((c) => c.join("")).join(" ")}">${d.deadline.count.map((c) => `<span class="n">${c[0]}</span><span class="u">${c[1]}</span>`).join("")}</div>
+    <div class="act">
+      <div class="keys"><a class="key fill" href="#">Pick Team</a><a class="key line" href="#">Transfers</a><div class="ft"><span>Free transfers</span><b>${d.deadline.freeTransfers}</b></div></div>
+      ${strap}
+      ${allManagers("")}
+    </div>
+  </div></section>`;
+
+  // The board: seven starters across, the week's days down
+  const A = "var(--board-accent)", Q = "var(--board-quiet)";
+  const head = `<div class="grid head">
+    <div class="railcell corner"><b>${d.deadline.week}</b><span class="label">Lineup</span></div>
+    ${d.lineup.map((p) => `<div class="col" style="--team:${col[p.team]}">
+      <div class="role">${H.roleIcon(p.slot, 20, "#FFFFFF", "#8E8AA6", "#8E8AA6")}<span class="label">${roleOf(p)}</span></div>
+      <div class="bigtile">${shirt(p.team)}${p.captain ? cdot : ""}${p.news ? `<span class="ns">${H.mark("warn", 15)}<span>${p.news}</span></span>` : ""}</div>
+      <div class="who"><span class="code">${p.team}</span><span class="name">${p.name}</span></div>
+      <div class="vs">v ${p.v.map((o) => `<span class="o">${crest(o)}<span>${o}</span></span>`).join("")}</div>
+    </div>`).join("")}
+  </div>`;
+
+  const pin = (p, opts) => `<div class="pin" style="--team:${col[p.team]}">${opts.order ? `<b class="ord">${opts.order}</b>` : ""}
+    <span class="tile">${shirt(p.team)}${p.captain ? cdot : ""}</span>
+    <span class="txt"><span class="l1">${H.roleIcon(opts.slot, 14, "#FFFFFF", "#8E8AA6", "#8E8AA6")}${opts.roleName ? `<span class="rolename">${opts.roleName}</span>` : ""}<span class="code">${p.team}</span></span><span class="name">${p.name}</span></span>
+    ${opts.flag ? `<span class="flagged">${H.mark("warn", 15)}${opts.flag}</span>` : ""}</div>`;
+
+  const bench = `<div class="grid bench"><div class="railcell"><span class="label">Bench</span></div>
+    <div class="benchlist">${d.bench.map((b) => pin(b, { order: b.order, slot: slotOfRole[b.role], roleName: b.role })).join("")}</div></div>`;
+
+  const days = [];
+  d.series.forEach((s) => { if (!days.includes(s[0])) days.push(s[0]); });
+  const fixture = (s) => `<span class="teams"><span>${s[1]}</span>${crest(s[1])}<i>v</i>${crest(s[2])}<span>${s[2]}</span></span>`;
+  const rows = days.map((day) => `<div class="grid day"><div class="railcell">${day}</div></div>` + d.series.filter((s) => s[0] === day).map((s) => {
+    const cells = d.lineup.map((p) => (p.team === s[1] || p.team === s[2]) ? pin(p, { slot: p.slot, flag: p.news && p.newsDay === day ? p.news : "" }) : "");
+    return `<div class="grid series ${cells.some(Boolean) ? "mine" : ""}"><div class="railcell fix"><span class="time">${s[3]}</span>${fixture(s)}</div>${cells.map((c) => `<div class="cell">${c}</div>`).join("")}</div>`;
+  }).join("")).join("");
+
+  const next = `<div class="grid day"><div class="railcell">Next</div></div>` + d.deadline.next.map((n) => {
+    const i = n[1].lastIndexOf(" ");
+    return `<div class="nextrow"><div class="railcell fix"><span class="date">${n[1].slice(0, i)}</span><span class="time">${n[1].slice(i + 1)}</span></div><div class="what">${n[0]} deadline</div></div>`;
+  }).join("");
+
+  const board = `<section class="board"><div class="in">${head}${bench}${allManagers("onboard")}${rows}${next}<div class="grid boardend"><div class="railcell"></div></div></div></section>`;
+
+  // The past: last week, finished
+  const lw = d.lastWeek;
+  const sf = (kind, p) => `<div class="sfrow"><span class="tile" style="--team:${col[p.team]}">${shirt(p.team)}</span>
+    <span class="txt"><span class="kind label">${H.mark(kind, 14)}${kind}</span><span><span class="code">${p.team}</span> <span class="name">${p.name}</span></span></span>
+    <span class="nums"><span><b>${p.pts}</b> pts</span><span><b>${p.owned}</b> owned</span></span></div>`;
+  const past = `<section class="past"><div class="in past-row">
+    <div class="railcell"><span class="wk">${lw.week}</span><span class="tag label">${lw.state}</span><a class="go" href="#">Points ›</a></div>
+    <div class="pastmain">
+      <div>
+        <div class="trio"><div class="total">${lw.total}</div><div class="sides"><div class="side"><span class="label">Average</span><b>${lw.average}</b></div><div class="side"><span class="label">Highest</span><b>${lw.highest}</b></div></div></div>
+        <div class="sf">${sf("star", lw.star)}${sf("flop", lw.flop)}</div>
+      </div>
+      <div>
+        <div class="phead"><span class="label">Leagues</span><a class="go" href="#">All leagues ›</a></div>
+        ${d.leagues.map((l) => `<div class="prow"><span class="lname">${esc(l[0])}</span><span class="rk">${l[1]}</span><span class="mv"><span class="${l[2] > 0 ? "rise" : "fall"}">${l[3]}</span></span></div>`).join("")}
+      </div>
+      <div>
+        <div class="phead"><span class="label">Following<span>${d.following.week}</span></span><a class="go" href="#">Following ›</a></div>
+        ${d.following.rows.map((f) => { const [x, y] = f[1].split(" v "); return `<div class="prow"><span class="fname">${esc(f[0])}</span><span class="ser">${crest(x)}${x} v ${crest(y)}${y}</span><span class="pts">${f[2]}</span><a class="go" href="#">Cheer / Jeer ›</a></div>`; }).join("")}
+      </div>
+    </div>
+  </div></section>`;
+
+  const foot = `<footer class="foot"><div class="in"><p>${H.riot}</p></div></footer>
+    <nav class="footkeys"><a class="key fill" href="#">Pick Team</a><a class="key line" href="#">Transfers</a></nav>`;
+
+  document.getElementById("page").innerHTML = bar + title + now + board + past + foot;
+})();
+</script>
+</body>
+</html>

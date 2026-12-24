@@ -1,42 +1,105 @@
 # Front door
 
-The signed-out pick-a-team page. A new visitor lands here straight, with no sign-up wall (spec/09, Picking as a guest). Drawn at 1440 in the Transfers frame (Craig, 16 Nov 2026: FPL's squad selection is its Transfers page): the squad on the left with the bench bar under it, the player list on the right.
+The signed-out pick-a-team page. A new visitor lands here straight, with no sign-up wall (spec/09, Picking as a guest). The squad is at the left with its bench under it, the player list at the right (Craig, 16 Nov 2026: FPL's squad selection is its Transfers page).
 
-**Approved:** Craig, 17 Nov 2026, "Yes, save". The first picture went to a panel of four reviewers on 16 Nov 2026, and Craig answered its five calls that night: the guest's top bar shows only Stats and LCK; Reset sits beside Auto-fill from the first pick; Flex on the Rift plus a Bench of 1 and 2, as Pick Team; a team-cap figure by Picked and Bank ("2 of 2 from T1"); and the link is "Log in". Names, teams and numbers are a made-up Split 1 Week 4, as the Transfers picture, not roster data. This binds layout, content and order, and [plate.md](../../plate.md) how it is drawn.
+**Contents:** [Files](#files) · [Drawn before the reskin](#drawn-before-the-reskin) · [Borrowed](#borrowed) · [What binds](#what-binds) · [Spec lines owed](#spec-lines-owed) · [Controls](#controls) · [Not drawn](#not-drawn) · [Placeholders](#placeholders)
 
-**Overruled, 30 Nov 2026** (Craig, "Yes to all", after the design panel on the built site; [plate.md](../../plate.md#decided)): the front door asks for the favourite team first, from a row of crests (spec/09). The picture is to be redrawn.
+**Approved:** Craig, 24 Dec 2026, "All pages are right": the front door redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 17 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. The pictures use one made-up season: Week 4 of the LCK Cup 2027, deadline Wed 7:45am, and Week 4 of the LEC Winter 2027, deadline Fri 4:45pm, each 9h 45m away, with the week's series, prices and figures of `../shared.js` and Stats. Not roster data.
+
+History: first approved 17 Nov 2026 ("Yes, save") after a panel of four reviewers and Craig's five calls of 16 Nov; on 30 Nov 2026 he had the favourite team asked first, which this picture draws.
+
+## Files
 
 | File | Shows |
 |---|---|
-| `1440.png`, `front.html` | Empty: 0 of 9, ₩100.0m, every slot empty, Save team off with `9 to pick` |
-| `1440-part.png`, `front-part.html` | Four picked (Zeus, Faker, Ruler, kkOma): Reset appears, the team cap reads `T1 2 / 2` |
+| `1440.png`, `page.html` | LCK, part-way: four of nine picked (Zeus, Faker, Ruler, kkOma), `₩44.5m` left, `T1 2 / 2`, the Jungle slot in play and the list on Jungle |
+| `1440-lec.png`, `page.html?r=lec` | The same in the LEC: BrokenBlade, Vladi, Caliste, GrabbZ, `€69.4m` left, `FNC 2 / 2` |
+| `390.png`, `390-lec.png` | The same state on a phone |
+| `1440-first.png`, `1440-first-lec.png`, `page.html?s=first` | The first visit: Your team asked, `0 / 9`, the whole budget, every slot empty, the list on All roles, `9 to pick` |
+| `390-first.png`, `390-first-lec.png` | The first visit on a phone |
+
+## Drawn before the reskin
+
+Their facts hold; their look and layout are this picture's when the state is built.
+
+| File | Shows |
+|---|---|
+| `front.html` | Source of the 17 Nov picture of the empty squad, which `1440.png` replaced |
+| `1440-part.png`, `front-part.html` | Four picked: Reset appears, the team cap reads `T1 2 / 2` |
 | `1440-full.png`, `front-full.html` | Full after Auto-fill: ₩3.5m left, Auto-fill off, Save team on |
 
 ## Borrowed
 
-- **FPL's squad selection** (its Transfers page): the squad beside a player list with role, search, sort and team filters; Auto-fill and Reset above the pitch.
-- **Flol's Pick Team** for the squad's shape: Top, Jungle, Mid, Bot, Support, Flex and Coach on the Rift, then Bench 1 and 2.
+- **FPL's squad selection** (its Transfers page): the squad beside a player list with role, search, sort and team filters; Auto-fill and Reset above the squad.
+- **Flol's Pick Team** for the squad's shape: Top, Jungle, Mid, Bot, Support, Flex and Coach, then Bench 1 and 2.
 - **UCL Fantasy's Auto-fill** (spec/09).
+
+## What binds
+
+1. **Two columns at 1440**: the money, the seven starters and the bench at the left; the player list in a 380 column at the right, from the top of the body. Both columns end level. This picture has no Rift.
+2. **The guest's top bar** (Craig, 16 Nov 2026): `Flol`, Stats, Schedule; at the right the LCK / LEC switcher and `Log in ›`. No page is marked.
+3. **The head**: `Pick your squad` and the competition's week; at the right, on the region's backdrop, the deadline's day and time and the countdown.
+4. **The money**, a row of big figures: Picked (`4 / 9`), Bank, and Team cap (Craig, 16 Nov 2026): the most from one team against the cap, with that team's bar, crest and code; `0 / 2` with no team before the first pick. The coach counts (spec/01).
+5. **Reset sits beside Auto-fill** at the end of that row, both outlined, Reset from the first pick (Craig, 16 Nov 2026).
+6. **The starters are one row of seven**, in role order, Flex and Coach after a small gap; **the bench** is a thin row under them, places `1` and `2` (Craig, 16 Nov 2026: Flex plus a Bench of 1 and 2, as Pick Team).
+7. **A picked slot**: the role icon and role; the shirt on a tile of his team's colour; the team's bar, crest and code; his name; both of the week's series, a line each with its day; his price, and `×` on a quiet key beside it.
+8. **An empty slot is dashed**: the place the shirt goes, with the role icon large in it (`+` on the bench), then one line of what it takes (the role; `Any role` for the Flex and the bench) and `+` on a quiet key. A slot is one height, picked or empty.
+9. **The slot in play** is framed and lifted, the frame inside its own width, and the list shows its role. Nothing else on the page is framed.
+10. **The player list**: `Players` and the search; the role chips in words (All roles, the five roles, Coach), a filled strip with the chosen one underlined; Sort and Team sharing a line; then ruled rows 54 high.
+11. **A row**: the team's bar and code, the name, the price; under them points, owned and both of the week's opponents (`v BRO, T1`); `+` on a quiet key. The role icon leads a row on All roles only. No row is greyed, a full team's players included.
+12. **The save bar** is pinned to the foot of the window: how many are left (`5 to pick`), then Save team, the page's one filled key, off until all nine are picked.
+13. **The first visit**: `Your team` first in the left column, one filled strip of the region's ten crests with their codes, none chosen. `0 / 9`, the whole budget, `0 / 2`; every slot dashed; Auto-fill alone; the list on All roles, ten rows.
+14. **The foot**: Riot's notice at the left; Help, Privacy, Terms at the right.
+15. **Phone, the top**: `Flol`, the switcher and `Log in ›` on one row; Stats and Schedule as a row of two keys 44 high; the head with the deadline and countdown across the width on the backdrop.
+16. **Phone, the order**: Your team as two rows of five (first visit); the money as one strip of three; Reset and Auto-fill side by side, 44 high (Auto-fill across the width alone); the starters; the bench past a strong rule; then the list, straight after the bench; the foot's links over the notice.
+17. **Phone, the rows**: a starter is a row 57 high: role icon, shirt tile, role, team code and name, both series on one line, price, `×` on a 44 key. An empty row is its role icon, `+` on a dashed tile and its line. The role chips are an icon with its name under it. A list row keeps its two lines, its `+` on a 44 key. No crests in rows.
+18. **Phone, pinned**: the save bar only, one row 54 high: the count and Save team.
+19. **In the LEC** Save team's words, while off, are quiet by their weight, not a paler ink.
+
+Changed by the reskin:
+
+- No Rift and no Rift view / List view switch: the starters are one row of slots, the bench a thin row.
+- The top bar's `LCK` link reads Schedule, the switcher sits at the right, and `presented by [Sponsor]` and the foot's sponsor line are gone. Hangul is gone.
+- Picked, Bank and Team cap are big figures, not boxes; the deadline moved to the head's right.
+- A slot shows both series with their days, not the next opponent; the price is under them, not over the shirt, and `×` is beside it. Every slot's role is in its head, the Flex's and Coach's too.
+- The list has no column heads; a row is two lines and names both opponents; Coach joined the role chips.
+- The bottom bar is pinned to the window, not set under the squad.
+- The favourite team asked first is drawn (Craig, 30 Nov 2026). The phone is drawn for the first time.
+
+## Spec lines owed
+
+- **spec/09, Picking as a guest**: until the server keeps a player's season points and Owned %, both show `–` and the list sorts by price. The picture shows both as figures, sorted by Points.
+- **spec/16, Flags**: an LEC player's flag shows by his name in the player list (the Transfers list, the Stats table and the pop-up are named). The LEC picture's list has no flag.
 
 ## Controls
 
-- **Top bar**: `Flol`, Stats, LCK; at the right `presented by [Sponsor]` and `Log in ›` for a returning manager (spec/09).
-  - Since drawn: the `LCK` link now reads `Schedule`, and the region switcher sits after `Flol` ([regions](../regions/README.md); Craig, 29 Nov 2026). The pictures here still show `LCK`.
-- **Head**: the deadline, then Picked (`4 / 9`), Bank and Team cap (`T1 2 / 2`: the most from one team, against the cap; the coach counts, spec/01).
-- **An empty slot**: dashed, its role on the name plate (`Any role` for the Flex and the bench) and `+`; it filters the list to that role.
-- **A picked player**: his price over the shirt, `×` to remove him; the Flex and Coach carry their label over the shirt.
+- **Top bar**: `Flol`, Stats, Schedule; the switcher's `LCK` and `LEC` show this page in that region; `Log in ›` for a returning manager (spec/09).
+- **A crest in Your team**: chooses the favourite team (spec/09).
+- **An empty slot**: puts it in play and filters the list to its role.
+- **A picked slot's ×**: removes him.
+- **Search, the role chips, Sort, Team**: filter and order the list.
 - **A row's +**: picks that player; a refused pick says why in a short message, as Transfers (`Team full: 2 from T1`).
 - **Reset**: shown from the first pick, beside Auto-fill; empties the squad.
 - **Auto-fill**: fills the empty slots with a valid squad under budget (spec/09); off once all 9 are picked.
-- **Bottom bar**: how many are left (`5 to pick`, the reason Save is off), then **Save team**, which opens the approved sign-up sheet ([settings](../settings/)).
+- **Save bar**: how many are left (the reason Save is off), then **Save team**, which opens the approved sign-up sheet ([settings](../settings/)).
+- **Help, Privacy, Terms**: the foot's links.
+
+## Not drawn
+
+- A chosen favourite team, and what the page shows once it is chosen.
+- The Flex or a bench place in play; a picked slot tapped.
+- All nine picked: Save team filled, Auto-fill off (`1440-full.png` has it in the old look).
+- A refused pick's message; the search in use; Sort's and Team's lists open; the list on Coach.
+- Points and Owned as `–` (spec/09).
+- The sign-up sheet ([settings](../settings/)); a returning guest's kept squad.
+- Widths between 390 and 1440.
 
 ## Placeholders
 
 | What | Issue |
 |---|---|
-| Guest squad, Auto-fill, sign-up | #42 |
-| Squad shape, flex, coach, bench, team cap | #13 |
-| Prices in 억 and the budget | #22 |
-| Players, ownership, next series | #36 |
-| Season, week and deadline | #252 |
-| Sponsor slot | spec/13 |
+| Guest squad, Auto-fill, sign-up | [#42](https://github.com/cBallGitWork/lck-fantasy/issues/42) |
+| Squad shape, flex, coach, bench, team cap | [#13](https://github.com/cBallGitWork/lck-fantasy/issues/13) |
+| Prices in 억 and the budget | [#22](https://github.com/cBallGitWork/lck-fantasy/issues/22) |
+| Players, ownership, next series | [#36](https://github.com/cBallGitWork/lck-fantasy/issues/36) |
+| Season, week and deadline | [#252](https://github.com/cBallGitWork/lck-fantasy/issues/252) |

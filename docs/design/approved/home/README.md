@@ -1,69 +1,126 @@
 # Home
 
-The signed-in start page, at 1440. A manager reaches it from **Home** in the top bar or the Flol wordmark, and lands on it after sign-in. It has two states: a series live, and nothing live.
+The signed-in start page, at 1440 and at 390. A manager reaches it from **Home** in the top bar or the Flol wordmark, and lands on it after sign-in. It has two states: a series live, and nothing live. This picture is nothing live.
 
-**Approved:** Craig, 27 Nov 2026, "Yes, save it": Home redrawn in the new look ([plate.md](../../plate.md)), after he looked at FPL's Status, UCL Fantasy's Overview and F1 Fantasy's home and said "All four" to the ideas taken from them. It replaces the picture of 13 Nov 2026. Names, teams and numbers are a made-up Split 1 Week 3 and Week 4, Pick Team's and Points' own ([../pick-team/data.js](../pick-team/data.js)). This binds layout, content and order, and plate.md how it is drawn.
+**Approved:** Craig, 24 Dec 2026, "All pages are right": Home redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 27 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. Names, teams and numbers are made up ([../shared.js](../shared.js)): the evening before Week 4's deadline with Week 3 final, Baron Steal FC in the LCK (Pick Team's own squad) and Baron Steal EU in the LEC. Earlier approvals: 13 Nov 2026, the first picture; 27 Nov 2026, "Yes, save it", the redraw this one replaces.
 
-**Overruled, 30 Nov 2026** (Craig, "Yes to all", after the design panel on the built site; [plate.md](../../plate.md#decided)): only the page's one main panel takes the blue title band, the rest the 2px rule; one line saying what Flol is (spec/12, Home); the banner reads 바론 스틸 FC. The picture is to be redrawn.
+**Contents:** [Files](#files) · [Drawn before the reskin](#drawn-before-the-reskin) · [Borrowed](#borrowed) · [What binds](#what-binds) · [Spec lines owed](#spec-lines-owed) · [Controls](#controls) · [Not drawn](#not-drawn) · [Placeholders](#placeholders)
+
+## Files
 
 | File | Shows |
 |---|---|
-| `1440.png`, `home.html` | A series live: Saturday of Week 3, T1 v DK in game 2 |
+| `1440.png`, `page.html` | The LCK, nothing live: the evening before Week 4's deadline, one starter who may not start |
+| `1440-lec.png`, `page.html?r=lec` | The LEC, the same state |
+| `390.png`, `page.html` at 390 wide | The LCK on a phone, the whole page; the bar at its foot is pinned to the screen |
+| `390-lec.png`, `page.html?r=lec` at 390 wide | The LEC on a phone |
+
+`page.html` draws both regions and both widths. Its data is `../shared.js`; the tier crest is `../tier-crests/crest.js` and the region badges `../regions/badges.js`.
+
+## Drawn before the reskin
+
+Their facts hold; their look and layout are this picture's when the state is built.
+
+| File | Shows |
+|---|---|
 | `1440-idle.png`, `home.html?s=idle` | Nothing live: Tuesday evening before Week 4's deadline |
 | `1440-boost.png`, `home.html?s=idle&b=bb` | Bench Boost played for Week 4, before the deadline |
 | `1440-boost-live.png`, `home.html?b=bb` | Bench Boost on in the live week |
+| `home.html`, no picture | A series live: Saturday of Week 3, T1 v DK in game 2. Its picture was `1440.png` until this one replaced it |
 
-`render.js` draws every state; the styles Home shares are Pick Team's (`../pick-team/base.css`, `look.css`).
+`render.js` draws these; their styles are Pick Team's (`../pick-team/base.css`, `look.css`).
 
 ## Borrowed
 
-- **FPL's Status page**: the deadline in the narrow column with Pick Team and Transfers by it, the next deadlines under the countdown, your points between Average and Highest, and the game's own facts (most captained, most bought and sold).
+- **FPL's Status page**: the deadline with Pick Team and Transfers by it, the next deadlines beside the countdown, your points between Average and Highest, and the game's own facts (most captained, most bought and sold).
 - **UCL Fantasy's Overview**: a warning under the deadline when one of your players may not play, opening your team.
-- **An LCK lineup reveal**: the starters as a row of role-headed cards, as Card view.
+- **An LCK lineup reveal**: the starters as one row, each under his role, in his team's shirt.
 - **LoL ranked**: Overall as a tier, Iron to Challenger; the crest is Flol's own drawing.
 
 The reference shots were of Craig's signed-in pages, so they are not in the repo.
 
 ## What binds
 
-1. **Head:** the team's name and hangul; beside it Overall as a tier: the crest, the tier and its hangul, the rank and its move under them, the sponsor's badge. No points to the next tier here (spec/08 keeps that on Points).
-2. **The object, a series live:** one panel. Its head on the blue band: the `Live` tag, the score, the game and series length, **Live ›**. Under it the stream, muted, 16:9; beside it a 296px column: `Streams` with `More ▾`, the picker's rows (the chosen one on `--fill` with a `--text` edge), then `Your players`: each of your players in this series with his points so far, in 32px rows. The Captain's figure is the series' own points, before ×1.5, as Points shows a series.
-3. **The object, nothing live:** `Week N lineup` on the blue band; the seven starters as Card view's cards (role strip, crest, C, `Not starting`, name, team, the week's opponents); under them one row, `Bench` and the two bench players in their order.
-4. **Under the object, three panels in a row:** the week's series (Points' panel, titled with its week); Following (the latest feed items, each with its points and `Cheer / Jeer ›`, the latest cheer or jeer as its LED panel, **Following ›**); All managers (Most captained under the week it was set for; Most bought and Most sold under `Week N so far`).
-5. **Side column, in order:** Deadline; the week; Leagues; the sponsor slot.
-6. **Deadline panel:** the countdown as the page's key figure, 44 with its units small and grey (Craig, 27 Nov 2026: "needs to pop more"), the time under it; **Pick Team** (the page's one filled key) and **Transfers**; Free transfers; the played buff, when there is one; a row for each starter who may not play; `Next` and the three deadlines after this one.
-7. **The week's panel:** titled with its week, **Points ›** in its band; the total and its tag (`Not final` or `Final`, and the buff's name when one is on); Average; Highest ›; then Star and Flop with points and effective ownership. With a week live they are the last finished week's, under a band naming it.
-   Star, Flop, Most captained, Most bought and Most sold each carry their mark before the word (plate.md, Parts, A fact's mark; Craig, 27 Nov 2026: "Yes, keep them").
-8. **Leagues:** each league's rank and move, Overall left out since the head shows it; **All leagues ›** in the band.
-9. **A played buff:** before the deadline, a row in the Deadline panel with the buff's gold icon as on Pick Team (Craig, 27 Nov 2026), and a tag by the lineup's title; Bench Boost puts the bench in the lineup as two more cards (`1. Mid`, `2. Jungle`) and drops the bench row. In the week it is on, a tag by the week's total. Not drawn: Double Captain (both Captains carry the C) and Coach Diff (`×3` on the coach's card).
+1. **Head, left:** the region's badge and the team's name on one line; the name steps down in size to fit and is never cut. Under it Overall as one line: the tier's crest, `Overall`, the tier, the rank as a plain number (`48,211`), its move on a small flat chip. Under that, `Next deadlines`: three thin rows, the week at the left, the date and time at the right, with no day (`Week 5`, `27 Jan 7:45am`). No points to the next tier here (spec/08 keeps that on Points).
+2. **The object, a series live:** not drawn in this look. Its facts are the 27 Nov picture's: the `Live` tag, the score, the game and series length, **Live ›**; the stream, muted, 16:9; `Streams` with `More ▾` and the picker's rows; then `Your players`: each of your players in this series with his points so far. The Captain's figure is the series' own points, before ×1.5, as Points shows a series.
+3. **The object, nothing live:** `Week N lineup` across the page under a heavy rule. The seven starters in one row, a thin rule between: Top, Jungle, Mid, Bot, Support, Flex, Coach. Each, top to bottom: his role's icon and the role (the Flex with his own, `Flex · Top`); his shirt on a tile of his team's colour, the gold C on the Captain's tile; his team's bar, the team's code over his name; one line for each of his series that week: day, `v`, the opponent's crest and code. `Not starting` and its day is a dark strip across the foot of his tile, its words and triangle yellow; no frame goes round him. Under the seven, one row: `Bench`, then the two bench players in their order, each with his number, role icon and role, a small shirt tile, team bar, code and name.
+4. **Under the lineup, three columns that end level**, a thin rule between: the last final week over All managers; the week's series; Leagues over Following.
+5. **No side column.** The deadline is the head's right side; the week's block and Leagues are in the three columns.
+6. **Head, right, in order:** `Week N deadline` and its day and time; the countdown, the biggest thing on the page (168px at 1440), its units small, on the region's backdrop; **Pick Team**, the page's one filled key, and **Transfers**, outlined, side by side; `Free transfers` as a row with its figure; a row for each starter who may not play: a dark bar, a yellow triangle, his shirt tile, his team's bar, code and name, `Not starting` in yellow, the day and `›` at the right. A dark line parts the triangle's box from the shirt's.
+7. **The week's block:** titled with its week, **Points ›** beside the title; the total as the block's large figure with its tag under it (`Final`), Average at its left and Highest at its right. **All managers** is its own block under it, in two groups, each under a band naming its week: `Week 3` holds Star and Flop, each with points and effective ownership (`19 pts`, `9% owned`); `Week 4 so far` holds Most captained as a share, Most bought and Most sold as counts. Every row is the one size: the mark, the word over the player (team bar, code, name), the figure at the right.
+   Star, Flop, Most captained, Most bought and Most sold each carry their mark before the word (Craig, 27 Nov 2026: "Yes, keep them"): a gold star, a red falling line, the Captain's C, a plus in a ring, a minus in a ring.
+8. **Leagues:** each league's rank, a plain number, and its move on a chip; Overall left out since the head shows it; **All leagues ›** beside the title.
+9. **A played buff:** not drawn in this look. Its facts are the older pictures': before the deadline a row with the deadline, carrying the buff's gold icon as on Pick Team (Craig, 27 Nov 2026), and a tag by the lineup's title; Bench Boost puts the bench in the lineup as two more starters (`1. Mid`, `2. Jungle`) and drops the bench row. In the week it is on, a tag by the week's total.
+10. **The week's series:** titled with its week. By day, the day named once at the left of its first row, a thin rule between days. Each series is mirrored about its time: code, crest, time, crest, code. A series that holds one of your starters has its time filled. At 1440 his role's icon stands beside his team, on the outer side of the row; the Captain's small gold C and, on the series he may not start, the warning triangle stand beside his icon, never on it. Starters only, never the bench. No key or legend says what the marks mean.
+11. **Following:** the title, its week, **Following ›**. Each row: the manager's name; under it the series, crest and code, `v`, crest and code, with the points they took in it on the same line (`GEN v KT 20 pts`); **Cheer / Jeer ›** at the right. No cheer or jeer you received is shown on Home.
+12. **Crests and shirts:** a crest is never under 22px. One that would sink into the region's ground sits on a pale disc: DK in the LCK, KC and MKOI in the LEC. A shirt on a near-black tile (G2) has a pale edge; every other shirt a dark one. Role icons are 20px or more, all in the text colour.
+13. **The two palettes:** everything is in the same place at the same size in both regions. Besides colour, one thing differs: the backdrop behind the countdown, two brush strokes in the LCK and slanted bands of squares in the LEC. A move is green up and red down in both.
+14. **Foot:** Riot's notice at the left; Help, Privacy and Terms at the right.
+
+On a phone (390):
+
+15. **Top:** the wordmark, the region switcher and the account on one row; the eight pages in two rows of four, each 44 high. Nothing slides.
+16. **Head, one column:** the badge and name; Overall on one row; `Week N deadline` and its time; the countdown; Free transfers; the warning, on two lines (the player, then `Not starting` and the day) with `›` at the right.
+17. **Pick Team and Transfers are pinned** in a bar at the foot of the screen, and are not in the head.
+18. **The lineup is seven rows:** the shirt tile, the role's icon, then three lines: the role, the team's code and the name, his series on one line (`Wed v DK · Sat v NS`). The C sits on the tile; `Not starting` and its day is a dark tag at the end of the role's line. Three starters show above the pinned bar on a screen 844 high. The bench is two rows under its own title.
+19. **Next deadlines come after the bench:** three cells in a row, the week over its date and time.
+20. **Then one column, in this order:** the week's block; the week's series, with the filled time and no role marks; Leagues; Following; All managers; Help, Privacy and Terms; Riot's notice.
+
+Changed by the reskin:
+
+- Rule 1: no hangul and no sponsor's badge; the tier, rank and move are one line; Next deadlines moved here.
+- Rule 2: no picture in this look; the blue band and the 296px column went with the old look.
+- Rule 3: shirts on team-colour tiles replace Card view's cards; each series line carries its day.
+- Rule 4: the columns were series, Following, All managers; All managers now sits under the week's block and Leagues over Following.
+- Rule 5: the side column and the sponsor slot are gone.
+- Rule 6: the countdown was 44 in a side panel; Next deadlines left the panel and lost their day; the warning is a dark bar with the shirt.
+- Rule 7: Star and Flop moved out of the week's block into All managers; Highest is a figure, not a link; no blue band.
+- Rule 9: no picture in this look; Coach Diff is no longer a buff (spec/06).
+- Rule 11, once part of rule 4: the lit LED panel with the latest cheer or jeer is gone; the points sit on the series' line.
+- The 30 Nov 2026 calls on the old picture (one blue title band, the line saying what Flol is, the hangul banner) no longer apply.
+- New: rules 10 to 14, and the phone, rules 15 to 20.
+
+## Spec lines owed
+
+| Spec | The line says | The picture shows |
+|---|---|---|
+| spec/12, Home | One line saying what Flol is | No such line |
+| spec/12, Home, the deadline panel | The next three deadlines in the panel after free transfers, with the day: `Week 5 · Wed 14 Apr 7:45am` | No day: `27 Jan 7:45am`. In the head's left at 1440; after the bench on a phone |
+| spec/12, Home, the week's series | As Points' panel | Also a filled time on a series holding your starters and, at 1440, their role icons, the Captain's C and the warning |
+| spec/12, Perfect game | Reached from links on Points and Home | No link on Home |
+| spec/08, Overall tiers | Home: the crest, the tier and the rank beneath, by the team name | One line under the team's name, with the move |
+| spec/13, sponsors | The sponsor's badge beside your Overall tier; banner slots on pages | No sponsor on Home |
+| spec/13, Hangul banner | Baron Steal FC's banner on Home is 바론 스틸 FC, in team colours | No hangul on Home |
 
 ## Controls
 
-- **Live ›**: opens Live.
-- **A stream's row**: plays that stream here and remembers the pick; **More ▾** opens the rest of the list.
 - **Pick Team**, **Transfers**: open those pages.
 - **A warning row**: opens Pick Team.
-- **Points ›**, **Highest ›**: open Points for the week, yours and the top team's.
+- **Points ›**: opens Points for the week.
 - **All leagues ›**, **Following ›**: open those pages.
 - **Cheer / Jeer ›**: opens the picker (spec/14).
+- **LCK**, **LEC**: switch region.
+- **Help**, **Privacy**, **Terms**: open those pages.
 
 ## Not drawn
 
+- A series live: the stream, its picker and your players (rule 2).
+- A played buff: Bench Boost, Double Captain, Limitless (rule 9).
 - Two or more starters who may not play: one row each, stacked.
-- Double Captain and Coach Diff.
 - The tier's other states: Unranked, a division tier, Master or Grandmaster, Challenger.
-- A phone picture.
+- Star and Flop before gameweek 1 is final (spec/12 hides them).
+- Three starters from one team in the series list (knockout weeks).
+- A manager with no team yet, who sees the front door.
 
 ## Placeholders
 
 | What | Issue |
 |---|---|
-| Live points, in play and to play | #34 |
-| Final points, Average and Highest | #33 |
-| Free transfers | #20 |
-| Leagues, ranks and moves | #38 |
-| Overall tier, its cut-offs and crest | #108, #109 |
-| Series and player stats | #36 |
+| Live points, in play and to play | [#34](https://github.com/cBallGitWork/lck-fantasy/issues/34) |
+| Final points, Average and Highest | [#33](https://github.com/cBallGitWork/lck-fantasy/issues/33) |
+| Free transfers | [#20](https://github.com/cBallGitWork/lck-fantasy/issues/20) |
+| Leagues, ranks and moves | [#38](https://github.com/cBallGitWork/lck-fantasy/issues/38) |
+| Overall tier, its cut-offs and crest | [#108](https://github.com/cBallGitWork/lck-fantasy/issues/108), [#109](https://github.com/cBallGitWork/lck-fantasy/issues/109) |
+| Series and player stats | [#36](https://github.com/cBallGitWork/lck-fantasy/issues/36) |
 | Streams list and picker | spec/12, the Live page; no issue yet |
-| Who may not start, the next deadlines and All managers' counts | #473 |
-| Sponsor slots and badge | spec/13, no issue yet |
+| Who may not start, the next deadlines and All managers' counts | [#473](https://github.com/cBallGitWork/lck-fantasy/issues/473) |

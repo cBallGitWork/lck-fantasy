@@ -2,46 +2,117 @@
 
 Every stat Flol holds, players and coaches, in one sortable list (spec/12, Stats). It is reached from **Stats** in the top bar, which FPL also has. A name opens the [player card](../player-card/) or the [coach card](../coach-card/).
 
-**Approved:** Craig, 16 Nov 2026, "looks good", then "save". Along the way he set every line as a count, with the toggle dividing them by games ("we have a toggle for count/per game count"), and took the panel's calls. The names, teams and numbers are a made-up LCK Cup at the Pick Team picture's moment (Week 4, Tuesday, Weeks 1 to 3 final), not roster data. Games and series match the [LCK hub](../lck-hub/)'s standings, and form is points ÷ 3. There is no `plate.md` yet, so this binds layout, content and order, not colour or type. The only exception is the price arrows: a rise in red and a fall in blue, set for every screen. The source is [docs/design/proposals/2026-11-16-stats/](../../proposals/2026-11-16-stats/) (`stats.html`, `brief.md`, `references.md`).
+**Contents:** [Files](#files) · [Drawn before the reskin](#drawn-before-the-reskin) · [Borrowed](#borrowed) · [What binds](#what-binds) · [Spec lines owed](#spec-lines-owed) · [Controls](#controls) · [Not drawn](#not-drawn) · [Placeholders](#placeholders)
 
-**Overruled, 30 Nov 2026** (Craig, "Yes to all", after the design panel on the built site; [plate.md](../../plate.md#decided)): the page is redrawn in the navy look; crests beside the team bar in rows, about 24px in a player row. The picture is to be redrawn.
+**Approved:** Craig, 24 Dec 2026, "All pages are right": Stats redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 16 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. The names and numbers are the reskin's one made-up season, not roster data: the LCK Cup 2027 with Week 3 final and Week 4's deadline next, Wed 7:45am (20 Jan), 9h 45m away; the LEC's Winter 2027 at the same moment, Fri 4:45pm (5 Feb). The LCK's twenty rows are the 16 Nov picture's, with Form halved and every price move ₩0.2m; the LEC's twenty are made up from its 2027 rosters.
 
-**Changed by Craig, 16 Nov 2026:** no role icon on the Coaches tab's rows (the tab and column say Coach).
+**Before:** Craig, 16 Nov 2026, "looks good", then "save": every line is a count, with a toggle that divides them by games ("we have a toggle for count/per game count"); no role icon on the Coaches tab's rows (the tab and column say Coach).
+
+## Files
 
 | File | Shows |
 |---|---|
-| `1440.png`, `stats.html` | Players, season totals, sorted by points |
-| `1440-pergame.png`, `stats.html?v=pergame` | Players, per game |
-| `1440-coaches.png`, `stats.html?v=coaches` | Coaches |
+| `1440.png` | The LCK at 1440: Players, season totals, sorted by points |
+| `1440-lec.png` | The same in the LEC |
+| `390.png` | The LCK on a phone, the fourth row opened |
+| `390-lec.png` | The same in the LEC |
+| `page.html` | The source. `?r=lec` draws the LEC. It loads `../shared.js` |
+
+## Drawn before the reskin
+
+Their facts hold; their look and layout are this picture's when the state is built.
+
+| File | Source | Shows |
+|---|---|---|
+| `1440-pergame.png` | `stats.html?v=pergame` | Players, per game |
+| `1440-coaches.png` | `stats.html?v=coaches` | Coaches |
 
 ## Borrowed
 
 - **FPL's Statistics**: one list with filters for role, team and max price, a search, and price, form, owned and points on every row.
-- **gol.gg's player table**: a role filter first, with every stat as its own column. GD@15, solo kills and first blood are words LoL fans already use.
+- **gol.gg's player table**: a role filter first, with every stat as its own column. Gold lead at 15, solo kills and first blood are things LoL fans already count.
 
-## Layout
+## What binds
 
-- **Head**: Stats 통계, with **Price changes ›** at the right (the picture predates the rename, #226, and says Patch update).
-- **Tabs**: Players | Coaches.
-- **Controls**, one row: role (players only), Team, Max price, Span (Season, or one gameweek), Totals | Per game, and a search.
-- **Players**: rank, role, name and team, price and its last move (▲0.5 red, ▼0.5 blue), form, owned, Pts, then Games and the lines: K, D, A, GD@15, Solo kills, First blood, Deathless, Quadra+, Obj. steals. Your own players carry a dot after the team. The page holds 20 rows, with pages beneath. Academy players come after everyone with games.
-- **Coaches**: the same frame, then Games, Series (won–lost), First tower, Most drakes, Most barons, Most elders and Quick wins.
-- **Per game**: every line, and Pts, divided by games. The list re-sorts.
+At 1440:
+
+1. **Head**: `Stats` at the left. At the right, on the region's backdrop, `Deadline` over the day and time, then the countdown as the page's head figure. A rule under the head.
+2. **Tabs**: `PLAYERS | COACHES`, in display capitals, the open one underlined. **Price changes ›** sits at the end of the same row.
+3. **Filters**, one row: role (players only) as a filled strip, `All` then each role's icon and name; Team, Max price and Span as quiet keys, label then value; `Totals | Per game` as a filled strip; and a search box, `Find a player`. No filled key on the page.
+4. **Players, the columns in order**: rank, role icon, player, price and its last move, Form, Owned, Pts, then after an upright rule Games and the lines: K, D, A, Gold lead at 15, Solo kills, First blood, Deathless, Quadra+, Steals. Rank, role and the move have no head.
+5. **A player**: his team's bar, its crest at about 24px, the team's code, then his name in the display face, code and name at one size. A crest that sinks into the ground sits on a pale disc.
+6. **Rank** is a plain number.
+7. **A price move**: a small chip after the price, an arrow and the figure alone (`▲ 0.2`). A rise is green, a fall is red, in both regions. No chip when the price did not move.
+8. **The sorted column**: a quiet bar down the whole list, its head underlined in ink with ▼, its figures large in the display face.
+9. **Your own players**: the row has a bar in ink at its left edge and a lifted ground. No dot.
+10. **A zero** in a line is in quiet ink; every other figure is in full ink.
+11. **The page holds 20 rows**, a rule between each. Under them `1–20 of 104` at the left and the pages at the right: ‹, a cell for each page, ›, the open page underlined, ‹ off on the first page. Academy players come after everyone with games.
+12. **Coaches**: the same frame, then Games, Series (won–lost), First tower, Most drakes, Most barons, Most elders and Quick wins. No role icon on its rows.
+13. **Per game**: every line, and Pts, divided by games. The list re-sorts.
+
+On a phone (390):
+
+14. **Top**: Flol, the region switch and the account in one row; the eight pages in two rows of four under it.
+15. **Head**: `Stats`, then a band the width of the screen on the backdrop: `Deadline` and the day and time at the left, the countdown at the right.
+16. **Tabs** as at 1440, with **Price changes ›** at the row's end.
+17. **Filters**, three rows: the role strip, six cells, each role's name under its icon; four keys across, Team, Max price, Span and Sort; then `Totals | Per game` beside the search box.
+18. **Each player is a row**: rank, role icon, then two lines: his team's bar, code and name; under them price, the move chip, `Form 8.7` and `33% owned`. At the row's end the sorted figure, large, in the sorted column's bar, then an arrow. No crest in a phone row.
+19. **A row opens in place**, its arrow turned down: Games, `K / D / A` written `75/15/66`, then the six lines, as label and figure pairs two across. The picture has the fourth row open.
+20. **Nothing is pinned** and there is no foot bar. The count and the pages sit under the list, the pages the width of the screen.
+
+Changed by the reskin:
+
+- The hangul beside the title is gone.
+- The sponsor's slot in the top bar is gone.
+- The white card and the grey page are gone: rules on the region's ground.
+- The head gains the deadline and its countdown.
+- Tabs are underlined capitals; Price changes › moves from the head to the tabs' row.
+- A rise was red and a fall blue; now green and red. The move was ▲0.5; every step is 0.2.
+- Prices were in 억; now ₩ in the LCK and € in the LEC, as `₩17.5m`.
+- Your own players carried a dot after the team; now the left bar and lifted ground.
+- GD@15 is Gold lead at 15; Obj. steals is Steals. Quadra+ keeps its name.
+- Form was points ÷ 3; it is points a series over his last two gameweeks (spec/02), so each figure is about half.
+- The phone is new.
+
+## Spec lines owed
+
+| Spec | The line says | The picture shows |
+|---|---|---|
+| `spec/12-pages.md`, Stats | Your own players carry a dot | A bar at the row's left edge and a lifted ground; no dot |
+| `spec/12-pages.md`, Price changes | A rise is Korean red, a fall blue, on every screen that shows a price move | A rise green, a fall red, in both regions |
+| `spec/12-pages.md`, Stats | Nothing on the head | The next deadline and its countdown in the head |
 
 ## Controls
 
-- **A column header**: sorts by that column. The active one is marked ▼.
+- **A column header**: sorts by that column, highest first. The active one is marked ▼. On a phone the **Sort** key does this, and the row's large figure follows it.
 - **Role, Team, Max price, Span**: filter the list.
 - **Totals | Per game**: switches the figures.
+- **Find a player**: filters by name.
+- **Players | Coaches**: switches the list.
 - **A name**: opens the player or coach card.
+- **A row on a phone**: opens in place to show its other figures; again to close.
+- **A page's cell, ‹ and ›**: change the page.
 - **Price changes ›**: opens Price changes.
+
+## Not drawn
+
+- Per game and Coaches in this look, at either width (the older pictures hold their facts).
+- One gameweek as the Span.
+- A list sorted by any column but Pts.
+- An open Team, Max price, Span or Sort list.
+- The search in use, and a role, team or price filter on.
+- `No players`, when the filters match no one.
+- `—` for a player with no games in Per game.
+- Academy players, who are on a later page.
+- A page after the first.
+- The Rift: this picture has none.
 
 ## Placeholders
 
 | What | Issue |
 |---|---|
-| Stats, games, series | #36 |
-| Prices in 억 | #22 |
-| Price moves | #23 |
-| Owned % and your squad | #36, #20 |
+| Stats, games, series | https://github.com/cBallGitWork/lck-fantasy/issues/36 |
+| Prices, in ₩ and € | https://github.com/cBallGitWork/lck-fantasy/issues/22 |
+| Price moves | https://github.com/cBallGitWork/lck-fantasy/issues/23 |
+| Owned % and your squad | https://github.com/cBallGitWork/lck-fantasy/issues/36, https://github.com/cBallGitWork/lck-fantasy/issues/20 |
 | The Stats page itself | no issue yet |

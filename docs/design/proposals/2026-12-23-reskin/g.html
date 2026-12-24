@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flol · Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<script src="shared.js"></script>
+<script src="../../approved/regions/badges.js"></script>
+<script src="../../approved/tier-crests/crest.js"></script>
+<style>
+/* Home as your draft. One design, two palettes: a region changes the colours below and nothing else. */
+:root {
+  --rise: #3FD98B;            /* a rise, both regions */
+  --fall: #FF6B72;            /* a fall, both regions */
+  --warn: #F2C230;            /* Not starting */
+  --warn-ink: #16181B;
+  --captain: #F2C230;         /* the Captain's C */
+  --captain-ink: #16181B;
+}
+html.lck {
+  --page: #14102A;            /* the ground */
+  --bar: #0D0A1D;             /* top bar and foot */
+  --slot: #1E1842;            /* a slot, a row on the ground */
+  --slot-lit: #2E2568;        /* the lit slot, the brighter centre */
+  --rule: rgba(226, 228, 242, .17);
+  --rule-strong: rgba(226, 228, 242, .46);
+  --ink: #F5F3FF;
+  --ink-quiet: #BFB8E2;
+  --icon-dim: #7F77B4;        /* a role icon's quiet tones */
+  --accent: #FBC3AE;          /* the rule over the draft, links, the mark on what is yours */
+  --key: #FBB69C;             /* the one filled key */
+  --key-ink: #1B1130;
+  --clock-ground: linear-gradient(100deg, #2A1D78 0%, #3A2AA0 55%, #2C1F7E 100%);
+  --clock-ink: #FFFFFF;
+  --stroke-a: #6454ED;        /* the backdrop's strokes, behind the countdown only */
+  --stroke-b: #F0A98C;
+}
+html.lec {
+  --page: #0A1030;
+  --bar: #060A1F;
+  --slot: #131C4A;
+  --slot-lit: #1F2D72;
+  --rule: rgba(206, 232, 255, .17);
+  --rule-strong: rgba(206, 232, 255, .46);
+  --ink: #F2F7FF;
+  --ink-quiet: #B2C3E8;
+  --icon-dim: #6E82B8;
+  --accent: #2FE6CF;
+  --key: #FF8A3D;
+  --key-ink: #0A1030;
+  --clock-ground: linear-gradient(90deg, #4A86FF 0%, #5FC3F0 50%, #86F2D2 100%);
+  --clock-ink: #081040;
+  --stroke-a: transparent;
+  --stroke-b: transparent;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--page); }
+body { margin: 0; background: var(--page); color: var(--ink); font: 500 16px/1.3 "Archivo", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; }
+ul { list-style: none; margin: 0; padding: 0; }
+h1, h2, h3, p { margin: 0; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 0 48px; }
+.lab { font-size: 13px; font-weight: 700; font-stretch: 88%; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-quiet); }
+.fig { font-weight: 900; font-stretch: 125%; }
+.up { color: var(--rise); } .down { color: var(--fall); }
+.move { font-weight: 700; white-space: nowrap; }
+.move::before { content: ""; display: inline-block; margin-right: 6px; border: 6px solid transparent; }
+.move.up::before { border-bottom: 9px solid currentColor; border-top: 0; transform: translateY(-1px); }
+.move.down::before { border-top: 9px solid currentColor; border-bottom: 0; transform: translateY(-1px); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.link { font-weight: 700; font-size: 15px; border-bottom: 2px solid var(--accent); padding-bottom: 2px; white-space: nowrap; }
+
+/* A player, wherever he is named: team bar, code, name. */
+.who { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.who .bar { align-self: stretch; width: 4px; flex: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, .42); }
+.who .code { font-size: 13px; font-weight: 700; font-stretch: 90%; letter-spacing: .05em; color: var(--ink-quiet); }
+.who .nm { font-weight: 800; font-size: 19px; }
+.pic { position: relative; overflow: hidden; flex: none; background: var(--team); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.pic img { position: absolute; left: 50%; top: 0; transform: translateX(-50%); }
+.mine { display: inline-flex; gap: 5px; align-items: center; }
+
+/* Top bar */
+.top { background: var(--bar); border-bottom: 1px solid var(--rule); }
+.top-in { display: flex; align-items: center; height: 56px; gap: 36px; }
+.mark { font-size: 27px; font-weight: 900; font-stretch: 118%; letter-spacing: -.02em; }
+.nav { display: flex; gap: 26px; flex: 1; align-self: stretch; }
+.nav a { display: flex; align-items: center; font-weight: 600; font-size: 15px; color: var(--ink-quiet); border-bottom: 3px solid transparent; border-top: 3px solid transparent; white-space: nowrap; }
+.nav a.on { color: var(--ink); border-bottom-color: var(--accent); }
+.switch { display: flex; border: 1px solid var(--rule-strong); }
+.switch a { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px 0 9px; font-weight: 800; font-size: 13px; font-stretch: 90%; letter-spacing: .08em; color: var(--ink-quiet); }
+.switch a.on { background: var(--slot-lit); color: var(--ink); box-shadow: inset 0 -3px 0 var(--accent); }
+.acct { font: inherit; font-weight: 700; font-size: 15px; color: var(--ink); background: none; border: 0; padding: 0; display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.acct::after, .id h1 .chev { content: ""; border: 5px solid transparent; border-top: 6px solid currentColor; border-bottom: 0; }
+
+/* The draft: the countdown where the timer sits, the seven slots, Pick Team and Transfers where the confirm sits. */
+.band { display: grid; grid-template-columns: 2fr 3fr 2fr; height: 196px; }
+.id { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding-right: 24px; min-width: 0; }
+.id h1 { font-size: 36px; line-height: 1.05; font-weight: 800; font-stretch: 105%; letter-spacing: -.01em; }
+.id h1 .chev { display: none; }
+.tier { display: flex; align-items: center; gap: 16px; }
+.tier .t-name { font-size: 24px; font-weight: 800; line-height: 1.15; }
+.tier .t-rank { display: flex; gap: 12px; align-items: baseline; font-size: 17px; font-weight: 600; margin-top: 2px; }
+.clock { position: relative; overflow: hidden; background: var(--clock-ground); color: var(--clock-ink); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 16px 14px; }
+.clock .strokes { position: absolute; inset: 0; width: 100%; height: 100%; }
+.clock .sa { fill: var(--stroke-a); opacity: .62; } .clock .sb { fill: var(--stroke-b); opacity: .4; }
+.clock .over { position: relative; font-size: 14px; font-weight: 800; font-stretch: 100%; letter-spacing: .14em; text-transform: uppercase; }
+.digits { position: relative; display: flex; align-items: baseline; font-weight: 900; font-stretch: 125%; font-size: 150px; line-height: .84; letter-spacing: -.03em; white-space: nowrap; margin-top: 6px; }
+.digits .u { font-size: 58px; letter-spacing: 0; margin: 0 22px 0 4px; }
+.digits .u:last-child { margin-right: 0; }
+.benchbox { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding-left: 24px; min-width: 0; }
+.bn { display: grid; grid-template-columns: 22px 56px 96px 1fr; align-items: center; gap: 12px; height: 60px; border-top: 1px solid var(--rule); }
+.bn .ord { font-size: 20px; text-align: center; }
+.bn .pic { width: 56px; height: 52px; }
+.bn .pic img { width: 60px; height: 60px; top: -3px; }
+.bn .brole { display: flex; align-items: center; gap: 8px; }
+
+.slots { display: grid; grid-template-columns: repeat(7, 1fr); background: var(--slot); border-top: 3px solid var(--accent); }
+.slot { position: relative; display: flex; flex-direction: column; min-width: 0; border-left: 1px solid var(--rule); padding-bottom: 16px; }
+.slot:first-child { border-left: 0; }
+.slot .role { height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 14px; color: var(--ink); }
+.slot .pic { height: 214px; }
+.slot .pic img { width: 222px; height: 222px; top: -2px; }
+.cap { position: absolute; right: 10px; top: 56px; width: 40px; height: 40px; border-radius: 50%; background: var(--captain); color: var(--captain-ink); display: grid; place-items: center; font-size: 19px; font-weight: 900; font-stretch: 112%; box-shadow: 0 0 0 3px var(--slot); }
+.news { position: absolute; left: 0; right: 0; top: 226px; height: 34px; background: var(--warn); color: var(--warn-ink); display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 15px; font-weight: 800; white-space: nowrap; }
+.news .day { margin-left: auto; font-weight: 700; }
+.slot .who { margin: 14px 14px 0; align-items: stretch; gap: 10px; }
+.slot .who .txt { display: flex; flex-direction: column; gap: 3px; }
+.slot .who .code { font-size: 14px; }
+.slot .who .nm { font-size: 22px; line-height: 1.1; }
+.opp { margin: 14px 14px 0; border-top: 1px solid var(--rule); }
+.opp li { display: flex; align-items: center; gap: 7px; height: 32px; border-bottom: 1px solid var(--rule); font-weight: 700; font-size: 15px; }
+.opp .d { width: 40px; flex: none; }
+.opp .v { color: var(--ink-quiet); font-weight: 600; }
+.opp img { width: 22px; height: 22px; }
+/* The lit slot: the one that wants a look before the deadline. */
+.slot.lit { background: var(--slot-lit); box-shadow: inset 0 0 0 2px var(--warn); }
+.slot.lit::before { content: ""; position: absolute; left: 0; right: 0; top: -3px; height: 3px; background: var(--warn); }
+
+.confirm { display: grid; grid-template-columns: 2fr 3fr 2fr; align-items: center; height: 88px; border-bottom: 1px solid var(--rule-strong); }
+.alert { display: flex; align-items: center; height: 48px; margin-right: 24px; background: var(--slot); box-shadow: inset 0 0 0 1px var(--rule); min-width: 0; }
+.alert .ic { width: 48px; height: 48px; flex: none; display: grid; place-items: center; background: var(--warn); color: var(--warn-ink); }
+.alert .who { margin: 0 12px 0 14px; }
+.alert .what { font-weight: 700; font-size: 15px; white-space: nowrap; }
+.alert .day { margin-left: auto; padding: 0 14px 0 10px; font-weight: 700; font-size: 15px; white-space: nowrap; color: var(--ink-quiet); }
+.alert .day::after { content: "›"; margin-left: 12px; color: var(--ink); font-size: 18px; }
+.keys { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.key { display: grid; place-items: center; height: 56px; font-size: 18px; font-weight: 800; font-stretch: 105%; box-shadow: inset 0 0 0 2px var(--rule-strong); }
+.key.fill { background: var(--key); color: var(--key-ink); box-shadow: none; }
+.free { display: flex; align-items: baseline; gap: 14px; padding-left: 24px; font-weight: 600; white-space: nowrap; }
+.free .fig { font-size: 30px; line-height: 1; }
+
+/* The two weeks either side of the draft. */
+.week { margin-top: 44px; }
+.wk { display: flex; align-items: baseline; gap: 20px; padding-bottom: 14px; }
+.wk h2 { font-size: 30px; font-weight: 900; font-stretch: 125%; letter-spacing: -.01em; text-transform: uppercase; line-height: 1; }
+.wk .link { margin-left: auto; }
+.cols { display: grid; }
+.cols.ahead { grid-template-columns: 4fr 3fr; }
+.cols.behind { grid-template-columns: 3fr 4fr; margin-top: 28px; }
+.cols > * { min-width: 0; }
+.cols > :first-child { padding-right: 32px; border-right: 1px solid var(--rule); }
+.cols > :last-child { padding-left: 32px; }
+.head { display: flex; align-items: baseline; gap: 12px; height: 40px; }
+.head h3 { font-size: 17px; font-weight: 800; font-stretch: 112%; text-transform: uppercase; letter-spacing: .02em; }
+.head .note { color: var(--ink-quiet); font-size: 15px; }
+.head .link { margin-left: auto; }
+
+/* The week's series: each row mirrored about its time, your starters marked on their side. */
+.sr { display: grid; grid-template-columns: 52px 1fr 58px 26px 96px 26px 58px 1fr 52px; align-items: center; column-gap: 8px; height: 44px; border-top: 1px solid var(--rule); font-weight: 700; }
+.sr.first { border-top-color: var(--rule-strong); }
+.sr.has { background: var(--slot); }
+.sr .d { padding-left: 12px; }
+.sr .c { font-size: 16px; font-weight: 800; font-stretch: 105%; }
+.sr .l { text-align: right; justify-self: end; } .sr .mine.l { justify-content: flex-end; }
+.sr .t { text-align: center; font-weight: 600; font-size: 15px; color: var(--ink-quiet); }
+.sr img { width: 26px; height: 26px; }
+.sr-head { display: grid; grid-template-columns: 52px 1fr 58px 26px 96px 26px 58px 1fr 52px; column-gap: 8px; height: 24px; align-items: center; }
+.sr-head .lab { font-size: 12px; }
+.sr-head .l { text-align: right; }
+
+.rows > * { display: flex; align-items: center; gap: 14px; min-height: 56px; border-top: 1px solid var(--rule); }
+.rows > :first-child { border-top-color: var(--rule-strong); }
+.rows .grow { flex: 1; min-width: 0; }
+.rows .fig { font-size: 22px; white-space: nowrap; }
+.am { min-height: 66px !important; }
+.am .ic { width: 24px; color: var(--ink-quiet); flex: none; }
+.am .ic.c { width: 24px; height: 24px; border-radius: 50%; background: var(--captain); color: var(--captain-ink); display: grid; place-items: center; font-size: 13px; font-weight: 900; }
+.am .txt { display: flex; flex-direction: column; gap: 4px; }
+.am .line { display: flex; align-items: center; gap: 12px; }
+.nx { min-height: 46px !important; }
+.nx b { width: 86px; font-weight: 800; }
+.nx span { color: var(--ink-quiet); font-weight: 600; }
+.side-block + .side-block { margin-top: 26px; }
+
+/* Last week, as a scoreboard: the week's Star at one end, its Flop at the other, your total in the brighter centre. */
+.score { display: grid; grid-template-columns: 2fr .75fr 1.5fr .75fr 2fr; height: 132px; background: var(--slot); border-top: 3px solid var(--accent); }
+.sf { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.sf .pic { width: 118px; height: 132px; }
+.sf .pic img { width: 132px; height: 132px; top: 4px; }
+.sf .txt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sf .tag { display: flex; align-items: center; gap: 7px; }
+.sf .who .nm { font-size: 24px; }
+.sf .who .code { font-size: 14px; }
+.sf .line { display: flex; align-items: center; gap: 12px; }
+.sf .nums { font-size: 15px; color: var(--ink-quiet); font-weight: 600; white-space: nowrap; }
+.sf .nums b { color: var(--ink); font-weight: 800; font-size: 18px; }
+.sf.flop { flex-direction: row-reverse; text-align: right; }
+.sf.flop .txt { align-items: flex-end; }
+.sf.flop .line { flex-direction: row-reverse; }
+.sf.star .tag svg { color: var(--captain); } .sf.flop .tag svg { color: var(--fall); }
+.sc { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; border-left: 1px solid var(--rule); }
+.sc .fig { font-size: 40px; line-height: 1; }
+.sc.tot { background: var(--slot-lit); border-left: 0; gap: 4px; }
+.sc.tot .fig { font-size: 84px; line-height: .86; letter-spacing: -.02em; }
+.sc.tot + .sc { border-left: 0; }
+.final { background: var(--ink); color: var(--page); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 3px 8px 2px; }
+
+.lg .nm { font-weight: 700; font-size: 17px; }
+.lg .rank { width: 96px; text-align: right; }
+.lg .move { width: 78px; text-align: right; }
+.fw .nm { font-weight: 800; font-size: 17px; width: 110px; }
+.fw .ser { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.fw .ser img { width: 24px; height: 24px; }
+.fw .ser .v { color: var(--ink-quiet); font-weight: 600; }
+.fw .pts { width: 60px; text-align: right; }
+.fw .link { margin-left: 18px; }
+
+.foot { margin-top: 56px; background: var(--bar); border-top: 1px solid var(--rule); }
+.foot p { padding: 22px 0 26px; max-width: 640px; font-size: 13px; line-height: 1.5; color: var(--ink-quiet); }
+
+/* A phone: the slots become rows, your seven down the screen; Pick Team and Transfers stay at its foot. */
+@media (max-width: 760px) {
+  .wrap { padding: 0 16px; }
+  .top-in { flex-wrap: wrap; height: auto; gap: 0; padding-top: 8px; }
+  .mark { flex: 1; font-size: 24px; }
+  .acct { display: none; }
+  .nav { order: 3; flex: none; width: calc(100% + 32px); margin: 6px -16px 0; padding: 0 16px; gap: 22px; height: 42px; overflow-x: auto; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .draft .wrap { display: flex; flex-direction: column; }
+  .band, .confirm { display: contents; }
+  .id { order: 1; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; }
+  .id h1 { font-size: 21px; display: flex; align-items: center; gap: 8px; }
+  .id h1 .chev { display: block; }
+  .tier { gap: 8px; }
+  .tier svg { width: 44px; height: auto; }
+  .tier .lab { display: none; }
+  .tier .t-name { font-size: 15px; }
+  .tier .t-rank { font-size: 13px; gap: 8px; margin: 0; }
+  .tier .move::before { border-width: 4px; border-bottom-width: 6px; margin-right: 4px; }
+  .clock { order: 2; margin: 0 -16px; padding: 14px 16px 16px; }
+  .clock .over { font-size: 13px; }
+  .digits { font-size: 92px; }
+  .digits .u { font-size: 38px; margin-right: 14px; }
+  .alert { order: 3; margin: 12px 0; }
+  .slots { order: 4; display: block; margin: 0 -16px; }
+  .slot { display: grid; grid-template-columns: 68px 1fr auto; grid-template-rows: auto auto; column-gap: 12px; border-left: 0; border-top: 1px solid var(--rule); padding: 0 16px 0 0; min-height: 80px; }
+  .slot:first-child { border-top: 0; }
+  .slot .pic { grid-row: 1 / span 3; height: auto; min-height: 80px; }
+  .slot .pic img { width: 76px; height: 76px; top: 50%; transform: translate(-50%, -50%); }
+  .slot .role { grid-column: 2; height: auto; padding: 12px 0 0; gap: 7px; align-self: end; }
+  .slot .role svg { width: 15px; height: 15px; }
+  .slot .role .lab { font-size: 12px; }
+  .slot .who { grid-column: 2; margin: 5px 0 12px; align-self: start; align-items: baseline; gap: 6px; }
+  .slot .who .txt { flex-direction: row; align-items: baseline; gap: 6px; }
+  .slot .who .code { font-size: 12px; }
+  .slot .who .nm { font-size: 19px; }
+  .opp { grid-column: 3; grid-row: 1 / span 2; margin: 0; border: 0; align-self: center; width: 112px; }
+  .opp li { height: 26px; border: 0; font-size: 14px; gap: 5px; }
+  .opp .d { width: 30px; }
+  .opp img { width: 20px; height: 20px; }
+  .cap { left: 44px; right: auto; top: 6px; width: 24px; height: 24px; font-size: 12px; box-shadow: 0 0 0 2px var(--slot); }
+  .news { position: static; grid-column: 2 / span 2; grid-row: 3; height: 28px; margin: 0 0 12px; font-size: 14px; justify-self: start; padding: 0 10px; }
+  .news .day { margin-left: 6px; }
+  .slot.lit::before { display: none; }
+  .benchbox { order: 5; padding: 18px 0 0; }
+  .bn { grid-template-columns: 18px 56px 88px 1fr; }
+  .free { order: 6; padding: 14px 0 18px; justify-content: space-between; border-bottom: 1px solid var(--rule-strong); }
+  .keys { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--bar); border-top: 1px solid var(--rule-strong); }
+  .key { height: 50px; font-size: 17px; }
+  .week { margin-top: 32px; }
+  .wk h2 { font-size: 25px; }
+  .cols, .cols.ahead, .cols.behind { display: block; }
+  .cols > :first-child { padding-right: 0; border-right: 0; }
+  .cols > :last-child { padding-left: 0; margin-top: 26px; }
+  .sr, .sr-head { grid-template-columns: 34px 1fr 44px 22px 62px 22px 44px 1fr 0; column-gap: 5px; margin: 0 -16px; padding: 0 16px; }
+  .sr .d { padding-left: 0; font-size: 14px; }
+  .sr .c { font-size: 14px; } .sr .t { font-size: 13px; } .sr img { width: 22px; height: 22px; }
+  .sr .mine svg { width: 15px; height: 15px; } .sr .mine { gap: 3px; }
+  .score { grid-template-columns: 1fr 1.4fr 1fr; grid-template-rows: 116px auto auto; height: auto; margin: 0 -16px; }
+  .sc.avg { grid-column: 1; grid-row: 1; border-left: 0; } .sc.tot { grid-column: 2; grid-row: 1; } .sc.hi { grid-column: 3; grid-row: 1; }
+  .sc .fig { font-size: 30px; } .sc.tot .fig { font-size: 68px; }
+  .sf { grid-column: 1 / -1; border-top: 1px solid var(--rule); gap: 14px; }
+  .sf.flop { flex-direction: row; text-align: left; } .sf.flop .txt { align-items: flex-start; } .sf.flop .line { flex-direction: row; }
+  .sf .pic { width: 68px; height: 84px; } .sf .pic img { width: 76px; height: 76px; top: 5px; }
+  .sf .who .nm { font-size: 20px; }
+  .lg .rank { width: 76px; } .lg .move { width: 70px; }
+  .fw { flex-wrap: wrap; row-gap: 0; padding: 8px 0; column-gap: 10px; }
+  .fw .nm { width: 64px; } .fw .pts { width: 34px; } .fw .link { margin-left: 4px; font-size: 14px; }
+  .fw .ser { gap: 5px; font-size: 14px; } .fw .ser img { width: 20px; height: 20px; }
+  .foot { margin-top: 36px; padding-bottom: 84px; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <a class="mark" href="#">Flol</a>
+  <nav class="nav" id="nav" aria-label="Main"></nav>
+  <div class="switch" id="switch" aria-label="Region"></div>
+  <button class="acct" id="acct" type="button"></button>
+</div></header>
+
+<main>
+  <section class="draft"><div class="wrap">
+    <div class="band">
+      <div class="id" id="id"></div>
+      <div class="clock" id="clock"></div>
+      <div class="benchbox" id="bench"></div>
+    </div>
+    <div class="slots" id="slots"></div>
+    <div class="confirm" id="confirm"></div>
+  </div></section>
+
+  <section class="week wrap" id="ahead"></section>
+  <section class="week wrap" id="behind"></section>
+</main>
+
+<footer class="foot"><div class="wrap"><p id="riot"></p></div></footer>
+
+<script>
+(function () {
+  const H = window.HOME, D = H.data, $ = (id) => document.getElementById(id);
+  const colour = (team) => H.teamColour[team];
+  const crest = (team, alt) => `<img src="${H.crest(team)}" alt="${alt === false ? "" : team}">`;
+  const shirt = (team) => `<span class="pic" style="--team:${colour(team)}"><img src="${H.shirt(team)}" alt=""></span>`;
+  const icon = (slot, size) => H.roleIcon(slot, size, "var(--ink)", "var(--ink-quiet)", "var(--icon-dim)");
+
+  // What is yours: the seven starters, by team and by name. Wherever one of them is named lower down, his slot's icon marks him.
+  const starters = D.lineup, mineByTeam = {}, mineByName = {};
+  starters.forEach((p) => { (mineByTeam[p.team] = mineByTeam[p.team] || []).push(p); mineByName[p.team + " " + p.name] = p; });
+  const mark = (p, size) => `<span title="${p.team} ${p.name}, ${H.ROLE_NAME[p.slot]}">${H.roleIcon(p.slot, size, "var(--accent)", "var(--accent)", "var(--accent)")}</span>`;
+  const mineOf = (team, side) => `<span class="mine ${side}">${(mineByTeam[team] || []).map((p) => mark(p, 18)).join("")}</span>`;
+  const who = (team, name) => `<span class="who"><i class="bar" style="background:${colour(team)}"></i><span class="code">${team}</span><span class="nm">${name}</span></span>`;
+  const whoLine = (team, name) => { const p = mineByName[team + " " + name]; return `<span class="line">${who(team, name)}${p ? `<span class="mine">${mark(p, 18)}</span>` : ""}</span>`; };
+  const seriesOf = (team, v) => D.series.find((s) => (s[1] === team && s[2] === v) || (s[1] === v && s[2] === team));
+
+  // Top bar
+  $("nav").innerHTML = D.nav.map((n) => `<a href="#"${n === "Home" ? ' class="on" aria-current="page"' : ""}>${n}</a>`).join("");
+  $("switch").innerHTML = ["LCK", "LEC"].map((r) => `<a href="g.html${r === "LEC" ? "?r=lec" : ""}"${r === D.league ? ' class="on" aria-current="true"' : ""}>${window.regionBadge(r, 24)}${r}</a>`).join("");
+  $("acct").textContent = D.account;
+
+  // The band over the slots: your team and its Overall tier, the countdown in the brighter centre, the bench where a draft keeps its small tiles.
+  const t = D.tier;
+  $("id").innerHTML = `<h1>${D.account}<span class="chev"></span></h1>
+    <div class="tier">${window.tierCrest(t.key, 84)}<div><div class="lab">Overall</div><div class="t-name">${t.name}</div>
+    <div class="t-rank"><span>${t.rank}</span><span class="move ${t.up ? "up" : "down"}">${t.move}</span></div></div></div>`;
+  const dl = D.deadline;
+  $("clock").innerHTML = `<svg class="strokes" viewBox="0 0 576 196" preserveAspectRatio="none" aria-hidden="true">
+      <defs><filter id="torn" x="-10%" y="-40%" width="120%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.009 0.07" numOctaves="3" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="30" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+      <g filter="url(#torn)"><path class="sa" d="M-40 176C110 160 330 104 620 34V84C390 124 190 184-40 212Z"/><path class="sb" d="M-40 58C80 44 220 22 372-14l44 20C260 40 110 72-40 98Z"/>
+      <path class="sb" d="M330 204C420 176 510 156 620 138v40C530 186 450 196 400 214Z"/><path class="sa" d="M230 26C340 12 460-2 620-22V10C470 24 340 40 240 50Z"/></g></svg>
+    <div class="over">${dl.week} deadline / ${dl.when}</div>
+    <div class="digits" aria-label="${dl.count.map((c) => c.join("")).join(" ")}">${dl.count.map((c) => `<span>${c[0]}</span><span class="u">${c[1]}</span>`).join("")}</div>`;
+  $("bench").innerHTML = `<div class="lab">Bench</div><div>` + D.bench.map((b) => {
+    const slot = Object.keys(H.ROLE_NAME).find((k) => H.ROLE_NAME[k] === b.role);
+    return `<div class="bn"><span class="ord fig">${b.order}</span>${shirt(b.team)}<span class="brole">${icon(slot, 18)}<span class="lab">${b.role}</span></span>${who(b.team, b.name)}</div>`;
+  }).join("") + `</div>`;
+
+  // The seven slots, in lane order.
+  $("slots").innerHTML = starters.map((p) => {
+    const role = H.ROLE_NAME[p.slot] + (p.role ? " · " + p.role : "");
+    return `<article class="slot${p.news ? " lit" : ""}">
+      <div class="role">${icon(p.slot, 22)}<span class="lab" style="color:inherit">${role}</span></div>
+      ${shirt(p.team)}
+      ${p.captain ? '<span class="cap" title="Captain" aria-label="Captain">C</span>' : ""}
+      ${p.news ? `<div class="news">${H.mark("warn", 18)}<span>${p.news}</span><span class="day">${p.newsDay}</span></div>` : ""}
+      <div class="who"><i class="bar" style="background:${colour(p.team)}"></i><span class="txt"><span class="code">${p.team}</span><span class="nm">${p.name}</span></span></div>
+      <ul class="opp">${p.v.map((v) => { const s = seriesOf(p.team, v); return `<li><span class="d">${s ? s[0] : ""}</span><span class="v">v</span>${crest(v, false)}<span>${v}</span></li>`; }).join("")}</ul>
+    </article>`;
+  }).join("");
+
+  // Where a draft's confirm sits: Pick Team and Transfers, the warning on Pick Team's side, free transfers on Transfers'.
+  const out = starters.filter((p) => p.news);
+  $("confirm").innerHTML = out.map((p) => `<a class="alert" href="#"><span class="ic">${H.mark("warn", 24)}</span>${who(p.team, p.name)}<span class="what">${p.news}</span><span class="day">${p.newsDay}</span></a>`).join("") +
+    `<div class="keys"><a class="key fill" href="#">Pick Team</a><a class="key" href="#">Transfers</a></div>
+     <div class="free"><span>Free transfers</span><span class="fig">${dl.freeTransfers}</span></div>`;
+
+  // The week ahead: every series, your starters marked on their side; what all managers are doing; the deadlines after this one.
+  let day = "";
+  const series = D.series.map((s) => {
+    const first = s[0] !== day; day = s[0];
+    const has = mineByTeam[s[1]] || mineByTeam[s[2]];
+    return `<div class="sr${first ? " first" : ""}${has ? " has" : ""}"><span class="d">${first ? s[0] : ""}</span>${mineOf(s[1], "l")}<span class="c l">${s[1]}</span>${crest(s[1], false)}<span class="t">${s[3]}</span>${crest(s[2], false)}<span class="c">${s[2]}</span>${mineOf(s[2], "")}</div>`;
+  }).join("");
+  const a = D.all;
+  const am = (ic, label, x) => `<div class="am">${ic}<span class="txt grow"><span class="lab">${label}</span>${whoLine(x.team, x.name)}</span><span class="fig">${x.fig}</span></div>`;
+  $("ahead").innerHTML = `<div class="wk"><h2>${dl.week}</h2></div>
+    <div class="cols ahead">
+      <div><div class="head"><h3>Series</h3></div>
+        <div class="sr-head"><span></span><span class="lab l">Yours</span><span></span><span></span><span></span><span></span><span></span><span class="lab">Yours</span></div>${series}</div>
+      <div>
+        <div class="side-block"><div class="head"><h3>All managers</h3><span class="note">${a.week}</span></div><div class="rows">
+          ${am('<span class="ic c">C</span>', "Most captained", a.captained)}
+          ${am(`<span class="ic">${H.mark("bought", 24)}</span>`, "Most bought", a.bought)}
+          ${am(`<span class="ic">${H.mark("sold", 24)}</span>`, "Most sold", a.sold)}</div></div>
+        <div class="side-block"><div class="head"><h3>Next deadlines</h3></div><div class="rows">
+          ${dl.next.map((n) => `<div class="nx"><b>${n[0]}</b><span>${n[1]}</span></div>`).join("")}</div></div>
+      </div>
+    </div>`;
+
+  // The week behind: the scoreboard, then where it left you in your leagues and what the managers you follow did.
+  const w = D.lastWeek;
+  const sf = (cls, label, markName, x) => `<div class="sf ${cls}">${shirt(x.team)}<div class="txt"><span class="tag">${H.mark(markName, 18)}<span class="lab">${label}</span></span>${whoLine(x.team, x.name)}<span class="nums"><b>${x.pts}</b> pts · <b>${x.owned}</b> owned</span></div></div>`;
+  const f = D.following;
+  $("behind").innerHTML = `<div class="wk"><h2>${w.week}</h2><a class="link" href="#">Points ›</a></div>
+    <div class="score">
+      ${sf("star", "Star", "star", w.star)}
+      <div class="sc avg"><span class="lab">Average</span><span class="fig">${w.average}</span></div>
+      <div class="sc tot"><span class="fig">${w.total}</span><span class="final">${w.state}</span></div>
+      <div class="sc hi"><span class="lab">Highest</span><span class="fig">${w.highest}</span></div>
+      ${sf("flop", "Flop", "flop", w.flop)}
+    </div>
+    <div class="cols behind">
+      <div><div class="head"><h3>Leagues</h3><a class="link" href="#">All leagues ›</a></div><div class="rows">
+        ${D.leagues.map((l) => `<div class="lg"><span class="nm grow">${l[0]}</span><span class="fig rank">${l[1]}</span><span class="move ${l[2] > 0 ? "up" : "down"}">${l[3]}</span></div>`).join("")}</div></div>
+      <div><div class="head"><h3>Following</h3><span class="note">${f.week}</span><a class="link" href="#">Following ›</a></div><div class="rows">
+        ${f.rows.map((r) => { const [x, y] = r[1].split(" v "); return `<div class="fw"><span class="nm">${r[0]}</span><span class="ser grow">${crest(x, false)}<span>${x}</span><span class="v">v</span>${crest(y, false)}<span>${y}</span></span><span class="fig pts">${r[2]}</span><a class="link" href="#">Cheer / Jeer ›</a></div>`; }).join("")}</div></div>
+    </div>`;
+
+  $("riot").textContent = H.riot;
+})();
+</script>
+</body>
+</html>

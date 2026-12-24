@@ -1,55 +1,126 @@
 # Pick Team
 
-Where a manager sets his starters, bench order and Captain, and plays a buff, before the week's deadline. Reached from **Pick Team** in the top bar.
+Where a manager sets their starters, bench order and Captain, and plays a buff, before the week's deadline. Reached from **Pick Team** in the top bar.
 
-**Approved:** Craig, 19 Nov 2026, as the pick of the look trial ([foundations.md](../../foundations.md), The trial fills them). Six pictures were drawn blind, lettered A to F; two full panels put F, Arena, first and the ringer last; Craig picked "f", then asked "so build this?". The trial, every round's findings and his calls are in [proposals/2026-11-19-trial/](../../proposals/2026-11-19-trial/panel-findings.md). Names, teams and numbers are a made-up Split 1 Week 4.
+**Contents:** [Files](#files) · [Drawn before the reskin](#drawn-before-the-reskin) · [Borrowed](#borrowed) · [What binds](#what-binds) · [Spec lines owed](#spec-lines-owed) · [Controls](#controls) · [Not drawn](#not-drawn) · [Placeholders](#placeholders)
 
-**Overruled, 30 Nov 2026** (Craig, "Yes to all", after the design panel on the built site; [plate.md](../../plate.md#decided)): only the page's one main panel takes the blue title band; tiles sit on a card of the team's colour, dimmed only when benched or locked; one state colour set, yours in `--banner`; a buff asks for a confirm before it is played (spec/06). The picture is to be redrawn.
+**Approved:** Craig, 24 Dec 2026, "All pages are right": Pick Team redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 19 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. The pictures use the reskin's one made-up season (`../shared.js`): Week 4, 9h 45m before its deadline, the manager Baron Steal FC in the LCK and Baron Steal EU in the LEC, the Captain tapped (T1 Faker; G2 Caps), the Flex not starting (DK Siwoo; NAVI Larssen), no changes and no buff played.
 
-**Card view and mid-swap:** Craig, 25 Nov 2026, redrawn in this look from their 14 Nov pictures. Asked whether Card view's bench should be the starters' cards or the Rift's shirt tiles, he said "Same cards"; shown both pictures, "Yes, save both". `pick.html` is the old look's mock-up, kept because other screens' mock-ups draw it behind their overlays.
+Earlier approvals: Arena, the pick of the look trial, 19 Nov 2026 ("f", then "so build this?"; [proposals/2026-11-19-trial/](../../proposals/2026-11-19-trial/panel-findings.md)); Card view and mid-swap redrawn 25 Nov 2026 ("Same cards", "Yes, save both"); four changes after the design panel, 30 Nov 2026 ("Yes to all").
 
-Arena is the first picture in the new look: the LCK's navy as the ground, IBM Plex for Latin, Hangul and figures, gold where you act. It binds this screen's layout, content and order now. The look's colours and type are in [plate.md](../../plate.md) and the token layers (`src/theme/`).
+## Files
 
 | File | Shows |
 |---|---|
-| `1440.png`, `arena.html` | Rift view at 1440, the whole page: Faker tapped, no changes, no buff played |
-| `390.png`, `arena.html` | The same on a phone, the whole page |
-| `1440-cards.png`, `arena.html?v=cards` | Card view at 1440: Faker tapped, Bdd the one he can swap with, no changes |
-| `1440-swap.png`, `arena.html?s=swap` | Rift view mid-swap: Siwoo, a Top in the Flex, tapped; Zeus and both bench players can take his place; Bench Boost played and not yet saved, so `1 change` and a live Reset and Save |
+| `1440.png`, `page.html` | The LCK at 1440, the whole page: Faker, the Captain, tapped; bench Mid Bdd the one player he can swap with; Siwoo `Not starting Wed`; both buffs Available; `No changes`, Save team and Reset off |
+| `1440-lec.png`, `page.html?r=lec` | The same in the LEC: Caps tapped; two he can swap with, bench Mid Vladi and Larssen, a Mid in the Flex; Larssen `Not starting Sat` |
+| `390.png`, `page.html` at 390 | The LCK on a phone, the whole page: the nine as rows, buffs, the week's series, the tapped player's row pinned at the foot |
+| `390-lec.png`, `page.html?r=lec` at 390 | The same in the LEC |
 
-`arena.html` draws from `data.js` through `render.js`, `base.css` and `map.js` beside it, and the kits and crests in `data/lck/`. Shoot it with `proposals/2026-11-19-trial/shoot.mjs`.
+`page.html` draws from `../shared.js`; links to other pages are `../<folder>/page.html`.
+
+## Drawn before the reskin
+
+Their facts hold; their look and layout are this picture's when the state is built.
+
+| File | Shows |
+|---|---|
+| `1440-cards.png`, `arena.html?v=cards` | Card view at 1440: Faker tapped, Bdd the one he can swap with, no changes |
+| `1440-swap.png`, `arena.html?s=swap` | Mid-swap: Siwoo, a Top in the Flex, tapped; Zeus and both bench players can take his place; Bench Boost played and not yet saved, so `1 change` and a live Reset and Save |
+
+Older sources that other pages' mock-ups still load, left as they are: `arena.html` (draws from `data.js` through `render.js`, `base.css` and `map.js`; shot with `proposals/2026-11-19-trial/shoot.mjs`), `look.css`, and `pick.html`, the first look's mock-up that other screens draw behind their overlays.
 
 ## Borrowed
 
-- **FPL's Pick Team**: the squad on the pitch, the deadline over it, a tap on a player for his card, chips with a Play key, Save by the bench.
-- **Summoner's Rift itself**: the map is drawn from the game's own minimap ([references/rift/](../../references/rift/README.md)), the same in every look and league (Craig, 19 Nov 2026).
+- **FPL's Pick Team**: the deadline over the squad, a tap on a player for their card and a second tap to swap, chips with a Play key, Save team.
+- **An LCK lineup reveal**: the starters as a row of role-headed columns, as [Home](../home/README.md)'s lineup.
 - **The benchmark**: how eight fantasy games draw their team page ([research](../../../research/fantasy-team-pages-look.md)).
+
+## What binds
+
+1. **Head:** the page's name, the week beside it (`Week 4`); at the right `Deadline`, the day and time in the manager's own time, am/pm, and the countdown as the head's big figure. No KST anywhere (Craig, 19 Nov 2026). No view switch: this picture has one view and no Rift.
+2. **The starters** are one row of seven columns, a column a slot: Top, Jungle, Mid, Bot, Support, then Flex and Coach a little apart. No panel or band round them.
+3. **A slot**, top to bottom: the role's icon and name (the Flex adds the player's role, `Flex · Top`); the shirt on a tile of the team's colour; the team's bar, crest and code; the name; a line for each of the week's series (day, `v`, crest, code); Form and price on one line. The Captain's gold C sits in the tile's top right corner.
+4. **Not starting** is a dark strip across the tile's foot with a yellow triangle and yellow words, and carries its day (`Not starting Wed`). It never frames a slot, and it stays at full strength when the slot is lowered.
+5. **A tap:** the tapped slot rises and takes a frame, and the player's card shows in the right column. Each player they can swap with takes the same frame and the swap mark, `⇄` in a small square on the frame's top right corner. Everyone else is lowered one step: the shirt and tile at about four fifths strength, the words quieter and still readable. A frame means tapped or can swap, nothing else.
+6. **Who can swap:** two can swap when each fits the other's slot (spec/01). In the LCK Faker has one, the bench Mid; in the LEC Caps has two, the bench Mid and the Mid in the Flex.
+7. **Bench:** under the starters, past a rule and its title: two thin rows side by side, 64 high. A row is the order as a big figure, the role's icon and name, the shirt on the team's colour, the team's bar, code and name, both series on one line with no crests (`Wed v T1 · Sat v DK`), and Form over price at the right. A bench row takes the frame, the swap mark and the lowering as a slot does.
+8. **The week's series:** under the bench, titled with the week (`Week 4 series`): a column a day, a row a series, mirrored about the time: code, crest, time, crest, code, in the manager's own time. The LCK's week is five columns, the LEC's three.
+9. **The card**, the right column, 380 wide past a vertical rule: the shirt on the team's colour; the team's bar, code and name (`T1 Faker`); the role's icon and role; the price and the amount of its last move on a flat chip, a rise green with ▲, a fall red with ▼. Then ruled rows: the group said once (`Among 10 mids`); Form, Owned and Season, each with its rank; `Last 3 series`, each its opponent's crest and code and the points. Last, Captain as a state with the C on the Captain, and `Full card ›`.
+10. **Make Captain** stands in the state's place on a starter who isn't the Captain; a bench player and the coach get no key (spec/12). Not drawn.
+11. **Buffs:** under the card, stacked: Bench Boost and Double Captain only; Remake and Limitless are played on Transfers (spec/06). A row is the buff's icon, name, state (`Available`, `On this week`, `Unavailable`, `Played Week n`) and a key: `Play` when available, `Cancel` when on, none otherwise. What it does is its hover. Never a count. Play asks for a confirm first (spec/06).
+12. **The save bar** is pinned to the foot of the window, 72 high: the count of changes (`No changes`, `1 change`), Save team, a rule, Reset. Save team is the page's one filled key; with no changes it and Reset are off, an outline with quiet words. On a 1440 by 900 window the starters and both bench rows sit clear above it.
+13. **Order at 1440:** head; then at the left starters, Bench, the week's series, and at the right the card, then Buffs; the foot (Riot's notice, Help, Privacy, Terms); the save bar over the window's foot.
+
+The phone (390):
+
+14. **Order:** the top bar with all eight pages in two rows of four, 44 high; the head (name and week, the countdown over `Deadline` and its time); starters; Bench; Buffs; the week's series; the foot.
+15. **The nine become rows.** A starter's row is the role's icon, the shirt tile with the C, then three lines (role; team code and name; both series on one line) and Form over price at the right. `Not starting` is the same dark strip at the row's top right. Bench sits under a heavier rule and its title, its rows labelled order then role (`1 · Mid`).
+16. **A tap on the phone:** the tapped row is framed, a row they can swap with is framed with the swap mark at its right end, and the rest are lowered.
+17. **Buffs** are two cells side by side: icon and name, state, then Play across the cell.
+18. **The week's series** are rows by day, the day at the left of its first row: code, crest, time, crest, code.
+19. **Pinned at the foot, one row:** while a player is tapped it is theirs: the team's bar, the code over the name, Captain as a state, `Swap`, `Full card ›`. There is no card on the phone. Once there are changes the row is the save row (not drawn).
+
+Both regions:
+
+20. **Same places and sizes in the LCK and the LEC.** The page's own differences: the LEC's frame is white with a dark edge so it shows on the light ground, and a lowered tile there sits on a pale wash so no shirt turns muddy.
+
+Changed by the reskin (the old README's Controls, by name):
+
+- Title line: the hangul is gone; the rest holds (1).
+- Rift view | Card view, and The Rift: not in this picture, which has one view; whether a Rift view returns is not decided; the starters are a row of slots (2, 3). The C sits inside the tile's corner, and the warning triangle is the `Not starting` strip with its day (4).
+- A player, and Mid-swap: the solid and dashed outlines are one frame, the swap mark saying which can swap; dimmed is lowered one step (5).
+- Buffs: moved from beside the Rift to under the card; the gold icon is ink; two buffs, not three, since Coach Diff was dropped on 21 Dec 2026 (spec/06) (11).
+- Bench: no dark green ground; thin rows, not tiles; `1. Mid` reads as the order and the role apart (7).
+- Card view: no longer a second view. Its row of seven is the page; the portrait slot is the shirt; the bench is rows, and Buffs are not beside it.
+- Save: from under the bench to a bar pinned to the window's foot, in the order count, Save team, Reset (12).
+- The card: the shirt, not the crest, leads; a rise is green and a fall red; `✓ Captain` is the C and the word (9).
+- This week's series: from under the card to under the bench, a column a day (8).
+- On a phone: no Rift; buffs are two cells under the bench, not three tiles over the Rift; the card under the bench is the pinned foot row (14 to 19).
+- From 30 Nov 2026: the blue title band is gone. The sponsor slot is gone.
+- New: 13, 20.
+
+## Spec lines owed
+
+| Spec | The line says | The picture shows |
+|---|---|---|
+| [spec/12](../../../../spec/12-pages.md), Pick Team and Transfers | Pick Team has Rift view and Card view, Rift on the first visit, then remembered, shared with Points and Perfect game | One view, a row of slots, with no Rift and no switch. Whether a Rift view returns is not decided |
+| spec/12, Price changes | A rise is Korean red, a fall blue, on every screen | The card's rise is green; a fall is red (Craig, 23 Dec 2026) |
+| [spec/13](../../../../spec/13-korean-touches.md), Shirts and crests | Player photos go in Card view; the Rift keeps shirts | The one view draws shirts and has no portrait slot |
+| spec/13, Fake ads | A presented-by line and banner slots | No sponsor or ad |
+| [spec/01](../../../../spec/01-squad-and-slots.md) | A swap is tap one, then the other; there is no swap key | The phone's foot row has a `Swap` key; 1440 has none |
 
 ## Controls
 
-- **Title line**: Pick Team, its hangul, the week, then the deadline in the manager's own time, am/pm, and the countdown. No KST anywhere (Craig, 19 Nov 2026).
-- **Rift view | Card view**: on the title's line; Rift on the first visit, then remembered (spec/12).
-- **The Rift**: square, as big as the first screen allows, at the main column's left. Top level with Flex, Jungle and Mid in their places, Coach under Top, Bot beside Support under Flex. A tile is its role strip, the team's kit, team code and name, then the week's opponents. The Captain's gold C sits past the tile's corner. A yellow warning triangle marks a player with news.
-- **A player**: a tap opens his card. Those he can swap with are outlined and the rest dimmed; tap one and they swap, tap him again to let go (FPL's one-tap swap).
-- **Buffs**: in the column beside the Rift, each its gold icon, name, state (`Available`, `On this week`, `Unavailable`, `Played Week n`) and a key: `Play` when available, `Cancel` when on, none otherwise. What it does is its hover. Never a count.
-- **Bench**: under the buffs, on the Rift's dark green; the Rift's own tiles, each under its order and role (`1. Mid`).
-- **Card view**: the seven starters in one row, Top to Coach. A card is its role strip, the portrait (the team's crest until photos exist, spec/13), name, team (a Flex's role after it), the week's opponents, then Form and price. The Captain's gold C sits in the portrait's corner; `Not starting` is a tag at its foot. Under the row: the bench as a panel of the same two cards at a starter's width, each strip its order and role (`1. Mid`), with the Buffs panel beside it, level at top and foot; then the changes, Reset and Save as one bar.
-- **Mid-swap**: the tapped player has a solid outline, those he can swap with a dashed one, and the rest are dimmed, in both views. Two can swap when each fits the other's slot (spec/01). A change not yet saved counts in the bar (`1 change`), Reset comes alive and Save team turns gold. `Make Captain` shows only on a starter who isn't the Captain; a bench player and the coach get no key.
-- **Save**: under the bench: how many changes, Reset, Save team. Save is off with no changes. The three boxes together run the Rift's height.
-- **The card**: on the right: crest, name, team, role, price and last move (a rise in red, a fall in blue); form, owned and season, each with its rank among his role, the group said once (`Among 10 mids`); last 3 series; `✓ Captain` as a state on the Captain, `Make Captain` on anyone else; `Full card ›`.
-- **This week's series**: under the card, by day, in the manager's own time.
-- **On a phone**: buffs are one row of three tiles over the Rift; the whole Rift shows on the first screen; the bench sits below it; the changes, Reset and Save stay stuck to the foot; the tapped player's card sits in the page under the bench.
+- **A slot or a bench row**: a tap shows the player's card, frames those they can swap with and lowers the rest; a tap on a framed one swaps them; a tap on the tapped player lets go. A swap can start from any of the nine, and the two bench players swap their order the same way (spec/01).
+- **Captain**: a state on the Captain, not a key. **Make Captain**, on any other starter, moves the C.
+- **Full card ›**: opens the whole player card ([../player-card/](../player-card/README.md)).
+- **Play** on a buff: asks for a confirm, then the buff is on for the week and the key reads **Cancel**.
+- **Save team**: saves the swaps, the Captain and the buff; nothing takes effect before it (spec/12). **Reset**: clears what isn't saved. Both are off with no changes.
+- **Swap** (phone, the foot row): drawn; the picture does not show what it does past the tap-to-swap above.
+- **Help, Privacy, Terms**: in the foot.
+
+## Not drawn
+
+- Nothing tapped: no frame, nothing lowered, and what the right column and the phone's foot row hold then.
+- A change made: `1 change`, Save team filled, Reset live; the phone's save row.
+- Make Captain on another starter; a bench player's or the coach's card; a fall or an unmoved price on the card.
+- A buff's confirm, a buff on (`Cancel`, Double Captain's second C, Bench Boost), `Unavailable` and `Played Week n`.
+- Two or more starters not starting; a bench player not starting; any other news.
+- A Top in the Flex tapped, with a starter and both bench players lit.
+- The week locked after its deadline; `Leave without saving?` (spec/12).
+- A Rift.
+- Every picture under [Drawn before the reskin](#drawn-before-the-reskin) counts as not drawn in this look.
 
 ## Placeholders
 
 | What | Issue |
 |---|---|
-| Squad shape, flex, coach, bench | #13 |
-| Prices | #22 |
-| Price moves | #23 |
-| Captain | #19 |
-| Buffs | #25 |
-| Auto-subs and bench order | #14 |
-| Series, form, ownership | #36 |
-| Local time in am/pm in the app | #445 |
-| Sponsor slots | spec/13 |
+| Squad shape, flex, coach, bench | [#13](https://github.com/cBallGitWork/lck-fantasy/issues/13) |
+| Prices | [#22](https://github.com/cBallGitWork/lck-fantasy/issues/22) |
+| Price moves | [#23](https://github.com/cBallGitWork/lck-fantasy/issues/23) |
+| Captain | [#19](https://github.com/cBallGitWork/lck-fantasy/issues/19) |
+| Buffs | [#25](https://github.com/cBallGitWork/lck-fantasy/issues/25) |
+| Auto-subs and bench order | [#14](https://github.com/cBallGitWork/lck-fantasy/issues/14) |
+| Series, form, ownership | [#36](https://github.com/cBallGitWork/lck-fantasy/issues/36) |
+| Local time in am/pm in the app | [#445](https://github.com/cBallGitWork/lck-fantasy/issues/445) |

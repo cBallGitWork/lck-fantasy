@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flol · Schedule</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Cinzel:wght@500;700;900&family=IBM+Plex+Sans:wght@700&display=swap" rel="stylesheet"><!-- Cinzel and Plex are the approved region badge's own lettering, nothing else -->
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+<script src="shared.js"></script>
+<script src="../../approved/regions/badges.js"></script>
+<style>
+/* Schedule (the approved picture is the LCK hub's, ../../approved/lck-hub/), in the reskin's look (look.md).
+   The Fixtures tab, Week 4. The palettes are Home's, whole; the head is Pick Team's; a series row is Home's,
+   mirrored about its time, with Home's marks for your own starters. Nothing here is acted on, so there is no
+   filled key. After fix round two (fixes-2.md). */
+html.lck {
+  --ground: #1B1730;            /* violet-black, near the LCK's dark */
+  --motif-a: rgba(96, 82, 230, .62);   /* the sky's violet-blue, held back */
+  --motif-b: rgba(222, 225, 243, .16);  /* pale sky */
+  --ink: #FFFFFF;
+  --quiet: #DEE1F3;             /* pale sky: a role icon's quieter parts */
+  --bar: rgba(222, 225, 243, .10);
+  --rule: rgba(222, 225, 243, .28);
+  --act: #FFA584;               /* dawn peach, only where you act */
+  --act-ink: #1B1730;
+  --plate: #353058;             /* the dark plate under the warning: its bar in the head, its strip on a tile */
+  --plate-ink: #FFFFFF;
+  --plate-quiet: #DEE1F3;
+  --chip: #0E0B1D;              /* the flat chip under a move, so green and red keep their contrast */
+  --up: #3DD68C;                /* a rise is green, a fall is red, in both regions */
+  --down: #FF5C61;
+  --star: #FFD24A;
+  --on-ink: #1B1730;
+  --key: #1B1730;               /* the line round a shirt on its team's colour */
+  --bar-edge: transparent;
+  --lit: #5145C8;               /* the time of a series that holds one of your starters */
+  --lit-ink: #FFFFFF;
+  --off-ink: rgba(222, 225, 243, .74);  /* an off key's words (Pick Team's) */
+}
+html.lec {
+  --ground: linear-gradient(90deg, #4F8BF0, #35E0C4);
+  --motif-a: rgba(11, 18, 56, .09);   /* the slanted bands' filled cells */
+  --motif-b: rgba(255, 255, 255, .20);
+  --ink: #0B1238;
+  --quiet: #1F3A6E;
+  --bar: rgba(11, 18, 56, .10);
+  --rule: rgba(11, 18, 56, .30);
+  --act: #FF5A1F;               /* orange is where you act */
+  --act-ink: #0B1238;
+  --plate: #0B1238;
+  --plate-ink: #FFFFFF;
+  --plate-quiet: #C9D5EC;
+  --chip: #FFFFFF;
+  --up: #08733A;
+  --down: #C2182B;
+  --star: #8A5F00;
+  --on-ink: #FFFFFF;
+  --key: #0B1238;
+  --bar-edge: rgba(11, 18, 56, .45);
+  --lit: #0B1238;
+  --lit-ink: #FFFFFF;
+  --off-ink: rgba(11, 18, 56, .9);
+}
+:root {
+  --captain: #F2C230;           /* the Captain's gold */
+  --captain-ink: #1B1730;
+  --warn: #FFE14D;              /* the one yellow for Not starting (Home's triangle) */
+  --warn-ink: #17152B;
+  --disc: #FFFFFF;              /* the pale disc behind a crest that would sink into its ground */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--ground); min-height: 100%; }
+body {
+  color: var(--ink);
+  font: 500 16px/1.35 "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; }
+/* The wide face: the countdown, the title, the mark, section heads (the four tabs among them). Nothing else. */
+.count, h1, h2, .mark, .tab { font-family: Unbounded, sans-serif; }
+.page { position: relative; max-width: 1440px; margin: 0 auto; overflow: clip; }
+.page > * { position: relative; z-index: 1; }
+.lab { font-weight: 800; font-size: 13px; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+/* a link: a rule in the act colour under it (Home's); data never has it */
+.lnk { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; padding-bottom: 3px; border-bottom: 2px solid var(--act); white-space: nowrap; }
+/* a crest: never under 22px. One that would sink into the ground sits on a pale disc (Home's). */
+.cr { position: relative; flex: none; display: grid; place-items: center; width: 24px; height: 24px; }
+.cr img { position: relative; width: 100%; height: 100%; }
+.cr.sink img { width: 86%; height: 86%; }
+.cr.sink::before { content: ""; position: absolute; inset: -1px; border-radius: 50%; background: var(--disc); }
+/* the Captain's C, gold (Home's) */
+.cee { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--captain); color: var(--captain-ink); font-weight: 900; font-size: 20px; line-height: 1; box-shadow: 0 0 0 3px var(--key); }
+
+/* 1. top bar (Home's) */
+.top { display: flex; align-items: center; height: 72px; padding: 0 48px; gap: 36px; z-index: 2; }
+.mark { font-weight: 900; font-size: 30px; line-height: 1; letter-spacing: -.02em; }
+.nav { display: flex; gap: 28px; font-weight: 600; font-size: 16px; }
+.nav a { padding: 8px 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+.nav a.on { font-weight: 800; border-color: var(--ink); }
+.top .gap { flex: 1; }
+.region { display: flex; background: var(--bar); }
+.region a { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 14px; line-height: 1; padding: 7px 14px 5px 10px; border-bottom: 3px solid transparent; }
+.region a.on { border-color: var(--ink); }
+.acct { font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+
+/* 2. the head (Pick Team's): the page's name and the competition left; the deadline's day and time, then the
+   countdown, right, on the one backdrop. */
+.head { display: flex; align-items: flex-end; justify-content: space-between; padding: 20px 48px; height: 96px; }
+.backdrop { position: absolute; z-index: -1; right: 0; top: 0; width: 452px; height: 96px; pointer-events: none; }
+.backdrop svg { width: 100%; height: 100%; }
+.ttl { display: flex; align-items: baseline; gap: 20px; white-space: nowrap; }
+.ttl h1 { font-weight: 900; font-size: 52px; line-height: 1; letter-spacing: -.035em; }
+.ttl .wk { font-weight: 700; font-size: 20px; }
+.dead { display: flex; align-items: flex-end; justify-content: space-between; width: 355px; white-space: nowrap; }
+.dl b { display: block; font-weight: 800; font-size: 23px; line-height: 1; margin-top: 8px; }
+.count { font-weight: 900; font-size: 54px; line-height: .86; letter-spacing: -.045em; }
+.count .u { font-size: 23px; letter-spacing: 0; margin: 0 9px 0 3px; }
+.count .u:last-child { margin-right: 0; }
+
+/* the working part: the tabs and the week's series left, the news beside them. Every row is one height in both
+   regions; the LCK's ten series end level with the news, the LEC's eight end short of it. */
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 64px; align-items: start; padding: 0 48px 36px; border-top: 3px solid var(--ink); }
+.main, .news { position: relative; min-width: 0; display: flex; flex-direction: column; }
+.news::before { content: ""; position: absolute; left: -32px; top: 20px; bottom: 0; width: 1px; background: var(--rule); }
+.bar { flex: none; display: flex; align-items: center; height: 68px; border-bottom: 1px solid var(--rule); }
+
+/* 3. the four tabs, as section heads; the one you are on carries the rule the top bar's page does */
+.tabs { display: flex; align-self: stretch; gap: 30px; }
+.tab { display: flex; align-items: center; margin-bottom: -1px; border-bottom: 3px solid transparent; padding-top: 3px; font-weight: 500; font-size: 17px; line-height: 1; letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap; }
+.tab.on { font-weight: 900; border-color: var(--ink); }
+/* the stage: the region switcher's own two-state strip */
+.stage { display: flex; margin-left: auto; background: var(--bar); }
+.stage a { display: flex; align-items: center; height: 36px; padding: 3px 16px 0; font-weight: 600; font-size: 15px; line-height: 1; border-bottom: 3px solid transparent; white-space: nowrap; }
+.stage a.on { font-weight: 800; border-color: var(--ink); }
+
+/* 4. the week: its two steps either side of its name, its dates and series length said once */
+.wkh { flex: none; display: flex; align-items: center; gap: 14px; height: 68px; }
+.wkh h2 { font-weight: 900; font-size: 22px; line-height: 1; letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; }
+.wkh .sub { margin-left: auto; font-weight: 600; font-size: 16px; white-space: nowrap; }
+/* the two steps are a pair of quiet outlined keys; the one with no week that way is grey */
+.step { flex: none; display: grid; place-items: center; width: 44px; height: 44px; box-shadow: inset 0 0 0 1px var(--rule); }
+.step.off { color: var(--off-ink); }
+.step.off svg { opacity: .5; }
+
+/* the week's series, by day, each mirrored about its time (Home's row): code, crest, time, crest, code. Each team's
+   record stands against its code in quieter ink, under a W–L head. A series that holds one of your starters has
+   its time filled and his role's icon on his team's outer side, with the Captain's C and the warning (Home's marks). */
+.fxh, .fx { display: grid; grid-template-columns: 92px minmax(0, 1fr) 36px 66px 40px 112px 40px 66px 36px minmax(0, 1fr) 92px; align-items: center; column-gap: 10px; }
+.fxh { height: 26px; color: var(--off-ink); }
+.fxh .lab { font-size: 12px; }
+.fxh .lab.h { grid-column: 3; text-align: right; }
+.fxh .lab.a { grid-column: 9; }
+.dayg { border-top: 1px solid var(--rule); }
+.fx { height: 56px; }
+.fx .day { display: grid; row-gap: 7px; }
+.fx .day .on { font-weight: 600; font-size: 15px; line-height: 1; white-space: nowrap; }
+.fx .cr { width: 40px; height: 40px; }
+.fx .c1 { font-weight: 800; font-size: 24px; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
+.fx .c1.h { text-align: right; }
+.fx .t { display: grid; place-items: center; height: 36px; font-weight: 800; font-size: 20px; line-height: 1; white-space: nowrap; }
+.fx .t.lit { background: var(--lit); color: var(--lit-ink); }
+.fx .rec { font-weight: 500; font-size: 15px; line-height: 1; color: var(--off-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fx .rec.h { text-align: right; }
+.fx .to { justify-self: end; font-weight: 800; font-size: 22px; line-height: 1; }
+.mine { display: flex; align-items: center; gap: 7px; }
+.mine.h { justify-content: flex-end; }
+.me { flex: none; display: flex; align-items: center; gap: 3px; }
+.mine.h .me { flex-direction: row-reverse; }
+.me .cee { width: 18px; height: 18px; font-size: 12px; box-shadow: none; }
+.dh { display: none; }
+
+/* 5. the news: Sheep Esports' headlines as ruled rows, each with its team's crest and its date, each a link out */
+.news .bar h2 { font-weight: 900; font-size: 22px; line-height: 1; letter-spacing: -.02em; text-transform: uppercase; }
+.news .bar .by { margin-left: auto; font-weight: 600; font-size: 15px; white-space: nowrap; }
+.nw { flex: none; display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; column-gap: 16px; height: 119px; }
+.nw + .nw { border-top: 1px solid var(--rule); }
+/* the headline's picture: a small 16:9 slot. Sheep's own picture goes here in the build; in this drawing it is
+   the team's colour with its crest small on the pale disc (two teams, two halves). */
+.th { display: flex; align-items: center; justify-content: space-around; width: 96px; height: 54px; background: linear-gradient(104deg, var(--a) 50%, var(--b) 50%); }
+.th .d { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--disc); }
+.th .d img { width: 24px; height: 24px; }
+.th.two .d { width: 30px; height: 30px; }
+.th.two .d img { width: 22px; height: 22px; }
+.nw b { display: block; font-weight: 800; font-size: 18px; line-height: 1.25; text-wrap: balance; }
+.nw .dt { display: flex; align-items: center; gap: 7px; margin-top: 9px; font-weight: 600; font-size: 15px; line-height: 1; }
+.more { flex: none; display: flex; align-items: center; height: 64px; border-top: 1px solid var(--rule); font-size: 16px; }
+
+/* foot */
+.foot { margin: 0 48px; padding: 22px 0 32px; border-top: 1px solid var(--rule); font-size: 14px; font-weight: 500; }
+.foot p { max-width: 640px; }
+
+/* a laptop (1280): the same page, a step tighter */
+@media (min-width: 701px) and (max-width: 1380px) {
+  .work { grid-template-columns: minmax(0, 1fr) 316px; column-gap: 48px; }
+  .news::before { left: -24px; }
+  .tabs { gap: 22px; }
+  .tab { font-size: 15px; }
+  .fxh, .fx { grid-template-columns: 76px minmax(0, 1fr) 36px 66px 40px 104px 40px 66px 36px minmax(0, 1fr) 76px; column-gap: 9px; }
+  .nw { column-gap: 14px; }
+  .nw b { font-size: 17px; }
+}
+
+/* the phone: the same parts, set for one hand. The series stay rows; nothing is acted on, so there is no foot bar. */
+@media (max-width: 700px) {
+  .top { flex-wrap: wrap; height: auto; padding: 12px 16px 0; gap: 10px; }
+  .mark { font-size: 24px; }
+  .top .gap { display: none; }
+  .region { margin-left: auto; }
+  .region a { padding: 5px 9px 3px 6px; font-size: 12px; gap: 5px; }
+  .region a svg { width: 20px; height: 20px; }
+  .acct { font-size: 14px; gap: 6px; }
+  /* all eight pages show (Home's): two rows of four, each row 44 high, nothing slides */
+  .nav { order: 9; width: calc(100% + 32px); margin: 2px -16px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; font-size: 15px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--bar); }
+  .nav a { display: flex; align-items: center; justify-content: center; height: 44px; padding: 0; border-bottom-width: 0; }
+  .nav a.on { box-shadow: inset 0 -3px 0 var(--ink); }
+
+  /* the head: the name and the competition, then the deadline and its countdown across the width on the backdrop,
+     at the size they have at 1440 */
+  .head { display: block; height: auto; padding: 10px 16px 12px; }
+  .ttl { gap: 12px; }
+  .ttl h1 { font-size: 27px; }
+  .ttl .wk { font-size: 15px; font-weight: 800; }
+  .backdrop { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 82px; }
+  .dead { width: auto; margin-top: 16px; }
+  .dl b { font-size: 22px; }
+
+  .work { display: block; padding: 0 16px 8px; }
+  .news::before { display: none; }
+  /* the tabs one row of four, the stages one row under them: each 44 high */
+  .main > .bar { display: block; height: auto; border-bottom: 0; }
+  .tabs { justify-content: space-between; gap: 0; height: 46px; border-bottom: 1px solid var(--rule); }
+  .tab { font-size: 12px; padding: 3px 2px 0; }
+  .stage { margin: 10px 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .stage a { justify-content: center; height: 44px; padding: 3px 0 0; }
+  .wkh { height: 64px; gap: 10px; }
+  .wkh h2 { font-size: 19px; }
+  .wkh .sub { font-size: 14px; }
+
+  /* a day is a thin head row, then its series: record, code, crest, time, crest, code, record, and the arrow.
+     Wide enough for two four-letter codes. Yours is the filled time alone, as Home's phone. */
+  .fxh, .fx { grid-template-columns: minmax(0, 1fr) 28px 46px 30px 66px 30px 46px 28px minmax(0, 1fr); column-gap: 5px; }
+  .fxh { height: 24px; }
+  .fxh .lab.h { grid-column: 2; }
+  .fxh .lab.a { grid-column: 8; }
+  .dayg { border-top: 0; }
+  .dh { display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 10px; background: var(--bar); }
+  .dh span { font-weight: 600; font-size: 14px; line-height: 1; }
+  .fx { height: 54px; }
+  .fx + .fx { border-top: 1px solid var(--rule); }
+  .fx .day, .fx .mine.a { display: none; }
+  .mine > * { display: none; }
+  .fx .cr { width: 30px; height: 30px; }
+  .fx .c1 { font-size: 17px; }
+  .fx .t { height: 30px; font-size: 15px; }
+  .fx .rec { font-size: 14px; }
+  .fx .to { font-size: 20px; margin-top: -2px; }
+
+  .news { margin-top: 26px; border-top: 3px solid var(--ink); }
+  .news .bar { height: 56px; }
+  .news .bar h2 { font-size: 21px; }
+  .nw { column-gap: 14px; height: 96px; }
+  .nw b { font-size: 16px; }
+  .nw .dt { font-size: 14px; margin-top: 8px; }
+  .more { height: 60px; font-size: 15px; }
+  .foot { margin: 0 16px; padding: 20px 0 26px; font-size: 13px; }
+}
+/* The foot's links, on every page (fix round three): Help, Privacy, Terms at the right of Riot's notice. */
+.foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; }
+.foot nav { flex: none; display: flex; gap: 26px; font-weight: 600; font-size: 15px; white-space: nowrap; }
+.foot nav a { color: inherit; text-decoration: none; }
+@media (max-width: 760px) {
+  .foot { flex-direction: column-reverse; gap: 6px; }
+  .foot nav { gap: 28px; }
+  .foot nav a { display: flex; align-items: center; height: 44px; }
+}
+</style>
+</head>
+<body>
+<div class="page" id="page"></div>
+<script>
+(function () {
+  const H = window.HOME, D = H.data, lck = H.region === "lck";
+  const col = (t) => H.teamColour[t];
+  const page = (lec) => "schedule.html" + (lec ? "?r=lec" : "");
+
+  // The page's own facts. Week 4's series, its deadline and your squad are the one made-up season's (shared.js,
+  // look.md rule 21), so this page and Home show the same week. The records are the approved picture's, after
+  // Week 3 (../../approved/lck-hub/hub.html); the LEC's are a matching made-up set. Stages and their names are data
+  // per competition (spec/10); the series length is said once, in the week's head.
+  const S = {
+    lck: {
+      competition: "LCK Cup 2027", stages: ["Groups", "Play-In", "Playoffs"], week: "Week 4", dates: "20–24 Jan", length: "Best of 3",
+      date: { Wed: "20 Jan", Thu: "21 Jan", Fri: "22 Jan", Sat: "23 Jan", Sun: "24 Jan" },
+      rec: { T1: "5–1", DK: "3–3", KRX: "3–3", NS: "2–4", BRO: "1–5", GEN: "5–1", HLE: "4–2", DNS: "3–3", KT: "3–3", BFX: "1–5" },
+      // a headline, its date (a date, no day), and the team or teams it is about
+      news: [["T1 win five in a row after their opening loss to GEN", "18 Jan", ["T1"]],
+        ["Kiin: “We know where we lost the GEN series”", "18 Jan", ["GEN"]],
+        ["BNK FEARX bench their jungler for Week 4", "17 Jan", ["BFX"]],
+        ["DK's Siwoo leads every top laner in solo kills", "17 Jan", ["DK"]],
+        ["Week 4 preview: T1 v GEN on Sunday", "15 Jan", ["T1", "GEN"]]],
+    },
+    lec: {
+      competition: "LEC Winter 2027", stages: ["Regular season", "Playoffs"], week: "Week 4", dates: "5–7 Feb", length: "Best of 3",
+      date: { Fri: "5 Feb", Sat: "6 Feb", Sun: "7 Feb" },
+      rec: { G2: "5–1", KC: "5–1", FNC: "4–2", MKOI: "4–2", VIT: "3–3", GX: "3–3", TH: "2–4", NAVI: "2–4", SK: "1–5", SHFT: "1–5" },
+      news: [["G2 win five in a row after their opening loss to KC", "1 Feb", ["G2"]],
+        ["Karmine Corp go top on sets after Week 3", "1 Feb", ["KC"]],
+        ["SK Gaming bench their jungler for Week 4", "31 Jan", ["SK"]],
+        ["MKOI's BrokenBlade leads every top laner in solo kills", "31 Jan", ["MKOI"]],
+        ["Week 4 preview: G2 v FNC on Friday", "29 Jan", ["G2", "FNC"]]],
+    },
+  }[H.region];
+  // A proof only, never the page: `?four=1` swaps one LEC series for MKOI v SHFT, to show a row holds two
+  // four-letter codes (the made-up season has no such series).
+  const series = D.series.map((x) => (new URLSearchParams(location.search).get("four") && x[1] === "GX" ? [x[0], "MKOI", x[2], x[3]] : x));
+
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const ink = css("--ink");
+  // Home's marks, copied whole: a role's icon in full ink (the Jungle mark's thin blades carry a hairline of the
+  // same ink), the warning's triangle, the Captain's C.
+  const role = (slot, size) => { const r = H.roleIcon(slot, size, ink, ink, ink); return slot === "jng" ? r.replace(/<path /g, `<path stroke="${ink}" stroke-width="1" stroke-linejoin="round" `) : r; };
+  const warn = (size) => H.mark("warn", size).replace("#F2C230", css("--warn")).replace(/#16181B/g, css("--warn-ink"));
+  const cee = `<span class="cee" aria-label="Captain">C</span>`;
+
+  // A crest. The ones that sink into a region's ground get the pale disc (Home's list).
+  const SINK = { DK: 1, KC: 1, MKOI: 1 };
+  const crest = (t) => `<span class="cr${SINK[t] ? " sink" : ""}"><img src="${H.crest(t)}" alt=""></span>`;
+  const chev = (left, s) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="${left ? "M10 3 5 8l5 5" : "M6 3l5 5-5 5"}"/></svg>`;
+  const out = `<svg width="11" height="11" viewBox="0 0 12 12" aria-label="opens Sheep Esports" role="img" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M2 10 10 2M4 2h6v6"/></svg>`;
+
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  // The backdrop is one box behind the countdown, the same in both regions (Pick Team's): BW by BH.
+  const BW = 452, BH = 96;
+  // The LCK's: Home's brush stroke, a sheaf of wide bristles that tear at both ends.
+  function stroke(fill, x0, y0, x1, y1, Wd, bend, seed) {
+    const r = rng(seed), dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+    const cx = (x0 + x1) / 2 + nx * bend, cy = (y0 + y1) / 2 + ny * bend;
+    const pt = (t) => { const u = 1 - t; return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]; };
+    const nrm = (t) => { const u = 1 - t, tx = 2 * u * (cx - x0) + 2 * t * (x1 - cx), ty = 2 * u * (cy - y0) + 2 * t * (y1 - cy), l = Math.hypot(tx, ty); return [-ty / l, tx / l]; };
+    const ribbon = (off, a, b, wid) => {
+      const N = 18, up = [], lo = []; let wob = 0;
+      for (let k = 0; k <= N; k++) {
+        const s = k / N, t = a + (b - a) * s, w = wid(s), p = pt(t), q = nrm(t), o = off * (1 - 0.3 * t * t);
+        wob += (r() - 0.5) * w * 0.22;
+        up.push([p[0] + q[0] * (o + w + wob), p[1] + q[1] * (o + w + wob)]);
+        lo.unshift([p[0] + q[0] * (o - w + wob), p[1] + q[1] * (o - w + wob)]);
+      }
+      return "M" + up.concat(lo).map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
+    };
+    const n = Math.max(7, Math.round(Wd / 11)), gapN = Math.max(4, Math.round(Wd / 22));
+    let body = "", gaps = "";
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1), e = Math.abs(2 * u - 1), hw = Wd / n * (1.1 + r() * 0.9);
+      const a = r() * 0.08 + e * e * 0.05, b = 1 - r() * 0.3 - Math.pow(e, 1.5) * 0.14;
+      body += ribbon((u - 0.5) * Wd * 0.94, a, b, (s) => hw * Math.pow(Math.min(1, s * 16), 0.5) * Math.pow(Math.min(1, (1 - s) * 3.2), 1.25));
+    }
+    for (let g = 0; g < gapN; g++) { const a = 0.42 + r() * 0.36, w = Wd * (0.012 + r() * 0.03); gaps += ribbon((r() - 0.5) * Wd * 0.86, a, 1.04, (s) => w * Math.pow(s, 1.4)); }
+    for (let g = 0; g < Math.ceil(gapN / 2); g++) { const b = 0.1 + r() * 0.14, w = Wd * (0.01 + r() * 0.02); gaps += ribbon((r() - 0.5) * Wd * 0.8, -0.03, b, (s) => w * Math.pow(1 - s, 1.2)); }
+    return `<mask id="bm" maskUnits="userSpaceOnUse" x="-400" y="-400" width="2400" height="1200"><path fill="#fff" d="${body}"/><path fill="#000" d="${gaps}"/></mask><rect x="-400" y="-400" width="2400" height="1200" fill="${fill}" mask="url(#bm)"/>`;
+  }
+  // The LEC's: Home's angled grid, some of its cells filled, cut off on the slant.
+  function cells() {
+    const rows = 2, cell = BH / rows, r = rng(4), n = Math.ceil((BW + BH) / cell) + 2, skew = Math.tan(20 * Math.PI / 180) * BH;
+    let o = "";
+    for (let j = 0; j < rows; j++) for (let i = -1; i < n; i++) {
+      const v = r();
+      if (v < 0.42) o += `<rect x="${(i * cell).toFixed(1)}" y="${(j * cell).toFixed(1)}" width="${cell.toFixed(1)}" height="${cell.toFixed(1)}" fill="var(${v < 0.26 ? "--motif-a" : "--motif-b"})"/>`;
+    }
+    return `<clipPath id="gc"><polygon points="${skew.toFixed(1)},0 ${BW},0 ${BW},${BH} 0,${BH}"/></clipPath><g clip-path="url(#gc)"><g transform="translate(${skew.toFixed(1)} 0) skewX(-20)">${o}</g></g>`;
+  }
+  const backdrop = `<div class="backdrop"><svg viewBox="0 0 ${BW} ${BH}" preserveAspectRatio="xMinYMid slice" aria-hidden="true">${lck ? stroke("var(--motif-a)", 16, 58, 640, 38, 60, -5, 23) : cells()}</svg></div>`;
+
+  const top = `<header class="top">
+    <a class="mark" href="#">Flol</a>
+    <nav class="nav">${D.nav.map((n) => `<a href="#"${n === "Schedule" ? ' class="on"' : ""}>${n}</a>`).join("")}</nav>
+    <span class="gap"></span>
+    <div class="region" role="group" aria-label="Region"><a href="${page(false)}"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="${page(true)}"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
+    <a class="acct" href="#"><span>${D.account}</span><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path fill="currentColor" d="M0 0h10L5 7z"/></svg></a>
+  </header>`;
+
+  const dl = D.deadline;
+  const head = `<section class="head">${backdrop}
+    <div class="ttl"><h1>Schedule</h1><span class="wk">${S.competition}</span></div>
+    <div class="dead"><div class="dl"><span class="lab">Deadline</span><b>${dl.when}</b></div><div class="count" aria-label="${dl.count.map((c) => c.join("")).join(" ")}">${dl.count.map((c) => `${c[0]}<span class="u">${c[1]}</span>`).join("")}</div></div>
+  </section>`;
+
+  // The tabs and the stage. Fixtures is the one drawn; the first stage is the one being played.
+  const tabs = `<div class="bar"><nav class="tabs" aria-label="Schedule">${["Fixtures", "Results", "Standings", "Teams"].map((t, i) => `<a class="tab${i === 0 ? " on" : ""}" href="#"${i === 0 ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
+    <div class="stage" role="group" aria-label="Stage">${S.stages.map((s, i) => `<a href="#"${i === 0 ? ' class="on" aria-current="true"' : ""}>${s}</a>`).join("")}</div></div>`;
+
+  // The week. Its step back is off: Fixtures stops at the current week, past weeks are on Results (spec/12).
+  const wkh = `<div class="wkh"><span class="step off" aria-disabled="true" aria-label="The week before">${chev(true, 16)}</span><h2>${S.week}</h2><a class="step" href="#" aria-label="The week after">${chev(false, 16)}</a><span class="sub">${S.dates} · ${S.length}</span></div>`;
+
+  // Your starters, by the team each plays for (Home's): his role's icon; beside it, on its outer side, a gold C for
+  // the Captain and the warning on the series he may not start. Whoever carries one stands outermost.
+  const mine = {};
+  D.lineup.forEach((p) => (mine[p.team] = mine[p.team] || []).push(p));
+  const me = (p, x) => {
+    const out = p.news && p.newsDay === x[0];
+    const say = `${p.team} ${p.name}, ${H.ROLE_NAME[p.slot]}${p.captain ? ", Captain" : ""}${out ? ", " + p.news : ""}`;
+    return `<span class="me" title="${say}">${role(p.slot, 22).replace(/aria-label="[^"]*"/, `aria-label="${say}"`)}${p.captain ? cee.replace("<span", '<span aria-hidden="true"') : ""}${out ? warn(19) : ""}</span>`;
+  };
+  const marked = (p, x) => (p.captain || (p.news && p.newsDay === x[0]) ? 1 : 0);
+  const mineOf = (team, x, side) => { const ps = (mine[team] || []).slice().sort((a, b) => marked(b, x) - marked(a, x)); if (side !== "h") ps.reverse(); return `<span class="mine ${side}">${ps.map((p) => me(p, x)).join("")}</span>`; };
+
+  // A series: Home's row mirrored about its time, each team's record against its code. The whole row opens the
+  // Series page; its arrow says so.
+  const dayList = [];
+  series.forEach((x) => { let d = dayList.find((y) => y[0] === x[0]); if (!d) dayList.push(d = [x[0], S.date[x[0]], []]); d[2].push(x); });
+  const fx = (d, x, first) => `<a class="fx" href="#" aria-label="${x[1]} v ${x[2]}, ${d[0]} ${d[1]} ${x[3]}">
+    <span class="day">${first ? `<span class="lab">${d[0]}</span><span class="on">${d[1]}</span>` : ""}</span>
+    ${mineOf(x[1], x, "h")}<span class="rec h">${S.rec[x[1]]}</span><span class="c1 h">${x[1]}</span>${crest(x[1])}<span class="t${mine[x[1]] || mine[x[2]] ? " lit" : ""}">${x[3]}</span>${crest(x[2])}<span class="c1">${x[2]}</span><span class="rec a">${S.rec[x[2]]}</span>${mineOf(x[2], x, "a")}
+    <span class="to" aria-hidden="true">›</span></a>`;
+  const days = `<div class="days"><div class="fxh"><span class="lab h">W–L</span><span class="lab a">W–L</span></div>${dayList.map((d) => `<div class="dayg"><div class="dh"><span class="lab">${d[0]}</span><span>${d[1]}</span></div>${d[2].map((x, i) => fx(d, x, i === 0)).join("")}</div>`).join("")}</div>`;
+
+  // The news. Each headline is a ruled row and a link out to Sheep Esports, led by its small picture slot
+  // (spec/12): here the team's colour and crest, two halves for two teams.
+  const th = (ts) => `<span class="th${ts.length > 1 ? " two" : ""}" style="--a:${col(ts[0])};--b:${col(ts[ts.length - 1])}">${ts.map((t) => `<span class="d"><img src="${H.crest(t)}" alt=""></span>`).join("")}</span>`;
+  const news = `<aside class="news"><div class="bar"><h2>News</h2><span class="by">Sheep Esports</span></div>
+    ${S.news.map((n) => `<a class="nw" href="#">${th(n[2])}<span><b>${n[0].replace(/(\S+) v (\S+)/, "$1\u00a0v\u00a0$2")}</b><span class="dt">${n[1]}${out}</span></span></a>`).join("")}
+    <div class="more"><a class="lnk" href="#">More on Sheep Esports${out}</a></div></aside>`;
+
+  document.getElementById("page").innerHTML = top + head
+    + `<main class="work"><div class="main">${tabs}${wkh}${days}</div>${news}</main>`
+    + `<footer class="foot"><p>${H.riot}</p><nav aria-label="Flol"><a href="#">Help</a><a href="#">Privacy</a><a href="#">Terms</a></nav></footer>`;
+})();
+</script>
+</body>
+</html>

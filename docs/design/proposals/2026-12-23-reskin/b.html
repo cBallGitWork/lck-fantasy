@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flol · Home · B. Front page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+<script src="shared.js"></script>
+<script src="../../approved/tier-crests/crest.js"></script>
+<style>
+/* Every colour is named by its job; one block of values per region. */
+.lck {
+  --paper: #FFFDF0; --ink: #111111;
+  --mast: #E60012; --mast-ink: #FFFFFF;
+  --second: #FFE100;
+  --act: #111111; --act-ink: #FFE100;
+  --role: #111111; --role-captain: #E60012; --role-ink: #FFFFFF;
+  --rule: #111111;
+  --up: #E60012; --down: #1F4FD8;
+  --mark: #111111; --mark-ink: #FFE100;
+  --led-ground: #0A0A0A; --led-on: #FFB000; --led-off: #3D2B00;
+  --strap: #111111; --strap-ink: #FFFDF0;
+}
+.lec {
+  --paper: #F4F7FB; --ink: #0B1238;
+  --mast: #0B1238; --mast-ink: #FFFFFF;
+  --second: #2FE0B5;
+  --act: #FF5A1F; --act-ink: #0B1238;
+  --role: #0B1238; --role-captain: #FF5A1F; --role-ink: #FFFFFF;
+  --rule: #0B1238;
+  --up: #0B7A3E; --down: #C2182B;
+  --mark: #FF5A1F; --mark-ink: #0B1238;
+  --led-ground: #0A0A0A; --led-on: #FFB000; --led-off: #3D2B00;
+  --strap: #2FE0B5; --strap-ink: #0B1238;
+}
+:root {
+  --head: "Anton", "Black Han Sans", sans-serif;
+  --han: "Black Han Sans", "Anton", sans-serif;
+  --fig: "Barlow Condensed", "Pretendard Variable", sans-serif;
+  --body: "Pretendard Variable", Pretendard, sans-serif;
+  --gut: 48px; --col-gap: 24px; --row: 36px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--paper); }
+body { font: 500 14px/1.3 var(--body); color: var(--ink); background: var(--paper); overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+.lec .han { display: none; }
+
+/* ---------- top bar ---------- */
+.bar { display: flex; align-items: stretch; height: 56px; padding: 0 var(--gut) 0 0; border-bottom: 3px solid var(--rule); }
+.wordmark { font: 400 34px/56px var(--head); letter-spacing: .02em; padding: 0 22px 0 var(--gut); background: var(--mark); color: var(--mark-ink); text-transform: uppercase; }
+.nav { display: flex; }
+.nav a { font: 700 19px/56px var(--fig); text-transform: uppercase; letter-spacing: .02em; padding: 0 16px; }
+.nav a.on { background: var(--second); font-weight: 800; }
+.bar .gap { flex: 1; }
+.region { display: flex; align-self: center; border: 3px solid var(--ink); }
+.region a { font: 800 17px/28px var(--fig); padding: 0 12px; letter-spacing: .04em; }
+.region a.on { background: var(--ink); color: var(--paper); }
+.account { font: 800 19px/56px var(--fig); text-transform: uppercase; margin-left: 20px; white-space: nowrap; }
+
+/* ---------- masthead ---------- */
+.mast { position: relative; height: 200px; background: var(--mast); color: var(--mast-ink); overflow: hidden; display: flex; align-items: center; padding: 0 var(--gut); border-bottom: 3px solid var(--rule); }
+.mast .fav { position: absolute; right: -70px; top: -90px; width: 380px; height: 380px; opacity: .3; }
+.lck .mast .fav { opacity: .34; }
+.mast .title { position: relative; }
+.mast .title .han { font: 400 34px/1 var(--han); margin-bottom: 8px; display: block; color: var(--second); }
+.mast h1 { font: 400 120px/.92 var(--head); text-transform: uppercase; letter-spacing: .005em; white-space: nowrap; }
+.lec .mast h1 { font-size: 122px; }
+.ear { position: relative; margin-left: auto; margin-right: 214px; background: var(--paper); color: var(--ink); display: flex; align-items: center; gap: 14px; padding: 12px 20px 12px 14px; border: 4px solid var(--ink); }
+.ear .tier { font: 400 34px/1 var(--head); text-transform: uppercase; white-space: nowrap; }
+.ear .tier .han { font: 400 18px/1 var(--han); margin-left: 8px; }
+.ear .rank { font: 800 40px/1 var(--fig); margin-top: 6px; white-space: nowrap; }
+.mv { font: 800 .62em/1 var(--fig); white-space: nowrap; }
+.mv.up { color: var(--up); } .mv.down { color: var(--down); }
+
+/* ---------- the one line ---------- */
+.what { background: var(--strap); color: var(--strap-ink); font: 700 15px/40px var(--body); padding: 0 var(--gut); }
+
+/* ---------- sheet ---------- */
+.sheet { padding: 0 var(--gut); }
+.fold { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--col-gap); padding: 18px 0 28px; }
+.story-row { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--col-gap); border-top: 3px solid var(--rule); padding: 18px 0 30px; }
+.story + .story { position: relative; }
+.story-row .story + .story::before { content: ""; position: absolute; left: -12px; top: 0; bottom: 0; border-left: 1px solid var(--rule); }
+.hl { font: 400 56px/1 var(--head); text-transform: uppercase; letter-spacing: .005em; white-space: nowrap; }
+.hl-line { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 12px; }
+.kick { font: 800 18px/1 var(--fig); text-transform: uppercase; letter-spacing: .04em; padding-bottom: 6px; }
+.lastweek .go { margin-bottom: 12px; }
+.go { margin-left: auto; font: 800 20px/1 var(--fig); text-transform: uppercase; border-bottom: 3px solid var(--ink); padding-bottom: 3px; white-space: nowrap; }
+
+/* a player named anywhere: team colour, code, name */
+.pl { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.chip { width: 8px; height: 1em; outline: 1px solid var(--ink); outline-offset: -1px; flex: none; }
+.code { font: 800 1em/1 var(--fig); letter-spacing: .02em; }
+.tm { display: inline-flex; align-items: center; gap: 5px; font: 800 18px/1 var(--fig); }
+
+/* ---------- lineup: the team sheet ---------- */
+.lineup { grid-column: span 8; }
+.team-sheet { display: grid; grid-template-columns: 1fr 1fr; border: 3px solid var(--rule); border-bottom: 0; }
+.blk { display: grid; grid-template-columns: 92px 108px 1fr; height: 112px; border-bottom: 3px solid var(--rule); position: relative; }
+.blk:nth-child(odd) { border-right: 3px solid var(--rule); }
+.blk.coach { grid-column: span 2; border-right: 0; }
+.role { background: var(--role); color: var(--role-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.blk.cap .role { background: var(--role-captain); }
+.lec .blk.cap .role { color: var(--ink); }
+.role .han { font: 400 23px/1 var(--han); }
+.role .en { font: 800 14px/1 var(--fig); text-transform: uppercase; letter-spacing: .08em; }
+.lec .role .en { font-size: 17px; margin-top: 4px; }
+.shirt { position: relative; display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--rule); }
+.shirt img { width: 100px; height: 100px; }
+.shirt .news { position: absolute; left: 0; right: 0; bottom: 0; background: var(--second); font: 800 14px/22px var(--fig); text-transform: uppercase; text-align: center; letter-spacing: .03em; border-top: 1px solid var(--rule); white-space: nowrap; }
+.who { padding: 11px 12px 0 14px; min-width: 0; }
+.who .name { font: 400 40px/1 var(--head); text-transform: uppercase; white-space: nowrap; }
+.who .team { display: flex; align-items: center; gap: 6px; font: 800 20px/1 var(--fig); margin-top: 6px; }
+.who .team img { width: 24px; height: 24px; }
+.who .team .chip { height: 20px; }
+.who .team .as { font-weight: 700; text-transform: uppercase; }
+.who .opp { display: flex; align-items: center; gap: 5px; font: 700 17px/1 var(--fig); margin-top: 5px; }
+.who .opp img { width: 20px; height: 20px; }
+.who .opp i { font-style: normal; font-weight: 600; margin-right: 2px; }
+.capc { position: absolute; right: 10px; top: 10px; width: 36px; height: 36px; background: var(--second); border: 3px solid var(--ink); font: 400 24px/30px var(--head); text-align: center; }
+.blk.coach .who { display: flex; align-items: center; gap: 28px; padding-top: 0; }
+.blk.coach .who .team, .blk.coach .who .opp { margin-top: 0; }
+.bench { display: flex; align-items: stretch; height: 60px; border: 3px solid var(--rule); border-top: 0; }
+.bench .tag { width: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-right: 3px solid var(--rule); background: var(--second); }
+.bench .tag .han { font: 400 19px/1 var(--han); }
+.bench .tag .en { font: 800 14px/1 var(--fig); text-transform: uppercase; letter-spacing: .08em; }
+.lec .bench .tag .en { font-size: 18px; }
+.bench .sub { flex: 1; display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+.bench .sub + .sub { border-left: 1px solid var(--rule); }
+.bench .n { font: 400 30px/1 var(--head); }
+.bench .r { display: inline-flex; align-items: center; gap: 6px; font: 800 16px/1 var(--fig); text-transform: uppercase; letter-spacing: .04em; }
+.bench .sub > img { width: 48px; height: 48px; }
+.bench .pl { font-size: 22px; }
+.bench .pl .nm { font: 400 26px/1 var(--head); text-transform: uppercase; }
+
+/* ---------- deadline box ---------- */
+.deadline { grid-column: span 4; border: 4px solid var(--ink); display: flex; flex-direction: column; }
+.deadline .top { background: var(--ink); color: var(--paper); font: 400 30px/52px var(--head); text-transform: uppercase; padding: 0 16px; }
+.count { background: var(--second); padding: 6px 16px 14px; border-bottom: 4px solid var(--ink); flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.count .figs { font: 800 168px/.84 var(--fig); letter-spacing: -.02em; white-space: nowrap; }
+.count .figs small { font: 800 56px/1 var(--fig); margin: 0 14px 0 2px; text-transform: uppercase; }
+.count .when { font: 800 26px/1 var(--fig); text-transform: uppercase; margin-top: 10px; }
+.keys { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px 16px; }
+.key { font: 400 24px/50px var(--head); text-transform: uppercase; text-align: center; border: 3px solid var(--ink); letter-spacing: .02em; }
+.key.fill { background: var(--act); color: var(--act-ink); border-color: var(--act); }
+.lec .key.fill { border-color: var(--ink); }
+.drow { display: flex; align-items: center; gap: 8px; height: var(--row); padding: 0 16px; border-top: 1px solid var(--rule); font: 700 18px/1 var(--fig); }
+.drow .lab { text-transform: uppercase; letter-spacing: .03em; }
+.drow .v { margin-left: auto; font-weight: 800; white-space: nowrap; }
+.drow.ft { height: 44px; } .drow.ft .v { font: 400 30px/1 var(--head); }
+.drow.warn { height: 44px; background: var(--second); }
+.drow.warn .pl { font-size: 19px; } .drow.warn .nm { font-weight: 800; }
+.drow.warn .v { text-transform: uppercase; }
+.drow.next { background: var(--ink); color: var(--paper); height: 26px; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; }
+
+/* ---------- last week ---------- */
+.lastweek { grid-column: span 7; }
+.lastweek .hl { font-size: 96px; line-height: 1; display: flex; align-items: center; gap: 14px; }
+.lastweek .hl b { font-weight: 400; background: var(--second); padding: 0 12px; line-height: 1.12; display: block; }
+.final { font: 400 26px/40px var(--head); background: var(--ink); color: var(--paper); padding: 0 12px; text-transform: uppercase; margin-bottom: 12px; }
+.lw { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 20px; margin-top: 6px; }
+.bars { grid-column: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; }
+.bar-r .lab { font: 800 18px/1 var(--fig); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+.bar-r .b { height: 56px; background: var(--ink); color: var(--paper); font: 400 38px/56px var(--head); text-align: right; padding-right: 10px; }
+.bar-r.you .b { background: var(--second); color: var(--ink); border: 3px solid var(--ink); line-height: 50px; }
+.bar-r.top .b { background: var(--paper); color: var(--ink); border: 3px solid var(--ink); line-height: 50px; }
+.sf { border: 3px solid var(--ink); position: relative; }
+.sf.star { background: var(--second); }
+.sf .lab { display: flex; align-items: center; gap: 6px; font: 400 24px/36px var(--head); text-transform: uppercase; padding: 0 10px; background: var(--ink); color: var(--paper); }
+.sf.star .lab svg { color: var(--second); }
+.sf .pic { display: flex; align-items: flex-end; justify-content: space-between; padding: 6px 10px 0; }
+.sf .pic img.sh { width: 112px; height: 112px; }
+.sf .pic img.cr { width: 56px; height: 56px; margin-bottom: 8px; }
+.sf .pl { font-size: 24px; padding: 0 10px; }
+.sf .pl .nm { font: 400 34px/1 var(--head); text-transform: uppercase; }
+.sf .pl .chip { height: 26px; }
+.sf .nums { display: grid; grid-template-columns: 1fr 1fr; border-top: 3px solid var(--ink); margin-top: 8px; }
+.sf .nums div { padding: 6px 10px 8px; font: 800 14px/1 var(--fig); text-transform: uppercase; letter-spacing: .06em; }
+.sf .nums div + div { border-left: 1px solid var(--ink); }
+.sf .nums b { display: block; font: 800 44px/.9 var(--fig); letter-spacing: 0; }
+
+/* ---------- series ---------- */
+.series { grid-column: span 5; }
+table { border-collapse: collapse; width: 100%; }
+.series table { border-top: 3px solid var(--rule); border-bottom: 3px solid var(--rule); }
+.series td { height: var(--row); border-bottom: 1px solid var(--rule); font: 800 20px/1 var(--fig); padding: 0; }
+.series tr.last td { border-bottom: 3px solid var(--rule); }
+.series tr:last-child td { border-bottom: 0; }
+.series td.day { width: 64px; background: var(--ink); color: var(--paper); text-align: center; font: 400 22px/1 var(--head); text-transform: uppercase; border-bottom: 3px solid var(--paper); }
+.series tr:last-child td.day, .series td.day.end { border-bottom: 0; }
+.series td.a { text-align: right; } .series td.b { text-align: left; }
+.series td.v { width: 30px; text-align: center; font-weight: 600; font-size: 16px; }
+.series td.cr { width: 40px; } .series td.cr img { width: 30px; height: 30px; margin: 0 auto; }
+.series td.t { text-align: left; padding-left: 14px; width: 104px; font-weight: 700; }
+.series td.a { width: 30%; } .series td.b { padding-right: 8%; }
+.series tr.alt td:not(.day) { background: color-mix(in srgb, var(--second) 34%, var(--paper)); }
+
+/* ---------- following ---------- */
+.following { grid-column: span 4; }
+.led { background: var(--led-ground); position: relative; height: 76px; display: flex; align-items: center; padding: 0 16px; overflow: hidden;
+  background-image: radial-gradient(circle at 2.5px 2.5px, var(--led-off) 1.2px, transparent 1.4px); background-size: 4px 4px; }
+.led span { font: 800 40px/1 var(--fig); letter-spacing: .1em; text-transform: uppercase; color: var(--led-on); white-space: nowrap; }
+.led::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(var(--led-ground) 1px, transparent 1px), linear-gradient(90deg, var(--led-ground) 1px, transparent 1px); background-size: 4px 4px; }
+.ledby { font: 700 16px/30px var(--fig); text-transform: uppercase; letter-spacing: .04em; border-bottom: 3px solid var(--rule); }
+.frow { display: flex; align-items: center; gap: 10px; height: 44px; border-bottom: 1px solid var(--rule); }
+.frow .who2 { font: 400 24px/1 var(--head); text-transform: uppercase; width: 78px; }
+.frow .fx { font: 700 17px/1 var(--fig); display: inline-flex; align-items: center; gap: 4px; }
+.frow .fx img { width: 22px; height: 22px; }
+.frow .pts { margin-left: auto; font: 800 30px/1 var(--fig); width: 38px; text-align: right; }
+.frow .cj { font: 800 17px/28px var(--fig); text-transform: uppercase; border: 2px solid var(--ink); padding: 0 8px; white-space: nowrap; }
+.th { display: flex; font: 800 14px/24px var(--fig); text-transform: uppercase; letter-spacing: .08em; border-bottom: 1px solid var(--rule); }
+.foot-go { display: flex; padding-top: 12px; }
+
+/* ---------- all managers ---------- */
+.allm { grid-column: span 5; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); border: 3px solid var(--rule); }
+.trio .t { padding: 0 0 10px; text-align: left; }
+.trio .t + .t { border-left: 1px solid var(--rule); }
+.trio .t.yours { background: var(--second); }
+.trio .lab { display: flex; align-items: center; gap: 6px; font: 800 17px/32px var(--fig); text-transform: uppercase; letter-spacing: .03em; padding: 0 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.trio .lab .c { width: 22px; height: 22px; background: var(--ink); color: var(--second); font: 400 15px/22px var(--head); text-align: center; }
+.trio .pic { display: flex; justify-content: space-between; align-items: flex-end; padding: 8px 10px 4px 4px; }
+.trio .pic img.cr { width: 44px; height: 44px; margin-bottom: 6px; }
+.trio .pic img.sh { width: 116px; height: 116px; }
+.trio .pl { font-size: 20px; padding: 0 10px; }
+.trio .pl .chip { height: 24px; }
+.trio .pl .nm { font: 400 27px/1 var(--head); text-transform: uppercase; }
+.trio .pl img { width: 24px; height: 24px; }
+.trio .fig { font: 800 60px/.95 var(--fig); padding: 6px 10px 0; }
+
+/* ---------- leagues ---------- */
+.leagues { grid-column: span 3; }
+.lrow { display: grid; grid-template-columns: 1fr auto 58px; align-items: center; height: 52px; border-bottom: 1px solid var(--rule); gap: 8px; }
+.lrow:first-of-type { border-top: 3px solid var(--rule); }
+.lrow .n { font: 700 15px/1.1 var(--body); }
+.lrow .rk { font: 400 28px/1 var(--head); }
+.lrow .mv { font-size: 19px; text-align: right; }
+
+/* ---------- foot ---------- */
+.foot { border-top: 3px solid var(--rule); margin: 0 var(--gut); padding: 16px 0 28px; font: 500 13px/1.5 var(--body); max-width: none; }
+.foot p { max-width: 720px; }
+
+/* ================= phone ================= */
+@media (max-width: 760px) {
+  :root { --gut: 14px; }
+  .bar { height: 48px; padding-right: var(--gut); flex-wrap: nowrap; }
+  .wordmark { font-size: 28px; line-height: 48px; padding: 0 14px; }
+  .bar .nav { display: none; }
+  .account { font-size: 17px; line-height: 48px; margin-left: 12px; }
+  .region a { font-size: 15px; line-height: 24px; padding: 0 8px; }
+  .nav.m { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 3px solid var(--rule); }
+  .nav.m a { font-size: 16px; line-height: 34px; padding: 0; text-align: center; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .nav.m a:nth-child(4n) { border-right: 0; } .nav.m a:nth-child(n+5) { border-bottom: 0; }
+  .mast { height: auto; display: block; padding: 14px var(--gut) 14px; }
+  .mast .title .han { font-size: 22px; margin-bottom: 6px; }
+  .mast h1, .lec .mast h1 { font-size: 76px; line-height: .94; white-space: normal; }
+  .mast .fav { width: 230px; height: 230px; right: -60px; top: -20px; }
+  .ear { margin: 14px 0 0; padding: 8px 12px 8px 8px; border-width: 3px; }
+  .ear .tier { font-size: 26px; } .ear .rank { font-size: 32px; margin-top: 4px; }
+  .what { font-size: 13px; line-height: 1.35; padding: 9px var(--gut); }
+  .fold, .story-row { display: flex; flex-direction: column; gap: 0; padding: 14px 0 22px; }
+  .fold { gap: 22px; }
+  .story-row { gap: 0; padding: 0; border-top: 0; }
+  .story-row .story { border-top: 3px solid var(--rule); padding: 14px 0 22px; }
+  .story-row .story + .story::before { display: none; }
+  .hl { font-size: 44px; }
+  .hl-line { flex-wrap: wrap; gap: 4px 12px; }
+  .led { height: 64px; padding: 0 10px; } .led span { font-size: 29px; letter-spacing: .08em; }
+  .series td.a { width: auto; } .series td.b { padding-right: 6px; width: 62px; } .series td.t { padding-left: 10px; }
+  .deadline { order: -1; }
+  .deadline .top { font-size: 26px; line-height: 44px; padding: 0 12px; }
+  .count { padding: 6px 12px 12px; }
+  .count .figs { font-size: 136px; } .count .figs small { font-size: 44px; margin-right: 10px; }
+  .count .when { font-size: 22px; }
+  .keys { padding: 12px; gap: 10px; }
+  .drow { padding: 0 12px; }
+  .team-sheet { grid-template-columns: 1fr; }
+  .blk, .blk.coach { grid-template-columns: 72px 92px 1fr; height: 96px; border-right: 0 !important; grid-column: auto; }
+  .blk.coach .who { display: block; padding-top: 8px; }
+  .blk.coach .who .team { margin-top: 5px; } .blk.coach .who .opp { margin-top: 4px; }
+  .role svg { width: 28px; height: 28px; }
+  .role .han { font-size: 19px; } .role .en { font-size: 12px; } .lec .role .en { font-size: 14px; }
+  .shirt img { width: 84px; height: 84px; }
+  .shirt .news { font-size: 13px; line-height: 20px; }
+  .who { padding: 8px 8px 0 12px; }
+  .who .name { font-size: 34px; }
+  .who .team { font-size: 18px; margin-top: 5px; } .who .team img { width: 22px; height: 22px; }
+  .who .opp { font-size: 16px; margin-top: 4px; }
+  .capc { width: 32px; height: 32px; font-size: 21px; line-height: 26px; right: 8px; top: 8px; }
+  .bench { height: auto; display: grid; grid-template-columns: 72px 1fr; }
+  .bench .tag { grid-row: span 2; width: auto; }
+  .bench .sub { height: 54px; padding: 0 10px; gap: 8px; }
+  .bench .sub + .sub { border-left: 0; border-top: 1px solid var(--rule); }
+  .bench .sub > img { width: 42px; height: 42px; }
+  .bench .r { width: 42px; flex: none; flex-direction: column; gap: 2px; font-size: 12px; letter-spacing: .02em; }
+  .bench .n { font-size: 26px; }
+  .bench .pl { font-size: 19px; gap: 5px; } .bench .pl .nm { font-size: 23px; } .bench .pl img { display: none; }
+  .lastweek .hl { font-size: 72px; }
+  .lastweek .hl-line { flex-wrap: wrap; gap: 8px 10px; }
+  .final { font-size: 22px; line-height: 34px; }
+  .lw { grid-template-columns: 1fr 1fr; gap: 14px 10px; }
+  .bars { grid-column: span 2; gap: 8px; }
+  .sf .pic img.sh { width: 96px; height: 96px; } .sf .pic img.cr { width: 44px; height: 44px; }
+  .sf .pl { font-size: 20px; } .sf .pl .nm { font-size: 28px; } .sf .pl .chip { height: 22px; }
+  .sf .nums b { font-size: 38px; }
+  .series td.day { width: 50px; font-size: 19px; }
+  .series td.t { width: 78px; font-size: 18px; }
+  .series td { height: 40px; }
+  .trio { grid-template-columns: 1fr; }
+  .trio .t { display: grid; grid-template-columns: 100px 1fr; align-items: center; padding: 0 0 6px; }
+  .trio .t + .t { border-left: 0; border-top: 1px solid var(--rule); }
+  .trio .lab { grid-column: span 2; }
+  .trio .pic { padding: 6px 6px 0; display: block; grid-row: 2 / span 2; } .trio .pic img.sh { width: 88px; height: 88px; } .trio .pic img.cr { display: none; }
+  .trio .fig { font-size: 50px; padding: 0; align-self: start; }
+  .trio .pl { padding: 0; } .trio .t > div:nth-child(3) { align-self: end; }
+  .lrow { height: 48px; }
+  .frow .who2 { width: 70px; }
+  .foot { padding: 14px 0 24px; }
+}
+@media (min-width: 761px) { .nav.m { display: none; } }
+</style>
+</head>
+<body>
+<div id="page"></div>
+<script>
+(function () {
+  const H = window.HOME, D = H.data, lck = H.region === "lck";
+  const col = (t) => H.teamColour[t];
+  const up = (s) => String(s).toUpperCase();
+  const chip = (t) => `<i class="chip" style="background:${col(t)}"></i>`;
+  const cr = (t, s) => `<img class="cr" src="${H.crest(t)}" width="${s}" height="${s}" alt="">`;
+  const pl = (t, n, withCrest) => `<span class="pl">${chip(t)}${withCrest ? cr(t, withCrest) : ""}<b class="code">${t}</b><span class="nm">${n}</span></span>`;
+  const mv = (dir, n) => `<span class="mv ${dir > 0 ? "up" : "down"}">${dir > 0 ? "▲" : "▼"} ${n}</span>`;
+  const SLOT = { Top: "top", Jungle: "jng", Mid: "mid", Bot: "bot", Support: "sup" };
+  const paper = "#FFFFFF", dim = "rgba(255,255,255,.5)";
+
+  const navLinks = D.nav.map((n, i) => `<a href="#" class="${i === 0 ? "on" : ""}">${n}</a>`).join("");
+  const bar = `<header class="bar">
+    <a class="wordmark" href="#">Flol</a>
+    <nav class="nav">${navLinks}</nav><span class="gap"></span>
+    <div class="region"><a href="b.html" class="${lck ? "on" : ""}">LCK</a><a href="b.html?r=lec" class="${lck ? "" : "on"}">LEC</a></div>
+    <a class="account" href="#">${D.account} ▾</a>
+  </header><nav class="nav m">${navLinks}</nav>`;
+
+  const mast = `<section class="mast">
+    <img class="fav" src="${H.crest(D.favourite)}" alt="">
+    <div class="title"><span class="han">${D.hangul}</span><h1>${D.account}</h1></div>
+    <div class="ear">${window.tierCrest(D.tier.key, 96)}
+      <div><div class="tier">${D.tier.name}<span class="han">${D.tier.hangul}</span></div>
+      <div class="rank">${D.tier.rank} ${mv(D.tier.up ? 1 : -1, D.tier.move)}</div></div>
+    </div>
+  </section>
+  <p class="what">${D.what}</p>`;
+
+  const block = (p) => {
+    const capIcon = !lck && p.captain;
+    const a = capIcon ? "#0B1238" : paper, b = capIcon ? "rgba(11,18,56,.5)" : dim;
+    return `<div class="blk ${p.captain ? "cap" : ""} ${p.slot === "coach" ? "coach" : ""}">
+      <div class="role">${H.roleIcon(p.slot, lck ? 30 : 40, a, b, b)}<span class="han">${H.ROLE_HANGUL[p.slot]}</span><span class="en">${H.ROLE_NAME[p.slot]}</span></div>
+      <div class="shirt"><img src="${H.shirt(p.team)}" alt="">${p.news ? `<span class="news">${p.news}</span>` : ""}</div>
+      <div class="who"><div class="name">${p.name}</div>
+        <div class="team">${chip(p.team)}${cr(p.team, 24)}${p.team}${p.role ? `<span class="as">· ${p.role}</span>` : ""}</div>
+        <div class="opp"><i>v</i>${p.v.map((o) => cr(o, 20) + o).join("&nbsp; ")}</div>
+      </div>${p.captain ? '<span class="capc">C</span>' : ""}
+    </div>`;
+  };
+  const lineup = `<section class="lineup">
+    <div class="hl-line"><h2 class="hl">${D.deadline.week} lineup</h2></div>
+    <div class="team-sheet">${D.lineup.map(block).join("")}</div>
+    <div class="bench"><div class="tag"><span class="han">벤치</span><span class="en">Bench</span></div>
+      ${D.bench.map((s) => `<div class="sub"><span class="n">${s.order}</span><span class="r">${H.roleIcon(SLOT[s.role], 28, "currentColor")}${s.role}</span><img src="${H.shirt(s.team)}" alt="">${pl(s.team, s.name, 26)}</div>`).join("")}
+    </div>
+  </section>`;
+
+  const risk = D.lineup.filter((p) => p.news);
+  const deadline = `<aside class="deadline">
+    <div class="top">${D.deadline.week} deadline</div>
+    <div class="count"><div class="figs">${D.deadline.count.map(([n, u]) => `${n}<small>${u}</small>`).join("")}</div><div class="when">${D.deadline.when}</div></div>
+    <div class="keys"><a class="key fill" href="#">Pick Team</a><a class="key" href="#">Transfers</a></div>
+    <div class="drow ft"><span class="lab">Free transfers</span><span class="v">${D.deadline.freeTransfers}</span></div>
+    ${risk.map((p) => `<a class="drow warn" href="#">${H.mark("warn", 24)}${pl(p.team, p.name)}<span>${p.role || ""}</span><span class="v">${p.news} · ${p.newsDay} ›</span></a>`).join("")}
+    <div class="drow next">Next</div>
+    ${D.deadline.next.map(([w, t]) => `<div class="drow"><span class="lab">${w}</span><span class="v">${t}</span></div>`).join("")}
+  </aside>`;
+
+  const L = D.lastWeek, max = L.highest;
+  const sf = (kind, p) => `<div class="sf ${kind}">
+    <div class="lab">${H.mark(kind, 22)}${kind}</div>
+    <div class="pic"><img class="sh" src="${H.shirt(p.team)}" alt=""><img class="cr" src="${H.crest(p.team)}" alt=""></div>
+    ${pl(p.team, p.name)}
+    <div class="nums"><div><b>${p.pts}</b>Pts</div><div><b>${p.owned}</b>Owned</div></div>
+  </div>`;
+  const barRow = (cls, lab, n) => `<div class="bar-r ${cls}"><div class="lab">${lab}</div><div class="b" style="width:${Math.round(n / max * 100)}%">${n}</div></div>`;
+  const lastweek = `<section class="story lastweek">
+    <div class="hl-line"><h2 class="hl">${L.week}<b>${L.total}</b></h2><span class="final">${L.state}</span><a class="go" href="#">Points ›</a></div>
+    <div class="lw"><div class="bars">${barRow("you", D.account, L.total)}${barRow("avg", "Average", L.average)}${barRow("top", "Highest ›", L.highest)}</div>
+      ${sf("star", L.star)}${sf("flop", L.flop)}</div>
+  </section>`;
+
+  let dayN = 0, prev = "";
+  const rows = D.series.map((s, i) => {
+    const first = s[0] !== prev; if (first) dayN++; prev = s[0];
+    const span = D.series.filter((x) => x[0] === s[0]).length;
+    const lastOfDay = !D.series[i + 1] || D.series[i + 1][0] !== s[0];
+    const lastDay = D.series[D.series.length - 1][0] === s[0];
+    return `<tr class="${dayN % 2 ? "" : "alt"} ${lastOfDay ? "last" : ""}">${first ? `<td class="day ${lastDay ? "end" : ""}" rowspan="${span}">${s[0]}</td>` : ""}
+      <td class="t">${s[3]}</td><td class="a">${s[1]}</td><td class="cr">${cr(s[1], 30)}</td><td class="v">v</td><td class="cr">${cr(s[2], 30)}</td><td class="b">${s[2]}</td></tr>`;
+  }).join("");
+  const series = `<section class="story series">
+    <div class="hl-line"><h2 class="hl">${D.deadline.week} series</h2></div>
+    <table>${rows}</table>
+  </section>`;
+
+  const F = D.following;
+  const fx = (s) => { const [a, , b] = s.split(" "); return `<span class="fx">${cr(a, 22)}${a} v ${cr(b, 22)}${b}</span>`; };
+  const following = `<section class="story following">
+    <div class="hl-line"><h2 class="hl">Following</h2><span class="kick">${F.week}</span></div>
+    <div class="led"><span>${F.led}</span></div>
+    <div class="ledby">${F.ledBy}</div>
+    ${F.rows.map((r) => `<div class="frow"><span class="who2">${r[0]}</span>${fx(r[1])}<span class="pts">${r[2]}</span><a class="cj" href="#">Cheer / Jeer ›</a></div>`).join("")}
+    <div class="foot-go"><a class="go" href="#">Following ›</a></div>
+  </section>`;
+
+  const A = D.all;
+  const t = (lab, icon, p) => `<div class="t ${p.yours ? "yours" : ""}"><div class="lab">${icon}${lab}</div>
+    <div class="pic"><img class="sh" src="${H.shirt(p.team)}" alt="">${cr(p.team, 44)}</div><div>${pl(p.team, p.name)}</div><div class="fig">${p.fig}</div></div>`;
+  const allm = `<section class="story allm">
+    <div class="hl-line"><h2 class="hl">All managers</h2><span class="kick">${A.week}</span></div>
+    <div class="trio">${t("Most captained", '<span class="c">C</span>', A.captained)}${t("Most bought", H.mark("bought", 22), A.bought)}${t("Most sold", H.mark("sold", 22), A.sold)}</div>
+  </section>`;
+
+  const leagues = `<section class="story leagues">
+    <div class="hl-line"><h2 class="hl">Leagues</h2></div>
+    ${D.leagues.map((l) => `<div class="lrow"><span class="n">${l[0]}</span><span class="rk">${l[1]}</span>${mv(l[2], l[3])}</div>`).join("")}
+    <div class="foot-go"><a class="go" href="#">All leagues ›</a></div>
+  </section>`;
+
+  document.getElementById("page").innerHTML = bar + mast +
+    `<main class="sheet"><div class="fold">${lineup}${deadline}</div>
+     <div class="story-row">${lastweek}${series}</div>
+     <div class="story-row">${following}${allm}${leagues}</div></main>
+     <footer class="foot"><p>${H.riot}</p></footer>`;
+})();
+</script>
+</body>
+</html>

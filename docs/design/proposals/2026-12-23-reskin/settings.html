@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flol · Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Cinzel:wght@500;700;900&family=IBM+Plex+Sans:wght@700&display=swap" rel="stylesheet"><!-- Cinzel and Plex are the approved region badge's own lettering, nothing else -->
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+<script src="shared.js"></script>
+<script src="../../approved/regions/badges.js"></script>
+<style>
+/* Settings (the approved picture is ../../approved/settings/), in the reskin's look (look.md).
+   The Team tab with one unsaved change, so Save is on: the filled key in its ON state (Pick Team draws it off).
+   The palettes are Pick Team's, whole; the top bar and foot are Home's; the head and the tabs are Schedule's; the
+   save bar is Pick Team's. After fix round three (fixes-3.md): a locked choice is its one value, nothing is framed. */
+html.lck {
+  --ground: #1B1730;
+  --motif-a: rgba(96, 82, 230, .62);
+  --motif-b: rgba(222, 225, 243, .16);
+  --ink: #FFFFFF;
+  --quiet: #DEE1F3;
+  --bar: rgba(222, 225, 243, .10);
+  --rule: rgba(222, 225, 243, .28);
+  --act: #FFA584;
+  --act-ink: #1B1730;
+  --chip: #0E0B1D;
+  --up: #3DD68C;                /* a rise is green, a fall is red, in both regions */
+  --down: #FF5C61;
+  --key: #1B1730;               /* the line round a shirt on its team's colour */
+  --bar-edge: transparent;      /* the line that holds a pale team bar off a pale ground (Home's) */
+
+  --lit: #F4F5FC;               /* the frame: tapped or can-swap, nothing else; and the swap mark */
+  --lit-ink: #1B1730;
+  --low: .78;                   /* a lowered tile: how much of it is left; a step down, its colour still itself */
+  --low-ink: .72;               /* a lowered slot's words: 4.5:1 or better on the ground */
+  --wash: transparent;          /* what a lowered tile fades towards: here the ground itself */
+  --off-ink: rgba(222, 225, 243, .74);  /* an off key's words */
+  --crest-key: rgba(255, 255, 255, .9); /* the keyline round a crest that sinks into the ground */
+  --buff-bg: #2F2B44;           /* the flat colour behind a buff's icon, for the icon's own cut-outs */
+}
+html.lec {
+  --ground: linear-gradient(90deg, #4F8BF0, #35E0C4);
+  --motif-a: rgba(11, 18, 56, .09);
+  --motif-b: rgba(255, 255, 255, .20);
+  --ink: #0B1238;
+  --quiet: #1F3A6E;
+  --bar: rgba(11, 18, 56, .10);
+  --rule: rgba(11, 18, 56, .30);
+  --act: #FF5A1F;
+  --act-ink: #0B1238;
+  --chip: #FFFFFF;
+  --up: #08733A;
+  --down: #C2182B;
+  --key: #0B1238;
+  --bar-edge: rgba(11, 18, 56, .45);
+
+  --lit: #FFFFFF;
+  --lit-ink: #0B1238;
+  --low: .78;
+  --low-ink: .87;
+  --wash: #F2F7FC;              /* a pale wash, so a faded tile turns pastel, never muddy with the ground's blue */
+  --off-ink: rgba(11, 18, 56, .9);
+  --crest-key: #0B1238;
+  --buff-bg: #4391D4;
+}
+:root {
+  --disc: #FFFFFF;              /* the pale disc behind a crest that would sink into its ground (Home's) */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--ground); min-height: 100%; }
+body {
+  color: var(--ink);
+  font: 500 16px/1.35 "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+/* The wide face: the title, the mark and section heads (the four tabs and a field's name among them). Nothing else. */
+h1, h2, .mark, .tab, .hd { font-family: Unbounded, sans-serif; }
+.page { position: relative; max-width: 1440px; margin: 0 auto; padding-bottom: 72px; overflow: clip; }
+.page > * { position: relative; z-index: 1; }
+.fit { white-space: nowrap; overflow: hidden; }
+.lab { font-weight: 800; font-size: 13px; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+.hd { font-weight: 900; font-size: 16px; line-height: 1; letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap; }
+.go::after { content: "›"; font-weight: 800; margin-left: 6px; }
+/* a link: a rule in the act colour under it, and the arrow (Home's) */
+.lnk { font-weight: 700; padding-bottom: 3px; border-bottom: 2px solid var(--act); white-space: nowrap; }
+
+/* 1. top bar (Home's). No page of the eight is on: Settings opens from the team's name, which carries the rule. */
+.top { display: flex; align-items: center; height: 72px; padding: 0 48px; gap: 36px; z-index: 2; }
+.mark { font-weight: 900; font-size: 30px; line-height: 1; letter-spacing: -.02em; }
+.nav { display: flex; gap: 28px; font-weight: 600; font-size: 16px; }
+.nav a { padding: 8px 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+.nav a.on { font-weight: 800; border-color: var(--ink); }
+.top .gap { flex: 1; }
+.region { display: flex; background: var(--bar); }
+.region a { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 14px; line-height: 1; padding: 7px 14px 5px 10px; border-bottom: 3px solid transparent; }
+.region a.on { border-color: var(--ink); }
+.acct { position: relative; font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.acct.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -11px; height: 3px; background: var(--ink); }
+
+/* 2. the head (Pick Team's): the page's name. Settings has no figure of its own, so the head carries no backdrop. */
+.head { display: flex; align-items: flex-end; justify-content: space-between; padding: 20px 48px; height: 96px; }
+.ttl { display: flex; align-items: baseline; gap: 20px; white-space: nowrap; }
+.ttl h1 { font-weight: 900; font-size: 52px; line-height: 1; letter-spacing: -.035em; }
+
+.work { padding: 0 48px; border-top: 3px solid var(--ink); }
+.bar { display: flex; align-items: center; height: 68px; border-bottom: 1px solid var(--rule); }
+/* 3. the four tabs, as section heads (Schedule's); the one you are on carries the rule the top bar's page does.
+   A tab that holds an unsaved change carries a dot (the approved README: Team •). */
+.tabs { display: flex; align-self: stretch; gap: 30px; }
+.tab { display: flex; align-items: center; margin-bottom: -1px; border-bottom: 3px solid transparent; padding-top: 3px; font-weight: 500; font-size: 17px; line-height: 1; letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap; }
+.tab.on { font-weight: 900; border-color: var(--ink); }
+.tab .dot { flex: none; width: 9px; height: 9px; margin: -2px 0 0 9px; border-radius: 50%; background: currentColor; }
+
+/* 4. a field: a ruled row, its name (and, once it can no longer change, its lock) left, its value or control right */
+.f { display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: center; padding: 32px 0; }
+.f + .f { border-top: 1px solid var(--rule); }
+.lock { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 600; font-size: 15px; line-height: 1.2; }
+.lock svg { flex: none; }
+
+/* the team's name: a field at the size of the head's second line (Pick Team's Week 4). A strip on the bar's tint
+   with a rule under it, never a frame; the count of characters at its end. */
+.field { display: flex; align-items: center; gap: 16px; width: 520px; height: 56px; padding: 0 16px; background: var(--bar); box-shadow: inset 0 -3px 0 var(--ink); }
+.tname { flex: 1; min-width: 0; font-weight: 700; font-size: 20px; line-height: 1.2; }
+.cnt { flex: none; font-weight: 600; font-size: 15px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cnt.under { display: none; }
+
+/* a locked choice is its one value: the team's crest and name, the country's flag and name, drawn the one way */
+.val { display: flex; align-items: center; gap: 18px; font-weight: 800; font-size: 26px; line-height: 1; white-space: nowrap; }
+.val .cr { flex: none; width: 48px; height: 48px; }
+.val .cr.sink { filter: drop-shadow(1px 0 0 var(--crest-key)) drop-shadow(-1px 0 0 var(--crest-key)) drop-shadow(0 1px 0 var(--crest-key)) drop-shadow(0 -1px 0 var(--crest-key)); }
+.val .mk { flex: none; display: grid; place-items: center; width: 66px; }
+.flag { flex: none; width: 66px; height: 44px; box-shadow: 0 0 0 1px var(--key); }
+
+/* 5. foot, as every page's (fix round three): Riot's notice at the left; Help, Privacy, Terms at the right, and
+   here the privacy contact after them, a plain link */
+.foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; margin: 0 48px; padding: 22px 0 32px; border-top: 1px solid var(--rule); font-size: 14px; font-weight: 500; }
+.foot p { max-width: 640px; }
+.foot nav { flex: none; display: flex; gap: 26px; font-weight: 600; font-size: 15px; white-space: nowrap; }
+
+/* 6. the save bar, Pick Team's as drawn there, pinned to the foot of the window: the count of changes, the filled
+   key, then a rule and Reset as a quiet word. There is a change, so Save is filled; with none it is grey. */
+.save { position: fixed; z-index: 9; left: 0; right: 0; bottom: 0; height: 72px; background: linear-gradient(var(--bar), var(--bar)), var(--ground); border-top: 2px solid var(--ink); }
+.save .in { display: flex; align-items: center; height: 100%; max-width: 1440px; margin: 0 auto; padding: 0 48px; }
+.save .grp { flex: 0 0 calc(100% - 404px); display: flex; align-items: center; gap: 24px; height: 100%; }
+.save .st { font-weight: 800; font-size: 17px; white-space: nowrap; }
+.fill { display: flex; align-items: center; justify-content: center; width: 380px; height: 48px; background: var(--act); color: var(--act-ink); font-weight: 800; font-size: 19px; line-height: 1; }
+.save .apart { align-self: stretch; margin-left: auto; display: flex; align-items: center; padding: 0 0 0 32px; margin-top: 12px; margin-bottom: 12px; border-left: 1px solid var(--rule); }
+.reset { font-weight: 700; white-space: nowrap; }
+
+/* a laptop (1280): the same page, a step tighter */
+@media (min-width: 701px) and (max-width: 1380px) {
+  .f { grid-template-columns: 280px minmax(0, 1fr); }
+}
+
+/* the phone: the same parts, set for one hand. A field's name stands over its control; the bar at the foot of the
+   screen is one row: the change, Save, Reset. */
+@media (max-width: 700px) {
+  .top { flex-wrap: wrap; height: auto; padding: 12px 16px 0; gap: 10px; }
+  .mark { font-size: 24px; }
+  .top .gap { display: none; }
+  .region { margin-left: auto; }
+  .region a { padding: 5px 9px 3px 6px; font-size: 12px; gap: 5px; }
+  .region a svg { width: 20px; height: 20px; }
+  .acct { font-size: 14px; gap: 6px; }
+  .acct.on::after { bottom: -6px; }
+  /* all eight pages show (Home's): two rows of four, each row 44 high, nothing slides */
+  .nav { order: 9; width: calc(100% + 32px); margin: 2px -16px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; font-size: 15px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--bar); }
+  .nav a { display: flex; align-items: center; justify-content: center; height: 44px; padding: 0; border-bottom-width: 0; }
+
+  .head { height: auto; padding: 10px 16px 8px; }
+  .ttl h1 { font-size: 25px; }
+  .work { padding: 0 16px; }
+  /* the tabs one row of four, 46 high (Schedule's) */
+  .bar { display: block; height: auto; border-bottom: 0; }
+  .tabs { justify-content: space-between; gap: 0; height: 46px; border-bottom: 1px solid var(--rule); }
+  .tab { font-size: 12px; padding: 3px 2px 0; }
+  .tab .dot { width: 7px; height: 7px; margin: -1px 0 0 6px; }
+
+  .f { display: block; padding: 16px 0 18px; }
+  .fl { margin-bottom: 12px; }
+  .hd { font-size: 14px; }
+  .lock { margin-top: 9px; font-size: 14px; }
+  /* the field takes the width; its count sits under its right corner, so twenty wide letters have the whole field */
+  .field { width: auto; height: 52px; padding: 0 14px; }
+  .tname { font-size: 18px; }
+  .field .cnt { display: none; }
+  .cnt.under { display: block; margin-top: 8px; text-align: right; font-size: 14px; }
+  .val { gap: 14px; font-size: 21px; }
+  .val .cr { width: 40px; height: 40px; }
+  .val .mk { width: 54px; }
+  .flag { width: 54px; height: 36px; }
+
+  .foot { flex-direction: column-reverse; gap: 6px; margin: 0 16px; padding: 10px 0 26px; font-size: 13px; }
+  .foot nav { gap: 28px; }
+  .foot nav a { display: flex; align-items: center; height: 44px; }
+  /* the save bar on a phone: the one row at the foot of the screen, 54 high as Pick Team's foot row */
+  .page { padding-bottom: 54px; }
+  .save { height: 54px; }
+  .save .in { padding: 0 12px; }
+  .save .grp { flex: 1; gap: 14px; }
+  .save .st { font-size: 14px; line-height: 1.25; white-space: normal; }
+  .save .st span { display: block; white-space: nowrap; }
+  .fill { flex: 1; width: auto; height: 44px; font-size: 17px; }
+  .save .apart { margin: 5px 0; padding-left: 14px; }
+  .reset { display: flex; align-items: center; height: 44px; font-size: 15px; }
+}
+</style>
+</head>
+<body>
+<div class="page" id="page"></div>
+<script>
+(function () {
+  const H = window.HOME, D = H.data, lck = H.region === "lck";
+  const col = (t) => H.teamColour[t] || "#888888";
+  const page = (lec) => "settings.html" + (lec ? "?r=lec" : "");
+
+  // The page's own facts. The saved ones are the approved picture's (../../approved/settings/): Baron Steal FC, T1,
+  // United Kingdom, both locked since Week 1. The one unsaved change is the team's name, typed but not saved, so the
+  // top bar still shows the saved one. The LEC's are a matching set: its team has its own name and favourite team;
+  // the country is the account's (spec/16). A team's name is the data's (data/<region>/teams.json).
+  const S = {
+    lck: { typed: "Baron Steal Club", cap: 20, team: "T1", country: "United Kingdom", flag: "united-kingdom" },
+    lec: { typed: "Baron Steal Europe", cap: 20, team: "Fnatic", country: "United Kingdom", flag: "united-kingdom" },
+  }[H.region];
+  const LOCKED = "Locked since your first gameweek";   // spec/12's words
+  const changes = ["team name"];                       // the save bar counts and names every unsaved change (spec/12)
+  const said = changes.length + (changes.length === 1 ? " change" : " changes");
+  // A crest that sinks into its region's ground gets the keyline (Pick Team's list).
+  const SINKS = { lck: ["DK"], lec: ["MKOI"] }[H.region];
+
+  const top = `<header class="top">
+    <a class="mark" href="#">Flol</a>
+    <nav class="nav">${D.nav.map((n) => `<a href="#">${n}</a>`).join("")}</nav>
+    <span class="gap"></span>
+    <div class="region" role="group" aria-label="Region"><a href="${page(false)}"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="${page(true)}"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
+    <a class="acct on" href="#" aria-current="page"><span>${D.account}</span><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path fill="currentColor" d="M0 0h10L5 7z"/></svg></a>
+  </header>`;
+
+  const head = `<section class="head"><div class="ttl"><h1>Settings</h1></div></section>`;
+
+  // The four tabs. Team is the one drawn, and holds the unsaved change, so it carries the dot.
+  const tabs = `<div class="bar"><nav class="tabs" aria-label="Settings">${["Team", "Display", "Emails", "Account"].map((t, i) => `<a class="tab${i === 0 ? " on" : ""}" href="#"${i === 0 ? ' aria-current="page"' : ""}>${t}${i === 0 ? '<span class="dot" role="img" aria-label="unsaved change"></span>' : ""}</a>`).join("")}</nav></div>`;
+
+  const padlock = `<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="7" width="10" height="7.5" fill="currentColor"/></svg>`;
+  const lock = `<div class="lock">${padlock}<span>${LOCKED}</span></div>`;
+
+  // Team name: changeable any time, 20 characters at most. The count sits in the field at 1440, under its right
+  // corner on a phone.
+  const count = (cls) => `<span class="cnt${cls}" aria-label="${S.typed.length} of ${S.cap} characters">${S.typed.length}/${S.cap}</span>`;
+  const name = `<div class="f"><div class="fl"><span class="hd" id="l-name">Team name</span></div>
+    <div><div class="field"><span class="tname fit" role="textbox" aria-labelledby="l-name">${S.typed}</span>${count("")}</div>${count(" under").replace("aria-label", "aria-hidden=\"true\" data-label")}</div></div>`;
+
+  // Favourite team and country, both locked: each is its one value, the mark then the name, drawn the one way.
+  const fav = `<div class="f"><div class="fl"><span class="hd">Favourite team</span>${lock}</div>
+    <div class="val"><span class="mk"><img class="cr${SINKS.includes(D.favourite) ? " sink" : ""}" src="${H.crest(D.favourite)}" alt=""></span><span>${S.team}</span></div></div>`;
+  const country = `<div class="f"><div class="fl"><span class="hd">Country</span>${lock}</div>
+    <div class="val"><img class="flag" src="../../../../data/flags/${S.flag}.svg" alt=""><span>${S.country}</span></div></div>`;
+
+  // The save bar, Pick Team's, pinned to the foot of the window; on a phone the same bar is the one row at the foot
+  // of the screen. Reset can act, so it is ink; with no change it is grey, as Pick Team draws it.
+  const save = `<div class="save"><div class="in"><div class="grp"><span class="st"><span>${said}:</span> <span>${changes.join(", ")}</span></span><button class="fill" type="button">Save</button><span class="apart"><button class="reset" type="button">Reset</button></span></div></div></div>`;
+
+  const foot = `<footer class="foot"><p>${H.riot}</p><nav aria-label="Flol"><a href="#">Help</a><a href="#">Privacy</a><a href="#">Terms</a><a href="#">privacy email</a></nav></footer>`;
+
+  document.getElementById("page").innerHTML = top + head
+    + `<main class="work">${tabs}${name}${fav}${country}</main>` + foot + save;
+
+  // The team's name steps down in size if it would not fit on one line; nothing is ever cut (Home's).
+  function fit() {
+    document.querySelectorAll(".fit").forEach((el) => {
+      el.style.fontSize = "";
+      let s = parseFloat(getComputedStyle(el).fontSize);
+      while (el.scrollWidth > el.clientWidth + 0.5 && s > 12) { s -= 1; el.style.fontSize = s + "px"; }
+    });
+  }
+  fit();
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fit);
+  window.addEventListener("load", fit);
+  window.addEventListener("resize", fit);
+})();
+</script>
+</body>
+</html>

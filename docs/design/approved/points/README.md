@@ -1,69 +1,111 @@
 # Points
 
-Your gameweek. Reached from **Points** in the top bar. Drawn at 1440 in Pick Team's look ([plate.md](../../plate.md); the shared styles are `../pick-team/look.css`): the Rift at the main column's left, a column of panels beside it, the tapped player's week under both, leagues, the week's series and your week in the side column.
+Your gameweek: what each of your players scored. Reached from **Points** in the top bar; each week has its own address (`/points/2`). One column: the head with the week's total, the lineup as a row of seven slots, the tapped player's week under it, the bench, then Your week, the week's series and Leagues side by side.
 
-**Approved:** Craig, 27 Nov 2026: "Yes, save both" (Points, and the player card it shares with Transfers). The redraw of the 14 to 17 Nov pictures in the new look. On 26 Nov he put the breakdown under the Rift, opened the page on the Captain's week and let the Captain's ×1.5 show once. On 27 Nov he cut each tile to the week's total, asked for a card round because the card was a mish-mash of fonts and shapes with no colour (research on FPL and UCL Fantasy, the review team's wants, three proposals, one final), and then took the line under the name out of the card's head. Names, teams and numbers are a made-up Split 1 Week 3, not roster data. This binds layout, content and order; plate.md how it is drawn.
+**Contents:** [Drawn before the reskin](#drawn-before-the-reskin) · [Borrowed](#borrowed) · [What binds](#what-binds) · [Spec lines owed](#spec-lines-owed) · [Controls](#controls) · [Not drawn](#not-drawn) · [Placeholders](#placeholders)
 
-**Overruled, 30 Nov 2026** (Craig, "Yes to all", after the design panel on the built site; [plate.md](../../plate.md#decided)): only the page's one main panel takes the blue title band, the rest the 2px rule; tiles on a team-colour card, dimmed only when benched or locked. The picture is to be redrawn.
+**Approved:** Craig, 24 Dec 2026, "All pages are right": Points redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 27 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. The pictures show one made-up season: LCK Cup 2027, Week 3, final (109, Average 79, Highest 136), and LEC Winter 2027, Week 3, final (96, 71, 128). The lineup, the totals and the leagues are `../shared.js`'s; the Captain's games, the week's results and Your week are `page.html`'s own. This binds layout, content and order; plate.md how it is drawn.
+
+History: first drawn 14 to 17 Nov 2026; redrawn and approved 27 Nov 2026 ("Yes, save both": Points, and the player card it shares with Transfers), after the card round of that day.
 
 | File | Shows |
 |---|---|
-| `1440.png`, `points.html` | Saturday, T1 v DK live in game 2, GEN v HLE still to come: the page as it opens, the Captain's week under the Rift |
+| `1440.png`, `page.html` | The LCK at 1440: Week 3, final, opened on the Captain's week |
+| `1440-lec.png`, `page.html?r=lec` | The same in the LEC's palette, with the LEC's teams and figures |
+| `390.png`, `page.html` at 390 | The LCK on a phone: the Captain's row open, his week under it |
+| `390-lec.png`, `page.html?r=lec` at 390 | The same in the LEC |
+
+## Drawn before the reskin
+
+Their facts hold; their look and layout are this picture's when the state is built.
+
+| File | Shows |
+|---|---|
 | `1440-coach.png`, `points.html?p=kkoma` | The coach tapped: his lines, and each series' `Series win +3` row |
 | `1440-bench.png`, `points.html?p=bdd` | A bench player with no games tapped |
 
-`render.js` draws every state; players and places are Pick Team's (`../pick-team/data.js`). Card view has no picture in this look yet: the built one keeps its layout until it is redrawn.
-
-## What binds
-
-1. **Head:** the team's name and hangul, then ‹ week › as two 32px keys, off at Week 1 and at the latest week; `Rift view | Card view` at the right.
-2. **A tile** is Pick Team's (role strip, shirt, the Captain's C, the white plate with team and name) with one dark band: the week's total alone (Craig, 27 Nov 2026: no series row). With a series still to come it is the total so far, then that opponent: `7, v GEN`. A live series is under way, so its tile shows the total alone. The Captain's tile shows his result, never the working.
-3. **Total**, a panel beside the Rift: the week's points at 28, `Not final` until the week is, Average, Highest ›, and the live game said once with Watch ›.
-4. **Bench**, a panel under it on the Rift's green: each player under his order and role (`1. Mid`), his points grey because they don't count, a dash and `Didn't play` with no games.
-5. **The player's week**, under the Rift and its panels (Craig, 26 Nov 2026, in place of the sheet over the page): the card of the card round.
-   - Head: the panels' blue band on one line, read as a tile: crest, the role in its dark strip, the team's bar and code, the name, his hangul, the C; his total at the right at 28. Nothing under the name (Craig, 27 Nov 2026). The Captain's shows `17 ×1.5` and `Captains averaged 19` once, before the total.
-   - Body: one ruled table. A series is a header row on `--fill`: day, the opponent's crest, `v HLE ›`, the result outlined (`W 2–1`) or a filled `Live` and the score so far, its points at the right. A game is a 32px row: `G1`, `W` or `L` outlined in green or red, the champion, K, D and A each in its column with D grey, the lines that scored, the points boxed when counted and grey when dropped.
-   - The coach has no champion and no K D A; each of his series ends with `Series win +3` or `Series loss −1`.
-   - Foot: Full stats ›.
-   - Before any tap it shows the Captain's week. The tapped tile is outlined.
-   - A third series in a week is a third header row with its games.
-6. **The Rift, its panels and the card stay on screen** while the side column scrolls.
-7. **Leagues**, the side column's first panel: each league with your rank and its move, green up and red down; Overall with its tier and crest; under Overall, both tier gaps, `≈6 pts to Diamond IV` and `≈5 pts clear of Emerald II`, the number alone in bold; All leagues › alone at the foot (Craig, 27 Nov 2026).
-8. **This week's series:** each with both teams' bars, its result, `Live` with the score, or its time.
-9. **Your week**, below the series (Craig, 16 Nov 2026; Stars and Killers, 27 Nov 2026: "Approve as recommended"): three Stars, the Flop and three Killers, each with points and effective ownership under `Pts` and `Owned`, spec/12's sums pick each three, and the three are listed by points, highest first (Craig, 27 Nov 2026: "looks cleaner"). Each group's word and mark sit on its first row only, with no rule inside a group (plate.md, Parts, A fact's mark); each player has his team's bar and code. No dot here: Stars and the Flop are always yours, Killers never. The coach has no tag, as on Home.
-10. Then the sponsor slot.
-
-## The card round, 27 Nov 2026
-
-- Looked at: FPL's player card (a team banner, a stat strip with ranks, form and fixtures as badges with points chips, coloured results) and its Points page (name and points on a tile, nothing else); UCL Fantasy's card (the series strip as crest, code and points).
-- The review team wanted team colour, coloured results, one chip shape, one figure system, and series drawn the same on both screens.
-- Three proposals: a team-colour band, a lineup card with the shirt, and a scoreboard. Three of four ranked the scoreboard first; nobody wanted a full team-colour head.
-- The final takes the scoreboard's band, K D A columns and series rows, the band proposal's stat strip (on Transfers), the lineup card's role label, and UCL Fantasy's series strip (on Transfers). W and L are outlined so filled green stays Buy's.
+`render.js` draws both; players and places are Pick Team's (`../pick-team/data.js`).
 
 ## Borrowed
 
 - **FPL's Points page**: the total beside Average and Highest, name and points on a tile, a tap showing the player's week.
-- **FPL's and UCL Fantasy's player cards**: coloured results, a stat strip with ranks, the series strip.
-- **The LCK's in-game scoreboard**: K, D and A in columns.
+- **FPL's and UCL Fantasy's player cards**: a result beside each series, the series' points at its right.
+- **The LCK's in-game scoreboard**: kills, deaths and assists under their own head.
 - **LoL ranked tiers**: overall rank as "Emerald I" ([spec/08](../../../../spec/08-leagues.md#overall-tiers)).
+
+## What binds
+
+1. **Head, left:** `Points` and the team's name beside it. Under them Overall on one line: the tier's crest, `Overall`, the tier, the rank as a plain number, its move on a chip. Under that both tier gaps, `≈6 pts to Diamond IV` and `≈5 pts clear of Emerald II`, the number alone in bold.
+2. **Head, right:** the week's name between ‹ and › as two outlined 44px keys, off at Week 1 and at the latest week. Under it the week's total, bare (`109`), on the region's backdrop; `Final` on a filled chip under the figure, `Not final` until the week is; Average at its left, Highest › at its right.
+3. **A slot:** the role's icon and name; the shirt on a tile of the team's colour, the Captain's C on its corner; the team's bar, crest and code; the name; then the week's total alone in the display face, with no band and no box (Craig, 27 Nov 2026: no series row). Seven in one row in role order, a small gap before Flex and Coach. With a series still to come it is the total so far, then that opponent: `7, v GEN`. The Captain's slot shows his result, never the working.
+4. **The tapped slot** is lifted and framed. No other slot is lowered: a tap only chooses whose week to read. Before any tap the page shows the Captain's week.
+5. **The player's week**, straight under the lineup (Craig, 26 Nov 2026, in place of the sheet over the page), on the quiet tint:
+   - Head, one line: the shirt on the team's colour, the team's bar and code, the name, the crest and role under it. For the Captain: the C and `Captain`. Then Full card ›. At the right his total; the Captain's has `22 × 1.5` before it and, past a rule, `Captains averaged 36`, after the ×1.5 as his total is.
+   - Body: a series a column. Its head: day, the opponent's crest, `v HLE ›`, the result in plain ink (`W 2–1`), its points at the right. Under the heads `Game`, `K D A`, `Scored`, `Pts`, a game is a 38px row: `G1`, `W` or `L` on a quiet square, the champion, kills, deaths and assists as `8/1/7`, the lines that scored (`Gold lead at 15 · Solo kills`), its points. A dropped game is in quiet ink. Nothing is boxed, and no result is green or red.
+   - A row is one height: a series of two games ends a row short of one of three.
+   - The coach has no champion and no K D A; each of his series ends with `Series win +3` or `Series loss −1`.
+   - A third series in a week is a third column.
+6. **Bench**, one thin row under the player's week: `Bench`, then each player with his order, role, shirt, team and name; his points at the row's end in quiet ink because they don't count; with no games `Didn't play` under his name and a dash where the figure goes.
+7. **Under the bench, three columns.** They end where their lists end; no row stretches to level them.
+8. **Your week**, the left column (Craig, 16 Nov 2026; Stars and Killers, 27 Nov 2026: "Approve as recommended"): three Stars, the Flop and three Killers, each with points and effective ownership under `Pts` and `Owned`, spec/12's sums pick each three, and the three are listed by points, highest first (Craig, 27 Nov 2026: "looks cleaner"). Each group's word and mark sit on its first row only, with a rule between groups and none inside one; the mark is one ink on a quiet square. Each player has his team's bar and code. No dot here: Stars and the Flop are always yours, Killers never. The coach has no tag, as on Home.
+9. **The week's series**, the middle column, titled with its week: by day, each series mirrored about its result: code, crest, result, crest, code.
+10. **Leagues**, the right column: each league with your rank as a plain number and its move on a chip, green up and red down, a row 58 high; All leagues › in the column's head. Overall is in the head, not here.
+11. **Foot:** Riot's notice at the left; Help, Privacy, Terms at the right.
+12. **On a phone (390), the head** runs in this order: `Points` and the team's name; the week's name with its two keys at the edges; the total at full width on the backdrop, Average and Highest either side, Highest's whole cell the tap; Overall on one line; both tier gaps on one line.
+13. **On a phone the lineup is rows 56 high:** the role's icon, the shirt on its colour with the C, the role over the team's code and name, the week's total at the right, then a small arrow, › when closed and down when open. The gap before Flex and Coach stays.
+14. **On a phone a player's week opens under his own row**, the row and the week inside one frame. The page arrives with every row closed; the picture keeps the Captain's open. Inside: `Captain`, `22 × 1.5` and `Captains averaged 36` on one line; each series' head row is the tap to its Series page and ends in ›; a game is two lines, the figures then the lines that scored; Full card is a row 44 high across the foot.
+15. **On a phone the rest follows in one column:** Bench as its own block of rows 56 high, Your week, the week's series, Leagues, then the foot with its links over the notice. Nothing is pinned, and the page has no filled key at any width.
+16. **In the LEC** the quiet figures inside the player's week keep the full navy and lean on weight alone: a paler navy on that tint falls under 4.5:1.
+
+Changed by the reskin:
+
+- Old 1: the hangul and the `Rift view | Card view` switch are gone; this picture has no Rift and one view. The page's name leads, and Overall and its gaps moved here from Leagues.
+- Old 2: Pick Team's white plate and dark band are gone; the total sits bare under the name.
+- Old 3: the Total panel is the head's figure on the backdrop.
+- Old 4: the Bench panel on the Rift's green is a thin row under the player's week.
+- Old 5: the blue band, the one ruled table with header rows, the outlined green and red `W` and `L`, the boxed points and the separate K, D, A columns are gone. A series is a column; the head has the crest and role under the name; `Full stats ›` reads Full card ›; `Captains averaged` sits after the total; the tapped slot is lifted and framed, not outlined.
+- Old 6 (the Rift, its panels and the card stay on screen): dropped; there is no side column.
+- Old 7: Overall left Leagues; All leagues › moved from the foot to the head.
+- Old 8: crests in place of team bars, mirrored about the result.
+- Old 9: Your week moved from under the series to the left column.
+- Old 10 (the sponsor slot): dropped.
+- New: 11 (the foot), 12 to 15 (the phone), 16 (the LEC).
+
+## Spec lines owed
+
+| Spec | The line says | The picture shows |
+|---|---|---|
+| [spec/12](../../../../spec/12-pages.md), Points | Rift view and Card view, Rift on the first visit, then remembered; on a desk the breakdown sits under the Rift | One view, a row of slots, with no Rift and no switch; the breakdown sits under the lineup |
+| spec/12, Perfect game | Reached from links on Points and Home | No Perfect game link on Points |
+| spec/12, Price changes | A rise is Korean red, a fall blue, on every screen | A rise is green and a fall red, in both regions |
+| spec/12, Series | The best 2 games are filled and a dropped game is greyed, as on Points | Counted points are plain ink with no fill; the dropped game is quiet |
+| spec/12, Points | Only the Captain's breakdown has the average Captain's under his total | It sits beside his total at 1440, and under it on a phone |
 
 ## Controls
 
-- **A player, coach or bench tile**: shows his week under the Rift.
-- **`v HLE ›`** on a series: its Series page. **Full stats ›**: the player card.
+- **A slot or a bench row**: shows his week under the lineup; on a phone it opens under his row.
+- **`v HLE ›`** on a series (on a phone the series' whole head row): its Series page. **Full card ›**: the player card.
 - **‹ ›**: the week before or after (`/points/2`).
-- **Highest ›**: the top team's week. **Watch ›**: Live. **All leagues ›**: Leagues.
-- **Rift view | Card view**: the shared remembered view (spec/12).
+- **Highest ›**: the top team's week. **All leagues ›**: Leagues.
+- **Help, Privacy, Terms** in the foot.
+
+## Not drawn
+
+- A week in play: `Not final`, the `4 played · 1 live · 1 to play` line, the live game with Watch ›, a slot's `7, v GEN`, a series' `Live` and score so far or its time. Their facts are the 27 Nov 2026 picture's.
+- The coach tapped and a bench player tapped (drawn before the reskin, above); a week with three series.
+- A phone with every row closed, as the page arrives.
+- Week 1 (‹ off); a week before anyone has scored (Average as a dash); a week with no Flop row.
+- A buff on: Bench Boost (the bench counts), Double Captain, an auto-sub.
+- A Rift view or a Card view: this picture has neither.
 
 ## Placeholders
 
 | What | Issue |
 |---|---|
-| Series, games, stats | #36 |
-| Live points | #34 |
-| Final points, ranks | #33 |
-| Captain ×1.5 | #19 |
-| Auto-subs | #14 |
-| Leagues | #38 |
-| Overall tiers | #108, #109 |
-| Hangul names, sponsors | spec/13 |
+| Series, games, stats | [#36](https://github.com/cBallGitWork/lck-fantasy/issues/36) |
+| Live points | [#34](https://github.com/cBallGitWork/lck-fantasy/issues/34) |
+| Final points, ranks | [#33](https://github.com/cBallGitWork/lck-fantasy/issues/33) |
+| Captain ×1.5 | [#19](https://github.com/cBallGitWork/lck-fantasy/issues/19) |
+| Auto-subs | [#14](https://github.com/cBallGitWork/lck-fantasy/issues/14) |
+| Leagues | [#38](https://github.com/cBallGitWork/lck-fantasy/issues/38) |
+| Overall tiers | [#108](https://github.com/cBallGitWork/lck-fantasy/issues/108), [#109](https://github.com/cBallGitWork/lck-fantasy/issues/109) |

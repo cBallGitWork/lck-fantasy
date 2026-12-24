@@ -46,9 +46,11 @@
   border-bottom-color: var(--ink);
   font-weight: var(--w-black);
 }
+/* The phone: they run the row's width, the first at its left edge and the last at its right, so four fit 320. */
 @media (max-width: 600px) {
   .tabs--display {
-    gap: var(--s-5);
+    justify-content: space-between;
+    gap: var(--s-2);
   }
   .tabs--display .tabs__tab {
     font-size: var(--size-sub);

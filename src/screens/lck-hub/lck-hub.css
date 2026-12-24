@@ -490,11 +490,27 @@
     font-size: var(--size-sub);
   }
   /* A day is a thin bar, its day at the left and its date at the right; then its series, ruled: record, code, crest,
-     time, crest, code, record and the arrow. Wide enough for two four-letter codes. */
-  .lck-hub__row {
+     time, crest, code, record and the arrow. Wide enough for two four-letter codes. The columns are the whole
+     list's, each row and day taking them from it, so they line up; in a window too narrow for them a column gives
+     up its spare room, down to its words, before the page would scroll sideways; the arrow's keeps the arrow's width. */
+  .lck-hub__days {
+    display: grid;
     grid-template-columns:
-      minmax(0, 1fr) var(--m-schedule-record-phone) var(--m-schedule-code-phone) var(--m-schedule-crest) var(--m-schedule-time-phone) var(--m-schedule-crest)
-      var(--m-schedule-code-phone) var(--m-schedule-record-phone) minmax(0, 1fr);
+      minmax(0, 1fr) minmax(min-content, var(--m-schedule-record-phone)) minmax(min-content, var(--m-schedule-code-phone)) var(--m-schedule-crest)
+      minmax(min-content, var(--m-schedule-time-phone)) var(--m-schedule-crest) minmax(min-content, var(--m-schedule-code-phone))
+      minmax(min-content, var(--m-schedule-record-phone)) minmax(min-content, 1fr);
+    column-gap: var(--s-1);
+  }
+  .lck-hub__day,
+  .lck-hub__row {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  .lck-hub__day {
+    display: grid;
+  }
+  .lck-hub__day-head {
+    grid-column: 1 / -1;
   }
   .lck-hub__heads-home {
     grid-column: 2;
@@ -545,6 +561,13 @@
   }
   .lck-hub__two > * {
     overflow-x: auto;
+  }
+  /* A name is a thumb's target. */
+  .lck-hub__person {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--m-target-phone);
+    min-height: var(--m-target-phone);
   }
   /* The news comes after the list. */
   .lck-hub__news-head {

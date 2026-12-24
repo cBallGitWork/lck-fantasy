@@ -220,4 +220,32 @@ export const measure = {
   /** The Overall line's tier crest, on Home's head and on a phone. */
   overallCrest: 106,
   overallCrestPhone: 50,
+  /** Stats (approved/stats/): the deadline at the head's right; the tabs' row, and on a phone; the list's head and
+   *  a row; a crest in a row; each column, the three widths a line's count takes among them; then the phone: the
+   *  deadline's band, a role's cell in the strip, a row and its price, move and Form, and an opened row's pair. */
+  statsDeadline: 355,
+  statsBar: 68,
+  statsBarPhone: 46,
+  statsHead: 52,
+  statsRow: 46,
+  statsCrest: 24,
+  statsColRank: 46,
+  statsColRole: 34,
+  statsColName: 252,
+  statsColPrice: 78,
+  statsColMove: 66,
+  statsColForm: 58,
+  statsColOwned: 70,
+  statsColPts: 84,
+  statsColGames: 66,
+  statsColCount: 48,
+  statsColCountMid: 76,
+  statsColCountWide: 92,
+  statsPhoneBand: 58,
+  statsPhoneRole: 58,
+  statsPhoneRow: 62,
+  statsPhonePrice: 53,
+  statsPhoneMove: 44,
+  statsPhoneForm: 66,
+  statsPhonePair: 30,
 } as const;

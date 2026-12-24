@@ -1,152 +1,191 @@
-/* Stats, drawn to docs/design/approved/stats/stats.html. Every value is a theme token. */
+/* Stats, drawn to docs/design/approved/stats/ (page.html). Every value is a theme token. The phone is the theme's
+   `measure.phone`, a window narrower than the top bar's one row `measure.barWrap` (a media query can't read a token).
+   The filters are filters.css, the list list.css, and its rows on a phone rows.css. */
 
-/* Controls in one row: role, Team, Max price, Span, Totals | Per game, then the search at the right;
-   on a narrower window they wrap rather than widen the page (#592). */
-.stats__controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-2);
-  margin: var(--s-4) 0 var(--s-3);
-  white-space: nowrap;
-}
-.stats__gap {
-  flex: 1;
-}
-.stats__role {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-}
-.stats__role-icon {
-  width: var(--size-small);
-  height: var(--size-small);
-}
-.stats__select {
+/* The head (What binds 1): the name at the left; at the right, on the region's backdrop out to the page's edge,
+   `Deadline` over its day and time, then the countdown. A heavy rule under it, the page's width. */
+.stats__head {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  border: var(--m-rule) solid var(--rule);
-  background: var(--ground) fixed;
-  padding: 0 var(--s-3);
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-6);
+  height: var(--m-head-scene-h);
+  margin: calc(var(--s-5) * -1) calc(var(--s-7) * -1) 0;
+  padding: 0 var(--s-7) calc(var(--s-4) + var(--s-1));
+  border-bottom: var(--m-rule-bold) solid var(--ink);
 }
-.stats__select-label {
-  margin-right: var(--s-2);
+.stats__title {
+  font-size: var(--size-title);
+  line-height: var(--lh-tight);
 }
-.stats__select-input {
-  appearance: none;
-  font: inherit;
-  color: var(--ink);
-  background: transparent;
-  border: 0;
-  /* The box's height is the select's own, so all of it opens the list: 24px or more (plate.md, Accessibility; UI-057). */
-  padding-block: var(--s-2);
-  padding-right: var(--s-4);
-  cursor: pointer;
-}
-.stats__select-input option {
-  background: var(--ground) fixed;
-  color: var(--ink);
-}
-.stats__select::after {
-  content: "▾";
-  position: absolute;
-  right: var(--s-3);
-  pointer-events: none;
-}
-.stats__find {
-  width: calc(var(--s-7) * 4 + var(--s-2));
-  min-width: 0;
-  font: inherit;
-  background: var(--ground) fixed;
-  color: var(--ink);
-  padding: var(--s-2) var(--s-3);
-}
-
-/* The list: rank, role and name in the sticking column, then price and its move. */
-.stats col:nth-child(1) {
-  width: var(--m-col-name);
-}
-.stats col:nth-child(2) {
-  width: calc(var(--s-7) + var(--s-5) + var(--s-1));
-}
-.stats col:nth-child(3) {
-  width: calc(var(--s-7) + var(--s-1));
-}
-.stats th {
-  font-weight: var(--w-semi);
-}
-.stats__sort {
-  color: inherit;
+.stats__scene {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-5);
+  min-width: var(--m-stats-deadline);
   white-space: nowrap;
 }
-.stats__lead-head {
-  padding-left: calc(var(--s-6) + var(--s-5));
+.stats__backdrop {
+  inset: 0 0 0 auto;
+  width: var(--m-head-scene);
 }
-.stats__lead-head--coach {
-  padding-left: var(--s-6);
+/* A small-capitals label: the deadline's, a key's. */
+.stats__label {
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
 }
-.stats__lead {
+.stats__due {
   display: flex;
-  align-items: center;
-  /* Clipped sideways only, so the name's hit area (.hit-target) reaches past it up and down. */
-  overflow-x: clip;
+  flex-direction: column;
+  gap: var(--s-2);
+  line-height: var(--lh-tight);
 }
-.stats__rank {
-  flex: none;
-  width: var(--s-6);
-  color: var(--quiet);
+.stats__due b {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
 }
-.stats__lead-icon {
-  width: var(--size-sub);
-  height: var(--size-sub);
-  margin-right: var(--s-2);
+/* The countdown, the page's head figure; its units small. */
+.stats__count {
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
 }
-.stats__name {
-  font-weight: var(--w-semi);
-  overflow-x: clip;
-  text-overflow: ellipsis;
+.stats__count small {
+  margin: 0 var(--s-2) 0 var(--s-1);
+  font-size: var(--size-head);
 }
-.stats__team {
-  margin-left: var(--s-2);
-}
-.stats td:has(> .stats__move) {
-  font-size: var(--size-small);
-  padding-left: 0;
-}
-.stats td:has(> .stats__sorted) {
-  font-weight: var(--w-semi);
-  background: var(--ground) fixed;
-}
-.stats__zero {
-  color: var(--quiet);
+.stats__count > :last-child small {
+  margin-right: 0;
 }
 
-/* Beneath: how many, then the pages. */
+/* The tabs' row (What binds 2): the page's tabs, and Price changes at its end. */
+.stats__bar {
+  position: relative;
+  height: var(--m-stats-bar);
+}
+.stats__changes {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+}
+
+/* Under the list (What binds 11): where you are in it, and its pages as a filled strip. */
 .stats__foot {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  color: var(--quiet);
-  margin-top: var(--s-3);
+  justify-content: space-between;
+  padding: calc(var(--s-4) + var(--s-1)) 0;
+}
+.stats__of {
+  font-weight: var(--w-bold);
 }
 .stats__pages {
   display: flex;
+  background: var(--bar);
 }
 .stats__page {
-  min-width: var(--s-6);
-  height: var(--s-6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: var(--m-rule) solid var(--rule);
-  margin-left: calc(var(--m-rule) * -1);
-  background: var(--ground) fixed;
+  display: grid;
+  place-items: center;
+  min-width: var(--m-target-phone);
+  height: var(--m-target-phone);
+  border: 0;
+  background: none;
   color: var(--ink);
-  font-size: var(--size-sub);
+  font: inherit;
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
   cursor: pointer;
 }
 .stats__page--on {
-  background: var(--bar);
-  font-weight: var(--w-bold);
+  box-shadow: inset 0 calc(var(--m-rule-bold) * -1) 0 var(--ink);
+  font-weight: var(--w-heavy);
+}
+
+/* A window narrower than the top bar's one row: the frame's 32 each side. */
+@media (max-width: 1240px) {
+  .stats__head {
+    margin-right: calc(var(--s-6) * -1);
+    margin-left: calc(var(--s-6) * -1);
+    padding-right: var(--s-6);
+    padding-left: var(--s-6);
+  }
+}
+
+/* The phone (What binds 15, 16 and 20): the same parts, set for one hand. */
+@media (max-width: 600px) {
+  /* The head: the name, then the deadline and its countdown across the screen on the backdrop. */
+  .stats__head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-1);
+    height: auto;
+    margin: calc(var(--s-2) * -1) calc(var(--s-4) * -1) 0;
+    padding: 0 var(--s-4);
+  }
+  .stats__title {
+    font-size: var(--size-head);
+  }
+  .stats__scene {
+    align-items: center;
+    gap: var(--s-3);
+    min-width: 0;
+    height: var(--m-stats-phone-band);
+  }
+  .stats__backdrop {
+    inset: auto 0 0;
+    width: 100%;
+    height: var(--m-stats-phone-band);
+  }
+  .stats__due {
+    flex-direction: row;
+    align-items: baseline;
+  }
+  .stats__due .stats__label {
+    font-size: var(--size-small);
+  }
+  .stats__due b {
+    font-size: var(--size-body);
+  }
+  .stats__count small {
+    margin: 0 var(--s-2) 0 calc(var(--s-1) / 2);
+  }
+  .stats__count > :last-child small {
+    margin-right: 0;
+  }
+  .stats__count--long {
+    font-size: var(--size-mark);
+  }
+  .stats__count--long small {
+    font-size: var(--size-body);
+  }
+  .stats__bar {
+    height: var(--m-stats-bar-phone);
+  }
+
+  /* Nothing is pinned (What binds 20): the count, then the pages the width of the screen. */
+  .stats__foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-3);
+    padding: var(--s-4) 0 var(--s-5);
+  }
+  .stats__pages {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .stats__page {
+    min-width: 0;
+  }
 }

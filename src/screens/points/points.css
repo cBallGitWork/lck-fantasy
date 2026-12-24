@@ -22,18 +22,6 @@
   font-weight: var(--w-regular);
   color: var(--quiet);
 }
-/* A phone's Rift: his total and opponents in the room the total had alone, his shirt smaller by as much, so no tile covers the one above it. */
-.points__object .rift--phone .tile__points {
-  font-size: var(--size-body);
-  line-height: var(--lh-tight);
-}
-.points__object .rift--phone .tile__card {
-  height: calc(var(--m-tile-card-h-phone) - var(--s-3) - var(--m-rule-heavy));
-}
-.points__object .rift--phone .tile .shirt {
-  width: calc(var(--m-shirt-tile-phone) - var(--s-3) - var(--m-rule-heavy));
-  height: calc(var(--m-shirt-tile-phone) - var(--s-3) - var(--m-rule-heavy));
-}
 /* Points that don't count (a bench player's, with no Bench Boost or auto-sub): grey. */
 .points__off {
   color: var(--quiet);

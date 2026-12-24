@@ -61,6 +61,7 @@ export function PointsRift({ starters, open, onOpen }: TeamProps) {
           points={<TileTotal player={p} />}
           line={<TileOpponents player={p} />}
           wholeLine
+          snug
           selected={p.name === open}
           onSelect={() => onOpen(p.name)}
         />

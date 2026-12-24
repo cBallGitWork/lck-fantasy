@@ -134,7 +134,8 @@
     font-weight: var(--w-semi);
     letter-spacing: inherit;
   }
-  .stats__table td.stats__price.stats__sorted {
+  .stats__table td.stats__price.stats__sorted,
+  .stats__table .stats__row--mine td.stats__price.stats__sorted {
     font-size: var(--size-label);
     font-weight: var(--w-bold);
   }
@@ -147,6 +148,7 @@
     place-items: center;
     width: var(--s-7);
     background: var(--bar);
+    pointer-events: none;
     font-family: var(--font-display);
     font-size: var(--size-head);
     font-weight: var(--w-black);

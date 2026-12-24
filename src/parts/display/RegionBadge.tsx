@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { RegionKey } from "../../../shared/region";
 import { color } from "../../theme/tokens";
+import { cx } from "../util/cx";
 import "./RegionBadge.css";
 
 /** The badges are drawn in a box this wide and tall. */
@@ -32,9 +33,9 @@ const DRAWING: Record<RegionKey, ReactNode> = {
  * (docs/design/approved/regions/badges.js, approved 30 Nov 2026); its larger drawings, with their
  * lettering, come with the pages that show them. The region's name stands beside it, so it says nothing itself.
  */
-export function RegionBadge({ region }: { region: RegionKey }) {
+export function RegionBadge({ region, className }: { region: RegionKey; className?: string }) {
   return (
-    <svg className="region-badge" viewBox={`0 0 ${BOX} ${BOX}`} aria-hidden="true">
+    <svg className={cx("region-badge", className)} viewBox={`0 0 ${BOX} ${BOX}`} aria-hidden="true">
       {DRAWING[region]}
     </svg>
   );

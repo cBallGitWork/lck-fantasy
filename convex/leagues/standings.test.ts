@@ -5,6 +5,8 @@ import { gameweekOf } from "../gameweeks/gameweek";
 import { ENTRIES_PER_PAGE } from "../gameweeks/pointsStore";
 import { signedInAs } from "../test.setup";
 import { LCK } from "../world/season.fixture";
+import { keepGroups } from "./overallGroups";
+import type { Standings, TableGroup } from "./standings";
 import { LEC_2027, as, entryOf, make, newEntry, passDeadlines, store, world, type T } from "./store.setup";
 
 const standings = api.leagues.standings.leagueStandings;
@@ -164,6 +166,81 @@ describe("a league's table from stored gameweeks (spec/08, Tables; The Leagues p
     expect((await asCraig.query(standings, { ...LCK, league, split: 1 }))?.week).toBe(2);
     const fromTwo = (await asCraig.query(standings, { ...LCK, league: later.league, split: 1 }))!;
     expect(fromTwo.rows.map((row) => [row.teamName, row.total, row.move])).toEqual([["Sam's Squad", 30, null], ["Faker Fan", 10, null]]);
+  });
+
+  describe("Legend and Rise (spec/08)", () => {
+    /** Gameweeks 1 and 2 are Split 1, the rest Split 2. Ace, Bea, Cat and Dan score 50, 40, 30 and 20 in Split 1, which
+     *  keeps Ace and Bea in Legend; Eve joins in Split 2. In gameweek 3 Cat scores 45, Dan 5, Eve 60, Ace 1 and Bea 2. */
+    async function split2() {
+      const { t, t1, lck } = await world();
+      await t.run(async (ctx) => {
+        const { splits } = (await ctx.db.get(lck))!;
+        await ctx.db.patch(lck, { splits: [...splits, { number: 2, name: "Split 2" }] });
+        for (const gameweek of await ctx.db.query("gameweeks").collect()) if (gameweek.number >= 3) await ctx.db.patch(gameweek._id, { split: 2 });
+      });
+      const ace = await entryOf(t, "Ace", "GB", t1);
+      const bea = await entryOf(t, "Bea", "GB", t1);
+      const cat = await entryOf(t, "Cat", "GB", t1);
+      const dan = await entryOf(t, "Dan", "GB", t1);
+      for (const gameweek of [1, 2]) for (const [entry, points] of [[ace, 25], [bea, 20], [cat, 15], [dan, 10]] as const) await storeWeek(t, entry, gameweek, points);
+      await finalUpTo(t, 2);
+      const keep = (gameweek: number) => t.action((ctx) => keepGroups(ctx, { season: lck, gameweek }));
+      await keep(1);
+      expect(await t.run((ctx) => ctx.db.query("overallGroups").collect())).toEqual([]);
+      await keep(2);
+      const eve = await newEntry(t, "Eve", "GB", t1);
+      await t.run((ctx) => ctx.db.patch(eve, { firstGameweek: 3 }));
+      await (await as(t, eve)).mutation(store.enterAutoLeagues, { entry: eve });
+      for (const [entry, points] of [[ace, 1], [bea, 2], [cat, 45], [dan, 5], [eve, 60]] as const) await storeWeek(t, entry, 3, points);
+      const overall = (await t.run((ctx) => ctx.db.query("leagues").collect())).find((league) => league.kind === "overall")!._id;
+      const read = async (entry: Id<"entries"> | null, group?: TableGroup): Promise<Standings> => {
+        const args = { ...LCK, league: overall, split: 2, ...(group && { group }) };
+        return (await (entry === null ? t.query(standings, args) : (await as(t, entry)).query(standings, args)))!;
+      };
+      return { t, lck, ace, bea, cat, dan, eve, keep, read };
+    }
+    const shown = (read: Standings) => read.rows.map((row) => [row.teamName, row.rank, row.total, row.split, row.move]);
+
+    test("the top half of Split 1's Overall table is kept as Legend, the rest as Rise, once, as its last gameweek ends", async () => {
+      const { t, ace, bea, cat, dan, keep } = await split2();
+      await keep(2);
+      const kept = await t.run((ctx) => ctx.db.query("overallGroups").collect());
+      expect(kept.map(({ entry, group }) => [entry, group])).toEqual([[ace, "legend"], [bea, "legend"], [cat, "rise"], [dan, "rise"]]);
+    });
+
+    test("Split 2 opens on your own group, ranked on season points with Split 2's beside them; one who joins in Split 2 is Rise", async () => {
+      const { cat, eve, read } = await split2();
+      const rise = await read(cat);
+      expect(rise.league).toEqual({ kind: "overall", group: "rise" });
+      expect(shown(rise)).toEqual([["Cat", 1, 75, 45, null], ["Eve", 2, 60, 60, null], ["Dan", 3, 25, 5, null]]);
+      expect((await read(eve)).league).toEqual({ kind: "overall", group: "rise" });
+    });
+
+    test("Legend's table by its group, Legend for a reader with no team, and All is Split 2's whole table", async () => {
+      const { cat, read } = await split2();
+      expect(shown(await read(cat, "legend"))).toEqual([["Ace", 1, 51, 1, null], ["Bea", 2, 42, 2, null]]);
+      expect((await read(null)).league).toEqual({ kind: "overall", group: "legend" });
+      const all = await read(cat, "all");
+      expect(all.league).toEqual({ kind: "overall", group: "all" });
+      expect(shown(all)).toEqual([["Eve", 1, 60, undefined, null], ["Cat", 2, 45, undefined, null], ["Dan", 3, 5, undefined, null], ["Bea", 4, 2, undefined, null], ["Ace", 5, 1, undefined, null]]);
+    });
+
+    test("a group's movement is against its table a gameweek earlier in Split 2", async () => {
+      const { t, ace, bea, cat, dan, eve, read } = await split2();
+      for (const [entry, points] of [[ace, 0], [bea, 20], [cat, 0], [dan, 70], [eve, 0]] as const) await storeWeek(t, entry, 4, points);
+      expect(shown(await read(cat))).toEqual([["Dan", 1, 95, 75, 2], ["Cat", 2, 75, 45, -1], ["Eve", 3, 60, 60, -1]]);
+    });
+
+    test("other leagues, and Overall in a season whose Overall stays whole, have no groups", async () => {
+      const { t, lck, cat, read } = await split2();
+      const team = (await t.run((ctx) => ctx.db.query("leagues").collect())).find((league) => league.kind === "team")!._id;
+      expect((await (await as(t, cat)).query(standings, { ...LCK, league: team, split: 2 }))?.league).toEqual({ kind: "team", team: "T1" });
+      const { settings } = (await t.run((ctx) => ctx.db.get(lck)))!;
+      await t.run((ctx) => ctx.db.patch(lck, { settings: { ...settings, overallSplits: false } }));
+      const whole = await read(cat);
+      expect(whole.league).toEqual({ kind: "overall" });
+      expect(whole.rows).toHaveLength(5);
+    });
   });
 
   test("Overall has no chase tag; a team league names its team by code", async () => {

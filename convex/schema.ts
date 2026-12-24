@@ -6,6 +6,7 @@ import { TEST_MANAGER_STYLES } from "./admin/testManagers";
 import { liveFrames, scheduledSeries } from "./feeds/liveTables";
 import { deadlineTiers, priceMoves, tierName } from "./gameweeks/deadlineTables";
 import { weekStats } from "./gameweeks/weekStatsTable";
+import { overallGroups } from "./leagues/groupsTable";
 import { literals } from "./helpers";
 import { wrongCodes } from "./leagues/wrongCodes";
 import { writeKind } from "./signIn/writeLimits";
@@ -187,8 +188,7 @@ export default defineSchema({
     country: v.string(),
     /** When the manager ticked the Terms and Privacy, and which version (spec/09). */
     agreed: v.object({ at: v.number(), version: v.string() }),
-    /** The name a table shows beside the team name (spec/08): a test manager's is made up; a real
-     *  manager's is unset until Convex Auth brings the account's. */
+    /** A test manager's made-up name; unset for a real manager, whose own name is never kept (Craig, 24 Dec 2026). */
     name: v.optional(v.string()),
     /** A test manager's style (spec/10, The road to launch); unset for a real manager. Nothing a
      *  manager reads says test manager (#400). */
@@ -321,6 +321,7 @@ export default defineSchema({
   seasonFinishes: defineTable({ season: v.id("seasons"), ...seasonFinish })
     .index("by_entry", ["entry"])
     .index("by_manager", ["manager"]),
+  overallGroups, // convex/leagues/groupsTable.ts
 
   // The sim (convex/admin/clock.ts): its one stored moment, which Next day and Play to end move (spec/10);
   // and each gameweek its test managers have made their week for, once (convex/admin/testManagerDeadline.ts).

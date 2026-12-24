@@ -186,12 +186,14 @@ export function firstPrices(
     const series = sum(pick.seasonPoints.map((xs) => xs.length));
     const pointsPerSeries = weighted(settings.seasonWeights, pick.seasonPoints.map((xs) => (xs.length ? mean(xs) : undefined)));
     const rookie = pick.academy !== true && pick.byHand === undefined && series < settings.minSeries;
-    return { pick, pointsPerSeries: pointsPerSeries ?? 0, teamShare: teamShareOf(pick.teamId), formula: !rookie && pick.academy !== true };
+    return { pick, pointsPerSeries: pointsPerSeries ?? 0, teamShare: teamShareOf(pick.teamId), formula: !rookie && pick.academy !== true, onRecord: series >= settings.minSeries };
   });
   const priced = rows.filter((r) => r.formula);
   const players = priced.filter((r) => r.pick.role !== "coach");
   const coaches = priced.filter((r) => r.pick.role === "coach");
-  const own = players.map((r) => r.pointsPerSeries).sort((a, b) => a - b);
+  // A rookie priced by hand has no record to place: counted as 0 points, he would push every other price up.
+  const recorded = players.filter((r) => r.onRecord);
+  const own = recorded.map((r) => r.pointsPerSeries).sort((a, b) => a - b);
   const shares = players.map((r) => r.teamShare);
   const coachPoints = coaches.map((r) => r.pointsPerSeries);
   const line: PriceLine = {
@@ -203,7 +205,7 @@ export function firstPrices(
     coachHigh: Math.max(...coachPoints),
     topBlend: 0,
   };
-  line.topBlend = Math.max(0, ...players.map((r) => blend(line, settings, r.pointsPerSeries, r.teamShare, false)));
+  line.topBlend = Math.max(0, ...recorded.map((r) => blend(line, settings, r.pointsPerSeries, r.teamShare, false)));
 
   const won = new Map<string, number>();
   for (const r of priced) won.set(r.pick.key, outOfGap(linePrice(line, settings, r.pointsPerSeries, r.teamShare, r.pick.role === "coach"), settings.gap));

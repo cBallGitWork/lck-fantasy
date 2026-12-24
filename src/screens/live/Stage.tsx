@@ -1,111 +1,102 @@
 import { Fragment } from "react";
-import { countdownFigures, DOT, TeamCode, cx, FinalTag, Kit, LiveTag, Menu, score as scoreText, Time, VERSUS } from "../../parts";
-import { streamLabel } from "../../fixtures/streams";
-import { StreamLabel } from "../home/StreamLabel";
-import type { FinalBug, LiveBug, NextSeries, Picker } from "./types";
-import { WORDS } from "./words";
+import { countdownFigures, Crest, cx, DOT, Menu, Time, VERSUS } from "../../parts";
+import type { Stream } from "../../fixtures/streams";
+import type { LiveBug, NextSeries, Picker } from "./types";
+import { gameOf, languageOf, streamOf, WORDS } from "./words";
 
 /** The chips the picture draws before `More ▾`. */
 const CHIP_ROWS = 6;
 
-/**
- * One chip per stream up to the picture's six; the one you're watching filled, those not live dashed,
- * greyed and not pickable (spec/12, Live). More ▾, only when there are more, lists the rest with their channels.
- */
-export function StreamPicker({ streams, picked, onPick }: Picker) {
-  const more = streams.slice(CHIP_ROWS);
+/** A stream as its chip names it, its language in English: `LCK · Korean`. */
+const nameOf = (s: Stream) => `${s.name}${DOT}${languageOf(s.lang, s.language)}`;
+
+/** A stream in More's list: its name, platform and channel. */
+const listed = (s: Stream) => `${nameOf(s)}${DOT}${s.platform}${DOT}${s.channel}`;
+
+/** The two teams of a series on the video's dark, a crest each side of `v`. */
+function Versus({ home, away }: { home: string; away: string }) {
   return (
-    <div className="live__picker">
-      {streams.slice(0, CHIP_ROWS).map((s) => (
-        <button
-          key={s.id}
-          type="button"
-          className={cx("live__chip", s.id === picked && s.live && "live__chip--on", !s.live && "live__chip--off")}
-          aria-pressed={s.id === picked}
-          disabled={!s.live}
-          onClick={() => onPick(s.id)}
-        >
-          <StreamLabel stream={s} />
-          <small className="live__chip-platform">{s.platform}</small>
-        </button>
-      ))}
-      {more.length > 0 && (
-        <Menu
-          label={WORDS.more}
-          className="live__chip"
-          items={more.map((s) => ({ label: `${streamLabel(s)}${DOT}${s.platform}${DOT}${s.channel}`, onChoose: () => onPick(s.id), off: !s.live }))}
-        />
+    <div className="live__vs">
+      <span>{home}</span>
+      <Crest team={home} size="liveScreenCrest" />
+      <span className="live__v">{VERSUS}</span>
+      <Crest team={away} size="liveScreenCrest" />
+      <span>{away}</span>
+    </div>
+  );
+}
+
+/** The stream (What binds 4), 16:9: until the embed is built, a dark block with the series' two teams and the game stands for the video. */
+export function Screen({ bug }: { bug: LiveBug }) {
+  return (
+    <div className="live__screen" role="img" aria-label={streamOf(bug.home, bug.away, bug.game)}>
+      <Versus home={bug.home} away={bug.away} />
+      <span className="live__label num">{gameOf(bug.game)}</span>
+    </div>
+  );
+}
+
+/** Nothing live (What binds 16): the stream's place shows the next series, its time in your zone and a countdown; empty once the season's last is over. */
+export function NextScreen({ next }: { next?: NextSeries }) {
+  return (
+    <div className="live__screen">
+      {next && (
+        <>
+          <span className="live__label">{[WORDS.next, next.day, next.stage, next.format].filter(Boolean).join(DOT)}</span>
+          <Versus home={next.home} away={next.away} />
+          <span className="live__label">
+            <Time local={next.local} sans />
+          </span>
+          <div className="live__count num">
+            {countdownFigures(next.countdown).map(({ n, unit }) => (
+              <Fragment key={unit}>
+                {n}
+                <small>{unit}</small>
+              </Fragment>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );
 }
 
-function Score({ home, away, score }: { home: string; away: string; score: readonly [number, number] }) {
+/**
+ * The picker (What binds 5 and 13): one chip per stream up to the picture's six, each with its name, language and
+ * platform; the one you're watching bold with an ink line under it, one not live dashed, lowered, saying `Off` and
+ * not pickable (spec/12, Live). More ▾ shows only when there are streams past the chips, and lists only those. On a
+ * phone it is one row: the stream you're watching, and a More ▾ that holds every other stream.
+ */
+export function StreamPicker({ streams, picked, onPick }: Picker) {
+  const chips = streams.slice(0, CHIP_ROWS);
+  const past = streams.slice(CHIP_ROWS);
+  // The stream you're watching keeps a chip on a phone, where it is the only one, even when More gave it.
+  const shown = [...chips, ...past.filter((s) => s.id === picked)];
+  const others = streams.filter((s) => s.id !== picked);
+  const menu = (list: Stream[], where: "desk" | "phone") =>
+    list.length > 0 && (
+      <span className={`live__more live__more--${where}`}>
+        <Menu label={WORDS.more} className="live__chip" items={list.map((s) => ({ label: listed(s), onChoose: () => onPick(s.id), off: !s.live }))} />
+      </span>
+    );
   return (
-    <span className="live__bug-score">
-      <span className="live__bug-team">
-        <TeamCode team={home} />
-      </span>
-      <span className="live__bug-figure num">{scoreText(score)}</span>
-      <span className="live__bug-team">
-        <TeamCode team={away} />
-      </span>
-    </span>
-  );
-}
-
-export function BugNow({ bug }: { bug: LiveBug }) {
-  return (
-    <>
-      <Score {...bug} />
-      <span className="live__bug-game">
-        <b className="live__bug-state num">
-          <LiveTag />
-          {WORDS.game} {bug.game}
-        </b>
-        {[bug.format, bug.stage].filter(Boolean).join(DOT)}
-      </span>
-    </>
-  );
-}
-
-export function BugFinal({ bug }: { bug: FinalBug }) {
-  return (
-    <>
-      <Score {...bug} />
-      <span className="live__bug-game">
-        <b className="live__bug-state num">
-          <FinalTag final={bug.final} />
-          {WORDS.lastSeries}
-        </b>
-        {[bug.day, bug.format, bug.stage].filter(Boolean).join(DOT)}
-      </span>
-    </>
-  );
-}
-
-export function Idle({ next }: { next: NextSeries }) {
-  return (
-    <div className="live__idle">
-      <span className="live__idle-line">{[WORDS.next, next.day, next.stage, next.format].filter(Boolean).join(DOT)}</span>
-      <div className="live__idle-teams">
-        {next.home}
-        <Kit team={next.home} size="roleIcon" />
-        <span className="live__idle-v">{VERSUS}</span>
-        <Kit team={next.away} size="roleIcon" />
-        {next.away}
-      </div>
-      <span className="live__idle-line">
-        <Time local={next.local} />
-      </span>
-      <div className="live__idle-count num">
-        {countdownFigures(next.countdown).map(({ n, unit }) => (
-          <Fragment key={unit}>
-            {n}
-            <small className="live__idle-unit">{unit}</small>
-          </Fragment>
-        ))}
-      </div>
+    <div className="live__picker" role="group" aria-label={WORDS.streams}>
+      {shown.map((s, i) => (
+        <button
+          key={s.id}
+          type="button"
+          className={cx("live__chip", s.id === picked && "live__chip--picked", s.id === picked && s.live && "live__chip--on", !s.live && "live__chip--off", i >= CHIP_ROWS && "live__chip--past")}
+          aria-pressed={s.id === picked}
+          disabled={!s.live}
+          onClick={() => onPick(s.id)}
+        >
+          {nameOf(s)}
+          <small>{s.platform}</small>
+          {!s.live && <span className="live__off">{WORDS.off}</span>}
+        </button>
+      ))}
+      {menu(past, "desk")}
+      {menu(others, "phone")}
     </div>
   );
 }

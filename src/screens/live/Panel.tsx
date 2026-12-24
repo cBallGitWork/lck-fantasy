@@ -1,105 +1,111 @@
-import { Cake, DOT, gameNo, GoLink, LinkGo, LiveTag, NONE, NotFinalTag, pointsOf, pointsOrNone, SectionHead, TeamCode, VERSUS } from "../../parts";
-import { cardGo, managerWeekGo, PATHS } from "../../paths";
-import { MarkBadge, RoleIcon } from "../../rift";
+import { Fragment, type ReactNode } from "react";
+import { CaptainMark, DOT, gameNo, GoLink, LinkGo, PlayerName, pointsOrNone, score as scoreText, SectionHead, ShirtTile, VERSUS } from "../../parts";
+import { cardGo, PATHS } from "../../paths";
+import { RoleIcon } from "../../rift";
+import { LiveMark } from "./Head";
 import type { Panel, PanelPlayer, RestPlayer } from "./types";
-import { WORDS } from "./words";
+import { captainSum, WORDS } from "./words";
 
-/** This series' games: `G1 4 · G2 1 Live 3/0/2`, a dash for a game with no reading. */
-function GameLine({ player }: { player: PanelPlayer }) {
-  const games = player.games.map((g, i) => `${gameNo(i + 1)} ${pointsOrNone(g)}`).join(DOT);
-  return (
-    <span className="live__games quiet num">
-      {games}
-      {player.won !== undefined && `${DOT}${WORDS.won} +${player.won}`}
-      {player.liveGame && <LiveTag />}
-      {player.kda}
-    </span>
-  );
-}
-
-function PlayerRow({ player }: { player: PanelPlayer }) {
+/**
+ * A player's row (What binds 6, 7 and 14), the same parts in both groups: his shirt on a tile of his team's colour
+ * with the Captain's C on its corner, the icon of the role he plays, team then name, a line beneath the name, and at
+ * the right his week's points, the Captain's sum written once under them. It opens his card; on a phone it ends in a
+ * small arrow.
+ */
+function Row({ player, children }: { player: RestPlayer; children?: ReactNode }) {
   return (
     <GoLink go={cardGo(player.id, player.role === "coach")} className="live__row">
-      <RoleIcon role={player.role} className="live__row-icon" />
-      <span>
-        <span className="live__name">
-          {player.name}
-          <Cake name={player.name} />
-          <small className="live__team quiet">
-            <TeamCode team={player.team} />
-          </small>
-          {player.mark && <MarkBadge mark={player.mark} className="live__mark" />}
-        </span>
-        <GameLine player={player} />
+      <ShirtTile team={player.team} size="row" className="live__tile">
+        {player.mark === "C" && <CaptainMark size="fact" className="live__c" />}
+      </ShirtTile>
+      <RoleIcon role={player.role} solid className="live__icon" />
+      <PlayerName team={player.team} name={player.name} className="live__who" />
+      <span className="live__line num">{children}</span>
+      <span className="live__pts num">
+        <b>{pointsOrNone(player.points)}</b>
+        {player.sum && player.points !== undefined && <small>{captainSum(player.sum.before, player.sum.by)}</small>}
       </span>
-      <span className="live__points num">{pointsOrNone(player.points)}</span>
+      <span className="live__to" aria-hidden="true">
+        ›
+      </span>
     </GoLink>
   );
 }
 
+/** One of your players in the series: its games in order (`G1 4 · G2 1`), a dash for a game with no reading, a coach's points for the series won, the live game tagged Live, then his K/D/A in it. */
+function PlayerRow({ player }: { player: PanelPlayer }) {
+  return (
+    <Row player={player}>
+      {player.games.map((points, i) => (
+        <Fragment key={i}>
+          {i > 0 && DOT}
+          <span>
+            {gameNo(i + 1)} <b>{pointsOrNone(points)}</b>
+          </span>
+        </Fragment>
+      ))}
+      {player.won !== undefined && `${DOT}${WORDS.won} +${player.won}`}
+      {player.liveGame && <LiveMark small />}
+      {player.kda && (
+        <b className="live__kda" aria-label={WORDS.kda}>
+          {player.kda}
+        </b>
+      )}
+    </Row>
+  );
+}
+
+/** One of your other starters: each of his week's series, its day, the other team and the result once played (`Wed v T1 1–2 · Sun v KC`). */
 function RestRow({ player }: { player: RestPlayer }) {
   return (
-    <GoLink go={cardGo(player.id, player.role === "coach")} className="live__rest">
-      <span className="live__rest-name">
-        <RoleIcon role={player.role} className="live__rest-icon" />
-        {player.name}
-        <Cake name={player.name} />
-        <small className="live__team quiet">
-          <TeamCode team={player.team} />
-        </small>
-        {player.mark && <MarkBadge mark={player.mark} className="live__mark" />}
-      </span>
-      <span className="live__points num">{pointsOrNone(player.points)}</span>
-    </GoLink>
+    <Row player={player}>
+      {player.series?.map((s, i) => (
+        <Fragment key={`${s.day} ${s.opponent}`}>
+          {i > 0 && DOT}
+          <span>
+            {s.day} {VERSUS} <b>{s.opponent}</b>
+            {s.score && (
+              <>
+                {" "}
+                <b>{scoreText(s.score)}</b>
+              </>
+            )}
+          </span>
+        </Fragment>
+      ))}
+    </Row>
   );
 }
 
-/** Your week with Average and Highest, your players in the series, the rest of your week, Points ›. */
+/**
+ * The panel (What binds 6 to 9): your players in the series at its top, with no head; then the rest of your week
+ * under its head, Points › at the right. The two groups stand at the panel's two ends. With the live feed down, a bar
+ * at its top says so (What binds 17).
+ */
 export function PointsPanel({ panel, down }: { panel: Panel; down?: boolean }) {
-  const { week, series } = panel;
   return (
-    <>
-      {down && (
-        <div className="live__down" role="status">
-          <b className="live__down-title">{WORDS.downTitle}</b>
-          {WORDS.downNote}
-        </div>
-      )}
-      <SectionHead>
-        {WORDS.yourWeek}
-        {week.notFinal && <NotFinalTag />}
-      </SectionHead>
-      <div className="live__total">
-        <span className="live__key num">{pointsOf(week.total)}</span>
-        <span className="live__avg">
-          {WORDS.average} <b className="live__figure num">{week.average ?? NONE}</b>
-        </span>
-        {week.highest === null || week.highest.by === null ? (
-          <span className="live__avg">
-            {WORDS.highest} <b className="live__figure num">{week.highest === null ? NONE : pointsOf(week.highest.points)}</b>
-          </span>
-        ) : (
-          <GoLink className="live__avg" go={managerWeekGo(week.highest.by, week.week)}>
-            {WORDS.highest} <b className="live__figure num">{pointsOf(week.highest.points)}</b>
-            <span className="live__go">›</span>
-          </GoLink>
+    <aside className="live__panel">
+      <section className="live__now">
+        {down && (
+          <p className="live__down" role="status">
+            <b>{WORDS.downTitle}</b>
+            {DOT}
+            {WORDS.downNote}
+          </p>
         )}
-      </div>
-      {series && (
-        <SectionHead>
-          <TeamCode team={series.home} /> {VERSUS} <TeamCode team={series.away} />
-        </SectionHead>
-      )}
-      {panel.players.map((p) => (
-        <PlayerRow key={p.id} player={p} />
-      ))}
-      {series && <SectionHead className="live__apart">{WORDS.rest}</SectionHead>}
-      {panel.rest.map((p) => (
-        <RestRow key={p.id} player={p} />
-      ))}
-      <span className="live__more">
-        <LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>
-      </span>
-    </>
+        {panel.players.map((p) => (
+          <PlayerRow key={p.id} player={p} />
+        ))}
+      </section>
+      <section className="live__rest">
+        <div className="live__rest-head">
+          {panel.series && <SectionHead>{WORDS.rest}</SectionHead>}
+          <LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>
+        </div>
+        {panel.rest.map((p) => (
+          <RestRow key={p.id} player={p} />
+        ))}
+      </section>
+    </aside>
   );
 }

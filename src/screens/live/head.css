@@ -1,0 +1,197 @@
+/* Live's head (approved/live/, What binds 2, 3 and 12): the series at the left, your week at the right. */
+/* The head (What binds 2 and 3). Left: the name and the week, and under them the series. Right: your week. */
+.live__head {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--s-6);
+  padding-bottom: var(--s-4);
+}
+.live__title {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.live__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s-4);
+}
+.live__name h1 {
+  font-size: var(--size-title);
+  line-height: var(--lh-tight);
+}
+.live__week {
+  font-size: var(--size-head);
+  font-weight: var(--w-bold);
+  white-space: nowrap;
+}
+.live__series {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
+}
+/* The scorebug, mirrored about its score; the score on a lit block. */
+.live__bug {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  height: var(--m-live-bug);
+}
+.live__code {
+  font-size: var(--size-mark);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.live__score {
+  display: grid;
+  align-self: stretch;
+  place-items: center;
+  padding: 0 var(--s-4);
+  background: var(--lit);
+  color: var(--lit-ink);
+  font-size: var(--size-mark);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.live__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.live__meta .live__label {
+  font-size: var(--size-sub);
+}
+/* Your week: the total, Average and Highest either side, on the one backdrop, which runs out to the page's edge. */
+.live__total {
+  position: relative;
+  z-index: 0;
+  flex: none;
+  width: calc(var(--m-live-side) - var(--s-5));
+}
+.live__total .live__backdrop {
+  inset: calc(-1 * var(--s-4)) calc(-1 * var(--s-7)) calc(-1 * var(--s-4)) calc(-1 * var(--s-8));
+  width: auto;
+  height: calc(100% + 2 * var(--s-4));
+  overflow: hidden;
+}
+.live__status {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  height: var(--m-live-status);
+}
+.live__side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-snug);
+  white-space: nowrap;
+}
+.live__side b {
+  font-size: var(--size-mark);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.live__sum {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--s-4);
+  border-left: var(--m-rule) solid var(--rule);
+  border-right: var(--m-rule) solid var(--rule);
+}
+.live__sum > b {
+  font-family: var(--font-display);
+  font-size: var(--size-total);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+}
+/* A window narrower than the top bar's one row: the backdrop still runs to the page's edge. */
+@media (max-width: 1240px) {
+  .live__total .live__backdrop {
+    right: calc(-1 * var(--s-6));
+  }
+}
+/* A narrow window and the phone: the name and the series first, your week after the picker, at the full width. */
+@media (max-width: 1000px) {
+  .live__title {
+    order: 1;
+    padding-bottom: var(--s-4);
+  }
+  .live__total {
+    order: 4;
+    width: auto;
+    margin-top: var(--s-4);
+  }
+  .live__total .live__backdrop {
+    inset: 0 calc(-1 * var(--s-6));
+    height: 100%;
+  }
+}
+/* The phone (What binds 12): the scorebug on a line of its own, then the live mark, the game and the length. */
+@media (max-width: 600px) {
+  .live__title {
+    gap: var(--s-1);
+    padding-bottom: var(--s-2);
+  }
+  .live__name {
+    gap: 0 var(--s-3);
+  }
+  .live__name h1 {
+    font-size: var(--size-head);
+  }
+  .live__week {
+    font-size: var(--size-sub);
+    font-weight: var(--w-heavy);
+  }
+  .live__series {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+  }
+  .live__bug {
+    gap: var(--s-2);
+    height: var(--m-live-bug-phone);
+    --m-live-crest: var(--m-live-crest-phone);
+  }
+  .live__code,
+  .live__score {
+    font-size: var(--size-head);
+  }
+  .live__score {
+    padding: 0 var(--s-3);
+  }
+  .live__meta {
+    gap: var(--s-2);
+  }
+  .live__meta .live__label {
+    font-size: var(--size-label);
+  }
+  .live__total {
+    margin-top: var(--s-2);
+  }
+  .live__total .live__backdrop {
+    inset: 0 calc(-1 * var(--s-4));
+  }
+  .live__status {
+    height: var(--m-live-status-phone);
+    padding: var(--s-2) 0;
+  }
+  .live__status .link-go {
+    min-height: var(--m-target);
+  }
+  .live__sum > b {
+    font-size: var(--size-title);
+  }
+}

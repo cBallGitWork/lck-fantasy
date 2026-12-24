@@ -220,4 +220,24 @@ export const measure = {
   /** The Overall line's tier crest, on Home's head and on a phone. */
   overallCrest: 106,
   overallCrestPhone: 50,
+  /** Live (approved/live/): the panel's column beside the stream; the head's total with Average and Highest, and on
+   *  a phone; the scorebug and its crests, and on a phone; a crest on the video, and on a phone; a row of a player in
+   *  the live series, in a window narrower than the top bar's one row, and on a phone; a row of the rest of your
+   *  week, and on a phone; the shirt tile of a live row and its shirt. */
+  liveSide: 420,
+  liveStatus: 136,
+  liveStatusPhone: 104,
+  liveBug: 44,
+  liveBugPhone: 32,
+  liveCrest: 40,
+  liveCrestPhone: 28,
+  liveScreenCrest: 92,
+  liveScreenCrestPhone: 52,
+  liveRow: 88,
+  liveRowNarrow: 72,
+  liveRowPhone: 62,
+  liveRest: 71,
+  liveRestPhone: 58,
+  liveTile: 64,
+  liveShirt: 58,
 } as const;

@@ -1,0 +1,217 @@
+/* Live's panel of your players (approved/live/, What binds 6 to 9 and 14). */
+/* Your players (What binds 6 to 9): those in the series at the column's top, the rest of your week at its foot. */
+.live__panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s-5);
+  min-width: 0;
+  padding-left: var(--s-5);
+  border-left: var(--m-rule) solid var(--rule);
+}
+/* The live feed down: a bar at the panel's top. */
+.live__down {
+  margin-bottom: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  background: var(--plate);
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+  color: var(--plate-ink);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+}
+.live__down b {
+  font-weight: var(--w-heavy);
+}
+/* A row: the tile, the role's icon, team then name over his line, his week's points. Its height is fixed. */
+.live__row {
+  display: grid;
+  grid-template-columns: auto var(--m-target) minmax(0, 1fr) auto;
+  grid-template-areas:
+    "tile icon who pts"
+    "tile icon line pts";
+  align-content: center;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  height: var(--m-live-rest);
+  border-top: var(--m-rule) solid var(--rule);
+}
+.live__now .live__row {
+  height: var(--m-live-row);
+}
+.live__tile {
+  grid-area: tile;
+}
+.live__now .shirt-tile--row {
+  width: var(--m-live-tile);
+  height: var(--m-live-tile);
+}
+.live__now .shirt-tile--row .shirt-tile__shirt {
+  width: var(--m-live-shirt);
+}
+/* The Captain's C on the tile's corner, a ring of the keyline holding it off the shirt. */
+.live__c {
+  position: absolute;
+  top: var(--s-1);
+  right: var(--s-1);
+  box-shadow: 0 0 0 var(--m-rule-heavy) var(--keyline);
+}
+/* The icon is the Rift's own drawing: its box sizes it. */
+.live__row .live__icon {
+  grid-area: icon;
+  width: var(--m-target);
+  height: var(--m-target);
+}
+.live__who {
+  grid-area: who;
+  align-self: end;
+  justify-self: start;
+  min-width: 0;
+}
+.live__line {
+  display: flex;
+  grid-area: line;
+  align-items: baseline;
+  align-self: start;
+  gap: var(--s-1);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
+  white-space: pre;
+}
+.live__line b {
+  font-weight: var(--w-heavy);
+}
+.live__now .live__line b {
+  font-size: var(--size-body);
+}
+.live__line .live__mark {
+  align-self: center;
+  margin: 0 var(--s-1);
+}
+.live__pts {
+  display: flex;
+  grid-area: pts;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--s-2);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.live__pts b {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+}
+.live__now .live__pts b {
+  font-size: var(--size-mark);
+}
+.live__pts small {
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+}
+/* A row's small arrow is the phone's. */
+.live__to {
+  display: none;
+}
+.live__rest-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+}
+.live__rest-head .section-head {
+  margin: 0;
+  white-space: nowrap;
+}
+.live__rest-head .link-go {
+  margin-left: auto;
+  font-size: var(--size-sub);
+}
+/* A window narrower than the top bar's one row: the rows a step shorter, so the two columns still end near level. */
+@media (max-width: 1240px) {
+  .live__now .live__row {
+    height: var(--m-live-row-narrow);
+  }
+  .live__row {
+    height: var(--m-live-rest-phone);
+  }
+  .live__now .shirt-tile--row {
+    width: var(--m-row-tile-phone);
+    height: var(--m-row-tile-phone);
+  }
+  .live__now .shirt-tile--row .shirt-tile__shirt {
+    width: var(--m-row-shirt-phone);
+  }
+}
+/* A narrow window and the phone: under the stream, across the page, each group under a heavy rule. */
+@media (max-width: 1000px) {
+  .live__panel {
+    display: block;
+    order: 5;
+    margin: var(--s-4) calc(-1 * var(--s-6)) 0;
+    padding: 0 var(--s-6);
+    border-top: var(--m-rule-bold) solid var(--ink);
+    border-left: 0;
+  }
+  .live__now .live__row:first-child {
+    border-top: 0;
+  }
+  .live__rest {
+    border-top: var(--m-rule-bold) solid var(--ink);
+  }
+  .live__rest-head {
+    height: var(--m-target-phone);
+    margin: 0;
+  }
+}
+/* The phone (What binds 14): rows 62 and 58 high, the tile filling the row's height, each ending in a small arrow. */
+@media (max-width: 600px) {
+  .live__panel {
+    margin: var(--s-1) calc(-1 * var(--s-4)) 0;
+    padding: 0 var(--s-4);
+  }
+  .live__rest-head .section-head {
+    font-size: var(--size-lead);
+  }
+  .live__row {
+    grid-template-columns: auto var(--m-target) minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "tile icon who pts to"
+      "tile icon line pts to";
+    gap: var(--s-1) var(--s-2);
+  }
+  .live__now .live__row {
+    height: var(--m-live-row-phone);
+  }
+  .live__row .shirt-tile--row {
+    width: var(--m-row-tile-phone);
+    height: calc(var(--m-live-rest-phone) - var(--m-rule));
+  }
+  .live__now .shirt-tile--row {
+    height: calc(var(--m-live-row-phone) - var(--m-rule));
+  }
+  .live__to {
+    display: block;
+    grid-area: to;
+    font-size: var(--size-head);
+    font-weight: var(--w-heavy);
+    line-height: var(--lh-tight);
+  }
+  .live__pts {
+    gap: var(--s-1);
+  }
+  .live__now .live__pts b {
+    font-size: var(--size-mark);
+  }
+  .live__pts small {
+    font-size: var(--size-label);
+  }
+  .live__line {
+    font-size: var(--size-label);
+  }
+  .live__now .live__line b {
+    font-size: var(--size-sub);
+  }
+}

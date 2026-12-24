@@ -6,7 +6,6 @@ import type { BuffEffect } from "../../../convex/squads/buffs";
 import { opponent, seriesOf } from "../../fixtures/series";
 import {
   BUFF_DOES,
-  COMPETITION,
   formOf,
   HIT_POINTS,
   SIGNED_IN,
@@ -170,9 +169,7 @@ function cardOf(p: ListPlayer): CardFacts {
 /** Everything the picture shows, as the page's props. */
 export const TRANSFERS_PICTURE: TransfersPageProps = {
   account: SIGNED_IN,
-  competition: COMPETITION,
   week: weekName(4),
-  lastWeek: 3,
   deadline: WEEK4_DEADLINE,
   nextDeadline: WEEK5_DEADLINE,
   squad: SQUAD,

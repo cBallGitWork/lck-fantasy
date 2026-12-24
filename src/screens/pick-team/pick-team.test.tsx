@@ -473,12 +473,12 @@ test("Pick Team opens on Rift view the first time, then on the view the browser 
   expect(first).toContain('class="rift-map"');
   expect(first).not.toContain('class="pick-team__slots"');
   // Slots view took Card view's place and its kept value: whoever last chose Card view, here or on Points, lands on the slots.
-  stubStorage(keptStorage({ [VIEW_KEYS.board]: "Card view", [VIEW_KEYS.transfers]: "List view" }));
+  stubStorage(keptStorage({ [VIEW_KEYS.board]: "Card view" }));
   const slots = await htmlAt(PATHS.pickTeam);
   expect(chosenView(slots)).toBe("Slots view");
   expect(slots).toContain('class="pick-team__slots"');
   expect(slots).not.toMatch(/rift-map|class="lineup/);
-  stubStorage(keptStorage({ [VIEW_KEYS.board]: "Rift view", [VIEW_KEYS.transfers]: "List view" }));
+  stubStorage(keptStorage({ [VIEW_KEYS.board]: "Rift view" }));
   expect(await htmlAt(PATHS.pickTeam)).toBe(first);
   stubStorage(keptStorage({ [VIEW_KEYS.board]: "Grid" }));
   expect(await htmlAt(PATHS.pickTeam)).toBe(first);
@@ -503,8 +503,6 @@ test("the view chosen on Pick Team is remembered and shared with Perfect game, a
   expect(storage.getItem(VIEW_KEYS.board)).toBe("Rift view");
   expect(chosenView(await htmlAt(PATHS.pickTeam))).toBe("Rift view");
   expect(chosenView(await htmlAt(PATHS.perfectGame))).toBe("Rift view");
-  // Transfers keeps its own.
-  expect(storage.getItem(VIEW_KEYS.transfers)).toBeNull();
   // Storage blocked: choosing a view is no error, and nothing is kept.
   expect(() => keepView("slots", blockedStorage)).not.toThrow();
   expect(keptView(blockedStorage)).toBe("rift");

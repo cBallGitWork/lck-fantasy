@@ -33,10 +33,20 @@ export function rowsOf({ series, listed }: Pick<SeasonSchedule, "series" | "list
   return [...stored, ...pageOnly].sort((a, b) => a.startsAt - b.startsAt);
 }
 
-const shown = ({ id, startsAt, teams: [home, away], score }: Row, zone: string): HubSeries => {
-  const [day, ...date] = momentIn(startsAt, zone, { date: true, time: false }).split(" ");
-  return { id, day: day!, date: date.join(" "), local: momentIn(startsAt, zone, { day: false }), home, away, ...(score && { score }) };
-};
+/** An instant's day and its date apart, in `zone`: `Wed`, `20 Jan`. */
+function dateIn(instant: number, zone: string): { day: string; date: string } {
+  const [day, ...date] = momentIn(instant, zone, { date: true, time: false }).split(" ");
+  return { day: day!, date: date.join(" ") };
+}
+
+const shown = ({ id, startsAt, teams: [home, away], score }: Row, zone: string): HubSeries => ({
+  id,
+  ...dateIn(startsAt, zone),
+  local: momentIn(startsAt, zone, { day: false }),
+  home,
+  away,
+  ...(score && { score }),
+});
 
 /** A week's days: `20–24 Jan`, `30 Dec–3 Jan`, or its one day, `9 Jun`. */
 export function datesOf(first: string, last: string): string {
@@ -86,7 +96,7 @@ function stageOf({ name, startsAt, gameweeks }: ScheduleStage, all: readonly Row
     results,
     thisWeek: 0,
     openResults: Math.max(0, results.length - 1),
-    ...(startsAt > now && { starts: momentIn(startsAt, zone, { date: true, time: false }) }),
+    ...(startsAt > now && { starts: dateIn(startsAt, zone).date }),
     groups: rows.length === 0 ? [] : [{ name, rows: standingsOf(rows) }],
   };
 }

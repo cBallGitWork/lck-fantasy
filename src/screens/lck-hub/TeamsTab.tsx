@@ -1,4 +1,4 @@
-import { Cake, Crest, cx, formatWon, GoLink, Hangul, NONE, SectionHead, Table, ViewToggle } from "../../parts";
+import { Cake, Crest, cx, formatWon, GoLink, NONE, SectionHead, Table, ViewToggle } from "../../parts";
 import { cardGo } from "../../paths";
 import { RoleIcon, ROLE_NAME } from "../../rift";
 import type { Roster, TeamRosters } from "./types";
@@ -34,8 +34,7 @@ function RosterTable({ team, roster }: { team: string; roster: Roster }) {
             cell: (m) => (
               <GoLink className="lck-hub__person" go={cardGo(m.id, m.role === "coach")}>
                 <b className="hover-line">{m.name}</b>
-                <Cake name={m.name} />{" "}
-                <Hangul className="lck-hub__hangul quiet">{m.hangul}</Hangul>
+                <Cake name={m.name} />
               </GoLink>
             ),
           },

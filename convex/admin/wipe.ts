@@ -51,6 +51,7 @@ const gameSteps = (ctx: MutationCtx, season: Id<"seasons">): Step[] => [
   () => clearLeagues(ctx, season),
   async () => clearRows(ctx, await ctx.db.query("weekFigures").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("weekStats").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
+  async () => clearRows(ctx, await ctx.db.query("seriesPoints").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("deadlineTiers").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("tierPicks").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("testManagerWeeks").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),

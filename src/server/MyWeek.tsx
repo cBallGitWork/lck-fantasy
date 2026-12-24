@@ -2,6 +2,7 @@ import { useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import type { ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
+import type { WeekSeries } from "../../convex/gameweeks/liveWeek";
 import { REGION_SEASON } from "../../shared/region";
 import { browserZone, LoadingPage, SeasonOver } from "../parts";
 import { useClock } from "./useClock";
@@ -14,6 +15,8 @@ interface MyWeekRead {
   week: ServerWeek;
   /** Everyone on sale, and the teams. */
   market: Pick<Market, "picks" | "teams">;
+  /** The open week's series. */
+  schedule: readonly WeekSeries[];
   /** The clock, in ms: the real one, or the sim's on the sim. */
   now: () => number;
   /** The manager's zone. */
@@ -24,15 +27,17 @@ const NOTHING_ON_SALE: MyWeekRead["market"] = { picks: [], teams: [] };
 
 /**
  * A squad page on the server (spec/12, Pick Team and Transfers): the manager's own open week and the players on
- * sale for it. It shows what the server holds now, a save made on another page included. Loading until both are
- * read, and the season's end once every deadline has passed.
+ * sale for it, with the week's series. It shows what the server holds now, a save made on another page included.
+ * Loading until all three are read, and the season's end once every deadline has passed.
  */
 export function MyWeek({ page, hangul, children }: { page: "pickTeam" | "transfers"; hangul: string; children: (read: MyWeekRead) => ReactNode }) {
   const week = useQuery(api.squads.weekStore.myWeek, REGION_SEASON);
   const market = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
+  const schedule = useQuery(api.gameweeks.liveWeek.weekSchedule, week ? { ...REGION_SEASON, gameweek: week.gameweek } : "skip");
   const simNow = week?.simNow ?? null;
   const now = useClock(simNow);
   if (week === undefined || market === undefined) return <LoadingPage page={page} />;
   if (week === null) return <SeasonOver page={page} hangul={hangul} />;
-  return children({ week, market: market ?? NOTHING_ON_SALE, now, zone: browserZone() });
+  if (schedule === undefined) return <LoadingPage page={page} />;
+  return children({ week, market: market ?? NOTHING_ON_SALE, schedule, now, zone: browserZone() });
 }

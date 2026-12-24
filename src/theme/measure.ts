@@ -19,7 +19,7 @@ export const measure = {
    *  takes one column. Written out in each media query, as `phone` is. */
   narrow: 1000,
   /** A window narrower than the top bar's one row: the pages drop to a row of their own under it, and on a phone to
-   *  two rows of four (plate.md, The phone). Written out in each media query, as `phone` is. */
+   *  three rows of three, an admin's two of five (plate.md, The phone). Written out in each media query, as `phone` is. */
   barWrap: 1240,
   /** The top bar is 72 high (plate.md, Frame). */
   topBar: 72,
@@ -220,6 +220,47 @@ export const measure = {
   /** The Overall line's tier crest, on Home's head and on a phone. */
   overallCrest: 106,
   overallCrestPhone: 50,
+  /** Series, in the new look (approved/series/, What binds). The head: the back link's row, a team's tile and the
+   *  crest on it (and on a phone), the score's and a code's type size, the dash between the figures, the score's
+   *  least width, the backdrop's box (and its height on a phone), the rule of team colour under it. */
+  seriesHeadCrumb: 46,
+  seriesHeadTile: 164,
+  seriesHeadCrest: 120,
+  seriesHeadTilePhone: 88,
+  seriesHeadCrestPhone: 68,
+  seriesHeadScore: 138,
+  seriesHeadScorePhone: 76,
+  seriesHeadCode: 60,
+  seriesHeadDash: 38,
+  seriesHeadScoreBox: 400,
+  seriesHeadBackdropW: 704,
+  seriesHeadBackdropH: 210,
+  seriesHeadBackdropPhone: 124,
+  seriesHeadRule: 5,
+  /** Series: the games' row, You's box (and its height on a phone), the tabs' row, a name's chip and a points
+   *  square (as tall), an event's row, its spine and its bar on a phone. */
+  seriesGames: 60,
+  seriesYouW: 62,
+  seriesYouH: 42,
+  seriesYouHPhone: 36,
+  seriesTabs: 52,
+  seriesChip: 28,
+  seriesEventRow: 52,
+  seriesEventSpine: 180,
+  seriesEventBar: 38,
+  /** Series, Player stats: a role's row, the head row (a narrow window's game line is as tall), the spine and its
+   *  icon, a total's column, a game's K/D/A and points columns; on a narrow window the spine, a total's column and a
+   *  game line's K/D/A column. */
+  seriesStatsRow: 56,
+  seriesStatsHead: 36,
+  seriesStatsSpine: 84,
+  seriesStatsIcon: 26,
+  seriesStatsTotal: 64,
+  seriesStatsKda: 46,
+  seriesStatsPts: 30,
+  seriesStatsSpinePhone: 28,
+  seriesStatsTotalPhone: 36,
+  seriesStatsKdaPhone: 44,
   /** Settings (approved/settings/): a field's label column; the team name's field and its height; the tabs' row; the
    *  favourite team's crest and the country's flag; the save bar pinned to the window's foot, its Save key, and the
    *  room at its right that Reset stands before; the padlock of a locked field. Each then on a phone. */
@@ -323,4 +364,30 @@ export const measure = {
   liveRestPhone: 58,
   liveTile: 64,
   liveShirt: 58,
+  /** Schedule (approved/lck-hub/): the deadline in the head; the tabs' bar; the News
+   *  column, a headline's row and its picture; a series row and its day, record, code, crest and time columns, on
+   *  the desk and on a phone, where a day is a thin bar. */
+  scheduleDue: 355,
+  scheduleBar: 68,
+  scheduleNews: 340,
+  scheduleStory: 119,
+  scheduleStoryPhone: 96,
+  scheduleThumbW: 96,
+  scheduleThumbH: 54,
+  scheduleRow: 56,
+  scheduleRowPhone: 54,
+  scheduleDay: 92,
+  scheduleDayBar: 30,
+  scheduleRecord: 36,
+  scheduleRecordPhone: 28,
+  scheduleCode: 66,
+  scheduleCodePhone: 46,
+  scheduleCrest: 40,
+  scheduleCrestPhone: 30,
+  scheduleTime: 112,
+  scheduleTimePhone: 72,
+  /** Standings' table at its narrowest: its figures' columns and room for a team's crest and four-letter code. */
+  scheduleStandings: 752,
+  /** One of your starters' role icon beside his series (What binds 8). */
+  scheduleRole: 22,
 } as const;

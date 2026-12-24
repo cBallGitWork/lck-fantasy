@@ -39,6 +39,13 @@ describe("Help: the guide, one page at a time (spec/12, Help)", () => {
     }
   });
 
+  test("the top bar marks Rules on the Rules tab, and nothing on the guide (Craig, 24 Dec 2026)", () => {
+    const marked = /aria-current="page"[^>]*>Rules/;
+    expect(page(RULES_HASH).split("</nav>")[0]).toMatch(marked);
+    expect(page("scoring").split("</nav>")[0]).toMatch(marked);
+    expect(page("").split("</nav>")[0]).not.toMatch(marked);
+  });
+
   test("the Help menu lists every page, the seven steps numbered, the open one marked", () => {
     const out = page("points-scored");
     expectInOrder(plain(out), ["Help menu", "Flol in 60 seconds", "How a week works", "1Build your squad", "4Understand how points are scored", "7Join leagues", "Your weekly checklist", "Flol glossary"]);

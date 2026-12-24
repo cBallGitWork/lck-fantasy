@@ -26,7 +26,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   points. Ranks show how far they moved, overall and in each league.
   - During the week, a line under the total counts your starters played, live now and to play,
     as LiveFPL shows it (Craig, 9 Dec 2026). Example: `4 played · 1 live · 1 to play`.
-  - Rift view and Card view, Rift on the first visit, then remembered, as Pick Team.
+  - In a week with a points hit, a small line under the total says what it cost and for how many
+    transfers: `−6 pts · 1 extra transfer` (Craig, 24 Dec 2026). A week with no hit has no line.
+  - One layout, your starters as a row of slots: no Rift and no second view (the picture, 24 Dec 2026).
   - Your own week (Craig, 14 Nov 2026; Stars and Killers, 27 Nov 2026): three Stars, your Flop and
     three Killers, each with points and effective ownership ([Home](#home) has its sum). Home
     keeps the global star and flop.
@@ -55,7 +57,7 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - A player's breakdown shows his total alone; only the Captain's has the average Captain's by
     it, as FPL (Craig, 17 Nov 2026): beside his total at desktop width, under it on a phone (the
     picture, 24 Dec 2026).
-  - On a desk the breakdown sits under the Rift, a series a column, not over the page; before any
+  - On a desk the breakdown sits under the slots, a series a column, not over the page; before any
     tap it shows the Captain's week. The Captain's breakdown shows his ×1.5 once, by his total
     (`25`, `17 ×1.5`); his tile shows the result alone (Craig, 26 Nov 2026).
   - A tile shows the week's total alone, not each series' points. With a series still to come it
@@ -302,14 +304,11 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
 
 Grilled 14 Nov 2026.
 
-- Pick Team has Rift view and Card view, Transfers Rift view and List view (FPL's Pitch View and
-  List View). The first visit opens on Rift view; after that each manager's last choice is
-  remembered (Craig, 16 Nov 2026, the view `/grill`):
-  - Pick Team and Points share one choice: Card view picked on Points opens Pick Team on Card view
-    too.
-  - Transfers remembers its own. Its List view, FPL's list with prices and fixtures, is a different
-    thing from Card view.
-  - The choice is kept in the browser, so per device, and a guest's is kept too.
+- Pick Team has Rift view and Slots view, with a switch between them (Craig, 24 Dec 2026). The first
+  visit opens on Rift view; after that each manager's last choice is remembered (Craig, 16 Nov 2026,
+  the view `/grill`), kept in the browser, so per device.
+- Transfers has one view, the squad as slots with the player list beside it: no Rift and no switch
+  (Craig, 24 Dec 2026).
 - On Pick Team, swaps, the Captain and buffs take effect only when the manager
   presses Save (Craig, 13 Nov 2026). Reset clears what isn't saved.
 - Pick Team's bar counts the changes not yet saved: each swap is one, a new Captain one, a buff
@@ -321,7 +320,7 @@ Grilled 14 Nov 2026.
 - On Transfers no row is greyed: a buy Flol refuses says why at the top of the player list, where + was pressed (Craig, 26 Nov 2026). Over the
   budget is allowed while choosing; the budget turns red and Review and confirm is off, as FPL. So
   a full team is the only refusal a buy shows for money or cap (Craig, 16 and 18 Nov 2026).
-- On Transfers at desktop width the tapped player's card sits under the Rift, not over the page:
+- On Transfers at desktop width the tapped player's card sits under the squad, not over the page:
   his season points and owned with their rank, the scoring lines' season figures (kills, deaths
   and assists per game, gold lead at 15, solo kills, first blood) and no Form, his last 3 series
   each with its opponent, his next 3, and the one key to sell or buy him. Before any tap it shows
@@ -357,13 +356,14 @@ Grilled 14 Nov 2026.
 What opens when a manager taps a player (the `/grill` of 13 Nov 2026, after a look at FPL,
 F1 Fantasy, Sleeper and gol.gg).
 
-- ✕ on a card opened from a link, with no earlier Flol page, goes to the Stats list
+- Close on a card opened from a link, with no earlier Flol page, goes to the Stats list
   (Craig, 8 Dec 2026).
 - A card address with no such player shows that no player has it, never another card (Craig,
   8 Dec 2026).
-- **Header**, as FPL's: team, role, price, owned by %, form (average of the last 2 gameweeks,
-  Craig, 19 Nov 2026) and season total. The stats show their rank. Example: form 7.3, 2nd of 10 mids. Once the game
-  is live it also shows the gameweek's transfers in and out.
+- **Header**, as FPL's: team, role, price and season total. Beside every tab: form (average of the
+  last 2 gameweeks, Craig, 19 Nov 2026), owned by % and, once the game is live, the gameweek's
+  transfers in and out (the picture, 24 Dec 2026). The stats show their rank. Example: form 7.3,
+  2nd of 10 mids.
 - **News**: a short line and a flag an admin writes by hand, as FPL's staff do. Example: Benched
   for the Wednesday series.
 - **Front**, before any tab: his points in the last 3 series and the next 3 series, by series,

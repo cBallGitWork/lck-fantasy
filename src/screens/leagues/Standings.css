@@ -57,7 +57,7 @@
 .leagues__table--long-ranks .leagues__c-move {
   width: var(--m-list-move);
 }
-/* A table that never takes two lines (a Tier, a split or a Remove column) keeps every column's least width: where its
+/* A table that never takes two lines (a split or a Remove column) keeps every column's least width: where its
    column is narrower than that, it scrolls in the Table part's own box, as it did before this picture. */
 .leagues__table.leagues__table:not(.leagues__table--lines, .leagues__table--loading) {
   min-width: calc(

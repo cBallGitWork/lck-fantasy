@@ -21,6 +21,12 @@ export interface ShortCardSeries {
   points: string;
 }
 
+/** One of his next series: the other side and its day. */
+export interface ShortCardNext {
+  opponent: string;
+  day: string;
+}
+
 /** A team and name longer than this step the card's name down a size, so it is never cut. */
 const LONG_NAME = 9;
 
@@ -30,6 +36,9 @@ const LONG_NAME = 9;
  * flat chip, a rise green with ▲, a fall red with ▼. Then ruled rows: the group his ranks are among, said once; a row
  * for each figure with its rank; his last series, each the other side's crest and code and his points. Last, a row
  * the page fills: Captain as a state or its key, and the link to his full card.
+ *
+ * Transfers' card (approved/transfers/, What binds 6) adds `pairs`, ruled rows that hold two plain figures each with
+ * no rank, and `next`, his next series, each the other side and its day.
  */
 export function ShortCard({
   team,
@@ -40,7 +49,9 @@ export function ShortCard({
   news,
   among,
   rows,
+  pairs = [],
   last,
+  next,
   children,
 }: {
   team: string;
@@ -55,8 +66,12 @@ export function ShortCard({
   /** The group his ranks are among: `Among 10 mids`. */
   among?: string;
   rows: readonly ShortCardRow[];
+  /** Rows of two plain figures, no rank: `Kills per game` `2.5`, `Solo kills` `11`. */
+  pairs?: readonly (readonly [ShortCardRow, ShortCardRow])[];
   /** His last series, oldest first, under their label: `Last 3 series`. */
-  last: { label: string; series: readonly ShortCardSeries[] };
+  last?: { label: string; series: readonly ShortCardSeries[] };
+  /** His next series under their label: `Next 3 series`. */
+  next?: { label: string; series: readonly ShortCardNext[] };
   /** The card's last row: his state and keys, then the link to his full card. */
   children: ReactNode;
 }) {
@@ -93,19 +108,42 @@ export function ShortCard({
             <dd className="short-card__rank">{row.rank}</dd>
           </div>
         ))}
-        <div className="short-card__last">
-          <dt>{last.label}</dt>
-          {last.series.map((one, i) => (
-            <dd key={i} className="short-card__series">
-              {one.opponent !== undefined && (
-                <>
-                  {VERSUS} <Crest team={one.opponent} size="crestCell" /> {one.opponent}
-                </>
-              )}
-              <b className="num">{one.points}</b>
-            </dd>
-          ))}
-        </div>
+        {pairs.map((pair) => (
+          <div key={pair[0].label} className="short-card__pair">
+            {pair.map((one) => (
+              <div key={one.label}>
+                <dt>{one.label}</dt>
+                <dd className="num">{one.figure}</dd>
+              </div>
+            ))}
+          </div>
+        ))}
+        {last && (
+          <div className="short-card__last">
+            <dt>{last.label}</dt>
+            {last.series.map((one, i) => (
+              <dd key={i} className="short-card__series">
+                {one.opponent !== undefined && (
+                  <>
+                    {VERSUS} <Crest team={one.opponent} size="crestCell" /> {one.opponent}
+                  </>
+                )}
+                <b className="num">{one.points}</b>
+              </dd>
+            ))}
+          </div>
+        )}
+        {next && (
+          <div className="short-card__last short-card__last--next">
+            <dt>{next.label}</dt>
+            {next.series.map((one, i) => (
+              <dd key={i} className="short-card__series">
+                {VERSUS} <Crest team={one.opponent} size="crestCell" /> {one.opponent}
+                <b>{one.day}</b>
+              </dd>
+            ))}
+          </div>
+        )}
       </dl>
       <div className="short-card__foot">{children}</div>
     </section>

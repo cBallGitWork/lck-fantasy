@@ -24,13 +24,13 @@ const playerOf = (pick: Pick, name: string, priceWon: number): ListPlayer => ({
  */
 function confirmsOf({ transfers }: ServerWeek, names: ReadonlyMap<string, string>, zone: string): Confirm[] {
   const { confirms, hits, hitPoints } = transfers;
-  const nameOf = (pick: Pick) => names.get(pickKey(pick)) ?? pick.id;
+  const who = (pick: Pick) => ({ name: names.get(pickKey(pick)) ?? pick.id, team: pick.teamId });
   let free = confirms.reduce((made, one) => made + one.transfers.length, 0) - hits;
   return confirms.map(({ confirm, at, transfers: made }) => {
     const paid = Math.max(0, made.length - free);
     free = Math.max(0, free - made.length);
     const when = new Date(at).toISOString();
-    return { id: String(confirm), at: when, ...timeIn(when, zone), moves: made.map((m) => ({ out: nameOf(m.out), in: nameOf(m.in) })), hit: paid * hitPoints };
+    return { id: String(confirm), at: when, ...timeIn(when, zone), moves: made.map((m) => ({ out: who(m.out), in: who(m.in) })), hit: paid * hitPoints };
   });
 }
 

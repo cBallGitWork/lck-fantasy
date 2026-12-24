@@ -77,6 +77,7 @@ export { OutlinedKey } from "./controls/OutlinedKey";
 export { Backdrop } from "./frame/Backdrop";
 export { FootBar } from "./frame/FootBar";
 export { SaveBar } from "./frame/SaveBar";
+export { DeadlineHead } from "./frame/DeadlineHead";
 export { PageFrame } from "./frame/PageFrame";
 export { PageHead, type WeekNav } from "./frame/PageHead";
 export { Panel } from "./frame/Panel";
@@ -106,6 +107,7 @@ export { ViewToggle } from "./controls/ViewToggle";
 export { WeekArrow, WeekStep } from "./controls/WeekArrow";
 export {
   against,
+  askBuff,
   BACK,
   BUFF_KEYS,
   captainHint,
@@ -155,7 +157,7 @@ export { SeriesMirror, type MirrorSeries, type MirrorStarter } from "./display/S
 export { ShirtTile, takesPaleKeyline } from "./display/ShirtTile";
 export { StarterSlot, type SlotSeries, type SlotState } from "./display/StarterSlot";
 export { SwapMark } from "./display/SwapMark";
-export { ShortCard, type ShortCardRow, type ShortCardSeries } from "./display/ShortCard";
+export { ShortCard, type ShortCardNext, type ShortCardRow, type ShortCardSeries } from "./display/ShortCard";
 export { FootPlayer } from "./display/FootPlayer";
 export { WarningBar } from "./display/WarningBar";
 export { WarningTriangle } from "./display/WarningTriangle";

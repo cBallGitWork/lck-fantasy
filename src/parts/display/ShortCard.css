@@ -126,6 +126,34 @@
   font-size: var(--size-head);
   font-weight: var(--w-heavy);
 }
+/* His next series: the same cells, the day at each one's end at the words' size. */
+.short-card__last--next .short-card__series > b {
+  font-size: var(--size-sub);
+}
+/* A row of two plain figures (approved/transfers/): each its name at the left and its figure at the right. */
+.short-card__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  column-gap: var(--s-5);
+  min-height: var(--m-row);
+  border-top: var(--m-rule) solid var(--rule);
+}
+.short-card__pair > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+  white-space: nowrap;
+}
+.short-card__pair dt {
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+}
+.short-card__pair dd {
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+}
 /* His state and keys, then his full card, between two rules. */
 .short-card__foot {
   display: flex;

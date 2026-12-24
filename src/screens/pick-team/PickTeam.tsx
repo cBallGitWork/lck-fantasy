@@ -1,5 +1,5 @@
 import { useReducer, useState } from "react";
-import { Backdrop, cx, DEADLINE, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, Time, useAnnounce, useDeadline, useToast, weekName, weekSeries, type SaveOutcome } from "../../parts";
+import { cx, DeadlineHead, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, useAnnounce, useDeadline, useToast, weekName, weekSeries, type SaveOutcome } from "../../parts";
 import { Buffs } from "./Buffs";
 import type { PickTeamData } from "./fixtures";
 import type { ViewProps } from "./format";
@@ -21,7 +21,7 @@ export function PickTeamView({ data, state, dispatch, locked = false }: ViewProp
   const props = { data, state, dispatch };
   return (
     <PageFrame screen="pick-team" active="pickTeam" account={data.account}>
-      <Head data={data} />
+      <DeadlineHead title={WORDS.title} week={weekName(data.weekNumber)} local={data.deadline.local} countdown={data.deadline.countdown} />
       <div className="pick-team__work">
         <div className="pick-team__stage">
           <Starters {...props} />
@@ -42,41 +42,6 @@ export function PickTeamView({ data, state, dispatch, locked = false }: ViewProp
       </div>
       <SaveRow {...props} locked={locked} />
     </PageFrame>
-  );
-}
-
-/** A countdown's figures from its words: `9h 45m` is 9 `h`, 45 `m`. */
-const figuresOf = (countdown: string) => countdown.split(" ").flatMap((part) => (part ? [{ n: part.slice(0, -1), unit: part.slice(-1) }] : []));
-
-/** The head (What binds 1 and 14): `Pick Team` and the week at the left; `Deadline` over its time and the countdown at the right, on the backdrop. */
-function Head({ data }: { data: PickTeamData }) {
-  const { local, countdown } = data.deadline;
-  const figures = figuresOf(countdown);
-  return (
-    <header className="pick-team__head">
-      <h1 className="pick-team__title">{WORDS.title}</h1>
-      <span className="pick-team__week">{weekName(data.weekNumber)}</span>
-      <div className="pick-team__due">
-        <Backdrop className="pick-team__backdrop" />
-        <p className="pick-team__deadline">
-          <span className="pick-team__deadline-label">{DEADLINE}</span>{" "}
-          <b>
-            <Time local={local} sans />
-          </b>
-        </p>
-        {countdown && (
-          <p className={cx("pick-team__count num", figures.length > 2 && "pick-team__count--long")}>
-            <span className="unseen">{countdown}</span>
-            {figures.map(({ n, unit }) => (
-              <span key={unit} aria-hidden="true">
-                {n}
-                <small>{unit}</small>
-              </span>
-            ))}
-          </p>
-        )}
-      </div>
-    </header>
   );
 }
 

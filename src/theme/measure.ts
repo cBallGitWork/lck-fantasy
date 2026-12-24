@@ -270,4 +270,7 @@ export const measure = {
   pickBackdrop: 452,
   pickBackdropPhone: 150,
   pickBackdropPhoneH: 46,
+  /** Transfers (approved/transfers/): the narrowest window whose inset role filter still holds seven cells a phone can
+   *  press, the first wider; a narrower one runs the filter to the window's edges. */
+  transfersRolesInset: 344,
 } as const;

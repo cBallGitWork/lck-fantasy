@@ -12,6 +12,13 @@ test("a buff shows its name, what it does as its hover, its state and its key, n
   expect(html(buff({ kind: "available" }))).toMatch(/class="buff-icon buff-card__icon".*role="tooltip"[^>]*>Your bench scores too</);
 });
 
+test("a buff that stays has no Cancel once on, and an unavailable one can say why", () => {
+  const remake = (state: BuffState) => <BuffCard effect="freeTransfers" name="Remake" does="" state={state} stays />;
+  expect(text(remake({ kind: "on" }))).toBe("RemakeOn this week");
+  expect(text(remake({ kind: "available" }))).toBe("RemakeAvailablePlay");
+  expect(text(remake({ kind: "unavailable", why: "already unlimited" }))).toBe("RemakeUnavailable, already unlimited");
+});
+
 test("a double-click plays a buff once: its second click, landing on Cancel, is ignored (spec/06-buffs.md:18; SQ-812)", () => {
   const pressed: string[] = [];
   const buff = (state: BuffState) =>

@@ -1,4 +1,4 @@
-// What the tapped player's card under Transfers' Rift shows (spec/12, Pick Team and Transfers): his
+// What the tapped player's card under Transfers' squad shows (spec/12, Pick Team and Transfers): his
 // season points and owned with their rank among his role, the scoring lines' season figures and no
 // Form, his last 3 series each with its opponent, and his next 3.
 
@@ -20,6 +20,8 @@ export interface CardFacts {
   among: number;
   pointsRank: number;
   ownedRank: number;
+  /** His price's last move, in won: above zero a rise; none before it first moves. */
+  priceMoveWon?: number;
   /** The players' scoring lines; none for a coach. */
   season?: SeasonLines;
   /** His last 3 series, oldest first: his points and who against. */

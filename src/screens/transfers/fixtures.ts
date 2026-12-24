@@ -1,9 +1,11 @@
-// The Transfers picture's moment (transfers.html): Week 4, Tuesday night before the deadline,
-// Siwoo sold and Kingen bought into the Flex at −6. Built on the shared made-up week
+// The Transfers picture's week (docs/design/approved/transfers/): Week 4, Tuesday night before the deadline,
+// Siwoo sold (the picture's moment, `SOLD_PLAN`) or sold and Kingen bought into the Flex at −6 (`PICTURE_PLAN`). Built on the shared made-up week
 // (src/fixtures/week3.ts); the list's players and the week's confirms are the picture's own.
 
+import type { BuffEffect } from "../../../convex/squads/buffs";
 import { opponent, seriesOf } from "../../fixtures/series";
 import {
+  BUFF_DOES,
   COMPETITION,
   formOf,
   HIT_POINTS,
@@ -21,11 +23,12 @@ import {
   WEEK5_DEADLINE,
   type TeamCode,
 } from "../../fixtures/week3";
+import { SEASON_DATA } from "../../../shared/region";
 import { mToWon, sum, timeIn, weekName } from "../../parts";
 import { last3PlayedBy, weekPointsOf } from "../../fixtures/players";
 import { SEASON_PLAYERS } from "../stats/fixtures";
 import type { CardFacts } from "./card";
-import type { Confirm } from "./confirm";
+import type { Confirm, Moved } from "./confirm";
 import { EMPTY_PLAN, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
 import type { Fixture } from "./weekAgainst";
 import type { TransfersPageProps } from "./TransfersPage";
@@ -84,15 +87,18 @@ const ZONE = "Europe/London";
 /** When a confirm was made: the instant, and it in London. */
 const madeAt = (at: string) => ({ at, ...timeIn(at, ZONE) });
 
+/** A player in a confirm's line, with the team Stats lists him at. */
+const moved = (name: string): Moved => ({ name, team: statsOf(name).team });
+
 /** The week's confirms, newest first: Tuesday 9:10pm and Monday 6:02pm in London. */
 export const CONFIRMS: Confirm[] = [
-  { id: "c2", ...madeAt("2027-01-19T21:10:00Z"), moves: [{ out: "Kiin", in: "Zeus" }], hit: HIT_POINTS },
+  { id: "c2", ...madeAt("2027-01-19T21:10:00Z"), moves: [{ out: moved("Kiin"), in: moved("Zeus") }], hit: HIT_POINTS },
   {
     id: "c1",
     ...madeAt("2027-01-18T18:02:00Z"),
     moves: [
-      { out: "Peyz", in: "Ruler" },
-      { out: "Lehends", in: "Delight" },
+      { out: moved("Peyz"), in: moved("Ruler") },
+      { out: moved("Lehends"), in: moved("Delight") },
     ],
     hit: 0,
   },
@@ -103,8 +109,17 @@ const freeLeft = Math.max(0, WEEK4_FREE_TRANSFERS - sum(CONFIRMS.map((c) => c.mo
 
 export const RULES: TransferRules = { freeTransfers: freeLeft, unlimited: false, hitPoints: HIT_POINTS, teamCap: TEAM_CAP, bank: mToWon(0.5) };
 
+/** The picture's moment (approved/transfers/1440.png): Siwoo just sold, his Flex slot empty. */
+export const SOLD_PLAN: Plan = { sold: { flex: null }, replacing: "flex" };
+
 /** Siwoo sold, Kingen in. */
 export const PICTURE_PLAN: Plan = { sold: { flex: PLAYERS.find((p) => p.name === "Kingen") ?? null }, replacing: null };
+
+/** Remake, the buff Transfers plays (spec/06), as the season's data names it: free to play in the picture. */
+const FREES: BuffEffect = "freeTransfers";
+const remake = SEASON_DATA.settings.buffs.find((buff) => buff.effect === FREES);
+if (!remake) throw new Error("The season's data has no buff that frees the week's transfers.");
+export const REMAKE = { name: remake.name, effect: FREES, does: BUFF_DOES.Remake };
 
 /** Week 5's first series for each team, made up, so every card has its next 3. */
 const WEEK5_FIRST: { teams: [TeamCode, TeamCode]; day: string }[] = [
@@ -135,6 +150,7 @@ function cardOf(p: ListPlayer): CardFacts {
   };
   return {
     among: roleCount(p.name),
+    priceMoveWon: statsOf(p.name).move * SEASON_DATA.settings.prices.step || undefined,
     pointsRank: rankAmong(p.name, (o) => o.points),
     ownedRank: rankAmong(p.name, (o) => o.ownedPct),
     season: row && {
@@ -166,6 +182,7 @@ export const TRANSFERS_PICTURE: TransfersPageProps = {
   fixtures: FIXTURES,
   teams: TEAMS_PLAYING,
   initialPlan: PICTURE_PLAN,
+  buffs: [{ ...REMAKE, state: { kind: "available" } }],
   cards: Object.fromEntries([...SQUAD, ...PLAYERS].map((p) => [p.id, cardOf(p)])),
 };
 

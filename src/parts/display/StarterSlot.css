@@ -581,3 +581,47 @@
     box-shadow: none;
   }
 }
+
+/* Transfers' slot (approved/transfers/, What binds 2): in the figures' place, what the page gives it, his price and
+   the key that sells him, at the two ends of a line under his series. */
+.starter-slot__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: calc(var(--m-slot-figures) + var(--s-1));
+  margin: var(--s-2) var(--s-1) 0;
+  white-space: nowrap;
+}
+.starter-slot--bench .starter-slot__foot {
+  grid-area: figures;
+  gap: var(--s-3);
+  margin: 0;
+}
+/* One bought and not yet confirmed: an ink bar down his slot's side, inside it. */
+.starter-slot--marked::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  width: var(--m-rule-bold);
+  background: var(--ink);
+  pointer-events: none;
+}
+/* The phone (What binds 20): the price, then the key, at the row's end and the row's height. */
+@media (max-width: 600px) {
+  .starter-slot--footed.starter-slot--short {
+    grid-template-areas:
+      "icon tile role figures"
+      "icon tile who figures"
+      "icon tile series figures";
+    padding-right: 0;
+  }
+  .starter-slot--short .starter-slot__foot {
+    grid-area: figures;
+    align-self: center;
+    gap: var(--s-2);
+    margin: 0;
+    padding-left: var(--s-2);
+  }
+}

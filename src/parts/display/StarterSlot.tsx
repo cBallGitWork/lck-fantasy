@@ -33,6 +33,10 @@ export type SlotState = "tapped" | "swap" | "lowered";
  * after a tap its `state` frames it and lifts it, frames it with the swap mark, or lowers it a step. With `benchOrder`
  * it is laid on its side, a thin row with his order first. On a phone a short slot is a short row: the role's icon,
  * the tile, three lines, and Form over price at the right.
+ *
+ * Transfers' slot (approved/transfers/, What binds 2 and 20) has `foot` in the figures' place: his price and the key
+ * that sells him, under his series; at a bench row's end; and at a phone row's end, the row's height. `marked` is one
+ * bought and not yet confirmed: an ink bar down his slot's side.
  */
 export function StarterSlot({
   icon,
@@ -45,6 +49,8 @@ export function StarterSlot({
   series,
   short = false,
   figures,
+  foot,
+  marked = false,
   benchOrder,
   state,
   onSelect,
@@ -64,6 +70,10 @@ export function StarterSlot({
   short?: boolean;
   /** Form and price, as the page writes them, on a line under his series: `11.0`, `₩18.5m`. */
   figures?: { form: string; price: string };
+  /** What the page stands in the figures' place: his price and a key (Transfers). */
+  foot?: ReactNode;
+  /** Bought and not yet confirmed (Transfers). */
+  marked?: boolean;
   /** His place on the bench, 1 coming on first: the slot is laid on its side. */
   benchOrder?: number;
   state?: SlotState;
@@ -73,7 +83,7 @@ export function StarterSlot({
   const mark = short ? "short" : "tile";
   return (
     <div
-      className={cx("starter-slot", short && "starter-slot--short", benchOrder !== undefined && "starter-slot--bench", state && `starter-slot--${state}`, onSelect && "starter-slot--key")}
+      className={cx("starter-slot", short && "starter-slot--short", benchOrder !== undefined && "starter-slot--bench", state && `starter-slot--${state}`, onSelect && "starter-slot--key", foot !== undefined && "starter-slot--footed", marked && "starter-slot--marked")}
       {...selectable(onSelect, state === "tapped")}
     >
       <div className="starter-slot__role">
@@ -128,6 +138,7 @@ export function StarterSlot({
           <b>{figures.price}</b>
         </div>
       )}
+      {foot !== undefined && <div className="starter-slot__foot">{foot}</div>}
       {state === "swap" && <SwapMark className="starter-slot__swap" />}
     </div>
   );

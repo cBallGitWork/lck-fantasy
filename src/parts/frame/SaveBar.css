@@ -80,6 +80,11 @@
     height: var(--m-target-phone);
     font-size: var(--size-body);
   }
+  /* The key's words take the key's width, so a long name (`Review and confirm ›`) stays one line at 390. */
+  .save-bar__key .main-action__key {
+    padding-right: var(--s-2);
+    padding-left: var(--s-2);
+  }
   .save-bar__apart {
     margin: 0;
     padding-left: var(--s-3);

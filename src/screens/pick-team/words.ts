@@ -1,6 +1,6 @@
 // Pick Team's words, named once. Every word a player reads on this screen lives here.
 
-import { DOT, HEADS, playBuff, plural, SAVED_NEWS } from "../../parts";
+import { askBuff, DOT, HEADS, plural, SAVED_NEWS } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { SQUAD_WORDS } from "../../rift";
 
@@ -39,7 +39,7 @@ export const secondCaptainKey = (on: boolean) => (on ? SECOND_CAPTAIN : `Make ${
 export const secondCaptainNews = (name: string) => `${name} is your ${SECOND_CAPTAIN}`;
 
 /** The sheet that asks before a buff plays: its title, `Play Double Captain?`; its line is the buff's own. */
-export const buffAsk = (buff: string) => `${playBuff(buff)}?`;
+export const buffAsk = askBuff;
 
 /** `1 change`, `2 changes`. */
 export const changes = (n: number) => plural(n, "change");

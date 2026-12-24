@@ -219,3 +219,43 @@ describe("the week's series a column a day", () => {
     expect(cssRule(narrow, ".series-mirror--columns")).toContain("flex-direction: column;");
   });
 });
+
+describe("what Transfers adds to the slot and the card (approved/transfers/, What binds 2 and 6)", () => {
+  test("a slot's foot stands in the figures' place, whatever the page gives it; without one the slot is as it was", () => {
+    const footed = html(<StarterSlot {...faker} figures={undefined} short foot={<b>₩18.5m</b>} />);
+    expect(footed).toContain('<div class="starter-slot__foot"><b>₩18.5m</b></div>');
+    expect(footed).toContain("starter-slot--footed");
+    expect(footed).not.toContain("starter-slot__figures");
+    expect(html(<StarterSlot {...faker} short />)).not.toMatch(/starter-slot__foot|starter-slot--footed|starter-slot--marked/);
+  });
+
+  test("a marked slot carries an ink bar down its side, never a frame or a colour", () => {
+    expect(html(<StarterSlot {...faker} short marked />)).toContain("starter-slot--marked");
+    const bar = cssRule(css("StarterSlot"), ".starter-slot--marked::before");
+    expect(bar).toMatch(/width: var\(--m-rule-bold\);\s*background: var\(--ink\);/);
+  });
+
+  const card = (
+    <ShortCard
+      team="NS"
+      name="Kingen"
+      role="Top"
+      price="₩6.5m"
+      rows={[{ label: "Owned", figure: "3%", rank: "5th" }]}
+      pairs={[[{ label: "Kills per game", figure: "2.3" }, { label: "Solo kills", figure: "6" }]]}
+      next={{ label: "Next 3 series", series: [{ opponent: "DNS", day: "Thu" }] }}
+    >
+      {null}
+    </ShortCard>
+  );
+
+  test("the card's pairs are two plain figures a row with no rank, and its next series say the other side and the day", () => {
+    expectInOrder(text(card), ["Owned3%5th", "Kills per game2.3Solo kills6", "Next 3 series", "DNSThu"]);
+    expect(html(card)).toContain('<div class="short-card__pair">');
+    expect(html(card)).toContain('alt="DNS crest"');
+  });
+
+  test("with no last series given the card draws none", () => {
+    expect(html(card)).not.toContain('class="short-card__last"');
+  });
+});

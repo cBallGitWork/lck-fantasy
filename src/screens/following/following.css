@@ -591,8 +591,14 @@
     left: calc(var(--s-4) * -1);
     width: calc(100% + var(--s-4) * 2);
   }
+  /* Narrower than the two counts side by side (320): the second drops under the first. */
+  .following__scene {
+    height: auto;
+    min-height: var(--m-head-scene-h);
+  }
   .following__counts {
-    gap: var(--s-3);
+    flex-wrap: wrap;
+    gap: 0 var(--s-3);
   }
   .following__count {
     gap: var(--s-2);
@@ -639,11 +645,17 @@
   }
   .following__cheer .following__name {
     display: inline-flex;
-    min-height: var(--m-target);
+    align-items: center;
   }
-  .following__item .following__name {
+  /* Every manager's name is a link 44 high: in a feed row, a request and an opened list. */
+  .following__name {
     display: inline-grid;
     align-content: center;
+    min-height: var(--m-target-phone);
+  }
+  /* An opened list's keys, 44 each way. */
+  .following__acts .following__list-key {
+    min-width: var(--m-target-phone);
     min-height: var(--m-target-phone);
   }
   .following__name b {
@@ -661,8 +673,11 @@
   .following__swaps {
     column-gap: var(--s-2);
   }
-  .following__more {
+  .following__more,
+  .following__cancel {
     min-height: var(--m-target-phone);
+  }
+  .following__more {
     margin-top: 0;
   }
 }

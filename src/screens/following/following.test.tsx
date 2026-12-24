@@ -204,7 +204,7 @@ describe("the page (approved/following/1440.png)", () => {
       <FollowingPage data={FOLLOWING} initialList="followers" initialBlocking="tom" />,
       <FollowingPage data={FOLLOWING} initialPicking={PICKER_AS_DRAWN} />,
     ];
-    const names = Object.values(MANAGERS).flatMap((m) => [m.name, m.first]);
+    const names = Object.values(MANAGERS).flatMap((m) => [m.name, m.name.split(" ")[0]!]);
     expect(names).toContain("Minji Park");
     for (const page of pages) {
       const drawn = html(page);

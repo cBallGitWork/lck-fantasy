@@ -36,7 +36,7 @@ export function ListSheet({ kind, data, onUnfollow, onRemove, onBlock, onClose }
         {data.following.length === 0 && <Empty title={WORDS.followNoOne} />}
         {data.following.map((m) => (
           <Person key={m.id} manager={m}>
-            <OutlinedKey small label={named(WORDS.unfollow, m.team)} onClick={() => onUnfollow(m.id)}>
+            <OutlinedKey small className="following__list-key" label={named(WORDS.unfollow, m.team)} onClick={() => onUnfollow(m.id)}>
               {WORDS.unfollow}
             </OutlinedKey>
           </Person>
@@ -51,11 +51,11 @@ export function ListSheet({ kind, data, onUnfollow, onRemove, onBlock, onClose }
       </p>
       {data.followers.map((m) => (
         <Person key={m.id} manager={m}>
-          <OutlinedKey small label={named(WORDS.remove, m.team)} onClick={() => onRemove(m.id)}>
+          <OutlinedKey small className="following__list-key" label={named(WORDS.remove, m.team)} onClick={() => onRemove(m.id)}>
             {WORDS.remove}
           </OutlinedKey>
           <span className="following__apart">
-            <OutlinedKey small label={named(WORDS.block, m.team)} onClick={() => onBlock(m.id)}>
+            <OutlinedKey small className="following__list-key" label={named(WORDS.block, m.team)} onClick={() => onBlock(m.id)}>
               {WORDS.block}
             </OutlinedKey>
           </span>

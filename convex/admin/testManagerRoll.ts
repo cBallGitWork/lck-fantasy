@@ -11,7 +11,7 @@ export interface TestManagerGroup {
   managers: number;
 }
 
-interface TestManagerNames {
+export interface TestManagerNames {
   teamFirst: readonly string[];
   teamLast: readonly string[];
   /** Given names and the surname initials that go with them: Korean, Western. */
@@ -20,6 +20,15 @@ interface TestManagerNames {
 
 /** A weight per key: a team code, a country. */
 export type Weights = Readonly<Record<string, number>>;
+
+/** A competition's fans (Craig, 24 Dec 2026 on #897: the LEC's are European): their names and
+ *  countries, and how they pick its favourite team. */
+export interface TestManagerRegion {
+  favouriteTeams: Weights;
+  otherTeams: number;
+  countries: Weights;
+  names: TestManagerNames;
+}
 
 interface TestManagerRoll {
   account: string;
@@ -54,8 +63,9 @@ export function competitionsOf(n: number, groups: readonly TestManagerGroup[]): 
   throw new Error(`Test manager ${n} is past the run's ${first}.`);
 }
 
-/** Test manager `n`: the styles in turn, so each is a quarter; a name and a country at random. */
-export function rollTestManager(n: number, names: TestManagerNames, countries: Weights, random: () => number): TestManagerRoll {
+/** Test manager `n`: the styles in turn, so each is a quarter; a name and a country at random, from
+ *  `region`'s fans: his group's first competition's, so one who plays both regions is one person. */
+export function rollTestManager(n: number, { names, countries }: TestManagerRegion, random: () => number): TestManagerRoll {
   const people = oneOf(names.people, random);
   return {
     account: testManagerAccount(n),

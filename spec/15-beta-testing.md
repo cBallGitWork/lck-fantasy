@@ -66,6 +66,10 @@ it, so all of this is Flol's own.
   others. The weights are data.
 - In January's closed tests, how many play each region is a setting, starting at 400 both, 300
   LCK only, 300 LEC only.
+- The LEC's test managers are European (Craig, 24 Dec 2026: "Yes, European"): European names,
+  team names and countries, and LEC favourite teams. One who plays both regions is one person,
+  with the LCK's name and country, and a favourite team in each region from its own teams. The
+  LCK's own test managers are as before.
 - Every test manager acts through the same server functions as a real manager, so no rule is
   skipped.
 - Mixed styles, as in [spec/10](10-season-and-gameweeks.md#the-road-to-launch): chases form, loyal

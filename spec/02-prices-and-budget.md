@@ -9,7 +9,7 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 ## Money
 
 - Money is shown as ₩ then m, to one decimal, as FPL shows £ and m: `₩18.5m` (Craig, 16 Nov 2026;
-  it was 억). As a guide: a budget of ₩100m, stars at about ₩21–23m, first-team picks from ₩6m, academy players ₩5m (Craig, 17 Nov 2026). The values are data per
+  it was 억). As a guide: a budget of ₩100m, stars at about ₩18–20m, first-team picks from ₩6m, academy players ₩5m (Craig, 17 Nov and 24 Dec 2026). The values are data per
   competition, set before each split. The approved pictures still show 억; read it as ₩ and m.
 - The money a manager has left is labelled Budget, not Bank, on every page (Craig, 23 Dec 2026).
 - The coach (the team) has a price, like a player ([spec/01](01-squad-and-slots.md)).
@@ -49,10 +49,10 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 - The goal (Craig, 17 Nov 2026): a normal squad is 2 stars, 1 or 2 mid-priced and the rest cheap.
   Three stars force the rest to be the worst players. The
   [draft](../docs/research/prices-formula.md) is backtested against these squads.
-- The top price is about ₩23m, and Chovy is the dearest: he is the bigger name. Faker is ₩15m
-  (Craig, 17 Nov 2026).
+- The top price is ₩20m, a round number (Craig, 24 Dec 2026), and Chovy is the dearest: he is the
+  bigger name. Faker is ₩15m (Craig, 17 Nov 2026).
 - Coaches can't be Captain, so they can't cost as much as the top players (Craig, 17 Nov 2026).
-- Nobody costs around ₩18–22m: the stars sit above a gap (Craig, 17 Nov 2026).
+- No gap under the stars: prices run on up to the top (Craig, 24 Dec 2026, over 17 Nov's gap).
 - More of a straight line than a curve; the base weighs last season more than the one before
   (Craig, 17 Nov 2026).
 - Each role's ten starters, and the ten coaches, have different prices, ₩0.5m apart at least,
@@ -67,7 +67,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 ### The formula
 
 Craig approved the second draft ([docs/research/prices-formula.md](../docs/research/prices-formula.md),
-17 Nov 2026) on 18 Nov 2026. Every number below is a setting, data per competition; the LEC's
+17 Nov 2026) on 18 Nov 2026, then a ₩20m top and no gap on 24 Dec 2026, after the sim's first
+split. Every number below is a setting, data per competition; the LEC's
 are set the same way for its Winter test.
 
 1. **Own record:** points per series, 75% last season and 25% the one before, scaled 0 to 1 (the
@@ -75,15 +76,14 @@ are set the same way for its Winter test.
 2. **Team strength:** his current team's share of series won, weighted the same way, scaled 0 to
    1. Tier lists or bookmakers' odds can replace it before the season.
 3. **Blend:** 55% own record, 45% team strength.
-4. **Line:** the blend against the best, to the power 1.1, mapped from ₩6m to ₩22.5m and rounded
+4. **Line:** the blend against the best, to the power 1.1, mapped from ₩6m to ₩20m and rounded
    to ₩0.5m.
-5. **Gap:** nothing between ₩17.5m and ₩21m; a price there goes to the nearer edge. Stars are
-   spaced ₩0.5m apart, dearest first, down to ₩21m.
+5. **The dearest:** no player the formula prices reaches one set by hand at the top: he is ₩0.5m
+   under him at least.
 6. **Different prices:** each team's most-played player in a role is its starter. The ten
-   starters of a role, and the ten coaches, are at least ₩0.5m apart, from the cheapest up, never
-   into the gap.
+   starters of a role, and the ten coaches, are at least ₩0.5m apart, from the cheapest up.
 7. **Coaches:** a line of their own on their own points, the worst ₩6m to the best ₩16.5m.
-8. **By hand:** Chovy ₩23m, Faker ₩15m, academy players ₩5m; a rookie with under 10 series.
+8. **By hand:** Chovy ₩20m, Faker ₩15m, academy players ₩5m; a rookie with under 10 series.
 
 ## Price moves
 
@@ -94,14 +94,13 @@ are set the same way for its Winter test.
 - A move follows big swings in transfers first, then recent points, and is down when relatively
   few managers own the player, since that means his price is too high.
 - Moves are driven by demand, form and ownership (Craig, 14 Nov 2026), as in the
-  [draft](../docs/research/prices-formula.md), one step a week at most, in the order below.
-- A pick rises a step when net transfers in reach 5% of managers in a week, and falls a step at 5%
-  net out. One owned by under 2% of managers, with form not above his price, falls a step. Both
-  thresholds are data (Craig, 14 Nov 2026).
+  [draft](../docs/research/prices-formula.md), one move a week at most, in the order below.
+- A pick rises when net transfers in reach 5% of managers in a week, and falls at 5% net out. One
+  owned by under 2% of managers, with form not above his price, falls. Both thresholds are data
+  (Craig, 14 Nov 2026).
 - Form is points per series over his last 2 gameweeks (Craig, 19 Nov 2026), put through the
   same line as first prices.
-  A gap of ₩3m or more between form and price moves him a step that week (Craig, approved
-  18 Nov 2026).
+  A gap of ₩1m or more between form and price moves him that week (Craig, 24 Dec 2026).
 - Weeks his team had no series are skipped: a bye in week 4 leaves form on weeks 1 and 3
   (Craig, 8 Dec 2026).
 - Prices don't move at a split's last deadline, as the next split brings fresh prices
@@ -109,15 +108,25 @@ are set the same way for its Winter test.
 - No price falls below a floor. An academy player's floor is the academy price, ₩5m
   (Craig, 8 Dec 2026). Example: an academy mid at ₩5.2m can fall back to ₩5m.
 - The coach moves by the same rule, on its own score.
-- Every step is ₩0.2m, from form, transfers or ownership alike (Craig, 19 Nov 2026).
+- A move is ₩0.1m to ₩0.3m, by how strong the signal is (Craig, 24 Dec 2026, over 19 Nov's flat
+  ₩0.2m). The low-ownership move is ₩0.1m.
+
+  | Move | Gap between form and price | Net transfers, of managers |
+  |---|---|---|
+  | ₩0.1m | ₩1m or more | 5% |
+  | ₩0.2m | ₩3m or more | 10% |
+  | ₩0.3m | ₩5m or more | 15% |
+
+- The next sim starts on these prices and moves; one already running keeps those it started with
+  (Craig, 24 Dec 2026).
 - Each week the signals are read in order, and the first that moves him decides: net transfers
-  of 5% in or out; then form; then the low-ownership step down. Demand beats form: Kiin's form
-  says rise, but 6% of managers sold him for bad fixtures, so he falls ₩0.2m (Craig, 19 Nov
+  of 5% in or out; then form; then low ownership. Demand beats form: Kiin's form
+  says rise, but 6% of managers sold him for bad fixtures, so he falls ₩0.1m (Craig, 19 Nov
   2026).
 - Form moves only a pick who played that gameweek; transfers and ownership count every week.
 - A Limitless week is invisible to prices: its transfers count for no move, and ownership reads
   the squad saved before it (Craig, 21 Dec 2026) ([spec/06](06-buffs.md#limitless)).
-- A player who hasn't played yet can't take the low-ownership step down (Craig, 8 Dec 2026).
+- A player who hasn't played yet can't take the low-ownership move down (Craig, 8 Dec 2026).
   Example: a rookie owned by 1% before his first series stays at his price. Example: DRX have a
   bye, so DuDu's form doesn't move him that week.
 - Form reaches back into the earlier split or season when he has played under 2 gameweeks this
@@ -135,13 +144,13 @@ are set the same way for its Winter test.
 - A move lands straight after the deadline. Example: at week 4's deadline it reads the transfers
   made for week 4, the owners at that deadline and form up to week 3, and the new price shows at
   once, for week 5's transfers (Craig, 30 Nov 2026).
-- Step sizes, the ownership step's included, weights and the floor are data. Help explains a
+- Move sizes, what each takes, weights and the floor are data. Help explains a
   move in plain words with one example, not the formula ([spec/12](12-pages.md), Craig, 17 Nov 2026).
 
 ## Selling
 
-- A player or coach sells as in FPL: his buying price plus half of any rise since, so every ₩0.2m
-  step up gives ₩0.1m; a fall is taken in full, at his current price (Craig, 8 Dec 2026, over
+- A player or coach sells as in FPL: his buying price plus half of any rise since, so a ₩0.2m
+  rise gives ₩0.1m; a fall is taken in full, at his current price (Craig, 8 Dec 2026, over
   14 Nov's full current price). Example: bought at ₩15m, Faker rises to ₩15.4m and sells for
   ₩15.2m; had he fallen to ₩14.6m, he sells for ₩14.6m.
 - Split 2's fresh prices make each player's new price his buying price, so Split 1's rises aren't

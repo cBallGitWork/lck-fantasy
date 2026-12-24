@@ -1,6 +1,6 @@
 // Each deadline's price move stored (spec/02, Price moves; Craig, 30 Nov 2026): straight after a
 // gameweek's deadline, its transfers and owners, and form up to the week before from stored games,
-// move each pick a step at most; the new prices are stored from the next gameweek, for its transfers.
+// move each pick once at most; the new prices are stored from the next gameweek, for its transfers.
 // Form goes through the split's line from its first prices, stored with the season. The move is an
 // action: form is read one gameweek a query and demand one page of managers a query, so each stays
 // inside Convex's per-function read limits however late the season; one mutation then stores it whole.
@@ -43,7 +43,7 @@ type PickDemand = Demand["picks"][number];
 
 /**
  * At each of `gameweeks`' deadlines in turn, the first now and each next in its own run once the one
- * before is stored: every priced pick moved a step at most and stored from the next gameweek. A
+ * before is stored: every priced pick moved once at most and stored from the next gameweek. A
  * split's first deadline doesn't move prices, nor does its last, as the next split starts on fresh
  * ones; both return `moved: null`. Transfers are the changes from each squad saved at the last
  * deadline; a new squad counts only as owners. At a later split's first deadline, each team no one

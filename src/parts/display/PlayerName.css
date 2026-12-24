@@ -31,3 +31,17 @@
     font-size: var(--size-label);
   }
 }
+/* In a phone's row (`row`), from a narrow window down: the code and the name, no bar. */
+@media (max-width: 1000px) {
+  .player-name--row {
+    align-items: baseline;
+    font-size: var(--size-sub);
+    line-height: var(--lh-snug);
+  }
+  .player-name--row > .team-bar {
+    display: none;
+  }
+  .player-name--row .player-name__team {
+    font-weight: var(--w-heavy);
+  }
+}

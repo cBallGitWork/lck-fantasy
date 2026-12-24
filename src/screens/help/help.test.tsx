@@ -188,10 +188,10 @@ test("Deadlines lists the split's weeks from the season's data", () => {
 });
 
 describe("Help is reached from every page's foot and the team-name menu", () => {
-  test("the foot links Help, Privacy and Terms, then Riot's notice", async () => {
+  test("the foot is Riot's notice, then its links: Help, Privacy and Terms", async () => {
     const out = await htmlAt(PATHS.stats);
     const foot = out.slice(out.indexOf("<footer"));
-    expectInOrder(foot, [`href="${PATHS.help}"`, ">Help<", `href="${PATHS.privacy}"`, `href="${PATHS.terms}"`, RIOT_NOTICE.slice(0, 20)]);
+    expectInOrder(foot, [RIOT_NOTICE.slice(0, 20), `href="${PATHS.help}"`, ">Help<", `href="${PATHS.privacy}"`, `href="${PATHS.terms}"`]);
   });
 
   test("the team-name ▾ menu holds Settings and Help", () => {

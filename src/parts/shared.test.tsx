@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { describe, expect, test } from "vitest";
 import { html } from "../testing/render";
-import { captainHint, Columns, Hint, HINTS, Led, SectionHead, SeriesStrip, TierCrest, tierHangul, TierMark, tierName, TierTag, WeekArrow } from ".";
+import { captainHint, Columns, Hint, HINTS, SectionHead, SeriesStrip, TierCrest, tierHangul, TierMark, tierName, TierTag, WeekArrow } from ".";
 
 test("a week arrow is a key: it links, steps, or sits off as a disabled key", () => {
   expect(html(<WeekArrow label="Previous week" go={{ to: "/points" }}>‹</WeekArrow>)).toMatch(/<a[^>]*class="week-arrow"[^>]*aria-label="Previous week"[^>]*>‹<\/a>/);
@@ -23,7 +23,7 @@ test("columns hold the main then the side, with the page's own class", () => {
 });
 
 test("a section head is an h2 with its note, if any, in a small", () => {
-  expect(html(<SectionHead note="Gen.G">GEN</SectionHead>)).toBe('<h2 class="section-head">GEN<small class="section-head__note quiet">Gen.G</small></h2>');
+  expect(html(<SectionHead note="Gen.G">GEN</SectionHead>)).toBe('<h2 class="section-head">GEN<small class="section-head__note">Gen.G</small></h2>');
   expect(html(<SectionHead className="live__apart">The rest</SectionHead>)).toBe('<h2 class="section-head live__apart">The rest</h2>');
 });
 
@@ -111,7 +111,3 @@ test("the tier mark: the 48 crest, tier and hangul, the rank and move beneath; U
   expect(html(<TierTag tier={{ tier: "master", division: null }} />)).toMatch(/^<span class="tier-tag"><svg class="tier-crest tier-ink--master" style="width:var\(--m-tier-crest\)".*<\/svg>Master<\/span>$/);
 });
 
-test("the LED panel is one part, its line as given; big for the picker's preview", () => {
-  expect(html(<Led>Sell your bot laner</Led>)).toBe('<div class="led">Sell your bot laner</div>');
-  expect(html(<Led big>Sell your bot laner</Led>)).toBe('<div class="led led--big">Sell your bot laner</div>');
-});

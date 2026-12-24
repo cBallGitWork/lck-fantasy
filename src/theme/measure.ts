@@ -1,0 +1,209 @@
+// The core layer's heights, widths and rules (core.ts), in a file of their own: each page's parts add theirs here.
+
+/** Heights, widths and rules, in px. */
+export const measure = {
+  rule: 1,
+  ruleHeavy: 2,
+  /** The rule under the page you are on, and over a page's main object. */
+  ruleBold: 3,
+  /** A table row and a form field. */
+  row: 40,
+  /** The smallest target on the desk. */
+  target: 24,
+  /** The smallest target on a phone (plate.md, Accessibility). */
+  targetPhone: 44,
+  /** A phone: a window this wide or narrower (approved/pick-team/arena.html). A media query can't read a
+   *  token, so each writes it out; theme.test.ts checks every one is this. */
+  phone: 600,
+  /** A window narrower than the desk's top bar, as 200% zoom on a 1440 screen (720): Pick Team
+   *  takes one column. Written out in each media query, as `phone` is. */
+  narrow: 1000,
+  /** A window narrower than the top bar's one row: the pages drop to a row of their own under it, and on a phone to
+   *  two rows of four (plate.md, The phone). Written out in each media query, as `phone` is. */
+  barWrap: 1240,
+  /** The top bar is 72 high (plate.md, Frame). */
+  topBar: 72,
+  /** A page head's figure on its backdrop, at the head's right (approved/stats/). */
+  headScene: 452,
+  headSceneH: 96,
+  /** The phone's foot bar: one row of keys, pinned to the window's foot (approved/home/, 390). */
+  footBar: 76,
+  /** The widest Riot's notice runs in the foot. */
+  footNotice: 640,
+  /** A region's badge in the top bar's switcher, and on a phone. */
+  regionBadge: 24,
+  regionBadgePhone: 20,
+  side: 360,
+  /** The one column of a page read down: Settings, Privacy, Terms and the admin section. */
+  reading: 960,
+  modalCard: 1056,
+  modalSheet: 544,
+  /** The live dot. */
+  dot: 8,
+  /** The C on a Rift tile. */
+  mark: 20,
+  /** The C in the head of the player's card under the Rift (approved/points/). */
+  markDock: 24,
+  roleIcon: 28,
+  /** The role icon beside a name in a list (Live). */
+  roleIconSmall: 20,
+  shirtW: 56,
+  shirtH: 50,
+  /** The shirt in a player's panel. */
+  shirtSmallW: 40,
+  shirtSmallH: 36,
+  /** The Rift is square, as big as the first screen allows, at the main column's left (Craig, 19 Nov 2026),
+   *  940 a side at most, as the approved picture (docs/design/approved/pick-team/). Tiles stand at shares
+   *  of it, and its tiles size with it (`share`). */
+  rift: 940,
+  /** The room above the Rift on the first screen: the top bar and the title line; the Rift fits under it. */
+  riftTop: 168,
+  /** A Rift narrower than this is a phone's: its tiles take the phone's sizes and places. */
+  riftPhone: 480,
+  /** A bench tile, off the Rift: the Rift's own tile at the picture's 1440 Rift. */
+  tileW: 96,
+  tileCardH: 84,
+  shirtTile: 64,
+  /** A tile on a phone's Rift, and its card and kit (approved/pick-team/390.png). */
+  tileWPhone: 78,
+  tileCardHPhone: 60,
+  shirtTilePhone: 44,
+  /** The Captain's C past a Rift tile's top right corner: 40 across on a desk, 28 on a phone. */
+  markTile: 40,
+  markTilePhone: 28,
+  /** A player's news: the yellow warning triangle on his tile's role strip. */
+  newsFlag: 16,
+  /** The round of a tile's card, FPL's one rounded shape (Craig, 16 Nov 2026). */
+  tileRadius: 6,
+  /** A tag's line. */
+  tagLine: 16,
+  /** Stats' sticking column: rank, role and name. */
+  colName: 244,
+  /** A table's last column, holding a row's `›`. */
+  goCol: 48,
+  /** A table's figure column (W, L, Win %, a move, Now), its price column (Was, Owned), and a roster's role column. */
+  colFigure: 72,
+  colPrice: 80,
+  colRole: 112,
+  /** A league table's rank, Overall's Tier (the crest and `Grandmaster`), Captain, and points (the week's, the split's, Total) columns. */
+  colRank: 64,
+  colTier: 152,
+  colCaptain: 152,
+  colScore: 120,
+  /** A manager's flag (plate.md, A flag): leading a league table's Team · Manager cell, and before the name on the profile. */
+  flagRow: 20,
+  flagName: 24,
+  /** Profile Points' slot, player and Pts columns. */
+  colSlot: 150,
+  colPlayer: 230,
+  colPts: 60,
+  /** Profile Transfers' slot and Pts gained, Out, `→` and In columns. */
+  colSwap: 90,
+  colOut: 240,
+  colArrow: 30,
+  colIn: 260,
+  /** Leagues' private list scrolls in place past eight leagues: eight rows' height (plate.md, Parts; Craig, 28 Nov 2026). */
+  leagueList: 456,
+  /** A menu's list: the Admin menu. */
+  menuW: 220,
+  cardHead: 48,
+  /** A lineup card (approved/pick-team/1440-cards.png): its role strip, its portrait and the crest in it
+   *  until photos exist, and its two ruled rows. */
+  cardStrip: 24,
+  cardPhoto: 132,
+  crestPortrait: 88,
+  cardRow: 32,
+  crest: 96,
+  /** A crest beside a team code: in a player's panel. */
+  crestSmall: 20,
+  /** The crest in a player card's portrait slot, until photos exist. */
+  crestSheet: 56,
+  /** Each team's crest in the Series page's scorebug (approved/series/, Scorebug). */
+  crestBug: 72,
+  /** The Series board (approved/series/, Layout): a crest in its head, the role spine, an event's centre
+   *  cell and the square its mark sits on, a role's row, a name's column (narrower with three games) and
+   *  the series total's column; a game line's crest; a mark in a cell and on its square; a role's icon in the spine. */
+  crestBand: 36,
+  seriesSpine: 96,
+  seriesRoleIcon: 40,
+  seriesEvent: 192,
+  seriesSquare: 32,
+  seriesRow: 72,
+  seriesName: 160,
+  seriesNameThree: 128,
+  seriesTotal: 72,
+  crestGame: 28,
+  seriesMark: 20,
+  seriesMarkSquare: 22,
+  /** The board's least width: narrower, as on a phone, it scrolls in its own box (#592). */
+  seriesBoard: 1080,
+  /** A game's row on the player's card under the Rift (approved/points/, What binds 5). */
+  rowGame: 32,
+  /** The player's card under the Rift (plate.md, The player's card): the crest in its head, Points' first
+   *  column (the game, its result and champion), a Transfers series cell and its crest, and its key. */
+  crestDock: 32,
+  cardGameCol: 280,
+  seriesCell: 56,
+  crestCell: 24,
+  /** Overall's tier crest (plate.md, Colour): 24 wide in a row, 48 on Home's head; 48 by 40, as its drawing. */
+  tierCrest: 24,
+  tierCrestHome: 48,
+  cardKey: 120,
+  /** A buff's gold icon (approved/pick-team/, Craig, 19 Nov 2026). */
+  buffIcon: 36,
+  /** The crest on a tapped player's card: as tall as his name and the line under it (approved/pick-team/). */
+  crestCard: 64,
+  /** Pick Team's column beside the Rift: the buffs, the bench, then Save (approved/pick-team/). */
+  pickColumn: 336,
+  /** Save team at the right of Card view's one bar (approved/pick-team/1440-cards.png). */
+  pickSave: 304,
+  /** Transfers' side column, the player list (approved/transfers/, What binds 8). */
+  transfersSide: 424,
+  /** A team's bar in Transfers' lists (plate.md, A team's colour). */
+  teamBarWide: 6,
+  /** Home's stream picker, beside the stream (approved/home/, What binds 2). */
+  streamPicker: 296,
+  /** A panel's grey sub-band over its rows (`Week 3`, `Next`, `Your players`), approved/home/. */
+  rowSub: 28,
+  /** The new look's shared parts (approved/home/; plate.md, Parts). A shirt on a tile of its team's colour:
+   *  in a starter's slot the tile's height and the shirt across it, and on a phone the tile's width and its
+   *  shirt; the small tile of a bench row and the warning bar, which is as tall, and its shirt, which the
+   *  bench's tile is as tall as; both on a phone, where the row is as tall as the tile. */
+  slotTile: 164,
+  slotTilePhone: 70,
+  slotShirtPhone: 66,
+  rowTile: 52,
+  rowShirt: 46,
+  rowTilePhone: 56,
+  rowShirtPhone: 50,
+  /** A starter's slot: its role's line, a series' line and the day's column in it; the slot as a row on a phone. */
+  slotRole: 44,
+  slotSeries: 34,
+  slotDay: 38,
+  slotPhone: 78,
+  /** A player's news across the foot of his tile (`Not starting`). */
+  newsStrip: 30,
+  /** The Captain's C in the new look: `markTile` on a starter's tile, this on a phone's; before a fact's word; beside a role's icon in the week's series. */
+  markSlotPhone: 24,
+  markFact: 22,
+  markSeries: 18,
+  /** The warning bar's triangle, and its box on a phone. */
+  warningSign: 28,
+  warningBoxPhone: 38,
+  /** A bench row's role column on a phone, so the tiles line up. */
+  benchRolePhone: 88,
+  /** A row with a big figure (`Free transfers`), and on a phone. */
+  figureRow: 50,
+  figureRowPhone: 46,
+  /** A ruled list row (Home's Leagues), and its move's column. */
+  listRow: 52,
+  listMove: 76,
+  /** The week's series, mirrored about its time: a row, the day's column, a team code's and the time's. */
+  mirrorRow: 46,
+  mirrorDay: 34,
+  mirrorCode: 50,
+  mirrorTime: 72,
+  /** The Overall line's tier crest, on Home's head and on a phone. */
+  overallCrest: 106,
+  overallCrestPhone: 50,
+} as const;

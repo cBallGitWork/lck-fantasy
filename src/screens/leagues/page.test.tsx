@@ -7,7 +7,7 @@ describe("the page", () => {
   test("LG-039: /leagues, as Leagues in the top bar, opens Overall on its Season tab, your leagues on the right, the sponsor and its note last (spec/08-leagues.md:156, :158)", async () => {
     const out = await htmlAt("/leagues");
     expect(out).toContain('data-screen="leagues"');
-    expectInOrder(plain(out), ["Leagues", "리그", "Overall", "Season", "Unkillable FC", "Your leagues", "Overall · Emerald I", "48,211", "6,904", "of 712,480", "Create a league", "Join a league", "Sponsor", "All sponsors are made up."]);
+    expectInOrder(plain(out), ["Leagues", "리그", "Overall", "Season", "Unkillable FC", "Your leagues", "Overall · Emerald I", "48,211", "6,904", "of 712,480", "Create a league", "Join a league"]);
     expect(out).toMatch(/leagues__list-row--on[^>]*>.*?Overall/);
     expect(out).toMatch(/aria-selected="true"[^>]*>Season</);
   });

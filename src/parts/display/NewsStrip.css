@@ -1,0 +1,18 @@
+/* A player's news (approved/home/): the dark plate, its triangle and its words yellow. */
+.news-strip {
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  background: var(--plate);
+  color: var(--warn);
+  font-weight: var(--w-heavy);
+  font-size: var(--size-sub);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.news-strip__note {
+  font-weight: var(--w-bold);
+}

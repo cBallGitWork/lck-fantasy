@@ -4,7 +4,7 @@ import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect } from "vitest";
 import { makeRouter } from "../app/router";
-import { NO_SIGN_IN, SignInProvider, TRUCK_HIRE, type SignIn } from "../parts";
+import { NO_SIGN_IN, SignInProvider, type SignIn } from "../parts";
 
 /** The app's router on the last of these addresses, the ones before it behind it in the history. */
 export const routerAt = (...entries: string[]) => makeRouter(createMemoryHistory({ initialEntries: entries, initialIndex: entries.length - 1 }));
@@ -62,8 +62,8 @@ export function expectDeadlinePart(out: string, local: string) {
 /** A handler that does nothing, for props a test doesn't press. */
 export const noop = () => {};
 
-/** Every "truck" in a screen's text outside the truck-hire credit: none, since a screen says Cheer and Jeer (plate.md, One name per thing). */
-export const trucksOutsideCredit = (out: string) => out.replaceAll(TRUCK_HIRE, "").match(/truck/gi) ?? [];
+/** Every "truck" in a screen's text: none, since a screen says Cheer and Jeer and the truck-hire credit is gone (spec/14). */
+export const trucksIn = (out: string) => out.match(/truck/gi) ?? [];
 
 /**
  * Presses the key a screen reader names `label` in what a hook-free part returns, as a click would: its `onClick`

@@ -34,7 +34,8 @@ export { Hint } from "./display/Hint";
 export { LeaveGuard, LeaveSheet, leavesPage } from "./controls/LeaveGuard";
 export { LinkGo } from "./controls/LinkGo";
 export { MainAction } from "./controls/MainAction";
-export { MeDot } from "./display/MeDot";
+export { Yours } from "./display/Yours";
+export { RegionBadge } from "./display/RegionBadge";
 export { BirthdayBanner } from "./display/BirthdayBanner";
 export { Cake } from "./display/Cake";
 export { Menu, type MenuItem } from "./controls/Menu";
@@ -73,6 +74,8 @@ export { MoveMark, PriceMove, RankMove } from "./display/Move";
 export { RowPlayer } from "./display/RowPlayer";
 export { browserStorage, rememberedView, rememberView, VIEW_KEYS } from "./util/rememberedView";
 export { OutlinedKey } from "./controls/OutlinedKey";
+export { Backdrop } from "./frame/Backdrop";
+export { FootBar } from "./frame/FootBar";
 export { PageFrame } from "./frame/PageFrame";
 export { PageHead, type WeekNav } from "./frame/PageHead";
 export { Panel } from "./frame/Panel";
@@ -86,10 +89,7 @@ export { SectionHead } from "./frame/SectionHead";
 export { SeriesList, type SeriesRow, type SeriesState } from "./display/SeriesList";
 export { SeriesPanel } from "./display/SeriesPanel";
 export { beyondStrip, SeriesStrip, type StripNext, type StripPast } from "./display/SeriesStrip";
-export { CHEER_KINDS, Led, TruckHire } from "./display/Led";
 export { SideSection } from "./frame/SideSection";
-export { SideSponsor } from "./frame/SideSponsor";
-export { SponsorNote } from "./frame/SponsorNote";
 export { Empty, ErrorState, Loading } from "./display/States";
 export { NoSuchPage } from "./frame/NoSuchPage";
 export { Table, type Column } from "./display/Table";
@@ -111,6 +111,7 @@ export {
   CARD_WORDS,
   CHEER_KEY,
   CHEER_LABEL,
+  CHEER_KINDS,
   CHEER_WORD,
   CHEERS_RECEIVED,
   type CheerKind,
@@ -134,10 +135,23 @@ export {
   FIGHTING,
   tierName,
   topping,
-  TRUCK_HIRE,
   VERSUS,
   weekLine,
   weekName,
   weekSeries,
   YOUR_TIME,
 } from "./words";
+// The new look's shared display parts (docs/design/approved/home/; issue 865).
+export { BenchRow } from "./display/BenchRow";
+export { CaptainMark } from "./display/CaptainMark";
+export { FigureRow } from "./display/FigureRow";
+export { ListRow } from "./display/ListRow";
+export { NewsStrip, type PlayerNews } from "./display/NewsStrip";
+export { OverallLine } from "./display/OverallLine";
+export { PlayerName } from "./display/PlayerName";
+export { SeriesMirror, type MirrorSeries, type MirrorStarter } from "./display/SeriesMirror";
+export { ShirtTile, takesPaleKeyline } from "./display/ShirtTile";
+export { StarterSlot, type SlotSeries } from "./display/StarterSlot";
+export { WarningBar } from "./display/WarningBar";
+export { WarningTriangle } from "./display/WarningTriangle";
+export { CAPTAIN_MARK, seriesSaid, starterSaid } from "./words";

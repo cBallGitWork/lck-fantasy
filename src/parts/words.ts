@@ -8,12 +8,8 @@ import { PRODUCT } from "../paths";
 export const WORDS = {
   /** The page frame's first link, unseen until focused. */
   skip: "Skip to content",
-  /** Before the sponsor in the top bar. */
-  presentedBy: "presented by",
-  /** The top bar's items folded into one key, on a window narrower than the bar (approved/pick-team/390.png). */
-  menu: "Menu ▾",
-  /** A sponsor's dashed slot until its name is approved. */
-  sponsor: "Sponsor",
+  /** The top bar's region switcher, for a screen reader. */
+  region: "Region",
   /** The deadline's word, before its time. */
   deadline: "Deadline",
   /** A loading state's name for a screen reader. */
@@ -146,9 +142,6 @@ export const SAVED_NEWS = "Saved";
 /** The sheet that asks before a page with changes not saved is left, as FPL (spec/12, Pick Team and Transfers; Settings). */
 export const LEAVE_WORDS = { title: "Leave without saving?", stay: "Stay", leave: "Leave" } as const;
 
-/** Ends a page that shows a sponsor (spec/13). */
-export const SPONSOR_NOTE = "All sponsors are made up.";
-
 /** A pop-up's or a panel's ✕, for a screen reader. */
 export const CLOSE = "Close";
 
@@ -200,6 +193,8 @@ export const openRow = (name: string) => `${WORDS.open} ${name}`;
 /** The kinds a manager sends; a sponsor cheer sends itself (spec/14). */
 export type CheerKind = "cheer" | "jeer";
 
+export const CHEER_KINDS: readonly CheerKind[] = ["cheer", "jeer"];
+
 export const CHEER_WORD: Record<CheerKind, string> = { cheer: "Cheer", jeer: "Jeer" };
 
 /** The picker's title and the key's name for a screen reader, with the manager's name: `Cheer or jeer Jae Kim`. */
@@ -219,9 +214,6 @@ export const topping = (league: string) => `topping ${league}`;
 
 /** The cheer that ends a line, its region's own (spec/09, spec/16): the one `!` the voice allows. */
 export const FIGHTING = KOREAN ? "화이팅!" : "FIGHTING!";
-
-/** The only place a screen says Truck (plate.md, One name per thing): the credit's words. */
-export const TRUCK_HIRE = "Truck hire by";
 
 /** Each Overall tier's name and hangul, as the LoL client says them (spec/08, Overall tiers). */
 export const TIER_WORDS: Record<TierName, { name: string; hangul: string }> = {
@@ -259,3 +251,12 @@ export function tierHangul(tier: Tier): string | null {
 
 /** A squad page once the season's last deadline has passed: nothing is left to pick. */
 export const SEASON_OVER = { title: "The season's over", line: "Every deadline has passed." } as const;
+
+/** The Captain's mark: the letter on the round gold C, and its name for a screen reader (spec/04, The name). */
+export const CAPTAIN_MARK = { letter: "C", name: "Captain" } as const;
+
+/** One of your starters beside his team in the week's series, as a screen reader says him: `T1 Faker, Mid, Captain, Not starting`. */
+export const starterSaid = (team: string, name: string, facts: readonly string[]) => [`${team} ${name}`, ...facts].join(", ");
+
+/** A series' row as a screen reader says its link: `T1 v KT, Wed 10:30am`. */
+export const seriesSaid = (home: string, away: string, when: string) => `${faceOff(home, away)}, ${when}`;

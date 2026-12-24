@@ -28,8 +28,6 @@ const SIDE_TAIL = [
   "HLE v NS",
   "BRO v BFX",
   "KRX v DNS",
-  "Sponsor",
-  "All sponsors are made up.",
 ];
 
 const FAKER_CARD = [

@@ -1,0 +1,59 @@
+/* A shirt on a tile of its team's colour (approved/home/). The line round the shirt follows the shirt's own shape:
+   four hard shadows, one each way. */
+.shirt-tile {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+}
+.shirt-tile__shirt {
+  display: block;
+  max-width: 100%;
+  aspect-ratio: 1;
+  filter: drop-shadow(var(--m-rule-heavy) 0 0 var(--keyline)) drop-shadow(calc(-1 * var(--m-rule-heavy)) 0 0 var(--keyline)) drop-shadow(0 var(--m-rule-heavy) 0 var(--keyline))
+    drop-shadow(0 calc(-1 * var(--m-rule-heavy)) 0 var(--keyline));
+}
+/* A near-black tile (G2): the line is pale. */
+.shirt-tile--pale .shirt-tile__shirt {
+  filter: drop-shadow(var(--m-rule-heavy) 0 0 var(--keyline-pale)) drop-shadow(calc(-1 * var(--m-rule-heavy)) 0 0 var(--keyline-pale)) drop-shadow(0 var(--m-rule-heavy) 0 var(--keyline-pale))
+    drop-shadow(0 calc(-1 * var(--m-rule-heavy)) 0 var(--keyline-pale));
+}
+/* A starter's tile: as wide as its slot. */
+.shirt-tile--slot {
+  height: var(--m-slot-tile);
+}
+.shirt-tile--slot .shirt-tile__shirt {
+  width: var(--m-slot-tile);
+}
+/* A bench row's and the warning bar's. */
+.shirt-tile--row {
+  width: var(--m-row-tile);
+  height: var(--m-row-shirt);
+}
+.shirt-tile--row .shirt-tile__shirt {
+  width: var(--m-row-shirt);
+}
+/* The phone: a starter's tile leads his row and is as tall; the small tile is square, as tall as its row. */
+@media (max-width: 600px) {
+  .shirt-tile--slot {
+    align-self: stretch;
+    width: var(--m-slot-tile-phone);
+    height: auto;
+  }
+  .shirt-tile--slot .shirt-tile__shirt {
+    width: var(--m-slot-shirt-phone);
+  }
+  .shirt-tile--row {
+    align-self: stretch;
+    width: var(--m-row-tile-phone);
+    height: auto;
+  }
+  .shirt-tile--row .shirt-tile__shirt {
+    width: var(--m-row-shirt-phone);
+  }
+  .shirt-tile--pale .shirt-tile__shirt {
+    filter: drop-shadow(var(--m-rule) 0 0 var(--keyline-pale)) drop-shadow(calc(-1 * var(--m-rule)) 0 0 var(--keyline-pale)) drop-shadow(0 var(--m-rule) 0 var(--keyline-pale))
+      drop-shadow(0 calc(-1 * var(--m-rule)) 0 var(--keyline-pale));
+  }
+}

@@ -1,4 +1,4 @@
-import { CHEER_KEY, CHEER_LABEL, CHEER_WORD, type CheerKind, count, DOT, Led, LinkGo, NotFinalTag, Panel, pct, pointsOf, TruckHire, weekName } from "../../parts";
+import { CHEER_KEY, CHEER_LABEL, CHEER_WORD, type CheerKind, count, DOT, LinkGo, NotFinalTag, Panel, pct, pointsOf, weekName } from "../../parts";
 import { PATHS } from "../../paths";
 import type { FeedItem, HomeFollowing, ManagersWeek } from "./types";
 import { FactLabel, Who } from "./who";
@@ -43,7 +43,7 @@ export function FeedRow({ item, sent, onCheer }: { item: FeedItem } & Cheering) 
 export function Following({ following, ...cheering }: { following: HomeFollowing } & Cheering) {
   const { received } = following;
   return (
-    <Panel title={WORDS.following} band className="home__panel">
+    <Panel title={WORDS.following} className="home__panel">
       <table className="panel__rows home__rows">
         <thead>
           <tr className="home__sub">
@@ -68,13 +68,12 @@ export function Following({ following, ...cheering }: { following: HomeFollowing
       </table>
       {received && (
         <div className="home__received">
-          <Led>{received.line}</Led>
+          <b>{received.line}</b>
           <p className="home__received-by quiet">
             {fromLine(CHEER_WORD[received.cheer], received.from)}
             {DOT}
             {weekName(received.week)}
           </p>
-          <TruckHire />
         </div>
       )}
       <p className="home__foot">
@@ -87,7 +86,7 @@ export function Following({ following, ...cheering }: { following: HomeFollowing
 /** All managers (What binds 4): Most captained as a share under the week it was set for; Most bought and Most sold as counts under `Week N so far`. */
 export function AllManagers({ weeks }: { weeks: ManagersWeek[] }) {
   return (
-    <Panel title={WORDS.allManagers} band className="home__panel">
+    <Panel title={WORDS.allManagers} className="home__panel">
       <table className="panel__rows home__rows">
         {weeks.map((w) => (
           <tbody key={w.week}>

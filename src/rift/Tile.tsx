@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { Cake, cx, MeDot, selectable } from "../parts";
+import { Cake, cx, Yours, selectable } from "../parts";
 import { measure } from "../theme/tokens";
 import { MarkBadge, type Mark } from "./MarkBadge";
 import { RiftMap } from "./RiftMap";
@@ -95,10 +95,10 @@ export function Tile(p: TileProps) {
         {p.mark && <MarkBadge mark={p.mark} size="tile" className="tile__mark" />}
         <Shirt team={p.team} kit />
       </div>
-      <div className="tile__name" title={p.name}>
+      <div className={cx("tile__name", p.me && "yours")} title={p.name}>
         {p.team && <span className="tile__team">{p.team} </span>}
         {p.name}
-        {p.me && <MeDot />}
+        {p.me && <Yours />}
         <Cake name={p.name} />
       </div>
       {p.points !== undefined && <div className="tile__points num">{p.points}</div>}

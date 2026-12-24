@@ -1,0 +1,21 @@
+/* A row with a big figure (approved/home/): the label, then the figure hard right, a thin rule under. */
+.figure-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--m-figure-row);
+  border-bottom: var(--m-rule) solid var(--rule);
+  font-size: var(--size-lead);
+  font-weight: var(--w-semi);
+}
+.figure-row__figure {
+  font-size: var(--size-mark);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+@media (max-width: 600px) {
+  .figure-row {
+    height: var(--m-figure-row-phone);
+    font-size: var(--size-body);
+  }
+}

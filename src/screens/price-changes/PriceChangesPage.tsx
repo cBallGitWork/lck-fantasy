@@ -1,5 +1,5 @@
 import { SIGNED_IN } from "../../fixtures/week3";
-import { Cake, type Column, cx, Empty, GoLink, LinkGo, MeDot, money, MoveMark, mToWon, PageFrame, PageHead, pct, Table, TeamCode, Time, WeekStep } from "../../parts";
+import { Cake, type Column, cx, Empty, GoLink, LinkGo, Yours, money, MoveMark, mToWon, PageFrame, PageHead, pct, Table, TeamCode, Time, WeekStep } from "../../parts";
 import { cardGo, type Go } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { PriceMove, PriceWeek } from "./fixtures";
@@ -27,7 +27,7 @@ const COLUMNS: Column<PriceMove>[] = [
           {row.name}
           <Cake name={row.name} />
         </GoLink>
-        {row.mine && <MeDot />}
+        {row.mine && <Yours />}
         <small className="price-changes__meta quiet">{ROLE_NAME[row.role]}</small>
       </>
     ),
@@ -42,7 +42,7 @@ function MoveList({ kind, title, rows }: { kind: "rise" | "fall"; title: string;
   return (
     <section className={cx("price-changes__list", `price-changes__list--${kind}`)}>
       <h2 className="price-changes__list-title">{title}</h2>
-      {rows.length === 0 ? <Empty title={WORDS.noMoves} /> : <Table columns={COLUMNS} rows={biggestFirst(rows)} rowKey={(row) => row.id} label={title} />}
+      {rows.length === 0 ? <Empty title={WORDS.noMoves} /> : <Table columns={COLUMNS} rows={biggestFirst(rows)} rowKey={(row) => row.id} selected={(row) => row.mine === true} label={title} />}
     </section>
   );
 }

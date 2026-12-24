@@ -88,6 +88,7 @@ this table.
 | `--star` | #FFD24A | #8A5F00 | Star's star |
 | `--lit`, `--lit-ink` | #5145C8, #FFFFFF | #0B1238, #FFFFFF | yours inside a line: the lit chip, the lit time of a series you have players in |
 | `--keyline` | #1B1730 | #0B1238 | the line round a shirt on its team's colour |
+| `--keyline-pale` | white at 62% | white at 62% | the line round a shirt on a near-black tile (G2); a team's bar's edge on the dark plate |
 | `--bar-edge` | none | navy at 45% | the line that holds a pale team bar off a pale ground |
 | `--scrim` | near-black at 72% | navy at 64% | the page behind a sheet |
 | `--screen` | #07060F | #0B1238 | a video's own dark |

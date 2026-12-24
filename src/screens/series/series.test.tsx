@@ -133,10 +133,10 @@ describe("final, 2–0 (1440.png)", () => {
     expect(out.match(/series__ev--ruled/g)).toHaveLength(1);
   });
 
-  test("links each name on Events to its card and dots your players", () => {
+  test("links each name on Events to its card and marks your players as yours", () => {
     expect(out).toContain('href="/player/faker"');
     expect(out).toContain('href="/coach/kkoma"');
-    expect(out.split(EVENT.firstBlood)[0]).toMatch(/href="\/player\/faker"[^>]*><b>Faker<\/b><\/a><span class="me-dot"/);
+    expect(out.split(EVENT.firstBlood)[0]).toMatch(/<a(?=[^>]*href="\/player\/faker")(?=[^>]*class="hit-target yours")[^>]*><b>Faker<\/b><\/a><span class="unseen" role="img" aria-label="Your player"/);
   });
 });
 

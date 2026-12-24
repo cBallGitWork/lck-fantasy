@@ -9,7 +9,7 @@ const WEEK_FACT: Record<WeekPick["label"], FactKind> = { Star: "star", Flop: "fl
 /** Your week, below the series (approved/points/, What binds 9): Stars, the Flop and Killers, the word and mark on each group's first row only and no rule inside a group, then the player as `T1 Faker`, his points and his effective ownership; no dot. */
 export function YourWeek({ picks }: { picks: WeekPick[] }) {
   return (
-    <Panel title={WORDS.yourWeek} band className="points__side">
+    <Panel title={WORDS.yourWeek} className="points__side">
       <Table
         own="panel__rows points__picks"
         rows={picks.map((pick, i) => ({ pick, first: picks[i - 1]?.label !== pick.label }))}
@@ -43,7 +43,7 @@ export function Leagues({ leagues, tierGaps }: Pick<PointsData, "leagues" | "tie
     tierGaps.demote && { ...tierGaps.demote, words: WORDS.ptsClearOf },
   ].filter((gap) => gap !== null);
   return (
-    <Panel title={WORDS.leagues} band className="points__side">
+    <Panel title={WORDS.leagues} className="points__side">
       <Table
         own="panel__rows"
         rows={leagues}

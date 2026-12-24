@@ -1,0 +1,27 @@
+/* The desk draws its keys in the page: no foot bar. */
+.foot-bar {
+  display: none;
+}
+/* The phone: one row of keys, each a share of the width and 44 or more high, over the page on its own ground. */
+@media (max-width: 600px) {
+  .foot-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 5;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: var(--s-3);
+    height: var(--m-foot-bar);
+    padding: var(--s-3) var(--s-4);
+    background: var(--ground) fixed;
+    border-top: var(--m-rule) solid var(--rule);
+  }
+  .foot-bar > * {
+    min-height: var(--m-target-phone);
+  }
+  /* The page's foot ends clear of the bar. */
+  .page-frame:has(.foot-bar) + .page-frame__foot {
+    margin-bottom: var(--m-foot-bar);
+  }
+}

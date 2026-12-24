@@ -1,5 +1,5 @@
 import { useId, useState, type ChangeEvent, type ReactNode } from "react";
-import { Cake, type Column, cx, Empty, GoLink, MeDot, money, NONE, oneDecimal, PageFrame, PageHead, pct, perGame, pointsOf, PriceMove, score, Table, TabPanel, Tabs, TeamCode, ViewToggle } from "../../parts";
+import { Cake, type Column, cx, Empty, GoLink, Yours, money, NONE, oneDecimal, PageFrame, PageHead, pct, perGame, pointsOf, PriceMove, score, Table, TabPanel, Tabs, TeamCode, ViewToggle } from "../../parts";
 import { cardGo, PATHS } from "../../paths";
 import { ROLE_KEYS, ROLE_NAME, RoleIcon, type RoleKey } from "../../rift";
 import {
@@ -64,6 +64,7 @@ export function StatsPage({ account, view, rows, spans, onChange }: StatsPagePro
                 columns={columns(view, onChange)}
                 rows={pageRows(listed, page)}
                 rowKey={(r) => r.id}
+                selected={(r) => r.mine}
                 stickyHead
                 stickyFirst
                 label={TAB_NAMES[view.tab]}
@@ -227,7 +228,7 @@ function Lead({ row }: { row: Ranked }) {
       <small className="stats__team quiet num">
         <TeamCode team={row.team} />
       </small>
-      {row.mine && <MeDot />}
+      {row.mine && <Yours />}
     </span>
   );
 }

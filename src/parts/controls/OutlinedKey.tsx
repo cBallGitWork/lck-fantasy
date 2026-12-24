@@ -4,7 +4,7 @@ import "./OutlinedKey.css";
 
 /**
  * Any action but the screen's main one: an outlined key (`Join a league`, `Copy link`). Disabled,
- * it is mid on fill with no edge (`.key-off`), and the reason beside it. `ends`: a key that ends
+ * it is grey (`.key-off`), and the reason beside it. `ends`: a key that ends
  * something, in its confirm sheet, with a `--down` edge (`Delete league`; plate.md, Parts). `small`:
  * a key on a table's row (Leagues' `Remove`).
  */

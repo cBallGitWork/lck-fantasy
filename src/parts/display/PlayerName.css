@@ -1,0 +1,23 @@
+/* A player in a line (approved/home/): the bar, the code, the name in the wide face, set a step smaller as it runs wide. */
+.player-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--size-lead);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+/* The bar's edge holds a pale team's bar off a pale ground. */
+.player-name > .team-bar {
+  margin-right: 0;
+  box-shadow: 0 0 0 var(--m-rule) var(--bar-edge);
+}
+.player-name__team {
+  font-weight: var(--w-bold);
+}
+.player-name__name {
+  font-family: var(--font-display);
+  font-size: var(--size-body);
+  font-weight: var(--w-heavy);
+  letter-spacing: var(--track-head);
+}

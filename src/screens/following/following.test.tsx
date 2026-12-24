@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { expectDeadlinePart, expectInOrder, html, noop, text, trucksOutsideCredit } from "../../testing/render";
+import { expectDeadlinePart, expectInOrder, html, noop, text, trucksIn } from "../../testing/render";
 import { accept, decline, movesSummary, playerPoints, receiverLine, removeFollower, sendCheer, unfollow, type DeadlineItem } from "./feed";
 import { FOLLOWING, PICKER_AS_DRAWN } from "./fixtures";
 import { FollowingScreen } from ".";
@@ -73,7 +73,7 @@ describe("the page (1440.png)", () => {
     expect(html(view())).toContain('Ended <span class="time">Sat 10:20am</span>');
   });
 
-  test("shows requests, cheers and jeers, following and followers on the right, then the sponsor note", () => {
+  test("shows requests, cheers and jeers, following and followers on the right, with no truck-hire credit or sponsor note", () => {
     expectInOrder(out, [
       "Requests2",
       "Ella Wong",
@@ -84,10 +84,8 @@ describe("the page (1440.png)", () => {
       "Cheers and jeers",
       "CHOVY CS. RULER DPS. YOUR SQUAD. 화이팅!",
       "Cheer from Minji Park",
-      "Truck hire by Sponsor",
       "−6 FOR A SIDEWAYS TRANSFER. WHO SIGNED THIS OFF?",
       "Jeer from Dan Okafor",
-      "Truck hire by Sponsor",
       "WINNER WINNER, GANK CHICKEN. 98 PTS.",
       "Sponsor cheer for topping Pub League",
       "갱 치킨 Gank Chicken",
@@ -104,7 +102,6 @@ describe("the page (1440.png)", () => {
       "Sam Hill",
       "Priya Shah",
       "Zeus Juice",
-      "All sponsors are made up.",
     ]);
   });
 
@@ -128,22 +125,21 @@ describe("the page (1440.png)", () => {
     expect(page).toContain('href="/manager/priya"');
   });
 
-  test("draws each cheer and jeer received on the shared LED panel", () => {
-    expect(html(view())).toContain('<div class="led">−6 FOR A SIDEWAYS TRANSFER. WHO SIGNED THIS OFF?</div>');
+  test("draws each cheer and jeer received as a plain bold line, with no lit panel (spec/14)", () => {
+    expect(html(view())).toContain("<b>−6 FOR A SIDEWAYS TRANSFER. WHO SIGNED THIS OFF?</b>");
+    expect(html(view())).not.toContain('class="led');
   });
 
-  test("a sponsor cheer's panel credits only the sponsor, as its sender: no truck-hire line", () => {
+  test("a sponsor cheer's row credits only the sponsor, as its sender", () => {
     const panels = html(view()).split('<div class="following__parked">').slice(1);
     const sponsor = panels.filter((p) => p.includes("Sponsor cheer"));
     expect(sponsor).toHaveLength(1);
     expect(sponsor[0]).toContain("갱 치킨 Gank Chicken");
-    expect(sponsor[0]).not.toContain("Truck hire");
-    expect(panels.filter((p) => p.includes("Truck hire"))).toHaveLength(2);
   });
 
-  test("says Truck only in the truck-hire credit, a sponsor placeholder until its name is approved", () => {
-    expect(trucksOutsideCredit(text(view()))).toEqual([]);
-    expect(html(view())).toContain('Truck hire by <span class="placeholder quiet">Sponsor</span>');
+  test("never says Truck, and draws no sponsor's slot (spec/13, spec/14)", () => {
+    expect(trucksIn(text(view()))).toEqual([]);
+    expect(html(view())).not.toContain('class="placeholder');
   });
 
   test("the screen renders on its fixture", () => {
@@ -182,7 +178,7 @@ describe("the cheer picker (1440-truck.png)", () => {
       "Cancel",
       "Send",
     ]);
-    expect(trucksOutsideCredit(text(picker))).toEqual([]);
+    expect(trucksIn(text(picker))).toEqual([]);
   });
 
   test("Jeer is chosen, its first line picked, and no cheer line shows", () => {
@@ -190,7 +186,7 @@ describe("the cheer picker (1440-truck.png)", () => {
     expect(out).toMatch(/aria-pressed="true"[^>]*>Jeer/);
     expect(out.match(/checked=""/g)).toHaveLength(1);
     expect(out).not.toContain("KERIA-TIER");
-    expect(out).toContain('<div class="led led--big">MANAGEMENT MUST EXPLAIN THIS CAPTAIN PICK. 2 PTS.</div>');
+    expect(out).toContain('<div class="following__preview"><b>MANAGEMENT MUST EXPLAIN THIS CAPTAIN PICK. 2 PTS.</b></div>');
   });
 
   test("Send waits for a line", () => {

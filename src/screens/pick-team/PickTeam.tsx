@@ -1,5 +1,5 @@
 import { useReducer, useState } from "react";
-import { cx, Deadline, LeaveGuard, MainAction, PageFrame, PageHead, Panel, SAVED_NEWS, SeriesList, SideSponsor, useAnnounce, useDeadline, useToast, ViewToggle, type SaveOutcome } from "../../parts";
+import { cx, Deadline, LeaveGuard, MainAction, PageFrame, PageHead, Panel, SAVED_NEWS, SeriesList, useAnnounce, useDeadline, useToast, ViewToggle, type SaveOutcome } from "../../parts";
 import { DoubleCaptainOn, VIEWS as BOARD_VIEWS } from "../../rift";
 import { Bench, CardBoard, RiftBoard } from "./boards";
 import { Buffs } from "./Buffs";
@@ -34,7 +34,6 @@ export function PickTeamView({ data, state, dispatch, locked = false }: ViewProp
       active="pickTeam"
       account={data.account}
       stackNarrow
-      sponsorNoted
       side={
         <>
           {selected && <PlayerCard state={state} dispatch={dispatch} player={selected} />}
@@ -43,7 +42,6 @@ export function PickTeamView({ data, state, dispatch, locked = false }: ViewProp
               <SeriesList series={data.series} />
             </Panel>
           )}
-          <SideSponsor />
         </>
       }
     >

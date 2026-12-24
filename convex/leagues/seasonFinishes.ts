@@ -22,7 +22,7 @@ interface Finisher {
 }
 
 /** One page of Overall's members who scored in the season, with the gameweeks it ran over and its tier cut-offs. */
-interface FinishersPage {
+export interface FinishersPage {
   finishers: Finisher[];
   range: { first: number; last: number };
   cutoffs: TierCutoff[];
@@ -30,12 +30,13 @@ interface FinishersPage {
   isDone: boolean;
 }
 
-/** One page of the season's Overall table: each member whose first gameweek is in the season, as the table ranks them. */
+/** One page of the season's Overall table, or split `split`'s: each member whose first gameweek is in it, as the table ranks them. */
 export const finishersPage = internalQuery({
-  args: { season: v.id("seasons"), paginationOpts: paginationOptsValidator },
-  handler: async (ctx, { season: seasonId, paginationOpts }): Promise<FinishersPage> => {
+  args: { season: v.id("seasons"), split: v.optional(v.number()), paginationOpts: paginationOptsValidator },
+  handler: async (ctx, { season: seasonId, split, paginationOpts }): Promise<FinishersPage> => {
     const { season } = await requireSeasonById(ctx, seasonId, "A final rank");
-    const weeks = await gameweeksOf(ctx, seasonId);
+    const weeks = (await gameweeksOf(ctx, seasonId)).filter((gameweek) => split === undefined || gameweek.split === split);
+    if (weeks.length === 0) throw new Error(`Season ${seasonId} has no split ${split}.`);
     const range = { first: weeks[0]!.number, last: weeks.at(-1)!.number };
     const base = { range, cutoffs: season.settings.tierCutoffs };
     const overall = await ctx.db.query("leagues").withIndex("by_kind", (q) => q.eq("season", seasonId).eq("kind", "overall")).first();

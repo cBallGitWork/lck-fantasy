@@ -14,4 +14,14 @@ export const DISCORD_ISSUER = "https://discord.com";
 /** The sign-ins, as Convex Auth configures them. */
 export const PROVIDERS = [Google, Discord({ issuer: DISCORD_ISSUER })];
 
-export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({ providers: PROVIDERS });
+/**
+ * Google and Discord also send the person's name and picture, which Convex Auth would keep. Flol keeps the
+ * email and account id alone (docs/legal/privacy.md; Craig, 24 Dec 2026), so both are cleared in the same
+ * transaction that saves them, and from an account saved before this at its next sign-in.
+ */
+export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
+  providers: PROVIDERS,
+  callbacks: {
+    afterUserCreatedOrUpdated: (ctx, { userId }) => ctx.db.patch(userId, { name: undefined, image: undefined }),
+  },
+});

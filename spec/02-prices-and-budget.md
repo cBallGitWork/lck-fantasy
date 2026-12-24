@@ -26,7 +26,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 - An admin's player move stands when the season file is loaded again (Craig, 23 Dec 2026). The file
   still sets his price; a later split's prices name his team afresh. Example: an admin moves Zeus to
   T1, and a file still listing him with Hanwha Life leaves him at T1.
-- A rookie with no data is priced by hand.
+- A rookie with no data is priced by hand. Until Craig does, he takes a stand-in price: the formula's
+  on the record of whoever played his role for his team in the last two seasons (Craig, 24 Dec 2026).
+  Example: Sharvel is priced as a Gen.G jungler, on Canyon's record there.
 - One command writes the formula's prices into the competition's data file (such as
   `data/lck/season-2027.json`); Craig changes any price there, and prices each rookie, before the
   competition opens. There is no admin screen for it (Craig, 10 Dec 2026).

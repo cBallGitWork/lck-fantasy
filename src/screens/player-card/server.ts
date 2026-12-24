@@ -2,13 +2,11 @@
 // Pure, so it is tested without a deployment. The server keeps no news, past seasons, legal name, photo, K/D/A by
 // series, points by line or the week's transfers, so the card leaves them out.
 import { pickKey } from "../../../convex/squads/squad";
-import { REGION_SEASON } from "../../../shared/region";
 import { NONE } from "../../parts";
 import { rankedAmong } from "../../rift";
-import { comingRowsOf, headOf, outcomeOf, playedRowsOf, STRIP, weekRowsOf } from "../../server/card";
+import { comingRowsOf, headOf, historyTitle, outcomeOf, playedRowsOf, STRIP, weekRowsOf } from "../../server/card";
 import { clockOf } from "../../server/games";
 import type { CardReads } from "../../server/useCard";
-import { splitName } from "../../server/week";
 import type { CardGame, CardWeek, PlayerCardData } from "./card";
 import { LINE_NAMES } from "./words";
 
@@ -60,7 +58,7 @@ export function playerCardOf(reads: CardReads): PlayerCardData {
     thisWeek: thisWeekOf(reads),
     fixtures: coming,
     history: {
-      competition: `${splitName(schedule.split)} ${REGION_SEASON.year}`,
+      competition: historyTitle(schedule),
       rows: played
         .filter((row) => !row.live)
         .reverse()

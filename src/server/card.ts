@@ -4,12 +4,12 @@ import type { SeasonSchedule } from "../../convex/gameweeks/seasonSchedule";
 import type { PickSeriesPoints, SeasonStats, StatsPick } from "../../convex/gameweeks/weekStats";
 import { pickKey, type Pick } from "../../convex/squads/squad";
 import { WON_PER_M } from "../../shared/money";
-import { SEASON_DATA } from "../../shared/region";
+import { REGION_SEASON, SEASON_DATA } from "../../shared/region";
 import { momentIn, sum, type Score } from "../parts";
 import { RIFT_SLOT_OF, type PersonRole } from "../rift";
 import { rowsOf } from "../screens/lck-hub/server";
 import type { ShownGame, ShownPick, ShownSeries, ShownWeek } from "./liveWeek";
-import { pageId, type ServerWeek } from "./week";
+import { pageId, splitName, type ServerWeek } from "./week";
 
 /** The games of a series that count, as the season's data holds it (spec/05). */
 export const BEST_GAMES = SEASON_DATA.settings.scoring.series.bestGames;
@@ -168,6 +168,9 @@ export function comingRowsOf(schedule: SeasonSchedule, team: string, now: number
       id, week: gameweek, day: dayOf(startsAt, zone), opponent: teams.find((code) => code !== team)!, local: momentIn(startsAt, zone, { day: false }), ...(bestOf !== undefined && { bestOf }),
     }));
 }
+
+/** History's head: the split being played and its year, `Split 1 2027`. */
+export const historyTitle = (schedule: SeasonSchedule) => `${splitName(schedule.split)} ${REGION_SEASON.year}`;
 
 /** The last 3 and the next 3, as the strip shows them (spec/12, Front). */
 export const STRIP = 3;

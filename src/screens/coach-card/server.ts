@@ -2,13 +2,12 @@
 // tested without a deployment. The server keeps no news, past seasons, legal name or the week's transfers, nor
 // points by game line, so the card leaves them out; the series lines' points are their count by their value.
 import { pickKey } from "../../../convex/squads/squad";
-import { REGION_SEASON, SEASON_DATA } from "../../../shared/region";
+import { SEASON_DATA } from "../../../shared/region";
 import { bestOf } from "../../parts";
 import { PERSON_ROLES } from "../../rift";
-import { comingRowsOf, headOf, heldKeys, outcomeOf, playedRowsOf, STRIP, teammatesOf, weekRowsOf } from "../../server/card";
+import { comingRowsOf, headOf, heldKeys, historyTitle, outcomeOf, playedRowsOf, STRIP, teammatesOf, weekRowsOf } from "../../server/card";
 import { clockOf, wordsOf } from "../../server/games";
 import type { CardReads } from "../../server/useCard";
-import { splitName } from "../../server/week";
 import type { CoachCardData, CoachWeek, RosterRow } from "./types";
 import { LINE_NAMES, WORDS } from "./words";
 
@@ -69,7 +68,7 @@ export function coachCardOf(reads: CardReads, id: string): CoachCardData {
     week: thisWeekOf(reads),
     fixtures: coming.map(({ bestOf: length, ...row }) => ({ ...row, ...(length !== undefined && { format: bestOf(length) }) })),
     history: {
-      competition: `${splitName(schedule.split)} ${REGION_SEASON.year}`,
+      competition: historyTitle(schedule),
       rows: [...played].reverse(),
       past: [],
     },

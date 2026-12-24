@@ -18,6 +18,12 @@ export function TileTotal({ player }: { player: PointsPlayer }) {
   );
 }
 
+/** Under a tile's total, every opponent of his week, played or to come: `v HLE, DK` (Craig, 24 Dec 2026); a dash where his team has none. */
+export function TileOpponents({ player: { series, satOut } }: { player: PointsPlayer }) {
+  if (satOut) return <>{WORDS.didntPlay}</>;
+  return <>{series.length > 0 ? against(series.map((s) => s.opponent)) : NONE}</>;
+}
+
 /** Each series' points after its opponent, as a lineup card shows them: `v HLE 12 · v DK 5`; a dash for one still to come. */
 export function SeriesLine({ series, satOut }: { series: PointsSeries[]; satOut: boolean }) {
   if (satOut) return <>{WORDS.didntPlay}</>;
@@ -40,7 +46,7 @@ interface TeamProps {
   onOpen: (name: string) => void;
 }
 
-/** Rift view: each starter in his lane, his week's total on his band. */
+/** Rift view: each starter in his lane, his week's total on his band and his opponents under it. */
 export function PointsRift({ starters, open, onOpen }: TeamProps) {
   return (
     <Rift>
@@ -53,7 +59,8 @@ export function PointsRift({ starters, open, onOpen }: TeamProps) {
           at={RIFT_SLOTS[p.slot]}
           mark={p.mark}
           points={<TileTotal player={p} />}
-          line={p.satOut ? WORDS.didntPlay : undefined}
+          line={<TileOpponents player={p} />}
+          wholeLine
           selected={p.name === open}
           onSelect={() => onOpen(p.name)}
         />

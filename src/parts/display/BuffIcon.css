@@ -1,4 +1,4 @@
-/* A buff's gold icon (plate.md, A buff). */
+/* A buff's icon, in ink. */
 .buff-icon {
   flex: none;
   color: var(--ink);
@@ -17,10 +17,10 @@
   opacity: var(--opacity-buff-icon-back);
 }
 .buff-icon__coin {
-  stroke: var(--bg);
+  stroke: var(--ground-flat);
   stroke-width: var(--stroke-coin);
 }
 .buff-icon__cut {
-  stroke: var(--bg);
+  stroke: var(--ground-flat);
   stroke-width: var(--stroke-cut);
 }

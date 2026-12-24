@@ -3,10 +3,10 @@
 
 .transfers__squad-panel {
   align-self: start;
-  border-top-color: var(--head-band);
+  border-top-color: var(--plate);
 }
 .transfers__row--sold td {
-  color: var(--mid);
+  color: var(--quiet);
 }
 .transfers__row--sold b {
   font-weight: var(--w-regular);

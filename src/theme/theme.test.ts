@@ -43,7 +43,7 @@ test("the colour check catches hex, functions and names, but not an issue number
   for (const bad of ["a { color: #fff; }", 'const c = "#C89B3C";', "a { color: oklch(0.7 0.1 80); }", "a { background: white; }", "a { color: color-mix(in srgb, red, blue); }"]) {
     expect(hasColour(bad)).toBe(true);
   }
-  for (const fine of ["// Built for issue #133.", "/* #135 */", "a { color: var(--ink); }", "a { background: transparent; }", "a { color: currentColor; }", ".gold-rule { border: 0; }"]) {
+  for (const fine of ["// Built for issue #133.", "/* #135 */", "a { color: var(--act); }", "a { background: transparent; }", "a { color: currentColor; }", ".gold-rule { border: 0; }"]) {
     expect(hasColour(fine)).toBe(false);
   }
 });
@@ -96,13 +96,13 @@ test("a hover underline has one look, .hover-line: 1px, 4px below, and no page d
   expect(offenders(/:hover[^{]*\{[^}]*text-decoration/)).toEqual([]);
 });
 
-test("a key that can't be pressed has one look, .key-off: mid on fill, no edge, and no part draws its own", () => {
-  expect(rule(".key-off:disabled")).toMatch(/color: var\(--mid\);\s*background: var\(--fill\);\s*border-color: var\(--fill\);/);
+test("a key that can't be pressed has one look, .key-off: its off words on the quiet tint, no edge, and no part draws its own", () => {
+  expect(rule(".key-off:disabled")).toMatch(/color: var\(--off-ink\);\s*background: var\(--bar\);\s*border-color: transparent;/);
   expect(offenders(/:disabled\s*[,{]/)).toEqual([]);
 });
 
-test("focus always shows: the 2px signal ring on every control, and no input hides it but Field's, whose box shows its focus (plate.md, Accessibility; UI-055)", () => {
-  expect(rule(":focus-visible")).toContain("outline: var(--m-rule-heavy) solid var(--signal)");
+test("focus always shows: the 2px ink ring on every control, and no input hides it but Field's, whose box shows its focus (plate.md, Accessibility; UI-055)", () => {
+  expect(rule(":focus-visible")).toContain("outline: var(--m-rule-heavy) solid var(--ink)");
   expect(offenders(/outline:\s*(?:none|0)\b/)).toEqual([join("parts", "controls", "Field.css")]);
 });
 
@@ -148,35 +148,35 @@ test("the links and tabs drawn under 24px on the desk are hit at 24 (plate.md, A
   expect(stats).toMatch(/\.stats__select-input \{[^}]*padding-block: var\(--s-2\);/);
 });
 
+/** A colour's solid stops: one for a flat colour, each end for a ground that runs between two. */
+const stops = (value: string) => value.match(/#[0-9A-F]{6}/gi) ?? [];
+
+/** Words on their ground, each at 4.5:1 or more; a ground that runs between two colours is read at both ends. */
 const PAIRS = [
-  ["text", "bg"],
-  ["text", "paper"],
-  ["text", "fill"],
-  ["mid", "bg"],
-  ["mid", "paper"],
-  ["mid", "fill"],
-  ["text", "band"],
-  ["mid", "band"],
-  ["ink", "band"],
-  ["ink", "paper"],
+  ["ink", "ground"],
+  ["quiet", "ground"],
   ["onInk", "ink"],
-  ["up", "paper"],
-  ["down", "paper"],
-  ["rise", "paper"],
-  ["fall", "paper"],
-  ["over", "bg"],
-  ["banner", "stage"],
-  ["stageText", "stage"],
+  ["actInk", "act"],
+  ["plateInk", "plate"],
+  ["plateQuiet", "plate"],
+  ["warn", "plate"],
+  ["up", "chip"],
+  ["down", "chip"],
+  ["star", "chip"],
+  ["litInk", "lit"],
+  ["captainInk", "captain"],
+  ["warnInk", "warn"],
+  ["plateInk", "screen"],
   ["onTilePlate", "tilePlate"],
-  ["onHeadBand", "headBand"],
-  ["bg", "add"],
-  ["bg", "rise"],
 ] as const;
 
 describe.each(Object.keys(leagues))("in the %s's colours", (name) => {
   const { color: theirs } = tokensOf(leagueOf(name));
   test.each(PAIRS)("%s reads on %s at 4.5:1 or more", (fg, bg) => {
-    expect(contrast(theirs[fg], theirs[bg])).toBeGreaterThanOrEqual(4.5);
+    for (const ground of stops(theirs[bg])) expect(contrast(theirs[fg], ground)).toBeGreaterThanOrEqual(4.5);
+  });
+  test("the focus ring, drawn in ink, shows on the ground at 3:1 or more (WCAG 1.4.11)", () => {
+    for (const ground of stops(theirs.ground)) expect(contrast(theirs.ink, ground)).toBeGreaterThanOrEqual(3);
   });
 });
 
@@ -190,11 +190,11 @@ test("every league's map has every key the LCK's has, and none of the game's", (
 
 test("the type refuses a league map with a key missing or a key too many", () => {
   const lck = leagueOf("LCK");
-  const { signal, ...short } = lck.color;
-  // @ts-expect-error a colour missing: `signal`
+  const { act, ...short } = lck.color;
+  // @ts-expect-error a colour missing: `act`
   const missing: League = { ...lck, color: short };
   // @ts-expect-error a colour too many
-  const extra: League = { ...lck, color: { ...lck.color, accent: signal } };
+  const extra: League = { ...lck, color: { ...lck.color, accent: act } };
   expect([missing, extra]).toHaveLength(2);
 });
 
@@ -202,25 +202,56 @@ test("a league with no map is an error, never another league's look", () => {
   expect(() => leagueOf("LPL")).toThrow(/No theme for the league LPL/);
 });
 
-test("the LEC draws in its approved colours (docs/design/approved/regions/lec.css; Craig, 29 Nov 2026)", () => {
-  const css = readFileSync(join(SRC, "../docs/design/approved/regions/lec.css"), "utf8");
-  // The picture's names for the tokens the app names by their job.
-  const APP_NAME: Record<string, string> = { gold: "ink", "on-gold": "on-ink", wordmark: "ink" };
-  const approved = [...css.matchAll(/--([\w-]+): (#[0-9A-F]{6})/g)].map(([, name = "", value = ""]) => [`--${APP_NAME[name] ?? name}`, value]);
-  expect(approved).toHaveLength(14);
-  const drawn = themeVars(tokensOf(leagueOf("LEC")));
-  for (const token of approved) expect(drawn).toContainEqual(token);
+/** The plate's Colour table: each job's CSS name, then its value in the LCK and in the LEC. */
+function plateColours(): { name: string; lck: string; lec: string }[] {
+  const plate = readFileSync(join(SRC, "../docs/design/plate.md"), "utf8");
+  const table = plate.slice(plate.indexOf("## Colour"), plate.indexOf("## Parts"));
+  return [...table.matchAll(/^\| ((?:`--[\w-]+`(?:, )?)+) \| ([^|]+) \| ([^|]+) \|/gm)].flatMap(([, names = "", lck = "", lec = ""]) => {
+    const each = (cell: string) => cell.split(",").map((value) => value.trim());
+    return [...names.matchAll(/`(--[\w-]+)`/g)].map(([, name = ""], i) => ({ name, lck: each(lck)[i] ?? each(lck)[0]!, lec: each(lec)[i] ?? each(lec)[0]! }));
+  });
+}
+
+test("each league draws in the plate's colours, job for job (docs/design/plate.md, Colour)", () => {
+  const rows = plateColours();
+  expect(rows.length).toBeGreaterThanOrEqual(24);
+  for (const [league, column] of [["LCK", "lck"], ["LEC", "lec"]] as const) {
+    const drawn = Object.fromEntries(themeVars(tokensOf(leagueOf(league))));
+    for (const row of rows) {
+      // A tint (`navy at 10%`) is written in words: its token must exist; a solid colour must match.
+      expect(drawn[row.name], `${row.name} in the ${league}`).toBeDefined();
+      for (const hex of stops(row[column])) expect(drawn[row.name], `${row.name} in the ${league}`).toContain(hex);
+    }
+  }
 });
 
-/** Every rule that fills with the title band's colour sets its words' colour with it: the LEC's band is teal, its words dark. */
-test("words on a title band are drawn in the band's own word colour", () => {
+/** A rule that fills with the dark plate or the screen points `--ink` and `--quiet` at the plate's own, so the words inside it read in both regions: the LEC's ink is navy, as its plate is. */
+test("words on the dark plate are drawn in the plate's own word colours", () => {
   const bare = SOURCES.filter((path) => path.endsWith(".css")).flatMap((path) =>
-    [...code(path).matchAll(/([^{}]+)\{([^}]*background: var\(--head-band\)[^}]*)\}/g)].filter(([, , body = ""]) => !body.includes("color: var(--on-head-band)")).map(([, selector = ""]) => selector.trim()),
+    [...code(path).matchAll(/([^{}]+)\{([^}]*background(?:-color)?: var\(--(?:plate|screen)\)[^}]*)\}/g)].filter(([, , body = ""]) => !["--ink: var(--plate-ink)", "--on-ink: var(--plate)", "--quiet: var(--plate-quiet)"].every((line) => body.includes(line)) || !/[^-\w]color:/.test(body)).map(([, selector = ""]) => selector.trim()),
   );
   expect(bare).toEqual([]);
 });
 
-/** The colour a rule in a stylesheet draws a property with, from its token: `border: … var(--mid)` gives mid's hex. */
+/** A fill takes its own word colour: ink's is `on-ink`, the act colour's is `act-ink`. In the LEC ink and `act-ink` are the same navy, so the wrong one hides the words. */
+test("words on a fill of ink or of the act colour are drawn in that fill's own word colour", () => {
+  const wrong = SOURCES.filter((path) => path.endsWith(".css")).flatMap((path) =>
+    [...code(path).matchAll(/([^{}]+)\{([^}]*)\}/g)]
+      .filter(([, , body = ""]) => (/background(?:-color)?: var\(--ink\)/.test(body) && /[^-\w]color: var\(--act-ink\)/.test(body)) || (/background(?:-color)?: var\(--act\)/.test(body) && /[^-\w]color: var\(--on-ink\)/.test(body)))
+      .map(([, selector = ""]) => selector.trim()),
+  );
+  expect(wrong).toEqual([]);
+});
+
+/** Green and red are a rise and a fall, always on the flat chip, so they keep their contrast on either ground (plate.md, Colour). */
+test("words in green or red sit on a ground of their own, never straight on the page", () => {
+  const bare = SOURCES.filter((path) => path.endsWith(".css")).flatMap((path) =>
+    [...code(path).matchAll(/([^{}]+)\{([^}]*[^-\w]color: var\(--(?:up|down)\)[^}]*)\}/g)].filter(([, selector = "", body = ""]) => !body.includes("background") && !selector.includes("fact-mark") && !/^\s*\.(rise|fall|rank-up|rank-down)\s*$/.test(selector)).map(([, selector = ""]) => selector.trim()),
+  );
+  expect(bare).toEqual([]);
+});
+
+/** The colour a rule in a stylesheet draws a property with, from its token: `border: … var(--quiet)` gives mid's hex. */
 function colourIn(css: string, selector: string, property: string): string {
   const body = css.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
   const name = body.match(new RegExp(`(?:^|;|\\s)${property}:[^;]*(var\\(--[\\w-]+\\))\\s*;`))?.[1]?.slice(4, -1);
@@ -230,7 +261,7 @@ function colourIn(css: string, selector: string, property: string): string {
 }
 
 test("a search field's edge reads at 3:1 or more on its ground (WCAG 1.4.11)", () => {
-  expect(contrast(colourIn(BASE, 'input[type="search"]', "border"), color.paper)).toBeGreaterThanOrEqual(3);
+  for (const ground of stops(color.ground)) expect(contrast(colourIn(BASE, 'input[type="search"]', "border"), ground)).toBeGreaterThanOrEqual(3);
 });
 
 test("a dimmed tile is darkened, never faded, so the map can't show through it", () => {
@@ -243,12 +274,20 @@ test("a tile's card is solid, never see-through", () => {
   expect(color.tileCard).toMatch(/^#[0-9A-F]{6}$/i);
 });
 
-test("the plate's colour roles all stay as tokens", () => {
+test("the plate's colour jobs are all tokens, and the page's ground leads them", () => {
   const names = themeVars().map(([name]) => name);
-  for (const role of ["ink", "mid", "soft", "line", "fill", "bg", "paper", "rise", "fall", "banner", "stage"]) {
-    expect(names).toContain(`--${role}`);
+  for (const job of ["ground", "ink", "quiet", "bar", "rule", "act", "act-ink", "plate", "chip", "up", "down", "star", "lit", "lit-ink", "captain", "warn", "disc"]) {
+    expect(names).toContain(`--${job}`);
   }
-  expect(themeCss()).toMatch(/^:root\{--bg:#0A1226;/);
+  expect(themeCss()).toMatch(/^:root\{--ground:#1B1730;/);
+});
+
+test("the two faces are Pretendard and Unbounded, and figures line up without a third (plate.md, Type)", () => {
+  const drawn = Object.fromEntries(themeVars());
+  expect(drawn["--font-sans"]).toMatch(/^"Pretendard Variable"/);
+  expect(drawn["--font-display"]).toMatch(/^"Unbounded Variable"/);
+  expect(Object.keys(drawn).filter((name) => name.startsWith("--font-"))).toHaveLength(2);
+  expect(rule("body")).toContain("font-variant-numeric: tabular-nums");
 });
 
 test("a stream's frame shape is a token", () => {

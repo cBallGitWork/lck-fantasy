@@ -16,24 +16,26 @@
 /* Deathless's strike: a gap of the ground under the line, so it reads cut through the skull. */
 .series__mark-cut {
   fill: none;
-  stroke: var(--paper);
+  stroke: var(--ground-flat);
 }
 .series__mark--kills,
 .series__mark--solo {
-  color: var(--text);
+  color: var(--ink);
 }
 .series__mark--deaths,
 .series__mark--blood {
   color: var(--down);
+  background: var(--chip);
 }
 .series__mark--assists,
 .series__mark--deathless,
 .series__mark--quick {
   color: var(--up);
+  background: var(--chip);
 }
 .series__mark--gold,
 .series__mark--multi {
-  color: var(--ink);
+  color: var(--captain);
 }
 .series__mark--steal {
   color: var(--mark-steal);
@@ -59,12 +61,12 @@
   width: var(--m-series-square);
   height: var(--m-series-square);
   flex: none;
-  background: var(--text);
+  background: var(--ink);
 }
 .series__square .series__mark {
   width: var(--m-series-mark-square);
   height: var(--m-series-mark-square);
-  color: var(--bg);
+  color: var(--act-ink);
 }
 .series__square--blood {
   background: var(--down);
@@ -78,7 +80,7 @@
 }
 .series__square--gold,
 .series__square--multi {
-  background: var(--ink);
+  background: var(--captain);
 }
 .series__square--steal {
   background: var(--mark-steal);

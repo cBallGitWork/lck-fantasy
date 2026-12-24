@@ -19,10 +19,10 @@
   justify-content: space-between;
   align-items: center;
   min-height: var(--m-row);
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .transfers__figs dt {
-  color: var(--mid);
+  color: var(--quiet);
 }
 .transfers__figs dd {
   font-weight: var(--w-semi);
@@ -31,13 +31,14 @@
 .transfers__chip-green,
 .transfers__chip-red {
   padding: var(--m-rule-heavy) var(--s-2);
-  color: var(--bg);
+  color: var(--on-ink);
 }
 .transfers__chip-green {
-  background: var(--add);
+  background: var(--ink);
 }
 .transfers__chip-red {
-  background: var(--rise);
+  background: var(--chip);
+  color: var(--down);
 }
 
 /* Your transfers: the figures, the draft, why the key is off, then Reset and Review and confirm. */
@@ -51,7 +52,7 @@
   margin: 0;
   padding: var(--s-1) 0 0;
   list-style: none;
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .transfers__draft li {
   display: flex;
@@ -81,7 +82,7 @@
   align-items: center;
   gap: var(--s-3);
   min-height: calc(var(--m-row) + var(--s-4));
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .transfers__confirm > div {
   display: flex;
@@ -109,13 +110,13 @@
   height: var(--s-6);
   font-size: var(--size-small);
   font-weight: var(--w-regular);
-  color: var(--mid);
-  background: var(--fill);
+  color: var(--quiet);
+  background: var(--bar);
 }
 .transfers__role th:first-child {
-  font-size: var(--size-body);
+  font-size: var(--size-sub);
   font-weight: var(--w-bold);
-  color: var(--text);
+  color: var(--ink);
 }
 .transfers__who {
   display: flex;
@@ -127,13 +128,13 @@
   align-items: center;
 }
 .transfers__row--shown td {
-  background: var(--fill);
+  background: var(--bar);
 }
 .transfers__row--shown td:first-child {
-  box-shadow: inset var(--m-rule-heavy) 0 0 var(--text);
+  box-shadow: inset var(--m-rule-heavy) 0 0 var(--ink);
 }
 .transfers__row--new td:first-child {
-  box-shadow: inset var(--m-rule-heavy) 0 0 var(--add);
+  box-shadow: inset var(--m-rule-heavy) 0 0 var(--ink);
 }
 /* `+` filled green, `×` red, `↺` edged (What binds 15). */
 .transfers__add,
@@ -144,20 +145,20 @@
   padding: 0;
   font: inherit;
   font-weight: var(--w-semi);
-  color: var(--bg);
+  color: var(--on-ink);
   border: 0;
   cursor: pointer;
 }
 .transfers__add {
-  background: var(--add);
+  background: var(--ink);
 }
 .transfers__sell {
-  background: var(--rise);
+  background: var(--ink);
 }
 .transfers__back-key {
-  color: var(--text);
+  color: var(--ink);
   background: none;
-  border: var(--m-rule) solid var(--text);
+  border: var(--m-rule) solid var(--ink);
 }
 
 /* Below the Rift's minimum width (plate.md, The phone): one column, Your transfers under the Rift. */

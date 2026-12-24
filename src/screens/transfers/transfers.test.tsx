@@ -280,16 +280,16 @@ test("a double click acts once: its second click is dropped, so × Sell can't tu
 describe("the list's words read on navy (plate, Colour)", () => {
   const rule = (file: string, selector: string) => cssRule(cssFile(import.meta.dirname, file), selector);
 
-  test("a row's name, in the list and List view, is --text, never a key's default dark", () => {
+  test("a row's name, in the list and List view, is --ink, never a key's default dark", () => {
     expect(html(<TransfersPage {...TRANSFERS_PICTURE} />)).toMatch(/class="transfers__who"><button[^>]*class="key-bare hit-target"/);
-    expect(rule("../../theme/base.css", ".key-bare")).toContain("color: var(--text);");
+    expect(rule("../../theme/base.css", ".key-bare")).toContain("color: var(--ink);");
   });
 
-  test("Find a player is --text on --paper, its placeholder --mid", () => {
+  test("Find a player is --ink on --ground, its placeholder --quiet", () => {
     const search = rule("PlayerList.css", ".transfers__search");
-    expect(search).toContain("color: var(--text);");
-    expect(search).toContain("background: var(--paper);");
-    expect(rule("../../theme/base.css", `input[type="search"]::placeholder`)).toContain("color: var(--mid);");
+    expect(search).toContain("color: var(--ink);");
+    expect(search).toContain("background: var(--ground) fixed;");
+    expect(rule("../../theme/base.css", `input[type="search"]::placeholder`)).toContain("color: var(--quiet);");
   });
 
   test("what the last step did sticks at the list's top while the list scrolls", () => {

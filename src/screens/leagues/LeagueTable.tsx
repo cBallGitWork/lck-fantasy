@@ -97,7 +97,7 @@ export function TableBody({
   );
 }
 
-/** A table on its way: its heads, and `--fill` bars where each row's figures go (plate.md, States). */
+/** A table on its way: its heads, and `--bar` bars where each row's figures go (plate.md, States). */
 function LoadingTable({ week, deadlinePassed }: { week: number; deadlinePassed: boolean }) {
   const bar = () => <span className="leagues__skel" />;
   const columns: Column<number>[] = [

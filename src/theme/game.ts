@@ -1,21 +1,22 @@
 // The game's layer: the marks every League of Legends league shares, whatever its colours.
 // A league's map may not hold these keys.
 
-/** FPL's green: a rank moving up, and what a transfer adds. */
-const GREEN = "#4CD98A";
-
 export const game = {
   color: {
-    /** A price rise, red as Korea writes a rise, lightened to read on a dark ground. */
-    rise: "#FF6B78",
-    /** A price fall, blue as Korea writes a fall, lightened to read on a dark ground. */
-    fall: "#6EA2FF",
-    /** A rank's move in a league: up green, down red, as FPL's arrows (Craig, 24 Nov 2026). */
-    up: GREEN,
-    down: "#FF6B78",
-    /** What a transfer adds (Craig, 26 Nov 2026; plate.md, Colour): the bank chip, `+` to buy, the
-     *  bought player's outline. */
-    add: GREEN,
+    /** The Captain's C, gold in every league, and its letter. */
+    captain: "#F2C230",
+    captainInk: "#1B1730",
+    /** The warning: its words and triangle, always on the dark plate, and the mark inside the triangle.
+     *  Never a yellow block: yellow is two LEC teams' colour. */
+    warn: "#FFE14D",
+    warnInk: "#17152B",
+    /** The pale disc behind a crest that would sink into its ground. */
+    disc: "#FFFFFF",
+    /** A Rift tile's card behind his kit: solid, never see-through, so the map's marks stop at it; its
+     *  white name plate and the dark words on it (docs/design/approved/pick-team/, the Rift's tiles). */
+    tileCard: "#8A918D",
+    tilePlate: "#FFFFFF",
+    onTilePlate: "#010A13",
     /** Summoner's Rift, the game's own and the same in every league (Craig, 19 Nov 2026: "the rift is
      *  sacred"): the approved picture's map (docs/design/approved/pick-team/map.js, its calm painting).
      *  The jungle's walls, the ground you walk, the lanes and the river and its pits. */
@@ -46,12 +47,12 @@ export const game = {
     tierMaster: "#B46AE6",
     tierGrandmaster: "#F0606B",
     tierChallenger: "#5CCFF2",
-    /** Unranked's grey ring (plate.md, Unranked). */
+    /** Unranked's grey ring. */
     tierUnranked: "#5A6690",
     /** A crest's shading: the dark laid over a blade, a fang or the gem, and the light on its top; the light is a flag's faint edge too (plate.md, A flag). */
     crestShade: "#000000",
     crestLight: "#FFFFFF",
-    /** A scoring line's own mark colour, where it isn't red (`down`), green (`up`) or gold (`ink`)
+    /** A scoring line's own mark colour, where it isn't red (`down`), green (`up`) or gold (`captain`)
      *  (plate.md, A scoring line's mark; approved/series/, Marks): first tower, most drakes, most
      *  barons, most elders and a steal. */
     markTower: "#7FB2FF",
@@ -59,8 +60,5 @@ export const game = {
     markBaron: "#B58CFF",
     markElder: "#5FD4D0",
     markSteal: "#FFE27A",
-    /** A player with news: a yellow warning triangle and the dark mark on it, as the picture. */
-    news: "#F2C230",
-    onNews: "#16181B",
   },
 } as const;

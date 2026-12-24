@@ -8,26 +8,26 @@
   top: 100%;
   z-index: 4;
   width: var(--m-menu-w);
-  background: var(--paper);
-  border: var(--m-rule) solid var(--text);
-  font-size: var(--size-body);
+  background: var(--ground) fixed;
+  border: var(--m-rule) solid var(--ink);
+  font-size: var(--size-sub);
   font-weight: var(--w-regular);
 }
 .menu__item {
   display: block;
   width: 100%;
   padding: var(--s-3) var(--s-4);
-  color: var(--text);
+  color: var(--ink);
   text-align: left;
-  border-bottom: var(--m-rule) solid var(--fill);
+  border-bottom: var(--m-rule) solid var(--bar);
 }
 .menu__item:last-child {
   border-bottom: 0;
 }
 .menu__item--off {
-  color: var(--mid);
+  color: var(--quiet);
   cursor: default;
 }
 .menu__item--apart {
-  border-top: var(--m-rule) solid var(--text);
+  border-top: var(--m-rule) solid var(--ink);
 }

@@ -4,7 +4,7 @@ import { WORDS } from "../words";
 import { WarnMark } from "./WarnMark";
 import "./States.css";
 
-/** Loading: the layout drawn with `--fill` bars where the figures will go; no spinners. */
+/** Loading: the layout drawn with `--bar` bars where the figures will go; no spinners. */
 export function Loading({ rows = 3, label = WORDS.loading }: { rows?: number; label?: string }) {
   return (
     <div className="state-loading" role="status" aria-label={label}>

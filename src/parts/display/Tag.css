@@ -1,15 +1,15 @@
 .tag {
   display: inline-block;
-  border: var(--m-rule) solid var(--text);
+  border: var(--m-rule) solid var(--ink);
   padding: 0 var(--s-1);
   font: var(--w-regular) var(--size-small) / var(--m-tag-line) var(--font-sans);
-  color: var(--text);
+  color: var(--ink);
   white-space: nowrap;
 }
 .tag--not-final {
   border-style: dashed;
 }
 .tag--live {
-  background: var(--text);
-  color: var(--bg);
+  background: var(--ink);
+  color: var(--on-ink);
 }

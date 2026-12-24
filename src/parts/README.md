@@ -15,8 +15,8 @@ The page's frame and its sections.
 - `PageFrame.tsx`: the top bar, then the main column and the 360px side column; the foot, Riot's notice (`RIOT_NOTICE`).
 - `Columns.tsx`: the frame's two columns (main, then the 360px side) for a page whose head runs full width above them.
 - `PageHead.tsx`: title and hangul, ‹ week ›, the key figure, its tags, up to three figures, a link, and what else stands on the title's line; its CSS holds the squad pages' week, deadline and views there.
-- `Panel.tsx`: a panel: `--paper`, a 1px `--line` round it, a 2px `--text` rule on top, its title 16/700, contents 16 in; `flush` runs them edge to edge under a 48px band that holds more than words; `titleAs="div"` makes that band a row, not a heading; `panel__rows`, a table's ruled 40px rows edge to edge.
-- `SectionHead.tsx`: a main-column section's head: 2px `--text` rule, 16px bold title, its note in mid grey.
+- `Panel.tsx`: a panel: `--ground`, a 1px `--rule` round it, a 2px `--ink` rule on top, its title 16/700, contents 16 in; `flush` runs them edge to edge under a 48px band that holds more than words; `titleAs="div"` makes that band a row, not a heading; `panel__rows`, a table's ruled 40px rows edge to edge.
+- `SectionHead.tsx`: a main-column section's head: 2px `--ink` rule, 16px bold title, its note in mid grey.
 - `SideSection.tsx`: a side column section: 2px rule, 16px title, its count or state.
 - `SponsorNote.tsx`: `All sponsors are made up.`
 - `SideSponsor.tsx`: the side column's sponsor slot, then `SponsorNote`, on every side column that shows one.
@@ -51,13 +51,13 @@ What shows a fact: tags, tables, lists, crests, states.
 - `Deadline.tsx`: `Deadline Wed 7:45am` in your time, and the countdown.
 - `Time.tsx`: your time alone, with no zone (`Sat 10:00pm`); the head over a column of them (`YOUR_TIME`).
 - `MeDot.tsx`: your player's dot.
-- `FactMark.tsx`: a fact's 20px mark before its word: Star's gold star, Flop's red falling line, Most bought's and Most sold's ringed plus and minus, Killer's crossed swords in `--text` (plate.md, A fact's mark).
+- `FactMark.tsx`: a fact's 20px mark before its word: Star's gold star, Flop's red falling line, Most bought's and Most sold's ringed plus and minus, Killer's crossed swords in `--ink` (plate.md, A fact's mark).
 - `RowPlayer.tsx`: a player named in a row: his team's bar and code, then his name (`T1 Faker`).
 - `Hint.tsx`: a word's hover (spec/12, Words): one short line on hover, or on tap on the phone; the words-alone lines (`HINTS`) and C's (`captainHint`).
 - `Table.tsx`: 40px rows, figures right, long names truncated with their full text, a sorted head, column groups, a rule above a row starting a group (`ruleAbove`), a row's `›` (`open`); sticky head and name column for the wide table. A page that draws a table its own way passes its class as `own`, which turns the part's rows, padding, rules and hover off; it can leave out the head row, span a head, choose a row (`onRow`) and add a row under one (`rowBelow`).
 - `SeriesList.tsx`: the week's series: day, teams, then score and state, or the time.
 - `SeriesPanel.tsx`: the week's series panel, one part on Points and Home: its title on the band, then each series in a ruled row with both teams' bars, its result, `Live` with the score, or its time.
-- `SeriesStrip.tsx`: a card's series strip: the last 3 with points (`Live` while live), a 2px `--text` rule, the next 3 with `Bo3`, the first in `--text` (player card, coach card).
+- `SeriesStrip.tsx`: a card's series strip: the last 3 with points (`Live` while live), a 2px `--ink` rule, the next 3 with `Bo3`, the first in `--ink` (player card, coach card).
 - `States.tsx`: `Loading` (fill bars), `Empty` (a mark where drawn, a title, one line), `ErrorState` (the warning mark, a title, one line, `Try again ›`); `wholePage`, its title is the page's h1.
 - `WarnMark.tsx`: the warning triangle in `--down` every error carries, before a field's line or over a panel's title (plate.md, States).
 - `BuffIcon.tsx`: a buff's gold icon by its effect, one way everywhere: its buff card on Pick Team, Home's Deadline panel.

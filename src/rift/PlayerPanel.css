@@ -1,7 +1,7 @@
 .player-panel {
-  background: var(--paper);
-  border: var(--m-rule) solid var(--line);
-  border-top: var(--m-rule-heavy) solid var(--text);
+  background: var(--ground) fixed;
+  border: var(--m-rule) solid var(--rule);
+  border-top: var(--m-rule-heavy) solid var(--ink);
   margin-bottom: var(--s-5);
 }
 .player-panel__head {
@@ -9,7 +9,7 @@
   gap: var(--s-3);
   align-items: center;
   padding: var(--s-3) var(--s-4);
-  border-bottom: var(--m-rule) solid var(--line);
+  border-bottom: var(--m-rule) solid var(--rule);
 }
 .player-panel__name {
   display: block;
@@ -17,17 +17,17 @@
   line-height: var(--lh-snug);
 }
 .player-panel__meta {
-  color: var(--mid);
+  color: var(--quiet);
 }
 .player-panel__close {
   margin-left: auto;
   align-self: flex-start;
   min-width: var(--m-target);
   min-height: var(--m-target);
-  color: var(--mid);
+  color: var(--quiet);
 }
 .player-panel__close:hover {
-  color: var(--text);
+  color: var(--ink);
 }
 /* The phone: ✕ 44 square (plate.md, Accessibility). */
 @media (max-width: 600px) {
@@ -40,17 +40,17 @@
 /* The tapped player's games: each series and its games, the sum, Full stats. */
 .player-panel__series {
   padding: var(--s-2) var(--s-4) var(--s-1);
-  border-bottom: var(--m-rule) solid var(--fill);
+  border-bottom: var(--m-rule) solid var(--bar);
 }
 .player-panel__series-head {
   display: flex;
   justify-content: space-between;
   margin-bottom: var(--s-1);
-  font-size: var(--size-body);
+  font-size: var(--size-sub);
 }
 .player-panel__series-head span {
   font-weight: var(--w-regular);
-  color: var(--mid);
+  color: var(--quiet);
 }
 .player-panel__game {
   display: grid;
@@ -70,7 +70,7 @@
   gap: var(--s-2);
 }
 .player-panel__game--dropped {
-  color: var(--mid);
+  color: var(--quiet);
 }
 .player-panel__game--dropped .player-panel__game-points {
   font-weight: var(--w-regular);
@@ -81,7 +81,7 @@
   justify-content: space-between;
   align-items: center;
   padding: var(--s-2) var(--s-4);
-  border-bottom: var(--m-rule) solid var(--line);
+  border-bottom: var(--m-rule) solid var(--rule);
 }
 
 .player-panel__sum-figure {

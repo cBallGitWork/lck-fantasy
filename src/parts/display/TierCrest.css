@@ -17,7 +17,7 @@
 }
 /* Challenger's gem and crown (plate.md, Colour). */
 .tier-crest__gold {
-  fill: var(--ink);
+  fill: var(--captain);
 }
 /* At 48, a fine light edge on each blade and the gem. */
 .tier-crest__rim {

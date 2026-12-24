@@ -2,16 +2,16 @@
   display: flex;
   align-items: center;
   margin-top: var(--s-4);
-  border-bottom: var(--m-rule) solid var(--line);
+  border-bottom: var(--m-rule) solid var(--rule);
 }
 .tabs__tab {
   padding: var(--s-2) var(--s-4);
-  color: var(--mid);
+  color: var(--quiet);
 }
 .tabs__tab--on {
-  color: var(--text);
+  color: var(--ink);
   font-weight: var(--w-bold);
-  border-bottom: var(--m-rule-heavy) solid var(--text);
+  border-bottom: var(--m-rule-heavy) solid var(--ink);
   margin-bottom: calc(var(--m-rule) * -1);
 }
 /* On the phone the tabs sit closer, so a card's row of them fits (`closePhone`). */

@@ -10,13 +10,13 @@
 /* The hangul banner beside the team name, at the size the grey hangul had. */
 .home__banner {
   margin-left: var(--s-3);
-  font-size: var(--size-lead);
+  font-size: var(--size-body);
   vertical-align: middle;
 }
 .home__what {
   margin: 0 0 var(--s-4);
   font-size: var(--size-small);
-  color: var(--mid);
+  color: var(--quiet);
 }
 .home__tier {
   display: flex;
@@ -24,7 +24,7 @@
   gap: var(--s-3);
   margin: 0 0 var(--s-4) var(--s-4);
   padding-left: var(--s-4);
-  border-left: var(--m-rule) solid var(--line);
+  border-left: var(--m-rule) solid var(--rule);
 }
 .home__badge {
   display: flex;
@@ -36,7 +36,7 @@
 /* The object: one flush panel, its 1px edge running over the band too; its title at 20 (What binds 2 and 3). */
 .home__object {
   margin-bottom: var(--s-4);
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .home__band-title {
   font-size: var(--size-head);
@@ -56,7 +56,11 @@
   align-items: center;
   justify-content: center;
   aspect-ratio: var(--ratio-stream);
-  background: var(--stage);
+  background: var(--screen);
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+  color: var(--plate-ink);
 }
 .home__muted {
   position: absolute;
@@ -67,7 +71,7 @@
 .home__picker {
   display: flex;
   flex-direction: column;
-  border-left: var(--m-rule) solid var(--line);
+  border-left: var(--m-rule) solid var(--rule);
 }
 .home__picker-head {
   display: flex;
@@ -76,7 +80,7 @@
   padding: var(--s-3) var(--s-4) var(--s-2);
 }
 .home__picker-head h2 {
-  font-size: var(--size-lead);
+  font-size: var(--size-body);
   font-weight: var(--w-bold);
 }
 .home__pick {
@@ -87,19 +91,19 @@
   min-height: var(--m-row);
   padding: 0 var(--s-4);
   text-align: left;
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .home__pick small {
   font-size: var(--size-small);
 }
-/* The pick on `--fill` with a `--text` edge (What binds 2). */
+/* The pick on `--bar` with a `--ink` edge (What binds 2). */
 .home__pick--on {
   font-weight: var(--w-semi);
-  background: var(--fill);
-  box-shadow: inset var(--m-rule-heavy) 0 0 var(--text);
+  background: var(--bar);
+  box-shadow: inset var(--m-rule-heavy) 0 0 var(--ink);
 }
 .home__pick--off {
-  color: var(--mid);
+  color: var(--quiet);
   cursor: default;
 }
 .home__yours-who {
@@ -124,7 +128,7 @@
   gap: var(--s-5);
   min-height: var(--m-row);
   padding: 0 var(--s-4);
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 
 /* Under the object: three panels in a row. */
@@ -152,7 +156,7 @@
 }
 /* Grey words at the body's size, as the pictures draw a role, a series or a fact's word. */
 .home__mid {
-  color: var(--mid);
+  color: var(--quiet);
 }
 .home__panel > .home__rows:first-of-type thead tr:first-child th,
 .home__panel > .home__rows:first-of-type tbody:first-child tr:first-child th {
@@ -165,8 +169,8 @@
   min-height: var(--m-row-sub);
   font-size: var(--size-small);
   font-weight: var(--w-regular);
-  color: var(--mid);
-  background: var(--fill);
+  color: var(--quiet);
+  background: var(--bar);
 }
 .home__rows b {
   font-weight: var(--w-semi);
@@ -194,7 +198,7 @@
   min-height: var(--m-row);
   margin: 0 calc(var(--s-4) * -1);
   padding: 0 var(--s-4);
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
   font-weight: var(--w-semi);
 }
 
@@ -207,12 +211,12 @@
   font-weight: var(--w-semi);
 }
 .home__cheer {
-  color: var(--text);
+  color: var(--ink);
 }
 .home__received {
   margin: 0 calc(var(--s-4) * -1);
   padding: var(--s-3) var(--s-4);
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .home__received-by {
   margin-top: var(--s-1);

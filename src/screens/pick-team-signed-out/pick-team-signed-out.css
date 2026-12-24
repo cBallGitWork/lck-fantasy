@@ -15,11 +15,12 @@
 .pick-team-signed-out__figure b {
   font-size: var(--size-head);
   font-weight: var(--w-bold);
-  color: var(--text);
+  color: var(--ink);
   white-space: nowrap;
 }
 .pick-team-signed-out__figure--over b {
-  color: var(--over);
+  color: var(--down);
+  background: var(--chip);
 }
 
 /* The view toggle, then Reset and Auto-fill. */
@@ -42,25 +43,25 @@
   gap: var(--s-4);
   margin-top: var(--s-4);
   padding: var(--s-2) var(--s-4);
-  background: var(--paper);
-  border: var(--m-rule) solid var(--text);
+  background: var(--ground) fixed;
+  border: var(--m-rule) solid var(--ink);
 }
 
 /* List view: the nine by slot. */
 .pick-team-signed-out__squad {
   width: 100%;
-  background: var(--paper);
+  background: var(--ground) fixed;
 }
 .pick-team-signed-out__squad td {
   height: var(--m-row);
   padding: var(--s-1) var(--s-2);
-  border-bottom: var(--m-rule) solid var(--fill);
+  border-bottom: var(--m-rule) solid var(--bar);
 }
 
 .pick-team-signed-out__chip,
 .pick-team-signed-out__add {
   font: inherit;
-  color: var(--text);
+  color: var(--ink);
   background: none;
   border: 0;
   cursor: pointer;
@@ -79,23 +80,23 @@
 .pick-team-signed-out__search,
 .pick-team-signed-out__tool {
   padding: var(--s-1) var(--s-2);
-  background: var(--paper);
+  background: var(--ground) fixed;
   font-size: var(--size-small);
 }
 .pick-team-signed-out__tool {
-  color: var(--mid);
-  border: var(--m-rule) solid var(--line);
+  color: var(--quiet);
+  border: var(--m-rule) solid var(--rule);
 }
 .pick-team-signed-out__chip--on {
-  background: var(--text);
-  color: var(--bg);
-  border-color: var(--text);
+  background: var(--ink);
+  color: var(--on-ink);
+  border-color: var(--ink);
 }
 .pick-team-signed-out__search {
   flex: 1;
   min-width: 0;
   font: inherit;
-  color: var(--text);
+  color: var(--ink);
 }
 .pick-team-signed-out__search::placeholder,
 .pick-team-signed-out__tool {
@@ -104,7 +105,7 @@
 
 /* The player list. */
 .pick-team-signed-out__list {
-  background: var(--paper);
+  background: var(--ground) fixed;
 }
 .pick-team-signed-out__list th {
   padding: var(--s-1);
@@ -112,7 +113,7 @@
 .pick-team-signed-out__list td {
   height: var(--m-row);
   padding: var(--s-1);
-  border-bottom: var(--m-rule) solid var(--fill);
+  border-bottom: var(--m-rule) solid var(--bar);
 }
 .pick-team-signed-out__num {
   text-align: right;
@@ -142,7 +143,7 @@
   justify-content: center;
   width: var(--m-target);
   height: var(--m-target);
-  border: var(--m-rule) solid var(--text);
+  border: var(--m-rule) solid var(--ink);
   font-weight: var(--w-bold);
 }
 
@@ -166,7 +167,7 @@
   align-items: center;
   min-height: var(--m-target);
   margin-right: var(--s-4);
-  color: var(--text);
+  color: var(--ink);
 }
 .pick-team-signed-out__two {
   display: grid;
@@ -178,7 +179,7 @@
   flex-direction: column;
   gap: var(--s-2);
   margin-top: var(--s-4);
-  color: var(--mid);
+  color: var(--quiet);
 }
 .pick-team-signed-out__sub {
   margin-top: var(--s-2);
@@ -193,7 +194,7 @@
   width: var(--m-mark);
   height: var(--m-mark);
   flex: none;
-  accent-color: var(--text);
+  accent-color: var(--ink);
 }
 .pick-team-signed-out__underlined {
   text-decoration: underline;

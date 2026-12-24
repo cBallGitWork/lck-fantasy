@@ -6,7 +6,7 @@
 }
 .transfers__sheet-moves td {
   height: calc(var(--m-row) + var(--s-2));
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
   white-space: nowrap;
 }
 .transfers__sheet-arrow {

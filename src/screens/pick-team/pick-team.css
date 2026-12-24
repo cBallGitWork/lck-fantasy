@@ -80,10 +80,10 @@
 }
 .pick-team__reset {
   min-height: var(--m-target);
-  color: var(--text);
+  color: var(--ink);
 }
 .pick-team__reset--idle {
-  color: var(--mid);
+  color: var(--quiet);
 }
 .pick-team__save-key {
   display: flex;
@@ -92,7 +92,7 @@
 /* The tapped player's card: the group his ranks are among, said once over their column; each row a figure and its rank. */
 .pick-team__news {
   padding: var(--s-2) var(--s-4) 0;
-  color: var(--mid);
+  color: var(--quiet);
 }
 .pick-team__among {
   padding: var(--s-2) var(--s-4) 0;
@@ -104,10 +104,10 @@
   align-items: center;
   min-height: var(--m-row);
   padding: 0 var(--s-4);
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .pick-team__label {
-  color: var(--mid);
+  color: var(--quiet);
 }
 .pick-team__rank {
   display: inline-block;
@@ -123,16 +123,16 @@
   align-items: center;
   gap: var(--s-5);
   padding: var(--s-4);
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .pick-team__key {
   flex: 1;
   min-height: var(--m-row);
 }
-/* `✓ Captain` is a state, not a key: gold edge and words on --fill, never filled, so Save stays the one filled key (plate.md, Colour). */
+/* `✓ Captain` is a state, not a key: ink edge and words on --bar, never filled, so Save stays the one filled key (plate.md, Colour). */
 .pick-team__key--on {
   color: var(--ink);
-  background: var(--fill);
+  background: var(--bar);
   border-color: var(--ink);
   cursor: default;
 }

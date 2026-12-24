@@ -114,6 +114,16 @@
   top: var(--s-5);
   right: calc(var(--s-4) * -1);
 }
+/* Inside the corner (`markInside`): its rings clear of the card's edge, so no tile beside his covers it, and at a
+   slot's C's size, so the kit still shows beside it. */
+.tile__mark--inside {
+  right: var(--s-1);
+}
+.tile__mark--inside .mark-badge--tile {
+  width: var(--m-mark-short);
+  height: var(--m-mark-short);
+  font-size: var(--size-sub);
+}
 /* News: the yellow warning triangle on the strip, at its left. */
 .tile__flag {
   position: absolute;
@@ -224,16 +234,17 @@
   font-size: var(--size-body);
 }
 
-/* A phone's Rift (Tile.tsx): tiles a bigger share of the map, at the phone picture's sizes (approved/pick-team/390.png). */
+/* A phone's Rift (Tile.tsx): tiles a bigger share of the map, at the phone picture's sizes (approved/pick-team/390.png);
+   on the narrowest phones a share of it, so no tile stands on the one beside it. */
 .rift--phone .tile {
-  width: var(--m-tile-w-phone);
+  width: min(var(--m-tile-w-phone), calc(var(--share-tile-phone) * 100cqw));
 }
 .rift--phone .tile__card {
-  height: var(--m-tile-card-h-phone);
+  height: min(var(--m-tile-card-h-phone), calc(var(--share-tile-card-phone) * 100cqw));
 }
 .rift--phone .tile .shirt {
-  width: var(--m-shirt-tile-phone);
-  height: var(--m-shirt-tile-phone);
+  width: min(var(--m-shirt-tile-phone), calc(var(--share-shirt-phone) * 100cqw));
+  height: min(var(--m-shirt-tile-phone), calc(var(--share-shirt-phone) * 100cqw));
 }
 .rift--phone .tile__slot,
 .rift--phone .tile__name,
@@ -246,6 +257,9 @@
 .rift--phone .tile__mark {
   top: var(--s-3);
   right: calc(var(--s-2) * -1);
+}
+.rift--phone .tile__mark--inside {
+  right: var(--s-1);
 }
 .rift--phone .mark-badge--tile {
   width: var(--m-mark-tile-phone);

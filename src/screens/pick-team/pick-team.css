@@ -27,12 +27,18 @@
   white-space: nowrap;
 }
 .pick-team__week {
-  flex: 1;
   align-self: center;
   padding-top: var(--s-3);
   font-size: var(--size-head);
   font-weight: var(--w-bold);
   white-space: nowrap;
+}
+/* The two views (spec/12): the plate's filter, beside the week. */
+.pick-team__views {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  padding-left: var(--s-4);
 }
 .pick-team__due {
   position: relative;
@@ -102,6 +108,23 @@
   min-width: var(--m-pick-card-min);
   padding-left: var(--s-5);
   border-left: var(--m-rule) solid var(--rule);
+}
+
+/* Rift view (spec/12; Craig, 24 Dec 2026): the Rift, square and clear of the save bar on the first screen, with the
+   bench in a column beside it. The Rift is the squad's drawing, the same in every look. */
+.pick-team__squad {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-4);
+}
+.pick-team__rift {
+  flex: 0 1 calc(100svh - var(--m-rift-top) - var(--m-save-bar));
+  min-width: 0;
+  max-width: var(--m-rift);
+}
+.pick-team__rift-bench {
+  flex: none;
+  width: var(--m-pick-bench);
 }
 
 /* The seven starters (What binds 3): the five roles, a gap, then the Flex and the Coach; a thin rule between two
@@ -184,8 +207,23 @@
   .pick-team__due .pick-team__backdrop {
     right: calc(-1 * var(--s-6));
   }
+  /* The views take a row of their own under the page's name, where the head has no room for them beside the deadline. */
+  .pick-team__head {
+    flex-wrap: wrap;
+    min-height: 0;
+    margin-top: 0;
+  }
+  .pick-team__views {
+    flex: none;
+    order: 1;
+    width: 100%;
+    padding: 0 0 var(--s-3);
+  }
   .pick-team__stage {
     display: contents;
+  }
+  .pick-team__squad {
+    order: 1;
   }
   /* Seven across again, the page's width. */
   .pick-team__slots {
@@ -242,6 +280,18 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     row-gap: var(--s-6);
   }
+  /* The Rift the column's width, the bench under it. */
+  .pick-team__squad {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-2);
+  }
+  .pick-team__rift {
+    flex: none;
+  }
+  .pick-team__rift-bench {
+    width: auto;
+  }
   .pick-team__apart > :first-child {
     grid-column: auto;
   }
@@ -259,7 +309,8 @@
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       "title count"
-      "week deadline";
+      "week deadline"
+      "views views";
     position: relative;
     z-index: 0;
     align-items: center;
@@ -276,6 +327,11 @@
     padding: 0;
     font-size: var(--size-sub);
     font-weight: var(--w-heavy);
+  }
+  .pick-team__views {
+    display: block;
+    grid-area: views;
+    padding: var(--s-1) 0 0;
   }
   .pick-team__due {
     display: contents;

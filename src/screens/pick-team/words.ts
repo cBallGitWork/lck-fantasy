@@ -9,6 +9,9 @@ export const WORDS = {
   /** The seven slots' name for a screen reader: they have no title. */
   starters: "Starters",
   bench: HEADS.bench,
+  /** The two views' name for a screen reader, and the second view's key beside `Rift view`: the starters as a row of slots. */
+  view: HEADS.view,
+  slotsView: "Slots view",
   noChanges: "No changes",
   /** In No changes' place just after a save, the word the live region says. */
   saved: SAVED_NEWS,

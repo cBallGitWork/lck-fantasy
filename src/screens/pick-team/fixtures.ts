@@ -133,9 +133,11 @@ export const SAVED_TEAM: PickTeam = {
 };
 
 /** The states the page opens in, in dev. */
-export const PICK_TEAM_STATES: Record<"pick" | "swap", PickState> = {
-  /** 1440.png: Faker tapped (Bdd framed to swap with him), no changes. */
-  pick: { saved: SAVED_TEAM, draft: SAVED_TEAM, selected: "faker" },
-  /** Mid-swap: Siwoo, the Flex, tapped (Zeus and both bench players framed), Bench Boost on and unsaved. */
-  swap: { saved: SAVED_TEAM, draft: { ...SAVED_TEAM, buff: "benchBoost" }, selected: "siwoo" },
+export const PICK_TEAM_STATES: Record<"pick" | "slots" | "swap", PickState> = {
+  /** Rift view, as a first visit opens: Faker tapped (Bdd lit to swap with him), no changes. */
+  pick: { saved: SAVED_TEAM, draft: SAVED_TEAM, view: "rift", selected: "faker" },
+  /** 1440.png: Slots view, Faker tapped (Bdd framed to swap with him), no changes. */
+  slots: { saved: SAVED_TEAM, draft: SAVED_TEAM, view: "slots", selected: "faker" },
+  /** Mid-swap in Rift view: Siwoo, the Flex, tapped (Zeus and both bench players lit), Bench Boost on and unsaved. */
+  swap: { saved: SAVED_TEAM, draft: { ...SAVED_TEAM, buff: "benchBoost" }, view: "rift", selected: "siwoo" },
 };

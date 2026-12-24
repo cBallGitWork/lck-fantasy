@@ -263,6 +263,8 @@ export const measure = {
   /** Pick Team (approved/pick-team/): the card's column at the right with the rule's room, and the least it narrows
    *  to; the least the seven slots stand across in one row, and the slot the row is counted from, a shade under a
    *  seventh so a rounded width never wraps it; the head's deadline, and its backdrop on a phone. */
+  /** Rift view's bench column beside the Rift: its two tiles side by side in their panel. */
+  pickBench: 256,
   pickCard: 380,
   pickCardMin: 320,
   pickStage: 912,

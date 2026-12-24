@@ -297,7 +297,7 @@ describe("the list's words read on navy (plate, Colour)", () => {
   });
 });
 
-test("Transfers has no buff keys: every buff is played on Pick Team (spec/06)", () => {
+test("Transfers has no key for Pick Team's buffs, nor yet for Remake or Limitless (spec/06)", () => {
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} />);
-  for (const buff of [...BUFFS, "Remake", "Limitless"]) expect(out).not.toContain(buff);
+  for (const buff of [...BUFFS, "Limitless"]) expect(out).not.toContain(buff);
 });

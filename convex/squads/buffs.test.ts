@@ -12,7 +12,8 @@ const doubleCaptain: Buff = {
 const coachDiff: Buff = {
   id: "cd", name: "Coach Diff", effect: "coachMultiplier", multiplier: 3, perSplit: 1, stageIds: ["groups", "playoffs"],
 };
-const gameweek = { id: "gw5", splitId: "split1", stageId: "groups" };
+const remake: Buff = { id: "rm", name: "Remake", effect: "freeTransfers", perSplit: 1, stageIds: ["groups", "playoffs"] };
+const gameweek = { id: "gw5", splitId: "split1", stageId: "groups", unlimited: false };
 const armband = { captain: "chovy" };
 const bothCaptains = { captain: "chovy", secondCaptain: "keria" };
 
@@ -24,8 +25,8 @@ function scored(buff: Buff | null, special: Record<string, number>, band: typeof
 }
 
 describe("buffs are data", () => {
-  test("the code offers three effects: the bench, a second Captain and the coach; no Remake or Limitless", () => {
-    expect(BUFF_EFFECTS).toEqual(["benchBoost", "doubleCaptain", "coachMultiplier"]);
+  test("the code offers four effects: the bench, a second Captain, the coach and free transfers; no Limitless yet", () => {
+    expect(BUFF_EFFECTS).toEqual(["benchBoost", "doubleCaptain", "coachMultiplier", "freeTransfers"]);
   });
 
   test("an admin's buff, from a name, an effect, a count and stages, can be played", () => {
@@ -41,6 +42,19 @@ describe("buffs are data", () => {
   });
 });
 
+describe("Remake (spec/06)", () => {
+  test("it can't be played in a week already unlimited, where every other buff can", () => {
+    const opening = { ...gameweek, unlimited: true };
+    expect(buffProblems(remake, [], opening)).toEqual([{ rule: "alreadyUnlimited" }]);
+    expect(buffProblems(remake, [], gameweek)).toEqual([]);
+    expect(buffProblems(benchBoost, [], opening)).toEqual([]);
+  });
+
+  test("it scores nothing itself: the week's points are those with no buff", () => {
+    expect(scored(remake, { "player:chovy": 10 })).toEqual(scored(null, { "player:chovy": 10 }));
+  });
+});
+
 describe("how many, and when", () => {
   test("only one buff a gameweek", () => {
     const plays = [{ buffId: "bb", gameweekId: "gw5", splitId: "split1" }];
@@ -50,11 +64,11 @@ describe("how many, and when", () => {
   test("one of each a split, and they reset at the split", () => {
     const plays = [{ buffId: "cd", gameweekId: "gw2", splitId: "split1" }];
     expect(buffProblems(coachDiff, plays, gameweek)).toEqual([{ rule: "noneLeftThisSplit", perSplit: 1 }]);
-    expect(buffProblems(coachDiff, plays, { id: "gw12", splitId: "split2", stageId: "groups" })).toEqual([]);
+    expect(buffProblems(coachDiff, plays, { ...gameweek, id: "gw12", splitId: "split2" })).toEqual([]);
   });
 
   test("one left unplayed when the split ends is lost: Split 2 still has one, never two", () => {
-    const split2 = { id: "gw13", splitId: "split2", stageId: "groups" };
+    const split2 = { ...gameweek, id: "gw13", splitId: "split2" };
     expect(buffProblems(benchBoost, [{ buffId: "bb", gameweekId: "gw12", splitId: "split2" }], split2)).toEqual([
       { rule: "noneLeftThisSplit", perSplit: 1 },
     ]);

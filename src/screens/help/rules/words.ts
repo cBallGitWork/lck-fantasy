@@ -153,7 +153,8 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
             list: [
               "You get one of each per split. One you haven't played when the split ends is lost.",
               "You can play only one in any week, in any stage, playoffs included.",
-              "Play them on Pick Team. They count once you save, and you can cancel one until the deadline.",
+              "Play Bench Boost and Double Captain on Pick Team. They count once you save, and you can cancel one until the deadline.",
+              "Play Remake on Transfers. Transfers you've already made that week are free too, and your free transfers still carry over. You can't cancel it, or play it when transfers are already unlimited.",
               "Under Double Captain, either Captain playing no games just scores nothing; nobody steps in.",
             ],
           },

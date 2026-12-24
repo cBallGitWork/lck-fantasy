@@ -14,7 +14,7 @@ import { NONE_TAPPED, playerOf, reduce, run, view } from "./pick-team.setup";
 const roleOf = (id: string) => playerOf(id).role;
 
 /** The buffs, each its name, state and key; what it does is its hover. */
-const BUFFS = ["Buffs", "Bench Boost", "Available", "Play", "Double Captain", "Available", "Play", "Coach Diff", "Available", "Play"];
+const BUFFS = ["Buffs", "Bench Boost", "Available", "Play", "Double Captain", "Available", "Play"];
 
 const SIDE_TAIL = [
   "This week's series",
@@ -91,9 +91,9 @@ test("Rift view, Faker tapped, no changes: the picture's content in its order", 
   expect(markup.match(/alt="T1 crest"/g)).toHaveLength(1);
   expect(markup).toMatch(/main-action__key[^"]*"[^>]*disabled/);
   expect(markup).toContain('class="pick-team__reset key-bare hover-line pick-team__reset--idle"');
-  // All three buffs play here, each with its line as its hover and no count; none links to Transfers (spec/06).
-  expect(markup.match(/aria-label="Play /g)).toHaveLength(3);
-  expect(hovers(markup)).toContainEqual(["Coach Diff", "Your coach scores ×3 this week"]);
+  // Both of Pick Team's buffs play here, each with its line as its hover and no count; none links to Transfers (spec/06).
+  expect(markup.match(/aria-label="Play /g)).toHaveLength(2);
+  expect(hovers(markup)).toContainEqual(["Bench Boost", "Your bench players score this week too"]);
   expect(out).not.toMatch(/\d left/);
   expect(markup).not.toMatch(/class="link-go[^"]*" href="\/transfers"/);
   expect(markup).toContain('href="/player/faker?from=pickTeam"');
@@ -151,8 +151,6 @@ test("Siwoo, the Flex, tapped: Zeus and both bench players lit, Bench Boost on a
     "Cancel",
     "Double Captain",
     "Unavailable",
-    "Coach Diff",
-    "Unavailable",
     "Siwoo",
     "Bench",
     "Bdd",
@@ -181,7 +179,7 @@ test("Siwoo, the Flex, tapped: Zeus and both bench players lit, Bench Boost on a
   expect(markup.match(/"tile tile--fit"/g)).toHaveLength(1);
   expect(markup.match(/tile--dim/g)).toHaveLength(5);
   expect(markup).toContain("buff-card--on");
-  expect(markup.match(/buff-card--unavailable/g)).toHaveLength(2);
+  expect(markup.match(/buff-card--unavailable/g)).toHaveLength(1);
   expect(markup).not.toContain('aria-label="Play ');
   expect(markup).toContain('aria-label="Cancel Bench Boost"');
   expect(markup).not.toMatch(/main-action__key[^"]*"[^>]*disabled/);

@@ -29,6 +29,8 @@ export interface TransferGameweek {
   unlimited: boolean;
   /** The season's or Split 2's first gameweek, after which every manager has `freeAfterUnlimited`. */
   opensSplit: boolean;
+  /** Remake is played: every transfer of the week is free, those confirmed before it too (spec/06, Remake). */
+  remade: boolean;
   /** An admin topped every bank up to the cap for this gameweek (spec/03, Top-ups). */
   toppedUp: boolean;
 }
@@ -69,6 +71,8 @@ export function settleTransfers(
   gameweek: TransferGameweek,
   settings: TransferSettings,
 ): GameweekTransferResult {
+  // Remake keeps the bank, and the next week still adds its own (spec/06; FPL's since 2024/25).
+  if (gameweek.remade) return { hit: 0, nextFree: Math.min(settings.bankCap, free + settings.freePerGameweek) };
   // An unlimited week that opens no split, a late joiner's first, leaves his free transfers as they were (spec/09).
   if (gameweek.unlimited) return { hit: 0, nextFree: gameweek.opensSplit ? settings.freeAfterUnlimited : free };
   const made = confirmed.length;

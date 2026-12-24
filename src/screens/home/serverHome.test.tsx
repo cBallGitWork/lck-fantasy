@@ -1,12 +1,13 @@
 // @vitest-environment node
 // Home on a deployment (spec/12, Home; #817): the manager's own team, week, leagues and deadline, nothing made up.
 import { getFunctionName, type FunctionReference } from "convex/server";
-import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import type { Id } from "../../../convex/_generated/dataModel";
 import type { HomeFacts } from "../../../convex/gameweeks/homeFacts";
 import type { LiveGame, WeekSeries } from "../../../convex/gameweeks/liveWeek";
 import type { MyLeague } from "../../../convex/leagues/page";
 import type { Standings, StandingsRow } from "../../../convex/leagues/standings";
+import { SEASON_DATA } from "../../../shared/region";
 import { MS_PER_DAY, MS_PER_MINUTE } from "../../../shared/time";
 import { NO_SIGN_IN } from "../../parts";
 import { PATHS } from "../../paths";
@@ -89,13 +90,26 @@ describe("the shapes", () => {
     expect(next.lineup.find(({ slot }) => slot === "flex")).toMatchObject({ plays: "top" });
   });
 
-  test("the buff on the lineup is its own week's: Coach Diff's multiplier on the coach, Double Captain's two Captains", () => {
+  test("the buff on the lineup is its own week's: a coach buff's multiplier on the coach, Double Captain's two Captains", () => {
+    // No 2027 buff multiplies the coach (spec/06), so the season is lent one.
+    const held = SEASON_DATA.settings.buffs;
+    onTestFinished(() => void (SEASON_DATA.settings.buffs = held));
+    SEASON_DATA.settings.buffs = [...held, { name: "Coach Diff", effect: "coachMultiplier", multiplier: 3, perSplit: 1 }];
     const week = (more: object) => ({ ...played(), week: { ...MY_WEEK, ...more } });
     const diff = idle({ played: week({ buff: { effect: "coachMultiplier", multiplier: 3 } }) });
     expect(diff.lineup.find(({ slot }) => slot === "coach")).toMatchObject({ times: 3 });
     expect([diff.lineupBuff?.name, diff.week?.buff, diff.deadline?.buff]).toEqual(["Coach Diff", "Coach Diff", undefined]);
     const double = idle({ played: week({ buff: { effect: "doubleCaptain", multiplier: 2 }, armband: { captain: "Faker", secondCaptain: "Zeus" } }) });
     expect(double.lineup.filter(({ mark }) => mark === "C").map(({ name }) => name)).toEqual(["Zeus", "Faker"]);
+  });
+
+  test("a buff played before the season dropped it: Home still opens without it, and says so in the console", () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    onTestFinished(() => logged.mockRestore());
+    const now = idle({ played: { ...played(), week: { ...MY_WEEK, buff: { effect: "coachMultiplier", multiplier: 3 } } } });
+    expect([now.lineupBuff, now.week?.buff]).toEqual([undefined, undefined]);
+    expect(now.lineup).toHaveLength(7);
+    expect(logged).toHaveBeenCalledWith("The season has no coachMultiplier buff.");
   });
 
   test("a series live: its score and game, and only his players in it", () => {

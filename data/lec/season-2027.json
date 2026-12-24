@@ -18,7 +18,7 @@
     "buffs": [
       { "name": "Bench Boost", "effect": "benchBoost", "perSplit": 1 },
       { "name": "Double Captain", "effect": "doubleCaptain", "multiplier": 2, "perSplit": 1 },
-      { "name": "Coach Diff", "effect": "coachMultiplier", "multiplier": 3, "perSplit": 1 }
+      { "name": "Remake", "effect": "freeTransfers", "perSplit": 1 }
     ],
     "teamNameMaxLength": 20,
     "privateLeagueCap": 25,

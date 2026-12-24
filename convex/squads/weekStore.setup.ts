@@ -14,14 +14,14 @@ import { LCK, MADE_UP_2027 } from "../world/season.fixture";
 import type { Pick, Squad } from "./squad";
 import { storedWeek, transfersAt } from "./storedWeek";
 
-/** The weekly calls: those the pages make are public, a lineup or a buff saved alone internal. */
+/** The weekly calls: those the pages make are public, a lineup saved alone internal. */
 export const week = {
   myWeek: api.squads.weekStore.myWeek,
   confirmTransfers: api.squads.weekStore.confirmTransfers,
   undoTransfers: api.squads.weekStore.undoTransfers,
   saveTeam: api.squads.weekStore.saveTeam,
   saveLineup: internal.squads.weekStore.saveLineup,
-  playBuff: internal.squads.weekStore.playBuff,
+  playBuff: api.squads.weekStore.playBuff,
 };
 const at = (ms: number) => new Date(ms).toISOString();
 /** A player's made-up first price, by handle. */

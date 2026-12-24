@@ -4,9 +4,9 @@ import type { ViewProps } from "./format";
 import { buffAsk, WORDS } from "./words";
 
 /**
- * The three buffs (spec/06): each plays here, then cancels until the deadline. One a week, so while one
+ * The buffs played on Pick Team (spec/06), Bench Boost and Double Captain: each plays here, then cancels until the deadline. One a week, so while one
  * is on the rest are unavailable; one played in an earlier week says which. A panel beside the Rift on a
- * desk, and a row of three tiles over it on a phone (approved/pick-team/); beside the bench under the
+ * desk, and a row of tiles over it on a phone (approved/pick-team/); beside the bench under the
  * cards in Card view (1440-cards.png). Play asks first (Craig, 30 Nov 2026): a sheet names the buff and
  * what it does, and nothing changes until its Play.
  */

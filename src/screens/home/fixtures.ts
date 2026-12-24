@@ -10,7 +10,6 @@ import { opponent, seriesById, seriesOf } from "../../fixtures/series";
 import { DEFAULT_STREAM, STREAMS } from "../../fixtures/streams";
 import {
   BEST_OF,
-  COACH_DIFF_MULTIPLIER,
   COMPETITION,
   countdown,
   LIVE_SERIES_ID,
@@ -80,7 +79,9 @@ function buffOf(name: BuffName): PlayedBuff {
 }
 
 const BENCH_BOOST: BuffName = "Bench Boost";
-const COACH_DIFF: BuffName = "Coach Diff";
+/** The coach's ×3, an effect no buff uses now but the code still offers (spec/06, The effects). */
+const COACH_TIMES = 3;
+const COACH_DIFF: PlayedBuff = { effect: "coachMultiplier", name: "Coach Diff", does: `Your coach scores ×${COACH_TIMES} this week` };
 
 /** A followed manager's Week 3 series, as the Following panel lists it. */
 function followed(who: keyof typeof FOLLOWED_WEEK3) {
@@ -194,9 +195,9 @@ export const HOME_BOOST: Full<HomeIdleData> = { ...HOME_IDLE, deadline: deadline
 /** Coach Diff played for Week 4: the coach's card carries his multiplier. */
 export const HOME_COACH_DIFF: Full<HomeIdleData> = {
   ...HOME_IDLE,
-  lineupBuff: buffOf(COACH_DIFF),
-  deadline: deadline(IDLE_AT, buffOf(COACH_DIFF)),
-  lineup: HOME_IDLE.lineup.map((p) => (p.slot === "coach" ? { ...p, times: COACH_DIFF_MULTIPLIER } : p)),
+  lineupBuff: COACH_DIFF,
+  deadline: deadline(IDLE_AT, COACH_DIFF),
+  lineup: HOME_IDLE.lineup.map((p) => (p.slot === "coach" ? { ...p, times: COACH_TIMES } : p)),
 };
 
 /** Bench Boost on in the live week (1440-boost-live.png): its tag by the total, the bench's points in it. */

@@ -57,6 +57,7 @@ export const SAVE_REFUSED = {
   secondCaptain: "Not saved. Check your Captains and try again.",
   noSuchBuff: "Not saved. That buff isn't available. Cancel it.",
   buff: "Not saved. You can't play that buff this week. Cancel it.",
+  buffStays: "Not saved. You've already played a buff this week. Check your team and try again.",
 } as const;
 
 /** `Not saved. Too many saves. Try again Thu 9:00am.`: the account's limit on saves. */

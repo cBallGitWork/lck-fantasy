@@ -2,6 +2,7 @@
 // sends it. Pure, so each is tested without a deployment.
 import type { FunctionArgs } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
+import { freesTransfers } from "../../../convex/squads/buffs";
 import { allPicks, type StarterSlot } from "../../../convex/squads/squad";
 import { momentIn, refusalLine, weekLine, WON_PER_M } from "../../parts";
 import { BENCH_SLOTS, isBench, RIFT_SLOT_OF, SQUAD_SLOTS, STARTER_SLOT_OF, type SquadSlot } from "../../rift";
@@ -46,7 +47,7 @@ export function sentTeam(team: PickTeam, { squad, buffs }: ServerWeek): SentTeam
 
 /**
  * The page's data: the nine at today's prices, under the names screens show, the deadline in `zone` and the
- * buffs. No figures or news on a player yet, and no series: the server keeps none of them to read.
+ * buffs played here: Remake is Transfers' (spec/06, The buffs). No figures or news on a player yet, and no series: the server keeps none of them to read.
  */
 export function dataOf(week: ServerWeek, onSale: OnSale, zone: string): PickTeamData {
   const players = heldOf(week, onSale).map(({ pick, name, price }): PickPlayer => ({
@@ -58,7 +59,7 @@ export function dataOf(week: ServerWeek, onSale: OnSale, zone: string): PickTeam
     week: weekLine(split, week.gameweek),
     players: Object.fromEntries(players.map((p) => [p.id, p])),
     series: [],
-    buffs: week.buffs.map(({ name, effect, playedIn }) => ({ name, does: doesOf(name), here: effect, ...(playedIn !== null && { playedWeek: playedIn }) })),
+    buffs: week.buffs.filter((buff) => !freesTransfers(buff)).map(({ name, effect, playedIn }) => ({ name, does: doesOf(name), here: effect, ...(playedIn !== null && { playedWeek: playedIn }) })),
   };
 }
 

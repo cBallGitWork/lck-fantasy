@@ -96,7 +96,7 @@ describe("History", () => {
       "Week 3", "87", "309", "—", "21,804", "3,112", "5", `−${3 * HIT_POINTS}`, "₩0.5m", "₩100.9m", "Bench Boost", "›",
       "Week 2", "112", "222", "4,211", "24,916", "9,870", "1", "—", "₩1.0m", "₩100.6m", "—", "›",
       "Week 1", "110", "110", "34,786", "34,786", "—", "—", "—", "₩2.5m", "₩100.0m", "—", "›",
-      "Buffs left: Double Captain · Coach Diff",
+      "Buffs left: Double Captain · Remake",
       ...LEAGUES,
     ]);
   });
@@ -126,7 +126,7 @@ describe("History", () => {
   test("Past seasons, under the weeks, one row a season: Season, Tier, Rank; hidden until a season has ended (spec/08)", () => {
     expect(text(page("History"))).not.toContain("Past seasons");
     const ended: ProfileData = { ...PROFILE, pastSeasons: [{ season: "LCK 2027", tier: { tier: "diamond", division: 2 }, rank: 2_104 }] };
-    expectInOrder(text(page("History", ended)), ["Buffs left: Double Captain · Coach Diff", "Past seasons", "Season", "Tier", "Rank", "LCK 2027", "Diamond II", "2,104th", "Leagues"]);
+    expectInOrder(text(page("History", ended)), ["Buffs left: Double Captain · Remake", "Past seasons", "Season", "Tier", "Rank", "LCK 2027", "Diamond II", "2,104th", "Leagues"]);
     expect(html(page("History", ended))).toContain('<span class="tier-tag"><svg class="tier-crest tier-ink--diamond"');
   });
 });

@@ -32,7 +32,7 @@ describe("a manager's own week (spec/12, Pick Team and Transfers)", () => {
     });
     // The fixture reads the clock once a gameweek, so its deadlines are a week and a few ms apart.
     expect(Math.round((mine.nextDeadline! - mine.deadline) / MS_PER_DAY)).toBe(7);
-    expect(mine.buffs.map((buff) => [buff.name, buff.problems])).toEqual([["Bench Boost", []], ["Double Captain", []], ["Coach Diff", []]]);
+    expect(mine.buffs.map((buff) => [buff.name, buff.problems])).toEqual([["Bench Boost", []], ["Double Captain", []], ["Remake", [{ rule: "alreadyUnlimited" }]]]);
   });
 
   test("confirms come back in order with what each cost, the free ones left never below none, and undo takes the last away", async () => {
@@ -51,6 +51,34 @@ describe("a manager's own week (spec/12, Pick Team and Transfers)", () => {
     expect(after.transfers.confirms[0]!.transfers[0]).toMatchObject({ outPrice: won("Clear"), inPrice: won("Kingen") });
     await undo(2, 2);
     expect((await myWeek())!.transfers).toMatchObject({ freeLeft: 2, hit: 0, confirms: [{ confirm: 1 }] });
+  });
+
+  test("Remake after a −6: the week is unlimited at no cost, the free transfers kept, and an Undo leaves it on (spec/06; approved/transfers/)", async () => {
+    const { t, me, myWeek, confirm, buff, undo, pass } = await world();
+    await pass(1);
+    await confirm(2, [clear, kingen], [hype, diable], [delight, kellin], [clozer, scout]);
+    expect((await myWeek())!.transfers).toMatchObject({ unlimited: false, freeLeft: 0, hit: 6 });
+    await buff(2, "Remake");
+    const remade = (await myWeek())!;
+    expect(remade).toMatchObject({ buff: "Remake", transfers: { unlimited: true, freeLeft: 3, hits: 0, hit: 0 } });
+    expect(remade.buffs.map((one) => one.problems.map((problem) => problem.rule))).toEqual([["oneBuffPerGameweek"], ["oneBuffPerGameweek"], ["oneBuffPerGameweek", "noneLeftThisSplit"]]);
+    // More transfers cost nothing either.
+    expect(await confirm(2, [scout, clozer])).toMatchObject({ hits: 0, hit: 0 });
+    expect(await undo(2, 2)).toMatchObject({ hits: 0, hit: 0 });
+    expect((await myWeek())!.buff).toBe("Remake");
+    // Neither a cancel nor another buff in Pick Team's Save takes it off.
+    expect(await refusal(buff(2, null))).toEqual({ rule: "buffStays", buff: "Remake" });
+    const mine = (await myWeek())!;
+    const saved = { ...LCK, gameweek: 2, squad: mine.squad, captain: mine.armband.captain };
+    expect(await refusal(me.mutation(week.saveTeam, { ...saved, buff: "Bench Boost" }))).toEqual({ rule: "buffStays", buff: "Remake" });
+    // A page opened before Remake sends no buff: its Captain is saved and Remake stays.
+    const other = mine.squad.starters.find(({ pick }) => pick.role !== "coach" && pick.id !== mine.armband.captain)!.pick.id;
+    await me.mutation(week.saveTeam, { ...saved, captain: other, buff: null });
+    expect(await myWeek()).toMatchObject({ buff: "Remake", armband: { captain: other } });
+    await me.mutation(week.saveTeam, { ...saved, buff: "Remake" });
+    expect(await myWeek()).toMatchObject({ buff: "Remake", armband: { captain: mine.armband.captain } });
+    // Signed out, nobody plays one.
+    expect(await refusal(t.mutation(week.playBuff, { ...LCK, gameweek: 2, buff: "Remake" }))).toEqual({ rule: "signedOut" });
   });
 
   test("each of the nine carries what he sells for, half his rise kept (spec/02, Selling)", async () => {
@@ -118,9 +146,9 @@ describe("Pick Team's Save (spec/12): the lineup, the Captain and the buff toget
     const { myWeek, saveTeam, pass } = await world();
     await saveTeam(1, { squad: SQUAD, captain: "Zeus", buff: "Bench Boost" });
     const playedIn = async () => (await myWeek())!.buffs.map((buff) => [buff.name, buff.playedIn]);
-    expect(await playedIn()).toEqual([["Bench Boost", null], ["Double Captain", null], ["Coach Diff", null]]);
+    expect(await playedIn()).toEqual([["Bench Boost", null], ["Double Captain", null], ["Remake", null]]);
     await pass(1);
-    expect(await playedIn()).toEqual([["Bench Boost", 1], ["Double Captain", null], ["Coach Diff", null]]);
+    expect(await playedIn()).toEqual([["Bench Boost", 1], ["Double Captain", null], ["Remake", null]]);
   });
 
   test("a Save after the deadline is refused", async () => {

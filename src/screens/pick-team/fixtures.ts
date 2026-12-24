@@ -116,7 +116,6 @@ export const PICK_TEAM_DATA: PickTeamData = {
   buffs: [
     { name: "Bench Boost", does: BUFF_DOES["Bench Boost"], here: "benchBoost" },
     { name: "Double Captain", does: BUFF_DOES["Double Captain"], here: "doubleCaptain" },
-    { name: "Coach Diff", does: BUFF_DOES["Coach Diff"], here: "coachMultiplier" },
   ],
 };
 

@@ -9,7 +9,7 @@ import { MS_PER_MINUTE } from "../../../shared/time";
 import { BUFF_DOES } from "../../fixtures/week3";
 import { NO_SIGN_IN, savedOrRefused, SEASON_OVER } from "../../parts";
 import { PATHS, pickTeamSwapping } from "../../paths";
-import type { Refusal } from "../../server/week";
+import type { Refusal, ServerWeek } from "../../server/week";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { bdd, cuzz, DEADLINE, faker, ON_SALE, WEEK } from "../../testing/serverWeek";
 import { stubStorage, keptStorage } from "../../testing/storage";
@@ -100,6 +100,12 @@ describe("the server's week as the page's", () => {
   test("a played buff and its second Captain come back as saved", () => {
     const played = teamOf({ ...WEEK, armband: { captain: "Ruler", secondCaptain: "Faker" }, buff: "Double Captain" });
     expect(played).toMatchObject({ captain: "ruler", secondCaptain: "faker", buff: "doubleCaptain" });
+  });
+
+  test("Remake is Transfers': not among Pick Team's buffs, and while it is on a Save sends it back (spec/06, The buffs)", () => {
+    const remade: ServerWeek = { ...WEEK, buff: "Remake", buffs: [...WEEK.buffs, { name: "Remake", effect: "freeTransfers", problems: [], playedIn: null }] };
+    expect(dataOf(remade, ON_SALE, "UTC").buffs.map((buff) => buff.name)).toEqual(["Bench Boost", "Double Captain"]);
+    expect(sentTeam(teamOf(remade), remade).buff).toBe("Remake");
   });
 
   test("every buff in the season's data has words", () => {

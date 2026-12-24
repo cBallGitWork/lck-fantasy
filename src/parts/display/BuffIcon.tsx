@@ -21,6 +21,13 @@ const ICON: Record<BuffEffect, ReactNode> = {
       <path d="M19 19c0 2-3 2.5-6 2.5" />
     </>
   ),
+  // As approved/transfers/render.js draws Remake's.
+  freeTransfers: (
+    <>
+      <path d="M4.5 9.5A8 8 0 0 1 19 7.5M19.5 14.5A8 8 0 0 1 5 16.5" />
+      <path d="M19.5 3.5v4.2h-4.2M4.5 20.5v-4.2h4.2" />
+    </>
+  ),
 };
 
 /** A buff's gold icon, one way everywhere (plate.md, A buff): its buff card on Pick Team, Home's Deadline panel. The page sizes it with `className`. */

@@ -35,10 +35,14 @@ export interface HomeReads {
   zone: string;
 }
 
-/** A buff by what it does, under its name in the season's data. */
-function buffOf(effect: PlayedBuff["effect"]): PlayedBuff {
+/** A buff by what it does, under its name in the season's data; none for one played before the season's
+ *  data dropped it, as Coach Diff was: Home still opens, without it. */
+function buffOf(effect: PlayedBuff["effect"]): PlayedBuff | undefined {
   const buff = SEASON_DATA.settings.buffs.find((one) => one.effect === effect);
-  if (buff === undefined) throw new Error(`The season has no ${effect} buff.`);
+  if (buff === undefined) {
+    console.error(`The season has no ${effect} buff.`);
+    return undefined;
+  }
   return { effect, name: buff.name, does: doesOf(buff.name) };
 }
 
@@ -53,12 +57,13 @@ function deadlineOf({ facts, open, now, zone }: HomeReads): HomeDeadline | null 
   const calendar = facts.deadlines.map(({ split, gameweek, at }): Deadline => ({ split: splitName(split), week: gameweek, at }));
   const current: Deadline = { split: splitName(week.split), week: week.gameweek, at: week.deadline };
   const effect = week.buffs.find((one) => one.name === week.buff)?.effect;
+  const buff = effect && buffOf(effect);
   return {
     week: week.gameweek,
     local: momentIn(week.deadline, zone),
     countdown: countdownOf(Math.max(0, Math.ceil((week.deadline - now) / MS_PER_MINUTE))),
     freeTransfers: week.transfers.unlimited ? null : week.transfers.freeLeft,
-    ...(effect && { buff: buffOf(effect) }),
+    ...(buff && { buff }),
     doubts: [],
     next: nextDeadlines(calendar, current).map(({ split, week: number, at }) => ({ week: number, ...(split !== current.split && { split }), local: momentIn(at, zone, { date: true }) })),
   };
@@ -71,6 +76,7 @@ function weekOf({ facts, played }: HomeReads, mine: ReadonlySet<string>): HomeWe
   const { average, highest } = headFigures(figures);
   const pick = ({ key, name, team, points, effectiveOwnership }: NamedPick): WeekPick => ({ name, team, points, eoPct: wholePct(effectiveOwnership), ...(mine.has(key) && { mine: true }) });
   const { starFlop } = facts;
+  const buff = week.buff && buffOf(week.buff.effect);
   return {
     week: week.gameweek,
     final: games.final,
@@ -78,7 +84,7 @@ function weekOf({ facts, played }: HomeReads, mine: ReadonlySet<string>): HomeWe
     average,
     highest: highest?.points ?? null,
     highestBy: highest?.by ?? null,
-    ...(week.buff && { buff: buffOf(week.buff.effect).name }),
+    ...(buff && { buff: buff.name }),
     ...(starFlop && { starFlop: { week: starFlop.gameweek, stars: starFlop.stars.map(pick), flops: starFlop.flops.map(pick) } }),
   };
 }

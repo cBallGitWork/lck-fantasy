@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { BUFF_DOES, CAPTAIN_MULTIPLIER, COACH_DIFF_MULTIPLIER } from "../../fixtures/week3";
+import { CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
 import { photoOf } from "../../fixtures/photos";
 import { STREAMS } from "../../fixtures/streams";
 import { expectInOrder, hovers, html, press, text, trucksOutsideCredit } from "../../testing/render";
@@ -202,9 +202,9 @@ describe("a played buff (spec/12, Home)", () => {
   });
 
   test("Coach Diff: ×3 on the coach's card, Coach Diff's line its hover (spec/06; SPEC.md Glossary, hover)", () => {
-    const by = `×${COACH_DIFF_MULTIPLIER}`;
+    const by = "×3";
     expectInOrder(page(HOME_COACH_DIFF), ["Coach", by, "kkOma"]);
-    expect(hovers(html(<Home data={HOME_COACH_DIFF} />))).toContainEqual([by, BUFF_DOES["Coach Diff"]]);
+    expect(hovers(html(<Home data={HOME_COACH_DIFF} />))).toContainEqual([by, "Your coach scores ×3 this week"]);
   });
 });
 

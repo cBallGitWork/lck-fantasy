@@ -362,14 +362,43 @@ describe("buffs (spec/06)", () => {
   test("one buff a gameweek, one of each a split, and one already used is refused", async () => {
     const { buff, pass, t, entry } = await world();
     await buff(1, "Bench Boost");
-    expect(await refusal(buff(1, "Coach Diff"))).toEqual({ rule: "buff", problems: [{ rule: "oneBuffPerGameweek", playedBuffId: "Bench Boost" }] });
+    expect(await refusal(buff(1, "Double Captain"))).toEqual({ rule: "buff", problems: [{ rule: "oneBuffPerGameweek", playedBuffId: "Bench Boost" }] });
     await pass(1);
     expect(await refusal(buff(2, "Bench Boost"))).toEqual({ rule: "buff", problems: [{ rule: "noneLeftThisSplit", perSplit: 1 }] });
     expect(await refusal(buff(2, "Wildcard"))).toEqual({ rule: "noSuchBuff", buff: "Wildcard" });
     expect(await refusal(buff(2, null))).toEqual({ rule: "noBuffPlayed" });
-    await buff(2, "Coach Diff");
+    await buff(2, "Double Captain");
     const plays = await t.run((ctx) => ctx.db.query("buffPlays").withIndex("by_entry", (q) => q.eq("entry", entry)).collect());
-    expect(plays.map((play) => [play.gameweek, play.buff])).toEqual([[1, "Bench Boost"], [2, "Coach Diff"]]);
+    expect(plays.map((play) => [play.gameweek, play.buff])).toEqual([[1, "Bench Boost"], [2, "Double Captain"]]);
+  });
+});
+
+describe("Remake (spec/06)", () => {
+  test("the bank is kept and the week after still adds 1: 2 in hand going in, 3 after", async () => {
+    const { t, entry, confirm, buff, pass } = await world(season([1, 1, 1, 1]));
+    const freeIn = (gameweek: number) => t.run(async (ctx) => (await weekTransfers(ctx, (await ctx.db.get(entry))!, gameweek)).free);
+    await pass(1);
+    await confirm(2, [clear, kingen], [hype, diable]);
+    await pass(2);
+    expect(await freeIn(3)).toBe(2);
+    await confirm(3, [kingen, clear], [diable, hype], [delight, kellin], [clozer, scout]);
+    expect(await freeIn(4)).toBe(1);
+    await buff(3, "Remake");
+    expect(await freeIn(4)).toBe(3);
+  });
+
+  test("refused in a week already unlimited: the split's first, a later split's, a late joiner's own", async () => {
+    const already = { rule: "buff", problems: [{ rule: "alreadyUnlimited" }] };
+    const first = await world();
+    expect(await refusal(first.buff(1, "Remake"))).toEqual(already);
+    const late = await world();
+    await late.t.run((ctx) => ctx.db.patch(late.entry, { firstGameweek: 2 }));
+    await late.pass(1);
+    expect(await refusal(late.buff(2, "Remake"))).toEqual(already);
+    const split2 = await world(season([1, 2, 2]));
+    await split2.pass(1);
+    await split2.saveSplitTeam(2, SQUAD);
+    expect(await refusal(split2.buff(2, "Remake"))).toEqual(already);
   });
 });
 

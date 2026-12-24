@@ -191,7 +191,7 @@ export const PROFILE: ProfileData = {
     { week: 2, points: W2, total: W1 + W2, weekRank: 4_211, overall: 24_916, move: 9_870, transfers: 1, bankM: 1.0, valueM: 100.6 },
     { week: 1, points: W1, total: W1, weekRank: 34_786, overall: 34_786, bankM: 2.5, valueM: 100.0 },
   ],
-  buffsLeft: ["Double Captain", "Coach Diff"],
+  buffsLeft: ["Double Captain", "Remake"],
   pastSeasons: [],
   transfers: [
     {
@@ -262,7 +262,7 @@ export const TOP_PROFILE: ProfileData = {
     valueM: 101.2,
     ...(week === 3 && { buff: "Double Captain" as const }),
   })),
-  buffsLeft: ["Bench Boost", "Coach Diff"],
+  buffsLeft: ["Bench Boost", "Remake"],
   pastSeasons: [],
   transfers: [],
   leagues: [{ id: "overall", name: "Overall", ...TOP_OVERALL }],

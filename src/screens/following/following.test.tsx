@@ -118,6 +118,7 @@ describe("the page (approved/following/1440.png)", () => {
     // A week whose deadline rows are all dropped says no deadline either.
     const none = { ...FOLLOWING, feed: [{ ...week3, items: [moves("none", {})] }] };
     expect(text(view(none))).not.toContain("Deadline");
+    expect(html(view(none))).not.toContain("following__week");
   });
 
   test("a week's deadline is the Deadline part, a date and a time, said once", () => {

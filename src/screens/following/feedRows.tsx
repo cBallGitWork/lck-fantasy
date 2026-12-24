@@ -11,6 +11,8 @@ export function Week({ week, data, onCheer }: { week: FeedWeek; data: FollowingD
   // The state is the week's you can still cheer or jeer; an older week has none.
   const state = week.notFinal || week.cheerable;
   const key = (item: FeedItem) => <CheerKey item={item} week={week} data={data} onCheer={onCheer} />;
+  // A week with no row left has no head either.
+  if (series.length === 0 && deadline.length === 0) return null;
   return (
     <section className="following__week">
       <SectionHead className="following__section" note={state ? <FinalTag final={!week.notFinal} filled /> : undefined}>

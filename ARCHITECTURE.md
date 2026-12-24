@@ -36,6 +36,8 @@ product's set, because it is proven on these services.
 | TypeScript, ESLint | strict types and lint, both in `npm run verify` |
 | Papa Parse | reads Oracle's Elixir's daily CSV, quoted fields included, with errors reported, not skipped (#36) |
 | Playwright | drives Chrome for Forge's QA panel walk tool (`scripts/qa-walk.mjs`); dev only |
+| `pretendard` | the look's text face (`docs/design/plate.md`, Type), served by the site in a variable weight, so no page waits on another host for its words; free (OFL) |
+| `@fontsource-variable/unbounded` | the look's display face, served by the site the same way; free (OFL) |
 
 `convex/_generated/` is the output of `npx convex codegen`, run against the deployment, and is
 committed; never edit it by hand (its headers still say `npx convex dev` until the next run). The

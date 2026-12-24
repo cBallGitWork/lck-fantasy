@@ -137,12 +137,13 @@ describe("a pick's season by series (#887)", () => {
   test("a week stored before series points were is filled in once, as storing it would have", async () => {
     const { t, store } = await managed();
     await store();
-    const stored = await t.run(async (ctx) => (await ctx.db.query("seriesPoints").collect()).map(({ _id, _creationTime, ...row }) => row));
+    const rows = () => t.run(async (ctx) => (await ctx.db.query("seriesPoints").collect()).map((row) => ({ ...row, _id: undefined, _creationTime: undefined })));
+    const stored = await rows();
     await t.run(async (ctx) => {
       for (const row of await ctx.db.query("seriesPoints").collect()) await ctx.db.delete(row._id);
     });
     expect(await t.action(internal.gameweeks.weekStats.fillSeriesPoints, {})).toBe(1);
-    expect(await t.run(async (ctx) => (await ctx.db.query("seriesPoints").collect()).map(({ _id, _creationTime, ...row }) => row))).toEqual(stored);
+    expect(await rows()).toEqual(stored);
   });
 
   test("none for a season that isn't stored", async () => {

@@ -89,7 +89,11 @@ type WeekSeries = readonly { id: Id<"series">; row: Doc<"series">; startedAt: nu
 export function seriesPointsOf(series: WeekSeries, codes: ReadonlyMap<Id<"teams">, string>, roster: Roster, rules: ScoringRules): SeriesPoint[] {
   return series.filter((one) => one.isFinal).flatMap(({ id, row, startedAt, picks }) => {
     const teams = row.teams.map((team) => codes.get(team));
-    const opponentOf = (team: string | undefined) => teams.find((one) => one !== team) ?? "";
+    const opponentOf = (team: string | undefined) => {
+      const other = teams.find((one) => one !== team);
+      if (team === undefined || other === undefined) throw new Error(`Series ${id} has no other team for ${team ?? "a pick with no team"}.`);
+      return other;
+    };
     const firstGame = Math.min(...[...picks.values()].flatMap((one) => one.games.map((game) => game.gameNumber)));
     const played = [...picks].map(([key, one]): SeriesPoint => ({
       key,

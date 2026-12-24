@@ -3,7 +3,7 @@ import { money, NONE, oneDecimal } from "../../parts";
 import { BENCH_SLOTS, BenchBar, benchPlace, BenchTile, flexPlays, Lineup, LineupCard, LINEUP_ORDER, RIFT_SLOTS, Rift, Tile, type LineupCardProps } from "../../rift";
 import type { PickPlayer } from "./fixtures";
 import { fixtureLine, markOf, type ViewProps } from "./format";
-import { swapIds } from "./model";
+import { swapIds } from "./rules";
 import { WORDS } from "./words";
 
 /** The starter in each slot, in the broadcast's order. */

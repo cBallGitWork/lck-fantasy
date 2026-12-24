@@ -1,11 +1,11 @@
 import { useNavigate } from "@tanstack/react-router";
 import { NeedsTeam, useDevState } from "../../parts";
 import { PATHS } from "../../paths";
-import type { FollowingData } from "../following/feed";
+import type { FollowingData } from "../following/rules";
 import { FOLLOWING } from "../following/fixtures";
 import { useCheerPicker, type Picking } from "../following/useCheerPicker";
 import { HOME_LIVE, HOME_STATES } from "./fixtures";
-import { HomePage } from "./Home";
+import { HomeView } from "./HomeView";
 import { ServerHome } from "./ServerHome";
 import { keepStream, keptStream } from "./stream";
 import type { HomeData } from "./types";
@@ -15,7 +15,7 @@ import type { HomeData } from "./types";
  * cheer picker its Following panel opens (spec/14), Following's made-up Week 3 until the backend
  * feeds it (#89, #90); `initialPicking` opens the picker.
  */
-export function Home({
+export function HomePage({
   data,
   onPickStream,
   following = FOLLOWING,
@@ -37,7 +37,7 @@ export function Home({
   };
   return (
     <>
-      <HomePage data={data} actions={actions} />
+      <HomeView data={data} actions={actions} />
       {cheering.sheet}
     </>
   );
@@ -47,7 +47,7 @@ export function Home({
 export function HomeScreen() {
   return (
     <NeedsTeam page="home">
-      {import.meta.env.VITE_CONVEX_URL ? <ServerHome>{(data) => <Home data={data} onPickStream={keepStream} />}</ServerHome> : <MadeUpHome />}
+      {import.meta.env.VITE_CONVEX_URL ? <ServerHome>{(data) => <HomePage data={data} onPickStream={keepStream} />}</ServerHome> : <MadeUpHome />}
     </NeedsTeam>
   );
 }
@@ -57,5 +57,5 @@ export function HomeScreen() {
 function MadeUpHome() {
   const data = useDevState(HOME_STATES) ?? HOME_LIVE;
   const withPick = data.state === "live" ? { ...data, pickedStream: keptStream(data.streams) } : data;
-  return <Home data={withPick} onPickStream={keepStream} />;
+  return <HomePage data={withPick} onPickStream={keepStream} />;
 }

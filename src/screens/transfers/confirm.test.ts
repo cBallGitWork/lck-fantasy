@@ -6,7 +6,7 @@ import { confirmTransfers, newestFirst, reviewBlock } from "./confirm";
 import { bankNow, freeLeft, pendingHit } from "./costs";
 import { CONFIRMS, PICTURE_PLAN, PLAYERS, RULES, SQUAD } from "./fixtures";
 import { lineupIds } from "./lineup";
-import { EMPTY_PLAN } from "./plan";
+import { EMPTY_PLAN } from "./rules";
 
 test("confirms list newest first by when each was made, whatever order they came in", () => {
   const [tue, mon] = CONFIRMS;

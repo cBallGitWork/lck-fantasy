@@ -9,7 +9,7 @@ import { useClock, useTicks } from "../../server/useClock";
 import { useShownWeek } from "../../server/useShownWeek";
 import { useWeekFigures, type WeekFigures } from "../../server/weekFigures";
 import { IDLE_STREAMS } from "./fixtures";
-import { LiveDown, LiveIdle, LiveNow } from "./Live";
+import { LiveDown, LiveIdle, LiveNow } from "./LivePage";
 import { lastBug, liveBug, nextSeries, onStage, panelOf } from "./server";
 import type { Picker } from "./types";
 import { WORDS } from "./words";

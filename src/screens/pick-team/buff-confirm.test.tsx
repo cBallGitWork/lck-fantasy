@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { expectInOrder, html, text } from "../../testing/render";
 import { Buffs } from "./Buffs";
 import { PICK_TEAM_DATA, SAVED_TEAM } from "./fixtures";
-import { changeCount, type PickAction, type PickState } from "./model";
+import { changeCount, type PickAction, type PickState } from "./rules";
 import { NONE_TAPPED, reduce, view } from "./pick-team.setup";
 
 const SHEET = 'role="dialog"';

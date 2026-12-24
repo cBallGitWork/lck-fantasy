@@ -13,7 +13,7 @@ import { bdd, cuzz, DEADLINE, faker, ON_SALE, siwoo, WEEK } from "../../testing/
 import { keptStorage, stubStorage } from "../../testing/storage";
 import { reviewBlock } from "./confirm";
 import { listRows, NO_FILTERS } from "./list";
-import { add, EMPTY_PLAN, remove } from "./plan";
+import { add, EMPTY_PLAN, remove } from "./rules";
 import { dataOf, refusedLine, sentTransfers } from "./server";
 import { TransfersPage } from "./TransfersPage";
 import { FAILED, NEW_TEAM_FIRST, WORDS } from "./words";

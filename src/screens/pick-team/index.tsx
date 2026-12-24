@@ -4,8 +4,8 @@ import { NeedsTeam, rememberedView, rememberView, useDevState, VIEW_KEYS } from 
 import { VIEWS as BOARD_VIEWS } from "../../rift";
 import { previewNow } from "../../fixtures/weeks";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES } from "./fixtures";
-import { slotOf, type PickView } from "./model";
-import { PickTeamPage, VIEWS } from "./PickTeam";
+import { slotOf, type PickView } from "./rules";
+import { PickTeamPage, VIEWS } from "./PickTeamView";
 import { ServerPickTeam } from "./ServerPickTeam";
 
 /** The view shared with Points and Perfect game, as Pick Team names it. */

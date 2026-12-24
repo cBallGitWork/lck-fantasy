@@ -8,7 +8,7 @@ import { given, Stepped, type Step } from "../../testing/steps";
 import { ConfirmSheet } from "./ConfirmSheet";
 import { Confirmed } from "./Confirmed";
 import { TRANSFERS_PICTURE } from "./fixtures";
-import { EMPTY_PLAN } from "./plan";
+import { EMPTY_PLAN } from "./rules";
 import { PlayerList } from "./PlayerList";
 import { RiftSquad } from "./RiftSquad";
 import { TransfersPage } from "./TransfersPage";

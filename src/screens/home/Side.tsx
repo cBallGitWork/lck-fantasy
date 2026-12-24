@@ -2,8 +2,8 @@ import { BuffIcon, count, countdownFigures, FinalTag, GoLink, ArrowLink, MainAct
 import { managerWeekGo, PATHS } from "../../paths";
 import { NewsFlag, ROLE_NAME } from "../../rift";
 import type { HomeDeadline, HomeLeague, HomeWeek } from "./types";
-import "./side.css";
-import { FactLabel, Who } from "./who";
+import "./Side.css";
+import { FactLabel, Who } from "./Who";
 import { deadlineTitle, WORDS } from "./words";
 
 /** What the Deadline panel's keys do; the route wires them. */

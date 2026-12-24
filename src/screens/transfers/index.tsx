@@ -6,7 +6,7 @@ import { previewNow } from "../../fixtures/weeks";
 import { TRANSFERS_NOW } from "./fixtures";
 import { confirmTransfers, type Confirm } from "./confirm";
 import { opening, type Asked } from "./opening";
-import type { SquadPlayer, TransferRules } from "./plan";
+import type { SquadPlayer, TransferRules } from "./rules";
 import { ServerTransfers } from "./ServerTransfers";
 import { TRANSFER_VIEWS, TransfersPage, type Shut, type TransfersPageProps, type View } from "./TransfersPage";
 import { WORDS } from "./words";

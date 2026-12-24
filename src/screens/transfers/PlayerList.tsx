@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { Cake, cx, Empty, firstClick, formatWon, Menu, NONE, Panel, pct, pointsOrNone, TeamCode, WarnMark } from "../../parts";
 import { keyFor, PERSON_ROLES, ROLE_NAME, SORT_WORDS, sortLabel, teamLabel, type SortKey } from "../../rift";
 import { ALL, listRows, type ListFilters, type RoleFilter } from "./list";
-import { outOf, type ListPlayer, type Note, type Plan, type SquadPlayer } from "./plan";
+import { outOf, type ListPlayer, type Note, type Plan, type SquadPlayer } from "./rules";
 import { weekAgainst, type Fixture } from "./weekAgainst";
 import { replacing, WORDS } from "./words";
 import "./PlayerList.css";

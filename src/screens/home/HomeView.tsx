@@ -1,9 +1,9 @@
 import { HangulBanner, PageFrame, PageHead, Placeholder, SeriesPanel, SideSponsor, TierMark } from "../../parts";
-import { AllManagers, Following, type Cheering } from "./band";
+import { AllManagers, Following, type Cheering } from "./Band";
 import "./home.css";
 import { LineupPanel } from "./LineupPanel";
 import { StreamPanel } from "./StreamPanel";
-import { DeadlinePanel, Leagues, WeekPanel, type DeadlineKeys } from "./side";
+import { DeadlinePanel, Leagues, WeekPanel, type DeadlineKeys } from "./Side";
 import type { HomeData } from "./types";
 import { seriesTitle, WORDS } from "./words";
 
@@ -32,7 +32,7 @@ function HomeHead({ data }: { data: HomeData }) {
  * the week's lineup); under it the week's series, Following and All managers; in the side column the
  * Deadline panel, the week's, Leagues and the sponsor.
  */
-export function HomePage({ data, actions }: { data: HomeData; actions: HomeActions }) {
+export function HomeView({ data, actions }: { data: HomeData; actions: HomeActions }) {
   const side = (
     <>
       {data.deadline && <DeadlinePanel deadline={data.deadline} onPickTeam={actions.onPickTeam} onTransfers={actions.onTransfers} />}

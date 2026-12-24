@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { Columns, Deadline, Empty, PageFrame, PageHead, score, TabPanel, Tabs, useDeadline, ViewToggle } from "../../parts";
 import { Fixtures } from "./FixturesTab";
-import { startHub, weeksOf, type HubAction, type HubState, type WeekTab } from "./hubState";
+import { startHub, weeksOf, type HubAction, type HubState, type WeekTab } from "./rules";
 import { News } from "./News";
 import { Results } from "./ResultsTab";
 import { Standings } from "./StandingsTab";
@@ -45,7 +45,7 @@ function Countdown({ deadline, next, now }: { deadline: NonNullable<LckHubData["
  * The LCK hub (docs/design/approved/lck-hub/): the competition and the deadline; Fixtures,
  * Results, Standings and Teams, with the stage under them save on Teams; Sheep Esports' news beside.
  */
-export function LckHub({
+export function LckHubPage({
   data,
   account,
   tab,

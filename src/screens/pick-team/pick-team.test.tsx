@@ -7,8 +7,8 @@ import { expectInOrder, hovers, html, htmlAt, text } from "../../testing/render"
 import { measure } from "../../theme";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES, SAVED_TEAM } from "./fixtures";
-import { changeCount, pickNews, swapIds, type PickAction, type PickState } from "./model";
-import { PickTeamView } from "./PickTeam";
+import { changeCount, pickNews, swapIds, type PickAction, type PickState } from "./rules";
+import { PickTeamView } from "./PickTeamView";
 import { NONE_TAPPED, playerOf, reduce, run, view } from "./pick-team.setup";
 
 const roleOf = (id: string) => playerOf(id).role;

@@ -2,7 +2,7 @@ import { useId, useState, type ReactNode } from "react";
 import { beyondStrip, BirthdayBanner, Cake, Hangul, money, inOut, ArrowLink, oneDecimal, ordinal, OutlinedKey, pct, placeOf, PlayerPhoto, pointsOf, PriceMove, SeriesStrip, TabPanel, Tabs, Tag } from "../../parts";
 import type { Go } from "../../paths";
 import { markKey, ROLE_NAME } from "../../rift";
-import type { CardActions, CardTab, CardTransfer, PlayerCardData } from "./card";
+import type { CardActions, CardTab, CardTransfer, PlayerCardData } from "./types";
 import { Champions } from "./Champions";
 import { FixturesTab } from "./FixturesTab";
 import { History } from "./History";

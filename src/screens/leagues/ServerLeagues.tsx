@@ -11,7 +11,7 @@ import { forgetLeagueCode, keepLeagueCode, withStorage } from "../pick-team-sign
 import { useNote } from "./arrival";
 import { copyCode, copyLink } from "./CopyKey";
 import { LEAGUE_NAME_MAX } from "./fixtures";
-import { codeOf, joinBoxCode, joinLine } from "./forms";
+import { codeOf, joinBoxCode, joinLine } from "./rules";
 import { LeagueList } from "./LeagueList";
 import { LeaguesPage } from "./LeaguesPage";
 import { LeagueTable, type LeagueActions, type TableProps } from "./LeagueTable";

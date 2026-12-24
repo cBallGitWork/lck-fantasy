@@ -1,7 +1,7 @@
 // The list of who to buy: its filters, its sort, and the role it opens on.
 
 import { firstSort, highestFirst, SQUAD_SLOTS, type PersonRole, type SortKey } from "../../rift";
-import { inSlot, outOf, type ListPlayer, type Plan, type SquadPlayer } from "./plan";
+import { inSlot, outOf, type ListPlayer, type Plan, type SquadPlayer } from "./rules";
 
 /** The list's no-filter value, for role and team alike. */
 export const ALL = "all";

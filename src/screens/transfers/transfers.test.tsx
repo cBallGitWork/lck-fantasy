@@ -10,7 +10,7 @@ import { PICTURE_PLAN, TRANSFERS_PICTURE } from "./fixtures";
 import { lineupIds } from "./lineup";
 import { confirmTransfers } from "./confirm";
 import { NO_FILTERS } from "./list";
-import { add, EMPTY_PLAN, remove, type Note } from "./plan";
+import { add, EMPTY_PLAN, remove, type Note } from "./rules";
 import { PlayerList } from "./PlayerList";
 import { TransfersPage } from "./TransfersPage";
 import { WORDS } from "./words";

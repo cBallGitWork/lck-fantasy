@@ -9,7 +9,7 @@ import { hangulOf } from "../../fixtures/rosters";
 import { playedFromSide, seriesById } from "../../fixtures/series";
 import { FAKER_SEASON, last3, playedBy, T1_FIXTURES, T1_NEXT3 } from "../../fixtures/t1Season";
 import type { StripNext, StripPast } from "../../parts";
-import type { CardGame, CardWeek, FixtureRow, PlayerCardData, WeekSeries } from "./card";
+import type { CardGame, CardWeek, FixtureRow, PlayerCardData, WeekSeries } from "./types";
 
 const NAME = "Faker";
 const TEAM: TeamCode = "T1";

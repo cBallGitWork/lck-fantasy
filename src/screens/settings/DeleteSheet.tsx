@@ -1,5 +1,5 @@
 import { MainAction, Modal } from "../../parts";
-import { rowsDeleted, type DeleteRow, type Deleting } from "./settings";
+import { rowsDeleted, type DeleteRow, type Deleting } from "./rules";
 import "./settings.css";
 import { deleteTeam, deleteTeamTitle, erased, stays, WORDS } from "./words";
 

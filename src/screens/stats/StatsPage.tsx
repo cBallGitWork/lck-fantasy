@@ -23,7 +23,7 @@ import {
   type StatsRow,
   type StatsView,
   type Tab,
-} from "./stats";
+} from "./rules";
 import { findA, noneFound, pageName, TAB_NAMES, WORDS } from "./words";
 import "./stats.css";
 

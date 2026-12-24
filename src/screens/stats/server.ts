@@ -5,7 +5,7 @@ import { WON_PER_M } from "../../../shared/money";
 import { sum, weekName } from "../../parts";
 import { RIFT_SLOT_OF } from "../../rift";
 import { pageId } from "../../server/week";
-import { linesFor, PLAYERS, SEASON, type StatsRow, type StatsView } from "./stats";
+import { linesFor, PLAYERS, SEASON, type StatsRow, type StatsView } from "./rules";
 import { WORDS } from "./words";
 
 /** A gameweek's span in the address: `week-3`. */

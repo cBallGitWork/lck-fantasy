@@ -4,7 +4,7 @@
 import { arrangeByRole } from "../../../convex/squads/squadAfterTransfers";
 import type { Pick } from "../../../convex/squads/squad";
 import { BENCH_SLOTS, LINEUP_ORDER, PERSON_ROLES, RIFT_SLOT_OF, SQUAD_SLOTS, STARTER_SLOT_OF, type Mark, type PersonRole, type SquadSlot } from "../../rift";
-import { inSlot, isMade, moves, outOf, type ListPlayer, type Plan, type SquadPlayer } from "./plan";
+import { inSlot, isMade, moves, outOf, type ListPlayer, type Plan, type SquadPlayer } from "./rules";
 
 /** One of the nine as the views draw him: his slot, who holds it (the sold one while empty), and whether it is empty. */
 export interface SlotHolder {

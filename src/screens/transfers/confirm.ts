@@ -2,7 +2,7 @@
 
 import { SQUAD_SLOTS, type SquadSlot } from "../../rift";
 import { bankAfter, bankNow, freeLeft, pendingHit } from "./costs";
-import { emptySlots, transfersMade, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
+import { emptySlots, transfersMade, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./rules";
 import { toBuy, WORDS } from "./words";
 
 /** Why Review and confirm is off: players still to buy, nothing to confirm, or over the budget. */

@@ -1,6 +1,6 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { PATHS } from "../../paths";
-import { nextView, statsFromSearch, statsSearch, type StatsRow, type StatsView } from "./stats";
+import { nextView, statsFromSearch, statsSearch, type StatsRow, type StatsView } from "./rules";
 
 /** Stats' view as its address holds it (`STATS_SEARCH`), so a reload, Back or a pasted link opens it again (spec/12,
  *  The pages), and a control's change, which the address takes. `rowsOn` is the list a view's tab and span hold. */

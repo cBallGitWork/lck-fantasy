@@ -6,7 +6,7 @@ import { reviewBlock } from "./confirm";
 import { bankNow, pendingHit } from "./costs";
 import { PICTURE_PLAN, RULES, SQUAD } from "./fixtures";
 import { arrange } from "./lineup";
-import { add, EMPTY_PLAN, emptySlots, remove, restore, slotHolding, transfersMade, type Plan } from "./plan";
+import { add, EMPTY_PLAN, emptySlots, remove, restore, slotHolding, transfersMade, type Plan } from "./rules";
 
 describe("removing and restoring", () => {
   test("removing a player empties his slot, makes it the one the list fills, and says so", () => {

@@ -16,7 +16,7 @@ import {
   ViewToggle,
 } from "../../parts";
 import { KOREAN } from "../../../shared/region";
-import { CappedInput, LegalNames, Row, TEAM_OPTIONS } from "./form";
+import { CappedInput, LegalNames, Row, TEAM_OPTIONS } from "./Form";
 import {
   BROWSER,
   canSave,
@@ -29,7 +29,7 @@ import {
   type SettingsTab,
   type SettingsValues,
   type ThemeChoice,
-} from "./settings";
+} from "./rules";
 import "./settings.css";
 import { browserZoneLabel, changeLine, deleteTeam, fromProvider, hoursBefore, sentTo, TAB_NAMES, THEME_NAMES, WORDS } from "./words";
 
@@ -72,7 +72,7 @@ interface SettingsProps {
 }
 
 /** Settings: the head, the four tabs, the chosen tab, the save bar while anything is unsaved, then the foot. */
-export function SettingsPage(props: SettingsProps) {
+export function SettingsView(props: SettingsProps) {
   const { tab, onTab, saved, draft, changed, onReset, onSave } = props;
   const dirty = dirtyTabs(changed);
   const tabLabel = (t: SettingsTab) => (dirty.has(t) ? `${TAB_NAMES[t]}${WORDS.dirtyMark}` : TAB_NAMES[t]);

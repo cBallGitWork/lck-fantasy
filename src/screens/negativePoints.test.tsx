@@ -12,14 +12,14 @@ import { HeadToHead } from "./compare/HeadToHead";
 import { PickSecond } from "./compare/PickSecond";
 import { FOLLOWING } from "./following/fixtures";
 import { FollowingView } from "./following/FollowingView";
-import { Home } from "./home";
+import { HomePage } from "./home";
 import { HOME_IDLE, HOME_LIVE } from "./home/fixtures";
 import { LIVE_NOW } from "./live/fixtures";
-import { LiveNow } from "./live/Live";
+import { LiveNow } from "./live/LivePage";
 import { PERFECT_WEEK3 } from "./perfect-game/fixtures";
-import { PerfectGame } from "./perfect-game/PerfectGame";
+import { PerfectGamePage } from "./perfect-game/PerfectGamePage";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES } from "./pick-team/fixtures";
-import { PickTeamView } from "./pick-team/PickTeam";
+import { PickTeamView } from "./pick-team/PickTeamView";
 import { CARD_FROM_POINTS } from "./player-card/fixtures";
 import { PlayerCard } from "./player-card/PlayerCard";
 import { POINTS_FIXTURE } from "./points/fixtures";
@@ -29,7 +29,7 @@ import { PROFILE } from "./profile/fixtures";
 import { SERIES_VIEWS } from "./series/fixtures";
 import { SeriesFinal } from "./series/SeriesPage";
 import { SEASON_PLAYERS, SPANS } from "./stats/fixtures";
-import { START_VIEW } from "./stats/stats";
+import { START_VIEW } from "./stats/rules";
 import { StatsPage } from "./stats/StatsPage";
 import { TRANSFERS_PICTURE } from "./transfers/fixtures";
 import { TRANSFER_VIEWS, TransfersPage } from "./transfers/TransfersPage";
@@ -56,10 +56,10 @@ const following = { onCheer: noop, onAccept: noop, onDecline: noop, onUnfollow: 
 test.each([
   ["Points, a player's card open", <PointsPage data={belowZero(POINTS_FIXTURE)} view="Rift view" open="Faker" />],
   ["Points in Card view", <PointsPage data={belowZero(POINTS_FIXTURE)} view="Card view" />],
-  ["Perfect game", <PerfectGame game={belowZero(PERFECT_WEEK3)} view="Rift view" selected="flex" onSelect={noop} />],
-  ["Perfect game in Card view", <PerfectGame game={belowZero(PERFECT_WEEK3)} view="Card view" />],
-  ["Home, a series live", <Home data={belowZero(HOME_LIVE)} />],
-  ["Home, nothing live", <Home data={belowZero(HOME_IDLE)} />],
+  ["Perfect game", <PerfectGamePage game={belowZero(PERFECT_WEEK3)} view="Rift view" selected="flex" onSelect={noop} />],
+  ["Perfect game in Card view", <PerfectGamePage game={belowZero(PERFECT_WEEK3)} view="Card view" />],
+  ["Home, a series live", <HomePage data={belowZero(HOME_LIVE)} />],
+  ["Home, nothing live", <HomePage data={belowZero(HOME_IDLE)} />],
   ["Live", <LiveNow {...belowZero(LIVE_NOW)} picker={picker} />],
   ["a profile's Points", <Profile data={belowZero(PROFILE)} account={null} />],
   ["a profile's History", <Profile data={belowZero(PROFILE)} account={null} initialTab="History" />],

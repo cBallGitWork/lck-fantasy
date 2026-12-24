@@ -5,7 +5,7 @@ import { pickKey, type Pick } from "../../../convex/squads/squad";
 import { REGION_SEASON } from "../../../shared/region";
 import { Loading, PageFrame, useSignIn } from "../../parts";
 import { spansOf, statsRowsOf } from "./server";
-import type { StatsView } from "./stats";
+import type { StatsView } from "./rules";
 import { StatsPage } from "./StatsPage";
 import { useStatsView } from "./useStatsView";
 

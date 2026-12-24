@@ -4,7 +4,7 @@
 import { expect, test } from "vitest";
 import { expectInOrder, html, text } from "../../testing/render";
 import { PICK_TEAM_STATES, SAVED_TEAM } from "./fixtures";
-import { changeCount, type PickState } from "./model";
+import { changeCount, type PickState } from "./rules";
 import { NONE_TAPPED, run, view } from "./pick-team.setup";
 
 test("a swap can start from the bench: tap Bdd, then Faker lit, and they trade places (spec/01)", () => {

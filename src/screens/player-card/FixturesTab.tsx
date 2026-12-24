@@ -1,7 +1,7 @@
 import { bestOf, DOT, faceOff, GoLink, Table, weekStarts, YOUR_TIME } from "../../parts";
 import { seriesGo } from "../../paths";
 import type { TeamCode } from "../../fixtures/week3";
-import type { FixtureRow } from "./card";
+import type { FixtureRow } from "./types";
 import { WeekCell } from "./WeekCell";
 import { WORDS } from "./words";
 

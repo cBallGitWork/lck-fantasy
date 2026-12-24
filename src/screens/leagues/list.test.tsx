@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { expectInOrder, html, noop, plain } from "../../testing/render";
 import { LEAGUE_LIST, NEW_LEAGUE, NEW_LEAGUE_TABLES, NEW_TABLE, PRIVATE_LEAGUE_CAP } from "./fixtures";
-import { makeLeague, privateCount } from "./forms";
+import { makeLeague, privateCount } from "./rules";
 import { LeagueList } from "./LeagueList";
 import { AT_CAP, UNRANKED } from "./stateFixtures";
 

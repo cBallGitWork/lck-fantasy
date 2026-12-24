@@ -13,8 +13,8 @@ import {
   type Deleting,
   type SettingsTab,
   type SettingsValues,
-} from "./settings";
-import { SettingsPage } from "./SettingsPage";
+} from "./rules";
+import { SettingsView } from "./SettingsView";
 import { WORDS } from "./words";
 
 const DATA_FILE = "flol-data.json";
@@ -53,11 +53,11 @@ export function SettingsScreen() {
     "delete-both": { firstTab: "Account", otherTeam: OTHER_TEAM, deleting: "account" },
   });
   const { signedIn, signOut } = useSignIn();
-  return <Settings {...dev} {...(signedIn ? { onSignOut: signOut } : {})} />;
+  return <SettingsPage {...dev} {...(signedIn ? { onSignOut: signOut } : {})} />;
 }
 
 /** Settings (docs/design/approved/settings/), holding the draft (the saved settings, unless given) until Save; the backend saves, signs out and deletes for real. */
-export function Settings({
+export function SettingsPage({
   saved: savedAtStart,
   draft: draftAtStart,
   account = ACCOUNT,
@@ -135,7 +135,7 @@ export function Settings({
   };
   return (
     <>
-      <SettingsPage
+      <SettingsView
         tab={tab}
         onTab={setTab}
         saved={saved}

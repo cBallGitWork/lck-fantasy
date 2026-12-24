@@ -2,7 +2,7 @@
 
 import { BACK, plural, pointsOf } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
-import type { SettingsTab, SettingsValues, ThemeChoice } from "./settings";
+import type { SettingsTab, SettingsValues, ThemeChoice } from "./rules";
 
 export const WORDS = {
   title: SCREEN_NAME.settings,

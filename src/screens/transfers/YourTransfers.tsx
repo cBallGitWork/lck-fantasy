@@ -1,5 +1,5 @@
 import { Cake, cx, formatWon, hitPts, MainAction, NONE, Panel } from "../../parts";
-import type { Move } from "./plan";
+import type { Move } from "./rules";
 import { WORDS } from "./words";
 
 /**

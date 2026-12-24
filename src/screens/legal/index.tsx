@@ -3,10 +3,10 @@ import { GoLink, PageFrame, PageHead } from "../../parts";
 import { PATHS, SCREEN_NAME } from "../../paths";
 import privacy from "../../../docs/legal/privacy.md?raw";
 import terms from "../../../docs/legal/terms.md?raw";
-import { blocks, type Block, type LegalPage, type Run } from "./legal";
+import { blocks, type Block, type LegalDoc, type Run } from "./rules";
 import "./legal.css";
 
-const TEXT: Record<LegalPage, string> = { privacy, terms };
+const TEXT: Record<LegalDoc, string> = { privacy, terms };
 
 function Runs({ runs }: { runs: Run[] }) {
   return runs.map((run, i) =>
@@ -41,7 +41,7 @@ function Body({ block }: { block: Block }) {
 }
 
 /** Privacy or Terms: a plain page of docs/legal/'s text, with no picture (spec/12, Settings). */
-export function LegalScreen({ page, account = SIGNED_IN }: { page: LegalPage; account?: string | null }) {
+export function LegalScreen({ page, account = SIGNED_IN }: { page: LegalDoc; account?: string | null }) {
   return (
     <PageFrame screen="legal" account={account}>
       <PageHead title={SCREEN_NAME[page]} />

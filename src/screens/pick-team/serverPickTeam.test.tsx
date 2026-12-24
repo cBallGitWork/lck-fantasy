@@ -13,7 +13,7 @@ import type { Refusal, ServerWeek } from "../../server/week";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { bdd, cuzz, DEADLINE, faker, ON_SALE, WEEK } from "../../testing/serverWeek";
 import { stubStorage, keptStorage } from "../../testing/storage";
-import { canSave, pickReducer, sameTeam, type PickState, type PickTeam } from "./model";
+import { canSave, pickReducer, sameTeam, type PickState, type PickTeam } from "./rules";
 import { dataOf, refusedLine, sentTeam, teamOf } from "./server";
 import { SAVE_FAILED } from "./words";
 

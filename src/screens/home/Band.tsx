@@ -1,7 +1,7 @@
 import { CHEER_KEY, CHEER_LABEL, CHEER_WORD, type CheerKind, count, DOT, Led, ArrowLink, NotFinalTag, Panel, pct, pointsOf, TruckHire, weekName } from "../../parts";
 import { PATHS } from "../../paths";
 import type { FeedItem, HomeFollowing, ManagersWeek } from "./types";
-import { FactLabel, Who } from "./who";
+import { FactLabel, Who } from "./Who";
 import { fromLine, sentWord, weekSoFar, WORDS } from "./words";
 
 /** The Following panel's cheering: the cheer or jeer sent each manager this week, by manager id, and the key's action. */

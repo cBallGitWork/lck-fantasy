@@ -3,7 +3,7 @@ import { opponent, seriesOf } from "../../fixtures/series";
 import { against, NONE } from "../../parts";
 import type { Series } from "../../fixtures/week3";
 import type { PickTeamData } from "./fixtures";
-import type { PickAction, PickState } from "./model";
+import type { PickAction, PickState } from "./rules";
 
 /** What each of the page's pieces is drawn from. */
 export interface ViewProps {

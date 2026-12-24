@@ -8,7 +8,7 @@ import { momentIn, refusalLine, weekLine, WON_PER_M } from "../../parts";
 import { BENCH_SLOTS, isBench, RIFT_SLOT_OF, SQUAD_SLOTS, STARTER_SLOT_OF, type SquadSlot } from "../../rift";
 import { doesOf, heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
 import type { PickPlayer, PickTeamData } from "./fixtures";
-import type { PickTeam } from "./model";
+import type { PickTeam } from "./rules";
 import { SAVE_FAILED, SAVE_REFUSED, savesTill } from "./words";
 
 /** What Save sends beside the season and the week. */

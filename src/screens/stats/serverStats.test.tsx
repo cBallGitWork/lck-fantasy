@@ -7,7 +7,7 @@ import { NO_SIGN_IN, NONE } from "../../parts";
 import { PATHS } from "../../paths";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { spansOf, statsRowsOf } from "./server";
-import { COACHES, PLAYERS, SEASON } from "./stats";
+import { COACHES, PLAYERS, SEASON } from "./rules";
 
 const NONE_HELD = new Set<string>();
 const on = (key: string, points: number, games: number, lines: Record<string, number>) => ({ key, points, games, series: 1, lines });

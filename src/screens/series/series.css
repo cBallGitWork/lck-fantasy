@@ -1,5 +1,5 @@
 /* The Series page, drawn to docs/design/approved/series/: the scorebug, the line under it, the game
-   lines and the tabs (the board is board.css). Every value is a token. */
+   lines and the tabs (the board is Board.css). Every value is a token. */
 .series__crumb a {
   display: inline-flex;
   align-items: center;

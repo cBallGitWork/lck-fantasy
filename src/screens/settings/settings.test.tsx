@@ -6,8 +6,8 @@ import { expectDeadlinePart, expectInOrder, html, noop, text } from "../../testi
 import { blockedStorage, keptStorage, stubStorage } from "../../testing/storage";
 import { DeleteSheet } from "./DeleteSheet";
 import { BROWSER_ZONE, DEADLINE_AT, DELETE_ROWS, DRAFT, NAME_MAX, REMINDER_HOURS, SAVED } from "./fixtures";
-import { Settings } from "./index";
-import { canSave, changedFields, counter, dirtyTabs, keepTheme, keptTheme, THEMES, type SettingsTab, type SettingsValues } from "./settings";
+import { SettingsPage } from "./index";
+import { canSave, changedFields, counter, dirtyTabs, keepTheme, keptTheme, THEMES, type SettingsTab, type SettingsValues } from "./rules";
 import { changeLine, hoursBefore } from "./words";
 
 /** What the drawn page hands its Leave sheet and its unsaved-changes guard. */
@@ -27,21 +27,21 @@ vi.mock("../../parts", async (actual) => {
   };
 });
 // The page's own Sign out key, as the page hands it over.
-vi.mock("./SettingsPage", async (actual) => {
-  const page = await actual<typeof import("./SettingsPage")>();
+vi.mock("./SettingsView", async (actual) => {
+  const page = await actual<typeof import("./SettingsView")>();
   return {
     ...page,
-    SettingsPage: (props: Parameters<typeof page.SettingsPage>[0]) => {
+    SettingsView: (props: Parameters<typeof page.SettingsView>[0]) => {
       leaving.onSignOut = props.onSignOut;
-      return <page.SettingsPage {...props} />;
+      return <page.SettingsView {...props} />;
     },
   };
 });
 
 const PICTURE = { draft: DRAFT, browserZone: BROWSER_ZONE };
 
-const settingsOn = (tab: SettingsTab, props: Partial<Parameters<typeof Settings>[0]> = {}) =>
-  html(<Settings firstTab={tab} {...PICTURE} {...props} />);
+const settingsOn = (tab: SettingsTab, props: Partial<Parameters<typeof SettingsPage>[0]> = {}) =>
+  html(<SettingsPage firstTab={tab} {...PICTURE} {...props} />);
 
 const SAVE_BAR = ["1 change: hangul banner", "Reset", "Save"];
 const FOOT = ["Privacy ›", "Terms ›", "privacy email"];
@@ -100,7 +100,7 @@ describe("Settings, each tab as its picture draws it", () => {
     const out = settingsOn("Display");
     expectInOrder(out, [">Team •<", 'aria-selected="true"', ">Display<", "Time zone", "Browser · Europe/London", "Deadline", "Wed 7:45am", "Theme"]);
     expect(out).not.toContain("KST");
-    expectInOrder(text(<Settings firstTab="Display" {...PICTURE} />), ["DeviceDark", ...SAVE_BAR, ...FOOT]);
+    expectInOrder(text(<SettingsPage firstTab="Display" {...PICTURE} />), ["DeviceDark", ...SAVE_BAR, ...FOOT]);
     expect(out).toMatch(/aria-pressed="true">Device</);
   });
 
@@ -116,7 +116,7 @@ describe("Settings, each tab as its picture draws it", () => {
     keepTheme("Dark");
     expect(storage.getItem(VIEW_KEYS.theme)).toBe("Dark");
     expect(keptTheme()).toBe("Dark");
-    expect(html(<Settings firstTab="Display" />)).toMatch(/aria-pressed="true">Dark</);
+    expect(html(<SettingsPage firstTab="Display" />)).toMatch(/aria-pressed="true">Dark</);
   });
 
   test("a kept value no longer offered, or blocked storage, opens on Device", () => {
@@ -132,7 +132,7 @@ describe("Settings, each tab as its picture draws it", () => {
   });
 
   test("Emails: both off by default (spec/12), the reminder's lead time, and the address they go to", () => {
-    const out = text(<Settings firstTab="Emails" {...PICTURE} />);
+    const out = text(<SettingsPage firstTab="Emails" {...PICTURE} />);
     expectInOrder(out, ["Deadline reminder", hoursBefore(REMINDER_HOURS), "OnOff", "Weekly recap", "Once the week is final", "OnOff", "Sent to barons.steal.fc@gmail.com", ...SAVE_BAR, ...FOOT]);
     expect([SAVED.deadlineReminder, SAVED.weeklyRecap]).toEqual([false, false]);
     const markup = settingsOn("Emails");
@@ -143,11 +143,11 @@ describe("Settings, each tab as its picture draws it", () => {
   test("Emails: the reminder's lead time comes from data, not the page", () => {
     expect(hoursBefore(24)).toBe("24 hours before");
     expect(hoursBefore(1)).toBe("1 hour before");
-    expect(text(<Settings firstTab="Emails" browserZone={BROWSER_ZONE} reminderHours={12} />)).toContain("12 hours before");
+    expect(text(<SettingsPage firstTab="Emails" browserZone={BROWSER_ZONE} reminderHours={12} />)).toContain("12 hours before");
   });
 
   test("Account: email and Sign out, what is public, Download my data, Delete account, then the save bar for another tab's change (spec/12: across all tabs)", () => {
-    const out = text(<Settings firstTab="Account" {...PICTURE} />);
+    const out = text(<SettingsPage firstTab="Account" {...PICTURE} />);
     expectInOrder(out, [
       "Email",
       "G",
@@ -163,14 +163,14 @@ describe("Settings, each tab as its picture draws it", () => {
       ...FOOT,
     ]);
     // An unsaved team name shows on Account too (case AC-158).
-    expect(text(<Settings firstTab="Account" draft={{ ...SAVED, teamName: "Gank Squad" }} browserZone={BROWSER_ZONE} />)).toContain("1 change: team name");
+    expect(text(<SettingsPage firstTab="Account" draft={{ ...SAVED, teamName: "Gank Squad" }} browserZone={BROWSER_ZONE} />)).toContain("1 change: team name");
   });
 
   // spec/12, Settings (Craig, 9 Dec 2026): Sign out with changes unsaved asks first (AC-812).
   test("Sign out with changes unsaved opens Leave without saving?, with Stay and Leave", () => {
-    const out = text(<Settings firstTab="Account" {...PICTURE} signingOut />);
+    const out = text(<SettingsPage firstTab="Account" {...PICTURE} signingOut />);
     expectInOrder(out, ["Sign out", ...SAVE_BAR, LEAVE_WORDS.title, LEAVE_WORDS.stay, LEAVE_WORDS.leave]);
-    expect(text(<Settings firstTab="Account" {...PICTURE} />)).not.toContain(LEAVE_WORDS.title);
+    expect(text(<SettingsPage firstTab="Account" {...PICTURE} />)).not.toContain(LEAVE_WORDS.title);
   });
 
   test("the guard lets go while Sign out runs, and asks again once it fails", async () => {
@@ -195,11 +195,11 @@ describe("Settings, each tab as its picture draws it", () => {
   });
 
   test("Account with nothing unsaved has no save bar", () => {
-    expect(text(<Settings firstTab="Account" browserZone={BROWSER_ZONE} />)).not.toContain("change:");
+    expect(text(<SettingsPage firstTab="Account" browserZone={BROWSER_ZONE} />)).not.toContain("change:");
   });
 
   test("it opens with nothing unsaved: no save bar and no tab carries a dot", () => {
-    const out = text(<Settings browserZone={BROWSER_ZONE} />);
+    const out = text(<SettingsPage browserZone={BROWSER_ZONE} />);
     expect(out).not.toContain("change:");
     expect(out).not.toContain("•");
   });

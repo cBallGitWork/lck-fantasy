@@ -7,7 +7,7 @@ import { momentIn, refusalLine, timeIn, weekName } from "../../parts";
 import { RIFT_SLOT_OF, SQUAD_SLOTS } from "../../rift";
 import { heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
 import type { Confirm } from "./confirm";
-import type { ListPlayer } from "./plan";
+import type { ListPlayer } from "./rules";
 import type { Shut, TransfersPageProps } from "./TransfersPage";
 import { FAILED, NEW_TEAM_FIRST, NOT_DONE, opensOn, REFUSED_WHY, triesTill, WORDS } from "./words";
 

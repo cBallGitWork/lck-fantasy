@@ -4,8 +4,8 @@ import { REGION_SEASON } from "../../../shared/region";
 import { savedOrRefused } from "../../parts";
 import { MyWeek } from "../../server/MyWeek";
 import type { Refusal } from "../../server/week";
-import { slotOf, type PickView } from "./model";
-import { PickTeamPage } from "./PickTeam";
+import { slotOf, type PickView } from "./rules";
+import { PickTeamPage } from "./PickTeamView";
 import { dataOf, refusedLine, sentTeam, teamOf } from "./server";
 import { SAVE_FAILED, WORDS } from "./words";
 

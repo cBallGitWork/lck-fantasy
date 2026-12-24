@@ -1,6 +1,6 @@
 // What Transfers opens with, from its address: a player already sold, or one shown to buy.
 import { SQUAD_SLOTS } from "../../rift";
-import { EMPTY_PLAN, remove, type Plan, type SquadPlayer } from "./plan";
+import { EMPTY_PLAN, remove, type Plan, type SquadPlayer } from "./rules";
 
 /** Who the address asks to sell, a slot or a player's id, and to buy, as it gives them. */
 export interface Asked {

@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import { NONE } from "../../parts";
 import { expectInOrder, html, text } from "../../testing/render";
 import { HOME_IDLE } from "./fixtures";
-import { WeekPanel } from "./side";
+import { WeekPanel } from "./Side";
 import { FACT_WORD, WORDS } from "./words";
 
 describe("the week panel", () => {

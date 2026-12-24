@@ -3,10 +3,10 @@ import { NeedsTeam, useDevState } from "../../parts";
 import { STREAMS } from "../../fixtures/streams";
 import { keepStream, keptStream, streamToPlay } from "../home/stream";
 import { IDLE_STREAMS, LIVE_DOWN, LIVE_IDLE, LIVE_NOW } from "./fixtures";
-import { LiveDown, LiveIdle, LiveNow } from "./Live";
+import { LiveDown, LiveIdle, LiveNow } from "./LivePage";
 import { ServerLive } from "./ServerLive";
 
-export { LiveDown, LiveIdle, LiveNow } from "./Live";
+export { LiveDown, LiveIdle, LiveNow } from "./LivePage";
 
 /**
  * Live (docs/design/approved/live/): the manager's own week, or the made-up Week 3 where there is no server. It plays the

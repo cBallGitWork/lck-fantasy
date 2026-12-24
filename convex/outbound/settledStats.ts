@@ -30,7 +30,7 @@ const USER_AGENT = "flol-settled-stats/1.0";
 const DRIVE_TIMEOUT_MS = 4 * MS_PER_MINUTE;
 const LEAGUEPEDIA_TIMEOUT_MS = 30 * MS_PER_SECOND;
 /** The most games one query checks: Convex refuses one past 16 MiB or a second of its own work. A stored
- *  game, with no page or stats, is about 10 KB, and each is checked by its fingerprint. */
+ *  game, with no page or stats, is under 8 KB, and each is checked by its fingerprint. */
 const GAMES_PER_READ = 100;
 
 /** The cron's hourly run (convex/crons.ts): each season due is fetched. The sim fetches nothing: its

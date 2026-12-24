@@ -471,10 +471,12 @@ describe("the buffs (spec/06; What binds 16 and 17)", () => {
 test("a view kept for another page, or from when Transfers had two, changes nothing: the slots, and the kept views left alone (TR-044; Craig, 24 Dec 2026)", async () => {
   const fresh = await htmlAt(PATHS.transfers);
   expect(fresh.match(/class="starter-slot /g)).toHaveLength(9);
-  const kept = keptStorage({ [VIEW_KEYS.board]: "Card view", [VIEW_KEYS.transfers]: "List view" });
+  /** Where a browser still holds the view it last chose on Transfers. */
+  const oldKey = "flol.transfersView";
+  const kept = keptStorage({ [VIEW_KEYS.board]: "Card view", [oldKey]: "List view" });
   stubStorage(kept);
   expect(await htmlAt(PATHS.transfers)).toBe(fresh);
-  expect([kept.getItem(VIEW_KEYS.board), kept.getItem(VIEW_KEYS.transfers)]).toEqual(["Card view", "List view"]);
+  expect([kept.getItem(VIEW_KEYS.board), kept.getItem(oldKey)]).toEqual(["Card view", "List view"]);
 });
 
 test("arriving from a player card's Sell, his slot is sold, whatever slot he stands in", async () => {

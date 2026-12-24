@@ -575,10 +575,10 @@
     font-size: var(--size-label);
     font-weight: var(--w-heavy);
   }
+  /* Each series carries its dot in a clipped gutter, as Home's do, so a second line never starts with one. */
   .starter-slot--short .starter-slot__series {
-    margin-top: 0;
-    margin-right: 0;
-    margin-bottom: var(--s-1);
+    margin: 0 0 var(--s-1) calc(var(--s-1) * -1);
+    clip-path: inset(0 0 0 var(--s-3));
   }
   .starter-slot--short .starter-slot__series > li {
     gap: var(--s-1);
@@ -587,8 +587,13 @@
     font-weight: var(--w-regular);
     line-height: var(--lh-snug);
   }
-  .starter-slot--short .starter-slot__series > li + li::before {
-    margin: 0 0 0 var(--s-1);
+  .starter-slot--short .starter-slot__series > :is(li, li + li)::before {
+    content: "·";
+    box-sizing: border-box;
+    width: var(--s-3);
+    margin: 0 calc(var(--s-1) * -1) 0 0;
+    font-weight: var(--w-heavy);
+    text-align: center;
   }
   .starter-slot--short .starter-slot__series > li > :last-child {
     margin-left: 0;

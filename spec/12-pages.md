@@ -26,7 +26,7 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   points. Ranks show how far they moved, overall and in each league.
   - During the week, a line under the total counts your starters played, live now and to play,
     as LiveFPL shows it (Craig, 9 Dec 2026). Example: `4 played · 1 live · 1 to play`.
-  - Rift view and Card view, Rift on the first visit, then remembered, as Pick Team.
+  - Rift view and Card view, Rift on the first visit, then remembered.
   - Your own week (Craig, 14 Nov 2026; Stars and Killers, 27 Nov 2026): three Stars, your Flop and
     three Killers, each with points and effective ownership ([Home](#home) has its sum). Home
     keeps the global star and flop.
@@ -302,13 +302,12 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
 
 Grilled 14 Nov 2026.
 
-- Pick Team has Rift view and Card view, Transfers Rift view and List view (FPL's Pitch View and
-  List View). The first visit opens on Rift view; after that each manager's last choice is
-  remembered (Craig, 16 Nov 2026, the view `/grill`):
-  - Pick Team and Points share one choice: Card view picked on Points opens Pick Team on Card view
-    too.
+- Pick Team has Rift view and Slots view, with a switch between them (Craig, 24 Dec 2026), Transfers
+  Rift view and List view (FPL's Pitch View and List View). The first visit opens on Rift view;
+  after that each manager's last choice is remembered (Craig, 16 Nov 2026, the view `/grill`):
+  - Pick Team and Points share one choice: Card view picked on Points opens Pick Team on Slots view.
   - Transfers remembers its own. Its List view, FPL's list with prices and fixtures, is a different
-    thing from Card view.
+    thing from Slots view.
   - The choice is kept in the browser, so per device, and a guest's is kept too.
 - On Pick Team, swaps, the Captain and buffs take effect only when the manager
   presses Save (Craig, 13 Nov 2026). Reset clears what isn't saved.

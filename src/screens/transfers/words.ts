@@ -72,7 +72,7 @@ export const WORDS = {
   next3: "Next 3 series",
   buffs: "Buffs",
   /** Under a buff's sheet (spec/06, Remake): once played it stays. */
-  noUndo: "Can't be undone",
+  noUndo: "You can't undo this",
   /** Why Remake is greyed in a week whose transfers are unlimited already (spec/06). */
   alreadyUnlimited: "already unlimited",
 } as const;
@@ -86,8 +86,8 @@ export const flexPlays = (flex: string, role: string) => `${flex}${DOT}${role}`;
 /** `1 transfer`, `2 transfers`: what Review and confirm would confirm. */
 export const transfersReady = (n: number) => plural(n, "transfer");
 
-/** `−6 pts · extra transfer`: a confirm's cost, with what it is for (spec/03). */
-export const costFor = (cost: string, extra: number) => `${cost}${DOT}${extra === 1 ? "extra transfer" : "extra transfers"}`;
+/** `−6 pts · 1 extra transfer`: a confirm's cost, with what it is for (spec/03). */
+export const costFor = (cost: string, extra: number) => `${cost}${DOT}${plural(extra, "extra transfer")}`;
 
 /** `Week 4 cost`: over what a buff does to the week's hits, on its sheet. */
 export const weekCost = (week: string) => `${week} cost`;

@@ -119,7 +119,7 @@ describe("a player bought (approved/transfers/, What binds 1 to 6)", () => {
   });
 
   test("Confirmed · Week 4 under it: newest first, each player with his team, when, the cost and what it is for, Undo on the newest only", () => {
-    expectInOrder(out, ["Confirmed · Week 4", "GEN Kiin→HLE Zeus", "Tue 9:10pm", "−6 pts · extra transfer", "Undo", "T1 Peyz→GEN Ruler", "NS Lehends→HLE Delight", "Mon 6:02pm", "No cost"]);
+    expectInOrder(out, ["Confirmed · Week 4", "GEN Kiin→HLE Zeus", "Tue 9:10pm", "−6 pts · 1 extra transfer", "Undo", "T1 Peyz→GEN Ruler", "NS Lehends→HLE Delight", "Mon 6:02pm", "No cost"]);
     expect(out.match(/Undo/g)).toHaveLength(1);
   });
 
@@ -326,21 +326,21 @@ describe("once Siwoo → Kingen is confirmed (#215)", () => {
   });
 
   test("the swap heads Confirmed · Week 4 with each player's team, its cost and the only Undo", () => {
-    expectInOrder(out, ["Confirmed · Week 4", "DK Siwoo→NS Kingen", "Tue 10:00pm", "−6 pts · extra transfer", "Undo", "GEN Kiin→HLE Zeus", "T1 Peyz→GEN Ruler"]);
+    expectInOrder(out, ["Confirmed · Week 4", "DK Siwoo→NS Kingen", "Tue 10:00pm", "−6 pts · 1 extra transfer", "Undo", "GEN Kiin→HLE Zeus", "T1 Peyz→GEN Ruler"]);
     expect(out.match(/Undo/g)).toHaveLength(1);
   });
 });
 
 test("confirms on different days list newest first, whatever order they come in, the latest with the only Undo", () => {
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} confirms={[...TRANSFERS_PICTURE.confirms].reverse()} />);
-  expectInOrder(out, ["Confirmed · Week 4", "GEN Kiin→HLE Zeus", "Tue 9:10pm", "−6 pts · extra transfer", "Undo", "T1 Peyz→GEN Ruler", "NS Lehends→HLE Delight", "Mon 6:02pm", "No cost"]);
+  expectInOrder(out, ["Confirmed · Week 4", "GEN Kiin→HLE Zeus", "Tue 9:10pm", "−6 pts · 1 extra transfer", "Undo", "T1 Peyz→GEN Ruler", "NS Lehends→HLE Delight", "Mon 6:02pm", "No cost"]);
   expect(out.match(/Undo/g)).toHaveLength(1);
 });
 
 test("a confirm that took two hits says so in the plural", () => {
   const [latest] = TRANSFERS_PICTURE.confirms;
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} confirms={[{ ...latest!, hit: 2 * TRANSFERS_PICTURE.rules.hitPoints }]} />);
-  expect(out).toContain("−12 pts · extra transfers");
+  expect(out).toContain("−12 pts · 2 extra transfers");
 });
 
 describe("what the last step did, at the list's top", () => {
@@ -431,7 +431,7 @@ describe("the buffs (spec/06; What binds 16 and 17)", () => {
 
   test("Play asks first: what it does, what the week's cost becomes, that it can't be undone, then Back and Play", () => {
     const asked = text(<TransfersPage {...TRANSFERS_PICTURE} asking={REMAKE.name} />);
-    expectInOrder(asked, ["Play Remake?", "Free, unlimited transfers this week", "Week 4 cost−6 pts → 0", "Can't be undone", "Back", "Play"]);
+    expectInOrder(asked, ["Play Remake?", "Free, unlimited transfers this week", "Week 4 cost−6 pts → 0", "You can't undo this", "Back", "Play"]);
     expect(out).not.toContain("Play Remake?");
   });
 

@@ -21,6 +21,16 @@
   font-weight: var(--w-heavy);
   letter-spacing: var(--track-head);
 }
+/* The phone, in a row that holds several: a step smaller. */
+@media (max-width: 600px) {
+  .player-name--phone-small {
+    gap: var(--s-1);
+    font-size: var(--size-sub);
+  }
+  .player-name--phone-small .player-name__name {
+    font-size: var(--size-label);
+  }
+}
 /* In a phone's row (`row`), from a narrow window down: the code and the name, no bar. */
 @media (max-width: 1000px) {
   .player-name--row {

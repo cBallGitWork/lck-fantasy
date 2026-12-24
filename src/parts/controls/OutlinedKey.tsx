@@ -17,6 +17,7 @@ export function OutlinedKey({
   ends = false,
   small = false,
   tight = false,
+  className,
 }: {
   children: ReactNode;
   onClick?: () => void;
@@ -27,12 +28,14 @@ export function OutlinedKey({
   ends?: boolean;
   small?: boolean;
   tight?: boolean;
+  /** The page's own class, where a row sets the key's size (Following's rows). */
+  className?: string;
 }) {
   const off = disabledReason !== undefined;
   const key = (
     <button
       type="button"
-      className={cx("outlined-key key-outlined", ends && "outlined-key--ends", small && "outlined-key--small", tight && "outlined-key--tight", off && "key-off")}
+      className={cx("outlined-key key-outlined", ends && "outlined-key--ends", small && "outlined-key--small", tight && "outlined-key--tight", off && "key-off", className)}
       disabled={off}
       onClick={onClick}
       aria-label={label}

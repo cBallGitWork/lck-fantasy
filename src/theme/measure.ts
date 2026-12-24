@@ -271,6 +271,27 @@ export const measure = {
   pickBackdrop: 452,
   pickBackdropPhone: 150,
   pickBackdropPhoneH: 46,
+  /** The quiet key (approved/front-door/): its plus or cross on the tint, and its height beside a slot's price. */
+  quietKey: 40,
+  quietKeySlot: 34,
+  /** An empty slot: as tall as a picked one, and the role's icon large in the place the shirt goes. */
+  slotEmpty: 334,
+  slotEmptyIcon: 60,
+  /** The front door (approved/front-door/): the player list's column with the rule's room, the least it narrows to,
+   *  and what the window keeps for the seven slots, the page's sides and the gap before the list gives way; the head's
+   *  deadline; a row of the list; a role's chip, a picker and the search, and a chip on a
+   *  phone; a picker's caret; a crest in Your team; the least a bench row takes beside another. */
+  doorList: 380,
+  doorListMin: 320,
+  doorRest: 986,
+  doorDue: 355,
+  doorRow: 54,
+  doorField: 44,
+  doorChipPhone: 58,
+  doorCaretW: 10,
+  doorCaretH: 7,
+  doorCrest: 30,
+  doorBench: 460,
   /** Points (approved/points/): the Overall line's crest under the page's name; the head's right side, and in a narrower window, the total's row on its backdrop and the backdrop behind it,
    *  both on a phone; the head of a player's week and the shirt on its tile; a game's row, the heads over the games
    *  and a series' head; Your week's row, its word's column and its two figures', and the three where it has less room; a league's row; a game's number, result square, champion

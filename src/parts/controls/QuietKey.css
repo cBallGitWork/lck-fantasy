@@ -1,0 +1,38 @@
+/* The quiet key (approved/front-door/): the ground's tint between two thin rules, its mark in ink. */
+.quiet-key {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--m-quiet-key);
+  height: var(--m-quiet-key);
+  padding: 0;
+  background: var(--bar);
+  border: solid var(--rule);
+  border-width: var(--m-rule) 0;
+  color: var(--ink);
+}
+button.quiet-key {
+  cursor: pointer;
+}
+button.quiet-key:hover {
+  border-color: var(--ink);
+}
+.quiet-key--slot {
+  height: var(--m-quiet-key-slot);
+}
+.quiet-key__mark {
+  width: var(--size-sub);
+  height: var(--size-sub);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke-cut);
+  stroke-linecap: square;
+}
+/* The phone: 44 each way (plate.md, Accessibility). */
+@media (max-width: 600px) {
+  .quiet-key,
+  .quiet-key--slot {
+    width: var(--m-target-phone);
+    height: var(--m-target-phone);
+  }
+}

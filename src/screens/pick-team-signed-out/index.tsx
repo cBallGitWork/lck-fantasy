@@ -4,13 +4,15 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import { COUNTRIES } from "../../fixtures/managers";
 import { TEAMS as TEAM_NAMES, type TeamCode } from "../../fixtures/week3";
-import { browserZone, Empty, Loading, momentIn, PageFrame, PageHead, useDevState, useFocusOnceLoaded, useSignIn, weekName, type SaveOutcome } from "../../parts";
+import { browserZone, Empty, Loading, momentIn, PageFrame, useDeadline, useDevState, useFocusOnceLoaded, useSignIn, weekName, type SaveOutcome } from "../../parts";
 import { PATHS } from "../../paths";
+import { teamSeries } from "../../server/liveWeek";
+import { useClock } from "../../server/useClock";
 import { TERMS_VERSION } from "../../../shared/legal";
 import { REGION, REGION_SEASON } from "../../../shared/region";
-import { COMPETITION_ID, NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtures";
-import { FrontDoor, type FrontDoorProps, type SavedTeam } from "./FrontDoor";
-import { forgetGuestSquad, forgetInviteCode, keepGuestSquad, keepInviteCode, onwardGo, readGuestSquad, readInviteCode, withStorage } from "./guestSquad";
+import { COMPETITION_ID, NAME_MAX, PART_SQUAD, PLAYERS, RULES, SERIES, TEAMS, WEEK } from "./fixtures";
+import { FrontDoor, Head, type FrontDoorProps, type SavedTeam } from "./FrontDoor";
+import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, keepGuestSquad, keepGuestTeam, keepInviteCode, onwardGo, readGuestSquad, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
 import { countryFrom, EMPTY_SQUAD, guestPlayerOf } from "./pick";
 import { savedOrRefused } from "./save";
 import { teamOption } from "./SignUp";
@@ -30,22 +32,27 @@ const keptSquad = () =>
     return EMPTY_SQUAD;
   }, EMPTY_SQUAD);
 
-/** The account has a team: its guest squad and its invite have done their work. */
+/** The account has a team: its guest squad, favourite team and invite have done their work. */
 const forgetKept = () =>
   withStorage((storage) => {
     forgetGuestSquad(storage);
+    forgetGuestTeam(storage);
     forgetInviteCode(storage);
   }, undefined);
 
-/** What both front doors share: the visitor's country, the kept squad, kept again on each change. */
+/** What both front doors share: the visitor's country, the kept squad and favourite team, each kept again as it changes. */
 function useGuest() {
   const dev = useDevState({ part: PART_SQUAD });
   return {
+    // The part-picked picture has the Jungle's slot in play.
+    ...(dev && { initialInPlay: "jng" as const }),
     signIn: useSignIn(),
     countries: COUNTRIES,
     country: countryFrom(typeof navigator === "undefined" ? undefined : navigator.language, COUNTRIES),
     initialSquad: dev ?? keptSquad(),
     onSquad: (squad: SavedTeam["squad"]) => withStorage((storage) => keepGuestSquad(storage, COMPETITION_ID, squad), undefined),
+    initialFavourite: withStorage(readGuestTeam, null),
+    onFavourite: (team: string) => withStorage((storage) => keepGuestTeam(storage, team), undefined),
   };
 }
 
@@ -54,7 +61,7 @@ function Shut({ loading }: { loading: boolean }) {
   useFocusOnceLoaded();
   return (
     <PageFrame screen="pick-team-signed-out" account={null}>
-      <PageHead title={WORDS.title} hangul={WORDS.hangul} />
+      <Head />
       {loading ? <Loading label={WORDS.loading} /> : <Empty title={WORDS.shut} line={WORDS.shutLine} />}
     </PageFrame>
   );
@@ -62,7 +69,7 @@ function Shut({ loading }: { loading: boolean }) {
 
 /**
  * The front door on the server (spec/09; Craig, 10 Dec 2026): its players, prices, teams and deadline
- * read from `frontDoor`, and Save team calls `saveNewTeam`. Points and Owned % show `–` and the list
+ * read from `frontDoor`, the week's series from `weekSchedule`, and Save team calls `saveNewTeam`. Points and Owned % show `–` and the list
  * sorts by price until the server keeps them (#678). A signed-in account that already has a team goes
  * to Pick Team, its guest squad dropped (spec/09, Signing in again). A league link opened on the way
  * sends the manager on to Join a league with its code in instead (spec/08, Private leagues). A closed
@@ -83,6 +90,7 @@ function ServerFrontDoor() {
   const read = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
   // Once Save team is pressed, the account's new team is the cheer's to announce, not hasTeam's.
   const [saving, setSaving] = useState(false);
+  const schedule = useQuery(api.gameweeks.liveWeek.weekSchedule, read ? { ...REGION_SEASON, gameweek: read.gameweek } : "skip");
   const hasTeam = useQuery(api.signIn.store.hasTeam, guest.signIn.signedIn && !saving ? REGION_SEASON : "skip");
   const saveNewTeam = useMutation(api.signIn.store.saveNewTeam);
   const onward = useCallback(() => void navigate(withStorage(onwardGo, { to: PATHS.pickTeam })), [navigate]);
@@ -93,8 +101,12 @@ function ServerFrontDoor() {
   }, [hasTeam, onward]);
 
   const players = useMemo(() => read?.picks.map(guestPlayerOf) ?? [], [read]);
+  // The countdown to the deadline, by the sim's clock on the sim (Craig's tester, 24 Dec 2026: a deadline with no countdown).
+  const now = useClock(read?.simNow ?? null);
+  const due = useDeadline({ at: new Date(read?.deadline ?? 0).toISOString(), local: "", countdown: "" }, null, now);
   if (read === undefined || hasTeam === true) return <Shut loading />;
   if (read === null) return <Shut loading={false} />;
+  if (schedule === undefined) return <Shut loading />;
 
   const onSave = async ({ squad, answers }: SavedTeam): Promise<SaveOutcome> => {
     setSaving(true);
@@ -113,12 +125,12 @@ function ServerFrontDoor() {
       {...guest}
       players={players}
       rules={read.rules}
-      next={{}}
+      series={teamSeries(schedule, browserZone())}
       teams={[...new Set(players.map((p) => p.team))].sort()}
       favouriteTeams={read.teams.map(({ id, code }) => teamOption(id, code))}
       competition={read.split ?? REGION.name}
       week={weekName(read.gameweek)}
-      deadline={{ local: momentIn(read.deadline, browserZone()) }}
+      deadline={{ local: momentIn(read.deadline, browserZone()), countdown: due.countdown }}
       nameMax={read.nameMax}
       onSave={onSave}
       onJoined={onward}
@@ -130,11 +142,11 @@ function ServerFrontDoor() {
 const MADE_UP_TEAMS = (Object.keys(TEAM_NAMES) as TeamCode[]).map((code) => teamOption(code, code));
 
 /** Without Convex (dev with no deployment, tests): the made-up Week 4, and Save team stores nothing. */
-export const MADE_UP: Omit<FrontDoorProps, "countries" | "country" | "initialSquad"> = {
+export const MADE_UP: Omit<FrontDoorProps, "countries" | "country" | "initialSquad" | "initialInPlay"> = {
   ...WEEK,
   players: PLAYERS,
   rules: RULES,
-  next: NEXT,
+  series: SERIES,
   teams: TEAMS,
   favouriteTeams: MADE_UP_TEAMS,
   nameMax: NAME_MAX,

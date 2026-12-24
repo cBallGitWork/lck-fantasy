@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test, vi } from "vitest";
 import { MANAGER, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE } from "../fixtures/week3";
+import { cssFile, cssRule } from "../testing/css";
 import { html, text } from "../testing/render";
 import { given } from "../testing/steps";
 import {
@@ -242,6 +243,15 @@ test("a menu's item that is off can't be chosen, as a stream not live under More
   const out = html(<Menu label="More ▾" startOpen items={items} />);
   expect(out).toMatch(/menu__item--off" disabled="">Kameto · Français/);
   expect(out).not.toMatch(/disabled="">LCK · English/);
+});
+
+test("a menu's list ends level with its key's right, or starts level with its left for a key at the left of a phone", () => {
+  const items = [{ label: "Points", onChoose: () => {} }];
+  expect(html(<Menu label="Sort" startOpen items={items} />)).toContain('class="menu__list"');
+  expect(html(<Menu label="Sort" startOpen fromLeft items={items} />)).toContain('class="menu__list menu__list--from-left"');
+  const css = cssFile(import.meta.dirname, "controls/Menu.css");
+  expect(cssRule(css, ".menu__list")).toContain("right: 0;");
+  expect(cssRule(css, ".menu__list--from-left")).toMatch(/right: auto;\s*left: 0;/);
 });
 
 test("loading draws bars, empty a title and a line, error a title, a line and Try again", () => {

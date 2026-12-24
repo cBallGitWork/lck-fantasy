@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { chovy, validSquad, zeus } from "../../../convex/squads/squads.fixture";
 import { leagueJoinGo, PATHS } from "../../paths";
 import { denyStorage } from "../../testing/storage";
-import { forgetGuestSquad, forgetInviteCode, forgetLeagueCode, GUEST_SQUAD_KEY, keepGuestSquad, keepInviteCode, keepLeagueCode, onwardGo, readGuestSquad, readInviteCode, withStorage } from "./guestSquad";
+import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, forgetLeagueCode, GUEST_SQUAD_KEY, keepGuestSquad, keepGuestTeam, keepInviteCode, keepLeagueCode, onwardGo, readGuestSquad, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
 
 const THIS_COMPETITION = "lck-2027-split-1";
 const OTHER_COMPETITION = "lck-2027-split-2";
@@ -58,6 +58,16 @@ describe("a guest's squad kept in the browser (spec/09, Picking as a guest)", ()
     storage.setItem(GUEST_SQUAD_KEY, JSON.stringify({ competitionId: THIS_COMPETITION, squad: { starters: [{ slot: "wing", pick: zeus }], bench: [] } }));
     expect(readGuestSquad(storage, THIS_COMPETITION)).toEqual({ kept: "unreadable", reason: "not a kept squad" });
   });
+});
+
+test("the favourite team is kept until it is forgotten, a newer one in its place (spec/09, Signing up)", () => {
+  const storage = browserStorage();
+  expect(readGuestTeam(storage)).toBeNull();
+  keepGuestTeam(storage, "teams:1");
+  keepGuestTeam(storage, "teams:2");
+  expect(readGuestTeam(storage)).toBe("teams:2");
+  forgetGuestTeam(storage);
+  expect(readGuestTeam(storage)).toBeNull();
 });
 
 describe("a league's link kept through sign-up (spec/08, Private leagues)", () => {

@@ -10,6 +10,7 @@ import { coachKey } from "../../convex/squads/squad";
 import { addTo } from "../../shared/addTo";
 import { sum } from "../../shared/sum";
 import { MS_PER_HOUR } from "../../shared/time";
+import { momentIn, type SlotSeries } from "../parts";
 
 export type PlayedGames = NonNullable<FunctionReturnType<typeof api.gameweeks.myPoints.playedGames>>;
 
@@ -58,6 +59,19 @@ type ReadGame = LiveGame & { reading: Reading; number: number };
 const samePair = (a: readonly (string | null)[], b: readonly (string | null)[]) => a.length === b.length && a.every((team) => b.includes(team));
 /** Both sides of a series are known: a knockout's may not be yet. */
 export const known = (teams: readonly (string | null)[]): teams is [string, string] => teams.length === 2 && !teams.includes(null);
+
+/** Each team's series in the week, in the order played: the day in `zone` and the other side; a team with none isn't there. */
+export function teamSeries(schedule: readonly WeekSeries[], zone: string): Record<string, SlotSeries[]> {
+  const series = new Map<string, SlotSeries[]>();
+  for (const { teams, startsAt } of [...schedule].sort((a, b) => a.startsAt - b.startsAt)) {
+    if (!known(teams)) continue;
+    const [home, away] = teams;
+    const day = momentIn(startsAt, zone, { time: false });
+    addTo(series, home, { opponent: away, day });
+    addTo(series, away, { opponent: home, day });
+  }
+  return Object.fromEntries(series);
+}
 
 /** The week: `live` is every game with a feed, `schedule` the league page's series, `best` how many games of a series count. */
 export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedule: readonly WeekSeries[], best: number): ShownWeek {

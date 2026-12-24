@@ -1,0 +1,106 @@
+// The season's series and rosters as Schedule reads them (spec/12, LCK hub).
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
+import { SIM_SETTING } from "../admin/clock";
+import { api, internal } from "../_generated/api";
+import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
+import { LCK } from "../world/season.fixture";
+import { SQUAD_PRICE, world } from "./pointsStore.fixture";
+
+const START = OE_GAME_1.startedAt;
+const schedule = api.gameweeks.seasonSchedule.seasonSchedule;
+
+afterEach(() => vi.unstubAllEnvs());
+
+/** `world`'s season, its gameweeks a week apart from the first series' and in two stages, the second a knockout
+ *  from gameweek 3, on the sim just before that series. */
+async function sim() {
+  const w = await world();
+  const { t, season, series } = w;
+  vi.stubEnv(SIM_SETTING, "true");
+  const deadline = (number: number) => START - MS_PER_HOUR + (number - 1) * 7 * MS_PER_DAY;
+  await t.run(async (ctx) => {
+    const stage = { split: 1, teamCap: 2, budget: null };
+    await ctx.db.patch(season, { stages: [{ ...stage, name: "Groups", unlimitedTransfers: false }, { ...stage, name: "Playoffs", unlimitedTransfers: true }] });
+    for (const row of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect()) {
+      await ctx.db.patch(row._id, { split: 1, deadline: deadline(row.number), stage: row.number < 3 ? "Groups" : "Playoffs", state: "toCome", ranUnder: undefined });
+    }
+    // One more series an hour into each later gameweek.
+    const { teams, score, settledStatsIn, waiting } = (await ctx.db.get(series))!;
+    for (const number of [2, 3, 4]) {
+      const startedAt = deadline(number) + MS_PER_HOUR;
+      await ctx.db.insert("series", { teams, score, settledStatsIn, waiting, startedAt, endedAt: startedAt + 2 * MS_PER_HOUR });
+    }
+  });
+  await t.mutation(internal.admin.clock.startSimClock, { at: START - 1 });
+  const setClock = (now: number) => t.run(async (ctx) => ctx.db.patch((await ctx.db.query("simClock").unique())!._id, { now }));
+  const finish = (last: number) => t.run(async (ctx) => {
+    for (const row of await ctx.db.query("gameweeks").collect()) if (row.number <= last) await ctx.db.patch(row._id, { state: "final" });
+  });
+  const read = async () => (await t.query(schedule, LCK))!;
+  /** Each series' gameweek and score. */
+  const shown = async () => (await read()).series.map(({ gameweek, score }) => [gameweek, score]);
+  return { ...w, deadline, setClock, finish, read, shown };
+}
+
+describe("the season's series", () => {
+  test("the sim's: its stages by first deadline, a series to come with no score, and nothing of a stage yet to start", async () => {
+    const { read, shown, deadline } = await sim();
+    expect(await read()).toMatchObject({
+      split: 1, gameweek: 1, deadline: deadline(2), nextDeadline: deadline(3), listed: [], simNow: START - 1,
+      stages: [{ name: "Groups", startsAt: deadline(1), gameweeks: [1, 2] }, { name: "Playoffs", startsAt: deadline(3), gameweeks: [3, 4] }],
+    });
+    expect(await shown()).toEqual([[1, null], [2, null]]);
+  });
+
+  test("a series over shows its score, and one still being replayed doesn't until its replay ends", async () => {
+    const { t, season, setClock, read, shown } = await sim();
+    await setClock(START + MS_PER_DAY);
+    const replay = await t.run((ctx) => ctx.db.insert("liveFrames", { season, esportsGameId: OE_GAME_1.gameId, state: "polling", since: START, readAt: null, reading: null }));
+    expect(await shown()).toEqual([[1, null], [2, null]]);
+    await t.run((ctx) => ctx.db.patch(replay, { state: "finished" }));
+    const [first] = (await read()).series;
+    // BRION lost it (myPoints.test.ts).
+    expect(first!.score![first!.teams.indexOf("BRO")]).toBeLessThan(first!.score![first!.teams.indexOf("KRX")]!);
+  });
+
+  test("a knockout's series show a week at a time, as the teams in a later round say who won this one", async () => {
+    const { finish, setClock, deadline, shown } = await sim();
+    await finish(2);
+    await setClock(deadline(3) - 1);
+    expect((await shown()).map(([gameweek]) => gameweek)).toEqual([1, 2, 3]);
+    await finish(3);
+    expect((await shown()).map(([gameweek]) => gameweek)).toEqual([1, 2, 3, 4]);
+  });
+
+  test("the real site's: the league page's too, once both teams are known; a season with no stages has its splits", async () => {
+    const { t, season } = await world();
+    const row = { season, startsAt: START + 2 * MS_PER_HOUR, games: [], started: [] };
+    await t.run(async (ctx) => {
+      await ctx.db.insert("scheduledSeries", { ...row, matchId: "m1", teams: ["T1", "BRO"], wins: [2, 0], bestOf: 3, state: "stopped" });
+      await ctx.db.insert("scheduledSeries", { ...row, matchId: "m2", teams: ["T1", null], state: "toCome" });
+    });
+    const read = (await t.query(schedule, LCK))!;
+    expect(read.listed).toEqual([{ id: "m1", gameweek: 1, startsAt: row.startsAt, teams: ["T1", "BRO"], wins: [2, 0], bestOf: 3, over: true }]);
+    expect(read.stages[0]).toMatchObject({ name: "Split 1" });
+    expect(read.simNow).toBeNull();
+  });
+
+  test("none for a season that isn't stored", async () => {
+    const { t } = await world();
+    expect(await t.query(schedule, { ...LCK, year: 1999 })).toBeNull();
+    expect(await t.query(api.gameweeks.seasonSchedule.teamRosters, { ...LCK, year: 1999 })).toEqual([]);
+  });
+});
+
+test("each team's roster at the week's prices, still there once the season's last deadline has passed", async () => {
+  const { t } = await world();
+  const bro = async () => (await t.query(api.gameweeks.seasonSchedule.teamRosters, LCK)).find((one) => one.team === "BRO")!.picks;
+  const before = await bro();
+  expect(before).toContainEqual({ id: "Morgan", teamId: "BRO", role: "top", won: SQUAD_PRICE, name: "Morgan" });
+  expect(before.filter((pick) => pick.role === "coach")).toHaveLength(1);
+  await t.run(async (ctx) => {
+    for (const row of await ctx.db.query("gameweeks").collect()) await ctx.db.patch(row._id, { deadline: row.number });
+  });
+  expect(await bro()).toContainEqual(before.find((pick) => pick.id === "Morgan"));
+});

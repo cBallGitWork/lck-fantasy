@@ -4,6 +4,7 @@
 import { REGION } from "../../../shared/region";
 import { DOT, HEADS, weekName, weekSeries } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
+import { WORDS as TRANSFERS } from "../transfers/words";
 import type { FactKind } from "./types";
 
 export const WORDS = {
@@ -19,6 +20,7 @@ export const WORDS = {
   pickTeam: SCREEN_NAME.pickTeam,
   transfers: SCREEN_NAME.transfers,
   freeTransfers: HEADS.freeTransfers,
+  unlimited: TRANSFERS.unlimited,
   /** The Deadline panel's row for the buff played for the coming week. */
   buff: "Buff",
   /** The sub-band over the next three deadlines. */
@@ -60,7 +62,7 @@ export const seriesTitle = weekSeries;
 export const weekSoFar = (week: number) => `${weekName(week)} so far`;
 
 /** `Game 2 · Bo3`: the live series' game and length. */
-export const gameOf = (game: number, bestOf: string) => `Game ${game}${DOT}${bestOf}`;
+export const gameOf = (game: number, bestOf?: string) => [`Game ${game}`, ...(bestOf === undefined ? [] : [bestOf])].join(DOT);
 
 /** `Jeer from Minji · Week 3`: under a cheer or jeer received. */
 export const fromLine = (kind: string, from: string) => `${kind} from ${from}`;

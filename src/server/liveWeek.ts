@@ -87,7 +87,8 @@ export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedu
 export const seriesAt = ({ series, toCome }: ShownWeek, teams: [string, string], startsAt: number): ShownSeries | ToCome | undefined =>
   series.find((one) => isSame(one, { teams, startedAt: startsAt })) ?? toCome.find((one) => isSame({ ...one, startedAt: one.startsAt }, { teams, startedAt: startsAt }));
 
-const isSame = (one: Pick<ShownSeries, "teams" | "startedAt">, other: Pick<ShownSeries, "teams" | "startedAt">) =>
+/** Whether two rows are one series, however each was read. */
+export const isSame = (one: Pick<ShownSeries, "teams" | "startedAt">, other: Pick<ShownSeries, "teams" | "startedAt">) =>
   samePair(one.teams, other.teams) && Math.abs(one.startedAt - other.startedAt) < SAME_SERIES_MS;
 
 /** Each game of a stored series by its id, with its number: its coaches played them all. */

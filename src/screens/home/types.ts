@@ -36,7 +36,8 @@ export interface HomeDeadline {
   /** The manager's time: `Wed 7:45am`. */
   local: string;
   countdown: Countdown;
-  freeTransfers: number;
+  /** Null in an unlimited week. */
+  freeTransfers: number | null;
   /** The buff played for this week, before its deadline. */
   buff?: PlayedBuff;
   /** Each starter who may not play; never the bench. */
@@ -97,9 +98,11 @@ export interface HomeWeek {
   points: number;
   /** Null before anyone has scored: a dash (Craig, 9 Dec 2026). */
   average: number | null;
-  highest: number;
-  /** The id of the manager with the week's Highest: Highest › opens his team for the week (Craig, 8 Dec 2026). */
-  highestBy: string;
+  /** Null before anyone has scored, as the Average. */
+  highest: number | null;
+  /** The id of the manager with the week's Highest: Highest › opens his team for the week (Craig, 8 Dec 2026).
+   *  Null while he has no page to open. */
+  highestBy: string | null;
   /** The buff on in this week, a tag by the total. */
   buff?: string;
   /** The last finished week's star and flop, the same for every manager (spec/12); more than one each when still tied.
@@ -107,27 +110,32 @@ export interface HomeWeek {
   starFlop?: { week: number; stars: WeekPick[]; flops: WeekPick[] };
 }
 
-/** One of your leagues: its rank and move. */
+/** One of your leagues: its rank and move, null before you hold a rank there. */
 export interface HomeLeague {
   id: string;
   name: string;
-  rank: number;
-  move: number;
+  rank: number | null;
+  move: number | null;
 }
 
 export interface HomeShared {
   team: string;
-  hangul: string;
+  /** None where the manager has written none. */
+  hangul?: string;
   /** The favourite team's code, whose colours the hangul banner wears (spec/13). */
   favouriteTeam: string;
   /** Overall as a LoL tier (spec/08): the tier, its rank and move. */
   overall: Standing;
-  deadline: HomeDeadline;
+  /** Null once the season's last has passed. */
+  deadline: HomeDeadline | null;
   /** The week's series, as Points' panel. */
   series: { week: number; rows: SeriesRow[] };
-  following: HomeFollowing;
+  /** Null until the server keeps who follows whom (#764). */
+  following: HomeFollowing | null;
+  /** Empty until the server counts them. */
   managers: ManagersWeek[];
-  week: HomeWeek;
+  /** Null before the team's first deadline. */
+  week: HomeWeek | null;
   leagues: HomeLeague[];
 }
 
@@ -136,7 +144,8 @@ interface LiveSeries {
   away: string;
   score: Score;
   game: number;
-  bestOf: number;
+  /** Unset where the league page doesn't say. */
+  bestOf?: number;
 }
 
 /** Your player in the live series: his points so far, the Captain's before ×1.5, as Points shows a series. */
@@ -180,6 +189,8 @@ interface BenchPlayer {
 export interface HomeIdleData extends HomeShared {
   state: "idle";
   lineupWeek: number;
+  /** The buff played in the lineup's week. */
+  lineupBuff?: PlayedBuff;
   lineup: LineupPlayer[];
   bench: BenchPlayer[];
 }

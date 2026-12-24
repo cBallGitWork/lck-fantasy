@@ -1,24 +1,37 @@
-// What the LCK hub is fed: today from fixtures.ts, later from the backend (#36, #116).
+// What the LCK hub is fed: the server's reads (server.ts), or fixtures.ts where there is no server.
 
-import type { Series, TeamCode } from "../../fixtures/week3";
+import type { DeadlineAt, Score } from "../../parts";
 import type { PersonRole } from "../../rift";
 import type { HUB_TABS } from "./words";
 
 export type HubTab = (typeof HUB_TABS)[number];
+
+/** A series on the hub: its day, date and time in the manager's own zone, and its score once it is over. */
+export interface HubSeries {
+  id: string;
+  day: string;
+  date: string;
+  local: string;
+  home: string;
+  away: string;
+  score?: Score;
+}
 
 /** One week's series, as Fixtures or Results shows them. */
 export interface HubWeek {
   label: string;
   /** `20–24 Jan`. */
   dates: string;
-  series: Series[];
+  /** Its series are best of this many games: 3 shows `Bo3`. Unset where they differ, or aren't known yet. */
+  bestOf?: number;
+  series: HubSeries[];
 }
 
 type SeriesResult = "W" | "L";
 
 /** A team's line in its group's table, in the group's order. */
 export interface StandingsRow {
-  team: TeamCode;
+  team: string;
   won: number;
   lost: number;
   setsWon: number;
@@ -29,7 +42,7 @@ export interface StandingsRow {
 
 export interface StandingsGroup {
   name: string;
-  hangul: string;
+  hangul?: string;
   rows: StandingsRow[];
 }
 
@@ -42,8 +55,8 @@ export interface HubStage {
   thisWeek: number;
   /** The week Results opens on. */
   openResults: number;
-  /** When the stage starts, from the competition's data: `Wed 10 Mar`. */
-  starts: string;
+  /** When a stage yet to start does, from the competition's data: `Wed 10 Mar`. */
+  starts?: string;
   groups: StandingsGroup[];
 }
 
@@ -51,7 +64,7 @@ export interface RosterMember {
   /** The player card's or coach card's id. */
   id: string;
   name: string;
-  hangul: string;
+  hangul?: string;
   role: PersonRole;
   /** Absent until his price is set. */
   priceWon?: number;
@@ -65,7 +78,7 @@ export interface Roster {
 }
 
 export interface TeamRosters {
-  team: TeamCode;
+  team: string;
   lck: Roster;
   academy?: Roster;
 }
@@ -85,9 +98,11 @@ export interface HubNews {
 export interface LckHubData {
   title: string;
   hangul: string;
-  /** A series is best of this many games: 3 shows `Bo3`. */
-  bestOf: number;
-  deadline: { local: string; countdown: string };
+  /** The next deadline and the one after, which the countdown turns to; null once there is none. */
+  deadline: (DeadlineAt & { countdown: string }) | null;
+  nextDeadline: DeadlineAt | null;
+  /** The stage being played, which the page opens on. */
+  openStage: number;
   stages: HubStage[];
   teams: TeamRosters[];
   /** Null when the source can't be reached: the headlines hide (Craig, 9 Dec 2026). */

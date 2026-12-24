@@ -1,4 +1,3 @@
-import type { TeamCode } from "../../fixtures/week3";
 import { HUB_SEARCH } from "../../paths";
 import type { HubTab, LckHubData } from "./types";
 import { HUB_TABS } from "./words";
@@ -9,7 +8,7 @@ export interface HubState {
   stage: number;
   fixturesWeek: number;
   resultsWeek: number;
-  team: TeamCode;
+  team: string;
 }
 
 export type WeekTab = "Fixtures" | "Results";
@@ -18,7 +17,7 @@ export type HubAction =
   | { type: "tab"; tab: HubTab }
   | { type: "stage"; stage: number }
   | { type: "week"; tab: WeekTab; step: -1 | 1 }
-  | { type: "team"; team: TeamCode };
+  | { type: "team"; team: string };
 
 /** Each stage opens on its own weeks, Fixtures on this week (the first of its `weeksOf`). `stage` comes from the page's own stage list, so `s` is always there; the fallback only keeps the types honest. */
 function atStage(data: LckHubData, stage: number) {
@@ -26,11 +25,11 @@ function atStage(data: LckHubData, stage: number) {
   return { stage, fixturesWeek: 0, resultsWeek: s?.openResults ?? 0 };
 }
 
-/** The page as it opens: the given tab, the first stage, the first team. */
+/** The page as it opens: the given tab, the stage being played, the first team. */
 export function startHub(data: LckHubData, tab: HubTab = "Fixtures"): HubState {
   const team = data.teams[0]?.team;
   if (!team) throw new Error("The LCK hub needs at least one team");
-  return { tab, team, ...atStage(data, 0) };
+  return { tab, team, ...atStage(data, data.openStage) };
 }
 
 /** The hub's view as its address's search (`HUB_SEARCH`), kept as the manager moves, so Back from a card it opened comes back to it. */

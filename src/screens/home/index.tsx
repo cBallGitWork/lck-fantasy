@@ -6,6 +6,7 @@ import { FOLLOWING } from "../following/fixtures";
 import { useCheerPicker, type Picking } from "../following/useCheerPicker";
 import { HOME_LIVE, HOME_STATES } from "./fixtures";
 import { HomePage } from "./Home";
+import { ServerHome } from "./ServerHome";
 import { keepStream, keptStream } from "./stream";
 import type { HomeData } from "./types";
 
@@ -46,12 +47,12 @@ export function Home({
 export function HomeScreen() {
   return (
     <NeedsTeam page="home">
-      <MadeUpHome />
+      {import.meta.env.VITE_CONVEX_URL ? <ServerHome>{(data) => <Home data={data} onPickStream={keepStream} />}</ServerHome> : <MadeUpHome />}
     </NeedsTeam>
   );
 }
 
-/** Made-up data until the backend's query feeds it (issue #80), with the manager's kept stream pick.
+/** Made-up data where there is no server, with the manager's kept stream pick.
  *  `?state=idle`, `boost` or `boost-live` opens the pictures' other states, in dev. */
 function MadeUpHome() {
   const data = useDevState(HOME_STATES) ?? HOME_LIVE;

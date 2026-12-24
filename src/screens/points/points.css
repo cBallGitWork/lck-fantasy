@@ -25,6 +25,11 @@
   font-weight: var(--w-regular);
   color: var(--off-ink);
 }
+/* On the quiet tint (his week, his tapped slot) the quiet figure takes the tint's own (What binds 16). */
+.points__card .points__off,
+.points__slot--tapped .points__off {
+  color: var(--off-on-bar);
+}
 /* After a slot's total, the series still to come (`7, v GEN`). */
 .points__next {
   font-family: var(--font-sans);

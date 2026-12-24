@@ -26,3 +26,8 @@
 .fact-mark--killer {
   color: var(--ink);
 }
+/* One ink on the quiet square (approved/points/, What binds 8): after the kinds, so it wins. */
+.fact-mark--quiet {
+  color: var(--ink);
+  background: var(--square);
+}

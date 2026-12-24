@@ -83,7 +83,7 @@
   place-items: center;
   width: var(--m-points-game-result);
   height: var(--m-target);
-  background: var(--chip);
+  background: var(--square);
   font-size: var(--size-sub);
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
@@ -113,14 +113,14 @@
   line-height: var(--lh-tight);
   text-align: right;
 }
-/* A dropped game: quiet ink, and lighter, so weight tells it where the ink can't (the LEC's tint). */
+/* A dropped game: the quiet ink of the tint, and lighter, so weight tells it where the ink can't (the LEC's, What binds 16). */
 .points__game--dropped,
 .points__game--dropped .points__game-champion,
 .points__game--dropped .points__game-kda,
 .points__game--dropped .points__game-no,
 .points__game--dropped .points__game-points,
 .points__game--dropped b {
-  color: var(--off-ink);
+  color: var(--off-on-bar);
   font-weight: var(--w-regular);
 }
 @media (max-width: 1000px) {

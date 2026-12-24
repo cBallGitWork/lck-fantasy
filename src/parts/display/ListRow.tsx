@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cx } from "../util/cx";
 import "./ListRow.css";
 import { RankMove } from "./Move";
 
@@ -11,14 +12,17 @@ export function ListRow({
   name,
   figure,
   move,
+  tall = false,
 }: {
   name: ReactNode;
   figure: ReactNode;
   /** Places moved: up positive, down negative; held, or none yet, is `—`. */
   move: number | null;
+  /** A row of your leagues where nothing stretches it: 58 high (plate.md, rule 28; Points). */
+  tall?: boolean;
 }) {
   return (
-    <div className="list-row">
+    <div className={cx("list-row", tall && "list-row--tall")}>
       <span className="list-row__name">{name}</span> <b className="list-row__figure">{figure}</b>{" "}
       <span className="list-row__move">
         <RankMove move={move} />

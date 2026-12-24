@@ -1,10 +1,10 @@
 /* Points' three columns under the bench (approved/points/, What binds 7 to 10 and 15): Your week, the week's series,
    Leagues. Every value a token; the widths in the media queries are the theme's. */
-/* Under the bench: three columns, open, one rule between; they end where their lists end (What binds 7). */
+/* Under the bench: three columns, open, one rule between, the height of the tallest; each list ends where it ends,
+   as a column's block is never stretched (What binds 7). */
 .points__columns {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
   margin-top: var(--s-6);
   border-top: var(--m-rule) solid var(--rule);
 }

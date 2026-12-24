@@ -25,7 +25,7 @@ export function YourWeek({ picks }: { picks: WeekPick[] }) {
           <div key={`${pick.label}-${pick.name}`} className={cx("points__pick", first && "points__pick--first")}>
             {first && (
               <span className="points__pick-fact">
-                <FactMark kind={WEEK_FACT[pick.label]} />
+                <FactMark quiet kind={WEEK_FACT[pick.label]} />
                 {pick.label === "Killer" ? <Hint line={HINTS.killer}>{PICK_WORDS[pick.label]}</Hint> : PICK_WORDS[pick.label]}
               </span>
             )}
@@ -53,7 +53,7 @@ export function Leagues({ leagues }: Pick<PointsData, "leagues">) {
   return (
     <Panel title={WORDS.leagues} go={<LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>} className="points__block">
       {leagues.map((l) => (
-        <ListRow key={l.name} name={l.name} figure={<span className="num">{l.rank}</span>} move={l.move} />
+        <ListRow tall key={l.name} name={l.name} figure={<span className="num">{l.rank}</span>} move={l.move} />
       ))}
     </Panel>
   );

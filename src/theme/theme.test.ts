@@ -184,6 +184,33 @@ describe.each(Object.keys(leagues))("in the %s's colours", (name) => {
   });
 });
 
+/** A colour laid over a solid one, as a hex: a solid colour is itself, a tint (`rgba(…, 0.1)`) is mixed by its share. */
+function laidOver(colour: string, under: string): string {
+  const tint = colour.match(/^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/);
+  if (!tint) return colour;
+  const share = Number(tint[4]);
+  const mixed = [1, 3, 5].map((at, i) => Math.round(Number(tint[i + 1]) * share + parseInt(under.slice(at, at + 2), 16) * (1 - share)));
+  return `#${mixed.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** Inside a player's week on Points the quiet figures sit on the quiet tint, where the LEC's paler navy falls short (approved/points/, What binds 16). */
+describe.each(Object.keys(leagues))("in the %s's colours, on the quiet tint", (name) => {
+  const { color: theirs } = tokensOf(leagueOf(name));
+  test("a figure that doesn't count reads at 4.5:1 or more, at each end of the ground", () => {
+    for (const ground of stops(theirs.ground)) {
+      const tint = laidOver(theirs.bar, ground);
+      expect(contrast(laidOver(theirs.offOnBar, tint), tint)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  test("the quiet square is never white: ink reads on it, and white stays a rise's or a fall's ground", () => {
+    for (const ground of stops(theirs.ground)) {
+      const tint = laidOver(theirs.bar, ground);
+      expect(contrast(theirs.ink, laidOver(theirs.square, tint))).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(theirs.square.toUpperCase()).not.toBe("#FFFFFF");
+  });
+});
+
 test("every league's map has every key the LCK's has, and none of the game's", () => {
   const keysOf = (league: League) => Object.fromEntries(Object.entries(league).map(([group, values]) => [group, Object.keys(values).sort()]));
   for (const league of Object.values(leagues)) {

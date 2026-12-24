@@ -10,6 +10,7 @@ type LeagueColour =
   | "onInk"
   | "quiet"
   | "offInk"
+  | "offOnBar"
   | "bar"
   | "mine"
   | "rule"
@@ -19,6 +20,7 @@ type LeagueColour =
   | "plateInk"
   | "plateQuiet"
   | "chip"
+  | "square"
   | "up"
   | "down"
   | "star"
@@ -66,6 +68,8 @@ const lck: League = {
     quiet: "#DEE1F3",
     /** An off key's words; a figure that doesn't count. */
     offInk: "rgba(222, 225, 243, 0.74)",
+    /** A figure that doesn't count, on the quiet tint (a dropped game in a player's week on Points). */
+    offOnBar: "rgba(222, 225, 243, 0.74)",
     /** The quiet tint: a row's ground, the phone's nav rows, small tiles and keys. */
     bar: "rgba(222, 225, 243, 0.1)",
     /** The lifted ground of a row that is yours. */
@@ -83,6 +87,8 @@ const lck: League = {
     plateQuiet: "#DEE1F3",
     /** The flat chip under a rise or a fall, so green and red keep their contrast. */
     chip: "#0E0B1D",
+    /** The quiet square: under a game's W or L, and a group's mark (approved/points/). */
+    square: "#0E0B1D",
     /** A rise and a fall, green and red in both regions (Craig, 23 Dec 2026), each with its ▲ or ▼. */
     up: "#3DD68C",
     down: "#FF5C61",
@@ -124,6 +130,8 @@ const lec: League = {
      *  player card's own secondary navy, 4.6:1 there (plate.md, Accessibility). */
     quiet: "#13224F",
     offInk: "rgba(11, 18, 56, 0.9)",
+    /** The navy stays whole on the tint, to keep 4.5:1 at the ground's blue end: weight does the telling (approved/points/, What binds 16). */
+    offOnBar: "#0B1238",
     bar: "rgba(11, 18, 56, 0.1)",
     /** A pale fill here, never a dark plate. */
     mine: "rgba(255, 255, 255, 0.36)",
@@ -135,6 +143,8 @@ const lec: League = {
     plateQuiet: "#C9D5EC",
     /** White is the ground of a rise or a fall here and nothing else. */
     chip: "#FFFFFF",
+    /** Quiet here too: a tint, never white. */
+    square: "rgba(11, 18, 56, 0.1)",
     up: "#08733A",
     down: "#C2182B",
     star: "#8A5F00",

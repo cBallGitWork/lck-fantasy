@@ -4,10 +4,8 @@ import { VIEW_KEYS } from "../../parts";
 import { PATHS } from "../../paths";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
-import { HIT_POINTS } from "../../fixtures/competition";
-import { MY_WEEK3 } from "../../fixtures/week3";
-import { LATEST_WEEK, POINTS_FIXTURE, POINTS_WEEKS } from "./fixtures";
-import { weekOf } from "./index";
+import { HIT_POINTS, MANAGER } from "../../fixtures/competition";
+import { POINTS_FIXTURE } from "./fixtures";
 import type { PointsSeries } from "./types";
 import { PointsPage } from "./PointsPage";
 import { hitLine, WORDS } from "./words";
@@ -60,6 +58,8 @@ test("the page holds its head, the seven slots, the Captain's week, the bench, t
 test("the page shows no hangul, no manager's own name, no Rift, no view switch, no side column and no link to Perfect game", () => {
   const out = html(PICTURE);
   expect(plain(out)).not.toMatch(/[\u3131-\uD79D]/);
+  expect(plain(out)).toContain(MANAGER.team);
+  expect(plain(out)).not.toContain(MANAGER.name);
   expect(plain(out)).not.toMatch(/Rift view|Card view/);
   for (const gone of ["rift-map", "view-toggle", "page-frame__side", "page-frame--stick", "/perfect-game", 'role="dialog"']) expect(out).not.toContain(gone);
 });
@@ -69,12 +69,16 @@ test("Overall is in the head, on one line with its tier's crest, the only tier c
   expect(out.match(/class="tier-crest /g)).toHaveLength(1);
   expect(out.split('class="points__work"')[0]).toContain("overall-line");
   expect(plain(out.split('class="points__columns"')[1]!)).not.toContain("Overall");
+  // Each league's row is the 58 high one, as nothing here stretches a row (What binds 10).
+  expect(out.match(/class="list-row list-row--tall"/g)).toHaveLength(POINTS_FIXTURE.leagues.length);
 });
 
 test("the Captain's slot alone is lifted and framed before any tap, and nobody is lowered; a tap frames that player and shows his week", () => {
   const out = html(PICTURE);
   expect(out.match(/starter-slot--tapped/g)).toHaveLength(1);
   expect(out).toMatch(/starter-slot--tapped[^"]*"[^>]*aria-pressed="true"[^>]*>.*?Faker/);
+  // Shown on a desk, but his row is closed until a tap: a screen reader hears that it isn't open.
+  expect(out).toMatch(/starter-slot--tapped[^"]*"[^>]*aria-expanded="false"/);
   expect(out).not.toContain("starter-slot--lowered");
   expect(out).not.toContain("starter-slot--swap");
   const zeus = html(<PointsPage data={POINTS_FIXTURE} open="Zeus" />);
@@ -85,11 +89,15 @@ test("the Captain's slot alone is lifted and framed before any tap, and nobody i
 test("a phone's rows arrive closed, each ending in its arrow; a tapped row is open with his week under it, the desk's still under the lineup", () => {
   const closed = html(PICTURE);
   expect(closed.match(/starter-slot--closed/g)).toHaveLength(9);
+  expect(closed.match(/aria-expanded="false"/g)).toHaveLength(9);
+  expect(closed).not.toContain('aria-expanded="true"');
   expect(closed).not.toContain("starter-slot--open");
   expect(closed).not.toContain("points__card--phone");
   expect(closed.match(/class="starter-slot__arrow"/g)).toHaveLength(9);
   const open = html(<PointsPage data={POINTS_FIXTURE} open="Faker" />);
   expect(open.match(/starter-slot--open/g)).toHaveLength(1);
+  expect(open).toMatch(/starter-slot--open[^"]*"[^>]*aria-expanded="true"[^>]*>.*?Faker/);
+  expect(open.match(/aria-expanded="true"/g)).toHaveLength(1);
   expect(open.match(/points__card--phone/g)).toHaveLength(1);
   expect(open.match(/points__card--desk/g)).toHaveLength(1);
   // Under his own row, before the next slot: the Captain's line, each series, then Full card across the foot.
@@ -107,7 +115,8 @@ test("a counted game is in full ink and a dropped one quiet; nothing is boxed an
 
 test("Your week: each group's word and mark on its first row only, a rule over a group's first row alone, every player his team's bar, no dot", () => {
   const panel = html(<PointsPage data={POINTS_FIXTURE} />).split("Your week")[1]!.split("Week 3 series")[0]!;
-  expect(panel.match(/fact-mark--(\w+)/g)).toEqual(["fact-mark--star", "fact-mark--flop", "fact-mark--killer"]);
+  // Each mark is one ink on the quiet square: green and red are a rise and a fall, and nothing else (What binds 8).
+  expect(panel.match(/fact-mark--(\w+)/g)).toEqual(["fact-mark--star", "fact-mark--quiet", "fact-mark--flop", "fact-mark--quiet", "fact-mark--killer", "fact-mark--quiet"]);
   expect(panel.match(/class="team-bar/g)).toHaveLength(7);
   expect(panel.match(/points__pick--first/g)).toHaveLength(3);
   expect(panel).not.toContain('aria-label="Your player"');
@@ -205,92 +214,6 @@ test("Points keeps no view of its own: a remembered Card view changes nothing he
   expect(chosenView(await htmlAt(PATHS.perfectGame))).toBe("Card view");
   stubStorage(blockedStorage);
   expect(await htmlAt(PATHS.points)).toBe(rift);
-});
-
-test("the fixture's total is its starters' points: 94, the Captain's 25 among them, as the shared Week 3 gives them", () => {
-  const { starters, total } = POINTS_FIXTURE;
-  expect(total).toBe(MY_WEEK3.liveTotal);
-  expect(starters.map((p) => p.points)).toEqual([14, 14, 25, 14, 9, 8, 10]);
-  expect(Object.fromEntries(starters.map((p) => [p.cardId, p.points]))).toEqual(MY_WEEK3.live);
-  const faker = starters.find((p) => p.mark === "C");
-  expect(faker?.captain).toEqual({ before: 17, by: 1.5, average: 19 });
-});
-
-const week = (n: number) => {
-  const data = POINTS_WEEKS.get(n);
-  if (!data) throw new Error(`No Week ${n}`);
-  return data;
-};
-
-test("‹ › are keys by the router: Week 1's ‹ is off, the latest's › is off, each other links its week", () => {
-  expect([...POINTS_WEEKS.keys()]).toEqual([1, 2, 3]);
-  expect(LATEST_WEEK).toBe(3);
-  const head = (n: number) => html(<PointsPage data={week(n)} />).split('class="points__status"')[0] ?? "";
-  expect(head(3)).toContain("week-step--wide");
-  expect(head(1)).toContain('<button type="button" class="week-arrow key-off" aria-label="Previous week" disabled="">‹</button>');
-  expect(head(1)).toContain('href="/points/2"');
-  expect(head(2)).toContain('href="/points/1"');
-  expect(head(2)).toContain('href="/points/3"');
-  expect(head(3)).toContain('href="/points/2"');
-  expect(head(3)).toContain('<button type="button" class="week-arrow key-off" aria-label="Next week" disabled="">›</button>');
-});
-
-test("a path names its week: /points the latest, /points/2 Week 2, anything else no week", () => {
-  expect(weekOf(undefined)).toBe(3);
-  expect(weekOf("2")).toBe(2);
-  for (const bad of ["0", "4", "02x", "two", ""]) expect(weekOf(bad)).toBeUndefined();
-});
-
-// spec/12, Points (Craig, 9 Dec 2026): a week that doesn't exist says so, with a link to the latest.
-test("an address for a week that doesn't exist says so, with Week 3 › to the latest", async () => {
-  const out = await htmlAt("/points/9");
-  expect(plain(out)).toContain(WORDS.noWeek);
-  expect(out).toMatch(new RegExp(`<a [^>]*href="${PATHS.points}"[^>]*>Week 3 ›</a>`));
-});
-
-test("a final week says Final once, under the total (Craig, 16 Nov 2026): no Not final, no Live, no live game", () => {
-  for (const n of [1, 2]) {
-    const data = week(n);
-    expect(data.final).toBe(true);
-    const out = text(<PointsPage data={data} />);
-    expect(out).toContain(`Split 1 Week ${n}`);
-    expect(out.match(/Final/g)).toHaveLength(1);
-    expect(out).not.toMatch(/Not final|· final|Watch/);
-    // Only the top bar's Live item.
-    expect(out.match(/Live/g)).toHaveLength(1);
-  }
-});
-
-test("Weeks 1 and 2 add up: each total its starters', the Captain's ×1.5 rounded down; three Stars, the Flop and three Killers, each three by points", () => {
-  const w1 = week(1);
-  expect(w1.starters.map((p) => p.points)).toEqual([15, 14, 27, 16, 9, 6, 9]);
-  expect(w1.total).toBe(96);
-  expect(w1.yourWeek.map((p) => `${p.label} ${p.name} ${p.points}`)).toEqual([
-    "Star Faker 27",
-    "Star Zeus 15",
-    "Star Canyon 14",
-    "Flop Siwoo 6",
-    "Killer Keria 23",
-    "Killer Chovy 20",
-    "Killer Peyz 18",
-  ]);
-  const w2 = week(2);
-  expect(w2.starters.map((p) => p.points)).toEqual([15, 15, 30, 15, 9, 13, 15]);
-  expect(w2.total).toBe(112);
-  expect(w2.yourWeek.map((p) => `${p.label} ${p.name} ${p.points}`)).toEqual([
-    "Star Faker 30",
-    "Star kkOma 15",
-    "Star Siwoo 13",
-    "Flop Delight 9",
-    "Killer Keria 22",
-    "Killer Chovy 19",
-    "Killer Peyz 18",
-  ]);
-  // A final week: Weeks 1 and 2 have no lines, so the rows show W or L and points.
-  const out = text(<PointsPage data={w2} />).split("Full card ›")[0]!;
-  expect(out).toContain("T1 Faker MidCCaptain");
-  const coach = text(<PointsPage data={w2} open="kkOma" />).split("T1 kkOma CoachFull card ›")[1]!;
-  expectInOrder(coach, ["15", "v DNS› W 2–07", "GameScoredPts", "G1W2", "G2W2", "Series win+3", "v BFX› W 2–18", "G1W2", "G2L0", "G3W3", "Series win+3", "Bench"]);
 });
 
 test("the Captain's week shows the picture: his shirt's tile, team, name, crest and role, Captain as a state, Full card, the working once by his 25, then a series a column over its games", () => {

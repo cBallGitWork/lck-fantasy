@@ -86,7 +86,7 @@ export function StarterSlot({
   total?: ReactNode;
   /** A line under his name: `Didn't play`. */
   note?: string;
-  /** On a phone the row opens what the page puts under it: closed, or open. */
+  /** On a phone the row opens what the page puts under it: closed, or open, and said so (`aria-expanded`). */
   opens?: "closed" | "open";
 }) {
   const mark = short ? "short" : "tile";
@@ -103,6 +103,7 @@ export function StarterSlot({
         opens && `starter-slot--${opens}`,
       )}
       {...selectable(onSelect, state === "tapped")}
+      aria-expanded={onSelect && opens ? opens === "open" : undefined}
     >
       <div className="starter-slot__role">
         <span className="starter-slot__icon">{icon}</span>

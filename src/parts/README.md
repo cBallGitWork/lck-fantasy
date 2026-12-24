@@ -110,7 +110,7 @@ Helpers with no look of their own.
 - `selectable.ts`: makes a tile or card a key: click, Enter or Space.
 - `byFileName.ts`: a folder of drawings keyed by file name (`T1`): the crests, kits and flags.
 - `weeks.ts`: a week in the address (`/points/2`, `/perfect-game/3`), and the rows that open a week in a table (`weekStarts`).
-- `rememberedView.ts`: the view a manager last chose, kept in the browser under `VIEW_KEYS` (Pick Team, Points and Perfect game share one; Transfers its own).
+- `rememberedView.ts`: the view a manager last chose, kept in the browser under `VIEW_KEYS` (Pick Team and Perfect game share one; Transfers its own).
 - `signIn.tsx`: `useSignIn`, the sign-in a screen reads: the providers open, signed in or not, Sign in and Sign out; the app fills it from Convex Auth (`src/app/app.tsx`).
 - `backToOpener.ts`: `useBackToOpener`, a card's or Compare's ✕ back to whichever page opened it; opened from a link, to the page named as `behind` (Compare's first player's card), else Stats.
 - `ownOf.ts`: a record's value under a key an address gave, never a word every object holds (`constructor`): a series, a league, a dev state.

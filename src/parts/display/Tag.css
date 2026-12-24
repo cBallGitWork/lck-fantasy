@@ -13,3 +13,13 @@
   background: var(--ink);
   color: var(--on-ink);
 }
+/* Final under a head figure (plate.md, rule 14): a filled chip, its word in heavy capitals. */
+.tag--final {
+  padding: var(--s-1) var(--s-2);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  text-transform: uppercase;
+}

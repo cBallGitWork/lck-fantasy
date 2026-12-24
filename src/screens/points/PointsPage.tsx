@@ -47,7 +47,7 @@ function Total({ data }: { data: PointsData }) {
       </p>
       <div className="points__total">
         <b className="points__total-figure num">{pointsOf(data.total)}</b>
-        <FinalTag final={data.final} />
+        <FinalTag chip final={data.final} />
         {data.hit && <p className="points__under num">{hitLine(data.hit.points, data.hit.transfers)}</p>}
         {!data.final && <p className="points__under">{progressLine(startersProgress(data.starters))}</p>}
       </div>

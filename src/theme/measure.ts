@@ -209,8 +209,9 @@ export const measure = {
   /** A row with a big figure (`Free transfers`), and on a phone. */
   figureRow: 50,
   figureRowPhone: 46,
-  /** A ruled list row (Home's Leagues), and its move's column. */
+  /** A ruled list row (Home's Leagues), one that nothing stretches (Points' Leagues), and its move's column. */
   listRow: 52,
+  listRowTall: 58,
   listMove: 76,
   /** The week's series, mirrored about its time: a row, the day's column, a team code's and the time's. */
   mirrorRow: 46,

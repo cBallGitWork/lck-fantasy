@@ -5,6 +5,12 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--s-2);
 }
+/* A narrow window, as 200% zoom: four cards a row, so a card's lines fit it in any font the browser falls back to. */
+@media (max-width: 1000px) {
+  .lineup {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 /* The phone, until Card view has a phone picture: three cards a row, so none is narrower than its crest (#592). */
 @media (max-width: 600px) {
   .lineup {
@@ -104,6 +110,7 @@
   display: flex;
   justify-content: space-between;
   gap: var(--s-1);
+  overflow: hidden;
 }
 .pcard__foot b {
   color: var(--ink);

@@ -60,11 +60,13 @@
 }
 
 /* Rename, in place on the band: the name as a box with its count, then Save and Back. */
+/* The box gives way to the window: a field's own width is the browser's, so it is never trusted to fit a phone. */
 .leagues__rename {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s-2);
+  min-width: 0;
 }
 .leagues__rename button {
   font-size: var(--size-sub);
@@ -77,8 +79,12 @@
   padding: 0 var(--s-3);
   background: var(--ground) fixed;
   border: var(--m-rule) solid var(--ink);
+  min-width: 0;
+  max-width: 100%;
 }
 .leagues__rename-box input {
+  flex: 1;
+  min-width: 0;
   font: inherit;
   color: var(--ink);
   background: none;

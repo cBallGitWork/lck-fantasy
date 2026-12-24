@@ -42,8 +42,8 @@
   white-space: nowrap;
 }
 .player-card__hero .player-card__backdrop {
-  inset: auto calc(-1 * var(--s-6)) calc(-1 * var(--s-1)) calc(-1 * var(--s-1));
-  width: auto;
+  inset: auto calc(-1 * var(--s-6)) calc(-1 * var(--s-1)) auto;
+  width: calc(100% + var(--s-6) + var(--s-1));
   height: var(--m-player-card-backdrop);
 }
 .player-card__rank,
@@ -190,6 +190,7 @@
   font-weight: var(--w-bold);
 }
 .player-card__table td.player-card__pts {
+  font-size: var(--size-lead);
   font-weight: var(--w-heavy);
 }
 /* A week's band: its number, his price that week, his total; the series under it carry no rule of their own at first. */
@@ -200,9 +201,6 @@
 }
 .player-card__band + tr td {
   border-top: 0;
-}
-.player-card__band td.player-card__pts {
-  font-size: var(--size-lead);
 }
 /* A series in a row, opening its page: the day, then `v`, the other side's crest and code. */
 .player-card__series,
@@ -242,7 +240,9 @@
 .player-card__line-table td:last-child {
   padding-right: 0;
 }
+/* The first row's rule is the act row's, never drawn twice. */
 .player-card__rows {
+  clip-path: inset(var(--m-rule) 0 0);
   margin-top: calc(-1 * var(--m-rule));
   border-bottom: var(--m-rule) solid var(--rule);
 }
@@ -277,7 +277,7 @@
   align-items: baseline;
   gap: var(--s-2);
   margin: var(--s-5) 0 var(--s-2);
-  padding-top: var(--s-2);
+  padding: var(--s-2) var(--s-2) 0;
   border-top: var(--m-rule-heavy) solid var(--ink);
   font-size: var(--size-body);
   font-weight: var(--w-bold);
@@ -305,22 +305,27 @@
 .player-card__game-pts {
   width: var(--m-player-card-col-pts);
 }
-.player-card__points {
+.player-card__table td.player-card__points {
   font-weight: var(--w-heavy);
 }
-.player-card__dropped .player-card__points {
+.player-card__table .player-card__dropped td.player-card__points {
   color: var(--off-ink);
   font-weight: var(--w-regular);
   text-decoration: line-through;
 }
+/* The week's total: its sum stands beside it, the week taking the room that is left. */
+.player-card__total-row {
+  table-layout: auto;
+}
 .player-card__total-row td {
   height: var(--m-card-head);
   border-top: var(--m-rule-heavy) solid var(--ink);
-  font-weight: var(--w-semi);
+}
+.player-card__total-row .player-card__grow {
+  width: 100%;
 }
 .player-card__total-row .player-card__points {
   font-size: var(--size-head);
-  font-weight: var(--w-heavy);
 }
 
 /* A window narrower than the top bar's one row: one column, read as a phone's (What binds 13): the rail's rows, the
@@ -356,8 +361,7 @@
   }
 }
 /* Narrower still, as 200% zoom on a desk: the head's two sides one over the other, the head figure keeping the width
-   and the backdrop; the tables' columns as wide as their words, one taking what is left, so every column stays
-   (What binds 14). */
+   and the backdrop; the tables' columns give way down to their words, so every column stays (What binds 14). */
 @media (max-width: 1000px) {
   .player-card__head {
     display: block;
@@ -370,16 +374,10 @@
   }
   .player-card__hero .player-card__backdrop {
     inset: auto 0 var(--s-1);
+    width: 100%;
   }
   .player-card__table {
     table-layout: auto;
-  }
-  .player-card__table th,
-  .player-card__table td {
-    width: auto;
-  }
-  .player-card__table .player-card__grow {
-    width: 100%;
   }
   .player-card__table .player-card__gap {
     padding: 0;
@@ -394,9 +392,6 @@
     inset: 0 0 0 auto;
     display: flex;
     align-items: center;
-  }
-  .player-card__day {
-    width: var(--s-6);
   }
 }
 /* The phone (What binds 12 to 15): the whole screen. Rows 44 high, a Season line 38; the tab row a band across the
@@ -423,7 +418,7 @@
     gap: 0 var(--s-3);
     min-height: var(--m-player-card-foot);
     margin: auto calc(-1 * var(--s-4)) 0;
-    padding: 0 var(--s-3);
+    padding: 0 var(--s-2);
     border-bottom: 0;
     border-top: var(--m-rule-heavy) solid var(--ink);
     background:
@@ -436,61 +431,94 @@
   .player-card__state {
     margin-right: auto;
   }
-  .player-card__compare {
-    margin-left: var(--s-1);
+  .player-card__state ~ .player-card__compare {
+    margin-left: 0;
+  }
+  .player-card__news {
+    margin-bottom: var(--s-2);
   }
   .player-card__wide {
     display: none;
   }
-  /* On the narrowest phone In and Out drop under their label. */
+  /* On the narrowest phone the label takes a second line. */
   .player-card__io {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--s-4);
     height: auto;
     min-height: var(--m-target-phone);
   }
   .player-card__io > dt {
-    margin-right: auto;
+    line-height: var(--lh-snug);
+    white-space: normal;
   }
   .player-card__tabs {
     display: flex;
     height: auto;
     min-height: var(--m-player-card-tabs);
     margin: var(--s-3) calc(-1 * var(--s-4)) 0;
-    padding: 0 var(--s-3);
     background: var(--bar);
-    border-top: 0;
   }
   .player-card__tabs > * {
     flex: 1;
   }
-  /* A narrower phone than the picture's: the tables step down a size, and what can takes a second line: a series' day
-     over its opponent, a season's name, Per game's head. */
+  /* The picture's phone columns. A narrower phone takes the room back from them, and what can takes a second line: a
+     series' day over its opponent, a season's name, Per game's head. */
   .player-card__table td {
     height: var(--m-row);
-    font-size: clamp(var(--size-small), calc((100vw - var(--m-player-card-roomy)) * 999), var(--size-sub));
+    font-size: var(--size-sub);
+  }
+  .player-card__table td.player-card__pts {
+    font-size: var(--size-body);
   }
   .player-card__table th,
   .player-card__table td {
+    padding-left: var(--s-1);
+  }
+  .player-card__col-series {
+    width: var(--m-player-card-col-series-phone);
+  }
+  .player-card__col-games {
+    width: var(--m-player-card-col-games-phone);
+  }
+  .player-card__col-kda {
+    width: var(--m-player-card-col-kda-phone);
+  }
+  .player-card__col-aside {
+    width: var(--m-player-card-col-aside-phone);
+  }
+  .player-card__history .player-card__aside {
+    width: 0;
+  }
+  .player-card__col-pts {
+    width: var(--m-player-card-col-pts-phone);
+  }
+  .player-card__line-table .player-card__col-pts {
+    width: var(--m-player-card-col-games-phone);
+  }
+  .player-card__past .player-card__col-series {
+    width: auto;
+  }
+  .player-card__past .player-card__col-games {
+    width: var(--m-player-card-col-pts-phone);
+  }
+  .player-card__past td {
     padding-left: var(--s-2);
+  }
+  .player-card__day {
+    width: var(--s-6);
   }
   .player-card__series {
     flex-wrap: wrap;
-    min-width: clamp(var(--m-target-phone), calc((100vw - var(--m-player-card-roomy)) * 999), var(--m-player-card-series-line));
   }
   .player-card__table .player-card__name,
   .player-card__table .player-card__wraps {
     white-space: normal;
   }
-  /* Per game's head keeps its one line from the picture's phone up. */
-  .player-card__table .player-card__wraps {
-    min-width: clamp(var(--s-6), calc((100vw - var(--m-player-card-roomy)) * 999), var(--m-player-card-col-games));
-  }
   .player-card__title {
     flex-wrap: wrap;
   }
-  .player-card__band td {
+  .player-card__table .player-card__band td.player-card__pts {
+    font-size: var(--size-lead);
+  }
+  .player-card__table .player-card__band td {
     height: var(--s-6);
   }
   .player-card__series-row td {
@@ -505,8 +533,5 @@
   }
   .player-card__line-table td {
     height: var(--m-player-card-line-phone);
-  }
-  .player-card__games td {
-    height: var(--m-row);
   }
 }

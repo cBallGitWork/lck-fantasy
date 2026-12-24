@@ -46,28 +46,30 @@
   border-bottom-color: var(--ink);
   font-weight: var(--w-black);
 }
+/* The phone: the tabs share the row's width, so four fit a 320 window. */
 @media (max-width: 600px) {
   .tabs--display {
-    gap: var(--s-5);
+    justify-content: space-between;
+    gap: var(--s-2);
   }
   .tabs--display .tabs__tab {
-    font-size: var(--size-sub);
+    justify-content: center;
+    min-width: var(--m-target-phone);
+    font-size: var(--size-small);
   }
 }
-/* A card's row of display tabs on a phone (`display` with `closePhone`; approved/player-card/, 390): the smallest
-   size, spread across the row. */
+/* A card's row of display tabs on a phone (`display` with `closePhone`; approved/player-card/, 390): a band's whole
+   width, each tab 44 to press; on the narrowest phone the last drops to a row of its own, so none is cut. */
 @media (max-width: 600px) {
   .tabs--display.tabs--close-phone {
     flex-wrap: wrap;
-    justify-content: space-between;
     gap: 0;
     height: auto;
     min-height: 100%;
+    padding: 0 var(--s-3);
   }
-  /* Each 44 to press; on the narrowest phone the last drops to a row of its own, so none is cut. */
   .tabs--display.tabs--close-phone .tabs__tab {
     min-height: var(--m-target-phone);
     padding: var(--m-rule-bold) var(--s-1) 0;
-    font-size: var(--size-small);
   }
 }

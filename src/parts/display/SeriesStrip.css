@@ -120,8 +120,8 @@
 .series-strip__cell--later .series-strip__figure {
   font-weight: var(--w-regular);
 }
-/* The phone: the next series under the last, a thin rule between. */
-@media (max-width: 600px) {
+/* A narrow window and the phone: the next series under the last, a thin rule between, so the longest code has its room. */
+@media (max-width: 1000px) {
   .series-strip--halves {
     display: block;
   }

@@ -273,8 +273,8 @@ export const measure = {
   /** The player card (approved/player-card/): the sheet it opens as at 1440, and the rail beside its tabs; the crest by
    *  his role (spec/13); the head figure's box and the backdrop behind it, and both on a phone; a week's series in
    *  History; the tab row; a Season line on a phone; the columns History and Past seasons share (the series, the games,
-   *  K D A, the week's price or Per game, the points); on a phone the pinned top row, the act row at the foot, and the
-   *  shirt's tile and the shirt on it. */
+   *  K D A, the week's price or Per game, the points), and each on a phone; on a phone the pinned top row, the act row
+   *  at the foot, and the shirt's tile and the shirt on it. */
   playerCard: 1184,
   playerCardRail: 364,
   playerCardCrest: 26,
@@ -289,12 +289,13 @@ export const measure = {
   playerCardColKda: 124,
   playerCardColAside: 92,
   playerCardColPts: 64,
+  playerCardColSeriesPhone: 120,
+  playerCardColGamesPhone: 54,
+  playerCardColKdaPhone: 74,
+  playerCardColAsidePhone: 84,
+  playerCardColPtsPhone: 36,
   playerCardTop: 52,
   playerCardFoot: 56,
-  /** The phone width from which the card's tables are set at their own size; a narrower phone's step down one, so every column stays. */
-  playerCardRoomy: 375,
-  /** A series' day, v, crest and code on one line, held from the roomy width up. */
-  playerCardSeriesLine: 112,
   playerCardTilePhone: 72,
   playerCardShirtPhone: 66,
 } as const;

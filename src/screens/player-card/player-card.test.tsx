@@ -2,12 +2,14 @@
 import { describe, expect, test } from "vitest";
 import { T1_FIXTURES, T1_PLAYED } from "../../fixtures/t1Season";
 import { weekStarts } from "../../parts";
+import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { WORDS } from "./words";
 import { CARD_FROM_PICK_TEAM, CARD_FROM_POINTS, CARD_WITH_NEWS, WEEK4_BEFORE_GAMES } from "./fixtures";
 import { PlayerCard } from "./PlayerCard";
 import { PlayerCardPage } from ".";
 
+const CSS = cssFile(import.meta.dirname, "player-card.css");
 /** The headline: team, name, role, legal name, price and its last move; then the season's rank, group and points. */
 const HEAD = ["T1", "Faker", "Mid", "Lee Sang-hyeok", "₩18.5m", "₩0.5m", "Season", "2nd", "Among 10 mids", "55"];
 const STRIP_NEXT = ["Next 3 series", "W4 · Wed", "v", "KT", "Best of 3", "W4 · Sat", "v", "GEN", "Best of 3", "W5 · Thu", "v", "BRO", "Best of 3"];
@@ -18,7 +20,18 @@ const STRIP = ["Last 3 series", "W2 · Fri", "v", "BFX", "11", "pts", "W3 · Wed
 const FromPickTeam = (props: Parameters<typeof PlayerCardPage>[0]) => <PlayerCardPage openedFrom="pickTeam" {...props} />;
 /** The rail, after the open tab: Form and Owned with their rank, the week's transfers, then the Season's lines. */
 const RAIL = ["Form", "18.3", "2nd", "Owned", "46%", "1st", "Transfers this week", "In", "1,204", "Out", "310"];
-const SEASON = ["Season", "13 games", "Total", "Per game", "Pts", "Kills", "64", "4.9", "+19", "Deaths", "26", "2.0", "−4", "Steals", "2", "0.2", "+2"];
+const SEASON = [
+  "Season", "13 games", "Total", "Per game", "Pts",
+  "Kills", "64", "4.9", "+19",
+  "Assists", "86", "6.6", "+16",
+  "Deaths", "26", "2.0", "−4",
+  "Gold lead at 15", "9", "0.7", "+9",
+  "Solo kills", "5", "0.4", "+5",
+  "First blood", "3", "0.2", "+3",
+  "Deathless", "4", "0.3", "+4",
+  "Quadra+", "1", "0.1", "+1",
+  "Steals", "2", "0.2", "+2",
+];
 
 describe("History, opened from Pick Team", () => {
   const out = text(<FromPickTeam />);
@@ -71,6 +84,12 @@ describe("History, opened from Pick Team", () => {
     expect(html(<FromPickTeam />)).toMatch(
       /player-card__label">Season<\/span><b class="player-card__rank">2nd<\/b><span class="player-card__group">Among 10 mids<\/span><\/p><b class="player-card__total num">55<\/b>/,
     );
+  });
+
+  test("the backdrop reaches the sheet's right edge behind the points, never stopping short of them (What binds 3)", () => {
+    const backdrop = cssRule(CSS, ".player-card__hero .player-card__backdrop");
+    expect(backdrop).toContain("inset: auto calc(-1 * var(--s-6)) ");
+    expect(backdrop).toContain("width: calc(100% + var(--s-6) + var(--s-1));");
   });
 
   test("the only green on the card is the price's rise: no result is green or red (What binds 8)", () => {

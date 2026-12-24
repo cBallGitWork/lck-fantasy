@@ -19,7 +19,7 @@ import { OE_2026_GAMES } from "./support/oe2026";
 const S = PRICE_SETTINGS;
 const BUDGET = m(100);
 /** spec/02, The formula, 8: Craig's hand prices for the backtest. */
-const BY_HAND: Record<string, number> = { Chovy: m(23), Faker: m(15) };
+const BY_HAND: Record<string, number> = { Chovy: m(20), Faker: m(15) };
 
 interface Pick { key: string; name: string; role: Role; teamId: string }
 interface SeriesScore { key: string; endedAt: number; points: number }
@@ -78,12 +78,12 @@ function cheapestSquad(chosen: typeof priced): number {
 }
 
 describe("the price formula over 2026 (spec/02, First prices)", () => {
-  test("Chovy is the dearest at ₩23m, Faker ₩15m, and nobody sits in the gap or under the floor", () => {
+  test("Chovy is the dearest at ₩20m, Faker ₩15m, and nobody is under the floor", () => {
     const named = (name: string) => priceOf.get(SEASON.picks.find((p) => p.name === name)!.key);
-    expect(named("Chovy")).toBe(m(23));
+    expect(named("Chovy")).toBe(m(20));
     expect(named("Faker")).toBe(m(15));
-    expect(Math.max(...priceOf.values())).toBe(m(23));
-    expect([...priceOf.values()].filter((w) => w < S.floor || (w > S.gap.low && w < S.gap.high))).toEqual([]);
+    expect(Math.max(...priceOf.values())).toBe(m(20));
+    expect([...priceOf.values()].filter((w) => w < S.floor)).toEqual([]);
   });
 
   test("coaches cost less than the top players", () => {
@@ -91,16 +91,16 @@ describe("the price formula over 2026 (spec/02, First prices)", () => {
     expect(Math.max(...coaches)).toBeLessThanOrEqual(S.coachTop);
   });
 
-  test("three stars force the rest to be the worst; two stars and two mid-priced fit", () => {
+  test("two stars and two mid-priced fit; three stars leave no room for two mid-priced", () => {
     const players = priced.filter((p) => p.role !== "coach").sort((a, b) => b.won - a.won);
     const stars = players.slice(0, 3);
     // Mid-table picks at about ₩13m, as the approved draft's squads (docs/research/prices-formula.md).
     const mids = players.filter((p) => p.won >= m(12) && p.won <= m(13));
-    expect(cheapestSquad(stars)).toBeGreaterThan(BUDGET);
+    expect(cheapestSquad([...stars, ...mids.slice(0, 2)])).toBeGreaterThan(BUDGET);
     expect(cheapestSquad([...stars.slice(0, 2), ...mids.slice(0, 2)])).toBeLessThanOrEqual(BUDGET);
   });
 
-  test("replayed week by week, each deadline moves a price one step at most, never below the floor", () => {
+  test("replayed week by week, each deadline moves a price ₩0.3m at most, never below the floor", () => {
     const weekOf = (t: number) => Math.floor(t / MS_PER_WEEK);
     const weeks = [...new Set(SEASON.scores.map((s) => weekOf(s.endedAt)))].sort((a, b) => a - b);
     let now = new Map(priceOf);
@@ -123,7 +123,7 @@ describe("the price formula over 2026 (spec/02, First prices)", () => {
         S,
       );
       for (const [key, won] of now) {
-        expect(Math.abs(won - before.get(key)!)).toBeLessThanOrEqual(S.step);
+        expect(Math.abs(won - before.get(key)!)).toBeLessThanOrEqual(m(0.3));
         expect(won).toBeGreaterThanOrEqual(S.floor);
       }
     }

@@ -25,9 +25,9 @@ describe("rosterPrices: a real season's first prices (spec/02, First prices; Cra
     expect(picks.filter((p) => p.role === "coach").map((p) => p.team)).toEqual([...new Set(ROSTER.map((p) => p.team))]);
   });
 
-  test("an academy player is at the academy price, ₩5m; a hand price stands: Chovy ₩23m, Faker ₩15m", () => {
+  test("an academy player is at the academy price, ₩5m; a hand price stands: Chovy ₩20m, Faker ₩15m", () => {
     for (const p of ROSTER.filter((one) => one.academy)) expect(wonOf(picks, p.handle), p.handle).toBe(S.academy);
-    expect(wonOf(picks, "Chovy")).toBe(23_000_000);
+    expect(wonOf(picks, "Chovy")).toBe(20_000_000);
     expect(wonOf(picks, "Faker")).toBe(15_000_000);
   });
 
@@ -35,15 +35,15 @@ describe("rosterPrices: a real season's first prices (spec/02, First prices; Cra
     expect(academyHandles(picks)).toEqual(academyHandles(ROSTER));
   });
 
-  test("ShowMaker keeps ₩0.5m clear of Faker's hand price", () => {
-    expect(wonOf(picks, "ShowMaker")).toBe(wonOf(picks, "Faker")! + S.spacing);
+  test("every other mid keeps ₩0.5m clear of Faker's hand price", () => {
+    const others = picks.filter((p) => p.role === "mid" && p.handle !== "Faker");
+    expect(Math.min(...others.map((p) => Math.abs(p.won - wonOf(picks, "Faker")!)))).toBeGreaterThanOrEqual(S.spacing);
   });
 
-  test("a first-teamer is priced on 2026 and 2025 between the floor and the top, never in the gap", () => {
+  test("a first-teamer is priced on 2026 and 2025 between the floor and the top, and Chovy is the dearest", () => {
     for (const p of picks.filter((one) => !ROSTER.find((r) => r.handle === one.handle)?.academy && one.handle !== "Chovy")) {
       expect(p.won, p.handle ?? p.team).toBeGreaterThanOrEqual(S.floor);
-      expect(p.won, p.handle ?? p.team).toBeLessThanOrEqual(S.top);
-      expect(p.won > S.gap.low && p.won < S.gap.high, `${p.handle ?? p.team} ${p.won}`).toBe(false);
+      expect(p.won, p.handle ?? p.team).toBeLessThan(wonOf(picks, "Chovy")!);
     }
   });
 

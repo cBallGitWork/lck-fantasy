@@ -1,0 +1,146 @@
+/* Stats' list (docs/design/approved/stats/, What binds 4 to 13, 18 and 19). Every value is a theme token. */
+
+/* The list (What binds 4 to 11). No card: thin rules on the ground. Figures are tabular. */
+.stats__table {
+  table-layout: fixed;
+}
+.stats__table th {
+  height: var(--m-stats-head);
+  padding: 0 var(--s-2) var(--s-2);
+  vertical-align: bottom;
+  text-align: right;
+  color: var(--ink);
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-snug);
+  text-transform: uppercase;
+  border-bottom: var(--m-rule) solid var(--rule);
+}
+.stats__table th.stats__who {
+  text-align: left;
+}
+.stats__sort {
+  text-align: inherit;
+  text-transform: inherit;
+}
+.stats__table td {
+  height: var(--m-stats-row);
+  padding: 0 var(--s-2);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+  border-bottom: var(--m-rule) solid var(--rule);
+}
+.stats__table .stats__rank {
+  padding-left: var(--s-3);
+  text-align: left;
+}
+.stats__table .stats__role {
+  padding: 0;
+}
+.stats__icon {
+  display: block;
+  width: var(--m-role-icon-small);
+  height: var(--m-role-icon-small);
+}
+.stats__table td.stats__who {
+  text-align: left;
+}
+/* A player (What binds 5): his team's bar, its crest, the code, then his name in the wide face, a step smaller as
+   it runs wide (the shared name in a line, with the crest between). The bar's edge holds a pale bar off a pale ground. */
+.stats__name {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  font-size: var(--size-lead);
+  line-height: var(--lh-tight);
+}
+.stats__team-bar {
+  display: flex;
+  flex: none;
+  width: var(--m-team-bar-wide);
+  font-size: var(--m-stats-crest);
+  box-shadow: 0 0 0 var(--m-rule) var(--bar-edge);
+}
+.stats__crest {
+  display: flex;
+  flex: none;
+}
+.stats__code {
+  font-weight: var(--w-bold);
+}
+.stats__handle {
+  font-family: var(--font-display);
+  font-size: var(--size-body);
+  font-weight: var(--w-heavy);
+  letter-spacing: var(--track-head);
+}
+.stats__table .stats__move-cell {
+  padding-left: 0;
+  text-align: left;
+}
+/* A move (What binds 7): the arrow and the figure alone on the flat chip. */
+.stats__move {
+  display: inline-block;
+  padding: var(--s-1) calc(var(--s-1) + var(--m-rule-heavy));
+  font-size: var(--size-label);
+  line-height: var(--lh-tight);
+}
+.stats__move::before {
+  margin-right: var(--s-1);
+}
+.stats__table .stats__form,
+.stats__table .stats__owned,
+.stats__table .stats__line {
+  font-weight: var(--w-semi);
+}
+.stats__zero {
+  color: var(--quiet);
+  font-weight: var(--w-regular);
+}
+/* The sorted column (What binds 8): a quiet bar down the list, its head underlined in ink, its figures large in the wide face. */
+.stats__table th.stats__sorted {
+  white-space: nowrap;
+  background: var(--bar);
+  box-shadow: inset 0 calc(var(--m-rule-bold) * -1) 0 var(--ink);
+  font-size: var(--size-label);
+}
+.stats__table td.stats__sorted {
+  background: var(--bar);
+  font-family: var(--font-display);
+  font-size: var(--size-lead);
+  font-weight: var(--w-black);
+  letter-spacing: var(--track-head);
+}
+/* Yours (What binds 9): the part's left bar and lifted ground; the sorted column's bar lies over it. */
+.stats__table .stats__row--mine td.stats__sorted {
+  background:
+    linear-gradient(var(--bar), var(--bar)),
+    var(--mine);
+}
+/* The phone's alone: a row's words beside Form and Owned, the sorted figure said again in its bar, its key, and the
+   figures it opens to. */
+.stats__phone,
+.stats__big,
+.stats__open,
+.stats__more {
+  display: none;
+}
+
+/* A window narrower than the top bar's one row: the columns take their widths from what they hold, a step
+   tighter. Narrower still, the list scrolls sideways in its own box. */
+@media (max-width: 1240px) {
+  .stats__table {
+    table-layout: auto;
+  }
+  .stats__table th,
+  .stats__table td {
+    padding-right: var(--s-1);
+    padding-left: var(--s-1);
+  }
+  .stats__table .stats__rank,
+  .stats__table .stats__role {
+    padding-right: var(--s-2);
+  }
+}

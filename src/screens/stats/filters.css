@@ -1,0 +1,132 @@
+/* Stats' filters (docs/design/approved/stats/, What binds 3 and 17). Every value is a theme token. */
+
+/* The filters, one row (What binds 3): the role strip, Team, Max price and Span, Totals | Per game, the search. */
+.stats__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: calc(var(--s-4) + var(--s-1) / 2) 0;
+}
+/* The role strip's cell: a role's icon, then its name. */
+.stats__role-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.stats__role-icon {
+  width: var(--m-role-icon-small);
+  height: var(--m-role-icon-small);
+}
+/* A quiet key: its label, then the value it holds; all of it opens its list. */
+.stats__key {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--m-target-phone);
+  padding-left: var(--s-3);
+  border-top: var(--m-rule) solid var(--rule);
+  border-bottom: var(--m-rule) solid var(--rule);
+  background: var(--bar);
+}
+.stats__key .stats__label {
+  font-size: var(--size-small);
+}
+.stats__key-input {
+  appearance: none;
+  align-self: stretch;
+  padding: 0 var(--s-6) 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--w-heavy);
+  cursor: pointer;
+}
+.stats__key-input option {
+  background: var(--ground) fixed;
+  color: var(--ink);
+}
+.stats__key::after {
+  content: "▼";
+  position: absolute;
+  right: var(--s-3);
+  font-size: var(--size-small);
+  line-height: var(--lh-tight);
+  pointer-events: none;
+}
+.stats__key--phone {
+  display: none;
+}
+.stats__find {
+  flex: 1;
+  min-width: calc(var(--s-8) * 2 + var(--s-5));
+  height: var(--m-target-phone);
+  padding: 0 var(--s-4);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+
+/* A window narrower than the top bar's one row: the filters wrap. */
+@media (max-width: 1240px) {
+  .stats__controls {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  /* The filters, three rows: the role strip, each role's name under its icon; four keys across; Totals | Per game
+     beside the search. On a phone narrower than the picture's a key keeps the width its words need, so the fourth
+     drops to the next row beside Totals | Per game, and the search takes a row of its own. */
+  .stats__controls {
+    gap: var(--s-2);
+    padding: var(--s-2) 0;
+  }
+  .stats__roles {
+    flex: 1 0 100%;
+  }
+  .stats__role-cell {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--s-1);
+    min-height: calc(var(--m-stats-phone-role) - var(--m-rule-bold) * 2);
+    font-size: var(--size-small);
+  }
+  .stats__role-cell--all {
+    font-size: var(--size-sub);
+  }
+  /* A key on a phone: its label over its value, and all of it opens its list. */
+  .stats__key,
+  .stats__key--phone {
+    flex: 1 0 var(--m-stats-phone-key);
+    display: block;
+    min-width: 0;
+    padding-left: 0;
+  }
+  .stats__key .stats__label {
+    position: absolute;
+    top: var(--s-2);
+    left: var(--s-2);
+    pointer-events: none;
+  }
+  .stats__key-input {
+    width: 100%;
+    height: 100%;
+    padding: var(--s-4) var(--s-5) 0 var(--s-2);
+    font-size: var(--size-sub);
+  }
+  .stats__key::after {
+    top: auto;
+    right: var(--s-2);
+    bottom: var(--s-3);
+  }
+  .stats__figures {
+    flex: 1 0 auto;
+  }
+  .stats__find {
+    flex: 1 0 calc(var(--s-8) * 2 + var(--s-5));
+    min-width: 0;
+    padding: 0 var(--s-3);
+  }
+}

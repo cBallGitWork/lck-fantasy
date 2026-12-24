@@ -2,10 +2,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
+import { MANAGERS, TOP_MANAGER } from "../../fixtures/managers";
 import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER, HIT_POINTS, MANAGER } from "../../fixtures/week3";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { buffEffect, captainTimes } from "./buffs";
-import { PROFILE, type PointsWeek, type ProfileData } from "./fixtures";
+import { PROFILE, TOP_PROFILE, type PointsWeek, type ProfileData } from "./fixtures";
 import { WORDS } from "./words";
 import { nextFollow, Profile, type ProfileTab } from ".";
 
@@ -18,7 +19,7 @@ const withWeek3 = (change: (week: PointsWeek) => PointsWeek): ProfileData => ({ 
 
 // Her tier in the head's Overall line, from the tier function: 21,804th of the shared Overall's 712,480 is the top
 // 3.06%, Diamond III (2.4% to 3.3%). Then the head's right side: the week between its keys, its figures, Follow.
-const WHO = ["Chovy Was Right There", "Minji Park", "Overall", "Diamond III", "21,804", "3,112"];
+const WHO = ["Chovy Was Right There", "Overall", "Diamond III", "21,804", "3,112"];
 const KEY_AND_TABS = ["✓ Following", "Points", "History", "Transfers"];
 const WEEK_FIGURES = ["‹", "Week 3", "Bench Boost", "›", "Average", "74", "87", "Not final", "Highest ›", "121"];
 const HEAD = [...WHO, ...WEEK_FIGURES, ...KEY_AND_TABS];
@@ -44,8 +45,8 @@ describe("Points", () => {
       "1 · Mid", "KT", "Bdd", "Didn't play", "—",
       "2 · Jungle", "Cuzz", "Wed v GEN L 0–2", "Fri v BFX W 2–1", "9",
       "Cheers and jeers", "2", "Week 3",
-      "Jeer", "The template was right there, mate.", "Peanut Butter Gank", "Dan Okafor",
-      "Cheer", "This coffee is Keria-tier support.", "Deft Tomorrow", "Jae Kim",
+      "Jeer", "The template was right there, mate.", "Peanut Butter Gank",
+      "Cheer", "This coffee is Keria-tier support.", "Deft Tomorrow",
       ...LEAGUES,
     ]);
   });
@@ -140,19 +141,19 @@ describe("Points", () => {
     for (const id of ["south-korea", "gen-supporters", "pub-league"]) expect(markup).toContain(`href="/leagues/${id}"`);
   });
 
-  test("a cheer or jeer is a plain row: its kind, the line in bold, the sender as team name then person; no from, no sponsor and no panel (spec/14)", () => {
+  test("a cheer or jeer is a plain row: its kind, the line in bold, the sender by team name alone; no from, no sponsor and no panel (spec/14, spec/08)", () => {
     const markup = html(page("Points"));
     expect(markup).toContain(
-      '<div class="profile__cheer"><span class="profile__cheer-kind">Jeer</span><b class="profile__cheer-line">The template was right there, mate.</b><p class="profile__cheer-by"><b>Peanut Butter Gank</b> <span>Dan Okafor</span></p></div>',
+      '<div class="profile__cheer"><span class="profile__cheer-kind">Jeer</span><b class="profile__cheer-line">The template was right there, mate.</b><p class="profile__cheer-by">Peanut Butter Gank</p></div>',
     );
     const cheers = markup.match(/<section class="panel profile__block profile__cheers">.*?<\/section>/)?.[0] ?? "";
-    expect(plain(cheers)).toContain("Deft Tomorrow Jae Kim");
+    expect(plain(cheers)).toMatch(/Keria-tier support\.Deft Tomorrow$/);
     expect(plain(cheers)).not.toMatch(/\bfrom\b|sponsor/i);
   });
 
-  test("two cheers of one kind from senders of one name both show, each its own row", () => {
-    const twice = withWeek3((week) => ({ ...week, cheers: [week.cheers[1]!, { ...week.cheers[1]!, line: "Second coffee, same name.", fromTeam: "Other Jae" }] }));
-    expectInOrder(text(page("Points", twice)), ["Cheers and jeers", "2", "Cheer", "This coffee is Keria-tier support.", "Deft Tomorrow", "Jae Kim", "Cheer", "Second coffee, same name.", "Other Jae", "Jae Kim"]);
+  test("two cheers of one kind from one team both show, each its own row", () => {
+    const twice = withWeek3((week) => ({ ...week, cheers: [week.cheers[1]!, { ...week.cheers[1]!, line: "Second coffee, same team." }] }));
+    expectInOrder(text(page("Points", twice)), ["Cheers and jeers", "2", "Cheer", "This coffee is Keria-tier support.", "Deft Tomorrow", "Cheer", "Second coffee, same team.", "Deft Tomorrow"]);
   });
 
   test("an earlier week shows its points, its team loading until the backend feeds it, and No cheers or jeers this week", () => {
@@ -173,12 +174,12 @@ test("no hangul is drawn on the profile, in any tab (approved/profile/, Changed 
   for (const tab of ["Points", "History", "Transfers"] as const) expect(text(page(tab))).not.toMatch(/[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/);
 });
 
-test("the team's name is one heading with the region's badge, sized from its length to fill the box beside the badge, in theme values alone", () => {
+test("the team's name is one heading with the region's badge and the flag, sized from its length to fill the box beside them, in theme values alone", () => {
   const size = (team: string) => html(page("Points", { ...PROFILE, manager: { ...PROFILE.manager, team } })).match(/<span class="profile__team-name" style="font-size:([^"]*)">/)?.[1];
   expect(size("Chovy Was Right There")).toBe("max(var(--size-lead), min(var(--size-title), calc(100cqi / (21 * var(--share-display-letter)))))");
   expect(size("Chovy Was Right There, And So Was Ruler")).toContain("100cqi / (39 * var(--share-display-letter))");
   expect(html(page("Points"))).toMatch(
-    /<h1 class="profile__team"><svg class="region-badge profile__badge"[^>]*>.*?<\/svg><span class="profile__team-box"><span class="profile__team-name"[^>]*>Chovy Was Right There<\/span><\/span><\/h1>/,
+    /<h1 class="profile__team"><svg class="region-badge profile__badge"[^>]*>.*?<\/svg><span class="flag profile__flag"[^>]*>.*?<\/span><span class="profile__team-box"><span class="profile__team-name"[^>]*>Chovy Was Right There<\/span><\/span><\/h1>/,
   );
   // No length in window or container units stands bare in the stylesheet: each is 100 of them, scaled by a theme value.
   const css = readFileSync(join(import.meta.dirname, "profile.css"), "utf8");
@@ -222,17 +223,35 @@ describe("History", () => {
   });
 });
 
-test("her country's flag sits before her name in the head, named, and nowhere else on the page (spec/16, Flags)", () => {
+test("her country's flag stands by her team's name in the head, named, and nowhere else on the page (spec/16, Flags)", () => {
   const markup = html(page("Points"));
-  expectInOrder(markup, ["Chovy Was Right There", `class="flag profile__flag" role="img" aria-label="South Korea" title="South Korea"`, "Minji Park"]);
+  expectInOrder(markup, ['<h1 class="profile__team">', `class="flag profile__flag" role="img" aria-label="South Korea" title="South Korea"`, "Chovy Was Right There", "</h1>"]);
   expect(markup.match(/class="flag /g)).toHaveLength(1);
 });
 
-test("the team's name shows once, whatever hangul the manager has set (spec/13; Craig, 17 Nov 2026)", () => {
+test("no manager's own name is drawn on the profile, in any tab, a label or a hover text: a manager is their team's name (spec/08)", async () => {
+  const names = [MANAGER.name, TOP_MANAGER.name, ...Object.values(MANAGERS).map((m) => m.name)];
+  const pages = [
+    ...(["Points", "History", "Transfers"] as const).flatMap((tab) => [html(page(tab)), html(page(tab, TOP_PROFILE))]),
+    html(<Profile data={{ ...PROFILE, manager: { ...PROFILE.manager, follow: "follow" } }} account={MANAGER.team} />),
+    await htmlAt(`/manager/${PROFILE.manager.id}`),
+    await htmlAt(`/manager/${TOP_MANAGER.id}`),
+  ];
+  for (const markup of pages) {
+    expect(markup).toContain('data-screen="profile"');
+    for (const name of names) expect(markup).not.toContain(name);
+  }
+  // Whose page it is, and who sent a cheer, is the team's name.
+  expectInOrder(pages[0]!, [PROFILE.manager.team, MANAGERS.dan.team, MANAGERS.jae.team]);
+  expect(pages[1]).toContain(TOP_PROFILE.manager.team);
+});
+
+test("the team's name is drawn once, whatever hangul the manager has set (spec/13; Craig, 17 Nov 2026)", () => {
   for (const hangul of ["", MANAGER.hangul]) {
     const markup = html(page("Points", { ...PROFILE, manager: { ...PROFILE.manager, hangul } }));
     expect(markup).not.toContain("hangul-banner");
-    expect(markup.split(PROFILE.manager.team)).toHaveLength(2);
+    // Drawn once, in the head; the phone's foot bar is named for it too, for a screen reader.
+    expect(markup.split(`>${PROFILE.manager.team}<`)).toHaveLength(2);
   }
 });
 
@@ -245,7 +264,7 @@ describe("her tier", () => {
 
   test("Unranked: the grey ring and its word, no rank and no move", () => {
     const unranked: ProfileData = { ...PROFILE, manager: { ...PROFILE.manager, overall: { tier: { tier: "unranked" }, rank: null, move: null } } };
-    expectInOrder(text(page("Points", unranked)), ["Minji Park", "Overall", "Unranked", "‹", "Week 3"]);
+    expectInOrder(text(page("Points", unranked)), ["Chovy Was Right There", "Overall", "Unranked", "‹", "Week 3"]);
     expect(html(page("Points", unranked))).not.toContain("overall-line__rank");
   });
 });
@@ -298,8 +317,8 @@ describe("the follow key", () => {
     }
   });
 
-  test("the key is in the phone's foot bar too, named for the manager, and gone from it on your own profile", () => {
-    expect(keyed("follow")).toMatch(/<div class="foot-bar" role="group" aria-label="Minji Park"><span class="main-action main-action--wide main-action--tall"><button type="button" class="main-action__key">Follow</);
+  test("the key is in the phone's foot bar too, named for the team, and gone from it on your own profile", () => {
+    expect(keyed("follow")).toMatch(/<div class="foot-bar" role="group" aria-label="Chovy Was Right There"><span class="main-action main-action--wide main-action--tall"><button type="button" class="main-action__key">Follow</);
     expect(keyed("self")).not.toContain("foot-bar");
     expect(keyed("self")).not.toContain("profile__follow");
   });
@@ -349,7 +368,7 @@ test("AC-836: an address naming no manager says so, never another manager's prof
     const out = await htmlAt(`/manager/${id}`);
     expect(out).toContain('data-screen="profile"');
     expectInOrder(plain(out), [WORDS.noSuchManager, `${WORDS.leagues} ›`]);
-    expect(out).not.toContain(PROFILE.manager.name);
+    expect(out).not.toContain(PROFILE.manager.team);
   }
 });
 
@@ -371,5 +390,5 @@ test("no page is marked in the top bar: the profile is none of the eight", async
 
 test("a manager a league row links to opens a profile, not No such manager", async () => {
   expect(plain(await htmlAt("/manager/tom-reid"))).not.toContain(WORDS.noSuchManager);
-  expect(plain(await htmlAt(`/manager/${PROFILE.manager.id}`))).toContain(PROFILE.manager.name);
+  expect(plain(await htmlAt(`/manager/${PROFILE.manager.id}`))).toContain(PROFILE.manager.team);
 });

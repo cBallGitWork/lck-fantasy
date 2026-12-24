@@ -44,16 +44,7 @@
   width: var(--m-home-badge);
   height: var(--m-home-badge);
 }
-/* The person's name, quiet, under the team's and in line with it; their flag before it (spec/16, Flags). */
-.profile__manager {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  margin: var(--s-2) 0 0 calc(var(--m-home-badge) + var(--s-4));
-  font-size: var(--size-head);
-  line-height: var(--lh-snug);
-  white-space: nowrap;
-}
+/* The manager's flag, by the team's name (spec/16, Flags). No person's name is drawn (spec/08). */
 .profile__flag {
   width: var(--m-flag-name);
 }
@@ -415,6 +406,12 @@
 .profile__bench--counts .profile__pts {
   color: var(--ink);
 }
+/* The dash for a player with no points is quiet, a starter's and a bench player's alike, Bench Boost or not. */
+.profile__slot .profile__pts--none,
+.profile__sub .profile__pts--none {
+  color: var(--off-ink);
+  font-weight: var(--w-semi);
+}
 
 /* Under the tabs: the week's cheers and jeers across two thirds, the leagues beside them, one rule between. */
 .profile__columns {
@@ -478,17 +475,10 @@
   line-height: var(--lh-snug);
 }
 .profile__cheer-by {
-  display: flex;
-  flex-wrap: wrap;
   grid-column: 2;
-  align-items: baseline;
-  gap: 0 var(--s-3);
-  font-size: var(--size-sub);
-  line-height: var(--lh-snug);
-}
-.profile__cheer-by b {
   font-size: var(--size-body);
   font-weight: var(--w-heavy);
+  line-height: var(--lh-snug);
 }
 .profile__none {
   font-size: var(--size-sub);
@@ -795,9 +785,8 @@
     width: var(--m-home-badge-phone);
     height: var(--m-home-badge-phone);
   }
-  .profile__manager {
-    margin: var(--s-1) 0 0 calc(var(--m-home-badge-phone) + var(--s-3));
-    font-size: var(--size-body);
+  .profile__flag {
+    width: var(--m-flag-row);
   }
   .profile__who .profile__overall {
     --m-tier-crest-home: var(--m-overall-crest-phone);

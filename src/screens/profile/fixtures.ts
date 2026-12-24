@@ -16,9 +16,9 @@ export type FollowState = "following" | "follow" | "requested" | "self";
 
 export interface ProfileManager {
   id: string;
-  name: string;
+  /** The team's name: all a page shows of a manager, never their own name (spec/08). */
   team: string;
-  /** The manager's country: the flag before their name (spec/16, Flags). */
+  /** The manager's country: the flag by their team's name (spec/16, Flags). */
   country: string;
   /** The team name in hangul (spec/13); empty for none. The profile no longer draws it (approved/profile/, Changed by the reskin). */
   hangul: string;
@@ -60,12 +60,10 @@ export interface ProfilePick extends ProfilePlayer {
   series: PickSeries[];
 }
 
-/** A cheer or jeer parked on her profile for the week: its line, and the sender as team name and person (spec/14). */
+/** A cheer or jeer parked on her profile for the week: its line, and the sender by team name (spec/14, spec/08). */
 export interface Parked {
   kind: CheerKind;
   line: string;
-  /** The sender's name. */
-  from: string;
   /** The sender's team's name. */
   fromTeam: string;
 }
@@ -177,7 +175,6 @@ const OVERALL = { rank: 21_804, move: 3_112 };
 export const PROFILE: ProfileData = {
   manager: {
     id: MANAGERS.minji.id,
-    name: MANAGERS.minji.name,
     team: MANAGERS.minji.team,
     country: MANAGERS.minji.country,
     hangul: "쵸비는 바로 거기 있었다",
@@ -198,8 +195,8 @@ export const PROFILE: ProfileData = {
       buff: "Bench Boost",
       team: WEEK3_TEAM,
       cheers: [
-        { kind: "jeer", line: "The template was right there, mate.", from: MANAGERS.dan.name, fromTeam: MANAGERS.dan.team },
-        { kind: "cheer", line: "This coffee is Keria-tier support.", from: MANAGERS.jae.name, fromTeam: MANAGERS.jae.team },
+        { kind: "jeer", line: "The template was right there, mate.", fromTeam: MANAGERS.dan.team },
+        { kind: "cheer", line: "This coffee is Keria-tier support.", fromTeam: MANAGERS.jae.team },
       ],
     },
   ],
@@ -250,7 +247,6 @@ const topTotal = (upTo: number) => TOP_WEEKS.filter((w) => w.week <= upTo).reduc
 export const TOP_PROFILE: ProfileData = {
   manager: {
     id: TOP_MANAGER.id,
-    name: TOP_MANAGER.name,
     team: TOP_MANAGER.team,
     country: TOP_MANAGER.country,
     hangul: "뱅뱅 봇",

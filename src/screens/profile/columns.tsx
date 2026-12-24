@@ -5,8 +5,8 @@ import { ROW_ARROW, WORDS } from "./words";
 
 /**
  * The week's cheers and jeers (What binds 9; spec/14): the count beside the head, the week at its far end. Each is a
- * plain row: `Jeer` or `Cheer` as its label, the line in bold, the sender under it as team name then person. A week
- * with none says so in one line.
+ * plain row: `Jeer` or `Cheer` as its label, the line in bold, the sender's team name under it and never the person's
+ * (spec/08). A week with none says so in one line.
  */
 export function Cheers({ week, list }: { week: number; list: readonly Parked[] }) {
   return (
@@ -17,14 +17,12 @@ export function Cheers({ week, list }: { week: number; list: readonly Parked[] }
       className="profile__block profile__cheers"
     >
       {list.length === 0 && <p className="profile__none">{WORDS.noCheers}</p>}
-      {/* Two senders may share a name, and a week's list keeps its order: the row's place keys it, so both show. */}
+      {/* One team may send twice, and a week's list keeps its order: the row's place keys it, so both show. */}
       {list.map((cheer, place) => (
         <div key={place} className="profile__cheer">
           <span className="profile__cheer-kind">{CHEER_WORD[cheer.kind]}</span>
           <b className="profile__cheer-line">{cheer.line}</b>
-          <p className="profile__cheer-by">
-            <b>{cheer.fromTeam}</b> <span>{cheer.from}</span>
-          </p>
+          <p className="profile__cheer-by">{cheer.fromTeam}</p>
         </div>
       ))}
     </Panel>

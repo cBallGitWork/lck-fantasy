@@ -8,7 +8,7 @@ import { FOLLOW_LABEL, WORDS } from "./words";
 
 /**
  * The team's name, as large as fits its line and never cut (What binds 2): the head's size, or the size at which its
- * letters fill the box beside the badge (the theme's share of a size that a display letter is wide), whichever is
+ * letters fill the box beside the badge and the flag (the theme's share of a size that a display letter is wide), whichever is
  * smaller, and never under a row's. It wraps before it would run out of the page.
  */
 const nameSize = (team: string): CSSProperties => ({
@@ -86,8 +86,9 @@ function WeekFigures({ week, onWeek, hasPrev, hasNext }: { week: PointsWeek } & 
 }
 
 /**
- * The profile's head (What binds 2 to 4, 14 and 15). Left: the region's badge and the team's name on one line, the
- * person's name under it with their flag (spec/16), then Overall as one line. Right: the week's figures, then Follow.
+ * The profile's head (What binds 2 to 4, 14 and 15). Left: the region's badge, the manager's flag and the team's name
+ * on one line (spec/16: the flag stands by the team's name), then Overall as one line; no person's name, as no page
+ * shows one (spec/08). Right: the week's figures, then Follow.
  * On a phone it reads down: whose page, the week, the total, Overall; Follow leaves for the foot bar. The week's keys
  * and figures are Points' alone: with no `week`, on History and Transfers, the right side is Follow (Craig, 24 Dec 2026).
  */
@@ -104,16 +105,13 @@ export function ProfileHead({
         <div className="profile__title">
           <h1 className="profile__team">
             <RegionBadge region={REGION_KEY} className="profile__badge" />
+            <Flag country={manager.country} className="profile__flag" />
             <span className="profile__team-box">
               <span className="profile__team-name" style={nameSize(manager.team)}>
                 {manager.team}
               </span>
             </span>
           </h1>
-          <p className="profile__manager">
-            <Flag country={manager.country} className="profile__flag" />
-            {manager.name}
-          </p>
         </div>
         <OverallLine standing={manager.overall} className="profile__overall" />
       </div>

@@ -52,7 +52,7 @@ export function Profile({
   const [follow, setFollow] = useState(data.manager.follow);
   const tabsId = useId();
   const week = data.weeks.find((w) => w.week === weekNo);
-  if (!week) throw new Error(`No Week ${weekNo} on ${data.manager.name}'s profile`);
+  if (!week) throw new Error(`No Week ${weekNo} on ${data.manager.team}'s profile`);
   const hasWeek = (n: number) => data.weeks.some((w) => w.week === n);
 
   const [askingIn, setAskingIn] = useState(false);
@@ -87,7 +87,7 @@ export function Profile({
         <Leagues leagues={leagues} />
       </div>
       {follow !== "self" && (
-        <FootBar label={data.manager.name}>
+        <FootBar label={data.manager.team}>
           <FollowKey follow={follow} onFollow={pressFollow} />
         </FootBar>
       )}

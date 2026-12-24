@@ -79,21 +79,27 @@ function DeadlineSide({ deadline, ...keys }: { deadline: HomeDeadline } & Deadli
       <div className="home__keys">
         <TeamKeys {...keys} />
       </div>
-      <FigureRow label={WORDS.freeTransfers} figure={<span className="num">{deadline.freeTransfers ?? WORDS.unlimited}</span>} />
-      {deadline.buff && (
-        <FigureRow
-          label={WORDS.buff}
-          figure={
-            <span className="home__buff">
-              <BuffIcon effect={deadline.buff.effect} className="home__buff-icon" />
-              {deadline.buff.name}
-            </span>
-          }
-        />
+      <div className="home__figures">
+        <FigureRow label={WORDS.freeTransfers} figure={<span className="num">{deadline.freeTransfers ?? WORDS.unlimited}</span>} />
+        {deadline.buff && (
+          <FigureRow
+            label={WORDS.buff}
+            figure={
+              <span className="home__buff">
+                <BuffIcon effect={deadline.buff.effect} className="home__buff-icon" />
+                {deadline.buff.name}
+              </span>
+            }
+          />
+        )}
+      </div>
+      {deadline.doubts.length > 0 && (
+        <div className="home__warnings">
+          {deadline.doubts.map((d) => (
+            <WarningBar key={d.name} team={d.team} name={d.name} news={{ flag: d.flag, note: d.note }} go={{ to: PATHS.pickTeam }} />
+          ))}
+        </div>
       )}
-      {deadline.doubts.map((d) => (
-        <WarningBar key={d.name} team={d.team} name={d.name} news={{ flag: d.flag, note: d.note }} go={{ to: PATHS.pickTeam }} />
-      ))}
     </div>
   );
 }
@@ -108,7 +114,7 @@ export function HomeHead({ data, ...keys }: { data: HomeData } & DeadlineKeys) {
     <header className={cx("home__head", deadline === null && "home__head--alone")}>
       <div className="home__team">
         <h1 className={cx("home__name", team.length > LONGER_NAME ? "home__name--longer" : team.length > LONG_NAME && "home__name--long")}>
-          <RegionBadge region={REGION_KEY} />
+          <RegionBadge region={REGION_KEY} className="home__badge" />
           <span>{team}</span>
         </h1>
         <OverallLine standing={data.overall} className="home__overall" />

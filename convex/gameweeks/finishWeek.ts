@@ -2,7 +2,7 @@
 // and by the sim's presses. A gameweek is live from its deadline. Each time one of its series turns final,
 // or a final one is corrected, every entry's points are stored again, and ranks move; once its last is, the
 // points are stored with the auto-subs made and the gameweek is final; the season's last keeps every manager's
-// final rank and tier first (spec/08, Overall tiers). What the points count is kept on the
+// final rank and tier first (spec/08, Overall tiers), and Split 1's last keeps Overall's Legend and Rise. What the points count is kept on the
 // gameweek (`counted`), so a run with nothing new reads a few small rows and stores nothing.
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
@@ -12,6 +12,7 @@ import { hasOpenAlert, raiseAlert, raiseAlertOnce } from "../admin/alerts";
 import { isSim, markPlaying, now } from "../admin/clock";
 import { beingRead, replayingSeries, stopReplay } from "../feeds/live";
 import { errorText } from "../helpers";
+import { keepGroups } from "../leagues/overallGroups";
 import { keepFinishes } from "../leagues/seasonFinishes";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
 import { countedSeries } from "../schema";
@@ -135,6 +136,7 @@ async function finishWeek(ctx: ActionCtx, week: Week): Promise<"stored" | "repla
   const pages = await everyPage(({ cursor }): Promise<TallyPage> => ctx.runMutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { ...week, cursor, last: storing.last }));
   // Before the week turns final, so a keeping that fails leaves it open and the next run keeps them again.
   if (endsSeason) await keepFinishes(ctx, week.season);
+  if (storing.last) await keepGroups(ctx, week);
   return ctx.runMutation(internal.gameweeks.finishWeek.endWeek, { ...week, ...storing, tally: addTallies(pages) });
 }
 

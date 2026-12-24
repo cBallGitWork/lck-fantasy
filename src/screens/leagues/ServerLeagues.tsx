@@ -16,9 +16,9 @@ import { LeagueList } from "./LeagueList";
 import { LeaguesPage } from "./LeaguesPage";
 import { LeagueTable, type LeagueActions, type TableProps } from "./LeagueTable";
 import { OverallTable } from "./OverallTable";
-import { PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, summaryOf, viewOf } from "./server";
+import { groupArg, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, summaryOf, viewOf } from "./server";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
-import { FIRST_PAGE, type ScoringWeeks, type TableTab } from "./types";
+import { FIRST_PAGE, type OverallGroup, type ScoringWeeks, type TableTab } from "./types";
 import { useSheet } from "./useSheet";
 import { WORDS } from "./words";
 
@@ -44,8 +44,10 @@ export function ServerLeagues() {
   const [tabs, setTabs] = useState<Record<string, TableTab>>({});
   const tab = (leagueId === undefined ? undefined : ownOf(tabs, leagueId)) ?? SERVER_TABS.seasonTab;
   const [pages, setPages] = useState<Record<string, number>>({});
+  const [groups, setGroups] = useState<Record<string, OverallGroup>>({});
+  const chosenGroup = leagueId === undefined ? undefined : ownOf(groups, leagueId);
   const seasonTable = useSeasonTables(read?.leagues);
-  const open = useQuery(standingsQuery, leagueId === undefined ? "skip" : { ...REGION_SEASON, league: leagueId, split: splitOf(tab) });
+  const open = useQuery(standingsQuery, leagueId === undefined ? "skip" : { ...REGION_SEASON, league: leagueId, split: splitOf(tab), group: groupArg(tab, chosenGroup) });
 
   // A league that was in your list and now reads as none was deleted, even as you view it (`useNote`).
   const [listed, setListed] = useState<ReadonlySet<string>>(() => new Set());
@@ -126,7 +128,7 @@ export function ServerLeagues() {
     const rows = open.week === null ? [] : rowsOf(open, tiered);
     const page = Math.min(ownOf(pages, leagueId) ?? FIRST_PAGE, pageOf(rows, FIRST_PAGE, PAGE_CUT).pages);
     const setPage = (next: number) => setPages({ ...pages, [leagueId]: next });
-    const league = viewOf(leagueId, open, tab, open.week === null ? undefined : pageOf(rows, page, PAGE_CUT), starts);
+    const league = viewOf(leagueId, open, tab, open.week === null ? undefined : pageOf(rows, page, PAGE_CUT, tab), starts);
     const table: TableProps = {
       competition: SERVER_TABS,
       tab,
@@ -141,7 +143,13 @@ export function ServerLeagues() {
       onPage: setPage,
       onFindMe: () => setPage(pageWithMe(rows, PAGE_CUT.pageSize)),
     };
-    if (league.kind === "overall") return <OverallTable league={league} group={league.openGroup} onGroup={() => {}} {...table} />;
+    if (league.kind === "overall") {
+      const onGroup = (next: OverallGroup) => {
+        setGroups({ ...groups, [leagueId]: next });
+        setPage(FIRST_PAGE);
+      };
+      return <OverallTable league={league} group={chosenGroup ?? league.openGroup} onGroup={onGroup} {...table} />;
+    }
     const actions: LeagueActions = {
       onCopyLink: () => copyLink(league),
       onRename: (name) => void act(() => renameLeague({ ...REGION_SEASON, league: asLeague(leagueId), name })),

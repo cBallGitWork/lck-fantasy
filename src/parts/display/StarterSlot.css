@@ -581,3 +581,99 @@
     box-shadow: none;
   }
 }
+
+/* Points' slot (approved/points/, What binds 3 and 6): his week's total alone in the display face under his name,
+   with no band and no box; a line under his name (`Didn't play`). On the bench the total ends the row, and a name
+   with no line under it stands at the row's middle. */
+.starter-slot__total {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--m-row);
+  margin: var(--s-1) var(--s-3) var(--s-2);
+  font-family: var(--font-display);
+  font-size: var(--size-mark);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  white-space: nowrap;
+}
+.starter-slot__note {
+  margin: var(--s-1) var(--s-3) 0;
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.starter-slot--short .starter-slot__total,
+.starter-slot--short .starter-slot__note {
+  margin-right: var(--s-1);
+  margin-left: var(--s-1);
+}
+/* The small arrow of a row that opens: the phone's alone. */
+.starter-slot__arrow {
+  display: none;
+  flex: none;
+  width: var(--size-sub);
+  height: var(--size-sub);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke-fact);
+  stroke-linecap: square;
+}
+.starter-slot--bench .starter-slot__total {
+  grid-area: figures;
+  height: auto;
+  margin: 0;
+  font-size: var(--size-head);
+}
+.starter-slot--bench .starter-slot__note {
+  grid-area: series;
+  align-self: start;
+  margin: var(--s-1) 0 0 var(--s-3);
+}
+.starter-slot--bench.starter-slot--totalled:not(.starter-slot--noted) .starter-slot__who {
+  grid-row: 1 / -1;
+  align-self: center;
+  margin: 0;
+}
+/* The phone (What binds 13 and 14): the total at the row's right, then the arrow. A row that opens is framed only
+   while open, and its frame is left open at the foot for what the page opens under it. */
+@media (max-width: 600px) {
+  .starter-slot--short .starter-slot__total {
+    grid-area: figures;
+    grid-row: 1 / -1;
+    align-self: center;
+    height: auto;
+    margin: 0;
+    padding-left: var(--s-2);
+    font-size: var(--size-head);
+  }
+  .starter-slot--short .starter-slot__note {
+    grid-area: series;
+    align-self: start;
+    margin: 0 0 var(--s-1) var(--s-2);
+    font-size: var(--size-label);
+  }
+  .starter-slot--bench.starter-slot--totalled:not(.starter-slot--noted) .starter-slot__who {
+    grid-row: 2;
+    margin-left: var(--s-2);
+  }
+  .starter-slot__arrow {
+    display: block;
+  }
+  .starter-slot--closed.starter-slot--tapped {
+    z-index: auto;
+    background: none;
+    box-shadow: none;
+  }
+  .starter-slot--closed.starter-slot--tapped::after {
+    content: none;
+  }
+  .starter-slot--open.starter-slot--tapped {
+    box-shadow: none;
+  }
+  .starter-slot--open.starter-slot--tapped::after {
+    border-bottom: 0;
+  }
+}

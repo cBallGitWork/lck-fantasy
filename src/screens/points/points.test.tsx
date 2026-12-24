@@ -4,102 +4,127 @@ import { VIEW_KEYS } from "../../parts";
 import { PATHS } from "../../paths";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
+import { HIT_POINTS } from "../../fixtures/competition";
 import { MY_WEEK3 } from "../../fixtures/week3";
 import { LATEST_WEEK, POINTS_FIXTURE, POINTS_WEEKS } from "./fixtures";
 import { weekOf } from "./index";
 import type { PointsSeries } from "./types";
 import { PointsPage } from "./PointsPage";
-import { WORDS } from "./words";
+import { hitLine, WORDS } from "./words";
 
-// The picture's moment (approved/points/1440.png, points.html): Saturday, T1 v DK live, the page as it opens on the Captain's week.
+// The made-up Week 3 at its own moment, Saturday, T1 v DK live: the page as it opens, on the Captain's week
+// (approved/points/1440.png draws the same layout on a final week).
 const PICTURE = <PointsPage data={POINTS_FIXTURE} />;
 
-test("the picture's state holds its head, Rift, Total, bench, the Captain's week and the side column, in its order", () => {
+test("the page holds its head, the seven slots, the Captain's week, the bench, then Your week, the week's series and Leagues, in the picture's order", () => {
   expectInOrder(text(PICTURE), [
-    "Baron Steal FC",
-    "바론 스틸 FC",
+    "PointsBaron Steal FC",
+    "Overall Emerald I 48,211 6,904",
+    "≈6 pts to Diamond IV≈5 pts clear of Emerald II",
     "‹Split 1 Week 3›",
-    "Rift view",
-    "Card view",
+    "Average 74",
+    "94",
+    "Not final",
+    "Highest › 121",
+    "Live",
+    "T1 v DK, game 2",
+    "Watch ›",
     "TopHLE Zeus14",
     "JungleGEN Canyon14",
     "MidCT1 Faker25",
     "BotGEN Ruler14",
     "SupportHLE Delight9",
-    "FlexDK Siwoo8",
+    "Flex · TopDK Siwoo8",
     "CoachT1 kkOma10",
-    "Total94",
-    "Not final",
-    "Average74",
-    "Highest121 ›",
-    "Live",
-    "T1 v DK, game 2",
-    "Watch ›",
+    "T1 Faker MidCCaptainFull card ›17 × 1.525Captains averaged 19",
     "Bench",
-    "1. MidKT Bdd—Didn't play",
-    "2. JungleKT Cuzz9",
-    "MidT1 Faker이상혁C17 ×1.5 · Average Captain 1925",
-    "Full stats ›",
-    "Leagues",
-    "Overall · Emerald I48,2116,904",
-    "≈6 pts to Diamond IV≈5 pts clear of Emerald II",
-    "United Kingdom1,402233",
-    "T1 supporters3,118510",
-    "Pub League21",
-    "Flol Discord142",
-    "All leagues ›",
-    "This week's seriesWedT1 v HLE2–1",
-    "SatGEN v HLE2–1 Not final",
-    "T1 v DK1–0 Live",
-    "SunKRX v BRO8:00am",
-    "BFX v DNS10:30am",
+    "1 · MidKT BddDidn't play—",
+    "2 · JungleKT Cuzz9",
     "Your weekPtsOwned",
     "StarsT1 Faker2546%GEN Canyon1429%HLE Zeus1431%",
     "FlopDK Siwoo812%",
     "KillersGEN Chovy2241%T1 Peyz1633%T1 Keria747%",
+    "Week 3 seriesWedT12–1HLE",
+    "SatGEN2–1 Not finalHLE",
+    "T11–0 LiveDK",
+    "SunKRX8:00amBRO",
+    "BFX10:30amDNS",
+    "LeaguesAll leagues ›",
+    "United Kingdom 1,402 233",
+    "T1 supporters 3,118 510",
+    "Pub League 2 1",
+    "Flol Discord 14 2",
   ]);
 });
 
-test("Overall's row in the Leagues panel opens on its tier's crest, the only crest there (approved/points/)", () => {
+test("the page shows no hangul, no manager's own name, no Rift, no view switch, no side column and no link to Perfect game", () => {
   const out = html(PICTURE);
-  expect(out).toMatch(/<td><svg class="tier-crest tier-ink--emerald points__crest"[^>]*>.*?<\/svg>Overall/);
-  expect(out.match(/class="tier-crest /g)).toHaveLength(1);
+  expect(plain(out)).not.toMatch(/[\u3131-\uD79D]/);
+  expect(plain(out)).not.toMatch(/Rift view|Card view/);
+  for (const gone of ["rift-map", "view-toggle", "page-frame__side", "page-frame--stick", "/perfect-game", 'role="dialog"']) expect(out).not.toContain(gone);
 });
 
-test("the picture's state boxes the counted games, greys the dropped one, docks the card and marks Faker chosen", () => {
+test("Overall is in the head, on one line with its tier's crest, the only tier crest on the page, and is not among Leagues", () => {
   const out = html(PICTURE);
-  expect(out.match(/rift-card__points num counted/g)).toHaveLength(4);
-  expect(out.match(/points__card-game--dropped/g)).toHaveLength(1);
-  expect(out).not.toContain('role="dialog"');
-  expect(out.match(/tile--selected/g)).toHaveLength(1);
-  expect(out).toContain('aria-pressed="true"');
-  // The card's results: W outlined green, L red, Live filled.
-  expect(out.match(/result-chip--w"/g)).toHaveLength(4);
-  expect(out.match(/result-chip--l"/g)).toHaveLength(1);
-  expect(out.match(/result-chip--live/g)).toHaveLength(2);
-  // Rank moves: four up, one down.
+  expect(out.match(/class="tier-crest /g)).toHaveLength(1);
+  expect(out.split('class="points__work"')[0]).toContain("overall-line");
+  expect(plain(out.split('class="points__columns"')[1]!)).not.toContain("Overall");
+});
+
+test("the Captain's slot alone is lifted and framed before any tap, and nobody is lowered; a tap frames that player and shows his week", () => {
+  const out = html(PICTURE);
+  expect(out.match(/starter-slot--tapped/g)).toHaveLength(1);
+  expect(out).toMatch(/starter-slot--tapped[^"]*"[^>]*aria-pressed="true"[^>]*>.*?Faker/);
+  expect(out).not.toContain("starter-slot--lowered");
+  expect(out).not.toContain("starter-slot--swap");
+  const zeus = html(<PointsPage data={POINTS_FIXTURE} open="Zeus" />);
+  expect(zeus.match(/starter-slot--tapped/g)).toHaveLength(1);
+  expect(plain(zeus.split("points__card--desk")[1]!)).toContain(">HLE Zeus TopFull card ›14Wed");
+});
+
+test("a phone's rows arrive closed, each ending in its arrow; a tapped row is open with his week under it, the desk's still under the lineup", () => {
+  const closed = html(PICTURE);
+  expect(closed.match(/starter-slot--closed/g)).toHaveLength(9);
+  expect(closed).not.toContain("starter-slot--open");
+  expect(closed).not.toContain("points__card--phone");
+  expect(closed.match(/class="starter-slot__arrow"/g)).toHaveLength(9);
+  const open = html(<PointsPage data={POINTS_FIXTURE} open="Faker" />);
+  expect(open.match(/starter-slot--open/g)).toHaveLength(1);
+  expect(open.match(/points__card--phone/g)).toHaveLength(1);
+  expect(open.match(/points__card--desk/g)).toHaveLength(1);
+  // Under his own row, before the next slot: the Captain's line, each series, then Full card across the foot.
+  expectInOrder(plain(open.split("points__card--phone")[1]!.split("points__card--desk")[0]!), ["CCaptain17 × 1.5Captains averaged 19", "Wedv HLE", "Satv DK", "Full card", "Bot"]);
+});
+
+test("a counted game is in full ink and a dropped one quiet; nothing is boxed and no result is green or red; rank moves keep their green and red", () => {
+  const out = html(PICTURE);
+  expect(out.match(/points__game--dropped/g)).toHaveLength(1);
+  expect(out.match(/class="points__game-result"/g)).toHaveLength(4);
+  for (const gone of ["result-chip", "rift-card", "counted"]) expect(out).not.toContain(gone);
   expect(out.match(/rank-up/g)).toHaveLength(4);
   expect(out.match(/rank-down/g)).toHaveLength(1);
 });
 
-test("Your week: each group's word and mark on its first row only, no rule inside a group, every player his team's bar, no dot", () => {
-  const panel = html(<PointsPage data={POINTS_FIXTURE} />).split("points__picks")[1]!.split("</table>")[0]!;
+test("Your week: each group's word and mark on its first row only, a rule over a group's first row alone, every player his team's bar, no dot", () => {
+  const panel = html(<PointsPage data={POINTS_FIXTURE} />).split("Your week")[1]!.split("Week 3 series")[0]!;
   expect(panel.match(/fact-mark--(\w+)/g)).toEqual(["fact-mark--star", "fact-mark--flop", "fact-mark--killer"]);
-  expect(panel.match(/class="team-bar"/g)).toHaveLength(7);
-  expect(panel.match(/points__pick--more/g)).toHaveLength(4);
+  expect(panel.match(/class="team-bar/g)).toHaveLength(7);
+  expect(panel.match(/points__pick--first/g)).toHaveLength(3);
   expect(panel).not.toContain('aria-label="Your player"');
 });
 
-test("the Captain's ×1.5 shows once, on his card; no tile shows it, and nothing shows an auto-sub line", () => {
-  for (const view of ["Rift view", "Card view"] as const) {
-    const out = text(<PointsPage data={POINTS_FIXTURE} view={view} />);
-    expect(out.match(/×/g)).toHaveLength(1);
-    expect(out.match(/Average Captain/g)).toHaveLength(1);
-    expect(out).not.toMatch(/Subbed in/);
-  }
+test("the Captain's × 1.5 shows once, by his total in his week; no slot shows it, and nothing shows an auto-sub line", () => {
+  const out = text(PICTURE);
+  expect(out.match(/×/g)).toHaveLength(1);
+  expect(out.match(/Captains averaged/g)).toHaveLength(1);
+  expect(out).not.toMatch(/Subbed in/);
+  // Another player's week shows his total alone.
+  const zeus = text(<PointsPage data={POINTS_FIXTURE} open="Zeus" />);
+  expect(zeus).not.toMatch(/×|Captains averaged/);
 });
 
-test("a tile's band is the week's total alone; with a series still to come, the total so far and that opponent", () => {
+test("a slot's figure is the week's total alone, and no slot lists its series; with a series still to come, the total so far and that opponent", () => {
+  expect(html(PICTURE)).not.toContain("starter-slot__series");
   const zeus = POINTS_FIXTURE.starters[0]!;
   const coming: PointsSeries = { id: "w3-sun-9", day: "Sun", opponent: "GEN", state: "next", local: "8:00am" };
   const data = { ...POINTS_FIXTURE, starters: POINTS_FIXTURE.starters.map((p) => (p === zeus ? { ...zeus, series: [...zeus.series, coming] } : p)) };
@@ -108,29 +133,27 @@ test("a tile's band is the week's total alone; with a series still to come, the 
   // Faker's live series is under way: his total alone.
   expect(out).toContain("MidCT1 Faker25Bot");
   expect(out.match(/, v /g)).toHaveLength(1);
-  // His card gives the series to come its time and a dash, never a result it doesn't have; his lineup card a dash.
-  expectInOrder(text(<PointsPage data={data} open="Zeus" />), ["Sunv GEN ›8:00am—", "Full stats ›"]);
-  const cards = text(<PointsPage data={data} view="Card view" />);
-  expect(cards).toContain("v GEN —");
+  // His week gives the series to come its time and a dash, never a result it doesn't have, and no games.
+  expectInOrder(text(<PointsPage data={data} open="Zeus" />).split("Full card ›")[1]!, ["Sunv GEN›8:00am—", "Bench"]);
 });
 
-test("Live shows in Total, on the card's live series and game, and in the week's series, never on a tile", () => {
+test("Live shows in the head, on the week's live series and game, and in the week's series, never on a slot", () => {
   const out = text(PICTURE);
   // The top bar's Live item, then the four.
   expect(out.match(/Live/g)).toHaveLength(5);
-  expectInOrder(out, ["Live", "T1 v DK, game 2", "Satv DK ›Live 1–0", "G2LiveSylas14:20", "T1 v DK1–0 Live"]);
+  expectInOrder(out, ["Live", "T1 v DK, game 2", "Satv DK›Live 1–0", "G2LiveSylas 14:20", "T11–0 LiveDK"]);
   expect(out).not.toMatch(/game \d live/);
 });
 
-test("each series on the card opens its Series page: day, the opponent's crest, `v HLE ›`, then its result", () => {
+test("each series in a player's week opens its Series page, its whole head the link: day, the opponent's crest, `v HLE ›`, then its result in plain words", () => {
   const out = html(PICTURE);
-  expect(out).toContain('href="/series/w3-wed-1"');
+  expect(out).toMatch(/<a [^>]*class="points__series-head"[^>]*href="\/series\/w3-wed-1"|<a [^>]*href="\/series\/w3-wed-1"[^>]*class="points__series-head"/);
   expect(out).toContain('href="/series/w3-sat-2"');
   expect(out).toContain('alt="HLE crest"');
-  expectInOrder(text(PICTURE), ["Wedv HLE ›W 2–1", "Satv DK ›Live 1–0"]);
+  expectInOrder(text(PICTURE), ["Wedv HLE› W 2–112", "Satv DK›Live 1–05"]);
 });
 
-test("the links go where the README says: Highest (the week's top manager's team for the week, Craig 8 Dec 2026), Watch, Full stats, All leagues", () => {
+test("the links go where the README says: Highest (the week's top manager's team for the week, Craig 8 Dec 2026), Watch, Full card, All leagues", () => {
   const out = html(PICTURE);
   expect(out).toContain('href="/manager/marco-ruiz?week=3"');
   expect(out).toContain('href="/live"');
@@ -140,35 +163,48 @@ test("the links go where the README says: Highest (the week's top manager's team
 
 test("both tier gaps under Overall, the number alone bold; nothing above Challenger, nothing below Iron IV, neither while Unranked (spec/08)", () => {
   const { promote, demote } = POINTS_FIXTURE.tierGaps;
-  expect(html(<PointsPage data={POINTS_FIXTURE} />)).toContain('<b class="points__fig num">≈6</b> pts to');
+  expect(html(<PointsPage data={POINTS_FIXTURE} />)).toContain('<b class="num">≈6</b> pts to');
   const atChallenger = { ...POINTS_FIXTURE, tierGaps: { promote: null, demote } };
-  expect(text(<PointsPage data={atChallenger} />)).toContain("Emerald I48,2116,904≈5 pts clear of Emerald IIUnited Kingdom");
+  expect(text(<PointsPage data={atChallenger} />)).toContain("Emerald I 48,211 6,904≈5 pts clear of Emerald II‹");
   const atIron = { ...POINTS_FIXTURE, tierGaps: { promote, demote: null } };
-  expect(text(<PointsPage data={atIron} />)).toContain("Emerald I48,2116,904≈6 pts to Diamond IVUnited Kingdom");
+  expect(text(<PointsPage data={atIron} />)).toContain("Emerald I 48,211 6,904≈6 pts to Diamond IV‹");
   const unranked = { ...POINTS_FIXTURE, tierGaps: { promote: null, demote: null } };
   expect(html(<PointsPage data={unranked} />)).not.toContain("points__gaps");
 });
 
-test("the Rift, its panels and the card stay on screen while the side column scrolls", () => {
-  expect(html(PICTURE)).toContain("page-frame--stick");
+test("a week with a points hit says what it took under the total, the count its points over the season's a transfer; a week with none shows nothing (Craig, 24 Dec 2026)", () => {
+  const withHit = (transfers: number) => text(<PointsPage data={{ ...POINTS_FIXTURE, hit: { points: transfers * HIT_POINTS, transfers } }} />);
+  expectInOrder(withHit(1), ["94", `−${HIT_POINTS} pts · 1 extra transfer`, "Highest"]);
+  expect(withHit(1)).not.toContain("extra transfers");
+  expectInOrder(withHit(2), ["94", `−${2 * HIT_POINTS} pts · 2 extra transfers`, "Highest"]);
+  expect(text(PICTURE)).not.toMatch(/extra transfer|− ?\d+ pts/);
+  expect(hitLine(6, 1)).toBe("−6 pts · 1 extra transfer");
+  expect(hitLine(12, 2)).toBe("−12 pts · 2 extra transfers");
 });
 
-test("Card view shows the seven in the broadcast's order with their series and points, then the bench", () => {
-  const out = text(<PointsPage data={POINTS_FIXTURE} view="Card view" />);
-  expect(out).not.toContain("rift-map");
-  expectInOrder(out, [
-    "Zeus",
-    "v T1 7 · v GEN 7",
-    "14",
-    "Faker",
-    "v HLE 12 · v DK 5",
-    "25",
-    "Siwoo",
-    "kkOma",
-    "10",
-    "Bench",
-  ]);
-  expect(html(<PointsPage data={POINTS_FIXTURE} view="Card view" />)).toContain('class="lineup"');
+test("a week where Bench Boost was played reads right: the bench's points count, so they are in full ink on the row and in his week", () => {
+  const boosted = { ...POINTS_FIXTURE, bench: POINTS_FIXTURE.bench.map((p) => ({ ...p, counts: true })) };
+  const out = html(<PointsPage data={boosted} open="Cuzz" />);
+  expect(out).not.toContain("points__off");
+  // Only the games his best ones left out stay quiet; with no Bench Boost every game of his is. His week is drawn
+  // twice, under his row for a phone and under the lineup for a desk.
+  const cuzz = POINTS_FIXTURE.bench.find((p) => p.name === "Cuzz")!;
+  const games = cuzz.series.flatMap((one) => (one.state === "next" ? [] : one.games));
+  const leftOut = games.filter((g) => !g.counted).length;
+  expect(leftOut).toBeLessThan(games.length);
+  expect(out.match(/points__game--dropped/g) ?? []).toHaveLength(2 * leftOut);
+  const plainWeek = html(<PointsPage data={POINTS_FIXTURE} open="Cuzz" />);
+  expect(plainWeek.match(/points__game--dropped/g)).toHaveLength(2 * games.length);
+  expect(plainWeek).toContain("points__off");
+});
+
+test("Points keeps no view of its own: a remembered Card view changes nothing here, and Perfect game still opens on it", async () => {
+  const rift = await htmlAt(PATHS.points);
+  stubStorage(keptStorage({ [VIEW_KEYS.board]: "Card view", [VIEW_KEYS.transfers]: "List view" }));
+  expect(await htmlAt(PATHS.points)).toBe(rift);
+  expect(chosenView(await htmlAt(PATHS.perfectGame))).toBe("Card view");
+  stubStorage(blockedStorage);
+  expect(await htmlAt(PATHS.points)).toBe(rift);
 });
 
 test("the fixture's total is its starters' points: 94, the Captain's 25 among them, as the shared Week 3 gives them", () => {
@@ -180,14 +216,6 @@ test("the fixture's total is its starters' points: 94, the Captain's 25 among th
   expect(faker?.captain).toEqual({ before: 17, by: 1.5, average: 19 });
 });
 
-test("Points opens on Rift the first time, then on the view shared with Pick Team, and on Rift where storage is blocked", async () => {
-  expect(chosenView(await htmlAt(PATHS.points))).toBe("Rift view");
-  stubStorage(keptStorage({ [VIEW_KEYS.board]: "Card view", [VIEW_KEYS.transfers]: "List view" }));
-  expect(chosenView(await htmlAt(PATHS.points))).toBe("Card view");
-  stubStorage(blockedStorage);
-  expect(chosenView(await htmlAt(PATHS.points))).toBe("Rift view");
-});
-
 const week = (n: number) => {
   const data = POINTS_WEEKS.get(n);
   if (!data) throw new Error(`No Week ${n}`);
@@ -197,7 +225,8 @@ const week = (n: number) => {
 test("‹ › are keys by the router: Week 1's ‹ is off, the latest's › is off, each other links its week", () => {
   expect([...POINTS_WEEKS.keys()]).toEqual([1, 2, 3]);
   expect(LATEST_WEEK).toBe(3);
-  const head = (n: number) => html(<PointsPage data={week(n)} />).split('class="page-head__views"')[0] ?? "";
+  const head = (n: number) => html(<PointsPage data={week(n)} />).split('class="points__status"')[0] ?? "";
+  expect(head(3)).toContain("week-step--wide");
   expect(head(1)).toContain('<button type="button" class="week-arrow key-off" aria-label="Previous week" disabled="">‹</button>');
   expect(head(1)).toContain('href="/points/2"');
   expect(head(2)).toContain('href="/points/1"');
@@ -219,7 +248,7 @@ test("an address for a week that doesn't exist says so, with Week 3 › to the l
   expect(out).toMatch(new RegExp(`<a [^>]*href="${PATHS.points}"[^>]*>Week 3 ›</a>`));
 });
 
-test("a final week says Final once, as Total's tag (Craig, 16 Nov 2026): no Not final, no Live, no live game", () => {
+test("a final week says Final once, under the total (Craig, 16 Nov 2026): no Not final, no Live, no live game", () => {
   for (const n of [1, 2]) {
     const data = week(n);
     expect(data.final).toBe(true);
@@ -258,31 +287,35 @@ test("Weeks 1 and 2 add up: each total its starters', the Captain's ×1.5 rounde
     "Killer Peyz 18",
   ]);
   // A final week: Weeks 1 and 2 have no lines, so the rows show W or L and points.
-  const out = text(<PointsPage data={w2} open="kkOma" />);
-  expectInOrder(out, ["CoachT1 kkOma", "15GameScoredPts", "v DNS ›W 2–07", "G1W2", "G2W2", "Series win+3", "v BFX ›W 2–18", "G1W2", "G2L0", "G3W3", "Series win+3"]);
+  const out = text(<PointsPage data={w2} />).split("Full card ›")[0]!;
+  expect(out).toContain("T1 Faker MidCCaptain");
+  const coach = text(<PointsPage data={w2} open="kkOma" />).split("T1 kkOma CoachFull card ›")[1]!;
+  expectInOrder(coach, ["15", "v DNS› W 2–07", "GameScoredPts", "G1W2", "G2W2", "Series win+3", "v BFX› W 2–18", "G1W2", "G2L0", "G3W3", "Series win+3", "Bench"]);
 });
 
-test("the card shows the picture: Faker's crest, role, team, name, hangul and C, the working once, his 25, then each series over its games", () => {
-  expect(html(PICTURE)).toContain('alt="T1 crest"');
-  expectInOrder(text(PICTURE), [
-    "MidT1 Faker이상혁C",
-    "17 ×1.5 · Average Captain 19",
-    "25",
-    "GameKDAScoredPts",
-    "Wedv HLE ›W 2–112",
-    "G1WAzir619Gold lead · Solo5",
-    "G2LTaliyah245Gold lead · First blood2",
-    "G3WGalio4014Gold lead · First blood · Solo · Deathless7",
-    "Satv DK ›Live 1–05",
-    "G1WOrianna528Gold lead · First blood4",
-    "G2LiveSylas14:20102Solo1",
-    "Full stats ›",
+test("the Captain's week shows the picture: his shirt's tile, team, name, crest and role, Captain as a state, Full card, the working once by his 25, then a series a column over its games", () => {
+  const out = html(PICTURE).split("points__card--desk")[1]!;
+  expect(out).toContain("shirt-tile--head");
+  expect(out).toContain('alt="T1 crest"');
+  expect(out).toContain("captain-state");
+  expect(out.match(/class="points__series"/g)).toHaveLength(2);
+  expectInOrder(plain(out), [
+    "T1 Faker MidCCaptainFull card ›17 × 1.525Captains averaged 19",
+    "Wedv HLE› W 2–112",
+    "GameK D AScoredPts",
+    "G1WAzir 6/1/9Gold lead · Solo5",
+    "G2LTaliyah 2/4/5Gold lead · First blood2",
+    "G3WGalio 4/0/14Gold lead · First blood · Solo · Deathless7",
+    "Satv DK›Live 1–05",
+    "G1WOrianna 5/2/8Gold lead · First blood4",
+    "G2LiveSylas 14:201/0/2Solo1",
+    "Bench",
   ]);
 });
 
 test("a held league rank is RankMove's grey —, never ▲ 0", () => {
-  const held = { ...POINTS_FIXTURE, leagues: POINTS_FIXTURE.leagues.map((l) => ({ ...l, move: 0 })) };
+  const held = { ...POINTS_FIXTURE, overall: { ...POINTS_FIXTURE.overall!, move: 0 }, leagues: POINTS_FIXTURE.leagues.map((l) => ({ ...l, move: 0 })) };
   const markup = html(<PointsPage data={held} />);
-  expect(markup.split('class="rank-held"').length - 1).toBe(held.leagues.length);
+  expect(markup.split('class="rank-held"').length - 1).toBe(held.leagues.length + 1);
   expect(markup).not.toMatch(/rank-(up|down)/);
 });

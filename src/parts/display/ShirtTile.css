@@ -42,6 +42,14 @@
 .shirt-tile--card .shirt-tile__shirt {
   width: var(--m-short-card-shirt);
 }
+/* The head of a player's week on Points: square, as tall as the head. */
+.shirt-tile--head {
+  width: var(--m-points-card-head);
+  height: var(--m-points-card-head);
+}
+.shirt-tile--head .shirt-tile__shirt {
+  width: var(--m-points-card-shirt);
+}
 /* The phone: a starter's tile leads his row and is as tall; the small tile is square, as tall as its row. */
 @media (max-width: 600px) {
   .shirt-tile--slot {

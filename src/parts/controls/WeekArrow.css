@@ -24,3 +24,14 @@
   align-items: center;
   gap: var(--s-2);
 }
+/* A page head's pair in the new look (approved/points/): two outlined keys, 44 square, on the ground itself. */
+.week-step--wide {
+  gap: var(--s-3);
+}
+.week-step--wide > .week-arrow {
+  flex: none;
+  width: var(--m-target-phone);
+  height: var(--m-target-phone);
+  background: none;
+  border-color: var(--rule);
+}

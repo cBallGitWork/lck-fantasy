@@ -28,10 +28,13 @@ type WeekWay = Go | (() => void) | undefined;
 
 const arrowTo = (way: WeekWay) => (typeof way === "function" ? { onStep: way } : { go: way });
 
-/** `‹ Week 3 ›`: the week between its two arrows, drawn one way on every page that steps through weeks. */
-export function WeekStep({ prev, next, className, children }: { prev: WeekWay; next: WeekWay; className?: string; children: ReactNode }) {
+/**
+ * `‹ Week 3 ›`: the week between its two arrows, drawn one way on every page that steps through weeks. `wide` is a
+ * page head's pair in the new look (approved/points/, What binds 2): two outlined 44px keys.
+ */
+export function WeekStep({ prev, next, wide = false, className, children }: { prev: WeekWay; next: WeekWay; wide?: boolean; className?: string; children: ReactNode }) {
   return (
-    <div className={cx("week-step", className)}>
+    <div className={cx("week-step", wide && "week-step--wide", className)}>
       <WeekArrow label={WORDS.weekBefore} {...arrowTo(prev)}>
         ‹
       </WeekArrow>

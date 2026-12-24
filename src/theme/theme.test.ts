@@ -110,16 +110,19 @@ test("focus always shows: the 2px ink ring on every control, and no input hides 
 test("a target drawn under 24px is hit at 24 or more: .hit-target grows its area around its middle (plate.md, Accessibility; UI-057)", () => {
   expect(rule(".hit-target::after")).toMatch(/min-width: var\(--m-target\);\s*min-height: var\(--m-target\);/);
   expect(themeVars()).toContainEqual(["--m-target", "24px"]);
-  // Stats' sort heads, a Transfers tile's ×, Series' VOD (a LinkGo), Points' `v HLE ›` and Home's `More ▾`.
+  // Stats' sort heads, a Transfers tile's ×, Series' VOD (a LinkGo) and Home's `More ▾`.
   for (const [file, pattern] of [
     ["screens/stats/StatsPage.tsx", /className="stats__sort key-bare hit-target"/],
     ["screens/transfers/RiftSquad.tsx", /className="transfers__x hit-target"/],
     ["parts/controls/LinkGo.tsx", /className="link-go hit-target"/],
-    ["screens/points/PointsCard.tsx", /className="points__card-go hover-line hit-target"/],
     ["screens/home/Live.tsx", /className="home__picker-more key-bare quiet hit-target"/],
   ] as const) {
     expect(code(join(SRC, file)), file).toMatch(pattern);
   }
+  // Points' `v HLE ›` is its series' whole head, a row 44 tall on every width.
+  expect(code(join(SRC, "screens/points/PointsSeries.tsx"))).toMatch(/<GoLink go=\{seriesGo\(s\.id\)\} className="points__series-head">/);
+  expect(code(join(SRC, "screens/points/PointsSeries.css"))).toMatch(/\.points__series-head \{[^}]*height: var\(--m-target-phone\);/);
+  expect(themeVars()).toContainEqual(["--m-target-phone", "44px"]);
 });
 
 test("the links and tabs drawn under 24px on the desk are hit at 24 (plate.md, Accessibility; UI-057)", () => {

@@ -176,8 +176,19 @@
   }
 }
 @media (max-width: 600px) {
-  .series-mirror__row {
+  /* The codes' columns give way on the narrowest phone, so the row never runs past its block. */
+  .series-mirror__row,
+  .series-mirror--columns .series-mirror__row {
     position: relative;
+    grid-template-columns: var(--m-mirror-day) minmax(0, 1fr);
+  }
+  .series-mirror__go {
+    grid-template-columns: minmax(0, 1fr) var(--m-crest-game) var(--m-mirror-time) var(--m-crest-game) minmax(0, 1fr);
+    grid-column: 2;
+  }
+  .series-mirror--columns .series-mirror__go {
+    grid-template-columns: minmax(0, 1fr) var(--m-crest-cell) var(--m-mirror-time) var(--m-crest-cell) minmax(0, 1fr);
+    grid-column: 2;
   }
   .series-mirror__day-name {
     font-size: var(--size-small);

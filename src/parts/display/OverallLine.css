@@ -24,6 +24,10 @@
   font-weight: var(--w-bold);
   line-height: var(--lh-tight);
 }
+/* Under a page's own name (approved/points/): the crest a step smaller. */
+.overall-line--compact {
+  --m-tier-crest-home: var(--m-overall-crest-compact);
+}
 /* The phone: one row still, a step smaller. */
 @media (max-width: 600px) {
   .overall-line {

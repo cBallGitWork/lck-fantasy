@@ -270,4 +270,26 @@ export const measure = {
   pickBackdrop: 452,
   pickBackdropPhone: 150,
   pickBackdropPhoneH: 46,
+  /** Points (approved/points/): the Overall line's crest under the page's name; the head's right side, the total's row on its backdrop and the backdrop behind it,
+   *  both on a phone; the head of a player's week and the shirt on its tile; a game's row, the heads over the games
+   *  and a series' head; Your week's row, its word's column and its two figures'; a game's number, result square, champion
+   *  and K D A columns, and its points'. */
+  overallCrestCompact: 76,
+  pointsWeek: 560,
+  pointsStatus: 116,
+  pointsBackdrop: 136,
+  pointsStatusPhone: 112,
+  pointsBackdropPhone: 122,
+  pointsCardHead: 72,
+  pointsCardShirt: 66,
+  pointsGame: 38,
+  pointsPick: 42,
+  pointsPickFact: 92,
+  pointsPickPoints: 40,
+  pointsPickOwned: 54,
+  pointsGameNo: 26,
+  pointsGameResult: 28,
+  pointsGameChampion: 92,
+  pointsGameKda: 64,
+  pointsGamePoints: 30,
 } as const;

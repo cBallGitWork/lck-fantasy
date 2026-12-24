@@ -1,17 +1,19 @@
 // Points' words, named once. Every word a player reads on this screen lives here.
 
-import { against, DOT, faceOff, HEADS, pointsOf } from "../../parts";
+import { against, DOT, faceOff, HEADS, hitPts, pointsOf } from "../../parts";
+import { SCREEN_NAME } from "../../paths";
 import type { StartersProgress } from "./progress";
 import type { WeekPick } from "./types";
 
 export const WORDS = {
-  seriesTitle: HEADS.weeksSeries,
-  total: HEADS.total,
+  title: SCREEN_NAME.points,
+  /** The seven, named for a screen reader. */
+  lineup: "Lineup",
+  bench: HEADS.bench,
   average: HEADS.average,
   highest: HEADS.highest,
   watch: "Watch",
-  view: HEADS.view,
-  /** A player with no games this week, on his tile, his bench tile and his card. */
+  /** A player with no games this week, under his name on his slot and his bench row. */
   didntPlay: "Didn't play",
   noWeek: "No points for this week",
   /** Before the team's first deadline. */
@@ -19,12 +21,12 @@ export const WORDS = {
   yourWeek: "Your week",
   leagues: "Leagues",
   allLeagues: HEADS.allLeagues,
-  fullStats: "Full stats",
-  /** The heads of the player's card's table; a coach's has no K, D and A. */
+  fullCard: "Full card",
+  /** Before what Captains averaged, by the Captain's total. */
+  captainsAveraged: "Captains averaged",
+  /** The heads over a series' games; a coach's has no K D A. */
   game: "Game",
-  kills: "K",
-  deaths: "D",
-  assists: "A",
+  kda: "K D A",
   scored: "Scored",
   pts: HEADS.pts,
   /** Your week's head over who owns each pick. */
@@ -54,6 +56,11 @@ export const stillToPlay = (opponent: string) => `, ${against([opponent])}`;
 /** `≈6`: a tier gap's points, ≈ as others still score; `pts to` or `pts clear of` and the tier follow. */
 export const approx = (points: number) => `≈${points}`;
 
-/** `17 ×1.5 · Average Captain 19`: the Captain's working and the average Captain's points (spec/12) where they are known, once, on his card. */
-export const captainNote = (before: number, by: number, who: string, average: number | null) =>
-  [`${pointsOf(before)} ×${by}`, average !== null && `Average ${who} ${pointsOf(average)}`].filter(Boolean).join(DOT);
+/** `22 × 1.5`: the Captain's own points and his multiplier, once, by his total (spec/12). */
+export const captainSum = (before: number, by: number) => `${pointsOf(before)} × ${by}`;
+
+/** `8/1/7`: a game's kills, deaths and assists under `K D A`. */
+export const kdaLine = (kda: readonly [number, number, number]) => kda.join("/");
+
+/** `−6 pts · 1 extra transfer`: under the total in a week with a points hit (Craig, 24 Dec 2026). */
+export const hitLine = (points: number, transfers: number) => `${hitPts(points)}${DOT}${transfers} extra transfer${transfers === 1 ? "" : "s"}`;

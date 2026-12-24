@@ -40,23 +40,20 @@ const comingSeries = ({ id, startsAt, teams: [first, second] }: ToCome, team: st
   id, day: momentIn(startsAt, zone, { time: false }), opponent: team === first ? second : first, state: "next", local: momentIn(startsAt, zone, { day: false }),
 });
 
-/** Your rank in each league from its season table, and under Overall both tier gaps; no rank yet reads as a dash. */
-export function leaguesOf(leagues: readonly MyLeague[], tableOf: (league: string) => Standings | null | undefined): Pick<PointsData, "leagues" | "tierGaps"> {
+/** Your rank in each league but Overall from its season table, no rank yet a dash; your place on Overall, and both its tier gaps. */
+export function leaguesOf(leagues: readonly MyLeague[], tableOf: (league: string) => Standings | null | undefined): Pick<PointsData, "overall" | "leagues" | "tierGaps"> {
   let gaps: TierGaps = { promote: null, demote: null };
-  const ranks = leagues.map((league) => {
+  let overall: PointsData["overall"];
+  const ranks = leagues.flatMap((league) => {
     const table = tableOf(league.id);
     const mine = myRow(table);
-    const overall = league.kind === "overall";
+    if (league.kind !== "overall") return [{ name: leagueName(league), rank: mine ? count(mine.rank) : NONE, move: mine?.move ?? null }];
     const rows = table?.rows ?? [];
-    if (overall && mine?.hasTier) gaps = tierGaps(rows.map(({ entry, rank, total }) => ({ entryId: entry, rank, total })), mine.entry, TIER_CUTOFFS);
-    return {
-      name: leagueName(league),
-      ...(overall && { tier: tierOf(mine, rows.length) }),
-      rank: mine ? count(mine.rank) : NONE,
-      move: mine?.move ?? null,
-    };
+    if (mine?.hasTier) gaps = tierGaps(rows.map(({ entry, rank, total }) => ({ entryId: entry, rank, total })), mine.entry, TIER_CUTOFFS);
+    overall = { tier: tierOf(mine, rows.length), rank: mine?.rank ?? null, move: mine?.move ?? null };
+    return [];
   });
-  return { leagues: ranks, tierGaps: gaps };
+  return { overall, leagues: ranks, tierGaps: gaps };
 }
 
 /** Your week (spec/12, Points, Your own week), by the game's own picks, among those who have played: his points
@@ -96,7 +93,7 @@ export function namesFrom(week: MyWeek, onSale: OnSale): (key: string) => string
 }
 
 /** Points' week. */
-export function dataOf({ mine, week, weeks, games, figures, nameOf, zone }: PointsReads): Omit<PointsData, "leagues" | "tierGaps"> {
+export function dataOf({ mine, week, weeks, games, figures, nameOf, zone }: PointsReads): Omit<PointsData, "overall" | "leagues" | "tierGaps"> {
   const { total, starters, bench } = scoredWeek(week, games);
   const playerOf = ({ pick, id, name, captain, points, before, by, counts, played }: MyPick): PointsPlayer & Pick<PointsStarter, "captain"> => ({
     name,
@@ -114,13 +111,15 @@ export function dataOf({ mine, week, weeks, games, figures, nameOf, zone }: Poin
     ...(by !== undefined && before !== undefined && { captain: { before, by, average: figures?.captain ?? null } }),
   });
   const live = games.series.find((series) => series.live !== undefined);
+  // The week's hit, as scoredWeek takes it off the total and entryGameweeks stores it (spec/03).
+  const hit = week.hits * week.rules.hitPoints;
   const to = (n: number): Go => ({ to: PATHS.pointsWeek, params: { week: String(n) } });
   return {
     team: mine.teamName,
-    hangul: mine.banner ?? undefined,
     week: { label: weekLine(splitName(week.split), week.gameweek), ...weekSteps(week.gameweek, weeks.latest, to, weeks.first) },
     weekNumber: week.gameweek,
     total,
+    ...(hit > 0 && { hit: { points: hit, transfers: hit / week.rules.hitPoints } }),
     final: games.final,
     ...headFigures(figures),
     live: live?.live && { home: live.teams[0], away: live.teams[1], game: live.live.game },

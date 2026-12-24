@@ -41,6 +41,10 @@
     position: static;
   }
 }
+/* The page ends at the foot (`flush`), on every width. */
+.page-frame--flush {
+  padding-bottom: 0;
+}
 /* The foot (approved/home/): Riot's notice at the left, Help, Privacy and Terms at its right, over a rule. */
 .page-frame__foot {
   display: flex;

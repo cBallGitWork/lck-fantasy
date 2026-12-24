@@ -1,36 +1,18 @@
-import { Crest, cx, GoLink, score } from "../../parts";
-import { seriesGo } from "../../paths";
+import { score } from "../../parts";
 import type { HubWeek } from "./types";
-import { ByDay, WeekTitle } from "./Week";
+import { SeriesDays, WeekTitle } from "./Week";
 
-const team = (code: string, won: boolean) => <b className={cx("lck-hub__code", "num", !won && "lck-hub__loser")}>{code}</b>;
-
-/** Results: one week by day; each team's crest by its code (spec/13-korean-touches.md:29), the winner bold, the loser in plain weight, then `›`; the whole row opens the Series page. */
+/** Results: one week by day, in Fixtures' row (What binds 4): the score where the time stood, the winner bold, the loser in plain weight, then `›`; the whole row opens the Series page. */
 export function Results({ week, onPrev, onNext }: { week: HubWeek; onPrev?: () => void; onNext?: () => void }) {
   return (
     <section>
       <WeekTitle week={week} onPrev={onPrev} onNext={onNext} />
-      <ByDay
+      <SeriesDays
         series={week.series}
-        row={(s) => {
+        cells={(s) => {
           if (!s.score) throw new Error(`Result ${s.id} has no score`);
           const [home, away] = s.score;
-          return (
-            <GoLink key={s.id} className={cx("lck-hub__series", "lck-hub__series--result")} go={seriesGo(s.id)}>
-              <span className="lck-hub__home">
-                {team(s.home, home > away)}
-                <Crest team={s.home} size="roleIcon" />
-              </span>
-              <span className="lck-hub__score num">
-                {score(s.score)}
-              </span>
-              <span className="lck-hub__away">
-                <Crest team={s.away} size="roleIcon" />
-                {team(s.away, away > home)}
-              </span>
-              <span className="lck-hub__go">›</span>
-            </GoLink>
-          );
+          return { middle: score(s.score), result: true, loser: home > away ? "away" : away > home ? "home" : undefined };
         }}
       />
     </section>

@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { cssFile, cssRule } from "../testing/css";
 import { html, noop } from "../testing/render";
 import { themeVars } from "../theme/tokens";
-import { EmptySlot, figuresOfCountdown, OutlinedKey, QuietKey, StarterSlot } from "./index";
+import { EmptySlot, OutlinedKey, QuietKey, StarterSlot } from "./index";
 
 import { emptySaid } from "./words";
 
@@ -68,14 +68,4 @@ test("a tall outlined key is 48 high, and 44 on a phone", () => {
   const css = cssFile(import.meta.dirname, "controls/OutlinedKey.css");
   expect(cssRule(css, ".outlined-key--tall")).toContain("min-height: var(--s-7);");
   expect(cssRule(css.slice(css.indexOf("@media (max-width: 600px)")), ".outlined-key--tall")).toContain("min-height: var(--m-target-phone);");
-});
-
-test("a countdown's figures come back from its words, days only when there are any", () => {
-  expect(figuresOfCountdown("3d 19h 35m")).toEqual([
-    { n: "3", unit: "d" },
-    { n: "19", unit: "h" },
-    { n: "35", unit: "m" },
-  ]);
-  expect(figuresOfCountdown("9h 45m")).toHaveLength(2);
-  expect(figuresOfCountdown("")).toEqual([]);
 });

@@ -58,7 +58,7 @@ Also drawn there, not shot: `transfers.html` (Siwoo sold and Kingen bought at �
 13. **The confirm sheet**: one row a transfer, out → in with each price, then Free transfers used, Cost and Bank, the deadline, Back and Confirm. Not drawn in this look.
 14. **Any role for any role** (spec/03): the squad keeps at least one of each role; a buy that would leave a role empty is refused with why.
 15. **Colour**: `×`, `+` and `↺` are ink on quiet keys, and the bank is ink. Green and red are a rise and a fall only, in both regions: the page's one green is the card's price rise. A team's bar stands before every team code.
-16. **Buffs** ([#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)), the last section of the band under the squad: Remake then Limitless, a row each: icon, name, state (`Available`) and Play. One a week: with any buff on, the rest are greyed with why (`Unavailable, Bench Boost on`). Also greyed with no key: `Played Week 3`, and Remake in a week already unlimited (`Unavailable, already unlimited`). Neither has Cancel once on. Until Limitless goes live, Remake has the section to itself.
+16. **Buffs** ([#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)), the last section of the band under the squad: Remake then Limitless, a row each: icon, name, state (`Available`) and Play. One a week: with any buff on, the rest are greyed with why (`Unavailable, Double Captain on`; the picture says Bench Boost, dropped 24 Dec 2026). Also greyed with no key: `Played Week 3`, and Remake in a week already unlimited (`Unavailable, already unlimited`). Neither has Cancel once on. Until Limitless goes live, Remake has the section to itself.
 17. **Play asks first**: what the buff does, what happens to a −6 already confirmed, and `Can't be undone`; Back or Play. Limitless says when the old squad is back.
 18. **With a buff on**: Free transfers `Unlimited`, Cost `0`; under Limitless the Bank is `No limit`, and the transfers confirmed before it have no Undo, as they are in the squad that comes back.
 19. **The phone (390), in order**: the top bar and its two nav rows; the head, its countdown keeping the width; the money as a strip of three; the seven starters as short rows; the bench as two rows past a strong rule; the list; Your transfers; Confirmed; Buffs; the foot.
@@ -102,7 +102,7 @@ None. The spec was changed to match this picture on 24 Dec 2026 (spec/03, spec/1
 - A tapped slot or list row, its mark, and its card with `× Sell` or `+ Buy`.
 - A player bought: the draft row with who comes in and its −6, the bought player's mark, Review and confirm filled.
 - A refused buy's line at the list's top; over the budget (the bank red, `Over budget`).
-- The confirm sheet; the buffs' sheets, a buff on, a buff greyed with why; Bench Boost on from Pick Team.
+- The confirm sheet; the buffs' sheets, a buff on, a buff greyed with why; Double Captain on from Pick Team.
 - List view, and any Rift.
 - The card on a phone.
 - The list past seven rows at 1440.

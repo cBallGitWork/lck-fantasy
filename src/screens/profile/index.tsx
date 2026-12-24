@@ -2,17 +2,17 @@ import { useParams, useSearch } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { MADE_UP_MANAGER_IDS } from "../../fixtures/managers";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { Columns, Flag, HangulBanner, NoSuchPage, OutlinedKey, PageFrame, TabPanel, Tabs, TierMark, useDevState, useSignIn } from "../../parts";
-import { KOREAN } from "../../../shared/region";
+import { FootBar, NoSuchPage, PageFrame, TabPanel, Tabs, useDevState, useSignIn } from "../../parts";
 import { PATHS, PROFILE_WEEK_SEARCH } from "../../paths";
 import { SignedOutWindow } from "../pick-team-signed-out/SignedOutWindow";
-import { PROFILE, PROFILES, type FollowState, type ProfileData, type ProfileManager } from "./fixtures";
+import { Cheers, Leagues } from "./columns";
+import { OVERALL_LEAGUE, PROFILE, PROFILES, type FollowState, type ProfileData } from "./fixtures";
+import { FollowKey, ProfileHead } from "./head";
 import "./profile.css";
 import { ProfileHistory } from "./ProfileHistory";
 import { ProfilePoints } from "./ProfilePoints";
-import { ProfileSide } from "./ProfileSide";
 import { ProfileTransfers } from "./ProfileTransfers";
-import { FOLLOW_LABEL, TAB_NAMES, TABS, WORDS } from "./words";
+import { TAB_NAMES, TABS, WORDS } from "./words";
 
 export type ProfileTab = (typeof TABS)[number];
 
@@ -24,8 +24,10 @@ export function nextFollow(state: FollowState): FollowState {
 }
 
 /**
- * A manager's profile (docs/design/approved/profile/): the hangul banner, then Points, History and
- * Transfers, with her leagues beside each. Fed by props; the fixture feeds it until the backend does.
+ * A manager's profile (docs/design/approved/profile/): the head, its left side whose page it is and their Overall
+ * line, its right the week's figures, on Points alone, and Follow; under a heavy rule the tabs, Points, History and
+ * Transfers; then the week's cheers and jeers beside their leagues. No side column. On a phone it is one column and Follow is pinned in
+ * the foot bar. Fed by props; the fixture feeds it until the backend does.
  */
 export function Profile({
   data,
@@ -50,7 +52,7 @@ export function Profile({
   const [follow, setFollow] = useState(data.manager.follow);
   const tabsId = useId();
   const week = data.weeks.find((w) => w.week === weekNo);
-  if (!week) throw new Error(`No Week ${weekNo} on ${data.manager.name}'s profile`);
+  if (!week) throw new Error(`No Week ${weekNo} on ${data.manager.team}'s profile`);
   const hasWeek = (n: number) => data.weeks.some((w) => w.week === n);
 
   const [askingIn, setAskingIn] = useState(false);
@@ -65,45 +67,32 @@ export function Profile({
     setTab("Points");
   };
 
+  // Overall is the head's line, so the list holds the rest (What binds 2 and 10).
+  const leagues = data.leagues.filter((league) => league.id !== OVERALL_LEAGUE);
   return (
     <PageFrame screen="profile" account={account}>
-      <Banner manager={data.manager} follow={follow} onFollow={pressFollow} />
-      <Tabs id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.profile} />
-      <Columns className="profile__grid">
+      <ProfileHead manager={data.manager} week={tab === "Points" ? week : undefined} follow={follow} onFollow={pressFollow} onWeek={setWeekNo} hasPrev={hasWeek(weekNo - 1)} hasNext={hasWeek(weekNo + 1)} />
+      <div className="profile__body">
+        <div className="profile__tabs">
+          <Tabs display id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.profile} />
+        </div>
         <TabPanel id={tabsId} className="profile__main">
-          {tab === "Points" && <ProfilePoints week={week} hasPrev={hasWeek(weekNo - 1)} hasNext={hasWeek(weekNo + 1)} onWeek={setWeekNo} />}
+          {tab === "Points" && <ProfilePoints week={week} />}
           {tab === "History" && <ProfileHistory rows={data.history} buffsLeft={data.buffsLeft} pastSeasons={data.pastSeasons} onOpenWeek={openWeek} />}
           {tab === "Transfers" && <ProfileTransfers weeks={data.transfers} />}
         </TabPanel>
-        <aside className="profile__side">
-          <ProfileSide leagues={data.leagues} cheers={tab === "Points" ? { week: week.week, list: week.cheers } : undefined} />
-        </aside>
-      </Columns>
+      </div>
+      <div className={tab === "Points" ? "profile__columns" : "profile__columns profile__columns--alone"}>
+        {tab === "Points" && <Cheers week={week.week} list={week.cheers} />}
+        <Leagues leagues={leagues} />
+      </div>
+      {follow !== "self" && (
+        <FootBar label={data.manager.team}>
+          <FollowKey follow={follow} onFollow={pressFollow} />
+        </FootBar>
+      )}
       {askingIn && <SignedOutWindow onClose={() => setAskingIn(false)} />}
     </PageFrame>
-  );
-}
-
-/** The hangul banner (spec/13): the team name in hangul in the favourite team's colours, in English, the manager, her Overall tier (spec/08), and the follow key. With no hangul, as in the LEC, the team name alone (Craig, 17 Nov 2026; spec/16). */
-function Banner({ manager, follow, onFollow }: { manager: ProfileManager; follow: FollowState; onFollow: () => void }) {
-  const hangul = KOREAN && manager.hangul;
-  return (
-    <header className="profile__banner">
-      <h1 className="profile__hangul">{hangul ? <HangulBanner hangul={hangul} team={manager.favouriteTeam} /> : manager.team}</h1>
-      <p className="profile__team">
-        {hangul && <b>{manager.team}</b>}
-        <span className="profile__name">
-          <Flag country={manager.country} className="profile__flag" />
-          {manager.name}
-        </span>
-      </p>
-      <TierMark standing={manager.overall} className="profile__tier" />
-      {follow !== "self" && (
-        <span className="profile__follow">
-          <OutlinedKey onClick={onFollow}>{FOLLOW_LABEL[follow]}</OutlinedKey>
-        </span>
-      )}
-    </header>
   );
 }
 

@@ -1,6 +1,6 @@
 import type { Dispatch } from "react";
 import { seriesOf, opponent } from "../../fixtures/series";
-import type { SlotSeries } from "../../parts";
+import { against, NONE, type SlotSeries } from "../../parts";
 import type { Series } from "../../fixtures/week3";
 import type { PickTeamData } from "./fixtures";
 import type { PickAction, PickState } from "./model";
@@ -17,3 +17,9 @@ export const seriesLines = (series: readonly Series[], team: string): SlotSeries
 
 /** Whether he wears a C in the draft: both Captains do under Double Captain (spec/04). */
 export const isCaptain = (state: PickState, id: string) => state.draft.captain === id || state.draft.secondCaptain === id;
+
+/** The week's opponents on one line, as a Rift tile's band says them: `v KT, GEN`; `—` with none. */
+export function fixtureLine(series: readonly Series[], team: string): string {
+  const opponents = seriesOf(series, team).map((s) => opponent(s, team));
+  return opponents.length > 0 ? against(opponents) : NONE;
+}

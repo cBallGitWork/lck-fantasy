@@ -32,7 +32,8 @@ type LeagueColour =
   | "scrim"
   | "screen"
   | "motifA"
-  | "motifB";
+  | "motifB"
+  | "seriesSquare";
 
 export type League = {
   color: Record<LeagueColour, string>;
@@ -107,6 +108,8 @@ const lck: League = {
     /** The backdrop behind a page's head figure: the brush stroke's two tones. */
     motifA: "rgba(96, 82, 230, 0.62)",
     motifB: "rgba(222, 225, 243, 0.16)",
+    /** Series' quiet square, under a game's points and a scoring line's mark (approved/series/, What binds 7 and 12). */
+    seriesSquare: "#0E0B1D",
   },
   font,
 };
@@ -152,6 +155,8 @@ const lec: League = {
     /** The slanted bands' two tones. */
     motifA: "rgba(11, 18, 56, 0.09)",
     motifB: "rgba(255, 255, 255, 0.2)",
+    /** Quiet here too: the white chip is kept for a fall. */
+    seriesSquare: "rgba(11, 18, 56, 0.1)",
   },
   font,
 };

@@ -13,3 +13,15 @@
   background: var(--ink);
   color: var(--on-ink);
 }
+/* The state under a head figure (`chip`; plate.md, Rules 14): small capitals, filled; `Not final` stays dashed. */
+.tag--chip {
+  padding: var(--s-1) var(--s-2);
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+}
+.tag--chip:not(.tag--not-final) {
+  background: var(--ink);
+  color: var(--on-ink);
+}

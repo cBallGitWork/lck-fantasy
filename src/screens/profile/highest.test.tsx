@@ -1,11 +1,11 @@
 // @vitest-environment node
 // Highest on a profile opens the top manager's team for the week on show (Craig, 8 Dec 2026).
 import { expect, test, vi } from "vitest";
+import { MANAGER } from "../../fixtures/week3";
 import { TOP_MANAGER } from "../../fixtures/managers";
 import { html } from "../../testing/render";
-import { PROFILE } from "./fixtures";
-import { ProfileScreen } from ".";
-import { ProfilePoints } from "./ProfilePoints";
+import { PROFILE, type ProfileData } from "./fixtures";
+import { Profile, ProfileScreen } from ".";
 
 const address = vi.hoisted(() => ({ week: undefined as number | undefined }));
 vi.mock("@tanstack/react-router", async (actual) => ({
@@ -14,9 +14,10 @@ vi.mock("@tanstack/react-router", async (actual) => ({
   useSearch: () => ({ week: address.week }),
 }));
 
-test("Highest › names the week it is the highest of", () => {
-  const week = { ...PROFILE.weeks[0]!, average: 61, highest: 112, highestBy: TOP_MANAGER.id };
-  expect(html(<ProfilePoints week={week} hasPrev={false} hasNext />)).toContain(`href="/manager/${TOP_MANAGER.id}?week=1"`);
+test("Highest ›, in the head, opens the top manager's team on the week the head shows", () => {
+  const weeks = PROFILE.weeks.map((week) => (week.week === 1 ? { ...week, average: 61, highest: 112, highestBy: TOP_MANAGER.id } : week));
+  const data: ProfileData = { ...PROFILE, weeks };
+  expect(html(<Profile data={data} account={MANAGER.team} initialWeek={1} />)).toContain(`href="/manager/${TOP_MANAGER.id}?week=1"`);
 });
 
 test("from one week's profile to another week's of the same manager, the page opens afresh on that week", () => {

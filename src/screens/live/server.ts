@@ -1,24 +1,25 @@
 // The manager's week as Live shows it (spec/12, Live): their points beside the series on the stage. Pure, so
 // it is tested without a deployment.
 import { kdaText } from "../../fixtures/games";
-import { bestOf, countdownOf, momentIn, weekLine } from "../../parts";
+import { countdownOf, momentIn, weekLine } from "../../parts";
 import { RIFT_SLOT_OF } from "../../rift";
 import type { ShownPick, ShownSeries, ShownWeek, ToCome } from "../../server/liveWeek";
 import { scoredWeek, type MyPick, type MyWeek } from "../../server/myPoints";
 import { splitName } from "../../server/week";
 import { headFigures, type WeekFigures } from "../../server/weekFigures";
 import { MS_PER_MINUTE } from "../../../shared/time";
-import type { FinalBug, LiveBug, NextSeries, Panel, PanelPlayer, RestPlayer } from "./types";
+import type { FinalBug, LiveBug, NextSeries, Panel, PanelPlayer, RestPlayer, WeekSeries } from "./types";
 
 /** The series on the stage: the one being played, else the week's last. */
 export const onStage = ({ series }: ShownWeek): ShownSeries | undefined => series.find((one) => one.live !== undefined) ?? series.at(-1);
 
 /** `Split 1 Week 3`. */
 const stageOf = (week: MyWeek) => weekLine(splitName(week.split), week.gameweek);
-const formatOf = (one: { bestOf?: number }) => (one.bestOf === undefined ? undefined : bestOf(one.bestOf));
 const longDay = (at: number, zone: string) => momentIn(at, zone, { time: false, long: true });
 
-const bugOf = (series: ShownSeries, week: MyWeek) => ({ home: series.teams[0], away: series.teams[1], score: series.score, format: formatOf(series), stage: stageOf(week) });
+const shortDay = (at: number, zone: string) => momentIn(at, zone, { time: false });
+
+const bugOf = (series: ShownSeries, week: MyWeek) => ({ home: series.teams[0], away: series.teams[1], score: series.score, bestOf: series.bestOf, stage: stageOf(week) });
 export const liveBug = (series: ShownSeries, game: number, week: MyWeek): LiveBug => ({ ...bugOf(series, week), game });
 export const lastBug = (series: ShownSeries, week: MyWeek, zone: string): FinalBug => ({ ...bugOf(series, week), day: longDay(series.startedAt, zone), final: series.state === "final" });
 
@@ -29,23 +30,36 @@ export function nextSeries(one: ToCome, week: MyWeek | undefined, zone: string, 
     away: one.teams[1],
     day: longDay(one.startsAt, zone),
     stage: week && stageOf(week),
-    format: formatOf(one),
+    bestOf: one.bestOf,
     local: momentIn(one.startsAt, zone, { day: false }),
     countdown: countdownOf(Math.max(0, Math.ceil((one.startsAt - now) / MS_PER_MINUTE))),
   };
 }
 
-/** The panel: the week's total, then who scores for the manager in the series on the stage, and the rest of them. */
-export function panelOf(week: MyWeek, games: ShownWeek, figures: WeekFigures | null): Panel {
+/** Each of a team's series in the week, from its side, in the order they are played: its day in `zone`, the other team, and the result once it is played, so never a live series' running score (approved/live/, What binds 7). */
+function weekSeriesOf(team: string, { series, toCome }: ShownWeek, zone: string): WeekSeries[] {
+  const side = (teams: readonly string[]) => (teams[0] === team ? 0 : 1);
+  return [
+    ...series.filter(({ teams }) => teams.includes(team)).map(({ teams, startedAt, score, live }) => ({ day: shortDay(startedAt, zone), opponent: teams[1 - side(teams)]!, ...(live === undefined && { score: [score[side(teams)]!, score[1 - side(teams)]!] as const }) })),
+    ...toCome.filter(({ teams }) => teams.includes(team)).map(({ teams, startsAt }) => ({ day: shortDay(startsAt, zone), opponent: teams[1 - side(teams)]! })),
+  ];
+}
+
+/** The panel: the week's total, then who scores for the manager in the series on the stage, and the rest of them with their week's series, each day in `zone`. */
+export function panelOf(week: MyWeek, games: ShownWeek, figures: WeekFigures | null, zone: string): Panel {
   const { total, starters, bench } = scoredWeek(week, games);
   const stage = onStage(games);
   const inSeries = (one: MyPick) => one.played.find(({ series }) => series === stage)?.pick;
   const players: PanelPlayer[] = [];
   const rest: RestPlayer[] = [];
   for (const one of [...starters, ...bench.filter(({ counts }) => counts)]) {
-    const base: RestPlayer = { id: one.id, name: one.name, team: one.pick.teamId, role: RIFT_SLOT_OF[one.pick.role], points: one.points, ...(one.captain && { mark: "C" as const }) };
+    const base: RestPlayer = {
+      id: one.id, name: one.name, team: one.pick.teamId, role: RIFT_SLOT_OF[one.pick.role], points: one.points,
+      ...(one.captain && { mark: "C" as const }),
+      ...(one.captain && one.before !== undefined && one.by !== undefined && { sum: { before: one.before, by: one.by } }),
+    };
     const pick = inSeries(one);
-    if (pick === undefined) rest.push(base);
+    if (pick === undefined) rest.push({ ...base, series: weekSeriesOf(base.team, games, zone) });
     else players.push({ ...base, ...gamesOf(pick, stage!) });
   }
   return {

@@ -106,8 +106,8 @@ leagues and tables, on the same rules and the same pages.
 
 ## Flags
 
-- A manager's country flag shows by their name in league tables and on their profile, in both
-  regions.
+- A manager's country flag shows by their team name in league tables and on their profile, in
+  both regions.
 - A player's nationality flag shows by his name in the player list and the player pop-up, in the
   LEC only. Each player's nationality is data. A player with none stored shows no flag, and the
   load raises an admin alert to fill it in (Craig, 9 Dec 2026).

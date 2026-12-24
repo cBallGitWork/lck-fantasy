@@ -20,7 +20,7 @@ export interface Column<R> {
   width?: MeasureKey;
   /** A long name ends in `…` at the column's width; this is its full text, shown on hover. */
   fullText?: (row: R) => string;
-  /** The column the table is sorted by: its head in `--text`, with ▼. */
+  /** The column the table is sorted by: its head in `--ink`, with ▼. */
   sorted?: boolean;
   /** Starts a group of columns, with a 1px rule on its left (Stats). */
   group?: boolean;
@@ -34,7 +34,7 @@ export interface Column<R> {
 export type RowBelow = { className: string; cell: ReactNode };
 
 /**
- * A sub-row above a row: a group's head (`Bench`, a week) in 12px `--mid` on `--bg`, with what is
+ * A sub-row above a row: a group's head (`Bench`, a week) in 12px `--quiet` on `--ground`, with what is
  * true of the whole group on its right; or `gap`, a centred `⋯` where rows are skipped.
  */
 type SubRow = { head: ReactNode; aside?: ReactNode } | "gap";
@@ -67,11 +67,11 @@ export function Table<R>({
   columns: Column<R>[];
   rows: R[];
   rowKey: (row: R) => string;
-  /** The row drawn bold on `--fill` with a white left edge, such as yours in a league. */
+  /** The row drawn bold on `--bar` with a white left edge, such as yours in a league. */
   selected?: (row: R) => boolean;
   /** A page's own class on a row, such as the row Leagues' Remove picked. */
   rowClass?: (row: R) => string | undefined;
-  /** A row with a `--line` rule above it, starting a group such as a new week. */
+  /** A row with a `--rule` rule above it, starting a group such as a new week. */
   ruleAbove?: (row: R) => boolean;
   /** The sub-row drawn above a row, where it has one. */
   subAbove?: (row: R) => SubRow | undefined;

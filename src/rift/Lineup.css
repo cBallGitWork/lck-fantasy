@@ -1,9 +1,15 @@
 /* Card view (approved/pick-team/1440-cards.png): each card a panel with the Rift tile's dark role strip,
-   the portrait on --fill, then name, team, and two ruled rows. */
+   the portrait on --bar, then name, team, and two ruled rows. */
 .lineup {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--s-2);
+}
+/* A narrow window, as 200% zoom: four cards a row, so a card's lines fit it in any font the browser falls back to. */
+@media (max-width: 1000px) {
+  .lineup {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 /* The phone, until Card view has a phone picture: three cards a row, so none is narrower than its crest (#592). */
 @media (max-width: 600px) {
@@ -16,8 +22,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background: var(--paper);
-  border: var(--m-rule) solid var(--line);
+  background: var(--ground) fixed;
+  border: var(--m-rule) solid var(--rule);
 }
 .pcard[role="button"] {
   cursor: pointer;
@@ -26,7 +32,7 @@
 .pcard--selected,
 .pcard--fit {
   z-index: 1;
-  outline: var(--m-rule-heavy) solid var(--text);
+  outline: var(--m-rule-heavy) solid var(--ink);
   outline-offset: var(--m-rule-heavy);
 }
 .pcard--fit {
@@ -36,12 +42,15 @@
   filter: saturate(var(--opacity-dim-colour)) brightness(var(--opacity-dim));
 }
 .pcard__role {
-  background: var(--band);
-  color: var(--text);
+  background: var(--plate);
+  color: var(--ink);
   font-size: var(--size-small);
   font-weight: var(--w-bold);
   line-height: var(--m-card-strip);
   text-align: center;
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
 }
 .pcard__photo {
   position: relative;
@@ -49,7 +58,7 @@
   align-items: center;
   justify-content: center;
   height: var(--m-card-photo);
-  background: var(--fill);
+  background: var(--bar);
 }
 .pcard__mark {
   position: absolute;
@@ -63,7 +72,11 @@
   bottom: var(--s-2);
 }
 .pcard__news .tag {
-  background: var(--band);
+  background: var(--plate);
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+  color: var(--plate-ink);
 }
 .pcard__name {
   padding: var(--s-2) var(--s-3) 0;
@@ -82,8 +95,8 @@
 .pcard__next,
 .pcard__foot {
   padding: 0 var(--s-3);
-  border-top: var(--m-rule) solid var(--line);
-  color: var(--mid);
+  border-top: var(--m-rule) solid var(--rule);
+  color: var(--quiet);
   font-size: var(--size-small);
   line-height: var(--m-card-row);
   white-space: nowrap;
@@ -97,9 +110,9 @@
   display: flex;
   justify-content: space-between;
   gap: var(--s-1);
+  overflow: hidden;
 }
 .pcard__foot b {
-  font-family: var(--font-mono);
-  color: var(--text);
+  color: var(--ink);
   font-weight: var(--w-semi);
 }

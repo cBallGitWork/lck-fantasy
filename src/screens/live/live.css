@@ -1,7 +1,11 @@
 /* Twitch theatre (live.html): the dark stage in the main column, your points where chat would be. Only the stage is dark. */
 .live__stage {
-  background: var(--stage);
+  background: var(--screen);
   padding-bottom: var(--s-4);
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+  color: var(--plate-ink);
 }
 .live__screen {
   position: relative;
@@ -16,7 +20,7 @@
   align-items: stretch;
   height: var(--s-7);
   margin: var(--s-3) var(--s-4) 0;
-  color: var(--text);
+  color: var(--ink);
 }
 .live__bug-score {
   display: flex;
@@ -26,16 +30,16 @@
   display: flex;
   align-items: center;
   padding: 0 var(--s-4);
-  background: var(--text);
-  color: var(--bg);
+  background: var(--ink);
+  color: var(--on-ink);
   font: var(--w-bold) var(--size-head) var(--font-sans);
 }
 .live__bug-figure {
   display: flex;
   align-items: center;
   padding: 0 var(--s-4);
-  background: var(--text);
-  color: var(--bg);
+  background: var(--ink);
+  color: var(--on-ink);
   font-size: var(--size-head);
   font-weight: var(--w-semi);
   letter-spacing: var(--m-rule-heavy);
@@ -46,14 +50,14 @@
   justify-content: center;
   padding: 0 var(--s-4);
   font-size: var(--size-small);
-  color: var(--stage-text);
+  color: var(--plate-quiet);
 }
 .live__bug-state {
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  color: var(--text);
-  font-size: var(--size-body);
+  color: var(--ink);
+  font-size: var(--size-sub);
   font-weight: var(--w-semi);
 }
 
@@ -66,29 +70,29 @@
 }
 .live__chip {
   padding: var(--s-1) var(--s-2);
-  border: var(--m-rule) solid var(--stage-text);
+  border: var(--m-rule) solid var(--plate-quiet);
   background: none;
-  color: var(--text);
+  color: var(--ink);
   font: var(--w-regular) var(--size-small) var(--font-sans);
   cursor: pointer;
 }
 .live__chip-platform {
   margin-left: var(--s-1);
   font-size: var(--size-small);
-  color: var(--stage-text);
+  color: var(--plate-quiet);
 }
 .live__chip--on {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--bg);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
   font-weight: var(--w-semi);
 }
 .live__chip--on .live__chip-platform {
-  color: var(--bg);
+  color: var(--on-ink);
 }
 .live__chip--off {
   border-style: dashed;
-  color: var(--stage-text);
+  color: var(--plate-quiet);
 }
 
 /* Nothing live: the next series, its time and a countdown. */
@@ -96,12 +100,12 @@
   position: absolute;
   inset: 0;
   padding: var(--s-7);
-  border: var(--m-rule) dashed var(--soft);
-  color: var(--text);
+  border: var(--m-rule) dashed var(--rule);
+  color: var(--ink);
 }
 .live__idle-line {
   display: block;
-  color: var(--stage-text);
+  color: var(--plate-quiet);
 }
 /* The next series is a fixture: each team's kit either side of v, in the bar's place (plate, A team's colour). */
 .live__idle-teams {
@@ -109,23 +113,23 @@
   align-items: center;
   gap: var(--s-2);
   margin: var(--s-2) 0 var(--s-1);
-  font: var(--w-bold) var(--size-title) / var(--lh-snug) var(--font-sans);
+  font: var(--w-bold) var(--size-mark) / var(--lh-snug) var(--font-sans);
 }
 .live__idle-v {
   margin: 0 var(--s-1);
-  color: var(--stage-text);
+  color: var(--plate-quiet);
   font-weight: var(--w-regular);
 }
 .live__idle-count {
   margin-top: var(--s-6);
-  font-size: var(--size-key);
+  font-size: var(--size-title);
   font-weight: var(--w-semi);
 }
 .live__idle-unit {
   margin: 0 var(--s-3) 0 var(--s-1);
   font-size: var(--size-head);
   font-weight: var(--w-regular);
-  color: var(--stage-text);
+  color: var(--plate-quiet);
 }
 
 /* The points panel, no captions. */
@@ -136,13 +140,13 @@
 .live__down {
   margin-bottom: var(--s-4);
   padding: var(--s-2) var(--s-3);
-  background: var(--text);
-  color: var(--bg);
+  background: var(--ink);
+  color: var(--on-ink);
   font-size: var(--size-small);
 }
 .live__down-title {
   display: block;
-  font-size: var(--size-body);
+  font-size: var(--size-sub);
 }
 .live__apart {
   margin-top: var(--s-5);
@@ -154,20 +158,20 @@
   padding-bottom: var(--s-3);
 }
 .live__key {
-  font-size: var(--size-key);
+  font-size: var(--size-title);
   font-weight: var(--w-bold);
   line-height: var(--lh-tight);
 }
 .live__avg {
-  color: var(--mid);
-  font-size: var(--size-lead);
+  color: var(--quiet);
+  font-size: var(--size-body);
 }
 .live__figure {
-  color: var(--text);
+  color: var(--ink);
 }
 .live__go {
   margin-left: var(--s-1);
-  color: var(--text);
+  color: var(--ink);
 }
 .live__row {
   display: grid;
@@ -175,7 +179,7 @@
   gap: var(--s-2);
   align-items: center;
   padding: var(--s-2) 0;
-  border-bottom: var(--m-rule) solid var(--line);
+  border-bottom: var(--m-rule) solid var(--rule);
 }
 .live__row-icon {
   width: var(--m-role-icon-small);
@@ -206,7 +210,7 @@
   grid-template-columns: 1fr auto;
   align-items: center;
   padding: var(--s-2) 0;
-  border-bottom: var(--m-rule) solid var(--line);
+  border-bottom: var(--m-rule) solid var(--rule);
 }
 .live__rest-name {
   display: flex;

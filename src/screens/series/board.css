@@ -2,14 +2,17 @@
    Every value is a token; a Player stats side's columns are set where it is drawn (Board.tsx). */
 .series__board {
   margin-top: var(--s-5);
-  background: var(--paper);
-  border: var(--m-rule) solid var(--line);
+  background: var(--ground) fixed;
+  border: var(--m-rule) solid var(--rule);
 }
 .series__head {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: var(--head-band);
-  color: var(--on-head-band);
+  background: var(--plate);
+  color: var(--plate-ink);
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
 }
 .series__band {
   display: flex;
@@ -17,7 +20,7 @@
   gap: var(--s-3);
   min-height: calc(var(--s-7) + var(--s-2));
   padding: 0 var(--s-4);
-  border-bottom: var(--s-1) solid var(--text);
+  border-bottom: var(--s-1) solid var(--ink);
   font-size: var(--size-head);
   letter-spacing: var(--track-head);
 }
@@ -33,13 +36,13 @@
   display: grid;
   grid-template-columns: 1fr var(--m-series-event) 1fr;
   min-height: calc(var(--s-7) + var(--s-2));
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .series__head + .series__ev {
   border-top: 0;
 }
 .series__ev--ruled {
-  border-top: var(--m-rule-heavy) solid var(--soft);
+  border-top: var(--m-rule-heavy) solid var(--rule);
 }
 .series__ev-side {
   display: flex;
@@ -47,7 +50,7 @@
   align-items: center;
   gap: var(--s-1) var(--s-5);
   padding: var(--s-2) var(--s-5);
-  font-size: var(--size-lead);
+  font-size: var(--size-body);
 }
 .series__ev-side--home {
   justify-content: flex-end;
@@ -66,23 +69,27 @@
   justify-content: center;
   gap: var(--s-1);
   padding: var(--s-2) var(--s-4);
-  background: var(--band);
+  background: var(--plate);
   font-weight: var(--w-semi);
   text-align: center;
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+  color: var(--plate-ink);
 }
 
 /* Player stats and the rosters: a row a role, the spine between the two sides. */
 .series__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--m-series-spine) minmax(0, 1fr);
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .series__row--head,
 .series__head + .series__row {
   border-top: 0;
 }
 .series__row--coach {
-  border-top: var(--m-rule-heavy) solid var(--soft);
+  border-top: var(--m-rule-heavy) solid var(--rule);
 }
 .series__half {
   display: grid;
@@ -92,7 +99,7 @@
 /* A sub's line under the player he replaced: a rule between them on their side alone. */
 .series__half--home + .series__half--home,
 .series__half--away + .series__half--away {
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .series__half--head {
   min-height: var(--m-row);
@@ -103,13 +110,13 @@
   min-height: calc(var(--s-7) + var(--s-4));
 }
 .series__half--mine {
-  background: var(--fill);
+  background: var(--bar);
 }
 .series__half--home.series__half--mine {
-  box-shadow: inset var(--s-1) 0 0 var(--text);
+  box-shadow: inset var(--s-1) 0 0 var(--ink);
 }
 .series__half--away.series__half--mine {
-  box-shadow: inset calc(var(--s-1) * -1) 0 0 var(--text);
+  box-shadow: inset calc(var(--s-1) * -1) 0 0 var(--ink);
 }
 .series__spine {
   display: flex;
@@ -117,8 +124,12 @@
   align-items: center;
   justify-content: center;
   gap: var(--s-1);
-  background: var(--band);
+  background: var(--plate);
   font-size: var(--size-small);
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+  color: var(--plate-ink);
 }
 .series__spine-icon {
   width: var(--m-series-role-icon);
@@ -130,7 +141,7 @@
 }
 .series__name {
   padding: 0 var(--s-4);
-  font-size: var(--size-lead);
+  font-size: var(--size-body);
   white-space: nowrap;
 }
 .series__name b {
@@ -154,18 +165,21 @@
   align-items: center;
   justify-content: center;
   align-self: stretch;
-  background: var(--head-band);
-  color: var(--on-head-band);
-  font-size: var(--size-title);
+  background: var(--plate);
+  color: var(--plate-ink);
+  font-size: var(--size-mark);
   font-weight: var(--w-bold);
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
 }
 .series__tot small {
   font-size: var(--size-small);
   font-weight: var(--w-regular);
 }
 .series__tot--minus {
-  background: var(--down);
-  color: var(--bg);
+  background: var(--chip);
+  color: var(--down);
 }
 
 /* A game column's head: `Game 1` and its W or L chip. */
@@ -189,9 +203,11 @@
 }
 .series__chip--won {
   color: var(--up);
+  background: var(--chip);
 }
 .series__chip--lost {
   color: var(--down);
+  background: var(--chip);
 }
 
 /* A game cell: the champion and the points on one line, K/D/A under it. */
@@ -205,11 +221,11 @@
 }
 .series__half--home > .series__cell,
 .series__half--home > .series__gh:not(.series__gh--tot) {
-  border-right: var(--m-rule) solid var(--line);
+  border-right: var(--m-rule) solid var(--rule);
 }
 .series__half--away > .series__cell,
 .series__half--away > .series__gh:not(.series__gh--tot) {
-  border-left: var(--m-rule) solid var(--line);
+  border-left: var(--m-rule) solid var(--rule);
 }
 .series__cell-top {
   display: flex;
@@ -234,26 +250,26 @@
 .series__box,
 .series__bare {
   min-width: calc(var(--s-5) + var(--s-1));
-  font-size: var(--size-lead);
+  font-size: var(--size-body);
   font-weight: var(--w-bold);
   line-height: var(--lh-body);
   text-align: center;
 }
 .series__box {
-  background: var(--text);
-  color: var(--bg);
+  background: var(--ink);
+  color: var(--on-ink);
 }
 .series__box--minus {
   background: var(--down);
 }
 .series__bare {
   font-weight: var(--w-regular);
-  color: var(--mid);
+  color: var(--quiet);
 }
-/* K/D/A: each figure behind its own mark, kills in --text, deaths red, assists green. */
+/* K/D/A: each figure behind its own mark, kills in --ink, deaths red, assists green. */
 .series__kda {
   display: flex;
-  font-size: var(--size-lead);
+  font-size: var(--size-body);
   font-weight: var(--w-semi);
 }
 .series__kda span {
@@ -264,9 +280,11 @@
 }
 .series__kda span:nth-child(2) {
   color: var(--down);
+  background: var(--chip);
 }
 .series__kda span:nth-child(3) {
   color: var(--up);
+  background: var(--chip);
 }
 .series__kda .series__mark {
   width: var(--s-4);
@@ -275,7 +293,7 @@
 /* A dropped game, outside the best 2: grey, its points bare. */
 .series__cell--dropped,
 .series__cell--dropped .series__kda span {
-  color: var(--mid);
+  color: var(--quiet);
 }
 
 /* The phone: the board, wider than the screen, scrolls in its own box, never the page (#592). */

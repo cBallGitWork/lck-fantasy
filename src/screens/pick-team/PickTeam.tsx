@@ -91,7 +91,7 @@ function SavePanel({ state, dispatch, locked }: ViewProps & { locked: boolean })
     <Panel label={WORDS.saveLabel} className="pick-team__save">
       <div className="pick-team__changes">
         {changes > 0 ? <b>{changesWord(changes)}</b> : <span>{state.justSaved ? WORDS.saved : WORDS.noChanges}</span>}
-        {/* With nothing to clear Reset stands in --mid, as the picture, and does nothing. */}
+        {/* With nothing to clear Reset stands in --quiet, as the picture, and does nothing. */}
         <button type="button" className={cx("pick-team__reset key-bare hover-line", changes === 0 && "pick-team__reset--idle")} onClick={() => dispatch({ type: "reset" })}>
           {WORDS.reset}
         </button>

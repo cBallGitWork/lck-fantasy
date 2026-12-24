@@ -1,12 +1,12 @@
 /* One treatment for every panel (plate.md, Parts, Panel). */
 .panel {
-  background: var(--paper);
-  border: var(--m-rule) solid var(--line);
-  border-top: var(--m-rule-heavy) solid var(--text);
+  background: var(--ground) fixed;
+  border: var(--m-rule) solid var(--rule);
+  border-top: var(--m-rule-heavy) solid var(--ink);
   padding: var(--s-3) var(--s-4);
 }
 .panel__title {
-  font-size: var(--size-lead);
+  font-size: var(--size-body);
   font-weight: var(--w-bold);
   line-height: var(--lh-body);
   margin-bottom: var(--s-2);
@@ -18,20 +18,23 @@
 .panel--band > .panel__title {
   margin: calc(var(--s-3) * -1) calc(var(--s-4) * -1) var(--s-2);
   padding: var(--s-3) var(--s-4) var(--s-2);
-  background: var(--head-band);
-  color: var(--on-head-band);
+  background: var(--plate);
+  color: var(--plate-ink);
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
 }
 /* A link on the band takes its word colour, and so does its focus ring: the LEC's band is the ring's own teal. */
 .panel--band > .panel__title .link-go {
   color: inherit;
 }
 .panel--band > .panel__title :focus-visible {
-  outline-color: var(--on-head-band);
+  outline-color: var(--plate-ink);
 }
 /* What sits after the title: Leagues' season and split (approved/leagues/). */
 .panel__sub {
   margin-left: var(--s-3);
-  font-size: var(--size-body);
+  font-size: var(--size-sub);
   font-weight: var(--w-regular);
 }
 /* A link at the band's right (approved/home/). */
@@ -41,7 +44,7 @@
 }
 .panel__go {
   margin-left: auto;
-  font-size: var(--size-body);
+  font-size: var(--size-sub);
   font-weight: var(--w-semi);
 }
 /* Contents edge to edge (Home's object, Transfers' List view). Its band is 48 tall and holds more than
@@ -56,7 +59,7 @@
   min-height: var(--m-card-head);
   margin: 0;
   padding: var(--s-1) var(--s-4);
-  font-size: var(--size-body);
+  font-size: var(--size-sub);
   font-weight: var(--w-regular);
 }
 /* A table's ruled 40px rows, edge to edge in the panel (Home, Points' side column, Transfers). */
@@ -71,7 +74,7 @@
 .panel__rows td,
 .panel__rows th {
   height: var(--m-row);
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
   white-space: nowrap;
 }
 .panel__rows td:first-child,

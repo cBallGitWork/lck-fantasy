@@ -11,7 +11,7 @@
   display: flex;
   align-items: center;
   gap: var(--s-5);
-  color: var(--mid);
+  color: var(--quiet);
 }
 .price-changes__lists {
   display: grid;
@@ -20,16 +20,18 @@
   margin-top: var(--s-5);
 }
 .price-changes__list-title {
-  font-size: var(--size-lead);
+  font-size: var(--size-body);
   font-weight: var(--w-bold);
   padding-bottom: var(--s-2);
   border-bottom: var(--m-rule-heavy) solid;
 }
 .price-changes__list--rise .price-changes__list-title {
-  color: var(--rise);
+  color: var(--up);
+  background: var(--chip);
 }
 .price-changes__list--fall .price-changes__list-title {
-  color: var(--fall);
+  color: var(--down);
+  background: var(--chip);
 }
 /* Was, the move's mark, Now and Owned at the picture's widths; the player takes the rest. */
 .price-changes__list col:nth-child(2),
@@ -49,5 +51,5 @@
   margin-left: var(--s-2);
 }
 .price-changes__was {
-  color: var(--mid);
+  color: var(--quiet);
 }

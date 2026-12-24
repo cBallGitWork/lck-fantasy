@@ -92,5 +92,5 @@ test("a hangul banner wears its team's kit: the body as ground, the kit colour t
   // A team the data doesn't hold keeps the banner's own gold on the stage, from its CSS.
   expect(html(<HangulBanner hangul="바론 스틸 FC" team="XYZ" />)).toBe('<span class="hangul-banner" lang="ko">바론 스틸 FC</span>');
   const css = cssFile(import.meta.dirname, "display/HangulBanner.css");
-  expect(css).toMatch(/\.hangul-banner \{[^}]*background: var\(--stage\);[^}]*color: var\(--banner\);/);
+  expect(css).toMatch(/\.hangul-banner \{[^}]*background: var\(--screen\);[^}]*color: var\(--plate-ink\);/);
 });

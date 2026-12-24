@@ -5,9 +5,9 @@ import "../display/Table.css";
 import "./Panel.css";
 
 /**
- * A panel (plate.md, Parts): on `--paper`, a 1px `--line` round it, a 2px `--text` rule on top, its
+ * A panel (plate.md, Parts): on `--ground`, a 1px `--rule` round it, a 2px `--ink` rule on top, its
  * title 16/700 and its contents 16 in. Pick Team's buffs, bench and Save, and its side column. With no
- * title, `label` names it for a screen reader. `band` sets the title on the `--head-band` band in place
+ * title, `label` names it for a screen reader. `band` sets the title on the `--plate` band in place
  * of the rule, as every panel from Transfers on (Craig, 26 Nov 2026). `flush` runs its contents edge to
  * edge, as Home's object and Transfers' List view; a flush panel's band lays its parts in a row.
  * `titleAs="div"` draws the title as a row, not a heading, where `label` names the panel and the title

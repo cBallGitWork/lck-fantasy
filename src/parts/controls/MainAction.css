@@ -4,7 +4,7 @@
   gap: var(--s-4);
 }
 .main-action__reason {
-  color: var(--mid);
+  color: var(--quiet);
 }
 .main-action__reason:empty {
   display: none;
@@ -20,8 +20,8 @@
   font: inherit;
   font-weight: var(--w-bold);
   padding: var(--s-2) var(--s-5);
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--act);
+  color: var(--act-ink);
   border: 0;
   cursor: pointer;
 }

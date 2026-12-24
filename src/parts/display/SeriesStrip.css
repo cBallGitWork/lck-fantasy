@@ -1,9 +1,9 @@
-/* A card's series strip: the last 3, a 2px --text rule for now, the next 3. */
+/* A card's series strip: the last 3, a 2px --ink rule for now, the next 3. */
 .series-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) var(--m-rule-heavy) repeat(3, minmax(0, 1fr));
   padding: var(--s-4) 0;
-  border-bottom: var(--m-rule) solid var(--line);
+  border-bottom: var(--m-rule) solid var(--rule);
 }
 .series-strip__cell {
   display: flex;
@@ -20,18 +20,18 @@
   font-size: var(--size-head);
   font-weight: var(--w-semi);
   line-height: var(--lh-snug);
-  color: var(--text);
+  color: var(--ink);
 }
 .series-strip__now {
-  background: var(--text);
+  background: var(--ink);
 }
 .series-strip__next {
   font-size: var(--size-head);
   line-height: var(--lh-snug);
-  color: var(--mid);
+  color: var(--quiet);
 }
 .series-strip__next--first {
-  color: var(--text);
+  color: var(--ink);
   font-weight: var(--w-semi);
 }
 /* The phone: six cells across, so each is close to its neighbour and Live drops under the points. */

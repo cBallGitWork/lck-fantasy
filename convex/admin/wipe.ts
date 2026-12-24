@@ -16,7 +16,8 @@ import { isSim, markPlaying, simClock } from "./clock";
 const ENTRIES_A_BATCH = 10;
 /** Leagues deleted per batch, each empty by then. */
 const LEAGUES_A_BATCH = 50;
-/** Games deleted per batch: each carries its whole Leaguepedia page. */
+/** Games and pages deleted per batch: a page is about 150 KB, as is a game stored before #785 that
+ *  still carries its own. */
 const GAMES_A_BATCH = 15;
 /** Any other rows deleted per batch. */
 const ROWS_A_BATCH = 400;
@@ -51,6 +52,7 @@ const gameSteps = (ctx: MutationCtx, season: Id<"seasons">): Step[] => [
   () => clearLeagues(ctx, season),
   async () => clearRows(ctx, await ctx.db.query("weekFigures").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("weekStats").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
+  async () => clearRows(ctx, await ctx.db.query("seriesPoints").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("deadlineTiers").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("tierPicks").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("testManagerWeeks").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
@@ -63,6 +65,7 @@ const simSteps = (ctx: MutationCtx, season: Id<"seasons">): Step[] => [
   async () => clearRows(ctx, await ctx.db.query("gameStats").take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("gameLineups").take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("series").take(ROWS_A_BATCH)),
+  async () => clearRows(ctx, await ctx.db.query("gamePages").take(GAMES_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("games").take(GAMES_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("gameweekSettings").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),

@@ -17,5 +17,5 @@
   gap: var(--s-3);
 }
 .outlined-key__reason {
-  color: var(--mid);
+  color: var(--quiet);
 }

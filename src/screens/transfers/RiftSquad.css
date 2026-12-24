@@ -16,11 +16,14 @@
 }
 .transfers__group-role {
   padding: 0 var(--s-2);
-  background: var(--band);
-  color: var(--text);
+  background: var(--plate);
+  color: var(--ink);
   font-size: var(--size-small);
   font-weight: var(--w-bold);
   line-height: var(--lh-body);
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
 }
 .transfers__group-tiles {
   display: flex;
@@ -36,14 +39,14 @@
   padding: 0;
   font: inherit;
   font-weight: var(--w-bold);
-  color: var(--bg);
-  background: var(--rise);
+  color: var(--on-ink);
+  background: var(--ink);
   border: 0;
   cursor: pointer;
 }
 /* Bought and not yet confirmed: the green outline. */
 .transfers__tile--new {
-  outline: var(--m-rule-heavy) solid var(--add);
+  outline: var(--m-rule-heavy) solid var(--ink);
   outline-offset: var(--m-rule-heavy);
 }
 
@@ -56,21 +59,25 @@
 .transfers__empty-plus,
 .transfers__empty-back {
   font: inherit;
-  color: var(--text);
-  border: var(--m-rule) dashed var(--text);
+  color: var(--ink);
+  border: var(--m-rule) dashed var(--ink);
   cursor: pointer;
 }
 .transfers__empty-plus {
   height: calc(var(--share-tile-card) * 100cqw);
-  background: var(--dim);
+  background: var(--scrim);
   border-bottom: 0;
-  font-size: var(--size-title);
+  font-size: var(--size-mark);
 }
 .transfers__empty-back {
   padding: var(--s-2) 0;
-  background: var(--band);
+  background: var(--plate);
   border-top: 0;
   font-size: var(--size-small);
   font-weight: var(--w-semi);
   line-height: var(--lh-body);
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+  color: var(--plate-ink);
 }

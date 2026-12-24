@@ -1,6 +1,9 @@
 // The shared parts. They never import src/rift: the Rift builds on the parts, not the other way.
 // The base styles come first, so a part's own CSS, then a screen's, wins over them. They are loaded here, not in
 // main.tsx: a build puts the parts in their own file, which loads before main.tsx's.
+// The two faces, served by the site itself: Pretendard in the small pieces a page's letters need, and Unbounded.
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+import "@fontsource-variable/unbounded";
 import "../theme/base.css";
 export { AppFrame, LiveRegion, useAnnounce, useAnnounceChange, useFocusOnceLoaded } from "./frame/AppFrame";
 export { BuffCard, type BuffState } from "./display/BuffCard";

@@ -65,7 +65,7 @@ function Row({ k, figure, rank }: { k: string; figure: string | null; rank?: num
 
 /**
  * The card's keys: Make Captain, or `✓ Captain` as a state on the Captain (gold edge and words on
- * `--fill`, never filled); while Double Captain is on, every other starter's `Make 2nd Captain`, or
+ * `--bar`, never filled); while Double Captain is on, every other starter's `Make 2nd Captain`, or
  * `✓ 2nd Captain` on the second Captain (spec/04); Full card ›. A swap needs no key: the players he
  * can swap with are lit on the board. The coach, and a bench player, have only Full card.
  */

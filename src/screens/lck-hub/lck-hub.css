@@ -22,7 +22,7 @@
 .lck-hub__day {
   display: grid;
   grid-template-columns: calc(var(--s-7) + var(--s-6) + var(--s-2)) 1fr;
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .lck-hub__day-name {
   padding: var(--s-3) 0;
@@ -38,8 +38,8 @@
   align-items: center;
   height: var(--s-7);
   padding: 0 var(--s-4) 0 calc(var(--s-4) + var(--m-target));
-  background: var(--paper);
-  border-bottom: var(--m-rule) solid var(--fill);
+  background: var(--ground) fixed;
+  border-bottom: var(--m-rule) solid var(--bar);
 }
 .lck-hub__series--result {
   padding: 0 var(--s-4);
@@ -49,7 +49,7 @@
   border-bottom: 0;
 }
 .lck-hub__series:hover {
-  background: var(--fill);
+  background: var(--bar);
 }
 .lck-hub__home,
 .lck-hub__away {
@@ -83,7 +83,7 @@
 }
 .lck-hub__time {
   text-align: center;
-  font-size: var(--size-lead);
+  font-size: var(--size-body);
 }
 .lck-hub__score {
   text-align: center;
@@ -94,7 +94,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--size-lead);
+  font-size: var(--size-body);
 }
 
 /* Standings: one table per group. */
@@ -110,7 +110,7 @@
   width: calc(var(--s-7) * 3 + var(--s-4));
 }
 .lck-hub__rank {
-  color: var(--mid);
+  color: var(--quiet);
 }
 .lck-hub__form {
   display: inline-block;
@@ -119,7 +119,7 @@
   font-weight: var(--w-semi);
 }
 .lck-hub__form--lost {
-  color: var(--mid);
+  color: var(--quiet);
   font-weight: var(--w-regular);
 }
 
@@ -130,15 +130,15 @@
   gap: var(--s-5);
 }
 .lck-hub__roster {
-  background: var(--paper);
+  background: var(--ground) fixed;
 }
 .lck-hub__roster td {
   height: var(--m-row);
   padding: 0 var(--s-4);
-  border-top: var(--m-rule) solid var(--fill);
+  border-top: var(--m-rule) solid var(--bar);
 }
 .lck-hub__roster-coach td {
-  border-top-color: var(--line);
+  border-top-color: var(--rule);
 }
 .lck-hub__role {
   width: var(--m-col-role);
@@ -156,7 +156,7 @@
   margin-left: var(--s-1);
 }
 .lck-hub__roster-unpriced .lck-hub__price {
-  color: var(--mid);
+  color: var(--quiet);
 }
 
 /* The phone: a day's name over its series, the two rosters one under the other, and what is still
@@ -178,7 +178,7 @@
   grid-template-columns: var(--m-crest) 1fr;
   gap: var(--s-3);
   padding: var(--s-3) 0;
-  border-bottom: var(--m-rule) solid var(--fill);
+  border-bottom: var(--m-rule) solid var(--bar);
 }
 .lck-hub__thumb {
   height: calc(var(--s-7) + var(--s-4));

@@ -3,7 +3,7 @@
   width: var(--m-reading);
   max-width: 100%;
   margin-top: var(--s-5);
-  color: var(--text);
+  color: var(--ink);
 }
 .legal p,
 .legal__list {
@@ -13,7 +13,7 @@
   padding-left: var(--s-5);
 }
 .legal__link {
-  color: var(--text);
+  color: var(--ink);
   text-decoration: underline;
   text-underline-offset: var(--s-1);
 }

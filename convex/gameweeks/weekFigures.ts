@@ -16,12 +16,12 @@ import { sum } from "../../shared/sum";
 import { storedGameweek } from "./pointsStore";
 import { weighPicks } from "./starAndFlop";
 import { average } from "./weekAverage";
-import { addStats, countStats, keepStats } from "./weekStats";
-import { pickStats } from "./weekStatsTable";
+import { addStats, countStats, keepSeriesPoints, keepStats } from "./weekStats";
+import { pickStats, seriesPoint, type SeriesPoint } from "./weekStatsTable";
 import { scoreLineup, weekLineup, type PickWeekPoints } from "./weekPoints";
 
 /** Some managers' share of a gameweek's figures: how many score in it, their totals and their Captains'
- *  points added up, the highest of them, and how they hold each pick; with every pick's points and counts so far. */
+ *  points added up, the highest of them, and how they hold each pick; with every pick's points, counts and series points so far. */
 export const weekTally = v.object({
   managers: v.number(),
   totals: v.number(),
@@ -30,6 +30,7 @@ export const weekTally = v.object({
   held: v.array(v.object(pickHeld)),
   points: v.array(v.object({ key: v.string(), points: v.number() })),
   stats: v.array(pickStats),
+  series: v.array(seriesPoint),
 });
 export type WeekTally = Infer<typeof weekTally>;
 
@@ -40,8 +41,8 @@ export interface TallyPage {
   isDone: boolean;
 }
 
-/** A page of managers' share, from the page as read and its picks' points; one whose team doesn't score yet is left out. */
-export function tallyOf({ weeks, games, rules }: Pick<Awaited<ReturnType<typeof storedGameweek>>, "weeks" | "games" | "rules">, points: PickWeekPoints, subsMade: boolean): WeekTally {
+/** A page of managers' share, from the page as read, its picks' points and their series points; one whose team doesn't score yet is left out. */
+export function tallyOf({ weeks, games, rules }: Pick<Awaited<ReturnType<typeof storedGameweek>>, "weeks" | "games" | "rules">, points: PickWeekPoints, series: SeriesPoint[], subsMade: boolean): WeekTally {
   const scored = [...weeks.values()].map(({ entry, week }) => ({
     entry: entry._id,
     points: scoreLineup(week, points, rules, subsMade).total,
@@ -56,6 +57,7 @@ export function tallyOf({ weeks, games, rules }: Pick<Awaited<ReturnType<typeof 
     held: [...held].map(([key, one]) => ({ key, ...one })),
     points: [...points.weekPoints].map(([key, one]) => ({ key, points: one })),
     stats: countStats([...weeks.values()].map(({ week }) => week.squad), games, points.weekPoints, rules),
+    series,
   };
 }
 
@@ -64,7 +66,7 @@ type Highest = NonNullable<WeekTally["highest"]>;
 /** The most points; level, whoever made their team first, the order entries are read in. */
 const highestOf = (scored: readonly Highest[]): Highest | null => scored.reduce<Highest | null>((best, one) => (best === null || one.points > best.points ? one : best), null);
 
-/** Every page's share added up. A pick's points are the last page's, the newest read. */
+/** Every page's share added up. A pick's points and series points are the last page's, the newest read. */
 export function addTallies(pages: readonly TallyPage[]): WeekTally {
   const tallies = pages.map((page) => page.tally);
   const held = new Map<string, WeekTally["held"][number]>();
@@ -80,6 +82,7 @@ export function addTallies(pages: readonly TallyPage[]): WeekTally {
     held: [...held.values()],
     points: tallies.at(-1)!.points,
     stats: addStats(tallies.map((tally) => tally.stats)),
+    series: tallies.at(-1)!.series,
   };
 }
 
@@ -94,7 +97,7 @@ export const tallyPage = internalQuery({
   args: { ...weekArgs, paginationOpts: paginationOptsValidator },
   handler: async (ctx, { season, gameweek, paginationOpts }): Promise<TallyPage> => {
     const stored = await storedGameweek(ctx, season, gameweek, paginationOpts);
-    return { tally: tallyOf(stored, NOTHING_PLAYED, false), continueCursor: stored.continueCursor, isDone: stored.isDone };
+    return { tally: tallyOf(stored, NOTHING_PLAYED, [], false), continueCursor: stored.continueCursor, isDone: stored.isDone };
   },
 });
 
@@ -102,7 +105,7 @@ export const tallyPage = internalQuery({
 export const figuresOf = (ctx: QueryCtx, { season, gameweek }: Week): Promise<Doc<"weekFigures"> | null> =>
   ctx.db.query("weekFigures").withIndex("by_gameweek", (q) => q.eq("season", season).eq("gameweek", gameweek)).unique();
 
-/** A gameweek's figures and Stats' counts from its tally, in place of those before. `scored`: a series of it counts, or
+/** A gameweek's figures, Stats' counts and series points from its tally, in place of those before. `scored`: a series of it counts, or
  *  nobody has scored, and there is no Average or Highest yet (Craig, 9 Dec 2026). */
 export async function keepFigures(ctx: MutationCtx, week: Week, tally: WeekTally, scored: boolean): Promise<void> {
   const points = new Map(tally.points.map((one) => [one.key, one.points]));
@@ -116,6 +119,7 @@ export async function keepFigures(ctx: MutationCtx, week: Week, tally: WeekTally
     picks: [...new Set([...held.keys(), ...points.keys()])].map((key) => ({ counting: 0, weight: 0, ...held.get(key), key, points: points.get(key) ?? 0 })),
   };
   await keepStats(ctx, week, tally.managers, tally.stats);
+  await keepSeriesPoints(ctx, week, tally.series);
   const before = await figuresOf(ctx, week);
   if (before === null) await ctx.db.insert("weekFigures", row);
   else await ctx.db.replace(before._id, row);

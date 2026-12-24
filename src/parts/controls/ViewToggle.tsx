@@ -7,7 +7,7 @@ type ToggleOption<T extends string> = T | { value: T; label: ReactNode };
 
 const valueOf = <T extends string>(o: ToggleOption<T>): T => (typeof o === "string" ? o : o.value);
 
-/** Butted keys on `--fill`, the chosen one on `--paper`: `Rift view | Card view`. */
+/** Butted keys on `--bar`, the chosen one on `--ground`: `Rift view | Card view`. */
 export function ViewToggle<T extends string>({
   options,
   chosen,

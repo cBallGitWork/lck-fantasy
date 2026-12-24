@@ -3,7 +3,7 @@
   align-items: center;
   gap: 0 var(--s-1);
   min-height: var(--m-target);
-  color: var(--text);
+  color: var(--ink);
   white-space: pre;
 }
 /* The phone: 44 tall (plate.md, Accessibility). */

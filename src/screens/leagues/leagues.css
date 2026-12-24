@@ -23,7 +23,7 @@
   min-height: calc(var(--m-row) + var(--s-2));
   margin: 0 calc(var(--s-4) * -1);
   padding: 0 var(--s-4);
-  border-bottom: var(--m-rule) solid var(--line);
+  border-bottom: var(--m-rule) solid var(--rule);
 }
 .leagues__keys {
   margin-left: auto;
@@ -41,32 +41,35 @@
   display: inline-flex;
   align-items: center;
   gap: var(--s-1);
-  font-size: var(--size-body);
+  font-size: var(--size-sub);
   color: var(--down);
+  background: var(--chip);
 }
 .leagues__body {
   margin: 0 calc(var(--s-4) * -1);
 }
 .leagues__code {
-  border: var(--m-rule) solid var(--line);
+  border: var(--m-rule) solid var(--rule);
   padding: 0 var(--s-2);
 }
 /* Admin ▾, drawn as an outlined key. */
 .leagues__admin {
   font-weight: var(--w-bold);
   padding: var(--s-2) var(--s-4);
-  border: var(--m-rule) solid var(--text);
+  border: var(--m-rule) solid var(--ink);
 }
 
 /* Rename, in place on the band: the name as a box with its count, then Save and Back. */
+/* The box gives way to the window: a field's own width is the browser's, so it is never trusted to fit a phone. */
 .leagues__rename {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s-2);
+  min-width: 0;
 }
 .leagues__rename button {
-  font-size: var(--size-body);
+  font-size: var(--size-sub);
 }
 .leagues__rename-box {
   display: flex;
@@ -74,17 +77,21 @@
   gap: var(--s-4);
   height: calc(var(--m-row) - var(--s-1));
   padding: 0 var(--s-3);
-  background: var(--bg);
-  border: var(--m-rule) solid var(--text);
+  background: var(--ground) fixed;
+  border: var(--m-rule) solid var(--ink);
+  min-width: 0;
+  max-width: 100%;
 }
 .leagues__rename-box input {
+  flex: 1;
+  min-width: 0;
   font: inherit;
-  color: var(--text);
+  color: var(--ink);
   background: none;
   border: 0;
 }
 .leagues__rename-box small {
-  color: var(--mid);
+  color: var(--quiet);
   font-size: var(--size-small);
   font-weight: var(--w-regular);
 }
@@ -99,7 +106,7 @@
   line-height: var(--m-target);
   text-align: center;
   font-weight: var(--w-bold);
-  color: var(--bg);
+  color: var(--act-ink);
 }
 .leagues__pod--1 {
   background: var(--tier-gold);
@@ -112,10 +119,10 @@
 }
 /* The manager the maker picked to remove, filled behind the confirm. */
 .leagues__picked td {
-  background: var(--fill);
+  background: var(--bar);
 }
 .leagues__name small {
-  color: var(--mid);
+  color: var(--quiet);
   font-size: var(--size-small);
   margin-left: var(--s-2);
 }
@@ -129,12 +136,12 @@
   margin-right: var(--s-2);
   vertical-align: middle;
 }
-/* A table on its way: `--fill` bars where its figures go. */
+/* A table on its way: `--bar` bars where its figures go. */
 .leagues__skel {
   display: inline-block;
   width: calc(var(--s-7) + var(--s-6));
   height: var(--s-3);
-  background: var(--fill);
+  background: var(--bar);
   vertical-align: middle;
 }
 
@@ -144,20 +151,20 @@
   justify-content: flex-end;
   gap: var(--s-2);
   padding: var(--s-3) var(--s-4);
-  border-top: var(--m-rule) solid var(--line);
+  border-top: var(--m-rule) solid var(--rule);
 }
 .leagues__page {
   font: inherit;
-  color: var(--text);
+  color: var(--ink);
   min-width: var(--s-6);
   padding: var(--s-1) var(--s-2);
   background: none;
-  border: var(--m-rule) solid var(--line);
+  border: var(--m-rule) solid var(--rule);
   cursor: pointer;
 }
 .leagues__page:hover,
 .leagues__page--on {
-  border-color: var(--text);
+  border-color: var(--ink);
 }
 .leagues__page--on {
   font-weight: var(--w-bold);
@@ -180,7 +187,7 @@
   display: inline-block;
   width: calc(var(--s-7) * 2 + var(--s-5));
   height: var(--s-2);
-  background: var(--line);
+  background: var(--rule);
 }
 .leagues__share-bar i {
   display: block;

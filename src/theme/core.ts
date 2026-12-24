@@ -26,8 +26,8 @@ const size = {
   count: 168,
 } as const;
 
-/** Body words are 500, labels 800, the display face's heads 900 (plate.md, Type). */
-const weight = { regular: 500, semi: 600, bold: 700, heavy: 800, black: 900 } as const;
+/** Body words are 500, labels 800, the display face's heads 900 (plate.md, Type); 300 is the loser's code and figure in Series' head. */
+const weight = { light: 300, regular: 500, semi: 600, bold: 700, heavy: 800, black: 900 } as const;
 
 /** Line heights, as multiples of the type size. */
 const lineHeight = { tight: 1, snug: 1.2, mid: 1.3, body: 1.35 } as const;

@@ -15,7 +15,7 @@ The page's frame and its sections.
 - `PageFrame.tsx`: the top bar, then the main column and the 360px side column, 48 each side (16 on a phone); the foot: Riot's notice (`RIOT_NOTICE`) at the left, Help, Privacy and Terms at the right.
 - `Columns.tsx`: the frame's two columns (main, then the 360px side) for a page whose head runs full width above them.
 - `PageHead.tsx`: the page's name in the display face, ‹ week ›, its tags, up to three quiet figures, a link, and what else stands on the name's line; the head figure at the right on the region's `Backdrop`; its CSS holds the squad pages' week, deadline and views there.
-- `Backdrop.tsx`: the backdrop behind a head figure, the one thing a region changes besides colour: the LCK's two brush strokes, the LEC's slanted bands of squares; it fills the box its page gives it.
+- `Backdrop.tsx`: the backdrop behind a head figure, the one thing a region changes besides colour: the LCK's two brush strokes, the LEC's slanted bands of squares; it fills the box its page gives it; `centred` ends the drawing inside the box at both ends (Series' score).
 - `Panel.tsx`: a section with no box round it: a rule over it, its name in display capitals, its note and link beside it; `flush` for a head that holds more than a name, in a row at the body's size; `titleAs="div"` makes that head a row, not a heading; `panel__rows`, a table's ruled 40px rows.
 - `SectionHead.tsx`: a main-column section's head: its name in display capitals, then its note; its CSS is every section head's (`Panel`, `SideSection`).
 - `SideSection.tsx`: a side column section: a rule, its name in display capitals, its count or state at the right.

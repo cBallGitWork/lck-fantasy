@@ -4,7 +4,7 @@ import { seriesAverage, seriesYou } from "../../../convex/gameweeks/seriesLine";
 import type { SeriesPlace } from "../../../convex/gameweeks/seriesPage";
 import { allPicks, coachKey, pickKey, type Pick, type PlayerRole } from "../../../convex/squads/squad";
 import { teamName } from "../../fixtures/competition";
-import { bestOf, momentIn, score } from "../../parts";
+import { momentIn, score } from "../../parts";
 import { RIFT_SLOT_OF, ROLE_KEYS } from "../../rift";
 import { clockOf, wordsOf } from "../../server/games";
 import type { ShownGame, ShownPick, ShownSeries, ShownWeek, ToCome } from "../../server/liveWeek";
@@ -12,6 +12,7 @@ import { scoringLineup, type MyWeek } from "../../server/myPoints";
 import { idOfKey, pageId, splitName, type OnSale } from "../../server/week";
 import { ownershipIn, wholePct, type WeekFigures } from "../../server/weekFigures";
 import type { CoachLine, Game, GameCell, Person, PlayerLine, SeriesView, SeriesWhen, Side, TeamSheet } from "./types";
+import { bestOfGames } from "./words";
 
 type End = 0 | 1;
 /** What the page is drawn from: the series' place, everyone on sale, and your week, null with no team in it. */
@@ -49,7 +50,7 @@ function describer({ mine, week, figures }: SeriesReads): PersonOf {
 
 const whenOf = ({ gameweek, split }: SeriesPlace, at: number, format: number | undefined, zone: string): SeriesWhen => {
   const [day, ...date] = momentIn(at, zone, { date: true, time: false }).split(" ");
-  return { format: format === undefined ? undefined : bestOf(format), competition: splitName(split), week: gameweek, day: day!, date: date.join(" "), local: momentIn(at, zone, { day: false }) };
+  return { format: format === undefined ? undefined : bestOfGames(format), competition: splitName(split), week: gameweek, day: day!, date: date.join(" "), local: momentIn(at, zone, { day: false }) };
 };
 
 const sideOf = ({ teams, records }: SeriesPlace, code: string): Side => ({ code, name: teamName(code), record: score(records[teams.indexOf(code) as End]) });

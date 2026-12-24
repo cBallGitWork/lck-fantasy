@@ -14,27 +14,34 @@ const account = MANAGER.team;
 /** The page above its footer. */
 const page = (out: string) => out.split("<footer")[0] ?? "";
 
-/** Markup without each name's EO line, which ownership.test.tsx reads. */
-const withoutOwnership = (markup: string) => markup.replace(/<small class="series__eo[^"]*">.*?<\/small>/g, "");
+/** Markup without each name's effective ownership and a narrow window's line of games, which have tests of their own. */
+const bare = (markup: string) => markup.replace(/<span class="series__eo[\s\S]*?%<\/span>/g, "").replace(/<span class="series__sum[^>]*>[\s\S]*?<\/span><\/span>/g, "");
 
-/** Each side of each board row: its opening tag, its text (each EO line left out) and its markup. */
+/** Each side of each board row: its opening tag, its text (the player, then a cell a game) and its markup. */
 const halves = (out: string) =>
   page(out)
     .split('<div class="series__half')
     .slice(1)
     .map((piece) => {
-      const markup = piece.split('<div class="series__spine')[0] ?? "";
-      return { tag: piece.split(">")[0] ?? "", words: plain(`<div${withoutOwnership(markup)}`), markup };
+      const markup = piece.split(/<div class="series__(?:tt|spine|more)|<button/)[0] ?? "";
+      return { tag: piece.split(">")[0] ?? "", words: plain(`<div${bare(markup)}`), markup };
     });
 
 /** The half naming `name`. */
 const half = (out: string, name: string) => halves(out).find((one) => one.words.includes(name));
 
-/** The text of the half naming `name`, from its outer edge to the spine. */
+/** The text of the half naming `name`: the player, then his games. */
 const halfOf = (out: string, name: string) => half(out, name)?.words ?? "";
 
 /** The opening tag of the half naming `name`: its classes and where it sits. */
 const placeOfHalf = (out: string, name: string) => half(out, name)?.tag ?? "";
+
+/** Player stats' rows as text, each read left team, its total, the role, the right team, its total. */
+const statRows = (out: string) =>
+  page(out)
+    .split(/<div class="series__st[ "]/)
+    .slice(1)
+    .map((row) => plain(`<div ${bare(row.split('<div class="series__more"')[0]!).replace(/<button[\s\S]*?<\/button>/g, "")}`));
 
 /** Events' rows as text: home's names, the event, away's names. */
 const events = (out: string) =>
@@ -43,13 +50,16 @@ const events = (out: string) =>
     .slice(1)
     .map((row) =>
       row
-        .split('<div class="series__ev-')
+        .split(/<div class="series__ev-(?=side|mid)/)
         .slice(1)
         .map((cell) => plain(`<div class="series__ev-${cell}`)),
     );
 
-/** The line under the scorebug, as text. */
-const metaLine = (out: string) => plain((out.split('class="series__meta"')[1] ?? "").split("</div>")[0]!);
+/** The head, from the back link to the right team, as text. */
+const headOf = (out: string) => plain(`<header${(out.split("<header")[1] ?? "").split("</header>")[0]!}`);
+
+/** You and Average, as text. */
+const versus = (out: string) => plain(`<p${(out.split('<p class="series__versus"')[1] ?? "").split("</p>")[0]!}`);
 
 test("every scoring line has an event to list it as, so none drops off the page", () => {
   for (const line of Object.values(LINE)) expect(eventOf(line).line).toBe(line);
@@ -66,15 +76,27 @@ describe("final, 2–0 (1440.png)", () => {
     expect(out).toContain('href="/schedule"');
   });
 
-  test("shows the back link, scorebug, the final line, a line a game, then the two tabs (spec/12, Series page)", () => {
-    expectInOrder(words, ["‹ Schedule", "T1", "5–1", "2–0", "3–3 · Dplus KIA", "DK", "Final", "Bo3 · Split 1 Week 3 · Sat 16 Jan", "10:30am"]);
-    expectInOrder(words, ["Game 1", "T1 won", "31:42", "VOD ↗", "Game 2", "T1 won", "27:10", "VOD ↗", "Events", "Player stats"]);
+  test("heads the page with the back link, what and when, then each team either side of the score and Final (What binds 1 to 3)", () => {
+    expect(headOf(out)).toBe("T1 v DK‹ ScheduleBest of 3 · Split 1 · Week 3 16 Jan 10:30amT1 5–1T1 2, DK 020FinalDKDplus KIA 3–3");
     expect(words).not.toContain("Watch");
   });
 
-  test("edges each game line in its winner's colour, its crest on it, and no Player of the Game (Craig, 8 Dec 2026)", () => {
-    const line = (out.split('class="series__game-line"')[1] ?? "").split('class="series__game-line"')[0]!;
-    expect(line).toMatch(/^ style="border-left-color:#/);
+  test("leaves a team's name out where it is its code, so T1 reads once", () => {
+    expect(out).toMatch(/<b class="series__code">T1<\/b><p class="series__sub"> <b class="num">5–1<\/b>/);
+    expect(out).toMatch(/<b class="series__code">DK<\/b><p class="series__sub"><span>Dplus KIA<\/span>/);
+  });
+
+  test("reads the score once to a reader, as T1 2, DK 0, the drawn digits unread", () => {
+    expect(out).toMatch(/<span class="unseen">T1 2, DK 0<\/span><span aria-hidden="true">2<\/span><i aria-hidden="true"><\/i><span class="series__digit--lost" aria-hidden="true">0<\/span>/);
+  });
+
+  test("a line a game under the head, then You and Average, then the two tabs (What binds 4 and 5)", () => {
+    expectInOrder(words, ["Final", "Game 1", "T1 won", "31:42", "VOD ↗", "Game 2", "T1 won", "27:10", "VOD ↗", "You 22", "Average 14", "Events", "Player stats"]);
+  });
+
+  test("marks each game with its winner's bar and crest, and no Player of the Game (Craig, 8 Dec 2026)", () => {
+    const line = (out.split('<div class="series__game">')[1] ?? "").split('<div class="series__game">')[0]!;
+    expect(line).toMatch(/class="series__game-bar" style="background:#/);
     expect(line).toContain('alt="T1 crest"');
     expect(out).not.toContain("Player of the Game");
     expect(line).not.toContain("Faker");
@@ -91,35 +113,36 @@ describe("final, 2–0 (1440.png)", () => {
     expect(out).toContain('<h1 class="unseen">T1 v DK</h1>');
   });
 
-  test("draws each team's crest in the scorebug (spec/13-korean-touches.md:29; UI-167)", () => {
-    expectInOrder(out, ['class="series__bug"', 'alt="T1 crest"', "series__bug-score", 'alt="DK crest"']);
+  test("draws each team's crest on a tile of its colour, either side of the score (spec/13-korean-touches.md:29; UI-167)", () => {
+    expectInOrder(out, ['class="series__tile" style="background:#', 'alt="T1 crest"', "series__digits", 'class="series__tile" style="background:#', 'alt="DK crest"']);
   });
 
-  test("heads the board with each team's crest, code and name at its own end", () => {
-    expectInOrder(plain(out.split('class="series__head"')[1] ?? ""), ["T1", "Dplus KIA", "DK"]);
-    expectInOrder(out.split('class="series__head"')[1] ?? "", ['alt="T1 crest"', "Dplus KIA", 'alt="DK crest"']);
+  test("rules the head off in the two teams' colours, unread", () => {
+    expect(out).toMatch(/<div class="series__sides" aria-hidden="true"><i style="background:#[0-9A-F]{6}"><\/i><i style="background:#[0-9A-F]{6}"><\/i><\/div>/);
   });
 
-  test("sets You beside Average at the line's right, with no worked difference (spec/12, Series page)", () => {
-    // You: Faker 10, kkOma 8 and Siwoo 4, the dotted totals on Player stats, as 1440-stats.png.
-    expect(metaLine(out)).toMatch(/10:30amYou 22 · Average 14$/);
+  test("sets You beside Average, with no worked difference (spec/12, Series page)", () => {
+    // You: Faker 10, kkOma 8 and Siwoo 4, the yours totals on Player stats, as 1440-stats.png.
+    expect(versus(out)).toBe("You 22Average 14");
     expect(words).not.toMatch(/[+−]6\b/);
   });
 
-  test("drops the loser's code to plain weight", () => {
-    expect(out).toMatch(/series__bug-team series__bug-team--away series__bug-team--lost/);
+  test("draws the loser's code and score light", () => {
+    expect(out).toContain("series__team series__team--away series__team--lost");
+    expect(out).not.toContain("series__team--home series__team--lost");
+    expect(out.match(/series__digit--lost/g)).toHaveLength(1);
   });
 
-  test("Events lists each event somebody earned, in order, centred, each team's names either side (UI-162, UI-606; spec/12-pages.md:98-103)", () => {
+  test("Events lists each event somebody earned, in order, each team's names either side of it (UI-162, UI-606; spec/12-pages.md:98-103)", () => {
     expect(events(out)).toEqual([
-      ["Faker", "First blood", "—"],
-      ["Faker", "Solo kills", "—"],
-      ["Oner", "Steals", "—"],
-      ["Doran (2)Oner (2)Faker (2)Peyz (2)Keria", "Gold lead at 15", "Siwoo"],
-      ["DoranFakerPeyz", "Deathless", "—"],
-      ["kkOmaGame 1Game 2", "First tower", "—"],
-      ["kkOmaGame 2", "Most drakes", "—"],
-      ["kkOmaGame 1Game 2", "Most barons", "—"],
+      ["T1 Faker", "First blood", "—"],
+      ["T1 Faker", "Solo kills", "—"],
+      ["T1 Oner", "Steals", "—"],
+      ["T1 Doran(2)T1 Oner(2)T1 Faker(2)T1 Peyz(2)T1 Keria", "Gold lead at 15", "DK Siwoo"],
+      ["T1 DoranT1 FakerT1 Peyz", "Deathless", "—"],
+      ["T1 kkOmaGame 1Game 2", "First tower", "—"],
+      ["T1 kkOmaGame 2", "Most drakes", "—"],
+      ["T1 kkOmaGame 1Game 2", "Most barons", "—"],
     ]);
   });
 
@@ -127,61 +150,83 @@ describe("final, 2–0 (1440.png)", () => {
     for (const none of [EVENT.quadra, EVENT.penta, EVENT.elders, EVENT.quickWin]) expect(words).not.toContain(none);
   });
 
-  test("draws each event's mark on its square over its word, and a rule above the coach's lines", () => {
-    expect(out).toMatch(/<div class="series__ev-mid"><span class="series__square series__square--blood"><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg><\/span>First blood<\/div>/);
-    expectInOrder(out, ["series__ev--ruled", "First tower"]);
+  test("draws each event's mark on its square beside its name, unread, and a rule above the coach's lines", () => {
+    expect(out).toMatch(/<div class="series__ev-mid"><span class="series__square"><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg><\/span><span>First blood<\/span><\/div>/);
+    expectInOrder(out, ["series__ev series__ev--ruled", "First tower"]);
     expect(out.match(/series__ev--ruled/g)).toHaveLength(1);
   });
 
-  test("links each name on Events to its card and marks your players as yours", () => {
-    expect(out).toContain('href="/player/faker"');
+  test("names each player on Events as his role's icon, team bar, code and name, linked to his card, yours on the yours fill", () => {
     expect(out).toContain('href="/coach/kkoma"');
-    expect(out.split(EVENT.firstBlood)[0]).toMatch(/<a(?=[^>]*href="\/player\/faker")(?=[^>]*class="hit-target yours")[^>]*><b>Faker<\/b><\/a><span class="unseen" role="img" aria-label="Your player"/);
+    expect(out.split(EVENT.firstBlood)[0]).toMatch(
+      /<a class="hit-target series__pl series__pl--mine" href="\/player\/faker"><span class="series__chip"><svg[^>]*class="[^"]*series__pl-role[\s\S]*?<\/svg><span class="player-name"><i class="team-bar[^>]*><\/i><span class="player-name__team">T1<\/span> <span class="player-name__name">Faker<\/span><\/span><\/span><span class="unseen" role="img" aria-label="Your player"/,
+    );
+    expect(out).toMatch(/<a class="hit-target series__pl" href="\/player\/oner">/);
   });
 });
 
 describe("Player stats, 2–0 (1440-stats.png)", () => {
-  const out = html(<SeriesFinal series={SERIES_VIEWS.final.series} account={account} openOn={WORDS.playerStats} />);
+  const view = <SeriesFinal series={SERIES_VIEWS.final.series} account={account} openOn={WORDS.playerStats} />;
+  const out = html(view);
 
   test("opens on Player stats when asked, and Events no longer", () => {
     expect(out).toMatch(/aria-selected="true"[^>]*>Player stats</);
     expect(out).not.toContain("series__ev-mid");
   });
 
-  test("a row a role, each side's games from its edge in, each name beside its series total at the centre (UI-164, UI-601; spec/12-pages.md:92-94)", () => {
-    // Home: game 1, game 2, the name, the total; away mirrors it: the total, the name, game 1, game 2.
-    expect(halfOf(out, "Doran")).toBe("K'Sante3217Rumble4306Doran7");
-    expect(halfOf(out, "Lucid")).toBe("−2LucidSejuani−1134Maokai−1052");
-    expect(halfOf(out, "kkOma")).toBe("23kkOma8W +3");
-    expect(halfOf(out, "cvMax")).toBe("−1L −1cvMax00");
+  test("a row a role: each team's player, a cell a game, and his series total by the spine (UI-164, UI-601; What binds 11 to 13)", () => {
+    const [, top, jungle, , , , coach] = statRows(out);
+    expect(top).toBe("T1 DoranK'Sante2/1/73Rumble3/0/647TopDK SiwooK'Sante2/2/42Rumble4/2/324");
+    expect(jungle).toBe("T1 OnerViego3/2/93Xin Zhao2/2/836JungleDK LucidSejuani1/3/4−1Maokai0/5/2−1−2");
+    expect(coach).toBe("T1 kkOma238W +3CoachDK cvMax00−1L −1");
   });
 
-  test("heads each side's games with W or L, and Series over the totals", () => {
-    const [home, away] = halves(out).map((one) => one.words);
-    expect(home).toBe("Game 1WGame 2WSeries");
-    expect(away).toBe("SeriesGame 1LGame 2L");
+  test("places the left team's total left of the spine and the right team's right of it, whatever the reading order", () => {
+    expectInOrder(out, ["series__half series__half--home", "series__tt series__tt--home", 'class="series__spine"', "series__half series__half--away", "series__tt series__tt--away"]);
   });
 
-  test("fills the best 2 games' points, a minus on red, and fills a minus total red", () => {
-    expect(out).not.toContain("series__bare");
-    expect(out).toMatch(/series__box series__box--minus">−1</);
+  test("heads each side's games with Game n, K D A and W or L, and Series over the totals", () => {
+    expect(statRows(out)[0]).toBe("Game 1K D AWGame 2K D AWSeriesSeriesGame 1K D ALGame 2K D AL");
+    expect(out).toMatch(/<span class="series__w series__w--lost">L<\/span>/);
+  });
+
+  test("a game's cell is one line: champion, K/D/A as 2/1/7, and its points on the square (What binds 12)", () => {
+    expect(out).toContain('<div class="series__gc"><span class="series__ch">K&#x27;Sante</span><span class="series__kda num">2/1/7</span><span class="series__p num">3</span></div>');
+  });
+
+  test("marks a minus game and a minus total, and nothing else, as a fall", () => {
+    expect(out).toMatch(/series__p num series__p--minus">−1</);
     expect(out).toMatch(/series__tot num series__tot--minus">−2</);
+    expect(out).not.toMatch(/series__p--minus">\d/);
+    expect(out).not.toContain("series__gc--drop");
   });
 
-  test("puts each K/D/A figure behind its own mark, named for a reader, never as 2/1/7", () => {
-    expect(out).toMatch(/aria-label="Kills"[\s\S]*?<\/svg>2<\/span><span><svg[^>]*aria-label="Deaths"[\s\S]*?<\/svg>1<\/span><span><svg[^>]*aria-label="Assists"[\s\S]*?<\/svg>7</);
-    expect(text(<SeriesFinal series={SERIES_VIEWS.final.series} account={account} openOn={WORDS.playerStats} />)).not.toContain("2/1/7");
+  test("draws a coach's lines as their marks, named, with the series result under his total (What binds 14)", () => {
+    expect(halfOf(out, "Faker")).toBe("T1 FakerOrianna5/2/84Sylas7/0/66");
+    expect(halfOf(out, "kkOma")).toBe("T1 kkOma23");
+    expect(half(out, "kkOma")?.markup).toMatch(/class="series__lines">[\s\S]*aria-label="First tower"[\s\S]*aria-label="Most barons"/);
+    expect(out).toMatch(/series__tot num">8<\/span><small>W \+3<\/small>/);
   });
 
-  test("draws a coach's lines as their marks, named", () => {
-    expect(halfOf(out, "Faker")).toBe("Orianna4528Sylas6706Faker10");
-    expect(out).toMatch(/aria-label="First tower"[\s\S]*?aria-label="Most barons"/);
+  test("puts your players on the yours fill, with no dot, and nobody else", () => {
+    expect(half(out, "Faker")?.markup).toContain("series__pl--mine");
+    expect(half(out, "Siwoo")?.markup).toContain("series__pl--mine");
+    expect(half(out, "Doran")?.markup).not.toContain("series__pl--mine");
+    expect(out).not.toContain('class="dot');
   });
 
-  test("shades your players' halves and dots them", () => {
-    expect(placeOfHalf(out, "Faker")).toContain("series__half--mine");
-    expect(placeOfHalf(out, "Siwoo")).toContain("series__half--mine");
-    expect(placeOfHalf(out, "Doran")).not.toContain("series__half--mine");
+  test("a narrow window's row: each side's games in order under the name, and an arrow naming the role, shut (What binds 19)", () => {
+    expect(half(out, "Doran")?.markup).toContain('<span class="series__sum num"><span>G1 3</span> · <span>G2 4</span></span>');
+    expect(out).toMatch(/<button type="button" class="series__arrow key-bare"[^>]*aria-expanded="false" aria-label="Top games">/);
+    expect(out.match(/class="series__arrow/g)).toHaveLength(6);
+    expect(out).not.toContain("series__more");
+  });
+
+  test("an opened row lists a line a game: champion, K/D/A and points for each team either side of G1", () => {
+    const open = html(<SeriesFinal series={SERIES_VIEWS.final.series} account={account} openOn={WORDS.playerStats} openRow="mid" />);
+    expect(open.match(/series__st series__st--open/g)).toHaveLength(1);
+    expect(open).toMatch(/aria-expanded="true" aria-label="Mid games"/);
+    expect(plain(`<div${(open.split('<div class="series__more"')[1] ?? "").split('<div class="series__st')[0]!}`)).toBe("K D AK D AOrianna5/2/84G1Taliyah2/2/30Sylas7/0/66G2Azir1/4/2−1");
   });
 });
 
@@ -189,40 +234,43 @@ describe("final, 2–1 (1440-21.png)", () => {
   const view = <SeriesFinal series={SERIES_VIEWS.final21.series} account={account} openOn={WORDS.playerStats} />;
   const out = html(view);
 
-  test("names the teams in the scorebug and the three games", () => {
-    expectInOrder(text(view), ["GEN", "Gen.G · 6–0", "2–1", "4–2 · Hanwha Life", "HLE", "Final", "8:00am", "Game 1", "GEN won", "29:05", "Game 2", "HLE won", "34:48", "Game 3", "GEN won", "26:31"]);
+  test("names the teams in the head and the three games", () => {
+    expect(headOf(out)).toBe("GEN v HLE‹ ScheduleBest of 3 · Split 1 · Week 3 16 Jan 8:00amGENGen.G 6–0GEN 2, HLE 121FinalHLEHanwha Life 4–2");
+    expectInOrder(text(view), ["Game 1", "GEN won", "29:05", "Game 2", "HLE won", "34:48", "Game 3", "GEN won", "26:31"]);
   });
 
   test("sets You beside Average (1440-21.png)", () => {
     // Canyon 7, Ruler 7, Zeus 7 and Delight 4.
-    expect(metaLine(out)).toMatch(/You 25 · Average 19$/);
+    expect(versus(out)).toBe("You 25Average 19");
   });
 
   test("signed out or with no team, Average alone (Craig, 28 Nov 2026)", () => {
     const series = { ...SERIES_VIEWS.final21.series, line: { you: null, average: 19 } };
-    const line = metaLine(html(<SeriesFinal series={series} account={null} />));
-    expect(line).toMatch(/8:00amAverage 19$/);
+    const line = versus(html(<SeriesFinal series={series} account={null} />));
+    expect(line).toBe("Average 19");
     expect(line).not.toContain(WORDS.you);
   });
 
-  test("greys a dropped game and leaves its points bare", () => {
-    expect(halfOf(out, "Kiin")).toBe("Rumble3315Jax−1042K'Sante2227Kiin5");
-    expect(half(out, "Kiin")?.markup).toMatch(/series__cell series__cell--dropped[\s\S]*Jax[\s\S]*series__bare">−1</);
+  test("greys a dropped game and leaves its points off the square", () => {
+    expect(halfOf(out, "Kiin")).toBe("GEN KiinRumble3/1/53Jax0/4/2−1K'Sante2/2/72");
+    expect(half(out, "Kiin")?.markup).toMatch(/<div class="series__gc series__gc--drop"><span class="series__ch">Jax</);
+    expect(half(out, "Kiin")?.markup).toContain('<span class="series__sum-drop">G2 −1</span>');
+    expect(out).toContain("series__board--three");
   });
 
-  test("a sub has his own row under the player he replaced, a dash where each sat out, and the player facing them stands as tall as both (UI-602; spec/12-pages.md:126-127)", () => {
-    expect(halfOf(out, "Zeka")).toBe("2ZekaTaliyah−1232Ahri3517—");
-    expect(halfOf(out, "Kael")).toBe("−1KaelSub——Azir−1243");
+  test("a sub has his own line under the player he replaced, a dash where each sat out, and the player facing them stands as tall as both (UI-602; spec/12-pages.md:126-127)", () => {
+    expect(halfOf(out, "Zeka")).toBe("HLE ZekaTaliyah2/3/2−1Ahri5/1/73—");
+    expect(halfOf(out, "Kael")).toBe("HLE KaelSub——Azir2/4/3−1");
     expect(placeOfHalf(out, "Zeka")).toContain("grid-row:1 / span 1");
     expect(placeOfHalf(out, "Kael")).toContain("grid-row:2 / span 1");
     expect(placeOfHalf(out, "Chovy")).toContain("grid-row:1 / span 2");
-    expect(out).toMatch(/class="series__spine" style="grid-column:2;grid-row:1 \/ span 2"[^>]*>[\s\S]*?Mid/);
+    expect(out).toMatch(/class="series__spine" style="grid-row:1 \/ span 2"[^>]*>[\s\S]*?Mid/);
   });
 
   test("Events counts a name over one game and lists a coach's games (UI-606)", () => {
     const rows = events(html(<SeriesFinal series={SERIES_VIEWS.final21.series} account={account} />));
-    expect(rows.find((row) => row[1] === EVENT.gold)).toEqual(["KiinCanyon (2)Chovy (2)Ruler (3)", EVENT.gold, "Zeus (2)KanaviZekaGumayusiDelight"]);
-    expect(rows.find((row) => row[1] === EVENT.drakes)).toEqual(["RyuGame 1Game 3", EVENT.drakes, "HommeGame 2Game 3"]);
+    expect(rows.find((row) => row[1] === EVENT.gold)).toEqual(["GEN KiinGEN Canyon(2)GEN Chovy(2)GEN Ruler(3)", EVENT.gold, "HLE Zeus(2)HLE KanaviHLE ZekaHLE GumayusiHLE Delight"]);
+    expect(rows.find((row) => row[1] === EVENT.drakes)).toEqual(["GEN RyuGame 1Game 3", EVENT.drakes, "HLE HommeGame 2Game 3"]);
   });
 });
 
@@ -232,32 +280,34 @@ test("two solo kills in one game count as two, as each scores (spec/05, Solo kil
   const twice = first!.games.map((game, i) => (game && i === 0 ? { ...game, lines: [LINE.solo, LINE.solo] } : game && { ...game, lines: [] }));
   const home = { ...series.home, players: [{ ...first!, games: twice }, ...rest] };
   const rows = events(html(<SeriesFinal series={{ ...series, home }} account={account} />));
-  expect(rows.find((row) => row[1] === EVENT.solo)?.[0]).toContain(`${first!.name} (2)`);
+  expect(rows.find((row) => row[1] === EVENT.solo)?.[0]).toContain(`${first!.name}(2)`);
 });
 
-describe("live (1440-live.png)", () => {
+describe("live (drawn before the reskin, 1440-live.png)", () => {
   const view = <SeriesLive series={SERIES_VIEWS.live.series} account={account} />;
   const out = html(view);
 
   test("shows the score so far, Live and Not final, Watch ›, and the live game's Live tag and clock", () => {
-    expectInOrder(text(view), ["T1", "4–1", "1–0", "3–2 · Dplus KIA", "DK", "Live", "Not final", "Bo3 · Split 1 Week 3 · Sat 16 Jan", "10:30amWatch ›", "Game 1", "T1 won", "31:42", "VOD ↗", "Game 2", "Live", "14:20"]);
+    expect(headOf(out)).toBe("T1 v DK‹ ScheduleBest of 3 · Split 1 · Week 3 16 Jan 10:30amT1 4–1T1 1, DK 010LiveNot finalWatch ›DKDplus KIA 3–2");
+    expectInOrder(text(view), ["Game 1", "T1 won", "31:42", "VOD ↗", "Game 2", "Live", "14:20"]);
     expect(out).toContain('href="/live"');
     expect(text(view).match(/14:20/g)).toHaveLength(1);
   });
 
-  test("sets You beside Average while live, under the Not final tag (1440-live.png)", () => {
-    expect(metaLine(out)).toMatch(/^>LiveNot final.*Watch ›You 10 · Average 6$/);
+  test("sets You beside Average while live", () => {
+    expect(versus(out)).toBe("You 10Average 6");
   });
 
-  test("drops neither team's code while live, and adds no series result", () => {
-    expect(out).not.toContain("series__bug-team--lost");
+  test("draws neither team light while live, and adds no series result", () => {
+    expect(out).not.toContain("series__team--lost");
+    expect(out).not.toContain("series__digit--lost");
     expect(text(<SeriesLive series={SERIES_VIEWS.live.series} account={account} openOn={WORDS.playerStats} />)).not.toMatch(/W \+3|L −1/);
   });
 
   test("heads the live game's column with the Live tag", () => {
     const stats = html(<SeriesLive series={SERIES_VIEWS.live.series} account={account} openOn={WORDS.playerStats} />);
-    expect(halves(stats)[0]?.words).toBe("Game 1WGame 2LiveSeries");
-    expect(halfOf(stats, "Siwoo")).toBe("3SiwooK'Sante2224Rumble1211");
+    expect(halves(stats)[0]?.words).toBe("Game 1K D AWGame 2K D ALive");
+    expect(halfOf(stats, "Siwoo")).toBe("DK Siwoo+0.88K'Sante2/2/42Rumble2/1/11");
   });
 
   test("holds back Solo kills and Steals until the series is final (spec/12, Series page; spec/11)", () => {
@@ -270,22 +320,26 @@ describe("live (1440-live.png)", () => {
   });
 });
 
-describe("before it starts (1440-next.png)", () => {
+describe("before it starts (drawn before the reskin, 1440-next.png)", () => {
   const view = <SeriesNext series={SERIES_VIEWS.next.series} account={account} />;
   const out = html(view);
 
-  test("shows v, the format tag, the day and time, Watch ›, then both rosters, and no tabs", () => {
-    expectInOrder(text(view), ["HLE", "Hanwha Life · 4–2", "v", "3–2 · Dplus KIA", "DK", "Bo3", "Split 1 Week 4 · Wed 20 Jan", "8:00amWatch ›", "Hanwha Life", "Zeus", "Siwoo"]);
+  test("shows v for the score, what and when, Watch ›, then both rosters, and no tabs, games or You", () => {
+    expect(headOf(out)).toBe("HLE v DK‹ ScheduleBest of 3 · Split 1 · Week 4 20 Jan 8:00amHLEHanwha Life 4–2vWatch ›DKDplus KIA 3–2");
+    expectInOrder(text(view), ["Watch ›", "Zeus", "Siwoo"]);
     expect(out).not.toContain('role="tab"');
+    expect(out).not.toContain("series__games");
+    expect(out).not.toContain("series__versus");
   });
 
-  test("faces the rosters across the spine in role order, coach last", () => {
-    const rows = out
-      .split('<div class="series__row')
+  test("faces the rosters across the spine in role order, coach last under the heavy rule", () => {
+    const rows = page(out)
+      .split(/<div class="series__st series__st--roster[ "]/)
       .slice(1)
-      .map((row) => plain(`<div${withoutOwnership(row)}`));
-    expect(rows).toEqual(["ZeusTopSiwoo", "KanaviJungleLucid", "ZekaMidShowMaker", "GumayusiBotAiming", "DelightSupportBeryL", "HommeCoachcvMax"].map((row) => expect.stringContaining(row)));
-    expect(placeOfHalf(out, "Delight")).toContain("series__half--mine");
+      .map((row) => plain(`<div ${bare(row).replace(/<span class="hint series__root[\s\S]*?<\/span><\/span>/g, "")}`));
+    expect(rows).toEqual(["HLE ZeusTopDK Siwoo", "HLE KanaviJungleDK Lucid", "HLE ZekaMidDK ShowMaker", "HLE GumayusiBotDK Aiming", "HLE DelightSupportDK BeryL", "HLE HommeCoachDK cvMax"]);
+    expect(out.match(/series__st--roster series__st--ruled/g)).toHaveLength(1);
+    expect(half(out, "Delight")?.markup).toContain("series__pl--mine");
   });
 });
 

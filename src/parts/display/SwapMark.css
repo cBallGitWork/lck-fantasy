@@ -9,11 +9,17 @@
   color: var(--frame-ink);
   box-shadow: 0 0 0 var(--m-rule-heavy) var(--keyline);
 }
-.swap-mark > svg {
-  width: var(--size-head);
-  height: var(--size-head);
+/* The two arrows: in the words' colour and at their size, or the mark's own size inside its square. */
+.swap-icon {
+  flex: none;
+  width: 1em;
+  height: 1em;
   fill: none;
   stroke: currentColor;
   stroke-width: var(--stroke-fact);
   stroke-linecap: square;
+}
+.swap-mark > .swap-icon {
+  width: var(--size-head);
+  height: var(--size-head);
 }

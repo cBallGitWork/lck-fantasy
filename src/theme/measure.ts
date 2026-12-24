@@ -271,6 +271,34 @@ export const measure = {
   pickBackdrop: 452,
   pickBackdropPhone: 150,
   pickBackdropPhoneH: 46,
+  /** The player card (approved/player-card/): the sheet it opens as at 1440, and the rail beside its tabs; the crest by
+   *  his role (spec/13); the head figure's box and the backdrop behind it, and both on a phone; a week's series in
+   *  History; the tab row; a Season line on a phone; the columns History and Past seasons share (the series, the games,
+   *  K D A, the week's price or Per game, the points), and each on a phone; on a phone the pinned top row, the act row
+   *  at the foot, and the shirt's tile and the shirt on it. */
+  playerCard: 1184,
+  playerCardRail: 364,
+  playerCardCrest: 26,
+  playerCardHero: 104,
+  playerCardHeroPhone: 96,
+  playerCardBackdrop: 88,
+  playerCardSeriesRow: 34,
+  playerCardTabs: 46,
+  playerCardLinePhone: 38,
+  playerCardColSeries: 196,
+  playerCardColGames: 84,
+  playerCardColKda: 124,
+  playerCardColAside: 92,
+  playerCardColPts: 64,
+  playerCardColSeriesPhone: 120,
+  playerCardColGamesPhone: 54,
+  playerCardColKdaPhone: 74,
+  playerCardColAsidePhone: 84,
+  playerCardColPtsPhone: 44,
+  playerCardTop: 52,
+  playerCardFoot: 56,
+  playerCardTilePhone: 72,
+  playerCardShirtPhone: 66,
   /** Pick Team's Rift view: the room above the Rift on the first screen (the top bar, the head, the rule and a gap clear
    *  of the save bar), and where the top bar and the head each take a second row; the least it shrinks to in a short
    *  window, where a phone's tiles still stand at full size; the bench's column beside it, two tiles side by side. */

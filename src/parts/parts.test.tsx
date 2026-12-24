@@ -120,6 +120,11 @@ test("tabs are a tab list whose chosen tab names the panel it controls", () => {
   expect(out).toContain('<div role="tabpanel" id="t-panel" aria-labelledby="t-tab">Table</div>');
 });
 
+test("a page's own tabs can be in display capitals", () => {
+  expect(html(<Tabs id="t" tabs={["History"]} chosen="History" display />)).toContain('class="tabs tabs--display"');
+  expect(html(<Tabs id="t" tabs={["History"]} chosen="History" />)).toContain('class="tabs"');
+});
+
 test("a tab shows its name and is chosen by its id, so a word can change alone", () => {
   const onChoose = vi.fn();
   const tabs = Tabs({ id: "t", tabs: ["players", "coaches"], nameOf: (tab) => ({ players: "Pros", coaches: "Staff" })[tab], chosen: "coaches", onChoose });
@@ -179,6 +184,20 @@ test("a modal names itself, has ✕, and is a card or a sheet", () => {
   expect(out).toContain("modal__box--sheet");
   expect(out).toContain("✕");
   expect(html(<Modal kind="card" title="Faker" onClose={() => {}}>x</Modal>)).toContain("modal__box--card");
+});
+
+test("a full modal is the full card's sheet: its top row holds the name it is given, then Close as a quiet key", () => {
+  const onClose = vi.fn();
+  const out = html(<Modal kind="full" title="T1 Faker" name={<b>T1 Faker</b>} onClose={onClose}>x</Modal>);
+  expect(out).toContain('<div class="modal modal--full">');
+  expect(out).toContain('<div class="modal__box modal__box--full" role="dialog" aria-modal="true" aria-label="T1 Faker">');
+  expect(out).toContain('<div class="modal__top"><span class="modal__name"><b>T1 Faker</b></span><button type="button" class="outlined-key key-outlined outlined-key--quiet">Close <span aria-hidden="true">✕</span></button></div>');
+  expect(html(<Modal kind="card" title="Faker" onClose={onClose}>x</Modal>)).not.toMatch(/modal__top|modal--full/);
+});
+
+test("a quiet key is an outlined key on its tinted bar", () => {
+  expect(html(<OutlinedKey quiet>Sell</OutlinedKey>)).toBe('<button type="button" class="outlined-key key-outlined outlined-key--quiet">Sell</button>');
+  expect(html(<OutlinedKey>Sell</OutlinedKey>)).not.toContain("outlined-key--quiet");
 });
 
 test("a strong sheet stands out with its own frame", () => {

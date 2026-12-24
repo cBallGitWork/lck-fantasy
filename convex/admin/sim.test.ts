@@ -208,7 +208,7 @@ describe("the admin's Sim page (#398)", () => {
     const PER_WRITE = 40;
     for (let i = 0; i < DAYS; i += PER_WRITE) {
       await t.run(async (ctx) => {
-        for (const game of games.slice(i, i + PER_WRITE)) await ctx.db.patch(game, { matchData: "x".repeat(150_000) });
+        for (const game of games.slice(i, i + PER_WRITE)) await ctx.db.insert("gamePages", { game, page: "x".repeat(150_000) });
       });
     }
     expect(await asAdmin(t).mutation(sim.playToEnd, await press(t))).toEqual({ to: kst(1 + DAYS, 0), series: DAYS, deadlines: [1, 2] });

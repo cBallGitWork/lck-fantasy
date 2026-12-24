@@ -3,13 +3,13 @@
 // corrected games loaded, then Leaguepedia's "V5 data:" page for each game still without one. The
 // loaders keep each row and page as sent; the file itself isn't kept. Whatever fails, or never comes,
 // raises an admin alert.
-import type { FunctionReturnType } from "convex/server";
 import { internal } from "../_generated/api";
 import { internalAction, type ActionCtx } from "../_generated/server";
 import { isSim } from "../admin/clock";
-import type { DueSeason, FetchAlertKind } from "../feeds/settled";
+import type { GameFacts } from "../feeds/load";
+import type { DueSeason, FetchAlertKind, FileGame } from "../feeds/settled";
 import { leaguepediaGameKey } from "../feeds/leaguepedia";
-import { parseOeCsv, type OeRow } from "../feeds/oraclesElixir";
+import { markedComplete, parseOeCsv, rowsFingerprint, type OeRow } from "../feeds/oraclesElixir";
 import { errorText } from "../helpers";
 import { fetchOk } from "./fetchOk";
 import { JOB_CHECKS, watchedJob } from "./healthchecks";
@@ -29,9 +29,9 @@ const USER_AGENT = "flol-settled-stats/1.0";
  *  minutes Convex gives a run, so each alerts. */
 const DRIVE_TIMEOUT_MS = 4 * MS_PER_MINUTE;
 const LEAGUEPEDIA_TIMEOUT_MS = 30 * MS_PER_SECOND;
-/** The most games one query reads: Convex refuses one past 16 MiB or a second of its own work. A game with
- *  its Leaguepedia page and its rows is about 0.2 MB, and comparing 50 takes about a quarter of a second. */
-const GAMES_PER_READ = 20;
+/** The most games one query checks: Convex refuses one past 16 MiB or a second of its own work. A stored
+ *  game, with no page or stats, is under 8 KB, and each is checked by its fingerprint. */
+const GAMES_PER_READ = 100;
 
 /** The cron's hourly run (convex/crons.ts): each season due is fetched. The sim fetches nothing: its
  *  games are stored rows, replayed (convex/feeds/replay.ts). */
@@ -62,20 +62,21 @@ async function fetchSeason(ctx: ActionCtx, s: DueSeason) {
   }
   const gameIds = [...byGame.keys()];
   const toLoad: string[] = [];
+  // Each stored game's facts, from the check, then as each load leaves it.
+  const stored: Record<string, GameFacts> = {};
   for (const batch of batchesOf(GAMES_PER_READ, gameIds)) {
-    const games = batch.map((gameId) => ({ gameId, rows: byGame.get(gameId)! }));
-    toLoad.push(...(await ctx.runQuery(internal.feeds.settled.gamesToLoad, { league: s.league, games })));
+    const games = batch.map((gameId) => fileGame(gameId, byGame.get(gameId)!));
+    const checked = await ctx.runQuery(internal.feeds.settled.gamesToLoad, { league: s.league, games });
+    toLoad.push(...checked.toLoad);
+    Object.assign(stored, checked.stored);
   }
   for (const gameId of toLoad) {
     try {
-      await ctx.runMutation(internal.feeds.load.loadOracleElixir, { rows: byGame.get(gameId)!, league: s.league });
+      const loaded = await ctx.runMutation(internal.feeds.load.loadOracleElixir, { rows: byGame.get(gameId)!, league: s.league });
+      Object.assign(stored, loaded.stored);
     } catch (e) {
       await alert("fetchFailed", `${s.label}: game ${gameId} couldn't be loaded (${errorText(e)}).`, [s.label, gameId]);
     }
-  }
-  const stored: FunctionReturnType<typeof internal.feeds.settled.storedGames> = {};
-  for (const batch of batchesOf(GAMES_PER_READ, gameIds)) {
-    Object.assign(stored, await ctx.runQuery(internal.feeds.settled.storedGames, { gameIds: batch }));
   }
   await ctx.runMutation(internal.feeds.settled.alertUnplacedGames, { competition: s.league, year: s.year });
   await loadPages(ctx, s, alert, gameIds.filter((id) => stored[id]?.hasPage === false));
@@ -110,6 +111,9 @@ async function loadPages(ctx: ActionCtx, s: DueSeason, alert: Alert, gameIds: st
     }
   }
 }
+
+/** One of the file's games as the check reads it: a few bytes, not its rows. */
+const fileGame = (gameId: string, rows: readonly OeRow[]): FileGame => ({ gameId, fingerprint: rowsFingerprint(rows), date: rows[0]!.date!, complete: markedComplete(rows) });
 
 function batchesOf<T>(size: number, items: readonly T[]): T[][] {
   const batches: T[][] = [];

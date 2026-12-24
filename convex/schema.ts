@@ -3,6 +3,7 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { alerts } from "./admin/alertTables";
 import { TEST_MANAGER_STYLES } from "./admin/testManagers";
+import { gamePages, games, rawRow } from "./feeds/gameTables";
 import { liveFrames, scheduledSeries } from "./feeds/liveTables";
 import { deadlineTiers, priceMoves, tierName } from "./gameweeks/deadlineTables";
 import { seriesPoints, weekStats } from "./gameweeks/weekStatsTable";
@@ -15,9 +16,6 @@ import { placedWeekArg, PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
 import { seasonSettings, split, splitPriceLine, stage, tierDivision } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
-
-/** A source's row as it sent it: column name to text (ARCHITECTURE.md, Data). */
-export const rawRow = v.record(v.string(), v.string());
 
 const playerRole = literals(PLAYER_ROLES);
 
@@ -41,17 +39,6 @@ export const pricedPick = {
 
 /** A price row's marks (spec/02): an academy player, his floor the academy price; who stored it, unset for the season file's. */
 const priceRowFlags = { academy: v.optional(v.boolean()), setBy: v.optional(v.union(v.literal("move"), v.literal("admin"))) };
-
-/** One side of a game: its team's lines for the coach (spec/05, The coach). */
-const teamLine = v.object({
-  team: v.id("teams"),
-  won: v.boolean(),
-  firstTower: v.boolean(),
-  drakes: v.number(),
-  barons: v.number(),
-  elders: v.number(),
-  raw: rawRow,
-});
 
 /** The most points a manager has in a gameweek, and whose; null before anyone has scored. */
 export const highest = v.union(v.object({ entry: v.id("entries"), points: v.number() }), v.null());
@@ -127,29 +114,8 @@ export default defineSchema({
     /** How many times its games were stored or corrected, so a week counts it again; unset for none. */
     version: v.optional(v.number()),
   }).index("by_firstGame", ["firstGame"]).index("by_forfeitAt", ["forfeitAt"]).index("by_startedAt", ["startedAt"]).index("by_endedAt", ["endedAt"]),
-  games: defineTable({
-    oeId: v.string(),
-    /** Unset for a game out of sequence, for an admin to place. */
-    series: v.optional(v.id("series")),
-    /** The two teams' ids, sorted, to find a pair's games. */
-    pair: v.string(),
-    gameNumber: v.number(),
-    startedAt: v.number(),
-    patch: v.string(),
-    lengthSeconds: v.number(),
-    /** Oracle's Elixir's "complete": a partial game can't settle a series. */
-    complete: v.boolean(),
-    winner: v.id("teams"),
-    blue: teamLine,
-    red: teamLine,
-    /** Leaguepedia's match data, as it sent it, and the page key it came from. */
-    matchData: v.optional(v.any()),
-    matchDataKey: v.optional(v.string()),
-  })
-    .index("by_oeId", ["oeId"])
-    .index("by_pair", ["pair"])
-    .index("by_series", ["series"])
-    .index("by_startedAt", ["startedAt"]),
+  games,
+  gamePages,
   gameLineups: defineTable({
     game: v.id("games"),
     player: v.id("players"),

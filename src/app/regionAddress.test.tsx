@@ -56,7 +56,8 @@ test("in the LEC every link, money, season and server call is the LEC's, in its 
   const home = await site.htmlAt("/lec");
   expect(home).toContain('data-screen="home"');
   expect(home).toContain("--act:#FF5A1F;");
-  const links = [...home.matchAll(/ href="(\/[^"]*)"/g)].map(([, href]) => href);
+  // A link is an `<a>`: a shirt's drawing carries an address too, and is none.
+  const links = [...home.matchAll(/<a [^>]*href="(\/[^"]*)"/g)].map(([, href]) => href);
   expect(links).toContain("/lec");
   expect(links).toContain("/lec/pick-team");
   // The one link out of the LEC is the top bar's switcher, to the other region.

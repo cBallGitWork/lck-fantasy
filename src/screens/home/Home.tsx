@@ -1,52 +1,54 @@
-import { HangulBanner, PageFrame, PageHead, SeriesPanel, TierMark } from "../../parts";
-import { AllManagers, Following, type Cheering } from "./band";
+import { FootBar, PageFrame } from "../../parts";
+import { AllManagers, Following, Leagues, WeekBlock, WeekSeries, type Cheering } from "./columns";
+import { HomeHead, NextDeadlines, TeamKeys, type DeadlineKeys } from "./head";
 import "./home.css";
 import { LineupPanel } from "./Idle";
 import { StreamPanel } from "./Live";
-import { DeadlinePanel, Leagues, WeekPanel, type DeadlineKeys } from "./side";
 import type { HomeData } from "./types";
-import { seriesTitle, WORDS } from "./words";
+import { WORDS } from "./words";
 
 /** What Home's keys do; the route wires them. */
 interface HomeActions extends Cheering, DeadlineKeys {
   onPickStream?: (id: string) => void;
 }
 
-/** The head (What binds 1): the team's name and its hangul banner in the favourite team's colours (spec/13); beside it Overall as a tier, its rank and move. */
-function HomeHead({ data }: { data: HomeData }) {
-  return (
-    <div className="home__head">
-      <PageHead title={data.team} hangul={data.hangul && <HangulBanner hangul={data.hangul} team={data.favouriteTeam} className="home__banner" />} />
-      <div className="home__tier">
-        <TierMark standing={data.overall} />
-      </div>
-    </div>
-  );
-}
-
 /**
- * Home (docs/design/approved/home/): the head; the object (the stream while a series is live, else
- * the week's lineup); under it the week's series, Following and All managers; in the side column the
- * Deadline panel, the week's and Leagues.
+ * Home (docs/design/approved/home/): the head, its right side the deadline; the object (the stream while a series is
+ * live, else the week's lineup); then three columns that end level: the week's block over All managers, the week's
+ * series, Leagues over Following. No side column. On a phone it is one column and Pick Team and Transfers are pinned
+ * in the foot bar.
  */
 export function HomePage({ data, actions }: { data: HomeData; actions: HomeActions }) {
-  const side = (
-    <>
-      {data.deadline && <DeadlinePanel deadline={data.deadline} onPickTeam={actions.onPickTeam} onTransfers={actions.onTransfers} />}
-      {data.week && <WeekPanel week={data.week} />}
-      <Leagues leagues={data.leagues} />
-    </>
-  );
+  const { deadline, series } = data;
+  const keys = { onPickTeam: actions.onPickTeam, onTransfers: actions.onTransfers };
+  const doubts = deadline?.doubts ?? [];
+  // The series are the lineup's own week's: each starter's series carry their day, and he stands in the list.
+  const lineupSeries = data.state === "idle" && series.week === data.lineupWeek;
   return (
-    <PageFrame screen="home" active="home" account={data.team} side={side} seriesLive={data.state === "live"}>
-      <HomeHead data={data} />
-      <p className="home__what">{WORDS.what}</p>
-      {data.state === "live" ? <StreamPanel data={data} onPickStream={actions.onPickStream} /> : <LineupPanel data={data} buff={data.lineupBuff} />}
-      <div className="home__under">
-        {data.series.rows.length > 0 && <SeriesPanel title={seriesTitle(data.series.week)} series={data.series.rows} className="home__panel" />}
-        {data.following && <Following following={data.following} sent={actions.sent} onCheer={actions.onCheer} />}
-        {data.managers.length > 0 && <AllManagers weeks={data.managers} />}
+    <PageFrame screen="home" active="home" account={data.team} seriesLive={data.state === "live"}>
+      <HomeHead data={data} {...keys} />
+      {data.state === "live" ? (
+        <StreamPanel data={data} onPickStream={actions.onPickStream} />
+      ) : (
+        <LineupPanel data={data} buff={data.lineupBuff} doubts={doubts} {...(lineupSeries && { week: series.rows })} />
+      )}
+      {deadline && <NextDeadlines next={deadline.next} strip />}
+      <div className="home__columns">
+        <div className="home__column">
+          {data.week && <WeekBlock week={data.week} />}
+          {(data.managers.length > 0 || data.week?.starFlop) && <AllManagers weeks={data.managers} starFlop={data.week?.starFlop} />}
+        </div>
+        <div className="home__column">{series.rows.length > 0 && <WeekSeries week={series.week} rows={series.rows} doubts={doubts} {...(data.state === "idle" && lineupSeries && { starters: data.lineup })} />}</div>
+        <div className="home__column">
+          <Leagues leagues={data.leagues} />
+          {data.following && <Following following={data.following} sent={actions.sent} onCheer={actions.onCheer} />}
+        </div>
       </div>
+      {deadline && (
+        <FootBar label={WORDS.yourTeam}>
+          <TeamKeys {...keys} />
+        </FootBar>
+      )}
     </PageFrame>
   );
 }

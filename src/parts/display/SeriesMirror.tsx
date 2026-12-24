@@ -29,6 +29,8 @@ export interface MirrorSeries {
   local: string;
   home: string;
   away: string;
+  /** Once it has a score, what stands where its time did: `2–1`. */
+  result?: ReactNode;
   /** Your starters on either side; never the bench. */
   starters?: readonly MirrorStarter[];
 }
@@ -97,7 +99,7 @@ export function SeriesMirror({ series }: { series: readonly MirrorSeries[] }) {
                 <GoLink go={seriesGo(one.id)} className="series-mirror__go" label={seriesSaid(one.home, one.away, `${one.day} ${one.local}`)}>
                   <b className="series-mirror__code series-mirror__code--home">{one.home}</b>
                   <Crest team={one.home} size="crestGame" />
-                  <span className={cx("series-mirror__time", yours && "series-mirror__time--lit")}>{one.local}</span>
+                  <span className={cx("series-mirror__time", yours && "series-mirror__time--lit")}>{one.result ?? one.local}</span>
                   <Crest team={one.away} size="crestGame" />
                   <b className="series-mirror__code">{one.away}</b>
                 </GoLink>

@@ -12,6 +12,7 @@
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
     gap: var(--s-3);
+    font-size: var(--size-lead);
     height: var(--m-foot-bar);
     padding: var(--s-3) var(--s-4);
     background: var(--ground) fixed;

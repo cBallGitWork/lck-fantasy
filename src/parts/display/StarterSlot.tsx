@@ -3,6 +3,7 @@ import { VERSUS } from "../words";
 import { Cake } from "./Cake";
 import { CaptainMark } from "./CaptainMark";
 import { Crest } from "./Crest";
+import { Hint } from "./Hint";
 import { NewsStrip, type PlayerNews } from "./NewsStrip";
 import { ShirtTile } from "./ShirtTile";
 import "./StarterSlot.css";
@@ -27,6 +28,7 @@ export function StarterSlot({
   team,
   name,
   captain = false,
+  captainLine,
   news,
   series,
 }: {
@@ -37,6 +39,8 @@ export function StarterSlot({
   team: string;
   name: string;
   captain?: boolean;
+  /** The C's hover line, the multiplier from the competition's data: `Scores ×1.5 this week` (spec/12, Words). */
+  captainLine?: string;
   news?: PlayerNews;
   series: readonly SlotSeries[];
 }) {
@@ -47,7 +51,14 @@ export function StarterSlot({
         <span className="starter-slot__role-name">{role}</span>
       </div>
       <ShirtTile team={team} size="slot" className="starter-slot__tile">
-        {captain && <CaptainMark size="tile" className="starter-slot__mark" />}
+        {captain &&
+          (captainLine === undefined ? (
+            <CaptainMark size="tile" className="starter-slot__mark" />
+          ) : (
+            <Hint line={captainLine} className="starter-slot__mark">
+              <CaptainMark size="tile" />
+            </Hint>
+          ))}
         {news && <NewsStrip news={news} className="starter-slot__strip" />}
       </ShirtTile>
       {/* The same news for a phone, where it leaves the tile: each width hides the other, from a screen reader too. */}

@@ -16,3 +16,8 @@
   fill: none;
   stroke: var(--ink);
 }
+/* One tone: every shape in the text colour. */
+.role-icon--solid .role-icon__b,
+.role-icon--solid .role-icon__c {
+  fill: var(--ink);
+}

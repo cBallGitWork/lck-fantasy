@@ -1,76 +1,53 @@
-import { photoOf } from "../../fixtures/photos";
-import { against, cx, Panel, Tag } from "../../parts";
-import { benchPlace, DoubleCaptainOn, LineupCard, type LineupCardProps } from "../../rift";
-import type { HomeIdleData, PlayedBuff } from "./types";
-import { Who } from "./who";
-import { lineupTitle, times, WORDS } from "./words";
+import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
+import { BenchRow, captainHint, cx, StarterSlot, Tag, type SeriesRow } from "../../parts";
+import { benchPlace, ROLE_NAME, RoleIcon, type SlotKey } from "../../rift";
+import { newsOf, seriesOf } from "./lineup";
+import type { Doubt, HomeIdleData, PlayedBuff } from "./types";
+import { flexPlays, lineupTitle, WORDS } from "./words";
 
-/** `v KT, GEN`; nothing for a team with no series in the week. */
-const nextOf = (opponents: readonly string[]) => (opponents.length > 0 ? against(opponents) : undefined);
+/** A role's icon as the lineup draws it: all in the text colour, unread, since the role's word stands beside it. */
+const iconOf = (role: SlotKey) => <RoleIcon role={role} solid unread />;
 
 /**
- * The object with nothing live (approved/home/, What binds 3 and 9): `Week N lineup` on the blue band,
- * the seven starters as Card view's cards, then the bench in its order as one row. With Bench Boost
- * played the bench stands in the lineup as two more cards and the row goes; the played buff is a tag
- * by the title.
+ * The object with nothing live (approved/home/, What binds 3, 9 and 18): `Week N lineup` under a heavy rule, the seven
+ * starters in one row, then the bench in its order. With Bench Boost played the bench stands in the lineup as two
+ * more starters (`1. Mid`) and its row goes; the played buff is a tag by the title. `week` is the week's series,
+ * where they are the lineup's week's, so each starter's series carry their day; `doubts` the starters who may not play.
  */
-export function LineupPanel({ data, buff }: { data: HomeIdleData; buff?: PlayedBuff }) {
+export function LineupPanel({ data, buff, week, doubts }: { data: HomeIdleData; buff?: PlayedBuff; week?: readonly SeriesRow[]; doubts: readonly Doubt[] }) {
   const boost = buff?.effect === "benchBoost";
-  const cards: LineupCardProps[] = data.lineup.map((p) => {
-    // The portrait's tag: his news, or the coach's `×3` while Coach Diff is on, its line the hover.
-    const tag = p.news ?? (p.times !== undefined ? times(p.times) : undefined);
-    const hint = p.news === undefined && p.times !== undefined ? buff?.does : undefined;
-    return {
-      slot: p.slot,
-      name: p.name,
-      team: p.team,
-      photo: photoOf(p.name),
-      ...(p.plays && { plays: p.plays }),
-      ...(p.mark && { mark: p.mark }),
-      ...(tag && { news: tag }),
-      ...(hint && { newsHint: hint }),
-      next: nextOf(p.opponents),
-    };
-  });
-  const benchCards: LineupCardProps[] = data.bench.map((p, i) => ({
-    slot: p.role,
-    strip: benchPlace(i + 1, p.role),
-    name: p.name,
-    team: p.team,
-    photo: photoOf(p.name),
-    next: nextOf(p.opponents),
-  }));
   const title = lineupTitle(data.lineupWeek);
+  const plays = (team: string, opponents: readonly string[]) => (week ? seriesOf(team, week) : opponents.map((opponent) => ({ day: "", opponent })));
   return (
-    <Panel
-      flush
-     
-      label={title}
-      className="home__object"
-      title={
-        <>
-          <span className="home__band-title">{title}</span>
-          {buff && <Tag>{buff.name}</Tag>}
-        </>
-      }
-    >
-      <div className={cx("home__cards", boost && "home__cards--nine")}>
-        <DoubleCaptainOn on={buff?.effect === "doubleCaptain"}>
-          {[...cards, ...(boost ? benchCards : [])].map((c) => (
-            <LineupCard key={c.strip ?? c.slot} {...c} />
-          ))}
-        </DoubleCaptainOn>
+    <section className="home__lineup" aria-label={title}>
+      <h2 className="home__label home__lineup-head">
+        {title}
+        {buff && <Tag>{buff.name}</Tag>}
+      </h2>
+      <div className={cx("home__slots", boost && "home__slots--nine")}>
+        {data.lineup.map((p) => (
+          <StarterSlot
+            key={p.slot}
+            icon={iconOf(p.slot)}
+            role={p.plays ? flexPlays(ROLE_NAME[p.slot], ROLE_NAME[p.plays]) : ROLE_NAME[p.slot]}
+            team={p.team}
+            name={p.name}
+            captain={p.mark === "C"}
+            captainLine={captainHint(buff?.effect === "doubleCaptain" ? DOUBLE_CAPTAIN_MULTIPLIER : CAPTAIN_MULTIPLIER)}
+            news={newsOf(p.name, doubts) ?? (p.news === undefined ? undefined : { flag: p.news, note: "" })}
+            series={plays(p.team, p.opponents)}
+          />
+        ))}
+        {boost && data.bench.map((p, i) => <StarterSlot key={p.name} icon={iconOf(p.role)} role={benchPlace(i + 1, p.role)} team={p.team} name={p.name} series={plays(p.team, p.opponents)} />)}
       </div>
       {!boost && (
-        <p className="home__bench">
-          <span className="home__mid">{WORDS.bench}</span>
+        <div className="home__bench">
+          <h3 className="home__label">{WORDS.bench}</h3>
           {data.bench.map((p, i) => (
-            <span key={p.name}>
-              <span className="home__mid">{benchPlace(i + 1, p.role)}</span> <Who who={p} />
-            </span>
+            <BenchRow key={p.name} order={i + 1} icon={iconOf(p.role)} role={ROLE_NAME[p.role]} team={p.team} name={p.name} />
           ))}
-        </p>
+        </div>
       )}
-    </Panel>
+    </section>
   );
 }

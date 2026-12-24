@@ -68,7 +68,7 @@ export {
   type Score,
 } from "./text/figures";
 export { money, mToWon, formatWon, WON_PER_M } from "./text/money";
-export { browserZone, countdownFigures, countdownOf, momentIn, timeIn, type Countdown } from "./text/time";
+export { browserZone, countdownFigures, countdownOf, countdownText, momentIn, timeIn, type Countdown } from "./text/time";
 export { deadlineAt, untilChange, useDeadline, type DeadlineAt } from "./util/deadline";
 export { MoveMark, PriceMove, RankMove } from "./display/Move";
 export { RowPlayer } from "./display/RowPlayer";
@@ -86,7 +86,7 @@ export { chooseOnKey, selectable } from "./util/selectable";
 export { sum } from "../../shared/sum";
 export { weekInPath, weekStarts, weekSteps } from "./util/weeks";
 export { SectionHead } from "./frame/SectionHead";
-export { SeriesList, type SeriesRow, type SeriesState } from "./display/SeriesList";
+export { SeriesList, SeriesResult, type SeriesRow, type SeriesState } from "./display/SeriesList";
 export { SeriesPanel } from "./display/SeriesPanel";
 export { beyondStrip, SeriesStrip, type StripNext, type StripPast } from "./display/SeriesStrip";
 export { SideSection } from "./frame/SideSection";

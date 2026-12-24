@@ -1,44 +1,198 @@
-/* Home, drawn to docs/design/approved/home/ (home.html, render.js). Every value is a token. The phone is
-   the theme's `measure.phone` (a media query can't read a token). */
-
-/* Head: team name and hangul, then Overall as a tier. The tier keeps the head's own bottom margin so the two centre. */
+/* Home, drawn to docs/design/approved/home/ (page.html). Every value is a token. The phone is the theme's
+   `measure.phone`, a narrow window `measure.narrow` (a media query can't read a token). */
+/* A small-capitals label: the deadline's, the lineup's, a group's band. */
+.home__label {
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* The head, two sides (What binds 1 and 6). Left: the name, Overall, the next deadlines. Right: the deadline. */
 .home__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--m-home-due);
+  column-gap: var(--s-7);
+}
+.home__head--alone {
+  grid-template-columns: minmax(0, 1fr);
+}
+.home__team {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s-4);
+  min-width: 0;
+  padding: var(--s-3) 0 var(--s-5);
+}
+/* The region's badge and the team's name: the name steps down a size as it grows, and wraps before it is cut. */
+.home__name {
   display: flex;
   align-items: center;
-  margin-bottom: var(--s-2);
+  gap: var(--s-4);
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-weight: var(--w-black);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--track-head);
+  overflow-wrap: anywhere;
 }
-/* The hangul banner beside the team name, at the size the grey hangul had. */
-.home__banner {
-  margin-left: var(--s-3);
-  font-size: var(--size-body);
-  vertical-align: middle;
+.home__name--long {
+  font-size: var(--size-mark);
 }
-.home__what {
-  margin: 0 0 var(--s-4);
-  font-size: var(--size-small);
-  color: var(--quiet);
+.home__name--longer {
+  font-size: var(--size-head);
 }
-.home__tier {
+.home__name .home__badge {
+  width: var(--m-home-badge);
+  height: var(--m-home-badge);
+}
+/* Next deadlines: three thin rows, the week at the left, the date and time at the right. */
+.home__next-head {
+  display: flex;
+  align-items: center;
+  height: var(--s-6);
+}
+.home__next-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--m-home-next-row);
+  border-top: var(--m-rule) solid var(--rule);
+  font-size: var(--size-lead);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.home__next-row b {
+  font-weight: var(--w-heavy);
+}
+.home__next-when {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  font-weight: var(--w-semi);
+}
+.home__next-when b {
+  font-size: var(--size-head);
+}
+.home__next--strip {
+  display: none;
+}
+/* The deadline: its label and time, the countdown on the backdrop, the keys, free transfers, the warnings. */
+.home__deadline {
+  min-width: 0;
+  padding-bottom: var(--s-5);
+  text-align: center;
+}
+.home__due {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--s-4);
+  padding-top: var(--s-3);
+  white-space: nowrap;
+}
+.home__due b {
+  font-size: var(--size-mark);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.home__count-box {
+  position: relative;
+  z-index: 0;
+  margin-top: var(--s-4);
+}
+/* The one backdrop: the same box behind the countdown in both regions, out to the page's edge. Its
+   width is said outright: a drawing keeps its own width whatever its left and right say. */
+.home__count-box .home__backdrop {
+  inset: calc(var(--s-7) * -1) auto auto calc(var(--s-6) * -1);
+  width: calc(100% + 2 * var(--s-6));
+  height: var(--m-home-backdrop);
+}
+/* The countdown, the biggest thing on the page; its units small. */
+.home__count {
+  font-family: var(--font-display);
+  font-size: var(--size-count);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  white-space: nowrap;
+}
+.home__count small {
+  margin: 0 var(--s-5) 0 var(--s-1);
+  font-size: var(--size-title);
+}
+.home__count > :last-child small {
+  margin-right: 0;
+}
+/* With days in it the countdown steps down, so it stays on its one line. */
+.home__count--long {
+  font-size: var(--size-total);
+}
+.home__count--long small {
+  margin-right: var(--s-4);
+  font-size: var(--size-mark);
+}
+/* Two separate keys: Pick Team filled, Transfers outlined. */
+.home__keys {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  column-gap: var(--s-4);
+  height: var(--m-home-keys);
+  margin-top: var(--s-5);
+}
+.home__keys {
+  font-size: var(--size-head);
+}
+.home__figures,
+.home__warnings {
+  text-align: left;
+}
+.home__warnings {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+/* The played buff: its gold icon and its name, at a row's size. */
+.home__buff {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--size-head);
+}
+.home__buff-icon {
+  width: var(--s-5);
+  height: var(--s-5);
+}
+/* The object, nothing live: the lineup across the page under a heavy rule, seven slots, then the bench. */
+.home__lineup,
+.home__object {
+  border-top: var(--m-rule-bold) solid var(--ink);
+}
+.home__lineup-head {
   display: flex;
   align-items: center;
   gap: var(--s-3);
-  margin: 0 0 var(--s-4) var(--s-4);
-  padding-left: var(--s-4);
-  border-left: var(--m-rule) solid var(--rule);
+  height: var(--m-target-phone);
+  font-family: var(--font-display);
+  font-size: var(--size-body);
+  font-weight: var(--w-black);
 }
-
-/* The object: one flush panel, its 1px edge running over the band too; its title at 20 (What binds 2 and 3). */
-.home__object {
-  margin-bottom: var(--s-4);
+.home__slots {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.home__slots--nine {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+.home__bench {
+  display: flex;
+  align-items: center;
+  gap: var(--s-6);
+  min-height: var(--m-home-keys);
   border-top: var(--m-rule) solid var(--rule);
 }
-.home__band-title {
-  font-size: var(--size-head);
-  font-weight: var(--w-bold);
-  letter-spacing: var(--track-head);
-  line-height: var(--lh-snug);
-}
-
 /* A series live: the stream, muted, 16:9; the picker beside it, then your players in this series. */
 .home__stream {
   display: grid;
@@ -77,6 +231,24 @@
   font-size: var(--size-body);
   font-weight: var(--w-bold);
 }
+.home__band-title {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-snug);
+}
+.home__fig {
+  text-align: right;
+}
+.home__mid {
+  color: var(--quiet);
+}
+.home__sub th {
+  height: var(--m-row-sub);
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  text-transform: uppercase;
+  background: var(--bar);
+}
 .home__pick {
   display: flex;
   justify-content: space-between;
@@ -106,131 +278,386 @@
   gap: var(--s-2);
 }
 
-/* Nothing live: the starters as Card view's cards, the bench as one row under them. */
-.home__cards {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--s-2);
-  padding: var(--s-4);
-}
-.home__cards--nine {
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-}
-.home__bench {
-  display: flex;
-  align-items: center;
-  gap: var(--s-5);
-  min-height: var(--m-row);
-  padding: 0 var(--s-4);
-  border-top: var(--m-rule) solid var(--rule);
-}
-
-/* Under the object: three panels in a row. */
-.home__under {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-4);
-  align-items: start;
-}
-
-/* Every panel: ruled rows edge to edge (Panel's `panel__rows`), a grey sub-band over them, figures at the right. */
-.home__panel {
-  margin-bottom: var(--s-5);
-  padding-bottom: 0;
-}
-.home__under .home__panel {
-  margin-bottom: 0;
-}
-/* Alone until Following and All managers have data, the series take the row. */
-.home__under > :only-child {
-  grid-column: 1 / -1;
-}
-.home__fig {
-  text-align: right;
-}
-/* Grey words at the body's size, as the pictures draw a role, a series or a fact's word. */
-.home__mid {
-  color: var(--quiet);
-}
-.home__panel > .home__rows:first-of-type thead tr:first-child th,
-.home__panel > .home__rows:first-of-type tbody:first-child tr:first-child th {
-  border-top: 0;
-}
-.home__sub th,
-.home__sub td,
-.home__figs .home__sub {
-  height: var(--m-row-sub);
-  min-height: var(--m-row-sub);
-  font-size: var(--size-small);
-  font-weight: var(--w-regular);
-  color: var(--quiet);
-  background: var(--bar);
-}
-.home__rows b {
-  font-weight: var(--w-semi);
-}
-.home__owned,
-.home__move {
-  width: var(--m-col-figure);
-  font-size: var(--size-small);
-}
 .home__who {
   white-space: nowrap;
 }
-.home__who b {
-  font-weight: var(--w-semi);
+/* Under the object: three columns, open, one rule between; they end level (What binds 4). */
+.home__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--m-home-series) minmax(0, 1fr);
+  border-top: var(--m-rule) solid var(--rule);
+}
+.home__column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--s-5) var(--s-6) var(--s-6);
+}
+.home__column:first-child {
+  padding-left: 0;
+}
+.home__column:last-child {
+  padding-right: 0;
+}
+.home__column + .home__column {
+  border-left: var(--m-rule) solid var(--rule);
+}
+/* A block is a panel with no rule over the column's first. */
+.home__block {
+  flex: none;
+  padding-top: 0;
+  border-top: 0;
+}
+.home__block + .home__block {
+  margin-top: var(--s-5);
+  padding-top: var(--s-5);
+  border-top: var(--m-rule) solid var(--rule);
+}
+/* The other two columns' rows share what the tallest leaves over. */
+.home__series,
+.home__leagues,
+.home__following {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+.home__feed {
+  flex: 1 1 auto;
+}
+/* The week's block: the total with Average and Highest either side. */
+.home__status {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  height: var(--m-home-status);
+}
+.home__status-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+  white-space: nowrap;
+}
+.home__status-side b {
+  font-size: var(--size-mark);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.home__status-total {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 0 var(--s-4);
+  border-left: var(--m-rule) solid var(--rule);
+  border-right: var(--m-rule) solid var(--rule);
+}
+.home__status-total > b {
+  font-family: var(--font-display);
+  font-size: var(--size-total);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+}
+.home__status-tags {
+  display: flex;
+  gap: var(--s-2);
+}
+/* All managers: two groups, each under a band naming its week. Every row is the one size. */
+.home__band {
+  display: flex;
+  align-items: center;
+  height: var(--m-row-sub);
+  padding: 0 var(--s-3);
+  background: var(--bar);
+}
+.home__group + .home__group {
+  margin-top: var(--s-2);
 }
 .home__fact {
+  display: grid;
+  grid-template-columns: var(--m-home-fact-mark) minmax(0, 1fr) auto;
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas:
+    "mark word figure"
+    "mark who figure";
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  height: var(--m-home-fact-row);
+  padding: 0 var(--s-3);
+}
+.home__fact + .home__fact {
+  border-top: var(--m-rule) solid var(--rule);
+}
+.home__fact-mark {
+  display: grid;
+  grid-area: mark;
+  place-items: center;
+}
+.home__fact-word {
+  grid-area: word;
+  align-self: end;
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.home__fact .home__who {
+  grid-area: who;
+  align-self: start;
+  justify-self: start;
+  font-size: var(--size-lead);
+  line-height: var(--lh-tight);
+}
+.home__fact-figure {
+  grid-area: figure;
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-align: right;
+}
+.home__fact-two {
+  display: grid;
+  row-gap: var(--s-1);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  white-space: nowrap;
+}
+.home__fact-two b {
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+}
+/* Following: the name, under it the series with the points taken in it on the one line; Cheer / Jeer. */
+.home__feed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "name key"
+    "series key";
+  align-content: center;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  min-height: var(--m-home-feed-row);
+  border-top: var(--m-rule) solid var(--rule);
+}
+.home__feed-name {
+  grid-area: name;
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.home__feed-series {
+  display: flex;
+  grid-area: series;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2);
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.home__feed-side {
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
 }
-.home__foot {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  min-height: var(--m-row);
-  margin: 0 calc(var(--s-4) * -1);
-  padding: 0 var(--s-4);
-  border-top: var(--m-rule) solid var(--rule);
+.home__feed-versus,
+.home__feed-unit {
   font-weight: var(--w-semi);
 }
-
-/* Following: each row's Cheer or jeer ›; the latest cheer or jeer on its LED panel. */
-.home__cheer,
-.home__sent {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--m-target);
-  font-weight: var(--w-semi);
+.home__feed-points {
+  margin-left: var(--s-2);
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
 }
-.home__cheer {
-  color: var(--ink);
+.home__feed-key {
+  grid-area: key;
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
 }
-.home__received {
-  margin: 0 calc(var(--s-4) * -1);
-  padding: var(--s-3) var(--s-4);
-  border-top: var(--m-rule) solid var(--rule);
-}
-.home__received-by {
-  margin-top: var(--s-1);
-  font-size: var(--size-small);
-}
-
-/* The phone stacks every panel in one column (up to 600px). */
-@media (max-width: 600px) {
-  .home__head {
-    flex-wrap: wrap;
+/* A narrow window, as 200% zoom: the head and the columns stack, the slots four a row. */
+@media (max-width: 1000px) {
+  .home__head,
+  .home__columns {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .home__stream,
-  .home__under {
+  .home__count {
+    font-size: min(var(--size-total), 26vw);
+  }
+  .home__count small {
+    font-size: var(--size-mark);
+  }
+  .home__count--long {
+    font-size: var(--size-title);
+  }
+  .home__count--long small {
+    margin-right: var(--s-3);
+    font-size: var(--size-lead);
+  }
+  .home__count-box .home__backdrop {
+    inset: calc(var(--s-5) * -1) auto auto calc(var(--s-4) * -1);
+    width: calc(100% + 2 * var(--s-4));
+    height: var(--m-home-backdrop-phone);
+  }
+  .home__slots,
+  .home__slots--nine {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .home__bench {
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-5);
+    padding: var(--s-3) 0;
+  }
+  .home__column,
+  .home__column:first-child,
+  .home__column:last-child {
+    padding: var(--s-5) 0;
+  }
+  .home__column + .home__column {
+    border-top: var(--m-rule) solid var(--rule);
+    border-left: 0;
+  }
+  .home__stream {
     grid-template-columns: minmax(0, 1fr);
   }
   .home__picker {
     border-left: 0;
   }
-  .home__cards,
-  .home__cards--nine {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* The phone (What binds 15 to 20): one column; the keys leave the head for the foot bar; the lineup is rows; the
+   next deadlines a strip after the bench; then the week, the series, Leagues, Following, All managers. */
+@media (max-width: 600px) {
+  .home__team {
+    display: block;
+    padding: 0;
+  }
+  .home__name {
+    gap: var(--s-3);
+    font-size: var(--size-mark);
+  }
+  .home__name--long,
+  .home__name--longer {
+    font-size: var(--size-head);
+  }
+  .home__name .home__badge {
+    width: var(--m-home-badge-phone);
+    height: var(--m-home-badge-phone);
+  }
+  .home__overall {
+    margin-top: var(--s-2);
+  }
+  .home__next--rows,
+  .home__keys {
+    display: none;
+  }
+  .home__next--strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-bottom: var(--s-4);
+    border-top: var(--m-rule-bold) solid var(--ink);
+  }
+  .home__next--strip .home__next-head {
+    grid-column: 1 / -1;
+    height: var(--m-home-next-head);
+  }
+  .home__next--strip .home__next-row {
+    display: block;
+    height: auto;
+    padding: var(--s-2) 0 var(--s-2) var(--s-3);
+    border-bottom: var(--m-rule) solid var(--rule);
+    border-left: var(--m-rule) solid var(--rule);
+    font-size: var(--size-sub);
+    font-weight: var(--w-semi);
+    line-height: var(--lh-mid);
+  }
+  .home__next--strip .home__next-head + .home__next-row {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .home__next--strip .home__next-row > b {
+    display: block;
+    font-size: var(--size-body);
+  }
+  .home__next--strip .home__next-when {
+    display: block;
+    font-weight: var(--w-semi);
+  }
+  .home__next--strip .home__next-when b {
+    font-size: var(--size-sub);
+    font-weight: var(--w-semi);
+  }
+  .home__deadline {
+    padding-bottom: var(--s-3);
+  }
+  .home__due {
+    gap: var(--s-3);
+    padding-top: var(--s-4);
+  }
+  .home__due b {
+    font-size: var(--size-head);
+  }
+  .home__count-box {
+    margin: var(--s-3) 0 var(--s-4);
+  }
+  .home__figures {
+    border-top: var(--m-rule) solid var(--rule);
+  }
+  .home__status-total {
+    padding: 0 var(--s-2);
+  }
+  .home__status-total > b {
+    font-size: min(var(--size-total), 26vw);
+  }
+  .home__status-side b {
+    font-size: var(--size-head);
+  }
+  .home__lineup {
+    margin-top: var(--s-1);
+  }
+  .home__slots,
+  .home__slots--nine {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home__bench {
+    display: block;
+    padding: 0 0 var(--s-3);
+    border-top: var(--m-rule-bold) solid var(--ink);
+  }
+  .home__bench > .home__label {
+    display: flex;
+    align-items: center;
+    height: var(--m-home-next-head);
+  }
+  .home__columns {
+    display: flex;
+    flex-direction: column;
+    border-top: 0;
+  }
+  .home__column {
+    display: contents;
+  }
+  .home__block,
+  .home__block + .home__block {
+    margin-top: 0;
+    padding: var(--s-4) 0 var(--s-5);
+    border-top: var(--m-rule-bold) solid var(--ink);
+  }
+  .home__week {
+    order: 1;
+  }
+  .home__series {
+    order: 2;
+  }
+  .home__leagues {
+    order: 3;
+  }
+  .home__following {
+    order: 4;
+  }
+  .home__managers {
+    order: 5;
   }
 }

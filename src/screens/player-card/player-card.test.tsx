@@ -10,6 +10,9 @@ import { PlayerCard } from "./PlayerCard";
 import { PlayerCardPage } from ".";
 
 const CSS = cssFile(import.meta.dirname, "player-card.css");
+/** A stylesheet's rules for a window this wide or narrower. */
+const upTo = (css: string, width: number) => css.split(`@media (max-width: ${width}px)`)[1]?.split("@media")[0] ?? "";
+const PARTS = `${import.meta.dirname}/../../parts`;
 /** The headline: team, name, role, legal name, price and its last move; then the season's rank, group and points. */
 const HEAD = ["T1", "Faker", "Mid", "Lee Sang-hyeok", "₩18.5m", "₩0.5m", "Season", "2nd", "Among 10 mids", "55"];
 const STRIP_NEXT = ["Next 3 series", "W4 · Wed", "v", "KT", "Best of 3", "W4 · Sat", "v", "GEN", "Best of 3", "W5 · Thu", "v", "BRO", "Best of 3"];
@@ -126,6 +129,48 @@ describe("a sheet at 1440, the whole screen on a phone (What binds 1 and 12)", (
   });
 });
 
+describe("the phone's layout (What binds 12 to 15)", () => {
+  const phone = upTo(CSS, 600);
+
+  test("the card is the whole screen, its top row pinned with his name shown in it", () => {
+    const modal = upTo(cssFile(PARTS, "controls/Modal.css"), 600);
+    expect(cssRule(modal, ".modal--full")).toContain("padding: 0;");
+    const box = cssRule(modal, ".modal__box--full");
+    expect(box).toContain("width: 100%;");
+    expect(box).toContain("min-height: 100%;");
+    const top = cssRule(modal, ".modal__top");
+    expect(top).toContain("position: sticky;");
+    expect(top).toContain("top: 0;");
+    expect(top).toContain("height: var(--m-player-card-top);");
+    expect(cssRule(modal, ".modal__name")).toContain("display: flex;");
+  });
+
+  test("the head shows no second name, yet the card's one heading is still read out", () => {
+    const name = cssRule(upTo(cssFile(PARTS, "display/ShortCard.css"), 600), ".short-card__who--full .short-card__name");
+    expect(name).toContain("clip-path: inset(50%);");
+    expect(name).not.toContain("display: none");
+  });
+
+  test("one column: the rail's rows, the series and the Season's lines stand above the tab row, then the open tab", () => {
+    const column = upTo(CSS, 1240);
+    expect(cssRule(column, ".player-card__body")).toContain("flex-direction: column;");
+    const order = [".player-card__rows", ".player-card__strip", ".player-card__lines", ".player-card__tabs", ".player-card__tab"];
+    expect(order.map((part) => cssRule(column, part).match(/order: (\d)/)?.[1])).toEqual(["1", "2", "3", "4", "5"]);
+  });
+
+  test("the act row is pinned at the foot, 56 high, after the rest of the card", () => {
+    const acts = cssRule(phone, ".player-card__acts");
+    expect(acts).toContain("position: sticky;");
+    expect(acts).toContain("bottom: 0;");
+    expect(acts).toContain("order: 1;");
+    expect(acts).toContain("min-height: var(--m-player-card-foot);");
+  });
+
+  test("Swap with bench shortens to Swap", () => {
+    expect(cssRule(phone, ".player-card__wide")).toContain("display: none;");
+  });
+});
+
 describe("This week, opened from Points with T1 v DK game 2 live: the same card as from Pick Team", () => {
   const screen = <FromPickTeam card={CARD_FROM_POINTS} initialTab="This week" openedFrom="points" />;
   const out = text(screen);
@@ -238,6 +283,10 @@ describe("Fixtures, with a news line", () => {
 
   test("the news is the dark plate's line with its triangle, between his head and the act row", () => {
     expect(html(screen)).toMatch(/<\/header><span class="news-strip player-card__news">.*?Rested for Wednesday&#x27;s series.*?<\/span><div class="player-card__acts"/);
+  });
+
+  test("a long line wraps, never cut at the card's edge", () => {
+    expect(cssRule(CSS, ".player-card__news")).toContain("white-space: normal;");
   });
 
   test("shows no news line when there is no news", () => {

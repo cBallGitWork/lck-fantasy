@@ -294,7 +294,7 @@ export const measure = {
   playerCardColGamesPhone: 54,
   playerCardColKdaPhone: 74,
   playerCardColAsidePhone: 84,
-  playerCardColPtsPhone: 36,
+  playerCardColPtsPhone: 44,
   playerCardTop: 52,
   playerCardFoot: 56,
   playerCardTilePhone: 72,

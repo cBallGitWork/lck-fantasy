@@ -48,7 +48,8 @@
   font-weight: var(--w-bold);
   margin-bottom: var(--s-4);
 }
-/* A full card (approved/player-card/): near the window's top, a thin edge all round, Close a quiet key at its corner. */
+/* A full card (approved/player-card/): near the window's top, a thin edge all round, Close a quiet key at its corner,
+   clear of the head figure under it. */
 .modal--full {
   padding-top: var(--s-3);
 }
@@ -58,7 +59,7 @@
 }
 .modal__top {
   position: absolute;
-  top: var(--s-3);
+  top: var(--s-2);
   right: var(--s-6);
   z-index: 2;
 }

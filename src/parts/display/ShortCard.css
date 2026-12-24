@@ -157,7 +157,8 @@
 .short-card__row--tall {
   height: var(--s-7);
 }
-/* The phone: the full card's tile is smaller, and its name is the pinned top row's. */
+/* The phone: the full card's tile is smaller. The pinned top row shows its name, so the heading is unseen, yet still
+   read out. */
 @media (max-width: 600px) {
   .short-card__who--full {
     column-gap: var(--s-3);
@@ -170,7 +171,11 @@
     width: var(--m-player-card-shirt-phone);
   }
   .short-card__who--full .short-card__name {
-    display: none;
+    position: absolute;
+    width: var(--m-rule);
+    height: var(--m-rule);
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .short-card__who--full .short-card__role {
     margin-top: 0;

@@ -1,10 +1,12 @@
 import { useId, useState, type ReactNode } from "react";
-import { BACK, Empty, ErrorState, MainAction, Menu, OutlinedKey, Panel, Table, TabPanel, Tabs, type Column, type MenuItem, weekName } from "../../parts";
+import { BACK, Empty, ErrorState, MainAction, Menu, OutlinedKey, Table, TabPanel, Tabs, type Column, type MenuItem, weekName } from "../../parts";
 import { CopyKey } from "./CopyKey";
 import { nameReason } from "./forms";
+import "./LeagueHead.css";
 import { CalendarMark } from "./Marks";
 import { Pager } from "./Pager";
-import { Standings, type Removing } from "./Standings";
+import { QuietKey } from "./QuietKey";
+import { COLUMN, Standings, TABLE, type Removing } from "./Standings";
 import type { CompetitionTabs, LeagueView, StandingRow, Standings as StandingsData, TableTab } from "./types";
 import { nameCount, seasonLine, weekStartsOn, WORDS } from "./words";
 
@@ -41,30 +43,43 @@ export interface LeagueActions {
 /** What the maker is doing in the league's head: nothing, the Admin menu open, renaming, or picking a manager to remove. */
 export type MakerMode = "idle" | "admin" | "renaming" | "removing";
 
-/** A league's panel: its name on the band with what's beside it, then a line with the tabs at the left and the league's own keys at the right. */
+/**
+ * The open league (approved/leagues/, What binds 3 and 4): its header on one line, the name, what stands beside it and
+ * the league's own keys at the right; then which table, a filled segment, with what else chooses the table beside it;
+ * then the table. No box round it.
+ */
 export function LeaguePanel({
   title,
   sub,
   label,
   tabs,
   keys,
+  beside,
   children,
 }: {
   title: ReactNode;
   sub?: string;
   label: string;
   tabs: ReactNode;
+  /** The league's own keys, at the header's right: a private league's code, Copy link and Admin. */
   keys?: ReactNode;
+  /** What else chooses the table, at the segment's right: Overall's groups. */
+  beside?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <Panel title={title} sub={sub} label={label} className="leagues__panel">
-      <div className="leagues__bar">
+    <section className="leagues__league" aria-label={label}>
+      <div className="leagues__lhead">
+        <h2 className="leagues__league-name">{title}</h2>
+        {sub !== undefined && <span className="leagues__league-sub">{sub}</span>}
+        {keys && <span className="leagues__keys">{keys}</span>}
+      </div>
+      <div className="leagues__filter">
         {tabs}
-        <span className="leagues__keys">{keys}</span>
+        {beside && <span className="leagues__beside">{beside}</span>}
       </div>
       <div className="leagues__body">{children}</div>
-    </Panel>
+    </section>
   );
 }
 
@@ -100,33 +115,25 @@ export function TableBody({
 /** A table on its way: its heads, and `--bar` bars where each row's figures go (plate.md, States). */
 function LoadingTable({ week, deadlinePassed }: { week: number; deadlinePassed: boolean }) {
   const bar = () => <span className="leagues__skel" />;
+  const column = (key: keyof typeof COLUMN, head: string): Column<number> => ({ key, head, cell: bar, className: COLUMN[key], headClass: COLUMN[key] });
   const columns: Column<number>[] = [
-    { key: "rank", head: WORDS.rank, cell: bar },
-    { key: "move", head: "", cell: bar },
-    { key: "name", head: WORDS.teamManager, cell: bar },
-    ...(deadlinePassed
-      ? [
-          { key: "captain", head: WORDS.captain, cell: bar },
-          { key: "week", head: weekName(week), figure: true, cell: bar },
-        ]
-      : []),
-    { key: "total", head: WORDS.total, figure: true, cell: bar },
+    column("rank", WORDS.rank),
+    column("move", ""),
+    column("name", WORDS.teamManager),
+    ...(deadlinePassed ? [column("captain", WORDS.captain), column("week", weekName(week))] : []),
+    column("total", WORDS.total),
   ];
   return (
     <div role="status" aria-label={WORDS.tableLoading}>
-      <Table
-        columns={columns}
-        rows={Array.from({ length: LOADING_ROWS }, (_, i) => i)}
-        rowKey={String}
-      />
+      <Table columns={columns} rows={Array.from({ length: LOADING_ROWS }, (_, i) => i)} rowKey={String} own={`${TABLE} ${TABLE}--loading`} />
     </div>
   );
 }
 
 /**
- * A league that isn't Overall: its name on the band with its season, the split on a split's tab and a private league's first week; the competition's tabs, and for a private
- * league its code, Copy link, and Admin ▾ for the maker or Leave for a member; the table. The maker renames in place on the
- * band, and removes a manager by a Remove key on each row, Done in Admin's place.
+ * A league that isn't Overall: its name in the header with its season, the split on a split's tab and a private league's first week; for a private
+ * league its code, Copy link, and Admin ▾ for the maker or Leave for a member; the competition's tabs; the table. The maker renames in place in the
+ * header, and removes a manager by a Remove key on each row, Done in Admin's place.
  */
 export function LeagueTable({
   league,
@@ -166,14 +173,20 @@ export function LeagueTable({
     league.kind === "private" && league.role !== "visitor" ? (
       <>
         <span className="leagues__code num">{league.code}</span>
-        <CopyKey onCopy={actions.onCopyLink}>{WORDS.copyLink}</CopyKey>
-        {league.role === "member" ? (
-          <OutlinedKey onClick={actions.onLeave}>{WORDS.leave}</OutlinedKey>
-        ) : mode === "removing" ? (
-          <OutlinedKey onClick={() => setMode("idle")}>{WORDS.done}</OutlinedKey>
-        ) : (
-          <Menu label={WORDS.admin} className="leagues__admin" items={adminItems(actions, setMode)} startOpen={mode === "admin"} />
-        )}
+        <span className="leagues__key-copy">
+          <CopyKey quiet onCopy={actions.onCopyLink}>
+            {WORDS.copyLink}
+          </CopyKey>
+        </span>
+        <span className="leagues__key-own">
+          {league.role === "member" ? (
+            <QuietKey onClick={actions.onLeave}>{WORDS.leave}</QuietKey>
+          ) : mode === "removing" ? (
+            <QuietKey onClick={() => setMode("idle")}>{WORDS.done}</QuietKey>
+          ) : (
+            <Menu label={WORDS.admin} className="leagues__quiet" items={adminItems(actions, setMode)} startOpen={mode === "admin"} />
+          )}
+        </span>
       </>
     ) : undefined;
   return (
@@ -198,7 +211,7 @@ export const adminItems = (actions: LeagueActions, setMode: (mode: MakerMode) =>
   { label: WORDS.deleteLeague, onChoose: actions.onDelete, apart: true },
 ];
 
-/** Rename, in place on the band: the name as a box with its count, then Save and Back. Enter saves, Esc goes back. A blank name is refused, as Create refuses it; an unchanged one keeps the old. */
+/** Rename, in place in the header: the name as a box with its count, then Save and Back. Enter saves, Esc goes back. A blank name is refused, as Create refuses it; an unchanged one keeps the old. */
 export function RenameField({ name, maxLength, onDone }: { name: string; maxLength: number; onDone: (name: string | null) => void }) {
   const [value, setValue] = useState(name);
   const refused = nameReason(value);

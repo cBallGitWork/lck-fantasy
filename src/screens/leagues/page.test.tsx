@@ -4,12 +4,24 @@ import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { chaseText, WORDS } from "./words";
 
 describe("the page", () => {
-  test("LG-039: /leagues, as Leagues in the top bar, opens Overall on its Season tab, your leagues on the right, the sponsor and its note last (spec/08-leagues.md:156, :158)", async () => {
+  test("LG-039: /leagues, as Leagues in the top bar, opens Overall on its Season tab, its name and your rank in the head, your leagues on the right (spec/08-leagues.md:156, :158)", async () => {
     const out = await htmlAt("/leagues");
     expect(out).toContain('data-screen="leagues"');
-    expectInOrder(plain(out), ["Leagues", "리그", "Overall", "Season", "Unkillable FC", "Your leagues", "Overall · Emerald I", "48,211", "6,904", "of 712,480", "Create a league", "Join a league"]);
+    expectInOrder(plain(out), ["Leagues", "Overall", "Rank 48,211", "Overall", "Season", "Unkillable FC", "Your leagues", "Overall · Emerald I", "48,211", "6,904", "of 712,480", "Create a league", "Join a league"]);
     expect(out).toMatch(/leagues__list-row--on[^>]*>.*?Overall/);
     expect(out).toMatch(/aria-selected="true"[^>]*>Season</);
+  });
+
+  test("opening a private league puts its name and your rank in the page's head, with no hangul under the title", async () => {
+    const out = await htmlAt("/leagues/pub-league");
+    expect(out).toMatch(/<b class="leagues__open-name"><bdi>Pub League<\/bdi><\/b><b class="leagues__figure num"><span class="unseen">Rank <\/span>2<\/b>/);
+    expect(plain(out)).not.toMatch(/[\uac00-\ud7a3]/);
+  });
+
+  test("an address naming no league leaves the head with the page's name alone", async () => {
+    const out = await htmlAt("/leagues/nobody");
+    expect(out).not.toContain("leagues__open-name");
+    expect(out).not.toContain("leagues__figure");
   });
 
   test("a league in the list opens its table", async () => {

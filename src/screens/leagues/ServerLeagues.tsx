@@ -6,7 +6,7 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import { REGION_SEASON } from "../../../shared/region";
 import { browserZone, Empty, Loading, ownOf, Toast, useSignIn } from "../../parts";
 import { leagueGo, PATHS } from "../../paths";
-import { useSeasonTables } from "../../server/leagues";
+import { leagueName, useSeasonTables } from "../../server/leagues";
 import { forgetLeagueCode, keepLeagueCode, withStorage } from "../pick-team-signed-out/guestSquad";
 import { useNote } from "./arrival";
 import { copyCode, copyLink } from "./CopyKey";
@@ -118,6 +118,8 @@ export function ServerLeagues() {
     <LeagueList leagues={summaries} openId={open ? leagueId : undefined} privates={privates} weeksLeft={starts.length > 0} onCreate={() => openForm({ kind: "create" })} onJoin={() => openForm({ kind: "join" })} />
   );
   const summary = summaries.find((league) => league.id === leagueId);
+  // The head names the open league: yours with your rank in it, anyone else's by the name its table came with.
+  const headLeague = summary ? { name: summary.name, rank: summary.rank } : open ? { name: leagueName(open.league), rank: null } : undefined;
 
   const body = () => {
     if (leagueId === undefined || open === undefined || deleted) return <Loading label={WORDS.tableLoading} />;
@@ -160,7 +162,7 @@ export function ServerLeagues() {
   };
 
   return (
-    <LeaguesPage account={teamName ?? null} list={list}>
+    <LeaguesPage account={teamName ?? null} list={list} open={headLeague}>
       {body()}
       {form?.kind === "create" && starts.length > 0 && (
         <CreateSheet weeks={starts as ScoringWeeks} nameMax={LEAGUE_NAME_MAX} privates={privates} initialName="" onCreate={create} onClose={close} />

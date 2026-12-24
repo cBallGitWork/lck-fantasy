@@ -6,7 +6,6 @@ import type { ChaseTag, CompetitionTabs, TableTab } from "./types";
 
 export const WORDS = {
   title: SCREEN_NAME.leagues,
-  hangul: "리그",
   /** The list's sections. */
   general: "General",
   private: "Private",

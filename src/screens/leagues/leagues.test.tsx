@@ -45,17 +45,17 @@ describe("a league you made (league.html)", () => {
   );
   const out = text(table());
 
-  test("LG-048: heads with the name and, under it, the season and the week it counts from, then the tabs, the code, Copy link and Admin, then the table head (spec/08-leagues.md:200)", () => {
-    expectInOrder(out, ["Pub League", `${SEASON} · from Week 1`, "Season", "Split 1", "Split 2", "PUB-7K2Q", "Copy link", "Admin ▾", "Rank", "Team · Manager", "Captain", "Week 3", "Total"]);
+  test("LG-048: heads with the name, the season and the week it counts from, the code, Copy link and Admin on one line, then the tabs, then the table head (spec/08-leagues.md:200)", () => {
+    expectInOrder(out, ["Pub League", `${SEASON} · from Week 1`, "PUB-7K2Q", "Copy link", "Admin ▾", "Season", "Split 1", "Split 2", "Rank", "Team · Manager", "Captain", "Week 3", "Total"]);
     expect(out).not.toContain("Leave");
-    expect(html(table())).toContain(`<h2 class="panel__title"><bdi>Pub League</bdi><span class="panel__sub">${SEASON} · from Week 1</span></h2>`);
+    expect(html(table())).toContain(`<h2 class="leagues__league-name"><bdi>Pub League</bdi></h2><span class="leagues__league-sub">${SEASON} · from Week 1</span>`);
     // A split's tab names the split before the week.
-    expect(text(table({ tab: "Split 1", table: league.tables["Split 1"] }))).toContain(`Pub League${SEASON} · Split 1 · from Week 1Season`);
+    expect(text(table({ tab: "Split 1", table: league.tables["Split 1"] }))).toContain(`Pub League${SEASON} · Split 1 · from Week 1PUB-7K2Q`);
   });
 
   test("LG-807: a name with a right-to-left override is isolated, so the scoring week after it reads as written (spec/08-leagues.md:134)", () => {
     const flipped = { ...league, name: "Pub ‮League" };
-    expect(html(table({ league: flipped }))).toContain(`<h2 class="panel__title"><bdi>Pub ‮League</bdi><span class="panel__sub">${SEASON} · from Week 1</span>`);
+    expect(html(table({ league: flipped }))).toContain(`<h2 class="leagues__league-name"><bdi>Pub ‮League</bdi></h2><span class="leagues__league-sub">${SEASON} · from Week 1</span>`);
   });
 
   test("lists all 12 rows in rank order, each Captain as his team's bar and code then his name, your row with its chase tag", () => {
@@ -65,6 +65,16 @@ describe("a league you made (league.html)", () => {
       "Peanut Butter Gank",
       "Gank PlankRuth AdeT1 Faker55223",
     ]);
+  });
+
+  test("a table with no Tier, split or Remove column takes two-line rows on a narrow window; one with any of them keeps one line", () => {
+    expect([html(table()), html(table({ startMode: "removing" }))].map((markup) => markup.includes("leagues__table--lines"))).toEqual([true, false]);
+  });
+
+  test("Copy link and Admin are quiet keys beside the code, not outlined ones", () => {
+    const markup = html(table());
+    expectInOrder(markup, ['class="leagues__quiet key-bare"', "Copy link", "leagues__quiet", "Admin ▾"]);
+    expect(markup).not.toContain("outlined-key");
   });
 
   test("ranks 1 to 3 are the podium's squares, gold, silver and bronze; 4th on is a plain figure", () => {
@@ -160,7 +170,7 @@ describe("a league you're a member of (member.html)", () => {
   const out = text(<LeagueTable league={league} nameMax={LEAGUE_NAME_MAX} actions={ACTIONS} {...tableProps(league)} />);
 
   test("has Leave in place of Admin", () => {
-    expectInOrder(out, ["Flol Discord", `${SEASON} · from Week 3`, "Season", "FLOL-22XB", "Copy link", "Leave"]);
+    expectInOrder(out, ["Flol Discord", `${SEASON} · from Week 3`, "FLOL-22XB", "Copy link", "Leave", "Season"]);
     expect(out).not.toContain("Admin");
   });
 

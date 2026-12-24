@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { OutlinedKey, WarnMark } from "../../parts";
+import { QuietKey } from "./QuietKey";
 import { joinLink } from "./server";
 import type { LeagueView, PrivateLeague } from "./types";
 import { WORDS } from "./words";
@@ -30,9 +31,9 @@ export const copyLink = (league: LeagueView) => (league.kind === "private" ? cop
 
 /**
  * Copy code, Copy link: reads Copied for a moment once the clipboard holds it. A clipboard that refuses says so beside the key, after
- * the warning mark, until the next press (plate.md, States: Error).
+ * the warning mark, until the next press (plate.md, States: Error). `quiet`: the key in a league's header.
  */
-export function CopyKey({ children, onCopy }: { children: ReactNode; onCopy: () => Promise<boolean> }) {
+export function CopyKey({ children, onCopy, quiet }: { children: ReactNode; onCopy: () => Promise<boolean>; quiet?: boolean }) {
   const [result, setResult] = useState<CopyResult>(null);
   useEffect(() => {
     if (result !== "copied") return;
@@ -40,7 +41,7 @@ export function CopyKey({ children, onCopy }: { children: ReactNode; onCopy: () 
     return () => clearTimeout(timer);
   }, [result]);
   return (
-    <CopyKeyFace result={result} onPress={() => void onCopy().then((done) => setResult(done ? "copied" : "failed"))}>
+    <CopyKeyFace result={result} quiet={quiet} onPress={() => void onCopy().then((done) => setResult(done ? "copied" : "failed"))}>
       {children}
     </CopyKeyFace>
   );
@@ -50,10 +51,11 @@ export function CopyKey({ children, onCopy }: { children: ReactNode; onCopy: () 
 export type CopyResult = "copied" | "failed" | null;
 
 /** A copy key as its last press left it. */
-export function CopyKeyFace({ children, result, onPress }: { children: ReactNode; result: CopyResult; onPress: () => void }) {
+export function CopyKeyFace({ children, result, onPress, quiet = false }: { children: ReactNode; result: CopyResult; onPress: () => void; quiet?: boolean }) {
+  const Key = quiet ? QuietKey : OutlinedKey;
   return (
     <span className="leagues__copy">
-      <OutlinedKey onClick={onPress}>{result === "copied" ? WORDS.copied : children}</OutlinedKey>
+      <Key onClick={onPress}>{result === "copied" ? WORDS.copied : children}</Key>
       {result === "failed" && (
         <span className="leagues__copy-error" role="alert">
           <WarnMark />

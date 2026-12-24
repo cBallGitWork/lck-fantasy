@@ -108,10 +108,10 @@ export function refusalLine(error: unknown, zone: string): string {
   return WORDS.actionFailed;
 }
 
-/** A week a new league can count from, with its deadline's day in the manager's zone (`Week 3 · Wed 13 Jan`). */
+/** A week a new league can count from, with its deadline's day in the manager's zone (`Week 3 · 13 Jan`). */
 export const scoringWeekOf = ({ gameweek, deadline }: { gameweek: number; deadline: number }, zone: string): ScoringWeek => ({
   week: gameweek,
-  starts: momentIn(deadline, zone, { date: true, time: false }),
+  starts: momentIn(deadline, zone, { date: true, time: false, dayName: false }),
 });
 
 /**

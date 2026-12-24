@@ -14,7 +14,8 @@
 .settings__save-in {
   display: flex;
   min-height: var(--m-settings-save-bar);
-  padding: 0 var(--s-7);
+  /* Level with the page over it, on a window wider than the page too. */
+  padding: 0 max(var(--s-7), calc((100% - var(--m-page)) / 2 + var(--s-7)));
 }
 .settings__save-group {
   display: flex;

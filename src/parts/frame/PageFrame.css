@@ -1,6 +1,8 @@
 /* The columns' grid is Columns.css's; `page-frame--two` marks a page with a side column. */
-/* 48 each side, as the top bar (plate.md, Frame). */
+/* 48 each side, as the top bar, and 1440 at its widest, in the middle of a wider window (plate.md, Frame). */
 .page-frame {
+  max-width: var(--m-page);
+  margin: 0 auto;
   padding: var(--s-5) var(--s-7) var(--s-7);
 }
 /* A window narrower than the top bar's one row: 32 each side. */
@@ -51,7 +53,7 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--s-6);
-  margin: 0 var(--s-7);
+  margin: 0 max(var(--s-7), calc((100% - var(--m-page)) / 2 + var(--s-7)));
   padding: var(--s-5) 0 var(--s-6);
   border-top: var(--m-rule) solid var(--rule);
   font-size: var(--size-sub);

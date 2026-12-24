@@ -99,7 +99,7 @@
 }
 
 /* Captains and buffs by tier, under Overall's table: a Captain's share as a bar in the tier's colour, a buff's with none.
-   Its columns keep their widths: narrower than them, it scrolls in the Table part's own box. */
+   Its columns keep their widths: narrower than them, it scrolls in the Table part's own box; a phone takes two lines a row. */
 .leagues__tiers {
   margin-top: var(--s-6);
 }

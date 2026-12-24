@@ -152,7 +152,7 @@ describe("when Confirm is off", () => {
 
   test("between the splits it says when they open, then to pick the new team first (spec/03)", () => {
     const opensAt = Date.UTC(2027, 6, 7, 7, 45);
-    expect(block({ startsAnew: true, deadline: opensAt + 14 * 24 * MS_PER_HOUR, ...withTransfers({ opensAt }) }, opensAt - MS_PER_HOUR)).toBe("Transfers open Wed 7 Jul 8:45am");
+    expect(block({ startsAnew: true, deadline: opensAt + 14 * 24 * MS_PER_HOUR, ...withTransfers({ opensAt }) }, opensAt - MS_PER_HOUR)).toBe("Transfers open 7 Jul 8:45am");
     expect(block({ startsAnew: true }, DEADLINE - MS_PER_HOUR)).toBe(NEW_TEAM_FIRST);
   });
 });
@@ -167,7 +167,7 @@ test("each refusal says what didn't happen and why; one with no words is logged 
     savedOrRefused<Refusal>(async () => Promise.reject(new ConvexError({ ...refusal })), (rule) => refusedLine(rule, did, ZONE), FAILED[did]);
   expect(await refuse({ rule: "overBudget", bank: -1 })).toEqual({ refused: "Not confirmed. You're over budget." });
   expect(await refuse({ rule: "nothingToUndo" }, "undo")).toEqual({ refused: "Not undone. Your transfers have changed." });
-  expect(await refuse({ rule: "transfersLocked", opensAt: Date.UTC(2027, 6, 7, 7, 45) })).toEqual({ refused: "Not confirmed. Transfers open Wed 7 Jul 8:45am." });
+  expect(await refuse({ rule: "transfersLocked", opensAt: Date.UTC(2027, 6, 7, 7, 45) })).toEqual({ refused: "Not confirmed. Transfers open 7 Jul 8:45am." });
   expect(await refuse({ rule: "tooManyWrites", kind: "transfers", retryAt: Date.parse("2027-01-21T09:00:00Z") })).toEqual({ refused: "Not confirmed. Too many tries. Try again Thu 9:00am." });
   const logged = vi.spyOn(console, "error").mockImplementation(() => {});
   expect(await refuse({ rule: "noTransfers" })).toEqual({ refused: FAILED.confirm });

@@ -33,7 +33,7 @@ describe("the server's moves as the page's weeks", () => {
     const weeks = priceWeeksOf(READ, new Set(["player:Bdd"]), "UTC");
     expect([...weeks.keys()]).toEqual([2, 4]);
     const week = weeks.get(4)!;
-    expect(week.set).toEqual({ local: "Wed 13 Jan 10:45am" });
+    expect(week.set).toEqual({ local: "13 Jan 10:45am" });
     expect(week.rises.map((row) => [row.id, row.wasM, row.nowM, row.ownedPct, row.mine])).toEqual([["bdd", 14, 14.5, 46, true], ["guwon", 4, 4.2, null, false]]);
     expect(week.falls).toMatchObject([{ id: "kt", name: "Score", role: "coach", team: "KT", nowM: 5.5 }]);
   });

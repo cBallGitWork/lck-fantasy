@@ -7,8 +7,8 @@ import { seasonLine, WORDS } from "./words";
 /**
  * Overall: its name in the header with the season, and the split on a split's tab; the tabs, with its groups at the right on the
  * grouped tab; the table, then the pager with Find me; under it, once the week's deadline has passed, the Captains and buffs by
- * tier. Only the season's table has a Tier column: one tier for the season, none for a split (spec/08). Before gameweek 1's
- * first series is final there is no table, so no groups either.
+ * tier. Only the season's table has a Tier column: one tier for the season, none for a split (spec/08). Where there is no
+ * table yet, before the season's or a split's first points, there are no groups either.
  */
 export function OverallTable({
   league,
@@ -17,7 +17,8 @@ export function OverallTable({
   ...table
 }: { league: Extract<LeagueView, { kind: "overall" }>; group: OverallGroup; onGroup: (group: OverallGroup) => void } & TableProps) {
   const { competition } = table;
-  const grouped = table.tab === competition.groupedTab && !league.startsOn;
+  const none = !table.table && table.status === undefined;
+  const grouped = table.tab === competition.groupedTab && !league.startsOn && !none;
   return (
     <>
       <LeaguePanel

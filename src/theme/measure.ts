@@ -21,6 +21,8 @@ export const measure = {
   /** A window narrower than the top bar's one row: the pages drop to a row of their own under it, and on a phone to
    *  three rows of three, an admin's two of five (plate.md, The phone). Written out in each media query, as `phone` is. */
   barWrap: 1240,
+  /** The page at its widest, the top bar and the foot with it (plate.md, Frame). */
+  page: 1440,
   /** The top bar is 72 high (plate.md, Frame). */
   topBar: 72,
   /** A page head's figure on its backdrop, at the head's right (approved/stats/). */

@@ -3,7 +3,9 @@
   display: flex;
   align-items: center;
   gap: var(--s-6);
+  max-width: var(--m-page);
   height: var(--m-top-bar);
+  margin: 0 auto;
   padding: 0 var(--s-7);
 }
 .top-bar__word {

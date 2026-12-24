@@ -43,8 +43,8 @@ export function WeekBlock({ week }: { week: HomeWeek }) {
         <p className="home__status-total">
           <b className="num">{pointsOf(week.points)}</b>
           <span className="home__status-tags">
-            {week.buff && <Tag>{week.buff}</Tag>}
-            <FinalTag final={week.final} />
+            {week.buff && <Tag chip>{week.buff}</Tag>}
+            <FinalTag final={week.final} chip />
           </span>
         </p>
         <p className="home__status-side">

@@ -49,7 +49,7 @@ describe("your leagues (the side list)", () => {
   });
 
   test("spec/08: a new league scoring from next week has no rank in the list, as its table has none yet", () => {
-    const made = makeLeague(NEW_LEAGUE.name, 4, NEW_LEAGUE.code, NEW_TABLE, { startsOn: { week: 4, starts: "Wed 20 Jan" } });
+    const made = makeLeague(NEW_LEAGUE.name, 4, NEW_LEAGUE.code, NEW_TABLE, { startsOn: { week: 4, starts: "20 Jan" } });
     const markup = list([...LEAGUE_LIST, made.summary]);
     expectInOrder(plain(markup), ["Office Rift", "1 manager", "Create a league"]);
     expect(markup.slice(markup.indexOf("Office Rift"))).not.toContain('<b class="leagues__list-rank num">1</b>');

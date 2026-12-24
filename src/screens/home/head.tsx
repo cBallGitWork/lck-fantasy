@@ -19,7 +19,7 @@ const LONGER_NAME = 26;
 export function TeamKeys({ onPickTeam, onTransfers }: DeadlineKeys) {
   return (
     <>
-      <MainAction wide onClick={onPickTeam}>
+      <MainAction wide tall onClick={onPickTeam}>
         {WORDS.pickTeam}
       </MainAction>
       <OutlinedKey onClick={onTransfers}>{WORDS.transfers}</OutlinedKey>

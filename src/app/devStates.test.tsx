@@ -38,7 +38,7 @@ const KEY: Record<string, string> = {
   "leagues/rename": 'aria-label="League name"',
   "leagues/cap": "25 leagues already",
   "leagues/none": "None yet",
-  "leagues/soon": "Week 4 starts Wed 20 Jan",
+  "leagues/soon": "Week 4 starts 20 Jan",
   "leagues/loading": "Table loading",
   "leagues/error": "Table didn&#x27;t load",
   "leagues/unranked": 'Overall · <span class="hint">Unranked',

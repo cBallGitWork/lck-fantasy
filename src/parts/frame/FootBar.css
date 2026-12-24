@@ -21,6 +21,11 @@
   .foot-bar > * {
     min-height: var(--m-target-phone);
   }
+  /* A key's words stay on one line on the narrowest phones. */
+  .foot-bar .main-action__key {
+    padding: 0 var(--s-2);
+    white-space: nowrap;
+  }
   /* The page's foot ends clear of the bar. */
   .page-frame:has(.foot-bar) + .page-frame__foot {
     margin-bottom: var(--m-foot-bar);

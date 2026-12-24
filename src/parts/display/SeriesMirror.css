@@ -2,6 +2,16 @@
 .series-mirror__day + .series-mirror__day {
   border-top: var(--m-rule) solid var(--rule);
 }
+/* Where its block is taller than its rows, the days and their rows share what is over (Home's three columns end level). */
+.series-mirror,
+.series-mirror__day {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+.series-mirror__row {
+  flex: 1 1 auto;
+}
 /* The day, your starters on the home side, the series, your starters on the away side. */
 .series-mirror__row {
   display: grid;

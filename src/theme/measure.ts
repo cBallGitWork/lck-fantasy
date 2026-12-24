@@ -28,6 +28,20 @@ export const measure = {
   headSceneH: 96,
   /** The phone's foot bar: one row of keys, pinned to the window's foot (approved/home/, 390). */
   footBar: 76,
+  /** Home (approved/home/): the head's right side, the middle column, the keys, the week's figures and its rows. */
+  homeDue: 620,
+  homeSeries: 524,
+  homeKeys: 64,
+  homeStatus: 140,
+  homeNextRow: 48,
+  homeFactRow: 56,
+  homeFeedRow: 76,
+  homeBadge: 40,
+  homeBadgePhone: 34,
+  homeBackdrop: 232,
+  homeBackdropPhone: 132,
+  homeFactMark: 24,
+  homeNextHead: 40,
   /** The widest Riot's notice runs in the foot. */
   footNotice: 640,
   /** A region's badge in the top bar's switcher, and on a phone. */

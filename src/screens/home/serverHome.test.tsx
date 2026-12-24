@@ -150,7 +150,12 @@ describe("the page", () => {
 
   test("his own team, lineup, series, deadline, week and leagues, with nothing of the made-up season", async () => {
     const out = await page();
-    expectInOrder(out, ["Sam's Nine", "Week 3 lineup", "Zeus", "Bench", "Bidi", "Week 3 series", "HLE", "2", "KT", "Week 4 deadline", "1h30m", "Free transfers", "1", `${splitName(2)} Week 6`, "Week 3", "18", "Not final", "Average", "21", "Highest", "44", "Star", "Kiin", "Flop", "Faker", "T1 supporters"]);
+    expectInOrder(out, [
+      ...["Sam's Nine", `${splitName(2)} Week 6`, "Week 4 deadline", "1h30m", "Free transfers", "1"],
+      ...["Week 3 lineup", "Zeus", "Bench", "Bidi"],
+      ...["Week 3", "Average", "21", "18", "Not final", "Highest", "44", "Star", "Kiin", "Flop", "Faker"],
+      ...["Week 3 series", "HLE", "2", "KT", "T1 supporters"],
+    ]);
     for (const made of [HOME_LIVE.team, "Following ›", "Most captained", "Cheer or jeer"]) expect(out).not.toContain(made);
     // Nobody's profile runs on real managers yet.
     expect(await markup()).not.toContain('href="/manager/');
@@ -165,14 +170,14 @@ describe("the page", () => {
   test("before his first deadline: the lineup he picked and no points panel", async () => {
     server.reads.myWeekPoints = { ...MINE, weeks: null, week: null };
     const out = await page();
-    expectInOrder(out, ["Sam's Nine", "Week 4 lineup", "Week 4 series", "Week 4 deadline"]);
+    expectInOrder(out, ["Sam's Nine", "Week 4 deadline", "Week 4 lineup", "Week 4 series"]);
     expect(out).not.toContain("Average");
   });
 
   test("after the season's last deadline: his last week, with no countdown", async () => {
     Object.assign(server.reads, { myWeek: null, frontDoor: null, playedGames: { ...GAMES, final: true } });
     const out = await page();
-    expectInOrder(out, ["Week 3 lineup", "Week 3 series", "Week 3", "Final"]);
+    expectInOrder(out, ["Week 3 lineup", "Week 3", "Final", "Week 3 series"]);
     expect(out).not.toContain("deadline");
   });
 

@@ -28,7 +28,7 @@ export function Panel({
   /** The title's element: a heading unless the title is more than the panel's name. */
   titleAs?: "h2" | "div";
   /** What sits after the title in 14/400 (`LCK 2027 · Split 2`; approved/leagues/). */
-  sub?: string;
+  sub?: ReactNode;
   label?: string;
   flush?: boolean;
   /** A link at the band's right, as Home's `Points ›` (approved/home/). */

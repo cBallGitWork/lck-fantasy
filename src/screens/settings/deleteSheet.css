@@ -1,0 +1,39 @@
+/* The Delete account sheet. */
+.settings__lead {
+  margin-bottom: var(--s-4);
+  color: var(--quiet);
+}
+.settings__list {
+  list-style: none;
+  border-top: var(--m-rule) solid var(--rule);
+}
+.settings__list-row {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--s-2) 0;
+  border-bottom: var(--m-rule) solid var(--bar);
+}
+.settings__list-what {
+  font-weight: var(--w-semi);
+}
+.settings__warn {
+  margin-top: var(--s-4);
+}
+.settings__text-key,
+.settings__inline-key {
+  text-decoration: underline;
+  text-underline-offset: var(--s-1);
+}
+.settings__text-key {
+  min-height: var(--m-target);
+}
+.settings__inline-key {
+  font-size: var(--size-small);
+}
+.settings__sheet-keys {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}

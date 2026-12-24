@@ -1,12 +1,11 @@
 import { useId } from "react";
 import {
+  Crest,
   Deadline,
-  HangulBanner,
+  Flag,
   MainAction,
   OutlinedKey,
   PageFrame,
-  PageHead,
-  Placeholder,
   plainOptions,
   ProviderMark,
   Select,
@@ -15,8 +14,8 @@ import {
   timeIn,
   ViewToggle,
 } from "../../parts";
-import { KOREAN } from "../../../shared/region";
-import { CappedInput, LegalNames, Row, TEAM_OPTIONS } from "./form";
+import { teamName } from "../../fixtures/week3";
+import { CappedInput, Row, TEAM_OPTIONS, Value } from "./form";
 import {
   BROWSER,
   canSave,
@@ -30,8 +29,9 @@ import {
   type SettingsValues,
   type ThemeChoice,
 } from "./settings";
+import "./saveBar.css";
 import "./settings.css";
-import { browserZoneLabel, changeLine, deleteTeam, fromProvider, hoursBefore, sentTo, TAB_NAMES, THEME_NAMES, WORDS } from "./words";
+import { browserZoneLabel, changeCount, changeNames, deleteTeam, fromProvider, hoursBefore, sentTo, TAB_NAMES, THEME_NAMES, WORDS } from "./words";
 
 const ON_OFF = [
   { value: "on", label: WORDS.on },
@@ -53,7 +53,7 @@ interface SettingsProps {
   account: Account;
   /** The first deadline has passed: favourite team and country no longer change. */
   locked: boolean;
-  /** The season's cap on the team name and the banner (spec/12). */
+  /** The season's cap on the team name (spec/12). */
   nameMax: number;
   /** The next deadline, as an instant. */
   deadlineAt: string;
@@ -71,80 +71,83 @@ interface SettingsProps {
   otherTeam?: string;
 }
 
-/** Settings: the head, the four tabs, the chosen tab, the save bar while anything is unsaved, then the foot. */
+/**
+ * Settings (docs/design/approved/settings/): the word Settings over a rule the window's width, the four tabs, the chosen
+ * tab's fields as ruled rows, then the foot; while anything is unsaved, the save bar pinned to the window's foot. It
+ * opens from the team's name in the top bar, which carries the rule and shows the saved name.
+ */
 export function SettingsPage(props: SettingsProps) {
   const { tab, onTab, saved, draft, changed, onReset, onSave } = props;
   const dirty = dirtyTabs(changed);
-  const tabLabel = (t: SettingsTab) => (dirty.has(t) ? `${TAB_NAMES[t]}${WORDS.dirtyMark}` : TAB_NAMES[t]);
+  // A tab holding an unsaved change carries a dot after its word (What binds 3).
+  const tabLabel = (t: SettingsTab) => (
+    <>
+      {TAB_NAMES[t]}
+      {dirty.has(t) && <span className="settings__dot" role="img" aria-label={WORDS.unsaved} />}
+    </>
+  );
   const tabsId = useId();
   return (
-    <PageFrame screen="settings" account={saved.teamName}>
-      <PageHead title={WORDS.title} hangul={WORDS.hangul} />
-      <Tabs
-        id={tabsId}
-        label={WORDS.tabs}
-        tabs={TABS}
-        nameOf={tabLabel}
-        chosen={tab}
-        onChoose={onTab}
-      />
-      <TabPanel id={tabsId} className="settings__column">
-        {tab === "Team" && <TeamTab {...props} />}
-        {tab === "Display" && <DisplayTab {...props} />}
-        {tab === "Emails" && <EmailsTab {...props} />}
-        {tab === "Account" && <AccountTab {...props} />}
-      </TabPanel>
+    <PageFrame screen="settings" account={saved.teamName} accountOn footMore={<span className="page-frame__foot-link">{WORDS.privacyEmail}</span>}>
+      <header className="settings__head">
+        <h1 className="settings__title">{WORDS.title}</h1>
+      </header>
+      <div className="settings__work">
+        <Tabs id={tabsId} label={WORDS.tabs} tabs={TABS} nameOf={tabLabel} chosen={tab} onChoose={onTab} />
+        <TabPanel id={tabsId}>
+          {tab === "Team" && <TeamTab {...props} />}
+          {tab === "Display" && <DisplayTab {...props} />}
+          {tab === "Emails" && <EmailsTab {...props} />}
+          {tab === "Account" && <AccountTab {...props} />}
+        </TabPanel>
+      </div>
       {changed.length > 0 && (
-        <div className="settings__save-bar">
-          <span className="settings__save-line">{changeLine(changed)}</span>
-          <button type="button" className="settings__text-key key-bare" onClick={onReset}>
-            {WORDS.reset}
-          </button>
-          {/* A blank team name keeps Save grey, as sign-up's Save team. */}
-          <MainAction saves disabledReason={canSave(changed, draft) ? undefined : ""} onClick={onSave}>
-            {WORDS.save}
-          </MainAction>
+        <div className="settings__save">
+          <div className="settings__save-in">
+            <div className="settings__save-group">
+              <span className="settings__save-line">
+                <span>{changeCount(changed)}</span> <span>{changeNames(changed)}</span>
+              </span>
+              {/* A blank team name keeps Save grey, as sign-up's Save team. */}
+              <MainAction wide saves disabledReason={canSave(changed, draft) ? undefined : ""} onClick={onSave}>
+                {WORDS.save}
+              </MainAction>
+              <span className="settings__save-apart">
+                <button type="button" className="settings__reset key-bare" onClick={onReset}>
+                  {WORDS.reset}
+                </button>
+              </span>
+            </div>
+          </div>
         </div>
       )}
-      <LegalFoot />
     </PageFrame>
   );
 }
 
-/** Your team's banner as Profile shows it, redrawn as you type: the hangul in the favourite team's colours and the team name (favourite team and country are the rows below). */
-function Banner({ values }: { values: SettingsValues }) {
-  return (
-    <div className="settings__banner">
-      {values.banner ? (
-        <HangulBanner hangul={values.banner} team={values.favouriteTeam} className="settings__banner-hangul" />
-      ) : (
-        <span className="settings__banner-hangul settings__banner-hangul--empty" lang="ko">
-          {WORDS.emptyBanner}
-        </span>
-      )}
-      <b className="settings__banner-name">{values.teamName}</b>
-    </div>
-  );
-}
-
-/** Team: name, hangul banner and its preview (none in the LEC, spec/16), favourite team, country, both greyed once `locked`. */
+/**
+ * Team: name, favourite team, country. Once `locked`, the last two are each their one value, the crest or the flag and
+ * the name, with the lock line under the label; before then each is picked from a list.
+ */
 function TeamTab({ draft, onChange, locked, nameMax, countries }: SettingsProps) {
   return (
     <section>
       <Row label={WORDS.teamName}>
         <CappedInput label={WORDS.teamName} value={draft.teamName} max={nameMax} onChange={(teamName) => onChange({ teamName })} />
       </Row>
-      {KOREAN && (
-        <Row label={WORDS.banner} note={WORDS.optional}>
-          <CappedInput label={WORDS.banner} value={draft.banner} max={nameMax} onChange={(banner) => onChange({ banner })} />
-          <Banner values={draft} />
-        </Row>
-      )}
-      <Row label={WORDS.favouriteTeam}>
-        <Select label={WORDS.favouriteTeam} value={draft.favouriteTeam} options={TEAM_OPTIONS} locked={locked} onChange={(favouriteTeam) => onChange({ favouriteTeam })} />
+      <Row label={WORDS.favouriteTeam} locked={locked}>
+        {locked ? (
+          <Value mark={<Crest team={draft.favouriteTeam} size="settingsCrest" />}>{teamName(draft.favouriteTeam)}</Value>
+        ) : (
+          <Select label={WORDS.favouriteTeam} value={draft.favouriteTeam} options={TEAM_OPTIONS} onChange={(favouriteTeam) => onChange({ favouriteTeam })} />
+        )}
       </Row>
-      <Row label={WORDS.country}>
-        <Select label={WORDS.country} value={draft.country} options={plainOptions(countries)} locked={locked} onChange={(country) => onChange({ country })} />
+      <Row label={WORDS.country} locked={locked}>
+        {locked ? (
+          <Value mark={<Flag country={draft.country} className="settings__flag" />}>{draft.country}</Value>
+        ) : (
+          <Select label={WORDS.country} value={draft.country} options={plainOptions(countries)} onChange={(country) => onChange({ country })} />
+        )}
       </Row>
     </section>
   );
@@ -158,7 +161,7 @@ function DisplayTab({ draft, onChange, browserZone, zones, deadlineAt }: Setting
     <section>
       <Row label={WORDS.timeZone}>
         <Select label={WORDS.timeZone} value={draft.timeZone} options={zoneOptions} onChange={(timeZone) => onChange({ timeZone })} />
-        <p className="settings__sub quiet">
+        <p className="settings__sub">
           <Deadline {...deadline} />
         </p>
       </Row>
@@ -186,7 +189,7 @@ function EmailsTab({ draft, onChange, account, reminderHours }: SettingsProps) {
     <section>
       <OnOffRow label={WORDS.deadlineReminder} when={hoursBefore(reminderHours)} on={draft.deadlineReminder} onChoose={(deadlineReminder) => onChange({ deadlineReminder })} />
       <OnOffRow label={WORDS.weeklyRecap} when={WORDS.recapWhen} on={draft.weeklyRecap} onChoose={(weeklyRecap) => onChange({ weeklyRecap })} />
-      <p className="settings__sub quiet settings__sent-to">{sentTo(account.email)}</p>
+      <p className="settings__sent-to">{sentTo(account.email)}</p>
     </section>
   );
 }
@@ -203,7 +206,7 @@ function AccountTab({ account, onSignOut, onDownload, onDelete, region, otherTea
                 <ProviderMark provider={account.provider} />
                 {account.email}
               </span>
-              <span className="quiet">{fromProvider(account.provider)}</span>
+              <span className="settings__from">{fromProvider(account.provider)}</span>
             </span>
             <OutlinedKey onClick={onSignOut}>{WORDS.signOut}</OutlinedKey>
           </span>
@@ -222,14 +225,5 @@ function AccountTab({ account, onSignOut, onDownload, onDelete, region, otherTea
         </span>
       </div>
     </>
-  );
-}
-
-function LegalFoot() {
-  return (
-    <div className="settings__foot quiet">
-      <LegalNames />
-      <Placeholder word={WORDS.privacyEmail} />
-    </div>
   );
 }

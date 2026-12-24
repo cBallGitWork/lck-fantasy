@@ -1,105 +1,176 @@
-/* Settings (docs/design/approved/settings/): one 960 column of label-and-control rows. */
-.settings__column {
-  width: var(--m-reading);
-  max-width: 100%;
-  margin-top: var(--s-5);
+/* Settings, drawn to docs/design/approved/settings/ (page.html). Every value is a token. The phone is the theme's
+   `measure.phone`, a window narrower than the top bar's one row `measure.barWrap` (a media query can't read a token). */
+/* The foot's rule is the rule under the last field, and the page ends at the foot. */
+.page-frame[data-screen="settings"] {
+  padding-bottom: 0;
 }
-.settings__column section {
-  padding: var(--s-1) 0 var(--s-2);
-  margin-bottom: var(--s-5);
+/* The head (What binds 2): the word Settings alone. */
+.settings__head {
+  padding-bottom: var(--s-5);
 }
-.settings__row {
-  display: grid;
-  grid-template-columns: calc(var(--s-7) * 3) minmax(0, 1fr);
-  gap: var(--s-4);
-  align-items: center;
-  padding: var(--s-3) 0;
-  border-bottom: var(--m-rule) solid var(--bar);
+.settings__title {
+  font-size: var(--size-title);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
 }
-.settings__row:last-of-type {
-  border-bottom: 0;
-}
-.settings__label {
-  align-self: start;
-  padding-top: var(--s-2);
-  color: var(--quiet);
-}
-.settings__label-note {
-  display: block;
-  font-size: var(--size-small);
+/* The rule under the head runs the window's width, past the frame's sides. */
+.settings__work {
+  margin: 0 calc(var(--s-7) * -1);
+  padding: 0 var(--s-7);
+  border-top: var(--m-rule-bold) solid var(--ink);
 }
 
-/* Fields: a capped text field with its count, and a dropdown. */
-.settings__input,
-.settings__email {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--s-3);
-  height: var(--m-row);
-  padding: 0 var(--s-3);
-  border: var(--m-rule) solid var(--ink);
-  background: var(--ground) fixed;
+/* The tabs (What binds 3): one row in capitals in the display face, the one you are on heavier with a rule under it,
+   a thin rule under the row. */
+.settings__work .tabs {
+  align-items: stretch;
+  gap: var(--s-6);
+  height: var(--m-settings-tabs);
+  margin-top: 0;
 }
-.settings__input-text {
+.settings__work .tabs__tab {
+  display: flex;
+  align-items: center;
+  margin-bottom: calc(var(--m-rule) * -1);
+  padding: var(--m-rule-bold) 0 0;
+  border-bottom: var(--m-rule-bold) solid transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--size-lead);
+  font-weight: var(--w-regular);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.settings__work .tabs__tab--on {
+  font-weight: var(--w-black);
+  border-bottom-color: var(--ink);
+}
+/* The dot after a tab that holds an unsaved change. */
+.settings__dot {
+  flex: none;
+  width: var(--m-dot);
+  height: var(--m-dot);
+  margin-left: var(--s-2);
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* A field (What binds 4): a ruled row, its label at the left, its value or control on one line to its right. */
+.settings__row {
+  display: grid;
+  grid-template-columns: var(--m-settings-label) minmax(0, 1fr);
+  align-items: center;
+  padding: var(--s-6) 0;
+}
+.settings__row + .settings__row {
+  border-top: var(--m-rule) solid var(--rule);
+}
+.settings__label {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--size-body);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* A locked field (What binds 8): the padlock and its line under the label. */
+.settings__lock {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-snug);
+}
+.settings__padlock {
+  flex: none;
+  width: var(--m-settings-lock);
+  height: var(--m-settings-lock);
+}
+/* A list or a set of keys keeps the team name's width. */
+.settings__control > .select {
+  max-width: var(--m-settings-field);
+}
+
+/* The team's name (What binds 5): a tinted strip with a heavy rule under it, never a frame; its count at its end. */
+.settings__field {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  max-width: var(--m-settings-field);
+  height: var(--m-settings-field-h);
+  padding: 0 var(--s-4);
+  background: var(--bar);
+  box-shadow: inset 0 calc(var(--m-rule-bold) * -1) 0 var(--ink);
+}
+.settings__field-text {
   flex: 1;
   min-width: 0;
+  height: 100%;
   font: inherit;
+  font-size: var(--size-head);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-snug);
   color: var(--ink);
   background: none;
   border: 0;
 }
-
-.settings__sub {
-  margin-top: var(--s-2);
+.settings__count {
+  flex: none;
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
 }
-.settings__sent-to {
-  padding-top: var(--s-2);
-}
 
-/* The hangul banner, as Profile draws it. */
-.settings__banner {
+/* A locked choice is its one value (What binds 6 and 7): the crest or the flag, then the name, drawn the one way. */
+.settings__value {
   display: flex;
   align-items: center;
-  gap: var(--s-5);
-  margin-top: var(--s-3);
-  padding: var(--s-3) var(--s-4);
-  background: var(--screen);
-  border-bottom: var(--s-1) solid var(--rule);
-  --ink: var(--plate-ink);
-  --on-ink: var(--plate);
-  --quiet: var(--plate-quiet);
-  color: var(--plate-ink);
+  gap: var(--s-4);
+  font-size: var(--size-mark);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
 }
-.settings__banner-hangul {
-  font-size: var(--size-head);
-  font-weight: var(--w-bold);
+.settings__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--m-settings-flag);
 }
-/* Its word stands where the banner will, as tall (HangulBanner.css), so the first letter moves nothing. */
-.settings__banner-hangul--empty {
-  padding-block: var(--s-1);
-  border-bottom: var(--s-1) solid transparent;
-  line-height: var(--lh-snug);
-  color: var(--quiet);
-}
-.settings__banner-name {
-  display: block;
-  color: var(--ink);
-  font-size: var(--size-body);
+.settings__flag {
+  width: var(--m-settings-flag);
 }
 
+/* Display, Emails and Account (drawn before the reskin): their facts, in the same rows. */
+.settings__sub {
+  margin-top: var(--s-3);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+}
+.settings__sent-to {
+  padding: var(--s-5) 0 var(--s-6);
+  border-top: var(--m-rule) solid var(--rule);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+}
 /* The switch and Account's keys wrap on a narrow window rather than widen the page (#592). */
 .settings__switch {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s-4);
+  max-width: var(--m-settings-field);
 }
 .settings__switch-when {
   flex: 1;
+  font-weight: var(--w-semi);
 }
-
-/* Account. */
 .settings__acts {
   display: flex;
   flex-wrap: wrap;
@@ -107,98 +178,110 @@
   gap: var(--s-5);
 }
 .settings__email {
-  flex: 1;
-  color: var(--quiet);
-  border-color: var(--rule);
-}
-.settings__danger {
-  margin-top: var(--s-5);
-  padding-top: var(--s-4);
-  border-top: var(--m-rule) solid var(--rule);
-}
-
-/* The save bar, then the foot. */
-.settings__save-bar {
-  width: var(--m-reading);
-  max-width: 100%;
-  margin-top: var(--s-1);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-4);
-  padding: var(--s-3) var(--s-4);
-  background: var(--ground) fixed;
-  border: var(--m-rule) solid var(--ink);
+  gap: var(--s-2) var(--s-4);
+  min-width: 0;
+  font-size: var(--size-lead);
+  font-weight: var(--w-bold);
+  overflow-wrap: anywhere;
 }
-.settings__save-line {
-  flex: 1;
-}
-.settings__text-key,
-.settings__inline-key {
-  text-decoration: underline;
-  text-underline-offset: var(--s-1);
-}
-.settings__text-key {
-  min-height: var(--m-target);
-}
-.settings__foot {
-  display: flex;
-  align-items: center;
-  gap: var(--s-5);
-  margin-top: var(--s-5);
-}
-.settings__go {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--m-target);
-  margin-right: var(--s-4);
-  color: var(--ink);
-}
-.settings__foot .settings__go {
-  margin-right: 0;
-}
-/* The Delete account sheet. */
-.settings__lead {
-  margin-bottom: var(--s-4);
-  color: var(--quiet);
-}
-.settings__list {
-  list-style: none;
-  border-top: var(--m-rule) solid var(--rule);
-}
-.settings__list-row {
-  display: flex;
-  justify-content: space-between;
-  padding: var(--s-2) 0;
-  border-bottom: var(--m-rule) solid var(--bar);
-}
-.settings__list-what {
+.settings__from {
+  font-size: var(--size-sub);
   font-weight: var(--w-semi);
 }
-
-.settings__warn {
-  margin-top: var(--s-4);
+.settings__public {
+  font-weight: var(--w-semi);
 }
-.settings__inline-key {
-  font-size: var(--size-small);
-}
-.settings__sheet-keys {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: var(--s-3);
-  margin-top: var(--s-5);
+/* Leaving the service: its own quiet step at the foot of Account. */
+.settings__danger {
+  padding: var(--s-6) 0;
+  border-top: var(--m-rule) solid var(--rule);
 }
 
-/* The phone: each row's label over its value, and a long email wraps, never widening the page (#592). */
+/* A window narrower than the top bar's one row: 32 each side, as the frame. */
+@media (max-width: 1240px) {
+  .settings__work {
+    margin: 0 calc(var(--s-6) * -1);
+    padding: 0 var(--s-6);
+  }
+}
+/* The phone (What binds 12 to 16): a field's label stands over its control; the bar at the foot is one row. */
 @media (max-width: 600px) {
+  .settings__head {
+    padding-bottom: var(--s-2);
+  }
+  .settings__title {
+    font-size: var(--size-head);
+  }
+  .settings__work {
+    margin: 0 calc(var(--s-4) * -1);
+    padding: 0 var(--s-4);
+  }
+  /* The four tabs in one row across the width. */
+  .settings__work .tabs {
+    justify-content: space-between;
+    gap: 0;
+    height: var(--m-settings-tabs-phone);
+  }
+  .settings__work .tabs__tab {
+    padding: var(--m-rule-bold) var(--m-rule-heavy) 0;
+    font-size: var(--size-small);
+  }
+  .settings__dot {
+    margin-left: var(--s-1);
+  }
   .settings__row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--s-2);
+    display: block;
+    padding: var(--s-4) 0;
+  }
+  .settings__name {
+    margin-bottom: var(--s-3);
+  }
+  .settings__label {
+    font-size: var(--size-sub);
+  }
+  .settings__lock {
+    margin-top: var(--s-2);
+  }
+  /* The field takes the width; its count sits under its right corner, so twenty wide letters have the whole field. */
+  .settings__field {
+    display: block;
+    max-width: none;
+    height: auto;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .settings__field-text {
+    display: block;
+    width: 100%;
+    height: var(--m-settings-field-h-phone);
+    padding: 0 var(--s-3);
+    font-size: var(--size-lead);
+    background: var(--bar);
+    box-shadow: inset 0 calc(var(--m-rule-bold) * -1) 0 var(--ink);
+  }
+  .settings__count {
+    display: block;
+    margin-top: var(--s-2);
+    text-align: right;
+  }
+  .settings__value {
+    gap: var(--s-3);
+    font-size: var(--size-head);
+    /* The crest takes its phone measure wherever the part reads it. */
+    --m-settings-crest: var(--m-settings-crest-phone);
+  }
+  .settings__mark,
+  .settings__flag {
+    width: var(--m-settings-flag-phone);
+  }
+  .settings__control > .select {
+    max-width: none;
   }
   .settings__email {
-    flex-wrap: wrap;
-    height: auto;
-    min-height: var(--m-row);
-    overflow-wrap: anywhere;
+    font-size: var(--size-body);
   }
 }

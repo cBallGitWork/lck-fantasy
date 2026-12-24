@@ -54,7 +54,7 @@ const KEY: Record<string, string> = {
   "perfect-game/rift": 'href="/player/faker"',
   "perfect-game/card": 'class="lineup"',
   "price-changes/patch": "Week 4",
-  "settings/settings": "1 change: hangul banner",
+  "settings/settings": 'value="Baron Steal Club"',
   "settings/display": "Time zone",
   "settings/emails": "Deadline reminder",
   "settings/account": "Sign out",

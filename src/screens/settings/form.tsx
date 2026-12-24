@@ -1,48 +1,63 @@
 import type { ReactNode } from "react";
 import { TEAMS, type TeamCode } from "../../fixtures/week3";
-import { GoLink } from "../../parts";
-import { PATHS } from "../../paths";
-import { capName } from "../../../shared/names";
+import { capName, nameLength } from "../../../shared/names";
 import { counter } from "./settings";
-import { WORDS } from "./words";
+import { countOf, WORDS } from "./words";
 
-// Settings' form pieces.
+// Settings' form pieces (docs/design/approved/settings/, What binds 4 to 8).
 
-/** A row of the form: its label at the left, the control at the right. */
-export function Row({ label, note, children }: { label: string; note?: string; children: ReactNode }) {
+/** A small padlock, before a locked field's line. */
+function Padlock() {
+  return (
+    <svg className="settings__padlock" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <rect x="3" y="7" width="10" height="7.5" fill="currentColor" />
+    </svg>
+  );
+}
+
+/**
+ * A field: a ruled row, its label at the left in capitals and its value or control starting on one line to its right;
+ * on a phone the label over the control. `locked` puts the padlock and its line under the label.
+ */
+export function Row({ label, locked = false, children }: { label: string; locked?: boolean; children: ReactNode }) {
   return (
     <div className="settings__row">
-      <span className="settings__label">
-        {label}
-        {note && <small className="settings__label-note">{note}</small>}
-      </span>
-      <div>{children}</div>
+      <div className="settings__name">
+        <span className="settings__label">{label}</span>
+        {locked && (
+          <span className="settings__lock">
+            <Padlock />
+            {WORDS.locked}
+          </span>
+        )}
+      </div>
+      <div className="settings__control">{children}</div>
     </div>
   );
 }
 
-/** A text field capped at `max` characters, the season's name cap, its count at the right. */
+/** The team's name: a tinted strip with a heavy rule under it, capped at `max` characters, the season's name cap, its
+ *  count at the strip's right end; on a phone the count sits under the strip's right corner. */
 export function CappedInput({ label, value, max, onChange }: { label: string; value: string; max: number; onChange: (value: string) => void }) {
   return (
-    <span className="settings__input">
-      <input className="settings__input-text" aria-label={label} value={value} onChange={(e) => onChange(capName(e.target.value, max))} />
-      <span className="quiet num">{counter(value, max)}</span>
+    <span className="settings__field">
+      <input className="settings__field-text" aria-label={label} value={value} onChange={(e) => onChange(capName(e.target.value, max))} />
+      <span className="settings__count num" aria-label={countOf(nameLength(value), max)}>
+        {counter(value, max)}
+      </span>
     </span>
   );
 }
 
-export const TEAM_OPTIONS = (Object.keys(TEAMS) as TeamCode[]).map((code) => ({ value: code, label: TEAMS[code] }));
-
-/** Links to Privacy and Terms, the plain pages of docs/legal/; the privacy email waits for Flol's domain. */
-export function LegalNames() {
+/** A locked choice is its one value: its mark (the team's crest, the country's flag), then its name. */
+export function Value({ mark, children }: { mark: ReactNode; children: ReactNode }) {
   return (
-    <>
-      <GoLink go={{ to: PATHS.privacy }} className="settings__go">
-        {WORDS.privacy}
-      </GoLink>
-      <GoLink go={{ to: PATHS.terms }} className="settings__go">
-        {WORDS.terms}
-      </GoLink>
-    </>
+    <div className="settings__value">
+      <span className="settings__mark">{mark}</span>
+      <span>{children}</span>
+    </div>
   );
 }
+
+export const TEAM_OPTIONS = (Object.keys(TEAMS) as TeamCode[]).map((code) => ({ value: code, label: TEAMS[code] }));

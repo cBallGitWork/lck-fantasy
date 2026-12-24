@@ -35,6 +35,8 @@ export function PageFrame({
   screen,
   active,
   account,
+  accountOn,
+  footMore,
   side,
   wideSide,
   stickMain,
@@ -51,6 +53,10 @@ export function PageFrame({
   /** The account menu's team name; null for a visitor, as it is for anyone known signed out. On a
    *  deployment every page shows the server's name for the signed-in manager instead (`useSignIn`). */
   account: string | null;
+  /** The page opens from the account menu (Settings): the team's name carries the top bar's rule. */
+  accountOn?: boolean;
+  /** What this page's foot holds after Help, Privacy and Terms (Settings' privacy email). */
+  footMore?: ReactNode;
   side?: ReactNode;
   /** Transfers' frame: a 424 side column, and the main column kept on screen while the side scrolls (approved/transfers/). */
   wideSide?: boolean;
@@ -70,7 +76,7 @@ export function PageFrame({
       <a className="page-frame__skip" href={`#${MAIN_ID}`}>
         {WORDS.skip}
       </a>
-      <TopBar active={active} account={shownAccount} seriesLive={seriesLive} onLogIn={onLogIn} />
+      <TopBar active={active} account={shownAccount} accountOn={accountOn} seriesLive={seriesLive} onLogIn={onLogIn} />
       <OfflineLine />
       <div
         className={cx("page-frame", side !== undefined && "page-frame--two columns", wideSide && "page-frame--wide-side", (wideSide || stickMain) && "page-frame--stick", stackNarrow && "page-frame--stack-narrow")}
@@ -89,6 +95,7 @@ export function PageFrame({
               {SCREEN_NAME[key]}
             </GoLink>
           ))}
+          {footMore}
         </nav>
       </footer>
     </>

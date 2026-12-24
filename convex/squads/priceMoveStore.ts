@@ -11,6 +11,7 @@ import { internal } from "../_generated/api";
 import { internalAction, internalMutation, internalQuery, type ActionCtx, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { hasOpenAlert, raiseAlert } from "../admin/alerts";
 import { isSim, markPlaying, now } from "../admin/clock";
+import { testManagersDue } from "../admin/testManagerDeadline";
 import { errorText } from "../helpers";
 import { sum } from "../../shared/sum";
 import { JOB_CHECKS, watchedJob } from "../outbound/healthchecks";
@@ -67,21 +68,21 @@ export const movePrices = internalAction({
   },
 });
 
-/**
- * The real site's deadline job, on the server's clock (spec/02 and spec/03, After a deadline): each
- * season's latest passed deadline whose move hasn't run gets it, straight after, in its own run. Only
- * the latest: once the next deadline passes, an earlier move is too late, so none is run late.
- * The sim's presses run their own moves at each deadline they pass, so it does nothing there.
- */
+/** The real site's deadline job, on the server's clock (spec/02 and spec/03, After a deadline): each season's
+ *  latest passed deadline whose move hasn't run gets it, straight after, in its own run; an earlier one is
+ *  too late, so none is run late. Once it is stored and the next week's transfers open, its test managers
+ *  make that week, once (#890). The sim's presses do both themselves, so it does nothing there. */
 export const moveDuePrices = internalMutation({
   args: {},
   handler: async (ctx) => {
     if (isSim()) return;
     const at = await now(ctx);
     for (const season of await ctx.db.query("seasons").collect()) {
-      const due = (await gameweeksOf(ctx, season._id)).filter((gw) => deadlinePassed(gw.deadline, at)).at(-1);
-      if (due === undefined || (await moveRun(ctx, season._id, due.number)) !== null) continue;
-      await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.moveAtDeadline, { season: season._id, gameweek: due.number });
+      const gameweeks = await gameweeksOf(ctx, season._id);
+      const due = gameweeks.filter((gw) => deadlinePassed(gw.deadline, at)).at(-1);
+      if (due === undefined) continue;
+      if ((await moveRun(ctx, season._id, due.number)) === null) await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.moveAtDeadline, { season: season._id, gameweek: due.number });
+      else if (await testManagersDue(ctx, season._id, gameweeks, at)) await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season: season._id });
     }
   },
 });

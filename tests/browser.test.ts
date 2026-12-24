@@ -223,7 +223,9 @@ test("Compare opens with focus on the first key drawn: Close on the desk, Change
   // The phone's own Change comes first in its pinned row, and is hidden on the desk.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload({ waitUntil: "commit" });
-  await expectFocus(page.locator(".modal__act").getByRole("button", { name: COMPARE_WORDS.change }), "the phone's Change");
+  const change = page.locator(".modal__act").getByRole("button", { name: COMPARE_WORDS.change });
+  await change.waitFor(DRAWN);
+  await expectFocus(change, "the phone's Change");
   await page.close();
 }, 180_000);
 

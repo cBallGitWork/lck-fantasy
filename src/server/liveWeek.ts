@@ -56,7 +56,8 @@ type Reading = NonNullable<LiveGame["reading"]>;
 type ReadGame = LiveGame & { reading: Reading; number: number };
 
 const samePair = (a: readonly (string | null)[], b: readonly (string | null)[]) => a.length === b.length && a.every((team) => b.includes(team));
-const known = (teams: readonly (string | null)[]): teams is [string, string] => teams.length === 2 && !teams.includes(null);
+/** Both sides of a series are known: a knockout's may not be yet. */
+export const known = (teams: readonly (string | null)[]): teams is [string, string] => teams.length === 2 && !teams.includes(null);
 
 /** The week: `live` is every game with a feed, `schedule` the league page's series, `best` how many games of a series count. */
 export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedule: readonly WeekSeries[], best: number): ShownWeek {

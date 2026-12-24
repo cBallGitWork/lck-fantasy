@@ -1,4 +1,4 @@
-import { REGION_KEY, SITE_REGIONS } from "../../../shared/region";
+import { REGION, REGION_KEY, SITE_REGIONS } from "../../../shared/region";
 import { PATHS, PRODUCT, SCREEN_NAME } from "../../paths";
 import { GoLink } from "../controls/GoLink";
 import { Menu, type MenuItem } from "../controls/Menu";
@@ -19,6 +19,9 @@ const VISITOR_ITEMS: readonly TopBarItem[] = ["stats", "hub"];
 
 /** The team-name ▾ menu: Settings, and Help (spec/12, Help). */
 export const ACCOUNT_MENU: MenuItem[] = (["settings", "help"] as const).map((key) => ({ label: SCREEN_NAME[key], go: { to: PATHS[key] } }));
+
+/** An item's word in the bar: a page's name, but the league's own page reads as its league, `LCK` or `LEC` (Craig, 24 Dec 2026). */
+const itemName = (key: TopBarItem) => (key === "hub" ? REGION.name : SCREEN_NAME[key]);
 
 /**
  * The region switcher: each region the site opens with its badge, the one you are in underlined. A site
@@ -83,7 +86,7 @@ export function TopBar({
             className={cx("top-bar__item", key === active && "top-bar__item--on", key === "live" && seriesLive && "top-bar__item--live")}
             current={key === active}
           >
-            {SCREEN_NAME[key]}
+            {itemName(key)}
           </GoLink>
         ))}
       </div>

@@ -44,7 +44,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     const out = text(<FrontDoor {...props} />);
     expectInOrder(out, [
       "Stats",
-      "Schedule",
+      "LCK",
       "Log in ›",
       "Pick your squad",
       "스쿼드 선택",

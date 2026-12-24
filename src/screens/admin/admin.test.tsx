@@ -44,24 +44,24 @@ const alert = (fields: Partial<Alert>): Alert => ({
 });
 
 describe("the admin section (#398)", () => {
-  test("the Sim tab shows the sim's date in the admin's own time, and its three keys", () => {
+  test("the Sim tab shows the sim's date in the admin's own time, and its keys", () => {
     const state = { sim: true, now: kst(16, 0), gamesLeft: true, weekLeft: false, playing: false, replaying: 0, start: null } as const;
     const out = html(page(state));
     expect(out).toContain('data-screen="admin"');
     expect(text(page(state))).toContain("Sim date: Fri 15 Jan 3:00pm");
     expect(out).not.toContain("KST");
-    expect(keys(out)).toEqual([WORDS.nextDay, WORDS.playToEnd, WORDS.wipe]);
+    expect(keys(out)).toEqual([WORDS.nextDay, WORDS.weekEnd, WORDS.playToEnd, WORDS.wipe]);
   });
 
   test("the keys are greyed out once no game is left", () => {
     const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: false, weekLeft: false, playing: false, replaying: 0, start: null }));
-    expect(out.match(/disabled=""/g)).toHaveLength(2);
+    expect(out.match(/disabled=""/g)).toHaveLength(3);
     expect(out).toContain(WORDS.noGamesLeft);
   });
 
   test("the keys are greyed out until the day's replays are final, saying how many are left", () => {
     const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: true, weekLeft: false, playing: false, replaying: 2, start: null }));
-    expect(out.match(/disabled=""/g)).toHaveLength(2);
+    expect(out.match(/disabled=""/g)).toHaveLength(3);
     expect(out).toContain(WORDS.replaying(2));
     expect(WORDS.replaying(1)).toBe("1 game replaying");
   });
@@ -89,7 +89,7 @@ describe("the admin section (#398)", () => {
 
   test("the keys are greyed out while the last press is still playing (#768)", () => {
     const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: true, weekLeft: false, playing: true, replaying: 0, start: null }));
-    expect(out.match(/disabled=""/g)).toHaveLength(3);
+    expect(out.match(/disabled=""/g)).toHaveLength(4);
     expect(out).toContain(WORDS.pressing);
   });
 

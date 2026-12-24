@@ -45,7 +45,7 @@
       "freePerGameweek": 1,
       "bankCap": 3,
       "hitPoints": 6,
-      "freeAfterUnlimited": 2,
+      "freeAfterUnlimited": 3,
       "reopenDays": 14,
       "loadingMinutes": 60
     },
@@ -399,7 +399,7 @@
       "split": 1,
       "teamCap": 3,
       "budget": 110000000,
-      "unlimitedTransfers": true
+      "unlimitedTransfers": false
     },
     {
       "name": "Legend and Rise",
@@ -413,7 +413,7 @@
       "split": 2,
       "teamCap": 3,
       "budget": 110000000,
-      "unlimitedTransfers": true
+      "unlimitedTransfers": false
     }
   ],
   "gameweeks": [

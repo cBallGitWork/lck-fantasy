@@ -29,6 +29,12 @@ describe("the LEC's 2027 season in data/lec", () => {
     expect(overallSplits(LEC_2027.settings)).toBe(false);
   });
 
+  test("its Playoffs loosen the team cap to 3 and the budget to €110m, and no stage has unlimited transfers (spec/16; Craig, 21 Dec 2026)", () => {
+    expect(LEC_2027.stages!.map((s) => [s.name, s.teamCap, s.budget, s.unlimitedTransfers])).toEqual([
+      ["Regular season", 2, 100_000_000, false], ["Playoffs", 3, 110_000_000, false],
+    ]);
+  });
+
   test("its live feed reads the LEC's league page, never the LCK's", () => {
     expect(LEC_2027.settings.live.leagueSlug).toBe("lec");
     expect(LEC_2027.settings.live.leagueSlug).not.toBe(LCK_2027.settings.live.leagueSlug);

@@ -3,7 +3,7 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { entryTotals, pointsTotals } from "./entryGameweeks";
 import { ENTRIES_PER_PAGE } from "./pointsStore";
-import { BRO_SQUAD, settleAll, SQUAD_PRICE, T1_SQUAD, threeTransfers, world, type Row } from "./pointsStore.fixture";
+import { BRO_SQUAD, settleAll, SQUAD_PRICE, T1_SQUAD, fourTransfers, world, type Row } from "./pointsStore.fixture";
 import { gameweekOf } from "./gameweek";
 import { patchGameweek } from "./gameweek.setup";
 import { multiplied } from "../squads/carry";
@@ -59,8 +59,8 @@ describe("each entry's gameweek points, stored (#622)", () => {
   test("the hits come off the total and are stored beside it", async () => {
     const w = await world();
     const ace = await w.entry("Ace", BRO_SQUAD);
-    // Three transfers in gameweek 2, after gameweek 1's unlimited: 2 free and one hit.
-    await threeTransfers(w.t, ace, 2);
+    // Four transfers in gameweek 2, after gameweek 1's unlimited: 3 free and one hit.
+    await fourTransfers(w.t, ace, 2);
     await storePoints(w, 2);
     // Nobody plays in gameweek 2: the −6 alone.
     expect(await rowsOf(w, 2)).toMatchObject([{ points: -6, hitPoints: 6 }]);
@@ -118,12 +118,12 @@ describe("the tie chain stored with each week (spec/08, Tables; #38)", () => {
     const w = await world();
     const ace = await w.entry("Ace", BRO_SQUAD);
     // Gameweek 1 is the split's first and Ace's own: unlimited. Gameweek 2 has a limit.
-    await threeTransfers(w.t, ace, 1);
-    await threeTransfers(w.t, ace, 2);
+    await fourTransfers(w.t, ace, 1);
+    await fourTransfers(w.t, ace, 2);
     await storePoints(w, 1);
     await storePoints(w, 2);
     expect(await rowsOf(w, 1)).toMatchObject([{ transfers: 0 }]);
-    expect(await rowsOf(w, 2)).toMatchObject([{ transfers: 3 }]);
+    expect(await rowsOf(w, 2)).toMatchObject([{ transfers: 4 }]);
   });
 
   test("the Captain's points, the multiplier included: Clozer's week as Points scores it, carried", async () => {

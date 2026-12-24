@@ -13,7 +13,7 @@
     },
     "budget": 100000000,
     "autoFillGap": 2000000,
-    "transfers": { "freePerGameweek": 1, "bankCap": 3, "hitPoints": 6, "freeAfterUnlimited": 2, "reopenDays": 14, "loadingMinutes": 60 },
+    "transfers": { "freePerGameweek": 1, "bankCap": 3, "hitPoints": 6, "freeAfterUnlimited": 3, "reopenDays": 14, "loadingMinutes": 60 },
     "carryMultiplier": 1.5,
     "buffs": [
       { "name": "Bench Boost", "effect": "benchBoost", "perSplit": 1 },
@@ -113,7 +113,7 @@
   },
   "stages": [
     { "name": "Regular season", "split": 1, "teamCap": 2, "budget": 100000000, "unlimitedTransfers": false },
-    { "name": "Playoffs", "split": 1, "teamCap": 3, "budget": 110000000, "unlimitedTransfers": true }
+    { "name": "Playoffs", "split": 1, "teamCap": 3, "budget": 110000000, "unlimitedTransfers": false }
   ],
   "gameweeks": [
     { "number": 1, "split": 1, "deadline": "2027-01-15T15:45:00Z", "state": "toCome", "stage": "Regular season" },

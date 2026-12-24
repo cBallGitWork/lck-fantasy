@@ -6,7 +6,7 @@ import lckTeams from "../../data/lck/teams.json";
 import lecTeams from "../../data/lec/teams.json";
 
 /** Each competition's teams by code, with the Oracle's Elixir id their stored row keeps. */
-const TEAMS_BY_COMPETITION: Record<string, readonly { code: string; oeId: string; pastOeIds?: string[] }[]> = {
+const TEAMS_BY_COMPETITION: Record<string, readonly { code: string; oeId: string; pastOeIds?: string[]; coaches?: Record<string, string> }[]> = {
   LCK: lckTeams.teams,
   LEC: [...lecTeams.teams, ...lecTeams.pastTeams],
 };
@@ -22,6 +22,10 @@ function teamsOf(competition: string) {
   if (known === undefined) throw new Error(`No ${competition} teams in data: a team code needs its Oracle's Elixir id.`);
   return known;
 }
+
+/** A team's head coach in a season, by its code; undefined where the data names none yet. */
+export const headCoachOf = (competition: string, year: number, code: string): string | undefined =>
+  teamsOf(competition).find((team) => team.code === code)?.coaches?.[year];
 
 const rowOf = (ctx: QueryCtx, oeId: string) => ctx.db.query("teams").withIndex("by_oeId", (q) => q.eq("oeId", oeId)).unique();
 

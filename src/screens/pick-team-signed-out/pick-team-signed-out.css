@@ -1,7 +1,7 @@
 /* The front door (docs/design/approved/front-door/), drawn in the Transfers frame. Every value is a token. */
 
-/* The head's figures: Picked, Bank, Team cap, each its label over its figure, plain in the head
-   with no box (plate.md, Never 1); the bank red below zero. */
+/* The head's figures: Picked, Budget, Team cap, each its label over its figure, plain in the head
+   with no box (plate.md, Never 1); the budget red below zero. */
 .pick-team-signed-out__figures {
   display: flex;
   flex-wrap: wrap;
@@ -151,10 +151,6 @@
   position: absolute;
   top: var(--s-5);
   right: var(--s-7);
-}
-.pick-team-signed-out__lead {
-  margin-bottom: var(--s-4);
-  color: var(--mid);
 }
 .pick-team-signed-out__providers {
   display: flex;

@@ -1,7 +1,7 @@
-// The admin's Sim page (#398): the sim's date, and its Next day and Play to end, each saying what it
-// played: the series and any deadline passed. Next day replays the day's games through the live
-// path (convex/feeds/replay.ts); Play to end skips the replay (Craig, 19 Nov 2026) and plays a deadline
-// at a time, so test managers make every week on the way (#768). Both wait until the last press is done
+// The admin's Sim page (#398): the sim's date, and its Next day, End of week and Play to end, each saying
+// what it played: the series and any deadline passed. Next day replays the day's games through the live
+// path (convex/feeds/replay.ts); the other two skip the replay (Craig, 19 Nov 2026), and Play to end plays a
+// deadline at a time, so test managers make every week on the way (#768). All wait until the last press is done
 // and the day's replays are final (spec/15, The clock). Start begins a loaded run and Wipe clears one
 // (spec/15, Playing along).
 import { v } from "convex/values";
@@ -14,7 +14,7 @@ import { bookNext } from "../gameweeks/entryGameweeks";
 import { isOpen } from "../gameweeks/finishWeek";
 import { moveRun } from "../squads/priceMoveStore";
 import { requireAdmin } from "./access";
-import { gamesBetween, isSim, markPlaying, nextGame, playNextDay, playToNextStop, pressPlaying, requireSim, restOfSeason, runStart, seasonsOf, setSimClock, simClock, type ClockMove } from "./clock";
+import { gamesBetween, isSim, markPlaying, nextGame, playNextDay, playToNextStop, playToWeekEnd, pressPlaying, requireSim, restOfSeason, runStart, seasonsOf, setSimClock, simClock, type ClockMove } from "./clock";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { findSeason, requireSeason } from "../world/season";
 import { SIM_PLAN } from "../world/simSeason";
@@ -99,7 +99,7 @@ async function refuseWhilePlaying(ctx: QueryCtx) {
 /** `at` is the sim's moment the admin pressed at, as their page showed it. */
 const pressArgs = { competition: v.string(), at: v.number() };
 
-/** Both presses: an admin's, on the sim only, once the last press is done and the day's replays are final. A press from a
+/** Every press: an admin's, on the sim only, once the last press is done and the day's replays are final. A press from a
  *  moment the clock has already left is ignored, so two presses at once play one day (Craig,
  *  9 Dec 2026). Returns whether to play it. */
 async function requirePress(ctx: QueryCtx, at: number): Promise<boolean> {
@@ -125,6 +125,18 @@ export const nextDay = mutation({
     await bookPress(ctx, competition, move.to, false);
     // Each series the day played is counted once, by its game 1.
     return { to: move.to, series: games.filter((game) => game.gameNumber === 1).length, deadlines: await deadlinesPassed(ctx, competition, move) };
+  },
+});
+
+/** End of week: every series left in the gameweek is final at once, with the week's points and auto-subs. */
+export const weekEnd = mutation({
+  args: pressArgs,
+  handler: async (ctx, { competition, at }): Promise<Played> => {
+    if (!(await requirePress(ctx, at))) return IGNORED;
+    const move = await playToWeekEnd(ctx, competition);
+    if (move.to === null) return retryWeek(ctx, competition, move.from);
+    await bookPress(ctx, competition, move.to, false);
+    return { to: move.to, series: await seriesLeft(ctx, move.from, move.to), deadlines: await deadlinesPassed(ctx, competition, move) };
   },
 });
 
@@ -159,20 +171,24 @@ async function retryWeek(ctx: MutationCtx, competition: string, at: number): Pro
   return { to: at, series: 0, deadlines: [] };
 }
 
-/** The series whose game 1 starts after `from`, counted from the series rows: the season's games, each
+/** The series whose game 1 starts after `from`, up to `to`, counted from the series rows: the season's games, each
  *  with its Leaguepedia page, are more than one mutation may read. A series ending more than a day
- *  after `from` started after it; one ending sooner may be under way, so its game 1 is read. A
- *  forfeit has no game to play. */
-async function seriesLeft(ctx: QueryCtx, from: number): Promise<number> {
+ *  after `from` started after it, and one ending by `to` started before it; one near either end may
+ *  not have, so its game 1 is read. A forfeit has no game to play. */
+async function seriesLeft(ctx: QueryCtx, from: number, to = Infinity): Promise<number> {
   let count = 0;
   for (const { firstGame, endedAt } of await ctx.db.query("series").collect()) {
-    if (firstGame === undefined || endedAt <= from) continue;
-    if (endedAt > from + MS_PER_DAY || (await ctx.db.get(firstGame))!.startedAt > from) count++;
+    if (firstGame === undefined || endedAt <= from || endedAt > to + MS_PER_DAY) continue;
+    if (endedAt > from + MS_PER_DAY && endedAt <= to) count++;
+    else {
+      const { startedAt } = (await ctx.db.get(firstGame))!;
+      if (startedAt > from && startedAt <= to) count++;
+    }
   }
   return count;
 }
 
-/** Both presses wait until the day's replays are final (spec/15, The clock). */
+/** Every press waits until the day's replays are final (spec/15, The clock). */
 async function refuseWhileReplaying(ctx: QueryCtx) {
   const games = (await beingRead(ctx)).length;
   if (games > 0) throw new Error(`Still replaying ${games} of the day's games: press again once they're final.`);

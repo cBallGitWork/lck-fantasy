@@ -68,13 +68,11 @@ describe("Settings, each tab as its picture draws it", () => {
       "8/20",
       ">바론 스틸 FC<",
       "Baron Steal FC",
-      "Favourite team",
-      ">T1<",
-      // spec/12, Settings: shown "Locked since your first gameweek", in the Glossary's week (case LG-007).
-      "Locked since your first week",
-      "Country",
-      ">United Kingdom<",
-      "Locked since your first week",
+      // Greyed once the first week starts, with no words saying why (Craig, 23 Dec 2026; case LG-007).
+      'class="select key-off" disabled="" aria-label="Favourite team"',
+      '<option value="T1" selected="">T1</option>',
+      'class="select key-off" disabled="" aria-label="Country"',
+      '<option value="United Kingdom" selected="">United Kingdom</option>',
       ...SAVE_BAR,
       ...FOOT,
     ]);
@@ -218,8 +216,7 @@ describe("Settings, each tab as its picture draws it", () => {
 
   test("before the first deadline, favourite team and country are dropdowns", () => {
     const out = settingsOn("Team", { locked: false });
-    expect(out).not.toContain("Locked");
-    expectInOrder(out, ['aria-label="Favourite team"', ">Gen.G<", 'aria-label="Country"', ">South Korea<"]);
+    expectInOrder(out, ['class="select" aria-label="Favourite team"', ">Gen.G<", 'class="select" aria-label="Country"', ">South Korea<"]);
   });
 });
 

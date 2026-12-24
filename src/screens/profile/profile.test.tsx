@@ -92,7 +92,7 @@ describe("History", () => {
   test("shows each week's row, newest first, then the buffs left", () => {
     expectInOrder(text(page("History")), [
       ...BANNER,
-      "Week", "Pts", "Total", "Week rank", "Overall rank", "Rank move", "Transfers", "Cost", "Bank", "Value", "Buff",
+      "Week", "Pts", "Total", "Week rank", "Overall rank", "Rank move", "Transfers", "Cost", "Budget", "Value", "Buff",
       "Week 3", "87", "309", "—", "21,804", "3,112", "5", `−${3 * HIT_POINTS}`, "₩0.5m", "₩100.9m", "Bench Boost", "›",
       "Week 2", "112", "222", "4,211", "24,916", "9,870", "1", "—", "₩1.0m", "₩100.6m", "—", "›",
       "Week 1", "110", "110", "34,786", "34,786", "—", "—", "—", "₩2.5m", "₩100.0m", "—", "›",

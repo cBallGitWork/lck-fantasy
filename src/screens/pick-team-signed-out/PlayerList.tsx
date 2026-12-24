@@ -1,19 +1,20 @@
 import { playerId } from "../../fixtures/week3";
 import { cx, Empty, formatWon, GoLink, Menu, NONE, pct, pointsOrNone, RowPlayer, SideSection } from "../../parts";
 import { cardGo } from "../../paths";
-import { highestFirst, keyFor, ROLE_KEYS, ROLE_NAME, RoleIcon, SORT_WORDS, sortLabel, teamLabel, type RoleKey, type SortKey } from "../../rift";
+import { highestFirst, keyFor, PERSON_ROLES, ROLE_NAME, RoleIcon, SORT_WORDS, sortLabel, teamLabel, type PersonRole, type SortKey } from "../../rift";
 import type { GuestPlayer } from "./pick";
 import { nextAgainst, WORDS } from "./words";
 
-/** The list's filters: a role (null for all; an empty Coach slot sets coach), a search, a team (null for all), a sort. */
+/** The list's filters: a role (null for all), a search, a team (null for all), a sort. */
 export interface ListFilters {
-  role: RoleKey | "coach" | null;
+  role: PersonRole | null;
   search: string;
   team: string | null;
   sort: SortKey;
 }
 
-const ROLE_CHIPS: { value: RoleKey | null; label: string }[] = [{ value: null, label: WORDS.allRoles }, ...ROLE_KEYS.map((role) => ({ value: role, label: ROLE_NAME[role] }))];
+/** All roles, the five roles, then Coach, as Transfers' (spec/12). */
+const ROLE_CHIPS: { value: PersonRole | null; label: string }[] = [{ value: null, label: WORDS.allRoles }, ...PERSON_ROLES.map((role) => ({ value: role, label: ROLE_NAME[role] }))];
 
 const SORTS: Record<SortKey, (p: GuestPlayer) => number | null> = { points: (p) => p.points, price: (p) => p.priceWon, owned: (p) => p.ownedPct };
 

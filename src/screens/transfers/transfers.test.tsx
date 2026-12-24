@@ -39,7 +39,7 @@ describe("Rift view mid-transfer (approved/transfers/1440.png)", () => {
   });
 
   test("Your transfers beside it: free transfers, cost and bank on their chips, the draft, Reset, Review and confirm", () => {
-    expectInOrder(out, ["Your transfers", "Free transfers0", "Cost−6 pts", "Bank₩5.5m", "Siwoo ₩11.5m → Kingen ₩6.5m", "−6 pts", "Reset", "Review and confirm ›"]);
+    expectInOrder(out, ["Your transfers", "Free transfers0", "Cost−6 pts", "Budget₩5.5m", "Siwoo ₩11.5m → Kingen ₩6.5m", "−6 pts", "Reset", "Review and confirm ›"]);
     expect(page).toMatch(/transfers__chip-red">−6 pts</);
     expect(page).toMatch(/transfers__chip-green">₩5.5m/);
   });
@@ -154,18 +154,18 @@ describe("the confirm sheet (approved/transfers/1440-confirm.png)", () => {
       "Hype KRX ₩5.5m",
       "Free transfers used0",
       "Cost−12 pts",
-      "Bank₩0.5m → ₩5.0m",
+      "Budget₩0.5m → ₩5.0m",
       "Deadline Wed 7:45am",
       "Back",
       "Confirm",
     ]);
   });
 
-  test("its Bank goes from the bank before the round to the bank after it: a ₩9.0m player sold for an ₩8.0m one adds ₩1.0m", () => {
+  test("its Budget goes from the bank before the round to the bank after it: a ₩9.0m player sold for an ₩8.0m one adds ₩1.0m", () => {
     const squad = TRANSFERS_PICTURE.squad.map((p) => (p.slot === "flex" ? { ...p, priceWon: mToWon(9) } : p));
     const plan = { sold: { flex: { ...named("Kingen"), priceWon: mToWon(8) } }, replacing: null };
     const out = text(<TransfersPage {...TRANSFERS_PICTURE} squad={squad} initialPlan={plan} reviewing />);
-    expect(out).toContain("Bank₩0.5m → ₩1.5m");
+    expect(out).toContain("Budget₩0.5m → ₩1.5m");
   });
 
   test("its deadline is the Deadline part, and it stands off the page", () => {
@@ -188,7 +188,7 @@ describe("before any change", () => {
   const page = html(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={EMPTY_PLAN} />);
 
   test("no cost, the bank as it stands, Review and confirm off with No changes, and no card yet", () => {
-    expectInOrder(out, ["Free transfers0", "Cost0", "Bank₩0.5m", "No changes", "Review and confirm ›", "Players"]);
+    expectInOrder(out, ["Free transfers0", "Cost0", "Budget₩0.5m", "No changes", "Review and confirm ›", "Players"]);
     expect(page).toMatch(/<button[^>]*disabled=""[^>]*>Review and confirm/);
     expect(page).not.toContain("transfers__card");
   });
@@ -206,7 +206,7 @@ describe("once Siwoo → Kingen is confirmed (#215)", () => {
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} squad={after.squad} rules={after.rules} confirms={[confirm, ...confirms]} initialPlan={EMPTY_PLAN} />);
 
   test("the squad has Kingen, the bank is the new one, and nothing is left to review", () => {
-    expectInOrder(out, ["Kingen", "Free transfers0", "Cost0", "Bank₩5.5m", "No changes"]);
+    expectInOrder(out, ["Kingen", "Free transfers0", "Cost0", "Budget₩5.5m", "No changes"]);
     expect(out).not.toContain("DK Siwoo");
   });
 

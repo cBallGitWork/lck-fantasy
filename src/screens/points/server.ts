@@ -56,10 +56,10 @@ export function leaguesOf(leagues: readonly MyLeague[], tableOf: (league: string
     const mine = myRow(table);
     const overall = league.kind === "overall";
     const rows = table?.rows ?? [];
-    if (overall && mine) gaps = tierGaps(rows.map(({ entry, rank, total }) => ({ entryId: entry, rank, total })), mine.entry, TIER_CUTOFFS);
+    if (overall && mine?.hasTier) gaps = tierGaps(rows.map(({ entry, rank, total }) => ({ entryId: entry, rank, total })), mine.entry, TIER_CUTOFFS);
     return {
       name: leagueName(league),
-      ...(overall && { tier: tierOf(mine?.rank ?? null, rows.length) }),
+      ...(overall && { tier: tierOf(mine, rows.length) }),
       rank: mine ? count(mine.rank) : NONE,
       move: mine?.move ?? null,
     };

@@ -100,9 +100,9 @@ describe("Rules: every rule in groups that open and close", () => {
     expect(out).not.toContain("₩0.5m");
   });
 
-  test("Transfer rules: unlimited in every knockout stage, Road to MSI as well as the playoffs (spec/03-transfers.md:81; UI-402)", () => {
+  test("Transfer rules: 3 free in a split's second week, and every knockout stage, Road to MSI as well as the playoffs, like any other week (spec/03, Free transfers and Knockouts; UI-402)", () => {
     const out = plain(page("transfers"));
-    expectInOrder(out, ["Transfer rules", "Road to MSI and playoffs", "Unlimited, never cost points"]);
+    expectInOrder(out, ["Transfer rules", "Its second week", "3 free transfers", "Road to MSI and playoffs", "The same as any other week"]);
   });
 
   test("a buy-back is free only before the confirm; after it, Undo is the free way back (spec/03, Undoing a transfer; TR-080, TR-081)", () => {

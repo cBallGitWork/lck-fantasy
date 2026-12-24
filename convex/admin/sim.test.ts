@@ -132,7 +132,7 @@ describe("the admin's Sim page (#398)", () => {
     expect(at.map((ms) => Math.round(ms / 1000))).toEqual([0, 60, 120]);
   });
 
-  test("both presses wait until the day's replays are final, and a replay whose feed went down holds nothing up", async () => {
+  test("every press waits until the day's replays are final, and a replay whose feed went down holds nothing up", async () => {
     const t = await setUp();
     await asAdmin(t).mutation(sim.nextDay, await press(t));
     expect(await asAdmin(t).query(sim.simState, {})).toMatchObject({ now: kst(2, 0), playing: true, replaying: 3 });
@@ -140,6 +140,7 @@ describe("the admin's Sim page (#398)", () => {
     await expect(asAdmin(t).mutation(sim.playToEnd, await press(t))).rejects.toThrow("Still playing the last press");
     await t.run(async (ctx) => ctx.db.patch((await ctx.db.query("simClock").unique())!._id, { playing: undefined }));
     await expect(asAdmin(t).mutation(sim.nextDay, await press(t))).rejects.toThrow("Still replaying 3 of the day's games");
+    await expect(asAdmin(t).mutation(sim.weekEnd, await press(t))).rejects.toThrow("Still replaying 3");
     await expect(asAdmin(t).mutation(sim.playToEnd, await press(t))).rejects.toThrow("Still replaying 3");
     await t.run(async (ctx) => {
       const [first, second] = await ctx.db.query("liveFrames").collect();
@@ -160,8 +161,21 @@ describe("the admin's Sim page (#398)", () => {
     expect(await asAdmin(t).mutation(sim.nextDay, first)).toEqual({ to: kst(2, 0), series: 2, deadlines: [1] });
     await finishReplays(t);
     expect(await asAdmin(t).mutation(sim.nextDay, first)).toEqual({ ignored: true });
+    expect(await asAdmin(t).mutation(sim.weekEnd, first)).toEqual({ ignored: true });
     expect(await asAdmin(t).mutation(sim.playToEnd, first)).toEqual({ ignored: true });
     expect(await asAdmin(t).query(sim.simState, {})).toMatchObject({ now: kst(2, 0) });
+  });
+
+  test("End of week plays the week's series left at once, with no replays, and its points are stored (Craig, 23 Dec 2026)", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    const t = await setUp();
+    expect(await asAdmin(t).mutation(sim.weekEnd, await press(t))).toEqual({ to: kst(2, 0), series: 2, deadlines: [1] });
+    expect(await t.run((ctx) => ctx.db.query("liveFrames").collect())).toEqual([]);
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(await asAdmin(t).query(sim.simState, {})).toMatchObject({ now: kst(2, 0), gamesLeft: true, weekLeft: false, playing: false });
+    const weeks = await t.run((ctx) => ctx.db.query("gameweeks").collect());
+    expect(weeks.map((week) => week.state)).toEqual(["final", "toCome"]);
+    expect(await asAdmin(t).mutation(sim.weekEnd, await press(t))).toEqual({ to: kst(4, 0), series: 1, deadlines: [2] });
   });
 
   test("Play to end plays every day left at once, with no replays", async () => {
@@ -211,6 +225,7 @@ describe("the admin's Sim page (#398)", () => {
     expect(await asAdmin(t).query(sim.simState, {})).toEqual({ sim: false });
     // Next day and Play to end move a live season's clock: refused on any deployment not marked as the sim (#617).
     expect(await refusal(asAdmin(t).mutation(sim.nextDay, await press(t)))).toEqual({ rule: "notSim" });
+    expect(await refusal(asAdmin(t).mutation(sim.weekEnd, await press(t)))).toEqual({ rule: "notSim" });
     expect(await refusal(asAdmin(t).mutation(sim.playToEnd, await press(t)))).toEqual({ rule: "notSim" });
   });
 
@@ -218,6 +233,7 @@ describe("the admin's Sim page (#398)", () => {
     const t = await setUp();
     expect(await asAdmin(t).query(api.admin.alerts.alertList, {})).toEqual([]);
     expect(await refusal(t.mutation(sim.nextDay, await press(t)))).toEqual({ rule: "signedOut" });
+    expect(await refusal(signedInAs(t, "manager").mutation(sim.weekEnd, await press(t)))).toEqual({ rule: "notAdmin", account: "manager" });
     expect(await refusal(signedInAs(t, "manager").mutation(sim.playToEnd, await press(t)))).toEqual({ rule: "notAdmin", account: "manager" });
     expect(await refusal(signedInAs(t, "manager").query(api.admin.alerts.alertList, {}))).toEqual({ rule: "notAdmin", account: "manager" });
     vi.stubEnv(ADMINS_SETTING, ` manager , ${ADMIN} `);

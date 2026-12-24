@@ -39,7 +39,7 @@ function gameweekOf(n: number): TestManagerGameweek & TransferGameweek {
   const opensSplit = n === 1 || n === SPLIT_2_OPENS;
   return {
     id: `gw${n}`, splitId: n < SPLIT_2_OPENS ? "split1" : "split2", stageId: knockout ? "playoffs" : "groups",
-    unlimited: opensSplit || knockout, opensSplit, toppedUp: false, opensAt: 0, deadline: 1,
+    unlimited: opensSplit, opensSplit, toppedUp: false, opensAt: 0, deadline: 1,
   };
 }
 

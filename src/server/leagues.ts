@@ -4,7 +4,7 @@ import { useQueries } from "convex/react";
 import { useMemo } from "react";
 import { api } from "../../convex/_generated/api";
 import type { MyLeague } from "../../convex/leagues/page";
-import type { Standings, StandingsLeague } from "../../convex/leagues/standings";
+import type { Standings, StandingsLeague, StandingsRow } from "../../convex/leagues/standings";
 import { overallTier, type Tier } from "../../convex/leagues/tiers";
 import { REGION_SEASON, TIER_CUTOFFS } from "../../shared/region";
 import { LEAGUE_NAME } from "../parts/words";
@@ -45,8 +45,10 @@ export function leagueName(league: MyLeague | StandingsLeague): string {
   }
 }
 
-/** Overall's tier for a rank on its whole season table of `ranked` managers; Unranked with no rank. */
-export const tierOf = (rank: number | null, ranked: number): Tier => overallTier(rank, ranked, TIER_CUTOFFS);
+/** Overall's tier for a row of its whole season table of `managers`; Unranked with no row, or until that
+ *  manager's first gameweek is final (spec/08, Overall tiers). */
+export const tierOf = (row: Pick<StandingsRow, "rank" | "hasTier"> | undefined, managers: number): Tier =>
+  overallTier(row?.hasTier ? row.rank : null, managers, TIER_CUTOFFS);
 
 /** Your row on a league's season table, or none before you hold a rank there. */
 export const myRow = (table: SeasonTable) => table?.rows.find((row) => row.mine);

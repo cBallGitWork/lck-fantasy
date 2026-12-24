@@ -11,8 +11,6 @@ export type SeriesTab = (typeof TABS)[number];
 export const WORDS = {
   /** The way back to the region's hub, above the scorebug, named as the top bar names it: `‹ Schedule` (UI-189). */
   backToHub: `‹ ${SCREEN_NAME.hub}`,
-  /** By the Live and Not final tags: what isn't scored until the series is final. */
-  liveNote: "Solo kills and steals count once final",
   watch: "Watch",
   vod: "VOD",
   /** The page's two tabs (`TABS`). */

@@ -1,6 +1,6 @@
 import { CHEER_KINDS, CHEER_LABEL, CHEER_WORD, cx, Led, MainAction, Modal, ViewToggle, type CheerKind } from "../../parts";
-import { firstName, type CheerLine, type Manager } from "./feed";
-import { pickerNote, pickerTitle, WORDS } from "./words";
+import { type CheerLine, type Manager } from "./feed";
+import { pickerTitle, WORDS } from "./words";
 import "./following.css";
 
 const KIND_OPTIONS = CHEER_KINDS.map((kind) => ({ value: kind, label: CHEER_WORD[kind] }));
@@ -33,7 +33,6 @@ export function CheerPicker({
 }) {
   const shown = lines.filter((l) => l.kind === kind);
   const preview = shown.find((l) => l.id === picked);
-  const first = firstName(receiver);
   return (
     <Modal kind="sheet" title={pickerTitle(receiver.name)} onClose={onClose}>
       <p className="following__picker-sub">{line}</p>
@@ -54,7 +53,6 @@ export function CheerPicker({
         </div>
       )}
       <div className="following__foot">
-        <small className="following__foot-note quiet">{pickerNote(first)}</small>
         <button type="button" className="following__act key-bare hover-line" onClick={onClose}>
           {WORDS.cancel}
         </button>

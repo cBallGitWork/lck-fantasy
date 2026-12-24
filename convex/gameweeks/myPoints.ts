@@ -150,8 +150,9 @@ export const myWeekPoints = query({
     if (scoring === null) throw new Error(`Entry ${entry._id} has no squad for gameweek ${row.number}.`);
     const { squad, armband, buff, hits } = scoring.week;
     const { captainMultiplier, hitPoints, series } = scoringRulesOf(settings);
-    return { ...team, weeks, week: { gameweek: row.number, split: row.split, squad, armband, buff, hits, names: await namesOf(ctx, squad), rules: { captainMultiplier, hitPoints, bestGames: series.bestGames } } };
+    return { ...team, weeks, week: { gameweek: row.number, split: row.split, squad, armband, buff, hits, names: await namesOf(ctx, { competition: competition.name, year }, squad), rules: { captainMultiplier, hitPoints, bestGames: series.bestGames } } };
   },
 });
 
-const namesOf = (ctx: QueryCtx, squad: Squad) => Promise.all(allPicks(squad).map(async (pick) => ({ key: pickKey(pick), name: await pickName(ctx, pick) })));
+const namesOf = (ctx: QueryCtx, season: { competition: string; year: number }, squad: Squad) =>
+  Promise.all(allPicks(squad).map(async (pick) => ({ key: pickKey(pick), name: await pickName(ctx, season, pick) })));

@@ -16,7 +16,7 @@ export type Read<T> = T | undefined | Error;
 export const asError = (thrown: unknown): Error => (thrown instanceof Error ? thrown : new Error(String(thrown)));
 
 export type Alert = ListedAlert;
-export type Press = "nextDay" | "playToEnd";
+export type Press = "nextDay" | "weekEnd" | "playToEnd";
 /** A press, from the sim's moment the page showed when it was pressed. */
 type OnPress = (press: Press, at: number) => Promise<Played>;
 /** Start signs up that many test managers; Wipe clears the run. */
@@ -115,7 +115,7 @@ function Sim({ state, onPress, onStart, onWipe, zone }: { state: Read<SimState>;
             </button>
           </>
         ) : (
-          (["nextDay", "playToEnd"] as const).map((which) => (
+          (["nextDay", "weekEnd", "playToEnd"] as const).map((which) => (
             <button key={which} type="button" className="admin__press key-off" disabled={off} onClick={() => void press(() => onPress(which, at).then((played) => playedLine(played, zone)))}>
               {WORDS[which]}
             </button>

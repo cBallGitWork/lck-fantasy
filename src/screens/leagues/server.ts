@@ -41,7 +41,7 @@ export function summaryOf(league: MyLeague, seasonTable: StandingsRead | null | 
   const rank = mine?.rank ?? null;
   const mark: LeagueMark =
     league.kind === "overall"
-      ? { kind: "tier", tier: tierOf(rank, seasonTable?.rows.length ?? 0) }
+      ? { kind: "tier", tier: tierOf(mine, seasonTable?.rows.length ?? 0) }
       : league.kind === "country"
         ? { kind: "flag", country: league.country }
         : league.kind === "team"
@@ -65,7 +65,7 @@ export function rowsOf(read: StandingsRead, tiered: boolean): StandingRow[] {
     total: row.total,
     mine: row.mine,
     chase: row.chase,
-    tier: tiered ? tierOf(row.rank, read.rows.length) : undefined,
+    tier: tiered ? tierOf(row, read.rows.length) : undefined,
   }));
 }
 

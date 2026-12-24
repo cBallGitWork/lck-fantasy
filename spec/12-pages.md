@@ -314,7 +314,7 @@ Grilled 14 Nov 2026.
   ([spec/04](04-captain.md)). Any starter can be made Captain, one not starting this week
   included, as FPL; his card says Not starting (Craig, 17 Nov 2026).
 - On Transfers no row is greyed: a buy Flol refuses says why at the top of the player list, where + was pressed (Craig, 26 Nov 2026). Over the
-  budget is allowed while choosing; the bank turns red and Review and confirm is off, as FPL. So
+  budget is allowed while choosing; the budget turns red and Review and confirm is off, as FPL. So
   a full team is the only refusal a buy shows for money or cap (Craig, 16 and 18 Nov 2026).
 - On Transfers at desktop width the tapped player's card sits under the Rift, not over the page:
   his season points and owned with their rank, the scoring lines' season figures (kills, deaths
@@ -327,7 +327,7 @@ Grilled 14 Nov 2026.
   player first, as FPL (Craig, 18 Nov 2026). Once a player is sold the list opens on his role, and
   your own players are left out of it (Craig, 26 Nov 2026, approving the picture).
 - The list's role chips are All roles, the five roles, then Coach, so coaches can be browsed
-  without selling yours first (Craig, 18 Nov 2026).
+  without selling yours first (Craig, 18 Nov 2026). The first team's list has the same (Craig, 23 Dec 2026).
 - Each player in a list shows ▲ or ▼ for his last price move (prices move weekly at the
   deadline, [spec/02](02-prices-and-budget.md)); his card shows the amount. Example: Faker
   ▲ ₩0.2m, one step ([spec/02](02-prices-and-budget.md): every step is ₩0.2m, Craig, 19 Nov 2026). Before a player's price first moves, nothing shows. Transfers' lists show no arrows
@@ -401,8 +401,8 @@ Grilled 13 Nov 2026.
 - Team name, changeable any time, as in FPL.
 - The email address, from the Google or Discord account.
 - The hangul banner text ([spec/13](13-korean-touches.md), once it merges).
-- Favourite team and country: changeable until the manager's first gameweek starts, then shown
-  "Locked since your first gameweek" ([spec/08](08-leagues.md)).
+- Favourite team and country: changeable until the manager's first gameweek starts, then greyed out, with
+  no words saying why (Craig, 23 Dec 2026) ([spec/08](08-leagues.md)).
 - Time zone: the browser's, or one the manager picks. Every time shows in it alone, with no zone
   and in am/pm (Craig, 19 Nov 2026). Example: a deadline at 4:45pm in Seoul shows as `7:45am` in
   London. With no zone from the browser and none picked, or a picked zone that no longer exists,

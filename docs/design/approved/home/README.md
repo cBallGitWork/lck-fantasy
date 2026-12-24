@@ -82,15 +82,7 @@ Changed by the reskin:
 
 ## Spec lines owed
 
-| Spec | The line says | The picture shows |
-|---|---|---|
-| spec/12, Home | One line saying what Flol is | No such line |
-| spec/12, Home, the deadline panel | The next three deadlines in the panel after free transfers, with the day: `Week 5 · Wed 14 Apr 7:45am` | No day: `27 Jan 7:45am`. In the head's left at 1440; after the bench on a phone |
-| spec/12, Home, the week's series | As Points' panel | Also a filled time on a series holding your starters and, at 1440, their role icons, the Captain's C and the warning |
-| spec/12, Perfect game | Reached from links on Points and Home | No link on Home |
-| spec/08, Overall tiers | Home: the crest, the tier and the rank beneath, by the team name | One line under the team's name, with the move |
-| spec/13, sponsors | The sponsor's badge beside your Overall tier; banner slots on pages | No sponsor on Home |
-| spec/13, Hangul banner | Baron Steal FC's banner on Home is 바론 스틸 FC, in team colours | No hangul on Home |
+None. The spec was changed to match this picture on 24 Dec 2026 (spec/08, spec/12, spec/13). Where Perfect game is reached from, now Home has no link to it, is open ([docs/to-grill.md](../../../to-grill.md)).
 
 ## Controls
 

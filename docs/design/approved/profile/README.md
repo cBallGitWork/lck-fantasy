@@ -79,12 +79,11 @@ Changed by the reskin:
 
 ## Spec lines owed
 
+The spec was changed to match this picture on 24 Dec 2026 (spec/13, spec/14: no hangul banner, plain cheer rows, no sponsor cheer). One line is left, and the spec stands:
+
 | Spec | The line says | The picture shows |
 |---|---|---|
-| [spec/13](../../../../spec/13-korean-touches.md), Hangul banner | A hangul team name shows as a banner on the manager's team page | No banner: the team's name alone |
-| [spec/13](../../../../spec/13-korean-touches.md), Cheers and jeers; [spec/14](../../../../spec/14-following.md#cheers-and-jeers) | What arrives is the truck's LED panel, with `Jeer from Minji` and a truck-hire credit | A plain row: the kind as a label, the line, the sender as team then person; no credit |
-| [spec/14](../../../../spec/14-following.md#cheers-and-jeers) | A sponsor cheer shows on the profile | None: there are no sponsors |
-| [spec/06](../../../../spec/06-buffs.md) | The January closed tests get Limitless only once it is live | Limitless played in a made-up January Week 3 |
+| [spec/06](../../../../spec/06-buffs.md) | The January closed tests get Limitless only once it is live | Limitless played in a made-up January Week 3; made-up data |
 
 ## Controls
 

@@ -82,12 +82,12 @@ Changed by the reskin (the old README's Controls, by name):
 
 ## Spec lines owed
 
+The spec was changed to match this picture on 24 Dec 2026 on price colours and ads. Three lines are open ([docs/to-grill.md](../../../to-grill.md)):
+
 | Spec | The line says | The picture shows |
 |---|---|---|
 | [spec/12](../../../../spec/12-pages.md), Pick Team and Transfers | Pick Team has Rift view and Card view, Rift on the first visit, then remembered, shared with Points and Perfect game | One view, a row of slots, with no Rift and no switch. Whether a Rift view returns is not decided |
-| spec/12, Price changes | A rise is Korean red, a fall blue, on every screen | The card's rise is green; a fall is red (Craig, 23 Dec 2026) |
 | [spec/13](../../../../spec/13-korean-touches.md), Shirts and crests | Player photos go in Card view; the Rift keeps shirts | The one view draws shirts and has no portrait slot |
-| spec/13, Fake ads | A presented-by line and banner slots | No sponsor or ad |
 | [spec/01](../../../../spec/01-squad-and-slots.md) | A swap is tap one, then the other; there is no swap key | The phone's foot row has a `Swap` key; 1440 has none |
 
 ## Controls

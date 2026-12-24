@@ -70,9 +70,7 @@ Changed by the reskin:
 
 ## Spec lines owed
 
-- **spec/12, LCK hub:** says nothing of your own players on this page. The picture marks each series that holds one of your starters (rule 8).
-- **spec/12, LCK hub:** "Sheep Esports' latest LCK headlines", from Sheep's LCK tag page. The LEC picture shows Sheep's LEC headlines in the same column; the spec names the LCK only.
-- **plate.md, Words** (not a spec file): Bo3 is listed as one of the LCK's own words. The picture writes `Best of 3`.
+None. The spec was changed to match this picture on 24 Dec 2026 (spec/12: the LEC's headlines; `Best of 3` written out). Marking a series that holds your starter is the picture's own (rule 8); the spec says nothing of it.
 
 ## Controls
 

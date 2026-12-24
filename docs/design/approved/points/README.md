@@ -73,13 +73,12 @@ Changed by the reskin:
 
 ## Spec lines owed
 
+The spec was changed to match this picture on 24 Dec 2026 on price colours, the counted games and the average Captain's. Two lines are open ([docs/to-grill.md](../../../to-grill.md)):
+
 | Spec | The line says | The picture shows |
 |---|---|---|
 | [spec/12](../../../../spec/12-pages.md), Points | Rift view and Card view, Rift on the first visit, then remembered; on a desk the breakdown sits under the Rift | One view, a row of slots, with no Rift and no switch; the breakdown sits under the lineup |
-| spec/12, Perfect game | Reached from links on Points and Home | No Perfect game link on Points |
-| spec/12, Price changes | A rise is Korean red, a fall blue, on every screen | A rise is green and a fall red, in both regions |
-| spec/12, Series | The best 2 games are filled and a dropped game is greyed, as on Points | Counted points are plain ink with no fill; the dropped game is quiet |
-| spec/12, Points | Only the Captain's breakdown has the average Captain's under his total | It sits beside his total at 1440, and under it on a phone |
+| spec/12, Perfect game | Was reached from links on Points and Home | No Perfect game link on Points; where it is reached from is open |
 
 ## Controls
 

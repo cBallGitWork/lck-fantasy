@@ -345,5 +345,6 @@ These end the following rules of the plate before this look: IBM Plex and its se
 with gold where you act, and the LEC's indigo; the blue title band and the panel; hangul beside a
 title; rises red and falls blue; the yours dot and its gold; green and red fills on Transfers' buy
 and sell; K/D/A as three marks; the Rift's tiles, bench bar and view toggle; the sponsor in the top
-bar; the LED panel as a picture; bottom tabs on a phone. Where a line of `spec/` still says one of
-these, the spec line is owed; each page's README in `approved/` lists its own.
+bar; the LED panel as a picture; bottom tabs on a phone. The lines of `spec/` that said one of
+these were changed to match on 24 Dec 2026; what is still open is in
+[docs/to-grill.md](../to-grill.md).

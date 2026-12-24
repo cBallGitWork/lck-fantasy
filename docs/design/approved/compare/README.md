@@ -58,12 +58,7 @@ Changed by the reskin:
 
 ## Spec lines owed
 
-| Spec | The line says | The picture shows |
-|---|---|---|
-| spec/12, Compare | Price is a row, after Form | No Price row: price and its move sit in each player's head |
-| spec/12, Compare | No buttons, a Change link on the second player | Change is an outlined key |
-| spec/12, Compare | Next 3 shows as on the player card | The card's mark on the next series, without the card's Best of 3 line |
-| spec/12, Price changes | A rise is Korean red, a fall blue | A rise is green, a fall red |
+None. The spec was changed to match this picture on 24 Dec 2026 (spec/12: no Price row, Change as a key, price colours).
 
 ## Controls
 

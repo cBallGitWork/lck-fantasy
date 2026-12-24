@@ -78,12 +78,9 @@ Changed by the reskin:
 
 ## Spec lines owed
 
-| Spec | The line says | The picture shows |
-|---|---|---|
-| spec/12, Help | Rules' groups are Squad, Transfers, Captain, Scoring, Buffs, Prices, Leagues, Ranks | Seven groups (rule 8); Captain, Player prices and Ranks are items inside them |
-| spec/12, Price changes | A rise is Korean red, a fall blue | The rise in Player prices' example is green |
+The spec was changed to match this picture on 24 Dec 2026 (spec/12: Rules' seven groups, price colours).
 
-Four more are words in closed items or other pages of `page.html`, in no picture, and older than the rules of 21 Dec 2026:
+Four more are words in closed items or other pages of `page.html`, in no picture, and older than the rules of 21 Dec 2026. The spec stands; the words are behind it:
 
 | Spec | The line says | The page's words |
 |---|---|---|

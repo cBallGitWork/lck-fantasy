@@ -75,9 +75,7 @@ Changed by the reskin:
 
 ## Spec lines owed
 
-- **spec/12, Series page, Events**: "Each event is centred, its name under its mark". The picture sets the name beside the mark, at 1440 and on a phone.
-- **spec/12, Series page, Player stats**: "A player's name sits beside his series total, at the centre" (Craig, 27 Nov 2026). The right team's does; the left team's name is at the page's left edge, its game cells between it and the total. On a phone both sit beside the total.
-- **spec/12, Series page, Player stats**: "Each cell shows the champion, K/D/A and points". On a phone a closed row shows each game's points alone; champion and K/D/A are in the opened row.
+None. The spec was changed to match this picture on 24 Dec 2026 (spec/12, Series page: an event's name beside its mark, the left team's names at the page's edge, a phone's closed row).
 
 ## Controls
 

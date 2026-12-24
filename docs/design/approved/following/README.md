@@ -58,11 +58,7 @@ Changed by the reskin:
 
 ## Spec lines owed
 
-| Spec | The line says | The picture shows |
-|---|---|---|
-| spec/14, Cheers and jeers | What arrives is drawn as the truck's dotted LED panel, as the side of a real LED truck, with a credit to a made-up truck-hire sponsor | A plain row: the kind, the line, the sender. No panel, no truck, no credit |
-| spec/14, Cheers and jeers | A sponsor cheer goes to each private league's top manager of the gameweek | None among the cheers and jeers received |
-| spec/14, Where it shows; spec/12, Following | The page holds who the manager follows | The counts only; the lists open from them |
+None. The spec was changed to match this picture on 24 Dec 2026 (spec/13, spec/14: plain rows with no truck or credit, no sponsor cheer, the lists opening from their counts).
 
 ## Controls
 

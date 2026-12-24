@@ -75,11 +75,7 @@ Changed by the reskin:
 
 ## Spec lines owed
 
-| Spec | The line says | The picture shows |
-|---|---|---|
-| spec/12, Settings | The Team tab holds the hangul banner text, 20 characters, with a preview (a greyed 배너 when empty); `banner` is in the list of what is public | No banner field and no preview |
-| spec/13, Hangul banner | A manager can type a hangul version of their team name | Nowhere on Settings to type it |
-| spec/13, sponsors | A `presented by` line in the header | None |
+None. The spec was changed to match this picture on 24 Dec 2026 (spec/12, spec/13: no hangul banner, no sponsor).
 
 ## Controls
 

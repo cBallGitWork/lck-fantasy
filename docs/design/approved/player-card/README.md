@@ -71,15 +71,12 @@ Changed by the reskin:
 
 ## Spec lines owed
 
+The spec was changed to match this picture on 24 Dec 2026 on price colours, `Best of 3`, the `Sell` key, the season stats on a phone and the crest's size. Two lines are left:
+
 | Spec | The line says | The picture shows |
 |---|---|---|
-| [spec/12](../../../../spec/12-pages.md), the player card | A rise is Korean red, a fall blue, on every screen | The price's rise is green; a fall is red (Craig, 23 Dec 2026) |
-| spec/12, the player card | Form is the average of the last 2 gameweeks; the example is form 7.3 | Points a series over the last 2 gameweeks, as spec/02, the player card has it: `11.0` |
-| spec/12, the player card | `Bo3`; Bo3 or Bo5 | `Best of 3` |
-| spec/12, the player card | The button is Transfer out | The key reads `Sell` |
-| spec/12, the player card | Season stats sit beside every tab | Beside at 1440; on a phone above the tab row |
-| [spec/13](../../../../spec/13-korean-touches.md), the player card | Player photos go on the player card | His shirt on his team's colour; no photo |
-| spec/13, the player card | The crest is about 40px on the player card | 26px beside his role, 24px on a phone |
+| [spec/12](../../../../spec/12-pages.md), the player card | Form is the average of the last 2 gameweeks; the example is form 7.3 | `11.0`, made-up data; the spec stands |
+| [spec/13](../../../../spec/13-korean-touches.md), the player card | Player photos go on the player card | His shirt on his team's colour; no photo. Open ([docs/to-grill.md](../../../to-grill.md)) |
 
 ## Controls
 

@@ -76,11 +76,7 @@ Changed by the reskin:
 
 ## Spec lines owed
 
-| Spec | The line says | The picture shows |
-|---|---|---|
-| `spec/12-pages.md`, Stats | Your own players carry a dot | A bar at the row's left edge and a lifted ground; no dot |
-| `spec/12-pages.md`, Price changes | A rise is Korean red, a fall blue, on every screen that shows a price move | A rise green, a fall red, in both regions |
-| `spec/12-pages.md`, Stats | Nothing on the head | The next deadline and its countdown in the head |
+None. The spec was changed to match this picture on 24 Dec 2026 (spec/12). The deadline in the head is the picture's own; the spec says nothing of it.
 
 ## Controls
 

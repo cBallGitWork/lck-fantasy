@@ -68,6 +68,8 @@ Changed by the reskin:
 
 ## Spec lines owed
 
+None: on both of these the spec stands, and the build follows it, not the picture.
+
 - **spec/09, Picking as a guest**: until the server keeps a player's season points and Owned %, both show `–` and the list sorts by price. The picture shows both as figures, sorted by Points.
 - **spec/16, Flags**: an LEC player's flag shows by his name in the player list (the Transfers list, the Stats table and the pop-up are named). The LEC picture's list has no flag.
 

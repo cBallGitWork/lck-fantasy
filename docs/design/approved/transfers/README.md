@@ -82,11 +82,7 @@ Changed by the reskin:
 
 ## Spec lines owed
 
-| Spec | The line says | The picture shows |
-|---|---|---|
-| spec/12, Transfers; spec/03 | the gameweek's confirms are listed at the top of Transfers | Confirmed sits under the squad, below Your transfers |
-| spec/12, Transfers, the card | the card has one key, to sell or buy him, and says nothing for a player just sold | the just-sold player's card has `Put back`, beside the `↺` on his slot |
-| spec/12, Price changes | a rise is Korean red, a fall blue | the card's rise is green; a fall is red (Craig, 23 Dec 2026) |
+None. The spec was changed to match this picture on 24 Dec 2026 (spec/03, spec/12).
 
 ## Controls
 

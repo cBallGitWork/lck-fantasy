@@ -25,7 +25,7 @@ describe("the starters so far", () => {
 
   test("shows under the total during the week, and not once it is final", () => {
     const line = progressLine(startersProgress(POINTS_FIXTURE.starters));
-    expectInOrder(text(<PointsPage data={POINTS_FIXTURE} />), [WORDS.total, String(POINTS_FIXTURE.total), "Not final", line, WORDS.average]);
+    expectInOrder(text(<PointsPage data={POINTS_FIXTURE} />), [WORDS.average, String(POINTS_FIXTURE.total), "Not final", line, WORDS.highest]);
     const final = POINTS_WEEKS.get(1)!;
     expect(final.final).toBe(true);
     expect(text(<PointsPage data={final} />)).not.toContain(progressLine(startersProgress(final.starters)));

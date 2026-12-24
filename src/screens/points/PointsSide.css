@@ -1,0 +1,137 @@
+/* Points' three columns under the bench (approved/points/, What binds 7 to 10 and 15): Your week, the week's series,
+   Leagues. Every value a token; the widths in the media queries are the theme's. */
+/* Under the bench: three columns, open, one rule between, the height of the tallest; each list ends where it ends,
+   as a column's block is never stretched (What binds 7). */
+.points__columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: var(--s-6);
+  border-top: var(--m-rule) solid var(--rule);
+}
+.points__column {
+  min-width: 0;
+  margin: var(--s-5) 0 var(--s-6);
+  padding: 0 var(--s-6);
+}
+.points__column:first-child {
+  padding-left: 0;
+}
+.points__column:last-child {
+  padding-right: 0;
+}
+.points__column + .points__column {
+  border-left: var(--m-rule) solid var(--rule);
+}
+/* A block is a panel with no rule over it. */
+.points__block {
+  padding-top: 0;
+  border-top: 0;
+}
+/* Your week (What binds 8): a group's mark and word on its first row only; a rule parts two groups, none inside one. */
+.points__pick {
+  display: grid;
+  grid-template-columns: var(--m-points-pick-fact) minmax(0, 1fr) var(--m-points-pick-points) var(--m-points-pick-owned);
+  align-items: center;
+  column-gap: var(--s-2);
+  height: var(--m-points-pick);
+}
+.points__pick--first {
+  border-top: var(--m-rule) solid var(--rule);
+}
+.points__pick--heads {
+  align-items: start;
+  height: var(--s-5);
+}
+.points__pick-fact {
+  display: flex;
+  grid-column: 1;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+}
+/* The longest name stands under his team's code where the two have no room on one line. */
+.points__pick-player {
+  flex-wrap: wrap;
+  grid-column: 2;
+  min-width: 0;
+}
+.points__pick-points,
+.points__pick-owned {
+  text-align: right;
+}
+.points__pick-points {
+  grid-column: 3;
+}
+.points__pick-owned {
+  grid-column: 4;
+}
+b.points__pick-points {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.points__pick:not(.points__pick--heads) .points__pick-owned {
+  font-weight: var(--w-semi);
+}
+/* Leagues (What binds 10): a row 58 high, as nothing here stretches one. */
+.points__league {
+  min-height: var(--m-points-league);
+}
+/* A window narrower than the top bar's one row: 32 each side, and Your week's columns closer. */
+@media (max-width: 1240px) {
+  .points__pick {
+    grid-template-columns: var(--m-points-pick-fact-small) minmax(0, 1fr) var(--m-points-pick-points-small) var(--m-points-pick-owned-small);
+  }
+  .points__pick-player {
+    font-size: var(--size-body);
+  }
+  .points__pick-name {
+    font-size: var(--size-sub);
+  }
+  .points__column {
+    padding: 0 var(--s-5);
+  }
+}
+/* Narrower still, as 200% zoom on a desk: the three columns one. */
+@media (max-width: 1000px) {
+  .points__columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .points__column,
+  .points__column:first-child,
+  .points__column:last-child {
+    margin: 0;
+    padding: var(--s-5) 0;
+  }
+  .points__column + .points__column {
+    border-top: var(--m-rule) solid var(--rule);
+    border-left: 0;
+  }
+  .points__column:empty {
+    display: none;
+  }
+}
+/* The phone (What binds 15): one column, each block under a heavy rule. Nothing is pinned. */
+@media (max-width: 600px) {
+  .points__columns {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: var(--s-3);
+    border-top: 0;
+  }
+  .points__column,
+  .points__column:first-child,
+  .points__column:last-child,
+  .points__column + .points__column {
+    padding: var(--s-4) 0 var(--s-5);
+    border-top: var(--m-rule-bold) solid var(--ink);
+  }
+  .points__pick {
+    height: var(--m-target-phone);
+  }
+  .points__pick--heads {
+    height: var(--s-5);
+  }
+}

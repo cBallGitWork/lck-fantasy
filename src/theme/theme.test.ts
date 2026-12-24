@@ -110,16 +110,19 @@ test("focus always shows: the 2px ink ring on every control, and no input hides 
 test("a target drawn under 24px is hit at 24 or more: .hit-target grows its area around its middle (plate.md, Accessibility; UI-057)", () => {
   expect(rule(".hit-target::after")).toMatch(/min-width: var\(--m-target\);\s*min-height: var\(--m-target\);/);
   expect(themeVars()).toContainEqual(["--m-target", "24px"]);
-  // Stats' sort heads, a Transfers tile's ×, Series' VOD (a LinkGo), Points' `v HLE ›` and Home's `More ▾`.
+  // Stats' sort heads, a Transfers tile's ×, Series' VOD (a LinkGo) and Home's `More ▾`.
   for (const [file, pattern] of [
     ["screens/stats/StatsPage.tsx", /className="stats__sort key-bare hit-target"/],
     ["screens/transfers/RiftSquad.tsx", /className="transfers__x hit-target"/],
     ["parts/controls/LinkGo.tsx", /className="link-go hit-target"/],
-    ["screens/points/PointsCard.tsx", /className="points__card-go hover-line hit-target"/],
     ["screens/home/Live.tsx", /className="home__picker-more key-bare quiet hit-target"/],
   ] as const) {
     expect(code(join(SRC, file)), file).toMatch(pattern);
   }
+  // Points' `v HLE ›` is its series' whole head, a row 44 tall on every width.
+  expect(code(join(SRC, "screens/points/PointsSeries.tsx"))).toMatch(/<GoLink go=\{seriesGo\(s\.id\)\} className="points__series-head">/);
+  expect(code(join(SRC, "screens/points/PointsSeries.css"))).toMatch(/\.points__series-head \{[^}]*height: var\(--m-target-phone\);/);
+  expect(themeVars()).toContainEqual(["--m-target-phone", "44px"]);
 });
 
 test("the links and tabs drawn under 24px on the desk are hit at 24 (plate.md, Accessibility; UI-057)", () => {
@@ -177,6 +180,36 @@ describe.each(Object.keys(leagues))("in the %s's colours", (name) => {
   });
   test("the focus ring, drawn in ink, shows on the ground at 3:1 or more (WCAG 1.4.11)", () => {
     for (const ground of stops(theirs.ground)) expect(contrast(theirs.ink, ground)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+/** A colour laid over a solid one, as a hex: a solid colour is itself, a tint (`rgba(…, 0.1)`) is mixed by its share. */
+function laidOver(colour: string, under: string): string {
+  const tint = colour.match(/^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/);
+  if (!tint) return colour;
+  const share = Number(tint[4]);
+  const mixed = [1, 3, 5].map((at, i) => Math.round(Number(tint[i + 1]) * share + parseInt(under.slice(at, at + 2), 16) * (1 - share)));
+  return `#${mixed.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** Inside a player's week on Points the quiet figures sit on the quiet tint, where the LEC's paler navy falls short (approved/points/, What binds 16). */
+describe.each(Object.keys(leagues))("in the %s's colours, on the quiet tint", (name) => {
+  const { color: theirs } = tokensOf(leagueOf(name));
+  test("a figure that doesn't count reads at 4.5:1 or more, at each end of the ground", () => {
+    for (const ground of stops(theirs.ground)) {
+      const tint = laidOver(theirs.bar, ground);
+      expect(contrast(laidOver(theirs.offOnBar, tint), tint)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  test("the quiet square is never white, and a game's W or L reads on it as large text, at 3:1 or more (plate.md, Accessibility)", () => {
+    const letter = code(join(SRC, "screens/points/PointsSeries.css")).match(/\.points__game-result \{([^}]*)\}/)![1]!;
+    expect(letter).toContain("font-size: var(--size-head);");
+    expect(letter).toContain("font-weight: var(--w-heavy);");
+    for (const ground of stops(theirs.ground)) {
+      const tint = laidOver(theirs.bar, ground);
+      expect(contrast(theirs.ink, laidOver(theirs.seriesSquare, tint))).toBeGreaterThanOrEqual(3);
+    }
+    expect(theirs.seriesSquare.toUpperCase()).not.toBe("#FFFFFF");
   });
 });
 

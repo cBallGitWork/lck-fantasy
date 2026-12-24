@@ -486,23 +486,22 @@ test("Pick Team opens on Rift view the first time, then on the view the browser 
   expect(await htmlAt(PATHS.pickTeam)).toBe(first);
 });
 
-test("the view chosen on Pick Team is remembered and shared with Points and Perfect game, and theirs with it (spec/12)", async () => {
+test("the view chosen on Pick Team is remembered and shared with Perfect game, and its own with it (spec/12); Points has no views", async () => {
   const storage = keptStorage();
   expect(keptView(storage)).toBe("rift");
-  // Slots view chosen here: kept as Card view, which Points and Perfect game open on.
+  // Slots view chosen here: kept as Card view, which Perfect game opens on.
   keepView("slots", storage);
   expect(storage.getItem(VIEW_KEYS.board)).toBe("Card view");
   expect(keptView(storage)).toBe("slots");
   expect(rememberedView(VIEW_KEYS.board, ["Rift view", "Card view"], storage)).toBe("Card view");
   stubStorage(storage);
   expect(chosenView(await htmlAt(PATHS.pickTeam))).toBe("Slots view");
-  expect(chosenView(await htmlAt(PATHS.points))).toBe("Card view");
+  expect(chosenView(await htmlAt(PATHS.points))).toBeUndefined();
   expect(chosenView(await htmlAt(PATHS.perfectGame))).toBe("Card view");
-  // Rift view chosen here again: all three open on the Rift.
+  // Rift view chosen here again: both open on the Rift.
   keepView("rift", storage);
   expect(storage.getItem(VIEW_KEYS.board)).toBe("Rift view");
   expect(chosenView(await htmlAt(PATHS.pickTeam))).toBe("Rift view");
-  expect(chosenView(await htmlAt(PATHS.points))).toBe("Rift view");
   expect(chosenView(await htmlAt(PATHS.perfectGame))).toBe("Rift view");
   // Transfers keeps its own.
   expect(storage.getItem(VIEW_KEYS.transfers)).toBeNull();

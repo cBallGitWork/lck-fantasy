@@ -56,6 +56,17 @@ describe("first prices (spec/02, The formula)", () => {
     expect(Math.max(...prices.filter((p) => p.key !== "mid:team9").map((p) => p.won!))).toBe(m(22.5));
   });
 
+  test("a rookie priced by hand moves no price but those kept clear of his: he has no record to count as 0 points", () => {
+    const { picks, teamShares } = market();
+    // Everyone scores well over 0, as real players do, so a rookie's 0 would be the lowest of all.
+    const rookies = picks.map((p) => (p.role === "jungle" ? { ...p, seasonPoints: [[]], played: 0 } : { ...p, seasonPoints: p.seasonPoints.map((xs) => xs.map((x) => x + 10)) }));
+    const before = firstPrices(rookies, teamShares, S);
+    const after = firstPrices(rookies.map((p) => (p.played === 0 ? { ...p, byHand: m(12) } : p)), teamShares, S);
+    expect(after.line).toEqual(before.line);
+    const otherRoles = ({ prices }: typeof before) => prices.filter((p) => !p.key.startsWith("jungle:"));
+    expect(otherRoles(after)).toEqual(otherRoles(before));
+  });
+
   test("a hand price is a fixed point: a role's other starters keep ₩0.5m clear of it, and it never moves", () => {
     const { picks, teamShares } = market();
     const before = firstPrices(picks, teamShares, S).prices;

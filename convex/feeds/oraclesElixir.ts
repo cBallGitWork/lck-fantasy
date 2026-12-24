@@ -101,6 +101,28 @@ export function sides(game: OeGame): [blue: OeTeamGame, red: OeTeamGame] {
 /** Whether the file marks a game complete, from its rows. */
 export const markedComplete = (rows: readonly OeRow[]) => rows[0]?.datacompleteness === OE_COMPLETE;
 
+/** A game's rows as a short fingerprint, the same whatever order its rows and columns come in: a stored
+ *  game keeps its own, so a fetch tells whether the file changed it without reading its stats (#785).
+ *  Two runs of cyrb53, 106 bits together, so two different copies sharing one is out of reach. */
+export function rowsFingerprint(rows: readonly OeRow[]): string {
+  const text = JSON.stringify(rows.map((row) => JSON.stringify(Object.entries(row).sort())).sort());
+  return [1, 2].map((seed) => cyrb53(text, seed).toString(36)).join("-");
+}
+
+/** A 53-bit hash of `text` (cyrb53, public domain). */
+function cyrb53(text: string, seed: number): number {
+  let h1 = 0xdeadbeef ^ seed;
+  let h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ code, 2654435761);
+    h2 = Math.imul(h2 ^ code, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+
 /** One game from its rows, ten players' and two teams', as the file or a stored copy holds them. */
 export function oeGame(gameId: string, rows: readonly OeRow[]): OeGame {
   const teamRows = rows.filter((row) => row.position === OE_TEAM_POSITION);

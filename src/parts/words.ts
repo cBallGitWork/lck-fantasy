@@ -108,9 +108,9 @@ export const CARD_WORDS = {
   weekPts: "Week pts",
   /** `Season · 2nd of 10 mids`: under the season's points. */
   seasonPlace: (place: string) => `${HEADS.season}${DOT}${place}`,
-  /** `form · 2nd`, `owned · 1st`: after the figure in the meta line. */
-  formPlace: (place: string) => `form${DOT}${place}`,
-  ownedPlace: (place: string) => `owned${DOT}${place}`,
+  /** `form · 2nd`, `owned · 1st`: after the figure in the meta line; `form` alone before he has one (#891). */
+  formPlace: (place: string | null) => (place === null ? "form" : `form${DOT}${place}`),
+  ownedPlace: (place: string | null) => (place === null ? "owned" : `owned${DOT}${place}`),
   /** `+1,204 / −310 transfers this week`: the week's transfers in and out. */
   transfersThisWeek: (inOut: string) => `${inOut} transfers this week`,
 } as const;

@@ -84,11 +84,11 @@ export function PlayerCard({
         </span>
         <span className="player-card__quiet quiet">
           <b className="player-card__figure num">{orNone(card.form, oneDecimal)}</b>
-          {card.formPlace !== null && formPlace(ordinal(card.formPlace))}
+          {formPlace(card.formPlace === null ? null : ordinal(card.formPlace))}
         </span>
         <span className="player-card__quiet quiet">
           <b className="player-card__figure num">{orNone(card.ownedPct, pct)}</b>
-          {card.ownedPlace !== null && ownedPlace(ordinal(card.ownedPlace))}
+          {ownedPlace(card.ownedPlace === null ? null : ordinal(card.ownedPlace))}
         </span>
         {card.transfers && <span className="player-card__quiet quiet">{transfersThisWeek(inOut(card.transfers.in, card.transfers.out))}</span>}
       </div>

@@ -55,8 +55,8 @@ export function CoachCard({
         <Figure figure={money(meta.priceM)}>
           {WORDS.price} <PriceMove money={meta.moveM} />
         </Figure>
-        <Figure figure={orNone(meta.form, oneDecimal)}>{meta.formRank !== null && formPlace(ordinal(meta.formRank))}</Figure>
-        <Figure figure={orNone(meta.ownedPct, pct)}>{meta.ownedRank !== null && ownedPlace(ordinal(meta.ownedRank))}</Figure>
+        <Figure figure={orNone(meta.form, oneDecimal)}>{formPlace(meta.formRank === null ? null : ordinal(meta.formRank))}</Figure>
+        <Figure figure={orNone(meta.ownedPct, pct)}>{ownedPlace(meta.ownedRank === null ? null : ordinal(meta.ownedRank))}</Figure>
         {meta.transfers && <span className="quiet">{transfersThisWeek(inOut(meta.transfers.in, meta.transfers.out))}</span>}
       </div>
       <div className="coach-card__body table__words-narrow">

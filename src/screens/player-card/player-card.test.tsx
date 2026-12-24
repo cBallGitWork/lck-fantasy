@@ -172,6 +172,23 @@ describe("the Pick Team keys", () => {
     expectInOrder(out, ["✓ Captain", "Swap with bench"]);
     expect(out).not.toContain("Make ");
   });
+
+  test("a bench player's card has no Captain key: only a starter can be Captain (spec/04)", () => {
+    const out = text(<FromPickTeam starter={false} initialMark={undefined} />);
+    expectInOrder(out, ["Swap with bench", "Sell", "Compare ›"]);
+    expect(out).not.toContain("Captain");
+  });
+});
+
+describe("a player with no games yet (#891)", () => {
+  const fresh = { ...CARD_FROM_PICK_TEAM, season: { ...CARD_FROM_PICK_TEAM.season, points: null, place: null }, form: null, formPlace: null, ownedPct: null, ownedPlace: null };
+  const out = text(<FromPickTeam card={fresh} />);
+
+  test("shows a dash for his season, form and owned, not 0, and no place", () => {
+    expectInOrder(out, ["Faker", "—", "—", "form", "—", "owned"]);
+    expect(out).not.toContain("Season · ");
+    expect(out).not.toContain("form · ");
+  });
 });
 
 describe("This week before any of his games (Week 4, a later moment)", () => {

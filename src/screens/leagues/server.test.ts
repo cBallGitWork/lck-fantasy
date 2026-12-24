@@ -9,7 +9,7 @@ import { overallTier } from "../../../convex/leagues/tiers";
 import { TIER_CUTOFFS } from "../../../shared/region";
 import { HEADS } from "../../parts";
 import { leagueName } from "../../server/leagues";
-import { groupArg, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, summaryOf, viewOf } from "./server";
+import { groupArg, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf } from "./server";
 import { atCap, WORDS } from "./words";
 
 const id = <T extends "leagues" | "entries">(s: string) => s as Id<T>;
@@ -35,6 +35,47 @@ const overall: MyLeague = { id: id("overall"), kind: "overall", size: 100 };
 const pub: MyLeague = { id: id("pub"), kind: "private", name: "Pub League", code: "PUB-7K2Q", startGameweek: 1, maker: true, size: 12 };
 
 afterEach(() => vi.restoreAllMocks());
+
+describe("your split's row under Overall's (spec/08, Overall tiers)", () => {
+  const SPLIT_2 = { name: "Split 2", rank: 31, move: 2 };
+  const opens = () => ({ openTab: vi.fn(), showAll: vi.fn(), goTo: vi.fn() });
+  const rowAt = (leagueId: string, tab: string, does = opens()) => splitRowOf([overall, pub], SPLIT_2, { leagueId, tab }, does)!;
+
+  test("your rank there, out of everyone on Overall; none in the first split, or before Overall is read", () => {
+    expect(rowAt("pub", HEADS.season)).toMatchObject({ ...SPLIT_2, size: 100, open: false });
+    expect(splitRowOf([overall], undefined, { leagueId: "overall", tab: HEADS.season }, opens())).toBeUndefined();
+    expect(splitRowOf([pub], SPLIT_2, { leagueId: "pub", tab: HEADS.season }, opens())).toBeUndefined();
+  });
+
+  test("marked open only on Overall's tab for that split", () => {
+    expect(rowAt("overall", "Split 2").open).toBe(true);
+    expect(rowAt("overall", HEADS.season).open).toBe(false);
+    expect(rowAt("pub", "Split 2").open).toBe(false);
+  });
+
+  test("pressed on Overall, it opens the split's tab on everyone's table and stays put, so the tab isn't lost", () => {
+    const does = opens();
+    rowAt("overall", HEADS.season, does).onOpen();
+    expect(does.openTab.mock.calls).toEqual([["overall", "Split 2"]]);
+    expect(does.showAll.mock.calls).toEqual([["overall"]]);
+    expect(does.goTo).not.toHaveBeenCalled();
+  });
+
+  test("pressed on another league, it opens the same and goes to Overall", () => {
+    const does = opens();
+    rowAt("pub", HEADS.season, does).onOpen();
+    expect(does.openTab.mock.calls).toEqual([["overall", "Split 2"]]);
+    expect(does.showAll.mock.calls).toEqual([["overall"]]);
+    expect(does.goTo.mock.calls).toEqual([["overall"]]);
+  });
+
+  test("Overall's own row goes back to the season's tab and leaves the group alone", () => {
+    const does = opens();
+    rowAt("overall", "Split 2", does).onSeason();
+    expect(does.openTab.mock.calls).toEqual([["overall", SERVER_TABS.seasonTab]]);
+    expect(does.showAll).not.toHaveBeenCalled();
+  });
+});
 
 describe("the list", () => {
   test("spec/08: Overall, a country, `T1 supporters` and a private league, each by its name", () => {

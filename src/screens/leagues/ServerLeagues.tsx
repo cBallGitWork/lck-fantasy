@@ -16,7 +16,7 @@ import { LeagueList } from "./LeagueList";
 import { LeaguesPage } from "./LeaguesPage";
 import { LeagueTable, type LeagueActions, type TableProps } from "./LeagueTable";
 import { OverallTable } from "./OverallTable";
-import { groupArg, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, summaryOf, viewOf } from "./server";
+import { groupArg, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf } from "./server";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
 import { FIRST_PAGE, type OverallGroup, type ScoringWeeks, type TableTab } from "./types";
 import { useSheet } from "./useSheet";
@@ -117,24 +117,15 @@ export function ServerLeagues() {
   const summaries = mine.map((league) => summaryOf(league, seasonTable(league.id)));
   const privates = read?.privates ?? { count: 0, cap: 0 };
   const starts = (read?.startChoices ?? []).map((choice) => scoringWeekOf(choice, zone));
-  const overall = mine.find((league) => league.kind === "overall");
   const openTab = (id: string, next: TableTab) => {
     setTabs({ ...tabs, [id]: next });
     setPages({ ...pages, [id]: FIRST_PAGE });
   };
-  const split = overall && splitStanding && {
-    ...splitStanding,
-    size: overall.size,
-    open: leagueId === overall.id && tab === splitStanding.name,
-    onSeason: () => openTab(overall.id, SERVER_TABS.seasonTab),
-    onOpen: () => {
-      openTab(overall.id, splitStanding.name);
-      // Everyone's table, whose rank the row shows, not Legend's or Rise's.
-      setGroups({ ...groups, [overall.id]: WORDS.groups.all });
-      // Already on Overall, by a bare /leagues or its own address: moving would mount the page afresh and lose the tab.
-      if (leagueId !== overall.id) void navigate(leagueGo(overall.id));
-    },
-  };
+  const split = splitRowOf(mine, splitStanding, { leagueId, tab }, {
+    openTab,
+    showAll: (id) => setGroups({ ...groups, [id]: WORDS.groups.all }),
+    goTo: (id) => void navigate(leagueGo(id)),
+  });
   const list = read && (
     <LeagueList leagues={summaries} openId={open ? leagueId : undefined} split={split} privates={privates} weeksLeft={starts.length > 0} onCreate={() => openForm({ kind: "create" })} onJoin={() => openForm({ kind: "join" })} />
   );

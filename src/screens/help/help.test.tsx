@@ -32,6 +32,12 @@ describe("Help: the guide, one page at a time (spec/12, Help; approved/help/)", 
     for (const hash of [...GUIDE.map((g) => g.id), ...RULES.flatMap((g) => g.items.map((i) => i.id))]) expect(plain(page(hash))).not.toMatch(/[\u3131-\uD79D]/);
   });
 
+  test("the tabs are the shared part's display capitals, the chosen one marked, with nothing of Help's own over them (What binds 2)", () => {
+    expect(page("")).toMatch(/<div class="tabs tabs--display" role="tablist"[^>]*>.*?aria-selected="true"[^>]*>Help<\/button>.*?aria-selected="false"[^>]*>Rules<\/button>/);
+    expect(page(RULES_HASH)).toMatch(/aria-selected="true"[^>]*>Rules<\/button><\/div><div class="help__bar-rest"><nav class="help__jump"/);
+    expect(CSS).not.toMatch(/\.tabs/);
+  });
+
   test("opens on Flol in 60 seconds: the tabs, the intro across both columns, the six facts, then Next alone", () => {
     const out = plain(page(""));
     expectInOrder(out, ["Help", "Help", "Rules", "Flol is a free fantasy game", "You start by building a squad", "Flol in 60 seconds", "Squad", "9", "Starters", "7", "Bench", "2", "Budget", "₩100.0m", "Captain", "×1.5", "Buffs", `${BUFFS.length}`, "How a week works ›", "Help menu"]);
@@ -62,6 +68,13 @@ describe("Help: the guide, one page at a time (spec/12, Help; approved/help/)", 
     expect(cssRule(CSS, ".help__menu-line")).toContain("color: var(--off-ink);");
   });
 
+  test("at a guide page's address only its own menu line is the page you are on: no other line, Back, Next or link to a rule", async () => {
+    const out = await htmlAt(pathTo(helpGo("points-scored")));
+    const panel = out.slice(out.indexOf('role="tabpanel"'), out.indexOf("<footer"));
+    expect(panel.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(panel).toMatch(/class="help__menu-line help__menu-line--on[^>]*aria-current="page"[^>]*href="\/help#points-scored"/);
+  });
+
   test("step 4 links the full scoring table in Rules", () => {
     expect(page("points-scored")).toContain(`href="${pathTo(helpGo("scoring"))}"`);
   });
@@ -70,10 +83,10 @@ describe("Help: the guide, one page at a time (spec/12, Help; approved/help/)", 
     const facts = page("").match(/<dl class="help__facts help__facts--lit">.*?<\/dl>/)?.[0] ?? "";
     expect(facts.match(/<dd class="help__fact-figure num">/g)).toHaveLength(6);
     const starters = facts.slice(facts.indexOf("Starters"), facts.indexOf("Bench"));
-    expect(starters.match(/<svg class="role-icon role-icon--solid"/g)).toHaveLength(7);
+    expect(starters.match(/<svg class="role-icon role-icon--solid help__slot-icon"/g)).toHaveLength(7);
     expectInOrder(plain(starters), Object.values(ROLE_NAME));
     const captain = facts.slice(facts.indexOf("Captain"), facts.indexOf("Buffs"));
-    expect(captain).toContain('<span class="captain-mark captain-mark--fact" aria-hidden="true">C</span>his points count');
+    expect(captain).toContain('<span class="captain-mark captain-mark--fact help__captain" aria-hidden="true">C</span>his points count');
     expect(facts.match(/captain-mark/g)).toHaveLength(2);
     const figure = cssRule(CSS, ".help__fact > .help__fact-figure");
     expect(figure).toContain("background: var(--lit);");
@@ -86,7 +99,7 @@ describe("Help: the guide, one page at a time (spec/12, Help; approved/help/)", 
     expect(page("").match(/<option /g)).toHaveLength(GUIDE.length);
     expect(picked(page(RULES_HASH))).toEqual(["Rules", "Selecting your squad"]);
     expect(picked(page(PRICES_RULE))).toEqual(["Rules", "Transfers"]);
-    expect(page(RULES_HASH).match(/<option /g)).toHaveLength(RULES.length);
+    expect([...page(RULES_HASH).matchAll(/<option value="([\w-]+)"/g)].map((m) => m[1])).toEqual(RULES.map((g) => g.items[0]?.id));
   });
 
   test("the picker is the narrow window's alone and stays at the top as the page scrolls; a rule a link opens lands clear of it", () => {
@@ -133,7 +146,7 @@ describe("Rules: every rule in groups that open and close", () => {
     expect(out).toContain('data-screen="help"');
     expect(openRule(out)).toEqual([PRICES_RULE]);
     expectInOrder(plain(out), ["Player prices", "Prices change once a week, at the deadline.", "Say lots of people bought Faker", "Price changes ›"]);
-    expect(out).toContain('his price went up <span class="rise">₩0.2m</span>, from');
+    expect(out).toContain('his price went up <span class="rise help__rise">₩0.2m</span>, from');
     expect(out).toContain(`href="${PATHS.priceChanges}"`);
   });
 
@@ -174,7 +187,7 @@ describe("Rules: every rule in groups that open and close", () => {
 
   test("the Captain rule shows C and works ×1.5 rounding towards zero", () => {
     const out = page("captain");
-    expect(out).toContain('<span class="captain-mark captain-mark--fact" role="img" aria-label="Captain">C</span>Each week');
+    expect(out).toContain('<span class="captain-mark captain-mark--fact help__captain" role="img" aria-label="Captain">C</span>Each week');
     expect(plain(out)).toContain(`so 9 becomes 13 and ${MINUS}3 becomes ${MINUS}4`);
     expect(plain(out)).toContain("There's no vice-captain.");
   });
@@ -240,14 +253,14 @@ describe("Ranks holds the tier cut-offs (spec/08)", () => {
   });
 
   test("on a desk the ten crests stand in one row, each over its name and a bar of its colour, then a row a division with a dash where a tier has no such step", () => {
-    expect(wide.match(/<svg class="tier-crest tier-ink--/g)).toHaveLength(10);
-    expectInOrder(wide, ['class="tier-crest tier-ink--iron"', "<b>Iron</b>", '<i class="help__tier-bar tier-ink--iron">', 'class="tier-crest tier-ink--challenger"', "<b>Challenger</b>", '<i class="help__tier-bar tier-ink--challenger">']);
+    expect(wide.match(/<svg class="tier-crest tier-ink--\w+ help__crest"/g)).toHaveLength(10);
+    expectInOrder(wide, ['class="tier-crest tier-ink--iron help__crest"', "<b>Iron</b>", '<i class="help__tier-bar tier-ink--iron">', 'class="tier-crest tier-ink--challenger help__crest"', "<b>Challenger</b>", '<i class="help__tier-bar tier-ink--challenger">']);
     expectInOrder(plain(wide), ["Top % of everyone", ...UP, "I", "97", "1.5", "0.7", "0.02", "II", "98", "2.4", "—", "—", "—", "III", "99", "3.3", "IV", "100", "4.4"]);
   });
 
   test("on a narrow window a tier is a row, Iron first: its colour bar, crest, name and four figures", () => {
     expectInOrder(plain(rows), ["Top % of everyone", "I", "II", "III", "IV", "Iron", "97", "98", "99", "100", "Diamond", "1.5", "2.4", "3.3", "4.4", "Master", "0.7", "—", "Challenger", "0.02", "—", "—", "—"]);
-    expectInOrder(rows, ['<td class="help__tier-bar tier-ink--iron">', 'class="tier-crest tier-ink--iron"', '<th class="help__tier-name">Iron</th>']);
+    expectInOrder(rows, ['<td class="help__tier-bar tier-ink--iron">', 'class="tier-crest tier-ink--iron help__crest"', '<th class="help__tier-name">Iron</th>']);
     expect(cssRule(CSS, ".help__tier-rows")).toContain("display: none;");
   });
 });
@@ -263,6 +276,17 @@ describe("Help is reached from every page's foot and the team-name menu", () => 
     const out = await htmlAt(PATHS.stats);
     const foot = out.slice(out.indexOf("<footer"));
     expectInOrder(foot, [RIOT_NOTICE.slice(0, 20), `href="${PATHS.help}"`, ">Help<", `href="${PATHS.privacy}"`, `href="${PATHS.terms}"`]);
+  });
+
+  test("on Help the foot's Help link is the page you are on, at a guide page and at a rule alike, and takes the rule; on another page none is (What binds 15)", async () => {
+    const footOf = async (path: string) => (await htmlAt(path)).match(/<footer.*<\/footer>/)?.[0] ?? "";
+    for (const path of [PATHS.help, pathTo(helpGo("weeks")), pathTo(helpGo(PRICES_RULE))]) {
+      const foot = await footOf(path);
+      expect(foot.match(/aria-current="page"/g), path).toHaveLength(1);
+      expect(foot, path).toMatch(/<a [^>]*aria-current="page"[^>]*>Help<\/a>/);
+    }
+    expect(await footOf(PATHS.stats)).not.toContain("aria-current");
+    expect(cssRule(cssFile(import.meta.dirname, "../../parts/frame/PageFrame.css"), '.page-frame__foot-link[aria-current="page"]')).toContain("box-shadow: inset 0 calc(var(--m-rule-bold) * -1) 0 var(--ink);");
   });
 
   test("the team-name ▾ menu holds Settings and Help", () => {

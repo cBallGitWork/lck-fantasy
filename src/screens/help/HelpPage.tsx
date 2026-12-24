@@ -67,9 +67,7 @@ function Picker({ view, onPick }: { view: HelpView; onPick?: (id: string) => voi
             </option>
           ))}
         </select>
-        <span className="help__pick-caret" aria-hidden="true">
-          ▼
-        </span>
+        <span className="help__pick-caret" aria-hidden="true" />
       </label>
     </div>
   );
@@ -97,7 +95,7 @@ function Pager({ back, next }: { back?: Item; next?: Item }) {
 function Menu({ page }: { page: Item }) {
   return (
     <aside className="help__menu">
-      <SectionHead>{MENU_TITLE}</SectionHead>
+      <SectionHead className="help__section">{MENU_TITLE}</SectionHead>
       <ol>
         {GUIDE.map((item) => (
           <li key={item.id}>
@@ -125,7 +123,7 @@ function Guide({ page, data }: { page: Item; data: HelpData }) {
       )}
       <div className="help__cols">
         <article className="help__page">
-          <SectionHead>{pageTitle(page)}</SectionHead>
+          <SectionHead className="help__section">{pageTitle(page)}</SectionHead>
           {page.blocks.map((block, i) => (
             <BlockView key={i} block={block} data={data} />
           ))}
@@ -141,7 +139,7 @@ function Guide({ page, data }: { page: Item; data: HelpData }) {
 function RulesList({ open, data }: { open: string; data: HelpData }) {
   return RULES.map(({ group, items }) => (
     <section key={group} className="help__group">
-      <SectionHead>{group}</SectionHead>
+      <SectionHead className="help__section">{group}</SectionHead>
       {items.map((item) => (
         <details key={item.id} id={item.id} className="help__rule" open={item.id === open}>
           <summary className="help__rule-title">{item.title}</summary>
@@ -182,8 +180,8 @@ export function HelpPage({
     <PageFrame screen="help" account={account}>
       <HelpHead />
       <div className="help__bar">
-        <Tabs id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={view.tab} onChoose={onTab} label={SCREEN_NAME.help} />
-        {view.tab === "Rules" && <JumpLinks />}
+        <Tabs id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={view.tab} onChoose={onTab} label={SCREEN_NAME.help} display />
+        <div className="help__bar-rest">{view.tab === "Rules" && <JumpLinks />}</div>
       </div>
       <Picker view={view} onPick={onPick} />
       <TabPanel id={tabsId} className="help">

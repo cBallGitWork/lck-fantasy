@@ -134,7 +134,7 @@ function TiersTable({ data }: { data: HelpData }) {
             {tiers.map(({ tier, name }) => (
               <th key={tier}>
                 <span className="help__tier">
-                  <TierCrest tier={tier} home />
+                  <TierCrest tier={tier} home className="help__crest" />
                   <b>{name}</b>
                   <i className={cx("help__tier-bar", tierInk(tier))} />
                 </span>
@@ -169,7 +169,7 @@ function TiersTable({ data }: { data: HelpData }) {
             <tr key={tier}>
               <td className={cx("help__tier-bar", tierInk(tier))} />
               <td className="help__tier-crest">
-                <TierCrest tier={tier} home />
+                <TierCrest tier={tier} home className="help__crest" />
               </td>
               <th className="help__tier-name">{name}</th>
               {DIVISION_NUMERAL.map((numeral, division) => (
@@ -235,7 +235,7 @@ function List({ items, captainMark, check }: { items: readonly string[]; captain
     <ul className={cx("help__list", check && "help__list--check")}>
       {items.map((item, i) => (
         <li key={item}>
-          {captainMark && i === 0 && <CaptainMark size="fact" />}
+          {captainMark && i === 0 && <CaptainMark size="fact" className="help__captain" />}
           {item}
         </li>
       ))}
@@ -249,7 +249,7 @@ function Slots() {
     <span className="help__slots">
       {SLOTS.map((slot) => (
         <span key={slot}>
-          <RoleIcon role={slot} solid unread />
+          <RoleIcon role={slot} solid unread className="help__slot-icon" />
           {ROLE_NAME[slot]}
         </span>
       ))}
@@ -276,7 +276,7 @@ function Facts({ facts }: { facts: readonly Fact[] }) {
               <dd className="help__fact-figure num">{value}</dd>
               <dd className="help__fact-words">
                 <span className="help__fact-line">
-                  {mark === "captain" && <CaptainMark size="fact" unread />}
+                  {mark === "captain" && <CaptainMark size="fact" unread className="help__captain" />}
                   {note}
                 </span>
                 {mark === "slots" && <Slots />}
@@ -290,7 +290,7 @@ function Facts({ facts }: { facts: readonly Fact[] }) {
 }
 
 /** A worked example's piece: its words, or a rise on the green chip (What binds 14). */
-const exPart = (part: ExPart, i: number) => (typeof part === "string" ? part : <span key={i} className="rise">{part.rise}</span>);
+const exPart = (part: ExPart, i: number) => (typeof part === "string" ? part : <span key={i} className="rise help__rise">{part.rise}</span>);
 
 /** One piece of a guide page or a rule. */
 export function BlockView({ block, data }: { block: Block; data: HelpData }) {

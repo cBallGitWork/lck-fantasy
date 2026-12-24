@@ -39,40 +39,22 @@
    not a filter's filled segments. */
 .help__bar {
   display: flex;
-  align-items: center;
-  height: var(--m-help-bar);
-  border-bottom: var(--m-rule) solid var(--rule);
-}
-.help__bar .tabs {
-  align-self: stretch;
   align-items: stretch;
-  gap: var(--s-6);
-  margin: 0;
-  border: 0;
-}
-.help__bar .tabs__tab {
-  display: flex;
-  align-items: center;
-  margin-bottom: calc(var(--m-rule) * -1);
-  padding: var(--m-rule-bold) 0 0;
-  border-bottom: var(--m-rule-bold) solid transparent;
-  color: var(--ink);
-  font-family: var(--font-display);
+  height: var(--m-help-bar);
   font-size: var(--size-lead);
-  font-weight: var(--w-regular);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
-  text-transform: uppercase;
-  white-space: nowrap;
 }
-.help__bar .tabs__tab--on {
-  border-bottom-color: var(--ink);
-  font-weight: var(--w-black);
+/* What is left of the tabs' line: it carries the line's rule on, and on Rules the groups' names at its right. */
+.help__bar-rest {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  border-bottom: var(--m-rule) solid var(--rule);
 }
 .help__jump {
   display: flex;
   gap: var(--s-5);
-  margin-left: auto;
 }
 .help__jump-link {
   display: flex;
@@ -136,9 +118,12 @@
   line-height: var(--lh-tight);
   pointer-events: none;
 }
+.help__pick-caret::after {
+  content: "▼";
+}
 
 /* A section's head on this page: as tall as the tabs' line, its words centred in it. */
-.help .section-head {
+.help .help__section {
   align-items: center;
   min-height: var(--m-help-bar);
   margin: 0;
@@ -229,14 +214,14 @@
   padding: var(--s-1) 0 var(--s-1) var(--s-4);
   border-left: var(--m-rule-bold) solid var(--ink);
 }
-.help__ex .rise {
+.help__ex .help__rise {
   white-space: nowrap;
 }
 .help__go {
   margin-top: var(--s-4);
 }
 /* The Captain's C in a line of words. */
-.help .captain-mark {
+.help .help__captain {
   display: inline-grid;
   margin-right: var(--s-2);
   vertical-align: text-bottom;
@@ -303,7 +288,7 @@
   font-weight: var(--w-semi);
   line-height: var(--lh-tight);
 }
-.help__slots .role-icon {
+.help__slots .help__slot-icon {
   width: var(--m-help-slot-icon);
   height: var(--m-help-slot-icon);
 }
@@ -449,7 +434,7 @@
 .help__group:first-child {
   border-top: 0;
 }
-.help__group .section-head {
+.help__group .help__section {
   min-height: 0;
   padding: var(--s-6) 0 var(--s-2);
 }
@@ -539,8 +524,8 @@
   align-items: center;
   gap: var(--s-2);
 }
-.help__tier .tier-crest,
-.help__tier-crest .tier-crest {
+.help__tier .help__crest,
+.help__tier-crest .help__crest {
   max-width: var(--m-help-crest);
   filter: drop-shadow(var(--m-rule) 0 0 var(--keyline)) drop-shadow(calc(var(--m-rule) * -1) 0 0 var(--keyline)) drop-shadow(0 var(--m-rule) 0 var(--keyline))
     drop-shadow(0 calc(var(--m-rule) * -1) 0 var(--keyline));
@@ -618,11 +603,6 @@
   white-space: nowrap;
 }
 
-/* 6. The foot (What binds 15): Help is the page you are on, so its link takes the rule. */
-[data-screen="help"] ~ .page-frame__foot .page-frame__foot-link[aria-current="page"] {
-  box-shadow: inset 0 calc(var(--m-rule-bold) * -1) 0 var(--ink);
-}
-
 /* A window narrower than the top bar's one row: the frame's sides are 32, and a tier's name steps down to fit its column. */
 @media (max-width: 1240px) {
   .help__head {
@@ -639,13 +619,6 @@
 /* A narrow window, as 200% zoom on a desk: one column. The picker stands in for the groups' names; the Help menu
    moves under the page; Ranks is a row a tier. A rule a link opens lands clear of the picker. */
 @media (max-width: 1000px) {
-  .help__bar {
-    border-bottom: 0;
-  }
-  .help__bar .tabs {
-    flex: 1;
-    border-bottom: var(--m-rule) solid var(--rule);
-  }
   .help__jump {
     display: none;
   }
@@ -751,17 +724,11 @@
   .help__bar {
     height: var(--s-7);
   }
-  .help__bar .tabs {
-    gap: var(--s-5);
-  }
-  .help__bar .tabs__tab {
-    font-size: var(--size-body);
-  }
   .help__pick {
     margin: 0 calc(var(--s-4) * -1);
     padding: var(--s-3) var(--s-4);
   }
-  .help .section-head {
+  .help .help__section {
     min-height: 0;
     padding: var(--s-5) 0 var(--s-3);
     font-size: var(--size-lead);
@@ -924,7 +891,7 @@
     height: var(--m-help-menu-row-phone);
   }
 
-  .help__group .section-head {
+  .help__group .help__section {
     padding: var(--s-5) 0 var(--s-2);
   }
   .help__rule-title {

@@ -50,7 +50,7 @@ The reference shots were of Craig's signed-in pages, so they are not in the repo
 7. **The week's block:** titled with its week, **Points ›** beside the title; the total as the block's large figure with its tag under it (`Final`), Average at its left and Highest at its right. **All managers** is its own block under it, in two groups, each under a band naming its week: `Week 3` holds Star and Flop, each with points and effective ownership (`19 pts`, `9% owned`); `Week 4 so far` holds Most captained as a share, Most bought and Most sold as counts. Every row is the one size: the mark, the word over the player (team bar, code, name), the figure at the right.
    Star, Flop, Most captained, Most bought and Most sold each carry their mark before the word (Craig, 27 Nov 2026: "Yes, keep them"): a gold star, a red falling line, the Captain's C, a plus in a ring, a minus in a ring.
 8. **Leagues:** each league's rank, a plain number, and its move on a chip; Overall left out since the head shows it; **All leagues ›** beside the title.
-9. **A played buff:** not drawn in this look. Its facts are the older pictures': before the deadline a row with the deadline, carrying the buff's gold icon as on Pick Team (Craig, 27 Nov 2026), and a tag by the lineup's title; Bench Boost puts the bench in the lineup as two more starters (`1. Mid`, `2. Jungle`) and drops the bench row. In the week it is on, a tag by the week's total.
+9. **A played buff:** not drawn in this look. Its facts are the older pictures': before the deadline a row with the deadline, carrying the buff's gold icon as on Pick Team (Craig, 27 Nov 2026), and a tag by the lineup's title. Bench Boost was dropped after this picture (Craig, 24 Dec 2026, spec/06): its states aren't built. In the week it is on, a tag by the week's total.
 10. **The week's series:** titled with its week. By day, the day named once at the left of its first row, a thin rule between days. Each series is mirrored about its time: code, crest, time, crest, code. A series that holds one of your starters has its time filled. At 1440 his role's icon stands beside his team, on the outer side of the row; the Captain's small gold C and, on the series he may not start, the warning triangle stand beside his icon, never on it. Starters only, never the bench. No key or legend says what the marks mean.
 11. **Following:** the title, its week, **Following ›**. Each row: the manager's name; under it the series, crest and code, `v`, crest and code, with the points they took in it on the same line (`GEN v KT 20 pts`); **Cheer / Jeer ›** at the right. No cheer or jeer you received is shown on Home.
 12. **Crests and shirts:** a crest is never under 22px. One that would sink into the region's ground sits on a pale disc: DK in the LCK, KC and MKOI in the LEC. A shirt on a near-black tile (G2) has a pale edge; every other shirt a dark one. Role icons are 20px or more, all in the text colour.
@@ -97,7 +97,7 @@ None. The spec was changed to match this picture on 24 Dec 2026 (spec/08, spec/1
 ## Not drawn
 
 - A series live: the stream, its picker and your players (rule 2).
-- A played buff: Bench Boost, Double Captain, Limitless (rule 9).
+- A played buff: Double Captain, Limitless (rule 9).
 - Two or more starters who may not play: one row each, stacked.
 - The tier's other states: Unranked, a division tier, Master or Grandmaster, Challenger.
 - Star and Flop before gameweek 1 is final (spec/12 hides them).

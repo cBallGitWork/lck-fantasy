@@ -46,9 +46,13 @@
   border-bottom-color: var(--ink);
   font-weight: var(--w-black);
 }
-/* The phone: the tabs share the row's width, so four fit a 320 window. */
+/* The phone: three or more tabs share the row's width, so four fit a 320 window. Two stay at its left, clear of what
+   the page puts at the row's end (Stats' Price changes). */
 @media (max-width: 600px) {
   .tabs--display {
+    gap: var(--s-4);
+  }
+  .tabs--display:has(> :nth-child(3)) {
     justify-content: space-between;
     gap: var(--s-2);
   }

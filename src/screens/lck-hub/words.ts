@@ -6,6 +6,10 @@ import { REGION } from "../../../shared/region";
 export const WORDS = {
   /** The hub's name, as its tabs and a link to it say: `LCK hub`. */
   hub: `${REGION.name} hub`,
+  /** The deadline's word, over its day and time in the head. */
+  deadline: "Deadline",
+  /** The head over each side's records in Fixtures: series won and lost. */
+  record: "W–L",
   /** The stage toggle's name, for a reader. */
   stage: "Stage",
   news: "News",
@@ -46,7 +50,10 @@ export const STANDINGS_HEADS = {
   last5: "Last 5",
 } as const;
 
-/** A stage not yet started, with its first day from the competition's data: `Starts Wed 10 Mar`. */
+/** A week's series length, written out and said once in the week's line: `Best of 3` (spec/12). */
+export const bestOfLine = (games: number) => `Best of ${games}`;
+
+/** A stage not yet started, with its first day from the competition's data: `Starts 10 Mar`. */
 export const starts = (day: string) => `Starts ${day}`;
 
 /** `More on Sheep Esports`: the news's last link, out to its source. */

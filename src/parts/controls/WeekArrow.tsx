@@ -28,10 +28,10 @@ type WeekWay = Go | (() => void) | undefined;
 
 const arrowTo = (way: WeekWay) => (typeof way === "function" ? { onStep: way } : { go: way });
 
-/** `‹ Week 3 ›`: the week between its two arrows, drawn one way on every page that steps through weeks. */
-export function WeekStep({ prev, next, className, children }: { prev: WeekWay; next: WeekWay; className?: string; children: ReactNode }) {
+/** `‹ Week 3 ›`: the week between its two arrows, drawn one way on every page that steps through weeks. `quiet` is the new look's pair of quiet outlined keys, 44 square (approved/lck-hub/, What binds 3 and 14). */
+export function WeekStep({ prev, next, className, quiet, children }: { prev: WeekWay; next: WeekWay; className?: string; quiet?: boolean; children: ReactNode }) {
   return (
-    <div className={cx("week-step", className)}>
+    <div className={cx("week-step", quiet && "week-step--quiet", className)}>
       <WeekArrow label={WORDS.weekBefore} {...arrowTo(prev)}>
         ‹
       </WeekArrow>

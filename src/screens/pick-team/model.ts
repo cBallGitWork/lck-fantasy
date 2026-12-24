@@ -23,9 +23,13 @@ export interface PickTeam {
 /** The buff that brings a second Captain (spec/06). */
 export const DOUBLE_CAPTAIN: PickBuff = "doubleCaptain";
 
+/** The page's two views (spec/12; Craig, 24 Dec 2026): the Rift, each lane holding one starter, and the row of slots. */
+export type PickView = "rift" | "slots";
+
 export interface PickState {
   saved: PickTeam;
   draft: PickTeam;
+  view: PickView;
   /** The tapped player: his card is open and those he can swap with light up (FPL's one-tap swap). */
   selected?: string;
   /** Where Double Captain put the second C when it was played in this draft, so moving it on
@@ -42,6 +46,7 @@ export interface PickState {
 export type PickAction =
   | { type: "select"; id: string }
   | { type: "close" }
+  | { type: "view"; view: PickView }
   | { type: "makeCaptain"; id: string }
   | { type: "makeSecondCaptain"; id: string }
   | { type: "askBuff"; buff: PickBuff }
@@ -170,7 +175,7 @@ export const canSave = (state: PickState) => changeCount(state.saved, state.draf
 export const sameTeam = (a: PickTeam, b: PickTeam) =>
   SQUAD_SLOTS.every((slot) => a.slots[slot] === b.slots[slot]) && a.captain === b.captain && a.secondCaptain === b.secondCaptain && a.buff === b.buff;
 
-/** Every action but those a save brings: each changes the draft or the tapped player. */
+/** Every action but those a save brings: each changes the draft, the tapped player or the view. */
 type EditAction = Exclude<PickAction, { type: "save" | "sending" | "refused" | "server" }>;
 
 /** The state once the server's team changes: its own save landing keeps the page as it is; any other is shown straight away,
@@ -232,9 +237,9 @@ export function pickReducer(roleOf: (id: string) => PersonRole, priceOf: (id: st
       case "server":
         return fromServer(state, action.team);
     }
-    if (state.saving) return state;
+    if (state.saving && action.type !== "view") return state;
     const after = edit(state, action);
-    // Saved stays said until the draft changes; tapping a player keeps it.
+    // Saved stays said until the draft changes; tapping a player or switching view keeps it.
     return after.draft === state.draft ? after : { ...after, justSaved: undefined };
   };
 }
@@ -255,6 +260,8 @@ function editReducer(roleOf: (id: string) => PersonRole, priceOf: (id: string) =
         return { ...state, selected: action.id };
       case "close":
         return { ...state, selected: undefined };
+      case "view":
+        return { ...state, view: action.view };
       case "makeCaptain":
         if (!isMarkable(draft, action.id) || draft.captain === action.id) return state;
         // The second Captain made Captain hands his second C to the old Captain, so both still wear one.

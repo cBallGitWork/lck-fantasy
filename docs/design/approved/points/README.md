@@ -94,7 +94,7 @@ The spec was changed to match this picture on 24 Dec 2026 on price colours, the 
 - The coach tapped and a bench player tapped (drawn before the reskin, above); a week with three series.
 - A phone with every row closed, as the page arrives.
 - Week 1 (‹ off); a week before anyone has scored (Average as a dash); a week with no Flop row.
-- A buff on: Bench Boost (the bench counts), Double Captain, an auto-sub.
+- A buff on: Double Captain, an auto-sub.
 - A Rift view or a Card view: this picture has neither.
 
 ## Placeholders

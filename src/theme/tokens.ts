@@ -45,7 +45,7 @@ export function themeVars(tokens: Tokens = active): [string, string][] {
     ...Object.entries(tokens.opacity).map(([k, v]): [string, string] => [`--opacity-${kebab(k)}`, String(v)]),
     ...Object.entries(tokens.share).map(([k, v]): [string, string] => [`--share-${kebab(k)}`, String(v)]),
     ...Object.entries(tokens.stroke).map(([k, v]): [string, string] => [`--stroke-${k}`, String(v)]),
-    ...Object.entries(tokens.ratio).map(([k, v]): [string, string] => [`--ratio-${k}`, v]),
+    ...Object.entries(tokens.ratio).map(([k, v]): [string, string] => [`--ratio-${kebab(k)}`, v]),
   ];
 }
 

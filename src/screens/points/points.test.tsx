@@ -7,7 +7,7 @@ import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../test
 import { MY_WEEK3 } from "../../fixtures/week3";
 import { LATEST_WEEK, POINTS_FIXTURE, POINTS_WEEKS } from "./fixtures";
 import { weekOf } from "./index";
-import type { PointsSeries } from "./types";
+import type { PointsData, PointsSeries } from "./types";
 import { PointsPage } from "./PointsPage";
 import { WORDS } from "./words";
 
@@ -99,19 +99,26 @@ test("the Captain's ×1.5 shows once, on his card; no tile shows it, and nothing
   }
 });
 
-test("a tile's band is the week's total alone; with a series still to come, the total so far and that opponent", () => {
+test("a tile's band is the week's total, with a series still to come that opponent too; under it, all his week's opponents (Craig, 24 Dec 2026)", () => {
   const zeus = POINTS_FIXTURE.starters[0]!;
   const coming: PointsSeries = { id: "w3-sun-9", day: "Sun", opponent: "GEN", state: "next", local: "8:00am" };
   const data = { ...POINTS_FIXTURE, starters: POINTS_FIXTURE.starters.map((p) => (p === zeus ? { ...zeus, series: [...zeus.series, coming] } : p)) };
   const out = text(<PointsPage data={data} />);
-  expectInOrder(out, ["TopHLE Zeus14, v GEN", "JungleGEN Canyon14Mid"]);
-  // Faker's live series is under way: his total alone.
-  expect(out).toContain("MidCT1 Faker25Bot");
+  expectInOrder(out, ["TopHLE Zeus14, v GENv T1, GEN, GEN", "JungleGEN Canyon14v "]);
+  // Faker's live series is under way: his total alone in the band.
+  expect(out).toContain("MidCT1 Faker25v HLE, DKBot");
   expect(out.match(/, v /g)).toHaveLength(1);
   // His card gives the series to come its time and a dash, never a result it doesn't have; his lineup card a dash.
   expectInOrder(text(<PointsPage data={data} open="Zeus" />), ["Sunv GEN ›8:00am—", "Full stats ›"]);
   const cards = text(<PointsPage data={data} view="Card view" />);
   expect(cards).toContain("v GEN —");
+});
+
+test("a tile with no opponents: a dash where his team has no series this week, Didn't play once the week is over", () => {
+  const zeusWith = (change: Partial<PointsData["starters"][number]>) =>
+    text(<PointsPage data={{ ...POINTS_FIXTURE, starters: POINTS_FIXTURE.starters.map((p, i) => (i === 0 ? { ...p, points: undefined, series: [], ...change } : p)) }} />);
+  expect(zeusWith({ satOut: false })).toContain("TopHLE Zeus——Jungle");
+  expect(zeusWith({ satOut: true })).toContain("TopHLE Zeus—Didn't playJungle");
 });
 
 test("Live shows in Total, on the card's live series and game, and in the week's series, never on a tile", () => {

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
 import { CAPTAIN_MULTIPLIER, PICK_TEAM_SQUAD } from "../fixtures/week3";
-import { cssFile } from "../testing/css";
+import { cssFile, cssRule } from "../testing/css";
 import { hovers, html, text } from "../testing/render";
 import { game } from "../theme/game";
 import { PLAN } from "./riftPlan";
@@ -54,6 +54,12 @@ test("the map draws in the game's colours alone, the same for every league", () 
   const used = [...css.matchAll(/var\(--([\w-]+)\)/g)].map((m) => m[1]);
   const gameTokens = new Set(Object.keys(game.color).map((key) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)));
   expect(used.filter((name) => !name?.startsWith("opacity-") && !gameTokens.has(name ?? ""))).toEqual([]);
+});
+
+test("a tapped tile's outline, and one he can swap with, is the plate's white in every region, never the LEC's navy ink on the dark map", () => {
+  const css = cssFile(import.meta.dirname, "Tile.css");
+  expect(cssRule(css, ".tile--selected")).toContain("outline: var(--m-rule-heavy) solid var(--plate-ink);");
+  expect(cssRule(css, ".tile--fit")).toContain("outline: var(--m-rule-heavy) dashed var(--plate-ink);");
 });
 
 test("only a Flex plays a role: a mid there plays mid; elsewhere, and a coach, play none", () => {

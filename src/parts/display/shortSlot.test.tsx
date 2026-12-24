@@ -188,15 +188,16 @@ describe("the phone's foot row and the save bar", () => {
   });
 
   const frame = (part: string) => cssFile(import.meta.dirname, `../frame/${part}.css`);
-  const bar = (over?: boolean, yields?: boolean) => (
-    <SaveBar label="Your changes" count="1 change" apart={<button type="button" aria-label="Reset" onClick={noop} />} over={over ? <i>row</i> : undefined} yields={yields} aside>
+  const bar = (over?: boolean) => (
+    <SaveBar label="Your changes" count="1 change" apart={<button type="button" aria-label="Reset" onClick={noop} />} over={over ? <i>row</i> : undefined} aside="pickCard">
       <button type="button" aria-label="Save team" onClick={noop} />
     </SaveBar>
   );
 
   test("the save bar is a named group: the count, the filled key, then the key set apart; pinned to the window's foot, 72 high", () => {
     const out = html(bar());
-    expect(out).toMatch(/^<div class="save-bar save-bar--aside"><div class="save-bar__row" role="group" aria-label="Your changes"><span class="save-bar__count">1 change<\/span><span class="save-bar__key"><button[^>]*><\/button><\/span><span class="save-bar__apart"><button[^>]*><\/button><\/span><\/div><\/div>$/);
+    // `aside`: the room of the page's column at the right ends the group, on a window with the two side by side.
+    expect(out).toMatch(/^<div class="save-bar"><div class="save-bar__row" role="group" aria-label="Your changes"><span class="save-bar__count">1 change<\/span><span class="save-bar__key"><button[^>]*><\/button><\/span><span class="save-bar__apart"><button[^>]*><\/button><\/span><span class="save-bar__aside" style="width:var\(--m-pick-card\)"><\/span><\/div><\/div>$/);
     expect(() => press(bar(), "Save team")).not.toThrow();
     const sheet = frame("SaveBar");
     expect(cssRule(sheet, ".save-bar")).toContain("position: fixed;");
@@ -207,16 +208,19 @@ describe("the phone's foot row and the save bar", () => {
     expect([px("--m-save-bar"), px("--m-save-key")]).toEqual(["72px", "380px"]);
   });
 
-  test("the page's own row stands over the bar on a phone only, and the bar's row gives way to it where the page says", () => {
+  test("the foot is one row on a phone: the page's own row stands there in the bar's place, on a phone only", () => {
     expect(html(bar())).not.toContain("save-bar__over");
-    expect(html(bar(true))).toContain('<div class="save-bar__over"><i>row</i></div><div class="save-bar__row" role="group"');
-    expect(html(bar(true, true))).toContain('class="save-bar__row save-bar__row--yields"');
+    expect(html(bar())).toContain('<div class="save-bar__row" role="group"');
+    expect(html(bar(true))).toContain('<div class="save-bar__over"><i>row</i></div><div class="save-bar__row save-bar__row--yields" role="group"');
     const [desk = "", phone = ""] = frame("SaveBar").split("@media (max-width: 600px)");
     expect(cssRule(desk, ".save-bar__over")).toContain("display: none;");
     expect(cssRule(desk, ".save-bar__row--yields")).toBe("");
     expect(cssRule(phone, ".save-bar__over")).toContain("display: block;");
     expect(cssRule(phone, ".save-bar__row--yields")).toContain("display: none;");
     expect(cssRule(phone, ".save-bar__key")).toContain("height: var(--m-target-phone);");
+    // The column's room is gone where the page stands in one column.
+    const [, wrapped = ""] = frame("SaveBar").split("@media (max-width: 1240px)");
+    expect(cssRule(wrapped, ".save-bar__aside")).toContain("display: none;");
   });
 });
 
@@ -235,8 +239,10 @@ describe("the week's series a column a day", () => {
     expect(text(<SeriesMirror columns series={WEEK} />)).toBe("WedHLE8:00amDKT110:30amKTThuGEN8:00amBRO");
     expect(html(<SeriesMirror series={WEEK} />)).toContain('<div class="series-mirror">');
     const sheet = cssFile(import.meta.dirname, "SeriesMirror.css");
-    expect(cssRule(sheet, ".series-mirror--columns")).toContain("flex-direction: row;");
-    expect(cssRule(sheet, ".series-mirror--columns > .series-mirror__day + .series-mirror__day")).toContain("border-left: var(--m-rule) solid var(--rule);");
+    // As many days across as fit at a column's least width, the rest under them.
+    expect(cssRule(sheet, ".series-mirror--columns")).toContain("grid-template-columns: repeat(auto-fit, minmax(var(--m-mirror-column), 1fr));");
+    expect(px("--m-mirror-column")).toBe("180px");
+    expect(cssRule(sheet, ".series-mirror--columns > .series-mirror__day")).toContain("border-left: var(--m-rule) solid var(--rule);");
     // Rows by day again on a narrow window.
     const [, narrow = ""] = sheet.split("/* A narrow window: rows by day again");
     expect(cssRule(narrow, ".series-mirror--columns")).toContain("flex-direction: column;");

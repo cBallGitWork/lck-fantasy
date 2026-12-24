@@ -22,3 +22,7 @@
     min-height: var(--m-target-phone);
   }
 }
+/* A link's words inside a larger link (`GoWord`): the cell is the target, so the words take no height of their own. */
+.link-go--word {
+  min-height: 0;
+}

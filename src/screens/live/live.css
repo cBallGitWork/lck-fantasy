@@ -1,227 +1,99 @@
-/* Twitch theatre (live.html): the dark stage in the main column, your points where chat would be. Only the stage is dark. */
-.live__stage {
+/* Live, drawn to docs/design/approved/live/ (page.html). Every value is a token. The phone is the theme's
+   `measure.phone`, a narrow window `measure.narrow`, the wrapped top bar `measure.barWrap` (a media query can't read
+   a token). */
+/* A small-capitals label: the game and the length, `Your week`, the video's game. */
+.live__label {
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* The live mark (plate.md, Rules 19): a dark chip, a dot and the word, dark in both regions. Never the act colour. */
+.live__mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--m-target);
+  padding: 0 var(--s-2);
   background: var(--screen);
-  padding-bottom: var(--s-4);
   --ink: var(--plate-ink);
   --on-ink: var(--plate);
   --quiet: var(--plate-quiet);
   color: var(--plate-ink);
-}
-.live__screen {
-  position: relative;
-  width: 100%;
-  aspect-ratio: var(--ratio-stream);
-  overflow: hidden;
-}
-
-/* The scorebug, as the LCK broadcast's: each team in a box, the series score between them. */
-.live__bug {
-  display: flex;
-  align-items: stretch;
-  height: var(--s-7);
-  margin: var(--s-3) var(--s-4) 0;
-  color: var(--ink);
-}
-.live__bug-score {
-  display: flex;
-  align-items: stretch;
-}
-.live__bug-team {
-  display: flex;
-  align-items: center;
-  padding: 0 var(--s-4);
-  background: var(--ink);
-  color: var(--on-ink);
-  font: var(--w-bold) var(--size-head) var(--font-sans);
-}
-.live__bug-figure {
-  display: flex;
-  align-items: center;
-  padding: 0 var(--s-4);
-  background: var(--ink);
-  color: var(--on-ink);
-  font-size: var(--size-head);
-  font-weight: var(--w-semi);
-  letter-spacing: var(--m-rule-heavy);
-}
-.live__bug-game {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0 var(--s-4);
-  font-size: var(--size-small);
-  color: var(--plate-quiet);
-}
-.live__bug-state {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  color: var(--ink);
-  font-size: var(--size-sub);
-  font-weight: var(--w-semi);
-}
-
-/* The picker: Home's chips. */
-.live__picker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-  margin: var(--s-3) var(--s-4) 0;
-}
-.live__chip {
-  padding: var(--s-1) var(--s-2);
-  border: var(--m-rule) solid var(--plate-quiet);
-  background: none;
-  color: var(--ink);
-  font: var(--w-regular) var(--size-small) var(--font-sans);
-  cursor: pointer;
-}
-.live__chip-platform {
-  margin-left: var(--s-1);
-  font-size: var(--size-small);
-  color: var(--plate-quiet);
-}
-.live__chip--on {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--on-ink);
-  font-weight: var(--w-semi);
-}
-.live__chip--on .live__chip-platform {
-  color: var(--on-ink);
-}
-.live__chip--off {
-  border-style: dashed;
-  color: var(--plate-quiet);
-}
-
-/* Nothing live: the next series, its time and a countdown. */
-.live__idle {
-  position: absolute;
-  inset: 0;
-  padding: var(--s-7);
-  border: var(--m-rule) dashed var(--rule);
-  color: var(--ink);
-}
-.live__idle-line {
-  display: block;
-  color: var(--plate-quiet);
-}
-/* The next series is a fixture: each team's kit either side of v, in the bar's place (plate, A team's colour). */
-.live__idle-teams {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  margin: var(--s-2) 0 var(--s-1);
-  font: var(--w-bold) var(--size-mark) / var(--lh-snug) var(--font-sans);
-}
-.live__idle-v {
-  margin: 0 var(--s-1);
-  color: var(--plate-quiet);
-  font-weight: var(--w-regular);
-}
-.live__idle-count {
-  margin-top: var(--s-6);
-  font-size: var(--size-title);
-  font-weight: var(--w-semi);
-}
-.live__idle-unit {
-  margin: 0 var(--s-3) 0 var(--s-1);
-  font-size: var(--size-head);
-  font-weight: var(--w-regular);
-  color: var(--plate-quiet);
-}
-
-/* The points panel, no captions. */
-.live__side {
-  display: flex;
-  flex-direction: column;
-}
-.live__down {
-  margin-bottom: var(--s-4);
-  padding: var(--s-2) var(--s-3);
-  background: var(--ink);
-  color: var(--on-ink);
-  font-size: var(--size-small);
-}
-.live__down-title {
-  display: block;
-  font-size: var(--size-sub);
-}
-.live__apart {
-  margin-top: var(--s-5);
-}
-.live__total {
-  display: flex;
-  align-items: baseline;
-  gap: var(--s-3);
-  padding-bottom: var(--s-3);
-}
-.live__key {
-  font-size: var(--size-title);
-  font-weight: var(--w-bold);
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
 }
-.live__avg {
-  color: var(--quiet);
-  font-size: var(--size-body);
+.live__mark::before {
+  content: "";
+  width: var(--m-dot);
+  height: var(--m-dot);
+  border-radius: 50%;
+  background: currentColor;
 }
-.live__figure {
-  color: var(--ink);
-}
-.live__go {
-  margin-left: var(--s-1);
-  color: var(--ink);
-}
-.live__row {
-  display: grid;
-  grid-template-columns: var(--m-role-icon-small) 1fr auto;
-  gap: var(--s-2);
-  align-items: center;
-  padding: var(--s-2) 0;
-  border-bottom: var(--m-rule) solid var(--rule);
-}
-.live__row-icon {
-  width: var(--m-role-icon-small);
+/* On the live game in a player's row. */
+.live__mark--small {
+  gap: var(--s-1);
   height: var(--m-role-icon-small);
+  padding: 0 var(--s-2) 0 var(--s-1);
+  font-size: var(--size-small);
 }
-.live__name {
-  font-weight: var(--w-semi);
+/* Final and Not final are one chip (plate.md, Rules 14): filled, under the figure it speaks for. */
+.live__final {
+  padding: var(--s-1) var(--s-2);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
 }
-.live__team {
-  margin-left: var(--s-1);
-  font-weight: var(--w-regular);
-}
-.live__mark {
-  margin-left: var(--s-1);
-}
-.live__games {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-}
-.live__points {
-  font-size: var(--size-head);
-  font-weight: var(--w-semi);
-  text-align: right;
-}
-.live__rest {
+/* The working part, under a heavy rule that runs the page's width: the stream and its picker, and beside them your
+   players in the 420 column. */
+.live__work {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  padding: var(--s-2) 0;
-  border-bottom: var(--m-rule) solid var(--rule);
+  grid-template-columns: minmax(0, 1fr) var(--m-live-side);
+  column-gap: var(--s-5);
+  align-items: stretch;
+  margin: 0 calc(-1 * var(--s-7));
+  padding: var(--s-5) var(--s-7) 0;
+  border-top: var(--m-rule-bold) solid var(--ink);
 }
-.live__rest-name {
-  display: flex;
-  align-items: center;
+.live__stage {
+  min-width: 0;
 }
-.live__rest-icon {
-  width: var(--s-3);
-  height: var(--s-3);
-  margin-right: var(--s-2);
+/* A window narrower than the top bar's one row: the heavy rule still runs the page's width, 32 each side. */
+@media (max-width: 1240px) {
+  .live__work {
+    margin: 0 calc(-1 * var(--s-6));
+    padding: var(--s-5) var(--s-6) 0;
+  }
 }
-.live__more {
-  margin-top: var(--s-4);
-  font-weight: var(--w-semi);
+/* A narrow window, as 200% zoom, and the phone (What binds 13): one column in the phone's order. The head's two
+   sides part: the name and the series, the stream, the picker, your week, your players. */
+@media (max-width: 1000px) {
+  .live {
+    display: flex;
+    flex-direction: column;
+  }
+  .live__head,
+  .live__work,
+  .live__stage {
+    display: contents;
+  }
+}
+/* The phone: the labels and chips a step smaller. Nothing is pinned. */
+@media (max-width: 600px) {
+  .live__mark {
+    font-size: var(--size-small);
+  }
+  .live__label,
+  .live__final {
+    font-size: var(--size-small);
+  }
 }

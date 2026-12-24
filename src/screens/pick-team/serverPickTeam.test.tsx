@@ -7,7 +7,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi 
 import { SEASON_DATA } from "../../../shared/region";
 import { MS_PER_MINUTE } from "../../../shared/time";
 import { BUFF_DOES } from "../../fixtures/week3";
-import { NO_SIGN_IN, savedOrRefused, SEASON_OVER } from "../../parts";
+import { NO_SIGN_IN, savedOrRefused, SEASON_OVER, VIEW_KEYS } from "../../parts";
 import { PATHS, pickTeamSwapping } from "../../paths";
 import type { Refusal, ServerWeek } from "../../server/week";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
@@ -32,7 +32,7 @@ const saved = teamOf(WEEK);
 const data = dataOf(WEEK, ON_SALE, "Europe/London");
 const roleOf = (id: string) => data.players[id]!.role;
 const reduce = pickReducer(roleOf, (id) => data.players[id]!.priceM);
-const fresh: PickState = { saved, draft: saved };
+const fresh: PickState = { saved, draft: saved, view: "slots" };
 const changed = reduce(fresh, { type: "makeCaptain", id: "zeus" });
 
 beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
@@ -49,7 +49,8 @@ describe("the page", () => {
 
   test("shows the saved team, its week, its deadline on the server's clock, and no made-up figure or series", async () => {
     const out = await page();
-    expectInOrder(out, ["Pick Team", "Week 4", "2d 0h 0m", "ZeusForm — ₩", "Bidi", "Cuzz", "Double Captain", "Played Week 2", "No changes", "Save team"]);
+    // A first visit opens Rift view (spec/12): each starter on his tile, the bench beside the Rift.
+    expectInOrder(out, ["Pick Team", "Week 4", "Rift view", "Slots view", "2d 0h 0m", "Zeus—", "Bidi", "Cuzz", "Double Captain", "Played Week 2", "No changes", "Save team"]);
     expect(out).toContain("Sam's Nine");
     expect(out).not.toContain("kkOma");
     expect(out).not.toContain("Split 1");
@@ -78,9 +79,14 @@ describe("the page", () => {
     expect(await page()).not.toContain("Zeus");
   });
 
+  test("it opens on the view the browser keeps: the slots where Card view was last chosen", async () => {
+    stubStorage(keptStorage({ [VIEW_KEYS.board]: "Card view" }));
+    expectInOrder(await page(), ["Pick Team", "Week 4", "2d 0h 0m", "ZeusForm — ₩", "Bidi", "Cuzz", "Double Captain", "Played Week 2", "No changes", "Save team"]);
+  });
+
   test("a player card's Swap opens with him tapped", async () => {
     const out = await at(pickTeamSwapping("faker"));
-    expect(out).toMatch(/starter-slot--tapped(?:(?!class="starter-slot ).)*Faker/);
+    expect(out).toMatch(/class="tile tile--selected"(?:(?!class="tile[ "]).)*Faker/);
     // The server keeps no figures on him yet, so his card's are dashes.
     expect(plain(out)).toContain("Form—Owned—Season—Last 3 series—");
   });

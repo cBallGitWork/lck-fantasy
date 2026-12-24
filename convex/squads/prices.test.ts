@@ -1,9 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { m, PRICE_LINE as LINE, PRICE_SETTINGS } from "./squads.fixture";
-import { firstPrices, formPrice, nextPrices, type FirstPriceInput, type PriceWeek } from "./prices";
+import { firstPrices, formPrice, nextPrices, type FirstPriceInput, type PriceSettings, type PriceWeek } from "./prices";
 import { PLAYER_ROLES, type Role } from "./squad";
 
 const S = PRICE_SETTINGS;
+/** The rules a season stored before 24 Dec 2026 keeps, as the sim then running: a gap under its stars, one size of move. */
+const GAP = { low: m(17.5), high: m(21) };
+const BEFORE: PriceSettings = { ...S, top: m(22.5), gap: GAP, step: m(0.2), formGap: m(3), biggerMoves: undefined };
 const TEAMS = Array.from({ length: 10 }, (_, i) => `team${i}`);
 
 /** Ten teams, team i winning i/9 of its series; each pick plays 12 series, scoring 1 + i a series,
@@ -25,13 +28,21 @@ describe("first prices (spec/02, The formula)", () => {
     expect(priceOf(prices, "support:team0")).toBe(S.floor);
   });
 
-  test("nothing lands inside the gap, and the stars are a step apart, dearest first, down to ₩21m", () => {
+  test("with no gap, prices run on from the floor to the top (Craig, 24 Dec 2026)", () => {
     const { prices } = firstPrices(market().picks, market().teamShares, S);
     const won = prices.map((p) => p.won!);
-    expect(won.filter((w) => w > S.gap.low && w < S.gap.high)).toEqual([]);
-    const stars = won.filter((w) => w >= S.gap.high).sort((a, b) => b - a);
+    expect(S.gap).toBeUndefined();
+    expect(Math.max(...won)).toBe(m(20));
+    expect(won.some((w) => w > m(17.5) && w < S.top)).toBe(true);
+  });
+
+  test("a season with a gap keeps it: nothing lands inside, and the stars are a step apart, dearest first, down to ₩21m", () => {
+    const { prices } = firstPrices(market().picks, market().teamShares, BEFORE);
+    const won = prices.map((p) => p.won!);
+    expect(won.filter((w) => w > GAP.low && w < GAP.high)).toEqual([]);
+    const stars = won.filter((w) => w >= GAP.high).sort((a, b) => b - a);
     expect(stars.slice(0, 3)).toEqual([m(22.5), m(22), m(21.5)]);
-    expect(stars.slice(3).every((w) => w === S.gap.high)).toBe(true);
+    expect(stars.slice(3).every((w) => w === GAP.high)).toBe(true);
   });
 
   test("each role's ten starters, and the ten coaches, are at least ₩0.5m apart", () => {
@@ -48,12 +59,15 @@ describe("first prices (spec/02, The formula)", () => {
     expect(priceOf(prices, "coach:team9")).toBe(S.coachTop);
   });
 
-  test("a price set by hand stands, and the stars start a step under it", () => {
+  test("a price set by hand stands, and at the top or over it every formula price is a step under it, gap or no gap", () => {
     const { picks, teamShares } = market();
-    const handPicks = picks.map((p) => (p.key === "mid:team9" ? { ...p, byHand: m(23) } : p));
-    const { prices } = firstPrices(handPicks, teamShares, S);
-    expect(priceOf(prices, "mid:team9")).toBe(m(23));
-    expect(Math.max(...prices.filter((p) => p.key !== "mid:team9").map((p) => p.won!))).toBe(m(22.5));
+    // team9's top laner matches its mid, so on the formula alone he would cost the top too.
+    const level = picks.map((p) => (p.key === "top:team9" ? { ...p, seasonPoints: [Array<number>(12).fill(10)] } : p));
+    for (const [byHand, settings] of [[m(20), S], [m(23), BEFORE]] as const) {
+      const { prices } = firstPrices(level.map((p) => (p.key === "mid:team9" ? { ...p, byHand } : p)), teamShares, settings);
+      expect(priceOf(prices, "mid:team9")).toBe(byHand);
+      expect(Math.max(...prices.filter((p) => p.key !== "mid:team9").map((p) => p.won!))).toBe(byHand - S.spacing);
+    }
   });
 
   test("a rookie priced by hand moves no price but those kept clear of his: he has no record to count as 0 points", () => {
@@ -77,20 +91,19 @@ describe("first prices (spec/02, The formula)", () => {
       expect(prices.filter((p) => p.key !== "mid:team5" && p.won! % S.rounding !== 0)).toEqual([]);
       return prices.filter((p) => p.key.startsWith("mid:")).map((p) => p.won!).sort((a, b) => a - b);
     };
-    // On another starter's price, a little off it, and at the gap's foot, where only down is left.
-    for (const byHand of [priceOf(before, "mid:team4")!, priceOf(before, "mid:team4")! + m(0.2), S.gap.low, S.gap.low - m(0.2)]) {
+    // On another starter's price, a little off it, and at the top, where only down is left.
+    for (const byHand of [priceOf(before, "mid:team4")!, priceOf(before, "mid:team4")! + m(0.2), S.top, S.top - m(0.2)]) {
       const won = mids(byHand);
       won.slice(1).forEach((w, i) => expect(w - won[i]!, `hand price ${byHand}: ${won.join(", ")}`).toBeGreaterThanOrEqual(S.spacing));
-      expect(won.filter((w) => w > S.gap.low && w < S.gap.high)).toEqual([]);
     }
   });
 
   test("a second star priced by hand is a fixed point among the stars", () => {
     const { picks, teamShares } = market();
     const hand = new Map([["mid:team9", m(23)], ["mid:team8", m(22)]]);
-    const { prices } = firstPrices(picks.map((p) => ({ ...p, byHand: hand.get(p.key) })), teamShares, S);
+    const { prices } = firstPrices(picks.map((p) => ({ ...p, byHand: hand.get(p.key) })), teamShares, BEFORE);
     expect(priceOf(prices, "mid:team8")).toBe(m(22));
-    const others = prices.filter((p) => !hand.has(p.key) && p.won! >= S.gap.high).map((p) => p.won!);
+    const others = prices.filter((p) => !hand.has(p.key) && p.won! >= GAP.high).map((p) => p.won!);
     expect(others).toContain(m(22.5));
     expect(others).not.toContain(m(22));
   });
@@ -117,7 +130,7 @@ describe("first prices (spec/02, The formula)", () => {
 
 const MANAGERS = 1000;
 
-/** A pick at ₩15m in form for ₩22.5m, played this week, quiet in the market and widely owned. */
+/** A pick at ₩15m in form for ₩20m, played this week, quiet in the market and widely owned. */
 const week = (over: Partial<PriceWeek> = {}): PriceWeek => ({
   key: "kiin",
   role: "top",
@@ -129,49 +142,53 @@ const week = (over: Partial<PriceWeek> = {}): PriceWeek => ({
   owners: 300,
   ...over,
 });
-const next = (w: PriceWeek) => nextPrices([w], MANAGERS, LINE, S).get(w.key);
+const next = (w: PriceWeek, settings = S) => nextPrices([w], MANAGERS, LINE, settings).get(w.key);
 
 describe("price moves (spec/02, Price moves)", () => {
-  test("prices move once a week, at the deadline: each deadline moves a pick one step at most", () => {
-    // Form, transfers in and the market all say rise: still one step.
-    expect(next(week({ netTransfers: 200 }))).toBe(m(15.2));
+  test("prices move once a week, at the deadline: transfers and form never add up", () => {
+    // 5% bought him and form is ₩5m up: the transfers' ₩0.1m, not ₩0.4m.
+    expect(next(week({ netTransfers: 50 }))).toBe(m(15.1));
   });
 
-  test("form ₩3m or more above his price lifts him ₩0.2m, and below drops him", () => {
-    expect(formPrice(week(), LINE, S)).toBe(m(22.5));
-    expect(next(week())).toBe(m(15.2));
-    expect(next(week({ weekSeriesPoints: [[0, 0], [0, 0]], teamShare: 0, won: m(9) }))).toBe(m(8.8));
+  test("form ₩1m, ₩3m or ₩5m from his price moves him ₩0.1m, ₩0.2m or ₩0.3m, up or down (Craig, 24 Dec 2026)", () => {
+    expect(formPrice(week(), LINE, S)).toBe(m(20));
+    const moves = [19.5, 19, 17.5, 17, 15.5, 15, 10].map((won) => [won, Math.round((next(week({ won: m(won) }))! - m(won)) / m(0.1)) / 10]);
+    expect(moves).toEqual([[19.5, 0], [19, 0.1], [17.5, 0.1], [17, 0.2], [15.5, 0.2], [15, 0.3], [10, 0.3]]);
+    const poor = { weekSeriesPoints: [[0, 0], [0, 0]], teamShare: 0 }; // form at the floor, ₩6m
+    expect([6.5, 7, 9, 11].map((won) => next(week({ ...poor, won: m(won) })))).toEqual([m(6.5), m(6.9), m(8.8), m(10.7)]);
   });
 
-  test("form under ₩3m from his price doesn't move him", () => {
-    expect(next(week({ won: m(20) }))).toBe(m(20));
+  test("net transfers of 5%, 10% or 15% of managers move him ₩0.1m, ₩0.2m or ₩0.3m, before form", () => {
+    const quiet = { won: m(20) };
+    expect([49, 50, 99, 100, 149, 150, 900].map((netTransfers) => next(week({ ...quiet, netTransfers })))).toEqual([m(20), m(20.1), m(20.1), m(20.2), m(20.2), m(20.3), m(20.3)]);
+    expect([-60, -120, -200].map((netTransfers) => next(week({ netTransfers })))).toEqual([m(14.9), m(14.8), m(14.7)]);
+  });
+
+  test("a season stored with one size of move keeps it: ₩0.2m for form or transfers, however strong", () => {
+    expect(next(week(), BEFORE)).toBe(m(15.2));
+    expect(next(week({ netTransfers: -900 }), BEFORE)).toBe(m(14.8));
+    expect(next(week({ won: m(20) }), BEFORE)).toBe(m(20)); // form ₩22.5m, under ₩3m away
+    expect(next(week({ won: m(23), owners: 0 }), BEFORE)).toBe(m(22.8));
   });
 
   test("form is his last 2 gameweeks, older ones left out", () => {
     const w = week({ weekSeriesPoints: [[0, 0], [0], [10, 10], [10]] });
-    expect(formPrice(w, LINE, S)).toBe(m(22.5));
+    expect(formPrice(w, LINE, S)).toBe(m(20));
   });
 
   test("a gameweek he played no series is skipped: form reaches back to his last 2 with one", () => {
     const w = week({ weekSeriesPoints: [[0], [10, 10], [], [10]] });
-    expect(formPrice(w, LINE, S)).toBe(m(22.5));
+    expect(formPrice(w, LINE, S)).toBe(m(20));
   });
 
   test("a week he played no series, form doesn't move him", () => {
     expect(next(week({ playedThisWeek: false }))).toBe(m(15));
   });
 
-  test("net transfers of 5% of managers move him, and sales beat form", () => {
-    expect(next(week({ won: m(20), netTransfers: 50 }))).toBe(m(20.2));
-    expect(next(week({ won: m(20), netTransfers: 49 }))).toBe(m(20));
-    expect(next(week({ netTransfers: -60 }))).toBe(m(14.8));
-  });
-
-  test("owned by under 2% of managers, with form not above his price, he falls", () => {
-    // Form ₩19.5m: under his price, but not by ₩3m.
-    expect(next(week({ won: m(20), owners: 19, weekSeriesPoints: [[7, 7], [7, 7]] }))).toBe(m(19.8));
-    expect(next(week({ won: m(20), owners: 20, weekSeriesPoints: [[7, 7], [7, 7]] }))).toBe(m(20));
-    expect(next(week({ won: m(21), owners: 19 }))).toBe(m(21)); // form ₩22.5m, above: he holds
+  test("owned by under 2% of managers, with form not above his price, he falls ₩0.1m", () => {
+    expect(next(week({ won: m(20), owners: 19 }))).toBe(m(19.9));
+    expect(next(week({ won: m(20), owners: 20 }))).toBe(m(20));
+    expect(next(week({ won: m(19.5), owners: 19 }))).toBe(m(19.5)); // form ₩20m, above: he holds
   });
 
   test("a pick who hasn't played yet can't take the low-ownership step down", () => {
@@ -182,7 +199,7 @@ describe("price moves (spec/02, Price moves)", () => {
   test("no price falls below the floor; one under it never falls", () => {
     const low = { owners: 0, weekSeriesPoints: [[0]], teamShare: 0, playedThisWeek: false };
     expect(next(week({ ...low, won: S.floor }))).toBe(S.floor);
-    expect(next(week({ ...low, won: m(6.1) }))).toBe(S.floor);
+    expect(next(week({ ...low, won: m(6.05) }))).toBe(S.floor);
     expect(next(week({ ...low, won: m(5.5) }))).toBe(m(5.5));
   });
 
@@ -196,6 +213,6 @@ describe("price moves (spec/02, Price moves)", () => {
     const coach = week({ key: "coach:gen", role: "coach", won: m(12) });
     expect(formPrice(coach, LINE, S)).toBe(S.coachTop);
     expect(next(coach)).toBe(m(12.2));
-    expect(next({ ...coach, won: m(14) })).toBe(m(14));
+    expect(next({ ...coach, won: m(16) })).toBe(m(16));
   });
 });

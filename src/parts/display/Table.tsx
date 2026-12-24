@@ -40,7 +40,11 @@ export type RowBelow = { className: string; cell: ReactNode };
 type SubRow = { head: ReactNode; aside?: ReactNode } | "gap";
 
 /** A row that opens something ends with `›`: a link (`go`) or a key (`onOpen`), named for screen readers. */
-type RowOpen<R> = { name: (row: R) => string } & ({ go: (row: R) => Go } | { onOpen: (row: R) => void });
+type RowOpen<R> = {
+  name: (row: R) => string;
+  /** A page's own class on the `›` cell and its head. */
+  className?: string;
+} & ({ go: (row: R) => Go } | { onOpen: (row: R) => void });
 
 /**
  * A table: name far left, figures right-aligned, 40px rows, 12px heads in mid grey. For the wide
@@ -62,7 +66,9 @@ export function Table<R>({
   stickyFirst,
   label,
   own,
+  className,
   headRowClass,
+  gapClass,
 }: {
   columns: Column<R>[];
   rows: R[];
@@ -85,12 +91,16 @@ export function Table<R>({
   label?: string;
   /** A page's class that draws the table its own way: the part's rows, padding, rules and hover are off. */
   own?: string;
+  /** A page's own class on a table drawn the part's way, such as for its least width. */
+  className?: string;
   /** A page's own class on the head row. */
   headRowClass?: string;
+  /** A page's own class on a `gap` row. */
+  gapClass?: string;
 }) {
   const span = columns.length + (open ? 1 : 0);
   const table = (
-    <table className={cx("table", own && `table--own ${own}`, stickyHead && "table--sticky-head", stickyFirst && "table--sticky-first")} aria-label={label}>
+    <table className={cx("table", own && `table--own ${own}`, className, stickyHead && "table--sticky-head", stickyFirst && "table--sticky-first")} aria-label={label}>
       <colgroup>
         {columns.map((c) => (
           <col key={c.key} style={c.width === undefined ? undefined : { width: measureVar(c.width) }} />
@@ -111,14 +121,14 @@ export function Table<R>({
                 {c.head}
               </th>
             ))}
-            {open && <th scope="col" aria-label={WORDS.open} />}
+            {open && <th scope="col" className={open.className} aria-label={WORDS.open} />}
           </tr>
         </thead>
       )}
       <tbody>
         {rows.map((row) => (
           <Fragment key={rowKey(row)}>
-            <Sub sub={subAbove?.(row)} span={span} />
+            <Sub sub={subAbove?.(row)} span={span} gapClass={gapClass} />
             <tr
               className={cx(selected?.(row) && "table__row--selected", ruleAbove?.(row) && "table__row--rule", rowClass?.(row))}
               {...selectable(onRow?.(row))}
@@ -136,7 +146,7 @@ export function Table<R>({
                 );
               })}
               {open && (
-                <td className="table__go">
+                <td className={cx("table__go", open.className)}>
                   <OpenRow open={open} row={row} />
                 </td>
               )}
@@ -165,11 +175,11 @@ function Below({ below, span }: { below?: RowBelow; span: number }) {
   );
 }
 
-function Sub({ sub, span }: { sub?: SubRow; span: number }) {
+function Sub({ sub, span, gapClass }: { sub?: SubRow; span: number; gapClass?: string }) {
   if (sub === undefined) return null;
   if (sub === "gap")
     return (
-      <tr className="table__gap">
+      <tr className={cx("table__gap", gapClass)}>
         <td colSpan={span}>⋯</td>
       </tr>
     );

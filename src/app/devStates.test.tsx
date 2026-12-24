@@ -26,7 +26,7 @@ const KEY: Record<string, string> = {
   "leagues/member": "FLOL-22XB",
   "leagues/delete": "Delete Pub League?",
   "leagues/leave": "Leave Flol Discord?",
-  "leagues/before": 'Team · Manager</th><th scope="col" class="table__figure">Total</th>',
+  "leagues/before": 'Team</th><th scope="col" class="table__figure leagues__c-total">Total</th>',
   "leagues/join-bad": "No league with that code",
   "leagues/remove-pick": 'aria-label="Remove Zeus Juice"',
   "leagues/remove": "Remove Zeus Juice?",

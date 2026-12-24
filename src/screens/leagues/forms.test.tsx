@@ -151,7 +151,7 @@ describe("what the forms do to the leagues", () => {
   test("removing a manager drops their row from the league's tables, the league one smaller", () => {
     const after = removeManager(MINE, "pub-league", "priya-shah");
     const rows = after.views["pub-league"]?.tables.Season?.runs.flat() ?? [];
-    expect(rows.map((r) => r.manager)).not.toContain("Priya Shah");
+    expect(rows.map((r) => r.managerId)).not.toContain("priya-shah");
     expect(rows).toHaveLength(11);
     expect(after.list.find((l) => l.id === "pub-league")?.size).toBe(11);
   });

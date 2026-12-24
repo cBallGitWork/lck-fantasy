@@ -1,28 +1,26 @@
-/* A league's mark: 20px before its name (plate.md, A league's mark); the calendar over a table yet to start, 32px in `--quiet`. */
+/* The calendar over a table yet to start: line-drawn, 32px, quiet. */
 .leagues__mark {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--m-mark);
-  height: var(--m-mark);
-  margin-right: var(--s-2);
+  width: var(--s-6);
+  height: var(--s-6);
+  color: var(--quiet);
   fill: none;
   stroke: currentColor;
   stroke-width: var(--stroke-fact);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* Overall's 24 crest overhangs the 20 box by 2 a side, as the picture. */
+/* A league's mark in the list. The tier crest takes a keyline where it would sink into the ground: the LEC's is dark,
+   the LCK's is the ground's own and unseen (What binds 22). A country's flag has the same line round it. */
 .leagues__mark-crest {
-  margin: 0 calc(var(--s-1) / -2);
+  filter: drop-shadow(var(--m-rule) 0 0 var(--keyline)) drop-shadow(calc(-1 * var(--m-rule)) 0 0 var(--keyline)) drop-shadow(0 var(--m-rule) 0 var(--keyline))
+    drop-shadow(0 calc(-1 * var(--m-rule)) 0 var(--keyline));
 }
 .leagues__mark-flag {
-  width: var(--m-mark);
+  width: var(--m-leagues-list-flag);
+  box-shadow: 0 0 0 var(--m-rule) var(--keyline);
 }
-.leagues__mark--big {
-  width: var(--s-6);
-  height: var(--s-6);
-  margin-right: 0;
-  color: var(--quiet);
+@media (max-width: 1240px) {
+  .leagues__mark-flag {
+    width: var(--m-leagues-list-flag-phone);
+  }
 }

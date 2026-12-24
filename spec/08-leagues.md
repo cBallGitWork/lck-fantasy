@@ -187,8 +187,8 @@ As FPL's (Craig, 13 Nov 2026):
     managers, 10 play Double Captain on Chovy and Faker and 30 others captain Chovy: Chovy 40%,
     Faker 10%.
   - Captains tied on share: the most expensive shows, then the first by name.
-  - Buffs tied on share: the first by name (Craig, 9 Dec 2026). Example: Bench Boost before
-    Double Captain.
+  - Buffs tied on share: the first by name (Craig, 9 Dec 2026). Example: Double Captain
+    before Remake.
   - A tier nobody holds keeps its row, with a dash for its Captain and its buff.
 - A chase tag on the manager's own row shows the points to the rank above (16 pts to 1st), their
   lead over 2nd when 1st (+16 clear), and nothing when level on points, ranked apart by

@@ -1,0 +1,150 @@
+/* Live's stream and its picker (approved/live/, What binds 4, 5 and 13). */
+/* The stream, 16:9. Only the video is dark: no stage round it. */
+.live__screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-5);
+  aspect-ratio: var(--ratio-stream);
+  background: var(--screen);
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+  color: var(--plate-ink);
+}
+.live__screen .live__label {
+  font-size: var(--size-body);
+}
+.live__vs {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  font-size: var(--size-title);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.live__v {
+  margin: 0 var(--s-2);
+  font-size: var(--size-mark);
+  font-weight: var(--w-semi);
+}
+/* Nothing live: the countdown to the next series, its units small. */
+.live__count {
+  font-size: var(--size-title);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.live__count small {
+  margin: 0 var(--s-3) 0 var(--s-1);
+  font-size: var(--size-head);
+}
+/* The picker: one chip a stream. The one playing is marked as the region switcher marks its region; one that is off
+   is dashed and lowered, and says Off. */
+.live__picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+.live__chip {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--m-target-phone);
+  padding: var(--m-rule-bold) var(--s-4) 0;
+  background: var(--bar);
+  border: 0;
+  border-bottom: var(--m-rule-bold) solid transparent;
+  color: var(--ink);
+  font: var(--w-bold) var(--size-sub) var(--font-sans);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.live__chip small {
+  font-size: var(--size-label);
+  font-weight: var(--w-semi);
+}
+.live__off {
+  margin-left: var(--s-1);
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  text-transform: uppercase;
+}
+.live__chip--on {
+  font-weight: var(--w-heavy);
+  border-bottom-color: var(--ink);
+}
+.live__chip--off {
+  padding-top: 0;
+  background: none;
+  border-bottom-width: 0;
+  outline: var(--m-rule) dashed var(--off-ink);
+  outline-offset: calc(-1 * var(--m-rule));
+  color: var(--off-ink);
+  font-weight: var(--w-semi);
+  cursor: default;
+}
+.live__chip--off small {
+  font-weight: var(--w-regular);
+}
+/* On the desk More holds the streams past the chips; the phone's own More, and the chip of a stream More gave, wait for the phone. */
+.live__more--phone,
+.live__chip--past {
+  display: none;
+}
+/* A narrow window and the phone: the stream, then the picker, between the head's two sides. */
+@media (max-width: 1000px) {
+  .live__screen {
+    order: 2;
+  }
+  .live__picker {
+    order: 3;
+  }
+}
+/* The phone (What binds 13): the stream edge to edge; one row with the stream you're watching and More. */
+@media (max-width: 600px) {
+  .live__screen {
+    gap: var(--s-4);
+    margin: 0 calc(-1 * var(--s-4));
+    --m-live-screen-crest: var(--m-live-screen-crest-phone);
+  }
+  .live__screen .live__label {
+    font-size: var(--size-label);
+  }
+  .live__vs {
+    gap: var(--s-3);
+    font-size: var(--size-mark);
+  }
+  .live__v {
+    margin: 0 var(--s-1);
+    font-size: var(--size-lead);
+  }
+  .live__count {
+    font-size: var(--size-mark);
+  }
+  .live__count small {
+    font-size: var(--size-body);
+  }
+  .live__picker {
+    flex-wrap: nowrap;
+    margin-top: var(--s-2);
+  }
+  .live__chip,
+  .live__more--desk {
+    display: none;
+  }
+  .live__chip--picked,
+  .live__more--phone,
+  .live__more .live__chip {
+    display: flex;
+  }
+  .live__chip--picked {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+}

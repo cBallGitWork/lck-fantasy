@@ -120,7 +120,7 @@ and the detail waits for its `/grill`; `not built` means it is grilled and waits
 | staging | The Convex deployment of its own that test runs use, wiped each run (Craig, 18 Nov 2026). | test site |
 | Captain | The player whose points are multiplied this gameweek, as in FPL. There is no vice-captain. | Carry |
 | table | A league's ranking: one for the season and one per split. | leaderboard |
-| Perfect score | The most a team could have scored in a gameweek, under the squad rules and no budget: a Captain and 7 starters. | Perfect game, team of the week |
+| Perfect score | The most a team could have scored in a gameweek, under the squad rules and no budget: a Captain and 7 starters. | team of the week |
 | LCK hub | The LCK's own fixtures, standings and rosters. | fixtures page |
 | coach | The slot that is a team, scoring the team's play, shown as its head coach. | team slot |
 | tier | An Overall place as a LoL ranked tier, Iron to Challenger (Craig, 14 Nov 2026). | league, rank |

@@ -240,6 +240,7 @@ export const helpGo = (id?: string): Go => ({ to: PATHS.help, hash: id });
 
 /** `/help#rules`: Help's Rules tab, its first rule open. */
 export const RULES_HASH = "rules";
+export const rulesGo: Go = helpGo(RULES_HASH);
 
 /** The rule on prices, which Price changes' How prices move › opens (spec/12, Help). */
 export const PRICES_RULE = "prices";

@@ -11,7 +11,7 @@ Parts shared by two or more screens, each drawn one way everywhere (`docs/design
 The page's frame and its sections.
 
 - `AppFrame.tsx`: the app's frame: the page's title, its one live region, and where focus goes when the page changes (`pageFocus.ts`).
-- `TopBar.tsx`: the top bar, 72 high: Flol, the eight pages with `active` underlined, the region switcher where the site opens more than one region, the account menu; a visitor's only Stats, the hub and `Log in ›`. Under 1240 wide the pages take their own row, and on a phone two rows of four.
+- `TopBar.tsx`: the top bar, 72 high: Flol, the eight pages and Rules (Help's Rules tab) with `active` underlined, the region switcher where the site opens more than one region, the account menu; a visitor's only Stats, the hub, Rules and `Log in ›`. Under 1240 wide the pages take their own row, and on a phone three rows of three.
 - `PageFrame.tsx`: the top bar, then the main column and the 360px side column, 48 each side (16 on a phone); the foot: Riot's notice (`RIOT_NOTICE`) at the left, Help, Privacy and Terms at the right.
 - `Columns.tsx`: the frame's two columns (main, then the 360px side) for a page whose head runs full width above them.
 - `PageHead.tsx`: the page's name in the display face, ‹ week ›, its tags, up to three quiet figures, a link, and what else stands on the name's line; the head figure at the right on the region's `Backdrop`; its CSS holds the squad pages' week, deadline and views there.

@@ -231,7 +231,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     ([spec/02](02-prices-and-budget.md)).
   - Ranks holds the tier cut-offs ([spec/08](08-leagues.md#overall-tiers)).
   - Reached from a Help link in every page's foot, beside Privacy and Terms, and in the team-name
-    ▾ menu; links such as Price changes' How prices move › open its item. Not in the top bar.
+    ▾ menu; links such as Price changes' How prices move › open its item. `Rules` in the top bar,
+    after Live, opens the Rules tab, for visitors too (Craig, 24 Dec 2026; was not in the top bar).
 - **Settings** ([below](#settings)).
 - A page's tab, filters and picks live in its web address, so a reload, Back or a pasted link
   opens the same view (Craig, 10 Dec 2026). Example: Schedule on Results, Week 2; Stats on Mid,

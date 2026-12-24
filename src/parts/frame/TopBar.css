@@ -127,6 +127,7 @@
   .top-bar__word {
     display: flex;
     align-items: center;
+    min-width: var(--m-target-phone);
     min-height: var(--m-target-phone);
     font-size: var(--size-head);
   }
@@ -147,6 +148,7 @@
     height: var(--m-region-badge-phone);
   }
   .top-bar__me {
+    min-height: var(--m-target-phone);
     font-size: var(--size-sub);
   }
   .top-bar .menu__item {

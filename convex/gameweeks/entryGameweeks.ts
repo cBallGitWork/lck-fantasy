@@ -10,11 +10,12 @@ import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated
 import { markPlaying } from "../admin/clock";
 import { teamValue, type Prices } from "../squads/budget";
 import { bankAtDeadline } from "../squads/storedWeek";
-import { pricesAt } from "../world/season";
+import { marketAt } from "../world/season";
 import { gameweeksOf } from "./gameweek";
 import { sum } from "../../shared/sum";
 import { ENTRIES_PER_PAGE, storedGameweek, type ScoringEntry } from "./pointsStore";
 import { tallyOf, type WeekTally } from "./weekFigures";
+import { seriesPointsOf } from "./weekStats";
 import { pickWeekPoints, scoreLineup, type PickWeekPoints, type ScoringRules } from "./weekPoints";
 
 /** The row of an entry whose team doesn't score in the gameweek yet: a late joiner's before their
@@ -77,7 +78,7 @@ export const storeGameweekPoints = internalMutation({
   handler: async (ctx, { season, gameweek, cursor, last = false }): Promise<{ stored: number; tally: WeekTally; continueCursor: string; isDone: boolean }> => {
     const stored = await storedGameweek(ctx, season, gameweek, { cursor, numItems: ENTRIES_PER_PAGE });
     const isFinal = last || stored.state === "final";
-    const prices = await pricesAt(ctx, season, gameweek);
+    const { prices, roster } = await marketAt(ctx, season, gameweek);
     const points = pickWeekPoints(stored.games, stored.rules);
     for (const doc of stored.entries) {
       const entry = doc._id;
@@ -91,7 +92,7 @@ export const storeGameweekPoints = internalMutation({
       if (existing === null) await ctx.db.insert("entryGameweeks", row);
       else await ctx.db.replace(existing._id, row);
     }
-    return { stored: stored.entries.length, tally: tallyOf(stored, points, isFinal), continueCursor: stored.continueCursor, isDone: stored.isDone };
+    return { stored: stored.entries.length, tally: tallyOf(stored, points, seriesPointsOf(stored.series, stored.codes, roster, stored.rules), isFinal), continueCursor: stored.continueCursor, isDone: stored.isDone };
   },
 });
 

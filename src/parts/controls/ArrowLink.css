@@ -1,4 +1,4 @@
-.link-go {
+.arrow-link {
   display: inline-flex;
   align-items: center;
   gap: 0 var(--s-1);
@@ -8,7 +8,7 @@
 }
 /* The phone: 44 tall (plate.md, Accessibility). */
 @media (max-width: 600px) {
-  .link-go {
+  .arrow-link {
     min-height: var(--m-target-phone);
   }
 }

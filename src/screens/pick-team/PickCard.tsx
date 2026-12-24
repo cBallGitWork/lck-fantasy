@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx, DOT, money, LinkGo, NONE, oneDecimal, ordinal, pct, pointsOf, PriceMove, Tag } from "../../parts";
+import { cx, DOT, money, ArrowLink, NONE, oneDecimal, ordinal, pct, pointsOf, PriceMove, Tag } from "../../parts";
 import { cardGo } from "../../paths";
 import { isBench, markKey, PlayerPanel, ROLE_NAME } from "../../rift";
 import type { PickPlayer } from "./fixtures";
@@ -12,7 +12,7 @@ import { among, secondCaptainKey, WORDS } from "./words";
  * and season each with its rank, the group said once over the ranks; last 3 series; his keys. His series
  * are on his tile.
  */
-export function PlayerCard({ state, player: p, dispatch }: Omit<ViewProps, "data"> & { player: PickPlayer }) {
+export function PickCard({ state, player: p, dispatch }: Omit<ViewProps, "data"> & { player: PickPlayer }) {
   const slot = slotOf(state.draft, p.id);
   const role = slot === "flex" ? `${ROLE_NAME.flex}${DOT}${WORDS.plays} ${ROLE_NAME[p.role]}` : ROLE_NAME[p.role];
   const move = p.priceMove;
@@ -70,7 +70,7 @@ function Row({ k, figure, rank }: { k: string; figure: string | null; rank?: num
  * can swap with are lit on the board. The coach, and a bench player, have only Full card.
  */
 function CardKeys({ state, player: p, starter, dispatch }: Omit<ViewProps, "data"> & { player: PickPlayer; starter: boolean }) {
-  const full = <LinkGo go={cardGo(p.id, p.role === "coach", "pickTeam")}>{WORDS.fullCard}</LinkGo>;
+  const full = <ArrowLink go={cardGo(p.id, p.role === "coach", "pickTeam")}>{WORDS.fullCard}</ArrowLink>;
   if (p.role === "coach" || !starter) return <div className="pick-team__keys">{full}</div>;
   const { captain, secondCaptain, buff } = state.draft;
   const captainOn = captain === p.id;

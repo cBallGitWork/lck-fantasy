@@ -1,4 +1,4 @@
-import { BuffIcon, count, countdownFigures, FinalTag, GoLink, LinkGo, MainAction, NONE, OutlinedKey, Panel, pct, pointsOf, RankMove, Table, Tag, Time, weekLine, weekName } from "../../parts";
+import { BuffIcon, count, countdownFigures, FinalTag, GoLink, ArrowLink, MainAction, NONE, OutlinedKey, Panel, pct, pointsOf, RankMove, Table, Tag, Time, weekLine, weekName } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
 import { NewsFlag, ROLE_NAME } from "../../rift";
 import type { HomeDeadline, HomeLeague, HomeWeek } from "./types";
@@ -95,7 +95,7 @@ export function DeadlinePanel({ deadline, onPickTeam, onTransfers }: { deadline:
 export function WeekPanel({ week }: { week: HomeWeek }) {
   const { starFlop } = week;
   return (
-    <Panel title={weekName(week.week)} band go={<LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>} className="home__panel">
+    <Panel title={weekName(week.week)} band go={<ArrowLink go={{ to: PATHS.points }}>{WORDS.points}</ArrowLink>} className="home__panel">
       <p className="home__total">
         <b className="num">{pointsOf(week.points)}</b>
         {week.buff && <Tag>{week.buff}</Tag>}
@@ -112,9 +112,9 @@ export function WeekPanel({ week }: { week: HomeWeek }) {
             {week.highest === null || week.highestBy === null ? (
               <span className="num">{week.highest ?? NONE}</span>
             ) : (
-              <LinkGo go={managerWeekGo(week.highestBy, week.week)}>
+              <ArrowLink go={managerWeekGo(week.highestBy, week.week)}>
                 <span className="num">{week.highest}</span>
-              </LinkGo>
+              </ArrowLink>
             )}
           </dd>
         </div>
@@ -155,7 +155,7 @@ function StarFlop({ starFlop }: { starFlop: NonNullable<HomeWeek["starFlop"]> })
 /** Each league's rank and move (What binds 8); Overall is left out, since the head shows it. */
 export function Leagues({ leagues }: { leagues: HomeLeague[] }) {
   return (
-    <Panel title={WORDS.leagues} band go={<LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>} className="home__panel">
+    <Panel title={WORDS.leagues} band go={<ArrowLink go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</ArrowLink>} className="home__panel">
       <Table
         own="panel__rows home__rows"
         rows={leagues}

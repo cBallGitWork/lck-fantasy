@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { DOT, PageFrame, Placeholder, pointsOf, score as scoreText, useAnnounceChange } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
-import { PointsPanel } from "./Panel";
+import { PointsPanel } from "./PointsPanel";
 import { BugFinal, BugNow, Idle, StreamPicker } from "./Stage";
 import type { LiveBug, LiveDownProps, LiveIdleProps, LiveNowProps, Picker, WeekTotal } from "./types";
 import { WORDS } from "./words";

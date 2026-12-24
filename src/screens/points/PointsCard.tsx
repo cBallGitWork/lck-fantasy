@@ -1,4 +1,4 @@
-import { against, Crest, cx, DOT, gameNo, GoLink, LinkGo, NONE, outcome, pointsOf, pointsOrNone, seriesResult, signed, Time } from "../../parts";
+import { against, Crest, cx, DOT, gameNo, GoLink, ArrowLink, NONE, outcome, pointsOf, pointsOrNone, seriesResult, signed, Time } from "../../parts";
 import { cardGo, seriesGo } from "../../paths";
 import { CardPoints, MARK_NAME, MarkBadge, ResultChip, RiftCard } from "../../rift";
 import type { PointsGame, PointsPlayer, PointsSeries, PointsStarter } from "./types";
@@ -121,7 +121,7 @@ export function PointsCard({ player }: { player: PointsPlayer & Partial<Pick<Poi
         </table>
       )}
       <footer className="points__card-foot">
-        <LinkGo go={cardGo(player.cardId, coach, "points")}>{WORDS.fullStats}</LinkGo>
+        <ArrowLink go={cardGo(player.cardId, coach, "points")}>{WORDS.fullStats}</ArrowLink>
       </footer>
     </RiftCard>
   );

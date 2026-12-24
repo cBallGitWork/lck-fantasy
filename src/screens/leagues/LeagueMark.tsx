@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { Crest, Flag, TierCrest } from "../../parts";
 import type { LeagueMark as Mark } from "./types";
-import "./Marks.css";
+import "./LeagueMark.css";
 
 /** A private league's mark: a group of two. */
 const GROUP = (

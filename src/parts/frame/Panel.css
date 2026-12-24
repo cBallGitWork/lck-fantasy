@@ -22,7 +22,7 @@
   color: var(--on-head-band);
 }
 /* A link on the band takes its word colour, and so does its focus ring: the LEC's band is the ring's own teal. */
-.panel--band > .panel__title .link-go {
+.panel--band > .panel__title .arrow-link {
   color: inherit;
 }
 .panel--band > .panel__title :focus-visible {

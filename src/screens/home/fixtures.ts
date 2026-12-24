@@ -13,7 +13,7 @@ import {
   COMPETITION,
   countdown,
   LIVE_SERIES_ID,
-  MANAGER,
+  SAMPLE_MANAGER,
   MY_PLAYERS,
   MY_WEEK3,
   PICK_TEAM_SQUAD,
@@ -98,9 +98,9 @@ const following = (final: boolean): HomeFollowing => ({
 });
 
 const SHARED: Pick<HomeShared, "teamName" | "hangul" | "favouriteTeam" | "overall" | "leagues"> = {
-  teamName: MANAGER.teamName,
-  hangul: MANAGER.hangul,
-  favouriteTeam: MANAGER.favouriteTeam,
+  teamName: SAMPLE_MANAGER.teamName,
+  hangul: SAMPLE_MANAGER.hangul,
+  favouriteTeam: SAMPLE_MANAGER.favouriteTeam,
   overall: { tier: MY_OVERALL.tier, rank: MY_OVERALL.rank, move: MY_OVERALL.move },
   leagues: MY_LEAGUES.map(({ id, name, rank, move }) => ({ id, name, rank, move })),
 };

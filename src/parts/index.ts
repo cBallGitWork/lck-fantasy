@@ -29,7 +29,7 @@ export { Field } from "./controls/Field";
 export { GoLink } from "./controls/GoLink";
 export { Hint } from "./display/Hint";
 export { LeaveGuard, LeaveSheet, leavesPage } from "./controls/LeaveGuard";
-export { LinkGo } from "./controls/LinkGo";
+export { ArrowLink } from "./controls/ArrowLink";
 export { MainAction } from "./controls/MainAction";
 export { MeDot } from "./display/MeDot";
 export { BirthdayBanner } from "./display/BirthdayBanner";

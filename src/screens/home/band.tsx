@@ -1,4 +1,4 @@
-import { CHEER_KEY, CHEER_LABEL, CHEER_WORD, type CheerKind, count, DOT, Led, LinkGo, NotFinalTag, Panel, pct, pointsOf, TruckHire, weekName } from "../../parts";
+import { CHEER_KEY, CHEER_LABEL, CHEER_WORD, type CheerKind, count, DOT, Led, ArrowLink, NotFinalTag, Panel, pct, pointsOf, TruckHire, weekName } from "../../parts";
 import { PATHS } from "../../paths";
 import type { FeedItem, HomeFollowing, ManagersWeek } from "./types";
 import { FactLabel, Who } from "./who";
@@ -78,7 +78,7 @@ export function Following({ following, ...cheering }: { following: HomeFollowing
         </div>
       )}
       <p className="home__foot">
-        <LinkGo go={{ to: PATHS.following }}>{WORDS.following}</LinkGo>
+        <ArrowLink go={{ to: PATHS.following }}>{WORDS.following}</ArrowLink>
       </p>
     </Panel>
   );

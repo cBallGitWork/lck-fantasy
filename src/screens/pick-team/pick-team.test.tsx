@@ -95,7 +95,7 @@ test("Rift view, Faker tapped, no changes: the picture's content in its order", 
   expect(markup.match(/aria-label="Play /g)).toHaveLength(2);
   expect(hovers(markup)).toContainEqual(["Bench Boost", "Your bench players score this week too"]);
   expect(out).not.toMatch(/\d left/);
-  expect(markup).not.toMatch(/class="link-go[^"]*" href="\/transfers"/);
+  expect(markup).not.toMatch(/class="arrow-link[^"]*" href="\/transfers"/);
   expect(markup).toContain('href="/player/faker?from=pickTeam"');
 });
 
@@ -124,7 +124,7 @@ test("Card view (1440-cards.png): the seven starters, then the bench as the same
     ...SIDE_TAIL,
   ]);
   const markup = html(view(PICK_TEAM_STATES.cards));
-  expect(markup.match(/class="pcard[ "]/g)).toHaveLength(9);
+  expect(markup.match(/class="lineup-card[ "]/g)).toHaveLength(9);
   expect(markup).toContain("bench-bar--cards");
   expect(markup).not.toContain("rift-map");
   expect(markup).not.toContain("tile__card");

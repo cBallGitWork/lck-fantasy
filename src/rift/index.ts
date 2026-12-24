@@ -26,7 +26,9 @@ export { Shirt } from "./Shirt";
 export { ofRift } from "./riftPlan";
 export { RIFT_SLOTS, type RiftPoint } from "./slots";
 export { DoubleCaptainOn, MarkBadge, type Mark } from "./MarkBadge";
-export { NewsFlag, Rift, Tile } from "./Tile";
+export { NewsFlag } from "./NewsFlag";
+export { Rift } from "./Rift";
+export { Tile } from "./Tile";
 export { RIFT_VIEW, type BoardView } from "./views";
 export {
   benchPlace,

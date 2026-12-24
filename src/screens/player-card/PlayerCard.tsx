@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { beyondStrip, BirthdayBanner, Cake, Hangul, money, inOut, LinkGo, oneDecimal, ordinal, OutlinedKey, pct, placeOf, PlayerPhoto, pointsOf, PriceMove, SeriesStrip, TabPanel, Tabs, Tag } from "../../parts";
+import { beyondStrip, BirthdayBanner, Cake, Hangul, money, inOut, ArrowLink, oneDecimal, ordinal, OutlinedKey, pct, placeOf, PlayerPhoto, pointsOf, PriceMove, SeriesStrip, TabPanel, Tabs, Tag } from "../../parts";
 import type { Go } from "../../paths";
 import { markKey, ROLE_NAME } from "../../rift";
 import type { CardActions, CardTab, CardTransfer, PlayerCardData } from "./card";
@@ -73,7 +73,7 @@ export function PlayerCard({
           <div className="player-card__actions">
             {actions && <PickTeamKeys actions={actions} />}
             {transfer && <OutlinedKey onClick={transfer.onTransfer}>{transfer.mine ? WORDS.transferOut : WORDS.transferIn}</OutlinedKey>}
-            <LinkGo go={compare}>{WORDS.compare}</LinkGo>
+            <ArrowLink go={compare}>{WORDS.compare}</ArrowLink>
           </div>
         </div>
       </header>

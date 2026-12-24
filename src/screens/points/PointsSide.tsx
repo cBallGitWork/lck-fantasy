@@ -1,4 +1,4 @@
-import { DOT, type FactKind, FactMark, Hint, HINTS, LinkGo, Panel, pct, pointsOf, RankMove, RowPlayer, Table, TierCrest, tierName } from "../../parts";
+import { DOT, type FactKind, FactMark, Hint, HINTS, ArrowLink, Panel, pct, pointsOf, RankMove, RowPlayer, Table, TierCrest, tierName } from "../../parts";
 import { PATHS } from "../../paths";
 import type { PointsData, WeekPick } from "./types";
 import { approx, PICK_WORDS, WORDS } from "./words";
@@ -81,7 +81,7 @@ export function Leagues({ leagues, tierGaps }: Pick<PointsData, "leagues" | "tie
         ]}
       />
       <div className="points__leagues-foot">
-        <LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>
+        <ArrowLink go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</ArrowLink>
       </div>
     </Panel>
   );

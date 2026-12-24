@@ -11,6 +11,10 @@
   min-height: var(--m-target);
   font-size: var(--size-small);
 }
+/* A key in a narrow box: its words near its edge. */
+.outlined-key--tight {
+  padding: 0 var(--s-2);
+}
 .outlined-key__off {
   display: inline-flex;
   align-items: center;

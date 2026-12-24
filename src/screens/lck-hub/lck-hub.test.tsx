@@ -237,8 +237,8 @@ describe("links", () => {
     expect(html(page("Fixtures"))).toMatch(/href="https:\/\/www\.sheepesports\.com\/" target="_blank"/);
   });
 
-  test("the top bar marks its link, which reads Schedule in both regions (spec/12, LCK hub; spec/16)", () => {
-    expect(html(page("Fixtures"))).toMatch(/aria-current="page"[^>]*>Schedule</);
+  test("the top bar marks its link, which reads as the league, LCK here (Craig, 24 Dec 2026)", () => {
+    expect(html(page("Fixtures"))).toMatch(/aria-current="page"[^>]*>LCK</);
   });
 });
 

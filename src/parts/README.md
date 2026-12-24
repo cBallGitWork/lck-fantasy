@@ -42,7 +42,8 @@ Keys, links, tabs, sheets and fields.
 - `Toast.tsx`: a short message at the foot of the page that goes by itself after `TOAST_MS` (`Kingen added`, `Max 2 from T1`); `useToast`, a page's own.
 - `SheetKeys.tsx`: a sheet's foot: `Back`, a text link, then its main action (a league's Leave, Following's Block).
 - `MainAction.tsx`: the screen's one filled key; disabled with its reason.
-- `OutlinedKey.tsx`: any other key; disabled with its reason.
+- `OutlinedKey.tsx`: any other key; disabled with its reason; `tall` is 48 high, 44 on a phone.
+- `QuietKey.tsx`: the quiet key: an ink plus, cross or `↺` on the ground's tint between two thin rules, 40 wide, 44 each way on a phone: `slot` beside a slot's price (`×`), `row` at a list row's end (`+`). Without `onClick` it is the mark alone, inside a part that is the key.
 - `LeaveGuard.tsx`: `Leave without saving?` when a page with changes not saved is left; the browser's own question on a reload or a closed tab.
 
 ## display/
@@ -84,7 +85,8 @@ What shows a fact: tags, tables, lists, crests, states.
 - `PlayerName.tsx`: a player in a line in the new look: his team's bar, the code, his name in the display face (`T1 Faker`), a cake in his birthday's week.
 - `WarningTriangle.tsx`: a player's yellow warning triangle, its mark dark; `sign` in the warning bar's box. Not an error's `WarnMark`.
 - `NewsStrip.tsx`: a player's news on the dark plate, the triangle and the words yellow (`Not starting` `Wed`): across a tile's foot, or a tag on a phone; `PlayerNews`, the flag and its note.
-- `StarterSlot.tsx`: a starter in the week's lineup: role icon and role, the shirt tile with the C and his news, the team's bar with the code over the name, a line for each series (day, `v`, crest, code); a 78px row on a phone. Pick Team's is `short`: a lower tile, the team's crest by its code, `figures` (Form and price) under his series; with `onSelect` it is a key, and its `state` after a tap frames and lifts it (`tapped`), frames it with the swap mark (`swap`) or lowers it a step (`lowered`); with `benchOrder` it is laid on its side as a thin bench row; on a phone a short row with Form over price at the right. Transfers' has `foot` in the figures' place (his price and the key that sells him) and `marked` on one bought and not yet confirmed.
+- `StarterSlot.tsx`: a starter in the week's lineup: role icon and role, the shirt tile with the C and his news, the team's bar with the code over the name, a line for each series (day, `v`, crest, code); a 78px row on a phone. Pick Team's is `short`: a lower tile, the team's crest by its code, `figures` (Form and price) under his series; with `onSelect` it is a key, and its `state` after a tap frames and lifts it (`tapped`), frames it with the swap mark (`swap`) or lowers it a step (`lowered`); with `benchOrder` it is laid on its side as a thin bench row; on a phone a short row with Form over price at the right. `figures` with no Form is the price alone, and `action` is a key after it (the front door's and Transfers' `×`); `marked`, an ink bar down the side of one bought and not yet confirmed (Transfers).
+- `EmptySlot.tsx`: the short slot with nobody in it, one key: its role, the dashed place with the role's icon large, what it takes (`Jungle`, `Any role`) and `+`; `inPlay` frames it; with `benchOrder` a thin bench row; a short row on a phone. Transfers' has `sold`, who left it: the whole slot is dashed, his name in lowered ink, `↺` puts him back and `+` fills it.
 - `SwapMark.tsx`: the swap mark: two arrows in a small square of the frame's colour on each player the tapped one can swap with, said `Can swap`.
 - `ShortCard.tsx`: the short player card: his shirt on its tile, the team's bar, code and name, crest and role, price and its last move on the chip; ruled rows, each a figure and its rank, the group they are among said once; his last series, each the other side and his points; then a row the page fills (Captain's state or key, `Full card ›`). Transfers' adds `pairs` (rows of two plain figures) and `next` (his next series by day).
 - `FootPlayer.tsx`: the phone's one row for a tapped player in the window's foot, on the frame's colour: his team's bar, the code over his name, then what the page gives it.
@@ -101,7 +103,7 @@ How figures and money are written.
 
 - `money.ts`: money as the league's sign and m (spec/02): `formatWon` for an amount in won (`shared/money.ts`'s), `money` for a price held in m, `mToWon` between them.
 - `figures.ts`: counts (`shared/figures.ts`'s), places (`2nd`, `2nd of 10 mids`), signed points, `+in / −out`, scores (`2–1`, `W 2–1`, `seriesResult` for a week's series), per-game and one-decimal figures, per cents, `Bo3`, a game (`G2`), a series' title (`Wed · v HLE`) and absence (`—`), written one way everywhere.
-- `time.ts`: a moment in the manager's own zone, with its day, as `Time.tsx` draws it.
+- `time.ts`: a moment in the manager's own zone, with its day, as `Time.tsx` draws it; a countdown in words (`3d 19h 35m`) and its figures back from them (`figuresOfCountdown`).
 
 ## util/
 

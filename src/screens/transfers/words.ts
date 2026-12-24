@@ -41,6 +41,9 @@ export const WORDS = {
   team: "Team",
   all: LIST_WORDS.all,
   noPlayers: LIST_WORDS.noPlayers,
+  /** After a list row's figures: `45 pts`, `18% owned`. */
+  pts: "pts",
+  ownedBy: "owned",
   buy: "Buy",
   sell: "Sell",
   restore: "Restore",
@@ -54,9 +57,7 @@ export const WORDS = {
   /** No empty slot he fits. */
   sellPlayer: "Sell a player first",
   sellCoach: "One coach only. Sell your coach first",
-  /** The card's one key: one of yours, one from the list, or the player just sold. */
-  sellKey: "× Sell",
-  buyKey: "+ Buy",
+  /** The card's key for the player just sold. */
   putBack: "Put back",
   fullCard: SQUAD_WORDS.fullCard,
   seasonPoints: "Season points",
@@ -81,10 +82,6 @@ export const among = (n: number, role: PersonRole) => `Among ${rankedAmong(n, ro
 
 /** `Flex · Top`: the Flex's slot, with the role he plays. */
 export const flexPlays = (flex: string, role: string) => `${flex}${DOT}${role}`;
-
-/** `45 pts`, `18% owned`: a list row's figures under his name. */
-export const ptsOf = (points: string) => `${points} pts`;
-export const ownedBy = (share: string) => `${share} owned`;
 
 /** `1 transfer`, `2 transfers`: what Review and confirm would confirm. */
 export const transfersReady = (n: number) => plural(n, "transfer");
@@ -111,6 +108,9 @@ export const roleEmpty = (role: string) => `You'd have no ${role}`;
 
 /** `Replacing`: the list's title while it fills a sold player's slot, before his team and name. */
 export const REPLACING = "Replacing";
+
+/** `Bench 1`: an empty bench place's name, for a reader. */
+export const benchPlace = (order: number) => `${HEADS.bench} ${order}`;
 
 /** `Buy a Top`: an empty slot's `+`, for a reader. */
 export const buyA = (role: string) => `Buy a ${role}`;
@@ -147,6 +147,6 @@ export const triesTill = (when: string) => `Too many tries. Try again ${when}.`;
 /** A confirm or an Undo the server couldn't be asked for, or failed at. */
 export const FAILED = { confirm: "Couldn't confirm. Try again.", undo: "Couldn't undo. Try again." } as const;
 
-/** `5 of 10`: games with a gold lead at 15, of those played. */
-export const of = (n: number, total: number) => `${n} of ${total}`;
+/** `of 10`: the games played, after those with a gold lead at 15. */
+export const ofGames = (games: number) => `of ${games}`;
 

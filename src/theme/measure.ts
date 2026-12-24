@@ -270,7 +270,14 @@ export const measure = {
   pickBackdrop: 452,
   pickBackdropPhone: 150,
   pickBackdropPhoneH: 46,
-  /** Transfers (approved/transfers/): the narrowest window whose inset role filter still holds seven cells a phone can
-   *  press, the first wider; a narrower one runs the filter to the window's edges. */
-  transfersRolesInset: 344,
+  /** The quiet key (approved/front-door/): its plus or cross on the tint, and its height beside a slot's price. */
+  quietKey: 40,
+  quietKeySlot: 34,
+  /** An empty slot: as tall as a picked one, and the role's icon large in the place the shirt goes. */
+  slotEmpty: 334,
+  slotEmptyIcon: 60,
+  /** Transfers (approved/transfers/): a phone narrower than this has no room for seven role cells a thumb can press
+   *  inside the page's sides, nor for a countdown with days in it at its full size; a row of the player list. */
+  phoneNarrow: 344,
+  transfersRow: 54,
 } as const;

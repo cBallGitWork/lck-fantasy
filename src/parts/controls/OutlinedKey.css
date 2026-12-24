@@ -11,6 +11,19 @@
   min-height: var(--m-target);
   font-size: var(--size-small);
 }
+/* A key beside a row of big figures: 48 high, 44 on a phone. */
+.outlined-key--tall {
+  min-height: var(--s-7);
+  padding: 0 var(--s-6);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .outlined-key--tall {
+    min-height: var(--m-target-phone);
+    padding: 0 var(--s-3);
+  }
+}
 .outlined-key__off {
   display: inline-flex;
   align-items: center;

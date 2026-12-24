@@ -187,7 +187,7 @@
   }
   .deadline-head--wide .deadline-head__due .deadline-head__backdrop {
     inset: auto calc(-1 * var(--s-4)) 0;
-    width: auto;
+    width: calc(100% + 2 * var(--s-4));
     height: calc(var(--s-8) + var(--s-4));
   }
   .deadline-head--wide .deadline-head__deadline {
@@ -209,9 +209,9 @@
     margin: 0 var(--s-2) 0 var(--m-rule-heavy);
     font-size: var(--size-head);
   }
-  /* With days in it the countdown steps down, so it stays inside the window. */
+  /* With days in it the countdown steps down, and once more on the narrowest phone, so it stays inside the window. */
   .deadline-head--wide .deadline-head__count--long {
-    font-size: var(--size-head);
+    font-size: clamp(var(--size-lead), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-mark));
   }
   .deadline-head--wide .deadline-head__count--long small {
     font-size: var(--size-sub);

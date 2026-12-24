@@ -18,8 +18,8 @@ export function ServerTransfers({ asked }: { asked: Asked }) {
   const undoTransfers = useMutation(api.squads.weekStore.undoTransfers);
   return (
     <MyWeek page="transfers">
-      {({ week, market, now, zone }) => {
-        const data = dataOf(week, market, zone);
+      {({ week, market, schedule, now, zone }) => {
+        const data = dataOf(week, market, schedule, zone);
         const open = { ...REGION_SEASON, gameweek: week.gameweek };
         const answer = (did: "confirm" | "undo", run: () => Promise<unknown>) => savedOrRefused<Refusal>(run, (refusal) => refusedLine(refusal, did, zone), FAILED[did]);
         return (

@@ -67,6 +67,7 @@ export const DEV_STATES: readonly DevState[] = [
   ...page("transfers", [
     { state: "transfers", go: { to: PATHS.transfers } },
     { state: "sold", go: { to: PATHS.transfers }, param: true, picture: "1440.png" },
+    { state: "bought", go: { to: PATHS.transfers }, param: true },
     { state: "confirm", go: { to: PATHS.transfers }, param: true },
     { state: "ask-remake", go: { to: PATHS.transfers }, param: true },
     { state: "remake", go: { to: PATHS.transfers }, param: true },

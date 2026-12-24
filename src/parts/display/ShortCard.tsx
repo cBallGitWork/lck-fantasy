@@ -21,6 +21,13 @@ export interface ShortCardSeries {
   points: string;
 }
 
+/** One plain figure of a pair, with what stands small after it: `6` `of 15`. */
+export interface ShortCardFigure {
+  label: string;
+  figure: string;
+  after?: string;
+}
+
 /** One of his next series: the other side and its day. */
 export interface ShortCardNext {
   opponent: string;
@@ -66,8 +73,8 @@ export function ShortCard({
   /** The group his ranks are among: `Among 10 mids`. */
   among?: string;
   rows: readonly ShortCardRow[];
-  /** Rows of two plain figures, no rank: `Kills per game` `2.5`, `Solo kills` `11`. */
-  pairs?: readonly (readonly [ShortCardRow, ShortCardRow])[];
+  /** Rows of two plain figures, no rank: `Kills per game` `2.5`, `Gold lead at 15` `6 of 15`. */
+  pairs?: readonly (readonly [ShortCardFigure, ShortCardFigure])[];
   /** His last series, oldest first, under their label: `Last 3 series`. */
   last?: { label: string; series: readonly ShortCardSeries[] };
   /** His next series under their label: `Next 3 series`. */
@@ -113,7 +120,10 @@ export function ShortCard({
             {pair.map((one) => (
               <div key={one.label}>
                 <dt>{one.label}</dt>
-                <dd className="num">{one.figure}</dd>
+                <dd className="num">
+                  {one.figure}
+                  {one.after !== undefined && <small> {one.after}</small>}
+                </dd>
               </div>
             ))}
           </div>

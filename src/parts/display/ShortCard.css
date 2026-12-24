@@ -154,6 +154,10 @@
   font-size: var(--size-lead);
   font-weight: var(--w-heavy);
 }
+.short-card__pair small {
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+}
 /* His state and keys, then his full card, between two rules. */
 .short-card__foot {
   display: flex;

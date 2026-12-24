@@ -1,12 +1,15 @@
-import { firstClick, FootPlayer, formatWon, LinkGo, NONE, ordinal, pct, perGame, pointsOf, pointsOrNone, ShortCard } from "../../parts";
+import { firstClick, FootPlayer, formatWon, LinkGo, NONE, ordinal, pct, perGame, pointsOf, pointsOrNone, QuietMark, ShortCard } from "../../parts";
 import { cardGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { CardFacts } from "./card";
 import type { ListPlayer } from "./plan";
-import { among, of, WORDS } from "./words";
+import { among, ofGames, WORDS } from "./words";
 
 /** The card's one key: `× Sell` one of yours, `+ Buy` one from the list, `Put back` the player just sold. */
 export type CardKey = "sell" | "buy" | "putBack";
+
+/** Each key's mark and its word. */
+const KEYS = { sell: { mark: "cross", word: WORDS.sell }, buy: { mark: "plus", word: WORDS.buy }, putBack: { mark: "back", word: WORDS.putBack } } as const;
 
 interface CardProps {
   player: ListPlayer;
@@ -19,15 +22,7 @@ function Keys({ player: p, does, onKey }: CardProps) {
   return (
     <>
       <button type="button" className="transfers__card-key" onClick={firstClick(onKey)}>
-        {does === "putBack" ? (
-          <>
-            <span aria-hidden="true">↺</span> {WORDS.putBack}
-          </>
-        ) : does === "sell" ? (
-          WORDS.sellKey
-        ) : (
-          WORDS.buyKey
-        )}
+        <QuietMark mark={KEYS[does].mark} /> {KEYS[does].word}
       </button>
       <LinkGo go={cardGo(p.id, p.role === "coach")}>{WORDS.fullCard}</LinkGo>
     </>
@@ -65,7 +60,7 @@ export function TransferCard({ facts, ...props }: CardProps & { facts?: CardFact
           s && [
             [
               { label: WORDS.killsPerGame, figure: perGame(s.kills, s.games) },
-              { label: WORDS.goldLead, figure: of(s.goldLead, s.games) },
+              { label: WORDS.goldLead, figure: String(s.goldLead), after: ofGames(s.games) },
             ],
             [
               { label: WORDS.deathsPerGame, figure: perGame(s.deaths, s.games) },

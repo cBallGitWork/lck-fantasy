@@ -20,6 +20,8 @@ import { WORDS } from "./words";
 
 const named = (name: string) => [...TRANSFERS_PICTURE.squad, ...TRANSFERS_PICTURE.players].find((p) => p.name === name)!;
 const css = cssFile(import.meta.dirname, "transfers.css");
+/** The shared key `×`, `↺` and `+` stand on. */
+const quietKey = cssFile(import.meta.dirname, "../../parts/controls/QuietKey.css");
 /** One part of the page's markup, from a class to the next. */
 const between = (page: string, from: string, to: string) => page.slice(page.indexOf(from), page.indexOf(to, page.indexOf(from)));
 
@@ -46,15 +48,15 @@ describe("a player bought (approved/transfers/, What binds 1 to 6)", () => {
 
   test("the seven starters by slot, then the bench's two in order; each its role, team and name, both of the week's series, its price and ×", () => {
     expectInOrder(out, [
-      "TopHLE ZeusWed v DKSat v NS₩14.0m×",
+      "TopHLE ZeusWed v DKSat v NS₩14.0m",
       "JungleGEN Canyon",
       "MidT1 Faker",
       "BotGEN Ruler",
       "SupportHLE Delight",
-      "Flex · TopNS KingenThu v DNSSat v HLE₩6.5m×",
+      "Flex · TopNS KingenThu v DNSSat v HLE₩6.5m",
       "CoachT1 kkOma",
       "Bench",
-      "1 · MidKT BddWed v T1Fri v DK₩5.0m×",
+      "1 · MidKT BddWed v T1Fri v DK₩5.0m",
       "2 · JungleKT Cuzz",
       "Players",
     ]);
@@ -70,7 +72,7 @@ describe("a player bought (approved/transfers/, What binds 1 to 6)", () => {
   });
 
   test("the list at the right: its name, the search, the roles in words, Sort and Team, then rows by role, each with price, points, owned, both opponents and +", () => {
-    expectInOrder(out, ["Players", "All roles", "Top", "Jungle", "Mid", "Bot", "Support", "Coach", "SortPoints", "TeamAll", "Top", "KT PerfecT₩7.0m27 pts3% ownedv T1, DK+", "Jungle", "Mid", "GEN Chovy"]);
+    expectInOrder(out, ["Players", "All roles", "Top", "Jungle", "Mid", "Bot", "Support", "Coach", "SortPoints", "TeamAll", "Top", "KT PerfecT₩7.0m27 pts3% ownedv T1, DK", "Jungle", "Mid", "GEN Chovy"]);
     expect(page).toContain('placeholder="Search a player"');
     expect(page).toMatch(/class="transfers__note" role="status"><\/p>/);
   });
@@ -104,7 +106,7 @@ describe("a player bought (approved/transfers/, What binds 1 to 6)", () => {
       "DNSThu",
       "HLESat",
       "KRXWed",
-      "× Sell",
+      "Sell",
       "Full card ›",
     ]);
     expect(out).not.toContain("› ›");
@@ -112,7 +114,7 @@ describe("a player bought (approved/transfers/, What binds 1 to 6)", () => {
   });
 
   test("Your transfers beside the card: the swap with each team and price, and its hit", () => {
-    expectInOrder(out, ["× Sell", "Your transfers", "DK Siwoo₩11.5m→NS Kingen₩6.5m−6 pts", "Confirmed · Week 4"]);
+    expectInOrder(out, ["Sell", "Full card ›", "Your transfers", "DK Siwoo₩11.5m→NS Kingen₩6.5m−6 pts", "Confirmed · Week 4"]);
   });
 
   test("Confirmed · Week 4 under it: newest first, each player with his team, when, the cost and what it is for, Undo on the newest only", () => {
@@ -138,11 +140,10 @@ describe("a player just sold (approved/transfers/1440.png, What binds 3)", () =>
   const page = html(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={SOLD_PLAN} />);
 
   test("his slot is dashed: the slot's name, what it takes, who left, then ↺ and +; the list is Replacing him and opens on his role", () => {
-    expectInOrder(out, ["Flex", "Any role", "DK Siwoo", "↺", "+", "Coach"]);
-    expect(page).toContain('class="transfers__empty"');
+    expectInOrder(out, ["Flex", "Any role", "DK Siwoo", "Coach"]);
+    expect(page.match(/empty-slot--sold/g)).toHaveLength(1);
     expect(page).toContain('aria-label="Buy a Top"');
     expect(page).toContain('aria-label="Restore Siwoo"');
-    expect(cssRule(css, ".transfers__empty")).toMatch(/outline: var\(--m-rule-heavy\) dashed/);
     expectInOrder(out, ["Replacing DK Siwoo", "All roles"]);
     expect(page).toMatch(/aria-pressed="true"[^>]*>(<svg.*?<\/svg>)?Top</);
     expect(page).not.toContain('aria-label="Buy Chovy"');
@@ -155,21 +156,21 @@ describe("a player just sold (approved/transfers/1440.png, What binds 3)", () =>
   });
 
   test("before any tap the card shows the player just sold, with Put back, and no slot or row is framed", () => {
-    expectInOrder(between(out, "BFX Clear", "Your transfers"), ["DK Siwoo", "₩11.5m", "↺ Put back", "Full card ›"]);
+    expectInOrder(between(out, "BFX Clear", "Your transfers"), ["DK Siwoo", "₩11.5m", "Put back", "Full card ›"]);
     expect(page).not.toMatch(/starter-slot--tapped|transfers__row--shown/);
   });
 
   test("a sold bench player's row says its order, takes any role, and offers him back", () => {
     const bench = { sold: { bench1: null }, replacing: "bench1" as const };
     const sold = html(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={bench} />);
-    expect(sold).toContain("transfers__empty transfers__empty--bench");
-    expectInOrder(text(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={bench} />), ["Bench", "1", "Mid", "Any role", "KT Bdd", "2 · JungleKT Cuzz"]);
+    expect(sold).toMatch(/starter-slot--bench[^"]* empty-slot--sold" role="group" aria-label="Bench 1, Any role, empty"/);
+    expectInOrder(text(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={bench} />), ["Bench", "1", "Any role", "KT Bdd", "2 · JungleKT Cuzz"]);
     expect(sold).toContain('aria-label="Restore Bdd"');
   });
 
   test("a sold starter's slot takes his role", () => {
     const top = { sold: { top: null }, replacing: "top" as const };
-    expectInOrder(text(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={top} />), ["Bank", "Top", "Top", "HLE Zeus", "↺", "+", "Jungle"]);
+    expectInOrder(text(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={top} />), ["Bank", "Top", "Top", "HLE Zeus", "Jungle"]);
   });
 });
 
@@ -183,14 +184,14 @@ describe("a tap shows a player's card (What binds 6; Controls)", () => {
   test("a list row tapped is framed and pressed, and his card has + Buy (1440-sold.png)", () => {
     const page = after(tapRow);
     expect(page).toMatch(/transfers__row transfers__row--shown"><button[^>]*aria-pressed="true"[^>]*>(?:(?!<\/button>).)*PerfecT/);
-    expect(card(page)).toMatch(/PerfecT.*\+ Buy/s);
+    expect(card(page)).toMatch(/PerfecT.*<\/svg> Buy</s);
     expect(page.match(/transfers__row--shown/g)).toHaveLength(1);
   });
 
   test("a slot tapped is framed, and his card has × Sell", () => {
     const page = after(tapSlot);
     expect(page).toMatch(/starter-slot--tapped[^>]*>(?:(?!class="starter-slot ).)*Faker/);
-    expect(card(page)).toMatch(/Faker.*× Sell/s);
+    expect(card(page)).toMatch(/Faker.*<\/svg> Sell</s);
   });
 
   test("tapped again he is let go: nothing is framed", () => {
@@ -201,12 +202,12 @@ describe("a tap shows a player's card (What binds 6; Controls)", () => {
     const tapDuDu: Step = (drawn) => given(drawn, PlayerList).onShow(named("DuDu"));
     const page = after(tapDuDu, (drawn) => given(drawn, TransferCard).onKey());
     expect(page).toContain('aria-label="Sell DuDu"');
-    expect(card(page)).toMatch(/DuDu.*× Sell/s);
+    expect(card(page)).toMatch(/DuDu.*<\/svg> Sell</s);
   });
 
   test("on a phone the card is not drawn: a tapped player has his row in the foot, over the save bar, with the card's key", () => {
     const page = after(tapRow);
-    expect(between(page, "save-bar__over", "save-bar__row")).toMatch(/PerfecT.*\+ Buy/s);
+    expect(between(page, "save-bar__over", "save-bar__row")).toMatch(/PerfecT.*<\/svg> Buy</s);
     expect(cssRule(css.slice(css.indexOf("@media (max-width: 600px)")), ".transfers__card")).toContain("display: none;");
     expect(html(<TransfersPage {...TRANSFERS_PICTURE} initialPlan={SOLD_PLAN} />)).not.toContain("save-bar__over");
   });
@@ -373,17 +374,24 @@ describe("the list", () => {
     expect(list("mid")).toMatch(/transfers__pin">.*transfers__search.*transfers__roles.*<\/div><div class="transfers__tools"/s);
   });
 
+  test("on a desk the rows scroll beside the squad, so the band under both stays in reach; from one column down they run with the page", () => {
+    const rows = ".transfers__players > .transfers__rows";
+    expect(cssRule(css, rows)).toMatch(/min-height: 0;[\s\S]*overflow-y: auto;/);
+    expect(css.slice(css.indexOf("@media (max-width: 1240px)"))).toContain(`${rows} {\n    max-height: none;\n    overflow-y: visible;`);
+    expect(list("mid")).toMatch(/transfers__tools".*class="transfers__rows">.*transfers__list/s);
+  });
+
   test("on a desk no key is drawn under 24, so none needs a grown hit area: ×, ↺ and + are a row wide, a role's cell and a row's own key 44 high or more", () => {
-    expect(cssRule(css, ".transfers__key")).toMatch(/width: var\(--m-row\);\s*height: calc\(var\(--m-slot-figures\) \+ var\(--m-rule-heavy\)\);/);
+    expect(cssRule(quietKey, ".quiet-key")).toMatch(/width: var\(--m-quiet-key\);\s*height: var\(--m-quiet-key\);/);
     expect(cssRule(css, ".transfers__role")).toContain("height: var(--m-target-phone);");
-    expect(cssRule(css, ".transfers__who")).toContain("min-height: calc(var(--m-row) + var(--s-4));");
+    expect(cssRule(css, ".transfers__row")).toContain("height: var(--m-transfers-row);");
+    expect(cssRule(css, ".transfers__who")).toContain("height: 100%;");
     expect(html(<TransfersPage {...TRANSFERS_PICTURE} />)).not.toMatch(/transfers__[a-z-]+ hit-target/);
   });
 
   test("a phone's keys are 44 each way: ×, ↺ and + on a slot, + on a row, a role's cell, Sort and Team", () => {
     const phone = css.slice(css.indexOf("@media (max-width: 600px)"));
-    expect(cssRule(phone, ".transfers__key")).toMatch(/width: var\(--m-target-phone\);\s*height: var\(--m-target-phone\);/);
-    expect(cssRule(phone, ".transfers__add")).toContain("height: var(--m-target-phone);");
+    expect(cssRule(quietKey.slice(quietKey.indexOf("@media (max-width: 600px)")), ".quiet-key,\n  .quiet-key--slot")).toMatch(/width: var\(--m-target-phone\);\s*height: var\(--m-target-phone\);/);
     expect(cssRule(phone, ".transfers__roles")).toContain("repeat(6, minmax(var(--m-target-phone), 1fr))");
     expect(cssRule(css, ".transfers__tool")).toContain("height: var(--m-target-phone);");
   });
@@ -405,7 +413,7 @@ describe("the words read on the ground (plate, Colour)", () => {
   });
 
   test("×, + and ↺ are ink on the quiet key", () => {
-    expect(cssRule(css, ".transfers__key")).toMatch(/background: var\(--bar\);[\s\S]*color: var\(--ink\);/);
+    expect(cssRule(quietKey, ".quiet-key")).toMatch(/background: var\(--bar\);[\s\S]*color: var\(--ink\);/);
   });
 });
 
@@ -459,7 +467,7 @@ describe("the buffs (spec/06; What binds 16 and 17)", () => {
 test("arriving from a player card's Sell, his slot is sold, whatever slot he stands in", async () => {
   expect(await htmlAt(transfersSelling("faker"))).toContain('aria-label="Restore Faker"');
   expect(await htmlAt(transfersSelling("bdd"))).toContain('aria-label="Restore Bdd"');
-  expect(await htmlAt(transfersSelling("nobody"))).not.toContain("transfers__empty");
+  expect(await htmlAt(transfersSelling("nobody"))).not.toContain("empty-slot--sold");
 });
 
 test("a double click acts once: its second click is dropped, so × Sell can't turn into + Buy and buy him back; a keyboard press acts", () => {

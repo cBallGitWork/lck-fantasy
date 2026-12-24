@@ -221,12 +221,16 @@ describe("the week's series a column a day", () => {
 });
 
 describe("what Transfers adds to the slot and the card (approved/transfers/, What binds 2 and 6)", () => {
-  test("a slot's foot stands in the figures' place, whatever the page gives it; without one the slot is as it was", () => {
-    const footed = html(<StarterSlot {...faker} figures={undefined} short foot={<b>₩18.5m</b>} />);
-    expect(footed).toContain('<div class="starter-slot__foot"><b>₩18.5m</b></div>');
-    expect(footed).toContain("starter-slot--footed");
-    expect(footed).not.toContain("starter-slot__figures");
-    expect(html(<StarterSlot {...faker} short />)).not.toMatch(/starter-slot__foot|starter-slot--footed|starter-slot--marked/);
+  test("a slot's key stands after its price, in the figures' place, whatever the page gives it; without one the slot is as it was", () => {
+    const priced = html(<StarterSlot {...faker} figures={{ price: "₩18.5m" }} short action={<i>key</i>} />);
+    expect(priced).toMatch(/class="starter-slot__figures[^"]*">(?:(?!<\/div>).)*₩18\.5m(?:(?!<\/div>).)*<i>key<\/i>/);
+    expect(priced).toContain("starter-slot--acts");
+    expect(html(<StarterSlot {...faker} short />)).not.toMatch(/starter-slot--acts|starter-slot--marked/);
+  });
+
+  test("a slot with a key is as tall as a sold one on a desk, so a sale moves nothing under it", () => {
+    expect(cssRule(css("StarterSlot"), ".starter-slot--short.starter-slot--acts:not(.starter-slot--bench)")).toContain("padding-bottom: calc(var(--s-1) + var(--m-rule-heavy));");
+    expect(cssRule(css("EmptySlot"), ".empty-slot")).toContain("min-height: var(--m-slot-empty);");
   });
 
   test("a marked slot carries an ink bar down its side, never a frame or a colour", () => {

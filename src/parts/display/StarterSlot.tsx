@@ -32,11 +32,9 @@ export type SlotState = "tapped" | "swap" | "lowered";
  * team's crest by its code, and `figures`, Form and price, on a line under his series. With `onSelect` it is a key;
  * after a tap its `state` frames it and lifts it, frames it with the swap mark, or lowers it a step. With `benchOrder`
  * it is laid on its side, a thin row with his order first. On a phone a short slot is a short row: the role's icon,
- * the tile, three lines, and Form over price at the right.
- *
- * Transfers' slot (approved/transfers/, What binds 2 and 20) has `foot` in the figures' place: his price and the key
- * that sells him, under his series; at a bench row's end; and at a phone row's end, the row's height. `marked` is one
- * bought and not yet confirmed: an ink bar down his slot's side.
+ * the tile, three lines, and Form over price at the right. The front door's (approved/front-door/, What binds 7 and
+ * 17) has his price alone and an `action`, its `×` on a quiet key, beside it; so has Transfers' (approved/transfers/,
+ * What binds 2 and 20), with `marked` on one bought and not yet confirmed: an ink bar down his slot's side.
  */
 export function StarterSlot({
   icon,
@@ -49,7 +47,7 @@ export function StarterSlot({
   series,
   short = false,
   figures,
-  foot,
+  action,
   marked = false,
   benchOrder,
   state,
@@ -68,10 +66,10 @@ export function StarterSlot({
   series: readonly SlotSeries[];
   /** Pick Team's slot: a lower tile, the team's crest by its code; a short row on a phone. */
   short?: boolean;
-  /** Form and price, as the page writes them, on a line under his series: `11.0`, `₩18.5m`. */
-  figures?: { form: string; price: string };
-  /** What the page stands in the figures' place: his price and a key (Transfers). */
-  foot?: ReactNode;
+  /** Form and price, as the page writes them, on a line under his series: `11.0`, `₩18.5m`; his price alone where the page has no Form. */
+  figures?: { form?: string; price: string };
+  /** A key of his own beside his price (the front door's `×`, which takes him out); on a phone at the row's right end. */
+  action?: ReactNode;
   /** Bought and not yet confirmed (Transfers). */
   marked?: boolean;
   /** His place on the bench, 1 coming on first: the slot is laid on its side. */
@@ -83,7 +81,7 @@ export function StarterSlot({
   const mark = short ? "short" : "tile";
   return (
     <div
-      className={cx("starter-slot", short && "starter-slot--short", benchOrder !== undefined && "starter-slot--bench", state && `starter-slot--${state}`, onSelect && "starter-slot--key", foot !== undefined && "starter-slot--footed", marked && "starter-slot--marked")}
+      className={cx("starter-slot", short && "starter-slot--short", benchOrder !== undefined && "starter-slot--bench", state && `starter-slot--${state}`, onSelect && "starter-slot--key", action !== undefined && "starter-slot--acts", marked && "starter-slot--marked")}
       {...selectable(onSelect, state === "tapped")}
     >
       <div className="starter-slot__role">
@@ -132,13 +130,17 @@ export function StarterSlot({
       </ul>
       {figures && (
         <div className="starter-slot__figures">
-          <span>
-            {HEADS.form} <b>{figures.form}</b>
-          </span>{" "}
+          {figures.form !== undefined && (
+            <>
+              <span>
+                {HEADS.form} <b>{figures.form}</b>
+              </span>{" "}
+            </>
+          )}
           <b>{figures.price}</b>
+          {action}
         </div>
       )}
-      {foot !== undefined && <div className="starter-slot__foot">{foot}</div>}
       {state === "swap" && <SwapMark className="starter-slot__swap" />}
     </div>
   );

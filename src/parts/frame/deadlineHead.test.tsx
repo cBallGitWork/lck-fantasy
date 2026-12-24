@@ -31,11 +31,11 @@ test("with no countdown left it draws none, and the deadline stays", () => {
   expect(out).toContain("deadline-head__deadline");
 });
 
-test("a countdown with days in it steps down on a phone, so it stays inside the window", () => {
+test("a countdown with days in it steps down on a phone, and again on the narrowest, so it stays inside the window", () => {
   expect(html(<DeadlineHead title="Transfers" week="Week 4" local="Wed 7:45am" countdown="3d 19h 35m" />)).toContain("deadline-head__count--long");
   expect(html(head)).not.toContain("deadline-head__count--long");
   expect(cssRule(phone, ".deadline-head__count--long")).toContain("font-size: var(--size-lead);");
-  expect(cssRule(phone, ".deadline-head--wide .deadline-head__count--long")).toContain("font-size: var(--size-head);");
+  expect(cssRule(phone, ".deadline-head--wide .deadline-head__count--long")).toContain("font-size: clamp(var(--size-lead), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-mark));");
 });
 
 test("wide keeps the countdown the page's name's size on a phone, under the name, the deadline at its left", () => {

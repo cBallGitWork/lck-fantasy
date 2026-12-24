@@ -16,6 +16,7 @@ const KEY: Record<string, string> = {
   "front-door/part": "5 to pick",
   "transfers/transfers": "Review and confirm",
   "transfers/sold": "1 player to buy",
+  "transfers/bought": "1 transfer",
   "transfers/confirm": "Confirm your transfers",
   "transfers/ask-remake": "Play Remake?",
   "transfers/remake": "On this week",

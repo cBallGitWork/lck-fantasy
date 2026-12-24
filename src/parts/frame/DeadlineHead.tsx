@@ -1,12 +1,10 @@
 import type { ReactNode } from "react";
 import { Time } from "../display/Time";
+import { figuresOfCountdown } from "../text/time";
 import { cx } from "../util/cx";
 import { DEADLINE } from "../words";
 import { Backdrop } from "./Backdrop";
 import "./DeadlineHead.css";
-
-/** A countdown's figures from its words: `9h 45m` is 9 `h`, 45 `m`. */
-const figuresOf = (countdown: string) => countdown.split(" ").flatMap((part) => (part ? [{ n: part.slice(0, -1), unit: part.slice(-1) }] : []));
 
 /**
  * The head of a page that works to the week's deadline (approved/pick-team/, What binds 1 and 14; approved/transfers/,
@@ -33,7 +31,7 @@ export function DeadlineHead({
   /** What else stands on the name's line: a link on (`Price changes ›`). */
   children?: ReactNode;
 }) {
-  const figures = figuresOf(countdown);
+  const figures = figuresOfCountdown(countdown);
   return (
     <header className={cx("deadline-head", wide && "deadline-head--wide")}>
       <h1 className="deadline-head__title">{title}</h1>

@@ -106,7 +106,7 @@ function columns(week: number, deadlinePassed: boolean, tiered: boolean, splitCo
           column("tier", WORDS.tier, (r) =>
             r.tier ? (
               <Hint line={HINTS.tier}>
-                <TierTag tier={r.tier} />
+                <TierTag tier={r.tier} className="leagues__tier" nameClass="leagues__tier-name" />
               </Hint>
             ) : (
               NONE

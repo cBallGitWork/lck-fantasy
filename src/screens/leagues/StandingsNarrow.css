@@ -49,7 +49,7 @@
     line-height: var(--lh-snug);
     white-space: nowrap;
   }
-  .leagues__table--lines .leagues__c-tier .tier-tag {
+  .leagues__table--lines .leagues__c-tier .leagues__tier {
     gap: var(--s-1);
   }
   .leagues__table--lines.leagues__table th,
@@ -185,7 +185,7 @@
 }
 /* The phone: the tier's crest alone, its name unseen yet still read out, so a Captain's name keeps its line. */
 @media (max-width: 600px) {
-  .leagues__table--lines .leagues__c-tier .tier-tag__name {
+  .leagues__table--lines .leagues__c-tier .leagues__tier-name {
     position: absolute;
     width: var(--m-rule);
     height: var(--m-rule);
@@ -230,7 +230,7 @@
   .leagues__tiers-table.leagues__tiers-table tbody tr {
     border-bottom: var(--m-rule) solid var(--rule);
   }
-  .leagues__tiers-table.leagues__tiers-table .table__row--selected {
+  .leagues__tiers-table.leagues__tiers-table .leagues__p-mine {
     background: var(--mine);
     box-shadow: inset var(--s-1) 0 0 var(--ink);
   }
@@ -238,7 +238,7 @@
     grid-area: tier;
     align-self: center;
   }
-  .leagues__tiers-table .tier-tag {
+  .leagues__tiers-table .leagues__tier {
     flex-direction: column;
     align-items: flex-start;
     gap: 0;

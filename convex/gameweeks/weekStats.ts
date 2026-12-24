@@ -203,8 +203,7 @@ export const seasonStats = query({
     const { season } = found;
     const { gameweek, picks } = await pricedRoster(ctx, args, season._id, await gameweeksOf(ctx, season._id), await now(ctx));
     const rows = await ctx.db.query("weekStats").withIndex("by_gameweek", (q) => q.eq("season", season._id)).collect();
-    const last = rows.at(-1);
-    const owners = new Map(last?.picks.map((pick) => [pick.key, pick.owners]));
+    const ownedOf = ownedShares(rows.at(-1));
     const moves = await lastMoves(ctx, season._id, gameweek);
     const newestFirst = [...rows].reverse().map((row) => new Map(row.picks.map((pick) => [pick.key, pick])));
     const formOf = (key: string) => {
@@ -214,7 +213,7 @@ export const seasonStats = query({
     return {
       picks: picks.map((pick) => {
         const key = pickKey(pick);
-        return { ...pick, move: moves.get(key) ?? 0, form: formOf(key), owned: last === undefined || last.managers === 0 ? null : (owners.get(key) ?? 0) / last.managers };
+        return { ...pick, move: moves.get(key) ?? 0, form: formOf(key), owned: ownedOf(key) };
       }),
       weeks: rows.flatMap((row) => {
         const played = row.picks.filter((pick) => pick.games > 0).map(({ key, games, series, seriesWon, points, lines }) => ({ key, games, series, seriesWon, points, lines }));
@@ -223,6 +222,12 @@ export const seasonStats = query({
     };
   },
 });
+
+/** Each pick's share of the managers who held him at a gameweek's deadline, 0 to 1, from that week's counts; null before the first. */
+export function ownedShares(week: Doc<"weekStats"> | null | undefined): (key: string) => number | null {
+  const owners = new Map(week?.picks.map((pick) => [pick.key, pick.owners]));
+  return (key) => (!week || week.managers === 0 ? null : (owners.get(key) ?? 0) / week.managers);
+}
 
 /** What each price's newest row up to `gameweek` moved it by, where a weekly move stored that row. */
 async function lastMoves(ctx: QueryCtx, season: Id<"seasons">, gameweek: number): Promise<Map<string, number>> {

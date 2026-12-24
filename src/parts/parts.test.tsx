@@ -33,9 +33,9 @@ import {
 } from ".";
 
 describe("top bar", () => {
-  test("names Flol, the eight pages in order and the account, with no sponsor and no folded menu; the hub's link reads Schedule (spec/12, LCK hub)", () => {
+  test("names Flol, the eight pages in order and the account, with no sponsor and no folded menu; the league's page reads as its league, LCK (Craig, 24 Dec 2026)", () => {
     const out = text(<TopBar active="points" account={MANAGER.team} />);
-    expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsScheduleLiveBaron Steal FC ▾");
+    expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsLCKLiveBaron Steal FC ▾");
   });
 
   test("marks the active item", () => {
@@ -49,15 +49,15 @@ describe("top bar", () => {
     expect(html(<TopBar account={MANAGER.team} />)).not.toContain("top-bar__item--live");
   });
 
-  test("a visitor's bar: Stats and Schedule, then Log in (front door picture; spec/16)", () => {
-    expect(text(<TopBar account={null} />)).toBe("FlolStatsScheduleLog in ›");
+  test("a visitor's bar: Stats and the league's page, then Log in (front door picture; spec/16)", () => {
+    expect(text(<TopBar account={null} />)).toBe("FlolStatsLCKLog in ›");
   });
 
   test("an admin has Admin last, with a team or without; nobody else has it (Craig, 24 Dec 2026)", () => {
     const out = html(<TopBar active="admin" account={MANAGER.team} admin />);
     expect(out).toMatch(/href="\/admin"[^>]*aria-current="page"[^>]*>Admin|aria-current="page"[^>]*href="\/admin"[^>]*>Admin/);
     expect(text(<TopBar account={MANAGER.team} admin />)).toContain("LiveAdminBaron Steal FC");
-    expect(text(<TopBar account={null} admin />)).toContain("ScheduleAdminLog in");
+    expect(text(<TopBar account={null} admin />)).toContain("LCKAdminLog in");
     expect(text(<TopBar account={MANAGER.team} />)).not.toContain("Admin");
   });
 

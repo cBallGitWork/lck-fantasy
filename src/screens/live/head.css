@@ -75,8 +75,8 @@
   width: calc(var(--m-live-side) - var(--s-5));
 }
 .live__total .live__backdrop {
-  inset: calc(-1 * var(--s-4)) calc(-1 * var(--s-7)) calc(-1 * var(--s-4)) calc(-1 * var(--s-8));
-  width: auto;
+  inset: calc(-1 * var(--s-4)) auto auto calc(-1 * var(--s-8));
+  width: calc(100% + var(--s-8) + var(--s-7));
   height: calc(100% + 2 * var(--s-4));
   overflow: hidden;
 }
@@ -120,7 +120,7 @@
 /* A window narrower than the top bar's one row: the backdrop still runs to the page's edge. */
 @media (max-width: 1240px) {
   .live__total .live__backdrop {
-    right: calc(-1 * var(--s-6));
+    width: calc(100% + var(--s-8) + var(--s-6));
   }
 }
 /* A narrow window and the phone: the name and the series first, your week after the picker, at the full width. */
@@ -135,7 +135,8 @@
     margin-top: var(--s-4);
   }
   .live__total .live__backdrop {
-    inset: 0 calc(-1 * var(--s-6));
+    inset: 0 auto auto calc(-1 * var(--s-6));
+    width: calc(100% + 2 * var(--s-6));
     height: 100%;
   }
 }
@@ -173,6 +174,7 @@
     padding: 0 var(--s-3);
   }
   .live__meta {
+    flex-wrap: wrap;
     gap: var(--s-2);
   }
   .live__meta .live__label {
@@ -182,7 +184,8 @@
     margin-top: var(--s-2);
   }
   .live__total .live__backdrop {
-    inset: 0 calc(-1 * var(--s-4));
+    inset: 0 auto auto calc(-1 * var(--s-4));
+    width: calc(100% + 2 * var(--s-4));
   }
   .live__status {
     height: var(--m-live-status-phone);

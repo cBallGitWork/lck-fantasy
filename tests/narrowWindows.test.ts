@@ -3,7 +3,8 @@
 // browser can lay out: Pick Team's two views, Rift view and Slots view, whose phone picture is
 // approved/pick-team/390.png (the Rift's layout is the one drawn before the reskin), and every approved
 // state's top bar inside 320 (plate.md, The phone and Accessibility). The player card, the coach card and
-// Transfers from a phone up to the narrow step, where their side column sits under the main.
+// Transfers from a phone up to the narrow step, where their side column sits under the main and Transfers' list
+// under its squad.
 import type { Page } from "@playwright/test";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { DEV_STATES } from "../src/app/devStates";
@@ -114,8 +115,8 @@ test("Pick Team's Rift view and Slots view at 200% zoom: one column, nothing ove
     // and the week's series each stand clear of the others, and so does each of the nine tiles or slots.
     const rift = state.state !== SLOTS_VIEW;
     const groups = rift
-      ? [[".pick-team__head", ".pick-team__rift", ".pick-team__rift-bench", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work .tile"]]
-      : [[".pick-team__head", ".pick-team__slots", ".pick-team__bench", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work .starter-slot"]];
+      ? [[".deadline-head", ".pick-team__rift", ".pick-team__rift-bench", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work .tile"]]
+      : [[".deadline-head", ".pick-team__slots", ".pick-team__bench", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work .starter-slot"]];
     for (const selectors of groups) {
       const boxes = await page.evaluate((list) => {
         const found = list.length === 1 ? [...document.querySelectorAll(list[0] ?? "")] : list.map((s) => document.querySelector(s));
@@ -144,7 +145,7 @@ const ONE_COLUMN = [375, 414, measure.phone, measure.phone + 1, ZOOMED.width, 90
 /** What can't be used on the page, or on the card over it: a sideways scroll, a key, link or tile with
  *  something else at its centre, and a name's or a table's words over what is beside them. */
 async function unusable(page: Page): Promise<string[]> {
-  return page.evaluate((phone) => {
+  return page.evaluate(() => {
     const card = document.querySelector("[role=dialog]");
     const found: string[] = [];
     for (const box of [document.documentElement, card?.closest(".modal")]) {
@@ -158,14 +159,11 @@ async function unusable(page: Page): Promise<string[]> {
       const hit = document.elementFromPoint(left + width / 2, top + height / 2);
       if (!hit || !(e.contains(hit) || hit.contains(e))) found.push(`covered: ${e.getAttribute("aria-label") ?? e.textContent}`);
     }
-    // Transfers' player list on a phone waits for its phone picture (plate.md, The phone).
-    const undrawn = innerWidth < phone ? ".transfers__list *" : ":not(*)";
     for (const cell of within?.querySelectorAll("th, td, h1") ?? []) {
-      if (cell.matches(undrawn)) continue;
       if (cell.scrollWidth > cell.clientWidth && getComputedStyle(cell).overflowX === "visible") found.push(`over its neighbour: ${cell.textContent}`);
     }
     return found;
-  }, measure.phone);
+  });
 }
 
 test("the player card, the coach card and Transfers in one column: every tab and key can be pressed, no sideways scroll", async () => {

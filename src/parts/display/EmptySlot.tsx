@@ -1,10 +1,22 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { QuietKey } from "../controls/QuietKey";
 import { cx } from "../util/cx";
 import { selectable } from "../util/selectable";
 import { emptySaid } from "../words";
 import "./StarterSlot.css";
 import "./EmptySlot.css";
+import { PlayerName } from "./PlayerName";
+
+/** Who was sold out of a slot (Transfers), and the two keys his slot has: `↺` puts him back, `+` fills it. */
+export interface SoldFrom {
+  team: string;
+  name: string;
+  /** `Restore Siwoo`, for a screen reader. */
+  backLabel: string;
+  onBack: (e: MouseEvent) => void;
+  /** `Buy a Top`, for a screen reader. */
+  fillLabel: string;
+}
 
 /**
  * An empty slot (approved/front-door/, What binds 8, 9 and 17): the short starter slot with nobody in it. Its role's
@@ -12,6 +24,9 @@ import "./EmptySlot.css";
  * `Any role`); and `+` on a quiet key. It is one key. `inPlay` frames and lifts it, as a tapped slot. With `benchOrder`
  * it is a thin bench row: its order, `+` on the dashed place, its line. On a phone it is a short row: the icon, `+` on
  * the dashed place, its line, and its role over the line only where the two differ (the Flex's).
+ *
+ * Transfers' (approved/transfers/, What binds 3 and 20) is `sold`: the whole slot is dashed, not the place; who left
+ * stands under the line in lowered ink; and it holds two keys, `↺` that puts him back and `+` that fills it.
  */
 export function EmptySlot({
   icon,
@@ -19,6 +34,7 @@ export function EmptySlot({
   takes,
   benchOrder,
   inPlay = false,
+  sold,
   onSelect,
 }: {
   /** The role's icon: the Rift's, which a part can't import. None on the bench. */
@@ -30,13 +46,26 @@ export function EmptySlot({
   benchOrder?: number;
   /** The list is showing this slot's role. */
   inPlay?: boolean;
+  /** Who was sold out of it: the slot is his until it is filled. */
+  sold?: SoldFrom;
+  /** Puts the slot in play: a tap on it, or on a sold slot its `+`. */
   onSelect: () => void;
 }) {
   const bench = benchOrder !== undefined;
+  /** A sold slot's `+` is a key of its own; an empty one's is the mark alone, the slot being the key. */
+  const plus = sold && { label: sold.fillLabel, onClick: onSelect };
   return (
     <div
-      className={cx("starter-slot starter-slot--short starter-slot--key empty-slot", bench && "starter-slot--bench", role !== takes && "empty-slot--named", inPlay && "starter-slot--tapped")}
-      {...selectable(onSelect, inPlay)}
+      className={cx(
+        "starter-slot starter-slot--short",
+        !sold && "starter-slot--key",
+        "empty-slot",
+        bench && "starter-slot--bench",
+        role !== takes && "empty-slot--named",
+        inPlay && "starter-slot--tapped",
+        sold && "empty-slot--sold",
+      )}
+      {...(sold ? { role: "group" } : selectable(onSelect, inPlay))}
       aria-label={emptySaid(role, takes)}
     >
       <div className="starter-slot__role">
@@ -45,10 +74,18 @@ export function EmptySlot({
       </div>
       <span className="empty-slot__place">
         {icon !== undefined && <span className="empty-slot__icon">{icon}</span>}
-        <QuietKey mark="plus" className="empty-slot__plus" />
+        <QuietKey mark="plus" className="empty-slot__plus" {...plus} />
       </span>
       <span className="empty-slot__takes">{takes}</span>
-      <QuietKey mark="plus" size="slot" className="empty-slot__key" />
+      {sold && (
+        <>
+          <span className="empty-slot__out">
+            <PlayerName team={sold.team} name={sold.name} />
+          </span>
+          <QuietKey mark="back" size="slot" className="empty-slot__back" label={sold.backLabel} onClick={sold.onBack} />
+        </>
+      )}
+      <QuietKey mark="plus" size="slot" className="empty-slot__key" {...plus} />
     </div>
   );
 }

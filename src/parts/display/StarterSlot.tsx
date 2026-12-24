@@ -36,7 +36,8 @@ const ARROW = { right: "M6 3l5 5-5 5", down: "M3 6l5 5 5-5" };
  * after a tap its `state` frames it and lifts it, frames it with the swap mark, or lowers it a step. With `benchOrder`
  * it is laid on its side, a thin row with his order first. On a phone a short slot is a short row: the role's icon,
  * the tile, three lines, and Form over price at the right. The front door's (approved/front-door/, What binds 7 and
- * 17) has his price alone and an `action`, its `×` on a quiet key, beside it.
+ * 17) has his price alone and an `action`, its `×` on a quiet key, beside it; so has Transfers' (approved/transfers/,
+ * What binds 2 and 20), with `marked` on one bought and not yet confirmed: an ink bar down his slot's side.
  *
  * Points' slot is the short one with `total` (approved/points/, What binds 3, 6 and 13): his week's total in the
  * display face under his name, in place of his series, and at the row's right end on the bench and on a phone; `under`
@@ -57,6 +58,7 @@ export function StarterSlot({
   short = false,
   figures,
   action,
+  marked = false,
   benchOrder,
   state,
   onSelect,
@@ -83,6 +85,8 @@ export function StarterSlot({
   figures?: { form?: string; price: string };
   /** A key of his own beside his price (the front door's `×`, which takes him out); on a phone at the row's right end. */
   action?: ReactNode;
+  /** Bought and not yet confirmed (Transfers). */
+  marked?: boolean;
   /** His place on the bench, 1 coming on first: the slot is laid on its side. */
   benchOrder?: number;
   state?: SlotState;
@@ -109,6 +113,7 @@ export function StarterSlot({
         total !== undefined && "starter-slot--totalled",
         note !== undefined && "starter-slot--noted",
         action !== undefined && "starter-slot--acts",
+        marked && "starter-slot--marked",
         opens && `starter-slot--${opens}`,
       )}
       {...selectable(onSelect, state === "tapped")}

@@ -1,23 +1,21 @@
-import { Cake, Deadline, formatWon, MainAction, Modal, NONE, TeamCode } from "../../parts";
+import { Deadline, formatWon, MainAction, Modal, NONE, PlayerName } from "../../parts";
 import { costLabel } from "./Confirmed";
 import type { ListPlayer, Move } from "./plan";
 import { WORDS } from "./words";
-import "./ConfirmSheet.css";
 
-/** A side of a move: name, team bar and code, price. */
+/** A side of a move: his team's bar, code and name, then his price. */
 function Side({ p }: { p: ListPlayer }) {
   return (
-    <>
-      <b>{p.name}</b>
-      <Cake name={p.name} /> <span className="quiet"><TeamCode team={p.team} wide /></span> <span className="num">{formatWon(p.priceWon)}</span>
-    </>
+    <span className="transfers__sheet-side">
+      <PlayerName team={p.team} name={p.name} /> <span className="num">{formatWon(p.priceWon)}</span>
+    </span>
   );
 }
 
 /**
- * The confirm sheet (transfers.html?s=confirm, approved/transfers/1440-confirm.png): in a heavy frame,
- * one row a transfer, out → in with each price; then Free transfers used, Cost and Budget; the deadline,
- * Back and Confirm.
+ * The confirm sheet (approved/transfers/, What binds 13; drawn before the reskin in 1440-confirm.png): in a heavy
+ * frame, one row a transfer, out → in with each price; then Free transfers used, Cost and Bank; the deadline, Back
+ * and Confirm.
  */
 export function ConfirmSheet({
   transfers,
@@ -59,7 +57,7 @@ export function ConfirmSheet({
               <td>
                 <Side p={t.out} />
               </td>
-              <td className="transfers__sheet-arrow quiet">→</td>
+              <td className="transfers__sheet-arrow">→</td>
               <td>
                 <Side p={t.in} />
               </td>

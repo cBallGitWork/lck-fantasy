@@ -9,19 +9,19 @@ import { TransfersPage } from "./TransfersPage";
 import { WORDS } from "./words";
 
 const deadline = Date.parse(TRANSFERS_PICTURE.deadline.at);
-const planned = "Siwoo ₩11.5m → Kingen ₩6.5m";
+const planned = "DK Siwoo₩11.5m→NS Kingen₩6.5m";
 
 test("passed, the plan clears, the sheet closes, Confirm locks and the countdown is next week's", () => {
   const props = { ...TRANSFERS_PICTURE, reviewing: true, now: () => deadline + MS_PER_MINUTE };
   const out = text(<TransfersPage {...props} />);
   expect(out).not.toContain(planned);
   expect(out).not.toContain(WORDS.sheetTitle);
-  expectInOrder(out, [`Deadline ${TRANSFERS_PICTURE.nextDeadline!.local} 6d 23h 59m`, "Free transfers0", "Cost0", WORDS.loading, "Review and confirm ›"]);
+  expectInOrder(out, [`Deadline ${TRANSFERS_PICTURE.nextDeadline!.local}`, "6d 23h 59m", "Free transfers0", "Cost0", WORDS.loading, "Review and confirm ›"]);
   expect(html(<TransfersPage {...props} />)).toMatch(/<button[^>]*disabled=""[^>]*>Review and confirm/);
 });
 
 test("before it, the plan stands and the countdown runs to this week's", () => {
   const out = text(<TransfersPage {...TRANSFERS_PICTURE} reviewing now={() => deadline - MS_PER_MINUTE} />);
-  expectInOrder(out, [`Deadline ${TRANSFERS_PICTURE.deadline.local} 0h 1m`, planned, WORDS.sheetTitle]);
+  expectInOrder(out, [`Deadline ${TRANSFERS_PICTURE.deadline.local}`, "0h 1m", planned, WORDS.sheetTitle]);
   expect(out).not.toContain(WORDS.loading);
 });

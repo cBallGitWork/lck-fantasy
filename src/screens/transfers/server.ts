@@ -26,13 +26,13 @@ const playerOf = (pick: Pick, name: string, priceWon: number): ListPlayer => ({
  */
 function confirmsOf({ transfers }: ServerWeek, names: ReadonlyMap<string, string>, zone: string): Confirm[] {
   const { confirms, hits, hitPoints } = transfers;
-  const nameOf = (pick: Pick) => names.get(pickKey(pick)) ?? pick.id;
+  const who = (pick: Pick) => ({ name: names.get(pickKey(pick)) ?? pick.id, team: pick.teamId });
   let free = confirms.reduce((made, one) => made + one.transfers.length, 0) - hits;
   return confirms.map(({ confirm, at, transfers: made }) => {
     const paid = Math.max(0, made.length - free);
     free = Math.max(0, free - made.length);
     const when = new Date(at).toISOString();
-    return { id: String(confirm), at: when, ...timeIn(when, zone), moves: made.map((m) => ({ out: nameOf(m.out), in: nameOf(m.in) })), hit: paid * hitPoints };
+    return { id: String(confirm), at: when, ...timeIn(when, zone), moves: made.map((m) => ({ out: who(m.out), in: who(m.in) })), hit: paid * hitPoints };
   });
 }
 
@@ -47,17 +47,14 @@ function shutOf({ startsAnew, transfers: { opensAt } }: ServerWeek, zone: string
  * stage's raise in it (spec/10), and who each team plays. No figures or cards: the server keeps none of them to read.
  */
 export function dataOf(week: ServerWeek, market: { picks: OnSale; teams: readonly { code: string }[] }, schedule: readonly WeekSeries[], zone: string) {
-  const { split, ...facts } = weekFacts(week, zone);
   const held = new Map(heldOf(week, market.picks).map((one) => [pickKey(one.pick), one]));
   const places = placesOf(week.squad);
   const captains = [week.armband.captain, week.armband.secondCaptain];
   const names = new Map([...[...held].map(([key, one]) => [key, one.name] as const), ...market.picks.map((pick) => [pickKey(pick), pick.name] as const)]);
   const { transfers, rules, bank } = week;
   return {
-    ...facts,
-    competition: split,
+    ...weekFacts(week, zone),
     week: weekName(week.gameweek),
-    lastWeek: week.gameweek > 1 ? week.gameweek - 1 : null,
     squad: SQUAD_SLOTS.map((slot) => {
       const { pick, name, sellsFor } = held.get(pickKey(places[slot]))!;
       return { ...playerOf(pick, name, sellsFor), slot, ...(pick.role !== "coach" && captains.includes(pick.id) && { mark: "C" as const }) };

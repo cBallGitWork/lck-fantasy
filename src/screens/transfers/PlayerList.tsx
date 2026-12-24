@@ -1,20 +1,46 @@
-import { Fragment } from "react";
-import { Cake, cx, Empty, firstClick, formatWon, Menu, NONE, Panel, pct, pointsOrNone, TeamCode, WarnMark } from "../../parts";
-import { keyFor, PERSON_ROLES, ROLE_NAME, SORT_WORDS, sortLabel, teamLabel, type SortKey } from "../../rift";
+import { cx, Empty, firstClick, formatWon, Menu, NONE, pct, PlayerName, pointsOrNone, QuietKey, VERSUS, WarnMark } from "../../parts";
+import { keyFor, PERSON_ROLES, ROLE_NAME, RoleIcon, SORT_WORDS, type SortKey } from "../../rift";
 import { ALL, listRows, type ListFilters, type RoleFilter } from "./list";
 import { outOf, type ListPlayer, type Note, type Plan, type SquadPlayer } from "./plan";
 import { weekAgainst, type Fixture } from "./weekAgainst";
-import { replacing, WORDS } from "./words";
-import "./PlayerList.css";
+import { REPLACING, WORDS } from "./words";
 
 /** All roles, the five roles, then Coach, so coaches can be browsed without selling yours first (Craig, 18 Nov 2026). */
 const ROLE_TABS: { value: RoleFilter; label: string }[] = [{ value: ALL, label: WORDS.allRoles }, ...PERSON_ROLES.map((role) => ({ value: role, label: ROLE_NAME[role] }))];
 
+/** A tool's key: its name small over what is chosen, as the picture's Sort and Team. */
+function Tool({ name, chosen, items }: { name: string; chosen: string; items: { label: string; onChoose: () => void }[] }) {
+  return (
+    <Menu
+      className="transfers__tool"
+      label={
+        <>
+          <span className="transfers__tool-name">{name}</span>
+          <b>{chosen}</b>
+          <svg className="transfers__caret" viewBox="0 0 10 7" aria-hidden="true">
+            <path d="M0 0h10L5 7z" />
+          </svg>
+        </>
+      }
+      items={items}
+    />
+  );
+}
+
+/** `v KT, GEN`: his team's opponents this week, or `—`. */
+const Against = ({ opponents }: { opponents: string }) => (
+  <span>
+    {opponents && `${VERSUS} `}
+    <b>{opponents || NONE}</b>
+  </span>
+);
+
 /**
- * The player list, a panel in the side column (approved/transfers/, What binds 8 to 10): what the last
- * `+` did at its top; role tabs; Find a player, Sort and Team; then rows grouped by role, each name, team
- * bar and code, Price, Pts, Owned, both of the week's opponents and `+`. None greyed, your own left out,
- * no price arrows. A row shows his card under the Rift.
+ * The player list, the right column (approved/transfers/, What binds 8 to 10 and 21): its title, `Replacing` and the
+ * sold player or `Players`; what the last `+` did, where it was pressed; the search; the role filter in words, an
+ * icon over each on a phone; Sort and Team on one line; then a ruled row a player: team bar, code, name and price,
+ * under them points, owned and both of the week's opponents, and `+` on a quiet key. Under All roles the rows stand
+ * by role, each role's icon and name over its own. On a desk the rows scroll beside the squad. None greyed, your own left out, no price arrows. A row shows his card.
  */
 export function PlayerList({
   squad,
@@ -24,7 +50,7 @@ export function PlayerList({
   plan,
   filters,
   note,
-  shown,
+  tapped,
   onFilters,
   onShow,
   onBuy,
@@ -37,8 +63,8 @@ export function PlayerList({
   filters: ListFilters;
   /** What the last step did: `Kingen added`, or why a buy or a ↺ was refused, with the warning triangle. */
   note: Note | null;
-  /** Whose card shows. */
-  shown: string | null;
+  /** The tapped player, whose row is marked. */
+  tapped: string | null;
   onFilters: (filters: ListFilters) => void;
   onShow: (player: ListPlayer) => void;
   onBuy: (player: ListPlayer) => void;
@@ -47,25 +73,24 @@ export function PlayerList({
   const out = plan.replacing ? outOf(squad, plan.replacing) : undefined;
   const groups = PERSON_ROLES.map((role) => ({ role, rows: rows.filter((p) => p.role === role) })).filter((g) => g.rows.length > 0);
   return (
-    <Panel title={out ? replacing(out.name) : WORDS.players} className="transfers__players">
-      <p className="transfers__note" role="status">
-        {note?.refused && <WarnMark />}
-        {note?.toast}
-      </p>
-      <div className="transfers__tabs">
-        {ROLE_TABS.map((tab) => (
-          <button
-            key={tab.value}
-            type="button"
-            className={cx("transfers__tab hit-target", filters.role === tab.value && "transfers__tab--on")}
-            aria-pressed={filters.role === tab.value}
-            onClick={() => onFilters({ ...filters, role: tab.value })}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-      <div className="transfers__tools">
+    <section className="transfers__players" aria-labelledby="transfers-players">
+      <h2 className="transfers__label transfers__players-title" id="transfers-players">
+        {out ? (
+          <>
+            {REPLACING}{" "}
+            <span className="transfers__replaced">
+              <PlayerName team={out.team} name={out.name} />
+            </span>
+          </>
+        ) : (
+          WORDS.players
+        )}
+      </h2>
+      <div className="transfers__pin">
+        <p className="transfers__note" role="status">
+          {note?.refused && <WarnMark />}
+          {note?.toast}
+        </p>
         <input
           className="transfers__search"
           type="search"
@@ -74,67 +99,71 @@ export function PlayerList({
           value={filters.search}
           onChange={(e) => onFilters({ ...filters, search: e.target.value })}
         />
-        <Menu
-          className="transfers__tool"
-          label={sortLabel(SORT_WORDS[filters.sort])}
+        <div className="transfers__roles">
+          {ROLE_TABS.map((tab) => (
+            <button
+              key={tab.value}
+              type="button"
+              className={cx("transfers__role", filters.role === tab.value && "transfers__role--on")}
+              aria-pressed={filters.role === tab.value}
+              onClick={() => onFilters({ ...filters, role: tab.value })}
+            >
+              {tab.value !== ALL && <RoleIcon role={tab.value} solid unread />}
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="transfers__tools">
+        <Tool
+          name={WORDS.sort}
+          chosen={SORT_WORDS[filters.sort]}
           items={(Object.keys(SORT_WORDS) as SortKey[]).map((sort) => ({ label: SORT_WORDS[sort], onChoose: () => onFilters({ ...filters, sort }) }))}
         />
-        <Menu
-          className="transfers__tool"
-          label={teamLabel(filters.team === ALL ? WORDS.all : filters.team)}
+        <Tool
+          name={WORDS.team}
+          chosen={filters.team === ALL ? WORDS.all : filters.team}
           items={[ALL, ...teams].map((team) => ({ label: team === ALL ? WORDS.all : team, onChoose: () => onFilters({ ...filters, team }) }))}
         />
       </div>
-      {groups.length === 0 ? (
-        <Empty title={WORDS.noPlayers} />
-      ) : (
-        <table className="panel__rows transfers__list transfers__table">
-          {groups.map(({ role, rows }, i) => (
-            <Fragment key={role}>
-              <thead>
-                <tr className="transfers__role">
-                  <th scope="colgroup">{ROLE_NAME[role]}</th>
-                  {i === 0 ? (
-                    <>
-                      <th className="transfers__num">{WORDS.price}</th>
-                      <th className="transfers__num">{WORDS.pts}</th>
-                      <th className="transfers__num">{WORDS.owned}</th>
-                      <th>{WORDS.next}</th>
-                      <th aria-label={WORDS.buy} />
-                    </>
-                  ) : (
-                    <th colSpan={5} />
-                  )}
-                </tr>
-              </thead>
-              <tbody>
+      <div className="transfers__rows">
+        {groups.length === 0 ? (
+          <Empty title={WORDS.noPlayers} />
+        ) : (
+          groups.map(({ role, rows }) => (
+            <div key={role} className="transfers__group">
+              {filters.role === ALL && (
+                <h3 className="transfers__group-role">
+                  <RoleIcon role={role} solid unread />
+                  {ROLE_NAME[role]}
+                </h3>
+              )}
+              <ul className="transfers__list">
                 {rows.map((p) => (
-                  <tr key={p.id} className={cx(shown === p.id && "transfers__row--shown")}>
-                    <td className="transfers__who">
-                      <button type="button" className="key-bare hit-target" aria-pressed={shown === p.id} onClick={() => onShow(p)}>
-                        <b>{p.name}</b>
-                        <Cake name={p.name} />
-                      </button>
-                      <span className="transfers__team quiet">
-                        <TeamCode team={p.team} wide />
+                  <li key={p.id} className={cx("transfers__row", tapped === p.id && "transfers__row--shown")}>
+                    <button type="button" className="transfers__who key-bare" aria-pressed={tapped === p.id} onClick={() => onShow(p)}>
+                      <PlayerName team={p.team} name={p.name} />
+                      <b className="transfers__row-price num">{formatWon(p.priceWon)}</b>
+                      <span className="transfers__sub num">
+                        <span>
+                          <b>{pointsOrNone(p.stats?.points)}</b>
+                          {p.stats && <> {WORDS.pts}</>}
+                        </span>
+                        <span>
+                          <b>{p.stats ? pct(p.stats.ownedPct) : NONE}</b>
+                          {p.stats && <> {WORDS.ownedBy}</>}
+                        </span>
+                        <Against opponents={weekAgainst(fixtures, p.team)} />
                       </span>
-                    </td>
-                    <td className="transfers__num num">{formatWon(p.priceWon)}</td>
-                    <td className="transfers__num num">{pointsOrNone(p.stats?.points)}</td>
-                    <td className="transfers__num num">{p.stats ? pct(p.stats.ownedPct) : NONE}</td>
-                    <td>{weekAgainst(fixtures, p.team) || NONE}</td>
-                    <td className="transfers__act">
-                      <button type="button" className="transfers__add" aria-label={keyFor(WORDS.buy, p.name)} onClick={firstClick(() => onBuy(p))}>
-                        +
-                      </button>
-                    </td>
-                  </tr>
+                    </button>
+                    <QuietKey mark="plus" label={keyFor(WORDS.buy, p.name)} onClick={firstClick(() => onBuy(p))} />
+                  </li>
                 ))}
-              </tbody>
-            </Fragment>
-          ))}
-        </table>
-      )}
-    </Panel>
+              </ul>
+            </div>
+          ))
+        )}
+      </div>
+    </section>
   );
 }

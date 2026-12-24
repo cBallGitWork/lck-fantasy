@@ -589,4 +589,8 @@ export const measure = {
   scheduleStandings: 752,
   /** One of your starters' role icon beside his series (What binds 8). */
   scheduleRole: 22,
+  /** Transfers (approved/transfers/): a phone narrower than this has no room for seven role cells a thumb can press
+   *  inside the page's sides, nor for a countdown with days in it at its full size; a row of the player list. */
+  phoneNarrow: 344,
+  transfersRow: 54,
 } as const;

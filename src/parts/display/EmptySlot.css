@@ -85,6 +85,107 @@
   display: none;
 }
 
+/* Transfers' sold slot (approved/transfers/, What binds 3): the whole slot is dashed, the page's one dashed line, and
+   the place is a quiet tile; who left stands under what it takes, in lowered ink, his name under his code where the
+   two are too long for one line; then `↺` and `+` at the two ends of the slot's foot. */
+.empty-slot--sold {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto 1fr auto;
+  align-items: start;
+  outline: var(--m-rule-heavy) dashed var(--quiet);
+  outline-offset: calc(-1 * var(--m-rule-heavy));
+}
+/* No rule beside the dashes, on either side. */
+.empty-slot--sold,
+.empty-slot--sold + .starter-slot {
+  border-left-color: transparent;
+}
+.empty-slot--sold > .starter-slot__role,
+.empty-slot--sold > .empty-slot__place,
+.empty-slot--sold > .empty-slot__takes,
+.empty-slot--sold > .empty-slot__out {
+  grid-column: 1 / -1;
+}
+.empty-slot--sold .empty-slot__place {
+  margin: 0;
+  outline-color: transparent;
+}
+.empty-slot__out {
+  --ink: var(--off-ink);
+  min-width: 0;
+  margin: var(--s-2) var(--s-1) 0;
+  border: solid var(--rule);
+  border-width: var(--m-rule) 0;
+  color: var(--off-ink);
+}
+.empty-slot__out > .player-name {
+  flex-wrap: wrap;
+  gap: 0 var(--s-1);
+  min-height: var(--m-slot-series-short);
+  font-size: var(--size-label);
+}
+.empty-slot__out .player-name__name {
+  font-size: var(--size-label);
+}
+.empty-slot--sold .empty-slot__back,
+.empty-slot--sold .empty-slot__key {
+  grid-row: 5;
+  align-self: end;
+  margin: var(--s-2) var(--s-1) var(--s-1);
+}
+.empty-slot--sold .empty-slot__back {
+  grid-column: 1;
+}
+.empty-slot--sold .empty-slot__key {
+  grid-column: 3;
+}
+/* On the bench: its order, `+` on the quiet tile, what it takes over who left, `↺`. */
+.empty-slot--sold.starter-slot--bench {
+  grid-template-columns: auto var(--m-slot-bench-tile) minmax(0, 1fr) auto;
+  grid-template-rows: 1fr 1fr;
+  align-items: center;
+  border-color: transparent;
+}
+.empty-slot--sold.starter-slot--bench .starter-slot__role {
+  grid-column: 1;
+  grid-row: 1 / -1;
+}
+.empty-slot--sold.starter-slot--bench .empty-slot__place {
+  grid-column: 2;
+  grid-row: 1 / -1;
+}
+.empty-slot--sold.starter-slot--bench .empty-slot__plus {
+  align-self: stretch;
+  justify-self: stretch;
+  width: auto;
+  height: auto;
+}
+.empty-slot--sold.starter-slot--bench .empty-slot__takes {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: end;
+  margin-bottom: var(--s-1);
+}
+.empty-slot--sold.starter-slot--bench .empty-slot__out {
+  grid-column: 3;
+  grid-row: 2;
+  align-self: start;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+}
+.empty-slot--sold.starter-slot--bench .empty-slot__out > .player-name {
+  flex-wrap: nowrap;
+  min-height: 0;
+}
+.empty-slot--sold.starter-slot--bench .empty-slot__back {
+  grid-column: 4;
+  grid-row: 1 / -1;
+  align-self: center;
+  margin: 0;
+}
+
 /* The phone: a short row. The role's icon, the plus on the dashed place, then its line; the Flex's role over its line. */
 @media (max-width: 600px) {
   .empty-slot,
@@ -152,5 +253,53 @@
     align-self: center;
     margin: 0 0 0 var(--s-2);
     font-size: var(--size-sub);
+  }
+  /* A sold slot (approved/transfers/, What binds 20): the icon, `+` on the quiet tile, then the slot's name where it
+     differs, what it takes and who left, one under the other, and `↺` at the row's end. */
+  .empty-slot--sold.empty-slot,
+  .empty-slot--sold.starter-slot--bench {
+    grid-template-columns: var(--m-slot-icon-short) var(--m-slot-tile-short-phone) minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto 1fr;
+    grid-template-areas:
+      "icon tile role back"
+      "icon tile takes back"
+      "icon tile out back";
+    align-items: center;
+    padding: 0;
+  }
+  .empty-slot--sold.empty-slot .empty-slot__place {
+    grid-row: 1 / -1;
+    grid-column: 2;
+    margin: 0;
+  }
+  .empty-slot--sold .empty-slot__plus {
+    align-self: stretch;
+    justify-self: stretch;
+    width: auto;
+    height: auto;
+  }
+  .empty-slot--sold.empty-slot .empty-slot__takes {
+    grid-area: takes;
+    margin: 0 0 0 var(--s-2);
+    font-size: var(--size-sub);
+  }
+  .empty-slot--sold.empty-slot .empty-slot__out {
+    grid-area: out;
+    align-self: start;
+    margin: 0 0 0 var(--s-2);
+    overflow: hidden;
+    border: 0;
+  }
+  .empty-slot--sold .empty-slot__out > .player-name {
+    flex-wrap: nowrap;
+    min-height: 0;
+  }
+  .empty-slot--sold .empty-slot__out .team-bar {
+    display: none;
+  }
+  .empty-slot--sold.empty-slot .empty-slot__back {
+    grid-area: back;
+    align-self: center;
+    margin: 0;
   }
 }

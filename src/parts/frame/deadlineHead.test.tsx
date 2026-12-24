@@ -1,0 +1,51 @@
+// @vitest-environment node
+// The head Pick Team and Transfers share (approved/pick-team/, What binds 1 and 14; approved/transfers/, What binds 19).
+import { expect, test } from "vitest";
+import { cssFile, cssRule } from "../../testing/css";
+import { expectInOrder, html, text } from "../../testing/render";
+import { DeadlineHead } from "..";
+
+const sheet = cssFile(import.meta.dirname, "DeadlineHead.css");
+const phone = sheet.slice(sheet.indexOf("@media (max-width: 600px)"));
+const head = <DeadlineHead title="Transfers" week="Week 4" local="Wed 7:45am" countdown="9h 45m" />;
+
+test("reads the page's name, the week, what the page stands beside them, then Deadline, its time and the countdown", () => {
+  const out = text(
+    <DeadlineHead title="Transfers" week="Week 4" local="Wed 7:45am" countdown="9h 45m">
+      <a href="/price-changes">Price changes ›</a>
+    </DeadlineHead>,
+  );
+  expectInOrder(out, ["Transfers", "Week 4", "Price changes ›", "Deadline Wed 7:45am", "9h 45m"]);
+  expect(html(head)).toContain('<h1 class="deadline-head__title">Transfers</h1>');
+});
+
+test("the countdown is said once in words, its figures drawn apart for the eye only", () => {
+  const out = html(head);
+  expect(out).toContain('<span class="unseen">9h 45m</span>');
+  expect(out.match(/aria-hidden="true">\d+<small>[hm]<\/small>/g)).toHaveLength(2);
+});
+
+test("with no countdown left it draws none, and the deadline stays", () => {
+  const out = html(<DeadlineHead title="Transfers" week="Week 4" local="Wed 7:45am" countdown="" />);
+  expect(out).not.toContain("deadline-head__count");
+  expect(out).toContain("deadline-head__deadline");
+});
+
+test("a countdown with days in it steps down on a phone, and again on the narrowest, so it stays inside the window", () => {
+  expect(html(<DeadlineHead title="Transfers" week="Week 4" local="Wed 7:45am" countdown="3d 19h 35m" />)).toContain("deadline-head__count--long");
+  expect(html(head)).not.toContain("deadline-head__count--long");
+  expect(cssRule(phone, ".deadline-head__count--long")).toContain("font-size: var(--size-lead);");
+  expect(cssRule(phone, ".deadline-head--wide .deadline-head__count--long")).toContain("font-size: clamp(var(--size-lead), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-mark));");
+});
+
+test("wide keeps the countdown the page's name's size on a phone, under the name, the deadline at its left", () => {
+  expect(html(<DeadlineHead title="Transfers" week="Week 4" local="Wed 7:45am" countdown="9h 45m" wide />)).toContain('class="deadline-head deadline-head--wide"');
+  expect(html(head)).toContain('class="deadline-head"');
+  expect(cssRule(phone, ".deadline-head--wide")).toMatch(/"title week"\s*"deadline count"/);
+  expect(cssRule(phone, ".deadline-head--wide .deadline-head__count")).toContain("font-size: var(--size-title);");
+});
+
+test("a head too long for a narrow window's one line wraps, the deadline under the name", () => {
+  const narrow = sheet.slice(sheet.indexOf("@media (max-width: 1240px)"), sheet.indexOf("@media (max-width: 1000px)"));
+  expect(cssRule(narrow, ".deadline-head")).toContain("flex-wrap: wrap;");
+});

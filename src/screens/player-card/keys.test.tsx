@@ -22,7 +22,7 @@ describe("the Pick Team keys go on", () => {
     // His slot is the dashed empty slot, ↺ to put him back (spec/12, A sold player's slot), the list on mids.
     const markup = await htmlAt(goes.transferOut);
     expect(markup).toContain('aria-label="Restore Faker"');
-    expect(markup).toMatch(/aria-pressed="true"[^>]*>Mid</);
+    expect(markup).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>).)*<\/svg>Mid</);
     expect(markup).not.toContain('aria-label="Sell Faker"');
   });
 });
@@ -66,7 +66,7 @@ describe("the keys follow where the card opened (spec/12-pages.md:317; UI-262)",
   test("Buy opens Transfers on his role with him picked, nobody sold", async () => {
     expect(cardKeysGo("chovy").transferIn).toBe("/transfers?buy=chovy");
     const markup = await htmlAt("/transfers?buy=chovy");
-    expect(markup).toMatch(/aria-pressed="true"[^>]*>Mid</);
+    expect(markup).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>).)*<\/svg>Mid</);
     expect(markup).toContain('href="/player/chovy"');
     expect(markup).not.toContain('aria-label="Restore');
   });

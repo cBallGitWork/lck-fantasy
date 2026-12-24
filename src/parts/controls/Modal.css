@@ -27,7 +27,9 @@
   padding: var(--s-5) var(--s-6) var(--s-6);
 }
 .modal__box--strong {
-  background: var(--bar);
+  background:
+    linear-gradient(var(--bar), var(--bar)),
+    var(--ground) fixed;
   border: var(--m-rule-heavy) solid var(--ink);
   border-top-width: var(--s-1);
 }
@@ -68,6 +70,13 @@
 }
 /* The phone: a full card is the whole screen, its top row pinned: the name, then Close (plate.md, The phone). */
 @media (max-width: 600px) {
+  /* ✕ is 44 each way about the same corner (plate.md, Accessibility). */
+  .modal__close {
+    right: var(--s-2);
+    top: var(--s-2);
+    width: var(--m-target-phone);
+    height: var(--m-target-phone);
+  }
   .modal--full {
     padding: 0;
   }

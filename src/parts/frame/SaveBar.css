@@ -76,13 +76,22 @@
   .save-bar__over {
     display: block;
   }
+  /* A long reason wraps before it squeezes the key. */
   .save-bar__count {
     font-size: var(--size-sub);
+    line-height: var(--lh-snug);
+    white-space: normal;
   }
   .save-bar__key {
-    flex: 1;
+    flex: 1 0 calc(2 * var(--s-8));
     height: var(--m-target-phone);
     font-size: var(--size-body);
+  }
+  /* The key's words take the key's width, so a long name (`Review and confirm ›`) stays one line at 390, and its
+     two lines on the narrowest phone stay inside it. */
+  .save-bar__key .main-action__key {
+    padding: 0 var(--s-2);
+    line-height: var(--lh-tight);
   }
   .save-bar__apart {
     margin: 0;

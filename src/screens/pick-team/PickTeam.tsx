@@ -1,5 +1,5 @@
 import { useReducer, useState } from "react";
-import { Backdrop, countdownFigures, cx, DEADLINE, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, Time, useAnnounce, useDeadline, useToast, ViewToggle, weekName, weekSeries, type SaveOutcome } from "../../parts";
+import { cx, DeadlineHead, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, useAnnounce, useDeadline, useToast, ViewToggle, weekName, weekSeries, type SaveOutcome } from "../../parts";
 import { DoubleCaptainOn } from "../../rift";
 import { RiftBench, RiftBoard } from "./boards";
 import { Buffs } from "./Buffs";
@@ -26,7 +26,13 @@ export function PickTeamView({ data, state, dispatch, locked = false }: ViewProp
   const rift = state.view === "rift";
   return (
     <PageFrame screen="pick-team" active="pickTeam" account={data.account}>
-      <Head {...props} />
+      <DeadlineHead
+        title={WORDS.title}
+        week={weekName(data.weekNumber)}
+        local={data.deadline.local}
+        countdown={data.deadline.countdown}
+        views={<ViewToggle filled label={WORDS.view} options={VIEWS} chosen={state.view} onChoose={(view: PickView) => dispatch({ type: "view", view })} />}
+      />
       <div className="pick-team__work">
         <div className="pick-team__stage">
           {rift ? (
@@ -58,41 +64,6 @@ export function PickTeamView({ data, state, dispatch, locked = false }: ViewProp
       </div>
       <SaveRow {...props} locked={locked} />
     </PageFrame>
-  );
-}
-
-/** The head (What binds 1 and 14): `Pick Team`, the week and the two views at the left; `Deadline` over its time and the countdown at the right, on the backdrop. */
-function Head({ data, state, dispatch }: ViewProps) {
-  const { local, countdown, left } = data.deadline;
-  const figures = left ? countdownFigures(left) : [];
-  return (
-    <header className="pick-team__head">
-      <h1 className="pick-team__title">{WORDS.title}</h1>
-      <span className="pick-team__week">{weekName(data.weekNumber)}</span>
-      <span className="pick-team__views">
-        <ViewToggle filled label={WORDS.view} options={VIEWS} chosen={state.view} onChoose={(view: PickView) => dispatch({ type: "view", view })} />
-      </span>
-      <div className="pick-team__due">
-        <Backdrop className="pick-team__backdrop" />
-        <p className="pick-team__deadline">
-          <span className="pick-team__deadline-label">{DEADLINE}</span>{" "}
-          <b>
-            <Time local={local} sans />
-          </b>
-        </p>
-        {figures.length > 0 && (
-          <p className={cx("pick-team__count num", figures.length > 2 && "pick-team__count--long")}>
-            <span className="unseen">{countdown}</span>
-            {figures.map(({ n, unit }) => (
-              <span key={unit} aria-hidden="true">
-                {n}
-                <small>{unit}</small>
-              </span>
-            ))}
-          </p>
-        )}
-      </div>
-    </header>
   );
 }
 

@@ -12,83 +12,6 @@
   text-transform: uppercase;
 }
 
-/* The head (What binds 1): the page's name and the week at the left; the deadline and its countdown at the right,
-   on the region's backdrop, which runs out to the page's edge. */
-.pick-team__head {
-  display: flex;
-  align-items: center;
-  gap: var(--s-4);
-  min-height: calc(var(--s-8) + var(--s-6));
-  margin-top: calc(-1 * var(--s-5));
-}
-.pick-team__title {
-  font-size: var(--size-title);
-  line-height: var(--lh-tight);
-  white-space: nowrap;
-}
-.pick-team__week {
-  align-self: center;
-  padding-top: var(--s-3);
-  font-size: var(--size-head);
-  font-weight: var(--w-bold);
-  white-space: nowrap;
-}
-/* The two views (spec/12): the plate's filter, beside the week. */
-.pick-team__views {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  padding-left: var(--s-4);
-}
-.pick-team__due {
-  position: relative;
-  z-index: 0;
-  display: flex;
-  flex: none;
-  align-items: center;
-  align-self: stretch;
-  justify-content: space-between;
-  gap: var(--s-5);
-  min-width: var(--m-pick-due);
-  margin-left: auto;
-}
-.pick-team__due .pick-team__backdrop {
-  inset: 0 calc(-1 * var(--s-7)) 0 auto;
-  width: var(--m-pick-backdrop);
-}
-.pick-team__deadline {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-1);
-  white-space: nowrap;
-}
-.pick-team__deadline-label {
-  font-size: var(--size-label);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  text-transform: uppercase;
-}
-.pick-team__deadline b {
-  font-size: var(--size-head);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-}
-.pick-team__count {
-  font-family: var(--font-display);
-  font-size: var(--size-title);
-  font-weight: var(--w-black);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
-  white-space: nowrap;
-}
-.pick-team__count small {
-  margin: 0 var(--s-3) 0 var(--s-1);
-  font-size: var(--size-head);
-}
-.pick-team__count > :last-child small {
-  margin-right: 0;
-}
-
 /* The work area, under a heavy rule the page's width (What binds 2): the starters, the bench and the week's series
    at the left; at the right, past a thin rule, the card's column, which narrows before the starters do. */
 .pick-team__work {
@@ -206,21 +129,6 @@
     margin: 0 calc(-1 * var(--s-6));
     padding: var(--s-5) var(--s-6) 0;
   }
-  .pick-team__due .pick-team__backdrop {
-    right: calc(-1 * var(--s-6));
-  }
-  /* The views take a row of their own under the page's name, where the head has no room for them beside the deadline. */
-  .pick-team__head {
-    flex-wrap: wrap;
-    min-height: 0;
-    margin-top: 0;
-  }
-  .pick-team__views {
-    flex: none;
-    order: 1;
-    width: 100%;
-    padding: 0 0 var(--s-3);
-  }
   .pick-team__stage {
     display: contents;
   }
@@ -268,19 +176,8 @@
     margin-top: 0;
   }
 }
-/* Narrower still, as 200% zoom on a desk: the slots four a row, the swap mark's room between the rows; the head's
-   two sides one over the other. */
+/* Narrower still, as 200% zoom on a desk: the slots four a row, the swap mark's room between the rows. */
 @media (max-width: 1000px) {
-  .pick-team__head {
-    flex-wrap: wrap;
-    gap: var(--s-2) var(--s-4);
-    margin-top: 0;
-    padding-bottom: var(--s-3);
-  }
-  .pick-team__due {
-    align-self: auto;
-    min-height: var(--s-8);
-  }
   .pick-team__slots {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     row-gap: var(--s-6);
@@ -306,75 +203,9 @@
     row-gap: var(--s-5);
   }
 }
-/* The phone (What binds 14 to 19): the head in two short lines; the slots short rows, the bench under a heavy rule;
+/* The phone (What binds 14 to 19): the slots short rows, the bench under a heavy rule;
    the buffs two cells side by side; the card gives way to the tapped player's row in the foot. */
 @media (max-width: 600px) {
-  .pick-team__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "title count"
-      "week deadline"
-      "views views";
-    position: relative;
-    z-index: 0;
-    align-items: center;
-    gap: var(--s-1) var(--s-3);
-    min-height: 0;
-    padding-bottom: var(--s-2);
-  }
-  .pick-team__title {
-    grid-area: title;
-    font-size: var(--size-head);
-  }
-  .pick-team__week {
-    grid-area: week;
-    padding: 0;
-    font-size: var(--size-sub);
-    font-weight: var(--w-heavy);
-  }
-  .pick-team__views {
-    display: block;
-    grid-area: views;
-    padding: var(--s-1) 0 0;
-  }
-  .pick-team__due {
-    display: contents;
-  }
-  .pick-team__due .pick-team__backdrop {
-    inset: 0 calc(-1 * var(--s-4)) auto auto;
-    width: var(--m-pick-backdrop-phone);
-    height: var(--m-pick-backdrop-phone-h);
-  }
-  .pick-team__count {
-    grid-area: count;
-    font-size: var(--size-mark);
-    text-align: right;
-  }
-  .pick-team__count small {
-    margin: 0 var(--s-2) 0 var(--m-rule-heavy);
-    font-size: var(--size-sub);
-  }
-  /* With days in it the countdown steps down, so it stays beside the page's name. */
-  .pick-team__count--long {
-    font-size: var(--size-lead);
-  }
-  .pick-team__count--long small {
-    font-size: var(--size-small);
-  }
-  .pick-team__deadline {
-    flex-direction: row;
-    grid-area: deadline;
-    align-items: baseline;
-    justify-content: flex-end;
-    gap: var(--s-2);
-  }
-  .pick-team__deadline-label {
-    font-size: var(--size-small);
-  }
-  .pick-team__deadline b {
-    font-size: var(--size-body);
-  }
   .pick-team__work {
     gap: var(--s-4);
     margin: 0 calc(-1 * var(--s-4));

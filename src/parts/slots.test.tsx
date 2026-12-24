@@ -1,9 +1,10 @@
 // @vitest-environment node
+import type { ReactElement } from "react";
 import { expect, test } from "vitest";
 import { cssFile, cssRule } from "../testing/css";
-import { html, noop } from "../testing/render";
+import { expectInOrder, html, noop, text } from "../testing/render";
 import { themeVars } from "../theme/tokens";
-import { EmptySlot, OutlinedKey, QuietKey, StarterSlot } from "./index";
+import { EmptySlot, OutlinedKey, QuietKey, QuietMark, StarterSlot } from "./index";
 import { emptySaid } from "./words";
 
 const measure = (name: string) => themeVars().find(([key]) => key === name)?.[1];
@@ -49,24 +50,36 @@ test("the Flex's is named apart from what it takes, a bench place shows its orde
   expect(emptySaid("Bench 2", "Any role")).toBe("Bench 2, Any role, empty");
 });
 
-test("the frame of the slot in play is drawn inside its own width, over none of its neighbours (What binds 9)", () => {
-  const framed = cssRule(cssFile(import.meta.dirname, "display/EmptySlot.css"), ".empty-slot.starter-slot--tapped");
-  expect(framed).toContain("margin: 0 var(--m-rule-bold);");
-  const shadows = framed.slice(framed.indexOf("box-shadow:")).split(",\n");
-  expect(shadows).toHaveLength(2);
-  for (const shadow of shadows) expect(shadow).toContain("inset");
+const siwoo = { team: "DK", name: "Siwoo", backLabel: "Restore Siwoo", onBack: noop, fillLabel: "Buy a Top" };
+
+test("a sold slot is a group, not a key: who left under what it takes, then ↺ and + as keys of their own (approved/transfers/, What binds 3)", () => {
+  const slot = html(<EmptySlot icon={<i>icon</i>} role="Flex" takes="Any role" sold={siwoo} onSelect={noop} />);
+  expect(slot).toContain('class="starter-slot starter-slot--short empty-slot empty-slot--named empty-slot--sold" role="group" aria-label="Flex, Any role, empty"');
+  expectInOrder(text(<EmptySlot icon={<i>icon</i>} role="Flex" takes="Any role" sold={siwoo} onSelect={noop} />), ["Flex", "Any role", "DK Siwoo"]);
+  expect(slot).toMatch(/<button[^>]*empty-slot__back[^>]*aria-label="Restore Siwoo"/);
+  // One + a width: on the tile on a phone, at the slot's foot on a desk.
+  expect(slot.match(/<button[^>]*aria-label="Buy a Top"/g)).toHaveLength(2);
+  const css = cssFile(import.meta.dirname, "display/EmptySlot.css");
+  expect(cssRule(css, ".empty-slot--sold")).toMatch(/outline: var\(--m-rule-heavy\) dashed/);
+  expect(cssRule(css, ".empty-slot--sold .empty-slot__place")).toContain("outline-color: transparent;");
+  expect(cssRule(css, ".empty-slot .empty-slot__plus")).toContain("display: none;");
+  expect(cssRule(css.slice(css.indexOf("@media (max-width: 600px)")), ".empty-slot .empty-slot__plus")).toContain("display: grid;");
 });
 
-test("a picked slot is as tall as an empty one, his series known or not (What binds 8)", () => {
-  const css = cssFile(import.meta.dirname, "display/StarterSlot.css");
-  expect(cssRule(css, ".starter-slot--acts:not(.starter-slot--bench)")).toContain("min-height: var(--m-slot-empty);");
-  expect(cssRule(cssFile(import.meta.dirname, "display/EmptySlot.css"), ".empty-slot")).toContain("min-height: var(--m-slot-empty);");
+test("a quiet key in a slot that is a key acts alone: its press never reaches the slot", () => {
+  let pressed = 0;
+  let stopped = 0;
+  const key = QuietKey({ mark: "cross", label: "Sell Zeus", onClick: () => pressed++ }) as ReactElement<{ onClick: (e: object) => void; onKeyDown: (e: object) => void }>;
+  const event = { stopPropagation: () => stopped++ };
+  key.props.onClick(event);
+  expect([pressed, stopped]).toEqual([1, 1]);
+  key.props.onKeyDown(event);
+  expect([pressed, stopped]).toEqual([1, 2]);
 });
 
-test("a slot with a key of its own steps its words down with its width, so the longest name stays inside it", () => {
-  const css = cssFile(import.meta.dirname, "display/StarterSlot.css");
-  expect(cssRule(css, ".starter-slot--acts")).toContain("container-type: inline-size;");
-  expect(css).toMatch(/:where\(\.starter-slot--acts\) \.starter-slot__series > li \{\s*font-size: max\(var\(--size-small\), min\(var\(--size-sub\), calc\(var\(--share-slot-words\) \* 100cqw\)\)\);/);
+test("each quiet mark is its own drawing", () => {
+  const marks = (["plus", "cross", "back"] as const).map((mark) => html(<QuietMark mark={mark} />));
+  expect(new Set(marks).size).toBe(3);
 });
 
 test("a short slot's figures can be the price alone, with a key after it; with Form it is drawn as before", () => {

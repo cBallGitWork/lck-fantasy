@@ -140,7 +140,7 @@ test("each week's fixture agrees with the shared weeks: each series' points make
 
 test("Perfect game opens on Rift the first time, then on the view shared with Points, and on Rift where storage is blocked", async () => {
   expect(chosenView(await htmlAt(PATHS.perfectGame))).toBe("Rift view");
-  stubStorage(keptStorage({ [VIEW_KEYS.board]: "Card view", [VIEW_KEYS.transfers]: "List view" }));
+  stubStorage(keptStorage({ [VIEW_KEYS.board]: "Card view" }));
   expect(chosenView(await htmlAt(PATHS.perfectGame))).toBe("Card view");
   stubStorage(blockedStorage);
   expect(chosenView(await htmlAt(PATHS.perfectGame))).toBe("Rift view");

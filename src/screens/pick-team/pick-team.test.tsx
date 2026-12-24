@@ -85,7 +85,7 @@ test("both views keep the new page round the squad: the head, the tapped player'
   const rift = html(view(PICK_TEAM_STATES.pick));
   const slots = html(view(PICK_TEAM_STATES.slots));
   for (const markup of [rift, slots]) {
-    expect(markup).toContain('<header class="pick-team__head"><h1 class="pick-team__title">Pick Team</h1><span class="pick-team__week">Week 4</span>');
+    expect(markup).toContain('<header class="deadline-head deadline-head--views"><h1 class="deadline-head__title">Pick Team</h1><span class="deadline-head__week">Week 4</span><span class="deadline-head__views">');
     expect(markup).toContain('<section class="short-card" aria-label="T1 Faker">');
     expect(markup).toContain('<section class="pick-team__buffs" aria-labelledby="pick-team-buffs">');
     expect(markup.match(/class="save-bar"/g)).toHaveLength(1);
@@ -473,12 +473,12 @@ test("Pick Team opens on Rift view the first time, then on the view the browser 
   expect(first).toContain('class="rift-map"');
   expect(first).not.toContain('class="pick-team__slots"');
   // Slots view took Card view's place and its kept value: whoever last chose Card view, here or on Points, lands on the slots.
-  stubStorage(keptStorage({ [VIEW_KEYS.board]: "Card view", [VIEW_KEYS.transfers]: "List view" }));
+  stubStorage(keptStorage({ [VIEW_KEYS.board]: "Card view" }));
   const slots = await htmlAt(PATHS.pickTeam);
   expect(chosenView(slots)).toBe("Slots view");
   expect(slots).toContain('class="pick-team__slots"');
   expect(slots).not.toMatch(/rift-map|class="lineup/);
-  stubStorage(keptStorage({ [VIEW_KEYS.board]: "Rift view", [VIEW_KEYS.transfers]: "List view" }));
+  stubStorage(keptStorage({ [VIEW_KEYS.board]: "Rift view" }));
   expect(await htmlAt(PATHS.pickTeam)).toBe(first);
   stubStorage(keptStorage({ [VIEW_KEYS.board]: "Grid" }));
   expect(await htmlAt(PATHS.pickTeam)).toBe(first);
@@ -503,8 +503,6 @@ test("the view chosen on Pick Team is remembered and shared with Perfect game, a
   expect(storage.getItem(VIEW_KEYS.board)).toBe("Rift view");
   expect(chosenView(await htmlAt(PATHS.pickTeam))).toBe("Rift view");
   expect(chosenView(await htmlAt(PATHS.perfectGame))).toBe("Rift view");
-  // Transfers keeps its own.
-  expect(storage.getItem(VIEW_KEYS.transfers)).toBeNull();
   // Storage blocked: choosing a view is no error, and nothing is kept.
   expect(() => keepView("slots", blockedStorage)).not.toThrow();
   expect(keptView(blockedStorage)).toBe("rift");

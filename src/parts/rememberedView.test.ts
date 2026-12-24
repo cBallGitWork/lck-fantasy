@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { browserStorage, rememberedView, rememberView, VIEW_KEYS } from ".";
 import { blockedStorage, denyStorage, keptStorage } from "../testing/storage";
 
-// A remembered view, kept in the browser (spec/12, Pick Team and Transfers).
+// A remembered view, kept in the browser (spec/12, Pick Team).
 const BOARD = ["Rift view", "Card view"] as const;
 
 test("the first view opens on the first visit, with no storage, and for a value no view has", () => {
@@ -16,7 +16,7 @@ test("a view kept is the one that opens next time, under its own key only", () =
   const storage = keptStorage();
   rememberView(VIEW_KEYS.board, "Card view", storage);
   expect(rememberedView(VIEW_KEYS.board, BOARD, storage)).toBe("Card view");
-  expect(rememberedView(VIEW_KEYS.transfers, ["Rift view", "List view"] as const, storage)).toBe("Rift view");
+  expect(rememberedView(VIEW_KEYS.theme, ["Auto", "Card view"] as const, storage)).toBe("Auto");
 });
 
 test("where storage is blocked, the first view opens and keeping one throws nothing", () => {

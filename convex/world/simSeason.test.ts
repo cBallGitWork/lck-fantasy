@@ -46,10 +46,11 @@ describe("simSeasonFile", () => {
     }
   });
 
-  test("knockouts loosen: 3 per team, unlimited transfers, ₩110m; every other stage 2 per team, ₩100m", () => {
-    const settings = (unlimited: boolean) => LCK_2026_SIM.stages!.filter((s) => s.unlimitedTransfers === unlimited).map((s) => [s.name, s.teamCap, s.budget]);
-    expect(settings(true)).toEqual([["Road to MSI", 3, 110_000_000], ["Playoffs", 3, 110_000_000]]);
-    expect(settings(false)).toEqual([["Rounds 1-2", 2, 100_000_000], ["Legend and Rise", 2, 100_000_000]]);
+  test("knockouts loosen: 3 per team, ₩110m; every other stage 2 per team, ₩100m; none has unlimited transfers", () => {
+    expect(LCK_2026_SIM.stages!.map((s) => [s.name, s.teamCap, s.budget, s.unlimitedTransfers])).toEqual([
+      ["Rounds 1-2", 2, 100_000_000, false], ["Road to MSI", 3, 110_000_000, false],
+      ["Legend and Rise", 2, 100_000_000, false], ["Playoffs", 3, 110_000_000, false],
+    ]);
   });
 });
 

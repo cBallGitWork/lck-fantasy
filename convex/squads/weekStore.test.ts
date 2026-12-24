@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import { refusal } from "../refusal.setup";
 import { LCK_2027 } from "../world/season";
+import { LCK_2026_SIM } from "../world/simSeason";
 import { MS_PER_MINUTE } from "../../shared/time";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
@@ -20,14 +21,14 @@ describe("transfers (spec/03)", () => {
     // Before the season's first deadline: free and unlimited.
     expect(await confirm(1, [clozer, scout])).toMatchObject({ confirm: 1, bank: m(3), hit: 0 });
     await pass(1);
-    // Gameweek 2 has 2 free: three transfers take one −6.
-    expect(await confirm(2, [clear, kingen], [hype, diable])).toMatchObject({ confirm: 1, bank: m(0.5), free: 2, hit: 0 });
-    expect(await confirm(2, [delight, kellin])).toEqual({ confirm: 2, bank: m(4.5), free: 2, hits: 1, hit: 6 });
+    // Gameweek 2 has 3 free: four transfers take one −6.
+    expect(await confirm(2, [clear, kingen], [hype, diable])).toMatchObject({ confirm: 1, bank: m(0.5), free: 3, hit: 0 });
+    expect(await confirm(2, [delight, kellin], [scout, clozer])).toEqual({ confirm: 2, bank: m(7.5), free: 3, hits: 1, hit: 6 });
     const after = (await read(2))!;
     expect(after.squad.starters.find((s) => s.slot === "support")!.pick).toEqual(kellin);
     expect(after.squad.bench).toEqual([kingen, diable]);
     expect(after.buyPrices["player:Kellin"]).toBe(m(6));
-    expect(await bank()).toBe(m(4.5));
+    expect(await bank()).toBe(m(7.5));
     // Gameweek 1 is as it stood at its deadline.
     expect((await read(1))!.squad.bench).toEqual([clear, hype]);
   });
@@ -36,9 +37,9 @@ describe("transfers (spec/03)", () => {
     const { t, entry, confirm, undo, read, bank, pass } = await world();
     await pass(1);
     await confirm(2, [clear, kingen], [hype, diable]);
-    await confirm(2, [delight, kellin]);
+    expect(await confirm(2, [delight, kellin], [clozer, scout])).toMatchObject({ hits: 1, hit: 6 });
     expect(await refusal(undo(2, 1))).toEqual({ rule: "notLatestConfirm", latest: 2 });
-    expect(await undo(2, 2)).toEqual({ bank: m(3.5), free: 2, hits: 0, hit: 0 });
+    expect(await undo(2, 2)).toEqual({ bank: m(3.5), free: 3, hits: 0, hit: 0 });
     expect((await read(2))!.squad.starters.find((s) => s.slot === "support")!.pick).toEqual(delight);
     expect((await read(2))!.buyPrices["player:Delight"]).toBe(m(10));
     expect(await bank()).toBe(m(3.5));
@@ -61,11 +62,11 @@ describe("transfers (spec/03)", () => {
   test("TR-080, TR-083: a buy-back or onward sale in a later confirm is a new transfer (Craig, 8 Dec 2026)", async () => {
     const { confirm, read, pass } = await world();
     await pass(1);
-    // Gameweek 2 has 2 free: both go on the first confirm, so buying Clear back costs −6.
-    await confirm(2, [clear, kingen], [hype, diable]);
-    expect(await confirm(2, [kingen, clear])).toMatchObject({ confirm: 2, free: 2, hits: 1, hit: 6 });
+    // Gameweek 2 has 3 free: all go on the first confirm, so buying Clear back costs −6.
+    await confirm(2, [clear, kingen], [hype, diable], [clozer, scout]);
+    expect(await confirm(2, [kingen, clear])).toMatchObject({ confirm: 2, free: 3, hits: 1, hit: 6 });
     // Diable, bought in the first confirm, sold on in a third: another −6.
-    expect(await confirm(2, [diable, hype])).toMatchObject({ confirm: 3, free: 2, hits: 2, hit: 12 });
+    expect(await confirm(2, [diable, hype])).toMatchObject({ confirm: 3, free: 3, hits: 2, hit: 12 });
     expect((await read(2))!.squad.bench).toEqual([clear, hype]);
   });
 
@@ -154,7 +155,7 @@ describe("transfers (spec/03)", () => {
     await pass(2);
     expect(await read(3)).toEqual(await read(1));
     const stored = await t.run(async (ctx) => weekTransfers(ctx, (await ctx.db.get(entry))!, 3));
-    // Gameweek 2's 2 free unused: 2 banked + 1, capped at 3.
+    // Gameweek 2's 3 free unused: 3 banked + 1, capped at 3.
     expect(stored).toEqual({ free: 3, hits: 0, hit: 0 });
   });
 
@@ -170,7 +171,7 @@ describe("transfers (spec/03)", () => {
   test("a knockout stage's own team cap and raised budget rule its gameweeks alone (spec/03, spec/10)", async () => {
     const data = season();
     const playoffs = { name: "Playoffs", split: 1, teamCap: 3, budget: m(110), unlimitedTransfers: false };
-    const { t, entry, confirm, pass } = await world({
+    const { confirm, pass } = await world({
       ...data,
       stages: [playoffs],
       gameweeks: data.gameweeks.map((gameweek) => (gameweek.number === 2 ? { ...gameweek, stage: playoffs.name } : gameweek)),
@@ -181,9 +182,28 @@ describe("transfers (spec/03)", () => {
     expect(await confirm(2, [clozer, chovy])).toMatchObject({ bank: m(-6.5) });
     // Gen.G's coach beside Ruler and Chovy: a third from one team.
     expect(await confirm(2, [kt, player("GEN", "GEN", "coach")])).toMatchObject({ confirm: 2 });
-    // Its transfers are ordinary ones (Craig, 21 Dec 2026): one free the week after, not an unlimited week's two.
+  });
+
+  test("a knockout week's transfers are ordinary: its second costs −6, and one unused banks (spec/03, Knockouts; Craig, 21 Dec 2026)", async () => {
+    const data = season([1, 1, 1, 1]);
+    const roadToMsi = LCK_2026_SIM.stages!.find((stage) => stage.name === "Road to MSI")!;
+    const { t, entry, confirm, undo, pass } = await world({
+      ...data,
+      stages: [roadToMsi],
+      gameweeks: data.gameweeks.map((gameweek) => (gameweek.number === 3 ? { ...gameweek, stage: roadToMsi.name } : gameweek)),
+    });
+    const freeInWeek4 = () => t.run(async (ctx) => (await weekTransfers(ctx, (await ctx.db.get(entry))!, 4)).free);
+    await pass(1);
+    // Gameweek 2's 3 free all used, so the knockout week has its own 1.
+    await confirm(2, [clear, kingen], [hype, diable], [delight, kellin]);
     await pass(2);
-    expect(await t.run(async (ctx) => weekTransfers(ctx, (await ctx.db.get(entry))!, 3))).toMatchObject({ free: 1 });
+    expect(await freeInWeek4()).toBe(2);
+    expect(await confirm(3, [clozer, scout])).toMatchObject({ free: 1, hits: 0, hit: 0 });
+    expect(await confirm(3, [kingen, clear])).toMatchObject({ free: 1, hits: 1, hit: 6 });
+    expect(await freeInWeek4()).toBe(1);
+    await undo(3, 2);
+    await undo(3, 1);
+    expect(await freeInWeek4()).toBe(2);
   });
 
   test("each refusal says why, and nothing is saved", async () => {

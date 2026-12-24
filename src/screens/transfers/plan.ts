@@ -46,7 +46,7 @@ export const EMPTY_PLAN: Plan = { sold: {}, replacing: null };
 export interface TransferRules {
   /** Free transfers left before any made now. */
   freeTransfers: number;
-  /** Unlimited transfers with no hits: a season's or split's first window, or a knockout week (spec/03).
+  /** Unlimited transfers with no hits: a split's first window, or a late joiner's first week (spec/03, spec/09).
    *  The free transfers are kept as they were, for the week after. */
   unlimited: boolean;
   /** Points each transfer past the free ones costs. */

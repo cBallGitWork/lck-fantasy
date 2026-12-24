@@ -38,19 +38,19 @@ describe("a manager's own week (spec/12, Pick Team and Transfers)", () => {
   test("confirms come back in order with what each cost, the free ones left never below none, and undo takes the last away", async () => {
     const { myWeek, confirm, undo, pass } = await world();
     await pass(1);
-    expect((await myWeek())!.transfers).toMatchObject({ unlimited: false, freeLeft: 2, hitPoints: 6 });
+    expect((await myWeek())!.transfers).toMatchObject({ unlimited: false, freeLeft: 3, hitPoints: 6 });
     await confirm(2, [clear, kingen]);
-    expect((await myWeek())!.transfers).toMatchObject({ freeLeft: 1, hits: 0 });
-    await confirm(2, [hype, diable], [delight, kellin]);
+    expect((await myWeek())!.transfers).toMatchObject({ freeLeft: 2, hits: 0 });
+    await confirm(2, [hype, diable], [delight, kellin], [clozer, scout]);
     const after = (await myWeek())!;
     expect(after.transfers).toMatchObject({ freeLeft: 0, hits: 1, hit: 6 });
     expect(after.transfers.confirms.map((one) => [one.confirm, one.transfers.map((t) => [t.out.id, t.in.id])])).toEqual([
       [1, [["Clear", "Kingen"]]],
-      [2, [["Hype", "Diable"], ["Delight", "Kellin"]]],
+      [2, [["Hype", "Diable"], ["Delight", "Kellin"], ["Clozer", "Scout"]]],
     ]);
     expect(after.transfers.confirms[0]!.transfers[0]).toMatchObject({ outPrice: won("Clear"), inPrice: won("Kingen") });
     await undo(2, 2);
-    expect((await myWeek())!.transfers).toMatchObject({ freeLeft: 1, hit: 0, confirms: [{ confirm: 1 }] });
+    expect((await myWeek())!.transfers).toMatchObject({ freeLeft: 2, hit: 0, confirms: [{ confirm: 1 }] });
   });
 
   test("each of the nine carries what he sells for, half his rise kept (spec/02, Selling)", async () => {

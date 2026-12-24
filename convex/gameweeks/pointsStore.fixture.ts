@@ -93,13 +93,14 @@ export async function world() {
   return { t, season, series, entry };
 }
 
-/** Three transfers stored for `entry` in `gameweek`, a confirm each, none netting with another. */
-export const threeTransfers = (t: TestConvex<typeof schema>, entry: Id<"entries">, gameweek: number) =>
+/** Four transfers stored for `entry` in `gameweek`, a confirm each, none netting with another. */
+export const fourTransfers = (t: TestConvex<typeof schema>, entry: Id<"entries">, gameweek: number) =>
   t.run(async (ctx) => {
     const swaps = [
       [{ team: "KRX", role: "top", handle: "Rich" }, { team: "T1", role: "top", handle: "Zeus" }],
       [{ team: "KRX", role: "jungle", handle: "Sponge" }, { team: "T1", role: "jungle", handle: "Guwon" }],
       [{ team: "BRO", role: "top", handle: "Morgan" }, { team: "T1", role: "top", handle: "Doran" }],
+      [{ team: "BRO", role: "jungle", handle: "HamBak" }, { team: "T1", role: "jungle", handle: "Oner" }],
     ] as const;
     for (const [i, [out, into]] of swaps.entries()) {
       await ctx.db.insert("transfers", { entry, gameweek, confirm: i + 1, out, in: into, outPrice: 0, inPrice: 0, outBuyPrice: 0 });

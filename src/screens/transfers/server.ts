@@ -47,17 +47,14 @@ function shutOf({ startsAnew, transfers: { opensAt } }: ServerWeek, zone: string
  * stage's raise in it (spec/10), and who each team plays. No figures or cards: the server keeps none of them to read.
  */
 export function dataOf(week: ServerWeek, market: { picks: OnSale; teams: readonly { code: string }[] }, schedule: readonly WeekSeries[], zone: string) {
-  const { split, ...facts } = weekFacts(week, zone);
   const held = new Map(heldOf(week, market.picks).map((one) => [pickKey(one.pick), one]));
   const places = placesOf(week.squad);
   const captains = [week.armband.captain, week.armband.secondCaptain];
   const names = new Map([...[...held].map(([key, one]) => [key, one.name] as const), ...market.picks.map((pick) => [pickKey(pick), pick.name] as const)]);
   const { transfers, rules, bank } = week;
   return {
-    ...facts,
-    competition: split,
+    ...weekFacts(week, zone),
     week: weekName(week.gameweek),
-    lastWeek: week.gameweek > 1 ? week.gameweek - 1 : null,
     squad: SQUAD_SLOTS.map((slot) => {
       const { pick, name, sellsFor } = held.get(pickKey(places[slot]))!;
       return { ...playerOf(pick, name, sellsFor), slot, ...(pick.role !== "coach" && captains.includes(pick.id) && { mark: "C" as const }) };

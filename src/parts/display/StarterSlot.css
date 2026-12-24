@@ -298,6 +298,18 @@
 .starter-slot--short .starter-slot__figures {
   margin: 0 var(--s-1);
 }
+/* With a key of its own (approved/front-door/) the page's list leaves the slots less room: the words step down with the
+   slot's width, so the longest name and code stay inside it. */
+.starter-slot--acts {
+  container-type: inline-size;
+}
+.starter-slot--short:where(.starter-slot--acts) .starter-slot__name,
+.starter-slot--short:where(.starter-slot--acts) .starter-slot__series > li {
+  font-size: max(var(--size-small), min(var(--size-sub), calc(var(--share-slot-words) * 100cqw)));
+}
+.starter-slot--short:where(.starter-slot--acts) .starter-slot__day {
+  width: 2.3em;
+}
 
 /* After a tap (What binds 5). A frame means tapped or can swap, nothing else: the tapped slot rises in it, each one
    he can swap with takes it and the swap mark on its top right corner. No rule stands beside a frame. */
@@ -437,6 +449,13 @@
 }
 .starter-slot--bench .starter-slot__day {
   width: auto;
+}
+.starter-slot--bench:where(.starter-slot--acts) {
+  column-gap: var(--s-2);
+  padding-right: 0;
+}
+.starter-slot--bench:where(.starter-slot--acts) .starter-slot__series > li {
+  font-size: var(--size-label);
 }
 .starter-slot--bench .starter-slot__figures {
   flex-direction: column;
@@ -592,7 +611,11 @@
   }
 }
 
-/* A slot with a key of its own (approved/front-door/, What binds 7): his price, then the key at the line's end. */
+/* A slot with a key of its own (approved/front-door/, What binds 7 and 8): his price, then the key at the line's end;
+   as tall as an empty slot, his series known or not. */
+.starter-slot--acts:not(.starter-slot--bench) {
+  min-height: var(--m-slot-empty);
+}
 .starter-slot--acts .starter-slot__figures {
   align-items: center;
   height: auto;
@@ -600,17 +623,18 @@
   padding-top: 0;
 }
 .starter-slot--acts .starter-slot__figures b {
-  font-size: var(--size-body);
+  font-size: min(var(--size-body), calc(var(--share-slot-price) * 100cqw));
 }
 .starter-slot--bench.starter-slot--acts .starter-slot__figures {
   flex-direction: row;
   align-items: center;
-  gap: var(--s-3);
+  gap: var(--s-2);
   margin: 0;
 }
 /* The phone: his price, then the key, 44 each way, at the row's right end (What binds 17). */
 @media (max-width: 600px) {
   .starter-slot--short.starter-slot--acts {
+    min-height: var(--m-slot-row-short);
     padding-right: 0;
   }
   .starter-slot--acts .starter-slot__role-name {

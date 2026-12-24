@@ -47,13 +47,15 @@
   display: flex;
   flex: none;
   align-items: flex-end;
+  align-self: stretch;
   justify-content: space-between;
   gap: var(--s-5);
   min-width: var(--m-door-due);
 }
 .pick-team-signed-out__due .pick-team-signed-out__backdrop {
-  inset: calc(-1 * var(--s-4)) calc(-1 * var(--s-7)) calc(-1 * var(--s-4)) auto;
+  inset: calc(-1 * var(--s-4)) calc(-1 * var(--s-7)) auto auto;
   width: var(--m-head-scene);
+  height: calc(100% + 2 * var(--s-4));
 }
 .pick-team-signed-out__deadline {
   display: flex;
@@ -110,6 +112,42 @@
   min-width: 0;
   padding-left: var(--s-5);
   border-left: var(--m-rule) solid var(--rule);
+}
+
+/* Your team, asked first (What binds 13): one filled strip, a cell a team, its crest over its code; the chosen one
+   underlined in ink, as a role chip is. */
+.pick-team-signed-out__fav {
+  margin-bottom: var(--s-4);
+}
+.pick-team-signed-out__teams {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  background: var(--bar);
+}
+.pick-team-signed-out__team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  height: var(--s-8);
+  padding: var(--m-rule-bold) 0 0;
+  background: none;
+  border: 0;
+  border-bottom: var(--m-rule-bold) solid transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--size-sub);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  cursor: pointer;
+}
+.pick-team-signed-out__team:hover {
+  background: var(--bar);
+}
+.pick-team-signed-out__team--on {
+  border-bottom-color: var(--ink);
 }
 
 /* The money (What binds 4 and 5): a row of big figures, a thin rule between two; at its end Reset and Auto-fill. */
@@ -192,7 +230,8 @@
   grid-column: 7;
 }
 
-/* The bench (What binds 6): its name, then its two thin rows side by side. */
+/* The bench (What binds 6): its name, then its two thin rows side by side, or one over the other where a name would be
+   cut. */
 .pick-team-signed-out__bench {
   margin-top: var(--s-5);
   padding-top: var(--s-4);
@@ -200,8 +239,8 @@
 }
 .pick-team-signed-out__bench-rows {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--s-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--m-door-bench)), 1fr));
+  gap: var(--s-3);
 }
 
 /* The list (What binds 10): its name and the search on one line. */
@@ -295,8 +334,10 @@
   margin-top: calc(var(--m-door-caret-h) / -2);
   fill: currentColor;
 }
-/* The rows (What binds 11): ruled, 54 high, scrolling in the column's own height beside the squad. */
+/* The rows (What binds 11): ruled, 54 high, scrolling in the column's own height beside the squad. Their words
+   step down with the list's width, so a name and both opponents show in the narrowest. */
 .pick-team-signed-out__rows {
+  container-type: inline-size;
   flex: 1 1 0;
   min-height: 0;
   margin-top: var(--s-3);
@@ -329,7 +370,7 @@
     "facts facts";
   align-content: center;
   align-items: center;
-  gap: var(--s-1) var(--s-3);
+  gap: 0 var(--s-3);
   min-width: 0;
   height: 100%;
   color: var(--ink);
@@ -342,19 +383,29 @@
   min-width: 0;
   overflow: hidden;
 }
+.pick-team-signed-out__code {
+  font-size: min(var(--size-lead), calc(var(--share-door-code) * 100cqw));
+}
+.pick-team-signed-out__nick {
+  overflow: hidden;
+  font-size: min(var(--size-body), calc(var(--share-door-nick) * 100cqw));
+  text-overflow: ellipsis;
+}
 .pick-team-signed-out__price {
   grid-area: price;
-  font-size: var(--size-body);
+  font-size: min(var(--size-body), calc(var(--share-door-nick) * 100cqw));
   font-weight: var(--w-heavy);
 }
 .pick-team-signed-out__facts {
   display: grid;
   grid-area: facts;
-  grid-template-columns: var(--s-8) calc(var(--s-8) + var(--s-6)) minmax(0, 1fr);
+  grid-template-columns: minmax(min-content, calc(var(--s-8) - var(--s-1))) minmax(min-content, calc(var(--s-8) + var(--s-5) + var(--s-1))) minmax(max-content, 1fr);
+  column-gap: var(--s-1);
   padding-left: calc(var(--m-team-bar-wide) + var(--s-2));
   overflow: hidden;
-  font-size: var(--size-sub);
+  font-size: max(var(--size-small), min(var(--size-sub), calc(var(--share-door-facts) * 100cqw)));
   font-weight: var(--w-semi);
+  line-height: var(--lh-snug);
 }
 .pick-team-signed-out__facts b {
   font-weight: var(--w-heavy);
@@ -363,6 +414,10 @@
 /* A window narrower than the top bar's one row: 32 each side, and one column, the list under the bench at its own
    height. */
 @media (max-width: 1240px) {
+  /* With days in it the countdown steps down with the window, clear of the page's name. */
+  .pick-team-signed-out__count--long {
+    font-size: min(var(--size-title), calc(var(--share-door-count-beside) * 100vw));
+  }
   .pick-team-signed-out__work {
     flex-direction: column;
     margin: 0 calc(-1 * var(--s-6));
@@ -389,6 +444,9 @@
 /* Narrower still, as 200% zoom on a desk: the head's two sides one over the other; the slots four a row, the bench's
    two rows one over the other. */
 @media (max-width: 1000px) {
+  .pick-team-signed-out__count--long {
+    font-size: var(--size-title);
+  }
   .pick-team-signed-out__head {
     flex-wrap: wrap;
     align-items: flex-start;
@@ -396,12 +454,14 @@
     padding: 0 0 var(--s-4);
   }
   .pick-team-signed-out__due {
-    min-height: var(--s-8);
+    flex: 1 0 100%;
     align-items: center;
+    justify-content: flex-end;
+    min-height: var(--s-8);
   }
   .pick-team-signed-out__due .pick-team-signed-out__backdrop {
     top: 0;
-    bottom: 0;
+    height: 100%;
   }
   .pick-team-signed-out__slots {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -412,7 +472,6 @@
   }
   .pick-team-signed-out__bench-rows {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--s-3);
   }
 }
 /* The phone (What binds 15 to 18): the deadline and its countdown keep the width, on the backdrop; the money one
@@ -436,26 +495,28 @@
   }
   .pick-team-signed-out__due {
     align-items: flex-end;
+    justify-content: space-between;
     gap: var(--s-3);
     min-width: 0;
     min-height: 0;
     margin-top: var(--s-4);
   }
+  /* From under the page's name to the head's foot, the window's width. */
   .pick-team-signed-out__due .pick-team-signed-out__backdrop {
-    inset: auto calc(-1 * var(--s-4)) calc(-1 * var(--s-3)) calc(-1 * var(--s-4));
-    width: auto;
-    height: var(--m-door-backdrop-phone-h);
+    inset: auto auto calc(-1 * var(--s-3)) calc(-1 * var(--s-4));
+    width: calc(100% + 2 * var(--s-4));
+    height: calc(100% + var(--s-4) + var(--s-3));
   }
   /* Both step down with the window, so the two stay on one line on the narrowest phone. */
   .pick-team-signed-out__deadline b {
-    font-size: min(var(--size-head), 5.5vw);
+    font-size: min(var(--size-head), calc(var(--share-door-deadline) * 100vw));
   }
   .pick-team-signed-out__count {
-    font-size: min(var(--size-title), 13.5vw);
+    font-size: min(var(--size-title), calc(var(--share-door-count) * 100vw));
   }
   /* With days in it the countdown steps down again. */
   .pick-team-signed-out__count--long {
-    font-size: min(var(--size-mark), 7.5vw);
+    font-size: min(var(--size-mark), calc(var(--share-door-count-long) * 100vw));
   }
   .pick-team-signed-out__count--long small {
     font-size: var(--size-sub);
@@ -465,6 +526,21 @@
     margin: 0 calc(-1 * var(--s-4));
     padding: 0 var(--s-3);
     border-top-width: var(--m-rule-heavy);
+  }
+  .pick-team-signed-out__fav {
+    margin: 0;
+    padding: var(--s-3) 0 var(--s-1);
+  }
+  .pick-team-signed-out__fav .pick-team-signed-out__label {
+    margin: 0 var(--s-1) var(--s-3);
+  }
+  /* Two rows of five. */
+  .pick-team-signed-out__teams {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+  .pick-team-signed-out__team {
+    font-size: var(--size-label);
   }
   /* One strip of three; on the narrowest phone a figure that doesn't fit takes the next line. */
   .pick-team-signed-out__money {
@@ -513,6 +589,18 @@
     margin: 0;
     padding: 0;
     border-bottom: var(--m-rule) solid var(--rule);
+  }
+  /* The Flex and the Coach after a small gap, a rule either side of it. */
+  .pick-team-signed-out__slots > :nth-child(6) {
+    margin-top: var(--s-2);
+  }
+  .pick-team-signed-out__slots > :nth-child(6)::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + var(--s-2));
+    left: 0;
+    border-top: var(--m-rule) solid var(--rule);
   }
   .pick-team-signed-out__bench {
     margin-top: var(--s-3);

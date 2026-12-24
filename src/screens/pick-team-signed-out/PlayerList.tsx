@@ -94,6 +94,7 @@ export function PlayerList({
       </div>
       <div className="pick-team-signed-out__tools">
         <Menu
+          fromLeft
           className="pick-team-signed-out__tool"
           label={picker(WORDS.sort, SORT_WORDS[filters.sort])}
           items={(Object.keys(SORT_WORDS) as SortKey[]).map((sort) => ({ label: SORT_WORDS[sort], onChoose: () => onFilters({ ...filters, sort }) }))}
@@ -114,7 +115,7 @@ export function PlayerList({
               <li key={`${p.role}:${p.team}:${p.name}`} className={cx("pick-team-signed-out__row", allRoles && "pick-team-signed-out__row--icon")}>
                 {allRoles && <RoleIcon role={p.role} solid className="pick-team-signed-out__row-icon" />}
                 <GoLink go={cardGo(playerId(p.name), p.role === "coach")} className="pick-team-signed-out__who">
-                  <PlayerName team={p.team} name={p.name} className="pick-team-signed-out__player" />{" "}
+                  <PlayerName team={p.team} name={p.name} className="pick-team-signed-out__player" classes={{ team: "pick-team-signed-out__code", name: "pick-team-signed-out__nick" }} />{" "}
                   <b className="pick-team-signed-out__price num">{formatWon(p.priceWon)}</b>{" "}
                   <span className="pick-team-signed-out__facts num">
                     <span>

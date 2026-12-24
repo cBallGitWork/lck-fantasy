@@ -4,7 +4,6 @@ import { cssFile, cssRule } from "../testing/css";
 import { html, noop } from "../testing/render";
 import { themeVars } from "../theme/tokens";
 import { EmptySlot, OutlinedKey, QuietKey, StarterSlot } from "./index";
-
 import { emptySaid } from "./words";
 
 const measure = (name: string) => themeVars().find(([key]) => key === name)?.[1];
@@ -50,6 +49,26 @@ test("the Flex's is named apart from what it takes, a bench place shows its orde
   expect(emptySaid("Bench 2", "Any role")).toBe("Bench 2, Any role, empty");
 });
 
+test("the frame of the slot in play is drawn inside its own width, over none of its neighbours (What binds 9)", () => {
+  const framed = cssRule(cssFile(import.meta.dirname, "display/EmptySlot.css"), ".empty-slot.starter-slot--tapped");
+  expect(framed).toContain("margin: 0 var(--m-rule-bold);");
+  const shadows = framed.slice(framed.indexOf("box-shadow:")).split(",\n");
+  expect(shadows).toHaveLength(2);
+  for (const shadow of shadows) expect(shadow).toContain("inset");
+});
+
+test("a picked slot is as tall as an empty one, his series known or not (What binds 8)", () => {
+  const css = cssFile(import.meta.dirname, "display/StarterSlot.css");
+  expect(cssRule(css, ".starter-slot--acts:not(.starter-slot--bench)")).toContain("min-height: var(--m-slot-empty);");
+  expect(cssRule(cssFile(import.meta.dirname, "display/EmptySlot.css"), ".empty-slot")).toContain("min-height: var(--m-slot-empty);");
+});
+
+test("a slot with a key of its own steps its words down with its width, so the longest name stays inside it", () => {
+  const css = cssFile(import.meta.dirname, "display/StarterSlot.css");
+  expect(cssRule(css, ".starter-slot--acts")).toContain("container-type: inline-size;");
+  expect(css).toMatch(/:where\(\.starter-slot--acts\) \.starter-slot__series > li \{\s*font-size: max\(var\(--size-small\), min\(var\(--size-sub\), calc\(var\(--share-slot-words\) \* 100cqw\)\)\);/);
+});
+
 test("a short slot's figures can be the price alone, with a key after it; with Form it is drawn as before", () => {
   const slot = { icon: <i>icon</i>, role: "Top", team: "HLE", name: "Zeus", series: [], short: true } as const;
   const priced = html(<StarterSlot {...slot} figures={{ price: "₩14.0m" }} action={<QuietKey mark="cross" size="slot" label="Remove Zeus" onClick={noop} />} />);
@@ -67,5 +86,5 @@ test("a tall outlined key is 48 high, and 44 on a phone", () => {
   expect(html(<OutlinedKey>Auto-fill</OutlinedKey>)).not.toContain("outlined-key--tall");
   const css = cssFile(import.meta.dirname, "controls/OutlinedKey.css");
   expect(cssRule(css, ".outlined-key--tall")).toContain("min-height: var(--s-7);");
-  expect(cssRule(css.slice(css.indexOf("@media (max-width: 600px)")), ".outlined-key--tall")).toContain("min-height: var(--m-target-phone);");
+  expect(cssRule(css.slice(css.indexOf("@media (max-width: 600px)")), ".outlined-key:not(.outlined-key--small)")).toContain("min-height: var(--m-target-phone);");
 });

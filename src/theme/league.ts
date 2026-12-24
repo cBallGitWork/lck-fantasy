@@ -37,6 +37,10 @@ type LeagueColour =
 
 export type League = {
   color: Record<LeagueColour, string>;
+  weight: {
+    /** An off key's words. */
+    off: number;
+  };
   font: {
     /** Everything but the display face's jobs. Its figures are tabular (base.css). */
     sans: string;
@@ -111,6 +115,7 @@ const lck: League = {
     /** Series' quiet square, under a game's points and a scoring line's mark (approved/series/, What binds 7 and 12). */
     seriesSquare: "#0E0B1D",
   },
+  weight: { off: 600 },
   font,
 };
 
@@ -158,6 +163,8 @@ const lec: League = {
     /** Quiet here too: the white chip is kept for a fall. */
     seriesSquare: "rgba(11, 18, 56, 0.1)",
   },
+  /** Off words can't go paler on this ground and keep 4.5:1, so they are quiet by their weight (approved/front-door/, What binds 19). */
+  weight: { off: 400 },
   font,
 };
 

@@ -61,7 +61,7 @@ export interface FrontDoorProps {
   series: Record<string, readonly SlotSeries[]>;
   /** The teams the Team filter offers. */
   teams: string[];
-  /** The teams step 2 offers as the favourite. */
+  /** The teams Your team and step 2 offer as the favourite. */
   favouriteTeams: TeamOption[];
   competition: string;
   week: string;
@@ -73,6 +73,10 @@ export interface FrontDoorProps {
   initialSquad: Squad;
   /** Each change to the squad, so the host keeps it in the browser (spec/09). */
   onSquad?: (squad: Squad) => void;
+  /** The favourite team this browser kept, by its option's value; none when it is no longer offered. */
+  initialFavourite?: string | null;
+  /** Each favourite team picked, so the host keeps it in the browser: sign-up starts on it (spec/09). */
+  onFavourite?: (team: string) => void;
   /** Auto-fill's random, seeded in tests. */
   random?: () => number;
   /** Opens with this empty slot in play, as the part-picked picture has the Jungle's. */
@@ -126,6 +130,36 @@ export function Head({ week, deadline }: { week?: string; deadline?: FrontDoorPr
   );
 }
 
+/**
+ * Your team (What binds 13): the favourite team, asked first (spec/09), from one filled strip of the region's crests
+ * with their codes. None is chosen until one is tapped; the chosen one takes the role chips' ink underline.
+ */
+export function YourTeam({ teams, chosen, onChoose }: { teams: readonly TeamOption[]; chosen: string | null; onChoose: (team: string) => void }) {
+  return (
+    <section className="pick-team-signed-out__fav" aria-labelledby="pick-team-signed-out-team">
+      <h2 className="pick-team-signed-out__label" id="pick-team-signed-out-team">
+        {WORDS.yourTeam}
+      </h2>
+      <div className="pick-team-signed-out__teams">
+        {teams.map(({ value, code }) => (
+          <button
+            key={value}
+            type="button"
+            className={cx("pick-team-signed-out__team", chosen === value && "pick-team-signed-out__team--on")}
+            aria-pressed={chosen === value}
+            onClick={() => onChoose(value)}
+          >
+            <span aria-hidden="true">
+              <Crest team={code} size="doorCrest" />
+            </span>
+            {code}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /** One of the money row's big figures: its label over it. */
 function Figure({ label, over = false, last = false, children }: { label: string; over?: boolean; last?: boolean; children: ReactNode }) {
   return (
@@ -139,8 +173,8 @@ function Figure({ label, over = false, last = false, children }: { label: string
 const Of = ({ of }: { of: number | string }) => <span className="pick-team-signed-out__of">/ {of}</span>;
 
 /**
- * The front door (docs/design/approved/front-door/): under the head, the money, the seven starters in one row and the
- * bench at the left; the player list in its column at the right, from the top of the body; the save bar pinned to
+ * The front door (docs/design/approved/front-door/): under the head, Your team until the first pick, the money, the seven
+ * starters in one row and the bench at the left; the player list in its column at the right, from the top of the body; the save bar pinned to
  * the window's foot. No Rift. On a phone the slots are short rows and the list comes straight after the bench.
  */
 export function FrontDoor(props: FrontDoorProps) {
@@ -156,7 +190,12 @@ export function FrontDoor(props: FrontDoorProps) {
   });
   const [toast, setToast] = useState<{ message: string; n: number } | null>(null);
   const [step, setStep] = useState<Sheet>(props.initialStep ?? 0);
-  const [answers, setAnswers] = useState<SignUpAnswers>({ teamName: "", favouriteTeam: null, country: props.country, ticked: false });
+  const [answers, setAnswers] = useState<SignUpAnswers>({
+    teamName: "",
+    favouriteTeam: props.favouriteTeams.find((team) => team.value === props.initialFavourite)?.value ?? null,
+    country: props.country,
+    ticked: false,
+  });
   const [saving, setSaving] = useState(false);
   // Saved: the cheer shows, then the host takes the manager to Pick Team.
   const [joined, setJoined] = useState(false);
@@ -175,6 +214,10 @@ export function FrontDoor(props: FrontDoorProps) {
     setStep(0);
     setJoined(true);
     say(joinedCheer(answers.teamName));
+  };
+  const answer = (patch: Partial<SignUpAnswers>) => {
+    setAnswers({ ...answers, ...patch });
+    if (patch.favouriteTeam) props.onFavourite?.(patch.favouriteTeam);
   };
   const change = (next: Squad) => {
     setPicked(next);
@@ -238,6 +281,7 @@ export function FrontDoor(props: FrontDoorProps) {
       <Head week={`${props.competition} ${props.week}`} deadline={props.deadline} />
       <div className="pick-team-signed-out__work">
         <div className="pick-team-signed-out__stage">
+          {count === 0 && <YourTeam teams={props.favouriteTeams} chosen={answers.favouriteTeam} onChoose={(favouriteTeam) => answer({ favouriteTeam })} />}
           <div className="pick-team-signed-out__money">
             <Figure label={WORDS.picked}>
               {count} <Of of={count + left} />
@@ -294,7 +338,7 @@ export function FrontDoor(props: FrontDoorProps) {
       {step === 2 && (
         <SignUpStepTwo
           answers={answers}
-          onChange={(patch) => setAnswers({ ...answers, ...patch })}
+          onChange={answer}
           teams={props.favouriteTeams}
           countries={props.countries}
           nameMax={props.nameMax}

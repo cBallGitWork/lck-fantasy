@@ -29,6 +29,9 @@
   font-weight: var(--w-heavy);
   white-space: nowrap;
 }
+.save-bar__count:empty {
+  display: none;
+}
 /* The filled key: 380 wide where there is room, 48 high. */
 .save-bar__key {
   display: flex;

@@ -10,7 +10,7 @@ import { expectInOrder, html, htmlAt, noop, plain, text } from "../../testing/re
 import { given, Stepped } from "../../testing/steps";
 import { NAME_MAX, PART_SQUAD, PLAYERS, RULES, WEEK } from "./fixtures";
 import { MADE_UP } from "./index";
-import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
+import { FrontDoor, YourTeam, type FrontDoorProps } from "./FrontDoor";
 import { listed, PlayerList } from "./PlayerList";
 import { add, autoFilled, bankOf, countryFrom, EMPTY_SQUAD, holders, leftToPick, pricesOf, mostFromATeam, removeAt, saveBlock, unpicked, type GuestPlayer } from "./pick";
 import { EmptySlot, formatWon, NO_SIGN_IN, OutlinedKey, StarterSlot } from "../../parts";
@@ -52,6 +52,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
       "Pick your squad",
       "Split 1 Week 4",
       "Deadline Wed 7:45am",
+      "Your team",
       "Picked 0 / 9",
       "Budget ₩100.0m",
       "Team cap 0 / 2",
@@ -71,6 +72,49 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
     expect(out).not.toContain("Reset");
     expect(out).not.toContain("Pick Team");
     expect(html(<FrontDoor {...props} />)).toMatch(/disabled="">Save team/);
+  });
+
+  // spec/09, Picking as a guest (Craig, 30 Nov 2026): the favourite team first, from a row of crests.
+  describe("Your team, asked first (What binds 13)", () => {
+    const strip = (markup: string) => markup.slice(markup.indexOf("pick-team-signed-out__fav"), markup.indexOf("pick-team-signed-out__money"));
+    const choose = (code: string) => (drawn: Parameters<typeof given>[0]) => given(drawn, YourTeam).onChoose(code);
+
+    test("before a pick it leads the left column: the region's ten crests with their codes, none chosen", () => {
+      const markup = html(<FrontDoor {...props} />);
+      expect(markup.indexOf("pick-team-signed-out__fav")).toBeGreaterThan(markup.indexOf("pick-team-signed-out__stage"));
+      expect(strip(markup).match(/aria-pressed="false"/g)).toHaveLength(10);
+      expect(strip(markup)).not.toContain('aria-pressed="true"');
+      expect(plain(strip(markup))).toContain("GEN");
+      const phone = css.slice(css.indexOf("@media (max-width: 600px)"));
+      expect(cssRule(phone, ".pick-team-signed-out__teams")).toContain("grid-template-columns: repeat(5, minmax(0, 1fr));");
+    });
+
+    test("a tapped crest is the one chosen, the browser keeps it, and sign-up starts on it", () => {
+      const kept: string[] = [];
+      const page = { ...props, onFavourite: (team: string) => void kept.push(team), initialStep: 2 as const };
+      const markup = html(<Stepped draw={() => FrontDoor(page)} steps={[choose("T1"), choose("GEN")]} />);
+      expect(strip(markup).match(/pick-team-signed-out__team--on" aria-pressed="true"/g)).toHaveLength(1);
+      expect(kept).toEqual(["T1", "GEN"]);
+      expect(markup).toContain('<option value="GEN" selected="">');
+    });
+
+    test("one kept before comes back chosen; one no longer offered doesn't", () => {
+      expect(strip(html(<FrontDoor {...props} initialFavourite="KT" />))).toContain('aria-pressed="true"');
+      expect(strip(html(<FrontDoor {...props} initialFavourite="gone" />))).not.toContain('aria-pressed="true"');
+    });
+
+    test("it goes with the first pick, as the part-way picture, and the choice still stands at sign-up", () => {
+      const markup = html(<FrontDoor {...props} initialSquad={PART_SQUAD} initialFavourite="T1" initialStep={2} />);
+      expect(markup).not.toContain("pick-team-signed-out__fav");
+      expect(markup).toContain('<option value="T1" selected="">');
+    });
+  });
+
+  test("the backdrop is the head's full height on a desk and the window's full width on a phone (What binds 3 and 15)", () => {
+    const backdrop = ".pick-team-signed-out__due .pick-team-signed-out__backdrop";
+    expect(cssRule(css, ".pick-team-signed-out__due")).toContain("align-self: stretch;");
+    expect(cssRule(css, backdrop)).toContain("height: calc(100% + 2 * var(--s-4));");
+    expect(cssRule(css.slice(css.indexOf("@media (max-width: 600px)")), backdrop)).toContain("width: calc(100% + 2 * var(--s-4));");
   });
 
   test("no Rift and no view switch: the starters are one row of seven slots, Flex and Coach after a gap, and the bench two thin rows (What binds 1 and 6)", () => {
@@ -191,6 +235,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
   test("on a phone the keys are 44 high side by side, the slots are rows with the bench past a strong rule, and the list follows the bench with a chip an icon over its name (What binds 16 and 17)", () => {
     const phone = css.slice(css.indexOf("@media (max-width: 600px)"));
     expect(cssRule(phone, ".pick-team-signed-out__keys")).toContain("grid-auto-columns: minmax(0, 1fr);");
+    expect(cssRule(phone, ".pick-team-signed-out__slots > :nth-child(6)")).toContain("margin-top: var(--s-2);");
     expect(cssRule(phone, ".pick-team-signed-out__bench")).toContain("border-top: var(--m-rule-heavy) solid var(--ink);");
     expect(cssRule(phone, ".pick-team-signed-out__chip")).toContain("flex-direction: column;");
     expect(cssRule(phone, ".pick-team-signed-out__chip-icon")).toContain("display: block;");

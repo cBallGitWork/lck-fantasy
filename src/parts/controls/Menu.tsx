@@ -12,8 +12,9 @@ export type MenuItem = { label: string; apart?: boolean } & ({ go: Go } | { onCh
 /**
  * A key that opens a list of links and actions under it (the account menu, a league's Admin menu).
  * Esc, a choice or a click outside it closes it; Esc and a choice give focus back to its key. `startOpen` opens it at once, as a picture draws it.
+ * The list ends level with its key's right; `fromLeft`, it starts level with its left, for a key at the left of a narrow window.
  */
-export function Menu({ label, items, className, startOpen = false }: { label: ReactNode; items: MenuItem[]; className?: string; startOpen?: boolean }) {
+export function Menu({ label, items, className, startOpen = false, fromLeft = false }: { label: ReactNode; items: MenuItem[]; className?: string; startOpen?: boolean; fromLeft?: boolean }) {
   const [open, setOpen] = useState(startOpen);
   const id = useId();
   const root = useRef<HTMLSpanElement>(null);
@@ -40,7 +41,7 @@ export function Menu({ label, items, className, startOpen = false }: { label: Re
         {label}
       </button>
       {open && (
-        <span id={id} className="menu__list">
+        <span id={id} className={cx("menu__list", fromLeft && "menu__list--from-left")}>
           {items.map((item) => {
             const cls = cx("menu__item key-bare", item.apart && "menu__item--apart");
             return "go" in item ? (

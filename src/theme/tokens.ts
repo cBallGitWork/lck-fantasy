@@ -17,8 +17,8 @@ export function leagueOf(name: string): League {
   return league;
 }
 
-/** The three layers merged for one league: its colours with the game's, its fonts, and the core. */
-export const tokensOf = (league: League) => ({ ...core, color: { ...league.color, ...game.color }, font: league.font });
+/** The three layers merged for one league: its colours with the game's, its weight with the core's, its fonts, and the core. */
+export const tokensOf = (league: League) => ({ ...core, color: { ...league.color, ...game.color }, weight: { ...core.weight, ...league.weight }, font: league.font });
 
 type Tokens = ReturnType<typeof tokensOf>;
 

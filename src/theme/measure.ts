@@ -279,18 +279,19 @@ export const measure = {
   slotEmptyIcon: 60,
   /** The front door (approved/front-door/): the player list's column with the rule's room, the least it narrows to,
    *  and what the window keeps for the seven slots, the page's sides and the gap before the list gives way; the head's
-   *  deadline, and its backdrop on a phone; a row of the list; a role's chip, a picker and the search, and a chip on a
-   *  phone; a picker's caret. */
+   *  deadline; a row of the list; a role's chip, a picker and the search, and a chip on a
+   *  phone; a picker's caret; a crest in Your team; the least a bench row takes beside another. */
   doorList: 380,
   doorListMin: 320,
   doorRest: 986,
   doorDue: 355,
-  doorBackdropPhoneH: 82,
   doorRow: 54,
   doorField: 44,
   doorChipPhone: 58,
   doorCaretW: 10,
   doorCaretH: 7,
+  doorCrest: 30,
+  doorBench: 460,
   /** Pick Team's Rift view: the room above the Rift on the first screen (the top bar, the head, the rule and a gap clear
    *  of the save bar), and where the top bar and the head each take a second row; the least it shrinks to in a short
    *  window, where a phone's tiles still stand at full size; the bench's column beside it, two tiles side by side. */

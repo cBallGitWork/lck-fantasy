@@ -45,8 +45,8 @@ describe("the list from the server (spec/09, Picking as a guest)", () => {
   });
 
   test("step 2 offers the server's teams by full name, Save team sending the team's id", () => {
-    expect(teamOption("teams:1", "GEN")).toEqual({ value: "teams:1", label: "Gen.G" });
-    expect(teamOption("teams:9", "XYZ")).toEqual({ value: "teams:9", label: "XYZ" });
+    expect(teamOption("teams:1", "GEN")).toEqual({ value: "teams:1", code: "GEN", label: "Gen.G" });
+    expect(teamOption("teams:9", "XYZ")).toEqual({ value: "teams:9", code: "XYZ", label: "XYZ" });
   });
 });
 

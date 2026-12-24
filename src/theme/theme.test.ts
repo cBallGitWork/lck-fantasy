@@ -293,3 +293,9 @@ test("the two faces are Pretendard and Unbounded, and figures line up without a 
 test("a stream's frame shape is a token", () => {
   expect(themeVars()).toContainEqual(["--ratio-stream", "16 / 9"]);
 });
+
+test("an off key's words are quieter by weight in the LEC, where off ink is nearly full ink (approved/front-door/, What binds 19)", () => {
+  const off = (name: string) => themeVars(tokensOf(leagueOf(name))).find(([token]) => token === "--w-off")?.[1];
+  expect([off("LCK"), off("LEC")]).toEqual(["600", "400"]);
+  expect(rule(".key-off:disabled")).toContain("font-weight: var(--w-off);");
+});

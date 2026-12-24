@@ -1,0 +1,140 @@
+/* An empty slot (approved/front-door/): the short starter slot's own box, rules and states (StarterSlot.css), with
+   nobody in it. It is as tall as a picked slot, so the row keeps one height. */
+.empty-slot {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--m-slot-empty);
+}
+/* The place the shirt goes: dashed, the role's icon large in it. Two dashed places never share an edge. */
+.empty-slot__place {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: var(--m-slot-tile-short);
+  margin: 0 var(--s-2);
+  background: var(--bar);
+  outline: var(--m-rule-heavy) dashed var(--off-ink);
+  outline-offset: calc(-1 * var(--m-rule-heavy));
+}
+.empty-slot__icon {
+  display: grid;
+  width: var(--m-slot-empty-icon);
+  height: var(--m-slot-empty-icon);
+}
+.empty-slot__icon > svg {
+  width: 100%;
+  height: 100%;
+}
+/* The plus on the place itself, where there is no icon in it: a bench place, and every place on a phone. */
+.empty-slot .empty-slot__plus {
+  display: none;
+  background: none;
+  border: 0;
+}
+.empty-slot__plus .quiet-key__mark {
+  width: var(--size-head);
+  height: var(--size-head);
+}
+/* What it takes, on the line a picked slot's name stands on. */
+.empty-slot__takes {
+  margin: calc(var(--s-3) + var(--m-crest-cell) + var(--s-2)) var(--s-2) 0;
+  font-family: var(--font-display);
+  font-size: var(--size-sub);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--track-head);
+  white-space: nowrap;
+}
+/* The plus on its quiet key, where a picked slot has its cross. */
+.empty-slot__key {
+  align-self: flex-end;
+  margin: auto var(--s-1) var(--s-1) 0;
+}
+
+/* On the bench: its order, the plus on the dashed place, its line. */
+.empty-slot.starter-slot--bench {
+  display: grid;
+  min-height: 0;
+}
+.empty-slot.starter-slot--bench .empty-slot__place {
+  grid-area: tile;
+  align-self: stretch;
+  height: auto;
+  margin: 0;
+}
+.empty-slot.starter-slot--bench .empty-slot__plus,
+.empty-slot.starter-slot--bench .empty-slot__place .quiet-key__mark {
+  display: grid;
+}
+.empty-slot.starter-slot--bench .empty-slot__takes {
+  grid-area: who;
+  grid-row: 1 / -1;
+  margin: 0;
+  font-size: var(--size-body);
+}
+.empty-slot.starter-slot--bench .empty-slot__key {
+  display: none;
+}
+
+/* The phone: a short row. The role's icon, the plus on the dashed place, then its line; the Flex's role over its line. */
+@media (max-width: 600px) {
+  .empty-slot,
+  .empty-slot.starter-slot--bench {
+    display: grid;
+    min-height: var(--m-slot-row-short);
+  }
+  .empty-slot .empty-slot__place {
+    grid-area: tile;
+    grid-row: 1 / -1;
+    align-self: stretch;
+    height: auto;
+    margin: var(--s-1) 0;
+  }
+  .empty-slot .empty-slot__icon,
+  .empty-slot .empty-slot__key {
+    display: none;
+  }
+  .empty-slot .empty-slot__plus {
+    display: grid;
+  }
+  .empty-slot .starter-slot__role-name {
+    display: none;
+  }
+  .empty-slot .empty-slot__takes {
+    grid-area: auto;
+    grid-row: 1 / -1;
+    grid-column: 3 / -1;
+    align-self: center;
+    margin: 0 0 0 var(--s-2);
+    font-size: var(--size-sub);
+  }
+  .empty-slot--named .starter-slot__role-name {
+    display: block;
+    align-self: end;
+    padding-bottom: 0;
+  }
+  .empty-slot--named .empty-slot__takes {
+    grid-row: 2 / -1;
+    align-self: start;
+  }
+  /* A bench place's order stands where a role's icon does. */
+  .empty-slot.starter-slot--bench .starter-slot__role-name {
+    display: block;
+    grid-area: icon;
+    align-self: center;
+    justify-self: center;
+    margin: 0;
+    padding: 0;
+  }
+  .empty-slot.starter-slot--bench .starter-slot__order {
+    font-size: var(--size-head);
+  }
+  .empty-slot.starter-slot--bench .empty-slot__place {
+    margin: var(--s-1) 0;
+  }
+  .empty-slot.starter-slot--bench .empty-slot__takes {
+    grid-row: 1 / -1;
+    align-self: center;
+    margin: 0 0 0 var(--s-2);
+    font-size: var(--size-sub);
+  }
+}

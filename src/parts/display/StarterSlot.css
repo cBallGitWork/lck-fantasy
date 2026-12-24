@@ -581,3 +581,41 @@
     box-shadow: none;
   }
 }
+
+/* A slot with a key of its own (approved/front-door/, What binds 7): his price, then the key at the line's end. */
+.starter-slot--acts .starter-slot__figures {
+  align-items: center;
+  height: auto;
+  margin-top: var(--s-2);
+  padding-top: 0;
+}
+.starter-slot--acts .starter-slot__figures b {
+  font-size: var(--size-body);
+}
+.starter-slot--bench.starter-slot--acts .starter-slot__figures {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0;
+}
+/* The phone: his price, then the key, 44 each way, at the row's right end (What binds 17). */
+@media (max-width: 600px) {
+  .starter-slot--short.starter-slot--acts {
+    padding-right: 0;
+  }
+  .starter-slot--acts .starter-slot__role-name {
+    grid-column: 3;
+  }
+  .starter-slot--acts .starter-slot__figures {
+    flex-direction: row;
+    grid-row: 1 / -1;
+    grid-column: 4;
+    align-items: center;
+    gap: var(--s-2);
+    margin: 0;
+    font-size: var(--size-sub);
+  }
+  .starter-slot--acts .starter-slot__figures b {
+    font-size: inherit;
+  }
+}

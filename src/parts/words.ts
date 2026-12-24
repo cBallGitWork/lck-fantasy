@@ -266,3 +266,6 @@ export const starterSaid = (team: string, name: string, facts: readonly string[]
 
 /** A series' row as a screen reader says its link: `T1 v KT, Wed 10:30am`. */
 export const seriesSaid = (home: string, away: string, when: string) => `${faceOff(home, away)}, ${when}`;
+
+/** An empty slot as a screen reader says its key: `Jungle, empty`; the Flex and a bench place with what they take, `Flex, Any role, empty`. */
+export const emptySaid = (place: string, takes: string) => [...new Set([place, takes]), "empty"].join(", ");

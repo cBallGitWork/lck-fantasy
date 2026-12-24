@@ -6,7 +6,8 @@ import { ConvexError } from "convex/values";
 import type { EffectCallback } from "react";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { PATHS } from "../../paths";
-import { NO_SIGN_IN, SignInProvider, teamFull } from "../../parts";
+import { browserZone, momentIn, NO_SIGN_IN, SignInProvider, teamFull } from "../../parts";
+import { MS_PER_MINUTE } from "../../../shared/time";
 import { expectInOrder, htmlAt, htmlOn, noop, plain, routerAt } from "../../testing/render";
 import { denyStorage, keptStorage, stubStorage } from "../../testing/storage";
 import { COMPETITION_ID, NAME_MAX, PLAYERS, RULES } from "./fixtures";
@@ -52,6 +53,7 @@ afterAll(() => vi.unstubAllEnvs());
 
 /** What `frontDoor` answers with these players listed. */
 const reads = (players: readonly GuestPlayer[]) => ({
+  simNow: null as number | null,
   split: "Split 1",
   gameweek: 4,
   deadline: Date.UTC(2027, 0, 20, 7, 45),
@@ -89,6 +91,26 @@ function open(signedIn = false, router = routerAt(PATHS.createTeam)) {
 
 const SAVE_OFF = new RegExp(`disabled="">${WORDS.save}`);
 
+// A tester on the old page (24 Dec 2026): a deadline with no date or countdown.
+describe("the head's deadline on the server", () => {
+  const LEFT = (9 * 60 + 45) * MS_PER_MINUTE;
+
+  test("it shows the deadline's day and time, and counts down by the sim's clock on the sim", () => {
+    const read = reads(PLAYERS);
+    server.frontDoor = { ...read, simNow: read.deadline - LEFT };
+    const { markup } = open();
+    expectInOrder(plain(markup), ["Pick your squad", "Split 1 Week 4", "Deadline", momentIn(read.deadline, browserZone()), "9h 45m"]);
+    expect(momentIn(read.deadline, "Europe/London")).toBe("Wed 7:45am");
+  });
+
+  test("on the real site it counts down by the real time", () => {
+    const read = reads(PLAYERS);
+    const clock = vi.spyOn(Date, "now").mockReturnValue(read.deadline - LEFT - MS_PER_MINUTE);
+    expect(plain(open().markup)).toContain("9h 46m");
+    clock.mockRestore();
+  });
+});
+
 describe("a kept squad against the server's list (spec/09, Picking as a guest; #695)", () => {
   test("everyone still listed: all nine come back, and Save team is on", () => {
     const { markup } = open();
@@ -121,7 +143,7 @@ describe("a kept squad against the server's list (spec/09, Picking as a guest; #
     test("Save team is off, saying why, as the server would refuse it", () => {
       server.frontDoor = reads(moved);
       const { markup } = open();
-      expectInOrder(plain(markup), ["Picked 9 / 9", `Team cap NEW ${cap + 1} / ${cap}`, teamFull(cap, "NEW")]);
+      expectInOrder(plain(markup), ["Picked 9 / 9", "Team cap", `NEW ${cap + 1} / ${cap}`, teamFull(cap, "NEW")]);
       expect(markup).toMatch(SAVE_OFF);
     });
 

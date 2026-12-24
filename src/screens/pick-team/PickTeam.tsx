@@ -1,5 +1,5 @@
 import { useReducer, useState } from "react";
-import { Backdrop, cx, DEADLINE, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, Time, useAnnounce, useDeadline, useToast, weekName, weekSeries, type SaveOutcome } from "../../parts";
+import { Backdrop, cx, DEADLINE, figuresOfCountdown, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, Time, useAnnounce, useDeadline, useToast, weekName, weekSeries, type SaveOutcome } from "../../parts";
 import { Buffs } from "./Buffs";
 import type { PickTeamData } from "./fixtures";
 import type { ViewProps } from "./format";
@@ -45,13 +45,10 @@ export function PickTeamView({ data, state, dispatch, locked = false }: ViewProp
   );
 }
 
-/** A countdown's figures from its words: `9h 45m` is 9 `h`, 45 `m`. */
-const figuresOf = (countdown: string) => countdown.split(" ").flatMap((part) => (part ? [{ n: part.slice(0, -1), unit: part.slice(-1) }] : []));
-
 /** The head (What binds 1 and 14): `Pick Team` and the week at the left; `Deadline` over its time and the countdown at the right, on the backdrop. */
 function Head({ data }: { data: PickTeamData }) {
   const { local, countdown } = data.deadline;
-  const figures = figuresOf(countdown);
+  const figures = figuresOfCountdown(countdown);
   return (
     <header className="pick-team__head">
       <h1 className="pick-team__title">{WORDS.title}</h1>

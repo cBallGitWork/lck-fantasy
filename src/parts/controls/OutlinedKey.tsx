@@ -6,7 +6,8 @@ import "./OutlinedKey.css";
  * Any action but the screen's main one: an outlined key (`Join a league`, `Copy link`). Disabled,
  * it is grey (`.key-off`), and the reason beside it. `ends`: a key that ends
  * something, in its confirm sheet, with a `--down` edge (`Delete league`; plate.md, Parts). `small`:
- * a key on a table's row (Leagues' `Remove`).
+ * a key on a table's row (Leagues' `Remove`). `tall`: 48 high beside a row of big figures, 44 on a phone
+ * (the front door's Reset and Auto-fill).
  */
 export function OutlinedKey({
   children,
@@ -15,6 +16,7 @@ export function OutlinedKey({
   disabledReason,
   ends = false,
   small = false,
+  tall = false,
 }: {
   children: ReactNode;
   onClick?: () => void;
@@ -24,12 +26,13 @@ export function OutlinedKey({
   disabledReason?: string;
   ends?: boolean;
   small?: boolean;
+  tall?: boolean;
 }) {
   const off = disabledReason !== undefined;
   const key = (
     <button
       type="button"
-      className={cx("outlined-key key-outlined", ends && "outlined-key--ends", small && "outlined-key--small", off && "key-off")}
+      className={cx("outlined-key key-outlined", ends && "outlined-key--ends", small && "outlined-key--small", tall && "outlined-key--tall", off && "key-off")}
       disabled={off}
       onClick={onClick}
       aria-label={label}

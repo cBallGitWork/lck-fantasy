@@ -4,12 +4,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import { COUNTRIES } from "../../fixtures/managers";
 import { TEAMS as TEAM_NAMES, type TeamCode } from "../../fixtures/week3";
-import { browserZone, Empty, Loading, momentIn, PageFrame, PageHead, useDevState, useFocusOnceLoaded, useSignIn, weekName, type SaveOutcome } from "../../parts";
+import { browserZone, Empty, Loading, momentIn, PageFrame, useDeadline, useDevState, useFocusOnceLoaded, useSignIn, weekName, type SaveOutcome } from "../../parts";
 import { PATHS } from "../../paths";
+import { useClock } from "../../server/useClock";
 import { TERMS_VERSION } from "../../../shared/legal";
 import { REGION, REGION_SEASON } from "../../../shared/region";
-import { COMPETITION_ID, NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtures";
-import { FrontDoor, type FrontDoorProps, type SavedTeam } from "./FrontDoor";
+import { COMPETITION_ID, NAME_MAX, PART_SQUAD, PLAYERS, RULES, SERIES, TEAMS, WEEK } from "./fixtures";
+import { FrontDoor, Head, type FrontDoorProps, type SavedTeam } from "./FrontDoor";
 import { forgetGuestSquad, forgetInviteCode, keepGuestSquad, keepInviteCode, onwardGo, readGuestSquad, readInviteCode, withStorage } from "./guestSquad";
 import { countryFrom, EMPTY_SQUAD, guestPlayerOf } from "./pick";
 import { savedOrRefused } from "./save";
@@ -41,6 +42,8 @@ const forgetKept = () =>
 function useGuest() {
   const dev = useDevState({ part: PART_SQUAD });
   return {
+    // The part-picked picture has the Jungle's slot in play.
+    ...(dev && { initialInPlay: "jng" as const }),
     signIn: useSignIn(),
     countries: COUNTRIES,
     country: countryFrom(typeof navigator === "undefined" ? undefined : navigator.language, COUNTRIES),
@@ -54,7 +57,7 @@ function Shut({ loading }: { loading: boolean }) {
   useFocusOnceLoaded();
   return (
     <PageFrame screen="pick-team-signed-out" account={null}>
-      <PageHead title={WORDS.title} hangul={WORDS.hangul} />
+      <Head />
       {loading ? <Loading label={WORDS.loading} /> : <Empty title={WORDS.shut} line={WORDS.shutLine} />}
     </PageFrame>
   );
@@ -93,6 +96,9 @@ function ServerFrontDoor() {
   }, [hasTeam, onward]);
 
   const players = useMemo(() => read?.picks.map(guestPlayerOf) ?? [], [read]);
+  // The countdown to the deadline, by the sim's clock on the sim (Craig's tester, 24 Dec 2026: a deadline with no countdown).
+  const now = useClock(read?.simNow ?? null);
+  const due = useDeadline({ at: new Date(read?.deadline ?? 0).toISOString(), local: "", countdown: "" }, null, now);
   if (read === undefined || hasTeam === true) return <Shut loading />;
   if (read === null) return <Shut loading={false} />;
 
@@ -113,12 +119,12 @@ function ServerFrontDoor() {
       {...guest}
       players={players}
       rules={read.rules}
-      next={{}}
+      series={{}}
       teams={[...new Set(players.map((p) => p.team))].sort()}
       favouriteTeams={read.teams.map(({ id, code }) => teamOption(id, code))}
       competition={read.split ?? REGION.name}
       week={weekName(read.gameweek)}
-      deadline={{ local: momentIn(read.deadline, browserZone()) }}
+      deadline={{ local: momentIn(read.deadline, browserZone()), countdown: due.countdown }}
       nameMax={read.nameMax}
       onSave={onSave}
       onJoined={onward}
@@ -130,11 +136,11 @@ function ServerFrontDoor() {
 const MADE_UP_TEAMS = (Object.keys(TEAM_NAMES) as TeamCode[]).map((code) => teamOption(code, code));
 
 /** Without Convex (dev with no deployment, tests): the made-up Week 4, and Save team stores nothing. */
-export const MADE_UP: Omit<FrontDoorProps, "countries" | "country" | "initialSquad"> = {
+export const MADE_UP: Omit<FrontDoorProps, "countries" | "country" | "initialSquad" | "initialInPlay"> = {
   ...WEEK,
   players: PLAYERS,
   rules: RULES,
-  next: NEXT,
+  series: SERIES,
   teams: TEAMS,
   favouriteTeams: MADE_UP_TEAMS,
   nameMax: NAME_MAX,

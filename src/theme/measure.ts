@@ -270,4 +270,24 @@ export const measure = {
   pickBackdrop: 452,
   pickBackdropPhone: 150,
   pickBackdropPhoneH: 46,
+  /** The quiet key (approved/front-door/): its plus or cross on the tint, and its height beside a slot's price. */
+  quietKey: 40,
+  quietKeySlot: 34,
+  /** An empty slot: as tall as a picked one, and the role's icon large in the place the shirt goes. */
+  slotEmpty: 334,
+  slotEmptyIcon: 60,
+  /** The front door (approved/front-door/): the player list's column with the rule's room, the least it narrows to,
+   *  and what the window keeps for the seven slots, the page's sides and the gap before the list gives way; the head's
+   *  deadline, and its backdrop on a phone; a row of the list; a role's chip, a picker and the search, and a chip on a
+   *  phone; a picker's caret. */
+  doorList: 380,
+  doorListMin: 320,
+  doorRest: 986,
+  doorDue: 355,
+  doorBackdropPhoneH: 82,
+  doorRow: 54,
+  doorField: 44,
+  doorChipPhone: 58,
+  doorCaretW: 10,
+  doorCaretH: 7,
 } as const;

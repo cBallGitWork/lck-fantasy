@@ -1,27 +1,23 @@
 import { useState } from "react";
-import { Deadline, LeaveGuard, PageFrame, PageHead, useAnnounce, useDeadline, useToast, ViewToggle, type DeadlineAt, type SaveOutcome } from "../../parts";
+import { cx, DeadlineHead, hitPts, LeaveGuard, LinkGo, MainAction, PageFrame, SaveBar, sum, useAnnounce, useDeadline, useToast, type DeadlineAt, type SaveOutcome } from "../../parts";
 import { PATHS } from "../../paths";
-import { RIFT_VIEW, type SquadSlot } from "../../rift";
+import type { SquadSlot } from "../../rift";
+import { Buffs, type TransferBuff } from "./Buffs";
 import type { CardFacts } from "./card";
 import { ConfirmSheet } from "./ConfirmSheet";
 import { Confirmed } from "./Confirmed";
 import { reviewBlock, type Confirm } from "./confirm";
 import { bankNow, freeLeft, freeShown, freeUsed, hitOf, pendingHit } from "./costs";
-import { byRole, lineupIds, type SlotHolder } from "./lineup";
+import { holdersOf, lineupIds, type SlotHolder } from "./lineup";
 import { firstFilters, roleFilterFor, type ListFilters } from "./list";
 import { add, EMPTY_PLAN, inSlot, isMade, moves, outOf, remove, restore, slotHolding, type ListPlayer, type Note, type Plan, type SquadPlayer, type Step, type TransferRules } from "./plan";
 import type { Fixture } from "./weekAgainst";
 import { PlayerList } from "./PlayerList";
-import { RiftSquad } from "./RiftSquad";
-import { SquadList } from "./SquadList";
-import { TransferCard } from "./TransferCard";
+import { Bench, Starters } from "./Squad";
+import { TransferCard, TransferFoot, type CardKey } from "./TransferCard";
 import "./transfers.css";
-import { WORDS } from "./words";
-import { YourTransfers } from "./YourTransfers";
-
-/** Transfers' two views: the nine on the Rift, or listed by role (Craig, 16 Nov 2026). */
-export const TRANSFER_VIEWS = [RIFT_VIEW, WORDS.listView] as const;
-export type View = (typeof TRANSFER_VIEWS)[number];
+import { transfersReady, WORDS } from "./words";
+import { Money, YourTransfers } from "./YourTransfers";
 
 /** Why Confirm is off, and until when, in ms: null until the page's data says otherwise. */
 export interface Shut {
@@ -35,10 +31,11 @@ const DONE = Promise.resolve<SaveOutcome>({ saved: true });
 export interface TransfersPageProps {
   /** The account menu's team name. */
   account: string;
+  /** The split's name, which the head no longer says (approved/transfers/): kept for whoever reads the week's data. */
   competition: string;
   /** `Week 4`. */
   week: string;
-  /** The last week whose points the List view shows; null in the first. */
+  /** The last week with points; null in the first. No part of the page shows it since List view went. */
   lastWeek: number | null;
   /** This week's deadline, the one Confirm is for. */
   deadline: DeadlineAt & { countdown: string };
@@ -60,9 +57,6 @@ export interface TransfersPageProps {
   initialPlan?: Plan;
   /** A player not in the nine, picked as a card's Buy opens Transfers: his card shows and the list is on his role. */
   picked?: string;
-  /** The manager's last choice; Rift view on his first visit (spec/12). */
-  view?: View;
-  onViewChange?: (view: View) => void;
   /** Opens on the confirm sheet. */
   reviewing?: boolean;
   /** Confirm is off, and why: just after a deadline, while next week loads and prices move, or between the splits (spec/03). */
@@ -70,6 +64,12 @@ export interface TransfersPageProps {
   /** Each transfer by id, and the nine after them, arranged by role: done, or why not. */
   onConfirm?: (transfers: { out: string; in: string }[], lineup: Record<SquadSlot, string>) => Promise<SaveOutcome>;
   onUndo?: (confirmId: string) => Promise<SaveOutcome>;
+  /** The buffs played from this page (spec/06), where the page is given them; the section is not drawn without. */
+  buffs?: readonly TransferBuff[];
+  /** A buff's sheet open, by its name. */
+  asking?: string;
+  /** Plays a buff by name, from its sheet: done, or why not. */
+  onPlayBuff?: (name: string) => Promise<SaveOutcome>;
 }
 
 /** Whose card shows before any tap: the latest bought, else the player just sold, else no one. */
@@ -79,10 +79,12 @@ function firstShown(squad: SquadPlayer[], plan: Plan): string | null {
 }
 
 /**
- * Transfers (docs/design/approved/transfers/): the title line with the week, the deadline and the views;
- * the Rift with all nine by role (or List view's table) and beside it Your transfers and Confirmed; the
- * tapped player's card under both; the player list in the side column. The main column stays on screen
- * while the list scrolls. A confirm refused says why and keeps the plan.
+ * Transfers (docs/design/approved/transfers/): the head with the week, the deadline and its countdown; under a heavy
+ * rule the money over the seven starters and the bench, and at the right the player list; under both a band with the
+ * player's card, the change waiting, the week's confirms and the buffs; and the save bar pinned to the window's foot.
+ * On a phone the squad is short rows, then the list, and a tapped player has the foot's one row in his card's place;
+ * a second tap on him, or his key, gives the save bar back.
+ * A confirm refused says why and keeps the plan.
  */
 export function TransfersPage(props: TransfersPageProps) {
   const { squad, rules, fixtures } = props;
@@ -98,7 +100,6 @@ export function TransfersPage(props: TransfersPageProps) {
   const [planned, setPlanned] = useState({ for: openFor, plan: props.initialPlan ?? EMPTY_PLAN });
   const plan = planned.for === madeFor ? planned.plan : EMPTY_PLAN;
   const setPlan = (next: Plan) => setPlanned({ for: madeFor, plan: next });
-  const [view, setView] = useState<View>(props.view ?? RIFT_VIEW);
   /** The confirm sheet, open for the plan it was opened on: a deadline passing closes it with the plan. */
   const [reviewingFor, setReviewingFor] = useState(props.reviewing ? openFor : null);
   const reviewing = reviewingFor === madeFor;
@@ -108,9 +109,13 @@ export function TransfersPage(props: TransfersPageProps) {
   const note = noted.for === madeFor ? noted.note : null;
   const setNote = (next: Note | null) => setNoted({ for: madeFor, note: next });
   const picked = props.players.find((p) => p.id === props.picked);
+  /** Whose card shows, and whether a tap chose him: a tapped player's slot is framed or his row marked. Before any tap the card is the latest step's. */
   const [shown, setShown] = useState<string | null>(() => picked?.id ?? firstShown(squad, plan));
+  const [byTap, setByTap] = useState(picked !== undefined);
+  const tapped = byTap ? shown : null;
   const [filters, setFilters] = useState<ListFilters>(() => firstFilters(props.players, picked?.role ?? roleFilterFor(squad, plan)));
   const [sending, setSending] = useState(false);
+  const [asking, setAsking] = useState<string | null>(props.asking ?? null);
   const { toast, say } = useToast();
 
   const all = moves(squad, plan);
@@ -118,16 +123,20 @@ export function TransfersPage(props: TransfersPageProps) {
   const made = done.length;
   const hit = pendingHit(rules, made);
   const bank = bankNow(squad, plan, rules.bank);
-  const groups = byRole(squad, plan);
+  const holders = holdersOf(squad, plan);
   const card = shown ? [...squad, ...props.players].find((p) => p.id === shown) : undefined;
   const bought = new Set(done.map((m) => m.in.id));
   const isNew = (holder: SlotHolder) => !holder.empty && bought.has(holder.player.id);
-  const show = (holder: SlotHolder) => setShown(holder.player.id);
+  /** A tap shows a player's card; a second tap on him lets him go, his card staying. */
+  const tap = (id: string) => {
+    setByTap(tapped !== id);
+    setShown(id);
+  };
 
   /**
-   * A step taken: the plan after it; the list moves to a newly sold player's role; his card shows.
-   * What it did, or why not, is said at the list's top (Craig, 26 Nov 2026), a sale's and a restore's
-   * too, so it never still names a buy a later step undid. The line is a live region, so it is read out.
+   * A step taken: the plan after it; the list moves to a newly sold player's role; his card shows, with no tap
+   * on it. What it did, or why not, is said at the list's top (Craig, 26 Nov 2026), a sale's and a
+   * restore's too, so it never still names a buy a later step undid. The line is a live region, so it is read out.
    */
   const take = (step: Step, who: string) => {
     setNote(step);
@@ -135,6 +144,7 @@ export function TransfersPage(props: TransfersPageProps) {
     if (step.plan.replacing && step.plan.replacing !== plan.replacing) setFilters({ ...filters, role: roleFilterFor(squad, step.plan) });
     setPlan(step.plan);
     setShown(who);
+    setByTap(false);
   };
   const sell = (slot: SquadSlot) => take(remove(squad, plan, slot), (inSlot(squad, plan, slot) ?? outOf(squad, slot)).id);
   const putBack = (slot: SquadSlot) => take(restore(squad, plan, slot, rules), outOf(squad, slot).id);
@@ -145,17 +155,20 @@ export function TransfersPage(props: TransfersPageProps) {
     setPlan(next);
     setFilters({ ...filters, role: roleFilterFor(squad, next) });
   };
-  /** The card's one key: `× Sell` for one of the nine, `+ Buy` for anyone else. */
-  const cardKey = (p: ListPlayer) => {
+  /** The card's one key: `× Sell` for one of the nine, `Put back` for one whose slot stands empty, `+ Buy` for anyone else. */
+  const cardKey = (p: ListPlayer): { does: CardKey; onKey: () => void } => {
     const slot = slotHolding(squad, plan, p.id);
-    if (slot) sell(slot);
-    else buy(p);
+    if (slot) return { does: "sell", onKey: () => sell(slot) };
+    const own = squad.find((one) => one.id === p.id)?.slot;
+    if (own && inSlot(squad, plan, own) === null) return { does: "putBack", onKey: () => putBack(own) };
+    return { does: "buy", onKey: () => buy(p) };
   };
   const reset = () => {
     setPlan(EMPTY_PLAN);
     setNote(null);
+    setByTap(false);
   };
-  /** A confirm or an Undo on its way, one at a time: whether it was done, and if not why, said. */
+  /** A confirm, an Undo or a buff on its way, one at a time: whether it was done, and if not why, said. */
   const send = async (answer: Promise<SaveOutcome>) => {
     setSending(true);
     const outcome = await answer;
@@ -177,74 +190,75 @@ export function TransfersPage(props: TransfersPageProps) {
     reset();
     void send(props.onUndo?.(id) ?? DONE);
   };
+  const playBuff = async (name: string) => {
+    await send(props.onPlayBuff?.(name) ?? DONE);
+    setAsking(null);
+  };
   const now = props.now?.();
   const shut = props.shut && (props.shut.until === null || now === undefined || now < props.shut.until) ? props.shut.why : undefined;
-  const chooseView = (next: View) => {
-    setView(next);
-    props.onViewChange?.(next);
-  };
-
-  const side = (
-    <>
-      <PlayerList {...props} plan={plan} filters={filters} note={note} shown={shown} onFilters={setFilters} onShow={(p) => setShown(p.id)} onBuy={buy} />
-    </>
-  );
+  const block = deadline.passed ? WORDS.loading : (shut ?? reviewBlock(squad, plan, rules));
+  const squadProps = { holders, fixtures, tapped, isNew, onShow: (holder: SlotHolder) => tap(holder.player.id), onSell: sell, onFill: fill, onBack: putBack };
+  const weekHit = sum(props.confirms.map((c) => c.hit));
+  /** The tapped player's row in a phone's foot, in his card's place. */
+  const tappedCard = tapped && card ? { player: card, ...cardKey(card) } : undefined;
+  const draft = all.map((m, i) => ({ ...m, hit: hitOf(rules, all.slice(0, i).filter(isMade).length) }));
+  const under = card !== undefined || draft.length > 0 || props.confirms.length > 0 || props.buffs !== undefined;
 
   return (
-    <PageFrame screen="transfers" active="transfers" account={props.account} side={side} wideSide stackNarrow>
-      <PageHead
-        title={WORDS.title}
-        hangul={WORDS.hangul}
-        link={{ label: WORDS.priceChanges, go: { to: PATHS.priceChanges } }}
-        line={
-          <>
-            <span className="page-head__line-week quiet">
-              {props.competition} {props.week}
-            </span>
-            <span className="page-head__deadline">
-              <Deadline local={deadline.local} countdown={deadline.countdown} />
-            </span>
-            <span className="page-head__views">
-              <ViewToggle options={TRANSFER_VIEWS} chosen={view} onChoose={chooseView} label={WORDS.view} />
-            </span>
-          </>
-        }
-      />
-      <div className="transfers__object">
-        {view === RIFT_VIEW ? (
-          <RiftSquad groups={groups} fixtures={fixtures} shown={shown} isNew={isNew} onShow={show} onSell={sell} onFill={fill} onBack={putBack} />
-        ) : (
-          <SquadList
-            groups={groups}
-            fixtures={fixtures}
-            lastWeek={props.lastWeek}
-            shown={shown}
-            isNew={isNew}
-            onShow={show}
-            onTap={(holder) => (holder.empty ? putBack(holder.slot) : sell(holder.slot))}
-          />
-        )}
-        <div className="transfers__column">
-          <YourTransfers
-            free={freeShown(rules, freeLeft(rules, made))}
-            hit={hit}
-            bank={bank}
-            draft={all.map((m, i) => ({ ...m, hit: hitOf(rules, all.slice(0, i).filter(isMade).length) }))}
-            block={deadline.passed ? WORDS.loading : (shut ?? reviewBlock(squad, plan, rules))}
-            onReset={reset}
-            onReview={() => setReviewing(true)}
-          />
-          <Confirmed
-            week={props.week}
-            confirms={props.confirms}
-            sending={sending}
-            onUndo={undo}
-          />
+    <PageFrame screen="transfers" active="transfers" account={props.account}>
+      <DeadlineHead title={WORDS.title} week={props.week} local={deadline.local} countdown={deadline.countdown} wide>
+        <LinkGo go={{ to: PATHS.priceChanges }}>{WORDS.priceChanges}</LinkGo>
+      </DeadlineHead>
+      <div className="transfers__work">
+        <div className="transfers__stage">
+          <Money bank={bank} free={freeShown(rules, freeLeft(rules, made))} hit={hit} />
+          <Starters {...squadProps} />
+          <Bench {...squadProps} />
         </div>
+        <div className="transfers__side">
+          <PlayerList {...props} plan={plan} filters={filters} note={note} tapped={tapped} onFilters={setFilters} onShow={(p) => tap(p.id)} onBuy={buy} />
+        </div>
+        {under && (
+          <div className={cx("transfers__under", card === undefined && "transfers__under--bare")}>
+            {card && <TransferCard player={card} facts={props.cards[card.id]} {...cardKey(card)} />}
+            <div className="transfers__stack">
+              <YourTransfers draft={draft} />
+              <Confirmed week={props.week} confirms={props.confirms} hitPoints={rules.hitPoints} sending={sending} onUndo={undo} />
+              {props.buffs && (
+                <Buffs
+                  buffs={props.buffs}
+                  week={props.week}
+                  weekHit={weekHit > 0 ? hitPts(weekHit) : undefined}
+                  asking={asking}
+                  sending={sending}
+                  onAsk={setAsking}
+                  onBack={() => setAsking(null)}
+                  onPlay={(name) => void playBuff(name)}
+                />
+              )}
+            </div>
+          </div>
+        )}
       </div>
+      <SaveBar
+        aside="pickCard"
+        label={WORDS.saveLabel}
+        count={block ?? transfersReady(made)}
+        over={tappedCard && <TransferFoot {...tappedCard} />}
+        apart={
+          // With nothing to clear Reset stands grey, as Pick Team's, and does nothing.
+          <button type="button" className={cx("transfers__reset key-bare hover-line", all.length === 0 && "transfers__reset--idle")} onClick={reset}>
+            {WORDS.reset}
+          </button>
+        }
+      >
+        {/* Why it is off leads the bar, so the key's own reason stays empty. */}
+        <MainAction wide tall disabledReason={block === undefined ? undefined : ""} onClick={() => setReviewing(true)}>
+          {WORDS.review}
+        </MainAction>
+      </SaveBar>
       {/* A sale or a buy not yet confirmed asks before the page is left (spec/12). */}
       <LeaveGuard unsaved={all.length > 0} />
-      {card && <TransferCard player={card} facts={props.cards[card.id]} mine={slotHolding(squad, plan, card.id) !== undefined} onKey={() => cardKey(card)} />}
       {reviewing && (
         <ConfirmSheet
           transfers={done}

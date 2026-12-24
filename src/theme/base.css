@@ -180,12 +180,14 @@ button:hover .hover-line {
   text-decoration-thickness: var(--m-rule);
   text-underline-offset: var(--s-1);
 }
-/* A key that can't be pressed is grey: quiet words and a quiet line, no fill (plate.md, Parts, Keys). Put on
+/* A key that can't be pressed is grey: quiet words and a quiet line, no fill, its words quieter by weight
+   too, as the league sets it (plate.md, Parts, Keys; approved/front-door/, What binds 19). Put on
    the disabled key; `:disabled` lets it win over the key's own look, whose CSS loads later. */
 .key-off:disabled {
   color: var(--off-ink);
   background: none;
   border-color: var(--rule);
+  font-weight: var(--w-off);
   cursor: default;
 }
 /* A counted figure, boxed: a game's points that count. */

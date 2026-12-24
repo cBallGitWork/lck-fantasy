@@ -196,6 +196,12 @@ export const cancelBuff = (buff: string) => `${WORDS.cancel} ${buff}`;
 /** A buff's state under its name (plate.md, A buff); one played earlier says its week. Never a count. */
 export const BUFF_STATE = { available: "Available", on: "On this week", unavailable: "Unavailable" } as const;
 
+/** `Unavailable, already unlimited`: a greyed buff with why (approved/transfers/, What binds 16). */
+export const unavailableFor = (why: string) => `${BUFF_STATE.unavailable}, ${why}`;
+
+/** The sheet that asks before a buff plays: its title, `Play Double Captain?`. */
+export const askBuff = (buff: string) => `${playBuff(buff)}?`;
+
 /** `Played Week 3`. */
 export const playedWeek = (week: number) => `Played ${weekName(week)}`;
 
@@ -278,3 +284,6 @@ export const starterSaid = (team: string, name: string, facts: readonly string[]
 
 /** A series' row as a screen reader says its link: `T1 v KT, Wed 10:30am`. */
 export const seriesSaid = (home: string, away: string, when: string) => `${faceOff(home, away)}, ${when}`;
+
+/** An empty slot as a screen reader says its key: `Jungle, empty`; the Flex and a bench place with what they take, `Flex, Any role, empty`. */
+export const emptySaid = (place: string, takes: string) => [...new Set([place, takes]), "empty"].join(", ");

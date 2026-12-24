@@ -1,7 +1,7 @@
-import type { Score, SeriesRow, SeriesState, WeekNav } from "../../parts";
+import type { Score, SeriesRow, SeriesState, Standing, WeekNav } from "../../parts";
 import type { Mark, PersonRole, RoleKey, SlotKey } from "../../rift";
 import type { Kda, LineWord } from "../../fixtures/week3";
-import type { Tier, TierGaps } from "../../../convex/leagues/tiers";
+import type { TierGaps } from "../../../convex/leagues/tiers";
 
 /** One game a player played: its champion, won or lost (neither while live), its points, and whether it counts. */
 export interface PointsGame {
@@ -48,8 +48,6 @@ export type PointsSeries = StartedSeries | ComingSeries;
 
 export interface PointsPlayer {
   name: string;
-  /** None where no data holds it yet. */
-  hangul?: string;
   team: string;
   role: PersonRole;
   /** The id his player or coach card is reached by. */
@@ -84,9 +82,7 @@ export interface WeekPick {
 
 interface LeagueRank {
   name: string;
-  /** Overall's tier after its name (`Overall · Emerald I`). */
-  tier?: Tier;
-  /** A dash before you hold one. */
+  /** A plain number; a dash before you hold one. */
   rank: string;
   /** Places moved: up when positive; null when it held. */
   move: number | null;
@@ -95,12 +91,12 @@ interface LeagueRank {
 /** Everything Points shows. */
 export interface PointsData {
   team: string;
-  /** The team's banner, where it has one. */
-  hangul?: string;
   week: WeekNav;
   /** The week's number, for Highest's link to that manager's week. */
   weekNumber: number;
   total: number;
+  /** What the week's extra transfers took off the total, and how many they were: the hit's points over the season's points a transfer. None in a week with no hit. */
+  hit?: { points: number; transfers: number };
   /** All the week's points are final. */
   final: boolean;
   /** Null before anyone has scored: a dash (Craig, 9 Dec 2026). */
@@ -113,10 +109,11 @@ export interface PointsData {
   bench: PointsPlayer[];
   /** No Flop row until a starter has played (Craig, 9 Dec 2026). */
   yourWeek: WeekPick[];
+  /** Your place on Overall, in the head; none before you are in its table. */
+  overall?: Standing;
+  /** Every league but Overall. */
   leagues: LeagueRank[];
   /** The points to your next Overall tier and your room over the tier below (spec/08); none above Challenger, none below Iron IV, neither while Unranked. */
   tierGaps: TierGaps;
   series: readonly SeriesRow[];
 }
-
-export { VIEWS as POINTS_VIEWS, type BoardView as PointsView } from "../../rift";

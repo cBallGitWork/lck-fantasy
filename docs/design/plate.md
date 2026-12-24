@@ -79,6 +79,7 @@ this table.
 | `--off-ink` | pale sky at 74% | navy at 90% | an off key's words, a figure that doesn't count |
 | `--lower`, `--lower-far` | pale sky at 60% | navy at 80%, navy at 70% | the lower figure of a pair in Compare, the second player's a step thinner where the LEC's ground is paler |
 | `--lower-head`, `--lower-head-far` | pale sky at 84% | navy at 86%, navy at 78% | the same in Compare's head figure, on its backdrop |
+| `--off-on-bar` | pale sky at 74% | #0B1238 | a figure that doesn't count, on the quiet tint: a dropped game in a player's week |
 | `--bar` | pale sky at 10% | navy at 10% | the quiet tint: a row's ground, the phone's nav rows, small tiles and keys |
 | `--mine` | pale sky at 15% | white at 36% | the lifted ground of a row that is yours |
 | `--rule` | pale sky at 28% | navy at 30% | thin rules |
@@ -87,7 +88,7 @@ this table.
 | `--plate` | #353058 | #0B1238 | the dark plate: the warning's bar, a tile's strip |
 | `--plate-ink`, `--plate-quiet` | #FFFFFF, #DEE1F3 | #FFFFFF, #C9D5EC | words on the plate, and its quieter words |
 | `--chip` | #0E0B1D | #FFFFFF | the flat chip under a rise or a fall |
-| `--series-square` | #0E0B1D | navy at 10% | Series' quiet square: under a game's points and an event's mark |
+| `--series-square` | #0E0B1D | navy at 10% | the quiet square: under a game's points and an event's mark on Series, a game's W or L and a group's mark on Points |
 | `--up`, `--down` | #3DD68C, #FF5C61 | #08733A, #C2182B | a rise and a fall, with ▲ or ▼ |
 | `--star` | #FFD24A | #8A5F00 | Star's star |
 | `--lit`, `--lit-ink` | #5145C8, #FFFFFF | #0B1238, #FFFFFF | yours inside a line: the lit chip, the lit time of a series you have players in |

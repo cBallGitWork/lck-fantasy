@@ -6,18 +6,18 @@ import { MyWeek } from "../../server/MyWeek";
 import type { Refusal } from "../../server/week";
 import { opening, type Asked } from "./opening";
 import { dataOf, refusedLine, sentTransfers } from "./server";
-import { TransfersPage, type View } from "./TransfersPage";
-import { FAILED, WORDS } from "./words";
+import { TransfersPage } from "./TransfersPage";
+import { FAILED } from "./words";
 
 /**
  * Transfers on the server (spec/03, spec/12): the manager's own squad at what each sells for, everyone on sale
  * at today's price, and a confirm and its Undo stored. `asked` is who the address sells or buys.
  */
-export function ServerTransfers({ asked, view, onView }: { asked: Asked; view: View; onView: (view: View) => void }) {
+export function ServerTransfers({ asked }: { asked: Asked }) {
   const confirmTransfers = useMutation(api.squads.weekStore.confirmTransfers);
   const undoTransfers = useMutation(api.squads.weekStore.undoTransfers);
   return (
-    <MyWeek page="transfers" hangul={WORDS.hangul}>
+    <MyWeek page="transfers">
       {({ week, market, schedule, now, zone }) => {
         const data = dataOf(week, market, schedule, zone);
         const open = { ...REGION_SEASON, gameweek: week.gameweek };
@@ -26,8 +26,6 @@ export function ServerTransfers({ asked, view, onView }: { asked: Asked; view: V
           <TransfersPage
             {...data}
             {...opening(asked, data.squad)}
-            view={view}
-            onViewChange={onView}
             now={now}
             onConfirm={(transfers) => answer("confirm", () => confirmTransfers({ ...open, transfers: sentTransfers(transfers, week, market.picks) }))}
             onUndo={(id) => answer("undo", () => undoTransfers({ ...open, confirm: Number(id) }))}

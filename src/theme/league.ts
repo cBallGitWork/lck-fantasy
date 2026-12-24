@@ -14,6 +14,7 @@ type LeagueColour =
   | "lowerFar"
   | "lowerHead"
   | "lowerHeadFar"
+  | "offOnBar"
   | "bar"
   | "mine"
   | "rule"
@@ -41,6 +42,10 @@ type LeagueColour =
 
 export type League = {
   color: Record<LeagueColour, string>;
+  weight: {
+    /** An off key's words. */
+    off: number;
+  };
   font: {
     /** Everything but the display face's jobs. Its figures are tabular (base.css). */
     sans: string;
@@ -77,6 +82,8 @@ const lck: League = {
     lowerFar: "rgba(222, 225, 243, 0.6)",
     lowerHead: "rgba(222, 225, 243, 0.84)",
     lowerHeadFar: "rgba(222, 225, 243, 0.84)",
+    /** A figure that doesn't count, on the quiet tint (a dropped game in a player's week on Points). */
+    offOnBar: "rgba(222, 225, 243, 0.74)",
     /** The quiet tint: a row's ground, the phone's nav rows, small tiles and keys. */
     bar: "rgba(222, 225, 243, 0.1)",
     /** The lifted ground of a row that is yours. */
@@ -118,9 +125,10 @@ const lck: League = {
     /** The backdrop behind a page's head figure: the brush stroke's two tones. */
     motifA: "rgba(96, 82, 230, 0.62)",
     motifB: "rgba(222, 225, 243, 0.16)",
-    /** Series' quiet square, under a game's points and a scoring line's mark (approved/series/, What binds 7 and 12). */
+    /** The quiet square: Series', under a game's points and a scoring line's mark (approved/series/, What binds 7 and 12); Points', under a game's W or L and a group's mark (approved/points/). */
     seriesSquare: "#0E0B1D",
   },
+  weight: { off: 600 },
   font,
 };
 
@@ -142,6 +150,8 @@ const lec: League = {
     lowerFar: "rgba(11, 18, 56, 0.7)",
     lowerHead: "rgba(11, 18, 56, 0.86)",
     lowerHeadFar: "rgba(11, 18, 56, 0.78)",
+    /** The navy stays whole on the tint, to keep 4.5:1 at the ground's blue end: weight does the telling (approved/points/, What binds 16). */
+    offOnBar: "#0B1238",
     bar: "rgba(11, 18, 56, 0.1)",
     /** A pale fill here, never a dark plate. */
     mine: "rgba(255, 255, 255, 0.36)",
@@ -173,6 +183,8 @@ const lec: League = {
     /** Quiet here too: the white chip is kept for a fall. */
     seriesSquare: "rgba(11, 18, 56, 0.1)",
   },
+  /** Off words can't go paler on this ground and keep 4.5:1, so they are quiet by their weight (approved/front-door/, What binds 19). */
+  weight: { off: 400 },
   font,
 };
 

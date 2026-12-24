@@ -3,7 +3,7 @@
 // is one of, the squad rules and the deadline the new team first scores from. Public: a guest reads it.
 import type { Id } from "../_generated/dataModel";
 import { query } from "../_generated/server";
-import { now } from "../admin/clock";
+import { isSim, now } from "../admin/clock";
 import { requirePrice } from "../squads/budget";
 import type { Pick } from "../squads/squad";
 import { findSeason, pickName, seasonArgs } from "../world/season";
@@ -19,7 +19,8 @@ export const frontDoor = query({
     const found = await findSeason(ctx, args.competition, args.year);
     if (found === null) return null;
     const { season } = found;
-    const market = await signUpMarket(ctx, args.competition, season, await now(ctx));
+    const at = await now(ctx);
+    const market = await signUpMarket(ctx, args.competition, season, at);
     if (market === null) return null;
     const { settings } = season;
     const { gameweek } = market;
@@ -27,6 +28,8 @@ export const frontDoor = query({
       [...market.roster.values()].map(async (pick) => ({ ...pick, won: requirePrice(pick, market.prices), name: await pickName(ctx, args, pick) })),
     );
     return {
+      /** The sim's moment, which its deadline is on; null on the real site, where a page has the real time. */
+      simNow: isSim() ? at : null,
       split: season.splits.find((split) => split.number === gameweek.split)?.name ?? null,
       gameweek: gameweek.number,
       deadline: gameweek.deadline,

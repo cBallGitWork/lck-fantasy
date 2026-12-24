@@ -33,7 +33,7 @@ import { SEASON_PLAYERS, SPANS } from "./stats/fixtures";
 import { START_VIEW } from "./stats/stats";
 import { StatsPage } from "./stats/StatsPage";
 import { TRANSFERS_PICTURE } from "./transfers/fixtures";
-import { TRANSFER_VIEWS, TransfersPage } from "./transfers/TransfersPage";
+import { TransfersPage } from "./transfers/TransfersPage";
 
 /** Every figure the pages' data holds points under. */
 const POINT_KEYS = new Set(["points", "total", "before", "weekPoints", "pointsSoFar", "you", "yours"]);
@@ -55,8 +55,8 @@ const picker = { streams: STREAMS, picked: DEFAULT_STREAM, onPick: noop };
 const following = { onCheer: noop, onAccept: noop, onDecline: noop, onUnfollow: noop, onRemove: noop, onBlock: noop };
 
 test.each([
-  ["Points, a player's card open", <PointsPage data={belowZero(POINTS_FIXTURE)} view="Rift view" open="Faker" />],
-  ["Points in Card view", <PointsPage data={belowZero(POINTS_FIXTURE)} view="Card view" />],
+  ["Points, a player's week open", <PointsPage data={belowZero(POINTS_FIXTURE)} open="Faker" />],
+  ["Points, a bench player's week open", <PointsPage data={belowZero(POINTS_FIXTURE)} open="Cuzz" />],
   ["Perfect game", <PerfectGame game={belowZero(PERFECT_WEEK3)} view="Rift view" selected="flex" onSelect={noop} />],
   ["Perfect game in Card view", <PerfectGame game={belowZero(PERFECT_WEEK3)} view="Card view" />],
   ["Home, a series live", <Home data={belowZero(HOME_LIVE)} />],
@@ -77,7 +77,7 @@ test.each([
   ["Stats", <StatsPage account={null} view={START_VIEW} rows={belowZero(SEASON_PLAYERS)} spans={SPANS} onChange={noop} />],
   ["Pick Team, a player's card open", <PickTeamView data={{ ...PICK_TEAM_DATA, players: pickPlayersBelowZero }} state={PICK_TEAM_STATES.pick} dispatch={noop} />],
   ["Transfers", <TransfersPage {...TRANSFERS_PICTURE} squad={belowZero(TRANSFERS_PICTURE.squad)} players={belowZero(TRANSFERS_PICTURE.players)} />],
-  ["Transfers' List view", <TransfersPage {...TRANSFERS_PICTURE} squad={belowZero(TRANSFERS_PICTURE.squad)} view={TRANSFER_VIEWS[1]} />],
+  ["Transfers' card", <TransfersPage {...TRANSFERS_PICTURE} cards={belowZero(TRANSFERS_PICTURE.cards)} />],
 ])("points below zero read −7, never -7, on %s", (_, page) => {
   const out = plain(html(page));
   expect(out.match(/.{0,20}-\d.{0,10}/g) ?? []).toEqual([]);

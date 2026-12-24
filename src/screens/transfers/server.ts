@@ -4,15 +4,13 @@ import type { FunctionArgs } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import type { WeekSeries } from "../../../convex/gameweeks/liveWeek";
 import { pickKey, type Pick } from "../../../convex/squads/squad";
-import { addTo } from "../../../shared/addTo";
 import { momentIn, refusalLine, timeIn, weekName } from "../../parts";
 import { RIFT_SLOT_OF, SQUAD_SLOTS } from "../../rift";
-import { known } from "../../server/liveWeek";
+import { teamSeries } from "../../server/liveWeek";
 import { heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
 import type { Confirm } from "./confirm";
 import type { ListPlayer } from "./plan";
 import type { Shut, TransfersPageProps } from "./TransfersPage";
-import type { Fixture } from "./weekAgainst";
 import { FAILED, NEW_TEAM_FIRST, NOT_DONE, opensOn, REFUSED_WHY, triesTill, WORDS } from "./words";
 
 type SentTransfers = FunctionArgs<typeof api.squads.weekStore.confirmTransfers>["transfers"];
@@ -28,13 +26,13 @@ const playerOf = (pick: Pick, name: string, priceWon: number): ListPlayer => ({
  */
 function confirmsOf({ transfers }: ServerWeek, names: ReadonlyMap<string, string>, zone: string): Confirm[] {
   const { confirms, hits, hitPoints } = transfers;
-  const nameOf = (pick: Pick) => names.get(pickKey(pick)) ?? pick.id;
+  const who = (pick: Pick) => ({ name: names.get(pickKey(pick)) ?? pick.id, team: pick.teamId });
   let free = confirms.reduce((made, one) => made + one.transfers.length, 0) - hits;
   return confirms.map(({ confirm, at, transfers: made }) => {
     const paid = Math.max(0, made.length - free);
     free = Math.max(0, free - made.length);
     const when = new Date(at).toISOString();
-    return { id: String(confirm), at: when, ...timeIn(when, zone), moves: made.map((m) => ({ out: nameOf(m.out), in: nameOf(m.in) })), hit: paid * hitPoints };
+    return { id: String(confirm), at: when, ...timeIn(when, zone), moves: made.map((m) => ({ out: who(m.out), in: who(m.in) })), hit: paid * hitPoints };
   });
 }
 
@@ -42,19 +40,6 @@ function confirmsOf({ transfers }: ServerWeek, names: ReadonlyMap<string, string
 function shutOf({ startsAnew, transfers: { opensAt } }: ServerWeek, zone: string): Shut | undefined {
   if (startsAnew) return { until: null, why: opensAt === null ? NEW_TEAM_FIRST : opensOn(momentIn(opensAt, zone, { date: true })) };
   return opensAt === null ? undefined : { until: opensAt, why: WORDS.loading };
-}
-
-/** Each team's opponents in the week, in the order played; a team with no series isn't there. */
-function fixturesOf(schedule: readonly WeekSeries[], zone: string): Record<string, Fixture[]> {
-  const fixtures = new Map<string, Fixture[]>();
-  for (const { teams, startsAt } of [...schedule].sort((a, b) => a.startsAt - b.startsAt)) {
-    if (!known(teams)) continue;
-    const [home, away] = teams;
-    const day = momentIn(startsAt, zone, { time: false });
-    addTo(fixtures, home, { opponent: away, day });
-    addTo(fixtures, away, { opponent: home, day });
-  }
-  return Object.fromEntries(fixtures);
 }
 
 /**
@@ -86,7 +71,7 @@ export function dataOf(week: ServerWeek, market: { picks: OnSale; teams: readonl
       bank: bank === null || rules.raise === null ? null : bank + rules.raise,
     },
     confirms: confirmsOf(week, names, zone),
-    fixtures: fixturesOf(schedule, zone),
+    fixtures: teamSeries(schedule, zone),
     teams: market.teams.map((team) => team.code).sort(),
     cards: {},
     shut: shutOf(week, zone),

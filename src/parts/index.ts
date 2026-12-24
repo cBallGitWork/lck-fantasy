@@ -75,9 +75,11 @@ export { MoveMark, PriceMove, RankMove } from "./display/Move";
 export { RowPlayer } from "./display/RowPlayer";
 export { browserStorage, rememberedView, rememberView, VIEW_KEYS } from "./util/rememberedView";
 export { OutlinedKey } from "./controls/OutlinedKey";
+export { QuietKey, QuietMark } from "./controls/QuietKey";
 export { Backdrop } from "./frame/Backdrop";
 export { FootBar } from "./frame/FootBar";
 export { SaveBar } from "./frame/SaveBar";
+export { DeadlineHead } from "./frame/DeadlineHead";
 export { PageFrame } from "./frame/PageFrame";
 export { PageHead, type WeekNav } from "./frame/PageHead";
 export { Panel } from "./frame/Panel";
@@ -107,6 +109,7 @@ export { ViewToggle } from "./controls/ViewToggle";
 export { WeekArrow, WeekStep } from "./controls/WeekArrow";
 export {
   against,
+  askBuff,
   BACK,
   BUFF_KEYS,
   captainHint,
@@ -156,8 +159,9 @@ export { PlayerName } from "./display/PlayerName";
 export { SeriesMirror, type MirrorSeries, type MirrorStarter } from "./display/SeriesMirror";
 export { ShirtTile, takesPaleKeyline } from "./display/ShirtTile";
 export { StarterSlot, type SlotSeries, type SlotState } from "./display/StarterSlot";
+export { EmptySlot } from "./display/EmptySlot";
 export { SwapIcon, SwapMark } from "./display/SwapMark";
-export { CardFigureRow, CardHeadline, ShortCard, type ShortCardRow, type ShortCardSeries } from "./display/ShortCard";
+export { CardFigureRow, CardHeadline, ShortCard, type ShortCardNext, type ShortCardRow, type ShortCardSeries } from "./display/ShortCard";
 export { FootPlayer } from "./display/FootPlayer";
 export { WarningBar } from "./display/WarningBar";
 export { WarningTriangle } from "./display/WarningTriangle";

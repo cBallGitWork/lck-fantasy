@@ -4,7 +4,7 @@
 import { autoFill, NoLegalFill, randomChooser } from "../../../convex/signIn/autoFill";
 import { budgetProblems, type Prices } from "../../../convex/squads/budget";
 import { allPicks, pickKey, picksPerTeam, squadProblems, type Pick, type PlayerRole, type Squad, type SquadSettings, type StarterSlot } from "../../../convex/squads/squad";
-import { formatWon, NONE, teamFull } from "../../parts";
+import { formatWon, teamFull } from "../../parts";
 import { BENCH_SLOTS, isBench, RIFT_SLOT_OF, squadSize, STARTER_SLOT_OF, type PersonRole, type SquadSlot } from "../../rift";
 import { WORDS, toPick } from "./words";
 
@@ -121,12 +121,11 @@ export function bankOf(squad: Squad, players: readonly GuestPlayer[], budget: nu
   return allPicks(squad).reduce((left, pick) => left - (prices.get(pickKey(pick)) ?? 0), budget);
 }
 
-/** The Team cap figure: the team with the most picks against the cap, `T1 2 / 2`; `0 / 2` with none. */
-export function teamCapLine(squad: Squad, cap: number | null): string {
+/** The team with the most picks, and how many; no team and 0 with none picked. The coach counts (spec/01). */
+export function mostFromATeam(squad: Squad): { team: string | null; most: number } {
   const counts = [...picksPerTeam(allPicks(squad))].sort((a, b) => b[1] - a[1]);
   const [team, most] = counts[0] ?? [null, 0];
-  const of = `${most} / ${cap ?? NONE}`;
-  return team === null ? of : `${team} ${of}`;
+  return { team, most };
 }
 
 /** Why Save team is off, for the bar: `Max 2 from T1` once a kept player's move put it over the cap, places

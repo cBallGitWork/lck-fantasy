@@ -13,6 +13,10 @@
   font-size: var(--size-sub);
   font-weight: var(--w-regular);
 }
+.menu__list--from-left {
+  right: auto;
+  left: 0;
+}
 .menu__item {
   display: block;
   width: 100%;
@@ -23,6 +27,11 @@
 }
 .menu__item:last-child {
   border-bottom: 0;
+}
+@media (max-width: 600px) {
+  .menu__item {
+    min-height: var(--m-target-phone);
+  }
 }
 .menu__item--off {
   color: var(--quiet);

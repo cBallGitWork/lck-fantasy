@@ -8,7 +8,7 @@ import "./Panel.css";
 /**
  * A panel: a section with no box round it (plate.md, Frame), a rule over it and its name in display
  * capitals. With no title, `label` names it for a screen reader. `flush` marks one whose head holds
- * more than its name, laid in a row at the body's size, as Home's object and Transfers' List view.
+ * more than its name, laid in a row at the body's size, as Home's object.
  * `titleAs="div"` draws the title as a row, not a heading, where `label` names the panel and the title
  * is more than its name (Home's live band: `Live`, the score, the game).
  * `panel__rows` on a table gives it the ruled 40px rows, the panel's width.

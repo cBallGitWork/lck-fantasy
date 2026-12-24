@@ -1,31 +1,28 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
+import { SQUAD_SLOTS } from "../../rift";
 import { removed } from "../../testing/plans";
 import { PICTURE_PLAN, SQUAD } from "./fixtures";
-import { byRole } from "./lineup";
-import { groupAt } from "./spots";
+import { holdersOf } from "./lineup";
 
-describe("the nine by role", () => {
-  test("grouped by role, the coach last; the one in his own slot first", () => {
-    expect(byRole(SQUAD, PICTURE_PLAN).map((g) => [g.role, g.holders.map((h) => h.player.name)])).toEqual([
-      ["top", ["Zeus", "Kingen"]],
-      ["jng", ["Canyon", "Cuzz"]],
-      ["mid", ["Faker", "Bdd"]],
-      ["bot", ["Ruler"]],
-      ["sup", ["Delight"]],
-      ["coach", ["kkOma"]],
+describe("the nine by slot", () => {
+  test("each slot has its one holder, whatever his role: the bought Top in the Flex, two KT players on the bench", () => {
+    const held = holdersOf(SQUAD, PICTURE_PLAN);
+    expect(Object.keys(held).sort()).toEqual([...SQUAD_SLOTS].sort());
+    expect(SQUAD_SLOTS.map((slot) => [slot, held[slot].player.name, held[slot].empty])).toEqual([
+      ["top", "Zeus", false],
+      ["jng", "Canyon", false],
+      ["mid", "Faker", false],
+      ["bot", "Ruler", false],
+      ["sup", "Delight", false],
+      ["flex", "Kingen", false],
+      ["coach", "kkOma", false],
+      ["bench1", "Bdd", false],
+      ["bench2", "Cuzz", false],
     ]);
   });
 
   test("an empty slot is still held, by the one sold, marked empty", () => {
-    const top = byRole(SQUAD, removed("top"))[0]!;
-    expect(top.holders.find((h) => h.slot === "top")).toMatchObject({ empty: true, player: { name: "Zeus" } });
-  });
-
-  test("a role's group stands at its place; a second Bot moves the bots' group left, clear of the Support", () => {
-    expect(groupAt("mid", 2)).toEqual(groupAt("mid", 1));
-    const [one, two] = [groupAt("bot", 1), groupAt("bot", 2)];
-    expect(two[0]).toBeLessThan(one[0]);
-    expect(two[1]).toBe(one[1]);
+    expect(holdersOf(SQUAD, removed("top")).top).toMatchObject({ slot: "top", empty: true, player: { name: "Zeus" } });
   });
 });

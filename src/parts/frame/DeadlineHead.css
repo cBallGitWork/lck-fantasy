@@ -1,0 +1,257 @@
+/* The head of a page that works to the week's deadline (approved/pick-team/, What binds 1): the page's name and the
+   week at the left; the deadline and its countdown at the right, on the region's backdrop, which runs out to the
+   page's edge. The phone is the theme's `measure.phone` (a media query can't read a token). */
+.deadline-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: calc(var(--s-8) + var(--s-6));
+  margin-top: calc(-1 * var(--s-5));
+}
+.deadline-head__title {
+  font-size: var(--size-title);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.deadline-head__week {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  align-self: center;
+  gap: var(--s-5);
+  padding-top: var(--s-3);
+  font-size: var(--size-head);
+  font-weight: var(--w-bold);
+  white-space: nowrap;
+}
+/* What the page stands beside the week is the body's size. */
+.deadline-head__week > * {
+  font-size: var(--size-body);
+}
+/* The page's views (Pick Team's), beside the week. */
+.deadline-head--views .deadline-head__week {
+  flex: none;
+}
+.deadline-head__views {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  padding-left: var(--s-4);
+}
+.deadline-head__due {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  justify-content: space-between;
+  gap: var(--s-5);
+  min-width: var(--m-pick-due);
+  margin-left: auto;
+}
+.deadline-head__due .deadline-head__backdrop {
+  inset: 0 calc(-1 * var(--s-7)) 0 auto;
+  width: var(--m-pick-backdrop);
+}
+.deadline-head__deadline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  white-space: nowrap;
+}
+.deadline-head__label {
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+}
+.deadline-head__deadline b {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.deadline-head__count {
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  white-space: nowrap;
+}
+.deadline-head__count small {
+  margin: 0 var(--s-3) 0 var(--s-1);
+  font-size: var(--size-head);
+}
+.deadline-head__count > :last-child small {
+  margin-right: 0;
+}
+
+/* A window narrower than the top bar's one row: 32 each side; a head too long for one line puts the deadline under
+   the name, at the right. */
+@media (max-width: 1240px) {
+  .deadline-head {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .deadline-head__due .deadline-head__backdrop {
+    right: calc(-1 * var(--s-6));
+  }
+  /* The views take a row of their own under the name, where the head has no room for them beside the deadline. */
+  .deadline-head--views {
+    min-height: 0;
+    margin-top: 0;
+  }
+  .deadline-head__views {
+    flex: none;
+    order: 1;
+    width: 100%;
+    padding: 0 0 var(--s-3);
+  }
+}
+/* Narrower still, as 200% zoom on a desk: the head's two sides one over the other. */
+@media (max-width: 1000px) {
+  .deadline-head {
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    margin-top: 0;
+    padding-bottom: var(--s-3);
+  }
+  .deadline-head__due {
+    align-self: auto;
+    min-height: var(--s-8);
+  }
+}
+/* The phone (approved/pick-team/, What binds 14): the head in two short lines, the countdown beside the name. */
+@media (max-width: 600px) {
+  .deadline-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title count"
+      "week deadline";
+    position: relative;
+    z-index: 0;
+    align-items: center;
+    gap: var(--s-1) var(--s-3);
+    min-height: 0;
+    padding-bottom: var(--s-2);
+  }
+  .deadline-head__title {
+    grid-area: title;
+    font-size: var(--size-head);
+  }
+  .deadline-head__week {
+    grid-area: week;
+    gap: var(--s-3);
+    padding: 0;
+    font-size: var(--size-sub);
+    font-weight: var(--w-heavy);
+  }
+  /* A link there keeps its 44 to press without the line growing to hold it. */
+  .deadline-head__week > * {
+    margin: calc(-1 * var(--s-3)) 0;
+    font-size: var(--size-sub);
+  }
+  .deadline-head--views {
+    grid-template-areas:
+      "title count"
+      "week deadline"
+      "views views";
+  }
+  .deadline-head__views {
+    display: block;
+    grid-area: views;
+    padding: var(--s-1) 0 0;
+  }
+  .deadline-head__due {
+    display: contents;
+  }
+  .deadline-head__due .deadline-head__backdrop {
+    inset: 0 calc(-1 * var(--s-4)) auto auto;
+    width: var(--m-pick-backdrop-phone);
+    height: var(--m-pick-backdrop-phone-h);
+  }
+  .deadline-head__count {
+    grid-area: count;
+    font-size: var(--size-mark);
+    text-align: right;
+  }
+  .deadline-head__count small {
+    margin: 0 var(--s-2) 0 var(--m-rule-heavy);
+    font-size: var(--size-sub);
+  }
+  /* With days in it the countdown steps down, so it stays beside the page's name. */
+  .deadline-head__count--long {
+    font-size: var(--size-lead);
+  }
+  .deadline-head__count--long small {
+    font-size: var(--size-small);
+  }
+  .deadline-head__deadline {
+    flex-direction: row;
+    grid-area: deadline;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: var(--s-2);
+  }
+  .deadline-head__label {
+    font-size: var(--size-small);
+  }
+  .deadline-head__deadline b {
+    font-size: var(--size-body);
+  }
+
+  /* Transfers' phone head (approved/transfers/, What binds 19): the name and the week on one line; under them the
+     deadline at the left and the countdown at the right, keeping the width, on a backdrop the page's width. */
+  .deadline-head--wide {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "title week"
+      "deadline count";
+    align-items: end;
+    gap: var(--s-4) var(--s-3);
+  }
+  .deadline-head--wide .deadline-head__week {
+    flex-wrap: wrap;
+    align-self: end;
+    padding-bottom: var(--m-rule-heavy);
+  }
+  .deadline-head--wide .deadline-head__due .deadline-head__backdrop {
+    inset: auto calc(-1 * var(--s-4)) 0;
+    width: calc(100% + 2 * var(--s-4));
+    height: calc(var(--s-8) + var(--s-4));
+  }
+  .deadline-head--wide .deadline-head__deadline {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: var(--s-2);
+  }
+  .deadline-head--wide .deadline-head__label {
+    font-size: var(--size-label);
+  }
+  .deadline-head--wide .deadline-head__deadline b {
+    font-size: var(--size-head);
+  }
+  .deadline-head--wide .deadline-head__count {
+    font-size: var(--size-title);
+  }
+  .deadline-head--wide .deadline-head__count small {
+    margin: 0 var(--s-2) 0 var(--m-rule-heavy);
+    font-size: var(--size-head);
+  }
+  /* With days in it the countdown steps down, and once more on the narrowest phone, so it stays inside the window. */
+  .deadline-head--wide .deadline-head__count--long {
+    font-size: clamp(var(--size-lead), calc((100vw - var(--m-phone-narrow)) * 999), var(--size-mark));
+  }
+  .deadline-head--wide .deadline-head__count--long small {
+    font-size: var(--size-sub);
+  }
+  .deadline-head--wide:has(.deadline-head__count--long) .deadline-head__deadline b {
+    font-size: var(--size-body);
+  }
+  .deadline-head--wide .deadline-head__count > :last-child small {
+    margin-right: 0;
+  }
+}

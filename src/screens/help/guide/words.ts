@@ -161,7 +161,7 @@ export const GLOSSARY: readonly { group: string; terms: readonly (readonly [stri
       ["Deadline", `${DEADLINE_RULE} Make your changes before it.`],
       ["Series", `Two ${REGION.name} teams playing best of 3 or best of 5 games.`],
       ["Split", `Half of the ${REGION.name} season. Buffs reset each split.`],
-      ["Playoffs", `The knockout end of a split, with unlimited transfers and up to ${KNOCKOUT_TEAM_CAP} players from one team.`],
+      ["Playoffs", `The knockout end of a split, with a bigger budget and up to ${KNOCKOUT_TEAM_CAP} players from one team.`],
     ],
   },
   {

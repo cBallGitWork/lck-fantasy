@@ -5,7 +5,7 @@ import type { Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
 import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { ENTRIES_PER_PAGE, storedGameweek } from "./pointsStore";
-import { BRO_SQUAD, KRX_OE_ID, settleAll, T1_SQUAD, threeTransfers, world, type Row } from "./pointsStore.fixture";
+import { BRO_SQUAD, KRX_OE_ID, settleAll, T1_SQUAD, fourTransfers, world, type Row } from "./pointsStore.fixture";
 import { gameweekOf } from "./gameweek";
 import { patchGameweek } from "./gameweek.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
@@ -139,8 +139,8 @@ describe("a closed gameweek keeps the settings it ran under (spec/10, Stages and
   test("the hit changed from −6 to −4 after gameweek 2 closes: its points don't move", async () => {
     const { t, season, entry } = await world();
     const ace = await entry("Ace", BRO_SQUAD);
-    // Three transfers in gameweek 2, after gameweek 1's unlimited: 2 free and one hit.
-    await threeTransfers(t, ace, 2);
+    // Four transfers in gameweek 2, after gameweek 1's unlimited: 3 free and one hit.
+    await fourTransfers(t, ace, 2);
     const week2 = () => t.action(store.weekPointsOf, { season, gameweek: 2, entry: ace });
     // Nobody plays in gameweek 2: the hit alone.
     expect((await week2()).mine!.total).toBe(-6);

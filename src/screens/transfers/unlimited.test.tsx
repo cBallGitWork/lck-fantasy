@@ -4,7 +4,7 @@ import { expectInOrder, text } from "../../testing/render";
 import { TRANSFERS_PICTURE } from "./fixtures";
 import { TransfersPage } from "./TransfersPage";
 
-/** The picture's week with transfers unlimited: a split's first window or a knockout week (spec/03). */
+/** The picture's week with transfers unlimited: a split's first window (spec/03). */
 const UNLIMITED = { ...TRANSFERS_PICTURE, rules: { ...TRANSFERS_PICTURE.rules, unlimited: true } };
 
 describe("an unlimited week (spec/03, Knockouts; TR-408)", () => {

@@ -44,7 +44,7 @@ const times = (m: number) => TIMES[m] ?? `×${m}`;
 export const CAPTAIN_TIMES = times(CAPTAIN_MULTIPLIER);
 /** The Captain's example score, as both the guide and Rules work it. */
 export const CAPTAIN_EXAMPLE = 9;
-/** The playoffs' cap: one more per team (spec/03, Knockouts). */
+/** The knockouts' cap: one more per team (spec/03, Knockouts). */
 export const KNOCKOUT_TEAM_CAP = TEAM_CAP + 1;
 export const DEADLINE_RULE = "The deadline is 15 minutes before the week's first series.";
 

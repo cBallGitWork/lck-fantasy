@@ -6,7 +6,7 @@ import { signedInAs } from "../test.setup";
 import { LCK } from "../world/season.fixture";
 import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 import { patchGameweek } from "./gameweek.setup";
-import { BRO_SQUAD, threeTransfers, world } from "./pointsStore.fixture";
+import { BRO_SQUAD, fourTransfers, world } from "./pointsStore.fixture";
 
 const { playedGames, myWeekPoints } = api.gameweeks.myPoints;
 type T = Awaited<ReturnType<typeof world>>["t"];
@@ -83,7 +83,7 @@ describe("the manager's own week (#515)", () => {
   test("the squad, Captain and hits as they stood, the latest week first", async () => {
     const { t, entry } = await world();
     const ace = await entry("Ace", BRO_SQUAD);
-    await threeTransfers(t, ace, 2);
+    await fourTransfers(t, ace, 2);
     await clockAt(t, OE_GAME_1.startedAt + MS_PER_DAY);
     const read = (await mine(t))!;
     expect(read).toMatchObject({ teamName: "Ace", banner: null, weeks: { first: 1, latest: 2 }, week: { gameweek: 2, split: 1, armband: { captain: "Clozer" }, buff: null } });

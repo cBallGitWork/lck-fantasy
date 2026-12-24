@@ -14,7 +14,7 @@ const counted: TransferGameweek = {
   opensAt: DEADLINE - 7 * MS_PER_DAY, deadline: DEADLINE, unlimited: false, opensSplit: false, toppedUp: false,
 };
 const splitOpener: TransferGameweek = { ...counted, unlimited: true, opensSplit: true };
-const knockout: TransferGameweek = { ...counted, unlimited: true };
+const lateJoinersFirst: TransferGameweek = { ...counted, unlimited: true };
 
 describe("settleTransfers", () => {
   test("one free transfer a gameweek; each beyond it costs 6", () => {
@@ -33,19 +33,19 @@ describe("settleTransfers", () => {
     expect(settleTransfers(3, [], counted, SETTINGS).nextFree).toBe(3);
   });
 
-  test("before the first deadline transfers are free and unlimited, then 2 free for gameweek 2", () => {
-    expect(settleTransfers(0, transfers(9), splitOpener, SETTINGS)).toEqual({ hit: 0, nextFree: 2 });
+  test("before the first deadline transfers are free and unlimited, then 3 free for gameweek 2", () => {
+    expect(settleTransfers(0, transfers(9), splitOpener, SETTINGS)).toEqual({ hit: 0, nextFree: 3 });
   });
 
-  test("Split 2 starts the same way: unlimited, then 2 free, then 1 a week up to 3", () => {
+  test("Split 2 starts the same way: unlimited, then 3 free, then 1 a week up to 3", () => {
     const split2First = settleTransfers(0, transfers(5), splitOpener, SETTINGS);
-    expect(split2First).toEqual({ hit: 0, nextFree: 2 });
-    const split2Second = settleTransfers(split2First.nextFree!, [], counted, SETTINGS);
-    expect(split2Second.nextFree).toBe(3);
+    expect(split2First).toEqual({ hit: 0, nextFree: 3 });
+    expect(settleTransfers(split2First.nextFree, [], counted, SETTINGS).nextFree).toBe(3);
+    expect(settleTransfers(split2First.nextFree, transfers(3), counted, SETTINGS)).toEqual({ hit: 0, nextFree: 1 });
   });
 
-  test("a knockout gameweek is unlimited with no hits and keeps the bank: 1 stays 1", () => {
-    expect(settleTransfers(1, transfers(6), knockout, SETTINGS)).toEqual({ hit: 0, nextFree: 1 });
+  test("an unlimited week that opens no split, a late joiner's first, takes no hits and leaves his 1 free (spec/09)", () => {
+    expect(settleTransfers(1, transfers(6), lateJoinersFirst, SETTINGS)).toEqual({ hit: 0, nextFree: 1 });
   });
 
   test("the numbers are the competition's", () => {

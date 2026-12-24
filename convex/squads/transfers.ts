@@ -9,7 +9,7 @@ export interface TransferSettings {
   bankCap: number;
   /** Points taken off for each transfer beyond the free ones. */
   hitPoints: number;
-  /** Free transfers for the gameweek after an unlimited one: 2 for gameweek 2 (spec/03). */
+  /** Free transfers for the gameweek after a split's first: 3 for gameweek 2 (spec/03). */
   freeAfterUnlimited: number;
   /** How many days before a later split's first deadline its transfers reopen: 14 (spec/03, Between the splits). */
   reopenDays: number;
@@ -24,8 +24,8 @@ export interface TransferGameweek {
    *  is locked (spec/03). */
   opensAt: number;
   deadline: number;
-  /** Free and unlimited, with no hits: before a season's or Split 2's first deadline, and in
-   *  knockout stages (spec/03). */
+  /** Free and unlimited, with no hits: before a split's first deadline and a late joiner's own
+   *  (spec/03, spec/09), and in a stage whose settings say so; no knockout's do (Craig, 21 Dec 2026). */
   unlimited: boolean;
   /** The season's or Split 2's first gameweek, after which every manager has `freeAfterUnlimited`. */
   opensSplit: boolean;
@@ -69,7 +69,7 @@ export function settleTransfers(
   gameweek: TransferGameweek,
   settings: TransferSettings,
 ): GameweekTransferResult {
-  // spec/03: a knockout week keeps the bank as it was: 1 banked stays 1.
+  // An unlimited week that opens no split, a late joiner's first, leaves his free transfers as they were (spec/09).
   if (gameweek.unlimited) return { hit: 0, nextFree: gameweek.opensSplit ? settings.freeAfterUnlimited : free };
   const made = confirmed.length;
   const extra = Math.max(0, made - free);

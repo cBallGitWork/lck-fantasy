@@ -6,14 +6,14 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
-import { rawRow } from "../schema";
+import { rawRow } from "./gameTables";
 import { raiseAlertOnce } from "../admin/alerts";
 import { gameEnd, groupSeries, pairKey } from "../world/series";
 import { competitionByName, findSeason, shownName } from "../world/season";
 import { inFinalGameweek } from "../gameweeks/gameweek";
 import { playerGameStats, seriesSettledStats } from "../stats/gameStats";
 import { v5Extras } from "./leaguepedia";
-import { oeGame, oeGames, oeSeriesGame, rowStart, sides, type OeGame, type OeTeamGame } from "./oraclesElixir";
+import { oeGame, oeGames, oeSeriesGame, rowsFingerprint, rowStart, sides, type OeGame, type OeTeamGame } from "./oraclesElixir";
 
 /** Whether a game, stored or new to the file, is left as it stands: it was played in one of `league`'s final gameweeks, or
  *  its corrected start, when one is given, is in one. */
@@ -35,21 +35,32 @@ export const loadOracleElixir = internalMutation({
     const games = oeGames(rows, league).sort((a, b) => a.startedAt - b.startedAt);
     const isKept = await keptGames(ctx, league);
     const kept: string[] = [];
+    const stored: Record<string, GameFacts> = {};
     for (const game of games) {
       const existing = await gameByOeId(ctx, game.gameId);
       if (isKept(existing ?? game, game.startedAt)) {
         kept.push(game.gameId);
+        if (existing !== null) stored[game.gameId] = gameFacts(existing);
         if (game.startedAt !== existing?.startedAt) await alertFinalWeek(ctx, league, existing, game);
       } else {
-        const { pair, gameId } = await storeGame(ctx, game, existing);
+        const { pair, gameId, facts } = await storeGame(ctx, game, existing);
         pairs.set(pair, (pairs.get(pair) ?? new Set()).add(gameId));
+        stored[game.gameId] = facts;
       }
     }
     const unplaced: string[] = [];
     for (const [pair, loaded] of pairs) unplaced.push(...(await regroupPair(ctx, pair, loaded)));
-    return { games: games.length, unplaced, kept };
+    return { games: games.length, unplaced, kept, stored };
   },
 });
+
+/** What a fetch needs of a stored game: whether its Leaguepedia page is in, and when it started. */
+export interface GameFacts {
+  hasPage: boolean;
+  startedAt: number;
+}
+
+export const gameFacts = (game: Pick<Doc<"games">, "matchDataKey" | "startedAt">): GameFacts => ({ hasPage: game.matchDataKey !== undefined, startedAt: game.startedAt });
 
 /** A corrected date, or a game not stored before, refused for a final gameweek's sake: an admin is told,
  *  once ever for the game. */
@@ -75,7 +86,10 @@ export const loadLeaguepedia = internalMutation({
     if (game === null) throw new Error(`No game ${gameId}: load Oracle's Elixir's rows first.`);
     if ((await keptGames(ctx, league))(game)) return { kept: true };
     await joinMatchData(ctx, game, payload);
-    await ctx.db.patch(game._id, { matchData: payload, matchDataKey: key });
+    const page = await pageRow(ctx, game._id);
+    if (page === null) await ctx.db.insert("gamePages", { game: game._id, page: payload });
+    else await ctx.db.patch(page._id, { page: payload });
+    await ctx.db.patch(game._id, { matchDataKey: key, matchData: undefined });
     const { series } = game;
     if (series !== undefined) {
       const games = await ctx.db.query("games").withIndex("by_series", (q) => q.eq("series", series)).collect();
@@ -85,7 +99,7 @@ export const loadLeaguepedia = internalMutation({
   },
 });
 
-async function storeGame(ctx: MutationCtx, game: OeGame, existing: Doc<"games"> | null): Promise<{ pair: string; gameId: Id<"games"> }> {
+async function storeGame(ctx: MutationCtx, game: OeGame, existing: Doc<"games"> | null): Promise<{ pair: string; gameId: Id<"games">; facts: GameFacts }> {
   oeSeriesGame(game); // throws on a game with no single winner
   const [blueSide, redSide] = sides(game);
   const blue = await teamLine(ctx, blueSide, game, existing);
@@ -101,6 +115,7 @@ async function storeGame(ctx: MutationCtx, game: OeGame, existing: Doc<"games"> 
     winner: blue.won ? blue.team : red.team,
     blue,
     red,
+    rowsFingerprint: rowsFingerprint([...game.players.map((p) => p.raw), ...game.teams.map((t) => t.raw)]),
   };
   const gameId = existing?._id ?? (await ctx.db.insert("games", fields));
   if (existing !== null) {
@@ -127,8 +142,18 @@ async function storeGame(ctx: MutationCtx, game: OeGame, existing: Doc<"games"> 
       raw: p.raw,
     });
   }
-  if (existing?.matchData !== undefined) await joinMatchData(ctx, (await ctx.db.get(gameId))!, existing.matchData);
-  return { pair: fields.pair, gameId };
+  const page = existing === null ? null : await pageOf(ctx, existing);
+  if (page !== null) await joinMatchData(ctx, (await ctx.db.get(gameId))!, page);
+  return { pair: fields.pair, gameId, facts: gameFacts({ ...fields, matchDataKey: existing?.matchDataKey }) };
+}
+
+const pageRow = (ctx: QueryCtx, game: Id<"games">) => ctx.db.query("gamePages").withIndex("by_game", (q) => q.eq("game", game)).unique();
+
+/** A game's Leaguepedia page, null before it is in. */
+async function pageOf(ctx: QueryCtx, game: Doc<"games">): Promise<unknown> {
+  if (game.matchDataKey === undefined) return null;
+  // A game stored before #785 holds its page itself until convex/feeds/movePages.ts moves it.
+  return (await pageRow(ctx, game._id))?.page ?? game.matchData ?? null;
 }
 
 async function teamLine(ctx: MutationCtx, team: OeTeamGame, game: OeGame, stored: Doc<"games"> | null) {
@@ -150,7 +175,7 @@ async function upsertTeam(ctx: MutationCtx, { teamId: oeId, teamName: name }: Oe
 }
 
 /** Whether a team has a series, or a game of this one, that ended after `game`. Read from the series,
- *  which are small, as a game holds its whole match data. A forfeit has no game to take a name from. */
+ *  fewer than the games. A forfeit has no game to take a name from. */
 async function teamPlayedLater(ctx: QueryCtx, team: Id<"teams">, game: OeGame, stored: Doc<"games"> | null): Promise<boolean> {
   for await (const series of ctx.db.query("series").order("desc")) {
     if (series.firstGame === undefined || !series.teams.includes(team)) continue;
@@ -228,14 +253,14 @@ async function regroupPair(ctx: MutationCtx, pair: string, loaded: ReadonlySet<I
 
 /** Whether every game of a series has its settled stats, and if not which wait and why (spec/11, Final);
  *  its `version` goes up, so an open week that counted it stores its points again.
- *  `held` is its games as already read: each holds its whole Leaguepedia page, so none is read again. */
+ *  `held` is its games as already read. */
 async function settleSeries(ctx: MutationCtx, seriesId: Id<"series">, held: readonly Doc<"games">[]) {
   const games = [...held].sort((a, b) => a.gameNumber - b.gameNumber);
   const oeGamesStored = await Promise.all(games.map(async (g) => (await storedOeGame(ctx, g)).oe));
   const withPages = games.filter((g) => g.matchDataKey !== undefined);
   const stats = seriesSettledStats(
     oeGamesStored,
-    new Map(withPages.map((g) => [g.matchDataKey!, g.matchData])),
+    new Map(await Promise.all(withPages.map(async (g) => [g.matchDataKey!, await pageOf(ctx, g)] as const))),
     new Map(withPages.map((g) => [g.oeId, g.matchDataKey!])),
   );
   const { version = 0 } = (await ctx.db.get(seriesId))!;

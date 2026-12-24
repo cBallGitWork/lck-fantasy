@@ -44,7 +44,7 @@
 .home__name--longer {
   font-size: var(--size-head);
 }
-.home__name .region-badge {
+.home__name .home__badge {
   width: var(--m-home-badge);
   height: var(--m-home-badge);
 }
@@ -133,17 +133,16 @@
   height: var(--m-home-keys);
   margin-top: var(--s-5);
 }
-.home__keys .main-action__key,
-.home__keys .outlined-key,
-.foot-bar .main-action__key,
-.foot-bar .outlined-key {
+.home__keys {
   font-size: var(--size-head);
 }
-.home__deadline .figure-row,
-.home__deadline .warning-bar {
+.home__figures,
+.home__warnings {
   text-align: left;
 }
-.home__deadline .warning-bar {
+.home__warnings {
+  display: grid;
+  gap: var(--s-3);
   margin-top: var(--s-3);
 }
 /* The played buff: its gold icon and its name, at a row's size. */
@@ -313,8 +312,7 @@
   flex: 1 1 auto;
   flex-direction: column;
 }
-.home__leagues .list-row,
-.home__following .home__feed {
+.home__feed {
   flex: 1 1 auto;
 }
 /* The week's block: the total with Average and Highest either side. */
@@ -526,7 +524,7 @@
   .home__name--longer {
     font-size: var(--size-head);
   }
-  .home__name .region-badge {
+  .home__name .home__badge {
     width: var(--m-home-badge-phone);
     height: var(--m-home-badge-phone);
   }
@@ -586,7 +584,7 @@
   .home__count-box {
     margin: var(--s-3) 0 var(--s-4);
   }
-  .home__deadline .figure-row {
+  .home__figures {
     border-top: var(--m-rule) solid var(--rule);
   }
   .home__lineup {

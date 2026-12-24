@@ -364,4 +364,30 @@ export const measure = {
   liveRestPhone: 58,
   liveTile: 64,
   liveShirt: 58,
+  /** Schedule (approved/lck-hub/): the deadline in the head; the tabs' bar; the News
+   *  column, a headline's row and its picture; a series row and its day, record, code, crest and time columns, on
+   *  the desk and on a phone, where a day is a thin bar. */
+  scheduleDue: 355,
+  scheduleBar: 68,
+  scheduleNews: 340,
+  scheduleStory: 119,
+  scheduleStoryPhone: 96,
+  scheduleThumbW: 96,
+  scheduleThumbH: 54,
+  scheduleRow: 56,
+  scheduleRowPhone: 54,
+  scheduleDay: 92,
+  scheduleDayBar: 30,
+  scheduleRecord: 36,
+  scheduleRecordPhone: 28,
+  scheduleCode: 66,
+  scheduleCodePhone: 46,
+  scheduleCrest: 40,
+  scheduleCrestPhone: 30,
+  scheduleTime: 112,
+  scheduleTimePhone: 72,
+  /** Standings' table at its narrowest: its figures' columns and room for a team's crest and four-letter code. */
+  scheduleStandings: 752,
+  /** One of your starters' role icon beside his series (What binds 8). */
+  scheduleRole: 22,
 } as const;

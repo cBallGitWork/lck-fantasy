@@ -25,6 +25,7 @@ import type { NewAlert } from "./alertKinds";
 import { raiseAlerts } from "./alerts";
 import { now } from "./clock";
 import { testManagerNumber } from "./testManagerRoll";
+import { testManagersIn } from "./testManagerStore";
 import { testManagerWeek, type TestManagerHabits } from "./testManagers";
 import testManagerData from "../../data/testManagers.json";
 
@@ -44,7 +45,7 @@ const formArg = v.array(v.object({ key: v.string(), points: v.number() }));
  * The season's test managers make their week for the gameweek open now, a page at a time from
  * `cursor`, each page its own run, once a gameweek however many presses fall before its deadline.
  * Nothing when no gameweek is open, its transfers haven't opened yet (between the splits) or it has
- * been made already: a later press makes it once they open. The last page, or a run with nothing to
+ * been made already: a later press, or on a real site the deadline job (priceMoveStore.ts), makes it once they open. The last page, or a run with nothing to
  * make, books what is left of the press (`then`).
  */
 export const playTestManagers = internalMutation({
@@ -86,6 +87,14 @@ export const playTestManagers = internalMutation({
     return { made, gameweek: gameweek.number };
   },
 });
+
+/** Whether the real site's deadline job should book `playTestManagers` for a season: it has test managers,
+ *  and a gameweek is open to make whose transfers have opened. A season with none reads one row. */
+export async function testManagersDue(ctx: QueryCtx, seasonId: Id<"seasons">, gameweeks: readonly Doc<"gameweeks">[], at: number): Promise<boolean> {
+  if (!(await testManagersIn(ctx, seasonId))) return false;
+  const { season, competition } = await requireSeasonById(ctx, seasonId, "testManagersDue");
+  return (await gameweekToMake(ctx, season, gameweeks, at, competition.timeZone)) !== undefined;
+}
 
 /** The gameweek open now whose transfers have opened, unless its test managers have made it already. */
 async function gameweekToMake(ctx: QueryCtx, season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], at: number, zone: string) {

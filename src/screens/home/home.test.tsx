@@ -23,7 +23,7 @@ const following = (tag: string[]) => [
   "Week 3",
   ...tag,
   "Following ›",
-  ...["Minji", "GEN v HLE", "20 pts", "Cheer / Jeer", "Dan", "T1 v HLE", "34 pts", "Cheer sent", "Jae", "NS v KRX", "9 pts", "Cheer / Jeer"],
+  ...["Chovy Was Right There", "GEN v HLE", "20 pts", "Cheer / Jeer", "Peanut Butter Gank", "T1 v HLE", "34 pts", "Cheer sent", "Deft Tomorrow", "NS v KRX", "9 pts", "Cheer / Jeer"],
 ];
 const page = (data: HomeData) => text(<Home data={data} />);
 /** Home drawn live. */
@@ -255,7 +255,7 @@ describe("cheers and jeers on the Following panel (spec/14)", () => {
 
   test("Cheer / Jeer › on Home opens the picker on that manager", () => {
     const opened: string[] = [];
-    press(FeedRow({ item: minji, onCheer: (id) => opened.push(id) }), "Cheer or jeer Minji");
+    press(FeedRow({ item: minji, onCheer: (id) => opened.push(id) }), "Cheer or jeer Chovy Was Right There");
     expect(opened).toEqual(["minji"]);
     expectInOrder(text(<Home data={HOME_LIVE} initialPicking={pickerOn(FOLLOWING, "minji")} />), [
       "Cheer or jeer Minji Park",
@@ -277,7 +277,7 @@ describe("cheers and jeers on the Following panel (spec/14)", () => {
 
   test("Cheer sent and the cheer key are words, never figures", () => {
     expect(LIVE).toContain('<span class="home__feed-key">Cheer sent</span>');
-    expect(LIVE).toMatch(/<button type="button" class="home__feed-key link-go key-bare hit-target" aria-label="Cheer or jeer Minji">Cheer \/ Jeer<\/button>/);
+    expect(LIVE).toMatch(/<button type="button" class="home__feed-key link-go key-bare hit-target" aria-label="Cheer or jeer Chovy Was Right There">Cheer \/ Jeer<\/button>/);
   });
 });
 

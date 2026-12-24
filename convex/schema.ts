@@ -5,7 +5,7 @@ import { alerts } from "./admin/alertTables";
 import { TEST_MANAGER_STYLES } from "./admin/testManagers";
 import { liveFrames, scheduledSeries } from "./feeds/liveTables";
 import { deadlineTiers, priceMoves, tierName } from "./gameweeks/deadlineTables";
-import { weekStats } from "./gameweeks/weekStatsTable";
+import { seriesPoints, weekStats } from "./gameweeks/weekStatsTable";
 import { overallGroups } from "./leagues/groupsTable";
 import { literals } from "./helpers";
 import { wrongCodes } from "./leagues/wrongCodes";
@@ -312,6 +312,7 @@ export default defineSchema({
     picks: v.array(v.object({ ...pickHeld, points: v.number() })),
   }).index("by_gameweek", ["season", "gameweek"]),
   weekStats, // convex/gameweeks/weekStatsTable.ts
+  seriesPoints, // convex/gameweeks/weekStatsTable.ts
   deadlineTiers, // convex/gameweeks/deadlineTables.ts
   /** Overall's Captains and buffs by tier for a gameweek, counted once at its deadline (spec/08; convex/leagues/tierPicks.ts). */
   tierPicks: defineTable({ season: v.id("seasons"), gameweek: v.number(), rows: v.array(tierPicksRow) }).index("by_gameweek", ["season", "gameweek"]),

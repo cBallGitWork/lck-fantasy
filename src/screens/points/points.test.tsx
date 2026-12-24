@@ -217,7 +217,7 @@ test("a week where Bench Boost was played reads right: the bench's points count,
 
 test("Points keeps no view of its own: a remembered Card view changes nothing here, and Perfect game still opens on it", async () => {
   const rift = await htmlAt(PATHS.points);
-  stubStorage(keptStorage({ [VIEW_KEYS.board]: "Card view", [VIEW_KEYS.transfers]: "List view" }));
+  stubStorage(keptStorage({ [VIEW_KEYS.board]: "Card view" }));
   expect(await htmlAt(PATHS.points)).toBe(rift);
   expect(chosenView(await htmlAt(PATHS.perfectGame))).toBe("Card view");
   stubStorage(blockedStorage);

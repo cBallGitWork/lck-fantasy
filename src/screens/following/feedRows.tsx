@@ -15,7 +15,7 @@ export function Week({ week, data, onCheer }: { week: FeedWeek; data: FollowingD
   if (series.length === 0 && deadline.length === 0) return null;
   return (
     <section className="following__week">
-      <SectionHead className="following__section" note={state ? <FinalTag final={!week.notFinal} filled /> : undefined}>
+      <SectionHead className="following__section" note={state ? <FinalTag final={!week.notFinal} chip /> : undefined}>
         {weekName(week.week)}
       </SectionHead>
       {series.map((item) => (

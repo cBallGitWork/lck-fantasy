@@ -59,7 +59,8 @@ from memory.
   row, a name on a card; 52 a page's name in its head, a head's smaller figure; 96 a big total;
   168 Home's countdown. A size in a reference page that is off this list takes the nearest when
   its page is built.
-- Five weights: 500 body, 600, 700, 800 labels, 900 the display face's heads.
+- Six weights: 300 the loser's code and figure in Series' head, 500 body, 600, 700, 800 labels, 900 the
+  display face's heads.
 
 ## Colour
 
@@ -84,6 +85,7 @@ this table.
 | `--plate` | #353058 | #0B1238 | the dark plate: the warning's bar, a tile's strip |
 | `--plate-ink`, `--plate-quiet` | #FFFFFF, #DEE1F3 | #FFFFFF, #C9D5EC | words on the plate, and its quieter words |
 | `--chip` | #0E0B1D | #FFFFFF | the flat chip under a rise or a fall |
+| `--series-square` | #0E0B1D | navy at 10% | Series' quiet square: under a game's points and an event's mark |
 | `--up`, `--down` | #3DD68C, #FF5C61 | #08733A, #C2182B | a rise and a fall, with ▲ or ▼ |
 | `--star` | #FFD24A | #8A5F00 | Star's star |
 | `--lit`, `--lit-ink` | #5145C8, #FFFFFF | #0B1238, #FFFFFF | yours inside a line: the lit chip, the lit time of a series you have players in |
@@ -119,7 +121,8 @@ approved picture.
 From Home ([approved/home/](approved/home/README.md)):
 
 - **Top bar:** the Flol wordmark; the eight pages (Home, Pick Team, Transfers, Points, Leagues,
-  Stats, the league's page as `LCK` or `LEC`, Live), the one you are on bold with an ink underline; the LCK / LEC switcher with
+  Stats, the league's page as `LCK` or `LEC`, Live), then `Rules`, Help's Rules tab (Craig,
+  24 Dec 2026), the one you are on bold with an ink underline; the LCK / LEC switcher with
   its badges; the account menu.
 - **Head:** a name at the left, the head figure on its backdrop at the right.
 - **Keys:** the filled key and the outlined key. An off key is grey: quiet words, a quiet line.
@@ -284,7 +287,8 @@ Everywhere:
 
 Every page is drawn at 390 in both regions.
 
-- All eight pages show at the top, as two rows of four, 44 high; nothing slides.
+- All eight pages and Rules show at the top, as three rows of three, 44 high; nothing slides. An
+  admin's ten are two rows of five.
 - Keys and rows you press are 44 high. A foot bar is one row.
 - Long lists become rows, never a table squeezed down.
 - The head figure keeps the width and the backdrop; it is never shrunk to a stub.

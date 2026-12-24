@@ -6,20 +6,27 @@ import "./Tag.css";
 /** `live` is filled; `notFinal` is dashed. */
 type TagKind = "plain" | "live" | "notFinal";
 
-/** A square box, 12px, sentence case: `Live`, `Not final`, `Final`. Never the team cap (plate.md). `filled` is a week's state by its head: one filled chip in capitals (plate.md, Rules 14). */
-export function Tag({ kind = "plain", filled = false, children }: { kind?: TagKind; filled?: boolean; children: ReactNode }) {
-  return <span className={cx("tag", kind === "live" && "tag--live", kind === "notFinal" && "tag--not-final", filled && "tag--filled")}>{children}</span>;
+/**
+ * A square box, 12px, sentence case: `Live`, `Not final`, `Final`. Never the team cap (plate.md). `chip` is the state
+ * under a head figure (plate.md, Rules 14): small capitals, filled unless it is `Not final`, which stays dashed.
+ */
+export function Tag({ kind = "plain", chip, children }: { kind?: TagKind; chip?: boolean; children: ReactNode }) {
+  return <span className={cx("tag", kind === "live" && "tag--live", kind === "notFinal" && "tag--not-final", chip && "tag--chip")}>{children}</span>;
 }
 
 /** `Live`, filled. */
-export const LiveTag = () => <Tag kind="live">{TAG_WORD.live}</Tag>;
+export const LiveTag = ({ chip }: { chip?: boolean }) => (
+  <Tag kind="live" chip={chip}>
+    {TAG_WORD.live}
+  </Tag>
+);
 
 /** `Not final`, dashed. */
-export const NotFinalTag = ({ filled }: { filled?: boolean }) => (
-  <Tag kind="notFinal" filled={filled}>
+export const NotFinalTag = ({ chip }: { chip?: boolean }) => (
+  <Tag kind="notFinal" chip={chip}>
     {TAG_WORD.notFinal}
   </Tag>
 );
 
 /** A week's or a series' state: `Final`, or `Not final` until it is. */
-export const FinalTag = ({ final, filled }: { final: boolean; filled?: boolean }) => (final ? <Tag filled={filled}>{TAG_WORD.final}</Tag> : <NotFinalTag filled={filled} />);
+export const FinalTag = ({ final, chip }: { final: boolean; chip?: boolean }) => (final ? <Tag chip={chip}>{TAG_WORD.final}</Tag> : <NotFinalTag chip={chip} />);

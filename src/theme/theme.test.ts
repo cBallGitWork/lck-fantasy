@@ -131,7 +131,7 @@ test("the links and tabs drawn under 24px on the desk are hit at 24 (plate.md, A
     ["screens/transfers/PlayerList.tsx", /cx\("transfers__tab hit-target"/],
     ["screens/transfers/PlayerList.tsx", /className="key-bare hit-target" aria-pressed/],
     ["screens/stats/StatsPage.tsx", /className="stats__name hover-line hit-target"/],
-    ["screens/series/Board.tsx", /<GoLink go=\{cardGo\(person.id, coach\)\} className=\{cx\("hit-target", /],
+    ["screens/series/Board.tsx", /<GoLink go=\{cardGo\(person.id, coach\)\} className="hit-target series__chip"/],
     ["screens/price-changes/PriceChangesPage.tsx", /className="price-changes__name hover-line hit-target"/],
     ["screens/help/HelpPage.tsx", /className="help__pager-link hit-target"/],
     ["screens/help/HelpPage.tsx", /className="help__pager-link help__pager-link--next hit-target"/],

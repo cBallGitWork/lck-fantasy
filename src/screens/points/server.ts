@@ -119,7 +119,7 @@ export function dataOf({ mine, week, weeks, games, figures, nameOf, zone }: Poin
     week: { label: weekLine(splitName(week.split), week.gameweek), ...weekSteps(week.gameweek, weeks.latest, to, weeks.first) },
     weekNumber: week.gameweek,
     total,
-    ...(hit > 0 && { hit: { points: hit, transfers: hit / week.rules.hitPoints } }),
+    ...(hit > 0 && { hit: { points: hit, transfers: week.hits } }),
     final: games.final,
     ...headFigures(figures),
     live: live?.live && { home: live.teams[0], away: live.teams[1], game: live.live.game },

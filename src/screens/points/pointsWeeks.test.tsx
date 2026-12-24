@@ -29,7 +29,7 @@ test("‹ › are keys by the router: Week 1's ‹ is off, the latest's › is o
   expect([...POINTS_WEEKS.keys()]).toEqual([1, 2, 3]);
   expect(LATEST_WEEK).toBe(3);
   const head = (n: number) => html(<PointsPage data={week(n)} />).split('class="points__status"')[0] ?? "";
-  expect(head(3)).toContain("week-step--wide");
+  expect(head(3)).toContain("week-step--quiet");
   expect(head(1)).toContain('<button type="button" class="week-arrow key-off" aria-label="Previous week" disabled="">‹</button>');
   expect(head(1)).toContain('href="/points/2"');
   expect(head(2)).toContain('href="/points/1"');
@@ -59,7 +59,7 @@ test("a final week says Final once, under the total (Craig, 16 Nov 2026): no Not
     expect(out).toContain(`Split 1 Week ${n}`);
     expect(out.match(/Final/g)).toHaveLength(1);
     // On the filled chip, in capitals by its type (What binds 2).
-    expect(html(<PointsPage data={data} />)).toContain('<span class="tag tag--final">Final</span>');
+    expect(html(<PointsPage data={data} />)).toContain('<span class="tag tag--chip">Final</span>');
     expect(out).not.toMatch(/Not final|· final|Watch/);
     // Only the top bar's Live item.
     expect(out.match(/Live/g)).toHaveLength(1);
@@ -95,5 +95,5 @@ test("Weeks 1 and 2 add up: each total its starters', the Captain's ×1.5 rounde
   const out = text(<PointsPage data={w2} />).split("Full card ›")[0]!;
   expect(out).toContain("T1 Faker MidCCaptain");
   const coach = text(<PointsPage data={w2} open="kkOma" />).split("T1 kkOma CoachFull card ›")[1]!;
-  expectInOrder(coach, ["15", "v DNS› W 2–07", "GameScoredPts", "G1W2", "G2W2", "Series win+3", "v BFX› W 2–18", "G1W2", "G2L0", "G3W3", "Series win+3", "Bench"]);
+  expectInOrder(coach, ["15", "v DNS › W 2–07", "GameScoredPts", "G1W2", "G2W2", "Series win+3", "v BFX › W 2–18", "G1W2", "G2L0", "G3W3", "Series win+3", "Bench"]);
 });

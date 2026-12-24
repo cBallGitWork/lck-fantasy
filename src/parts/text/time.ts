@@ -60,3 +60,10 @@ export const countdownFigures = ({ days, hours, minutes }: Countdown) => [{ n: d
 
 /** A countdown in words: `9h 45m`, with days when there are any: `3d 19h 35m`. */
 export const countdownText = (countdown: Countdown) => countdownFigures(countdown).map(({ n, unit }) => `${n}${unit}`).join(" ");
+
+/** The figures of a countdown a page holds in `countdownText`'s words, as `countdownFigures` gives them; none where it has no words. */
+export const countdownFiguresIn = (words: string) =>
+  words
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => ({ n: Number(part.slice(0, -1)), unit: part.slice(-1) }));

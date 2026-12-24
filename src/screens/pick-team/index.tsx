@@ -6,10 +6,11 @@ import { PICK_TEAM_DATA, PICK_TEAM_STATES } from "./fixtures";
 import { slotOf } from "./model";
 import { PickTeamPage } from "./PickTeam";
 import { ServerPickTeam } from "./ServerPickTeam";
+import { keepView, keptView } from "./views";
 
 /**
  * Pick Team (docs/design/approved/pick-team/): the manager's own team from the server, for anyone with one, and
- * the made-up one without Convex. `?swap=faker` opens with that player tapped and those he can swap with framed,
+ * the made-up one without Convex. It opens on the view shared with Points and Perfect game (spec/12). `?swap=faker` opens with that player tapped and those he can swap with framed,
  * as the player card's Swap with bench does.
  */
 export function PickTeamScreen() {
@@ -19,15 +20,15 @@ export function PickTeamScreen() {
   if (!import.meta.env.VITE_CONVEX_URL) return <MadeUpPickTeam swapping={swapping} />;
   return (
     <NeedsTeam page="pickTeam">
-      <ServerPickTeam swapping={swapping} />
+      <ServerPickTeam view={keptView()} swapping={swapping} onView={keepView} />
     </NeedsTeam>
   );
 }
 
-/** Without Convex: the made-up team, a save lasting until a reload, its clock the preview's, running on. `?state=swap` opens mid-swap, in dev. */
+/** Without Convex: the made-up team, a save lasting until a reload, its clock the preview's, running on. `?state=slots` opens Slots view and `swap` mid-swap, in dev. */
 function MadeUpPickTeam({ swapping }: { swapping?: string }) {
-  const { pick, swap } = PICK_TEAM_STATES;
-  const dev = useDevState({ swap });
-  const initial = dev ?? { ...pick, ...(swapping && slotOf(pick.draft, swapping) && { selected: swapping }) };
-  return <PickTeamPage data={PICK_TEAM_DATA} initial={initial} now={previewNow} />;
+  const { pick, slots, swap } = PICK_TEAM_STATES;
+  const dev = useDevState({ slots, swap });
+  const initial = dev ?? { ...pick, view: keptView(), ...(swapping && slotOf(pick.draft, swapping) && { selected: swapping }) };
+  return <PickTeamPage data={PICK_TEAM_DATA} initial={initial} now={previewNow} onView={keepView} />;
 }

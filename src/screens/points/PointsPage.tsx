@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Backdrop, FinalTag, GoLink, Hint, HINTS, LiveTag, LinkGo, NONE, OverallLine, PageFrame, pointsOf, tierName, WeekStep } from "../../parts";
+import { Backdrop, FinalTag, GoLink, GoWord, Hint, HINTS, LiveTag, LinkGo, NONE, OverallLine, PageFrame, pointsOf, tierName, WeekStep } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
 import "./points.css";
 import { PlayerWeek } from "./PointsCard";
@@ -32,10 +32,7 @@ function TierGapsLine({ tierGaps }: Pick<PointsData, "tierGaps">) {
 function Total({ data }: { data: PointsData }) {
   const highest = (
     <>
-      <span className={data.highest?.by ? "link-go" : undefined}>
-        {WORDS.highest}
-        {data.highest?.by && " ›"}
-      </span>{" "}
+      {data.highest?.by ? <GoWord>{WORDS.highest}</GoWord> : <span>{WORDS.highest}</span>}{" "}
       <b className="num">{data.highest === null ? NONE : pointsOf(data.highest.points)}</b>
     </>
   );
@@ -94,7 +91,7 @@ export function PointsPage({
           <TierGapsLine tierGaps={data.tierGaps} />
         </div>
         <div className="points__week">
-          <WeekStep wide prev={data.week.prev} next={data.week.next} className="points__step">
+          <WeekStep quiet prev={data.week.prev} next={data.week.next} className="points__step">
             <h2 className="points__week-name">{data.week.label}</h2>
           </WeekStep>
           <Total data={data} />

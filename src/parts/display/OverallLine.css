@@ -28,16 +28,30 @@
 .overall-line--compact {
   --m-tier-crest-home: var(--m-overall-crest-compact);
 }
+/* Beside a head figure in a window narrower than the top bar's one row: still one line, its tier a step smaller. */
+@media (max-width: 1240px) {
+  .overall-line--compact {
+    gap: var(--s-2) var(--s-3);
+  }
+  .overall-line--compact .overall-line__tier {
+    font-size: var(--size-head);
+  }
+}
 /* The phone: one row still, a step smaller. */
 @media (max-width: 600px) {
   .overall-line {
     --m-tier-crest-home: var(--m-overall-crest-phone);
     gap: var(--s-1) var(--s-2);
   }
+  .overall-line--compact {
+    --m-tier-crest-home: var(--m-overall-crest-phone);
+    gap: var(--s-1) var(--s-2);
+  }
   .overall-line__label {
     font-size: var(--size-small);
   }
-  .overall-line__tier {
+  .overall-line__tier,
+  .overall-line--compact .overall-line__tier {
     font-size: var(--size-lead);
   }
   .overall-line__rank {

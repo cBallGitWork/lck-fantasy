@@ -1,5 +1,4 @@
-import { Crest, cx, Hangul, NONE, pct, SectionHead, signed, Table, TeamCode, type Column } from "../../parts";
-import { KOREAN } from "../../../shared/region";
+import { Crest, cx, NONE, pct, SectionHead, signed, Table, TeamCode, type Column } from "../../parts";
 import type { StandingsGroup, StandingsRow } from "./types";
 import { STANDINGS_HEADS as HEADS } from "./words";
 
@@ -46,7 +45,7 @@ export function Standings({ groups }: { groups: StandingsGroup[] }) {
     <div className="lck-hub__groups">
       {groups.map((g) => (
         <section key={g.name}>
-          <SectionHead className="lck-hub__title" note={KOREAN ? <Hangul>{g.hangul}</Hangul> : undefined}>{g.name}</SectionHead>
+          <SectionHead className="lck-hub__title">{g.name}</SectionHead>
           <div className="lck-hub__standings">
             <Table columns={columns(g)} rows={g.rows} rowKey={(r) => r.team} label={g.name} />
           </div>

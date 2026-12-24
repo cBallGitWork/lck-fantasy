@@ -37,11 +37,12 @@ const ARROW = { right: "M6 3l5 5-5 5", down: "M3 6l5 5 5-5" };
  * it is laid on its side, a thin row with his order first. On a phone a short slot is a short row: the role's icon,
  * the tile, three lines, and Form over price at the right.
  *
- * Points' slot is the short one with `total` (approved/points/, What binds 3, 6 and 13): his week's total alone in
- * the display face under his name, in place of his series, and at the row's right end on the bench and on a phone;
- * `note` is a line under his name (`Didn't play`). With `opens` it is a row that opens on a phone: a small arrow ends
- * it, right while closed and down while open, and there its frame is drawn only while open, left open at the foot
- * for what the page opens under it.
+ * Points' slot is the short one with `total` (approved/points/, What binds 3, 6 and 13): his week's total in the
+ * display face under his name, in place of his series, and at the row's right end on the bench and on a phone; `under`
+ * is the line under it (`v HLE, GEN`); `note` is a line under his name (`Didn't play`). With `opens` it is a row that
+ * opens on a phone: a small arrow ends it, right while closed and down while open, and there its frame is drawn only
+ * while open, left open at the foot for what the page opens under it. It says it is open or closed, never pressed:
+ * a desk frames the player whose week shows before any tap.
  */
 export function StarterSlot({
   icon,
@@ -58,6 +59,7 @@ export function StarterSlot({
   state,
   onSelect,
   total,
+  under,
   note,
   opens,
 }: {
@@ -84,9 +86,11 @@ export function StarterSlot({
   onSelect?: () => void;
   /** His week's total, as the page writes it, in place of his series: `14`, or `7, v GEN`. */
   total?: ReactNode;
+  /** The line under his total: his week's opponents. */
+  under?: ReactNode;
   /** A line under his name: `Didn't play`. */
   note?: string;
-  /** On a phone the row opens what the page puts under it: closed, or open, and said so (`aria-expanded`). */
+  /** On a phone the row opens what the page puts under it: closed, or open. */
   opens?: "closed" | "open";
 }) {
   const mark = short ? "short" : "tile";
@@ -103,7 +107,7 @@ export function StarterSlot({
         opens && `starter-slot--${opens}`,
       )}
       {...selectable(onSelect, state === "tapped")}
-      aria-expanded={onSelect && opens ? opens === "open" : undefined}
+      {...(onSelect && opens && { "aria-pressed": undefined, "aria-expanded": opens === "open" })}
     >
       <div className="starter-slot__role">
         <span className="starter-slot__icon">{icon}</span>
@@ -153,8 +157,9 @@ export function StarterSlot({
         </ul>
       )}
       {total !== undefined && (
-        <div className="starter-slot__total">
-          {total}
+        <div className="starter-slot__sum">
+          <div className="starter-slot__total">{total}</div>
+          {under !== undefined && <p className="starter-slot__under">{under}</p>}
           {opens && (
             <svg className="starter-slot__arrow" viewBox="0 0 16 16" aria-hidden="true">
               <path d={opens === "open" ? ARROW.down : ARROW.right} />

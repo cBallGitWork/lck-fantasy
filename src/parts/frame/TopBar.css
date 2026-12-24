@@ -73,6 +73,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* The page opens from the account menu (Settings): the name carries the rule a page's does. */
+.top-bar__me--on {
+  padding: var(--s-2) 0;
+  box-shadow: inset 0 calc(var(--m-rule-bold) * -1) 0 var(--ink);
+}
 /* `Log in ›` as a key, where the page opens its own Log in sheet (the front door): read as the link. */
 .top-bar__me--key {
   background: none;
@@ -94,7 +99,8 @@
   .top-bar__items {
     order: 1;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12.5%, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 0;
     flex: none;
     width: calc(100% + 2 * var(--s-6));
@@ -113,7 +119,7 @@
     box-shadow: inset 0 calc(var(--m-rule-bold) * -1) 0 var(--ink);
   }
 }
-/* The phone (plate.md, The phone): 16 each side, and all eight pages as two rows of four, 44 high. */
+/* The phone (plate.md, The phone): 16 each side, and all eight pages and Rules as three rows of three, 44 high. */
 @media (max-width: 600px) {
   .top-bar {
     gap: var(--s-3);
@@ -127,7 +133,8 @@
     font-size: var(--size-head);
   }
   .top-bar__items {
-    grid-template-columns: repeat(auto-fit, minmax(25%, 1fr));
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: calc(100% + 2 * var(--s-4));
     margin: 0 calc(var(--s-4) * -1);
     font-size: var(--size-sub);
@@ -141,6 +148,10 @@
   .top-bar__region .region-badge {
     width: var(--m-region-badge-phone);
     height: var(--m-region-badge-phone);
+  }
+  /* An admin's ten: two rows of five, never one item alone on a row. */
+  .top-bar--admin .top-bar__items {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .top-bar__me {
     min-height: var(--m-target-phone);

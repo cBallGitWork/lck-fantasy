@@ -29,7 +29,7 @@ export function YourWeek({ picks }: { picks: WeekPick[] }) {
                 {pick.label === "Killer" ? <Hint line={HINTS.killer}>{PICK_WORDS[pick.label]}</Hint> : PICK_WORDS[pick.label]}
               </span>
             )}
-            <PlayerName team={pick.team} name={pick.name} className="points__pick-player" />
+            <PlayerName team={pick.team} name={pick.name} className="points__pick-player" classes={{ name: "points__pick-name" }} />
             <b className="points__pick-points num">{pointsOf(pick.points)}</b>
             <span className="points__pick-owned num">{pct(pick.ownedPct)}</span>
           </div>
@@ -43,7 +43,7 @@ export function YourWeek({ picks }: { picks: WeekPick[] }) {
 export function WeekSeries({ week, series }: { week: number; series: readonly SeriesRow[] }) {
   return (
     <Panel title={weekSeries(week)} className="points__block">
-      <SeriesMirror series={series.map((s) => ({ id: s.id, day: s.day, local: s.local, home: s.home, away: s.away, ...(s.state !== "next" && s.score && { result: <SeriesResult s={s} /> }) }))} />
+      <SeriesMirror tight series={series.map((s) => ({ id: s.id, day: s.day, local: s.local, home: s.home, away: s.away, ...(s.state !== "next" && s.score && { result: <SeriesResult s={s} /> }) }))} />
     </Panel>
   );
 }
@@ -53,7 +53,7 @@ export function Leagues({ leagues }: Pick<PointsData, "leagues">) {
   return (
     <Panel title={WORDS.leagues} go={<LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>} className="points__block">
       {leagues.map((l) => (
-        <ListRow tall key={l.name} name={l.name} figure={<span className="num">{l.rank}</span>} move={l.move} />
+        <ListRow className="points__league" key={l.name} name={l.name} figure={<span className="num">{l.rank}</span>} move={l.move} />
       ))}
     </Panel>
   );

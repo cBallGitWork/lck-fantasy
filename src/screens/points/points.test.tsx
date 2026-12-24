@@ -6,9 +6,9 @@ import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { blockedStorage, chosenView, keptStorage, stubStorage } from "../../testing/storage";
 import { HIT_POINTS, MANAGER } from "../../fixtures/competition";
 import { POINTS_FIXTURE } from "./fixtures";
-import type { PointsSeries } from "./types";
+import type { PointsData, PointsSeries } from "./types";
 import { PointsPage } from "./PointsPage";
-import { hitLine, WORDS } from "./words";
+import { hitLine } from "./words";
 
 // The made-up Week 3 at its own moment, Saturday, T1 v DK live: the page as it opens, on the Captain's week
 // (approved/points/1440.png draws the same layout on a final week).
@@ -27,17 +27,17 @@ test("the page holds its head, the seven slots, the Captain's week, the bench, t
     "Live",
     "T1 v DK, game 2",
     "Watch ›",
-    "TopHLE Zeus14",
-    "JungleGEN Canyon14",
-    "MidCT1 Faker25",
-    "BotGEN Ruler14",
-    "SupportHLE Delight9",
-    "Flex · TopDK Siwoo8",
-    "CoachT1 kkOma10",
+    "TopHLE Zeus14v T1, GEN",
+    "JungleGEN Canyon14v ",
+    "MidCT1 Faker25v HLE, DK",
+    "BotGEN Ruler14v ",
+    "SupportHLE Delight9v T1, GEN",
+    "Flex · TopDK Siwoo8v ",
+    "CoachT1 kkOma10v HLE, DK",
     "T1 Faker MidCCaptainFull card ›17 × 1.525Captains averaged 19",
     "Bench",
     "1 · MidKT BddDidn't play—",
-    "2 · JungleKT Cuzz9",
+    "2 · JungleKT Cuzz9v ",
     "Your weekPtsOwned",
     "StarsT1 Faker2546%GEN Canyon1429%HLE Zeus1431%",
     "FlopDK Siwoo812%",
@@ -69,16 +69,16 @@ test("Overall is in the head, on one line with its tier's crest, the only tier c
   expect(out.match(/class="tier-crest /g)).toHaveLength(1);
   expect(out.split('class="points__work"')[0]).toContain("overall-line");
   expect(plain(out.split('class="points__columns"')[1]!)).not.toContain("Overall");
-  // Each league's row is the 58 high one, as nothing here stretches a row (What binds 10).
-  expect(out.match(/class="list-row list-row--tall"/g)).toHaveLength(POINTS_FIXTURE.leagues.length);
+  // Each league's row is Points' own, 58 high, as nothing here stretches a row (What binds 10).
+  expect(out.match(/class="list-row points__league"/g)).toHaveLength(POINTS_FIXTURE.leagues.length);
 });
 
 test("the Captain's slot alone is lifted and framed before any tap, and nobody is lowered; a tap frames that player and shows his week", () => {
   const out = html(PICTURE);
   expect(out.match(/starter-slot--tapped/g)).toHaveLength(1);
-  expect(out).toMatch(/starter-slot--tapped[^"]*"[^>]*aria-pressed="true"[^>]*>.*?Faker/);
-  // Shown on a desk, but his row is closed until a tap: a screen reader hears that it isn't open.
-  expect(out).toMatch(/starter-slot--tapped[^"]*"[^>]*aria-expanded="false"/);
+  // Shown on a desk, but his row is closed until a tap: a screen reader hears that it isn't open, and no slot reads as pressed.
+  expect(out).toMatch(/starter-slot--tapped[^"]*"[^>]*aria-expanded="false"[^>]*>.*?Faker/);
+  expect(out.split('class="points__work"')[1]).not.toContain("aria-pressed");
   expect(out).not.toContain("starter-slot--lowered");
   expect(out).not.toContain("starter-slot--swap");
   const zeus = html(<PointsPage data={POINTS_FIXTURE} open="Zeus" />);
@@ -89,7 +89,8 @@ test("the Captain's slot alone is lifted and framed before any tap, and nobody i
 test("a phone's rows arrive closed, each ending in its arrow; a tapped row is open with his week under it, the desk's still under the lineup", () => {
   const closed = html(PICTURE);
   expect(closed.match(/starter-slot--closed/g)).toHaveLength(9);
-  expect(closed.match(/aria-expanded="false"/g)).toHaveLength(9);
+  // The tenth is the account menu's.
+  expect(closed.match(/aria-expanded="false"/g)).toHaveLength(10);
   expect(closed).not.toContain('aria-expanded="true"');
   expect(closed).not.toContain("starter-slot--open");
   expect(closed).not.toContain("points__card--phone");
@@ -132,25 +133,32 @@ test("the Captain's × 1.5 shows once, by his total in his week; no slot shows i
   expect(zeus).not.toMatch(/×|Captains averaged/);
 });
 
-test("a slot's figure is the week's total alone, and no slot lists its series; with a series still to come, the total so far and that opponent", () => {
+test("a slot's figure is the week's total, with a series still to come that opponent too; under it, all his week's opponents (Craig, 24 Dec 2026)", () => {
   expect(html(PICTURE)).not.toContain("starter-slot__series");
   const zeus = POINTS_FIXTURE.starters[0]!;
   const coming: PointsSeries = { id: "w3-sun-9", day: "Sun", opponent: "GEN", state: "next", local: "8:00am" };
   const data = { ...POINTS_FIXTURE, starters: POINTS_FIXTURE.starters.map((p) => (p === zeus ? { ...zeus, series: [...zeus.series, coming] } : p)) };
   const out = text(<PointsPage data={data} />);
-  expectInOrder(out, ["TopHLE Zeus14, v GEN", "JungleGEN Canyon14Mid"]);
-  // Faker's live series is under way: his total alone.
-  expect(out).toContain("MidCT1 Faker25Bot");
+  expectInOrder(out, ["TopHLE Zeus14, v GENv T1, GEN, GEN", "JungleGEN Canyon14v "]);
+  // Faker's live series is under way: his total alone in the band.
+  expect(out).toContain("MidCT1 Faker25v HLE, DKBot");
   expect(out.match(/, v /g)).toHaveLength(1);
   // His week gives the series to come its time and a dash, never a result it doesn't have, and no games.
-  expectInOrder(text(<PointsPage data={data} open="Zeus" />).split("Full card ›")[1]!, ["Sunv GEN›8:00am—", "Bench"]);
+  expectInOrder(text(<PointsPage data={data} open="Zeus" />).split("Full card ›")[1]!, ["Sunv GEN ›8:00am—", "Bench"]);
+});
+
+test("a slot with no opponents: a dash where his team has no series this week, Didn't play once the week is over", () => {
+  const zeusWith = (change: Partial<PointsData["starters"][number]>) =>
+    text(<PointsPage data={{ ...POINTS_FIXTURE, starters: POINTS_FIXTURE.starters.map((p, i) => (i === 0 ? { ...p, points: undefined, series: [], ...change } : p)) }} />);
+  expect(zeusWith({ satOut: false })).toContain("TopHLE Zeus——Jungle");
+  expect(zeusWith({ satOut: true })).toContain("TopHLE ZeusDidn't play—Jungle");
 });
 
 test("Live shows in the head, on the week's live series and game, and in the week's series, never on a slot", () => {
   const out = text(PICTURE);
   // The top bar's Live item, then the four.
   expect(out.match(/Live/g)).toHaveLength(5);
-  expectInOrder(out, ["Live", "T1 v DK, game 2", "Satv DK›Live 1–0", "G2LiveSylas 14:20", "T11–0 LiveDK"]);
+  expectInOrder(out, ["Live", "T1 v DK, game 2", "Satv DK ›Live 1–0", "G2LiveSylas 14:20", "T11–0 LiveDK"]);
   expect(out).not.toMatch(/game \d live/);
 });
 
@@ -159,7 +167,7 @@ test("each series in a player's week opens its Series page, its whole head the l
   expect(out).toMatch(/<a [^>]*class="points__series-head"[^>]*href="\/series\/w3-wed-1"|<a [^>]*href="\/series\/w3-wed-1"[^>]*class="points__series-head"/);
   expect(out).toContain('href="/series/w3-sat-2"');
   expect(out).toContain('alt="HLE crest"');
-  expectInOrder(text(PICTURE), ["Wedv HLE› W 2–112", "Satv DK›Live 1–05"]);
+  expectInOrder(text(PICTURE), ["Wedv HLE › W 2–112", "Satv DK ›Live 1–05"]);
 });
 
 test("the links go where the README says: Highest (the week's top manager's team for the week, Craig 8 Dec 2026), Watch, Full card, All leagues", () => {
@@ -224,12 +232,12 @@ test("the Captain's week shows the picture: his shirt's tile, team, name, crest 
   expect(out.match(/class="points__series"/g)).toHaveLength(2);
   expectInOrder(plain(out), [
     "T1 Faker MidCCaptainFull card ›17 × 1.525Captains averaged 19",
-    "Wedv HLE› W 2–112",
+    "Wedv HLE › W 2–112",
     "GameK D AScoredPts",
     "G1WAzir 6/1/9Gold lead · Solo5",
     "G2LTaliyah 2/4/5Gold lead · First blood2",
     "G3WGalio 4/0/14Gold lead · First blood · Solo · Deathless7",
-    "Satv DK›Live 1–05",
+    "Satv DK ›Live 1–05",
     "G1WOrianna 5/2/8Gold lead · First blood4",
     "G2LiveSylas 14:201/0/2Solo1",
     "Bench",

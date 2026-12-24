@@ -475,6 +475,8 @@
   }
   .starter-slot--short .starter-slot__role-name {
     display: block;
+    padding-top: var(--s-1);
+    line-height: var(--lh-tight);
   }
   .starter-slot--short .starter-slot__order {
     margin: 0;
@@ -495,6 +497,10 @@
     margin: var(--s-1) 0 0;
     padding: var(--m-rule-heavy) var(--s-1);
     font-size: var(--size-small);
+  }
+  .starter-slot--short .starter-slot__tag .warning-triangle {
+    width: var(--size-small);
+    height: var(--size-small);
   }
   .starter-slot--short .starter-slot__who {
     display: flex;
@@ -526,8 +532,12 @@
   .starter-slot--short .starter-slot__series > li {
     gap: var(--s-1);
     height: auto;
-    font-size: min(var(--size-label), 3.5vw);
+    font-size: max(var(--size-small), min(var(--size-label), 3.5vw));
     font-weight: var(--w-regular);
+    line-height: var(--lh-snug);
+  }
+  .starter-slot--short .starter-slot__series > li + li::before {
+    margin: 0 0 0 var(--s-1);
   }
   .starter-slot--short .starter-slot__series > li > :last-child {
     margin-left: 0;
@@ -549,7 +559,7 @@
     height: auto;
     margin: 0;
     padding: 0 0 0 var(--s-2);
-    font-size: min(var(--size-label), 3.5vw);
+    font-size: max(var(--size-small), min(var(--size-label), 3.5vw));
     line-height: var(--lh-tight);
   }
   .starter-slot--short .starter-slot__figures b {
@@ -582,21 +592,28 @@
   }
 }
 
-/* Points' slot (approved/points/, What binds 3 and 6): his week's total alone in the display face under his name,
-   with no band and no box; a line under his name (`Didn't play`). On the bench the total ends the row, and a name
-   with no line under it stands at the row's middle. */
+/* Points' slot (approved/points/, What binds 3 and 6): his week's total in the display face under his name, with no
+   band and no box, and a line under it (his opponents); a line under his name (`Didn't play`). On the bench the total
+   ends the row, and a name with no line under it stands at the row's middle. */
+.starter-slot__sum {
+  margin: var(--s-1) var(--s-3) var(--s-2);
+}
 .starter-slot__total {
   display: flex;
   align-items: center;
   gap: var(--s-2);
   height: var(--m-row);
-  margin: var(--s-1) var(--s-3) var(--s-2);
   font-family: var(--font-display);
   font-size: var(--size-mark);
   font-weight: var(--w-black);
   line-height: var(--lh-tight);
   letter-spacing: var(--track-head);
   white-space: nowrap;
+}
+.starter-slot__under {
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-snug);
 }
 .starter-slot__note {
   margin: var(--s-1) var(--s-3) 0;
@@ -605,10 +622,14 @@
   line-height: var(--lh-tight);
   white-space: nowrap;
 }
-.starter-slot--short .starter-slot__total,
-.starter-slot--short .starter-slot__note {
-  margin-right: var(--s-1);
-  margin-left: var(--s-1);
+/* Seven across the whole page, with no card beside them: his words stand in line with his role's icon, his name a
+   step larger than Pick Team's. */
+.starter-slot--totalled:not(.starter-slot--bench) :is(.starter-slot__who, .starter-slot__sum, .starter-slot__note) {
+  margin-right: var(--s-2);
+  margin-left: var(--s-2);
+}
+.starter-slot--totalled .starter-slot__name {
+  font-size: var(--size-body);
 }
 /* The small arrow of a row that opens: the phone's alone. */
 .starter-slot__arrow {
@@ -621,10 +642,19 @@
   stroke-width: var(--stroke-fact);
   stroke-linecap: square;
 }
-.starter-slot--bench .starter-slot__total {
+.starter-slot--bench.starter-slot--totalled {
+  padding-left: var(--s-4);
+}
+.starter-slot--bench .starter-slot__sum {
+  display: grid;
   grid-area: figures;
-  height: auto;
+  justify-items: end;
+  gap: var(--s-1);
   margin: 0;
+  white-space: nowrap;
+}
+.starter-slot--bench .starter-slot__total {
+  height: auto;
   font-size: var(--size-head);
 }
 .starter-slot--bench .starter-slot__note {
@@ -632,35 +662,54 @@
   align-self: start;
   margin: var(--s-1) 0 0 var(--s-3);
 }
-.starter-slot--bench.starter-slot--totalled:not(.starter-slot--noted) .starter-slot__who {
+.starter-slot--bench.starter-slot--totalled:where(:not(.starter-slot--noted)) .starter-slot__who {
   grid-row: 1 / -1;
   align-self: center;
   margin: 0;
 }
-/* The phone (What binds 13 and 14): the total at the row's right, then the arrow. A row that opens is framed only
-   while open, and its frame is left open at the foot for what the page opens under it. */
+/* The phone (What binds 13 and 14): the total at the row's right with its line under it, past the name's own line so
+   neither takes the other's room, then the arrow. A row that opens is framed only while open, and its frame is left
+   open at the foot for what the page opens under it. */
 @media (max-width: 600px) {
+  .starter-slot--short.starter-slot--totalled {
+    grid-template-columns: var(--m-slot-icon-short) var(--m-slot-tile-short-phone) minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "icon tile role figures arrow"
+      "icon tile who figures arrow"
+      "icon tile series series arrow";
+    padding-left: 0;
+  }
+  .starter-slot--totalled .starter-slot__sum {
+    display: contents;
+  }
   .starter-slot--short .starter-slot__total {
     grid-area: figures;
-    grid-row: 1 / -1;
-    align-self: center;
+    align-self: end;
     height: auto;
-    margin: 0;
     padding-left: var(--s-2);
     font-size: var(--size-head);
   }
+  .starter-slot--short .starter-slot__under,
   .starter-slot--short .starter-slot__note {
     grid-area: series;
     align-self: start;
     margin: 0 0 var(--s-1) var(--s-2);
     font-size: var(--size-label);
+    line-height: var(--lh-snug);
   }
-  .starter-slot--bench.starter-slot--totalled:not(.starter-slot--noted) .starter-slot__who {
-    grid-row: 2;
-    margin-left: var(--s-2);
+  .starter-slot--short .starter-slot__under {
+    justify-self: end;
+  }
+  .starter-slot--short.starter-slot--totalled .starter-slot__who {
+    grid-area: who;
+    align-self: center;
+    margin: 0 0 0 var(--s-2);
   }
   .starter-slot__arrow {
     display: block;
+    grid-area: arrow;
+    align-self: center;
+    margin-left: var(--s-2);
   }
   .starter-slot--closed.starter-slot--tapped {
     z-index: auto;

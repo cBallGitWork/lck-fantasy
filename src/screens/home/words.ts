@@ -66,8 +66,5 @@ export const weekSoFar = (week: number) => `${weekName(week)} so far`;
 /** `Game 2 · Bo3`: the live series' game and length. */
 export const gameOf = (game: number, bestOf?: string) => [`Game ${game}`, ...(bestOf === undefined ? [] : [bestOf])].join(DOT);
 
-/** `Flex · Top`: the Flex's slot, with the role he plays. */
-export const flexPlays = (flex: string, role: string) => `${flex}${DOT}${role}`;
-
 /** `Cheer sent`: a feed row's key once this week's cheer or jeer is sent. */
 export const sentWord = (kind: string) => `${kind} sent`;

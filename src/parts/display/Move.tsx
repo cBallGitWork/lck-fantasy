@@ -21,12 +21,12 @@ export function PriceMove({ money, className }: { money: number; className?: str
   );
 }
 
-/** A rank's move in `--ink`, never gold: ▲ or ▼ and the places; `—` in mid grey when it held or has none yet. */
-export function RankMove({ move }: { move: number | null | undefined }) {
-  if (!move) return <span className="rank-held">{NONE}</span>;
+/** A rank's move in `--ink`, never gold: ▲ or ▼ and the places; `—` in mid grey when it held or has none yet. `className` is its holder's own class. */
+export function RankMove({ move, className }: { move: number | null | undefined; className?: string }) {
+  if (!move) return <span className={cx("rank-held", className)}>{NONE}</span>;
   const figure = count(Math.abs(move));
   return (
-    <span className={move < 0 ? "rank-down" : "rank-up"} role="img" aria-label={moveWords(move > 0, figure)}>
+    <span className={cx(move < 0 ? "rank-down" : "rank-up", className)} role="img" aria-label={moveWords(move > 0, figure)}>
       {figure}
     </span>
   );

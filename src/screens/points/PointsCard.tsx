@@ -4,7 +4,7 @@ import { ROLE_NAME } from "../../rift";
 import "./PointsCard.css";
 import { Arrow, Series } from "./PointsSeries";
 import type { PointsPlayer, PointsStarter } from "./types";
-import { captainSum, WORDS } from "./words";
+import { captainTimes, WORDS } from "./words";
 
 /**
  * The tapped player's week (approved/points/, What binds 5 and 14), on the quiet tint straight under the lineup: his
@@ -18,7 +18,11 @@ export function PlayerWeek({ player, phone = false }: { player: PointsPlayer & P
   const c = player.captain;
   const captain = player.mark === "C";
   const full = cardGo(player.cardId, coach, "points");
-  const working = c && <span className="points__sum-working num">{captainSum(c.before, c.by)}</span>;
+  const working = c && (
+    <span className="points__sum-working num">
+      <b>{pointsOf(c.before)}</b> {captainTimes(c.by)}
+    </span>
+  );
   const average = c && c.average !== null && (
     <span className="points__sum-average">
       <span>{WORDS.captainsAveraged}</span> <b className="num">{pointsOf(c.average)}</b>

@@ -20,9 +20,11 @@ function SeriesHead({ s }: { s: PointsSeries }) {
     <GoLink go={seriesGo(s.id)} className="points__series-head">
       <span className="points__small">{s.day}</span>
       <Crest team={s.opponent} size="crestCell" />
-      <span className="link-go points__series-go">{against([s.opponent])}</span>
-      <span className="points__series-mark" aria-hidden="true">
-        ›
+      <span className="link-go points__series-go">
+        {against([s.opponent])}
+        <span className="points__series-mark" aria-hidden="true">
+          {" ›"}
+        </span>
       </span>
       {s.state === "next" ? (
         <span className="points__series-result">
@@ -44,7 +46,13 @@ function GameRow({ g, coach, counts }: { g: PointsGame; coach: boolean; counts: 
   return (
     <div className={cx("points__game", coach && "points__game--coach", !(counts && g.counted) && "points__game--dropped")}>
       <span className="points__game-no">{gameNo(g.game)}</span>
-      {g.won === undefined ? <LiveTag /> : <span className="points__game-result">{g.won !== null && outcome(g.won)}</span>}
+      {g.won === undefined ? (
+        <span className="points__game-live">
+          <LiveTag />
+        </span>
+      ) : (
+        <span className="points__game-result">{g.won !== null && outcome(g.won)}</span>
+      )}
       {!coach && (
         <>
           <b className="points__game-champion">

@@ -102,6 +102,7 @@
 }
 .points__step {
   justify-content: center;
+  gap: var(--s-3);
 }
 .points__week-name {
   font-family: var(--font-display);
@@ -174,6 +175,7 @@
 /* A window narrower than the top bar's one row: 32 each side. */
 @media (max-width: 1240px) {
   .points__head {
+    grid-template-columns: minmax(0, 1fr) var(--m-points-week-narrow);
     column-gap: var(--s-6);
   }
   .points__status .points__backdrop {
@@ -246,7 +248,7 @@
     padding: 0 var(--s-3);
   }
   .points__total-figure {
-    font-size: min(var(--size-total), 22vw);
+    font-size: min(var(--size-total), calc(100vw * var(--share-phone-total)));
   }
   .points__under {
     font-size: var(--size-small);
@@ -258,15 +260,19 @@
   .points__gaps {
     order: 5;
     gap: 0;
-    margin-top: var(--s-2);
+    margin: var(--s-2) 0 0 calc(-1 * var(--s-4));
+    clip-path: inset(calc(-1 * var(--s-2)) calc(-1 * var(--s-2)) calc(-1 * var(--s-2)) var(--s-4));
     font-size: var(--size-sub);
   }
   .points__gap b {
     font-size: var(--size-body);
   }
-  .points__gap + .points__gap::before {
+  /* A dot between the two; the one that starts a line falls outside the block and is cut off. */
+  .points__gap::before {
     content: "·";
-    margin: 0 var(--s-2);
+    display: inline-block;
+    width: var(--s-4);
+    text-align: center;
     font-weight: var(--w-heavy);
   }
   .points__arrow {

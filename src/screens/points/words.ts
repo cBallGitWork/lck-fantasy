@@ -1,6 +1,6 @@
 // Points' words, named once. Every word a player reads on this screen lives here.
 
-import { against, DOT, faceOff, HEADS, hitPts, pointsOf } from "../../parts";
+import { against, DOT, faceOff, HEADS, hitPts } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import type { StartersProgress } from "./progress";
 import type { WeekPick } from "./types";
@@ -56,8 +56,8 @@ export const stillToPlay = (opponent: string) => `, ${against([opponent])}`;
 /** `≈6`: a tier gap's points, ≈ as others still score; `pts to` or `pts clear of` and the tier follow. */
 export const approx = (points: number) => `≈${points}`;
 
-/** `22 × 1.5`: the Captain's own points and his multiplier, once, by his total (spec/12). */
-export const captainSum = (before: number, by: number) => `${pointsOf(before)} × ${by}`;
+/** `× 1.5`: the Captain's multiplier after his own points, once, by his total: `22 × 1.5` (spec/12). */
+export const captainTimes = (by: number) => `× ${by}`;
 
 /** `8/1/7`: a game's kills, deaths and assists under `K D A`. */
 export const kdaLine = (kda: readonly [number, number, number]) => kda.join("/");

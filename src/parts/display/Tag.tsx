@@ -3,19 +3,30 @@ import { cx } from "../util/cx";
 import { TAG_WORD } from "../words";
 import "./Tag.css";
 
-/** `live` is filled; `notFinal` is dashed; `final` is the filled chip under a head figure, in heavy capitals. */
-type TagKind = "plain" | "live" | "notFinal" | "final";
+/** `live` is filled; `notFinal` is dashed. */
+type TagKind = "plain" | "live" | "notFinal";
 
-/** A square box, 12px, sentence case: `Live`, `Not final`, `Final`. Never the team cap (plate.md). */
-export function Tag({ kind = "plain", children }: { kind?: TagKind; children: ReactNode }) {
-  return <span className={cx("tag", kind === "live" && "tag--live", kind === "notFinal" && "tag--not-final", kind === "final" && "tag--final")}>{children}</span>;
+/**
+ * A square box, 12px, sentence case: `Live`, `Not final`, `Final`. Never the team cap (plate.md). `chip` is the state
+ * under a head figure (plate.md, Rules 14): small capitals, filled unless it is `Not final`, which stays dashed.
+ */
+export function Tag({ kind = "plain", chip, children }: { kind?: TagKind; chip?: boolean; children: ReactNode }) {
+  return <span className={cx("tag", kind === "live" && "tag--live", kind === "notFinal" && "tag--not-final", chip && "tag--chip")}>{children}</span>;
 }
 
 /** `Live`, filled. */
-export const LiveTag = () => <Tag kind="live">{TAG_WORD.live}</Tag>;
+export const LiveTag = ({ chip }: { chip?: boolean }) => (
+  <Tag kind="live" chip={chip}>
+    {TAG_WORD.live}
+  </Tag>
+);
 
 /** `Not final`, dashed. */
-export const NotFinalTag = () => <Tag kind="notFinal">{TAG_WORD.notFinal}</Tag>;
+export const NotFinalTag = ({ chip }: { chip?: boolean }) => (
+  <Tag kind="notFinal" chip={chip}>
+    {TAG_WORD.notFinal}
+  </Tag>
+);
 
-/** A week's or a series' state: `Final`, or `Not final` until it is. `chip`: Final on the filled chip, set under the head figure it speaks for (plate.md, rule 14; Points). */
-export const FinalTag = ({ final, chip = false }: { final: boolean; chip?: boolean }) => (final ? <Tag kind={chip ? "final" : "plain"}>{TAG_WORD.final}</Tag> : <NotFinalTag />);
+/** A week's or a series' state: `Final`, or `Not final` until it is. */
+export const FinalTag = ({ final, chip }: { final: boolean; chip?: boolean }) => (final ? <Tag chip={chip}>{TAG_WORD.final}</Tag> : <NotFinalTag chip={chip} />);

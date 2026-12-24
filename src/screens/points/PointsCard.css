@@ -56,6 +56,9 @@
   white-space: nowrap;
 }
 .points__sum-working {
+  font-weight: var(--w-semi);
+}
+.points__sum-working b {
   font-size: var(--size-head);
   font-weight: var(--w-heavy);
 }
@@ -127,6 +130,9 @@
     white-space: nowrap;
   }
   .points__sum-working {
+    font-size: var(--size-sub);
+  }
+  .points__sum-working b {
     font-size: var(--size-body);
   }
   .points__sum-average {

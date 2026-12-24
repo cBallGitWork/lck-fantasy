@@ -5,7 +5,7 @@ import { expect, test } from "vitest";
 import { expectInOrder, html, text } from "../../testing/render";
 import { PICK_TEAM_STATES, SAVED_TEAM } from "./fixtures";
 import { changeCount, type PickState } from "./model";
-import { NONE_TAPPED, run, view } from "./pick-team.setup";
+import { NONE_TAPPED, run, SLOTS_SWAP, view } from "./pick-team.setup";
 
 /** Each of the nine slots' state after a tap, in the page's order: the seven starters, then the bench. */
 const slots = (state: PickState) => (html(view(state)).match(/class="starter-slot starter-slot--short[^"]*"/g) ?? []).map((slot) => slot.match(/starter-slot--(tapped|swap|lowered)/)?.[1]);
@@ -20,18 +20,18 @@ test("a swap can start from the bench: tap Bdd, then Faker framed with the swap 
 
 test("mid-swap, slot by slot (What binds 5): the tapped slot framed, those he can swap with framed with the swap mark, the rest lowered", () => {
   // Faker tapped: Bdd, the bench Mid, the one he can swap with (spec/01).
-  expect(slots(PICK_TEAM_STATES.pick)).toEqual(["lowered", "lowered", "tapped", "lowered", "lowered", "lowered", "lowered", "swap", "lowered"]);
+  expect(slots(PICK_TEAM_STATES.slots)).toEqual(["lowered", "lowered", "tapped", "lowered", "lowered", "lowered", "lowered", "swap", "lowered"]);
   // A bench player tapped frames the other, and the two swap order (spec/01); Canyon, the starter of his role, and the Flex too.
-  expect(slots({ ...PICK_TEAM_STATES.pick, selected: "cuzz" })).toEqual(["lowered", "swap", "lowered", "lowered", "lowered", "swap", "lowered", "swap", "tapped"]);
+  expect(slots({ ...PICK_TEAM_STATES.slots, selected: "cuzz" })).toEqual(["lowered", "swap", "lowered", "lowered", "lowered", "swap", "lowered", "swap", "tapped"]);
   // A frame means tapped or can swap, nothing else: with nobody tapped no slot wears a state.
   expect(slots(NONE_TAPPED)).toEqual(Array(9).fill(undefined));
 });
 
 test("mid-swap: Siwoo, the Flex, tapped; Zeus and both bench players carry the swap mark; Bench Boost unsaved counts", () => {
-  const out = html(view(PICK_TEAM_STATES.swap));
-  expect(slots(PICK_TEAM_STATES.swap)).toEqual(["swap", "lowered", "lowered", "lowered", "lowered", "tapped", "lowered", "swap", "swap"]);
+  const out = html(view(SLOTS_SWAP));
+  expect(slots(SLOTS_SWAP)).toEqual(["swap", "lowered", "lowered", "lowered", "lowered", "tapped", "lowered", "swap", "swap"]);
   expect(out.match(/aria-label="Can swap"/g)).toHaveLength(3);
-  expectInOrder(text(view(PICK_TEAM_STATES.swap)), ["1 change", "Save team", "Reset"]);
+  expectInOrder(text(view(SLOTS_SWAP)), ["1 change", "Save team", "Reset"]);
   expect(out).not.toMatch(/main-action__key[^"]*"[^>]*disabled/);
 });
 

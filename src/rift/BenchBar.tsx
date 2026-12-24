@@ -45,6 +45,8 @@ export function BenchTile({
   empty?: boolean;
   /** The week's fixtures, or under his points, such as `Didn't play`. */
   line?: ReactNode;
+  /** The line wraps, never cut (Tile). */
+  wholeLine?: boolean;
   points?: ReactNode;
   /** `out` didn't play; `dim` while another is moved; `fit` where a move could go. */
   state?: "out" | "dim" | "fit";

@@ -23,11 +23,8 @@
 }
 /* `v HLE` wears the shared link's rule (LinkGo), a step larger. */
 .points__series-go {
+  gap: 0;
   font-size: var(--size-lead);
-  font-weight: var(--w-heavy);
-}
-.points__series-mark {
-  margin-left: calc(-1 * var(--s-1));
   font-weight: var(--w-heavy);
 }
 .points__series-result {
@@ -51,7 +48,7 @@
   grid-template-columns: var(--m-points-game-no) var(--m-points-game-result) var(--m-points-game-champion) var(--m-points-game-kda) minmax(0, 1fr) var(--m-points-game-points);
   align-items: center;
   column-gap: var(--s-2);
-  height: var(--m-points-game);
+  min-height: var(--m-points-game);
   border-top: var(--m-rule) solid var(--rule);
   white-space: nowrap;
 }
@@ -62,7 +59,7 @@
   grid-template-columns: minmax(0, 1fr) var(--m-points-game-points);
 }
 .points__game--heads {
-  height: var(--s-5);
+  min-height: var(--s-5);
 }
 .points__game--heads .points__game-points,
 .points__game--heads .points__game-lines {
@@ -78,15 +75,21 @@
   font-size: var(--size-sub);
   font-weight: var(--w-bold);
 }
+/* The letter is a figure's size, as large text: smaller, the LEC's navy falls under 4.5:1 on two tints (plate.md, Accessibility). */
 .points__game-result {
   display: grid;
   place-items: center;
   width: var(--m-points-game-result);
   height: var(--m-target);
-  background: var(--square);
-  font-size: var(--size-sub);
+  background: var(--series-square);
+  color: var(--ink);
+  font-size: var(--size-head);
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
+}
+.points__game-live {
+  justify-self: center;
+  width: max-content;
 }
 .points__game-result:empty {
   background: none;
@@ -102,10 +105,11 @@
   font-size: var(--size-small);
   font-weight: var(--w-semi);
 }
+/* The lines take a second line where one has no room, inside the row's own height. */
 .points__game-lines {
-  overflow: hidden;
   font-size: var(--size-sub);
-  text-overflow: ellipsis;
+  line-height: var(--lh-snug);
+  white-space: normal;
 }
 .points__game-points {
   font-size: var(--size-lead);
@@ -113,7 +117,7 @@
   line-height: var(--lh-tight);
   text-align: right;
 }
-/* A dropped game: the quiet ink of the tint, and lighter, so weight tells it where the ink can't (the LEC's, What binds 16). */
+/* A dropped game, all but its W or L: the quiet ink of the tint, and lighter, so weight tells it where the ink can't (the LEC's, What binds 16). */
 .points__game--dropped,
 .points__game--dropped .points__game-champion,
 .points__game--dropped .points__game-kda,
@@ -154,7 +158,7 @@
   .points__game {
     grid-template-columns: var(--m-points-game-no) var(--m-points-game-result) minmax(0, 1fr) auto var(--m-points-game-points);
     grid-template-rows: var(--s-6) auto;
-    height: auto;
+    min-height: 0;
     padding: var(--s-1) 0 var(--s-2);
   }
   .points__game--coach {
@@ -175,7 +179,6 @@
     grid-row: 2;
     grid-column: 3 / -1;
     font-size: var(--size-label);
-    white-space: normal;
   }
   .points__game--coach:not(.points__game--heads) .points__game-lines {
     grid-row: 1;

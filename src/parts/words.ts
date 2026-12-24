@@ -10,6 +10,8 @@ export const WORDS = {
   skip: "Skip to content",
   /** The top bar's region switcher, for a screen reader. */
   region: "Region",
+  /** The top bar's link to Help's Rules tab. */
+  rules: "Rules",
   /** The deadline's word, before its time. */
   deadline: "Deadline",
   /** A loading state's name for a screen reader. */
@@ -36,6 +38,9 @@ export const WORDS = {
 
 /** The dot between two things on one line: `T1 · Top`. */
 export const DOT = " · ";
+
+/** `Flex · Top`: the Flex's slot, with the role he plays. */
+export const flexAs = (flex: string, role: string) => `${flex}${DOT}${role}`;
 
 /** Between two sides: `T1 v GEN`. */
 export const VERSUS = "v";

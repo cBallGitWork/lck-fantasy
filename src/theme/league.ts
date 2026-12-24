@@ -20,7 +20,6 @@ type LeagueColour =
   | "plateInk"
   | "plateQuiet"
   | "chip"
-  | "square"
   | "up"
   | "down"
   | "star"
@@ -34,7 +33,8 @@ type LeagueColour =
   | "scrim"
   | "screen"
   | "motifA"
-  | "motifB";
+  | "motifB"
+  | "seriesSquare";
 
 export type League = {
   color: Record<LeagueColour, string>;
@@ -87,8 +87,6 @@ const lck: League = {
     plateQuiet: "#DEE1F3",
     /** The flat chip under a rise or a fall, so green and red keep their contrast. */
     chip: "#0E0B1D",
-    /** The quiet square: under a game's W or L, and a group's mark (approved/points/). */
-    square: "#0E0B1D",
     /** A rise and a fall, green and red in both regions (Craig, 23 Dec 2026), each with its ▲ or ▼. */
     up: "#3DD68C",
     down: "#FF5C61",
@@ -113,6 +111,8 @@ const lck: League = {
     /** The backdrop behind a page's head figure: the brush stroke's two tones. */
     motifA: "rgba(96, 82, 230, 0.62)",
     motifB: "rgba(222, 225, 243, 0.16)",
+    /** The quiet square: Series', under a game's points and a scoring line's mark (approved/series/, What binds 7 and 12); Points', under a game's W or L and a group's mark (approved/points/). */
+    seriesSquare: "#0E0B1D",
   },
   font,
 };
@@ -143,8 +143,6 @@ const lec: League = {
     plateQuiet: "#C9D5EC",
     /** White is the ground of a rise or a fall here and nothing else. */
     chip: "#FFFFFF",
-    /** Quiet here too: a tint, never white. */
-    square: "rgba(11, 18, 56, 0.1)",
     up: "#08733A",
     down: "#C2182B",
     star: "#8A5F00",
@@ -162,6 +160,8 @@ const lec: League = {
     /** The slanted bands' two tones. */
     motifA: "rgba(11, 18, 56, 0.09)",
     motifB: "rgba(255, 255, 255, 0.2)",
+    /** Quiet here too: the white chip is kept for a fall. */
+    seriesSquare: "rgba(11, 18, 56, 0.1)",
   },
   font,
 };

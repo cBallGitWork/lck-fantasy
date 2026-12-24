@@ -1,6 +1,6 @@
 import { MainAction, Modal } from "../../parts";
 import { rowsDeleted, type DeleteRow, type Deleting } from "./settings";
-import "./settings.css";
+import "./deleteSheet.css";
 import { deleteTeam, deleteTeamTitle, erased, stays, WORDS } from "./words";
 
 /**

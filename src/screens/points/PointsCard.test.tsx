@@ -16,13 +16,13 @@ test("the Coach's week (1440-coach.png): his lines, no champion and no K D A, ea
   expect(out).not.toMatch(/Captain|K D A/);
   expectInOrder(out, [
     "T1 kkOma CoachFull card ›10",
-    "Wedv HLE› W 2–18",
+    "Wedv HLE › W 2–18",
     "GameScoredPts",
     "G1WFirst tower · Most drakes2",
     "G2L0",
     "G3WFirst tower · Most drakes · Most barons3",
     "Series win+3",
-    "Satv DK›Live 1–02",
+    "Satv DK ›Live 1–02",
     "GameScoredPts",
     "G1WFirst tower · Most barons2",
     "G2Live14:20 0",
@@ -35,7 +35,7 @@ test("a coach's lost series ends with Series loss −1, and the live one with no
   const lost = { ...coach, series: coach.series.map((s, i) => (i === 0 ? { ...s, score: [1, 2] as const, coachResult: -1 } : s)) };
   const data = { ...POINTS_FIXTURE, starters: POINTS_FIXTURE.starters.map((p) => (p === coach ? lost : p)) };
   const out = plain(week(html(<PointsPage data={data} open="kkOma" />)));
-  expectInOrder(out, ["Wedv HLE› L 1–2", "G3", "Series loss−1", "Satv DK›Live 1–0", "G2Live14:20 0"]);
+  expectInOrder(out, ["Wedv HLE › L 1–2", "G3", "Series loss−1", "Satv DK ›Live 1–0", "G2Live14:20 0"]);
   expect(out.match(/Series (win|loss)/g)).toHaveLength(1);
 });
 
@@ -50,7 +50,7 @@ test("both bench rows are keys, the one who didn't play too, each the short slot
 test("a bench player's points are quiet on his row and in his week, where they don't count with no auto-sub; every game of his is quiet too", () => {
   const cuzz = html(<PointsPage data={POINTS_FIXTURE} open="Cuzz" />);
   const body = week(cuzz);
-  expect(plain(body)).toContain("KT Cuzz JungleFull card ›9Wedv GEN› L 0–21GameK D AScoredPts");
+  expect(plain(body)).toContain("KT Cuzz JungleFull card ›9Wedv GEN › L 0–21GameK D AScoredPts");
   expect(body).toContain('<b class="points__sum-total num points__off">9</b>');
   expect(body.match(/points__game--dropped/g)).toHaveLength(5);
   expect(cuzz.split('class="points__bench"')[1]).toContain('<span class="points__off num">9</span>');

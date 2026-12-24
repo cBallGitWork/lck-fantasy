@@ -1,10 +1,10 @@
 import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
-import { captainHint, Hint, HINTS, money, NONE, oneDecimal, StarterSlot, type SlotState } from "../../parts";
-import { BENCH_SLOTS, isBench, LINEUP_ORDER, ROLE_NAME, RoleIcon, type SquadSlot } from "../../rift";
+import { captainHint, DOT, Hint, HINTS, money, NONE, oneDecimal, StarterSlot, type SlotState } from "../../parts";
+import { BENCH_SLOTS, isBench, LINEUP_ORDER, ROLE_KEYS, ROLE_NAME, RoleIcon, type SquadSlot } from "../../rift";
 import type { PickPlayer } from "./fixtures";
 import { isCaptain, seriesLines, type ViewProps } from "./format";
 import { DOUBLE_CAPTAIN, swapIds } from "./model";
-import { flexPlays, WORDS } from "./words";
+import { WORDS } from "./words";
 
 /**
  * Where each slot stands after a tap (approved/pick-team/, What binds 5): the tapped one, those he can swap with,
@@ -31,7 +31,8 @@ function Slot({ slot, benchOrder, stateOf, ...props }: ViewProps & { slot: Squad
         flex ? (
           <>
             <Hint line={HINTS.flex}>{ROLE_NAME.flex}</Hint>
-            {flexPlays(ROLE_NAME[p.role])}
+            {DOT}
+            {ROLE_NAME[p.role]}
           </>
         ) : (
           ROLE_NAME[p.role]
@@ -51,14 +52,20 @@ function Slot({ slot, benchOrder, stateOf, ...props }: ViewProps & { slot: Squad
   );
 }
 
-/** The seven starters in one row, in the lineup's order (What binds 3): five roles, a gap, then the Flex and the Coach. */
+/** The seven starters, in the lineup's order (What binds 3): the five roles, then, a little apart, the Flex and the Coach. */
 export function Starters(props: ViewProps) {
   const stateOf = slotState(props);
-  return (
-    <section className="pick-team__slots" aria-label={WORDS.starters}>
-      {LINEUP_ORDER.map((slot) => (
+  const group = (name: string, slots: readonly SquadSlot[]) => (
+    <div className={name}>
+      {slots.map((slot) => (
         <Slot key={slot} {...props} slot={slot} stateOf={stateOf} />
       ))}
+    </div>
+  );
+  return (
+    <section className="pick-team__slots" aria-label={WORDS.starters}>
+      {group("pick-team__roles", LINEUP_ORDER.slice(0, ROLE_KEYS.length))}
+      {group("pick-team__apart", LINEUP_ORDER.slice(ROLE_KEYS.length))}
     </section>
   );
 }

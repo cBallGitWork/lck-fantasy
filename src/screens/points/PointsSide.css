@@ -50,7 +50,9 @@
   font-size: var(--size-sub);
   font-weight: var(--w-bold);
 }
+/* The longest name stands under his team's code where the two have no room on one line. */
 .points__pick-player {
+  flex-wrap: wrap;
   grid-column: 2;
   min-width: 0;
 }
@@ -69,11 +71,24 @@ b.points__pick-points {
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
 }
-span.points__pick-owned {
+.points__pick:not(.points__pick--heads) .points__pick-owned {
   font-weight: var(--w-semi);
 }
-/* A window narrower than the top bar's one row: 32 each side. */
+/* Leagues (What binds 10): a row 58 high, as nothing here stretches one. */
+.points__league {
+  min-height: var(--m-points-league);
+}
+/* A window narrower than the top bar's one row: 32 each side, and Your week's columns closer. */
 @media (max-width: 1240px) {
+  .points__pick {
+    grid-template-columns: var(--m-points-pick-fact-small) minmax(0, 1fr) var(--m-points-pick-points-small) var(--m-points-pick-owned-small);
+  }
+  .points__pick-player {
+    font-size: var(--size-body);
+  }
+  .points__pick-name {
+    font-size: var(--size-sub);
+  }
   .points__column {
     padding: 0 var(--s-5);
   }

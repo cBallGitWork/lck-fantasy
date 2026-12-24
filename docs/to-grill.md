@@ -22,13 +22,11 @@ The sixteen pages were approved in the new look ([docs/design/plate.md](design/p
 are where a picture and the spec still disagree and Craig hasn't said which holds.
 
 - The Rift view. Pick Team and Points are approved as one view, a row of slots, with no Rift and
-  no switch; spec/12 still gives them, Perfect game and Transfers a Rift view beside Card or List
-  view.
+  no switch; spec/12 still gives them and Transfers a Rift view beside Card or List view.
 - Player photos. spec/13 puts them on the player card and in Card view; the approved pictures draw
   shirts and no portrait slot.
 - The phone's `Swap` key on Pick Team's foot row. spec/01 says there is no swap key, and the
   picture doesn't say what it does.
-- Where Perfect game is reached from, now that Points and Home carry no link to it (spec/12).
 
 ## Open from the foundations work (11 Nov 2026)
 

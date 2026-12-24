@@ -1,82 +1,125 @@
 # Transfers
 
-Where a manager sells and buys players. Reached from **Transfers** in the top bar. Drawn at 1440 in Pick Team's look ([plate.md](../../plate.md); the shared styles are `../pick-team/look.css`): the Rift at the main column's left, a column of panels beside it, the tapped player's card under both, the player list in the side column.
+Where a manager sells and buys players. Reached from **Transfers** in the top bar. The squad is at the left, the player list in the right column, and under both a band with the player's card, the change waiting, the week's confirms and the buffs. A save bar is pinned to the foot of the window.
 
-**Approved:** Craig, 26 Nov 2026: "Yes, save it". The redraw of the 13 to 16 Nov pictures in the new look. He said it lacked colour beside FPL and UCL Fantasy, and picked the colour round's merged recipe ("Yes, use it"); asked for even, aligned columns in the list and both of the week's opponents in Next; had the review panel rule on the open layout calls; picked the player's card for the gap under the Rift over the week's series; then asked for the opponent on each of the last 3 series and the scoring stats in Form's place. Names, teams and numbers are a made-up Split 1 Week 4, not roster data. This binds layout, content and order; plate.md how it is drawn.
+**Contents:** [Files](#files) · [Drawn before the reskin](#drawn-before-the-reskin) · [Borrowed](#borrowed) · [What binds](#what-binds) · [Spec lines owed](#spec-lines-owed) · [Controls](#controls) · [Not drawn](#not-drawn) · [Placeholders](#placeholders) · [For the build](#for-the-build)
 
-**Buffs added, 23 Dec 2026** (Craig: "Yes to all, ship it"): Remake and Limitless ([#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)), with a −6 confirmed before Limitless staying and no Undo on those transfers while it is on. The panel won back the card's height, put why on each greyed buff, and had each sheet say what happens to a −6.
+**Approved:** Craig, 24 Dec 2026, "All pages are right": Transfers redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 26 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. The pictures use the reskin's one made-up season (`../shared.js`): the evening before Week 4's deadline, the manager Baron Steal FC in the LCK and Baron Steal EU in the LEC, the Flex just sold (DK Siwoo for ₩11.5m; NAVI Larssen for €7.6m). Names, teams and numbers are made up, not roster data. This binds layout, content and order; plate.md how it is drawn.
 
-**Overruled, 30 Nov 2026** (Craig, "Yes to all", after the design panel on the built site; [plate.md](../../plate.md#decided)): only the page's one main panel takes the blue title band, the rest the 2px rule; a bought player gets a filled mark, not an outline (plate.md, State colours); tiles on a team-colour card; a hit's `−6` says what it is (spec/03). The blue band, the `−6 pts` and the top bar's region switcher are redrawn (23 Dec 2026); the tiles' cards and the bought mark are still to be.
+Earlier approvals: first drawn 13 to 16 Nov 2026; redrawn in Pick Team's look and approved 26 Nov 2026 ("Yes, save it"); Remake and Limitless added 23 Dec 2026 ("Yes to all, ship it", [#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)).
+
+## Files
 
 | File | Shows |
 |---|---|
-| `1440.png`, `transfers.html` | Rift view mid-transfer: Siwoo sold, Kingen bought at −6, his card under the Rift; the week's two confirms, the latest with Undo |
-| `1440-sold.png`, `transfers.html?s=sold` | Siwoo just sold: his slot empty, the list on Tops, PerfecT tapped and his card with `+ Buy`, a refused buy said at the list's top |
+| `1440.png`, `page.html` | The LCK at 1440: Siwoo just sold, his Flex slot empty and dashed, Bank ₩12.0m, the list on Tops, his card under the squad with `Put back`, the week's two confirms, the latest with Undo, `1 player to buy` and Review and confirm off |
+| `1440-lec.png`, `page.html?r=lec` | The same in the LEC: Larssen just sold, Bank €8.7m, the list on Mids |
+| `390.png`, `page.html` at 390 | The LCK on a phone: the squad as rows, the bench, the list, Your transfers, Confirmed, Buffs, the save bar pinned |
+| `390-lec.png`, `page.html?r=lec` at 390 | The same in the LEC |
+
+## Drawn before the reskin
+
+Their facts hold; their look and layout are this picture's when the state is built. `render.js` draws them from Pick Team's made-up week (`../pick-team/data.js`).
+
+| File | Shows |
+|---|---|
+| `1440-sold.png`, `transfers.html?s=sold` | Siwoo just sold, PerfecT tapped in the list and his card with `+ Buy`, a refused buy said at the list's top |
 | `1440-confirm.png`, `transfers.html?s=confirm` | The confirm sheet: out, in, cost, bank |
-| `1440-list.png`, `transfers.html?v=list` | List view: the nine as a table in the Rift's place |
+| `1440-list.png`, `transfers.html?v=list` | List view: the nine as a table |
 | `1440-ask-remake.png`, `transfers.html?s=ask-remake` | The sheet Remake's Play opens |
 | `1440-remake.png`, `transfers.html?s=remake` | Remake on: Free transfers Unlimited, Cost 0, the week's earlier −6 dropped |
 | `1440-ask-limitless.png`, `transfers.html?s=ask-limitless` | The sheet Limitless's Play opens |
 | `1440-limitless.png`, `transfers.html?s=limitless` | Limitless on: five from T1, Bank No limit |
 | `1440-limitless-confirm.png`, `transfers.html?s=limitless-confirm` | The confirm sheet with Limitless on |
-| `1440-boost.png`, `transfers.html?s=boost` | Bench Boost on from Pick Team: neither can be played |
+| `1440-boost.png`, `transfers.html?s=boost` | Bench Boost on from Pick Team: neither buff can be played |
 
-Also drawn, not shot: `?s=none` (before any sale) and `?s=over` (Viper bought over the budget). `render.js` draws every state from Pick Team's made-up week (`../pick-team/data.js`).
-
-## What binds
-
-1. **Rift view** (Craig, 16 Nov 2026): no bench; all nine stand on the Rift by role under the role's name, said once, two or three of a role side by side, the coach by the blue base.
-2. **A tile**, as FPL's Transfers pitch: a dark strip over the shirt with `×` to sell at its left and the price; the shirt; a white name plate with the team; then both of the week's opponents (`v DK, NS`; Craig, 26 Nov 2026, overruling the next opponent alone). No role icon, no crest, no kit-colour strip (the panel, 26 Nov 2026).
-3. **A sold player's slot** is dashed, with `+` and `↺ Siwoo` to put him back (spec/12).
-4. **Your transfers**, a panel beside the Rift: Free transfers, Cost and Bank, the draft's rows (out → in with each price and its −6), Reset, and Review and confirm ›, the page's one gold key (Craig, 26 Nov 2026, overruling the figures in the head). Why the key is off is said beside it: `No changes`, `1 player to buy`, `Over budget`.
-5. **Confirmed · Week 4**, a panel under it: each confirm this week, newest first, with when and what it cost (`−6` or `No cost`). Only the latest has Undo (spec/03).
-6. **The player's card**, under the Rift and its panels (Craig, 26 Nov 2026, over the week's series the panel tried), in the card family Points shares (the card round, 27 Nov 2026; `../points/README.md`). Head: the panels' blue band on one line, read as a tile: crest, the role in its dark strip, the team's bar and code, the name, his price; season points and their rank among the role at the right. Then a ruled strip of season figures, the rank under where there is one: Owned, Gold lead at 15, Solo kills, First blood, Kills, Deaths and Assists per game, and no Form. Then Last 3 and Next 3, each series a crest, a code and its points or its day; Full card ›, and `× Sell` for a player of yours or `+ Buy` for one tapped in the list. Before any tap it shows the player just sold. The tapped row or tile is marked. In List view it sits under the table.
-7. **The Rift, its panels and the card stay on screen** while the list scrolls (the panel, all four, 26 Nov 2026): real data is ten or more players a role.
-8. **The player list**, a panel in the side column, 424 wide (480 in the LEC, whose names are longer and whose rows open with a flag; Craig, 30 Nov 2026, [regions/](../regions/README.md), Flags): what the last `+` did at its top, where it was pressed (Craig, 26 Nov 2026, overruling the foot of the page: `Kingen added`, `Max 2 from GEN`, `Sell a player first`); role tabs (All roles, the five roles, Coach); Find a player, Sort and Team; then rows grouped by role: name, team bar and code, Price, Pts, Owned, Next, `+`. Fixed column widths with even gaps; figures right-aligned under right-aligned heads, words left (Craig, 26 Nov 2026). Its title is `Players`, or `Replacing Siwoo` once he is sold.
-9. **The list opens on the sold player's role** once someone is sold, and on All roles before (the panel, all four, 26 Nov 2026). No row is greyed; your own players are left out.
-10. **No price ▲/▼ arrows** on this page (Craig, 16 and 26 Nov 2026).
-11. **List view** (Rift view | List view; Craig, 16 Nov 2026): the nine grouped by role, each row shirt, name, team, last week's points, price, form, total, Next and `×` to sell.
-12. **Several transfers in one go**, as FPL: sell and buy several, then one confirm. Over the budget is allowed while choosing: the bank chip turns red with its − and Review and confirm is off.
-13. **The confirm sheet** stands off the page in a heavy frame: one row a transfer, out → in with each price, then Free transfers used, Cost and Bank, the deadline, Back and Confirm.
-14. **Any role for any role** (spec/03): the squad keeps at least one of each role; a buy that would leave a role empty is refused with why.
-15. **Colour** (Craig, 26 Nov 2026; plate.md, Colour): panel titles on the brighter blue band; green on the bank chip, `+` and the bought player's outline; red on the cost and over-budget chips and `×`; a 6px team bar in the lists.
-
-16. **Buffs** ([#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)): one row over the Rift, in both views, Remake then Limitless, each its gold icon, name, state and Play. One a week: with any buff on, the rest are greyed with why (`Unavailable, Bench Boost on`). Also greyed with no key: `Played Week 3`, and Remake in a week already unlimited (`Unavailable, already unlimited`). Neither has Cancel once on. Until Limitless goes live, Remake has the row to itself.
-17. **Play asks first**: what the buff does, what happens to a −6 already confirmed, and `Can't be undone`; Back or Play. Limitless says when the old squad is back.
-18. **With a buff on**: Free transfers `Unlimited`, Cost `0`; under Limitless the Bank is `No limit`, and the transfers confirmed before it have no Undo, as they are in the squad that comes back.
+Also drawn there, not shot: `transfers.html` (Siwoo sold and Kingen bought at −6, the old main picture), `?s=none` (before any sale) and `?s=over` (Viper bought over the budget).
 
 ## Borrowed
 
-- **FPL's Transfers**: the squad beside a player list with role, search, sort and team filters; `×` and the price on each shirt; every row buyable and a refusal said in a short message; then a confirm step.
-- **UCL Fantasy**: more colour on what a transfer changes.
+- **FPL's Transfers**: the squad beside a player list with role, search, sort and team filters; `×` and the price on each player; every row buyable and a refusal said in a short message; then a confirm step.
+- **The front door** ([../front-door/](../front-door/README.md)): the layout (squad left, list right) and the list itself. The two pages draw one list part.
+- **Pick Team** ([../pick-team/](../pick-team/README.md)): the slot, the bench row, the card's ruled rows, the buff row and the save bar.
 - Research on other games: [docs/research/transfers-page-references.md](../../../research/transfers-page-references.md).
+
+## What binds
+
+1. **The squad** has no Rift in this picture. The seven starters stand in one row, a column a slot: Top, Jungle, Mid, Bot, Support, then Flex and Coach a little apart. The bench is under them past a rule: two thin rows side by side, each with its order, role, shirt, team and name, both series, price and `×`.
+2. **A slot**: the role's icon and name; the shirt on its team's colour; the team's bar, crest and code; the name; a line for each of the week's two series (day, `v`, crest, code); then the price and `×` on a quiet key. No Captain's C and no warning.
+3. **A sold player's slot** is dashed, the page's one dashed line (spec/12): the slot's icon on a quiet tile, `Any role` for the Flex, his team bar, code and name in lowered ink, then `↺` to put him back and `+`, both on quiet keys.
+4. **The money** sits over the squad as three big figures, all ink: Bank, Free transfers, Cost. **Your transfers**, in the band under the squad, lists the draft's rows: out → in with the price (`DK Siwoo ₩11.5m → —`). **The save bar** holds why the key is off, Review and confirm ›, a rule and Reset. Review and confirm is the page's one filled key; off, it is an outline with quiet words, as Pick Team's Save with no changes. Why it is off is said beside it: `No changes`, `1 player to buy`, `Over budget`.
+5. **Confirmed · Week 4**, under Your transfers: each confirm this week, newest first, one row: who went out for whom, when, and the cost with what it is for (`−6 pts · extra transfer`, or `No cost`; spec/03). Only the latest has Undo (spec/03); an older row has no key.
+6. **The player's card**, at the left of the band under the squad, 355 wide, in Pick Team's card's parts: his shirt, team bar, code and name, crest and role, his price and the amount of its last move. Then ruled rows: Season points and Owned, each with its rank among the role (`Among 10 tops`); three rows holding the six scoring figures two to a row (Kills, Deaths and Assists per game at the left; Gold lead at 15 as `6 of 15`, Solo kills and First blood at the right), no rank and no Form. Then Last 3 series (crest, code, points) and Next 3 series (crest, code, day). Then his one key and Full card ›. Before any tap it shows the player just sold, and his key is `Put back`.
+7. **The save bar stays at the foot of the window** at both widths. On a 1440 by 900 window the money, the squad, the bench and seven list rows sit above it. Nothing else is pinned at 1440.
+8. **The player list**, the right column, 380 wide in both regions, from the top of the body: its title, `Replacing DK Siwoo` once he is sold (team bar, code, name) or `Players`; the search (`Search a player`); the role filter in words (All roles, the five roles, Coach), the chosen one underlined; Sort and Team sharing one line, and no price picker; then a ruled row a player: team bar, code at the name's size, name and price, and under them points, owned and both of the week's opponents (`v KT, GEN`), with `+` on a quiet key at the row's end. No role icon on a row while one role is chosen, and no flag in the LEC. What the last `+` did is said at the list's top, where it was pressed (Craig, 26 Nov 2026: `Kingen added`, `Max 2 from GEN`, `Sell a player first`); none is pressed in this picture.
+9. **The list opens on the sold player's role** once someone is sold, and on All roles before (the panel, all four, 26 Nov 2026). No row is greyed and every `+` is live; your own players are left out.
+10. **No price ▲/▼ arrows** on a slot or a list row (Craig, 16 and 26 Nov 2026). The card alone shows his last move, with its amount (`▲ ₩0.2m`); a price that has not moved shows nothing (Larssen).
+12. **Several transfers in one go**, as FPL: sell and buy several, then one confirm. Over the budget is allowed while choosing: the bank turns red and Review and confirm is off (spec/12).
+13. **The confirm sheet**: one row a transfer, out → in with each price, then Free transfers used, Cost and Bank, the deadline, Back and Confirm. Not drawn in this look.
+14. **Any role for any role** (spec/03): the squad keeps at least one of each role; a buy that would leave a role empty is refused with why.
+15. **Colour**: `×`, `+` and `↺` are ink on quiet keys, and the bank is ink. Green and red are a rise and a fall only, in both regions: the page's one green is the card's price rise. A team's bar stands before every team code.
+16. **Buffs** ([#751](https://github.com/cBallGitWork/lck-fantasy/issues/751)), the last section of the band under the squad: Remake then Limitless, a row each: icon, name, state (`Available`) and Play. One a week: with any buff on, the rest are greyed with why (`Unavailable, Bench Boost on`). Also greyed with no key: `Played Week 3`, and Remake in a week already unlimited (`Unavailable, already unlimited`). Neither has Cancel once on. Until Limitless goes live, Remake has the section to itself.
+17. **Play asks first**: what the buff does, what happens to a −6 already confirmed, and `Can't be undone`; Back or Play. Limitless says when the old squad is back.
+18. **With a buff on**: Free transfers `Unlimited`, Cost `0`; under Limitless the Bank is `No limit`, and the transfers confirmed before it have no Undo, as they are in the squad that comes back.
+19. **The phone (390), in order**: the top bar and its two nav rows; the head, its countdown keeping the width; the money as a strip of three; the seven starters as short rows; the bench as two rows past a strong rule; the list; Your transfers; Confirmed; Buffs; the foot.
+20. **A phone row**: a starter is the role's icon, the shirt, the slot's name, the code and name, both series on one line, the price, and `×` on a key 44 high. The sold slot is a dashed row: `+` on a quiet tile, `Flex`, `Any role`, his name, and `↺`. A confirm stacks its transfers, with when and the cost on a line under them and Undo at the right. The two buffs sit side by side, each icon, name, state and a full-width Play.
+21. **The phone's list**: the same rows, `+` 44 high. The role filter is `All roles` in a wider first cell, then an icon with the role's name under it. The search and the role filter stay under the top of the window while the list scrolls. The card is not drawn on the phone.
+
+Changed by the reskin:
+
+- 1: the Rift view is gone from this picture, and the bench is drawn (the old picture stood all nine on the Rift).
+- 2: a slot has its role icon, crest and a line a series; the old tile had none of the three and put `×` and the price over the shirt.
+- 4: the Your transfers panel is split three ways: the figures over the squad, the draft rows under it, Reset and Review and confirm in the pinned bar.
+- 5: Confirmed moved from beside the Rift to under the squad; a cost says what it is for.
+- 6: the card is Pick Team's ruled rows, not the blue band and strip; a sold player's card has `Put back`.
+- 7: the old rule (the Rift, its panels and the card stay on screen while the list scrolls) is dropped.
+- 8: the list is 380 wide in both regions, with no flag and no wider LEC column; a row is two lines, not a table with column heads; the search reads `Search a player`.
+- 11: dropped. This picture has no Rift view | List view switch.
+- 15: no green on `+` or the bank, no red on `×` or the cost, no blue title bands.
+- 16: the buffs are a section under Confirmed, not a row over the Rift.
+- 19 to 21: new, the phone.
+- The sponsor slot is gone, and its placeholder with it.
+
+## Spec lines owed
+
+None. The spec was changed to match this picture on 24 Dec 2026 (spec/03, spec/12).
 
 ## Controls
 
-- **Rift view | List view**: the nine on the Rift, or as a table.
-- **A tile's ×, a row's ×, the card's × Sell**: sells him; his slot empties and the list opens on his role.
-- **↺ on an empty slot**: puts him back.
-- **A row in the list**: shows his card under the Rift. **Its +, the card's + Buy**: buys him; a refused buy says why at the list's top.
+- **A slot's ×, a bench row's ×**: sells him; his slot empties and the list opens on his role.
+- **↺ on an empty slot, Put back on his card**: puts him back.
+- **A row in the list**: shows his card under the squad. **Its +**: buys him; a refused buy says why at the list's top.
 - **Full card ›**: opens the whole player card (spec/12).
 - **Reset**: clears the unconfirmed changes. **Review and confirm ›**: opens the confirm sheet.
 - **Undo**: undoes the latest confirm, until the deadline (spec/03); it also clears unconfirmed changes.
 - **Play** on a buff: opens its sheet. **Back** closes it, **Play** there puts the buff on for the week.
-- **Role tabs, Find a player, Sort, Team**: narrow and order the list.
-- **Back, Confirm**: on the sheet.
+- **All roles and the role names, Search a player, Sort, Team**: narrow and order the list.
+- **Help, Privacy, Terms**: in the foot.
+
+## Not drawn
+
+- Before any sale: the list titled `Players` on All roles, grouped by role.
+- A tapped slot or list row, its mark, and its card with `× Sell` or `+ Buy`.
+- A player bought: the draft row with who comes in and its −6, the bought player's mark, Review and confirm filled.
+- A refused buy's line at the list's top; over the budget (the bank red, `Over budget`).
+- The confirm sheet; the buffs' sheets, a buff on, a buff greyed with why; Bench Boost on from Pick Team.
+- List view, and any Rift.
+- The card on a phone.
+- The list past seven rows at 1440.
+- Every picture under [Drawn before the reskin](#drawn-before-the-reskin) counts as not drawn in this look.
 
 ## Placeholders
 
 | What | Issue |
 |---|---|
-| Free transfers, bank, hits | #20 |
-| Confirms and Undo | #96 |
-| Prices and the budget | #22 |
-| Remake | #750, #752 |
-| Limitless | #753, #754 |
-| Squad shape, coach, team cap | #13 |
-| Ownership, next series, the card's season lines | #36 |
-| Sponsor slot | spec/13 |
+| Free transfers, bank, hits | [#20](https://github.com/cBallGitWork/lck-fantasy/issues/20) |
+| Confirms and Undo | [#96](https://github.com/cBallGitWork/lck-fantasy/issues/96) |
+| Prices and the budget | [#22](https://github.com/cBallGitWork/lck-fantasy/issues/22) |
+| Remake | [#750](https://github.com/cBallGitWork/lck-fantasy/issues/750), [#752](https://github.com/cBallGitWork/lck-fantasy/issues/752) |
+| Limitless | [#753](https://github.com/cBallGitWork/lck-fantasy/issues/753), [#754](https://github.com/cBallGitWork/lck-fantasy/issues/754) |
+| Squad shape, coach, team cap | [#13](https://github.com/cBallGitWork/lck-fantasy/issues/13) |
+| Ownership, next series, the card's season lines | [#36](https://github.com/cBallGitWork/lck-fantasy/issues/36) |
 
 ## For the build
 
-Two of the picture's words differ from the built screen's and replace them (the Broadcast voice, 26 Nov 2026): `1 player to buy` for `Fill every slot`, and `Sell a player first` for `Squad's full. Sell a player first`.
+Two of the 26 Nov picture's words differ from the built screen's and replace them (the Broadcast voice, 26 Nov 2026): `1 player to buy` for `Fill every slot`, and `Sell a player first` for `Squad's full. Sell a player first`. This picture adds `Put back`, `Search a player` and `−6 pts · extra transfer`.

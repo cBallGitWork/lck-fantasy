@@ -57,8 +57,8 @@ Grilled 14 Nov 2026.
   (Craig, 8 Dec 2026). Example: with 1 free, Zeus → Kiin then Kiin → Doran is 2 transfers, the
   second −6.
 - Undo works on a whole confirm, never one transfer of it, since one sale can pay for another
-  buy (Craig, 14 Nov 2026). At the top of Transfers, each confirm this gameweek is one line with
-  one Undo, until the deadline. Example: Siwoo → Kingen, Doran → Zeus · Undo.
+  buy (Craig, 14 Nov 2026). On Transfers, under the squad, each confirm this gameweek is one line with
+  one Undo, until the deadline ([spec/12](12-pages.md#pick-team-and-transfers)). Example: Siwoo → Kingen, Doran → Zeus · Undo.
 - Only the latest confirm can be undone; after it, the one before, newest first. A later confirm
   may spend money an earlier one freed.
 - Undo puts the old players back at their old prices and gives back exactly what the confirm

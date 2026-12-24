@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flol · Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Cinzel:wght@500;700;900&family=IBM+Plex+Sans:wght@700&display=swap" rel="stylesheet"><!-- Cinzel and Plex are the approved region badge's own lettering, nothing else -->
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+<script src="shared.js"></script>
+<script src="../../approved/regions/badges.js"></script>
+<style>
+/* Live, a series live (approved/live, 1440.png), in the reskin's look (look.md), after fix rounds two and four (fixes-2.md, fixes-4.md).
+   The parts are Home's and Pick Team's: the top bar, the head with its figure on the region's backdrop, the total with
+   Average and Highest either side and its chip under it, the series mirrored about its middle, the shirt on a tile of
+   team colour, team then name, a line for his series, the section head with its link, the ruled row.
+   Live's own: the video block, the live mark, the stream key.
+   One design, two palettes. Every colour is named by its job, with one block of values a region. */
+html.lck {
+  --ground: #1B1730;            /* violet-black, near the LCK's dark */
+  --motif-a: rgba(96, 82, 230, .62);   /* the sky's violet-blue, held back */
+  --motif-b: rgba(222, 225, 243, .16);  /* pale sky */
+  --ink: #FFFFFF;
+  --quiet: #DEE1F3;             /* pale sky: a role icon's quieter parts */
+  --bar: rgba(222, 225, 243, .10);
+  --rule: rgba(222, 225, 243, .28);
+  --act: #FFA584;               /* dawn peach, only where you act */
+  --act-ink: #1B1730;
+  --plate: #353058;             /* the dark plate under the warning: its bar in the head, its strip on a tile */
+  --plate-ink: #FFFFFF;
+  --plate-quiet: #DEE1F3;
+  --chip: #0E0B1D;              /* the flat chip under a move, so green and red keep their contrast */
+  --up: #3DD68C;                /* a rise is green, a fall is red, in both regions */
+  --down: #FF5C61;
+  --star: #FFD24A;
+  --on-ink: #1B1730;
+  --key: #1B1730;               /* the line round a shirt on its team's colour */
+  --bar-edge: transparent;
+  --lit: #5145C8;               /* the time of a series that holds one of your starters; here its score */
+  --lit-ink: #FFFFFF;
+  --off-ink: rgba(222, 225, 243, .74);  /* an off key's words (Pick Team's) */
+  --screen: #07060F;            /* the video's own dark */
+  --live: #0E0B1D;              /* the live mark's dark chip (its colour is Craig's call) */
+  --live-ink: #FFFFFF;
+}
+html.lec {
+  --ground: linear-gradient(90deg, #4F8BF0, #35E0C4);
+  --motif-a: rgba(11, 18, 56, .09);   /* the slanted bands' filled cells */
+  --motif-b: rgba(255, 255, 255, .20);
+  --ink: #0B1238;
+  --quiet: #1F3A6E;
+  --bar: rgba(11, 18, 56, .10);
+  --rule: rgba(11, 18, 56, .30);
+  --act: #FF5A1F;               /* orange is where you act */
+  --act-ink: #0B1238;
+  --plate: #0B1238;
+  --plate-ink: #FFFFFF;
+  --plate-quiet: #C9D5EC;
+  --chip: #FFFFFF;
+  --up: #08733A;
+  --down: #C2182B;
+  --star: #8A5F00;
+  --on-ink: #FFFFFF;
+  --key: #0B1238;
+  --bar-edge: rgba(11, 18, 56, .45);
+  --lit: #0B1238;
+  --lit-ink: #FFFFFF;
+  --off-ink: rgba(11, 18, 56, .9);
+  --screen: #0B1238;
+  --live: #0B1238;
+  --live-ink: #FFFFFF;
+}
+:root {
+  --captain: #F2C230;           /* the Captain's gold */
+  --captain-ink: #1B1730;
+  --warn: #FFE14D;              /* the one yellow for Not starting (not used on this page; the block is Home's, whole) */
+  --warn-ink: #17152B;
+  --disc: #FFFFFF;              /* the pale disc behind a crest that would sink into the ground */
+  --screen-ink: #FFFFFF;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--ground); min-height: 100%; }
+body {
+  color: var(--ink);
+  font: 500 16px/1.35 "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; }
+/* The wide face: the page's name, section heads, player names, the total and the wordmark. Nothing else. */
+h1, h2, .hd, .pname, .total b, .mark, .cee { font-family: Unbounded, sans-serif; }
+.page { position: relative; max-width: 1440px; margin: 0 auto; overflow: hidden; }
+.page > * { position: relative; z-index: 1; }
+.lab { font-weight: 800; font-size: 13px; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+.hd { font-weight: 900; font-size: 16px; line-height: 1; letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap; }
+b, .pts { font-variant-numeric: tabular-nums; }
+
+/* a player: his team's colour, his team, his name (Home's) */
+.pl { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.pl i { width: 6px; height: 18px; flex: none; box-shadow: 0 0 0 1px var(--bar-edge); }
+.pl .code { font-weight: 700; }
+.pl .pname { font-weight: 800; font-size: .86em; letter-spacing: -.02em; }
+.go::after { content: "›"; font-weight: 800; margin-left: 6px; }
+/* a link: a rule in the act colour under it, and the arrow; data never has either */
+.lnk { font-weight: 700; padding-bottom: 3px; border-bottom: 2px solid var(--act); white-space: nowrap; }
+/* the token: a shirt on a solid field of its team's colour */
+.tok { position: relative; flex: none; background: var(--tc); overflow: hidden; display: grid; place-items: center; }
+.tok img { aspect-ratio: 1; flex: none;
+  filter: drop-shadow(1px 0 0 var(--k)) drop-shadow(-1px 0 0 var(--k)) drop-shadow(0 1px 0 var(--k)) drop-shadow(0 -1px 0 var(--k)); }
+/* a crest: never under 22px. One that would sink into its ground sits on a pale disc. */
+.cr { position: relative; flex: none; display: grid; place-items: center; width: 24px; height: 24px; }
+.cr img { position: relative; width: 100%; height: 100%; }
+.cr.sink img { width: 92%; height: 92%; }
+.cr.sink::before { content: ""; position: absolute; inset: -8%; border-radius: 50%; background: var(--disc); }
+/* the Captain's C, gold */
+.cee { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--captain); color: var(--captain-ink); font-weight: 900; font-size: 13px; line-height: 1; box-shadow: 0 0 0 2px var(--key); }
+/* the live mark: a dark chip, a dot and the word; in the head, and on the live game in a player's row (approved
+   Live README). Never the act colour. */
+.lv { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 24px; padding: 0 9px 0 8px; background: var(--live); color: var(--live-ink); font-weight: 800; font-size: 13px; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+.lv::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+/* Final and Not final are one chip (Home's): filled, set under the figure it speaks for */
+.final { background: var(--ink); color: var(--on-ink); font-weight: 800; font-size: 13px; line-height: 1; text-transform: uppercase; padding: 5px 9px; white-space: nowrap; }
+
+/* 1. top bar (Home's). Live carries a dot, in ink, while a series is live. */
+.top { display: flex; align-items: center; height: 72px; padding: 0 48px; gap: 36px; z-index: 2; }
+.mark { font-weight: 900; font-size: 30px; line-height: 1; letter-spacing: -.02em; }
+.nav { display: flex; gap: 28px; font-weight: 600; font-size: 16px; }
+.nav a { display: flex; align-items: center; padding: 8px 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+.nav a.on { font-weight: 800; border-color: var(--ink); }
+.nav a.live::before { content: ""; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--ink); }
+.top .gap { flex: 1; }
+.region { display: flex; background: var(--bar); }
+.region a { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 14px; line-height: 1; padding: 7px 14px 5px 10px; border-bottom: 3px solid transparent; }
+.region a.on { border-color: var(--ink); }
+.acct { font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+
+/* 2. the head. Left: the page's name and the competition's week, and under them the series, said here once: the
+   broadcast's scorebug mirrored about its score, then the live mark, the game and the length. Right, over the side
+   column: your week's live total on the region's backdrop, Average and Highest either side, Not final under it
+   (Home's Week 3). The whole Highest cell opens that manager's team. */
+.head { display: flex; align-items: stretch; justify-content: space-between; height: 166px; padding: 14px 48px 16px; }
+.ttl { display: flex; flex-wrap: wrap; align-items: baseline; align-content: space-between; column-gap: 20px; min-width: 0; white-space: nowrap; }
+.ttl h1 { font-weight: 900; font-size: 52px; line-height: 1; letter-spacing: -.035em; }
+.ttl .wk { font-weight: 700; font-size: 20px; }
+.ttl .br { flex-basis: 100%; height: 0; }
+.bug { align-self: center; display: flex; align-items: center; gap: 12px; height: 44px; }
+.bug .c1 { font-weight: 800; font-size: 34px; line-height: 1; letter-spacing: -.01em; }
+.bug .cr { width: 40px; height: 40px; }
+.bug .sc { display: grid; place-items: center; align-self: stretch; padding: 0 16px; background: var(--lit); color: var(--lit-ink); font-weight: 800; font-size: 30px; line-height: 1; letter-spacing: .04em; }
+.meta { align-self: center; display: flex; align-items: center; gap: 12px; margin-left: 8px; }
+.meta .lab { font-size: 14px; }
+.meta .lab + .lab::before { content: "·"; margin-right: 12px; }
+
+.tot { position: relative; z-index: 1; width: 396px; }
+.backdrop { position: absolute; z-index: -1; left: -90px; right: -48px; top: -14px; bottom: -16px; pointer-events: none; }
+.backdrop svg { width: 100%; height: 100%; }
+.status { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); height: 136px; }
+.status .side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 15px; line-height: 1.2; white-space: nowrap; }
+.status .side b { font-weight: 800; font-size: 34px; line-height: 1; }
+.status .total { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 0 18px; border-left: 1px solid var(--rule); border-right: 1px solid var(--rule); }
+.status .total b { font-weight: 900; font-size: 96px; line-height: .86; letter-spacing: -.05em; }
+
+/* the working part: the stream and its key, and beside them your players */
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 420px; column-gap: 24px; align-items: stretch; padding: 24px 48px 32px; border-top: 3px solid var(--ink); }
+.stage { min-width: 0; }
+
+/* 3. the stream: a video frame, drawn as a plain dark block with the series' two teams and the game on it */
+.screen { aspect-ratio: 16 / 9; display: grid; place-items: center; background: var(--screen); color: var(--screen-ink); }
+.screen .in { display: flex; flex-direction: column; align-items: center; gap: 26px; }
+.screen .vs { display: flex; align-items: center; gap: 20px; font-weight: 800; font-size: 56px; line-height: 1; white-space: nowrap; }
+.screen .cr { width: 92px; height: 92px; }
+.screen .v { font-weight: 600; font-size: 28px; margin: 0 8px; }
+.screen .lab { font-size: 17px; }
+
+/* 4. the stream key: one chip a stream, up to six (approved Live README). The one playing is marked as the region
+   switcher marks its region; a stream that is off is dashed and lowered, and says Off. More shows only past six, so
+   not here; on a phone the other five go behind it, closed. */
+.pick { margin-top: 16px; }
+.pk { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: flex; align-items: center; gap: 8px; height: 44px; padding: 3px 14px 0; background: var(--bar); border-bottom: 3px solid transparent; font-weight: 700; font-size: 15px; line-height: 1; white-space: nowrap; }
+.chip small { font-weight: 600; font-size: 13px; }
+.chip.on { font-weight: 800; border-color: var(--ink); }
+.chip.off { padding-top: 0; background: none; border-bottom-width: 0; color: var(--off-ink); font-weight: 600; outline: 1px dashed var(--off-ink); outline-offset: -1px; }
+.chip.off small { font-weight: 500; }
+.chip.off .lab { font-size: 12px; margin-left: 4px; }
+.chip.more { display: none; }
+
+/* 5. your players. Those in the live series: shirt on its colour, role icon, team then name, his week's points (the
+   Captain's ×1.5 included, his sum written once under it) and beneath his name this series' games in order, the live
+   game tagged Live, then his line in it. Then the rest of your week: the same row a step shorter, a line for his
+   series (a result, or the day still to come), his week so far. Every figure in the panel is a week's, so they add
+   up to the head's total. A row's height is fixed; the two groups stand at the column's two ends. */
+.panel { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding-left: 24px; border-left: 1px solid var(--rule); }
+.shd { display: flex; align-items: center; gap: 12px; height: 30px; margin-bottom: 10px; }
+.shd h2 { font-weight: 900; font-size: 22px; line-height: 1; letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; }
+.shd .more { margin-left: auto; font-size: 15px; }
+.pr { display: grid; grid-template-columns: auto 24px minmax(0, 1fr) auto; grid-template-areas: "tok icon who pts" "tok icon line pts"; align-content: center; align-items: center; column-gap: 12px; row-gap: 8px; border-top: 1px solid var(--rule); }
+.pr .tok { grid-area: tok; }
+.pr .ic { grid-area: icon; }
+.pr .pl { grid-area: who; justify-self: start; align-self: end; font-size: 19px; line-height: 1; }
+.pr .line { grid-area: line; align-self: start; display: flex; align-items: baseline; gap: 7px; font-weight: 600; line-height: 1; white-space: nowrap; }
+.pr .line b { font-weight: 800; margin-left: 5px; }
+.pr .line .dot { font-weight: 800; }
+.pr .pts { grid-area: pts; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; line-height: 1; white-space: nowrap; }
+.pr .pts b { font-weight: 800; }
+.pr .pts small { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+.to { display: none; }
+.now .pr { height: 88px; }
+.now .tok { width: 64px; height: 64px; }
+.now .tok img { width: 58px; }
+.now .tok .cee { position: absolute; right: 3px; top: 3px; }
+.now .line { font-size: 15px; }
+.now .line b { font-size: 17px; }
+.line .lv { align-self: center; height: 20px; padding: 0 7px 0 6px; gap: 5px; font-size: 12px; }
+.line .lv::before { width: 6px; height: 6px; }
+.now .pts b { font-size: 36px; }
+.rest .pr { height: 71px; }
+.rest .tok { width: 52px; height: 46px; }
+.rest .tok img { width: 44px; }
+.rest .line { font-size: 14px; }
+.rest .line b { font-size: 15px; }
+.rest .pts b { font-size: 26px; }
+
+/* 6. foot */
+/* 6. foot */
+.foot { margin: 0 48px; padding: 22px 0 32px; border-top: 1px solid var(--rule); font-size: 14px; font-weight: 500; }
+.foot p { max-width: 640px; }
+
+/* a laptop (1280): the same page; the rows a step shorter, so the two columns still end level */
+@media (min-width: 701px) and (max-width: 1380px) {
+  .now .pr { height: 72px; }
+  .now .tok { width: 56px; height: 56px; }
+  .now .tok img { width: 50px; }
+  .rest .pr { height: 58px; }
+}
+
+/* the phone: the name with the cup and week beside it, the scorebug on a line of its own, the live line; the stream
+   edge to edge; the stream playing and More on one row; your week's total at the head's full width on its backdrop;
+   then your players, each row ending in the arrow that says it opens. Nothing is acted on here but the stream, so
+   there is no bar at the foot. */
+@media (max-width: 700px) {
+  .page { display: flex; flex-direction: column; }
+  .top { flex-wrap: wrap; height: auto; padding: 10px 16px 0; gap: 10px; }
+  .mark { font-size: 24px; }
+  .top .gap { display: none; }
+  .region { margin-left: auto; }
+  .region a { padding: 5px 9px 3px 6px; font-size: 12px; gap: 5px; }
+  .region a svg { width: 20px; height: 20px; }
+  .acct { font-size: 14px; gap: 6px; }
+  /* all eight pages show (Home's): two rows of four, each row 44 high, nothing slides */
+  .nav { order: 9; width: calc(100% + 32px); margin: 0 -16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; font-size: 15px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--bar); }
+  .nav a { justify-content: center; height: 44px; padding: 0; border-bottom-width: 0; }
+  .nav a.on { box-shadow: inset 0 -3px 0 var(--ink); }
+
+  .head, .work, .stage { display: contents; }
+  .ttl { order: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "h1 wk" "bug bug" "meta meta"; align-items: baseline; column-gap: 10px; row-gap: 6px; padding: 8px 16px 9px; }
+  .ttl .br { display: none; }
+  .ttl h1 { grid-area: h1; font-size: 25px; }
+  .ttl .wk { grid-area: wk; font-weight: 800; font-size: 14px; }
+  .bug { grid-area: bug; justify-self: start; gap: 7px; height: 32px; }
+  .bug .c1 { font-size: 22px; }
+  .bug .cr { width: 28px; height: 28px; }
+  .bug .sc { padding: 0 10px; font-size: 20px; }
+  .meta { grid-area: meta; justify-self: start; gap: 8px; margin: 0; }
+  .meta .lab { font-size: 13px; }
+  .meta .lab + .lab::before { margin-right: 8px; }
+  .lv { height: 22px; font-size: 12px; }
+
+  .screen { order: 2; }
+  .screen .in { gap: 14px; }
+  .screen .vs { gap: 10px; font-size: 30px; }
+  .screen .cr { width: 52px; height: 52px; }
+  .screen .v { font-size: 18px; margin: 0 4px; }
+  .screen .lab { font-size: 13px; }
+  /* the stream key on a phone: the stream playing, and More (closed) for every other one */
+  .pick { order: 3; margin: 0; padding: 7px 16px 6px; }
+  .pk { flex-wrap: nowrap; }
+  .chip { display: none; }
+  .chip.on, .chip.more { display: flex; }
+  .chip.on { flex: 1; }
+
+  .tot { order: 4; width: auto; margin: 0 16px; padding: 7px 0 9px; }
+  .backdrop { left: -16px; right: -16px; top: 0; bottom: 0; }
+  .status { height: 104px; }
+  .status .side { font-size: 15px; gap: 6px; }
+  .status .side b { font-size: 28px; }
+  .status .total { padding: 0 16px; }
+  .status .total b { font-size: 64px; }
+  .status .lab, .final { font-size: 12px; }
+  .final { padding: 4px 7px; }
+
+  .panel { order: 5; display: block; padding: 0 16px; border-left: 0; border-top: 3px solid var(--ink); }
+  .sec.rest { border-top: 3px solid var(--ink); }
+  .now .pr:first-child { border-top: 0; }
+  .shd { height: 40px; margin: 0; }
+  .shd h2 { font-size: 18px; }
+  .pr { grid-template-columns: auto 24px minmax(0, 1fr) auto auto; grid-template-areas: "tok icon who pts to" "tok icon line pts to"; column-gap: 10px; row-gap: 6px; }
+  .to { display: block; grid-area: to; font-weight: 800; font-size: 20px; line-height: 1; margin-top: -2px; }
+  .pr .pl { font-size: 18px; }
+  .pr .line { gap: 5px; }
+  .pr .line b { margin-left: 4px; }
+  .pr .pts { gap: 5px; }
+  .pr .pts small { font-size: 13px; }
+  .now .pr { height: 62px; }
+  .now .line { gap: 4px; }
+  .now .line .kda b { margin-left: 0; }
+  .line .lv { height: 18px; padding: 0 5px 0 4px; gap: 3px; }
+  .now .tok { width: 58px; height: 62px; }
+  .now .tok img { width: 54px; }
+  .now .line { font-size: 14px; }
+  .now .line b { font-size: 15px; }
+  .now .pts b { font-size: 30px; }
+  .rest .pr { height: 58px; }
+  .rest .tok { width: 58px; height: 58px; }
+  .rest .tok img { width: 50px; }
+  .rest .line { font-size: 13px; }
+  .rest .line b { font-size: 14px; }
+  .rest .pts b { font-size: 24px; }
+  .foot { order: 6; margin: 14px 16px 0; padding: 20px 0 26px; font-size: 13px; }
+}
+/* The foot's links, on every page (fix round three): Help, Privacy, Terms at the right of Riot's notice. */
+.foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; }
+.foot nav { flex: none; display: flex; gap: 26px; font-weight: 600; font-size: 15px; white-space: nowrap; }
+.foot nav a { color: inherit; text-decoration: none; }
+@media (max-width: 760px) {
+  .foot { flex-direction: column-reverse; gap: 6px; }
+  .foot nav { gap: 28px; }
+  .foot nav a { display: flex; align-items: center; height: 44px; }
+}
+</style>
+</head>
+<body>
+<div class="page" id="page"></div>
+<script>
+(function () {
+  const H = window.HOME, D = H.data, lck = H.region === "lck";
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const ink = css("--ink");
+  const col = (t) => H.teamColour[t] || ink;
+  // A shirt on a tile of its own colour: the line round it is pale where the tile is near black (G2), dark elsewhere.
+  const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const tok = (t, inner) => { const pale = lum(col(t)) < 0.03; return `<span class="tok" style="--tc:${col(t)};--k:${pale ? "rgba(255,255,255,.62)" : "var(--key)"}"><img src="${H.shirt(t)}" alt="">${inner || ""}</span>`; };
+  // A crest. The ones that sink into a region's ground get the pale disc (Home's); on the video's dark, a second set.
+  const SINK = { DK: 1, KC: 1, MKOI: 1 }, SINK_DARK = { DK: 1, KC: 1, G2: 1 };
+  const crest = (t, dark) => `<span class="cr${(dark ? SINK_DARK : SINK)[t] ? " sink" : ""}"><img src="${H.crest(t)}" alt=""></span>`;
+  // A role's icon, all of it in full ink (Home's). The Jungle mark's blades are thin, so they carry a hairline.
+  const role = (slot, size) => { const s = H.roleIcon(slot, size, ink, ink, ink); return slot === "jng" ? s.replace(/<path /g, `<path stroke="${ink}" stroke-width="1" stroke-linejoin="round" `) : s; };
+  const pl = (t, n) => `<span class="pl"><i style="background:${col(t)}"></i><span class="code">${t}</span><span class="pname">${n}</span></span>`;
+  const cee = `<span class="cee" aria-label="Captain">C</span>`;
+  const live = `<span class="lv">Live</span>`;
+  const caret = `<svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path fill="currentColor" d="M0 0h10L5 7z"/></svg>`;
+  const page = (r) => "live.html" + (r ? "?r=lec" : "");
+
+  // Live's own facts. The one made-up season (fixes-2.md), Week 3 while it was being played: a Saturday, game 2 of the
+  // Series page's series live (T1 v DK; G2 v KC). The week's results and each player's final week are Points' (points.html),
+  // so the LCK's total here is the approved picture's 94 on the way to Home's 109, and the LEC's is 34 on the way to 96.
+  //   now: name, this series' games so far, in order (the last is the live one), his K/D/A in the live game, and
+  //        his points from the week's earlier series. His figure is his week: those plus this series' games, and
+  //        for the Captain that sum × 1.5, rounded down, the sum written once under it.
+  //   rest: name, his week so far (null: nothing played yet), and a line a series: day, opponent, result (none: to come).
+  //   streams: name, language, platform, and 1 where it is off. The first is the one playing.
+  // LCK: 94 = 25 (17 × 1.5) + 8 + 10, and the rest 14 + 12 + 17 + 8.
+  // LEC: 34 = 10 (7 × 1.5) + 4 + 4, and the rest 6 + 0 + 2 + 8; Sunday is still to come.
+  const CAPTAIN = 1.5;
+  const LIVE = {
+    lck: { comp: "LCK Cup Week 3", length: "Best of 3", teams: ["T1", "DK"], score: "1–0", game: "Game 2", total: 94, average: 74, highest: 131,
+      now: [["Faker", [4, 1], "3/0/2", 12], ["Siwoo", [2, 1], "1/0/1", 5], ["kkOma", [2, 0], "", 8]],
+      rest: [["Zeus", 14, [["Wed", "T1", "1–2"], ["Sat", "GEN", "1–2"]]], ["Canyon", 12, [["Wed", "KT", "2–0"], ["Sat", "HLE", "2–1"]]],
+        ["Ruler", 17, [["Wed", "KT", "2–0"], ["Sat", "HLE", "2–1"]]], ["Delight", 8, [["Wed", "T1", "1–2"], ["Sat", "GEN", "1–2"]]]],
+      streams: [["LCK", "English", "Twitch"], ["LCK", "English", "YouTube"], ["LCK", "Korean", "YouTube"], ["Caedrel", "English", "Twitch"], ["LCK", "Vietnamese", "YouTube", 1], ["Kameto", "French", "Twitch", 1]] },
+    lec: { comp: "LEC Winter Week 3", length: "Best of 3", teams: ["G2", "KC"], score: "1–0", game: "Game 2", total: 34, average: 27, highest: 52,
+      now: [["Caps", [5, 2], "2/0/3", 0], ["Caliste", [3, 1], "1/1/0", 0], ["Mikyx", [3, 1], "0/1/4", 0]],
+      rest: [["BrokenBlade", 6, [["Sat", "NAVI", "2–0"], ["Sun", "KC"]]], ["Razork", null, [["Sat", "SHFT"], ["Sun", "G2"]]],
+        ["Larssen", 2, [["Sat", "MKOI", "0–2"], ["Sun", "FNC"]]], ["GrabbZ", 8, [["Fri", "VIT", "2–0"], ["Sun", "NAVI"]]]],
+      streams: [["LEC", "English", "Twitch"], ["LEC", "English", "YouTube"], ["LEC", "Spanish", "Twitch"], ["Caedrel", "English", "Twitch"], ["LEC", "German", "Twitch", 1], ["Kameto", "French", "Twitch", 1]] },
+  }[H.region];
+  const slotOf = { Top: "top", Jungle: "jng", Mid: "mid", Bot: "bot", Support: "sup" };
+  const who = (name) => D.lineup.find((p) => p.name === name);
+  // The Flex shows the icon of the role he plays, as the approved picture does.
+  const iconOf = (p) => (p.role ? slotOf[p.role] : p.slot);
+  const fig = (n) => (n == null ? "–" : n);
+
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  // The backdrop is one box behind the total, the same in both regions (Home's): BW by BH.
+  const BW = 534, BH = 166;
+  // The LCK's: Home's brush stroke, a sheaf of wide bristles that tear at both ends.
+  let uid = 0;
+  function stroke(fill, x0, y0, x1, y1, W, bend, seed) {
+    const r = rng(seed), dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+    const cx = (x0 + x1) / 2 + nx * bend, cy = (y0 + y1) / 2 + ny * bend;
+    const pt = (t) => { const u = 1 - t; return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]; };
+    const nrm = (t) => { const u = 1 - t, tx = 2 * u * (cx - x0) + 2 * t * (x1 - cx), ty = 2 * u * (cy - y0) + 2 * t * (y1 - cy), l = Math.hypot(tx, ty); return [-ty / l, tx / l]; };
+    const ribbon = (off, a, b, wid) => {
+      const S = 18, up = [], lo = []; let wob = 0;
+      for (let k = 0; k <= S; k++) {
+        const s = k / S, t = a + (b - a) * s, w = wid(s), p = pt(t), q = nrm(t), o = off * (1 - 0.3 * t * t);
+        wob += (r() - 0.5) * w * 0.22;
+        up.push([p[0] + q[0] * (o + w + wob), p[1] + q[1] * (o + w + wob)]);
+        lo.unshift([p[0] + q[0] * (o - w + wob), p[1] + q[1] * (o - w + wob)]);
+      }
+      return "M" + up.concat(lo).map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
+    };
+    const n = Math.max(7, Math.round(W / 11)), gapN = Math.max(4, Math.round(W / 22));
+    let body = "", gaps = "";
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1), e = Math.abs(2 * u - 1), hw = W / n * (1.1 + r() * 0.9);
+      const a = r() * 0.08 + e * e * 0.05, b = 1 - r() * 0.3 - Math.pow(e, 1.5) * 0.14;
+      body += ribbon((u - 0.5) * W * 0.94, a, b, (s) => hw * Math.pow(Math.min(1, s * 16), 0.5) * Math.pow(Math.min(1, (1 - s) * 3.2), 1.25));
+    }
+    for (let g = 0; g < gapN; g++) { const a = 0.42 + r() * 0.36, w = W * (0.012 + r() * 0.03); gaps += ribbon((r() - 0.5) * W * 0.86, a, 1.04, (s) => w * Math.pow(s, 1.4)); }
+    for (let g = 0; g < Math.ceil(gapN / 2); g++) { const b = 0.1 + r() * 0.14, w = W * (0.01 + r() * 0.02); gaps += ribbon((r() - 0.5) * W * 0.8, -0.03, b, (s) => w * Math.pow(1 - s, 1.2)); }
+    const id = "bm" + (uid++);
+    return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-400" y="-400" width="2400" height="1200"><path fill="#fff" d="${body}"/><path fill="#000" d="${gaps}"/></mask><rect x="-400" y="-400" width="2400" height="1200" fill="${fill}" mask="url(#${id})"/>`;
+  }
+  const strokes = () => stroke("var(--motif-b)", 14, 62, 250, 34, 22, 5, 7) + stroke("var(--motif-a)", 24, 100, 760, 68, 86, -7, 23);
+  // The LEC's: Home's angled grid, some of its cells filled, cut off on the slant.
+  function cells() {
+    const rows = 3, cell = BH / rows, r = rng(4), n = Math.ceil((BW + BH) / cell) + 2, skew = Math.tan(20 * Math.PI / 180) * BH;
+    let out = "";
+    for (let j = 0; j < rows; j++) for (let i = -1; i < n; i++) {
+      const v = r();
+      if (v < 0.42) out += `<rect x="${(i * cell).toFixed(1)}" y="${(j * cell).toFixed(1)}" width="${cell.toFixed(1)}" height="${cell.toFixed(1)}" fill="var(${v < 0.26 ? "--motif-a" : "--motif-b"})"/>`;
+    }
+    return `<clipPath id="gc"><polygon points="${skew.toFixed(1)},0 ${BW},0 ${BW},${BH} 0,${BH}"/></clipPath><g clip-path="url(#gc)"><g transform="translate(${skew.toFixed(1)} 0) skewX(-20)">${out}</g></g>`;
+  }
+  const backdrop = `<div class="backdrop"><svg viewBox="0 0 ${BW} ${BH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${lck ? strokes() : cells()}</svg></div>`;
+
+  const top = `<header class="top">
+    <a class="mark" href="#">Flol</a>
+    <nav class="nav">${D.nav.map((n) => `<a href="#"${n === "Live" ? ' class="on live" aria-label="Live, a series is live"' : ""}>${n}</a>`).join("")}</nav>
+    <span class="gap"></span>
+    <div class="region" role="group" aria-label="Region"><a href="${page(false)}"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="${page(true)}"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
+    <a class="acct" href="#"><span>${D.account}</span>${caret}</a>
+  </header>`;
+
+  const [a, b] = LIVE.teams;
+  const head = `<section class="head">
+    <div class="ttl"><h1>Live</h1><span class="wk">${LIVE.comp}</span><span class="br"></span>
+      <div class="bug" aria-label="${a} ${LIVE.score} ${b}"><span class="c1">${a}</span>${crest(a)}<span class="sc">${LIVE.score}</span>${crest(b)}<span class="c1">${b}</span></div>
+      <div class="meta">${live}<span class="lab">${LIVE.game}</span><span class="lab">${LIVE.length}</span></div>
+    </div>
+    <div class="tot">${backdrop}
+      <div class="status"><div class="side"><span>Average</span><b>${LIVE.average}</b></div>
+        <div class="total"><span class="lab">Your week</span><b>${LIVE.total}</b><span class="final">Not final</span></div>
+        <a class="side" href="#"><span class="lnk go">Highest</span><b>${LIVE.highest}</b></a></div>
+    </div>
+  </section>`;
+
+  const screen = `<div class="screen" role="img" aria-label="Stream: ${a} v ${b}, ${LIVE.game}"><div class="in">
+    <div class="vs"><span>${a}</span>${crest(a, true)}<span class="v">v</span>${crest(b, true)}<span>${b}</span></div><span class="lab">${LIVE.game}</span></div></div>`;
+  // One chip a stream, up to six; the first is the one playing. A stream that is off says so and cannot be picked.
+  // More holds the streams past six (none here) and, on a phone, every stream but the one playing.
+  const SHOWN = 6;
+  const pick = `<div class="pick"><div class="pk" role="group" aria-label="Stream">${LIVE.streams.slice(0, SHOWN).map((s, i) => `<a class="chip${i === 0 ? " on" : ""}${s[3] ? " off" : ""}"${s[3] ? ' aria-disabled="true"' : ' href="#"'}${i === 0 ? ' aria-current="true"' : ""}>${s[0]} · ${s[1]}<small>${s[2]}</small>${s[3] ? '<span class="lab">Off</span>' : ""}</a>`).join("")}<a class="chip more" href="#">More${caret}</a></div></div>`;
+
+  const dot = `<span class="dot">·</span>`;
+  // On a phone a row that opens (here, his card) ends in Schedule's small arrow.
+  const to = `<span class="to" aria-hidden="true">›</span>`;
+  const now = LIVE.now.map(([name, games, kda, before]) => { const p = who(name), sum = before + games.reduce((x, y) => x + y, 0);
+    return `<a class="pr" href="#">${tok(p.team, p.captain ? cee : "")}<span class="ic">${role(iconOf(p), 24)}</span>${pl(p.team, name)}
+      <span class="line">${games.map((g, i) => `${i ? dot : ""}<span>G${i + 1}<b>${g}</b></span>${i === games.length - 1 ? live : ""}`).join("")}${kda ? `<span class="kda" aria-label="Kills, deaths, assists"><b>${kda}</b></span>` : ""}</span>
+      <span class="pts"><b>${p.captain ? Math.floor(sum * CAPTAIN) : sum}</b>${p.captain ? `<small>${sum} × ${CAPTAIN}</small>` : ""}</span>${to}</a>`; }).join("");
+  const rest = LIVE.rest.map(([name, pts, series]) => { const p = who(name);
+    return `<a class="pr" href="#">${tok(p.team)}<span class="ic">${role(iconOf(p), 24)}</span>${pl(p.team, name)}
+      <span class="line">${series.map(([day, opp, res], i) => `${i ? dot : ""}<span>${day} v<b>${opp}</b>${res ? `<b>${res}</b>` : ""}</span>`).join("")}</span>
+      <span class="pts"><b>${fig(pts)}</b></span>${to}</a>`; }).join("");
+  const side = `<aside class="panel">
+    <section class="sec now">${now}</section>
+    <section class="sec rest"><div class="shd"><h2>Rest of your week</h2><a class="more lnk go" href="#">Points</a></div>${rest}</section>
+  </aside>`;
+  document.getElementById("page").innerHTML = top + head
+    + `<main class="work"><div class="stage">${screen}${pick}</div>${side}</main>`
+    + `<footer class="foot"><p>${H.riot}</p><nav aria-label="Flol"><a href="#">Help</a><a href="#">Privacy</a><a href="#">Terms</a></nav></footer>`;
+})();
+</script>
+</body>
+</html>

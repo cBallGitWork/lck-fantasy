@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flol · Help</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Cinzel:wght@500;700;900&family=IBM+Plex+Sans:wght@700&display=swap" rel="stylesheet"><!-- Cinzel and Plex are the approved region badge's own lettering, nothing else -->
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+<script src="shared.js"></script>
+<script src="../../approved/regions/badges.js"></script>
+<script src="../../approved/tier-crests/crest.js"></script>
+<style>
+/* Help in the reskin's look (look.md): the approved picture's words and tables (../../approved/help/), drawn with
+   Home's, Pick Team's, Schedule's and Stats' parts. It opens on the Help tab's first page, Flol in 60 seconds.
+   help.html#rules is the Rules tab; help.html#<item> opens that item, as the approved page does.
+   One design, two palettes. Every colour is named by its job, one block of values a region (Home's, whole). */
+html.lck {
+  --ground: #1B1730;            /* violet-black, near the LCK's dark */
+  --motif-a: rgba(96, 82, 230, .62);   /* the sky's violet-blue, held back */
+  --motif-b: rgba(222, 225, 243, .16);  /* pale sky */
+  --ink: #FFFFFF;
+  --quiet: #DEE1F3;             /* pale sky: a role icon's quieter parts */
+  --bar: rgba(222, 225, 243, .10);
+  --rule: rgba(222, 225, 243, .28);
+  --act: #FFA584;               /* dawn peach, only where you act */
+  --act-ink: #1B1730;
+  --plate: #353058;
+  --plate-ink: #FFFFFF;
+  --plate-quiet: #DEE1F3;
+  --chip: #0E0B1D;              /* the flat chip under a move, so green and red keep their contrast */
+  --up: #3DD68C;                /* a rise is green, a fall is red, in both regions */
+  --down: #FF5C61;
+  --star: #FFD24A;
+  --on-ink: #1B1730;
+  --key: #1B1730;
+  --bar-edge: transparent;
+  --lit: #5145C8;               /* the lit column: a table's points */
+  --lit-ink: #FFFFFF;
+  --lit-rule: rgba(255, 255, 255, .30);
+  --zero: rgba(222, 225, 243, .68);     /* quiet ink (Stats'): a menu line you are not on, a +1 */
+  --tier-key: transparent;      /* Leagues': the keyline round a tier crest where it would sink into the ground */
+}
+html.lec {
+  --ground: linear-gradient(90deg, #4F8BF0, #35E0C4);
+  --motif-a: rgba(11, 18, 56, .09);   /* the slanted bands' filled cells */
+  --motif-b: rgba(255, 255, 255, .20);
+  --ink: #0B1238;
+  --quiet: #1F3A6E;
+  --bar: rgba(11, 18, 56, .10);
+  --rule: rgba(11, 18, 56, .30);
+  --act: #FF5A1F;               /* orange is where you act */
+  --act-ink: #0B1238;
+  --plate: #0B1238;
+  --plate-ink: #FFFFFF;
+  --plate-quiet: #C9D5EC;
+  --chip: #FFFFFF;
+  --up: #08733A;
+  --down: #C2182B;
+  --star: #8A5F00;
+  --on-ink: #FFFFFF;
+  --key: #0B1238;
+  --bar-edge: rgba(11, 18, 56, .45);
+  --lit: #0B1238;
+  --lit-ink: #FFFFFF;
+  --lit-rule: rgba(255, 255, 255, .30);
+  --zero: #1F3A6E;
+  --tier-key: #0B1238;
+}
+:root {
+  --captain: #F2C230;           /* the Captain's gold */
+  --captain-ink: #1B1730;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--ground); min-height: 100%; }
+body {
+  color: var(--ink);
+  font: 500 16px/1.35 "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+/* The wide face: the title, the mark, the head's competition, section heads (the two tabs among them), a table's
+   lit figures, a scoring table's odd values and a step's number. Nothing else. */
+h1, h2, .mark, .comp, .tab, .facts td.n, td.pts.odd, .menu i { font-family: Unbounded, "Pretendard Variable", sans-serif; }
+.page { position: relative; max-width: 1440px; margin: 0 auto; overflow: clip; }
+.page > * { position: relative; z-index: 1; }
+.lab { font-weight: 800; font-size: 13px; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+/* a link: a rule in the act colour under it, and the arrow (Home's) */
+.lnk { display: inline-block; font-weight: 700; padding-bottom: 3px; border-bottom: 2px solid var(--act); white-space: nowrap; }
+.go::after { content: "›"; font-weight: 800; margin-left: 6px; }
+.back::before { content: "‹"; font-weight: 800; margin-right: 6px; }
+/* a move: green or red on its own small flat chip (Home's) */
+.mv { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px; background: var(--chip); font-weight: 700; font-size: 14px; line-height: 1; white-space: nowrap; vertical-align: 1px; }
+.mv.up { color: var(--up); }
+.caret { flex: none; }
+
+/* 1. top bar (Home's). Help is not one of its eight pages, so none is underlined. */
+.top { display: flex; align-items: center; height: 72px; padding: 0 48px; gap: 36px; z-index: 2; }
+.mark { font-weight: 900; font-size: 30px; line-height: 1; letter-spacing: -.02em; }
+.nav { display: flex; gap: 28px; font-weight: 600; font-size: 16px; }
+.nav a { padding: 8px 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+.top .gap { flex: 1; }
+.region { display: flex; background: var(--bar); }
+.region a { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 14px; line-height: 1; padding: 7px 14px 5px 10px; border-bottom: 3px solid transparent; }
+.region a.on { border-color: var(--ink); }
+.acct { font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+
+/* 2. the head (Schedule's): the page's name left; the competition right, on the region's one backdrop */
+.head { display: flex; align-items: flex-end; justify-content: space-between; padding: 20px 48px; height: 96px; }
+.backdrop { position: absolute; z-index: -1; right: 0; top: 0; width: 452px; height: 96px; pointer-events: none; }
+.backdrop svg { width: 100%; height: 100%; }
+.head h1 { font-weight: 900; font-size: 52px; line-height: 1; letter-spacing: -.035em; }
+.comp { font-weight: 900; font-size: 30px; line-height: 1; letter-spacing: -.035em; white-space: nowrap; margin-bottom: 5px; }
+
+/* 3. the second line of nav (Schedule's): the two tabs as section heads, the one you are on with the rule the top
+   bar's page has. On Rules its seven groups follow as quiet links: they only jump down the page, so they are not a
+   filter's filled segments. */
+.work { padding: 0 48px 40px; border-top: 3px solid var(--ink); }
+.bar { display: flex; align-items: center; height: 68px; border-bottom: 1px solid var(--rule); }
+.tabs { display: flex; align-self: stretch; gap: 30px; }
+.tab { display: flex; align-items: center; margin-bottom: -1px; border-bottom: 3px solid transparent; padding-top: 3px; font-weight: 500; font-size: 17px; line-height: 1; letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap; }
+.tab.on { font-weight: 900; border-color: var(--ink); }
+.groups { display: flex; margin-left: auto; gap: 28px; }
+.groups a { display: flex; align-items: center; height: 44px; font-weight: 600; font-size: 15px; line-height: 1; white-space: nowrap; }
+.pick { display: none; }
+[data-tab] { display: none; }
+[data-tab].on { display: block; }
+body:not(.rules) .groups { display: none; }
+
+/* words: the page's job. One size for reading, never under 16. */
+.body p, .body li, .intro p { font-size: 18px; line-height: 1.5; }
+.body p { max-width: 780px; margin: 0 0 16px; }
+.body ul { list-style: none; max-width: 780px; margin: 0 0 16px; }
+.body li { position: relative; padding-left: 22px; margin: 0 0 8px; }
+.body li::before { content: ""; position: absolute; left: 2px; top: 11px; width: 7px; height: 7px; background: var(--ink); }
+.body .check li::before { top: 6px; left: 0; width: 13px; height: 13px; background: none; box-shadow: inset 0 0 0 2px var(--ink); }
+.body b, .body .num { font-weight: 800; font-variant-numeric: tabular-nums; }
+/* a worked example: set in from a rule of ink */
+.body .ex { padding: 2px 0 2px 16px; border-left: 3px solid var(--ink); font-size: 17px; }
+.body .eg { margin-top: 18px; }
+.body > :last-child, .body ul:last-child, .body li:last-child { margin-bottom: 0; }
+.c { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--captain); color: var(--captain-ink); font-weight: 900; font-size: 13px; line-height: 1; box-shadow: 0 0 0 1px var(--key); vertical-align: 2px; margin-right: 4px; }
+
+/* a ruled table. Its figures are the lit column: one bar of the region's lit colour down the rows, in the wide face. */
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 0 0 20px; }
+th, td { text-align: left; vertical-align: middle; border-bottom: 1px solid var(--rule); }
+th { height: 40px; padding: 0 16px 9px 0; vertical-align: bottom; font-weight: 800; font-size: 13px; line-height: 1.2; text-transform: uppercase; }
+td { height: 56px; padding: 10px 16px 10px 0; font-size: 17px; line-height: 1.35; }
+th.n, td.n { text-align: center; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
+td.n { font-weight: 700; }
+.facts { border-top: 1px solid var(--rule); }
+.facts td:first-child { width: 190px; font-weight: 800; font-size: 18px; white-space: nowrap; }
+.facts td.n { background: var(--lit); color: var(--lit-ink); border-bottom-color: var(--lit-rule); font-weight: 900; font-size: 24px; line-height: 1; letter-spacing: -.035em; }
+.facts td.n { width: 208px; }
+.facts td.n + td { padding-left: 22px; }
+.facts td:nth-child(2):not(.n) { padding-left: 0; }
+/* the scoring tables: the stat's name in bold, its words, then the figures. Points is the last column in both
+   tables, so it sits at one x: a quiet band, its +1s in quiet ink, so the odd values stand out in the wide face. */
+.score td.st { font-weight: 800; font-size: 18px; white-space: nowrap; padding-right: 28px; min-width: 190px; }
+.score td.d { width: 100%; }
+.score th.n, .score td.n { width: 150px; min-width: 150px; }
+.score td.m { font-weight: 600; }
+th.pts, td.pts { background: var(--bar); }
+td.pts { font-weight: 500; color: var(--zero); }
+td.pts.odd { font-weight: 900; font-size: 24px; line-height: 1; letter-spacing: -.035em; color: var(--ink); }
+/* the Starters row carries the seven slots' own icons, each over its name; the Captain row his gold C */
+.facts .marks { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 408px; margin-top: 10px; }
+.facts .marks span:nth-child(5) { margin-left: -6px; }
+.facts .marks span { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-weight: 600; font-size: 12px; line-height: 1; }
+.facts tr.mkrow { display: none; }
+.buffs td:first-child, .gloss td:first-child { width: 220px; font-weight: 800; white-space: nowrap; }
+.gloss td:first-child { white-space: normal; }
+.gloss tr.g th { height: 52px; }
+.buffs .like { width: 220px; }
+
+/* 4. the Help tab: the intro, then one page of the guide at a time beside the Help menu. The two columns end level:
+   the rule between them runs to the foot of the page's column; the menu's lines keep their own height. */
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) 452px; column-gap: 64px; align-items: center; padding: 28px 0 30px; border-bottom: 1px solid var(--rule); }
+.intro .big { font-weight: 700; font-size: 27px; line-height: 1.3; letter-spacing: -.012em; }
+.intro p + p { font-size: 17px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 452px; column-gap: 64px; }
+.pgs, .menu { position: relative; min-width: 0; display: flex; flex-direction: column; }
+.menu::before { content: ""; position: absolute; left: -32px; top: 20px; bottom: 0; width: 1px; background: var(--rule); }
+.pg { display: none; }
+.pg.cur { display: flex; flex-direction: column; flex: 1; }
+.sh, .pg > h2 { flex: none; display: flex; align-items: center; min-height: 68px; }
+h2 { font-weight: 900; font-size: 22px; line-height: 1.15; letter-spacing: -.02em; text-transform: uppercase; }
+.pg .body { flex: 1; display: flex; flex-direction: column; }
+/* Back and Next, under the page: links, never keys */
+.pager { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 22px; font-size: 18px; }
+.pager .go { margin-left: auto; }
+/* a line of the menu is one height in both regions and never stretches (rule 18). The page you are on is full ink
+   in bold, the rest quiet: no bar and no lifted ground, which mean a row that is yours. */
+.menu ol { list-style: none; border-top: 1px solid var(--rule); }
+.menu li { display: flex; height: 50px; border-bottom: 1px solid var(--rule); }
+.menu a { flex: 1; display: flex; align-items: center; gap: 12px; font-weight: 500; font-size: 17px; line-height: 1.2; color: var(--zero); }
+.menu i { flex: none; width: 22px; font-style: normal; font-weight: 900; font-size: 17px; letter-spacing: -.03em; }
+.menu a.on { font-weight: 800; color: var(--ink); }
+
+/* 5. the Rules tab: every rule, in seven groups. A group's name sits over its items; an item opens and closes, and
+   ends in the small arrow a row that opens has (Schedule's), turned down once open. Lists and tables are one
+   width, the page's: a list runs in two columns so its lines stay short. */
+.grp { padding-bottom: 6px; border-top: 2px solid var(--ink); }
+.grp:first-child { border-top: 0; }
+.grp > h2 { padding: 28px 0 6px; }
+details + details { border-top: 1px solid var(--rule); }
+summary { display: flex; align-items: center; justify-content: space-between; height: 60px; font-weight: 800; font-size: 18px; line-height: 1; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "›"; flex: none; width: 20px; text-align: center; font-weight: 800; font-size: 22px; line-height: 1; padding-bottom: 3px; }
+details[open] > summary::after { transform: rotate(90deg); padding: 0 0 0 3px; }
+details .body { padding: 2px 0 26px; }
+details .body ul { max-width: none; columns: 2; column-gap: 64px; }
+details .body li { break-inside: avoid; }
+details .body p { max-width: 640px; }
+details .body table { margin-top: 4px; }
+
+/* the ranks: the ten tier crests large, Iron to Challenger, each over its cut-offs */
+.tiers { table-layout: fixed; margin: 26px 0 0; }
+.tiers th, .tiers td { text-align: center; padding: 0; }
+.tiers thead th { height: auto; padding: 0; vertical-align: bottom; text-transform: none; letter-spacing: 0; font-size: 17px; border-bottom: 0; }
+.tiers th:first-child { width: 124px; text-align: left; }
+.tiers thead th:first-child { text-transform: uppercase; font-size: 13px; line-height: 1.3; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.tiers .tc { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tiers .tc svg { filter: drop-shadow(1px 0 0 var(--tier-key)) drop-shadow(-1px 0 0 var(--tier-key)) drop-shadow(0 1px 0 var(--tier-key)) drop-shadow(0 -1px 0 var(--tier-key)); }
+.tiers .tc b { font-weight: 800; }
+.tiers .tc i { width: 100%; height: 6px; margin-top: 4px; box-shadow: 0 0 0 1px var(--bar-edge); }
+.tiers tbody th { height: 52px; padding: 0; vertical-align: middle; font-size: 17px; text-transform: none; }
+.tiers td { height: 52px; font-weight: 700; font-size: 18px; }
+.tiers .p { display: none; }
+
+/* 6. foot: Riot's notice (Home's), and the three links this page is reached from */
+.foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; margin: 0 48px; padding: 22px 0 32px; border-top: 1px solid var(--rule); font-size: 14px; font-weight: 500; }
+.foot p { max-width: 640px; }
+.foot nav { display: flex; gap: 26px; font-weight: 600; font-size: 15px; }
+.foot nav a { padding-bottom: 4px; border-bottom: 3px solid transparent; }
+.foot nav a.on { font-weight: 800; border-color: var(--ink); }
+
+/* the phone: the same parts, set for one hand. A table becomes rows; nothing slides. */
+@media (max-width: 700px) {
+  .top { flex-wrap: wrap; height: auto; padding: 10px 16px 0; gap: 10px; }
+  .mark { font-size: 24px; }
+  .top .gap { display: none; }
+  .region { margin-left: auto; }
+  .region a { padding: 5px 9px 3px 6px; font-size: 12px; gap: 5px; }
+  .region a svg { width: 20px; height: 20px; }
+  .acct { font-size: 14px; gap: 6px; }
+  /* all eight pages show: two rows of four, each 44 high, nothing slides (Home's) */
+  .nav { order: 9; width: calc(100% + 32px); margin: 0 -16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; font-size: 15px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--bar); }
+  .nav a { display: flex; align-items: center; justify-content: center; height: 44px; padding: 0; border-bottom-width: 0; }
+
+  .head { align-items: center; height: 50px; padding: 0 16px; }
+  .backdrop { width: 190px; height: 50px; }
+  .head h1 { font-size: 25px; }
+  .comp { font-size: 15px; letter-spacing: -.02em; margin: 0; }
+
+  .work { padding: 0 12px 26px; }
+  .bar { display: block; height: auto; border: 0; }
+  .tabs { gap: 26px; height: 46px; border-bottom: 1px solid var(--rule); padding: 0 4px; }
+  .tab { font-size: 15px; }
+  .groups { display: none; }
+  /* the picker under the tabs, on both tabs: Help's eleven pages or Rules' seven groups behind one quiet key
+     (Pick Team's). It stays at the top of the window while the page scrolls. */
+  .pick { display: block; position: sticky; top: 0; z-index: 5; margin: 0 -12px; padding: 10px 12px; background: var(--ground); }
+  .gsel { display: flex; align-items: center; gap: 9px; width: 100%; height: 44px; padding: 0 13px; background: var(--bar); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  .gsel .lab { font-size: 12px; }
+  .gsel b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; font-weight: 800; font-size: 16px; line-height: 1.2; }
+
+  .body p, .body li, .intro p { font-size: 16px; line-height: 1.5; }
+  .body p, .body ul { margin-bottom: 14px; }
+  .body li::before { top: 9px; }
+  .body .ex { font-size: 16px; }
+  .intro { display: block; padding: 8px 4px 20px; }
+  .intro .big { font-size: 20px; line-height: 1.32; margin-bottom: 12px; }
+  .intro p + p { font-size: 16px; }
+  .cols { display: block; }
+  .pgs { padding: 0 4px; }
+  .sh, .pg > h2 { min-height: 0; padding: 20px 0 14px; }
+  h2 { font-size: 18px; }
+  /* Back and Next each on its own line, 44 high: Back at the left, Next at the right */
+  .pager { flex-direction: column; align-items: flex-start; gap: 4px; padding: 4px 0 22px; font-size: 17px; }
+  .pager a, .body .eg a { padding-top: 16px; white-space: normal; }
+  .pager .go { align-self: flex-end; text-align: right; }
+  .menu { border-top: 2px solid var(--ink); }
+  .menu::before { display: none; }
+  .menu .sh { padding: 18px 4px 12px; }
+  .menu ol { margin: 0 4px; }
+  .menu li { height: 48px; }
+  .menu a { font-size: 16px; }
+  /* at the LEC's left edge quiet ink falls under 4.5:1, so there a line is quiet by its weight alone (Stats' way) */
+  html.lec .menu a { color: var(--ink); }
+
+  /* a table becomes rows: what the row is, its figure in the lit bar at the row's end, its words under */
+  table, tbody, tr { display: block; }
+  td { height: auto; font-size: 16px; }
+  .facts tr { display: grid; grid-template-columns: minmax(0, 1fr) 104px; grid-template-areas: "k n" "w n"; border-bottom: 1px solid var(--rule); }
+  .facts td { display: block; border: 0; padding: 0; }
+  .facts td:first-child { grid-area: k; width: auto; font-size: 17px; padding: 12px 10px 3px 0; }
+  .facts td.n { grid-area: n; width: auto; display: grid; place-items: center; padding: 0; font-size: 16px; }
+  .facts td:last-child { grid-area: w; padding: 0 10px 13px 0; }
+  .facts td.n + td { padding-left: 0; }
+  /* the seven slots take the row's whole width, under the words and the figure */
+  .facts tr:not(.mkrow) td .marks { display: none; }
+  .facts tr.hasmk { border-bottom: 0; }
+  .facts tr.mkrow { display: block; padding: 0 0 13px; }
+  .facts tr.mkrow td { padding: 0; width: auto; }
+  .facts .marks { max-width: none; margin: 0; }
+  .facts .marks span { align-items: center; }
+  /* a facts table with no figure: the label over its words */
+  .facts tr:not(:has(.n)):not(.mkrow) { display: block; padding: 12px 0 13px; }
+  .facts tr:not(:has(.n)) td:first-child { padding: 0 0 3px; }
+  .facts tr:not(:has(.n)) td:last-child { padding: 0; }
+  .buffs tr, .gloss tr { padding: 12px 0 13px; border-bottom: 1px solid var(--rule); }
+  .buffs td, .gloss td, .buffs th, .gloss th { display: block; width: auto !important; height: auto; border: 0; padding: 0; white-space: normal; }
+  .buffs tr:first-child { display: none; }
+  .buffs td:first-child, .gloss td:first-child { font-size: 17px; padding-bottom: 3px; }
+  .buffs .like { padding-top: 4px; font-weight: 600; }
+  .gloss tr.g { padding: 22px 0 9px; }
+  .gloss tr.g th { height: auto; }
+  /* a scoring row: the stat's name over its words, then Cap per game and Points, Points at the row's end in both tables */
+  .dl { display: table; }
+  .dl tbody { display: table-row-group; }
+  .dl tr { display: table-row; }
+  .dl th, .dl td { display: table-cell; }
+  .score tr { display: grid; grid-template-columns: minmax(0, 1fr) 58px 58px; grid-template-areas: "st cap pts" "d cap pts"; border-bottom: 1px solid var(--rule); }
+  .score:not(:has(.m)) tr { grid-template-columns: minmax(0, 1fr) 58px; grid-template-areas: "st pts" "d pts"; }
+  .score th, .score td { display: block; width: auto; min-width: 0; height: auto; border: 0; padding: 0; }
+  .score th { font-size: 12px; }
+  .score th[colspan] { grid-area: 1 / 1 / 3 / 2; align-self: end; padding: 12px 8px 9px 0; }
+  .score th.n { display: grid; place-items: end center; padding: 12px 2px 9px; white-space: normal; text-align: center; }
+  .score th.n:not(.pts) { grid-area: cap; }
+  .score th.pts, .score td.pts { grid-area: pts; }
+  .score td.st { grid-area: st; padding: 11px 10px 2px 0; font-size: 17px; white-space: normal; }
+  .score td.d { grid-area: d; padding: 0 10px 12px 0; }
+  .score td.d:empty { padding-bottom: 9px; }
+  .score th.n, .score td.n { width: auto; min-width: 0; }
+  .score td.n { display: grid; place-items: center; }
+  .score td.m { grid-area: cap; }
+  td.pts.odd { font-size: 20px; }
+
+  .grp { padding-bottom: 0; }
+  .grp > h2 { padding: 22px 4px 8px; }
+  .items { padding: 0 4px; }
+  summary { height: auto; min-height: 52px; padding: 6px 0; font-size: 17px; line-height: 1.2; gap: 12px; }
+  details .body { padding-bottom: 22px; }
+  details .body ul { columns: auto; }
+
+  /* the ranks as rows: the crest, the tier, its four cut-offs */
+  .tiers { display: block; width: 100%; margin: 16px 0 0; }
+  .tiers thead { display: none; }
+  .tiers tr { display: grid; grid-template-columns: 6px 50px minmax(0, 1fr) repeat(4, 46px); align-items: center; column-gap: 0; height: 52px; border-bottom: 1px solid var(--rule); }
+  .tiers td, .tiers th { display: block; height: auto; border: 0; font-size: 15px; }
+  .tiers .p { display: grid; }
+  .tiers tr.ph { height: 34px; }
+  .tiers tr.ph th { font-size: 12px; text-transform: uppercase; text-align: center; padding: 0; }
+  .tiers tr.ph th:first-child { grid-column: 1 / 4; width: auto; text-align: left; }
+  .tiers .bar6 { align-self: stretch; margin: 8px 0; box-shadow: 0 0 0 1px var(--bar-edge); }
+  .tiers .pc { display: grid; place-items: center; filter: drop-shadow(1px 0 0 var(--tier-key)) drop-shadow(-1px 0 0 var(--tier-key)) drop-shadow(0 1px 0 var(--tier-key)) drop-shadow(0 -1px 0 var(--tier-key)); }
+  .tiers .pn { text-align: left; font-weight: 800; font-size: 16px; padding: 0 0 0 4px; white-space: nowrap; }
+  .tiers .w { display: none; }
+
+  .foot { flex-direction: column-reverse; gap: 6px; margin: 0 16px; padding: 8px 0 26px; font-size: 13px; }
+  .foot nav { gap: 28px; }
+  .foot nav a { display: flex; align-items: center; height: 44px; padding: 3px 0 0; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+<div id="top"></div>
+<main class="work">
+  <div class="bar" id="bar"></div>
+  <section data-tab="help">
+    <div class="intro">
+      <p class="lead big">Flol is a free fantasy game where you pick real LCK players, from Korea's League of Legends league, and score points from how they play in their actual games.</p>
+      <p class="lead">You start by building a squad, choosing your starters, picking a Captain each week, and then managing your team across the whole season. You play against everyone else on Flol, and you can make leagues to take on your friends.</p>
+    </div>
+    <div class="cols"><div class="pgs">
+
+    <article class="pg" id="in-60"><h2>Flol in 60 seconds</h2><div class="body">
+      <table class="facts">
+        <tr><td>Squad</td><td class="n">9</td><td>real LCK players</td></tr>
+        <tr><td>Starters</td><td class="n">7</td><td>one in each position, a Flex, and a whole LCK team as your coach</td></tr>
+        <tr><td>Bench</td><td class="n">2</td><td>come on if a starter doesn't play</td></tr>
+        <tr><td>Budget</td><td class="n">₩100.0m</td><td>game money, not real money</td></tr>
+        <tr><td>Captain</td><td class="n">×1.5</td><td>his points count one and a half times</td></tr>
+        <tr><td>Buffs</td><td class="n">4</td><td>one-off boosts, one a week</td></tr>
+      </table>
+      <p class="lead">Your players score for what they do in real games, such as kills, assists and staying alive. Transfers let you swap players as the season goes on. The aim is the most points over the season: climb the rankings and beat your friends in leagues.</p>
+    </div></article>
+
+    <article class="pg" id="weeks"><h2>How a week works</h2><div class="body">
+      <p class="lead">A Flol week is one LCK week. Week 1, Week 2 and so on.</p>
+      <table class="facts">
+        <tr><td>Days</td><td>Usually Wednesday to Sunday</td></tr>
+        <tr><td>Series</td><td>Each of the 10 teams plays two a week, one after the other. A series is one match between two teams: best of 3 games, or best of 5 in the playoffs.</td></tr>
+        <tr><td>Deadline</td><td>15 minutes before the week's first series. Save your changes by then. Home shows it in your own time.</td></tr>
+        <tr><td>Points</td><td>Go up live during the games, and are final about 3 hours after each series</td></tr>
+      </table>
+      <p class="lead">In the playoffs, a team might play no series in a week, or several.</p>
+    </div></article>
+
+    <article class="pg" id="build-squad"><h2>Step 1: Build your squad</h2><div class="body">
+      <p class="lead">Pick 9 players on Pick Team, spending no more than <b class="num">₩100.0m</b>. You need at least one player in each of the five positions, and no more than 2 from one LCK team. You'll be asked to sign up when you save.</p>
+      <p class="lead">A good first squad usually has:</p>
+      <ul>
+        <li>Players who start every series for their team.</li>
+        <li>Good players in every position, not just Mids and Bots. Tops and Supports need fewer kills to score, so they can keep up.</li>
+        <li>A team in your coach slot that wins a lot, since winning a series is worth 3 points.</li>
+        <li>Cheaper players on your bench, so more of your money goes on the 7 who score.</li>
+        <li>One or two players who score well week after week, to captain.</li>
+      </ul>
+    </div></article>
+
+    <article class="pg" id="pick-starters"><h2>Step 2: Pick your starters</h2><div class="body">
+      <p class="lead">Each week you choose 7 starters from your 9 on Pick Team. To swap two players, tap one, then tap one of the players that lights up. Press Save team when you're done; nothing changes until you do.</p>
+      <p class="lead">Your 2 bench players sit in an order you choose. If a starter plays no games that week, your first bench player comes on for him if he fits, then your second.</p>
+      <p class="lead">When picking your starters, ask:</p>
+      <ul>
+        <li>Who is sure to start for his team?</li>
+        <li>Whose team has an easy week, or two series instead of one?</li>
+        <li>Is your bench in the right order?</li>
+      </ul>
+    </div></article>
+
+    <article class="pg" id="choose-captain"><h2>Step 3: Choose your Captain</h2><div class="body">
+      <p class="lead">Your Captain is your biggest call each week, because his points count one and a half times. Tap a starter on Pick Team, press Make Captain, then save.</p>
+      <p class="lead">Pick someone who is very likely to play and who usually scores well. There's no vice-captain, so if your Captain plays no games that week, nobody gets the extra points.</p>
+      <p class="ex">Say you captain Chovy and he scores <b class="num">9</b>. He gives you <b class="num">13</b>: 9 × 1.5 is 13.5, and the half is dropped.</p>
+    </div></article>
+
+    <article class="pg" id="points-scored"><h2>Step 4: Understand how points are scored</h2><div class="body">
+      <p class="lead">Players score in every game of a series, and their best 2 games count. The main ways to score are:</p>
+      <ul>
+        <li>Kills and assists</li>
+        <li>Not dying, or dying little</li>
+        <li>Having more gold than the player opposite at 15 minutes</li>
+        <li>Solo kills, first blood, multikills and stealing monsters</li>
+      </ul>
+      <p class="lead">Your coach slot scores for what the whole team does: the first tower, killing more dragons and barons than the other team, quick wins, and winning the series. A team can lose points for losing a series.</p>
+      <p class="lead"><a class="lnk go" href="#scoring">Full scoring table</a></p>
+    </div></article>
+
+    <article class="pg" id="make-transfers"><h2>Step 5: Make transfers to improve your squad</h2><div class="body">
+      <p class="lead">Transfers let you change your squad during the season, on Transfers. Use them to:</p>
+      <ul>
+        <li>Replace a player who has lost his place to a stand-in.</li>
+        <li>Bring in players in good form, or whose teams have an easy week.</li>
+        <li>Move money between positions.</li>
+      </ul>
+      <p class="lead">You get 1 free transfer a week. Each extra one takes 6 points off that week's score, often called a hit. If you don't use your free transfer, it carries over, and you can save up to 3.</p>
+      <p class="ex">Say you have 1 free transfer and make 2. The second costs <b class="num">6</b>, so a week of <b class="num">48</b> points counts as <b class="num">42</b>.</p>
+    </div></article>
+
+    <article class="pg" id="using-buffs"><h2>Step 6: Use buffs at the right time</h2><div class="body">
+      <p class="lead">Buffs are boosts for big weeks. You get each one once a split, and can play only one in any week.</p>
+      <table class="buffs"><tr><th>Buff</th><th>What it does</th></tr>
+        <tr><td>Remake</td><td>As many free transfers as you like, to rebuild your squad for good</td></tr>
+        <tr><td>Limitless</td><td>One week with no budget or team limit, then your old squad comes back</td></tr>
+        <tr><td>Bench Boost</td><td>Your bench players score too</td></tr>
+        <tr><td>Double Captain</td><td>A second Captain, so two players score ×2</td></tr>
+      </table>
+      <p class="lead">Play Remake and Limitless on Transfers; they're final once you confirm. Play Bench Boost and Double Captain on Pick Team; you can cancel them until the deadline.</p>
+    </div></article>
+
+    <article class="pg" id="join-leagues"><h2>Step 7: Join leagues and take on your friends</h2><div class="body">
+      <p class="lead">You're put in three leagues when you join: Overall, your country, and fans of your favourite LCK team.</p>
+      <p class="lead">To play your friends, go to Leagues and press Create a league, then send them its code or link. If a friend sends you a code, press Join a league on Leagues and enter it.</p>
+    </div></article>
+
+    <article class="pg" id="weekly-checklist"><h2>Your weekly checklist</h2><div class="body">
+      <p class="lead">Before each deadline, check:</p>
+      <ul class="check">
+        <li>Have you picked your 7 starters?</li>
+        <li>Have you picked your Captain?</li>
+        <li>Is your bench in the right order?</li>
+        <li>Is any of your players not starting, or is his team not playing?</li>
+        <li>Do you need a transfer?</li>
+        <li>Do you want to play a buff?</li>
+      </ul>
+    </div></article>
+
+    <article class="pg" id="glossary"><h2>Flol glossary</h2><div class="body">
+      <table class="gloss"><tr class="g"><th colspan="2">The week</th></tr><tr><td>Week</td><td>One LCK match week, usually Wednesday to Sunday. Most teams play two series in it, and your players score for what they do in them.</td></tr><tr><td>Deadline</td><td>15 minutes before a week's first series. Make your changes before it.</td></tr><tr><td>Series</td><td>A match between two LCK teams, best of 3 or best of 5 games.</td></tr><tr><td>Split</td><td>Half of the LCK season. Buffs reset each split.</td></tr><tr><td>Playoffs</td><td>The knockout end of a split, with unlimited transfers and up to 3 players from one team.</td></tr><tr class="g"><th colspan="2">Your squad</th></tr><tr><td>Squad</td><td>Your 9 players.</td></tr><tr><td>Starters</td><td>The 7 who score for you this week.</td></tr><tr><td>Bench</td><td>Your other 2, who come on if a starter doesn't play.</td></tr><tr><td>Positions</td><td>Top, Jungle, Mid, Bot and Support: the five places in a League of Legends team.</td></tr><tr><td>Flex</td><td>A starter from any position.</td></tr><tr><td>Coach</td><td>Your starter that is a whole LCK team, shown by its head coach.</td></tr><tr><td>Captain</td><td>The player whose points count one and a half times.</td></tr><tr><td>Transfer</td><td>Selling one player and buying another.</td></tr><tr><td>Free transfer</td><td>A transfer that costs no points.</td></tr><tr><td>Hit</td><td>The 6 points taken off for each extra transfer.</td></tr><tr><td>Buff</td><td>A one-off boost: Remake, Limitless, Bench Boost or Double Captain.</td></tr><tr class="g"><th colspan="2">In a game</th></tr><tr><td>Kill, assist, death</td><td>Killing an enemy, helping a teammate kill one, and being killed.</td></tr><tr><td>Solo kill</td><td>A kill with no help from a teammate.</td></tr><tr><td>First blood</td><td>The first kill of a game.</td></tr><tr><td>Multikill</td><td>A quadra (four kills in quick succession) or a penta (five).</td></tr><tr><td>Gold lead at 15</td><td>Having more gold at 15 minutes than the player in the same position on the other team.</td></tr><tr><td>Tower</td><td>A defensive building. A team destroys towers on the way to winning.</td></tr><tr><td>Dragon, baron, elder dragon</td><td>Big monsters the two teams fight over for boosts.</td></tr><tr><td>Steal</td><td>Killing a monster the other team was fighting.</td></tr><tr><td>Stand-in</td><td>A player who plays in place of a team's usual starter.</td></tr><tr class="g"><th colspan="2">Prices and leagues</th></tr><tr><td>Price change</td><td>When a player's price goes up or down, once a week at the deadline.</td></tr><tr><td>Overall</td><td>The league with everyone in it.</td></tr><tr><td>Legend and Rise</td><td>The top and bottom halves of Overall in Split 2.</td></tr><tr><td>Rank</td><td>Your place in Overall, shown as a League of Legends rank from Iron to Challenger.</td></tr></table>
+    </div></article>
+    </div>
+    <aside class="menu"><div class="sh"><h2>Help menu</h2></div><ol><li><a href="#in-60">Flol in 60 seconds</a></li><li><a href="#weeks">How a week works</a></li><li><a href="#build-squad"><i>1</i>Build your squad</a></li><li><a href="#pick-starters"><i>2</i>Pick your starters</a></li><li><a href="#choose-captain"><i>3</i>Choose your Captain</a></li><li><a href="#points-scored"><i>4</i>Understand how points are scored</a></li><li><a href="#make-transfers"><i>5</i>Make transfers to improve your squad</a></li><li><a href="#using-buffs"><i>6</i>Use buffs at the right time</a></li><li><a href="#join-leagues"><i>7</i>Join leagues and take on your friends</a></li><li><a href="#weekly-checklist">Your weekly checklist</a></li><li><a href="#glossary">Flol glossary</a></li></ol></aside></div>
+  </section>
+  <section data-tab="rules">
+<section class="grp"><h2>Selecting your squad</h2><div class="items">
+<details id="squad-size" open><summary>Squad size</summary><div class="body"><ul>
+      <li>Your squad is 9 players: 7 starters and 2 on the bench.</li>
+      <li>The 7 starters are one player in each position (Top, Jungle, Mid, Bot and Support), a Flex, and a coach.</li>
+    </ul></div></details>
+    <details id="positions"><summary>Positions</summary><div class="body"><ul>
+      <li>Your squad needs at least one player for each position. Beyond that, your Flex and bench can be anyone.</li>
+      <li>A player counts as the position his team lists him in, even if he plays somewhere else for a game.</li>
+    </ul></div></details>
+    <details id="budget"><summary>Budget</summary><div class="body"><ul>
+      <li>Your squad must cost no more than <b class="num">₩100.0m</b> of game money. In the playoffs you get more.</li>
+    </ul></div></details>
+    <details id="per-team"><summary>Players per team</summary><div class="body"><ul>
+      <li>You can have no more than 2 from one LCK team, counting the coach. In the playoffs it's 3.</li>
+    </ul></div></details>
+</div></section>
+<section class="grp"><h2>Managing your squad</h2><div class="items">
+<details id="starters"><summary>Choosing your starters</summary><div class="body"><ul>
+      <li>Before each deadline, choose your 7 starters on Pick Team. All your points for the week come from them, unless one doesn't play and a bench player comes on.</li>
+      <li>A starter in a position can swap with a bench player of the same position, or with your Flex if the Flex plays that position.</li>
+    </ul></div></details>
+    <details id="flex"><summary>The Flex</summary><div class="body"><ul>
+      <li>Your sixth starter can be a player from any position, so a second Mid is fine. The coach can't be your Flex.</li>
+    </ul></div></details>
+    <details id="coach"><summary>The coach</summary><div class="body"><ul>
+      <li>Your seventh starter is a whole LCK team, shown by its head coach. It scores for what the team does, not for its players' points.</li>
+      <li>If that team changes head coach during the season, your pick stays and shows the new one.</li>
+    </ul></div></details>
+    <details id="captain"><summary>Captain</summary><div class="body"><ul>
+      <li><span class="c">C</span> Each week, pick one of your 6 starting players as Captain. His points count one and a half times. Half points round towards zero, so 9 becomes 13 and −3 becomes −4. The coach can't be Captain.</li>
+      <li>There's no vice-captain. If your Captain plays no games that week, nobody gets the extra points, even if a bench player comes on for him.</li>
+      <li>If you move your Captain to the bench yourself before the deadline, the player who takes his place becomes Captain.</li>
+    </ul></div></details>
+    <details id="auto-subs"><summary>Bench order and automatic substitutions</summary><div class="body"><ul>
+      <li>If a starter plays no games that week, a bench player comes on for him once the week is over.</li>
+      <li>Your bench players are tried in the order you set. Each one fills the first gap he fits: his own position first, then the Flex.</li>
+      <li>A bench player who also played no games is skipped.</li>
+      <li>Nobody comes on for your coach. If that team doesn't play that week, it scores 0.</li>
+    </ul>
+      <p class="ex">Say your Top laner doesn't play. Your first bench player is a Support and your second a Top laner, so your second one comes on.</p></div></details>
+</div></section>
+<section class="grp"><h2>Transfers</h2><div class="items">
+<details id="transfers"><summary>Transfer rules</summary><div class="body">
+      <table class="facts">
+        <tr><td>Before a split starts</td><td>Free and unlimited</td></tr>
+        <tr><td>Its second week</td><td>2 free transfers</td></tr>
+        <tr><td>Every week after</td><td>1 free transfer; unused ones carry over, up to 3</td></tr>
+        <tr><td>Each extra transfer</td><td>−6 points off that week's score</td></tr>
+        <tr><td>Playoffs</td><td>Unlimited, never cost points</td></tr>
+      </table>
+      <ul><li>You can swap a player for one in another position, as long as you still have one in every position. A coach can only be swapped for another coach.</li></ul>
+    </div></details>
+    <details id="undo"><summary>Undoing transfers</summary><div class="body"><ul>
+      <li>Each time you confirm transfers, you can undo that whole batch until the deadline, latest first. Your old players come back at their old prices, and any free transfers and points it used are given back.</li>
+      <li>Selling a player and buying him back before the deadline costs nothing.</li>
+      <li>Transfers made with Remake or Limitless can't be undone.</li>
+    </ul></div></details>
+    <details id="between-splits"><summary>Between the splits</summary><div class="body"><ul>
+      <li>Once Split 1 ends, transfers are locked until 2 weeks before Split 2's first deadline. Then they're free and unlimited.</li>
+      <li>Any extra money from the Split 1 playoffs is taken back when Split 2 starts, so your bank can go below zero. Your squad must be back within budget, and back to 2 per team, by the deadline.</li>
+      <li>If it isn't, Flol fixes it for you at no points cost, selling your most expensive extra players and buying the cheapest who fit.</li>
+    </ul></div></details>
+    <details id="prices"><summary>Player prices</summary><div class="body"><ul>
+      <li>Every player and coach has a price. Prices change once a week, at the deadline.</li>
+      <li>Scoring well lately is what mostly pushes a price up, and scoring badly pulls it down.</li>
+      <li>If lots of people playing Flol buy a player, his price goes up a little; if lots sell, it goes down a little.</li>
+      <li>A player hardly anyone picks slowly gets cheaper. No price drops below a set minimum.</li>
+      <li>When you sell a player, you get his full current price.</li>
+      </ul>
+      <p class="ex">Say Faker, T1's star Mid, scored <b class="num">22</b> in Week 2, more than any other Mid, and lots of people bought him. At the Week 3 deadline his price went up <span class="mv up">▲ ₩0.5m</span>, from <span class="num">₩18.0m</span> to <b class="num">₩18.5m</b>.</p><p class="eg"><a class="lnk go" href="#">Price changes</a></p></div></details>
+</div></section>
+<section class="grp"><h2>Buffs</h2><div class="items">
+<details id="buffs"><summary>The buffs</summary><div class="body">
+      <table class="buffs"><tr><th>Buff</th><th>What it does</th><th>Like</th></tr>
+      <tr><td>Remake</td><td>Make as many free transfers as you like this week, and keep the new team</td><td class="like">FPL's Wildcard</td></tr>
+      <tr><td>Limitless</td><td>For one week, ignore the budget and the limit per LCK team. The team you had before comes back the week after</td><td class="like">UCL Fantasy's Limitless</td></tr>
+      <tr><td>Bench Boost</td><td>Your 2 bench players score too this week</td><td class="like">FPL's Bench Boost</td></tr>
+      <tr><td>Double Captain</td><td>Pick a second Captain this week. Both score ×2</td><td class="like">—</td></tr>
+    </table>
+      <ul>
+        <li>You get one of each per split. You can play only one in any week, in any stage, playoffs included.</li>
+        <li>Remake and Limitless are played on Transfers and are final once confirmed. Bench Boost and Double Captain are played on Pick Team and can be cancelled until the deadline.</li>
+        <li>In a week you play Remake or Limitless, transfers that would have cost points are free. That week doesn't add a free transfer to your saved ones, but you keep the ones you have.</li>
+      </ul>
+    </div></details>
+</div></section>
+<section class="grp"><h2>Deadlines</h2><div class="items">
+<details id="deadlines"><summary>Deadlines</summary><div class="body">
+      <ul>
+        <li>Every change to your team (starters, Captain, bench order, transfers and buffs) must be saved by the week's deadline to count that week.</li>
+        <li>The deadline is 15 minutes before the week's first series.</li>
+      </ul>
+      <div id="dl-rows"></div>
+    </div></details>
+</div></section>
+<section class="grp"><h2>Scoring</h2><div class="items">
+<details id="scoring"><summary>How players score</summary><div class="body">
+      <ul>
+        <li>Players score in every game of a series, and their best 2 games count. In a 2–0 both games count; in a longer series the weaker ones are dropped.</li>
+        <li>Nobody gets points just for playing or for their team winning.</li>
+      </ul>
+      <table class="score"><tr><th colspan="2">In a game</th><th class="n">Cap per game</th><th class="n pts">Points</th></tr>
+      <tr><td class="st"><b>Kills</b></td><td class="d">Every 2 kills for a Top or Support, or every 3 for a Jungle, Mid or Bot</td><td class="n m">+3</td><td class="n pts">+1</td></tr>
+      <tr><td class="st"><b>Assists</b></td><td class="d">Every 5 assists (helping a teammate get a kill)</td><td class="n m">+3</td><td class="n pts">+1</td></tr>
+      <tr><td class="st"><b>Deaths</b></td><td class="d">Every 3 deaths, or every 4 for a Support</td><td class="n m">−3</td><td class="n pts odd">−1</td></tr>
+      <tr><td class="st"><b>Gold lead at 15</b></td><td class="d">More gold at 15 minutes than the player in his position on the other team</td><td class="n m">—</td><td class="n pts">+1</td></tr>
+      <tr><td class="st"><b>Solo kills</b></td><td class="d">Each kill with no help from a teammate</td><td class="n m">—</td><td class="n pts">+1</td></tr>
+      <tr><td class="st"><b>First blood</b></td><td class="d">(the game's first kill)</td><td class="n m">—</td><td class="n pts">+1</td></tr>
+      <tr><td class="st"><b>Deathless</b></td><td class="d">Not dying all game</td><td class="n m">—</td><td class="n pts">+1</td></tr>
+      <tr><td class="st"><b>Quadras</b></td><td class="d">A quadra kill (four kills in quick succession)</td><td class="n m">—</td><td class="n pts">+1</td></tr>
+      <tr><td class="st"><b>Pentas</b></td><td class="d">A penta kill (five). A penta scores 2, not 2 plus 1</td><td class="n m">—</td><td class="n pts odd">+2</td></tr>
+      <tr><td class="st"><b>Steals</b></td><td class="d">Each monster stolen from the other team</td><td class="n m">—</td><td class="n pts">+1</td></tr>
+    </table>
+    </div></details>
+    <details id="coach-scoring"><summary>How the coach scores</summary><div class="body">
+      <table class="score"><tr><th colspan="2">In a game, the team</th><th class="n pts">Points</th></tr>
+      <tr><td class="st"><b>First tower</b></td><td class="d">Takes the first tower</td><td class="n pts">+1</td></tr>
+      <tr><td class="st"><b>Most drakes</b></td><td class="d">Kills more dragons than the other team</td><td class="n pts">+1</td></tr>
+      <tr><td class="st"><b>Most barons</b></td><td class="d">Kills more barons than the other team</td><td class="n pts">+1</td></tr>
+      <tr><td class="st"><b>Most elders</b></td><td class="d">Kills more elder dragons than the other team</td><td class="n pts">+1</td></tr>
+      <tr><td class="st"><b>Quick win</b></td><td class="d">Wins in under 25 minutes</td><td class="n pts">+1</td></tr>
+      <tr class="sub"><th colspan="2">In the series, the team</th><th class="n pts"></th></tr>
+      <tr><td class="st"><b>Wins</b></td><td class="d"></td><td class="n pts odd">+3</td></tr>
+      <tr><td class="st"><b>Loses</b></td><td class="d"></td><td class="n pts odd">−1</td></tr>
+    </table>
+      <ul>
+        <li>As with players, the coach's best 2 games count, then the series win or loss is added. A coach can end a series below zero.</li>
+        <li>Dragons, barons and elder dragons are big monsters the two teams fight over. If both teams kill the same number, neither gets that point.</li>
+      </ul>
+    </div></details>
+    <details id="live"><summary>Live and final points</summary><div class="body"><ul>
+      <li>Points go up live while a game is played, for the things the live feed shows: kills, deaths, assists, gold at 15 minutes and more. They're marked Live until confirmed.</li>
+      <li>A series' points are final about 3 hours after it ends, and the league tables move then.</li>
+      <li>If the live feed is down, there are no live points, but final points still arrive.</li>
+    </ul></div></details>
+</div></section>
+<section class="grp"><h2>Leagues</h2><div class="items">
+<details id="leagues"><summary>Leagues you're in</summary><div class="body"><ul>
+      <li>When you join, you're put in three leagues: Overall, which is everyone; one for the country you picked when you signed up; and one for fans of your favourite LCK team.</li>
+      <li>You can change your favourite team or country until your first week's deadline.</li>
+    </ul></div></details>
+    <details id="tables"><summary>Tables and splits</summary><div class="body"><ul>
+      <li>Every league is ranked on total points, with a table for the whole season and one for each split.</li>
+      <li>In Split 2, Overall is cut in two. The top half from Split 1 go into Legend and the rest into Rise, and everyone keeps their points. If you join in Split 2, you start in Rise.</li>
+    </ul></div></details>
+    <details id="private"><summary>Private leagues</summary><div class="body"><ul>
+      <li>Anyone can start a private league and invite friends with a code or link. You can be in up to 25, and there's no limit on how many people join one.</li>
+      <li>When you make a league, choose the week it starts counting from: this week or a later one.</li>
+      <li>The person who made it can rename it, remove someone or delete it. Anyone else can leave.</li>
+    </ul></div></details>
+    <details id="ties"><summary>Ties</summary><div class="body"><ul>
+      <li>If two people have the same points, the one who made fewer transfers goes ahead. Transfers made with Remake or Limitless don't count.</li>
+    </ul></div></details>
+    <details id="ranks"><summary>Ranks</summary><div class="body">
+      <ul>
+        <li>Your place in Overall is shown as a League of Legends rank, from Iron at the bottom to Challenger at the top. Only Overall has ranks.</li>
+        <li>Everyone is Unranked until the first week's points are final. After that, your rank can change whenever a series is confirmed.</li>
+        <li>Iron to Diamond each have four steps, IV up to I, and I is the best, as in League.</li>
+      </ul>
+      <div id="tiers"></div>
+    </div></details>
+</div></section>
+  </section>
+</main>
+<div id="foot"></div>
+</div>
+<script>
+(function () {
+  const H = window.HOME, D = H.data, lck = H.region === "lck";
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const ink = css("--ink");
+  const $ = (s, el) => (el || document).querySelector(s), $$ = (s, el) => [...(el || document).querySelectorAll(s)];
+  // A role's icon: all of it in full ink. The Jungle mark's blades are thin, so they carry a hairline of the same ink (Home's).
+  const role = (slot, size) => { const s = H.roleIcon(slot, size, ink, ink, ink); return slot === "jng" ? s.replace(/<path /g, `<path stroke="${ink}" stroke-width="1" stroke-linejoin="round" `) : s; };
+  const caret = `<svg class="caret" width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path fill="currentColor" d="M0 0h10L5 7z"/></svg>`;
+  const q = new URLSearchParams(location.search);
+  const page = (r) => "help.html" + (r ? "?r=lec" : "") + location.hash;
+
+  // The words are the approved picture's (../../approved/help/help.html), the LCK's. The LEC's are the same words
+  // with its own names, money and days: nothing is rewritten.
+  const COMP = lck ? "LCK Cup 2027" : "LEC Winter 2027";
+  const LEC = [["Korea's", "Europe's"], ["LCK", "LEC"], ["₩0.5m", "€0.2m"], ["₩18.0m", "€11.4m"], ["₩18.5m", "€11.6m"], ["₩", "€"],
+    ["Faker", "Caps"], ["T1's", "G2's"], ["Chovy", "Caliste"], ["Wednesday to Sunday", "Friday to Sunday"]];
+  if (!lck) {
+    const w = document.createTreeWalker($("main"), NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) { let t = n.nodeValue; LEC.forEach(([a, b]) => { t = t.split(a).join(b); }); n.nodeValue = t; }
+  }
+
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  // The backdrop is one box behind the head figure, the same in both regions (Pick Team's): BW by BH.
+  const BW = 452, BH = 96;
+  // The LCK's: Home's brush stroke, a sheaf of wide bristles that tear at both ends.
+  function stroke(fill, x0, y0, x1, y1, Wd, bend, seed) {
+    const r = rng(seed), dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+    const cx = (x0 + x1) / 2 + nx * bend, cy = (y0 + y1) / 2 + ny * bend;
+    const pt = (t) => { const u = 1 - t; return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]; };
+    const nrm = (t) => { const u = 1 - t, tx = 2 * u * (cx - x0) + 2 * t * (x1 - cx), ty = 2 * u * (cy - y0) + 2 * t * (y1 - cy), l = Math.hypot(tx, ty); return [-ty / l, tx / l]; };
+    const ribbon = (off, a, b, wid) => {
+      const N = 18, up = [], lo = []; let wob = 0;
+      for (let k = 0; k <= N; k++) {
+        const s = k / N, t = a + (b - a) * s, w = wid(s), p = pt(t), q = nrm(t), o = off * (1 - 0.3 * t * t);
+        wob += (r() - 0.5) * w * 0.22;
+        up.push([p[0] + q[0] * (o + w + wob), p[1] + q[1] * (o + w + wob)]);
+        lo.unshift([p[0] + q[0] * (o - w + wob), p[1] + q[1] * (o - w + wob)]);
+      }
+      return "M" + up.concat(lo).map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
+    };
+    const n = Math.max(7, Math.round(Wd / 11)), gapN = Math.max(4, Math.round(Wd / 22));
+    let body = "", gaps = "";
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1), e = Math.abs(2 * u - 1), hw = Wd / n * (1.1 + r() * 0.9);
+      const a = r() * 0.08 + e * e * 0.05, b = 1 - r() * 0.3 - Math.pow(e, 1.5) * 0.14;
+      body += ribbon((u - 0.5) * Wd * 0.94, a, b, (s) => hw * Math.pow(Math.min(1, s * 16), 0.5) * Math.pow(Math.min(1, (1 - s) * 3.2), 1.25));
+    }
+    for (let g = 0; g < gapN; g++) { const a = 0.42 + r() * 0.36, w = Wd * (0.012 + r() * 0.03); gaps += ribbon((r() - 0.5) * Wd * 0.86, a, 1.04, (s) => w * Math.pow(s, 1.4)); }
+    for (let g = 0; g < Math.ceil(gapN / 2); g++) { const b = 0.1 + r() * 0.14, w = Wd * (0.01 + r() * 0.02); gaps += ribbon((r() - 0.5) * Wd * 0.8, -0.03, b, (s) => w * Math.pow(1 - s, 1.2)); }
+    return `<mask id="bm" maskUnits="userSpaceOnUse" x="-400" y="-400" width="2400" height="1200"><path fill="#fff" d="${body}"/><path fill="#000" d="${gaps}"/></mask><rect x="-400" y="-400" width="2400" height="1200" fill="${fill}" mask="url(#bm)"/>`;
+  }
+  // The LEC's: Home's angled grid, some of its cells filled, cut off on the slant.
+  function cells() {
+    const rows = 2, cell = BH / rows, r = rng(4), n = Math.ceil((BW + BH) / cell) + 2, skew = Math.tan(20 * Math.PI / 180) * BH;
+    let out = "";
+    for (let j = 0; j < rows; j++) for (let i = -1; i < n; i++) {
+      const v = r();
+      if (v < 0.42) out += `<rect x="${(i * cell).toFixed(1)}" y="${(j * cell).toFixed(1)}" width="${cell.toFixed(1)}" height="${cell.toFixed(1)}" fill="var(${v < 0.26 ? "--motif-a" : "--motif-b"})"/>`;
+    }
+    return `<clipPath id="gc"><polygon points="${skew.toFixed(1)},0 ${BW},0 ${BW},${BH} 0,${BH}"/></clipPath><g clip-path="url(#gc)"><g transform="translate(${skew.toFixed(1)} 0) skewX(-20)">${out}</g></g>`;
+  }
+  const backdrop = `<div class="backdrop"><svg viewBox="0 0 ${BW} ${BH}" preserveAspectRatio="xMinYMid slice" aria-hidden="true">${lck ? stroke("var(--motif-a)", 16, 58, 640, 38, 60, -5, 23) : cells()}</svg></div>`;
+
+  $("#top").outerHTML = `<header class="top">
+    <a class="mark" href="#">Flol</a>
+    <nav class="nav">${D.nav.map((n) => `<a href="#">${n}</a>`).join("")}</nav>
+    <span class="gap"></span>
+    <div class="region" role="group" aria-label="Region"><a href="${page(false)}"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="${page(true)}"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
+    <a class="acct" href="#"><span>${D.account}</span>${caret}</a>
+  </header>
+  <section class="head">${backdrop}<h1>Help</h1><div class="comp">${COMP}</div></section>`;
+
+  // The second line of nav: the two tabs; on Rules, its seven groups (a quiet key on a phone).
+  const GROUPS = $$(".grp").map((g) => [$("h2", g).textContent, $("details", g).id]);
+  $("#bar").innerHTML = `<nav class="tabs" aria-label="Help"><a class="tab" href="#help">Help</a><a class="tab" href="#rules">Rules</a></nav>
+    <nav class="groups" aria-label="Rules">${GROUPS.map((g) => `<a href="#${g[1]}">${g[0]}</a>`).join("")}</nav>`;
+  // On a phone both tabs get one picker under the tabs: Help's pages or Rules' groups.
+  $("#bar").insertAdjacentHTML("afterend", `<div class="pick"><button class="gsel" type="button"><span class="lab"></span><b></b>${caret}</button></div>`);
+
+  $("#foot").outerHTML = `<footer class="foot"><p>${H.riot}</p><nav aria-label="Flol"><a class="on" href="#help" aria-current="page">Help</a><a href="#">Privacy</a><a href="#">Terms</a></nav></footer>`;
+
+  // Flol in 60 seconds: the Starters row carries the seven slots' own icons, the Captain row his gold C.
+  $$("#in-60 .facts tr").forEach((tr) => {
+    const k = tr.cells[0].textContent, w = tr.cells[2];
+    if (k === "Starters") {
+      const marks = `<span class="marks">${["top", "jng", "mid", "bot", "sup", "flex", "coach"].map((s) => `<span>${role(s, 22)}${H.ROLE_NAME[s]}</span>`).join("")}</span>`;
+      w.insertAdjacentHTML("beforeend", marks);
+      tr.classList.add("hasmk"); tr.insertAdjacentHTML("afterend", `<tr class="mkrow"><td colspan="3">${marks}</td></tr>`); // the phone's: under the row, its whole width
+    }
+    if (k === "Captain") w.insertAdjacentHTML("afterbegin", `<span class="c" aria-hidden="true">C</span>`);
+  });
+
+  // The Help tab: one page of the guide at a time, with Back and Next under it (the approved page's way).
+  const pages = $$(".pg"), title = (d) => $("h2", d).textContent;
+  pages.forEach((d, i) => {
+    let nav = "";
+    if (i) nav += `<a class="lnk back" href="#${pages[i - 1].id}">${title(pages[i - 1])}</a>`;
+    if (i < pages.length - 1) nav += `<a class="lnk go" href="#${pages[i + 1].id}">${title(pages[i + 1])}</a>`;
+    $(".body", d).insertAdjacentHTML("beforeend", `<nav class="pager">${nav}</nav>`);
+  });
+
+  // Rules, Deadlines: each week's date and time come from the schedule (Home's next deadlines: a date and a time, no day).
+  $("#dl-rows").outerHTML = `<table class="dl"><tr><th>Week</th><th>Deadline</th></tr>${D.deadline.next.map((n) => `<tr><td>${n[0]}</td><td><b>${n[1].replace(/^\S+ /, "")}</b></td></tr>`).join("")}</table>`;
+
+  // Rules, Ranks: the cut-offs (spec/08, top % of Overall), Iron to Challenger, under each tier's crest.
+  const TIERS = [["Iron", 97, 98, 99, 100], ["Bronze", 83, 87, 91, 96], ["Silver", 62, 68, 73, 80], ["Gold", 39, 45, 51, 58], ["Platinum", 20, 24, 29, 34],
+    ["Emerald", 6.9, 9.6, 13, 16], ["Diamond", 1.5, 2.4, 3.3, 4.4], ["Master", 0.7], ["Grandmaster", 0.06], ["Challenger", 0.02]];
+  const DIV = ["I", "II", "III", "IV"], cut = (t, d) => (t[d + 1] === undefined ? "—" : t[d + 1]);
+  $("#tiers").outerHTML = `<table class="tiers">
+    <thead><tr><th>Top % of everyone</th>${TIERS.map((t) => `<th><span class="tc">${window.tierCrest(t[0], 112)}<b>${t[0]}</b><i style="background:${window.TIER_INK[t[0]]}"></i></span></th>`).join("")}</tr></thead>
+    <tbody>
+      <tr class="p ph"><th>Top % of everyone</th>${DIV.map((d) => `<th>${d}</th>`).join("")}</tr>
+      ${DIV.map((d, i) => `<tr class="w"><th>${d}</th>${TIERS.map((t) => `<td>${cut(t, i)}</td>`).join("")}</tr>`).join("")}
+      ${TIERS.map((t) => `<tr class="p"><td class="bar6" style="background:${window.TIER_INK[t[0]]}"></td><td class="pc">${window.tierCrest(t[0], 44)}</td><td class="pn">${t[0]}</td>${DIV.map((d, i) => `<td>${cut(t, i)}</td>`).join("")}</tr>`).join("")}
+    </tbody></table>`;
+
+  // The view lives in the address (spec/12): #rules is the Rules tab, #<item> opens that item or that page of the guide.
+  // ?open=a,b opens more than one rule (for a picture).
+  const show = (h) => {
+    const el = h && document.getElementById(h);
+    const tab = h === "rules" || (el && el.closest('[data-tab="rules"]')) ? "rules" : "help";
+    $$("[data-tab]").forEach((x) => x.classList.toggle("on", x.dataset.tab === tab));
+    $$(".tab").forEach((a) => { const on = a.getAttribute("href") === "#" + tab; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+    document.body.classList.toggle("rules", tab === "rules");
+    const pick = (lab, val) => { $(".gsel .lab").textContent = lab; $(".gsel b").textContent = val; };
+    if (tab === "rules") pick("Rules", (GROUPS.find((g) => el && el.closest(".grp") === document.getElementById(g[1]).closest(".grp")) || GROUPS[0])[0]);
+    if (tab === "help") {
+      const cur = pages.includes(el) ? el : pages[0];
+      pages.forEach((d) => d.classList.toggle("cur", d === cur));
+      $(".intro").hidden = cur !== pages[0];
+      $(".intro").style.display = cur !== pages[0] ? "none" : "";
+      $$(".menu a").forEach((a) => { const on = a.getAttribute("href") === "#" + cur.id; a.classList.toggle("on", on); if (on) pick("Help", a.lastChild.textContent); });
+      scrollTo(0, 0); return;
+    }
+    if (el && el.tagName === "DETAILS") { el.open = true; requestAnimationFrame(() => scrollTo(0, el.getBoundingClientRect().top + scrollY - 24 - $(".pick").offsetHeight)); } else scrollTo(0, 0);
+  };
+  (q.get("open") || "").split(",").filter(Boolean).forEach((id) => { const d = document.getElementById(id); if (d) d.open = true; });
+  addEventListener("hashchange", () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

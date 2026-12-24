@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flol · Compare</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+<script src="../shared.js"></script>
+<style>
+/* Compare, in the reskin's look (look.md): the approved picture's facts (../../approved/compare/), Home's and Pick
+   Team's parts. Two players chosen, after its fix round (fixes-3.md, Compare). As the spec has it (spec/12, Compare)
+   it is a sheet over the player card: at 1440 a sheet on the region's own ground over the dimmed page, on a phone
+   the whole screen, as ../player-card/page.html.
+   One design, two palettes. Both region blocks are Home's, whole; the few this page adds are at the foot of each. */
+html.lck {
+  --ground: #1B1730;            /* violet-black, near the LCK's dark */
+  --motif-a: rgba(96, 82, 230, .62);   /* the sky's violet-blue, held back */
+  --motif-b: rgba(222, 225, 243, .16);  /* pale sky */
+  --ink: #FFFFFF;
+  --quiet: #DEE1F3;             /* pale sky: a role icon's quieter parts */
+  --bar: rgba(222, 225, 243, .10);
+  --rule: rgba(222, 225, 243, .28);
+  --act: #FFA584;               /* dawn peach, only where you act */
+  --act-ink: #1B1730;
+  --plate: #353058;             /* the dark plate under the warning: its bar in the head, its strip on a tile */
+  --plate-ink: #FFFFFF;
+  --plate-quiet: #DEE1F3;
+  --chip: #0E0B1D;              /* the flat chip under a move, so green and red keep their contrast */
+  --up: #3DD68C;                /* a rise is green, a fall is red, in both regions */
+  --down: #FF5C61;
+  --star: #FFD24A;
+  --on-ink: #1B1730;
+  --key: #1B1730;               /* the line round a shirt on its team's colour */
+  --bar-edge: transparent;
+  --lit: #5145C8;               /* the time of a series that holds one of your starters */
+  --lit-ink: #FFFFFF;
+
+  /* the sheet's (../player-card/page.html's): the dimmed page under it and the sheet's edge */
+  --scrim: rgba(7, 5, 18, .72); --edge: rgba(222, 225, 243, .34);
+  /* quiet ink, each 4.5:1 or better where it stands. --soft is the card's, for the figures that do not lead (Total,
+     Per game, the series after next). --lower is the lower figure of a pair; --lower-head the same in the head
+     figure, a step up because it stands on the brush stroke. */
+  --soft: rgba(222, 225, 243, .74); --lower: rgba(222, 225, 243, .6); --lower-head: rgba(222, 225, 243, .84);
+}
+html.lec {
+  --ground: linear-gradient(90deg, #4F8BF0, #35E0C4);
+  --motif-a: rgba(11, 18, 56, .09);   /* the slanted bands' filled cells */
+  --motif-b: rgba(255, 255, 255, .20);
+  --ink: #0B1238;
+  --quiet: #1F3A6E;
+  --bar: rgba(11, 18, 56, .10);
+  --rule: rgba(11, 18, 56, .30);
+  --act: #FF5A1F;               /* orange is where you act */
+  --act-ink: #0B1238;
+  --plate: #0B1238;
+  --plate-ink: #FFFFFF;
+  --plate-quiet: #C9D5EC;
+  --chip: #FFFFFF;
+  --up: #08733A;
+  --down: #C2182B;
+  --star: #8A5F00;
+  --on-ink: #FFFFFF;
+  --key: #0B1238;
+  --bar-edge: rgba(11, 18, 56, .45);
+  --lit: #0B1238;
+  --lit-ink: #FFFFFF;
+
+  --scrim: rgba(11, 18, 56, .64); --edge: rgba(11, 18, 56, .55);
+  /* here the ground leaves quiet ink little room: the ink is thinned, so it lightens with the ground under it, and
+     thinned a step further on the second player's side, where the ground is paler */
+  --soft: #13224F; --lower: rgba(11, 18, 56, .8); --lower-head: rgba(11, 18, 56, .86);
+  --lower-b: rgba(11, 18, 56, .7); --lower-head-b: rgba(11, 18, 56, .78);
+}
+:root {
+  --disc: #FFFFFF;              /* the pale disc behind a crest that would sink into the ground */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--ground); min-height: 100%; }
+body {
+  color: var(--ink);
+  font: 500 16px/1.35 "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+img, svg { display: block; }
+/* The wide face: the head figure (each player's Season) and the players' names. Nothing else. */
+.fg, .score em, .pname { font-family: Unbounded, sans-serif; }
+.lab { font-weight: 800; font-size: 13px; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+
+/* a move: green or red on its own small flat chip, never straight on the ground (Home's) */
+.mv { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; background: var(--chip); font-weight: 700; font-size: 15px; line-height: 1; white-space: nowrap; }
+.mv.up { color: var(--up); } .mv.down { color: var(--down); }
+/* the outlined key (Home's) and the quiet key (Pick Team's) */
+.line { display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 2px var(--ink); font-weight: 700; line-height: 1; white-space: nowrap; }
+.key { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 36px; padding: 0 12px 0 14px; background: var(--bar); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-weight: 800; font-size: 15px; line-height: 1; white-space: nowrap; }
+/* the token: a shirt on a solid field of its team's colour (Home's) */
+.tok { position: relative; flex: none; background: var(--tc); overflow: hidden; display: grid; place-items: center; }
+.tok img { width: 92%; aspect-ratio: 1; flex: none;
+  filter: drop-shadow(2px 0 0 var(--k)) drop-shadow(-2px 0 0 var(--k)) drop-shadow(0 2px 0 var(--k)) drop-shadow(0 -2px 0 var(--k)); }
+/* a crest: never under 22px. One that would sink into the ground sits on a pale disc (Home's). */
+.cr { position: relative; flex: none; display: grid; place-items: center; width: 24px; height: 24px; }
+.cr img { position: relative; width: 100%; height: 100%; }
+.cr.sink img { width: 22px; height: 22px; }
+.cr.sink::before { content: ""; position: absolute; inset: -2px; border-radius: 50%; background: var(--disc); }
+
+/* The page the card was opened from, dimmed, and the sheet over it (../player-card/page.html's) */
+.wrap { position: relative; min-height: 100vh; padding: 16px 0; }
+.under { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.scrim { position: absolute; inset: 0; background: var(--scrim); }
+.sheet { position: relative; width: 1280px; margin: 0 auto; padding: 0 32px 26px; background: var(--ground); box-shadow: 0 0 0 1px var(--edge); overflow: clip; }
+
+/* Close, at the sheet's top corner (the card's). On a phone this is the sheet's pinned top row: the two names, Change, Close. */
+.pin { position: absolute; z-index: 2; right: 32px; top: 5px; }
+.pin .vsn, .pin .chg { display: none; }
+
+/* 1. The head. The two players face each other across the head figure: at each outer edge the shirt on a full tile
+   of its team's colour, then the team's bar, the team with its crest, the role, the name, the price and its move.
+   In the centre the head figure, each player's Season, on the region's one backdrop, with his rank and his games
+   under it. Both figures are one weight; the lower is in quiet ink, as a row's lower figure is below. */
+.head { position: relative; z-index: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: ". caps ." "a score b"; grid-template-rows: 46px 152px; column-gap: 20px; }
+.caps { grid-area: caps; align-self: end; justify-self: center; padding-bottom: 10px; font-size: 15px; }
+.pp { display: flex; gap: 22px; min-width: 0; }
+.pp.a { grid-area: a; }
+.pp.b { grid-area: b; flex-direction: row-reverse; }
+.pp .tok { width: 152px; height: 152px; }
+.id { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; padding-top: 1px; }
+.pp.b .id { align-items: flex-end; text-align: right; }
+.nm { display: flex; align-items: stretch; gap: 13px; max-width: 100%; min-width: 0; }
+.pp.b .nm { flex-direction: row-reverse; }
+.nm > i { flex: none; width: 8px; box-shadow: 0 0 0 1px var(--bar-edge); }
+.nm > div { min-width: 0; }
+.tr { display: flex; align-items: center; gap: 16px; height: 26px; white-space: nowrap; }
+.pp.b .tr, .pp.b .tc, .pp.b .rl, .pp.b .pr { flex-direction: row-reverse; }
+.tc { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; line-height: 1; }
+.tc .cr { width: 26px; height: 26px; }
+.tc .cr.sink img { width: 24px; height: 24px; }
+.rl { display: flex; align-items: center; gap: 7px; }
+.pname { font-weight: 900; font-size: 34px; line-height: 1.1; letter-spacing: -.035em; margin-top: 4px; white-space: nowrap; }
+.pr { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 22px; line-height: 1; white-space: nowrap; }
+.pr b { font-weight: 800; }
+.chg { height: 34px; margin-top: 8px; padding: 0 20px; font-size: 15px; }
+
+.score { grid-area: score; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-content: center; align-items: center; column-gap: 20px; row-gap: 0; min-width: 372px; padding-bottom: 4px; }
+/* the one backdrop: the same box behind the head figure in both regions */
+.backdrop { position: absolute; z-index: -1; left: 50%; top: -40px; width: 640px; height: 190px; margin-left: -320px; pointer-events: none; }
+.backdrop svg { width: 100%; height: 100%; }
+.fg { font-weight: 900; font-size: 92px; line-height: .84; letter-spacing: -.045em; white-space: nowrap; }
+.fg.low { color: var(--lower-head); }
+.fg.b.low { color: var(--lower-head-b, var(--lower-head)); }
+.score.d3 .fg { font-size: 68px; }   /* a Season in three figures steps down, so the names keep their room */
+.fg.a, .rk.a { justify-self: end; }
+.fg.b, .rk.b { justify-self: start; grid-column: 3; }
+.score em { font-style: normal; font-weight: 500; font-size: 30px; line-height: 1; }
+/* under each figure, his rank among his role and the games behind the figure */
+.rk { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 16px; line-height: 1; white-space: nowrap; }
+.rk.a { align-items: flex-end; }
+.rk b { font-weight: 700; }
+.rk i { font-style: normal; font-weight: 500; font-size: 15px; }
+
+/* 2. The board, about the spine. A row a stat: its label on the spine, each player's figure either side.
+   Seven equal columns, the spine the fourth. Every figure is one weight; the lower of Form and of a line's points
+   is in quiet ink, and nothing else is marked. */
+.board { border-top: 3px solid var(--ink); }
+.r { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 1px solid var(--rule); }
+.r > * { display: flex; align-items: center; justify-content: center; min-width: 0; }
+.r .c { grid-area: c; flex-direction: column; gap: 5px; background: var(--bar); font-weight: 700; font-size: 15px; line-height: 1; white-space: nowrap; }
+/* a figure: one weight, and quiet where it is the lower of its row */
+.f { font-weight: 800; font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.f.low { color: var(--lower); }
+.f.bf.low { color: var(--lower-b, var(--lower)); }
+.r.one { grid-template-areas: ". . af c bf . ."; height: 44px; }
+.r.one .f { font-size: 24px; }
+.af { grid-area: af; } .bf { grid-area: bf; }
+/* the last 3 and the next 3 series: a cell a series, oldest first on both sides (the card's cell). The next series
+   is the marked one, on both sides, as on the card: heavy in full ink, the two after it quiet. */
+.r.three { grid-template-areas: "a1 a2 a3 c b1 b2 b3"; }
+.r.three .sa, .r.three .sb { display: none; }
+.cell { flex-direction: column; gap: 6px; padding: 9px 0; }
+.cell.later { color: var(--soft); }
+.cell.later .lab { font-weight: 600; }
+.cell.later .vs { font-weight: 500; }
+.a1 { grid-area: a1; } .a2 { grid-area: a2; } .a3 { grid-area: a3; } .b1 { grid-area: b1; } .b2 { grid-area: b2; } .b3 { grid-area: b3; }
+.a2, .a3, .b2, .b3 { border-left: 1px solid var(--rule); }
+.cell .lab { font-size: 12px; }
+.lab u { text-decoration: none; margin: 0 .38em; }
+.cell .f { font-size: 24px; }
+.vs { display: flex; align-items: center; gap: 6px; height: 24px; font-weight: 700; font-size: 16px; line-height: 1; white-space: nowrap; }
+.cell.first .vs { font-weight: 800; }
+.vs .cr.sink { margin: 0 2px; }
+/* each team's colour, at full strength, on its own side, over the scoring lines (../series/page.html's) */
+.sides { display: grid; grid-template-columns: 1fr 1fr; height: 6px; }
+.sides i { background: var(--tc); box-shadow: inset 0 0 0 1px var(--bar-edge); }
+/* the scoring lines, their names alone on the spine. The points lead, beside the spine; per game and the total
+   follow outwards, smaller and quieter. */
+.r.ln { grid-template-areas: "at ag ap c bp bg bt"; height: 44px; }
+.r.hd { height: 30px; }
+.r.hd .at, .r.hd .ag, .r.hd .bg, .r.hd .bt { font-weight: 600; color: var(--soft); }
+.at { grid-area: at; } .ag { grid-area: ag; } .ap { grid-area: ap; } .bp { grid-area: bp; } .bg { grid-area: bg; } .bt { grid-area: bt; }
+.r.ln .f { font-weight: 500; font-size: 16px; color: var(--soft); }
+.r.ln .f.ap, .r.ln .f.bp { font-weight: 800; font-size: 21px; color: var(--ink); }
+.r.ln .f.low { color: var(--lower); }
+.r.ln .f.bp.low { color: var(--lower-b, var(--lower)); }
+.r.ln .c { font-size: 15px; }
+.r:last-child { border-bottom: 0; }
+
+/* a laptop (1280): the same sheet, as wide as the window lets it be; the two names step down together if they must */
+@media (min-width: 701px) and (max-width: 1340px) {
+  .sheet { width: calc(100% - 48px); }
+  .score { min-width: 340px; }
+  .fg { font-size: 84px; }
+  .score.d3 .fg { font-size: 62px; }
+}
+
+/* the phone: the sheet is the whole screen. A pinned top row (the two names, Change, Close); each player's tile with
+   his role and price; the head figure across the width on its backdrop; then the board, every figure shown.
+   No bar at the foot: this page has no filled key. */
+@media (max-width: 700px) {
+  .wrap { padding: 0; }
+  .under, .scrim { display: none; }
+  .sheet { width: auto; margin: 0; padding: 52px 16px 22px; background: none; box-shadow: none; }
+  .pin { position: fixed; z-index: 30; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 8px 0 16px; background: var(--ground); box-shadow: 0 1px 0 var(--rule); }
+  .pin .vsn { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
+  .vsn .n { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 15px; line-height: 1; white-space: nowrap; }
+  .vsn .n > i { flex: none; width: 5px; height: 16px; box-shadow: 0 0 0 1px var(--bar-edge); }
+  .vsn .code { font-weight: 700; }
+  .vsn .pname { margin: 0; font-weight: 800; font-size: .9em; line-height: 1; letter-spacing: -.03em; }
+  .vsn em { font-style: normal; font-weight: 500; margin-left: 2px; }
+  .pin .chg { display: inline-flex; flex: none; height: 44px; margin: 0; padding: 0 14px; }
+  .pin .close { flex: none; height: 44px; }
+
+  .head { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr) 64px; grid-template-areas: "ta ia ib tb" "caps caps caps caps" "sc sc sc sc"; grid-template-rows: 64px auto auto; column-gap: 8px; padding: 7px 0 8px; }
+  .head .chg { display: none; }
+  .caps { padding: 7px 0 4px; font-size: 12px; }
+  .pp { display: contents; }
+  .pp .tok { width: 64px; height: 64px; }
+  .tok.pale img { filter: drop-shadow(1px 0 0 var(--k)) drop-shadow(-1px 0 0 var(--k)) drop-shadow(0 1px 0 var(--k)) drop-shadow(0 -1px 0 var(--k)); }
+  .pp.a .tok { grid-area: ta; } .pp.b .tok { grid-area: tb; }
+  .pp.a .id { grid-area: ia; } .pp.b .id { grid-area: ib; }
+  /* the names are in the pinned row, so here: the crest and the role, the price, its move */
+  .id { padding-top: 0; justify-content: space-between; }
+  .nm > i, .id .pname, .tc > span:last-child { display: none; }
+  .tr { gap: 8px; height: 22px; }
+  .tc .cr { width: 22px; height: 22px; }
+  .tc .cr.sink img { width: 22px; height: 22px; }
+  .rl { gap: 5px; }
+  .rl svg { width: 20px; height: 20px; }
+  .rl .lab { font-size: 12px; }
+  .pr { flex-direction: column; align-items: flex-start; gap: 3px; margin-top: 0; font-size: 16px; }
+  .pp.b .pr { flex-direction: column; align-items: flex-end; }
+  .mv { font-size: 13px; padding: 3px 6px; gap: 4px; }
+  /* the head figure keeps the width and the backdrop, as Home's phone head */
+  .score { grid-area: sc; min-width: 0; column-gap: 12px; padding-bottom: 0; }
+  .backdrop { left: -16px; right: -16px; top: -20px; width: auto; height: 100px; margin-left: 0; }
+  .fg { font-size: 72px; }
+  .score.d3 .fg { font-size: 50px; }
+  .score em { font-size: 20px; }
+  .rk { flex-direction: row; gap: 0; margin-top: 8px; font-size: 12px; }
+  .rk i { font-size: 12px; }
+  .rk i::before { content: "·"; margin: 0 .3em; }
+
+  /* a row a stat. The spine is 104 wide; each side is the total, per game, then the points beside the spine. */
+  .r, .r.ln { grid-template-columns: 40px minmax(0, 1fr) 47px 104px 47px minmax(0, 1fr) 40px; }
+  .r .c { font-size: 14px; }
+  .r.one { grid-template-areas: "af af af c bf bf bf"; }
+  .r.one .f { font-size: 22px; }
+  .r.one .af { justify-content: flex-end; padding-right: 2px; }
+  .r.one .bf { justify-content: flex-start; padding-left: 2px; }
+  /* the last 3 and the next 3: the label is a short bar; under it each player's colour, a gap at the centre; then
+     three series a side about that gap. No crests: there is no room for one at 22px, so the code stands alone. */
+  .r.three { grid-template-columns: repeat(3, minmax(0, 1fr)) 12px repeat(3, minmax(0, 1fr)); grid-template-areas: "c c c c c c c" "sa sa sa . sb sb sb" "a1 a2 a3 . b1 b2 b3"; }
+  .r.three.nx { grid-template-areas: "c c c c c c c" "a1 a2 a3 . b1 b2 b3"; }
+  .r.three .c { height: 24px; }
+  .r.three .sa, .r.three .sb { display: block; height: 6px; background: var(--tc); box-shadow: inset 0 0 0 1px var(--bar-edge); }
+  .r.three .sa { grid-area: sa; } .r.three .sb { grid-area: sb; }
+  .sides { display: none; }
+  .cell { gap: 5px; padding: 7px 0 8px; }
+  .a2, .a3, .b2, .b3 { border-left: 0; }
+  /* six across: the week and day in the approved picture's own case, which is narrower than capitals */
+  .cell .lab { font-weight: 700; letter-spacing: 0; text-transform: none; }
+  .lab u { margin: 0 .22em; }
+  .cell .f { font-size: 22px; }
+  .vs { gap: 4px; height: auto; font-size: 14px; }
+  .vs .cr { display: none; }
+  /* a scoring line: nothing is behind a tap, so no row opens */
+  .r.hd .lab { font-size: 12px; letter-spacing: .02em; line-height: 1.05; white-space: normal; text-align: center; }
+  .r.ln .f { font-size: 15px; }
+  .r.ln .f.ap, .r.ln .f.bp { font-size: 20px; }
+  .r.ln .c { font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+<script>
+(function () {
+  const H = window.HOME, lck = H.region === "lck";
+  const col = (t) => H.teamColour[t];
+
+  // Compare's own facts, on the one made-up season (fixes-2.md): Week 3 final, Week 4 next. The LCK's pair is the
+  // approved picture's (../../approved/compare/compare.html), Faker v Chovy, opened from Faker's card on Pick Team;
+  // the LEC's a matching pair, Caps v Jojopyun. Faker's and Caps's figures are the full card's (../player-card/page.html);
+  // Chovy's and Jojopyun's are Stats' (../stats/page.html), Form too (points per series). Chovy's Week 3 is Points' 15 and
+  // Jojopyun's Home's Flop, 2. Week 4's days are the series list's in shared.js.
+  // A line: [name, total, points]. A past series: [week and day, opponent, points].
+  const C = {
+    lck: {
+      cur: "₩",
+      a: { name: "Faker", team: "T1", slot: "mid", of: "10 mids", games: 15, season: [58, "2nd"], form: "11.0", price: "18.5", move: [true, "0.2"], owned: "46%",
+        last: [["W2 · Fri", "BFX", 10], ["W3 · Wed", "HLE", 12], ["W3 · Sat", "DK", 10]], next: [["W4 · Wed", "KT"], ["W4 · Sun", "GEN"], ["W5 · Thu", "BRO"]],
+        lines: [["Kills", 73, 22], ["Assists", 86, 16], ["Deaths", 26, -4], ["Gold lead at 15", 9, 9], ["Solo kills", 5, 5], ["First blood", 3, 3], ["Deathless", 4, 4], ["Quadra+", 1, 1], ["Steals", 2, 2]] },
+      b: { name: "Chovy", team: "GEN", slot: "mid", of: "10 mids", games: 16, season: [61, "1st"], form: "10.2", price: "17.5", move: [true, "0.2"], owned: "41%",
+        last: [["W2 · Sat", "BRO", 11], ["W3 · Wed", "KT", 9], ["W3 · Sat", "HLE", 6]], next: [["W4 · Thu", "BRO"], ["W4 · Sun", "T1"], ["W5 · Wed", "DNS"]],
+        lines: [["Kills", 70, 24], ["Assists", 74, 12], ["Deaths", 9, -2], ["Gold lead at 15", 11, 11], ["Solo kills", 8, 8], ["First blood", 3, 3], ["Deathless", 4, 4], ["Quadra+", 1, 1], ["Steals", 0, 0]] },
+    },
+    lec: {
+      cur: "€",
+      a: { name: "Caps", team: "G2", slot: "mid", of: "10 mids", games: 15, season: [63, "1st"], form: "11.5", price: "11.6", move: [true, "0.2"], owned: "46%",
+        last: [["W2 · Sun", "VIT", 9], ["W3 · Fri", "KC", 12], ["W3 · Sun", "SK", 11]], next: [["W4 · Fri", "FNC"], ["W4 · Sun", "MKOI"], ["W5 · Sat", "NAVI"]],
+        lines: [["Kills", 72, 23], ["Assists", 81, 16], ["Deaths", 11, -2], ["Gold lead at 15", 11, 11], ["Solo kills", 7, 7], ["First blood", 3, 3], ["Deathless", 4, 4], ["Quadra+", 1, 1], ["Steals", 0, 0]] },
+      b: { name: "Jojopyun", team: "MKOI", slot: "mid", of: "10 mids", games: 16, season: [55, "2nd"], form: "9.2", price: "10.8", move: [false, "0.2"], owned: "47%",
+        last: [["W2 · Sun", "SHFT", 14], ["W3 · Sat", "GX", 1], ["W3 · Sun", "FNC", 1]], next: [["W4 · Fri", "TH"], ["W4 · Sun", "G2"], ["W5 · Fri", "SK"]],
+        lines: [["Kills", 64, 21], ["Assists", 79, 16], ["Deaths", 17, -3], ["Gold lead at 15", 9, 9], ["Solo kills", 6, 6], ["First blood", 3, 3], ["Deathless", 3, 3], ["Quadra+", 0, 0], ["Steals", 0, 0]] },
+    },
+  }[H.region];
+  const a = C.a, b = C.b;
+  const sum = (p) => p.lines.reduce((s, x) => s + x[2], 0);
+  console.assert(sum(a) === a.season[0] && sum(b) === b.season[0], "a player's lines add up to his Season");
+
+  // A shirt on a tile of its own colour: the line round it is pale where the tile is near black (G2), dark elsewhere (Home's).
+  const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const tok = (t) => { const pale = lum(col(t)) < 0.03; return `<span class="tok${pale ? " pale" : ""}" style="--tc:${col(t)};--k:${pale ? "rgba(255,255,255,.62)" : "var(--key)"}"><img src="${H.shirt(t)}" alt=""></span>`; };
+  // A crest. The ones that sink into a region's ground get the pale disc (Home's list).
+  const SINK = { DK: 1, KC: 1, MKOI: 1 };
+  const crest = (t) => `<span class="cr${SINK[t] ? " sink" : ""}"><img src="${H.crest(t)}" alt=""></span>`;
+  // A role's icon, all of it in full ink (Home's).
+  const role = (slot, size) => H.roleIcon(slot, size, "currentColor");
+  const tri = (up) => `<svg width="11" height="10" viewBox="0 0 12 11" aria-hidden="true"><path fill="currentColor" d="${up ? "M6 0l6 11H0z" : "M0 0h12L6 11z"}"/></svg>`;
+  const mv = (p) => `<span class="mv ${p.move[0] ? "up" : "down"}" aria-label="${p.move[0] ? "Up" : "Down"} ${C.cur}${p.move[1]}m">${tri(p.move[0])}${C.cur}${p.move[1]}m</span>`;
+  const cross = `<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M2 2l10 10M12 2L2 12"/></svg>`;
+  const sign = (n) => (n > 0 ? "+" + n : n < 0 ? "−" + -n : "0");
+  // Every figure is one weight. The lower figure of a pair is in quiet ink, and a screen reader is told which is the
+  // higher; a level pair has no mark.
+  const low = (x, y) => (x < y ? " low" : "");
+  const higher = (x, y) => (x > y ? ' aria-label="' + x + ', the higher"' : "");
+
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  // The backdrop is one box behind the head figure, the same size in both regions (Home's and Series': BW by BH).
+  const BW = 704, BH = 210;
+  // The LCK's: Home's two slow brush strokes, laid across the two figures as Series lays them across its score.
+  let uid = 0;
+  function stroke(fill, x0, y0, x1, y1, W, bend, seed) {
+    const r = rng(seed), dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+    const cx = (x0 + x1) / 2 + nx * bend, cy = (y0 + y1) / 2 + ny * bend;
+    const pt = (t) => { const u = 1 - t; return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]; };
+    const nrm = (t) => { const u = 1 - t, tx = 2 * u * (cx - x0) + 2 * t * (x1 - cx), ty = 2 * u * (cy - y0) + 2 * t * (y1 - cy), l = Math.hypot(tx, ty); return [-ty / l, tx / l]; };
+    const ribbon = (off, a, b, wid) => {
+      const N = 18, up = [], lo = []; let wob = 0;
+      for (let k = 0; k <= N; k++) {
+        const s = k / N, t = a + (b - a) * s, w = wid(s), p = pt(t), q = nrm(t), o = off * (1 - 0.3 * t * t);
+        wob += (r() - 0.5) * w * 0.22;
+        up.push([p[0] + q[0] * (o + w + wob), p[1] + q[1] * (o + w + wob)]);
+        lo.unshift([p[0] + q[0] * (o - w + wob), p[1] + q[1] * (o - w + wob)]);
+      }
+      return "M" + up.concat(lo).map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
+    };
+    const n = Math.max(7, Math.round(W / 11)), gapN = Math.max(4, Math.round(W / 22));
+    let body = "", gaps = "";
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1), e = Math.abs(2 * u - 1), hw = W / n * (1.1 + r() * 0.9);
+      const a = r() * 0.08 + e * e * 0.05, b = 1 - r() * 0.3 - Math.pow(e, 1.5) * 0.14;
+      body += ribbon((u - 0.5) * W * 0.94, a, b, (s) => hw * Math.pow(Math.min(1, s * 16), 0.5) * Math.pow(Math.min(1, (1 - s) * 3.2), 1.25));
+    }
+    for (let g = 0; g < gapN; g++) { const a = 0.42 + r() * 0.36, w = W * (0.012 + r() * 0.03); gaps += ribbon((r() - 0.5) * W * 0.86, a, 1.04, (s) => w * Math.pow(s, 1.4)); }
+    for (let g = 0; g < Math.ceil(gapN / 2); g++) { const b = 0.1 + r() * 0.14, w = W * (0.01 + r() * 0.02); gaps += ribbon((r() - 0.5) * W * 0.8, -0.03, b, (s) => w * Math.pow(1 - s, 1.2)); }
+    const id = "bm" + (uid++);
+    return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-400" y="-400" width="2400" height="1200"><path fill="#fff" d="${body}"/><path fill="#000" d="${gaps}"/></mask><rect x="-400" y="-400" width="2400" height="1200" fill="${fill}" mask="url(#${id})"/>`;
+  }
+  const strokes = () => stroke("var(--motif-b)", 96, 88, 420, 46, 36, 8, 7) + stroke("var(--motif-a)", 60, 146, 720, 92, 112, -10, 23);
+  // The LEC's: Home's angled grid, some of its cells filled, cut off on the slant at both ends.
+  function cells() {
+    const cell = BH / 4, r = rng(4), n = Math.ceil((BW + BH) / cell) + 2, skew = Math.tan(20 * Math.PI / 180) * BH;
+    let out = "";
+    for (let j = 0; j < 4; j++) for (let i = -1; i < n; i++) {
+      const v = r();
+      if (v < 0.42) out += `<rect x="${(i * cell).toFixed(1)}" y="${(j * cell).toFixed(1)}" width="${cell.toFixed(1)}" height="${cell.toFixed(1)}" fill="var(${v < 0.26 ? "--motif-a" : "--motif-b"})"/>`;
+    }
+    return `<clipPath id="gc"><polygon points="${skew.toFixed(1)},0 ${BW},0 ${(BW - skew).toFixed(1)},${BH} 0,${BH}"/></clipPath><g clip-path="url(#gc)"><g transform="translate(${skew.toFixed(1)} 0) skewX(-20)">${out}</g></g>`;
+  }
+  const backdrop = `<div class="backdrop"><svg viewBox="0 0 ${BW} ${BH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${lck ? strokes() : cells()}</svg></div>`;
+
+  // The head. Each side: the shirt on its tile, the team's bar, the team with its crest, the role, the name, the
+  // price and its move. Change, the one key, sits under the second player; it is outlined, as nothing here is filled.
+  const change = `<button class="line chg" type="button">Change</button>`;
+  const side = (p, s) => `<div class="pp ${s}">${tok(p.team)}
+    <div class="id">
+      <div class="nm"><i style="background:${col(p.team)}"></i><div>
+        <div class="tr"><span class="tc">${crest(p.team)}<span>${p.team}</span></span><span class="rl">${role(p.slot, 22)}<span class="lab">${H.ROLE_NAME[p.slot]}</span></span></div>
+        <div class="pname">${p.name}</div></div></div>
+      <div class="pr"><b>${C.cur}${p.price}m</b>${mv(p)}</div>
+      ${s === "b" ? change : ""}
+    </div></div>`;
+  const under = (p, s) => `<span class="rk ${s}"><b>${p.season[1]} of ${p.of}</b></span>`;
+  const head = `<header class="head">
+    <span class="caps lab">Season</span>
+    ${side(a, "a")}
+    <div class="score${Math.max(a.season[0], b.season[0]) > 99 ? " d3" : ""}">${backdrop}
+      <span class="fg a${low(a.season[0], b.season[0])}"${higher(a.season[0], b.season[0])}>${a.season[0]}</span><em>v</em><span class="fg b${low(b.season[0], a.season[0])}"${higher(b.season[0], a.season[0])}>${b.season[0]}</span>
+      ${under(a, "a")}${under(b, "b")}
+    </div>
+    ${side(b, "b")}
+  </header>`;
+  // Close, a quiet key at the sheet's corner. On a phone the row is pinned and carries the two names, each with its
+  // team's bar and code, and Change, so the way out and the way to another player are always there (the card's row).
+  const who = (p, v) => `<span class="n"><i style="background:${col(p.team)}"></i><span class="code">${p.team}</span><span class="pname">${p.name}</span>${v ? "<em>v</em>" : ""}</span>`;
+  const pin = `<div class="pin"><span class="vsn">${who(a, true)}${who(b)}</span>${change}<button class="key close" type="button">Close${cross}</button></div>`;
+
+  // The board. Only Form and a line's points are marked (and Season, in the head); Owned never is.
+  const one = (lab, x, y, mark) => `<div class="r one"><span class="f af${mark ? low(+x, +y) : ""}"${mark ? higher(+x, +y) : ""}>${x}</span><span class="c">${lab}</span><span class="f bf${mark ? low(+y, +x) : ""}"${mark ? higher(+y, +x) : ""}>${y}</span></div>`;
+  const vs = (o) => `<span class="vs">v${crest(o)}<span>${o}</span></span>`;
+  const wd = (x) => x.replace(" · ", "<u>·</u>");
+  const past = (p, s) => p.last.map((x, i) => `<div class="cell ${s}${i + 1}"><span class="lab">${wd(x[0])}</span><span class="f">${x[2]}</span>${vs(x[1])}</div>`).join("");
+  const next = (p, s) => p.next.map((x, i) => `<div class="cell ${s}${i + 1} ${i ? "later" : "first"}"><span class="lab">${wd(x[0])}</span>${vs(x[1])}</div>`).join("");
+  const pg = (t, g) => (t / g).toFixed(1);
+  // A scoring line: its name alone on the spine; from the spine outwards the points, per game, the total.
+  const line = (i) => { const x = a.lines[i], y = b.lines[i];
+    return `<div class="r ln"><span class="f at">${x[1]}</span><span class="f ag">${pg(x[1], a.games)}</span><span class="f ap${low(x[2], y[2])}"${higher(x[2], y[2])}>${sign(x[2])}</span>
+      <span class="c">${x[0]}</span>
+      <span class="f bp${low(y[2], x[2])}"${higher(y[2], x[2])}>${sign(y[2])}</span><span class="f bg">${pg(y[1], b.games)}</span><span class="f bt">${y[1]}</span></div>`; };
+  // Each team's colour on its own side: over the scoring lines at 1440; on a phone over the Last 3, where the two
+  // players' cells have no spine between them, with a gap at the centre.
+  const bars = `<i class="sa" style="--tc:${col(a.team)}"></i><i class="sb" style="--tc:${col(b.team)}"></i>`;
+  const board = `<div class="board">
+    ${one("Form", a.form, b.form, true)}${one("Owned", a.owned, b.owned, false)}
+    <div class="r three">${past(a, "a")}<span class="c">Last 3</span>${bars}${past(b, "b")}</div>
+    <div class="r three nx">${next(a, "a")}<span class="c">Next 3</span>${next(b, "b")}</div>
+    <div class="sides" aria-hidden="true"><i style="--tc:${col(a.team)}"></i><i style="--tc:${col(b.team)}"></i></div>
+    <div class="r ln hd"><span class="lab at">Total</span><span class="lab ag">Per game</span><span class="lab ap">Pts</span><span class="c"></span><span class="lab bp">Pts</span><span class="lab bg">Per game</span><span class="lab bt">Total</span></div>
+    ${a.lines.map((_, i) => line(i)).join("")}
+  </div>`;
+
+  // Under the sheet at 1440: the page the card was opened from, dimmed. A phone shows the sheet alone.
+  document.getElementById("wrap").innerHTML = `<iframe class="under" src="../pick-team/page.html${lck ? "" : "?r=lec"}" title="" tabindex="-1" aria-hidden="true"></iframe><div class="scrim"></div>
+    <section class="sheet" role="dialog" aria-modal="true" aria-label="${a.team} ${a.name} v ${b.team} ${b.name}">${pin}${head}${board}</section>`;
+
+  // The two names are one size. If either is too long for its place both step down together; nothing is ever cut.
+  // The same for the pinned row's two lines on a phone.
+  function fitAll(sel, floor) {
+    const els = [].slice.call(document.querySelectorAll(sel));
+    els.forEach((el) => { el.style.fontSize = ""; });
+    let s = parseFloat(getComputedStyle(els[0]).fontSize);
+    const over = () => els.some((el) => el.scrollWidth > el.clientWidth + 0.5);
+    while (over() && s > floor) { s -= 1; els.forEach((el) => { el.style.fontSize = s + "px"; }); }
+  }
+  function fit() { fitAll(".id .pname", 14); fitAll(".vsn .n", 12); }
+  fit();
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fit);
+  window.addEventListener("load", fit);
+  window.addEventListener("resize", fit);
+})();
+</script>
+</body>
+</html>

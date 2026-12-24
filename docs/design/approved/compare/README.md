@@ -2,37 +2,82 @@
 
 Compare: two players side by side (spec/12, The player card, Compare). It opens from **Compare ›** on the player card or the coach card, as a sheet over the card. It is part of the beta.
 
-**Approved:** Craig, 16 Nov 2026, "Save". Before that he answered the panel's calls ("As recommended") and asked to "get rid of the fluff lines". The names and numbers match the player card, coach card, Stats and Transfers pictures: LCK Cup Week 4, Tuesday, Weeks 1 to 3 final. There is no `plate.md` yet, so this picture binds layout, content and order, not colour or type. The source is [docs/design/proposals/2026-11-16-compare/](../../proposals/2026-11-16-compare/) (`brief.md`, `panel.md`).
+**Approved:** Craig, 24 Dec 2026, "All pages are right": Compare redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 16 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. The pictures use one made-up season: LCK Cup 2027 and LEC Winter 2027, Week 3 final, Week 4's deadline next. The names and numbers match the player card, Stats and Pick Team pictures. Earlier: 16 Nov 2026, "Save", after he answered the panel's calls ("As recommended") and asked to "get rid of the fluff lines" ([proposals/2026-11-16-compare/](../../proposals/2026-11-16-compare/)). This round's source is [proposals/2026-12-23-reskin/](../../proposals/2026-12-23-reskin/).
 
 | File | Shows |
 |---|---|
-| `1440.png`, `compare.html` | Faker v Chovy, opened from Faker's card on Pick Team |
+| `1440.png`, `page.html` | LCK: Faker v Chovy, opened from Faker's card on Pick Team |
+| `1440-lec.png`, `page.html?r=lec` | LEC: Caps v Jojopyun. Jojopyun's price has fallen, so the red move is drawn |
+| `390.png`, `page.html` at 390 | The phone, LCK: the sheet is the whole screen |
+| `390-lec.png`, `page.html?r=lec` at 390 | The phone, LEC |
+
+`page.html` loads `../shared.js` and draws Pick Team under the sheet from `../pick-team/page.html`.
+
+## Drawn before the reskin
+
+Their facts hold; their look and layout are this picture's when the state is built.
+
+| File | Shows |
+|---|---|
 | `1440-pick.png`, `compare.html?v=pick` | The second player not picked yet: a search, mids first |
 | `1440-coaches.png`, `compare.html?v=coaches` | kkOma v Ryu, with the coach lines |
 
 ## Borrowed
 
 - **The broadcast's head-to-head**: the two players face each other, with each line's name in a centre column between their numbers.
-- **The player card**: its lower-third, its series strip and its Season panel's lines.
+- **The player card**: its sheet, its Close key, its series cells and its Season lines.
 - **FPL community compare tools**: one table, a row per stat.
 
-## Layout
+## What binds
 
-- **Header**: each player's portrait, role and team tag, and name with its Hangul, facing each other across a "v". Change › sits under the second player.
-- **Top table**: Season in 28 mono with its rank ("2nd of 10 mids"), then Form, Price, Owned, Last 3 (points and opponent) and Next 3 (the first in ink).
-- **Lines**: each scoring line with total, per game and points on both sides. The two sides mirror each other, so each side's points sit next to the line's name. Coaches show the coach lines and series won and lost, with no per-game figure on the series rows.
-- **Marks**: the higher of Season, Form and each line's points is bold. Price and Owned are never marked, and there is no overall verdict.
+1. **The sheet**: 1280 wide on the region's ground, over the page it was opened from, dimmed. Close, a quiet key, sits at its top right corner.
+2. **Header**: the two players face each other across the head figure. At each outer edge the player's shirt on a full tile of his team's colour; then the team's bar, crest and code, the role's icon and name, his name, and his price with its move. Change sits under the second player's price, as an outlined key.
+3. **Head figure**: each player's Season either side of a "v", on the region's backdrop, `Season` over it, his rank under his own figure ("2nd of 10 mids"). Nothing else under the rank.
+4. **The spine**: the board is seven equal columns and the spine is the fourth. A row's label sits on the spine with a figure either side; the "v" and the spine share the sheet's centre line.
+5. **Top rows**: Form, then Owned, a row each, 44 high. Then Last 3 (week and day, points, v crest and code) and Next 3 (week and day, v crest and code), three cells a side, oldest first on both sides. The next series is heavy in full ink on both sides; the two after it are quiet. A series where the two meet has no mark.
+6. **Lines**: each scoring line with total, per game and points on both sides, 44 high, its name alone on the spine. The two sides mirror each other, so each side's points sit next to the line's name. Points are the larger figure; Total and Per game are smaller and quiet. The nine lines, in order: Kills, Assists, Deaths, Gold lead at 15, Solo kills, First blood, Deathless, Quadra+, Steals.
+7. **Marks**: every figure is one weight. The lower of Season, Form and each line's points is in quiet ink; a level pair has no mark. Price and Owned are never marked, and there is no overall verdict.
+8. **Team colours**: each team's colour shows as its tile, its bar and one band over the scoring lines, half each. It is never the colour of words.
+9. **No filled key**: nothing on the sheet is the act colour, and nothing is pinned at the foot.
+10. **Phone, the top row**: pinned, 52 high. The two names on two lines, each with its team's bar and code, a "v" after the first; then Change and Close, both 44 high.
+11. **Phone, the head**: a tile at each edge with the crest, role, price and move beside it; the names are not repeated. Under them the head figure across the width on its backdrop, the ranks beneath.
+12. **Phone, the board**: Form and Owned as at 1440. Last 3 and Next 3 each get their label as a bar, then six cells in a row with a gap at the centre; the cells show the code without its crest. Each player's colour bar sits over his Last 3, and there is no band over the lines. The lines keep all seven columns, `Per game` on two lines in its head.
+13. **The LEC's quiet ink**: on the LEC's ground the lower figure is ink thinned, a step further on the second player's side where the ground is paler.
+
+Changed by the reskin:
+
+- Portraits and the hangul beside each name are gone: a shirt on its team's tile stands for the player (the shirts' printed words stay as artwork).
+- Season is the head figure, no longer a row in 28 mono.
+- Price left the table for each player's head.
+- The mark is quiet ink on the lower figure, not bold on the higher.
+- Change is an outlined key, not a link; ✕ is a Close key.
+- Next 3's first cell is marked the player card's way.
+- Prices are in ₩ and €, in steps of 0.2; a rise is green and a fall red.
+- The lines once named First bloods and Quadra kills are First blood and Quadra+.
+- The phone is drawn (rules 10 to 12).
+
+## Spec lines owed
+
+None. The spec was changed to match this picture on 24 Dec 2026 (spec/12: no Price row, Change as a key, price colours).
 
 ## Controls
 
-- **Change ›**: reopens the search for the second player.
-- **The search**: his role is listed first, then All mids · Other roles ›. A coach is listed only against a coach.
-- **✕**: closes back to the card.
+- **Change**: reopens the search for the second player.
+- **Close**: closes back to the card.
+- **The search** (drawn before the reskin): his role is listed first, then All mids · Other roles ›. A coach is listed only against a coach.
+
+## Not drawn
+
+- The second player not picked yet, and the search, in this look.
+- Two coaches, with the coach lines and series won and lost, in this look.
+- Two players of different roles.
+- A level Season or Form.
+- A Season in three figures, or a name too long for its place.
+- A player with fewer than three series played or to come.
 
 ## Placeholders
 
 | What | Issue |
 |---|---|
-| Lines, form, ownership, series | #36 |
-| Prices in 억, price moves | #22, #23 |
-| Portraits | no issue; the rights are unsettled |
+| Lines, form, ownership, series | https://github.com/cBallGitWork/lck-fantasy/issues/36 |
+| Prices, price moves | https://github.com/cBallGitWork/lck-fantasy/issues/22, https://github.com/cBallGitWork/lck-fantasy/issues/23 |

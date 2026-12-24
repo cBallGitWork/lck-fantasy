@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flol · Home · A. Countdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Cinzel:wght@500;700;900&family=IBM+Plex+Sans:wght@700&display=swap" rel="stylesheet"><!-- Cinzel and Plex are the approved region badge's own lettering, nothing else -->
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+<script src="shared.js"></script>
+<script src="../../approved/tier-crests/crest.js"></script>
+<script src="../../approved/regions/badges.js"></script>
+<style>
+/* One design, two palettes. Every colour is named by its job, with one block of values a region;
+   a region changes only these and the one backdrop behind the countdown. */
+html.lck {
+  --ground: #1B1730;            /* violet-black, near the LCK's dark */
+  --ground-flat: #1B1730;
+  --motif-a: rgba(96, 82, 230, .62);   /* the sky's violet-blue, held back */
+  --motif-b: rgba(222, 225, 243, .16);  /* pale sky */
+  --ink: #FFFFFF;
+  --quiet: #DEE1F3;             /* pale sky */
+  --bar: rgba(222, 225, 243, .10);
+  --rule: rgba(222, 225, 243, .28);
+  --act: #FFA584;               /* dawn peach, only where you act */
+  --act-ink: #1B1730;
+  --up: #3DD68C;                /* a rise is green, a fall is red, in both regions */
+  --down: #FF5C61;
+  --star: #FFD24A;
+  --on-ink: #1B1730;
+  --key: #1B1730;               /* the line round a shirt on its team's colour */
+  --bar-edge: transparent;
+  --captain: #F2C230;
+  --captain-ink: #1B1730;
+}
+html.lec {
+  --ground: linear-gradient(90deg, #4F8BF0, #35E0C4);
+  --ground-flat: #43B4DB;
+  --motif-a: rgba(11, 18, 56, .09);   /* the angled grid's filled cells */
+  --motif-b: rgba(255, 255, 255, .20);
+  --ink: #0B1238;
+  --quiet: #1F3A6E;
+  --bar: rgba(11, 18, 56, .10);
+  --rule: rgba(11, 18, 56, .30);
+  --act: #FF5A1F;               /* orange is where you act */
+  --act-ink: #0B1238;
+  --up: #064D26;
+  --down: #9C0F1F;
+  --star: #0B1238;
+  --on-ink: #FFFFFF;
+  --key: #0B1238;
+  --bar-edge: rgba(11, 18, 56, .45);
+  --captain: #F2C230;
+  --captain-ink: #0B1238;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--ground); min-height: 100%; }
+body {
+  color: var(--ink);
+  font: 500 16px/1.35 "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+/* The wide face has four jobs: the countdown, section heads, player names, the last week's total. */
+.count, h1, h2, .strip .h, .pname, .total b, .mark, .cee { font-family: Unbounded, sans-serif; }
+.page { position: relative; max-width: 1440px; margin: 0 auto; overflow: hidden; }
+.page > * { position: relative; z-index: 1; }
+.fit { white-space: nowrap; overflow: hidden; }
+
+/* a player: his team's colour, his team, his name */
+.pl { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.pl i { width: 6px; height: 18px; flex: none; box-shadow: 0 0 0 1px var(--bar-edge); }
+.pl .code { font-weight: 700; }
+.pl .pname { font-weight: 800; font-size: .86em; letter-spacing: -.02em; }
+.mv { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.mv.up { color: var(--up); } .mv.down { color: var(--down); }
+.go::after { content: "›"; font-weight: 800; margin-left: 6px; }
+/* a link: a rule in the act colour under it, and the arrow; data never has either */
+.lnk { font-weight: 700; padding-bottom: 3px; border-bottom: 2px solid var(--act); white-space: nowrap; }
+
+/* the token: a shirt on a solid field of its team's colour */
+.tok { position: relative; background: var(--tc); }
+.tok img { width: 92%; aspect-ratio: 1; margin: 0 auto;
+  filter: drop-shadow(2px 0 0 var(--key)) drop-shadow(-2px 0 0 var(--key)) drop-shadow(0 2px 0 var(--key)) drop-shadow(0 -2px 0 var(--key)); }
+.cee { position: absolute; right: 6px; top: -14px; width: 40px; height: 40px; border-radius: 50%; background: var(--captain); color: var(--captain-ink); font-weight: 900; font-size: 19px; line-height: 40px; text-align: center; box-shadow: 0 0 0 3px var(--key); }
+
+/* 1. top bar */
+.top { display: flex; align-items: center; height: 72px; padding: 0 48px; gap: 36px; z-index: 2; }
+.mark { font-weight: 900; font-size: 30px; line-height: 1; letter-spacing: -.02em; }
+.nav { display: flex; gap: 28px; font-weight: 600; font-size: 16px; }
+.nav a { padding: 8px 0; border-bottom: 3px solid transparent; }
+.nav a.on { font-weight: 800; border-color: var(--ink); }
+.top .gap { flex: 1; }
+.region { display: flex; background: var(--bar); }
+.region a { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 14px; line-height: 1; padding: 7px 14px 5px 10px; border-bottom: 3px solid transparent; }
+.region a.on { border-color: var(--ink); }
+.acct { font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+
+/* 2, 3, 5. the head: name and tier left, countdown and keys right */
+.scene { padding: 12px 48px 0; min-height: 440px; display: grid; grid-template-columns: minmax(0, 1fr) 620px; column-gap: 56px; grid-template-rows: 1fr auto; }
+.who { align-self: center; padding-bottom: 12px; min-width: 0; display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: 30px; align-items: center; }
+/* the head's one piece of art: the region's own Flol badge, whole */
+.who > svg { width: 220px; height: 220px; }
+.who .id { min-width: 0; }
+.who h1 { font-weight: 900; font-size: 42px; line-height: 1; letter-spacing: -.035em; min-width: 0; }
+.tier { display: flex; align-items: center; gap: 16px; margin-top: 24px; }
+.tier > svg { width: 84px; height: 70px; flex: none; }
+.tier .t1 { font-weight: 800; font-size: 24px; line-height: 1.1; }
+.tier .t2 { font-weight: 700; font-size: 20px; line-height: 1; margin-top: 8px; display: flex; gap: 16px; align-items: center; }
+
+.dead { position: relative; align-self: center; text-align: center; padding-bottom: 12px; }
+/* the one backdrop: the same box behind the countdown in both regions */
+.backdrop { position: absolute; z-index: -1; left: -36px; right: -48px; top: -30px; height: 232px; pointer-events: none; }
+.backdrop svg { display: block; width: 100%; height: 100%; }
+.count { font-weight: 900; font-size: 168px; line-height: .84; letter-spacing: -.045em; white-space: nowrap; }
+.count .u { font-size: 56px; letter-spacing: 0; margin: 0 22px 0 6px; }
+.count .u:last-child { margin-right: 0; }
+.caps { font-weight: 800; font-size: 17px; line-height: 1; letter-spacing: .05em; text-transform: uppercase; margin-top: 22px; }
+.keys { margin-top: 20px; display: grid; grid-template-columns: 1.25fr 1fr auto; height: 72px; text-align: left; }
+.keys a { display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 19px; line-height: 1; }
+.keys a.fill, .dock a.fill { background: var(--act); color: var(--act-ink); }
+.keys a.second, .dock a.second { background: var(--bar); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.free { display: flex; align-items: center; gap: 12px; padding-left: 28px; font-weight: 600; font-size: 16px; white-space: nowrap; }
+.free b { font-weight: 800; font-size: 28px; line-height: 1; }
+.warn { display: flex; align-items: center; gap: 14px; height: 56px; margin-top: 14px; padding-right: 18px; background: var(--bar); font-size: 18px; font-weight: 600; text-align: left; white-space: nowrap; }
+.warn .sign { width: 56px; height: 56px; flex: none; background: var(--ink); display: grid; place-items: center; }
+.warn .tag { font-weight: 800; }
+.warn .day { margin-left: auto; }
+.next { grid-column: 1 / -1; display: flex; align-items: center; height: 60px; border-top: 1px solid var(--rule); gap: 0; }
+.next .lab { font-weight: 800; font-size: 14px; line-height: 1; letter-spacing: .05em; text-transform: uppercase; width: 120px; }
+.next .d { flex: 1; display: flex; align-items: baseline; gap: 12px; padding-left: 28px; border-left: 1px solid var(--rule); }
+.next .d b { font-weight: 800; }
+.next .d span { font-weight: 600; }
+.dock { display: none; }
+
+/* 4. the lineup, as the draft strip: role, token, then a two-line plate (team and name; opponents) */
+.lineup { padding: 0 48px; border-top: 3px solid var(--ink); }
+.strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) 32px repeat(2, minmax(0, .62fr)); }
+.strip .h { font-weight: 900; font-size: 16px; line-height: 1; letter-spacing: -.01em; text-transform: uppercase; padding: 20px 0 0 0; grid-row: 1; }
+.strip .h.l { grid-column: 1 / 8; } .strip .h.b { grid-column: 9 / 11; padding-left: 6px; }
+.col { grid-row: 2; position: relative; padding: 16px 5px 24px; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+.col + .col::before { content: ""; position: absolute; left: 0; top: 20px; bottom: 24px; width: 1px; background: var(--rule); }
+.col.first::before { display: none; }
+.col .role { display: flex; flex-direction: column; align-items: center; gap: 7px; font-weight: 800; font-size: 13px; line-height: 1; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.col .tok { width: 100%; margin-top: 40px; padding-bottom: 8px; }
+.col .tok img { margin-top: -30px; }
+.ns { position: absolute; left: 0; right: 0; bottom: 0; justify-content: center; display: flex; align-items: center; gap: 5px; white-space: nowrap; background: var(--ink); color: var(--on-ink); font-weight: 800; font-size: 13px; height: 28px; padding: 0 6px; }
+.col .who2 { display: flex; align-items: baseline; justify-content: center; gap: 6px; width: 100%; margin-top: 12px; white-space: nowrap; }
+.col .who2 .code { font-weight: 700; font-size: 13px; }
+.col .who2 .pname { font-weight: 800; font-size: 14px; line-height: 1.2; letter-spacing: -.03em; }
+.col .opp { display: flex; align-items: center; gap: 5px; margin-top: 8px; font-weight: 600; font-size: 15px; white-space: nowrap; }
+.col .opp img { width: 20px; height: 20px; }
+.col .opp .o { display: inline-flex; align-items: center; gap: 3px; }
+.col.bench .tok { margin-top: 30px; padding-bottom: 5px; }
+.col.bench .tok img { margin-top: -16px; }
+.col.bench .role { font-size: 11px; gap: 6px; }
+.col.bench .who2 { margin-top: 9px; gap: 4px; }
+.col.bench .who2 .code { font-size: 12px; } .col.bench .who2 .pname { font-size: 12px; }
+.spacer { grid-row: 2; }
+
+/* sections: space and one rule, no boxes */
+.sec { margin: 0 48px; padding: 36px 0 44px; border-top: 1px solid var(--rule); }
+.head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 20px; }
+.head h2 { font-weight: 900; font-size: 26px; line-height: 1; letter-spacing: -.02em; text-transform: uppercase; }
+.head .sub { font-weight: 600; }
+.head .more { margin-left: auto; }
+
+/* 7. the week's series, a board of days, each series mirrored about its time */
+.board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.day { padding: 0 12px; }
+.day + .day { border-left: 1px solid var(--rule); }
+.day:first-child { padding-left: 0; } .day:last-child { padding-right: 0; }
+.day h3 { font-weight: 800; font-size: 18px; line-height: 1; letter-spacing: .05em; text-transform: uppercase; text-align: center; margin-bottom: 10px; }
+.fx { display: grid; grid-template-columns: minmax(0, 1fr) 36px auto 36px minmax(0, 1fr); align-items: center; gap: 8px; height: 64px; }
+.fx img { width: 36px; height: 36px; }
+.fx .c { font-weight: 800; font-size: 19px; line-height: 1; }
+.fx .c.h { text-align: right; }
+.fx .t { font-weight: 700; font-size: 15px; line-height: 1; text-align: center; min-width: 58px; }
+.roomy .fx { grid-template-columns: minmax(0, 1fr) 48px 116px 48px minmax(0, 1fr); gap: 12px; height: 72px; }
+.roomy .fx img { width: 48px; height: 48px; }
+.roomy .fx .c { font-size: 24px; }
+.roomy .fx .t { font-size: 18px; }
+
+/* the two bands of open columns */
+.band { display: grid; margin: 0 48px; border-top: 1px solid var(--rule); }
+.lineup + .band { border-top: 0; }
+.band.one { grid-template-columns: minmax(0, 1fr) 420px; }
+.band.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.band > section { padding: 36px 0 44px; min-width: 0; }
+.band > section + section { padding-left: 40px; position: relative; }
+.band > section + section::before { content: ""; position: absolute; left: 0; top: 36px; bottom: 44px; width: 1px; background: var(--rule); }
+.band > section:first-child { padding-right: 40px; }
+
+/* 6. last week: the total flanked by Average and Highest, one group; Star and Flop beside it */
+.lw { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 36px; align-items: center; }
+.status { display: grid; grid-template-columns: auto auto auto; align-items: center; height: 208px; }
+.status .side { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 26px; font-weight: 700; }
+.status .side:first-child { padding-left: 0; }
+.status .side b { font-weight: 800; font-size: 36px; line-height: 1; }
+.status .total { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 28px; border-left: 1px solid var(--rule); border-right: 1px solid var(--rule); }
+.status .total b { font-weight: 900; font-size: 116px; line-height: .86; letter-spacing: -.05em; }
+.final { background: var(--ink); color: var(--on-ink); font-weight: 800; font-size: 13px; line-height: 1; letter-spacing: .05em; text-transform: uppercase; padding: 5px 9px; }
+.sfs { display: grid; row-gap: 22px; }
+.sf { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.sf .tok { width: 88px; flex: none; margin-top: 10px; }
+.sf .tok img { margin-top: -10px; }
+.sf .lab { display: flex; align-items: center; gap: 6px; font-weight: 700; margin-bottom: 3px; }
+.sf .lab.star svg { color: var(--star); } .sf .lab.flop svg { color: var(--down); }
+.sf .pl { font-size: 18px; }
+.sf .figs { margin-top: 3px; font-weight: 600; white-space: nowrap; }
+.sf .figs b { font-weight: 800; font-size: 19px; }
+
+/* 10. leagues */
+.lg { display: grid; grid-template-columns: minmax(0, 1fr) auto 88px; align-items: center; height: 56px; column-gap: 18px; }
+.lg + .lg { border-top: 1px solid var(--rule); }
+.lg .n { font-weight: 700; font-size: 17px; }
+.lg .r { font-weight: 800; font-size: 20px; line-height: 1; }
+.lg .mv { justify-content: flex-end; font-size: 16px; }
+
+/* 8. following, and 9. all managers: plain rows of one height */
+.fw, .amr { display: grid; align-items: center; height: 88px; column-gap: 16px; border-top: 1px solid var(--rule); }
+.fw:last-of-type, .amr:last-of-type { border-bottom: 1px solid var(--rule); }
+.fw { grid-template-columns: 104px minmax(0, 1fr) 52px auto; }
+.fw .n { font-weight: 800; font-size: 20px; }
+.fw .s { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; }
+.fw .s img { width: 34px; height: 34px; }
+.fw .p { font-weight: 800; font-size: 26px; line-height: 1; text-align: right; }
+.fw .cj { justify-self: end; }
+.amr { grid-template-columns: 64px minmax(0, 1fr) auto; }
+.amr .tok { width: 64px; margin-top: 6px; }
+.amr .tok img { margin-top: -6px; }
+.amr .lab { display: flex; align-items: center; gap: 7px; font-weight: 700; margin-bottom: 3px; }
+.amr .lab .cee { position: static; width: 22px; height: 22px; font-size: 11px; line-height: 22px; box-shadow: none; }
+.amr .pl { font-size: 18px; }
+.amr .fig { font-weight: 800; font-size: 26px; line-height: 1; }
+
+/* 11. foot */
+.foot { margin: 0 48px; padding: 28px 0 48px; border-top: 1px solid var(--rule); font-size: 14px; font-weight: 500; }
+.foot p { max-width: 640px; }
+
+/* the phone: the same parts, set for one hand */
+@media (max-width: 700px) {
+  .page { padding-bottom: 76px; }
+  .top { flex-wrap: wrap; height: auto; padding: 12px 20px 0; gap: 10px; }
+  .mark { font-size: 24px; }
+  .top .gap { display: none; }
+  .region { margin-left: auto; }
+  .region a { padding: 5px 9px 3px 6px; font-size: 12px; gap: 5px; }
+  .region a svg { width: 20px; height: 20px; }
+  .acct { font-size: 14px; gap: 6px; }
+  /* the nav slides sideways on one row; the last word in view is cut at the edge */
+  .nav { order: 9; width: calc(100% + 40px); margin: 2px -20px 0; padding: 0 20px; gap: 26px; font-size: 15px; overflow: hidden; white-space: nowrap; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--bar); }
+  .nav a { flex: none; padding: 12px 0 9px; }
+
+  .scene { display: block; padding: 24px 20px 0; min-height: 0; }
+  .who { grid-template-columns: 124px minmax(0, 1fr); column-gap: 14px; padding-bottom: 0; }
+  .who > svg { width: 124px; height: 124px; }
+  .who h1 { font-size: 26px; }
+  .tier { gap: 10px; margin-top: 12px; }
+  .tier > svg { width: 60px; height: 50px; }
+  .tier .t1 { font-size: 18px; }
+  .tier .t2 { font-size: 15px; gap: 10px; margin-top: 5px; }
+  .dead { margin-top: 44px; padding-bottom: 0; }
+  .backdrop { left: -20px; right: -20px; top: -22px; height: 132px; }
+  .count { font-size: 92px; }
+  .count .u { font-size: 32px; margin: 0 12px 0 4px; }
+  .caps { font-size: 14px; margin-top: 22px; }
+  .keys { grid-template-columns: 1.2fr 1fr; height: auto; grid-auto-rows: 60px; margin: 18px 0 0; }
+  .keys a { font-size: 17px; }
+  .free { grid-column: 1 / -1; justify-content: space-between; padding: 0; height: 52px; border-bottom: 1px solid var(--rule); }
+  .warn { font-size: 15px; gap: 9px; padding-right: 12px; margin-top: 12px; height: 52px; }
+  .warn .sign { width: 48px; height: 52px; }
+  .warn .pl { gap: 5px; }
+  .next { display: block; height: auto; padding: 14px 0 6px; }
+  .next .lab { margin-bottom: 4px; }
+  .next .d { padding: 0; border: 0; height: 40px; justify-content: space-between; align-items: center; }
+  .next .d + .d { border-top: 1px solid var(--rule); }
+  /* Pick Team and Transfers stay at the foot of the screen once the head has scrolled away */
+  .dock { display: grid; grid-template-columns: 1.2fr 1fr; position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; height: 76px; padding: 10px 20px; background: var(--ground); border-top: 1px solid var(--rule); }
+  .dock a { display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; }
+
+  .lineup { padding: 0 20px 16px; margin-top: 20px; }
+  .strip { grid-template-columns: 1fr 1fr; column-gap: 0; }
+  .strip .h { grid-row: auto; padding: 18px 0 6px; }
+  .strip .h.l, .strip .h.b { grid-column: 1 / -1; padding-left: 0; }
+  .strip .h.l { order: 0; } .strip .col { order: 1; } .strip .h.b { order: 2; padding-top: 16px; border-top: 1px solid var(--rule); } .strip .col.bench { order: 3; }
+  .spacer { display: none; }
+  .col { grid-row: auto; grid-column: 1 / -1; display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; grid-template-areas: "tok role opp" "tok who opp"; align-items: center; text-align: left; height: 96px; padding: 0; column-gap: 10px; row-gap: 4px; border-top: 1px solid var(--rule); }
+  .col.first { border-top: 0; }
+  .col + .col::before { display: none; }
+  .col .role { grid-area: role; align-self: end; flex-direction: row; font-size: 12px; gap: 8px; }
+  .col .role svg { width: 28px; height: 28px; flex: none; }
+  .col .tok { grid-area: tok; width: 76px; margin-top: 8px; padding-bottom: 4px; }
+  .col .tok img { margin-top: -8px; }
+  .col .who2 { grid-area: who; align-self: start; justify-content: flex-start; margin-top: 0; gap: 7px; }
+  .col .who2 { gap: 6px; } .col .who2 .code { font-size: 14px; } .col .who2 .pname { font-size: 16px; }
+  .col .opp { grid-area: opp; flex-direction: column; align-items: stretch; gap: 6px; margin: 0; font-size: 16px; }
+  .col .opp .v { display: none; }
+  .col .opp .o { display: grid; grid-template-columns: 12px 24px auto; column-gap: 4px; align-items: center; min-width: 80px; }
+  .col .opp .o::before { content: "v"; }
+  .col .opp img { width: 24px; height: 24px; }
+  .ns { font-size: 9px; height: 18px; padding: 0 2px; gap: 2px; }
+  .ns svg { width: 11px; height: 11px; }
+  .cee { right: -8px; top: -6px; width: 30px; height: 30px; font-size: 14px; line-height: 30px; }
+  .col.bench { grid-column: auto; grid-template-columns: 52px minmax(0, 1fr); grid-template-areas: "tok role" "tok who"; column-gap: 10px; border-top: 0; height: 72px; }
+  .col.bench .tok { width: 52px; margin-top: 6px; padding-bottom: 3px; }
+  .col.bench .tok img { margin-top: -6px; }
+  .col.bench .role { font-size: 11px; gap: 5px; }
+  .col.bench .role svg { width: 22px; height: 22px; }
+  .col.bench .who2 { margin-top: 0; gap: 5px; }
+  .col.bench .who2 .code { font-size: 13px; } .col.bench .who2 .pname { font-size: 14px; }
+
+  .sec { margin: 0 20px; padding: 28px 0 30px; }
+  .head { margin-bottom: 14px; flex-wrap: wrap; row-gap: 6px; }
+  .head h2 { font-size: 21px; }
+  .board { display: block; }
+  .day { padding: 0; } .day + .day { border-left: 0; margin-top: 18px; }
+  .day h3 { font-size: 15px; text-align: left; margin-bottom: 0; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+  .board .fx { grid-template-columns: minmax(0, 1fr) 38px 92px 38px minmax(0, 1fr); gap: 10px; height: 54px; }
+  .board .fx img { width: 38px; height: 38px; }
+  .board .fx .c { font-size: 20px; } .board .fx .t { font-size: 16px; }
+
+  .band { display: block; margin: 0 20px; }
+  .lineup + .band { border-top: 1px solid var(--rule); }
+  .band > section { padding: 28px 0 30px; }
+  .band > section:first-child { padding-right: 0; }
+  .band > section + section { padding-left: 0; border-top: 1px solid var(--rule); }
+  .band > section + section::before { display: none; }
+  .lw { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+  .status { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); height: 150px; }
+  .status .side, .status .side:first-child { padding: 0 4px; font-size: 15px; gap: 6px; }
+  .status .side b { font-size: 28px; }
+  .status .total { padding: 0 16px; gap: 10px; }
+  .status .total b { font-size: 76px; }
+  .sfs { grid-template-columns: 1fr 1fr; column-gap: 12px; }
+  .sf { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .sf .pl { font-size: 17px; }
+  .sf .figs { font-size: 14px; } .sf .figs b { font-size: 16px; }
+  .fw, .amr { height: 68px; column-gap: 10px; }
+  .fw { grid-template-columns: 58px minmax(0, 1fr) 34px auto; }
+  .fw .n { font-size: 16px; } .fw .s { font-size: 14px; gap: 4px; } .fw .s img { width: 24px; height: 24px; }
+  .fw .p { font-size: 20px; } .fw .cj { font-size: 14px; }
+  .amr { grid-template-columns: 52px minmax(0, 1fr) auto; height: 76px; }
+  .amr .tok { width: 52px; }
+  .amr .lab { font-size: 14px; margin-bottom: 1px; }
+  .amr .pl { font-size: 17px; }
+  .amr .fig { font-size: 22px; }
+  .lg { grid-template-columns: minmax(0, 1fr) auto 76px; column-gap: 12px; }
+  .foot { margin: 0 20px; padding: 22px 0 28px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<div class="page" id="page"></div>
+<script>
+(function () {
+  const H = window.HOME, D = H.data, lck = H.region === "lck";
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const ink = css("--ink"), quiet = css("--quiet");
+  const col = (t) => H.teamColour[t] || ink;
+  const tok = (t, inner) => `<div class="tok" style="--tc:${col(t)}"><img src="${H.shirt(t)}" alt="">${inner || ""}</div>`;
+  const pl = (t, n) => `<span class="pl"><i style="background:${col(t)}"></i><span class="code">${t}</span><span class="pname">${n}</span></span>`;
+  const tri = (up) => `<svg width="12" height="11" viewBox="0 0 12 11" aria-hidden="true"><path fill="currentColor" d="${up ? "M6 0l6 11H0z" : "M0 0h12L6 11z"}"/></svg>`;
+  const mv = (up, n) => `<span class="mv ${up ? "up" : "down"}" aria-label="${up ? "Up" : "Down"} ${n}">${tri(up)}${n}</span>`;
+  const cee = `<span class="cee" aria-label="Captain">C</span>`;
+
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  // The backdrop is one box behind the countdown, the same size in both regions (BW by BH).
+  const BW = 704, BH = 232;
+
+  // The LCK's: two slow brush strokes. Each is a sheaf of wide bristles that make one solid body;
+  // they stop at different lengths, and dry gaps open towards the tail, so both ends tear.
+  let uid = 0;
+  function stroke(fill, x0, y0, x1, y1, W, bend, seed) {
+    const r = rng(seed), dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+    const cx = (x0 + x1) / 2 + nx * bend, cy = (y0 + y1) / 2 + ny * bend;
+    const pt = (t) => { const u = 1 - t; return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]; };
+    const nrm = (t) => { const u = 1 - t, tx = 2 * u * (cx - x0) + 2 * t * (x1 - cx), ty = 2 * u * (cy - y0) + 2 * t * (y1 - cy), l = Math.hypot(tx, ty); return [-ty / l, tx / l]; };
+    const ribbon = (off, a, b, wid) => { // wid(s) is the half-width along the ribbon, s from 0 to 1
+      const S = 18, up = [], lo = []; let wob = 0;
+      for (let k = 0; k <= S; k++) {
+        const s = k / S, t = a + (b - a) * s, w = wid(s), p = pt(t), q = nrm(t), o = off * (1 - 0.3 * t * t);
+        wob += (r() - 0.5) * w * 0.22;
+        up.push([p[0] + q[0] * (o + w + wob), p[1] + q[1] * (o + w + wob)]);
+        lo.unshift([p[0] + q[0] * (o - w + wob), p[1] + q[1] * (o - w + wob)]);
+      }
+      return "M" + up.concat(lo).map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
+    };
+    const n = Math.max(7, Math.round(W / 11)), gapN = Math.max(4, Math.round(W / 22));
+    let body = "", gaps = "";
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1), e = Math.abs(2 * u - 1), hw = W / n * (1.1 + r() * 0.9);
+      const a = r() * 0.08 + e * e * 0.05, b = 1 - r() * 0.3 - Math.pow(e, 1.5) * 0.14;
+      body += ribbon((u - 0.5) * W * 0.94, a, b, (s) => hw * Math.pow(Math.min(1, s * 16), 0.5) * Math.pow(Math.min(1, (1 - s) * 3.2), 1.25));
+    }
+    for (let g = 0; g < gapN; g++) { // dry gaps that widen towards the tail
+      const a = 0.42 + r() * 0.36, w = W * (0.012 + r() * 0.03);
+      gaps += ribbon((r() - 0.5) * W * 0.86, a, 1.04, (s) => w * Math.pow(s, 1.4));
+    }
+    for (let g = 0; g < Math.ceil(gapN / 2); g++) { // and a few short ones where the brush lands
+      const b = 0.1 + r() * 0.14, w = W * (0.01 + r() * 0.02);
+      gaps += ribbon((r() - 0.5) * W * 0.8, -0.03, b, (s) => w * Math.pow(1 - s, 1.2));
+    }
+    const id = "bm" + (uid++);
+    return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-400" y="-400" width="2400" height="1200"><path fill="#fff" d="${body}"/><path fill="#000" d="${gaps}"/></mask><rect x="-400" y="-400" width="2400" height="1200" fill="${fill}" mask="url(#${id})"/>`;
+  }
+  const strokes = () => stroke("var(--motif-b)", 20, 90, 400, 38, 36, 8, 7) + stroke("var(--motif-a)", 40, 132, 1010, 66, 112, -10, 23);
+
+  // The LEC's: an angled grid, some of its cells filled, cut off on the slant.
+  function cells() {
+    const cell = BH / 4, r = rng(4), n = Math.ceil((BW + BH) / cell) + 2, skew = Math.tan(20 * Math.PI / 180) * BH;
+    let out = "";
+    for (let j = 0; j < 4; j++) for (let i = -1; i < n; i++) {
+      const v = r();
+      if (v < 0.42) out += `<rect x="${(i * cell).toFixed(1)}" y="${(j * cell).toFixed(1)}" width="${cell.toFixed(1)}" height="${cell.toFixed(1)}" fill="var(${v < 0.26 ? "--motif-a" : "--motif-b"})"/>`;
+    }
+    return `<clipPath id="gc"><polygon points="${skew.toFixed(1)},0 ${BW},0 ${BW},${BH} 0,${BH}"/></clipPath><g clip-path="url(#gc)"><g transform="translate(${skew.toFixed(1)} 0) skewX(-20)">${out}</g></g>`;
+  }
+  const backdrop = `<div class="backdrop"><svg viewBox="0 0 ${BW} ${BH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${lck ? strokes() : cells()}</svg></div>`;
+
+  const top = `<header class="top">
+    <a class="mark" href="#">Flol</a>
+    <nav class="nav">${D.nav.map((n, i) => `<a href="#"${i === 0 ? ' class="on"' : ""}>${n}</a>`).join("")}</nav>
+    <span class="gap"></span>
+    <div class="region" role="group" aria-label="Region"><a href="a.html"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="a.html?r=lec"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
+    <a class="acct" href="#"><span>${D.account}</span><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path fill="currentColor" d="M0 0h10L5 7z"/></svg></a>
+  </header>`;
+
+  const risk = D.lineup.filter((p) => p.news);
+  const keys = `<a class="fill" href="#">Pick Team</a><a class="second" href="#">Transfers</a>`;
+  const scene = `<section class="scene">
+    <div class="who">
+      ${window.regionBadge(D.league, 220)}
+      <div class="id"><h1 class="fit">${D.account}</h1>
+      <div class="tier">${window.tierCrest(D.tier.key, 104)}
+        <div><div class="t1">${D.tier.name}</div>
+        <div class="t2"><span>${D.tier.rank}</span>${mv(D.tier.up, D.tier.move)}</div></div></div>
+      </div>
+    </div>
+    <div class="dead">${backdrop}
+      <div class="count" aria-label="${D.deadline.count.map((c) => c.join("")).join(" ")}">${D.deadline.count.map((c) => `${c[0]}<span class="u">${c[1]}</span>`).join("")}</div>
+      <div class="caps">${D.deadline.week} deadline / ${D.deadline.when}</div>
+      <div class="keys">${keys}<div class="free">Free transfers <b>${D.deadline.freeTransfers}</b></div></div>
+      ${risk.map((p) => `<a class="warn go" href="#"><span class="sign">${H.mark("warn", 30)}</span>${pl(p.team, p.name)}<span class="tag">${p.news}</span><span class="day">${p.newsDay}</span></a>`).join("")}
+    </div>
+    <div class="next"><span class="lab">Next</span>${D.deadline.next.map((n) => `<div class="d"><b>${n[0]}</b><span>${n[1]}</span></div>`).join("")}</div>
+  </section>`;
+
+  const who2 = (p) => `<div class="who2"><span class="code">${p.team}</span><span class="pname">${p.name}</span></div>`;
+  const starter = (p, i) => `<div class="col${i === 0 ? " first" : ""}">
+    <div class="role">${H.roleIcon(p.slot, 30, ink, quiet, quiet)}<span>${H.ROLE_NAME[p.slot]}${p.role ? " · " + p.role : ""}</span></div>
+    ${tok(p.team, `${p.captain ? cee : ""}${p.news ? `<span class="ns">${H.mark("warn", 16)}${p.news}</span>` : ""}`)}
+    ${who2(p)}
+    <div class="opp"><span class="v">v</span>${p.v.map((o) => `<span class="o"><img src="${H.crest(o)}" alt="">${o}</span>`).join("")}</div>
+  </div>`;
+  const slotOf = { Top: "top", Jungle: "jng", Mid: "mid", Bot: "bot", Support: "sup" };
+  const sub = (p, i) => `<div class="col bench${i === 0 ? " first" : ""}">
+    <div class="role">${H.roleIcon(slotOf[p.role], 24, ink, quiet, quiet)}<span>${p.order} · ${p.role}</span></div>
+    ${tok(p.team)}
+    ${who2(p)}
+  </div>`;
+  const lineup = `<section class="lineup"><div class="strip">
+    <div class="h l">${D.deadline.week} lineup</div><div class="h b">Bench</div>
+    ${D.lineup.map(starter).join("")}<div class="spacer"></div>${D.bench.map(sub).join("")}
+  </div></section>`;
+
+  const days = [];
+  D.series.forEach((s) => { let d = days.find((x) => x[0] === s[0]); if (!d) days.push(d = [s[0], []]); d[1].push(s); });
+  const series = `<section class="sec"><div class="head"><h2>${D.deadline.week} series</h2></div>
+    <div class="board${days.length <= 3 ? " roomy" : ""}">${days.map((d) => `<div class="day"><h3>${d[0]}</h3>${d[1].map((s) => `<div class="fx"><span class="c h">${s[1]}</span><img src="${H.crest(s[1])}" alt=""><span class="t">${s[3]}</span><img src="${H.crest(s[2])}" alt=""><span class="c">${s[2]}</span></div>`).join("")}</div>`).join("")}</div>
+  </section>`;
+
+  const L = D.lastWeek;
+  const sf = (k, word, p) => `<div class="sf">${tok(p.team)}<div><div class="lab ${k}">${H.mark(k, 22)}${word}</div>${pl(p.team, p.name)}<div class="figs"><b>${p.pts}</b> pts · <b>${p.owned}</b> owned</div></div></div>`;
+  const last = `<section><div class="head"><h2>${L.week}</h2><a class="more lnk go" href="#">Points</a></div>
+    <div class="lw"><div class="status"><div class="side"><span>Average</span><b>${L.average}</b></div><div class="total"><b>${L.total}</b><span class="final">${L.state}</span></div><div class="side"><span>Highest</span><b>${L.highest}</b></div></div>
+    <div class="sfs">${sf("star", "Star", L.star)}${sf("flop", "Flop", L.flop)}</div></div></section>`;
+  const leagues = `<section><div class="head"><h2>Leagues</h2><a class="more lnk go" href="#">All leagues</a></div>
+    ${D.leagues.map((l) => `<div class="lg"><span class="n">${l[0]}</span><span class="r">${l[1]}</span>${mv(l[2] > 0, l[3])}</div>`).join("")}</section>`;
+
+  const F = D.following;
+  const vs = (s) => { const t = s.split(" v "); return `<img src="${H.crest(t[0])}" alt="">${t[0]} v <img src="${H.crest(t[1])}" alt="">${t[1]}`; };
+  const following = `<section><div class="head"><h2>Following</h2><span class="sub">${F.week}</span><a class="more lnk go" href="#">Following</a></div>
+    ${F.rows.map((r) => `<div class="fw"><span class="n">${r[0]}</span><span class="s">${vs(r[1])}</span><span class="p">${r[2]}</span><a class="cj lnk go" href="#">Cheer / Jeer</a></div>`).join("")}</section>`;
+
+  const M = D.all;
+  const amr = (lab, p) => `<div class="amr">${tok(p.team)}<div><div class="lab">${lab}</div>${pl(p.team, p.name)}</div><span class="fig">${p.fig}</span></div>`;
+  const all = `<section><div class="head"><h2>All managers</h2><span class="sub">${M.week}</span></div>
+    ${amr(`${cee}Most captained`, M.captained)}${amr(`${H.mark("bought", 22)}Most bought`, M.bought)}${amr(`${H.mark("sold", 22)}Most sold`, M.sold)}</section>`;
+
+  document.getElementById("page").innerHTML = top + scene + lineup
+    + `<div class="band one">${last}${leagues}</div>` + series + `<div class="band two">${following}${all}</div>`
+    + `<footer class="foot"><p>${H.riot}</p></footer><div class="dock" aria-hidden="true">${keys}</div>`;
+
+  // The account's own name steps down in size if it would not fit on one line; nothing is ever cut.
+  function fit() {
+    document.querySelectorAll(".fit").forEach((el) => {
+      el.style.fontSize = "";
+      let s = parseFloat(getComputedStyle(el).fontSize);
+      while (el.scrollWidth > el.clientWidth + 0.5 && s > 12) { s -= 1; el.style.fontSize = s + "px"; }
+    });
+  }
+  fit();
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fit);
+  window.addEventListener("load", fit);
+  window.addEventListener("resize", fit);
+})();
+</script>
+</body>
+</html>

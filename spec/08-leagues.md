@@ -122,8 +122,8 @@ Overall shows each manager's place as a LoL ranked tier, Iron to Challenger (Cra
   HLE turns final on the first day; you're 31st in Overall, still Unranked until Sunday.
 - Only Overall has tiers. Country, team and private leagues show plain ranks.
 - Where it shows:
-  - Home: the crest, the tier and the rank beneath, by the team name, with no total of managers
-    ([approved picture](../docs/design/approved/home/)).
+  - Home: one line under the team's name, the crest, the tier, the rank and its move, with no
+    total of managers ([approved picture](../docs/design/approved/home/), 24 Dec 2026).
   - Points: the tier, the points to promote and the points clear of demotion, at every tier
     (Craig, 27 Nov 2026, over 18 Nov's Challenger only). Each is the gap to the manager at that
     cut-off now, shown with ≈ as others still score. Example: `≈6 pts to Diamond IV · ≈5 pts clear

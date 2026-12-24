@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flol · Home · F. Matchday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Barlow Condensed and Barlow Semi Condensed are the page's faces; Cinzel and IBM Plex Sans are the region badge's own lettering. -->
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow+Semi+Condensed:wght@500;600;700&family=Cinzel:wght@500;700;900&family=IBM+Plex+Sans:wght@700&display=swap" rel="stylesheet">
+<script src="shared.js"></script>
+<script src="../../approved/tier-crests/crest.js"></script>
+<script src="../../approved/regions/badges.js"></script>
+<style>
+/* Colours by job. A region fills the jobs in and changes nothing else. */
+:root {
+  --plate: #FFFFFF;        /* the white plates everything sits on */
+  --up: #08733A;           /* a rise, both regions */
+  --down: #C2182B;         /* a fall, both regions */
+  --warn: #F5C431;         /* may not play */
+  --warn-ink: #17152B;
+  --star: #9A6A00;         /* the Star's mark */
+}
+html.lck {
+  --ground: #ECEDF8;       /* the page: the LCK's pale sky tint */
+  --ink: #1A1730;
+  --quiet: #514E6B;        /* labels */
+  --rule: #DCDDEE;
+  --tile: #ECEDF8;         /* behind a shirt */
+  --icon-dim: #A7A5C6;     /* a role icon's unlit parts */
+  --band: #5546E0;         /* the head's one field */
+  --band-ink: #FFFFFF;
+  --band-quiet: #E6E3FF;
+  --band-rule: rgba(255, 255, 255, .3);
+  --act: #FFC3AB;          /* the one filled key */
+  --act-ink: #1A1730;
+  --link: #4335C8;
+  --switch: #1A1730;       /* the dark plate under the region switcher and the tier crest, so every badge and tier shows */
+  --switch-ink: #FFFFFF;
+  --switch-quiet: #C9C6E6;
+}
+html.lec {
+  --ground: #E7F4F2;
+  --ink: #0B1238;
+  --quiet: #3C4768;
+  --rule: #CFE4E1;
+  --tile: #E7F4F2;
+  --icon-dim: #9DB6C2;
+  --band: #2BD4C5;
+  --band-ink: #0B1238;
+  --band-quiet: #0F2F55;
+  --band-rule: rgba(11, 18, 56, .3);
+  --act: #FF5A1F;
+  --act-ink: #0B1238;
+  --link: #00655E;
+  --switch: #0B1238;
+  --switch-ink: #FFFFFF;
+  --switch-quiet: #BAC8E0;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 500 16px/1.3 "Barlow Semi Condensed", system-ui, sans-serif; }
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; }
+h1, h2, p { margin: 0; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 0 48px; }
+.lb { font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+
+/* ---- the band: top bar and head on the region's one field ---- */
+.band { background: var(--band); color: var(--band-ink); }
+.bar { display: flex; align-items: stretch; gap: 36px; height: 64px; border-bottom: 1px solid var(--band-rule); }
+.bar > * { align-self: center; }
+.mark { font: 800 36px/1 "Barlow Condensed", sans-serif; letter-spacing: .01em; }
+.nav { display: flex; gap: 28px; align-self: stretch; font-weight: 600; font-size: 17px; }
+.nav a { display: flex; align-items: center; padding-top: 3px; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.nav a.on { font-weight: 700; border-color: currentColor; }
+.sp { flex: 1; }
+.sw { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--switch); color: var(--switch-ink); }
+.sw a { display: flex; align-items: center; gap: 7px; padding: 5px 14px 5px 9px; border-radius: 999px; font-weight: 700; font-size: 15px; letter-spacing: .04em; }
+.sw a.on { background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .9); }
+.acct { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; white-space: nowrap; }
+
+.head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 32px; padding: 22px 0 34px; }
+.id { display: flex; align-items: center; gap: 22px; min-width: 0; }
+.big { flex: none; width: 208px; height: 208px; }
+.big svg { width: 100%; height: 100%; }
+.id h1 { font: 800 56px/.94 "Barlow Condensed", sans-serif; }
+.tier { display: flex; justify-content: flex-end; }
+.tp { display: flex; align-items: center; gap: 14px; padding: 14px 14px 14px 26px; border-radius: 20px; background: var(--switch); color: var(--switch-ink); text-align: right; }
+.tier .lb { color: var(--switch-quiet); }
+.tier .tn { margin-top: 4px; font: 800 46px/1 "Barlow Condensed", sans-serif; white-space: nowrap; }
+.tier .rk { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 8px; font: 700 28px/1 "Barlow Condensed", sans-serif; }
+.tier .cr { flex: none; }
+.mv { display: inline-flex; align-items: center; gap: 5px; font: 700 15px/1 "Barlow Semi Condensed", sans-serif; white-space: nowrap; }
+.mv.up { color: var(--up); }
+.mv.dn { color: var(--down); }
+.tier .mv { padding: 5px 10px; border-radius: 999px; background: var(--plate); font-size: 16px; }
+
+.dl { text-align: center; }
+.cap { font-weight: 700; font-size: 16px; letter-spacing: .1em; text-transform: uppercase; }
+.count { display: flex; justify-content: center; align-items: baseline; gap: 26px; margin: 0 0 22px; font: 800 236px/.8 "Barlow Condensed", sans-serif; }
+.count i { margin-left: 6px; font-style: normal; font-size: .36em; }
+.keys { display: flex; justify-content: center; align-items: center; gap: 12px; }
+.key { display: inline-flex; align-items: center; justify-content: center; height: 58px; padding: 0 42px; border-radius: 999px; font: 700 24px/1 "Barlow Condensed", sans-serif; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.key.fill { background: var(--act); color: var(--act-ink); }
+.key.line { box-shadow: inset 0 0 0 2px currentColor; }
+.free { display: flex; align-items: baseline; gap: 10px; margin-left: 14px; font-weight: 600; font-size: 16px; white-space: nowrap; }
+.free b { font: 800 36px/1 "Barlow Condensed", sans-serif; }
+.warn { display: flex; align-items: center; gap: 12px; height: 50px; margin-top: 14px; padding-right: 16px; overflow: hidden; border-radius: 14px; background: var(--plate); color: var(--ink); text-align: left; }
+.warn .tri { align-self: stretch; display: flex; align-items: center; padding: 0 14px; background: var(--warn); }
+.warn .what { font-weight: 700; }
+.warn .day { margin-left: auto; font-weight: 600; }
+
+/* ---- a player named in a row: team bar, code, name ---- */
+.pn { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.tb { align-self: center; flex: none; width: 5px; height: 20px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .22); }
+.tm { font-weight: 700; font-size: 15px; letter-spacing: .02em; }
+.nm { font: 700 24px/1 "Barlow Condensed", sans-serif; }
+.tile { position: relative; flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 12px; background: var(--tile); }
+.cb { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #FFFFFF; font: 800 15px/1 "Barlow Condensed", sans-serif; box-shadow: 0 0 0 2px var(--plate); }
+
+/* ---- under the band: three columns about the centre ---- */
+.cols { display: grid; grid-template-columns: 408px minmax(0, 1fr) 408px; gap: 24px; align-items: start; padding-top: 28px; }
+.sec { margin-bottom: 28px; }
+.h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; font: 800 28px/1 "Barlow Condensed", sans-serif; letter-spacing: .01em; text-transform: uppercase; }
+.h small { font: 600 15px/1 "Barlow Semi Condensed", sans-serif; letter-spacing: 0; text-transform: none; color: var(--quiet); }
+.h .go { margin-left: auto; font: 700 15px/1 "Barlow Semi Condensed", sans-serif; letter-spacing: 0; text-transform: none; color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.plate { border-radius: 14px; background: var(--plate); }
+.row + .row { border-top: 1px solid var(--rule); }
+
+/* the lineup: a token and a two-line plate a player, the team's colour on the edge */
+.pl { display: grid; grid-template-columns: 6px 66px 58px minmax(0, 1fr) auto; align-items: center; height: 82px; margin-bottom: 6px; overflow: hidden; border-radius: 12px; background: var(--plate); }
+.pl .st { align-self: stretch; box-shadow: inset -1px 0 0 rgba(0, 0, 0, .14); }
+.ro { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; font-size: 11px; line-height: 1; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.who { min-width: 0; padding-left: 14px; }
+.who .l1 { display: flex; align-items: baseline; gap: 7px; white-space: nowrap; }
+.who .nm { font-size: 29px; }
+.opp { display: flex; align-items: center; gap: 5px; margin-top: 6px; font-weight: 600; font-size: 14px; white-space: nowrap; }
+.opp .v { margin-right: 2px; color: var(--quiet); }
+.opp img + span { margin-right: 6px; }
+.ns { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; padding: 6px 11px 6px 9px; border-radius: 999px; background: var(--warn); color: var(--warn-ink); font-weight: 700; font-size: 13px; white-space: nowrap; }
+.bench { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.bn { display: grid; grid-template-columns: 6px 66px 58px minmax(0, 1fr); align-items: center; justify-items: start; height: 62px; overflow: hidden; border-radius: 12px; background: var(--plate); }
+.bn .st { align-self: stretch; justify-self: stretch; box-shadow: inset -1px 0 0 rgba(0, 0, 0, .14); }
+.bn .no { justify-self: center; font: 800 24px/1 "Barlow Condensed", sans-serif; }
+.bn .tile { justify-self: center; width: 44px; height: 44px; border-radius: 10px; }
+.bn .who { padding-left: 14px; }
+.bn .nm { font-size: 22px; }
+.bn .rl { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-weight: 600; font-size: 13px; }
+.bh { margin: 14px 0 8px; }
+
+/* the week, down the middle */
+.next { display: grid; grid-template-columns: auto 1fr 1fr 1fr; align-items: stretch; }
+.next > * { padding: 13px 16px; }
+.next > * + * { border-left: 1px solid var(--rule); }
+.next .lb { display: flex; align-items: center; color: var(--quiet); }
+.next b { display: block; font: 800 22px/1 "Barlow Condensed", sans-serif; }
+.next span { display: block; margin-top: 4px; font-weight: 600; font-size: 14px; white-space: nowrap; }
+.fx { padding: 4px 0; }
+.fxr { display: grid; grid-template-columns: 52px minmax(0, 1fr) 28px 86px 28px minmax(0, 1fr) 52px; align-items: center; column-gap: 8px; height: 44px; }
+.fxr.day { border-top: 1px solid var(--rule); }
+.fxr:first-child { border-top: 0; }
+.fxr .dy { padding-left: 16px; }
+.fxr .c { font: 700 21px/1 "Barlow Condensed", sans-serif; letter-spacing: .02em; }
+.fxr .hm { text-align: right; }
+.fxr .t { padding: 5px 0; border-radius: 999px; background: var(--tile); text-align: center; font-weight: 700; font-size: 14px; white-space: nowrap; }
+.am .row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 11px 16px; }
+.am .lb { display: block; margin-bottom: 4px; color: var(--quiet); }
+.am .fig { font: 800 30px/1 "Barlow Condensed", sans-serif; }
+
+/* last week and rivals */
+.lw .top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; padding: 18px 16px 16px; text-align: center; }
+.lw .side b { display: block; font: 800 46px/1 "Barlow Condensed", sans-serif; }
+.lw .side .lb { display: block; margin-top: 6px; color: var(--quiet); }
+.lw .tot b { display: block; font: 800 132px/.8 "Barlow Condensed", sans-serif; }
+.lw .tot .fin { display: inline-block; margin-top: 10px; padding: 4px 12px; border-radius: 999px; background: var(--ink); color: #FFFFFF; font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.sf { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 10px 16px; border-top: 1px solid var(--rule); }
+.sf .kind { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; color: var(--quiet); }
+.sf .figs { display: flex; align-items: baseline; gap: 14px; }
+.sf .kind.star svg { color: var(--star); }
+.sf .kind.flop svg { color: var(--down); }
+.sf .tile { width: 44px; height: 44px; border-radius: 10px; }
+.sf .n { font-weight: 600; font-size: 14px; white-space: nowrap; }
+.sf .n b { font: 800 24px/1 "Barlow Condensed", sans-serif; }
+.lg .row { display: grid; grid-template-columns: minmax(0, 1fr) auto 76px; align-items: center; column-gap: 12px; height: 54px; padding: 0 16px; }
+.lg .nmx { font-weight: 600; font-size: 17px; }
+.lg .rank { font: 800 26px/1 "Barlow Condensed", sans-serif; }
+.lg .mv { justify-content: flex-end; font-size: 16px; }
+.fw .row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 16px; padding: 10px 16px; }
+.fw .who2 b { display: block; font-weight: 700; font-size: 17px; }
+.fw .ser { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-weight: 600; font-size: 14px; }
+.fw .pts { font: 800 30px/1 "Barlow Condensed", sans-serif; }
+.fw .cj { font-weight: 700; font-size: 15px; color: var(--link); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+
+.foot { margin-top: 4px; padding: 20px 0 36px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--quiet); }
+.foot p { max-width: 640px; }
+.dock { display: none; }
+
+/* ---- a laptop narrower than the drawing: the same page, scaled down in steps ---- */
+@media (min-width: 1184px) and (max-width: 1439px) { body { zoom: .94; } }
+@media (min-width: 1184px) and (max-width: 1353px) { body { zoom: .88; } }
+@media (min-width: 1184px) and (max-width: 1267px) { body { zoom: .82; } }
+
+/* ---- the phone: one column, the two keys docked at the foot ---- */
+@media (max-width: 1183px) {
+  body { padding-bottom: 76px; }
+  .wrap { max-width: 652px; padding: 0 16px; }
+  .bar { flex-wrap: wrap; height: auto; gap: 10px; padding-top: 10px; border-bottom: 0; }
+  .mark { font-size: 30px; }
+  .sw a { padding: 4px 10px 4px 7px; font-size: 13px; }
+  .acct { gap: 5px; font-size: 14px; }
+  .nav { order: 5; flex-basis: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; font-size: 15px; border-top: 1px solid var(--band-rule); border-bottom: 1px solid var(--band-rule); }
+  .nav a { justify-content: center; height: 36px; padding: 0; margin: 0; border-bottom-width: 0; }
+  .nav a.on { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .head { grid-template-columns: 132px minmax(0, 1fr); grid-template-areas: "b n" "b t" "d d"; align-items: start; gap: 0 14px; padding: 14px 0 18px; }
+  .id { display: contents; }
+  .big { grid-area: b; width: 132px; height: 132px; }
+  .id h1 { grid-area: n; align-self: end; padding-top: 10px; font-size: 38px; }
+  .tier { grid-area: t; justify-content: flex-start; align-self: start; margin-top: 10px; }
+  .tp { flex-direction: row-reverse; gap: 8px; padding: 7px 14px 7px 8px; border-radius: 14px; text-align: left; }
+  .tier .lb { display: none; }
+  .tier .cr svg { width: 48px; height: auto; }
+  .tier .tn { margin: 0; font-size: 24px; }
+  .tier .rk { justify-content: flex-start; gap: 8px; margin-top: 5px; font-size: 20px; }
+  .tier .mv { padding: 3px 8px; font-size: 14px; }
+  .dl { grid-area: d; margin-top: 14px; }
+  .cap { font-size: 14px; }
+  .count { gap: 16px; margin-bottom: 10px; font-size: 150px; }
+  .keys .key { display: none; }
+  .free { margin: 0; }
+  .warn { margin-top: 10px; }
+  .cols { display: flex; flex-direction: column; align-items: stretch; padding-top: 16px; }
+  .col { display: contents; }
+  .sec { margin-bottom: 22px; }
+  .o1 { order: 1; } .o2 { order: 2; } .o3 { order: 3; } .o4 { order: 4; } .o5 { order: 5; } .o6 { order: 6; } .o7 { order: 7; }
+  .h { font-size: 26px; }
+  .pl { grid-template-columns: 5px 58px 50px minmax(0, 1fr) auto; height: 72px; }
+  .bn { grid-template-columns: 5px 58px 50px minmax(0, 1fr); height: 58px; }
+  .bn .tile { width: 42px; height: 42px; }
+  .bn .who { padding-left: 12px; }
+  .pl .tile { width: 50px; height: 50px; }
+  .pl .tile img { width: 46px; height: 46px; }
+  .who { padding-left: 12px; }
+  .who .nm { font-size: 26px; }
+  .opp { margin-top: 5px; }
+  .ns { margin-right: 10px; padding: 5px 9px 5px 7px; font-size: 12px; }
+  .next > * { padding: 11px 10px; }
+  .next .lb { padding-left: 14px; }
+  .next span { font-size: 13px; }
+  .fxr { grid-template-columns: 44px minmax(0, 1fr) 26px 80px 26px minmax(0, 1fr) 44px; column-gap: 6px; }
+  .fxr .dy { padding-left: 14px; }
+  .lw .tot b { font-size: 120px; }
+  .foot { padding-bottom: 24px; }
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; justify-content: center; gap: 10px; padding: 10px 16px; background: var(--band); color: var(--band-ink); }
+  .dock .key { flex: 1; max-width: 260px; height: 56px; padding: 0 10px; }
+  .dock .key.fill { flex: 1.35; max-width: 350px; }
+}
+@media (max-width: 380px) {
+  .fxr { grid-template-columns: 38px minmax(0, 1fr) 24px 72px 24px minmax(0, 1fr) 38px; column-gap: 5px; }
+  .fxr .dy { padding-left: 10px; }
+  .fxr .c { font-size: 19px; }
+  .count { font-size: 138px; }
+}
+@media (max-width: 350px) {
+  .head { grid-template-columns: 96px minmax(0, 1fr); gap: 0 10px; }
+  .big { width: 96px; height: 96px; }
+  .id h1 { font-size: 30px; }
+  .tier .cr svg { width: 36px; }
+  .tier .tn { font-size: 21px; }
+  .tier .rk { font-size: 18px; }
+  .count { font-size: 124px; }
+  .fxr { grid-template-columns: 34px minmax(0, 1fr) 22px 66px 22px minmax(0, 1fr) 34px; }
+  .fxr .c { font-size: 17px; }
+  .fxr .t { font-size: 13px; }
+  .fxr .dy { padding-left: 8px; letter-spacing: .04em; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  const H = window.HOME, d = H.data, R = d.league;
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const INK = css("--ink"), DIM = css("--icon-dim");
+  const colour = (t) => H.teamColour[t];
+  const crest = (t, s) => `<img src="${H.crest(t)}" width="${s}" height="${s}" alt="">`;
+  const shirt = (t, s) => `<img src="${H.shirt(t)}" width="${s}" height="${s}" alt="${t} shirt">`;
+  const role = (slot, s) => H.roleIcon(slot, s, INK, DIM, DIM);
+  const slotOf = (name) => Object.keys(H.ROLE_NAME).find((k) => H.ROLE_NAME[k] === name);
+  const pn = (t, n) => `<span class="pn"><i class="tb" style="background:${colour(t)}"></i><span class="tm">${t}</span><span class="nm">${n}</span></span>`;
+  const tri = (up) => `<svg viewBox="0 0 10 8" width="10" height="8" aria-hidden="true"><path d="${up ? "M5 0l5 8H0z" : "M5 8L0 0h10z"}" fill="currentColor"/></svg>`;
+  const move = (up, by) => `<span class="mv ${up ? "up" : "dn"}">${tri(up)}<span>${by}</span></span>`;
+  const chev = `<svg viewBox="0 0 8 12" width="8" height="12" aria-hidden="true"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const caret = `<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M0 0h10L5 6z" fill="currentColor"/></svg>`;
+
+  const flagged = d.lineup.filter((p) => p.news);
+
+  const bar = `<div class="bar">
+    <a class="mark" href="#">Flol</a>
+    <nav class="nav" aria-label="Flol">${d.nav.map((n, i) => `<a href="#"${i ? "" : ' class="on" aria-current="page"'}>${n}</a>`).join("")}</nav>
+    <span class="sp"></span>
+    <div class="sw" role="group" aria-label="Region">${["LCK", "LEC"].map((r) => `<a href="?r=${r.toLowerCase()}"${r === R ? ' class="on" aria-current="true"' : ""}>${window.regionBadge(r, 22)}<span>${r}</span></a>`).join("")}</div>
+    <a class="acct" href="#">${d.account}${caret}</a>
+  </div>`;
+
+  const head = `<header class="head">
+    <div class="id"><div class="big">${window.regionBadge(R, 208)}</div><h1>${d.account}</h1></div>
+    <div class="dl">
+      <p class="cap">${d.deadline.week} deadline · ${d.deadline.when}</p>
+      <div class="count" role="timer" aria-label="${d.deadline.count.map((c) => c.join("")).join(" ")}">${d.deadline.count.map(([n, u]) => `<span><b>${n}</b><i>${u}</i></span>`).join("")}</div>
+      <div class="keys">
+        <a class="key fill" href="#">Pick Team</a>
+        <a class="key line" href="#">Transfers</a>
+        <span class="free">Free transfers <b>${d.deadline.freeTransfers}</b></span>
+      </div>
+      ${flagged.map((p) => `<a class="warn" href="#">
+        <span class="tri">${H.mark("warn", 22)}</span>${pn(p.team, p.name)}<span class="what">${p.news}</span><span class="day">${p.newsDay}</span>${chev}
+      </a>`).join("")}
+    </div>
+    <div class="tier"><div class="tp">
+      <div><span class="lb">Overall</span><p class="tn">${d.tier.name}</p><p class="rk"><span>${d.tier.rank}</span>${move(d.tier.up, d.tier.move)}</p></div>
+      <div class="cr">${window.tierCrest(d.tier.key, 132)}</div>
+    </div></div>
+  </header>`;
+
+  const lineup = `<section class="sec o2">
+    <h2 class="h">${d.deadline.week} lineup</h2>
+    ${d.lineup.map((p) => `<div class="pl">
+      <i class="st" style="background:${colour(p.team)}"></i>
+      <div class="ro">${role(p.slot, 24)}<span>${H.ROLE_NAME[p.slot]}${p.role ? " · " + p.role : ""}</span></div>
+      <div class="tile">${shirt(p.team, 54)}${p.captain ? '<span class="cb" title="Captain">C</span>' : ""}</div>
+      <div class="who">
+        <div class="l1"><span class="tm">${p.team}</span><span class="nm">${p.name}</span></div>
+        <div class="opp"><span class="v">v</span>${p.v.map((t) => `${crest(t, 18)}<span>${t}</span>`).join("")}</div>
+      </div>
+      ${p.news ? `<span class="ns">${H.mark("warn", 15)}${p.news}</span>` : "<span></span>"}
+    </div>`).join("")}
+    <p class="lb bh">Bench</p>
+    <div class="bench">${d.bench.map((p) => `<div class="bn">
+      <i class="st" style="background:${colour(p.team)}"></i>
+      <span class="no">${p.order}</span>
+      <div class="tile">${shirt(p.team, 38)}</div>
+      <div class="who"><div class="l1"><span class="tm">${p.team}</span><span class="nm">${p.name}</span></div><div class="rl">${role(slotOf(p.role), 14)}${p.role}</div></div>
+    </div>`).join("")}</div>
+  </section>`;
+
+  const next = `<section class="sec o1"><div class="plate next">
+    <span class="lb">Next</span>
+    ${d.deadline.next.map(([w, when]) => { const m = when.match(/^(.*) (\S+)$/); return `<div><b>${w}</b><span>${m[1]}</span><span>${m[2]}</span></div>`; }).join("")}
+  </div></section>`;
+
+  const series = `<section class="sec o5">
+    <h2 class="h">${d.deadline.week} series</h2>
+    <div class="plate fx">${d.series.map(([day, a, b, t], i) => { const first = !i || d.series[i - 1][0] !== day; return `<div class="fxr${first ? " day" : ""}">
+      <span class="lb dy">${first ? day : ""}</span><span class="c hm">${a}</span>${crest(a, 28)}<span class="t">${t}</span>${crest(b, 28)}<span class="c">${b}</span><span></span>
+    </div>`; }).join("")}</div>
+  </section>`;
+
+  const all = `<section class="sec o7">
+    <h2 class="h">All managers <small>${d.all.week}</small></h2>
+    <div class="plate am">${[["Most captained", d.all.captained, `<span class="cb" style="position:static;box-shadow:none">C</span>`], ["Most bought", d.all.bought, H.mark("bought", 24)], ["Most sold", d.all.sold, H.mark("sold", 24)]].map(([label, p, icon]) => `<div class="row">
+      ${icon}<div><span class="lb">${label}</span>${pn(p.team, p.name)}</div><span class="fig">${p.fig}</span>
+    </div>`).join("")}</div>
+  </section>`;
+
+  const lw = d.lastWeek;
+  const sf = (kind, label, p) => `<div class="sf"><div class="tile">${shirt(p.team, 38)}</div><div><span class="lb kind ${kind}">${H.mark(kind, 15)}${label}</span>${pn(p.team, p.name)}</div><div class="figs"><span class="n"><b>${p.pts}</b> pts</span><span class="n"><b>${p.owned}</b> owned</span></div></div>`;
+  const last = `<section class="sec o3">
+    <h2 class="h">${lw.week} <a class="go" href="#">Points ›</a></h2>
+    <div class="plate lw">
+      <div class="top">
+        <div class="side"><b>${lw.average}</b><span class="lb">Average</span></div>
+        <div class="tot"><b>${lw.total}</b><span class="fin">${lw.state}</span></div>
+        <div class="side"><b>${lw.highest}</b><span class="lb">Highest</span></div>
+      </div>
+      ${sf("star", "Star", lw.star)}${sf("flop", "Flop", lw.flop)}
+    </div>
+  </section>`;
+
+  const leagues = `<section class="sec o4">
+    <h2 class="h">Leagues <a class="go" href="#">All leagues ›</a></h2>
+    <div class="plate lg">${d.leagues.map(([n, rank, dir, by]) => `<div class="row"><span class="nmx">${n}</span><span class="rank">${rank}</span>${move(dir > 0, by)}</div>`).join("")}</div>
+  </section>`;
+
+  const following = `<section class="sec o6">
+    <h2 class="h">Following <small>${d.following.week}</small> <a class="go" href="#">Following ›</a></h2>
+    <div class="plate fw">${d.following.rows.map(([n, s, pts]) => { const [a, b] = s.split(" v "); return `<div class="row">
+      <div class="who2"><b>${n}</b><div class="ser">${crest(a, 18)}<span>${a}</span><span>v</span>${crest(b, 18)}<span>${b}</span></div></div>
+      <span class="pts">${pts}</span><a class="cj" href="#">Cheer / Jeer ›</a>
+    </div>`; }).join("")}</div>
+  </section>`;
+
+  document.getElementById("app").innerHTML = `
+    <div class="band"><div class="wrap">${bar}${head}</div></div>
+    <main class="wrap">
+      <div class="cols">
+        <div class="col">${lineup}</div>
+        <div class="col">${next}${series}${all}</div>
+        <div class="col">${last}${leagues}${following}</div>
+      </div>
+      <footer class="foot"><p>${H.riot}</p></footer>
+    </main>
+    <div class="dock"><a class="key fill" href="#">Pick Team</a><a class="key line" href="#">Transfers</a></div>`;
+})();
+</script>
+</body>
+</html>

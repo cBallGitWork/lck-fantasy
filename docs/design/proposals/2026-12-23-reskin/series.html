@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flol · Series</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700;800;900&family=Cinzel:wght@500;700;900&family=IBM+Plex+Sans:wght@700&display=swap" rel="stylesheet"><!-- Cinzel and Plex are the approved region badge's own lettering, nothing else -->
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+<script src="shared.js"></script>
+<script src="../../approved/regions/badges.js"></script>
+<style>
+/* Series, in the reskin's look (look.md): the approved picture's facts (../../approved/series/), Home's parts.
+   A finished series on its first tab, Events; `?t=players` draws the second tab, Player stats.
+   One design, two palettes. Both region blocks are Home's, whole; the few this page adds are at the foot of each. */
+html.lck {
+  --ground: #1B1730;            /* violet-black, near the LCK's dark */
+  --motif-a: rgba(96, 82, 230, .62);   /* the sky's violet-blue, held back */
+  --motif-b: rgba(222, 225, 243, .16);  /* pale sky */
+  --ink: #FFFFFF;
+  --quiet: #DEE1F3;             /* pale sky: a role icon's quieter parts */
+  --bar: rgba(222, 225, 243, .10);
+  --rule: rgba(222, 225, 243, .28);
+  --act: #FFA584;               /* dawn peach, only where you act */
+  --act-ink: #1B1730;
+  --plate: #353058;             /* the dark plate under the warning: its bar in the head, its strip on a tile */
+  --plate-ink: #FFFFFF;
+  --plate-quiet: #DEE1F3;
+  --chip: #0E0B1D;              /* the flat chip under a move, so green and red keep their contrast */
+  --up: #3DD68C;                /* a rise is green, a fall is red, in both regions */
+  --down: #FF5C61;
+  --star: #FFD24A;
+  --on-ink: #1B1730;
+  --key: #1B1730;               /* the line round a shirt on its team's colour */
+  --bar-edge: transparent;
+  --lit: #5145C8;               /* the time of a series that holds one of your starters */
+  --lit-ink: #FFFFFF;
+
+  --sq: #0E0B1D;                /* Series' own: the quiet square under a game's points and a line's mark */
+}
+html.lec {
+  --ground: linear-gradient(90deg, #4F8BF0, #35E0C4);
+  --motif-a: rgba(11, 18, 56, .09);   /* the slanted bands' filled cells */
+  --motif-b: rgba(255, 255, 255, .20);
+  --ink: #0B1238;
+  --quiet: #1F3A6E;
+  --bar: rgba(11, 18, 56, .10);
+  --rule: rgba(11, 18, 56, .30);
+  --act: #FF5A1F;               /* orange is where you act */
+  --act-ink: #0B1238;
+  --plate: #0B1238;
+  --plate-ink: #FFFFFF;
+  --plate-quiet: #C9D5EC;
+  --chip: #FFFFFF;
+  --up: #08733A;
+  --down: #C2182B;
+  --star: #8A5F00;
+  --on-ink: #FFFFFF;
+  --key: #0B1238;
+  --bar-edge: rgba(11, 18, 56, .45);
+  --lit: #0B1238;
+  --lit-ink: #FFFFFF;
+
+  --sq: rgba(11, 18, 56, .10);  /* quiet here too: the white chip is kept for a fall */
+}
+:root {
+  --disc: #FFFFFF;              /* the pale disc behind a crest that would sink into the ground */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--ground); min-height: 100%; }
+body {
+  color: var(--ink);
+  font: 500 16px/1.35 "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; }
+/* The wide face: the head figure (the score), the two teams' codes, the tabs, a big total, player names, the wordmark. */
+.digits, .code1, .tab, .pname, .mark, .you b, .tot { font-family: Unbounded, sans-serif; }
+.page { position: relative; max-width: 1440px; margin: 0 auto; overflow: hidden; }
+.page > * { position: relative; z-index: 1; }
+.lab { font-weight: 800; font-size: 13px; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+/* a link: a rule in the act colour under it, and its arrow; data never has either */
+.lnk { font-weight: 700; padding-bottom: 3px; border-bottom: 2px solid var(--act); white-space: nowrap; }
+.go::after { content: "›"; font-weight: 800; margin-left: 6px; }
+.back::before { content: "‹"; font-weight: 800; margin-right: 6px; }
+.out::after { content: "↗"; font-weight: 800; margin-left: 5px; }
+/* a crest: never under 22px. One that would sink into the ground sits on a pale disc (Home's). */
+.cr { position: relative; flex: none; display: grid; place-items: center; width: 24px; height: 24px; }
+.cr img { position: relative; width: 100%; height: 100%; }
+.cr.sink img { width: 22px; height: 22px; }
+.cr.sink::before { content: ""; position: absolute; inset: -2px; border-radius: 50%; background: var(--disc); }
+.final { background: var(--ink); color: var(--on-ink); font-weight: 800; font-size: 13px; line-height: 1; text-transform: uppercase; padding: 5px 9px; }
+
+/* a player: his role's icon, his team's colour, his team, his name. One of yours stands on the filled colour Home
+   gives the time of a series that holds one of your starters; You's figure stands on the same. Every chip keeps the
+   same inset, filled or not, so the team bars of a column stand in one line. */
+.pl { display: inline-flex; align-items: center; gap: 6px; height: 28px; margin-left: -7px; padding: 0 0 0 7px; white-space: nowrap; font-size: 16px; line-height: 1; }
+.pl svg { flex: none; }
+.pl i { width: 6px; height: 18px; flex: none; box-shadow: 0 0 0 1px var(--bar-edge); }
+.pl .code { font-weight: 700; }
+.pl .pname { font-weight: 800; font-size: .88em; letter-spacing: -.02em; }
+.pl.mine { padding-right: 8px; background: var(--lit); color: var(--lit-ink); }
+.pl.mine i { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5); }
+/* a scoring line's mark: every one in the ink, on the quiet tile */
+.mk { flex: none; display: grid; place-items: center; width: 32px; height: 32px; background: var(--sq); color: var(--ink); }
+.mk svg { width: 22px; height: 22px; }
+
+/* 1. top bar (Home's) */
+.top { display: flex; align-items: center; height: 72px; padding: 0 48px; gap: 36px; z-index: 2; }
+.mark { font-weight: 900; font-size: 30px; line-height: 1; letter-spacing: -.02em; }
+.nav { display: flex; gap: 28px; font-weight: 600; font-size: 16px; }
+.nav a { padding: 8px 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+.nav a.on { font-weight: 800; border-color: var(--ink); }
+.top .gap { flex: 1; }
+.region { display: flex; background: var(--bar); }
+.region a { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 14px; line-height: 1; padding: 7px 14px 5px 10px; border-bottom: 3px solid transparent; }
+.region a.on { border-color: var(--ink); }
+.acct { font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+
+/* 2. the head is the score. The two teams face each other across it: at each outer edge the crest on a full tile of
+   its team's colour, then the code, the name and the record; in the centre the series score, the head figure, on the
+   region's one backdrop, what the series is over it and Final under it. The loser's code and figure drop in weight. */
+.head { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "crumb caps ." "a score b"; grid-template-rows: 46px 164px; column-gap: 20px; padding: 0 48px; }
+.crumb { grid-area: crumb; align-self: stretch; justify-self: start; display: flex; align-items: center; font-size: 15px; }
+.caps { grid-area: caps; display: flex; align-items: baseline; justify-content: center; gap: 14px; align-self: end; padding-bottom: 6px; white-space: nowrap; }
+.caps .lab { font-size: 15px; }
+.caps b { font-weight: 800; font-size: 28px; line-height: 1; letter-spacing: -.01em; }
+.tm { display: flex; align-items: center; gap: 28px; min-width: 0; }
+.tm.a { grid-area: a; }
+.tm.b { grid-area: b; flex-direction: row-reverse; text-align: right; }
+.tile { flex: none; display: grid; place-items: center; width: 164px; height: 164px; background: var(--tc); box-shadow: inset 0 0 0 1px var(--bar-edge); }
+.tile img { width: 120px; height: 120px; }
+.code1 { font-weight: 900; font-size: 60px; line-height: 1; letter-spacing: -.035em; white-space: nowrap; }
+.tm.lost .code1 { font-weight: 300; }
+.sub { display: flex; align-items: baseline; gap: 12px; margin-top: 12px; font-weight: 600; font-size: 18px; line-height: 1; white-space: nowrap; }
+.tm.b .sub { justify-content: flex-end; }
+.sub b { font-weight: 800; font-size: 24px; font-variant-numeric: tabular-nums; }
+.score { grid-area: score; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 400px; }
+.backdrop { position: absolute; z-index: -1; left: 50%; top: -46px; width: 704px; height: 210px; margin-left: -352px; pointer-events: none; }
+.backdrop svg { width: 100%; height: 100%; }
+.digits { display: flex; align-items: center; gap: 30px; font-weight: 900; font-size: 138px; line-height: .84; letter-spacing: -.045em; }
+.digits span { font-weight: 900; }
+.digits .lost { font-weight: 300; }
+.digits i { flex: none; width: 38px; height: 16px; background: var(--ink); }
+.score .final { margin-top: 12px; }
+
+/* the rule under the head is each team's colour, at full strength, on its own side */
+.sides { display: grid; grid-template-columns: 1fr 1fr; height: 5px; }
+.sides i { background: var(--tc); box-shadow: inset 0 0 0 1px var(--bar-edge); }
+/* 3. under the head: a cell a game (who won, how long, its VOD), then your points from the series beside the average */
+.main { margin: 0 48px; }
+.games { display: flex; align-items: stretch; height: 60px; border-bottom: 1px solid var(--rule); }
+.game { flex: 1 1 0; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 0 22px; white-space: nowrap; }
+.game:first-child { padding-left: 0; }
+.game + .game, .versus { border-left: 1px solid var(--rule); }
+.game .lab { margin-right: 6px; }
+.game .gi { align-self: center; width: 6px; height: 24px; box-shadow: 0 0 0 1px var(--bar-edge); }
+.game .won { font-weight: 800; font-size: 17px; }
+.game .len { margin-left: auto; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+.game .lnk { margin-left: 10px; font-size: 15px; }
+.versus { flex: none; display: flex; align-items: center; gap: 12px; padding-left: 26px; white-space: nowrap; }
+.you { display: flex; align-items: center; gap: 12px; margin-right: 14px; }
+.you b { display: grid; place-items: center; min-width: 62px; height: 42px; padding: 0 10px; background: var(--lit); color: var(--lit-ink); font-weight: 900; font-size: 26px; line-height: 1; letter-spacing: -.03em; }
+.versus > b { font-weight: 800; font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* 4. the two tabs, over the spine */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 44px; height: 52px; border-bottom: 1px solid var(--rule); }
+.tab { justify-self: start; display: flex; align-items: center; margin-bottom: -1px; padding-top: 3px; border-bottom: 3px solid transparent; font-weight: 500; font-size: 17px; line-height: 1; letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap; }
+.tab:first-child { justify-self: end; }
+.tab.on { font-weight: 900; border-color: var(--ink); }
+
+/* 5. the board: both teams about the spine. On both sides a name starts at one line: the left team's at the page's
+   outer edge, the right team's by the spine. Only figures stand against the centre. */
+/* Events: a row an event somebody earned. The spine holds its mark and its name; a player is followed by his count when
+   over one, a coach by the line's games. */
+.ev { display: grid; grid-template-columns: minmax(0, 1fr) 180px minmax(0, 1fr); min-height: 52px; border-bottom: 1px solid var(--rule); }
+.ev.ruled { border-top: 2px solid var(--ink); margin-top: -1px; }
+.ev .c { display: flex; align-items: center; gap: 10px; padding: 0 8px 0 10px; background: var(--bar); font-weight: 700; font-size: 15px; line-height: 1; white-space: nowrap; }
+.ev .s { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 4px 26px; padding: 5px 14px 5px 0; min-width: 0; }
+.ev .s.b { padding: 5px 0 5px 20px; }
+.e1 { display: inline-flex; align-items: center; gap: 7px; }
+.gms { display: flex; gap: 9px; font-weight: 700; font-size: 14px; line-height: 1; white-space: nowrap; }
+.none { font-weight: 600; font-size: 18px; }
+.ev .s.a .none { margin-left: auto; }
+
+/* Player stats: a row a role, its icon in the spine. The left team reads player, a cell a game, series total; the right
+   team total, player, a cell a game. A cell is the champion, kills/deaths/assists under the head K D A, and the game's
+   points, the figure, on a quiet square. A fall alone stands on the chip. */
+.st { display: grid; grid-template-columns: minmax(0, 1fr) 64px 84px 64px minmax(0, 1fr); min-height: 56px; border-bottom: 1px solid var(--rule); }
+.st.ruled { border-top: 2px solid var(--ink); margin-top: -1px; }
+.st.hd { min-height: 36px; }
+.st .c { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: var(--bar); }
+.st .c .lab { font-size: 12px; }
+.half { display: flex; align-items: center; min-width: 0; }
+.half .who { flex: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-width: 0; }
+/* his effective ownership for the week, quiet, by his name: under it, in line with his team, as the longest names leave no room beside */
+.eo { margin-left: 38px; font-weight: 600; font-size: 14px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.eo.tight { display: none; }
+.half.b .who { padding-left: 14px; }
+.gc, .gh { flex: none; width: 178px; align-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr) 46px 30px; align-items: center; column-gap: 6px; padding: 0 10px; border-left: 1px solid var(--rule); }
+.gh { border-left-color: transparent; }
+.gc .ch { font-weight: 600; font-size: 15px; line-height: 1; white-space: nowrap; }
+.kda { font-weight: 700; font-size: 15px; line-height: 1; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gh .lab:nth-child(2) { text-align: center; }
+.p, .w { display: grid; place-items: center; min-width: 30px; height: 28px; padding: 0 5px; background: var(--sq); font-weight: 800; font-size: 18px; line-height: 1; font-variant-numeric: tabular-nums; }
+.p.neg { background: var(--chip); color: var(--down); }
+.gc.drop { opacity: .6; } .gc.drop .p { background: none; }
+.gc .lines { grid-column: span 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ln { width: 20px; height: 20px; }
+.w { height: 22px; font-size: 13px; }
+.w.lost { font-weight: 500; }
+.tt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.tt.a { border-left: 1px solid var(--rule); }
+.st.hd .tt.a { border-left-color: transparent; }
+.tot { font-weight: 900; font-size: 28px; line-height: 1; letter-spacing: -.04em; }
+.tot.neg { padding: 4px 8px 5px; background: var(--chip); color: var(--down); }
+.tt small { font-weight: 700; font-size: 13px; line-height: 1; white-space: nowrap; }
+.st .sum, .st .arw, .more { display: none; }
+
+/* 6. foot */
+.foot { margin: 0 48px; padding: 22px 0 32px; font-size: 14px; font-weight: 500; }
+.foot p { max-width: 640px; }
+.main + .foot { padding-top: 24px; }
+
+/* the phone: the same parts, set for one hand. No bar at the foot: this page has no key. */
+@media (max-width: 700px) {
+  .top { flex-wrap: wrap; height: auto; padding: 10px 16px 0; gap: 10px; }
+  .mark { font-size: 24px; }
+  .top .gap { display: none; }
+  .region { margin-left: auto; }
+  .region a { padding: 5px 9px 3px 6px; font-size: 12px; gap: 5px; }
+  .region a svg { width: 20px; height: 20px; }
+  .acct { font-size: 14px; gap: 6px; }
+  /* all eight pages show: two rows of four, nothing slides */
+  .nav { order: 9; width: calc(100% + 32px); margin: 0 -16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; font-size: 15px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--bar); }
+  .nav a { display: flex; align-items: center; justify-content: center; height: 44px; padding: 0; border-bottom-width: 0; white-space: nowrap; }
+  .nav a.on { box-shadow: inset 0 -3px 0 var(--ink); }
+
+  /* the head: the two tiles either side of the score, each team's code, name and record under its tile */
+  .head { grid-template-areas: "crumb crumb crumb" "caps caps caps" "ta score tb" "ia fin ib"; grid-template-rows: 44px 28px 88px auto; column-gap: 8px; padding: 0 16px 14px; }
+  .crumb { font-size: 15px; padding-right: 20px; }   /* the back link: 44 high, the head row's own height */
+  .caps { gap: 10px; padding-bottom: 8px; }
+  .caps .lab { font-size: 12px; }
+  .caps b { font-size: 17px; }
+  .tm, .score { display: contents; }
+  .tile { width: 88px; height: 88px; }
+  .tile img { width: 68px; height: 68px; }
+  .tm.a .tile { grid-area: ta; } .tm.b .tile { grid-area: tb; justify-self: end; }
+  .tm.a .id { grid-area: ia; } .tm.b .id { grid-area: ib; text-align: right; }
+  .id { padding-top: 10px; min-width: 0; }
+  .code1 { font-size: 24px; }
+  .sub { flex-direction: column; align-items: flex-start; gap: 5px; margin-top: 6px; font-size: 13px; }
+  .tm.b .sub { align-items: flex-end; }
+  .sub b { font-size: 17px; }
+  .digits { grid-area: score; justify-self: center; align-self: center; gap: 12px; font-size: 76px; }
+  .digits i { width: 18px; height: 9px; }
+  .score .final { grid-area: fin; justify-self: center; align-self: start; margin-top: 12px; }
+  .backdrop { left: 0; right: 0; top: 60px; width: auto; height: 124px; margin-left: 0; }
+
+  .main { margin: 0 16px; }
+  .games { flex-wrap: wrap; height: auto; border-bottom: 0; }
+  .versus { order: -1; flex: 0 0 100%; height: 56px; padding: 0; border-left: 0; border-bottom: 1px solid var(--rule); }
+  .versus > .lab { margin-left: auto; }
+  .you { gap: 9px; margin-right: 0; }
+  .you b { min-width: 48px; height: 36px; font-size: 22px; }
+  .versus > b { font-size: 24px; }
+  .games .game { flex: 0 0 100%; height: 48px; padding: 0; gap: 9px; border-left: 0; border-bottom: 1px solid var(--rule); }
+  .game .lab { min-width: 58px; margin-right: 0; }
+  .game .won, .game .len { font-size: 16px; }
+  .tabs { column-gap: 0; height: 48px; margin-top: 6px; }
+  .tab, .tab:first-child { justify-self: stretch; justify-content: center; font-size: 13px; }
+
+  /* an event is a short bar with its mark and name, then the two teams either side of the centre line, a player a
+     line, his count after his name. The left team's names start 16 in; the right team's start by the centre. */
+  .ev { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
+  .ev .c { grid-column: 1 / -1; justify-content: center; gap: 9px; height: 38px; padding: 0; font-size: 14px; }
+  .ev .c .mk { width: 28px; height: 28px; } .ev .c .mk svg { width: 20px; height: 20px; }
+  .ev .s { grid-row: 2; flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: center; gap: 2px; padding: 8px 8px 9px 0; }
+  .ev .s.a { grid-column: 1; border-right: 1px solid var(--rule); }
+  .ev .s.b { grid-column: 2; padding: 8px 0 9px 12px; }
+  .pl { gap: 4px; height: 26px; margin-left: -5px; padding: 0 0 0 5px; font-size: 15px; }
+  .pl.mine { padding-right: 5px; }
+  .pl i { width: 5px; height: 16px; }
+  .pl .pname { font-size: 14px; }
+  /* no role marks beside a name on a phone (Home's): two names would not fit side by side with them */
+  .ev .pl > svg { display: none; }
+  /* the longest name (MKOI BrokenBlade) keeps its size: it breaks under its code, and its count drops a line */
+  .e1 { display: flex; flex-wrap: wrap; gap: 2px 6px; }
+  /* a coach's games sit under his name, in line with his team */
+  .e1.co { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
+  .e1.co .gms { padding: 0 0 3px 9px; }
+  .ev .pl { flex-wrap: wrap; max-width: 100%; height: auto; min-height: 26px; row-gap: 2px; padding-top: 4px; padding-bottom: 4px; }
+  .gms { gap: 7px; font-size: 13px; }
+  .ev .s .none { align-self: flex-end; margin: 0; }
+  .ev .s.b .none { align-self: flex-start; }
+
+  /* Player stats as rows: the role's icon in the spine; each side its player, team over name, his games in order under
+     the name, and his series total against the centre. A row opens on a tap, and ends in the arrow that says so
+     (Schedule's). The opened row adds a line a game: champion, K/D/A and points, both teams about the game. */
+  .st { grid-template-columns: minmax(0, 1fr) 36px 28px 36px minmax(0, 1fr) 12px; min-height: 64px; }
+  .st.hd { display: none; }
+  .st .c .lab { display: none; }
+  .gc, .gh { display: none; }
+  .tt.a { border-left: 0; }
+  .half.b .who { padding: 0 0 0 6px; }
+  .st .pl { display: grid; grid-template-columns: auto auto 1fr; grid-template-areas: "i code eo" "i name name" "i sum sum"; justify-content: start; align-items: center; column-gap: 0; row-gap: 3px; height: auto; padding: 5px 0 5px 5px; }
+  .st .pl.mine { padding-right: 5px; }
+  .st .pl > svg { display: none; }
+  .st .pl i { grid-area: i; align-self: stretch; height: auto; margin-right: 6px; }
+  .st .pl .code { grid-area: code; font-size: 13px; font-weight: 800; }
+  .eo.wide { display: none; }
+  .st .pl .eo.tight { grid-area: eo; display: block; justify-self: start; margin-left: 7px; font-size: 13px; }
+  .st .pl .pname { grid-area: name; font-size: 13px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .st .sum { grid-area: sum; display: block; font-weight: 600; font-size: 13px; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .st .arw { display: block; align-self: center; justify-self: end; font-weight: 800; font-size: 20px; line-height: 1; }
+  .st.open { border-bottom: 0; }
+  .st.open .arw { transform: rotate(90deg); }
+  .tot { font-size: 22px; }
+  .tot.neg { padding: 3px 3px 4px; }
+  .tt small { font-size: 12px; }
+  .more { display: block; padding: 0 12px 8px 0; background: var(--bar); border-bottom: 1px solid var(--rule); }
+  .st.open { background: var(--bar); }
+  .st.open .c { background: none; }
+  .ml { display: grid; grid-template-columns: minmax(0, 1fr) 44px 28px 30px 28px 44px minmax(0, 1fr); align-items: center; column-gap: 5px; height: 36px; border-top: 1px solid var(--rule); }
+  .ml.hd { height: 24px; border-top: 0; }
+  .ml .lab { font-size: 12px; text-align: center; }
+  .ml .ch { font-weight: 600; font-size: 14px; line-height: 1; white-space: nowrap; }
+  .ml .kda { font-size: 14px; }
+  .ml .p { min-width: 28px; height: 26px; font-size: 16px; }
+
+  .foot { margin: 0 16px; padding: 20px 0 26px; font-size: 13px; }
+}
+/* The foot's links, on every page (fix round three): Help, Privacy, Terms at the right of Riot's notice. */
+.foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; }
+.foot nav { flex: none; display: flex; gap: 26px; font-weight: 600; font-size: 15px; white-space: nowrap; }
+.foot nav a { color: inherit; text-decoration: none; }
+@media (max-width: 760px) {
+  .foot { flex-direction: column-reverse; gap: 6px; }
+  .foot nav { gap: 28px; }
+  .foot nav a { display: flex; align-items: center; height: 44px; }
+}
+</style>
+</head>
+<body>
+<!-- The marks of the scoring lines, drawn for Flol in the approved picture (../../approved/series/series.html), their shapes unchanged.
+     Deathless cuts its slash out with a mask, so it stands on any tile. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-fb" viewBox="0 0 16 16"><path d="M8 1.5S3.5 7 3.5 10.2a4.5 4.5 0 0 0 9 0C12.5 7 8 1.5 8 1.5z" fill="currentColor"/></symbol>
+  <symbol id="i-solo" viewBox="0 0 16 16"><path d="M1 6.3h1.5L7 8l-4.5 1.7H1zM15 6.3h-1.5L9 8l4.5 1.7H15z" fill="currentColor"/><path d="M8 2.5v2.2M8 11.3v2.2M5.5 3.5l1 1.5M10.5 3.5l-1 1.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3"/></symbol>
+  <symbol id="i-steal" viewBox="0 0 16 16"><path d="M9.8 1 3 9h4l-1 6 7-8.5H8.8z" fill="currentColor"/></symbol>
+  <symbol id="i-gold" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM8 4.3l3 3.2H9.2v4H6.8v-4H5z" fill="currentColor"/></symbol>
+  <symbol id="i-none" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1.5a5.5 5.5 0 0 0-5.5 5.5c0 1.7.8 3 2 3.9V13h7v-2.1c1.2-.9 2-2.2 2-3.9A5.5 5.5 0 0 0 8 1.5zM5.7 6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM10.3 6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z" fill="currentColor" mask="url(#k-none)"/><mask id="k-none"><rect width="16" height="16" fill="#fff"/><path d="M2 14.5 14 1.5" fill="none" stroke="#000" stroke-width="4"/></mask><path d="M2 14.5 14 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-multi" viewBox="0 0 16 16"><path d="M8 1l1.8 4.3L14.5 5.7 11 8.8l1 4.7L8 11l-4 2.5 1-4.7L1.5 5.7l4.7-.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tower" viewBox="0 0 16 16"><path d="M4 1.5h2v2h1.5v-2h1v2H10v-2h2V6l-1.5 1.5V13H13v1.5H3V13h2.5V7.5L4 6z" fill="currentColor"/></symbol>
+  <symbol id="i-drake" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.5 12.5 3.5 7 2.5 1.5 7 5l4.5-1 3.5 4-3.5 1.5 2 3-5.5-1L6 14.5 5 11.5zM9.8 6.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" fill="currentColor"/></symbol>
+  <symbol id="i-baron" viewBox="0 0 16 16"><path d="M1 9.5C3 6.5 5.3 5 8 5s5 1.5 7 4.5C13 12.5 10.7 14 8 14s-5-1.5-7-4.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="9.5" r="2.2" fill="currentColor"/><path d="M3 .8 5.2 4.8 2.8 5.5zM8 0l1.3 4H6.7zM13 .8l-2.2 4 2.400.7z" fill="currentColor"/></symbol>
+  <symbol id="i-elder" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path fill-rule="evenodd" transform="translate(2.6 2.6) scale(.68)" d="M1.5 12.5 3.5 7 2.5 1.5 7 5l4.5-1 3.5 4-3.5 1.5 2 3-5.5-1L6 14.5 5 11.5zM9.8 6.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" fill="currentColor"/></symbol>
+  <symbol id="i-quick" viewBox="0 0 16 16"><circle cx="8" cy="9.5" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 9.5V6.8M6.3 1.5h3.4M8 1.5v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+</svg>
+<div class="page" id="page"></div>
+<script>
+(function () {
+  const H = window.HOME, D = H.data, lck = H.region === "lck";
+  const TAB = new URLSearchParams(location.search).get("t") === "players" ? "players" : "events";
+  const col = (t) => H.teamColour[t];
+  const page = (lec, tab) => "series.html" + (lec || tab === "players" ? "?" : "") + [lec ? "r=lec" : "", tab === "players" ? "t=players" : ""].filter(Boolean).join("&");
+  const fmt = (x) => String(x).replace("-", "−");
+  const sum = (xs) => xs.reduce((s, x) => s + x, 0);
+
+  // The series. The LCK's is the approved picture's (../../approved/series/series.html): a made-up LCK Cup Week 3,
+  // T1 2–0 DK. The LEC's is a matching set: Week 3's G2 v KC, G2 2–0, its points Following's (Caps 12, Caliste 7,
+  // Mikyx 5) and each game's kills the other side's deaths.
+  // A game of a player's: [champion, K, D, A, gold lead at 15, solo kills, first blood, multikill (1 quadra, 2 penta), steals].
+  // A game of a coach's: [first tower, most drakes, most barons, most elders, quick win]. Records are as of now.
+  // eo: each player's effective ownership for the week, in percent (fixes-2's and Stats' owned where they hold one).
+  const S = {
+    lck: { a: "T1", b: "DK", what: "Best of 3 · LCK Cup · Week 3", when: "16 Jan 10:30am", average: 14,
+      eo: { Doran: 18, Oner: 22, Faker: 46, Peyz: 33, Keria: 47, kkOma: 18, Siwoo: 12, Lucid: 5, ShowMaker: 9, Aiming: 8, BeryL: 7, cvMax: 3 },
+      games: [{ w: "T1", len: "31:42" }, { w: "T1", len: "27:10" }],
+      T1: { name: "T1", rec: "5–1", coach: ["kkOma", [[1, 1, 0, 0, 0], [1, 1, 1, 0, 0]]],
+        p: [["top", "Doran", [["K'Sante", 2, 1, 7, 1, 0, 0, 0, 0], ["Rumble", 3, 0, 6, 1, 0, 0, 0, 0]]],
+          ["jng", "Oner", [["Viego", 3, 2, 9, 1, 0, 0, 0, 0], ["Xin Zhao", 2, 2, 8, 1, 0, 0, 0, 1]]],
+          ["mid", "Faker", [["Orianna", 5, 1, 9, 1, 0, 1, 0, 0], ["Sylas", 7, 0, 6, 1, 1, 0, 0, 0]]],
+          ["bot", "Peyz", [["Kalista", 6, 1, 5, 1, 0, 0, 0, 0], ["Varus", 5, 0, 7, 1, 0, 0, 0, 0]]],
+          ["sup", "Keria", [["Rell", 0, 3, 12, 0, 0, 0, 0, 0], ["Nautilus", 1, 2, 13, 1, 0, 0, 0, 0]]]] },
+      DK: { name: "Dplus KIA", rec: "3–3", coach: ["cvMax", [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]],
+        p: [["top", "Siwoo", [["Jax", 2, 3, 2, 1, 1, 0, 0, 0], ["Gnar", 1, 2, 3, 1, 0, 1, 0, 0]]],
+          ["jng", "Lucid", [["Sejuani", 1, 3, 4, 0, 0, 0, 0, 0], ["Maokai", 0, 5, 2, 0, 0, 0, 0, 0]]],
+          ["mid", "ShowMaker", [["Taliyah", 2, 2, 3, 0, 0, 0, 0, 0], ["Azir", 1, 4, 2, 0, 0, 0, 0, 0]]],
+          ["bot", "Aiming", [["Ezreal", 3, 3, 2, 0, 0, 0, 0, 0], ["Zeri", 2, 4, 1, 0, 0, 0, 0, 0]]],
+          ["sup", "BeryL", [["Braum", 0, 5, 5, 0, 0, 0, 0, 0], ["Alistar", 0, 3, 4, 0, 0, 0, 0, 0]]]] } },
+    lec: { a: "G2", b: "KC", what: "Best of 3 · LEC Winter · Week 3", when: "30 Jan 7:15pm", average: 12,
+      eo: { Rooster: 11, Lyncas: 9, Caps: 46, "Hans Sama": 31, Mikyx: 38, "Dylan Falco": 15, Canna: 16, SkewMond: 13, kyeahoo: 5, Caliste: 14, Busio: 8, Reapered: 6 },
+      games: [{ w: "G2", len: "33:05" }, { w: "G2", len: "28:44" }],
+      G2: { name: "G2 Esports", rec: "5–1", coach: ["Dylan Falco", [[1, 0, 1, 0, 0], [1, 1, 1, 0, 0]]],
+        p: [["top", "Rooster", [["Renekton", 3, 2, 5, 1, 1, 0, 0, 0], ["Jayce", 2, 2, 6, 0, 0, 0, 0, 0]]],
+          ["jng", "Lyncas", [["Vi", 2, 2, 9, 1, 0, 1, 0, 0], ["Sejuani", 1, 0, 11, 0, 0, 0, 0, 0]]],
+          ["mid", "Caps", [["Ahri", 7, 0, 10, 1, 1, 0, 0, 0], ["LeBlanc", 6, 2, 8, 1, 1, 0, 0, 0]]],
+          ["bot", "Hans Sama", [["Jinx", 7, 2, 4, 0, 0, 0, 1, 0], ["Kai'Sa", 5, 2, 6, 1, 0, 0, 0, 0]]],
+          ["sup", "Mikyx", [["Rakan", 0, 4, 14, 1, 0, 0, 0, 0], ["Nautilus", 1, 3, 12, 1, 0, 0, 0, 0]]]] },
+      KC: { name: "Karmine Corp", rec: "5–1", coach: ["Reapered", [[0, 1, 0, 0, 0], [0, 0, 0, 0, 0]]],
+        p: [["top", "Canna", [["Gnar", 2, 4, 3, 0, 1, 0, 0, 0], ["K'Sante", 0, 2, 4, 0, 0, 0, 0, 0]]],
+          ["jng", "SkewMond", [["Xin Zhao", 1, 4, 4, 0, 0, 0, 0, 0], ["Viego", 2, 2, 3, 0, 0, 1, 0, 0]]],
+          ["mid", "kyeahoo", [["Azir", 1, 4, 3, 0, 0, 0, 0, 0], ["Taliyah", 1, 4, 2, 0, 0, 0, 0, 0]]],
+          ["bot", "Caliste", [["Ezreal", 6, 2, 4, 1, 1, 0, 0, 0], ["Zeri", 6, 2, 2, 0, 1, 0, 0, 0]]],
+          ["sup", "Busio", [["Braum", 0, 5, 6, 0, 0, 0, 0, 0], ["Alistar", 0, 5, 5, 0, 0, 0, 0, 0]]]] } },
+  }[H.region];
+  // Yours: the starters and the coach of the team Home and Pick Team hold (shared.js).
+  const MINE = D.lineup.map((p) => p.name);
+
+  // Points, as the approved picture works them (spec/05): kills +1 per 2 (top, support) or per 3, at most +3; assists +1 per 5,
+  // at most +3; deaths −1 per 3, per 4 for supports, at most −3; +1 each for a gold lead at 15, a solo kill, first blood,
+  // a deathless game, a quadra and a steal, +2 a penta. A series scores its best 2 games. A coach: +1 a line, +3 a series
+  // win, −1 a loss.
+  const cap = (x) => Math.max(-3, Math.min(3, x));
+  function pts(role, g) {
+    if (!g) return null;
+    const [, k, d, a, gold, solo, fb, multi, steal] = g, kd = role === "top" || role === "sup" ? 2 : 3;
+    return cap(Math.floor(k / kd)) + cap(Math.floor(a / 5)) - cap(Math.floor(d / (role === "sup" ? 4 : 3))) + gold + solo + fb + (d === 0 ? 1 : 0) + multi + steal;
+  }
+  const best2 = (xs) => xs.map((x, i) => [x, i]).filter(([x]) => x !== null).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 2).map((x) => x[1]);
+  function model(code) {
+    const t = S[code], wins = S.games.filter((g) => g.w === code).length;
+    const rows = t.p.map(([rl, nm, gs]) => { const ps = gs.map((g) => pts(rl, g)), c = best2(ps); return { rl, nm, gs, ps, c, total: sum(c.map((i) => ps[i])) }; });
+    const [nm, gs] = t.coach, ps = gs.map(sum), c = best2(ps), sw = wins === 2 ? 3 : -1;
+    return { code, rows, coach: { rl: "coach", nm, gs, ps, c, sw, total: sum(c.map((i) => ps[i])) + sw } };
+  }
+  const A = model(S.a), B = model(S.b);
+  const wa = S.games.filter((g) => g.w === S.a).length, wb = S.games.length - wa;
+  // You (spec/12): your starters' and your coach's points from the series, no Captain's x1.5, so it adds up from the page.
+  const YOU = sum([A, B].flatMap((m) => [...m.rows, m.coach]).filter((r) => MINE.includes(r.nm)).map((r) => r.total));
+
+  // A crest. The ones that sink into a region's ground get the pale disc (Home's list).
+  const SINK = { DK: 1, KC: 1, MKOI: 1 };
+  const crest = (t) => `<span class="cr${SINK[t] ? " sink" : ""}"><img src="${H.crest(t)}" alt=""></span>`;
+  // A role's icon, all of it in the ink of the line it stands on. The Jungle mark's thin blades carry a hairline (Home's).
+  const role = (slot, size) => { const s = H.roleIcon(slot, size, "currentColor"); return slot === "jng" ? s.replace(/<path /g, '<path stroke="currentColor" stroke-width="1" stroke-linejoin="round" ') : s; };
+  // A player: role icon, his team's bar, team then name. No Captain's C on this page (spec/12). `more` is the phone's
+  // line of his games.
+  const pl = (t, rl, n, more) => `<span class="pl${MINE.includes(n) ? " mine" : ""}"${MINE.includes(n) ? ' title="Yours"' : ""}>${role(rl, 20)}<i style="background:${col(t)}"></i><span class="code">${t}</span><span class="pname">${n}</span>${more || ""}</span>`;
+  const mk = (id) => `<span class="mk" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#i-${id}"/></svg></span>`;
+  const ln = (id, word) => `<svg class="ln" viewBox="0 0 16 16" role="img" aria-label="${word}"><use href="#i-${id}"/></svg>`;
+  const dash = '<span class="none" aria-label="None">—</span>';
+
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  // The backdrop is one box behind the head figure, the same size in both regions (Home's: BW by BH).
+  const BW = 704, BH = 210;
+  // The LCK's: Home's two slow brush strokes, here laid across the score, torn at both ends.
+  let uid = 0;
+  function stroke(fill, x0, y0, x1, y1, W, bend, seed) {
+    const r = rng(seed), dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+    const cx = (x0 + x1) / 2 + nx * bend, cy = (y0 + y1) / 2 + ny * bend;
+    const pt = (t) => { const u = 1 - t; return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]; };
+    const nrm = (t) => { const u = 1 - t, tx = 2 * u * (cx - x0) + 2 * t * (x1 - cx), ty = 2 * u * (cy - y0) + 2 * t * (y1 - cy), l = Math.hypot(tx, ty); return [-ty / l, tx / l]; };
+    const ribbon = (off, a, b, wid) => {
+      const N = 18, up = [], lo = []; let wob = 0;
+      for (let k = 0; k <= N; k++) {
+        const s = k / N, t = a + (b - a) * s, w = wid(s), p = pt(t), q = nrm(t), o = off * (1 - 0.3 * t * t);
+        wob += (r() - 0.5) * w * 0.22;
+        up.push([p[0] + q[0] * (o + w + wob), p[1] + q[1] * (o + w + wob)]);
+        lo.unshift([p[0] + q[0] * (o - w + wob), p[1] + q[1] * (o - w + wob)]);
+      }
+      return "M" + up.concat(lo).map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
+    };
+    const n = Math.max(7, Math.round(W / 11)), gapN = Math.max(4, Math.round(W / 22));
+    let body = "", gaps = "";
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1), e = Math.abs(2 * u - 1), hw = W / n * (1.1 + r() * 0.9);
+      const a = r() * 0.08 + e * e * 0.05, b = 1 - r() * 0.3 - Math.pow(e, 1.5) * 0.14;
+      body += ribbon((u - 0.5) * W * 0.94, a, b, (s) => hw * Math.pow(Math.min(1, s * 16), 0.5) * Math.pow(Math.min(1, (1 - s) * 3.2), 1.25));
+    }
+    for (let g = 0; g < gapN; g++) { const a = 0.42 + r() * 0.36, w = W * (0.012 + r() * 0.03); gaps += ribbon((r() - 0.5) * W * 0.86, a, 1.04, (s) => w * Math.pow(s, 1.4)); }
+    for (let g = 0; g < Math.ceil(gapN / 2); g++) { const b = 0.1 + r() * 0.14, w = W * (0.01 + r() * 0.02); gaps += ribbon((r() - 0.5) * W * 0.8, -0.03, b, (s) => w * Math.pow(1 - s, 1.2)); }
+    const id = "bm" + (uid++);
+    return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-400" y="-400" width="2400" height="1200"><path fill="#fff" d="${body}"/><path fill="#000" d="${gaps}"/></mask><rect x="-400" y="-400" width="2400" height="1200" fill="${fill}" mask="url(#${id})"/>`;
+  }
+  const strokes = () => stroke("var(--motif-b)", 96, 88, 420, 46, 36, 8, 7) + stroke("var(--motif-a)", 60, 146, 720, 92, 112, -10, 23);
+  // The LEC's: Home's angled grid, some of its cells filled, cut off on the slant at both ends.
+  function cells() {
+    const cell = BH / 4, r = rng(4), n = Math.ceil((BW + BH) / cell) + 2, skew = Math.tan(20 * Math.PI / 180) * BH;
+    let out = "";
+    for (let j = 0; j < 4; j++) for (let i = -1; i < n; i++) {
+      const v = r();
+      if (v < 0.42) out += `<rect x="${(i * cell).toFixed(1)}" y="${(j * cell).toFixed(1)}" width="${cell.toFixed(1)}" height="${cell.toFixed(1)}" fill="var(${v < 0.26 ? "--motif-a" : "--motif-b"})"/>`;
+    }
+    return `<clipPath id="gc"><polygon points="${skew.toFixed(1)},0 ${BW},0 ${(BW - skew).toFixed(1)},${BH} 0,${BH}"/></clipPath><g clip-path="url(#gc)"><g transform="translate(${skew.toFixed(1)} 0) skewX(-20)">${out}</g></g>`;
+  }
+  const backdrop = `<div class="backdrop"><svg viewBox="0 0 ${BW} ${BH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${lck ? strokes() : cells()}</svg></div>`;
+
+  const top = `<header class="top">
+    <a class="mark" href="#">Flol</a>
+    <nav class="nav">${D.nav.map((n) => `<a href="#"${n === "Schedule" ? ' class="on"' : ""}>${n}</a>`).join("")}</nav>
+    <span class="gap"></span>
+    <div class="region" role="group" aria-label="Region"><a href="${page(false, TAB)}"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="${page(true, TAB)}"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
+    <a class="acct" href="#"><span>${D.account}</span><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path fill="currentColor" d="M0 0h10L5 7z"/></svg></a>
+  </header>`;
+
+  // The head. A team's name is said only where it is more than its code.
+  const team = (code, side, won) => { const t = S[code];
+    return `<div class="tm ${side}${won ? "" : " lost"}"><span class="tile" style="--tc:${col(code)}"><img src="${H.crest(code)}" alt=""></span>
+      <div class="id"><div class="code1">${code}</div><div class="sub">${t.name === code ? "" : `<span>${t.name}</span>`}<b aria-label="Won ${t.rec.split("–")[0]}, lost ${t.rec.split("–")[1]}">${t.rec}</b></div></div></div>`; };
+  const head = `<section class="head">
+    <a class="crumb" href="schedule.html${lck ? "" : "?r=lec"}"><span class="lnk back">Schedule</span></a>
+    <div class="caps"><span class="lab">${S.what}</span><b>${S.when}</b></div>
+    ${team(S.a, "a", wa > wb)}
+    <div class="score">${backdrop}<div class="digits" aria-label="${S.a} ${wa}, ${S.b} ${wb}"><span class="${wa > wb ? "won" : "lost"}">${wa}</span><i></i><span class="${wb > wa ? "won" : "lost"}">${wb}</span></div><span class="final">Final</span></div>
+    ${team(S.b, "b", wb > wa)}
+  </section>`;
+
+  // A cell a game: who won, how long, its VOD on lolesports. Then You beside the Average.
+  const game = (g, i) => `<div class="game"><span class="lab">Game ${i + 1}</span><i class="gi" style="background:${col(g.w)}"></i>${crest(g.w)}<span class="won">${g.w} won</span><span class="len">${g.len}</span><a class="lnk out" href="#">VOD</a></div>`;
+  const games = `<div class="games">${S.games.map(game).join("")}<div class="versus"><span class="you"><span class="lab">You</span><b>${YOU}</b></span><span class="lab">Average</span><b>${S.average}</b></div></div>`;
+
+  const tabs = `<nav class="tabs" aria-label="Series">${[["events", "Events"], ["players", "Player stats"]].map((t) => `<a class="tab${t[0] === TAB ? " on" : ""}" href="${page(!lck, t[0])}"${t[0] === TAB ? ' aria-current="page"' : ""}>${t[1]}</a>`).join("")}</nav>`;
+  const sides = `<div class="sides" aria-hidden="true"><i style="--tc:${col(S.a)}"></i><i style="--tc:${col(S.b)}"></i></div>`;
+
+  // Events (the first tab): a row a scoring line somebody earned, as FPL lists a finished match's. A name once, with its
+  // count when over one, `Faker (2)`; a coach's line names him and its games, `kkOma Game 1 Game 2` (spec/12). A side
+  // that didn't earn it shows a dash by the centre.
+  const EV = [["fb", "First blood", (x) => x[6]], ["solo", "Solo kills", (x) => x[5]], ["steal", "Steals", (x) => x[8]], ["multi", "Quadras", (x) => (x[7] === 1 ? 1 : 0)], ["multi", "Pentas", (x) => (x[7] === 2 ? 1 : 0)], ["gold", "Gold lead at 15", (x) => x[4]], ["none", "Deathless", (x) => (x[2] === 0 ? 1 : 0)]];
+  const CL = [["tower", "First tower"], ["drake", "Most drakes"], ["baron", "Most barons"], ["elder", "Most elders"], ["quick", "Quick win"]];
+  function events() {
+    const e1 = (chip, more, co) => `<span class="e1${co ? " co" : ""}">${chip}${more ? `<span class="gms">${more}</span>` : ""}</span>`;
+    const who = (code) => { const u = S[code];
+      return [...EV.map(([, , f]) => u.p.map((p) => [p, sum(p[2].map((g) => (g ? f(g) : 0)))]).filter((x) => x[1] > 0).map(([p, n]) => e1(pl(code, p[0], p[1]), n > 1 ? `<span>(${n})</span>` : "")).join("")),
+        ...CL.map((_, j) => { const gs = S.games.map((_, i) => (u.coach[1][i] && u.coach[1][i][j] ? `<span>Game ${i + 1}</span>` : "")).join(""); return gs && e1(pl(code, "coach", u.coach[0]), gs, true); })]; };
+    const a = who(S.a), b = who(S.b), W = [...EV, ...CL];
+    let ruled = false;
+    return W.map(([id, word], k) => { if (!a[k] && !b[k]) return ""; const rule = k >= EV.length && !ruled; if (rule) ruled = true;
+      return `<div class="ev${rule ? " ruled" : ""}"><div class="s a">${a[k] || dash}</div><div class="c">${mk(id)}<span>${word}</span></div><div class="s b">${b[k] || dash}</div></div>`; }).join("");
+  }
+
+  // Player stats (the second tab): a row a role. The left team: the player, a cell a game, the series total; the right
+  // team: the total, the player, a cell a game. On a phone the cells are behind a tap: the Mid row is drawn opened.
+  function players() {
+    const p = (r, i) => `<span class="p${r.ps[i] < 0 ? " neg" : ""}">${fmt(r.ps[i])}</span>`;
+    const kda = (g) => `<span class="kda" aria-label="Kills ${g[1]}, deaths ${g[2]}, assists ${g[3]}">${g[1]}/${g[2]}/${g[3]}</span>`;
+    const cell = (r, i) => { const g = r.gs[i];
+      const what = r.rl === "coach" ? `<span class="lines">${g ? g.map((x, j) => (x ? ln(CL[j][0], CL[j][1]) : "")).join("") : dash}</span>` : `<span class="ch">${g[0]}</span>${kda(g)}`;
+      return `<div class="gc${r.c.includes(i) ? "" : " drop"}">${what}${p(r, i)}</div>`; };
+    const half = (m, r, side) => { const inOrder = r.ps.map((x, i) => (x === null ? "" : `G${i + 1} ${fmt(x)}`)).filter(Boolean).join(" · ");
+      const eo = (c) => `<span class="eo ${c}" title="Effective ownership" aria-label="Effective ownership ${S.eo[r.nm]}%">${S.eo[r.nm]}%</span>`;
+      const who = `<div class="who">${pl(m.code, r.rl, r.nm, `${eo("tight")}<span class="sum">${inOrder}</span>`)}${eo("wide")}</div>`, gs = S.games.map((_, i) => cell(r, i)).join("");
+      return `<div class="half ${side}">${who}${gs}</div>`; };
+    const tot = (r, side) => `<div class="tt ${side}"><span class="tot${r.total < 0 ? " neg" : ""}">${fmt(r.total)}</span>${r.sw ? `<small>${r.sw > 0 ? "W +3" : "L −1"}</small>` : ""}</div>`;
+    const spine = (rl) => `<div class="c">${role(rl, 26)}<span class="lab">${H.ROLE_NAME[rl]}</span></div>`;
+    // the phone's opened row: a line a game, both teams about the game, under the heads K D A
+    const more = (ra, rb) => `<div class="more"><div class="ml hd"><span></span><span class="lab">K D A</span><span></span><span></span><span></span><span class="lab">K D A</span><span></span></div>${S.games.map((_, i) => `<div class="ml"><span class="ch">${ra.gs[i][0]}</span>${kda(ra.gs[i])}${p(ra, i)}<span class="lab">G${i + 1}</span>${p(rb, i)}${kda(rb.gs[i])}<span class="ch">${rb.gs[i][0]}</span></div>`).join("")}</div>`;
+    const row = (ra, rb, ruled) => { const open = ra.rl === "mid";
+      return `<div class="st${ruled ? " ruled" : ""}${open ? " open" : ""}">${half(A, ra, "a")}${tot(ra, "a")}${spine(ra.rl)}${tot(rb, "b")}${half(B, rb, "b")}<span class="arw" aria-hidden="true">›</span></div>${open ? more(ra, rb) : ""}`; };
+    const gh = (code, side) => `<div class="half ${side}"><div class="who"></div>${S.games.map((g, i) => `<div class="gh"><span class="lab">Game ${i + 1}</span><span class="lab">K D A</span><span class="w ${g.w === code ? "won" : "lost"}" aria-label="${g.w === code ? "Won" : "Lost"}">${g.w === code ? "W" : "L"}</span></div>`).join("")}</div>`;
+    const hd = `<div class="st hd">${gh(S.a, "a")}<div class="tt a"><span class="lab">Series</span></div><div class="c"></div><div class="tt b"><span class="lab">Series</span></div>${gh(S.b, "b")}</div>`;
+    return hd + A.rows.map((r, i) => row(r, B.rows[i])).join("") + row(A.coach, B.coach, true);
+  }
+
+  document.getElementById("page").innerHTML = top + head
+    + `${sides}<main class="main">${games}${tabs}<section class="board" aria-label="${TAB === "events" ? "Events" : "Player stats"}">${TAB === "events" ? events() : players()}</section></main>`
+    + `<footer class="foot"><p>${H.riot}</p><nav aria-label="Flol"><a href="#">Help</a><a href="#">Privacy</a><a href="#">Terms</a></nav></footer>`;
+})();
+</script>
+</body>
+</html>

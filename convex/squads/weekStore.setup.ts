@@ -7,7 +7,7 @@ import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
 import { api, internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
-import { gameweeksOf } from "../gameweeks/gameweek";
+import { settledGameweeksOf } from "../world/gameweekSettings";
 import { world as signUpWorld } from "../signIn/store.setup";
 import { pricedPickOf, requireSeasonById, type SeasonFile } from "../world/season";
 import { LCK, MADE_UP_2027 } from "../world/season.fixture";
@@ -87,6 +87,6 @@ export const weekOf = (t: ReturnType<typeof convexTest>, entry: Id<"entries">, g
 /** An entry's free transfers and hits for `gameweek`, its season read for it. */
 export async function weekTransfers(ctx: QueryCtx, entry: Doc<"entries">, gameweek: number) {
   const { season, competition } = await requireSeasonById(ctx, entry.season, `Entry ${entry._id}`);
-  const { free, hits, hit } = await transfersAt(ctx, season, await gameweeksOf(ctx, entry.season), entry, gameweek, competition.timeZone);
+  const { free, hits, hit } = await transfersAt(ctx, await settledGameweeksOf(ctx, season), entry, gameweek, competition.timeZone);
   return { free, hits, hit };
 }

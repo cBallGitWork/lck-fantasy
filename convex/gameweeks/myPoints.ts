@@ -11,7 +11,8 @@ import { bestGames } from "../scoring/series";
 import { entryOf, requireSignedIn } from "../signIn/store";
 import { allPicks, coachKey, pickKey, type PlayerRole, type Squad } from "../squads/squad";
 import type { StoredPickSeries } from "../stats/storedSeries";
-import { findSeason, pickName, seasonArgs, settingsOf } from "../world/season";
+import { settledGameweeksOf, withSettings } from "../world/gameweekSettings";
+import { findSeason, pickName, seasonArgs } from "../world/season";
 import { isFinalSeries } from "../world/series";
 import { teamCodesOf } from "../world/teams";
 import { deadlinePassed, gameweeksOf } from "./gameweek";
@@ -98,7 +99,7 @@ export const playedGames = query({
     const row = gameweeks.find((one) => one.number === gameweek);
     const at = await now(ctx);
     if (row === undefined || !deadlinePassed(row.deadline, at)) return null;
-    const rules = scoringRulesOf(settingsOf(season, row).settings);
+    const rules = scoringRulesOf((await withSettings(ctx, season, row)).runsUnder.settings);
     const codes = await teamCodesOf(ctx, competition.name);
     const final = row.state === "final";
     const played = await seriesInGameweek(ctx, row, gameweeks.find((one) => one.number === gameweek + 1) ?? null, codes);
@@ -137,7 +138,7 @@ export const myWeekPoints = query({
     if (found === null || entry === null) return null;
     const { season, competition } = found;
     const at = await now(ctx);
-    const gameweeks = await gameweeksOf(ctx, season._id);
+    const gameweeks = await settledGameweeksOf(ctx, season);
     const mine = gameweeks.filter((one) => one.number >= entry.firstGameweek && deadlinePassed(one.deadline, at));
     const latest = mine.at(-1);
     const team = { teamName: entry.teamName, banner: entry.banner ?? null, simNow: isSim() ? at : null };
@@ -145,8 +146,8 @@ export const myWeekPoints = query({
     const weeks = { first: entry.firstGameweek, latest: latest.number };
     const row = gameweek === undefined ? latest : mine.find((one) => one.number === gameweek);
     if (row === undefined) return { ...team, weeks, week: null };
-    const { settings } = settingsOf(season, row);
-    const scoring = await entryWeek(ctx, season, gameweeks, entry, row.number, settings.buffs, competition.timeZone);
+    const { settings } = row.runsUnder;
+    const scoring = await entryWeek(ctx, gameweeks, entry, row.number, settings.buffs, competition.timeZone);
     if (scoring === null) throw new Error(`Entry ${entry._id} has no squad for gameweek ${row.number}.`);
     const { squad, armband, buff, hits } = scoring.week;
     const { captainMultiplier, hitPoints, series } = scoringRulesOf(settings);

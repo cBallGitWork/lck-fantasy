@@ -6,8 +6,7 @@ import type { QueryCtx } from "../_generated/server";
 import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { ENTRIES_PER_PAGE, storedGameweek } from "./pointsStore";
 import { BRO_SQUAD, KRX_OE_ID, settleAll, T1_SQUAD, fourTransfers, world, type Row } from "./pointsStore.fixture";
-import { gameweekOf } from "./gameweek";
-import { patchGameweek } from "./gameweek.setup";
+import { changeKeptSettings, patchGameweek } from "./gameweek.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import { lckOeId, storeTeam } from "../world/teams.fixture";
 import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
@@ -69,12 +68,7 @@ describe("a series' points from stored games (#503)", () => {
     const { t, season, entry } = await world();
     const ace = await entry("Ace", BRO_SQUAD);
     const before = await t.action(store.weekPointsOf, { season, gameweek: 1, entry: ace });
-    await t.run(async (ctx) => {
-      const row = await gameweekOf(ctx, season, 1);
-      const { settings, stages } = row.ranUnder!;
-      const player = { ...settings.scoring.player, deathless: { on: true, points: 4 } };
-      await ctx.db.patch(row._id, { ranUnder: { settings: { ...settings, scoring: { ...settings.scoring, player } }, stages } });
-    });
+    await changeKeptSettings(t, season, 1, (settings) => ({ ...settings, scoring: { ...settings.scoring, player: { ...settings.scoring.player, deathless: { on: true, points: 4 } } } }));
     const after = await t.action(store.weekPointsOf, { season, gameweek: 1, entry: ace });
     const morgan = (week: typeof before) => week.mine!.picks.find((one) => one.pick.handle === "Morgan")!.points;
     // Morgan's game 1 was deathless: 3 more points.

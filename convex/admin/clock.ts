@@ -5,9 +5,9 @@
 import { v } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
-import { gameweeksOf } from "../gameweeks/gameweek";
 import { refuse } from "../refusal";
 import { transferWeek } from "../squads/storedWeek";
+import { settledGameweeksOf } from "../world/gameweekSettings";
 import { competitionByName } from "../world/season";
 import { MS_PER_MINUTE } from "../../shared/time";
 import { nextMidnight } from "../../shared/zone";
@@ -97,18 +97,18 @@ export async function playToNextStop(ctx: MutationCtx, competition: string): Pro
   return { from, to };
 }
 
-/** The competition's seasons, each with its gameweeks. */
+/** The competition's seasons, each with its gameweeks and their settings. */
 export async function seasonsOf(ctx: QueryCtx, name: string) {
   const competition = await competitionByName(ctx, name);
   if (competition === null) return [];
   const seasons = await ctx.db.query("seasons").withIndex("by_competition", (q) => q.eq("competition", competition._id)).collect();
-  return Promise.all(seasons.map(async (season) => ({ season, zone: competition.timeZone, gameweeks: await gameweeksOf(ctx, season._id) })));
+  return Promise.all(seasons.map(async (season) => ({ season, zone: competition.timeZone, gameweeks: await settledGameweeksOf(ctx, season) })));
 }
 
 /** When each later split's transfers open after `from` (spec/03, Between the splits). */
 async function splitWindows(ctx: QueryCtx, competition: string, from: number): Promise<number[]> {
   return (await seasonsOf(ctx, competition))
-    .flatMap(({ season, zone, gameweeks }) => gameweeks.map((gameweek) => transferWeek(season, gameweeks, gameweek, { firstGameweek: 1 }, zone)))
+    .flatMap(({ zone, gameweeks }) => gameweeks.map((gameweek) => transferWeek(gameweeks, gameweek, { firstGameweek: 1 }, zone)))
     .filter((week) => week.opensSplit && week.opensAt > from)
     .map((week) => week.opensAt);
 }

@@ -1,0 +1,69 @@
+// The settings each gameweek runs under (spec/10, Stages and their settings): its season's until its
+// deadline, then those it kept. Held apart from the gameweek's row, in `gameweekSettings`, so the many
+// reads of a gameweek row, such as the minute deadline job's, stay small (#888); what scores, prices
+// or checks a gameweek reads them joined on, a season's at once.
+import type { Infer } from "convex/values";
+import type { Doc, Id } from "../_generated/dataModel";
+import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { gameweekOf, gameweeksOf } from "../gameweeks/gameweek";
+import type { ranUnder } from "./seasonSettings";
+
+/** A gameweek's settings and stages. */
+export type RanUnder = Infer<typeof ranUnder>;
+
+/** A gameweek row with the settings it runs under joined on. */
+export type SettledGameweek = Doc<"gameweeks"> & { runsUnder: RanUnder };
+
+/** A season's gameweeks in number order, each with its settings: two reads, whatever their number. */
+export async function settledGameweeksOf(ctx: QueryCtx, season: Doc<"seasons">): Promise<SettledGameweek[]> {
+  const rows = await ctx.db.query("gameweekSettings").withIndex("by_gameweek", (q) => q.eq("season", season._id)).collect();
+  const kept = new Map(rows.map((row) => [row.gameweek, ranUnderOf(row)]));
+  return (await gameweeksOf(ctx, season._id)).map((gameweek) => settle(season, gameweek, kept.get(gameweek.number)));
+}
+
+/** A season's gameweek by its number with its settings; one that isn't stored is a broken call, said so. */
+export async function settledGameweekOf(ctx: QueryCtx, season: Doc<"seasons">, number: number): Promise<SettledGameweek> {
+  return withSettings(ctx, season, await gameweekOf(ctx, season._id, number));
+}
+
+/** A gameweek row already read, with its settings. */
+export async function withSettings(ctx: QueryCtx, season: Doc<"seasons">, gameweek: Doc<"gameweeks">): Promise<SettledGameweek> {
+  return settle(season, gameweek, await keptSettings(ctx, gameweek));
+}
+
+/** Its season's settings stand in on a row stored before gameweeks kept theirs (#533). */
+const settle = (season: Doc<"seasons">, gameweek: Doc<"gameweeks">, kept: RanUnder | undefined): SettledGameweek => ({
+  ...gameweek,
+  runsUnder: kept ?? gameweek.ranUnder ?? { settings: season.settings, stages: season.stages },
+});
+
+const ranUnderOf = (row: Doc<"gameweekSettings">): RanUnder => ({ settings: row.settings, stages: row.stages });
+
+/** The settings a gameweek keeps: its `gameweekSettings` row, or the copy on its own row until
+ *  `moveSettingsOut` has moved it; undefined where it keeps none. */
+export async function keptSettings(ctx: QueryCtx, gameweek: Doc<"gameweeks">): Promise<RanUnder | undefined> {
+  const row = await settingsRow(ctx, gameweek.season, gameweek.number);
+  return row === null ? gameweek.ranUnder : ranUnderOf(row);
+}
+
+const settingsRow = (ctx: QueryCtx, season: Id<"seasons">, gameweek: number) =>
+  ctx.db.query("gameweekSettings").withIndex("by_gameweek", (q) => q.eq("season", season).eq("gameweek", gameweek)).unique();
+
+/** A gameweek's settings stored as `kept`, in place. */
+export async function keepSettings(ctx: MutationCtx, season: Id<"seasons">, gameweek: number, kept: RanUnder) {
+  const fields = { season, gameweek, settings: kept.settings, stages: kept.stages };
+  const row = await settingsRow(ctx, season, gameweek);
+  if (row === null) await ctx.db.insert("gameweekSettings", fields);
+  else await ctx.db.replace(row._id, fields);
+}
+
+/** Each of `gameweeks` whose row still holds its settings, as rows did before #888, has them moved to
+ *  `gameweekSettings`, nothing lost; one already kept there keeps those. The deadline job runs it, so
+ *  stored seasons move over on its first run, and a season's reload moves its own. */
+export async function moveSettingsOut(ctx: MutationCtx, gameweeks: readonly Doc<"gameweeks">[]) {
+  for (const gameweek of gameweeks) {
+    if (gameweek.ranUnder === undefined) continue;
+    if ((await settingsRow(ctx, gameweek.season, gameweek.number)) === null) await keepSettings(ctx, gameweek.season, gameweek.number, gameweek.ranUnder);
+    await ctx.db.patch(gameweek._id, { ranUnder: undefined });
+  }
+}

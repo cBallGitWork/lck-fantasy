@@ -1,4 +1,5 @@
 // A season's settings and its stages' (docs/data-model.md): every value Craig may tune, as data.
+import { defineTable } from "convex/server";
 import { v } from "convex/values";
 import { TIER_NAMES } from "../leagues/tiers";
 import { BUFF_EFFECTS } from "../squads/buffs";
@@ -181,3 +182,10 @@ export const stage = v.object({
   budget: v.union(v.number(), v.null()),
   unlimitedTransfers: v.boolean(),
 });
+
+/** The settings and stages a gameweek runs under: its season's until its deadline, then those it kept (spec/10). */
+export const ranUnder = v.object({ settings: seasonSettings, stages: v.optional(v.array(stage)) });
+
+/** Each gameweek's `ranUnder`, apart from its row, so the many reads of a gameweek row, such as the
+ *  minute deadline job's, stay small (#888): read by world/season.ts's `settingsOf`. */
+export const gameweekSettings = defineTable({ season: v.id("seasons"), gameweek: v.number(), ...ranUnder.fields }).index("by_gameweek", ["season", "gameweek"]);

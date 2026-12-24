@@ -153,5 +153,5 @@ are set the same way for its Winter test.
   rise gives ₩0.1m; a fall is taken in full, at his current price (Craig, 8 Dec 2026, over
   14 Nov's full current price). Example: bought at ₩15m, Faker rises to ₩15.4m and sells for
   ₩15.2m; had he fallen to ₩14.6m, he sells for ₩14.6m.
-- Split 2's fresh prices make each player's new price his buying price, so Split 1's rises aren't
-  halved again (Craig, 8 Dec 2026).
+- Split 2's team is picked from scratch at its fresh prices, so nothing from Split 1 carries into a
+  sale ([spec/03](03-transfers.md#between-the-splits), Craig, 24 Dec 2026).

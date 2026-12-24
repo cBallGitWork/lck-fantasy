@@ -123,9 +123,9 @@ export const CHOVY: ComparePlayer = fromStats("Chovy", NEXT_GEN, [
   { line: "Deaths", total: 9, points: -2 },
   { line: "Gold lead at 15", total: 11, points: 11 },
   { line: "Solo kills", total: 8, points: 8 },
-  { line: "First bloods", total: 3, points: 3 },
+  { line: "First blood", total: 3, points: 3 },
   { line: "Deathless", total: 4, points: 4 },
-  { line: "Quadra kills", total: 1, points: 1 },
+  { line: "Quadra+", total: 1, points: 1 },
   { line: "Steals", total: 0, points: 0 },
 ]);
 

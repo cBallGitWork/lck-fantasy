@@ -66,6 +66,9 @@ export const NONE = "—";
 /** A series' length: `Bo3`. */
 export const bestOf = (n: number) => `Bo${n}`;
 
+/** A series' length written out, as the new look writes it (plate.md, Words): `Best of 3`. */
+export const bestOfWords = (n: number) => `Best of ${n}`;
+
 /** A game of a series: `G2`. */
 export const gameNo = (n: number) => `G${n}`;
 

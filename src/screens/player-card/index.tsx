@@ -3,7 +3,7 @@ import { useState } from "react";
 import { EVERYONE } from "../../fixtures/players";
 import { ROSTERS } from "../../fixtures/rosters";
 import { MY_PLAYERS, playerId, SIGNED_IN } from "../../fixtures/week3";
-import { Modal, NoSuchPage, PageFrame, useAnnounce, useBackToOpener, useDevState } from "../../parts";
+import { Modal, NoSuchPage, PageFrame, PlayerName, useAnnounce, useBackToOpener, useDevState } from "../../parts";
 import { cardFrom, compareGo, PATHS, pickTeamSwapping, SCREEN_NAME, transfersBuying, transfersSelling, type CardFrom } from "../../paths";
 import { markNews, type Mark } from "../../rift";
 import type { CardMark, CardTab, PlayerCardData } from "./card";
@@ -42,7 +42,7 @@ export const cardKeysGo = (id: string) => ({ swap: pickTeamSwapping(id), transfe
 /** Whether the signed-in manager's nine hold him, by id; until the backend feeds it, the made-up squad's. */
 const isMine = (id: string) => [...MY_PLAYERS].some((name) => playerId(name) === id);
 
-/** The full player card over the page that opened it (docs/design/approved/player-card/). */
+/** The full player card, a sheet over the page that opened it and the whole screen on a phone (docs/design/approved/player-card/). */
 export function PlayerCardPage({
   card = CARD_FROM_PICK_TEAM,
   initialTab = "History",
@@ -81,7 +81,7 @@ export function PlayerCardPage({
       : undefined;
   return (
     <PageFrame screen="player-card" account={SIGNED_IN}>
-      <Modal kind="card" title={card.name} onClose={back}>
+      <Modal kind="full" title={`${card.team} ${card.name}`} name={<PlayerName team={card.team} name={card.name} />} onClose={back}>
         <PlayerCard card={card} actions={actions} transfer={transfer} compare={compareGo(playerId(card.name))} initialTab={initialTab} />
       </Modal>
     </PageFrame>

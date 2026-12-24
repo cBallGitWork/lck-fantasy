@@ -107,8 +107,14 @@
    width is said outright: a drawing keeps its own width whatever its left and right say. */
 .home__count-box .home__backdrop {
   inset: calc(var(--s-7) * -1) auto auto calc(var(--s-6) * -1);
-  width: calc(100% + 2 * var(--s-6));
+  width: calc(100% + var(--s-6) + var(--s-7));
   height: var(--m-home-backdrop);
+}
+/* A window narrower than the top bar's one row: the page's sides are 32, and so the backdrop's. */
+@media (max-width: 1240px) {
+  .home__count-box .home__backdrop {
+    width: calc(100% + 2 * var(--s-6));
+  }
 }
 /* The countdown, the biggest thing on the page; its units small. */
 .home__count {
@@ -134,8 +140,10 @@
   margin-right: var(--s-4);
   font-size: var(--size-mark);
 }
-/* Two separate keys: Pick Team filled, Transfers outlined. */
+/* Two separate keys: Pick Team filled, Transfers outlined; over the backdrop, never under it. */
 .home__keys {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1.25fr 1fr;
   column-gap: var(--s-4);
@@ -168,7 +176,28 @@
 /* The object, nothing live: the lineup across the page under a heavy rule, seven slots, then the bench. */
 .home__lineup,
 .home__object {
+  position: relative;
+  padding-top: var(--m-rule-bold);
+}
+/* The rule runs the page's whole width, as the rule under every other page's head. */
+.home__lineup::before,
+.home__object::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--s-7) * -1) auto;
   border-top: var(--m-rule-bold) solid var(--ink);
+}
+@media (max-width: 1240px) {
+  .home__lineup::before,
+  .home__object::before {
+    inset: 0 calc(var(--s-6) * -1) auto;
+  }
+}
+@media (max-width: 600px) {
+  .home__lineup::before,
+  .home__object::before {
+    inset: 0 calc(var(--s-4) * -1) auto;
+  }
 }
 .home__lineup-head {
   display: flex;

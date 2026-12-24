@@ -50,7 +50,7 @@ Keys, links, tabs, sheets and fields.
 
 What shows a fact: tags, tables, lists, crests, states.
 
-- `Tag.tsx`: a tag: plain, `Live` filled, `Not final` dashed; `LiveTag`, `NotFinalTag` and `FinalTag` (Final or Not final) say the states one way everywhere; `chip` is the state under a head figure, small capitals, filled (Series' and the profile's heads, Following's weeks).
+- `Tag.tsx`: a tag: plain, `Live` filled, `Not final` dashed (filled as a `chip`); `LiveTag`, `NotFinalTag` and `FinalTag` (Final or Not final) say the states one way everywhere; `chip` is the state under a head figure, small capitals, filled (Series' and the profile's heads, Following's weeks).
 - `Deadline.tsx`: `Deadline Wed 7:45am` in your time, and the countdown.
 - `Time.tsx`: your time alone, with no zone (`Sat 10:00pm`); the head over a column of them (`YOUR_TIME`).
 - `Yours.tsx`: says a player is yours to a screen reader; what shows it is `.yours` (base.css) or a table's `selected` row: a left bar and a lifted ground, never a dot.

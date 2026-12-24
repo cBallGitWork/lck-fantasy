@@ -14,7 +14,7 @@ function Team({ side, end, lost }: { side: Side; end: "home" | "away"; lost: boo
   return (
     <div className={cx("series__team", `series__team--${end}`, lost && "series__team--lost")}>
       <span className="series__tile" style={{ background: teamColour(side.code) }}>
-        <Crest team={side.code} size="seriesHeadCrest" />
+        <Crest team={side.code} size="seriesHeadCrest" bare />
       </span>
       <div className="series__id">
         <b className="series__code">{side.code}</b>
@@ -119,7 +119,11 @@ function Games({ series }: { series: PlayedSeries }) {
                 </>
               )}
               <span className="series__len num">{game.length}</span>
-              {game.vod && <LinkGo out={game.vod}>{WORDS.vod}</LinkGo>}
+              {game.vod && (
+                <span className="series__go">
+                  <LinkGo out={game.vod}>{WORDS.vod}</LinkGo>
+                </span>
+              )}
             </>
           )}
         </div>
@@ -129,14 +133,14 @@ function Games({ series }: { series: PlayedSeries }) {
   );
 }
 
-/** The two tabs, centred over the spine (What binds 5), and the chosen one's board. `openRow` is the Player stats row that arrives opened. */
+/** The two tabs, centred over the spine in the shared display capitals (What binds 5), and the chosen one's board. `openRow` is the Player stats row that arrives opened. */
 function Boards({ series, live, openOn, openRow }: { series: PlayedSeries; live: boolean; openOn: SeriesTab; openRow?: SlotKey }) {
   const id = useId();
   const [tab, setTab] = useState<SeriesTab>(openOn);
   return (
     <>
       <div className="series__tabs">
-        <Tabs id={id} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.tabs} />
+        <Tabs id={id} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.tabs} display />
       </div>
       <TabPanel id={id}>{tab === "Events" ? <EventsBoard series={series} live={live} /> : <StatsBoard series={series} live={live} open={openRow} />}</TabPanel>
     </>
@@ -166,12 +170,14 @@ function Played({ series, live, final = false, account, openOn = "Events", openR
         state={
           live ? (
             <>
-              <LiveTag />
-              <NotFinalTag />
-              <LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>
+              <LiveTag chip />
+              <NotFinalTag chip />
+              <span className="series__go">
+                <LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>
+              </span>
             </>
           ) : (
-            <FinalTag final={final} />
+            <FinalTag final={final} chip />
           )
         }
       />

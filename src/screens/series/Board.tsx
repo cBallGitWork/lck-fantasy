@@ -13,20 +13,24 @@ import { WORDS } from "./words";
 /** Home is drawn left of the spine, away right of it. */
 export type End = "home" | "away";
 
+/** The name's pieces, named so the board can lay them out itself on a narrow window. */
+const NAME_PIECES = { bar: "series__nm-bar", team: "series__nm-team", name: "series__nm-name" };
+
 /**
- * A name (What binds 9): his role's icon, his team's bar and code, then his name, opening his card. Yours stands on
- * the yours fill; there is no dot. `children` are what his chip carries with him on a narrow window (Player stats).
+ * A name (What binds 9): his role's icon, his team's bar and code, then his name, the link that opens his card. Yours
+ * stands on the yours fill; there is no dot. `children` stand beside the link, never in it: what a narrow window sets
+ * with his name (Player stats).
  */
 export function Name({ person, team, role, coach = false, children }: { person: Person; team: string; role: SlotKey; coach?: boolean; children?: ReactNode }) {
   return (
-    <GoLink go={cardGo(person.id, coach)} className={cx("hit-target", "series__pl", person.mine && "series__pl--mine")}>
-      <span className="series__chip">
+    <span className={cx("series__pl", person.mine && "series__pl--mine")}>
+      <GoLink go={cardGo(person.id, coach)} className="hit-target series__chip">
         <RoleIcon role={role} solid unread className="series__pl-role" />
-        <PlayerName team={team} name={person.name} />
-      </span>
+        <PlayerName team={team} name={person.name} className="series__nm" pieces={NAME_PIECES} />
+        {person.mine && <Yours />}
+      </GoLink>
       {children}
-      {person.mine && <Yours />}
-    </GoLink>
+    </span>
   );
 }
 
@@ -68,7 +72,7 @@ export function Spine({ icon, rows = 1 }: { icon: SlotKey; rows?: number }) {
   );
 }
 
-/** A name's place on a side, with what stands under it: his ownership in his chip, then `Sub` and who to root for. */
+/** A name's place on a side, with what stands under it: his ownership beside his link, then `Sub` and who to root for. */
 export function Who({ person, team, role, coach, root, sub, children }: { person: Person; team: string; role: SlotKey; coach?: boolean; root: boolean; sub?: boolean; children?: ReactNode }) {
   return (
     <div className="series__who">

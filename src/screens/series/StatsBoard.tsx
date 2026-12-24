@@ -1,4 +1,4 @@
-import { Fragment, useState, type CSSProperties, type MouseEvent } from "react";
+import { Fragment, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { cx, DOT, gameNo, LiveTag, NONE, outcome, pointsOf, signed } from "../../parts";
 import { ROLE_KEYS, ROLE_NAME, type RoleKey, type SlotKey } from "../../rift";
 import { Spine, Who, type End } from "./Board";
@@ -168,8 +168,11 @@ function Row(props: { icon: SlotKey; home: readonly Line[]; away: readonly Line[
   const { icon, home, away, games, root } = props;
   const [open, setOpen] = useState(props.startOpen);
   const rows = Math.max(home.length, away.length, 1);
-  // A tap anywhere on the row but a name, which opens his card, or a hover's word.
+  const arrow = useRef<HTMLButtonElement>(null);
+  // A tap anywhere on the row but a name, which opens his card, or a hover's word; only where the stylesheet shows the
+  // row's arrow, so a desk's row, which has nothing to open, holds no hidden state.
   const onRow = (event: MouseEvent<HTMLElement>) => {
+    if (arrow.current && getComputedStyle(arrow.current).display === "none") return;
     if (!(event.target as HTMLElement).closest("a, button, .hint")) setOpen(!open);
   };
   return (
@@ -183,7 +186,7 @@ function Row(props: { icon: SlotKey; home: readonly Line[]; away: readonly Line[
         {away.map((line, k) => (
           <Side key={line.person.id} end="away" team={props.teams[1]} icon={icon} line={line} place={rowOf(k, away.length, rows)} root={root} />
         ))}
-        <button type="button" className="series__arrow key-bare" style={{ gridRow: `1 / span ${rows}` }} aria-expanded={open} aria-label={gamesOf(ROLE_NAME[icon])} onClick={() => setOpen(!open)}>
+        <button ref={arrow} type="button" className="series__arrow key-bare" style={{ gridRow: `1 / span ${rows}` }} aria-expanded={open} aria-label={gamesOf(ROLE_NAME[icon])} onClick={() => setOpen(!open)}>
           <span aria-hidden="true">›</span>
         </button>
       </div>
@@ -224,7 +227,13 @@ function HeadHalf({ games, team, end }: { games: Game[]; team: TeamSheet; end: E
           <div key={i} className="series__gh">
             <span className="series__label">{gameName(i + 1)}</span>
             <span className="series__label">{WORDS.kda}</span>
-            {"clock" in game ? <LiveTag /> : game.winner !== null && <span className={cx("series__w", !won && "series__w--lost")}>{outcome(won)}</span>}
+            {"clock" in game ? (
+              <span className="series__gh-live">
+                <LiveTag />
+              </span>
+            ) : (
+              game.winner !== null && <span className={cx("series__w", !won && "series__w--lost")}>{outcome(won)}</span>
+            )}
           </div>
         );
       })}

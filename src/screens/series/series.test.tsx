@@ -2,6 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { MANAGER, WEEK1_SERIES, WEEK2_SERIES, WEEK3_SERIES_AT_POINTS, WEEK4_SERIES } from "../../fixtures/week3";
 import { PATHS, pathTo, seriesGo } from "../../paths";
+import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { LINE } from "../../fixtures/games";
 import { eventOf, eventRows } from "./events";
@@ -159,9 +160,9 @@ describe("final, 2–0 (1440.png)", () => {
   test("names each player on Events as his role's icon, team bar, code and name, linked to his card, yours on the yours fill", () => {
     expect(out).toContain('href="/coach/kkoma"');
     expect(out.split(EVENT.firstBlood)[0]).toMatch(
-      /<a class="hit-target series__pl series__pl--mine" href="\/player\/faker"><span class="series__chip"><svg[^>]*class="[^"]*series__pl-role[\s\S]*?<\/svg><span class="player-name"><i class="team-bar[^>]*><\/i><span class="player-name__team">T1<\/span> <span class="player-name__name">Faker<\/span><\/span><\/span><span class="unseen" role="img" aria-label="Your player"/,
+      /<span class="series__pl series__pl--mine"><a class="hit-target series__chip" href="\/player\/faker"><svg[^>]*class="[^"]*series__pl-role[\s\S]*?<\/svg><span class="player-name series__nm"><i class="team-bar[^>]*><\/i><span class="player-name__team series__nm-team">T1<\/span> <span class="player-name__name series__nm-name">Faker<\/span><\/span><span class="unseen" role="img" aria-label="Your player"><\/span><\/a><\/span>/,
     );
-    expect(out).toMatch(/<a class="hit-target series__pl" href="\/player\/oner">/);
+    expect(out).toMatch(/<span class="series__pl"><a class="hit-target series__chip" href="\/player\/oner">/);
   });
 });
 
@@ -182,7 +183,12 @@ describe("Player stats, 2–0 (1440-stats.png)", () => {
   });
 
   test("places the left team's total left of the spine and the right team's right of it, whatever the reading order", () => {
+    // Read out: the left team, its total, the role, then the right team and its total.
     expectInOrder(out, ["series__half series__half--home", "series__tt series__tt--home", 'class="series__spine"', "series__half series__half--away", "series__tt series__tt--away"]);
+    // Drawn: each piece in its own column, the two totals either side of the spine.
+    const board = cssFile(import.meta.dirname, "board.css");
+    const pieces = ["series__half--home", "series__tt--home", "series__spine", "series__tt--away", "series__half--away"];
+    expect(pieces.map((piece) => cssRule(board, `.${piece}`).trim())).toEqual([1, 2, 3, 4, 5].map((column) => `grid-column: ${column};`));
   });
 
   test("heads each side's games with Game n, K D A and W or L, and Series over the totals", () => {
@@ -192,6 +198,15 @@ describe("Player stats, 2–0 (1440-stats.png)", () => {
 
   test("a game's cell is one line: champion, K/D/A as 2/1/7, and its points on the square (What binds 12)", () => {
     expect(out).toContain('<div class="series__gc"><span class="series__ch">K&#x27;Sante</span><span class="series__kda num">2/1/7</span><span class="series__p num">3</span></div>');
+  });
+
+  test("a name's link holds his name alone: his ownership and his games stand beside it, so the link reads as him", () => {
+    const link = out.match(/<a class="hit-target series__chip" href="\/player\/faker">[\s\S]*?<\/a>/)?.[0] ?? "";
+    expect(plain(link)).toBe("T1 Faker");
+    expect(link).toContain('aria-label="Your player"');
+    expect(out).toMatch(/href="\/player\/faker">[\s\S]*?<\/a><span class="series__eo num"[\s\S]*?<\/span><span class="series__sum num">/);
+    // On a narrow window the link lies over the whole place, so it carries no fill of its own to cover them.
+    expect(cssRule(cssFile(import.meta.dirname, "board.css"), ".series__who .series__chip")).toContain("background: none;");
   });
 
   test("marks a minus game and a minus total, and nothing else, as a fall", () => {

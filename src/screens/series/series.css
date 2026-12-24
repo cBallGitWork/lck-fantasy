@@ -72,13 +72,6 @@
   height: var(--m-series-head-tile);
   box-shadow: inset 0 0 0 var(--m-rule) var(--bar-edge);
 }
-.series__tile .crest-disc::before {
-  content: none;
-}
-.series__tile .crest--on-disc {
-  width: 100%;
-  height: 100%;
-}
 .series__id {
   min-width: 0;
 }
@@ -150,25 +143,15 @@
 .series__digits--v {
   font-size: var(--size-total);
 }
-/* Under the score: `Final` filled, `Not final` dashed; while live `Live` and `Not final`, then Watch ›. */
+/* Under the score: `Final` filled, `Not final` dashed (the tag's own `chip`); while live `Live` and `Not final`, then Watch ›. */
 .series__state {
   display: flex;
   align-items: center;
   gap: var(--s-2);
   margin-top: var(--s-3);
 }
-.series__state .tag {
-  padding: var(--s-1) var(--s-2);
-  font-size: var(--size-label);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  text-transform: uppercase;
-}
-.series__state .tag:not(.tag--not-final) {
-  background: var(--ink);
-  color: var(--on-ink);
-}
-.series__state .link-go {
+/* A link after what it follows: Watch after the state, VOD after a game's length. */
+.series__go {
   margin-left: var(--s-2);
 }
 /* The rule under the head (What binds 2): each team's colour on its own half, edge to edge. */
@@ -222,9 +205,6 @@
   font-size: var(--size-lead);
   font-weight: var(--w-bold);
 }
-.series__game .link-go {
-  margin-left: var(--s-2);
-}
 .series__versus {
   display: flex;
   flex: none;
@@ -260,37 +240,13 @@
   font-weight: var(--w-heavy);
   line-height: var(--lh-tight);
 }
-/* The two tabs, centred over the spine (What binds 5): display capitals, the chosen one heavy over a rule. */
-.series__tabs .tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: stretch;
-  column-gap: var(--s-7);
-  height: var(--m-series-tabs);
-  margin-top: 0;
-}
-.series__tabs .tabs__tab {
+/* The two tabs, centred over the spine (What binds 5): the shared display capitals, as tall as this row. The rule runs
+   edge to edge under them, where the tabs' own rule lies. */
+.series__tabs {
   display: flex;
-  align-items: center;
-  justify-self: start;
-  margin-bottom: calc(var(--m-rule) * -1);
-  padding: var(--s-1) 0 0;
-  border-bottom: var(--m-rule-bold) solid transparent;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: var(--size-lead);
-  font-weight: var(--w-regular);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.series__tabs .tabs__tab:first-child {
-  justify-self: end;
-}
-.series__tabs .tabs__tab--on {
-  border-bottom-color: var(--ink);
-  font-weight: var(--w-black);
+  justify-content: center;
+  height: var(--m-series-tabs);
+  box-shadow: inset 0 calc(var(--m-rule) * -1) 0 var(--rule);
 }
 /* A window narrower than the top bar's one row: the frame is 32 each side. */
 @media (max-width: 1240px) {
@@ -300,7 +256,7 @@
 }
 /* A narrow window, and the phone (What binds 16 and 17): the back link on its own row; the line of what and when;
    the two tiles either side of the score on the backdrop; under each tile its code, name and record, the state under
-   the score. Then You and Average in one row, a row a game, and the tabs as two halves. */
+   the score. Then You and Average in one row, a row a game, and the tabs. */
 @media (max-width: 1000px) {
   .series__head {
     grid-template-areas:
@@ -433,16 +389,9 @@
   .series__len {
     font-size: var(--size-body);
   }
-  .series__tabs .tabs {
-    column-gap: 0;
+  .series__tabs {
     height: var(--s-7);
     margin-top: var(--s-2);
-  }
-  .series__tabs .tabs__tab,
-  .series__tabs .tabs__tab:first-child {
-    justify-content: center;
-    justify-self: stretch;
-    font-size: var(--size-label);
   }
 }
 /* The phone: the frame is 16 each side and at its top. */

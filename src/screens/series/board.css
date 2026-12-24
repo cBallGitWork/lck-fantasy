@@ -22,13 +22,13 @@
   height: var(--m-role-icon-small);
 }
 /* A name too long for its place breaks under its code; it is never shrunk or cut. */
-.series__chip .player-name {
+.series__chip .series__nm {
   flex-wrap: wrap;
   gap: var(--s-1) calc(var(--s-2) - var(--m-rule-heavy));
   min-width: 0;
   font-size: var(--size-body);
 }
-.series__chip .player-name__name {
+.series__chip .series__nm-name {
   font-size: var(--size-sub);
 }
 /* Yours stands on the yours fill, Home's for a series that holds your starter; there is no dot. */
@@ -38,7 +38,7 @@
   color: var(--lit-ink);
   --ink: var(--lit-ink);
 }
-.series__pl--mine .team-bar {
+.series__pl--mine .series__chip .series__nm-bar {
   box-shadow: 0 0 0 var(--m-rule) var(--keyline-pale);
 }
 /* A side that didn't earn it, a game he sat out. */
@@ -151,12 +151,12 @@
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  grid-template-columns: minmax(0, 1.18fr);
+  grid-template-columns: minmax(0, var(--ratio-series-name));
   align-items: center;
   min-width: 0;
 }
 .series__board--three .series__half {
-  grid-template-columns: minmax(0, 1.56fr);
+  grid-template-columns: minmax(0, var(--ratio-series-name-three));
 }
 /* A sub's line under the player he replaced: a rule between them on their side alone. */
 .series__half--home ~ .series__half--home,
@@ -291,7 +291,7 @@
 .series__w--lost {
   font-weight: var(--w-regular);
 }
-.series__gh .tag {
+.series__gh-live {
   justify-self: center;
 }
 /* With three games the old picture's cell holds: the champion over his K/D/A, the points beside them. */
@@ -401,54 +401,78 @@
   .series__half--away .series__who {
     padding-left: var(--s-1);
   }
+  /* Three columns (the bar, the code, the rest) and three rows (the code and his ownership, his name, his games). His
+     link lies over the whole of it on the same lines, holding the bar, the code and the name; his ownership and his
+     games stand beside it, in the places it leaves. */
   .series__who .series__pl {
     display: grid;
+    grid-template-rows: repeat(3, auto);
     grid-template-columns: auto auto minmax(0, 1fr);
-    grid-template-areas:
-      "bar code eo"
-      "bar name name"
-      "bar sum sum";
     align-items: center;
     gap: var(--s-1) 0;
     margin-left: calc(var(--s-1) * -1);
     padding: var(--s-1) 0 var(--s-1) var(--s-1);
   }
-  .series__who .series__chip,
-  .series__who .player-name {
+  .series__who .series__chip {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-template-columns: subgrid;
+    grid-row: 1 / -1;
+    grid-column: 1 / -1;
+    gap: var(--s-1) 0;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    /* Yours is filled by the whole place (below): a fill here would lie over his ownership and his games. */
+    background: none;
+  }
+  .series__who .series__nm {
     display: contents;
   }
   .series__who .series__pl-role {
     display: none;
   }
-  .series__who .team-bar {
-    grid-area: bar;
+  .series__who .series__chip .series__nm-bar {
+    grid-row: 1 / -1;
+    grid-column: 1;
     align-self: stretch;
     height: auto;
     margin-right: calc(var(--s-2) - var(--m-rule-heavy));
   }
-  .series__who .player-name__team {
-    grid-area: code;
+  .series__who .series__nm-team {
+    grid-row: 1;
+    grid-column: 2;
     font-size: var(--size-label);
     font-weight: var(--w-heavy);
     line-height: var(--lh-tight);
   }
   .series__who .series__eo {
-    grid-area: eo;
+    grid-row: 1;
+    grid-column: 3;
     justify-self: start;
     margin-left: var(--s-2);
     font-size: var(--size-label);
   }
-  .series__who .player-name__name {
-    grid-area: name;
+  .series__who .series__nm-name {
+    grid-row: 2;
+    grid-column: 2 / -1;
     min-width: 0;
     font-size: var(--size-label);
     line-height: var(--lh-tight);
     overflow-wrap: anywhere;
     white-space: normal;
   }
+  /* His birthday's cake, the one piece left: at the far end of the code's line. */
+  .series__who .series__chip [role="img"] {
+    grid-row: 1;
+    grid-column: 3;
+    justify-self: end;
+  }
   .series__sum {
     display: block;
-    grid-area: sum;
+    grid-row: 3;
+    grid-column: 2 / -1;
     font-size: var(--size-label);
     font-weight: var(--w-semi);
     line-height: var(--lh-snug);

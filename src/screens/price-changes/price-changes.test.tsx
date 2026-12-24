@@ -1,20 +1,21 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { STATS_PLAYERS } from "../../fixtures/week3";
+import { SIGNED_IN, STATS_PLAYERS } from "../../fixtures/week3";
 import { PATHS, SCREEN_NAME } from "../../paths";
 import { expectInOrder, html, htmlAt, text } from "../../testing/render";
-import { weekNav, weekOf } from ".";
-import { WEEK3_PRICES, WEEK4_PRICES, type PriceMove } from "./fixtures";
+import { PRICE_WEEKS, WEEK3_PRICES, WEEK4_PRICES } from "./fixtures";
 import { biggestFirst, cardOf, PriceChangesPage } from "./PriceChangesPage";
+import { weekNav, weekOf } from "./PriceWeeks";
+import type { PriceMove } from "./types";
 import { WORDS } from "./words";
 
 const WEEK3 = { to: PATHS.priceChangesWeek, params: { week: "3" } } as const;
 const WEEK4 = { to: PATHS.priceChangesWeek, params: { week: "4" } } as const;
 /** Week 4 drawn with no week before it. */
-const WEEK4_PAGE = html(<PriceChangesPage week={WEEK4_PRICES} />);
+const WEEK4_PAGE = html(<PriceChangesPage account={SIGNED_IN} week={WEEK4_PRICES} />);
 
 describe("Week 4 prices", () => {
-  const out = text(<PriceChangesPage week={WEEK4_PRICES} prev={WEEK3} />);
+  const out = text(<PriceChangesPage account={SIGNED_IN} week={WEEK4_PRICES} prev={WEEK3} />);
 
   test("shows the head, then when the prices were set, then Rises before Falls", () => {
     expectInOrder(out, ["Price changes", "가격 변동", "‹", "Week 4 prices", "›", "Changed Wed 13 Jan 7:45am", "Rises", "Falls"]);
@@ -81,7 +82,7 @@ describe("biggest move first (spec/12)", () => {
   test("a fall's size is how far it fell, so the biggest drop leads Falls", () => {
     const falls = [row("Dip", 9.0, 8.5, 50), row("Drop", 12.0, 11.0, 2)];
     expect(biggestFirst(falls).map((r) => r.name)).toEqual(["Drop", "Dip"]);
-    const page = text(<PriceChangesPage week={{ week: 4, rises: [], falls }} />);
+    const page = text(<PriceChangesPage account={SIGNED_IN} week={{ week: 4, rises: [], falls }} />);
     expectInOrder(page, ["Falls", "Drop", "Dip"]);
   });
 });
@@ -94,29 +95,35 @@ describe("controls", () => {
   });
 
   test("‹ and › link to a week's address only where there is one; the other is a disabled key", () => {
-    const latest = html(<PriceChangesPage week={WEEK4_PRICES} prev={WEEK3} />);
+    const latest = html(<PriceChangesPage account={SIGNED_IN} week={WEEK4_PRICES} prev={WEEK3} />);
     expect(latest).toMatch(/<a[^>]*href="\/price-changes\/3"[^>]*>‹<\/a>/);
     expect(latest).toContain('<button type="button" class="week-arrow key-off" aria-label="Next week" disabled="">');
   });
 
   test("stepping goes to the week's address and stops at the first and the latest week", () => {
-    expect(weekNav(4).prev).toEqual(WEEK3);
-    expect(weekNav(3).next).toEqual(WEEK4);
-    expect(weekNav(4).next).toBeUndefined();
-    expect(weekNav(3).prev).toBeUndefined();
+    expect(weekNav(4, PRICE_WEEKS).prev).toEqual(WEEK3);
+    expect(weekNav(3, PRICE_WEEKS).next).toEqual(WEEK4);
+    expect(weekNav(4, PRICE_WEEKS).next).toBeUndefined();
+    expect(weekNav(3, PRICE_WEEKS).prev).toBeUndefined();
+  });
+
+  test("a week with no prices between two is stepped over: ‹ from Week 4 goes to Week 2", () => {
+    const gapped = new Map([2, 4].map((week) => [week, { week, rises: [], falls: [] }]));
+    expect(weekNav(4, gapped).prev).toEqual({ to: PATHS.priceChangesWeek, params: { week: "2" } });
+    expect(weekNav(2, gapped).next).toEqual(WEEK4);
   });
 
   test("How prices move › shows only once it has somewhere to go", () => {
-    expect(text(<PriceChangesPage week={WEEK4_PRICES} />)).not.toContain("How prices move");
-    expect(text(<PriceChangesPage week={WEEK4_PRICES} howPricesMove={{ to: "/stats" }} />)).toContain("Changed Wed 13 Jan 7:45amHow prices move ›");
+    expect(text(<PriceChangesPage account={SIGNED_IN} week={WEEK4_PRICES} />)).not.toContain("How prices move");
+    expect(text(<PriceChangesPage account={SIGNED_IN} week={WEEK4_PRICES} howPricesMove={{ to: "/stats" }} />)).toContain("Changed Wed 13 Jan 7:45amHow prices move ›");
   });
 });
 
 describe("each week has its own address (spec/12)", () => {
   test("bare /price-changes is the latest week, /price-changes/3 is Week 3, any other is none", () => {
-    expect(weekOf(undefined)).toBe(4);
-    expect(weekOf("3")).toBe(3);
-    for (const bad of ["2", "5", "03x", "three", ""]) expect(weekOf(bad)).toBeUndefined();
+    expect(weekOf(undefined, PRICE_WEEKS)).toBe(4);
+    expect(weekOf("3", PRICE_WEEKS)).toBe(3);
+    for (const bad of ["2", "5", "03x", "three", ""]) expect(weekOf(bad, PRICE_WEEKS)).toBeUndefined();
   });
 
   test("/price-changes/3 opens Week 3, its › going to /price-changes/4", async () => {
@@ -133,7 +140,7 @@ describe("each week has its own address (spec/12)", () => {
 
 describe("before the first move", () => {
   test("both lists read No moves yet", () => {
-    const out = text(<PriceChangesPage week={WEEK3_PRICES} next={WEEK4} />);
+    const out = text(<PriceChangesPage account={SIGNED_IN} week={WEEK3_PRICES} next={WEEK4} />);
     expect(out).toContain(`Week 3 prices›${WORDS.rises}${WORDS.noMoves}${WORDS.falls}${WORDS.noMoves}`);
     expect(out).not.toContain("Changed ");
   });

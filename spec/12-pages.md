@@ -31,7 +31,6 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     three Killers, each with points and effective ownership ([Home](#home) has its sum). Home
     keeps the global star and flop.
     - Stars: your starters, by points × (1 − effective ownership), the Captain's after ×1.5.
-      Under Bench Boost the bench counts too (Craig, 9 Dec 2026).
       Example: your Kiin, 15 points at 8%, ranks above your Chovy, 18 at 45%.
     - Flop: your lowest starter who played. Until one has, there is no Flop row (Craig, 9 Dec 2026).
     - Killers: the players you don't own, by points × effective ownership. Example: Chovy, 15
@@ -64,7 +63,7 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - The coach's breakdown ends each series with its own row under its games: `Series win +3` or
     `Series loss −1` (Craig, 17 Nov 2026).
   - A bench player opens his breakdown too, as FPL: his points in grey when they don't count (no
-    Bench Boost, no auto-sub), `Didn't play` when he has no games (Craig, 17 Nov 2026).
+    auto-sub), `Didn't play` when he has no games (Craig, 17 Nov 2026).
   - Your Overall tier, with ≈ points to promote and ≈ points clear of demotion
     ([spec/08](08-leagues.md#overall-tiers)).
   - A manager with no team has no Points page, as they have no points (Craig, 28 Nov 2026).
@@ -94,8 +93,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   tab. How a rating is drawn waits for its `/design` round.
 - **LCK hub**: the LCK's own fixtures, standings and team rosters. There is no separate Fixtures
   page.
-  - Its link in the top bar reads `Schedule`, in both regions (Craig, 29 Nov 2026;
-    [spec/16](16-regions.md)).
+  - Its link in the top bar reads as its league: `LCK` in the LCK, `LEC` in the LEC (Craig,
+    24 Dec 2026; was `Schedule` in both, 29 Nov 2026; [spec/16](16-regions.md)).
   - Tabs: Fixtures, Results, Standings and Teams, each its own (Craig, 15 Nov 2026). Standings
     show W, L, sets won and lost, +/−, Win % and the last 5.
   - Teams shows each team's LCK roster beside its academy (LCK CL) roster.
@@ -147,8 +146,6 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     the series is live, under the Not final tag (Craig, 27 Nov 2026, over 16 Nov's cut of your
     players' total alone). Craig, 28 Nov 2026:
     - No multiplier counts in You: not a second Captain's under Double Captain.
-      Bench Boost counts, as your bench's plain points are on the page. Example: bench Zeka scores
-      12 under Bench Boost, so 12 is in You.
     - An auto-sub's points from the series count once the sub is made at the week's end, as on
       Points, so You can rise when the week settles.
     - The average leaves out a manager whose first scoring week comes after the series.
@@ -271,12 +268,11 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
   - the next three deadlines, in the head's left at desktop width. Example: `Week 5 · 14 Apr
     7:45am`. Near a split's end they roll
     on into the next split's first deadline once its date is known (Craig, 9 Dec 2026).
-  - the buff played for the coming week, when there is one. Example: `Buff · Bench Boost`.
-- **A played buff** shows on Home (Craig, 27 Nov 2026). Bench Boost and Double Captain are played
-  on Pick Team, Remake and Limitless on Transfers ([spec/06](06-buffs.md)) (Craig, 21 Dec 2026). In
+  - the buff played for the coming week, when there is one. Example: `Buff · Double Captain`.
+- **A played buff** shows on Home (Craig, 27 Nov 2026). Double Captain is played on
+  Pick Team, Remake and Limitless on Transfers ([spec/06](06-buffs.md)) (Craig, 21 Dec 2026). In
   the week it is on, its name is a tag by the week's total. Before the deadline the lineup shows
-  what it changes: Bench Boost all nine as cards with no bench row, Double Captain both Captains' C,
-  Limitless the week's squad.
+  what it changes: Double Captain both Captains' C, Limitless the week's squad.
 - **The week's series** with each one's result, live state or time, as Points' panel
   (Craig, 27 Nov 2026). On Home a series holding your starters is marked: its time filled and, at
   desktop width, their role icons, the Captain's C and the warning (the picture, 24 Dec 2026).
@@ -288,8 +284,8 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
   - It is hidden until gameweek 1 is final (Craig, 8 Dec 2026).
   - Effective ownership: the share of managers starting a player, a Captain counting 1.5. Example:
     40% of managers start Faker and 20% of all managers make him Captain, so 50%.
-  - It counts the team as it scored, as FPL sites do: an auto-sub and a Bench Boost bench count
-    as starting, and anyone taking the ×1.5 counts 1.5, both Captains under Double Captain
+  - It counts the team as it scored, as FPL sites do: an auto-sub counts as
+    starting, and anyone taking the ×1.5 counts 1.5, both Captains under Double Captain
     count 2 (Craig, 15 Nov 2026; ×2 from 17 Nov 2026).
   - Star: the most points × (1 − effective ownership). Example: Kiin, 15 points at 8%, beats
     Chovy, 18 at 45% (13.8 against 9.9).
@@ -316,7 +312,7 @@ Grilled 14 Nov 2026.
   presses Save (Craig, 13 Nov 2026). Reset clears what isn't saved.
 - Pick Team's bar counts the changes not yet saved: each swap is one, a new Captain one, a buff
   one; anything put back as it was saved counts none. Example: swap Zeus to the bench, make Chovy
-  Captain and play Bench Boost: 3 changes (Craig, 18 Nov 2026).
+  Captain and play Double Captain: 3 changes (Craig, 18 Nov 2026).
 - Make Captain shows only on a starter, never on the bench or the coach, as FPL
   ([spec/04](04-captain.md)). Any starter can be made Captain, one not starting this week
   included, as FPL; his card says Not starting (Craig, 17 Nov 2026).
@@ -464,8 +460,8 @@ team's players and prices, replaces Champions.
 
 ## Buffs
 
-Bench Boost and Double Captain confirm as in FPL's Bench Boost: each can be cancelled until the
-deadline. Remake and Limitless, as FPL's Wildcard and Free Hit, can't be cancelled once confirmed
+Double Captain confirms as FPL's Bench Boost does: it can be cancelled until the deadline.
+Remake and Limitless, as FPL's Wildcard and Free Hit, can't be cancelled once confirmed
 ([spec/06](06-buffs.md)) (Craig, 21 Dec 2026). Each has a Play key, which turns to Cancel while it is on this week (Craig, 19 Nov 2026).
 
 ## Words

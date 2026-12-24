@@ -4,17 +4,24 @@
 // here so the pages and filters have something to work on. A week's points are every page's
 // (weekPointsOf); its games, series and lines are each week's share of the season, for Span.
 
-import { sum, weekName } from "../../parts";
+import { countdownText, sum, weekName } from "../../parts";
 import { fromSide, seriesOf } from "../../fixtures/series";
 import { gamesOf, standingOf } from "../../fixtures/standings";
 import { FAKER_SEASON, KKOMA_SEASON, type T1MemberSeason } from "../../fixtures/t1Season";
-import { formOf, MY_PLAYERS, OFF_PAGE_PLAYERS, playerId, STATS_PLAYERS, WEEK3_SERIES_AT_POINTS, type TeamCode } from "../../fixtures/week3";
+import { countdown, formOf, MY_PLAYERS, OFF_PAGE_PLAYERS, PICK_TEAM_AT, playerId, STATS_PLAYERS, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE, WEEK5_DEADLINE, type TeamCode } from "../../fixtures/week3";
 import { weekPointsOf } from "../../fixtures/players";
 import type { RoleKey } from "../../rift";
 import { COACH_LINES, PLAYER_LINES, PLAYERS, SEASON, type StatsRow, type StatsView } from "./stats";
+import type { StatsDeadline } from "./StatsPage";
 import { WORDS } from "./words";
 
-/** A price move is 0.5m in the picture. */
+/** The head's deadline at the picture's own moment (approved/stats/): Tuesday evening, 9h 45m before Week 4's. */
+export const STATS_DUE: StatsDeadline = {
+  deadline: { local: WEEK4_DEADLINE.local, at: WEEK4_DEADLINE.at, countdown: countdownText(countdown(PICK_TEAM_AT, WEEK4_DEADLINE.at)) },
+  next: WEEK5_DEADLINE,
+};
+
+/** A made-up price move; the picture's own is 0.2m. */
 const MOVE_M = 0.5;
 
 /** Each season line's key in a row's `lines`, by the name the cards give it. */

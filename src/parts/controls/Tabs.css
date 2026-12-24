@@ -46,13 +46,15 @@
   border-bottom-color: var(--ink);
   font-weight: var(--w-black);
 }
-/* The phone: they run the row's width, the first at its left edge and the last at its right, so four fit 320. */
+/* The phone: the tabs share the row's width, so four fit a 320 window. */
 @media (max-width: 600px) {
   .tabs--display {
     justify-content: space-between;
     gap: var(--s-2);
   }
   .tabs--display .tabs__tab {
-    font-size: var(--size-sub);
+    justify-content: center;
+    min-width: var(--m-target-phone);
+    font-size: var(--size-small);
   }
 }

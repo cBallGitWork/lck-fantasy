@@ -74,7 +74,7 @@ export function dirtyTabs(changed: (keyof SettingsValues)[]): Set<SettingsTab> {
   return new Set(changed.map((key) => FIELD_TABS[key]));
 }
 
-/** The counter beside a capped field, hangul syllables one each: `14/20`. */
+/** The count at the end of the team name's field, hangul syllables one each: `14/20`. */
 export const counter = (text: string, max: number) => `${nameLength(text)}/${max}`;
 
 /** Save is offered once something has changed and the team still has a name: spaces alone, or

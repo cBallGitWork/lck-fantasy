@@ -56,6 +56,7 @@ export function TopBar({
   active,
   account,
   accountMenu,
+  accountOn = false,
   admin = false,
   seriesLive = false,
   onLogIn,
@@ -70,6 +71,8 @@ export function TopBar({
   onLogIn?: () => void;
   /** The account menu's items: Settings and Help, until a picture settles more. */
   accountMenu?: MenuItem[];
+  /** The page opens from the account menu (Settings): the team's name carries the rule, as the page you are on does. */
+  accountOn?: boolean;
 }) {
   const shared: readonly TopBarItem[] = account === null ? VISITOR_ITEMS : TOP_BAR_ITEMS;
   const items: readonly TopBarItem[] = admin ? [...shared, ADMIN_ITEM] : shared;
@@ -101,7 +104,7 @@ export function TopBar({
           {LOG_IN}
         </GoLink>
       ) : (
-        <Menu label={`${account} ▾`} items={accountMenu ?? ACCOUNT_MENU} className="top-bar__me" />
+        <Menu label={`${account} ▾`} items={accountMenu ?? ACCOUNT_MENU} className={cx("top-bar__me", accountOn && "top-bar__me--on")} />
       )}
     </nav>
   );

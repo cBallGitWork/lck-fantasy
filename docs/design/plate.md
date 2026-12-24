@@ -59,7 +59,8 @@ from memory.
   row, a name on a card; 52 a page's name in its head, a head's smaller figure; 96 a big total;
   168 Home's countdown. A size in a reference page that is off this list takes the nearest when
   its page is built.
-- Five weights: 500 body, 600, 700, 800 labels, 900 the display face's heads.
+- Six weights: 300 the loser's code and figure in Series' head, 500 body, 600, 700, 800 labels, 900 the
+  display face's heads.
 
 ## Colour
 
@@ -84,6 +85,7 @@ this table.
 | `--plate` | #353058 | #0B1238 | the dark plate: the warning's bar, a tile's strip |
 | `--plate-ink`, `--plate-quiet` | #FFFFFF, #DEE1F3 | #FFFFFF, #C9D5EC | words on the plate, and its quieter words |
 | `--chip` | #0E0B1D | #FFFFFF | the flat chip under a rise or a fall |
+| `--series-square` | #0E0B1D | navy at 10% | Series' quiet square: under a game's points and an event's mark |
 | `--up`, `--down` | #3DD68C, #FF5C61 | #08733A, #C2182B | a rise and a fall, with ▲ or ▼ |
 | `--star` | #FFD24A | #8A5F00 | Star's star |
 | `--lit`, `--lit-ink` | #5145C8, #FFFFFF | #0B1238, #FFFFFF | yours inside a line: the lit chip, the lit time of a series you have players in |

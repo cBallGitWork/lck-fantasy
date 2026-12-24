@@ -220,6 +220,47 @@ export const measure = {
   /** The Overall line's tier crest, on Home's head and on a phone. */
   overallCrest: 106,
   overallCrestPhone: 50,
+  /** Series, in the new look (approved/series/, What binds). The head: the back link's row, a team's tile and the
+   *  crest on it (and on a phone), the score's and a code's type size, the dash between the figures, the score's
+   *  least width, the backdrop's box (and its height on a phone), the rule of team colour under it. */
+  seriesHeadCrumb: 46,
+  seriesHeadTile: 164,
+  seriesHeadCrest: 120,
+  seriesHeadTilePhone: 88,
+  seriesHeadCrestPhone: 68,
+  seriesHeadScore: 138,
+  seriesHeadScorePhone: 76,
+  seriesHeadCode: 60,
+  seriesHeadDash: 38,
+  seriesHeadScoreBox: 400,
+  seriesHeadBackdropW: 704,
+  seriesHeadBackdropH: 210,
+  seriesHeadBackdropPhone: 124,
+  seriesHeadRule: 5,
+  /** Series: the games' row, You's box (and its height on a phone), the tabs' row, a name's chip and a points
+   *  square (as tall), an event's row, its spine and its bar on a phone. */
+  seriesGames: 60,
+  seriesYouW: 62,
+  seriesYouH: 42,
+  seriesYouHPhone: 36,
+  seriesTabs: 52,
+  seriesChip: 28,
+  seriesEventRow: 52,
+  seriesEventSpine: 180,
+  seriesEventBar: 38,
+  /** Series, Player stats: a role's row, the head row (a narrow window's game line is as tall), the spine and its
+   *  icon, a total's column, a game's K/D/A and points columns; on a narrow window the spine, a total's column and a
+   *  game line's K/D/A column. */
+  seriesStatsRow: 56,
+  seriesStatsHead: 36,
+  seriesStatsSpine: 84,
+  seriesStatsIcon: 26,
+  seriesStatsTotal: 64,
+  seriesStatsKda: 46,
+  seriesStatsPts: 30,
+  seriesStatsSpinePhone: 28,
+  seriesStatsTotalPhone: 36,
+  seriesStatsKdaPhone: 44,
   /** Settings (approved/settings/): a field's label column; the team name's field and its height; the tabs' row; the
    *  favourite team's crest and the country's flag; the save bar pinned to the window's foot, its Save key, and the
    *  room at its right that Reset stands before; the padlock of a locked field. Each then on a phone. */

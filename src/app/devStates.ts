@@ -104,6 +104,7 @@ export const DEV_STATES: readonly DevState[] = [
   ]),
   ...page("series", [
     { state: "series", go: seriesGo(LIVE_SERIES_ID), param: true },
+    { state: "stats", go: seriesGo(LIVE_SERIES_ID), param: true },
     { state: "f21", go: seriesGo("w3-sat-1"), picture: "1440-21.png" },
     { state: "live", go: seriesGo(LIVE_SERIES_ID) },
     { state: "next", go: seriesGo("w4-wed-1") },

@@ -181,6 +181,11 @@ describe.each(Object.keys(leagues))("in the %s's colours", (name) => {
     const mixed = [r, g, b].map((ink, i) => Math.round(ink * alpha + parseInt(ground.slice(1 + 2 * i, 3 + 2 * i), 16) * (1 - alpha)).toString(16).padStart(2, "0"));
     expect(contrast(`#${mixed.join("")}`, ground)).toBeGreaterThanOrEqual(3);
   });
+  test.each([["lowerHead", 0], ["lowerHeadFar", -1]] as const)("%s, the lower Season in Compare's head, reads at 3:1 or more on its side of the ground and on the backdrop over it", (fg, side) => {
+    const ground = stops(theirs.ground).at(side)!;
+    const toneA = laidOver(theirs.motifA, ground);
+    for (const under of [ground, toneA, laidOver(theirs.motifB, ground), laidOver(theirs.motifB, toneA)]) expect(contrast(laidOver(theirs[fg], under), under)).toBeGreaterThanOrEqual(3);
+  });
   test("the focus ring, drawn in ink, shows on the ground at 3:1 or more (WCAG 1.4.11)", () => {
     for (const ground of stops(theirs.ground)) expect(contrast(theirs.ink, ground)).toBeGreaterThanOrEqual(3);
   });

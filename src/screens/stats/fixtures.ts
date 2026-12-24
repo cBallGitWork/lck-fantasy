@@ -21,7 +21,7 @@ export const STATS_DUE: StatsDeadline = {
   next: WEEK5_DEADLINE,
 };
 
-/** A price move is 0.5m in the picture. */
+/** A made-up price move; the picture's own is 0.2m. */
 const MOVE_M = 0.5;
 
 /** Each season line's key in a row's `lines`, by the name the cards give it. */

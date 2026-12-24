@@ -136,6 +136,8 @@ describe("players, totals (1440.png)", () => {
     expectInOrder(faker, ['class="team-bar team-bar--wide"', 'alt="T1 crest"', 'class="stats__code">T1<', 'class="stats__handle">Faker<']);
     expect(faker).toContain('class="rise stats__move"');
     expect(faker).toContain('href="/player/faker"');
+    // His card's link reads `T1 Faker`: the crest beside its code is unread.
+    expect(faker).toContain('<span class="stats__crest" aria-hidden="true"><img');
     const doran = rowOf(out, "Doran");
     expect(doran).toContain('class="fall stats__move"');
     expect(doran).not.toContain("Your player");
@@ -210,6 +212,22 @@ describe("the new look (approved/stats/, What binds)", () => {
     const byKills = list({ sort: "kills" }, null);
     expect(rowOf(byKills, "Ruler")).toMatch(/<td class="[^"]*stats__line stats__sorted[^"]*"><span[^>]*>83</);
     expect(rowOf(byKills, "Ruler")).not.toMatch(/stats__pts[^"]*stats__sorted/);
+  });
+
+  test("sorted by a figure on the phone's line under the name, the line stays whole and the figure stands again in the bar", () => {
+    const byForm = rowOf(list({ sort: "form" }, null), "Faker");
+    expect(byForm).toContain('<td class="table__figure num stats__form stats__sub stats__sorted"><span class="stats__phone">Form </span>18.3<span class="stats__big num" aria-hidden="true">18.3</span></td>');
+    expect(byForm.match(/stats__big/g)).toHaveLength(1);
+    expect(rowOf(list({ sort: "ownedPct" }, null), "Faker")).toContain('46%<span class="stats__phone"> owned</span><span class="stats__big num" aria-hidden="true">46%</span>');
+    expect(rowOf(list({ sort: "priceM" }, null), "Faker")).toContain('stats__price stats__sub stats__sorted">₩18.5m<span class="stats__big num" aria-hidden="true">₩18.5m</span>');
+    // Pts and the lines are not on that line: the cell itself is the bar's figure.
+    expect(out).not.toContain("stats__big");
+    expect(list({ sort: "kills" }, null)).not.toContain("stats__big");
+  });
+
+  test("a coach's list is marked, so a phone's row keeps no place for a role icon", () => {
+    expect(list({ tab: "Coaches" }, null, SEASON_COACHES)).toContain('class="table table--own stats__table stats__table--coaches"');
+    expect(list({}, null)).toContain('class="table table--own stats__table"');
   });
 
   test("a zero in a line is quiet; Pts and every other figure is not", () => {

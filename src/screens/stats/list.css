@@ -119,8 +119,10 @@
     linear-gradient(var(--bar), var(--bar)),
     var(--mine);
 }
-/* The phone's alone: a row's words beside Form and Owned, its key, and the figures it opens to. */
+/* The phone's alone: a row's words beside Form and Owned, the sorted figure said again in its bar, its key, and the
+   figures it opens to. */
 .stats__phone,
+.stats__big,
 .stats__open,
 .stats__more {
   display: none;

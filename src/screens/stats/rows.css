@@ -29,6 +29,13 @@
     height: var(--m-stats-phone-row);
     border-bottom: var(--m-rule) solid var(--rule);
   }
+  /* A coach's row has no role icon (What binds 12), so no track for one. */
+  .stats__table--coaches tr {
+    grid-template-columns: var(--s-6) var(--m-stats-phone-price) var(--m-stats-phone-move) var(--m-stats-phone-form) minmax(0, 1fr) var(--s-7) var(--m-role-icon-small);
+    grid-template-areas:
+      "rank who who who who sorted open"
+      "rank price move form owned sorted open";
+  }
   .stats__table td {
     display: none;
     height: auto;
@@ -106,8 +113,8 @@
     display: inline;
     font-weight: var(--w-regular);
   }
-  /* The sorted figure follows the Sort key: whichever column it is stands in the bar, its words left out. */
-  .stats__table td.stats__sorted {
+  /* The sorted figure follows the Sort key: whichever column it is stands in the bar. */
+  .stats__table td.stats__sorted:not(.stats__sub) {
     grid-area: sorted;
     align-self: stretch;
     display: grid;
@@ -117,8 +124,41 @@
     line-height: var(--lh-tight);
     text-align: center;
   }
-  .stats__sorted .stats__phone {
-    display: none;
+  /* Sorted by a figure on the line under the name, that line stays whole (What binds 18): the figure keeps its place
+     and its words there, and stands again in the bar, over the bar's track at the row's end. */
+  .stats__table td.stats__sub.stats__sorted,
+  .stats__table .stats__row--mine td.stats__sub.stats__sorted {
+    background: none;
+    font-family: inherit;
+    font-size: var(--size-small);
+    font-weight: var(--w-semi);
+    letter-spacing: inherit;
+  }
+  .stats__table td.stats__price.stats__sorted {
+    font-size: var(--size-label);
+    font-weight: var(--w-bold);
+  }
+  .stats__big {
+    position: absolute;
+    top: 0;
+    right: var(--m-role-icon-small);
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: var(--s-7);
+    background: var(--bar);
+    font-family: var(--font-display);
+    font-size: var(--size-head);
+    font-weight: var(--w-black);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--track-head);
+  }
+  /* A price is the longest of them: small, in the body's face, so it stays in the bar. */
+  .stats__price .stats__big {
+    font-family: inherit;
+    font-size: var(--size-small);
+    font-weight: var(--w-heavy);
+    letter-spacing: inherit;
   }
   /* A row's key: the arrow at its end, and all of the row opens it; the name, over it, still opens his card. */
   .stats__open {
@@ -164,6 +204,9 @@
   }
   .stats__table .stats__more td {
     display: block;
+  }
+  .stats__table--coaches .stats__more {
+    padding-left: var(--s-6);
   }
   .stats__pairs {
     display: grid;

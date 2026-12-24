@@ -290,7 +290,6 @@ function Pages({ page, pages, onPage }: { page: number; pages: number; onPage: (
   );
 }
 
-
 /** The widths a line's count takes at 1440 (approved/stats/): K, D and A narrow, a two-word head wide; the rest share what is left. */
 const LINE_WIDTH: Readonly<Record<string, MeasureKey>> = {
   kills: "statsColCount",
@@ -334,7 +333,7 @@ export function StatsList({
 }) {
   return (
     <Table<Ranked>
-      own="stats__table"
+      own={cx("stats__table", view.tab === COACHES && "stats__table--coaches")}
       columns={columns(view, open, onOpen, onChange)}
       rows={rows}
       rowKey={(r) => r.id}
@@ -367,6 +366,29 @@ function columns(view: StatsView, open: string | null, onOpen: (id: string) => v
       headClass: cx(sorted && "stats__sorted"),
     };
   };
+  /**
+   * A figure on the phone's line under the name (What binds 18), with the words a phone's row puts beside it. Sorted by,
+   * it keeps its place on that line and stands again, large, in the bar.
+   */
+  const sub = (key: SortKey, head: string, own: string, width: MeasureKey, figure: (row: Ranked) => string, words: { before?: string; after?: string } = {}) =>
+    sortable(
+      key,
+      head,
+      (r) => {
+        const shown = figure(r);
+        return (
+          <>
+            {shown === NONE ? shown : <Worded {...words}>{shown}</Worded>}
+            {view.sort === key && (
+              <span className="stats__big num" aria-hidden="true">
+                {shown}
+              </span>
+            )}
+          </>
+        );
+      },
+      { className: cx(own, "stats__sub"), width },
+    );
   const line = ({ key, head }: Line) =>
     sortable(key, head, (r) => <Count n={r.lines[key] ?? 0} games={r.games} figures={view.figures} />, { className: "stats__line", width: LINE_WIDTH[key] });
   const coaches = view.tab === COACHES;
@@ -381,10 +403,10 @@ function columns(view: StatsView, open: string | null, onOpen: (id: string) => v
       headClass: "stats__who",
       width: "statsColName",
     },
-    sortable("priceM", WORDS.price, (r) => money(r.priceM), { className: "stats__price", width: "statsColPrice" }),
+    sub("priceM", WORDS.price, "stats__price", "statsColPrice", (r) => money(r.priceM)),
     { key: "move", head: unseenHead(WORDS.lastMove), cell: (r) => <PriceMove money={r.moveM} className="stats__move" />, className: "stats__move-cell", width: "statsColMove" },
-    sortable("form", WORDS.form, (r) => <Worded before={FORM_BEFORE}>{oneDecimal(r.form)}</Worded>, { className: "stats__form", width: "statsColForm" }),
-    sortable("ownedPct", WORDS.owned, (r) => (r.ownedPct === null ? NONE : <Worded after={OWNED_AFTER}>{pct(r.ownedPct)}</Worded>), { className: "stats__owned", width: "statsColOwned" }),
+    sub("form", WORDS.form, "stats__form", "statsColForm", (r) => oneDecimal(r.form), { before: FORM_BEFORE }),
+    sub("ownedPct", WORDS.owned, "stats__owned", "statsColOwned", (r) => (r.ownedPct === null ? NONE : pct(r.ownedPct)), { after: OWNED_AFTER }),
     sortable("points", WORDS.pts, (r) => countOf(r.points, r.games, view.figures), { className: "stats__pts", width: "statsColPts" }),
     sortable("games", WORDS.games, (r) => r.games, { className: "stats__line", group: true, width: "statsColGames" }),
     ...(coaches ? [sortable(SERIES_SORT, WORDS.series, (r) => (r.series ? score(r.series) : ""), { className: "stats__line" })] : []),
@@ -405,8 +427,9 @@ function Worded({ before, after, children }: { before?: string; after?: string; 
 
 /**
  * A player or coach (What binds 5 and 18): his team's bar, its crest, the code, then his name in the display face,
- * as the shared name in a line with the crest this list alone has between them; all of it opens his card. He is said
- * yours to a reader. Then the phone's key, which opens the row in place.
+ * as the shared name in a line with the crest this list alone has between them; all of it opens his card, read as
+ * `T1 Faker`, the crest unread beside its code. He is said yours to a reader. Then the phone's key, which opens the
+ * row in place.
  */
 function Who({ row, open, onOpen }: { row: Ranked; open: boolean; onOpen: () => void }) {
   return (
@@ -415,7 +438,7 @@ function Who({ row, open, onOpen }: { row: Ranked; open: boolean; onOpen: () => 
         <span className="stats__team-bar">
           <TeamBar team={row.team} wide />
         </span>
-        <span className="stats__crest">
+        <span className="stats__crest" aria-hidden="true">
           <Crest team={row.team} size="statsCrest" />
         </span>
         <span className="stats__code">{row.team}</span>

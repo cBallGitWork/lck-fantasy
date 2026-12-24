@@ -392,8 +392,8 @@ F1 Fantasy, Sleeper and gol.gg).
   next series.
   - A sheet over the card. The second player comes from a search, his role listed first. Any role
     with any role; a coach only with a coach (Craig, 16 Nov 2026).
-  - The better number in each row is marked; there is no overall verdict. The next 3 series show,
-    as on the player card.
+  - The better number in each row stands in full ink, the lower in quiet ink (the picture, 24 Dec
+    2026); there is no overall verdict. The next 3 series show, as on the player card.
   - Rows: Season with its rank, Form, Owned, the last 3 and next 3 series, then each scoring
     line's total, per game and points. Price and its last move sit in each player's head, not in
     a row (the picture, 24 Dec 2026). Only Season, Form and line points are marked. No buttons but

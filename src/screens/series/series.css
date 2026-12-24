@@ -270,8 +270,10 @@
     --m-series-head-tile: var(--m-series-head-tile-phone);
     --m-series-head-crest: var(--m-series-head-crest-phone);
   }
+  /* The line of what and when breaks before the date where one line is too long, never off the screen's edge. */
   .series__caps {
-    gap: var(--s-2);
+    flex-wrap: wrap;
+    gap: 0 var(--s-2);
   }
   .series__caps .series__label {
     font-size: var(--size-small);
@@ -401,5 +403,21 @@
   }
   .series__sides {
     margin: 0 calc(var(--s-4) * -1);
+  }
+  /* A row a game holds its winner, length and VOD inside 320: closer set, the label its own width alone, and only
+     a winner's words too long for the row are cut. */
+  .series__game,
+  .series__game + .series__game {
+    gap: var(--s-1);
+  }
+  .series__game .series__label {
+    flex: none;
+    min-width: 0;
+    margin-right: var(--s-1);
+  }
+  .series__won {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

@@ -103,6 +103,7 @@ import type * as squads_autoSubs from "../squads/autoSubs.js";
 import type * as squads_budget from "../squads/budget.js";
 import type * as squads_buffs from "../squads/buffs.js";
 import type * as squads_carry from "../squads/carry.js";
+import type * as squads_priceChanges from "../squads/priceChanges.js";
 import type * as squads_priceMoveStore from "../squads/priceMoveStore.js";
 import type * as squads_prices from "../squads/prices.js";
 import type * as squads_splitBreak from "../squads/splitBreak.js";
@@ -225,6 +226,7 @@ declare const fullApi: ApiFromModules<{
   "squads/budget": typeof squads_budget;
   "squads/buffs": typeof squads_buffs;
   "squads/carry": typeof squads_carry;
+  "squads/priceChanges": typeof squads_priceChanges;
   "squads/priceMoveStore": typeof squads_priceMoveStore;
   "squads/prices": typeof squads_prices;
   "squads/splitBreak": typeof squads_splitBreak;

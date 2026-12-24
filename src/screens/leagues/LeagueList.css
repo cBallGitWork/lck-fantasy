@@ -111,27 +111,17 @@
 .leagues__list-none {
   padding: var(--s-4) var(--s-3);
 }
-/* Create a league and Join a league: two outlined keys, side by side. */
+/* Create a league and Join a league: two outlined keys, side by side, each filling its cell at the row's size. */
 .leagues__list-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-auto-rows: var(--m-leagues-keys);
   column-gap: var(--s-4);
   margin-top: auto;
   padding-top: var(--s-5);
-}
-.leagues__list-actions .outlined-key {
-  width: 100%;
-  height: var(--m-leagues-keys);
-  padding: 0 var(--s-2);
   font-size: var(--size-lead);
   line-height: var(--lh-tight);
   white-space: nowrap;
-}
-.leagues__list-actions .outlined-key__off {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--s-1);
 }
 .leagues__list-cap {
   display: flex;
@@ -188,12 +178,10 @@
     text-align: right;
   }
   .leagues__list-actions {
+    grid-auto-rows: var(--m-target-phone);
     column-gap: var(--s-2);
     margin-top: 0;
     padding-top: var(--s-2);
-  }
-  .leagues__list-actions .outlined-key {
-    height: var(--m-target-phone);
     font-size: var(--size-sub);
   }
 }

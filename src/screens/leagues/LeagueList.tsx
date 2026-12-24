@@ -11,7 +11,8 @@ import { ofSize, privateCountLine, WORDS } from "./words";
  * tier, your country and your team; a `Private` bar, then your private leagues. Each row holds its mark, its name,
  * what it is out of, your rank and its move; the open one is marked as your row is in a table. The private leagues
  * scroll in place past eight, Create and Join, both outlined, staying in view below; at the cap both are off, with
- * the count and the reason under them, and Create is off with no week left to count from (spec/08). On a narrow
+ * the count and the reason under them, and Create is off with no week left to count from, its reason under them too
+ * (spec/08). On a narrow
  * window a league is one line and ends in `›`.
  */
 export function LeagueList({
@@ -46,18 +47,20 @@ export function LeagueList({
         <div className="leagues__list-scroll">{mine.length > 0 ? mine.map(row) : <p className="leagues__list-none">{WORDS.noneYet}</p>}</div>
       </nav>
       <div className="leagues__list-actions">
-        <OutlinedKey onClick={onCreate} disabledReason={off ?? (weeksLeft ? undefined : WORDS.noWeeksLeft)}>
+        <OutlinedKey tight onClick={onCreate} disabledReason={weeksLeft ? off : ""}>
           {WORDS.create}
         </OutlinedKey>
-        <OutlinedKey onClick={onJoin} disabledReason={off}>
+        <OutlinedKey tight onClick={onJoin} disabledReason={off}>
           {WORDS.join}
         </OutlinedKey>
       </div>
-      {atCap && (
+      {atCap ? (
         <p className="leagues__list-cap">
           {privateCountLine(privates.count, privates.cap)}
           <span>{atCap}</span>
         </p>
+      ) : (
+        !weeksLeft && <p className="leagues__list-cap">{WORDS.noWeeksLeft}</p>
       )}
     </section>
   );

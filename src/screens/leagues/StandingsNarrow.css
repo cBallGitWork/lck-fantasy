@@ -6,17 +6,17 @@
    the second line; `›` ends the row. The head reads Rank, Team · Manager, the week, Total. A table with a Tier, a
    split or a Remove column has no picture here: it keeps its one line and scrolls in its own box. */
 @media (max-width: 1000px) {
-  .leagues__table--lines.table--own tr {
+  .leagues__table--lines.leagues__table tr {
     display: grid;
     column-gap: var(--s-2);
     padding: 0 var(--s-2) 0 var(--s-3);
   }
-  .leagues__table--lines.table--own thead tr {
+  .leagues__table--lines.leagues__table thead tr {
     grid-template-columns: var(--m-leagues-rank-phone) minmax(0, 1fr) auto calc(var(--s-7) + var(--s-1)) var(--s-3);
     height: calc(var(--m-target) + var(--m-rule-heavy));
     border-top: 0;
   }
-  .leagues__table--lines.table--own tbody tr {
+  .leagues__table--lines.leagues__table tbody tr {
     grid-template-columns: var(--m-leagues-rank-phone) var(--m-leagues-flag-phone) auto minmax(0, 1fr) var(--s-6) calc(var(--s-7) + var(--s-1)) var(--s-3);
     grid-template-areas: "rank team team team week total go" "move flag manager captain captain captain go";
     grid-template-rows: 1fr 1fr;
@@ -29,12 +29,12 @@
   .leagues__table--lines.leagues__table--long-ranks tbody tr {
     grid-template-columns: var(--m-list-move) var(--m-leagues-flag-phone) auto minmax(0, 1fr) var(--s-6) calc(var(--s-7) + var(--s-1)) var(--s-3);
   }
-  .leagues__table--lines.table--own th,
-  .leagues__table--lines.table--own td {
+  .leagues__table--lines.leagues__table th,
+  .leagues__table--lines.leagues__table td {
     width: auto;
     min-width: 0;
   }
-  .leagues__table--lines.table--own th {
+  .leagues__table--lines.leagues__table th {
     font-size: var(--size-small);
   }
   .leagues__table--lines th.leagues__c-move,
@@ -72,19 +72,26 @@
     align-self: start;
     margin-left: calc(var(--s-1) * -1);
   }
-  .leagues__table--lines .leagues__c-move .rank-up,
-  .leagues__table--lines .leagues__c-move .rank-down {
+  .leagues__table--lines .leagues__c-move .leagues__moved {
     padding: calc(var(--s-1) - var(--m-rule)) var(--s-1);
     font-size: var(--size-small);
   }
-  .leagues__table--lines .leagues__c-move .rank-held {
+  .leagues__table--lines .leagues__c-move .leagues__held {
     width: var(--s-5);
     font-size: var(--size-sub);
     line-height: var(--lh-tight);
   }
   .leagues__table--lines td.leagues__c-name,
-  .leagues__table--lines .leagues__name {
+  .leagues__table--lines .leagues__name,
+  .leagues__table--lines .leagues__who {
     display: contents;
+  }
+  /* Two lines hold a row here: a name longer than its line ends in `…`. */
+  .leagues__table--lines .leagues__team,
+  .leagues__table--lines .leagues__manager {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .leagues__table--lines .leagues__team {
     grid-area: team;
@@ -120,17 +127,16 @@
     gap: var(--s-1);
     font-size: var(--size-label);
   }
-  .leagues__table--lines .leagues__captain .crest,
-  .leagues__table--lines .leagues__captain .crest-disc {
+  .leagues__table--lines .leagues__captain-crest {
     display: none;
   }
-  .leagues__table--lines .leagues__captain .team-bar {
+  .leagues__table--lines .leagues__captain .leagues__captain-bar {
     height: calc(var(--s-4) - var(--m-rule-heavy));
   }
-  .leagues__table--lines .leagues__captain .player-name__team {
+  .leagues__table--lines .leagues__captain-team {
     font-size: var(--size-label);
   }
-  .leagues__table--lines .leagues__captain .player-name__name {
+  .leagues__table--lines .leagues__captain .leagues__captain-name {
     font-size: var(--size-small);
   }
   .leagues__table--lines td.leagues__c-week {
@@ -145,11 +151,15 @@
     font-size: var(--size-lead);
     line-height: var(--lh-snug);
   }
-  .leagues__table--lines td.table__go {
+  /* The arrow's key is wider than its column: it reaches back over the gap, never past the row's end. */
+  .leagues__table--lines .leagues__go {
+    justify-self: end;
+  }
+  .leagues__table--lines td.leagues__go {
     grid-area: go;
     align-self: center;
   }
-  .leagues__table--lines.table--own .table__gap {
+  .leagues__table--lines.leagues__table .leagues__gap {
     display: flex;
   }
 }

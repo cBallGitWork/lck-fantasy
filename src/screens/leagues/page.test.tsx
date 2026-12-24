@@ -9,7 +9,7 @@ describe("the page", () => {
     expect(out).toContain('data-screen="leagues"');
     expectInOrder(plain(out), ["Leagues", "Overall", "Rank 48,211", "Overall", "Season", "Unkillable FC", "Your leagues", "Overall · Emerald I", "48,211", "6,904", "of 712,480", "Create a league", "Join a league"]);
     expect(out).toMatch(/leagues__list-row--on[^>]*>.*?Overall/);
-    expect(out).toMatch(/aria-selected="true"[^>]*>Season</);
+    expect(out).toMatch(/aria-pressed="true"[^>]*>Season</);
   });
 
   test("opening a private league puts its name and your rank in the page's head, with no hangul under the title", async () => {

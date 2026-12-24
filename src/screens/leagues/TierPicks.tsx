@@ -11,7 +11,7 @@ import { WORDS } from "./words";
 export function TierPicks({ week, picks }: { week: number; picks: TierPick[] }) {
   return (
     <Panel title={WORDS.captainsAndBuffs} sub={weekName(week)} className="leagues__tiers">
-      <Table columns={COLUMNS} rows={picks} rowKey={(p) => p.tier} selected={(p) => p.mine} label={WORDS.captainsAndBuffs} />
+      <Table columns={COLUMNS} rows={picks} rowKey={(p) => p.tier} selected={(p) => p.mine} label={WORDS.captainsAndBuffs} className="leagues__tiers-table" />
     </Panel>
   );
 }

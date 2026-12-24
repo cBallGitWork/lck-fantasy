@@ -234,7 +234,7 @@ export const measure = {
   leaguesHeadRow: 34,
   leaguesRank: 40,
   leaguesMove: 62,
-  leaguesCaptain: 200,
+  leaguesCaptain: 208,
   leaguesCaptainLeast: 150,
   leaguesWeek: 76,
   leaguesTotal: 96,

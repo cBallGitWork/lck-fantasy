@@ -103,7 +103,7 @@
 .leagues__tiers {
   margin-top: var(--s-6);
 }
-.leagues__tiers .table {
+.leagues__tiers-table {
   min-width: calc(var(--m-col-tier) + var(--m-col-captain) * 3 + var(--m-col-figure));
 }
 .leagues__share {

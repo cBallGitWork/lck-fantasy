@@ -90,10 +90,11 @@ describe("a league you made (league.html)", () => {
     expect(markup.match(/class="flag /g)).toHaveLength(12);
   });
 
-  test("is the Table part's: your row selected, and each row ends in its centred ›", () => {
+  test("is the Table part's: your row alone marked as yours, and each row ends in its centred ›", () => {
     const markup = html(table());
-    expect(markup).toMatch(/class="table__row--selected"[^]*Baron Steal FC/);
-    expect(markup).toMatch(/<td class="table__go"><a[^>]*aria-label="Open Baron Steal FC"/);
+    expect(markup.match(/<tr class="leagues__mine">/g)).toHaveLength(1);
+    expect(markup).toMatch(/<tr class="leagues__mine">(?:(?!<\/tr>)[^])*Baron Steal FC/);
+    expect(markup).toMatch(/<td class="table__go leagues__go"><a[^>]*aria-label="Open Baron Steal FC"/);
   });
 
   test("your week is Points' Week 3 so far, your total the season's, Minji's her profile's", () => {
@@ -183,7 +184,7 @@ describe("a league you're a member of (member.html)", () => {
 
   test("shows the top five, a gap, the rows round yours, then the pager", () => {
     expectInOrder(out, ["Canyon Diff", "T1 Til I Die", "⋯", "Bdd Wolf", "Siwoo Sweep", MANAGER.team, "2 pts to 13th", "Clid Was Here", "12Find me"]);
-    expect(html(<LeagueTable league={league} nameMax={LEAGUE_NAME_MAX} actions={ACTIONS} {...tableProps(league)} />).match(/class="table__gap"/g)).toHaveLength(1);
+    expect(html(<LeagueTable league={league} nameMax={LEAGUE_NAME_MAX} actions={ACTIONS} {...tableProps(league)} />).match(/class="table__gap leagues__gap"/g)).toHaveLength(1);
   });
 
   test("scoring from Week 3, every total is Week 3's alone", () => {
@@ -201,7 +202,7 @@ describe("Overall in Split 1 (overall.html's layout)", () => {
 
   test("LG-040: opens on its Season tab, as every table does (spec/08-leagues.md:158)", () => {
     expect(league.openTab).toBe(COMPETITION.seasonTab);
-    expect(html(overall())).toMatch(/aria-selected="true"[^>]*>Season</);
+    expect(html(overall())).toMatch(/aria-pressed="true"[^>]*>Season</);
   });
 
   test("LG-062: Split 2 opens on your own group, Legend or Rise: 48,211th of 712,480 is Legend (spec/08-leagues.md:55)", () => {

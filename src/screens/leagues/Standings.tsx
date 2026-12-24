@@ -79,10 +79,10 @@ export function Standings({
       columns={[...columns(week, deadlinePassed, tiered, table.splitColumn, rows.some((r) => r.captain)), ...removeColumn]}
       rows={rows}
       rowKey={(r) => String(r.rank)}
-      selected={(r) => r.mine}
-      rowClass={(r) => (r.managerId === removing?.picked ? "leagues__picked" : undefined)}
+      rowClass={(r) => cx(r.mine && "leagues__mine", r.managerId === removing?.picked && "leagues__picked")}
       subAbove={(r) => (runStarts.has(r) ? "gap" : undefined)}
-      open={removing ? undefined : { name: (r) => r.team, go: (r) => profileGo(r.managerId) }}
+      gapClass="leagues__gap"
+      open={removing ? undefined : { name: (r) => r.team, go: (r) => profileGo(r.managerId), className: "leagues__go" }}
     />
   );
 }
@@ -100,7 +100,7 @@ const column = (key: keyof typeof COLUMN, head: string, cell: Column<StandingRow
 function columns(week: number, deadlinePassed: boolean, tiered: boolean, splitColumn: string | undefined, captains: boolean): Column<StandingRow>[] {
   return [
     column("rank", WORDS.rank, Rank),
-    column("move", "", (r) => <RankMove move={r.move} />),
+    column("move", "", (r) => <RankMove move={r.move} className={r.move ? "leagues__moved" : "leagues__held"} />),
     ...(tiered
       ? [
           column("tier", WORDS.tier, (r) =>
@@ -114,7 +114,7 @@ function columns(week: number, deadlinePassed: boolean, tiered: boolean, splitCo
           ),
         ]
       : []),
-    column("name", WORDS.teamManager, Name, { fullText: (r) => `${r.team} · ${r.manager}` }),
+    column("name", WORDS.teamManager, Name),
     ...(deadlinePassed
       ? [...(captains ? [column("captain", WORDS.captain, Captain)] : []), column("week", weekName(week), (r) => r.week, { figure: true })]
       : []),
@@ -128,14 +128,16 @@ function Rank({ rank }: StandingRow) {
   return <span className={cx("leagues__rank num", rank <= PODIUM && `leagues__pod leagues__pod--${rank}`)}>{count(rank)}</span>;
 }
 
-/** Team · Manager: the manager's flag first, so the flags line up (plate.md, A flag), the team in bold, the person lighter, then your row's chase tag as a filled chip. */
+/** Team · Manager: the manager's flag first, so the flags line up (plate.md, A flag), the team in bold, the person lighter, then your row's chase tag as a filled chip. The names wrap under each other before they are cut. */
 function Name(row: StandingRow) {
   return (
     <span className="leagues__name">
       <Flag country={row.country} className="leagues__flag" />
-      <b className="leagues__team">{row.team}</b>
-      <small className="leagues__manager">{row.manager}</small>
-      {row.chase && <span className="leagues__chase">{chaseText(row.chase)}</span>}
+      <span className="leagues__who">
+        <b className="leagues__team">{row.team}</b>
+        <small className="leagues__manager">{row.manager}</small>
+        {row.chase && <span className="leagues__chase">{chaseText(row.chase)}</span>}
+      </span>
     </span>
   );
 }
@@ -144,9 +146,16 @@ function Name(row: StandingRow) {
 function Captain({ captain }: StandingRow) {
   if (!captain) return NONE;
   return (
-    <span className="leagues__captain">
-      <Crest team={captain.team} size="leaguesCrest" />
-      <PlayerName team={captain.team} name={captain.name} />
-    </span>
+    <PlayerName
+      team={captain.team}
+      name={captain.name}
+      className="leagues__captain"
+      mark={
+        <span className="leagues__captain-crest">
+          <Crest team={captain.team} size="leaguesCrest" />
+        </span>
+      }
+      classes={{ bar: "leagues__captain-bar", team: "leagues__captain-team", name: "leagues__captain-name" }}
+    />
   );
 }

@@ -70,8 +70,8 @@
   background: var(--chip);
 }
 
-/* Which table (What binds 4): a filter, so the look's filled segment, the one shown underlined. The Tabs part's keys,
-   drawn the segment's way here. What else chooses the table (Overall's groups) stands at its right. */
+/* Which table (What binds 4): a filter, so the look's filled segment (the ViewToggle part's `filled`), the one shown
+   underlined. What else chooses the table (Overall's groups) stands at its right. */
 .leagues__filter {
   display: flex;
   flex-wrap: wrap;
@@ -79,28 +79,9 @@
   gap: var(--s-2) var(--s-4);
   min-height: calc(var(--m-leagues-key) + var(--s-2));
 }
-.leagues__filter .tabs {
-  margin: 0;
-  background: var(--bar);
-  border-bottom: 0;
-}
-.leagues__filter .tabs__tab {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: calc(var(--m-row) - var(--s-1));
-  margin: 0;
-  padding: var(--s-1) var(--s-4) 0;
-  color: var(--ink);
-  font-size: var(--size-sub);
-  font-weight: var(--w-semi);
-  line-height: var(--lh-tight);
-  border-bottom: var(--m-rule-bold) solid transparent;
-  white-space: nowrap;
-}
-.leagues__filter .tabs__tab--on {
-  font-weight: var(--w-heavy);
-  border-bottom-color: var(--ink);
+.leagues__which {
+  display: grid;
+  min-width: 0;
 }
 .leagues__beside {
   margin-left: auto;
@@ -184,7 +165,7 @@
   }
 }
 
-/* The phone (What binds 19): the filter runs the full width in equal cells, 44 high. */
+/* The phone (What binds 19): the filter runs the full width, where the part gives it equal cells. */
 @media (max-width: 600px) {
   .leagues__league-name {
     font-size: var(--size-head);
@@ -193,14 +174,7 @@
     padding: 0 var(--s-3);
     font-size: var(--size-sub);
   }
-  .leagues__filter .tabs {
-    display: grid;
+  .leagues__which {
     flex: 1 1 100%;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
-  }
-  .leagues__filter .tabs__tab {
-    height: var(--m-target-phone);
-    padding: var(--s-1) 0 0;
   }
 }

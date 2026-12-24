@@ -1,5 +1,5 @@
-import { useId, useState, type ReactNode } from "react";
-import { BACK, Empty, ErrorState, MainAction, Menu, OutlinedKey, Table, TabPanel, Tabs, type Column, type MenuItem, weekName } from "../../parts";
+import { useState, type ReactNode } from "react";
+import { BACK, Empty, ErrorState, MainAction, Menu, OutlinedKey, Table, ViewToggle, type Column, type MenuItem, weekName } from "../../parts";
 import { CopyKey } from "./CopyKey";
 import { nameReason } from "./forms";
 import "./LeagueHead.css";
@@ -75,12 +75,17 @@ export function LeaguePanel({
         {keys && <span className="leagues__keys">{keys}</span>}
       </div>
       <div className="leagues__filter">
-        {tabs}
+        <span className="leagues__which">{tabs}</span>
         {beside && <span className="leagues__beside">{beside}</span>}
       </div>
       <div className="leagues__body">{children}</div>
     </section>
   );
+}
+
+/** Which table: the competition's tabs as the look's filled filter, the one shown underlined (What binds 4 and 19). */
+export function WhichTable({ competition, tab, onTab }: Pick<TableProps, "competition" | "tab" | "onTab">) {
+  return <ViewToggle filled options={competition.tabs} chosen={tab} onChoose={onTab} label={WORDS.table} />;
 }
 
 /** Rows a loading table draws, bars where its figures go. */
@@ -153,7 +158,6 @@ export function LeagueTable({
   picked?: string;
 } & TableProps) {
   const [mode, setMode] = useState<MakerMode>(startMode);
-  const tabsId = useId();
   const renaming = mode === "renaming";
   const title = renaming ? (
     <RenameField
@@ -194,12 +198,10 @@ export function LeagueTable({
       title={title}
       sub={renaming ? undefined : seasonLine(table.competition, table.tab, league.kind === "private" ? league.scoringFrom : undefined)}
       label={league.name}
-      tabs={<Tabs id={tabsId} tabs={table.competition.tabs} chosen={table.tab} onChoose={table.onTab} label={WORDS.table} />}
+      tabs={<WhichTable {...table} />}
       keys={keys}
     >
-      <TabPanel id={tabsId}>
-        <TableBody league={league} removing={mode === "removing" ? { onPick: actions.onRemove, picked } : undefined} {...table} />
-      </TabPanel>
+      <TableBody league={league} removing={mode === "removing" ? { onPick: actions.onRemove, picked } : undefined} {...table} />
     </LeaguePanel>
   );
 }

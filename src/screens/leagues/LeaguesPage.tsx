@@ -1,19 +1,43 @@
 import type { ReactNode } from "react";
-import { Columns, PageFrame, PageHead } from "../../parts";
+import { Backdrop, count, PageFrame } from "../../parts";
 import "./leagues.css";
 import { WORDS } from "./words";
 
-/** The page: `Leagues 리그` over both columns, the open league, then your leagues in the side column on the right. */
-export function LeaguesPage({ account, list, children }: { account: string | null; list: ReactNode; children: ReactNode }) {
+/** The league open in the main column, as the head names it: its name, and your rank in it where you have one. */
+export interface OpenLeague {
+  name: string;
+  rank: number | null;
+}
+
+/**
+ * The page (approved/leagues/, What binds 1, 2 and 15): the head, `Leagues` at the left and, on the region's backdrop
+ * at the right, the open league's name and your rank in it as the head's figure; under the head's rule the open
+ * league's table, and your leagues in the side column behind a thin rule. On a narrow window your leagues come first.
+ */
+export function LeaguesPage({ account, list, open, children }: { account: string | null; list: ReactNode; open?: OpenLeague; children: ReactNode }) {
   return (
     <PageFrame screen="leagues" active="leagues" account={account}>
-      <PageHead title={WORDS.title} hangul={WORDS.hangul} />
-      <Columns className="leagues">
+      <header className="leagues__head">
+        <h1 className="leagues__title">{WORDS.title}</h1>
+        {open && (
+          <div className="leagues__scene">
+            <Backdrop className="leagues__backdrop" />
+            <b className="leagues__open-name">
+              <bdi>{open.name}</bdi>
+            </b>
+            {open.rank !== null && (
+              <b className="leagues__figure num">
+                <span className="unseen">{WORDS.rank} </span>
+                {count(open.rank)}
+              </b>
+            )}
+          </div>
+        )}
+      </header>
+      <div className="leagues">
         <div className="leagues__main">{children}</div>
-        <aside className="leagues__side">
-          {list}
-        </aside>
-      </Columns>
+        <aside className="leagues__side">{list}</aside>
+      </div>
     </PageFrame>
   );
 }

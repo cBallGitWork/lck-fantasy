@@ -1,0 +1,180 @@
+/* The open league's header and its filter, drawn to docs/design/approved/leagues/ (page.html). Every value is a token. */
+
+/* The league's header, on one line (What binds 3): its name; its season and first week; at the right its code as
+   plain bold letters, then its keys. A long name wraps before it is cut. */
+.leagues__lhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s-4);
+  min-height: calc(var(--m-leagues-key) + var(--s-2));
+}
+.leagues__league-name {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--size-mark);
+  font-weight: var(--w-black);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--track-head);
+  overflow-wrap: anywhere;
+}
+.leagues__league-sub {
+  align-self: flex-end;
+  padding-bottom: var(--s-3);
+  font-weight: var(--w-semi);
+  white-space: nowrap;
+}
+.leagues__keys {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-left: auto;
+}
+.leagues__code {
+  margin-right: var(--s-2);
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.leagues__key-copy,
+.leagues__key-own {
+  display: flex;
+}
+/* A quiet key (QuietKey, and Admin's menu key): bold words on the quiet tint between two thin rules. */
+.leagues__quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--m-leagues-key);
+  padding: 0 calc(var(--s-4) + var(--s-1));
+  background: var(--bar);
+  border-top: var(--m-rule) solid var(--rule);
+  border-bottom: var(--m-rule) solid var(--rule);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+/* A copy key, and its line in `--down` after the warning mark when the clipboard refuses (plate.md, States). */
+.leagues__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.leagues__copy-error {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-size: var(--size-sub);
+  color: var(--down);
+  background: var(--chip);
+}
+
+/* Which table (What binds 4): a filter, so the look's filled segment (the ViewToggle part's `filled`), the one shown
+   underlined. What else chooses the table (Overall's groups) stands at its right. */
+.leagues__filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  min-height: calc(var(--m-leagues-key) + var(--s-2));
+}
+.leagues__which {
+  display: grid;
+  min-width: 0;
+}
+.leagues__beside {
+  margin-left: auto;
+}
+
+/* Rename, in place in the header: the name as a box with its count, then Save and Back. */
+/* The box gives way to the window: a field's own width is the browser's, so it is never trusted to fit a phone. */
+.leagues__rename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-size: var(--size-body);
+  letter-spacing: 0;
+}
+.leagues__rename button {
+  font-size: var(--size-sub);
+}
+.leagues__rename-box {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  height: calc(var(--m-row) - var(--s-1));
+  padding: 0 var(--s-3);
+  background: var(--ground) fixed;
+  border: var(--m-rule) solid var(--ink);
+  min-width: 0;
+  max-width: 100%;
+}
+.leagues__rename-box input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: 0;
+}
+.leagues__rename-box small {
+  color: var(--quiet);
+  font-size: var(--size-small);
+  font-weight: var(--w-regular);
+}
+
+/* A narrow window (What binds 18): the header is two lines, the name, Copy link and its key; under them the season
+   line and the code. */
+@media (max-width: 1000px) {
+  .leagues__lhead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "name copy own" "sub sub code";
+    gap: var(--s-1) var(--s-2);
+    padding: var(--s-1) 0;
+  }
+  .leagues__league-name {
+    grid-area: name;
+  }
+  .leagues__league-sub {
+    grid-area: sub;
+    align-self: center;
+    padding: 0;
+    font-size: var(--size-sub);
+    line-height: var(--lh-tight);
+    white-space: normal;
+  }
+  .leagues__keys {
+    display: contents;
+  }
+  .leagues__key-copy {
+    grid-area: copy;
+  }
+  .leagues__key-own {
+    grid-area: own;
+  }
+  .leagues__code {
+    grid-area: code;
+    justify-self: end;
+    margin: 0;
+    font-size: var(--size-body);
+  }
+}
+
+/* The phone (What binds 19): the filter runs the full width, where the part gives it equal cells. */
+@media (max-width: 600px) {
+  .leagues__league-name {
+    font-size: var(--size-head);
+  }
+  .leagues__quiet {
+    padding: 0 var(--s-3);
+    font-size: var(--size-sub);
+  }
+  .leagues__which {
+    flex: 1 1 100%;
+  }
+}

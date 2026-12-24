@@ -299,6 +299,7 @@
 /* The phone: the board, wider than the screen, scrolls in its own box, never the page (#592). */
 @media (max-width: 600px) {
   .series__board {
+    position: relative;
     overflow-x: auto;
   }
   .series__head,

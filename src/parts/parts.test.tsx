@@ -53,6 +53,14 @@ describe("top bar", () => {
     expect(text(<TopBar account={null} />)).toBe("FlolStatsScheduleLog in ›");
   });
 
+  test("an admin has Admin last, with a team or without; nobody else has it (Craig, 24 Dec 2026)", () => {
+    const out = html(<TopBar active="admin" account={MANAGER.team} admin />);
+    expect(out).toMatch(/href="\/admin"[^>]*aria-current="page"[^>]*>Admin|aria-current="page"[^>]*href="\/admin"[^>]*>Admin/);
+    expect(text(<TopBar account={MANAGER.team} admin />)).toContain("LiveAdminBaron Steal FC");
+    expect(text(<TopBar account={null} admin />)).toContain("ScheduleAdminLog in");
+    expect(text(<TopBar account={MANAGER.team} />)).not.toContain("Admin");
+  });
+
   test("opens the account menu when it has items", () => {
     const out = html(<TopBar account={MANAGER.team} accountMenu={[{ label: "Settings", go: { to: "/settings" } }]} />);
     expect(out).toContain('aria-expanded="false"');

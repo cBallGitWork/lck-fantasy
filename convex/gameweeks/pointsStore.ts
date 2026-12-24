@@ -102,6 +102,19 @@ export const ENTRIES_PER_PAGE = 100;
  *  The season and its gameweeks are read once a page, not once an entry; `held` is its gameweeks where
  *  the caller has read them. */
 export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number, page: PaginationOptions, held?: readonly Doc<"gameweeks">[]) {
+  const { season, competition, gameweeks, codes, rules, settings, series, games, row } = await storedWeekSeries(ctx, seasonId, gameweek, held);
+  const entries = await ctx.db.query("entries").withIndex("by_season", (q) => q.eq("season", seasonId)).paginate(page);
+  const weeks = new Map<Id<"entries">, ScoringEntry>();
+  for (const entry of entries.page) {
+    if (entry.firstGameweek > gameweek) continue;
+    const scoring = await entryWeek(ctx, season, gameweeks, entry, gameweek, settings.buffs, competition.timeZone);
+    if (scoring !== null) weeks.set(entry._id, scoring);
+  }
+  return { season, gameweeks, competition, codes, rules, series, games, weeks, entries: entries.page, state: row.state, continueCursor: entries.continueCursor, isDone: entries.isDone };
+}
+
+/** `storedGameweek`'s season and series alone, with no entry read. */
+export async function storedWeekSeries(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number, held?: readonly Doc<"gameweeks">[]) {
   const { season, competition } = await requireSeasonById(ctx, seasonId, `Gameweek ${gameweek}`);
   const codes = await teamCodesOf(ctx, competition.name);
   const gameweeks = held ?? (await gameweeksOf(ctx, seasonId));
@@ -114,14 +127,7 @@ export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gam
   const series = played.map((one) => ({ ...one, isFinal: !replaying.has(one.id) && isFinalSeries(one.row, season.settings.settled, at) }));
   const games = new Map<string, PickSeries[]>();
   for (const one of series) if (one.isFinal) for (const [key, picked] of one.picks) addTo(games, key, picked);
-  const entries = await ctx.db.query("entries").withIndex("by_season", (q) => q.eq("season", seasonId)).paginate(page);
-  const weeks = new Map<Id<"entries">, ScoringEntry>();
-  for (const entry of entries.page) {
-    if (entry.firstGameweek > gameweek) continue;
-    const scoring = await entryWeek(ctx, season, gameweeks, entry, gameweek, settings.buffs, competition.timeZone);
-    if (scoring !== null) weeks.set(entry._id, scoring);
-  }
-  return { season, gameweeks, competition, rules, series, games, weeks, entries: entries.page, state: row.state, continueCursor: entries.continueCursor, isDone: entries.isDone };
+  return { season, competition, gameweeks, codes, row, settings, rules, series, games };
 }
 
 /** Every page of a paged read, from the first, `ENTRIES_PER_PAGE` a page; `read` is one function run each. */

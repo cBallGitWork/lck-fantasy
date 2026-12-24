@@ -1,5 +1,6 @@
 // Each pick's counts for a gameweek, stored in one row (spec/12, Stats), held apart from schema.ts. A season of games
-// is far more than one query may read, each with its Leaguepedia page, so Stats adds these up instead.
+// is far more than one query may read, each with its Leaguepedia page, so Stats adds these up instead; and each
+// pick's points per series beside them, for his card.
 import { defineTable } from "convex/server";
 import { v, type Infer } from "convex/values";
 
@@ -17,3 +18,23 @@ export const pickStats = v.object({
 export type PickStats = Infer<typeof pickStats>;
 
 export const weekStats = defineTable({ season: v.id("seasons"), gameweek: v.number(), managers: v.number(), picks: v.array(pickStats) }).index("by_gameweek", ["season", "gameweek"]);
+
+/** A player's or coach's one final series, by `pickKey`, so a card reads his series without a game's page (#887): when
+ *  it started, the other team's code, whether he played its first game, a coach whenever his team did, the champion
+ *  he played in each of his games, in order, and his points from it. A player on either team's roster who played
+ *  none of it has one too, with no champion and 0. */
+export const seriesPoint = v.object({
+  key: v.string(),
+  series: v.id("series"),
+  startedAt: v.number(),
+  opponent: v.string(),
+  started: v.boolean(),
+  champions: v.array(v.string()),
+  points: v.number(),
+});
+export type SeriesPoint = Infer<typeof seriesPoint>;
+
+/** Each `seriesPoint` of a gameweek, kept with its `weekStats` row and replaced with it. */
+export const seriesPoints = defineTable({ season: v.id("seasons"), gameweek: v.number(), ...seriesPoint.fields })
+  .index("by_gameweek", ["season", "gameweek"])
+  .index("by_pick", ["season", "key", "startedAt"]);

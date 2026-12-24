@@ -52,7 +52,8 @@ export const WORDS = {
   pages: "Pages",
   findMe: "Find me",
   rank: "Rank",
-  teamManager: "Team · Manager",
+  /** The table's name column: a team's name alone, never its manager's own (spec/08). */
+  team: "Team",
   /** Overall's season table: each manager's tier (spec/08). */
   tier: "Tier",
   captain: "Captain",

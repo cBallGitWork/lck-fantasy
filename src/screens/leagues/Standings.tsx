@@ -35,8 +35,8 @@ export interface Removing {
 
 /**
  * A league's table (approved/leagues/, What binds 5 to 10 and 20): thin ruled rows, no box. Rank (1 to 3 on the podium's
- * squares), the move on its chip, the tier on Overall's season table, the manager's flag, team and name (your row lifted,
- * with a bar of ink at its left and its chase tag), then once the deadline has passed the Captain and the week's points;
+ * squares), the move on its chip, the tier on Overall's season table, the manager's flag and his team's name, never his
+ * own (spec/08; your row lifted, with a bar of ink at its left and its chase tag), then once the deadline has passed the Captain and the week's points;
  * the split's on a group's table; the total; and `›` to the manager's team, or `Remove` while the maker removes a manager.
  * Runs of rows have a `⋯` between them: the top rows, then the rows round yours (`firstPage`). On a narrow window a row
  * is two lines; a table with a Tier, a split or a Remove column has no picture there, and keeps its one line.
@@ -114,9 +114,9 @@ function columns(week: number, deadlinePassed: boolean, tiered: boolean, splitCo
           ),
         ]
       : []),
-    column("name", WORDS.teamManager, Name),
+    column("name", WORDS.team, Name, { fullText: (r) => r.team }),
     ...(deadlinePassed
-      ? [...(captains ? [column("captain", WORDS.captain, Captain)] : []), column("week", weekName(week), (r) => r.week, { figure: true })]
+      ? [...(captains ? [column("captain", WORDS.captain, Captain, { fullText: (r) => (r.captain ? `${r.captain.team} ${r.captain.name}` : "") })] : []), column("week", weekName(week), (r) => r.week, { figure: true })]
       : []),
     ...(splitColumn ? [column("split", splitColumn, (r) => (r.split === undefined ? NONE : count(r.split)), { figure: true })] : []),
     column("total", WORDS.total, (r) => count(r.total), { figure: true }),
@@ -128,14 +128,13 @@ function Rank({ rank }: StandingRow) {
   return <span className={cx("leagues__rank num", rank <= PODIUM && `leagues__pod leagues__pod--${rank}`)}>{count(rank)}</span>;
 }
 
-/** Team · Manager: the manager's flag first, so the flags line up (plate.md, A flag), the team in bold, the person lighter, then your row's chase tag as a filled chip. The names wrap under each other before they are cut. */
+/** Team: the manager's flag first, so the flags line up (plate.md, A flag), then his team's name alone, never his own (spec/08), then your row's chase tag as a filled chip. A long name wraps before it is cut; a row that cuts it holds it whole on hover (the column's `fullText`). */
 function Name(row: StandingRow) {
   return (
     <span className="leagues__name">
       <Flag country={row.country} className="leagues__flag" />
       <span className="leagues__who">
         <b className="leagues__team">{row.team}</b>
-        <small className="leagues__manager">{row.manager}</small>
         {row.chase && <span className="leagues__chase">{chaseText(row.chase)}</span>}
       </span>
     </span>

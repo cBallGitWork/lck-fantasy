@@ -124,7 +124,7 @@ function LoadingTable({ week, deadlinePassed }: { week: number; deadlinePassed: 
   const columns: Column<number>[] = [
     column("rank", WORDS.rank),
     column("move", ""),
-    column("name", WORDS.teamManager),
+    column("name", WORDS.team),
     ...(deadlinePassed ? [column("captain", WORDS.captain), column("week", weekName(week))] : []),
     column("total", WORDS.total),
   ];

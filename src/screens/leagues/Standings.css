@@ -94,6 +94,7 @@
 .leagues__table.leagues__table .leagues__c-captain {
   flex: 0 1 var(--m-leagues-captain);
   min-width: var(--m-leagues-captain-least);
+  padding-left: var(--m-rule);
 }
 /* The figures' columns give way before a name's on a tighter window: a figure needs less than its column. */
 .leagues__table.leagues__table .leagues__c-week,
@@ -163,9 +164,9 @@
   font-weight: var(--w-bold);
   text-align: center;
 }
-/* Team · Manager (What binds 8): the flag, the team in bold, the person lighter. Names are never cut: where the
-   column can't hold them on one line the person, then the chase tag, goes under the team, and a team's name longer than
-   the column takes a second line. */
+/* Team (What binds 8; spec/08: the team's name alone, never its manager's own): the flag, then the team in bold, a
+   row one line. A name is never cut: where the column can't hold it beside your row's chase tag the tag goes under it,
+   and a name longer than the column takes a second line. */
 .leagues__name {
   display: flex;
   align-items: center;
@@ -192,12 +193,6 @@
   font-size: var(--size-lead);
   font-weight: var(--w-bold);
 }
-.leagues__manager {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: var(--size-sub);
-  font-weight: var(--w-regular);
-}
 /* The chase tag on your own row (What binds 10): the look's filled chip. */
 .leagues__chase {
   flex: none;
@@ -211,7 +206,7 @@
   line-height: var(--lh-tight);
 }
 /* Captain (What binds 9): his team's bar, its crest in one box, the code, his name: the PlayerName part, the crest its
-   mark. A long name ends in `…`. */
+   mark. A long name ends in `…`, whole on hover; the cell's edge clears the bar's own edge. */
 .leagues__captain {
   max-width: 100%;
   min-width: 0;

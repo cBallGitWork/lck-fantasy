@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
+import { DEV_STATES } from "../../app/devStates";
+import { MADE_UP_MANAGER_NAMES } from "../../fixtures/managers";
 import { expectInOrder, htmlAt, plain } from "../../testing/render";
 import { chaseText, WORDS } from "./words";
 
@@ -45,6 +47,17 @@ describe("the page", () => {
     expectInOrder(plain(out), ["Join a league", "Code or link", "Back", "Join"]);
     expect(out).toContain('value="GANK-4TQ1"');
     expect(plain(out)).not.toContain("Gank Squad");
+  });
+
+  test("spec/08: no manager's own name is drawn, only his team's: not in a row, a head, a sheet, a key's name or a hover, on any league or picture state", async () => {
+    const states = DEV_STATES.filter((s) => s.page === "leagues").map((s) => s.url);
+    expect(states.length).toBeGreaterThan(0);
+    expect(MADE_UP_MANAGER_NAMES).toContain("Priya Shah");
+    for (const url of ["/leagues", "/leagues/pub-league", "/leagues/flol-discord", ...states]) {
+      const out = await htmlAt(url);
+      expect(out, url).toContain('data-screen="leagues"');
+      expect(MADE_UP_MANAGER_NAMES.filter((name) => out.includes(name)), url).toEqual([]);
+    }
   });
 
   test("a row opens that manager's team", async () => {

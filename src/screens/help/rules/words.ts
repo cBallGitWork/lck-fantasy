@@ -3,7 +3,7 @@
 import { captained, HIT_POINTS, TEAM_CAP } from "../../../fixtures/week3";
 import { formatWon, MINUS, plural, signed } from "../../../parts";
 import { PRICES_RULE } from "../../../paths";
-import { KOREAN, REGION } from "../../../../shared/region";
+import { REGION } from "../../../../shared/region";
 import { SQUAD_SIZE } from "../../../rift";
 import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, PRICE_STEP, STARTERS } from "../facts";
 import { CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, type Item } from "../words";
@@ -49,8 +49,8 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
       { id: "flex", title: "The Flex", blocks: [{ list: ["Your sixth starter can be a player from any position, so a second Mid is fine. The coach can't be your Flex."] }] },
       {
         id: "coach",
-        title: KOREAN ? "The coach 감독" : "The coach",
-        blocks: [{ list: [`Your seventh starter is a whole ${REGION.name} team, shown by its head coach${KOREAN ? " (감독 is Korean for coach)" : ""}. It scores for what the team does, not for its players' points.`, "If that team changes head coach during the season, your pick stays and shows the new one."] }],
+        title: "The coach",
+        blocks: [{ list: [`Your seventh starter is a whole ${REGION.name} team, shown by its head coach. It scores for what the team does, not for its players' points.`, "If that team changes head coach during the season, your pick stays and shows the new one."] }],
       },
       {
         id: "captain",
@@ -135,7 +135,13 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
               "Sell a player or coach and you get what you paid plus half of any rise, rounded down to ₩0.1m. A fall comes off in full. Bought at ₩15m, Faker sells for ₩15.2m at ₩15.4m, or ₩14.6m at ₩14.6m.",
             ],
           },
-          { ex: `Say lots of people bought Faker, T1's star Mid, in Week 2, and he scored 22, more than any other Mid. Buying counts before form, and a price moves one step a week at most: at the Week 3 deadline his price went up ${formatWon(PRICE_STEP)}, from ${formatWon(PRICE_EXAMPLE)} to ${formatWon(PRICE_EXAMPLE + PRICE_STEP)}.` },
+          {
+            ex: [
+              "Say lots of people bought Faker, T1's star Mid, in Week 2, and he scored 22, more than any other Mid. Buying counts before form, and a price moves one step a week at most: at the Week 3 deadline his price went up ",
+              { rise: formatWon(PRICE_STEP) },
+              `, from ${formatWon(PRICE_EXAMPLE)} to ${formatWon(PRICE_EXAMPLE + PRICE_STEP)}.`,
+            ],
+          },
           { link: "priceChanges" },
         ],
       },

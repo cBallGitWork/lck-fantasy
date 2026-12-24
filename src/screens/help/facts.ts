@@ -108,7 +108,11 @@ export function tierRows(cutoffs: readonly TierCutoff[]): TierRow[] {
   return rows;
 }
 
-/** A deadline as the Time part shows it, the date in front: `Wed 30 Dec 7:45am`. */
+/** A deadline as the Time part shows it, a date and a time with no day (plate.md, rule 8): `30 Dec 7:45am`. */
 export function deadlineIn(instant: string, zone: string): { local: string } {
-  return { local: momentIn(instant, zone, { date: true }) };
+  const [, ...dated] = momentIn(instant, zone, { date: true }).split(" ");
+  return { local: dated.join(" ") };
 }
+
+/** The cut-offs as Ranks draws them, Iron first (approved/help/, What binds 12). */
+export const tiersUp = (cutoffs: readonly TierCutoff[]): TierRow[] => tierRows(cutoffs).reverse();

@@ -1,6 +1,5 @@
 import { useId, useState, type ChangeEvent, type ReactNode } from "react";
-import { TEAMS, type TeamCode as Code } from "../../fixtures/week3";
-import { Cake, type Column, cx, Empty, GoLink, MeDot, money, oneDecimal, PageFrame, PageHead, pct, perGame, pointsOf, PriceMove, score, Table, TabPanel, Tabs, TeamCode, ViewToggle } from "../../parts";
+import { Cake, type Column, cx, Empty, GoLink, MeDot, money, NONE, oneDecimal, PageFrame, PageHead, pct, perGame, pointsOf, PriceMove, score, Table, TabPanel, Tabs, TeamCode, ViewToggle } from "../../parts";
 import { cardGo, PATHS } from "../../paths";
 import { ROLE_KEYS, ROLE_NAME, RoleIcon, type RoleKey } from "../../rift";
 import {
@@ -17,6 +16,7 @@ import {
   priceChoices,
   SERIES_SORT,
   TABS,
+  teamChoices,
   type Figures,
   type Line,
   type SortKey,
@@ -106,8 +106,8 @@ function Controls({ view, rows, spans, onChange }: Omit<StatsPageProps, "account
       <Select
         label={WORDS.team}
         value={view.team}
-        options={[{ value: ALL, label: WORDS.all }, ...(Object.keys(TEAMS) as Code[]).map((code) => ({ value: code, label: code }))]}
-        onChange={(team) => onChange({ team: team as Code | typeof ALL })}
+        options={[{ value: ALL, label: WORDS.all }, ...teamChoices(rows).map((code) => ({ value: code, label: code }))]}
+        onChange={(team) => onChange({ team })}
       />
       <Select
         label={WORDS.maxPrice}
@@ -206,7 +206,7 @@ function columns(view: StatsView, onChange: StatsPageProps["onChange"]): Column<
     sortable("priceM", WORDS.price, (r) => money(r.priceM)),
     { key: "move", head: "", cell: (r) => <PriceMove money={r.moveM} className="stats__move" /> },
     sortable("form", WORDS.form, (r) => oneDecimal(r.form)),
-    sortable("ownedPct", WORDS.owned, (r) => pct(r.ownedPct)),
+    sortable("ownedPct", WORDS.owned, (r) => (r.ownedPct === null ? NONE : pct(r.ownedPct))),
     sortable("points", WORDS.pts, (r) => <Count n={r.points} games={r.games} figures={view.figures} />),
     sortable("games", WORDS.games, (r) => r.games, true),
     ...(coaches ? [sortable(SERIES_SORT, WORDS.series, (r) => (r.series ? score(r.series) : ""))] : []),

@@ -1,7 +1,6 @@
 // The Stats list's rules (docs/design/approved/stats/README.md; spec/12, Stats): which rows show,
 // in what order, and on which page. Pure, so the page and its tests share them.
 
-import { TEAMS, type TeamCode } from "../../fixtures/week3";
 import { perGameValue, type Score } from "../../parts";
 import { STATS_SEARCH } from "../../paths";
 import { ROLE_KEYS, type PersonRole, type RoleKey } from "../../rift";
@@ -34,13 +33,14 @@ export interface StatsRow {
   /** His card's id: `/player/faker`, `/coach/kkoma`. */
   id: string;
   name: string;
-  team: TeamCode;
+  team: string;
   role: PersonRole;
   priceM: number;
   /** The last move in m: above 0 a rise, below a fall, 0 none. */
   moveM: number;
   form: number;
-  ownedPct: number;
+  /** Null before any team has been held at a deadline. */
+  ownedPct: number | null;
   points: number;
   games: number;
   /** In your squad. */
@@ -68,7 +68,7 @@ export interface StatsView {
   tab: Tab;
   figures: Figures;
   role: RoleKey | typeof ALL;
-  team: TeamCode | typeof ALL;
+  team: string;
   /** The highest price shown, in m; null for any. */
   maxPrice: number | null;
   span: string;
@@ -110,7 +110,7 @@ export function statsSearch(view: StatsView): Record<string, string | number> {
 /**
  * The view as an address's search left it: each value Stats has, else as the page opens. A stale or hand-typed value
  * opens that control's default, unlogged, as the hub's (`hubFromSearch`): the address is the manager's, not an error.
- * `rowsOn` is the list a view's tab and span hold, whose prices are the ones Max price offers.
+ * `rowsOn` is the list a view's tab and span hold, whose teams and prices are the ones those boxes offer.
  */
 export function statsFromSearch(search: Record<string, unknown>, spans: readonly string[], rowsOn: (view: StatsView) => readonly StatsRow[]): StatsView {
   // The router reads `?find=12` as a number and `?team=T1` as a string; a control's value is either.
@@ -127,7 +127,7 @@ export function statsFromSearch(search: Record<string, unknown>, spans: readonly
     tab: among(TABS, "tab"),
     figures: among(FIGURES, "figures"),
     role: among(ROLE_KEYS, "role"),
-    team: among(Object.keys(TEAMS) as TeamCode[], "team"),
+    team: read("team"),
     maxPrice: number("maxPrice", Number.isFinite),
     span: among(spans, "span"),
     search: read("search"),
@@ -136,7 +136,12 @@ export function statsFromSearch(search: Record<string, unknown>, spans: readonly
   };
   const kept = Object.fromEntries(Object.entries(found).filter(([, v]) => v !== undefined)) as Partial<StatsView>;
   const view = nextView(START_VIEW, { page: START_VIEW.page, ...kept });
-  return view.maxPrice === null || priceChoices(rowsOn(view)).includes(view.maxPrice) ? view : { ...view, maxPrice: START_VIEW.maxPrice };
+  const rows = rowsOn(view);
+  return {
+    ...view,
+    team: teamChoices(rows).includes(view.team) ? view.team : START_VIEW.team,
+    maxPrice: view.maxPrice !== null && priceChoices(rows).includes(view.maxPrice) ? view.maxPrice : START_VIEW.maxPrice,
+  };
 }
 
 /** The rows a page holds. */
@@ -146,9 +151,10 @@ const PAGE_SIZE = 20;
 function sortValue(row: StatsRow, key: SortKey, figures: Figures): number {
   const divide = (n: number) => (figures === PER_GAME ? perGameValue(n, row.games) : n);
   switch (key) {
+    case "ownedPct":
+      return row.ownedPct ?? 0;
     case "priceM":
     case "form":
-    case "ownedPct":
     case "games":
       return row[key];
     case "points":
@@ -191,6 +197,9 @@ export function pageLabel(total: number, page: number): string {
   const start = (page - 1) * PAGE_SIZE + 1;
   return rowsOf(start, Math.min(page * PAGE_SIZE, total), total);
 }
+
+/** Team's choices: each team the list holds, by code. */
+export const teamChoices = (rows: readonly StatsRow[]) => [...new Set(rows.map((r) => r.team))].sort();
 
 /** Max price's choices: each price the list holds, highest first, as FPL's Max cost lists them. */
 export const priceChoices = (rows: readonly StatsRow[]) => [...new Set(rows.map((r) => r.priceM))].sort((a, b) => b - a);

@@ -1,11 +1,11 @@
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
-import { browserZone, LoadingPage, NoSuchPage, useDeadline } from "../../parts";
+import { browserZone, LoadingPage, NoSuchPage } from "../../parts";
 import { PATHS, SCREEN_NAME } from "../../paths";
-import { shownWeek, type ShownWeek, type ToCome } from "../../server/liveWeek";
+import { shownWeek, type ShownWeek } from "../../server/liveWeek";
 import type { MyPoints, MyWeek } from "../../server/myPoints";
-import { useClock } from "../../server/useClock";
+import { useClock, useTicks } from "../../server/useClock";
 import { useShownWeek } from "../../server/useShownWeek";
 import { useWeekFigures, type WeekFigures } from "../../server/weekFigures";
 import { IDLE_STREAMS } from "./fixtures";
@@ -35,7 +35,7 @@ function Waiting({ mine, week, games, figures, picker }: { mine: MyPoints; week:
   const after = useQuery(api.gameweeks.liveWeek.weekSchedule, inWeek ? "skip" : { ...REGION_SEASON, gameweek: week.gameweek + 1 });
   const next = inWeek ?? (after && shownWeek({ final: false, series: [] }, [], after, week.rules.bestGames).toCome[0]);
   const now = useClock(mine.simNow);
-  useTicks(next, now);
+  useTicks(next?.startsAt, now);
   const zone = browserZone();
   const last = onStage(games);
   return (
@@ -47,9 +47,4 @@ function Waiting({ mine, week, games, figures, picker }: { mine: MyPoints; week:
       picker={{ ...picker, streams: IDLE_STREAMS }}
     />
   );
-}
-
-/** Draws the page again each minute until the next series starts. */
-function useTicks(next: ToCome | undefined, now: () => number) {
-  useDeadline({ at: new Date(next?.startsAt ?? 0).toISOString(), local: "", countdown: "" }, null, now);
 }

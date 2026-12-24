@@ -46,7 +46,7 @@ export function DeadlinePanel({ deadline, onPickTeam, onTransfers }: { deadline:
       <dl className="home__figs">
         <div>
           <dt>{WORDS.freeTransfers}</dt>
-          <dd className="num">{deadline.freeTransfers}</dd>
+          <dd className="num">{deadline.freeTransfers ?? WORDS.unlimited}</dd>
         </div>
         {deadline.buff && (
           <div>
@@ -109,9 +109,13 @@ export function WeekPanel({ week }: { week: HomeWeek }) {
         <div>
           <dt>{WORDS.highest}</dt>
           <dd>
-            <LinkGo go={managerWeekGo(week.highestBy, week.week)}>
-              <span className="num">{week.highest}</span>
-            </LinkGo>
+            {week.highest === null || week.highestBy === null ? (
+              <span className="num">{week.highest ?? NONE}</span>
+            ) : (
+              <LinkGo go={managerWeekGo(week.highestBy, week.week)}>
+                <span className="num">{week.highest}</span>
+              </LinkGo>
+            )}
           </dd>
         </div>
       </dl>
@@ -159,7 +163,7 @@ export function Leagues({ leagues }: { leagues: HomeLeague[] }) {
         columns={[
           { key: "name", cell: (l) => l.name },
           // Plain numbers in every league, private ones too (spec/12-pages.md:140).
-          { key: "rank", figure: true, cell: (l) => <b>{count(l.rank)}</b> },
+          { key: "rank", figure: true, cell: (l) => <b>{l.rank === null ? NONE : count(l.rank)}</b> },
           { key: "move", figure: true, className: "home__move", cell: (l) => <RankMove move={l.move} /> },
         ]}
       />

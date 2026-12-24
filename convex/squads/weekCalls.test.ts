@@ -66,14 +66,17 @@ describe("a manager's own week (spec/12, Pick Team and Transfers)", () => {
     expect(await confirm(2, [scout, clozer])).toMatchObject({ hits: 0, hit: 0 });
     expect(await undo(2, 2)).toMatchObject({ hits: 0, hit: 0 });
     expect((await myWeek())!.buff).toBe("Remake");
-    // Neither a cancel nor Pick Team's Save with no buff, or another, takes it off.
+    // Neither a cancel nor another buff in Pick Team's Save takes it off.
     expect(await refusal(buff(2, null))).toEqual({ rule: "buffStays", buff: "Remake" });
     const mine = (await myWeek())!;
     const saved = { ...LCK, gameweek: 2, squad: mine.squad, captain: mine.armband.captain };
-    expect(await refusal(me.mutation(week.saveTeam, { ...saved, buff: null }))).toEqual({ rule: "buffStays", buff: "Remake" });
     expect(await refusal(me.mutation(week.saveTeam, { ...saved, buff: "Bench Boost" }))).toEqual({ rule: "buffStays", buff: "Remake" });
+    // A page opened before Remake sends no buff: its Captain is saved and Remake stays.
+    const other = mine.squad.starters.find(({ pick }) => pick.role !== "coach" && pick.id !== mine.armband.captain)!.pick.id;
+    await me.mutation(week.saveTeam, { ...saved, captain: other, buff: null });
+    expect(await myWeek()).toMatchObject({ buff: "Remake", armband: { captain: other } });
     await me.mutation(week.saveTeam, { ...saved, buff: "Remake" });
-    expect((await myWeek())!.buff).toBe("Remake");
+    expect(await myWeek()).toMatchObject({ buff: "Remake", armband: { captain: mine.armband.captain } });
     // Signed out, nobody plays one.
     expect(await refusal(t.mutation(week.playBuff, { ...LCK, gameweek: 2, buff: "Remake" }))).toEqual({ rule: "signedOut" });
   });

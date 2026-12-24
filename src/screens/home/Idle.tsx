@@ -5,6 +5,9 @@ import type { HomeIdleData, PlayedBuff } from "./types";
 import { Who } from "./who";
 import { lineupTitle, times, WORDS } from "./words";
 
+/** `v KT, GEN`; nothing for a team with no series in the week. */
+const nextOf = (opponents: readonly string[]) => (opponents.length > 0 ? against(opponents) : undefined);
+
 /**
  * The object with nothing live (approved/home/, What binds 3 and 9): `Week N lineup` on the blue band,
  * the seven starters as Card view's cards, then the bench in its order as one row. With Bench Boost
@@ -26,7 +29,7 @@ export function LineupPanel({ data, buff }: { data: HomeIdleData; buff?: PlayedB
       ...(p.mark && { mark: p.mark }),
       ...(tag && { news: tag }),
       ...(hint && { newsHint: hint }),
-      next: against(p.opponents),
+      next: nextOf(p.opponents),
     };
   });
   const benchCards: LineupCardProps[] = data.bench.map((p, i) => ({
@@ -35,7 +38,7 @@ export function LineupPanel({ data, buff }: { data: HomeIdleData; buff?: PlayedB
     name: p.name,
     team: p.team,
     photo: photoOf(p.name),
-    next: against(p.opponents),
+    next: nextOf(p.opponents),
   }));
   const title = lineupTitle(data.lineupWeek);
   return (

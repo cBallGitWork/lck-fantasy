@@ -221,14 +221,16 @@ export const undoTransfers = mutation({
 
 /** Pick Team's Save (spec/12, Pick Team and Transfers): the lineup, the Captain and the week's buff
  *  (`null` for none) saved together, or none of them when any is refused. A second Captain is sent
- *  exactly when the buff is Double Captain. */
+ *  exactly when the buff is Double Captain. Remake is Transfers' and stays, so a page opened before it was
+ *  played, which sends no buff, still saves. */
 export const saveTeam = mutation({
   args: { ...weekArgs, squad: squadArg, captain: v.string(), secondCaptain: v.optional(v.string()), buff: v.union(v.string(), v.null()) },
   handler: async (ctx, args) => {
     const saver = await requireAccount(ctx, args, "saves");
     const { season, entry, gameweek } = await openWeek(ctx, saver, args);
     const played = await playedBuff(ctx, entry._id, gameweek.number, season.settings.buffs);
-    if (args.buff !== (played?.name ?? null)) {
+    const staysOn = args.buff === null && freesTransfers(played);
+    if (!staysOn && args.buff !== (played?.name ?? null)) {
       if (played !== null) await playBuffFor(ctx, saver, { ...args, buff: null });
       if (args.buff !== null) await playBuffFor(ctx, saver, args);
     }

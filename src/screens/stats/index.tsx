@@ -1,35 +1,16 @@
-import { useNavigate, useSearch } from "@tanstack/react-router";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { useDevState } from "../../parts";
-import { PATHS } from "../../paths";
 import { SPANS, statsRows } from "./fixtures";
-import { COACHES, nextView, PER_GAME, START_VIEW, statsFromSearch, statsSearch } from "./stats";
+import { ServerStats } from "./ServerStats";
+import { COACHES, nextView, PER_GAME, START_VIEW } from "./stats";
 import { StatsPage } from "./StatsPage";
+import { useStatsView } from "./useStatsView";
 
-/**
- * Stats on the made-up Split 1 Week 3 list, until the backend feeds it. Its view is kept in the address (`STATS_SEARCH`),
- * so a reload, Back or a pasted link opens it again (spec/12, The pages). `?state=pergame` or `coaches` opens those pictures, in dev.
- */
+/** Stats' route, off the server, or the made-up list where there is none. `?state=pergame` or `coaches` opens those
+ *  pictures, in dev. */
 export function StatsScreen() {
   const devView = useDevState({ pergame: nextView(START_VIEW, { figures: PER_GAME }), coaches: nextView(START_VIEW, { tab: COACHES }) });
-  const search: Record<string, unknown> = useSearch({ strict: false });
-  const navigate = useNavigate();
-  const view =
-    devView ??
-    statsFromSearch(
-      search,
-      SPANS.map((s) => s.value),
-      statsRows,
-    );
-  return (
-    <StatsPage
-      account={SIGNED_IN}
-      view={view}
-      rows={statsRows(view)}
-      spans={SPANS}
-      onChange={(change) => {
-        void navigate({ to: PATHS.stats, search: statsSearch(nextView(view, change)), replace: true });
-      }}
-    />
-  );
+  const { view, onChange } = useStatsView(SPANS, statsRows, devView);
+  if (devView === undefined && import.meta.env.VITE_CONVEX_URL) return <ServerStats />;
+  return <StatsPage account={SIGNED_IN} view={view} rows={statsRows(view)} spans={SPANS} onChange={onChange} />;
 }

@@ -6,13 +6,16 @@ Gameweeks, deadlines and settling a gameweek.
 - `entryGameweeks.ts`: each entry's gameweek points stored (`entryGameweeks`), a page of entries at a time, and an entry's season and split totals, for league tables to rank on (spec/08, Tables; #622).
 - `finishWeek.ts`: the job that finishes gameweeks, on the live site's timer and in a sim press: live at the deadline, points stored each time a series turns final or is corrected, final after the last (spec/10, Gameweeks; #758).
 - `weekPoints.ts`: a manager's gameweek points by the game's own scoring, with the Captain's and the buff's shares.
+- `homeFacts.ts`: what Home alone reads: the team, its banner and favourite team, the deadlines to come, and the last final gameweek's star and flop, named.
 - `starAndFlop.ts`: effective ownership, and the gameweek's star and flop (spec/12, Home).
 - `seriesLine.ts`: the Series page's `You · Average` line: a manager's points from one series beside the average manager's (spec/12, Series page).
 - `weekFigures.ts`: a gameweek's figures over every manager in one stored row (`weekFigures`), for a page anyone can open: the Average, the average Captain, the Highest and whose, and each pick's points, effective ownership and managers counting (#758).
+- `weekStats.ts`: each pick's counts for a gameweek in one stored row (`weekStatsTable.ts`), kept with `weekFigures`, and the season Stats reads back from them, with price moves, form and owned.
 - `weekAverage.ts`: Points' week Average and the average Captain's, over every manager whose team scores that week (spec/12, Points).
 - `pointsStore.ts`: the Series line and Points' breakdown and averages, read from stored games and the season's scoring table, the managers a page at a time (#503). `pointsStore.fixture.ts` is its test world, BRION v DRX as gameweek 1; test-only files carry two dots in their name, so Convex never deploys them.
 - `myPoints.ts`: what Points and Live read (#515): a gameweek's played series with every pick's points, one answer for every manager, and the manager's own squad, Captains, buff and hits.
 - `liveWeek.ts`: a gameweek's live games scored for every pick, those in play apart from those over, and its series on the league page's schedule (#515).
+- `seasonSchedule.ts`: what Schedule reads: the season's stages and series, played and to come, and each team's roster at the week's prices.
 - `seriesPage.ts`: which gameweek a series' link is in, by any id it has carried, and both teams' records in the split (#515).
 - `deadlineTables.ts`: the tables stored once at a deadline, held apart from schema.ts: each entry's tier then, and the price move run after it.
 - `yourWeek.ts`: a manager's own week on Points: three Stars, the Flop, three Killers and both Overall tier gaps (spec/12, Points; spec/08).

@@ -74,7 +74,7 @@ Changed by the reskin:
 - Ranks ran Challenger down as rows with small crests; it runs Iron to Challenger across, crests large.
 - The rise in Player prices' example was red; it is green.
 - Deadlines' greyed placeholders are dates.
-- The old "Since approval" note is dropped: spec/06 again has Remake, Limitless, Bench Boost and Double Captain, as the page.
+- The old "Since approval" note is dropped: spec/06 again has Remake, Limitless and Double Captain, as the page. Bench Boost was dropped after this picture (Craig, 24 Dec 2026, spec/06), so its row and its name in the lines below it go.
 
 ## Spec lines owed
 

@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
 import { photoOf } from "../../fixtures/photos";
 import { STREAMS } from "../../fixtures/streams";
-import { expectInOrder, hovers, html, press, text, trucksOutsideCredit } from "../../testing/render";
+import { expectInOrder, hovers, html, press, text, trucksIn } from "../../testing/render";
 import { FOLLOWING } from "../following/fixtures";
 import { pickerOn } from "../following/useCheerPicker";
 import { PointsPage } from "../points/PointsPage";
@@ -16,8 +16,8 @@ import type { HomeData } from "./types";
 
 // Home's one line saying what Flol is, under the head (spec/12, Home; Craig, 30 Nov 2026).
 const WHAT = "Flol is a free fantasy game for the LCK. Pick real players and score from their games.";
-const HEAD = ["Baron Steal FC", "바론 스틸 FC", "Emerald I", "에메랄드 1", "48,211", "6,904", "Sponsor", WHAT];
-const LEAGUES = ["Leagues", "All leagues ›", "United Kingdom", "1,402", "233", "T1 supporters", "3,118", "510", "Pub League", "2", "1", "Flol Discord", "14", "2", "Sponsor", "All sponsors are made up."];
+const HEAD = ["Baron Steal FC", "바론 스틸 FC", "Emerald I", "에메랄드 1", "48,211", "6,904", WHAT];
+const LEAGUES = ["Leagues", "All leagues ›", "United Kingdom", "1,402", "233", "T1 supporters", "3,118", "510", "Pub League", "2", "1", "Flol Discord", "14", "2"];
 const NEXT = ["Next", "Week 5", "Wed 27 Jan 7:45am", "Week 6", "Wed 3 Feb 7:45am", "Week 7", "Wed 10 Feb 7:45am"];
 const deadline = (countdown: string, buff: string[] = []) => [
   "Week 4 deadline",
@@ -37,7 +37,7 @@ const following = (tag: string[]) => [
   ...tag,
   "Pts",
   ...["Minji · GEN v HLE", "20", "Cheer or jeer ›", "Dan · T1 v HLE", "34", "Cheer sent", "Jae · NS v KRX", "9", "Cheer or jeer ›"],
-  ...["Sell your bot laner", "Jeer from Minji · Week 3", "Truck hire by Sponsor", "Following ›"],
+  ...["Sell your bot laner", "Jeer from Minji · Week 3", "Following ›"],
 ];
 const page = (data: HomeData) => text(<Home data={data} />);
 /** Home drawn live. */
@@ -80,15 +80,15 @@ describe("a series live (1440.png)", () => {
   });
 
   test("names a day once, on its first series, in the series panel Points shares", () => {
-    expect(LIVE).toContain('class="panel panel--band series-panel home__panel"');
-    expect(html(<PointsPage data={POINTS_FIXTURE} />)).toContain('class="panel panel--band series-panel points__side"');
+    expect(LIVE).toContain('class="panel series-panel home__panel"');
+    expect(html(<PointsPage data={POINTS_FIXTURE} />)).toContain('class="panel series-panel points__side"');
     const days = LIVE.slice(LIVE.indexOf("series-list")).match(/<span class="quiet">(Wed|Thu|Fri|Sat|Sun)?<\/span><span>/g);
     expect(days?.filter((d) => d.includes("quiet\"><"))).toHaveLength(5);
     expect(days).toHaveLength(10);
   });
 
   test("the live band is a row, not a heading: the panel is named Live, the band holds the score", () => {
-    expect(LIVE).toContain('<section class="panel panel--band panel--flush home__object" aria-label="Live"><div class="panel__title">');
+    expect(LIVE).toContain('<section class="panel panel--flush home__object" aria-label="Live"><div class="panel__title">');
   });
 
   test("marks the remembered pick, greys out a stream not live, and shows the pick on the screen", () => {
@@ -158,8 +158,8 @@ describe("nothing live (1440-idle.png)", () => {
     expect(markup).toContain('class="home__bench"');
   });
 
-  test("marks your Most captained with the dot", () => {
-    expect(html(<Home data={HOME_IDLE} />)).toMatch(/T1 <b>Faker<\/b><span class="me-dot"/);
+  test("marks your Most captained with the bar and lifted ground, said to a screen reader", () => {
+    expect(html(<Home data={HOME_IDLE} />)).toMatch(/<span class="home__who yours">.*?T1 <b>Faker<\/b><span class="unseen" role="img" aria-label="Your player"/);
   });
 
   test("shows the same star and flop to every manager, every one still tied", () => {
@@ -174,7 +174,7 @@ describe("nothing live (1440-idle.png)", () => {
     const markup = html(<Home data={unranked} />);
     expect(markup).toContain('<svg class="tier-crest tier-crest--unranked" style="width:var(--m-tier-crest-home)"');
     expect(markup).not.toContain("tier-mark__rank");
-    expectInOrder(page(unranked), ["Baron Steal FC", "바론 스틸 FC", "Unranked", "Sponsor"]);
+    expectInOrder(page(unranked), ["Baron Steal FC", "바론 스틸 FC", "Unranked"]);
   });
 });
 
@@ -245,9 +245,11 @@ describe("cheers and jeers on the Following panel (spec/14)", () => {
     expect(page(HOME_LIVE)).not.toMatch(/Cheer or jeer(?! ›)/);
   });
 
-  test("draws the jeer on the shared LED panel, and says Truck only in the truck-hire credit", () => {
-    expect(html(<Home data={HOME_IDLE} />)).toContain('<div class="led">Sell your bot laner</div>');
-    for (const data of [HOME_LIVE, HOME_IDLE]) expect(trucksOutsideCredit(page(data))).toEqual([]);
+  test("draws the jeer as a plain bold line, with no lit panel, sponsor or truck (spec/14)", () => {
+    const idle = html(<Home data={HOME_IDLE} />);
+    expect(idle).toContain("<b>Sell your bot laner</b>");
+    for (const gone of ['class="led', "Truck hire", "Sponsor"]) expect(idle).not.toContain(gone);
+    for (const data of [HOME_LIVE, HOME_IDLE]) expect(trucksIn(page(data))).toEqual([]);
   });
 });
 

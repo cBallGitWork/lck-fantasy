@@ -1,0 +1,36 @@
+/* The Captain's C (approved/home/): round, gold, its letter dark. */
+.captain-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--captain);
+  color: var(--captain-ink);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+}
+/* On a shirt tile: a ring of the keyline holds it off the shirt. */
+.captain-mark--tile {
+  width: var(--m-mark-tile);
+  height: var(--m-mark-tile);
+  font-size: var(--size-head);
+  box-shadow: 0 0 0 var(--m-rule-bold) var(--keyline);
+}
+.captain-mark--fact {
+  width: var(--m-mark-fact);
+  height: var(--m-mark-fact);
+  font-size: var(--size-small);
+}
+.captain-mark--series {
+  width: var(--m-mark-series);
+  height: var(--m-mark-series);
+  font-size: var(--size-small);
+}
+@media (max-width: 600px) {
+  .captain-mark--tile {
+    width: var(--m-mark-slot-phone);
+    height: var(--m-mark-slot-phone);
+    font-size: var(--size-label);
+    box-shadow: 0 0 0 var(--m-rule-heavy) var(--keyline);
+  }
+}

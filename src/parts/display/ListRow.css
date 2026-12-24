@@ -1,0 +1,28 @@
+/* A ruled list row (approved/home/): the name takes the room, the figure follows, the move's chip in its own column. */
+.list-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto var(--m-list-move);
+  align-items: center;
+  column-gap: var(--s-4);
+  min-height: var(--m-list-row);
+}
+.list-row + .list-row {
+  border-top: var(--m-rule) solid var(--rule);
+}
+.list-row__name {
+  font-size: var(--size-lead);
+  font-weight: var(--w-bold);
+}
+.list-row__figure {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.list-row__move {
+  justify-self: end;
+}
+@media (max-width: 600px) {
+  .list-row {
+    column-gap: var(--s-3);
+  }
+}

@@ -1,4 +1,4 @@
-import { CHEER_WORD, CHEERS_RECEIVED, count, GoLink, Led, RankMove, SideSection, SPONSOR_CHEER, topping, TruckHire } from "../../parts";
+import { CHEER_WORD, CHEERS_RECEIVED, count, GoLink, RankMove, SideSection, SPONSOR_CHEER, topping } from "../../parts";
 import { leagueGo } from "../../paths";
 import type { LeagueRow, Parked } from "./fixtures";
 import { cheersWeek, fromWord, WORDS } from "./words";
@@ -25,16 +25,15 @@ export function ProfileSide({ leagues, cheers }: { leagues: LeagueRow[]; cheers?
         <SideSection title={cheersWeek(CHEERS_RECEIVED, cheers.week)} note={cheers.list.length}>
           {cheers.list.map((cheer) => (
             <div key={cheer.kind === "sponsor" ? cheer.league.id : cheer.from} className="profile__cheer">
-              <Led>{cheer.line}</Led>
+              <b>{cheer.line}</b>
               {cheer.kind === "sponsor" ? (
                 <p className="profile__cheer-by quiet">
                   {SPONSOR_CHEER} <b>{topping(cheer.league.name)}</b>
-                  <small className="led-hire">{cheer.sponsor}</small>
+                  <small>{cheer.sponsor}</small>
                 </p>
               ) : (
                 <p className="profile__cheer-by quiet">
                   {CHEER_WORD[cheer.kind]} {fromWord} <b>{cheer.from}</b>
-                  <TruckHire />
                 </p>
               )}
             </div>

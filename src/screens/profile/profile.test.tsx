@@ -47,9 +47,8 @@ describe("Points", () => {
       "Bench 2 · Jungle", "Cuzz", "9", "v GEN 0–2 · Wed", "v BFX 2–1 · Fri",
       ...LEAGUES,
       "Cheers and jeers · Week 3", "2",
-      "The template was right there, mate.", "Jeer from Dan Okafor", "Truck hire by Sponsor",
-      "This coffee is Keria-tier support.", "Cheer from Jae Kim", "Truck hire by Sponsor",
-      "All sponsors are made up.",
+      "The template was right there, mate.", "Jeer from Dan Okafor",
+      "This coffee is Keria-tier support.", "Cheer from Jae Kim",
     ]);
   });
 
@@ -76,7 +75,7 @@ describe("Points", () => {
   });
 
   test("draws each cheer and jeer on the shared LED panel", () => {
-    expect(html(page("Points"))).toContain('<div class="led">The template was right there, mate.</div>');
+    expect(html(page("Points"))).toContain("<b>The template was right there, mate.</b>");
   });
 
   test("an earlier week shows its points, its team loading until the backend feeds it, and no cheers or jeers", () => {
@@ -101,13 +100,11 @@ describe("History", () => {
     ]);
   });
 
-  // spec/14-following.md:60: "Its panel credits only the sponsor, as its sender: no truck-hire line".
-  test("a sponsor cheer credits only the sponsor: no 'from', no truck-hire line (AC-115)", () => {
+  test("a sponsor cheer credits only the sponsor: no 'from' (AC-115)", () => {
     const sponsor = { kind: "sponsor" as const, line: "WINNER WINNER, GANK CHICKEN.", sponsor: "갱 치킨 Gank Chicken", league: { id: "l1", name: "Pub League" } };
     const out = text(<ProfileSide leagues={[]} cheers={{ week: 3, list: [sponsor] }} />);
     expectInOrder(out, ["WINNER WINNER, GANK CHICKEN.", "Sponsor cheer for", "topping Pub League", "갱 치킨 Gank Chicken"]);
     expect(out).not.toContain("from");
-    expect(out).not.toContain("Truck hire");
   });
 
   // spec/14-following.md:58: two leagues that share a name are two leagues, each with its own sponsor cheer.

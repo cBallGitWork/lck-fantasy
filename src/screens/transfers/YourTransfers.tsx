@@ -29,7 +29,7 @@ export function YourTransfers({
   onReview: () => void;
 }) {
   return (
-    <Panel title={WORDS.yourTransfers} band className="transfers__yours">
+    <Panel title={WORDS.yourTransfers} className="transfers__yours">
       <dl className="transfers__figs">
         <div>
           <dt>{WORDS.freeTransfers}</dt>

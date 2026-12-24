@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { cx, FinalTag, LinkGo, LiveTag, NONE, PageFrame, PageHead, Panel, pointsOf, SeriesPanel, SideSponsor, ViewToggle, WeekStep } from "../../parts";
+import { cx, FinalTag, LinkGo, LiveTag, NONE, PageFrame, PageHead, Panel, pointsOf, SeriesPanel, ViewToggle, WeekStep } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
 import { BenchBar, BenchTile, RIFT_VIEW } from "../../rift";
 import "./points.css";
@@ -14,7 +14,7 @@ import { liveGame, progressLine, WORDS } from "./words";
  *  `4 played · 1 live · 1 to play` under it; Average, a dash before anyone scores; Highest ›, that manager's team for the week; the live game with Watch ›. */
 function Total({ data }: { data: PointsData }) {
   return (
-    <Panel title={WORDS.total} band className="points__total">
+    <Panel title={WORDS.total} className="points__total">
       <p className="points__total-big">
         <b className="num">{pointsOf(data.total)}</b>
         <FinalTag final={data.final} />
@@ -83,12 +83,11 @@ export function PointsPage({
       {/* This week's series (What binds 8), the panel Home shares. */}
       {data.series.length > 0 && <SeriesPanel title={WORDS.seriesTitle} series={data.series} className="points__side" />}
       {data.yourWeek.length > 0 && <YourWeek picks={data.yourWeek} />}
-      <SideSponsor />
     </>
   );
 
   const bench = (
-    <BenchBar band className="points__bench">
+    <BenchBar className="points__bench">
       {data.bench.map((p, i) => {
         return (
           <BenchTile
@@ -113,7 +112,7 @@ export function PointsPage({
   );
 
   return (
-    <PageFrame screen="points" active="points" account={data.team} side={side} stickMain sponsorNoted seriesLive={data.live !== undefined}>
+    <PageFrame screen="points" active="points" account={data.team} side={side} stickMain seriesLive={data.live !== undefined}>
       <PageHead
         title={data.team}
         hangul={data.hangul}

@@ -159,8 +159,9 @@
 .tile__team {
   font-weight: var(--w-regular);
 }
-.tile__name .me-dot {
-  background: var(--on-tile-plate);
+/* Yours: the name plate keeps its fill and takes the bar (base.css, `.yours`), its words clear of it. */
+.tile__name.yours {
+  padding-left: var(--s-2);
 }
 /* The dark band: points and series, or the week's opponents. */
 .tile__points {

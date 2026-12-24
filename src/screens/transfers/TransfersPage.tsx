@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Deadline, LeaveGuard, PageFrame, PageHead, SideSponsor, useAnnounce, useDeadline, useToast, ViewToggle, type DeadlineAt, type SaveOutcome } from "../../parts";
+import { Deadline, LeaveGuard, PageFrame, PageHead, useAnnounce, useDeadline, useToast, ViewToggle, type DeadlineAt, type SaveOutcome } from "../../parts";
 import { PATHS } from "../../paths";
 import { RIFT_VIEW, type SquadSlot } from "../../rift";
 import type { CardFacts } from "./card";
@@ -187,12 +187,11 @@ export function TransfersPage(props: TransfersPageProps) {
   const side = (
     <>
       <PlayerList {...props} plan={plan} filters={filters} note={note} shown={shown} onFilters={setFilters} onShow={(p) => setShown(p.id)} onBuy={buy} />
-      <SideSponsor />
     </>
   );
 
   return (
-    <PageFrame screen="transfers" active="transfers" account={props.account} side={side} wideSide stackNarrow sponsorNoted>
+    <PageFrame screen="transfers" active="transfers" account={props.account} side={side} wideSide stackNarrow>
       <PageHead
         title={WORDS.title}
         hangul={WORDS.hangul}

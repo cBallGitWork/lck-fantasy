@@ -11,7 +11,9 @@ import {
   LinkGo,
   Loading,
   MainAction,
-  MeDot,
+  Yours,
+  FootBar,
+  RegionBadge,
   Menu,
   Modal,
   OutlinedKey,
@@ -21,7 +23,6 @@ import {
   RIOT_NOTICE,
   SeriesList,
   SideSection,
-  SponsorNote,
   TabPanel,
   Tabs,
   Tag,
@@ -32,9 +33,9 @@ import {
 } from ".";
 
 describe("top bar", () => {
-  test("names Flol, the eight items in order, the sponsor, Menu (shown only on a narrow window) and the account; the hub's link reads Schedule (spec/12, LCK hub)", () => {
+  test("names Flol, the eight pages in order and the account, with no sponsor and no folded menu; the hub's link reads Schedule (spec/12, LCK hub)", () => {
     const out = text(<TopBar active="points" account={MANAGER.team} />);
-    expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsScheduleLivepresented by SponsorMenu ▾Baron Steal FC ▾");
+    expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsScheduleLiveBaron Steal FC ▾");
   });
 
   test("marks the active item", () => {
@@ -49,14 +50,14 @@ describe("top bar", () => {
   });
 
   test("a visitor's bar: Stats and Schedule, then Log in (front door picture; spec/16)", () => {
-    expect(text(<TopBar account={null} />)).toBe("FlolStatsSchedulepresented by SponsorMenu ▾Log in ›");
+    expect(text(<TopBar account={null} />)).toBe("FlolStatsScheduleLog in ›");
   });
 
   test("an admin has Admin last, with a team or without; nobody else has it (Craig, 24 Dec 2026)", () => {
     const out = html(<TopBar active="admin" account={MANAGER.team} admin />);
     expect(out).toMatch(/href="\/admin"[^>]*aria-current="page"[^>]*>Admin|aria-current="page"[^>]*href="\/admin"[^>]*>Admin/);
-    expect(text(<TopBar account={MANAGER.team} admin />)).toContain("LiveAdminpresented by");
-    expect(text(<TopBar account={null} admin />)).toContain("ScheduleAdminpresented by");
+    expect(text(<TopBar account={MANAGER.team} admin />)).toContain("LiveAdminBaron Steal FC");
+    expect(text(<TopBar account={null} admin />)).toContain("ScheduleAdminLog in");
     expect(text(<TopBar account={MANAGER.team} />)).not.toContain("Admin");
   });
 
@@ -142,8 +143,20 @@ test("deadline and time show your time alone, with no zone and no league time (C
   expect(text(<Time local="Sat 10:00pm" />)).toBe("Sat 10:00pm");
 });
 
-test("your player is a dot named for screen readers", () => {
-  expect(html(<MeDot />)).toContain('aria-label="Your player"');
+test("the phone's foot bar is a named group of the page's keys", () => {
+  expect(html(<FootBar label="Team">keys</FootBar>)).toBe('<div class="foot-bar" role="group" aria-label="Team">keys</div>');
+});
+
+test("a region's small badge is fixed artwork, never read out: the LCK's star, the LEC's shield", () => {
+  const lck = html(<RegionBadge region="lck" />);
+  const lec = html(<RegionBadge region="lec" />);
+  for (const badge of [lck, lec]) expect(badge).toMatch(/^<svg class="region-badge" viewBox="0 0 120 120" aria-hidden="true">/);
+  expect(lck.match(/<polygon /g)).toHaveLength(1);
+  expect(lec).toContain("<path ");
+});
+
+test("yours is said to a screen reader and draws nothing itself: no dot", () => {
+  expect(html(<Yours />)).toBe('<span class="unseen" role="img" aria-label="Your player"></span>');
 });
 
 test("a side section has its title and note", () => {
@@ -215,10 +228,9 @@ test("loading draws bars, empty a title and a line, error a title, a line and Tr
   );
 });
 
-test("a placeholder is one word; the sponsor note is the spec's line", () => {
-  expect(text(<Placeholder word="Sponsor" />)).toBe("Sponsor");
+test("a placeholder is one word, at the theme's width when given one", () => {
+  expect(text(<Placeholder word="Photo" />)).toBe("Photo");
   expect(html(<Placeholder word="Photo" width="cardPhoto" />)).toContain("width:var(--m-card-photo)");
-  expect(text(<SponsorNote />)).toBe("All sponsors are made up.");
 });
 
 test("the series list shows scores with their state, and times for the next", () => {
@@ -244,13 +256,13 @@ test("the page frame puts the side column after the main", () => {
   expect(right).toContain('data-screen="points"');
 });
 
-test("every page's foot carries Riot's Legal Jibber Jabber notice, after the page (spec/13)", () => {
+test("every page's foot is Riot's Legal Jibber Jabber notice, then Help, Privacy and Terms, after the page (spec/13; plate.md, Frame)", () => {
   const out = text(
     <PageFrame screen="points" account={null}>
       <p>main</p>
     </PageFrame>,
   );
-  expect(out.endsWith(RIOT_NOTICE)).toBe(true);
+  expect(out.endsWith(`main${RIOT_NOTICE}HelpPrivacyTerms`)).toBe(true);
   expect(RIOT_NOTICE).toBe(
     `Flol was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.`,
   );

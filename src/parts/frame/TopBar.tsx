@@ -1,9 +1,10 @@
+import { REGION_KEY, SITE_REGIONS } from "../../../shared/region";
 import { PATHS, PRODUCT, SCREEN_NAME } from "../../paths";
 import { GoLink } from "../controls/GoLink";
 import { Menu, type MenuItem } from "../controls/Menu";
+import { RegionBadge } from "../display/RegionBadge";
 import { cx } from "../util/cx";
 import { LOG_IN, WORDS } from "../words";
-import { Placeholder } from "./Placeholder";
 import "./TopBar.css";
 
 const TOP_BAR_ITEMS = ["home", "pickTeam", "transfers", "points", "leagues", "stats", "hub", "live"] as const;
@@ -17,18 +18,36 @@ export type TopBarItem = (typeof TOP_BAR_ITEMS)[number] | typeof ADMIN_ITEM;
 const VISITOR_ITEMS: readonly TopBarItem[] = ["stats", "hub"];
 
 /** The team-name ▾ menu: Settings, and Help (spec/12, Help). */
-export const ACCOUNT_MENU: MenuItem[] = linksTo(["settings", "help"]);
+export const ACCOUNT_MENU: MenuItem[] = (["settings", "help"] as const).map((key) => ({ label: SCREEN_NAME[key], go: { to: PATHS[key] } }));
 
-/** A menu row per screen, named and linked as the top bar names it. */
-function linksTo(keys: readonly (TopBarItem | "settings" | "help")[]): MenuItem[] {
-  return keys.map((key) => ({ label: SCREEN_NAME[key], go: { to: PATHS[key] } }));
+/**
+ * The region switcher: each region the site opens with its badge, the one you are in underlined. A site
+ * that opens one region draws none. Each is a plain link, not the router's: a region is read once as
+ * the page loads, so changing it loads the page. What a change carries over is #739.
+ */
+function RegionSwitch() {
+  if (SITE_REGIONS.length < 2) return null;
+  return (
+    <div className="top-bar__regions" role="group" aria-label={WORDS.region}>
+      {SITE_REGIONS.map(({ key, name, address }) => {
+        const here = key === REGION_KEY;
+        return (
+          <a key={key} href={address} className={cx("top-bar__region", here && "top-bar__region--on")} aria-current={here ? "true" : undefined}>
+            <RegionBadge region={key} />
+            {name}
+          </a>
+        );
+      })}
+    </div>
+  );
 }
 
 /**
- * The same on every screen: Flol, the eight items (Live's dot only while a series is live, UI-012), `presented by` the
- * sponsor, then the account menu. A visitor (`account` null) gets Stats and Schedule, then `Log in ›`.
- * An admin has Admin after them. On a window narrower than the bar the items and the sponsor give way to `Menu ▾`, which lists the
- * items (approved/pick-team/390.png).
+ * The same on every screen (plate.md, Parts): Flol, the eight pages with the one you are on bold and
+ * underlined (Live's dot only while a series is live, UI-012), the region switcher, then the account
+ * menu. A visitor (`account` null) gets Stats and Schedule, then `Log in ›`. An admin has Admin after them. On a window narrower than
+ * the one row the pages take a row of their own under it, and on a phone two rows of four: every
+ * page shows, nothing slides and nothing folds into a menu (plate.md, The phone).
  */
 export function TopBar({
   active,
@@ -49,7 +68,6 @@ export function TopBar({
   /** The account menu's items: Settings and Help, until a picture settles more. */
   accountMenu?: MenuItem[];
 }) {
-  const menu = accountMenu ?? ACCOUNT_MENU;
   const shared: readonly TopBarItem[] = account === null ? VISITOR_ITEMS : TOP_BAR_ITEMS;
   const items: readonly TopBarItem[] = admin ? [...shared, ADMIN_ITEM] : shared;
   return (
@@ -57,21 +75,20 @@ export function TopBar({
       <GoLink className="top-bar__word" go={{ to: PATHS.home }}>
         {PRODUCT}
       </GoLink>
-      {items.map((key) => (
-        <GoLink
-          key={key}
-          go={{ to: PATHS[key] }}
-          className={cx("top-bar__item", key === active && "top-bar__item--on", key === "live" && seriesLive && "top-bar__item--live")}
-          current={key === active}
-        >
-          {SCREEN_NAME[key]}
-        </GoLink>
-      ))}
+      <div className="top-bar__items">
+        {items.map((key) => (
+          <GoLink
+            key={key}
+            go={{ to: PATHS[key] }}
+            className={cx("top-bar__item", key === active && "top-bar__item--on", key === "live" && seriesLive && "top-bar__item--live")}
+            current={key === active}
+          >
+            {SCREEN_NAME[key]}
+          </GoLink>
+        ))}
+      </div>
       <span className="top-bar__space" />
-      <span className="top-bar__presented quiet">
-        {WORDS.presentedBy} <Placeholder word={WORDS.sponsor} width="sponsorTopW" height="target" />
-      </span>
-      <Menu label={WORDS.menu} items={linksTo(items)} className="top-bar__menu" />
+      <RegionSwitch />
       {account === null && onLogIn !== undefined ? (
         <button type="button" className="top-bar__me top-bar__me--key" onClick={onLogIn}>
           {LOG_IN}
@@ -81,7 +98,7 @@ export function TopBar({
           {LOG_IN}
         </GoLink>
       ) : (
-        <Menu label={`${account} ▾`} items={menu} className="top-bar__me" />
+        <Menu label={`${account} ▾`} items={accountMenu ?? ACCOUNT_MENU} className="top-bar__me" />
       )}
     </nav>
   );

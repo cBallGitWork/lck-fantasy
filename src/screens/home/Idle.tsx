@@ -44,7 +44,7 @@ export function LineupPanel({ data, buff }: { data: HomeIdleData; buff?: PlayedB
   return (
     <Panel
       flush
-      band
+     
       label={title}
       className="home__object"
       title={

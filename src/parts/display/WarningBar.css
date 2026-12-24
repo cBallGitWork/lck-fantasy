@@ -1,0 +1,91 @@
+/* The warning bar (approved/home/): the dark plate, as tall as its shirt tile, its news yellow and never a yellow
+   block. One row: the triangle's box, the tile, the player, his news, then its note and the arrow at the right. */
+.warning-bar {
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+  /* A team's bar takes a pale edge on the plate, whatever the region's ground. */
+  --bar-edge: var(--keyline-pale);
+  display: grid;
+  grid-template-columns: var(--m-row-tile) var(--m-row-tile) auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  height: var(--m-row-tile);
+  padding-right: var(--s-4);
+  background: var(--plate);
+  color: var(--plate-ink);
+  font-size: var(--size-lead);
+  font-weight: var(--w-semi);
+  white-space: nowrap;
+}
+/* A dark line parts the triangle's box from the shirt's. */
+.warning-bar__sign {
+  display: grid;
+  align-self: stretch;
+  place-items: center;
+  border-right: var(--m-rule-heavy) solid var(--keyline);
+}
+.warning-bar > .warning-bar__tile {
+  align-self: stretch;
+  height: auto;
+}
+.warning-bar__player,
+.warning-bar__flag {
+  margin-left: var(--s-3);
+}
+.warning-bar__flag,
+.warning-bar__note,
+.warning-bar__go {
+  color: var(--warn);
+  font-weight: var(--w-heavy);
+}
+.warning-bar__note {
+  justify-self: end;
+}
+.warning-bar__go {
+  margin-left: var(--s-2);
+}
+
+/* The phone: two lines, the player over his news and its note; the arrow alone at the right. */
+@media (max-width: 600px) {
+  .warning-bar {
+    grid-template-columns: var(--m-warning-box-phone) var(--m-row-tile-phone) auto minmax(0, 1fr) auto;
+    grid-template-rows: 1fr 1fr;
+    row-gap: var(--s-1);
+    height: var(--m-row-tile-phone);
+    padding-right: var(--s-3);
+    font-size: var(--size-sub);
+  }
+  .warning-bar__sign,
+  .warning-bar > .warning-bar__tile,
+  .warning-bar__go {
+    grid-row: 1 / -1;
+  }
+  .warning-bar__sign {
+    grid-column: 1;
+  }
+  .warning-bar > .warning-bar__tile {
+    grid-column: 2;
+  }
+  .warning-bar__player {
+    grid-row: 1;
+    grid-column: 3 / span 2;
+    align-self: end;
+  }
+  .warning-bar__flag {
+    grid-row: 2;
+    grid-column: 3;
+    align-self: start;
+  }
+  .warning-bar__note {
+    grid-row: 2;
+    grid-column: 4;
+    align-self: start;
+    justify-self: start;
+    margin-left: var(--s-2);
+    font-weight: var(--w-semi);
+  }
+  .warning-bar__go {
+    grid-column: 5;
+    font-size: var(--size-head);
+  }
+}

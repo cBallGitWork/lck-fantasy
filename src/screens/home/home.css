@@ -26,12 +26,6 @@
   padding-left: var(--s-4);
   border-left: var(--m-rule) solid var(--rule);
 }
-.home__badge {
-  display: flex;
-  align-self: flex-start;
-  width: calc(var(--s-7) + var(--s-2));
-  height: var(--m-target);
-}
 
 /* The object: one flush panel, its 1px edge running over the band too; its title at 20 (What binds 2 and 3). */
 .home__object {

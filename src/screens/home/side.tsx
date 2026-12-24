@@ -34,7 +34,7 @@ function CountdownFigure({ countdown }: { countdown: HomeDeadline["countdown"] }
  */
 export function DeadlinePanel({ deadline, onPickTeam, onTransfers }: { deadline: HomeDeadline } & DeadlineKeys) {
   return (
-    <Panel title={deadlineTitle(deadline.week)} band className="home__panel">
+    <Panel title={deadlineTitle(deadline.week)} className="home__panel">
       <CountdownFigure countdown={deadline.countdown} />
       <p className="home__when home__mid">
         <Time local={deadline.local} sans />
@@ -95,7 +95,7 @@ export function DeadlinePanel({ deadline, onPickTeam, onTransfers }: { deadline:
 export function WeekPanel({ week }: { week: HomeWeek }) {
   const { starFlop } = week;
   return (
-    <Panel title={weekName(week.week)} band go={<LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>} className="home__panel">
+    <Panel title={weekName(week.week)} go={<LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>} className="home__panel">
       <p className="home__total">
         <b className="num">{pointsOf(week.points)}</b>
         {week.buff && <Tag>{week.buff}</Tag>}
@@ -155,7 +155,7 @@ function StarFlop({ starFlop }: { starFlop: NonNullable<HomeWeek["starFlop"]> })
 /** Each league's rank and move (What binds 8); Overall is left out, since the head shows it. */
 export function Leagues({ leagues }: { leagues: HomeLeague[] }) {
   return (
-    <Panel title={WORDS.leagues} band go={<LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>} className="home__panel">
+    <Panel title={WORDS.leagues} go={<LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>} className="home__panel">
       <Table
         own="panel__rows home__rows"
         rows={leagues}

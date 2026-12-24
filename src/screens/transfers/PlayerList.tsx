@@ -47,7 +47,7 @@ export function PlayerList({
   const out = plan.replacing ? outOf(squad, plan.replacing) : undefined;
   const groups = PERSON_ROLES.map((role) => ({ role, rows: rows.filter((p) => p.role === role) })).filter((g) => g.rows.length > 0);
   return (
-    <Panel title={out ? replacing(out.name) : WORDS.players} band className="transfers__players">
+    <Panel title={out ? replacing(out.name) : WORDS.players} className="transfers__players">
       <p className="transfers__note" role="status">
         {note?.refused && <WarnMark />}
         {note?.toast}

@@ -2,7 +2,7 @@ import { useParams, useSearch } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { MADE_UP_MANAGER_IDS } from "../../fixtures/managers";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { Columns, Flag, HangulBanner, NoSuchPage, OutlinedKey, PageFrame, SponsorNote, TabPanel, Tabs, TierMark, useDevState, useSignIn } from "../../parts";
+import { Columns, Flag, HangulBanner, NoSuchPage, OutlinedKey, PageFrame, TabPanel, Tabs, TierMark, useDevState, useSignIn } from "../../parts";
 import { KOREAN } from "../../../shared/region";
 import { PATHS, PROFILE_WEEK_SEARCH } from "../../paths";
 import { SignedOutWindow } from "../pick-team-signed-out/SignedOutWindow";
@@ -66,7 +66,7 @@ export function Profile({
   };
 
   return (
-    <PageFrame screen="profile" account={account} sponsorNoted>
+    <PageFrame screen="profile" account={account}>
       <Banner manager={data.manager} follow={follow} onFollow={pressFollow} />
       <Tabs id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.profile} />
       <Columns className="profile__grid">
@@ -79,7 +79,6 @@ export function Profile({
           <ProfileSide leagues={data.leagues} cheers={tab === "Points" ? { week: week.week, list: week.cheers } : undefined} />
         </aside>
       </Columns>
-      <SponsorNote />
       {askingIn && <SignedOutWindow onClose={() => setAskingIn(false)} />}
     </PageFrame>
   );

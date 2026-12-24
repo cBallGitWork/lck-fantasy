@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Cake, Crest, cx, eoOf, GoLink, Hint, MeDot, pct, signed, teamColour, TeamBar } from "../../parts";
+import { Cake, Crest, cx, eoOf, GoLink, Hint, Yours, pct, signed, teamColour, TeamBar } from "../../parts";
 import { cardGo } from "../../paths";
 import { RoleIcon, ROLE_KEYS, ROLE_NAME, type RoleKey, type SlotKey } from "../../rift";
 import { measureVar } from "../../theme/tokens";
@@ -57,12 +57,12 @@ export function Board({ home, away, children }: { home: Side; away: Side; childr
 export function Name({ person, coach = false, after }: { person: Person; coach?: boolean; after?: string }) {
   return (
     <>
-      <GoLink go={cardGo(person.id, coach)} className="hit-target">
+      <GoLink go={cardGo(person.id, coach)} className={cx("hit-target", person.mine && "yours")}>
         <b>{person.name}</b>
       </GoLink>
       <Cake name={person.name} />
       {after}
-      {person.mine && <MeDot />}
+      {person.mine && <Yours />}
     </>
   );
 }

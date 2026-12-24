@@ -57,8 +57,6 @@ test("the picture's state holds its head, Rift, Total, bench, the Captain's week
     "StarsT1 Faker2546%GEN Canyon1429%HLE Zeus1431%",
     "FlopDK Siwoo812%",
     "KillersGEN Chovy2241%T1 Peyz1633%T1 Keria747%",
-    "Sponsor",
-    "All sponsors are made up.",
   ]);
 });
 
@@ -89,7 +87,7 @@ test("Your week: each group's word and mark on its first row only, no rule insid
   expect(panel.match(/fact-mark--(\w+)/g)).toEqual(["fact-mark--star", "fact-mark--flop", "fact-mark--killer"]);
   expect(panel.match(/class="team-bar"/g)).toHaveLength(7);
   expect(panel.match(/points__pick--more/g)).toHaveLength(4);
-  expect(panel).not.toContain("me-dot");
+  expect(panel).not.toContain('aria-label="Your player"');
 });
 
 test("the Captain's ×1.5 shows once, on his card; no tile shows it, and nothing shows an auto-sub line", () => {

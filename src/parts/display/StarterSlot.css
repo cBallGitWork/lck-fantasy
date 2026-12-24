@@ -1,0 +1,202 @@
+/* A starter's slot (approved/home/): one of seven across the page, a thin rule between, no frame round it. */
+.starter-slot {
+  position: relative;
+  min-width: 0;
+  padding-bottom: var(--s-3);
+  border-left: var(--m-rule) solid var(--rule);
+}
+.starter-slot:first-child {
+  border-left: 0;
+}
+.starter-slot__role {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--m-slot-role);
+  padding: 0 var(--s-3);
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* The icon is the Rift's own drawing: its box sizes it. */
+.starter-slot__icon {
+  display: grid;
+  flex: none;
+  width: var(--m-role-icon);
+  height: var(--m-role-icon);
+}
+.starter-slot__icon > svg {
+  width: 100%;
+  height: 100%;
+}
+.starter-slot__mark {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-2);
+}
+/* His news across the foot of his tile, a dark line over it. */
+.starter-slot__strip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--m-news-strip);
+  padding: 0 var(--s-3);
+  box-shadow: 0 calc(-1 * var(--m-rule-heavy)) 0 var(--keyline);
+}
+.starter-slot__strip .news-strip__note {
+  margin-left: auto;
+}
+.starter-slot .starter-slot__tag {
+  display: none;
+}
+/* The team on its own line over the name, so the longest name keeps the one size. */
+.starter-slot__who {
+  display: flex;
+  align-items: stretch;
+  gap: var(--s-2);
+  min-width: 0;
+  margin: var(--s-3) var(--s-3) 0;
+}
+.starter-slot__who > .team-bar {
+  height: auto;
+  margin-right: 0;
+  box-shadow: 0 0 0 var(--m-rule) var(--bar-edge);
+}
+.starter-slot__team,
+.starter-slot__name {
+  display: block;
+}
+.starter-slot__team {
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-tight);
+}
+.starter-slot__name {
+  margin-top: var(--s-1);
+  font-family: var(--font-display);
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--track-head);
+  white-space: nowrap;
+}
+.starter-slot__series {
+  margin: var(--s-3) var(--s-3) 0;
+  border-top: var(--m-rule) solid var(--rule);
+  list-style: none;
+}
+.starter-slot__series > li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--m-slot-series);
+  border-bottom: var(--m-rule) solid var(--rule);
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+  white-space: nowrap;
+}
+.starter-slot__day {
+  flex: none;
+  width: var(--m-slot-day);
+}
+.starter-slot__versus {
+  font-weight: var(--w-semi);
+}
+
+/* The phone: a row 78 high. The tile, the role's icon, then three lines: the role, the code and name, his series. */
+@media (max-width: 600px) {
+  .starter-slot {
+    display: grid;
+    grid-template-columns: var(--m-slot-tile-phone) var(--m-role-icon) minmax(0, 1fr);
+    grid-template-rows: 1fr auto 1fr;
+    grid-template-areas:
+      "tile icon role"
+      "tile icon who"
+      "tile icon series";
+    align-items: center;
+    column-gap: var(--s-2);
+    height: var(--m-slot-phone);
+    padding: 0;
+    border-top: var(--m-rule) solid var(--rule);
+    border-left: 0;
+  }
+  .starter-slot__role {
+    display: contents;
+  }
+  .starter-slot__icon {
+    grid-area: icon;
+    justify-self: center;
+  }
+  .starter-slot__role-name {
+    grid-area: role;
+    align-self: end;
+    padding-bottom: var(--s-1);
+    font-size: var(--size-small);
+  }
+  .starter-slot__tile {
+    grid-area: tile;
+  }
+  .starter-slot__mark {
+    top: var(--s-1);
+    right: var(--s-1);
+  }
+  .starter-slot .starter-slot__strip {
+    display: none;
+  }
+  /* His news is a tag at the end of the role's line. */
+  .starter-slot .starter-slot__tag {
+    display: flex;
+    grid-area: role;
+    align-self: end;
+    justify-self: end;
+    gap: var(--s-1);
+    margin: 0 var(--s-2) var(--m-rule-heavy) 0;
+    padding: var(--s-1) var(--s-2);
+    font-size: var(--size-label);
+  }
+  .starter-slot__tag .warning-triangle {
+    width: var(--size-body);
+    height: var(--size-body);
+  }
+  .starter-slot__who {
+    grid-area: who;
+    margin: 0;
+  }
+  .starter-slot__who > .team-bar {
+    display: none;
+  }
+  .starter-slot__names {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-2);
+  }
+  .starter-slot__name {
+    margin: 0;
+    font-size: var(--size-body);
+  }
+  /* His series on one line, a dot between. */
+  .starter-slot__series {
+    display: flex;
+    grid-area: series;
+    align-items: center;
+    align-self: start;
+    margin: var(--s-1) 0 0;
+    border: 0;
+  }
+  .starter-slot__series > li {
+    gap: var(--s-1);
+    height: auto;
+    border: 0;
+  }
+  .starter-slot__series > li + li::before {
+    content: "·";
+    margin: 0 var(--s-1) 0 var(--s-2);
+    font-weight: var(--w-heavy);
+  }
+  .starter-slot__day {
+    width: auto;
+  }
+}

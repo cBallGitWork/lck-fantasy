@@ -1,5 +1,7 @@
 /* The bench: a panel (Panel.css) on the Rift's own dark green (its walls), so it reads as the squad (approved/pick-team/, Craig, 19 Nov 2026). */
 .bench-bar {
+  padding: var(--s-3) var(--s-4);
+  border-top: 0;
   background: var(--map-wall);
   color: var(--ink);
   --ink: var(--plate-ink);

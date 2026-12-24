@@ -4,7 +4,7 @@ import { useOnline } from "../util/online";
 import "./MainAction.css";
 
 /**
- * The screen's one main action, filled `--ink` gold (`Save team`). Disabled, it is mid on fill, with the
+ * The screen's one main action, the filled key in the act colour (`Save team`). Off, it is grey (`.key-off`), with the
  * reason beside it (`No changes`).
  */
 export function MainAction({

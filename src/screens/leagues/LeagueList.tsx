@@ -36,7 +36,7 @@ export function LeagueList({
   const off = atCap === undefined ? undefined : "";
   const row = (league: LeagueSummary) => <ListRow key={league.id} league={league} open={league.id === openId} />;
   return (
-    <Panel title={WORDS.yourLeagues} band className="leagues__list">
+    <Panel title={WORDS.yourLeagues} className="leagues__list">
       <nav aria-label={WORDS.yourLeagues}>
         <h3 className="leagues__list-sub">{WORDS.general}</h3>
         {general.map(row)}

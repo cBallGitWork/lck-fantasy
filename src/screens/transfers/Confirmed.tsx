@@ -12,7 +12,7 @@ export const costLabel = (hit: number) => (hit > 0 ? hitPts(hit) : WORDS.free);
 export function Confirmed({ week, confirms, sending, onUndo }: { week: string; confirms: Confirm[]; /** A confirm or an Undo is on its way: Undo is off. */ sending?: boolean; onUndo: (id: string) => void }) {
   if (confirms.length === 0) return null;
   return (
-    <Panel title={confirmedIn(week)} band className="transfers__confirmed">
+    <Panel title={confirmedIn(week)} className="transfers__confirmed">
       {newestFirst(confirms).map((c, i) => (
         <div key={c.id} className="transfers__confirm">
           <div>

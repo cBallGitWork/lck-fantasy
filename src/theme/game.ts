@@ -12,6 +12,16 @@ export const game = {
     warnInk: "#17152B",
     /** The pale disc behind a crest that would sink into its ground. */
     disc: "#FFFFFF",
+    /** The line round a shirt on a near-black tile, where the keyline wouldn't show (G2), and a team's bar's edge on the dark plate. */
+    keylinePale: "rgba(255, 255, 255, 0.62)",
+    /** The region badges, Flol's own and fixed (docs/design/approved/regions/badges.js): the LCK's star and the
+     *  LEC's rim, the LEC's shield and its ribbon. */
+    badgePale: "#F4F6FA",
+    badgeShield: "#0B0B10",
+    badgeRibbon: "#B5121B",
+    /** An SVG mask's two values, never seen as colours: what it keeps and what it cuts (the head's brush stroke). */
+    maskKeep: "#FFFFFF",
+    maskCut: "#000000",
     /** A Rift tile's card behind his kit: solid, never see-through, so the map's marks stop at it; its
      *  white name plate and the dark words on it (docs/design/approved/pick-team/, the Rift's tiles). */
     tileCard: "#8A918D",

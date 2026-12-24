@@ -1,0 +1,109 @@
+/* The week's series, mirrored about its time (approved/home/). A day's rows sit together, a thin rule between days. */
+.series-mirror__day + .series-mirror__day {
+  border-top: var(--m-rule) solid var(--rule);
+}
+/* The day, your starters on the home side, the series, your starters on the away side. */
+.series-mirror__row {
+  display: grid;
+  grid-template-columns: var(--m-mirror-day) minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--s-1);
+  min-height: var(--m-mirror-row);
+}
+.series-mirror__day-name {
+  grid-column: 1;
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* The series itself, the row's link: code, crest, time, crest, code. */
+.series-mirror__go {
+  display: grid;
+  grid-template-columns: var(--m-mirror-code) var(--m-crest-game) var(--m-mirror-time) var(--m-crest-game) var(--m-mirror-code);
+  grid-column: 3;
+  align-items: center;
+  align-self: stretch;
+  /* Room for a crest's pale disc, which reaches past its box. */
+  column-gap: var(--s-2);
+}
+.series-mirror__go:hover {
+  background: var(--bar);
+}
+.series-mirror__code {
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.series-mirror__code--home {
+  text-align: right;
+}
+/* The time is as tall as the crests either side of it. */
+.series-mirror__time {
+  display: grid;
+  place-items: center;
+  height: var(--m-crest-game);
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+/* A series you have a starter in. */
+.series-mirror__time--lit {
+  background: var(--lit);
+  color: var(--lit-ink);
+}
+.series-mirror__starters {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.series-mirror__starters--home {
+  grid-column: 2;
+  justify-content: flex-end;
+}
+.series-mirror__starters--away {
+  grid-column: 4;
+}
+/* The icon stands nearest his team, his marks on its outer side. */
+.series-mirror__starter {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s-1);
+}
+.series-mirror__starters--home .series-mirror__starter {
+  flex-direction: row-reverse;
+}
+/* The icon is the Rift's own drawing: its box sizes it. */
+.series-mirror__icon {
+  display: grid;
+  flex: none;
+  width: var(--m-role-icon-small);
+  height: var(--m-role-icon-small);
+}
+.series-mirror__icon > svg {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 600px) {
+  .series-mirror__row {
+    position: relative;
+  }
+  .series-mirror__day-name {
+    font-size: var(--size-small);
+  }
+  .series-mirror__code {
+    font-size: var(--size-body);
+  }
+  /* No role marks on a phone, the lit time alone: unseen, yet still read out. */
+  .series-mirror__starters {
+    position: absolute;
+    width: var(--m-rule);
+    height: var(--m-rule);
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

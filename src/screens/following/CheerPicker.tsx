@@ -1,4 +1,4 @@
-import { CHEER_KINDS, CHEER_LABEL, CHEER_WORD, cx, Led, MainAction, Modal, ViewToggle, type CheerKind } from "../../parts";
+import { CHEER_KINDS, CHEER_LABEL, CHEER_WORD, cx, MainAction, Modal, ViewToggle, type CheerKind } from "../../parts";
 import { type CheerLine, type Manager } from "./feed";
 import { pickerTitle, WORDS } from "./words";
 import "./following.css";
@@ -49,7 +49,7 @@ export function CheerPicker({
       </div>
       {preview && (
         <div className="following__preview">
-          <Led big>{preview.text}</Led>
+          <b>{preview.text}</b>
         </div>
       )}
       <div className="following__foot">

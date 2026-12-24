@@ -1,0 +1,50 @@
+/* A bench player's row (approved/home/): number, role, small tile, player. */
+.bench-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  white-space: nowrap;
+}
+.bench-row__order {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.bench-row__role {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-right: var(--s-1);
+}
+/* The icon is the Rift's own drawing: its box sizes it. */
+.bench-row__icon {
+  display: grid;
+  flex: none;
+  width: var(--m-role-icon-small);
+  height: var(--m-role-icon-small);
+}
+.bench-row__icon > svg {
+  width: 100%;
+  height: 100%;
+}
+.bench-row__role-name {
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+}
+/* The phone: a ruled row as tall as its tile, the roles in one column so the tiles line up. */
+@media (max-width: 600px) {
+  .bench-row {
+    gap: var(--s-2);
+    height: var(--m-row-tile-phone);
+    border-top: var(--m-rule) solid var(--rule);
+  }
+  .bench-row__order {
+    width: var(--s-4);
+    text-align: center;
+  }
+  .bench-row__role {
+    width: var(--m-bench-role-phone);
+  }
+}

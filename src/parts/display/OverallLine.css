@@ -1,0 +1,41 @@
+/* Overall as one line on the ground (approved/home/). The crest is the tier crest's own drawing, drawn larger here:
+   the line gives the crest's measure its own width. */
+.overall-line {
+  --m-tier-crest-home: var(--m-overall-crest);
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  white-space: nowrap;
+}
+.overall-line__label {
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+}
+.overall-line__tier {
+  font-size: var(--size-mark);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.overall-line__rank {
+  font-size: var(--size-head);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-tight);
+}
+/* The phone: one row still, a step smaller. */
+@media (max-width: 600px) {
+  .overall-line {
+    --m-tier-crest-home: var(--m-overall-crest-phone);
+    gap: var(--s-2);
+  }
+  .overall-line__label {
+    font-size: var(--size-small);
+  }
+  .overall-line__tier {
+    font-size: var(--size-lead);
+  }
+  .overall-line__rank {
+    font-size: var(--size-body);
+  }
+}

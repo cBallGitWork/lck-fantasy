@@ -80,9 +80,9 @@ describe("Rift view mid-transfer (approved/transfers/1440.png)", () => {
     expect(page).not.toMatch(/class="(rise|fall)"/);
   });
 
-  test("the list's team bars are the wide ones; the page ends with the sponsor", () => {
+  test("the list's team bars are the wide ones; the page ends with no sponsor's slot", () => {
     expect(page).toContain("team-bar");
-    expectInOrder(out, ["Ssong", "Sponsor", "All sponsors are made up."]);
+    expect(out).not.toContain("Sponsor");
   });
 });
 

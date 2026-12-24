@@ -10,7 +10,6 @@ import {
   DOT,
   Empty,
   GoLink,
-  Led,
   NotFinalTag,
   OutlinedKey,
   PageFrame,
@@ -20,12 +19,10 @@ import {
   SideSection,
   signed,
   SPONSOR_CHEER,
-  SponsorNote,
   Tag,
   TeamCode,
   Time,
   topping,
-  TruckHire,
   weekName,
 } from "../../parts";
 import { SIGNED_IN } from "../../fixtures/week3";
@@ -57,7 +54,7 @@ interface FollowingActions {
 /** The Following page (1440.png): the feed on the left; requests, cheers and jeers, following and followers on the right. */
 export function FollowingView({ data, ...act }: { data: FollowingData } & FollowingActions) {
   return (
-    <PageFrame screen="following" account={SIGNED_IN} sponsorNoted>
+    <PageFrame screen="following" account={SIGNED_IN}>
       <PageHead title={WORDS.following} hangul={WORDS.hangul} />
       <Columns className="following__grid">
         <div>
@@ -102,7 +99,6 @@ export function FollowingView({ data, ...act }: { data: FollowingData } & Follow
           </SideSection>
         </div>
       </Columns>
-      <SponsorNote />
     </PageFrame>
   );
 }
@@ -215,7 +211,7 @@ function CheerCell({ item, week, data, onCheer }: { item: FeedItem; week: FeedWe
 function Received({ cheer }: { cheer: ReceivedCheer }) {
   return (
     <div className="following__parked">
-      <Led>{cheer.text}</Led>
+      <b>{cheer.text}</b>
       <div className="following__by quiet">
         {cheer.kind === "sponsor" ? (
           <>
@@ -232,7 +228,6 @@ function Received({ cheer }: { cheer: ReceivedCheer }) {
                 {cheer.from.name}
               </GoLink>
             </span>
-            <TruckHire />
           </>
         )}
       </div>

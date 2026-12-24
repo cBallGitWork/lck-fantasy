@@ -58,7 +58,7 @@ export function LeaguePanel({
   children: ReactNode;
 }) {
   return (
-    <Panel title={title} sub={sub} label={label} band className="leagues__panel">
+    <Panel title={title} sub={sub} label={label} className="leagues__panel">
       <div className="leagues__bar">
         {tabs}
         <span className="leagues__keys">{keys}</span>

@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { SIGNED_IN, STATS_PLAYERS } from "../../fixtures/week3";
-import { PATHS, SCREEN_NAME } from "../../paths";
+import { RIOT_NOTICE } from "../../parts";
+import { PATHS } from "../../paths";
 import { expectInOrder, html, htmlAt, text } from "../../testing/render";
 import { PRICE_WEEKS, WEEK3_PRICES, WEEK4_PRICES } from "./fixtures";
 import { biggestFirst, cardOf, PriceChangesPage } from "./PriceChangesPage";
@@ -23,7 +24,7 @@ describe("Week 4 prices", () => {
 
   test("lists each move: team, name and role, was, now, owned", () => {
     const rises = out.slice(out.indexOf("Rises"), out.indexOf("Falls"));
-    const falls = out.slice(out.indexOf("Falls"), out.indexOf(`${SCREEN_NAME.help}${SCREEN_NAME.privacy}${SCREEN_NAME.terms}`));
+    const falls = out.slice(out.indexOf("Falls"), out.indexOf(RIOT_NOTICE));
     expect(rises).toContain("PlayerWasNowOwnedT1 FakerMid₩18.0m₩18.5m46%GEN ChovyMid₩17.0m₩17.5m41%");
     expect(rises.endsWith("KRX HypeBot₩5.0m₩5.5m1%")).toBe(true);
     expect(falls).toContain("PlayerWasNowOwnedHLE GumayusiBot₩16.0m₩15.5m26%");
@@ -45,8 +46,9 @@ describe("Week 4 prices", () => {
     expect(WEEK4_PAGE).toMatch(new RegExp(`₩18\\.0m</span></td><td[^>]*>${rise}</td><td[^>]*><b>₩18\\.5m`));
   });
 
-  test("marks your own players with the dot", () => {
-    expect(WEEK4_PAGE.match(/me-dot/g)).toHaveLength(2);
+  test("marks your own players' rows as yours: barred and lifted, and said to a screen reader", () => {
+    expect(WEEK4_PAGE.match(/table__row--selected/g)).toHaveLength(2);
+    expect(WEEK4_PAGE.match(/aria-label="Your player"/g)).toHaveLength(2);
     expect(WEEK4_PRICES.rises.filter((row) => row.mine).map((row) => row.name)).toEqual(["Faker", "Siwoo"]);
   });
 

@@ -101,6 +101,7 @@ footer.settings__foot {
     padding-left: var(--s-3);
   }
   .settings__reset {
+    min-width: var(--m-target-phone);
     min-height: var(--m-target-phone);
   }
   footer.settings__foot {

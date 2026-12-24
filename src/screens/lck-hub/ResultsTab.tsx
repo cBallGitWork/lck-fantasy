@@ -6,10 +6,10 @@ import { ByDay, WeekTitle } from "./Week";
 const team = (code: string, won: boolean) => <b className={cx("lck-hub__code", "num", !won && "lck-hub__loser")}>{code}</b>;
 
 /** Results: one week by day; each team's crest by its code (spec/13-korean-touches.md:29), the winner bold, the loser in plain weight, then `›`; the whole row opens the Series page. */
-export function Results({ week, bestOf, onPrev, onNext }: { week: HubWeek; bestOf: number; onPrev?: () => void; onNext?: () => void }) {
+export function Results({ week, onPrev, onNext }: { week: HubWeek; onPrev?: () => void; onNext?: () => void }) {
   return (
     <section>
-      <WeekTitle week={week} bestOf={bestOf} onPrev={onPrev} onNext={onNext} />
+      <WeekTitle week={week} onPrev={onPrev} onNext={onNext} />
       <ByDay
         series={week.series}
         row={(s) => {

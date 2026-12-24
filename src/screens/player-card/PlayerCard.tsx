@@ -1,14 +1,14 @@
 import { useId, useState, type ReactNode } from "react";
-import { beyondStrip, BirthdayBanner, Cake, money, inOut, ArrowLink, oneDecimal, ordinal, OutlinedKey, pct, placeOf, PlayerPhoto, PriceMove, SeriesStrip, TabPanel, Tabs, Tag } from "../../parts";
+import { beyondStrip, BirthdayBanner, Cake, Hangul, money, inOut, LinkGo, oneDecimal, ordinal, OutlinedKey, pct, placeOf, PlayerPhoto, pointsOf, PriceMove, SeriesStrip, TabPanel, Tabs, Tag } from "../../parts";
 import type { Go } from "../../paths";
 import { markKey, ROLE_NAME } from "../../rift";
-import { CARD_TABS, type CardActions, type CardTab, type CardTransfer, type PlayerCardData } from "./types";
+import type { CardActions, CardTab, CardTransfer, PlayerCardData } from "./card";
 import { Champions } from "./Champions";
 import { FixturesTab } from "./FixturesTab";
 import { History } from "./History";
 import { SeasonRail } from "./SeasonRail";
 import { ThisWeek } from "./ThisWeek";
-import { formPlace, ownedPlace, seasonPlace, transfersThisWeek, WORDS } from "./words";
+import { formPlace, ownedPlace, seasonPlace, TAB_NAMES, TABS, transfersThisWeek, WORDS } from "./words";
 import "./player-card.css";
 
 
@@ -61,21 +61,19 @@ export function PlayerCard({
           <h1 className="player-card__name">
             {card.name}
             <Cake name={card.name} />
-            <span className="player-card__hangul" lang="ko">
-              {card.hangul}
-            </span>
+            <Hangul className="player-card__hangul">{card.hangul}</Hangul>
           </h1>
           <p className="player-card__quiet quiet">{card.legalName}</p>
         </div>
         <div className="player-card__side">
           <p className="player-card__hero">
-            <b className="num">{card.season.points}</b>
+            <b className="num">{pointsOf(card.season.points)}</b>
             <span className="player-card__quiet quiet">{seasonPlace(placeOf(card.season.place, card.season.field))}</span>
           </p>
           <div className="player-card__actions">
             {actions && <PickTeamKeys actions={actions} />}
             {transfer && <OutlinedKey onClick={transfer.onTransfer}>{transfer.mine ? WORDS.transferOut : WORDS.transferIn}</OutlinedKey>}
-            <ArrowLink go={compare}>{WORDS.compare}</ArrowLink>
+            <LinkGo go={compare}>{WORDS.compare}</LinkGo>
           </div>
         </div>
       </header>
@@ -94,10 +92,10 @@ export function PlayerCard({
         </span>
         {card.transfers && <span className="player-card__quiet quiet">{transfersThisWeek(inOut(card.transfers.in, card.transfers.out))}</span>}
       </div>
-      <div className="player-card__body">
+      <div className="player-card__body table__words-narrow">
         <div className="player-card__main">
           <SeriesStrip past={card.past} next={card.next} />
-          <Tabs id={tabsId} tabs={CARD_TABS} chosen={tab} onChoose={setTab} label={WORDS.card} />
+          <Tabs closePhone id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.card} />
           <TabPanel id={tabsId} className="player-card__tab">
             {tabBody(tab, card)}
           </TabPanel>

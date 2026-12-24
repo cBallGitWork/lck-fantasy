@@ -1,8 +1,8 @@
 // The season report's prices (Craig, 19 Nov 2026, #401): per role the dearest and cheapest at the
 // start and the end, the rises and falls at each deadline, and the season's five biggest risers and
 // fallers.
-import { pricesFor, pickOfPrice } from "../world/season";
-import { PLAYER_ROLES, pickKey, type Role } from "../squads/squad";
+import { pricedPickKey, pricesFor } from "../world/season";
+import { PLAYER_ROLES, type Role } from "../squads/squad";
 import type { Prices } from "../squads/budget";
 
 /** How many risers and fallers the report lists. */
@@ -40,12 +40,11 @@ export interface PriceSpread {
 
 /** The spread over `gameweeks`, in number order, from the season's price rows. */
 export function priceSpread(rows: readonly PriceRow[], gameweeks: readonly number[]): PriceSpread {
-  const first = gameweeks[0];
-  const last = gameweeks.at(-1);
-  if (first === undefined || last === undefined) return { roles: [], weeks: [], risers: [], fallers: [] };
-  const picks = new Map(rows.map((row) => [keyOf(row), { name: row.handle ?? row.team, role: row.role }]));
-  const start = pricesFor(rows, first);
-  const end = pricesFor(rows, last);
+  const weekPrices = gameweeks.map((gameweek) => pricesFor(rows, gameweek));
+  const start = weekPrices[0];
+  const end = weekPrices.at(-1);
+  if (start === undefined || end === undefined) return { roles: [], weeks: [], risers: [], fallers: [] };
+  const picks = new Map(rows.map((row) => [pricedPickKey(row), { name: row.handle ?? row.team, role: row.role }]));
 
   const ends = (prices: Prices, role: Role) => {
     const priced = [...prices]
@@ -57,8 +56,8 @@ export function priceSpread(rows: readonly PriceRow[], gameweeks: readonly numbe
   const roles = [...PLAYER_ROLES, "coach" as const].map((role) => ({ role, start: ends(start, role), end: ends(end, role) }));
 
   const weeks = gameweeks.slice(1).map((gameweek, i) => {
-    const before = pricesFor(rows, gameweeks[i]!);
-    const moves = [...pricesFor(rows, gameweek)].map(([key, won]) => won - (before.get(key) ?? won));
+    const before = weekPrices[i]!;
+    const moves = [...weekPrices[i + 1]!].map(([key, won]) => won - (before.get(key) ?? won));
     return { gameweek, rises: moves.filter((move) => move > 0).length, falls: moves.filter((move) => move < 0).length };
   });
 
@@ -72,5 +71,3 @@ export function priceSpread(rows: readonly PriceRow[], gameweeks: readonly numbe
     fallers: moves.filter((move) => move.won < 0).sort((a, b) => a.won - b.won || a.name.localeCompare(b.name)).slice(0, MOVERS_LISTED),
   };
 }
-
-const keyOf = (row: PriceRow) => pickKey(pickOfPrice(row));

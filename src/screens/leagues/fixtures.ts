@@ -11,8 +11,8 @@ import { countryOf, managerIdOf, MANAGERS, MINJI_WEEK3, TOP_MANAGER, WEEK3_SO_FA
 import { MY_LEAGUES, MY_OVERALL, MY_SEASON_TOTAL, overallTierOf, type MyLeague } from "../../fixtures/myLeagues";
 import { teamOf } from "../../fixtures/rosters";
 import { seriesById } from "../../fixtures/series";
-import { SAMPLE_MANAGER, MY_WEEK3, POINTS_WEEK, SEASON, WEEK3_DEADLINE, WEEK4_SERIES, type BuffName } from "../../fixtures/week3";
-import type { MyLeagues } from "./rules";
+import { MANAGER, MY_WEEK3, POINTS_WEEK, SEASON, WEEK3_DEADLINE, WEEK4_SERIES, type BuffName } from "../../fixtures/week3";
+import type { MyLeagues } from "./forms";
 import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, NewTable, PrivateEntry, ScoringWeeks, Standings, StandingRow, TierPick } from "./types";
 
 const WEEK = POINTS_WEEK.week;
@@ -62,18 +62,18 @@ export const LEAGUE_LIST: LeagueSummary[] = [
   }),
 ];
 
-type Line = [rank: number, move: number | null, teamName: string, manager: string, captain: string, week: number, total: number, split?: number];
+type Line = [rank: number, move: number | null, team: string, manager: string, captain: string, week: number, total: number, split?: number];
 
 /** A table's rows from its lines, each Captain with his team; the sample manager's row is marked yours, and with `chasing` tagged with the points to the row above. */
 function rows(lines: Line[], chasing = false): StandingRow[] {
-  return lines.map(([rank, move, teamName, manager, captain, week, total, split], i) => {
-    const mine = teamName === SAMPLE_MANAGER.teamName;
+  return lines.map(([rank, move, team, manager, captain, week, total, split], i) => {
+    const mine = team === MANAGER.team;
     const above = lines[i - 1];
     const chase: StandingRow["chase"] = mine && chasing && above ? { kind: "chasing", points: above[6] - total, rank: above[0] } : null;
     return {
       rank,
       move,
-      teamName,
+      team,
       manager,
       country: countryOf(manager),
       managerId: managerIdOf(manager),
@@ -91,14 +91,14 @@ function rows(lines: Line[], chasing = false): StandingRow[] {
 function me(leagueId: MyLeague["id"] | "overall", total: number): Line {
   const league = leagueId === "overall" ? MY_OVERALL : MY_LEAGUES.find((l) => l.id === leagueId);
   if (!league) throw new Error(`Baron Steal FC is not in ${leagueId}`);
-  return [league.rank, league.move, SAMPLE_MANAGER.teamName, SAMPLE_MANAGER.name, "Faker", MY_WEEK3.liveTotal, total];
+  return [league.rank, league.move, MANAGER.team, MANAGER.name, "Faker", MY_WEEK3.liveTotal, total];
 }
 
 /** A made-up manager's row: his team and name from MANAGERS. */
-const theirs = ({ teamName, name }: MadeUpManager, rank: number, move: number | null, captain: string, week: number, total: number): Line => [rank, move, teamName, name, captain, week, total];
+const theirs = ({ team, name }: MadeUpManager, rank: number, move: number | null, captain: string, week: number, total: number): Line => [rank, move, team, name, captain, week, total];
 
 /** A row whose total counts only this week: a league scoring from Week 3. */
-const fromThisWeek = (rank: number, move: number | null, teamName: string, manager: string, captain: string, week: number): Line => [rank, move, teamName, manager, captain, week, week];
+const fromThisWeek = (rank: number, move: number | null, team: string, manager: string, captain: string, week: number): Line => [rank, move, team, manager, captain, week, week];
 
 const PUB_LEAGUE: LeagueView = {
   kind: "private",
@@ -109,7 +109,7 @@ const PUB_LEAGUE: LeagueView = {
   role: "maker",
   week: WEEK,
   deadlinePassed: true,
-  openTab: "Season",
+  openTab: COMPETITION.seasonTab,
   tables: seasonAndThisSplit({
     pages: 1,
     runs: [
@@ -147,7 +147,7 @@ const FLOL_DISCORD: LeagueView = {
   role: "member",
   week: WEEK,
   deadlinePassed: true,
-  openTab: "Season",
+  openTab: COMPETITION.seasonTab,
   tables: seasonAndThisSplit({
     pages: 2,
     runs: [
@@ -181,7 +181,7 @@ const OVERALL_STANDINGS: Standings = {
   runs: [
     tiered([
       [1, null, "Unkillable FC", "Ha-eun Seo", "Faker", 112, 352],
-      [2, 3, TOP_MANAGER.teamName, TOP_MANAGER.name, "Ruler", POINTS_WEEK.highest, 349],
+      [2, 3, TOP_MANAGER.team, TOP_MANAGER.name, "Ruler", POINTS_WEEK.highest, 349],
       [3, -1, "Faker's Fan Club", "Yuna Choi", "Faker", 88, 347],
       [4, -1, "Showmaker's Shadow", "Ben Price", "ShowMaker", 94, 344],
       [5, 2, "GenG Got Game", "Kenji Sato", "Chovy", 109, 342],
@@ -199,7 +199,7 @@ const OVERALL_STANDINGS: Standings = {
 };
 
 /** The buffs as the panel names them, with their icons. */
-const BUFF: Record<BuffName, BuffEffect> = { "Bench Boost": "benchBoost", "Double Captain": "doubleCaptain", "Coach Diff": "coachMultiplier" };
+const BUFF: Record<BuffName, BuffEffect> = { "Bench Boost": "benchBoost", "Double Captain": "doubleCaptain", Remake: "freeTransfers" };
 
 type PickLine = [tier: TierName, captain: string, share: number, buff: BuffName | null, buffShare: number];
 
@@ -210,10 +210,10 @@ const TIER_PICKS: TierPick[] = (
     ["grandmaster", "Chovy", 54, "Double Captain", 7],
     ["master", "Faker", 47, "Bench Boost", 6],
     ["diamond", "Faker", 44, "Bench Boost", 5],
-    ["emerald", "Faker", 41, "Coach Diff", 4],
+    ["emerald", "Faker", 41, "Remake", 4],
     ["platinum", "Faker", 39, "Bench Boost", 4],
     ["gold", "Faker", 43, "Bench Boost", 3],
-    ["silver", "Faker", 48, "Coach Diff", 3],
+    ["silver", "Faker", 48, "Remake", 3],
     ["bronze", "Faker", 52, "Bench Boost", 2],
     ["iron", "Faker", 58, null, 0],
   ] satisfies PickLine[]
@@ -240,8 +240,8 @@ const OVERALL: Extract<LeagueView, { kind: "overall" }> = {
 /** Each league the list opens, by its id. The two general leagues past Overall have no picture yet. */
 export const LEAGUES: Record<string, LeagueView> = {
   overall: OVERALL,
-  "united-kingdom": { kind: "general", id: "united-kingdom", name: "United Kingdom", week: WEEK, deadlinePassed: true, openTab: "Season", tables: {} },
-  "t1-supporters": { kind: "general", id: "t1-supporters", name: "T1 supporters", week: WEEK, deadlinePassed: true, openTab: "Season", tables: {} },
+  "united-kingdom": { kind: "general", id: "united-kingdom", name: "United Kingdom", week: WEEK, deadlinePassed: true, openTab: COMPETITION.seasonTab, tables: {} },
+  "t1-supporters": { kind: "general", id: "t1-supporters", name: "T1 supporters", week: WEEK, deadlinePassed: true, openTab: COMPETITION.seasonTab, tables: {} },
   "pub-league": PUB_LEAGUE,
   "flol-discord": FLOL_DISCORD,
 };
@@ -274,7 +274,7 @@ export const NEW_TABLE: NewTable = { week: WEEK, deadlinePassed: true, openTab: 
 /** A league made to score from this week, its maker alone in it: his Week 3 so far is his total. */
 export const NEW_LEAGUE_TABLES = seasonAndThisSplit({
   pages: 1,
-  runs: [rows([[1, null, SAMPLE_MANAGER.teamName, SAMPLE_MANAGER.name, "Faker", MY_WEEK3.liveTotal, MY_WEEK3.liveTotal]], true)],
+  runs: [rows([[1, null, MANAGER.team, MANAGER.name, "Faker", MY_WEEK3.liveTotal, MY_WEEK3.liveTotal]], true)],
 });
 
 /** Dragon Pit's code: the league the sample manager was removed from. */

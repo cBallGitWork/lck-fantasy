@@ -1,10 +1,11 @@
 import { WON_PER_M } from "../../shared/money";
 import { describe, expect, test } from "vitest";
+import { seeded } from "../../shared/seeded";
 import { sum } from "../../shared/sum";
 import { budgetProblems, type Prices } from "../squads/budget";
-import { byPick, coach, player, REGULAR_SETTINGS, seeded, validSquad } from "../squads/squads.fixture";
+import { byPick, coach, player, REGULAR_SETTINGS, validSquad } from "../squads/squads.fixture";
 import { allPicks, pickKey, PLAYER_ROLES, squadProblems, type Pick, type Squad, type SquadPick } from "../squads/squad";
-import { autoFill, randomChooser, type AutoFillMoney, type Chooser } from "./autoFill";
+import { autoFill, NoLegalFill, randomChooser, type AutoFillMoney, type Chooser } from "./autoFill";
 
 const first: Chooser = (candidates) => candidates[0]!;
 const dearestFirst: Chooser = (candidates) => [...candidates].sort((a, b) => prices.get(pickKey(b))! - prices.get(pickKey(a))!)[0]!;
@@ -36,6 +37,15 @@ describe("autoFill", () => {
     expect(allPicks(squad).filter((pick) => pick.teamId === "a").length).toBeGreaterThan(0);
   });
 
+  // Convex stops a job whose own code runs for a second, as 25 test managers' squads did on staging (23 Dec 2026).
+  test("a whole squad reads each pick's price a few hundred times, not tens of thousands", () => {
+    let reads = 0;
+    const counted: Prices = new Map(prices);
+    counted.get = (key) => (reads++, prices.get(key));
+    autoFill(emptySquad, pool, counted, REGULAR_SETTINGS, anySpend(100), randomChooser(seeded(1)));
+    expect(reads).toBeLessThan(2_000);
+  });
+
   test("a guest pick with no price throws, rather than count as free", () => {
     const partial: Squad = { starters: [{ slot: "mid", pick: player("unpriced-mid", "a", "mid") }], bench: [] };
     expect(() => autoFill(partial, pool, prices, REGULAR_SETTINGS, anySpend(100), first)).toThrow("No current price for player:unpriced-mid");
@@ -53,8 +63,15 @@ describe("autoFill", () => {
     expect(autoFill(full, pool, prices, REGULAR_SETTINGS, { budget: null, gap: 0 }, first)).toEqual(full);
   });
 
+  test("throws when the picks it is given are already over the team cap: no fill can make them legal", () => {
+    const partial: Squad = { starters: [], bench: [player("b-mid", "b", "mid"), player("b-top", "b", "top")] };
+    const over: Squad = { ...partial, starters: [{ slot: "coach", pick: coach("b") }] };
+    expectValid(autoFill(partial, pool, prices, REGULAR_SETTINGS, anySpend(100), first), 100 * WON_PER_M);
+    expect(() => autoFill(over, pool, prices, REGULAR_SETTINGS, anySpend(100), first)).toThrow(NoLegalFill);
+  });
+
   test("throws when no valid fill fits the budget, never returning a broken squad", () => {
-    expect(() => autoFill(emptySquad, pool, prices, REGULAR_SETTINGS, anySpend(50), first)).toThrow(/Auto-fill found no pick/);
+    expect(() => autoFill(emptySquad, pool, prices, REGULAR_SETTINGS, anySpend(50), first)).toThrow(NoLegalFill);
   });
 
   /** The starters free, and each pick of `benchPool` at its price in m. */
@@ -94,6 +111,65 @@ describe("autoFill", () => {
     // last slot, which only the capped player fits. The fill takes 12 and 8 instead.
     expect(fillBench([[player("cheapt1", "t1", "top"), 1], [player("y8", "y", "mid"), 8],
       [player("e12", "e", "bot"), 12], [player("d20", "w", "support"), 20]], 25)).toEqual(["e12", "y8"]);
+  });
+});
+
+describe("autoFill finds a legal squad whenever there is one (spec/09: Auto-fill fills the empty slots with a valid squad)", () => {
+  test("the cheapest for one slot would fill his team's cap and price out a later slot: it passes him over", () => {
+    // Every slot left can be filled at 6m, 30m in all, but only with GX's support. GX has one place
+    // left, and its jungler and mid are listed first at the same 6m; the only other support is 20m.
+    const kept: Squad = {
+      starters: [
+        { slot: "top", pick: player("g2-top", "g2", "top") },
+        { slot: "flex", pick: player("kc-support", "kc", "support") },
+        { slot: "coach", pick: coach("g2") },
+      ],
+      bench: [player("gx-top", "gx", "top")],
+    };
+    const left: Pick[] = [
+      player("gx-jungle", "gx", "jungle"), player("shft-jungle", "shft", "jungle"),
+      player("gx-mid", "gx", "mid"), player("sk-mid", "sk", "mid"),
+      player("th-bot", "th", "bot"),
+      player("gx-support", "gx", "support"), player("kc-support2", "kc", "support"),
+      player("vit-mid", "vit", "mid"),
+    ];
+    const trapPrices = byPick([
+      ...allPicks(kept).map((pick) => [pick, 0] as const),
+      ...left.map((pick) => [pick, (pick.id === "kc-support2" ? 20 : 6) * WON_PER_M] as const),
+    ]);
+    const squad = autoFill(kept, left, trapPrices, REGULAR_SETTINGS, anySpend(30), first);
+    expectValid(squad, 30 * WON_PER_M, trapPrices);
+    expect(allPicks(squad).map((pick) => pick.id)).toContain("gx-support");
+  });
+
+  test("on small random pools it fills on exactly what the cheapest legal squad costs, and throws on a won less", () => {
+    const { starters, bench } = validSquad();
+    const kept: Squad = { starters: starters.filter(({ slot }) => slot === "top" || slot === "jungle" || slot === "coach"), bench: bench.slice(1) };
+    let filled = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const random = seeded(seed);
+      const small = ["t1", "gen", "hle", "kt", "dk", "bro"].flatMap((team) =>
+        (["mid", "bot", "support"] as const).filter(() => random() < 0.5).map((role) => player(`${team}-${role}`, team, role)));
+      const smallPrices = byPick([
+        ...allPicks(kept).map((pick) => [pick, 0] as const),
+        ...small.map((pick) => [pick, (5 + Math.floor(random() * 10)) * WON_PER_M] as const),
+      ]);
+      const inRole = (role: Pick["role"]) => small.filter((pick) => pick.role === role);
+      const everyFill = inRole("mid").flatMap((mid) => inRole("bot").flatMap((bot) => inRole("support").flatMap((support) =>
+        small.flatMap((flex) => small.map((last): Squad => ({
+          starters: [...kept.starters, { slot: "mid", pick: mid }, { slot: "bot", pick: bot }, { slot: "support", pick: support }, { slot: "flex", pick: flex }],
+          bench: [...kept.bench, last],
+        }))))));
+      const legalCosts = everyFill.filter((squad) => squadProblems(squad, REGULAR_SETTINGS).length === 0)
+        .map((squad) => sum(allPicks(squad).map((pick) => smallPrices.get(pickKey(pick))!)));
+      if (legalCosts.length === 0) continue;
+      const cheapest = Math.min(...legalCosts);
+      const fillOn = (budget: number) => autoFill(kept, small, smallPrices, REGULAR_SETTINGS, { budget, gap: 0 }, randomChooser(random));
+      expectValid(fillOn(cheapest), cheapest, smallPrices);
+      expect(() => fillOn(cheapest - 1)).toThrow(NoLegalFill);
+      filled++;
+    }
+    expect(filled).toBeGreaterThan(10);
   });
 });
 

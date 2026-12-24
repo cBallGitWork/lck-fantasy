@@ -1,0 +1,75 @@
+import { Navigate } from "@tanstack/react-router";
+import { useQuery } from "convex/react";
+import type { ReactNode } from "react";
+import { api } from "../../../convex/_generated/api";
+import { REGION_SEASON } from "../../../shared/region";
+import { PATHS, SCREEN_NAME, type ScreenKey } from "../../paths";
+import { Empty, Loading } from "../display/States";
+import { useSignIn } from "../util/signIn";
+import { SEASON_OVER } from "../words";
+import { useFocusOnceLoaded } from "./AppFrame";
+import { PageFrame } from "./PageFrame";
+import { PageHead } from "./PageHead";
+import type { TopBarItem } from "./TopBar";
+
+/** The pages a manager has only once they have a team: each one's folder, and its top bar item. */
+const TEAM_PAGES = {
+  home: { screen: "home", active: "home" },
+  pickTeam: { screen: "pick-team", active: "pickTeam" },
+  transfers: { screen: "transfers", active: "transfers" },
+  points: { screen: "points", active: "points" },
+  live: { screen: "live", active: "live" },
+  perfectGame: { screen: "perfect-game", active: "points" },
+} as const satisfies Partial<Record<ScreenKey, { screen: string; active: TopBarItem }>>;
+
+type TeamPage = keyof typeof TEAM_PAGES;
+
+interface NeedsTeamProps {
+  page: TeamPage;
+  children: ReactNode;
+}
+
+/** A page only a manager with a team has: anyone else is sent to pick one (spec/12: Home, Craig, 8 Dec 2026;
+ *  Points, Live and Perfect game, 23 Dec 2026; Pick Team and Transfers, which have no team to show). Without Convex there is nobody to ask about, so the page shows its made-up data. */
+export function NeedsTeam(props: NeedsTeamProps) {
+  if (!import.meta.env.VITE_CONVEX_URL) return props.children;
+  return <AskedForTeam {...props} />;
+}
+
+/** The page once the sign-in and the server have both answered; until then it loads. */
+function AskedForTeam({ page, children }: NeedsTeamProps) {
+  const { signedIn, signedOut } = useSignIn();
+  const hasTeam = useQuery(api.signIn.store.hasTeam, signedIn ? REGION_SEASON : "skip");
+  if (signedOut || hasTeam === false) return <Navigate to={PATHS.createTeam} replace />;
+  if (hasTeam === undefined) return <LoadingPage page={page} />;
+  return children;
+}
+
+/** The page before it knows whose it is: the front door's loading bars, and no team's name (plate.md, States). */
+export function LoadingPage({ page }: { page: TeamPage }) {
+  return (
+    <BarePage page={page}>
+      <Loading />
+    </BarePage>
+  );
+}
+
+/** A squad page once every deadline of the season has passed: nothing is left to pick or buy for. */
+export function SeasonOver({ page, hangul }: { page: TeamPage; hangul: string }) {
+  return (
+    <BarePage page={page} hangul={hangul}>
+      <Empty {...SEASON_OVER} />
+    </BarePage>
+  );
+}
+
+/** A manager's page with only its title, over what stands in for the rest. */
+function BarePage({ page, hangul, children }: NeedsTeamProps & { hangul?: string }) {
+  useFocusOnceLoaded();
+  return (
+    <PageFrame {...TEAM_PAGES[page]} account={null}>
+      <PageHead title={SCREEN_NAME[page]} hangul={hangul} />
+      {children}
+    </PageFrame>
+  );
+}

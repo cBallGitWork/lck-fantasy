@@ -5,7 +5,21 @@ import { budgetProblems } from "../squads/budget";
 import { squadProblems, type Squad } from "../squads/squad";
 import { LEC_2027 } from "../leagues/store.setup";
 import { LCK_2027, pickOfPrice, pricesFor } from "../world/season";
-import { add, LCK, world } from "./testManagerStore.setup";
+import { inKnockouts } from "../signIn/store.setup";
+import { add, LCK, world, type World } from "./testManagerStore.setup";
+
+/** How many of his favourite team's picks each loyal test manager's squad holds. */
+const picksOfOwnTeam = (t: World) =>
+  t.run(async (ctx) => {
+    const managers = (await ctx.db.query("managers").collect()).filter((m) => m.testStyle === "loyal");
+    return Promise.all(managers.map(async (manager) => {
+      const entry = (await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).unique())!;
+      const team = (await ctx.db.get(entry.favouriteTeam))!;
+      const code = lckTeams.teams.find((known) => known.oeId === team.oeId)!.code;
+      const picks = await ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect();
+      return picks.filter((pick) => pick.team === code).length;
+    }));
+  });
 
 describe("test managers sign up as managers do (#400)", () => {
   beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout"] }));
@@ -13,7 +27,7 @@ describe("test managers sign up as managers do (#400)", () => {
 
   test("a run past one batch signs up every one, each with a legal squad, his name and his three leagues", async () => {
     const t = await world();
-    expect(await add(t, 30)).toEqual({ added: 25, upTo: 25, of: 30 });
+    expect(await add(t, 30)).toEqual({ added: 10, upTo: 10, of: 30 });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
 
     const stored = await t.run(async (ctx) => {
@@ -42,23 +56,20 @@ describe("test managers sign up as managers do (#400)", () => {
       expect(leagues).toBe(3);
       expect(captains).toBe(1);
     }
-  });
+    // Three seconds alone on 2027's real rosters; the full suite in parallel slows it past the default.
+  }, 60_000);
 
   test("a loyal fan's favourite team is the one he is loyal to: his squad holds its players", async () => {
     const t = await world();
     await add(t, 8);
-    const loyal = await t.run(async (ctx) => {
-      const managers = (await ctx.db.query("managers").collect()).filter((m) => m.testStyle === "loyal");
-      return Promise.all(managers.map(async (manager) => {
-        const entry = (await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).unique())!;
-        const team = (await ctx.db.get(entry.favouriteTeam))!;
-        const code = lckTeams.teams.find((known) => known.oeId === team.oeId)!.code;
-        const picks = await ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry._id)).collect();
-        return picks.filter((pick) => pick.team === code).length;
-      }));
-    });
-    expect(loyal).toHaveLength(2);
-    for (const own of loyal) expect(own).toBe(LCK_2027.settings.squad.teamCap);
+    expect(await picksOfOwnTeam(t)).toEqual([LCK_2027.settings.squad.teamCap, LCK_2027.settings.squad.teamCap]);
+  });
+
+  test("signed up for a knockout week, a loyal fan holds the three the knockouts allow (spec/10, Knockouts)", async () => {
+    const t = await world();
+    await t.mutation(internal.world.season.loadSeason, { data: inKnockouts(LCK_2027) });
+    await add(t, 8);
+    expect(await picksOfOwnTeam(t)).toEqual([3, 3]);
   });
 
   test("run again, a test manager with a team keeps it", async () => {
@@ -70,7 +81,9 @@ describe("test managers sign up as managers do (#400)", () => {
 
   test("a competition with no teams in data is said so, not skipped", async () => {
     const t = await world();
-    await t.mutation(internal.world.season.loadSeason, { data: LEC_2027 });
-    await expect(add(t, 1, [LCK, "LEC"])).rejects.toThrow("No LEC teams in data");
+    // The LEC's teams are data (#376): a made-up LPL has none.
+    const LPL = { ...LEC_2027, competition: { ...LEC_2027.competition, name: "LPL" } };
+    await t.mutation(internal.world.season.loadSeason, { data: LPL });
+    await expect(add(t, 1, [LCK, "LPL"])).rejects.toThrow("No LPL teams in data");
   });
 });

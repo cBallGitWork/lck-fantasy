@@ -1,0 +1,62 @@
+// The manager's open week as the server reads it (convex/squads/weekStore.ts's myWeek), in the shapes the
+// squad pages share. Pure, so each is tested without a deployment.
+import type { FunctionReturnType } from "convex/server";
+import type { api } from "../../convex/_generated/api";
+import type { WeekRefusal } from "../../convex/squads/weekStore";
+import type { WriteRefusal } from "../../convex/signIn/writeLimits";
+import { pickKey, type Pick, type Squad } from "../../convex/squads/squad";
+import { REGION, SEASON_DATA } from "../../shared/region";
+import { BUFF_DOES } from "../fixtures/week3";
+import { momentIn, ownOf } from "../parts";
+import { BENCH_SLOTS, RIFT_SLOT_OF, type SquadSlot } from "../rift";
+
+/** A manager's open week. */
+export type ServerWeek = NonNullable<FunctionReturnType<typeof api.squads.weekStore.myWeek>>;
+/** The players on sale this week with their prices and names (convex/signIn/frontDoor.ts). */
+export type OnSale = readonly (Pick & { won: number; name: string })[];
+/** Why a save, a confirm or an undo was refused, by its rule. */
+export type Refusal = WeekRefusal | WriteRefusal;
+
+/** A key's own id, as a squad's picks and a series' both name him: `Faker` of `player:Faker`. */
+export const idOfKey = (key: string) => key.slice(key.indexOf(":") + 1);
+
+/** A pick's id on a page and in an address: `faker`; a coach's is his team's, `t1`. */
+export const pageId = (pick: Pick) => pick.id.toLowerCase();
+
+/** The pick in each of the nine places. */
+export function placesOf({ starters, bench }: Squad): Record<SquadSlot, Pick> {
+  return Object.fromEntries([
+    ...starters.map(({ slot, pick }) => [RIFT_SLOT_OF[slot], pick]),
+    ...bench.map((pick, i) => [BENCH_SLOTS[i], pick]),
+  ]) as Record<SquadSlot, Pick>;
+}
+
+/** Each of the nine with what he sells for, and his name and price on the list: one who has left it since goes by his handle, at what he sells for. */
+export function heldOf({ sells }: ServerWeek, onSale: OnSale) {
+  const listed = new Map(onSale.map((pick) => [pickKey(pick), pick]));
+  return sells.map((held) => {
+    const now = listed.get(pickKey(held));
+    return { pick: held as Pick, sellsFor: held.won, name: now?.name ?? held.id, price: now?.won ?? held.won };
+  });
+}
+
+/** What a buff does, by its name in the season's data. */
+export function doesOf(name: string): string {
+  const does = ownOf<string>(BUFF_DOES, name);
+  if (does === undefined) console.error(`Flol has no words for the buff ${name}.`);
+  return does ?? "";
+}
+
+/** A split's name in the season's data. */
+export const splitName = (split: number) => SEASON_DATA.splits.find((one) => one.number === split)?.name ?? REGION.name;
+
+/** What a page's title line says of the week: whose team, the split's name, and the two deadlines in `zone`. */
+export function weekFacts(week: ServerWeek, zone: string) {
+  const deadlineAt = (at: number) => ({ local: momentIn(at, zone), at: new Date(at).toISOString() });
+  return {
+    account: week.teamName,
+    split: splitName(week.split),
+    deadline: { ...deadlineAt(week.deadline), countdown: "" },
+    nextDeadline: week.nextDeadline === null ? null : deadlineAt(week.nextDeadline),
+  };
+}

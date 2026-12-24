@@ -1,5 +1,5 @@
 import { oneDecimal, score, Table } from "../../parts";
-import type { ChampionRow } from "./types";
+import type { ChampionRow } from "./card";
 import { WORDS } from "./words";
 
 /** Champions: each champion, most games first, with W–L and average points. */

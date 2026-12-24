@@ -1,28 +1,38 @@
 // The coach card's words, named once. Every word a player reads on this screen lives here.
-import { count, DOT, HEADS } from "../../parts";
+import { CARD_WORDS, DOT, HEADS, plural } from "../../parts";
 
-/** The card's tabs, in their order; each is also the tab's key. Roster replaces the player card's Champions (spec/12). */
+/** The card's tabs, by id, in their order. Roster replaces the player card's Champions (spec/12). */
 export const TABS = ["This week", "Fixtures", "History", "Roster"] as const;
+
+/** The word each tab shows. */
+export const TAB_NAMES: Record<(typeof TABS)[number], string> = {
+  "This week": "This week",
+  Fixtures: "Fixtures",
+  History: "History",
+  Roster: "Roster",
+};
 
 export const WORDS = {
   /** The tab list's name, for a reader. */
   card: "Coach card",
-  compare: "Compare",
-  transferOut: "Sell",
+  /** An address naming no coach: `/coach/nobody`, with Stats › under it. */
+  noSuchCoach: "No such coach",
+  compare: CARD_WORDS.compare,
+  transferOut: CARD_WORDS.transferOut,
   season: HEADS.season,
-  price: "price",
-  fixtures: "Fixtures",
+  price: CARD_WORDS.price,
+  fixtures: CARD_WORDS.fixtures,
   roster: "Roster",
-  pastSeasons: "Past seasons",
-  week: "Week",
+  pastSeasons: HEADS.pastSeasons,
+  week: HEADS.week,
   series: HEADS.series,
-  games: "Games",
+  games: HEADS.games,
   /** History: his price that week, on the week's first row. */
-  weekPrice: "Week price",
+  weekPrice: CARD_WORDS.weekPrice,
   pts: HEADS.pts,
   /** History: the week's points, on the week's first row. */
-  weekPts: "Week pts",
-  perGame: "Per game",
+  weekPts: CARD_WORDS.weekPts,
+  perGame: HEADS.perGame,
   total: HEADS.total,
   role: HEADS.role,
   player: HEADS.player,
@@ -49,18 +59,11 @@ export const cardTitle = (name: string) => `Coach ${name}`;
 /** `10 coaches`: what his season's place is among. */
 export const coachesOf = (n: number) => `${n} coaches`;
 
-/** `Season · 1st of 10 coaches`: under the season's points. */
-export const seasonPlace = (place: string) => `${WORDS.season}${DOT}${place}`;
-
-/** `form · 1st`, `owned · 2nd`: after the figure in the meta line. */
-export const formPlace = (place: string) => `form${DOT}${place}`;
-export const ownedPlace = (place: string) => `owned${DOT}${place}`;
-
-/** `+310 / −95 transfers this week`: the week's transfers in and out. */
-export const transfersThisWeek = (inOut: string) => `${inOut} transfers this week`;
+/** The season's place, form's and owned's, and the week's transfers, as both cards say them. */
+export const { seasonPlace, formPlace, ownedPlace, transfersThisWeek } = CARD_WORDS;
 
 /** `15 games`, `1 game`: beside the Season panel's head. */
-export const gamesCount = (n: number) => `${count(n)} ${n === 1 ? "game" : "games"}`;
+export const gamesCount = (n: number) => plural(n, "game");
 
 /** `Series · +3 if won, −1 if lost`: the series line while it is live. */
 export const seriesIfs = (won: string, lost: string) => `${WORDS.series}${DOT}${won} if won, ${lost} if lost`;

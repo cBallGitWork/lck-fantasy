@@ -1,19 +1,21 @@
 import { describe, expect, test } from "vitest";
-import { api } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
+import { gameweekOf } from "../gameweeks/gameweek";
+import { ENTRIES_PER_PAGE } from "../gameweeks/pointsStore";
 import { signedInAs } from "../test.setup";
-import { LCK_2027 } from "../world/season";
-import { as, entryOf, newEntry, store, world, type T } from "./store.setup";
+import { LCK } from "../world/season.fixture";
+import { LEC_2027, as, entryOf, make, newEntry, passDeadlines, store, world, type T } from "./store.setup";
 
 const standings = api.leagues.standings.leagueStandings;
 const page = api.leagues.page;
-const LCK = { competition: LCK_2027.competition.name, year: LCK_2027.year };
 
-/** An entry's stored gameweek: its points, level with everyone on the tie chain's steps. */
+/** An entry's stored gameweek, the last the week waited for: its points, level with everyone on the tie chain's steps. */
 const storeWeek = (t: T, entry: Id<"entries">, gameweek: number, points: number) =>
   t.run(async (ctx) => {
     const { season } = (await ctx.db.get(entry))!;
     await ctx.db.insert("entryGameweeks", { season, entry, gameweek, points, hitPoints: 0, state: "final", transfers: 0, captainPoints: 0, teamValue: 0 });
+    await ctx.db.patch((await gameweekOf(ctx, season, gameweek))._id, { pointsIn: true });
   });
 
 /** Gameweeks up to `last` final, the rest to come. */
@@ -45,8 +47,8 @@ describe("a league's table from stored gameweeks (spec/08, Tables; The Leagues p
       league: { kind: "private", name: "Pub League", startGameweek: 1, role: "maker", code },
       week: 2,
       rows: [
-        { entry: sam, rank: 1, move: 1, teamName: "Sam's Squad", manager: null, country: "KR", week: 30, total: 70, mine: false, chase: null },
-        { entry: craig, rank: 2, move: -1, teamName: "Faker Fan", manager: null, country: "GB", week: 10, total: 60, mine: true, chase: { kind: "chasing", points: 10, rank: 1 } },
+        { entry: sam, rank: 1, move: 1, teamName: "Sam's Squad", manager: null, country: "KR", week: 30, total: 70, mine: false, hasTier: true, chase: null },
+        { entry: craig, rank: 2, move: -1, teamName: "Faker Fan", manager: null, country: "GB", week: 10, total: 60, mine: true, hasTier: true, chase: { kind: "chasing", points: 10, rank: 1 } },
       ],
     });
   });
@@ -66,28 +68,72 @@ describe("a league's table from stored gameweeks (spec/08, Tables; The Leagues p
     expect(await asCraig.query(standings, { ...LCK, league: "nobody" })).toBeNull();
   });
 
-  test("until gameweek 1 is final a league has no table (spec/08, Overall tiers)", async () => {
-    const { t, asCraig, league } = await pub();
-    await finalUpTo(t, 0);
-    expect(await asCraig.query(standings, { ...LCK, league })).toMatchObject({ week: null, rows: [] });
+  test("a league's address works in its own region alone (spec/16)", async () => {
+    const { t, t1 } = await world();
+    const lec = await t.mutation(internal.world.season.loadSeason, { data: LEC_2027 });
+    await passDeadlines(t, 0);
+    const caps = await newEntry(t, "Caps Lock", "DE", t1, lec);
+    const { league } = await make(t, caps, "Kneipe");
+    const asCaps = await as(t, caps);
+    expect(await asCaps.query(standings, { ...LCK, league })).toBeNull();
+    expect((await asCaps.query(standings, { ...LCK, competition: "LEC", league }))?.league).toMatchObject({ kind: "private", name: "Kneipe" });
   });
 
-  test("a late joiner holds no rank until their first gameweek is final; then their weeks before it count 0 and they have no movement", async () => {
+  // #758: points are stored a page of managers at a time, so a week is part-way in between two pages.
+  test("a week part-way through being stored isn't counted: the table stays on the last complete week until its last page is in", async () => {
+    const { t, t1, lck, craig, asCraig, league } = await pub();
+    await passDeadlines(t, 3);
+    for (let i = 0; i < ENTRIES_PER_PAGE; i++) await newEntry(t, `Manager ${i}`, "GB", t1);
+    const table = async () => (await asCraig.query(standings, { ...LCK, league }))!;
+    const before = await table();
+    expect(before.week).toBe(2);
+
+    const page = (cursor: string | null) => t.mutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { season: lck, gameweek: 3, cursor });
+    const first = await page(null);
+    expect(first.isDone).toBe(false);
+    expect(await t.run((ctx) => ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", craig).eq("gameweek", 3)).unique())).not.toBeNull();
+    expect(await table()).toEqual(before);
+
+    const second = await page(first.continueCursor);
+    expect(second.isDone).toBe(true);
+    await t.mutation(internal.gameweeks.finishWeek.endWeek, { season: lck, gameweek: 3, counted: [], last: false, tally: second.tally });
+    expect((await table()).week).toBe(3);
+  });
+
+  // Craig, 23 Dec 2026, over 28 Nov's no table until gameweek 1 is final.
+  test("a league has a table from gameweek 1's first final series, with no tier until the week is final (spec/08, Overall tiers)", async () => {
+    const { t, t1 } = await world();
+    const craig = await entryOf(t, "Faker Fan", "GB", t1);
+    const asCraig = await as(t, craig);
+    const { league } = await asCraig.mutation(page.createLeague, { ...LCK, name: "Pub League", startGameweek: 1 });
+    await finalUpTo(t, 0);
+    const table = () => asCraig.query(standings, { ...LCK, league });
+    expect(await table()).toMatchObject({ week: null, rows: [] });
+    await storeWeek(t, craig, 1, 19);
+    expect(await table()).toMatchObject({ week: 1, rows: [{ rank: 1, week: 19, total: 19, move: null, hasTier: false }] });
+    await finalUpTo(t, 1);
+    expect(await table()).toMatchObject({ week: 1, rows: [{ rank: 1, hasTier: true }] });
+  });
+
+  test("a late joiner is on the table with their first gameweek's points: weeks before it count 0, no movement, and no tier until it is final", async () => {
     const { t, t1, asCraig, league, code } = await pub();
     const jo = await newEntry(t, "Jo's Team", "GB", t1);
-    await t.run((ctx) => ctx.db.patch(jo, { firstGameweek: 2 }));
+    await t.run((ctx) => ctx.db.patch(jo, { firstGameweek: 3 }));
     await (await as(t, jo)).mutation(store.enterAutoLeagues, { entry: jo });
     await (await as(t, jo)).mutation(page.joinLeague, { ...LCK, code });
+    const rows = async () => (await asCraig.query(standings, { ...LCK, league }))!.rows;
+    expect((await rows()).map((row) => row.teamName)).toEqual(["Sam's Squad", "Faker Fan"]);
+
+    await t.run((ctx) => ctx.db.patch(jo, { firstGameweek: 2 }));
     await storeWeek(t, jo, 2, 80);
-    await finalUpTo(t, 1);
-    expect((await asCraig.query(standings, { ...LCK, league }))?.rows.map((row) => row.teamName)).toEqual(["Sam's Squad", "Faker Fan"]);
-    await finalUpTo(t, 2);
-    const rows = (await asCraig.query(standings, { ...LCK, league }))!.rows;
-    expect(rows.map((row) => [row.teamName, row.rank, row.total, row.move])).toEqual([
-      ["Jo's Team", 1, 80, null],
-      ["Sam's Squad", 2, 70, 0],
-      ["Faker Fan", 3, 60, -2],
-    ]);
+    for (const last of [1, 2]) {
+      await finalUpTo(t, last);
+      expect((await rows()).map((row) => [row.teamName, row.rank, row.total, row.move, row.hasTier])).toEqual([
+        ["Jo's Team", 1, 80, null, last === 2],
+        ["Sam's Squad", 2, 70, 0, true],
+        ["Faker Fan", 3, 60, -2, true],
+      ]);
+    }
   });
 
   test("a late joiner ranked on the table a gameweek earlier has movement on the next", async () => {

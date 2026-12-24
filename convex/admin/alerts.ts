@@ -11,7 +11,7 @@ import { ALERT_KINDS, type AlertKind, type NewAlert } from "./alertKinds";
 import { nextMidnight } from "../../shared/zone";
 import { now } from "./clock";
 import { literals } from "../helpers";
-import type { Doc } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
 import { ALERT_EMAIL_LOST_AFTER_MS } from "../outbound/email";
 
 /** The email's subject: the message itself is its body. */
@@ -30,17 +30,25 @@ function sameDay(ctx: QueryCtx, region: string, matchDayEnd: number) {
   return ctx.db.query("alerts").withIndex("by_region_matchDayEnd", (q) => q.eq("region", region).eq("matchDayEnd", matchDayEnd));
 }
 
-/** Stores an alert, dated in its `home`'s zone. It emails the admin unless an email of that region's
- *  match day got through or is still being tried: one that failed every try, or was lost mid-try,
- *  leaves the next alert to. */
-export async function raiseAlert(ctx: MutationCtx, alert: NewAlert, home: AlertHome): Promise<void> {
+/** Stores an alert, dated in its `home`'s zone: `raiseAlerts` for one. */
+export const raiseAlert = (ctx: MutationCtx, alert: NewAlert, home: AlertHome): Promise<void> => raiseAlerts(ctx, [alert], home);
+
+/** Stores each alert, dated in their `home`'s zone, the day's earlier ones read once for them all. The
+ *  first emails the admin unless an email of that region's match day got through or is still being
+ *  tried: one that failed every try, or was lost mid-try, leaves the next alert to. */
+export async function raiseAlerts(ctx: MutationCtx, alerts: readonly NewAlert[], home: AlertHome): Promise<void> {
+  if (alerts.length === 0) return;
   const at = await now(ctx);
   const matchDayEnd = nextMidnight(at, home.timeZone);
   const day = await sameDay(ctx, home.region, matchDayEnd).collect();
   const trying = (row: Doc<"alerts">) => row.email === "pending" && at - row.at < ALERT_EMAIL_LOST_AFTER_MS;
-  const emails = !day.some((row) => row.email === "sent" || trying(row));
-  const id = await ctx.db.insert("alerts", { at, matchDayEnd, region: home.region, ...alert, ...(emails ? { email: "pending" as const } : {}) });
-  if (emails) await ctx.scheduler.runAfter(0, internal.outbound.email.emailAdminAlert, { alert: id, attempt: 1 });
+  let emails = !day.some((row) => row.email === "sent" || trying(row));
+  for (const alert of alerts) {
+    const id = await ctx.db.insert("alerts", { at, matchDayEnd, region: home.region, ...alert, ...(emails ? { email: "pending" as const } : {}) });
+    if (emails) await ctx.scheduler.runAfter(0, internal.outbound.email.emailAdminAlert, { alert: id, attempt: 1 });
+    // That email is being tried now, so the rest are rows only.
+    emails = false;
+  }
 }
 
 /** The email an alert sends. */
@@ -62,14 +70,17 @@ export const alertEmailEnded = internalMutation({
   },
 });
 
+/** Every alert no admin has closed yet. */
+export const openAlerts = (ctx: QueryCtx): Promise<Doc<"alerts">[]> =>
+  ctx.db.query("alerts").withIndex("by_closedAt", (q) => q.eq("closedAt", undefined)).collect();
+
+/** Whether two alerts name the same things, compared name by name: a comma inside one is no break. */
+const sameNames = (a: readonly string[], b: readonly string[]) => JSON.stringify(a) === JSON.stringify(b);
+
 /** Whether an alert of `kind` naming `names` is still open: a fault that lasts is one row while it
  *  is, not one each time it is met. */
 export async function hasOpenAlert(ctx: QueryCtx, kind: AlertKind, names: readonly string[]): Promise<boolean> {
-  const open = await ctx.db
-    .query("alerts")
-    .withIndex("by_closedAt", (q) => q.eq("closedAt", undefined))
-    .collect();
-  return open.some((alert) => alert.kind === kind && alert.names.join() === names.join());
+  return (await openAlerts(ctx)).some((alert) => alert.kind === kind && sameNames(alert.names, names));
 }
 
 /** Stores an alert unless one of its kind naming the same already stands: raised this region's match
@@ -79,9 +90,8 @@ export async function raiseAlertOnce(ctx: MutationCtx, alert: NewAlert, home: Al
     scope === "matchDay"
       ? sameDay(ctx, home.region, nextMidnight(await now(ctx), home.timeZone))
       : ctx.db.query("alerts").withIndex("by_kind_at", (q) => q.eq("kind", alert.kind));
-  const names = JSON.stringify(alert.names);
   for await (const row of earlier) {
-    if (row.kind === alert.kind && JSON.stringify(row.names) === names) return false;
+    if (row.kind === alert.kind && sameNames(row.names, alert.names)) return false;
   }
   await raiseAlert(ctx, alert, home);
   return true;
@@ -90,7 +100,7 @@ export async function raiseAlertOnce(ctx: MutationCtx, alert: NewAlert, home: Al
 /** `raiseAlertOnce` in a run of its own, scheduled by a module that can't import this one without
  *  a cycle through the sign-in, as convex/world/season.ts can't. */
 export const raiseAlertOnceRun = internalMutation({
-  args: { kind: literals(ALERT_KINDS), message: v.string(), names: v.array(v.string()), home: alertHome, scope: v.union(v.literal("matchDay"), v.literal("ever")) },
+  args: { kind: literals(ALERT_KINDS), message: v.string(), names: v.array(v.string()), season: v.optional(v.id("seasons")), home: alertHome, scope: v.union(v.literal("matchDay"), v.literal("ever")) },
   handler: async (ctx, { home, scope, ...alert }) => {
     await raiseAlertOnce(ctx, alert, home, scope);
   },
@@ -132,15 +142,22 @@ export const closeAlert = mutation({
   },
 });
 
-/** Each kind's open alerts, counted, for the season report. */
-export async function openAlertCounts(ctx: QueryCtx): Promise<Record<AlertKind, number>> {
-  const open = await ctx.db.query("alerts").withIndex("by_closedAt", (q) => q.eq("closedAt", undefined)).collect();
-  const counts = Object.fromEntries(ALERT_KINDS.map((kind) => [kind, 0])) as Record<AlertKind, number>;
-  for (const { kind } of open) counts[kind] += 1;
+export type AlertCounts = Record<AlertKind, number>;
+
+const noAlerts = () => Object.fromEntries(ALERT_KINDS.map((kind) => [kind, 0])) as AlertCounts;
+
+/** Each kind's open alerts, counted, for the season report: the season's, and the site's own, which name
+ *  no season. Another season's are in neither. */
+export async function openAlertCounts(ctx: QueryCtx, season: Id<"seasons"> | undefined): Promise<{ season: AlertCounts; site: AlertCounts }> {
+  const counts = { season: noAlerts(), site: noAlerts() };
+  for (const alert of await openAlerts(ctx)) {
+    if (alert.season === undefined) counts.site[alert.kind] += 1;
+    else if (alert.season === season) counts.season[alert.kind] += 1;
+  }
   return counts;
 }
 
-/** Every points mismatch raised, open or closed, for the season report. */
-export async function mismatchCount(ctx: QueryCtx): Promise<number> {
-  return (await ctx.db.query("alerts").withIndex("by_kind_at", (q) => q.eq("kind", "pointsMismatch")).collect()).length;
+/** Every points mismatch raised in a season, open or closed, for its report. */
+export async function mismatchCount(ctx: QueryCtx, season: Id<"seasons">): Promise<number> {
+  return (await ctx.db.query("alerts").withIndex("by_season_kind", (q) => q.eq("season", season).eq("kind", "pointsMismatch")).collect()).length;
 }

@@ -16,6 +16,7 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
 - An Auto-fill button fills the empty slots with a valid squad under budget, as UCL Fantasy and
   FPL have. It picks at random, different each press, but spends close to the budget, so it
   suggests a half-decent team (Craig, 17 Nov 2026).
+  - When no legal squad fits the money left, it does nothing and says nothing (Craig, 23 Dec 2026).
 - The pick-a-team page lists the real players, prices and teams, and Save team saves for real.
   Until the server keeps a player's season points and Owned %, both show `–` and the list sorts
   by price (Craig, 10 Dec 2026).
@@ -51,6 +52,8 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
 - On Save team the squad is bought at that moment's prices. If a deadline has moved prices since
   it was picked and it no longer fits, Save team stays off and the bar says by how much, such
   as ₩0.3m over, until a swap (Craig, 17 Nov 2026).
+- A kept squad that a player's move has put over the team cap says `Max 2 from T1` in the bar, with
+  places still empty or not (Craig, 23 Dec 2026).
 - After Save team the new manager lands on Pick Team, their saved team, as FPL. Their Captain
   starts as the highest-priced starter, changeable there (Craig, 17 Nov 2026). A tie on price goes
   to the first in the lineup, top to flex (Craig, 9 Dec 2026).

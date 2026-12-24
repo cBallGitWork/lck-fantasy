@@ -26,16 +26,19 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
   split's points.
 - So Overall gives three global tables: the season, Split 1 and Split 2 ("And have a split 1 and
   2 league", Craig, 13 Nov 2026).
-- Ties on points go to fewer transfers, as in FPL. Only regular transfers count (Craig, 14 Nov 2026).
+- Ties on points go to fewer transfers, as in FPL. Only regular transfers count (Craig, 14 Nov 2026):
+  not those of an unlimited week, a Remake or a Limitless week (Craig, 21 Dec 2026).
   Still level: the most Captain points, then the lowest team value, then the lowest team id, so no
   two managers share a rank (Craig, 8 Dec 2026). The same in every league, Overall included.
   - Transfers and Captain points count over the tab's weeks, as points do: a Split 2 tab counts
     Split 2's, and a private league's tables count from its start.
-  - Captain points are what the Captain brought in, the doubling included; under Double Captain,
-    both Captains'. Example: Faker scores 10 as Captain, so 20 counts; Double Captain on Chovy (8)
+  - Captain points are what the Captain brought in, the multiplier included; under Double Captain,
+    both Captains'. Example: Faker scores 10 as Captain, so 15 counts; Double Captain on Chovy (8)
     and Faker (10) counts 36.
-  - Team value is the squad's value plus the bank, as FPL shows it, when the table is worked out.
-    Lower ranks higher.
+  - Team value is the squad's value plus the bank, as FPL shows it, at the deadline of the last week
+    counted: that week's squad at that week's prices, plus the bank held then. Lower ranks higher.
+    A week scored again after a correction keeps it (Craig, 23 Dec 2026). Example: a transfer made
+    for week 5 never changes week 4's team value.
   - The team id is the order teams were made in, so the team made first ranks higher.
 
 ## Legend and Rise
@@ -110,13 +113,17 @@ Overall shows each manager's place as a LoL ranked tier, Iron to Challenger (Cra
   ([spec/11](11-live-points.md)). No protection: a manager drops a tier as soon as their rank
   does. Example: T1 v Gen.G turns final at 10pm KST; Emerald IV becomes Emerald III.
 - Everyone is Unranked until gameweek 1 is final: the crest is a grey ring, the tier reads `Unranked`
-  and no rank shows under it. Until then a league has no table and no ranks (Craig, 28 Nov 2026).
+  and no rank shows under it (Craig, 28 Nov 2026).
 - A late joiner is Unranked the same way until their first gameweek is final (Craig, 8 Dec 2026).
   Example: join in week 5 and the grey ring shows until week 6 is final.
+- League tables and ranks don't wait for that: they show from the first series of gameweek 1 to turn
+  final and move after each one (Craig, 23 Dec 2026, over 28 Nov's no table until gameweek 1 is
+  final). A late joiner is on the tables from their first gameweek's first final series. Example: BRO v
+  HLE turns final on the first day; you're 31st in Overall, still Unranked until Sunday.
 - Only Overall has tiers. Country, team and private leagues show plain ranks.
 - Where it shows:
-  - Home: the crest, the tier and the rank beneath, by the team name, with no total of managers
-    ([approved picture](../docs/design/approved/home/)).
+  - Home: one line under the team's name, the crest, the tier, the rank and its move, with no
+    total of managers ([approved picture](../docs/design/approved/home/), 24 Dec 2026).
   - Points: the tier, the points to promote and the points clear of demotion, at every tier
     (Craig, 27 Nov 2026, over 18 Nov's Challenger only). Each is the gap to the manager at that
     cut-off now, shown with ≈ as others still score. Example: `≈6 pts to Diamond IV · ≈5 pts clear
@@ -179,7 +186,7 @@ As FPL's (Craig, 13 Nov 2026):
     Faker 10%.
   - Captains tied on share: the most expensive shows, then the first by name.
   - Buffs tied on share: the first by name (Craig, 9 Dec 2026). Example: Bench Boost before
-    Coach Diff.
+    Double Captain.
   - A tier nobody holds keeps its row, with a dash for its Captain and its buff.
 - A chase tag on the manager's own row shows the points to the rank above (16 pts to 1st), their
   lead over 2nd when 1st (+16 clear), and nothing when level on points, ranked apart by

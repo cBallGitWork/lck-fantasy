@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { Crest, firstClick, formatWon, ArrowLink, ordinal, pct, perGame } from "../../parts";
+import { Crest, firstClick, formatWon, LinkGo, NONE, ordinal, pct, perGame, pointsOf, pointsOrNone } from "../../parts";
 import { cardGo } from "../../paths";
 import { RiftCard } from "../../rift";
-import type { CardFacts } from "./types";
-import type { ListPlayer } from "./rules";
+import type { CardFacts } from "./card";
+import type { ListPlayer } from "./plan";
 import { of, seasonRank, WORDS } from "./words";
 import "./TransferCard.css";
 
@@ -24,11 +24,11 @@ export function TransferCard({ player: p, facts, mine, onKey }: { player: ListPl
       role={p.role}
       marks={<span className="num">{formatWon(p.priceWon)}</span>}
       note={facts && seasonRank(facts.pointsRank, facts.among, p.role)}
-      figure={p.points}
+      figure={pointsOrNone(p.stats?.points)}
     >
       {facts && (
         <dl className="transfers__card-strip">
-          <Stat k={WORDS.owned} figure={pct(p.ownedPct)} rank={ordinal(facts.ownedRank)} />
+          <Stat k={WORDS.owned} figure={p.stats ? pct(p.stats.ownedPct) : NONE} rank={ordinal(facts.ownedRank)} />
           {s && (
             <>
               <Stat k={WORDS.goldLead} figure={of(s.goldLead, s.games)} />
@@ -47,7 +47,7 @@ export function TransferCard({ player: p, facts, mine, onKey }: { player: ListPl
             <Run label={WORDS.last3}>
               {facts.last3.map((g, i) => (
                 <SeriesCell key={i} team={g.opponent}>
-                  <b className="num">{g.points}</b>
+                  <b className="num">{pointsOf(g.points)}</b>
                 </SeriesCell>
               ))}
             </Run>
@@ -61,7 +61,7 @@ export function TransferCard({ player: p, facts, mine, onKey }: { player: ListPl
           </>
         )}
         <span className="transfers__card-keys">
-          <ArrowLink go={cardGo(p.id, p.role === "coach")}>{WORDS.fullCard}</ArrowLink>
+          <LinkGo go={cardGo(p.id, p.role === "coach")}>{WORDS.fullCard}</LinkGo>
           <button type="button" className={mine ? "transfers__card-sell" : "transfers__card-buy"} onClick={firstClick(onKey)}>
             {mine ? WORDS.sellKey : WORDS.buyKey}
           </button>

@@ -1,4 +1,4 @@
-import { ArrowLink, Placeholder, SideSection } from "../../parts";
+import { LinkGo, Placeholder, SideSection } from "../../parts";
 import type { HubNews } from "./types";
 import { moreOn, WORDS } from "./words";
 
@@ -18,7 +18,7 @@ export function News({ news }: { news: HubNews }) {
         </a>
       ))}
       <div className="lck-hub__more">
-        <ArrowLink out={news.moreUrl}>{moreOn(news.source)}</ArrowLink>
+        <LinkGo out={news.moreUrl}>{moreOn(news.source)}</LinkGo>
       </div>
     </SideSection>
   );

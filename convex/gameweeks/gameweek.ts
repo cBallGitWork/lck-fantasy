@@ -15,8 +15,15 @@ export function findGameweek(ctx: QueryCtx, season: Id<"seasons">, number: numbe
 
 /** A season's gameweek by its number; one that isn't stored is a broken call, said so. */
 export async function gameweekOf(ctx: QueryCtx, season: Id<"seasons">, number: number): Promise<Doc<"gameweeks">> {
-  const gameweek = await findGameweek(ctx, season, number);
-  if (gameweek === null) throw new Error(`No gameweek ${number} in season ${season}.`);
+  return stored(await findGameweek(ctx, season, number), season, number);
+}
+
+/** `gameweekOf` from the season's gameweeks already read. */
+export const gameweekIn = (gameweeks: readonly Doc<"gameweeks">[], season: Id<"seasons">, number: number): Doc<"gameweeks"> =>
+  stored(gameweeks.find((one) => one.number === number), season, number);
+
+function stored(gameweek: Doc<"gameweeks"> | null | undefined, season: Id<"seasons">, number: number): Doc<"gameweeks"> {
+  if (!gameweek) throw new Error(`No gameweek ${number} in season ${season}.`);
   return gameweek;
 }
 
@@ -24,20 +31,24 @@ export async function gameweekOf(ctx: QueryCtx, season: Id<"seasons">, number: n
 export const nextGameweek = (ctx: QueryCtx, { season, number }: Doc<"gameweeks">): Promise<Doc<"gameweeks"> | null> =>
   findGameweek(ctx, season, number + 1);
 
+/** When a gameweek ends, from the one after it: at that one's deadline, or never for the season's last. */
+export const endOf = (next: Pick<Doc<"gameweeks">, "deadline"> | null | undefined): number => next?.deadline ?? Number.POSITIVE_INFINITY;
+
 /** Whether an instant falls in one of a competition's final gameweeks, from its deadline to its
- *  season's next: a game played then is kept as it stood, so the week's points never move (spec/10,
- *  spec/11, Final; Craig, 8 Dec 2026). Every season's gameweeks are read once, for a whole load. */
+ *  next, a season's last to the next season's first, so a finished season never holds up the one after:
+ *  a game played then is kept as it stood, so the week's points never move (spec/10, spec/11, Final;
+ *  Craig, 8 Dec 2026). Every season's gameweeks are read once, for a whole load. */
 export async function inFinalGameweek(ctx: QueryCtx, competition: Id<"competitions">): Promise<(at: number) => boolean> {
   const seasons = await ctx.db.query("seasons").withIndex("by_competition", (q) => q.eq("competition", competition)).collect();
-  const windows: { from: number; to: number }[] = [];
-  for (const season of seasons) {
-    const gameweeks = await gameweeksOf(ctx, season._id);
-    gameweeks.forEach((gameweek, i) => {
-      if (gameweek.state === "final") windows.push({ from: gameweek.deadline, to: gameweeks[i + 1]?.deadline ?? Number.POSITIVE_INFINITY });
-    });
-  }
+  const gameweeks = (await Promise.all(seasons.map((season) => gameweeksOf(ctx, season._id)))).flat().sort((a, b) => a.deadline - b.deadline);
+  const windows = gameweeks.map((gameweek, i) => ({ state: gameweek.state, from: gameweek.deadline, to: endOf(gameweeks[i + 1]) })).filter(({ state }) => state === "final");
   return (at) => windows.some(({ from, to }) => at >= from && at < to);
 }
+
+/** The gameweek open at `now`: the first, in number order, whose deadline is still to come. Undefined
+ *  once every one has passed. */
+export const openGameweek = <Gameweek extends { deadline: number }>(gameweeks: readonly Gameweek[], now: number): Gameweek | undefined =>
+  gameweeks.find((gameweek) => !deadlinePassed(gameweek.deadline, now));
 
 /** Whether a deadline has passed at `now`: from that moment a gameweek's squads are fixed and its
  *  picks are shown (spec/08). */

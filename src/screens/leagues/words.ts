@@ -1,10 +1,11 @@
 // Leagues' words, named once. Every word a player reads on this screen lives here.
 
 import { DOT, HEADS, ordinal, weekName } from "../../parts";
-import type { ChaseTag } from "./types";
+import { SCREEN_NAME } from "../../paths";
+import type { ChaseTag, CompetitionTabs, TableTab } from "./types";
 
 export const WORDS = {
-  title: "Leagues",
+  title: SCREEN_NAME.leagues,
   hangul: "리그",
   /** The list's sections. */
   general: "General",
@@ -63,6 +64,8 @@ export const WORDS = {
   name: "Name",
   scoringStarts: "Counts from",
   createKey: "Create",
+  /** Why Create a league is off once the season's last deadline has passed (spec/08). */
+  noWeeksLeft: "No weeks left",
   /** Why Create is off. */
   noName: "No name",
   codeOrLink: "Code or link",
@@ -77,17 +80,9 @@ export const WORDS = {
   /** A league its maker deleted, said as it goes, even while you view it (spec/08). */
   leagueDeleted: "League deleted",
   deleteKey: "Delete league",
-  /** The league every manager is in. */
-  overall: "Overall",
   /** A league action the server didn't take, for a reason with no line of its own. */
   actionFailed: "Couldn't do that. Try again.",
 } as const;
-
-/** `T1 supporters`: a favourite team's league. */
-export const supporters = (team: string) => `${team} supporters`;
-
-/** `2027 · Split 1`: Overall's season, and the split on a split's tab. */
-export const seasonSplit = (season: string, split: string) => season + DOT + split;
 
 /** `of 212,480`: a general league's size under your rank. */
 export const ofSize = (size: string) => `of ${size}`;
@@ -101,8 +96,12 @@ export const otherRegionCode = (competition: string) => `That code is for an ${c
 /** `Too many wrong codes. Try again Wed 3:40pm.`: Join paused till the hour is up (spec/08). */
 export const joinPausedTill = (when: string) => `Too many wrong codes. Try again ${when}.`;
 
-/** `LCK 2027 · from Week 3`: under a private league's name, its season and the week it counts from (spec/08). */
-export const seasonFrom = (season: string, week: number) => `${season}${DOT}from ${weekName(week)}`;
+/** `Too many league changes. Try again Wed 3:40pm.`: the account's league-write limit is reached (spec/09). */
+export const leagueWritesTill = (when: string) => `Too many league changes. Try again ${when}.`;
+
+/** `LCK 2027 · Split 1 · from Week 3`: under every league's name, its season, the split on a split's tab, and the week a private league counts from (spec/08). */
+export const seasonLine = ({ season, seasonTab }: Pick<CompetitionTabs, "season" | "seasonTab">, tab: TableTab, from?: number) =>
+  [season, ...(tab === seasonTab ? [] : [tab]), ...(from === undefined ? [] : [`from ${weekName(from)}`])].join(DOT);
 
 /** `Week 15 starts Wed 11 Aug`: when a table with none yet starts. */
 export const weekStartsOn = (week: number, starts: string) => `${weekName(week)} starts ${starts}`;
@@ -111,7 +110,7 @@ export const weekStartsOn = (week: number, starts: string) => `${weekName(week)}
 export const deleteLine = (managers: string, week: number) => `${managers}${DOT}scoring from ${weekName(week)}`;
 
 /** `Week 3 · Wed 13 Jan`: a week scoring can start from, and its first day. */
-export const weekStarts = (week: number, starts: string) => weekName(week) + DOT + starts;
+export const weekChoice = (week: number, starts: string) => weekName(week) + DOT + starts;
 
 /** `11 / 30`: the name's length of the most it takes. */
 export const nameCount = (length: number, max: number) => `${length} / ${max}`;
@@ -129,10 +128,10 @@ export const leaveTitle = (name: string) => `Leave ${name}?`;
 export const deleteTitle = (name: string) => `Delete ${name}?`;
 
 /** `Remove Zeus Juice?` (spec/08). */
-export const removeTitle = (teamName: string) => `Remove ${teamName}?`;
+export const removeTitle = (team: string) => `Remove ${team}?`;
 
 /** `Remove Zeus Juice`: a row's Remove key, for a reader. */
-export const removeLabel = (teamName: string) => `Remove ${teamName}`;
+export const removeLabel = (team: string) => `Remove ${team}`;
 
 /** The chase tag's words: `16 pts to 1st`, `+16 clear` (spec/08). */
 export const chaseText = (tag: ChaseTag) => (tag.kind === "clear" ? `+${tag.points} clear` : `${tag.points} pts to ${ordinal(tag.rank)}`);

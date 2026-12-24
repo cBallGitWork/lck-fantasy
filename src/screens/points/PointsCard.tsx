@@ -1,12 +1,11 @@
-import { against, Crest, cx, DOT, gameNo, GoLink, ArrowLink, NONE, outcome, seriesResult, signed } from "../../parts";
+import { against, Crest, cx, DOT, gameNo, GoLink, LinkGo, NONE, outcome, pointsOf, pointsOrNone, seriesResult, signed, Time } from "../../parts";
 import { cardGo, seriesGo } from "../../paths";
 import { CardPoints, MARK_NAME, MarkBadge, ResultChip, RiftCard } from "../../rift";
 import type { PointsGame, PointsPlayer, PointsSeries, PointsStarter } from "./types";
 import { captainNote, WORDS } from "./words";
 
-/** A series' header row: day, the opponent's crest, `v HLE ›` to its Series page, `W 2–1` or `Live 1–0`, its points. */
+/** A series' header row: day, the opponent's crest, `v HLE ›` to its Series page, `W 2–1` or `Live 1–0`, its points; still to come, its time and a dash. */
 function SeriesRow({ s, span }: { s: PointsSeries; span: number }) {
-  const live = s.state === "live";
   return (
     <tr className="points__card-series">
       <td colSpan={span}>
@@ -16,7 +15,11 @@ function SeriesRow({ s, span }: { s: PointsSeries; span: number }) {
           <GoLink go={seriesGo(s.id)} className="points__card-go hover-line hit-target">
             {against([s.opponent])} ›
           </GoLink>
-          {live ? (
+          {s.state === "next" ? (
+            <span className="quiet">
+              <Time local={s.local} />
+            </span>
+          ) : s.state === "live" ? (
             <>
               <ResultChip /> <span className="quiet num">{seriesResult(s.score, true)}</span>
             </>
@@ -26,7 +29,7 @@ function SeriesRow({ s, span }: { s: PointsSeries; span: number }) {
         </span>
       </td>
       <td className="points__fig num">
-        <b>{s.points}</b>
+        <b>{s.state === "next" ? NONE : pointsOf(s.points)}</b>
       </td>
     </tr>
   );
@@ -40,7 +43,7 @@ function GameRow({ g, coach, counts }: { g: PointsGame; coach: boolean; counts: 
       <td>
         <span className="points__card-cell">
           <span className="quiet">{gameNo(g.game)}</span>
-          {g.won === undefined ? <ResultChip /> : <ResultChip won={g.won}>{outcome(g.won)}</ResultChip>}
+          {g.won === undefined ? <ResultChip /> : g.won !== null && <ResultChip won={g.won}>{outcome(g.won)}</ResultChip>}
           {g.champion && <b className="points__card-champion">{g.champion}</b>}
           {g.clock && <span className="quiet num">{g.clock}</span>}
         </span>
@@ -54,7 +57,7 @@ function GameRow({ g, coach, counts }: { g: PointsGame; coach: boolean; counts: 
       )}
       <td className="points__card-lines quiet">{g.lines.join(DOT)}</td>
       <td className="points__fig num">
-        <CardPoints points={g.points} counted={counted} />
+        <CardPoints points={pointsOf(g.points)} counted={counted} />
       </td>
     </tr>
   );
@@ -82,7 +85,7 @@ export function PointsCard({ player }: { player: PointsPlayer & Partial<Pick<Poi
   const coach = player.role === "coach";
   const span = coach ? 2 : 5;
   const c = player.captain;
-  const note = c ? captainNote(c.before, c.by, MARK_NAME.C, c.average) : player.series.length === 0 ? WORDS.didntPlay : undefined;
+  const note = c ? captainNote(c.before, c.by, MARK_NAME.C, c.average) : player.satOut ? WORDS.didntPlay : undefined;
   return (
     <RiftCard
       className="points__card"
@@ -92,7 +95,7 @@ export function PointsCard({ player }: { player: PointsPlayer & Partial<Pick<Poi
       hangul={player.hangul}
       marks={player.mark && <MarkBadge mark={player.mark} size="dock" />}
       note={note}
-      figure={<span className={cx(!player.counts && "points__off")}>{player.points ?? NONE}</span>}
+      figure={<span className={cx(!player.counts && "points__off")}>{pointsOrNone(player.points)}</span>}
     >
       {player.series.length > 0 && (
         <table className="points__card-table">
@@ -118,7 +121,7 @@ export function PointsCard({ player }: { player: PointsPlayer & Partial<Pick<Poi
         </table>
       )}
       <footer className="points__card-foot">
-        <ArrowLink go={cardGo(player.cardId, coach, "points")}>{WORDS.fullStats}</ArrowLink>
+        <LinkGo go={cardGo(player.cardId, coach, "points")}>{WORDS.fullStats}</LinkGo>
       </footer>
     </RiftCard>
   );
@@ -129,10 +132,8 @@ function SeriesBlock({ s, coach, span, counts }: { s: PointsSeries; coach: boole
   return (
     <>
       <SeriesRow s={s} span={span} />
-      {s.games.map((g) => (
-        <GameRow key={g.game} g={g} coach={coach} counts={counts} />
-      ))}
-      {s.coachResult !== undefined && <CoachRow result={s.coachResult} span={span} counts={counts} />}
+      {s.state !== "next" && s.games.map((g) => <GameRow key={g.game} g={g} coach={coach} counts={counts} />)}
+      {s.state !== "next" && s.coachResult !== undefined && <CoachRow result={s.coachResult} span={span} counts={counts} />}
     </>
   );
 }

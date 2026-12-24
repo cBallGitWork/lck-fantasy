@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flol Home: look D, Home end</title>
+<script src="shared.js"></script>
+<script src="../../approved/tier-crests/crest.js"></script>
+<style>
+@font-face { font-family: "Gmarket Sans"; font-weight: 700; font-display: block; src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff") format("woff"); }
+@font-face { font-family: "Gmarket Sans"; font-weight: 500; font-display: block; src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff") format("woff"); }
+@font-face { font-family: "Gmarket Sans"; font-weight: 300; font-display: block; src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansLight.woff") format("woff"); }
+
+/* Colour by job, one block of values per region. --home-field and --on-home-field are set from the favourite team. */
+html.lck {
+  --ground: #0A0A0A; --block: #191919; --block-key: #333333; --ink: #FFFFFF; --quiet: #B5B5B5;
+  --divider-on-act: rgba(10, 10, 10, .28); --slab-cut: polygon(24% 0, 100% 0, 100% 100%, 0 100%); --slab-width: 470px; --slab-width-phone: 156px;
+  --act: #F5C542; --on-act: #0A0A0A; --up: #FF5A5F; --down: #6AA8FF;
+  --warn: #F2C230;
+}
+html.lec {
+  --ground: #0A0A0A; --block: #191919; --block-key: #333333; --ink: #FFFFFF; --quiet: #B5B5B5;
+  --divider-on-act: rgba(10, 10, 10, .28); --slab-cut: polygon(24% 0, 100% 0, 100% 100%, 0 100%); --slab-width: 470px; --slab-width-phone: 156px;
+  --act: #2FE0B5; --on-act: #0A0A0A; --up: #35D07F; --down: #FF5A5F;
+  --warn: #F2C230;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--ground); }
+body { font-family: "Gmarket Sans", sans-serif; font-weight: 500; font-size: 18px; line-height: 1.2; color: var(--ink); background: var(--ground); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+b, strong { font-weight: 700; }
+img, svg { display: block; flex: none; }
+.wrap { width: 1152px; margin: 0 auto; }
+
+/* 1. Top bar */
+.top { height: 72px; display: flex; align-items: center; gap: 20px; }
+.word { font-weight: 700; font-size: 32px; letter-spacing: -0.03em; }
+.nav { display: flex; gap: 0; flex: 1; min-width: 0; }
+.nav a { font-size: 16px; padding: 11px 11px 9px; border-radius: 999px; white-space: nowrap; }
+.nav a.on { background: var(--ink); color: var(--ground); font-weight: 700; }
+.region { display: flex; background: var(--block); border-radius: 999px; padding: 4px; }
+.region a { font-size: 15px; font-weight: 700; padding: 9px 16px 7px; border-radius: 999px; }
+.region a.on { background: var(--ink); color: var(--ground); }
+.account { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+
+/* 2. Head: the home field */
+.field { background: var(--home-field); color: var(--on-home-field); height: 280px; position: relative; overflow: hidden; }
+.field .wrap { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 16px; position: relative; z-index: 1; }
+.club { font-weight: 700; font-size: 100px; line-height: .95; letter-spacing: -0.04em; white-space: nowrap; }
+.under { display: flex; align-items: center; gap: 32px; }
+.slab { position: absolute; top: 0; right: 0; bottom: 0; width: var(--slab-width); background: var(--ground); clip-path: var(--slab-cut); }
+.slab img { position: absolute; width: 324px; height: 324px; right: 24px; top: -22px; }
+.tier { display: flex; align-items: center; gap: 14px; background: var(--ground); color: var(--ink); border-radius: 16px; height: 76px; padding: 0 24px 0 14px; }
+.tier .t-name { font-weight: 700; font-size: 24px; }
+.tier .t-rank { font-weight: 700; font-size: 24px; margin-left: 14px; }
+.move { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; white-space: nowrap; }
+.move.up { color: var(--up); } .move.down { color: var(--down); }
+.tier .move { font-size: 18px; }
+
+/* 3. What Flol is */
+.what { padding: 22px 0 26px; font-size: 18px; }
+
+.cols { display: grid; grid-template-columns: 560px 560px; gap: 32px; align-items: stretch; }
+.col { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-width: 0; }
+.h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.h h2 { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+.h h2 small { font-size: 16px; font-weight: 500; letter-spacing: 0; margin-left: 10px; color: var(--quiet); }
+.h.low h2 { font-size: 20px; letter-spacing: 0; }
+.go { color: var(--act); font-weight: 700; font-size: 17px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+
+/* One block a section, 1px dividers inside */
+.blk { background: var(--block); border-radius: 16px; overflow: hidden; }
+.blk > * + * { border-top: 1px solid var(--ground); }
+.row { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 20px; }
+.row.tokrow { padding-left: 0; gap: 20px; }
+/* The token: the player's shirt on a solid field of his team's colour */
+.tok { flex: none; align-self: stretch; width: var(--tok); background: var(--team); display: grid; place-items: center; position: relative; }
+.tok img { width: var(--shirt); height: var(--shirt); }
+.cap { position: absolute; right: 6px; top: 6px; width: 34px; height: 34px; border-radius: 50%; background: var(--ground); color: var(--ink); font-weight: 700; font-size: 20px; display: grid; place-items: center; padding-top: 3px; }
+.plate { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.pl { white-space: nowrap; }
+.kind { display: flex; align-items: center; gap: 8px; font-size: 15px; white-space: nowrap; }
+.ns { font-weight: 700; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.fig { font-weight: 700; font-size: 26px; text-align: right; white-space: nowrap; }
+.lab { font-size: 16px; white-space: nowrap; }
+.star { color: var(--up); } .flop { color: var(--down); }
+.star span, .flop span { color: var(--ink); }
+
+/* 5. Deadline: the brighter field, in the region's act colour */
+.dead { background: var(--act); color: var(--on-act); border-radius: 16px; padding: 24px 28px 10px; }
+.dead .d-top { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; font-size: 20px; }
+.count { display: flex; align-items: baseline; gap: 22px; font-weight: 700; margin: 26px 0 26px; letter-spacing: -0.04em; }
+.count span { font-size: 136px; line-height: .9; }
+.count i { font-style: normal; font-size: 46px; margin-left: 4px; letter-spacing: 0; }
+.warnrow { --tok: 76px; --shirt: 60px; background: var(--ground); color: var(--ink); border-radius: 12px; overflow: hidden; min-height: 76px; margin-bottom: 14px; padding-right: 20px; }
+.warnrow .pl { font-size: 22px; }
+.warnrow .kind { font-size: 15px; }
+.dead .line { display: flex; justify-content: space-between; align-items: center; height: 54px; border-top: 1px solid var(--divider-on-act); font-size: 17px; }
+.dead .line b { font-size: 18px; }
+.dead .line.free { height: 60px; font-size: 18px; }
+.dead .line.free b { font-size: 30px; }
+.dead .next { font-weight: 700; font-size: 14px; padding: 16px 0 6px; border-top: 1px solid var(--divider-on-act); }
+.dead .next + .line { border-top: 0; }
+
+/* 4. Lineup: token, then the plate: role, name, opponents */
+.lrow { --tok: 114px; --shirt: 96px; min-height: 114px; }
+.lrow .pl { font-size: 30px; letter-spacing: -0.02em; line-height: 1; }
+.lrow .kind { gap: 9px; }
+.opp { display: flex; align-items: center; gap: 12px; font-size: 17px; white-space: nowrap; }
+.opp span { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+.opp img { width: 28px; height: 28px; }
+/* The bench: lower status, smaller, straight on the ground */
+.bench { background: none; border-radius: 0; }
+.bench > * + * { border-top: 0; margin-top: 6px; }
+.brow { --tok: 80px; --shirt: 64px; min-height: 80px; background: var(--block); border-radius: 12px; overflow: hidden; }
+.brow .ord { font-weight: 700; font-size: 22px; width: 16px; }
+.brow .pl { font-size: 21px; }
+
+/* 6. Last week */
+.last { padding: 22px 28px 26px; }
+.last .l-top { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; font-size: 20px; }
+.trio { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; margin-top: 26px; text-align: center; }
+.trio .side b { display: block; font-size: 44px; letter-spacing: -0.02em; }
+.trio .side span { font-size: 16px; }
+.trio .side { padding-bottom: 10px; }
+.trio .mid b { display: block; font-size: 136px; line-height: .9; letter-spacing: -0.05em; }
+.trio .mid span { font-weight: 700; font-size: 18px; }
+.srow, .mrow { --tok: 76px; --shirt: 60px; min-height: 76px; }
+.srow .pl, .mrow .pl { font-size: 22px; }
+.srow .fig small { font-size: 13px; font-weight: 500; margin-left: 3px; }
+.srow .fig { width: 84px; }
+.srow .fig.own { width: 96px; font-size: 20px; }
+.mrow .cmark { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--ground); font-weight: 700; font-size: 14px; display: grid; place-items: center; padding-top: 2px; }
+.mrow .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); margin-left: 10px; vertical-align: middle; }
+
+/* 7. Series */
+.day { align-items: stretch; padding: 0 12px 0 0; gap: 0; }
+.day .d { width: 76px; display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: none; }
+.day .ms { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; padding: 4px 0; }
+.m { height: 58px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.m .pair { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 17px; white-space: nowrap; }
+.m .pair img { width: 26px; height: 26px; }
+.m .pair i { font-style: normal; font-weight: 500; font-size: 14px; }
+.m .t { font-size: 14px; padding-left: 32px; }
+
+/* 8. Following, 10. Leagues */
+.frow .n { font-weight: 700; font-size: 20px; width: 84px; }
+.frow .fig { font-size: 20px; width: 44px; margin-left: auto; }
+.frow .go { width: 132px; justify-content: flex-end; }
+.grow .rank { font-weight: 700; font-size: 22px; margin-left: auto; }
+.grow .move { width: 84px; justify-content: flex-end; font-size: 17px; }
+
+/* 11. Foot */
+.riot { color: var(--quiet); font-size: 14px; line-height: 1.5; padding: 48px 0 124px; max-width: 760px; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--block); z-index: 5; }
+.bar .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding: 16px 0; }
+.key { height: 60px; border-radius: 999px; display: grid; place-items: center; font-weight: 700; font-size: 22px; padding-top: 3px; background: var(--block-key); color: var(--ink); }
+.key.fill { background: var(--act); color: var(--on-act); }
+
+@media (max-width: 700px) {
+  body { font-size: 16px; }
+  .wrap { width: auto; margin: 0 16px; }
+  .top { height: auto; flex-wrap: wrap; gap: 0 10px; padding-top: 12px; }
+  .word { font-size: 26px; margin-right: auto; }
+  .region { order: 2; } .account { order: 3; font-size: 13px; max-width: 164px; gap: 6px; }
+  .account span { overflow: hidden; text-overflow: ellipsis; }
+  .region a { padding: 8px 12px 6px; font-size: 13px; }
+  .nav { order: 4; flex: none; width: calc(100% + 32px); margin: 10px -16px 0; padding: 0 16px 12px; overflow-x: auto; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { font-size: 15px; padding: 10px 13px 8px; }
+  .field { height: auto; }
+  .field .wrap { padding: 22px 0 18px; gap: 12px; justify-content: flex-start; }
+  .club { font-size: 46px; white-space: normal; max-width: 215px; line-height: .98; }
+  .under { flex-direction: column; align-items: stretch; gap: 16px; }
+  .slab { width: var(--slab-width-phone); bottom: auto; height: 124px; }
+  .slab img { width: 108px; height: 108px; right: 6px; top: 8px; }
+  .tier { height: 64px; gap: 8px; padding: 0 14px 0 8px; }
+  .tier .t-name { font-size: 18px; }
+  .tier .t-rank { font-size: 18px; margin-left: auto; } .tier .move { font-size: 15px; }
+  .what { font-size: 15px; line-height: 1.35; padding: 16px 0 18px; }
+  .cols { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .col { gap: 32px; }
+  .h h2 { font-size: 26px; } .h h2 small { font-size: 14px; } .h.low h2 { font-size: 18px; }
+  .dead { padding: 20px 18px 8px; }
+  .dead .d-top { font-size: 16px; }
+  .count span { font-size: 112px; } .count i { font-size: 38px; } .count { gap: 14px; margin: 18px 0; }
+  .dead .line { font-size: 15px; } .dead .line b { font-size: 15px; }
+  .warnrow { --tok: 68px; --shirt: 54px; padding-right: 14px; }
+  .warnrow .pl { font-size: 19px; } .warnrow .kind { font-size: 14px; }
+  .warnrow .go span { display: none; }
+  .row { padding: 0 14px; gap: 10px; }
+  .row.tokrow { gap: 14px; }
+  .lrow { --tok: 100px; --shirt: 84px; min-height: 108px; }
+  .lrow .pl { font-size: 22px; }
+  .lrow .kind { font-size: 14px; gap: 7px; }
+  .opp { font-size: 15px; gap: 9px; } .opp img { width: 22px; height: 22px; }
+  .cap { width: 30px; height: 30px; font-size: 17px; right: 4px; top: 4px; }
+  .brow { --tok: 64px; --shirt: 50px; min-height: 64px; }
+  .brow .pl { font-size: 19px; }
+  .last { padding: 18px 16px 22px; }
+  .trio .mid b { font-size: 108px; } .trio .side b { font-size: 34px; } .trio .side span { font-size: 14px; }
+  .srow, .mrow { --tok: 68px; --shirt: 54px; min-height: 72px; }
+  .srow .pl, .mrow .pl { font-size: 19px; } .kind { font-size: 14px; }
+  .srow .figs { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .srow .fig { width: auto; font-size: 20px; } .srow .fig.own { width: auto; font-size: 15px; }
+  .fig { font-size: 21px; }
+  .day .d { width: 54px; font-size: 16px; } .day .ms { grid-template-columns: 1fr; }
+  .m { flex-direction: row; align-items: center; justify-content: space-between; height: 48px; }
+  .m .t { padding-left: 0; font-size: 15px; }
+  .frow .n { width: 68px; font-size: 17px; } .frow { gap: 8px; } .frow .lab { font-size: 14px; } .frow .go { width: auto; font-size: 15px; } .frow .fig { width: 30px; font-size: 18px; }
+  .grow .rank { font-size: 19px; } .grow .move { width: 66px; font-size: 15px; }
+  .riot { font-size: 12px; padding: 36px 0 108px; }
+  .bar .wrap { gap: 10px; padding: 12px 0; }
+  .key { height: 54px; font-size: 18px; }
+}
+</style>
+</head>
+<body>
+<div id="page"></div>
+<script>
+(function () {
+  const H = window.HOME, d = H.data, lec = H.region === "lec";
+  const col = (c) => H.teamColour[c];
+  const lum = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  // The home field is the favourite team's colour; its ink is whichever of white and black reads better on it.
+  const home = col(d.favourite), L = lum(home);
+  const root = document.documentElement.style;
+  root.setProperty("--home-field", home);
+  root.setProperty("--on-home-field", 1.05 / (L + 0.05) >= (L + 0.05) / 0.05 * 1.0 ? "#FFFFFF" : "#0A0A0A");
+
+  const chev = '<svg viewBox="0 0 10 16" width="9" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>';
+  const caret = '<svg viewBox="0 0 12 8" width="11" height="7" fill="currentColor" aria-hidden="true"><path d="M0 0h12L6 8z"/></svg>';
+  const tri = (up) => `<svg viewBox="0 0 12 10" width="12" height="10" fill="currentColor" aria-hidden="true"><path d="${up ? "M6 0l6 10H0z" : "M0 0h12L6 10z"}"/></svg>`;
+  const move = (up, n) => `<span class="move ${up ? "up" : "down"}">${tri(up)}${n}</span>`;
+  // A team whose colour is near black takes its second colour for the field (data/lec/teams.json, accent).
+  const SECOND = { G2: "#FFFFFF" };
+  const fieldOf = (team) => lum(col(team)) < 0.02 && SECOND[team] ? SECOND[team] : col(team);
+  const tok = (team, captain) => `<div class="tok" style="--team:${fieldOf(team)}"><img src="${H.shirt(team)}" alt="">${captain ? '<span class="cap" aria-label="Captain">C</span>' : ""}</div>`;
+  const pl = (team, name) => `<span class="pl">${team} <b>${name}</b></span>`;
+  const go = (label) => `<a class="go" href="#">${label} ${chev}</a>`;
+  const head = (title, small, link, low) => `<div class="h${low ? " low" : ""}"><h2>${title}${small ? `<small>${small}</small>` : ""}</h2>${link ? go(link) : ""}</div>`;
+  const warnOf = d.lineup.filter((p) => p.news);
+  const icon = (slot, size) => H.roleIcon(slot, size, "#FFFFFF", "#8A8A8A", "#8A8A8A");
+  const SLOT = { Top: "top", Jungle: "jng", Mid: "mid", Bot: "bot", Support: "sup" };
+
+  const top = `<header class="wrap top">
+    <a class="word" href="#">Flol</a>
+    <nav class="nav">${d.nav.map((n, i) => `<a href="#"${i ? "" : ' class="on"'}>${n}</a>`).join("")}</nav>
+    <div class="region"><a href="d.html"${lec ? "" : ' class="on"'}>LCK</a><a href="d.html?r=lec"${lec ? ' class="on"' : ""}>LEC</a></div>
+    <a class="account" href="#"><span>${d.account}</span>${caret}</a>
+  </header>`;
+
+  const tier = `<div class="tier">${window.tierCrest(d.tier.key, 72)}
+        <div class="t-name">${d.tier.name}</div>
+        <div class="t-rank">${d.tier.rank}</div>${move(d.tier.up, d.tier.move)}
+      </div>`;
+  const field = `<section class="field">
+    <div class="slab"><img src="${H.crest(d.favourite)}" alt="${d.favourite}"></div>
+    <div class="wrap">
+      <h1 class="club">${d.account}</h1>
+      <div class="under">${tier}</div>
+    </div>
+  </section>`;
+
+  const dead = `<section class="dead">
+    <div class="d-top"><span>${d.deadline.week} deadline</span><span>${d.deadline.when}</span></div>
+    <div class="count">${d.deadline.count.map(([n, u]) => `<div><span>${n}</span><i>${u}</i></div>`).join("")}</div>
+    ${warnOf.map((p) => `<a class="row tokrow warnrow" href="#">${tok(p.team)}<div class="plate">${pl(p.team, p.name)}<div class="kind"><span class="ns">${H.mark("warn", 18)}${p.news}</span><span>${p.newsDay}</span></div></div><span class="go"><span>Pick Team</span> ${chev}</span></a>`).join("")}
+    <div class="line free"><span>Free transfers</span><b>${d.deadline.freeTransfers}</b></div>
+    <div class="next">Next</div>
+    ${d.deadline.next.map(([w, t]) => `<div class="line"><span>${w}</span><b>${t}</b></div>`).join("")}
+  </section>`;
+
+  const roleWord = (p) => H.ROLE_NAME[p.slot] + (p.role ? " · " + p.role : "");
+  const lineup = `<section>${head(d.deadline.week + " lineup")}<div class="blk">${d.lineup.map((p) => `<div class="row tokrow lrow">${tok(p.team, p.captain)}
+      <div class="plate"><div class="kind">${icon(p.slot, 28)}<span>${roleWord(p)}</span>${p.news ? `<span class="ns">${H.mark("warn", 18)}${p.news}</span>` : ""}</div>
+      ${pl(p.team, p.name)}
+      <div class="opp">v ${p.v.map((o) => `<span><img src="${H.crest(o)}" alt="">${o}</span>`).join("")}</div></div>
+    </div>`).join("")}</div></section>`;
+  const bench = `<section>${head("Bench", "", "", true)}<div class="blk bench">${d.bench.map((p) => `<div class="row tokrow brow">${tok(p.team)}<span class="ord">${p.order}</span>${pl(p.team, p.name)}<span class="kind" style="margin-left:auto;padding-right:20px">${icon(SLOT[p.role], 28)}<span>${p.role}</span></span></div>`).join("")}</div></section>`;
+
+  const a = d.all;
+  const mrow = (label, markHtml, p) => `<div class="row tokrow mrow">${tok(p.team)}<div class="plate"><div class="kind">${markHtml}<span>${label}</span></div><span class="pl">${p.team} <b>${p.name}</b>${p.yours ? '<i class="dot" aria-label="Yours"></i>' : ""}</span></div><span class="fig">${p.fig}</span></div>`;
+  const all = `<section>${head("All managers", a.week)}<div class="blk">
+    ${mrow("Most captained", '<span class="cmark">C</span>', a.captained)}${mrow("Most bought", H.mark("bought", 22), a.bought)}${mrow("Most sold", H.mark("sold", 22), a.sold)}
+  </div></section>`;
+
+  const w = d.lastWeek;
+  const sf = (kind, label, p) => `<div class="row tokrow srow">${tok(p.team)}<div class="plate"><div class="kind ${kind}">${H.mark(kind, 22)}<span>${label}</span></div>${pl(p.team, p.name)}</div><div class="figs" style="display:flex"><span class="fig">${p.pts}<small>pts</small></span><span class="fig own">${p.owned}<small>own</small></span></div></div>`;
+  const last = `<section class="blk">
+      <div class="last"><div class="l-top"><span>${w.week}</span>${go("Points")}</div>
+      <div class="trio"><div class="side"><b>${w.average}</b><span>Average</span></div><div class="mid"><b>${w.total}</b><span>${w.state}</span></div><div class="side"><b>${w.highest}</b><span>Highest</span></div></div></div>
+      ${sf("star", "Star", w.star)}${sf("flop", "Flop", w.flop)}</section>`;
+
+  const days = [];
+  d.series.forEach((s) => { const g = days.find((x) => x[0] === s[0]); g ? g[1].push(s) : days.push([s[0], [s]]); });
+  const series = `<section>${head(d.deadline.week + " series")}<div class="blk">${days.map(([day, ms]) => `<div class="row day"><div class="d">${day}</div><div class="ms">${ms.map((m) => `<div class="m"><div class="pair"><img src="${H.crest(m[1])}" alt="">${m[1]}<i>v</i>${m[2]}<img src="${H.crest(m[2])}" alt=""></div><div class="t">${m[3]}</div></div>`).join("")}</div></div>`).join("")}</div></section>`;
+
+  const leagues = `<section>${head("Leagues", "", "All leagues")}<div class="blk">${d.leagues.map((l) => `<div class="row grow"><span>${l[0]}</span><span class="rank">${l[1]}</span>${move(l[2] > 0, l[3])}</div>`).join("")}</div></section>`;
+
+  const f = d.following;
+  const following = `<section>${head("Following", f.week, "Following")}<div class="blk">${f.rows.map((r) => `<div class="row frow"><span class="n">${r[0]}</span><span class="lab">${r[1]}</span><span class="fig">${r[2]}</span>${go("Cheer / Jeer")}</div>`).join("")}</div></section>`;
+
+  document.getElementById("page").innerHTML = top + field + `<main class="wrap">
+    <p class="what">${d.what}</p>
+    <div class="cols"><div class="col">${dead}${lineup}${bench}</div><div class="col">${last}${series}${leagues}${following}${all}</div></div>
+    <p class="riot">${H.riot}</p>
+  </main>
+  <div class="bar"><div class="wrap"><a class="key fill" href="#">Pick Team</a><a class="key" href="#">Transfers</a></div></div>`;
+
+  document.fonts.ready.then(() => { const h = Math.ceil(document.getElementById("page").getBoundingClientRect().height); document.documentElement.dataset.h = h; document.documentElement.dataset.cols = [...document.querySelectorAll(".col")].map((c) => [...c.children].reduce((t, x) => t + x.offsetHeight, 0)).join("/"); if (parent !== window) parent.postMessage({ flolHeight: h }, "*"); document.documentElement.dataset.fonts = [...document.fonts].filter((x) => x.status === "loaded").map((x) => x.weight).join(","); });
+})();
+</script>
+</body>
+</html>

@@ -3,7 +3,9 @@
 import { captained, HIT_POINTS, TEAM_CAP } from "../../../fixtures/week3";
 import { formatWon, MINUS, plural, signed } from "../../../parts";
 import { PRICES_RULE } from "../../../paths";
-import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, PRICE_STEP, SQUAD_SIZE, STARTERS } from "../facts";
+import { KOREAN, REGION } from "../../../../shared/region";
+import { SQUAD_SIZE } from "../../../rift";
+import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, PRICE_STEP, STARTERS } from "../facts";
 import { CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, type Item } from "../words";
 
 /** Faker's price in the prices example, before his one step up. */
@@ -30,10 +32,10 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
       {
         id: "positions",
         title: "Positions",
-        blocks: [{ list: ["Your squad needs at least one player for each position. Beyond that, your Flex and bench can be anyone.", "A player counts as the position his team lists him in, even if he plays somewhere else for a game."] }],
+        blocks: [{ list: ["Your squad needs at least one player for each position. Beyond that, your Flex and bench can be anyone.", "In your squad, a player counts as the position his team lists him in, even if he plays somewhere else for a game."] }],
       },
-      { id: "budget", title: "Budget", blocks: [{ list: [`Your squad must cost no more than ${BUDGET} of game money. In the playoffs you get more.`] }] },
-      { id: "per-team", title: "Players per team", blocks: [{ list: [`You can have no more than ${TEAM_CAP} from one LCK team, counting the coach. In the playoffs it's ${KNOCKOUT_TEAM_CAP}.`] }] },
+      { id: "budget", title: "Budget", blocks: [{ list: [`Your squad must cost no more than ${BUDGET} of game money. In Road to MSI and the playoffs you get more.`] }] },
+      { id: "per-team", title: "Players per team", blocks: [{ list: [`You can have no more than ${TEAM_CAP} from one ${REGION.name} team, counting the coach. In Road to MSI and the playoffs it's ${KNOCKOUT_TEAM_CAP}.`] }] },
     ],
   },
   {
@@ -47,8 +49,8 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
       { id: "flex", title: "The Flex", blocks: [{ list: ["Your sixth starter can be a player from any position, so a second Mid is fine. The coach can't be your Flex."] }] },
       {
         id: "coach",
-        title: "The coach 감독",
-        blocks: [{ list: ["Your seventh starter is a whole LCK team, shown by its head coach (감독 is Korean for coach). It scores for what the team does, not for its players' points.", "If that team changes head coach during the season, your pick stays and shows the new one."] }],
+        title: KOREAN ? "The coach 감독" : "The coach",
+        blocks: [{ list: [`Your seventh starter is a whole ${REGION.name} team, shown by its head coach${KOREAN ? " (감독 is Korean for coach)" : ""}. It scores for what the team does, not for its players' points.`, "If that team changes head coach during the season, your pick stays and shows the new one."] }],
       },
       {
         id: "captain",
@@ -95,7 +97,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
               ["Its second week", plural(FREE_AFTER_UNLIMITED, "free transfer")],
               ["Every week after", `${plural(FREE_PER_WEEK, "free transfer")}; unused ones carry over, up to ${BANK_CAP}`],
               ["Each extra transfer", `${MINUS}${HIT_POINTS} points off that week's score`],
-              ["Road to MSI and playoffs", "Unlimited, never cost points"],
+              ["Road to MSI and playoffs", "The same as any other week"],
             ],
           },
           { list: ["You can swap a player for one in another position, as long as you still have one in every position. A coach can only be swapped for another coach."] },
@@ -104,7 +106,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
       {
         id: "undo",
         title: "Undoing transfers",
-        blocks: [{ list: ["Each time you confirm transfers, you can undo that whole batch until the deadline, latest first. Your old players come back at their old prices, and any free transfers and points it used are given back.", "Selling a player and buying him back before the deadline costs nothing."] }],
+        blocks: [{ list: ["Each time you confirm transfers, you can undo that whole batch until the deadline, latest first. Your old players come back at their old prices, and any free transfers and points it used are given back.", "Selling a player and buying him back before you confirm costs nothing.", "Once you've confirmed the sale, buying him back is a new transfer. To get him back for free, use Undo."] }],
       },
       {
         id: "between-splits",
@@ -113,8 +115,9 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
           {
             list: [
               "Once Split 1 ends, transfers are locked until 2 weeks before Split 2's first deadline. Then they're free and unlimited.",
-              "Each split starts with new prices. Your squad is priced at them, so your bank can go below zero. Your squad must be back within budget, and back to the limit per team, by the deadline.",
-              "If it isn't, Flol fixes it for you at no points cost, selling your most expensive extra players and buying the cheapest who fit.",
+              "In Split 2 you pick your team again. You start with an empty squad, the full budget and new prices.",
+              "If you don't save a new team by Split 2's first deadline, you keep your Split 1 team at the new prices. If it's over budget or over the limit per team, Flol fixes it at no points cost.",
+              "To fix it, Flol first sells the most expensive extra from each team over the limit. Then it sells your most expensive picks until you're within budget. Each one is replaced by the cheapest who fits in the same position.",
             ],
           },
         ],
@@ -150,7 +153,8 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
             list: [
               "You get one of each per split. One you haven't played when the split ends is lost.",
               "You can play only one in any week, in any stage, playoffs included.",
-              "Play them on Pick Team. They count once you save, and you can cancel one until the deadline.",
+              "Play Bench Boost and Double Captain on Pick Team. They count once you save, and you can cancel one until the deadline.",
+              "Play Remake on Transfers. Transfers you've already made that week are free too, and your free transfers still carry over. You can't cancel it, or play it when transfers are already unlimited.",
               "Under Double Captain, either Captain playing no games just scores nothing; nobody steps in.",
             ],
           },
@@ -186,7 +190,7 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
       {
         id: "leagues",
         title: "Leagues you're in",
-        blocks: [{ list: ["When you join, you're put in three leagues: Overall, which is everyone; one for the country you picked when you signed up; and one for fans of your favourite LCK team.", "You can change your favourite team or country until your first week's deadline."] }],
+        blocks: [{ list: [`When you join, you're put in three leagues: Overall, which is everyone; one for the country you picked when you signed up; and one for fans of your favourite ${REGION.name} team.`, "You can change your favourite team or country until your first week's deadline."] }],
       },
       {
         id: "tables",
@@ -198,7 +202,20 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
         title: "Private leagues",
         blocks: [{ list: ["Anyone can start a private league and invite friends with a code or link. You can be in up to 25, and there's no limit on how many people join one.", "When you make a league, choose the week it starts counting from: this week or a later one.", "The person who made it can rename it, remove someone or delete it. Anyone else can leave."] }],
       },
-      { id: "ties", title: "Ties", blocks: [{ list: ["If two people have the same points, the one who made fewer transfers goes ahead."] }] },
+      {
+        id: "ties",
+        title: "Ties",
+        blocks: [
+          {
+            list: [
+              "If two people have the same points, the one who made fewer transfers goes ahead. Transfers made in a week when they're unlimited don't count.",
+              "If they're still level, the one whose Captains scored more goes ahead. The Captain's extra points count.",
+              "If they're still level, the lower team value goes ahead. That's what your squad is worth plus the budget you have left.",
+              "If they're still level, the team made first goes ahead.",
+            ],
+          },
+        ],
+      },
       {
         id: "ranks",
         title: "Ranks",

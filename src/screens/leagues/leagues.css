@@ -102,7 +102,7 @@
   color: var(--bg);
 }
 .leagues__pod--1 {
-  background: var(--ink);
+  background: var(--tier-gold);
 }
 .leagues__pod--2 {
   background: var(--tier-silver);

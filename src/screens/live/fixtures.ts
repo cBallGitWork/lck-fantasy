@@ -7,6 +7,7 @@ import {
   kdaText,
   LIVE_SERIES_ID,
   MY_WEEK3,
+  SIGNED_IN,
   playedIn,
   playerId,
   POINTS_SQUAD,
@@ -77,9 +78,10 @@ const bug = (s: Series) => {
 
 /** A series live: T1 1–0 DK, game 2 (`1440.png`). */
 export const LIVE_NOW: Omit<LiveNowProps, "picker"> = {
+  account: SIGNED_IN,
   bug: { ...bug(LIVE_SERIES), game: LIVE_SERIES.liveGame ?? 1, format: FORMAT, stage: STAGE },
   panel: {
-    week: { total: MY_WEEK3.liveTotal, average: POINTS_WEEK.average, highest: POINTS_WEEK.highest, highestBy: TOP_MANAGER, notFinal: true },
+    week: { week: POINTS_WEEK.week, total: MY_WEEK3.liveTotal, average: POINTS_WEEK.average, highest: { points: POINTS_WEEK.highest, by: TOP_MANAGER }, notFinal: true },
     series: { home: LIVE_SERIES.home, away: LIVE_SERIES.away },
     players: livePlayers,
     rest: rest("live"),
@@ -92,6 +94,7 @@ export const LIVE_DOWN: Omit<LiveDownProps, "picker"> = LIVE_NOW;
 
 /** Nothing live: Sunday morning before KRX v BRO; Saturday's T1 2–0 DK final (`1440-idle.png`). */
 export const LIVE_IDLE: Omit<LiveIdleProps, "picker"> = {
+  account: SIGNED_IN,
   next: {
     home: NEXT_SERIES.home,
     away: NEXT_SERIES.away,
@@ -99,11 +102,11 @@ export const LIVE_IDLE: Omit<LiveIdleProps, "picker"> = {
     stage: STAGE,
     format: FORMAT,
     local: NEXT_SERIES.local,
-    countdown: { hours: 1, minutes: 20 },
+    countdown: { days: 0, hours: 1, minutes: 20 },
   },
-  last: { ...bug(LAST_SERIES), day: "Saturday", format: FORMAT, stage: STAGE },
+  last: { ...bug(LAST_SERIES), day: "Saturday", final: true, format: FORMAT, stage: STAGE },
   panel: {
-    week: { total: MY_WEEK3.finalTotal, ...WEEK3_FINAL, highestBy: TOP_MANAGER, notFinal: false },
+    week: { week: POINTS_WEEK.week, total: MY_WEEK3.finalTotal, average: WEEK3_FINAL.average, highest: { points: WEEK3_FINAL.highest, by: TOP_MANAGER }, notFinal: false },
     series: { home: LAST_SERIES.home, away: LAST_SERIES.away },
     players: finalPlayers,
     rest: rest("idle"),

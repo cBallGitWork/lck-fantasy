@@ -1,0 +1,33 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Karmine Corp shirt"><defs><path id="s6-torso" d="M37 12 Q49 18 61 12 L75 16 L73.5 40 L74 91 Q49 96 25 91 L25.5 40 L23 16 Z"/><path id="s6-near" d="M37 12 L23 15.5 Q12.5 20 5 39 L17 47 L25.5 38 Z"/><path id="s6-far" d="M61 12 L75 15.5 Q84.5 20 90.5 37 L80.5 44.5 L73.5 37 Z"/>
+<clipPath id="s6-clip"><use href="#s6-torso"/><use href="#s6-near"/><use href="#s6-far"/></clipPath>
+<clipPath id="s6-tclip"><use href="#s6-torso"/></clipPath><clipPath id="s6-nclip"><use href="#s6-near"/></clipPath><clipPath id="s6-fclip"><use href="#s6-far"/></clipPath>
+<linearGradient id="s6-shade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>
+<linearGradient id="s6-vshade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".06"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+<radialGradient id="s6-glow" cx=".38" cy=".3" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<g id="s6-light"><g clip-path="url(#s6-clip)">
+<rect width="100" height="100" fill="url(#s6-shade)"/><rect width="100" height="100" fill="url(#s6-vshade)"/>
+<ellipse cx="40" cy="38" rx="22" ry="26" fill="url(#s6-glow)"/>
+<path d="M69 15 L75 16 L73.5 40 L74 92 L68.5 93 L68.5 40 Z" fill="#000" opacity=".14"/>
+<path d="M61 12 L75 15.5 Q84.5 20 90.5 37 L80.5 44.5 L73.5 37 Z" fill="#000" opacity=".14"/>
+<path d="M17 47 L25.5 38" stroke="#000" stroke-opacity=".3" stroke-width="1.4"/><path d="M80.5 44.5 L73.5 37" stroke="#000" stroke-opacity=".3" stroke-width="1.4"/>
+<path d="M29 62 Q35 70 31 84" stroke="#000" stroke-opacity=".1" stroke-width="2" fill="none"/><path d="M64 56 Q60 68 65 80" stroke="#000" stroke-opacity=".09" stroke-width="1.8" fill="none"/>
+<path d="M26 41 Q31 44 30 50" stroke="#000" stroke-opacity=".12" stroke-width="1.2" fill="none"/><path d="M73 41 Q68 44 69 50" stroke="#000" stroke-opacity=".12" stroke-width="1.2" fill="none"/>
+<path d="M25 90 Q49 95 74 90" stroke="#000" stroke-opacity=".18" stroke-width="1" fill="none"/></g>
+<g fill="none" stroke="#000" stroke-opacity=".6" stroke-width="1" stroke-linejoin="round"><use href="#s6-near"/><use href="#s6-far"/><use href="#s6-torso"/></g></g>
+<path id="s6-maker" d="M-2.6 2.2 L-0.6 -2.2 L2.8 -2.2 L2.2 -1 L0.2 -1 L-0.2 -0.1 L1.6 -0.1 L1.1 1 L-0.7 1 L-1.2 2.2 Z"/><pattern id="s6-dia" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M1.5 0 L3 1.5 L1.5 3 L0 1.5 Z" fill="none" stroke="#2C3150" stroke-width=".45"/></pattern></defs><g clip-path="url(#s6-clip)"><rect width="100" height="100" fill="#1E2235"/><rect width="100" height="100" fill="url(#s6-dia)"/>
+<g stroke="#fff" stroke-width=".9" fill="none"><path d="M38 13 Q30 30 25.6 40 L25.1 92"/><path d="M60 13 Q68 30 73.4 40 L73.9 92"/></g>
+<path d="M5 39 L17 47 L19.6 43.2 L7.6 35.2 Z" fill="#9BE3D9"/><path d="M90.5 37 L80.5 44.5 L77.9 40.7 L87.9 33.3 Z" fill="#9BE3D9"/>
+<text x="49.5" y="54" text-anchor="middle" font-family='"Trebuchet MS","Verdana",sans-serif' font-weight="700"  font-size="9" textLength="23" lengthAdjust="spacingAndGlyphs" fill="#F2913A" >agrumo</text><path d="M60.6 47.6 q2.2 -1.4 3.2 .4 q-2 1.2 -3.2 -.4 Z" fill="#9BE3D9"/>
+<svg x="56" y="22" width="12" height="12" viewBox="0 0 120 120">
+<path d="M8 6 H112 V56 C112 88 90 106 60 116 C30 106 8 88 8 56 Z" fill="#0A0E1A" stroke="#00CCFF" stroke-width="3.5" stroke-linejoin="round"></path>
+<circle cx="60" cy="54" r="44" fill="none" stroke="#00CCFF" stroke-width="2.5"></circle>
+<circle cx="60" cy="54" r="31" fill="none" stroke="#00CCFF" stroke-width="1.5"></circle>
+
+<defs><path id="k6r8t" d="M26.01 69.85 A37.5 37.5 0 1 1 93.99 69.85"></path>
+<path id="k6r8b" d="M26.89 71.61 A37.5 37.5 0 0 0 93.11 71.61"></path></defs>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" font-size="8.2" fill="#00CCFF" letter-spacing="0.5" dominant-baseline="central"><textPath href="#k6r8t" startOffset="50%">KARMINE CORP</textPath></text>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" font-size="6.2" fill="#00CCFF" letter-spacing="0.5" dominant-baseline="central"><textPath href="#k6r8b" startOffset="50%">PARIS</textPath></text>
+<g transform="translate(60 55) scale(0.78) translate(-60 -61)">
+<ellipse cx="60" cy="61" rx="31" ry="12" fill="none" stroke="#00CCFF" stroke-width="5.5" transform="rotate(-15 60 61)"></ellipse>
+<path d="M45 40 H56 V58 L69 40 H82 L66 60 L82 82 H69 L56 64 V82 H45 Z" fill="#00CCFF" stroke="#0A0E1A" stroke-width="3" paint-order="stroke" stroke-linejoin="miter"></path></g>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" x="60" y="106" font-size="6.2" fill="#00CCFF" letter-spacing="0.5" dominant-baseline="central">2020</text></svg><use href="#s6-maker" transform="translate(37 29)" fill="#fff"/></g><use href="#s6-light"/><path d="M37 12 Q49 8.5 61 12 Q49 17.5 37 12 Z" fill="#fff"/><path d="M37 12 Q49 8.5 61 12" stroke="#1E2235" stroke-width="1.6" fill="none"/><path d="M36.6 12 Q49 19.6 61.4 12" stroke="#1E2235" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M38.4 12.4 Q49 18 59.6 12.4" fill="none" stroke="#fff" stroke-width=".8"/></svg>

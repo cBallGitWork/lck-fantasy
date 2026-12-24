@@ -12,19 +12,26 @@ const panelId = (id: string) => `${id}-panel`;
 export function Tabs<T extends string>({
   id,
   tabs,
+  nameOf = (tab) => tab,
   chosen,
   onChoose,
   label,
+  closePhone,
 }: {
   /** Shared with this switch's `TabPanel`, such as from `useId()`. */
   id: string;
+  /** Each tab by its id: what `chosen` and `onChoose` hold, and any address keeps. */
   tabs: readonly T[];
+  /** The word a tab shows; left out where the tabs are names from data, each its own word. */
+  nameOf?: (tab: T) => string;
   chosen: T;
   onChoose?: (tab: T) => void;
   label?: string;
+  /** On the phone the tabs sit closer together, for a card's long row of them. */
+  closePhone?: boolean;
 }) {
   return (
-    <div className="tabs" role="tablist" aria-label={label}>
+    <div className={cx("tabs", closePhone && "tabs--close-phone")} role="tablist" aria-label={label}>
       {tabs.map((tab) => (
         <button
           key={tab}
@@ -36,7 +43,7 @@ export function Tabs<T extends string>({
           aria-controls={panelId(id)}
           onClick={() => onChoose?.(tab)}
         >
-          {tab}
+          {nameOf(tab)}
         </button>
       ))}
     </div>

@@ -4,16 +4,16 @@
 import { describe, expect, test } from "vitest";
 import { expectInOrder, noop, text } from "../../testing/render";
 import { DeleteSheet } from "./DeleteSheet";
-import { BROWSER_ZONE, DELETE_ROWS, OTHER_TEAM_NAME, SAVED } from "./fixtures";
-import type { Deleting } from "./rules";
-import { SettingsPage } from "./SettingsPage";
+import { BROWSER_ZONE, DELETE_ROWS, OTHER_TEAM, SAVED } from "./fixtures";
+import { Settings } from "./index";
+import type { Deleting } from "./settings";
 
-const sheet = (deleting: Deleting, otherTeamName?: string) =>
+const sheet = (deleting: Deleting, otherTeam?: string) =>
   text(
     <DeleteSheet
       deleting={deleting}
-      teamName={SAVED.teamName}
-      {...(otherTeamName !== undefined ? { otherTeamName } : {})}
+      team={SAVED.teamName}
+      {...(otherTeam !== undefined ? { otherTeam } : {})}
       region="LCK"
       rows={DELETE_ROWS}
       onBack={noop}
@@ -22,17 +22,17 @@ const sheet = (deleting: Deleting, otherTeamName?: string) =>
     />,
   );
 
-const account = (props: { otherTeamName?: string; deleting?: Deleting } = {}) =>
-  text(<SettingsPage firstTab="Account" browserZone={BROWSER_ZONE} {...props} />);
+const account = (props: { otherTeam?: string; deleting?: Deleting } = {}) =>
+  text(<Settings firstTab="Account" browserZone={BROWSER_ZONE} {...props} />);
 
 describe("a manager with a team in both regions", () => {
   test("Account offers Delete LCK team, then Delete account; a manager in one region sees Delete account alone", () => {
-    expectInOrder(account({ otherTeamName: OTHER_TEAM_NAME }), ["Download my data", "Delete LCK team", "Delete account", "Privacy ›"]);
+    expectInOrder(account({ otherTeam: OTHER_TEAM }), ["Download my data", "Delete LCK team", "Delete account", "Privacy ›"]);
     expect(account()).not.toContain("Delete LCK team");
   });
 
   test("deleting this region's team names it alone, keeps the other team, the account and its follows", () => {
-    const out = sheet("team", OTHER_TEAM_NAME);
+    const out = sheet("team", OTHER_TEAM);
     expectInOrder(out, [
       "Delete LCK team?",
       "Baron Steal FC is deleted at once. You can't undo this. Baron Steal EU and your account stay.",
@@ -48,7 +48,7 @@ describe("a manager with a team in both regions", () => {
   });
 
   test("deleting the account names both teams and keeps every line", () => {
-    const out = sheet("account", OTHER_TEAM_NAME);
+    const out = sheet("account", OTHER_TEAM);
     expectInOrder(out, [
       "Delete account?",
       "Baron Steal FC and Baron Steal EU are deleted at once. You can't undo this.",
@@ -63,7 +63,7 @@ describe("a manager with a team in both regions", () => {
   });
 
   test("Settings opens either sheet", () => {
-    expect(account({ otherTeamName: OTHER_TEAM_NAME, deleting: "team" })).toContain("Delete LCK team?");
-    expect(account({ otherTeamName: OTHER_TEAM_NAME, deleting: "account" })).toContain("Baron Steal FC and Baron Steal EU are deleted at once.");
+    expect(account({ otherTeam: OTHER_TEAM, deleting: "team" })).toContain("Delete LCK team?");
+    expect(account({ otherTeam: OTHER_TEAM, deleting: "account" })).toContain("Baron Steal FC and Baron Steal EU are deleted at once.");
   });
 });

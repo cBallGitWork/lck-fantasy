@@ -1,0 +1,120 @@
+// The server's reads as Schedule's shapes (spec/12, LCK hub): the season's stages, their weeks, and the standings
+// worked from the results. Pure, so it is tested without a deployment.
+import type { FunctionReturnType } from "convex/server";
+import type { api } from "../../../convex/_generated/api";
+import type { ScheduleSeries, ScheduleStage, SeasonSchedule } from "../../../convex/gameweeks/seasonSchedule";
+import { REGION, REGION_SEASON } from "../../../shared/region";
+import { momentIn, weekName } from "../../parts";
+import { PERSON_ROLES, RIFT_SLOT_OF } from "../../rift";
+import { isSame } from "../../server/liveWeek";
+import { pageId, splitName } from "../../server/week";
+import type { HubSeries, HubStage, HubWeek, LckHubData, StandingsRow, TeamRosters } from "./types";
+import { hangulSplit } from "./words";
+
+type Rosters = FunctionReturnType<typeof api.gameweeks.seasonSchedule.teamRosters>;
+/** A series with its length where it is known. */
+type Row = ScheduleSeries & { bestOf?: number };
+
+/** The results a team's last 5 shows. */
+const FORM = 5;
+
+/** A series won 2–0 or 2–1 was a Bo3, one won 3 a Bo5. */
+const lengthOf = (score: readonly number[]) => 2 * Math.max(...score) - 1;
+
+/** Every series once, in order of start: a stored one, with its length from the league page where it is listed there,
+ *  and those the page alone has, one that is over with the page's score. */
+export function rowsOf({ series, listed }: Pick<SeasonSchedule, "series" | "listed">): Row[] {
+  const at = ({ teams, startsAt }: ScheduleSeries | (typeof listed)[number]) => ({ teams, startedAt: startsAt });
+  const stored = series.map((one): Row => ({ ...one, bestOf: listed.find((other) => isSame(at(one), at(other)))?.bestOf ?? (one.score ? lengthOf(one.score) : undefined) }));
+  const pageOnly = listed.filter((one) => !series.some((other) => isSame(at(one), at(other)))).map(({ wins, over, ...one }): Row => {
+    const [home, away] = wins ?? [];
+    return { ...one, score: over && home !== undefined && away !== undefined && home !== away ? [home, away] : null };
+  });
+  return [...stored, ...pageOnly].sort((a, b) => a.startsAt - b.startsAt);
+}
+
+const shown = ({ id, startsAt, teams: [home, away], score }: Row, zone: string): HubSeries => {
+  const [day, ...date] = momentIn(startsAt, zone, { date: true, time: false }).split(" ");
+  return { id, day: day!, date: date.join(" "), local: momentIn(startsAt, zone, { day: false }), home, away, ...(score && { score }) };
+};
+
+/** A week's days: `20–24 Jan`, `30 Dec–3 Jan`, or its one day, `9 Jun`. */
+export function datesOf(first: string, last: string): string {
+  if (first === last) return first;
+  const [day, month] = first.split(" ");
+  return `${last.endsWith(` ${month}`) ? day : first}–${last}`;
+}
+
+/** A week, with those of its series one tab shows; its length only where all of its known ones agree. */
+function weekOf(gameweek: number, all: readonly Row[], zone: string, on: (row: Row) => boolean): HubWeek {
+  const days = all.map((row) => shown(row, zone).date);
+  const lengths = new Set(all.flatMap(({ bestOf }) => bestOf ?? []));
+  return {
+    label: weekName(gameweek),
+    dates: datesOf(days[0]!, days.at(-1)!),
+    series: all.filter(on).map((row) => shown(row, zone)),
+    ...(lengths.size === 1 && { bestOf: [...lengths][0] }),
+  };
+}
+
+/** A stage's table: most series won, then fewest lost, then games won less lost, as the LCK ranks its own. */
+export function standingsOf(rows: readonly Row[]): StandingsRow[] {
+  const teams = [...new Set(rows.flatMap((row) => row.teams))].sort();
+  const table = teams.map((team): StandingsRow => {
+    const played = rows.flatMap(({ teams: pair, score }) => {
+      const side = pair.indexOf(team);
+      return side === -1 || !score ? [] : [{ won: score[side]!, lost: score[1 - side]! }];
+    });
+    const total = (key: "won" | "lost") => played.reduce((sum, one) => sum + one[key], 0);
+    const results = played.map(({ won, lost }) => (won > lost ? "W" : "L"));
+    const won = results.filter((one) => one === "W").length;
+    return { team, won, lost: results.length - won, setsWon: total("won"), setsLost: total("lost"), last5: results.slice(-FORM) };
+  });
+  const diff = ({ setsWon, setsLost }: StandingsRow) => setsWon - setsLost;
+  return table.sort((a, b) => b.won - a.won || a.lost - b.lost || diff(b) - diff(a));
+}
+
+function stageOf({ name, startsAt, gameweeks }: ScheduleStage, all: readonly Row[], now: number, zone: string): HubStage {
+  const rows = all.filter((row) => gameweeks.includes(row.gameweek));
+  const weeks = gameweeks.map((gameweek) => ({ gameweek, rows: rows.filter((row) => row.gameweek === gameweek) }));
+  const isOver = (row: Row) => row.score !== null;
+  const weeksWith = (on: (row: Row) => boolean) => weeks.filter((week) => week.rows.some(on)).map((week) => weekOf(week.gameweek, week.rows, zone, on));
+  const results = weeksWith(isOver);
+  return {
+    name,
+    fixtures: weeksWith((row) => !isOver(row)),
+    results,
+    thisWeek: 0,
+    openResults: Math.max(0, results.length - 1),
+    ...(startsAt > now && { starts: momentIn(startsAt, zone, { date: true, time: false }) }),
+    groups: rows.length === 0 ? [] : [{ name, rows: standingsOf(rows) }],
+  };
+}
+
+/** A team's roster, in role order and the dearest first in a role, its coach last. The game has no academy players yet. */
+const rosterOf = ({ team, picks }: Rosters[number]): TeamRosters => ({
+  team,
+  lck: {
+    name: team,
+    league: REGION.name,
+    members: picks
+      .map((pick) => ({ id: pageId(pick), name: pick.name, role: RIFT_SLOT_OF[pick.role], priceWon: pick.won }))
+      .sort((a, b) => PERSON_ROLES.indexOf(a.role) - PERSON_ROLES.indexOf(b.role) || b.priceWon - a.priceWon),
+  },
+});
+
+/** The page's data at `now`, its times in `zone`. No news source is read yet, so the headlines hide (#116). */
+export function hubOf(read: SeasonSchedule, rosters: Rosters, now: number, zone: string): LckHubData {
+  const rows = rowsOf(read);
+  const deadlineOf = (at: number) => ({ local: momentIn(at, zone), at: new Date(at).toISOString() });
+  return {
+    title: `${splitName(read.split)} ${REGION_SEASON.year}`,
+    hangul: hangulSplit(read.split),
+    deadline: read.deadline === null ? null : { ...deadlineOf(read.deadline), countdown: "" },
+    nextDeadline: read.nextDeadline === null ? null : deadlineOf(read.nextDeadline),
+    openStage: Math.max(0, read.stages.findIndex(({ gameweeks }) => gameweeks.includes(read.gameweek))),
+    stages: read.stages.map((stage) => stageOf(stage, rows, now, zone)),
+    teams: rosters.map(rosterOf),
+    news: null,
+  };
+}

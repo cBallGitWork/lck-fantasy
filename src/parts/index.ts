@@ -1,5 +1,8 @@
 // The shared parts. They never import src/rift: the Rift builds on the parts, not the other way.
-export { AppFrame, LiveRegion, useAnnounce, useAnnounceChange } from "./frame/AppFrame";
+// The base styles come first, so a part's own CSS, then a screen's, wins over them. They are loaded here, not in
+// main.tsx: a build puts the parts in their own file, which loads before main.tsx's.
+import "../theme/base.css";
+export { AppFrame, LiveRegion, useAnnounce, useAnnounceChange, useFocusOnceLoaded } from "./frame/AppFrame";
 export { BuffCard, type BuffState } from "./display/BuffCard";
 export { BuffIcon } from "./display/BuffIcon";
 export { FactMark, type FactKind } from "./display/FactMark";
@@ -7,22 +10,26 @@ export { Crest } from "./display/Crest";
 export { Flag } from "./display/Flag";
 export { WarnMark } from "./display/WarnMark";
 export { TeamBar, teamBanner, teamColour } from "./display/TeamBar";
+export { Hangul } from "./display/Hangul";
 export { HangulBanner } from "./display/HangulBanner";
 export { TeamCode } from "./display/TeamCode";
 export { Kit, kitUrl } from "./display/Kit";
 export { Columns } from "./frame/Columns";
+export { LoadingPage, NeedsTeam, SeasonOver } from "./frame/NeedsTeam";
 export { useBackToOpener } from "./util/backToOpener";
 export { cx } from "./util/cx";
 export { firstClick } from "./util/firstClick";
 export { onPressOutside, type PressTarget } from "./util/pressOutside";
 export { Deadline } from "./display/Deadline";
 export { DEV_STATE_PARAM, useDevState } from "./util/devState";
+export { refusalLine, savedOrRefused, type SaveOutcome } from "./util/saveOutcome";
+export { ownOf } from "./util/ownOf";
 export { NO_SIGN_IN, SignInProvider, useSignIn, type SignIn } from "./util/signIn";
 export { Field } from "./controls/Field";
 export { GoLink } from "./controls/GoLink";
 export { Hint } from "./display/Hint";
-export { ArrowLink } from "./controls/ArrowLink";
 export { LeaveGuard, LeaveSheet, leavesPage } from "./controls/LeaveGuard";
+export { LinkGo } from "./controls/LinkGo";
 export { MainAction } from "./controls/MainAction";
 export { MeDot } from "./display/MeDot";
 export { BirthdayBanner } from "./display/BirthdayBanner";
@@ -35,6 +42,7 @@ export {
   bestOf,
   count,
   gameNo,
+  hitPts,
   inOut,
   MINUS,
   NONE,
@@ -47,6 +55,7 @@ export {
   placeOf,
   plural,
   pointsOf,
+  pointsOrNone,
   result,
   score,
   seriesResult,
@@ -55,20 +64,21 @@ export {
   type Score,
 } from "./text/figures";
 export { money, mToWon, formatWon, WON_PER_M } from "./text/money";
-export { browserZone, momentIn, timeIn } from "./text/time";
+export { browserZone, countdownFigures, countdownOf, momentIn, timeIn, type Countdown } from "./text/time";
+export { deadlineAt, untilChange, useDeadline, type DeadlineAt } from "./util/deadline";
 export { MoveMark, PriceMove, RankMove } from "./display/Move";
 export { RowPlayer } from "./display/RowPlayer";
-export { browserStorage, rememberedView, rememberView, VIEW_KEYS, type ViewKey } from "./util/rememberedView";
+export { browserStorage, rememberedView, rememberView, VIEW_KEYS } from "./util/rememberedView";
 export { OutlinedKey } from "./controls/OutlinedKey";
 export { PageFrame } from "./frame/PageFrame";
 export { PageHead, type WeekNav } from "./frame/PageHead";
 export { Panel } from "./frame/Panel";
-export { focusPage, inertOutside, openerOf, returnTo, type InertNode, type Opener } from "./frame/pageFocus";
+export { inertOutside, returnTo, type InertNode } from "./frame/pageFocus";
 export { Placeholder } from "./frame/Placeholder";
 export { PlayerPhoto } from "./display/PlayerPhoto";
 export { chooseOnKey, selectable } from "./util/selectable";
 export { sum } from "../../shared/sum";
-export { weekInPath, weekSteps } from "./util/weeks";
+export { weekInPath, weekStarts, weekSteps } from "./util/weeks";
 export { SectionHead } from "./frame/SectionHead";
 export { SeriesList, type SeriesRow, type SeriesState } from "./display/SeriesList";
 export { SeriesPanel } from "./display/SeriesPanel";
@@ -78,13 +88,14 @@ export { SideSection } from "./frame/SideSection";
 export { SideSponsor } from "./frame/SideSponsor";
 export { SponsorNote } from "./frame/SponsorNote";
 export { Empty, ErrorState, Loading } from "./display/States";
+export { NoSuchPage } from "./frame/NoSuchPage";
 export { Table, type Column } from "./display/Table";
 export { SheetKeys } from "./controls/SheetKeys";
 export { TabPanel, Tabs } from "./controls/Tabs";
 export { FinalTag, LiveTag, NotFinalTag, Tag } from "./display/Tag";
 export { TierMark, TierTag, type Standing } from "./display/TierMark";
 export { TierCrest, tierInk } from "./display/TierCrest";
-export { Toast } from "./controls/Toast";
+export { Toast, useToast } from "./controls/Toast";
 export { Time } from "./display/Time";
 export { TopBar } from "./frame/TopBar";
 export { ViewToggle } from "./controls/ViewToggle";
@@ -94,6 +105,7 @@ export {
   BACK,
   BUFF_KEYS,
   captainHint,
+  CARD_WORDS,
   CHEER_KEY,
   CHEER_LABEL,
   CHEER_WORD,
@@ -106,21 +118,23 @@ export {
   faceOff,
   HEADS,
   HINTS,
-  LOG_IN,
-  PHOTO_CREDIT,
+  PAGE_FAILED,
   playBuff,
   RIOT_NOTICE,
   SAVED_NEWS,
+  SCORING_LINE,
+  SEASON_OVER,
   SPONSOR_CHEER,
   TAG_WORD,
   teamFull,
-  TIER_WORDS,
   tierHangul,
+  FIGHTING,
   tierName,
   topping,
   TRUCK_HIRE,
   VERSUS,
   weekLine,
   weekName,
+  weekSeries,
   YOUR_TIME,
 } from "./words";

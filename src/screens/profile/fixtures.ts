@@ -7,7 +7,7 @@ import { seriesPointsIn } from "../../fixtures/players";
 import { playedFromSide, seriesById } from "../../fixtures/series";
 import { figuresOf, HIT_POINTS, playerId, statsOf, WEEK3_SERIES_AT_POINTS, type BuffName, type TeamCode } from "../../fixtures/week3";
 import { overallTierOf } from "../../fixtures/myLeagues";
-import { score, type CheerKind, type Standing } from "../../parts";
+import { against, DOT, score, type CheerKind, type Standing } from "../../parts";
 import type { Tier } from "../../../convex/leagues/tiers";
 import type { Mark, RoleKey, SlotKey, SquadSlot } from "../../rift";
 
@@ -17,10 +17,10 @@ export type FollowState = "following" | "follow" | "requested" | "self";
 export interface ProfileManager {
   id: string;
   name: string;
-  teamName: string;
+  team: string;
   /** The manager's country: the flag before their name (spec/16, Flags). */
   country: string;
-  /** The team name in hangul, on the banner (spec/13). */
+  /** The team name in hangul, on the banner (spec/13); empty for none. */
   hangul: string;
   /** The favourite team's code, whose colours the banner wears (spec/13). */
   favouriteTeam: TeamCode;
@@ -64,7 +64,7 @@ export interface PointsWeek {
   /** The buff played that week. */
   buff?: BuffName;
   /** Her team that week; absent until the backend feeds it. */
-  squad?: ProfilePick[];
+  team?: ProfilePick[];
   cheers: Parked[];
 }
 
@@ -136,7 +136,7 @@ const player = (name: string, team: TeamCode): ProfilePlayer => ({ id: playerId(
 function seriesLine(team: TeamCode, id: string): string {
   const s = seriesById(WEEK3_SERIES_AT_POINTS, id);
   const side = playedFromSide(s, team);
-  return `v ${side.opponent} ${score(side.score)} · ${s.day}`;
+  return `${against([side.opponent])} ${score(side.score)}${DOT}${s.day}`;
 }
 
 /** Why a pick has no series this week. */
@@ -161,7 +161,7 @@ export const PROFILE: ProfileData = {
   manager: {
     id: MANAGERS.minji.id,
     name: MANAGERS.minji.name,
-    teamName: MANAGERS.minji.teamName,
+    team: MANAGERS.minji.team,
     country: MANAGERS.minji.country,
     hangul: "쵸비는 바로 거기 있었다",
     favouriteTeam: "GEN",
@@ -179,7 +179,7 @@ export const PROFILE: ProfileData = {
       highestBy: TOP_MANAGER.id,
       final: false,
       buff: "Bench Boost",
-      squad: WEEK3_TEAM,
+      team: WEEK3_TEAM,
       cheers: [
         { kind: "jeer", line: "The template was right there, mate.", from: MANAGERS.dan.name },
         { kind: "cheer", line: "This coffee is Keria-tier support.", from: MANAGERS.jae.name },
@@ -191,7 +191,7 @@ export const PROFILE: ProfileData = {
     { week: 2, points: W2, total: W1 + W2, weekRank: 4_211, overall: 24_916, move: 9_870, transfers: 1, bankM: 1.0, valueM: 100.6 },
     { week: 1, points: W1, total: W1, weekRank: 34_786, overall: 34_786, bankM: 2.5, valueM: 100.0 },
   ],
-  buffsLeft: ["Double Captain", "Coach Diff"],
+  buffsLeft: ["Double Captain", "Remake"],
   pastSeasons: [],
   transfers: [
     {
@@ -234,7 +234,7 @@ export const TOP_PROFILE: ProfileData = {
   manager: {
     id: TOP_MANAGER.id,
     name: TOP_MANAGER.name,
-    teamName: TOP_MANAGER.teamName,
+    team: TOP_MANAGER.team,
     country: TOP_MANAGER.country,
     hangul: "뱅뱅 봇",
     favouriteTeam: "HLE",
@@ -262,7 +262,7 @@ export const TOP_PROFILE: ProfileData = {
     valueM: 101.2,
     ...(week === 3 && { buff: "Double Captain" as const }),
   })),
-  buffsLeft: ["Bench Boost", "Coach Diff"],
+  buffsLeft: ["Bench Boost", "Remake"],
   pastSeasons: [],
   transfers: [],
   leagues: [{ id: "overall", name: "Overall", ...TOP_OVERALL }],

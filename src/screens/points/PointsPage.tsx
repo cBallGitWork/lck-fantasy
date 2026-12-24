@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLink, cx, FinalTag, LiveTag, NONE, PageFrame, PageHead, Panel, SeriesPanel, SideSponsor, ViewToggle, WeekStep } from "../../parts";
+import { cx, FinalTag, LinkGo, LiveTag, NONE, PageFrame, PageHead, Panel, pointsOf, SeriesPanel, SideSponsor, ViewToggle, WeekStep } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
 import { BenchBar, BenchTile, RIFT_VIEW } from "../../rift";
 import "./points.css";
@@ -16,7 +16,7 @@ function Total({ data }: { data: PointsData }) {
   return (
     <Panel title={WORDS.total} band className="points__total">
       <p className="points__total-big">
-        <b className="num">{data.total}</b>
+        <b className="num">{pointsOf(data.total)}</b>
         <FinalTag final={data.final} />
       </p>
       {!data.final && <p className="points__progress quiet">{progressLine(startersProgress(data.starters))}</p>}
@@ -28,9 +28,13 @@ function Total({ data }: { data: PointsData }) {
         <div>
           <dt>{WORDS.highest}</dt>
           <dd>
-            <ArrowLink go={managerWeekGo(data.highestBy, data.weekNumber)}>
-              <span className="num">{data.highest}</span>
-            </ArrowLink>
+            {data.highest === null || data.highest.by === null ? (
+              <span className="num">{data.highest === null ? NONE : pointsOf(data.highest.points)}</span>
+            ) : (
+              <LinkGo go={managerWeekGo(data.highest.by, data.weekNumber)}>
+                <span className="num">{pointsOf(data.highest.points)}</span>
+              </LinkGo>
+            )}
           </dd>
         </div>
       </dl>
@@ -38,7 +42,7 @@ function Total({ data }: { data: PointsData }) {
         <p className="points__live">
           <LiveTag />
           <b>{liveGame(data.live.home, data.live.away, data.live.game)}</b>
-          <ArrowLink go={{ to: PATHS.live }}>{WORDS.watch}</ArrowLink>
+          <LinkGo go={{ to: PATHS.live }}>{WORDS.watch}</LinkGo>
         </p>
       )}
     </Panel>
@@ -75,10 +79,10 @@ export function PointsPage({
 
   const side = (
     <>
-      <Leagues leagues={data.leagues} tierGaps={data.tierGaps} />
+      {data.leagues.length > 0 && <Leagues leagues={data.leagues} tierGaps={data.tierGaps} />}
       {/* This week's series (What binds 8), the panel Home shares. */}
-      <SeriesPanel title={WORDS.seriesTitle} series={data.series} className="points__side" />
-      <YourWeek picks={data.yourWeek} />
+      {data.series.length > 0 && <SeriesPanel title={WORDS.seriesTitle} series={data.series} className="points__side" />}
+      {data.yourWeek.length > 0 && <YourWeek picks={data.yourWeek} />}
       <SideSponsor />
     </>
   );
@@ -86,7 +90,6 @@ export function PointsPage({
   const bench = (
     <BenchBar band className="points__bench">
       {data.bench.map((p, i) => {
-        const played = p.series.length > 0;
         return (
           <BenchTile
             key={p.name}
@@ -94,13 +97,13 @@ export function PointsPage({
             role={p.role}
             name={p.name}
             team={p.team}
-            detail={played ? undefined : WORDS.didntPlay}
+            line={p.satOut ? WORDS.didntPlay : undefined}
             points={
               <span className={cx(!p.counts && "points__off")}>
                 <TileTotal player={p} />
               </span>
             }
-            state={played ? undefined : "out"}
+            state={p.satOut ? "out" : undefined}
             selected={p.name === open}
             onSelect={() => setOpen(p.name)}
           />
@@ -110,16 +113,16 @@ export function PointsPage({
   );
 
   return (
-    <PageFrame screen="points" active="points" account={data.teamName} side={side} stickMain sponsorNoted seriesLive={data.live !== undefined}>
+    <PageFrame screen="points" active="points" account={data.team} side={side} stickMain sponsorNoted seriesLive={data.live !== undefined}>
       <PageHead
-        title={data.teamName}
+        title={data.team}
         hangul={data.hangul}
         line={
           <>
-            <WeekStep prev={data.week.prev} next={data.week.next} className="points__week">
+            <WeekStep prev={data.week.prev} next={data.week.next} className="page-head__line-week">
               <span className="quiet">{data.week.label}</span>
             </WeekStep>
-            <span className="points__views">
+            <span className="page-head__views">
               <ViewToggle options={POINTS_VIEWS} chosen={view} onChoose={chooseView} label={WORDS.view} />
             </span>
           </>

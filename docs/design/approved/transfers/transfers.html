@@ -115,7 +115,7 @@
 
 /* The confirm sheet: a heavy frame so it stands off the page. */
 .scrim { position: fixed; inset: 0; background: rgba(5, 10, 24, 0.7); }
-.sheet { position: fixed; left: 50%; top: 160px; transform: translateX(-50%); width: 560px; background: var(--paper); border: 2px solid var(--text); padding: 16px 24px 24px; }
+.sheet { position: fixed; left: 50%; top: 160px; transform: translateX(-50%); width: 544px; background: var(--paper); border: 2px solid var(--text); padding: 16px 24px 24px; }
 .sheet__close { position: absolute; top: 16px; right: 16px; }
 .sheet__title { font: 700 20px/32px var(--head); padding-bottom: 8px; }
 .sheet__moves th { text-align: left; font: 400 12px/24px var(--sans); color: var(--mid); }
@@ -142,12 +142,40 @@
 .c-u .tile.is-new { outline-color: var(--add); }
 .c-u .slist tr.is-new td:first-child { box-shadow: inset 2px 0 0 var(--add); }
 .c-u .team__bar { width: 6px; height: 0.9em; }
+
+/* The buffs over the Rift, one ruled row the main column wide: Buffs, then Remake and Limitless side by side. */
+.tbuffs { display: grid; grid-template-columns: auto 1fr 1fr; align-items: stretch; background: var(--paper); border: 1px solid var(--line); border-top: 2px solid var(--text); }
+.tbuffs__title { align-self: center; padding: 0 24px 0 16px; font: 700 16px/24px var(--head); }
+.tbuff { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 16px; border-left: 1px solid var(--line); }
+.tbuff > div { display: flex; flex-direction: column; flex: 1; }
+.tbuff .buff__left { color: var(--mid); }
+.tbuff .key { min-height: 32px; min-width: 72px; }
+/* On this week: the selected ground. Unavailable: greyed, no key. */
+.tbuff.is-on { background: var(--fill); }
+.tbuff.is-on .buff__left { color: var(--text); font-weight: 600; }
+.tbuff.is-off .buff__icon, .tbuff.is-off .buff__name { color: var(--mid); }
+.sheet__title--buff { display: flex; align-items: center; gap: 12px; }
+.sheet__does { padding-bottom: 12px; }
+.sheet__warn { flex: 1; }
+/* One blue band on the page's panels: Your transfers', which holds its one gold key (Craig, 30 Nov 2026; plate.md, Panel). */
+.c-u .tpanel:not(.tpanel--yours) { border-top: 2px solid var(--text); }
+.c-u .tpanel:not(.tpanel--yours) .tpanel__title { margin: 0; padding: 0 0 8px; background: none; }
+/* The Rift keeps its place as the draft beside it grows, and the draft's rows close up. */
+.object .rift-stage { align-self: flex-start; align-items: flex-start; }
+.draft__row { min-height: 32px; }
+/* The map's own empty margin is taken back above and below, so Buffs, the Rift and the card stand 16 apart (plate.md, Spacing). */
+.object:not(.object--list) { margin-block: -28px; }
+/* The top bar's region switcher (approved/regions/switcher.html). */
+.region { display: flex; background: var(--fill); }
+.region a { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; font: 600 14px/20px var(--sans); color: var(--mid); border-bottom: 2px solid transparent; }
+.region .is-here { background: var(--paper); color: var(--text); outline: 1px solid var(--mid); border-bottom-color: var(--text); }
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="../pick-team/data.js"></script>
 <script src="../pick-team/map.js"></script>
+<script src="../regions/badges.js"></script>
 <script src="render.js"></script>
 </body>
 </html>

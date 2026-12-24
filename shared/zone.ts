@@ -1,9 +1,13 @@
 // A time zone's calendar, read once: an instant's wall clock and date in a zone, and where its day ends.
 import { MS_PER_DAY, MS_PER_SECOND } from "./time";
 
-/** `instant`'s wall clock in `zone`, read as if it were UTC, to the second. */
-function wallClock(instant: number, zone: string): number {
-  const parts = new Intl.DateTimeFormat("en-GB", {
+/** Each zone's clock reader, made once: making one takes far longer than reading it, and the server gets a second a job. */
+const clocks = new Map<string, Intl.DateTimeFormat>();
+
+function clockOf(zone: string): Intl.DateTimeFormat {
+  const made = clocks.get(zone);
+  if (made !== undefined) return made;
+  const clock = new Intl.DateTimeFormat("en-GB", {
     timeZone: zone,
     year: "numeric",
     month: "numeric",
@@ -12,7 +16,14 @@ function wallClock(instant: number, zone: string): number {
     minute: "numeric",
     second: "numeric",
     hourCycle: "h23",
-  }).formatToParts(instant);
+  });
+  clocks.set(zone, clock);
+  return clock;
+}
+
+/** `instant`'s wall clock in `zone`, read as if it were UTC, to the second. */
+function wallClock(instant: number, zone: string): number {
+  const parts = clockOf(zone).formatToParts(instant);
   const part = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value);
   return Date.UTC(part("year"), part("month") - 1, part("day"), part("hour"), part("minute"), part("second"));
 }

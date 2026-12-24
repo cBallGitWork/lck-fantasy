@@ -1,5 +1,5 @@
-import { Cake, type Column, DOT, GoLink, Loading, NONE, NotFinalTag, Table, Tag, TeamCode, weekName, WeekStep } from "../../parts";
-import { cardGo, profileGo } from "../../paths";
+import { Cake, type Column, DOT, GoLink, Loading, NotFinalTag, pointsOf, pointsOrNone, Table, Tag, TeamCode, weekName, WeekStep } from "../../parts";
+import { cardGo, managerWeekGo } from "../../paths";
 import { DoubleCaptainOn, isBench, MarkBadge, ROLE_NAME, SQUAD_SIZE } from "../../rift";
 import type { PointsWeek, ProfilePick } from "./fixtures";
 import { weekTeam, WORDS } from "./words";
@@ -18,29 +18,29 @@ function pickSlot(pick: ProfilePick): string {
  * role order with the C, each player's points and series, and the bench.
  */
 export function ProfilePoints({ week, onWeek, hasPrev, hasNext }: { week: PointsWeek; onWeek?: (week: number) => void; hasPrev: boolean; hasNext: boolean }) {
-  const starters = week.squad?.filter((pick) => !onBench(pick)) ?? [];
-  const bench = week.squad?.filter(onBench) ?? [];
+  const starters = week.team?.filter((pick) => !onBench(pick)) ?? [];
+  const bench = week.team?.filter(onBench) ?? [];
   return (
     <section className="profile__points" aria-label={weekName(week.week)}>
       <div className="profile__week">
         <WeekStep prev={hasPrev ? () => onWeek?.(week.week - 1) : undefined} next={hasNext ? () => onWeek?.(week.week + 1) : undefined}>
           <h2 className="profile__week-name">{weekName(week.week)}</h2>
         </WeekStep>
-        <b className="profile__week-points num">{week.points}</b>
+        <b className="profile__week-points num">{pointsOf(week.points)}</b>
         {week.average !== undefined && (
           <span className="profile__week-fig">
             {WORDS.average} <b className="num">{week.average}</b>
           </span>
         )}
         {week.highest !== undefined && week.highestBy && (
-          <GoLink className="profile__week-fig" go={profileGo(week.highestBy)}>
+          <GoLink className="profile__week-fig" go={managerWeekGo(week.highestBy, week.week)}>
             {WORDS.highest} <b className="num">{week.highest}</b> ›
           </GoLink>
         )}
         {!week.final && <NotFinalTag />}
         {week.buff && <Tag>{week.buff}</Tag>}
       </div>
-      {week.squad ? (
+      {week.team ? (
         <DoubleCaptainOn on={week.buff === "Double Captain"}>
           <Table
             columns={PICK_COLUMNS}
@@ -73,7 +73,7 @@ const PICK_COLUMNS: Column<ProfilePick>[] = [
       </>
     ),
   },
-  { key: "pts", head: WORDS.pts, figure: true, width: "colPts", cell: (pick) => pick.points ?? NONE },
+  { key: "pts", head: WORDS.pts, figure: true, width: "colPts", cell: (pick) => pointsOrNone(pick.points) },
   {
     key: "series",
     head: WORDS.series,

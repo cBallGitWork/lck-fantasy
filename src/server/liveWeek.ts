@@ -1,0 +1,190 @@
+// A gameweek as Points and Live show it (spec/11, Live): its stored series, with each game still being
+// read, or read and not stored yet, laid over them, and the series still to come. Pure, so it is tested
+// without a deployment.
+import type { FunctionReturnType } from "convex/server";
+import type { api } from "../../convex/_generated/api";
+import type { LiveGame, WeekSeries } from "../../convex/gameweeks/liveWeek";
+import type { PlayedGame, PlayedPick, PlayedWeekSeries } from "../../convex/gameweeks/myPoints";
+import { bestGames } from "../../convex/scoring/series";
+import { coachKey } from "../../convex/squads/squad";
+import { addTo } from "../../shared/addTo";
+import { sum } from "../../shared/sum";
+import { MS_PER_HOUR } from "../../shared/time";
+
+export type PlayedGames = NonNullable<FunctionReturnType<typeof api.gameweeks.myPoints.playedGames>>;
+
+/** A game as it stands: `won` is null once it is over with no winner known yet, and unset while it is played. */
+export interface ShownGame extends Pick<PlayedGame, "game" | "points" | "counted" | "lines" | "player" | "lengthSeconds"> {
+  won?: boolean | null;
+  /** It is being played, and `lengthSeconds` is its clock. */
+  live?: true;
+}
+
+export interface ShownPick extends Omit<PlayedPick, "games"> {
+  games: ShownGame[];
+}
+
+/** A series under way or over. */
+export interface ShownSeries extends Pick<PlayedWeekSeries, "id" | "startedAt" | "teams" | "score"> {
+  id: PlayedWeekSeries["id"];
+  state: "final" | "notFinal" | "live";
+  bestOf?: number;
+  /** While it is live, the game being played or up next, and whether its feed is down. */
+  live?: { game: number; down: boolean };
+  picks: ShownPick[];
+}
+
+/** One still to come, both its teams known. */
+export interface ToCome {
+  id: string;
+  startsAt: number;
+  teams: [string, string];
+  bestOf?: number;
+}
+
+export interface ShownWeek {
+  final: boolean;
+  series: ShownSeries[];
+  toCome: ToCome[];
+}
+
+/** A pair can meet twice in a week, never twice this close: a stored series and a read one of the same two
+ *  teams that start within it are one. */
+const SAME_SERIES_MS = 12 * MS_PER_HOUR;
+
+type Reading = NonNullable<LiveGame["reading"]>;
+type ReadGame = LiveGame & { reading: Reading; number: number };
+
+const samePair = (a: readonly (string | null)[], b: readonly (string | null)[]) => a.length === b.length && a.every((team) => b.includes(team));
+const known = (teams: readonly (string | null)[]): teams is [string, string] => teams.length === 2 && !teams.includes(null);
+
+/** The week: `live` is every game with a feed, `schedule` the league page's series, `best` how many games of a series count. */
+export function shownWeek(played: PlayedGames, live: readonly LiveGame[], schedule: readonly WeekSeries[], best: number): ShownWeek {
+  const series: ShownSeries[] = [];
+  const toCome: ToCome[] = [];
+  const stored = new Set(played.series.flatMap((one) => [...gameNumbers(one).keys()]));
+  for (const one of played.series) {
+    const replayed = replayedSeries(one, live, best);
+    if ("score" in replayed) series.push(replayed);
+    else toCome.push(replayed);
+  }
+  for (const read of readSeries(live.filter((game) => !stored.has(game.id)), schedule)) {
+    const at = series.findIndex((one) => isSame(one, read));
+    const laid = laidOver(at === -1 ? null : series[at]!, read, best);
+    if (at === -1) series.push(laid);
+    else series[at] = laid;
+  }
+  for (const { id, teams, startsAt, wins, bestOf, over } of schedule) {
+    if (!known(teams) || series.some((one) => isSame(one, { teams, startedAt: startsAt }))) continue;
+    // Over with no reading and nothing stored yet: its score alone, until its stats land.
+    if (over && wins !== undefined) series.push({ id: id as ShownSeries["id"], startedAt: startsAt, teams, score: [wins[0]!, wins[1]!], state: "notFinal", bestOf, picks: [] });
+    else if (!over) toCome.push({ id, startsAt, teams, bestOf });
+  }
+  return { final: played.final, series: series.sort((a, b) => a.startedAt - b.startedAt), toCome: toCome.sort((a, b) => a.startsAt - b.startsAt) };
+}
+
+/** The week's series of these two teams that starts about then: its id changes once its games are stored. */
+export const seriesAt = ({ series, toCome }: ShownWeek, teams: [string, string], startsAt: number): ShownSeries | ToCome | undefined =>
+  series.find((one) => isSame(one, { teams, startedAt: startsAt })) ?? toCome.find((one) => isSame({ ...one, startedAt: one.startsAt }, { teams, startedAt: startsAt }));
+
+/** Whether two rows are one series, however each was read. */
+export const isSame = (one: Pick<ShownSeries, "teams" | "startedAt">, other: Pick<ShownSeries, "teams" | "startedAt">) =>
+  samePair(one.teams, other.teams) && Math.abs(one.startedAt - other.startedAt) < SAME_SERIES_MS;
+
+/** Each game of a stored series by its id, with its number: its coaches played them all. */
+const gameNumbers = ({ picks }: PlayedWeekSeries) => new Map(picks.flatMap((pick) => pick.games.map((game) => [game.id, game.game] as const)));
+
+/** A stored series as it is; or, while the sim replays it, only the games replayed so far, the one being
+ *  replayed at its reading, and still to come before the first. */
+function replayedSeries(series: PlayedWeekSeries, live: readonly LiveGame[], best: number): ShownSeries | ToCome {
+  const { id, startedAt, teams, score, final, picks } = series;
+  const numbers = gameNumbers(series);
+  const replays = new Map(live.filter((game) => game.state === "polling" && numbers.has(game.id)).map((game) => [game.id, game]));
+  if (replays.size === 0) return { id, startedAt, teams, score, state: final ? "final" : "notFinal", picks };
+  const now = [...replays.values()].flatMap((game) => (game.reading === null ? [] : [{ ...game, reading: game.reading, number: numbers.get(game.id)! }]));
+  const over = picks.map(({ key, team, games }) => ({ key, team, points: 0, games: games.filter((game) => !replays.has(game.id)) as ShownGame[] }));
+  const gamesOver = numbers.size - replays.size;
+  if (now.length === 0 && gamesOver === 0) return { id, startsAt: startedAt, teams };
+  const wonBy = (team: string) => over.find((pick) => pick.key === coachKey(team))?.games.filter((game) => game.won).length ?? 0;
+  return {
+    id, startedAt, teams, score: [wonBy(teams[0]), wonBy(teams[1])], state: "live",
+    live: { game: now[0]?.number ?? gamesOver + 1, down: false },
+    picks: withReadings(over, now, () => undefined, best),
+  };
+}
+
+/** The games read of one series, with what the league page says of it. */
+interface ReadSeries {
+  id: string;
+  startedAt: number;
+  teams: [string, string];
+  wins?: number[];
+  bestOf?: number;
+  /** More of it may still be played. */
+  underWay: boolean;
+  games: ReadGame[];
+}
+
+/** The read games by series: the league page's, or for one an admin pasted in, its two teams'. */
+function readSeries(live: readonly LiveGame[], schedule: readonly WeekSeries[]): ReadSeries[] {
+  const groups = new Map<string, { listed?: WeekSeries; games: (LiveGame & { reading: Reading })[] }>();
+  for (const game of live) {
+    const { reading } = game;
+    if (reading === null || !known(reading.teams)) continue;
+    const listed = schedule.find((one) => one.games.some(({ id }) => id === game.id));
+    const key = listed?.id ?? [...reading.teams].sort().join(" v ");
+    const group = groups.get(key) ?? { listed, games: [] };
+    group.games.push({ ...game, reading });
+    groups.set(key, group);
+  }
+  return [...groups].map(([id, { listed, games }]) => {
+    games.sort((a, b) => a.reading.startedAt - b.reading.startedAt);
+    const teams = listed !== undefined && known(listed.teams) ? listed.teams : (games[0]!.reading.teams as [string, string]);
+    return {
+      id, teams, wins: listed?.wins, bestOf: listed?.bestOf,
+      startedAt: listed?.startsAt ?? games[0]!.reading.startedAt,
+      underWay: listed === undefined ? games.some((game) => !game.reading.finished) : !listed.over,
+      games: games.map((game, i) => ({ ...game, number: listed?.games.find((one) => one.id === game.id)?.number ?? i + 1 })),
+    };
+  });
+}
+
+/** A read series over its stored games, if any are in: a stored game stands, and the rest are read. */
+function laidOver(held: ShownSeries | null, read: ReadSeries, best: number): ShownSeries {
+  const inStore = new Set(held?.picks.flatMap((pick) => pick.games.map((game) => game.game)));
+  const games = read.games.filter((game) => !inStore.has(game.number));
+  if (held !== null && games.length === 0) return held;
+  const teams = held?.teams ?? read.teams;
+  const winsOf = (team: string) => read.wins?.[read.teams.indexOf(team)] ?? held?.score[held.teams.indexOf(team)] ?? 0;
+  const score: [number, number] = [winsOf(teams[0]), winsOf(teams[1])];
+  const over = inStore.size + games.filter((game) => game.reading.finished).length;
+  // The feed names no winner: it is known where one side alone has won, and no game over is still unsaid.
+  const swept = teams.find((_, i) => score[i]! > 0 && score[1 - i] === 0 && score[i]! >= over);
+  const playing = read.underWay ? games.find((game) => !game.reading.finished) : undefined;
+  return {
+    id: held?.id ?? (read.id as ShownSeries["id"]),
+    startedAt: held?.startedAt ?? read.startedAt,
+    teams, score, bestOf: read.bestOf,
+    state: read.underWay ? "live" : "notFinal",
+    ...(read.underWay && { live: { game: playing?.number ?? over + 1, down: playing?.state === "down" } }),
+    picks: withReadings(held?.picks.map((pick) => ({ ...pick, coachResult: undefined })) ?? [], games, (team) => (swept === undefined ? null : team === swept), best, read.underWay),
+  };
+}
+
+/** Each pick with its read games among its others, and which of them count: `wonBy` says who won one that is over. */
+function withReadings(picks: readonly ShownPick[], games: readonly ReadGame[], wonBy: (team: string) => boolean | null | undefined, best: number, underWay = true): ShownPick[] {
+  const read = new Map<string, { team: string; game: ShownGame }[]>();
+  for (const { number, reading } of games) {
+    const playing = !reading.finished && underWay;
+    for (const { key, team, points, lines, player } of reading.picks) {
+      addTo(read, key, { team, game: { game: number, points, lines, player, lengthSeconds: reading.lengthSeconds, counted: false, ...(playing ? { live: true as const } : { won: wonBy(team) ?? null }) } });
+    }
+  }
+  const held = new Map(picks.map((pick) => [pick.key, pick]));
+  return [...new Set([...held.keys(), ...read.keys()])].flatMap((key) => {
+    const all = [...(held.get(key)?.games ?? []), ...(read.get(key) ?? []).map((one) => one.game)].sort((a, b) => a.game - b.game);
+    if (all.length === 0) return [];
+    const counted = bestGames(all.map((game) => game.points), { bestGames: best });
+    return [{ key, team: held.get(key)?.team ?? read.get(key)![0]!.team, points: sum(all.filter((_, i) => counted.has(i)).map((game) => game.points)), games: all.map((game, i) => ({ ...game, counted: counted.has(i) })) }];
+  });
+}

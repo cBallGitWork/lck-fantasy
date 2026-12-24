@@ -1,12 +1,11 @@
-import type { TeamCode } from "../../fixtures/week3";
-import { Cake, Crest, cx, formatWon, GoLink, NONE, SectionHead, Table, ViewToggle } from "../../parts";
+import { Cake, Crest, cx, formatWon, GoLink, Hangul, NONE, SectionHead, Table, ViewToggle } from "../../parts";
 import { cardGo } from "../../paths";
 import { RoleIcon, ROLE_NAME } from "../../rift";
 import type { Roster, TeamRosters } from "./types";
 import { WORDS } from "./words";
 
 /** A roster, its head led by its team's crest (spec/13-korean-touches.md:30). */
-function RosterTable({ team, roster }: { team: TeamCode; roster: Roster }) {
+function RosterTable({ team, roster }: { team: string; roster: Roster }) {
   return (
     <section>
       <SectionHead className="lck-hub__title lck-hub__team" note={roster.league}>
@@ -36,9 +35,7 @@ function RosterTable({ team, roster }: { team: TeamCode; roster: Roster }) {
               <GoLink className="lck-hub__person" go={cardGo(m.id, m.role === "coach")}>
                 <b className="hover-line">{m.name}</b>
                 <Cake name={m.name} />{" "}
-                <small className="lck-hub__hangul quiet" lang="ko">
-                  {m.hangul}
-                </small>
+                <Hangul className="lck-hub__hangul quiet">{m.hangul}</Hangul>
               </GoLink>
             ),
           },
@@ -50,7 +47,7 @@ function RosterTable({ team, roster }: { team: TeamCode; roster: Roster }) {
 }
 
 /** Teams: a team picker, then its LCK roster beside its academy (LCK CL) roster, role order, the coach last. */
-export function Teams({ teams, chosen, onChoose }: { teams: TeamRosters[]; chosen: TeamCode; onChoose?: (team: TeamCode) => void }) {
+export function Teams({ teams, chosen, onChoose }: { teams: TeamRosters[]; chosen: string; onChoose?: (team: string) => void }) {
   const shown = teams.find((t) => t.team === chosen);
   return (
     <div>

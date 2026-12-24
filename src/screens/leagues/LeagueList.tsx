@@ -1,8 +1,8 @@
 import { count, cx, DOT, GoLink, Hint, HINTS, MainAction, NONE, OutlinedKey, Panel, plural, RankMove, tierName } from "../../parts";
 import { leagueGo } from "../../paths";
-import { capReason } from "./rules";
+import { capReason } from "./forms";
 import "./LeagueList.css";
-import { GroupMark, LeagueMark } from "./LeagueMark";
+import { GroupMark, LeagueMark } from "./Marks";
 import type { LeagueSummary, PrivateCount } from "./types";
 import { ofSize, privateCountLine, WORDS } from "./words";
 
@@ -10,12 +10,14 @@ import { ofSize, privateCountLine, WORDS } from "./words";
  * Every league you're in, in the side column's panel: general (Overall with your tier, your country, your
  * team), then private, each with its mark, your rank and its move; the open one marked. The private
  * leagues scroll in place past eight, Create and Join staying in view below; at the cap both are off,
- * with the count and the reason under them (spec/08; plate.md, Parts).
+ * with the count and the reason under them, and Create is off with no week left to count from
+ * (spec/08; plate.md, Parts).
  */
 export function LeagueList({
   leagues,
   openId,
   privates,
+  weeksLeft = true,
   onCreate,
   onJoin,
 }: {
@@ -23,6 +25,8 @@ export function LeagueList({
   /** The league open beside the list; none on an address naming no league. */
   openId?: string;
   privates: PrivateCount;
+  /** Whether a week is left for a new league to count from. */
+  weeksLeft?: boolean;
   onCreate: () => void;
   onJoin: () => void;
 }) {
@@ -49,7 +53,7 @@ export function LeagueList({
         </div>
       </nav>
       <div className="leagues__list-actions">
-        <MainAction onClick={onCreate} disabledReason={off}>
+        <MainAction onClick={onCreate} disabledReason={off ?? (weeksLeft ? undefined : WORDS.noWeeksLeft)}>
           {WORDS.create}
         </MainAction>
         <OutlinedKey onClick={onJoin} disabledReason={off}>
@@ -66,7 +70,7 @@ export function LeagueList({
   );
 }
 
-/** A league's line: its mark and name, Overall's with your tier; your rank and its move; its size under. Before gameweek 1 is final, no rank (spec/08). */
+/** A league's line: its mark and name, Overall's with your tier; your rank and its move; its size under. Before gameweek 1's first series is final, no rank (spec/08). */
 function ListRow({ league, open }: { league: LeagueSummary; open: boolean }) {
   const { mark, rank, size } = league;
   // Overall's tier carries its hover, as Home's does (spec/12, Words); the row is the key, so the link takes the tap.

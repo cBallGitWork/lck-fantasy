@@ -5,11 +5,13 @@ import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
 import { gameweeksOf } from "../gameweeks/gameweek";
+import { entryOf, signedInAccount } from "../signIn/store";
 import { findSeason, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
-import { myEntry, teamCodeOf } from "./page";
+import { teamCodeOf } from "./page";
+import { membersOf } from "./rows";
 import { chaseTag, leagueTable, rankMovement, type ChaseTag, type EntryGameweek, type LeagueMember, type TableRow } from "./tables";
-import { isRanked } from "./tiers";
+import { hasTier } from "./tiers";
 
 /** Who reads a private league's table: its maker, a member, or anyone else by its address. */
 type Role = "maker" | "member" | "visitor";
@@ -36,12 +38,14 @@ export interface StandingsRow {
   week: number;
   total: number;
   mine: boolean;
+  /** Their first gameweek is final, so Overall gives them a tier; Unranked until then (spec/08, Overall tiers). */
+  hasTier: boolean;
   /** On the reader's own row, outside Overall (spec/08, The Leagues page). */
   chase: ChaseTag | null;
 }
 
-/** The table, or no table yet (`week` null): before any gameweek in the tab is stored from the
- *  league's start, or before a member holds a rank. */
+/** The table, or no table yet (`week` null): before a series is final in any gameweek of the tab from the
+ *  league's start, or before a member's first gameweek has one. */
 export interface Standings {
   league: StandingsLeague;
   week: number | null;
@@ -60,7 +64,7 @@ const tableWeek = (row: Doc<"entryGameweeks">): EntryGameweek => ({
 /** An entry's stored gameweeks from `from` to `to`, a 0 week for each one before its first that
  *  has no row (a team made after the week was stored). A missing row from its first on stays
  *  missing, so `leagueTable` throws on the data gap rather than show a 0. */
-async function memberOf(ctx: QueryCtx, entry: Doc<"entries">, from: number, to: number): Promise<LeagueMember> {
+export async function memberOf(ctx: QueryCtx, entry: Doc<"entries">, from: number, to: number): Promise<LeagueMember> {
   const rows = await ctx.db
     .query("entryGameweeks")
     .withIndex("by_entry", (q) => q.eq("entry", entry._id).gte("gameweek", from).lte("gameweek", to))
@@ -91,21 +95,16 @@ async function leagueOf(ctx: QueryCtx, competition: string, league: Doc<"leagues
   }
 }
 
-/** The latest gameweek stored in `season` up to `last`, or null before any is. */
-async function latestStored(ctx: QueryCtx, season: Id<"seasons">, last: number): Promise<number | null> {
-  const row = await ctx.db
-    .query("entryGameweeks")
-    .withIndex("by_gameweek", (q) => q.eq("season", season).lte("gameweek", last))
-    .order("desc")
-    .first();
-  return row?.gameweek ?? null;
-}
+/** The latest gameweek up to `last` with every entry's points in, or null before any is: a week whose points
+ *  are part-way through being stored waits, as some members have no row yet (#758). */
+const latestStored = (gameweeks: readonly Doc<"gameweeks">[], last: number): number | null =>
+  gameweeks.filter((gameweek) => gameweek.pointsIn === true && gameweek.number <= last).at(-1)?.number ?? null;
 
 /**
  * A league's table on a tab: the season, or split `split` (Road to MSI inside Split 1's), from a
  * private league's first gameweek, up to the latest gameweek stored. Ranked on total points and the
- * tie chain (`leagueTable`); a manager holds a rank only once their first gameweek is final, so
- * before gameweek 1 is final a league has no table (spec/08, Overall tiers; `isRanked`). Movement is
+ * tie chain (`leagueTable`). It starts with gameweek 1's first final series, and a late joiner's row with
+ * their first gameweek's (Craig, 23 Dec 2026); the tier waits for the week to be final (`hasTier`). Movement is
  * against the same table a gameweek earlier. Null when the address names none of the season's leagues.
  */
 export const leagueStandings = query({
@@ -117,9 +116,9 @@ export const leagueStandings = query({
     const league = leagueId === null ? null : await ctx.db.get(leagueId);
     if (found === null || league === null || league.season !== found.season._id) return null;
     const season = found.season._id;
-    const mine = await myEntry(ctx, args);
-    const reader = mine?.entry._id ?? null;
-    const memberRows = await ctx.db.query("leagueEntries").withIndex("by_league", (q) => q.eq("league", league._id)).collect();
+    const account = await signedInAccount(ctx);
+    const reader = account === null ? null : ((await entryOf(ctx, account, season))?._id ?? null);
+    const memberRows = await membersOf(ctx, league._id);
     const isMember = reader !== null && memberRows.some((row) => row.entry === reader);
     const noTable = { league: await leagueOf(ctx, found.competition.name, league, reader, isMember), week: null, rows: [] };
 
@@ -128,20 +127,20 @@ export const leagueStandings = query({
     if (tab.length === 0) throw new Error(`Season ${season} has no split ${split}.`);
     const range = { first: Math.min(...tab), last: Math.max(...tab) };
     const from = Math.max(range.first, league.kind === "private" ? league.startGameweek : range.first);
-    const upTo = await latestStored(ctx, season, range.last);
+    const upTo = latestStored(gameweeks, range.last);
     if (upTo === null || upTo < from) return noTable;
 
     const finals = gameweeks.filter((gameweek) => gameweek.state === "final").map((gameweek) => gameweek.number);
     const lastFinal = finals.length > 0 ? Math.max(...finals) : null;
     const entries = (await Promise.all(memberRows.map((row) => ctx.db.get(row.entry)))).filter((entry) => entry !== null);
-    const ranked = entries.filter((entry) => isRanked(entry.firstGameweek, lastFinal));
+    const ranked = entries.filter((entry) => entry.firstGameweek <= upTo);
     if (ranked.length === 0) return noTable;
     const byId = new Map(ranked.map((entry) => [entry._id as string, entry]));
     const members = await Promise.all(ranked.map((entry) => memberOf(ctx, entry, from, upTo)));
     const table = leagueTable(members, range, from, upTo);
     // The table a gameweek earlier holds those ranked on it: a manager whose first gameweek is `upTo`
     // wasn't, so has no movement; one whose first gameweek is before it was.
-    const earlier = members.filter((member) => isRanked(byId.get(member.entryId)!.firstGameweek, upTo - 1));
+    const earlier = members.filter((member) => byId.get(member.entryId)!.firstGameweek < upTo);
     const before: TableRow[] = upTo > from ? leagueTable(earlier, range, from, upTo - 1) : [];
     const moves = rankMovement(before, table);
     const rows = await Promise.all(
@@ -160,6 +159,7 @@ export const leagueStandings = query({
           week: row.gameweekPoints,
           total: row.total,
           mine: isMine,
+          hasTier: hasTier(entry.firstGameweek, lastFinal),
           chase: isMine && league.kind !== "overall" ? chaseTag(table, row.entryId) : null,
         };
       }),

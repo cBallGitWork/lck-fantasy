@@ -1,10 +1,11 @@
 // Settings' words, named once. Every word a player reads on this screen lives here.
 
-import { plural } from "../../parts";
-import type { SettingsTab, SettingsValues, ThemeChoice } from "./rules";
+import { BACK, plural, pointsOf } from "../../parts";
+import { SCREEN_NAME } from "../../paths";
+import type { SettingsTab, SettingsValues, ThemeChoice } from "./settings";
 
 export const WORDS = {
-  title: "Settings",
+  title: SCREEN_NAME.settings,
   hangul: "설정",
   /** The tabs, for a reader. */
   tabs: "Settings",
@@ -12,8 +13,6 @@ export const WORDS = {
   dirtyMark: " •",
   reset: "Reset",
   save: "Save",
-  /** Favourite team's and country's tag once the first week starts: spec/12's "Locked since your first gameweek", in the Glossary's week. */
-  locked: "Locked since your first week",
   teamName: "Team name",
   banner: "Hangul banner",
   optional: "Optional",
@@ -47,7 +46,7 @@ export const WORDS = {
   deleteTitle: "Delete account?",
   backups: "Backups are deleted within 30 days.",
   keepCopy: "first to keep a copy.",
-  back: "Back",
+  back: BACK,
   /** The Delete sheet's rows. */
   teamAndSquad: "Team and squad",
   pointsAndHistory: "Points and history",
@@ -96,11 +95,11 @@ export const fromProvider = (provider: string) => `from ${provider}`;
 
 /** The Delete sheet's sentence, erased at once (docs/decisions.md): `Baron Steal FC is deleted at once. You can't undo this.`,
  *  or with both regions' teams, `Baron Steal FC and Baron Steal EU are deleted at once. You can't undo this.` */
-export const erased = (teamNames: readonly string[]) =>
-  `${teamNames.join(" and ")} ${teamNames.length > 1 ? "are" : "is"} deleted at once. You can't undo this.`;
+export const erased = (teams: readonly string[]) =>
+  `${teams.join(" and ")} ${teams.length > 1 ? "are" : "is"} deleted at once. You can't undo this.`;
 
 /** `Baron Steal EU and your account stay.`: what deleting one region's team keeps (spec/12, Settings). */
-export const stays = (otherTeamName: string) => `${otherTeamName} and your account stay.`;
+export const stays = (otherTeam: string) => `${otherTeam} and your account stay.`;
 
 /** `Delete LCK team`: the key deleting this region's team alone, for a manager with a team in another region too (spec/12). */
 export const deleteTeam = (region: string) => `Delete ${region} team`;
@@ -109,7 +108,7 @@ export const deleteTeam = (region: string) => `Delete ${region} team`;
 export const deleteTeamTitle = (region: string) => `${deleteTeam(region)}?`;
 
 /** `Weeks 1–3 · 187 pts`: the weeks played and the points they scored. */
-export const weeksPoints = (from: number, to: number, points: number) => `Weeks ${from}–${to} · ${points} pts`;
+export const weeksPoints = (from: number, to: number, points: number) => `Weeks ${from}–${to} · ${pointsOf(points)} pts`;
 
 /** `Ranks in 5 leagues`. */
 export const ranksIn = (leagues: number) => `Ranks in ${plural(leagues, "league")}`;

@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flol · Following</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Cinzel:wght@500;700;900&family=IBM+Plex+Sans:wght@700&display=swap" rel="stylesheet"><!-- Cinzel and Plex are the approved region badge's own lettering, nothing else -->
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+<script src="../shared.js"></script>
+<script src="../../approved/regions/badges.js"></script>
+<style>
+/* Following in the reskin's look (look.md): the approved picture's facts (../../approved/following/), less the truck,
+   in the parts ../home/page.html and ../pick-team/page.html already have. One design, two palettes: Home's two blocks, whole. */
+html.lck {
+  --ground: #1B1730;            /* violet-black, near the LCK's dark */
+  --motif-a: rgba(96, 82, 230, .62);   /* the sky's violet-blue, held back */
+  --motif-b: rgba(222, 225, 243, .16);  /* pale sky */
+  --ink: #FFFFFF;
+  --quiet: #DEE1F3;             /* pale sky: a role icon's quieter parts */
+  --bar: rgba(222, 225, 243, .10);
+  --rule: rgba(222, 225, 243, .28);
+  --act: #FFA584;               /* dawn peach, only where you act */
+  --act-ink: #1B1730;
+  --plate: #353058;             /* the dark plate under the warning: its bar in the head, its strip on a tile */
+  --plate-ink: #FFFFFF;
+  --plate-quiet: #DEE1F3;
+  --chip: #0E0B1D;              /* the flat chip under a move, so green and red keep their contrast */
+  --up: #3DD68C;                /* a rise is green, a fall is red, in both regions */
+  --down: #FF5C61;
+  --star: #FFD24A;
+  --on-ink: #1B1730;
+  --key: #1B1730;               /* the line round a shirt on its team's colour */
+  --bar-edge: transparent;
+  --lit: #5145C8;               /* the time of a series that holds one of your starters */
+  --lit-ink: #FFFFFF;
+  --crest-key: rgba(255, 255, 255, .9); /* Pick Team's: the keyline round a crest that sinks into the ground */
+  --off-ink: rgba(222, 225, 243, .74);  /* Pick Team's: an off key's words */
+}
+html.lec {
+  --ground: linear-gradient(90deg, #4F8BF0, #35E0C4);
+  --motif-a: rgba(11, 18, 56, .09);   /* the slanted bands' filled cells */
+  --motif-b: rgba(255, 255, 255, .20);
+  --ink: #0B1238;
+  --quiet: #1F3A6E;
+  --bar: rgba(11, 18, 56, .10);
+  --rule: rgba(11, 18, 56, .30);
+  --act: #FF5A1F;               /* orange is where you act */
+  --act-ink: #0B1238;
+  --plate: #0B1238;
+  --plate-ink: #FFFFFF;
+  --plate-quiet: #C9D5EC;
+  --chip: #FFFFFF;
+  --up: #08733A;
+  --down: #C2182B;
+  --star: #8A5F00;
+  --on-ink: #FFFFFF;
+  --key: #0B1238;
+  --bar-edge: rgba(11, 18, 56, .45);
+  --lit: #0B1238;
+  --lit-ink: #FFFFFF;
+  --crest-key: #0B1238;
+  --off-ink: rgba(11, 18, 56, .9);
+}
+:root {
+  --captain: #F2C230;           /* the Captain's gold */
+  --captain-ink: #1B1730;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--ground); min-height: 100%; }
+body {
+  color: var(--ink);
+  font: 500 16px/1.35 "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; }
+ul { list-style: none; }
+/* The wide face, as Home: the head's figures, the title, section heads, player names, the mark and the Captain's C. */
+.count, h1, h2, .pname, .mark, .cee { font-family: Unbounded, sans-serif; }
+.page { position: relative; max-width: 1440px; margin: 0 auto; overflow: hidden; }
+.page > * { position: relative; z-index: 1; }
+.lab { font-weight: 800; font-size: 13px; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+
+/* a player: his team's colour, his team, his name (Home's) */
+.pl { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.pl i { width: 6px; height: 18px; flex: none; box-shadow: 0 0 0 1px var(--bar-edge); }
+.pl .code { font-weight: 700; }
+.pl .pname { font-weight: 800; font-size: .86em; letter-spacing: -.02em; }
+/* a move: green or red on its own small flat chip, never straight on the ground (Home's) */
+.mv { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 8px; background: var(--chip); font-weight: 700; font-size: 15px; line-height: 1; white-space: nowrap; }
+.mv.up { color: var(--up); } .mv.down { color: var(--down); }
+/* a link goes somewhere: a rule in the act colour under it (Home's), and Series' arrow back */
+.lnk { font-weight: 700; padding-bottom: 3px; border-bottom: 2px solid var(--act); white-space: nowrap; }
+.back::before { content: "‹"; font-weight: 800; margin-right: 6px; }
+/* the small arrow of a row that opens (Schedule's) */
+.to { font-weight: 800; font-size: 22px; line-height: 1; }
+/* a key or link that opens something ends in Home's arrow */
+.go::after { content: "›"; font-weight: 800; margin-left: 6px; }
+/* a crest: never under 22px. One that sinks into the ground gets Pick Team's keyline. */
+.cr { flex: none; width: 36px; height: 36px; }
+.cr.sink { filter: drop-shadow(1px 0 0 var(--crest-key)) drop-shadow(-1px 0 0 var(--crest-key)) drop-shadow(0 1px 0 var(--crest-key)) drop-shadow(0 -1px 0 var(--crest-key)); }
+/* the Captain's C, gold, at the size of Home's phone lineup */
+.cee { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--captain); color: var(--captain-ink); font-weight: 900; font-size: 13px; line-height: 1; }
+/* keys. This page has no filled key: what changes something is outlined (Home's Transfers key), a second choice is
+   Pick Team's quiet key, and a key with nothing left to do is grey (Pick Team's Reset). */
+.key { display: flex; align-items: center; justify-content: center; height: 44px; font-size: 15px; line-height: 1; white-space: nowrap; }
+.key.line { box-shadow: inset 0 0 0 2px var(--ink); font-weight: 800; }
+.key.quiet { background: var(--bar); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-weight: 700; }
+.key.off { color: var(--off-ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--rule); }
+/* Home's Final: one filled chip */
+.final { display: inline-block; background: var(--ink); color: var(--on-ink); font-weight: 800; font-size: 13px; line-height: 1; text-transform: uppercase; padding: 5px 9px; white-space: nowrap; }
+
+/* 1. top bar (Home's). Following is not one of the eight pages, so none is marked. */
+.top { display: flex; align-items: center; height: 72px; padding: 0 48px; gap: 36px; z-index: 2; }
+.mark { font-weight: 900; font-size: 30px; line-height: 1; letter-spacing: -.02em; }
+.nav { display: flex; gap: 28px; font-weight: 600; font-size: 16px; }
+.nav a { padding: 8px 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+.top .gap { flex: 1; }
+.region { display: flex; background: var(--bar); }
+.region a { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 14px; line-height: 1; padding: 7px 14px 5px 10px; border-bottom: 3px solid transparent; }
+.region a.on { border-color: var(--ink); }
+.acct { font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+
+/* 2. the head (Pick Team's): the page's name left; right, on the one backdrop, the two counts. Each count opens its
+   list (who you follow, your followers); both lists are drawn closed. */
+.crumb { display: none; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; padding: 20px 48px; height: 96px; }
+.backdrop { position: absolute; z-index: -1; right: 0; top: 0; width: 540px; height: 96px; pointer-events: none; }
+.backdrop svg { width: 100%; height: 100%; }
+.head h1 { font-weight: 900; font-size: 52px; line-height: 1; letter-spacing: -.035em; white-space: nowrap; }
+.figs { display: flex; align-items: flex-end; gap: 44px; white-space: nowrap; }
+.fg { display: flex; align-items: flex-end; gap: 12px; }
+.fg .lab { padding-bottom: 4px; }
+.count { font-weight: 900; font-size: 54px; line-height: .86; letter-spacing: -.045em; }
+.fg .of { font-weight: 700; font-size: 20px; line-height: 1; padding-bottom: 4px; margin-left: -2px; }
+.fg .to { font-size: 30px; padding-bottom: 5px; }
+
+/* the working part: the feed is the page; requests sit beside it and end where they end */
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 24px; align-items: start; padding: 24px 48px 36px; border-top: 3px solid var(--ink); }
+.feed { grid-column: 1; grid-row: 1; min-width: 0; }
+.side { grid-column: 2; grid-row: 1; border-left: 1px solid var(--rule); padding-left: 24px; }
+.sec + .sec { margin-top: 22px; padding-top: 24px; border-top: 1px solid var(--rule); }
+.hd2 { display: flex; align-items: center; gap: 12px; height: 24px; margin-bottom: 14px; }
+.hd2 h2 { font-weight: 900; font-size: 22px; line-height: 1; letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; }
+.hd2 .sub { font-weight: 800; font-size: 20px; line-height: 1; }
+.hd2 .to { display: none; }
+
+/* 3. a feed row. It leads with what happened, in the look's own parts (the series as two crests, or the transfers as
+   a big figure); then the manager, team name first; then, at the end, the points and Cheer / Jeer. */
+.it { display: grid; column-gap: 24px; border-top: 1px solid var(--rule); padding: 16px 0 17px; }
+/* a manager: the team's name in bold, then the person's name quiet (Leagues') */
+.who { display: flex; align-items: baseline; gap: 10px; min-width: 0; white-space: nowrap; }
+.who b { font-weight: 800; font-size: 18px; line-height: 1.2; }
+.who span { font-weight: 500; font-size: 15px; line-height: 1.2; }
+.it .act { grid-area: act; align-self: start; }
+.it .act .key { width: 128px; }
+/* a series: crest code, the score, crest code, and when it ended under it; the manager, with his players in role
+   order under him; his points in it */
+.it.ser { grid-template-columns: 256px minmax(0, 1fr) auto 128px; grid-template-areas: "sr who pts act" "when pls pls act"; row-gap: 9px; align-items: center; }
+.ser .sr { grid-area: sr; display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 19px; line-height: 1; white-space: nowrap; }
+.ser .sr .sc { margin: 0 4px; font-size: 20px; }
+.ser .when { grid-area: when; align-self: start; padding-top: 3px; font-weight: 500; font-size: 15px; line-height: 1; white-space: nowrap; }
+.ser .who { grid-area: who; }
+.ser .pts { grid-area: pts; justify-self: end; display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.ser .pts b { font-weight: 800; font-size: 34px; line-height: 1; }
+.ser .pts span { font-weight: 600; font-size: 15px; }
+.ser .pls { grid-area: pls; align-self: start; display: flex; flex-wrap: wrap; align-items: center; column-gap: 22px; row-gap: 6px; font-size: 16px; line-height: 1; }
+.ser .pls li { display: flex; align-items: center; gap: 8px; min-height: 24px; white-space: nowrap; }
+.ser .pls li > b { font-weight: 800; font-size: 17px; }
+.ser .pls .x { font-weight: 500; font-size: 15px; }
+.ser .pls .big { margin-left: 6px; }
+
+/* the week's deadline, said once: a dated quiet line over that week's deadline rows */
+.dl { border-top: 1px solid var(--rule); padding: 12px 0 13px; font-weight: 500; font-size: 15px; line-height: 1; white-space: nowrap; }
+/* a deadline: the transfers as a figure, the buff as Pick Team's buff row has it (icon and name) or the hit on its
+   chip; the manager; then each swap with its gain so far */
+.it.dln { grid-template-columns: 256px minmax(0, 1fr) 128px; grid-template-areas: "cnt who act" "buf sw act" ". more ."; align-items: center; }
+.dln .cnt { grid-area: cnt; display: flex; align-items: baseline; gap: 8px; height: 36px; font-weight: 600; font-size: 17px; line-height: 36px; white-space: nowrap; }
+.dln .cnt b { font-weight: 800; font-size: 34px; line-height: 36px; }
+.dln .buf { grid-area: buf; align-self: start; display: flex; align-items: center; gap: 10px; margin-top: 12px; font-weight: 600; font-size: 17px; line-height: 1; white-space: nowrap; }
+.dln .buf b { font-weight: 800; font-size: 18px; }
+.dln .buf .ic { display: grid; place-items: center; width: 36px; height: 36px; background: var(--bar); }
+.dln .who { grid-area: who; }
+.dln .sw { grid-area: sw; display: grid; grid-template-columns: 190px 22px minmax(0, 1fr) 48px; column-gap: 10px; align-items: center; max-width: 520px; font-size: 16px; }
+.dln .sw li { display: contents; }
+.dln .sw .pl, .dln .sw .ar { height: 34px; }
+.dln .sw .h { grid-column: 1 / -1; justify-self: end; height: 28px; display: flex; align-items: center; }
+.dln .sw .ar { display: grid; place-items: center; font-weight: 700; }
+.dln .sw .ln { grid-column: 1 / -1; height: 0; border-bottom: 1px solid var(--rule); }
+.dln .sw .mv { height: 25px; }
+.dln .sw .mv.flat { color: var(--ink); }
+.dln .more { grid-area: more; display: flex; align-items: center; gap: 8px; margin-top: 9px; font-weight: 600; font-size: 15px; line-height: 1; }
+.dln .more .to { font-size: 18px; }
+
+/* 4. requests: Accept outlined, Decline quiet; no filled key on this page */
+.rq { border-top: 1px solid var(--rule); padding: 14px 0 16px; }
+.rq .ks { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; margin-top: 12px; }
+
+/* 5. the cheers and jeers you received this week, under Requests: Profile's plain rows (kind, line, sender) */
+.cjs { margin-top: 22px; padding-top: 24px; border-top: 1px solid var(--rule); }
+.cjs .hd2 { margin-bottom: 8px; }
+.cjs .wk { font-weight: 600; font-size: 15px; line-height: 1; margin-bottom: 8px; }
+.cjr { display: grid; grid-template-columns: 62px minmax(0, 1fr); column-gap: 16px; align-content: center; row-gap: 8px; min-height: 87px; padding: 12px 0; border-top: 1px solid var(--rule); }
+.cjr .lab { align-self: center; }
+.cjr .line { font-weight: 800; font-size: 19px; line-height: 1.25; text-wrap: balance; }
+.cjr .who { grid-column: 2; display: block; }
+.cjr .who b { display: block; font-size: 16px; }
+.cjr .who span { display: block; margin-top: 3px; }
+
+/* foot */
+.foot { margin: 0 48px; padding: 22px 0 32px; border-top: 1px solid var(--rule); font-size: 14px; font-weight: 500; }
+.foot p { max-width: 640px; }
+
+/* a laptop (1280): the same page, a step tighter */
+@media (min-width: 701px) and (max-width: 1380px) {
+  .work { grid-template-columns: minmax(0, 1fr) 300px; }
+  .it { column-gap: 18px; }
+  .it.ser { grid-template-columns: 236px minmax(0, 1fr) auto 120px; }
+  .it.dln { grid-template-columns: 236px minmax(0, 1fr) 120px; }
+  .it .act .key { width: 120px; }
+  .cjs .hd2 h2 { font-size: 19px; }
+  .cjs .hd2 .sub { font-size: 18px; }
+  .ser .pls { column-gap: 16px; }
+}
+
+/* the phone: the way back, the head with its counts across the width, requests as one closed row, then the feed */
+@media (max-width: 700px) {
+  .top { flex-wrap: wrap; height: auto; padding: 10px 16px 0; gap: 10px; }
+  .mark { font-size: 24px; }
+  .top .gap { display: none; }
+  .region { margin-left: auto; }
+  .region a { padding: 5px 9px 3px 6px; font-size: 12px; gap: 5px; }
+  .region a svg { width: 20px; height: 20px; }
+  .acct { font-size: 14px; gap: 6px; }
+  /* all eight pages show (Home's): two rows of four, each row 44 high, nothing slides */
+  .nav { order: 9; width: calc(100% + 32px); margin: 2px -16px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; font-size: 15px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--bar); }
+  .nav a { display: flex; align-items: center; justify-content: center; height: 44px; padding: 0; border-bottom-width: 0; }
+
+  /* the back link, Series' own, 44 high */
+  .crumb { display: flex; align-items: center; height: 44px; margin: 0 16px; font-size: 15px; }
+  /* the head figure keeps the width and the backdrop (Home's phone head) */
+  .head { display: block; height: auto; padding: 0 16px; }
+  .head h1 { font-size: 27px; }
+  .backdrop { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 96px; }
+  .figs { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 0; height: 92px; padding-bottom: 16px; }
+  .fg { gap: 8px; }
+  .fg .lab { font-size: 12px; padding-bottom: 5px; }
+  .count { font-size: 60px; }
+  .fg .of { font-size: 15px; padding-bottom: 5px; margin-left: -3px; }
+  .fg .to { font-size: 26px; padding-bottom: 4px; }
+
+  .work { display: block; padding: 0 16px 8px; }
+  .side { border: 0; padding: 0; }
+  /* requests: one row that opens, drawn closed */
+  .rqs .hd2 { height: 54px; margin: 0; }
+  .rqs .hd2 h2 { font-size: 16px; letter-spacing: -.01em; }
+  .rqs .hd2 .sub { font-size: 18px; }
+  .rqs .hd2 .to { display: block; margin-left: auto; }
+  .rqs .rq { display: none; }
+  .cjs { margin: 0; padding: 16px 0 0; border-top: 1px solid var(--rule); }
+  .cjs .hd2 { margin-bottom: 7px; }
+  .cjs .wk { font-size: 14px; }
+  .cjr { grid-template-columns: 50px minmax(0, 1fr); column-gap: 10px; row-gap: 6px; min-height: 0; padding: 10px 0 11px; }
+  .cjr .lab { font-size: 12px; }
+  .cjr .line { font-size: 17px; }
+  .cjr .who { display: flex; }
+  .cjr .who b { display: inline; font-size: 15px; }
+  .cjr .who span { display: inline; margin: 0; font-size: 14px; }
+  .feed { border-top: 3px solid var(--ink); }
+  .sec, .sec + .sec { margin: 0; padding: 20px 0 6px; }
+  .sec + .sec { border-top: 3px solid var(--ink); }
+  .hd2 { margin-bottom: 12px; }
+  .hd2 h2 { font-size: 21px; }
+
+  .it { column-gap: 12px; padding: 14px 0 16px; }
+  .who { display: block; }
+  .who b { display: block; font-size: 16px; }
+  .who span { display: block; font-size: 14px; margin-top: 3px; }
+  .it .act { align-self: center; margin-top: 12px; }
+  .it .act .key { width: 118px; }
+  .it.ser { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "sr pts" "when pts" "who act" "pls pls"; row-gap: 0; }
+  .cr { width: 32px; height: 32px; }
+  .ser .sr { font-size: 18px; gap: 7px; }
+  .ser .sr .sc { margin: 0 3px; font-size: 19px; }
+  .ser .when { padding-top: 7px; font-size: 14px; }
+  .ser .pts { align-self: center; }
+  .ser .pts b { font-size: 30px; }
+  .ser .who { margin-top: 13px; align-self: center; }
+  .ser .pls { margin-top: 12px; column-gap: 12px; row-gap: 6px; font-size: 14px; }
+  .ser .pls li, .ser .pls .pl { gap: 5px; }
+  .ser .pls li > b { font-size: 16px; }
+  .ser .pls .x { font-size: 14px; }
+  .ser .pls .big { margin-left: 4px; font-size: 12px; }
+  .dl { padding: 12px 0; font-size: 14px; }
+  .it.dln { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "cnt buf buf" "who who act" "sw sw sw" "more more more"; }
+  .dln .cnt { font-size: 16px; }
+  .dln .cnt b { font-size: 30px; }
+  .dln .buf { align-self: center; margin: 0 0 0 6px; font-size: 16px; }
+  .dln .buf b { font-size: 16px; }
+  .dln .buf .ic { width: 32px; height: 32px; }
+  .dln .who { margin-top: 11px; align-self: center; }
+  .dln .sw { margin-top: 6px; max-width: none; font-size: 15px; column-gap: 7px; grid-template-columns: max-content 18px minmax(0, 1fr) 44px; }
+  .dln .more { font-size: 14px; }
+  .foot { margin: 0 16px; padding: 20px 0 26px; font-size: 13px; }
+}
+/* The foot's links, on every page (fix round three): Help, Privacy, Terms at the right of Riot's notice. */
+.foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; }
+.foot nav { flex: none; display: flex; gap: 26px; font-weight: 600; font-size: 15px; white-space: nowrap; }
+.foot nav a { color: inherit; text-decoration: none; }
+@media (max-width: 760px) {
+  .foot { flex-direction: column-reverse; gap: 6px; }
+  .foot nav { gap: 28px; }
+  .foot nav a { display: flex; align-items: center; height: 44px; }
+}
+</style>
+</head>
+<body>
+<div class="page" id="page"></div>
+<script>
+(function () {
+  const H = window.HOME, D = H.data, lck = H.region === "lck";
+  const col = (t) => H.teamColour[t] || "#888888";
+
+  // The page's own feed, in the one made-up season (fixes-2.md): Week 3 is final and Week 4's deadline is next.
+  // The LCK's is the approved picture's; the LEC's is a matching set from its teams and rosters.
+  // A manager is [team name, person]. A player is [team, name, points, Captain, the sum the × 1.5 was done on, big Captain].
+  // The cap on who you can follow (50, held as data) shows inside the opened Following list, which is not drawn.
+  const F = {
+    lck: {
+      following: 3, cap: 50, followers: 5,
+      requests: [["Ruler of None", "Ella Wong"], ["BeryL Backup Plan", "Joe Grant"]],
+      cheersWeek: "Week 3",
+      cheers: [["Cheer", "Chovy CS. Ruler DPS. Your squad.", 0], ["Jeer", "This jeer was funded by your −6.", 1]],
+      managers: [["Chovy Was Right There", "Minji Park"], ["Peanut Butter Gank", "Dan Okafor"], ["Deft Tomorrow", "Jae Kim"]],
+      weeks: [
+        { week: "Week 3", state: "Final", deadline: "13 Jan 7:45am", items: [
+          { who: 0, series: ["GEN", "2–1", "KT"], pts: 20, players: [["GEN", "Kiin", 5], ["GEN", "Canyon", 7], ["GEN", "Chovy", 8]], when: "Ended Sat 10:20am", act: "key" },
+          { who: 2, series: ["NS", "0–2", "KRX"], pts: 9, players: [["KRX", "Rich", 4], ["KRX", "ucal", 2, true], ["NS", "Lehends", 3]], when: "Ended Fri 1:00pm", act: "key" },
+          { who: 1, series: ["T1", "2–1", "HLE"], pts: 34, players: [["T1", "Oner", 11], ["T1", "Faker", 18, true, "12 × 1.5"], ["T1", "Keria", 5]], when: "Ended Wed 10:20am", act: "Cheer sent" },
+          { who: 0, buff: "Limitless", transfers: 5, swaps: [["T1", "Doran", "GEN", "Kiin", 9], ["T1", "Peyz", "GEN", "Ruler", 4], ["NS", "Lehends", "T1", "Keria", -1]], more: 2, act: "key" },
+          { who: 1, transfers: 2, hit: 6, swaps: [["DK", "Lucid", "T1", "Oner", 0], ["GEN", "Chovy", "T1", "Faker", 24]], act: "Cheer sent" },
+        ] },
+        { week: "Week 2", items: [
+          { who: 2, series: ["GEN", "2–0", "DNS"], pts: 21, players: [["GEN", "Ruler", 21, true, "14 × 1.5", true]], when: "Ended Sun 12:30pm" },
+          { who: 0, series: ["GEN", "2–0", "DNS"], pts: 21, players: [["GEN", "Chovy", 21]], when: "Ended Sun 12:30pm" },
+        ] },
+      ],
+    },
+    lec: {
+      following: 3, cap: 50, followers: 5,
+      requests: [["Hans Sama Claus", "Ella Wong"], ["Mikyx and Match", "Joe Grant"]],
+      cheersWeek: "Week 3",
+      cheers: [["Cheer", "Caps CS. Hans Sama DPS. Your squad.", 0], ["Jeer", "This jeer was funded by your −6.", 1]],
+      managers: [["Caps Lock On", "Lena Brandt"], ["Yike Tyson", "Dan Okafor"], ["SlowQ and Steady", "Tomas Novak"]],
+      weeks: [
+        { week: "Week 3", state: "Final", deadline: "29 Jan 4:45pm", items: [
+          { who: 0, series: ["G2", "2–0", "KC"], pts: 24, players: [["G2", "Caps", 12], ["KC", "Caliste", 7], ["G2", "Mikyx", 5]], when: "Ended Sat 8:50pm", act: "key" },
+          { who: 2, series: ["SK", "0–2", "GX"], pts: 8, players: [["SK", "Kryze", 3], ["SK", "SlowQ", 2, true], ["GX", "Piero", 3]], when: "Ended Sat 6:50pm", act: "key" },
+          { who: 1, series: ["FNC", "2–1", "VIT"], pts: 31, players: [["FNC", "Yike", 9], ["FNC", "Vladi", 18, true, "12 × 1.5"], ["FNC", "Labrov", 4]], when: "Ended Fri 7:10pm", act: "Cheer sent" },
+          { who: 0, buff: "Limitless", transfers: 5, swaps: [["MKOI", "BrokenBlade", "FNC", "Soboro", 7], ["VIT", "Jopa", "KC", "Caliste", 5], ["SK", "Lospa", "G2", "Mikyx", -2]], more: 2, act: "key" },
+          { who: 1, transfers: 2, hit: 6, swaps: [["TH", "Razork", "FNC", "Yike", 0], ["G2", "Caps", "FNC", "Vladi", 21]], act: "Cheer sent" },
+        ] },
+        { week: "Week 2", items: [
+          { who: 2, series: ["G2", "2–0", "VIT"], pts: 21, players: [["G2", "Hans Sama", 21, true, "14 × 1.5", true]], when: "Ended Sun 6:40pm" },
+          { who: 0, series: ["G2", "2–0", "VIT"], pts: 9, players: [["G2", "Caps", 9]], when: "Ended Sun 6:40pm" },
+        ] },
+      ],
+    },
+  }[H.region];
+
+  // A crest. The one that sinks into a region's ground gets Pick Team's keyline (the build holds this with the team).
+  const SINK = lck ? { DK: 1 } : { MKOI: 1 };
+  const crest = (t) => `<img class="cr${SINK[t] ? " sink" : ""}" src="${H.crest(t)}" alt="">`;
+  const pl = (t, n) => `<span class="pl"><i style="background:${col(t)}"></i><span class="code">${t}</span><span class="pname">${n}</span></span>`;
+  const cee = `<span class="cee" aria-label="Captain">C</span>`;
+  const signed = (n) => (n > 0 ? "+" + n : n < 0 ? "−" + (-n) : "0");
+  const page = (lec) => "page.html" + (lec ? "?r=lec" : "");
+
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  // The backdrop is one box behind the head's figures, the same in both regions (Pick Team's): BW by BH.
+  const BW = 452, BH = 96;
+  // The LCK's: Home's brush stroke, a sheaf of wide bristles that tear at both ends.
+  function stroke(fill, x0, y0, x1, y1, Wd, bend, seed) {
+    const r = rng(seed), dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+    const cx = (x0 + x1) / 2 + nx * bend, cy = (y0 + y1) / 2 + ny * bend;
+    const pt = (t) => { const u = 1 - t; return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]; };
+    const nrm = (t) => { const u = 1 - t, tx = 2 * u * (cx - x0) + 2 * t * (x1 - cx), ty = 2 * u * (cy - y0) + 2 * t * (y1 - cy), l = Math.hypot(tx, ty); return [-ty / l, tx / l]; };
+    const ribbon = (off, a, b, wid) => {
+      const S = 18, up = [], lo = []; let wob = 0;
+      for (let k = 0; k <= S; k++) {
+        const s = k / S, t = a + (b - a) * s, w = wid(s), p = pt(t), q = nrm(t), o = off * (1 - 0.3 * t * t);
+        wob += (r() - 0.5) * w * 0.22;
+        up.push([p[0] + q[0] * (o + w + wob), p[1] + q[1] * (o + w + wob)]);
+        lo.unshift([p[0] + q[0] * (o - w + wob), p[1] + q[1] * (o - w + wob)]);
+      }
+      return "M" + up.concat(lo).map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
+    };
+    const n = Math.max(7, Math.round(Wd / 11)), gapN = Math.max(4, Math.round(Wd / 22));
+    let body = "", gaps = "";
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1), e = Math.abs(2 * u - 1), hw = Wd / n * (1.1 + r() * 0.9);
+      const a = r() * 0.08 + e * e * 0.05, b = 1 - r() * 0.3 - Math.pow(e, 1.5) * 0.14;
+      body += ribbon((u - 0.5) * Wd * 0.94, a, b, (s) => hw * Math.pow(Math.min(1, s * 16), 0.5) * Math.pow(Math.min(1, (1 - s) * 3.2), 1.25));
+    }
+    for (let g = 0; g < gapN; g++) { const a = 0.42 + r() * 0.36, w = Wd * (0.012 + r() * 0.03); gaps += ribbon((r() - 0.5) * Wd * 0.86, a, 1.04, (s) => w * Math.pow(s, 1.4)); }
+    for (let g = 0; g < Math.ceil(gapN / 2); g++) { const b = 0.1 + r() * 0.14, w = Wd * (0.01 + r() * 0.02); gaps += ribbon((r() - 0.5) * Wd * 0.8, -0.03, b, (s) => w * Math.pow(1 - s, 1.2)); }
+    return `<mask id="bm" maskUnits="userSpaceOnUse" x="-400" y="-400" width="2400" height="1200"><path fill="#fff" d="${body}"/><path fill="#000" d="${gaps}"/></mask><rect x="-400" y="-400" width="2400" height="1200" fill="${fill}" mask="url(#bm)"/>`;
+  }
+  // The LEC's: Home's angled grid, some of its cells filled, cut off on the slant.
+  function cells() {
+    const rows = 2, cell = BH / rows, r = rng(4), n = Math.ceil((BW + BH) / cell) + 2, skew = Math.tan(20 * Math.PI / 180) * BH;
+    let out = "";
+    for (let j = 0; j < rows; j++) for (let i = -1; i < n; i++) {
+      const v = r();
+      if (v < 0.42) out += `<rect x="${(i * cell).toFixed(1)}" y="${(j * cell).toFixed(1)}" width="${cell.toFixed(1)}" height="${cell.toFixed(1)}" fill="var(${v < 0.26 ? "--motif-a" : "--motif-b"})"/>`;
+    }
+    return `<clipPath id="gc"><polygon points="${skew.toFixed(1)},0 ${BW},0 ${BW},${BH} 0,${BH}"/></clipPath><g clip-path="url(#gc)"><g transform="translate(${skew.toFixed(1)} 0) skewX(-20)">${out}</g></g>`;
+  }
+  const backdrop = `<div class="backdrop"><svg viewBox="0 0 ${BW} ${BH}" preserveAspectRatio="xMinYMid slice" aria-hidden="true">${lck ? stroke("var(--motif-a)", 16, 58, 640, 38, 60, -5, 23) : cells()}</svg></div>`;
+
+  const top = `<header class="top">
+    <a class="mark" href="#">Flol</a>
+    <nav class="nav">${D.nav.map((n) => `<a href="#">${n}</a>`).join("")}</nav>
+    <span class="gap"></span>
+    <div class="region" role="group" aria-label="Region"><a href="${page(false)}"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="${page(true)}"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
+    <a class="acct" href="#"><span>${D.account}</span><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path fill="currentColor" d="M0 0h10L5 7z"/></svg></a>
+  </header>`;
+
+  // The way back (Series' crumb): Following is reached from Home's Following block.
+  const crumb = `<a class="crumb" href="../home/page.html${lck ? "" : "?r=lec"}"><span class="lnk back">Home</span></a>`;
+  const to = `<span class="to" aria-hidden="true">›</span>`;
+  const head = `${crumb}<section class="head">${backdrop}
+    <h1>Following</h1>
+    <div class="figs"><a class="fg" href="#"><span class="lab">Following</span><span class="count">${F.following}</span><span class="of">of ${F.cap}</span>${to}</a><a class="fg" href="#"><span class="lab">Followers</span><span class="count">${F.followers}</span>${to}</a></div>
+  </section>`;
+
+  // Limitless's mark is the approved Transfers page's (../../approved/transfers/render.js: ICON), drawn as Pick Team
+  // draws a buff: its icon on the bar's ground, then its name.
+  const BUFF_ICON = { Limitless: '<path d="M12 12c-1.8-2.6-3.4-4-5.3-4a4 4 0 0 0 0 8c1.9 0 3.5-1.4 5.3-4s3.4-4 5.3-4a4 4 0 0 1 0 8c-1.9 0-3.5-1.400-5.300-4z"/>' };
+  const buffIcon = (name) => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${BUFF_ICON[name]}</svg>`;
+
+  // The feed: one timeline, newest first, under a head a gameweek.
+  const who = (m) => `<div class="who"><b>${m[0]}</b><span>${m[1]}</span></div>`;
+  // Cheer / Jeer changes something, so it is a key; once sent it is the off key, saying which was sent.
+  const act = (it) => (it.act === "key" ? `<div class="act"><a class="key line go" href="#">Cheer / Jeer</a></div>` : it.act ? `<div class="act"><span class="key off">${it.act}</span></div>` : "");
+  // A player: team, name, his points; the Captain's C and his sum once by his total; a big Captain says so.
+  const player = (p) => `<li>${pl(p[0], p[1])}${p[3] ? cee : ""}<b>${p[2]}</b>${p[4] ? `<span class="x">(${p[4]})</span>` : ""}${p[5] ? `<span class="lab big">Big Captain</span>` : ""}</li>`;
+  const series = (it) => `<article class="it ser">
+    <div class="sr">${crest(it.series[0])}<span>${it.series[0]}</span><span class="sc">${it.series[1]}</span>${crest(it.series[2])}<span>${it.series[2]}</span></div>
+    <div class="when">${it.when}</div>
+    ${who(F.managers[it.who])}
+    <div class="pts"><b>${it.pts}</b><span>pts</span></div>
+    <ul class="pls">${it.players.map(player).join("")}</ul>
+    ${act(it)}
+  </article>`;
+  const chip = (n) => `<span class="mv ${n > 0 ? "up" : n < 0 ? "down" : "flat"}">${signed(n)}</span>`;
+  const deadline = (it) => `<article class="it dln">
+    <div class="cnt"><b>${it.transfers}</b><span>transfers</span></div>
+    ${it.buff ? `<div class="buf"><span class="ic">${buffIcon(it.buff)}</span><b>${it.buff}</b></div>` : it.hit ? `<div class="buf"><span class="mv down">−${it.hit} pts</span><span>hit</span></div>` : ""}
+    ${who(F.managers[it.who])}
+    <ul class="sw"><li><span class="lab h">Gain so far</span><span class="ln"></span></li>${it.swaps.map((s) => `<li>${pl(s[0], s[1])}<span class="ar" aria-label="for">→</span>${pl(s[2], s[3])}${chip(s[4])}<span class="ln"></span></li>`).join("")}</ul>
+    ${it.more ? `<a class="more" href="#">+ ${it.more} more${to}</a>` : ""}
+    ${act(it)}
+  </article>`;
+  const week = (w) => {
+    const ser = w.items.filter((it) => it.series), dl = w.items.filter((it) => !it.series);
+    return `<section class="sec"><div class="hd2"><h2>${w.week}</h2>${w.state ? `<span class="final">${w.state}</span>` : ""}</div>
+      ${ser.map(series).join("")}
+      ${dl.length ? `<div class="dl">Deadline ${w.deadline}</div>${dl.map(deadline).join("")}` : ""}
+    </section>`;
+  };
+  const feed = `<div class="feed">${F.weeks.map(week).join("")}</div>`;
+
+  // Requests: open beside the feed at 1440; on a phone one row that opens, drawn closed.
+  const requests = `<section class="rqs"><a class="hd2" href="#"><h2>Requests</h2><span class="sub">${F.requests.length}</span>${to}</a>
+    ${F.requests.map((m) => `<div class="rq">${who(m)}<div class="ks"><a class="key line" href="#">Accept</a><a class="key quiet" href="#">Decline</a></div></div>`).join("")}</section>`;
+
+  // The cheers and jeers received this week: plain rows, as Profile draws them. No truck, no lit panel, no sponsor.
+  const cheers = `<section class="cjs"><div class="hd2"><h2>Cheers and jeers</h2><span class="sub">${F.cheers.length}</span></div><div class="wk">${F.cheersWeek}</div>
+    ${F.cheers.map((c) => `<div class="cjr"><span class="lab">${c[0]}</span><div class="line">${c[1]}</div>${who(F.managers[c[2]])}</div>`).join("")}</section>`;
+
+  // On a phone requests come before the feed; at 1440 they sit beside it.
+  document.getElementById("page").innerHTML = top + head
+    + `<main class="work"><aside class="side">${requests}${cheers}</aside>${feed}</main>`
+    + `<footer class="foot"><p>${H.riot}</p><nav aria-label="Flol"><a href="#">Help</a><a href="#">Privacy</a><a href="#">Terms</a></nav></footer>`;
+})();
+</script>
+</body>
+</html>

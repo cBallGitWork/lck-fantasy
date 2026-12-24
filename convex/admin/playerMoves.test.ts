@@ -1,8 +1,12 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { api } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import { refusal } from "../refusal.setup";
-import { LCK, SQUAD, clear, faker, kingen, m, oner, player, world, zeus } from "../squads/weekStore.setup";
+import { SQUAD, clear, faker, kingen, oner, player, zeus } from "../signIn/store.setup";
+import { m } from "../squads/squads.fixture";
+import { season, world } from "../squads/weekStore.setup";
 import { signedInAs } from "../test.setup";
+import type { SeasonFile } from "../world/season";
+import { LCK } from "../world/season.fixture";
 import { asAdmin } from "./access.setup";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
@@ -11,7 +15,10 @@ const cuzz = player("Cuzz", "KT", "jungle");
 /** Zeus, once he has moved from Hanwha Life to T1. */
 const zeusOfT1 = { ...zeus, teamId: "T1" };
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.useRealTimers();
+});
 
 async function moving() {
   const at = await world();
@@ -54,6 +61,22 @@ describe("a player moving team mid-split (TR-602)", () => {
     ]);
   });
 
+  test("he moves from his newest team by gameweek, whatever order his prices were stored in", async () => {
+    const { t, move, pass } = await moving();
+    await pass(1);
+    await t.run(async (ctx) => {
+      const season = (await ctx.db.query("seasons").first())!._id;
+      await ctx.db.insert("priceMoves", { season, gameweek: 1, at: Date.now(), moved: null });
+      const { fromGameweek, team, role, handle, won, _id } = (await ctx.db.query("prices").collect()).find((row) => row.handle === "Zeus")!;
+      const first = { season, fromGameweek, team, role, handle, won };
+      await ctx.db.delete(_id);
+      await ctx.db.insert("prices", { ...first, fromGameweek: 2, team: "KT" });
+      await ctx.db.insert("prices", first);
+    });
+    expect(await refusal(move("Zeus", "KT"))).toEqual({ rule: "sameTeam", team: "KT" });
+    expect(await move("Zeus", "HLE")).toEqual({ gameweek: 2 });
+  });
+
   test("a move names a player on sale, another of the competition's teams, and comes from an admin", async () => {
     const { t, move } = await moving();
     expect(await refusal(move("Nobody", "T1"))).toEqual({ rule: "noSuchPlayer", handle: "Nobody" });
@@ -63,5 +86,90 @@ describe("a player moving team mid-split (TR-602)", () => {
       rule: "notAdmin",
       account: "manager",
     });
+  });
+});
+
+// spec/02, First prices; Craig, 23 Dec 2026: the admin's move stands.
+describe("the season file loaded again after a player moved team", () => {
+  /** Zeus's price in the file, listed with Hanwha Life. */
+  const zeusInFile = (data: SeasonFile) => data.prices[0]!.picks.find((pick) => pick.handle === "Zeus")!;
+
+  async function reloading(splits?: number[]) {
+    const at = await moving();
+    const reload = async (change: (data: SeasonFile) => void = () => {}) => {
+      const data = structuredClone(season(splits));
+      change(data);
+      await at.t.mutation(internal.world.season.loadSeason, { data });
+    };
+    const his = async () => {
+      const rows = await at.t.run((ctx) => ctx.db.query("prices").collect());
+      return rows.filter((row) => row.handle === "Zeus").map(({ fromGameweek, team, won }) => ({ fromGameweek, team, won }));
+    };
+    return { ...at, reload, his };
+  }
+
+  /** The file pricing Zeus again from `fromGameweek`, still with Hanwha Life. */
+  const pricedAgain = (fromGameweek: number, won: number) => (data: SeasonFile) => {
+    data.prices.push({ fromGameweek, picks: [{ ...zeusInFile(data), won }] });
+  };
+
+  test("he stays with his new team, however often it is loaded, and the file still sets his price", async () => {
+    const { move, reload, his } = await reloading();
+    await move("Zeus", "T1");
+    await reload();
+    await reload((data) => {
+      zeusInFile(data).won = m(9);
+    });
+    expect(await his()).toEqual([{ fromGameweek: 1, team: "T1", won: m(9) }]);
+  });
+
+  test("a price the file adds for a later week of that split lists him with his new team", async () => {
+    const { move, reload, his } = await reloading();
+    await move("Zeus", "T1");
+    await reload(pricedAgain(2, m(9)));
+    expect((await his())[1]).toEqual({ fromGameweek: 2, team: "T1", won: m(9) });
+  });
+
+  test("a later split's price is the file's, team and all", async () => {
+    const { move, reload, his } = await reloading([1, 1, 2]);
+    await reload();
+    await move("Zeus", "T1");
+    await reload(pricedAgain(3, m(9)));
+    expect((await his()).map((row) => row.team)).toEqual(["T1", "HLE"]);
+  });
+
+  test("moved twice, he stays with the last team", async () => {
+    const { move, reload, his } = await reloading();
+    await move("Zeus", "T1");
+    await reload();
+    await move("Zeus", "KT");
+    await reload();
+    expect((await his()).map((row) => row.team)).toEqual(["KT"]);
+  });
+
+  test("before the season opens, a moved player the file drops is off sale", async () => {
+    const { move, reload, his } = await reloading();
+    await move("Zeus", "T1");
+    await reload((data) => {
+      data.prices[0]!.picks = data.prices[0]!.picks.filter((pick) => pick.handle !== "Zeus");
+    });
+    expect(await his()).toEqual([]);
+  });
+
+  test("once the season has opened, a moved player the file drops is kept, with one admin alert", async () => {
+    const { t, move, pass, reload, his } = await reloading();
+    await move("Zeus", "T1");
+    await pass(1);
+    const dropped = (data: SeasonFile) => {
+      data.prices[0]!.picks = data.prices[0]!.picks.filter((pick) => pick.handle !== "Zeus");
+    };
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    await reload(dropped);
+    await reload(dropped);
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect((await his()).map((row) => row.team)).toEqual(["T1"]);
+    const alerts = await t.run((ctx) => ctx.db.query("alerts").collect());
+    expect(alerts.map((alert) => alert.kind)).toEqual(["priceKept"]);
+    expect(alerts[0]!.message).toContain("player:Zeus's price from gameweek 1");
   });
 });

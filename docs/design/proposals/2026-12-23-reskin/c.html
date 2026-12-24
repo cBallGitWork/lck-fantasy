@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flol · Home · C. Cheer wall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gaegu:wght@700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+<script src="shared.js"></script>
+<script src="../../approved/tier-crests/crest.js"></script>
+<style>
+/* Every colour is named by its job; a region fills the jobs in. */
+html.lck {
+  --wall: #3A1E8C; --wall-motif: #4A2BA8; --paper: #FFFFFF; --ink: #16121F; --on-wall: #FFFFFF;
+  --sticker-one: #FFD400; --sticker-two: #6FC8F0; --act: #FFD400; --act-ink: #16121F;
+  --up: #E60012; --down: #1F4FD8; --led-ground: #0A0A0A; --led-lit: #FFB000; --led-unlit: #3A2900;
+  --wall-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='760'%3E%3Cg fill='%234A2BA8'%3E%3Cpath transform='translate(120 150) rotate(12) scale(5.2)' d='M0-20 5.900-6.200 20-6.200 8.600 3 12.400 17 0 8.400-12.400 17-8.600 3-20-6.200-5.900-6.200z'/%3E%3Cpath transform='translate(560 420) rotate(-14) scale(7.400)' d='M0-20 5.900-6.200 20-6.200 8.600 3 12.400 17 0 8.400-12.400 17-8.600 3-20-6.200-5.900-6.200z'/%3E%3Cpath transform='translate(250 620) rotate(24) scale(3)' d='M0-20 5.900-6.200 20-6.200 8.600 3 12.400 17 0 8.400-12.400 17-8.600 3-20-6.200-5.900-6.200z'/%3E%3Cpath transform='translate(470 90) rotate(-6) scale(2.200)' d='M0-20 5.900-6.200 20-6.200 8.600 3 12.400 17 0 8.400-12.400 17-8.600 3-20-6.200-5.900-6.200z'/%3E%3C/g%3E%3C/svg%3E");
+}
+html.lec {
+  --wall: #0E3B5C; --wall-motif: #124A70; --paper: #FFFDF5; --ink: #0B1238; --on-wall: #FFFDF5;
+  --sticker-one: #FF5A1F; --sticker-two: #2FE0B5; --act: #FF5A1F; --act-ink: #0B1238;
+  --up: #0B7A3E; --down: #C2182B; --led-ground: #0A0A0A; --led-lit: #FFB000; --led-unlit: #3A2900;
+  --wall-art: repeating-linear-gradient(118deg, #124A70 0 34px, transparent 34px 150px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--wall); }
+body {
+  background: var(--wall) var(--wall-art); color: var(--ink);
+  font: 600 16px/1.3 "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  overflow-x: hidden; -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+.fat { font-family: "Bagel Fat One", "Pretendard Variable", sans-serif; font-weight: 400; line-height: 1; }
+.pen { font-family: Gaegu, "Pretendard Variable", sans-serif; font-weight: 700; line-height: 1.1; }
+.page { max-width: 1440px; margin: 0 auto; padding: 0 60px 48px; position: relative; }
+
+/* ---------- top bar: written straight on the wall ---------- */
+.bar { display: flex; align-items: center; gap: 30px; height: 84px; color: var(--on-wall); position: relative; z-index: 5; }
+.wordmark { font-size: 46px; color: var(--sticker-one); text-shadow: 3px 3px 0 var(--ink); transform: rotate(-4deg); letter-spacing: .01em; }
+.nav { display: flex; gap: 6px; flex: 1; }
+.nav a { font-weight: 700; font-size: 16px; padding: 8px 11px; white-space: nowrap; }
+.nav a.on { position: relative; font-weight: 800; }
+.nav a.on::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 0; height: 6px; background: var(--sticker-one); border-radius: 6px 3px 7px 2px; transform: rotate(-2deg); }
+.region { display: flex; }
+.region a { font-weight: 800; font-size: 15px; padding: 7px 14px; border: 3px solid var(--on-wall); }
+.region a:first-child { border-radius: 12px 0 0 12px; border-right: 0; }
+.region a:last-child { border-radius: 0 12px 12px 0; }
+.region a.on { background: var(--paper); color: var(--ink); }
+.account { font-weight: 800; font-size: 16px; white-space: nowrap; }
+.account::after { content: "▾"; margin-left: 6px; }
+
+/* ---------- head, countdown, deadline note ---------- */
+.top { display: grid; grid-template-columns: minmax(0, 1fr) 330px 364px; gap: 22px; align-items: start; position: relative; padding-top: 14px; }
+.date { position: absolute; left: -16px; top: -52px; font-size: 470px; color: var(--wall-motif); letter-spacing: -.02em; z-index: 0; pointer-events: none; white-space: nowrap; transform: rotate(-2deg); }
+.head { position: relative; z-index: 2; color: var(--on-wall); }
+.head h1 { font-size: 66px; white-space: nowrap; text-shadow: 4px 4px 0 var(--ink); }
+.head .hangul { font-size: 34px; color: var(--sticker-one); margin-top: 8px; text-shadow: 3px 3px 0 var(--ink); }
+.tier { display: inline-flex; align-items: center; gap: 14px; margin-top: 18px; padding: 8px 26px 8px 10px; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; box-shadow: 5px 5px 0 var(--ink); transform: rotate(-1deg); }
+.tier .gem { width: 72px; height: 72px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; flex: none; }
+.tier .tname { font-size: 30px; }
+.tier .tname small { font-family: Gaegu, sans-serif; font-weight: 700; font-size: 20px; margin-left: 8px; }
+.tier .trank { font-weight: 800; font-size: 20px; margin-top: 4px; }
+.tier .lab { font-size: 19px; }
+.what { display: block; width: fit-content; max-width: 560px; margin-top: 22px; padding: 9px 22px; background: var(--sticker-two); color: var(--ink); font-size: 21px; transform: rotate(-1.200deg);
+  clip-path: polygon(0 0, 100% 0, 99% 18%, 100% 36%, 99% 54%, 100% 72%, 99% 100%, 0 100%, 1% 82%, 0 64%, 1% 46%, 0 28%, 1% 10%); }
+
+.mv { font-weight: 800; white-space: nowrap; }
+.mv.up { color: var(--up); } .mv.dn { color: var(--down); }
+
+.count { position: relative; z-index: 4; width: 330px; height: 330px; margin-bottom: -64px; transform: rotate(-5deg); }
+.count svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.count .in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--act-ink); }
+.count .wk { font-size: 27px; }
+.count .time { font-size: 92px; margin: 2px 0 4px; white-space: nowrap; }
+.count .time i { font-style: normal; font-size: 44px; margin: 0 10px 0 2px; }
+.count .time i:last-child { margin-right: 0; }
+.count .when { font-weight: 800; font-size: 19px; }
+
+.sheet { position: relative; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 3px; box-shadow: 8px 8px 0 var(--ink); }
+.pin { position: absolute; top: -15px; width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); z-index: 6; }
+.pin::after { content: ""; position: absolute; left: 4px; top: 3px; width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: .85; }
+.tape { position: absolute; width: 96px; height: 30px; background: var(--sticker-one); z-index: 6;
+  clip-path: polygon(0 0, 100% 0, 96% 25%, 100% 50%, 96% 75%, 100% 100%, 0 100%, 4% 75%, 0 50%, 4% 25%); }
+.ttl { font-size: 36px; display: inline-block; background: linear-gradient(transparent 58%, var(--sticker-one) 58% 92%, transparent 92%); padding: 0 6px; margin-left: -6px; }
+.ttl.two { background: linear-gradient(transparent 58%, var(--sticker-two) 58% 92%, transparent 92%); }
+.more { font-weight: 800; font-size: 16px; border-bottom: 4px solid var(--sticker-one); white-space: nowrap; }
+.pl { white-space: nowrap; }
+.pl .chip { display: inline-block; width: 12px; height: 18px; border: 2px solid var(--ink); border-radius: 3px; vertical-align: -3px; margin-right: 6px; transform: rotate(-6deg); }
+.pl .code { font-weight: 700; } .pl .nm { font-weight: 800; }
+.row { display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 3px dotted var(--ink); }
+.row:last-child { border-bottom: 0; }
+.row .r { margin-left: auto; text-align: right; white-space: nowrap; }
+.fig { font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.note { z-index: 3; padding: 26px 22px 16px; transform: rotate(1.200deg); margin-top: 6px; }
+.keys { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-bottom: 10px; }
+.key { display: block; text-align: center; font-family: "Bagel Fat One", sans-serif; font-size: 23px; line-height: 1; padding: 14px 8px; border: 3px solid var(--ink); border-radius: 12px; }
+.key.fill { background: var(--act); color: var(--act-ink); box-shadow: 4px 4px 0 var(--ink); }
+.note .lab { font-size: 21px; }
+.note .warn { font-size: 15px; gap: 7px; }
+.note .warn svg { flex: none; }
+.stk-ns { display: inline-block; background: var(--ink); color: var(--paper); font-family: Gaegu, sans-serif; font-weight: 700; font-size: 18px; line-height: 1; padding: 4px 9px 5px; border-radius: 6px; white-space: nowrap; }
+.next { margin-top: 10px; padding-top: 0; }
+.next .lab { display: inline-block; background: var(--sticker-two); padding: 1px 12px 2px; transform: rotate(-2deg); margin-bottom: 2px; }
+.next .row { min-height: 34px; border-bottom: 0; font-size: 15px; }
+.next .row b { font-weight: 800; }
+
+/* ---------- the lineup: the widest sheet ---------- */
+.lineup { z-index: 2; padding: 22px 30px 52px; transform: rotate(-.6deg); margin-top: 0; }
+.lineup .ttl { font-size: 44px; }
+.line { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 16px; }
+.line::before { content: ""; position: absolute; left: -30px; right: -30px; top: 44px; height: 118px; background: var(--sticker-two); }
+.rope { position: absolute; left: -30px; right: -30px; top: 2px; width: calc(100% + 60px); height: 30px; z-index: 1; }
+.p { position: relative; text-align: center; z-index: 2; padding: 0 4px; }
+.hang { position: relative; width: 168px; height: 176px; margin: 0 auto; }
+.hang img.shirt { width: 168px; height: 168px; display: block; margin-top: 8px; filter: drop-shadow(4px 4px 0 var(--ink)); }
+.p:nth-child(odd) .hang { transform: rotate(-3deg); } .p:nth-child(even) .hang { transform: rotate(2.500deg); }
+.p:nth-child(3n) .hang { transform: rotate(1deg) translateY(4px); }
+.peg { position: absolute; top: 2px; width: 12px; height: 30px; background: var(--sticker-one); border: 3px solid var(--ink); border-radius: 3px; z-index: 3; }
+.peg.a { left: 44px; transform: rotate(-8deg); } .peg.b { right: 44px; transform: rotate(7deg); }
+.cap { position: absolute; right: -4px; top: 26px; width: 54px; height: 54px; border-radius: 50%; background: var(--sticker-one); color: var(--ink); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); display: grid; place-items: center; font-family: "Bagel Fat One", sans-serif; font-size: 32px; line-height: 1; z-index: 4; transform: rotate(10deg); }
+.hang .stk-ns { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%) rotate(-7deg); font-size: 22px; padding: 6px 12px 7px; border: 3px solid var(--paper); box-shadow: 3px 3px 0 var(--ink); z-index: 4; }
+.role { display: inline-flex; align-items: center; gap: 7px; font-size: 22px; margin-top: 6px; }
+.role svg { flex: none; }
+.role .hg { font-size: 19px; }
+.p .team { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 800; font-size: 16px; margin-top: 8px; }
+.p .team img { width: 28px; height: 28px; }
+.p .team .chip { display: inline-block; width: 12px; height: 18px; border: 2px solid var(--ink); border-radius: 3px; transform: rotate(-6deg); }
+.p .name { font-size: 32px; margin-top: 2px; white-space: nowrap; }
+.p .name.long { font-size: 25px; padding-top: 4px; }
+.p .vs { font-size: 22px; margin-top: 5px; }
+.bench { position: absolute; right: 64px; bottom: -44px; z-index: 5; display: flex; align-items: center; gap: 18px; padding: 8px 22px 8px 18px; background: var(--sticker-one); color: var(--ink); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); transform: rotate(1.500deg); }
+.bench .tape { right: -36px; top: -12px; transform: rotate(24deg); background: var(--sticker-two); width: 80px; height: 26px; }
+.bench .bt { font-size: 28px; }
+.bench .b { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.bench .b img { width: 52px; height: 52px; filter: drop-shadow(2px 2px 0 var(--ink)); }
+.bench .b .n { font-family: "Bagel Fat One", sans-serif; font-size: 24px; }
+.bench .b .rl { font-size: 19px; }
+
+/* ---------- the rest of the wall ---------- */
+.wall { display: grid; grid-template-columns: 500px 356px minmax(0, 1fr); column-gap: 26px; row-gap: 54px; margin-top: 96px; align-items: start; }
+.last { grid-column: 1; grid-row: 1; padding: 24px 26px 14px; transform: rotate(.8deg); }
+.series { grid-column: 2; grid-row: 1 / 3; padding: 24px 18px 18px; transform: rotate(-1.100deg); margin-top: 26px; z-index: 2; }
+.follow { grid-column: 3; grid-row: 1; padding: 24px 22px 20px; transform: rotate(1deg); margin-top: -18px; }
+.allm { grid-column: 1; grid-row: 2; color: var(--on-wall); position: relative; }
+.leagues { grid-column: 3; grid-row: 2; padding: 24px 22px 14px; transform: rotate(-1deg); }
+
+.hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.last .big { display: flex; align-items: center; gap: 0; margin: 2px 0 6px; }
+.last .total { font-size: 132px; line-height: .9; position: relative; z-index: 1; }
+.last .blob { position: absolute; left: 6px; top: 58px; width: 250px; height: 150px; background: var(--sticker-two); border-radius: 58% 42% 55% 45% / 52% 60% 40% 48%; transform: rotate(-6deg); }
+.final { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; border: 4px solid var(--ink); font-family: "Bagel Fat One", sans-serif; font-size: 24px; transform: rotate(-14deg); background: var(--paper); position: relative; z-index: 2; margin: -70px 0 0 -22px; flex: none; box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 6px var(--ink); }
+.last .side { margin-left: auto; text-align: right; position: relative; z-index: 1; }
+.last .side div { font-size: 24px; white-space: nowrap; }
+.last .side b { font-family: "Pretendard Variable", sans-serif; font-weight: 800; font-size: 30px; margin-left: 8px; font-variant-numeric: tabular-nums; }
+.last .row .lab { font-size: 22px; width: 52px; }
+.last .row svg { flex: none; }
+.last .row .own { width: 52px; text-align: right; font-weight: 700; }
+.last .row .pts { width: 40px; text-align: right; font-size: 20px; }
+.last .cols { display: flex; justify-content: flex-end; gap: 10px; font-size: 18px; margin-top: 4px; }
+.last .cols span { width: 52px; text-align: right; } .last .cols span:first-child { width: 40px; }
+
+.day { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; border-bottom: 3px dotted var(--ink); padding: 6px 0; }
+.day:last-child { border-bottom: 0; }
+.day .d { font-size: 26px; background: var(--sticker-two); border: 3px solid var(--ink); border-radius: 50%; width: 54px; height: 54px; display: grid; place-items: center; font-size: 19px; transform: rotate(-8deg); }
+.match { display: flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 800; font-size: 16px; }
+.match img { width: 28px; height: 28px; flex: none; }
+.match .v { font-family: Gaegu, sans-serif; font-size: 19px; margin: 0 2px; }
+.match .t { margin-left: auto; font-weight: 700; font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.follow .row .who { font-weight: 800; }
+.follow .row .ser { font-size: 19px; }
+.follow .row .pts { margin-left: auto; font-size: 18px; width: 34px; text-align: right; }
+.follow .cj { font-weight: 800; font-size: 15px; border-bottom: 4px solid var(--sticker-two); white-space: nowrap; margin-left: 6px; }
+.led { position: relative; margin: 30px -40px 0 -14px; transform: rotate(-2deg); z-index: 3; }
+.led .tape { width: 78px; height: 26px; }
+.led .tape.l { left: -30px; top: -12px; transform: rotate(-32deg); }
+.led .tape.r { right: -30px; top: -12px; transform: rotate(30deg); background: var(--sticker-two); }
+.led-face { position: relative; background-color: var(--led-ground); background-image: radial-gradient(circle, var(--led-unlit) 1.300px, transparent 1.600px); background-size: 5px 5px; color: var(--led-lit); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 17px 14px 18px; font-weight: 900; font-size: 28px; -webkit-text-stroke: 1.200px var(--led-lit); line-height: 1; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-align: center; }
+.led-face::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, transparent 1.800px, var(--led-ground) 2.200px); background-size: 5px 5px; }
+.follow .by { font-size: 20px; margin-top: 16px; }
+.follow .foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+
+.allm .ttl { color: var(--on-wall); background: none; text-shadow: 3px 3px 0 var(--ink); font-size: 40px; }
+.allm .wk { font-size: 24px; color: var(--sticker-one); margin-left: 10px; white-space: nowrap; }
+.stickers { display: flex; margin-top: 12px; }
+.stk { position: relative; width: 180px; height: 180px; flex: none; color: var(--ink); }
+.stk + .stk { margin-left: -18px; }
+.stk.wide { width: 212px; }
+.stk .pl { font-size: 15px; }
+.stk svg.bg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.stk .in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2px; }
+.stk .lab { font-size: 20px; }
+.stk .f { font-size: 34px; margin-top: 2px; }
+.stk .mk { height: 30px; display: grid; place-items: center; }
+.stk .mk .c { width: 30px; height: 30px; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); display: grid; place-items: center; font-family: "Bagel Fat One", sans-serif; font-size: 17px; line-height: 1; }
+.stk .mine { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--ink); margin-left: 5px; }
+.stk:nth-child(1) { transform: rotate(-2deg); } .stk:nth-child(2) { transform: rotate(1.500deg) translateY(14px); z-index: 2; } .stk:nth-child(3) { transform: rotate(-1deg); }
+
+.leagues .row .lg { font-weight: 700; }
+.leagues .row .rk { margin-left: auto; font-size: 18px; }
+.leagues .row .mv { width: 70px; text-align: right; }
+
+.riot { margin-top: 70px; color: var(--on-wall); font-weight: 600; font-size: 14px; max-width: 700px; position: relative; z-index: 1; }
+
+/* ---------- the phone: sheets stack and tilt less ---------- */
+@media (max-width: 760px) {
+  .page { padding: 0 16px 36px; }
+  .bar { flex-wrap: wrap; height: auto; gap: 8px 12px; padding-top: 12px; }
+  .wordmark { font-size: 38px; margin-right: auto; }
+  .region { order: 2; } .account { order: 3; font-size: 14px; }
+  .nav { order: 4; flex: none; width: 100%; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 2px 0; }
+  .nav a { font-size: 15px; padding: 8px 4px; }
+  .region a { font-size: 14px; padding: 6px 11px; }
+  .top { display: block; padding-top: 18px; }
+  .head h1 { font-size: 44px; text-shadow: 3px 3px 0 var(--ink); }
+  .head .hangul { font-size: 26px; }
+  .tier { gap: 10px; padding: 6px 20px 6px 8px; }
+  .tier .gem { width: 60px; height: 60px; } .tier .tname { font-size: 25px; } .tier .trank { font-size: 18px; }
+  .what { font-size: 19px; max-width: 100%; padding: 8px 16px; }
+  .date { font-size: 200px; left: -14px; right: auto; top: 352px; }
+  .count { width: 300px; height: 300px; margin: 26px auto -30px; }
+  .count .time { font-size: 84px; }
+  .note { transform: rotate(.5deg); margin-top: 0; padding: 40px 18px 14px; }
+  .lineup { transform: rotate(-.3deg); margin-top: 44px; padding: 20px 14px 22px; }
+  .lineup .ttl { font-size: 36px; }
+  .line { grid-template-columns: 1fr 1fr; row-gap: 26px; }
+  .line::before, .rope, .peg { display: none; }
+  .hang { width: 146px; height: 146px; }
+  .hang::before { content: ""; position: absolute; inset: 6px; background: var(--sticker-two); border-radius: 55% 45% 52% 48% / 48% 55% 45% 52%; }
+  .hang img.shirt { width: 146px; height: 146px; margin-top: 0; position: relative; }
+  .cap { top: 0; right: -8px; }
+  .p:last-child { grid-column: 1 / 3; }
+  .p .name { font-size: 28px; } .p .name.long { font-size: 24px; }
+  .bench .tape { right: auto; left: -30px; transform: rotate(-24deg); }
+  .bench { position: relative; right: auto; bottom: auto; margin: 30px 4px -40px; flex-wrap: wrap; gap: 6px 14px; transform: rotate(.6deg); }
+  .wall { display: block; margin-top: 84px; }
+  .wall > * { margin: 0 0 46px; }
+  .last { transform: rotate(.4deg); padding: 22px 16px 12px; }
+  .last .total { font-size: 104px; } .last .blob { width: 200px; height: 120px; }
+  .final { width: 70px; height: 70px; font-size: 20px; }
+  .last .side div { font-size: 21px; } .last .side b { font-size: 25px; }
+  .last .big { flex-wrap: wrap; }
+  .last .side { margin: 6px 0 0; width: 100%; display: flex; gap: 22px; text-align: left; }
+  .allm .wk { display: block; margin: 4px 0 0; }
+  .series { transform: rotate(-.4deg); padding: 22px 16px 14px; }
+  .follow { transform: rotate(.4deg); padding: 22px 16px 18px; }
+  .led { margin: 28px -8px 0 -8px; transform: rotate(-1deg); }
+  .led-face { font-size: 22px; letter-spacing: .08em; }
+  .leagues { transform: rotate(-.4deg); padding: 22px 16px 12px; }
+  .stickers { flex-wrap: wrap; justify-content: center; }
+  .stk { width: 178px; height: 178px; } .stk + .stk { margin-left: -12px; }
+  .stk:nth-child(3) { margin: -22px 0 0; }
+  .stk .f { font-size: 32px; }
+  .riot { margin-top: 40px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<div class="page" id="app"></div>
+<script>
+(function () {
+  const H = window.HOME, D = H.data, tc = H.teamColour, lck = H.region === "lck";
+  const css = getComputedStyle(document.documentElement);
+  const v = (n) => css.getPropertyValue(n).trim();
+  const INK = v("--ink"), ONE = v("--sticker-one"), TWO = v("--sticker-two"), PAPER = v("--paper");
+
+  const chip = (team) => `<i class="chip" style="background:${tc[team]}"></i>`;
+  const pl = (team, name) => `<span class="pl">${chip(team)}<span class="code">${team}</span> <span class="nm">${name}</span></span>`;
+  const mv = (up, fig) => `<span class="mv ${up ? "up" : "dn"}">${up ? "▲" : "▼"} ${fig}</span>`;
+  const icon = (slot, size) => H.roleIcon(slot, size, INK, TWO === "#6FC8F0" ? "#1F4FD8" : "#0B7A3E", ONE);
+  const SLOT = { Top: "top", Jungle: "jng", Mid: "mid", Bot: "bot", Support: "sup" };
+  const pinColours = [...new Set([D.favourite, ...D.lineup.map((p) => p.team)])].map((t) => tc[t]);
+  let pinAt = 0;
+  const pin = (pos) => `<i class="pin" style="${pos};background:${pinColours[pinAt++ % pinColours.length]}"></i>`;
+
+  // A star burst, cut by hand: n points between two radii, with its hard shadow.
+  const burst = (n, R, r, fill, wob) => {
+    let pts = "";
+    for (let i = 0; i < n * 2; i++) {
+      const a = (Math.PI * i) / n - Math.PI / 2, rad = (i % 2 ? r : R) + (wob ? Math.sin(i * 2.3) * wob : 0);
+      pts += (Math.cos(a) * rad).toFixed(1) + "," + (Math.sin(a) * rad).toFixed(1) + " ";
+    }
+    return `<svg class="bg" viewBox="-100 -100 200 200" aria-hidden="true"><polygon points="${pts}" fill="${INK}" transform="translate(4 4)"/><polygon points="${pts}" fill="${fill}" stroke="${INK}" stroke-width="2.200" stroke-linejoin="round"/></svg>`;
+  };
+  const disc = (fill) => `<svg class="bg" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="90" fill="${INK}" transform="translate(4 4)"/><circle r="90" fill="${fill}" stroke="${INK}" stroke-width="2.200"/></svg>`;
+  const ticket = (fill) => { const d = "M-106 -66 H106 V-18 A18 18 0 0 0 106 18 V66 H-106 V18 A18 18 0 0 0 -106 -18 Z";
+    return `<svg class="bg" viewBox="-118 -100 236 200" aria-hidden="true"><path d="${d}" fill="${INK}" transform="translate(4 4)"/><path d="${d}" fill="${fill}" stroke="${INK}" stroke-width="2.200" stroke-linejoin="round"/></svg>`; };
+
+  // The date ornament: this week's deadline, a week before the next one in the data.
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const [, dd, mon] = D.deadline.next[0][1].split(" ");
+  const when = new Date(2027, MONTHS.indexOf(mon), Number(dd) - 7);
+  const dateOrnament = String(when.getMonth() + 1).padStart(2, "0") + String(when.getDate()).padStart(2, "0");
+
+  const warns = D.lineup.filter((p) => p.news);
+  const dl = D.deadline, lw = D.lastWeek, fo = D.following, am = D.all;
+
+  const bar = `<header class="bar">
+    <a class="wordmark fat" href="#">Flol</a>
+    <nav class="nav">${D.nav.map((n, i) => `<a href="#"${i ? "" : ' class="on"'}>${n}</a>`).join("")}</nav>
+    <div class="region"><a href="c.html"${lck ? ' class="on"' : ""}>LCK</a><a href="c.html?r=lec"${lck ? "" : ' class="on"'}>LEC</a></div>
+    <a class="account" href="#">${D.account}</a>
+  </header>`;
+
+  const head = `<div class="head">
+    <h1 class="fat">${D.account}</h1>
+    ${D.hangul ? `<div class="hangul fat">${D.hangul}</div>` : ""}
+    <div class="tier">
+      <span class="gem">${window.tierCrest(D.tier.key, 62)}</span>
+      <span><span class="lab pen">Overall</span>
+        <div class="tname fat">${D.tier.name}${D.tier.hangul ? `<small>${D.tier.hangul}</small>` : ""}</div>
+        <div class="trank"><span class="fig">${D.tier.rank}</span> &nbsp;${mv(D.tier.up, D.tier.move)}</div></span>
+    </div>
+    <p class="what pen">${D.what}</p>
+  </div>`;
+
+  const count = `<div class="count">${burst(18, 96, 82, v("--act"), 1.6)}
+    <div class="in"><div class="wk pen">${dl.week} deadline</div>
+      <div class="time fat">${dl.count.map(([n, u]) => `${n}<i>${u}</i>`).join("")}</div>
+      <div class="when">${dl.when}</div></div></div>`;
+
+  const note = `<section class="sheet note">${pin("left:46%")}
+    <div class="keys"><a class="key fill" href="#">Pick Team</a><a class="key" href="#">Transfers</a></div>
+    <div class="row"><span class="lab pen">Free transfers</span><span class="r fig" style="font-size:22px">${dl.freeTransfers}</span></div>
+    ${warns.map((p) => `<a class="row warn" href="#">${H.mark("warn", 26)}${pl(p.team, p.name)}<span class="stk-ns">${p.news}</span><span class="r fig">${p.newsDay} ›</span></a>`).join("")}
+    <div class="next"><span class="lab pen">Next</span>
+      ${dl.next.map(([w, d]) => `<div class="row"><b>${w}</b><span class="r">${d}</span></div>`).join("")}</div>
+  </section>`;
+
+  const player = (p) => `<div class="p">
+    <div class="hang"><i class="peg a"></i><i class="peg b"></i><img class="shirt" src="${H.shirt(p.team)}" alt="${p.team} shirt">
+      ${p.captain ? '<span class="cap" aria-label="Captain">C</span>' : ""}${p.news ? `<span class="stk-ns">${p.news}</span>` : ""}</div>
+    <div class="role pen">${icon(p.slot, 30)}${H.ROLE_NAME[p.slot]}${lck ? ` <span class="hg">${H.ROLE_HANGUL[p.slot]}</span>` : ""}</div>
+    <div class="team"><img src="${H.crest(p.team)}" alt="">${chip(p.team)}${p.team}${p.role ? ` · ${p.role}` : ""}</div>
+    <div class="name fat${p.name.length > 8 ? " long" : ""}">${p.name}</div>
+    <div class="vs pen">v ${p.v.join(", ")}</div>
+  </div>`;
+  const lineup = `<section class="sheet lineup">${pin("left:28px")}${pin("left:52%")}
+    <h2 class="ttl fat">${dl.week} lineup</h2>
+    <div class="line"><svg class="rope" viewBox="0 0 1000 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 C 160 22, 330 4, 500 14 S 840 22, 1000 6" fill="none" stroke="${INK}" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+      ${D.lineup.map(player).join("")}</div>
+    <div class="bench"><i class="tape"></i><span class="bt fat">Bench</span>
+      ${D.bench.map((b) => `<span class="b"><span class="n">${b.order}</span><img src="${H.shirt(b.team)}" alt="">${icon(SLOT[b.role], 28)}<span class="rl pen">${b.role}</span>${pl(b.team, b.name)}</span>`).join("")}</div>
+  </section>`;
+
+  const sf = (kind, lab, p) => `<div class="row">${H.mark(kind, 28)}<span class="lab pen">${lab}</span>${pl(p.team, p.name)}<span class="r pts fig">${p.pts}</span><span class="own">${p.owned}</span></div>`;
+  const last = `<section class="sheet last">${pin("left:30px")}<i class="blob"></i>
+    <div class="hd"><h2 class="ttl two fat">${lw.week}</h2><a class="more" href="#">Points ›</a></div>
+    <div class="big"><span class="total fat">${lw.total}</span><span class="final">${lw.state}</span>
+      <div class="side pen"><div>Average<b>${lw.average}</b></div><div>Highest<b>${lw.highest}</b></div></div></div>
+    <div class="cols pen"><span>Pts</span><span>Owned</span></div>
+    ${sf("star", "Star", lw.star)}${sf("flop", "Flop", lw.flop)}
+  </section>`;
+
+  const days = [];
+  D.series.forEach(([d, a, b, t]) => { let g = days.find((x) => x.d === d); if (!g) days.push((g = { d, m: [] })); g.m.push([a, b, t]); });
+  const series = `<section class="sheet series">${pin("left:44%")}
+    <div class="hd"><h2 class="ttl fat">${dl.week} series</h2></div>
+    ${days.map((g) => `<div class="day"><span class="d fat">${g.d}</span><div>${g.m.map(([a, b, t]) =>
+      `<div class="match"><img src="${H.crest(a)}" alt="">${a}<span class="v">v</span>${b}<img src="${H.crest(b)}" alt=""><span class="t">${t}</span></div>`).join("")}</div></div>`).join("")}
+  </section>`;
+
+  const follow = `<section class="sheet follow">${pin("right:30px")}
+    <div class="hd"><h2 class="ttl two fat">Following</h2><span class="pen" style="font-size:21px">${fo.week}</span></div>
+    ${fo.rows.map(([n, s, p]) => `<div class="row"><span class="who">${n}</span><span class="ser pen">${s}</span><span class="pts fig">${p}</span><a class="cj" href="#">Cheer / Jeer ›</a></div>`).join("")}
+    <div class="led"><i class="tape l"></i><i class="tape r"></i><div class="led-face">${fo.led}</div></div>
+    <div class="foot"><div class="by pen">${fo.ledBy}</div><a class="more" href="#">Following ›</a></div>
+  </section>`;
+
+  const stk = (bg, mk, lab, p, wide) => `<div class="stk${wide ? " wide" : ""}">${bg}<div class="in"><span class="mk">${mk}</span><span class="lab pen">${lab}</span>
+    <span>${pl(p.team, p.name)}${p.yours ? '<i class="mine" aria-label="Yours"></i>' : ""}</span><span class="f fat">${p.fig}</span></div></div>`;
+  const allm = `<section class="allm">
+    <h2 class="ttl fat">All managers</h2><span class="wk pen">${am.week}</span>
+    <div class="stickers">
+      ${stk(burst(14, 96, 84, ONE, 1.2), '<span class="c">C</span>', "Most captained", am.captained)}
+      ${stk(disc(TWO), H.mark("bought", 30), "Most bought", am.bought)}
+      ${stk(ticket(PAPER), H.mark("sold", 30), "Most sold", am.sold, true)}
+    </div></section>`;
+
+  const leagues = `<section class="sheet leagues">${pin("left:24px")}${pin("right:24px")}
+    <div class="hd"><h2 class="ttl fat">Leagues</h2><a class="more" href="#">All leagues ›</a></div>
+    ${D.leagues.map(([n, r, dir, m]) => `<div class="row"><span class="lg">${n}</span><span class="rk fig">${r}</span>${mv(dir > 0, m)}</div>`).join("")}
+  </section>`;
+
+  document.getElementById("app").innerHTML = bar +
+    `<div class="top"><div class="date fat" aria-hidden="true">${dateOrnament}</div>${head}${count}${note}</div>` +
+    lineup + `<div class="wall">${last}${series}${follow}${allm}${leagues}</div>` +
+    `<footer class="riot">${H.riot}</footer>`;
+})();
+</script>
+</body>
+</html>

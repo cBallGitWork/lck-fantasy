@@ -4,9 +4,9 @@ import { afterEach, vi } from "vitest";
 // private window's can. Tests run in node, which has no localStorage of its own.
 
 /** A storage holding `values`, by key; it keeps what is set. */
-export function keptStorage(values: Record<string, string> = {}): Pick<Storage, "getItem" | "setItem"> {
+export function keptStorage(values: Record<string, string> = {}): Pick<Storage, "getItem" | "setItem" | "removeItem"> {
   const kept = new Map(Object.entries(values));
-  return { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => void kept.set(key, value) };
+  return { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => void kept.set(key, value), removeItem: (key) => void kept.delete(key) };
 }
 
 /** A storage that throws on every read and write. */
@@ -23,6 +23,18 @@ export const blockedStorage: Pick<Storage, "getItem" | "setItem"> = {
 export function stubStorage(storage: Pick<Storage, "getItem" | "setItem">) {
   vi.stubGlobal("localStorage", storage);
 }
+
+/** Makes merely reading `localStorage` throw for the test, as a browser that blocks all site data does. */
+export function denyStorage() {
+  stubStorage(blockedStorage);
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    get: () => {
+      throw new Error("Access is denied for this document.");
+    },
+  });
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });

@@ -1,3 +1,4 @@
+import { cx } from "../util/cx";
 import "./Select.css";
 
 /** A choice from a list, 40px tall, edged: Settings' favourite team, country and time zone, and the
@@ -8,15 +9,18 @@ export function Select<T extends string>({
   options,
   onChange,
   empty,
+  locked,
 }: {
   label: string;
   value: T | null;
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
   empty?: string;
+  /** Greyed: it shows its value and can't be changed. */
+  locked?: boolean;
 }) {
   return (
-    <select className="select" aria-label={label} value={value ?? ""} onChange={(e) => onChange(e.target.value as T)}>
+    <select className={cx("select", locked && "key-off")} disabled={locked} aria-label={label} value={value ?? ""} onChange={(e) => onChange(e.target.value as T)}>
       {value === null && (
         <option value="" disabled>
           {empty}

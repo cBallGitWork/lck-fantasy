@@ -1,34 +1,22 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import { COUNTRIES } from "../../fixtures/managers";
 import { TEAMS as TEAM_NAMES, type TeamCode } from "../../fixtures/week3";
-import { browserStorage, browserZone, Empty, Loading, momentIn, PageFrame, PageHead, useDevState, useSignIn, weekName } from "../../parts";
+import { browserZone, Empty, Loading, momentIn, PageFrame, PageHead, useDevState, useFocusOnceLoaded, useSignIn, weekName, type SaveOutcome } from "../../parts";
 import { PATHS } from "../../paths";
 import { TERMS_VERSION } from "../../../shared/legal";
 import { REGION, REGION_SEASON } from "../../../shared/region";
 import { COMPETITION_ID, NAME_MAX, NEXT, PART_SQUAD, PLAYERS, RULES, TEAMS, WEEK } from "./fixtures";
-import { FrontDoorPage, type FrontDoorProps, type SavedTeam } from "./FrontDoorPage";
-import { forgetGuestSquad, keepGuestSquad, readGuestSquad } from "./guestSquad";
-import { countryFrom, EMPTY_SQUAD, guestPlayerOf } from "./rules";
-import { savedOrRefused, type SaveOutcome } from "./save";
+import { FrontDoor, type FrontDoorProps, type SavedTeam } from "./FrontDoor";
+import { forgetGuestSquad, forgetInviteCode, keepGuestSquad, keepInviteCode, onwardGo, readGuestSquad, readInviteCode, withStorage } from "./guestSquad";
+import { countryFrom, EMPTY_SQUAD, guestPlayerOf } from "./pick";
+import { savedOrRefused } from "./save";
 import { teamOption } from "./SignUp";
 import { SAVE_NOT_LIVE, WORDS } from "./words";
 
 export { SignedOutPage } from "./SignedOutWindow";
-
-/** Runs `run` on the browser's storage; where it is blocked (a private window), says so and goes on. */
-function withStorage<T>(run: (storage: Storage) => T, otherwise: T): T {
-  const storage = browserStorage();
-  if (storage === undefined) return otherwise;
-  try {
-    return run(storage);
-  } catch (error) {
-    console.error("The guest squad can't be kept in this browser:", error);
-    return otherwise;
-  }
-}
 
 /** The squad this browser kept, or none; a kept squad that can't be read is said, then forgotten (spec/09). */
 const keptSquad = () =>
@@ -42,7 +30,12 @@ const keptSquad = () =>
     return EMPTY_SQUAD;
   }, EMPTY_SQUAD);
 
-const forgetKept = () => withStorage(forgetGuestSquad, undefined);
+/** The account has a team: its guest squad and its invite have done their work. */
+const forgetKept = () =>
+  withStorage((storage) => {
+    forgetGuestSquad(storage);
+    forgetInviteCode(storage);
+  }, undefined);
 
 /** What both front doors share: the visitor's country, the kept squad, kept again on each change. */
 function useGuest() {
@@ -58,6 +51,7 @@ function useGuest() {
 
 /** The page while the players load, or with none to pick once the season's deadlines have all gone. */
 function Shut({ loading }: { loading: boolean }) {
+  useFocusOnceLoaded();
   return (
     <PageFrame screen="pick-team-signed-out" account={null}>
       <PageHead title={WORDS.title} hangul={WORDS.hangul} />
@@ -70,22 +64,33 @@ function Shut({ loading }: { loading: boolean }) {
  * The front door on the server (spec/09; Craig, 10 Dec 2026): its players, prices, teams and deadline
  * read from `frontDoor`, and Save team calls `saveNewTeam`. Points and Owned % show `–` and the list
  * sorts by price until the server keeps them (#678). A signed-in account that already has a team goes
- * to Pick Team, its guest squad dropped (spec/09, Signing in again).
+ * to Pick Team, its guest squad dropped (spec/09, Signing in again). A league link opened on the way
+ * sends the manager on to Join a league with its code in instead (spec/08, Private leagues). A closed
+ * test's invite link (`/invite/$code`) opens it too, its code kept for Save team to send (spec/10).
  */
 function ServerFrontDoor() {
   const guest = useGuest();
   const navigate = useNavigate();
+  const linkedInvite = useRouterState({
+    select: ({ matches }) => {
+      const match = matches.at(-1);
+      return match?.routeId === PATHS.invite ? match.params.code : undefined;
+    },
+  });
+  useEffect(() => {
+    if (linkedInvite) withStorage((storage) => keepInviteCode(storage, linkedInvite), undefined);
+  }, [linkedInvite]);
   const read = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
   // Once Save team is pressed, the account's new team is the cheer's to announce, not hasTeam's.
   const [saving, setSaving] = useState(false);
   const hasTeam = useQuery(api.signIn.store.hasTeam, guest.signIn.signedIn && !saving ? REGION_SEASON : "skip");
   const saveNewTeam = useMutation(api.signIn.store.saveNewTeam);
-  const toPickTeam = useCallback(() => void navigate({ to: PATHS.pickTeam }), [navigate]);
+  const onward = useCallback(() => void navigate(withStorage(onwardGo, { to: PATHS.pickTeam })), [navigate]);
   useEffect(() => {
     if (hasTeam !== true) return;
     forgetKept();
-    toPickTeam();
-  }, [hasTeam, toPickTeam]);
+    onward();
+  }, [hasTeam, onward]);
 
   const players = useMemo(() => read?.picks.map(guestPlayerOf) ?? [], [read]);
   if (read === undefined || hasTeam === true) return <Shut loading />;
@@ -94,13 +99,17 @@ function ServerFrontDoor() {
   const onSave = async ({ squad, answers }: SavedTeam): Promise<SaveOutcome> => {
     setSaving(true);
     const { teamName, favouriteTeam, country } = answers;
-    const outcome = await savedOrRefused(() => saveNewTeam({ ...REGION_SEASON, squad, teamName, favouriteTeam, country, agreedVersion: TERMS_VERSION }), browserZone());
+    const invite = linkedInvite ?? withStorage(readInviteCode, undefined);
+    const outcome = await savedOrRefused(
+      () => saveNewTeam({ ...REGION_SEASON, squad, teamName, favouriteTeam, country, agreedVersion: TERMS_VERSION, ...(invite && { invite }) }),
+      browserZone(),
+    );
     if ("saved" in outcome) forgetKept();
     else setSaving(false);
     return outcome;
   };
   return (
-    <FrontDoorPage
+    <FrontDoor
       {...guest}
       players={players}
       rules={read.rules}
@@ -112,7 +121,7 @@ function ServerFrontDoor() {
       deadline={{ local: momentIn(read.deadline, browserZone()) }}
       nameMax={read.nameMax}
       onSave={onSave}
-      onJoined={toPickTeam}
+      onJoined={onward}
     />
   );
 }
@@ -144,5 +153,5 @@ export function FrontDoorScreen() {
 }
 
 function MadeUpFrontDoor() {
-  return <FrontDoorPage {...MADE_UP} {...useGuest()} />;
+  return <FrontDoor {...MADE_UP} {...useGuest()} />;
 }

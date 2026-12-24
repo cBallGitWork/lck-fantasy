@@ -1,5 +1,5 @@
 import { MainAction, Modal } from "../../parts";
-import { rowsDeleted, type DeleteRow, type Deleting } from "./rules";
+import { rowsDeleted, type DeleteRow, type Deleting } from "./settings";
 import "./settings.css";
 import { deleteTeam, deleteTeamTitle, erased, stays, WORDS } from "./words";
 
@@ -10,8 +10,8 @@ import { deleteTeam, deleteTeamTitle, erased, stays, WORDS } from "./words";
  */
 export function DeleteSheet({
   deleting = "account",
-  teamName,
-  otherTeamName,
+  team,
+  otherTeam,
   region,
   rows,
   onBack,
@@ -19,9 +19,9 @@ export function DeleteSheet({
   onDownload,
 }: {
   deleting?: Deleting;
-  teamName: string;
+  team: string;
   /** The manager's team in the other region, if they have one. */
-  otherTeamName?: string;
+  otherTeam?: string;
   /** This region's name, as the team key reads it: `LCK`. */
   region: string;
   rows: DeleteRow[];
@@ -29,13 +29,13 @@ export function DeleteSheet({
   onDelete: () => void;
   onDownload: () => void;
 }) {
-  const teamOnly = deleting === "team" && otherTeamName !== undefined;
-  const goes = teamOnly || otherTeamName === undefined ? [teamName] : [teamName, otherTeamName];
+  const teamOnly = deleting === "team" && otherTeam !== undefined;
+  const goes = teamOnly || otherTeam === undefined ? [team] : [team, otherTeam];
   return (
     <Modal kind="sheet" title={teamOnly ? deleteTeamTitle(region) : WORDS.deleteTitle} onClose={onBack}>
       <p className="settings__lead">
         {erased(goes)}
-        {teamOnly && ` ${stays(otherTeamName)}`}
+        {teamOnly && ` ${stays(otherTeam)}`}
       </p>
       <ul className="settings__list">
         {rowsDeleted(rows, teamOnly ? "team" : "account").map((row) => (
@@ -47,13 +47,13 @@ export function DeleteSheet({
       </ul>
       <p className="settings__warn quiet">
         {WORDS.backups}{" "}
-        <button type="button" className="settings__inline-key" onClick={onDownload}>
+        <button type="button" className="settings__inline-key key-bare" onClick={onDownload}>
           {WORDS.download}
         </button>{" "}
         {WORDS.keepCopy}
       </p>
       <div className="settings__sheet-keys">
-        <button type="button" className="settings__text-key" onClick={onBack}>
+        <button type="button" className="settings__text-key key-bare" onClick={onBack}>
           {WORDS.back}
         </button>
         <MainAction onClick={onDelete}>{teamOnly ? deleteTeam(region) : WORDS.deleteAccount}</MainAction>

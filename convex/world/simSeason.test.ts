@@ -1,6 +1,8 @@
 import { convexTest } from "convex-test";
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { internal } from "../_generated/api";
+import { SIM_SETTING } from "../admin/clock";
+import { refusal } from "../refusal.setup";
 import schema from "../schema";
 import { modules } from "../test.setup";
 import { OE_2025_GAMES } from "../../tests/support/oe2025";
@@ -44,10 +46,11 @@ describe("simSeasonFile", () => {
     }
   });
 
-  test("knockouts loosen: 3 per team, unlimited transfers, ₩110m; every other stage 2 per team, ₩100m", () => {
-    const settings = (unlimited: boolean) => LCK_2026_SIM.stages!.filter((s) => s.unlimitedTransfers === unlimited).map((s) => [s.name, s.teamCap, s.budget]);
-    expect(settings(true)).toEqual([["Road to MSI", 3, 110_000_000], ["Playoffs", 3, 110_000_000]]);
-    expect(settings(false)).toEqual([["Rounds 1-2", 2, 100_000_000], ["Legend and Rise", 2, 100_000_000]]);
+  test("knockouts loosen: 3 per team, ₩110m; every other stage 2 per team, ₩100m; none has unlimited transfers", () => {
+    expect(LCK_2026_SIM.stages!.map((s) => [s.name, s.teamCap, s.budget, s.unlimitedTransfers])).toEqual([
+      ["Rounds 1-2", 2, 100_000_000, false], ["Road to MSI", 3, 110_000_000, false],
+      ["Legend and Rise", 2, 100_000_000, false], ["Playoffs", 3, 110_000_000, false],
+    ]);
   });
 });
 
@@ -62,6 +65,9 @@ describe("the sim's first prices (spec/02, The formula; Craig, 30 Nov 2026)", ()
     for (const g of [...gamesOfSplit(n)].sort((a, b) => a.startedAt - b.startedAt)) for (const p of g.players) if (!team.has(p.playerName)) team.set(p.playerName, p.teamId);
     return team;
   };
+  const IDS = simIds(SIM_PLAN.league);
+  /** Split 1's prices and line as the formula gives them. */
+  const SPLIT_1 = splitPrices(gamesOfSplit(1), [OE_2025_GAMES], IDS, LCK_2026_SIM.settings);
   const codeOf = new Map(lckTeams.teams.map((t) => [t.oeId, t.code]));
 
   test("each split starts on fresh prices: Split 1 from gameweek 1, Split 2 from its first, gameweek 12", () => {
@@ -95,21 +101,28 @@ describe("the sim's first prices (spec/02, The formula; Craig, 30 Nov 2026)", ()
   test("Split 2 is priced on 2026's Split 1 (75%) and 2025 (25%), on Split 2's rosters", () => {
     expect(SIM_PLAN.splits.length).toBe(2);
     expect(LCK_2026_SIM.settings.prices.seasonWeights).toEqual([0.75, 0.25]);
-    const ids = simIds(SIM_PLAN.league);
-    expect(split2.picks).toEqual(splitPrices(gamesOfSplit(2), [gamesOfSplit(1), OE_2025_GAMES], ids, LCK_2026_SIM.settings).picks);
-    expect(split1.picks).toEqual(splitPrices(gamesOfSplit(1), [OE_2025_GAMES], ids, LCK_2026_SIM.settings).picks);
+    expect(split2.picks).toEqual(splitPrices(gamesOfSplit(2), [gamesOfSplit(1), OE_2025_GAMES], IDS, LCK_2026_SIM.settings).picks);
+    expect(split1.picks).toEqual(SPLIT_1.picks);
   });
 
   test("each split's line and team strengths are kept with the season, so form is priced on the same line", () => {
-    const ids = simIds(SIM_PLAN.league);
-    const { line, teamShares } = splitPrices(gamesOfSplit(1), [OE_2025_GAMES], ids, LCK_2026_SIM.settings);
+    const { line, teamShares } = SPLIT_1;
     expect(LCK_2026_SIM.priceLines!.map((l) => l.split)).toEqual([1, 2]);
     expect(LCK_2026_SIM.priceLines![0]).toEqual({ split: 1, line, teamShares });
   });
 });
 
 describe("loadSimSeason", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  test("off the sim it is refused, so the load stops at its first step with nothing stored (DA-091)", async () => {
+    const t = convexTest(schema, modules);
+    expect(await refusal(t.mutation(internal.world.simSeason.loadSimSeason, {}))).toEqual({ rule: "notSim" });
+    expect(await t.run((ctx) => ctx.db.query("competitions").collect())).toEqual([]);
+  });
+
   test("the loaded season matches 2026's series count and results", async () => {
+    vi.stubEnv(SIM_SETTING, "true");
     const t = convexTest(schema, modules);
     await t.mutation(internal.world.simSeason.loadSimSeason, {});
     // A pair's unplaced game is named again each time a later day's load regroups that pair.

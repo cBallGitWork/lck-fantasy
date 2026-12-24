@@ -1,0 +1,60 @@
+// What Home alone reads (spec/12, Home; #817).
+import { describe, expect, test } from "vitest";
+import { api, internal } from "../_generated/api";
+import { MS_PER_DAY } from "../../shared/time";
+import { LCK } from "../world/season.fixture";
+import { BRO_SQUAD, T1_SQUAD, world } from "./pointsStore.fixture";
+
+const homeFacts = api.gameweeks.homeFacts.homeFacts;
+
+/** `world` with two managers, one on BRION and one on T1, gameweek 1's points stored and only the first `final` weeks final. */
+async function managed(final: number) {
+  const w = await world();
+  const { t, season, entry } = w;
+  const account = await t.run((ctx) => ctx.db.insert("users", {}));
+  await entry(account, BRO_SQUAD);
+  await entry("Bea", T1_SQUAD);
+  const { tally } = await t.mutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { season, gameweek: 1, cursor: null });
+  await t.mutation(internal.gameweeks.finishWeek.endWeek, { season, gameweek: 1, counted: [], last: false, tally });
+  const at = Date.now();
+  await t.run(async (ctx) => {
+    for (const row of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect()) {
+      // Gameweek 1's deadline has passed; the rest are a day apart from tomorrow.
+      await ctx.db.patch(row._id, { state: row.number <= final ? "final" : "toCome", ...(row.number > 1 && { deadline: at + (row.number - 1) * MS_PER_DAY }) });
+    }
+  });
+  const read = () => t.withIdentity({ subject: `${account}|session` }).query(homeFacts, LCK);
+  return { ...w, account, at, read };
+}
+
+describe("Home's own facts", () => {
+  test("the team, its favourite team's code and every deadline still to come", async () => {
+    const { account, at, read } = await managed(0);
+    const facts = (await read())!;
+    expect(facts).toMatchObject({ teamName: account, banner: null, favouriteTeam: "T1", simNow: null, starFlop: null });
+    expect(facts.deadlines[0]).toEqual({ split: 1, gameweek: 2, at: at + MS_PER_DAY });
+    expect(facts.deadlines.map((one) => one.gameweek)).not.toContain(1);
+  });
+
+  test("the last final gameweek's star and flop, named, with points and ownership from its stored figures", async () => {
+    const { t, read } = await managed(1);
+    const { starFlop } = (await read())!;
+    const figures = (await t.query(api.gameweeks.weekFigures.weekFigures, { ...LCK, gameweek: 1 }))!;
+    const worth = ({ points, effectiveOwnership }: { points: number; effectiveOwnership: number }) => points * (1 - effectiveOwnership);
+    expect(starFlop!.gameweek).toBe(1);
+    expect(starFlop!.stars.length).toBeGreaterThan(0);
+    expect(starFlop!.flops.length).toBeGreaterThan(0);
+    for (const star of starFlop!.stars) expect(worth(star)).toBeCloseTo(Math.max(...figures.picks.map(worth)));
+    for (const { key, team, name, ...rest } of [...starFlop!.stars, ...starFlop!.flops]) {
+      expect(figures.picks).toContainEqual(expect.objectContaining({ key, ...rest }));
+      expect([name, team].every((word) => word.length > 0)).toBe(true);
+    }
+  });
+
+  test("nobody without a team has any", async () => {
+    const { t } = await managed(0);
+    const other = await t.run((ctx) => ctx.db.insert("users", {}));
+    expect(await t.withIdentity({ subject: `${other}|session` }).query(homeFacts, LCK)).toBeNull();
+    await expect(t.query(homeFacts, LCK)).rejects.toThrow();
+  });
+});

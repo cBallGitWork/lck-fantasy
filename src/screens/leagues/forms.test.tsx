@@ -1,12 +1,15 @@
 // @vitest-environment node
+import { useState } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { dimCloses } from "../../parts/controls/Modal";
+import { firstClick } from "../../parts";
 import { expectInOrder, html, noop, plain, text } from "../../testing/render";
+import { Stepped } from "../../testing/steps";
 import { copy, CopyKeyFace, type CopyResult } from "./CopyKey";
 import { JOINABLE, LEAGUE_NAME_MAX, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_LEAGUE_TABLES, NEW_TABLE, PRIVATE_LEAGUE_CAP, REMOVED_FROM, SCORING_WEEKS } from "./fixtures";
 import { ELSEWHERE } from "./otherLeagues";
-import { codeOf, freeCode, joinBoxCode, joinLine, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague } from "./rules";
+import { codeOf, freeCode, joinBoxCode, joinLine, joinOutcome, makeLeague, nameReason, privateCount, removeManager, renameLeague, withLeague, withoutLeague, type OpenForm } from "./forms";
 import { CreatedSheet, CreateSheet, DeleteSheet, JoinSheet, LeaveSheet, RemoveSheet } from "./Sheets";
+import { useSheet } from "./useSheet";
 import { joinPausedTill, otherRegionCode, WORDS } from "./words";
 
 const MINE = MY_LEAGUES_NOW;
@@ -19,14 +22,14 @@ const disabledKey = (out: string, label: string) => new RegExp(`<button[^>]*disa
 
 describe("each sheet holds its picture's content in order", () => {
   test("create.html: name with its count, the week scoring starts, Back, Create, the private count", () => {
-    const sheet = <CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={TWO_OF_CAP} initialName={NEW_LEAGUE.name} onCreate={noop} onClose={noop} />;
+    const sheet = <CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={TWO_OF_CAP} initialName={NEW_LEAGUE.name} onCreate={resolves} onClose={noop} />;
     expectInOrder(text(sheet), ["✕", "Create a league", "Name", "11 / 30", "Counts from", "Week 3 · Wed 13 Jan", "Back", "Create", "Private leagues: 2 of 25"]);
     expect(html(sheet)).toContain('value="Office Rift"');
     expect(html(sheet)).toContain('maxLength="30"');
   });
 
   test("create.html: this week is chosen first, and later weeks follow", () => {
-    expectInOrder(html(<CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={TWO_OF_CAP} onCreate={noop} onClose={noop} />), [
+    expectInOrder(html(<CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={TWO_OF_CAP} onCreate={resolves} onClose={noop} />), [
       '<option value="3" selected="">Week 3',
       "Week 4 · Wed 20 Jan",
       "Week 5 · Wed 27 Jan",
@@ -34,18 +37,23 @@ describe("each sheet holds its picture's content in order", () => {
   });
 
   test("create.html: Create waits for a name", () => {
-    const empty = html(<CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={TWO_OF_CAP} onCreate={noop} onClose={noop} />);
+    const empty = html(<CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={TWO_OF_CAP} onCreate={resolves} onClose={noop} />);
     expect(empty).toContain("No name");
     expect(disabledKey(empty, "Create")).toBe(true);
   });
 
   test("spec/08: at the cap, Create and Join refuse and say why", () => {
-    const create = html(<CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={AT_CAP} initialName="Full" onCreate={noop} onClose={noop} />);
+    const create = html(<CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={AT_CAP} initialName="Full" onCreate={resolves} onClose={noop} />);
     expect(create).toContain("25 leagues already");
     expect(disabledKey(create, "Create")).toBe(true);
-    const join = html(<JoinSheet privates={AT_CAP} initialCode="GANK-4TQ1" onJoin={noop} onClose={noop} />);
+    const join = html(<JoinSheet privates={AT_CAP} initialCode="GANK-4TQ1" onJoin={resolves} onClose={noop} />);
     expect(join).toContain("25 leagues already");
     expect(disabledKey(join, "Join")).toBe(true);
+  });
+
+  test("Create and Join are forms, so Enter in their box, or a phone's Go, sends them (tests/browser.test.ts)", () => {
+    expect(html(<CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={TWO_OF_CAP} onCreate={resolves} onClose={noop} />)).toContain("<form>");
+    expect(html(<JoinSheet privates={TWO_OF_CAP} onJoin={resolves} onClose={noop} />)).toContain("<form>");
   });
 
   test("created.html: the name, its first week, the code with Copy code and Copy link, then Open league", () => {
@@ -55,13 +63,13 @@ describe("each sheet holds its picture's content in order", () => {
   });
 
   test("join.html: a code or link, Back, Join, the private count", () => {
-    const sheet = <JoinSheet privates={TWO_OF_CAP} initialCode="GANK-4TQ1" onJoin={noop} onClose={noop} />;
+    const sheet = <JoinSheet privates={TWO_OF_CAP} initialCode="GANK-4TQ1" onJoin={resolves} onClose={noop} />;
     expectInOrder(text(sheet), ["Join a league", "Code or link", "Back", "Join", "Private leagues: 2 of 25"]);
     expect(html(sheet)).toContain('value="GANK-4TQ1"');
   });
 
   test("join-bad.html: a code that finds nothing says the spec's line under the field, after the warning mark, the field edged", () => {
-    const sheet = html(<JoinSheet privates={TWO_OF_CAP} initialCode="NOPE" error={WORDS.noSuchCode} onJoin={noop} onClose={noop} />);
+    const sheet = html(<JoinSheet privates={TWO_OF_CAP} initialCode="NOPE" error={WORDS.noSuchCode} onJoin={resolves} onClose={noop} />);
     expect(plain(sheet)).toContain("No league with that code");
     expect(sheet).toContain("field__box--error");
     expect(sheet).toMatch(/<p [^>]*class="field__error"><svg class="warn-mark"/);
@@ -70,19 +78,19 @@ describe("each sheet holds its picture's content in order", () => {
   test("leave.html: the league, your rank of its size, Back, Leave on a red edge", () => {
     const sheet = <LeaveSheet name="Flol Discord" rank={14} size={86} onLeave={noop} onClose={noop} />;
     expectInOrder(text(sheet), ["Leave Flol Discord?", "14th of 86", "Back", "Leave"]);
-    expect(html(sheet)).toContain('class="outlined-key outlined-key--ends"');
+    expect(html(sheet)).toContain('class="outlined-key key-outlined outlined-key--ends"');
   });
 
   test("remove.html: the team, that they can't rejoin, Back, Remove on a red edge (spec/08)", () => {
-    const sheet = <RemoveSheet teamName="Zeus Juice" onRemove={noop} onClose={noop} />;
+    const sheet = <RemoveSheet team="Zeus Juice" onRemove={noop} onClose={noop} />;
     expectInOrder(text(sheet), ["Remove Zeus Juice?", "They can't rejoin.", "Back", "Remove"]);
-    expect(html(sheet)).toContain('class="outlined-key outlined-key--ends"');
+    expect(html(sheet)).toContain('class="outlined-key key-outlined outlined-key--ends"');
   });
 
   test("delete.html: the league, its size and first week, Back, Delete league on a red edge, never gold", () => {
     const sheet = <DeleteSheet name="Pub League" size={12} scoringFrom={1} onDelete={noop} onClose={noop} />;
     expectInOrder(text(sheet), ["Delete Pub League?", "12 managers · scoring from Week 1", "Back", "Delete league"]);
-    expect(html(sheet)).toContain('class="outlined-key outlined-key--ends"');
+    expect(html(sheet)).toContain('class="outlined-key key-outlined outlined-key--ends"');
     expect(html(sheet)).not.toContain("main-action");
     expect(text(<DeleteSheet name="Office Rift" size={1} scoringFrom={3} onDelete={noop} onClose={noop} />)).toContain("1 manager · scoring from Week 3");
   });
@@ -178,11 +186,31 @@ describe("copying a code or link", () => {
   });
 });
 
+describe("the sheet over the page", () => {
+  test("closes as the page moves to another league, and stays open while it doesn't", () => {
+    const seen: OpenForm[] = [];
+    let page: { sheet: ReturnType<typeof useSheet>; moveTo: (league: string) => void };
+    const usePage = () => {
+      const [league, moveTo] = useState("pub-league");
+      page = { sheet: useSheet(league, null), moveTo };
+      return null;
+    };
+    const look = () => seen.push(page.sheet.form);
+    html(<Stepped draw={usePage} steps={[() => page.sheet.open({ kind: "join" }), look, () => page.moveTo("flol-discord"), look]} />);
+    expect(seen).toEqual([{ kind: "join" }, null]);
+  });
+});
+
 describe("a sheet's dim", () => {
   test("closes on a click, but not on a double-click's second, which lands on the sheet the first opened", () => {
-    expect(dimCloses(1)).toBe(true);
-    expect(dimCloses(0)).toBe(true);
-    expect(dimCloses(2)).toBe(false);
+    const closes = (detail: number) => {
+      const onClose = vi.fn();
+      firstClick(onClose)({ detail });
+      return onClose.mock.calls.length === 1;
+    };
+    expect(closes(1)).toBe(true);
+    expect(closes(0)).toBe(true);
+    expect(closes(2)).toBe(false);
   });
 });
 
@@ -214,7 +242,7 @@ describe("Join's three outcomes (spec/08, Private leagues)", () => {
     expect(joinBoxCode()).toBe("");
     expect(joinBoxCode("gank-4tq1")).toBe("GANK-4TQ1");
     expect(joinBoxCode(undefined, "GANK-4TQ9")).toBe("GANK-4TQ9");
-    const empty = html(<JoinSheet privates={TWO_OF_CAP} initialCode={joinBoxCode()} onJoin={noop} onClose={noop} />);
+    const empty = html(<JoinSheet privates={TWO_OF_CAP} initialCode={joinBoxCode()} onJoin={resolves} onClose={noop} />);
     expect(empty).toContain("No code");
     expect(disabledKey(empty, "Join")).toBe(true);
   });

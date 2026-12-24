@@ -3,14 +3,13 @@ import type { TeamCode } from "../../fixtures/week3";
 import type { Score, StripNext, StripPast } from "../../parts";
 import type { CardFrom } from "../../paths";
 import type { RoleKey } from "../../rift";
-import { TABS } from "./words";
+import type { TABS } from "./words";
 
 /** Where the card was opened: from Pick Team it can transfer the coach out; from Points, or any other page, it only compares. */
 export type CoachFrom = CardFrom;
 
 /** The card's tabs, in order (`words.ts`). */
-export const COACH_TABS = TABS;
-export type CoachTab = (typeof COACH_TABS)[number];
+export type CoachTab = (typeof TABS)[number];
 
 /** A place among the coaches, written 1st, 2nd, 3rd. */
 export type Rank = number;
@@ -96,6 +95,7 @@ export interface CoachWeek {
 }
 
 export interface FixtureRow {
+  id: string;
   week: number;
   day: string;
   opponent: TeamCode;
@@ -104,6 +104,7 @@ export interface FixtureRow {
 }
 
 export interface HistoryRow {
+  id: string;
   week: number;
   day: string;
   opponent: TeamCode;

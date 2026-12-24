@@ -221,7 +221,7 @@ export function biggestMultikill(killTimes: readonly (number | null)[]): number 
 }
 
 /** The game's length so far: its first frame with gold to its last. */
-function liveLengthSeconds(reading: LiveReading): number {
+export function liveLengthSeconds(reading: LiveReading): number {
   return reading.startedAt === null ? 0 : Math.round((reading.lastFrameAt - reading.startedAt) / MS_PER_SECOND);
 }
 

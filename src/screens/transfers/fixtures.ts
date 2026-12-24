@@ -12,20 +12,22 @@ import {
   playerId,
   rankAmong,
   roleCount,
-  seriesPlayedBy,
   statsOf,
   STATS_PLAYERS,
   TEAM_CAP,
   WEEK4_DEADLINE,
   WEEK4_FREE_TRANSFERS,
   WEEK4_SERIES,
+  WEEK5_DEADLINE,
   type TeamCode,
 } from "../../fixtures/week3";
-import { mToWon, sum, timeIn } from "../../parts";
-import { weekPointsOf } from "../../fixtures/players";
+import { mToWon, sum, timeIn, weekName } from "../../parts";
+import { last3PlayedBy, weekPointsOf } from "../../fixtures/players";
 import { SEASON_PLAYERS } from "../stats/fixtures";
-import type { CardFacts } from "./types";
-import { EMPTY_PLAN, type Confirm, type Fixture, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./rules";
+import type { CardFacts } from "./card";
+import type { Confirm } from "./confirm";
+import { EMPTY_PLAN, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
+import type { Fixture } from "./weekAgainst";
 import type { TransfersPageProps } from "./TransfersPage";
 
 
@@ -47,31 +49,15 @@ export const SQUAD: SquadPlayer[] = PICK_TEAM_SQUAD.map((p) => ({
   team: p.team,
   role: p.role,
   priceWon: mToWon(p.priceM),
-  weekPoints: weekPointsOf(p.name, 3),
-  form: p.form,
-  points: statsOf(p.name).points,
-  ownedPct: statsOf(p.name).ownedPct,
+  stats: { weekPoints: weekPointsOf(p.name, 3), form: p.form, points: statsOf(p.name).points, ownedPct: statsOf(p.name).ownedPct },
   mark: p.mark,
 }));
 
-/** A list player: his form follows from his season points, his Week 3 is every page's. */
-const player = (role: ListPlayer["role"], name: string, team: TeamCode, priceM: number, points: number, ownedPct: number): ListPlayer => ({
-  id: playerId(name),
-  name,
-  team,
-  role,
-  priceWon: mToWon(priceM),
-  weekPoints: weekPointsOf(name, 3),
-  form: formOf(points),
-  points,
-  ownedPct,
-});
-
-/** A player in Stats' list, with its price, season points and owned %. */
-const listed = (name: string) => {
-  const p = statsOf(name);
-  return player(p.role, p.name, p.team, p.priceM, p.points, p.ownedPct);
-};
+/** A player in Stats' list: his form follows from his season points, his Week 3 is every page's. */
+function listed(name: string): ListPlayer {
+  const { role, team, priceM, points, ownedPct } = statsOf(name);
+  return { id: playerId(name), name, team, role, priceWon: mToWon(priceM), stats: { weekPoints: weekPointsOf(name, 3), form: formOf(points), points, ownedPct } };
+}
 
 /** The picture's list (Stats' figures where Stats lists him), and Stats' coaches so the Coach can be sold too. */
 export const PLAYERS: ListPlayer[] = [
@@ -89,9 +75,7 @@ export const PLAYERS: ListPlayer[] = [
   listed("Clear"),
   listed("Clozer"),
   listed("Pollu"),
-  ...STATS_PLAYERS.filter((p) => p.role === "coach" && !SQUAD.some((s) => s.name === p.name)).map((p) =>
-    player("coach", p.name, p.team, p.priceM, p.points, p.ownedPct),
-  ),
+  ...STATS_PLAYERS.filter((p) => p.role === "coach" && !SQUAD.some((s) => s.name === p.name)).map((p) => listed(p.name)),
 ];
 
 /** The picture's zone, London, where the confirms' times are read. */
@@ -133,15 +117,12 @@ const WEEK5_FIRST: { teams: [TeamCode, TeamCode]; day: string }[] = [
 
 /** His last three series and his points in each, every page's: T1 v DK so far. */
 const last3Of = (name: string, team: string): CardFacts["last3"] =>
-  seriesPlayedBy(name)
-    .slice(-3)
-    .map(({ series, points }) => ({ points, opponent: opponent(series, team) }));
+  last3PlayedBy(name).map(({ series, points }) => ({ points, opponent: opponent(series, team) }));
 
 /** His next 3: the week's series, then Week 5's first. */
 function next3Of(team: string): CardFacts["next3"] {
-  const week4 = seriesOf(WEEK4_SERIES, team).map((s) => ({ opponent: opponent(s, team), day: s.day }));
   const week5 = WEEK5_FIRST.filter((s) => s.teams.includes(team as TeamCode)).map((s) => ({ opponent: s.teams.find((t) => t !== team) ?? team, day: s.day }));
-  return [...week4, ...week5].slice(0, 3);
+  return [...(FIXTURES[team] ?? []), ...week5].slice(0, 3);
 }
 
 /** A person's card figures: Stats' season lines for a player, his ranks among his role, his series. */
@@ -174,9 +155,10 @@ function cardOf(p: ListPlayer): CardFacts {
 export const TRANSFERS_PICTURE: TransfersPageProps = {
   account: SIGNED_IN,
   competition: COMPETITION,
-  week: "Week 4",
+  week: weekName(4),
   lastWeek: 3,
   deadline: WEEK4_DEADLINE,
+  nextDeadline: WEEK5_DEADLINE,
   squad: SQUAD,
   players: PLAYERS,
   rules: RULES,

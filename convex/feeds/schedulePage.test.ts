@@ -10,7 +10,10 @@ describe("reading lolesports.com's league page", () => {
     const lyonGen = series.find((s) => s.matchId === LYON_GEN.matchId)!;
     expect(lyonGen).toEqual({
       matchId: LYON_GEN.matchId,
+      teams: LYON_GEN.teams,
       startsAt: Date.UTC(2026, 9, 25, 22),
+      wins: [1, 2],
+      bestOf: 3,
       over: true,
       games: LYON_GEN.games.map((esportsGameId, i) => ({ esportsGameId, number: i + 1 })),
     });
@@ -24,6 +27,14 @@ describe("reading lolesports.com's league page", () => {
   test("a series to come isn't over, and carries its games' ids before they start", () => {
     const [series] = readSchedulePage(pageOf(toCome()), SCHEDULE_LEAGUE);
     expect(series).toMatchObject({ over: false, games: [{ esportsGameId: LYON_GEN.games[0] }, {}, {}] });
+  });
+
+  test("a side whose team isn't settled has no code", () => {
+    const undecided = toCome();
+    undecided.matchTeams[1]!.code = "TBD";
+    const noTeams = { ...toCome(), matchTeams: null };
+    const teams = (event: unknown) => readSchedulePage(pageOf(event), SCHEDULE_LEAGUE)[0]!.teams;
+    expect([teams(undecided), teams(noTeams)]).toEqual([[LYON_GEN.teams[0], null], [null, null]]);
   });
 
   // Craig, 2 Dec 2026 (#34): a series is over once won, or all its games are done.

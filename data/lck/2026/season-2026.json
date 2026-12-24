@@ -45,7 +45,7 @@
       "freePerGameweek": 1,
       "bankCap": 3,
       "hitPoints": 6,
-      "freeAfterUnlimited": 2,
+      "freeAfterUnlimited": 3,
       "reopenDays": 14,
       "loadingMinutes": 60
     },
@@ -63,9 +63,8 @@
         "perSplit": 1
       },
       {
-        "name": "Coach Diff",
-        "effect": "coachMultiplier",
-        "multiplier": 3,
+        "name": "Remake",
+        "effect": "freeTransfers",
         "perSplit": 1
       }
     ],
@@ -79,6 +78,9 @@
       "pageSize": 50,
       "top": 5,
       "around": 2
+    },
+    "yourWeek": {
+      "picks": 3
     },
     "tierCutoffs": [
       {
@@ -245,7 +247,8 @@
       "replaySeconds": 60
     },
     "settled": {
-      "fetchEveryHours": 3
+      "fetchEveryHours": 3,
+      "finalAfterHours": 0
     },
     "writeLimits": {
       "saves": {
@@ -395,7 +398,7 @@
       "split": 1,
       "teamCap": 3,
       "budget": 110000000,
-      "unlimitedTransfers": true
+      "unlimitedTransfers": false
     },
     {
       "name": "Legend and Rise",
@@ -409,7 +412,7 @@
       "split": 2,
       "teamCap": 3,
       "budget": 110000000,
-      "unlimitedTransfers": true
+      "unlimitedTransfers": false
     }
   ],
   "gameweeks": [

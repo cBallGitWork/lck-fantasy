@@ -1,9 +1,9 @@
 import { Fragment } from "react";
-import { Cake, cx, firstClick, formatWon, oneDecimal, Panel, TeamCode, weekName } from "../../parts";
-import { ROLE_NAME, Shirt, type PersonRole } from "../../rift";
-import type { SlotHolder } from "./lineup";
-import { weekAgainst, type Fixture } from "./rules";
-import { keyFor, WORDS } from "./words";
+import { Cake, cx, firstClick, formatWon, NONE, oneDecimal, Panel, pointsOrNone, TeamCode, weekName } from "../../parts";
+import { keyFor, ROLE_NAME, Shirt } from "../../rift";
+import type { RoleGroup, SlotHolder } from "./lineup";
+import { weekAgainst, type Fixture } from "./weekAgainst";
+import { WORDS } from "./words";
 import "./SquadList.css";
 
 /**
@@ -20,10 +20,10 @@ export function SquadList({
   onShow,
   onTap,
 }: {
-  groups: { role: PersonRole; holders: SlotHolder[] }[];
+  groups: RoleGroup[];
   fixtures: Record<string, Fixture[]>;
-  /** The last week whose points the list shows. */
-  lastWeek: number;
+  /** The last week whose points the list shows; null in the first. */
+  lastWeek: number | null;
   /** Whose card shows. */
   shown: string | null;
   /** Bought and not yet confirmed. */
@@ -42,7 +42,7 @@ export function SquadList({
                 {i === 0 ? (
                   <>
                     <th />
-                    <th className="transfers__num">{weekName(lastWeek)}</th>
+                    <th className="transfers__num">{lastWeek === null ? WORDS.pts : weekName(lastWeek)}</th>
                     <th className="transfers__num">{WORDS.price}</th>
                     <th className="transfers__num">{WORDS.form}</th>
                     <th className="transfers__num">{WORDS.total}</th>
@@ -72,11 +72,11 @@ export function SquadList({
                     <td className="transfers__team quiet">
                       <TeamCode team={p.team} wide />
                     </td>
-                    <td className="transfers__num num">{p.weekPoints}</td>
+                    <td className="transfers__num num">{pointsOrNone(p.stats?.weekPoints)}</td>
                     <td className="transfers__num num">{formatWon(p.priceWon)}</td>
-                    <td className="transfers__num num">{oneDecimal(p.form)}</td>
-                    <td className="transfers__num num">{p.points}</td>
-                    <td>{weekAgainst(fixtures, p.team)}</td>
+                    <td className="transfers__num num">{p.stats ? oneDecimal(p.stats.form) : NONE}</td>
+                    <td className="transfers__num num">{pointsOrNone(p.stats?.points)}</td>
+                    <td>{weekAgainst(fixtures, p.team) || NONE}</td>
                     <td className="transfers__act">
                       <button
                         type="button"

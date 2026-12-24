@@ -1,8 +1,7 @@
-// What the Live page takes. The fixture feeds it until the backend does (#33, #34, #36).
+// What the Live page takes.
 import type { Stream } from "../../fixtures/streams";
-import type { TeamCode } from "../../fixtures/week3";
-import type { Score } from "../../parts";
-import type { IconKey, Mark } from "../../rift";
+import type { Countdown, Score } from "../../parts";
+import type { Mark, SlotKey } from "../../rift";
 
 /** The picker: the streams, the manager's pick, and what a chip or More ▾ does. */
 export interface Picker {
@@ -14,11 +13,11 @@ export interface Picker {
 interface Pick {
   id: string;
   name: string;
-  team: TeamCode;
-  role: IconKey;
+  team: string;
+  role: SlotKey;
   mark?: Mark;
-  /** His week points, the Captain ×1.5 included. */
-  points: number;
+  /** His week points, the Captain ×1.5 included; unset with no game yet. */
+  points?: number;
 }
 
 /** One of your players in the panel's series: this series' games beneath his name. */
@@ -37,27 +36,29 @@ export interface PanelPlayer extends Pick {
 export type RestPlayer = Pick;
 
 export interface WeekTotal {
+  week: number;
   total: number;
-  average: number;
-  highest: number;
-  /** The id of the manager with the week's Highest: Highest › opens his Points, as FPL's does. */
-  highestBy: string;
+  /** Null before anyone has scored: a dash, as Points. */
+  average: number | null;
+  /** The week's Highest and the id of the manager who has it: Highest › opens their team that week, as FPL's does, the number alone where they have no page (`by` null). */
+  highest: { points: number; by: string | null } | null;
   notFinal: boolean;
 }
 
-export interface PointsPanelData {
+export interface Panel {
   week: WeekTotal;
-  /** The series the panel's players are in; the scorebug carries its score. */
-  series: { home: TeamCode; away: TeamCode };
+  /** The series the panel's players are in; the scorebug carries its score. None before the week's first. */
+  series?: { home: string; away: string };
   players: PanelPlayer[];
   rest: RestPlayer[];
 }
 
 interface Bug {
-  home: TeamCode;
-  away: TeamCode;
+  home: string;
+  away: string;
   score: Score;
-  format: string;
+  /** `Bo3`, where it is known. */
+  format?: string;
   /** `Split 1 Week 3`. */
   stage: string;
 }
@@ -67,33 +68,40 @@ export interface LiveBug extends Bug {
   game: number;
 }
 
-/** The scorebug with nothing live: the last series, final. */
+/** The scorebug with nothing live: the week's last series played. */
 export interface FinalBug extends Bug {
   day: string;
+  /** Its points no longer move. */
+  final: boolean;
 }
 
 /** The next series on the idle stage, with a countdown to it. */
 export interface NextSeries {
-  home: TeamCode;
-  away: TeamCode;
+  home: string;
+  away: string;
   day: string;
-  stage: string;
-  format: string;
+  /** Unset for one in a later gameweek. */
+  stage?: string;
+  format?: string;
   local: string;
-  countdown: { hours: number; minutes: number };
+  countdown: Countdown;
 }
 
 export interface LiveNowProps {
+  account: string;
   bug: LiveBug;
-  panel: PointsPanelData;
+  panel: Panel;
   picker: Picker;
 }
 
 export type LiveDownProps = LiveNowProps;
 
 export interface LiveIdleProps {
-  next: NextSeries;
-  last: FinalBug;
-  panel: PointsPanelData;
+  account: string;
+  /** None once the season's last is over. */
+  next?: NextSeries;
+  /** None before the week's first. */
+  last?: FinalBug;
+  panel: Panel;
   picker: Picker;
 }

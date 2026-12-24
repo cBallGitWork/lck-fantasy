@@ -2,15 +2,16 @@
 // shapes (types.ts). Pure, so each is tested without a deployment.
 import { ConvexError } from "convex/values";
 import type { MyLeague, PageRefusal } from "../../../convex/leagues/page";
-import type { Standings as StandingsRead, StandingsLeague } from "../../../convex/leagues/standings";
+import type { Standings as StandingsRead } from "../../../convex/leagues/standings";
 import { firstPage, type FirstPageCut } from "../../../convex/leagues/tables";
-import { overallTier, type Tier } from "../../../convex/leagues/tiers";
+import type { WriteRefusal } from "../../../convex/signIn/writeLimits";
 import { HEADS, momentIn } from "../../parts";
-import { leagueJoinGo, pathTo } from "../../paths";
-import { REGION, SEASON_DATA, TIER_CUTOFFS } from "../../../shared/region";
-import { joinLine } from "./rules";
+import { leagueJoinGo, addressOf } from "../../paths";
+import { leagueName, myRow, tierOf } from "../../server/leagues";
+import { REGION, SEASON_DATA } from "../../../shared/region";
+import { joinLine } from "./forms";
 import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, ScoringWeek, StandingRow, Standings, TableTab } from "./types";
-import { atCap, supporters, WORDS } from "./words";
+import { atCap, leagueWritesTill, WORDS } from "./words";
 
 /** The season's tabs, from its splits in data/<region>. Overall's Legend and Rise groups aren't read
  *  from the server yet, so no tab is grouped. */
@@ -33,26 +34,6 @@ export function splitOf(tab: TableTab): number | undefined {
   return split.number;
 }
 
-/** A league's name as the page shows it: Overall, the country, `T1 supporters`, or a private league's own. */
-export function leagueName(league: MyLeague | StandingsLeague): string {
-  switch (league.kind) {
-    case "overall":
-      return WORDS.overall;
-    case "country":
-      return league.country;
-    case "team":
-      return supporters(league.team);
-    case "private":
-      return league.name;
-  }
-}
-
-/** Overall's tier for a rank on its whole season table of `ranked` managers; Unranked with no rank. */
-export const tierOf = (rank: number | null, ranked: number): Tier => overallTier(rank, ranked, TIER_CUTOFFS);
-
-/** Your row on a league's season table, or none before you hold a rank there. */
-const myRow = (read: StandingsRead | null | undefined) => read?.rows.find((row) => row.mine);
-
 /** A league's line in the list: its mark, and your rank and move from its season table (none until it
  *  has one, or while it loads). */
 export function summaryOf(league: MyLeague, seasonTable: StandingsRead | null | undefined): LeagueSummary {
@@ -60,7 +41,7 @@ export function summaryOf(league: MyLeague, seasonTable: StandingsRead | null | 
   const rank = mine?.rank ?? null;
   const mark: LeagueMark =
     league.kind === "overall"
-      ? { kind: "tier", tier: tierOf(rank, seasonTable?.rows.length ?? 0) }
+      ? { kind: "tier", tier: tierOf(mine, seasonTable?.rows.length ?? 0) }
       : league.kind === "country"
         ? { kind: "flag", country: league.country }
         : league.kind === "team"
@@ -75,7 +56,7 @@ export function rowsOf(read: StandingsRead, tiered: boolean): StandingRow[] {
   return read.rows.map((row) => ({
     rank: row.rank,
     move: row.move,
-    teamName: row.teamName,
+    team: row.teamName,
     // Blank, not an error: a manager has no name until their account brings one (convex/leagues/standings.ts).
     manager: row.manager ?? "",
     country: row.country,
@@ -84,7 +65,7 @@ export function rowsOf(read: StandingsRead, tiered: boolean): StandingRow[] {
     total: row.total,
     mine: row.mine,
     chase: row.chase,
-    tier: tiered ? tierOf(row.rank, read.rows.length) : undefined,
+    tier: tiered ? tierOf(row, read.rows.length) : undefined,
   }));
 }
 
@@ -102,18 +83,19 @@ export function pageWithMe(rows: readonly StandingRow[], pageSize: number): numb
 }
 
 /** A private league's link, as Copy link gives it: it opens Join a league with the code in (spec/08). */
-export const joinLink = (code: string) => new URL(pathTo(leagueJoinGo(code)), location.origin).href;
+export const joinLink = (code: string) => new URL(addressOf(leagueJoinGo(code)), location.origin).href;
 
-/** The line for a league action the server refused, in `zone`, the manager's: the cap, Join paused, or
- *  that it couldn't be done. Anything but a refusal is logged too, never only said (PHILOSOPHY.md). */
+/** The line for a league action the server refused, in `zone`, the manager's: the cap, Join paused, the
+ *  account's league-write limit, or that it couldn't be done. Anything but a refusal is logged too, never only said (PHILOSOPHY.md). */
 export function refusalLine(error: unknown, zone: string): string {
   if (!(error instanceof ConvexError)) {
     console.error("A league action failed:", error);
     return WORDS.actionFailed;
   }
-  const refusal = error.data as PageRefusal;
+  const refusal = error.data as PageRefusal | WriteRefusal;
   if (refusal.rule === "privateLeagueCap") return atCap(refusal.cap);
   if (refusal.rule === "joinPaused") return joinLine(refusal, zone);
+  if (refusal.rule === "tooManyWrites") return leagueWritesTill(momentIn(refusal.retryAt, zone));
   return WORDS.actionFailed;
 }
 

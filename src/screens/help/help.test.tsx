@@ -100,9 +100,33 @@ describe("Rules: every rule in groups that open and close", () => {
     expect(out).not.toContain("₩0.5m");
   });
 
-  test("Transfer rules: unlimited in every knockout stage, Road to MSI as well as the playoffs (spec/03-transfers.md:81; UI-402)", () => {
+  test("Transfer rules: 3 free in a split's second week, and every knockout stage, Road to MSI as well as the playoffs, like any other week (spec/03, Free transfers and Knockouts; UI-402)", () => {
     const out = plain(page("transfers"));
-    expectInOrder(out, ["Transfer rules", "Road to MSI and playoffs", "Unlimited, never cost points"]);
+    expectInOrder(out, ["Transfer rules", "Its second week", "3 free transfers", "Road to MSI and playoffs", "The same as any other week"]);
+  });
+
+  test("a buy-back is free only before the confirm; after it, Undo is the free way back (spec/03, Undoing a transfer; TR-080, TR-081)", () => {
+    const out = plain(page("undo"));
+    expectInOrder(out, ["buying him back before you confirm costs nothing", "buying him back is a new transfer", "To get him back for free, use Undo"]);
+    expect(out).not.toContain("before the deadline costs nothing");
+  });
+
+  test("Split 2 is a new pick from an empty squad; Flol fixes only the old team of someone who saves none (spec/03, Between the splits)", () => {
+    const out = plain(page("between-splits"));
+    expectInOrder(out, ["In Split 2 you pick your team again", "empty squad", "If you don't save a new team", "you keep your Split 1 team", "at no points cost"]);
+  });
+
+  test("the listed position is for squad places; kills and deaths go by the one played (spec/01, Roles; spec/05, The player table)", () => {
+    expect(plain(page("positions"))).toContain("In your squad, a player counts as the position his team lists him in");
+    expect(plain(page("scoring"))).toContain("Kills and deaths score by the position a player plays in that game");
+  });
+
+  test("a game over before the gold reading gives the winners the point (spec/05, The player table)", () => {
+    expect(plain(page("scoring"))).toContain("If a game ends before the gold lead is checked, everyone on the winning team gets the point for it.");
+  });
+
+  test("Ties gives every step in order (spec/08, Tables)", () => {
+    expectInOrder(plain(page("ties")), ["fewer transfers", "unlimited don't count", "Captains scored more", "lower team value", "team made first"]);
   });
 
   test("the Captain rule shows C and works ×1.5 rounding towards zero", () => {
@@ -112,11 +136,11 @@ describe("Rules: every rule in groups that open and close", () => {
     expect(plain(out)).toContain("There's no vice-captain.");
   });
 
-  test("the buffs are the season's three, with no Remake or Limitless anywhere", () => {
+  test("the buffs are the season's three, with no Coach Diff or Limitless anywhere", () => {
     const out = plain(page("buffs"));
-    expectInOrder(out, ["Bench Boost", "Double Captain", "both score ×2", "Coach Diff", "×3"]);
+    expectInOrder(out, ["Bench Boost", "Double Captain", "both score ×2", "Remake", "Free, unlimited transfers this week", "Play Bench Boost and Double Captain on Pick Team", "Play Remake on Transfers"]);
     for (const hash of [...GUIDE.map((g) => g.id), RULES_HASH]) {
-      expect(plain(page(hash))).not.toMatch(/Remake|Limitless/);
+      expect(plain(page(hash))).not.toMatch(/Coach Diff|Limitless/);
     }
   });
 });

@@ -2,6 +2,7 @@
 // format (`2–1`, `Bo3`, `G2`) stays in text/figures.ts.
 
 import type { Tier, TierName } from "../../convex/leagues/tiers";
+import { KOREAN } from "../../shared/region";
 import { PRODUCT } from "../paths";
 
 export const WORDS = {
@@ -46,7 +47,7 @@ export const VERSUS = "v";
 /** Who a team plays, in order: `v GEN, HLE`. */
 export const against = (opponents: readonly string[]) => `${VERSUS} ${opponents.join(", ")}`;
 
-/** `Max 2 from T1`: why a pick past the team cap is refused, on the front door and Transfers. */
+/** `Max 2 from T1`: why a pick past the team cap is refused, on the front door and Transfers, and why the front door's Save team is off over it. */
 export const teamFull = (cap: number, team: string) => `Max ${cap} from ${team}`;
 
 /** Two sides face to face: `Faker v Chovy`. */
@@ -58,13 +59,16 @@ export const birthdayBanner = (name: string) => `${name}'s birthday week`;
 /** A week's name: `Week 3`. */
 export const weekName = (week: number) => `Week ${week}`;
 
+/** A week's series' title, on Home and Perfect game: `Week 3 series`. */
+export const weekSeries = (week: number) => `${weekName(week)} series`;
+
 /** `EO 40%`: a player's effective ownership for the week, on Series and his card (Craig, 9 Dec 2026). */
 export const eoOf = (pct: string) => `EO ${pct}`;
 
 /** A week with its competition: `LCK Week 3`. */
 export const weekLine = (competition: string, week: number) => `${competition} ${weekName(week)}`;
 
-/** The column heads more than one table shows. */
+/** The column heads, panel titles and labels more than one screen shows. */
 export const HEADS = {
   pts: "Pts",
   owned: "Owned",
@@ -72,6 +76,8 @@ export const HEADS = {
   season: "Season",
   average: "Average",
   highest: "Highest",
+  /** Before a team's first deadline, on Points and Live. */
+  noPoints: "No points yet",
   player: "Player",
   role: "Role",
   series: "Series",
@@ -79,10 +85,57 @@ export const HEADS = {
   next: "Next",
   form: "Form",
   bench: "Bench",
+  week: "Week",
+  games: "Games",
+  perGame: "Per game",
+  pastSeasons: "Past seasons",
+  view: "View",
+  weeksSeries: "This week's series",
+  allLeagues: "All leagues",
+  freeTransfers: "Free transfers",
+  bank: "Budget",
+} as const;
+
+/** The words the player card and the coach card both show. */
+export const CARD_WORDS = {
+  compare: "Compare",
+  transferOut: "Sell",
+  price: "price",
+  fixtures: "Fixtures",
+  /** History: the price that week, on the week's first row. */
+  weekPrice: "Week price",
+  /** History: the week's points, on the week's first row. */
+  weekPts: "Week pts",
+  /** `Season · 2nd of 10 mids`: under the season's points. */
+  seasonPlace: (place: string) => `${HEADS.season}${DOT}${place}`,
+  /** `form · 2nd`, `owned · 1st`: after the figure in the meta line. */
+  formPlace: (place: string) => `form${DOT}${place}`,
+  ownedPlace: (place: string) => `owned${DOT}${place}`,
+  /** `+1,204 / −310 transfers this week`: the week's transfers in and out. */
+  transfersThisWeek: (inOut: string) => `${inOut} transfers this week`,
+} as const;
+
+/** The general leagues' names (spec/08): the one every manager is in, and a favourite team's (`T1 supporters`). */
+export const LEAGUE_NAME = { overall: "Overall", supporters: (team: string) => `${team} supporters` } as const;
+
+/** The scoring lines' names (spec/05) that Series and Stats both show. */
+export const SCORING_LINE = {
+  firstBlood: "First blood",
+  soloKills: "Solo kills",
+  steals: "Steals",
+  goldLead: "Gold lead at 15",
+  deathless: "Deathless",
+  firstTower: "First tower",
+  drakes: "Most drakes",
+  barons: "Most barons",
+  elders: "Most elders",
 } as const;
 
 /** Riot's Legal Jibber Jabber notice, word for word as its policy requires (spec/13, Shirts and crests). */
 export const RIOT_NOTICE = `${PRODUCT} was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.`;
+
+/** In place of a page that broke or whose script didn't load. */
+export const PAGE_FAILED = { title: "Page didn't load", line: "If it keeps happening, pick another page." } as const;
 
 /** The link a visitor with an account takes (spec/09, Signing in again). */
 export const LOG_IN = "Log in ›";
@@ -164,6 +217,9 @@ export const SPONSOR_CHEER = "Sponsor cheer for";
 /** `topping Pub League`: the league a sponsor's cheer went to the top of. */
 export const topping = (league: string) => `topping ${league}`;
 
+/** The cheer that ends a line, its region's own (spec/09, spec/16): the one `!` the voice allows. */
+export const FIGHTING = KOREAN ? "화이팅!" : "FIGHTING!";
+
 /** The only place a screen says Truck (plate.md, One name per thing): the credit's words. */
 export const TRUCK_HIRE = "Truck hire by";
 
@@ -200,3 +256,6 @@ export function tierHangul(tier: Tier): string | null {
   const { hangul } = TIER_WORDS[tier.tier];
   return tier.division === null ? hangul : `${hangul} ${tier.division}`;
 }
+
+/** A squad page once the season's last deadline has passed: nothing is left to pick. */
+export const SEASON_OVER = { title: "The season's over", line: "Every deadline has passed." } as const;

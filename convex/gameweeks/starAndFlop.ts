@@ -8,6 +8,9 @@ import { pickKey } from "../squads/squad";
  *  Captains under Double Captain 2 (spec/12, Home: "as it scored", Craig, 15 and 17 Nov 2026). */
 export type ManagerLineup = Pick<BuffLineup, "lineup" | "multipliers">;
 
+/** How many of the most owned, by effective ownership, the flop is picked from (spec/12, Home). */
+export const FLOP_POOL_SIZE = 10;
+
 interface StarAndFlopSettings {
   /** How many picks, highest effective ownership first, the flop is picked from. */
   flopPoolSize: number;
@@ -38,12 +41,7 @@ export function starAndFlop(
 ): StarAndFlop {
   // Weights stay as counts (a Captain 1.5) so the comparisons below are exact, not float shares.
   const weights = new Map<string, number>([...points.keys()].map((key) => [key, 0]));
-  for (const { lineup, multipliers } of managers) {
-    for (const { pick } of lineup) {
-      const key = pickKey(pick);
-      weights.set(key, (weights.get(key) ?? 0) + (multipliers.get(key) ?? 1));
-    }
-  }
+  for (const [key, { weight }] of weighPicks(managers)) weights.set(key, weight);
 
   const count = managers.length;
   const ownership = new Map<string, Ownership>();
@@ -52,27 +50,49 @@ export function starAndFlop(
   }
   if (count === 0) return { ownership, stars: [], flops: [] };
 
-  const picks = [...weights.keys()];
-  const weightOf = (key: string) => weights.get(key) ?? 0;
-  const pointsOf = (key: string) => points.get(key) ?? 0;
+  const picks = [...ownership.values()].map((owned) => ({ owned, points: owned.points, weight: weights.get(owned.key) ?? 0 }));
+  const { stars, flops } = pickStarAndFlop(picks, count, settings.flopPoolSize);
+  return { ownership, stars: stars.map((p) => p.owned), flops: flops.map((p) => p.owned) };
+}
 
+/** How `managers` hold each pick that counts for one of them, by `pickKey`: how many have him counting,
+ *  and that with each one's multiplier, a Captain 1.5: over the managers' count, his effective ownership. */
+export function weighPicks(managers: readonly ManagerLineup[]): Map<string, { counting: number; weight: number }> {
+  const held = new Map<string, { counting: number; weight: number }>();
+  for (const { lineup, multipliers } of managers) {
+    for (const { pick } of lineup) {
+      const key = pickKey(pick);
+      const { counting, weight } = held.get(key) ?? { counting: 0, weight: 0 };
+      held.set(key, { counting: counting + 1, weight: weight + (multipliers.get(key) ?? 1) });
+    }
+  }
+  return held;
+}
+
+/** What a pick is judged on: his points, and how much of the full weight has him. */
+interface Weighed {
+  points: number;
+  weight: number;
+}
+
+/** The star and flop among `picks`. `fullWeight` is every manager having him once: the managers'
+ *  count, or 100 for per cents. More than one only when still tied; empty with no picks. */
+export function pickStarAndFlop<T extends Weighed>(picks: readonly T[], fullWeight: number, flopPoolSize: number): { stars: T[]; flops: T[] } {
   // Star: the most points × (1 − effective ownership); a tie goes to the lower ownership.
-  const starScore = (key: string) => pointsOf(key) * (count - weightOf(key));
-  const stars = best(picks, (a, b) => starScore(b) - starScore(a) || weightOf(a) - weightOf(b));
+  const starScore = (p: T) => p.points * (fullWeight - p.weight);
+  const stars = best(picks, (a, b) => starScore(b) - starScore(a) || a.weight - b.weight);
 
   // Flop: the fewest points among the most owned; everyone tied at the pool's last place joins,
   // and a tie goes to the higher ownership.
-  const byOwnership = [...picks].sort((a, b) => weightOf(b) - weightOf(a));
-  const cutoff = byOwnership[Math.min(settings.flopPoolSize, byOwnership.length) - 1];
-  const pool = cutoff === undefined ? [] : byOwnership.filter((key) => weightOf(key) >= weightOf(cutoff));
-  const flops = best(pool, (a, b) => pointsOf(a) - pointsOf(b) || weightOf(b) - weightOf(a));
-
-  const toOwnership = (key: string) => ownership.get(key) as Ownership;
-  return { ownership, stars: stars.map(toOwnership), flops: flops.map(toOwnership) };
+  const byOwnership = [...picks].sort((a, b) => b.weight - a.weight);
+  const cutoff = byOwnership[Math.min(flopPoolSize, byOwnership.length) - 1];
+  const pool = cutoff === undefined ? [] : byOwnership.filter((p) => p.weight >= cutoff.weight);
+  const flops = best(pool, (a, b) => a.points - b.points || b.weight - a.weight);
+  return { stars, flops };
 }
 
-/** Every key that sorts first under `order`, ties included. */
-function best(keys: readonly string[], order: (a: string, b: string) => number): string[] {
-  const [first] = [...keys].sort(order);
-  return first === undefined ? [] : keys.filter((key) => order(key, first) === 0);
+/** Every pick that sorts first under `order`, ties included. */
+function best<T>(picks: readonly T[], order: (a: T, b: T) => number): T[] {
+  const [first] = [...picks].sort(order);
+  return first === undefined ? [] : picks.filter((p) => order(p, first) === 0);
 }

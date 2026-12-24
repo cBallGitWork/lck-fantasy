@@ -21,8 +21,11 @@ leagues and tables, on the same rules and the same pages.
   robin of best-of-threes for 10 teams, then the top 6 in a double-elimination playoff of
   best-of-fives (checked 18 Nov 2026).
 - Money is in euros, on the LCK's scale. Example: `€18.5m`.
-- The same pages and the same look as the LCK's, with the LEC's own culture: its own sponsors,
-  crests, shirts and words. No hangul and no Korean touches ([spec/13](13-korean-touches.md)).
+- The same pages and the same look as the LCK's, with the LEC's own culture: its own crests,
+  shirts and words. No hangul and no Korean touches ([spec/13](13-korean-touches.md)).
+- The LEC's crests and shirts are the approved pictures in `docs/design/approved/lec-crests/` and
+  `lec-shirts/` (Craig, 17 and 18 Nov 2026); its teams' kit colours are the shirts' (Craig, 21
+  Dec 2026).
 - The LEC's buffs and stage values are set once Craig has reviewed the 2027 Spring schedule and
   its roadtrips (see SPEC.md, Later).
 
@@ -33,8 +36,9 @@ leagues and tables, on the same rules and the same pages.
 - LEC weeks are uneven: a team can play one series in a week and another two. Every series a
   player plays that week counts, as FPL's double gameweeks. Example: in Spring 2026's first week,
   six teams played twice and four once.
-- The playoffs use the LCK's knockout rules: the team cap rises from 2 to 3, the budget is raised,
-  transfers are unlimited and every series counts ([spec/10](10-season-and-gameweeks.md#knockouts)).
+- The playoffs use the LCK's knockout rules: the team cap rises from 2 to 3, the budget to ₩110m,
+  transfers are the ordinary ones and every series counts
+  ([spec/10](10-season-and-gameweeks.md#knockouts)) (Craig, 21 Dec 2026).
   The values are data for the region.
 - A week with no series is no gameweek: the game waits, as the LCK's does over MSI.
 

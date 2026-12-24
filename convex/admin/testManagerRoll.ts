@@ -1,6 +1,7 @@
 // Who each test manager is (spec/10, The road to launch; Craig, 19 Nov 2026 on #400): his style, a
 // made-up manager and team name, his country and, in each region he plays, his favourite team. Pure,
 // and the same for test manager n on every run: data/testManagers.json holds every list and weight.
+import { oneOf } from "../../shared/seeded";
 import { sum } from "../../shared/sum";
 import { TEST_MANAGER_STYLES, type TestManagerStyle } from "./testManagers";
 
@@ -31,7 +32,7 @@ interface TestManagerRoll {
 
 /** The account a test manager signs up with: never shown to a manager. */
 const TEST_MANAGER_ACCOUNT = "test-manager-";
-const testManagerAccount = (n: number) => `${TEST_MANAGER_ACCOUNT}${n}`;
+export const testManagerAccount = (n: number) => `${TEST_MANAGER_ACCOUNT}${n}`;
 
 /** A test manager's number from his account, so his rolls come out the same on every run. */
 export function testManagerNumber(account: string): number {
@@ -69,11 +70,6 @@ export function rollTestManager(n: number, names: TestManagerNames, countries: W
  *  with none by `otherTeams`. */
 export const rollFavouriteTeam = (teams: readonly string[], weights: Weights, otherTeams: number, random: () => number) =>
   weighted(teams, weights, otherTeams, random);
-
-const oneOf = <T>(list: readonly T[], random: () => number): T => {
-  if (list.length === 0) throw new Error("A test manager's word list is empty.");
-  return list[Math.floor(random() * list.length)]!;
-};
 
 /** One of `keys`, each as likely as its weight, `otherwise` where it has none. */
 function weighted(keys: readonly string[], weights: Weights, otherwise: number, random: () => number): string {

@@ -6,14 +6,16 @@ import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
-import { raiseAlert } from "../admin/alerts";
-import { now } from "../admin/clock";
+import { raiseAlert, raiseAlerts } from "../admin/alerts";
+import { isSim, now } from "../admin/clock";
 import { requireSeason, requireSeasonById } from "../world/season";
 import { errorText } from "../helpers";
 import { parseLiveWindow, readWindow } from "./liveWindow";
-import { MS_PER_HOUR, MS_PER_SECOND } from "../../shared/time";
+import { MS_PER_HOUR, MS_PER_MINUTE, MS_PER_SECOND, SECONDS_PER_MINUTE } from "../../shared/time";
 
-const MINUTE_SECONDS = 60;
+/** How long after a game ends the league pages are read again: they carry who won it, which the feed
+ *  never says, so the score is right before the next game starts. */
+const SCORE_AFTER_MINUTES = 2;
 
 /** Starts reading a live game's feed, by the feed's game id: an admin pastes one in. A game already
  *  being read is left as it is; one that finished or went down starts again, its reading kept. */
@@ -29,7 +31,8 @@ export const watchLiveGame = internalMutation({
 export async function startWatching(ctx: MutationCtx, season: Id<"seasons">, esportsGameId: string, afterMs = 0) {
   const row = await liveRow(ctx, esportsGameId);
   const at = await now(ctx);
-  if (row !== null && (row.state === "polling" || (await stillChecked(ctx, row, at)))) return;
+  if (row?.state === "polling") return;
+  if (row?.state === "down" && stillChecked(row, (await liveSettings(ctx, row)).live, at)) return;
   const fields = { season, state: "polling" as const, since: at, lastError: undefined };
   if (row === null) await ctx.db.insert("liveFrames", { esportsGameId, readAt: null, reading: null, ...fields });
   else await ctx.db.patch(row._id, fields);
@@ -39,9 +42,7 @@ export async function startWatching(ctx: MutationCtx, season: Id<"seasons">, esp
 /** Whether a down game is still read: for its season's `stopAfterHours` from when reading began, the
  *  window a scheduled game is read in, so a feed that comes back carries on by itself (Craig, 9 Dec
  *  2026). */
-async function stillChecked(ctx: QueryCtx, row: Doc<"liveFrames">, at: number): Promise<boolean> {
-  if (row.state !== "down") return false;
-  const { live } = await liveSettings(ctx, row);
+function stillChecked(row: Doc<"liveFrames">, live: Doc<"seasons">["settings"]["live"], at: number): boolean {
   return at < row.since + live.stopAfterHours * MS_PER_HOUR;
 }
 
@@ -67,11 +68,18 @@ export const storeLiveRead = internalMutation({
     if (reading !== null && reading.lastFrameAt > (row.reading?.lastFrameAt ?? 0)) {
       // The first reading names any player with no lane opponent (spec/11, Live).
       if (row.reading === null) {
-        for (const message of reading.alerts) await raiseAlert(ctx, { kind: "noLaneOpponent", message, names: [esportsGameId] }, home);
+        await raiseAlerts(ctx, reading.alerts.map((message) => ({ kind: "noLaneOpponent", message, names: [esportsGameId], season: row.season })), home);
       }
       const state = reading.finished ? "finished" : "polling";
       await ctx.db.patch(row._id, { reading, readAt: at, state, lastError: undefined });
       if (state === "polling") await readAgain(ctx, esportsGameId, live.pollSeconds);
+      else await ctx.scheduler.runAfter(SCORE_AFTER_MINUTES * MS_PER_MINUTE, internal.outbound.schedulePage.readSchedules, {});
+      return;
+    }
+    // The sim's clock stands still while a replay plays, and its stored game won't change: one that can't
+    // be read is down at once and read no more, so it holds nothing up (spec/15, The clock).
+    if (isSim() && problem !== undefined) {
+      await stopReplay(ctx, row, problem);
       return;
     }
     // A game with no reading yet hasn't started, so it is never down (spec/11, Live).
@@ -83,18 +91,42 @@ export const storeLiveRead = internalMutation({
     // Already down: told once, and read on until its window is up.
     if (row.state === "down") {
       await ctx.db.patch(row._id, { lastError: problem });
-      if (await stillChecked(ctx, row, at)) await readAgain(ctx, esportsGameId, live.pollSeconds);
+      if (stillChecked(row, live, at)) await readAgain(ctx, esportsGameId, live.pollSeconds);
       return;
     }
     await ctx.db.patch(row._id, { state: "down", lastError: problem });
     const why = problem ?? row.lastError;
     const message =
-      `Live game ${esportsGameId}: the feed is down, no new reading for ${live.downAfterSeconds / MINUTE_SECONDS} minutes` +
+      `Live game ${esportsGameId}: the feed is down, no new reading for ${live.downAfterSeconds / SECONDS_PER_MINUTE} minutes` +
       `${why === undefined ? "" : ` (${why})`}. Its live points stay at the last reading until it comes back or the series is final.`;
-    await raiseAlert(ctx, { kind: "feedDown", message, names: [esportsGameId] }, home);
+    await raiseAlert(ctx, { kind: "feedDown", message, names: [esportsGameId], season: row.season }, home);
     await readAgain(ctx, esportsGameId, live.pollSeconds);
   },
 });
+
+/** A sim's replay that can't go on: down, with an alert, so it holds nothing up (spec/15, The clock). */
+export async function stopReplay(ctx: MutationCtx, row: Doc<"liveFrames">, problem: string): Promise<void> {
+  const { home } = await liveSettings(ctx, row);
+  const { esportsGameId, season } = row;
+  await ctx.db.patch(row._id, { state: "down", lastError: problem });
+  await raiseAlert(ctx, { kind: "feedDown", message: `Replay of game ${esportsGameId} stopped: ${problem}. Its points come from its settled stats.`, names: [esportsGameId], season }, home);
+}
+
+/** The games still being read. On the sim every live game is a replay; one whose feed went down has
+ *  raised its alert, so it holds nothing up. */
+export const beingRead = (ctx: QueryCtx) => ctx.db.query("liveFrames").withIndex("by_state", (q) => q.eq("state", "polling")).collect();
+
+/** On the sim, the series with a game still being replayed: its clock has already passed them, so a table or a
+ *  record counting one would give its result away. None on the real site, where a game being read has no stored result. */
+export async function replayingSeries(ctx: QueryCtx): Promise<ReadonlySet<Id<"series"> | undefined>> {
+  if (!isSim()) return new Set();
+  const held = (await beingRead(ctx)).map(async ({ esportsGameId }) => {
+    const game = await ctx.db.query("games").withIndex("by_oeId", (q) => q.eq("oeId", esportsGameId)).unique();
+    if (!game) console.error(`The game being replayed as ${esportsGameId} isn't stored: its series' result shows early.`);
+    return game?.series;
+  });
+  return new Set(await Promise.all(held));
+}
 
 export function liveRow(ctx: QueryCtx, esportsGameId: string) {
   return ctx.db.query("liveFrames").withIndex("by_esportsGameId", (q) => q.eq("esportsGameId", esportsGameId)).unique();

@@ -1,21 +1,26 @@
 import { useId, useState, type ReactNode } from "react";
 import { ALERT_KINDS } from "../../../convex/admin/alertKinds";
-import type { ListedAlert } from "../../../convex/admin/alerts";
+import type { AlertCounts, ListedAlert } from "../../../convex/admin/alerts";
 import type { RoleSpread } from "../../../convex/admin/priceSpread";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { Played, SimState } from "../../../convex/admin/sim";
-import { DOT, Empty, ErrorState, formatWon, Loading, momentIn, NONE, PageFrame, PageHead, Select, Table, TabPanel, Tabs } from "../../parts";
+import { DOT, Empty, ErrorState, Field, formatWon, Loading, Modal, momentIn, NONE, OutlinedKey, PageFrame, PageHead, Select, SheetKeys, Table, TabPanel, Tabs } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
-import { TABS, WORDS, type AdminTab } from "./words";
+import { TAB_NAMES, TABS, WORDS, type AdminTab } from "./words";
 import "./admin.css";
 
 /** A read from the server: undefined while loading, else its value or why it failed. */
 export type Read<T> = T | undefined | Error;
 
+/** What was thrown, as an Error the page can say. */
+export const asError = (thrown: unknown): Error => (thrown instanceof Error ? thrown : new Error(String(thrown)));
+
 export type Alert = ListedAlert;
-export type Press = "nextDay" | "playToEnd";
+export type Press = "nextDay" | "weekEnd" | "playToEnd";
 /** A press, from the sim's moment the page showed when it was pressed. */
 type OnPress = (press: Press, at: number) => Promise<Played>;
+/** Start signs up that many test managers; Wipe clears the run. */
+export type Run = { onStart: (managers: number) => Promise<unknown>; onWipe: () => Promise<unknown> };
 
 /** A moment as the Sim page shows it, in the admin's own zone with no label: `Thu 15 Jan 12:00am`, or the day alone. */
 export function simMoment(at: number, zone: string, withTime = true): string {
@@ -31,9 +36,21 @@ export function playedLine(played: Played, zone: string): string {
 
 /** Why the admin section is shut, and, signed out, a key for each sign-in open on the deployment: an
  *  admin signs in like any manager (#617). */
-export function Shut({ line, providers = [], onSignIn }: { line: string; providers?: readonly string[]; onSignIn?: (provider: string) => void }) {
+export function Shut({
+  line,
+  providers = [],
+  failed,
+  onSignIn,
+}: {
+  line: string;
+  providers?: readonly string[];
+  /** Why the last sign-in pressed didn't start. */
+  failed?: Error;
+  onSignIn?: (provider: string) => void;
+}) {
   return (
     <div className="admin__shut">
+      {failed && <Failed error={failed} />}
       <p>{line}</p>
       {providers.length > 0 && (
         <div className="admin__presses">
@@ -52,45 +69,86 @@ function Failed({ error }: { error: Error }) {
   return <ErrorState title={WORDS.failed} line={error.message} />;
 }
 
-function Sim({ state, onPress, zone }: { state: Read<SimState>; onPress: OnPress; zone: string }) {
+function Sim({ state, onPress, onStart, onWipe, zone }: { state: Read<SimState>; onPress: OnPress; zone: string } & Run) {
   const [pressing, setPressing] = useState(false);
-  const [result, setResult] = useState<Read<Played>>();
+  const [result, setResult] = useState<Read<string>>();
+  const [managers, setManagers] = useState<string>();
+  const [wiping, setWiping] = useState(false);
   if (state === undefined) return <Loading rows={2} />;
   if (state instanceof Error) return <Failed error={state} />;
   if (!state.sim) return <Empty title={WORDS.notSim} />;
   if (state.now === null) return <Empty title={WORDS.notStarted} />;
   const at = state.now;
-  const press = async (which: Press) => {
+  const press = async (send: () => Promise<string>) => {
     setPressing(true);
     setResult(undefined);
     try {
-      setResult(await onPress(which, at));
+      setResult(await send());
     } catch (e) {
-      setResult(e instanceof Error ? e : new Error(String(e)));
+      setResult(asError(e));
     } finally {
       setPressing(false);
     }
   };
-  // Greyed out while a press plays, until the day's replays are final, and once no game is left.
+  // Greyed out while a press plays, here or on the server, until the day's replays are final, and once no game is left, unless a gameweek that failed is left to run again.
+  const playing = pressing || state.playing;
   const replaying = state.replaying > 0;
-  const off = pressing || replaying || !state.gamesLeft;
+  const done = !state.gamesLeft && !state.weekLeft;
+  const off = playing || replaying || done;
+  const signUps = managers ?? String(state.start);
   return (
     <section className="admin__sim">
       <p>
         {WORDS.simDate}: <b className="num">{simMoment(state.now, zone)}</b>
       </p>
       <div className="admin__presses">
-        {(["nextDay", "playToEnd"] as const).map((which) => (
-          <button key={which} type="button" className="admin__press key-off" disabled={off} onClick={() => void press(which)}>
-            {WORDS[which]}
-          </button>
-        ))}
-        {pressing && <span className="quiet">{WORDS.pressing}</span>}
-        {!pressing && replaying && <span className="quiet">{WORDS.replaying(state.replaying)}</span>}
-        {!pressing && !replaying && !state.gamesLeft && <span className="quiet">{WORDS.noGamesLeft}</span>}
+        {state.start !== null ? (
+          <>
+            <Field label={WORDS.testManagers} type="number" min={1} max={state.start} value={signUps} onChange={(e) => setManagers(e.target.value)} />
+            <button
+              type="button"
+              className="admin__press key-off"
+              disabled={playing}
+              onClick={() => void press(() => onStart(Number(signUps)).then(() => WORDS.started(Number(signUps))))}
+            >
+              {WORDS.start}
+            </button>
+          </>
+        ) : (
+          (["nextDay", "weekEnd", "playToEnd"] as const).map((which) => (
+            <button key={which} type="button" className="admin__press key-off" disabled={off} onClick={() => void press(() => onPress(which, at).then((played) => playedLine(played, zone)))}>
+              {WORDS[which]}
+            </button>
+          ))
+        )}
+        <button type="button" className="admin__press key-off" disabled={playing} onClick={() => setWiping(true)}>
+          {WORDS.wipe}
+        </button>
+        {playing && <span className="quiet">{WORDS.pressing}</span>}
+        {!playing && replaying && <span className="quiet">{WORDS.replaying(state.replaying)}</span>}
+        {!playing && !replaying && done && <span className="quiet">{WORDS.noGamesLeft}</span>}
       </div>
-      {result instanceof Error ? <Failed error={result} /> : result && <p role="status">{playedLine(result, zone)}</p>}
+      {result instanceof Error ? <Failed error={result} /> : result && <p role="status">{result}</p>}
+      {wiping && <WipeSheet onClose={() => setWiping(false)} onWipe={() => void press(() => onWipe().then(() => WORDS.wiping))} />}
     </section>
+  );
+}
+
+/** Wipe's confirm: what goes, for good. */
+export function WipeSheet({ onClose, onWipe }: { onClose: () => void; onWipe: () => void }) {
+  const wipe = () => {
+    onClose();
+    onWipe();
+  };
+  return (
+    <Modal kind="sheet" title={WORDS.wipeTitle} onClose={onClose}>
+      <p>{WORDS.wipeLine}</p>
+      <SheetKeys onBack={onClose}>
+        <OutlinedKey ends onClick={wipe}>
+          {WORDS.wipe}
+        </OutlinedKey>
+      </SheetKeys>
+    </Modal>
   );
 }
 
@@ -101,7 +159,7 @@ function Alerts({ alerts, onClose, zone }: { alerts: Read<Alert[]>; onClose: (id
   if (alerts.length === 0) return <Empty title={WORDS.noAlerts} />;
   const close = (id: string) => {
     setCloseFailed(undefined);
-    onClose(id).catch((e: unknown) => setCloseFailed(e instanceof Error ? e : new Error(String(e))));
+    onClose(id).catch((e: unknown) => setCloseFailed(asError(e)));
   };
   return (
     <>
@@ -147,7 +205,8 @@ const movers = (list: { name: string; won: number }[]) => (list.length === 0 ? W
 function Report({ report, onSeason }: { report: Read<SeasonReport>; onSeason?: (year: number) => void }) {
   if (report === undefined) return <Loading rows={3} />;
   if (report instanceof Error) return <Failed error={report} />;
-  const { openAlerts, mismatches, prices } = report;
+  const { openAlerts, siteAlerts, mismatches, prices } = report;
+  const byKind = (counts: AlertCounts) => ALERT_KINDS.map((kind) => `${WORDS.kind[kind]} ${counts[kind]}`).join(DOT);
   return (
     <section className="admin__report">
       <h2>{report.season ?? WORDS.noSeason}</h2>
@@ -160,7 +219,10 @@ function Report({ report, onSeason }: { report: Read<SeasonReport>; onSeason?: (
         />
       )}
       <p>
-        {WORDS.openAlerts}: {ALERT_KINDS.map((kind) => `${WORDS.kind[kind]} ${openAlerts[kind]}`).join(DOT)}
+        {WORDS.openAlerts}: {byKind(openAlerts)}
+      </p>
+      <p>
+        {WORDS.siteAlerts}: {byKind(siteAlerts)}
       </p>
       <p>
         {WORDS.mismatches}: <b className="num">{mismatches}</b> <span className="quiet">({WORDS.mismatchesNote})</span>
@@ -176,7 +238,7 @@ function Report({ report, onSeason }: { report: Read<SeasonReport>; onSeason?: (
             key: "start",
             head: (
               <>
-                {WORDS.start} <span className="quiet">({WORDS.dearestCheapest})</span>
+                {WORDS.first} <span className="quiet">({WORDS.dearestCheapest})</span>
               </>
             ),
             className: "num",
@@ -205,6 +267,8 @@ export function AdminPage({
   alerts,
   report,
   onPress,
+  onStart,
+  onWipe,
   onClose,
   zone,
   tab: firstTab = TABS[0],
@@ -220,14 +284,14 @@ export function AdminPage({
   /** The admin's own time zone, which every moment is shown in. */
   zone: string;
   tab?: AdminTab;
-}) {
+} & Run) {
   const id = useId();
   const [tab, setTab] = useState(firstTab);
   return (
     <AdminFrame>
-      <Tabs id={id} tabs={TABS} chosen={tab} onChoose={setTab} />
+      <Tabs id={id} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} />
       <TabPanel id={id} className="admin__panel">
-        {tab === "Sim" && <Sim state={sim} onPress={onPress} zone={zone} />}
+        {tab === "Sim" && <Sim state={sim} onPress={onPress} onStart={onStart} onWipe={onWipe} zone={zone} />}
         {tab === "Alerts" && <Alerts alerts={alerts} onClose={onClose} zone={zone} />}
         {tab === "Report" && <Report report={report} onSeason={onSeason} />}
       </TabPanel>

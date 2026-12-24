@@ -1,8 +1,10 @@
 import { Fragment } from "react";
-import { Cake, cx, Empty, firstClick, formatWon, Menu, Panel, pct, TeamCode, WarnMark } from "../../parts";
-import { PERSON_ROLES, ROLE_NAME } from "../../rift";
-import { ALL, listRows, outOf, weekAgainst, type Fixture, type ListFilters, type ListPlayer, type Note, type Plan, type RoleFilter, type SortKey, type SquadPlayer } from "./rules";
-import { keyFor, replacing, SORT_WORDS, sortLabel, teamLabel, WORDS } from "./words";
+import { Cake, cx, Empty, firstClick, formatWon, Menu, NONE, Panel, pct, pointsOrNone, TeamCode, WarnMark } from "../../parts";
+import { keyFor, PERSON_ROLES, ROLE_NAME, SORT_WORDS, sortLabel, teamLabel, type SortKey } from "../../rift";
+import { ALL, listRows, type ListFilters, type RoleFilter } from "./list";
+import { outOf, type ListPlayer, type Note, type Plan, type SquadPlayer } from "./plan";
+import { weekAgainst, type Fixture } from "./weekAgainst";
+import { replacing, WORDS } from "./words";
 import "./PlayerList.css";
 
 /** All roles, the five roles, then Coach, so coaches can be browsed without selling yours first (Craig, 18 Nov 2026). */
@@ -33,7 +35,7 @@ export function PlayerList({
   teams: string[];
   plan: Plan;
   filters: ListFilters;
-  /** What the last step did: `Kingen added`, or why a buy was refused, with the warning triangle. */
+  /** What the last step did: `Kingen added`, or why a buy or a ↺ was refused, with the warning triangle. */
   note: Note | null;
   /** Whose card shows. */
   shown: string | null;
@@ -118,9 +120,9 @@ export function PlayerList({
                       </span>
                     </td>
                     <td className="transfers__num num">{formatWon(p.priceWon)}</td>
-                    <td className="transfers__num num">{p.points}</td>
-                    <td className="transfers__num num">{pct(p.ownedPct)}</td>
-                    <td>{weekAgainst(fixtures, p.team)}</td>
+                    <td className="transfers__num num">{pointsOrNone(p.stats?.points)}</td>
+                    <td className="transfers__num num">{p.stats ? pct(p.stats.ownedPct) : NONE}</td>
+                    <td>{weekAgainst(fixtures, p.team) || NONE}</td>
                     <td className="transfers__act">
                       <button type="button" className="transfers__add" aria-label={keyFor(WORDS.buy, p.name)} onClick={firstClick(() => onBuy(p))}>
                         +

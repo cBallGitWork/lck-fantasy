@@ -4,6 +4,7 @@
 // 15 minutes before its first series (spec/10, Gameweeks); 2026's real dates are kept.
 import type { Infer } from "convex/values";
 import { internalMutation } from "../_generated/server";
+import { requireSim } from "../admin/clock";
 import type { OeGame, OeRow } from "../feeds/oraclesElixir";
 import { LCK_2027, storeSeason, type SeasonFile } from "./season";
 import type { split, stage } from "./seasonSettings";
@@ -23,6 +24,8 @@ interface SimPlan {
   deadlineMinutesBefore: number;
   /** The sim's live settings, over the season's: a quicker read, and how long a replayed game takes. */
   live: { pollSeconds: number; replaySeconds: number };
+  /** Each series is final as soon as a press has played it (spec/15, The clock), as the clock stops at midnight. */
+  settled: { finalAfterHours: number };
   /** Each stage with its source: the file's `split`, and whether its `playoffs` column is 1. */
   stages: (Infer<typeof stage> & { source: { split: string; playoffs: boolean } })[];
 }
@@ -35,8 +38,15 @@ export const LCK_2026_SIM = season2026 as SeasonFile;
 const MONDAY = 1;
 
 /** Stores the sim's season: its competition, settings, stages and gameweeks. Its games load
- *  through convex/feeds/load.ts's `loadOracleElixir`, fed `simRows`. */
-export const loadSimSeason = internalMutation({ args: {}, handler: (ctx) => storeSeason(ctx, LCK_2026_SIM) });
+ *  through convex/feeds/load.ts's `loadOracleElixir`, fed `simRows`. The load's first step, so off the
+ *  sim it is refused before anything is stored. */
+export const loadSimSeason = internalMutation({
+  args: {},
+  handler: (ctx) => {
+    requireSim();
+    return storeSeason(ctx, LCK_2026_SIM);
+  },
+});
 
 /** The stage a row's game is in; undefined for one the plan leaves out. */
 export function stageOf(plan: SimPlan, row: OeRow): SimPlan["stages"][number] | undefined {
@@ -72,7 +82,7 @@ export function simSeasonFile(plan: SimPlan, games: readonly OeGame[], lastYear:
       state: "toCome" as const,
       stage: s.name,
     }));
-  const settings = { ...base.settings, live: { ...base.settings.live, ...plan.live } };
+  const settings = { ...base.settings, live: { ...base.settings.live, ...plan.live }, settled: { ...base.settings.settled, ...plan.settled } };
   const ids = simIds(plan.league);
   const gamesOf = (splitNumber: number) => games.filter((g) => stageOf(plan, g.teams[0].raw)?.split === splitNumber);
   const priced = plan.splits.map(({ number }, i) => ({
@@ -94,9 +104,13 @@ export function simSeasonFile(plan: SimPlan, games: readonly OeGame[], lastYear:
   };
 }
 
-/** The league's ids across years, from data/lck's teams.json and players.json. */
+/** Each league's players with a new id in a later year's file (data/<region>/players.json); a league with none has no file. */
+const RENAMED_IDS: Record<string, readonly { oeId: string; pastOeIds: string[] }[]> = { LCK: lckPlayers.players };
+
+/** The league's ids across years, from data/<region>'s teams.json and players.json. */
 export function simIds(league: string): SimIds {
-  return { teams: codesByOeId(league), players: new Map(lckPlayers.players.flatMap((p) => p.pastOeIds.map((past) => [past, p.oeId] as const))) };
+  const renamed = RENAMED_IDS[league] ?? [];
+  return { teams: codesByOeId(league), players: new Map(renamed.flatMap((p) => p.pastOeIds.map((past) => [past, p.oeId] as const))) };
 }
 
 /** The Monday that starts `instant`'s week in `zone`, as that date's UTC midnight: a week's key. */

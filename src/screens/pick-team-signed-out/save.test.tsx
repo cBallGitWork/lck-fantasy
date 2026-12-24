@@ -5,8 +5,8 @@ import { ConvexError } from "convex/values";
 import { describe, expect, test, vi } from "vitest";
 import { COUNTRIES } from "../../fixtures/managers";
 import { expectInOrder, html, noop, text } from "../../testing/render";
-import { EMPTY_SQUAD, guestPlayerOf, pickOf } from "./rules";
-import { FrontDoorPage, type FrontDoorProps } from "./FrontDoorPage";
+import { EMPTY_SQUAD, guestPlayerOf, pickOf } from "./pick";
+import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
 import { MADE_UP } from "./index";
 import { listed } from "./PlayerList";
 import { refusedLine, savedOrRefused } from "./save";
@@ -31,11 +31,11 @@ describe("the list from the server (spec/09, Picking as a guest)", () => {
     const renamed = guestPlayerOf({ id: "Clozer", teamId: "BRO", role: "mid", won: 9_000_000, name: "ClozerNew" });
     expect(renamed.name).toBe("ClozerNew");
     expect(pickOf(renamed)).toEqual({ id: "Clozer", teamId: "BRO", role: "mid" });
-    expect(text(<FrontDoorPage{...props} players={[renamed]} />)).toContain("ClozerNew");
+    expect(text(<FrontDoor {...props} players={[renamed]} />)).toContain("ClozerNew");
   });
 
   test("Points and Owned % show –, and the list sorts by price", () => {
-    const out = text(<FrontDoorPage{...props} players={SERVER_PLAYERS} />);
+    const out = text(<FrontDoor {...props} players={SERVER_PLAYERS} />);
     expectInOrder(out, ["Sort: Price ▾", "Faker", "₩18.5m", "——", "Chovy", "₩17.0m", "——", "KT", "₩5.5m"]);
   });
 
@@ -53,11 +53,11 @@ describe("the list from the server (spec/09, Picking as a guest)", () => {
 // spec/09, Signing in again; Craig, 10 Dec 2026.
 describe("Log in", () => {
   test("the top bar's Log in opens the page's sheet, not a link", () => {
-    expect(html(<FrontDoorPage{...props} />)).toContain('<button type="button" class="top-bar__me top-bar__me--key">Log in ›</button>');
+    expect(html(<FrontDoor {...props} />)).toContain('<button type="button" class="top-bar__me top-bar__me--key">Log in ›</button>');
   });
 
   test("step 1's sheet, titled Log in: the two keys and the privacy line, no step count, no kept-squad line", () => {
-    const out = text(<FrontDoorPage{...props} initialStep="logIn" />);
+    const out = text(<FrontDoor {...props} initialStep="logIn" />);
     expectInOrder(out, ["Log in", "GContinue with Google", "DContinue with Discord", "No password is stored.", "Privacy ›", "Terms ›"]);
     expect(out).not.toContain("1 of 2");
     expect(out).not.toContain("is kept while you sign up");
@@ -74,6 +74,9 @@ describe("Save team's refusals are said, never silent (spec/09, Signing up)", ()
 
   test("each rule has its line; the new-team limit says when to try again", () => {
     expect(refusedLine({ rule: "seasonOver" }, zone)).toBe("Not saved. The season's last deadline has passed.");
+    expect(refusedLine({ rule: "closed" }, zone)).toBe("Not saved. Sign-up is by invite only. Got one? Open its link.");
+    expect(refusedLine({ rule: "noInvite", code: "NOPE-NOPE" }, zone)).toBe("Not saved. That invite link doesn't work. Ask for a new one.");
+    expect(refusedLine({ rule: "inviteUsed" }, zone)).toBe("Not saved. That invite link has been used. Ask for a new one.");
     expect(refusedLine({ rule: "signUp", problems: [{ rule: "teamNameTooLong", maxLength: 20 }] }, zone)).toBe("Not saved. Check your squad and answers, then try again.");
     expect(refusedLine({ rule: "tooManyWrites", kind: "newTeams", retryAt: Date.parse("2027-01-21T09:00:00Z") }, zone)).toBe("Not saved. Too many new teams. Try again Thu 9:00am.");
   });

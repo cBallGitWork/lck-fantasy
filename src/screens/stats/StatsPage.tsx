@@ -1,6 +1,5 @@
-import { useId, type ChangeEvent, type ReactNode } from "react";
-import { TEAMS, type TeamCode as Code } from "../../fixtures/week3";
-import { Cake, type Column, cx, Empty, GoLink, MeDot, money, oneDecimal, PageFrame, PageHead, pct, perGame, PriceMove, score, Table, TabPanel, Tabs, TeamCode, ViewToggle } from "../../parts";
+import { useId, useState, type ChangeEvent, type ReactNode } from "react";
+import { Cake, type Column, cx, Empty, GoLink, MeDot, money, NONE, oneDecimal, PageFrame, PageHead, pct, perGame, pointsOf, PriceMove, score, Table, TabPanel, Tabs, TeamCode, ViewToggle } from "../../parts";
 import { cardGo, PATHS } from "../../paths";
 import { ROLE_KEYS, ROLE_NAME, RoleIcon, type RoleKey } from "../../rift";
 import {
@@ -15,15 +14,17 @@ import {
   PER_GAME,
   PLAYERS,
   priceChoices,
+  SERIES_SORT,
   TABS,
+  teamChoices,
   type Figures,
   type Line,
   type SortKey,
   type StatsRow,
   type StatsView,
   type Tab,
-} from "./rules";
-import { findA, noneFound, pageName, WORDS } from "./words";
+} from "./stats";
+import { findA, noneFound, pageName, TAB_NAMES, WORDS } from "./words";
 import "./stats.css";
 
 type Ranked = StatsRow & { rank: number };
@@ -52,7 +53,7 @@ export function StatsPage({ account, view, rows, spans, onChange }: StatsPagePro
     <PageFrame screen="stats" active="stats" account={account}>
       <div className="stats">
         <PageHead title={WORDS.title} hangul={WORDS.hangul} link={{ label: WORDS.priceChanges, go: { to: PATHS.priceChanges } }} />
-        <Tabs id={tabsId} tabs={TABS} chosen={view.tab} onChoose={(tab) => onChange({ tab })} label={WORDS.tabsLabel} />
+        <Tabs id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={view.tab} onChoose={(tab) => onChange({ tab })} label={WORDS.tabsLabel} />
         <TabPanel id={tabsId}>
           <Controls view={view} rows={rows} spans={spans} onChange={onChange} />
           {listed.length === 0 ? (
@@ -65,7 +66,7 @@ export function StatsPage({ account, view, rows, spans, onChange }: StatsPagePro
                 rowKey={(r) => r.id}
                 stickyHead
                 stickyFirst
-                label={view.tab}
+                label={TAB_NAMES[view.tab]}
               />
               <div className="stats__foot">
                 <span>{pageLabel(listed.length, page)}</span>
@@ -105,8 +106,8 @@ function Controls({ view, rows, spans, onChange }: Omit<StatsPageProps, "account
       <Select
         label={WORDS.team}
         value={view.team}
-        options={[{ value: ALL, label: WORDS.all }, ...(Object.keys(TEAMS) as Code[]).map((code) => ({ value: code, label: code }))]}
-        onChange={(team) => onChange({ team: team as Code | typeof ALL })}
+        options={[{ value: ALL, label: WORDS.all }, ...teamChoices(rows).map((code) => ({ value: code, label: code }))]}
+        onChange={(team) => onChange({ team })}
       />
       <Select
         label={WORDS.maxPrice}
@@ -122,14 +123,7 @@ function Controls({ view, rows, spans, onChange }: Omit<StatsPageProps, "account
         label={WORDS.figuresLabel}
       />
       <span className="stats__gap" />
-      <input
-        className="stats__find"
-        type="search"
-        placeholder={findA(who(view.tab))}
-        aria-label={findA(who(view.tab))}
-        value={view.search}
-        onChange={(e) => onChange({ search: e.target.value })}
-      />
+      <Find label={findA(who(view.tab))} search={view.search} onSearch={(search) => onChange({ search })} />
     </div>
   );
 }
@@ -159,9 +153,31 @@ function Select({
   );
 }
 
+/**
+ * The name search. The address holds it, a moment after each letter, so the box shows what was typed until the address
+ * has caught up: shown from the address alone, a letter typed mid-word would throw the cursor to the end.
+ */
+export function Find({ label, search, onSearch }: { label: string; search: string; onSearch: (search: string) => void }) {
+  const [typed, setTyped] = useState<string | null>(null);
+  if (typed === search) setTyped(null);
+  return (
+    <input
+      className="stats__find"
+      type="search"
+      placeholder={label}
+      aria-label={label}
+      value={typed ?? search}
+      onChange={(e) => {
+        setTyped(e.target.value);
+        onSearch(e.target.value);
+      }}
+    />
+  );
+}
+
 /** A count as the toggle shows it: as it is, or over games to one decimal. Zero in mid grey. */
 function Count({ n, games, figures }: { n: number; games: number; figures: Figures }) {
-  return <span className={cx(n === 0 && "stats__zero")}>{figures === PER_GAME ? perGame(n, games) : n}</span>;
+  return <span className={cx(n === 0 && "stats__zero")}>{figures === PER_GAME ? perGame(n, games) : pointsOf(n)}</span>;
 }
 
 /** The list's columns: the name, price and move, form, owned, Pts, then Games and the lines. */
@@ -190,20 +206,13 @@ function columns(view: StatsView, onChange: StatsPageProps["onChange"]): Column<
     sortable("priceM", WORDS.price, (r) => money(r.priceM)),
     { key: "move", head: "", cell: (r) => <PriceMove money={r.moveM} className="stats__move" /> },
     sortable("form", WORDS.form, (r) => oneDecimal(r.form)),
-    sortable("ownedPct", WORDS.owned, (r) => pct(r.ownedPct)),
+    sortable("ownedPct", WORDS.owned, (r) => (r.ownedPct === null ? NONE : pct(r.ownedPct))),
     sortable("points", WORDS.pts, (r) => <Count n={r.points} games={r.games} figures={view.figures} />),
     sortable("games", WORDS.games, (r) => r.games, true),
-    ...(coaches ? [seriesColumn] : []),
+    ...(coaches ? [sortable(SERIES_SORT, WORDS.series, (r) => (r.series ? score(r.series) : ""))] : []),
     ...linesFor(view.tab).map(line),
   ];
 }
-
-const seriesColumn: Column<Ranked> = {
-  key: "series",
-  head: WORDS.series,
-  cell: (r) => (r.series ? score(r.series) : ""),
-  figure: true,
-};
 
 /** Rank, role icon (none for a coach: the tab says it), then the name (to his card), team and your dot. */
 function Lead({ row }: { row: Ranked }) {

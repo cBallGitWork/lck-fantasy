@@ -4,7 +4,7 @@
 
 import { POINTS_WEEK, WEEK1_SERIES } from "../../fixtures/week3";
 import { COMPETITION, LEAGUE_LIST, LEAGUES, MY_LEAGUES_NOW, NEW_LEAGUE, NEW_TABLE, SCORING_WEEKS } from "./fixtures";
-import { withLeague, type MyLeagues } from "./rules";
+import { withLeague, type MyLeagues } from "./forms";
 import type { LeagueView, PrivateEntry, ScoringWeek } from "./types";
 
 /** The names of the cap picture's private leagues past the sample manager's two (cap.html). */
@@ -77,7 +77,7 @@ export const BEFORE_DEADLINE: MyLeagues = {
 /** Week 1's first series: nobody has a rank until its week is final. */
 const WEEK1_FIRST = WEEK1_SERIES[0]!;
 
-/** A league before gameweek 1 is final: no table yet, Week 1 to come. */
+/** A league before gameweek 1's first series is final: no table yet, Week 1 to come. */
 const beforeWeek1 = (view: LeagueView): LeagueView => ({
   ...view,
   week: 1,

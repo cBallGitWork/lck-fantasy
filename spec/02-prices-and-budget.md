@@ -11,6 +11,7 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 - Money is shown as ₩ then m, to one decimal, as FPL shows £ and m: `₩18.5m` (Craig, 16 Nov 2026;
   it was 억). As a guide: a budget of ₩100m, stars at about ₩21–23m, first-team picks from ₩6m, academy players ₩5m (Craig, 17 Nov 2026). The values are data per
   competition, set before each split. The approved pictures still show 억; read it as ₩ and m.
+- The money a manager has left is labelled Budget, not Bank, on every page (Craig, 23 Dec 2026).
 - The coach (the team) has a price, like a player ([spec/01](01-squad-and-slots.md)).
 - Knockout stages can lift the budget through their stage settings
   ([spec/10](10-season-and-gameweeks.md)).
@@ -22,6 +23,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 - The season file is the truth for prices: reloaded before the season opens, a price row it no
   longer has is removed. A row for a week already played is kept, with an admin alert (Craig, 9 Dec
   2026).
+- An admin's player move stands when the season file is loaded again (Craig, 23 Dec 2026). The file
+  still sets his price; a later split's prices name his team afresh. Example: an admin moves Zeus to
+  T1, and a file still listing him with Hanwha Life leaves him at T1.
 - A rookie with no data is priced by hand.
 - One command writes the formula's prices into the competition's data file (such as
   `data/lck/season-2027.json`); Craig changes any price there, and prices each rookie, before the
@@ -109,6 +113,8 @@ are set the same way for its Winter test.
   says rise, but 6% of managers sold him for bad fixtures, so he falls ₩0.2m (Craig, 19 Nov
   2026).
 - Form moves only a pick who played that gameweek; transfers and ownership count every week.
+- A Limitless week is invisible to prices: its transfers count for no move, and ownership reads
+  the squad saved before it (Craig, 21 Dec 2026) ([spec/06](06-buffs.md#limitless)).
 - A player who hasn't played yet can't take the low-ownership step down (Craig, 8 Dec 2026).
   Example: a rookie owned by 1% before his first series stays at his price. Example: DRX have a
   bye, so DuDu's form doesn't move him that week.
@@ -120,15 +126,15 @@ are set the same way for its Winter test.
 - A new manager's first squad is not transfers in: only changes to a squad saved at the last
   deadline count. It counts towards ownership. Example: 400 managers join in week 3 and 120 pick
   Faker: no transfers in, 120 more owners (Craig, 30 Nov 2026).
-- Transfers in an unlimited week (a knockout week, a split's opening week) count towards the 5%
+- Transfers in an unlimited week (a split's opening week, a Remake week) count towards the 5%
   like any other (Craig, 30 Nov 2026).
 - Prices don't move at a split's first deadline: the first move comes at its second, as FPL holds
   prices until gameweek 1 is played (Craig, 30 Nov 2026).
 - A move lands straight after the deadline. Example: at week 4's deadline it reads the transfers
   made for week 4, the owners at that deadline and form up to week 3, and the new price shows at
   once, for week 5's transfers (Craig, 30 Nov 2026).
-- Step sizes, the ownership step's included, weights and the floor are data. The formula is
-  public, on a help page.
+- Step sizes, the ownership step's included, weights and the floor are data. Help explains a
+  move in plain words with one example, not the formula ([spec/12](12-pages.md), Craig, 17 Nov 2026).
 
 ## Selling
 

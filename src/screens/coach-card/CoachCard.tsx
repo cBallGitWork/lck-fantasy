@@ -1,11 +1,11 @@
 import { useId, type ReactNode } from "react";
-import { beyondStrip, BirthdayBanner, Cake, Crest, Empty, inOut, ArrowLink, money, oneDecimal, ordinal, OutlinedKey, pct, perGame, placeOf, PriceMove, SeriesStrip, SideSection, signed, Table, TabPanel, Tabs, Tag } from "../../parts";
+import { beyondStrip, BirthdayBanner, Cake, Crest, Empty, Hangul, inOut, LinkGo, money, oneDecimal, ordinal, OutlinedKey, pct, perGame, placeOf, pointsOf, PriceMove, SeriesStrip, SideSection, signed, Table, TabPanel, Tabs, Tag } from "../../parts";
 import { playerId } from "../../fixtures/week3";
 import { compareGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import { CoachFixtures, CoachHistoryTab, CoachRoster, CoachThisWeek } from "./CoachTabs";
-import { COACH_TABS, type CoachCardData, type CoachFrom, type CoachSeason, type CoachTab, type SeasonLine } from "./types";
-import { coachesOf, EMPTY_TAB, formPlace, gamesCount, ownedPlace, seasonPlace, transfersThisWeek, WORDS } from "./words";
+import type { CoachCardData, CoachFrom, CoachSeason, CoachTab, SeasonLine } from "./types";
+import { coachesOf, EMPTY_TAB, formPlace, gamesCount, ownedPlace, seasonPlace, TAB_NAMES, TABS, transfersThisWeek, WORDS } from "./words";
 
 /**
  * The coach card's body, inside the card the page opens (spec/12, The coach card): the header,
@@ -37,20 +37,20 @@ export function CoachCard({
           <h1 className="coach-card__name">
             {head.name}
             <Cake name={head.name} />
-            <span className="coach-card__hangul" lang="ko">{head.hangul}</span>
+            <Hangul className="coach-card__hangul">{head.hangul}</Hangul>
           </h1>
           <p className="coach-card__legal quiet">{head.legal}</p>
         </div>
         <div className="coach-card__side">
           <p className="coach-card__hero">
-            <b className="coach-card__hero-figure num">{season.points}</b>
+            <b className="coach-card__hero-figure num">{pointsOf(season.points)}</b>
             <span className="quiet">
               {seasonPlace(placeOf(season.rank, coachesOf(season.of)))}
             </span>
           </p>
           <div className="coach-card__acts">
             {from === "pickTeam" && <OutlinedKey onClick={onTransferOut}>{WORDS.transferOut}</OutlinedKey>}
-            <ArrowLink go={compareGo(playerId(head.name))}>{WORDS.compare}</ArrowLink>
+            <LinkGo go={compareGo(playerId(head.name))}>{WORDS.compare}</LinkGo>
           </div>
         </div>
       </header>
@@ -62,10 +62,10 @@ export function CoachCard({
         <Figure figure={pct(meta.ownedPct)}>{ownedPlace(ordinal(meta.ownedRank))}</Figure>
         {meta.transfers && <span className="quiet">{transfersThisWeek(inOut(meta.transfers.in, meta.transfers.out))}</span>}
       </div>
-      <div className="coach-card__body">
+      <div className="coach-card__body table__words-narrow">
         <div className="coach-card__left">
           <SeriesStrip past={data.past} next={data.next} />
-          <Tabs id={tabsId} tabs={COACH_TABS} chosen={tab} onChoose={onTab} label={WORDS.card} />
+          <Tabs closePhone id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={onTab} label={WORDS.card} />
           <TabPanel id={tabsId} className="coach-card__main">
             <TabBody data={data} tab={tab} />
           </TabPanel>

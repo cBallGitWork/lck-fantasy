@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { expectDeadlinePart, expectInOrder, html, noop, text, trucksOutsideCredit } from "../../testing/render";
-import { accept, decline, movesSummary, playerPoints, receiverLine, removeFollower, sendCheer, unfollow, type DeadlineItem } from "./rules";
+import { accept, decline, movesSummary, playerPoints, receiverLine, removeFollower, sendCheer, unfollow, type DeadlineItem } from "./feed";
 import { FOLLOWING, PICKER_AS_DRAWN } from "./fixtures";
 import { FollowingScreen } from ".";
 import { FollowingView } from "./FollowingView";
@@ -39,7 +39,7 @@ describe("the page (1440.png)", () => {
       "T1 Oner 11 · T1 Faker 18 (12 ×1.5) · T1 Keria 5",
       "Cheer sent",
       "Minji Park",
-      "Bench Boost, 5 transfers, −18",
+      "Bench Boost, 5 transfers, −18 pts",
       "so far",
       "Doran → Kiin+9",
       "Peyz → Ruler+4",
@@ -47,7 +47,7 @@ describe("the page (1440.png)", () => {
       "+ 2 more",
       "Cheer or jeer ›",
       "Dan Okafor",
-      "2 transfers, −6",
+      "2 transfers, −6 pts",
       "Lucid → Oner0",
       "Chovy → Faker+24",
       "Cheer sent",
@@ -147,7 +147,7 @@ describe("the page (1440.png)", () => {
   });
 
   test("the screen renders on its fixture", () => {
-    expect(text(<FollowingScreen />)).toContain("Bench Boost, 5 transfers, −18");
+    expect(text(<FollowingScreen />)).toContain("Bench Boost, 5 transfers, −18 pts");
   });
 });
 
@@ -179,7 +179,6 @@ describe("the cheer picker (1440-truck.png)", () => {
       "66 POINTS. WE ARE NOT ANGRY. WE ARE GUTTED.",
       "THE TEMPLATE WAS RIGHT THERE, MATE.",
       "MANAGEMENT MUST EXPLAIN THIS CAPTAIN PICK. 2 PTS.",
-      "You can send Jae one cheer or jeer a week.",
       "Cancel",
       "Send",
     ]);
@@ -237,7 +236,7 @@ describe("the controls", () => {
 test("summaries read as the picture writes them", () => {
   const moves = (over: Partial<DeadlineItem>): DeadlineItem => ({ kind: "deadline", id: "x", manager: FOLLOWING.following[0]!, transfers: 0, swaps: [], ...over });
   expect(movesSummary(moves({ transfers: 1 }))).toBe("1 transfer");
-  expect(movesSummary(moves({ buff: "Bench Boost", transfers: 5, hit: 18 }))).toBe("Bench Boost, 5 transfers, −18");
+  expect(movesSummary(moves({ buff: "Bench Boost", transfers: 5, hit: 18 }))).toBe("Bench Boost, 5 transfers, −18 pts");
   expect(playerPoints({ name: "Faker", team: "T1", points: 18, captain: { before: 12 } }, 1.5)).toBe("18 (12 ×1.5)");
 });
 

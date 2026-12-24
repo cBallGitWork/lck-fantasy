@@ -14,7 +14,10 @@
   "gradient": {
     "allow": [
       { "selector": ".led, .led2, .following__led, .home__led, .profile__led", "reason": "a cheer's or jeer's LED panel, drawn dotted (plate Never 2)" },
-      { "selector": ".pitch", "reason": "the pitch behind the LEC kit sheet, approved/lec-shirts/" }
+      { "selector": ".pitch", "reason": "the pitch behind the LEC kit sheet, approved/lec-shirts/" },
+      { "selector": "html.lec", "reason": "the LEC's ground, blue to teal as its broadcast (plate, The look and Never 9; Craig, 23 Dec 2026)" },
+      { "selector": ".save, .pc-acts, tr.me td.s", "reason": "not a fade: one flat tint laid over the page's ground, so a pinned bar or a lifted cell stays solid on the LEC's ground" },
+      { "selector": ".th", "reason": "not a fade: Schedule's stand-in for a headline's picture, two team colours meeting at a hard edge (approved/lck-hub/)" }
     ]
   },
   "caps": {

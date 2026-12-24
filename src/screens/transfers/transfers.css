@@ -1,18 +1,5 @@
 /* Transfers (docs/design/approved/transfers/): the page, its panels and its tables. Every value is a
-   token. The phone is the theme's `measure.phone` (a media query can't read a token). */
-
-/* The title line: the week, then the deadline after a rule, then the views at the right. */
-.transfers__week {
-  font-size: var(--size-body);
-}
-.transfers__deadline {
-  padding-left: var(--s-4);
-  border-left: var(--m-rule) solid var(--line);
-}
-.transfers__views {
-  margin-left: auto;
-  align-self: center;
-}
+   token. The narrow window is the theme's `measure.narrow` (a media query can't read a token). */
 
 /* The Rift (or List view's table) at the left, Your transfers and Confirmed in a column beside it. */
 .transfers__object {
@@ -106,12 +93,6 @@
 .transfers__undo {
   min-height: var(--s-6);
   padding: 0 var(--s-3);
-  font: inherit;
-  font-weight: var(--w-semi);
-  color: var(--text);
-  background: none;
-  border: var(--m-rule) solid var(--text);
-  cursor: pointer;
 }
 
 /* The tables, the list's and List view's: Panel's ruled 40px rows (`panel__rows`), figures right. */
@@ -179,18 +160,10 @@
   border: var(--m-rule) solid var(--text);
 }
 
-/* The phone has no picture yet: one column, nothing stuck. */
-@media (max-width: 600px) {
+/* Below the Rift's minimum width (plate.md, The phone): one column, Your transfers under the Rift. */
+@media (max-width: 1000px) {
   .transfers__object {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .transfers__deadline {
-    flex-basis: 100%;
-    padding-left: 0;
-    border-left: 0;
-  }
-  .transfers__views {
-    margin-left: 0;
   }
   .transfers__rift {
     width: 100%;

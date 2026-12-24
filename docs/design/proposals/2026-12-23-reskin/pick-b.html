@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flol · Pick Team · B. Draft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+<script src="shared.js"></script>
+<script src="../../approved/regions/badges.js"></script>
+<style>
+/* Pick Team with the squad as a draft: Home's look (a.html, pick-a.html), no map.
+   The seven starters are one bar of tall slots, as both broadcasts draw a draft: the five lanes, a centre
+   block with the countdown, then Flex and Coach. The bench sits over the bar's outer end, where a draft
+   shows its bans. On a phone the slots are a column of rows, as the game's champ select draws your five.
+   One design, two palettes. Every colour is named by its job, one block of values a region.
+   The first group in each block is Home's own; the second is what the draft bar needs. */
+html.lck {
+  --ground: #1B1730;
+  --ground-flat: #1B1730;
+  --motif-a: rgba(96, 82, 230, .62);
+  --motif-b: rgba(222, 225, 243, .16);
+  --ink: #FFFFFF;
+  --quiet: #DEE1F3;
+  --bar: rgba(222, 225, 243, .10);
+  --rule: rgba(222, 225, 243, .28);
+  --act: #FFA584;
+  --act-ink: #1B1730;
+  --up: #3DD68C;                /* a rise is green, a fall is red, in both regions (Craig, 23 Dec 2026) */
+  --down: #FF5C61;
+  --on-ink: #1B1730;
+  --key: #1B1730;
+  --captain: #F2C230;
+  --captain-ink: #1B1730;
+
+  --cap: #2F2955;               /* the draft bar's own ground: a slot's plate */
+  --cap-ink: #FFFFFF;
+  --plate: #F4F5FC;             /* the lit slot's plate and frame, and a tag */
+  --plate-ink: #1B1730;
+  --upright: rgba(255, 255, 255, .46);   /* the thin rule between two slots */
+  --block: #3A2F8C;             /* the centre block, brighter than the bar */
+  --block-a: rgba(112, 97, 245, .78);
+  --block-b: rgba(222, 225, 243, .14);
+}
+html.lec {
+  --ground: linear-gradient(90deg, #4F8BF0, #35E0C4);
+  --ground-flat: #43B4DB;
+  --motif-a: rgba(11, 18, 56, .09);
+  --motif-b: rgba(255, 255, 255, .20);
+  --ink: #0B1238;
+  --quiet: #1F3A6E;
+  --bar: rgba(11, 18, 56, .10);
+  --rule: rgba(11, 18, 56, .30);
+  --act: #FF5A1F;
+  --act-ink: #0B1238;
+  --up: #064D26;
+  --down: #9C0F1F;
+  --on-ink: #FFFFFF;
+  --key: #0B1238;
+  --captain: #F2C230;
+  --captain-ink: #0B1238;
+
+  --cap: #0B1238;
+  --cap-ink: #FFFFFF;
+  --plate: #FFFFFF;
+  --plate-ink: #0B1238;
+  --upright: rgba(255, 255, 255, .46);
+  --block: #14206A;
+  --block-a: rgba(53, 224, 196, .30);
+  --block-b: rgba(79, 139, 240, .42);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--ground); min-height: 100%; }
+body {
+  color: var(--ink);
+  font: 500 16px/1.35 "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+/* The wide face, as Home: the countdown, heads, player names, the mark and the Captain's C. */
+.count, h1, h2, .pname, .mark, .cee { font-family: Unbounded, sans-serif; }
+.page { position: relative; max-width: 1440px; margin: 0 auto; overflow: clip; }
+.page > * { position: relative; z-index: 1; }
+.fit { white-space: nowrap; overflow: hidden; }
+.go::after { content: "›"; font-weight: 800; margin-left: 6px; }
+.lnk { font-weight: 700; padding-bottom: 3px; border-bottom: 2px solid var(--act); white-space: nowrap; }
+.mv { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+.mv.up { color: var(--up); } .mv.down { color: var(--down); }
+.lab { font-weight: 800; font-size: 13px; line-height: 1; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+
+/* the token: a shirt on a solid field of its team's colour (Home's) */
+.tok { position: relative; display: block; background: var(--tc); color: var(--ti); }
+.tok img { width: 92%; aspect-ratio: 1; margin: 0 auto;
+  filter: drop-shadow(2px 0 0 var(--k)) drop-shadow(-2px 0 0 var(--k)) drop-shadow(0 2px 0 var(--k)) drop-shadow(0 -2px 0 var(--k)); }
+.cee { position: absolute; width: 36px; height: 36px; border-radius: 50%; background: var(--captain); color: var(--captain-ink); font-weight: 900; font-size: 17px; line-height: 36px; text-align: center; box-shadow: 0 0 0 3px var(--key); z-index: 2; }
+
+/* 1. top bar (Home's) */
+.top { display: flex; align-items: center; height: 72px; padding: 0 48px; gap: 36px; z-index: 2; }
+.mark { font-weight: 900; font-size: 30px; line-height: 1; letter-spacing: -.02em; }
+.nav { display: flex; gap: 28px; font-weight: 600; font-size: 16px; }
+.nav a { padding: 8px 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+.nav a.on { font-weight: 800; border-color: var(--ink); }
+.top .gap { flex: 1; }
+.region { display: flex; background: var(--bar); }
+.region a { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 14px; line-height: 1; padding: 7px 14px 5px 10px; border-bottom: 3px solid transparent; }
+.region a.on { border-color: var(--ink); }
+.acct { font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+
+/* 2. the page's head: title and week. The countdown is in the draft bar's centre block, where a draft's timer sits;
+   on a phone it comes back up here, on the look's one backdrop. */
+.head { display: flex; align-items: flex-end; padding: 20px 48px; height: 96px; }
+.ttl { display: flex; align-items: baseline; gap: 20px; white-space: nowrap; }
+.ttl h1 { font-weight: 900; font-size: 52px; line-height: 1; letter-spacing: -.035em; }
+.ttl .wk { font-weight: 700; font-size: 20px; }
+.count { font-weight: 900; letter-spacing: -.045em; }
+.count .u { letter-spacing: 0; }
+.head .dead, .head .backdrop, .dl.phone { display: none; }
+
+/* the working part: the draft, then the card and the series beside it */
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 388px; column-gap: 32px; align-items: start; padding: 24px 48px 48px; border-top: 3px solid var(--ink); }
+.stage { min-width: 0; }
+.ph { font-weight: 900; font-size: 16px; line-height: 1; letter-spacing: -.01em; text-transform: uppercase; margin-bottom: 12px; }
+
+/* 3. the draft bar: five lanes, the centre block, then Flex and Coach, split by thin upright rules */
+/* --cols is the draft's one set of columns: the bar's eight, and the strip over it keeps to them */
+.stage { --cols: repeat(5, minmax(0, 115fr)) minmax(0, 119fr) repeat(2, minmax(0, 115fr)); }
+.bar { display: grid; grid-template-columns: var(--cols); align-items: end; margin-top: 44px; background: var(--cap); }
+.bar > * + *::before, .slots > * + *::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--upright); z-index: 2; }
+
+/* 4. a slot: a tall panel of the team's colour, the role over the shirt, then a plate with team, name and opponents.
+   A name is never shrunk: a slot is as wide as the longest name needs (BrokenBlade). */
+.slot { --ph: 232px; position: relative; display: block; min-width: 0; text-align: center; background: var(--cap); color: var(--cap-ink); }
+.panel { position: relative; display: block; height: var(--ph); overflow: hidden; color: var(--ti); }
+.fld { position: absolute; inset: 0; display: block; background: var(--tc); }
+.fld img { position: absolute; left: 50%; top: 56px; width: 140px; margin-left: -70px; aspect-ratio: 1;
+  filter: drop-shadow(2px 0 0 var(--k)) drop-shadow(-2px 0 0 var(--k)) drop-shadow(0 2px 0 var(--k)) drop-shadow(0 -2px 0 var(--k)); }
+.role { position: absolute; left: 0; right: 0; top: 14px; display: flex; flex-direction: column; align-items: center; gap: 7px; font-weight: 800; font-size: 11.5px; line-height: 1; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.role svg { flex: none; }
+.role svg > :not(:first-child) { opacity: .5; }
+.slot .cee { right: 6px; top: 60px; width: 34px; height: 34px; font-size: 16px; line-height: 34px; }
+.ns { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; display: flex; align-items: center; justify-content: center; gap: 5px; background: var(--plate); color: var(--plate-ink); font-weight: 800; font-size: 12px; line-height: 1; white-space: nowrap; z-index: 1; }
+.plate { display: block; padding: 10px 6px 11px; }
+.tm { display: flex; align-items: center; justify-content: center; gap: 5px; font-weight: 700; font-size: 12.5px; line-height: 16px; }
+.tm img { width: 16px; height: 16px; }
+.slot .pname { display: block; font-weight: 800; font-size: 13px; line-height: 17px; letter-spacing: -.03em; margin-top: 3px; white-space: nowrap; }
+.opp { display: block; font-weight: 600; font-size: 13px; line-height: 16px; margin-top: 6px; white-space: nowrap; }
+.swp { display: none; }
+
+/* 5. the three states. Tapped is the slot that is picking: lit, lifted, a pale frame and a pale plate.
+   The one he can swap with: full colour, a broken frame and the swap mark. The rest wait: dimmed, still read. */
+.is-pick { z-index: 4; margin-top: -14px; box-shadow: 0 0 0 3px var(--plate), 0 0 0 4px var(--key); }
+.is-pick .panel { height: calc(var(--ph) + 14px); }
+.is-pick .plate, .is-pick .role { background: var(--plate); color: var(--plate-ink); }
+.is-pick .role { top: 0; padding: 14px 0 11px; }
+.is-pick .cee { top: 78px; }
+.is-pick::before, .is-swap::before { display: none; }
+.is-swap { z-index: 3; box-shadow: 0 0 0 3px var(--key); outline: 3px dashed var(--plate); }
+.is-swap .swp { position: absolute; right: -13px; top: -13px; z-index: 3; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: var(--plate); color: var(--plate-ink); box-shadow: 0 0 0 2px var(--key); }
+.is-dim .fld { filter: saturate(.75) brightness(.66); }
+.is-dim .panel { color: var(--di); }
+.is-dim .role { opacity: .82; }
+.is-dim .plate > * { opacity: .74; }
+
+/* the centre block: the countdown where a draft's timer sits, on the look's one backdrop */
+.blk { position: relative; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 16px 4px 14px; background: var(--block); color: var(--cap-ink); overflow: hidden; text-align: center; }
+.blk svg.motif { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.blk > :not(svg) { position: relative; }
+.blk .count { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 44px; line-height: .86; }
+.blk .count .u { font-size: 20px; margin-left: 3px; }
+.blk .when { font-weight: 800; font-size: 14.5px; line-height: 1; white-space: nowrap; }
+
+/* 6. the strip over the bar: the bench over its outer end, the buffs along the rest */
+.strip { display: grid; grid-template-columns: var(--cols); align-items: stretch; }
+.bench { grid-column: 1 / 3; }
+
+/* 7. bench: smaller slots of the same kind, each under its order and role */
+.slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--cap); }
+.mini { --ph: 106px; }
+.mini .role { top: 9px; flex-direction: row; justify-content: center; gap: 5px; font-size: 11px; }
+.mini .fld img { top: 24px; width: 82px; margin-left: -41px;
+  filter: drop-shadow(1.5px 0 0 var(--k)) drop-shadow(-1.5px 0 0 var(--k)) drop-shadow(0 1.5px 0 var(--k)) drop-shadow(0 -1.5px 0 var(--k)); }
+.mini .plate { padding: 8px 6px 9px; }
+.mini .opp { margin-top: 4px; }
+.mini.is-pick { margin-top: 0; }
+.mini.is-pick .panel { height: var(--ph); }
+.mini.is-pick .role { padding: 9px 0 7px; }
+
+/* 8. buffs: three small tiles, as the bans over a draft's other end */
+.buffs { grid-column: 3 / -1; display: flex; flex-direction: column; min-width: 0; }
+.buffs .ph { margin-left: 18px; }
+.buffs .cells { flex: 1; display: grid; grid-template-columns: minmax(0, 230fr) minmax(0, 234fr) minmax(0, 230fr); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.buff { display: grid; grid-template-columns: 28px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 12px; align-items: center; padding: 16px 18px; }
+.buff + .buff { border-left: 1px solid var(--rule); }
+.buff:last-child { padding-right: 0; }
+.buff svg { --bg: var(--ground-flat); }
+.buff b { display: block; font-weight: 800; font-size: 16px; line-height: 1.2; white-space: nowrap; }
+.buff .txt span { display: block; font-weight: 500; font-size: 14px; line-height: 1.2; margin-top: 2px; }
+.buff .key { grid-column: 1 / -1; align-self: end; }
+.key { display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 18px; background: var(--bar); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-weight: 800; font-size: 15px; }
+
+/* 9. save bar: the one filled key under the middle of the bar, as champ select's */
+.save { display: grid; grid-template-columns: minmax(0, 1fr) 320px minmax(0, 1fr); column-gap: 28px; align-items: center; margin-top: 28px; font-weight: 700; }
+.save .st { text-align: right; }
+.save .reset { justify-self: start; font-weight: 800; }
+.save .reset.off { opacity: .45; }
+.fill { display: flex; align-items: center; justify-content: center; width: 100%; height: 56px; background: var(--act); color: var(--act-ink); font-weight: 800; font-size: 18px; }
+.fill.off { background: color-mix(in srgb, var(--act) 40%, var(--ground-flat)); color: var(--ink); }
+.fill.off span { opacity: .72; }
+
+/* 10. the card (pick-a's) */
+.side { border-left: 1px solid var(--rule); padding-left: 32px; min-width: 0; }
+.who { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 18px; align-items: center; }
+.who .tok { width: 104px; height: 104px; }
+.who .tok img { padding-top: 4px; }
+.who h2 { font-weight: 800; font-size: 34px; line-height: 1.05; letter-spacing: -.03em; }
+.who .tm2 { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; margin-top: 8px; }
+.who .tm2 img { width: 26px; height: 26px; }
+.who .pr { display: flex; align-items: baseline; gap: 12px; margin-top: 6px; font-size: 17px; }
+.who .pr b { font-weight: 800; }
+.rows { margin-top: 18px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 70px 110px; align-items: center; height: 46px; border-top: 1px solid var(--rule); }
+.row.among { height: 30px; border-top: 0; font-size: 14px; font-weight: 600; }
+.row.among span { grid-column: 2 / -1; text-align: right; }
+.row .l { font-weight: 700; }
+.row .f { font-weight: 800; font-size: 20px; text-align: right; font-variant-numeric: tabular-nums; }
+.row .r { font-weight: 700; text-align: right; }
+.l3 { border-top: 1px solid var(--rule); padding: 12px 0 14px; }
+.l3 .l { font-weight: 700; margin-bottom: 8px; }
+.l3 .cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.l3 .cell { display: flex; align-items: center; gap: 5px; font-weight: 700; font-size: 15px; white-space: nowrap; }
+.l3 .cell + .cell { padding-left: 12px; border-left: 1px solid var(--rule); }
+.l3 .cell img { width: 22px; height: 22px; }
+.l3 .cell b { font-weight: 800; font-size: 20px; margin-left: auto; padding-right: 12px; font-variant-numeric: tabular-nums; }
+.l3 .cell:last-child b { padding-right: 0; }
+.ckeys { display: grid; grid-template-columns: 1fr 1fr; align-items: center; height: 56px; background: var(--bar); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.ckeys .state { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; }
+.ckeys .more { text-align: center; border-left: 1px solid var(--rule); }
+
+/* 11. the week's series, by day, each mirrored about its time (Home's) */
+.series { margin-top: 36px; }
+.sday { display: grid; grid-template-columns: 44px minmax(0, 1fr); border-top: 1px solid var(--rule); padding: 3px 0; }
+.sday .d { line-height: 42px; }
+.fx { display: grid; grid-template-columns: minmax(0, 1fr) 28px 74px 28px minmax(0, 1fr); align-items: center; gap: 8px; height: 42px; }
+.fx img { width: 28px; height: 28px; }
+.fx .c { font-weight: 800; font-size: 17px; line-height: 1; }
+.fx .c.h { text-align: right; }
+.fx .t { font-weight: 700; font-size: 15px; line-height: 1; text-align: center; }
+
+/* 12. foot */
+.foot { margin: 0 48px; padding: 28px 0 48px; border-top: 1px solid var(--rule); font-size: 14px; font-weight: 500; }
+.foot p { max-width: 640px; }
+
+/* the phone: the slots are a column of rows, as champ select's own five; the countdown is back in the head;
+   then the bench, the buffs, the save bar stuck to the foot, the card, the series */
+/* between the two drawn widths: the card and the series drop under the draft, so a slot keeps its width */
+@media (min-width: 1020px) and (max-width: 1339px) {
+  .work { grid-template-columns: minmax(0, 1fr); }
+  .side { display: grid; grid-template-columns: repeat(2, minmax(0, 388px)); column-gap: 48px; align-items: start; margin-top: 40px; padding: 32px 0 0; border-left: 0; border-top: 1px solid var(--rule); }
+  .series { margin-top: 0; }
+}
+@media (max-width: 1019px) {
+  .top { flex-wrap: wrap; height: auto; padding: 12px 20px 0; gap: 10px; }
+  .mark { font-size: 24px; }
+  .top .gap { display: none; }
+  .region { margin-left: auto; }
+  .region a { padding: 5px 9px 3px 6px; font-size: 12px; gap: 5px; }
+  .region a svg { width: 20px; height: 20px; }
+  .acct { font-size: 14px; gap: 6px; }
+  .nav { order: 9; width: calc(100% + 40px); margin: 2px -20px 0; padding: 0 20px; gap: 26px; font-size: 15px; overflow: hidden; white-space: nowrap; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--bar); }
+  .nav a { flex: none; padding: 12px 0 9px; }
+
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "h1 count" "meta meta"; column-gap: 10px; row-gap: 8px; align-items: center; height: auto; padding: 14px 20px 11px; }
+  .head .backdrop { display: block; position: absolute; z-index: -1; right: 0; top: 4px; width: 150px; height: 54px; pointer-events: none; }
+  .backdrop svg { display: block; width: 100%; height: 100%; }
+  .ttl, .head .dead { display: contents; }
+  .ttl h1 { grid-area: h1; font-size: 27px; }
+  .head .count { grid-area: count; font-size: 30px; line-height: .86; text-align: right; white-space: nowrap; }
+  .head .count .u { font-size: 15px; margin: 0 6px 0 2px; }
+  .head .count .u:last-child { margin-right: 0; }
+  .meta { grid-area: meta; display: flex; gap: 12px; font-size: 14px; line-height: 1.25; white-space: nowrap; }
+  .ttl .wk { font-size: 14px; font-weight: 800; }
+  .dl.phone { display: block; font-weight: 600; }
+  .dl b { font-weight: 800; }
+
+  .work { display: block; padding: 0 0 8px; }
+  .stage { display: flex; flex-direction: column; }
+  .strip { display: contents; }
+  .ph { margin: 0 20px 10px; }
+
+  .bar { order: 1; display: block; margin: 10px 12px 0; background: none; }
+  .blk { display: none; }
+  .blk + .slot { margin-top: 8px; }
+  .bar > * + *::before, .slots > * + *::before { right: 0; bottom: auto; width: auto; height: 1px; background: var(--rule); }
+  .blk + .slot::before { display: none; }
+  .slot { display: grid; grid-template-columns: 60px auto minmax(0, 1fr) auto; grid-template-rows: 1fr 1fr; align-items: center; width: 100%; height: 48px; padding-right: 12px; text-align: left; }
+  .panel, .plate, .is-dim .panel { display: contents; color: inherit; }
+  .fld { position: relative; inset: auto; grid-column: 1; grid-row: 1 / 3; align-self: stretch; overflow: hidden; }
+  .fld img, .mini .fld img { top: -1px; width: 56px; margin-left: -28px;
+    filter: drop-shadow(1px 0 0 var(--k)) drop-shadow(-1px 0 0 var(--k)) drop-shadow(0 1px 0 var(--k)) drop-shadow(0 -1px 0 var(--k)); }
+  .role, .mini .role { position: static; grid-column: 2 / 4; grid-row: 1; align-self: end; flex-direction: row; justify-content: flex-start; gap: 6px; margin: 0 0 2px 16px; font-size: 11px; }
+  .role svg { width: 13px; height: 13px; }
+  .tm { grid-column: 2; grid-row: 2; align-self: start; margin: 1px 0 0 16px; font-size: 13px; line-height: 18px; }
+  .slot .pname { grid-column: 3; grid-row: 2; align-self: start; margin: 1px 0 0 6px; font-size: 15px; line-height: 18px; }
+  .opp, .mini .opp { grid-column: 4; grid-row: 1 / 3; margin: 0; font-size: 14px; text-align: right; }
+  .has-news .opp { grid-row: 1; align-self: end; margin-bottom: 1px; }
+  .ns { position: static; grid-column: 4; grid-row: 2; align-self: start; justify-self: end; height: 18px; padding: 0 6px 0 5px; gap: 4px; margin-top: 2px; font-size: 11px; }
+  .ns svg { width: 12px; height: 12px; }
+  .slot .cee { left: 41px; right: auto; top: 50%; margin-top: -13px; width: 26px; height: 26px; font-size: 12px; line-height: 26px; box-shadow: 0 0 0 2px var(--key); }
+  .is-pick, .mini.is-pick { margin-top: 0; height: 56px; background: var(--plate); color: var(--plate-ink); }
+  .is-pick .role, .mini.is-pick .role { padding: 0; background: none; }
+  .slot.is-pick .cee { top: 50%; }
+  .is-swap .swp { right: -7px; top: -11px; width: 24px; height: 24px; }
+  .is-swap .swp svg { width: 14px; height: 14px; }
+
+  .bench { order: 2; margin: 0 12px; }
+  .bench .ph { margin: 14px 8px 8px; }
+  .slots { display: block; background: none; }
+  .buffs { order: 3; display: block; margin-top: 18px; }
+  .buffs .ph { display: none; }
+  .buffs .cells { grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--bar); }
+  .buff, .buff + .buff, .buff:last-child { grid-template-columns: 22px minmax(0, 1fr); grid-template-areas: "i s" "n n" "k k"; grid-template-rows: auto; column-gap: 6px; padding: 9px 8px 10px; }
+  .buff svg { grid-area: i; width: 22px; height: 22px; }
+  .buff .txt { display: contents; }
+  .buff b { grid-area: n; font-size: 13.5px; margin-top: 5px; }
+  .buff .txt span { grid-area: s; font-size: 12.5px; margin: 0; }
+  .buff .key { grid-area: k; height: 32px; margin-top: 7px; font-size: 14px; }
+  .save { order: 4; position: sticky; bottom: 0; z-index: 9; grid-template-columns: auto auto minmax(0, 1fr); column-gap: 16px; margin: 0; padding: 10px 20px; background: var(--ground); border-top: 1px solid var(--rule); font-size: 15px; }
+  .save .st { order: 1; text-align: left; }
+  .save .reset { order: 2; }
+  .save .fill { order: 3; height: 48px; font-size: 16px; }
+
+  .side { border: 0; padding: 26px 20px 0; }
+  .who { grid-template-columns: 96px minmax(0, 1fr); column-gap: 16px; }
+  .who .tok { width: 96px; height: 96px; }
+  .who h2 { font-size: 30px; }
+  .series { margin-top: 30px; }
+  .series .ph { margin-left: 0; }
+  .foot { margin: 0 20px; padding: 22px 0 40px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<div class="page" id="page"></div>
+<script>
+(function () {
+  const H = window.HOME, D = H.data, lck = H.region === "lck";
+  const col = (t) => H.teamColour[t] || "#888888";
+  const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
+  // A token's field: the team's colour, the ink that reads on it, and the line that keeps the shirt apart from it
+  // (the look's dark line; a pale one where the field is near black, so a black shirt still shows).
+  // DIM is how far a waiting slot's field is darkened (the .is-dim filter); --di is the ink that reads on it then.
+  const DIM = 0.66, inkOn = (l) => (l > 0.5 ? "#0B0B14" : "#FFFFFF");
+  const field = (t) => `--tc:${col(t)};--ti:${lum(col(t)) > 0.56 ? "#0B0B14" : "#FFFFFF"};--di:${inkOn(lum(col(t)) * DIM)};--k:${lum(col(t)) < 0.16 ? "rgba(255,255,255,.62)" : "var(--key)"}`;
+  const tri = (up) => `<svg width="12" height="11" viewBox="0 0 12 11" aria-hidden="true"><path fill="currentColor" d="${up ? "M6 0l6 11H0z" : "M0 0h12L6 11z"}"/></svg>`;
+  const cee = `<span class="cee" aria-label="Captain">C</span>`;
+  const swp = `<span class="swp" role="img" aria-label="Can swap"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"/></svg></span>`;
+  const page = (r) => "pick-b.html" + (r ? "?r=lec" : "");
+
+  // Pick Team's own facts (pick-team-brief.md), the few shared.js doesn't hold. Faker is tapped: the card is his.
+  const PICK = {
+    lck: { price: "₩11.8m", move: "₩0.2m", last3: [["KT", 21], ["GEN", 9], ["HLE", 14]], rows: [["Form", "8.4", "2nd"], ["Owned", "41%", "1st"], ["Season", "212", "2nd"]] },
+    lec: { price: "€11.6m", move: "€0.2m", last3: [["FNC", 18], ["KC", 11], ["MKOI", 15]], rows: [["Form", "8.1", "2nd"], ["Owned", "38%", "1st"], ["Season", "198", "2nd"]] },
+  }[H.region];
+  const AMONG = "Among 10 mids";
+  const slotOf = { Top: "top", Jungle: "jng", Mid: "mid", Bot: "bot", Support: "sup" };
+  // The buffs' icons, as the approved page draws them (render.js: BUFF_ICON).
+  const svg = (body) => `<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+  const BUFFS = [
+    ["Bench Boost", svg('<path d="M3 16h18M4 13h16M5 16v4M19 16v4M12 10V3M8.5 6.5 12 3l3.5 3.5"/>')],
+    ["Double Captain", svg('<circle cx="15.5" cy="10" r="6.5" fill="currentColor" opacity=".55" stroke="none"/><circle cx="9.5" cy="14" r="7" fill="currentColor" style="stroke:var(--bg)" stroke-width="1.5"/><path d="M12 11.6a3.2 3.2 0 1 0 0 4.8" style="stroke:var(--bg)" stroke-width="2"/>')],
+    ["Coach Diff", svg('<path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="1"/><rect x="17" y="13" width="4" height="6" rx="1"/><path d="M19 19c0 2-3 2.5-6 2.5"/>')],
+  ];
+
+  // Who is tapped, and who he can swap with: the Captain's Mid, and the bench's Mid.
+  const tapped = D.lineup.find((p) => p.captain);
+  const canSwap = (p) => p.order && slotOf[p.role] === tapped.slot;
+  const stateOf = (p) => (p === tapped ? " is-pick" : canSwap(p) ? " is-swap" : " is-dim");
+  // A team's opponents this week, in the order they play.
+  const opponents = (p) => p.v || D.series.filter((s) => s[1] === p.team || s[2] === p.team).map((s) => (s[1] === p.team ? s[2] : s[1]));
+
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  // The look's one backdrop sits behind the countdown (Home's): the LCK's brush stroke, the LEC's cells.
+  // Here the countdown stands in the draft bar's centre block, so the backdrop is drawn to that box; the phone's is Home's.
+  function stroke(id, fill, x0, y0, x1, y1, Wd, bend, seed) {
+    const r = rng(seed), dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+    const cx = (x0 + x1) / 2 + nx * bend, cy = (y0 + y1) / 2 + ny * bend;
+    const pt = (t) => { const u = 1 - t; return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]; };
+    const nrm = (t) => { const u = 1 - t, tx = 2 * u * (cx - x0) + 2 * t * (x1 - cx), ty = 2 * u * (cy - y0) + 2 * t * (y1 - cy), l = Math.hypot(tx, ty); return [-ty / l, tx / l]; };
+    const ribbon = (off, a, b, wid) => {
+      const S = 18, up = [], lo = []; let wob = 0;
+      for (let k = 0; k <= S; k++) {
+        const s = k / S, t = a + (b - a) * s, w = wid(s), p = pt(t), q = nrm(t), o = off * (1 - 0.3 * t * t);
+        wob += (r() - 0.5) * w * 0.22;
+        up.push([p[0] + q[0] * (o + w + wob), p[1] + q[1] * (o + w + wob)]);
+        lo.unshift([p[0] + q[0] * (o - w + wob), p[1] + q[1] * (o - w + wob)]);
+      }
+      return "M" + up.concat(lo).map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
+    };
+    const n = Math.max(7, Math.round(Wd / 11)), gapN = Math.max(4, Math.round(Wd / 22));
+    let body = "", gaps = "";
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1), e = Math.abs(2 * u - 1), hw = Wd / n * (1.1 + r() * 0.9);
+      const a = r() * 0.08 + e * e * 0.05, b = 1 - r() * 0.3 - Math.pow(e, 1.5) * 0.14;
+      body += ribbon((u - 0.5) * Wd * 0.94, a, b, (s) => hw * Math.pow(Math.min(1, s * 16), 0.5) * Math.pow(Math.min(1, (1 - s) * 3.2), 1.25));
+    }
+    for (let g = 0; g < gapN; g++) { const a = 0.42 + r() * 0.36, w = Wd * (0.012 + r() * 0.03); gaps += ribbon((r() - 0.5) * Wd * 0.86, a, 1.04, (s) => w * Math.pow(s, 1.4)); }
+    for (let g = 0; g < Math.ceil(gapN / 2); g++) { const b = 0.1 + r() * 0.14, w = Wd * (0.01 + r() * 0.02); gaps += ribbon((r() - 0.5) * Wd * 0.8, -0.03, b, (s) => w * Math.pow(1 - s, 1.2)); }
+    return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-400" y="-400" width="2400" height="1200"><path fill="#fff" d="${body}"/><path fill="#000" d="${gaps}"/></mask><rect x="-400" y="-400" width="2400" height="1200" fill="${fill}" mask="url(#${id})"/>`;
+  }
+  // The LEC's: Home's angled grid, some of its cells filled. slant cuts its left end off on the slant (Home's box).
+  function cells(id, w, h, cell, seed, a, b, slant) {
+    const r = rng(seed), skew = Math.tan(20 * Math.PI / 180) * h, n = Math.ceil((w + skew) / cell) + 2, rows = Math.ceil(h / cell);
+    let out = "";
+    for (let j = 0; j < rows; j++) for (let i = -1; i < n; i++) {
+      const v = r();
+      if (v < 0.42) out += `<rect x="${(i * cell).toFixed(1)}" y="${(j * cell).toFixed(1)}" width="${cell.toFixed(1)}" height="${cell.toFixed(1)}" fill="var(${v < 0.26 ? a : b})"/>`;
+    }
+    return `<clipPath id="${id}"><polygon points="${slant ? skew.toFixed(1) : 0},0 ${w},0 ${w},${h} 0,${h}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${skew.toFixed(1)} 0) skewX(-20)">${out}</g></g>`;
+  }
+  const BW = 452, BH = 96;      // Home's box, for the phone's head
+  const backdrop = `<div class="backdrop"><svg viewBox="0 0 ${BW} ${BH}" preserveAspectRatio="xMinYMid slice" aria-hidden="true">${lck ? stroke("bm", "var(--motif-a)", 16, 58, 640, 38, 60, -5, 23) : cells("gc", BW, BH, BH / 2, 4, "--motif-a", "--motif-b", true)}</svg></div>`;
+  const KW = 126, KH = 330;     // the centre block's box
+  const blockMotif = `<svg class="motif" viewBox="0 0 ${KW} ${KH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${lck ? stroke("km", "var(--block-a)", 58, 40, 70, 372, 104, 5, 11) : cells("kc", KW, KH, 42, 9, "--block-a", "--block-b", false)}</svg>`;
+
+  const top = `<header class="top">
+    <a class="mark" href="#">Flol</a>
+    <nav class="nav">${D.nav.map((n) => `<a href="#"${n === "Pick Team" ? ' class="on"' : ""}>${n}</a>`).join("")}</nav>
+    <span class="gap"></span>
+    <div class="region" role="group" aria-label="Region"><a href="${page(false)}"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="${page(true)}"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
+    <a class="acct" href="#"><span>${D.account}</span><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path fill="currentColor" d="M0 0h10L5 7z"/></svg></a>
+  </header>`;
+
+  const dl = D.deadline, countLabel = dl.count.map((c) => c.join("")).join(" ");
+  const head = `<section class="head">${backdrop}
+    <div class="ttl"><h1>Pick Team</h1><div class="meta"><span class="wk">${dl.week}</span><span class="dl phone">Deadline <b>${dl.when}</b></span></div></div>
+    <div class="dead"><div class="count" aria-label="${countLabel}">${dl.count.map((c) => `${c[0]}<span class="u">${c[1]}</span>`).join("")}</div></div>
+  </section>`;
+
+  // A draft slot, in the bar and on the bench: the role over the shirt on the team's colour, then the plate.
+  // A bench slot's role line carries its order (1. Mid); the Flex's carries the role he plays.
+  const slot = (p) => {
+    const bench = !!p.order;
+    const label = bench ? `${p.order}. ${p.role}` : H.ROLE_NAME[p.slot] + (p.role ? " · " + p.role : "");
+    return `<button class="slot${bench ? " mini" : ""}${p.news ? " has-news" : ""}${stateOf(p)}" type="button" style="${field(p.team)}">
+      <span class="panel"><span class="fld"><img src="${H.shirt(p.team)}" alt=""></span>
+        <span class="role">${H.roleIcon(bench ? slotOf[p.role] : p.slot, bench ? 14 : 26, "currentColor")}<span>${label}</span></span>
+        ${p.captain ? cee : ""}${p.news ? `<span class="ns">${H.mark("warn", 14)}${p.news}</span>` : ""}</span>
+      <span class="plate"><span class="tm"><img src="${H.crest(p.team)}" alt="">${p.team}</span><span class="pname">${p.name}</span><span class="opp">v ${opponents(p).join(", ")}</span></span>
+      ${swp}
+    </button>`;
+  };
+  const block = `<div class="blk" aria-label="Deadline ${dl.when}, ${countLabel}">${blockMotif}
+    <span class="lab">Deadline</span>
+    <div class="count">${dl.count.map((c) => `<span>${c[0]}<span class="u">${c[1]}</span></span>`).join("")}</div>
+    <span class="when">${dl.when}</span>
+  </div>`;
+  const lanes = D.lineup.filter((p) => p.slot !== "flex" && p.slot !== "coach"), apart = D.lineup.filter((p) => p.slot === "flex" || p.slot === "coach");
+  const bar = `<div class="bar">${lanes.map(slot).join("")}${block}${apart.map(slot).join("")}</div>`;
+  const bench = `<section class="bench" aria-label="Bench"><h2 class="ph">Bench</h2><div class="slots">${D.bench.map(slot).join("")}</div></section>`;
+  const buffs = `<section class="buffs" aria-label="Buffs"><h2 class="ph">Buffs</h2><div class="cells">${BUFFS.map((b) => `<div class="buff">${b[1]}<div class="txt"><b>${b[0]}</b><span>Available</span></div><button class="key" type="button">Play</button></div>`).join("")}</div></section>`;
+  const save = `<div class="save"><span class="st">No changes</span><button class="fill off" type="button" disabled><span>Save team</span></button><span class="reset off" aria-disabled="true">Reset</span></div>`;
+
+  const tick = `<svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><path d="M1.5 7l4.5 4.5L14.5 1.5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>`;
+  const t = tapped.team;
+  const card = `<section class="card" aria-label="${tapped.name}">
+    <div class="who"><span class="tok" style="${field(t)}"><img src="${H.shirt(t)}" alt=""></span>
+      <div><h2 class="pname fit">${tapped.name}</h2>
+      <div class="tm2"><img src="${H.crest(t)}" alt="">${t} · ${H.ROLE_NAME[tapped.slot]}</div>
+      <div class="pr"><b>${PICK.price}</b><span class="mv up" aria-label="Up ${PICK.move}">${tri(true)}${PICK.move}</span></div></div>
+    </div>
+    <div class="rows"><div class="row among"><span>${AMONG}</span></div>
+      ${PICK.rows.map((r) => `<div class="row"><span class="l">${r[0]}</span><span class="f">${r[1]}</span><span class="r">${r[2]}</span></div>`).join("")}
+    </div>
+    <div class="l3"><div class="l">Last 3 series</div><div class="cells">${PICK.last3.map((s) => `<div class="cell">v<img src="${H.crest(s[0])}" alt="">${s[0]}<b>${s[1]}</b></div>`).join("")}</div></div>
+    <div class="ckeys"><span class="state">${tick}Captain</span><span class="more"><a class="lnk go" href="#">Full card</a></span></div>
+  </section>`;
+
+  const days = [];
+  D.series.forEach((s) => { let d = days.find((x) => x[0] === s[0]); if (!d) days.push(d = [s[0], []]); d[1].push(s); });
+  const series = `<section class="series"><h2 class="ph">${dl.week} series</h2>
+    ${days.map((d) => `<div class="sday"><span class="d lab">${d[0]}</span><div>${d[1].map((s) => `<div class="fx"><span class="c h">${s[1]}</span><img src="${H.crest(s[1])}" alt=""><span class="t">${s[3]}</span><img src="${H.crest(s[2])}" alt=""><span class="c">${s[2]}</span></div>`).join("")}</div></div>`).join("")}
+  </section>`;
+
+  document.getElementById("page").innerHTML = top + head
+    + `<main class="work"><div class="stage"><div class="strip">${bench}${buffs}</div>${bar}${save}</div><aside class="side">${card}${series}</aside></main>`
+    + `<footer class="foot"><p>${H.riot}</p></footer>`;
+
+  // The card's name steps down if it is too long for its place (pick-a's); a slot's name never does.
+  function fit() {
+    document.querySelectorAll(".fit").forEach((el) => {
+      el.style.fontSize = "";
+      let s = parseFloat(getComputedStyle(el).fontSize);
+      while (el.scrollWidth > el.clientWidth + 0.5 && s > 8) { s -= s > 40 ? 2 : 0.5; el.style.fontSize = s + "px"; }
+    });
+  }
+  fit();
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fit);
+  window.addEventListener("load", fit);
+  window.addEventListener("resize", fit);
+})();
+</script>
+</body>
+</html>

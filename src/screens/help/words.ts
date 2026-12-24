@@ -4,13 +4,20 @@
 import type { PlayerRole } from "../../../convex/squads/squad";
 import { BUFF_DOES, CAPTAIN_MULTIPLIER, TEAM_CAP, type BuffName } from "../../fixtures/week3";
 import { NONE } from "../../parts";
-import { ROLE_NAME, type RoleKey } from "../../rift";
+import { RIFT_SLOT_OF, ROLE_NAME } from "../../rift";
 import type { CoachRow, PlayerRow, RoleGroup } from "./facts";
 
 export const HANGUL = "도움말";
 
+/** The page's two tabs, by id. */
 export const TABS = ["Help", "Rules"] as const;
 export type HelpTab = (typeof TABS)[number];
+
+/** The word each tab shows. */
+export const TAB_NAMES: Record<HelpTab, string> = {
+  Help: "Help",
+  Rules: "Rules",
+};
 
 /** A piece of an item's text. A table, or notes that read the series rules, are drawn from the game's data. */
 export type Block =
@@ -37,7 +44,7 @@ const times = (m: number) => TIMES[m] ?? `×${m}`;
 export const CAPTAIN_TIMES = times(CAPTAIN_MULTIPLIER);
 /** The Captain's example score, as both the guide and Rules work it. */
 export const CAPTAIN_EXAMPLE = 9;
-/** The playoffs' cap: one more per team (spec/03, Knockouts). */
+/** The knockouts' cap: one more per team (spec/03, Knockouts). */
 export const KNOCKOUT_TEAM_CAP = TEAM_CAP + 1;
 export const DEADLINE_RULE = "The deadline is 15 minutes before the week's first series.";
 
@@ -53,6 +60,8 @@ export const NOTES = {
   players: (bestGames: number) => [
     `Players score in every game of a series, and their best ${bestGames} games count. In a series of ${bestGames} games every one counts; in a longer one the weaker ones are dropped.`,
     "Nobody gets points just for playing or for their team winning.",
+    "Kills and deaths score by the position a player plays in that game, not the one his team lists him in. If a Support plays Top for a game, his kills and deaths score as a Top's.",
+    "If a game ends before the gold lead is checked, everyone on the winning team gets the point for it.",
   ],
   coach: (bestGames: number) => [
     `As with players, the coach's best ${bestGames} games count, then the series win or loss is added. A coach can end a series below zero.`,
@@ -60,8 +69,7 @@ export const NOTES = {
   ],
 };
 
-const PLAYER_ROLE_KEY: Record<PlayerRole, RoleKey> = { top: "top", jungle: "jng", mid: "mid", bot: "bot", support: "sup" };
-const rolesOr = (roles: readonly PlayerRole[]) => orList(roles.map((r) => ROLE_NAME[PLAYER_ROLE_KEY[r]]));
+const rolesOr = (roles: readonly PlayerRole[]) => orList(roles.map((r) => ROLE_NAME[RIFT_SLOT_OF[r]]));
 
 /** `Every 3 kills, or every 2 for a Top or Support`: a value most roles share is said for everyone else. */
 function perRole(noun: string, groups: readonly RoleGroup[]): string {
@@ -125,7 +133,7 @@ export const DEADLINE_HEADS = { week: "Week", deadline: "Deadline" };
 export const BUFF_LIKE: Record<BuffName, string> = {
   "Bench Boost": "FPL's Bench Boost",
   "Double Captain": NONE,
-  "Coach Diff": "FPL's Triple Captain, on the coach",
+  Remake: "FPL's Wildcard",
 };
 
 /** Each buff's one line, as its Pick Team card says it. */

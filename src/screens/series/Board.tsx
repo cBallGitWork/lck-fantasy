@@ -1,9 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Cake, Crest, cx, eoOf, GoLink, Hint, MeDot, pct, signed, teamColour, TeamBar } from "../../parts";
 import { cardGo } from "../../paths";
-import { RoleIcon, ROLE_KEYS, ROLE_NAME, type IconKey } from "../../rift";
+import { RoleIcon, ROLE_KEYS, ROLE_NAME, type RoleKey, type SlotKey } from "../../rift";
 import { measureVar } from "../../theme/tokens";
-import "./Board.css";
+import "./board.css";
 import "./ownership.css";
 import type { Person, Roster, Side } from "./types";
 import { WORDS } from "./words";
@@ -75,6 +75,7 @@ export const rootFor = (stake: number, eoPct: number) => (Math.round(stake * 100
 /** Under a name: his effective ownership for the week, then, before and during the series and with
  *  a team, who to root for, green for and red against, explained by its hover (Craig, 9 Dec 2026). */
 export function Ownership({ person, root }: { person: Person; root: boolean }) {
+  if (person.eoPct === undefined) return null;
   const figure = person.stake === undefined ? undefined : rootFor(person.stake, person.eoPct);
   return (
     <small className="series__eo quiet num">
@@ -89,7 +90,7 @@ export function Ownership({ person, root }: { person: Person; root: boolean }) {
 }
 
 /** A role's icon over its word, in the spine, as tall as the role's lines. */
-export function Spine({ icon, rows = 1 }: { icon: IconKey; rows?: number }) {
+export function Spine({ icon, rows = 1 }: { icon: SlotKey; rows?: number }) {
   return (
     <div className="series__spine" style={{ gridColumn: 2, gridRow: `1 / span ${rows}` }}>
       <RoleIcon role={icon} className="series__spine-icon" />
@@ -98,30 +99,33 @@ export function Spine({ icon, rows = 1 }: { icon: IconKey; rows?: number }) {
   );
 }
 
-/** Before it starts: both rosters facing each other across the spine, coach last (1440-next.png). */
+/** Before it starts: both rosters facing each other across the spine, two of a team in one role one under the other, coach last (1440-next.png). */
 export function RosterBoard({ home, away }: { home: Roster; away: Roster }) {
-  const half = (person: Person | undefined, end: End, coach?: boolean) =>
-    person && (
-      <div className={cx("series__half", "series__half--roster", `series__half--${end}`, person.mine && "series__half--mine")} style={sideColumn(end)}>
-        <div className="series__name">
-          <Name person={person} coach={coach} />
-          <Ownership person={person} root />
-        </div>
+  const half = (people: readonly Person[], end: End, coach?: boolean) =>
+    people.length > 0 && (
+      <div className={cx("series__half", "series__half--roster", `series__half--${end}`, people.some(({ mine }) => mine) && "series__half--mine")} style={sideColumn(end)}>
+        {people.map((person) => (
+          <div key={person.id} className="series__name">
+            <Name person={person} coach={coach} />
+            <Ownership person={person} root />
+          </div>
+        ))}
       </div>
     );
+  const inRole = (side: Roster, role: RoleKey) => side.players.filter((player) => player.role === role);
   return (
     <Board home={home} away={away}>
-      {ROLE_KEYS.map((role, i) => (
+      {ROLE_KEYS.map((role) => (
         <div key={role} className="series__row series__row--roster">
-          {half(home.players[i], "home")}
+          {half(inRole(home, role), "home")}
           <Spine icon={role} />
-          {half(away.players[i], "away")}
+          {half(inRole(away, role), "away")}
         </div>
       ))}
       <div className="series__row series__row--roster series__row--coach">
-        {half(home.coach, "home", true)}
+        {half([home.coach], "home", true)}
         <Spine icon="coach" />
-        {half(away.coach, "away", true)}
+        {half([away.coach], "away", true)}
       </div>
     </Board>
   );

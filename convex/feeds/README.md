@@ -6,9 +6,9 @@ One adapter per stats source (Oracle's Elixir, Leaguepedia, the live feed). Each
 - `leaguepedia.ts`: solo kills and steals from a game's match-v5 data, by participant id.
 - `load.ts`: stores both, grouped into series; a load run again replaces what the same game held.
 - `liveWindow.ts`: Riot's live feed windows folded into a running reading per game, provisional (spec/11, Live).
-- `live.ts`: a live game watched by its feed id, each read stored in `liveFrames`, the next booked at the season's pace, and an admin alert when the feed goes down.
-- `schedulePage.ts`: lolesports.com's league page read into each series' scheduled start and its games' feed ids.
-- `schedule.ts`: those series stored, each game read from its series' scheduled start on its own, and a game that never started read no more once its series is over or `stopAfterHours` pass.
+- `live.ts`: a live game watched by its feed id, each read stored in `liveFrames`, the next booked at the season's pace, the league pages read again once it ends for who won, and an admin alert when the feed goes down.
+- `schedulePage.ts`: lolesports.com's league page read into each series' two teams, scheduled start and games' feed ids.
+- `schedule.ts`: those series stored, each game read from its series' scheduled start on its own (its new date if postponed), and a game that never started read no more once its series is over or `stopAfterHours` pass.
 - `liveTables.ts`: the live tables, `liveFrames` and `scheduledSeries`.
 - `settled.ts`: settled stats on a schedule: an admin's `setOeFile` (the season's file by its Drive id), which seasons in play are due a fetch by their `settled.fetchEveryHours`, and the alerts a fetch raises (#618).
 - `replay.ts`: the sim's replay: a stored game's settled stats stepped through as live feed windows, read on the sim in place of the feed, and Next day's games started one after another (spec/15, The replay).

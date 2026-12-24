@@ -18,6 +18,16 @@ export function useAnnounceChange(line: string) {
   }, [line, announce]);
 }
 
+/** Puts focus back once a page has loaded. Outside the app's frame it does nothing. */
+const LoadedContext = createContext<() => void>(() => {});
+
+/** For a page drawn only while its answer loads: the page that takes its place takes its focus too, else
+ *  the keyboard is left at the top of the document (WCAG 2.4.3). */
+export function useFocusOnceLoaded() {
+  const loaded = useContext(LoadedContext);
+  useEffect(() => loaded, [loaded]);
+}
+
 /** The one polite live region, unseen; a new `n` reads the same line again. */
 export function LiveRegion({ line, n }: { line: string; n: number }) {
   return (
@@ -36,6 +46,13 @@ export function AppFrame({ title, path, children }: { title: string; path: strin
   const announce = useCallback((line: string) => setSaid((s) => ({ line, n: s.n + 1 })), []);
   const opener = useRef<Opener | null>(null);
   const shown = useRef(path);
+  const arrived = useRef<string | null>(null);
+  // Only where arriving had moved focus, and only when the loading page took it away with it.
+  const loaded = useCallback(() => {
+    requestAnimationFrame(() => {
+      if (arrived.current !== null && document.activeElement === document.body) focusPage(arrived.current, opener);
+    });
+  }, []);
   useEffect(() => {
     const remember = (e: MouseEvent) => {
       const followed = openerOf(e.target, window.location.pathname);
@@ -48,14 +65,19 @@ export function AppFrame({ title, path, children }: { title: string; path: strin
     if (shown.current === path) return;
     shown.current = path;
     // After the new page has drawn, and after a pop-up on it has taken focus.
-    const frame = requestAnimationFrame(() => focusPage(path, opener));
+    const frame = requestAnimationFrame(() => {
+      arrived.current = path;
+      focusPage(path, opener);
+    });
     return () => cancelAnimationFrame(frame);
   }, [path]);
   return (
     <AnnounceContext value={announce}>
-      <title>{title}</title>
-      {children}
-      <LiveRegion {...said} />
+      <LoadedContext value={loaded}>
+        <title>{title}</title>
+        {children}
+        <LiveRegion {...said} />
+      </LoadedContext>
     </AnnounceContext>
   );
 }

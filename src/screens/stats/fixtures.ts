@@ -11,7 +11,7 @@ import { FAKER_SEASON, KKOMA_SEASON, type T1MemberSeason } from "../../fixtures/
 import { formOf, MY_PLAYERS, OFF_PAGE_PLAYERS, playerId, STATS_PLAYERS, WEEK3_SERIES_AT_POINTS, type TeamCode } from "../../fixtures/week3";
 import { weekPointsOf } from "../../fixtures/players";
 import type { RoleKey } from "../../rift";
-import { COACH_LINES, PLAYER_LINES, SEASON, type StatsRow } from "./rules";
+import { COACH_LINES, PLAYER_LINES, PLAYERS, SEASON, type StatsRow, type StatsView } from "./stats";
 import { WORDS } from "./words";
 
 /** A price move is 0.5m in the picture. */
@@ -227,7 +227,7 @@ function split(total: number, games: readonly number[]): number[] {
 
 function weekRows(season: readonly StatsRow[], week: number): StatsRow[] {
   return season.map((r) => {
-    const weeks = teamWeeks(r.team);
+    const weeks = teamWeeks(r.team as TeamCode);
     const games = r.games === 0 ? [0, 0, 0] : weeks.map((w) => w.games);
     const at = (total: number) => split(total, games)[week - 1] ?? 0;
     return {
@@ -248,3 +248,10 @@ export const STATS_BY_SPAN: Record<string, { players: StatsRow[]; coaches: Stats
   [SEASON]: { players: SEASON_PLAYERS, coaches: SEASON_COACHES },
   ...Object.fromEntries(WEEKS.map((w) => [`week-${w}`, { players: weekRows(SEASON_PLAYERS, w), coaches: weekRows(SEASON_COACHES, w) }])),
 };
+
+/** The list a view's tab and span hold. */
+export function statsRows({ tab, span }: Pick<StatsView, "tab" | "span">): readonly StatsRow[] {
+  const data = STATS_BY_SPAN[span];
+  if (!data) throw new Error(`Stats has no data for the span "${span}".`);
+  return tab === PLAYERS ? data.players : data.coaches;
+}

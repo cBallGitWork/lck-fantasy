@@ -8,7 +8,8 @@ import type { Standings, StandingsRow } from "../../../convex/leagues/standings"
 import { overallTier } from "../../../convex/leagues/tiers";
 import { TIER_CUTOFFS } from "../../../shared/region";
 import { HEADS } from "../../parts";
-import { leagueName, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, summaryOf, viewOf } from "./server";
+import { leagueName } from "../../server/leagues";
+import { pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, summaryOf, viewOf } from "./server";
 import { atCap, WORDS } from "./words";
 
 const id = <T extends "leagues" | "entries">(s: string) => s as Id<T>;
@@ -24,6 +25,7 @@ const row = (rank: number, mine = false): StandingsRow => ({
   week: 40,
   total: 400 - rank,
   mine,
+  hasTier: true,
   chase: null,
 });
 
@@ -55,6 +57,10 @@ describe("the list", () => {
       move: 2,
       size: 100,
     });
+    // Gameweek 1 under way: a rank, and no tier until the week is final (Craig, 23 Dec 2026).
+    const underWay = table({ kind: "overall" }, rows.map((one) => ({ ...one, hasTier: false })));
+    expect(summaryOf(overall, underWay)).toMatchObject({ rank: 1, move: 2, mark: { kind: "tier", tier: { tier: "unranked" } } });
+    expect(rowsOf(underWay, true)[0]).toMatchObject({ rank: 1, tier: { tier: "unranked" } });
     expect(summaryOf(pub, table({ kind: "private", name: "Pub League", startGameweek: 1, role: "maker" }, [row(1), row(2, true)]))).toMatchObject({ kind: "private", mark: { kind: "group" }, rank: 2 });
   });
 
@@ -76,7 +82,7 @@ describe("a table", () => {
   test("spec/08: rows carry the manager's flag and a tier on Overall's season table only; no Captain until the server reads one", () => {
     const read = table({ kind: "overall" }, [row(1, true), row(2)]);
     const [first] = rowsOf(read, true);
-    expect(first).toMatchObject({ rank: 1, teamName: "Team 1", manager: "", country: "United Kingdom", managerId: "e1", mine: true, tier: overallTier(1, 2, TIER_CUTOFFS) });
+    expect(first).toMatchObject({ rank: 1, team: "Team 1", manager: "", country: "United Kingdom", managerId: "e1", mine: true, tier: overallTier(1, 2, TIER_CUTOFFS) });
     expect(first).not.toHaveProperty("captain", expect.anything());
     expect(rowsOf(read, false)[0]?.tier).toBeUndefined();
   });
@@ -117,6 +123,11 @@ describe("a refused call says why (spec/08, Private leagues)", () => {
     expect(refusalLine(new ConvexError({ rule: "privateLeagueCap", cap: 25 }), "UTC")).toBe(atCap(25));
     expect(refusalLine(new ConvexError({ rule: "joinPaused", retryAt: Date.UTC(2027, 0, 20, 15, 40) }), "UTC")).toBe("Too many wrong codes. Try again Wed 3:40pm.");
     expect(refusalLine(new ConvexError({ rule: "notMaker" }), "UTC")).toBe(WORDS.actionFailed);
+  });
+
+  test("spec/09: over the league-write limit, till when it can be tried again", () => {
+    const refused = new ConvexError({ rule: "tooManyWrites", kind: "leagues", retryAt: Date.UTC(2027, 0, 20, 15, 40) });
+    expect(refusalLine(refused, "UTC")).toBe("Too many league changes. Try again Wed 3:40pm.");
   });
 
   test("a failure that isn't a refusal is logged as well as said", () => {

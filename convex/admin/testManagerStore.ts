@@ -7,28 +7,29 @@ import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type QueryCtx } from "../_generated/server";
 import { seeded } from "../../shared/seeded";
-import { entryOf, signUpMarket, storeNewTeam, type SignUpMarket } from "../signIn/store";
+import { entryIn, entryOf, managerOf, signUpMarket, storeNewTeam, type SignUpMarket } from "../signIn/store";
 import { pickKey } from "../squads/squad";
 import { requireSeason } from "../world/season";
-import { now } from "./clock";
-import { competitionsOf, rollFavouriteTeam, rollTestManager, testManagerCount, type TestManagerGroup } from "./testManagerRoll";
+import { markPlaying, now } from "./clock";
+import { competitionsOf, rollFavouriteTeam, rollTestManager, testManagerAccount, testManagerCount, type TestManagerGroup } from "./testManagerRoll";
 import { testManagerFirstSquad, type FirstSquadWeek, type TestManagerHabits } from "./testManagers";
 import testManagerData from "../../data/testManagers.json";
 import { teamRowsOf } from "../world/teams";
 
 const DATA = testManagerData as typeof testManagerData & { habits: TestManagerHabits; plans: Record<string, TestManagerGroup[]> };
 
-/** Test managers signed up per mutation: each writes an entry, its picks and its leagues per region,
- *  so a run of 1,000 is split to stay well inside a mutation's limits. */
-const BATCH = 25;
+/** Test managers signed up per mutation: each builds a squad and writes an entry, its picks and its leagues
+ *  per region, and Convex stops a mutation whose own code runs for a second, as 25 did on staging. */
+const BATCH = 10;
 
-/** The Terms' version a test manager's row holds: he never ticked the box. */
-const NO_TERMS = "none: never shown";
+/** The Terms' version held for an account the server made, a test manager's or a Spark run's: nobody ticked the box. */
+export const NO_TERMS = "none: never shown";
 
 const group = v.object({ competitions: v.array(v.string()), managers: v.number() });
 
 /** Signs up a run's test managers from number `from`, `BATCH` at a time, each batch scheduling the
- *  next. The run is a plan in data/testManagers.json (`sim`, `january`), or `groups` given instead. */
+ *  next; the sim's keys wait until the last is in. The run is a plan in data/testManagers.json
+ *  (`sim`, `january`), or `groups` given instead. */
 export const addTestManagers = internalMutation({
   args: { year: v.number(), plan: v.optional(v.string()), groups: v.optional(v.array(group)), from: v.optional(v.number()) },
   handler: async (ctx, { year, plan, groups: given, from = 0 }) => {
@@ -46,8 +47,9 @@ export const addTestManagers = internalMutation({
         seasons.set(competition, season);
         const favourite = rollFavouriteTeam(season.teamCodes, DATA.favouriteTeams, DATA.otherTeams, random);
         const squad = testManagerFirstSquad({ style: roll.style, teamId: favourite }, season.week, DATA.habits, random);
-        if ((await entryOf(ctx, roll.account, season.season._id)) !== null) continue;
-        await storeNewTeam(ctx, season.season, season.market, at, {
+        const manager = await managerOf(ctx, roll.account);
+        if ((await entryIn(ctx, manager, season.season._id)) !== null) continue;
+        await storeNewTeam(ctx, season.season, season.market, at, manager, {
           account: roll.account,
           squad,
           teamName: roll.teamName,
@@ -60,10 +62,19 @@ export const addTestManagers = internalMutation({
         added++;
       }
     }
+    await markPlaying(ctx, to < total);
     if (to < total) await ctx.scheduler.runAfter(0, internal.admin.testManagerStore.addTestManagers, { year, plan, groups: given, from: to });
     return { added, upTo: to, of: total };
   },
 });
+
+/** How many test managers the sim's plan signs up. */
+export const simManagers = (): number => testManagerCount(planOf("sim"));
+
+/** Whether a season's test managers have begun to sign up: its first has a team. */
+export async function testManagersIn(ctx: QueryCtx, season: Id<"seasons">): Promise<boolean> {
+  return (await entryOf(ctx, testManagerAccount(0), season)) !== null;
+}
 
 function planOf(plan: string | undefined): TestManagerGroup[] {
   const groups = plan === undefined ? undefined : DATA.plans[plan];
@@ -82,7 +93,7 @@ interface SeasonForTestManagers {
 
 async function seasonForTestManagers(ctx: QueryCtx, competition: string, year: number, at: number): Promise<SeasonForTestManagers> {
   const { season } = await requireSeason(ctx, competition, year);
-  const market = await signUpMarket(ctx, competition, season._id, at);
+  const market = await signUpMarket(ctx, competition, season, at);
   if (market === null) throw new Error(`Every ${competition} ${year} deadline has passed: test managers can't sign up.`);
   // Each pick on his team and in his role at the first gameweek, as the sign-up rules check him: a
   // later price row may list him on another team (the 2026 sim's Aiming, #401).
@@ -94,7 +105,7 @@ async function seasonForTestManagers(ctx: QueryCtx, competition: string, year: n
     season,
     market,
     // No form before he has seen a game: his style picks among the season's prices.
-    week: { squadSettings: settings.squad, budget: settings.budget, autoFillGap: settings.autoFillGap, pool, prices: market.prices, form: new Map() },
+    week: { squadSettings: market.squadSettings, budget: settings.budget, autoFillGap: settings.autoFillGap, pool, prices: market.prices, form: new Map() },
     teamCodes,
     teamRow: (code) => teamRows.get(code)!,
   };

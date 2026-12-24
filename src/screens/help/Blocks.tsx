@@ -1,5 +1,5 @@
 import { BUFFS } from "../../fixtures/week3";
-import { cx, DIVISION_NUMERAL, ArrowLink, NONE, signed, TierTag, Time, weekName } from "../../parts";
+import { cx, DIVISION_NUMERAL, LinkGo, NONE, signed, TierTag, Time, weekName } from "../../parts";
 import { helpGo, PATHS, type Go } from "../../paths";
 import { MarkBadge } from "../../rift";
 import { coachRows, deadlineIn, playerRows, tierRows, type CoachRow, type HelpData } from "./facts";
@@ -156,7 +156,7 @@ function DeadlinesTable({ data }: { data: HelpData }) {
 
 function Glossary() {
   return (
-    <table className="help__table help__table--named help__glossary">
+    <table className="help__table help__table--named">
       {GLOSSARY.map(({ group, terms }) => (
         <tbody key={group}>
           <tr>
@@ -217,7 +217,7 @@ export function BlockView({ block, data }: { block: Block; data: HelpData }) {
   const go: Go = block.link === "priceChanges" ? { to: PATHS.priceChanges } : helpGo(SCORING_RULE);
   return (
     <p className="help__p">
-      <ArrowLink go={go}>{LINKS[block.link]}</ArrowLink>
+      <LinkGo go={go}>{LINKS[block.link]}</LinkGo>
     </p>
   );
 }

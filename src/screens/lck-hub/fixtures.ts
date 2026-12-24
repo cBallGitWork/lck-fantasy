@@ -42,19 +42,19 @@ const isOver = (s: Series) => s.state === "final" || s.state === "notFinal";
 export const LCK_HUB: LckHubData = {
   title: COMPETITION_TITLE,
   hangul: "스플릿 1",
-  bestOf: BEST_OF,
   deadline: WEEK4_DEADLINE,
+  nextDeadline: null,
+  openStage: 0,
   stages: [
     {
       name: "Groups",
       fixtures: [
-        { label: "Week 3", dates: WEEK3_DATES, series: WEEK3_SERIES_AT_POINTS.filter((s) => !isOver(s)) },
-        { label: "Week 4", dates: "20–24 Jan", series: WEEK4_SERIES },
+        { label: "Week 3", dates: WEEK3_DATES, bestOf: BEST_OF, series: WEEK3_SERIES_AT_POINTS.filter((s) => !isOver(s)) },
+        { label: "Week 4", dates: "20–24 Jan", bestOf: BEST_OF, series: WEEK4_SERIES },
       ],
-      results: [{ label: "Week 3", dates: WEEK3_DATES, series: WEEK3_SERIES_AT_POINTS.filter(isOver) }],
+      results: [{ label: "Week 3", dates: WEEK3_DATES, bestOf: BEST_OF, series: WEEK3_SERIES_AT_POINTS.filter(isOver) }],
       thisWeek: 0,
       openResults: 0,
-      starts: "Wed 6 Jan",
       groups: WEEK3_STANDINGS.map((g) => ({ ...g, rows: g.rows.map(row) })),
     },
     { name: "Play-In", fixtures: [], results: [], thisWeek: 0, openResults: 0, starts: "Wed 10 Mar", groups: [] },

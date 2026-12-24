@@ -1,5 +1,5 @@
 import { MainAction, Modal, SheetKeys } from "../../parts";
-import { firstName, type Manager } from "./rules";
+import { firstName, type Manager } from "./feed";
 import { blockTitle, WORDS } from "./words";
 
 /** Block asks first (spec/14): `Block Minji?`, what it does, then Back or Block. Remove asks nothing. */

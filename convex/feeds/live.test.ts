@@ -1,9 +1,11 @@
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
+import { SIM_SETTING } from "../admin/clock";
 import schema from "../schema";
-import { modules } from "../test.setup";
+import { modules, noNetwork, pendingJobs } from "../test.setup";
 import { LCK_2027 } from "../world/season";
+import { LCK } from "../world/season.fixture";
 import { GEN, KIIN, LIVE_WINDOWS, LYON } from "./fixtures/live.fixture";
 import type { LiveWindow } from "./liveWindow";
 import { MS_PER_MINUTE } from "../../shared/time";
@@ -22,17 +24,18 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(T0);
   // Tests never reach the network: a booked read or email that ran would fail here.
-  vi.stubGlobal("fetch", () => Promise.reject(new Error("No network in tests.")));
+  vi.stubGlobal("fetch", noNetwork);
 });
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 async function watched(...games: string[]) {
   const t = convexTest(schema, modules);
   await t.mutation(internal.world.season.loadSeason, {});
-  for (const esportsGameId of games) await t.mutation(internal.feeds.live.watchLiveGame, { competition: "LCK", year: 2027, esportsGameId });
+  for (const esportsGameId of games) await t.mutation(internal.feeds.live.watchLiveGame, { ...LCK, esportsGameId });
   return t;
 }
 
@@ -45,12 +48,6 @@ async function read(t: Test, minutes: number, got: LiveWindow | { error: string 
   await t.mutation(internal.feeds.live.storeLiveRead, { esportsGameId, ...sent });
 }
 
-/** The functions booked so far, by name, that haven't run. */
-async function booked(t: Test, name: string) {
-  const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
-  return jobs.filter((job) => job.name.includes(name) && job.state.kind === "pending");
-}
-
 const liveGame = (t: Test) => t.query(api.stats.live.liveGame, { esportsGameId: GAME });
 /** The alerts stored, the newest first, as the admin's list shows them. */
 const alerts = (t: Test) => t.run((ctx) => ctx.db.query("alerts").order("desc").collect());
@@ -58,7 +55,7 @@ const alerts = (t: Test) => t.run((ctx) => ctx.db.query("alerts").order("desc").
 describe("reading a live game", () => {
   test("pasting a game id starts reading its feed at once", async () => {
     const t = await watched(GAME);
-    expect(await booked(t, "readLiveGame")).toHaveLength(1);
+    expect(await pendingJobs(t, "readLiveGame")).toHaveLength(1);
     expect(await liveGame(t)).toBeNull();
   });
 
@@ -81,10 +78,13 @@ describe("reading a live game", () => {
   test("each new reading books the next read at the season's pace; a finished game books none", async () => {
     const t = await watched(GAME);
     await read(t, 0, start);
-    const next = await booked(t, "readLiveGame");
+    const next = await pendingJobs(t, "readLiveGame");
     expect(next.map((job) => job.scheduledTime)).toContain(at(0) + LIVE.pollSeconds * 1000);
+    expect(await pendingJobs(t, "readSchedules")).toEqual([]);
     await read(t, 1, end);
-    expect((await booked(t, "readLiveGame")).filter((job) => job.scheduledTime > at(0) + LIVE.pollSeconds * 1000)).toEqual([]);
+    expect((await pendingJobs(t, "readLiveGame")).filter((job) => job.scheduledTime > at(0) + LIVE.pollSeconds * 1000)).toEqual([]);
+    // The feed names no winner: the league page does, so it is read again soon after.
+    expect((await pendingJobs(t, "readSchedules")).map((job) => job.scheduledTime)).toEqual([expect.closeTo(at(3), -2)]);
   });
 });
 
@@ -95,8 +95,8 @@ describe("the feed going down", () => {
     for (let minute = 1; minute <= 10; minute++) await read(t, minute, { error: FEED_404 });
     expect(await liveGame(t)).toBeNull();
     expect(await alerts(t)).toEqual([]);
-    expect(await booked(t, "emailAdminAlert")).toEqual([]);
-    expect((await booked(t, "readLiveGame")).filter((job) => job.scheduledTime > at(10))).toHaveLength(1);
+    expect(await pendingJobs(t, "emailAdminAlert")).toEqual([]);
+    expect((await pendingJobs(t, "readLiveGame")).filter((job) => job.scheduledTime > at(10))).toHaveLength(1);
   });
 
   test("after a first reading, 3 quiet minutes give an admin alert and one email", async () => {
@@ -110,7 +110,7 @@ describe("the feed going down", () => {
     expect((await liveGame(t))!.state).toBe("down");
     const [alert] = await alerts(t);
     expect(alert?.message).toContain(`Live game ${GAME}: the feed is down, no new reading for 3 minutes (${FEED_404})`);
-    expect(await booked(t, "emailAdminAlert")).toHaveLength(1);
+    expect(await pendingJobs(t, "emailAdminAlert")).toHaveLength(1);
   });
 
   test("a feed that dies mid-game keeps the points shown at the last reading, and is still read", async () => {
@@ -122,7 +122,20 @@ describe("the feed going down", () => {
     const after = (await liveGame(t))!;
     expect(after.state).toBe("down");
     expect(after.players).toEqual(before!.players);
-    expect((await booked(t, "readLiveGame")).filter((job) => job.scheduledTime > at(4))).toHaveLength(1);
+    expect((await pendingJobs(t, "readLiveGame")).filter((job) => job.scheduledTime > at(4))).toHaveLength(1);
+  });
+
+  // spec/15, The clock: the sim's clock stands still while a day replays, so no quiet spell is ever long enough.
+  test("on the sim, a replay that can't be read is down at once, told once and read no more", async () => {
+    vi.stubEnv(SIM_SETTING, "true");
+    const t = convexTest(schema, modules);
+    await t.mutation(internal.world.season.loadSeason, {});
+    await t.mutation(internal.admin.clock.startSimClock, { at: T0 });
+    await t.mutation(internal.feeds.live.watchLiveGame, { ...LCK, esportsGameId: GAME });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect((await t.run((ctx) => ctx.db.query("liveFrames").collect())).map((row) => row.state)).toEqual(["down"]);
+    expect(await pendingJobs(t, "readLiveGame")).toHaveLength(0);
+    expect((await alerts(t)).map(({ kind, message }) => [kind, message])).toEqual([["feedDown", expect.stringContaining(`Replay of game ${GAME} stopped: `)]]);
   });
 
   // spec/11-live-points.md: a feed that went down is still checked; when readings come back, live
@@ -148,7 +161,7 @@ describe("the feed going down", () => {
     const stopAt = LIVE.stopAfterHours * 60;
     await read(t, stopAt, { error: FEED_404 });
     expect((await liveGame(t))!.state).toBe("down");
-    expect((await booked(t, "readLiveGame")).filter((job) => job.scheduledTime > at(stopAt))).toEqual([]);
+    expect((await pendingJobs(t, "readLiveGame")).filter((job) => job.scheduledTime > at(stopAt))).toEqual([]);
     expect(await alerts(t)).toHaveLength(1);
   });
 

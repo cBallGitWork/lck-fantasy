@@ -1,15 +1,15 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { SAMPLE_MANAGER, WEEK1_SERIES, WEEK2_SERIES, WEEK3_SERIES_AT_POINTS, WEEK4_SERIES } from "../../fixtures/week3";
+import { MANAGER, WEEK1_SERIES, WEEK2_SERIES, WEEK3_SERIES_AT_POINTS, WEEK4_SERIES } from "../../fixtures/week3";
 import { PATHS, pathTo, seriesGo } from "../../paths";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { LINE } from "../../fixtures/games";
-import { eventOf, eventRows } from "./rules";
+import { eventOf, eventRows } from "./events";
 import { SERIES_BY_ID, SERIES_VIEWS } from "./fixtures";
 import { SeriesFinal, SeriesLive, SeriesNext } from "./SeriesPage";
 import { EVENT, WORDS } from "./words";
 
-const account = SAMPLE_MANAGER.teamName;
+const account = MANAGER.team;
 
 /** The page above its footer. */
 const page = (out: string) => out.split("<footer")[0] ?? "";
@@ -63,7 +63,7 @@ describe("final, 2–0 (1440.png)", () => {
   test("is the series screen, under Schedule", () => {
     expect(out).toContain('data-screen="series"');
     expect(out).toMatch(/aria-current="page"[^>]*>Schedule/);
-    expect(out).toContain('href="/lck"');
+    expect(out).toContain('href="/schedule"');
   });
 
   test("shows the back link, scorebug, the final line, a line a game, then the two tabs (spec/12, Series page)", () => {
@@ -226,12 +226,21 @@ describe("final, 2–1 (1440-21.png)", () => {
   });
 });
 
+test("two solo kills in one game count as two, as each scores (spec/05, Solo kill +1 each; approved/series/series.html)", () => {
+  const { series } = SERIES_VIEWS.final;
+  const [first, ...rest] = series.home.players;
+  const twice = first!.games.map((game, i) => (game && i === 0 ? { ...game, lines: [LINE.solo, LINE.solo] } : game && { ...game, lines: [] }));
+  const home = { ...series.home, players: [{ ...first!, games: twice }, ...rest] };
+  const rows = events(html(<SeriesFinal series={{ ...series, home }} account={account} />));
+  expect(rows.find((row) => row[1] === EVENT.solo)?.[0]).toContain(`${first!.name} (2)`);
+});
+
 describe("live (1440-live.png)", () => {
   const view = <SeriesLive series={SERIES_VIEWS.live.series} account={account} />;
   const out = html(view);
 
   test("shows the score so far, Live and Not final, Watch ›, and the live game's Live tag and clock", () => {
-    expectInOrder(text(view), ["T1", "4–1", "1–0", "3–2 · Dplus KIA", "DK", "Live", "Not final", "Solo kills and steals count once final", "Bo3 · Split 1 Week 3 · Sat 16 Jan", "10:30amWatch ›", "Game 1", "T1 won", "31:42", "VOD ↗", "Game 2", "Live", "14:20"]);
+    expectInOrder(text(view), ["T1", "4–1", "1–0", "3–2 · Dplus KIA", "DK", "Live", "Not final", "Bo3 · Split 1 Week 3 · Sat 16 Jan", "10:30amWatch ›", "Game 1", "T1 won", "31:42", "VOD ↗", "Game 2", "Live", "14:20"]);
     expect(out).toContain('href="/live"');
     expect(text(view).match(/14:20/g)).toHaveLength(1);
   });
@@ -285,6 +294,10 @@ test("a link to a series that doesn't exist shows No such series and LCK hub ›
   expect(out).toContain('data-screen="series"');
   expectInOrder(plain(out), [WORDS.noSuchSeries, `${WORDS.hub} ›`]);
   expect(out).toMatch(new RegExp(`href="${PATHS.hub}"[^>]*>${WORDS.hub} ›`));
+});
+
+test("an address that is a word every object holds is no series either: it says so, never a blank page", async () => {
+  for (const id of ["constructor", "toString", "__proto__"]) expect(plain(await htmlAt(pathTo(seriesGo(id)))), id).toContain(WORDS.noSuchSeries);
 });
 
 test("each series a link opens is in the fixture, at the preview's moment: every series of Weeks 1 to 4", () => {

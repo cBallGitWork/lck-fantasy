@@ -1,7 +1,9 @@
 // @vitest-environment node
-import { describe, expect, test } from "vitest";
-import { html, text } from "../../testing/render";
-import { AdminPage, playedLine, Shut, simMoment, type Alert, type Read } from "./AdminPage";
+import { describe, expect, test, vi } from "vitest";
+import { expectInOrder, html, noop, text } from "../../testing/render";
+import { AdminPage, playedLine, WipeSheet, Shut, simMoment, type Alert, type Read } from "./AdminPage";
+import { ALERT_KINDS } from "../../../convex/admin/alertKinds";
+import type { AlertCounts } from "../../../convex/admin/alerts";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
 import type { SimState } from "../../../convex/admin/sim";
 import { TABS, WORDS, type AdminTab } from "./words";
@@ -10,13 +12,15 @@ import { getFunctionName } from "convex/server";
 import { ConvexError } from "convex/values";
 import type { AdminRefusal } from "../../../convex/admin/access";
 import { useState } from "react";
-import { Opened } from "./index";
+import { Opened, signInError } from "./index";
 
 /** A day in January 2027, at `hour` in KST (UTC+9), the league's zone the sim runs on. */
 const kst = (day: number, hour: number) => Date.UTC(2027, 0, day, hour - 9);
 
 /** The admin's own zone: London, UTC+0 in January. */
 const ZONE = "Europe/London";
+
+const NO_ALERTS = Object.fromEntries(ALERT_KINDS.map((kind) => [kind, 0])) as AlertCounts;
 
 const page = (sim: Read<SimState>, alerts: Read<Alert[]> = [], tab?: AdminTab, report: Read<SeasonReport> = undefined) => (
   <AdminPage
@@ -26,35 +30,67 @@ const page = (sim: Read<SimState>, alerts: Read<Alert[]> = [], tab?: AdminTab, r
     tab={tab}
     zone={ZONE}
     onPress={() => Promise.reject(new Error("unpressed"))}
+    onStart={() => Promise.reject(new Error("unstarted"))}
+    onWipe={() => Promise.reject(new Error("unwiped"))}
     onClose={() => Promise.reject(new Error("unclosed"))}
   />
 );
+
+/** The Sim tab's keys that can be pressed, in order. */
+const keys = (out: string) => [...out.matchAll(/<button type="button" class="admin__press key-off">([^<]+)</g)].map((match) => match[1]);
 
 const alert = (fields: Partial<Alert>): Alert => ({
   id: "a1", at: kst(15, 18), kind: "feedDown", message: "T1 v Gen.G game 1: the live feed is down.", names: ["game-1"], open: true, ...fields,
 });
 
 describe("the admin section (#398)", () => {
-  test("the Sim tab shows the sim's date in the admin's own time, and both keys", () => {
-    const state = { sim: true, now: kst(16, 0), gamesLeft: true, replaying: 0 } as const;
+  test("the Sim tab shows the sim's date in the admin's own time, and its keys", () => {
+    const state = { sim: true, now: kst(16, 0), gamesLeft: true, weekLeft: false, playing: false, replaying: 0, start: null } as const;
     const out = html(page(state));
     expect(out).toContain('data-screen="admin"');
     expect(text(page(state))).toContain("Sim date: Fri 15 Jan 3:00pm");
     expect(out).not.toContain("KST");
-    expect(out.match(/<button type="button" class="admin__press key-off">/g)).toHaveLength(2);
+    expect(keys(out)).toEqual([WORDS.nextDay, WORDS.weekEnd, WORDS.playToEnd, WORDS.wipe]);
   });
 
   test("the keys are greyed out once no game is left", () => {
-    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: false, replaying: 0 }));
-    expect(out.match(/disabled=""/g)).toHaveLength(2);
+    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: false, weekLeft: false, playing: false, replaying: 0, start: null }));
+    expect(out.match(/disabled=""/g)).toHaveLength(3);
     expect(out).toContain(WORDS.noGamesLeft);
   });
 
   test("the keys are greyed out until the day's replays are final, saying how many are left", () => {
-    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: true, replaying: 2 }));
-    expect(out.match(/disabled=""/g)).toHaveLength(2);
+    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: true, weekLeft: false, playing: false, replaying: 2, start: null }));
+    expect(out.match(/disabled=""/g)).toHaveLength(3);
     expect(out).toContain(WORDS.replaying(2));
     expect(WORDS.replaying(1)).toBe("1 game replaying");
+  });
+
+  test("with no game left, a price move that failed keeps the keys on to run it again (#768)", () => {
+    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: false, weekLeft: true, playing: false, replaying: 0, start: null }));
+    expect(out).not.toContain('disabled=""');
+    expect(out).not.toContain(WORDS.noGamesLeft);
+  });
+
+  test("a loaded run waits for Start, with its plan's test managers filled in, and nothing plays before it (#768)", () => {
+    const waiting = { sim: true, now: kst(16, 0), gamesLeft: true, weekLeft: false, playing: false, replaying: 0, start: 1000 } as const;
+    const out = html(page(waiting));
+    expect(keys(out)).toEqual([WORDS.start, WORDS.wipe]);
+    expect(out).toContain('value="1000"');
+    expect(keys(html(page({ ...waiting, playing: true })))).toEqual([]);
+  });
+
+  test("Wipe can be pressed with replays still playing or no game left, and says what goes before it does (#768)", () => {
+    const state = { sim: true, now: kst(16, 0), gamesLeft: false, weekLeft: false, playing: false, replaying: 0, start: null } as const;
+    expect(keys(html(page(state)))).toEqual([WORDS.wipe]);
+    expect(keys(html(page({ ...state, gamesLeft: true, replaying: 2 })))).toEqual([WORDS.wipe]);
+    expectInOrder(html(<WipeSheet onClose={noop} onWipe={noop} />), [WORDS.wipeTitle, WORDS.wipeLine, WORDS.wipe]);
+  });
+
+  test("the keys are greyed out while the last press is still playing (#768)", () => {
+    const out = html(page({ sim: true, now: kst(16, 0), gamesLeft: true, weekLeft: false, playing: true, replaying: 0, start: null }));
+    expect(out.match(/disabled=""/g)).toHaveLength(4);
+    expect(out).toContain(WORDS.pressing);
   });
 
   test("the real site, a sim whose clock isn't started, and a failed read say so", () => {
@@ -89,7 +125,8 @@ describe("the admin section (#398)", () => {
         { year: 2027, sim: false },
         { year: 2026, sim: true },
       ],
-      openAlerts: { feedDown: 1, noLaneOpponent: 0, pointsMismatch: 2, pageError: 4, fetchFailed: 0, noNewGames: 0, noMatchData: 0, unplacedGame: 0, priceMove: 0, priceKept: 0, testManagerRefused: 0 },
+      openAlerts: { ...NO_ALERTS, feedDown: 1, pointsMismatch: 2 },
+      siteAlerts: { ...NO_ALERTS, pageError: 4 },
       mismatches: 3,
       prices: {
         roles: [{ role: "mid", start: { dearest: { name: "Faker", won: 18_500_000 }, cheapest: { name: "Zeka", won: 15_000_000 } }, end: null }],
@@ -104,7 +141,9 @@ describe("the admin section (#398)", () => {
     const markup = html(page({ sim: false }, [], "Report", report));
     expect(markup).toContain(`aria-label="${WORDS.seasonPicker}"`);
     expect(markup).toContain('<option value="2027" selected="">2027</option><option value="2026">2026 (sim)</option>');
-    expect(out).toContain(`${WORDS.kind.feedDown} 1 · ${WORDS.kind.noLaneOpponent} 0 · ${WORDS.kind.pointsMismatch} 2 · ${WORDS.kind.pageError} 4`);
+    expect(out).toContain(`${WORDS.kind.feedDown} 1 · ${WORDS.kind.noLaneOpponent} 0 · ${WORDS.kind.pointsMismatch} 2 · ${WORDS.kind.pageError} 0`);
+    expect(out).toContain(`${WORDS.siteAlerts}: ${WORDS.kind.feedDown} 0 · `);
+    expect(out).toContain(`${WORDS.kind.pageError} 4`);
     expect(out).toContain(`${WORDS.mismatches}: 3`);
     expect(out).toContain("Faker ₩18.5m, Zeka ₩15.0m");
     expect(out).toContain("Week 2: 3 up, 1 down");
@@ -160,7 +199,7 @@ const opened = (client: ConvexReactClient) => (
 describe("the admin section, opened through useQueries (#575)", () => {
   test("an admin sees Sim, Alerts and Report, reading each query once", () => {
     const { client, counted } = fakeConvex({
-      "admin/sim:simState": { sim: true, now: kst(16, 0), gamesLeft: true, replaying: 0 },
+      "admin/sim:simState": { sim: true, now: kst(16, 0), gamesLeft: true, weekLeft: false, playing: false, replaying: 0, start: null },
       "admin/alerts:alertList": [],
       "admin/seasonReport:seasonReport": undefined,
     });
@@ -198,5 +237,21 @@ describe("a press's line", () => {
     expect(simMoment(kst(15, 17), ZONE)).toBe("Fri 15 Jan 8:00am");
     expect(simMoment(kst(15, 17), "Asia/Seoul")).toBe("Fri 15 Jan 5:00pm");
     expect(simMoment(kst(15, 17), ZONE, false)).toBe("Fri 15 Jan");
+  });
+});
+
+describe("a sign-in that fails", () => {
+  test("is handed back to say, never swallowed", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(noop);
+    const refused = new Error("the provider said no");
+    expect(await signInError(() => Promise.reject(refused), "google")).toBe(refused);
+    expect(logged).toHaveBeenCalledOnce();
+    logged.mockRestore();
+    expect(await signInError(() => Promise.resolve(), "google")).toBeUndefined();
+  });
+
+  test("shows its error over the sign-in keys, which stay", () => {
+    const shut = text(<Shut line={WORDS.refused({ rule: "signedOut" })} providers={["google"]} failed={new Error("the provider said no")} />);
+    expectInOrder(shut, [WORDS.failed, "the provider said no", "Sign in with Google"]);
   });
 });

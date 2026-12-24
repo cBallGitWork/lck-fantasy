@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { chovy, validSquad, zeus } from "../../../convex/squads/squads.fixture";
-import { forgetGuestSquad, GUEST_SQUAD_KEY, keepGuestSquad, onLogIn, readGuestSquad } from "./guestSquad";
+import { leagueJoinGo, PATHS } from "../../paths";
+import { denyStorage } from "../../testing/storage";
+import { forgetGuestSquad, forgetInviteCode, forgetLeagueCode, GUEST_SQUAD_KEY, keepGuestSquad, keepInviteCode, keepLeagueCode, onwardGo, readGuestSquad, readInviteCode, withStorage } from "./guestSquad";
 
 const THIS_COMPETITION = "lck-2027-split-1";
 const OTHER_COMPETITION = "lck-2027-split-2";
@@ -58,18 +60,31 @@ describe("a guest's squad kept in the browser (spec/09, Picking as a guest)", ()
   });
 });
 
-describe("logging in with a guest squad kept (spec/09, Signing in again)", () => {
-  test("an account that has a team gets it; the guest squad is dropped", () => {
-    const storage = browserStorage();
-    keepGuestSquad(storage, THIS_COMPETITION, validSquad());
-    onLogIn(storage, true);
-    expect(readGuestSquad(storage, THIS_COMPETITION)).toEqual({ kept: "none" });
+describe("a league's link kept through sign-up (spec/08, Private leagues)", () => {
+  test("with no link kept, a new team goes to Pick Team", () => {
+    expect(onwardGo(browserStorage())).toEqual({ to: PATHS.pickTeam });
   });
 
-  test("an account with no team keeps the guest squad, to save on sign-up", () => {
+  test("LG-080: a kept link's code sends the new team to Join a league with the code in, until it is forgotten", () => {
     const storage = browserStorage();
-    keepGuestSquad(storage, THIS_COMPETITION, validSquad());
-    onLogIn(storage, false);
-    expect(readGuestSquad(storage, THIS_COMPETITION)).toEqual({ kept: "squad", squad: validSquad() });
+    keepLeagueCode(storage, "GANK-4TQ1");
+    expect(onwardGo(storage)).toEqual(leagueJoinGo("GANK-4TQ1"));
+    forgetLeagueCode(storage);
+    expect(onwardGo(storage)).toEqual({ to: PATHS.pickTeam });
   });
+});
+
+test("an invite link's code is kept until it is forgotten, a newer link's in its place (spec/10, The road to launch)", () => {
+  const storage = browserStorage();
+  expect(readInviteCode(storage)).toBeUndefined();
+  keepInviteCode(storage, "AAAA-4TQ1");
+  keepInviteCode(storage, "AAAA-7K2Q");
+  expect(readInviteCode(storage)).toBe("AAAA-7K2Q");
+  forgetInviteCode(storage);
+  expect(readInviteCode(storage)).toBeUndefined();
+});
+
+test("where merely reading the browser's storage throws, nothing is kept and the page goes on", () => {
+  denyStorage();
+  expect(withStorage(onwardGo, { to: PATHS.pickTeam })).toEqual({ to: PATHS.pickTeam });
 });

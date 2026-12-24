@@ -2,14 +2,15 @@
 // the gameweek being picked for his price rows list him with it, at the price he had. Every squad
 // holding him keeps him, even over the cap; its next confirm must bring that team back within it
 // (convex/squads/weekStore.ts). No bank is topped up. His points stay his: a player is scored by his
-// handle, whichever team's games he plays in.
+// handle, whichever team's games he plays in. The season file loaded again leaves him where the admin
+// put him (convex/world/season.ts).
 import { v } from "convex/values";
 import { mutation, type MutationCtx } from "../_generated/server";
-import { deadlinePassed, gameweeksOf } from "../gameweeks/gameweek";
+import { gameweeksOf, openGameweek } from "../gameweeks/gameweek";
 import { refuse } from "../refusal";
 import { moveRun } from "../squads/priceMoveStore";
-import { pickKey } from "../squads/squad";
-import { academyOf, pickOfPrice, priceRowsOf, pricesFor, requireSeason, seasonArgs } from "../world/season";
+import { playerKey } from "../squads/squad";
+import { academyOf, latestRows, priceRowsOf, requireSeason, seasonArgs } from "../world/season";
 import { codesByOeId } from "../world/teams";
 import { requireAdmin } from "./access";
 import { now } from "./clock";
@@ -41,23 +42,19 @@ export const movePlayer = mutation({
 async function movePlayerFor(ctx: MutationCtx, args: { competition: string; year: number; handle: string; team: string }) {
   const { competition, season } = await requireSeason(ctx, args.competition, args.year);
   if (![...codesByOeId(competition.name).values()].includes(args.team)) throw refuseMove({ rule: "noSuchTeam", team: args.team });
-  const at = await now(ctx);
-  const gameweeks = await gameweeksOf(ctx, season._id);
-  const open = gameweeks.find((one) => !deadlinePassed(one.deadline, at));
+  const open = openGameweek(await gameweeksOf(ctx, season._id), await now(ctx));
   if (open === undefined) throw refuseMove({ rule: "seasonOver" });
   // A row stored before the move at the deadline before would stop that move storing its prices.
   if (open.number > 1 && (await moveRun(ctx, season._id, open.number - 1)) === null) throw refuseMove({ rule: "pricesMoving", gameweek: open.number });
 
-  const rows = await priceRowsOf(ctx, season._id);
-  const his = rows.filter((row) => row.role !== "coach" && row.handle === args.handle);
-  const current = his.filter((row) => row.fromGameweek <= open.number).at(-1);
+  const his = (await priceRowsOf(ctx, season._id)).filter((row) => row.role !== "coach" && row.handle === args.handle);
+  const current = latestRows(his, open.number).get(playerKey(args.handle));
   if (current === undefined) throw refuseMove({ rule: "noSuchPlayer", handle: args.handle });
   if (current.team === args.team) throw refuseMove({ rule: "sameTeam", team: args.team });
 
-  for (const row of his) if (row.fromGameweek >= open.number) await ctx.db.patch(row._id, { team: args.team });
+  for (const row of his) if (row.fromGameweek >= open.number) await ctx.db.patch(row._id, { team: args.team, setBy: "admin" });
   if (current.fromGameweek < open.number) {
-    const won = pricesFor(rows, open.number).get(pickKey(pickOfPrice(current)))!;
-    await ctx.db.insert("prices", { season: season._id, fromGameweek: open.number, team: args.team, role: current.role, handle: args.handle, won, ...academyOf(current), setBy: "admin" });
+    await ctx.db.insert("prices", { season: season._id, fromGameweek: open.number, team: args.team, role: current.role, handle: args.handle, won: current.won, ...academyOf(current), setBy: "admin" });
   }
   return { gameweek: open.number };
 }

@@ -1,10 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { WON_PER_M } from "../../shared/money";
-import { PRICE_LINE as LINE, PRICE_SETTINGS } from "./squads.fixture";
+import { m, PRICE_LINE as LINE, PRICE_SETTINGS } from "./squads.fixture";
 import { firstPrices, formPrice, nextPrices, type FirstPriceInput, type PriceWeek } from "./prices";
 import { PLAYER_ROLES, type Role } from "./squad";
 
-const m = (x: number) => Math.round(x * WON_PER_M);
 const S = PRICE_SETTINGS;
 const TEAMS = Array.from({ length: 10 }, (_, i) => `team${i}`);
 
@@ -56,6 +54,34 @@ describe("first prices (spec/02, The formula)", () => {
     const { prices } = firstPrices(handPicks, teamShares, S);
     expect(priceOf(prices, "mid:team9")).toBe(m(23));
     expect(Math.max(...prices.filter((p) => p.key !== "mid:team9").map((p) => p.won!))).toBe(m(22.5));
+  });
+
+  test("a hand price is a fixed point: a role's other starters keep ₩0.5m clear of it, and it never moves", () => {
+    const { picks, teamShares } = market();
+    const before = firstPrices(picks, teamShares, S).prices;
+    const mids = (byHand: number) => {
+      const handPicks = picks.map((p) => (p.key === "mid:team5" ? { ...p, byHand } : p));
+      const { prices } = firstPrices(handPicks, teamShares, S);
+      expect(priceOf(prices, "mid:team5")).toBe(byHand);
+      expect(prices.filter((p) => p.key !== "mid:team5" && p.won! % S.rounding !== 0)).toEqual([]);
+      return prices.filter((p) => p.key.startsWith("mid:")).map((p) => p.won!).sort((a, b) => a - b);
+    };
+    // On another starter's price, a little off it, and at the gap's foot, where only down is left.
+    for (const byHand of [priceOf(before, "mid:team4")!, priceOf(before, "mid:team4")! + m(0.2), S.gap.low, S.gap.low - m(0.2)]) {
+      const won = mids(byHand);
+      won.slice(1).forEach((w, i) => expect(w - won[i]!, `hand price ${byHand}: ${won.join(", ")}`).toBeGreaterThanOrEqual(S.spacing));
+      expect(won.filter((w) => w > S.gap.low && w < S.gap.high)).toEqual([]);
+    }
+  });
+
+  test("a second star priced by hand is a fixed point among the stars", () => {
+    const { picks, teamShares } = market();
+    const hand = new Map([["mid:team9", m(23)], ["mid:team8", m(22)]]);
+    const { prices } = firstPrices(picks.map((p) => ({ ...p, byHand: hand.get(p.key) })), teamShares, S);
+    expect(priceOf(prices, "mid:team8")).toBe(m(22));
+    const others = prices.filter((p) => !hand.has(p.key) && p.won! >= S.gap.high).map((p) => p.won!);
+    expect(others).toContain(m(22.5));
+    expect(others).not.toContain(m(22));
   });
 
   test("a rookie with under 10 series is left for Craig to price; an academy player is ₩5m", () => {

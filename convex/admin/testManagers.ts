@@ -3,11 +3,11 @@
 // function, and pass the same squad, money, transfer, armband and buff rules a manager's do.
 import { autoFill } from "../signIn/autoFill";
 import { arrangeByRole, transferProblems } from "../squads/squadAfterTransfers";
-import { bankAfterTransfers, priceOf, requirePrice, requireSellingPrice, type Prices, type Transfer } from "../squads/budget";
-import { buffProblems, type Buff, type BuffGameweek, type BuffPlay } from "../squads/buffs";
+import { bankAfterTransfers, priceOf, requireSellingPrice, squadCost, type Prices, type Transfer } from "../squads/budget";
+import { buffProblems, freesTransfers, type Buff, type BuffGameweek, type BuffPlay } from "../squads/buffs";
 import type { Armband } from "../squads/carry";
-import { allPicks, pickKey, pickKeysOf, type Pick, type Squad, type SquadSettings } from "../squads/squad";
-import { sum } from "../../shared/sum";
+import { allPicks, pickKey, pickKeysOf, startingPlayers, type Pick, type Squad, type SquadSettings } from "../squads/squad";
+import { oneOf } from "../../shared/seeded";
 
 /** Chases form; loyal to one team; the cheap stars, the most points for the money; close to random. */
 export const TEST_MANAGER_STYLES = ["form", "loyal", "cheapStars", "random"] as const;
@@ -45,11 +45,6 @@ interface TestManagerEntry {
   buffPlays: readonly BuffPlay[];
 }
 
-export interface TestManagerGameweek extends BuffGameweek {
-  /** Free and unlimited transfers, with no hits (spec/03). */
-  unlimited: boolean;
-}
-
 /** What a first squad is picked from: the stage's squad rules, money, picks, prices and form. */
 export interface FirstSquadWeek {
   squadSettings: SquadSettings;
@@ -65,7 +60,7 @@ export interface FirstSquadWeek {
 
 /** The week's data: the stage's settings, the picks on offer, their prices and form, its buffs. */
 interface TestManagerWeek extends FirstSquadWeek {
-  gameweek: TestManagerGameweek;
+  gameweek: BuffGameweek;
   buffs: readonly Buff[];
 }
 
@@ -90,25 +85,26 @@ export function testManagerWeek(
 ): TestManagerDecisions {
   const best = bestFirst(manager, week, random);
   const shortlisted = shortlister(manager, best, habits, random);
+  // The buff first: under Remake he makes an unlimited week's transfers.
+  const buff = playableBuff(entry, week, habits, random);
 
   let squad: Squad;
   let transfers: Transfer[] = [];
   let bank: number;
   if (entry.squad === null) {
     squad = firstSquad(week, shortlisted);
-    bank = week.budget === null ? entry.bank : week.budget - sum(allPicks(squad).map((pick) => requirePrice(pick, week.prices)));
+    bank = week.budget === null ? entry.bank : week.budget - squadCost(squad, week.prices);
   } else {
-    transfers = weekTransfers(entry.squad, entry.bank, entry.buyPrices, transferCount(entry, week, habits, random), week, best, shortlisted);
+    transfers = weekTransfers(entry.squad, entry.bank, entry.buyPrices, transferCount(entry, week.gameweek.unlimited || freesTransfers(buff), habits, random), week, best, shortlisted);
     squad = arrangeByRole(entry.squad, transfers);
     bank = bankAfterTransfers(entry.bank, transfers, week.prices, entry.buyPrices);
   }
 
-  const buff = playableBuff(entry, week, habits, random);
   // The armband goes on a starting player, never the coach (spec/04).
-  const startingPlayers = squad.starters.filter((starter) => starter.slot !== "coach").map((starter) => starter.pick);
-  const captain = shortlisted(startingPlayers).id;
+  const players = startingPlayers(squad);
+  const captain = shortlisted(players).id;
   const armband: Armband = buff?.effect === "doubleCaptain"
-    ? { captain, secondCaptain: shortlisted(startingPlayers.filter((pick) => pick.id !== captain)).id }
+    ? { captain, secondCaptain: shortlisted(players.filter((pick) => pick.id !== captain)).id }
     : { captain };
   return { squad, transfers, bank, armband, buffId: buff?.id ?? null };
 }
@@ -155,8 +151,8 @@ function bestFirst(manager: TestManager, week: FirstSquadWeek, random: () => num
 
 /** Unlimited weeks: his set number. Otherwise his free ones, unless he banks them, and the odd one
  *  more for a hit. */
-function transferCount(entry: TestManagerEntry, week: TestManagerWeek, habits: TestManagerHabits, random: () => number): number {
-  if (week.gameweek.unlimited) return habits.unlimitedTransfers;
+function transferCount(entry: TestManagerEntry, unlimited: boolean, habits: TestManagerHabits, random: () => number): number {
+  if (unlimited) return habits.unlimitedTransfers;
   const free = random() < habits.bankChance ? 0 : entry.free;
   return free + Number(random() < habits.hitChance);
 }
@@ -213,5 +209,5 @@ function nextTransfer(
 function playableBuff(entry: TestManagerEntry, week: TestManagerWeek, habits: TestManagerHabits, random: () => number): Buff | null {
   const playable = week.buffs.filter((buff) => buffProblems(buff, entry.buffPlays, week.gameweek).length === 0);
   if (playable.length === 0 || random() >= habits.buffChance) return null;
-  return playable[Math.floor(random() * playable.length)]!;
+  return oneOf(playable, random);
 }

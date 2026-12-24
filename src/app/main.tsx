@@ -1,5 +1,3 @@
-// The base styles load first, so each part's and screen's own CSS wins over them.
-import "../theme/base.css";
 import { createRoot } from "react-dom/client";
 import { api } from "../../convex/_generated/api";
 import { appTree, convexClient } from "./app";

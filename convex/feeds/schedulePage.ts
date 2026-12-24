@@ -2,21 +2,11 @@
 // every game's feed id, which the page carries before the game starts. The page is Next.js: its data
 // sits in Apollo's server-rendered pushes, plain JSON but for `undefined` where a query is loading.
 // Riot's schedule API is never called (SPEC.md, Out of scope).
+import type { Infer } from "convex/values";
+import type { listedSeries } from "./liveTables";
 
-/** One game of a series, by the live feed's game id. */
-export interface ScheduledGame {
-  esportsGameId: string;
-  number: number;
-}
-
-/** One series of a league as the page lists it: `over` once won or every game is done. */
-export interface ScheduledSeries {
-  matchId: string;
-  /** Its scheduled start, in ms since the epoch. */
-  startsAt: number;
-  over: boolean;
-  games: ScheduledGame[];
-}
+/** One series of a league, as `storeSchedule` is sent it. */
+export type ScheduledSeries = Infer<typeof listedSeries>;
 
 const PUSH_START = 'window[Symbol.for("ApolloSSRDataTransport")] ??= []).push(';
 const PUSH_END = ")</script>";
@@ -25,6 +15,10 @@ const COMPLETED = "completed";
 /** A game's states once it will never be played again: played, or not needed as the series was won. */
 const DONE_GAME_STATES = new Set([COMPLETED, "unneeded"]);
 const WON = "win";
+/** The code the page gives a side whose team isn't settled yet. */
+const UNDECIDED = "TBD";
+/** The sides of a series. */
+const SIDES = [0, 1] as const;
 
 interface PageGame {
   id: string;
@@ -37,8 +31,8 @@ interface PageEvent {
   startTime: string;
   state: string;
   league: { slug: string };
-  matchTeams?: { result?: { outcome?: string | null } | null }[];
-  match: { state: string; games: PageGame[] };
+  matchTeams?: { code?: string | null; result?: { outcome?: string | null; gameWins?: number | null } | null }[] | null;
+  match: { state: string; games: PageGame[]; strategy?: { count?: number | null } | null };
 }
 
 /** Every series of the league with `leagueSlug` (such as `lck`) on a saved or fetched page, each once.
@@ -60,15 +54,22 @@ export function readSchedulePage(html: string, leagueSlug: string): ScheduledSer
 function seriesOf(event: PageEvent): ScheduledSeries {
   const { games } = event.match;
   const won = event.matchTeams?.some((team) => team.result?.outcome === WON) ?? false;
+  const wins = SIDES.map((side) => event.matchTeams?.[side]?.result?.gameWins);
   const over =
     event.state === COMPLETED || event.match.state === COMPLETED || won || (games.length > 0 && games.every((game) => DONE_GAME_STATES.has(game.state)));
   return {
     matchId: event.id,
+    teams: SIDES.map((side) => teamCode(event.matchTeams?.[side]?.code)),
     startsAt: Date.parse(event.startTime),
+    ...(wins.every((won) => typeof won === "number") && { wins }),
+    ...(typeof event.match.strategy?.count === "number" && { bestOf: event.match.strategy.count }),
     over,
     games: games.map((game) => ({ esportsGameId: game.id, number: game.number })),
   };
 }
+
+/** A side's team code, or null while its team isn't settled. */
+const teamCode = (code: string | null | undefined): string | null => (code === undefined || code === UNDECIDED ? null : code);
 
 /** Each Apollo push on the page, parsed. */
 function apolloPushes(html: string): unknown[] {

@@ -6,10 +6,9 @@ import type { SeriesRules } from "../../../convex/scoring/series";
 import type { TierCutoff, TierName } from "../../../convex/leagues/tiers";
 import { PLAYER_ROLES, type PlayerRole } from "../../../convex/squads/squad";
 import { formatWon, momentIn } from "../../parts";
+import { addTo } from "../../../shared/addTo";
 import { SEASON_DATA as season } from "../../../shared/region";
 import { SQUAD_SIZE } from "../../rift";
-
-export { SQUAD_SIZE };
 
 const settings = season.settings;
 
@@ -50,7 +49,7 @@ export type PlayerRow =
 /** The roles grouped by their value, the most-shared value first: kills' 3 (Jungle, Mid, Bot), then 2. */
 function byValue(per: Record<PlayerRole, number>): RoleGroup[] {
   const groups = new Map<number, PlayerRole[]>();
-  for (const role of PLAYER_ROLES) groups.set(per[role], [...(groups.get(per[role]) ?? []), role]);
+  for (const role of PLAYER_ROLES) addTo(groups, per[role], role);
   return [...groups].map(([value, roles]) => ({ per: value, roles })).sort((a, b) => b.roles.length - a.roles.length);
 }
 

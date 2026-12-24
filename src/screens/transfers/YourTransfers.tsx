@@ -1,10 +1,10 @@
-import { Cake, cx, formatWon, MainAction, NONE, Panel, signed } from "../../parts";
-import type { ListPlayer, SquadPlayer } from "./rules";
+import { Cake, cx, formatWon, hitPts, MainAction, NONE, Panel } from "../../parts";
+import type { Move } from "./plan";
 import { WORDS } from "./words";
 
 /**
  * Your transfers, the panel beside the Rift (approved/transfers/, What binds 4): Free transfers, Cost and
- * Bank, the draft's rows (out → in with each price and its hit), why the key is off, Reset, and Review
+ * Budget, the draft's rows (out → in with each price and its hit), why the key is off, Reset, and Review
  * and confirm ›, the page's one main action. Green on the bank, red on a cost and a bank below zero.
  */
 export function YourTransfers({
@@ -19,9 +19,10 @@ export function YourTransfers({
   /** The count, or `Unlimited`. */
   free: number | string;
   hit: number;
-  bank: number;
+  /** Null with the budget off. */
+  bank: number | null;
   /** Each sold slot: who went out, who came in (none yet), and what it costs. */
-  draft: { out: SquadPlayer; in: ListPlayer | null; hit: number }[];
+  draft: (Move & { hit: number })[];
   /** Why Review and confirm is off, or nothing. */
   block?: string;
   onReset: () => void;
@@ -36,11 +37,11 @@ export function YourTransfers({
         </div>
         <div>
           <dt>{WORDS.cost}</dt>
-          <dd className={cx("num", hit > 0 && "transfers__chip-red")}>{signed(-hit)}</dd>
+          <dd className={cx("num", hit > 0 && "transfers__chip-red")}>{hit > 0 ? hitPts(hit) : hit}</dd>
         </div>
         <div>
           <dt>{WORDS.bank}</dt>
-          <dd className={cx("num", bank < 0 ? "transfers__chip-red" : "transfers__chip-green")}>{formatWon(bank)}</dd>
+          <dd className={cx("num", bank !== null && (bank < 0 ? "transfers__chip-red" : "transfers__chip-green"))}>{bank === null ? NONE : formatWon(bank)}</dd>
         </div>
       </dl>
       <ul className="transfers__draft">
@@ -58,7 +59,7 @@ export function YourTransfers({
                 <span className="quiet">{NONE}</span>
               )}
             </span>
-            {m.in && m.hit > 0 && <b className="num">{signed(-m.hit)}</b>}
+            {m.in && m.hit > 0 && <b className="num">{hitPts(m.hit)}</b>}
           </li>
         ))}
       </ul>

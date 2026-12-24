@@ -1,12 +1,16 @@
-// Every screen's path, in one home: the router, the top bar and every link read it.
+// Every screen's path, in one home: the router, the top bar and every link read it. Each is inside its
+// region: the router puts the region's address in front (`/lck/points`, #738).
 
-import { REGION } from "../shared/region";
+import { INVITE_PATH } from "../shared/invite";
+import { CLOSED_REGION, REGION_BASE } from "../shared/region";
 
 export const PATHS = {
   home: "/",
   pickTeam: "/pick-team",
   /** The front door: a visitor picks a squad, then signs up on Save team (spec/09), as UCL Fantasy's /create-team. */
   createTeam: "/create-team",
+  /** A closed test's personal link: the front door, its code sent on Save team (spec/10, The road to launch). */
+  invite: INVITE_PATH,
   transfers: "/transfers",
   points: "/points",
   /** Points for one week, so a week can be linked: `/points/2`. */
@@ -27,8 +31,8 @@ export const PATHS = {
   /** One week's new prices, so a week can be linked: `/price-changes/4`. */
   priceChangesWeek: "/price-changes/$week",
   settings: "/settings",
-  /** The region's hub at the region's own address: `/lck` (#374). */
-  hub: REGION.hub,
+  /** The league's own page; the region's bare address, `/lck`, is its Home (spec/16; Craig, 9 Dec 2026). */
+  hub: "/schedule",
   playerCard: "/player/$playerId",
   coachCard: "/coach/$coachId",
   profile: "/manager/$managerId",
@@ -48,6 +52,7 @@ export const SCREEN_NAME: Record<ScreenKey, string> = {
   home: "Home",
   pickTeam: "Pick Team",
   createTeam: "Pick your squad",
+  invite: "Pick your squad",
   transfers: "Transfers",
   points: "Points",
   pointsWeek: "Points",
@@ -75,18 +80,21 @@ export const SCREEN_NAME: Record<ScreenKey, string> = {
   admin: "Admin",
 };
 
-/** A manager's own pages: opened signed out, each shows the signed-out window (spec/12, Home; Craig, 9 Dec 2026).
+/** The pages a visitor opens only once signed in: signed out, each shows the signed-out window (spec/12, Home; Craig,
+ *  9 Dec 2026), Live and Perfect game too (Craig, 23 Dec 2026).
  *  A league's own table by its address still shows, and a league's join link goes to the front door (spec/08). */
-export const MEMBERS_ONLY: readonly ScreenKey[] = ["pickTeam", "transfers", "points", "pointsWeek", "leagues", "following", "settings"];
+export const MEMBERS_ONLY: readonly ScreenKey[] = [
+  "pickTeam", "transfers", "points", "pointsWeek", "leagues", "live", "perfectGame", "perfectGameWeek", "following", "settings",
+];
 
-/** Whether a route is a manager's own page. */
+/** Whether a route is one of them. */
 export const membersOnly = (routeId: string | undefined) => MEMBERS_ONLY.some((key) => PATHS[key] === routeId);
 
 /** The product's name, the tab's title on a page with none of its own. */
 export const PRODUCT = "Flol";
 
 /** A path's parts: `/points/2/` gives `["points", "2"]`. */
-const partsOf = (path: string) => path.split("/").filter(Boolean);
+export const partsOf = (path: string) => path.split("/").filter(Boolean);
 
 /** Every screen's path as parts, the fewest `$params` first, so `/leagues/join/x` is never read as a league. */
 const SHAPES = Object.values(PATHS)
@@ -129,8 +137,8 @@ type ParamName<P extends string> = P extends `${string}$${infer Name}/${infer Re
 type GoTo<P extends string> = ([ParamName<P>] extends [never] ? { to: P; params?: never } : { to: P; params: Record<ParamName<P>, string> }) & {
   /** A place on the page, after `#`: `/help#prices`. */
   hash?: string;
-  /** The query, after `?`: a card's opener, `?from=pickTeam`. */
-  search?: Record<string, string>;
+  /** The query, after `?`: a card's opener, `?from=pickTeam`. A number is passed as one, since the router quotes text that looks like it: `?week=%223%22`. */
+  search?: Record<string, string | number>;
 };
 
 /** Where a link goes inside Flol: a screen's path and every param it names, checked by the typecheck. */
@@ -140,9 +148,22 @@ export type Go = { [K in ScreenKey]: GoTo<(typeof PATHS)[K]> }[ScreenKey];
 export function pathTo(go: Go): string {
   const params: Record<string, string> = go.params ?? {};
   const path = go.to.replace(/\$(\w+)/g, (_, name: string) => encodeURIComponent(params[name] ?? ""));
-  const query = go.search ? `?${new URLSearchParams(go.search)}` : "";
+  const query = go.search ? `?${new URLSearchParams(Object.entries(go.search).map(([key, value]) => [key, String(value)]))}` : "";
   return `${path}${query}${go.hash ? `#${go.hash}` : ""}`;
 }
+
+/** A link's whole address on this site, its region's in front, for what the router doesn't write: a copied link, a step in the history. */
+export const addressOf = (go: Go): string => insideRegion(pathTo(go));
+
+/** Whether an address is a region's: `/lck` and `/LCK/points` are `/lck`'s. */
+const isIn = (address: string, base: string) => base !== "" && `${address.toLowerCase()}/`.startsWith(`${base}/`);
+
+/** A path inside a region as its whole address: `/points` in `/lck` gives `/lck/points`, its Home `/lck`. The address of a region the site doesn't open stays, for its page to say so. */
+export const insideRegion = (path: string, base = REGION_BASE): string =>
+  base === "" || (CLOSED_REGION && isIn(path, `/${CLOSED_REGION.toLowerCase()}`)) ? path : `${base}${path === "/" ? "" : path}`;
+
+/** The way back: `/lck/points` in `/lck` gives `/points`, and an address with no region's stays. */
+export const outOfRegion = (address: string, base = REGION_BASE): string => (isIn(address, base) ? address.slice(base.length) || "/" : address);
 
 /** The search key a card opens with, naming the page that opened it: `/player/faker?from=pickTeam`. */
 export const CARD_FROM_SEARCH = "from";
@@ -174,7 +195,7 @@ export const BUY_SEARCH = "buy";
 /** Transfers on a player's role with him picked, as a card's Buy opens it (Craig, 1 Dec 2026, on #585). */
 export const transfersBuying = (id: string) => `${PATHS.transfers}?${BUY_SEARCH}=${encodeURIComponent(id)}`;
 
-/** The search keys the hub keeps its view under, so Back from a card it opened comes back to it: `/lck?tab=Teams&team=T1`. */
+/** The search keys the hub keeps its view under, so Back from a card it opened comes back to it: `/schedule?tab=Teams&team=T1`. */
 export const HUB_SEARCH = { tab: "tab", stage: "stage", fixturesWeek: "fixtures", resultsWeek: "results", team: "team" } as const;
 
 /** The search keys Stats keeps its view under, so a reload, Back or a pasted link opens it again: `/stats?role=mid&team=T1&figures=Per+game` (spec/12, The pages). */
@@ -230,4 +251,4 @@ export const profileGo = (id: string): Go => ({ to: PATHS.profile, params: { man
 export const PROFILE_WEEK_SEARCH = "week";
 
 /** A manager's team for one week, his profile's Points on it, as FPL's Highest opens (Craig, 8 Dec 2026). */
-export const managerWeekGo = (id: string, week: number): Go => ({ ...profileGo(id), search: { [PROFILE_WEEK_SEARCH]: String(week) } });
+export const managerWeekGo = (id: string, week: number): Go => ({ ...profileGo(id), search: { [PROFILE_WEEK_SEARCH]: week } });

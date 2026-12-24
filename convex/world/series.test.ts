@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { BRION, DRX, OE_SERIES_GAMES as games } from "../feeds/fixtures/oe.fixture";
-import { SPEC_FINAL_AFTER_MS } from "./world.fixture";
-import { forfeitSeries, groupSeries, seriesState } from "./series";
-import { MS_PER_HOUR } from "../../shared/time";
+import { SPEC_FINAL, SPEC_FINAL_AFTER_MS } from "./world.fixture";
+import { forfeitSeries, groupSeries, isFinalSeries } from "./series";
+import { MS_PER_HOUR, MS_PER_MINUTE } from "../../shared/time";
 
 describe("groupSeries", () => {
   test("three games of BRION v DRX are one series, DRX winning 2–1", () => {
@@ -37,6 +37,25 @@ describe("groupSeries", () => {
     expect(series[0]!.score).toEqual([1, 2]);
     expect(unplaced.map((g) => g.gameId)).toEqual(["remake"]);
   });
+
+  test("a remade game 1 gives way to its replay, even past midnight: one series, the remake set aside (SC-620, spec/11, Final)", () => {
+    const [one, two, three] = games;
+    const midnight = Date.UTC(2027, 0, 15, 15); // 00:00 KST
+    const at = (g: typeof one, minutes: number) => ({ ...g!, startedAt: midnight + minutes * MS_PER_MINUTE });
+    const remake = { ...at(one, -20), gameId: "remake", lengthSeconds: 180, winnerId: DRX };
+    const { series, unplaced } = groupSeries([remake, at(one, 10), at(two, 70), at(three, 130)]);
+    expect(series.map((s) => s.games.map((g) => g.gameId))).toEqual([[one!.gameId, two!.gameId, three!.gameId]]);
+    expect(series[0]!.score).toEqual([1, 2]);
+    expect(unplaced.map((g) => g.gameId)).toEqual(["remake"]);
+  });
+
+  test("a one-game series, then the pair's next one the following day, are two series", () => {
+    const [one] = games;
+    const nextDay = { ...one!, gameId: "next-day", startedAt: one!.startedAt + 20 * MS_PER_HOUR };
+    const { series, unplaced } = groupSeries([one!, nextDay]);
+    expect(series.map((s) => s.games.map((g) => g.gameId))).toEqual([[one!.gameId], ["next-day"]]);
+    expect(unplaced).toEqual([]);
+  });
 });
 
 describe("forfeitSeries (SC-621, #661)", () => {
@@ -51,14 +70,23 @@ describe("forfeitSeries (SC-621, #661)", () => {
   });
 });
 
-describe("seriesState", () => {
-  const ended = Date.UTC(2025, 0, 15, 10, 36);
+describe("isFinalSeries", () => {
+  const endedAt = Date.UTC(2025, 0, 15, 10, 36);
+  const series = { endedAt, settledStatsIn: true, score: [1, 2] };
   test("final 3 hours after the series ends, once the settled stats are in", () => {
-    expect(seriesState(ended, true, ended + SPEC_FINAL_AFTER_MS, SPEC_FINAL_AFTER_MS)).toBe("final");
-    expect(seriesState(ended, true, ended + SPEC_FINAL_AFTER_MS - 1, SPEC_FINAL_AFTER_MS)).toBe("provisional");
+    expect(isFinalSeries(series, SPEC_FINAL, endedAt + SPEC_FINAL_AFTER_MS)).toBe(true);
+    expect(isFinalSeries(series, SPEC_FINAL, endedAt + SPEC_FINAL_AFTER_MS - 1)).toBe(false);
   });
 
   test("provisional past 3 hours while the settled stats aren't in", () => {
-    expect(seriesState(ended, false, ended + 10 * MS_PER_HOUR, SPEC_FINAL_AFTER_MS)).toBe("provisional");
+    expect(isFinalSeries({ ...series, settledStatsIn: false }, SPEC_FINAL, endedAt + 10 * MS_PER_HOUR)).toBe(false);
+  });
+
+  test("one level in games was read part-way through, so it isn't final", () => {
+    expect(isFinalSeries({ ...series, score: [1, 1] }, SPEC_FINAL, endedAt + 10 * MS_PER_HOUR)).toBe(false);
+  });
+
+  test("a season stored before it held the hours turns none final", () => {
+    expect(isFinalSeries(series, {}, endedAt + 10 * MS_PER_HOUR)).toBe(false);
   });
 });

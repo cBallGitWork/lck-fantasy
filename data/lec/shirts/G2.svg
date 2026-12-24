@@ -1,0 +1,44 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="G2 Esports shirt"><defs><path id="s0-torso" d="M37 12 Q49 18 61 12 L75 16 L73.5 40 L74 91 Q49 96 25 91 L25.5 40 L23 16 Z"/><path id="s0-near" d="M37 12 L23 15.5 Q12.5 20 5 39 L17 47 L25.5 38 Z"/><path id="s0-far" d="M61 12 L75 15.5 Q84.5 20 90.5 37 L80.5 44.5 L73.5 37 Z"/>
+<clipPath id="s0-clip"><use href="#s0-torso"/><use href="#s0-near"/><use href="#s0-far"/></clipPath>
+<clipPath id="s0-tclip"><use href="#s0-torso"/></clipPath><clipPath id="s0-nclip"><use href="#s0-near"/></clipPath><clipPath id="s0-fclip"><use href="#s0-far"/></clipPath>
+<linearGradient id="s0-shade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>
+<linearGradient id="s0-vshade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".06"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+<radialGradient id="s0-glow" cx=".38" cy=".3" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<g id="s0-light"><g clip-path="url(#s0-clip)">
+<rect width="100" height="100" fill="url(#s0-shade)"/><rect width="100" height="100" fill="url(#s0-vshade)"/>
+<ellipse cx="40" cy="38" rx="22" ry="26" fill="url(#s0-glow)"/>
+<path d="M69 15 L75 16 L73.5 40 L74 92 L68.5 93 L68.5 40 Z" fill="#000" opacity=".14"/>
+<path d="M61 12 L75 15.5 Q84.5 20 90.5 37 L80.5 44.5 L73.5 37 Z" fill="#000" opacity=".14"/>
+<path d="M17 47 L25.5 38" stroke="#000" stroke-opacity=".3" stroke-width="1.4"/><path d="M80.5 44.5 L73.5 37" stroke="#000" stroke-opacity=".3" stroke-width="1.4"/>
+<path d="M29 62 Q35 70 31 84" stroke="#000" stroke-opacity=".1" stroke-width="2" fill="none"/><path d="M64 56 Q60 68 65 80" stroke="#000" stroke-opacity=".09" stroke-width="1.8" fill="none"/>
+<path d="M26 41 Q31 44 30 50" stroke="#000" stroke-opacity=".12" stroke-width="1.2" fill="none"/><path d="M73 41 Q68 44 69 50" stroke="#000" stroke-opacity=".12" stroke-width="1.2" fill="none"/>
+<path d="M25 90 Q49 95 74 90" stroke="#000" stroke-opacity=".18" stroke-width="1" fill="none"/></g>
+<g fill="none" stroke="#000" stroke-opacity=".6" stroke-width="1" stroke-linejoin="round"><use href="#s0-near"/><use href="#s0-far"/><use href="#s0-torso"/></g></g>
+<path id="s0-maker" d="M-2.6 2.2 L-0.6 -2.2 L2.8 -2.2 L2.2 -1 L0.2 -1 L-0.2 -0.1 L1.6 -0.1 L1.1 1 L-0.7 1 L-1.2 2.2 Z"/></defs><g clip-path="url(#s0-clip)"><rect width="100" height="100" fill="#17171C"/>
+<g stroke="#0B0B10" stroke-width=".7" fill="none" stroke-linejoin="round"><path d="M30 24 L45 30 L42 47 L30 52"/><path d="M45 30 L58 26 L68 34"/><path d="M42 47 L57 44 L66 52"/><path d="M57 44 L58 26"/><path d="M30 64 L44 62 L48 76 L34 84"/><path d="M44 62 L60 66 L66 60"/><path d="M48 76 L62 80 L67 72"/><path d="M60 66 L62 80"/><path d="M34 84 L40 95"/><path d="M62 80 L58 95"/></g>
+<path d="M0 30 L31 36 Q28 62 34 96 L0 96 Z" fill="#111"/><path d="M100 30 L68 36 Q71 62 65 96 L100 96 Z" fill="#111"/>
+<path d="M37.6 13 Q30 22 31 36 Q28 62 34 96" stroke="#fff" stroke-width=".9" fill="none"/><path d="M60.4 13 Q69 22 68 36 Q71 62 65 96" stroke="#fff" stroke-width=".9" fill="none"/>
+<path d="M23 15.5 L30 13.6 L20 30 L12 27 Z" fill="#111"/><path d="M9 32 L16 26 L14 37 Z" fill="#111"/><path d="M75 15.5 L69 13.6 L78 28 L85 25 Z" fill="#111"/><path d="M87 29 L82 27 L84 36 Z" fill="#111"/>
+<path d="M5 39 L17 47 L18.7 44.5 L6.7 36.5 Z" fill="#111"/><path d="M90.5 37 L80.5 44.5 L78.8 42 L88.8 34.6 Z" fill="#111"/>
+<g transform="translate(37.2 17)"><rect width="8.4" height="4.6" rx=".9" fill="#F4F4F0" stroke="#000" stroke-opacity=".3" stroke-width=".25"/>
+<path d="M1.2 2.6 q0 -1.3 1.2 -1.3 q.9 0 .9 .8 q0 .6 -.6 .6" stroke="#1C8C78" stroke-width=".55" fill="none" stroke-linecap="round"/><path d="M7.2 2.6 q0 -1.3 -1.2 -1.3 q-.9 0 -.9 .8 q0 .6 .6 .6" stroke="#1C8C78" stroke-width=".55" fill="none" stroke-linecap="round"/>
+<path d="M4.5 .6 L3.6 2.3 L4.4 2.3 L3.9 3.3 L4.9 1.8 L4.1 1.8 Z" fill="#A6CE1E"/>
+<text x="4.2" y="4.25" text-anchor="middle" font-family='"Arial Black","Helvetica Neue",Arial,sans-serif' font-weight="900" font-size="1" textLength="5" lengthAdjust="spacingAndGlyphs" fill="#1C8C78">RAMMO</text></g><rect x="54" y="19.4" width="4.6" height="2.2" rx=".4" fill="#fff" opacity=".9"/>
+<svg x="56" y="22" width="12" height="12" viewBox="0 0 120 120">
+<circle cx="60" cy="67" r="49" fill="#fff"></circle><circle cx="60" cy="67" r="47" fill="#000"></circle><circle cx="60" cy="67" r="35" fill="#fff"></circle>
+<defs><clipPath id="k0r0c"><circle cx="60" cy="67" r="35"></circle></clipPath></defs>
+<g clip-path="url(#k0r0c)"><g transform="translate(60 67) scale(1.05) translate(-60 -64)">
+<path d="M48 52 Q36 42 43 28" stroke="#000" stroke-width="5" fill="none" stroke-linecap="round"></path>
+<path d="M72 52 Q84 42 77 28" stroke="#000" stroke-width="5" fill="none" stroke-linecap="round"></path>
+<path d="M60 30 L65 37 L60 44 L55 37 Z" fill="#000"></path>
+<path d="M41 55 Q41 43 60 43 Q79 43 79 55 Z" fill="#000"></path><rect x="31" y="53" width="58" height="6" fill="#000"></rect>
+<path d="M45 59 H75 L72 79 L60 90 L48 79 Z" fill="#fff" stroke="#000" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M50 65 L57 67" stroke="#000" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M62 67 L72 63 L70 70 Z" fill="#EE3D23"></path>
+<path d="M22 112 L30 92 Q35 84 46 81 L60 97 L74 81 Q85 84 90 92 L98 112 Z" fill="#000"></path></g></g>
+
+<defs><path id="k0r0t" d="M22.84 84.33 A41 41 0 1 1 97.16 84.33"></path>
+<path id="k0r0b" d="M23.8 86.25 A41 41 0 0 0 96.2 86.25"></path></defs>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" font-size="8.2" fill="#fff" letter-spacing="0.5" dominant-baseline="central"><textPath href="#k0r0t" startOffset="50%">G2 ESPORTS</textPath></text>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" font-size="6.2" fill="#fff" letter-spacing="0.5" dominant-baseline="central"><textPath href="#k0r0b" startOffset="50%">ESPAÑA · EST. 2014</textPath></text>
+<path d="M60 3 L61.85 7.45 L66.66 7.84 L63 10.97 L64.11 15.66 L60 13.15 L55.89 15.66 L57 10.97 L53.34 7.84 L58.15 7.45 Z" fill="#EE3D23" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"></path></svg><use href="#s0-maker" transform="translate(37 29)" fill="#fff"/></g><use href="#s0-light"/><path d="M37 12 Q49 8.5 61 12 Q49 17.5 37 12 Z" fill="#fff"/><path d="M37 12 Q49 8.5 61 12" stroke="#111" stroke-width="1.6" fill="none"/><path d="M36.6 12 Q49 19.6 61.4 12" stroke="#111" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M47.8 17.6 L49 19.6 L50.2 17.6 Z" fill="#111"/></svg>

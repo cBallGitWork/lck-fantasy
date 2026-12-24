@@ -3,8 +3,9 @@
 
 export { POINTS_SQUAD, WEEK1_PLAYED, WEEK2_PLAYED, type Played, type PointsPick } from "./played";
 
-import { against, DOT, sum } from "../parts";
-import { LINEUP_ORDER, type Mark, type PersonRole, type SlotKey, type SquadSlot } from "../rift";
+import { against, DOT, pointsOf, sum } from "../parts";
+import type { Mark, PersonRole, SlotKey, SquadSlot } from "../rift";
+import { LINEUP_ORDER } from "../rift/roles"; // Not the index: its MarkBadge reads the fixtures.
 import { POINTS_SQUAD, WEEK1_PLAYED, WEEK2_PLAYED, type Played, type PointsPick } from "./played";
 import { captained, playerId, seriesPoints, TEAM_CAP, type TeamCode } from "./competition";
 import { EVERYONE, formOf, SERIES_BY_WEEK, seriesPointsIn, statsOf, weekPointsOf } from "./players";
@@ -95,13 +96,6 @@ export function livePointsOf(id: string): number {
   return points;
 }
 
-/** A squad member once Week 3 is final, by name; a missing one is a broken fixture. */
-export function finalPickOf(name: string): PointsPick {
-  const pick = WEEK3_FINAL_SQUAD.find((p) => p.name === name);
-  if (!pick) throw new Error(`${name} is not in Baron Steal FC's Week 3 squad`);
-  return pick;
-}
-
 /** A squad member's series in Week 3, at Points' moment or once final; a missing one is a broken fixture. */
 export function playedIn(name: string, seriesId: string, final = false): Played[number] {
   const played = (final ? WEEK3_FINAL_SQUAD : POINTS_SQUAD).find((p) => p.name === name)?.series.find((s) => s.id === seriesId);
@@ -180,9 +174,12 @@ interface Candidate {
 /** How many of each role's best are tried for a slot, twice that for the Flex: more than the team cap can rule out. */
 const TRIED = 6;
 
-/** A team's total with its best as Captain: the Captain's ×1.5 goes to the most points. */
+/** A team's Captain: its first with the most points, never the coach (spec/04). */
+const captainOf = (team: readonly Candidate[]) => team.filter((c) => c.role !== "coach").reduce((a, b) => (b.points > a.points ? b : a));
+
+/** A team's total, its Captain's ×1.5 in. */
 const withCaptain = (team: readonly Candidate[]) => {
-  const best = Math.max(...team.map((c) => c.points));
+  const best = captainOf(team).points;
   return sum(team.map((c) => c.points)) - best + captained(best);
 };
 
@@ -216,13 +213,13 @@ function bestSeven(week: number): Candidate[] {
 function perfectGameOf(week: number): PerfectPick[] {
   const list = SERIES_BY_WEEK[week - 1] ?? [];
   const seven = bestSeven(week);
-  const captain = seven.reduce((a, b) => (b.points > a.points ? b : a));
+  const captain = captainOf(seven);
   return seven.map((c, i) => {
     const played = seriesOf(list, c.team).flatMap((s) => {
       const points = seriesPointsIn(c.name, s.id);
       return points === undefined ? [] : [{ id: s.id, points, opponent: fromSide(s, c.team).opponent }];
     });
-    const seriesLines = played.map((s) => `${against([s.opponent])} ${s.points}`);
+    const seriesLines = played.map((s) => `${against([s.opponent])} ${pointsOf(s.points)}`);
     const isCaptain = c === captain;
     return {
       slot: LINEUP_ORDER[i] ?? "coach",

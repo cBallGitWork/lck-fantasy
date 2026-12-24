@@ -201,3 +201,33 @@
 .player-card__rail col:nth-child(n + 2) {
   width: 22%;
 }
+
+/* A window narrower than the top bar: the season's points and the keys on their own row, then one column,
+   the Season panel under the main (plate.md, The phone). */
+@media (max-width: 1000px) {
+  .player-card__head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .player-card__side {
+    grid-column: 1 / -1;
+  }
+  .player-card__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .player-card__rail {
+    border-left: 0;
+  }
+}
+/* The phone: every row wraps. */
+@media (max-width: 600px) {
+  .player-card__actions,
+  .player-card__meta {
+    flex-wrap: wrap;
+  }
+  .player-card__champions {
+    width: auto;
+  }
+  .player-card__total td:nth-child(4) {
+    width: 15%;
+  }
+}

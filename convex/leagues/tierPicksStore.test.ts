@@ -1,18 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
+import { patchGameweek } from "../gameweeks/gameweek.setup";
 import { SPEC_TIER_CUTOFFS } from "./leagues.fixture";
-import { newEntry, world, type T } from "./store.setup";
+import { newEntry, patchSettings, world, type T } from "./store.setup";
 import { MS_PER_HOUR } from "../../shared/time";
 
 const store = internal.leagues.tierPicksStore;
-
-/** Gameweek `number`'s deadline moved to `deadline`, in ms since the epoch. */
-const setDeadline = (t: T, season: Id<"seasons">, number: number, deadline: number) =>
-  t.run(async (ctx) => {
-    const gameweek = (await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season).eq("number", number)).unique())!;
-    await ctx.db.patch(gameweek._id, { deadline });
-  });
 
 /** A Captain on GEN's or T1's mid, and the buff played, for an entry's gameweek. */
 const pick = (t: T, entry: Id<"entries">, gameweek: number, captain: "Chovy" | "Faker", buff?: string) =>
@@ -27,7 +21,7 @@ async function twoManagers() {
   const { t, t1, lck } = await world();
   const ace = await newEntry(t, "Ace", "GB", t1, lck);
   const bea = await newEntry(t, "Bea", "KR", t1, lck);
-  for (const gameweek of [2, 3]) await setDeadline(t, lck, gameweek, Date.now() - MS_PER_HOUR);
+  for (const gameweek of [2, 3]) await patchGameweek(t, lck, gameweek, { deadline: Date.now() - MS_PER_HOUR });
   const count = (gameweek: number, first: Id<"entries">, second: Id<"entries">) =>
     t.mutation(store.countTierPicks, {
       season: lck,
@@ -60,14 +54,27 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     expect(row("challenger")).toEqual({ tier: "challenger", managers: 0, captain: null, buff: null });
   });
 
+  test("tiers are cut from ranked managers alone: two Unranked beside them leave 1st of two in Gold", async () => {
+    const { t, t1, lck } = await world();
+    await patchGameweek(t, lck, 2, { deadline: Date.now() - MS_PER_HOUR });
+    const ranks: { entry: Id<"entries">; rank: number | null }[] = [];
+    for (const rank of [1, 2, null, null]) {
+      const entry = await newEntry(t, `Manager ${ranks.length}`, "GB", t1, lck);
+      await pick(t, entry, 2, "Faker");
+      ranks.push({ entry, rank });
+    }
+    await t.mutation(store.countTierPicks, { season: lck, gameweek: 2, ranks });
+    expect((await t.query(store.tierPicksOf, { season: lck, gameweek: 2, entry: ranks[0]!.entry }))?.mine).toBe("gold");
+  });
+
   test("nothing before the deadline, and none for gameweek 1 (Craig, 28 Nov 2026)", async () => {
     const { t, lck, ace, bea, count } = await twoManagers();
     await pick(t, ace, 2, "Chovy");
     await pick(t, bea, 2, "Faker");
     await count(2, ace, bea);
-    await setDeadline(t, lck, 2, Date.now() + MS_PER_HOUR);
+    await patchGameweek(t, lck, 2, { deadline: Date.now() + MS_PER_HOUR });
     expect(await t.query(store.tierPicksOf, { season: lck, gameweek: 2 })).toBeNull();
-    await setDeadline(t, lck, 1, Date.now() - MS_PER_HOUR);
+    await patchGameweek(t, lck, 1, { deadline: Date.now() - MS_PER_HOUR });
     expect(await t.query(store.tierPicksOf, { season: lck, gameweek: 1 })).toBeNull();
   });
 
@@ -77,7 +84,7 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     await pick(t, bea, 2, "Faker");
     await count(2, ace, bea);
     await expect(count(2, ace, bea)).rejects.toThrow("already counted");
-    await setDeadline(t, lck, 4, Date.now() + MS_PER_HOUR);
+    await patchGameweek(t, lck, 4, { deadline: Date.now() + MS_PER_HOUR });
     await expect(t.mutation(store.countTierPicks, { season: lck, gameweek: 4, ranks: [] })).rejects.toThrow(
       "deadline hasn't passed",
     );
@@ -111,6 +118,36 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     expect(week3?.rows.find((r) => r.tier === "iron")).toMatchObject({ captain: { handle: "Chovy" }, buff: { name: "Double Captain" } });
   });
 
+  test("a second Captain counts only in the week his picks were saved for, not once they carry over (spec/04)", async () => {
+    const { t, lck, ace, bea, count } = await twoManagers();
+    await pick(t, ace, 2, "Chovy", "Double Captain");
+    await t.run((ctx) => ctx.db.insert("picks", { entry: ace, gameweek: 2, slot: "flex", team: "T1", role: "mid", handle: "Faker", captain: true, buyPrice: 0 }));
+    await pick(t, bea, 2, "Faker");
+    // Both in one tier: Faker is on both teams in week 2, and only on Bea's once Ace's second C is off.
+    const oneTier = [{ tier: "gold", division: 1, topPercent: 100 }] as const;
+    await patchSettings(t, lck, { tierCutoffs: [...oneTier] });
+    await count(2, ace, bea);
+    await count(3, ace, bea);
+    const captainIn = async (gameweek: number) =>
+      (await t.query(store.tierPicksOf, { season: lck, gameweek }))?.rows.find((r) => r.tier === "gold")?.captain;
+    expect(await captainIn(2)).toMatchObject({ handle: "Faker", share: 100 });
+    expect(await captainIn(3)).toMatchObject({ share: 50 });
+  });
+
+  test("a count of more managers than one run could read two ranges each for stays inside Convex's limits", async () => {
+    const { t, t1, lck } = await world({ transactionLimits: true });
+    await patchGameweek(t, lck, 2, { deadline: Date.now() - MS_PER_HOUR });
+    const MANAGERS = 1_030;
+    const ranks: { entry: Id<"entries">; rank: number }[] = [];
+    for (let i = 0; i < MANAGERS; i++) {
+      const entry = await newEntry(t, `Manager ${i}`, "GB", t1, lck);
+      await pick(t, entry, 2, "Faker");
+      ranks.push({ entry, rank: i + 1 });
+    }
+    await t.mutation(store.countTierPicks, { season: lck, gameweek: 2, ranks });
+    expect((await t.query(store.tierPicksOf, { season: lck, gameweek: 2 }))?.rows).toHaveLength(10);
+  }, 120_000);
+
   test("the stored season's cut-offs are spec/08's starting table", async () => {
     const { t, lck } = await twoManagers();
     const stored = await t.run(async (ctx) => (await ctx.db.get(lck))!.settings.tierCutoffs);
@@ -123,10 +160,7 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
       { tier: "challenger", division: null, topPercent: 50 },
       { tier: "bronze", division: 1, topPercent: 100 },
     ] as const;
-    await t.run(async (ctx) => {
-      const { settings } = (await ctx.db.get(lck))!;
-      await ctx.db.patch(lck, { settings: { ...settings, tierCutoffs: [...halves] } });
-    });
+    await patchSettings(t, lck, { tierCutoffs: [...halves] });
     await pick(t, ace, 2, "Chovy");
     await pick(t, bea, 2, "Faker");
     await count(2, ace, bea);

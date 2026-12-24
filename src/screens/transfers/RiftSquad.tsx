@@ -1,9 +1,9 @@
 import { firstClick, formatWon, NONE } from "../../parts";
-import { ofRift, Rift, ROLE_NAME, Tile, type PersonRole, type SquadSlot } from "../../rift";
-import type { SlotHolder } from "./lineup";
-import { weekAgainst, type Fixture } from "./rules";
+import { keyFor, ofRift, Rift, ROLE_NAME, Tile, type SquadSlot } from "../../rift";
+import type { RoleGroup, SlotHolder } from "./lineup";
+import { weekAgainst, type Fixture } from "./weekAgainst";
 import { groupAt } from "./spots";
-import { buyA, keyFor, putBack, WORDS } from "./words";
+import { buyA, putBack, WORDS } from "./words";
 import "./RiftSquad.css";
 
 /**
@@ -21,7 +21,7 @@ export function RiftSquad({
   onFill,
   onBack,
 }: {
-  groups: { role: PersonRole; holders: SlotHolder[] }[];
+  groups: RoleGroup[];
   fixtures: Record<string, Fixture[]>;
   /** Whose card shows. */
   shown: string | null;
@@ -34,7 +34,7 @@ export function RiftSquad({
 }) {
   return (
     <div className="transfers__rift">
-      <Rift>
+      <Rift fillNarrow>
         {groups.map(({ role, holders }) => {
           const [x, y] = groupAt(role, holders.length);
           return (

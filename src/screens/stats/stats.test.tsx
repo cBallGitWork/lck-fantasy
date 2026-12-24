@@ -1,16 +1,18 @@
 // @vitest-environment node
+import type { ChangeEvent } from "react";
 import { describe, expect, test } from "vitest";
 import { ROSTERS } from "../../fixtures/rosters";
 import { FAKER_SEASON, KKOMA_SEASON } from "../../fixtures/t1Season";
-import { SAMPLE_MANAGER } from "../../fixtures/week3";
+import { MANAGER } from "../../fixtures/week3";
 import { NONE, sum } from "../../parts";
-import { expectInOrder, html, plain, text } from "../../testing/render";
-import { SEASON_COACHES, SEASON_PLAYERS, SPANS, STATS_BY_SPAN } from "./fixtures";
-import { listRows, nextView, pageLabel, pageRows, priceChoices, START_VIEW, type StatsView } from "./rules";
-import { StatsPage } from "./StatsPage";
+import { expectInOrder, html, noop, plain, text } from "../../testing/render";
+import { given, Stepped, type Step } from "../../testing/steps";
+import { SEASON_COACHES, SEASON_PLAYERS, SPANS, STATS_BY_SPAN, statsRows } from "./fixtures";
+import { listRows, nextView, pageLabel, pageRows, priceChoices, START_VIEW, statsFromSearch, statsSearch, type StatsView } from "./stats";
+import { Find, StatsPage } from "./StatsPage";
 
 const page = (view: Partial<StatsView>, rows = SEASON_PLAYERS) => (
-  <StatsPage account={SAMPLE_MANAGER.teamName} view={{ ...START_VIEW, ...view }} rows={rows} spans={SPANS} onChange={() => {}} />
+  <StatsPage account={MANAGER.team} view={{ ...START_VIEW, ...view }} rows={rows} spans={SPANS} onChange={() => {}} />
 );
 
 /** The first page of names, in order, at the preview's moment (stats.html's frame; the points are every page's). */
@@ -260,6 +262,42 @@ describe("the controls work on the list", () => {
     expect(weeks[2]?.games).toBe(3);
     const coach = STATS_BY_SPAN["week-3"]?.coaches.find((c) => c.name === "kkOma");
     expect(coach?.series).toEqual([1, 0]);
+  });
+
+  test("the search shows each letter as it is typed, before the address holds it, so the cursor stays mid-word", () => {
+    const address = { search: "fker" };
+    const type =
+      (search: string): Step =>
+      (box) =>
+        given(box, "input").onChange?.({ target: { value: search } } as ChangeEvent<HTMLInputElement>);
+    const addressIs = (search: string): Step => () => void (address.search = search);
+    const shown = (...steps: Step[]) => {
+      address.search = "fker";
+      return /value="([^"]*)"/.exec(html(<Stepped draw={() => Find({ label: "Find a player", search: address.search, onSearch: noop })} steps={steps} />))?.[1];
+    };
+    expect(shown(type("faker"))).toBe("faker");
+    // The address catches up a letter behind him, then again.
+    expect(shown(type("fake"), type("faker"), addressIs("fake"))).toBe("faker");
+    // Once it has caught up, Back or a link that changes it changes the box too.
+    expect(shown(type("faker"), addressIs("faker"), addressIs("zeus"))).toBe("zeus");
+  });
+
+  test("a tab change drops Max price, whose box lists only the new tab's prices; a link that names both keeps it", () => {
+    const players = nextView(START_VIEW, { maxPrice: 14.7 });
+    expect(nextView(players, { tab: "Coaches" }).maxPrice).toBeNull();
+    expect(nextView(players, { team: "T1" }).maxPrice).toBe(14.7);
+    const coaches = nextView(nextView(START_VIEW, { tab: "Coaches" }), { maxPrice: 7 });
+    expect(statsFromSearch(statsSearch(coaches), [START_VIEW.span], statsRows)).toEqual(coaches);
+  });
+
+  test("Coaches sorts by series won, highest first (spec/12, Stats: any column sorts); Players has no such column", () => {
+    const won = listRows(SEASON_COACHES, { ...START_VIEW, tab: "Coaches", sort: "series" }).map((r) => r.series?.[0] ?? 0);
+    expect(won).toEqual([...won].sort((a, b) => b - a));
+    expect(won[0]).toBeGreaterThan(won.at(-1) ?? 0);
+    expect(nextView({ ...START_VIEW, tab: "Coaches" }, { sort: "series" }).sort).toBe("series");
+    expect(nextView({ ...START_VIEW, tab: "Coaches", sort: "series" }, { tab: "Players" }).sort).toBe("points");
+    const out = html(page({ tab: "Coaches", sort: "series" }, SEASON_COACHES));
+    expect(out).toMatch(/aria-sort="descending"[^>]*><button[^>]*>Series</);
   });
 
   test("a change starts at page 1; a tab without the sorted column sorts by points", () => {

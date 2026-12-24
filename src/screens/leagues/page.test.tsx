@@ -24,6 +24,10 @@ describe("the page", () => {
     expect(out).not.toContain("leagues__list-row--on");
   });
 
+  test("an address that is a word every object holds is no league either: it says so, never a blank page", async () => {
+    for (const id of ["constructor", "toString", "__proto__"]) expect(plain(await htmlAt(`/leagues/${id}`)), id).toContain(WORDS.noSuchLeague);
+  });
+
   test("spec/08: a league's link opens Join a league with its code in, and joins nobody until Join is pressed", async () => {
     const out = await htmlAt("/leagues/join/gank-4tq1");
     expectInOrder(plain(out), ["Join a league", "Code or link", "Back", "Join"]);
@@ -66,6 +70,12 @@ describe("the page", () => {
       expect(out, at).toContain(`<div class="toast" aria-hidden="true">${WORDS.leagueDeleted}</div>`);
       expect(plain(out), at).not.toContain(WORDS.noSuchLeague);
     }
+  });
+});
+
+describe("under a country or team league's name", () => {
+  test("the season stands on its Season tab, as under every league's (spec/08-leagues.md:199)", async () => {
+    expectInOrder(plain(await htmlAt("/leagues/united-kingdom")), ["Leagues", "United KingdomLCK 2027Season", "Your leagues"]);
   });
 });
 

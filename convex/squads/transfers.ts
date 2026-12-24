@@ -1,4 +1,4 @@
-// Free transfers, the bank of them, hits, and undoing a transfer (spec/03-transfers.md). Every
+// Free transfers, the bank of them and hits (spec/03-transfers.md). Every
 // number is the competition's data; whether a gameweek is unlimited or topped up is the gameweek's.
 import type { Transfer } from "./budget";
 
@@ -9,7 +9,7 @@ export interface TransferSettings {
   bankCap: number;
   /** Points taken off for each transfer beyond the free ones. */
   hitPoints: number;
-  /** Free transfers for the gameweek after an unlimited one: 2 for gameweek 2 (spec/03). */
+  /** Free transfers for the gameweek after a split's first: 3 for gameweek 2 (spec/03). */
   freeAfterUnlimited: number;
   /** How many days before a later split's first deadline its transfers reopen: 14 (spec/03, Between the splits). */
   reopenDays: number;
@@ -24,11 +24,13 @@ export interface TransferGameweek {
    *  is locked (spec/03). */
   opensAt: number;
   deadline: number;
-  /** Free and unlimited, with no hits: before a season's or Split 2's first deadline, and in
-   *  knockout stages (spec/03). */
+  /** Free and unlimited, with no hits: before a split's first deadline and a late joiner's own
+   *  (spec/03, spec/09), and in a stage whose settings say so; no knockout's do (Craig, 21 Dec 2026). */
   unlimited: boolean;
   /** The season's or Split 2's first gameweek, after which every manager has `freeAfterUnlimited`. */
   opensSplit: boolean;
+  /** Remake is played: every transfer of the week is free, those confirmed before it too (spec/06, Remake). */
+  remade: boolean;
   /** An admin topped every bank up to the cap for this gameweek (spec/03, Top-ups). */
   toppedUp: boolean;
 }
@@ -51,26 +53,6 @@ export interface ConfirmedTransfer extends Transfer {
   inPrice: number;
 }
 
-/** Transfers a manager confirmed together (spec/03). */
-export interface Confirm {
-  transfers: readonly ConfirmedTransfer[];
-}
-
-/** Every transfer of the gameweek's confirms, oldest first, for `settleTransfers`. */
-export const transfersOf = (confirms: readonly Confirm[]): ConfirmedTransfer[] =>
-  confirms.flatMap((confirm) => confirm.transfers);
-
-/** Undo a whole confirm, never one transfer of it: only the latest, then the one before
- *  (spec/03). Returns the confirms left: its old players come
- *  back at the prices it sold them for, and settling the rest gives back exactly the free transfers
- *  and hits it used. */
-export function undoConfirm(confirms: readonly Confirm[], index: number): Confirm[] {
-  const confirm = confirms[index];
-  if (!confirm) throw new Error(`No confirm ${index} this gameweek.`);
-  if (index !== confirms.length - 1) throw new Error(`Only the latest confirm can be undone, not confirm ${index}.`);
-  return confirms.slice(0, index);
-}
-
 interface GameweekTransferResult {
   /** Points taken off this gameweek's score. */
   hit: number;
@@ -89,7 +71,9 @@ export function settleTransfers(
   gameweek: TransferGameweek,
   settings: TransferSettings,
 ): GameweekTransferResult {
-  // spec/03: a knockout week keeps the bank as it was: 1 banked stays 1.
+  // Remake keeps the bank, and the next week still adds its own (spec/06; FPL's since 2024/25).
+  if (gameweek.remade) return { hit: 0, nextFree: Math.min(settings.bankCap, free + settings.freePerGameweek) };
+  // An unlimited week that opens no split, a late joiner's first, leaves his free transfers as they were (spec/09).
   if (gameweek.unlimited) return { hit: 0, nextFree: gameweek.opensSplit ? settings.freeAfterUnlimited : free };
   const made = confirmed.length;
   const extra = Math.max(0, made - free);

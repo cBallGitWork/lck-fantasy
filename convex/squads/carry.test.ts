@@ -1,7 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { armbandProblems, carryingPlayers, lineupPoints, multiplied } from "./carry";
-import { byPick, CARRY_MULTIPLIER, chovy, gumayusi, keria, playedExcept, validSquad } from "./squads.fixture";
+import { bdd, byPick, canyon, CARRY_MULTIPLIER, chovy, gumayusi, keria, lucid, playedExcept, ruler, validSquad } from "./squads.fixture";
 import { allPicks, pickKey, playerKey } from "./squad";
+import { arrangeByRole } from "./squadAfterTransfers";
+import { passArmband } from "./storedWeek";
 
 /** Every pick of the valid squad scoring `each`, with some set apart. */
 function pointsOf(each: number, special: Record<string, number> = {}) {
@@ -31,6 +33,22 @@ describe("armbandProblems", () => {
     expect(armbandProblems(validSquad(), { captain: "chovy", secondCaptain: "keria" })).toEqual([]);
     expect(armbandProblems(validSquad(), { captain: "chovy", secondCaptain: "bdd" })).toEqual([{ rule: "armbandOffStarters", pickId: "bdd" }]);
     expect(armbandProblems(validSquad(), { captain: "chovy", secondCaptain: "chovy" })).toEqual([{ rule: "sameCaptainTwice", pickId: "chovy" }]);
+  });
+});
+
+describe("two armbands after a transfer (spec/04)", () => {
+  // Chovy at mid and Bdd at flex, both mids, so selling the mid brings the flex across.
+  const base = validSquad();
+  const before = { ...base, starters: base.starters.map((s) => (s.slot === "flex" ? { ...s, pick: bdd } : s)), bench: [ruler, lucid] };
+  const wearing = (captain: string, secondCaptain: string) => ({ squad: before, armband: { captain, secondCaptain }, buyPrices: new Map<string, number>() });
+  const after = arrangeByRole(before, [{ out: chovy, in: canyon }]);
+
+  test("the second sold and the Captain moved into his slot: the second goes to whoever takes the Captain's old seat (Craig, 23 Dec 2026)", () => {
+    expect(passArmband(wearing("bdd", "chovy"), after)).toEqual({ captain: "bdd", secondCaptain: "canyon" });
+  });
+
+  test("the Captain sold and the second moved into his slot: he is Captain, and whoever takes his old seat is second", () => {
+    expect(passArmband(wearing("chovy", "bdd"), after)).toEqual({ captain: "bdd", secondCaptain: "canyon" });
   });
 });
 

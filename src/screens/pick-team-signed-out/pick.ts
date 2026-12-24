@@ -1,0 +1,154 @@
+// The front door's rules (spec/09, Picking as a guest): a guest picks nine into an empty squad, each
+// pick to his own role's slot, then the Flex, then the bench, within the team cap; Auto-fill fills
+// the rest; Save team is offered once all nine are picked, within the team cap and the budget.
+import { autoFill, NoLegalFill, randomChooser } from "../../../convex/signIn/autoFill";
+import { budgetProblems, type Prices } from "../../../convex/squads/budget";
+import { allPicks, pickKey, picksPerTeam, squadProblems, type Pick, type PlayerRole, type Squad, type SquadSettings, type StarterSlot } from "../../../convex/squads/squad";
+import { formatWon, NONE, teamFull } from "../../parts";
+import { BENCH_SLOTS, isBench, RIFT_SLOT_OF, squadSize, STARTER_SLOT_OF, type PersonRole, type SquadSlot } from "../../rift";
+import { WORDS, toPick } from "./words";
+
+/** A player or coach the list offers. A coach is his team's pick (spec/01), shown by his name. Points
+ *  and Owned % are null until the server keeps them (spec/09, Craig 10 Dec 2026). */
+export interface GuestPlayer {
+  name: string;
+  /** How the server keys a player, where he was renamed since (Craig, 8 Dec 2026, #685); his name otherwise. */
+  id?: string;
+  team: string;
+  role: PersonRole;
+  priceWon: number;
+  points: number | null;
+  ownedPct: number | null;
+}
+
+/** The season's values the front door works from: data, never code (spec/10). */
+export interface FrontDoorRules {
+  squad: SquadSettings;
+  budget: number | null;
+  autoFillGap: number;
+}
+
+export const EMPTY_SQUAD: Squad = { starters: [], bench: [] };
+
+/** A player's pick, as the server prices it: a player by handle, a coach by team (convex/world/season.ts). */
+export const pickOf = (p: GuestPlayer): Pick => ({ id: p.role === "coach" ? p.team : (p.id ?? p.name), teamId: p.team, role: STARTER_SLOT_OF[p.role] });
+
+/** A pick the server lists (convex/signIn/frontDoor.ts) as the list shows it: under the name the
+ *  server gives, a renamed player's new one, a coach his team's code; no points or Owned % yet. */
+export const guestPlayerOf = (pick: Pick & { won: number; name: string }): GuestPlayer => ({
+  name: pick.name,
+  id: pick.id,
+  team: pick.teamId,
+  role: RIFT_SLOT_OF[pick.role],
+  priceWon: pick.won,
+  points: null,
+  ownedPct: null,
+});
+
+/** Every listed pick's price, keyed as the rules key them. */
+export const pricesOf = (players: readonly GuestPlayer[]): Prices => new Map(players.map((p) => [pickKey(pickOf(p)), p.priceWon]));
+
+/** Who holds each of the nine places; an empty place is absent. */
+export function holders(squad: Squad, players: readonly GuestPlayer[]): Partial<Record<SquadSlot, GuestPlayer>> {
+  const byKey = new Map(players.map((p) => [pickKey(pickOf(p)), p]));
+  const held: Partial<Record<SquadSlot, GuestPlayer>> = {};
+  for (const { slot, pick } of squad.starters) held[RIFT_SLOT_OF[slot]] = byKey.get(pickKey(pick));
+  squad.bench.forEach((pick, i) => (held[BENCH_SLOTS[i]!] = byKey.get(pickKey(pick))));
+  return held;
+}
+
+/** The squad as today's list has it: a pick no longer listed has left, so his place is empty and the
+ *  rest stay (spec/09, Picking as a guest); one who has changed team since counts for his team now. */
+export function stillListed(squad: Squad, players: readonly GuestPlayer[]): Squad {
+  const listed = new Map(players.map(pickOf).map((pick) => [pickKey(pick), pick]));
+  const today = (pick: Pick) => {
+    const now = listed.get(pickKey(pick));
+    return now === undefined ? [] : [now];
+  };
+  return { starters: squad.starters.flatMap(({ slot, pick }) => today(pick).map((now) => ({ slot, pick: now }))), bench: squad.bench.flatMap(today) };
+}
+
+/** How many places are still empty. */
+export const leftToPick = (squad: Squad, settings: SquadSettings) => squadSize(settings) - allPicks(squad).length;
+
+const isPicked = (squad: Squad, pick: Pick) => allPicks(squad).some((held) => pickKey(held) === pickKey(pick));
+
+/** The players the list offers: everyone not already picked. */
+export const unpicked = (squad: Squad, players: readonly GuestPlayer[]) => players.filter((p) => !isPicked(squad, pickOf(p)));
+
+export type Picked = { squad: Squad; news: string } | { refused: string };
+
+/** A `+`: the player goes to his role's slot, else the Flex, else the bench; refused, saying why,
+ *  past the team cap or with no place he fits (front door picture: as Transfers). */
+export function add(squad: Squad, player: GuestPlayer, settings: SquadSettings): Picked {
+  const pick = pickOf(player);
+  const cap = settings.teamCap;
+  if (cap !== null && (picksPerTeam(allPicks(squad)).get(pick.teamId) ?? 0) >= cap) return { refused: teamFull(cap, pick.teamId) };
+  const filled = (slot: StarterSlot) => squad.starters.filter((s) => s.slot === slot).length >= settings.starterSlots[slot];
+  const news = `${player.name} ${WORDS.added}`;
+  if (pick.role === "coach") {
+    return filled("coach") ? { refused: WORDS.oneCoach } : { squad: { ...squad, starters: [...squad.starters, { slot: "coach", pick }] }, news };
+  }
+  const slot = [pick.role as PlayerRole, "flex" as const].find((s) => !filled(s));
+  if (slot) return { squad: { ...squad, starters: [...squad.starters, { slot, pick }] }, news };
+  if (squad.bench.length < settings.benchSize) return { squad: { ...squad, bench: [...squad.bench, pick] }, news };
+  return { refused: WORDS.noRoom };
+}
+
+/** `×` on a picked tile: that place is empty again. */
+export function removeAt(squad: Squad, slot: SquadSlot): Squad {
+  const bench = BENCH_SLOTS.indexOf(slot as (typeof BENCH_SLOTS)[number]);
+  if (bench >= 0) return { ...squad, bench: squad.bench.filter((_, i) => i !== bench) };
+  return { ...squad, starters: squad.starters.filter((s) => RIFT_SLOT_OF[s.slot] !== slot) };
+}
+
+/** Auto-fill: the empty places filled at random, close to the budget (convex/signIn/autoFill.ts). When no
+ *  legal squad fits the money left, the squad comes back as it was (spec/09; Craig, 23 Dec 2026), as it
+ *  does when it is already over the team cap. */
+export function autoFilled(squad: Squad, players: readonly GuestPlayer[], rules: FrontDoorRules, random: () => number = Math.random): Squad {
+  try {
+    return autoFill(squad, players.map(pickOf), pricesOf(players), rules.squad, { budget: rules.budget, gap: rules.autoFillGap }, randomChooser(random));
+  } catch (error) {
+    if (error instanceof NoLegalFill) return squad;
+    throw error;
+  }
+}
+
+/** The bank: the budget less what the squad costs; below zero when over. Null with no budget. */
+export function bankOf(squad: Squad, players: readonly GuestPlayer[], budget: number | null): number | null {
+  if (budget === null) return null;
+  const prices = pricesOf(players);
+  return allPicks(squad).reduce((left, pick) => left - (prices.get(pickKey(pick)) ?? 0), budget);
+}
+
+/** The Team cap figure: the team with the most picks against the cap, `T1 2 / 2`; `0 / 2` with none. */
+export function teamCapLine(squad: Squad, cap: number | null): string {
+  const counts = [...picksPerTeam(allPicks(squad))].sort((a, b) => b[1] - a[1]);
+  const [team, most] = counts[0] ?? [null, 0];
+  const of = `${most} / ${cap ?? NONE}`;
+  return team === null ? of : `${team} ${of}`;
+}
+
+/** Why Save team is off, for the bar: `Max 2 from T1` once a kept player's move put it over the cap, places
+ *  still empty or not (spec/01, The coach; Craig, 23 Dec 2026), `5 to pick`, or `0.3m over` after the money sign (spec/09); none when it can save. */
+export function saveBlock(squad: Squad, players: readonly GuestPlayer[], rules: FrontDoorRules): string | undefined {
+  const overCap = squadProblems(squad, rules.squad).find((problem) => problem.rule === "overTeamCap");
+  if (overCap) return teamFull(overCap.cap, overCap.teamId);
+  const left = leftToPick(squad, rules.squad);
+  if (left > 0) return toPick(left);
+  const [over] = budgetProblems(squad, pricesOf(players), rules.budget);
+  if (over?.rule === "overBudget") return `${formatWon(over.cost - over.budget)} ${WORDS.over}`;
+  return undefined;
+}
+
+/** The country the sign-up sheet starts on: where the visitor is, from the browser's language
+ *  (`en-GB` is United Kingdom), when it is one offered; else none, to choose (spec/09). */
+export function countryFrom(locale: string | undefined, countries: readonly string[]): string {
+  if (!locale) return "";
+  const region = new Intl.Locale(locale).maximize().region;
+  const name = region && new Intl.DisplayNames(["en"], { type: "region" }).of(region);
+  return name && countries.includes(name) ? name : "";
+}
+
+/** The role filter an empty slot sets: its own role, or every role for the Flex and the bench. */
+export const filterFor = (slot: SquadSlot): PersonRole | null => (isBench(slot) || slot === "flex" ? null : slot);

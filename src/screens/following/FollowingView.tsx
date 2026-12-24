@@ -15,6 +15,7 @@ import {
   OutlinedKey,
   PageFrame,
   PageHead,
+  pointsOf,
   score,
   SideSection,
   signed,
@@ -40,7 +41,7 @@ import {
   type Manager,
   type ReceivedCheer,
   type SeriesItem,
-} from "./rules";
+} from "./feed";
 import { followCount, more, named, sent, WORDS } from "./words";
 import "./following.css";
 
@@ -59,14 +60,14 @@ export function FollowingView({ data, ...act }: { data: FollowingData } & Follow
     <PageFrame screen="following" account={SIGNED_IN} sponsorNoted>
       <PageHead title={WORDS.following} hangul={WORDS.hangul} />
       <Columns className="following__grid">
-        <div className="following__feed">
+        <div>
           {data.following.length === 0 ? (
             <Empty title={WORDS.followNoOne} />
           ) : (
             data.feed.map((week) => <Week key={week.week} week={week} data={data} onCheer={act.onCheer} />)
           )}
         </div>
-        <div className="following__side">
+        <div>
           <SideSection title={WORDS.requests} note={data.requests.length}>
             {data.requests.length === 0 && <Empty title={WORDS.noRequests} />}
             {data.requests.map((m) => (
@@ -113,7 +114,7 @@ function Who({ manager }: { manager: Manager }) {
       <GoLink className="following__name hover-line hit-target" go={profileGo(manager.id)}>
         {manager.name}
       </GoLink>
-      <small className="following__team">{manager.teamName}</small>
+      <small className="following__team">{manager.team}</small>
     </span>
   );
 }
@@ -133,7 +134,7 @@ function Week({ week, data, onCheer }: { week: FeedWeek; data: FollowingData; on
       {week.items.map((item) => (
         <div key={item.id} className="following__item">
           <Who manager={item.manager} />
-          <div className="following__what">
+          <div>
             {item.kind === "series" ? <Series item={item} multiplier={data.captainMultiplier} /> : <Moves item={item} />}
           </div>
           <CheerCell item={item} week={week} data={data} onCheer={onCheer} />
@@ -146,7 +147,7 @@ function Week({ week, data, onCheer }: { week: FeedWeek; data: FollowingData; on
 function Series({ item, multiplier }: { item: SeriesItem; multiplier: number }) {
   return (
     <>
-      <span className="following__pts num">{item.points}</span>
+      <span className="following__pts num">{pointsOf(item.points)}</span>
       <TeamCode team={item.home} /> {score(item.score)} <TeamCode team={item.away} />
       {item.bigCaptain && (
         <>

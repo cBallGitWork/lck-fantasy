@@ -1,13 +1,13 @@
+import { gameWon } from "./games";
 import type { CSSProperties, ReactNode } from "react";
 import { cx, LiveTag, NONE, outcome, pointsOf, signed } from "../../parts";
 import { ROLE_KEYS, type RoleKey } from "../../rift";
 import { Board, Name, Ownership, Spine, statColumns, toSpine, type End } from "./Board";
-import { eventOf } from "./rules";
+import { eventOf } from "./events";
 import { LineMark } from "./LineMark";
 import type { CoachCell, CoachLine, Game, GameCell, Person, PlayedSeries, PlayerLine, TeamSheet } from "./types";
 import { gameName, WORDS } from "./words";
 
-export const gameWon = (game: Game, code: string) => "winner" in game && game.winner === code;
 
 /** The coach's series result as the picture draws it: `W +3`, `L −1`. */
 const resultLabel = (points: number) => `${outcome(points > 0)} ${signed(points)}`;
@@ -130,7 +130,7 @@ function HeadHalf({ games, team, end }: { games: Game[]; team: TeamSheet; end: E
   const heads = games.map((game, i) => (
     <div key={i} className="series__gh">
       {gameName(i + 1)}
-      {"clock" in game ? <LiveTag /> : <span className={cx("series__chip", gameWon(game, team.code) ? "series__chip--won" : "series__chip--lost")}>{outcome(gameWon(game, team.code))}</span>}
+      {"clock" in game ? <LiveTag /> : game.winner !== null && <span className={cx("series__chip", gameWon(game, team.code) ? "series__chip--won" : "series__chip--lost")}>{outcome(gameWon(game, team.code))}</span>}
     </div>
   ));
   return (

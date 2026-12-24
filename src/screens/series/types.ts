@@ -1,14 +1,13 @@
-// What the Series page is fed (docs/design/approved/series/). The fixture feeds it until the
-// backend does: series and lines (#36), best 2 and coach lines (#30), live points (#34), and You
-// and Average (#484).
+// What the Series page is fed (docs/design/approved/series/).
 
-import type { SeriesLine } from "../../../convex/gameweeks/seriesLine";
 import type { Kda, LineWord } from "../../fixtures/week3";
+import type { Score } from "../../parts";
 import type { RoleKey } from "../../rift";
 
 /** When and what the series is: `Bo3 · Split 1 Week 3 · Sat 16 Jan`, then the time. */
 export interface SeriesWhen {
-  format: string;
+  /** Unset where the league page never listed it. */
+  format?: string;
   competition: string;
   week: number;
   day: string;
@@ -28,17 +27,16 @@ export interface Person {
   /** His card's id (`/player/$playerId`, `/coach/$coachId`). */
   id: string;
   name: string;
-  hangul: string;
   /** One of your players: the dot after his name. */
   mine?: boolean;
-  /** His effective ownership for the week, in per cent: `40` for 40% (Craig, 9 Dec 2026). */
-  eoPct: number;
+  /** His effective ownership for the week, in per cent: `40` for 40% (Craig, 9 Dec 2026). Unset before the week's deadline. */
+  eoPct?: number;
   /** Your stake in him, counted as effective ownership counts it: 1 starting, 1.5 Captain, 2 under
    *  Double Captain, 0 when you don't start him. Unset with no team, so no root-for figure. */
   stake?: number;
 }
 
-/** One player's game: champion, K/D/A, the lines he earned (Events) and points; `counts` fills it as one of his best 2. */
+/** One player's game: champion, K/D/A, the lines he earned (Events), one twice for two solo kills or steals, and points; `counts` fills it as one of his best 2. */
 export interface GameCell {
   champion: string;
   kda: Kda;
@@ -79,18 +77,20 @@ export interface TeamSheet extends Side {
   coach: CoachLine;
 }
 
-/** A game played (its winner, length and VOD), or the one being played (its clock). */
-export type Game = { winner: string; length: string; vod: string } | { clock: string };
+/** A game played (its winner, null until known, its length and its VOD, where there is one), or the one being played (its clock). */
+export type Game = { winner: string | null; length: string; vod?: string } | { clock: string };
 
 /** A series under way or over: the games, both teams' grids, and your points beside the average
- *  manager's (convex/gameweeks/seriesLine.ts). */
+ *  manager's (convex/gameweeks/seriesLine.ts), the Average null before the week's figures are in. */
 export interface PlayedSeries {
   id: string;
   when: SeriesWhen;
+  /** Games won, home's first. */
+  score: Score;
   games: Game[];
   home: TeamSheet;
   away: TeamSheet;
-  line: SeriesLine;
+  line: { you: number | null; average: number | null };
 }
 
 export interface Roster extends Side {
@@ -107,4 +107,4 @@ export interface NextSeries {
 }
 
 /** The page in each state its picture draws. */
-export type SeriesView = { state: "final"; series: PlayedSeries } | { state: "live"; series: PlayedSeries } | { state: "next"; series: NextSeries };
+export type SeriesView = { state: "final" | "notFinal"; series: PlayedSeries } | { state: "live"; series: PlayedSeries } | { state: "next"; series: NextSeries };

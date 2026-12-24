@@ -2,8 +2,15 @@
 import { DOT, HEADS, weekName } from "../../parts";
 import type { FollowState } from "./fixtures";
 
-/** Profile's tabs, in their order; each is also the tab's key. */
+/** Profile's tabs, by id, in their order. */
 export const TABS = ["Points", "History", "Transfers"] as const;
+
+/** The word each tab shows. */
+export const TAB_NAMES: Record<(typeof TABS)[number], string> = {
+  Points: "Points",
+  History: "History",
+  Transfers: "Transfers",
+};
 
 /** The follow key, by the state it shows (spec/14). */
 export const FOLLOW_LABEL: Record<Exclude<FollowState, "self">, string> = { following: "✓ Following", follow: "Follow", requested: "Requested" };
@@ -21,21 +28,21 @@ export const WORDS = {
   player: HEADS.player,
   pts: HEADS.pts,
   series: HEADS.series,
-  week: "Week",
+  week: HEADS.week,
   total: HEADS.total,
   weekRank: "Week rank",
   overall: "Overall rank",
   move: "Rank move",
   transfers: "Transfers",
   cost: "Cost",
-  bank: "Bank",
+  bank: HEADS.bank,
   value: "Value",
   buff: "Buff",
   /** History: the table's name, for a reader. */
   history: "History",
   buffsLeft: "Buffs left:",
   /** History: each ended season's final tier and rank on Overall (spec/08). */
-  pastSeasons: "Past seasons",
+  pastSeasons: HEADS.pastSeasons,
   season: HEADS.season,
   tier: "Tier",
   rank: "Rank",

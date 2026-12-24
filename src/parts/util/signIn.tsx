@@ -12,6 +12,9 @@ export interface SignIn {
   /** Known signed out: the sign-in is live, has loaded, and nobody is in, so a manager's own page opens the
    *  signed-out window (spec/12, Home). Without Convex nobody is, and the pages show their made-up data. */
   signedOut: boolean;
+  /** The signed-in manager's team name, for every page's top bar; null until read, or with no team. Left out
+   *  without Convex, where a page names its made-up team. */
+  teamName?: string | null;
   /** Leaves for the provider's sign-in, then back to this page; rejects when it fails, for the screen to say. */
   signIn: (provider: string) => Promise<void>;
   /** Rejects when it fails, for the screen to say. */

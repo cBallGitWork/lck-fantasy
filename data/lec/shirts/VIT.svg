@@ -1,0 +1,35 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Team Vitality shirt"><defs><path id="s12-torso" d="M37 12 Q49 18 61 12 L75 16 L73.5 40 L74 91 Q49 96 25 91 L25.5 40 L23 16 Z"/><path id="s12-near" d="M37 12 L23 15.5 Q12.5 20 5 39 L17 47 L25.5 38 Z"/><path id="s12-far" d="M61 12 L75 15.5 Q84.5 20 90.5 37 L80.5 44.5 L73.5 37 Z"/>
+<clipPath id="s12-clip"><use href="#s12-torso"/><use href="#s12-near"/><use href="#s12-far"/></clipPath>
+<clipPath id="s12-tclip"><use href="#s12-torso"/></clipPath><clipPath id="s12-nclip"><use href="#s12-near"/></clipPath><clipPath id="s12-fclip"><use href="#s12-far"/></clipPath>
+<linearGradient id="s12-shade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>
+<linearGradient id="s12-vshade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".06"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+<radialGradient id="s12-glow" cx=".38" cy=".3" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<g id="s12-light"><g clip-path="url(#s12-clip)">
+<rect width="100" height="100" fill="url(#s12-shade)"/><rect width="100" height="100" fill="url(#s12-vshade)"/>
+<ellipse cx="40" cy="38" rx="22" ry="26" fill="url(#s12-glow)"/>
+<path d="M69 15 L75 16 L73.5 40 L74 92 L68.5 93 L68.5 40 Z" fill="#000" opacity=".14"/>
+<path d="M61 12 L75 15.5 Q84.5 20 90.5 37 L80.5 44.5 L73.5 37 Z" fill="#000" opacity=".14"/>
+<path d="M17 47 L25.5 38" stroke="#000" stroke-opacity=".3" stroke-width="1.4"/><path d="M80.5 44.5 L73.5 37" stroke="#000" stroke-opacity=".3" stroke-width="1.4"/>
+<path d="M29 62 Q35 70 31 84" stroke="#000" stroke-opacity=".1" stroke-width="2" fill="none"/><path d="M64 56 Q60 68 65 80" stroke="#000" stroke-opacity=".09" stroke-width="1.8" fill="none"/>
+<path d="M26 41 Q31 44 30 50" stroke="#000" stroke-opacity=".12" stroke-width="1.2" fill="none"/><path d="M73 41 Q68 44 69 50" stroke="#000" stroke-opacity=".12" stroke-width="1.2" fill="none"/>
+<path d="M25 90 Q49 95 74 90" stroke="#000" stroke-opacity=".18" stroke-width="1" fill="none"/></g>
+<g fill="none" stroke="#000" stroke-opacity=".6" stroke-width="1" stroke-linejoin="round"><use href="#s12-near"/><use href="#s12-far"/><use href="#s12-torso"/></g></g>
+<path id="s12-maker" d="M-2.6 2.2 L-0.6 -2.2 L2.8 -2.2 L2.2 -1 L0.2 -1 L-0.2 -0.1 L1.6 -0.1 L1.1 1 L-0.7 1 L-1.2 2.2 Z"/></defs><g clip-path="url(#s12-clip)"><rect width="100" height="100" fill="#141414"/>
+<g clip-path="url(#s12-tclip)"><rect x="0" y="40.5" width="100" height="2.8" fill="#F2EEDC"/><rect x="0" y="43.3" width="100" height="2.8" fill="#FFE500"/></g>
+<path d="M5 39 L17 47 L19.6 43.2 L7.6 35.2 Z" fill="#F2EEDC"/><path d="M6.9 36 L18.9 44" stroke="#FFE500" stroke-width="1.1"/><path d="M90.5 37 L80.5 44.5 L77.9 40.7 L87.9 33.3 Z" fill="#F2EEDC"/><path d="M88.2 34 L78.2 41.5" stroke="#FFE500" stroke-width="1.1"/><g stroke="#000" stroke-opacity=".5" stroke-width=".8" fill="none"><path d="M25.5 40 L25 91"/><path d="M73.5 40 L74 91"/><path d="M37 12.4 L23.4 16"/><path d="M61 12.4 L74.6 16"/></g>
+<circle cx="34.6" cy="54.6" r="2.9" fill="none" stroke="#fff" stroke-width=".9"/><path d="M33 54.2 h3.2 l-.5 1.9 h-2.2 Z M33.6 54.2 q1 -1.8 2 0" fill="none" stroke="#fff" stroke-width=".5"/><text x="51.6" y="56.6" text-anchor="middle" font-family='"Verdana",Arial,sans-serif' font-weight="700" font-style="italic" font-size="6" textLength="24" lengthAdjust="spacingAndGlyphs" fill="#fff">P.Lepanier</text>
+<svg x="56" y="21" width="13" height="13" viewBox="0 0 120 120"><defs><clipPath id="k12r16v"><path d="M16 32 H104 V70 C104 92 84 106 60 114 C36 106 16 92 16 70 Z"></path></clipPath></defs>
+<path d="M16 32 H104 V70 C104 92 84 106 60 114 C36 106 16 92 16 70 Z" fill="#FFF000" stroke="#FFF000" stroke-width="3.5" stroke-linejoin="round"></path>
+<g clip-path="url(#k12r16v)"><rect x="22" y="0" width="11" height="120" fill="#000"></rect><rect x="44" y="0" width="11" height="120" fill="#000"></rect><rect x="66" y="0" width="11" height="120" fill="#000"></rect><rect x="88" y="0" width="11" height="120" fill="#000"></rect>
+<rect x="0" y="40" width="120" height="11" fill="#000"></rect></g>
+<path d="M16 32 H104 V70 C104 92 84 106 60 114 C36 106 16 92 16 70 Z" fill="none" stroke="#000" stroke-width="1.4" stroke-linejoin="round" transform="translate(60 72) scale(0.9 0.92) translate(-60 -72)"></path>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" x="60" y="45.8" font-size="5.8" fill="#FFF000" letter-spacing="0.5" dominant-baseline="central">PARIS · EST. 2013</text>
+<polygon points="60,60 77.32,70 77.32,90 60,100 42.68,90 42.68,70" fill="#FFF000" stroke="#000" stroke-width="3" stroke-linejoin="round"></polygon>
+<circle cx="53.5" cy="74" r="5.2" fill="#000"></circle><circle cx="66.5" cy="74" r="5.2" fill="#000"></circle>
+<ellipse cx="60" cy="82" rx="6" ry="9" fill="#000" stroke="#FFF000" stroke-width="1.8"></ellipse>
+<rect x="53.5" y="79.5" width="13" height="2.2" fill="#FFF000"></rect><rect x="53.5" y="84.5" width="13" height="2.2" fill="#FFF000"></rect>
+<path d="M57.5 92 L62.5 92 L60 96 Z" fill="#000"></path>
+<path d="M4 30 Q60 -4 116 30 L112 40 Q60 10 8 40 Z" fill="#000" stroke="#FFF000" stroke-width="1.6" stroke-linejoin="round"></path>
+<defs><path id="k12r16n" d="M8 35 Q60 3 112 35"></path><path id="k12r16s" d="M0 0"></path></defs>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" font-size="8.2" fill="#FFF000" letter-spacing="0.5" dominant-baseline="central"><textPath href="#k12r16n" startOffset="50%">TEAM VITALITY</textPath></text>
+<text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" font-size="6.2" fill="#FFF000" letter-spacing="0.5" dominant-baseline="central"><textPath href="#k12r16s" startOffset="50%"></textPath></text></svg><use href="#s12-maker" transform="translate(37 29)" fill="#FFE500"/></g><use href="#s12-light"/><path d="M37 12 Q49 8.5 61 12 L49 21 Z" fill="#0a0a0a"/><path d="M37 12 Q49 8.5 61 12" stroke="#F2EEDC" stroke-width="1.6" fill="none"/><path d="M36.4 11.6 L49 22.6 L61.6 11.6" stroke="#F2EEDC" stroke-width="3.4" fill="none" stroke-linejoin="miter" stroke-linecap="round"/><path d="M38 12.6 L49 22.1 L60 12.6" stroke="#FFE500" stroke-width=".9" fill="none"/><path d="M35.2 11.2 L49 23.6 L62.8 11.2" stroke="#FFE500" stroke-width=".7" fill="none"/></svg>

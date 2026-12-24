@@ -1,19 +1,47 @@
 // @vitest-environment node
-import { describe, expect, test } from "vitest";
-import { timeIn, VIEW_KEYS } from "../../parts";
+import { describe, expect, test, vi } from "vitest";
+import { teamBanner, timeIn, VIEW_KEYS } from "../../parts";
 import { LEAVE_WORDS } from "../../parts/words";
 import { expectDeadlinePart, expectInOrder, html, noop, text } from "../../testing/render";
 import { blockedStorage, keptStorage, stubStorage } from "../../testing/storage";
 import { DeleteSheet } from "./DeleteSheet";
 import { BROWSER_ZONE, DEADLINE_AT, DELETE_ROWS, DRAFT, NAME_MAX, REMINDER_HOURS, SAVED } from "./fixtures";
-import { SettingsPage } from "./SettingsPage";
-import { canSave, changedFields, counter, dirtyTabs, keepTheme, keptTheme, THEMES, type SettingsTab } from "./rules";
+import { Settings } from "./index";
+import { canSave, changedFields, counter, dirtyTabs, keepTheme, keptTheme, THEMES, type SettingsTab, type SettingsValues } from "./settings";
 import { changeLine, hoursBefore } from "./words";
+
+/** What the drawn page hands its Leave sheet and its unsaved-changes guard. */
+const leaving = vi.hoisted(() => ({ onLeave: (): void => {}, letGo: { current: false }, onSignOut: (): void => {} }));
+vi.mock("../../parts", async (actual) => {
+  const parts = await actual<typeof import("../../parts")>();
+  return {
+    ...parts,
+    LeaveSheet: (props: Parameters<typeof parts.LeaveSheet>[0]) => {
+      leaving.onLeave = props.onLeave;
+      return <parts.LeaveSheet {...props} />;
+    },
+    LeaveGuard: (props: Parameters<typeof parts.LeaveGuard>[0]) => {
+      leaving.letGo = props.letGo ?? leaving.letGo;
+      return <parts.LeaveGuard {...props} />;
+    },
+  };
+});
+// The page's own Sign out key, as the page hands it over.
+vi.mock("./SettingsPage", async (actual) => {
+  const page = await actual<typeof import("./SettingsPage")>();
+  return {
+    ...page,
+    SettingsPage: (props: Parameters<typeof page.SettingsPage>[0]) => {
+      leaving.onSignOut = props.onSignOut;
+      return <page.SettingsPage {...props} />;
+    },
+  };
+});
 
 const PICTURE = { draft: DRAFT, browserZone: BROWSER_ZONE };
 
-const settingsOn = (tab: SettingsTab, props: Partial<Parameters<typeof SettingsPage>[0]> = {}) =>
-  html(<SettingsPage firstTab={tab} {...PICTURE} {...props} />);
+const settingsOn = (tab: SettingsTab, props: Partial<Parameters<typeof Settings>[0]> = {}) =>
+  html(<Settings firstTab={tab} {...PICTURE} {...props} />);
 
 const SAVE_BAR = ["1 change: hangul banner", "Reset", "Save"];
 const FOOT = ["Privacy ›", "Terms ›", "privacy email"];
@@ -40,13 +68,11 @@ describe("Settings, each tab as its picture draws it", () => {
       "8/20",
       ">바론 스틸 FC<",
       "Baron Steal FC",
-      "Favourite team",
-      ">T1<",
-      // spec/12, Settings: shown "Locked since your first gameweek", in the Glossary's week (case LG-007).
-      "Locked since your first week",
-      "Country",
-      ">United Kingdom<",
-      "Locked since your first week",
+      // Greyed once the first week starts, with no words saying why (Craig, 23 Dec 2026; case LG-007).
+      'class="select key-off" disabled="" aria-label="Favourite team"',
+      '<option value="T1" selected="">T1</option>',
+      'class="select key-off" disabled="" aria-label="Country"',
+      '<option value="United Kingdom" selected="">United Kingdom</option>',
       ...SAVE_BAR,
       ...FOOT,
     ]);
@@ -59,6 +85,13 @@ describe("Settings, each tab as its picture draws it", () => {
     expect(settingsOn("Team")).not.toContain("settings__banner-hangul--empty");
   });
 
+  test("the preview is the profile's banner, in the favourite team's colours as they are picked (approved/settings/, Profile)", () => {
+    for (const favouriteTeam of ["T1", "GEN"] as const) {
+      const out = settingsOn("Team", { draft: { ...DRAFT, favouriteTeam } });
+      expect(out).toContain(`style="background:${teamBanner(favouriteTeam)!.ground};`);
+    }
+  });
+
   test("the foot links Privacy and Terms", () => {
     expectInOrder(settingsOn("Team"), ['href="/privacy"', "Privacy ›", 'href="/terms"', "Terms ›"]);
   });
@@ -67,7 +100,7 @@ describe("Settings, each tab as its picture draws it", () => {
     const out = settingsOn("Display");
     expectInOrder(out, [">Team •<", 'aria-selected="true"', ">Display<", "Time zone", "Browser · Europe/London", "Deadline", "Wed 7:45am", "Theme"]);
     expect(out).not.toContain("KST");
-    expectInOrder(text(<SettingsPage firstTab="Display" {...PICTURE} />), ["DeviceDark", ...SAVE_BAR, ...FOOT]);
+    expectInOrder(text(<Settings firstTab="Display" {...PICTURE} />), ["DeviceDark", ...SAVE_BAR, ...FOOT]);
     expect(out).toMatch(/aria-pressed="true">Device</);
   });
 
@@ -83,7 +116,7 @@ describe("Settings, each tab as its picture draws it", () => {
     keepTheme("Dark");
     expect(storage.getItem(VIEW_KEYS.theme)).toBe("Dark");
     expect(keptTheme()).toBe("Dark");
-    expect(html(<SettingsPage firstTab="Display" />)).toMatch(/aria-pressed="true">Dark</);
+    expect(html(<Settings firstTab="Display" />)).toMatch(/aria-pressed="true">Dark</);
   });
 
   test("a kept value no longer offered, or blocked storage, opens on Device", () => {
@@ -99,7 +132,7 @@ describe("Settings, each tab as its picture draws it", () => {
   });
 
   test("Emails: both off by default (spec/12), the reminder's lead time, and the address they go to", () => {
-    const out = text(<SettingsPage firstTab="Emails" {...PICTURE} />);
+    const out = text(<Settings firstTab="Emails" {...PICTURE} />);
     expectInOrder(out, ["Deadline reminder", hoursBefore(REMINDER_HOURS), "OnOff", "Weekly recap", "Once the week is final", "OnOff", "Sent to barons.steal.fc@gmail.com", ...SAVE_BAR, ...FOOT]);
     expect([SAVED.deadlineReminder, SAVED.weeklyRecap]).toEqual([false, false]);
     const markup = settingsOn("Emails");
@@ -110,11 +143,11 @@ describe("Settings, each tab as its picture draws it", () => {
   test("Emails: the reminder's lead time comes from data, not the page", () => {
     expect(hoursBefore(24)).toBe("24 hours before");
     expect(hoursBefore(1)).toBe("1 hour before");
-    expect(text(<SettingsPage firstTab="Emails" browserZone={BROWSER_ZONE} reminderHours={12} />)).toContain("12 hours before");
+    expect(text(<Settings firstTab="Emails" browserZone={BROWSER_ZONE} reminderHours={12} />)).toContain("12 hours before");
   });
 
   test("Account: email and Sign out, what is public, Download my data, Delete account, then the save bar for another tab's change (spec/12: across all tabs)", () => {
-    const out = text(<SettingsPage firstTab="Account" {...PICTURE} />);
+    const out = text(<Settings firstTab="Account" {...PICTURE} />);
     expectInOrder(out, [
       "Email",
       "G",
@@ -130,22 +163,43 @@ describe("Settings, each tab as its picture draws it", () => {
       ...FOOT,
     ]);
     // An unsaved team name shows on Account too (case AC-158).
-    expect(text(<SettingsPage firstTab="Account" draft={{ ...SAVED, teamName: "Gank Squad" }} browserZone={BROWSER_ZONE} />)).toContain("1 change: team name");
+    expect(text(<Settings firstTab="Account" draft={{ ...SAVED, teamName: "Gank Squad" }} browserZone={BROWSER_ZONE} />)).toContain("1 change: team name");
   });
 
   // spec/12, Settings (Craig, 9 Dec 2026): Sign out with changes unsaved asks first (AC-812).
   test("Sign out with changes unsaved opens Leave without saving?, with Stay and Leave", () => {
-    const out = text(<SettingsPage firstTab="Account" {...PICTURE} signingOut />);
+    const out = text(<Settings firstTab="Account" {...PICTURE} signingOut />);
     expectInOrder(out, ["Sign out", ...SAVE_BAR, LEAVE_WORDS.title, LEAVE_WORDS.stay, LEAVE_WORDS.leave]);
-    expect(text(<SettingsPage firstTab="Account" {...PICTURE} />)).not.toContain(LEAVE_WORDS.title);
+    expect(text(<Settings firstTab="Account" {...PICTURE} />)).not.toContain(LEAVE_WORDS.title);
+  });
+
+  test("the guard lets go while Sign out runs, and asks again once it fails", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(noop);
+    let fail = noop;
+    const onSignOut = () => new Promise<void>((_, reject) => (fail = () => reject(new Error("offline"))));
+    settingsOn("Account", { signingOut: true, onSignOut });
+    leaving.onLeave();
+    expect(leaving.letGo.current).toBe(true);
+    fail();
+    await vi.waitFor(() => expect(leaving.letGo.current).toBe(false));
+    expect(logged).toHaveBeenCalledWith("Sign out failed:", new Error("offline"));
+    logged.mockRestore();
+  });
+
+  test("Sign out with nothing unsaved asked nobody, so the guard stays while it runs: an edit made meanwhile still asks (spec/12)", () => {
+    let asked = 0;
+    settingsOn("Account", { draft: SAVED, onSignOut: () => new Promise<void>(() => asked++) });
+    leaving.onSignOut();
+    expect(asked).toBe(1);
+    expect(leaving.letGo.current).toBe(false);
   });
 
   test("Account with nothing unsaved has no save bar", () => {
-    expect(text(<SettingsPage firstTab="Account" browserZone={BROWSER_ZONE} />)).not.toContain("change:");
+    expect(text(<Settings firstTab="Account" browserZone={BROWSER_ZONE} />)).not.toContain("change:");
   });
 
   test("it opens with nothing unsaved: no save bar and no tab carries a dot", () => {
-    const out = text(<SettingsPage browserZone={BROWSER_ZONE} />);
+    const out = text(<Settings browserZone={BROWSER_ZONE} />);
     expect(out).not.toContain("change:");
     expect(out).not.toContain("•");
   });
@@ -162,13 +216,12 @@ describe("Settings, each tab as its picture draws it", () => {
 
   test("before the first deadline, favourite team and country are dropdowns", () => {
     const out = settingsOn("Team", { locked: false });
-    expect(out).not.toContain("Locked");
-    expectInOrder(out, ['aria-label="Favourite team"', ">Gen.G<", 'aria-label="Country"', ">South Korea<"]);
+    expectInOrder(out, ['class="select" aria-label="Favourite team"', ">Gen.G<", 'class="select" aria-label="Country"', ">South Korea<"]);
   });
 });
 
 test("the Delete sheet lists what goes, then Back and Delete account", () => {
-  const out = text(<DeleteSheet teamName={SAVED.teamName} region="LCK" rows={DELETE_ROWS} onBack={noop} onDelete={noop} onDownload={noop} />);
+  const out = text(<DeleteSheet team={SAVED.teamName} region="LCK" rows={DELETE_ROWS} onBack={noop} onDelete={noop} onDownload={noop} />);
   expectInOrder(out, [
     "Delete account?",
     "Baron Steal FC is deleted at once. You can't undo this.",
@@ -184,6 +237,8 @@ test("the Delete sheet lists what goes, then Back and Delete account", () => {
 });
 
 describe("the rules", () => {
+  const savable = (draft: SettingsValues) => canSave(changedFields(SAVED, draft), draft);
+
   test("the save bar names every change, and their tabs captain the dot", () => {
     const draft = { ...SAVED, banner: "바론", theme: "Dark" as const, weeklyRecap: true };
     const changed = changedFields(SAVED, draft);
@@ -193,18 +248,18 @@ describe("the rules", () => {
   });
 
   test("Save needs a change and a typed team name; spaces alone are no name (spec/09)", () => {
-    expect(canSave(SAVED, SAVED)).toBe(false);
-    expect(canSave(SAVED, { ...SAVED, teamName: "Faker's Chair" })).toBe(true);
-    expect(canSave(SAVED, { ...SAVED, teamName: "" })).toBe(false);
-    expect(canSave(SAVED, { ...SAVED, teamName: "  " })).toBe(false);
-    expect(canSave(SAVED, { ...SAVED, teamName: "", theme: "Dark" })).toBe(false);
+    expect(savable(SAVED)).toBe(false);
+    expect(savable({ ...SAVED, teamName: "Faker's Chair" })).toBe(true);
+    expect(savable({ ...SAVED, teamName: "" })).toBe(false);
+    expect(savable({ ...SAVED, teamName: "  " })).toBe(false);
+    expect(savable({ ...SAVED, teamName: "", theme: "Dark" })).toBe(false);
   });
 
   // spec/12-pages.md:358; spec/09-onboarding.md:34. AC-803, AC-804, AC-809.
   test("names count hangul one each, typed as letters or not; invisible names are no name; the cap is the season's data", () => {
     expect(counter("바론 스틸 FC", 20)).toBe("8/20");
     expect(counter("바론 스틸 FC".normalize("NFD"), 20)).toBe("8/20");
-    expect(canSave(SAVED, { ...SAVED, teamName: "​​" })).toBe(false);
+    expect(savable({ ...SAVED, teamName: "​​" })).toBe(false);
     expect(settingsOn("Team")).toContain(`>${SAVED.teamName.length}/${NAME_MAX}<`);
     expect(settingsOn("Team", { nameMax: 25 })).toContain(`>${SAVED.teamName.length}/25<`);
   });

@@ -1,0 +1,61 @@
+// The manager's own week (convex/gameweeks/myPoints.ts's myWeekPoints) scored on its games as they stand, by the
+// game's own code: what Points and Live both show. Pure, so it is tested without a deployment.
+import type { FunctionReturnType } from "convex/server";
+import type { api } from "../../convex/_generated/api";
+import { buffLineup, type BuffLineup } from "../../convex/squads/buffs";
+import { captainsOf, lineupPoints } from "../../convex/squads/carry";
+import { pickKey, pickKeysOf, playerKey, type Pick, type StarterSlot } from "../../convex/squads/squad";
+import { addTo } from "../../shared/addTo";
+import { sum } from "../../shared/sum";
+import type { ShownPick, ShownSeries, ShownWeek } from "./liveWeek";
+import { pageId } from "./week";
+
+export type MyPoints = NonNullable<FunctionReturnType<typeof api.gameweeks.myPoints.myWeekPoints>>;
+export type MyWeek = NonNullable<MyPoints["week"]>;
+
+/** One of the nine with his week so far. */
+export interface MyPick {
+  pick: Pick;
+  /** The id his card is reached by. */
+  id: string;
+  name: string;
+  captain: boolean;
+  /** His points, any multiplier in, and before it; unset with no game yet. */
+  points?: number;
+  before?: number;
+  by?: number;
+  /** His points are in the total. */
+  counts: boolean;
+  played: { series: ShownSeries; pick: ShownPick }[];
+}
+
+/** Who scores for the manager, and who is multiplied. Auto-subs are made once the week is final (spec/01), so
+ *  until then each starter stands. */
+export const scoringLineup = ({ squad, armband, buff, rules }: MyWeek, { final, series }: ShownWeek): BuffLineup =>
+  buffLineup(buff, squad, armband, final ? new Set(series.flatMap((one) => one.picks.map(({ key }) => key))) : pickKeysOf(squad), rules.captainMultiplier);
+
+/** The nine and their total, less what paid transfers cost. */
+export function scoredWeek(week: MyWeek, games: ShownWeek): { total: number; starters: (MyPick & { slot: StarterSlot })[]; bench: MyPick[] } {
+  const { squad, armband, hits, rules, names } = week;
+  const played = new Map<string, MyPick["played"]>();
+  for (const series of games.series) for (const pick of series.picks) addTo(played, pick.key, { series, pick });
+  const weekPoints = new Map([...played].map(([key, all]) => [key, sum(all.map((one) => one.pick.points))]));
+  const { lineup, multipliers } = scoringLineup(week, games);
+  const scored = new Map(lineupPoints(lineup, weekPoints, multipliers).map((one) => [pickKey(one.pick), one.points]));
+  const nameOf = new Map(names.map(({ key, name }) => [key, name]));
+  const captains = new Set(captainsOf(armband).map(playerKey));
+  const mine = (pick: Pick): MyPick => {
+    const key = pickKey(pick);
+    const before = weekPoints.get(key);
+    return {
+      pick, id: pageId(pick), name: nameOf.get(key) ?? pick.id, captain: captains.has(key),
+      points: before === undefined ? undefined : (scored.get(key) ?? before),
+      before, by: multipliers.get(key), counts: scored.has(key), played: played.get(key) ?? [],
+    };
+  };
+  return {
+    total: sum([...scored.values()]) - hits * rules.hitPoints,
+    starters: squad.starters.map(({ slot, pick }) => ({ ...mine(pick), slot })),
+    bench: squad.bench.map(mine),
+  };
+}

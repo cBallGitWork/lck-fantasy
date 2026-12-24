@@ -1,13 +1,14 @@
 // @vitest-environment node
-import { describe, expect, test } from "vitest";
-import { SAMPLE_MANAGER, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE } from "../fixtures/week3";
+import { describe, expect, test, vi } from "vitest";
+import { MANAGER, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE } from "../fixtures/week3";
 import { html, text } from "../testing/render";
+import { given } from "../testing/steps";
 import {
   Deadline,
   Empty,
   ErrorState,
   Field,
-  ArrowLink,
+  LinkGo,
   Loading,
   MainAction,
   MeDot,
@@ -32,19 +33,19 @@ import {
 
 describe("top bar", () => {
   test("names Flol, the eight items in order, the sponsor, Menu (shown only on a narrow window) and the account; the hub's link reads Schedule (spec/12, LCK hub)", () => {
-    const out = text(<TopBar active="points" account={SAMPLE_MANAGER.teamName} />);
+    const out = text(<TopBar active="points" account={MANAGER.team} />);
     expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsScheduleLivepresented by SponsorMenu ▾Baron Steal FC ▾");
   });
 
   test("marks the active item", () => {
-    const out = html(<TopBar active="leagues" account={SAMPLE_MANAGER.teamName} />);
+    const out = html(<TopBar active="leagues" account={MANAGER.team} />);
     expect(out).toMatch(/aria-current="page"[^>]*>Leagues/);
     expect(out).toContain('href="/leagues"');
   });
 
   test("Live carries its dot only while a series is live (UI-012)", () => {
-    expect(html(<TopBar account={SAMPLE_MANAGER.teamName} seriesLive />)).toContain("top-bar__item--live");
-    expect(html(<TopBar account={SAMPLE_MANAGER.teamName} />)).not.toContain("top-bar__item--live");
+    expect(html(<TopBar account={MANAGER.team} seriesLive />)).toContain("top-bar__item--live");
+    expect(html(<TopBar account={MANAGER.team} />)).not.toContain("top-bar__item--live");
   });
 
   test("a visitor's bar: Stats and Schedule, then Log in (front door picture; spec/16)", () => {
@@ -52,7 +53,7 @@ describe("top bar", () => {
   });
 
   test("opens the account menu when it has items", () => {
-    const out = html(<TopBar account={SAMPLE_MANAGER.teamName} accountMenu={[{ label: "Settings", go: { to: "/settings" } }]} />);
+    const out = html(<TopBar account={MANAGER.team} accountMenu={[{ label: "Settings", go: { to: "/settings" } }]} />);
     expect(out).toContain('aria-expanded="false"');
     expect(out).toContain("Baron Steal FC ▾");
   });
@@ -61,8 +62,8 @@ describe("top bar", () => {
 test("page head shows title, hangul, week, key figure, tags and up to three figures", () => {
   const head = (
     <PageHead
-      title={SAMPLE_MANAGER.teamName}
-      hangul={SAMPLE_MANAGER.hangul}
+      title={MANAGER.team}
+      hangul={MANAGER.hangul}
       week={{ label: "Split 1 · Week 3", prev: { to: "/points" } }}
       figure={94}
       tags={<Tag kind="notFinal">Not final</Tag>}
@@ -105,17 +106,25 @@ test("tabs are a tab list whose chosen tab names the panel it controls", () => {
   expect(out).toContain('<div role="tabpanel" id="t-panel" aria-labelledby="t-tab">Table</div>');
 });
 
+test("a tab shows its name and is chosen by its id, so a word can change alone", () => {
+  const onChoose = vi.fn();
+  const tabs = Tabs({ id: "t", tabs: ["players", "coaches"], nameOf: (tab) => ({ players: "Pros", coaches: "Staff" })[tab], chosen: "coaches", onChoose });
+  expect(html(tabs)).toMatch(/aria-selected="false"[^>]*>Pros<.*aria-selected="true"[^>]*>Staff</);
+  given(tabs, "button").onClick?.({} as never);
+  expect(onChoose).toHaveBeenCalledWith("players");
+});
+
 test("a toggle's key can show more than a word", () => {
   const out = html(<ViewToggle options={[{ value: "mid", label: <i>Mid</i> }, "All"]} chosen="mid" />);
   expect(out).toContain('aria-pressed="true"><i>Mid</i>');
 });
 
 test("a link ends with ›, and one leaving Flol with ↗", () => {
-  expect(text(<ArrowLink go={{ to: "/stats" }}>Full stats</ArrowLink>)).toBe("Full stats ›");
-  expect(html(<ArrowLink go={{ to: "/series/$seriesId", params: { seriesId: "w3 sat" } }}>Series</ArrowLink>)).toContain(
+  expect(text(<LinkGo go={{ to: "/stats" }}>Full stats</LinkGo>)).toBe("Full stats ›");
+  expect(html(<LinkGo go={{ to: "/series/$seriesId", params: { seriesId: "w3 sat" } }}>Series</LinkGo>)).toContain(
     'href="/series/w3%20sat"',
   );
-  const out = html(<ArrowLink out="https://sheepesports.com">More on Sheep Esports</ArrowLink>);
+  const out = html(<LinkGo out="https://sheepesports.com">More on Sheep Esports</LinkGo>);
   expect(out).toContain("↗");
   expect(out).toContain('target="_blank"');
 });
@@ -173,7 +182,7 @@ test("the main action is one filled key, disabled with its reason", () => {
   expect(html(<MainAction>Save team</MainAction>)).not.toContain("key-off");
   expect(text(<OutlinedKey>Join a league</OutlinedKey>)).toBe("Join a league");
   const keyOff = html(<OutlinedKey disabledReason="League full">Join a league</OutlinedKey>);
-  expect(keyOff).toContain('class="outlined-key key-off" disabled=""');
+  expect(keyOff).toContain('class="outlined-key key-outlined key-off" disabled=""');
   expect(text(<OutlinedKey disabledReason="League full">Join a league</OutlinedKey>)).toBe("Join a leagueLeague full");
 });
 
@@ -218,7 +227,7 @@ test("every series row opens its Series page, on every page that lists one (spec
 
 test("the page frame puts the side column after the main", () => {
   const right = html(
-    <PageFrame screen="points" active="points" account={SAMPLE_MANAGER.teamName} side={<p>side</p>}>
+    <PageFrame screen="points" active="points" account={MANAGER.team} side={<p>side</p>}>
       <p>main</p>
     </PageFrame>,
   );

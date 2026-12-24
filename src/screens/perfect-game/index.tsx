@@ -1,11 +1,11 @@
 import { useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { Empty, PageFrame, rememberedView, rememberView, useDevState, VIEW_KEYS, weekInPath, weekSteps } from "../../parts";
+import { NeedsTeam, NoSuchPage, rememberedView, rememberView, useDevState, VIEW_KEYS, weekInPath, weekSteps } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import type { SlotKey } from "../../rift";
 import { PERFECT_LATEST_WEEK, PERFECT_WEEKS } from "./fixtures";
-import { PerfectGamePage } from "./PerfectGamePage";
+import { PerfectGame } from "./PerfectGame";
 import { RIFT_VIEW, VIEWS, type PerfectGameData, type PerfectView } from "./types";
 import { WORDS } from "./words";
 
@@ -18,18 +18,24 @@ export const weekNav = (week: number) =>
 
 /**
  * The Perfect game routes, `/perfect-game` and `/perfect-game/$week`, on made-up Week 3 until the
- * backend picks each week's best team (docs/design/approved/perfect-game/).
+ * backend picks each week's best team (docs/design/approved/perfect-game/). With no team yet it goes
+ * to the pick-a-team page (Craig, 23 Dec 2026).
  */
 export function PerfectGameScreen() {
+  return (
+    <NeedsTeam page="perfectGame">
+      <PerfectGameAtWeek />
+    </NeedsTeam>
+  );
+}
+
+/** The week in the path; one that doesn't exist says so. */
+function PerfectGameAtWeek() {
   const { week: param } = useParams({ strict: false });
   const week = weekOf(param);
   const game = week === undefined ? undefined : PERFECT_WEEKS.get(week);
   if (week === undefined || !game)
-    return (
-      <PageFrame screen="perfect-game" active="points" account={SIGNED_IN}>
-        <Empty title={WORDS.noWeek} />
-      </PageFrame>
-    );
+    return <NoSuchPage screen="perfect-game" active="points" account={SIGNED_IN} title={WORDS.noWeek} />;
   // Keyed by week, so stepping to another week opens with no one tapped.
   return <PerfectGameWeek key={week} game={game} week={week} />;
 }
@@ -47,6 +53,6 @@ function PerfectGameWeek({ game, week }: { game: PerfectGameData; week: number }
     rememberView(VIEW_KEYS.board, next);
   };
   return (
-    <PerfectGamePage game={game} view={view} onView={chooseView} weekNav={weekNav(week)} selected={selected} onSelect={setSelected} />
+    <PerfectGame game={game} view={view} onView={chooseView} weekNav={weekNav(week)} selected={selected} onSelect={setSelected} />
   );
 }

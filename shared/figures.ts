@@ -3,5 +3,5 @@
 /** The minus sign figures use, never a hyphen: `−4`. */
 export const MINUS = "−";
 
-/** A count or rank with thousands marked: `48,211`. */
-export const count = (n: number) => n.toLocaleString("en-GB");
+/** A count or rank with thousands marked: `48,211`; a total below zero carries the minus sign, `−4`. */
+export const count = (n: number) => n.toLocaleString("en-GB").replace("-", MINUS);

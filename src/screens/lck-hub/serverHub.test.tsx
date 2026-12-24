@@ -1,0 +1,155 @@
+// @vitest-environment node
+// Schedule on a deployment (spec/12, LCK hub): the season's series by stage and week, the standings worked from
+// them, and each team's roster.
+import { getFunctionName, type FunctionReference } from "convex/server";
+import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import type { ListedSeries, ScheduleSeries, SeasonSchedule } from "../../../convex/gameweeks/seasonSchedule";
+import { MS_PER_DAY, MS_PER_HOUR } from "../../../shared/time";
+import { NO_SIGN_IN } from "../../parts";
+import { PATHS } from "../../paths";
+import { expectInOrder, htmlAt, plain } from "../../testing/render";
+import { datesOf, hubOf, rowsOf, standingsOf } from "./server";
+import { startHub } from "./hubState";
+import { WORDS } from "./words";
+
+const LONDON = "Europe/London";
+/** Wednesday 1 April 2026, 9:00am in London: Week 1's first series, its deadline 15 minutes before. */
+const WED = Date.parse("2026-04-01T08:00:00Z");
+const DEADLINE = WED - MS_PER_HOUR / 4;
+const WEEK = 7 * MS_PER_DAY;
+
+const row = (id: string, gameweek: number, startsAt: number, teams: [string, string], score: [number, number] | null): ScheduleSeries => ({ id, gameweek, startsAt, teams, score });
+const SERIES = [
+  row("a", 1, WED, ["HLE", "BRO"], [2, 0]),
+  row("b", 1, WED + 2 * MS_PER_HOUR, ["KT", "T1"], [1, 2]),
+  row("c", 1, WED + 4 * MS_PER_DAY, ["BRO", "T1"], null),
+  row("d", 2, WED + WEEK, ["HLE", "KT"], null),
+];
+const READ: SeasonSchedule = {
+  split: 1,
+  gameweek: 1,
+  deadline: DEADLINE + WEEK,
+  nextDeadline: null,
+  stages: [
+    { name: "Rounds 1-2", startsAt: DEADLINE, gameweeks: [1, 2] },
+    { name: "Road to MSI", startsAt: Date.parse("2026-06-06T07:45:00Z"), gameweeks: [3] },
+  ],
+  series: SERIES,
+  listed: [],
+  simNow: WED + MS_PER_DAY,
+};
+const ROSTERS = [
+  { team: "T1", picks: [{ id: "T1", teamId: "T1", role: "coach" as const, won: 7_000_000, name: "kkOma" }, { id: "Smash", teamId: "T1", role: "bot" as const, won: 8_000_000, name: "Smash" }, { id: "Peyz", teamId: "T1", role: "bot" as const, won: 15_000_000, name: "Peyz" }, { id: "Doran", teamId: "T1", role: "top" as const, won: 12_500_000, name: "Doran" }] },
+  { team: "KT", picks: [{ id: "Bdd", teamId: "KT", role: "mid" as const, won: 14_000_000, name: "Bdd" }] },
+];
+const hub = (read: Partial<SeasonSchedule> = {}) => hubOf({ ...READ, ...read }, ROSTERS, READ.simNow!, LONDON);
+
+describe("the reads as the page's shapes", () => {
+  test("a week's series still to finish are Fixtures and those over Results, each in the reader's zone", () => {
+    const [stage] = hub().stages;
+    expect(stage!.fixtures).toEqual([
+      { label: "Week 1", dates: "1–5 Apr", bestOf: 3, series: [{ id: "c", day: "Sun", date: "5 Apr", local: "9:00am", home: "BRO", away: "T1" }] },
+      { label: "Week 2", dates: "8 Apr", series: [{ id: "d", day: "Wed", date: "8 Apr", local: "9:00am", home: "HLE", away: "KT" }] },
+    ]);
+    expect(stage!.results.map(({ label, series }) => [label, series.map(({ id, score }) => [id, score])])).toEqual([["Week 1", [["a", [2, 0]], ["b", [1, 2]]]]]);
+  });
+
+  test("a stage yet to start says when, and the page opens on the one being played", () => {
+    expect(hub().stages.map(({ starts }) => starts)).toEqual([undefined, "Sat 6 Jun"]);
+    expect(startHub(hub()).stage).toBe(0);
+    expect(startHub(hub({ gameweek: 3 })).stage).toBe(1);
+  });
+
+  test("the standings: series won, then lost, then games; a team yet to play is on 0", () => {
+    expect(hub().stages[0]!.groups[0]!.rows).toEqual([
+      { team: "HLE", won: 1, lost: 0, setsWon: 2, setsLost: 0, last5: ["W"] },
+      { team: "T1", won: 1, lost: 0, setsWon: 2, setsLost: 1, last5: ["W"] },
+      { team: "KT", won: 0, lost: 1, setsWon: 1, setsLost: 2, last5: ["L"] },
+      { team: "BRO", won: 0, lost: 1, setsWon: 0, setsLost: 2, last5: ["L"] },
+    ]);
+    const six = Array.from({ length: 6 }, (_, i) => row(`s${i}`, 1, WED + i * MS_PER_DAY, ["T1", "KT"], i === 0 ? [0, 2] : [2, 0]));
+    expect(standingsOf(six).map(({ team, won, lost, last5 }) => [team, won, lost, last5.join("")])).toEqual([["T1", 5, 1, "WWWWW"], ["KT", 1, 5, "LLLLL"]]);
+  });
+
+  test("the league page's series joins its stored one, and one it alone has stands with the page's score", () => {
+    const page = (id: string, startsAt: number, teams: [string, string], more: Partial<ListedSeries> = {}): ListedSeries => ({ id, gameweek: 1, startsAt, teams, over: false, ...more });
+    const rows = rowsOf({
+      series: [SERIES[0]!],
+      listed: [page("m1", WED - MS_PER_HOUR, ["BRO", "HLE"], { bestOf: 5 }), page("m2", WED + MS_PER_DAY, ["DK", "NS"], { over: true, wins: [0, 2], bestOf: 3 }), page("m3", WED + 2 * MS_PER_DAY, ["DK", "T1"], { wins: [1, 0], bestOf: 3 })],
+    });
+    expect(rows.map(({ id, score, bestOf }) => [id, score, bestOf])).toEqual([["a", [2, 0], 5], ["m2", [0, 2], 3], ["m3", null, 3]]);
+  });
+
+  test("a week's length shows only where its series agree, and its days as a range", () => {
+    const five = { ...SERIES[1]!, score: [2, 3] as [number, number] };
+    expect(hub({ series: [SERIES[0]!, five] }).stages[0]!.results[0]).not.toHaveProperty("bestOf");
+    expect([datesOf("30 Dec", "3 Jan"), datesOf("20 Jan", "24 Jan"), datesOf("9 Jun", "9 Jun")]).toEqual(["30 Dec–3 Jan", "20–24 Jan", "9 Jun"]);
+  });
+
+  test("a roster is in role order, the dearest first in a role, the coach by name last", () => {
+    expect(hub().teams[0]).toEqual({
+      team: "T1",
+      lck: { name: "T1", league: "LCK", members: [
+        { id: "doran", name: "Doran", role: "top", priceWon: 12_500_000 }, { id: "peyz", name: "Peyz", role: "bot", priceWon: 15_000_000 },
+        { id: "smash", name: "Smash", role: "bot", priceWon: 8_000_000 }, { id: "t1", name: "kkOma", role: "coach", priceWon: 7_000_000 },
+      ] },
+    });
+  });
+});
+
+const server = vi.hoisted(() => ({ schedule: undefined as unknown, rosters: undefined as unknown, team: undefined as unknown, signedIn: false }));
+vi.mock("convex/react", async (actual) => ({
+  ...(await actual<typeof import("convex/react")>()),
+  useQuery: (query: FunctionReference<"query">, args: unknown) => {
+    if (args === "skip") return undefined;
+    const name = getFunctionName(query);
+    if (name.endsWith(":seasonSchedule")) return server.schedule;
+    if (name.endsWith(":teamRosters")) return server.rosters;
+    return server.team;
+  },
+}));
+vi.mock("../../parts", async (actual) => ({
+  ...(await actual<typeof import("../../parts")>()),
+  useSignIn: () => ({ ...NO_SIGN_IN, signedIn: server.signedIn }),
+  browserZone: () => LONDON,
+}));
+
+describe("the page", () => {
+  beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
+  afterAll(() => vi.unstubAllEnvs());
+  beforeEach(() => Object.assign(server, { schedule: READ, rosters: ROSTERS, team: undefined, signedIn: false }));
+  const page = async (search = "") => plain(await htmlAt(`${PATHS.hub}${search}`));
+
+  test("a visitor sees the season's own weeks, counting down by the sim's clock, and none of the made-up ones", async () => {
+    const out = await page();
+    expectInOrder(out, ["Split 1", "Wed 8:45am", "5d 23h 45m", "Rounds 1-2", "Road to MSI", "Week 1", "1–5 Apr · Bo3", "0–1", "BRO", "9:00am", "T1", "1–0"]);
+    expect(out).not.toContain("Baron group");
+    expect(out).not.toContain("Sheep Esports");
+  });
+
+  test("a manager's team name is on it", async () => {
+    Object.assign(server, { signedIn: true, team: { teamName: "TSM Fans" } });
+    expect(await page()).toContain("TSM Fans");
+  });
+
+  test("Results, Standings and Teams read the same season", async () => {
+    expectInOrder(await page("?tab=Results"), ["Week 1", "HLE", "2–0", "BRO", "KT", "1–2", "T1"]);
+    expectInOrder(await page("?tab=Standings"), ["Rounds 1-2", "HLE", "T1", "KT", "BRO"]);
+    expectInOrder(await page("?tab=Teams&team=T1"), ["Doran", "Peyz", "Smash", "kkOma"]);
+  });
+
+  test("a stage with nothing on a tab says why: not started, no results yet, no fixtures left", async () => {
+    expect(await page("?stage=1")).toContain("Starts Sat 6 Jun");
+    server.schedule = { ...READ, series: [SERIES[2]!] };
+    expect(await page("?tab=Results")).toContain(WORDS.noResults);
+    server.schedule = { ...READ, series: [SERIES[0]!] };
+    expect(await page()).toContain(WORDS.noFixtures);
+  });
+
+  test("loading shows no made-up series, and with no season stored the page says so", async () => {
+    server.schedule = undefined;
+    expect(await page()).not.toContain("T1");
+    server.schedule = null;
+    expect(await page()).toContain(WORDS.noSeries);
+  });
+});

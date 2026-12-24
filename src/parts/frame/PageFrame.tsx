@@ -4,6 +4,7 @@ import { GoLink } from "../controls/GoLink";
 import "./Columns.css";
 import { cx } from "../util/cx";
 import { useOnline } from "../util/online";
+import { useSignIn } from "../util/signIn";
 import { RIOT_NOTICE, WORDS } from "../words";
 import "./PageFrame.css";
 import { SponsorNote } from "./SponsorNote";
@@ -49,14 +50,15 @@ export function PageFrame({
   /** The screen's folder name (`src/screens/<screen>`), marked on the page for tests. */
   screen: string;
   active?: TopBarItem;
-  /** The account menu's team name; null for a visitor. */
+  /** The account menu's team name; null for a visitor, as it is for anyone known signed out. On a
+   *  deployment every page shows the server's name for the signed-in manager instead (`useSignIn`). */
   account: string | null;
   side?: ReactNode;
   /** Transfers' frame: a 424 side column, and the main column kept on screen while the side scrolls (approved/transfers/). */
   wideSide?: boolean;
   /** The main column kept on screen while the side scrolls (Points, approved/points/; Transfers, with `wideSide`). */
   stickMain?: boolean;
-  /** One column, the side under the main, already on a window narrower than the top bar, as 200% zoom on a desk (Pick Team). */
+  /** One column, the side under the main, already on a window narrower than the top bar, as 200% zoom on a desk (Pick Team, Transfers). */
   stackNarrow?: boolean;
   /** The page ends its own sponsor slot with `All sponsors are made up.` (SideSponsor, SponsorNote), so the foot doesn't repeat it. */
   sponsorNoted?: boolean;
@@ -64,12 +66,15 @@ export function PageFrame({
   seriesLive?: boolean;
   children: ReactNode;
 }) {
+  const { signedOut, teamName } = useSignIn();
+  // The server's name for the signed-in manager wins over the page's, which may be made up or not read yet.
+  const shownAccount = signedOut ? null : teamName === undefined ? account : teamName;
   return (
     <>
       <a className="page-frame__skip" href={`#${MAIN_ID}`}>
         {WORDS.skip}
       </a>
-      <TopBar active={active} account={account} seriesLive={seriesLive} onLogIn={onLogIn} />
+      <TopBar active={active} account={shownAccount} seriesLive={seriesLive} onLogIn={onLogIn} />
       <OfflineLine />
       <div
         className={cx("page-frame", side !== undefined && "page-frame--two columns", wideSide && "page-frame--wide-side", (wideSide || stickMain) && "page-frame--stick", stackNarrow && "page-frame--stack-narrow")}

@@ -1,12 +1,15 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
+import { ROSTERS } from "../../fixtures/rosters";
+import { T1_FIXTURES, T1_PLAYED } from "../../fixtures/t1Season";
+import { LIVE_SERIES_ID, playerId } from "../../fixtures/week3";
 import { PATHS } from "../../paths";
+import { ROLE_KEYS } from "../../rift";
 import { expectInOrder, html, htmlAt, noop, plain, text } from "../../testing/render";
 import { CoachCard } from "./CoachCard";
-import { EMPTY_TAB } from "./words";
+import { EMPTY_TAB, WORDS } from "./words";
 import { FROM_PICK_TEAM, FROM_POINTS, WEEK4_BEFORE_SERIES } from "./fixtures";
-import { CoachCardPage, FIRST_TAB } from "./CoachCardPage";
-import { TRANSFER_OUT } from "./index";
+import { CoachCardPage, FIRST_TAB, TRANSFER_OUT } from "./index";
 import type { CoachCardData, CoachFrom, CoachTab } from "./types";
 
 const card = (data: CoachCardData, from: CoachFrom, tab: CoachTab) => <CoachCard data={data} from={from} tab={tab} onTab={noop} />;
@@ -49,6 +52,29 @@ describe("the page", () => {
     expect(out).toMatch(/aria-current="page"[^>]*>Points/);
     expect(out).toMatch(/aria-selected="true"[^>]*>This week</);
   });
+});
+
+describe("the route", () => {
+  test("an address naming no coach says so, never kkOma's card, as the player card (spec/12-pages.md:352-353, 446)", async () => {
+    for (const id of ["nobody", "faker"]) {
+      const out = await htmlAt(`/coach/${id}`);
+      expectInOrder(plain(out), [WORDS.noSuchCoach, "Stats ›"]);
+      expect(out, id).not.toContain("kkOma");
+      expect(out, id).toMatch(new RegExp(`<h1[^>]*>${WORDS.noSuchCoach}</h1>`));
+    }
+  });
+
+  test("every team's coach opens a card", async () => {
+    const coaches = Object.values(ROSTERS).map((roster) => roster[ROLE_KEYS.length]?.[0] ?? "");
+    for (const name of coaches) expect(plain(await htmlAt(`/coach/${playerId(name)}`)), name).not.toContain(WORDS.noSuchCoach);
+  });
+});
+
+test("each series in Fixtures and History opens its page (spec/12, Series page: opened from every series row anywhere)", () => {
+  /** The series the tab's own rows open, without the strip's above it. */
+  const opened = (data: CoachCardData, tab: CoachTab) => [...html(card(data, "points", tab)).split('role="tabpanel"')[1]!.matchAll(/href="\/series\/([^"]+)"/g)].map((m) => m[1]);
+  expect(opened(FROM_POINTS, "Fixtures")).toEqual(T1_FIXTURES.slice(3).map((s) => s.id));
+  expect(opened(FROM_POINTS, "History")).toEqual([LIVE_SERIES_ID, ...T1_PLAYED.slice(2).map((s) => s.id)]);
 });
 
 describe("a tab without data", () => {

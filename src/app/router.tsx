@@ -13,8 +13,10 @@ import {
 import { Suspense } from "react";
 import { DEV_STATES_PATH } from "./devStates";
 import { DevStatesPage } from "./DevStatesPage";
+import { ErrorPage, RootErrorPage } from "./ErrorPage";
 import { AppFrame, useSignIn } from "../parts";
-import { BARE_COMPARE, canonicalPath, membersOnly, pageTitle, PATHS, type ScreenKey } from "../paths";
+import { REGION_BASE } from "../../shared/region";
+import { BARE_COMPARE, canonicalPath, insideRegion, membersOnly, outOfRegion, pageTitle, partsOf, PATHS, type ScreenKey } from "../paths";
 import { NOT_FOUND_TITLE, NotFoundScreen } from "../screens/not-found";
 import { ThemeStyle } from "../theme";
 
@@ -48,20 +50,20 @@ export const SignedOutPage = lazyRouteComponent(() => import("../screens/pick-te
 /** Compare's rule, fetched with Compare's script. */
 const toStatsWithNoPlayer = async (playerId: string | undefined) => (await import("../screens/compare")).toStatsWithNoPlayer(playerId);
 
-/** How many parts a path has (`/series/w3%20sat` has 2), escaped or not. */
-const segments = (path: string) => path.split("/").filter(Boolean).length;
-
 // One route per approved screen (docs/design/approved/), each its folder's index.tsx; in dev also /dev/states.
 function Root() {
   const routeId = useRouterState({ select: (s) => s.matches.at(-1)?.routeId });
-  const path = useRouterState({ select: (s) => s.location.pathname });
+  // The address of the page drawn, not of one still loading, so focus moves once the new page is there.
+  const path = useRouterState({ select: (s) => (s.resolvedLocation ?? s.location).pathname });
+  const settled = useRouterState({ select: (s) => s.status === "idle" });
   // The deepest route took less than the address (`/pick-team` of `/pick-team/extra`, the root of `/nope`): NotFoundScreen shows.
+  // While a page loads the two are of different pages, so nothing is said until it has.
   const matched = useRouterState({ select: (s) => s.matches.at(-1)?.pathname });
-  const notFound = segments(matched ?? "") < segments(path);
+  const notFound = settled && partsOf(matched ?? "").length < partsOf(path).length;
   // A manager's own page opened signed out shows the window instead; Log in comes back to this address.
   const { signedOut } = useSignIn();
   return (
-    <AppFrame title={notFound ? NOT_FOUND_TITLE : pageTitle(routeId)} path={path}>
+    <AppFrame title={notFound ? NOT_FOUND_TITLE : pageTitle(routeId)} path={insideRegion(path)}>
       <ThemeStyle />
       {signedOut && !notFound && membersOnly(routeId) ? (
         <Suspense fallback={null}>
@@ -80,7 +82,7 @@ export function toOneAddress({ location }: { location: Pick<ParsedLocation, "pat
   if (path !== location.pathname) throw redirect({ href: `${path}${location.searchStr}${location.hash ? `#${location.hash}` : ""}`, replace: true });
 }
 
-const rootRoute = createRootRoute({ component: Root, notFoundComponent: NotFoundScreen, beforeLoad: toOneAddress });
+const rootRoute = createRootRoute({ component: Root, notFoundComponent: NotFoundScreen, errorComponent: RootErrorPage, beforeLoad: toOneAddress });
 
 const screen = <P extends (typeof PATHS)[ScreenKey]>(path: P, component: AsyncRouteComponent<unknown>) =>
   createRoute({ getParentRoute: () => rootRoute, path, component });
@@ -98,6 +100,7 @@ const routeTree = rootRoute.addChildren([
   screen(PATHS.home, HomeScreen),
   screen(PATHS.pickTeam, PickTeamScreen),
   screen(PATHS.createTeam, FrontDoorScreen),
+  screen(PATHS.invite, FrontDoorScreen),
   screen(PATHS.transfers, TransfersScreen),
   screen(PATHS.points, PointsScreen),
   screen(PATHS.pointsWeek, PointsScreen),
@@ -127,9 +130,35 @@ const routeTree = rootRoute.addChildren([
   ...(import.meta.env.DEV ? [createRoute({ getParentRoute: () => rootRoute, path: DEV_STATES_PATH, component: DevStatesPage })] : []),
 ]);
 
-/** The app's router; tests pass a memory history. */
-export function makeRouter(history?: RouterHistory) {
-  return createRouter({ routeTree, history });
+/**
+ * Puts the typed address right before the first load: in its region (`/points` goes to `/lck/points`), then to the page's one
+ * address. toOneAddress can't for one off only by its last slash (`/stats/`): the router takes the two as the same place, so
+ * it loads the old address again, for ever.
+ */
+function startAtOneAddress({ history }: { history?: RouterHistory }, base: string) {
+  // The app's own router has no history outside a browser.
+  if (!history) return;
+  const { pathname, search, hash } = history.location;
+  const path = insideRegion(canonicalPath(outOfRegion(pathname, base)), base);
+  if (path !== pathname) history.replace(`${path}${search}${hash}`);
+}
+
+/** The address with this path, its query and hash kept. */
+function moved(url: URL, path: string): URL {
+  url.pathname = path;
+  return url;
+}
+
+/** The app's router, every address inside its region's; tests pass a memory history. */
+export function makeRouter(history?: RouterHistory, base = REGION_BASE) {
+  // Not the router's own basepath, which writes the region's Home as `/lck/`: each page has one address, with no last slash.
+  const rewrite = base !== "" && {
+    input: ({ url }: { url: URL }) => moved(url, outOfRegion(url.pathname, base)),
+    output: ({ url }: { url: URL }) => moved(url, insideRegion(url.pathname, base)),
+  };
+  const made = createRouter({ routeTree, history, ...(rewrite && { rewrite }), defaultErrorComponent: ErrorPage });
+  startAtOneAddress(made, base);
+  return made;
 }
 
 export const router = makeRouter();

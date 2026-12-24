@@ -10,11 +10,10 @@ import { opponent, seriesById, seriesOf } from "../../fixtures/series";
 import { DEFAULT_STREAM, STREAMS } from "../../fixtures/streams";
 import {
   BEST_OF,
-  COACH_DIFF_MULTIPLIER,
   COMPETITION,
   countdown,
   LIVE_SERIES_ID,
-  SAMPLE_MANAGER,
+  MANAGER,
   MY_PLAYERS,
   MY_WEEK3,
   PICK_TEAM_SQUAD,
@@ -23,6 +22,7 @@ import {
   POINTS_AT,
   POINTS_SQUAD,
   POINTS_WEEK,
+  PREVIEW_ZONE,
   rawWeekOf,
   seriesPoints,
   statsOf,
@@ -32,26 +32,23 @@ import {
   WEEK4_FREE_TRANSFERS,
   WEEK4_SERIES,
   type BuffName,
-  type Series,
 } from "../../fixtures/week3";
-import { momentIn, sum } from "../../parts";
+import { faceOff, momentIn, sum } from "../../parts";
 import { flexPlays, isBench, type RoleKey } from "../../rift";
 import { PICK_TEAM_DATA } from "../pick-team/fixtures";
 import { nextDeadlines, type Deadline } from "./deadlines";
 import { starAndFlop, type WeekPlayer } from "./starFlop";
-import type { Doubt, HomeData, HomeFollowing, HomeIdleData, HomeLiveData, HomeShared, InSeries, ManagersWeek, Named, PlayedBuff, WeekPick } from "./types";
+import type { Doubt, HomeData, HomeDeadline, HomeFollowing, HomeIdleData, HomeLiveData, HomeShared, HomeWeek, InSeries, ManagersWeek, Named, PlayedBuff, WeekPick } from "./types";
 import { MS_PER_WEEK } from "../../../shared/time";
 
-/** The pictures' zone: London, UTC in January to March. */
-const ZONE = "Europe/London";
+/** The pictures' data: every panel has something in it. */
+type Full<Data extends HomeShared> = Data & { deadline: HomeDeadline; following: HomeFollowing; week: HomeWeek & { highest: number; highestBy: string } };
 
 /** A player as a row names him: team, name, and whether he is in Baron Steal FC's squad. */
 const named = (name: string): Named => {
   const { team } = statsOf(name);
   return MY_PLAYERS.has(name) ? { name, team, mine: true } : { name, team };
 };
-
-const matchup = (s: Series) => `${s.home} v ${s.away}`;
 
 /** The idle pictures' own moment, by design not Points' or Pick Team's: Tuesday evening, 9h 45m before Week 4's deadline. */
 const IDLE_AT = "2027-01-19T22:00:00Z";
@@ -63,7 +60,7 @@ const CALENDAR: Deadline[] = [4, 5, 6, 7].map((week) => ({ split: COMPETITION, w
 const NEXT_DEADLINES = nextDeadlines(CALENDAR, CALENDAR[0]!).map((d) => ({
   week: d.week,
   ...(d.split !== COMPETITION && { split: d.split }),
-  local: momentIn(d.at, ZONE, { date: true }),
+  local: momentIn(d.at, PREVIEW_ZONE, { date: true }),
 }));
 
 /** Each Week 4 starter who may not play: the admin's flag on him, as Pick Team shows it. Never the bench. */
@@ -82,12 +79,15 @@ function buffOf(name: BuffName): PlayedBuff {
 }
 
 const BENCH_BOOST: BuffName = "Bench Boost";
-const COACH_DIFF: BuffName = "Coach Diff";
+/** The coach's ×3, an effect no buff uses now but the code still offers (spec/06, The effects). */
+const COACH_TIMES = 3;
+const COACH_DIFF: PlayedBuff = { effect: "coachMultiplier", name: "Coach Diff", does: `Your coach scores ×${COACH_TIMES} this week` };
 
 /** A followed manager's Week 3 series, as the Following panel lists it. */
 function followed(who: keyof typeof FOLLOWED_WEEK3) {
   const { seriesId, points } = FOLLOWED_WEEK3[who];
-  return { id: `${who}-${seriesId}`, managerId: MANAGERS[who].id, manager: MANAGERS[who].first, series: matchup(seriesById(WEEK3_SERIES_AT_POINTS, seriesId)), points };
+  const { home, away } = seriesById(WEEK3_SERIES_AT_POINTS, seriesId);
+  return { id: `${who}-${seriesId}`, managerId: MANAGERS[who].id, manager: MANAGERS[who].first, series: faceOff(home, away), points };
 }
 
 const following = (final: boolean): HomeFollowing => ({
@@ -97,15 +97,15 @@ const following = (final: boolean): HomeFollowing => ({
   received: { cheer: "jeer", line: "Sell your bot laner", from: MANAGERS.minji.first, week: 3 },
 });
 
-const SHARED: Pick<HomeShared, "teamName" | "hangul" | "favouriteTeam" | "overall" | "leagues"> = {
-  teamName: SAMPLE_MANAGER.teamName,
-  hangul: SAMPLE_MANAGER.hangul,
-  favouriteTeam: SAMPLE_MANAGER.favouriteTeam,
+const SHARED: Pick<HomeShared, "team" | "hangul" | "favouriteTeam" | "overall" | "leagues"> = {
+  team: MANAGER.team,
+  hangul: MANAGER.hangul,
+  favouriteTeam: MANAGER.favouriteTeam,
   overall: { tier: MY_OVERALL.tier, rank: MY_OVERALL.rank, move: MY_OVERALL.move },
-  leagues: MY_LEAGUES.map(({ id, name, kind, rank, move }) => ({ id, name, kind, rank, move })),
+  leagues: MY_LEAGUES.map(({ id, name, rank, move }) => ({ id, name, rank, move })),
 };
 
-const deadline = (from: string, buff?: PlayedBuff): HomeShared["deadline"] => ({
+const deadline = (from: string, buff?: PlayedBuff): HomeDeadline => ({
   week: 4,
   local: WEEK4_DEADLINE.local,
   countdown: countdown(from, WEEK4_DEADLINE.at),
@@ -148,7 +148,7 @@ function inLive(name: string): InSeries {
 }
 
 /** Home while T1 v DK game 2 is live. */
-export const HOME_LIVE: HomeLiveData = {
+export const HOME_LIVE: Full<HomeLiveData> = {
   ...SHARED,
   state: "live",
   deadline: deadline(POINTS_AT),
@@ -171,7 +171,7 @@ export const HOME_LIVE: HomeLiveData = {
 const opponentsOf = (team: string) => seriesOf(WEEK4_SERIES, team).map((s) => opponent(s, team));
 
 /** Home with nothing live, Week 4 to come. */
-export const HOME_IDLE: HomeIdleData = {
+export const HOME_IDLE: Full<HomeIdleData> = {
   ...SHARED,
   state: "idle",
   deadline: deadline(IDLE_AT),
@@ -190,17 +190,18 @@ export const HOME_IDLE: HomeIdleData = {
 };
 
 /** Bench Boost played for Week 4, before the deadline (1440-boost.png). */
-export const HOME_BOOST: HomeIdleData = { ...HOME_IDLE, deadline: deadline(IDLE_AT, buffOf(BENCH_BOOST)) };
+export const HOME_BOOST: Full<HomeIdleData> = { ...HOME_IDLE, deadline: deadline(IDLE_AT, buffOf(BENCH_BOOST)), lineupBuff: buffOf(BENCH_BOOST) };
 
 /** Coach Diff played for Week 4: the coach's card carries his multiplier. */
-export const HOME_COACH_DIFF: HomeIdleData = {
+export const HOME_COACH_DIFF: Full<HomeIdleData> = {
   ...HOME_IDLE,
-  deadline: deadline(IDLE_AT, buffOf(COACH_DIFF)),
-  lineup: HOME_IDLE.lineup.map((p) => (p.slot === "coach" ? { ...p, times: COACH_DIFF_MULTIPLIER } : p)),
+  lineupBuff: COACH_DIFF,
+  deadline: deadline(IDLE_AT, COACH_DIFF),
+  lineup: HOME_IDLE.lineup.map((p) => (p.slot === "coach" ? { ...p, times: COACH_TIMES } : p)),
 };
 
 /** Bench Boost on in the live week (1440-boost-live.png): its tag by the total, the bench's points in it. */
-export const HOME_BOOST_LIVE: HomeLiveData = { ...HOME_LIVE, week: { ...HOME_LIVE.week, points: HOME_LIVE.week.points + BENCH_WEEK3, buff: BENCH_BOOST } };
+export const HOME_BOOST_LIVE: Full<HomeLiveData> = { ...HOME_LIVE, week: { ...HOME_LIVE.week, points: HOME_LIVE.week.points + BENCH_WEEK3, buff: BENCH_BOOST } };
 
 /** Every state the pictures draw, by its dev name. */
 export const HOME_STATES: Record<string, HomeData> = { idle: HOME_IDLE, boost: HOME_BOOST, "boost-live": HOME_BOOST_LIVE };

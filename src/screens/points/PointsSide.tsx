@@ -1,4 +1,4 @@
-import { DOT, FactMark, Hint, HINTS, ArrowLink, Panel, pct, RankMove, RowPlayer, Table, TierCrest, tierName, type FactKind } from "../../parts";
+import { DOT, type FactKind, FactMark, Hint, HINTS, LinkGo, Panel, pct, pointsOf, RankMove, RowPlayer, Table, TierCrest, tierName } from "../../parts";
 import { PATHS } from "../../paths";
 import type { PointsData, WeekPick } from "./types";
 import { approx, PICK_WORDS, WORDS } from "./words";
@@ -28,7 +28,7 @@ export function YourWeek({ picks }: { picks: WeekPick[] }) {
               ),
           },
           { key: "player", cell: ({ pick }) => <RowPlayer team={pick.team} name={pick.name} /> },
-          { key: "points", head: WORDS.pts, headClass: "num", figure: true, cell: ({ pick }) => <b>{pick.points}</b> },
+          { key: "points", head: WORDS.pts, headClass: "num", figure: true, cell: ({ pick }) => <b>{pointsOf(pick.points)}</b> },
           { key: "owned", head: WORDS.owned, headClass: "num", figure: true, className: "points__owned quiet", cell: ({ pick }) => pct(pick.ownedPct) },
         ]}
       />
@@ -45,7 +45,7 @@ export function Leagues({ leagues, tierGaps }: Pick<PointsData, "leagues" | "tie
   return (
     <Panel title={WORDS.leagues} band className="points__side">
       <Table
-        own="panel__rows points__ranks"
+        own="panel__rows"
         rows={leagues}
         rowKey={(l) => l.name}
         rowBelow={(l) =>
@@ -81,7 +81,7 @@ export function Leagues({ leagues, tierGaps }: Pick<PointsData, "leagues" | "tie
         ]}
       />
       <div className="points__leagues-foot">
-        <ArrowLink go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</ArrowLink>
+        <LinkGo go={{ to: PATHS.leagues }}>{WORDS.allLeagues}</LinkGo>
       </div>
     </Panel>
   );

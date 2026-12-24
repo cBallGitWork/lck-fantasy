@@ -1,0 +1,71 @@
+// Confirming the transfers: what stops it, the week's confirms, and the week after one.
+
+import { SQUAD_SLOTS, type SquadSlot } from "../../rift";
+import { bankAfter, bankNow, freeLeft, pendingHit } from "./costs";
+import { emptySlots, transfersMade, type ListPlayer, type Plan, type SquadPlayer, type TransferRules } from "./plan";
+import { toBuy, WORDS } from "./words";
+
+/** Why Review and confirm is off: players still to buy, nothing to confirm, or over the budget. */
+export function reviewBlock(squad: SquadPlayer[], plan: Plan, rules: TransferRules): string | undefined {
+  const empty = emptySlots(plan);
+  if (empty > 0) return toBuy(empty);
+  if (transfersMade(squad, plan) === 0) return WORDS.noChanges;
+  if ((bankNow(squad, plan, rules.bank) ?? 0) < 0) return WORDS.overBudget;
+  return undefined;
+}
+
+/** One confirm this week: when, who went out and came in, and its hit (0 is free). */
+export interface Confirm {
+  id: string;
+  /** When it was made, an ISO instant: what orders the week's confirms. */
+  at: string;
+  /** `Tue 9:10pm`: `at` in the manager's zone. */
+  local: string;
+  moves: { out: string; in: string }[];
+  hit: number;
+}
+
+/** The week's confirms newest first by when each was made, whatever order they came in (approved/transfers/, What binds 5). */
+export const newestFirst = (confirms: Confirm[]) => [...confirms].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+
+/** The week after a confirm: the nine as arranged, the bank and free transfers left, and the line Confirmed lists. */
+interface AfterConfirm {
+  squad: SquadPlayer[];
+  rules: TransferRules;
+  moves: Confirm["moves"];
+  hit: number;
+}
+
+/**
+ * A confirm applied, as the page hands it over: each transfer by id and the nine by slot. A player kept
+ * keeps his C; a sold Captain's C goes to whoever starts in his slot once the squad is arranged
+ * (spec/04, Selling the Captain); one bought comes at his list price. Free transfers and the bank are
+ * what is left.
+ */
+export function confirmTransfers(
+  squad: SquadPlayer[],
+  players: ListPlayer[],
+  rules: TransferRules,
+  transfers: { out: string; in: string }[],
+  lineup: Record<SquadSlot, string>,
+): AfterConfirm {
+  /** The squad's own over the list's copy, which has no C. */
+  const byId = new Map<string, ListPlayer>([...players, ...squad].map((p) => [p.id, p]));
+  const find = (id: string) => {
+    const p = byId.get(id);
+    if (!p) throw new Error(`Transfers: no player ${id}`);
+    return p;
+  };
+  const pairs = transfers.map((t) => ({ out: find(t.out), in: find(t.in) }));
+  const soldIds = new Set(transfers.map((t) => t.out));
+  const passed = new Map(squad.filter((p) => p.mark && soldIds.has(p.id)).map((p) => [p.slot, p.mark]));
+  return {
+    squad: SQUAD_SLOTS.map((slot) => {
+      const p: SquadPlayer = { ...find(lineup[slot]), slot };
+      return p.mark || !passed.has(slot) ? p : { ...p, mark: passed.get(slot) };
+    }),
+    rules: { ...rules, freeTransfers: freeLeft(rules, pairs.length), bank: bankAfter(pairs, rules.bank) },
+    moves: pairs.map((m) => ({ out: m.out.name, in: m.in.name })),
+    hit: pendingHit(rules, pairs.length),
+  };
+}

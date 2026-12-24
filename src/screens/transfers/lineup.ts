@@ -1,8 +1,10 @@
 // The nine after the plan, by role: how the views group them, and how the squad is arranged on confirm
 // (the squad rule, Craig 16 Nov 2026: at least one of each role, any role for any role past that).
 
-import { BENCH_SLOTS, PERSON_ROLES, ROLE_KEYS, type Mark, type PersonRole, type SquadSlot } from "../../rift";
-import { inSlot, outOf, SQUAD_SLOTS, type ListPlayer, type Plan, type SquadPlayer } from "./rules";
+import { arrangeByRole } from "../../../convex/squads/squadAfterTransfers";
+import type { Pick } from "../../../convex/squads/squad";
+import { BENCH_SLOTS, LINEUP_ORDER, PERSON_ROLES, RIFT_SLOT_OF, SQUAD_SLOTS, STARTER_SLOT_OF, type Mark, type PersonRole, type SquadSlot } from "../../rift";
+import { inSlot, isMade, moves, outOf, type ListPlayer, type Plan, type SquadPlayer } from "./plan";
 
 /** One of the nine as the views draw him: his slot, who holds it (the sold one while empty), and whether it is empty. */
 export interface SlotHolder {
@@ -12,8 +14,14 @@ export interface SlotHolder {
   mark?: Mark;
 }
 
+/** A role and those of the nine who play it. */
+export interface RoleGroup {
+  role: PersonRole;
+  holders: SlotHolder[];
+}
+
 /** The nine grouped by role, the coach last; inside a role, the one in its own slot first, then squad order. */
-export function byRole(squad: SquadPlayer[], plan: Plan): { role: PersonRole; holders: SlotHolder[] }[] {
+export function byRole(squad: SquadPlayer[], plan: Plan): RoleGroup[] {
   const nine = SQUAD_SLOTS.map((slot): SlotHolder => {
     const now = inSlot(squad, plan, slot);
     const before = outOf(squad, slot);
@@ -23,28 +31,27 @@ export function byRole(squad: SquadPlayer[], plan: Plan): { role: PersonRole; ho
   return PERSON_ROLES.map((role) => ({ role, holders: nine.filter((h) => h.player.role === role).sort((a, b) => own(a) - own(b)) })).filter((g) => g.holders.length > 0);
 }
 
-/**
- * The squad after the transfers, arranged by role: each role's slot needs one of that role. A starter
- * who kept his place keeps it; a role slot whose new player is of another role swaps with one of its
- * role, taken first from another wrongly placed slot, then a buy, then the bench, then the Flex.
- */
+/** The squad after the transfers, arranged by role as the server saves it (convex/squads/squadAfterTransfers.ts; spec/03). */
 export function arrange(squad: SquadPlayer[], plan: Plan): Record<SquadSlot, ListPlayer> {
-  const at = Object.fromEntries(SQUAD_SLOTS.map((slot) => [slot, inSlot(squad, plan, slot)])) as Record<SquadSlot, ListPlayer | null>;
-  if (SQUAD_SLOTS.some((slot) => !at[slot])) throw new Error("Transfers: arrange needs every slot filled");
-  const placed = at as Record<SquadSlot, ListPlayer>;
-  const bought = (slot: SquadSlot) => slot in plan.sold;
-  for (const role of ROLE_KEYS) {
-    if (placed[role].role === role) continue;
-    const from = [
-      ...ROLE_KEYS.filter((r) => r !== role && placed[r].role !== r),
-      ...[...BENCH_SLOTS, "flex" as const].filter(bought),
-      ...BENCH_SLOTS,
-      "flex" as const,
-    ].find((slot) => placed[slot].role === role);
-    if (!from) throw new Error(`Transfers: no ${role} in the squad`);
-    [placed[role], placed[from]] = [placed[from], placed[role]];
-  }
-  return placed;
+  const playerOf = new Map<Pick, ListPlayer>();
+  const pickOf = (player: ListPlayer): Pick => {
+    const pick = { id: player.id, teamId: player.team, role: STARTER_SLOT_OF[player.role] };
+    playerOf.set(pick, player);
+    return pick;
+  };
+  const transfers = moves(squad, plan).map((move) => {
+    if (!isMade(move)) throw new Error("Transfers: arrange needs every slot filled");
+    return { out: pickOf(move.out), in: pickOf(move.in) };
+  });
+  const before = {
+    starters: LINEUP_ORDER.map((slot) => ({ slot: STARTER_SLOT_OF[slot], pick: pickOf(outOf(squad, slot)) })),
+    bench: BENCH_SLOTS.map((slot) => pickOf(outOf(squad, slot))),
+  };
+  const after = arrangeByRole(before, transfers);
+  return Object.fromEntries([
+    ...after.starters.map(({ slot, pick }) => [RIFT_SLOT_OF[slot], playerOf.get(pick)]),
+    ...after.bench.map((pick, i) => [BENCH_SLOTS[i], playerOf.get(pick)]),
+  ]) as Record<SquadSlot, ListPlayer>;
 }
 
 /** The arranged nine by id, as a confirm hands them over. */

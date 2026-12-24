@@ -4,7 +4,11 @@
 import { allPicks, pickKey, type Pick, type PlayerRole, type Squad, type SquadSettings, type StarterSlot } from "./squad";
 import type { ConfirmedTransfer, TransferSettings } from "./transfers";
 import type { PriceLine, PriceSettings } from "./prices";
+import { WON_PER_M } from "../../shared/money";
 import season2027 from "../../data/lck/season-2027.json";
+
+/** An amount in millions, as whole won. */
+export const m = (millions: number) => Math.round(millions * WON_PER_M);
 
 export const TRANSFER_SETTINGS: TransferSettings = season2027.settings.transfers;
 
@@ -72,8 +76,6 @@ export function fourFromT1(): Squad {
 export function byPick(entries: readonly (readonly [Pick, number])[]): Map<string, number> {
   return new Map(entries.map(([pick, n]) => [pickKey(pick), n]));
 }
-
-export { seeded } from "../../shared/seeded";
 
 /** The `pickKey`s of everyone in the squad who played, all but `sitOut`. */
 export function playedExcept(squad: Squad, ...sitOut: Pick[]): Set<string> {

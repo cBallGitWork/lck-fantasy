@@ -1,0 +1,116 @@
+// @vitest-environment node
+// Live on a deployment (spec/12, Live; #515): the manager's own week beside the series being played.
+import { getFunctionName, type FunctionReference } from "convex/server";
+import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import type { LiveGame, WeekSeries } from "../../../convex/gameweeks/liveWeek";
+import { MS_PER_DAY, MS_PER_MINUTE } from "../../../shared/time";
+import { NO_SIGN_IN } from "../../parts";
+import { PATHS } from "../../paths";
+import { shownWeek } from "../../server/liveWeek";
+import { FIGURES, GAMES, MINE, MY_WEEK, WEDNESDAY } from "../../testing/playedWeek";
+import { expectInOrder, htmlAt, plain } from "../../testing/render";
+import { keptStorage, stubStorage } from "../../testing/storage";
+import { nextSeries, panelOf } from "./server";
+import { WORDS } from "./words";
+
+const FRIDAY = WEDNESDAY + 2 * MS_PER_DAY;
+const LISTED: WeekSeries = { id: "m1", teams: ["GEN", "DK"], startsAt: FRIDAY, wins: [1, 0], bestOf: 3, over: false, games: [{ id: "x1", number: 1 }, { id: "x2", number: 2 }] };
+const read = (id: string, points: number, finished: boolean, state: LiveGame["state"] = finished ? "finished" : "polling"): LiveGame => ({
+  id, state,
+  reading: { startedAt: FRIDAY, lengthSeconds: 860, finished, teams: ["GEN", "DK"], picks: [{ key: "player:Canyon", team: "GEN", points, lines: [], player: { role: "jungle", champion: "Vi", kda: [3, 0, 2], multikill: 0 } }] },
+});
+const weekOf = (live: LiveGame[], schedule: WeekSeries[] = []) => shownWeek(GAMES, live, schedule, MY_WEEK.rules.bestGames);
+
+describe("the panel", () => {
+  test("who scores for you in the live series, each game's points and his K/D/A, and the rest of your nine who count", () => {
+    const panel = panelOf(MY_WEEK, weekOf([read("x1", 5, true), read("x2", 3, false)], [LISTED]), FIGURES);
+    expect(panel.week).toEqual({ week: 3, total: 18 + 8, average: 21, highest: { points: 44, by: null }, notFinal: true });
+    expect(panel.series).toEqual({ home: "GEN", away: "DK" });
+    expect(panel.players).toEqual([expect.objectContaining({ name: "Canyon", games: [5, 3], liveGame: true, kda: "3/0/2", points: 8 })]);
+    expect(panel.rest.map(({ name, points }) => [name, points])).toEqual([["Zeus", 7], ["Faker", 13], ["Ruler", undefined], ["Delight", undefined], ["Siwoo", undefined], ["T1", 4]]);
+  });
+
+  test("with nothing live, the last series played, a coach's points for the win, and a dash for a game sat out", () => {
+    const games = weekOf([]);
+    const [first] = games.series;
+    const zeusOut = { ...games, series: [{ ...first!, picks: first!.picks.map((pick) => (pick.key === "player:Zeus" ? { ...pick, games: [{ ...pick.games[0]!, game: 3 }] } : pick)) }] };
+    const panel = panelOf(MY_WEEK, zeusOut, FIGURES);
+    expect(panel.players).toMatchObject([{ name: "Zeus", games: [null, null, 7] }, { name: "Faker", games: [4, 1, 5], mark: "C" }, { name: "T1", won: 3 }]);
+    expect(panel.players.some((player) => player.liveGame)).toBe(false);
+  });
+
+  test("before the week's first series it is the nine alone", () => {
+    const panel = panelOf(MY_WEEK, shownWeek({ final: false, series: [] }, [], [LISTED], 2), null);
+    expect(panel.week).toMatchObject({ average: null, highest: null });
+    expect(panel).toMatchObject({ series: undefined, players: [] });
+    expect(panel.rest).toHaveLength(7);
+  });
+});
+
+test("the next series: its day in full, its time and what is left; one in a later gameweek has no week", () => {
+  const next = { id: "m1", startsAt: FRIDAY, teams: ["GEN", "DK"] as [string, string], bestOf: 3 };
+  expect(nextSeries(next, MY_WEEK, "Europe/London", FRIDAY - MS_PER_DAY - 20 * MS_PER_MINUTE)).toEqual({
+    home: "GEN", away: "DK", day: "Friday", stage: "Split 1 Week 3", format: "Bo3", local: "8:00am", countdown: { days: 1, hours: 0, minutes: 20 },
+  });
+  expect(nextSeries(next, undefined, "Europe/London", FRIDAY + MS_PER_DAY)).toMatchObject({ stage: undefined, countdown: { days: 0, hours: 0, minutes: 0 } });
+});
+
+const server = vi.hoisted(() => ({ mine: undefined as unknown, live: [] as unknown[], figures: null as unknown, schedule: {} as Record<number, unknown> }));
+vi.mock("convex/react", async (actual) => ({
+  ...(await actual<typeof import("convex/react")>()),
+  useQuery: (query: FunctionReference<"query">, args: unknown) => {
+    if (args === "skip") return undefined;
+    const { finished, gameweek } = args as { finished?: boolean; gameweek?: number };
+    const name = getFunctionName(query);
+    if (name.endsWith(":hasTeam")) return true;
+    if (name.endsWith(":playedGames")) return GAMES;
+    if (name.endsWith(":weekFigures")) return server.figures;
+    if (name.endsWith(":liveGames")) return finished ? [] : server.live;
+    if (name.endsWith(":weekSchedule")) return server.schedule[gameweek!] ?? [];
+    return server.mine;
+  },
+}));
+
+describe("the page", () => {
+  beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
+  afterAll(() => vi.unstubAllEnvs());
+  beforeEach(() => {
+    stubStorage(keptStorage() as Storage);
+    Object.assign(server, { mine: { ...MINE, simNow: FRIDAY - 90 * MS_PER_MINUTE }, live: [], figures: FIGURES, schedule: {} });
+  });
+  const page = async () => plain(await htmlAt(PATHS.live, { ...NO_SIGN_IN, signedIn: true }));
+
+  test("a series live: its score and game, your own total and players, and no made-up figure", async () => {
+    server.live = [read("x2", 3, false)];
+    server.schedule = { 3: [LISTED] };
+    const out = await page();
+    expectInOrder(out, ["Sam's Nine", "GEN", "1–0", "DK", "Game 2", "Bo3 · Split 1 Week 3", "Your week", "Not final", "21", "Average", "21", "Highest", "44", "Canyon", "G2 3", "3/0/2", "Rest of your week"]);
+    expect(out).not.toContain(WORDS.downTitle);
+    expect(out).not.toContain("kkOma");
+    server.figures = null;
+    expectInOrder(await page(), ["Average", "—", "Highest", "—", "Canyon"]);
+  });
+
+  test("the feed down says so and keeps the last reading", async () => {
+    server.live = [read("x2", 3, false, "down")];
+    server.schedule = { 3: [LISTED] };
+    expectInOrder(await page(), [WORDS.downTitle, "Your week", "21", "Canyon"]);
+  });
+
+  test("nothing live: the next series and its countdown on the sim's clock, and the last one played", async () => {
+    server.schedule = { 3: [{ ...LISTED, wins: undefined }] };
+    expectInOrder(await page(), ["Next", "Friday", "Split 1 Week 3", "GEN", "DK", "1h30m", "KT", "2–0", "DNS", "Not final", WORDS.lastSeries]);
+  });
+
+  test("the week's series all played: the next gameweek's first", async () => {
+    server.schedule = { 4: [LISTED] };
+    expectInOrder(await page(), ["Next", "Friday", "Bo3", "GEN", "DK"]);
+  });
+
+  test("before the team's first deadline there are no points yet; loading until the server answers", async () => {
+    server.mine = { ...MINE, weeks: null, week: null };
+    expectInOrder(await page(), [WORDS.noPoints, "Pick Team"]);
+    server.mine = undefined;
+    expect(await htmlAt(PATHS.live, { ...NO_SIGN_IN, signedIn: true })).toContain("state-loading__bar");
+  });
+});

@@ -1,4 +1,3 @@
-import type { TeamCode } from "../../fixtures/week3";
 import { Crest, GoLink, NONE } from "../../parts";
 import { seriesGo } from "../../paths";
 import type { HubWeek } from "./types";
@@ -10,22 +9,20 @@ import { ByDay, WeekTitle } from "./Week";
  */
 export function Fixtures({
   week,
-  bestOf,
   records,
   onPrev,
   onNext,
 }: {
   week: HubWeek;
-  bestOf: number;
   /** Each team's series won and lost, `5–1`. */
-  records: Partial<Record<TeamCode, string>>;
+  records: Partial<Record<string, string>>;
   onPrev?: () => void;
   onNext?: () => void;
 }) {
-  const record = (team: TeamCode) => <small className="lck-hub__record quiet num">{records[team] ?? NONE}</small>;
+  const record = (team: string) => <small className="lck-hub__record quiet num">{records[team] ?? NONE}</small>;
   return (
     <section>
-      <WeekTitle week={week} bestOf={bestOf} onPrev={onPrev} onNext={onNext} />
+      <WeekTitle week={week} onPrev={onPrev} onNext={onNext} />
       <ByDay
         series={week.series}
         row={(s) => (

@@ -1,6 +1,6 @@
 /* Settings (docs/design/approved/settings/): one 960 column of label-and-control rows. */
 .settings__column {
-  width: calc(var(--s-6) * 30);
+  width: var(--m-reading);
   max-width: 100%;
   margin-top: var(--s-5);
 }
@@ -68,11 +68,14 @@
   border-bottom: var(--s-1) solid var(--banner-rule);
 }
 .settings__banner-hangul {
-  color: var(--banner);
   font-size: var(--size-head);
   font-weight: var(--w-bold);
 }
+/* Its word stands where the banner will, as tall (HangulBanner.css), so the first letter moves nothing. */
 .settings__banner-hangul--empty {
+  padding-block: var(--s-1);
+  border-bottom: var(--s-1) solid transparent;
+  line-height: var(--lh-snug);
   color: var(--mid);
 }
 .settings__banner-name {
@@ -81,16 +84,7 @@
   font-size: var(--size-lead);
 }
 
-/* This row, the switch and Account's keys wrap on a narrow window rather than widen the page (#592). */
-.settings__locked {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-3);
-}
-.settings__locked-value {
-  font-weight: var(--w-semi);
-}
+/* The switch and Account's keys wrap on a narrow window rather than widen the page (#592). */
 .settings__switch {
   display: flex;
   flex-wrap: wrap;
@@ -121,7 +115,7 @@
 
 /* The save bar, then the foot. */
 .settings__save-bar {
-  width: calc(var(--s-6) * 30);
+  width: var(--m-reading);
   max-width: 100%;
   margin-top: var(--s-1);
   display: flex;
@@ -136,13 +130,8 @@
 }
 .settings__text-key,
 .settings__inline-key {
-  font: inherit;
-  color: var(--text);
-  background: none;
-  border: 0;
   text-decoration: underline;
   text-underline-offset: var(--s-1);
-  cursor: pointer;
 }
 .settings__text-key {
   min-height: var(--m-target);

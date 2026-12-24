@@ -1,15 +1,15 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { SAMPLE_MANAGER } from "../../fixtures/week3";
+import { MANAGER } from "../../fixtures/week3";
 import { PATHS } from "../../paths";
 import { expectInOrder, html, htmlAt, text } from "../../testing/render";
 import { LCK_HUB } from "./fixtures";
-import { hubFromSearch, hubSearch, nextHub, startHub, type HubAction } from "./rules";
-import { LckHubPage } from "./LckHubPage";
+import { hubFromSearch, hubSearch, nextHub, startHub, type HubAction } from "./hubState";
+import { LckHub } from "./LckHub";
 import { winPct } from "./StandingsTab";
 import type { HubTab, LckHubData } from "./types";
 
-const page = (tab: HubTab, data: LckHubData = LCK_HUB) => <LckHubPage data={data} account={SAMPLE_MANAGER.teamName} tab={tab} />;
+const page = (tab: HubTab, data: LckHubData = LCK_HUB) => <LckHub data={data} account={MANAGER.team} tab={tab} />;
 
 const HEAD = ["Split 1 2027", "스플릿 1", "Deadline", "Wed 7:45am", "3d 19h 35m"];
 const TABS = ["Fixtures", "Results", "Standings", "Teams"];
@@ -229,7 +229,7 @@ describe("the address keeps the view, so closing a card comes back to its link (
     expect(week4Out).toMatch(/Previous week">‹<\/button>Week 4</);
   });
 
-  test("/lck?tab=Teams&team=T1 opens on T1's team, Faker's link there for focus to come back to", async () => {
+  test("/schedule?tab=Teams&team=T1 opens on T1's team, Faker's link there for focus to come back to", async () => {
     const out = await htmlAt(`${PATHS.hub}?tab=Teams&team=T1`);
     expect(out).toMatch(/aria-selected="true"[^>]*>Teams</);
     expect(out).toContain('href="/player/faker"');
@@ -237,7 +237,7 @@ describe("the address keeps the view, so closing a card comes back to its link (
 });
 
 test("when the news source can't be reached, the headlines hide, with no error (Craig, 9 Dec 2026)", () => {
-  const out = text(<LckHubPage data={{ ...LCK_HUB, news: null }} account={SAMPLE_MANAGER.teamName} />);
+  const out = text(<LckHub data={{ ...LCK_HUB, news: null }} account={MANAGER.team} />);
   expect(out).not.toContain(LCK_HUB.news!.headlines[0]!.headline);
   expect(out).not.toContain(LCK_HUB.news!.source);
   expect(out).toContain(LCK_HUB.title);

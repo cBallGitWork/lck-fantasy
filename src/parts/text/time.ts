@@ -22,12 +22,12 @@ export const browserZone = () => shownZone(Intl.DateTimeFormat().resolvedOptions
 
 /**
  * A moment in a zone, the one format every screen prints: `Wed 7:45am`; with the date, `Wed 30 Dec 7:45am`;
- * with the date and no time, `Wed 30 Dec`. A zone this browser doesn't know shows UTC. Times are am/pm, lower case, no space, no leading zero (Craig, 19 Nov 2026).
+ * with the date and no time, `Wed 30 Dec`; the time alone, beside its day, `7:45am`; its day in full, `Wednesday`. A zone this browser doesn't know shows UTC. Times are am/pm, lower case, no space, no leading zero (Craig, 19 Nov 2026).
  */
-export function momentIn(instant: string | number, zone: string, { date = false, time = true } = {}): string {
+export function momentIn(instant: string | number, zone: string, { date = false, time = true, day: named = true, long = false } = {}): string {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: shownZone(zone),
-    weekday: "short",
+    weekday: long ? "long" : "short",
     day: date ? "numeric" : undefined,
     month: date ? "short" : undefined,
     hour: time ? "numeric" : undefined,
@@ -36,10 +36,27 @@ export function momentIn(instant: string | number, zone: string, { date = false,
   }).formatToParts(new Date(instant));
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
   const day = date ? `${part("weekday")} ${part("day")} ${part("month")}` : part("weekday");
-  return time ? `${day} ${part("hour")}:${part("minute")}${part("dayPeriod").toLowerCase()}` : day;
+  const clock = time && `${part("hour")}:${part("minute")}${part("dayPeriod").toLowerCase()}`;
+  return [named && day, clock].filter(Boolean).join(" ");
 }
 
 /** An instant as the Time part shows it: in the manager's zone with its day (`Wed 7:45am`). */
 export function timeIn(instant: string, zone: string): { local: string } {
   return { local: momentIn(instant, zone) };
 }
+
+/** The time left to a moment, in whole minutes. */
+export interface Countdown {
+  days: number;
+  hours: number;
+  minutes: number;
+}
+
+/** A number of minutes as days, hours and minutes. */
+export const countdownOf = (minutes: number): Countdown => ({ days: Math.floor(minutes / 1440), hours: Math.floor((minutes % 1440) / 60), minutes: minutes % 60 });
+
+/** A countdown's figures, each with its unit; days only while there are any. */
+export const countdownFigures = ({ days, hours, minutes }: Countdown) => [{ n: days, unit: "d" }, { n: hours, unit: "h" }, { n: minutes, unit: "m" }].slice(days > 0 ? 0 : 1);
+
+/** A countdown in words: `9h 45m`, with days when there are any: `3d 19h 35m`. */
+export const countdownText = (countdown: Countdown) => countdownFigures(countdown).map(({ n, unit }) => `${n}${unit}`).join(" ");

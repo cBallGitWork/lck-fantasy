@@ -1,0 +1,128 @@
+// @vitest-environment node
+// Each region at its own address (spec/16, One account, two regions; #738), and what a site opens (#815).
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { regionAt, siteFrom } from "../../shared/region";
+import { ROUTES } from "../testing/routes";
+
+const BOTH = siteFrom("lck,lec", "");
+
+beforeEach(() => void vi.resetModules());
+afterEach(() => void vi.unstubAllGlobals());
+
+/** The app as a browser loads it at `path`, on a site with these settings. */
+async function siteAt(path: string, regions = "", year = "") {
+  vi.stubGlobal("location", { pathname: path, origin: "https://flol.gg" });
+  vi.stubGlobal("__FLOL_REGIONS__", regions);
+  vi.stubGlobal("__FLOL_YEAR__", year);
+  const [render, region, paths, leagues, guest] = await Promise.all([
+    import("../testing/render"),
+    import("../../shared/region"),
+    import("../paths"),
+    import("../screens/leagues/server"),
+    import("../screens/pick-team-signed-out/guestSquad"),
+  ]);
+  return { ...render, ...region, ...paths, ...leagues, ...guest, startsAt: (typed: string) => render.routerAt(typed).history.location.href };
+}
+
+describe("a site's settings", () => {
+  test("none set opens the LCK's 2027", () => {
+    expect(siteFrom(undefined, undefined)).toEqual({ regions: ["lck"], year: 2027 });
+    expect(siteFrom("", "")).toEqual({ regions: ["lck"], year: 2027 });
+  });
+
+  test("they open the LEC alone, both regions, or the simulated 2026", () => {
+    expect(siteFrom("lec", "")).toEqual({ regions: ["lec"], year: 2027 });
+    expect(BOTH.regions).toEqual(["lck", "lec"]);
+    expect(siteFrom("lck", "2026")).toEqual({ regions: ["lck"], year: 2026 });
+  });
+
+  test("a region or a season with no data stops the build", () => {
+    expect(() => siteFrom("lpl", "")).toThrow('FLOL_REGIONS names no region "lpl"');
+    expect(() => siteFrom("lck,lec", "2026")).toThrow("There is no LEC season for FLOL_YEAR 2026");
+  });
+});
+
+test("an address opens the region it names, else the site's first; one the site doesn't open is closed", () => {
+  expect(regionAt("/lec/points", BOTH)).toEqual({ region: "lec" });
+  expect(regionAt("/LEC", BOTH)).toEqual({ region: "lec" });
+  expect(regionAt("/", BOTH)).toEqual({ region: "lck" });
+  expect(regionAt("/points", siteFrom("lec", ""))).toEqual({ region: "lec" });
+  expect(regionAt("/lck/points", siteFrom("lec", ""))).toEqual({ region: "lec", closed: "lck" });
+});
+
+test("in the LEC every link, money, season and server call is the LEC's, in its colours", async () => {
+  const site = await siteAt("/lec", "lck,lec");
+  expect(site.REGION_SEASON).toEqual({ competition: "LEC", year: 2027 });
+  const home = await site.htmlAt("/lec");
+  expect(home).toContain('data-screen="home"');
+  expect(home).toContain("--ink:#FF5A1F;");
+  const links = [...home.matchAll(/ href="(\/[^"]*)"/g)].map(([, href]) => href);
+  expect(links).toContain("/lec");
+  expect(links).toContain("/lec/pick-team");
+  expect(links.filter((href) => !/^\/lec(\/|$)/.test(href ?? ""))).toEqual([]);
+  const transfers = await site.htmlAt("/lec/transfers");
+  expect(transfers).toContain("€");
+  expect(transfers).not.toContain("₩");
+});
+
+test("no LEC page shows hangul or a hangul banner, and its cheer is FIGHTING! (spec/16, The LEC)", async () => {
+  const site = await siteAt("/lec", "lck,lec");
+  for (const [go, folder] of Object.values(ROUTES)) {
+    const path = site.addressOf(go);
+    const out = await site.htmlAt(path);
+    expect(out, path).toContain(`data-screen="${folder}"`);
+    expect(out.match(/.{0,60}[가-힣].{0,20}/)?.[0], path).toBeUndefined();
+    expect(out, path).not.toContain('lang="ko"');
+  }
+  expect(await site.htmlAt("/lec/settings")).not.toContain("Hangul banner");
+  expect(await site.htmlAt("/lec/help")).toContain("real LEC players, from Europe&#x27;s League of Legends league");
+  const { joinedCheer } = await import("../screens/pick-team-signed-out/words");
+  expect(joinedCheer("Baron Steal EU ")).toBe("Baron Steal EU is in. FIGHTING!");
+});
+
+test("an invite's link names no region: it opens the site's first, and its code serves every region (spec/10; #759)", async () => {
+  const testers = await siteAt("/invite/AAAA-4TQ1", "lec");
+  expect(testers.startsAt("/invite/AAAA-4TQ1")).toBe("/lec/invite/AAAA-4TQ1");
+  vi.resetModules();
+  const both = await siteAt("/lck", "lck,lec");
+  expect(both.INVITE_KEY).toBe(testers.INVITE_KEY);
+});
+
+test("an address goes to its page's one in its region: `/points` to `/lck/points`, bare flol.gg to the region's Home", async () => {
+  const { startsAt } = await siteAt("/", "lck,lec");
+  expect(startsAt("/")).toBe("/lck");
+  expect(startsAt("/lck/")).toBe("/lck");
+  expect(startsAt("/points?a=1#x")).toBe("/lck/points?a=1#x");
+  expect(startsAt("/LCK/Points/02/")).toBe("/lck/points/2");
+  expect(startsAt("/lck/schedule?tab=Teams")).toBe("/lck/schedule?tab=Teams");
+  expect(startsAt("/lck/nope")).toBe("/lck/nope");
+});
+
+test("a copied league link and a kept squad are their region's", async () => {
+  const lec = await siteAt("/lec/leagues", "lck,lec");
+  expect(lec.joinLink("GANK-4TQ1")).toBe("https://flol.gg/lec/leagues/join/GANK-4TQ1");
+  vi.resetModules();
+  const lck = await siteAt("/lck/leagues", "lck,lec");
+  expect(lck.GUEST_SQUAD_KEY).not.toBe(lec.GUEST_SQUAD_KEY);
+  expect(lck.GUEST_LEAGUE_KEY).not.toBe(lec.GUEST_LEAGUE_KEY);
+});
+
+test("a region the site doesn't open says so, its address kept, every link in the open one", async () => {
+  const site = await siteAt("/lck/points", "lec");
+  expect(site.startsAt("/lck/points")).toBe("/lck/points");
+  const out = await site.htmlAt("/lck/points");
+  expect(out).toContain('data-screen="not-found"');
+  expect(out).toMatch(/<h1[^>]*>The LCK isn&#x27;t open yet<\/h1>/);
+  expect(out).toContain("<title>The LCK isn&#x27;t open yet · Flol</title>");
+  expect(out).toContain('href="/lec"');
+  expect(out).not.toContain('href="/lck');
+});
+
+test("a site on 2026 shows and asks for the simulated season, and every page draws", async () => {
+  const site = await siteAt("/lck", "lck", "2026");
+  expect(site.REGION_SEASON).toEqual({ competition: "LCK", year: 2026 });
+  expect(site.SEASON_DATA.gameweeks).toHaveLength(18);
+  for (const path of ["/lck", "/lck/pick-team", "/lck/transfers", "/lck/points", "/lck/leagues", "/lck/stats", "/lck/schedule", "/lck/help"]) {
+    expect(await site.htmlAt(path), path).not.toContain('class="state__title"');
+  }
+});

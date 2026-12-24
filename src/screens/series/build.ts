@@ -2,10 +2,11 @@
 // a roster, and a played series' You and Average (fixtures.ts).
 
 import { BEST_OF, CAPTAIN_MULTIPLIER, COMPETITION, countedGames, EVERYONE, MY_PLAYERS, PICK_TEAM_SQUAD, playedIn, playerId, seriesPoints, TEAMS, weekGamesOf, type Kda, type LineWord, type Series, type TeamCode } from "../../fixtures/week3";
-import { ROSTERS, hangulOf } from "../../fixtures/rosters";
+import { ROSTERS } from "../../fixtures/rosters";
 import { seriesById } from "../../fixtures/series";
 import { bestOf } from "../../parts";
 import { sum } from "../../../shared/sum";
+import { gameWon } from "./games";
 import { isBench, ROLE_KEYS, type RoleKey } from "../../rift";
 import type { CoachCell, GameCell, Person, PlayedSeries, PlayerLine, Roster, SeriesWhen } from "./types";
 
@@ -23,10 +24,9 @@ function stakeOf(name: string): number {
   return pick.mark === "C" ? CAPTAIN_MULTIPLIER : 1;
 }
 
-export const person = (name: string, hangul = hangulOf(name)): Person => ({
+export const person = (name: string): Person => ({
   id: playerId(name),
   name,
-  hangul,
   mine: MY_PLAYERS.has(name) || undefined,
   eoPct: eoPctOf(name),
   stake: stakeOf(name),
@@ -44,9 +44,9 @@ export const g = (champion: string, kda: Kda, points: number, lines: LineWord[] 
 
 export const c = (lines: LineWord[], points: number, counts = true): CoachCell => ({ lines, points, counts });
 
-/** A player's line; a sub off every roster brings his own hangul. */
-export const player = (role: RoleKey, name: string, games: (GameCell | null)[], total: number, sub?: true, hangul?: string): PlayerLine => ({
-  ...person(name, hangul),
+/** A player's line. */
+export const player = (role: RoleKey, name: string, games: (GameCell | null)[], total: number, sub?: true): PlayerLine => ({
+  ...person(name),
   role,
   games,
   total,
@@ -75,18 +75,19 @@ export function squadCoachGames(name: string, seriesId: string, final: boolean):
 }
 
 /**
- * A played series with its line: You as the picture adds it up from the page, your players' and
+ * A played series with its score, and its line: You as the picture adds it up from the page, your players' and
  * your coach's series totals (Baron Steal FC's bench, KT's, plays in none of these), and the
  * picture's made-up Average.
  */
-export function withLine(series: Omit<PlayedSeries, "line">, average: number): PlayedSeries {
+export function withLine(series: Omit<PlayedSeries, "line" | "score">, average: number): PlayedSeries {
   const mine = [series.home, series.away].flatMap((team) => [...team.players, team.coach]).filter((one) => one.mine);
-  return { ...series, line: { you: sum(mine.map((one) => one.total)), average } };
+  const wins = (code: string) => series.games.filter((game) => gameWon(game, code)).length;
+  return { ...series, score: [wins(series.home.code), wins(series.away.code)], line: { you: sum(mine.map((one) => one.total)), average } };
 }
 
 /** A team's roster before a series: its five in role order, then its coach, from the shared rosters. */
 export function roster(code: TeamCode, record: string): Roster {
-  const people = ROSTERS[code].map(([name, hangul]) => person(name, hangul));
+  const people = ROSTERS[code].map(([name]) => person(name));
   const at = (i: number) => {
     const p = people[i];
     if (!p) throw new Error(`${code}'s roster has no place ${i}`);

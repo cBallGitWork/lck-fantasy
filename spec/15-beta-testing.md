@@ -22,8 +22,9 @@ it, so all of this is Flol's own.
   [spec/10](10-season-and-gameweeks.md#the-road-to-launch) sets out.
 - The LCK Cup is left out: the sim starts at Rounds 1-2, on 1 Apr 2026.
 - 2026's real dates are kept.
-- Knockout weeks (Road to MSI and the playoffs) loosen the rules: 3 per team, unlimited
-  transfers, ₩110m. Every other week: 2 per team, 1 free transfer, ₩100m. All are stage settings.
+- Knockout weeks (Road to MSI and the playoffs) loosen the rules: 3 per team and ₩110m. Every
+  other week: 2 per team and ₩100m. Transfers are the ordinary ones in both (Craig, 21 Dec 2026).
+  All are stage settings.
 - Its data is a snapshot kept in the repo (Oracle's Elixir's rows for the season, and the
   Leaguepedia pages for it), read by the same loaders as live data. A run needs no internet and
   comes out the same each time.
@@ -40,11 +41,14 @@ it, so all of this is Flol's own.
 
 ## The clock
 
-- Time moves by an admin's **Next day** and **Play to end**
+- Time moves by an admin's **Next day**, **End of week** and **Play to end**
   ([spec/10](10-season-and-gameweeks.md#the-road-to-launch)); the same every run.
-- Next day plays each series as a replay. Play to end skips the replays and makes every series
-  final at once.
-- Both buttons are greyed out until the day's replays are final. A replay whose feed goes down
+- Next day plays each series as a replay. End of week and Play to end skip the replays and make
+  every series final at once.
+- End of week plays the gameweek under way, or the next one, to the end of its last match day,
+  before the next deadline (Craig, 23 Dec 2026). Example: pressed on Week 1's Thursday, it stops
+  after Sunday's series, with Week 2's transfers still open.
+- The buttons are greyed out until the day's replays are final. A replay whose feed goes down
   doesn't hold them: that game is scored from the settled file, so one bad game can't lock the sim
   (Craig, 8 Dec 2026).
 - A press shows the sim's date, the series played and any deadline passed.
@@ -94,7 +98,8 @@ The replay throws each of these at the game, and points and ranks must end up ri
 ## Playing along
 
 - Craig signs in on staging and plays his own squad among the test managers.
-- A basic admin section holds the Sim page (start and wipe a run, Next day, Play to end) and the
+- A basic admin section holds the Sim page (start and wipe a run, Next day, End of week, Play to
+  end) and the
   alert list. Its pages are plain, with no approved picture: admin-only tools skip the picture
   rule. An admin is a signed-in account the site names as one, with no password (Craig, 1 Dec
   2026, #617).

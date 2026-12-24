@@ -5,10 +5,10 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import type { AdminRefusal } from "../../../convex/admin/access";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
-import type { SimState } from "../../../convex/admin/sim";
-import { browserZone, Empty, useSignIn } from "../../parts";
+import type { Played, SimState } from "../../../convex/admin/sim";
+import { browserZone, Empty, type SignIn, useSignIn } from "../../parts";
 import { REGION } from "../../../shared/region";
-import { AdminFrame, AdminPage, Shut, type Alert, type Press, type Read } from "./AdminPage";
+import { AdminFrame, AdminPage, asError, Shut, type Alert, type Press, type Read } from "./AdminPage";
 import { WORDS } from "./words";
 
 /** Why an admin read was refused, if it was refused for who is signed in. */
@@ -20,7 +20,7 @@ function refusalOf(read: unknown): AdminRefusal | undefined {
 const reportArgs = (year: number | undefined): Record<string, string | number> =>
   year === undefined ? { competition: REGION.name } : { competition: REGION.name, year };
 
-/** The admin section for a signed-in account: the Sim tab's state, the alerts and the two presses. An
+/** The admin section for a signed-in account: the Sim tab's state, the alerts and its presses. An
  *  account that isn't an admin is handed back to `onRefused`, once. */
 export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => void }) {
   // The Report's season: none picked opens the season being played (spec/15).
@@ -35,15 +35,20 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
     [year],
   );
   const reads = useQueries(queries);
-  const nextDay = useMutation(api.admin.sim.nextDay);
-  const playToEnd = useMutation(api.admin.sim.playToEnd);
+  const presses: Record<Press, (args: { competition: string; at: number }) => Promise<Played>> = {
+    nextDay: useMutation(api.admin.sim.nextDay),
+    weekEnd: useMutation(api.admin.sim.weekEnd),
+    playToEnd: useMutation(api.admin.sim.playToEnd),
+  };
+  const start = useMutation(api.admin.sim.start);
+  const wipe = useMutation(api.admin.sim.wipe);
   const closeAlert = useMutation(api.admin.alerts.closeAlert);
   const sim = reads.sim as Read<SimState>;
   const refused = refusalOf(sim);
   useEffect(() => {
     if (refused !== undefined) onRefused(refused);
   }, [refused, onRefused]);
-  const press = (which: Press, at: number) => (which === "nextDay" ? nextDay : playToEnd)({ competition: REGION.name, at });
+  const press = (which: Press, at: number) => presses[which]({ competition: REGION.name, at });
   return (
     <AdminPage
       sim={sim}
@@ -51,20 +56,35 @@ export function Opened({ onRefused }: { onRefused: (refusal: AdminRefusal) => vo
       report={reads.report as Read<SeasonReport>}
       onSeason={setYear}
       onPress={press}
+      onStart={(managers) => start({ managers })}
+      onWipe={() => wipe({})}
       onClose={(alert) => closeAlert({ alert: alert as Id<"alerts"> })}
       zone={browserZone()}
     />
   );
 }
 
+/** Leaves for the provider's sign-in; what went wrong when it can't, for the page to say. */
+export async function signInError(signIn: SignIn["signIn"], provider: string): Promise<Error | undefined> {
+  try {
+    await signIn(provider);
+    return undefined;
+  } catch (error) {
+    console.error(`Sign-in with ${provider} failed:`, error);
+    return asError(error);
+  }
+}
+
 function Admin() {
   const { signedIn, open, signIn } = useSignIn();
+  const [failed, setFailed] = useState<Error>();
+  const onSignIn = (provider: string) => void signInError(signIn, provider).then(setFailed);
   const [refused, setRefused] = useState<AdminRefusal>();
   const onRefused = useCallback((refusal: AdminRefusal) => setRefused(refusal), []);
   if (!signedIn)
     return (
       <AdminFrame>
-        <Shut line={WORDS.refused({ rule: "signedOut" })} providers={open} onSignIn={(provider) => void signIn(provider)} />
+        <Shut line={WORDS.refused({ rule: "signedOut" })} providers={open} failed={failed} onSignIn={onSignIn} />
       </AdminFrame>
     );
   if (refused !== undefined)
@@ -73,7 +93,8 @@ function Admin() {
         <Shut
           line={WORDS.refused(refused)}
           providers={refused.rule === "signedOut" ? open : []}
-          onSignIn={(provider) => void signIn(provider)}
+          failed={failed}
+          onSignIn={onSignIn}
         />
       </AdminFrame>
     );

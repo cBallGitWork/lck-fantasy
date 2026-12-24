@@ -1,9 +1,10 @@
-import { ConvexAuthProvider, useAuthActions } from "@convex-dev/auth/react";
+import { ConvexAuthProvider, useAuthActions, type TokenStorage } from "@convex-dev/auth/react";
 import { RouterProvider } from "@tanstack/react-router";
 import { ConvexReactClient, useConvexAuth, useQuery } from "convex/react";
 import { StrictMode, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
-import { SignInProvider } from "../parts";
+import { REGION_SEASON } from "../../shared/region";
+import { browserStorage, SignInProvider } from "../parts";
 import { router } from "./router";
 
 /** Said once when the app starts without Convex. */
@@ -26,10 +27,25 @@ const here = () => window.location.pathname + window.location.search;
 function ConvexSignIn({ children }: { children: ReactNode }) {
   const open = useQuery(api.signIn.providers.signInOpen) ?? [];
   const { isAuthenticated, isLoading } = useConvexAuth();
+  // Kept read across pages, so coming back to Home or Points doesn't load again, its top bar a visitor's meanwhile.
+  useQuery(api.signIn.store.hasTeam, isAuthenticated ? REGION_SEASON : "skip");
+  const teamName = useQuery(api.signIn.store.myTeamName, isAuthenticated ? REGION_SEASON : "skip") ?? null;
   const actions = useAuthActions();
   const signIn = async (provider: string) => void (await actions.signIn(provider, { redirectTo: here() }));
   const signedOut = !isLoading && !isAuthenticated;
-  return <SignInProvider value={{ open, signedIn: isAuthenticated, signedOut, signIn, signOut: actions.signOut }}>{children}</SignInProvider>;
+  return <SignInProvider value={{ open, signedIn: isAuthenticated, signedOut, teamName, signIn, signOut: actions.signOut }}>{children}</SignInProvider>;
+}
+
+/** Where Convex Auth keeps the sign-in: this browser's storage, or, where that is blocked, this page until it closes, so the app still opens. */
+function signInStorage(): TokenStorage {
+  const onThisPage = new Map<string, string>();
+  return (
+    browserStorage() ?? {
+      getItem: (key) => onThisPage.get(key),
+      setItem: (key, value) => void onThisPage.set(key, value),
+      removeItem: (key) => void onThisPage.delete(key),
+    }
+  );
 }
 
 /** The app, inside Convex and its sign-in when it has a client. */
@@ -38,7 +54,7 @@ export function appTree(client: ConvexReactClient | null) {
   return (
     <StrictMode>
       {client ? (
-        <ConvexAuthProvider client={client}>
+        <ConvexAuthProvider client={client} storage={signInStorage()}>
           <ConvexSignIn>{app}</ConvexSignIn>
         </ConvexAuthProvider>
       ) : (

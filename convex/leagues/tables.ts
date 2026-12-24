@@ -7,9 +7,9 @@ export interface EntryGameweek {
   points: number;
   /** Regular transfers made, the tie chain's first step (spec/08, Tables). */
   transfers: number;
-  /** The Captains' points, doubling included; under Double Captain both count (Faker 10 → 20). */
+  /** The Captains' points, the multiplier included (Faker 10 → 15); under Double Captain both count. */
   captainPoints: number;
-  /** Squad plus bank after the gameweek, in won: the lower ranks higher when still level. */
+  /** Squad plus bank at the gameweek's deadline, in won: the lower ranks higher when still level. */
   teamValue: number;
 }
 

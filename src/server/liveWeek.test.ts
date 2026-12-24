@@ -1,0 +1,113 @@
+// The live games laid over the stored ones (spec/11, Live; #515).
+import { describe, expect, test } from "vitest";
+import type { Id } from "../../convex/_generated/dataModel";
+import type { LiveGame, WeekSeries } from "../../convex/gameweeks/liveWeek";
+import type { PlayedGame, PlayedWeekSeries } from "../../convex/gameweeks/myPoints";
+import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
+import { shownWeek, type ShownWeek } from "./liveWeek";
+
+const T0 = Date.UTC(2027, 0, 13, 8);
+const BEST = 2;
+const KDA: [number, number, number] = [1, 2, 3];
+const player = { role: "mid" as const, champion: "Azir", kda: KDA, multikill: 0 };
+
+/** T1 v GEN stored: `won` says who took each game, and Faker scored `points` in it. */
+function stored(won: ("T1" | "GEN")[], points: number[]): PlayedWeekSeries {
+  const games = (team: string, of: (i: number) => number): PlayedGame[] => won.map((winner, i) => ({ id: `oe${i + 1}`, game: i + 1, won: winner === team, points: of(i), counted: true, lengthSeconds: 1800, lines: [] }));
+  const winsOf = (team: string) => won.filter((one) => one === team).length;
+  return {
+    id: "s1" as Id<"series">, startedAt: T0, teams: ["T1", "GEN"], score: [winsOf("T1"), winsOf("GEN")], final: true,
+    picks: [
+      { key: "player:Faker", team: "T1", points: 0, games: games("T1", (i) => points[i]!).map((game) => ({ ...game, player })) },
+      { key: "coach:T1", team: "T1", points: 3, coachResult: 3, games: games("T1", () => 0) },
+      { key: "coach:GEN", team: "GEN", points: -1, coachResult: -1, games: games("GEN", () => 0) },
+    ],
+  };
+}
+
+const reading = (points: number, finished: boolean, startedAt = T0): NonNullable<LiveGame["reading"]> => ({
+  startedAt, lengthSeconds: 600, finished, teams: ["GEN", "T1"], picks: [{ key: "player:Faker", team: "T1", points, lines: [], player }, { key: "coach:T1", team: "T1", points: 1, lines: ["firstTower"] }],
+});
+const game = (id: string, state: LiveGame["state"], read: LiveGame["reading"]): LiveGame => ({ id, state, reading: read });
+const listed = (more: Partial<WeekSeries> = {}): WeekSeries => ({
+  id: "m1", teams: ["GEN", "T1"], startsAt: T0, wins: [0, 0], bestOf: 3, over: false, games: [1, 2, 3].map((number) => ({ id: `x${number}`, number })), ...more,
+});
+const week = (series: PlayedWeekSeries[], live: LiveGame[], schedule: WeekSeries[] = [], final = false) => shownWeek({ final, series }, live, schedule, BEST);
+const faker = ({ series }: ShownWeek) => series[0]!.picks.find((pick) => pick.key === "player:Faker");
+
+describe("a series read from the feed", () => {
+  test("is live from its first reading to the page saying it is over, and its best games count", () => {
+    const now = week([], [game("x1", "finished", reading(2, true)), game("x2", "finished", reading(6, true)), game("x3", "polling", reading(4, false))], [listed({ wins: [1, 1] })]);
+    expect(now.series).toMatchObject([{ id: "m1", teams: ["GEN", "T1"], score: [1, 1], state: "live", live: { game: 3, down: false }, bestOf: 3 }]);
+    expect(faker(now)).toMatchObject({ points: 10, games: [{ game: 1, counted: false }, { counted: true }, { counted: true, lengthSeconds: 600 }] });
+  });
+
+  test("a game over names its winner only where one side has won them all; the one in play has none", () => {
+    const one = week([], [game("x1", "finished", reading(2, true)), game("x2", "polling", reading(1, false))], [listed({ wins: [0, 1] })]);
+    expect(faker(one)!.games.map(({ won }) => won)).toEqual([true, undefined]);
+    // The page hasn't said who won yet.
+    const unsaid = week([], [game("x1", "finished", reading(2, true))], [listed()]);
+    expect(faker(unsaid)!.games.map(({ won }) => won)).toEqual([null]);
+    expect(unsaid.series[0]).toMatchObject({ state: "live", live: { game: 2 } });
+  });
+
+  test("a feed that went down keeps its last reading and says so; once the series is over it is Not final", () => {
+    const down = [game("x1", "down", reading(3, false))];
+    expect(week([], down, [listed()]).series[0]).toMatchObject({ state: "live", live: { game: 1, down: true } });
+    const over = week([], down, [listed({ over: true, wins: [0, 2] })]);
+    expect(over.series[0]).toMatchObject({ state: "notFinal", score: [0, 2] });
+    expect(over.series[0]!.live).toBeUndefined();
+    expect(faker(over)).toMatchObject({ points: 3, games: [{ won: true }] });
+  });
+
+  test("a game an admin pasted in is its two teams' series, its games in the order they started", () => {
+    const pasted = week([], [game("p2", "polling", reading(1, false, T0 + MS_PER_HOUR)), game("p1", "finished", reading(5, true))]);
+    expect(pasted.series).toMatchObject([{ teams: ["GEN", "T1"], state: "live", live: { game: 2 } }]);
+    expect(faker(pasted)!.games.map(({ game: number, points }) => [number, points])).toEqual([[1, 5], [2, 1]]);
+  });
+});
+
+describe("once its games are stored", () => {
+  test("the stored series stands, its reading and its place on the schedule gone", () => {
+    const all = week([stored(["T1", "T1"], [7, 6])], [game("x1", "finished", reading(2, true)), game("x2", "finished", reading(2, true))], [listed({ over: true, wins: [0, 2] })]);
+    expect(all.series).toEqual([expect.objectContaining({ id: "s1", state: "final", score: [2, 0] })]);
+    expect(faker(all)!.games.map(({ points }) => points)).toEqual([7, 6]);
+    expect(all.toCome).toEqual([]);
+  });
+
+  test("with only its first game stored, the rest is still read, and the coach's result waits", () => {
+    const part = week([stored(["T1"], [7])], [game("x1", "finished", reading(2, true)), game("x2", "polling", reading(4, false))], [listed({ wins: [0, 1] })]);
+    expect(part.series).toMatchObject([{ id: "s1", teams: ["T1", "GEN"], score: [1, 0], state: "live" }]);
+    expect(faker(part)).toMatchObject({ points: 11, games: [{ points: 7, won: true }, { points: 4 }] });
+    expect(part.series[0]!.picks.every((pick) => pick.coachResult === undefined)).toBe(true);
+  });
+
+  test("the same two teams days apart are two series", () => {
+    expect(week([stored(["T1", "T1"], [7, 6])], [], [listed({ startsAt: T0 + 3 * MS_PER_DAY })])).toMatchObject({ series: [{ id: "s1" }], toCome: [{ id: "m1" }] });
+  });
+});
+
+describe("series with no game read", () => {
+  test("one to come needs both its teams; one over shows its score alone", () => {
+    const later = T0 + MS_PER_DAY;
+    const all = week([], [], [listed({ id: "a", startsAt: later }), listed({ id: "b", startsAt: later, teams: ["DK", null] }), listed({ id: "c", over: true, wins: [2, 1] })]);
+    expect(all.toCome).toEqual([{ id: "a", startsAt: later, teams: ["GEN", "T1"], bestOf: 3 }]);
+    expect(all.series).toMatchObject([{ id: "c", score: [2, 1], state: "notFinal", picks: [] }]);
+  });
+});
+
+describe("the sim's replay (spec/15, The replay)", () => {
+  const SERIES = stored(["T1", "GEN", "T1"], [7, 6, 5]);
+  const waiting = (id: string) => game(id, "polling", null);
+
+  test("a stored series is still to come until its first reading, so its result never shows early", () => {
+    expect(week([SERIES], ["oe1", "oe2", "oe3"].map(waiting))).toEqual({ final: false, series: [], toCome: [{ id: "s1", startsAt: T0, teams: ["T1", "GEN"] }] });
+  });
+
+  test("it shows only what has been replayed, and its stored self once every game has", () => {
+    const now = week([SERIES], [game("oe1", "finished", reading(7, true)), game("oe2", "polling", reading(1, false)), waiting("oe3")]);
+    expect(now.series).toMatchObject([{ score: [1, 0], state: "live", live: { game: 2, down: false } }]);
+    expect(faker(now)).toMatchObject({ points: 8, games: [{ points: 7, won: true }, { points: 1, lengthSeconds: 600 }] });
+    expect(week([SERIES], ["oe1", "oe2", "oe3"].map((id) => game(id, "finished", reading(1, true)))).series[0]).toMatchObject({ state: "final", score: [2, 1] });
+  });
+});

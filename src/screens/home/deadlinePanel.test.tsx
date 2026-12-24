@@ -4,7 +4,7 @@
 import { expect, test } from "vitest";
 import { expectInOrder, text } from "../../testing/render";
 import { HOME_IDLE } from "./fixtures";
-import { DeadlinePanel } from "./Side";
+import { DeadlinePanel } from "./side";
 
 const keys = { onPickTeam: () => {}, onTransfers: () => {} };
 

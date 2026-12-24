@@ -11,10 +11,12 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 - A manager gets one free transfer a gameweek. Each transfer beyond the free ones costs −6 points (Craig, 14 Nov 2026; it was −4).
 - Swapping the coach counts as a transfer, like swapping a player.
 - Unused free transfers bank, up to 3.
-- Before a season's first deadline, transfers are free and unlimited. Every manager then has 2
-  free transfers for gameweek 2, and gains 1 a week after that, up to the cap.
-- Split 2 starts the same way: unlimited before its first deadline, 2 free for its second
-  gameweek, then 1 a week up to 3.
+- Before a season's first deadline, transfers are free and unlimited. Every manager then has 3
+  free transfers for gameweek 2, and gains 1 a week after that, up to the cap (Craig, 21 Dec
+  2026; it was 2): more to do early keeps managers coming back.
+- Split 2 starts the same way: unlimited before its first deadline, 3 free for its second
+  gameweek, then 1 a week up to 3. So does every split in every region, the January tests
+  included (Craig, 21 Dec 2026).
 - All these numbers are data per competition, never code.
 - Wherever a transfer's cost shows, it says what it is, such as `−6 pts` and that it is a hit for
   an extra transfer, in Broadcast words (Craig, 30 Nov 2026, "Yes to all").
@@ -32,6 +34,14 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 - An empty role slot takes a new player of that role first, then the bench in bench order (bench
   1 before bench 2), and the flex only last. New players left over fill the flex before the
   bench (Craig, 16 Nov 2026).
+- Of two new players of one role, one bought for a starter and one for a bench player, the one
+  bought for the starter starts, whatever order they were bought in (Craig, 23 Dec 2026). Example:
+  sell your jungler for a mid, your flex for Canyon and your bench for Cuzz; Canyon starts at
+  jungle, the new mid at flex, and Cuzz sits on the bench.
+- Of two new players of one role both bought for starters, with one place in that role, the one
+  bought first starts (Craig, 23 Dec 2026). Example: sell your top for Canyon, then your mid for
+  Cuzz, and your jungler for a mid, with a top on the bench; Canyon starts at jungle and Cuzz
+  sits on the bench.
 - Crossed transfers each fill the other's role slot. Example: sell your jungler for a mid and
   your mid for a jungler; the new jungler starts at jungle, the new mid at mid, and the bench is
   left alone (Craig, 16 Nov 2026).
@@ -40,15 +50,15 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 
 Grilled 14 Nov 2026.
 
-- Selling a player and buying him back before the same deadline cancels out, as in FPL: no free
+- Selling a player and buying him back in the same confirm cancels out, as in FPL: no free
   transfer used, no −6, and his old price kept.
 - A manager makes as many transfers as they like, then confirms them together, as in FPL.
 - Selling a player bought earlier the same week, in a later confirm, is a new transfer, as FPL
   (Craig, 8 Dec 2026). Example: with 1 free, Zeus → Kiin then Kiin → Doran is 2 transfers, the
   second −6.
 - Undo works on a whole confirm, never one transfer of it, since one sale can pay for another
-  buy (Craig, 14 Nov 2026). At the top of Transfers, each confirm this gameweek is one line with
-  one Undo, until the deadline. Example: Siwoo → Kingen, Doran → Zeus · Undo.
+  buy (Craig, 14 Nov 2026). On Transfers, under the squad, each confirm this gameweek is one line with
+  one Undo, until the deadline ([spec/12](12-pages.md#pick-team-and-transfers)). Example: Siwoo → Kingen, Doran → Zeus · Undo.
 - Only the latest confirm can be undone; after it, the one before, newest first. A later confirm
   may spend money an earlier one freed.
 - Undo puts the old players back at their old prices and gives back exactly what the confirm
@@ -108,9 +118,10 @@ Craig, 13 Nov 2026:
 
 ## Knockouts
 
-- In knockout stages transfers are unlimited, with no hits; the team cap rises to 3 and the
-  budget is raised ([spec/10](10-season-and-gameweeks.md)).
-- In any week with unlimited transfers (a season's or split's first window, the knockouts),
+- Knockout weeks (Road to MSI, the playoffs, the LEC's playoffs) use the ordinary rules: 1 free
+  transfer a week, banked up to 3, each extra −6 (Craig, 21 Dec 2026; they were unlimited, which
+  made every knockout week a Free Hit). The team cap rises to 3 and the budget to ₩110m
+  ([spec/10](10-season-and-gameweeks.md#knockouts)).
+- Remake is the way to rebuild for the knockouts ([spec/06](06-buffs.md#remake)).
+- In any week with unlimited transfers (a season's or split's first window, a Remake or Limitless week),
   Transfers reads Free transfers `Unlimited` and Cost `0`, as FPL (Craig, 8 Dec 2026).
-- A knockout week keeps the free-transfer bank as it was: 1 banked, then a Road to MSI week, still
-  1 after (Craig, 14 Nov 2026).

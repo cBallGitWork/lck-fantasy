@@ -1,6 +1,7 @@
 // The made-up Split 1's teams and values, and the sample manager, as the approved pictures share
 // them. Every name and number is an example.
 
+import { bestGames } from "../../convex/scoring/series";
 import { REGION, SEASON_DATA as season } from "../../shared/region";
 
 export const TEAMS = {
@@ -18,6 +19,9 @@ export const TEAMS = {
 
 export type TeamCode = keyof typeof TEAMS;
 
+/** A team's full name where it has one, else its code. */
+export const teamName = (code: string): string => (code in TEAMS ? TEAMS[code as TeamCode] : code);
+
 /** The split the pictures show, Split 1 the beta (spec/10). */
 export const COMPETITION = "Split 1";
 
@@ -34,16 +38,14 @@ export const COMPETITION_TITLE = `${COMPETITION} ${season.year}`;
  */
 export const CAPTAIN_MULTIPLIER = season.settings.carryMultiplier;
 /** The games that count in a series: its best two (spec/05). */
-const COUNTED_PER_SERIES = 2;
+const COUNTED_PER_SERIES = season.settings.scoring.series.bestGames;
 export const BEST_OF = 3;
 export const TEAM_CAP = season.settings.squad.teamCap;
 export const HIT_POINTS = season.settings.transfers.hitPoints;
-/** How many Stars and Killers Points' Your week lists (spec/12, Points, Your own week). */
-export const YOUR_WEEK_PICKS = 3;
-export const BUFFS = ["Bench Boost", "Double Captain", "Coach Diff"] as const;
+export const BUFFS = ["Bench Boost", "Double Captain", "Remake"] as const;
 export type BuffName = (typeof BUFFS)[number];
 
-/** A buff's multiplier, from the season's data: Double Captain's ×2, Coach Diff's ×3. */
+/** A buff's multiplier, from the season's data: Double Captain's ×2. */
 function buffMultiplier(name: BuffName): number {
   const multiplier = season.settings.buffs.find((buff) => buff.name === name)?.multiplier;
   if (multiplier === undefined) throw new Error(`The season data gives ${name} no multiplier.`);
@@ -53,14 +55,11 @@ function buffMultiplier(name: BuffName): number {
 /** Each Captain's multiplier under Double Captain (spec/06), which the C's hover says while it is on. */
 export const DOUBLE_CAPTAIN_MULTIPLIER = buffMultiplier("Double Captain");
 
-/** The coach's multiplier under Coach Diff (spec/06): the `×3` on his card. */
-export const COACH_DIFF_MULTIPLIER = buffMultiplier("Coach Diff");
-
-/** Each buff's one line (spec/06): its Pick Team card's. */
+/** Each buff's one line (spec/06): its card's on Pick Team, or Remake's on Transfers (approved/transfers/). */
 export const BUFF_DOES: Record<BuffName, string> = {
   "Bench Boost": "Your bench players score this week too",
   "Double Captain": `A second Captain; both score ×${DOUBLE_CAPTAIN_MULTIPLIER}`,
-  "Coach Diff": `Your coach scores ×${COACH_DIFF_MULTIPLIER} this week`,
+  Remake: "Free, unlimited transfers this week",
 };
 
 /** The Captain's points: ×1.5, rounded down, a minus towards zero (spec/05, The Captain). */
@@ -68,11 +67,7 @@ export const captained = (points: number) => Math.trunc(points * CAPTAIN_MULTIPL
 
 /** The games of a series that count, by index: its best ones (spec/05). */
 export function countedGames(games: readonly number[]): Set<number> {
-  const best = games
-    .map((points, index) => ({ points, index }))
-    .sort((a, b) => b.points - a.points)
-    .slice(0, COUNTED_PER_SERIES);
-  return new Set(best.map((g) => g.index));
+  return bestGames(games, { bestGames: COUNTED_PER_SERIES });
 }
 
 /** A series' points: its counted games' sum, and a coach's series result (spec/05). */
@@ -82,8 +77,8 @@ export function seriesPoints(games: readonly number[], coachResult = 0): number 
 }
 
 /** The sample manager every picture shows. */
-export const SAMPLE_MANAGER = {
-  teamName: "Baron Steal FC",
+export const MANAGER = {
+  team: "Baron Steal FC",
   hangul: "바론 스틸 FC",
   /** The team whose colours his hangul banner wears (spec/13). */
   favouriteTeam: "T1",
@@ -92,7 +87,7 @@ export const SAMPLE_MANAGER = {
 } as const;
 
 /** The account the top bar shows on a signed-in screen: the sample manager's team until real sign-in (#42) reads it. */
-export const SIGNED_IN: string = SAMPLE_MANAGER.teamName;
+export const SIGNED_IN: string = MANAGER.team;
 
 /** A player's or coach's id, as his card is reached by: his name in lower case. */
 export const playerId = (name: string) => name.toLowerCase();

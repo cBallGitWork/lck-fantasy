@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
-import type { Series } from "../../fixtures/week3";
-import { bestOf as bestOfLabel, SectionHead, WeekStep } from "../../parts";
-import type { HubWeek } from "./types";
+import { bestOf, DOT, SectionHead, WeekStep } from "../../parts";
+import type { HubSeries, HubWeek } from "./types";
 
 /** `‹ Week 4 ›  20–24 Jan · Bo3`: an arrow is off where there is no week that way. */
-export function WeekTitle({ week, bestOf, onPrev, onNext }: { week: HubWeek; bestOf: number; onPrev?: () => void; onNext?: () => void }) {
+export function WeekTitle({ week, onPrev, onNext }: { week: HubWeek; onPrev?: () => void; onNext?: () => void }) {
   return (
-    <SectionHead className="lck-hub__title" note={`${week.dates} · ${bestOfLabel(bestOf)}`}>
+    <SectionHead className="lck-hub__title" note={[week.dates, week.bestOf && bestOf(week.bestOf)].filter(Boolean).join(DOT)}>
       <WeekStep prev={onPrev} next={onNext}>
         {week.label}
       </WeekStep>
@@ -15,8 +14,8 @@ export function WeekTitle({ week, bestOf, onPrev, onNext }: { week: HubWeek; bes
 }
 
 /** The week's series by day, in the order given: `Wed 20 Jan`, then that day's rows. */
-export function ByDay({ series, row }: { series: readonly Series[]; row: (s: Series) => ReactNode }) {
-  const days: { day: string; date: string; series: Series[] }[] = [];
+export function ByDay({ series, row }: { series: readonly HubSeries[]; row: (s: HubSeries) => ReactNode }) {
+  const days: { day: string; date: string; series: HubSeries[] }[] = [];
   for (const s of series) {
     const last = days.at(-1);
     if (last?.date === s.date) last.series.push(s);

@@ -48,9 +48,7 @@
   font-size: var(--size-body);
 }
 .help__table {
-  width: 100%;
   margin-top: var(--s-3);
-  border-collapse: collapse;
   background: var(--paper);
   font-size: var(--size-body);
 }

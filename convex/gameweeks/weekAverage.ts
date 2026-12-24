@@ -5,7 +5,12 @@ import { multiplied } from "../squads/carry";
 
 /** The average, rounded down: 61.7 is 61. With nobody to average it is 0. */
 export function flooredAverage(points: readonly number[]): number {
-  return points.length === 0 ? 0 : Math.floor(sum(points) / points.length) + 0;
+  return average(sum(points), points.length) ?? 0;
+}
+
+/** `total` over `count`, rounded down; null with nobody to average. */
+export function average(total: number, count: number): number | null {
+  return count === 0 ? null : Math.floor(total / count) + 0;
 }
 
 /** A manager's week, as the averages read it. */

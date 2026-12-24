@@ -1,17 +1,21 @@
 // Pick Team's words, named once. Every word a player reads on this screen lives here.
 
-import { HEADS, playBuff, SAVED_NEWS } from "../../parts";
+import { HEADS, playBuff, plural, SAVED_NEWS } from "../../parts";
+import { SCREEN_NAME } from "../../paths";
+import { SQUAD_WORDS } from "../../rift";
 
 export const WORDS = {
-  title: "Pick Team",
+  title: SCREEN_NAME.pickTeam,
   hangul: "팀 선택",
-  seriesTitle: "This week's series",
-  view: "View",
+  seriesTitle: HEADS.weeksSeries,
+  view: HEADS.view,
   noChanges: "No changes",
   /** In No changes' place just after a save, the word the live region says. */
   saved: SAVED_NEWS,
   reset: "Reset",
-  save: "Save team",
+  save: SQUAD_WORDS.save,
+  /** Save's reason once the week's deadline passes on the open page (spec/12). */
+  locked: "Deadline passed",
   /** The Save panel's name for a screen reader: it has no title. */
   saveLabel: "Your changes",
   buffs: "Buffs",
@@ -20,7 +24,7 @@ export const WORDS = {
   season: HEADS.season,
   last3: "Last 3 series",
   plays: "plays",
-  fullCard: "Full card",
+  fullCard: SQUAD_WORDS.fullCard,
 } as const;
 
 /** Double Captain's second Captain (spec/04). */
@@ -36,7 +40,28 @@ export const secondCaptainNews = (name: string) => `${name} is your ${SECOND_CAP
 export const buffAsk = (buff: string) => `${playBuff(buff)}?`;
 
 /** `1 change`, `2 changes`. */
-export const changes = (n: number) => `${n} ${n === 1 ? "change" : "changes"}`;
+export const changes = (n: number) => plural(n, "change");
 
 /** Said once over the card's ranks: `Among 10 mids`. */
 export const among = (group: string) => `Among ${group}`;
+
+/** Why the server refused a save, by its rule (convex/squads/weekStore.ts). The page keeps the changes. */
+export const SAVE_REFUSED = {
+  signedOut: "Not saved. Log in again, then save.",
+  noEntry: "Not saved. Pick a team first.",
+  deadlinePassed: "Not saved. The deadline has passed.",
+  notOpen: "Not saved. This week isn't open yet.",
+  noTeamYet: "Not saved. Pick your team for the new split first.",
+  notYourSquad: "Not saved. Your squad has changed. Check it and try again.",
+  lineup: "Not saved. That lineup isn't allowed. Change it.",
+  secondCaptain: "Not saved. Check your Captains and try again.",
+  noSuchBuff: "Not saved. That buff isn't available. Cancel it.",
+  buff: "Not saved. You can't play that buff this week. Cancel it.",
+  buffStays: "Not saved. You've already played a buff this week. Check your team and try again.",
+} as const;
+
+/** `Not saved. Too many saves. Try again Thu 9:00am.`: the account's limit on saves. */
+export const savesTill = (when: string) => `Not saved. Too many saves. Try again ${when}.`;
+
+/** A save the server couldn't be asked for, or failed at. */
+export const SAVE_FAILED = "Couldn't save. Try again.";

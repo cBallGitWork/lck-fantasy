@@ -1,6 +1,6 @@
-import { Cake, Deadline, formatWon, MainAction, Modal, TeamCode } from "../../parts";
+import { Cake, Deadline, formatWon, MainAction, Modal, NONE, TeamCode } from "../../parts";
 import { costLabel } from "./Confirmed";
-import type { ListPlayer, SquadPlayer } from "./rules";
+import type { ListPlayer, Move } from "./plan";
 import { WORDS } from "./words";
 import "./ConfirmSheet.css";
 
@@ -16,7 +16,7 @@ function Side({ p }: { p: ListPlayer }) {
 
 /**
  * The confirm sheet (transfers.html?s=confirm, approved/transfers/1440-confirm.png): in a heavy frame,
- * one row a transfer, out → in with each price; then Free transfers used, Cost and Bank; the deadline,
+ * one row a transfer, out → in with each price; then Free transfers used, Cost and Budget; the deadline,
  * Back and Confirm.
  */
 export function ConfirmSheet({
@@ -26,16 +26,20 @@ export function ConfirmSheet({
   bankFrom,
   bankTo,
   deadline,
+  sending,
   onBack,
   onConfirm,
 }: {
-  transfers: { out: SquadPlayer; in: ListPlayer }[];
+  transfers: (Move & { in: ListPlayer })[];
   hit: number;
   /** The count, or `Unlimited`. */
   freeUsed: number | string;
-  bankFrom: number;
-  bankTo: number;
+  /** Both null with the budget off. */
+  bankFrom: number | null;
+  bankTo: number | null;
   deadline: { local: string };
+  /** The confirm is on its way: the key is off, so it goes once. */
+  sending?: boolean;
   onBack: () => void;
   onConfirm: () => void;
 }) {
@@ -75,7 +79,7 @@ export function ConfirmSheet({
         <div>
           <dt>{WORDS.bank}</dt>
           <dd className="num">
-            {formatWon(bankFrom)} → {formatWon(bankTo)}
+            {bankFrom === null || bankTo === null ? NONE : `${formatWon(bankFrom)} → ${formatWon(bankTo)}`}
           </dd>
         </div>
       </dl>
@@ -83,10 +87,12 @@ export function ConfirmSheet({
         <span className="transfers__sheet-deadline">
           <Deadline local={deadline.local} />
         </span>
-        <button type="button" className="transfers__back" onClick={onBack}>
+        <button type="button" className="transfers__back key-outlined" onClick={onBack}>
           {WORDS.back}
         </button>
-        <MainAction saves onClick={onConfirm}>{WORDS.confirm}</MainAction>
+        <MainAction saves disabledReason={sending ? "" : undefined} onClick={onConfirm}>
+          {WORDS.confirm}
+        </MainAction>
       </div>
     </Modal>
   );

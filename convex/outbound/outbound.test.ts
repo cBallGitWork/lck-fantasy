@@ -4,16 +4,29 @@ import { internal } from "../_generated/api";
 import { ALERT_SUBJECT } from "../admin/alerts";
 import { LIVE_WINDOWS } from "../feeds/fixtures/live.fixture";
 import schema from "../schema";
-import { modules } from "../test.setup";
+import { modules, pendingJobs } from "../test.setup";
 import { ALERT_EMAIL_TRIES, EMAIL_SETTINGS } from "./email";
+import { emailSettings } from "./email.setup";
 import { HEALTHCHECKS_SETTING, JOB_CHECKS, watchedJob } from "./healthchecks";
 
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 const EMAIL = { subject: ALERT_SUBJECT, text: "Live game 1: the feed is down." };
+
+/** A service that never answers, and time limits that run out at once: a fetch with no limit hangs. */
+function hungFetch() {
+  vi.spyOn(AbortSignal, "timeout").mockImplementation(() => AbortSignal.abort(new Error("timed out")));
+  vi.stubGlobal("fetch", (_url: string, init?: RequestInit) =>
+    init?.signal?.aborted ? Promise.reject(init.signal.reason as Error) : new Promise(() => {}),
+  );
+}
+
+/** The arguments of each run of `name` still booked. */
+const booked = async (t: ReturnType<typeof convexTest>, name: string) => (await pendingJobs(t, name)).map((job) => job.args[0] as unknown);
 
 /** A stored alert whose email is booked, and its id. */
 async function alerted() {
@@ -25,9 +38,7 @@ async function alerted() {
 }
 
 test("an admin email goes to Resend with the deployment's key and addresses", async () => {
-  vi.stubEnv(EMAIL_SETTINGS.key, "re_test");
-  vi.stubEnv(EMAIL_SETTINGS.admin, "admin@example.com");
-  vi.stubEnv(EMAIL_SETTINGS.from, "flol@example.com");
+  emailSettings();
   const fetch = vi.fn(() => Promise.resolve(new Response("{}")));
   vi.stubGlobal("fetch", fetch);
   const { t, alert } = await alerted();
@@ -44,12 +55,35 @@ test("an email with no key set, or one Resend refuses, fails loudly on its last 
   const { t, alert } = await alerted();
   const last = { alert, attempt: ALERT_EMAIL_TRIES };
   await expect(t.action(internal.outbound.email.emailAdminAlert, last)).rejects.toThrow(`The deployment setting ${EMAIL_SETTINGS.key} isn't set`);
-  for (const [name, value] of [[EMAIL_SETTINGS.key, "re_test"], [EMAIL_SETTINGS.admin, "a@example.com"], [EMAIL_SETTINGS.from, "f@example.com"]]) vi.stubEnv(name!, value!);
+  emailSettings();
   await expect(t.action(internal.outbound.email.emailAdminAlert, last)).rejects.toThrow("Resend refused the email (401): bad key");
   expect((await t.run((ctx) => ctx.db.get(alert)))?.email).toBe("failed");
 });
 
-test("a read of the feed hands its window, or what went wrong, to be stored", async () => {
+// spec/11, Live: a failed email is retried, and a region's match day emails at most once.
+test("an email Resend never answers is a failed try, and the next is booked", async () => {
+  emailSettings();
+  hungFetch();
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const { t, alert } = await alerted();
+  await t.action(internal.outbound.email.emailAdminAlert, { alert, attempt: 1 });
+  expect(await booked(t, "emailAdminAlert")).toEqual([{ alert, attempt: 2 }]);
+  expect(log).toHaveBeenCalledWith(expect.stringContaining("timed out"));
+});
+
+test("every try of an alert's email carries the alert's own key, so Resend sends it once", async () => {
+  emailSettings();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const fetch = vi.fn<typeof globalThis.fetch>().mockRejectedValueOnce(new Error("the answer was lost")).mockResolvedValue(new Response("{}"));
+  vi.stubGlobal("fetch", fetch);
+  const { t, alert } = await alerted();
+  await t.action(internal.outbound.email.emailAdminAlert, { alert, attempt: 1 });
+  await t.action(internal.outbound.email.emailAdminAlert, { alert, attempt: 2 });
+  expect(fetch.mock.calls.map(([, init]) => new Headers(init?.headers).get("Idempotency-Key"))).toEqual([alert, alert]);
+});
+
+/** A game whose feed is being read, with no reading yet. */
+async function gameBeingRead() {
   const t = convexTest(schema, modules);
   await t.mutation(internal.world.season.loadSeason, {});
   const game = LIVE_WINDOWS.start.esportsGameId;
@@ -58,7 +92,11 @@ test("a read of the feed hands its window, or what went wrong, to be stored", as
     await ctx.db.insert("liveFrames", { esportsGameId: game, season: season._id, state: "polling", since: Date.now(), readAt: null, reading: null });
   });
   const frames = () => t.run(async (ctx) => (await ctx.db.query("liveFrames").first())!);
+  return { t, game, frames };
+}
 
+test("a read of the feed hands its window, or what went wrong, to be stored", async () => {
+  const { t, game, frames } = await gameBeingRead();
   vi.stubGlobal("fetch", () => Promise.resolve(new Response("", { status: 404 })));
   await t.action(internal.outbound.liveFeed.readLiveGame, { esportsGameId: game });
   expect((await frames()).lastError).toBe("the feed answered 404");
@@ -66,6 +104,15 @@ test("a read of the feed hands its window, or what went wrong, to be stored", as
   vi.stubGlobal("fetch", () => Promise.resolve(new Response(JSON.stringify(LIVE_WINDOWS.start))));
   await t.action(internal.outbound.liveFeed.readLiveGame, { esportsGameId: game });
   expect((await frames()).reading?.gameId).toBe(game);
+});
+
+// spec/11, Live: Flol reads the feed once a minute for each live game.
+test("a feed that never answers counts as a failed read, and the game is read again", async () => {
+  const { t, game, frames } = await gameBeingRead();
+  hungFetch();
+  await t.action(internal.outbound.liveFeed.readLiveGame, { esportsGameId: game });
+  expect((await frames()).lastError).toContain("timed out");
+  expect(await booked(t, "readLiveGame")).toEqual([{ esportsGameId: game }]);
 });
 
 const PING_URL = "https://hc-ping.com/test-key";
@@ -79,6 +126,7 @@ const JOBS = [
   [JOB_CHECKS.scheduleRead, internal.outbound.schedulePage.readSchedules],
   [JOB_CHECKS.settledStats, internal.outbound.settledStats.fetchDueSeasons],
   [JOB_CHECKS.priceMoves, internal.squads.priceMoveStore.watchDeadlines],
+  [JOB_CHECKS.finishWeeks, internal.gameweeks.finishWeek.watchWeeks],
 ] as const;
 
 test.each(JOBS)("%s pings its Healthchecks check when it ends, and pings nothing with no ping URL set", async (check, job) => {

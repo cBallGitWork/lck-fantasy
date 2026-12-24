@@ -1,16 +1,15 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { HIT_POINTS, SAMPLE_MANAGER } from "../../fixtures/week3";
+import { HIT_POINTS, MANAGER } from "../../fixtures/week3";
 import { HangulBanner, teamBanner } from "../../parts";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { PROFILE, type ProfileData } from "./fixtures";
 import { WORDS } from "./words";
-import { ProfilePage } from "./ProfilePage";
-import { nextFollow, type ProfileTab } from "./rules";
+import { nextFollow, Profile, type ProfileTab } from ".";
 import { ProfileSide } from "./ProfileSide";
 
 const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
-  <ProfilePage data={data} account={SAMPLE_MANAGER.teamName} initialTab={tab} initialWeek={week} />
+  <Profile data={data} account={MANAGER.team} initialTab={tab} initialWeek={week} />
 );
 
 // Her tier by her name, from the tier function: 21,804th of the shared Overall's 712,480 is the top
@@ -71,7 +70,7 @@ describe("Points", () => {
     expect(markup).toContain('href="/player/kiin"');
     expect(markup).toContain('href="/coach/kkoma"');
     expect(markup).not.toContain('href="/player/kkoma"');
-    expect(markup).toContain('href="/manager/marco-ruiz"');
+    expect(markup).toContain('href="/manager/marco-ruiz?week=3"');
     expect(markup).not.toContain('href="/perfect-game"');
     for (const id of ["overall", "south-korea", "gen-supporters", "pub-league"]) expect(markup).toContain(`href="/leagues/${id}"`);
   });
@@ -93,11 +92,11 @@ describe("History", () => {
   test("shows each week's row, newest first, then the buffs left", () => {
     expectInOrder(text(page("History")), [
       ...BANNER,
-      "Week", "Pts", "Total", "Week rank", "Overall rank", "Rank move", "Transfers", "Cost", "Bank", "Value", "Buff",
+      "Week", "Pts", "Total", "Week rank", "Overall rank", "Rank move", "Transfers", "Cost", "Budget", "Value", "Buff",
       "Week 3", "87", "309", "—", "21,804", "3,112", "5", `−${3 * HIT_POINTS}`, "₩0.5m", "₩100.9m", "Bench Boost", "›",
       "Week 2", "112", "222", "4,211", "24,916", "9,870", "1", "—", "₩1.0m", "₩100.6m", "—", "›",
       "Week 1", "110", "110", "34,786", "34,786", "—", "—", "—", "₩2.5m", "₩100.0m", "—", "›",
-      "Buffs left: Double Captain · Coach Diff",
+      "Buffs left: Double Captain · Remake",
       ...LEAGUES,
     ]);
   });
@@ -127,7 +126,7 @@ describe("History", () => {
   test("Past seasons, under the weeks, one row a season: Season, Tier, Rank; hidden until a season has ended (spec/08)", () => {
     expect(text(page("History"))).not.toContain("Past seasons");
     const ended: ProfileData = { ...PROFILE, pastSeasons: [{ season: "LCK 2027", tier: { tier: "diamond", division: 2 }, rank: 2_104 }] };
-    expectInOrder(text(page("History", ended)), ["Buffs left: Double Captain · Coach Diff", "Past seasons", "Season", "Tier", "Rank", "LCK 2027", "Diamond II", "2,104th", "Leagues"]);
+    expectInOrder(text(page("History", ended)), ["Buffs left: Double Captain · Remake", "Past seasons", "Season", "Tier", "Rank", "LCK 2027", "Diamond II", "2,104th", "Leagues"]);
     expect(html(page("History", ended))).toContain('<span class="tier-tag"><svg class="tier-crest tier-ink--diamond"');
   });
 });
@@ -141,9 +140,16 @@ test("her country's flag sits before her name in the banner, named, and nowhere 
 test("the hangul banner is in the favourite team's colours, not grey text (spec/13-korean-touches.md:62-68; UI-350)", () => {
   const banner = (data: ProfileData) => html(page("Points", data)).match(/<h1 class="profile__hangul">(.*?)<\/h1>/)?.[1];
   expect(banner(PROFILE)).toBe(html(<HangulBanner hangul="쵸비는 바로 거기 있었다" team="GEN" />));
-  const baron = { ...PROFILE, manager: { ...PROFILE.manager, hangul: SAMPLE_MANAGER.hangul, favouriteTeam: SAMPLE_MANAGER.favouriteTeam } };
+  const baron = { ...PROFILE, manager: { ...PROFILE.manager, hangul: MANAGER.hangul, favouriteTeam: MANAGER.favouriteTeam } };
   expect(banner(baron)).toContain(`style="background:${teamBanner("T1")!.ground}`);
   expect(banner(baron)).toContain(">바론 스틸 FC<");
+});
+
+test("with no hangul banner the profile shows just the team name, once (spec/12-pages.md:436-437; Craig, 17 Nov 2026)", () => {
+  const markup = html(page("Points", { ...PROFILE, manager: { ...PROFILE.manager, hangul: "" } }));
+  expect(markup).not.toContain("hangul-banner");
+  expect(markup).toContain(`<h1 class="profile__hangul">${PROFILE.manager.team}</h1>`);
+  expect(markup.split(PROFILE.manager.team)).toHaveLength(2);
 });
 
 describe("her tier", () => {
@@ -247,7 +253,7 @@ test("AC-836: an address naming no manager says so, never another manager's prof
 
 test("Highest's link opens the manager's team on its week; a week she hasn't opens her current (Craig, 8 Dec 2026)", async () => {
   const weekOf = async (query: string) => plain(await htmlAt(`/manager/${PROFILE.manager.id}${query}`));
-  // As the router writes it, `?week=%221%22`, and as typed, `?week=1`.
+  // As the router writes it, `?week=1`, and as links once held it, `?week=%221%22`.
   for (const query of ["?week=%221%22", "?week=1"]) {
     expect(await weekOf(query)).toContain("Week 1");
     expect(await weekOf(query)).not.toContain("Week 3");

@@ -10,6 +10,8 @@ import { WORDS } from "./words";
 
 const WEEK3 = { to: PATHS.priceChangesWeek, params: { week: "3" } } as const;
 const WEEK4 = { to: PATHS.priceChangesWeek, params: { week: "4" } } as const;
+/** Week 4 drawn with no week before it. */
+const WEEK4_PAGE = html(<PriceChangesPage week={WEEK4_PRICES} />);
 
 describe("Week 4 prices", () => {
   const out = text(<PriceChangesPage week={WEEK4_PRICES} prev={WEEK3} />);
@@ -31,21 +33,19 @@ describe("Week 4 prices", () => {
   });
 
   test("a row draws its team's bar, then the code, then the name (plate.md, A team's colour)", () => {
-    expect(html(<PriceChangesPage week={WEEK4_PRICES} />)).toMatch(/<i class="team-bar"[^>]*><\/i>T1 <a[^>]*>Faker<\/a>/);
+    expect(WEEK4_PAGE).toMatch(/<i class="team-bar"[^>]*><\/i>T1 <a[^>]*>Faker<\/a>/);
   });
 
   test("marks a risen row ▲ and a fallen row ▼ between Was and Now, said up or down (plate.md, never colour alone)", () => {
     const rise = '<span class="rise" role="img" aria-label="up"></span>';
     const fall = '<span class="fall" role="img" aria-label="down"></span>';
-    const page = html(<PriceChangesPage week={WEEK4_PRICES} />);
-    expect(page.split(rise)).toHaveLength(WEEK4_PRICES.rises.length + 1);
-    expect(page.split(fall)).toHaveLength(WEEK4_PRICES.falls.length + 1);
-    expect(page).toMatch(new RegExp(`₩18\\.0m</span></td><td[^>]*>${rise}</td><td[^>]*><b>₩18\\.5m`));
+    expect(WEEK4_PAGE.split(rise)).toHaveLength(WEEK4_PRICES.rises.length + 1);
+    expect(WEEK4_PAGE.split(fall)).toHaveLength(WEEK4_PRICES.falls.length + 1);
+    expect(WEEK4_PAGE).toMatch(new RegExp(`₩18\\.0m</span></td><td[^>]*>${rise}</td><td[^>]*><b>₩18\\.5m`));
   });
 
   test("marks your own players with the dot", () => {
-    const page = html(<PriceChangesPage week={WEEK4_PRICES} />);
-    expect(page.match(/me-dot/g)).toHaveLength(2);
+    expect(WEEK4_PAGE.match(/me-dot/g)).toHaveLength(2);
     expect(WEEK4_PRICES.rises.filter((row) => row.mine).map((row) => row.name)).toEqual(["Faker", "Siwoo"]);
   });
 
@@ -88,9 +88,8 @@ describe("biggest move first (spec/12)", () => {
 
 describe("controls", () => {
   test("a name opens the player's card, or the coach's", () => {
-    const page = html(<PriceChangesPage week={WEEK4_PRICES} />);
-    expect(page).toContain('href="/player/faker"');
-    expect(page).toContain('href="/coach/ssong"');
+    expect(WEEK4_PAGE).toContain('href="/player/faker"');
+    expect(WEEK4_PAGE).toContain('href="/coach/ssong"');
     expect(cardOf(WEEK4_PRICES.falls.at(-1)!)).toEqual({ to: "/coach/$coachId", params: { coachId: "edgar" } });
   });
 
@@ -138,4 +137,10 @@ describe("before the first move", () => {
     expect(out).toContain(`Week 3 prices›${WORDS.rises}${WORDS.noMoves}${WORDS.falls}${WORDS.noMoves}`);
     expect(out).not.toContain("Changed ");
   });
+});
+
+test("equal moves go by most owned at any price, not by a decimal's rounding (spec/12, Price changes)", () => {
+  const rise = (id: string, wasM: number, nowM: number, ownedPct: number) => ({ ...WEEK4_PRICES.rises[0]!, id, wasM, nowM, ownedPct });
+  const rises = [rise("owned5", 5, 5.2, 5), rise("owned30", 11, 11.2, 30), rise("owned60", 18, 18.2, 60)];
+  expect(biggestFirst(rises).map((row) => row.id)).toEqual(["owned60", "owned30", "owned5"]);
 });

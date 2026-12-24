@@ -3,13 +3,13 @@ import { TabPanel, Tabs, ViewToggle } from "../../parts";
 import { LeaguePanel, TableBody, type TableProps } from "./LeagueTable";
 import { TierPicks } from "./TierPicks";
 import type { LeagueView, OverallGroup } from "./types";
-import { seasonSplit, WORDS } from "./words";
+import { seasonLine, WORDS } from "./words";
 
 /**
  * Overall: its name on the band with the season, and the split on a split's tab; the tabs, with its groups at the right on the
  * grouped tab; the table, then the pager with Find me; under it, once the week's deadline has passed, the Captains and buffs by
- * tier. Only the season's table has a Tier column: one tier for the season, none for a split (spec/08). Before gameweek 1 is
- * final there is no table, so no groups either.
+ * tier. Only the season's table has a Tier column: one tier for the season, none for a split (spec/08). Before gameweek 1's
+ * first series is final there is no table, so no groups either.
  */
 export function OverallTable({
   league,
@@ -24,7 +24,7 @@ export function OverallTable({
     <>
       <LeaguePanel
         title={league.name}
-        sub={table.tab === competition.seasonTab ? competition.season : seasonSplit(competition.season, table.tab)}
+        sub={seasonLine(competition, table.tab)}
         label={league.name}
         tabs={<Tabs id={tabsId} tabs={competition.tabs} chosen={table.tab} onChoose={table.onTab} label={WORDS.table} />}
         keys={grouped && <ViewToggle options={competition.groups} chosen={group} onChoose={onGroup} label={WORDS.group} />}

@@ -139,8 +139,8 @@ test("a tile on the Rift is its role strip, team code and name, then its band: a
 
 test("a player with news carries the yellow warning triangle, named by his news", () => {
   const out = html(<Tile slot="bot" name="Gumayusi" team="T1" at={RIFT_SLOTS.bot} flag="Not starting" />);
-  expect(out).toMatch(/class="tile__flag" role="img" aria-label="Not starting"[^>]*><svg class="news-flag__icon"/);
-  expect(out).toContain("news-flag__sign");
+  expect(out).toMatch(/class="tile__flag" role="img" aria-label="Not starting"[^>]*><svg class="tile__flag-icon"/);
+  expect(out).toContain("tile__flag-sign");
 });
 
 test("the five roles lead the lineup, and the squad is the seven and the bench", () => {
@@ -239,7 +239,7 @@ test("the panel's body: a series head, its games with the counted boxed, the sum
 test("the bench bar holds the Rift's tiles, each under its order and role, with no swap key; a bench tile can be chosen", () => {
   const out = text(
     <BenchBar>
-      <BenchTile order={1} role="mid" name="Bdd" team="KT" detail="Didn't play" points="—" state="out" />
+      <BenchTile order={1} role="mid" name="Bdd" team="KT" line="Didn't play" points="—" state="out" />
       <BenchTile order={2} role="jng" name="Cuzz" team="KT" line="v DK · v T1" />
     </BenchBar>,
   );

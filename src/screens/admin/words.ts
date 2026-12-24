@@ -1,10 +1,18 @@
 // The admin section's words: read by the admin alone, never a player.
 import type { AdminRefusal } from "../../../convex/admin/access";
-import { HEADS, weekName } from "../../parts";
+import { HEADS, plural, weekName } from "../../parts";
 import type { AlertKind } from "../../../convex/admin/alertKinds";
 
+/** The section's tabs, by id. */
 export const TABS = ["Sim", "Alerts", "Report"] as const;
 export type AdminTab = (typeof TABS)[number];
+
+/** The word each tab shows. */
+export const TAB_NAMES: Record<AdminTab, string> = {
+  Sim: "Sim",
+  Alerts: "Alerts",
+  Report: "Report",
+};
 
 export const WORDS = {
   noConvex: "Not connected to Convex: VITE_CONVEX_URL is empty.",
@@ -23,16 +31,25 @@ export const WORDS = {
   signInWith: (provider: string) => `Sign in with ${provider.charAt(0).toUpperCase()}${provider.slice(1)}`,
   failed: "That didn't work",
   notSim: "This is the real site: its clock is the real time.",
-  notStarted: "The sim's clock isn't started: run admin/clock:startSimClock.",
+  notStarted: "No season is loaded: run npm run sim:load.",
   simDate: "Sim date",
   nextDay: "Next day",
+  weekEnd: "End of week",
   playToEnd: "Play to end",
-  pressing: "Playing…",
+  testManagers: "Test managers",
+  start: "Start",
+  /** `50 test managers are signing up.` */
+  started: (managers: number) => (managers === 1 ? "1 test manager is signing up." : `${managers} test managers are signing up.`),
+  wipe: "Wipe",
+  wipeTitle: "Wipe this run?",
+  wipeLine: "Every team, league, point, price and game in it goes for good, yours too. Load the season again before the next Start.",
+  wiping: "Wiping the run.",
+  pressing: "Working…",
   noGamesLeft: "No games left",
   /** A second press from a moment another press had already played past. */
   ignored: "Ignored: another press had already played that day.",
   /** `2 games replaying`: the keys wait until they're final. */
-  replaying: (games: number) => `${games} game${games === 1 ? "" : "s"} replaying`,
+  replaying: (games: number) => `${plural(games, "game")} replaying`,
   /** `Thu 15 Jan: 2 series played, Week 1 deadline passed`. */
   played: (day: string, series: number, deadlines: number[]) => {
     const passed = deadlines.length === 0 ? "" : `, ${deadlines.map(weekName).join(", ")} deadline${deadlines.length === 1 ? "" : "s"} passed`;
@@ -48,7 +65,9 @@ export const WORDS = {
     noNewGames: "No new games",
     noMatchData: "No Leaguepedia page",
     unplacedGame: "Game not in a series",
+    unknownTeam: "Team not known",
     priceMove: "Price move failed",
+    weekStuck: "Week not finishing",
     priceKept: "Price kept for played week",
     testManagerRefused: "Test manager save refused",
   } satisfies Record<AlertKind, string>,
@@ -59,11 +78,13 @@ export const WORDS = {
   /** A season in the Report's picker: `2027`, or `2026 (sim)` for the simulated one. */
   seasonOption: (year: number, sim: boolean) => (sim ? `${year} (sim)` : String(year)),
   openAlerts: "Open alerts",
+  /** Those of no season, such as a page that broke. */
+  siteAlerts: "Open alerts of no season",
   mismatches: "Points mismatches",
   mismatchesNote: "every one raised, open or closed",
   prices: "Prices",
   role: HEADS.role,
-  start: "Start",
+  first: "Start",
   end: "End",
   /** `Faker ₩18.5m`. */
   priced: (name: string, money: string) => `${name} ${money}`,

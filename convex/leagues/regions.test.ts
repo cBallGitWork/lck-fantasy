@@ -4,8 +4,9 @@ import { describe, expect, test, vi } from "vitest";
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
-import { LEC_2027, as, entryOf, kinds, make, passDeadlines, passFirstDeadline, secondEntry, setLeagueCaps, store, world, type T } from "./store.setup";
+import { LEC_2027, as, entryOf, kinds, make, onPage, passDeadlines, passFirstDeadline, secondEntry, setLeagueCaps, store, world, type T } from "./store.setup";
 import { overallSplits } from "./tables";
+import { storeTeam } from "../world/teams.fixture";
 
 describe("one account, two regions (spec/16)", () => {
   /** The LCK world with the LEC's season and two of its teams beside it, and Craig in both. */
@@ -14,8 +15,8 @@ describe("one account, two regions (spec/16)", () => {
     const lec = await t.mutation(internal.world.season.loadSeason, { data: LEC_2027 });
     await passDeadlines(t, 0);
     const [g2, fnc] = await t.run(async (ctx) => [
-      await ctx.db.insert("teams", { name: "G2 Esports", oeId: "oe-g2" }),
-      await ctx.db.insert("teams", { name: "Fnatic", oeId: "oe-fnc" }),
+      await storeTeam(ctx, "G2", "G2 Esports"),
+      await storeTeam(ctx, "FNC", "Fnatic"),
     ]);
     const craigLck = await entryOf(t, "Faker Fan", "GB", t1);
     const craigLec = await secondEntry(t, craigLck, lec, "Caps Lock", g2);
@@ -69,7 +70,7 @@ describe("one account, two regions (spec/16)", () => {
     const { t, lck, craigLck, craigLec } = await twoRegions();
     const { league, code } = await make(t, craigLck);
     expect((await t.run((ctx) => ctx.db.get(league)))?.season).toBe(lck);
-    expect(await (await as(t, craigLec)).mutation(store.joinPrivateLeague, { entry: craigLec, code })).toEqual({
+    expect(await (await onPage(t, craigLec)).join(code)).toEqual({
       wrong: { rule: "otherRegion", competition: "LCK" },
     });
     expect(await kinds(t, craigLec)).toEqual(["overall", "country", "team"]);

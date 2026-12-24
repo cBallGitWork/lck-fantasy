@@ -1,11 +1,12 @@
 // The Following picture's made-up Split 1 Week 3 (docs/design/approved/following/), mid-week.
 // Names, teams and numbers are examples, not roster data. Cheer and jeer lines are the unapproved drafts
 // (docs/research/truck-lines.md), filled with each receiver's numbers.
+import { FIGHTING } from "../../parts";
 import { FOLLOWED_WEEK3, MANAGERS, WEEK3_SO_FAR } from "../../fixtures/managers";
 import { seriesById } from "../../fixtures/series";
 import { CAPTAIN_MULTIPLIER, HIT_POINTS, statsOf, WEEK2_SERIES, WEEK3_DEADLINE, WEEK3_SERIES_AT_POINTS, type Series } from "../../fixtures/week3";
-import { SEASON_DATA } from "../../../shared/region";
-import type { FollowingData, SeriesItem, SeriesPlayer } from "./rules";
+import { KOREAN, SEASON_DATA } from "../../../shared/region";
+import type { FollowingData, SeriesItem, SeriesPlayer } from "./feed";
 
 /** A player's points in a series, his team the Stats list's. */
 const played = (name: string, points: number, captain?: SeriesPlayer["captain"]): SeriesPlayer => ({ name, team: statsOf(name).team, points, ...(captain && { captain }) });
@@ -120,9 +121,9 @@ export const FOLLOWING: FollowingData = {
   ],
   requests: [ELLA, JOE],
   cheers: [
-    { id: "t1", kind: "cheer", text: "CHOVY CS. RULER DPS. YOUR SQUAD. 화이팅!", from: MINJI },
+    { id: "t1", kind: "cheer", text: `CHOVY CS. RULER DPS. YOUR SQUAD. ${FIGHTING}`, from: MINJI },
     { id: "t2", kind: "jeer", text: "−6 FOR A SIDEWAYS TRANSFER. WHO SIGNED THIS OFF?", from: DAN },
-    { id: "t3", kind: "sponsor", text: "WINNER WINNER, GANK CHICKEN. 98 PTS.", league: "Pub League", sponsor: "갱 치킨 Gank Chicken" },
+    { id: "t3", kind: "sponsor", text: "WINNER WINNER, GANK CHICKEN. 98 PTS.", league: "Pub League", sponsor: KOREAN ? "갱 치킨 Gank Chicken" : "Gank Chicken" },
   ],
   following: [MINJI, DAN, JAE],
   followers: [MINJI, DAN, TOM, SAM, PRIYA],
@@ -131,7 +132,7 @@ export const FOLLOWING: FollowingData = {
     jae: {
       pointsSoFar: WEEK3_SO_FAR.jae,
       lines: [
-        { id: "c13", kind: "cheer", text: "CHOVY CS. RULER DPS. YOUR SQUAD. 화이팅!" },
+        { id: "c13", kind: "cheer", text: `CHOVY CS. RULER DPS. YOUR SQUAD. ${FIGHTING}` },
         { id: "c14", kind: "cheer", text: "THIS COFFEE IS KERIA-TIER SUPPORT." },
         { id: "c18", kind: "cheer", text: "AUTO-SUB SAVIOUR? NO, MATE. YOU ARE." },
         { id: "p01", kind: "jeer", text: "MANAGEMENT MUST EXPLAIN THIS CAPTAIN PICK. 2 PTS." },
@@ -145,7 +146,7 @@ export const FOLLOWING: FollowingData = {
       pointsSoFar: WEEK3_SO_FAR.minji,
       lines: [
         { id: "c09", kind: "cheer", text: "BENCH BOOST IN WEEK 3? BIG PLAY." },
-        { id: "c13", kind: "cheer", text: "CHOVY CS. RULER DPS. YOUR SQUAD. 화이팅!" },
+        { id: "c13", kind: "cheer", text: `CHOVY CS. RULER DPS. YOUR SQUAD. ${FIGHTING}` },
         { id: "c14", kind: "cheer", text: "THIS COFFEE IS KERIA-TIER SUPPORT." },
         { id: "p26", kind: "jeer", text: "THE TEMPLATE WAS RIGHT THERE, MATE." },
         { id: "p27", kind: "jeer", text: "WE PARKED HERE. YOUR SQUAD ISN'T MOVING EITHER." },

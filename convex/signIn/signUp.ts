@@ -1,7 +1,7 @@
 // Signing up and joining late (spec/09-onboarding.md): a guest's squad becomes an entry on Save.
 import { isBlankName, nameLength } from "../../shared/names";
-import { budgetProblems, requirePrice, type BudgetProblem, type Prices } from "../squads/budget";
-import { squadProblems, STARTER_SLOTS, type Pick, type Squad, type SquadProblem, type SquadSettings } from "../squads/squad";
+import { budgetProblems, priciestStarter, type BudgetProblem, type Prices } from "../squads/budget";
+import { squadProblems, type Squad, type SquadProblem, type SquadSettings } from "../squads/squad";
 
 interface SignUpFields {
   teamName: string;
@@ -57,20 +57,7 @@ export function overBudgetBy(problems: readonly SignUpProblem[]): number | null 
 /** A new manager's first Captain: the highest-priced starting player, never the coach; a tie goes
  *  to the first in slot order (spec/09, Signing up: after Save team). */
 export function firstCaptain(squad: Squad, prices: Prices): string {
-  const players = STARTER_SLOTS.filter((slot) => slot !== "coach")
-    .flatMap((slot) => squad.starters.filter((starter) => starter.slot === slot))
-    .map((starter) => starter.pick);
-  const dearest = players.reduce<Pick | undefined>(
-    (best, pick) => (best === undefined || requirePrice(pick, prices) > requirePrice(best, prices) ? pick : best),
-    undefined,
-  );
+  const dearest = priciestStarter(squad, prices);
   if (dearest === undefined) throw new Error("A squad with no starting player has no Captain.");
   return dearest.id;
-}
-
-/** The first gameweek a new entry scores: the first whose deadline is still to come when it joins,
- *  starting on 0 points (spec/09, Joining late). Null when every deadline has passed. */
-export function firstScoringGameweek(joinedAt: number, gameweeks: readonly { number: number; deadline: number }[]): number | null {
-  const open = gameweeks.filter((gw) => gw.deadline > joinedAt).sort((a, b) => a.deadline - b.deadline);
-  return open[0]?.number ?? null;
 }

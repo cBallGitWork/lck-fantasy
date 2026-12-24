@@ -2,43 +2,13 @@
 import { isRedirect } from "@tanstack/react-router";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { canonicalPath, pageTitle, PATHS, pathTo, PRODUCT, SCREEN_NAME, type Go, type ScreenKey } from "../paths";
-import { RIOT_NOTICE } from "../parts";
+import { canonicalPath, pageTitle, PATHS, pathTo, PRODUCT, SCREEN_NAME, type ScreenKey } from "../paths";
+import { PAGE_FAILED, RIOT_NOTICE } from "../parts";
+import { WORDS as PART_WORDS } from "../parts/words";
 import { WORDS as NOT_FOUND_WORDS } from "../screens/not-found/words";
-import { htmlAt, plain } from "../testing/render";
+import { html, htmlAt, noop, plain, routerAt } from "../testing/render";
+import { ROUTES } from "../testing/routes";
 import { toOneAddress } from "./router";
-
-// Each route, with its params, and the screen folder it renders. A screen's own content is
-// tested in its folder, so building a screen never touches this file.
-const ROUTES: Record<ScreenKey, [Go, string]> = {
-  home: [{ to: PATHS.home }, "home"],
-  pickTeam: [{ to: PATHS.pickTeam }, "pick-team"],
-  createTeam: [{ to: PATHS.createTeam }, "pick-team-signed-out"],
-  transfers: [{ to: PATHS.transfers }, "transfers"],
-  points: [{ to: PATHS.points }, "points"],
-  pointsWeek: [{ to: PATHS.pointsWeek, params: { week: "2" } }, "points"],
-  leagues: [{ to: PATHS.leagues }, "leagues"],
-  league: [{ to: PATHS.league, params: { leagueId: "pub-league" } }, "leagues"],
-  leagueJoin: [{ to: PATHS.leagueJoin, params: { code: "GANK-4TQ1" } }, "leagues"],
-  stats: [{ to: PATHS.stats }, "stats"],
-  live: [{ to: PATHS.live }, "live"],
-  series: [{ to: PATHS.series, params: { seriesId: "w3-sat-2" } }, "series"],
-  compare: [{ to: PATHS.compare, params: { playerId: "faker" } }, "compare"],
-  perfectGame: [{ to: PATHS.perfectGame }, "perfect-game"],
-  perfectGameWeek: [{ to: PATHS.perfectGameWeek, params: { week: "2" } }, "perfect-game"],
-  priceChanges: [{ to: PATHS.priceChanges }, "price-changes"],
-  priceChangesWeek: [{ to: PATHS.priceChangesWeek, params: { week: "3" } }, "price-changes"],
-  settings: [{ to: PATHS.settings }, "settings"],
-  hub: [{ to: PATHS.hub }, "lck-hub"],
-  playerCard: [{ to: PATHS.playerCard, params: { playerId: "faker" } }, "player-card"],
-  coachCard: [{ to: PATHS.coachCard, params: { coachId: "kkoma" } }, "coach-card"],
-  profile: [{ to: PATHS.profile, params: { managerId: "minji" } }, "profile"],
-  following: [{ to: PATHS.following }, "following"],
-  privacy: [{ to: PATHS.privacy }, "legal"],
-  terms: [{ to: PATHS.terms }, "legal"],
-  help: [{ to: PATHS.help }, "help"],
-  admin: [{ to: PATHS.admin }, "admin"],
-};
 
 test.each(Object.keys(PATHS) as ScreenKey[])("the %s route renders its screen with the top bar", async (key) => {
   const [go, folder] = ROUTES[key];
@@ -112,7 +82,7 @@ test.each([
   ["/stats/", "/stats"],
   ["//pick-team", "/pick-team"],
   ["/Pick-Team/", "/pick-team"],
-  ["/LCK", PATHS.hub],
+  ["/Schedule", PATHS.hub],
   ["/Leagues/Join/GANK-4TQ1", "/leagues/join/GANK-4TQ1"],
   ["/Manager/AbC123", "/manager/AbC123"],
 ])("a typed address, %s, goes to the page's one, %s", (typed, one) => {
@@ -134,6 +104,40 @@ test("opening a typed address goes to the page's one in its place, its query and
   expect(goesTo("/Pick-Team", "?swap=faker")).toBe("/pick-team?swap=faker");
   expect(goesTo("/points/2")).toBeUndefined();
   expect(goesTo("/nope")).toBeUndefined();
+});
+
+// The router compares addresses without their last slash, so its own redirect from `/stats/` never ends: the address is
+// put right before the router loads (tests/browser.test.ts opens one in a browser).
+test("the router starts on the page's one address, its query and hash kept; any other address as it was", () => {
+  const startsAt = (typed: string) => routerAt(typed).history.location.href;
+  expect(startsAt("/stats/")).toBe("/stats");
+  expect(startsAt("/stats/?role=mid#x")).toBe("/stats?role=mid#x");
+  expect(startsAt("/Points/02/")).toBe("/points/2");
+  expect(startsAt("/points/2?a=1")).toBe("/points/2?a=1");
+  expect(startsAt("/nope/")).toBe("/nope/");
+});
+
+// plate.md, States: an error is a title, one line and Try again ›. The page's own boundary, then the root's, which draws the theme too.
+test("a page that fails keeps the top bar, says so as its h1 and offers Try again", () => {
+  const router = routerAt("/stats");
+  const failed = { error: new Error("Failed to fetch dynamically imported module"), reset: noop };
+  const Page = router.options.defaultErrorComponent;
+  const Root = router.routesById.__root__.options.errorComponent;
+  if (!Page || !Root) throw new Error("The router draws its own bare error");
+  for (const out of [html(<Page {...failed} />), html(<Root {...failed} />)]) {
+    expect(out).toContain('class="top-bar"');
+    expect(out).toMatch(new RegExp(`<h1[^>]*>${PAGE_FAILED.title.replace("'", "&#x27;")}</h1>`));
+    expect(plain(out)).toContain(PAGE_FAILED.line + PART_WORDS.tryAgain);
+    expect(plain(out)).not.toContain(failed.error.message);
+  }
+  expect(html(<Root {...failed} />)).toContain("--ink:");
+});
+
+// Focus lands on a page's h1 (pageFocus.ts), so a page that is only an Empty has one too (UI-027).
+test.each(["/nope", "/points/99", "/perfect-game/0", "/price-changes/1", "/series/abc", "/manager/abc"])("%s, a page with nothing to show, has one h1: what it says", async (path) => {
+  const out = await htmlAt(path);
+  expect(out.match(/<h1/g)).toHaveLength(1);
+  expect(out).toMatch(/<h1 class="state__title">No /);
 });
 
 // spec/12, The pages (Craig, 9 Dec 2026): no other site shows Flol in a frame.

@@ -1,5 +1,5 @@
 import { SIGNED_IN } from "../../fixtures/week3";
-import { Cake, type Column, cx, Empty, GoLink, ArrowLink, MeDot, money, MoveMark, PageFrame, PageHead, pct, Table, TeamCode, Time, WeekStep } from "../../parts";
+import { Cake, type Column, cx, Empty, GoLink, LinkGo, MeDot, money, MoveMark, mToWon, PageFrame, PageHead, pct, Table, TeamCode, Time, WeekStep } from "../../parts";
 import { cardGo, type Go } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { PriceMove, PriceWeek } from "./fixtures";
@@ -9,9 +9,12 @@ import { weekPrices, WORDS } from "./words";
 /** A name opens the player's card, or the coach's. */
 export const cardOf = (row: PriceMove) => cardGo(row.id, row.role === "coach");
 
+/** How far a price moved, up or down, in whole won: in decimals, equal moves differ by rounding. */
+const moveWon = (row: PriceMove) => Math.abs(mToWon(row.nowM) - mToWon(row.wasM));
+
 /** A list's rows, the biggest move first, then the most owned (spec/12, Price changes). */
 export const biggestFirst = (rows: readonly PriceMove[]): PriceMove[] =>
-  [...rows].sort((a, b) => Math.abs(b.nowM - b.wasM) - Math.abs(a.nowM - a.wasM) || b.ownedPct - a.ownedPct);
+  [...rows].sort((a, b) => moveWon(b) - moveWon(a) || b.ownedPct - a.ownedPct);
 
 const COLUMNS: Column<PriceMove>[] = [
   {
@@ -76,7 +79,7 @@ export function PriceChangesPage({
               {WORDS.changed} <Time local={week.set.local} />
             </span>
           )}
-          {howPricesMove && <ArrowLink go={howPricesMove}>{WORDS.howPricesMove}</ArrowLink>}
+          {howPricesMove && <LinkGo go={howPricesMove}>{WORDS.howPricesMove}</LinkGo>}
         </div>
       )}
       <div className="price-changes__lists">

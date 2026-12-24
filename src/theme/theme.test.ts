@@ -1,7 +1,8 @@
 // @vitest-environment node
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { describe, expect, test } from "vitest";
+import { filesUnder } from "../../tests/support/files";
 import { game } from "./game";
 import { leagues, type League } from "./league";
 import { contrast } from "./contrast";
@@ -10,16 +11,9 @@ import { color, leagueOf, measure, size, themeCss, themeVars, tokensOf } from ".
 const SRC = join(import.meta.dirname, "..");
 const THEME = import.meta.dirname + sep;
 
-function files(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    return statSync(path).isDirectory() ? files(path) : [path];
-  });
-}
-
 const CODE = /\.(m?[jt]sx?|css)$/;
 /** Every source file under src/, and those outside src/theme/, which may hold no colour or size. */
-const SOURCES = files(SRC).filter((path) => CODE.test(path) && !/\.test\.[jt]sx?$/.test(path));
+const SOURCES = filesUnder(SRC).filter((path) => CODE.test(path) && !/\.test\.[jt]sx?$/.test(path));
 const OUTSIDE_THEME = SOURCES.filter((path) => !path.startsWith(THEME));
 
 /** Code with its comments taken out, so a comment may say `40px` or cite issue #135. */
@@ -115,13 +109,13 @@ test("focus always shows: the 2px signal ring on every control, and no input hid
 test("a target drawn under 24px is hit at 24 or more: .hit-target grows its area around its middle (plate.md, Accessibility; UI-057)", () => {
   expect(rule(".hit-target::after")).toMatch(/min-width: var\(--m-target\);\s*min-height: var\(--m-target\);/);
   expect(themeVars()).toContainEqual(["--m-target", "24px"]);
-  // Stats' sort heads, a Transfers tile's ×, Series' VOD (an ArrowLink), Points' `v HLE ›` and Home's `More ▾`.
+  // Stats' sort heads, a Transfers tile's ×, Series' VOD (a LinkGo), Points' `v HLE ›` and Home's `More ▾`.
   for (const [file, pattern] of [
     ["screens/stats/StatsPage.tsx", /className="stats__sort key-bare hit-target"/],
     ["screens/transfers/RiftSquad.tsx", /className="transfers__x hit-target"/],
-    ["parts/controls/ArrowLink.tsx", /className="arrow-link hover-line hit-target"/],
+    ["parts/controls/LinkGo.tsx", /className="link-go hover-line hit-target"/],
     ["screens/points/PointsCard.tsx", /className="points__card-go hover-line hit-target"/],
-    ["screens/home/StreamPanel.tsx", /className="home__picker-more key-bare quiet hit-target"/],
+    ["screens/home/Live.tsx", /className="home__picker-more key-bare quiet hit-target"/],
   ] as const) {
     expect(code(join(SRC, file)), file).toMatch(pattern);
   }
@@ -132,7 +126,7 @@ test("the links and tabs drawn under 24px on the desk are hit at 24 (plate.md, A
   // Series, Following and Price changes, and Help's pager.
   for (const [file, pattern] of [
     ["parts/display/SeriesList.tsx", /className="series-list__go hover-line hit-target"/],
-    ["screens/home/Side.tsx", /className="hover-line hit-target"/],
+    ["screens/home/side.tsx", /className="hover-line hit-target"/],
     ["screens/transfers/PlayerList.tsx", /cx\("transfers__tab hit-target"/],
     ["screens/transfers/PlayerList.tsx", /className="key-bare hit-target" aria-pressed/],
     ["screens/stats/StatsPage.tsx", /className="stats__name hover-line hit-target"/],
@@ -174,7 +168,7 @@ const PAIRS = [
   ["banner", "stage"],
   ["stageText", "stage"],
   ["onTilePlate", "tilePlate"],
-  ["text", "headBand"],
+  ["onHeadBand", "headBand"],
   ["bg", "add"],
   ["bg", "rise"],
 ] as const;
@@ -205,7 +199,25 @@ test("the type refuses a league map with a key missing or a key too many", () =>
 });
 
 test("a league with no map is an error, never another league's look", () => {
-  expect(() => leagueOf("LEC")).toThrow(/No theme for the league LEC/);
+  expect(() => leagueOf("LPL")).toThrow(/No theme for the league LPL/);
+});
+
+test("the LEC draws in its approved colours (docs/design/approved/regions/lec.css; Craig, 29 Nov 2026)", () => {
+  const css = readFileSync(join(SRC, "../docs/design/approved/regions/lec.css"), "utf8");
+  // The picture's names for the tokens the app names by their job.
+  const APP_NAME: Record<string, string> = { gold: "ink", "on-gold": "on-ink", wordmark: "ink" };
+  const approved = [...css.matchAll(/--([\w-]+): (#[0-9A-F]{6})/g)].map(([, name = "", value = ""]) => [`--${APP_NAME[name] ?? name}`, value]);
+  expect(approved).toHaveLength(14);
+  const drawn = themeVars(tokensOf(leagueOf("LEC")));
+  for (const token of approved) expect(drawn).toContainEqual(token);
+});
+
+/** Every rule that fills with the title band's colour sets its words' colour with it: the LEC's band is teal, its words dark. */
+test("words on a title band are drawn in the band's own word colour", () => {
+  const bare = SOURCES.filter((path) => path.endsWith(".css")).flatMap((path) =>
+    [...code(path).matchAll(/([^{}]+)\{([^}]*background: var\(--head-band\)[^}]*)\}/g)].filter(([, , body = ""]) => !body.includes("color: var(--on-head-band)")).map(([, selector = ""]) => selector.trim()),
+  );
+  expect(bare).toEqual([]);
 });
 
 /** The colour a rule in a stylesheet draws a property with, from its token: `border: … var(--mid)` gives mid's hex. */

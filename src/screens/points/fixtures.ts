@@ -5,6 +5,7 @@
 
 import type { Ownership } from "../../../convex/gameweeks/starAndFlop";
 import { pickFlop, pickKillers, pickStars } from "../../../convex/gameweeks/yourWeek";
+import { SEASON_DATA } from "../../../shared/region";
 import { MY_LEAGUES, MY_OVERALL } from "../../fixtures/myLeagues";
 import { playedFromSide, seriesById } from "../../fixtures/series";
 import {
@@ -14,7 +15,7 @@ import {
   countedGames,
   figuresOf,
   gameAt,
-  SAMPLE_MANAGER,
+  MANAGER,
   MY_PLAYERS,
   playerId,
   POINTS_SQUAD,
@@ -27,22 +28,22 @@ import {
   WEEK2_SERIES,
   WEEK3_GAMES,
   WEEK3_SERIES_AT_POINTS,
-  YOUR_WEEK_PICKS,
   type GameDetail,
   type Played,
   type PointsPick,
   type Series,
 } from "../../fixtures/week3";
-import { count, ordinal, sum, weekLine, weekSteps } from "../../parts";
+import { count, sum, weekLine, weekSteps } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import { flexPlays } from "../../rift";
 import { EVERYONE, statsOf, weekPointsOf } from "../../fixtures/players";
 import { TOP_MANAGER } from "../../fixtures/managers";
 import { hangulOf } from "../../fixtures/rosters";
-import type { PointsData, PointsPlayer, PointsSeries, PointsStarter, WeekPick } from "./types";
+import type { PointsData, PointsPlayer, PointsStarter, StartedSeries, WeekPick } from "./types";
 
-function seriesOf(list: readonly Series[], pick: PointsPick, played: Played[number], details: GameDetail[] = []): PointsSeries {
+function seriesOf(list: readonly Series[], pick: PointsPick, played: Played[number], details: GameDetail[] = []): StartedSeries {
   const row = seriesById(list, played.id);
+  if (row.state === "next") throw new Error(`Series ${row.id} has not been played`);
   const side = playedFromSide(row, pick.team);
   const counted = countedGames(played.games);
   const games = played.games.map((points, index) => {
@@ -82,6 +83,7 @@ function playerOf(list: readonly Series[], pick: PointsPick, games: Record<strin
     points: pick.subbedOut ? undefined : sum(series.map((s) => s.points)),
     // No week here plays a Bench Boost or makes an auto-sub, so only the seven count.
     counts: pick.slot !== "bench",
+    satOut: series.length === 0,
     series,
   };
 }
@@ -114,9 +116,9 @@ function yourWeekOf(played: readonly PointsStarter[], others: readonly Other[]):
   });
   const flop = pickFlop(mine);
   return [
-    ...pickStars(mine, YOUR_WEEK_PICKS).map(line("Star")),
+    ...pickStars(mine, SEASON_DATA.settings.yourWeek.picks).map(line("Star")),
     ...(flop ? [line("Flop")(flop)] : []),
-    ...pickKillers(others.map((o) => row(o.name, o.points, o.ownedPct)), YOUR_WEEK_PICKS).map(line("Killer")),
+    ...pickKillers(others.map((o) => row(o.name, o.points, o.ownedPct)), SEASON_DATA.settings.yourWeek.picks).map(line("Killer")),
   ];
 }
 
@@ -172,22 +174,23 @@ function pointsWeek(facts: WeekFacts, latest: number): PointsData {
     return [{ ...player, slot: pick.slot, plays, points: captained(player.points), captain }];
   });
   const live = list.find((s) => s.state === "live");
+  const { average, highest } = figuresOf(facts.week);
   return {
-    teamName: SAMPLE_MANAGER.teamName,
-    hangul: SAMPLE_MANAGER.hangul,
+    team: MANAGER.team,
+    hangul: MANAGER.hangul,
     week: weekNav(facts.week, latest),
     weekNumber: facts.week,
     total: sum(starters.map((p) => p.points ?? 0)),
     final: list.every((s) => s.state === "final"),
-    ...figuresOf(facts.week),
-    highestBy: TOP_MANAGER.id,
+    average,
+    highest: { points: highest, by: TOP_MANAGER.id },
     live: live?.liveGame ? { home: live.home, away: live.away, game: live.liveGame } : undefined,
     starters,
     bench: squad.filter((p) => p.slot === "bench").map((p) => playerOf(list, p, games)),
     yourWeek: yourWeekOf(starters.filter((p) => p.points !== undefined), othersIn(facts.week)),
     leagues: [
       { name: "Overall", tier: MY_OVERALL.tier, rank: count(MY_OVERALL.rank), move: MY_OVERALL.move },
-      ...MY_LEAGUES.map((l) => ({ name: l.name, rank: l.kind === "private" ? ordinal(l.rank) : count(l.rank), move: l.move })),
+      ...MY_LEAGUES.map((l) => ({ name: l.name, rank: count(l.rank), move: l.move })),
     ],
     tierGaps: { promote: { points: 6, tier: { tier: "diamond", division: 4 } }, demote: { points: 5, tier: { tier: "emerald", division: 2 } } },
     series: list,

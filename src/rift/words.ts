@@ -1,11 +1,13 @@
-// The Rift's words, named once. Every word a player reads in the Rift view and Card view lives here.
+// The Rift's words, named once. Every word a player reads in the Rift view and Card view lives here,
+// with those the squad's screens share.
 
+import { HEADS } from "../parts";
 import type { Mark } from "./MarkBadge";
 import type { PersonRole, RoleKey, SlotKey } from "./roles";
 
 export const WORDS = {
   /** The bench bar's head. */
-  bench: "Bench",
+  bench: HEADS.bench,
   /** The player panel's foot, to his card. */
   fullStats: "Full stats",
 } as const;
@@ -20,6 +22,50 @@ export const ROLE_NAME: Record<SlotKey, string> = {
   flex: "Flex",
   coach: "Coach",
 };
+
+/** A role's players as a group: `Tops`. */
+export const ROLE_PLURAL: Record<PersonRole, string> = {
+  top: "Tops",
+  jng: "Junglers",
+  mid: "Mids",
+  bot: "Bots",
+  sup: "Supports",
+  coach: "Coaches",
+};
+
+/** `10 mids`: who a season rank is among. */
+export const rankedAmong = (n: number, role: PersonRole) => `${n} ${ROLE_PLURAL[role].toLowerCase()}`;
+
+/** The words more than one of the squad's screens shows. */
+export const SQUAD_WORDS = {
+  save: "Save team",
+  fullCard: "Full card",
+  last3: "Last 3",
+  next3: "Next 3",
+} as const;
+
+/** The words both player lists show, Transfers' and the front door's, with each page's third view. */
+export const LIST_WORDS = {
+  listView: "List view",
+  players: "Players",
+  allRoles: "All roles",
+  search: "Find a player",
+  all: "All",
+  noPlayers: "No players found",
+} as const;
+
+/** What a player list sorts by, each as its menu names it. */
+export const SORT_WORDS = { points: "Points", price: "Price", owned: "Owned" } as const;
+export type SortKey = keyof typeof SORT_WORDS;
+
+/** `Sort: Points ▾`. */
+export const sortLabel = (sort: string) => `Sort: ${sort} ▾`;
+
+/** `Team: All ▾`. */
+export const teamLabel = (team: string) => `Team: ${team} ▾`;
+
+/** `Buy Chovy`, `Pick Chovy`, `Remove Zeus`: a key's name for a reader. */
+export const keyFor = (key: string, name: string) => `${key} ${name}`;
 
 /** The two ways a squad is drawn: the Rift view first. */
 export const VIEWS = ["Rift view", "Card view"] as const;

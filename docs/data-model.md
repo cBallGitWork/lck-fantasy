@@ -28,7 +28,7 @@ and later another league are rows, not code.
 | `teams` | an LCK team | name, short code, crest |
 | `players` | a person | handle (Faker, his first name, which picks name), his latest name once renamed, real name, country, the feed's ids |
 | `contracts` | a player at a team for a spell | player, team, role, from, to, starter or substitute |
-| `series` | one Bo3 or Bo5 | stage, the two teams, scheduled start (UTC), state (to come, live, final), score in games, winner; a forfeit's start as an admin entered it, with no game |
+| `series` | one Bo3 or Bo5 | stage, the two teams, scheduled start (UTC), state (to come, live, final), score in games, winner; its start, a forfeit's as an admin entered it, with no game; how many times its stats have been stored |
 | `games` | one game in a series | series, game number, sides (blue, red), length in seconds, winner, patch |
 | `gameLineups` | who played a game | game, player, team, role, champion |
 
@@ -52,7 +52,7 @@ Notes:
 
 | Table | One row is | Key fields |
 |---|---|---|
-| `gameweeks` | one round of the fantasy game | season, number, split, deadline (UTC), first and last series, state (to come, live, final), the settings and stages it ran under (kept from its deadline) |
+| `gameweeks` | one round of the fantasy game | season, number, split, deadline (UTC), first and last series, state (to come, live, final), the settings and stages it ran under (kept from its deadline), whether every entry's points are in, and which series, each at which storing, those points count |
 
 - A gameweek is a list of series, not a date range worked out in code. An admin can move a
   series between gameweeks, which covers postponements.
@@ -70,7 +70,7 @@ Notes:
 |---|---|---|
 | `gameStats` | one player in one game, as the feed sent it | game, player, kills, deaths, assists, CS, gold, gold difference at 15, CS difference at 15, plus the raw payload |
 | `liveFrames` | the latest live reading for a game in play | the feed's game id, season, state (polling, finished, down), read at, the reading so far for each player |
-| `scheduledSeries` | a series from lolesports.com's league page, stored before it starts | season, its id there, scheduled start, its games' feed ids, state (to come, reading, stopped) |
+| `scheduledSeries` | a series from lolesports.com's league page, stored before it starts | season, its id there, its two teams' codes (none until settled), scheduled start, the games each side has won and how many it is the best of, its games' feed ids, state (to come, reading, stopped) |
 | `scoringRules` | one toggle of the scoring | season, stat, role, the rule (per N, threshold, bonus), points, on or off |
 | `seriesPoints` | one player's points for one series | series, player, points, the breakdown line by line, provisional or final |
 
@@ -93,10 +93,13 @@ Notes:
 | `transfers` | one player out, one in | entry, gameweek, which confirm, out, in, prices, the out player's buy price, the squad and armband just before the confirm (its Undo puts them back); free or a hit (−6) is worked out from the gameweek's rows, never stored |
 | `buffPlays` | a buff used | entry, gameweek, buff |
 | `prices` | a player's price over time | player, season, from gameweek, price in won, academy or not, set by a price move or an admin |
-| `entryGameweeks` | an entry's result for a gameweek | season, entry, gameweek, points after hits, the points hits took off, live or final when scored, the tie chain's regular transfers, Captain points and team value; rank and the auto-subs made come later |
+| `entryGameweeks` | an entry's result for a gameweek | season, entry, gameweek, points after hits, the points hits took off, live or final when scored, the tie chain's regular transfers, Captain points and team value at its deadline; rank and the auto-subs made come later |
 | `leagues` | a mini-league | name, kind (overall, country, supporter, private, Legend, Rise), join code |
 | `leagueEntries` | an entry in a league | league, entry, joined from gameweek |
 | `deadlineTiers` | an entry's Overall tier at a gameweek's deadline | season, gameweek, entry, tier |
+| `seasonFinishes` | an entry's final place in a season that has ended | season, entry, manager, final Overall rank, tier and division; kept as the season's last gameweek turns final |
+| `weekFigures` | a gameweek's figures over every manager | season, gameweek, how many score in it, the Average, the average Captain, the Highest and whose (none before anyone has scored), and each pick's points, managers counting and weight with multipliers; counted at the deadline, then with each storing of points |
+| `weekStats` | a gameweek's counts for Stats | season, gameweek, how many managers, and each pick's owners, games, series, points and each line's count, its final series alone; stored with `weekFigures` |
 | `tierPicks` | Overall's Captains and buffs by tier for a gameweek | season, gameweek, the ten rows |
 | `priceMoves` | a gameweek's price move, run once after its deadline | season, gameweek, when, how many prices moved |
 | `accountWrites` | one write an account made, inside its limit's window | account, kind (saves, transfers, leagues, new teams), when; older rows are deleted as it goes |

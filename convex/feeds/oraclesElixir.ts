@@ -3,6 +3,7 @@
 import Papa from "papaparse";
 import type { PlayerRole } from "../squads/squad";
 import type { SeriesGame } from "../world/series";
+import { addTo } from "../../shared/addTo";
 
 export type OeRow = Record<string, string>;
 
@@ -10,6 +11,8 @@ export type OeRow = Record<string, string>;
 const OE_POSITIONS: Record<string, PlayerRole> = { top: "top", jng: "jungle", mid: "mid", bot: "bot", sup: "support" };
 const OE_TEAM_POSITION = "team";
 const PLAYERS_PER_GAME = 10;
+/** The file's `datacompleteness` for a game with every stat in; else "partial". */
+const OE_COMPLETE = "complete";
 /** The file's multikill columns, biggest first, with the size each counts. */
 const MULTIKILL_COLUMNS: [string, number][] = [["pentakills", 5], ["quadrakills", 4], ["triplekills", 3], ["doublekills", 2]];
 
@@ -75,8 +78,7 @@ export function oeGames(rows: readonly OeRow[], league: string): OeGame[] {
   const byGame = new Map<string, OeRow[]>();
   for (const row of rows) {
     if (row.league !== league) continue;
-    const id = text(row, "gameid");
-    byGame.set(id, [...(byGame.get(id) ?? []), row]);
+    addTo(byGame, text(row, "gameid"), row);
   }
   return [...byGame.entries()].map(([gameId, gameRows]) => oeGame(gameId, gameRows));
 }
@@ -96,6 +98,9 @@ export function sides(game: OeGame): [blue: OeTeamGame, red: OeTeamGame] {
   return [blue, red];
 }
 
+/** Whether the file marks a game complete, from its rows. */
+export const markedComplete = (rows: readonly OeRow[]) => rows[0]?.datacompleteness === OE_COMPLETE;
+
 /** One game from its rows, ten players' and two teams', as the file or a stored copy holds them. */
 export function oeGame(gameId: string, rows: readonly OeRow[]): OeGame {
   const teamRows = rows.filter((row) => row.position === OE_TEAM_POSITION);
@@ -107,11 +112,11 @@ export function oeGame(gameId: string, rows: readonly OeRow[]): OeGame {
   return {
     gameId,
     league: text(first, "league"),
-    startedAt: utc(text(first, "date")),
+    startedAt: rowStart(first),
     gameNumber: num(first, "game"),
     patch: text(first, "patch"),
     lengthSeconds: num(first, "gamelength"),
-    complete: text(first, "datacompleteness") === "complete",
+    complete: text(first, "datacompleteness") === OE_COMPLETE,
     teams: [toTeam(teamRows[0]!), toTeam(teamRows[1]!)],
     players: playerRows.map(toPlayer),
   };
@@ -169,6 +174,9 @@ export function num(row: OeRow, column: string): number {
 function flag(row: OeRow, column: string): boolean {
   return num(row, column) === 1;
 }
+
+/** The start of the game a row is of, in ms since the epoch. */
+export const rowStart = (row: OeRow): number => utc(text(row, "date"));
 
 function utc(date: string): number {
   const ms = Date.parse(`${date.replace(" ", "T")}Z`);

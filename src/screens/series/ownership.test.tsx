@@ -2,7 +2,7 @@
 // Each player's effective ownership, and who to root for before and during the series (spec/12,
 // Series page; Craig, 9 Dec 2026).
 import { describe, expect, test } from "vitest";
-import { SAMPLE_MANAGER } from "../../fixtures/week3";
+import { MANAGER } from "../../fixtures/week3";
 import { html, plain } from "../../testing/render";
 import { MINUS } from "../../parts";
 import { Ownership, rootFor } from "./Board";
@@ -12,10 +12,10 @@ import { StatsBoard } from "./StatsBoard";
 import type { Person } from "./types";
 import { WORDS } from "./words";
 
-const account = SAMPLE_MANAGER.teamName;
+const account = MANAGER.team;
 
 /** A person at an effective ownership, with your stake in him. */
-const at = (eoPct: number, stake?: number): Person => ({ id: "x", name: "X", hangul: "X", eoPct, stake });
+const at = (eoPct: number, stake?: number): Person => ({ id: "x", name: "X", eoPct, stake });
 
 /** The name cell's ownership line for `name`, as text. */
 const ownershipOf = (out: string, name: string) => {

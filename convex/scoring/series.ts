@@ -9,9 +9,16 @@ export interface SeriesRules {
   coachSeriesLoss: number;
 }
 
+/** The games of a series that score, by index: its best, the earlier of two that tie. */
+export function bestGames(gamePoints: readonly number[], { bestGames: count }: Pick<SeriesRules, "bestGames">): Set<number> {
+  const best = gamePoints.map((points, index) => ({ points, index })).sort((a, b) => b.points - a.points);
+  return new Set(best.slice(0, count).map((game) => game.index));
+}
+
 /** A player's series: the sum of his best games. One who played fewer scores what he played. */
 export function playerSeriesPoints(gamePoints: number[], rules: SeriesRules): number {
-  return sum([...gamePoints].sort((a, b) => b - a).slice(0, rules.bestGames));
+  const best = bestGames(gamePoints, rules);
+  return sum(gamePoints.filter((_, index) => best.has(index)));
 }
 
 /** The coach's series: its best games, plus the win or loss points. */

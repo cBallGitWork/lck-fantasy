@@ -1,16 +1,17 @@
 import { useId } from "react";
-import { BASE_REACH, COURT, COURT_RINGS, FADE, FIELD, LANES, PIT_R, PITS, PLAN, RIVER, STANDING, WALLS, WELL_R, type Point, type Side } from "./riftPlan";
+import { BASE_REACH, COURT, COURT_RINGS, FADE, FIELD, LANES, PIT_R, PITS, PLAN, RIVER, STANDING, WALLS, WELL_R, type Side } from "./riftPlan";
+import type { RiftPoint } from "./slots";
 import "./RiftMap.css";
 
 const SIDES: readonly Side[] = ["blue", "red"];
 
-const points = (ring: string): Point[] => ring.split(" ").map((p) => p.split(",").map(Number) as unknown as Point);
+const points = (ring: string): RiftPoint[] => ring.split(" ").map((p) => p.split(",").map(Number) as unknown as RiftPoint);
 const tenth = (v: number) => Math.round(v * 10) / 10;
 
 /** A closed shape through a ring of points, each corner rounded by up to `r`. */
 function soft(ring: string, r: number): string {
   const pts = points(ring);
-  const toward = (p: Point, q: Point) => {
+  const toward = (p: RiftPoint, q: RiftPoint) => {
     const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
     const k = Math.min(r, d / 2) / d;
     return `${tenth(p[0] + (q[0] - p[0]) * k)} ${tenth(p[1] + (q[1] - p[1]) * k)}`;
@@ -18,8 +19,8 @@ function soft(ring: string, r: number): string {
   return (
     pts
       .map((p, i) => {
-        const before = pts[(i + pts.length - 1) % pts.length] as Point;
-        const after = pts[(i + 1) % pts.length] as Point;
+        const before = pts[(i + pts.length - 1) % pts.length] as RiftPoint;
+        const after = pts[(i + 1) % pts.length] as RiftPoint;
         return `${i ? "L" : "M"}${toward(p, before)} Q${p[0]} ${p[1]} ${toward(p, after)}`;
       })
       .join(" ") + " Z"
@@ -29,10 +30,10 @@ function soft(ring: string, r: number): string {
 /** The whole square with each wall a hole in it (even-odd), so the walls show the dark under them. */
 const OPEN_PATH = `M0 0 H${PLAN} V${PLAN} H0 Z ${WALLS.map((w) => soft(w, 4)).join(" ")}`;
 const RIVER_PATHS = RIVER.map((r) => soft(r, 5));
-const inBase = ([x, y]: Point) => Object.values(COURT).some(({ centre }) => Math.hypot(x - centre[0], y - centre[1]) < BASE_REACH);
+const inBase = ([x, y]: RiftPoint) => Object.values(COURT).some(({ centre }) => Math.hypot(x - centre[0], y - centre[1]) < BASE_REACH);
 
 /** A tower as the minimap shows it in play: a small shield. */
-const shield = ([x, y]: Point) => `M${x - 6} ${y - 7} H${x + 6} V${y + 1} Q${x + 6} ${y + 6} ${x} ${y + 8} Q${x - 6} ${y + 6} ${x - 6} ${y + 1} Z`;
+const shield = ([x, y]: RiftPoint) => `M${x - 6} ${y - 7} H${x + 6} V${y + 1} Q${x + 6} ${y + 6} ${x} ${y + 8} Q${x - 6} ${y + 6} ${x - 6} ${y + 1} Z`;
 
 /**
  * Summoner's Rift, drawn from the game's own minimap as the approved picture draws it

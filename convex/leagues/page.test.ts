@@ -1,12 +1,13 @@
 import { describe, expect, test } from "vitest";
 import { api } from "../_generated/api";
 import { refusal } from "../refusal.setup";
+import { setWriteLimit } from "../signIn/writeLimits.setup";
 import { signedInAs } from "../test.setup";
 import { LCK_2027 } from "../world/season";
+import { LCK } from "../world/season.fixture";
 import { as, entryOf, passDeadlines, setLeagueCaps, store, world } from "./store.setup";
 
 const page = api.leagues.page;
-const LCK = { competition: LCK_2027.competition.name, year: LCK_2027.year };
 
 /** Craig's Pub League with Sam in it. */
 async function pub() {
@@ -36,14 +37,13 @@ describe("the Leagues page's list (spec/08, The Leagues page)", () => {
     });
   });
 
-  test("the maker is marked, and a new league counts from this gameweek or a later one", async () => {
+  test("the maker is marked, and a new league counts from the next gameweek open or a later one", async () => {
     const { t, asCraig } = await pub();
     await passDeadlines(t, 3);
     const read = (await asCraig.query(page.myLeagues, LCK))!;
     expect(read.leagues.at(-1)).toMatchObject({ kind: "private", maker: true });
     expect(read.gameweek).toEqual({ number: 3, deadlinePassed: true });
-    expect(read.startChoices[0]?.gameweek).toBe(3);
-    expect(read.startChoices.map((choice) => choice.gameweek)).not.toContain(2);
+    expect(read.startChoices.map((choice) => choice.gameweek)).toEqual([4]);
   });
 
   test("nobody signed in, or signed in with no team in the season: no list", async () => {
@@ -99,6 +99,24 @@ describe("private league actions from the page act for the signed-in account's o
     expect(await refusal(stranger.mutation(page.joinLeague, { ...LCK, code }))).toEqual({ rule: "noTeam" });
     expect(await refusal(stranger.mutation(page.deleteLeague, { ...LCK, league }))).toEqual({ rule: "noTeam" });
     expect(await t.run((ctx) => ctx.db.query("leagueEntries").collect())).toEqual(before);
+  });
+
+  test("every action counts one league write, and is refused at the limit (#617)", async () => {
+    const { t, sam, asCraig, asSam, league, code } = await pub();
+    const writes = () => t.run(async (ctx) => (await ctx.db.query("accountWrites").collect()).filter((row) => row.kind === "leagues").length);
+    const before = await writes();
+    await asCraig.mutation(page.renameLeague, { ...LCK, league, name: "Bar League" });
+    expect(await writes()).toBe(before + 1);
+    await setWriteLimit(t, "leagues", { count: 0, perHours: 1 });
+    const actions = [
+      asCraig.mutation(page.createLeague, { ...LCK, name: "Two", startGameweek: 1 }),
+      asSam.mutation(page.joinLeague, { ...LCK, code }),
+      asCraig.mutation(page.renameLeague, { ...LCK, league, name: "Again" }),
+      asCraig.mutation(page.removeFromLeague, { ...LCK, league, member: sam }),
+      asCraig.mutation(page.deleteLeague, { ...LCK, league }),
+      asSam.mutation(page.leaveLeague, { ...LCK, league }),
+    ];
+    for (const action of actions) expect(await refusal(action)).toMatchObject({ rule: "tooManyWrites", kind: "leagues" });
   });
 
   test("a league made from the page has the signed-in entry as its maker", async () => {

@@ -2,6 +2,7 @@
 // job that stops running, or fails, emails Craig. The ping URL is the deployment's setting, never code.
 import { errorText } from "../helpers";
 import { MS_PER_SECOND } from "../../shared/time";
+import { fetchOk } from "./fetchOk";
 
 /** The deployment setting holding the project's ping URL (`https://hc-ping.com/<ping key>`), as the
  *  pipeline's secret is named. Unset, no job pings, so only the deployment it is set on is watched. */
@@ -11,6 +12,7 @@ export const JOB_CHECKS = {
   scheduleRead: "flol-schedule-read",
   settledStats: "flol-settled-stats",
   priceMoves: "flol-price-moves",
+  finishWeeks: "flol-finish-weeks",
 } as const;
 /** How long a ping may take, so a slow Healthchecks holds up no job. */
 const PING_TIMEOUT_MS = 10 * MS_PER_SECOND;
@@ -22,8 +24,7 @@ async function ping(slug: string, failure?: string) {
   if (!base) return;
   const url = `${base}/${slug}${failure === undefined ? "" : "/fail"}?create=1`;
   try {
-    const response = await fetch(url, { method: "POST", body: failure ?? "", signal: AbortSignal.timeout(PING_TIMEOUT_MS) });
-    if (!response.ok) throw new Error(`Healthchecks answered ${response.status}`);
+    await fetchOk(url, "Healthchecks", PING_TIMEOUT_MS, { method: "POST", body: failure ?? "" });
   } catch (e) {
     console.error(`The ${slug} ping didn't reach Healthchecks: ${errorText(e)}`);
   }

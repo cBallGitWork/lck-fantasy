@@ -1,5 +1,5 @@
-// The end-of-season report (spec/10, The road to launch, step 1; Craig, 19 Nov 2026, #401): the alerts
-// left open by kind, the points mismatches the check raised, and the price spread and moves. Read from
+// The end-of-season report (spec/10, The road to launch, step 1; Craig, 19 Nov 2026, #401): the season's
+// alerts left open by kind, and the site's own, the points mismatches the check raised, and the price spread and moves. Read from
 // a stored season on the admin section's Report tab: the season being played, or one its picker names
 // (spec/15; Craig, 10 Dec 2026).
 import { v } from "convex/values";
@@ -8,8 +8,7 @@ import { gameweeksOf } from "../gameweeks/gameweek";
 import { competitionByName, priceRowsOf } from "../world/season";
 import { SIM_PLAN } from "../world/simSeason";
 import { requireAdmin } from "./access";
-import type { AlertKind } from "./alertKinds";
-import { mismatchCount, openAlertCounts } from "./alerts";
+import { mismatchCount, openAlertCounts, type AlertCounts } from "./alerts";
 import { isSim } from "./clock";
 import { priceSpread, type PriceSpread } from "./priceSpread";
 
@@ -26,7 +25,9 @@ export interface SeasonReport {
   year: number | null;
   /** Every season the competition has stored, newest first: the picker's choices. */
   seasons: ReportSeason[];
-  openAlerts: Record<AlertKind, number>;
+  /** The season's alerts still open, and those of no season, such as a page that broke. */
+  openAlerts: AlertCounts;
+  siteAlerts: AlertCounts;
   mismatches: number;
   prices: PriceSpread;
 }
@@ -44,7 +45,6 @@ export const seasonReport = query({
   args: { competition: v.string(), year: v.optional(v.number()) },
   handler: async (ctx, { competition: name, year }): Promise<SeasonReport> => {
     await requireAdmin(ctx);
-    const alerts = { openAlerts: await openAlertCounts(ctx), mismatches: await mismatchCount(ctx) };
     const competition = await competitionByName(ctx, name);
     const stored =
       competition === null
@@ -57,14 +57,17 @@ export const seasonReport = query({
     const seasons = stored.map((s) => ({ year: s.year, sim: isSimSeason(name, s.year) }));
     const season = year === undefined ? seasonBeingPlayed(name, stored, isSim()) : stored.find((s) => s.year === year);
     if (year !== undefined && season === undefined) throw new Error(`No ${name} ${year} season is stored.`);
-    if (season === undefined) return { season: null, year: null, seasons, ...alerts, prices: priceSpread([], []) };
+    const { season: openAlerts, site: siteAlerts } = await openAlertCounts(ctx, season?._id);
+    if (season === undefined) return { season: null, year: null, seasons, openAlerts, siteAlerts, mismatches: 0, prices: priceSpread([], []) };
     const gameweeks = await gameweeksOf(ctx, season._id);
     const prices = await priceRowsOf(ctx, season._id);
     return {
       season: `${name} ${season.year}`,
       year: season.year,
       seasons,
-      ...alerts,
+      openAlerts,
+      siteAlerts,
+      mismatches: await mismatchCount(ctx, season._id),
       prices: priceSpread(prices, gameweeks.map((gw) => gw.number)),
     };
   },

@@ -5,9 +5,10 @@ import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import schema from "../schema";
 import { modules } from "../test.setup";
-import { ALERT_EMAIL_LOST_AFTER_MS, ALERT_EMAIL_TRIES, EMAIL_SETTINGS } from "../outbound/email";
+import { ALERT_EMAIL_LOST_AFTER_MS, ALERT_EMAIL_TRIES } from "../outbound/email";
+import { emailSettings } from "../outbound/email.setup";
 import { MS_PER_DAY } from "../../shared/time";
-import { raiseAlert, type AlertHome } from "./alerts";
+import { hasOpenAlert, raiseAlert, type AlertHome } from "./alerts";
 
 const LCK: AlertHome = { region: "Korea", timeZone: "Asia/Seoul" };
 const LEC: AlertHome = { region: "EMEA", timeZone: "Europe/Berlin" };
@@ -25,7 +26,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(T0);
   vi.spyOn(console, "error").mockImplementation(() => {});
-  for (const [name, value] of [[EMAIL_SETTINGS.key, "re_test"], [EMAIL_SETTINGS.admin, "a@example.com"], [EMAIL_SETTINGS.from, "f@example.com"]] as const) vi.stubEnv(name, value);
+  emailSettings();
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -111,5 +112,16 @@ describe("an alert's email", () => {
     const rows = await t.run((ctx) => ctx.db.query("alerts").collect());
     expect(rows.map((row) => row.email)).toEqual(["pending", undefined, "pending"]);
     expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("an alert naming the same", () => {
+  test("is matched name by name: a page with a comma in its address isn't two names", async () => {
+    const t = convexTest(schema, modules);
+    const open = await t.run(async (ctx) => {
+      await raiseAlert(ctx, { kind: "feedDown", message: "Down", names: ["a,b"] }, LCK);
+      return { same: await hasOpenAlert(ctx, "feedDown", ["a,b"]), two: await hasOpenAlert(ctx, "feedDown", ["a", "b"]), otherKind: await hasOpenAlert(ctx, "priceMove", ["a,b"]) };
+    });
+    expect(open).toEqual({ same: true, two: false, otherKind: false });
   });
 });

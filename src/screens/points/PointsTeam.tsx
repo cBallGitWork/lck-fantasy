@@ -1,91 +1,92 @@
-import { photoOf } from "../../fixtures/photos";
-import { against, DOT, NONE, pointsOf, pointsOrNone } from "../../parts";
-import { Lineup, Rift, RIFT_SLOTS, Tile } from "../../rift";
-import type { PointsPlayer, PointsSeries, PointsStarter } from "./types";
+import { against, captainHint, cx, DOT, Hint, HINTS, NONE, pointsOrNone, StarterSlot } from "../../parts";
+import { ROLE_NAME, RoleIcon } from "../../rift";
+import { PlayerWeek } from "./PointsCard";
+import "./PointsTeam.css";
+import type { PointsPlayer, PointsStarter } from "./types";
 import { stillToPlay, WORDS } from "./words";
 
 /**
- * A Rift tile's band (approved/points/, What binds 2): the week's total alone; with a series still to
- * come, the total so far and that opponent (`7, v GEN`). A live series is under way, so it shows the total alone.
+ * A slot's figure (approved/points/, What binds 3): the week's total; with a series still to come, the total
+ * so far and that opponent (`7, v GEN`). A live series is under way, so its figure is the total alone. Points that don't
+ * count, a bench player's with no auto-sub, are quiet.
  */
-export function TileTotal({ player }: { player: PointsPlayer }) {
+function SlotTotal({ player }: { player: PointsPlayer }) {
   const next = player.series.find((s) => s.state === "next");
   return (
-    <>
+    <span className={player.counts ? "num" : "points__off num"}>
       {pointsOrNone(player.points)}
       {next && <span className="points__next">{stillToPlay(next.opponent)}</span>}
-    </>
+    </span>
   );
 }
 
-/** Under a tile's total, every opponent of his week, played or to come: `v HLE, DK` (Craig, 24 Dec 2026); a dash where his team has none. */
-export function TileOpponents({ player: { series, satOut } }: { player: PointsPlayer }) {
-  if (satOut) return <>{WORDS.didntPlay}</>;
-  return <>{series.length > 0 ? against(series.map((s) => s.opponent)) : NONE}</>;
-}
-
-/** Each series' points after its opponent, as a lineup card shows them: `v HLE 12 · v DK 5`; a dash for one still to come. */
-export function SeriesLine({ series, satOut }: { series: PointsSeries[]; satOut: boolean }) {
-  if (satOut) return <>{WORDS.didntPlay}</>;
-  return (
-    <>
-      {series.map((s, i) => (
-        <span key={s.id}>
-          {i > 0 && DOT}
-          {against([s.opponent])} {s.state === "next" ? NONE : pointsOf(s.points)}
-        </span>
-      ))}
-    </>
-  );
-}
+/** Under a total, every opponent of his week, played or to come: `v HLE, DK` (Craig, 24 Dec 2026); a dash where his team has none. */
+const opponentsOf = ({ series }: PointsPlayer) => (series.length > 0 ? against(series.map((s) => s.opponent)) : NONE);
 
 interface TeamProps {
-  starters: PointsStarter[];
-  /** The player whose card is open. */
+  /** The player whose week a tap opened, by name: on a phone it opens under his row. */
   open?: string;
+  /** The player whose week shows under the lineup: the tapped one, the Captain before any tap. */
+  shown?: string;
   onOpen: (name: string) => void;
 }
 
-/** Rift view: each starter in his lane, his week's total on his band and his opponents under it. */
-export function PointsRift({ starters, open, onOpen }: TeamProps) {
+/** What a slot and a bench row share: the tap, the frame, the total over his opponents, or `Didn't play` once the week is over, and on a phone his week under his row. */
+const slotOf = (p: PointsPlayer, { open, shown, onOpen }: TeamProps) =>
+  ({
+    short: true,
+    team: p.team,
+    name: p.name,
+    total: <SlotTotal player={p} />,
+    ...(p.satOut ? { note: WORDS.didntPlay } : { under: opponentsOf(p) }),
+    state: p.name === shown ? "tapped" : undefined,
+    opens: p.name === open ? "open" : "closed",
+    onSelect: () => onOpen(p.name),
+  }) as const;
+
+/** The seven starters in one row, in role order (What binds 3 and 4): five roles, a small gap, then the Flex and the Coach. */
+export function Lineup({ starters, ...team }: TeamProps & { starters: PointsStarter[] }) {
   return (
-    <Rift>
+    <section className="points__slots" aria-label={WORDS.lineup}>
       {starters.map((p) => (
-        <Tile
-          key={p.slot}
-          slot={p.slot}
-          name={p.name}
-          team={p.team}
-          at={RIFT_SLOTS[p.slot]}
-          mark={p.mark}
-          points={<TileTotal player={p} />}
-          line={<TileOpponents player={p} />}
-          wholeLine
-          snug
-          selected={p.name === open}
-          onSelect={() => onOpen(p.name)}
-        />
+        <div key={p.slot} className={cx("points__slot", p.slot === "flex" && "points__slot--apart", p.name === team.shown && "points__slot--tapped")}>
+          <StarterSlot
+            {...slotOf(p, team)}
+            icon={<RoleIcon role={p.slot} solid unread />}
+            role={
+              p.plays ? (
+                <>
+                  <Hint line={HINTS.flex}>{ROLE_NAME[p.slot]}</Hint>
+                  {DOT}
+                  {ROLE_NAME[p.plays]}
+                </>
+              ) : (
+                ROLE_NAME[p.slot]
+              )
+            }
+            captain={p.mark === "C"}
+            captainLine={p.captain && captainHint(p.captain.by)}
+          />
+          {p.name === team.open && <PlayerWeek player={p} phone />}
+        </div>
       ))}
-    </Rift>
+    </section>
   );
 }
 
-/** Card view: the seven as the broadcast's lineup, each with his series and his points. */
-export function PointsCards({ starters, open, onOpen }: TeamProps) {
+/** The bench, one thin row under the player's week (What binds 6): each in his order, his points at the row's end. */
+export function Bench({ bench, ...team }: TeamProps & { bench: PointsPlayer[] }) {
   return (
-    <Lineup
-      cards={starters.map((p) => ({
-        slot: p.slot,
-        plays: p.plays,
-        name: p.name,
-        team: p.team,
-        photo: photoOf(p.name),
-        mark: p.mark,
-        next: <SeriesLine series={p.series} satOut={p.satOut} />,
-        footer: <span className="points__card-points num">{pointsOrNone(p.points)}</span>,
-        selected: p.name === open,
-        onSelect: () => onOpen(p.name),
-      }))}
-    />
+    <section className="points__bench" aria-labelledby="points-bench">
+      <h2 className="points__label" id="points-bench">
+        {WORDS.bench}
+      </h2>
+      {bench.map((p, i) => (
+        <div key={p.name} className={cx("points__slot", p.name === team.shown && "points__slot--tapped")}>
+          <StarterSlot {...slotOf(p, team)} icon={<RoleIcon role={p.role} solid unread />} role={ROLE_NAME[p.role]} benchOrder={i + 1} />
+          {p.name === team.open && <PlayerWeek player={p} phone />}
+        </div>
+      ))}
+    </section>
   );
 }

@@ -98,6 +98,42 @@
   height: 100%;
 }
 
+/* Points' list (approved/points/): its rows closer together on a desk, and what stands for the time a step larger. */
+.series-mirror--tight .series-mirror__row {
+  min-height: var(--m-mirror-row-short);
+}
+/* As tall as it needs: a score with its tag under it makes its own row taller. */
+.series-mirror--tight .series-mirror__time {
+  height: auto;
+  padding: var(--s-1) 0;
+  font-size: var(--size-body);
+}
+.series-mirror--tight .series-mirror__starters:empty {
+  display: none;
+}
+/* In a window narrower than the top bar's one row its column is narrow: the codes' columns give way. */
+@media (max-width: 1240px) {
+  .series-mirror--tight .series-mirror__row {
+    grid-template-columns: var(--m-mirror-day) minmax(0, 1fr);
+  }
+  .series-mirror--tight .series-mirror__go {
+    grid-template-columns: minmax(0, 1fr) var(--m-crest-game) var(--m-mirror-time) var(--m-crest-game) minmax(0, 1fr);
+    grid-column: 2;
+    column-gap: var(--s-1);
+  }
+  .series-mirror--tight .series-mirror__code {
+    font-size: var(--size-body);
+  }
+}
+@media (max-width: 1000px) {
+  .series-mirror--tight .series-mirror__row {
+    min-height: var(--m-mirror-row);
+  }
+  .series-mirror--tight .series-mirror__go {
+    column-gap: var(--s-2);
+  }
+}
+
 /* A column a day (approved/pick-team/): the day over its rows, a thin rule between two days, each row at its own
    height under a rule across them all. Where the days don't all fit across, the last ones stand under the first at
    the same width; the rule at a line's left end is cut off. */
@@ -178,8 +214,19 @@
   }
 }
 @media (max-width: 600px) {
-  .series-mirror__row {
+  /* The codes' columns give way on the narrowest phone, so the row never runs past its block. */
+  .series-mirror__row,
+  .series-mirror--columns .series-mirror__row {
     position: relative;
+    grid-template-columns: var(--m-mirror-day) minmax(0, 1fr);
+  }
+  .series-mirror__go {
+    grid-template-columns: minmax(0, 1fr) var(--m-crest-game) var(--m-mirror-time) var(--m-crest-game) minmax(0, 1fr);
+    grid-column: 2;
+  }
+  .series-mirror--columns .series-mirror__go {
+    grid-template-columns: minmax(0, 1fr) var(--m-crest-cell) var(--m-mirror-time) var(--m-crest-cell) minmax(0, 1fr);
+    grid-column: 2;
   }
   .series-mirror__day-name {
     font-size: var(--size-small);

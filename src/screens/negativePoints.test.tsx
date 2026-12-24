@@ -54,8 +54,8 @@ const picker = { streams: STREAMS, picked: DEFAULT_STREAM, onPick: noop };
 const following = { onCheer: noop, onAccept: noop, onDecline: noop, onUnfollow: noop, onRemove: noop, onBlock: noop };
 
 test.each([
-  ["Points, a player's card open", <PointsPage data={belowZero(POINTS_FIXTURE)} view="Rift view" open="Faker" />],
-  ["Points in Card view", <PointsPage data={belowZero(POINTS_FIXTURE)} view="Card view" />],
+  ["Points, a player's week open", <PointsPage data={belowZero(POINTS_FIXTURE)} open="Faker" />],
+  ["Points, a bench player's week open", <PointsPage data={belowZero(POINTS_FIXTURE)} open="Cuzz" />],
   ["Perfect game", <PerfectGame game={belowZero(PERFECT_WEEK3)} view="Rift view" selected="flex" onSelect={noop} />],
   ["Perfect game in Card view", <PerfectGame game={belowZero(PERFECT_WEEK3)} view="Card view" />],
   ["Home, a series live", <Home data={belowZero(HOME_LIVE)} />],

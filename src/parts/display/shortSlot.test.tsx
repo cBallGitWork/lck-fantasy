@@ -6,7 +6,7 @@ import { describe, expect, test } from "vitest";
 import { cssFile, cssRule } from "../../testing/css";
 import { expectInOrder, html, noop, press, text } from "../../testing/render";
 import { themeVars } from "../../theme/tokens";
-import { CaptainState, FootPlayer, SaveBar, SeriesMirror, ShortCard, StarterSlot, SwapMark } from "..";
+import { CaptainState, CardFigureRow, CardHeadline, FootPlayer, SaveBar, SeriesMirror, ShortCard, StarterSlot, SwapIcon, SwapMark } from "..";
 
 const css = (part: string) => cssFile(import.meta.dirname, `${part}.css`);
 const px = (token: string) => themeVars().find(([name]) => name === token)?.[1];
@@ -93,7 +93,7 @@ describe("the short starter slot", () => {
 
 describe("the swap mark and Captain's state", () => {
   test("the swap mark is two arrows in a square of the frame's colour, said Can swap", () => {
-    expect(html(<SwapMark />)).toMatch(/^<span class="swap-mark" role="img" aria-label="Can swap"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="[^"]+"><\/path><\/svg><\/span>$/);
+    expect(html(<SwapMark />)).toMatch(/^<span class="swap-mark" role="img" aria-label="Can swap"><svg class="swap-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="[^"]+"><\/path><\/svg><\/span>$/);
     const mark = cssRule(css("SwapMark"), ".swap-mark");
     expect(mark).toContain("background: var(--frame);");
     expect(mark).toContain("color: var(--frame-ink);");
@@ -107,6 +107,29 @@ describe("the swap mark and Captain's state", () => {
   test("Captain as a state is the C, unread, then the word; another word names the second Captain", () => {
     expect(html(<CaptainState />)).toBe('<span class="captain-state"><span class="captain-mark captain-mark--state" aria-hidden="true">C</span>Captain</span>');
     expect(text(<CaptainState word="2nd Captain" />)).toBe("C2nd Captain");
+  });
+});
+
+describe("the card's headline and rows, shared with the full card", () => {
+  test("the full card's headline is the page's h1, his legal name after his role, his crest at the card's size", () => {
+    const out = html(<CardHeadline team="T1" name="Faker" role="Mid" price="₩18.5m" full={{ legalName: "Lee Sang-hyeok" }} />);
+    expect(out).toContain('<div class="short-card__who short-card__who--full">');
+    expect(out).toContain('<h1 class="short-card__name">');
+    expect(out).toContain('Mid<span class="short-card__legal">Lee Sang-hyeok</span>');
+    expect(out).toContain("width:var(--m-player-card-crest)");
+    const short = html(<CardHeadline team="T1" name="Faker" role="Mid" price="₩18.5m" />);
+    expect(short).toContain('<h2 class="short-card__name">');
+    expect(short).not.toMatch(/short-card__legal|short-card__who--full/);
+  });
+
+  test("a row is its label, figure and rank; tall on the full card", () => {
+    expect(text(<CardFigureRow label="Form" figure="18.3" rank="2nd" />)).toBe("Form18.32nd");
+    expect(html(<CardFigureRow label="Form" figure="18.3" tall />)).toContain("short-card__row--tall");
+    expect(html(<CardFigureRow label="Form" figure="18.3" />)).not.toContain("short-card__row--tall");
+  });
+
+  test("the swap arrows alone are a drawing a key can hold, unread", () => {
+    expect(html(<SwapIcon />)).toMatch(/^<svg class="swap-icon"[^>]*aria-hidden="true"/);
   });
 });
 

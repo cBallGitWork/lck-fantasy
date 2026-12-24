@@ -10,6 +10,7 @@ type LeagueColour =
   | "onInk"
   | "quiet"
   | "offInk"
+  | "offOnBar"
   | "bar"
   | "mine"
   | "rule"
@@ -71,6 +72,8 @@ const lck: League = {
     quiet: "#DEE1F3",
     /** An off key's words; a figure that doesn't count. */
     offInk: "rgba(222, 225, 243, 0.74)",
+    /** A figure that doesn't count, on the quiet tint (a dropped game in a player's week on Points). */
+    offOnBar: "rgba(222, 225, 243, 0.74)",
     /** The quiet tint: a row's ground, the phone's nav rows, small tiles and keys. */
     bar: "rgba(222, 225, 243, 0.1)",
     /** The lifted ground of a row that is yours. */
@@ -112,7 +115,7 @@ const lck: League = {
     /** The backdrop behind a page's head figure: the brush stroke's two tones. */
     motifA: "rgba(96, 82, 230, 0.62)",
     motifB: "rgba(222, 225, 243, 0.16)",
-    /** Series' quiet square, under a game's points and a scoring line's mark (approved/series/, What binds 7 and 12). */
+    /** The quiet square: Series', under a game's points and a scoring line's mark (approved/series/, What binds 7 and 12); Points', under a game's W or L and a group's mark (approved/points/). */
     seriesSquare: "#0E0B1D",
   },
   weight: { off: 600 },
@@ -132,6 +135,8 @@ const lec: League = {
      *  player card's own secondary navy, 4.6:1 there (plate.md, Accessibility). */
     quiet: "#13224F",
     offInk: "rgba(11, 18, 56, 0.9)",
+    /** The navy stays whole on the tint, to keep 4.5:1 at the ground's blue end: weight does the telling (approved/points/, What binds 16). */
+    offOnBar: "#0B1238",
     bar: "rgba(11, 18, 56, 0.1)",
     /** A pale fill here, never a dark plate. */
     mine: "rgba(255, 255, 255, 0.36)",

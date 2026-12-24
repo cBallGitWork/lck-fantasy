@@ -8,7 +8,9 @@ import "./OutlinedKey.css";
  * something, in its confirm sheet, with a `--down` edge (`Delete league`; plate.md, Parts). `small`:
  * a key on a table's row (Leagues' `Remove`). `tight`: a key in a narrow box, its words near its edge
  * (Leagues' `Create a league` and `Join a league`, side by side). `tall`: 48 high beside a row of big figures, 44 on a
- * phone (the front door's Reset and Auto-fill).
+ * phone (the front door's Reset and Auto-fill). `quiet`: the new look's quiet key, on
+ * the quiet tint with a thin rule over and under it and no edge at its sides, 44 high on a phone (the player card's
+ * `Sell`, a full card's `Close`).
  */
 export function OutlinedKey({
   children,
@@ -19,6 +21,8 @@ export function OutlinedKey({
   small = false,
   tight = false,
   tall = false,
+  quiet = false,
+  className,
 }: {
   children: ReactNode;
   onClick?: () => void;
@@ -30,12 +34,15 @@ export function OutlinedKey({
   small?: boolean;
   tight?: boolean;
   tall?: boolean;
+  quiet?: boolean;
+  /** The page's own class, where a row sets the key's size (Following's rows). */
+  className?: string;
 }) {
   const off = disabledReason !== undefined;
   const key = (
     <button
       type="button"
-      className={cx("outlined-key key-outlined", ends && "outlined-key--ends", small && "outlined-key--small", tight && "outlined-key--tight", tall && "outlined-key--tall", off && "key-off")}
+      className={cx("outlined-key key-outlined", ends && "outlined-key--ends", small && "outlined-key--small", tight && "outlined-key--tight", tall && "outlined-key--tall", quiet && "outlined-key--quiet", off && "key-off", className)}
       disabled={off}
       onClick={onClick}
       aria-label={label}

@@ -114,6 +114,13 @@ export const CARD_WORDS = {
   ownedPlace: (place: string) => `owned${DOT}${place}`,
   /** `+1,204 / −310 transfers this week`: the week's transfers in and out. */
   transfersThisWeek: (inOut: string) => `${inOut} transfers this week`,
+  /** The heads over a card's last series and its next, on the short card and the full one. */
+  last3: "Last 3 series",
+  next3: "Next 3 series",
+  /** After his points in a series: `10 pts`. */
+  pts: "pts",
+  /** Said once over a card's ranks: `Among 10 mids`. */
+  among: (group: string) => `Among ${group}`,
 } as const;
 
 /** The general leagues' names (spec/08): the one every manager is in, and a favourite team's (`T1 supporters`). */

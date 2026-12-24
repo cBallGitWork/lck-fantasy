@@ -44,6 +44,7 @@ export { plainOptions, Select } from "./controls/Select";
 export { ProviderMark } from "./display/ProviderMark";
 export {
   bestOf,
+  bestOfWords,
   count,
   gameNo,
   hitPts,
@@ -157,8 +158,8 @@ export { SeriesMirror, type MirrorSeries, type MirrorStarter } from "./display/S
 export { ShirtTile, takesPaleKeyline } from "./display/ShirtTile";
 export { StarterSlot, type SlotSeries, type SlotState } from "./display/StarterSlot";
 export { EmptySlot } from "./display/EmptySlot";
-export { SwapMark } from "./display/SwapMark";
-export { ShortCard, type ShortCardRow, type ShortCardSeries } from "./display/ShortCard";
+export { SwapIcon, SwapMark } from "./display/SwapMark";
+export { CardFigureRow, CardHeadline, ShortCard, type ShortCardRow, type ShortCardSeries } from "./display/ShortCard";
 export { FootPlayer } from "./display/FootPlayer";
 export { WarningBar } from "./display/WarningBar";
 export { WarningTriangle } from "./display/WarningTriangle";

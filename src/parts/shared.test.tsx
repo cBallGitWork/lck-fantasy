@@ -50,6 +50,25 @@ test("a series strip holds the last series with points, the rule, then the next 
   expect(out).toContain('<span class="series-strip__next num">v GEN</span>');
 });
 
+test("a series strip with heads is two halves, a cell three lines, a series' length written out", () => {
+  const out = html(
+    <SeriesStrip
+      heads={{ past: "Last 3 series", next: "Next 3 series" }}
+      past={[{ id: "w3-sat-2", week: 3, day: "Sat", opponent: "DK", points: 10, live: true }]}
+      next={[
+        { id: "w4-wed-2", week: 4, day: "Wed", opponent: "KT", bestOf: 3 },
+        { id: "w4-sat-1", week: 4, day: "Sat", opponent: "GEN", bestOf: 5 },
+      ]}
+    />,
+  );
+  expect(out).toMatch(/^<div class="series-strip series-strip--halves">/);
+  for (const id of ["w3-sat-2", "w4-wed-2", "w4-sat-1"]) expect(out).toContain(`href="/series/${id}"`);
+  expect(out.replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")).toBe("|Last 3 series|W3 · Sat|v | |DK|10| pts|Live|Next 3 series|W4 · Wed|v | |KT|Best of 3|W4 · Sat|v | |GEN|Best of 5|");
+  expect(out.match(/alt="(DK|KT|GEN) crest"/g)).toHaveLength(3);
+  expect(out.match(/series-strip__cell--first/g)).toHaveLength(1);
+  expect(out.match(/series-strip__cell--later/g)).toHaveLength(1);
+});
+
 /** Every path a drawing holds, each number to one decimal, so the part and crest.js compare shape for shape. */
 const shapes = (svg: string) => [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]!.replace(/-?\d*\.?\d+/g, (n) => String(Math.round(Number(n) * 10) / 10)));
 

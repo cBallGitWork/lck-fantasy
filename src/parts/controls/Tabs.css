@@ -62,3 +62,18 @@
     font-size: var(--size-small);
   }
 }
+/* A card's row of display tabs on a phone (`display` with `closePhone`; approved/player-card/, 390): a band's whole
+   width, each tab 44 to press; on the narrowest phone the last drops to a row of its own, so none is cut. */
+@media (max-width: 600px) {
+  .tabs--display.tabs--close-phone {
+    flex-wrap: wrap;
+    gap: 0;
+    height: auto;
+    min-height: 100%;
+    padding: 0 var(--s-3);
+  }
+  .tabs--display.tabs--close-phone .tabs__tab {
+    min-height: var(--m-target-phone);
+    padding: var(--m-rule-bold) var(--s-1) 0;
+  }
+}

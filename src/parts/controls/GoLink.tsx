@@ -29,8 +29,10 @@ export function GoLink({
 }) {
   // `Go` is checked against PATHS, the router's own paths, so this one cast is safe.
   const target = go as unknown as LinkComponentProps;
+  // A link to a place on a page (`/help#prices`) is the page you are on only at that place, never anywhere on its page.
+  const active = go.hash === undefined ? undefined : { includeHash: true };
   return (
-    <Link {...target} className={className} aria-label={label} aria-current={current ? "page" : undefined} onClick={onClick}>
+    <Link {...target} activeOptions={active} className={className} aria-label={label} aria-current={current ? "page" : undefined} onClick={onClick}>
       {children}
     </Link>
   );

@@ -35,6 +35,7 @@ describe("the shirt tile", () => {
     );
     expect(out).toMatch(/<span class="shirt-tile shirt-tile--slot" style="background:#E2012D"><img class="shirt-tile__shirt" src="[^"]*T1[^"]*\.svg" alt=""\/><b>over<\/b><\/span>$/);
     expect(html(<ShirtTile team="T1" size="row" />)).toContain('class="shirt-tile shirt-tile--row"');
+    expect(html(<ShirtTile team="T1" size="row" big />)).toContain('class="shirt-tile shirt-tile--row shirt-tile--big"');
   });
 
   test("a team with no shirt drawn keeps its tile, with no broken picture", () => {
@@ -229,6 +230,13 @@ describe("a crest on its disc", () => {
     for (const { code } of [...lck.teams, ...lec.teams]) {
       expect(html(<Crest team={code} />).includes("crest-disc"), code).toBe(marked.includes(code));
     }
+  });
+
+  test("on a dark block G2's crest takes the disc too, and a crest that shows there stays bare (approved/live/, What binds 15)", () => {
+    expect(html(<Crest team="G2" />)).not.toContain("crest-disc");
+    expect(html(<Crest team="G2" onDark />)).toMatch(/^<span class="crest-disc"[^>]*><img class="crest crest--on-disc" src="[^"]+" alt="G2 crest"\/><\/span>$/);
+    expect(html(<Crest team="KC" onDark />)).toContain("crest-disc");
+    expect(html(<Crest team="T1" onDark />)).not.toContain("crest-disc");
   });
 
   test("the disc is the disc's colour, round, a little past the crest's box", () => {

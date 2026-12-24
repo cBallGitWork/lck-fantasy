@@ -11,7 +11,7 @@ import { WORDS } from "./words";
 export function TierPicks({ week, picks }: { week: number; picks: TierPick[] }) {
   return (
     <Panel title={WORDS.captainsAndBuffs} sub={weekName(week)} className="leagues__tiers">
-      <Table columns={COLUMNS} rows={picks} rowKey={(p) => p.tier} selected={(p) => p.mine} label={WORDS.captainsAndBuffs} className="leagues__tiers-table" />
+      <Table columns={COLUMNS} rows={picks} rowKey={(p) => p.tier} selected={(p) => p.mine} rowClass={(p) => (p.mine ? "leagues__p-mine" : undefined)} label={WORDS.captainsAndBuffs} className="leagues__tiers-table" />
     </Panel>
   );
 }
@@ -23,7 +23,7 @@ const COLUMNS: Column<TierPick>[] = [
     width: "colTier",
     className: "leagues__p-tier",
     headClass: "leagues__p-tier",
-    cell: (p) => <TierTag tier={{ tier: p.tier, division: null }} />,
+    cell: (p) => <TierTag tier={{ tier: p.tier, division: null }} className="leagues__tier" />,
   },
   {
     key: "captain",

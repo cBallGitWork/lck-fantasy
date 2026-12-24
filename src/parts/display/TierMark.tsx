@@ -42,12 +42,12 @@ export function TierMark({ standing, className }: { standing: Standing; classNam
   );
 }
 
-/** A table's tier (spec/08, the Overall table): the 24 crest and the short name, `Emerald I`. */
-export function TierTag({ tier }: { tier: Tier }) {
+/** A table's tier (spec/08, the Overall table): the 24 crest and the short name, `Emerald I`. `className` and `nameClass`, a page's own, set them its way on a phone. */
+export function TierTag({ tier, className, nameClass }: { tier: Tier; className?: string; nameClass?: string }) {
   return (
-    <span className="tier-tag">
+    <span className={cx("tier-tag", className)}>
       <TierCrest tier={tier.tier} />
-      <span className="tier-tag__name">{tierName(tier)}</span>
+      <span className={nameClass}>{tierName(tier)}</span>
     </span>
   );
 }

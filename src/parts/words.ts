@@ -10,6 +10,8 @@ export const WORDS = {
   skip: "Skip to content",
   /** The top bar's region switcher, for a screen reader. */
   region: "Region",
+  /** The top bar's link to Help's Rules tab. */
+  rules: "Rules",
   /** The deadline's word, before its time. */
   deadline: "Deadline",
   /** A loading state's name for a screen reader. */

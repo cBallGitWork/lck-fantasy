@@ -6,20 +6,18 @@ import type { SettingsTab, SettingsValues, ThemeChoice } from "./settings";
 
 export const WORDS = {
   title: SCREEN_NAME.settings,
-  hangul: "설정",
   /** The tabs, for a reader. */
   tabs: "Settings",
-  /** After a tab holding an unsaved change. */
-  dirtyMark: " •",
+  /** The dot after a tab holding an unsaved change, read out. */
+  unsaved: "unsaved change",
   reset: "Reset",
   save: "Save",
   teamName: "Team name",
-  banner: "Hangul banner",
-  optional: "Optional",
-  /** The greyed word holding the hangul's place while the banner is empty (Profile then shows the team name alone). */
-  emptyBanner: "배너",
   favouriteTeam: "Favourite team",
   country: "Country",
+  /** Under a locked field's label, with the padlock (approved/settings/, What binds 8); the picture's gameweek is a
+   *  week, as the Glossary says a screen writes it. */
+  locked: "Locked since your first week",
   timeZone: "Time zone",
   theme: "Theme",
   on: "On",
@@ -33,13 +31,11 @@ export const WORDS = {
   /** When Sign out fails: still signed in. */
   signOutFailed: "Couldn't sign out. Try again.",
   public: "Public",
-  publicList: "Team name, favourite team, country, banner, points",
+  publicList: "Team name, favourite team, country, points",
   yourData: "Your data",
   /** The feature's name in spec/12. */
   download: "Download my data",
   deleteAccount: "Delete account",
-  privacy: "Privacy ›",
-  terms: "Terms ›",
   /** Holds the privacy email's place until Flol's domain. */
   privacyEmail: "privacy email",
   /** The Delete sheet. */
@@ -68,7 +64,8 @@ export const THEME_NAMES: Record<ThemeChoice, string> = {
 /** Each setting's name in the save bar. */
 const FIELD_NAMES: Record<keyof SettingsValues, string> = {
   teamName: "team name",
-  banner: "hangul banner",
+  /** Kept for the stored field; no page shows or changes it (spec/12: no hangul banner). */
+  banner: "banner",
   favouriteTeam: "favourite team",
   country: "country",
   timeZone: "time zone",
@@ -77,9 +74,14 @@ const FIELD_NAMES: Record<keyof SettingsValues, string> = {
   weeklyRecap: "weekly recap",
 };
 
-/** The save bar's words: `1 change: hangul banner`. */
-export const changeLine = (changed: (keyof SettingsValues)[]) =>
-  `${plural(changed.length, "change")}: ${changed.map((key) => FIELD_NAMES[key]).join(", ")}`;
+/** The save bar's count: `1 change:`. */
+export const changeCount = (changed: (keyof SettingsValues)[]) => `${plural(changed.length, "change")}:`;
+
+/** The save bar's names, after its count: `team name, theme`. */
+export const changeNames = (changed: (keyof SettingsValues)[]) => changed.map((key) => FIELD_NAMES[key]).join(", ");
+
+/** The team name's count, read out: `16 of 20 characters`. */
+export const countOf = (length: number, max: number) => `${length} of ${max} characters`;
 
 /** The reminder's lead time as the Emails tab shows it: `24 hours before`. */
 export const hoursBefore = (hours: number) => `${plural(hours, "hour")} before`;

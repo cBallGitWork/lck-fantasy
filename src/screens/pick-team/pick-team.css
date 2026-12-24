@@ -96,7 +96,7 @@
   align-items: flex-start;
   gap: var(--s-5);
   margin: 0 calc(-1 * var(--s-7));
-  padding: var(--s-4) var(--s-7) 0;
+  padding: var(--s-5) var(--s-7) 0;
   border-top: var(--m-rule-bold) solid var(--ink);
 }
 .pick-team__stage {
@@ -110,15 +110,16 @@
   border-left: var(--m-rule) solid var(--rule);
 }
 
-/* Rift view (spec/12; Craig, 24 Dec 2026): the Rift, square and clear of the save bar on the first screen, with the
-   bench in a column beside it. The Rift is the squad's drawing, the same in every look. */
+/* Rift view (spec/12; Craig, 24 Dec 2026): the Rift, square and clear of the save bar on the first screen, down to
+   the least it reads at in a short window, with the bench in a column beside it. The Rift is the squad's drawing,
+   the same in every look. */
 .pick-team__squad {
   display: flex;
   align-items: flex-start;
   gap: var(--s-4);
 }
 .pick-team__rift {
-  flex: 0 1 calc(100svh - var(--m-rift-top) - var(--m-save-bar));
+  flex: 0 1 max(var(--m-pick-rift-least), calc(100svh - var(--m-pick-rift-top) - var(--m-save-bar)));
   min-width: 0;
   max-width: var(--m-rift);
 }
@@ -135,6 +136,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-6) var(--s-4);
+  margin-top: var(--m-slot-rise);
 }
 .pick-team__roles,
 .pick-team__apart {
@@ -202,7 +204,7 @@
     flex-direction: column;
     align-items: stretch;
     margin: 0 calc(-1 * var(--s-6));
-    padding: var(--s-4) var(--s-6) 0;
+    padding: var(--s-5) var(--s-6) 0;
   }
   .pick-team__due .pick-team__backdrop {
     right: calc(-1 * var(--s-6));
@@ -224,6 +226,9 @@
   }
   .pick-team__squad {
     order: 1;
+  }
+  .pick-team__rift {
+    flex-basis: max(var(--m-pick-rift-least), calc(100svh - var(--m-pick-rift-top-narrow) - var(--m-save-bar)));
   }
   /* Seven across again, the page's width. */
   .pick-team__slots {
@@ -381,6 +386,7 @@
     display: block;
   }
   .pick-team__slots {
+    margin-top: 0;
     border-bottom: var(--m-rule) solid var(--rule);
   }
   .pick-team__bench {
@@ -402,6 +408,7 @@
   }
   .pick-team__buffs {
     order: 4;
+    margin: 0 calc(-1 * var(--s-3));
     background: var(--bar);
     border: solid var(--rule);
     border-width: var(--m-rule) 0;
@@ -413,8 +420,11 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .pick-team__buff-list > * + * {
+  .pick-team__buffs .pick-team__buff-list > * + * {
     border-left: var(--m-rule) solid var(--rule);
+  }
+  .pick-team__series {
+    margin: 0 var(--s-1);
   }
   .pick-team__key {
     padding: 0 var(--s-2);

@@ -204,13 +204,13 @@
   text-overflow: clip;
 }
 
-/* Chosen: a heavy rule round the tile. Could go there: dashed. */
+/* Chosen: a heavy rule round the tile. Could go there: dashed. White in every region: the map and the bench under it are dark in both. */
 .tile--selected {
-  outline: var(--m-rule-heavy) solid var(--ink);
+  outline: var(--m-rule-heavy) solid var(--plate-ink);
   outline-offset: var(--m-rule-heavy);
 }
 .tile--fit {
-  outline: var(--m-rule-heavy) dashed var(--ink);
+  outline: var(--m-rule-heavy) dashed var(--plate-ink);
   outline-offset: var(--m-rule-heavy);
 }
 /* Dim: darkened, never faded, so the map can't show through it. */
@@ -265,4 +265,16 @@
   width: var(--m-mark-tile-phone);
   height: var(--m-mark-tile-phone);
   font-size: var(--size-sub);
+}
+/* Points and a line on a phone's Rift: both in the room the points have alone, the shirt smaller by as much, so no tile covers the one above it. */
+.rift--phone .tile--snug .tile__points {
+  font-size: var(--size-body);
+  line-height: var(--lh-tight);
+}
+.rift--phone .tile--snug .tile__card {
+  height: calc(var(--m-tile-card-h-phone) - var(--s-3) - var(--m-rule-heavy));
+}
+.rift--phone .tile--snug .shirt {
+  width: calc(var(--m-shirt-tile-phone) - var(--s-3) - var(--m-rule-heavy));
+  height: calc(var(--m-shirt-tile-phone) - var(--s-3) - var(--m-rule-heavy));
 }

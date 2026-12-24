@@ -28,7 +28,7 @@ export function PickTeamView({ data, state, dispatch, locked = false }: ViewProp
     <PageFrame screen="pick-team" active="pickTeam" account={data.account}>
       <Head {...props} />
       <div className="pick-team__work">
-        <div className={cx("pick-team__stage", rift && "pick-team__stage--rift")}>
+        <div className="pick-team__stage">
           {rift ? (
             <div className="pick-team__squad">
               <DoubleCaptainOn on={state.draft.buff === DOUBLE_CAPTAIN}>

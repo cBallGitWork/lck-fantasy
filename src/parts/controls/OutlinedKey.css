@@ -1,6 +1,12 @@
 .outlined-key {
   padding: var(--s-2) var(--s-4);
 }
+/* The phone's target (plate.md, Accessibility); a row's small key keeps its row's height. */
+@media (max-width: 600px) {
+  .outlined-key:not(.outlined-key--small) {
+    min-height: var(--m-target-phone);
+  }
+}
 /* A key that ends something, in its confirm sheet (plate.md, Parts; Craig, 27 Nov 2026). */
 .outlined-key--ends {
   border-color: var(--down);

@@ -252,6 +252,8 @@ test("the phone's foot row (What binds 19): the tapped player's bar, code and na
   const css = cssFile(import.meta.dirname, "pick-team.css");
   const [, phone = ""] = css.split("@media (max-width: 600px)");
   expect(cssRule(phone, ".pick-team__card")).toContain("display: none;");
+  // The buffs' two cells keep the rule between them, over the part's own borderless last cell.
+  expect(cssRule(phone, ".pick-team__buffs .pick-team__buff-list > * + *")).toContain("border-left: var(--m-rule) solid var(--rule);");
 });
 
 test("the save bar is pinned to the window's foot at every width, over the slots and under a menu, and the page's foot ends clear of it", () => {
@@ -266,7 +268,8 @@ test("the save bar is pinned to the window's foot at every width, over the slots
   expect(other("pick-team.css")).not.toContain("sticky");
   // In Rift view too, over the Rift's tiles, and the Rift stands clear of it on the first screen.
   expect(zIndex(bar)).toBeGreaterThan(zIndex(cssRule(other("../../rift/Tile.css"), ".tile")));
-  expect(cssRule(other("pick-team.css"), ".pick-team__rift")).toContain("flex: 0 1 calc(100svh - var(--m-rift-top) - var(--m-save-bar));");
+  expect(cssRule(other("pick-team.css"), ".pick-team__rift")).toContain("flex: 0 1 max(var(--m-pick-rift-least), calc(100svh - var(--m-pick-rift-top) - var(--m-save-bar)));");
+  expect(other("pick-team.css")).toContain("flex-basis: max(var(--m-pick-rift-least), calc(100svh - var(--m-pick-rift-top-narrow) - var(--m-save-bar)));");
   for (const state of [PICK_TEAM_STATES.pick, PICK_TEAM_STATES.slots]) expect(html(view(state)).match(/class="save-bar"/g)).toHaveLength(1);
 });
 

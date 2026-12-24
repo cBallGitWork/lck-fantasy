@@ -1,7 +1,7 @@
 // What the LCK hub is fed: the server's reads (server.ts), or fixtures.ts where there is no server.
 
 import type { DeadlineAt, Score } from "../../parts";
-import type { PersonRole } from "../../rift";
+import type { PersonRole, SlotKey } from "../../rift";
 import type { HUB_TABS } from "./words";
 
 export type HubTab = (typeof HUB_TABS)[number];
@@ -22,7 +22,7 @@ export interface HubWeek {
   label: string;
   /** `20–24 Jan`. */
   dates: string;
-  /** Its series are best of this many games: 3 shows `Bo3`. Unset where they differ, or aren't known yet. */
+  /** Its series are best of this many games: 3 shows `Best of 3`. Unset where they differ, or aren't known yet. */
   bestOf?: number;
   series: HubSeries[];
 }
@@ -55,7 +55,7 @@ export interface HubStage {
   thisWeek: number;
   /** The week Results opens on. */
   openResults: number;
-  /** When a stage yet to start does, from the competition's data: `Wed 10 Mar`. */
+  /** When a stage yet to start does, from the competition's data, a date with no day: `10 Mar`. */
   starts?: string;
   groups: StandingsGroup[];
 }
@@ -95,6 +95,17 @@ export interface HubNews {
   moreUrl: string;
 }
 
+/** One of your starters, as a series he plays in marks him (approved/lck-hub/, What binds 8). */
+export interface HubStarter {
+  team: string;
+  name: string;
+  /** The role he plays: a Flex's own. */
+  role: SlotKey;
+  captain?: boolean;
+  /** His news flag and the day it holds for: `Not starting`, `Wed`. */
+  news?: { flag: string; day: string };
+}
+
 export interface LckHubData {
   title: string;
   hangul: string;
@@ -107,4 +118,8 @@ export interface LckHubData {
   teams: TeamRosters[];
   /** Null when the source can't be reached: the headlines hide (Craig, 9 Dec 2026). */
   news: HubNews | null;
+  /** Your starters, and the week their lineup is for: its stage (an index into `stages`) and its Fixtures week's
+   *  label, since two stages may each have a `Week 1`. None for a visitor, a manager with no team here, or a page
+   *  that doesn't read them. Never the bench. */
+  yours?: { stage: number; week: string; starters: HubStarter[] };
 }

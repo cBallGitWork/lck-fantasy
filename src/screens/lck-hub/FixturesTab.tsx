@@ -1,47 +1,31 @@
-import { Crest, GoLink, NONE } from "../../parts";
-import { seriesGo } from "../../paths";
-import type { HubWeek } from "./types";
-import { ByDay, WeekTitle } from "./Week";
+import { NONE } from "../../parts";
+import type { HubStarter, HubWeek } from "./types";
+import { SeriesDays, WeekTitle } from "./Week";
 
 /**
- * Fixtures: one week by day. Each series, centred as FPL's and UCL Fantasy's (Craig, 24 Nov 2026): each team's
- * record, code and crest either side of your time (spec/13-korean-touches.md:29), blue side left, then `›`; the whole row opens the Series page.
+ * Fixtures: one week by day (approved/lck-hub/, What binds 3). Each series is mirrored about your time, blue side
+ * left, each team's record outside its code under a `W–L` head; one that holds one of your starters is marked
+ * (What binds 8).
  */
 export function Fixtures({
   week,
   records,
+  starters,
   onPrev,
   onNext,
 }: {
   week: HubWeek;
   /** Each team's series won and lost, `5–1`. */
   records: Partial<Record<string, string>>;
+  /** Your starters, where the week is their lineup's. */
+  starters?: readonly HubStarter[];
   onPrev?: () => void;
   onNext?: () => void;
 }) {
-  const record = (team: string) => <small className="lck-hub__record quiet num">{records[team] ?? NONE}</small>;
   return (
     <section>
       <WeekTitle week={week} onPrev={onPrev} onNext={onNext} />
-      <ByDay
-        series={week.series}
-        row={(s) => (
-          <GoLink key={s.id} className="lck-hub__series" go={seriesGo(s.id)}>
-            <span className="lck-hub__home">
-              {record(s.home)}
-              <b className="lck-hub__code num">{s.home}</b>
-              <Crest team={s.home} size="roleIcon" />
-            </span>
-            <span className="lck-hub__time num">{s.local}</span>
-            <span className="lck-hub__away">
-              <Crest team={s.away} size="roleIcon" />
-              <b className="lck-hub__code num">{s.away}</b>
-              {record(s.away)}
-            </span>
-            <span className="lck-hub__go">›</span>
-          </GoLink>
-        )}
-      />
+      <SeriesDays series={week.series} starters={starters} heads cells={(s) => ({ record: (team) => records[team] ?? NONE, middle: s.local })} />
     </section>
   );
 }

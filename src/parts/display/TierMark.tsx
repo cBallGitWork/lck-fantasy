@@ -16,6 +16,13 @@ export interface Standing {
   move: number | null;
 }
 
+/** The manager's rank in one split, beside their Overall rank (spec/08, Overall tiers): the split's name, no tier. */
+export interface SplitStanding {
+  name: string;
+  rank: number;
+  move: number | null;
+}
+
 /**
  * Overall's tier by a team name (spec/08, Home's picture), one mark on every screen that shows it: the 48 crest,
  * the tier and its hangul, the rank and its move beneath. Unranked is the grey ring and its word alone.

@@ -68,6 +68,12 @@ describe("the shapes", () => {
     expect(data.leagues).toEqual([{ id: "t", name: "T1 supporters", rank: 2, move: 1 }, { id: "p", name: "Pub League", rank: null, move: null }]);
   });
 
+  test("the split's rank goes in the head with Overall's, and nowhere when there is none", () => {
+    const overallSplit = { name: "Split 2", rank: 4, move: -1 };
+    expect(home({ overallSplit }).overallSplit).toEqual(overallSplit);
+    expect(home()).not.toHaveProperty("overallSplit");
+  });
+
   test("the deadline: what is left on the clock given, free transfers, the buff, and those after with a new split named", () => {
     expect(home().deadline).toMatchObject({ week: 4, countdown: { days: 0, hours: 1, minutes: 30 }, freeTransfers: 1, doubts: [], next: [{ week: 5 }, { week: 6, split: splitName(2) }] });
     expect(home().deadline!.next[0]).not.toHaveProperty("split");

@@ -95,7 +95,7 @@ What shows a fact: tags, tables, lists, crests, states.
 - `FigureRow.tsx`: a ruled row, its label at the left and a big figure at the right (`Free transfers`).
 - `ListRow.tsx`: a ruled list row: a name, its figure, and the move on its chip (`RankMove`), as Home's Leagues.
 - `SeriesMirror.tsx`: the week's series by day, each mirrored about its time (code, crest, time, crest, code) and opening its Series page; the time lit on a series with one of your starters, his role icon beside his team with the small C and the triangle on its outer side; no role marks on a phone. `columns`: a column a day across the page, the day over its rows (Pick Team), the last days under the first where they don't all fit; rows by day again on a narrow window. `tight`: rows closer together on a desk (Points).
-- `OverallLine.tsx`: Overall as one line: the tier crest kept large, `Overall`, the tier, the rank as a plain number, its move on the chip; `compact`, under a page's own name, the crest a step smaller (Points).
+- `OverallLine.tsx`: Overall as one line: the tier crest kept large, `Overall`, the tier, the rank as a plain number, its move on the chip; `compact`, under a page's own name, the crest a step smaller (Points); `split`, your rank in the split being played on a second line.
 
 ## text/
 

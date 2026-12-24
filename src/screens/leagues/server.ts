@@ -5,12 +5,12 @@ import type { MyLeague, PageRefusal } from "../../../convex/leagues/page";
 import type { Standings as StandingsRead, TableGroup } from "../../../convex/leagues/standings";
 import { firstPage, groupedSplits, type FirstPageCut } from "../../../convex/leagues/tables";
 import type { WriteRefusal } from "../../../convex/signIn/writeLimits";
-import { HEADS, momentIn } from "../../parts";
+import { HEADS, momentIn, type SplitStanding } from "../../parts";
 import { leagueJoinGo, addressOf } from "../../paths";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
 import { REGION, SEASON_DATA } from "../../../shared/region";
 import { joinLine } from "./forms";
-import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, OverallGroup, ScoringWeek, StandingRow, Standings, TableTab } from "./types";
+import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, OverallGroup, ScoringWeek, SplitRow, StandingRow, Standings, TableTab } from "./types";
 import { atCap, leagueWritesTill, WORDS } from "./words";
 
 /** Overall's tables on its grouped tab, in the switch's order. */
@@ -57,6 +57,33 @@ export function summaryOf(league: MyLeague, seasonTable: StandingsRead | null | 
           ? { kind: "crest", team: league.team }
           : { kind: "group" };
   return { id: league.id, name: leagueName(league), kind: league.kind === "private" ? "private" : "general", mark, rank, move: mine?.move ?? null, size: league.size };
+}
+
+/** What pressing a row of the list does to the page: a league's tab opened, its group switched to everyone, and the page gone to its address. */
+export interface OpensTable {
+  openTab: (league: string, tab: TableTab) => void;
+  showAll: (league: string) => void;
+  goTo: (league: string) => void;
+}
+
+/** Your split's row under Overall's: none before the season's second split. It opens Overall on that split's tab, on everyone's
+ *  table, whose rank it shows, not Legend's or Rise's; Overall's own row goes back to the season's (spec/08, Overall tiers). */
+export function splitRowOf(leagues: readonly MyLeague[], standing: SplitStanding | undefined, shown: { leagueId: string | undefined; tab: TableTab }, { openTab, showAll, goTo }: OpensTable): SplitRow | undefined {
+  const overall = leagues.find((league) => league.kind === "overall");
+  if (!overall || !standing) return undefined;
+  const onOverall = shown.leagueId === overall.id;
+  return {
+    ...standing,
+    size: overall.size,
+    open: onOverall && shown.tab === standing.name,
+    onSeason: () => openTab(overall.id, SERVER_TABS.seasonTab),
+    onOpen: () => {
+      openTab(overall.id, standing.name);
+      showAll(overall.id);
+      // Already on Overall, by a bare /leagues or its own address: moving would mount the page afresh and lose the tab.
+      if (!onOverall) goTo(overall.id);
+    },
+  };
 }
 
 /** A table's rows as the page draws them; on Overall's season table each with its tier. No Captain yet:

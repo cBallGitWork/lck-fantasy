@@ -117,7 +117,7 @@ export function HomeHead({ data, ...keys }: { data: HomeData } & DeadlineKeys) {
           <RegionBadge region={REGION_KEY} className="home__badge" />
           <span>{team}</span>
         </h1>
-        <OverallLine standing={data.overall} className="home__overall" />
+        <OverallLine standing={data.overall} split={data.overallSplit} className="home__overall" />
         {deadline && <NextDeadlines next={deadline.next} />}
       </div>
       {deadline && <DeadlineSide deadline={deadline} {...keys} />}

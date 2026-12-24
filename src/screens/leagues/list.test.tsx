@@ -18,6 +18,23 @@ describe("your leagues (the side list)", () => {
     expect(markup).toMatch(/<span class="leagues__list-mark"><\/span><span class="leagues__list-name"><bdi>Pub League/);
   });
 
+  describe("from the season's second split, your rank in it has its own row under Overall's (spec/08)", () => {
+    const withSplit = (open: boolean, openId = "overall") =>
+      html(<LeagueList leagues={LEAGUE_LIST} openId={openId} split={{ name: "Split 2", rank: 31_406, move: 2118, size: 712_480, open, onOpen: noop, onSeason: noop }} privates={PRIVATES} onCreate={noop} onJoin={noop} />);
+
+    test("after Overall's and before your country's", () => {
+      expectInOrder(plain(withSplit(false)), ["Overall · Emerald I", "48,211", "Overall · Split 2", "31,406", "2,118", "of 712,480", "United Kingdom"]);
+      expect(plain(list())).not.toContain("Split 2");
+    });
+
+    test("only one of the two is marked open", () => {
+      expect(withSplit(true).match(/leagues__list-row--on/g)).toHaveLength(1);
+      expect(withSplit(true)).toMatch(/<button[^>]*leagues__list-row--on/);
+      expect(withSplit(false).match(/leagues__list-row--on/g)).toHaveLength(1);
+      expect(withSplit(false)).not.toMatch(/<button[^>]*leagues__list-row--on/);
+    });
+  });
+
   test("Create a league and Join a league are both outlined keys, neither filled", () => {
     const markup = list();
     expect(markup.match(/<button[^>]*class="[^"]*outlined-key[^"]*"[^>]*>(Create a league|Join a league)<\/button>/g)).toHaveLength(2);

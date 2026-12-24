@@ -87,7 +87,7 @@ export function PointsPage({
             <h1>{WORDS.title}</h1>
             <span className="points__team">{data.team}</span>
           </div>
-          {data.overall && <OverallLine compact standing={data.overall} className="points__overall" />}
+          {data.overall && <OverallLine compact standing={data.overall} split={data.overallSplit} className="points__overall" />}
           <TierGapsLine tierGaps={data.tierGaps} />
         </div>
         <div className="points__week">

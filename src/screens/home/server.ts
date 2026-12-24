@@ -9,7 +9,7 @@ import { allPicks, pickKey, playerKey, type Pick as SquadPick, type Squad } from
 import { SEASON_DATA } from "../../../shared/region";
 import { MS_PER_MINUTE } from "../../../shared/time";
 import { STREAMS } from "../../fixtures/streams";
-import { countdownOf, momentIn } from "../../parts";
+import { countdownOf, momentIn, type SplitStanding } from "../../parts";
 import { flexPlays, RIFT_SLOT_OF } from "../../rift";
 import { seriesRow } from "../../server/games";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
@@ -29,6 +29,8 @@ export interface HomeReads {
   onSale: OnSale;
   leagues: readonly MyLeague[];
   tableOf: (league: string) => Standings | null | undefined;
+  /** Your rank in the split being played, where it stands beside Overall's. */
+  overallSplit?: SplitStanding;
   /** The manager's remembered stream. */
   pickedStream: string;
   now: number;
@@ -90,12 +92,13 @@ function weekOf({ facts, played }: HomeReads, mine: ReadonlySet<string>): HomeWe
 }
 
 /** Overall as the head's tier, and the other leagues' ranks. */
-function leaguesOf({ leagues, tableOf }: HomeReads): Pick<HomeShared, "overall" | "leagues"> {
+function leaguesOf({ leagues, tableOf, overallSplit }: HomeReads): Pick<HomeShared, "overall" | "overallSplit" | "leagues"> {
   const overall = leagues.find(({ kind }) => kind === "overall");
   const table = overall && tableOf(overall.id);
   const row = myRow(table);
   return {
     overall: { tier: tierOf(row, table?.rows.length ?? 0), rank: row?.rank ?? null, move: row?.move ?? null },
+    ...(overallSplit && { overallSplit }),
     leagues: leagues.filter((one) => one !== overall).map((league) => {
       const mine = myRow(tableOf(league.id));
       return { id: league.id, name: leagueName(league), rank: mine?.rank ?? null, move: mine?.move ?? null };

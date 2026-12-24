@@ -120,6 +120,12 @@ describe("the Overall line", () => {
     expect(html(<OverallLine standing={{ tier: { tier: "gold", division: 2 }, rank: 300, move: -12 }} />)).toContain('aria-label="down 12"');
   });
 
+  test("with a split: its name, your rank in it and its move on a second line, and none while Unranked", () => {
+    const split = { name: "Split 2", rank: 31_406, move: 2_118 };
+    expect(text(<OverallLine standing={{ tier: { tier: "emerald", division: 1 }, rank: 48_211, move: 6_904 }} split={split} />)).toBe("Overall Emerald I 48,211 6,904 Split 2 31,406 2,118");
+    expect(text(<OverallLine standing={{ tier: { tier: "unranked" }, rank: null, move: null }} split={split} />)).not.toContain("Split 2");
+  });
+
   test("Unranked is the grey ring and its word, with no rank and no move", () => {
     const unranked = html(<OverallLine standing={{ tier: { tier: "unranked" }, rank: null, move: null }} />);
     expect(unranked).toContain('<svg class="tier-crest tier-crest--unranked"');

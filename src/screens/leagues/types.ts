@@ -2,6 +2,7 @@
 
 import type { BuffEffect } from "../../../convex/squads/buffs";
 import type { Tier, TierName } from "../../../convex/leagues/tiers";
+import type { SplitStanding } from "../../parts";
 
 /** A table's tab: the whole season or a split, as the competition names them. */
 export type TableTab = string;
@@ -41,6 +42,16 @@ export interface LeagueSummary {
   /** Places gained (+) or lost (−); null when it held. */
   move: number | null;
   size: number;
+}
+
+/** Your rank in the split being played, its own row under Overall's; pressed, it opens Overall on that split's tab (spec/08). */
+export interface SplitRow extends SplitStanding {
+  size: number;
+  /** Its table is the one open. */
+  open: boolean;
+  onOpen: () => void;
+  /** Overall's own row pressed: back to the season's tab. */
+  onSeason: () => void;
 }
 
 /** A player named in a row, as his tile's plate: his team's code, then his name (plate.md, Parts). */

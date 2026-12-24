@@ -47,9 +47,20 @@
   padding: 0 var(--s-3);
   white-space: nowrap;
 }
+/* The split's own row is a key: a link's look, the row's width. */
+button.leagues__list-row {
+  width: 100%;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
 .leagues__list-row + .leagues__list-row {
   border-top: var(--m-rule) solid var(--rule);
 }
+button.leagues__list-row:hover,
 .leagues__list-row:hover {
   background: var(--bar);
 }
@@ -100,6 +111,7 @@
   display: none;
 }
 /* The open league, marked as your row is in a table: the lifted ground and a bar of ink at its left. */
+button.leagues__list-row--on,
 .leagues__list-row--on,
 .leagues__list-row--on:hover {
   background: var(--mine);

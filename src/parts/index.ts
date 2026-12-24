@@ -100,7 +100,7 @@ export { Table, type Column } from "./display/Table";
 export { SheetKeys } from "./controls/SheetKeys";
 export { TabPanel, Tabs } from "./controls/Tabs";
 export { FinalTag, LiveTag, NotFinalTag, Tag } from "./display/Tag";
-export { TierMark, TierTag, type Standing } from "./display/TierMark";
+export { TierMark, TierTag, type SplitStanding, type Standing } from "./display/TierMark";
 export { TierCrest, tierInk } from "./display/TierCrest";
 export { Toast, useToast } from "./controls/Toast";
 export { Time } from "./display/Time";

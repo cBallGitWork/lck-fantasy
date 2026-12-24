@@ -12,7 +12,7 @@ The page's frame and its sections.
 
 - `AppFrame.tsx`: the app's frame: the page's title, its one live region, and where focus goes when the page changes (`pageFocus.ts`).
 - `TopBar.tsx`: the top bar, 72 high: Flol, the eight pages with `active` underlined, the region switcher where the site opens more than one region, the account menu; a visitor's only Stats, the hub and `Log in ›`. Under 1240 wide the pages take their own row, and on a phone two rows of four.
-- `PageFrame.tsx`: the top bar, then the main column and the 360px side column, 48 each side (16 on a phone); the foot: Riot's notice (`RIOT_NOTICE`) at the left, Help, Privacy and Terms at the right.
+- `PageFrame.tsx`: the top bar, then the main column and the 360px side column, 48 each side (16 on a phone); the foot: Riot's notice (`RIOT_NOTICE`) at the left, Help, Privacy and Terms at the right. `accountOn`, the page opens from the account menu, so the team's name carries the top bar's rule (Settings); `footMore`, what the foot holds after Terms (Settings' privacy email); `footClassName`, the page's own class on the foot; `flush`, no room under the main column.
 - `Columns.tsx`: the frame's two columns (main, then the 360px side) for a page whose head runs full width above them.
 - `PageHead.tsx`: the page's name in the display face, ‹ week ›, its tags, up to three quiet figures, a link, and what else stands on the name's line; the head figure at the right on the region's `Backdrop`; its CSS holds the squad pages' week, deadline and views there.
 - `Backdrop.tsx`: the backdrop behind a head figure, the one thing a region changes besides colour: the LCK's two brush strokes, the LEC's slanted bands of squares; it fills the box its page gives it.
@@ -30,7 +30,7 @@ Keys, links, tabs, sheets and fields.
 
 - `WeekArrow.tsx`: `WeekStep`, `‹ Week 3 ›` on every page that steps through weeks; each `WeekArrow` a 32px key, a link or a button, disabled where there is no week that way.
 - `ViewToggle.tsx`: butted keys, the chosen one on paper (`Rift view | Card view`); `filled`, the new look's filter, one filled strip with its chosen cell underlined (Stats' roles).
-- `Tabs.tsx`: a page's or a card's sections, the chosen one underlined, as a tab list, each known by its id and showing its `nameOf` word; `display`, a page's own tabs in display capitals (Stats); `TabPanel`, the chosen one's section.
+- `Tabs.tsx`: a page's or a card's sections, the chosen one underlined, as a tab list, each known by its id and showing its `nameOf` word, and any mark after it (Settings' dot); `display`, a page's own tabs in display capitals (Stats); `TabPanel`, the chosen one's section.
 - `LinkGo.tsx`: a link, bold with a rule in the act colour under it, ending `›` (`go`), or `↗` leaving Flol (`out`).
 - `GoLink.tsx`: a link inside Flol through the router, typed by `src/paths.ts` (`Go`).
 - `Menu.tsx`: a key that opens a list of links and actions (a league's Admin menu; the account menu once its items are settled).
@@ -39,7 +39,7 @@ Keys, links, tabs, sheets and fields.
 - `Select.tsx`: a choice from a list, 40px, edged, with its words before a choice (`Choose a team`); `plainOptions`, options that are their own words.
 - `Toast.tsx`: a short message at the foot of the page that goes by itself after `TOAST_MS` (`Kingen added`, `Max 2 from T1`); `useToast`, a page's own.
 - `SheetKeys.tsx`: a sheet's foot: `Back`, a text link, then its main action (a league's Leave, Following's Block).
-- `MainAction.tsx`: the screen's one filled key; disabled with its reason.
+- `MainAction.tsx`: the screen's one filled key; disabled with its reason. `className` and `keyClassName`, the page's own classes on the action and its key (Settings' save bar).
 - `OutlinedKey.tsx`: any other key; disabled with its reason; `className` where a page's row sets its size.
 - `LeaveGuard.tsx`: `Leave without saving?` when a page with changes not saved is left; the browser's own question on a reload or a closed tab.
 

@@ -132,7 +132,8 @@ and the detail waits for its `/grill`; `not built` means it is grilled and waits
 | hover | One short line that explains a word: on hover on desktop, on tap on the phone. | tooltip, key, legend |
 | Price changes | The page of a gameweek's new prices (Craig, 16 Nov 2026). | Patch update |
 | buff | A one-off a manager plays in a gameweek, such as Double Captain: FPL's chip (Craig, 14 Nov 2026). | chip, boost |
-| Card view | The starters as the LCK broadcast's lineup, on Pick Team and Points (Craig, 16 Nov 2026). | List view |
-| Rift view | The starters on Summoner's Rift, each at his place: Pick Team's first view, beside Card view (Craig, 19 Nov 2026). | Pitch view, map view |
+| Card view | The starters as the LCK broadcast's lineup, on Perfect game (Craig, 16 Nov 2026). | List view |
+| Slots view | The starters as one row of slots, with the bench under them: Pick Team's second view (Craig, 24 Dec 2026). | List view |
+| Rift view | The starters on Summoner's Rift, each at his place: Pick Team's first view, beside Slots view (Craig, 24 Dec 2026). | Pitch view, map view |
 | List view | Transfers' squad as FPL's list: rows grouped by role, with prices and fixtures (Craig, 16 Nov 2026). | Card view |
 | region | One of Flol's games, by its LoL league: the LCK or the LEC. Each has its own squads, prices and leagues (Craig, 18 Nov 2026). | game, competition, mode |

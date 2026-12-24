@@ -4,15 +4,13 @@ import type { FunctionArgs } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import type { WeekSeries } from "../../../convex/gameweeks/liveWeek";
 import { pickKey, type Pick } from "../../../convex/squads/squad";
-import { addTo } from "../../../shared/addTo";
 import { momentIn, refusalLine, timeIn, weekName } from "../../parts";
 import { RIFT_SLOT_OF, SQUAD_SLOTS } from "../../rift";
-import { known } from "../../server/liveWeek";
+import { teamSeries } from "../../server/liveWeek";
 import { heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
 import type { Confirm } from "./confirm";
 import type { ListPlayer } from "./plan";
 import type { Shut, TransfersPageProps } from "./TransfersPage";
-import type { Fixture } from "./weekAgainst";
 import { FAILED, NEW_TEAM_FIRST, NOT_DONE, opensOn, REFUSED_WHY, triesTill, WORDS } from "./words";
 
 type SentTransfers = FunctionArgs<typeof api.squads.weekStore.confirmTransfers>["transfers"];
@@ -44,19 +42,6 @@ function shutOf({ startsAnew, transfers: { opensAt } }: ServerWeek, zone: string
   return opensAt === null ? undefined : { until: opensAt, why: WORDS.loading };
 }
 
-/** Each team's opponents in the week, in the order played; a team with no series isn't there. */
-function fixturesOf(schedule: readonly WeekSeries[], zone: string): Record<string, Fixture[]> {
-  const fixtures = new Map<string, Fixture[]>();
-  for (const { teams, startsAt } of [...schedule].sort((a, b) => a.startsAt - b.startsAt)) {
-    if (!known(teams)) continue;
-    const [home, away] = teams;
-    const day = momentIn(startsAt, zone, { time: false });
-    addTo(fixtures, home, { opponent: away, day });
-    addTo(fixtures, away, { opponent: home, day });
-  }
-  return Object.fromEntries(fixtures);
-}
-
 /**
  * The page's data: the nine at what each sells for, everyone on sale at today's price, and the bank with the
  * stage's raise in it (spec/10), and who each team plays. No figures or cards: the server keeps none of them to read.
@@ -86,7 +71,7 @@ export function dataOf(week: ServerWeek, market: { picks: OnSale; teams: readonl
       bank: bank === null || rules.raise === null ? null : bank + rules.raise,
     },
     confirms: confirmsOf(week, names, zone),
-    fixtures: fixturesOf(schedule, zone),
+    fixtures: teamSeries(schedule, zone),
     teams: market.teams.map((team) => team.code).sort(),
     cards: {},
     shut: shutOf(week, zone),

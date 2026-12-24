@@ -1,5 +1,6 @@
 // A guest's squad, kept in this browser until sign-up (spec/09-onboarding.md, Picking as a guest).
 // It is only kept, never entered or scored: sign-up turns it into an entry (convex/signIn).
+// Their favourite team, asked first, is kept beside it.
 // A league's link a guest opened is kept too, so Join a league opens with its code once they have a team (spec/08),
 // and a closed test's invite, so Save team sends its code after the trip to Google or Discord (spec/10).
 import { PLAYER_ROLES, STARTER_SLOTS, type Pick, type Squad, type SquadPick } from "../../../convex/squads/squad";
@@ -49,11 +50,28 @@ export function forgetGuestSquad(storage: Storage): void {
   storage.removeItem(GUEST_SQUAD_KEY);
 }
 
-/** The browser storage key a league link's code is kept under while its guest signs up: a league is one region's. */
-export const GUEST_LEAGUE_KEY = `flol.guestLeagueCode.${REGION.name}`;
-
 // `Pick` here is a squad's pick, so the storage's three calls are named in full.
 type CodeStorage = { getItem: Storage["getItem"]; setItem: Storage["setItem"]; removeItem: Storage["removeItem"] };
+
+/** The browser storage key the guest's favourite team is kept under, one a region: the front door asks it first, and
+ *  sign-up starts on it after the trip to Google or Discord (spec/09, Signing up). */
+export const GUEST_TEAM_KEY = `flol.guestTeam.${REGION.name}`;
+
+/** Keep the favourite team picked, by its option's value. */
+export function keepGuestTeam(storage: CodeStorage, team: string): void {
+  storage.setItem(GUEST_TEAM_KEY, team);
+}
+
+/** The favourite team this browser kept; none before one is picked. */
+export const readGuestTeam = (storage: CodeStorage): string | null => storage.getItem(GUEST_TEAM_KEY);
+
+/** Forget the kept favourite team: its manager has a team. */
+export function forgetGuestTeam(storage: CodeStorage): void {
+  storage.removeItem(GUEST_TEAM_KEY);
+}
+
+/** The browser storage key a league link's code is kept under while its guest signs up: a league is one region's. */
+export const GUEST_LEAGUE_KEY = `flol.guestLeagueCode.${REGION.name}`;
 
 /** Keep the code of the league link a visitor with no team opened (spec/08, Private leagues). */
 export function keepLeagueCode(storage: CodeStorage, code: string): void {
@@ -94,7 +112,7 @@ export function withStorage<T>(run: (storage: Storage) => T, otherwise: T): T {
   try {
     return run(storage);
   } catch (error) {
-    console.error("A guest's squad, league link or invite can't be kept in this browser:", error);
+    console.error("A guest's squad, favourite team, league link or invite can't be kept in this browser:", error);
     return otherwise;
   }
 }

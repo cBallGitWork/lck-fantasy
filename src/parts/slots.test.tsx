@@ -99,5 +99,5 @@ test("a tall outlined key is 48 high, and 44 on a phone", () => {
   expect(html(<OutlinedKey>Auto-fill</OutlinedKey>)).not.toContain("outlined-key--tall");
   const css = cssFile(import.meta.dirname, "controls/OutlinedKey.css");
   expect(cssRule(css, ".outlined-key--tall")).toContain("min-height: var(--s-7);");
-  expect(cssRule(css.slice(css.lastIndexOf("@media (max-width: 600px)")), ".outlined-key--tall")).toContain("min-height: var(--m-target-phone);");
+  expect(cssRule(css.slice(css.indexOf("@media (max-width: 600px)")), ".outlined-key:not(.outlined-key--small)")).toContain("min-height: var(--m-target-phone);");
 });

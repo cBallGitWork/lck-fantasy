@@ -271,6 +271,82 @@ export const measure = {
   pickBackdrop: 452,
   pickBackdropPhone: 150,
   pickBackdropPhoneH: 46,
+  /** The quiet key (approved/front-door/): its plus or cross on the tint, and its height beside a slot's price. */
+  quietKey: 40,
+  quietKeySlot: 34,
+  /** An empty slot: as tall as a picked one, and the role's icon large in the place the shirt goes. */
+  slotEmpty: 334,
+  slotEmptyIcon: 60,
+  /** The front door (approved/front-door/): the player list's column with the rule's room, the least it narrows to,
+   *  and what the window keeps for the seven slots, the page's sides and the gap before the list gives way; the head's
+   *  deadline; a row of the list; a role's chip, a picker and the search, and a chip on a
+   *  phone; a picker's caret; a crest in Your team; the least a bench row takes beside another. */
+  doorList: 380,
+  doorListMin: 320,
+  doorRest: 986,
+  doorDue: 355,
+  doorRow: 54,
+  doorField: 44,
+  doorChipPhone: 58,
+  doorCaretW: 10,
+  doorCaretH: 7,
+  doorCrest: 30,
+  doorBench: 460,
+  /** Points (approved/points/): the Overall line's crest under the page's name; the head's right side, and in a narrower window, the total's row on its backdrop and the backdrop behind it,
+   *  both on a phone; the head of a player's week and the shirt on its tile; a game's row, the heads over the games
+   *  and a series' head; Your week's row, its word's column and its two figures', and the three where it has less room; a league's row; a game's number, result square, champion
+   *  and K D A columns, and its points'. */
+  overallCrestCompact: 76,
+  pointsWeek: 560,
+  pointsWeekNarrow: 440,
+  pointsStatus: 116,
+  pointsBackdrop: 136,
+  pointsStatusPhone: 112,
+  pointsBackdropPhone: 122,
+  pointsCardHead: 72,
+  pointsCardShirt: 66,
+  pointsGame: 38,
+  pointsPick: 42,
+  pointsPickFact: 92,
+  pointsPickPoints: 40,
+  pointsPickOwned: 54,
+  pointsPickFactSmall: 80,
+  pointsPickPointsSmall: 30,
+  pointsPickOwnedSmall: 44,
+  pointsLeague: 58,
+  pointsGameNo: 26,
+  pointsGameResult: 28,
+  pointsGameChampion: 92,
+  pointsGameKda: 64,
+  pointsGamePoints: 30,
+  /** The player card (approved/player-card/): the sheet it opens as at 1440, and the rail beside its tabs; the crest by
+   *  his role (spec/13); the head figure's box and the backdrop behind it, and both on a phone; a week's series in
+   *  History; the tab row; a Season line on a phone; the columns History and Past seasons share (the series, the games,
+   *  K D A, the week's price or Per game, the points), and each on a phone; on a phone the pinned top row, the act row
+   *  at the foot, and the shirt's tile and the shirt on it. */
+  playerCard: 1184,
+  playerCardRail: 364,
+  playerCardCrest: 26,
+  playerCardHero: 104,
+  playerCardHeroPhone: 96,
+  playerCardBackdrop: 88,
+  playerCardSeriesRow: 34,
+  playerCardTabs: 46,
+  playerCardLinePhone: 38,
+  playerCardColSeries: 196,
+  playerCardColGames: 84,
+  playerCardColKda: 124,
+  playerCardColAside: 92,
+  playerCardColPts: 64,
+  playerCardColSeriesPhone: 120,
+  playerCardColGamesPhone: 54,
+  playerCardColKdaPhone: 74,
+  playerCardColAsidePhone: 84,
+  playerCardColPtsPhone: 44,
+  playerCardTop: 52,
+  playerCardFoot: 56,
+  playerCardTilePhone: 72,
+  playerCardShirtPhone: 66,
   /** Pick Team's Rift view: the room above the Rift on the first screen (the top bar, the head, the rule and a gap clear
    *  of the save bar), and where the top bar and the head each take a second row; the least it shrinks to in a short
    *  window, where a phone's tiles still stand at full size; the bench's column beside it, two tiles side by side. */
@@ -278,6 +354,34 @@ export const measure = {
   pickRiftTopNarrow: 292,
   pickRiftLeast: 356,
   pickBench: 256,
+  /** Help (approved/help/): the head on a phone and its backdrop; the tabs' line, which a section's head is as tall
+   *  as; the Help menu and a line of it; Flol in 60 seconds' name and lit columns, a row, the slots' icons and their
+   *  run; a table's name column; a rule's row; a scoring table's figure columns; the widest a paragraph runs;
+   *  Ranks' crest, its first column, a row and a tier's bar. */
+  helpHeadPhone: 50,
+  helpBackdropPhone: 190,
+  helpBar: 68,
+  helpMenu: 452,
+  helpMenuRow: 50,
+  helpMenuRowPhone: 48,
+  helpFactName: 190,
+  helpFactFigure: 208,
+  helpFactFigurePhone: 104,
+  helpFactRow: 56,
+  helpSlotIcon: 22,
+  helpSlots: 408,
+  helpNamed: 220,
+  helpRule: 60,
+  helpRulePhone: 52,
+  helpScoreCol: 150,
+  helpScoreColPhone: 58,
+  helpProse: 780,
+  helpRuleProse: 640,
+  helpCrest: 112,
+  helpCrestPhone: 44,
+  helpTierHead: 124,
+  helpTierRow: 52,
+  helpTierBar: 6,
   /** Series, in the new look (approved/series/, What binds). The head: the back link's row, a team's tile and the
    *  crest on it (and on a phone), the score's and a code's type size, the dash between the figures, the score's
    *  least width, the backdrop's box (and its height on a phone), the rule of team colour under it. */
@@ -446,6 +550,19 @@ export const measure = {
   liveRestPhone: 58,
   liveTile: 64,
   liveShirt: 58,
+  /** Following (approved/following/): the column beside the feed; a feed row's lead (the series, or the transfers) and
+   *  its key, and the key on a phone; a deadline row's swaps, a swap's row, the player out's column and the gain's chip;
+   *  a received cheer's kind, and on a phone. */
+  followingSide: 340,
+  followingLead: 256,
+  followingKey: 128,
+  followingKeyPhone: 118,
+  followingSwaps: 520,
+  followingSwapRow: 34,
+  followingSwapOut: 190,
+  followingChip: 48,
+  followingKind: 62,
+  followingKindPhone: 50,
   /** Schedule (approved/lck-hub/): the deadline in the head; the tabs' bar; the News
    *  column, a headline's row and its picture; a series row and its day, record, code, crest and time columns, on
    *  the desk and on a phone, where a day is a thin bar. */
@@ -472,12 +589,6 @@ export const measure = {
   scheduleStandings: 752,
   /** One of your starters' role icon beside his series (What binds 8). */
   scheduleRole: 22,
-  /** The quiet key (approved/front-door/): its plus or cross on the tint, and its height beside a slot's price. */
-  quietKey: 40,
-  quietKeySlot: 34,
-  /** An empty slot: as tall as a picked one, and the role's icon large in the place the shirt goes. */
-  slotEmpty: 334,
-  slotEmptyIcon: 60,
   /** Transfers (approved/transfers/): a phone narrower than this has no room for seven role cells a thumb can press
    *  inside the page's sides, nor for a countdown with days in it at its full size; a row of the player list. */
   phoneNarrow: 344,

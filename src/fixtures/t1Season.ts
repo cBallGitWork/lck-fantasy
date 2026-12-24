@@ -101,9 +101,9 @@ export const FAKER_SEASON: T1MemberSeason = {
     { line: "Deaths", total: 26, points: -4 },
     { line: "Gold lead at 15", total: 9, points: 9 },
     { line: "Solo kills", total: 5, points: 5 },
-    { line: "First bloods", total: 3, points: 3 },
+    { line: "First blood", total: 3, points: 3 },
     { line: "Deathless", total: 4, points: 4 },
-    { line: "Quadra kills", total: 1, points: 1 },
+    { line: "Quadra+", total: 1, points: 1 },
     { line: "Steals", total: 2, points: 2 },
   ],
 };

@@ -21,6 +21,9 @@ export interface SlotSeries {
 /** Where a slot stands after a tap (approved/pick-team/, What binds 5): the tapped one, one he can swap with, or one lowered a step. */
 export type SlotState = "tapped" | "swap" | "lowered";
 
+/** The small arrow that ends a row that opens (approved/points/, What binds 13): right while closed, down while open. */
+const ARROW = { right: "M6 3l5 5-5 5", down: "M3 6l5 5 5-5" };
+
 /**
  * A starter in the week's lineup (approved/home/, What binds 3 and 18). Top to bottom: his role's icon and the role;
  * his shirt on a tile of his team's colour, the gold C on the Captain's and his news across its foot; his team's bar,
@@ -35,6 +38,13 @@ export type SlotState = "tapped" | "swap" | "lowered";
  * the tile, three lines, and Form over price at the right. The front door's (approved/front-door/, What binds 7 and
  * 17) has his price alone and an `action`, its `×` on a quiet key, beside it; so has Transfers' (approved/transfers/,
  * What binds 2 and 20), with `marked` on one bought and not yet confirmed: an ink bar down his slot's side.
+ *
+ * Points' slot is the short one with `total` (approved/points/, What binds 3, 6 and 13): his week's total in the
+ * display face under his name, in place of his series, and at the row's right end on the bench and on a phone; `under`
+ * is the line under it (`v HLE, GEN`); `note` is a line under his name (`Didn't play`). With `opens` it is a row that
+ * opens on a phone: a small arrow ends it, right while closed and down while open, and there its frame is drawn only
+ * while open, left open at the foot for what the page opens under it. It says it is open or closed, never pressed:
+ * a desk frames the player whose week shows before any tap.
  */
 export function StarterSlot({
   icon,
@@ -44,7 +54,7 @@ export function StarterSlot({
   captain = false,
   captainLine,
   news,
-  series,
+  series = [],
   short = false,
   figures,
   action,
@@ -52,6 +62,10 @@ export function StarterSlot({
   benchOrder,
   state,
   onSelect,
+  total,
+  under,
+  note,
+  opens,
 }: {
   /** His role's icon: the Rift's, which a part can't import. */
   icon: ReactNode;
@@ -63,7 +77,8 @@ export function StarterSlot({
   /** The C's hover line, the multiplier from the competition's data: `Scores ×1.5 this week` (spec/12, Words). */
   captainLine?: string;
   news?: PlayerNews;
-  series: readonly SlotSeries[];
+  /** His series in the week; none where the slot shows his `total`. */
+  series?: readonly SlotSeries[];
   /** Pick Team's slot: a lower tile, the team's crest by its code; a short row on a phone. */
   short?: boolean;
   /** Form and price, as the page writes them, on a line under his series: `11.0`, `₩18.5m`; his price alone where the page has no Form. */
@@ -77,12 +92,32 @@ export function StarterSlot({
   state?: SlotState;
   /** A tap on the slot, which makes it a key. */
   onSelect?: () => void;
+  /** His week's total, as the page writes it, in place of his series: `14`, or `7, v GEN`. */
+  total?: ReactNode;
+  /** The line under his total: his week's opponents. */
+  under?: ReactNode;
+  /** A line under his name: `Didn't play`. */
+  note?: string;
+  /** On a phone the row opens what the page puts under it: closed, or open. */
+  opens?: "closed" | "open";
 }) {
   const mark = short ? "short" : "tile";
   return (
     <div
-      className={cx("starter-slot", short && "starter-slot--short", benchOrder !== undefined && "starter-slot--bench", state && `starter-slot--${state}`, onSelect && "starter-slot--key", action !== undefined && "starter-slot--acts", marked && "starter-slot--marked")}
+      className={cx(
+        "starter-slot",
+        short && "starter-slot--short",
+        benchOrder !== undefined && "starter-slot--bench",
+        state && `starter-slot--${state}`,
+        onSelect && "starter-slot--key",
+        total !== undefined && "starter-slot--totalled",
+        note !== undefined && "starter-slot--noted",
+        action !== undefined && "starter-slot--acts",
+        marked && "starter-slot--marked",
+        opens && `starter-slot--${opens}`,
+      )}
       {...selectable(onSelect, state === "tapped")}
+      {...(onSelect && opens && { "aria-pressed": undefined, "aria-expanded": opens === "open" })}
     >
       <div className="starter-slot__role">
         <span className="starter-slot__icon">{icon}</span>
@@ -120,14 +155,28 @@ export function StarterSlot({
           </span>
         </div>
       </div>
-      <ul className="starter-slot__series">
-        {series.map(({ day, opponent }) => (
-          <li key={`${day} ${opponent}`}>
-            <span className="starter-slot__day">{day}</span> <span className="starter-slot__versus">{VERSUS}</span> <Crest team={opponent} size="crestCell" />
-            <span>{opponent}</span>
-          </li>
-        ))}
-      </ul>
+      {note !== undefined && <p className="starter-slot__note">{note}</p>}
+      {total === undefined && (
+        <ul className="starter-slot__series">
+          {series.map(({ day, opponent }) => (
+            <li key={`${day} ${opponent}`}>
+              <span className="starter-slot__day">{day}</span> <span className="starter-slot__versus">{VERSUS}</span> <Crest team={opponent} size="crestCell" />
+              <span>{opponent}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {total !== undefined && (
+        <div className="starter-slot__sum">
+          <div className="starter-slot__total">{total}</div>
+          {under !== undefined && <p className="starter-slot__under">{under}</p>}
+          {opens && (
+            <svg className="starter-slot__arrow" viewBox="0 0 16 16" aria-hidden="true">
+              <path d={opens === "open" ? ARROW.down : ARROW.right} />
+            </svg>
+          )}
+        </div>
+      )}
       {figures && (
         <div className="starter-slot__figures">
           {figures.form !== undefined && (

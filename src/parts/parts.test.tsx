@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test, vi } from "vitest";
 import { MANAGER, WEEK3_SERIES_AT_POINTS, WEEK4_DEADLINE } from "../fixtures/week3";
+import { cssFile, cssRule } from "../testing/css";
 import { html, text } from "../testing/render";
 import { given } from "../testing/steps";
 import {
@@ -120,6 +121,11 @@ test("tabs are a tab list whose chosen tab names the panel it controls", () => {
   expect(out).toContain('<div role="tabpanel" id="t-panel" aria-labelledby="t-tab">Table</div>');
 });
 
+test("a page's own tabs can be in display capitals", () => {
+  expect(html(<Tabs id="t" tabs={["History"]} chosen="History" display />)).toContain('class="tabs tabs--display"');
+  expect(html(<Tabs id="t" tabs={["History"]} chosen="History" />)).toContain('class="tabs"');
+});
+
 test("a tab shows its name and is chosen by its id, so a word can change alone", () => {
   const onChoose = vi.fn();
   const tabs = Tabs({ id: "t", tabs: ["players", "coaches"], nameOf: (tab) => ({ players: "Pros", coaches: "Staff" })[tab], chosen: "coaches", onChoose });
@@ -181,6 +187,20 @@ test("a modal names itself, has ✕, and is a card or a sheet", () => {
   expect(html(<Modal kind="card" title="Faker" onClose={() => {}}>x</Modal>)).toContain("modal__box--card");
 });
 
+test("a full modal is the full card's sheet: its top row holds the name it is given, then Close as a quiet key", () => {
+  const onClose = vi.fn();
+  const out = html(<Modal kind="full" title="T1 Faker" name={<b>T1 Faker</b>} onClose={onClose}>x</Modal>);
+  expect(out).toContain('<div class="modal modal--full">');
+  expect(out).toContain('<div class="modal__box modal__box--full" role="dialog" aria-modal="true" aria-label="T1 Faker">');
+  expect(out).toContain('<div class="modal__top"><span class="modal__name"><b>T1 Faker</b></span><button type="button" class="outlined-key key-outlined outlined-key--quiet">Close <span aria-hidden="true">✕</span></button></div>');
+  expect(html(<Modal kind="card" title="Faker" onClose={onClose}>x</Modal>)).not.toMatch(/modal__top|modal--full/);
+});
+
+test("a quiet key is an outlined key on its tinted bar", () => {
+  expect(html(<OutlinedKey quiet>Sell</OutlinedKey>)).toBe('<button type="button" class="outlined-key key-outlined outlined-key--quiet">Sell</button>');
+  expect(html(<OutlinedKey>Sell</OutlinedKey>)).not.toContain("outlined-key--quiet");
+});
+
 test("a strong sheet stands out with its own frame", () => {
   expect(html(<Modal kind="sheet" title="Confirm" onClose={() => {}} strong>x</Modal>)).toContain("modal__box--strong");
   expect(html(<Modal kind="sheet" title="Confirm" onClose={() => {}}>x</Modal>)).not.toContain("modal__box--strong");
@@ -223,6 +243,15 @@ test("a menu's item that is off can't be chosen, as a stream not live under More
   const out = html(<Menu label="More ▾" startOpen items={items} />);
   expect(out).toMatch(/menu__item--off" disabled="">Kameto · Français/);
   expect(out).not.toMatch(/disabled="">LCK · English/);
+});
+
+test("a menu's list ends level with its key's right, or starts level with its left for a key at the left of a phone", () => {
+  const items = [{ label: "Points", onChoose: () => {} }];
+  expect(html(<Menu label="Sort" startOpen items={items} />)).toContain('class="menu__list"');
+  expect(html(<Menu label="Sort" startOpen fromLeft items={items} />)).toContain('class="menu__list menu__list--from-left"');
+  const css = cssFile(import.meta.dirname, "controls/Menu.css");
+  expect(cssRule(css, ".menu__list")).toContain("right: 0;");
+  expect(cssRule(css, ".menu__list--from-left")).toMatch(/right: auto;\s*left: 0;/);
 });
 
 test("loading draws bars, empty a title and a line, error a title, a line and Try again", () => {

@@ -8,17 +8,16 @@ import { FollowingPage } from ".";
 import { BlockSheet } from "./BlockSheet";
 import { FollowingView } from "./FollowingView";
 
-const view = (data = FOLLOWING) => (
-  <FollowingView data={data} onCheer={noop} onAccept={noop} onDecline={noop} onUnfollow={noop} onRemove={noop} onBlock={noop} />
-);
+const view = (data = FOLLOWING) => <FollowingView data={data} onCheer={noop} onAccept={noop} onDecline={noop} onList={noop} />;
 
 describe("Block asks first", () => {
   const minji = FOLLOWING.followers.find((m) => m.id === "minji")!;
 
-  test("Block opens the confirm, Minji still a follower: Block Minji?, what it does, Back, Block", () => {
-    const out = text(<FollowingPage data={FOLLOWING} initialBlocking="minji" />);
-    expectInOrder(out, ["Followers5", "Minji Park", "Block Minji?", "They can't follow you again.", "Back", "Block"]);
-    expect(text(<FollowingPage data={FOLLOWING} />)).not.toContain("Block Minji?");
+  test("Block opens the confirm in the list's place, Chovy Was Right There still a follower: Block Chovy Was Right There?, what it does, Back, Block", () => {
+    const out = text(<FollowingPage data={FOLLOWING} initialList="followers" initialBlocking="minji" />);
+    expectInOrder(out, ["Followers 5 ›", "Block Chovy Was Right There?", "They can't follow you again.", "Back", "Block"]);
+    expect(out).not.toContain("Remove");
+    expect(text(<FollowingPage data={FOLLOWING} />)).not.toContain("Block Chovy Was Right There?");
   });
 
   test("Back closes the confirm; Block blocks", () => {
@@ -40,12 +39,12 @@ describe("an empty part says so in one line", () => {
   });
 
   test("no cheers or jeers this gameweek: No cheers or jeers this week", () => {
-    expectInOrder(out, ["Cheers and jeers", "No cheers or jeers this week"]);
+    expectInOrder(out, ["Cheers and jeers0", "Week 3", "No cheers or jeers this week"]);
     expect(text(view())).not.toContain("No cheers or jeers this week");
   });
 
   test("following no one: the feed reads You follow no one", () => {
-    expectInOrder(out, ["팔로잉", "You follow no one", "Requests"]);
+    expectInOrder(out, ["Following 0 of 50 ›", "Followers 0 ›", "Requests", "You follow no one"]);
     expect(text(view())).not.toContain("You follow no one");
   });
 });

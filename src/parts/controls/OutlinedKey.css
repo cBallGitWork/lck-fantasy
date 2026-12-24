@@ -17,7 +17,7 @@
   min-height: var(--m-target);
   font-size: var(--size-small);
 }
-/* A key beside a row of big figures: 48 high, 44 on a phone. */
+/* A key beside a row of big figures: 48 high; on a phone every key's 44. */
 .outlined-key--tall {
   min-height: var(--s-7);
   padding: 0 var(--s-6);
@@ -26,7 +26,6 @@
 }
 @media (max-width: 600px) {
   .outlined-key--tall {
-    min-height: var(--m-target-phone);
     padding: 0 var(--s-3);
   }
 }
@@ -41,4 +40,28 @@
 }
 .outlined-key__reason {
   color: var(--quiet);
+}
+/* The quiet key (approved/pick-team/, a buff's Play; approved/player-card/): on the quiet tint, a thin rule over and under it. */
+.outlined-key--quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: calc(var(--s-6) + var(--s-1));
+  padding: 0 var(--s-4);
+  background: var(--bar);
+  border: solid var(--rule);
+  border-width: var(--m-rule) 0;
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.outlined-key--quiet:hover {
+  border-color: var(--ink);
+}
+@media (max-width: 600px) {
+  .outlined-key--quiet {
+    min-height: var(--m-target-phone);
+    padding: 0 var(--s-3);
+  }
 }

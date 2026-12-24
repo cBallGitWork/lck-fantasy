@@ -6,7 +6,7 @@ import { POINTS_FIXTURE } from "./fixtures";
 import { PointsPage } from "./PointsPage";
 
 // Points' words and their hovers (spec/12, Words).
-test("Points' C, Flex, tiers and Killer each carry their hover's line", () => {
+test("Points' C (on the Captain's slot), Flex, tiers and Killer each carry their hover's line", () => {
   const out = hovers(html(<PointsPage data={POINTS_FIXTURE} open="Faker" />));
   expect(out).toContainEqual(["C", `Scores ×${CAPTAIN_MULTIPLIER} this week`]);
   expect(out).toContainEqual(["Flex", "Any role"]);

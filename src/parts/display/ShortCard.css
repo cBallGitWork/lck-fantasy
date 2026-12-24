@@ -170,3 +170,50 @@
   border-top: var(--m-rule) solid var(--rule);
   border-bottom: var(--m-rule) solid var(--rule);
 }
+/* The full card's headline (approved/player-card/): his name is never stepped down; his legal name past a thin rule. */
+.short-card__who--full .short-card__role,
+.short-card__who--full .short-card__price {
+  margin-top: var(--s-2);
+}
+.short-card__who--full .short-card__name {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+}
+.short-card__legal {
+  margin-left: var(--s-1);
+  padding-left: var(--s-3);
+  border-left: var(--m-rule) solid var(--rule);
+  font-weight: var(--w-regular);
+}
+/* The full card's rail row. */
+.short-card__row--tall {
+  height: var(--s-7);
+}
+/* The phone: the full card's tile is smaller. The pinned top row shows its name, so the heading is unseen, yet still
+   read out. */
+@media (max-width: 600px) {
+  .short-card__who--full {
+    column-gap: var(--s-3);
+  }
+  .short-card__who--full > .shirt-tile {
+    width: var(--m-player-card-tile-phone);
+    height: var(--m-player-card-tile-phone);
+  }
+  .short-card__who--full .shirt-tile__shirt {
+    width: var(--m-player-card-shirt-phone);
+  }
+  .short-card__who--full .short-card__name {
+    position: absolute;
+    width: var(--m-rule);
+    height: var(--m-rule);
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .short-card__who--full .short-card__role {
+    margin-top: 0;
+    font-size: var(--size-body);
+  }
+  .short-card__row--tall {
+    height: var(--m-target-phone);
+  }
+}

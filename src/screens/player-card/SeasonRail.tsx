@@ -2,24 +2,25 @@ import { perGame, signed, Table } from "../../parts";
 import type { PlayerCardData } from "./card";
 import { gamesCount, WORDS } from "./words";
 
-/** The Season panel, on every tab: each scoring line's total, per game and points. */
+/** The Season's lines, on every tab (approved/player-card/, What binds 11): each scoring line's total, per game and points, the points with their sign. */
 export function SeasonRail({ season }: { season: PlayerCardData["season"] }) {
   return (
-    <aside className="player-card__rail">
-      <h3 className="player-card__rail-head">
-        {WORDS.season} <span className="player-card__quiet quiet">{gamesCount(season.games)}</span>
-      </h3>
+    <section className="player-card__lines">
+      <h2 className="player-card__title">
+        {WORDS.season} <span className="player-card__note">{gamesCount(season.games)}</span>
+      </h2>
       <Table
+        own="player-card__table player-card__line-table"
         label={WORDS.season}
         rows={season.lines}
         rowKey={(l) => l.line}
         columns={[
-          { key: "line", head: "", cell: (l) => l.line },
-          { key: "total", head: WORDS.total, figure: true, cell: (l) => l.total },
-          { key: "perGame", head: WORDS.perGame, figure: true, cell: (l) => <span className="player-card__quiet quiet">{perGame(l.total, season.games)}</span> },
-          { key: "points", head: WORDS.pts, figure: true, cell: (l) => <b>{signed(l.points)}</b> },
+          { key: "line", head: "", className: "player-card__name player-card__grow", headClass: "player-card__grow", cell: (l) => l.line },
+          { key: "total", head: WORDS.total, figure: true, headClass: "player-card__col-pts", cell: (l) => l.total },
+          { key: "perGame", head: WORDS.perGame, figure: true, className: "player-card__quiet", headClass: "player-card__col-aside player-card__quiet", cell: (l) => perGame(l.total, season.games) },
+          { key: "points", head: WORDS.pts, figure: true, className: "player-card__pts", headClass: "player-card__col-pts", cell: (l) => signed(l.points) },
         ]}
       />
-    </aside>
+    </section>
   );
 }

@@ -258,8 +258,8 @@ describe("cheers and jeers on the Following panel (spec/14)", () => {
     press(FeedRow({ item: minji, onCheer: (id) => opened.push(id) }), "Cheer or jeer Chovy Was Right There");
     expect(opened).toEqual(["minji"]);
     expectInOrder(text(<Home data={HOME_LIVE} initialPicking={pickerOn(FOLLOWING, "minji")} />), [
-      "Cheer or jeer Minji Park",
-      "Chovy Was Right There · Week 3 · 87 pts so far, Bench Boost, 5 transfers, −18",
+      "Cheer or jeer Chovy Was Right There",
+      "Week 3 · 87 pts so far, Bench Boost, 5 transfers, −18",
       "BENCH BOOST IN WEEK 3? BIG PLAY.",
       "Send",
     ]);

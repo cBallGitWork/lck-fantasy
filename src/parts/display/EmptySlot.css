@@ -50,6 +50,16 @@
   margin: auto var(--s-1) var(--s-1) 0;
 }
 
+/* In play (What binds 9): the frame is drawn inside the slot's own width, so it covers nothing of its neighbours', and
+   what it holds stands inside the frame. */
+.empty-slot.starter-slot--tapped {
+  margin: 0 var(--m-rule-bold);
+  padding: calc(var(--m-rule-bold) + var(--m-rule-heavy));
+  box-shadow:
+    inset 0 0 0 var(--m-rule-heavy) var(--keyline),
+    inset 0 0 0 calc(var(--m-rule-bold) + var(--m-rule-heavy)) var(--frame);
+}
+
 /* On the bench: its order, the plus on the dashed place, its line. */
 .empty-slot.starter-slot--bench {
   display: grid;
@@ -182,6 +192,12 @@
   .empty-slot.starter-slot--bench {
     display: grid;
     min-height: var(--m-slot-row-short);
+  }
+  /* The row's own frame is already drawn inside it (StarterSlot.css). */
+  .empty-slot.starter-slot--tapped {
+    margin: 0;
+    padding: 0 var(--s-2) 0 0;
+    box-shadow: 0 0 0 var(--m-rule-heavy) var(--keyline);
   }
   .empty-slot .empty-slot__place {
     grid-area: tile;

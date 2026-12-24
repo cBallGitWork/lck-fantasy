@@ -1,6 +1,6 @@
 // Pick Team's words, named once. Every word a player reads on this screen lives here.
 
-import { askBuff, HEADS, plural, SAVED_NEWS } from "../../parts";
+import { CARD_WORDS, HEADS, askBuff, plural, SAVED_NEWS } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { SQUAD_WORDS } from "../../rift";
 
@@ -25,7 +25,7 @@ export const WORDS = {
   form: HEADS.form,
   owned: HEADS.owned,
   season: HEADS.season,
-  last3: "Last 3 series",
+  last3: CARD_WORDS.last3,
   fullCard: SQUAD_WORDS.fullCard,
 } as const;
 
@@ -45,7 +45,7 @@ export const buffAsk = askBuff;
 export const changes = (n: number) => plural(n, "change");
 
 /** Said once over the card's ranks: `Among 10 mids`. */
-export const among = (group: string) => `Among ${group}`;
+export const { among } = CARD_WORDS;
 
 /** Why the server refused a save, by its rule (convex/squads/weekStore.ts). The page keeps the changes. */
 export const SAVE_REFUSED = {

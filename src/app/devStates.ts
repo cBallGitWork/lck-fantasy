@@ -63,8 +63,8 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "swap", go: { to: PATHS.pickTeam }, param: true },
   ]),
   ...page("front-door", [
-    { state: "front", go: { to: PATHS.createTeam } },
-    { state: "part", go: { to: PATHS.createTeam }, param: true },
+    { state: "front", go: { to: PATHS.createTeam }, picture: "1440-first.png" },
+    { state: "part", go: { to: PATHS.createTeam }, param: true, picture: "1440.png" },
   ]),
   ...page("transfers", [
     { state: "transfers", go: { to: PATHS.transfers } },

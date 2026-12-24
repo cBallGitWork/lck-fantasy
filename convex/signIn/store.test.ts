@@ -100,6 +100,15 @@ describe("logging in (spec/09, Signing in again)", () => {
     expect(await hasTeam(LCK, "sam")).toBe(false);
   });
 
+  test("the top bar's name is the account's own team's, and null with no team or no season stored", async () => {
+    const { as, save } = await world();
+    expect(await as().query(store.myTeamName, LCK)).toBeNull();
+    await save({ teamName: "TSM" });
+    expect(await as().query(store.myTeamName, LCK)).toBe("TSM");
+    expect(await as("sam").query(store.myTeamName, LCK)).toBeNull();
+    expect(await as().query(store.myTeamName, { ...LCK, year: 1999 })).toBeNull();
+  });
+
   test("with no season stored, as after the sim's Wipe, an account has no team rather than an error on every page", async () => {
     const { hasTeam } = await world();
     const warned = vi.spyOn(console, "warn").mockImplementation(() => {});

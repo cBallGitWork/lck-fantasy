@@ -304,12 +304,11 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
 
 Grilled 14 Nov 2026.
 
-- Pick Team has Rift view and Slots view, with a switch between them (Craig, 24 Dec 2026), Transfers
-  Rift view and List view (FPL's Pitch View and List View). The first visit opens on Rift view;
-  after that each manager's last choice is remembered (Craig, 16 Nov 2026, the view `/grill`):
-  - Transfers remembers its own. Its List view, FPL's list with prices and fixtures, is a different
-    thing from Slots view.
-  - The choice is kept in the browser, so per device, and a guest's is kept too.
+- Pick Team has Rift view and Slots view, with a switch between them (Craig, 24 Dec 2026). The first
+  visit opens on Rift view; after that each manager's last choice is remembered (Craig, 16 Nov 2026,
+  the view `/grill`), kept in the browser, so per device.
+- Transfers has one view, the squad as slots with the player list beside it: no Rift and no switch
+  (Craig, 24 Dec 2026).
 - On Pick Team, swaps, the Captain and buffs take effect only when the manager
   presses Save (Craig, 13 Nov 2026). Reset clears what isn't saved.
 - Pick Team's bar counts the changes not yet saved: each swap is one, a new Captain one, a buff
@@ -321,7 +320,7 @@ Grilled 14 Nov 2026.
 - On Transfers no row is greyed: a buy Flol refuses says why at the top of the player list, where + was pressed (Craig, 26 Nov 2026). Over the
   budget is allowed while choosing; the budget turns red and Review and confirm is off, as FPL. So
   a full team is the only refusal a buy shows for money or cap (Craig, 16 and 18 Nov 2026).
-- On Transfers at desktop width the tapped player's card sits under the Rift, not over the page:
+- On Transfers at desktop width the tapped player's card sits under the squad, not over the page:
   his season points and owned with their rank, the scoring lines' season figures (kills, deaths
   and assists per game, gold lead at 15, solo kills, first blood) and no Form, his last 3 series
   each with its opponent, his next 3, and the one key to sell or buy him. Before any tap it shows

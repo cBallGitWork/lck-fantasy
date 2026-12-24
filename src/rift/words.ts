@@ -46,7 +46,6 @@ export const SQUAD_WORDS = {
 
 /** The words both player lists show, Transfers' and the front door's, with each page's third view. */
 export const LIST_WORDS = {
-  listView: "List view",
   players: "Players",
   allRoles: "All roles",
   search: "Find a player",

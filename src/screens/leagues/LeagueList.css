@@ -194,6 +194,13 @@
   .leagues__list-mark {
     --m-tier-crest: var(--s-6);
   }
+  /* `Overall · Emerald I` breaks onto a second line where a 320 window has no room for it, never under its rank. */
+  .leagues__list-name {
+    white-space: normal;
+  }
+  .leagues__list-name bdi {
+    white-space: nowrap;
+  }
   .leagues__list-rank {
     font-size: var(--size-body);
   }

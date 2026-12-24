@@ -205,5 +205,7 @@
   }
   .leagues__figure {
     grid-area: figure;
+    /* The picture's size at 390; it steps down with a narrower window, so it stays clear of the page's name. */
+    font-size: min(var(--size-title), calc(21.5vw - var(--s-6)));
   }
 }

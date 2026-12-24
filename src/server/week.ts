@@ -6,7 +6,8 @@ import type { WeekRefusal } from "../../convex/squads/weekStore";
 import type { WriteRefusal } from "../../convex/signIn/writeLimits";
 import { pickKey, type Pick, type Squad } from "../../convex/squads/squad";
 import { REGION, SEASON_DATA } from "../../shared/region";
-import { momentIn } from "../parts";
+import { BUFF_DOES } from "../fixtures/week3";
+import { momentIn, ownOf } from "../parts";
 import { BENCH_SLOTS, RIFT_SLOT_OF, type SquadSlot } from "../rift";
 
 /** A manager's open week. */
@@ -37,6 +38,13 @@ export function heldOf({ sells }: ServerWeek, onSale: OnSale) {
     const now = listed.get(pickKey(held));
     return { pick: held as Pick, sellsFor: held.won, name: now?.name ?? held.id, price: now?.won ?? held.won };
   });
+}
+
+/** What a buff does, by its name in the season's data. */
+export function doesOf(name: string): string {
+  const does = ownOf<string>(BUFF_DOES, name);
+  if (does === undefined) console.error(`Flol has no words for the buff ${name}.`);
+  return does ?? "";
 }
 
 /** A split's name in the season's data. */

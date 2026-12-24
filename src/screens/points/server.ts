@@ -7,10 +7,10 @@ import type { Ownership } from "../../../convex/gameweeks/starAndFlop";
 import { pickKey, pickKeysOf } from "../../../convex/squads/squad";
 import { yourWeek } from "../../../convex/gameweeks/yourWeek";
 import { SEASON_DATA, TIER_CUTOFFS } from "../../../shared/region";
-import { count, momentIn, NONE, weekLine, weekSteps, type SeriesRow } from "../../parts";
+import { count, momentIn, NONE, weekLine, weekSteps } from "../../parts";
 import { PATHS, type Go } from "../../paths";
 import { flexPlays, RIFT_SLOT_OF } from "../../rift";
-import { clockOf, wordsOf } from "../../server/games";
+import { clockOf, seriesRow, wordsOf } from "../../server/games";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
 import type { ShownPick, ShownSeries, ShownWeek, ToCome } from "../../server/liveWeek";
 import { scoredWeek, scoringLineup, type MyPick, type MyPoints, type MyWeek } from "../../server/myPoints";
@@ -39,14 +39,6 @@ function startedSeries(series: ShownSeries, played: ShownPick, zone: string): St
 const comingSeries = ({ id, startsAt, teams: [first, second] }: ToCome, team: string, zone: string): ComingSeries => ({
   id, day: momentIn(startsAt, zone, { time: false }), opponent: team === first ? second : first, state: "next", local: momentIn(startsAt, zone, { day: false }),
 });
-
-/** A series in the week's panel. */
-function seriesRow(series: ShownSeries | ToCome, zone: string): SeriesRow {
-  const at = "score" in series ? series.startedAt : series.startsAt;
-  const [home, away] = series.teams;
-  const row = { id: series.id, day: momentIn(at, zone, { time: false }), local: momentIn(at, zone, { day: false }), home, away };
-  return "score" in series ? { ...row, score: series.score, state: series.state } : { ...row, state: "next" };
-}
 
 /** Your rank in each league from its season table, and under Overall both tier gaps; no rank yet reads as a dash. */
 export function leaguesOf(leagues: readonly MyLeague[], tableOf: (league: string) => Standings | null | undefined): Pick<PointsData, "leagues" | "tierGaps"> {

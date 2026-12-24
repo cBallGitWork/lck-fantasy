@@ -1,6 +1,6 @@
 // Last week's star and flop, the same pair for every manager (spec/12, Home).
 
-import { pickStarAndFlop } from "../../../convex/gameweeks/starAndFlop";
+import { FLOP_POOL_SIZE, pickStarAndFlop } from "../../../convex/gameweeks/starAndFlop";
 
 /** One player or coach's final week: his points and effective ownership, in per cent. */
 export interface WeekPlayer {
@@ -10,9 +10,6 @@ export interface WeekPlayer {
   eoPct: number;
 }
 
-/** How many of the most owned, by effective ownership, the flop is picked from. */
-const FLOP_POOL = 10;
-
 /**
  * The star and flop of a final week, coaches in the running as the 6th role. Star: the most
  * points × (1 − effective ownership), a tie to the lower ownership. Flop: the fewest points among
@@ -21,6 +18,6 @@ const FLOP_POOL = 10;
  */
 export function starAndFlop<T extends WeekPlayer>(players: readonly T[]): { stars: T[]; flops: T[] } {
   const rows = players.map((player) => ({ player, points: player.points, weight: player.eoPct }));
-  const { stars, flops } = pickStarAndFlop(rows, 100, FLOP_POOL);
+  const { stars, flops } = pickStarAndFlop(rows, 100, FLOP_POOL_SIZE);
   return { stars: stars.map((r) => r.player), flops: flops.map((r) => r.player) };
 }

@@ -35,8 +35,8 @@ function HomeHead({ data }: { data: HomeData }) {
 export function HomePage({ data, actions }: { data: HomeData; actions: HomeActions }) {
   const side = (
     <>
-      <DeadlinePanel deadline={data.deadline} onPickTeam={actions.onPickTeam} onTransfers={actions.onTransfers} />
-      <WeekPanel week={data.week} />
+      {data.deadline && <DeadlinePanel deadline={data.deadline} onPickTeam={actions.onPickTeam} onTransfers={actions.onTransfers} />}
+      {data.week && <WeekPanel week={data.week} />}
       <Leagues leagues={data.leagues} />
       <SideSponsor />
     </>
@@ -45,11 +45,11 @@ export function HomePage({ data, actions }: { data: HomeData; actions: HomeActio
     <PageFrame screen="home" active="home" account={data.team} side={side} sponsorNoted seriesLive={data.state === "live"}>
       <HomeHead data={data} />
       <p className="home__what">{WORDS.what}</p>
-      {data.state === "live" ? <StreamPanel data={data} onPickStream={actions.onPickStream} /> : <LineupPanel data={data} buff={data.deadline.buff} />}
+      {data.state === "live" ? <StreamPanel data={data} onPickStream={actions.onPickStream} /> : <LineupPanel data={data} buff={data.lineupBuff} />}
       <div className="home__under">
-        <SeriesPanel title={seriesTitle(data.series.week)} series={data.series.rows} className="home__panel" />
-        <Following following={data.following} sent={actions.sent} onCheer={actions.onCheer} />
-        <AllManagers weeks={data.managers} />
+        {data.series.rows.length > 0 && <SeriesPanel title={seriesTitle(data.series.week)} series={data.series.rows} className="home__panel" />}
+        {data.following && <Following following={data.following} sent={actions.sent} onCheer={actions.onCheer} />}
+        {data.managers.length > 0 && <AllManagers weeks={data.managers} />}
       </div>
     </PageFrame>
   );

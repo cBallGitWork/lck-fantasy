@@ -1,0 +1,162 @@
+// The server's reads as Home's shapes (spec/12, Home; #817): the manager's own week as Points scores it, the open
+// week as Pick Team reads it, and what Home alone reads. Pure, so it is tested without a deployment.
+import type { HomeFacts, NamedPick } from "../../../convex/gameweeks/homeFacts";
+import type { WeekSeries } from "../../../convex/gameweeks/liveWeek";
+import type { MyLeague } from "../../../convex/leagues/page";
+import type { Standings } from "../../../convex/leagues/standings";
+import { captainsOf, type Armband } from "../../../convex/squads/carry";
+import { allPicks, pickKey, playerKey, type Pick as SquadPick, type Squad } from "../../../convex/squads/squad";
+import { SEASON_DATA } from "../../../shared/region";
+import { MS_PER_MINUTE } from "../../../shared/time";
+import { STREAMS } from "../../fixtures/streams";
+import { countdownOf, momentIn } from "../../parts";
+import { flexPlays, RIFT_SLOT_OF } from "../../rift";
+import { seriesRow } from "../../server/games";
+import { leagueName, myRow, tierOf } from "../../server/leagues";
+import { shownWeek, type ShownSeries, type ShownWeek, type ToCome } from "../../server/liveWeek";
+import { scoredWeek, type MyWeek } from "../../server/myPoints";
+import { doesOf, heldOf, splitName, type OnSale, type ServerWeek } from "../../server/week";
+import { headFigures, wholePct, type WeekFigures } from "../../server/weekFigures";
+import { nextDeadlines, type Deadline } from "./deadlines";
+import type { HomeData, HomeDeadline, HomeIdleData, HomeShared, HomeWeek, InSeries, PlayedBuff, WeekPick } from "./types";
+
+/** What Home is drawn from. `played` is the team's latest week past its deadline, none before its first; `open` the
+ *  week being picked for, none once the season's last deadline has passed. */
+export interface HomeReads {
+  facts: HomeFacts;
+  played: { week: MyWeek; games: ShownWeek; figures: WeekFigures | null } | null;
+  open: { week: ServerWeek; schedule: readonly WeekSeries[] } | null;
+  onSale: OnSale;
+  leagues: readonly MyLeague[];
+  tableOf: (league: string) => Standings | null | undefined;
+  /** The manager's remembered stream. */
+  pickedStream: string;
+  now: number;
+  zone: string;
+}
+
+/** A buff by what it does, under its name in the season's data. */
+function buffOf(effect: PlayedBuff["effect"]): PlayedBuff {
+  const buff = SEASON_DATA.settings.buffs.find((one) => one.effect === effect);
+  if (buff === undefined) throw new Error(`The season has no ${effect} buff.`);
+  return { effect, name: buff.name, does: doesOf(buff.name) };
+}
+
+/** The coach's multiplier while his buff is on. */
+const coachTimes = (buff: PlayedBuff | undefined) =>
+  buff?.effect === "coachMultiplier" ? SEASON_DATA.settings.buffs.find((one) => one.effect === buff.effect)?.multiplier : undefined;
+
+/** The coming deadline and the three after. The server holds no news of a player yet, so nobody is in doubt. */
+function deadlineOf({ facts, open, now, zone }: HomeReads): HomeDeadline | null {
+  if (open === null) return null;
+  const { week } = open;
+  const calendar = facts.deadlines.map(({ split, gameweek, at }): Deadline => ({ split: splitName(split), week: gameweek, at }));
+  const current: Deadline = { split: splitName(week.split), week: week.gameweek, at: week.deadline };
+  const effect = week.buffs.find((one) => one.name === week.buff)?.effect;
+  return {
+    week: week.gameweek,
+    local: momentIn(week.deadline, zone),
+    countdown: countdownOf(Math.max(0, Math.ceil((week.deadline - now) / MS_PER_MINUTE))),
+    freeTransfers: week.transfers.unlimited ? null : week.transfers.freeLeft,
+    ...(effect && { buff: buffOf(effect) }),
+    doubts: [],
+    next: nextDeadlines(calendar, current).map(({ split, week: number, at }) => ({ week: number, ...(split !== current.split && { split }), local: momentIn(at, zone, { date: true }) })),
+  };
+}
+
+/** The played week's total, Average and Highest, with the last final week's star and flop. */
+function weekOf({ facts, played }: HomeReads, mine: ReadonlySet<string>): HomeWeek | null {
+  if (played === null) return null;
+  const { week, games, figures } = played;
+  const { average, highest } = headFigures(figures);
+  const pick = ({ key, name, team, points, effectiveOwnership }: NamedPick): WeekPick => ({ name, team, points, eoPct: wholePct(effectiveOwnership), ...(mine.has(key) && { mine: true }) });
+  const { starFlop } = facts;
+  return {
+    week: week.gameweek,
+    final: games.final,
+    points: scoredWeek(week, games).total,
+    average,
+    highest: highest?.points ?? null,
+    highestBy: highest?.by ?? null,
+    ...(week.buff && { buff: buffOf(week.buff.effect).name }),
+    ...(starFlop && { starFlop: { week: starFlop.gameweek, stars: starFlop.stars.map(pick), flops: starFlop.flops.map(pick) } }),
+  };
+}
+
+/** Overall as the head's tier, and the other leagues' ranks. */
+function leaguesOf({ leagues, tableOf }: HomeReads): Pick<HomeShared, "overall" | "leagues"> {
+  const overall = leagues.find(({ kind }) => kind === "overall");
+  const table = overall && tableOf(overall.id);
+  const row = myRow(table);
+  return {
+    overall: { tier: tierOf(row, table?.rows.length ?? 0), rank: row?.rank ?? null, move: row?.move ?? null },
+    leagues: leagues.filter((one) => one !== overall).map((league) => {
+      const mine = myRow(tableOf(league.id));
+      return { id: league.id, name: leagueName(league), rank: mine?.rank ?? null, move: mine?.move ?? null };
+    }),
+  };
+}
+
+/** The seven starters and the bench, each with his opponents in `series`. */
+function lineupOf(squad: Squad, armband: Armband, buff: PlayedBuff | undefined, nameOf: (pick: SquadPick) => string, series: readonly (ShownSeries | ToCome)[]): Pick<HomeIdleData, "lineup" | "bench" | "lineupBuff"> {
+  const captains = new Set(captainsOf(armband).map(playerKey));
+  const times = coachTimes(buff);
+  const card = (pick: SquadPick) => ({
+    name: nameOf(pick),
+    team: pick.teamId,
+    opponents: series.filter(({ teams }) => teams.includes(pick.teamId)).map(({ teams: [home, away] }) => (home === pick.teamId ? away : home)),
+  });
+  return {
+    ...(buff && { lineupBuff: buff }),
+    lineup: squad.starters.map(({ slot, pick }) => {
+      const plays = flexPlays(RIFT_SLOT_OF[slot], RIFT_SLOT_OF[pick.role]);
+      return { slot: RIFT_SLOT_OF[slot], ...card(pick), ...(plays && { plays }), ...(captains.has(pickKey(pick)) && { mark: "C" as const }), ...(pick.role === "coach" && times !== undefined && { times }) };
+    }),
+    bench: squad.bench.map((pick) => ({ role: RIFT_SLOT_OF[pick.role], ...card(pick) })),
+  };
+}
+
+/** Your nine who have played in the live series, with their points in it. */
+function inSeriesOf({ week, games }: NonNullable<HomeReads["played"]>, live: ShownSeries): InSeries[] {
+  const { starters, bench } = scoredWeek(week, games);
+  return [...starters, ...bench].flatMap(({ name, pick, captain, played }) => {
+    const one = played.find(({ series }) => series === live);
+    return one ? [{ name, team: pick.teamId, points: one.pick.points, ...(captain && { mark: "C" as const }) }] : [];
+  });
+}
+
+/** The page's data: a series live, or the lineup and series of the week being played until it is final, then of the
+ *  week being picked for. Following and All managers hide until the server keeps them (#764). */
+export function homeOf(reads: HomeReads): HomeData {
+  const { facts, played, open, onSale, zone } = reads;
+  const latest = open?.week.squad ?? played?.week.squad;
+  const base = {
+    team: facts.teamName,
+    hangul: facts.banner ?? undefined,
+    favouriteTeam: facts.favouriteTeam,
+    ...leaguesOf(reads),
+    deadline: deadlineOf(reads),
+    following: null,
+    managers: [],
+    week: weekOf(reads, new Set(latest ? allPicks(latest).map(pickKey) : [])),
+  };
+  const rowsOf = (series: readonly (ShownSeries | ToCome)[]) => series.map((one) => seriesRow(one, zone));
+
+  if (played !== null && (!played.games.final || open === null)) {
+    const { week, games } = played;
+    const all = [...games.series, ...games.toCome];
+    const shared: HomeShared = { ...base, series: { week: week.gameweek, rows: rowsOf(all) } };
+    const live = games.series.find((one) => one.live !== undefined);
+    if (live?.live) {
+      const [home, away] = live.teams;
+      return { ...shared, state: "live", live: { home, away, score: live.score, game: live.live.game, bestOf: live.bestOf }, streams: STREAMS, pickedStream: reads.pickedStream, inSeries: inSeriesOf(played, live) };
+    }
+    const names = new Map(week.names.map(({ key, name }) => [key, name]));
+    return { ...shared, state: "idle", lineupWeek: week.gameweek, ...lineupOf(week.squad, week.armband, week.buff ? buffOf(week.buff.effect) : undefined, (pick) => names.get(pickKey(pick)) ?? pick.id, all) };
+  }
+  if (open === null) throw new Error("A team with no week played and none open has no Home.");
+  const { week, schedule } = open;
+  const { toCome } = shownWeek({ final: false, series: [] }, [], schedule, 0);
+  const names = new Map(heldOf(week, onSale).map(({ pick, name }) => [pickKey(pick), name]));
+  return { ...base, series: { week: week.gameweek, rows: rowsOf(toCome) }, state: "idle", lineupWeek: week.gameweek, ...lineupOf(week.squad, week.armband, base.deadline?.buff, (pick) => names.get(pickKey(pick)) ?? pick.id, toCome) };
+}

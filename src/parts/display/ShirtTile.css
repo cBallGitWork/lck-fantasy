@@ -83,3 +83,22 @@
       drop-shadow(0 calc(-1 * var(--m-rule)) 0 var(--keyline-pale));
   }
 }
+/* A played week's (`played`): a starter's tile is lower; from a narrow window down each is the phone row's. */
+.shirt-tile--played.shirt-tile--slot {
+  height: var(--m-profile-tile);
+}
+.shirt-tile--played.shirt-tile--slot .shirt-tile__shirt {
+  width: var(--m-profile-shirt);
+}
+@media (max-width: 1000px) {
+  .shirt-tile--played.shirt-tile--slot,
+  .shirt-tile--played.shirt-tile--row {
+    align-self: stretch;
+    width: var(--m-row-tile-phone);
+    height: auto;
+  }
+  .shirt-tile--played.shirt-tile--slot .shirt-tile__shirt,
+  .shirt-tile--played.shirt-tile--row .shirt-tile__shirt {
+    width: var(--m-row-shirt-phone);
+  }
+}

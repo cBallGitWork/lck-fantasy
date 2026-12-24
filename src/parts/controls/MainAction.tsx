@@ -23,7 +23,7 @@ export function MainAction({
   disabledReason?: string;
   /** As wide as its box (Pick Team's Save panel). */
   wide?: boolean;
-  /** As tall as its box (the save bar's key). */
+  /** As tall as its box (the save bar's key; the profile's Follow, in the head and in the foot bar). */
   tall?: boolean;
   /** A Save or Confirm: off while the connection is down, as the offline line says, and nothing queues to land later (spec/12). */
   saves?: boolean;

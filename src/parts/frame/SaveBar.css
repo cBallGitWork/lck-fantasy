@@ -33,7 +33,7 @@
 .save-bar__key {
   display: flex;
   flex: 0 1 var(--m-save-key);
-  align-items: center;
+  align-items: stretch;
   height: var(--s-7);
   font-size: var(--size-lead);
 }

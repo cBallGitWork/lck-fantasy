@@ -5,10 +5,10 @@ import { formatWon, MINUS, plural, signed } from "../../../parts";
 import { PRICES_RULE } from "../../../paths";
 import { KOREAN, REGION } from "../../../../shared/region";
 import { SQUAD_SIZE } from "../../../rift";
-import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, PRICE_STEP, STARTERS } from "../facts";
+import { BANK_CAP, BENCH, BUDGET, CAPTAIN_CHOICES, FREE_AFTER_UNLIMITED, FREE_PER_WEEK, PRICE_STEPS, STARTERS } from "../facts";
 import { CAPTAIN_EXAMPLE, CAPTAIN_TIMES, DEADLINE_RULE, KNOCKOUT_TEAM_CAP, type Item } from "../words";
 
-/** Faker's price in the prices example, before his one step up. */
+/** Faker's price in the prices example, before he goes up. */
 const PRICE_EXAMPLE = 15_000_000;
 
 /** A Captain's minus score, shown rounding towards zero. */
@@ -129,13 +129,13 @@ export const RULES: readonly { group: string; items: readonly Item[] }[] = [
           {
             list: [
               "Every player and coach has a price. Prices change once a week, at the deadline.",
-              `If lots of people playing Flol buy a player, his price goes up ${formatWon(PRICE_STEP)}; if lots sell, it goes down ${formatWon(PRICE_STEP)}.`,
-              `If buying and selling don't move him, his form does: scoring well lately pushes his price up ${formatWon(PRICE_STEP)}, and scoring badly pulls it down ${formatWon(PRICE_STEP)}.`,
+              `If lots of people playing Flol buy a player, his price goes up; if lots sell, it goes down. The more who do, the bigger the change: ${formatWon(PRICE_STEPS.smallest)} to ${formatWon(PRICE_STEPS.biggest)}.`,
+              `If buying and selling don't move him, his form does: scoring well lately pushes his price up, and scoring badly pulls it down, by ${formatWon(PRICE_STEPS.smallest)} to ${formatWon(PRICE_STEPS.biggest)}.`,
               "A player hardly anyone picks slowly gets cheaper. No price drops below a set minimum.",
               "Sell a player or coach and you get what you paid plus half of any rise, rounded down to ₩0.1m. A fall comes off in full. Bought at ₩15m, Faker sells for ₩15.2m at ₩15.4m, or ₩14.6m at ₩14.6m.",
             ],
           },
-          { ex: `Say lots of people bought Faker, T1's star Mid, in Week 2, and he scored 22, more than any other Mid. Buying counts before form, and a price moves one step a week at most: at the Week 3 deadline his price went up ${formatWon(PRICE_STEP)}, from ${formatWon(PRICE_EXAMPLE)} to ${formatWon(PRICE_EXAMPLE + PRICE_STEP)}.` },
+          { ex: `Say a huge number of people bought Faker, T1's star Mid, in Week 2, and he scored 22, more than any other Mid. Buying counts before form, and a price changes once a week at most: at the Week 3 deadline his price went up ${formatWon(PRICE_STEPS.biggest)}, from ${formatWon(PRICE_EXAMPLE)} to ${formatWon(PRICE_EXAMPLE + PRICE_STEPS.biggest)}.` },
           { link: "priceChanges" },
         ],
       },

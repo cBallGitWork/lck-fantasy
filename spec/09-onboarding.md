@@ -20,6 +20,8 @@ Copies UCL Fantasy: the first page is one where you can just pick a team, with n
 - The pick-a-team page lists the real players, prices and teams, and Save team saves for real.
   Until the server keeps a player's season points and Owned %, both show `–` and the list sorts
   by price (Craig, 10 Dec 2026).
+- A player with no games yet shows a dash for points, not 0, there and on every page (Craig, 24 Dec
+  2026).
 - A guest's squad is kept in that browser if they leave before signing up. Example: close the
   tab, come back tomorrow, and the squad is still there. It is not entered or scored until
   sign-up.

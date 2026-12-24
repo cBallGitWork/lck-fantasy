@@ -75,8 +75,8 @@ leagues and tables, on the same rules and the same pages.
   (Craig, 29 Nov 2026).
 - The league's own page is `Schedule` in the top bar in both regions (Craig, 29 Nov 2026; was
   `LCK`).
-- Signed in with no team in a region, a manager sees a short bar there, Stats and Schedule, and
-  their own name in place of a team name, until the team is saved (Craig, 29 Nov 2026).
+- Signed in with no team in a region, a manager sees a short bar there, Stats and Schedule, with
+  no name until the team is saved (Craig, 29 Nov 2026; no own name, 24 Dec 2026).
 - Times read the same in every league, as the LCK's (`Sat 4:45pm`): one format, never one per
   region (Craig, 30 Nov 2026).
 - The picture is `docs/design/approved/regions/` (Craig, 30 Nov 2026).

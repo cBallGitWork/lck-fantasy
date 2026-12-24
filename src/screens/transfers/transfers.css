@@ -1,14 +1,21 @@
 /* Transfers (docs/design/approved/transfers/): the page, its panels and its tables. Every value is a
    token. The narrow window is the theme's `measure.narrow` (a media query can't read a token). */
 
-/* The Rift (or List view's table) at the left, Your transfers and Confirmed in a column beside it. */
+/* The Rift (or List view's table) at the left, Your transfers and Confirmed in a column beside it. Where the Rift
+   would be narrower than a phone's, the column goes under it at the full width, so its tiles never overlap. */
 .transfers__object {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--m-pick-column);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: var(--s-4);
+}
+.transfers__object > :first-child {
+  flex: 999 1 var(--m-rift-phone);
+  min-width: 0;
 }
 .transfers__column {
   display: flex;
+  flex: 1 0 var(--m-pick-column);
   flex-direction: column;
   gap: var(--s-2);
 }
@@ -163,9 +170,6 @@
 
 /* Below the Rift's minimum width (plate.md, The phone): one column, Your transfers under the Rift. */
 @media (max-width: 1000px) {
-  .transfers__object {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .transfers__rift {
     width: 100%;
   }

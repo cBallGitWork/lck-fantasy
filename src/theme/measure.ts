@@ -19,7 +19,7 @@ export const measure = {
    *  takes one column. Written out in each media query, as `phone` is. */
   narrow: 1000,
   /** A window narrower than the top bar's one row: the pages drop to a row of their own under it, and on a phone to
-   *  two rows of four (plate.md, The phone). Written out in each media query, as `phone` is. */
+   *  three rows of three, an admin's two of five (plate.md, The phone). Written out in each media query, as `phone` is. */
   barWrap: 1240,
   /** The top bar is 72 high (plate.md, Frame). */
   topBar: 72,

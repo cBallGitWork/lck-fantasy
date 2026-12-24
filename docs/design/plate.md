@@ -119,7 +119,8 @@ approved picture.
 From Home ([approved/home/](approved/home/README.md)):
 
 - **Top bar:** the Flol wordmark; the eight pages (Home, Pick Team, Transfers, Points, Leagues,
-  Stats, the league's page as `LCK` or `LEC`, Live), the one you are on bold with an ink underline; the LCK / LEC switcher with
+  Stats, the league's page as `LCK` or `LEC`, Live), then `Rules`, Help's Rules tab (Craig,
+  24 Dec 2026), the one you are on bold with an ink underline; the LCK / LEC switcher with
   its badges; the account menu.
 - **Head:** a name at the left, the head figure on its backdrop at the right.
 - **Keys:** the filled key and the outlined key. An off key is grey: quiet words, a quiet line.
@@ -284,7 +285,8 @@ Everywhere:
 
 Every page is drawn at 390 in both regions.
 
-- All eight pages show at the top, as two rows of four, 44 high; nothing slides.
+- All eight pages and Rules show at the top, as three rows of three, 44 high; nothing slides. An
+  admin's ten are two rows of five.
 - Keys and rows you press are 44 high. A foot bar is one row.
 - Long lists become rows, never a table squeezed down.
 - The head figure keeps the width and the backdrop; it is never shrunk to a stub.

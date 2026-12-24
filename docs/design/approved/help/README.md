@@ -1,6 +1,6 @@
 # Help
 
-The rules and a beginner's guide, as FPL's Help (spec/12, Help). Reached from the Help link in every page's foot, beside Privacy and Terms, and from the team-name ▾ menu. Price changes' `How prices move ›` opens `/help#prices`. Not in the top bar.
+The rules and a beginner's guide, as FPL's Help (spec/12, Help). Reached from the Help link in every page's foot, beside Privacy and Terms, and from the team-name ▾ menu. Price changes' `How prices move ›` opens `/help#prices`. `Rules` in the top bar opens the Rules tab (Craig, 24 Dec 2026, after this picture).
 
 **Approved:** Craig, 24 Dec 2026, "All pages are right": Help redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 17 Nov 2026 as the layout and the look; the facts and the words are that picture's unless a rule below says otherwise. The pictures use the reskin's one made-up season: LCK Cup 2027 and LEC Winter 2027, the manager Baron Steal FC (Baron Steal EU in the LEC), a budget of ₩100.0m or €100.0m, and in the Deadlines item Weeks 5 to 7 (27 Jan, 3 Feb and 10 Feb at 7:45am; in the LEC 12 Feb and 19 Feb at 4:45pm, 27 Feb at 2:45pm).
 
@@ -39,7 +39,7 @@ Their facts hold; their look and layout are this picture's when the state is bui
 
 The 17 Nov README had no numbered rules; these are the picture's.
 
-1. **Head:** `Help` at the left; the competition's name at the right on the head's backdrop. No figure. No page is marked in the top bar.
+1. **Head:** `Help` at the left; the competition's name at the right on the head's backdrop. No figure. The top bar marks `Rules` on the Rules tab, and nothing on Help's (Craig, 24 Dec 2026, after this picture).
 2. **Tabs:** `Help` and `Rules` on the second line of nav, in display capitals, the chosen one underlined. Help opens first.
 3. **The intro:** a band across both columns under the tabs, its first paragraph large at the left, its second at the right. On the guide's first page only.
 4. **Two columns under it:** the guide at the left, one page at a time, its title a section head; the Help menu at the right, 452 wide, a rule between them.

@@ -104,7 +104,7 @@ export function HelpPage({ hash, data, account = SIGNED_IN, onTab }: { hash: str
   const tabsId = useId();
   const view = viewOf(hash);
   return (
-    <PageFrame screen="help" account={account}>
+    <PageFrame screen="help" active={view.tab === "Rules" ? "rules" : undefined} account={account}>
       <PageHead title={SCREEN_NAME.help} hangul={HANGUL} sub={COMPETITION_TITLE} />
       <Tabs id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={view.tab} onChoose={onTab} label={SCREEN_NAME.help} />
       <Columns className="help">

@@ -33,9 +33,9 @@ import {
 } from ".";
 
 describe("top bar", () => {
-  test("names Flol, the eight pages in order and the account, with no sponsor and no folded menu; the league's page reads as its league, LCK (Craig, 24 Dec 2026)", () => {
+  test("names Flol, the eight pages in order, Rules and the account, with no sponsor and no folded menu; the league's page reads as its league, LCK (Craig, 24 Dec 2026)", () => {
     const out = text(<TopBar active="points" account={MANAGER.team} />);
-    expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsLCKLiveBaron Steal FC ▾");
+    expect(out).toBe("FlolHomePick TeamTransfersPointsLeaguesStatsLCKLiveRulesBaron Steal FC ▾");
   });
 
   test("marks the active item", () => {
@@ -49,15 +49,20 @@ describe("top bar", () => {
     expect(html(<TopBar account={MANAGER.team} />)).not.toContain("top-bar__item--live");
   });
 
-  test("a visitor's bar: Stats and the league's page, then Log in (front door picture; spec/16)", () => {
-    expect(text(<TopBar account={null} />)).toBe("FlolStatsLCKLog in ›");
+  test("Rules opens Help's Rules tab, and is marked there and not on the guide (Craig, 24 Dec 2026)", () => {
+    expect(html(<TopBar account={MANAGER.team} />)).toMatch(/href="\/help#rules"[^>]*>Rules/);
+    expect(html(<TopBar active="rules" account={MANAGER.team} />)).toMatch(/aria-current="page"[^>]*>Rules/);
+  });
+
+  test("a visitor's bar: Stats, the league's page and Rules, then Log in (front door picture; spec/16; Craig, 24 Dec 2026)", () => {
+    expect(text(<TopBar account={null} />)).toBe("FlolStatsLCKRulesLog in ›");
   });
 
   test("an admin has Admin last, with a team or without; nobody else has it (Craig, 24 Dec 2026)", () => {
     const out = html(<TopBar active="admin" account={MANAGER.team} admin />);
     expect(out).toMatch(/href="\/admin"[^>]*aria-current="page"[^>]*>Admin|aria-current="page"[^>]*href="\/admin"[^>]*>Admin/);
-    expect(text(<TopBar account={MANAGER.team} admin />)).toContain("LiveAdminBaron Steal FC");
-    expect(text(<TopBar account={null} admin />)).toContain("LCKAdminLog in");
+    expect(text(<TopBar account={MANAGER.team} admin />)).toContain("LiveRulesAdminBaron Steal FC");
+    expect(text(<TopBar account={null} admin />)).toContain("LCKRulesAdminLog in");
     expect(text(<TopBar account={MANAGER.team} />)).not.toContain("Admin");
   });
 

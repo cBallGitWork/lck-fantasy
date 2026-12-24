@@ -66,7 +66,7 @@ function DeadlineSide({ deadline, ...keys }: { deadline: HomeDeadline } & Deadli
       </p>
       <div className="home__count-box">
         <Backdrop className="home__backdrop" />
-        <p className="home__count num">
+        <p className={cx("home__count num", countdownFigures(deadline.countdown).length > 2 && "home__count--long")}>
           <span className="unseen">{countdownText(deadline.countdown)}</span>
           {countdownFigures(deadline.countdown).map(({ n, unit }) => (
             <span key={unit} aria-hidden="true">

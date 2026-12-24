@@ -140,13 +140,12 @@ test("the links and tabs drawn under 24px on the desk are hit at 24 (plate.md, A
   }
   const following = code(join(SRC, "screens/following/FollowingView.tsx"));
   expect(following.match(/className="following__name hover-line hit-target"/g)).toHaveLength(2);
-  const stats = code(join(SRC, "screens/stats/stats.css"));
-  // A Stats name's hit area is clipped by no box round it but sideways, for its ellipsis.
-  expect(stats).toMatch(/\.stats__lead \{[^}]*overflow-x: clip;/);
-  expect(stats).toMatch(/\.stats__name \{[^}]*overflow-x: clip;/);
-  // Stats' filters: the select fills its box's height, so all of it opens the list.
-  expect(stats).toMatch(/\.stats__select \{[^}]*padding: 0 var\(--s-3\);/);
-  expect(stats).toMatch(/\.stats__select-input \{[^}]*padding-block: var\(--s-2\);/);
+  // A Stats name's hit area is clipped by no box round it: its list's rows clip nothing.
+  expect(code(join(SRC, "screens/stats/list.css"))).not.toMatch(/overflow/);
+  // Stats' filters: the select fills its key's height, so all of it opens the list.
+  const statsFilters = code(join(SRC, "screens/stats/filters.css"));
+  expect(statsFilters).toMatch(/\.stats__key \{[^}]*height: var\(--m-target-phone\);/);
+  expect(statsFilters).toMatch(/\.stats__key-input \{[^}]*align-self: stretch;/);
 });
 
 /** A colour's solid stops: one for a flat colour, each end for a ground that runs between two. */

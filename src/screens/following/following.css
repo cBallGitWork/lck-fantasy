@@ -116,7 +116,7 @@
   font-size: var(--size-lead);
   font-weight: var(--w-heavy);
 }
-/* A manager: the team's name in bold, then the person, quiet. */
+/* A manager: their team's name in bold, alone. */
 .following__who {
   display: block;
   min-width: 0;
@@ -131,9 +131,6 @@
 .following__name b {
   font-size: var(--size-lead);
   font-weight: var(--w-heavy);
-}
-.following__name span {
-  font-size: var(--size-sub);
 }
 /* A feed row. It leads with what happened (the series, or the transfers); then the manager; at its end the points
    and the key. */
@@ -615,6 +612,10 @@
     font-size: var(--size-body);
     text-transform: inherit;
     letter-spacing: inherit;
+  }
+  .following__requests-key .following__note {
+    font-family: var(--font-sans);
+    letter-spacing: 0;
   }
   .following__requests-key .following__opens {
     margin-left: auto;

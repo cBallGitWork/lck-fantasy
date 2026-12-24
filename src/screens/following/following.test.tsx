@@ -1,14 +1,16 @@
 // @vitest-environment node
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { expectDeadlinePart, expectInOrder, html, noop, text, trucksIn } from "../../testing/render";
 import { accept, captainNote, decline, movesSummary, receiverLine, removeFollower, sendCheer, unfollow, weekRows, type DeadlineItem } from "./feed";
+import { MANAGERS } from "../../fixtures/managers";
 import { FOLLOWING, PICKER_AS_DRAWN } from "./fixtures";
 import { FollowingPage, FollowingScreen } from ".";
 import { FollowingView } from "./FollowingView";
 import { CheerPicker } from "./CheerPicker";
 import { pickerOn } from "./useCheerPicker";
 
-/** Minji's Bench Boost, as the fixture's feed sends it: its name with its effect. */
+/** Chovy Was Right There's Bench Boost, as the fixture's feed sends it: its name with its effect. */
 const week3Buff = FOLLOWING.feed[0]!.items.find((item): item is DeadlineItem => item.kind === "deadline" && item.buff !== undefined)!.buff!;
 
 const view = (data = FOLLOWING) => <FollowingView data={data} onCheer={noop} onAccept={noop} onDecline={noop} onList={noop} />;
@@ -34,14 +36,14 @@ describe("the page (approved/following/1440.png)", () => {
   test("Requests and Cheers and jeers come before the feed, each with its count, a cheer as kind, line, then sender team name first", () => {
     expectInOrder(out, [
       "Requests2",
-      "Ruler of None Ella Wong",
+      "Ruler of None",
       "Accept",
       "Decline",
-      "BeryL Backup Plan Joe Grant",
+      "BeryL Backup Plan",
       "Cheers and jeers2",
       "Week 3",
-      "Cheer Chovy CS. Ruler DPS. Your squad. Chovy Was Right There Minji Park",
-      "Jeer This jeer was funded by your −6. Peanut Butter Gank Dan Okafor",
+      "Cheer Chovy CS. Ruler DPS. Your squad. Chovy Was Right There",
+      "Jeer This jeer was funded by your −6. Peanut Butter Gank",
       "Week 3",
       "Not final",
     ]);
@@ -52,7 +54,7 @@ describe("the page (approved/following/1440.png)", () => {
     expectInOrder(after(out, "Not final"), [
       "GEN 2–1 HLE",
       "Ended Sat 10:20am",
-      "Chovy Was Right There Minji Park",
+      "Chovy Was Right There",
       "20 pts",
       "GEN Kiin 5",
       "GEN Canyon 7",
@@ -60,14 +62,14 @@ describe("the page (approved/following/1440.png)", () => {
       "Cheer / Jeer ›",
       "NS 0–2 KRX",
       "Ended Fri 1:00pm",
-      "Deft Tomorrow Jae Kim",
+      "Deft Tomorrow",
       "9 pts",
       "KRX Rich 4",
       "KRX ucal C 2",
       "NS Lehends 3",
       "Cheer / Jeer ›",
       "T1 2–1 HLE",
-      "Peanut Butter Gank Dan Okafor",
+      "Peanut Butter Gank",
       "34 pts",
       "T1 Oner 11",
       "T1 Faker C 18 (12 × 1.5)",
@@ -77,7 +79,7 @@ describe("the page (approved/following/1440.png)", () => {
       "5 transfers",
       "Bench Boost",
       "−18 pts hit",
-      "Chovy Was Right There Minji Park",
+      "Chovy Was Right There",
       "Gain so far",
       "T1 Doran → GEN Kiin +9",
       "T1 Peyz → GEN Ruler +4",
@@ -86,18 +88,18 @@ describe("the page (approved/following/1440.png)", () => {
       "Cheer / Jeer ›",
       "2 transfers",
       "−6 pts hit",
-      "Peanut Butter Gank Dan Okafor",
+      "Peanut Butter Gank",
       "DK Lucid → T1 Oner 0",
       "GEN Chovy → T1 Faker +24",
       "Cheer sent",
       "Week 2",
       "GEN 2–0 BRO",
       "Ended Sun 12:30pm",
-      "Deft Tomorrow Jae Kim",
+      "Deft Tomorrow",
       "21 pts",
       "GEN Ruler C 21 (14 × 1.5)",
       "Big Captain",
-      "Chovy Was Right There Minji Park",
+      "Chovy Was Right There",
       "GEN Chovy 21",
     ]);
   });
@@ -159,7 +161,7 @@ describe("the page (approved/following/1440.png)", () => {
   });
 
   test("each repeated key names its manager for a screen reader", () => {
-    for (const name of ['aria-label="Accept Ella Wong"', 'aria-label="Decline Ella Wong"', 'aria-label="Cheer or jeer Minji Park"']) {
+    for (const name of ['aria-label="Accept Ruler of None"', 'aria-label="Decline Ruler of None"', 'aria-label="Cheer or jeer Chovy Was Right There"']) {
       expect(markup).toContain(name);
     }
   });
@@ -174,9 +176,9 @@ describe("the page (approved/following/1440.png)", () => {
     expect(markup.match(/<button type="button" class="outlined-key key-outlined key-off following__key" disabled="">Cheer sent<\/button>/g)).toHaveLength(2);
   });
 
-  test("a manager's team name and name open their profile, and the page sits in its frame", () => {
+  test("a manager's team name opens their profile, and the page sits in its frame", () => {
     expect(markup).toContain('data-screen="following"');
-    expect(markup).toMatch(/<a[^>]*href="\/manager\/minji"[^>]*><b>Chovy Was Right There<\/b> <span>Minji Park<\/span><\/a>/);
+    expect(markup).toMatch(/<a[^>]*href="\/manager\/minji"[^>]*><b>Chovy Was Right There<\/b><\/a>/);
     expect(markup).toContain('href="/manager/ella"');
   });
 
@@ -194,6 +196,30 @@ describe("the page (approved/following/1440.png)", () => {
     expect(markup).not.toContain('class="placeholder');
   });
 
+  test("no manager's own name is drawn, read or said on the page, its lists or its sheets: the team's name stands alone (spec/08, Leagues)", () => {
+    const pages = [
+      view(),
+      <FollowingPage data={FOLLOWING} initialList="following" />,
+      <FollowingPage data={FOLLOWING} initialList="followers" />,
+      <FollowingPage data={FOLLOWING} initialList="followers" initialBlocking="tom" />,
+      <FollowingPage data={FOLLOWING} initialPicking={PICKER_AS_DRAWN} />,
+    ];
+    const names = Object.values(MANAGERS).flatMap((m) => [m.name, m.first]);
+    expect(names).toContain("Minji Park");
+    for (const page of pages) {
+      const drawn = html(page);
+      expect(names.filter((name) => new RegExp(`\\b${name}\\b`).test(drawn))).toEqual([]);
+    }
+    // Each follower is still there, by their team's name.
+    expect(html(pages[2]!)).toContain("Kiin Bean");
+  });
+
+  test("the phone's Requests head is the SectionHead part, a key that opens it; no head's classes are written by hand", () => {
+    const source = readFileSync(new URL("./FollowingView.tsx", import.meta.url), "utf8");
+    expect(source).toMatch(/<SectionHead className="following__section following__requests-head">\s*<button type="button" className="following__requests-key key-bare" aria-expanded=\{open\}/);
+    expect(source).not.toMatch(/className="[^"]*section-head/);
+  });
+
   test("the screen renders on its fixture", () => {
     expect(text(<FollowingScreen />)).toContain("5 transfers");
   });
@@ -202,14 +228,14 @@ describe("the page (approved/following/1440.png)", () => {
 describe("the opened lists (approved/following/, Not drawn)", () => {
   test("Following's count opens who you follow, each with Unfollow, and how many you may", () => {
     const out = text(<FollowingPage data={FOLLOWING} initialList="following" />);
-    expectInOrder(after(out, "GEN Chovy 21"), ["Following", "3 of 50", "Chovy Was Right There Minji Park", "Unfollow", "Peanut Butter Gank Dan Okafor", "Unfollow", "Deft Tomorrow Jae Kim", "Unfollow"]);
-    expect(html(<FollowingPage data={FOLLOWING} initialList="following" />)).toContain('aria-label="Unfollow Minji Park"');
+    expectInOrder(after(out, "GEN Chovy 21"), ["Following", "3 of 50", "Chovy Was Right There", "Unfollow", "Peanut Butter Gank", "Unfollow", "Deft Tomorrow", "Unfollow"]);
+    expect(html(<FollowingPage data={FOLLOWING} initialList="following" />)).toContain('aria-label="Unfollow Chovy Was Right There"');
   });
 
   test("Followers' count opens who follows you, each with Remove, then Block last and apart", () => {
     const page = <FollowingPage data={FOLLOWING} initialList="followers" />;
-    expectInOrder(after(text(page), "GEN Chovy 21"), ["Followers", "5", "Chovy Was Right There Minji Park", "Remove", "Block", "Kiin Bean Tom Reid", "Guma Gang Sam Hill", "Zeus Juice Priya Shah", "Remove", "Block"]);
-    expect(html(page)).toMatch(/aria-label="Remove Minji Park">Remove<\/button><span class="following__apart"><button[^>]*aria-label="Block Minji Park">Block</);
+    expectInOrder(after(text(page), "GEN Chovy 21"), ["Followers", "5", "Chovy Was Right There", "Remove", "Block", "Kiin Bean", "Guma Gang", "Zeus Juice", "Remove", "Block"]);
+    expect(html(page)).toMatch(/aria-label="Remove Chovy Was Right There">Remove<\/button><span class="following__apart"><button[^>]*aria-label="Block Chovy Was Right There">Block</);
   });
 
   test("no list is open until a count is pressed", () => {
@@ -233,10 +259,10 @@ describe("the cheer picker (approved/following/, Drawn before the reskin)", () =
     />
   );
 
-  test("shows Jae's week, the kinds, the jeer lines that fit it, then Cancel and Send", () => {
+  test("shows Deft Tomorrow's week, the kinds, the jeer lines that fit it, then Cancel and Send", () => {
     expectInOrder(text(picker), [
-      "Cheer or jeer Jae Kim",
-      "Deft Tomorrow · Week 3 · 66 pts so far",
+      "Cheer or jeer Deft Tomorrow",
+      "Week 3 · 66 pts so far",
       "Cheer",
       "Jeer",
       "MANAGEMENT MUST EXPLAIN THIS CAPTAIN PICK. 2 PTS.",

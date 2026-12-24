@@ -83,15 +83,11 @@ function Requests({ requests, onAccept, onDecline }: { requests: Manager[]; onAc
   return (
     <section className="following__requests">
       {phone ? (
-        <h2 className="section-head following__section following__requests-head">
+        <SectionHead className="following__section following__requests-head">
           <button type="button" className="following__requests-key key-bare" aria-expanded={open} onClick={() => setOpen(!open)}>
-            {WORDS.requests}{" "}
-            <small className="section-head__note">
-              <Count n={requests.length} />
-            </small>{" "}
-            <Opens />
+            {WORDS.requests} <Count n={requests.length} /> <Opens />
           </button>
-        </h2>
+        </SectionHead>
       ) : (
         <SectionHead className="following__section" note={<Count n={requests.length} />}>
           {WORDS.requests}
@@ -104,10 +100,10 @@ function Requests({ requests, onAccept, onDecline }: { requests: Manager[]; onAc
             <div key={m.id} className="following__request">
               <Who manager={m} />
               <div className="following__request-keys">
-                <OutlinedKey className="following__key" onClick={() => onAccept(m.id)} label={named(WORDS.accept, m.name)}>
+                <OutlinedKey className="following__key" onClick={() => onAccept(m.id)} label={named(WORDS.accept, m.team)}>
                   {WORDS.accept}
                 </OutlinedKey>
-                <button type="button" className="following__quiet-key key-bare" aria-label={named(WORDS.decline, m.name)} onClick={() => onDecline(m.id)}>
+                <button type="button" className="following__quiet-key key-bare" aria-label={named(WORDS.decline, m.team)} onClick={() => onDecline(m.id)}>
                   {WORDS.decline}
                 </button>
               </div>

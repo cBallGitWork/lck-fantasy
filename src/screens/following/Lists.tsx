@@ -12,7 +12,7 @@ export interface ListActions {
   onBlock: (managerId: string) => void;
 }
 
-/** One manager's row in an opened list: team name and person, then the list's keys. */
+/** One manager's row in an opened list: their team's name, then the list's keys. */
 function Person({ manager, children }: { manager: Manager; children: React.ReactNode }) {
   return (
     <div className="following__person">
@@ -36,7 +36,7 @@ export function ListSheet({ kind, data, onUnfollow, onRemove, onBlock, onClose }
         {data.following.length === 0 && <Empty title={WORDS.followNoOne} />}
         {data.following.map((m) => (
           <Person key={m.id} manager={m}>
-            <OutlinedKey small label={named(WORDS.unfollow, m.name)} onClick={() => onUnfollow(m.id)}>
+            <OutlinedKey small label={named(WORDS.unfollow, m.team)} onClick={() => onUnfollow(m.id)}>
               {WORDS.unfollow}
             </OutlinedKey>
           </Person>
@@ -51,11 +51,11 @@ export function ListSheet({ kind, data, onUnfollow, onRemove, onBlock, onClose }
       </p>
       {data.followers.map((m) => (
         <Person key={m.id} manager={m}>
-          <OutlinedKey small label={named(WORDS.remove, m.name)} onClick={() => onRemove(m.id)}>
+          <OutlinedKey small label={named(WORDS.remove, m.team)} onClick={() => onRemove(m.id)}>
             {WORDS.remove}
           </OutlinedKey>
           <span className="following__apart">
-            <OutlinedKey small label={named(WORDS.block, m.name)} onClick={() => onBlock(m.id)}>
+            <OutlinedKey small label={named(WORDS.block, m.team)} onClick={() => onBlock(m.id)}>
               {WORDS.block}
             </OutlinedKey>
           </span>

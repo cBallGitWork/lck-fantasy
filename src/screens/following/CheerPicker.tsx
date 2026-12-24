@@ -21,7 +21,7 @@ export function CheerPicker({
   onClose,
 }: {
   receiver: Manager;
-  /** `Deft Tomorrow · Week 3 · 31 pts so far, no transfers`. */
+  /** `Week 3 · 31 pts so far, no transfers`. */
   line: string;
   lines: CheerLine[];
   kind: CheerKind;
@@ -34,7 +34,7 @@ export function CheerPicker({
   const shown = lines.filter((l) => l.kind === kind);
   const chosen = shown.some((l) => l.id === picked);
   return (
-    <Modal kind="sheet" title={pickerTitle(receiver.name)} onClose={onClose}>
+    <Modal kind="sheet" title={pickerTitle(receiver.team)} onClose={onClose}>
       <p className="following__picker-sub">{line}</p>
       <div className="following__kinds">
         <ViewToggle options={KIND_OPTIONS} chosen={kind} onChoose={onKind} label={CHEER_LABEL} />

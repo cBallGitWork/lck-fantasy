@@ -5,9 +5,9 @@ import type { TeamCode } from "../../fixtures/week3";
 import { type CheerKind, DOT, hitPts, type Score, weekName } from "../../parts";
 import { captainSum, ptsSoFar, transferCount, WORDS } from "./words";
 
+/** A manager, as the page names them: by their team's name, never their own (spec/08, Leagues). */
 export interface Manager {
   id: string;
-  name: string;
   team: string;
 }
 
@@ -140,17 +140,14 @@ export function weekRows(week: FeedWeek): { series: SeriesItem[]; deadline: Dead
   };
 }
 
-/** `Minji` of Minji Park, as a sheet speaks to or of a manager. */
-export const firstName = (manager: Manager) => manager.name.split(" ")[0] ?? manager.name;
-
-/** A picker's line under its title: `Deft Tomorrow · Week 3 · 31 pts so far, no transfers`. */
+/** A picker's line under its title, which names the team: `Week 3 · 31 pts so far, no transfers`. */
 export function receiverLine(data: FollowingData, manager: Manager): string {
   const moves = data.feed
     .find((w) => w.week === data.week)
     ?.items.find((i): i is DeadlineItem => i.kind === "deadline" && i.manager.id === manager.id);
   const points = data.receivers[manager.id]?.pointsSoFar;
   const soFar = [points !== undefined && ptsSoFar(points), moves && movesSummary(moves)].filter(Boolean).join(", ");
-  return [manager.team, weekName(data.week), soFar].join(DOT);
+  return [weekName(data.week), soFar].filter(Boolean).join(DOT);
 }
 
 // The page's controls, each a step from one FollowingData to the next.

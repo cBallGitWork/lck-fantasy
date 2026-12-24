@@ -154,7 +154,7 @@ function CheerKey({ item, week, data, onCheer }: { item: FeedItem; week: FeedWee
           {sent(CHEER_WORD[kind])}
         </OutlinedKey>
       ) : (
-        <OutlinedKey className="following__key" label={named(CHEER_LABEL, item.manager.name)} onClick={() => onCheer(item.manager.id)}>
+        <OutlinedKey className="following__key" label={named(CHEER_LABEL, item.manager.team)} onClick={() => onCheer(item.manager.id)}>
           {WORDS.cheerKey}
         </OutlinedKey>
       )}

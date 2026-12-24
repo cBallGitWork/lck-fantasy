@@ -42,11 +42,11 @@ export const WORDS = {
   send: "Send",
 } as const;
 
-/** `Block Minji?`: the confirm's title. */
-export const blockTitle = (first: string) => `${WORDS.block} ${first}?`;
+/** `Block Kiin Bean?`: the confirm's title, the follower as their team's name. */
+export const blockTitle = (team: string) => `${WORDS.block} ${team}?`;
 
-/** A key's name for a screen reader, where the same key repeats down a list: `Accept Ella Wong`. */
-export const named = (key: string, name: string) => `${key} ${name}`;
+/** A key's name for a screen reader, where the same key repeats down a list: `Accept Ruler of None`. */
+export const named = (key: string, team: string) => `${key} ${team}`;
 
 /** `of 50`: after how many you follow, how many you may. */
 export const ofCap = (cap: number) => `of ${cap}`;
@@ -69,5 +69,5 @@ export const captainSum = (before: number, multiplier: number) => `(${pointsOf(b
 /** `31 pts so far`: a picker's receiver's week. */
 export const ptsSoFar = (points: number) => `${pointsOf(points)} pts so far`;
 
-/** The picker's title: `Cheer or jeer Jae Kim`. */
-export const pickerTitle = (name: string) => named(CHEER_LABEL, name);
+/** The picker's title: `Cheer or jeer Deft Tomorrow`. */
+export const pickerTitle = (team: string) => named(CHEER_LABEL, team);

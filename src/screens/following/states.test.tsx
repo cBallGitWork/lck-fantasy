@@ -13,11 +13,11 @@ const view = (data = FOLLOWING) => <FollowingView data={data} onCheer={noop} onA
 describe("Block asks first", () => {
   const minji = FOLLOWING.followers.find((m) => m.id === "minji")!;
 
-  test("Block opens the confirm in the list's place, Minji still a follower: Block Minji?, what it does, Back, Block", () => {
+  test("Block opens the confirm in the list's place, Chovy Was Right There still a follower: Block Chovy Was Right There?, what it does, Back, Block", () => {
     const out = text(<FollowingPage data={FOLLOWING} initialList="followers" initialBlocking="minji" />);
-    expectInOrder(out, ["Followers 5 ›", "Block Minji?", "They can't follow you again.", "Back", "Block"]);
+    expectInOrder(out, ["Followers 5 ›", "Block Chovy Was Right There?", "They can't follow you again.", "Back", "Block"]);
     expect(out).not.toContain("Remove");
-    expect(text(<FollowingPage data={FOLLOWING} />)).not.toContain("Block Minji?");
+    expect(text(<FollowingPage data={FOLLOWING} />)).not.toContain("Block Chovy Was Right There?");
   });
 
   test("Back closes the confirm; Block blocks", () => {

@@ -220,6 +220,34 @@ export const measure = {
   /** The Overall line's tier crest, on Home's head and on a phone. */
   overallCrest: 106,
   overallCrestPhone: 50,
+  /** Help (approved/help/): the head on a phone and its backdrop; the tabs' line, which a section's head is as tall
+   *  as; the Help menu and a line of it; Flol in 60 seconds' name and lit columns, a row, the slots' icons and their
+   *  run; a table's name column; a rule's row; a scoring table's figure columns; the widest a paragraph runs;
+   *  Ranks' crest, its first column, a row and a tier's bar. */
+  helpHeadPhone: 50,
+  helpBackdropPhone: 190,
+  helpBar: 68,
+  helpMenu: 452,
+  helpMenuRow: 50,
+  helpMenuRowPhone: 48,
+  helpFactName: 190,
+  helpFactFigure: 208,
+  helpFactFigurePhone: 104,
+  helpFactRow: 56,
+  helpSlotIcon: 22,
+  helpSlots: 408,
+  helpNamed: 220,
+  helpRule: 60,
+  helpRulePhone: 52,
+  helpScoreCol: 150,
+  helpScoreColPhone: 58,
+  helpProse: 780,
+  helpRuleProse: 640,
+  helpCrest: 112,
+  helpCrestPhone: 44,
+  helpTierHead: 124,
+  helpTierRow: 52,
+  helpTierBar: 6,
   /** Series, in the new look (approved/series/, What binds). The head: the back link's row, a team's tile and the
    *  crest on it (and on a phone), the score's and a code's type size, the dash between the figures, the score's
    *  least width, the backdrop's box (and its height on a phone), the rule of team colour under it. */

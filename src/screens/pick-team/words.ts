@@ -1,6 +1,6 @@
 // Pick Team's words, named once. Every word a player reads on this screen lives here.
 
-import { DOT, HEADS, playBuff, plural, SAVED_NEWS } from "../../parts";
+import { HEADS, playBuff, plural, SAVED_NEWS } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { SQUAD_WORDS } from "../../rift";
 
@@ -25,9 +25,6 @@ export const WORDS = {
   last3: "Last 3 series",
   fullCard: SQUAD_WORDS.fullCard,
 } as const;
-
-/** `Flex · Top`: the Flex's slot, with the role he plays. */
-export const flexPlays = (role: string) => `${DOT}${role}`;
 
 /** Double Captain's second Captain (spec/04). */
 const SECOND_CAPTAIN = "2nd Captain";

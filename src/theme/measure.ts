@@ -256,16 +256,17 @@ export const measure = {
   saveBar: 72,
   saveKey: 380,
   footRow: 54,
-  /** The week's series a column a day: a row, and the time's column. */
+  /** The week's series a column a day: a row, the time's column, and the least a day's column stands across. */
   mirrorRowShort: 34,
   mirrorTimeShort: 56,
+  mirrorColumn: 180,
   /** Pick Team (approved/pick-team/): the card's column at the right with the rule's room, and the least it narrows
-   *  to; the least the seven slots stand across; the window from which the two stand side by side; the head's
-   *  deadline, and its backdrop on a phone. */
+   *  to; the least the seven slots stand across in one row, and the slot the row is counted from, a shade under a
+   *  seventh so a rounded width never wraps it; the head's deadline, and its backdrop on a phone. */
   pickCard: 380,
   pickCardMin: 320,
   pickStage: 912,
-  pickTwoColumns: 1352,
+  pickSlot: 126,
   pickDue: 355,
   pickBackdrop: 452,
   pickBackdropPhone: 150,

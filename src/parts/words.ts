@@ -37,6 +37,9 @@ export const WORDS = {
 /** The dot between two things on one line: `T1 · Top`. */
 export const DOT = " · ";
 
+/** `Flex · Top`: the Flex's slot, with the role he plays. */
+export const flexAs = (flex: string, role: string) => `${flex}${DOT}${role}`;
+
 /** Between two sides: `T1 v GEN`. */
 export const VERSUS = "v";
 

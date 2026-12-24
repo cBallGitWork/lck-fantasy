@@ -1,9 +1,9 @@
 import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
-import { BenchRow, captainHint, cx, StarterSlot, Tag, type SeriesRow } from "../../parts";
+import { BenchRow, captainHint, cx, flexAs, StarterSlot, Tag, type SeriesRow } from "../../parts";
 import { benchPlace, ROLE_NAME, RoleIcon, type SlotKey } from "../../rift";
 import { newsOf, seriesOf } from "./lineup";
 import type { Doubt, HomeIdleData, PlayedBuff } from "./types";
-import { flexPlays, lineupTitle, WORDS } from "./words";
+import { lineupTitle, WORDS } from "./words";
 
 /** A role's icon as the lineup draws it: all in the text colour, unread, since the role's word stands beside it. */
 const iconOf = (role: SlotKey) => <RoleIcon role={role} solid unread />;
@@ -29,7 +29,7 @@ export function LineupPanel({ data, buff, week, doubts }: { data: HomeIdleData; 
           <StarterSlot
             key={p.slot}
             icon={iconOf(p.slot)}
-            role={p.plays ? flexPlays(ROLE_NAME[p.slot], ROLE_NAME[p.plays]) : ROLE_NAME[p.slot]}
+            role={p.plays ? flexAs(ROLE_NAME[p.slot], ROLE_NAME[p.plays]) : ROLE_NAME[p.slot]}
             team={p.team}
             name={p.name}
             captain={p.mark === "C"}

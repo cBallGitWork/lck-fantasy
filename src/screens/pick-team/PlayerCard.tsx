@@ -1,10 +1,10 @@
-import { CaptainState, FootPlayer, LinkGo, money, NONE, oneDecimal, ordinal, pct, pointsOf, ShortCard } from "../../parts";
+import { CaptainState, flexAs, FootPlayer, LinkGo, money, NONE, oneDecimal, ordinal, pct, pointsOf, ShortCard } from "../../parts";
 import { cardGo } from "../../paths";
 import { isBench, markKey, ROLE_NAME } from "../../rift";
 import type { PickPlayer } from "./fixtures";
 import type { ViewProps } from "./format";
 import { DOUBLE_CAPTAIN, slotOf } from "./model";
-import { among, flexPlays, secondCaptainKey, WORDS } from "./words";
+import { among, secondCaptainKey, WORDS } from "./words";
 
 type CardProps = Omit<ViewProps, "data"> & { player: PickPlayer };
 
@@ -21,7 +21,7 @@ export function PlayerCard({ state, player: p, dispatch }: CardProps) {
       <ShortCard
         team={p.team}
         name={p.name}
-        role={slotOf(state.draft, p.id) === "flex" ? `${ROLE_NAME.flex}${flexPlays(ROLE_NAME[p.role])}` : ROLE_NAME[p.role]}
+        role={slotOf(state.draft, p.id) === "flex" ? flexAs(ROLE_NAME.flex, ROLE_NAME[p.role]) : ROLE_NAME[p.role]}
         price={money(p.priceM)}
         move={move ? { up: move > 0, amount: money(Math.abs(move)) } : undefined}
         news={p.news}
@@ -50,8 +50,9 @@ export function PlayerFoot({ state, player: p, dispatch }: CardProps) {
 
 /**
  * Captain as a state on the Captain, never a key; `Make Captain` on every other starter; while Double Captain is on,
- * `2nd Captain` as the second's state and `Make 2nd Captain` on the rest (spec/04); then `Full card ›`. A swap needs
- * no key: those he can swap with carry the frame and the swap mark. The coach, and a bench player, have only Full card.
+ * `2nd Captain` as the second's state and `Make 2nd Captain` on the rest (spec/04); then `Full card ›`. A swap is a
+ * tap on one who carries the frame and the swap mark (spec/01); the phone's drawn `Swap` key waits for Craig's call
+ * (docs/to-grill.md). The coach, and a bench player, have only Full card.
  */
 function CardKeys({ state, player: p, dispatch }: CardProps) {
   const slot = slotOf(state.draft, p.id);

@@ -4,7 +4,7 @@
 
 Parts shared by two or more screens, each drawn one way everywhere (`docs/design/plate.md`, Parts and States). Each has its own CSS file, using theme tokens only. Import them from `src/parts` (`index.ts`), never from a folder inside it. The server (`convex/`) never imports `src/`: what both share is in `shared/`. Parts never import `src/rift`; the Rift builds on the parts.
 
-- `words.ts`: the shared parts' words, named once; a figure's format stays in `text/figures.ts`.
+- `words.ts`: the shared parts' words, named once (`flexAs`, `Flex · Top`, on Home and Pick Team); a figure's format stays in `text/figures.ts`.
 
 ## frame/
 
@@ -20,7 +20,7 @@ The page's frame and its sections.
 - `SectionHead.tsx`: a main-column section's head: its name in display capitals, then its note; its CSS is every section head's (`Panel`, `SideSection`).
 - `SideSection.tsx`: a side column section: a rule, its name in display capitals, its count or state at the right.
 - `FootBar.tsx`: the phone's foot bar: a page's keys in one row, pinned to the window's foot; not drawn on the desk.
-- `SaveBar.tsx`: the save bar pinned to the window's foot: the count of changes, the page's one filled key, then the key that drops them set apart past a rule (`No changes`, `Save team`, `Reset`); `aside` ends the group where the main column does beside a card's column; on a phone one row, with the page's own row (`over`) above it, to which the bar's row `yields`.
+- `SaveBar.tsx`: the save bar pinned to the window's foot: the count of changes, the page's one filled key, then the key that drops them set apart past a rule (`No changes`, `Save team`, `Reset`); `aside`, the measure of the page's column at the right, ends the group where the main column does; on a phone the foot is one row, the page's own (`over`) standing there in the bar's place.
 - `NeedsTeam.tsx`: a page only a manager with a team has (Home, Pick Team, Transfers, Points, Live, Perfect game): anyone else goes to the pick-a-team page; the loading bars until the server says; `SeasonOver`, a squad page once every deadline has passed.
 - `NoSuchPage.tsx`: an address that names nothing: the page's frame, one line and at most one link on (`No such player`, `Stats ›`).
 - `Placeholder.tsx`: a dashed box with one word (a photo to come).
@@ -91,7 +91,7 @@ What shows a fact: tags, tables, lists, crests, states.
 - `WarningBar.tsx`: the dark bar for a starter who may not play, a link: the triangle's box, the shirt tile, the player, his news in yellow, its note and `›`; two lines on a phone.
 - `FigureRow.tsx`: a ruled row, its label at the left and a big figure at the right (`Free transfers`).
 - `ListRow.tsx`: a ruled list row: a name, its figure, and the move on its chip (`RankMove`), as Home's Leagues.
-- `SeriesMirror.tsx`: the week's series by day, each mirrored about its time (code, crest, time, crest, code) and opening its Series page; the time lit on a series with one of your starters, his role icon beside his team with the small C and the triangle on its outer side; no role marks on a phone. `columns`: a column a day across the page, the day over its rows (Pick Team); rows by day again on a narrow window.
+- `SeriesMirror.tsx`: the week's series by day, each mirrored about its time (code, crest, time, crest, code) and opening its Series page; the time lit on a series with one of your starters, his role icon beside his team with the small C and the triangle on its outer side; no role marks on a phone. `columns`: a column a day across the page, the day over its rows (Pick Team), the last days under the first where they don't all fit; rows by day again on a narrow window.
 - `OverallLine.tsx`: Overall as one line: the tier crest kept large, `Overall`, the tier, the rank as a plain number, its move on the chip.
 
 ## text/

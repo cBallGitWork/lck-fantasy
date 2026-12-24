@@ -5,7 +5,7 @@
 import { last3PlayedBy, rankAmong } from "../../fixtures/players";
 import { BUFF_DOES, SIGNED_IN, PICK_TEAM_SQUAD, playerId, statsOf, WEEK4_DEADLINE, WEEK4_SERIES, WEEK5_DEADLINE, type PickTeamPick, type Series } from "../../fixtures/week3";
 import { opponent } from "../../fixtures/series";
-import type { DeadlineAt } from "../../parts";
+import type { Countdown, DeadlineAt } from "../../parts";
 import type { Mark, PersonRole, SquadSlot } from "../../rift";
 import type { PickBuff, PickState, PickTeam } from "./model";
 
@@ -58,7 +58,7 @@ export interface PickTeamData {
   /** The week's series; none where the server has none to give. */
   series: readonly Series[];
   /** This week's deadline, the one Save is for, as the data gives it at the preview's moment. */
-  deadline: DeadlineAt & { countdown: string };
+  deadline: DeadlineAt & { countdown: string; left?: Countdown };
   /** The next gameweek's: the countdown turns to it once this week's passes (spec/12). None after the season's last. */
   nextDeadline: DeadlineAt | null;
   buffs: readonly PickBuffInfo[];

@@ -526,7 +526,7 @@
   .starter-slot--short .starter-slot__series > li {
     gap: var(--s-1);
     height: auto;
-    font-size: min(var(--size-label), 3.5vw);
+    font-size: max(var(--size-small), min(var(--size-label), 3.5vw));
     font-weight: var(--w-regular);
   }
   .starter-slot--short .starter-slot__series > li > :last-child {
@@ -549,7 +549,7 @@
     height: auto;
     margin: 0;
     padding: 0 0 0 var(--s-2);
-    font-size: min(var(--size-label), 3.5vw);
+    font-size: max(var(--size-small), min(var(--size-label), 3.5vw));
     line-height: var(--lh-tight);
   }
   .starter-slot--short .starter-slot__figures b {

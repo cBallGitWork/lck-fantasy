@@ -101,17 +101,19 @@ test("the short card (What binds 9): his price's last move on the chip, his rank
   expect(card).not.toContain("Make Captain");
 });
 
-test("the phone's foot row (What binds 19): the tapped player's bar, code and name, Captain as a state and his full card, in place of the card; no Swap key", () => {
+test("the phone's foot row (What binds 19): the tapped player's bar, code and name, Captain as a state and his full card, in place of the card", () => {
   const markup = html(view(PICK_TEAM_STATES.pick));
   const row = markup.slice(markup.indexOf('class="save-bar__over"'), markup.indexOf('class="save-bar__row'));
   expect(text(view(PICK_TEAM_STATES.pick))).toContain("T1 FakerCCaptainFull card ›No changes");
   expect(row).toContain('class="foot-player"');
   expect(row).toContain('class="captain-state"');
   expect(row).toContain('href="/player/faker?from=pickTeam"');
-  expect(row).not.toContain("<button");
-  // With nothing to save the bar's own row gives way to his on a phone; with a change both stand.
+  // The Captain's own row holds no Make Captain.
+  expect(row).not.toContain("Make");
+  // One row in the foot: with nothing to save the bar's own row gives way to his; once there is a change it is the save row alone.
   expect(markup).toContain('class="save-bar__row save-bar__row--yields"');
   expect(html(view(PICK_TEAM_STATES.swap))).toContain('class="save-bar__row" role="group"');
+  expect(html(view(PICK_TEAM_STATES.swap))).not.toContain("save-bar__over");
   // Nobody tapped: no row over the bar.
   expect(html(view(NONE_TAPPED))).not.toContain("save-bar__over");
   const css = cssFile(import.meta.dirname, "pick-team.css");

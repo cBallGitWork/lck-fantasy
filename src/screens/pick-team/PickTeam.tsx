@@ -1,5 +1,5 @@
 import { useReducer, useState } from "react";
-import { Backdrop, cx, DEADLINE, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, Time, useAnnounce, useDeadline, useToast, weekName, weekSeries, type SaveOutcome } from "../../parts";
+import { Backdrop, countdownFigures, cx, DEADLINE, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, Time, useAnnounce, useDeadline, useToast, weekName, weekSeries, type SaveOutcome } from "../../parts";
 import { Buffs } from "./Buffs";
 import type { PickTeamData } from "./fixtures";
 import type { ViewProps } from "./format";
@@ -45,13 +45,10 @@ export function PickTeamView({ data, state, dispatch, locked = false }: ViewProp
   );
 }
 
-/** A countdown's figures from its words: `9h 45m` is 9 `h`, 45 `m`. */
-const figuresOf = (countdown: string) => countdown.split(" ").flatMap((part) => (part ? [{ n: part.slice(0, -1), unit: part.slice(-1) }] : []));
-
 /** The head (What binds 1 and 14): `Pick Team` and the week at the left; `Deadline` over its time and the countdown at the right, on the backdrop. */
 function Head({ data }: { data: PickTeamData }) {
-  const { local, countdown } = data.deadline;
-  const figures = figuresOf(countdown);
+  const { local, countdown, left } = data.deadline;
+  const figures = left ? countdownFigures(left) : [];
   return (
     <header className="pick-team__head">
       <h1 className="pick-team__title">{WORDS.title}</h1>
@@ -64,7 +61,7 @@ function Head({ data }: { data: PickTeamData }) {
             <Time local={local} sans />
           </b>
         </p>
-        {countdown && (
+        {figures.length > 0 && (
           <p className={cx("pick-team__count num", figures.length > 2 && "pick-team__count--long")}>
             <span className="unseen">{countdown}</span>
             {figures.map(({ n, unit }) => (
@@ -83,18 +80,17 @@ function Head({ data }: { data: PickTeamData }) {
 /**
  * The save bar (What binds 12 and 19): the changes not saved yet (a buff's row says it is on), Save team, then Reset
  * set apart (spec/12: nothing counts until Save). Just after a save it says Saved, as the live region does. On a
- * phone the tapped player's row stands in the foot; the bar's own row comes back under it once there is a change to save.
+ * phone the foot is one row: the tapped player's, and the save row once there is a change to save.
  */
 function SaveRow({ data, state, dispatch, locked }: ViewProps & { locked: boolean }) {
   const changes = changeCount(state.saved, state.draft, state.landed);
   const selected = state.selected ? data.players[state.selected] : undefined;
   return (
     <SaveBar
-      aside
+      aside="pickCard"
       label={WORDS.saveLabel}
       count={changes > 0 ? changesWord(changes) : state.justSaved ? WORDS.saved : WORDS.noChanges}
-      over={selected && <PlayerFoot state={state} dispatch={dispatch} player={selected} />}
-      yields={selected !== undefined && changes === 0}
+      over={selected && changes === 0 ? <PlayerFoot state={state} dispatch={dispatch} player={selected} /> : undefined}
       apart={
         // With nothing to clear Reset stands grey, as the picture, and does nothing.
         <button type="button" className={cx("pick-team__reset key-bare hover-line", changes === 0 && "pick-team__reset--idle")} onClick={() => dispatch({ type: "reset" })}>
@@ -147,7 +143,7 @@ export function PickTeamPage({
     dispatch({ type: "server", team });
   }
   const { toast, say } = useToast();
-  const { passed, local, countdown } = useDeadline(data.deadline, data.nextDeadline, now);
+  const { passed, local, countdown, left } = useDeadline(data.deadline, data.nextDeadline, now);
   const announce = useAnnounce();
   /** A save on its way: Saved once it is stored, or why not, the draft kept. */
   const store = async (saving: Promise<SaveOutcome>) => {
@@ -170,7 +166,7 @@ export function PickTeamPage({
   };
   return (
     <>
-      <PickTeamView data={{ ...data, deadline: { ...data.deadline, local, countdown } }} state={state} dispatch={send} locked={passed} />
+      <PickTeamView data={{ ...data, deadline: { ...data.deadline, local, countdown, left } }} state={state} dispatch={send} locked={passed} />
       {toast}
       <LeaveGuard unsaved={canSave(state)} />
     </>

@@ -120,6 +120,7 @@ export {
   DEADLINE,
   DIVISION_NUMERAL,
   DOT,
+  flexAs,
   eoOf,
   faceOff,
   HEADS,

@@ -150,6 +150,18 @@ export function overallSplits(settings: { overallSplits?: boolean }): boolean {
   return settings.overallSplits !== false;
 }
 
+/** One of Overall's groups in Split 2 (spec/08, Legend and Rise). */
+export type OverallGroup = "legend" | "rise";
+
+/** Where a season's Overall splits: the split whose table makes the groups, its first, and the split they
+ *  play in, its second (spec/08: "Split the global league from split 1 into legend and rise"). Null where
+ *  Overall stays whole, or the season has one split. */
+export function groupedSplits(season: { splits: readonly { number: number }[]; settings: { overallSplits?: boolean } }): { from: number; grouped: number } | null {
+  if (!overallSplits(season.settings)) return null;
+  const [first, second] = season.splits.map((split) => split.number).sort((a, b) => a - b);
+  return first !== undefined && second !== undefined ? { from: first, grouped: second } : null;
+}
+
 /** Split 2's Overall groups: the top half of Split 1's Overall table goes to Legend, the rest to
  *  Rise, and anyone not in it (joined in Split 2) to Rise. The half rounds up, so on an odd count
  *  the middle manager is Legend: 10,001 managers, ranks 1 to 5,001 (#651). Ranks are never shared,
@@ -170,6 +182,6 @@ export const inLegend = (rank: number, managers: number) => rank <= Math.ceil(ma
 
 /** The group Overall's Split 2 tab opens on for a manager: their own, Legend or Rise (Craig,
  *  9 Dec 2026). One who joined in Split 2 isn't on Split 1's table, so is Rise. */
-export function ownGroup(split1Overall: readonly TableRow[], entryId: string): "legend" | "rise" {
+export function ownGroup(split1Overall: readonly TableRow[], entryId: string): OverallGroup {
   return legendAndRise(split1Overall, [entryId]).legend.length > 0 ? "legend" : "rise";
 }

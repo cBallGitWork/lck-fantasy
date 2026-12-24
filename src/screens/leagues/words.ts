@@ -40,6 +40,8 @@ export const WORDS = {
   table: "Table",
   /** Overall's groups, for a reader. */
   group: "Overall group",
+  /** Overall's groups on Split 2's tab, as the LCK's own (spec/08, Legend and Rise), and the whole table. */
+  groups: { legend: "Legend", rise: "Rise", all: "All" },
   noTable: "No table yet",
   /** A table that didn't load. */
   tableFailed: "Table didn't load",

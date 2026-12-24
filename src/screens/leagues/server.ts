@@ -2,26 +2,35 @@
 // shapes (types.ts). Pure, so each is tested without a deployment.
 import { ConvexError } from "convex/values";
 import type { MyLeague, PageRefusal } from "../../../convex/leagues/page";
-import type { Standings as StandingsRead } from "../../../convex/leagues/standings";
-import { firstPage, type FirstPageCut } from "../../../convex/leagues/tables";
+import type { Standings as StandingsRead, TableGroup } from "../../../convex/leagues/standings";
+import { firstPage, groupedSplits, type FirstPageCut } from "../../../convex/leagues/tables";
 import type { WriteRefusal } from "../../../convex/signIn/writeLimits";
 import { HEADS, momentIn } from "../../parts";
 import { leagueJoinGo, addressOf } from "../../paths";
 import { leagueName, myRow, tierOf } from "../../server/leagues";
 import { REGION, SEASON_DATA } from "../../../shared/region";
 import { joinLine } from "./forms";
-import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, ScoringWeek, StandingRow, Standings, TableTab } from "./types";
+import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, OverallGroup, ScoringWeek, StandingRow, Standings, TableTab } from "./types";
 import { atCap, leagueWritesTill, WORDS } from "./words";
 
-/** The season's tabs, from its splits in data/<region>. Overall's Legend and Rise groups aren't read
- *  from the server yet, so no tab is grouped. */
+/** Overall's tables on its grouped tab, in the switch's order. */
+const TABLE_GROUPS: readonly TableGroup[] = ["legend", "rise", "all"];
+const GROUPED = groupedSplits(SEASON_DATA);
+
+/** The season's tabs, from its splits in data/<region>, and Overall's groups on the split its data groups it in. */
 export const SERVER_TABS: CompetitionTabs = {
   season: REGION.season,
   tabs: [HEADS.season, ...SEASON_DATA.splits.map((split) => split.name)],
   seasonTab: HEADS.season,
-  groupedTab: "",
-  groups: [],
+  groupedTab: SEASON_DATA.splits.find((split) => split.number === GROUPED?.grouped)?.name ?? "",
+  groups: GROUPED === null ? [] : TABLE_GROUPS.map((group) => WORDS.groups[group]),
 };
+
+/** The table a group's switch reads: none off the grouped tab, or before one is chosen (the server opens on your own). */
+export function groupArg(tab: TableTab, chosen: OverallGroup | undefined): TableGroup | undefined {
+  if (tab !== SERVER_TABS.groupedTab || chosen === undefined) return undefined;
+  return TABLE_GROUPS.find((group) => WORDS.groups[group] === chosen);
+}
 
 /** A table's page and its first page's cut, from the season's data (spec/08, The Leagues page). */
 export const PAGE_CUT: FirstPageCut = SEASON_DATA.settings.leagueTablePage;
@@ -63,17 +72,19 @@ export function rowsOf(read: StandingsRead, tiered: boolean): StandingRow[] {
     managerId: row.entry,
     week: row.week,
     total: row.total,
+    ...(row.split === undefined ? {} : { split: row.split }),
     mine: row.mine,
     chase: row.chase,
     tier: tiered ? tierOf(row, read.rows.length) : undefined,
   }));
 }
 
-/** One page of a table: page 1 as `firstPage` cuts it, the rest `pageSize` rows each. */
-export function pageOf(rows: readonly StandingRow[], page: number, cut: FirstPageCut): Standings {
+/** One page of a table: page 1 as `firstPage` cuts it, the rest `pageSize` rows each. Legend's and Rise's
+ *  rows carry the split's points, so their table has its column, headed `tab` (spec/08). */
+export function pageOf(rows: readonly StandingRow[], page: number, cut: FirstPageCut, tab?: TableTab): Standings {
   const pages = Math.max(1, Math.ceil(rows.length / cut.pageSize));
   const runs = page === 1 ? firstPage(rows, (row) => row.mine, cut) : [rows.slice((page - 1) * cut.pageSize, page * cut.pageSize)];
-  return { runs, pages };
+  return tab !== undefined && rows.some((row) => row.split !== undefined) ? { runs, pages, splitColumn: tab } : { runs, pages };
 }
 
 /** The page holding your row: Find me (spec/08). Page 1 where you have none. */
@@ -121,7 +132,7 @@ export function viewOf(id: string, read: StandingsRead, tab: TableTab, table: St
     tables: table ? { [tab]: table } : {},
   };
   const { league } = read;
-  if (league.kind === "overall") return { ...base, kind: "overall", openGroup: "", tierPicks: [] };
+  if (league.kind === "overall") return { ...base, kind: "overall", openGroup: league.group === undefined ? "" : WORDS.groups[league.group], tierPicks: [] };
   if (league.kind !== "private") return { ...base, kind: "general" };
   const startsOn = read.week === null ? starts.find((week) => week.week === league.startGameweek) : undefined;
   return { ...base, kind: "private", code: league.code ?? "", scoringFrom: league.startGameweek, role: league.role, startsOn };

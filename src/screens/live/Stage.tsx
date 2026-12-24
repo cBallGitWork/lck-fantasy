@@ -2,25 +2,25 @@ import { Fragment } from "react";
 import { countdownFigures, Crest, cx, DOT, Menu, Time, VERSUS } from "../../parts";
 import type { Stream } from "../../fixtures/streams";
 import type { LiveBug, NextSeries, Picker } from "./types";
-import { gameOf, languageOf, streamOf, WORDS } from "./words";
+import { bestOfLong, gameOf, languageOf, streamOf, WORDS } from "./words";
 
 /** The chips the picture draws before `More ▾`. */
 const CHIP_ROWS = 6;
 
 /** A stream as its chip names it, its language in English: `LCK · Korean`. */
-const nameOf = (s: Stream) => `${s.name}${DOT}${languageOf(s.lang, s.language)}`;
+const nameOf = (s: Stream) => `${s.name}${DOT}${languageOf(s.lang)}`;
 
 /** A stream in More's list: its name, platform and channel. */
 const listed = (s: Stream) => `${nameOf(s)}${DOT}${s.platform}${DOT}${s.channel}`;
 
-/** The two teams of a series on the video's dark, a crest each side of `v`. */
+/** The two teams of a series on the video's dark, a crest each side of `v`; one that would sink there sits on the pale disc (What binds 15). */
 function Versus({ home, away }: { home: string; away: string }) {
   return (
     <div className="live__vs">
       <span>{home}</span>
-      <Crest team={home} size="liveScreenCrest" />
+      <Crest team={home} size="liveScreenCrest" onDark />
       <span className="live__v">{VERSUS}</span>
-      <Crest team={away} size="liveScreenCrest" />
+      <Crest team={away} size="liveScreenCrest" onDark />
       <span>{away}</span>
     </div>
   );
@@ -42,7 +42,7 @@ export function NextScreen({ next }: { next?: NextSeries }) {
     <div className="live__screen">
       {next && (
         <>
-          <span className="live__label">{[WORDS.next, next.day, next.stage, next.format].filter(Boolean).join(DOT)}</span>
+          <span className="live__label">{[WORDS.next, next.day, next.stage, next.bestOf !== undefined && bestOfLong(next.bestOf)].filter(Boolean).join(DOT)}</span>
           <Versus home={next.home} away={next.away} />
           <span className="live__label">
             <Time local={next.local} sans />

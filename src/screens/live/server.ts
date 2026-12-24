@@ -1,7 +1,7 @@
 // The manager's week as Live shows it (spec/12, Live): their points beside the series on the stage. Pure, so
 // it is tested without a deployment.
 import { kdaText } from "../../fixtures/games";
-import { bestOf, countdownOf, momentIn, weekLine } from "../../parts";
+import { countdownOf, momentIn, weekLine } from "../../parts";
 import { RIFT_SLOT_OF } from "../../rift";
 import type { ShownPick, ShownSeries, ShownWeek, ToCome } from "../../server/liveWeek";
 import { scoredWeek, type MyPick, type MyWeek } from "../../server/myPoints";
@@ -15,7 +15,6 @@ export const onStage = ({ series }: ShownWeek): ShownSeries | undefined => serie
 
 /** `Split 1 Week 3`. */
 const stageOf = (week: MyWeek) => weekLine(splitName(week.split), week.gameweek);
-const formatOf = (one: { bestOf?: number }) => (one.bestOf === undefined ? undefined : bestOf(one.bestOf));
 const longDay = (at: number, zone: string) => momentIn(at, zone, { time: false, long: true });
 
 const shortDay = (at: number, zone: string) => momentIn(at, zone, { time: false });
@@ -31,17 +30,17 @@ export function nextSeries(one: ToCome, week: MyWeek | undefined, zone: string, 
     away: one.teams[1],
     day: longDay(one.startsAt, zone),
     stage: week && stageOf(week),
-    format: formatOf(one),
+    bestOf: one.bestOf,
     local: momentIn(one.startsAt, zone, { day: false }),
     countdown: countdownOf(Math.max(0, Math.ceil((one.startsAt - now) / MS_PER_MINUTE))),
   };
 }
 
-/** Each of a team's series in the week, from its side, in the order they are played: its day in `zone`, the other team, and the score once it has one. */
+/** Each of a team's series in the week, from its side, in the order they are played: its day in `zone`, the other team, and the result once it is played, so never a live series' running score (approved/live/, What binds 7). */
 function weekSeriesOf(team: string, { series, toCome }: ShownWeek, zone: string): WeekSeries[] {
   const side = (teams: readonly string[]) => (teams[0] === team ? 0 : 1);
   return [
-    ...series.filter(({ teams }) => teams.includes(team)).map(({ teams, startedAt, score }) => ({ day: shortDay(startedAt, zone), opponent: teams[1 - side(teams)]!, score: [score[side(teams)]!, score[1 - side(teams)]!] as const })),
+    ...series.filter(({ teams }) => teams.includes(team)).map(({ teams, startedAt, score, live }) => ({ day: shortDay(startedAt, zone), opponent: teams[1 - side(teams)]!, ...(live === undefined && { score: [score[side(teams)]!, score[1 - side(teams)]!] as const }) })),
     ...toCome.filter(({ teams }) => teams.includes(team)).map(({ teams, startsAt }) => ({ day: shortDay(startsAt, zone), opponent: teams[1 - side(teams)]! })),
   ];
 }

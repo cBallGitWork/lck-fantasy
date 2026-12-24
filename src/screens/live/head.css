@@ -188,7 +188,7 @@
     height: var(--m-live-status-phone);
     padding: var(--s-2) 0;
   }
-  .live__status .link-go {
+  .live__status .live__go {
     min-height: var(--m-target);
   }
   .live__sum > b {

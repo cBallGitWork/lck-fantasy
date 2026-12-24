@@ -12,10 +12,10 @@ import { captainSum, WORDS } from "./words";
  * the right his week's points, the Captain's sum written once under them. It opens his card; on a phone it ends in a
  * small arrow.
  */
-function Row({ player, children }: { player: RestPlayer; children?: ReactNode }) {
+function Row({ player, big, children }: { player: RestPlayer; big?: boolean; children?: ReactNode }) {
   return (
     <GoLink go={cardGo(player.id, player.role === "coach")} className="live__row">
-      <ShirtTile team={player.team} size="row" className="live__tile">
+      <ShirtTile team={player.team} size="row" big={big} className="live__tile">
         {player.mark === "C" && <CaptainMark size="fact" className="live__c" />}
       </ShirtTile>
       <RoleIcon role={player.role} solid className="live__icon" />
@@ -35,7 +35,7 @@ function Row({ player, children }: { player: RestPlayer; children?: ReactNode })
 /** One of your players in the series: its games in order (`G1 4 · G2 1`), a dash for a game with no reading, a coach's points for the series won, the live game tagged Live, then his K/D/A in it. */
 function PlayerRow({ player }: { player: PanelPlayer }) {
   return (
-    <Row player={player}>
+    <Row player={player} big>
       {player.games.map((points, i) => (
         <Fragment key={i}>
           {i > 0 && DOT}
@@ -99,8 +99,10 @@ export function PointsPanel({ panel, down }: { panel: Panel; down?: boolean }) {
       </section>
       <section className="live__rest">
         <div className="live__rest-head">
-          {panel.series && <SectionHead>{WORDS.rest}</SectionHead>}
-          <LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>
+          {panel.series && <SectionHead className="live__rest-name">{WORDS.rest}</SectionHead>}
+          <span className="live__rest-go">
+            <LinkGo go={{ to: PATHS.points }}>{WORDS.points}</LinkGo>
+          </span>
         </div>
         {panel.rest.map((p) => (
           <RestRow key={p.id} player={p} />

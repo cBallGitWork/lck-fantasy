@@ -64,7 +64,7 @@ What shows a fact: tags, tables, lists, crests, states.
 - `BuffIcon.tsx`: a buff's gold icon by its effect, one way everywhere: its buff card on Pick Team, Home's Deadline panel.
 - `BuffCard.tsx`: a buff: its gold icon, its name with what it does as its hover, its state, and Play or Cancel. Never a count.
 - `ProviderMark.tsx`: the sign-in provider's mark, `G` or `D` (Settings, the sign-up sheet).
-- `Crest.tsx`: a team's crest at a measure, from `data/<region>/crests/<code>.svg` (docs/design/approved/crests/, lec-crests/); a dashed round box with the code where none is drawn. One that would sink into its region's ground (`crestOnDisc` in `data/<region>/teams.json`) sits on a pale disc.
+- `Crest.tsx`: a team's crest at a measure, from `data/<region>/crests/<code>.svg` (docs/design/approved/crests/, lec-crests/); a dashed round box with the code where none is drawn. One that would sink into its region's ground (`crestOnDisc` in `data/<region>/teams.json`) sits on a pale disc; `onDark`, on a dark block as Live's video, so does one marked `crestOnDark`.
 - `Flag.tsx`: a country's flag, from `data/flags/<country>.svg`, named on hover: a country league's, and a manager's in league tables and on the profile (spec/16, Flags); a dashed box where none is drawn.
 - `Cake.tsx`: a cake after a name in his birthday's gameweek, on every screen (spec/13, Birthday week); nothing otherwise.
 - `BirthdayBanner.tsx`: the band across a card's top in its player's or coach's birthday week.
@@ -77,7 +77,7 @@ What shows a fact: tags, tables, lists, crests, states.
 - `TierCrest.tsx`: Overall's tier crest, crest.js's winged drawing in its tier's colour, Unranked a grey ring, no text on it (spec/08; `approved/tier-crests/`); 24 wide, or 48 on Home's head.
 - `TierMark.tsx`: a manager's tier, its crest and name, one way on Home, Points, the profile and the Overall table (spec/08).
 - `Move.tsx`: `PriceMove` (▲ 0.5, a page's class beside it) and `RankMove` (▲ 6,904, or a mid grey `—` when it held), the one rank move on every screen; no CSS of its own, base.css draws them.
-- `ShirtTile.tsx`: a team's shirt on a solid tile of the team's colour, a keyline round the shirt, pale where the tile is near black (`takesPaleKeyline`); `slot` a starter's, `row` the small one; what it is given lies over it.
+- `ShirtTile.tsx`: a team's shirt on a solid tile of the team's colour, a keyline round the shirt, pale where the tile is near black (`takesPaleKeyline`); `slot` a starter's, `row` the small one, `big` a row's a step bigger; what it is given lies over it.
 - `CaptainMark.tsx`: the Captain's round gold C, said `Captain`: `tile` on a shirt tile, `fact` before a fact's word, `series` in the week's series; `unread` where words beside it say it.
 - `PlayerName.tsx`: a player in a line in the new look: his team's bar, the code, his name in the display face (`T1 Faker`), a cake in his birthday's week.
 - `WarningTriangle.tsx`: a player's yellow warning triangle, its mark dark; `sign` in the warning bar's box. Not an error's `WarnMark`.

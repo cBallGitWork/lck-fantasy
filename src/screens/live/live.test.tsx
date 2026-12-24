@@ -52,13 +52,23 @@ describe("a series live", () => {
 
   test("no hangul stands on the page: a stream's language is written in English", () => {
     expect(out).not.toMatch(/[\u3131-\uD79D]/);
-    expect(languageOf("ko", "한국어")).toBe("Korean");
-    expect(languageOf("not a code", "Klingon")).toBe("Klingon");
+    expect(languageOf("ko")).toBe("Korean");
+    expect(languageOf("xx")).toBe("xx");
+    expect(languageOf("not a code")).toBe("not a code");
   });
 
-  test("the video is a dark block named for a screen reader, and a crest that would sink sits on a disc", () => {
+  test("the video is a dark block named for a screen reader, and on it a crest that would sink sits on a disc: DK, and G2, bare in the head (What binds 15)", () => {
     expect(page).toContain('class="live__screen" role="img" aria-label="Stream: T1 v DK, Game 2"');
-    expect(page).toMatch(/crest-disc[^>]*><img class="crest crest--on-disc"[^>]*alt="DK crest"/);
+    const discOn = (team: string) => new RegExp(`crest-disc[^>]*><img class="crest crest--on-disc"[^>]*alt="${team} crest"`);
+    const [head, video] = page.split('class="live__screen"') as [string, string];
+    expect(video).toMatch(discOn("DK"));
+    expect(video).not.toMatch(discOn("T1"));
+    const [lecHead, lecVideo] = html(<LiveNow {...LIVE_NOW} bug={{ ...LIVE_NOW.bug, home: "G2", away: "KC" }} picker={picker} />).split('class="live__screen"') as [string, string];
+    expect(head).toMatch(discOn("DK"));
+    expect(lecHead).toContain('alt="G2 crest"');
+    expect(lecHead).not.toMatch(discOn("G2"));
+    expect(lecVideo).toMatch(discOn("G2"));
+    expect(lecVideo).toMatch(discOn("KC"));
   });
 
   test("the live region says the series score and your week, and never a countdown", () => {
@@ -100,7 +110,7 @@ describe("a series live", () => {
   });
 
   test("the whole Highest cell opens the week's top manager's team that week, as FPL's (Craig, 8 Dec 2026)", () => {
-    expect(page).toMatch(new RegExp(`class="live__side" href="/manager/${LIVE_NOW.panel.week.highest?.by}\\?week=3"[^>]*><span class="link-go">Highest ›`));
+    expect(page).toMatch(new RegExp(`class="live__side" href="/manager/${LIVE_NOW.panel.week.highest?.by}\\?week=3"[^>]*><span class="link-go live__go">Highest ›`));
     const noPage = { ...LIVE_NOW.panel, week: { ...LIVE_NOW.panel.week, highest: { points: 121, by: null } } };
     expect(html(<LiveNow {...LIVE_NOW} panel={noPage} picker={picker} />)).not.toContain("/manager/");
   });
@@ -149,13 +159,14 @@ describe("nothing live", () => {
     expectInOrder(out, [
       "Live", "Split 1 Week 3", "T1", "2–0", "DK", "Final", "Last series · Saturday · Best of 3",
       "Average", "79", "Your week", "109", "Final", "Highest ›", "128",
-      "Next · Sunday · Split 1 Week 3 · Bo3", "KRXvBRO", "8:00am", "1h20m",
+      "Next · Sunday · Split 1 Week 3 · Best of 3", "KRXvBRO", "8:00am", "1h20m",
       "T1 Faker", "G1 4 · G2 6", "33", "22 × 1.5",
       "DK Siwoo", "G1 2 · G2 2", "9",
       "T1 kkOma", "G1 2 · G2 3 · won +3", "16",
       "Rest of your week", "Points ›", "HLE Zeus", "Wed v T1 1–2 · Sat v GEN 1–2",
     ]);
     expect(out).not.toContain("Not final");
+    expect(out).not.toContain("Bo3");
     expect(page).not.toContain('role="img" aria-label="Stream');
     expect(page).not.toContain("live__mark");
   });

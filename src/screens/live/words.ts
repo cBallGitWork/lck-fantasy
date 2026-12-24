@@ -28,7 +28,7 @@ export const WORDS = {
 /** `Game 2`: the game being played. */
 export const gameOf = (game: number) => `Game ${game}`;
 
-/** `Best of 3`: a series' length, in the head. */
+/** `Best of 3`: a series' length, in the head and in the stream's place. */
 export const bestOfLong = (games: number) => `Best of ${games}`;
 
 /** `17 × 1.5`: the Captain's sum, under his figure. */
@@ -39,11 +39,14 @@ export const streamOf = (home: string, away: string, game: number) => `Stream: $
 
 const LANGUAGES = new Intl.DisplayNames(["en-GB"], { type: "language" });
 
-/** A stream's language, written in English from its code: `ko` is `Korean` (approved/live/, What binds 5). */
-export const languageOf = (code: string, fallback: string) => {
+/**
+ * A stream's language, written in English from its code: `ko` is `Korean` (approved/live/, What binds 5). A code
+ * with no English name stands as the code, never as the stream's own word for it, which may not be in English.
+ */
+export const languageOf = (code: string) => {
   try {
-    return LANGUAGES.of(code) ?? fallback;
+    return LANGUAGES.of(code) ?? code;
   } catch {
-    return fallback;
+    return code;
   }
 };

@@ -22,7 +22,7 @@ interface Pick {
   sum?: { before: number; by: number };
 }
 
-/** One of a player's series in the week, from his team's side: its day, the other team, and the score once it has one. */
+/** One of a player's series in the week, from his team's side: its day, the other team, and the result once it is played. */
 export interface WeekSeries {
   day: string;
   opponent: string;
@@ -93,7 +93,8 @@ export interface NextSeries {
   day: string;
   /** Unset for one in a later gameweek. */
   stage?: string;
-  format?: string;
+  /** The series' length in games, where it is known: `Best of 3`, as the head. */
+  bestOf?: number;
   local: string;
   countdown: Countdown;
 }

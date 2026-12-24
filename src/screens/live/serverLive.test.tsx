@@ -40,6 +40,12 @@ describe("the panel", () => {
     expect(panel.rest.find(({ name }) => name === "Zeus")?.sum).toBeUndefined();
   });
 
+  test("a rest row never reads a live series' running score as a result: his team's live series, with no pick of his in it, is a day and the other team", () => {
+    const panel = panelOf(MY_WEEK, weekOf([read("x2", 3, false)], [LISTED]), FIGURES, ZONE);
+    expect(panel.series).toEqual({ home: "GEN", away: "DK" });
+    expect(panel.rest.find(({ name }) => name === "Siwoo")?.series).toEqual([{ day: "Fri", opponent: "GEN" }]);
+  });
+
   test("with nothing live, the last series played, a coach's points for the win, and a dash for a game sat out", () => {
     const games = weekOf([]);
     const [first] = games.series;
@@ -60,7 +66,7 @@ describe("the panel", () => {
 test("the next series: its day in full, its time and what is left; one in a later gameweek has no week", () => {
   const next = { id: "m1", startsAt: FRIDAY, teams: ["GEN", "DK"] as [string, string], bestOf: 3 };
   expect(nextSeries(next, MY_WEEK, "Europe/London", FRIDAY - MS_PER_DAY - 20 * MS_PER_MINUTE)).toEqual({
-    home: "GEN", away: "DK", day: "Friday", stage: "Split 1 Week 3", format: "Bo3", local: "8:00am", countdown: { days: 1, hours: 0, minutes: 20 },
+    home: "GEN", away: "DK", day: "Friday", stage: "Split 1 Week 3", bestOf: 3, local: "8:00am", countdown: { days: 1, hours: 0, minutes: 20 },
   });
   expect(nextSeries(next, undefined, "Europe/London", FRIDAY + MS_PER_DAY)).toMatchObject({ stage: undefined, countdown: { days: 0, hours: 0, minutes: 0 } });
 });
@@ -114,7 +120,7 @@ describe("the page", () => {
 
   test("the week's series all played: the next gameweek's first", async () => {
     server.schedule = { 4: [LISTED] };
-    expectInOrder(await page(), ["Next", "Friday", "Bo3", "GEN", "DK"]);
+    expectInOrder(await page(), ["Next", "Friday", "Best of 3", "GEN", "DK"]);
   });
 
   test("before the team's first deadline there are no points yet; loading until the server answers", async () => {

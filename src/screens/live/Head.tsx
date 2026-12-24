@@ -79,7 +79,7 @@ function WeekFigures({ week }: { week: WeekTotal }) {
           </p>
         ) : (
           <GoLink className="live__side" go={managerWeekGo(highest.by, week.week)}>
-            <span className="link-go">{WORDS.highest} ›</span> {top}
+            <span className="link-go live__go">{WORDS.highest} ›</span> {top}
           </GoLink>
         )}
       </div>

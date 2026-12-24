@@ -43,13 +43,6 @@
 .live__tile {
   grid-area: tile;
 }
-.live__now .shirt-tile--row {
-  width: var(--m-live-tile);
-  height: var(--m-live-tile);
-}
-.live__now .shirt-tile--row .shirt-tile__shirt {
-  width: var(--m-live-shirt);
-}
 /* The Captain's C on the tile's corner, a ring of the keyline holding it off the shirt. */
 .live__c {
   position: absolute;
@@ -121,11 +114,12 @@
   gap: var(--s-3);
   margin-bottom: var(--s-3);
 }
-.live__rest-head .section-head {
+.live__rest-head .live__rest-name {
   margin: 0;
   white-space: nowrap;
 }
-.live__rest-head .link-go {
+.live__rest-go {
+  display: flex;
   margin-left: auto;
   font-size: var(--size-sub);
 }
@@ -136,13 +130,6 @@
   }
   .live__row {
     height: var(--m-live-rest-phone);
-  }
-  .live__now .shirt-tile--row {
-    width: var(--m-row-tile-phone);
-    height: var(--m-row-tile-phone);
-  }
-  .live__now .shirt-tile--row .shirt-tile__shirt {
-    width: var(--m-row-shirt-phone);
   }
 }
 /* A narrow window and the phone: under the stream, across the page, each group under a heavy rule. */
@@ -172,7 +159,7 @@
     margin: var(--s-1) calc(-1 * var(--s-4)) 0;
     padding: 0 var(--s-4);
   }
-  .live__rest-head .section-head {
+  .live__rest-head .live__rest-name {
     font-size: var(--size-lead);
   }
   .live__row {
@@ -185,11 +172,11 @@
   .live__now .live__row {
     height: var(--m-live-row-phone);
   }
-  .live__row .shirt-tile--row {
-    width: var(--m-row-tile-phone);
+  /* The rows are centred, so the tile is told the row's height, less its rule. */
+  .live__row .live__tile {
     height: calc(var(--m-live-rest-phone) - var(--m-rule));
   }
-  .live__now .shirt-tile--row {
+  .live__now .live__row .live__tile {
     height: calc(var(--m-live-row-phone) - var(--m-rule));
   }
   .live__to {

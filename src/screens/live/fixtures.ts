@@ -25,7 +25,7 @@ import {
 import { TOP_MANAGER as SHARED_TOP_MANAGER } from "../../fixtures/managers";
 import { fromSide, seriesById, seriesOf } from "../../fixtures/series";
 import { STREAMS, type Stream } from "../../fixtures/streams";
-import { bestOf, weekLine } from "../../parts";
+import { weekLine } from "../../parts";
 import type { LiveDownProps, LiveIdleProps, LiveNowProps, PanelPlayer, RestPlayer, WeekSeries } from "./types";
 
 /** With nothing live, every stream is greyed. */
@@ -35,7 +35,6 @@ export const IDLE_STREAMS: Stream[] = STREAMS.map((s) => ({ ...s, live: false })
 const TOP_MANAGER = SHARED_TOP_MANAGER.id;
 
 const STAGE = weekLine(COMPETITION, POINTS_WEEK.week);
-const FORMAT = bestOf(BEST_OF);
 
 const LIVE_SERIES = seriesById(WEEK3_SERIES_AT_POINTS, LIVE_SERIES_ID);
 const LAST_SERIES = seriesById(WEEK3_SERIES_FINAL, LIVE_SERIES_ID);
@@ -111,7 +110,7 @@ export const LIVE_IDLE: Omit<LiveIdleProps, "picker"> = {
     away: NEXT_SERIES.away,
     day: "Sunday",
     stage: STAGE,
-    format: FORMAT,
+    bestOf: BEST_OF,
     local: NEXT_SERIES.local,
     countdown: { days: 0, hours: 1, minutes: 20 },
   },

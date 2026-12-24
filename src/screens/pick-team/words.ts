@@ -6,9 +6,12 @@ import { SQUAD_WORDS } from "../../rift";
 
 export const WORDS = {
   title: SCREEN_NAME.pickTeam,
-  hangul: "팀 선택",
-  seriesTitle: HEADS.weeksSeries,
+  /** The seven slots' name for a screen reader: they have no title. */
+  starters: "Starters",
+  bench: HEADS.bench,
+  /** The two views' name for a screen reader, and the second view's key beside `Rift view`: the starters as a row of slots. */
   view: HEADS.view,
+  slotsView: "Slots view",
   noChanges: "No changes",
   /** In No changes' place just after a save, the word the live region says. */
   saved: SAVED_NEWS,
@@ -16,22 +19,21 @@ export const WORDS = {
   save: SQUAD_WORDS.save,
   /** Save's reason once the week's deadline passes on the open page (spec/12). */
   locked: "Deadline passed",
-  /** The Save panel's name for a screen reader: it has no title. */
+  /** The save bar's name for a screen reader: it has no title. */
   saveLabel: "Your changes",
   buffs: "Buffs",
   form: HEADS.form,
   owned: HEADS.owned,
   season: HEADS.season,
   last3: "Last 3 series",
-  plays: "plays",
   fullCard: SQUAD_WORDS.fullCard,
 } as const;
 
 /** Double Captain's second Captain (spec/04). */
 const SECOND_CAPTAIN = "2nd Captain";
 
-/** The second Captain's key on a starter's card while Double Captain is on: `✓ 2nd Captain` on him, `Make 2nd Captain` on the rest. */
-export const secondCaptainKey = (on: boolean) => (on ? `✓ ${SECOND_CAPTAIN}` : `Make ${SECOND_CAPTAIN}`);
+/** The second Captain on a starter's card while Double Captain is on: `2nd Captain` as his state, `Make 2nd Captain` the key on the rest. */
+export const secondCaptainKey = (on: boolean) => (on ? SECOND_CAPTAIN : `Make ${SECOND_CAPTAIN}`);
 
 /** What the live region says when the second C lands or moves: `Ruler is your 2nd Captain`. */
 export const secondCaptainNews = (name: string) => `${name} is your ${SECOND_CAPTAIN}`;

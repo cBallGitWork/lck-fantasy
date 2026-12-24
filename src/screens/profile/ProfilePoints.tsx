@@ -1,10 +1,10 @@
 import { Fragment } from "react";
-import { Cake, CaptainMark, Crest, cx, DOT, GoLink, Loading, NONE, PlayerName, pointsOf, ShirtTile, TeamBar, VERSUS, weekName } from "../../parts";
+import { Cake, CaptainMark, Crest, cx, DOT, flexAs, GoLink, Loading, NONE, PlayerName, pointsOf, ShirtTile, TeamBar, VERSUS, weekName } from "../../parts";
 import { cardGo } from "../../paths";
 import { isBench, ROLE_NAME, RoleIcon, SQUAD_SIZE, type SlotKey } from "../../rift";
 import { buffEffect, captainTimes } from "./buffs";
 import type { PickSeries, PointsWeek, ProfilePick } from "./fixtures";
-import { benchRole, captainSum, flexPlays, ROW_ARROW, weekTeam, WORDS } from "./words";
+import { benchRole, captainSum, ROW_ARROW, weekTeam, WORDS } from "./words";
 
 /** A role's icon as the lineup draws it: all in the text colour, unread, since the role's word stands beside it. */
 const iconOf = (role: SlotKey) => (
@@ -56,7 +56,7 @@ function Slot({ pick, times }: { pick: ProfilePick; times: number }) {
     <GoLink className="profile__slot" go={cardGo(pick.id, pick.slot === "coach")}>
       <span className="profile__role">
         {iconOf(slot)}
-        <span className="profile__role-name">{pick.plays ? flexPlays(ROLE_NAME[slot], ROLE_NAME[pick.plays]) : ROLE_NAME[slot]}</span>
+        <span className="profile__role-name">{pick.plays ? flexAs(ROLE_NAME[slot], ROLE_NAME[pick.plays]) : ROLE_NAME[slot]}</span>
       </span>
       <ShirtTile team={pick.team} size="slot" played className="profile__tile">
         {pick.mark && <CaptainMark size="tile" className="profile__c" />}

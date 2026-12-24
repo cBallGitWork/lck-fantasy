@@ -1,6 +1,7 @@
 // @vitest-environment node
 // The app in a real browser at a phone's widths and at 200% zoom on a 1440 desk (720 wide), which only a
-// browser can lay out: Pick Team against its phone picture (approved/pick-team/390.png), and every approved
+// browser can lay out: Pick Team's two views, Rift view and Slots view, whose phone picture is
+// approved/pick-team/390.png (the Rift's layout is the one drawn before the reskin), and every approved
 // state's top bar inside 320 (plate.md, The phone and Accessibility). The player card, the coach card and
 // Transfers from a phone up to the narrow step, where their side column sits under the main.
 import type { Page } from "@playwright/test";
@@ -13,9 +14,9 @@ import { START_TIMEOUT, startApp, type RunningApp } from "./support/browser";
 /** The phone widths the regression pack runs (SQ-821), and 200% zoom on a 1440 desk. */
 const PHONES = [320, 390] as const;
 const ZOOMED = { width: 1440 / 2, height: 900 / 2 };
+/** Pick Team's states: `pick` and `swap` open Rift view, `slots` Slots view. */
 const PICK_TEAM = DEV_STATES.filter((s) => s.page === "pick-team");
-/** Rift view's states: Card view has no phone picture yet, so the phone checks leave it out. */
-const RIFT_VIEW = PICK_TEAM.filter((s) => s.state !== "cards");
+const SLOTS_VIEW = "slots";
 /** Each page's first approved state, for the top bar. */
 const PAGES = DEV_STATES.filter((s, i) => DEV_STATES.findIndex((t) => t.page === s.page) === i);
 
@@ -39,31 +40,82 @@ async function open(url: string, viewport: { width: number; height: number }): P
 /** How wide the page is: wider than the window means a sideways scroll. */
 const pageWidth = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth);
 
-test("Pick Team's Rift view at 320 and 390: no sideways scroll, and every key and link at least 44 each way", async () => {
+/** The Rift's faults in Rift view: a tile over another, a tile off the map, or a C past its tile's card, where the tile beside it would cover it. */
+const riftFaults = (page: Page) =>
+  page.evaluate(() => {
+    const found: string[] = [];
+    const box = (e: Element) => e.getBoundingClientRect();
+    const name = (e: Element) => e.textContent?.slice(0, 16);
+    const rift = document.querySelector(".pick-team__rift .rift");
+    const tiles = [...document.querySelectorAll(".pick-team__rift .tile, .pick-team__rift-bench .tile")];
+    for (const [i, a] of tiles.entries()) {
+      for (const b of tiles.slice(i + 1)) {
+        const [p, q] = [box(a), box(b)];
+        if (p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom) found.push(`${name(a)} over ${name(b)}`);
+      }
+    }
+    for (const tile of rift ? document.querySelectorAll(".pick-team__rift .tile") : []) {
+      const [t, r] = [box(tile), box(rift as Element)];
+      if (t.left < r.left - 1 || t.right > r.right + 1 || t.top < r.top - 1 || t.bottom > r.bottom + 1) found.push(`${name(tile)} off the Rift`);
+    }
+    for (const mark of document.querySelectorAll(".pick-team__rift .tile__mark .mark-badge")) {
+      const card = mark.closest(".tile__card");
+      const [m, c] = [box(mark), card && box(card)];
+      if (!c || m.left < c.left || m.right > c.right || m.top < c.top || m.bottom > c.bottom) found.push(`C past its tile: ${name(mark.closest(".tile") ?? mark)}`);
+    }
+    return found;
+  });
+
+/** Bot made Captain, as a manager does it: his tile tapped, then Make Captain, on his card or, on a phone, his row in the foot. */
+async function makeBotCaptain(page: Page) {
+  await page.locator(".pick-team__rift .tile").filter({ hasText: "Ruler" }).click();
+  await page.getByRole("button", { name: "Make Captain" }).filter({ visible: true }).click();
+}
+
+test("Pick Team's Rift view and Slots view at 320 and 390: no sideways scroll, every key, tile and link at least 44 each way, and on the Rift no tile over another and a Bot Captain's C inside his tile", async () => {
+  expect(PICK_TEAM.map((s) => s.state)).toEqual(["pick", SLOTS_VIEW, "swap"]);
   for (const width of PHONES) {
-    for (const state of RIFT_VIEW) {
+    for (const state of PICK_TEAM) {
       const page = await open(state.url, { width, height: 844 });
+      const rift = state.state !== SLOTS_VIEW;
+      // Each state opens the view it names.
+      expect(await page.locator(rift ? ".pick-team__rift .rift-map" : ".pick-team__slots").count(), `${state.state} at ${width}`).toBe(1);
+      expect(await page.locator(rift ? ".pick-team__slots" : ".pick-team__rift").count(), `${state.state} at ${width}`).toBe(0);
+      // A Rift this narrow takes the phone's tile sizes and places once it has measured itself.
+      if (rift) await page.locator(".pick-team__rift .rift--phone").waitFor();
       expect(await pageWidth(page), `${state.state} at ${width}`).toBe(width);
       const small = await page.evaluate((min) => {
-        const targets = [...document.querySelectorAll<HTMLElement>("button, a[href]")].filter((e) => e.checkVisibility() && !e.closest(".page-frame__skip"));
+        const targets = [...document.querySelectorAll<HTMLElement>("button, a[href], [role=button]")].filter((e) => e.checkVisibility() && !e.closest(".page-frame__skip"));
         return targets
           .map((e) => ({ name: e.textContent?.trim() || e.getAttribute("aria-label"), box: e.getBoundingClientRect() }))
           .filter(({ box }) => box.width < min || box.height < min)
           .map(({ name, box }) => `${name} ${Math.round(box.width)}×${Math.round(box.height)}`);
       }, measure.targetPhone);
       expect(small, `${state.state} at ${width}`).toEqual([]);
+      if (rift) expect(await riftFaults(page), `${state.state} at ${width}`).toEqual([]);
+      // Bot and Support stand side by side: with the C on Bot, Support's tile must not cover it. From `pick`, which has
+      // no change waiting, so a phone's foot row still holds Make Captain.
+      if (state.state === "pick") {
+        await makeBotCaptain(page);
+        expect(await page.locator(".pick-team__rift .tile__mark").count(), `${state.state} at ${width}`).toBe(1);
+        expect(await riftFaults(page), `${state.state} at ${width}, Bot Captain`).toEqual([]);
+        expect(await pageWidth(page), `${state.state} at ${width}, Bot Captain`).toBe(width);
+      }
       await page.close();
     }
   }
-}, 120_000);
+}, 180_000);
 
-test("Pick Team at 200% zoom: one column, nothing over anything else, no sideways scroll", async () => {
+test("Pick Team's Rift view and Slots view at 200% zoom: one column, nothing over anything else, no sideways scroll", async () => {
   for (const state of PICK_TEAM) {
     const page = await open(state.url, ZOOMED);
     expect(await pageWidth(page), state.state).toBe(ZOOMED.width);
-    // The board, the views, the buffs and the tapped player's card each stand clear of the others, and so
-    // does each tile on the Rift.
-    const groups = [[".page-head__views", ".pick-team__buffs", ".pick-team__rift, .pick-team__cards", ".player-panel"], [".pick-team__rift .tile"]];
+    // The head, the squad (the Rift and its bench, or the starters and theirs), the tapped player's card, the buffs
+    // and the week's series each stand clear of the others, and so does each of the nine tiles or slots.
+    const rift = state.state !== SLOTS_VIEW;
+    const groups = rift
+      ? [[".pick-team__head", ".pick-team__rift", ".pick-team__rift-bench", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work .tile"]]
+      : [[".pick-team__head", ".pick-team__slots", ".pick-team__bench", ".pick-team__card", ".pick-team__buffs", ".pick-team__series"], [".pick-team__work .starter-slot"]];
     for (const selectors of groups) {
       const boxes = await page.evaluate((list) => {
         const found = list.length === 1 ? [...document.querySelectorAll(list[0] ?? "")] : list.map((s) => document.querySelector(s));
@@ -79,7 +131,9 @@ test("Pick Team at 200% zoom: one column, nothing over anything else, no sideway
           expect(overlap, `${state.state}: ${a.name} over ${b.name}`).toBe(false);
         }
       }
+      expect(boxes.length, `${state.state}: ${selectors.join()}`).toBeGreaterThanOrEqual(selectors.length === 1 ? 9 : selectors.length);
     }
+    if (rift) expect(await riftFaults(page), state.state).toEqual([]);
     await page.close();
   }
 }, 120_000);

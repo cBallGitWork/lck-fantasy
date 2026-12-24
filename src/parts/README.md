@@ -4,7 +4,7 @@
 
 Parts shared by two or more screens, each drawn one way everywhere (`docs/design/plate.md`, Parts and States). Each has its own CSS file, using theme tokens only. Import them from `src/parts` (`index.ts`), never from a folder inside it. The server (`convex/`) never imports `src/`: what both share is in `shared/`. Parts never import `src/rift`; the Rift builds on the parts.
 
-- `words.ts`: the shared parts' words, named once; a figure's format stays in `text/figures.ts`.
+- `words.ts`: the shared parts' words, named once (`flexAs`, `Flex · Top`, on Home, Pick Team and the profile); a figure's format stays in `text/figures.ts`.
 
 ## frame/
 
@@ -20,6 +20,7 @@ The page's frame and its sections.
 - `SectionHead.tsx`: a main-column section's head: its name in display capitals, then its note (`noteClass`, a page's own class on it); its CSS is every section head's (`Panel`, `SideSection`).
 - `SideSection.tsx`: a side column section: a rule, its name in display capitals, its count or state at the right.
 - `FootBar.tsx`: the phone's foot bar: a page's keys in one row, pinned to the window's foot; not drawn on the desk.
+- `SaveBar.tsx`: the save bar pinned to the window's foot: the count of changes, the page's one filled key, then the key that drops them set apart past a rule (`No changes`, `Save team`, `Reset`); `aside`, the measure of the page's column at the right, ends the group where the main column does; on a phone the foot is one row, the page's own (`over`) standing there in the bar's place.
 - `NeedsTeam.tsx`: a page only a manager with a team has (Home, Pick Team, Transfers, Points, Live, Perfect game): anyone else goes to the pick-a-team page; the loading bars until the server says; `SeasonOver`, a squad page once every deadline has passed.
 - `NoSuchPage.tsx`: an address that names nothing: the page's frame, one line and at most one link on (`No such player`, `Stats ›`).
 - `Placeholder.tsx`: a dashed box with one word (a photo to come).
@@ -62,7 +63,7 @@ What shows a fact: tags, tables, lists, crests, states.
 - `States.tsx`: `Loading` (fill bars), `Empty` (a mark where drawn, a title, one line), `ErrorState` (the warning mark, a title, one line, `Try again ›`); `wholePage`, its title is the page's h1.
 - `WarnMark.tsx`: the warning triangle in `--down` every error carries, before a field's line or over a panel's title (plate.md, States).
 - `BuffIcon.tsx`: a buff's gold icon by its effect, one way everywhere: its buff card on Pick Team, Home's Deadline panel.
-- `BuffCard.tsx`: a buff: its gold icon, its name with what it does as its hover, its state, and Play or Cancel. Never a count.
+- `BuffCard.tsx`: a buff's row: its icon in a small box, its name with what it does as its hover, its state, and Play or Cancel on the quiet tint; a cell on a phone (icon and name, state, the key across it). Never a count.
 - `ProviderMark.tsx`: the sign-in provider's mark, `G` or `D` (Settings, the sign-up sheet).
 - `Crest.tsx`: a team's crest at a measure, from `data/<region>/crests/<code>.svg` (docs/design/approved/crests/, lec-crests/); a dashed round box with the code where none is drawn. One that would sink into its region's ground (`crestOnDisc` in `data/<region>/teams.json`) sits on a pale disc; `onDark`, on a dark block as Live's video, so does one marked `crestOnDark`; `bare` leaves the disc off, for a crest on a tile of its team's colour (Series' head).
 - `Flag.tsx`: a country's flag, from `data/flags/<country>.svg`, named on hover: a country league's, and a manager's in league tables and on the profile (spec/16, Flags); a dashed box where none is drawn.
@@ -77,17 +78,20 @@ What shows a fact: tags, tables, lists, crests, states.
 - `TierCrest.tsx`: Overall's tier crest, crest.js's winged drawing in its tier's colour, Unranked a grey ring, no text on it (spec/08; `approved/tier-crests/`); 24 wide, or 48 on Home's head.
 - `TierMark.tsx`: a manager's tier, its crest and name, one way on Home, Points, the profile and the Overall table (spec/08).
 - `Move.tsx`: `PriceMove` (▲ 0.5, a page's class beside it) and `RankMove` (▲ 6,904, or a mid grey `—` when it held), the one rank move on every screen; no CSS of its own, base.css draws them.
-- `ShirtTile.tsx`: a team's shirt on a solid tile of the team's colour, a keyline round the shirt, pale where the tile is near black (`takesPaleKeyline`); `slot` a starter's, `row` the small one, `big` a row's a step bigger, `played` a played week's; what it is given lies over it.
-- `CaptainMark.tsx`: the Captain's round gold C, said `Captain`: `tile` on a shirt tile, `fact` before a fact's word, `series` in the week's series; `unread` where words beside it say it.
+- `ShirtTile.tsx`: a team's shirt on a solid tile of the team's colour, a keyline round the shirt, pale where the tile is near black (`takesPaleKeyline`); `slot` a starter's, `row` the small one, `big` a row's a step bigger, `card` the short player card's square one, `played` a played week's; what it is given lies over it.
+- `CaptainMark.tsx`: the Captain's round gold C, said `Captain`: `tile` on a shirt tile, `short` on a short slot's, `fact` before a fact's word, `series` in the week's series, `state` beside the word; `unread` where words beside it say it. `CaptainState`: Captain as a state, the C then the word (`2nd Captain` with `word`), never a key.
 - `PlayerName.tsx`: a player in a line in the new look: his team's bar, the code, his name in the display face (`T1 Faker`), a cake in his birthday's week; `row` drops the bar in a phone's row; `phoneSmall` a step smaller on a phone.
 - `WarningTriangle.tsx`: a player's yellow warning triangle, its mark dark; `sign` in the warning bar's box. Not an error's `WarnMark`.
 - `NewsStrip.tsx`: a player's news on the dark plate, the triangle and the words yellow (`Not starting` `Wed`): across a tile's foot, or a tag on a phone; `PlayerNews`, the flag and its note.
-- `StarterSlot.tsx`: a starter in the week's lineup: role icon and role, the shirt tile with the C and his news, the team's bar with the code over the name, a line for each series (day, `v`, crest, code); a 78px row on a phone.
+- `StarterSlot.tsx`: a starter in the week's lineup: role icon and role, the shirt tile with the C and his news, the team's bar with the code over the name, a line for each series (day, `v`, crest, code); a 78px row on a phone. Pick Team's is `short`: a lower tile, the team's crest by its code, `figures` (Form and price) under his series; with `onSelect` it is a key, and its `state` after a tap frames and lifts it (`tapped`), frames it with the swap mark (`swap`) or lowers it a step (`lowered`); with `benchOrder` it is laid on its side as a thin bench row; on a phone a short row with Form over price at the right.
+- `SwapMark.tsx`: the swap mark: two arrows in a small square of the frame's colour on each player the tapped one can swap with, said `Can swap`.
+- `ShortCard.tsx`: the short player card: his shirt on its tile, the team's bar, code and name, crest and role, price and its last move on the chip; ruled rows, each a figure and its rank, the group they are among said once; his last series, each the other side and his points; then a row the page fills (Captain's state or key, `Full card ›`).
+- `FootPlayer.tsx`: the phone's one row for a tapped player in the window's foot, on the frame's colour: his team's bar, the code over his name, then what the page gives it.
 - `BenchRow.tsx`: a bench player's row: his number, role icon and role, the small shirt tile, his name.
 - `WarningBar.tsx`: the dark bar for a starter who may not play, a link: the triangle's box, the shirt tile, the player, his news in yellow, its note and `›`; two lines on a phone.
 - `FigureRow.tsx`: a ruled row, its label at the left and a big figure at the right (`Free transfers`).
 - `ListRow.tsx`: a ruled list row: a name, its figure, and the move on its chip (`RankMove`), as Home's Leagues.
-- `SeriesMirror.tsx`: the week's series by day, each mirrored about its time (code, crest, time, crest, code) and opening its Series page; the time lit on a series with one of your starters, his role icon beside his team with the small C and the triangle on its outer side; no role marks on a phone.
+- `SeriesMirror.tsx`: the week's series by day, each mirrored about its time (code, crest, time, crest, code) and opening its Series page; the time lit on a series with one of your starters, his role icon beside his team with the small C and the triangle on its outer side; no role marks on a phone. `columns`: a column a day across the page, the day over its rows (Pick Team), the last days under the first where they don't all fit; rows by day again on a narrow window.
 - `OverallLine.tsx`: Overall as one line: the tier crest kept large, `Overall`, the tier, the rank as a plain number, its move on the chip.
 
 ## text/

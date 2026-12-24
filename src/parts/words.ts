@@ -39,6 +39,9 @@ export const WORDS = {
 /** The dot between two things on one line: `T1 · Top`. */
 export const DOT = " · ";
 
+/** `Flex · Top`: the Flex's slot, with the role he plays. */
+export const flexAs = (flex: string, role: string) => `${flex}${DOT}${role}`;
+
 /** Between two sides: `T1 v GEN`. */
 export const VERSUS = "v";
 
@@ -256,6 +259,12 @@ export const SEASON_OVER = { title: "The season's over", line: "Every deadline h
 
 /** The Captain's mark: the letter on the round gold C, and its name for a screen reader (spec/04, The name). */
 export const CAPTAIN_MARK = { letter: "C", name: "Captain" } as const;
+
+/** The deadline's word where a page lays its time out itself (Pick Team's head). */
+export const DEADLINE = WORDS.deadline;
+
+/** The swap mark on a player the tapped one can swap with, for a screen reader. */
+export const SWAP_MARK = "Can swap";
 
 /** One of your starters beside his team in the week's series, as a screen reader says him: `T1 Faker, Mid, Captain, Not starting`. */
 export const starterSaid = (team: string, name: string, facts: readonly string[]) => [`${team} ${name}`, ...facts].join(", ");

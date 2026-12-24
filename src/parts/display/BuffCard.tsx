@@ -10,9 +10,10 @@ export type BuffState = { kind: "available" } | { kind: "on" } | { kind: "unavai
 
 const stateWord = (s: BuffState) => (s.kind === "played" ? playedWeek(s.week) : BUFF_STATE[s.kind]);
 /**
- * A buff, as FPL's chip (plate.md, A buff): its gold icon, its name (a heading) with what it does as its
- * hover, its state under it, and an outlined key: Play when available, Cancel when on this week, none
- * otherwise. Never a count.
+ * A buff's row, as FPL's chip (approved/pick-team/, What binds 11 and 17; plate.md, Parts): its icon in a small box,
+ * its name (a heading) with what it does as its hover, its state under it, and a key on the quiet tint: Play when
+ * available, Cancel when on this week, none otherwise. Never a count. On a phone it is a cell: icon and name, state,
+ * then the key across it.
  */
 export function BuffCard({
   effect,
@@ -32,21 +33,23 @@ export function BuffCard({
 }) {
   const key =
     state.kind === "available" ? (
-      <button type="button" className="buff-card__key key-outlined" aria-label={playBuff(name)} onClick={onPlay && firstClick(onPlay)}>
+      <button type="button" className="buff-card__key" aria-label={playBuff(name)} onClick={onPlay && firstClick(onPlay)}>
         {WORDS.play}
       </button>
     ) : state.kind === "on" ? (
-      <button type="button" className="buff-card__key key-outlined" aria-label={cancelBuff(name)} onClick={onCancel && firstClick(onCancel)}>
+      <button type="button" className="buff-card__key" aria-label={cancelBuff(name)} onClick={onCancel && firstClick(onCancel)}>
         {WORDS.cancel}
       </button>
     ) : null;
   return (
     <div className={`buff-card buff-card--${state.kind}`}>
-      <BuffIcon effect={effect} className="buff-card__icon" />
+      <span className="buff-card__box">
+        <BuffIcon effect={effect} className="buff-card__icon" />
+      </span>
       <h3 className="buff-card__name">
         <Hint line={does}>{name}</Hint>
       </h3>
-      <span className="buff-card__state quiet">{stateWord(state)}</span>
+      <span className="buff-card__state">{stateWord(state)}</span>
       {key}
     </div>
   );

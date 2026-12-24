@@ -92,6 +92,8 @@ this table.
 | `--keyline` | #1B1730 | #0B1238 | the line round a shirt on its team's colour |
 | `--keyline-pale` | white at 62% | white at 62% | the line round a shirt on a near-black tile (G2); a team's bar's edge on the dark plate |
 | `--bar-edge` | none | navy at 45% | the line that holds a pale team bar off a pale ground |
+| `--frame`, `--frame-ink` | #F4F5FC, #1B1730 | #FFFFFF, #0B1238 | the frame round a tapped slot and those it can swap with, the swap mark; the words on it |
+| `--wash` | #1B1730 | #F2F7FC | what a lowered tile fades towards |
 | `--scrim` | near-black at 72% | navy at 64% | the page behind a sheet |
 | `--screen` | #07060F | #0B1238 | a video's own dark |
 | `--motif-a`, `--motif-b` | violet-blue at 62%, pale sky at 16% | navy at 9%, white at 20% | the backdrop behind a head figure: the brush stroke, the slanted bands |
@@ -272,8 +274,8 @@ Everywhere:
 3. A line saying what Flol is (Craig, 23 Dec 2026).
 4. A lit panel or a truck: cheers and jeers are plain rows (Craig, 23 Dec 2026).
 5. A name or label set vertically or rotated (Craig, 23 Dec 2026).
-6. A map of the Rift redrawn or restyled. No picture in this look draws the Rift; whether a Rift view
-   returns is not decided.
+6. A map of the Rift redrawn or restyled. No picture in this look draws the Rift. Pick Team keeps
+   its Rift view, first of its two (Craig, 24 Dec 2026); whether Points and Transfers do is open.
 7. An invented prop: every part is one of the parts above or comes from the page's approved picture.
 8. A row of stat tiles, or a card round every section.
 9. Pills, rounded corners, tinted badges, glow or soft shadows; a gradient anywhere but the LEC's
@@ -329,7 +331,7 @@ Settled by his approval of the pictures, 24 Dec 2026 ("All pages are right"):
 These end the following rules of the plate before this look: IBM Plex and its seven sizes; navy
 with gold where you act, and the LEC's indigo; the blue title band and the panel; hangul beside a
 title; rises red and falls blue; the yours dot and its gold; green and red fills on Transfers' buy
-and sell; K/D/A as three marks; the Rift's tiles, bench bar and view toggle; the sponsor in the top
-bar; the LED panel as a picture; bottom tabs on a phone. The lines of `spec/` that said one of
+and sell; K/D/A as three marks; the Rift's tiles, bench bar and view toggle, save on Pick Team;
+the sponsor in the top bar; the LED panel as a picture; bottom tabs on a phone. The lines of `spec/` that said one of
 these were changed to match on 24 Dec 2026; what is still open is in
 [docs/to-grill.md](../to-grill.md).

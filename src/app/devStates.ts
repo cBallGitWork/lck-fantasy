@@ -57,8 +57,9 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "boost-live", go: home, param: true },
   ]),
   ...page("pick-team", [
-    { state: "pick", go: { to: PATHS.pickTeam } },
-    { state: "cards", go: { to: PATHS.pickTeam }, param: true },
+    // Rift view, as a first visit opens, has no picture in the new look: its layout is the one drawn before the reskin.
+    { state: "pick", go: { to: PATHS.pickTeam }, picture: "1440-swap.png" },
+    { state: "slots", go: { to: PATHS.pickTeam }, param: true, picture: "1440.png" },
     { state: "swap", go: { to: PATHS.pickTeam }, param: true },
   ]),
   ...page("front-door", [

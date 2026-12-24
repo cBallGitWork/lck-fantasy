@@ -11,6 +11,7 @@ describe("the Pick Team keys go on", () => {
 
   test("Swap with bench to Pick Team with him tapped, Bdd lit to swap with him", async () => {
     expect(goes.swap).toBe("/pick-team?swap=faker");
+    // Pick Team opens on Rift view on a first visit (spec/12).
     const markup = await htmlAt(goes.swap);
     expect(markup).toMatch(/class="tile tile--selected[^"]*"(?:(?!class="tile ).)*title="Faker"/);
     expect(markup.match(/tile--bench tile--fit/g)).toHaveLength(1);

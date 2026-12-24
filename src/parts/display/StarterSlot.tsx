@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { VERSUS } from "../words";
+import { cx } from "../util/cx";
+import { selectable } from "../util/selectable";
+import { DOT, HEADS, VERSUS } from "../words";
 import { Cake } from "./Cake";
 import { CaptainMark } from "./CaptainMark";
 import { Crest } from "./Crest";
@@ -7,6 +9,7 @@ import { Hint } from "./Hint";
 import { NewsStrip, type PlayerNews } from "./NewsStrip";
 import { ShirtTile } from "./ShirtTile";
 import "./StarterSlot.css";
+import { SwapMark } from "./SwapMark";
 import { TeamBar } from "./TeamBar";
 
 /** One of a starter's series in the week: its day and the other side's code, `Wed` `DK`. */
@@ -15,12 +18,21 @@ export interface SlotSeries {
   opponent: string;
 }
 
+/** Where a slot stands after a tap (approved/pick-team/, What binds 5): the tapped one, one he can swap with, or one lowered a step. */
+export type SlotState = "tapped" | "swap" | "lowered";
+
 /**
  * A starter in the week's lineup (approved/home/, What binds 3 and 18). Top to bottom: his role's icon and the role;
  * his shirt on a tile of his team's colour, the gold C on the Captain's and his news across its foot; his team's bar,
  * the team's code over his name; a line for each of his series: day, `v`, the other side's crest and code. On a phone
  * it is a row: the tile, the icon, then the role, the code and name, and his series on one line, his news a tag at the
  * end of the role's line.
+ *
+ * Pick Team's slot is the same, `short` (approved/pick-team/, What binds 3 to 7 and 15 to 16): a lower tile, the
+ * team's crest by its code, and `figures`, Form and price, on a line under his series. With `onSelect` it is a key;
+ * after a tap its `state` frames it and lifts it, frames it with the swap mark, or lowers it a step. With `benchOrder`
+ * it is laid on its side, a thin row with his order first. On a phone a short slot is a short row: the role's icon,
+ * the tile, three lines, and Form over price at the right.
  */
 export function StarterSlot({
   icon,
@@ -31,11 +43,16 @@ export function StarterSlot({
   captainLine,
   news,
   series,
+  short = false,
+  figures,
+  benchOrder,
+  state,
+  onSelect,
 }: {
   /** His role's icon: the Rift's, which a part can't import. */
   icon: ReactNode;
   /** The slot's role in words: `Mid`, or a Flex's with his own, `Flex · Top`. */
-  role: string;
+  role: ReactNode;
   team: string;
   name: string;
   captain?: boolean;
@@ -43,20 +60,41 @@ export function StarterSlot({
   captainLine?: string;
   news?: PlayerNews;
   series: readonly SlotSeries[];
+  /** Pick Team's slot: a lower tile, the team's crest by its code; a short row on a phone. */
+  short?: boolean;
+  /** Form and price, as the page writes them, on a line under his series: `11.0`, `₩18.5m`. */
+  figures?: { form: string; price: string };
+  /** His place on the bench, 1 coming on first: the slot is laid on its side. */
+  benchOrder?: number;
+  state?: SlotState;
+  /** A tap on the slot, which makes it a key. */
+  onSelect?: () => void;
 }) {
+  const mark = short ? "short" : "tile";
   return (
-    <div className="starter-slot">
+    <div
+      className={cx("starter-slot", short && "starter-slot--short", benchOrder !== undefined && "starter-slot--bench", state && `starter-slot--${state}`, onSelect && "starter-slot--key")}
+      {...selectable(onSelect, state === "tapped")}
+    >
       <div className="starter-slot__role">
         <span className="starter-slot__icon">{icon}</span>
-        <span className="starter-slot__role-name">{role}</span>
+        <span className="starter-slot__role-name">
+          {benchOrder !== undefined && (
+            <>
+              <b className="starter-slot__order">{benchOrder}</b>
+              <span className="starter-slot__dot">{DOT}</span>
+            </>
+          )}
+          {role}
+        </span>
       </div>
       <ShirtTile team={team} size="slot" className="starter-slot__tile">
         {captain &&
           (captainLine === undefined ? (
-            <CaptainMark size="tile" className="starter-slot__mark" />
+            <CaptainMark size={mark} className="starter-slot__mark" />
           ) : (
             <Hint line={captainLine} className="starter-slot__mark">
-              <CaptainMark size="tile" />
+              <CaptainMark size={mark} />
             </Hint>
           ))}
         {news && <NewsStrip news={news} className="starter-slot__strip" />}
@@ -65,6 +103,7 @@ export function StarterSlot({
       {news && <NewsStrip news={news} className="starter-slot__tag" />}
       <div className="starter-slot__who">
         <TeamBar team={team} wide />
+        {short && benchOrder === undefined && <Crest team={team} size="crestCell" />}
         <div className="starter-slot__names">
           <span className="starter-slot__team">{team}</span>{" "}
           <span className="starter-slot__name">
@@ -81,6 +120,15 @@ export function StarterSlot({
           </li>
         ))}
       </ul>
+      {figures && (
+        <div className="starter-slot__figures">
+          <span>
+            {HEADS.form} <b>{figures.form}</b>
+          </span>{" "}
+          <b>{figures.price}</b>
+        </div>
+      )}
+      {state === "swap" && <SwapMark className="starter-slot__swap" />}
     </div>
   );
 }

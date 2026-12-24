@@ -6,6 +6,8 @@ Where a manager sets their starters, bench order and Captain, and plays a buff, 
 
 **Approved:** Craig, 24 Dec 2026, "All pages are right": Pick Team redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 19 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. The pictures use the reskin's one made-up season (`../shared.js`): Week 4, 9h 45m before its deadline, the manager Baron Steal FC in the LCK and Baron Steal EU in the LEC, the Captain tapped (T1 Faker; G2 Caps), the Flex not starting (DK Siwoo; NAVI Larssen), no changes and no buff played.
 
+**Since the picture:** Craig kept the Rift view and its switch on 24 Dec 2026: Rift view first, this picture's slots second as Slots view, the choice shared with Points and Perfect game.
+
 Earlier approvals: Arena, the pick of the look trial, 19 Nov 2026 ("f", then "so build this?"; [proposals/2026-11-19-trial/](../../proposals/2026-11-19-trial/panel-findings.md)); Card view and mid-swap redrawn 25 Nov 2026 ("Same cards", "Yes, save both"); four changes after the design panel, 30 Nov 2026 ("Yes to all").
 
 ## Files
@@ -38,7 +40,7 @@ Older sources that other pages' mock-ups still load, left as they are: `arena.ht
 
 ## What binds
 
-1. **Head:** the page's name, the week beside it (`Week 4`); at the right `Deadline`, the day and time in the manager's own time, am/pm, and the countdown as the head's big figure. No KST anywhere (Craig, 19 Nov 2026). No view switch: this picture has one view and no Rift.
+1. **Head:** the page's name, the week beside it (`Week 4`); at the right `Deadline`, the day and time in the manager's own time, am/pm, and the countdown as the head's big figure. No KST anywhere (Craig, 19 Nov 2026). The view switch, `Rift view | Slots view`, stands beside the week; it came after the picture, which draws Slots view alone.
 2. **The starters** are one row of seven columns, a column a slot: Top, Jungle, Mid, Bot, Support, then Flex and Coach a little apart. No panel or band round them.
 3. **A slot**, top to bottom: the role's icon and name (the Flex adds the player's role, `Flex · Top`); the shirt on a tile of the team's colour; the team's bar, crest and code; the name; a line for each of the week's series (day, `v`, crest, code); Form and price on one line. The Captain's gold C sits in the tile's top right corner.
 4. **Not starting** is a dark strip across the tile's foot with a yellow triangle and yellow words, and carries its day (`Not starting Wed`). It never frames a slot, and it stays at full strength when the slot is lowered.
@@ -68,11 +70,11 @@ Both regions:
 Changed by the reskin (the old README's Controls, by name):
 
 - Title line: the hangul is gone; the rest holds (1).
-- Rift view | Card view, and The Rift: not in this picture, which has one view; whether a Rift view returns is not decided; the starters are a row of slots (2, 3). The C sits inside the tile's corner, and the warning triangle is the `Not starting` strip with its day (4).
+- Rift view | Card view, and The Rift: now `Rift view | Slots view`, Rift view first (Craig, 24 Dec 2026). This picture draws Slots view, its starters a row of slots (2, 3). The C sits inside the tile's corner, and the warning triangle is the `Not starting` strip with its day (4).
 - A player, and Mid-swap: the solid and dashed outlines are one frame, the swap mark saying which can swap; dimmed is lowered one step (5).
 - Buffs: moved from beside the Rift to under the card; the gold icon is ink; two buffs, not three, since Coach Diff was dropped on 21 Dec 2026 (spec/06) (11).
 - Bench: no dark green ground; thin rows, not tiles; `1. Mid` reads as the order and the role apart (7).
-- Card view: no longer a second view. Its row of seven is the page; the portrait slot is the shirt; the bench is rows, and Buffs are not beside it.
+- Card view: Slots view takes its place. Its row of seven is Slots view's; the portrait slot is the shirt; the bench is rows, and Buffs are not beside it.
 - Save: from under the bench to a bar pinned to the window's foot, in the order count, Save team, Reset (12).
 - The card: the shirt, not the crest, leads; a rise is green and a fall red; `✓ Captain` is the C and the word (9).
 - This week's series: from under the card to under the bench, a column a day (8).
@@ -82,12 +84,11 @@ Changed by the reskin (the old README's Controls, by name):
 
 ## Spec lines owed
 
-The spec was changed to match this picture on 24 Dec 2026 on price colours and ads. Three lines are open ([docs/to-grill.md](../../../to-grill.md)):
+The spec was changed to match this picture on 24 Dec 2026 on price colours and ads. The Rift is settled and written into spec/12; these two are open ([docs/to-grill.md](../../../to-grill.md)):
 
 | Spec | The line says | The picture shows |
 |---|---|---|
-| [spec/12](../../../../spec/12-pages.md), Pick Team and Transfers | Pick Team has Rift view and Card view, Rift on the first visit, then remembered, shared with Points and Perfect game | One view, a row of slots, with no Rift and no switch. Whether a Rift view returns is not decided |
-| [spec/13](../../../../spec/13-korean-touches.md), Shirts and crests | Player photos go in Card view; the Rift keeps shirts | The one view draws shirts and has no portrait slot |
+| [spec/13](../../../../spec/13-korean-touches.md), Shirts and crests | Player photos go in Card view; the Rift keeps shirts | Slots view draws shirts and has no portrait slot |
 | [spec/01](../../../../spec/01-squad-and-slots.md) | A swap is tap one, then the other; there is no swap key | The phone's foot row has a `Swap` key; 1440 has none |
 
 ## Controls
@@ -109,7 +110,7 @@ The spec was changed to match this picture on 24 Dec 2026 on price colours and a
 - Two or more starters not starting; a bench player not starting; any other news.
 - A Top in the Flex tapped, with a starter and both bench players lit.
 - The week locked after its deadline; `Leave without saving?` (spec/12).
-- A Rift.
+- Rift view: kept (Craig, 24 Dec 2026), with no picture in this look. Its squad is the Rift as it was; the head, the card, the buffs and the save bar are this picture's.
 - Every picture under [Drawn before the reskin](#drawn-before-the-reskin) counts as not drawn in this look.
 
 ## Placeholders

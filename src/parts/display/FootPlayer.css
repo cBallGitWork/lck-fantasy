@@ -1,0 +1,48 @@
+/* The phone's row for a tapped player (approved/pick-team/): the frame's colour, its words and keys in the frame's ink. */
+.foot-player {
+  --ink: var(--frame-ink);
+  --on-ink: var(--frame);
+  --quiet: var(--frame-ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s-2);
+  min-height: var(--m-foot-row);
+  padding: var(--s-1) var(--s-3);
+  background: var(--frame);
+  color: var(--frame-ink);
+  box-shadow: 0 calc(-1 * var(--m-rule-heavy)) 0 var(--keyline);
+  font-size: var(--size-label);
+}
+/* The code over the name, so the longest name keeps its size. */
+.foot-player__who {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  white-space: nowrap;
+}
+.foot-player__who > .team-bar {
+  height: var(--s-6);
+  margin-right: 0;
+}
+.foot-player__team,
+.foot-player__name {
+  display: block;
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-snug);
+}
+.foot-player__team {
+  font-size: var(--size-small);
+}
+.foot-player__name {
+  font-family: var(--font-display);
+  letter-spacing: var(--track-head);
+}
+/* What the page gives it stays its own size, each 44 high to press. */
+.foot-player > :is(a, button) {
+  flex: none;
+  min-width: var(--m-target-phone);
+  min-height: var(--m-target-phone);
+}

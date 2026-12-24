@@ -1,11 +1,7 @@
 // Profile's words, named once. Every word a player reads on this screen lives here.
 import { CHEERS_RECEIVED, DOT, HEADS, pointsOf, weekName } from "../../parts";
-import { flexPlays } from "../home/words";
 import { WORDS as FOLLOWING } from "../following/words";
 import type { FollowState } from "./fixtures";
-
-/** `Flex · Top`: the Flex's slot with the role he plays, as Home's lineup says it. */
-export { flexPlays };
 
 /** Profile's tabs, by id, in their order. */
 export const TABS = ["Points", "History", "Transfers"] as const;

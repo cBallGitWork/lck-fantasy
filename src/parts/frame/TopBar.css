@@ -73,6 +73,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* The page opens from the account menu (Settings): the name carries the rule a page's does. */
+.top-bar__me--on {
+  padding: var(--s-2) 0;
+  box-shadow: inset 0 calc(var(--m-rule-bold) * -1) 0 var(--ink);
+}
 /* `Log in ›` as a key, where the page opens its own Log in sheet (the front door): read as the link. */
 .top-bar__me--key {
   background: none;

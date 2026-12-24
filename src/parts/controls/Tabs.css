@@ -46,14 +46,15 @@
   border-bottom-color: var(--ink);
   font-weight: var(--w-black);
 }
+/* The phone: the tabs share the row's width, so four fit a 320 window. */
 @media (max-width: 600px) {
   .tabs--display {
-    gap: var(--s-5);
+    justify-content: space-between;
+    gap: var(--s-2);
   }
-  /* A short name (Help) is still a full phone target across. */
   .tabs--display .tabs__tab {
     justify-content: center;
     min-width: var(--m-target-phone);
-    font-size: var(--size-sub);
+    font-size: var(--size-small);
   }
 }

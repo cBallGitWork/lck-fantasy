@@ -30,10 +30,11 @@ function ConvexSignIn({ children }: { children: ReactNode }) {
   // Kept read across pages, so coming back to Home or Points doesn't load again, its top bar a visitor's meanwhile.
   useQuery(api.signIn.store.hasTeam, isAuthenticated ? REGION_SEASON : "skip");
   const teamName = useQuery(api.signIn.store.myTeamName, isAuthenticated ? REGION_SEASON : "skip") ?? null;
+  const admin = useQuery(api.admin.access.amAdmin, isAuthenticated ? {} : "skip") ?? false;
   const actions = useAuthActions();
   const signIn = async (provider: string) => void (await actions.signIn(provider, { redirectTo: here() }));
   const signedOut = !isLoading && !isAuthenticated;
-  return <SignInProvider value={{ open, signedIn: isAuthenticated, signedOut, teamName, signIn, signOut: actions.signOut }}>{children}</SignInProvider>;
+  return <SignInProvider value={{ open, signedIn: isAuthenticated, signedOut, teamName, admin, signIn, signOut: actions.signOut }}>{children}</SignInProvider>;
 }
 
 /** Where Convex Auth keeps the sign-in: this browser's storage, or, where that is blocked, this page until it closes, so the app still opens. */

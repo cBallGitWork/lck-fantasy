@@ -67,6 +67,11 @@
   font-weight: var(--w-semi);
 }
 
+/* Admin is a ninth item, and the sponsor gives way to it: a laptop's window has no room for both. */
+.top-bar--admin .top-bar__presented {
+  display: none;
+}
+
 /* A window narrower than the bar (200% zoom on a desk, a phone; approved/pick-team/390.png): the items
    and the sponsor give way to `Menu ▾`, and a long team name is cut rather than widen the page. */
 @media (max-width: 1000px) {

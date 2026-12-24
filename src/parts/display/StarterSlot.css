@@ -118,7 +118,8 @@
       "tile icon series";
     align-items: center;
     column-gap: var(--s-2);
-    height: var(--m-slot-phone);
+    height: auto;
+    min-height: var(--m-slot-phone);
     padding: 0;
     border-top: var(--m-rule) solid var(--rule);
     border-left: 0;
@@ -199,6 +200,31 @@
   }
   .starter-slot__day {
     width: auto;
+  }
+  /* The three lines stand together in the row's middle. */
+  .starter-slot:not(.starter-slot--short) {
+    grid-template-rows: minmax(var(--s-2), 1fr) auto auto auto minmax(var(--s-1), 1fr);
+    grid-template-areas:
+      "tile icon ."
+      "tile icon role"
+      "tile icon who"
+      "tile icon series"
+      "tile icon .";
+  }
+  /* On the narrowest phones his second series takes a second line, and the row grows for it. Each series carries its
+     dot in a gutter at its left, and the gutter is clipped, so no line starts with one. */
+  .starter-slot:not(.starter-slot--short) .starter-slot__series {
+    row-gap: 0;
+    margin: 0 0 0 calc(var(--s-5) * -1);
+    clip-path: inset(calc(var(--s-1) * -1) 0 calc(var(--s-1) * -1) var(--s-5));
+  }
+  .starter-slot:not(.starter-slot--short) .starter-slot__series > li::before {
+    content: "·";
+    box-sizing: border-box;
+    width: calc(var(--s-5) - var(--s-1));
+    margin: 0;
+    font-weight: var(--w-heavy);
+    text-align: center;
   }
 }
 

@@ -610,8 +610,12 @@
     display: block;
     font-size: var(--size-body);
   }
+  /* On the narrowest phones the time drops under its date, each whole on its line. */
   .home__next--strip .home__next-when {
-    display: block;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--s-1);
+    row-gap: 0;
     font-weight: var(--w-semi);
   }
   .home__next--strip .home__next-when b {

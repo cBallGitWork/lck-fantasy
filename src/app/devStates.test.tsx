@@ -74,10 +74,10 @@ const KEY: Record<string, string> = {
   "profile/points": "Highest",
   "profile/history": "Week rank",
   "profile/transfers": "Pts gained",
-  "following/following": "Cheer or jeer ›",
+  "following/following": "Cheer / Jeer ›",
   "following/truck": "SET AND FORGET IS NOT A PHILOSOPHY.",
   "help/help": "Flol is a free fantasy game",
-  "help/help-step4": "‹ Choose your Captain",
+  "help/help-step4": "‹ Step 3: Choose your Captain",
   "help/rules": "Selecting your squad",
   "help/rules-open": "₩15.2m",
 };

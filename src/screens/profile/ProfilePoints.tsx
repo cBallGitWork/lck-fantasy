@@ -1,8 +1,10 @@
-import { Cake, CaptainMark, Crest, cx, GoLink, Loading, NONE, PlayerName, pointsOf, ShirtTile, TeamBar, VERSUS, weekName } from "../../parts";
+import { Fragment } from "react";
+import { Cake, CaptainMark, Crest, cx, DOT, GoLink, Loading, NONE, PlayerName, pointsOf, ShirtTile, TeamBar, VERSUS, weekName } from "../../parts";
 import { cardGo } from "../../paths";
 import { isBench, ROLE_NAME, RoleIcon, SQUAD_SIZE, type SlotKey } from "../../rift";
-import { captainTimes, type PickSeries, type PointsWeek, type ProfilePick } from "./fixtures";
-import { benchRole, captainSum, flexPlays, weekTeam, WORDS } from "./words";
+import { buffEffect, captainTimes } from "./buffs";
+import type { PickSeries, PointsWeek, ProfilePick } from "./fixtures";
+import { benchRole, captainSum, flexPlays, ROW_ARROW, weekTeam, WORDS } from "./words";
 
 /** A role's icon as the lineup draws it: all in the text colour, unread, since the role's word stands beside it. */
 const iconOf = (role: SlotKey) => (
@@ -14,23 +16,29 @@ const iconOf = (role: SlotKey) => (
 /** The arrow that ends a row that opens, on a phone. */
 const TO = (
   <span className="profile__to" aria-hidden="true">
-    ›
+    {ROW_ARROW}
   </span>
 );
+
+/** The dot between two series on one line: a bench player's, and a starter's where his slot is a row. */
+const BETWEEN = <span className="profile__opp-dot">{DOT}</span>;
 
 /** A starter's series, a line each, read from his side: the day, `v`, the other side's crest and code, how it ended. */
 function SlotSeries({ series }: { series: readonly PickSeries[] }) {
   if (series.length === 0) return <span className="profile__opp profile__opp--none">{WORDS.didntPlay}</span>;
   return (
     <span className="profile__opp">
-      {series.map((s) => (
-        <span key={`${s.day} ${s.opponent}`} className="profile__opp-line">
-          <span className="profile__opp-day">{s.day}</span> <span className="profile__opp-v">{VERSUS}</span>{" "}
-          <span className="profile__opp-crest">
-            <Crest team={s.opponent} size="crestCell" />
+      {series.map((s, i) => (
+        <Fragment key={`${s.day} ${s.opponent}`}>
+          {i > 0 && BETWEEN}
+          <span className="profile__opp-line">
+            <span className="profile__opp-day">{s.day}</span> <span className="profile__opp-v">{VERSUS}</span>{" "}
+            <span className="profile__opp-crest">
+              <Crest team={s.opponent} size="crestCell" />
+            </span>
+            <b>{s.opponent}</b> <span className="profile__opp-result num">{s.result}</span>
           </span>
-          <b>{s.opponent}</b> <span className="profile__opp-result num">{s.result}</span>
-        </span>
+        </Fragment>
       ))}
     </span>
   );
@@ -50,12 +58,14 @@ function Slot({ pick, times }: { pick: ProfilePick; times: number }) {
         {iconOf(slot)}
         <span className="profile__role-name">{pick.plays ? flexPlays(ROLE_NAME[slot], ROLE_NAME[pick.plays]) : ROLE_NAME[slot]}</span>
       </span>
-      <ShirtTile team={pick.team} size="slot" className="profile__tile">
+      <ShirtTile team={pick.team} size="slot" played className="profile__tile">
         {pick.mark && <CaptainMark size="tile" className="profile__c" />}
       </ShirtTile>
       <span className="profile__who-line">
-        <TeamBar team={pick.team} wide />
-        <Crest team={pick.team} size="crestCell" />
+        <TeamBar team={pick.team} wide className="profile__bar" />
+        <span className="profile__crest">
+          <Crest team={pick.team} size="crestCell" />
+        </span>
         <span className="profile__code">{pick.team}</span>{" "}
         <span className="profile__pname">
           {pick.name}
@@ -79,11 +89,13 @@ function Slot({ pick, times }: { pick: ProfilePick; times: number }) {
 /**
  * A bench player (What binds 8 and 18): his number, role, shirt, team and name, his series on one line under his name
  * and his points at the end, quiet because they don't count. With no games: `Didn't play`, and a dash for the figure.
+ * His role is the one his pick carries, never guessed: a bench pick with none is an error.
  */
 function BenchPick({ pick, order }: { pick: ProfilePick; order: number }) {
-  const role = pick.plays ?? "coach";
+  const role = pick.plays;
+  if (role === undefined) throw new Error(`${pick.name} is on the bench with no role`);
   return (
-    <GoLink className="profile__sub" go={cardGo(pick.id, pick.plays === undefined)}>
+    <GoLink className="profile__sub" go={cardGo(pick.id, role === "coach")}>
       <b className="profile__sub-order">
         {order}
       </b>
@@ -94,16 +106,19 @@ function BenchPick({ pick, order }: { pick: ProfilePick; order: number }) {
           <span className="profile__sub-role">{ROLE_NAME[role]}</span>
         </span>
       </span>
-      <ShirtTile team={pick.team} size="row" className="profile__tile" />
+      <ShirtTile team={pick.team} size="row" played className="profile__tile" />
       <span className="profile__sub-who">
-        <PlayerName team={pick.team} name={pick.name} className="profile__who-line" />
+        <PlayerName team={pick.team} name={pick.name} row className="profile__who-line" />
         <span className="profile__opp profile__opp--run">
           {pick.series.length === 0
             ? WORDS.didntPlay
-            : pick.series.map((s) => (
-                <span key={`${s.day} ${s.opponent}`} className="profile__opp-line">
-                  {s.day} {VERSUS} <b>{s.opponent}</b> <b className="num">{s.result}</b>
-                </span>
+            : pick.series.map((s, i) => (
+                <Fragment key={`${s.day} ${s.opponent}`}>
+                  {i > 0 && BETWEEN}
+                  <span className="profile__opp-line">
+                    {s.day} {VERSUS} <b>{s.opponent}</b> <b className="num">{s.result}</b>
+                  </span>
+                </Fragment>
               ))}
         </span>
       </span>
@@ -138,7 +153,7 @@ export function ProfilePoints({ week }: { week: PointsWeek }) {
         ))}
       </div>
       {bench.length > 0 && (
-        <div className={cx("profile__bench", week.buff === "Bench Boost" && "profile__bench--counts")}>
+        <div className={cx("profile__bench", buffEffect(week.buff) === "benchBoost" && "profile__bench--counts")}>
           <h3 className="profile__bench-head">{WORDS.bench}</h3>
           {bench.map((pick, i) => (
             <BenchPick key={pick.slot} pick={pick} order={i + 1} />

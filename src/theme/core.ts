@@ -45,8 +45,9 @@ const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 24, 6: 32, 7: 48, 8: 64 } as const;
 const opacity = { emptyShirt: 0.25, dim: 0.6, dimColour: 0.3, mapMarks: 0.7, buffIconBack: 0.55, flagEdge: 0.4 } as const;
 
 /** A Rift tile's sizes as shares of the Rift's side, so tiles size with it (approved/pick-team/): the
- *  tile, its card, its kit. */
-const share = { tile: 0.15, tileCard: 0.13, shirt: 0.1 } as const;
+ *  tile, its card, its kit. A letter of the display face at its heaviest, as a share of its size: a name sized to
+ *  fill its line is sized from it (approved/profile/). A phone's head total, as a share of the window's width. */
+const share = { tile: 0.15, tileCard: 0.13, shirt: 0.1, displayLetter: 0.72, phoneTotal: 0.21 } as const;
 
 /** SVG strokes, in the drawing's own units: the plain shirt's edge, a buff icon's line, its coin's edge and the C cut in it, a fact's mark's line (approved/home/), and a tier crest's Unranked
  *  ring and the fine rim on its 48 blades (approved/tier-crests/). */

@@ -5,13 +5,11 @@
 import { MANAGERS, MINJI_EARLIER_WEEKS, MINJI_WEEK3, MINJI_WEEK3_HITS, MINJI_WEEK3_TEAM, TOP_MANAGER, weekPickPoints } from "../../fixtures/managers";
 import { seriesPointsIn, weekPointsOf } from "../../fixtures/players";
 import { playedFromSide, seriesById } from "../../fixtures/series";
-import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER, figuresOf, HIT_POINTS, playerId, statsOf, WEEK3_SERIES_AT_POINTS, type BuffName, type TeamCode } from "../../fixtures/week3";
+import { figuresOf, HIT_POINTS, playerId, statsOf, WEEK3_SERIES_AT_POINTS, type BuffName, type TeamCode } from "../../fixtures/week3";
 import { overallTierOf } from "../../fixtures/myLeagues";
 import { result, type CheerKind, type Standing } from "../../parts";
 import type { Tier } from "../../../convex/leagues/tiers";
-import { BUFF_EFFECTS, type BuffEffect } from "../../../convex/squads/buffs";
-import { SEASON_DATA } from "../../../shared/region";
-import type { Mark, RoleKey, SlotKey, SquadSlot } from "../../rift";
+import { isBench, type Mark, type RoleKey, type SlotKey, type SquadSlot } from "../../rift";
 
 /** Whether you follow the manager; `self` is your own profile, which has no key. */
 export type FollowState = "following" | "follow" | "requested" | "self";
@@ -46,10 +44,13 @@ export interface PickSeries {
   result: string;
 }
 
+/** A role a pick can play from the bench: any but Flex, which is a slot. */
+export type BenchRole = RoleKey | "coach";
+
 export interface ProfilePick extends ProfilePlayer {
   slot: SquadSlot;
-  /** The role he plays: the Flex's and the bench's, shown after the slot. */
-  plays?: RoleKey;
+  /** The role he plays, where his slot doesn't say it: the Flex's, and every bench pick's (a benched coach's is `coach`). */
+  plays?: BenchRole;
   mark?: Mark;
   /** The week's points, Captain's ×1.5 in; absent when he didn't play. */
   points?: number;
@@ -158,20 +159,11 @@ function seriesLine(team: TeamCode, id: string): PickSeries {
   return { day: s.day, opponent: side.opponent, result: result(side.score) };
 }
 
-/** A buff's effect by its name, from the season's data: its icon is drawn by its effect. */
-export function buffEffect(name: BuffName): BuffEffect | undefined {
-  const effect = SEASON_DATA.settings.buffs.find((buff) => buff.name === name)?.effect;
-  return BUFF_EFFECTS.find((one) => one === effect);
-}
-
-/** What each Captain's points are multiplied by in a week: ×2 under Double Captain (spec/06), else ×1.5. */
-export const captainTimes = (buff: BuffName | undefined) => (buff === "Double Captain" ? DOUBLE_CAPTAIN_MULTIPLIER : CAPTAIN_MULTIPLIER);
-
 /** Her Week 3 nine, each with his points so far and his series, as every page gives them. */
 const WEEK3_TEAM: ProfilePick[] = MINJI_WEEK3_TEAM.map((pick) => {
   const { team, role } = statsOf(pick.name);
   const ids = WEEK3_SERIES_AT_POINTS.filter((s) => seriesPointsIn(pick.name, s.id) !== undefined).map((s) => s.id);
-  const plays = pick.slot === "flex" || pick.slot.startsWith("bench") ? (role === "coach" ? undefined : role) : undefined;
+  const plays = isBench(pick.slot) || (pick.slot === "flex" && role !== "coach") ? role : undefined;
   const base = { slot: pick.slot, ...player(pick.name, team), ...(plays && { plays }), ...(pick.mark && { mark: pick.mark }) };
   if (ids.length === 0) return { ...base, series: [] };
   return { ...base, points: weekPickPoints(pick), ...(pick.mark && { own: weekPointsOf(pick.name, 3) }), series: ids.map((id) => seriesLine(team, id)) };

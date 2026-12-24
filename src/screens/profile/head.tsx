@@ -1,19 +1,18 @@
 import type { CSSProperties } from "react";
 import { REGION_KEY } from "../../../shared/region";
-import { Backdrop, BuffIcon, FinalTag, Flag, GoLink, MainAction, OutlinedKey, OverallLine, pointsOf, RegionBadge, weekName, WeekStep } from "../../parts";
+import { Backdrop, BuffIcon, FinalTag, Flag, GoLink, GoWord, MainAction, OutlinedKey, OverallLine, pointsOf, RegionBadge, weekName, WeekStep } from "../../parts";
 import { managerWeekGo } from "../../paths";
-import { buffEffect, type FollowState, type PointsWeek, type ProfileManager } from "./fixtures";
+import { buffEffect } from "./buffs";
+import type { FollowState, PointsWeek, ProfileManager } from "./fixtures";
 import { FOLLOW_LABEL, WORDS } from "./words";
-
-/** A letter of the display face at its heaviest, as a share of its size: the team's name is sized from it. */
-const NAME_LETTER = 0.72;
 
 /**
  * The team's name, as large as fits its line and never cut (What binds 2): the head's size, or the size at which its
- * letters fill the line beside the badge, whichever is smaller. It wraps before it would run out of the page.
+ * letters fill the box beside the badge (the theme's share of a size that a display letter is wide), whichever is
+ * smaller, and never under a row's. It wraps before it would run out of the page.
  */
 const nameSize = (team: string): CSSProperties => ({
-  fontSize: `max(var(--size-lead), min(var(--size-title), calc((100cqi - var(--m-home-badge) - var(--s-4)) / ${(team.length * NAME_LETTER).toFixed(2)})))`,
+  fontSize: `max(var(--size-lead), min(var(--size-title), calc(100cqi / (${Math.max(team.length, 1)} * var(--share-display-letter)))))`,
 });
 
 /**
@@ -23,7 +22,7 @@ const nameSize = (team: string): CSSProperties => ({
 export function FollowKey({ follow, onFollow }: { follow: FollowState; onFollow: () => void }) {
   if (follow === "self") return null;
   return follow === "follow" ? (
-    <MainAction wide onClick={onFollow}>
+    <MainAction wide tall onClick={onFollow}>
       {FOLLOW_LABEL[follow]}
     </MainAction>
   ) : (
@@ -43,21 +42,23 @@ export interface WeekSteps {
  * total, bare, on the region's backdrop with `Final` under it, Average at its left and Highest › at its right.
  */
 function WeekFigures({ week, onWeek, hasPrev, hasNext }: { week: PointsWeek } & WeekSteps) {
-  const effect = week.buff && buffEffect(week.buff);
+  const effect = buffEffect(week.buff);
   return (
     <>
-      <WeekStep className="profile__week" prev={hasPrev ? () => onWeek(week.week - 1) : undefined} next={hasNext ? () => onWeek(week.week + 1) : undefined}>
-        <h2 className="profile__week-name">{weekName(week.week)}</h2>
-        {week.buff && (
-          <span className="profile__buff">
-            {effect && (
-              <span className="profile__buff-box">
-                <BuffIcon effect={effect} className="profile__buff-icon" />
-              </span>
-            )}
-            {week.buff}
-          </span>
-        )}
+      <WeekStep large className="profile__week" prev={hasPrev ? () => onWeek(week.week - 1) : undefined} next={hasNext ? () => onWeek(week.week + 1) : undefined}>
+        <div className="profile__week-mid">
+          <h2 className="profile__week-name">{weekName(week.week)}</h2>
+          {week.buff && (
+            <span className="profile__buff">
+              {effect && (
+                <span className="profile__buff-box">
+                  <BuffIcon effect={effect} className="profile__buff-icon" />
+                </span>
+              )}
+              {week.buff}
+            </span>
+          )}
+        </div>
       </WeekStep>
       <div className="profile__status">
         <Backdrop className="profile__backdrop" />
@@ -70,11 +71,11 @@ function WeekFigures({ week, onWeek, hasPrev, hasNext }: { week: PointsWeek } & 
         </p>
         <p className="profile__total">
           <b className="num">{pointsOf(week.points)}</b>
-          <FinalTag final={week.final} />
+          <FinalTag final={week.final} chip />
         </p>
         {week.highest !== undefined && week.highestBy ? (
           <GoLink className="profile__status-side" go={managerWeekGo(week.highestBy, week.week)}>
-            <span className="link-go">{WORDS.highest} ›</span> <b className="num">{week.highest}</b>
+            <GoWord>{WORDS.highest}</GoWord> <b className="num">{week.highest}</b>
           </GoLink>
         ) : (
           <p className="profile__status-side" />
@@ -87,16 +88,27 @@ function WeekFigures({ week, onWeek, hasPrev, hasNext }: { week: PointsWeek } & 
 /**
  * The profile's head (What binds 2 to 4, 14 and 15). Left: the region's badge and the team's name on one line, the
  * person's name under it with their flag (spec/16), then Overall as one line. Right: the week's figures, then Follow.
- * On a phone it reads down: whose page, the week, the total, Overall; Follow leaves for the foot bar.
+ * On a phone it reads down: whose page, the week, the total, Overall; Follow leaves for the foot bar. The week's keys
+ * and figures are Points' alone: with no `week`, on History and Transfers, the right side is Follow (Craig, 24 Dec 2026).
  */
-export function ProfileHead({ manager, week, follow, onFollow, ...steps }: { manager: ProfileManager; week: PointsWeek; follow: FollowState; onFollow: () => void } & WeekSteps) {
+export function ProfileHead({
+  manager,
+  week,
+  follow,
+  onFollow,
+  ...steps
+}: { manager: ProfileManager; week?: PointsWeek; follow: FollowState; onFollow: () => void } & WeekSteps) {
   return (
     <header className="profile__head">
       <div className="profile__who">
         <div className="profile__title">
-          <h1 className="profile__team" style={nameSize(manager.team)}>
-            <RegionBadge region={REGION_KEY} />
-            <span>{manager.team}</span>
+          <h1 className="profile__team">
+            <RegionBadge region={REGION_KEY} className="profile__badge" />
+            <span className="profile__team-box">
+              <span className="profile__team-name" style={nameSize(manager.team)}>
+                {manager.team}
+              </span>
+            </span>
           </h1>
           <p className="profile__manager">
             <Flag country={manager.country} className="profile__flag" />
@@ -106,10 +118,12 @@ export function ProfileHead({ manager, week, follow, onFollow, ...steps }: { man
         <OverallLine standing={manager.overall} className="profile__overall" />
       </div>
       <div className="profile__figures">
-        <WeekFigures week={week} {...steps} />
-        <div className="profile__follow">
-          <FollowKey follow={follow} onFollow={onFollow} />
-        </div>
+        {week && <WeekFigures week={week} {...steps} />}
+        {follow !== "self" && (
+          <div className="profile__follow">
+            <FollowKey follow={follow} onFollow={onFollow} />
+          </div>
+        )}
       </div>
     </header>
   );

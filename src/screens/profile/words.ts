@@ -68,5 +68,8 @@ export const weekTeam = (week: number) => `Loading ${weekName(week)}'s team`;
 /** `17 × 1.5`: a Captain's own points and his multiplier, once, beside his points. */
 export const captainSum = (own: number, times: number) => `${pointsOf(own)} × ${times}`;
 
+/** The arrow that ends a row that opens, on a phone. */
+export const ROW_ARROW = "›";
+
 /** `1 · Mid`: a bench player's place and role, on a phone's row. */
 export const benchRole = (order: number, role: string) => `${order}${DOT}${role}`;

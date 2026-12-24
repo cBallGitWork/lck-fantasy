@@ -25,8 +25,8 @@ export function nextFollow(state: FollowState): FollowState {
 
 /**
  * A manager's profile (docs/design/approved/profile/): the head, its left side whose page it is and their Overall
- * line, its right the week's figures and Follow; under a heavy rule the tabs, Points, History and Transfers; then the
- * week's cheers and jeers beside their leagues. No side column. On a phone it is one column and Follow is pinned in
+ * line, its right the week's figures, on Points alone, and Follow; under a heavy rule the tabs, Points, History and
+ * Transfers; then the week's cheers and jeers beside their leagues. No side column. On a phone it is one column and Follow is pinned in
  * the foot bar. Fed by props; the fixture feeds it until the backend does.
  */
 export function Profile({
@@ -71,10 +71,10 @@ export function Profile({
   const leagues = data.leagues.filter((league) => league.id !== OVERALL_LEAGUE);
   return (
     <PageFrame screen="profile" account={account}>
-      <ProfileHead manager={data.manager} week={week} follow={follow} onFollow={pressFollow} onWeek={setWeekNo} hasPrev={hasWeek(weekNo - 1)} hasNext={hasWeek(weekNo + 1)} />
+      <ProfileHead manager={data.manager} week={tab === "Points" ? week : undefined} follow={follow} onFollow={pressFollow} onWeek={setWeekNo} hasPrev={hasWeek(weekNo - 1)} hasNext={hasWeek(weekNo + 1)} />
       <div className="profile__body">
         <div className="profile__tabs">
-          <Tabs id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.profile} />
+          <Tabs display id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.profile} />
         </div>
         <TabPanel id={tabsId} className="profile__main">
           {tab === "Points" && <ProfilePoints week={week} />}

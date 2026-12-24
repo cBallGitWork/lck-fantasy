@@ -119,7 +119,7 @@ export interface HomeLeague {
 }
 
 export interface HomeShared {
-  team: string;
+  teamName: string;
   /** None where the manager has written none. */
   hangul?: string;
   /** The favourite team's code, whose colours the hangul banner wears (spec/13). */

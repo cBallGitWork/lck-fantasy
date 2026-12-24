@@ -90,9 +90,9 @@ function Banner({ manager, follow, onFollow }: { manager: ProfileManager; follow
   const hangul = KOREAN && manager.hangul;
   return (
     <header className="profile__banner">
-      <h1 className="profile__hangul">{hangul ? <HangulBanner hangul={hangul} team={manager.favouriteTeam} /> : manager.team}</h1>
+      <h1 className="profile__hangul">{hangul ? <HangulBanner hangul={hangul} team={manager.favouriteTeam} /> : manager.teamName}</h1>
       <p className="profile__team">
-        {hangul && <b>{manager.team}</b>}
+        {hangul && <b>{manager.teamName}</b>}
         <span className="profile__name">
           <Flag country={manager.country} className="profile__flag" />
           {manager.name}

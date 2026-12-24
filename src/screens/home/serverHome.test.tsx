@@ -151,7 +151,7 @@ describe("the page", () => {
   test("his own team, lineup, series, deadline, week and leagues, with nothing of the made-up season", async () => {
     const out = await page();
     expectInOrder(out, ["Sam's Nine", "Week 3 lineup", "Zeus", "Bench", "Bidi", "Week 3 series", "HLE", "2", "KT", "Week 4 deadline", "1h30m", "Free transfers", "1", `${splitName(2)} Week 6`, "Week 3", "18", "Not final", "Average", "21", "Highest", "44", "Star", "Kiin", "Flop", "Faker", "T1 supporters"]);
-    for (const made of [HOME_LIVE.team, "Following ›", "Most captained", "Cheer or jeer"]) expect(out).not.toContain(made);
+    for (const made of [HOME_LIVE.teamName, "Following ›", "Most captained", "Cheer or jeer"]) expect(out).not.toContain(made);
     // Nobody's profile runs on real managers yet.
     expect(await markup()).not.toContain('href="/manager/');
   });

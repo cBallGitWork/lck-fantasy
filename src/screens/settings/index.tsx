@@ -167,7 +167,7 @@ export function Settings({
       {deleting && (
         <DeleteSheet
           deleting={deleting}
-          team={saved.teamName}
+          teamName={saved.teamName}
           {...(otherTeam !== undefined ? { otherTeam } : {})}
           region={region}
           rows={deleteRows}

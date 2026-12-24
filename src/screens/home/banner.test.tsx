@@ -15,5 +15,5 @@ test("the hangul is a banner in the favourite team's colours, T1's, not grey tex
 test("with no hangul, Home's head is the team name alone, never an empty coloured block (Craig, 17 Nov 2026)", () => {
   const markup = html(<Home data={{ ...HOME_LIVE, hangul: "" }} />);
   expect(markup).not.toContain("hangul-banner");
-  expect(markup).toContain(`<h1 class="page-head__title">${HOME_LIVE.team}</h1>`);
+  expect(markup).toContain(`<h1 class="page-head__title">${HOME_LIVE.teamName}</h1>`);
 });

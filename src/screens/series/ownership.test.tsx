@@ -12,7 +12,7 @@ import { StatsBoard } from "./StatsBoard";
 import type { Person } from "./types";
 import { WORDS } from "./words";
 
-const account = MANAGER.team;
+const account = MANAGER.teamName;
 
 /** A person at an effective ownership, with your stake in him. */
 const at = (eoPct: number, stake?: number): Person => ({ id: "x", name: "X", eoPct, stake });

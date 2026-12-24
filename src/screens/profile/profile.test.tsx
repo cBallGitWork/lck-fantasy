@@ -9,7 +9,7 @@ import { nextFollow, Profile, type ProfileTab } from ".";
 import { ProfileSide } from "./ProfileSide";
 
 const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
-  <Profile data={data} account={MANAGER.team} initialTab={tab} initialWeek={week} />
+  <Profile data={data} account={MANAGER.teamName} initialTab={tab} initialWeek={week} />
 );
 
 // Her tier by her name, from the tier function: 21,804th of the shared Overall's 712,480 is the top
@@ -148,8 +148,8 @@ test("the hangul banner is in the favourite team's colours, not grey text (spec/
 test("with no hangul banner the profile shows just the team name, once (spec/12-pages.md:436-437; Craig, 17 Nov 2026)", () => {
   const markup = html(page("Points", { ...PROFILE, manager: { ...PROFILE.manager, hangul: "" } }));
   expect(markup).not.toContain("hangul-banner");
-  expect(markup).toContain(`<h1 class="profile__hangul">${PROFILE.manager.team}</h1>`);
-  expect(markup.split(PROFILE.manager.team)).toHaveLength(2);
+  expect(markup).toContain(`<h1 class="profile__hangul">${PROFILE.manager.teamName}</h1>`);
+  expect(markup.split(PROFILE.manager.teamName)).toHaveLength(2);
 });
 
 describe("her tier", () => {

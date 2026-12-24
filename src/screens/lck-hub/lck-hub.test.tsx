@@ -9,7 +9,7 @@ import { LckHub } from "./LckHub";
 import { winPct } from "./StandingsTab";
 import type { HubTab, LckHubData } from "./types";
 
-const page = (tab: HubTab, data: LckHubData = LCK_HUB) => <LckHub data={data} account={MANAGER.team} tab={tab} />;
+const page = (tab: HubTab, data: LckHubData = LCK_HUB) => <LckHub data={data} account={MANAGER.teamName} tab={tab} />;
 
 const HEAD = ["Split 1 2027", "스플릿 1", "Deadline", "Wed 7:45am", "3d 19h 35m"];
 const TABS = ["Fixtures", "Results", "Standings", "Teams"];
@@ -237,7 +237,7 @@ describe("the address keeps the view, so closing a card comes back to its link (
 });
 
 test("when the news source can't be reached, the headlines hide, with no error (Craig, 9 Dec 2026)", () => {
-  const out = text(<LckHub data={{ ...LCK_HUB, news: null }} account={MANAGER.team} />);
+  const out = text(<LckHub data={{ ...LCK_HUB, news: null }} account={MANAGER.teamName} />);
   expect(out).not.toContain(LCK_HUB.news!.headlines[0]!.headline);
   expect(out).not.toContain(LCK_HUB.news!.source);
   expect(out).toContain(LCK_HUB.title);

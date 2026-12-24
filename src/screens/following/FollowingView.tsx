@@ -114,7 +114,7 @@ function Who({ manager }: { manager: Manager }) {
       <GoLink className="following__name hover-line hit-target" go={profileGo(manager.id)}>
         {manager.name}
       </GoLink>
-      <small className="following__team">{manager.team}</small>
+      <small className="following__team">{manager.teamName}</small>
     </span>
   );
 }

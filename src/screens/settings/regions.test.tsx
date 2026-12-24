@@ -12,7 +12,7 @@ const sheet = (deleting: Deleting, otherTeam?: string) =>
   text(
     <DeleteSheet
       deleting={deleting}
-      team={SAVED.teamName}
+      teamName={SAVED.teamName}
       {...(otherTeam !== undefined ? { otherTeam } : {})}
       region="LCK"
       rows={DELETE_ROWS}

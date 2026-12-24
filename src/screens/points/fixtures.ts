@@ -176,7 +176,7 @@ function pointsWeek(facts: WeekFacts, latest: number): PointsData {
   const live = list.find((s) => s.state === "live");
   const { average, highest } = figuresOf(facts.week);
   return {
-    team: MANAGER.team,
+    teamName: MANAGER.teamName,
     hangul: MANAGER.hangul,
     week: weekNav(facts.week, latest),
     weekNumber: facts.week,

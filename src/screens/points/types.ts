@@ -94,7 +94,7 @@ interface LeagueRank {
 
 /** Everything Points shows. */
 export interface PointsData {
-  team: string;
+  teamName: string;
   /** The team's banner, where it has one. */
   hangul?: string;
   week: WeekNav;

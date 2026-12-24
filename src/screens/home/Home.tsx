@@ -16,7 +16,7 @@ interface HomeActions extends Cheering, DeadlineKeys {
 function HomeHead({ data }: { data: HomeData }) {
   return (
     <div className="home__head">
-      <PageHead title={data.team} hangul={data.hangul && <HangulBanner hangul={data.hangul} team={data.favouriteTeam} className="home__banner" />} />
+      <PageHead title={data.teamName} hangul={data.hangul && <HangulBanner hangul={data.hangul} team={data.favouriteTeam} className="home__banner" />} />
       <div className="home__tier">
         <TierMark standing={data.overall} />
         <span className="home__badge">
@@ -42,7 +42,7 @@ export function HomePage({ data, actions }: { data: HomeData; actions: HomeActio
     </>
   );
   return (
-    <PageFrame screen="home" active="home" account={data.team} side={side} sponsorNoted seriesLive={data.state === "live"}>
+    <PageFrame screen="home" active="home" account={data.teamName} side={side} sponsorNoted seriesLive={data.state === "live"}>
       <HomeHead data={data} />
       <p className="home__what">{WORDS.what}</p>
       {data.state === "live" ? <StreamPanel data={data} onPickStream={actions.onPickStream} /> : <LineupPanel data={data} buff={data.lineupBuff} />}

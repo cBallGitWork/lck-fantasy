@@ -9,7 +9,7 @@ import { followCounts, leagueList, passesTo, ranksIn, weeksPoints, WORDS } from 
 
 /** What Baron Steal FC has saved. */
 export const SAVED: SettingsValues = {
-  teamName: MANAGER.team,
+  teamName: MANAGER.teamName,
   banner: "",
   favouriteTeam: "T1",
   country: MANAGER.country,

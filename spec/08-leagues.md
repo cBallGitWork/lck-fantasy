@@ -167,8 +167,10 @@ As FPL's (Craig, 13 Nov 2026):
 - It lists the manager's leagues: Overall, their country, their team, then their private leagues,
   each with their rank and how it moved. Example: Overall 12,408 ▲, United Kingdom 311 ▼, T1
   1,920 ▲, Pub League 3. Ranks are plain numbers ([spec/12](12-pages.md)).
-- A league's table shows rank, a movement arrow, team and manager name, gameweek points and total,
+- A league's table shows rank, a movement arrow, team name, gameweek points and total,
   with the season and each split as tabs above it. A row opens that manager's team.
+- No page shows a manager's own name, only the team name, though the pictures draw one beside it
+  (Craig, 24 Dec 2026). FPL shows both. Sign-in keeps no name or picture either.
 - A Captain column shows each manager's Captain for the gameweek in the Week column, on every tab.
   It shows only once that gameweek's deadline has passed, as FPL hides picks until then (Craig,
   14 Nov 2026). The Week column shows from then too, not as a column of dashes before it (Craig,

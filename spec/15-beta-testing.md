@@ -59,9 +59,8 @@ it, so all of this is Flol's own.
 ## Test managers
 
 - 1,000 test managers; the number is a setting.
-- Made-up team and manager names from word lists in the Broadcast voice, Korean and Western
-  mixed, not unique, never a real player's or caster's name. E.g. `Faker's Chair`, run by
-  `Minjun K.`
+- Made-up team names from word lists in the Broadcast voice, Korean and Western
+  mixed, not unique, never a real player's or caster's name. E.g. `Faker's Chair`.
 - Favourite teams and countries like real fans: teams weighted to the big ones (T1 and Gen.G
   most), and a loyal-to-one-team manager supports that team; mostly Korea, with a spread of
   others. The weights are data.

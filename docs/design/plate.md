@@ -276,7 +276,7 @@ Everywhere:
 4. A lit panel or a truck: cheers and jeers are plain rows (Craig, 23 Dec 2026).
 5. A name or label set vertically or rotated (Craig, 23 Dec 2026).
 6. A map of the Rift redrawn or restyled. No picture in this look draws the Rift. Pick Team keeps
-   its Rift view, first of its two (Craig, 24 Dec 2026); whether Points and Transfers do is open.
+   its Rift view, first of its two (Craig, 24 Dec 2026); Points and Transfers have none.
 7. An invented prop: every part is one of the parts above or comes from the page's approved picture.
 8. A row of stat tiles, or a card round every section.
 9. Pills, rounded corners, tinted badges, glow or soft shadows; a gradient anywhere but the LEC's

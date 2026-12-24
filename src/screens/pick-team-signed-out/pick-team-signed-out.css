@@ -509,7 +509,7 @@
   }
   /* Both step down with the window, so the two stay on one line on the narrowest phone. */
   .pick-team-signed-out__deadline b {
-    font-size: min(var(--size-head), calc(var(--share-door-deadline) * 100vw));
+    font-size: min(var(--size-head), calc(var(--share-door-due) * 100vw));
   }
   .pick-team-signed-out__count {
     font-size: min(var(--size-title), calc(var(--share-door-count) * 100vw));

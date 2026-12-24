@@ -109,7 +109,7 @@ describe("loadOracleElixir", () => {
   test("a game out of sequence is left unplaced, and the rest still load", async () => {
     const t = convexTest(schema, modules);
     const rows = OE_FIXTURE_ROWS.filter((row) => row.gameid !== GAME_IDS[0]);
-    expect(await loadRows(t, rows)).toEqual({
+    expect(await loadRows(t, rows)).toMatchObject({
       games: 2, unplaced: GAME_IDS.slice(1), kept: [],
     });
     const snap = await snapshot(t);

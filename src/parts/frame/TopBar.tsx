@@ -9,7 +9,10 @@ import "./TopBar.css";
 
 const TOP_BAR_ITEMS = ["home", "pickTeam", "transfers", "points", "leagues", "stats", "hub", "live"] as const;
 
-export type TopBarItem = (typeof TOP_BAR_ITEMS)[number];
+/** Shown last, to an admin alone (spec/15, Playing along). */
+const ADMIN_ITEM = "admin";
+
+export type TopBarItem = (typeof TOP_BAR_ITEMS)[number] | typeof ADMIN_ITEM;
 
 /** A visitor's items: only what needs no team (front door picture, Craig 17 Nov 2026). */
 const VISITOR_ITEMS: readonly TopBarItem[] = ["stats", "hub"];
@@ -42,7 +45,7 @@ function RegionSwitch() {
 /**
  * The same on every screen (plate.md, Parts): Flol, the eight pages with the one you are on bold and
  * underlined (Live's dot only while a series is live, UI-012), the region switcher, then the account
- * menu. A visitor (`account` null) gets Stats and Schedule, then `Log in ›`. On a window narrower than
+ * menu. A visitor (`account` null) gets Stats and Schedule, then `Log in ›`. An admin has Admin after them. On a window narrower than
  * the one row the pages take a row of their own under it, and on a phone two rows of four: every
  * page shows, nothing slides and nothing folds into a menu (plate.md, The phone).
  */
@@ -50,6 +53,7 @@ export function TopBar({
   active,
   account,
   accountMenu,
+  admin = false,
   seriesLive = false,
   onLogIn,
 }: {
@@ -57,14 +61,17 @@ export function TopBar({
   /** A series is live now: Live carries its dot. */
   seriesLive?: boolean;
   account: string | null;
+  /** The signed-in account is an admin. */
+  admin?: boolean;
   /** A visitor's `Log in ›` opens the page's own Log in sheet (the front door, spec/09); else it is a link. */
   onLogIn?: () => void;
   /** The account menu's items: Settings and Help, until a picture settles more. */
   accountMenu?: MenuItem[];
 }) {
-  const items = account === null ? VISITOR_ITEMS : TOP_BAR_ITEMS;
+  const shared: readonly TopBarItem[] = account === null ? VISITOR_ITEMS : TOP_BAR_ITEMS;
+  const items: readonly TopBarItem[] = admin ? [...shared, ADMIN_ITEM] : shared;
   return (
-    <nav className="top-bar" aria-label={PRODUCT}>
+    <nav className={cx("top-bar", admin && "top-bar--admin")} aria-label={PRODUCT}>
       <GoLink className="top-bar__word" go={{ to: PATHS.home }}>
         {PRODUCT}
       </GoLink>

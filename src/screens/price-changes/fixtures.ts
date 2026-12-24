@@ -2,30 +2,8 @@
 // Week 3 deadline, as Week 4's prices. The new prices, teams and owned % are the Stats list's
 // (statsOf); a dot marks the players in Baron Steal FC's squad (PICK_TEAM_SQUAD).
 
-import { MY_PLAYERS, playerId, statsOf, WEEK3_DEADLINE, type TeamCode } from "../../fixtures/week3";
-import type { PersonRole } from "../../rift";
-
-/** One player's or coach's price move, in m. */
-export interface PriceMove {
-  id: string;
-  name: string;
-  team: TeamCode;
-  role: PersonRole;
-  wasM: number;
-  nowM: number;
-  ownedPct: number;
-  /** One of your own players. */
-  mine: boolean;
-}
-
-/** One week's new prices: when they were set, then the rises and falls, in any order (the page sorts them). */
-export interface PriceWeek {
-  week: number;
-  /** When the prices were set, your time; absent before the first move. */
-  set?: { local: string };
-  rises: PriceMove[];
-  falls: PriceMove[];
-}
+import { MY_PLAYERS, playerId, statsOf, WEEK3_DEADLINE } from "../../fixtures/week3";
+import type { PriceMove, PriceWeek } from "./types";
 
 /** A price move from `wasM`; the new price, team, role and owned % are the Stats list's. */
 const move = (name: string, wasM: number): PriceMove => {
@@ -65,9 +43,3 @@ export const WEEK3_PRICES: PriceWeek = { week: 3, rises: [], falls: [] };
 
 /** The weeks ‹ › step through, by week number. */
 export const PRICE_WEEKS: ReadonlyMap<number, PriceWeek> = new Map([WEEK3_PRICES, WEEK4_PRICES].map((w) => [w.week, w]));
-
-/** The latest week's prices, where bare `/price-changes` opens. */
-export const LATEST_PRICE_WEEK = Math.max(...PRICE_WEEKS.keys());
-
-/** The first week with prices, where ‹ stops. */
-export const FIRST_PRICE_WEEK = Math.min(...PRICE_WEEKS.keys());

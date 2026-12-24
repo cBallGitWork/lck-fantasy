@@ -1,9 +1,5 @@
 /* Settings, drawn to docs/design/approved/settings/ (page.html). Every value is a token. The phone is the theme's
    `measure.phone`, a window narrower than the top bar's one row `measure.barWrap` (a media query can't read a token). */
-/* The foot's rule is the rule under the last field, and the page ends at the foot. */
-.page-frame[data-screen="settings"] {
-  padding-bottom: 0;
-}
 /* The head (What binds 2): the word Settings alone. */
 .settings__head {
   padding-bottom: var(--s-5);
@@ -20,32 +16,10 @@
   border-top: var(--m-rule-bold) solid var(--ink);
 }
 
-/* The tabs (What binds 3): one row in capitals in the display face, the one you are on heavier with a rule under it,
-   a thin rule under the row. */
-.settings__work .tabs {
-  align-items: stretch;
-  gap: var(--s-6);
+/* The tabs (What binds 3) are the shared display tabs; this is their row, and their size on the desk. */
+.settings__tabs {
   height: var(--m-settings-tabs);
-  margin-top: 0;
-}
-.settings__work .tabs__tab {
-  display: flex;
-  align-items: center;
-  margin-bottom: calc(var(--m-rule) * -1);
-  padding: var(--m-rule-bold) 0 0;
-  border-bottom: var(--m-rule-bold) solid transparent;
-  color: var(--ink);
-  font-family: var(--font-display);
   font-size: var(--size-lead);
-  font-weight: var(--w-regular);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.settings__work .tabs__tab--on {
-  font-weight: var(--w-black);
-  border-bottom-color: var(--ink);
 }
 /* The dot after a tab that holds an unsaved change. */
 .settings__dot {
@@ -92,8 +66,8 @@
   width: var(--m-settings-lock);
   height: var(--m-settings-lock);
 }
-/* A list or a set of keys keeps the team name's width. */
-.settings__control > .select {
+/* A list keeps the team name's width. */
+.settings__pick {
   max-width: var(--m-settings-field);
 }
 
@@ -219,15 +193,9 @@
     margin: 0 calc(var(--s-4) * -1);
     padding: 0 var(--s-4);
   }
-  /* The four tabs in one row across the width. */
-  .settings__work .tabs {
-    justify-content: space-between;
-    gap: 0;
+  /* The four tabs in one row. */
+  .settings__tabs {
     height: var(--m-settings-tabs-phone);
-  }
-  .settings__work .tabs__tab {
-    padding: var(--m-rule-bold) var(--m-rule-heavy) 0;
-    font-size: var(--size-small);
   }
   .settings__dot {
     margin-left: var(--s-1);
@@ -278,7 +246,7 @@
   .settings__flag {
     width: var(--m-settings-flag-phone);
   }
-  .settings__control > .select {
+  .settings__pick {
     max-width: none;
   }
   .settings__email {

@@ -32,10 +32,11 @@
 .settings__save-line span {
   display: inline-block;
 }
-.settings__save .main-action {
+/* Save, the frame's filled key under the page's own classes: its width in the bar, and the bar's height of key. */
+.settings__save .settings__save-main {
   flex: 0 1 var(--m-settings-save-key);
 }
-.settings__save .main-action__key {
+.settings__save .settings__save-key {
   height: var(--m-settings-save-key-h);
   padding: 0 var(--s-4);
   font-size: var(--size-lead);
@@ -54,8 +55,8 @@
   font-weight: var(--w-bold);
   white-space: nowrap;
 }
-/* The page's foot ends clear of the bar. */
-.page-frame:has(.settings__save) + .page-frame__foot {
+/* The page's foot ends clear of the bar (the frame's `footClassName`, while the bar shows). */
+footer.settings__foot {
   margin-bottom: var(--m-settings-save-bar);
 }
 
@@ -88,10 +89,10 @@
   .settings__save-line span {
     display: block;
   }
-  .settings__save .main-action {
+  .settings__save .settings__save-main {
     flex: 1;
   }
-  .settings__save .main-action__key {
+  .settings__save .settings__save-key {
     height: var(--m-target-phone);
     font-size: var(--size-body);
   }
@@ -102,7 +103,7 @@
   .settings__reset {
     min-height: var(--m-target-phone);
   }
-  .page-frame:has(.settings__save) + .page-frame__foot {
+  footer.settings__foot {
     margin-bottom: var(--m-settings-save-bar-phone);
   }
 }

@@ -43,11 +43,16 @@ export function CappedInput({ label, value, max, onChange }: { label: string; va
   return (
     <span className="settings__field">
       <input className="settings__field-text" aria-label={label} value={value} onChange={(e) => onChange(capName(e.target.value, max))} />
-      <span className="settings__count num" aria-label={countOf(nameLength(value), max)}>
+      <span className="settings__count num" role="img" aria-label={countOf(nameLength(value), max)}>
         {counter(value, max)}
       </span>
     </span>
   );
+}
+
+/** A list keeps the team name's width; on a phone it takes the row's. */
+export function Pick({ children }: { children: ReactNode }) {
+  return <div className="settings__pick">{children}</div>;
 }
 
 /** A locked choice is its one value: its mark (the team's crest, the country's flag), then its name. */

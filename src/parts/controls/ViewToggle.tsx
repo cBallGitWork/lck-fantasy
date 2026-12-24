@@ -7,20 +7,22 @@ type ToggleOption<T extends string> = T | { value: T; label: ReactNode };
 
 const valueOf = <T extends string>(o: ToggleOption<T>): T => (typeof o === "string" ? o : o.value);
 
-/** Butted keys on `--bar`, the chosen one on `--ground`: `Rift view | Card view`. */
+/** Butted keys on `--bar`, the chosen one on `--ground`: `Rift view | Card view`. `filled` is the new look's filter (plate.md, Rules 17): one filled strip, its chosen cell underlined in ink; on a phone its cells share the width. */
 export function ViewToggle<T extends string>({
   options,
   chosen,
   onChoose,
   label,
+  filled,
 }: {
   options: readonly ToggleOption<T>[];
   chosen: T;
   onChoose?: (option: T) => void;
   label?: string;
+  filled?: boolean;
 }) {
   return (
-    <span className="view-toggle" role="group" aria-label={label}>
+    <span className={cx("view-toggle", filled && "view-toggle--filled")} role="group" aria-label={label}>
       {options.map((option) => {
         const value = valueOf(option);
         return (

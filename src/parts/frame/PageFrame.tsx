@@ -37,6 +37,8 @@ export function PageFrame({
   account,
   accountOn,
   footMore,
+  footClassName,
+  flush,
   side,
   wideSide,
   stickMain,
@@ -57,6 +59,10 @@ export function PageFrame({
   accountOn?: boolean;
   /** What this page's foot holds after Help, Privacy and Terms (Settings' privacy email). */
   footMore?: ReactNode;
+  /** The page's own class on the foot (Settings: the foot ends clear of its save bar). */
+  footClassName?: string;
+  /** The page ends at the foot, with no room under the main column (Settings: the foot's rule is the last field's). */
+  flush?: boolean;
   side?: ReactNode;
   /** Transfers' frame: a 424 side column, and the main column kept on screen while the side scrolls (approved/transfers/). */
   wideSide?: boolean;
@@ -79,7 +85,7 @@ export function PageFrame({
       <TopBar active={active} account={shownAccount} accountOn={accountOn} seriesLive={seriesLive} onLogIn={onLogIn} />
       <OfflineLine />
       <div
-        className={cx("page-frame", side !== undefined && "page-frame--two columns", wideSide && "page-frame--wide-side", (wideSide || stickMain) && "page-frame--stick", stackNarrow && "page-frame--stack-narrow")}
+        className={cx("page-frame", side !== undefined && "page-frame--two columns", wideSide && "page-frame--wide-side", (wideSide || stickMain) && "page-frame--stick", stackNarrow && "page-frame--stack-narrow", flush && "page-frame--flush")}
         data-screen={screen}
       >
         <main id={MAIN_ID} className="page-frame__main" tabIndex={-1}>
@@ -87,7 +93,7 @@ export function PageFrame({
         </main>
         {side !== undefined && <aside className="page-frame__side">{side}</aside>}
       </div>
-      <footer className="page-frame__foot">
+      <footer className={cx("page-frame__foot", footClassName)}>
         <p>{RIOT_NOTICE}</p>
         <nav className="page-frame__foot-links" aria-label={WORDS.foot}>
           {FOOT_LINKS.map((key) => (
@@ -95,7 +101,7 @@ export function PageFrame({
               {SCREEN_NAME[key]}
             </GoLink>
           ))}
-          {footMore}
+          {footMore !== undefined && <span className="page-frame__foot-link">{footMore}</span>}
         </nav>
       </footer>
     </>

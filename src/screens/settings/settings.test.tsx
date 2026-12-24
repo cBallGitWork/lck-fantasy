@@ -64,7 +64,7 @@ describe("Settings, each tab as its picture draws it", () => {
       ">Account<",
       "Team name",
       'value="Baron Steal Club"',
-      'aria-label="16 of 20 characters">16/20<',
+      'role="img" aria-label="16 of 20 characters">16/20<',
       "Favourite team",
       "Locked since your first week",
       'alt="T1 crest"',
@@ -101,6 +101,14 @@ describe("Settings, each tab as its picture draws it", () => {
       expect(out).not.toMatch(HANGUL);
       expect(out).not.toMatch(/banner|presented by/i);
     }
+  });
+
+  test("the tabs are the shared display tabs, and the frame ends at the foot, which stands clear of the save bar only while it shows", () => {
+    const changed = settingsOn("Team");
+    expect(changed).toContain('class="tabs tabs--display"');
+    expect(changed).toContain("page-frame--flush");
+    expect(changed).toContain('<footer class="page-frame__foot settings__foot">');
+    expect(settingsOn("Team", { draft: SAVED })).toContain('<footer class="page-frame__foot">');
   });
 
   test("the foot is the frame's: Help, Privacy and Terms as links, then the privacy email as plain words", () => {

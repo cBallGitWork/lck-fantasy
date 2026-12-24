@@ -15,7 +15,7 @@ import {
   ViewToggle,
 } from "../../parts";
 import { teamName } from "../../fixtures/week3";
-import { CappedInput, Row, TEAM_OPTIONS, Value } from "./form";
+import { CappedInput, Pick, Row, TEAM_OPTIONS, Value } from "./form";
 import {
   BROWSER,
   canSave,
@@ -88,12 +88,14 @@ export function SettingsPage(props: SettingsProps) {
   );
   const tabsId = useId();
   return (
-    <PageFrame screen="settings" account={saved.teamName} accountOn footMore={<span className="page-frame__foot-link">{WORDS.privacyEmail}</span>}>
+    <PageFrame screen="settings" account={saved.teamName} accountOn flush footMore={WORDS.privacyEmail} {...(changed.length > 0 ? { footClassName: "settings__foot" } : {})}>
       <header className="settings__head">
         <h1 className="settings__title">{WORDS.title}</h1>
       </header>
       <div className="settings__work">
-        <Tabs id={tabsId} label={WORDS.tabs} tabs={TABS} nameOf={tabLabel} chosen={tab} onChoose={onTab} />
+        <div className="settings__tabs">
+          <Tabs id={tabsId} label={WORDS.tabs} tabs={TABS} nameOf={tabLabel} chosen={tab} onChoose={onTab} display />
+        </div>
         <TabPanel id={tabsId}>
           {tab === "Team" && <TeamTab {...props} />}
           {tab === "Display" && <DisplayTab {...props} />}
@@ -109,7 +111,7 @@ export function SettingsPage(props: SettingsProps) {
                 <span>{changeCount(changed)}</span> <span>{changeNames(changed)}</span>
               </span>
               {/* A blank team name keeps Save grey, as sign-up's Save team. */}
-              <MainAction wide saves disabledReason={canSave(changed, draft) ? undefined : ""} onClick={onSave}>
+              <MainAction wide saves className="settings__save-main" keyClassName="settings__save-key" disabledReason={canSave(changed, draft) ? undefined : ""} onClick={onSave}>
                 {WORDS.save}
               </MainAction>
               <span className="settings__save-apart">
@@ -139,14 +141,18 @@ function TeamTab({ draft, onChange, locked, nameMax, countries }: SettingsProps)
         {locked ? (
           <Value mark={<Crest team={draft.favouriteTeam} size="settingsCrest" />}>{teamName(draft.favouriteTeam)}</Value>
         ) : (
-          <Select label={WORDS.favouriteTeam} value={draft.favouriteTeam} options={TEAM_OPTIONS} onChange={(favouriteTeam) => onChange({ favouriteTeam })} />
+          <Pick>
+            <Select label={WORDS.favouriteTeam} value={draft.favouriteTeam} options={TEAM_OPTIONS} onChange={(favouriteTeam) => onChange({ favouriteTeam })} />
+          </Pick>
         )}
       </Row>
       <Row label={WORDS.country} locked={locked}>
         {locked ? (
           <Value mark={<Flag country={draft.country} className="settings__flag" />}>{draft.country}</Value>
         ) : (
-          <Select label={WORDS.country} value={draft.country} options={plainOptions(countries)} onChange={(country) => onChange({ country })} />
+          <Pick>
+            <Select label={WORDS.country} value={draft.country} options={plainOptions(countries)} onChange={(country) => onChange({ country })} />
+          </Pick>
         )}
       </Row>
     </section>
@@ -160,7 +166,9 @@ function DisplayTab({ draft, onChange, browserZone, zones, deadlineAt }: Setting
   return (
     <section>
       <Row label={WORDS.timeZone}>
-        <Select label={WORDS.timeZone} value={draft.timeZone} options={zoneOptions} onChange={(timeZone) => onChange({ timeZone })} />
+        <Pick>
+          <Select label={WORDS.timeZone} value={draft.timeZone} options={zoneOptions} onChange={(timeZone) => onChange({ timeZone })} />
+        </Pick>
         <p className="settings__sub">
           <Deadline {...deadline} />
         </p>

@@ -1,97 +1,523 @@
-/* A manager's profile (docs/design/approved/profile/). Every value is a token. */
+/* A manager's profile, drawn to docs/design/approved/profile/ (page.html). Every value is a token. The phone is the
+   theme's `measure.phone`, a narrow window `measure.narrow`, the wrapped top bar `measure.barWrap` (a media query
+   can't read a token). */
 
-/* The hangul banner: the team in hangul and English, the manager, the follow key; it wraps on a
-   narrow window rather than widen the page, as Points' head does (#592). */
-.profile__banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-5);
-  padding: var(--s-4) var(--s-5);
-  background: var(--screen);
-  border-bottom: var(--s-1) solid var(--rule);
-  --ink: var(--plate-ink);
-  --on-ink: var(--plate);
-  --quiet: var(--plate-quiet);
-  color: var(--plate-ink);
+/* The head, two sides (What binds 2 to 4). Left: whose page, then Overall. Right: the week's figures, then Follow. */
+.profile__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--m-profile-figures);
+  column-gap: var(--s-7);
+  padding-bottom: var(--s-5);
 }
-.profile__hangul {
-  font-size: var(--size-mark);
-  font-weight: var(--w-bold);
-  line-height: var(--lh-snug);
+.profile__who {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s-4);
+  min-width: 0;
+  padding-top: var(--s-2);
+}
+.profile__title {
+  min-width: 0;
 }
 .profile__team {
-  color: var(--plate-quiet);
-  font-size: var(--size-small);
-}
-.profile__team b {
-  display: block;
-  color: var(--ink);
-  font-size: var(--size-body);
-}
-/* The manager's flag before the name (approved/regions/profile-top.html). */
-.profile__name {
   display: flex;
   align-items: center;
-  gap: var(--s-2);
+  gap: var(--s-4);
+  min-width: 0;
+  font-family: var(--font-display);
+  font-weight: var(--w-black);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--track-head);
+  overflow-wrap: anywhere;
 }
+/* The name is sized from this box's width, the line beside the badge (head.tsx), so it fills it and is never cut. */
+.profile__team-box {
+  flex: 1;
+  min-width: 0;
+  container-type: inline-size;
+}
+.profile__team-name {
+  display: block;
+}
+.profile__team .profile__badge {
+  width: var(--m-home-badge);
+  height: var(--m-home-badge);
+}
+/* The manager's flag, by the team's name (spec/16, Flags). No person's name is drawn (spec/08). */
 .profile__flag {
   width: var(--m-flag-name);
 }
-/* Her tier by her team name, ruled off as on Home. */
-.profile__tier {
-  padding-left: var(--s-5);
-  border-left: var(--m-rule) solid var(--rule);
+.profile__who .profile__overall {
+  --m-tier-crest-home: var(--m-profile-crest);
 }
-.profile__follow {
-  margin-left: auto;
+.profile__figures {
+  min-width: 0;
 }
-
-.profile__grid {
-  margin: var(--s-5) 0 var(--s-7);
-}
-
-/* Points' head: ‹ Week 3 ›, the points, Average and Highest, the tags. */
+/* The week between its two keys, with the buff played in it. */
 .profile__week {
+  justify-content: center;
+  gap: var(--s-3);
+  min-height: var(--m-target-phone);
+  white-space: nowrap;
+}
+/* The week and its buff on one line; where a window has no room for both (320), the buff goes under the week. */
+.profile__week-mid {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-3);
-  margin-bottom: var(--s-3);
+  justify-content: center;
+  gap: 0 var(--s-3);
+  min-width: 0;
 }
 .profile__week-name {
+  font-family: var(--font-display);
   font-size: var(--size-head);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  text-transform: uppercase;
+}
+.profile__buff {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.profile__buff-box {
+  display: grid;
+  place-items: center;
+  width: var(--s-6);
+  height: var(--s-6);
+  background: var(--bar);
+}
+.profile__buff-icon {
+  width: var(--s-5);
+  height: var(--s-5);
+}
+/* The week's total, bare, on the backdrop; Average and Highest either side. */
+.profile__status {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  height: var(--m-profile-status);
+  margin-top: var(--s-2);
+}
+/* The one backdrop: the same box behind the head figure in both regions, out to the page's edge. */
+.profile__status .profile__backdrop {
+  inset: calc(var(--s-3) * -1) auto auto calc(var(--s-6) * -1);
+  width: calc(100% + var(--s-6) + var(--s-7));
+  height: var(--m-profile-backdrop);
+}
+.profile__status-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  font-size: var(--size-body);
   font-weight: var(--w-bold);
+  white-space: nowrap;
 }
-.profile__week-points {
-  margin-left: var(--s-2);
+.profile__status-side b {
   font-size: var(--size-mark);
-  font-weight: var(--w-semi);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
 }
-.profile__week-fig {
-  color: var(--quiet);
+.profile__total {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 0 var(--s-5);
 }
-.profile__week-fig b {
-  color: var(--ink);
+.profile__total > b {
+  font-family: var(--font-display);
+  font-size: var(--size-total);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+}
+/* Follow, under the week's figures and as wide as them; the key takes its type from here. */
+.profile__follow {
+  display: grid;
+  height: var(--m-profile-key);
+  margin-top: var(--s-5);
+  font-size: var(--size-head);
 }
 
-/* Points' and Transfers' tables: the Table part's, a player's team and price in mid grey. */
-.profile__points td small,
+/* Under the head: a heavy rule from edge to edge, the tabs, then the open tab. */
+.profile__body {
+  margin: 0 calc(var(--s-7) * -1);
+  padding: 0 var(--s-7);
+  border-top: var(--m-rule-bold) solid var(--ink);
+}
+/* The tabs' row: the Tabs part's display capitals fill it, and take their size from it. */
+.profile__tabs {
+  height: var(--m-profile-tabs);
+  font-size: var(--size-lead);
+}
+.profile__main {
+  padding-top: var(--s-3);
+}
+
+/* The week's team: seven slots in role order, a thin rule between two, a small gap before Flex. */
+.profile__slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) var(--s-4) repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.profile__cell {
+  min-width: 0;
+}
+.profile__cell + .profile__cell {
+  border-left: var(--m-rule) solid var(--rule);
+}
+.profile__cell--apart {
+  grid-column-start: 7;
+}
+/* A slot: the role, the shirt on its team's colour, the team, the name, the week's points, a line a series. */
+.profile__slot {
+  display: block;
+  min-width: 0;
+  padding-bottom: var(--s-1);
+}
+.profile__role {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--m-profile-role);
+  padding: 0 var(--s-2);
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* The icon is the Rift's own drawing: its box sizes it. */
+.profile__icon {
+  display: grid;
+  flex: none;
+  width: var(--m-role-icon-small);
+  height: var(--m-role-icon-small);
+}
+.profile__icon > svg {
+  width: 100%;
+  height: 100%;
+}
+/* The Captain's C on the tile's corner, and nothing else. */
+.profile__slot .profile__c {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-2);
+  width: var(--s-6);
+  height: var(--s-6);
+  font-size: var(--size-sub);
+}
+/* His team's bar, crest and code, then his name under them. */
+.profile__slot .profile__who-line {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--s-2);
+  margin: var(--s-3) var(--s-2) 0;
+}
+.profile__slot .profile__bar {
+  height: var(--s-5);
+  margin-right: 0;
+  box-shadow: 0 0 0 var(--m-rule) var(--bar-edge);
+}
+.profile__crest {
+  display: flex;
+}
+.profile__code {
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-tight);
+}
+.profile__pname {
+  grid-column: 1 / -1;
+  margin-top: var(--s-2);
+  font-family: var(--font-display);
+  font-size: var(--size-body);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--track-head);
+  white-space: nowrap;
+}
+/* The week's points in the display face, with no box; a Captain's sum once beside them. */
+.profile__slot .profile__pts {
+  display: inline-block;
+  margin: var(--s-1) 0 0 var(--s-2);
+  font-family: var(--font-display);
+  font-size: var(--size-mark);
+  font-weight: var(--w-black);
+  line-height: var(--m-profile-points);
+  letter-spacing: var(--track-head);
+}
+.profile__sum {
+  margin-left: var(--s-2);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  white-space: nowrap;
+}
+/* A line a series, read from his side: the day, who it was against, how it ended, in plain ink. */
+.profile__slot .profile__opp {
+  display: block;
+  margin: var(--s-1) var(--s-2) 0;
+  border-top: var(--m-rule) solid var(--rule);
+  font-size: var(--size-sub);
+  font-weight: var(--w-bold);
+  white-space: nowrap;
+}
+.profile__slot .profile__opp-line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: var(--m-profile-series);
+  border-bottom: var(--m-rule) solid var(--rule);
+}
+.profile__slot .profile__opp--none {
+  height: var(--m-profile-series);
+  border-top: 0;
+  font-weight: var(--w-semi);
+}
+.profile__opp-day {
+  flex: none;
+  width: var(--m-profile-day);
+}
+.profile__opp-v {
+  font-weight: var(--w-semi);
+}
+/* The other side's crest gives way before the words do: in a slot too narrow for the whole line (a four-letter code
+   on a laptop) its box shrinks, the crest drops to a second row of the box, and the box hides that row. The box
+   reaches past the crest each side by a pale disc's rim, so a crest on its disc is not cut. */
+.profile__opp-crest {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  min-width: 0;
+  height: var(--m-crest-game);
+  padding: 0 var(--m-rule-heavy);
+  overflow: hidden;
+}
+.profile__opp-crest::before {
+  content: "";
+  width: 0;
+  height: var(--m-crest-game);
+}
+.profile__slot .profile__opp-line > :not(.profile__opp-crest) {
+  flex: none;
+}
+/* The dot between two series on one line; a slot's series are a line each, so it has none. */
+.profile__opp-dot {
+  margin: 0 var(--s-2);
+  font-weight: var(--w-heavy);
+}
+.profile__slot .profile__opp-dot {
+  display: none;
+}
+.profile__opp-result {
+  margin-left: auto;
+  font-weight: var(--w-heavy);
+}
+/* The arrow that ends a row that opens: a phone's. */
+.profile__to {
+  display: none;
+}
+
+/* The bench: one thin row under the slots, each player with his series under his name and his points at the end,
+   quiet because they don't count. */
+.profile__bench {
+  display: flex;
+  align-items: center;
+  height: var(--m-profile-bench);
+  margin-top: var(--s-3);
+  border-top: var(--m-rule) solid var(--rule);
+  border-bottom: var(--m-rule) solid var(--rule);
+}
+.profile__bench-head {
+  flex: none;
+  width: var(--m-profile-bench-head);
+  font-family: var(--font-display);
+  font-size: var(--size-body);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  text-transform: uppercase;
+}
+.profile__sub {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  height: 100%;
+  padding-right: var(--s-5);
+  white-space: nowrap;
+}
+.profile__sub + .profile__sub {
+  padding-left: var(--s-5);
+  border-left: var(--m-rule) solid var(--rule);
+}
+.profile__sub-order {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.profile__sub .profile__role {
+  height: auto;
+  margin-right: var(--s-1);
+  padding: 0;
+  font-size: var(--size-label);
+}
+.profile__sub-place {
+  display: none;
+}
+.profile__sub-who {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  min-width: 0;
+}
+/* His series on one line, a dot between, in line with his team's code. */
+.profile__opp--run {
+  display: flex;
+  margin-left: calc(var(--m-team-bar-wide) + var(--s-2));
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
+}
+.profile__opp--run b {
+  font-weight: var(--w-heavy);
+}
+.profile__sub .profile__pts {
+  min-width: var(--s-6);
+  margin-left: auto;
+  color: var(--off-ink);
+  font-size: var(--size-head);
+  line-height: var(--lh-tight);
+  text-align: right;
+}
+/* Bench Boost on: the bench's points count, so they are in ink. */
+.profile__bench--counts .profile__pts {
+  color: var(--ink);
+}
+/* The dash for a player with no points is quiet, a starter's and a bench player's alike, Bench Boost or not. */
+.profile__slot .profile__pts--none,
+.profile__sub .profile__pts--none {
+  color: var(--off-ink);
+  font-weight: var(--w-semi);
+}
+
+/* Under the tabs: the week's cheers and jeers across two thirds, the leagues beside them, one rule between. */
+.profile__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  margin-top: var(--s-5);
+  border-top: var(--m-rule) solid var(--rule);
+}
+.profile__columns--alone {
+  grid-template-columns: minmax(0, 1fr);
+}
+.profile__block {
+  position: relative;
+  min-width: 0;
+  padding: var(--s-5) var(--s-6) var(--s-6);
+  border-top: 0;
+}
+.profile__block:first-child {
+  padding-left: 0;
+}
+.profile__block:last-child {
+  padding-right: 0;
+}
+.profile__block + .profile__block::before {
+  content: "";
+  position: absolute;
+  top: var(--s-5);
+  bottom: var(--s-6);
+  left: 0;
+  width: var(--m-rule);
+  background: var(--rule);
+}
+.profile__count {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+/* A cheer or a jeer: a plain row, its kind as the label, the line in bold, who sent it under the line. */
+.profile__cheer {
+  display: grid;
+  grid-template-columns: var(--m-profile-cheer-kind) minmax(0, 1fr);
+  align-content: center;
+  gap: var(--s-2) var(--s-4);
+  min-height: var(--m-profile-cheer);
+  padding: var(--s-2) 0;
+}
+.profile__cheer + .profile__cheer {
+  border-top: var(--m-rule) solid var(--rule);
+}
+.profile__cheer-kind {
+  align-self: center;
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.profile__cheer-line {
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-snug);
+}
+.profile__cheer-by {
+  grid-column: 2;
+  font-size: var(--size-body);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-snug);
+}
+.profile__none {
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+}
+/* A block's name keeps its one line. */
+.profile__block-name {
+  white-space: nowrap;
+}
+/* A league: a row that opens its table, all of it; the arrow that ends it is a phone's. */
+.profile__leagues .profile__league-row {
+  position: relative;
+  min-height: var(--m-profile-league);
+}
+.profile__league::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.profile__league-to {
+  display: none;
+}
+
+/* History and Transfers: the Table part's, a player's price in quiet ink. Transfers' table, wider than a narrow
+   window, scrolls sideways inside its own box. */
+.profile__transfers {
+  overflow-x: auto;
+}
 .profile__transfers td small {
   color: var(--quiet);
   font-size: var(--size-small);
 }
-.profile__series + .profile__series {
-  margin-left: var(--s-4);
-}
 .profile__name {
   font-weight: var(--w-bold);
 }
-.profile__mark {
-  margin-left: var(--s-2);
-  vertical-align: middle;
-}
-
 .profile__left {
   margin-top: var(--s-4);
   color: var(--quiet);
@@ -104,28 +530,341 @@
   margin-top: var(--s-5);
 }
 
-/* The side column: leagues, then cheers and jeers. */
-.profile__leagues {
-  list-style: none;
-  background: var(--ground) fixed;
+/* A window narrower than the top bar's one row: the page is 32 each side; the head reads down (whose page, the week,
+   the total, Overall, Follow); the slots stand four a row and a series line drops its crest to keep its words; the
+   bench is rows. */
+@media (max-width: 1240px) {
+  .profile__head {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: var(--s-4);
+  }
+  .profile__who,
+  .profile__figures {
+    display: contents;
+  }
+  .profile__title {
+    order: 1;
+  }
+  /* The week's keys at the page's edges. */
+  .profile__week {
+    order: 2;
+    justify-content: space-between;
+    margin-top: var(--s-3);
+  }
+  .profile__status {
+    order: 3;
+    margin-top: var(--s-3);
+  }
+  .profile__status .profile__backdrop {
+    width: calc(100% + var(--s-6) + var(--s-6));
+  }
+  .profile__who .profile__overall {
+    order: 4;
+    margin-top: var(--s-4);
+  }
+  .profile__follow {
+    order: 5;
+  }
+  .profile__body {
+    margin: 0 calc(var(--s-6) * -1);
+    padding: 0 var(--s-6);
+  }
+  .profile__slots {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: var(--s-4);
+  }
+  .profile__cell--apart {
+    grid-column-start: auto;
+  }
+  .profile__cell:nth-child(4n + 1) {
+    border-left: 0;
+  }
+  .profile__opp-crest {
+    display: none;
+  }
+  .profile__bench {
+    display: block;
+    height: auto;
+    border-bottom: 0;
+  }
+  .profile__bench-head {
+    display: flex;
+    align-items: center;
+    width: auto;
+    height: var(--m-row);
+  }
+  .profile__sub,
+  .profile__sub + .profile__sub {
+    height: var(--m-profile-bench);
+    padding: 0;
+    border-top: var(--m-rule) solid var(--rule);
+    border-left: 0;
+  }
 }
-.profile__league {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--s-2) var(--s-3);
-  border-bottom: var(--m-rule) solid var(--bar);
+
+/* A narrow window, as 200% zoom: a slot and a bench player are each a row; the columns stack. */
+@media (max-width: 1000px) {
+  .profile__main {
+    padding-top: 0;
+  }
+  /* A row (What binds 17): the role's icon in the gutter, the shirt on its colour, the role, team then name, the
+     points at the right, then the arrow; his series one line under the name, running on under the points. */
+  .profile__slots {
+    display: block;
+  }
+  .profile__cell + .profile__cell {
+    border-top: var(--m-rule) solid var(--rule);
+    border-left: 0;
+  }
+  .profile__cell--apart {
+    margin-top: var(--s-1);
+  }
+  .profile__slot,
+  .profile__sub,
+  .profile__sub + .profile__sub {
+    display: grid;
+    grid-template-columns: var(--s-6) var(--m-row-tile-phone) minmax(0, 1fr) auto auto var(--s-3);
+    grid-template-rows: 1fr auto 1fr;
+    grid-template-areas:
+      "icon tile role sum pts to"
+      "icon tile who who pts to"
+      "icon tile opp opp opp to";
+    align-items: center;
+    gap: 0;
+    min-height: var(--m-row-tile-phone);
+    padding: 0 var(--s-2) 0 0;
+  }
+  .profile__role,
+  .profile__sub .profile__role,
+  .profile__sub-who {
+    display: contents;
+  }
+  .profile__icon {
+    grid-area: icon;
+    justify-self: center;
+  }
+  .profile__role-name {
+    grid-area: role;
+    align-self: end;
+    margin: 0 0 var(--m-rule-heavy) var(--s-2);
+    font-size: var(--size-small);
+  }
+  .profile__tile {
+    grid-area: tile;
+  }
+  .profile__slot .profile__c {
+    top: var(--s-1);
+    right: var(--s-1);
+    width: var(--m-mark-slot-phone);
+    height: var(--m-mark-slot-phone);
+    font-size: var(--size-label);
+    box-shadow: 0 0 0 var(--m-rule-heavy) var(--keyline);
+  }
+  .profile__slot .profile__who-line,
+  .profile__sub .profile__who-line {
+    display: flex;
+    grid-area: who;
+    align-items: baseline;
+    gap: var(--s-2);
+    min-width: 0;
+    margin: 0 0 0 var(--s-2);
+    font-size: var(--size-sub);
+    line-height: var(--lh-snug);
+    white-space: nowrap;
+  }
+  .profile__slot .profile__bar,
+  .profile__crest {
+    display: none;
+  }
+  .profile__code {
+    font-size: var(--size-sub);
+    font-weight: var(--w-heavy);
+    line-height: var(--lh-snug);
+  }
+  .profile__pname {
+    margin: 0;
+    font-size: var(--size-body);
+    line-height: var(--lh-snug);
+  }
+  /* His series on one line; where a window has no room for two (320), the second goes under the first and the
+     row grows by its line. */
+  .profile__slot .profile__opp,
+  .profile__opp--run {
+    display: flex;
+    flex-wrap: wrap;
+    grid-area: opp;
+    align-self: start;
+    min-width: 0;
+    margin: var(--m-rule) 0 0 var(--s-2);
+    border: 0;
+    font-size: var(--size-label);
+    font-weight: var(--w-regular);
+    line-height: var(--lh-snug);
+    white-space: nowrap;
+  }
+  .profile__slot .profile__opp-line {
+    display: block;
+    height: auto;
+    border: 0;
+  }
+  .profile__slot .profile__opp--none {
+    height: auto;
+  }
+  .profile__opp b,
+  .profile__opp-v,
+  .profile__opp-result {
+    font-weight: var(--w-bold);
+  }
+  .profile__opp-v {
+    font-weight: var(--w-regular);
+  }
+  .profile__opp-day {
+    width: auto;
+  }
+  .profile__opp-result {
+    margin-left: 0;
+  }
+  .profile__opp-dot,
+  .profile__slot .profile__opp-dot {
+    display: block;
+    margin: 0 var(--s-1);
+  }
+  .profile__slot .profile__pts,
+  .profile__sub .profile__pts {
+    grid-area: pts;
+    align-self: end;
+    justify-self: end;
+    min-width: 0;
+    margin: 0 var(--s-2);
+    font-size: var(--size-head);
+    line-height: var(--lh-snug);
+  }
+  .profile__sum {
+    grid-area: sum;
+    align-self: end;
+    margin: 0 0 var(--m-rule-heavy);
+    font-size: var(--size-label);
+    line-height: var(--lh-tight);
+  }
+  .profile__to {
+    display: block;
+    grid-area: to;
+    justify-self: end;
+    font-weight: var(--w-heavy);
+  }
+  /* The bench: its own block, past a strong rule and its label; the same rows, numbered in the role's line. */
+  .profile__bench {
+    border-top: var(--m-rule-bold) solid var(--ink);
+  }
+  .profile__sub-order,
+  .profile__sub-role {
+    display: none;
+  }
+  .profile__sub-place {
+    display: inline;
+  }
+  /* Cheers and jeers, then Leagues, at the full width. */
+  .profile__columns {
+    display: block;
+    margin-top: var(--s-3);
+    border-top: var(--m-rule-bold) solid var(--ink);
+  }
+  .profile__block,
+  .profile__block:first-child,
+  .profile__block:last-child {
+    padding: var(--s-5) 0 var(--s-4);
+  }
+  .profile__block + .profile__block {
+    border-top: var(--m-rule) solid var(--rule);
+  }
+  .profile__block + .profile__block::before {
+    display: none;
+  }
 }
-.profile__league:hover {
-  background: var(--bar);
-}
-.profile__cheer {
-  margin-bottom: var(--s-2);
-  background: var(--ground) fixed;
-}
-.profile__cheer-by {
-  padding: var(--s-1) var(--s-3);
-}
-.profile__cheer-by b {
-  color: var(--ink);
+
+/* The phone (What binds 14 to 20): 16 each side; Follow leaves the head for the foot bar; the tabs are one row 46
+   high; a league's row ends in the arrow. */
+@media (max-width: 600px) {
+  .profile__team {
+    gap: var(--s-3);
+  }
+  .profile__team .profile__badge {
+    width: var(--m-home-badge-phone);
+    height: var(--m-home-badge-phone);
+  }
+  .profile__flag {
+    width: var(--m-flag-row);
+  }
+  .profile__who .profile__overall {
+    --m-tier-crest-home: var(--m-overall-crest-phone);
+    flex-wrap: wrap;
+    gap: var(--s-1);
+  }
+  .profile__week {
+    gap: var(--s-2);
+  }
+  .profile__week-name,
+  .profile__buff {
+    font-size: var(--size-body);
+  }
+  .profile__buff-box {
+    width: var(--m-crest-game);
+    height: var(--m-crest-game);
+  }
+  .profile__buff-icon {
+    width: var(--m-role-icon-small);
+    height: var(--m-role-icon-small);
+  }
+  .profile__status {
+    height: var(--m-profile-status-phone);
+  }
+  .profile__status .profile__backdrop {
+    left: calc(var(--s-4) * -1);
+    width: calc(100% + var(--s-4) + var(--s-4));
+    height: var(--m-profile-backdrop-phone);
+  }
+  .profile__status-side {
+    align-self: stretch;
+    gap: var(--s-1);
+    font-size: var(--size-sub);
+  }
+  .profile__total {
+    padding: 0 var(--s-3);
+  }
+  /* The total at the full width: as large as leaves Average and Highest their room. */
+  .profile__total > b {
+    font-size: min(var(--size-total), calc(100vw * var(--share-phone-total)));
+  }
+  .profile__follow {
+    display: none;
+  }
+  .profile__body {
+    margin: 0 calc(var(--s-4) * -1);
+    padding: 0 var(--s-4);
+  }
+  .profile__tabs {
+    height: var(--m-profile-tabs-phone);
+  }
+  /* A block's head keeps its one line: the name, the count, the week. */
+  .profile__block-name {
+    font-size: var(--size-lead);
+  }
+  .profile__cheer {
+    grid-template-columns: var(--s-7) minmax(0, 1fr);
+    column-gap: var(--s-3);
+  }
+  .profile__cheer-kind {
+    font-size: var(--size-small);
+  }
+  .profile__leagues .profile__league-row {
+    padding-right: var(--s-5);
+  }
+  .profile__league-to {
+    display: block;
+    position: absolute;
+    right: 0;
+    font-weight: var(--w-heavy);
+    pointer-events: none;
+  }
 }

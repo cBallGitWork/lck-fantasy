@@ -31,17 +31,17 @@ Keys, links, tabs, sheets and fields.
 
 - `WeekArrow.tsx`: `WeekStep`, `‹ Week 3 ›` on every page that steps through weeks; each `WeekArrow` a 32px key, a link or a button, disabled where there is no week that way.
 - `ViewToggle.tsx`: butted keys, the chosen one on paper (`Rift view | Card view`).
-- `Tabs.tsx`: a page's or a card's sections, the chosen one underlined, as a tab list, each known by its id and showing its `nameOf` word; `TabPanel`, the chosen one's section.
+- `Tabs.tsx`: a page's or a card's sections, the chosen one underlined, as a tab list, each known by its id and showing its `nameOf` word; `display`, a page's own tabs in display capitals (Stats); `TabPanel`, the chosen one's section.
 - `LinkGo.tsx`: a link, bold with a rule in the act colour under it, ending `›` (`go`), or `↗` leaving Flol (`out`).
 - `GoLink.tsx`: a link inside Flol through the router, typed by `src/paths.ts` (`Go`).
 - `Menu.tsx`: a key that opens a list of links and actions (a league's Admin menu; the account menu once its items are settled).
-- `Modal.tsx`: a card (1056) or sheet (544) over a dimmed page; ✕, Esc, focus kept inside. A sheet shows its title.
+- `Modal.tsx`: a card (1056) or sheet (544) over a dimmed page; ✕, Esc, focus kept inside. A sheet shows its title. `full` is the full player card's: a sheet 1184 wide at the page's top, the whole screen on a phone, its top row the `name` it is given (shown on a phone) and Close as a quiet key.
 - `Field.tsx`: a form field: label above, 40px, an error line under.
 - `Select.tsx`: a choice from a list, 40px, edged, with its words before a choice (`Choose a team`); `plainOptions`, options that are their own words.
 - `Toast.tsx`: a short message at the foot of the page that goes by itself after `TOAST_MS` (`Kingen added`, `Max 2 from T1`); `useToast`, a page's own.
 - `SheetKeys.tsx`: a sheet's foot: `Back`, a text link, then its main action (a league's Leave, Following's Block).
 - `MainAction.tsx`: the screen's one filled key; disabled with its reason.
-- `OutlinedKey.tsx`: any other key; disabled with its reason.
+- `OutlinedKey.tsx`: any other key; disabled with its reason. `quiet` is a quiet key on a tinted bar with a thin rule over and under it (the player card's act row and Close).
 - `LeaveGuard.tsx`: `Leave without saving?` when a page with changes not saved is left; the browser's own question on a reload or a closed tab.
 
 ## display/
@@ -59,7 +59,7 @@ What shows a fact: tags, tables, lists, crests, states.
 - `Table.tsx`: 40px rows, figures right, long names truncated with their full text, a sorted head, column groups, a rule above a row starting a group (`ruleAbove`), a row's `›` (`open`); sticky head and name column for the wide table. A page that draws a table its own way passes its class as `own`, which turns the part's rows, padding, rules and hover off; it can leave out the head row, span a head, choose a row (`onRow`) and add a row under one (`rowBelow`).
 - `SeriesList.tsx`: the week's series: day, teams, then score and state, or the time.
 - `SeriesPanel.tsx`: the week's series panel, one part on Points and Home: its title on the band, then each series in a ruled row with both teams' bars, its result, `Live` with the score, or its time.
-- `SeriesStrip.tsx`: a card's series strip: the last 3 with points (`Live` while live), a 2px `--ink` rule, the next 3 with `Bo3`, the first in `--ink` (player card, coach card).
+- `SeriesStrip.tsx`: a card's series strip: the last 3 with points (`Live` while live), a 2px `--ink` rule, the next 3 with `Bo3`, the first in `--ink` (coach card). With `heads` it is the new look's two halves, each under its head (`Last 3 series`, `Next 3 series`), a cell three lines: week and day, `v` crest and code, then his points with `pts` or the series' length written out (player card).
 - `States.tsx`: `Loading` (fill bars), `Empty` (a mark where drawn, a title, one line), `ErrorState` (the warning mark, a title, one line, `Try again ›`); `wholePage`, its title is the page's h1.
 - `WarnMark.tsx`: the warning triangle in `--down` every error carries, before a field's line or over a panel's title (plate.md, States).
 - `BuffIcon.tsx`: a buff's gold icon by its effect, one way everywhere: its buff card on Pick Team, Home's Deadline panel.
@@ -84,8 +84,8 @@ What shows a fact: tags, tables, lists, crests, states.
 - `WarningTriangle.tsx`: a player's yellow warning triangle, its mark dark; `sign` in the warning bar's box. Not an error's `WarnMark`.
 - `NewsStrip.tsx`: a player's news on the dark plate, the triangle and the words yellow (`Not starting` `Wed`): across a tile's foot, or a tag on a phone; `PlayerNews`, the flag and its note.
 - `StarterSlot.tsx`: a starter in the week's lineup: role icon and role, the shirt tile with the C and his news, the team's bar with the code over the name, a line for each series (day, `v`, crest, code); a 78px row on a phone. Pick Team's is `short`: a lower tile, the team's crest by its code, `figures` (Form and price) under his series; with `onSelect` it is a key, and its `state` after a tap frames and lifts it (`tapped`), frames it with the swap mark (`swap`) or lowers it a step (`lowered`); with `benchOrder` it is laid on its side as a thin bench row; on a phone a short row with Form over price at the right.
-- `SwapMark.tsx`: the swap mark: two arrows in a small square of the frame's colour on each player the tapped one can swap with, said `Can swap`.
-- `ShortCard.tsx`: the short player card: his shirt on its tile, the team's bar, code and name, crest and role, price and its last move on the chip; ruled rows, each a figure and its rank, the group they are among said once; his last series, each the other side and his points; then a row the page fills (Captain's state or key, `Full card ›`).
+- `SwapMark.tsx`: the swap mark: two arrows in a small square of the frame's colour on each player the tapped one can swap with, said `Can swap`. `SwapIcon` is its two arrows alone, for a key.
+- `ShortCard.tsx`: the short player card: his shirt on its tile, the team's bar, code and name, crest and role, price and its last move on the chip; ruled rows, each a figure and its rank, the group they are among said once; his last series, each the other side and his points; then a row the page fills (Captain's state or key, `Full card ›`). `CardHeadline` is its headline alone, and with `full` the full card's: his name the page's `h1`, his legal name after his role; `CardFigureRow` is one of its ruled rows, `tall` on the full card.
 - `FootPlayer.tsx`: the phone's one row for a tapped player in the window's foot, on the frame's colour: his team's bar, the code over his name, then what the page gives it.
 - `BenchRow.tsx`: a bench player's row: his number, role icon and role, the small shirt tile, his name.
 - `WarningBar.tsx`: the dark bar for a starter who may not play, a link: the triangle's box, the shirt tile, the player, his news in yellow, its note and `›`; two lines on a phone.

@@ -10,9 +10,16 @@ import "./SwapMark.css";
 export function SwapMark({ className }: { className?: string }) {
   return (
     <span className={cx("swap-mark", className)} role="img" aria-label={SWAP_MARK}>
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3" />
-      </svg>
+      <SwapIcon />
     </span>
+  );
+}
+
+/** The mark's two arrows alone, in the words' colour and at their size: before a key's word (the player card's `Swap with bench`). Unseen by a screen reader. */
+export function SwapIcon() {
+  return (
+    <svg className="swap-icon" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3" />
+    </svg>
   );
 }

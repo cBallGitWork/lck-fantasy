@@ -48,3 +48,53 @@
   font-weight: var(--w-bold);
   margin-bottom: var(--s-4);
 }
+/* A full card (approved/player-card/): near the window's top, a thin edge all round, Close a quiet key at its corner. */
+.modal--full {
+  padding-top: var(--s-3);
+}
+.modal__box--full {
+  width: var(--m-player-card);
+  border: var(--m-rule) solid var(--rule);
+}
+.modal__top {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-6);
+  z-index: 2;
+}
+.modal__name {
+  display: none;
+}
+/* The phone: a full card is the whole screen, its top row pinned: the name, then Close (plate.md, The phone). */
+@media (max-width: 600px) {
+  .modal--full {
+    padding: 0;
+  }
+  .modal__box--full {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100%;
+    border: 0;
+  }
+  .modal__box--full > :last-child {
+    flex: 1;
+  }
+  .modal__top {
+    position: sticky;
+    top: 0;
+    right: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    height: var(--m-player-card-top);
+    padding: 0 var(--s-2) 0 var(--s-4);
+    background: var(--ground) fixed;
+    box-shadow: 0 var(--m-rule) 0 var(--rule);
+  }
+  .modal__name {
+    display: flex;
+    min-width: 0;
+  }
+}

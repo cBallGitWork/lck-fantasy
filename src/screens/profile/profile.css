@@ -58,13 +58,17 @@
 .profile__week {
   justify-content: center;
   gap: var(--s-3);
-  height: var(--m-target-phone);
+  min-height: var(--m-target-phone);
   white-space: nowrap;
 }
+/* The week and its buff on one line; where a window has no room for both (320), the buff goes under the week. */
 .profile__week-mid {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-3);
+  justify-content: center;
+  gap: 0 var(--s-3);
+  min-width: 0;
 }
 .profile__week-name {
   font-family: var(--font-display);
@@ -628,7 +632,7 @@
       "icon tile opp opp opp to";
     align-items: center;
     gap: 0;
-    height: var(--m-row-tile-phone);
+    min-height: var(--m-row-tile-phone);
     padding: 0 var(--s-2) 0 0;
   }
   .profile__role,
@@ -683,9 +687,12 @@
     font-size: var(--size-body);
     line-height: var(--lh-snug);
   }
+  /* His series on one line; where a window has no room for two (320), the second goes under the first and the
+     row grows by its line. */
   .profile__slot .profile__opp,
   .profile__opp--run {
     display: flex;
+    flex-wrap: wrap;
     grid-area: opp;
     align-self: start;
     min-width: 0;
@@ -738,6 +745,7 @@
     align-self: end;
     margin: 0 0 var(--m-rule-heavy);
     font-size: var(--size-label);
+    line-height: var(--lh-tight);
   }
   .profile__to {
     display: block;

@@ -4,7 +4,7 @@ import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
 import { STREAMS } from "../../fixtures/streams";
 import { browserZone, LoadingPage } from "../../parts";
-import { useSeasonTables } from "../../server/leagues";
+import { useSeasonTables, useSplitStanding } from "../../server/leagues";
 import { useClock, useTicks } from "../../server/useClock";
 import { useShownWeek } from "../../server/useShownWeek";
 import { useWeekFigures } from "../../server/weekFigures";
@@ -24,6 +24,7 @@ export function ServerHome({ children }: { children: (data: HomeData) => ReactNo
   const market = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
   const leagues = useQuery(api.leagues.page.myLeagues, REGION_SEASON);
   const tableOf = useSeasonTables(leagues?.leagues);
+  const overallSplit = useSplitStanding(leagues?.leagues, tableOf);
   const now = useClock(facts?.simNow ?? null);
   useTicks(open?.deadline, now);
 
@@ -38,6 +39,7 @@ export function ServerHome({ children }: { children: (data: HomeData) => ReactNo
       onSale: market?.picks ?? [],
       leagues: leagues?.leagues ?? [],
       tableOf,
+      overallSplit,
       pickedStream: keptStream(STREAMS),
       now: now(),
       zone: browserZone(),

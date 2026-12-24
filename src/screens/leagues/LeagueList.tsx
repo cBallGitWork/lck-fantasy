@@ -1,14 +1,15 @@
+import { Fragment } from "react";
 import { count, cx, DOT, GoLink, Hint, HINTS, NONE, OutlinedKey, plural, RankMove, tierName } from "../../parts";
 import { leagueGo } from "../../paths";
 import { capReason } from "./forms";
 import "./LeagueList.css";
 import { LeagueMark } from "./Marks";
-import type { LeagueSummary, PrivateCount } from "./types";
+import type { LeagueSummary, PrivateCount, SplitRow } from "./types";
 import { ofSize, privateCountLine, WORDS } from "./words";
 
 /**
  * Every league you're in (approved/leagues/, What binds 11 to 13 and 17): a `General` bar, then Overall with your
- * tier, your country and your team; a `Private` bar, then your private leagues. Each row holds its mark, its name,
+ * tier, your rank in the split being played from the season's second, your country and your team; a `Private` bar, then your private leagues. Each row holds its mark, its name,
  * what it is out of, your rank and its move; the open one is marked as your row is in a table. The private leagues
  * scroll in place past eight, Create and Join, both outlined, staying in view below; at the cap both are off, with
  * the count and the reason under them, and Create is off with no week left to count from, its reason under them too
@@ -18,6 +19,7 @@ import { ofSize, privateCountLine, WORDS } from "./words";
 export function LeagueList({
   leagues,
   openId,
+  split,
   privates,
   weeksLeft = true,
   onCreate,
@@ -26,6 +28,8 @@ export function LeagueList({
   leagues: LeagueSummary[];
   /** The league open beside the list; none on an address naming no league. */
   openId?: string;
+  /** The split's own rank, a row under Overall's. */
+  split?: SplitRow;
   privates: PrivateCount;
   /** Whether a week is left for a new league to count from. */
   weeksLeft?: boolean;
@@ -36,7 +40,15 @@ export function LeagueList({
   const mine = leagues.filter((league) => league.kind === "private");
   const atCap = capReason(privates.count, privates.cap);
   const off = atCap === undefined ? undefined : "";
-  const row = (league: LeagueSummary) => <ListRow key={league.id} league={league} open={league.id === openId} />;
+  const row = (league: LeagueSummary) => {
+    if (league.mark.kind !== "tier" || !split) return <ListRow key={league.id} league={league} open={league.id === openId} />;
+    return (
+      <Fragment key={league.id}>
+        <ListRow league={league} open={league.id === openId && !split.open} onClick={split.onSeason} />
+        <SplitListRow overall={league.name} split={split} />
+      </Fragment>
+    );
+  };
   return (
     <section className="leagues__list">
       <h2 className="leagues__list-title">{WORDS.yourLeagues}</h2>
@@ -67,7 +79,7 @@ export function LeagueList({
 }
 
 /** A league's row: its mark and name, Overall's with your tier; your rank and its move; what it is out of. Before gameweek 1's first series is final, no rank (spec/08). */
-function ListRow({ league, open }: { league: LeagueSummary; open: boolean }) {
+function ListRow({ league, open, onClick }: { league: LeagueSummary; open: boolean; onClick?: () => void }) {
   const { mark, rank, size } = league;
   // Overall's tier carries its hover, as Home's does (spec/12, Words); the row is the key, so the link takes the tap.
   const name =
@@ -87,7 +99,7 @@ function ListRow({ league, open }: { league: LeagueSummary; open: boolean }) {
   const ranked = rank !== null;
   const unrankedOverall = !ranked && mark.kind === "tier";
   return (
-    <GoLink go={leagueGo(league.id)} className={cx("leagues__list-row", open && "leagues__list-row--on")} current={open}>
+    <GoLink go={leagueGo(league.id)} className={cx("leagues__list-row", open && "leagues__list-row--on")} current={open} onClick={onClick}>
       <span className="leagues__list-mark">
         <LeagueMark mark={mark} />
       </span>
@@ -101,5 +113,29 @@ function ListRow({ league, open }: { league: LeagueSummary; open: boolean }) {
         </span>
       )}
     </GoLink>
+  );
+}
+
+/** Your rank in a split of Overall's: a key, not a link, as its table is a tab of Overall's own address. */
+function SplitListRow({ overall, split }: { overall: string; split: SplitRow }) {
+  return (
+    <button type="button" className={cx("leagues__list-row", split.open && "leagues__list-row--on")} aria-current={split.open ? "true" : undefined} onClick={split.onOpen}>
+      <span className="leagues__list-mark" />
+      <span className="leagues__list-name">
+        {overall}
+        {DOT}
+        {split.name}
+      </span>
+      <b className="leagues__list-rank num">{count(split.rank)}</b>
+      <span className="leagues__list-move">
+        <RankMove move={split.move} />
+      </span>
+      <small className="leagues__list-of num">{ofSize(count(split.size))}</small>
+      {!split.open && (
+        <span className="leagues__list-go" aria-hidden="true">
+          ›
+        </span>
+      )}
+    </button>
   );
 }

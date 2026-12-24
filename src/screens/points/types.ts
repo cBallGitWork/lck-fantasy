@@ -1,4 +1,4 @@
-import type { Score, SeriesRow, SeriesState, Standing, WeekNav } from "../../parts";
+import type { Score, SeriesRow, SeriesState, SplitStanding, Standing, WeekNav } from "../../parts";
 import type { Mark, PersonRole, RoleKey, SlotKey } from "../../rift";
 import type { Kda, LineWord } from "../../fixtures/week3";
 import type { TierGaps } from "../../../convex/leagues/tiers";
@@ -111,6 +111,8 @@ export interface PointsData {
   yourWeek: WeekPick[];
   /** Your place on Overall, in the head; none before you are in its table. */
   overall?: Standing;
+  /** Your rank in the split being played, from the season's second split (spec/08). */
+  overallSplit?: SplitStanding;
   /** Every league but Overall. */
   leagues: LeagueRank[];
   /** The points to your next Overall tier and your room over the tier below (spec/08); none above Challenger, none below Iron IV, neither while Unranked. */

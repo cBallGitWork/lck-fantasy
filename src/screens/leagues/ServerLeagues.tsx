@@ -6,7 +6,7 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import { REGION_SEASON } from "../../../shared/region";
 import { browserZone, Empty, Loading, ownOf, Toast, useSignIn } from "../../parts";
 import { leagueGo, PATHS } from "../../paths";
-import { leagueName, useSeasonTables } from "../../server/leagues";
+import { leagueName, useSeasonTables, useSplitStanding } from "../../server/leagues";
 import { forgetLeagueCode, keepLeagueCode, withStorage } from "../pick-team-signed-out/guestSquad";
 import { useNote } from "./arrival";
 import { copyCode, copyLink } from "./CopyKey";
@@ -47,6 +47,7 @@ export function ServerLeagues() {
   const [groups, setGroups] = useState<Record<string, OverallGroup>>({});
   const chosenGroup = leagueId === undefined ? undefined : ownOf(groups, leagueId);
   const seasonTable = useSeasonTables(read?.leagues);
+  const splitStanding = useSplitStanding(read?.leagues, seasonTable);
   const open = useQuery(standingsQuery, leagueId === undefined ? "skip" : { ...REGION_SEASON, league: leagueId, split: splitOf(tab), group: groupArg(tab, chosenGroup) });
 
   // A league that was in your list and now reads as none was deleted, even as you view it (`useNote`).
@@ -116,8 +117,26 @@ export function ServerLeagues() {
   const summaries = mine.map((league) => summaryOf(league, seasonTable(league.id)));
   const privates = read?.privates ?? { count: 0, cap: 0 };
   const starts = (read?.startChoices ?? []).map((choice) => scoringWeekOf(choice, zone));
+  const overall = mine.find((league) => league.kind === "overall");
+  const openTab = (id: string, next: TableTab) => {
+    setTabs({ ...tabs, [id]: next });
+    setPages({ ...pages, [id]: FIRST_PAGE });
+  };
+  const split = overall && splitStanding && {
+    ...splitStanding,
+    size: overall.size,
+    open: leagueId === overall.id && tab === splitStanding.name,
+    onSeason: () => openTab(overall.id, SERVER_TABS.seasonTab),
+    onOpen: () => {
+      openTab(overall.id, splitStanding.name);
+      // Everyone's table, whose rank the row shows, not Legend's or Rise's.
+      setGroups({ ...groups, [overall.id]: WORDS.groups.all });
+      // Already on Overall, by a bare /leagues or its own address: moving would mount the page afresh and lose the tab.
+      if (leagueId !== overall.id) void navigate(leagueGo(overall.id));
+    },
+  };
   const list = read && (
-    <LeagueList leagues={summaries} openId={open ? leagueId : undefined} privates={privates} weeksLeft={starts.length > 0} onCreate={() => openForm({ kind: "create" })} onJoin={() => openForm({ kind: "join" })} />
+    <LeagueList leagues={summaries} openId={open ? leagueId : undefined} split={split} privates={privates} weeksLeft={starts.length > 0} onCreate={() => openForm({ kind: "create" })} onJoin={() => openForm({ kind: "join" })} />
   );
   const summary = summaries.find((league) => league.id === leagueId);
   // The head names the open league: yours with your rank in it, anyone else's by the name its table came with.
@@ -134,10 +153,7 @@ export function ServerLeagues() {
     const table: TableProps = {
       competition: SERVER_TABS,
       tab,
-      onTab: (next) => {
-        setTabs({ ...tabs, [leagueId]: next });
-        setPage(FIRST_PAGE);
-      },
+      onTab: (next) => openTab(leagueId, next),
       table: league.tables[tab],
       // The read is live: there is nothing to retry, as a table that throws reaches the page's error report.
       onRetry: () => {},

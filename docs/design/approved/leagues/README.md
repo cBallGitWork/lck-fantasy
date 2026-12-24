@@ -16,6 +16,7 @@ Earlier: approved 14 Nov 2026 after a first round on 13 Nov; the list moved to t
 | `1440-lec.png` | The LEC. Pub League EU, the same page: you 3rd, four choices in the filter |
 | `390.png` | The LCK on a phone: your leagues first, then the open league |
 | `390-lec.png` | The LEC on a phone |
+| `split-rank.png` | Your rank in Split 2 beside Overall's on Home, Points and here, at 1440 and at 390 (Craig, 24 Dec 2026). The numbers are made up |
 
 ## Drawn before the reskin
 
@@ -66,7 +67,7 @@ At 1440:
 9. **Captain**: his team's colour bar, crest and code, then his name. Every crest sits in one box, so the codes line up; a crest that would sink into the ground (DK, KC, MKOI) sits on a pale disc. The Captain and Week columns show only once the week's deadline has passed ([spec/08](../../../../spec/08-leagues.md#the-leagues-page)).
 10. **Your own row** has a lifted ground and a bar of full ink at its left. No dot. The chase tag follows your name as a filled chip: `16 pts to 1st`, `+16 clear` when 1st, nothing when level. Overall has no chase tag.
 11. **Your leagues**: a `General` bar, then Overall, your country and your team; a `Private` bar, then your private leagues. A row holds a mark, the name, what the league is out of (`of 712,480`, `12 managers`), your rank and its move. Overall's mark is its tier crest, and its name carries the tier (`Overall · Emerald I`); the country's is its flag; the team's is its crest. A private league has no mark.
-12. **The open league** is marked in the list as your row is in the table.
+12. **The open league** is marked in the list as your row is in the table. From the season's second split a row `Overall · Split 2` stands under Overall's, with no mark: your rank in that split and its move. It opens Overall on that split's tab, and is the row marked while that tab is open (`split-rank.png`; Craig, 24 Dec 2026).
 13. **Create a league and Join a league** sit under the list, both outlined. The page has no filled key.
 14. **The foot**: Riot's notice at the left; Help, Privacy, Terms at the right.
 

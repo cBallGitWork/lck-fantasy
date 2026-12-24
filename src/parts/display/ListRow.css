@@ -1,5 +1,7 @@
 /* A ruled list row (approved/home/): the name takes the room, the figure follows, the move's chip in its own column. */
+/* In a block taller than its rows, the rows share what is over (Home's columns end level). */
 .list-row {
+  flex: 1 1 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto var(--m-list-move);
   align-items: center;

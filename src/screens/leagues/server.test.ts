@@ -9,7 +9,7 @@ import { overallTier } from "../../../convex/leagues/tiers";
 import { TIER_CUTOFFS } from "../../../shared/region";
 import { HEADS } from "../../parts";
 import { leagueName } from "../../server/leagues";
-import { pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, summaryOf, viewOf } from "./server";
+import { groupArg, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, summaryOf, viewOf } from "./server";
 import { atCap, WORDS } from "./words";
 
 const id = <T extends "leagues" | "entries">(s: string) => s as Id<T>;
@@ -110,6 +110,21 @@ describe("a table", () => {
     const starts = [scoringWeekOf({ gameweek: 4, deadline: Date.UTC(2027, 0, 20, 7, 45) }, "Europe/London")];
     const view = viewOf("new", table({ kind: "private", name: "Office Rift", startGameweek: 4, role: "maker", code: "OFF-9R3D" }, [], null), HEADS.season, undefined, starts);
     expect(view).toMatchObject({ deadlinePassed: false, tables: {}, startsOn: { week: 4, starts: "Wed 20 Jan" } });
+  });
+
+  test("spec/08, Legend and Rise: Overall opens on the group the server read, and a group's rows carry Split 2's points under its own column", () => {
+    const read = table({ kind: "overall", group: "rise" }, [{ ...row(1, true), split: 45 }, { ...row(2), split: 60 }]);
+    const rows = rowsOf(read, false);
+    expect(rows.map((r) => r.split)).toEqual([45, 60]);
+    expect(pageOf(rows, 1, PAGE_CUT, "Split 2").splitColumn).toBe("Split 2");
+    expect(pageOf(rowsOf(table({ kind: "overall", group: "all" }, [row(1)]), false), 1, PAGE_CUT, "Split 2")).not.toHaveProperty("splitColumn");
+    expect(viewOf("o", read, "Split 2", undefined, [])).toMatchObject({ kind: "overall", openGroup: WORDS.groups.rise });
+    expect(viewOf("o", table({ kind: "overall" }, []), HEADS.season, undefined, [])).toMatchObject({ openGroup: "" });
+  });
+
+  test("spec/08: with one split in the season's data, as LCK 2027's, no tab is grouped and no group is asked for", () => {
+    expect(SERVER_TABS).toMatchObject({ groupedTab: "", groups: [] });
+    expect(groupArg("Split 1", WORDS.groups.legend)).toBeUndefined();
   });
 
   test("Overall and the other general leagues open on the Season tab", () => {

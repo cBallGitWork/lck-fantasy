@@ -13,6 +13,7 @@ import { teamOf } from "../../fixtures/rosters";
 import { seriesById } from "../../fixtures/series";
 import { MANAGER, MY_WEEK3, POINTS_WEEK, SEASON, WEEK3_DEADLINE, WEEK4_SERIES, type BuffName } from "../../fixtures/week3";
 import type { MyLeagues } from "./forms";
+import { WORDS } from "./words";
 import type { CompetitionTabs, LeagueMark, LeagueSummary, LeagueView, NewTable, PrivateEntry, ScoringWeeks, Standings, StandingRow, TierPick } from "./types";
 
 const WEEK = POINTS_WEEK.week;
@@ -23,7 +24,7 @@ export const COMPETITION: CompetitionTabs = {
   tabs: ["Season", "Split 1", "Split 2"],
   seasonTab: "Season",
   groupedTab: "Split 2",
-  groups: ["Legend", "Rise", "All"],
+  groups: Object.values(WORDS.groups),
 };
 
 /** The split being played at Week 3. */
@@ -232,7 +233,7 @@ const OVERALL: Extract<LeagueView, { kind: "overall" }> = {
   deadlinePassed: true,
   openTab: COMPETITION.seasonTab,
   // Split 2 opens on your own group: the sample manager's rank, as Split 1's, puts him in Legend or Rise (spec/08).
-  openGroup: inLegend(MY_OVERALL.rank, MY_OVERALL.size) ? "Legend" : "Rise",
+  openGroup: inLegend(MY_OVERALL.rank, MY_OVERALL.size) ? WORDS.groups.legend : WORDS.groups.rise,
   tables: seasonAndThisSplit(OVERALL_STANDINGS),
   tierPicks: TIER_PICKS,
 };

@@ -57,11 +57,13 @@ sponsor; they and their lines are in [spec/14](14-following.md#cheers-and-jeers)
 - In the gameweek of a player's birthday, a cake shows by his name everywhere and a banner on his
   card. Looks only, no points. Birthdays come with the player data.
 
-## Hangul banner
+## Hangul
 
-- A manager can type a hangul version of their team name. It shows as a banner on their team
-  page in their favourite team's colours. Optional, and moderated like team names.
-- Baron Steal FC's banner, the example on Home, is 바론 스틸 FC, never 바른 (Craig, 30 Nov 2026,
-  "Yes to all").
-- The banner in team colours wins over the approved Home picture's grey text (Craig, 10 Dec
-  2026).
+- No hangul shows on any screen, in any region (Craig, 23 Dec 2026: "its just confusing and
+  extra ui"). Example: the Leagues page's title reads `Leagues`, not `Leagues 리그`, and a team, a
+  tier and a role show their English name alone.
+- Two things keep theirs: the sponsor word on each team's shirt, as artwork, and the 화이팅 in the
+  sign-up cheer ([spec/09](09-onboarding.md)).
+- So the hangul banner is gone: a manager types no hangul version of their team name, and Home and
+  the profile show the team name alone (Craig, 23 Dec 2026, over 13 Nov's banner in the favourite
+  team's colours).

@@ -11,7 +11,7 @@ export interface TestManagerGroup {
   managers: number;
 }
 
-export interface TestManagerNames {
+interface TestManagerNames {
   teamFirst: readonly string[];
   teamLast: readonly string[];
   /** Given names and the surname initials that go with them: Korean, Western. */

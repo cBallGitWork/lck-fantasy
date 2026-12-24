@@ -99,7 +99,8 @@
   .top-bar__items {
     order: 1;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12.5%, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 0;
     flex: none;
     width: calc(100% + 2 * var(--s-6));
@@ -132,6 +133,7 @@
     font-size: var(--size-head);
   }
   .top-bar__items {
+    grid-auto-flow: row;
     grid-template-columns: repeat(auto-fit, minmax(25%, 1fr));
     width: calc(100% + 2 * var(--s-4));
     margin: 0 calc(var(--s-4) * -1);
@@ -146,6 +148,10 @@
   .top-bar__region .region-badge {
     width: var(--m-region-badge-phone);
     height: var(--m-region-badge-phone);
+  }
+  /* An admin's nine: three rows of three, never one item alone on a row. */
+  .top-bar--admin .top-bar__items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .top-bar__me {
     min-height: var(--m-target-phone);

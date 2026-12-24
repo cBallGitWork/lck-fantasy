@@ -75,7 +75,6 @@ function rows(lines: Line[], chasing = false): StandingRow[] {
       rank,
       move,
       team,
-      manager,
       country: countryOf(manager),
       managerId: managerIdOf(manager),
       captain: { team: teamOf(captain), name: captain },
@@ -136,7 +135,7 @@ const PUB_LEAGUE: LeagueView = {
 };
 
 /** The row the Remove pictures pick (remove-pick, remove). */
-export const REMOVE_PICK = PUB_LEAGUE.tables.Season?.runs[0]?.find((r) => r.manager === MANAGERS.priya.name);
+export const REMOVE_PICK = PUB_LEAGUE.tables.Season?.runs[0]?.find((r) => r.managerId === managerIdOf(MANAGERS.priya.name));
 
 /** Flol Discord's first page: 86 managers, yours 14th, so the top five, a gap, then 12th to 16th (spec/08's example; `firstPage`). */
 const FLOL_DISCORD: LeagueView = {

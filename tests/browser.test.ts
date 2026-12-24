@@ -4,6 +4,7 @@
 import type { Locator, Page } from "@playwright/test";
 import type { AnyRouter } from "@tanstack/react-router";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { REGION } from "../shared/region";
 import { PAGE_FAILED, WORDS } from "../src/parts/words";
 import { moreRoles, WORDS as COMPARE_WORDS } from "../src/screens/compare/words";
 import { NEW_LEAGUE, PICTURE_LEAGUE_ID } from "../src/screens/leagues/fixtures";
@@ -53,13 +54,14 @@ test("each page opens in its region: the typed address gains `/lck`, a link keep
   expect(page.url()).toMatch(new RegExp(`^${inLck(PATHS.stats)}\\??$`));
   await followInTopBar(page, SCREEN_NAME.home);
   await drawnAt(page, PATHS.home);
-  await followInTopBar(page, SCREEN_NAME.hub);
+  // The league's own page reads as its league in the bar: `LCK` here.
+  await followInTopBar(page, REGION.name);
   await drawnAt(page, PATHS.hub);
   expect(page.url()).toBe(inLck(PATHS.hub));
   await page.goBack();
   await drawnAt(page, PATHS.home);
   expect(page.url()).toBe(inLck(PATHS.home));
-  await expect.poll(() => page.evaluate(() => document.activeElement?.textContent)).toBe(SCREEN_NAME.hub);
+  await expect.poll(() => page.evaluate(() => document.activeElement?.textContent)).toBe(REGION.name);
   await page.close();
 }, 180_000);
 

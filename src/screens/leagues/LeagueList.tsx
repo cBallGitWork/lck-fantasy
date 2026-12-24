@@ -1,17 +1,19 @@
-import { count, cx, DOT, GoLink, Hint, HINTS, MainAction, NONE, OutlinedKey, Panel, plural, RankMove, tierName } from "../../parts";
+import { count, cx, DOT, GoLink, Hint, HINTS, NONE, OutlinedKey, plural, RankMove, tierName } from "../../parts";
 import { leagueGo } from "../../paths";
 import { capReason } from "./forms";
 import "./LeagueList.css";
-import { GroupMark, LeagueMark } from "./Marks";
+import { LeagueMark } from "./Marks";
 import type { LeagueSummary, PrivateCount } from "./types";
 import { ofSize, privateCountLine, WORDS } from "./words";
 
 /**
- * Every league you're in, in the side column's panel: general (Overall with your tier, your country, your
- * team), then private, each with its mark, your rank and its move; the open one marked. The private
- * leagues scroll in place past eight, Create and Join staying in view below; at the cap both are off,
- * with the count and the reason under them, and Create is off with no week left to count from
- * (spec/08; plate.md, Parts).
+ * Every league you're in (approved/leagues/, What binds 11 to 13 and 17): a `General` bar, then Overall with your
+ * tier, your country and your team; a `Private` bar, then your private leagues. Each row holds its mark, its name,
+ * what it is out of, your rank and its move; the open one is marked as your row is in a table. The private leagues
+ * scroll in place past eight, Create and Join, both outlined, staying in view below; at the cap both are off, with
+ * the count and the reason under them, and Create is off with no week left to count from, its reason under them too
+ * (spec/08). On a narrow
+ * window a league is one line and ends in `›`.
  */
 export function LeagueList({
   leagues,
@@ -36,41 +38,35 @@ export function LeagueList({
   const off = atCap === undefined ? undefined : "";
   const row = (league: LeagueSummary) => <ListRow key={league.id} league={league} open={league.id === openId} />;
   return (
-    <Panel title={WORDS.yourLeagues} className="leagues__list">
+    <section className="leagues__list">
+      <h2 className="leagues__list-title">{WORDS.yourLeagues}</h2>
       <nav aria-label={WORDS.yourLeagues}>
         <h3 className="leagues__list-sub">{WORDS.general}</h3>
         {general.map(row)}
         <h3 className="leagues__list-sub">{WORDS.private}</h3>
-        <div className="leagues__list-scroll">
-          {mine.length > 0 ? (
-            mine.map(row)
-          ) : (
-            <p className="leagues__list-none quiet">
-              <GroupMark />
-              {WORDS.noneYet}
-            </p>
-          )}
-        </div>
+        <div className="leagues__list-scroll">{mine.length > 0 ? mine.map(row) : <p className="leagues__list-none">{WORDS.noneYet}</p>}</div>
       </nav>
       <div className="leagues__list-actions">
-        <MainAction onClick={onCreate} disabledReason={off ?? (weeksLeft ? undefined : WORDS.noWeeksLeft)}>
+        <OutlinedKey tight onClick={onCreate} disabledReason={weeksLeft ? off : ""}>
           {WORDS.create}
-        </MainAction>
-        <OutlinedKey onClick={onJoin} disabledReason={off}>
+        </OutlinedKey>
+        <OutlinedKey tight onClick={onJoin} disabledReason={off}>
           {WORDS.join}
         </OutlinedKey>
       </div>
-      {atCap && (
+      {atCap ? (
         <p className="leagues__list-cap">
           {privateCountLine(privates.count, privates.cap)}
-          <span className="quiet">{atCap}</span>
+          <span>{atCap}</span>
         </p>
+      ) : (
+        !weeksLeft && <p className="leagues__list-cap">{WORDS.noWeeksLeft}</p>
       )}
-    </Panel>
+    </section>
   );
 }
 
-/** A league's line: its mark and name, Overall's with your tier; your rank and its move; its size under. Before gameweek 1's first series is final, no rank (spec/08). */
+/** A league's row: its mark and name, Overall's with your tier; your rank and its move; what it is out of. Before gameweek 1's first series is final, no rank (spec/08). */
 function ListRow({ league, open }: { league: LeagueSummary; open: boolean }) {
   const { mark, rank, size } = league;
   // Overall's tier carries its hover, as Home's does (spec/12, Words); the row is the key, so the link takes the tap.
@@ -92,13 +88,18 @@ function ListRow({ league, open }: { league: LeagueSummary; open: boolean }) {
   const unrankedOverall = !ranked && mark.kind === "tier";
   return (
     <GoLink go={leagueGo(league.id)} className={cx("leagues__list-row", open && "leagues__list-row--on")} current={open}>
-      <span className="leagues__list-name">
+      <span className="leagues__list-mark">
         <LeagueMark mark={mark} />
-        {name}
       </span>
-      <b className="num">{unrankedOverall ? "" : !ranked ? NONE : count(rank)}</b>
+      <span className="leagues__list-name">{name}</span>
+      <b className="leagues__list-rank num">{unrankedOverall ? "" : !ranked ? NONE : count(rank)}</b>
       <span className="leagues__list-move">{!unrankedOverall && <RankMove move={league.move} />}</span>
-      {(isPrivate || ranked) && <small>{isPrivate ? plural(size, WORDS.manager) : ofSize(count(size))}</small>}
+      {(isPrivate || ranked) && <small className="leagues__list-of num">{isPrivate ? plural(size, WORDS.manager) : ofSize(count(size))}</small>}
+      {!open && (
+        <span className="leagues__list-go" aria-hidden="true">
+          ›
+        </span>
+      )}
     </GoLink>
   );
 }

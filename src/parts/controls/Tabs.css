@@ -50,7 +50,10 @@
   .tabs--display {
     gap: var(--s-5);
   }
+  /* A short name (Help) is still a full phone target across. */
   .tabs--display .tabs__tab {
+    justify-content: center;
+    min-width: var(--m-target-phone);
     font-size: var(--size-sub);
   }
 }

@@ -5,7 +5,7 @@ import { savedOrRefused } from "../../parts";
 import { MyWeek } from "../../server/MyWeek";
 import type { Refusal } from "../../server/week";
 import { slotOf, type PickView } from "./rules";
-import { PickTeamPage } from "./PickTeamView";
+import { PickTeamPage } from "./PickTeamPage";
 import { dataOf, refusedLine, sentTeam, teamOf } from "./server";
 import { SAVE_FAILED, WORDS } from "./words";
 

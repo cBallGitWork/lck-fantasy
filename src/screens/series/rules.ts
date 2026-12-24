@@ -1,10 +1,13 @@
 // Events, the Series page's first tab (spec/12, Series page; approved/series/1440.png): a row an event
-// somebody earned, as FPL lists a finished match's, each team's names either side of it.
+// somebody earned, as FPL lists a finished match's, each team's names either side of it; and who won a game.
 
 import { LINE, type LineWord } from "../../fixtures/week3";
 import type { MarkKind } from "./LineMark";
-import type { CoachLine, Person, PlayedSeries, TeamSheet } from "./types";
+import type { CoachLine, Game, Person, PlayedSeries, TeamSheet } from "./types";
 import { EVENT } from "./words";
+
+/** Whether the team won the game; one still played, or whose winner isn't known yet, nobody has. */
+export const gameWon = (game: Game, code: string) => "winner" in game && game.winner === code;
 
 /** An event: the scoring line it lists, its word and mark; `final` waits for the series to be final while live (spec/11). */
 export interface EventKind {

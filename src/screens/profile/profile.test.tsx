@@ -5,11 +5,12 @@ import { HangulBanner, teamBanner } from "../../parts";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { PROFILE, type ProfileData } from "./fixtures";
 import { WORDS } from "./words";
-import { nextFollow, Profile, type ProfileTab } from ".";
+import { ProfilePage, type ProfileTab } from "./ProfilePage";
+import { nextFollow } from "./rules";
 import { ProfileSide } from "./ProfileSide";
 
 const page = (tab: ProfileTab, data: ProfileData = PROFILE, week?: number) => (
-  <Profile data={data} account={SAMPLE_MANAGER.teamName} initialTab={tab} initialWeek={week} />
+  <ProfilePage data={data} account={SAMPLE_MANAGER.teamName} initialTab={tab} initialWeek={week} />
 );
 
 // Her tier by her name, from the tier function: 21,804th of the shared Overall's 712,480 is the top

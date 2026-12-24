@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { expectInOrder, noop, text } from "../../testing/render";
 import { DeleteSheet } from "./DeleteSheet";
 import { BROWSER_ZONE, DELETE_ROWS, OTHER_TEAM, SAVED } from "./fixtures";
-import { SettingsPage } from "./index";
+import { SettingsPage } from "./SettingsPage";
 import type { Deleting } from "./rules";
 
 const sheet = (deleting: Deleting, otherTeam?: string) =>

@@ -2,7 +2,7 @@
 import { expect, test } from "vitest";
 import { html } from "../../testing/render";
 import { HOME_IDLE, HOME_LIVE } from "./fixtures";
-import { HomePage } from "./index";
+import { HomePage } from "./HomePage";
 
 test("the hangul is a banner in the favourite team's colours, T1's, not grey text (spec/13-korean-touches.md:62-68; UI-350)", () => {
   for (const data of [HOME_IDLE, HOME_LIVE]) {

@@ -7,7 +7,7 @@ import { SignedOutPage } from "../../app/router";
 import { MEMBERS_ONLY, membersOnly, PATHS, pathTo, seriesGo } from "../../paths";
 import { NO_SIGN_IN } from "../../parts";
 import { htmlAt, noop, plain, text } from "../../testing/render";
-import { Profile } from "../profile";
+import { ProfilePage } from "../profile/ProfilePage";
 import { PROFILE } from "../profile/fixtures";
 import { SignedOutWindow } from "./SignedOutWindow";
 import { WORDS } from "./words";
@@ -50,7 +50,7 @@ test("with the sign-in still loading, or no Convex, a manager's page shows as be
 });
 
 test("a profile seen signed out shows Follow, the window shut until Follow is pressed", () => {
-  const out = text(<Profile data={{ ...PROFILE, manager: { ...PROFILE.manager, follow: "follow" } }} account={null} signedOut />);
+  const out = text(<ProfilePage data={{ ...PROFILE, manager: { ...PROFILE.manager, follow: "follow" } }} account={null} signedOut />);
   expect(out).toContain("Follow");
   expect(out).not.toContain(WORDS.signedOutTitle);
 });

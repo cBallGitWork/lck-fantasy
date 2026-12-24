@@ -6,7 +6,7 @@ import { ROSTERS } from "../../fixtures/rosters";
 import { seriesById } from "../../fixtures/series";
 import { bestOf } from "../../parts";
 import { sum } from "../../../shared/sum";
-import { gameWon } from "./games";
+import { gameWon } from "./rules";
 import { isBench, ROLE_KEYS, type RoleKey } from "../../rift";
 import type { CoachCell, GameCell, Person, PlayedSeries, PlayerLine, Roster, SeriesWhen } from "./types";
 

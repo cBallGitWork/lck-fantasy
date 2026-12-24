@@ -1,10 +1,21 @@
 import { photoOf } from "../../fixtures/photos";
-import { money, NONE, oneDecimal } from "../../parts";
+import { opponent, seriesOf } from "../../fixtures/series";
+import type { Series } from "../../fixtures/week3";
+import { against, money, NONE, oneDecimal } from "../../parts";
 import { BENCH_SLOTS, BenchBar, benchPlace, BenchTile, flexPlays, Lineup, LineupCard, LINEUP_ORDER, RIFT_SLOTS, Rift, Tile, type LineupCardProps } from "../../rift";
 import type { PickPlayer } from "./fixtures";
-import { fixtureLine, markOf, type ViewProps } from "./format";
-import { swapIds } from "./rules";
+import { swapIds, type PickState } from "./rules";
+import type { ViewProps } from "./types";
 import { WORDS } from "./words";
+
+/** The week's opponents on one line, as FPL's fixtures: `v KT, GEN`; `—` with none. */
+function fixtureLine(series: readonly Series[], team: string): string {
+  const opponents = seriesOf(series, team).map((s) => opponent(s, team));
+  return opponents.length > 0 ? against(opponents) : NONE;
+}
+
+/** C or nothing, from the draft: both Captains wear C under Double Captain (spec/04). */
+const markOf = (state: PickState, id: string) => (state.draft.captain === id || state.draft.secondCaptain === id ? "C" : undefined);
 
 /** The starter in each slot, in the broadcast's order. */
 const starters = ({ data, state }: ViewProps) =>

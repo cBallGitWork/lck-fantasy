@@ -6,7 +6,7 @@ import { expectDeadlinePart, expectInOrder, html, noop, text } from "../../testi
 import { blockedStorage, keptStorage, stubStorage } from "../../testing/storage";
 import { DeleteSheet } from "./DeleteSheet";
 import { BROWSER_ZONE, DEADLINE_AT, DELETE_ROWS, DRAFT, NAME_MAX, REMINDER_HOURS, SAVED } from "./fixtures";
-import { SettingsPage } from "./index";
+import { SettingsPage } from "./SettingsPage";
 import { canSave, changedFields, counter, dirtyTabs, keepTheme, keptTheme, THEMES, type SettingsTab, type SettingsValues } from "./rules";
 import { changeLine, hoursBefore } from "./words";
 

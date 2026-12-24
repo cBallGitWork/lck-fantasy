@@ -1,4 +1,4 @@
-import { gameWon } from "./games";
+import { gameWon } from "./rules";
 import type { CSSProperties, ReactNode } from "react";
 import { cx, LiveTag, NONE, outcome, pointsOf, signed } from "../../parts";
 import { ROLE_KEYS, type RoleKey } from "../../rift";

@@ -5,7 +5,7 @@ import { weekStarts } from "../../parts";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
 import { WORDS } from "./words";
 import { CARD_FROM_PICK_TEAM, CARD_FROM_POINTS, CARD_WITH_NEWS, WEEK4_BEFORE_GAMES } from "./fixtures";
-import { PlayerCardPage } from ".";
+import { PlayerCardPage } from "./PlayerCardPage";
 
 const HEAD = ["Mid · T1", "Faker", "이상혁", "Lee Sang-hyeok"];
 const STRIP_NEXT = ["W4 · Wed · Bo3", "v KT", "W4 · Sat · Bo3", "v GEN", "W5 · Thu · Bo3", "v BRO"];

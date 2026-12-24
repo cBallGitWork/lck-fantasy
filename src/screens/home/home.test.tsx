@@ -11,7 +11,7 @@ import { POINTS_FIXTURE } from "../points/fixtures";
 import { FeedRow } from "./Band";
 import { HOME_BOOST, HOME_BOOST_LIVE, HOME_COACH_DIFF, HOME_IDLE, HOME_LIVE } from "./fixtures";
 import { LineupPanel } from "./LineupPanel";
-import { HomePage } from "./index";
+import { HomePage } from "./HomePage";
 import type { HomeData } from "./types";
 
 // Home's one line saying what Flol is, under the head (spec/12, Home; Craig, 30 Nov 2026).

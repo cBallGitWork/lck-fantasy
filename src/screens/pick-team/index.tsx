@@ -5,7 +5,8 @@ import { VIEWS as BOARD_VIEWS } from "../../rift";
 import { previewNow } from "../../fixtures/weeks";
 import { PICK_TEAM_DATA, PICK_TEAM_STATES } from "./fixtures";
 import { slotOf, type PickView } from "./rules";
-import { PickTeamPage, VIEWS } from "./PickTeamView";
+import { PickTeamPage } from "./PickTeamPage";
+import { VIEWS } from "./PickTeamView";
 import { ServerPickTeam } from "./ServerPickTeam";
 
 /** The view shared with Points and Perfect game, as Pick Team names it. */

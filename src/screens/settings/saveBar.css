@@ -1,0 +1,110 @@
+/* Settings' save bar (docs/design/approved/settings/, What binds 10 and 16). Every value is a token. */
+/* The save bar (What binds 10), pinned to the window's foot, a rule over it: the changes, Save, then past a thin
+   upright rule Reset as a plain word. */
+.settings__save {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 5;
+  min-height: var(--m-settings-save-bar);
+  background:
+    linear-gradient(var(--bar), var(--bar)),
+    var(--ground) fixed;
+  border-top: var(--m-rule-heavy) solid var(--ink);
+}
+.settings__save-in {
+  display: flex;
+  min-height: var(--m-settings-save-bar);
+  padding: 0 var(--s-7);
+}
+.settings__save-group {
+  display: flex;
+  flex: 0 0 calc(100% - var(--m-settings-save-side));
+  align-items: center;
+  gap: var(--s-5);
+  min-width: 0;
+}
+.settings__save-line {
+  font-size: var(--size-lead);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-mid);
+}
+/* The count and the names each hold together; a narrow window breaks between them first. */
+.settings__save-line span {
+  display: inline-block;
+}
+/* Save, the frame's filled key under the page's own classes: its width in the bar, and the bar's height of key. */
+.settings__save .settings__save-main {
+  flex: 0 1 var(--m-settings-save-key);
+}
+.settings__save .settings__save-key {
+  height: var(--m-settings-save-key-h);
+  padding: 0 var(--s-4);
+  font-size: var(--size-lead);
+  line-height: var(--lh-tight);
+}
+.settings__save-apart {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  margin: var(--s-3) 0 var(--s-3) auto;
+  padding-left: var(--s-6);
+  border-left: var(--m-rule) solid var(--rule);
+}
+.settings__reset {
+  min-height: var(--m-target);
+  font-weight: var(--w-bold);
+  white-space: nowrap;
+}
+/* The page's foot ends clear of the bar (the frame's `footClassName`, while the bar shows). */
+footer.settings__foot {
+  margin-bottom: var(--m-settings-save-bar);
+}
+
+/* A window narrower than the top bar's one row: 32 each side, and the bar's keys take the width. */
+@media (max-width: 1240px) {
+  .settings__save-in {
+    padding: 0 var(--s-6);
+  }
+  .settings__save-group {
+    flex: 1;
+  }
+}
+/* The phone: one row at the foot of the screen. */
+@media (max-width: 600px) {
+  /* The save bar: one row, the changes on two lines, Save taking the middle, the upright rule, Reset. */
+  .settings__save,
+  .settings__save-in {
+    min-height: var(--m-settings-save-bar-phone);
+  }
+  .settings__save-in {
+    padding: 0 var(--s-3);
+  }
+  .settings__save-group {
+    gap: var(--s-3);
+  }
+  .settings__save-line {
+    font-size: var(--size-sub);
+    line-height: var(--lh-snug);
+  }
+  .settings__save-line span {
+    display: block;
+  }
+  .settings__save .settings__save-main {
+    flex: 1;
+  }
+  .settings__save .settings__save-key {
+    height: var(--m-target-phone);
+    font-size: var(--size-body);
+  }
+  .settings__save-apart {
+    margin: var(--s-1) 0;
+    padding-left: var(--s-3);
+  }
+  .settings__reset {
+    min-width: var(--m-target-phone);
+    min-height: var(--m-target-phone);
+  }
+  footer.settings__foot {
+    margin-bottom: var(--m-settings-save-bar-phone);
+  }
+}

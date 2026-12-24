@@ -220,6 +220,36 @@ export const measure = {
   /** The Overall line's tier crest, on Home's head and on a phone. */
   overallCrest: 106,
   overallCrestPhone: 50,
+  /** Stats (approved/stats/): the deadline at the head's right; the tabs' row, and on a phone; the list's head and
+   *  a row; a crest in a row; each column, the three widths a line's count takes among them; then the phone: the
+   *  deadline's band, a role's cell in the strip, a row and its price, move and Form, the least a filter's key is
+   *  across (four fit the picture's 390), and an opened row's pair. */
+  statsDue: 355,
+  statsBar: 68,
+  statsBarPhone: 46,
+  statsHead: 52,
+  statsRow: 46,
+  statsCrest: 24,
+  statsColRank: 46,
+  statsColRole: 34,
+  statsColName: 252,
+  statsColPrice: 78,
+  statsColMove: 66,
+  statsColForm: 58,
+  statsColOwned: 70,
+  statsColPts: 84,
+  statsColGames: 66,
+  statsColCount: 48,
+  statsColCountMid: 76,
+  statsColCountWide: 92,
+  statsPhoneBand: 58,
+  statsPhoneRole: 58,
+  statsPhoneRow: 62,
+  statsPhonePrice: 53,
+  statsPhoneMove: 44,
+  statsPhoneForm: 62,
+  statsPhoneKey: 82,
+  statsPhonePair: 30,
   /** Leagues (approved/leagues/): the side column; the head's league name and figure on the backdrop, and the head on a
    *  phone; a key in the league's header and the two under the list; a table's row, its head row and its Rank, move,
    *  Captain, week and Total columns, a team's and manager's and the least it keeps, a podium square and a Captain's crest; a row of
@@ -254,6 +284,26 @@ export const measure = {
   leaguesListFlagPhone: 30,
   leaguesListScroll: 800,
   leaguesListScrollPhone: 352,
+  /** Live (approved/live/): the panel's column beside the stream; the head's total with Average and Highest, and on
+   *  a phone; the scorebug and its crests, and on a phone; a crest on the video, and on a phone; a row of a player in
+   *  the live series, in a window narrower than the top bar's one row, and on a phone; a row of the rest of your
+   *  week, and on a phone; the shirt tile of a live row and its shirt. */
+  liveSide: 420,
+  liveStatus: 136,
+  liveStatusPhone: 104,
+  liveBug: 44,
+  liveBugPhone: 32,
+  liveCrest: 40,
+  liveCrestPhone: 28,
+  liveScreenCrest: 92,
+  liveScreenCrestPhone: 52,
+  liveRow: 88,
+  liveRowNarrow: 72,
+  liveRowPhone: 62,
+  liveRest: 71,
+  liveRestPhone: 58,
+  liveTile: 64,
+  liveShirt: 58,
   /** Following (approved/following/): the column beside the feed; a feed row's lead (the series, or the transfers) and
    *  its key, and the key on a phone; a deadline row's swaps, a swap's row, the player out's column and the gain's chip;
    *  a received cheer's kind, and on a phone. */

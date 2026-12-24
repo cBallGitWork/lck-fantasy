@@ -11,12 +11,16 @@ const CRESTS = byFileName(import.meta.glob<string>("../../../data/*/crests/*.svg
 /** The teams whose crest would sink into their region's ground, as each competition's data marks them (`crestOnDisc`). */
 const ON_DISC: ReadonlySet<string> = new Set([...lck.teams, ...lec.teams].filter((team) => team.crestOnDisc).map((team) => team.code));
 
+/** The teams whose crest shows on their region's ground but would sink into a dark block, as the video (`crestOnDark`). */
+const ON_DARK: ReadonlySet<string> = new Set([...lck.teams, ...lec.teams].filter((team) => "crestOnDark" in team && team.crestOnDark).map((team) => team.code));
+
 /**
  * A team's crest at a theme measure (docs/design/approved/crests/, lec-crests/); a dashed round box with its code where none
  * is drawn yet. One that would sink into its region's ground sits on a pale disc (plate.md, Rules 5): the box stays the
- * measure, the disc reaches a little past it and the crest sits a little inside.
+ * measure, the disc reaches a little past it and the crest sits a little inside. `onDark` is a crest on a dark block
+ * (Live's video): one that would sink there takes the disc too (approved/live/, What binds 15).
  */
-export function Crest({ team, size = "crest" }: { team: string; size?: MeasureKey }) {
+export function Crest({ team, size = "crest", onDark = false }: { team: string; size?: MeasureKey; onDark?: boolean }) {
   const box = { width: measureVar(size), height: measureVar(size) };
   const url = CRESTS[team];
   if (!url) {
@@ -27,7 +31,7 @@ export function Crest({ team, size = "crest" }: { team: string; size?: MeasureKe
     );
   }
   const alt = `${team} crest`;
-  if (!ON_DISC.has(team)) return <img className="crest" src={url} alt={alt} style={box} />;
+  if (!ON_DISC.has(team) && !(onDark && ON_DARK.has(team))) return <img className="crest" src={url} alt={alt} style={box} />;
   return (
     <span className="crest-disc" style={box}>
       <img className="crest crest--on-disc" src={url} alt={alt} />

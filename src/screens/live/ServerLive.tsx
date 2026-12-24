@@ -26,7 +26,7 @@ export function ServerLive({ picker }: { picker: Picker }) {
   const stage = onStage(games);
   if (!stage?.live) return <Waiting mine={mine} week={mine.week} games={games} figures={figures} picker={picker} />;
   const Page = stage.live.down ? LiveDown : LiveNow;
-  return <Page account={mine.teamName} bug={liveBug(stage, stage.live.game, mine.week)} panel={panelOf(mine.week, games, figures)} picker={picker} />;
+  return <Page account={mine.teamName} bug={liveBug(stage, stage.live.game, mine.week)} panel={panelOf(mine.week, games, figures, browserZone())} picker={picker} />;
 }
 
 /** Nothing live: the countdown to the next series, which may be the next gameweek's. */
@@ -43,7 +43,7 @@ function Waiting({ mine, week, games, figures, picker }: { mine: MyPoints; week:
       account={mine.teamName}
       next={next && nextSeries(next, inWeek && week, zone, now())}
       last={last && lastBug(last, week, zone)}
-      panel={panelOf(week, games, figures)}
+      panel={panelOf(week, games, figures, zone)}
       picker={{ ...picker, streams: IDLE_STREAMS }}
     />
   );

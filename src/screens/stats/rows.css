@@ -1,0 +1,258 @@
+/* Stats' list on a phone (docs/design/approved/stats/, What binds 18 and 19): rows, never the table squeezed.
+   Every value is a theme token. It loads after list.css, whose table it lays out again. */
+
+@media (max-width: 600px) {
+  /* The list is rows, never the table squeezed (What binds 18): rank, role icon, the player; under him his price,
+     its move (its place kept where there is none), Form and Owned; the sorted figure large in its bar at the row's
+     end, then the arrow. */
+  .stats__table,
+  .stats__table tbody {
+    display: block;
+  }
+  .stats__table thead,
+  .stats__table colgroup {
+    display: none;
+  }
+  .stats__table tbody {
+    border-top: var(--m-rule) solid var(--rule);
+  }
+  .stats__table tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--s-6) var(--s-5) var(--m-stats-phone-price) var(--m-stats-phone-move) minmax(calc(var(--s-5) + var(--s-1)), var(--m-stats-phone-form)) minmax(calc(var(--s-6) + var(--s-1)), 1fr) var(--s-7) var(--m-role-icon-small);
+    grid-template-areas:
+      "rank role who who who who sorted open"
+      "rank role price move form owned sorted open";
+    grid-template-rows: 1fr 1fr;
+    align-items: center;
+    row-gap: var(--s-1);
+    height: var(--m-stats-phone-row);
+    border-bottom: var(--m-rule) solid var(--rule);
+  }
+  /* A coach's row has no role icon (What binds 12), so no track for one. */
+  .stats__table--coaches tr {
+    grid-template-columns: var(--s-6) var(--m-stats-phone-price) var(--m-stats-phone-move) minmax(calc(var(--s-5) + var(--s-1)), var(--m-stats-phone-form)) minmax(calc(var(--s-6) + var(--s-1)), 1fr) var(--s-7) var(--m-role-icon-small);
+    grid-template-areas:
+      "rank who who who who sorted open"
+      "rank price move form owned sorted open";
+  }
+  .stats__table td {
+    display: none;
+    height: auto;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  .stats__table .stats__rank {
+    display: block;
+    grid-area: rank;
+    padding: 0 0 0 var(--s-2);
+    font-size: var(--size-label);
+  }
+  .stats__table .stats__role {
+    display: block;
+    grid-area: role;
+    padding: 0;
+  }
+  .stats__table td.stats__who {
+    display: block;
+    grid-area: who;
+    align-self: end;
+    min-width: 0;
+  }
+  /* No crest in a phone's row. */
+  .stats__crest {
+    display: none;
+  }
+  .stats__team-bar {
+    font-size: var(--m-role-icon-small);
+  }
+  .stats__name {
+    z-index: 1;
+    width: fit-content;
+    max-width: 100%;
+  }
+  .stats__table .stats__price,
+  .stats__table .stats__move-cell,
+  .stats__table .stats__form,
+  .stats__table .stats__owned {
+    display: block;
+    align-self: start;
+    font-size: var(--size-label);
+    line-height: var(--lh-body);
+  }
+  .stats__table .stats__price {
+    grid-area: price;
+    text-align: left;
+  }
+  .stats__table .stats__move-cell {
+    grid-area: move;
+  }
+  .stats__table .stats__form {
+    grid-area: form;
+    text-align: left;
+  }
+  /* Form and Owned carry their words here, so they sit a step smaller and never meet. Each is one line that
+     wraps and shows its first: on the narrowest phone, where the two can't both be worded, the word drops to
+     the line under, out of sight, and the figure keeps its place. */
+  .stats__table .stats__form,
+  .stats__table .stats__owned {
+    display: flex;
+    flex-wrap: wrap;
+    height: calc(var(--size-small) * var(--lh-body));
+    overflow: hidden;
+    font-size: var(--size-small);
+  }
+  /* Form's word comes first, so the row runs backwards from its left end and the figure is the line's first. */
+  .stats__table .stats__form {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+  .stats__form .stats__phone {
+    order: 1;
+  }
+  /* Every row's figure asks the same room, so a word drops in all of them or in none. */
+  .stats__worded {
+    min-width: calc(var(--s-5) + var(--s-1) / 2);
+  }
+  .stats__owned .stats__worded {
+    text-align: right;
+  }
+  .stats__table .stats__owned {
+    grid-area: owned;
+    justify-content: flex-end;
+    padding-right: calc(var(--s-1) / 2);
+  }
+  .stats__move {
+    padding: calc(var(--s-1) / 2) var(--s-1);
+    font-size: var(--size-small);
+  }
+  .stats__move::before {
+    margin-right: calc(var(--s-1) / 2);
+  }
+  .stats__phone {
+    display: inline;
+    font-weight: var(--w-regular);
+    white-space: pre;
+  }
+  /* The sorted figure follows the Sort key: whichever column it is stands in the bar. */
+  .stats__table td.stats__sorted:not(.stats__sub) {
+    grid-area: sorted;
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    font-size: var(--size-head);
+    line-height: var(--lh-tight);
+    text-align: center;
+  }
+  /* Sorted by a figure on the line under the name, that line stays whole (What binds 18): the figure keeps its place
+     and its words there, and stands again in the bar, over the bar's track at the row's end. */
+  .stats__table td.stats__sub.stats__sorted,
+  .stats__table .stats__row--mine td.stats__sub.stats__sorted {
+    background: none;
+    font-family: inherit;
+    font-size: var(--size-small);
+    font-weight: var(--w-semi);
+    letter-spacing: inherit;
+  }
+  .stats__table td.stats__price.stats__sorted,
+  .stats__table .stats__row--mine td.stats__price.stats__sorted {
+    font-size: var(--size-label);
+    font-weight: var(--w-bold);
+  }
+  .stats__big {
+    position: absolute;
+    top: 0;
+    right: var(--m-role-icon-small);
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: var(--s-7);
+    background: var(--bar);
+    pointer-events: none;
+    font-family: var(--font-display);
+    font-size: var(--size-head);
+    font-weight: var(--w-black);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--track-head);
+  }
+  /* A price is the longest of them: small, in the body's face, so it stays in the bar. */
+  .stats__price .stats__big {
+    font-family: inherit;
+    font-size: var(--size-small);
+    font-weight: var(--w-heavy);
+    letter-spacing: inherit;
+  }
+  /* A row's key: the arrow at its end, and all of the row opens it; the name, over it, still opens his card. */
+  .stats__open {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
+    font-size: var(--size-head);
+    font-weight: var(--w-heavy);
+    line-height: var(--lh-tight);
+  }
+  .stats__open span {
+    display: grid;
+    place-items: center;
+    width: var(--m-role-icon-small);
+  }
+  .stats__open[aria-expanded="true"] span {
+    transform: rotate(90deg);
+  }
+  /* Yours, on a row: the bar and the lifted ground belong to the whole row. */
+  .stats__table .stats__row--mine {
+    background: var(--mine);
+    box-shadow: inset var(--s-1) 0 0 var(--ink);
+  }
+  .stats__table .stats__row--mine td,
+  .stats__table .stats__row--mine td:first-child {
+    background: none;
+    box-shadow: none;
+  }
+  .stats__table .stats__row--mine td.stats__sorted {
+    background: var(--bar);
+  }
+  /* The opened row (What binds 19): the figures the row leaves out, as label and figure pairs two across. */
+  .stats__table .stats__row--open {
+    border-bottom: 0;
+  }
+  .stats__table .stats__more {
+    display: block;
+    height: auto;
+    padding: 0 0 var(--s-3) calc(var(--s-6) + var(--s-5));
+  }
+  .stats__table .stats__more td {
+    display: block;
+  }
+  .stats__table--coaches .stats__more {
+    padding-left: var(--s-6);
+  }
+  .stats__pairs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s-4);
+  }
+  .stats__pair {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--m-stats-phone-pair);
+    border-top: var(--m-rule) solid var(--rule);
+    font-size: var(--size-label);
+    font-weight: var(--w-regular);
+    line-height: var(--lh-tight);
+    white-space: nowrap;
+  }
+  .stats__pair dd {
+    font-size: var(--size-sub);
+    font-weight: var(--w-heavy);
+  }
+  .stats__pair dd.stats__zero {
+    font-weight: var(--w-regular);
+  }
+}

@@ -18,6 +18,15 @@ interface Pick {
   mark?: Mark;
   /** His week points, the Captain ×1.5 included; unset with no game yet. */
   points?: number;
+  /** The Captain's sum, written once under his figure (`17 × 1.5`): his week before the multiplier, and the multiplier. */
+  sum?: { before: number; by: number };
+}
+
+/** One of a player's series in the week, from his team's side: its day, the other team, and the result once it is played. */
+export interface WeekSeries {
+  day: string;
+  opponent: string;
+  score?: Score;
 }
 
 /** One of your players in the panel's series: this series' games beneath his name. */
@@ -32,8 +41,10 @@ export interface PanelPlayer extends Pick {
   won?: number;
 }
 
-/** The rest of your week: one row each. */
-export type RestPlayer = Pick;
+/** The rest of your week: one row each, his week's series beneath his name. */
+export interface RestPlayer extends Pick {
+  series?: WeekSeries[];
+}
 
 export interface WeekTotal {
   week: number;
@@ -47,7 +58,7 @@ export interface WeekTotal {
 
 export interface Panel {
   week: WeekTotal;
-  /** The series the panel's players are in; the scorebug carries its score. None before the week's first. */
+  /** The series the panel's players are in; the head's scorebug names it. None before the week's first. */
   series?: { home: string; away: string };
   players: PanelPlayer[];
   rest: RestPlayer[];
@@ -57,8 +68,8 @@ interface Bug {
   home: string;
   away: string;
   score: Score;
-  /** `Bo3`, where it is known. */
-  format?: string;
+  /** The series' length in games, where it is known: `Best of 3`. */
+  bestOf?: number;
   /** `Split 1 Week 3`. */
   stage: string;
 }
@@ -82,7 +93,8 @@ export interface NextSeries {
   day: string;
   /** Unset for one in a later gameweek. */
   stage?: string;
-  format?: string;
+  /** The series' length in games, where it is known: `Best of 3`, as the head. */
+  bestOf?: number;
   local: string;
   countdown: Countdown;
 }

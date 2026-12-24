@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { beyondStrip, BirthdayBanner, Cake, Hangul, money, inOut, LinkGo, oneDecimal, ordinal, OutlinedKey, pct, placeOf, PlayerPhoto, pointsOf, PriceMove, SeriesStrip, TabPanel, Tabs, Tag } from "../../parts";
+import { beyondStrip, BirthdayBanner, Cake, Hangul, money, inOut, LinkGo, oneDecimal, orNone, ordinal, OutlinedKey, pct, placeOf, PlayerPhoto, pointsOrNone, PriceMove, SeriesStrip, TabPanel, Tabs, Tag } from "../../parts";
 import type { Go } from "../../paths";
 import { markKey, ROLE_NAME } from "../../rift";
 import type { CardActions, CardTab, CardTransfer, PlayerCardData } from "./card";
@@ -63,12 +63,12 @@ export function PlayerCard({
             <Cake name={card.name} />
             <Hangul className="player-card__hangul">{card.hangul}</Hangul>
           </h1>
-          <p className="player-card__quiet quiet">{card.legalName}</p>
+          {card.legalName && <p className="player-card__quiet quiet">{card.legalName}</p>}
         </div>
         <div className="player-card__side">
           <p className="player-card__hero">
-            <b className="num">{pointsOf(card.season.points)}</b>
-            <span className="player-card__quiet quiet">{seasonPlace(placeOf(card.season.place, card.season.field))}</span>
+            <b className="num">{pointsOrNone(card.season.points)}</b>
+            {card.season.place !== null && <span className="player-card__quiet quiet">{seasonPlace(placeOf(card.season.place, card.season.field))}</span>}
           </p>
           <div className="player-card__actions">
             {actions && <PickTeamKeys actions={actions} />}
@@ -83,12 +83,12 @@ export function PlayerCard({
           {WORDS.price} <PriceMove money={card.priceMove} />
         </span>
         <span className="player-card__quiet quiet">
-          <b className="player-card__figure num">{oneDecimal(card.form)}</b>
-          {formPlace(ordinal(card.formPlace))}
+          <b className="player-card__figure num">{orNone(card.form, oneDecimal)}</b>
+          {card.formPlace !== null && formPlace(ordinal(card.formPlace))}
         </span>
         <span className="player-card__quiet quiet">
-          <b className="player-card__figure num">{pct(card.ownedPct)}</b>
-          {ownedPlace(ordinal(card.ownedPlace))}
+          <b className="player-card__figure num">{orNone(card.ownedPct, pct)}</b>
+          {card.ownedPlace !== null && ownedPlace(ordinal(card.ownedPlace))}
         </span>
         {card.transfers && <span className="player-card__quiet quiet">{transfersThisWeek(inOut(card.transfers.in, card.transfers.out))}</span>}
       </div>
@@ -110,7 +110,7 @@ export function PlayerCard({
 function PickTeamKeys({ actions }: { actions: CardActions }) {
   return (
     <>
-      <OutlinedKey onClick={() => actions.onMark("C")}>{markKey("C", actions.mark === "C")}</OutlinedKey>
+      {actions.starter && <OutlinedKey onClick={() => actions.onMark("C")}>{markKey("C", actions.mark === "C")}</OutlinedKey>}
       <OutlinedKey onClick={actions.onSwap}>{WORDS.swap}</OutlinedKey>
       <OutlinedKey onClick={actions.onTransferOut}>{WORDS.transferOut}</OutlinedKey>
     </>

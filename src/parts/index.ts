@@ -59,6 +59,7 @@ export {
   plural,
   pointsOf,
   pointsOrNone,
+  orNone,
   result,
   score,
   seriesResult,

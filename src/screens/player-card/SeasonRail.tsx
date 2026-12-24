@@ -1,4 +1,4 @@
-import { perGame, signed, Table } from "../../parts";
+import { orNone, perGame, signed, Table } from "../../parts";
 import type { PlayerCardData } from "./card";
 import { gamesCount, WORDS } from "./words";
 
@@ -17,7 +17,7 @@ export function SeasonRail({ season }: { season: PlayerCardData["season"] }) {
           { key: "line", head: "", cell: (l) => l.line },
           { key: "total", head: WORDS.total, figure: true, cell: (l) => l.total },
           { key: "perGame", head: WORDS.perGame, figure: true, cell: (l) => <span className="player-card__quiet quiet">{perGame(l.total, season.games)}</span> },
-          { key: "points", head: WORDS.pts, figure: true, cell: (l) => <b>{signed(l.points)}</b> },
+          { key: "points", head: WORDS.pts, figure: true, cell: (l) => <b>{orNone(l.points, signed)}</b> },
         ]}
       />
     </aside>

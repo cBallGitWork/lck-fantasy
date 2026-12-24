@@ -1,0 +1,203 @@
+// A player's or coach's card off the server (#891): his row in Stats' season, his series, his team's series to
+// come and this week's games, in the shapes both cards share. Pure, so it is tested without a deployment.
+import type { SeasonSchedule } from "../../convex/gameweeks/seasonSchedule";
+import type { PickSeriesPoints, SeasonStats, StatsPick } from "../../convex/gameweeks/weekStats";
+import { pickKey, type Pick } from "../../convex/squads/squad";
+import { WON_PER_M } from "../../shared/money";
+import { SEASON_DATA } from "../../shared/region";
+import { momentIn, sum, type Score } from "../parts";
+import { RIFT_SLOT_OF, type PersonRole } from "../rift";
+import { rowsOf } from "../screens/lck-hub/server";
+import type { ShownGame, ShownPick, ShownSeries, ShownWeek } from "./liveWeek";
+import { pageId, type ServerWeek } from "./week";
+
+/** The games of a series that count, as the season's data holds it (spec/05). */
+export const BEST_GAMES = SEASON_DATA.settings.scoring.series.bestGames;
+
+/** Won as m. */
+const inM = (won: number) => won / WON_PER_M;
+
+/** The pick a card's address names: a player by his handle, `faker`; a coach by his team's code, `t1`. */
+export const pickAt = (stats: SeasonStats, id: string, coach: boolean): StatsPick | undefined =>
+  stats.picks.find((pick) => (pick.role === "coach") === coach && pageId(pick) === id);
+
+/** A pick's season over the weeks stored: his points, games, series and a coach's series won, and each line's count. */
+interface PickSeason {
+  points: number;
+  games: number;
+  series: number;
+  seriesWon: number;
+  lines: Record<string, number>;
+}
+
+const NO_SEASON: PickSeason = { points: 0, games: 0, series: 0, seriesWon: 0, lines: {} };
+
+function seasonsOf(stats: SeasonStats): Map<string, PickSeason> {
+  const seasons = new Map<string, PickSeason>();
+  for (const { key, points, games, series, seriesWon, lines } of stats.weeks.flatMap((week) => week.picks)) {
+    const season = seasons.get(key) ?? { ...NO_SEASON, lines: {} };
+    for (const [line, count] of Object.entries(lines)) season.lines[line] = (season.lines[line] ?? 0) + count;
+    seasons.set(key, { points: season.points + points, games: season.games + games, series: season.series + series, seriesWon: season.seriesWon + (seriesWon ?? 0), lines: season.lines });
+  }
+  return seasons;
+}
+
+/** His place among `field` by a figure, the highest first, those level sharing it; none where he has none yet. */
+export function placeAmong<T>(field: readonly T[], him: T, figure: (one: T) => number | null): number | null {
+  const his = figure(him);
+  if (his === null) return null;
+  return 1 + field.filter((one) => (figure(one) ?? Number.NEGATIVE_INFINITY) > his).length;
+}
+
+/** The share held as a whole per cent, as Stats shows it; none before the first deadline. */
+const ownedPctOf = (pick: StatsPick) => (pick.owned === null ? null : Math.round(pick.owned * 100));
+
+/** What both cards' heads show, ranked among his role, coaches among coaches. A figure is none before his first game. */
+export interface CardHead {
+  name: string;
+  team: string;
+  role: PersonRole;
+  priceM: number;
+  moveM: number;
+  form: number | null;
+  formPlace: number | null;
+  ownedPct: number | null;
+  ownedPlace: number | null;
+  season: { points: number | null; place: number | null; field: number } & Omit<PickSeason, "points">;
+}
+
+export function headOf(stats: SeasonStats, pick: StatsPick): CardHead {
+  const seasons = seasonsOf(stats);
+  const played = (one: StatsPick) => (seasons.get(pickKey(one))?.games ?? 0) > 0;
+  const field = stats.picks.filter((one) => one.role === pick.role);
+  const points = (one: StatsPick) => (played(one) ? seasons.get(pickKey(one))!.points : null);
+  const form = (one: StatsPick) => (played(one) ? one.form : null);
+  const season = seasons.get(pickKey(pick)) ?? NO_SEASON;
+  return {
+    name: pick.name,
+    team: pick.teamId,
+    role: RIFT_SLOT_OF[pick.role],
+    priceM: inM(pick.won),
+    moveM: inM(pick.move),
+    form: form(pick),
+    formPlace: placeAmong(field, pick, form),
+    ownedPct: ownedPctOf(pick),
+    ownedPlace: placeAmong(field, pick, ownedPctOf),
+    season: { ...season, points: points(pick), place: placeAmong(field, pick, points), field: field.length },
+  };
+}
+
+/** His team's other players, each with his price, season points and owned. */
+export function teammatesOf(stats: SeasonStats, team: string) {
+  const seasons = seasonsOf(stats);
+  return stats.picks
+    .filter((pick) => pick.teamId === team && pick.role !== "coach")
+    .map((pick) => {
+      const season = seasons.get(pickKey(pick));
+      return { key: pickKey(pick), role: RIFT_SLOT_OF[pick.role], name: pick.name, priceM: inM(pick.won), points: season && season.games > 0 ? season.points : null, ownedPct: ownedPctOf(pick) };
+    });
+}
+
+/** A series as a card's strip, History and This week date it, in `zone`: `Wed`, `7:45am`. */
+const dayOf = (at: number, zone: string) => momentIn(at, zone, { time: false });
+
+/** A series' score with `team`'s games first. */
+const scoreFor = (teams: readonly string[], score: readonly [number, number], team: string): Score => (teams[0] === team ? [score[0], score[1]] : [score[1], score[0]]);
+
+/** A series he has played, or his team played without him, as the strip and History show it. */
+export interface PlayedRow {
+  id: string;
+  week: number;
+  day: string;
+  opponent: string;
+  score: Score;
+  /** His games in it; a coach's are his team's. */
+  games: number;
+  priceM: number | null;
+  points: number;
+  /** Being played, or its points not yet stored. */
+  live?: boolean;
+}
+
+/** Each series stored for him (`seasonSeries`), oldest first, then this week's not yet stored, his points so far. A
+ *  coach's games are the series'. */
+export function playedRowsOf(
+  { stored, schedule, week, pick, coach }: { stored: readonly PickSeriesPoints[]; schedule: SeasonSchedule; week: ShownWeek | undefined; pick: StatsPick; coach: boolean },
+  zone: string,
+): PlayedRow[] {
+  const scores = new Map(schedule.series.map((one) => [one.id, one]));
+  const rows = stored.flatMap((one): PlayedRow[] => {
+    const listed = scores.get(one.series);
+    if (listed?.score == null) {
+      console.error(`Series ${one.series} is stored for ${pickKey(pick)} with no score on the schedule.`);
+      return [];
+    }
+    const team = listed.teams.find((code) => code !== one.opponent)!;
+    const score = scoreFor(listed.teams, listed.score, team);
+    return [{ id: one.series, week: one.gameweek, day: dayOf(one.startedAt, zone), opponent: one.opponent, score, games: coach ? sum(score) : one.champions.length, priceM: one.won === null ? null : inM(one.won), points: one.points }];
+  });
+  const stillOpen = (week?.series ?? []).filter((one) => one.teams.includes(pick.teamId) && !rows.some((row) => row.id === one.id));
+  const key = pickKey(pick);
+  const open = stillOpen.map((one): PlayedRow => {
+    const his = one.picks.find((held) => held.key === key);
+    const score = scoreFor(one.teams, one.score, pick.teamId);
+    return {
+      id: one.id, week: schedule.gameweek, day: dayOf(one.startedAt, zone), opponent: one.teams.find((code) => code !== pick.teamId)!, score,
+      games: coach ? sum(score) : (his?.games.length ?? 0), priceM: inM(pick.won), points: his?.points ?? 0, live: true,
+    };
+  });
+  return [...rows, ...open];
+}
+
+/** A series his team has still to play, from now. */
+export interface ComingRow {
+  id: string;
+  week: number;
+  day: string;
+  opponent: string;
+  /** Where the league page lists it. */
+  bestOf?: number;
+  local: string;
+}
+
+/** His team's series to come, in order of start. */
+export function comingRowsOf(schedule: SeasonSchedule, team: string, now: number, zone: string): ComingRow[] {
+  return rowsOf(schedule)
+    .filter((row) => row.teams.includes(team) && row.score === null && row.startsAt > now)
+    .map(({ id, gameweek, startsAt, teams, bestOf }) => ({
+      id, week: gameweek, day: dayOf(startsAt, zone), opponent: teams.find((code) => code !== team)!, local: momentIn(startsAt, zone, { day: false }), ...(bestOf !== undefined && { bestOf }),
+    }));
+}
+
+/** The last 3 and the next 3, as the strip shows them (spec/12, Front). */
+export const STRIP = 3;
+
+/** A series this week, his team's, as This week shows it: played or being played, with his games, or to come. */
+export type WeekRow =
+  | { id: string; day: string; opponent: string; state: "final" | "live"; score: Score; pick: ShownPick | undefined }
+  | { id: string; day: string; opponent: string; state: "upcoming"; local: string };
+
+/** This week's series of his team's, in order, and his points in them. */
+export function weekRowsOf(week: ShownWeek, team: string, key: string, zone: string): { rows: WeekRow[]; total: number } {
+  const other = (teams: readonly string[]) => teams.find((code) => code !== team)!;
+  const played = week.series
+    .filter((one) => one.teams.includes(team))
+    .map((one: ShownSeries) => ({ at: one.startedAt, row: { id: one.id, day: dayOf(one.startedAt, zone), opponent: other(one.teams), state: one.state === "live" ? ("live" as const) : ("final" as const), score: scoreFor(one.teams, one.score, team), pick: one.picks.find((held) => held.key === key) } }));
+  const toCome = week.toCome
+    .filter((one) => one.teams.includes(team))
+    .map((one) => ({ at: one.startsAt, row: { id: one.id, day: dayOf(one.startsAt, zone), opponent: other(one.teams), state: "upcoming" as const, local: momentIn(one.startsAt, zone, { day: false }) } }));
+  const rows = [...played, ...toCome].sort((a, b) => a.at - b.at).map((one) => one.row);
+  return { rows, total: sum(played.map((one) => one.row.pick?.points ?? 0)) };
+}
+
+/** The keys of the manager's nine; none signed out or with no team. */
+export const heldKeys = (mine: ServerWeek | null): ReadonlySet<string> => new Set(mine?.sells.map((held) => pickKey(held as Pick)));
+
+/** Where he is in the manager's open week: in the nine or not, and in the starting five. */
+export function placeIn(mine: ServerWeek | null, pick: Pick): { mine: boolean; starter: boolean } {
+  const key = pickKey(pick);
+  return { mine: heldKeys(mine).has(key), starter: mine?.squad.starters.some((starter) => pickKey(starter.pick as Pick) === key) ?? false };
+}
+
+/** A game's result once over, none while played or before its winner is known. */
+export const outcomeOf = (game: ShownGame): "W" | "L" | undefined => (game.live || game.won === null || game.won === undefined ? undefined : game.won ? "W" : "L");

@@ -1,4 +1,4 @@
-import { DOT, GoLink, money, perGame, pointsOf, result, sum, Table, weekStarts } from "../../parts";
+import { DOT, GoLink, money, NONE, orNone, perGame, pointsOf, result, sum, Table, weekStarts } from "../../parts";
 import { seriesGo } from "../../paths";
 import type { CardHistory, HistoryRow } from "./card";
 import { WeekCell } from "./WeekCell";
@@ -31,18 +31,27 @@ export function History({ history, shown }: { history: CardHistory; shown: Histo
             ),
           },
           { key: "games", head: WORDS.games, figure: true, cell: (r) => r.games },
-          { key: "kda", head: WORDS.kda, figure: true, cell: (r) => r.kda },
-          { key: "price", head: WORDS.weekPrice, figure: true, cell: (r) => <span className="player-card__quiet quiet">{onStart(r, money(r.priceM))}</span> },
+          { key: "kda", head: WORDS.kda, figure: true, cell: (r) => r.kda ?? NONE },
+          { key: "price", head: WORDS.weekPrice, figure: true, cell: (r) => <span className="player-card__quiet quiet">{onStart(r, orNone(r.priceM, money))}</span> },
           { key: "points", head: WORDS.pts, figure: true, cell: (r) => <b>{pointsOf(r.points)}</b> },
           { key: "weekPoints", head: WORDS.weekPts, figure: true, cell: (r) => <b>{onStart(r, pointsOf(weekPoints(r.week)))}</b> },
         ]}
       />
+      {history.pastSeasons.length > 0 && <PastSeasons seasons={history.pastSeasons} />}
+    </div>
+  );
+}
+
+/** Past seasons scored by Flol; the server holds none yet, so its cards leave them out. */
+function PastSeasons({ seasons }: { seasons: CardHistory["pastSeasons"] }) {
+  return (
+    <>
       <h3 className="player-card__section">
         {WORDS.pastSeasons} <span className="player-card__quiet quiet">{WORDS.scoredBy}</span>
       </h3>
       <Table
         label={WORDS.pastSeasons}
-        rows={history.pastSeasons}
+        rows={seasons}
         rowKey={(s) => s.name}
         columns={[
           { key: "season", head: WORDS.season, cell: (s) => s.name },
@@ -54,6 +63,6 @@ export function History({ history, shown }: { history: CardHistory; shown: Histo
           { key: "end", head: "", cell: () => null },
         ]}
       />
-    </div>
+    </>
   );
 }

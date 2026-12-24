@@ -1,0 +1,44 @@
+import { useQuery } from "convex/react";
+import { api } from "../../convex/_generated/api";
+import type { SeasonSchedule } from "../../convex/gameweeks/seasonSchedule";
+import type { PickSeriesPoints, SeasonStats, StatsPick } from "../../convex/gameweeks/weekStats";
+import { pickKey } from "../../convex/squads/squad";
+import { REGION_SEASON } from "../../shared/region";
+import { browserZone, useSignIn } from "../parts";
+import { BEST_GAMES, pickAt } from "./card";
+import type { ShownWeek } from "./liveWeek";
+import { useClock } from "./useClock";
+import { useShownWeek } from "./useShownWeek";
+import type { ServerWeek } from "./week";
+
+/** Everything a card reads: the season's stats and his row in them, his series, the schedule, this week's games, and
+ *  the signed-in manager's open week, null signed out or with no team. */
+export interface CardReads {
+  stats: SeasonStats;
+  pick: StatsPick;
+  stored: readonly PickSeriesPoints[];
+  schedule: SeasonSchedule;
+  week: ShownWeek;
+  mine: ServerWeek | null;
+  now: number;
+  zone: string;
+}
+
+export type CardRead = { account: string | null } & ({ state: "loading" } | { state: "none" } | ({ state: "found" } & CardReads));
+
+/** A card's reads by its address' id, open to a visitor: `none` where the season holds nobody by it (spec/12). */
+export function useCardReads(id: string, coach: boolean): CardRead {
+  const { signedIn } = useSignIn();
+  const mineArgs = signedIn ? REGION_SEASON : "skip";
+  const stats = useQuery(api.gameweeks.weekStats.seasonStats, REGION_SEASON);
+  const schedule = useQuery(api.gameweeks.seasonSchedule.seasonSchedule, REGION_SEASON);
+  const pick = stats ? pickAt(stats, id, coach) : undefined;
+  const stored = useQuery(api.gameweeks.weekStats.seasonSeries, pick ? { ...REGION_SEASON, key: pickKey(pick) } : "skip");
+  const week = useShownWeek(schedule && { gameweek: schedule.gameweek, rules: { bestGames: BEST_GAMES } });
+  const mine = useQuery(api.squads.weekStore.myWeek, mineArgs);
+  const account = useQuery(api.signIn.store.myTeamName, mineArgs) ?? null;
+  const now = useClock(schedule?.simNow ?? null);
+  if (stats === null || schedule === null || (stats !== undefined && pick === undefined)) return { account, state: "none" };
+  if (stats === undefined || schedule === undefined || pick === undefined || stored === undefined || week === undefined || (signedIn && mine === undefined)) return { account, state: "loading" };
+  return { account, state: "found", stats, pick, stored: stored ?? [], schedule, week, mine: mine ?? null, now: now(), zone: browserZone() };
+}

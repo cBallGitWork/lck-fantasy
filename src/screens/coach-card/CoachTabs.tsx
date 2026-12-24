@@ -1,6 +1,6 @@
 // The coach card's tabs: This week, Fixtures, History and Roster (coach.html; Fixtures as the player card's).
 import { Fragment } from "react";
-import { Cake, DOT, gameNo, GoLink, LiveTag, MeDot, money, NONE, pct, perGame, pointsOf, seriesResult, seriesTitle, signed, sum, Table, TeamCode, Time, VERSUS, weekName, weekStarts, YOUR_TIME } from "../../parts";
+import { Cake, DOT, gameNo, GoLink, LiveTag, MeDot, money, NONE, orNone, pct, perGame, pointsOf, pointsOrNone, seriesResult, seriesTitle, signed, sum, Table, TeamCode, Time, VERSUS, weekName, weekStarts, YOUR_TIME } from "../../parts";
 import { seriesGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import type { CoachHistory, CoachWeek, FixtureRow, HistoryRow, PastSeason, PlayedSeries, RosterRow, WeekSeries } from "./types";
@@ -92,8 +92,7 @@ export function CoachFixtures({ rows, team }: { rows: FixtureRow[]; team: string
               <b>
                 <TeamCode team={team} /> {VERSUS} <TeamCode team={r.opponent} />
               </b>
-              {DOT}
-              {r.format}
+              {r.format !== undefined && `${DOT}${r.format}`}
             </GoLink>
           ),
         },
@@ -134,17 +133,26 @@ export function CoachHistoryTab({ history, shown, team }: { history: CoachHistor
             ),
           },
           { key: "games", head: WORDS.games, figure: true, cell: (r) => r.games },
-          { key: "price", head: WORDS.weekPrice, figure: true, cell: (r) => (starts.has(r.id) ? <span className="coach-card__soft">{money(r.priceM)}</span> : "") },
+          { key: "price", head: WORDS.weekPrice, figure: true, cell: (r) => (starts.has(r.id) ? <span className="coach-card__soft">{orNone(r.priceM, money)}</span> : "") },
           { key: "pts", head: WORDS.pts, figure: true, cell: (r) => <b>{pointsOf(r.points)}</b> },
           { key: "weekPts", head: WORDS.weekPts, figure: true, cell: (r) => (starts.has(r.id) ? <b>{pointsOf(weekTotal(r.week))}</b> : "") },
         ]}
       />
+      {history.past.length > 0 && <PastSeasons seasons={history.past} team={team} />}
+    </div>
+  );
+}
+
+/** Past seasons, the team's; the server holds none yet, so its cards leave them out. */
+function PastSeasons({ seasons, team }: { seasons: PastSeason[]; team: string }) {
+  return (
+    <>
       <h2 className="coach-card__block">
         {WORDS.pastSeasons} <span className="coach-card__soft">{scoredBy(team)}</span>
       </h2>
       <Table<PastSeason>
         label={WORDS.pastSeasons}
-        rows={history.past}
+        rows={seasons}
         rowKey={(r) => r.season}
         columns={[
           { key: "season", head: WORDS.season, cell: (r) => r.season },
@@ -153,7 +161,7 @@ export function CoachHistoryTab({ history, shown, team }: { history: CoachHistor
           { key: "pts", head: WORDS.pts, figure: true, cell: (r) => <b>{pointsOf(r.points)}</b> },
         ]}
       />
-    </div>
+    </>
   );
 }
 
@@ -179,8 +187,8 @@ export function CoachRoster({ rows }: { rows: RosterRow[] }) {
             ),
           },
           { key: "price", head: WORDS.rosterPrice, figure: true, cell: (r) => money(r.priceM) },
-          { key: "season", head: WORDS.seasonPts, figure: true, cell: (r) => <b>{pointsOf(r.points)}</b> },
-          { key: "owned", head: WORDS.owned, figure: true, cell: (r) => <span className="coach-card__soft">{pct(r.ownedPct)}</span> },
+          { key: "season", head: WORDS.seasonPts, figure: true, cell: (r) => <b>{pointsOrNone(r.points)}</b> },
+          { key: "owned", head: WORDS.owned, figure: true, cell: (r) => <span className="coach-card__soft">{orNone(r.ownedPct, pct)}</span> },
         ]}
       />
     </div>

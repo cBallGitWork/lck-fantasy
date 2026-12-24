@@ -5,12 +5,12 @@
 import { hangulOf, ROSTERS, T1_PRICES_M } from "../../fixtures/rosters";
 import { playedFromSide, seriesById } from "../../fixtures/series";
 import { KKOMA_SEASON, last3, playedBy, T1_FIXTURES, T1_NEXT3 } from "../../fixtures/t1Season";
-import { BEST_OF, COMPETITION_TITLE, countedGames, gameAt, MY_PLAYERS, pickedAt, POINTS_SQUAD, rankAmong, seriesPoints, statsOf, WEEK3_SERIES_AT_POINTS, weekGamesOf } from "../../fixtures/week3";
+import { BEST_OF, COMPETITION_TITLE, countedGames, gameAt, MY_PLAYERS, pickedAt, playerId, POINTS_SQUAD, rankAmong, seriesPoints, statsOf, WEEK3_SERIES_AT_POINTS, weekGamesOf } from "../../fixtures/week3";
 import { bestOf, type StripNext, type StripPast, sum } from "../../parts";
 import type { RoleKey } from "../../rift";
 import type { CoachCardData, CoachHistory, CoachWeek, FixtureRow, HistoryRow, PlayedSeries, RosterRow, SeasonLine, WeekSeries } from "./types";
 
-const HEAD = { team: "T1", name: "kkOma", hangul: hangulOf("kkOma"), legal: "Kim Jeong-gyun" } as const;
+const HEAD = { id: playerId("kkOma"), team: "T1", name: "kkOma", hangul: hangulOf("kkOma"), legal: "Kim Jeong-gyun" } as const;
 
 /** T1's player in roster place `i`, from the shared roster, with his price, points and owned % from Stats. */
 function t1Player(role: RoleKey, i: number): RosterRow {

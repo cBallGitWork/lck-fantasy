@@ -21,9 +21,9 @@ export interface StripPast extends StripSeries {
   live?: boolean;
 }
 
-/** A series to come, with its length. */
+/** A series to come, with its length where it is known. */
 export interface StripNext extends StripSeries {
-  bestOf: number;
+  bestOf?: number;
 }
 
 /** The strip's cell key: a team plays once a day. */
@@ -55,7 +55,8 @@ export function SeriesStrip({ past, next }: { past: readonly StripPast[]; next: 
       {next.map((s, i) => (
         <GoLink key={cellKey(s)} go={seriesGo(s.id)} className="series-strip__cell hover-line">
           <span className="series-strip__when quiet">
-            W{s.week} · {s.day} · {bestOf(s.bestOf)}
+            W{s.week} · {s.day}
+            {s.bestOf !== undefined && ` · ${bestOf(s.bestOf)}`}
           </span>
           <span className={cx("series-strip__next num", i === 0 && "series-strip__next--first")}>{against([s.opponent])}</span>
         </GoLink>

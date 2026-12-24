@@ -1,5 +1,5 @@
 // The coach card's words, named once. Every word a player reads on this screen lives here.
-import { CARD_WORDS, DOT, HEADS, plural } from "../../parts";
+import { CARD_WORDS, DOT, HEADS, plural, SCORING_LINE } from "../../parts";
 
 /** The card's tabs, by id, in their order. Roster replaces the player card's Champions (spec/12). */
 export const TABS = ["This week", "Fixtures", "History", "Roster"] as const;
@@ -44,6 +44,15 @@ export const WORDS = {
   seriesWon: "Series win",
   seriesLost: "Series loss",
 } as const;
+
+/** Each game line in the Season panel, by its key in the server's counts (spec/05); the series lines follow. */
+export const LINE_NAMES: Record<string, string> = {
+  firstTower: SCORING_LINE.firstTower,
+  drakes: SCORING_LINE.drakes,
+  barons: SCORING_LINE.barons,
+  elders: SCORING_LINE.elders,
+  quickWins: "Quick win",
+};
 
 /** What a tab shows when this opening has no data for it, so the panel is never blank. */
 export const EMPTY_TAB = {

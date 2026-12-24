@@ -1,12 +1,11 @@
 import { bestOf, DOT, faceOff, GoLink, Table, weekStarts, YOUR_TIME } from "../../parts";
 import { seriesGo } from "../../paths";
-import type { TeamCode } from "../../fixtures/week3";
 import type { FixtureRow } from "./card";
 import { WeekCell } from "./WeekCell";
 import { WORDS } from "./words";
 
 /** Fixtures: his team's next series, each opening its page, each week's number once, and your time. */
-export function FixturesTab({ team, rows }: { team: TeamCode; rows: FixtureRow[] }) {
+export function FixturesTab({ team, rows }: { team: string; rows: FixtureRow[] }) {
   const starts = weekStarts(rows);
   return (
     <div className="player-card__fixtures">
@@ -24,8 +23,7 @@ export function FixturesTab({ team, rows }: { team: TeamCode; rows: FixtureRow[]
                 {r.day}
                 {DOT}
                 <b>{faceOff(team, r.opponent)}</b>
-                {DOT}
-                {bestOf(r.bestOf)}
+                {r.bestOf !== undefined && `${DOT}${bestOf(r.bestOf)}`}
               </GoLink>
             ),
           },

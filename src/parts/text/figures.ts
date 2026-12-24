@@ -25,7 +25,10 @@ export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `${MINUS}${-n}` 
 export const pointsOf = (n: number) => (n < 0 ? signed(n) : String(n));
 
 /** Points, or `—` where there are none yet. */
-export const pointsOrNone = (n: number | null | undefined) => (n === null || n === undefined ? NONE : pointsOf(n));
+export const pointsOrNone = (n: number | null | undefined) => orNone(n, pointsOf);
+
+/** A figure as `shown` writes it, or `—` where there is none yet: a player's form before his first series. */
+export const orNone = <T>(value: T | null | undefined, shown: (value: T) => string) => (value === null || value === undefined ? NONE : shown(value));
 
 /** What a week's extra transfers cost, saying it's points: `−6 pts` (spec/03). */
 export const hitPts = (hit: number) => `${signed(-hit)} pts`;

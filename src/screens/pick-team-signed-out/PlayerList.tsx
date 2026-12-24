@@ -1,8 +1,8 @@
-import { playerId } from "../../fixtures/week3";
 import { cx, Empty, formatWon, GoLink, Menu, NONE, pct, pointsOrNone, RowPlayer, SideSection } from "../../parts";
 import { cardGo } from "../../paths";
 import { highestFirst, keyFor, PERSON_ROLES, ROLE_NAME, RoleIcon, SORT_WORDS, sortLabel, teamLabel, type PersonRole, type SortKey } from "../../rift";
-import type { GuestPlayer } from "./pick";
+import { pageId } from "../../server/week";
+import { pickOf, type GuestPlayer } from "./pick";
 import { nextAgainst, WORDS } from "./words";
 
 /** The list's filters: a role (null for all), a search, a team (null for all), a sort. */
@@ -100,7 +100,7 @@ export function PlayerList({
                   <RoleIcon role={p.role} />
                 </td>
                 <td className="pick-team-signed-out__name" title={p.name}>
-                  <GoLink go={cardGo(playerId(p.name), p.role === "coach")}>
+                  <GoLink go={cardGo(pageId(pickOf(p)), p.role === "coach")}>
                     <RowPlayer team={p.team} name={p.name} />
                   </GoLink>
                 </td>

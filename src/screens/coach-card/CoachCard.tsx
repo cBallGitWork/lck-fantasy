@@ -1,6 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { beyondStrip, BirthdayBanner, Cake, Crest, Empty, Hangul, inOut, LinkGo, money, oneDecimal, ordinal, OutlinedKey, pct, perGame, placeOf, pointsOf, PriceMove, SeriesStrip, SideSection, signed, Table, TabPanel, Tabs, Tag } from "../../parts";
-import { playerId } from "../../fixtures/week3";
+import { beyondStrip, BirthdayBanner, Cake, Crest, Empty, Hangul, inOut, LinkGo, money, oneDecimal, orNone, ordinal, OutlinedKey, pct, perGame, placeOf, pointsOrNone, PriceMove, SeriesStrip, SideSection, signed, Table, TabPanel, Tabs, Tag } from "../../parts";
 import { compareGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
 import { CoachFixtures, CoachHistoryTab, CoachRoster, CoachThisWeek } from "./CoachTabs";
@@ -39,18 +38,16 @@ export function CoachCard({
             <Cake name={head.name} />
             <Hangul className="coach-card__hangul">{head.hangul}</Hangul>
           </h1>
-          <p className="coach-card__legal quiet">{head.legal}</p>
+          {head.legal && <p className="coach-card__legal quiet">{head.legal}</p>}
         </div>
         <div className="coach-card__side">
           <p className="coach-card__hero">
-            <b className="coach-card__hero-figure num">{pointsOf(season.points)}</b>
-            <span className="quiet">
-              {seasonPlace(placeOf(season.rank, coachesOf(season.of)))}
-            </span>
+            <b className="coach-card__hero-figure num">{pointsOrNone(season.points)}</b>
+            {season.rank !== null && <span className="quiet">{seasonPlace(placeOf(season.rank, coachesOf(season.of)))}</span>}
           </p>
           <div className="coach-card__acts">
             {from === "pickTeam" && <OutlinedKey onClick={onTransferOut}>{WORDS.transferOut}</OutlinedKey>}
-            <LinkGo go={compareGo(playerId(head.name))}>{WORDS.compare}</LinkGo>
+            <LinkGo go={compareGo(head.id)}>{WORDS.compare}</LinkGo>
           </div>
         </div>
       </header>
@@ -58,8 +55,8 @@ export function CoachCard({
         <Figure figure={money(meta.priceM)}>
           {WORDS.price} <PriceMove money={meta.moveM} />
         </Figure>
-        <Figure figure={oneDecimal(meta.form)}>{formPlace(ordinal(meta.formRank))}</Figure>
-        <Figure figure={pct(meta.ownedPct)}>{ownedPlace(ordinal(meta.ownedRank))}</Figure>
+        <Figure figure={orNone(meta.form, oneDecimal)}>{meta.formRank !== null && formPlace(ordinal(meta.formRank))}</Figure>
+        <Figure figure={orNone(meta.ownedPct, pct)}>{meta.ownedRank !== null && ownedPlace(ordinal(meta.ownedRank))}</Figure>
         {meta.transfers && <span className="quiet">{transfersThisWeek(inOut(meta.transfers.in, meta.transfers.out))}</span>}
       </div>
       <div className="coach-card__body table__words-narrow">
@@ -113,7 +110,7 @@ function SeasonPanel({ season }: { season: CoachSeason }) {
           { key: "line", head: "", cell: (l) => l.name },
           { key: "total", head: WORDS.total, figure: true, cell: (l) => l.total },
           { key: "per", head: WORDS.perGame, figure: true, cell: (l) => (l.series ? "" : <span className="coach-card__soft">{perGame(l.total, season.games)}</span>) },
-          { key: "pts", head: WORDS.pts, figure: true, cell: (l) => <b>{signed(l.points)}</b> },
+          { key: "pts", head: WORDS.pts, figure: true, cell: (l) => <b>{orNone(l.points, signed)}</b> },
         ]}
       />
     </SideSection>

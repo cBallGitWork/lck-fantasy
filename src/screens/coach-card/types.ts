@@ -1,5 +1,4 @@
 // What the coach card shows, as props: the made-up fixture feeds it until the backend does.
-import type { TeamCode } from "../../fixtures/week3";
 import type { Score, StripNext, StripPast } from "../../parts";
 import type { CardFrom } from "../../paths";
 import type { RoleKey } from "../../rift";
@@ -8,27 +7,35 @@ import type { TABS } from "./words";
 /** Where the card was opened: from Pick Team it can transfer the coach out; from Points, or any other page, it only compares. */
 export type CoachFrom = CardFrom;
 
+/** A team by its code, in either region: `T1`, `G2`. */
+type TeamCode = string;
+
 /** The card's tabs, in order (`words.ts`). */
 export type CoachTab = (typeof TABS)[number];
 
-/** A place among the coaches, written 1st, 2nd, 3rd. */
-export type Rank = number;
+/** A place among the coaches, written 1st, 2nd, 3rd; none before he has the figure. */
+export type Rank = number | null;
 
 interface CoachHead {
+  /** His card's id, his team's code: `t1`. */
+  id: string;
   team: TeamCode;
   name: string;
-  hangul: string;
+  /** None on the server, which holds no hangul or legal name. */
+  hangul?: string;
   /** The head coach's legal name. */
-  legal: string;
+  legal?: string;
 }
 
 interface CoachMeta {
   priceM: number;
   /** The last price move, in m. */
   moveM: number;
-  form: number;
+  /** None before his team's first series. */
+  form: number | null;
   formRank: Rank;
-  ownedPct: number;
+  /** None before the first deadline. */
+  ownedPct: number | null;
   ownedRank: Rank;
   /** The gameweek's transfers in and out, once the game is live; none before (spec/12-pages.md:301-302). */
   transfers?: { in: number; out: number };
@@ -36,7 +43,8 @@ interface CoachMeta {
 
 /** The season's points and their rank among the coaches. */
 export interface CoachSeason {
-  points: number;
+  /** None before his team's first game. */
+  points: number | null;
   rank: Rank;
   of: number;
   games: number;
@@ -47,7 +55,8 @@ export interface CoachSeason {
 export interface SeasonLine {
   name: string;
   total: number;
-  points: number;
+  /** None where the server keeps no points by line. */
+  points: number | null;
   series?: boolean;
 }
 
@@ -99,7 +108,8 @@ export interface FixtureRow {
   week: number;
   day: string;
   opponent: TeamCode;
-  format: string;
+  /** `Bo3`, where the league page lists it. */
+  format?: string;
   local: string;
 }
 
@@ -110,7 +120,8 @@ export interface HistoryRow {
   opponent: TeamCode;
   score: Score;
   games: number;
-  priceM: number;
+  /** None where no price is stored for the week. */
+  priceM: number | null;
   /** His points, so far while `live`. */
   points: number;
   /** Being played: History shows it, tagged Live, though the strip shows it too (spec/12, The coach card). */
@@ -133,8 +144,10 @@ export interface RosterRow {
   role: RoleKey;
   name: string;
   priceM: number;
-  points: number;
-  ownedPct: number;
+  /** None before his first game. */
+  points: number | null;
+  /** None before the first deadline. */
+  ownedPct: number | null;
   /** In your team. */
   mine?: boolean;
 }

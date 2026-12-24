@@ -1,9 +1,11 @@
 // What a player card shows, as props: the backend feeds these once it is wired (#36, #22, #23, #20, #19).
 
-import type { TeamCode } from "../../fixtures/week3";
 import type { Score, StripNext, StripPast } from "../../parts";
 import type { Mark, RoleKey } from "../../rift";
 import type { TABS } from "./words";
+
+/** A team by its code, in either region: `T1`, `G2`. */
+type TeamCode = string;
 
 /** The card's tabs, in order (`words.ts`). */
 export type CardTab = (typeof TABS)[number];
@@ -57,7 +59,8 @@ export interface FixtureRow {
   week: number;
   day: string;
   opponent: TeamCode;
-  bestOf: number;
+  /** Where the league page lists it. */
+  bestOf?: number;
   local: string;
 }
 
@@ -69,8 +72,10 @@ export interface HistoryRow {
   opponent: TeamCode;
   score: Score;
   games: number;
-  kda: string;
-  priceM: number;
+  /** None where the server keeps no K/D/A by series. */
+  kda: string | null;
+  /** None where no price is stored for the week. */
+  priceM: number | null;
   points: number;
 }
 
@@ -101,27 +106,35 @@ export interface ChampionRow {
 export interface SeasonLine {
   line: string;
   total: number;
-  points: number;
+  /** None where the server keeps no points by line. */
+  points: number | null;
 }
+
+/** A figure's place among his role, highest first; none before he has the figure. */
+export type Place = number | null;
 
 export interface PlayerCardData {
   name: string;
-  hangul: string;
-  legalName: string;
+  /** None on the server, which holds no hangul or legal name. */
+  hangul?: string;
+  legalName?: string;
   role: RoleKey;
   team: TeamCode;
   /** His media-day portrait for the split; his team's crest until it is saved. */
   photo?: string;
   /** An admin's news line, shown as a bar over the card. */
   news?: string;
-  season: { points: number; place: number; field: string; games: number; lines: SeasonLine[] };
+  /** The season's points are none before his first game. */
+  season: { points: number | null; place: Place; field: string; games: number; lines: SeasonLine[] };
   priceM: number;
   /** The last move, in m. */
   priceMove: number;
-  form: number;
-  formPlace: number;
-  ownedPct: number;
-  ownedPlace: number;
+  /** None before his first series. */
+  form: number | null;
+  formPlace: Place;
+  /** None before the first deadline. */
+  ownedPct: number | null;
+  ownedPlace: Place;
   /** The gameweek's transfers in and out, once the game is live; none before (spec/12-pages.md:301-302). */
   transfers?: { in: number; out: number };
   /** The last 3 series, then the next 3. */
@@ -145,6 +158,8 @@ export interface CardTransfer {
 
 /** The Pick Team keys, shown when the card opens from Pick Team; from Points there are none. */
 export interface CardActions {
+  /** In the starting five: only a starter can be Captain (spec/04), so a bench player's card has no Captain key. */
+  starter: boolean;
   mark: CardMark;
   onMark: (mark: Mark) => void;
   onSwap: () => void;

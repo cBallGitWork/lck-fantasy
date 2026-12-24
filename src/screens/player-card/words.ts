@@ -1,7 +1,7 @@
 // The player card's words, named once. Every word a player reads on this screen lives here.
 
 import { REGION } from "../../../shared/region";
-import { CARD_WORDS, HEADS, plural, pointsOf } from "../../parts";
+import { CARD_WORDS, HEADS, plural, pointsOf, SCORING_LINE } from "../../parts";
 
 /** The card's tabs, by id, in their order. */
 export const TABS = ["This week", "Fixtures", "History", "Champions"] as const;
@@ -45,6 +45,19 @@ export const WORDS = {
   pastSeasons: HEADS.pastSeasons,
   scoredBy: `${REGION.name}, scored by Flol`,
 } as const;
+
+/** Each scoring line in the Season panel, by its key in the server's counts (spec/05). */
+export const LINE_NAMES: Record<string, string> = {
+  kills: "Kills",
+  assists: "Assists",
+  deaths: "Deaths",
+  gd15: SCORING_LINE.goldLead,
+  soloKills: SCORING_LINE.soloKills,
+  firstBlood: "First bloods",
+  deathless: SCORING_LINE.deathless,
+  quadra: "Quadra kills",
+  steals: SCORING_LINE.steals,
+};
 
 /** The season's place, form's and owned's, and the week's transfers, as both cards say them. */
 export const { seasonPlace, formPlace, ownedPlace, transfersThisWeek } = CARD_WORDS;

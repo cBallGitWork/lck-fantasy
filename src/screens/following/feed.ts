@@ -1,8 +1,7 @@
 // What the Following page shows, as plain data and plain functions, so each control is tested
 // without a browser. The backend feeds `FollowingData` later (#89, #90); the page takes it as props.
 import type { BuffEffect } from "../../../convex/squads/buffs";
-import { SEASON_DATA } from "../../../shared/region";
-import type { BuffName, TeamCode } from "../../fixtures/week3";
+import type { TeamCode } from "../../fixtures/week3";
 import { type CheerKind, DOT, hitPts, type Score, weekName } from "../../parts";
 import { captainSum, ptsSoFar, transferCount, WORDS } from "./words";
 
@@ -47,12 +46,18 @@ export interface Swap {
   soFar: number;
 }
 
+/** A buff played at a deadline: its name, and its effect, which picks its icon. */
+export interface FeedBuff {
+  name: string;
+  effect: BuffEffect;
+}
+
 /** A followed manager's moves at the deadline: buff, transfers, the points taken, each swap so far. */
 export interface DeadlineItem {
   kind: "deadline";
   id: string;
   manager: Manager;
-  buff?: BuffName;
+  buff?: FeedBuff;
   transfers: number;
   /** Points taken for extra transfers (6 shows as −6). */
   hit?: number;
@@ -116,7 +121,7 @@ export const SWAPS_SHOWN = 3;
 /** `Bench Boost, 5 transfers, −18 pts`, `2 transfers, −6 pts`, `no transfers`. */
 export function movesSummary(item: DeadlineItem): string {
   const transfers = item.transfers === 0 ? WORDS.noTransfers : transferCount(item.transfers);
-  return [item.buff, transfers, item.hit ? hitPts(item.hit) : undefined].filter(Boolean).join(", ");
+  return [item.buff?.name, transfers, item.hit ? hitPts(item.hit) : undefined].filter(Boolean).join(", ");
 }
 
 /** The Captain's sum, written once by his total: `(12 × 1.5)`; none for anyone else, or where his points before it aren't held. */
@@ -124,14 +129,14 @@ export function captainNote(p: SeriesPlayer, multiplier: number): string | undef
   return p.captain?.before === undefined ? undefined : captainSum(p.captain.before, multiplier);
 }
 
-/** A buff's effect, by its name in the season's data, for its icon; none for a name the season doesn't hold. */
-export const buffEffect = (name: BuffName): BuffEffect | undefined => SEASON_DATA.settings.buffs.find((buff) => buff.name === name)?.effect as BuffEffect | undefined;
+/** A deadline has a row only where the manager made a transfer or played a buff (What binds 7; spec/14). */
+const hasRow = (item: DeadlineItem) => item.transfers > 0 || item.buff !== undefined;
 
 /** A week's rows as the page lays them: its series rows, then its deadline rows under the week's deadline. */
 export function weekRows(week: FeedWeek): { series: SeriesItem[]; deadline: DeadlineItem[] } {
   return {
     series: week.items.filter((item): item is SeriesItem => item.kind === "series"),
-    deadline: week.items.filter((item): item is DeadlineItem => item.kind === "deadline"),
+    deadline: week.items.filter((item): item is DeadlineItem => item.kind === "deadline" && hasRow(item)),
   };
 }
 

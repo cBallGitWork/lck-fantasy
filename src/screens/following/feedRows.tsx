@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { BuffIcon, CaptainMark, CHEER_LABEL, CHEER_WORD, Crest, cx, Deadline, FinalTag, hitPts, OutlinedKey, PlayerName, pointsOf, score, SectionHead, signed, Time, weekName } from "../../parts";
-import { buffEffect, captainNote, SWAPS_SHOWN, weekRows, type DeadlineItem, type FeedItem, type FeedWeek, type FollowingData, type SeriesItem } from "./feed";
+import { captainNote, SWAPS_SHOWN, weekRows, type DeadlineItem, type FeedItem, type FeedWeek, type FollowingData, type SeriesItem } from "./feed";
 import { usePhone } from "./usePhone";
 import { Who } from "./Who";
 import { more, named, sent, transfersWord, WORDS } from "./words";
@@ -13,15 +13,7 @@ export function Week({ week, data, onCheer }: { week: FeedWeek; data: FollowingD
   const key = (item: FeedItem) => <CheerKey item={item} week={week} data={data} onCheer={onCheer} />;
   return (
     <section className="following__week">
-      <SectionHead
-        note={
-          state ? (
-            <span className="following__state">
-              <FinalTag final={!week.notFinal} />
-            </span>
-          ) : undefined
-        }
-      >
+      <SectionHead className="following__section" note={state ? <FinalTag final={!week.notFinal} filled /> : undefined}>
         {weekName(week.week)}
       </SectionHead>
       {series.map((item) => (
@@ -64,7 +56,7 @@ function SeriesRow({ item, multiplier, cheerKey }: { item: SeriesItem; multiplie
           const sum = captainNote(p, multiplier);
           return (
             <li key={p.name}>
-              <PlayerName team={p.team} name={p.name} />
+              <PlayerName team={p.team} name={p.name} phoneSmall />
               {p.captain && (
                 <>
                   {" "}
@@ -97,7 +89,6 @@ function DeadlineRow({ item, cheerKey }: { item: DeadlineItem; cheerKey: React.R
   const [all, setAll] = useState(false);
   const shown = all ? item.swaps : item.swaps.slice(0, SWAPS_SHOWN);
   const hidden = item.swaps.length - shown.length;
-  const effect = item.buff && buffEffect(item.buff);
   return (
     <article className="following__item following__item--deadline">
       <div className="following__transfers">
@@ -107,12 +98,10 @@ function DeadlineRow({ item, cheerKey }: { item: DeadlineItem; cheerKey: React.R
         <div className="following__moves">
           {item.buff && (
             <span className="following__buff">
-              {effect && (
-                <span className="following__buff-box">
-                  <BuffIcon effect={effect} className="following__buff-icon" />
-                </span>
-              )}
-              <b>{item.buff}</b>
+              <span className="following__buff-box">
+                <BuffIcon effect={item.buff.effect} className="following__buff-icon" />
+              </span>
+              <b>{item.buff.name}</b>
             </span>
           )}{" "}
           {item.hit ? (
@@ -130,11 +119,11 @@ function DeadlineRow({ item, cheerKey }: { item: DeadlineItem; cheerKey: React.R
           </li>
           {shown.map((s) => (
             <li key={s.out}>
-              <PlayerName team={s.teams.out} name={s.out} />{" "}
+              <PlayerName team={s.teams.out} name={s.out} phoneSmall />{" "}
               <span className="following__for" role="img" aria-label={WORDS.swapFor}>
                 →
               </span>{" "}
-              <PlayerName team={s.teams.in} name={s.in} /> <Gain soFar={s.soFar} />
+              <PlayerName team={s.teams.in} name={s.in} phoneSmall /> <Gain soFar={s.soFar} />
             </li>
           ))}
         </ul>
@@ -159,9 +148,11 @@ function CheerKey({ item, week, data, onCheer }: { item: FeedItem; week: FeedWee
   return (
     <div className="following__act">
       {kind ? (
-        <OutlinedKey disabledReason="">{sent(CHEER_WORD[kind])}</OutlinedKey>
+        <OutlinedKey className="following__key" disabledReason="">
+          {sent(CHEER_WORD[kind])}
+        </OutlinedKey>
       ) : (
-        <OutlinedKey label={named(CHEER_LABEL, item.manager.name)} onClick={() => onCheer(item.manager.id)}>
+        <OutlinedKey className="following__key" label={named(CHEER_LABEL, item.manager.name)} onClick={() => onCheer(item.manager.id)}>
           {WORDS.cheerKey}
         </OutlinedKey>
       )}

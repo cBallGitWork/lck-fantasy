@@ -1,12 +1,15 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { expectDeadlinePart, expectInOrder, html, noop, text, trucksIn } from "../../testing/render";
-import { accept, captainNote, decline, movesSummary, receiverLine, removeFollower, sendCheer, unfollow, type DeadlineItem } from "./feed";
+import { accept, captainNote, decline, movesSummary, receiverLine, removeFollower, sendCheer, unfollow, weekRows, type DeadlineItem } from "./feed";
 import { FOLLOWING, PICKER_AS_DRAWN } from "./fixtures";
 import { FollowingPage, FollowingScreen } from ".";
 import { FollowingView } from "./FollowingView";
 import { CheerPicker } from "./CheerPicker";
 import { pickerOn } from "./useCheerPicker";
+
+/** Minji's Bench Boost, as the fixture's feed sends it: its name with its effect. */
+const week3Buff = FOLLOWING.feed[0]!.items.find((item): item is DeadlineItem => item.kind === "deadline" && item.buff !== undefined)!.buff!;
 
 const view = (data = FOLLOWING) => <FollowingView data={data} onCheer={noop} onAccept={noop} onDecline={noop} onList={noop} />;
 
@@ -99,10 +102,22 @@ describe("the page (approved/following/1440.png)", () => {
     ]);
   });
 
-  test("a deadline with no transfers and no buff has no row: Jae has none", () => {
-    expect(out).not.toContain("0 transfers");
-    expect(out).not.toContain("no transfers");
+  test("a deadline with no transfers and no buff has no row, whatever the feed sends; a buff alone has one", () => {
+    const week3 = FOLLOWING.feed[0]!;
+    const jae = FOLLOWING.following.find((m) => m.id === "jae")!;
+    const moves = (id: string, over: Partial<DeadlineItem>): DeadlineItem => ({ kind: "deadline", id, manager: jae, transfers: 0, swaps: [], ...over });
+    const rowsOf = (items: DeadlineItem[]) => weekRows({ ...week3, items }).deadline.map((item) => item.id);
+    expect(rowsOf([moves("none", {}), moves("buff", { buff: week3Buff }), moves("one", { transfers: 1 })])).toEqual(["buff", "one"]);
+
+    const idle = { ...FOLLOWING, feed: [{ ...week3, items: [...week3.items, moves("none", {})] }] };
+    const idleMarkup = html(view(idle));
+    expect(text(view(idle))).not.toContain("0 transfers");
+    expect(idleMarkup.match(/following__item--deadline/g)).toHaveLength(2);
     expect(markup.match(/following__item--deadline/g)).toHaveLength(2);
+
+    // A week whose deadline rows are all dropped says no deadline either.
+    const none = { ...FOLLOWING, feed: [{ ...week3, items: [moves("none", {})] }] };
+    expect(text(view(none))).not.toContain("Deadline");
   });
 
   test("a week's deadline is the Deadline part, a date and a time, said once", () => {
@@ -130,7 +145,10 @@ describe("the page (approved/following/1440.png)", () => {
     expect(markup).toContain('<span class="following__chip following__chip--down num">−6 pts</span>');
   });
 
-  test("a played buff shows as its icon and name", () => {
+  test("a played buff shows as its icon and name, the icon its effect's, never read from its name", () => {
+    expect(week3Buff).toEqual({ name: "Bench Boost", effect: "benchBoost" });
+    const renamed = { ...FOLLOWING, feed: FOLLOWING.feed.map((w) => ({ ...w, items: w.items.map((i) => (i.kind === "deadline" && i.buff ? { ...i, buff: { ...i.buff, name: "Bench Surge" } } : i)) })) };
+    expect(html(view(renamed))).toMatch(/<span class="following__buff-box"><svg class="buff-icon following__buff-icon"[^>]*>.*?<\/svg><\/span><b>Bench Surge<\/b>/);
     expect(markup).toMatch(/<span class="following__buff"><span class="following__buff-box"><svg class="buff-icon following__buff-icon"[^>]*>.*?<\/svg><\/span><b>Bench Boost<\/b>/);
   });
 
@@ -152,7 +170,7 @@ describe("the page (approved/following/1440.png)", () => {
   });
 
   test("a sent cheer shows as the grey off key on every row of that manager", () => {
-    expect(markup.match(/<button type="button" class="outlined-key key-outlined key-off" disabled="">Cheer sent<\/button>/g)).toHaveLength(2);
+    expect(markup.match(/<button type="button" class="outlined-key key-outlined key-off following__key" disabled="">Cheer sent<\/button>/g)).toHaveLength(2);
   });
 
   test("a manager's team name and name open their profile, and the page sits in its frame", () => {
@@ -162,7 +180,7 @@ describe("the page (approved/following/1440.png)", () => {
   });
 
   test("a series row names each player as team bar, code, name (plate.md, Rules 4), and so does a swap", () => {
-    expect(markup).toMatch(/<li><span class="player-name"><i class="team-bar team-bar--wide"[^>]*><\/i><span class="player-name__team">GEN<\/span> <span class="player-name__name">Kiin<\/span>/);
+    expect(markup).toMatch(/<li><span class="player-name player-name--phone-small"><i class="team-bar team-bar--wide"[^>]*><\/i><span class="player-name__team">GEN<\/span> <span class="player-name__name">Kiin<\/span>/);
     expect(markup).toMatch(/<span class="player-name__team">T1<\/span> <span class="player-name__name">Doran<\/span><\/span> <span class="following__for" role="img" aria-label="for">→<\/span>/);
   });
 
@@ -229,13 +247,16 @@ describe("the cheer picker (approved/following/, Drawn before the reskin)", () =
       "Send",
     ]);
     expect(trucksIn(text(picker))).toEqual([]);
+    // The truck's other words are gone from every line a picker offers (approved/following/README.md).
+    const lines = Object.values(FOLLOWING.receivers).flatMap((r) => r.lines.map((l) => l.text));
+    expect(lines.filter((line) => /truck|coffee|protest|parked/i.test(line))).toEqual([]);
   });
 
   test("Jeer is chosen, its first line picked, no cheer line shows, and the line is said once: no preview panel", () => {
     const out = html(picker);
     expect(out).toMatch(/aria-pressed="true"[^>]*>Jeer/);
     expect(out.match(/checked=""/g)).toHaveLength(1);
-    expect(out).not.toContain("KERIA-TIER");
+    expect(out).not.toContain("AUTO-SUB SAVIOUR");
     expect(out.match(/MANAGEMENT MUST EXPLAIN THIS CAPTAIN PICK\. 2 PTS\./g)).toHaveLength(1);
     expect(out).not.toMatch(/[\u3131-\uD79D]/);
   });
@@ -283,7 +304,7 @@ describe("the controls", () => {
 test("summaries read as the picture writes them", () => {
   const moves = (over: Partial<DeadlineItem>): DeadlineItem => ({ kind: "deadline", id: "x", manager: FOLLOWING.following[0]!, transfers: 0, swaps: [], ...over });
   expect(movesSummary(moves({ transfers: 1 }))).toBe("1 transfer");
-  expect(movesSummary(moves({ buff: "Bench Boost", transfers: 5, hit: 18 }))).toBe("Bench Boost, 5 transfers, −18 pts");
+  expect(movesSummary(moves({ buff: week3Buff, transfers: 5, hit: 18 }))).toBe("Bench Boost, 5 transfers, −18 pts");
   expect(captainNote({ name: "Faker", team: "T1", points: 18, captain: { before: 12 } }, 1.5)).toBe("(12 × 1.5)");
   expect(captainNote({ name: "ucal", team: "KRX", points: 2, captain: {} }, 1.5)).toBeUndefined();
   expect(captainNote({ name: "Keria", team: "T1", points: 5 }, 1.5)).toBeUndefined();

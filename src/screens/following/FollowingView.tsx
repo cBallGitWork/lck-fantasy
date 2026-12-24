@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CHEER_WORD, CHEERS_RECEIVED, Empty, GoLink, OutlinedKey, PageFrame, PageHead, SectionHead, weekName } from "../../parts";
+import { Backdrop, CHEER_WORD, CHEERS_RECEIVED, Empty, GoLink, OutlinedKey, PageFrame, SectionHead, weekName } from "../../parts";
 import { SIGNED_IN } from "../../fixtures/week3";
 import { PATHS } from "../../paths";
 import type { FollowingData, Manager, ReceivedCheer } from "./feed";
@@ -29,9 +29,13 @@ export function FollowingView({ data, ...act }: { data: FollowingData } & Follow
       <GoLink go={{ to: PATHS.home }} className="following__back link-go">
         {WORDS.back}
       </GoLink>
-      <div className="following__head">
-        <PageHead title={WORDS.following} figure={<Counts data={data} onList={act.onList} />} />
-      </div>
+      <header className="following__head">
+        <h1 className="following__title">{WORDS.following}</h1>
+        <div className="following__scene">
+          <Backdrop className="following__backdrop" />
+          <Counts data={data} onList={act.onList} />
+        </div>
+      </header>
       <div className="following__work">
         <aside className="following__side">
           <Requests requests={data.requests} onAccept={act.onAccept} onDecline={act.onDecline} />
@@ -48,7 +52,7 @@ export function FollowingView({ data, ...act }: { data: FollowingData } & Follow
 /** The head's two counts on the backdrop (What binds 2): `Following 3 of 50 ›` and `Followers 5 ›`, each a key to its list. */
 function Counts({ data, onList }: { data: FollowingData; onList?: (kind: ListKind) => void }) {
   return (
-    <span className="following__counts">
+    <span className="following__counts num">
       <button type="button" className="following__count key-bare" onClick={() => onList?.("following")}>
         <span className="following__count-label">{WORDS.following}</span> {data.following.length} <span className="following__count-of">{ofCap(data.followCap)}</span> <Opens />
       </button>
@@ -58,6 +62,9 @@ function Counts({ data, onList }: { data: FollowingData; onList?: (kind: ListKin
     </span>
   );
 }
+
+/** A side head's count, beside its name. */
+const Count = ({ n }: { n: number }) => <span className="following__note">{n}</span>;
 
 /** The small arrow of a row or count that opens. */
 const Opens = () => (
@@ -76,13 +83,19 @@ function Requests({ requests, onAccept, onDecline }: { requests: Manager[]; onAc
   return (
     <section className="following__requests">
       {phone ? (
-        <h2 className="section-head following__requests-head">
+        <h2 className="section-head following__section following__requests-head">
           <button type="button" className="following__requests-key key-bare" aria-expanded={open} onClick={() => setOpen(!open)}>
-            {WORDS.requests} <small className="section-head__note">{requests.length}</small> <Opens />
+            {WORDS.requests}{" "}
+            <small className="section-head__note">
+              <Count n={requests.length} />
+            </small>{" "}
+            <Opens />
           </button>
         </h2>
       ) : (
-        <SectionHead note={requests.length}>{WORDS.requests}</SectionHead>
+        <SectionHead className="following__section" note={<Count n={requests.length} />}>
+          {WORDS.requests}
+        </SectionHead>
       )}
       {(!phone || open) && (
         <>
@@ -91,7 +104,7 @@ function Requests({ requests, onAccept, onDecline }: { requests: Manager[]; onAc
             <div key={m.id} className="following__request">
               <Who manager={m} />
               <div className="following__request-keys">
-                <OutlinedKey onClick={() => onAccept(m.id)} label={named(WORDS.accept, m.name)}>
+                <OutlinedKey className="following__key" onClick={() => onAccept(m.id)} label={named(WORDS.accept, m.name)}>
                   {WORDS.accept}
                 </OutlinedKey>
                 <button type="button" className="following__quiet-key key-bare" aria-label={named(WORDS.decline, m.name)} onClick={() => onDecline(m.id)}>
@@ -110,7 +123,9 @@ function Requests({ requests, onAccept, onDecline }: { requests: Manager[]; onAc
 function Received({ cheers, week }: { cheers: ReceivedCheer[]; week: number }) {
   return (
     <section className="following__received">
-      <SectionHead note={cheers.length}>{CHEERS_RECEIVED}</SectionHead>
+      <SectionHead className="following__section following__section--close" note={<Count n={cheers.length} />}>
+        {CHEERS_RECEIVED}
+      </SectionHead>
       <p className="following__received-week">{weekName(week)}</p>
       {cheers.length === 0 && <Empty title={WORDS.noCheers} />}
       {cheers.map((c) => (

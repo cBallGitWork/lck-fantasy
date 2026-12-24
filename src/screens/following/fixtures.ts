@@ -3,15 +3,23 @@
 // (docs/research/truck-lines.md), filled with each receiver's numbers.
 import { FOLLOWED_WEEK3, MANAGERS, WEEK3_SO_FAR } from "../../fixtures/managers";
 import { seriesById } from "../../fixtures/series";
-import { CAPTAIN_MULTIPLIER, HIT_POINTS, statsOf, WEEK2_SERIES, WEEK3_DEADLINE, WEEK3_SERIES_AT_POINTS, type Series } from "../../fixtures/week3";
+import { CAPTAIN_MULTIPLIER, HIT_POINTS, statsOf, WEEK2_SERIES, WEEK3_DEADLINE, WEEK3_SERIES_AT_POINTS, type BuffName, type Series } from "../../fixtures/week3";
 import { SEASON_DATA } from "../../../shared/region";
-import type { FollowingData, SeriesItem, SeriesPlayer, Swap } from "./feed";
+import type { BuffEffect } from "../../../convex/squads/buffs";
+import type { FeedBuff, FollowingData, SeriesItem, SeriesPlayer, Swap } from "./feed";
 
 /** A player's points in a series, his team the Stats list's. */
 const played = (name: string, points: number, captain?: SeriesPlayer["captain"]): SeriesPlayer => ({ name, team: statsOf(name).team, points, ...(captain && { captain }) });
 
 /** A swap, each player's team the Stats list's. */
 const swap = (out: string, into: string, soFar: number): Swap => ({ out, in: into, soFar, teams: { out: statsOf(out).team, in: statsOf(into).team } });
+
+/** A buff as the feed will send it (#89): its name and its effect, the season's data's. */
+function buffOf(name: BuffName): FeedBuff {
+  const effect = SEASON_DATA.settings.buffs.find((buff) => buff.name === name)?.effect;
+  if (effect === undefined) throw new Error(`The season data holds no ${name}.`);
+  return { name, effect: effect as BuffEffect };
+}
 
 const { minji: MINJI, jae: JAE, dan: DAN, ella: ELLA, joe: JOE, tom: TOM, sam: SAM, priya: PRIYA } = MANAGERS;
 
@@ -71,7 +79,7 @@ export const FOLLOWING: FollowingData = {
           kind: "deadline",
           id: "f4",
           manager: MINJI,
-          buff: "Bench Boost",
+          buff: buffOf("Bench Boost"),
           transfers: 5,
           hit: 3 * HIT_POINTS,
           swaps: [
@@ -134,7 +142,6 @@ export const FOLLOWING: FollowingData = {
       pointsSoFar: WEEK3_SO_FAR.jae,
       lines: [
         { id: "c13", kind: "cheer", text: "CHOVY CS. RULER DPS. YOUR SQUAD." },
-        { id: "c14", kind: "cheer", text: "THIS COFFEE IS KERIA-TIER SUPPORT." },
         { id: "c18", kind: "cheer", text: "AUTO-SUB SAVIOUR? NO, MATE. YOU ARE." },
         { id: "p01", kind: "jeer", text: "MANAGEMENT MUST EXPLAIN THIS CAPTAIN PICK. 2 PTS." },
         { id: "p15", kind: "jeer", text: "NO TRANSFER AGAIN. IS ANYONE AT HEADQUARTERS?" },
@@ -148,9 +155,7 @@ export const FOLLOWING: FollowingData = {
       lines: [
         { id: "c09", kind: "cheer", text: "BENCH BOOST IN WEEK 3? BIG PLAY." },
         { id: "c13", kind: "cheer", text: "CHOVY CS. RULER DPS. YOUR SQUAD." },
-        { id: "c14", kind: "cheer", text: "THIS COFFEE IS KERIA-TIER SUPPORT." },
         { id: "p26", kind: "jeer", text: "THE TEMPLATE WAS RIGHT THERE, MATE." },
-        { id: "p27", kind: "jeer", text: "WE PARKED HERE. YOUR SQUAD ISN'T MOVING EITHER." },
         { id: "p29", kind: "jeer", text: "MANAGEMENT IS STILL IN BASE. RECALL IS NOT A PLAN." },
       ],
     },

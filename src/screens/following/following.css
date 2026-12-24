@@ -7,31 +7,48 @@
 /* The head (What binds 2): the title at the left, the two counts on the backdrop at the right, out to the page's edge;
    a heavy rule under it, edge to edge. */
 .following__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-6);
   margin: calc(var(--s-5) * -1) calc(var(--s-7) * -1) 0;
   padding: 0 var(--s-7);
   border-bottom: var(--m-rule-bold) solid var(--ink);
 }
-.following__head .page-head {
-  margin-bottom: 0;
+.following__title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--size-title);
+  line-height: var(--lh-snug);
 }
-.following__head .page-head__scene {
-  width: auto;
+/* The counts' box, the region's backdrop under it; its own stacking, so the backdrop stays behind the counts alone. */
+.following__scene {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: none;
+  place-items: center;
   min-width: var(--m-head-scene);
+  height: var(--m-head-scene-h);
 }
 /* The backdrop runs from a little left of the counts out to the page's edge. */
-.following__head .backdrop {
+.following__scene .following__backdrop {
   left: calc(var(--s-6) * -1);
   width: calc(100% + var(--s-6) + var(--s-7));
 }
-.following__head .page-head__figure {
-  justify-self: end;
-  align-self: end;
-  padding-bottom: var(--s-4);
-}
+/* The counts' figures are the head's: the display face at the title's size. */
 .following__counts {
   display: flex;
   align-items: baseline;
+  align-self: end;
+  justify-self: end;
   gap: var(--s-7);
+  padding-bottom: var(--s-4);
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
   white-space: nowrap;
 }
 .following__count {
@@ -87,25 +104,17 @@
   padding-top: var(--s-5);
   border-top: var(--m-rule) solid var(--rule);
 }
-.following__work .section-head {
+/* A section's head: the week's state chip, or a count, level with its name. */
+.following__work .following__section {
   align-items: center;
 }
+.following__work .following__section--close {
+  margin-bottom: var(--s-2);
+}
 /* A head's count, beside its name. */
-.following__side .section-head__note {
+.following__note {
   font-size: var(--size-lead);
   font-weight: var(--w-heavy);
-}
-/* The week's state (plate.md, Rules 14): one filled chip by the head. */
-.following__state .tag {
-  display: block;
-  padding: var(--s-1) var(--s-2);
-  border: 0;
-  background: var(--ink);
-  color: var(--on-ink);
-  font-size: var(--size-label);
-  font-weight: var(--w-heavy);
-  line-height: var(--lh-tight);
-  text-transform: uppercase;
 }
 /* A manager: the team's name in bold, then the person, quiet. */
 .following__who {
@@ -144,8 +153,8 @@
   width: var(--m-following-key);
 }
 /* The row's key, 44 high: outlined, or grey once sent. */
-.following__act .outlined-key,
-.following__request-keys .outlined-key,
+.following__act .following__key,
+.following__request-keys .following__key,
 .following__quiet-key {
   width: 100%;
   height: var(--m-target-phone);
@@ -154,8 +163,8 @@
   line-height: var(--lh-tight);
   white-space: nowrap;
 }
-.following__act .outlined-key,
-.following__request-keys .outlined-key {
+.following__act .following__key,
+.following__request-keys .following__key {
   font-weight: var(--w-heavy);
 }
 /* A series row: crest, code, the score, crest, code, and when it ended under it; the manager, their players in role
@@ -348,7 +357,7 @@
   font-weight: var(--w-semi);
 }
 /* Requests: Accept outlined, Decline quiet; no filled key on this page (What binds 10). */
-.following__requests-head {
+.following__requests .following__requests-head {
   margin: 0;
 }
 .following__request {
@@ -372,9 +381,6 @@
   margin-top: var(--s-5);
   padding-top: var(--s-5);
   border-top: var(--m-rule) solid var(--rule);
-}
-.following__received .section-head {
-  margin-bottom: var(--s-2);
 }
 .following__received-week {
   margin-bottom: var(--s-2);
@@ -487,7 +493,7 @@
     margin: calc(var(--s-5) * -1) calc(var(--s-6) * -1) 0;
     padding: 0 var(--s-6);
   }
-  .following__head .backdrop {
+  .following__scene .following__backdrop {
     width: calc(100% + var(--s-6) * 2);
   }
   .following__item {
@@ -537,19 +543,17 @@
 /* A narrow window, as 200% zoom: one column, in the phone's order: Requests, Cheers and jeers, then the feed. */
 @media (max-width: 1000px) {
   /* The counts keep the width and the backdrop, under the title. */
-  .following__head .page-head__top {
+  .following__head {
     flex-direction: column;
     align-items: stretch;
     gap: 0;
   }
-  .following__head .page-head__scene {
+  .following__scene {
     min-width: 0;
-  }
-  .following__head .page-head__figure {
-    justify-self: stretch;
   }
   .following__counts {
     justify-content: space-between;
+    justify-self: stretch;
   }
   .following__work {
     display: block;
@@ -583,7 +587,10 @@
     margin: 0 calc(var(--s-4) * -1);
     padding: 0 var(--s-4);
   }
-  .following__head .backdrop {
+  .following__title {
+    font-size: var(--size-head);
+  }
+  .following__scene .following__backdrop {
     left: calc(var(--s-4) * -1);
     width: calc(100% + var(--s-4) * 2);
   }
@@ -646,15 +653,6 @@
   }
   .following__players {
     gap: var(--s-2) var(--s-3);
-  }
-  .following__players .player-name,
-  .following__swaps .player-name {
-    gap: var(--s-1);
-    font-size: var(--size-sub);
-  }
-  .following__players .player-name__name,
-  .following__swaps .player-name__name {
-    font-size: var(--size-label);
   }
   .following__players li > b {
     font-size: var(--size-body);

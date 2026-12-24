@@ -10,7 +10,7 @@ import "./OutlinedKey.css";
  * (Leagues' `Create a league` and `Join a league`, side by side). `tall`: 48 high beside a row of big figures, 44 on a
  * phone (the front door's Reset and Auto-fill). `quiet`: the new look's quiet key, on
  * the quiet tint with a thin rule over and under it and no edge at its sides, 44 high on a phone (the player card's
- * `Sell`, a full card's `Close`).
+ * `Sell`, a full card's `Close`). `low`: a key in a head, 34 high on the desk (Compare's `Change`).
  */
 export function OutlinedKey({
   children,
@@ -22,6 +22,8 @@ export function OutlinedKey({
   tight = false,
   tall = false,
   quiet = false,
+  low = false,
+  autoFocus,
   className,
 }: {
   children: ReactNode;
@@ -35,6 +37,9 @@ export function OutlinedKey({
   tight?: boolean;
   tall?: boolean;
   quiet?: boolean;
+  low?: boolean;
+  /** Takes focus as it is drawn: the key a closed search gives focus back to. */
+  autoFocus?: boolean;
   /** The page's own class, where a row sets the key's size (Following's rows). */
   className?: string;
 }) {
@@ -42,8 +47,9 @@ export function OutlinedKey({
   const key = (
     <button
       type="button"
-      className={cx("outlined-key key-outlined", ends && "outlined-key--ends", small && "outlined-key--small", tight && "outlined-key--tight", tall && "outlined-key--tall", quiet && "outlined-key--quiet", off && "key-off", className)}
+      className={cx("outlined-key key-outlined", ends && "outlined-key--ends", small && "outlined-key--small", tight && "outlined-key--tight", tall && "outlined-key--tall", quiet && "outlined-key--quiet", low && "outlined-key--low", off && "key-off", className)}
       disabled={off}
+      autoFocus={autoFocus}
       onClick={onClick}
       aria-label={label}
     >

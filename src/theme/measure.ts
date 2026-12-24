@@ -589,6 +589,30 @@ export const measure = {
   scheduleStandings: 752,
   /** One of your starters' role icon beside his series (What binds 8). */
   scheduleRole: 22,
+  /** Compare (approved/compare/): its sheet; a side's tile and the shirt on it, and both on a phone; his team's crest,
+   *  and on a phone; his role's icon; Change; the head figures' least room, a Season in three figures, and both sizes
+   *  on a phone; the backdrop's box, and its height on a phone; the band of the two teams' colours. Then on a phone the
+   *  least a line's Total, Per game and Pts keep, the spine giving way to them. */
+  compareSheet: 1280,
+  compareTile: 152,
+  compareShirt: 140,
+  compareTilePhone: 64,
+  compareShirtPhone: 58,
+  compareCrest: 26,
+  compareCrestPhone: 22,
+  compareRole: 22,
+  compareKey: 34,
+  compareScore: 372,
+  compareFigureLong: 68,
+  compareFigurePhone: 72,
+  compareFigureLongPhone: 50,
+  compareBackdropW: 640,
+  compareBackdropH: 190,
+  compareBackdropPhone: 100,
+  compareBand: 6,
+  compareLeastTotal: 40,
+  compareLeastGame: 34,
+  compareLeastPts: 38,
   /** Transfers (approved/transfers/): a phone narrower than this has no room for seven role cells a thumb can press
    *  inside the page's sides, nor for a countdown with days in it at its full size; a row of the player list. */
   phoneNarrow: 344,

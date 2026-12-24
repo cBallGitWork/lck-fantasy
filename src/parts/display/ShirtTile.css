@@ -42,6 +42,23 @@
 .shirt-tile--card .shirt-tile__shirt {
   width: var(--m-short-card-shirt);
 }
+/* A side's in Compare (approved/compare/, What binds 2 and 11): square, and small from a narrow window down. */
+.shirt-tile--face {
+  width: var(--m-compare-tile);
+  height: var(--m-compare-tile);
+}
+.shirt-tile--face .shirt-tile__shirt {
+  width: var(--m-compare-shirt);
+}
+@media (max-width: 1000px) {
+  .shirt-tile--face {
+    width: var(--m-compare-tile-phone);
+    height: var(--m-compare-tile-phone);
+  }
+  .shirt-tile--face .shirt-tile__shirt {
+    width: var(--m-compare-shirt-phone);
+  }
+}
 /* The head of a player's week on Points: square, as tall as the head. */
 .shirt-tile--head {
   width: var(--m-points-card-head);

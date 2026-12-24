@@ -196,6 +196,13 @@ test("a full modal is the full card's sheet: its top row holds the name it is gi
   expect(html(<Modal kind="card" title="Faker" onClose={onClose}>x</Modal>)).not.toMatch(/modal__top|modal--full/);
 });
 
+test("a wide full modal is Compare's sheet, with a key of its own before Close in the phone's top row", () => {
+  const out = html(<Modal kind="full" wide title="T1 Faker v GEN Chovy" name="T1 Faker" act={<OutlinedKey low>Change</OutlinedKey>} onClose={() => {}}>x</Modal>);
+  expect(out).toContain('class="modal__box modal__box--full modal__box--wide"');
+  expect(out).toContain('<span class="modal__name">T1 Faker</span><span class="modal__act"><button type="button" class="outlined-key key-outlined outlined-key--low">Change</button></span><button');
+  expect(html(<Modal kind="full" title="T1 Faker" onClose={() => {}}>x</Modal>)).not.toMatch(/modal__act|modal__box--wide/);
+});
+
 test("a quiet key is an outlined key on its tinted bar", () => {
   expect(html(<OutlinedKey quiet>Sell</OutlinedKey>)).toBe('<button type="button" class="outlined-key key-outlined outlined-key--quiet">Sell</button>');
   expect(html(<OutlinedKey>Sell</OutlinedKey>)).not.toContain("outlined-key--quiet");

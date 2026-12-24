@@ -10,6 +10,10 @@ type LeagueColour =
   | "onInk"
   | "quiet"
   | "offInk"
+  | "lower"
+  | "lowerFar"
+  | "lowerHead"
+  | "lowerHeadFar"
   | "offOnBar"
   | "bar"
   | "mine"
@@ -72,6 +76,12 @@ const lck: League = {
     quiet: "#DEE1F3",
     /** An off key's words; a figure that doesn't count. */
     offInk: "rgba(222, 225, 243, 0.74)",
+    /** The lower figure of a pair in Compare, and in its head, where it stands on the brush stroke. This ground is one
+     *  colour, so the second player's side (`Far`) is the same. */
+    lower: "rgba(222, 225, 243, 0.6)",
+    lowerFar: "rgba(222, 225, 243, 0.6)",
+    lowerHead: "rgba(222, 225, 243, 0.84)",
+    lowerHeadFar: "rgba(222, 225, 243, 0.84)",
     /** A figure that doesn't count, on the quiet tint (a dropped game in a player's week on Points). */
     offOnBar: "rgba(222, 225, 243, 0.74)",
     /** The quiet tint: a row's ground, the phone's nav rows, small tiles and keys. */
@@ -135,6 +145,11 @@ const lec: League = {
      *  player card's own secondary navy, 4.6:1 there (plate.md, Accessibility). */
     quiet: "#13224F",
     offInk: "rgba(11, 18, 56, 0.9)",
+    /** Ink thinned, a step further on the second player's side, where the ground is paler (approved/compare/, What binds 13). */
+    lower: "rgba(11, 18, 56, 0.8)",
+    lowerFar: "rgba(11, 18, 56, 0.7)",
+    lowerHead: "rgba(11, 18, 56, 0.86)",
+    lowerHeadFar: "rgba(11, 18, 56, 0.78)",
     /** The navy stays whole on the tint, to keep 4.5:1 at the ground's blue end: weight does the telling (approved/points/, What binds 16). */
     offOnBar: "#0B1238",
     bar: "rgba(11, 18, 56, 0.1)",

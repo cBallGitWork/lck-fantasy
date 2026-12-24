@@ -220,4 +220,17 @@ export const measure = {
   /** The Overall line's tier crest, on Home's head and on a phone. */
   overallCrest: 106,
   overallCrestPhone: 50,
+  /** Following (approved/following/): the column beside the feed; a feed row's lead (the series, or the transfers) and
+   *  its key, and the key on a phone; a deadline row's swaps, a swap's row, the player out's column and the gain's chip;
+   *  a received cheer's kind, and on a phone. */
+  followingSide: 340,
+  followingLead: 256,
+  followingKey: 128,
+  followingKeyPhone: 118,
+  followingSwaps: 520,
+  followingSwapRow: 34,
+  followingSwapOut: 190,
+  followingChip: 48,
+  followingKind: 62,
+  followingKindPhone: 50,
 } as const;

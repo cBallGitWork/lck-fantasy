@@ -1,153 +1,204 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { expectDeadlinePart, expectInOrder, html, noop, text, trucksIn } from "../../testing/render";
-import { accept, decline, movesSummary, playerPoints, receiverLine, removeFollower, sendCheer, unfollow, type DeadlineItem } from "./feed";
+import { accept, captainNote, decline, movesSummary, receiverLine, removeFollower, sendCheer, unfollow, type DeadlineItem } from "./feed";
 import { FOLLOWING, PICKER_AS_DRAWN } from "./fixtures";
-import { FollowingScreen } from ".";
+import { FollowingPage, FollowingScreen } from ".";
 import { FollowingView } from "./FollowingView";
 import { CheerPicker } from "./CheerPicker";
 import { pickerOn } from "./useCheerPicker";
 
-const view = (data = FOLLOWING) => (
-  <FollowingView data={data} onCheer={noop} onAccept={noop} onDecline={noop} onUnfollow={noop} onRemove={noop} onBlock={noop} />
-);
+const view = (data = FOLLOWING) => <FollowingView data={data} onCheer={noop} onAccept={noop} onDecline={noop} onList={noop} />;
 
-describe("the page (1440.png)", () => {
+/** The page's text from `from` on. */
+const after = (out: string, from: string) => out.slice(out.indexOf(from));
+
+describe("the page (approved/following/1440.png)", () => {
   const out = text(view());
+  const markup = html(view());
 
-  test("shows the feed, newest first, under a head per gameweek", () => {
-    expect(out).not.toContain("KST");
+  test("the head shows the title, then the two counts, each a key that opens its list", () => {
+    expectInOrder(out, ["Following", "Following 3 of 50 ›", "Followers 5 ›"]);
+    expect(markup.match(/<button type="button" class="following__count key-bare">/g)).toHaveLength(2);
+    expect(markup).toMatch(/<a class="following__back link-go[^>]*href="\/"/);
+    expect(out).toContain("‹ Home");
+  });
+
+  test("the lists are not on the page: no Unfollow, Remove or Block until a count opens one", () => {
+    for (const key of ["Unfollow", "Remove", "Block"]) expect(out).not.toContain(key);
+  });
+
+  test("Requests and Cheers and jeers come before the feed, each with its count, a cheer as kind, line, then sender team name first", () => {
     expectInOrder(out, [
-      "Following",
-      "팔로잉",
+      "Requests2",
+      "Ruler of None Ella Wong",
+      "Accept",
+      "Decline",
+      "BeryL Backup Plan Joe Grant",
+      "Cheers and jeers2",
+      "Week 3",
+      "Cheer Chovy CS. Ruler DPS. Your squad. Chovy Was Right There Minji Park",
+      "Jeer This jeer was funded by your −6. Peanut Butter Gank Dan Okafor",
       "Week 3",
       "Not final",
-      "Deadline Wed 7:45amMinji Park",
-      "Chovy Was Right There",
-      "20",
-      "GEN 2–1 HLE",
-      "GEN Kiin 5 · GEN Canyon 7 · GEN Chovy 8",
-      "Ended Sat 10:20am",
-      "Cheer or jeer ›",
-      "Jae Kim",
-      "NS 0–2 KRX",
-      "KRX Rich 4 · KRX ucal 2 (Captain) · NS Lehends 3",
-      "Ended Fri 1:00pm",
-      "Cheer or jeer ›",
-      "Dan Okafor",
-      "T1 2–1 HLE",
-      "T1 Oner 11 · T1 Faker 18 (12 ×1.5) · T1 Keria 5",
-      "Cheer sent",
-      "Minji Park",
-      "Bench Boost, 5 transfers, −18 pts",
-      "so far",
-      "Doran → Kiin+9",
-      "Peyz → Ruler+4",
-      "Lehends → Keria−1",
-      "+ 2 more",
-      "Cheer or jeer ›",
-      "Dan Okafor",
-      "2 transfers, −6 pts",
-      "Lucid → Oner0",
-      "Chovy → Faker+24",
-      "Cheer sent",
-      "Jae Kim",
-      "no transfers",
-      "Cheer or jeer ›",
-      "Week 2",
-      "Jae Kim",
-      "GEN 2–0 BRO",
-      "Captain haul",
-      "GEN Ruler 21 (14 ×1.5)",
-      "Minji Park",
-      "GEN Chovy 21",
-      "Ended Sun 12:30pm",
     ]);
   });
 
-  test("a week's deadline is the Deadline part, as on Pick Team", () => {
-    expectDeadlinePart(html(view()), "Wed 7:45am");
+  test("the feed shows a week's series rows newest first, then its deadline once over its deadline rows, under a head per gameweek", () => {
+    expect(out).not.toContain("KST");
+    expectInOrder(after(out, "Not final"), [
+      "GEN 2–1 HLE",
+      "Ended Sat 10:20am",
+      "Chovy Was Right There Minji Park",
+      "20 pts",
+      "GEN Kiin 5",
+      "GEN Canyon 7",
+      "GEN Chovy 8",
+      "Cheer / Jeer ›",
+      "NS 0–2 KRX",
+      "Ended Fri 1:00pm",
+      "Deft Tomorrow Jae Kim",
+      "9 pts",
+      "KRX Rich 4",
+      "KRX ucal C 2",
+      "NS Lehends 3",
+      "Cheer / Jeer ›",
+      "T1 2–1 HLE",
+      "Peanut Butter Gank Dan Okafor",
+      "34 pts",
+      "T1 Oner 11",
+      "T1 Faker C 18 (12 × 1.5)",
+      "T1 Keria 5",
+      "Cheer sent",
+      "Deadline 13 Jan 7:45am",
+      "5 transfers",
+      "Bench Boost",
+      "−18 pts hit",
+      "Chovy Was Right There Minji Park",
+      "Gain so far",
+      "T1 Doran → GEN Kiin +9",
+      "T1 Peyz → GEN Ruler +4",
+      "NS Lehends → T1 Keria −1",
+      "+ 2 more ›",
+      "Cheer / Jeer ›",
+      "2 transfers",
+      "−6 pts hit",
+      "Peanut Butter Gank Dan Okafor",
+      "DK Lucid → T1 Oner 0",
+      "GEN Chovy → T1 Faker +24",
+      "Cheer sent",
+      "Week 2",
+      "GEN 2–0 BRO",
+      "Ended Sun 12:30pm",
+      "Deft Tomorrow Jae Kim",
+      "21 pts",
+      "GEN Ruler C 21 (14 × 1.5)",
+      "Big Captain",
+      "Chovy Was Right There Minji Park",
+      "GEN Chovy 21",
+    ]);
+  });
+
+  test("a deadline with no transfers and no buff has no row: Jae has none", () => {
+    expect(out).not.toContain("0 transfers");
+    expect(out).not.toContain("no transfers");
+    expect(markup.match(/following__item--deadline/g)).toHaveLength(2);
+  });
+
+  test("a week's deadline is the Deadline part, a date and a time, said once", () => {
+    expectDeadlinePart(markup, "13 Jan 7:45am");
+    expect(out.match(/Deadline/g)).toHaveLength(1);
   });
 
   test("a series' end time is words, in sans, as the picture's (plate.md, Type)", () => {
-    expect(html(view())).toContain('Ended <span class="time">Sat 10:20am</span>');
+    expect(markup).toContain('Ended <span class="time">Sat 10:20am</span>');
   });
 
-  test("shows requests, cheers and jeers, following and followers on the right, with no truck-hire credit or sponsor note", () => {
-    expectInOrder(out, [
-      "Requests2",
-      "Ella Wong",
-      "Ruler of None",
-      "Accept",
-      "Decline",
-      "Joe Grant",
-      "Cheers and jeers",
-      "CHOVY CS. RULER DPS. YOUR SQUAD. 화이팅!",
-      "Cheer from Minji Park",
-      "−6 FOR A SIDEWAYS TRANSFER. WHO SIGNED THIS OFF?",
-      "Jeer from Dan Okafor",
-      "WINNER WINNER, GANK CHICKEN. 98 PTS.",
-      "Sponsor cheer for topping Pub League",
-      "갱 치킨 Gank Chicken",
-      "Following3 of 50",
-      "Minji Park",
-      "Unfollow",
-      "Dan Okafor",
-      "Jae Kim",
-      "Followers5",
-      "Minji Park",
-      "Remove",
-      "Block",
-      "Tom Reid",
-      "Sam Hill",
-      "Priya Shah",
-      "Zeus Juice",
-    ]);
+  test("a series leads with crest, code, score, crest, code", () => {
+    expect(markup).toMatch(/<div class="following__series"><img class="crest"[^>]*alt="GEN crest"[^>]*\/><span>GEN<\/span> <span class="following__score num">2–1<\/span> /);
+  });
+
+  test("the Captain carries the gold C, said Captain, and his sum is written once by his total", () => {
+    expect(markup).toMatch(/<span class="captain-mark captain-mark--fact" role="img" aria-label="Captain">C<\/span> <b class="num">18<\/b><span class="following__sum num"> \(12 × 1\.5\)<\/span>/);
+    expect(out.match(/× 1\.5/g)).toHaveLength(2);
+  });
+
+  test("a gain is green, a loss red and 0 plain, each on its chip; the points taken are red", () => {
+    expect(markup).toContain('<span class="following__chip num following__chip--up">+9</span>');
+    expect(markup).toContain('<span class="following__chip num following__chip--down">−1</span>');
+    expect(markup).toContain('<span class="following__chip num">0</span>');
+    expect(markup).toContain('<span class="following__chip following__chip--down num">−6 pts</span>');
+  });
+
+  test("a played buff shows as its icon and name", () => {
+    expect(markup).toMatch(/<span class="following__buff"><span class="following__buff-box"><svg class="buff-icon following__buff-icon"[^>]*>.*?<\/svg><\/span><b>Bench Boost<\/b>/);
+  });
+
+  test("three swaps show and the rest fold behind + 2 more ›", () => {
+    expect(out).not.toContain("T1 Oner → GEN Canyon");
+    expect(out.match(/\+ 2 more ›/g)).toHaveLength(1);
   });
 
   test("each repeated key names its manager for a screen reader", () => {
-    const markup = html(view());
-    for (const name of ['aria-label="Accept Ella Wong"', 'aria-label="Decline Ella Wong"', 'aria-label="Unfollow Minji Park"', 'aria-label="Remove Minji Park"', 'aria-label="Block Minji Park"', 'aria-label="Cheer or jeer Minji Park"']) {
+    for (const name of ['aria-label="Accept Ella Wong"', 'aria-label="Decline Ella Wong"', 'aria-label="Cheer or jeer Minji Park"']) {
       expect(markup).toContain(name);
     }
   });
 
-  test("cheers and jeers only the live week: Week 2's rows have none", () => {
-    const week2 = out.slice(out.indexOf("Week 2"));
-    expect(week2).not.toContain("Cheer or jeer ›");
-    expect(out.match(/Cheer or jeer ›/g)).toHaveLength(4);
+  test("the key is on the cheerable week's rows only, and no key on the page is filled", () => {
+    expect(after(out, "Week 2")).not.toContain("Cheer / Jeer ›");
+    expect(out.match(/Cheer \/ Jeer ›/g)).toHaveLength(3);
+    expect(markup).not.toContain("main-action");
   });
 
-  test("a manager's name opens their profile, and the page sits in its frame", () => {
-    const page = html(view());
-    expect(page).toContain('data-screen="following"');
-    expect(page).toContain('href="/manager/minji"');
-    expect(page).toContain('href="/manager/priya"');
+  test("a sent cheer shows as the grey off key on every row of that manager", () => {
+    expect(markup.match(/<button type="button" class="outlined-key key-outlined key-off" disabled="">Cheer sent<\/button>/g)).toHaveLength(2);
   });
 
-  test("draws each cheer and jeer received as a plain bold line, with no lit panel (spec/14)", () => {
-    expect(html(view())).toContain("<b>−6 FOR A SIDEWAYS TRANSFER. WHO SIGNED THIS OFF?</b>");
-    expect(html(view())).not.toContain('class="led');
+  test("a manager's team name and name open their profile, and the page sits in its frame", () => {
+    expect(markup).toContain('data-screen="following"');
+    expect(markup).toMatch(/<a[^>]*href="\/manager\/minji"[^>]*><b>Chovy Was Right There<\/b> <span>Minji Park<\/span><\/a>/);
+    expect(markup).toContain('href="/manager/ella"');
   });
 
-  test("a sponsor cheer's row credits only the sponsor, as its sender", () => {
-    const panels = html(view()).split('<div class="following__parked">').slice(1);
-    const sponsor = panels.filter((p) => p.includes("Sponsor cheer"));
-    expect(sponsor).toHaveLength(1);
-    expect(sponsor[0]).toContain("갱 치킨 Gank Chicken");
+  test("a series row names each player as team bar, code, name (plate.md, Rules 4), and so does a swap", () => {
+    expect(markup).toMatch(/<li><span class="player-name"><i class="team-bar team-bar--wide"[^>]*><\/i><span class="player-name__team">GEN<\/span> <span class="player-name__name">Kiin<\/span>/);
+    expect(markup).toMatch(/<span class="player-name__team">T1<\/span> <span class="player-name__name">Doran<\/span><\/span> <span class="following__for" role="img" aria-label="for">→<\/span>/);
   });
 
-  test("never says Truck, and draws no sponsor's slot (spec/13, spec/14)", () => {
-    expect(trucksIn(text(view()))).toEqual([]);
-    expect(html(view())).not.toContain('class="placeholder');
+  test("never says Truck, shows no hangul, no sponsor and no lit panel (spec/13, spec/14)", () => {
+    expect(trucksIn(out)).toEqual([]);
+    expect(out).not.toMatch(/[\u3131-\uD79D]/);
+    // Riot's notice in the foot is the one place the word stands.
+    expect(out.slice(0, out.indexOf("Flol was created"))).not.toMatch(/sponsor/i);
+    expect(markup).not.toContain('class="led');
+    expect(markup).not.toContain('class="placeholder');
   });
 
   test("the screen renders on its fixture", () => {
-    expect(text(<FollowingScreen />)).toContain("Bench Boost, 5 transfers, −18 pts");
+    expect(text(<FollowingScreen />)).toContain("5 transfers");
   });
 });
 
-describe("the cheer picker (1440-truck.png)", () => {
+describe("the opened lists (approved/following/, Not drawn)", () => {
+  test("Following's count opens who you follow, each with Unfollow, and how many you may", () => {
+    const out = text(<FollowingPage data={FOLLOWING} initialList="following" />);
+    expectInOrder(after(out, "GEN Chovy 21"), ["Following", "3 of 50", "Chovy Was Right There Minji Park", "Unfollow", "Peanut Butter Gank Dan Okafor", "Unfollow", "Deft Tomorrow Jae Kim", "Unfollow"]);
+    expect(html(<FollowingPage data={FOLLOWING} initialList="following" />)).toContain('aria-label="Unfollow Minji Park"');
+  });
+
+  test("Followers' count opens who follows you, each with Remove, then Block last and apart", () => {
+    const page = <FollowingPage data={FOLLOWING} initialList="followers" />;
+    expectInOrder(after(text(page), "GEN Chovy 21"), ["Followers", "5", "Chovy Was Right There Minji Park", "Remove", "Block", "Kiin Bean Tom Reid", "Guma Gang Sam Hill", "Zeus Juice Priya Shah", "Remove", "Block"]);
+    expect(html(page)).toMatch(/aria-label="Remove Minji Park">Remove<\/button><span class="following__apart"><button[^>]*aria-label="Block Minji Park">Block</);
+  });
+
+  test("no list is open until a count is pressed", () => {
+    expect(html(<FollowingPage data={FOLLOWING} />)).not.toContain('role="dialog"');
+  });
+});
+
+describe("the cheer picker (approved/following/, Drawn before the reskin)", () => {
   const jae = FOLLOWING.following.find((m) => m.id === PICKER_AS_DRAWN.managerId)!;
   const picker = (
     <CheerPicker
@@ -163,10 +214,10 @@ describe("the cheer picker (1440-truck.png)", () => {
     />
   );
 
-  test("shows Jae's week, the kinds, the jeer lines, the preview, then Cancel and Send", () => {
+  test("shows Jae's week, the kinds, the jeer lines that fit it, then Cancel and Send", () => {
     expectInOrder(text(picker), [
       "Cheer or jeer Jae Kim",
-      "Deft Tomorrow · Week 3 · 66 pts so far, no transfers",
+      "Deft Tomorrow · Week 3 · 66 pts so far",
       "Cheer",
       "Jeer",
       "MANAGEMENT MUST EXPLAIN THIS CAPTAIN PICK. 2 PTS.",
@@ -174,19 +225,19 @@ describe("the cheer picker (1440-truck.png)", () => {
       "SET AND FORGET IS NOT A PHILOSOPHY. IT'S A NAP.",
       "66 POINTS. WE ARE NOT ANGRY. WE ARE GUTTED.",
       "THE TEMPLATE WAS RIGHT THERE, MATE.",
-      "MANAGEMENT MUST EXPLAIN THIS CAPTAIN PICK. 2 PTS.",
       "Cancel",
       "Send",
     ]);
     expect(trucksIn(text(picker))).toEqual([]);
   });
 
-  test("Jeer is chosen, its first line picked, and no cheer line shows", () => {
+  test("Jeer is chosen, its first line picked, no cheer line shows, and the line is said once: no preview panel", () => {
     const out = html(picker);
     expect(out).toMatch(/aria-pressed="true"[^>]*>Jeer/);
     expect(out.match(/checked=""/g)).toHaveLength(1);
     expect(out).not.toContain("KERIA-TIER");
-    expect(out).toContain('<div class="following__preview"><b>MANAGEMENT MUST EXPLAIN THIS CAPTAIN PICK. 2 PTS.</b></div>');
+    expect(out.match(/MANAGEMENT MUST EXPLAIN THIS CAPTAIN PICK\. 2 PTS\./g)).toHaveLength(1);
+    expect(out).not.toMatch(/[\u3131-\uD79D]/);
   });
 
   test("Send waits for a line", () => {
@@ -206,14 +257,14 @@ describe("the controls", () => {
     expect(accepted.requests.map((m) => m.id)).toEqual(["joe"]);
     expect(accepted.followers.map((m) => m.id)).toContain("ella");
     expect(decline(FOLLOWING, "joe").requests.map((m) => m.id)).toEqual(["ella"]);
-    expect(text(view(accepted))).toContain("Followers6");
+    expect(text(view(accepted))).toContain("Followers 6 ›");
   });
 
   test("Unfollow takes the manager out of Following and the feed", () => {
     const after = unfollow(FOLLOWING, "jae");
     expect(after.following.map((m) => m.id)).toEqual(["minji", "dan"]);
     expect(after.feed.flatMap((w) => w.items).some((i) => i.manager.id === "jae")).toBe(false);
-    expect(text(view(after))).toContain("Following2 of 50");
+    expect(text(view(after))).toContain("Following 2 of 50 ›");
   });
 
   test("Remove (and Block, which calls it) takes a follower off the list", () => {
@@ -223,8 +274,8 @@ describe("the controls", () => {
   test("a sent jeer marks every row of that manager, and a second is refused", () => {
     const sent = sendCheer(FOLLOWING, "jae", "jeer");
     const out = text(view(sent));
-    expect(out.match(/Jeer sent/g)).toHaveLength(2);
-    expect(out.match(/Cheer or jeer ›/g)).toHaveLength(2);
+    expect(out.match(/Jeer sent/g)).toHaveLength(1);
+    expect(out.match(/Cheer \/ Jeer ›/g)).toHaveLength(2);
     expect(() => sendCheer(sent, "jae", "cheer")).toThrow("already");
   });
 });
@@ -233,9 +284,7 @@ test("summaries read as the picture writes them", () => {
   const moves = (over: Partial<DeadlineItem>): DeadlineItem => ({ kind: "deadline", id: "x", manager: FOLLOWING.following[0]!, transfers: 0, swaps: [], ...over });
   expect(movesSummary(moves({ transfers: 1 }))).toBe("1 transfer");
   expect(movesSummary(moves({ buff: "Bench Boost", transfers: 5, hit: 18 }))).toBe("Bench Boost, 5 transfers, −18 pts");
-  expect(playerPoints({ name: "Faker", team: "T1", points: 18, captain: { before: 12 } }, 1.5)).toBe("18 (12 ×1.5)");
-});
-
-test("a series line names each player as team bar, code, name (plate.md, A team's colour)", () => {
-  expect(html(view())).toMatch(/<small class="following__sub"><i class="team-bar"[^>]*><\/i>GEN Kiin 5/);
+  expect(captainNote({ name: "Faker", team: "T1", points: 18, captain: { before: 12 } }, 1.5)).toBe("(12 × 1.5)");
+  expect(captainNote({ name: "ucal", team: "KRX", points: 2, captain: {} }, 1.5)).toBeUndefined();
+  expect(captainNote({ name: "Keria", team: "T1", points: 5 }, 1.5)).toBeUndefined();
 });

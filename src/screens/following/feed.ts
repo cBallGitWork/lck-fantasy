@@ -1,7 +1,9 @@
 // What the Following page shows, as plain data and plain functions, so each control is tested
 // without a browser. The backend feeds `FollowingData` later (#89, #90); the page takes it as props.
+import type { BuffEffect } from "../../../convex/squads/buffs";
+import { SEASON_DATA } from "../../../shared/region";
 import type { BuffName, TeamCode } from "../../fixtures/week3";
-import { type CheerKind, DOT, hitPts, pointsOf, type Score, weekName } from "../../parts";
+import { type CheerKind, DOT, hitPts, type Score, weekName } from "../../parts";
 import { captainSum, ptsSoFar, transferCount, WORDS } from "./words";
 
 export interface Manager {
@@ -39,6 +41,8 @@ export interface SeriesItem {
 export interface Swap {
   out: string;
   in: string;
+  /** Each one's team, so a row names him as team bar, code, name (plate.md, Rules 4). */
+  teams: { out: TeamCode; in: TeamCode };
   /** The player in's points less the player out's, so far. */
   soFar: number;
 }
@@ -60,7 +64,7 @@ export type FeedItem = SeriesItem | DeadlineItem;
 export interface FeedWeek {
   week: number;
   notFinal?: boolean;
-  /** The week's deadline, once, under its head, when it has deadline rows. */
+  /** The week's deadline, once, as a dated line over its deadline rows. */
   deadline?: When;
   /** Its rows can be cheered or jeered: the live week, or last week's until the next starts (spec/14). */
   cheerable: boolean;
@@ -81,9 +85,13 @@ interface CheerReceiver {
   lines: CheerLine[];
 }
 
-export type ReceivedCheer =
-  | { id: string; kind: CheerKind; text: string; from: Manager }
-  | { id: string; kind: "sponsor"; text: string; league: string; sponsor: string };
+/** A cheer or jeer received: its kind, its line, its sender. No sponsor sends one (spec/14, 23 Dec 2026). */
+export interface ReceivedCheer {
+  id: string;
+  kind: CheerKind;
+  text: string;
+  from: Manager;
+}
 
 export interface FollowingData {
   /** The gameweek cheers and jeers are sent and parked for. */
@@ -111,11 +119,20 @@ export function movesSummary(item: DeadlineItem): string {
   return [item.buff, transfers, item.hit ? hitPts(item.hit) : undefined].filter(Boolean).join(", ");
 }
 
-/** A player's points after his team and name in the series line: `5`, `2 (Captain)`, `18 (12 × 1.5)`. */
-export function playerPoints(p: SeriesPlayer, multiplier: number): string {
-  if (!p.captain) return pointsOf(p.points);
-  const note = p.captain.before === undefined ? WORDS.captain : captainSum(p.captain.before, multiplier);
-  return `${pointsOf(p.points)} (${note})`;
+/** The Captain's sum, written once by his total: `(12 × 1.5)`; none for anyone else, or where his points before it aren't held. */
+export function captainNote(p: SeriesPlayer, multiplier: number): string | undefined {
+  return p.captain?.before === undefined ? undefined : captainSum(p.captain.before, multiplier);
+}
+
+/** A buff's effect, by its name in the season's data, for its icon; none for a name the season doesn't hold. */
+export const buffEffect = (name: BuffName): BuffEffect | undefined => SEASON_DATA.settings.buffs.find((buff) => buff.name === name)?.effect as BuffEffect | undefined;
+
+/** A week's rows as the page lays them: its series rows, then its deadline rows under the week's deadline. */
+export function weekRows(week: FeedWeek): { series: SeriesItem[]; deadline: DeadlineItem[] } {
+  return {
+    series: week.items.filter((item): item is SeriesItem => item.kind === "series"),
+    deadline: week.items.filter((item): item is DeadlineItem => item.kind === "deadline"),
+  };
 }
 
 /** `Minji` of Minji Park, as a sheet speaks to or of a manager. */

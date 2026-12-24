@@ -6,8 +6,8 @@ import "./following.css";
 const KIND_OPTIONS = CHEER_KINDS.map((kind) => ({ value: kind, label: CHEER_WORD[kind] }));
 
 /**
- * The cheer picker (1440-truck.png): Cheer or Jeer, the lines that fit the receiver's week,
- * a preview of the picked line, then Cancel and Send.
+ * The cheer picker (approved/following/, Drawn before the reskin): Cheer or Jeer, the lines that fit the receiver's
+ * week, filled with their numbers, then Cancel and Send. No preview: the truck's lit panel is gone (spec/14).
  */
 export function CheerPicker({
   receiver,
@@ -32,7 +32,7 @@ export function CheerPicker({
   onClose: () => void;
 }) {
   const shown = lines.filter((l) => l.kind === kind);
-  const preview = shown.find((l) => l.id === picked);
+  const chosen = shown.some((l) => l.id === picked);
   return (
     <Modal kind="sheet" title={pickerTitle(receiver.name)} onClose={onClose}>
       <p className="following__picker-sub">{line}</p>
@@ -41,23 +41,18 @@ export function CheerPicker({
       </div>
       <div role="radiogroup" aria-label={WORDS.line}>
         {shown.map((l) => (
-          <label key={l.id} className={cx("following__line", l.id === picked && "following__line--on")}>
+          <label key={l.id} className={cx("following__line-pick", l.id === picked && "following__line-pick--on")}>
             <input type="radio" className="following__radio" name="cheer-line" checked={l.id === picked} onChange={() => onPick(l.id)} />
             <span>{l.text}</span>
           </label>
         ))}
       </div>
-      {preview && (
-        <div className="following__preview">
-          <b>{preview.text}</b>
-        </div>
-      )}
       <div className="following__foot">
-        <button type="button" className="following__act key-bare hover-line" onClick={onClose}>
+        <button type="button" className="following__cancel key-bare hover-line" onClick={onClose}>
           {WORDS.cancel}
         </button>
         {/* With no line picked there is nothing to send; the picture draws no reason for it. */}
-        <MainAction onClick={onSend} disabledReason={preview ? undefined : ""}>
+        <MainAction onClick={onSend} disabledReason={chosen ? undefined : ""}>
           {WORDS.send}
         </MainAction>
       </div>

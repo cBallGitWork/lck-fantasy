@@ -6,7 +6,8 @@ import { SCREEN_NAME } from "../../paths";
 export const WORDS = {
   /** The page's title, and its list of the managers you follow. */
   following: SCREEN_NAME.following,
-  hangul: "팔로잉",
+  /** The phone's way back, over the title: `‹ Home`. */
+  back: `‹ ${SCREEN_NAME.home}`,
   followNoOne: "You follow no one",
   requests: "Requests",
   noRequests: "No requests",
@@ -20,16 +21,21 @@ export const WORDS = {
   /** Block's confirm, under its title. */
   blockLine: "They can't follow you again.",
   /** A series row's tag for spec/14's big Captain: a Captain's big score in that series. */
-  bigCaptain: "Captain haul",
+  bigCaptain: "Big Captain",
   /** Before a series' end time: `Ended Sat 10:20am`. */
   ended: "Ended",
-  /** After a deadline row's moves, before each swap's points. */
-  soFar: "so far",
-  /** A received cheer's sender: `Cheer from Minji Park`. */
-  from: "from",
+  /** After a manager's points in a series: `20 pts`. */
+  pts: "pts",
+  /** Over a deadline row's swaps, at the right: each one's points gained. */
+  gainSoFar: "Gain so far",
+  /** After a deadline row's points taken: `−6 pts hit`. */
+  hit: "hit",
+  /** Between a swap's two players, for a screen reader: `T1 Doran for GEN Kiin`. */
+  swapFor: "for",
+  /** A feed row's key (spec/14). */
+  cheerKey: "Cheer / Jeer ›",
+  /** A picker's receiver with no transfers at the deadline. */
   noTransfers: "no transfers",
-  /** In a series row, after the Captain's points when no multiplier sum is shown. */
-  captain: "Captain",
   /** The cheer picker's lines, for a reader. */
   line: "Pick a line",
   cancel: "Cancel",
@@ -42,11 +48,11 @@ export const blockTitle = (first: string) => `${WORDS.block} ${first}?`;
 /** A key's name for a screen reader, where the same key repeats down a list: `Accept Ella Wong`. */
 export const named = (key: string, name: string) => `${key} ${name}`;
 
-/** `3 of 50`: how many you follow, of how many you may. */
-export const followCount = (n: number, cap: number) => `${n} of ${cap}`;
+/** `of 50`: after how many you follow, how many you may. */
+export const ofCap = (cap: number) => `of ${cap}`;
 
-/** `+ 2 more`: swaps a deadline row doesn't list. */
-export const more = (n: number) => `+ ${n} more`;
+/** `+ 2 more ›`: opens the swaps a deadline row doesn't list. */
+export const more = (n: number) => `+ ${n} more ›`;
 
 /** `Cheer sent`. */
 export const sent = (kind: string) => `${kind} sent`;
@@ -54,8 +60,11 @@ export const sent = (kind: string) => `${kind} sent`;
 /** `1 transfer`, `5 transfers`. */
 export const transferCount = (n: number) => plural(n, "transfer");
 
-/** `12 ×1.5`: the Captain's points before the multiplier, and the multiplier. */
-export const captainSum = (before: number, multiplier: number) => `${pointsOf(before)} ×${multiplier}`;
+/** `transfers`, after a deadline row's figure: `5 transfers`. */
+export const transfersWord = (n: number) => (n === 1 ? "transfer" : "transfers");
+
+/** `(12 × 1.5)`: the Captain's points before the multiplier, and the multiplier, once by his total. */
+export const captainSum = (before: number, multiplier: number) => `(${pointsOf(before)} × ${multiplier})`;
 
 /** `31 pts so far`: a picker's receiver's week. */
 export const ptsSoFar = (points: number) => `${pointsOf(points)} pts so far`;

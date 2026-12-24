@@ -138,8 +138,8 @@ test("the links and tabs drawn under 24px on the desk are hit at 24 (plate.md, A
   ] as const) {
     expect(code(join(SRC, file)), file).toMatch(pattern);
   }
-  const following = code(join(SRC, "screens/following/FollowingView.tsx"));
-  expect(following.match(/className="following__name hover-line hit-target"/g)).toHaveLength(2);
+  const following = code(join(SRC, "screens/following/Who.tsx"));
+  expect(following.match(/className="following__name hover-line hit-target"/g)).toHaveLength(1);
   const stats = code(join(SRC, "screens/stats/stats.css"));
   // A Stats name's hit area is clipped by no box round it but sideways, for its ellipsis.
   expect(stats).toMatch(/\.stats__lead \{[^}]*overflow-x: clip;/);

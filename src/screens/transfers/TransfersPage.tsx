@@ -31,12 +31,8 @@ const DONE = Promise.resolve<SaveOutcome>({ saved: true });
 export interface TransfersPageProps {
   /** The account menu's team name. */
   account: string;
-  /** The split's name, which the head no longer says (approved/transfers/): kept for whoever reads the week's data. */
-  competition: string;
   /** `Week 4`. */
   week: string;
-  /** The last week with points; null in the first. No part of the page shows it since List view went. */
-  lastWeek: number | null;
   /** This week's deadline, the one Confirm is for. */
   deadline: DeadlineAt & { countdown: string };
   /** The next gameweek's: the countdown turns to it once this week's passes (spec/12); null in the last. */

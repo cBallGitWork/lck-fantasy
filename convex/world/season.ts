@@ -178,7 +178,6 @@ const STATE_ORDER: readonly GameweekState[] = gameweekState.members.map((member)
 const laterState = (stored: GameweekState, file: GameweekState): GameweekState =>
   STATE_ORDER.indexOf(file) > STATE_ORDER.indexOf(stored) ? file : stored;
 
-
 /**
  * The file's prices stored, each in place by pick and gameweek. The file is the truth for its own rows
  * (spec/02, First prices; Craig, 8 and 9 Dec 2026): a stored row it no longer has is removed, but one

@@ -32,7 +32,15 @@ Flol's facts for the kit's skills (`/grill` and the rest, `.claude/skills/`), st
   `Kind` in `.claude/hooks/guard_ask.py`.
 
 ## Verify
-1. `npm run verify` — the contents lists, the regression pack, the kit check, the design lint, every
+**On Craig's Mac, run only the tests for what you changed, and leave the full gate to CI** (Craig,
+24 Dec 2026: "im trying to take load off mac"; "Yes, do both"). CI runs `npm run verify` on every pull
+request and nothing merges until it passes. So before a commit there:
+1. The test files you changed and those covering the code you changed: `npm test -- <files> --maxWorkers=1`,
+   one heavy command at a time. Lint and typecheck already run when a turn ends (`quickCheck`).
+2. A hook you changed: its own checks, below. Report the rest as "left to CI".
+
+The full gate, which CI and the builds on GitHub run:
+- `npm run verify` — the contents lists, the regression pack, the kit check, the design lint, every
    hook's checks, lint, typecheck and the tests, in that order (`package.json`).
 - One hook's checks alone: `.claude/hooks/tests/<suite>.sh`.
 

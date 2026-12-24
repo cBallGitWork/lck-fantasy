@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { entryWeek } from "./leagues.fixture";
-import { chaseTag, firstPage, leagueTable, legendAndRise, legendRiseTable, overallSplits, ownGroup, rankMovement, type LeagueMember } from "./tables";
+import { chaseTag, firstPage, groupedSplits, leagueTable, legendAndRise, legendRiseTable, overallSplits, ownGroup, rankMovement, type LeagueMember } from "./tables";
 
 // Fixture calendar: Split 1 is gameweeks 1–4 (Road to MSI is gameweek 4), Split 2 is 5–6.
 const SEASON = { first: 1, last: 6 };
@@ -174,6 +174,13 @@ describe("overallSplits", () => {
     expect(overallSplits({ overallSplits: true })).toBe(true);
     expect(overallSplits({ overallSplits: false })).toBe(false);
     expect(overallSplits({})).toBe(true);
+  });
+
+  test("Split 1's table makes the groups Split 2 plays in; none with one split, or where Overall stays whole", () => {
+    const splits = [{ number: 2 }, { number: 1 }];
+    expect(groupedSplits({ splits, settings: {} })).toEqual({ from: 1, grouped: 2 });
+    expect(groupedSplits({ splits: [{ number: 1 }], settings: {} })).toBeNull();
+    expect(groupedSplits({ splits, settings: { overallSplits: false } })).toBeNull();
   });
 });
 

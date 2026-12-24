@@ -116,6 +116,7 @@ export async function clearEntry(ctx: MutationCtx, entry: Id<"entries">) {
   const plays = await ctx.db.query("buffPlays").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
   const weeks = await ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
   const finishes = await ctx.db.query("seasonFinishes").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
-  await clearRows(ctx, [...picks, ...transfers, ...plays, ...weeks, ...finishes]);
+  const groups = await ctx.db.query("overallGroups").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
+  await clearRows(ctx, [...picks, ...transfers, ...plays, ...weeks, ...finishes, ...groups]);
   await ctx.db.delete(entry);
 }

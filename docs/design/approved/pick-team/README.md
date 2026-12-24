@@ -48,7 +48,7 @@ Older sources that other pages' mock-ups still load, left as they are: `arena.ht
 8. **The week's series:** under the bench, titled with the week (`Week 4 series`): a column a day, a row a series, mirrored about the time: code, crest, time, crest, code, in the manager's own time. The LCK's week is five columns, the LEC's three.
 9. **The card**, the right column, 380 wide past a vertical rule: the shirt on the team's colour; the team's bar, code and name (`T1 Faker`); the role's icon and role; the price and the amount of its last move on a flat chip, a rise green with ▲, a fall red with ▼. Then ruled rows: the group said once (`Among 10 mids`); Form, Owned and Season, each with its rank; `Last 3 series`, each its opponent's crest and code and the points. Last, Captain as a state with the C on the Captain, and `Full card ›`.
 10. **Make Captain** stands in the state's place on a starter who isn't the Captain; a bench player and the coach get no key (spec/12). Not drawn.
-11. **Buffs:** under the card, stacked: Bench Boost and Double Captain only; Remake and Limitless are played on Transfers (spec/06). A row is the buff's icon, name, state (`Available`, `On this week`, `Unavailable`, `Played Week n`) and a key: `Play` when available, `Cancel` when on, none otherwise. What it does is its hover. Never a count. Play asks for a confirm first (spec/06).
+11. **Buffs:** under the card, Double Captain only; Remake and Limitless are played on Transfers (spec/06). The picture still shows Bench Boost, dropped after it (Craig, 24 Dec 2026). A row is the buff's icon, name, state (`Available`, `On this week`, `Unavailable`, `Played Week n`) and a key: `Play` when available, `Cancel` when on, none otherwise. What it does is its hover. Never a count. Play asks for a confirm first (spec/06).
 12. **The save bar** is pinned to the foot of the window, 72 high: the count of changes (`No changes`, `1 change`), Save team, a rule, Reset. Save team is the page's one filled key; with no changes it and Reset are off, an outline with quiet words. On a 1440 by 900 window the starters and both bench rows sit clear above it.
 13. **Order at 1440:** head; then at the left starters, Bench, the week's series, and at the right the card, then Buffs; the foot (Riot's notice, Help, Privacy, Terms); the save bar over the window's foot.
 
@@ -105,7 +105,7 @@ The spec was changed to match this picture on 24 Dec 2026 on price colours and a
 - Nothing tapped: no frame, nothing lowered, and what the right column and the phone's foot row hold then.
 - A change made: `1 change`, Save team filled, Reset live; the phone's save row.
 - Make Captain on another starter; a bench player's or the coach's card; a fall or an unmoved price on the card.
-- A buff's confirm, a buff on (`Cancel`, Double Captain's second C, Bench Boost), `Unavailable` and `Played Week n`.
+- A buff's confirm, a buff on (`Cancel`, Double Captain's second C), `Unavailable` and `Played Week n`.
 - Two or more starters not starting; a bench player not starting; any other news.
 - A Top in the Flex tapped, with a starter and both bench players lit.
 - The week locked after its deadline; `Leave without saving?` (spec/12).

@@ -59,6 +59,9 @@ const COUNTRY_OF: Record<string, string> = {
   "Ivy Moss": "United States",
 };
 
+/** Every made-up manager's own name, the sample manager's first: what no page draws beside a team's (spec/08). */
+export const MADE_UP_MANAGER_NAMES: readonly string[] = Object.keys(COUNTRY_OF);
+
 /** A made-up manager's id, from his name, as his league rows link it: `Tom Reid` is `tom-reid`. */
 export const managerIdOf = (name: string) => name.toLowerCase().replace(/\W+/g, "-");
 

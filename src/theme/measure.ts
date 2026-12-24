@@ -220,6 +220,40 @@ export const measure = {
   /** The Overall line's tier crest, on Home's head and on a phone. */
   overallCrest: 106,
   overallCrestPhone: 50,
+  /** Leagues (approved/leagues/): the side column; the head's league name and figure on the backdrop, and the head on a
+   *  phone; a key in the league's header and the two under the list; a table's row, its head row and its Rank, move,
+   *  Captain, week and Total columns, a team's and manager's and the least it keeps, a podium square and a Captain's crest; a row of
+   *  two lines on a phone, its rank column and its flag; a league's row in the list, its mark's box and its flag, both
+   *  on a phone too; and eight list rows' height, past which the private leagues scroll in place, at each size. */
+  leaguesSide: 380,
+  leaguesScene: 355,
+  leaguesHeadPhone: 80,
+  leaguesKey: 44,
+  leaguesKeys: 56,
+  leaguesRow: 46,
+  leaguesHeadRow: 34,
+  leaguesRank: 40,
+  leaguesMove: 62,
+  leaguesCaptain: 208,
+  leaguesCaptainLeast: 150,
+  leaguesWeek: 76,
+  leaguesTotal: 96,
+  leaguesName: 290,
+  leaguesNameLeast: 150,
+  leaguesPod: 28,
+  leaguesCrest: 28,
+  leaguesRowPhone: 50,
+  leaguesRankPhone: 38,
+  leaguesFlagPhone: 18,
+  leaguesListRow: 100,
+  leaguesListMark: 52,
+  leaguesListCrest: 42,
+  leaguesListFlag: 42,
+  leaguesListMarkPhone: 36,
+  leaguesListCrestPhone: 30,
+  leaguesListFlagPhone: 30,
+  leaguesListScroll: 800,
+  leaguesListScrollPhone: 352,
   /** Live (approved/live/): the panel's column beside the stream; the head's total with Average and Highest, and on
    *  a phone; the scorebug and its crests, and on a phone; a crest on the video, and on a phone; a row of a player in
    *  the live series, in a window narrower than the top bar's one row, and on a phone; a row of the rest of your

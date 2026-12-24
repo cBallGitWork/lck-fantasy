@@ -23,7 +23,7 @@ const disabledKey = (out: string, label: string) => new RegExp(`<button[^>]*disa
 describe("each sheet holds its picture's content in order", () => {
   test("create.html: name with its count, the week scoring starts, Back, Create, the private count", () => {
     const sheet = <CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={TWO_OF_CAP} initialName={NEW_LEAGUE.name} onCreate={resolves} onClose={noop} />;
-    expectInOrder(text(sheet), ["✕", "Create a league", "Name", "11 / 30", "Counts from", "Week 3 · Wed 13 Jan", "Back", "Create", "Private leagues: 2 of 25"]);
+    expectInOrder(text(sheet), ["✕", "Create a league", "Name", "11 / 30", "Counts from", "Week 3 · 13 Jan", "Back", "Create", "Private leagues: 2 of 25"]);
     expect(html(sheet)).toContain('value="Office Rift"');
     expect(html(sheet)).toContain('maxLength="30"');
   });
@@ -31,8 +31,8 @@ describe("each sheet holds its picture's content in order", () => {
   test("create.html: this week is chosen first, and later weeks follow", () => {
     expectInOrder(html(<CreateSheet weeks={SCORING_WEEKS} nameMax={LEAGUE_NAME_MAX} privates={TWO_OF_CAP} onCreate={resolves} onClose={noop} />), [
       '<option value="3" selected="">Week 3',
-      "Week 4 · Wed 20 Jan",
-      "Week 5 · Wed 27 Jan",
+      "Week 4 · 20 Jan",
+      "Week 5 · 27 Jan",
     ]);
   });
 
@@ -102,7 +102,7 @@ describe("what the forms do to the leagues", () => {
   });
 
   test("spec/08: a new league scoring from a later week has no table and no rank yet, in the list and its table alike", () => {
-    const startsOn = { week: 15, starts: "Wed 11 Aug" };
+    const startsOn = { week: 15, starts: "11 Aug" };
     const made = makeLeague("Office Rift", 15, "OFF-9R3D", NEW_TABLE, { startsOn });
     expect(made.summary).toEqual({ id: "off-9r3d", name: "Office Rift", kind: "private", mark: { kind: "group" }, rank: null, move: null, size: 1 });
     expect(made.view).toMatchObject({ id: "off-9r3d", code: "OFF-9R3D", scoringFrom: 15, role: "maker", tables: {}, startsOn });

@@ -38,7 +38,7 @@ function confirmsOf({ transfers }: ServerWeek, names: ReadonlyMap<string, string
 
 /** Why the week's transfers are shut, if they are: next week loading, or the break before a split and its new team (spec/03). */
 function shutOf({ startsAnew, transfers: { opensAt } }: ServerWeek, zone: string): Shut | undefined {
-  if (startsAnew) return { until: null, why: opensAt === null ? NEW_TEAM_FIRST : opensOn(momentIn(opensAt, zone, { date: true })) };
+  if (startsAnew) return { until: null, why: opensAt === null ? NEW_TEAM_FIRST : opensOn(momentIn(opensAt, zone, { date: true, dayName: false })) };
   return opensAt === null ? undefined : { until: opensAt, why: WORDS.loading };
 }
 
@@ -94,7 +94,7 @@ export function sentTransfers(transfers: readonly { out: string; in: string }[],
 export function refusedLine(refusal: Refusal, did: "confirm" | "undo", zone: string): string {
   const said = (why: string) => `${NOT_DONE[did]} ${why}`;
   if (refusal.rule === "tooManyWrites") return said(triesTill(momentIn(refusal.retryAt, zone)));
-  if (refusal.rule === "transfersLocked") return said(`${opensOn(momentIn(refusal.opensAt, zone, { date: true }))}.`);
+  if (refusal.rule === "transfersLocked") return said(`${opensOn(momentIn(refusal.opensAt, zone, { date: true, dayName: false }))}.`);
   const lines = Object.fromEntries(Object.entries(REFUSED_WHY).map(([rule, why]) => [rule, said(why)]));
   return refusalLine(refusal, lines, FAILED[did]);
 }

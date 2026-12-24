@@ -92,9 +92,15 @@
   padding-left: var(--m-rule);
 }
 .leagues__table.leagues__table .leagues__c-captain {
-  flex: 0 1 var(--m-leagues-captain);
+  flex: 0 0 var(--m-leagues-captain);
   min-width: var(--m-leagues-captain-least);
   padding-left: var(--m-rule);
+}
+/* A window narrower than the top bar's one row: the name's column gives way. */
+@media (max-width: 1240px) {
+  .leagues__table.leagues__table .leagues__c-captain {
+    flex-shrink: 1;
+  }
 }
 /* The figures' columns give way before a name's on a tighter window: a figure needs less than its column. */
 .leagues__table.leagues__table .leagues__c-week,

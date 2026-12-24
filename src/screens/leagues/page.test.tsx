@@ -72,13 +72,13 @@ describe("the page", () => {
 
   test("unranked.html: before gameweek 1 is final, Overall has no table, only when Week 1 starts (spec/08)", async () => {
     const out = plain(await htmlAt("/leagues/overall?state=unranked"));
-    expectInOrder(out, ["Overall", "Season", "No table yet", "Week 1 starts Wed 30 Dec", "Overall · Unranked"]);
+    expectInOrder(out, ["Overall", "Season", "No table yet", "Week 1 starts 30 Dec", "Overall · Unranked"]);
     expect(out).not.toContain("Legend");
     expect(out).not.toContain("Find me");
   });
 
   test("soon.html: a league whose scoring hasn't started says when its first week starts", async () => {
-    expectInOrder(plain(await htmlAt("/leagues?state=soon")), ["Office Rift", "LCK 2027 · from Week 4", "No table yet", "Week 4 starts Wed 20 Jan"]);
+    expectInOrder(plain(await htmlAt("/leagues?state=soon")), ["Office Rift", "LCK 2027 · from Week 4", "No table yet", "Week 4 starts 20 Jan"]);
   });
 
   test("LG-812: a league you're not in opens by its address, its table and nothing to join it with; your list marks none (spec/08-leagues.md:73)", async () => {

@@ -86,7 +86,7 @@ export interface TierPick {
   mine: boolean;
 }
 
-/** A week a league's scoring can start from, with its first day (`Week 14 · Wed 10 Feb`). */
+/** A week a league's scoring can start from, with its first day (`Week 14 · 10 Feb`). */
 export interface ScoringWeek {
   week: number;
   starts: string;

@@ -45,7 +45,7 @@ function WeekFigures({ week, onWeek, hasPrev, hasNext }: { week: PointsWeek } & 
   const effect = buffEffect(week.buff);
   return (
     <>
-      <WeekStep large className="profile__week" prev={hasPrev ? () => onWeek(week.week - 1) : undefined} next={hasNext ? () => onWeek(week.week + 1) : undefined}>
+      <WeekStep quiet className="profile__week" prev={hasPrev ? () => onWeek(week.week - 1) : undefined} next={hasNext ? () => onWeek(week.week + 1) : undefined}>
         <div className="profile__week-mid">
           <h2 className="profile__week-name">{weekName(week.week)}</h2>
           {week.buff && (

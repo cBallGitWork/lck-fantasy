@@ -18,9 +18,10 @@ const ON_DARK: ReadonlySet<string> = new Set([...lck.teams, ...lec.teams].filter
  * A team's crest at a theme measure (docs/design/approved/crests/, lec-crests/); a dashed round box with its code where none
  * is drawn yet. One that would sink into its region's ground sits on a pale disc (plate.md, Rules 5): the box stays the
  * measure, the disc reaches a little past it and the crest sits a little inside. `onDark` is a crest on a dark block
- * (Live's video): one that would sink there takes the disc too (approved/live/, What binds 15).
+ * (Live's video): one that would sink there takes the disc too (approved/live/, What binds 15). `bare` leaves the disc
+ * off, for a crest on a tile of its team's own colour (Series' head).
  */
-export function Crest({ team, size = "crest", onDark = false }: { team: string; size?: MeasureKey; onDark?: boolean }) {
+export function Crest({ team, size = "crest", onDark = false, bare = false }: { team: string; size?: MeasureKey; onDark?: boolean; bare?: boolean }) {
   const box = { width: measureVar(size), height: measureVar(size) };
   const url = CRESTS[team];
   if (!url) {
@@ -31,7 +32,7 @@ export function Crest({ team, size = "crest", onDark = false }: { team: string; 
     );
   }
   const alt = `${team} crest`;
-  if (!ON_DISC.has(team) && !(onDark && ON_DARK.has(team))) return <img className="crest" src={url} alt={alt} style={box} />;
+  if (bare || (!ON_DISC.has(team) && !(onDark && ON_DARK.has(team)))) return <img className="crest" src={url} alt={alt} style={box} />;
   return (
     <span className="crest-disc" style={box}>
       <img className="crest crest--on-disc" src={url} alt={alt} />

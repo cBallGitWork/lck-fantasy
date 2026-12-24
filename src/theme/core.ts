@@ -26,8 +26,8 @@ const size = {
   count: 168,
 } as const;
 
-/** Body words are 500, labels 800, the display face's heads 900 (plate.md, Type). */
-const weight = { regular: 500, semi: 600, bold: 700, heavy: 800, black: 900 } as const;
+/** Body words are 500, labels 800, the display face's heads 900 (plate.md, Type); 300 is the loser's code and figure in Series' head. */
+const weight = { light: 300, regular: 500, semi: 600, bold: 700, heavy: 800, black: 900 } as const;
 
 /** Line heights, as multiples of the type size. */
 const lineHeight = { tight: 1, snug: 1.2, mid: 1.3, body: 1.35 } as const;
@@ -53,7 +53,8 @@ const share = { tile: 0.15, tileCard: 0.13, shirt: 0.1, displayLetter: 0.72, pho
  *  ring and the fine rim on its 48 blades (approved/tier-crests/). */
 const stroke = { shirt: 1.6, icon: 1.2, coin: 1.5, cut: 2, fact: 2, ring: 2.6, rim: 0.5 } as const;
 
-/** Frame shapes: a stream's picture, the same on Home and Live; the Rift, square at any width. */
-const ratio = { stream: "16 / 9", rift: "1 / 1" } as const;
+/** Frame shapes: a stream's picture, the same on Home and Live; the Rift, square at any width. Then a column's share of
+ *  its row: a name's place beside a Series game's cell, and beside three of them (approved/series/, What binds 11). */
+const ratio = { stream: "16 / 9", rift: "1 / 1", seriesName: "1.18fr", seriesNameThree: "1.56fr" } as const;
 
 export const core = { size, weight, lineHeight, tracking, space, measure, opacity, share, stroke, ratio } as const;

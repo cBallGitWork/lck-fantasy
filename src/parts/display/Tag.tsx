@@ -7,15 +7,19 @@ import "./Tag.css";
 type TagKind = "plain" | "live" | "notFinal";
 
 /**
- * A square box, 12px, sentence case: `Live`, `Not final`, `Final`. Never the team cap (plate.md). `chip` is the one
- * under a head's total (approved/profile/): a label in capitals, filled unless it is dashed.
+ * A square box, 12px, sentence case: `Live`, `Not final`, `Final`. Never the team cap (plate.md). `chip` is the state
+ * under a head figure (plate.md, Rules 14): small capitals, filled unless it is `Not final`, which stays dashed.
  */
 export function Tag({ kind = "plain", chip, children }: { kind?: TagKind; chip?: boolean; children: ReactNode }) {
   return <span className={cx("tag", kind === "live" && "tag--live", kind === "notFinal" && "tag--not-final", chip && "tag--chip")}>{children}</span>;
 }
 
 /** `Live`, filled. */
-export const LiveTag = () => <Tag kind="live">{TAG_WORD.live}</Tag>;
+export const LiveTag = ({ chip }: { chip?: boolean }) => (
+  <Tag kind="live" chip={chip}>
+    {TAG_WORD.live}
+  </Tag>
+);
 
 /** `Not final`, dashed. */
 export const NotFinalTag = ({ chip }: { chip?: boolean }) => (

@@ -11,13 +11,13 @@ Parts shared by two or more screens, each drawn one way everywhere (`docs/design
 The page's frame and its sections.
 
 - `AppFrame.tsx`: the app's frame: the page's title, its one live region, and where focus goes when the page changes (`pageFocus.ts`).
-- `TopBar.tsx`: the top bar, 72 high: Flol, the eight pages with `active` underlined, the region switcher where the site opens more than one region, the account menu; a visitor's only Stats, the hub and `Log in ›`. Under 1240 wide the pages take their own row, and on a phone two rows of four.
+- `TopBar.tsx`: the top bar, 72 high: Flol, the eight pages and Rules (Help's Rules tab) with `active` underlined, the region switcher where the site opens more than one region, the account menu; a visitor's only Stats, the hub, Rules and `Log in ›`. Under 1240 wide the pages take their own row, and on a phone three rows of three.
 - `PageFrame.tsx`: the top bar, then the main column and the 360px side column, 48 each side (16 on a phone); the foot: Riot's notice (`RIOT_NOTICE`) at the left, Help, Privacy and Terms at the right. `accountOn`, the page opens from the account menu, so the team's name carries the top bar's rule (Settings); `footMore`, what the foot holds after Terms (Settings' privacy email); `footClassName`, the page's own class on the foot; `flush`, no room under the main column.
 - `Columns.tsx`: the frame's two columns (main, then the 360px side) for a page whose head runs full width above them.
 - `PageHead.tsx`: the page's name in the display face, ‹ week ›, its tags, up to three quiet figures, a link, and what else stands on the name's line; the head figure at the right on the region's `Backdrop`; its CSS holds the squad pages' week, deadline and views there.
-- `Backdrop.tsx`: the backdrop behind a head figure, the one thing a region changes besides colour: the LCK's two brush strokes, the LEC's slanted bands of squares; it fills the box its page gives it.
+- `Backdrop.tsx`: the backdrop behind a head figure, the one thing a region changes besides colour: the LCK's two brush strokes, the LEC's slanted bands of squares; it fills the box its page gives it; `centred` ends the drawing inside the box at both ends (Series' score).
 - `Panel.tsx`: a section with no box round it: a rule over it, its name in display capitals, its note and link beside it; `flush` for a head that holds more than a name, in a row at the body's size; `titleAs="div"` makes that head a row, not a heading; `panel__rows`, a table's ruled 40px rows.
-- `SectionHead.tsx`: a main-column section's head: its name in display capitals, then its note; its CSS is every section head's (`Panel`, `SideSection`).
+- `SectionHead.tsx`: a main-column section's head: its name in display capitals, then its note (`noteClass`, a page's own class on it); its CSS is every section head's (`Panel`, `SideSection`).
 - `SideSection.tsx`: a side column section: a rule, its name in display capitals, its count or state at the right.
 - `FootBar.tsx`: the phone's foot bar: a page's keys in one row, pinned to the window's foot; not drawn on the desk.
 - `NeedsTeam.tsx`: a page only a manager with a team has (Home, Pick Team, Transfers, Points, Live, Perfect game): anyone else goes to the pick-a-team page; the loading bars until the server says; `SeasonOver`, a squad page once every deadline has passed.
@@ -28,7 +28,7 @@ The page's frame and its sections.
 
 Keys, links, tabs, sheets and fields.
 
-- `WeekArrow.tsx`: `WeekStep`, `‹ Week 3 ›` on every page that steps through weeks; each `WeekArrow` a 32px key, a link or a button, disabled where there is no week that way; `large` a head's 44px keys in the new look.
+- `WeekArrow.tsx`: `WeekStep`, `‹ Week 3 ›` on every page that steps through weeks; each `WeekArrow` a 32px key, a link or a button, disabled where there is no week that way; `quiet` is the new look's pair of quiet outlined keys, 44 square.
 - `ViewToggle.tsx`: butted keys, the chosen one on paper (`Rift view | Card view`); `filled`, the new look's filter, one filled strip with its chosen cell underlined (Stats' roles).
 - `Tabs.tsx`: a page's or a card's sections, the chosen one underlined, as a tab list, each known by its id and showing its `nameOf` word, and any mark after it (Settings' dot); `display`, a page's own tabs in display capitals (Stats); `TabPanel`, the chosen one's section.
 - `LinkGo.tsx`: a link, bold with a rule in the act colour under it, ending `›` (`go`), or `↗` leaving Flol (`out`); `GoWord`, its words inside a larger link.
@@ -47,7 +47,7 @@ Keys, links, tabs, sheets and fields.
 
 What shows a fact: tags, tables, lists, crests, states.
 
-- `Tag.tsx`: a tag: plain, `Live` filled, `Not final` dashed; `LiveTag`, `NotFinalTag` and `FinalTag` (Final or Not final) say the states one way everywhere; `chip` the filled label under a head's total.
+- `Tag.tsx`: a tag: plain, `Live` filled, `Not final` dashed; `LiveTag`, `NotFinalTag` and `FinalTag` (Final or Not final) say the states one way everywhere; `chip` is the state under a head figure, small capitals, filled (Series' and the profile's heads).
 - `Deadline.tsx`: `Deadline Wed 7:45am` in your time, and the countdown.
 - `Time.tsx`: your time alone, with no zone (`Sat 10:00pm`); the head over a column of them (`YOUR_TIME`).
 - `Yours.tsx`: says a player is yours to a screen reader; what shows it is `.yours` (base.css) or a table's `selected` row: a left bar and a lifted ground, never a dot.
@@ -64,7 +64,7 @@ What shows a fact: tags, tables, lists, crests, states.
 - `BuffIcon.tsx`: a buff's gold icon by its effect, one way everywhere: its buff card on Pick Team, Home's Deadline panel.
 - `BuffCard.tsx`: a buff: its gold icon, its name with what it does as its hover, its state, and Play or Cancel. Never a count.
 - `ProviderMark.tsx`: the sign-in provider's mark, `G` or `D` (Settings, the sign-up sheet).
-- `Crest.tsx`: a team's crest at a measure, from `data/<region>/crests/<code>.svg` (docs/design/approved/crests/, lec-crests/); a dashed round box with the code where none is drawn. One that would sink into its region's ground (`crestOnDisc` in `data/<region>/teams.json`) sits on a pale disc; `onDark`, on a dark block as Live's video, so does one marked `crestOnDark`.
+- `Crest.tsx`: a team's crest at a measure, from `data/<region>/crests/<code>.svg` (docs/design/approved/crests/, lec-crests/); a dashed round box with the code where none is drawn. One that would sink into its region's ground (`crestOnDisc` in `data/<region>/teams.json`) sits on a pale disc; `onDark`, on a dark block as Live's video, so does one marked `crestOnDark`; `bare` leaves the disc off, for a crest on a tile of its team's colour (Series' head).
 - `Flag.tsx`: a country's flag, from `data/flags/<country>.svg`, named on hover: a country league's, and a manager's in league tables and on the profile (spec/16, Flags); a dashed box where none is drawn.
 - `Cake.tsx`: a cake after a name in his birthday's gameweek, on every screen (spec/13, Birthday week); nothing otherwise.
 - `BirthdayBanner.tsx`: the band across a card's top in its player's or coach's birthday week.

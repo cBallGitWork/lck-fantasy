@@ -193,7 +193,7 @@ test("the week's keys and figures are in the head on Points alone; History and T
     for (const part of ["week-step", "profile__status", "profile__total", "Previous week", "Highest"]) expect(markup).not.toContain(part);
     expect(markup).toMatch(/<div class="profile__figures"><div class="profile__follow">/);
   }
-  expect(html(page("Points"))).toContain("week-step week-step--large profile__week");
+  expect(html(page("Points"))).toContain("week-step week-step--quiet profile__week");
 });
 
 describe("History", () => {

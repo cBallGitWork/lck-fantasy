@@ -24,11 +24,11 @@
   align-items: center;
   gap: var(--s-2);
 }
-/* A head's keys in the new look (`large`): a phone's target square, outlined in the rule's colour on no ground. */
-.week-step--large .week-arrow {
+/* The new look's steps (`quiet`): a pair of quiet outlined keys, 44 square, no ground of their own. */
+.week-step--quiet .week-arrow {
   flex: none;
   width: var(--m-target-phone);
   height: var(--m-target-phone);
-  background: none;
   border-color: var(--rule);
+  background: none;
 }

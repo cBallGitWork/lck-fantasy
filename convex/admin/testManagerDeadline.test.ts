@@ -157,6 +157,53 @@ describe("test managers make their week at each deadline (#400)", () => {
   });
 });
 
+describe("test managers on a real site play each week after its price move (#890)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** The deadline job's minute run, and all it books. */
+  const job = async (t: World) => {
+    await t.mutation(internal.squads.priceMoveStore.moveDuePrices, {});
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+  };
+  const state = (t: World) =>
+    t.run(async (ctx) => ({
+      moves: (await ctx.db.query("priceMoves").collect()).map((row) => row.gameweek),
+      made: (await ctx.db.query("testManagerWeeks").collect()).map((row) => row.gameweek),
+      lineups: (await ctx.db.query("picks").collect()).filter((row) => row.gameweek === 2 && row.slot === "coach").length,
+      runs: (await ctx.db.system.query("_scheduled_functions").collect()).filter((one) => one.name === "admin/testManagerDeadline:playTestManagers").length,
+    }));
+
+  test("once the move is stored and transfers open, each makes his week, once however many minutes run", async () => {
+    vi.setSystemTime(deadlineOf(1) - MS_PER_HOUR);
+    const t = await world();
+    await add(t, 3);
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    // Gameweek 2's transfers open an hour after gameweek 1's deadline: the move runs, they wait.
+    vi.setSystemTime(deadlineOf(1) + MS_PER_HOUR / 2);
+    await job(t);
+    await job(t);
+    expect(await state(t)).toEqual({ moves: [1], made: [], lineups: 0, runs: 0 });
+    vi.setSystemTime(deadlineOf(1) + 2 * MS_PER_HOUR);
+    await job(t);
+    await job(t);
+    expect(await state(t)).toEqual({ moves: [1], made: [2], lineups: 3, runs: 1 });
+    expect(await t.run((ctx) => ctx.db.query("alerts").collect())).toEqual([]);
+  });
+
+  test("a site with no test managers books no run", async () => {
+    const t = await world();
+    vi.setSystemTime(deadlineOf(1) + 2 * MS_PER_HOUR);
+    await job(t);
+    await job(t);
+    expect(await state(t)).toEqual({ moves: [1], made: [], lineups: 0, runs: 0 });
+  });
+});
+
 describe("test managers inside Convex's limits on the real 2026 season", () => {
   beforeEach(() => {
     vi.stubEnv(SIM_SETTING, "true");

@@ -187,8 +187,7 @@ export default defineSchema({
     country: v.string(),
     /** When the manager ticked the Terms and Privacy, and which version (spec/09). */
     agreed: v.object({ at: v.number(), version: v.string() }),
-    /** The name a table shows beside the team name (spec/08): a test manager's is made up; a real
-     *  manager's is unset until Convex Auth brings the account's. */
+    /** A test manager's made-up name; unset for a real manager, whose own name is never kept (Craig, 24 Dec 2026). */
     name: v.optional(v.string()),
     /** A test manager's style (spec/10, The road to launch); unset for a real manager. Nothing a
      *  manager reads says test manager (#400). */

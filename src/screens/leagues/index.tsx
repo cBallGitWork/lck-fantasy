@@ -197,6 +197,7 @@ function MadeUpLeagues() {
   return (
     <LeaguesPage
       account={SIGNED_IN}
+      open={noSuchLeague ? undefined : { name: league.name, rank: summary?.rank ?? null }}
       list={
         <LeagueList
           leagues={mine.list}

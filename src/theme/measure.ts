@@ -261,6 +261,25 @@ export const measure = {
   seriesStatsSpinePhone: 28,
   seriesStatsTotalPhone: 36,
   seriesStatsKdaPhone: 44,
+  /** Settings (approved/settings/): a field's label column; the team name's field and its height; the tabs' row; the
+   *  favourite team's crest and the country's flag; the save bar pinned to the window's foot, its Save key, and the
+   *  room at its right that Reset stands before; the padlock of a locked field. Each then on a phone. */
+  settingsLabel: 300,
+  settingsField: 520,
+  settingsFieldH: 56,
+  settingsFieldHPhone: 52,
+  settingsTabs: 68,
+  settingsTabsPhone: 46,
+  settingsCrest: 48,
+  settingsCrestPhone: 40,
+  settingsFlag: 66,
+  settingsFlagPhone: 54,
+  settingsSaveBar: 72,
+  settingsSaveBarPhone: 54,
+  settingsSaveKey: 380,
+  settingsSaveKeyH: 48,
+  settingsSaveSide: 404,
+  settingsLock: 18,
   /** Stats (approved/stats/): the deadline at the head's right; the tabs' row, and on a phone; the list's head and
    *  a row; a crest in a row; each column, the three widths a line's count takes among them; then the phone: the
    *  deadline's band, a role's cell in the strip, a row and its price, move and Form, the least a filter's key is

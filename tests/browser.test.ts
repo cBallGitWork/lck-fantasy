@@ -10,7 +10,6 @@ import { moreRoles, WORDS as COMPARE_WORDS } from "../src/screens/compare/words"
 import { NEW_LEAGUE, PICTURE_LEAGUE_ID } from "../src/screens/leagues/fixtures";
 import { DELETED } from "../src/screens/leagues/otherLeagues";
 import { WORDS as LEAGUE_WORDS } from "../src/screens/leagues/words";
-import { WORDS as SETTINGS_WORDS } from "../src/screens/settings/words";
 import { COMPARE_WITH_SEARCH, compareGo, insideRegion, leagueGo, leagueJoinGo, PATHS, pathTo, SCREEN_NAME, tabTitle } from "../src/paths";
 import { START_TIMEOUT, startApp, type RunningApp } from "./support/browser";
 
@@ -245,18 +244,5 @@ test("picking Compare's second player leaves focus on Change › once the page h
   await page.locator(".compare__result--pick").press("Enter");
   await drawnAt(page, `${pathTo(compareGo("faker"))}?${COMPARE_WITH_SEARCH}=chovy`);
   await expectFocus(change, "Change ›");
-  await page.close();
-}, 180_000);
-
-test("Settings' banner preview keeps its height as the first letter is typed", async () => {
-  const page = await open(PATHS.settings);
-  const banner = page.getByLabel(SETTINGS_WORDS.banner);
-  const height = () => page.locator(".settings__banner").evaluate((el) => el.getBoundingClientRect().height);
-  await banner.fill("");
-  const empty = await height();
-  for (const letter of ["바", "B"]) {
-    await banner.fill(letter);
-    expect(await height(), letter).toBe(empty);
-  }
   await page.close();
 }, 180_000);

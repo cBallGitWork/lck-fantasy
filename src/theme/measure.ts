@@ -220,4 +220,28 @@ export const measure = {
   /** The Overall line's tier crest, on Home's head and on a phone. */
   overallCrest: 106,
   overallCrestPhone: 50,
+  /** The manager profile (approved/profile/). The head: its right side, the week's figures and their backdrop (and
+   *  on a phone), Follow, the Overall line's crest. The tabs' row, and on a phone. A slot: its role's line, its tile
+   *  and the shirt on it, the points' line, a series' line and the day's column in it. The bench's row and its label's
+   *  column. A cheer's row and its label's column; a league's row. */
+  profileFigures: 560,
+  profileStatus: 116,
+  profileStatusPhone: 112,
+  profileBackdrop: 136,
+  profileBackdropPhone: 122,
+  profileKey: 64,
+  profileCrest: 76,
+  profileTabs: 68,
+  profileTabsPhone: 46,
+  profileRole: 36,
+  profileTile: 110,
+  profileShirt: 104,
+  profilePoints: 40,
+  profileSeries: 27,
+  profileDay: 31,
+  profileBench: 64,
+  profileBenchHead: 150,
+  profileCheer: 87,
+  profileCheerKind: 62,
+  profileLeague: 58,
 } as const;

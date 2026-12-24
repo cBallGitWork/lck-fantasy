@@ -1,6 +1,11 @@
 // Profile's words, named once. Every word a player reads on this screen lives here.
-import { DOT, HEADS, weekName } from "../../parts";
+import { CHEERS_RECEIVED, DOT, HEADS, pointsOf, weekName } from "../../parts";
+import { flexPlays } from "../home/words";
+import { WORDS as FOLLOWING } from "../following/words";
 import type { FollowState } from "./fixtures";
+
+/** `Flex · Top`: the Flex's slot with the role he plays, as Home's lineup says it. */
+export { flexPlays };
 
 /** Profile's tabs, by id, in their order. */
 export const TABS = ["Points", "History", "Transfers"] as const;
@@ -19,15 +24,21 @@ export const WORDS = {
   /** The tab list's name, for a reader. */
   profile: "Profile",
   leagues: "Leagues",
+  /** The week's cheers and jeers, under the bench; and its one line in a week with none (spec/14). */
+  cheers: CHEERS_RECEIVED,
+  noCheers: FOLLOWING.noCheers,
   /** An address naming no manager: `/manager/nobody`, with Leagues › under it. */
   noSuchManager: "No such manager",
   average: HEADS.average,
   highest: HEADS.highest,
   bench: HEADS.bench,
+  /** In place of a pick's series when his team's lineup had no game for him that week. */
+  didntPlay: "Didn't play",
+  /** What the dash in place of his points says to a screen reader. */
+  noPoints: "No points",
+  /** A swap's slot, on Transfers. */
   slot: "Slot",
-  player: HEADS.player,
   pts: HEADS.pts,
-  series: HEADS.series,
   week: HEADS.week,
   total: HEADS.total,
   weekRank: "Week rank",
@@ -54,8 +65,8 @@ export const WORDS = {
 /** `Loading Week 3's team`: what a reader hears while her team is on its way. */
 export const weekTeam = (week: number) => `Loading ${weekName(week)}'s team`;
 
-/** `Cheers and jeers · Week 3`: the side's head on Points. */
-export const cheersWeek = (cheers: string, week: number) => `${cheers}${DOT}${weekName(week)}`;
+/** `17 × 1.5`: a Captain's own points and his multiplier, once, beside his points. */
+export const captainSum = (own: number, times: number) => `${pointsOf(own)} × ${times}`;
 
-/** `Cheer from Dan`: under a cheer or jeer, before the sender's name. */
-export const fromWord = "from";
+/** `1 · Mid`: a bench player's place and role, on a phone's row. */
+export const benchRole = (order: number, role: string) => `${order}${DOT}${role}`;

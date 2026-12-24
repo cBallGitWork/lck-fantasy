@@ -1,91 +1,150 @@
-import { Cake, type Column, DOT, GoLink, Loading, NotFinalTag, pointsOf, pointsOrNone, Table, Tag, TeamCode, weekName, WeekStep } from "../../parts";
-import { cardGo, managerWeekGo } from "../../paths";
-import { DoubleCaptainOn, isBench, MarkBadge, ROLE_NAME, SQUAD_SIZE } from "../../rift";
-import type { PointsWeek, ProfilePick } from "./fixtures";
-import { weekTeam, WORDS } from "./words";
+import { Cake, CaptainMark, Crest, cx, GoLink, Loading, NONE, PlayerName, pointsOf, ShirtTile, TeamBar, VERSUS, weekName } from "../../parts";
+import { cardGo } from "../../paths";
+import { isBench, ROLE_NAME, RoleIcon, SQUAD_SIZE, type SlotKey } from "../../rift";
+import { captainTimes, type PickSeries, type PointsWeek, type ProfilePick } from "./fixtures";
+import { benchRole, captainSum, flexPlays, weekTeam, WORDS } from "./words";
 
-const onBench = (pick: ProfilePick) => isBench(pick.slot);
+/** A role's icon as the lineup draws it: all in the text colour, unread, since the role's word stands beside it. */
+const iconOf = (role: SlotKey) => (
+  <span className="profile__icon">
+    <RoleIcon role={role} solid unread />
+  </span>
+);
 
-/** The slot as the table names it: `Top`, `Flex · Top`, `Bench 1 · Mid`. */
-function pickSlot(pick: ProfilePick): string {
-  const plays = pick.plays ? `${DOT}${ROLE_NAME[pick.plays]}` : "";
-  if (isBench(pick.slot)) return `${WORDS.bench} ${pick.slot.slice(-1)}${plays}`;
-  return `${ROLE_NAME[pick.slot]}${plays}`;
+/** The arrow that ends a row that opens, on a phone. */
+const TO = (
+  <span className="profile__to" aria-hidden="true">
+    ›
+  </span>
+);
+
+/** A starter's series, a line each, read from his side: the day, `v`, the other side's crest and code, how it ended. */
+function SlotSeries({ series }: { series: readonly PickSeries[] }) {
+  if (series.length === 0) return <span className="profile__opp profile__opp--none">{WORDS.didntPlay}</span>;
+  return (
+    <span className="profile__opp">
+      {series.map((s) => (
+        <span key={`${s.day} ${s.opponent}`} className="profile__opp-line">
+          <span className="profile__opp-day">{s.day}</span> <span className="profile__opp-v">{VERSUS}</span>{" "}
+          <span className="profile__opp-crest">
+            <Crest team={s.opponent} size="crestCell" />
+          </span>
+          <b>{s.opponent}</b> <span className="profile__opp-result num">{s.result}</span>
+        </span>
+      ))}
+    </span>
+  );
 }
 
 /**
- * Points: ‹ week ›, her points with Average and Highest, Not final and the buff; then her team in
- * role order with the C, each player's points and series, and the bench.
+ * A starter's slot, Points' (What binds 6 and 7): the role's icon and name; the shirt on a tile of his team's colour,
+ * the Captain's C on its corner; his team's bar, crest and code, then his name; the week's points in the display face,
+ * a Captain's sum once beside them; then a line a series. On a phone it is a row (What binds 17). It opens his card.
  */
-export function ProfilePoints({ week, onWeek, hasPrev, hasNext }: { week: PointsWeek; onWeek?: (week: number) => void; hasPrev: boolean; hasNext: boolean }) {
-  const starters = week.team?.filter((pick) => !onBench(pick)) ?? [];
-  const bench = week.team?.filter(onBench) ?? [];
+function Slot({ pick, times }: { pick: ProfilePick; times: number }) {
+  const { slot } = pick;
+  if (isBench(slot)) return null;
+  return (
+    <GoLink className="profile__slot" go={cardGo(pick.id, pick.slot === "coach")}>
+      <span className="profile__role">
+        {iconOf(slot)}
+        <span className="profile__role-name">{pick.plays ? flexPlays(ROLE_NAME[slot], ROLE_NAME[pick.plays]) : ROLE_NAME[slot]}</span>
+      </span>
+      <ShirtTile team={pick.team} size="slot" className="profile__tile">
+        {pick.mark && <CaptainMark size="tile" className="profile__c" />}
+      </ShirtTile>
+      <span className="profile__who-line">
+        <TeamBar team={pick.team} wide />
+        <Crest team={pick.team} size="crestCell" />
+        <span className="profile__code">{pick.team}</span>{" "}
+        <span className="profile__pname">
+          {pick.name}
+          <Cake name={pick.name} />
+        </span>
+      </span>
+      {pick.points === undefined ? (
+        <b className="profile__pts profile__pts--none" role="img" aria-label={WORDS.noPoints}>
+          {NONE}
+        </b>
+      ) : (
+        <b className="profile__pts num">{pointsOf(pick.points)}</b>
+      )}
+      {pick.own !== undefined && <span className="profile__sum num">{captainSum(pick.own, times)}</span>}
+      <SlotSeries series={pick.series} />
+      {TO}
+    </GoLink>
+  );
+}
+
+/**
+ * A bench player (What binds 8 and 18): his number, role, shirt, team and name, his series on one line under his name
+ * and his points at the end, quiet because they don't count. With no games: `Didn't play`, and a dash for the figure.
+ */
+function BenchPick({ pick, order }: { pick: ProfilePick; order: number }) {
+  const role = pick.plays ?? "coach";
+  return (
+    <GoLink className="profile__sub" go={cardGo(pick.id, pick.plays === undefined)}>
+      <b className="profile__sub-order">
+        {order}
+      </b>
+      <span className="profile__role">
+        {iconOf(role)}
+        <span className="profile__role-name">
+          <span className="profile__sub-place">{benchRole(order, ROLE_NAME[role])}</span>
+          <span className="profile__sub-role">{ROLE_NAME[role]}</span>
+        </span>
+      </span>
+      <ShirtTile team={pick.team} size="row" className="profile__tile" />
+      <span className="profile__sub-who">
+        <PlayerName team={pick.team} name={pick.name} className="profile__who-line" />
+        <span className="profile__opp profile__opp--run">
+          {pick.series.length === 0
+            ? WORDS.didntPlay
+            : pick.series.map((s) => (
+                <span key={`${s.day} ${s.opponent}`} className="profile__opp-line">
+                  {s.day} {VERSUS} <b>{s.opponent}</b> <b className="num">{s.result}</b>
+                </span>
+              ))}
+        </span>
+      </span>
+      {pick.points === undefined ? (
+        <span className="profile__pts profile__pts--none" role="img" aria-label={WORDS.noPoints}>
+          {NONE}
+        </span>
+      ) : (
+        <span className="profile__pts num">{pointsOf(pick.points)}</span>
+      )}
+      {TO}
+    </GoLink>
+  );
+}
+
+/**
+ * Points (What binds 6 to 8, 17 and 18): the week's seven starters in role order, a small gap before Flex,
+ * then the bench in its order. A week whose team the backend hasn't fed yet shows it loading.
+ */
+export function ProfilePoints({ week }: { week: PointsWeek }) {
+  if (!week.team) return <Loading rows={SQUAD_SIZE} label={weekTeam(week.week)} />;
+  const starters = week.team.filter((pick) => !isBench(pick.slot));
+  const bench = week.team.filter((pick) => isBench(pick.slot));
+  const times = captainTimes(week.buff);
   return (
     <section className="profile__points" aria-label={weekName(week.week)}>
-      <div className="profile__week">
-        <WeekStep prev={hasPrev ? () => onWeek?.(week.week - 1) : undefined} next={hasNext ? () => onWeek?.(week.week + 1) : undefined}>
-          <h2 className="profile__week-name">{weekName(week.week)}</h2>
-        </WeekStep>
-        <b className="profile__week-points num">{pointsOf(week.points)}</b>
-        {week.average !== undefined && (
-          <span className="profile__week-fig">
-            {WORDS.average} <b className="num">{week.average}</b>
-          </span>
-        )}
-        {week.highest !== undefined && week.highestBy && (
-          <GoLink className="profile__week-fig" go={managerWeekGo(week.highestBy, week.week)}>
-            {WORDS.highest} <b className="num">{week.highest}</b> ›
-          </GoLink>
-        )}
-        {!week.final && <NotFinalTag />}
-        {week.buff && <Tag>{week.buff}</Tag>}
+      <div className="profile__slots">
+        {starters.map((pick) => (
+          <div key={pick.slot} className={cx("profile__cell", pick.slot === "flex" && "profile__cell--apart")}>
+            <Slot pick={pick} times={times} />
+          </div>
+        ))}
       </div>
-      {week.team ? (
-        <DoubleCaptainOn on={week.buff === "Double Captain"}>
-          <Table
-            columns={PICK_COLUMNS}
-            rows={[...starters, ...bench]}
-            rowKey={(pick) => pick.slot}
-            subAbove={(pick) => (pick === bench[0] ? { head: WORDS.bench } : undefined)}
-          />
-        </DoubleCaptainOn>
-      ) : (
-        <Loading rows={SQUAD_SIZE} label={weekTeam(week.week)} />
+      {bench.length > 0 && (
+        <div className={cx("profile__bench", week.buff === "Bench Boost" && "profile__bench--counts")}>
+          <h3 className="profile__bench-head">{WORDS.bench}</h3>
+          {bench.map((pick, i) => (
+            <BenchPick key={pick.slot} pick={pick} order={i + 1} />
+          ))}
+        </div>
       )}
     </section>
   );
 }
-
-const PICK_COLUMNS: Column<ProfilePick>[] = [
-  { key: "slot", head: WORDS.slot, width: "colSlot", cell: (pick) => <small>{pickSlot(pick)}</small> },
-  {
-    key: "player",
-    head: WORDS.player,
-    width: "colPlayer",
-    cell: (pick) => (
-      <>
-        <TeamCode team={pick.team} />{" "}
-        <GoLink className="profile__name" go={cardGo(pick.id, pick.slot === "coach")}>
-          {pick.name}
-          <Cake name={pick.name} />
-        </GoLink>
-        {pick.mark && <MarkBadge mark={pick.mark} className="profile__mark" />}
-      </>
-    ),
-  },
-  { key: "pts", head: WORDS.pts, figure: true, width: "colPts", cell: (pick) => pointsOrNone(pick.points) },
-  {
-    key: "series",
-    head: WORDS.series,
-    cell: (pick) => (
-      <small>
-        {pick.note ??
-          pick.series.map((line) => (
-            <span key={line} className="profile__series">
-              {line}
-            </span>
-          ))}
-      </small>
-    ),
-  },
-];

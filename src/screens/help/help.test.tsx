@@ -57,6 +57,13 @@ describe("Help: the guide, one page at a time (spec/12, Help; approved/help/)", 
     expect(plain(page("points-scored"))).toContain("Step 4: Understand how points are scored");
   });
 
+  test("the top bar marks Rules on the Rules tab, and nothing on the guide (Craig, 24 Dec 2026)", () => {
+    const marked = /aria-current="page"[^>]*>Rules/;
+    expect(page(RULES_HASH).split("</nav>")[0]).toMatch(marked);
+    expect(page("scoring").split("</nav>")[0]).toMatch(marked);
+    expect(page("").split("</nav>")[0]).not.toMatch(marked);
+  });
+
   test("the Help menu lists the eleven pages, the seven steps numbered, the open one in bold ink with no bar", () => {
     const out = page("points-scored");
     expect(out.match(/class="help__menu-line[ "]/g)).toHaveLength(11);

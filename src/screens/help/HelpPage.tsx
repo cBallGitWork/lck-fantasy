@@ -177,7 +177,7 @@ export function HelpPage({
   const tabsId = useId();
   const view = viewOf(hash);
   return (
-    <PageFrame screen="help" account={account}>
+    <PageFrame screen="help" active={view.tab === "Rules" ? "rules" : undefined} account={account}>
       <HelpHead />
       <div className="help__bar">
         <Tabs id={tabsId} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={view.tab} onChoose={onTab} label={SCREEN_NAME.help} display />

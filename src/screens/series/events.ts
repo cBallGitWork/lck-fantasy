@@ -2,6 +2,7 @@
 // somebody earned, as FPL lists a finished match's, each team's names either side of it.
 
 import { LINE, type LineWord } from "../../fixtures/week3";
+import type { SlotKey } from "../../rift";
 import type { MarkKind } from "./LineMark";
 import type { CoachLine, Person, PlayedSeries, TeamSheet } from "./types";
 import { EVENT } from "./words";
@@ -43,8 +44,8 @@ export function eventOf(line: LineWord): EventKind {
   return kind;
 }
 
-/** One name on an event's side: a player and how many times he earned it, or a coach and those games (1 on). */
-export type EventName = { person: Person; count: number } | { person: Person; games: number[] };
+/** One name on an event's side, with the role his icon draws: a player and how many times he earned it, or a coach and those games (1 on). */
+export type EventName = { person: Person; role: SlotKey } & ({ count: number } | { games: number[] });
 
 export interface EventRow {
   kind: EventKind;
@@ -58,13 +59,13 @@ export interface EventRow {
 const playersWith = (team: TeamSheet, line: LineWord): EventName[] =>
   team.players.flatMap((p) => {
     const count = p.games.flatMap((game) => game?.lines ?? []).filter((earned) => earned === line).length;
-    return count > 0 ? [{ person: p, count }] : [];
+    return count > 0 ? [{ person: p, role: p.role, count }] : [];
   });
 
 /** The coach, with the games his team earned the line in. */
 function coachWith(coach: CoachLine, line: LineWord): EventName[] {
   const games = coach.games.flatMap((game, i) => (game.lines.includes(line) ? [i + 1] : []));
-  return games.length > 0 ? [{ person: coach, games }] : [];
+  return games.length > 0 ? [{ person: coach, role: "coach", games }] : [];
 }
 
 /** The series' events somebody earned, players' then the coach's; while live, solo kills and steals wait for the final. */

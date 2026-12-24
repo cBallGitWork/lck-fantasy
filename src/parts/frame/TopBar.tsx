@@ -1,5 +1,5 @@
 import { REGION, REGION_KEY, SITE_REGIONS } from "../../../shared/region";
-import { PATHS, PRODUCT, SCREEN_NAME } from "../../paths";
+import { PATHS, PRODUCT, rulesGo, SCREEN_NAME, type Go } from "../../paths";
 import { GoLink } from "../controls/GoLink";
 import { Menu, type MenuItem } from "../controls/Menu";
 import { RegionBadge } from "../display/RegionBadge";
@@ -7,7 +7,7 @@ import { cx } from "../util/cx";
 import { LOG_IN, WORDS } from "../words";
 import "./TopBar.css";
 
-const TOP_BAR_ITEMS = ["home", "pickTeam", "transfers", "points", "leagues", "stats", "hub", "live"] as const;
+const TOP_BAR_ITEMS = ["home", "pickTeam", "transfers", "points", "leagues", "stats", "hub", "live", "rules"] as const;
 
 /** Shown last, to an admin alone (spec/15, Playing along). */
 const ADMIN_ITEM = "admin";
@@ -15,13 +15,16 @@ const ADMIN_ITEM = "admin";
 export type TopBarItem = (typeof TOP_BAR_ITEMS)[number] | typeof ADMIN_ITEM;
 
 /** A visitor's items: only what needs no team (front door picture, Craig 17 Nov 2026). */
-const VISITOR_ITEMS: readonly TopBarItem[] = ["stats", "hub"];
+const VISITOR_ITEMS: readonly TopBarItem[] = ["stats", "hub", "rules"];
 
 /** The team-name ▾ menu: Settings, and Help (spec/12, Help). */
 export const ACCOUNT_MENU: MenuItem[] = (["settings", "help"] as const).map((key) => ({ label: SCREEN_NAME[key], go: { to: PATHS[key] } }));
 
 /** An item's word in the bar: a page's name, but the league's own page reads as its league, `LCK` or `LEC` (Craig, 24 Dec 2026). */
-const itemName = (key: TopBarItem) => (key === "hub" ? REGION.name : SCREEN_NAME[key]);
+const itemName = (key: TopBarItem) => (key === "hub" ? REGION.name : key === "rules" ? WORDS.rules : SCREEN_NAME[key]);
+
+/** Where an item goes: its page, or Rules to Help's Rules tab (Craig, 24 Dec 2026). */
+const itemGo = (key: TopBarItem): Go => (key === "rules" ? rulesGo : { to: PATHS[key] });
 
 /**
  * The region switcher: each region the site opens with its badge, the one you are in underlined. A site
@@ -46,10 +49,10 @@ function RegionSwitch() {
 }
 
 /**
- * The same on every screen (plate.md, Parts): Flol, the eight pages with the one you are on bold and
+ * The same on every screen (plate.md, Parts): Flol, the eight pages and Rules with the one you are on bold and
  * underlined (Live's dot only while a series is live, UI-012), the region switcher, then the account
- * menu. A visitor (`account` null) gets Stats and Schedule, then `Log in ›`. An admin has Admin after them. On a window narrower than
- * the one row the pages take a row of their own under it, and on a phone two rows of four: every
+ * menu. A visitor (`account` null) gets Stats, Schedule and Rules, then `Log in ›`. An admin has Admin after them. On a window narrower than
+ * the one row the pages take a row of their own under it, and on a phone three rows of three, an admin's two of five: every
  * page shows, nothing slides and nothing folds into a menu (plate.md, The phone).
  */
 export function TopBar({
@@ -85,7 +88,7 @@ export function TopBar({
         {items.map((key) => (
           <GoLink
             key={key}
-            go={{ to: PATHS[key] }}
+            go={itemGo(key)}
             className={cx("top-bar__item", key === active && "top-bar__item--on", key === "live" && seriesLive && "top-bar__item--live")}
             current={key === active}
           >

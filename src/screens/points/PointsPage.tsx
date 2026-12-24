@@ -5,7 +5,7 @@ import { BenchBar, BenchTile, RIFT_VIEW } from "../../rift";
 import "./points.css";
 import { PointsCard } from "./PointsCard";
 import { Leagues, YourWeek } from "./PointsSide";
-import { PointsCards, PointsRift, TileTotal } from "./PointsTeam";
+import { PointsCards, PointsRift, TileOpponents, TileTotal } from "./PointsTeam";
 import { startersProgress } from "./progress";
 import { POINTS_VIEWS, type PointsData, type PointsView } from "./types";
 import { liveGame, progressLine, WORDS } from "./words";
@@ -96,7 +96,8 @@ export function PointsPage({
             role={p.role}
             name={p.name}
             team={p.team}
-            line={p.satOut ? WORDS.didntPlay : undefined}
+            line={<TileOpponents player={p} />}
+            wholeLine
             points={
               <span className={cx(!p.counts && "points__off")}>
                 <TileTotal player={p} />

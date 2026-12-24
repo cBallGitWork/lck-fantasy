@@ -252,3 +252,15 @@
   height: var(--m-mark-tile-phone);
   font-size: var(--size-sub);
 }
+/* Points and a line on a phone's Rift: both in the room the points have alone, the shirt smaller by as much, so no tile covers the one above it. */
+.rift--phone .tile--snug .tile__points {
+  font-size: var(--size-body);
+  line-height: var(--lh-tight);
+}
+.rift--phone .tile--snug .tile__card {
+  height: calc(var(--m-tile-card-h-phone) - var(--s-3) - var(--m-rule-heavy));
+}
+.rift--phone .tile--snug .shirt {
+  width: calc(var(--m-shirt-tile-phone) - var(--s-3) - var(--m-rule-heavy));
+  height: calc(var(--m-shirt-tile-phone) - var(--s-3) - var(--m-rule-heavy));
+}

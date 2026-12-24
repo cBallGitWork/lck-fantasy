@@ -50,7 +50,7 @@ describe("a season loaded from data/lck", () => {
     expect(got.settings.buffs.map((b) => [b.name, b.effect, b.multiplier, b.perSplit])).toEqual([
       ["Bench Boost", "benchBoost", undefined, 1],
       ["Double Captain", "doubleCaptain", 2, 1],
-      ["Coach Diff", "coachMultiplier", 3, 1],
+      ["Remake", "freeTransfers", undefined, 1],
     ]);
   });
 

@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { WON_PER_M } from "../../shared/money";
 import { seeded } from "../../shared/seeded";
 import { bankAfterTransfers, budgetProblems, type Prices } from "../squads/budget";
-import { buffLineup, buffProblems, type Buff, type BuffPlay } from "../squads/buffs";
+import { buffLineup, buffProblems, freesTransfers, type Buff, type BuffGameweek, type BuffPlay } from "../squads/buffs";
 import { armbandProblems } from "../squads/carry";
 import {
   byPick, CARRY_MULTIPLIER, coach, faker, player, REGULAR_SETTINGS, TRANSFER_SETTINGS, validSquad,
@@ -12,7 +12,7 @@ import { arrangeByRole, transferProblems } from "../squads/squadAfterTransfers";
 import { freeTransfersFor, settleTransfers, type TransferGameweek } from "../squads/transfers";
 import {
   TEST_MANAGER_STYLES, testManagerWeek,
-  type TestManager, type TestManagerDecisions, type TestManagerGameweek, type TestManagerHabits,
+  type TestManager, type TestManagerDecisions, type TestManagerHabits,
 } from "./testManagers";
 
 // A made-up season: ten teams, each a coach and one player per role, 18 gameweeks over two splits
@@ -29,17 +29,17 @@ const STAGES = ["groups", "playoffs"];
 const BUFFS: Buff[] = [
   { id: "bb", name: "Bench Boost", effect: "benchBoost", perSplit: 1, stageIds: STAGES },
   { id: "dc", name: "Double Captain", effect: "doubleCaptain", multiplier: 2, perSplit: 1, stageIds: STAGES },
-  { id: "cd", name: "Coach Diff", effect: "coachMultiplier", multiplier: 3, perSplit: 1, stageIds: STAGES },
+  { id: "rm", name: "Remake", effect: "freeTransfers", perSplit: 1, stageIds: STAGES },
 ];
 const HABITS: TestManagerHabits = { bankChance: 0.3, hitChance: 0.15, buffChance: 0.25, unlimitedTransfers: 3, shortlist: 3 };
 
 /** Gameweek `n` (1-based): its split, stage, and whether transfers are unlimited. */
-function gameweekOf(n: number): TestManagerGameweek & TransferGameweek {
+function gameweekOf(n: number): BuffGameweek & TransferGameweek {
   const knockout = n >= KNOCKOUTS_OPEN;
   const opensSplit = n === 1 || n === SPLIT_2_OPENS;
   return {
     id: `gw${n}`, splitId: n < SPLIT_2_OPENS ? "split1" : "split2", stageId: knockout ? "playoffs" : "groups",
-    unlimited: opensSplit, opensSplit, toppedUp: false, opensAt: 0, deadline: 1,
+    unlimited: opensSplit, opensSplit, remade: false, toppedUp: false, opensAt: 0, deadline: 1,
   };
 }
 
@@ -109,7 +109,7 @@ function playSeason(): Played[] {
       // No pick bought back the week he is sold, which would spend a transfer on nothing.
       const sold = new Set(confirmed.map((t) => pickKey(t.out)));
       expect(confirmed.filter((t) => sold.has(pickKey(t.in)))).toEqual([]);
-      const { hit, nextFree } = settleTransfers(free, confirmed, gameweek, TRANSFER_SETTINGS);
+      const { hit, nextFree } = settleTransfers(free, confirmed, { ...gameweek, remade: freesTransfers(buff) }, TRANSFER_SETTINGS);
       played.push({ manager, gameweek: n, decisions, hit, form });
       squad = decisions.squad;
       bank = decisions.bank;
@@ -134,6 +134,12 @@ describe("test managers play a made-up season", () => {
     expect(hits.length).toBeGreaterThan(0);
     expect(hits.length).toBeLessThan(season.length / 4);
     expect(new Set(season.map((week) => week.decisions.buffId))).toEqual(new Set([null, ...BUFFS.map((buff) => buff.id)]));
+  });
+
+  test("one who plays Remake makes an unlimited week's transfers, at no cost", () => {
+    const remakes = season.filter((week) => week.decisions.buffId === "rm");
+    expect(remakes.length).toBeGreaterThan(0);
+    for (const { decisions, hit } of remakes) expect([decisions.transfers.length, hit]).toEqual([HABITS.unlimitedTransfers, 0]);
   });
 
   test("a loyal fan always holds his own team", () => {

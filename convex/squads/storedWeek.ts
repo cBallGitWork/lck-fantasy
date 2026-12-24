@@ -6,7 +6,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { gameweekIn } from "../gameweeks/gameweek";
 import { pickOfPrice, pricedPickKey, pricedPickOf, pricesAt, settingsOf } from "../world/season";
-import type { Buff, BuffGameweek, BuffPlay } from "./buffs";
+import { freesTransfers, type Buff, type BuffGameweek, type BuffPlay } from "./buffs";
 import type { Armband } from "./carry";
 import { pickKey, startingPlayers, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
 import { freeTransfersFor, settleTransfers, type ConfirmedTransfer, type TransferGameweek } from "./transfers";
@@ -104,9 +104,13 @@ export async function latestPicks(ctx: QueryCtx, entry: Id<"entries">, gameweek:
 /** The buff an entry played in a gameweek, as its season's `buffs` hold it; null for none. */
 export async function playedBuff(ctx: QueryCtx, entry: Id<"entries">, gameweek: number, buffs: Doc<"seasons">["settings"]["buffs"]) {
   const play = await ctx.db.query("buffPlays").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).unique();
-  if (play === null) return null;
+  return play && heldBuff(play, buffs);
+}
+
+/** The buff a play names, as its season's `buffs` hold it. */
+function heldBuff(play: Doc<"buffPlays">, buffs: Doc<"seasons">["settings"]["buffs"]) {
   const held = buffs.find((one) => one.name === play.buff);
-  if (held === undefined) throw new Error(`Entry ${entry} played ${play.buff}, a buff its season doesn't hold.`);
+  if (held === undefined) throw new Error(`Entry ${play.entry} played ${play.buff}, a buff its season doesn't hold.`);
   return held;
 }
 
@@ -115,14 +119,20 @@ export const buffPlaysOf = (ctx: QueryCtx, entry: Id<"entries">) =>
   ctx.db.query("buffPlays").withIndex("by_entry", (q) => q.eq("entry", entry)).collect();
 
 /** The season's buffs, an entry's plays and the gameweek, as `buffProblems` takes them. Every buff can
- *  be played in every stage (spec/06), so each allows the gameweek's. */
-export function buffRules(season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], gameweek: Doc<"gameweeks">, plays: readonly Doc<"buffPlays">[]) {
+ *  be played in every stage (spec/06), so each allows the gameweek's. `window` is the entry's `transferWeek`. */
+export function buffRules(
+  season: Doc<"seasons">,
+  gameweeks: readonly Doc<"gameweeks">[],
+  gameweek: Doc<"gameweeks">,
+  plays: readonly Doc<"buffPlays">[],
+  window: Pick<TransferGameweek, "unlimited">,
+) {
   const splitOf = (number: number) => String(gameweeks.find((one) => one.number === number)?.split);
   const stageId = gameweek.stage ?? "";
   return {
     buffs: season.settings.buffs.map((held): Buff => ({ ...held, id: held.name, stageIds: [stageId] })),
     plays: plays.map((play): BuffPlay => ({ buffId: play.buff, gameweekId: String(play.gameweek), splitId: splitOf(play.gameweek) })),
-    gameweek: { id: String(gameweek.number), splitId: String(gameweek.split), stageId } satisfies BuffGameweek,
+    gameweek: { id: String(gameweek.number), splitId: String(gameweek.split), stageId, unlimited: window.unlimited } satisfies BuffGameweek,
   };
 }
 
@@ -181,7 +191,7 @@ export function weekRules(season: Doc<"seasons">, gameweek: Doc<"gameweeks">): W
  *  the same clock time in the competition's `zone` even across a clock change (Craig, 9 Dec 2026), so
  *  the break is locked; unlimited before a split's first deadline, in an
  *  unlimited stage, and before the entry's own first deadline, as a late joiner's are (spec/09).
- *  Top-ups aren't stored yet, so none is topped up. */
+ *  Remake is the entry's, so `transfersAt` adds it. Top-ups aren't stored yet, so none is topped up. */
 export function transferWeek(
   season: Doc<"seasons">,
   gameweeks: readonly Doc<"gameweeks">[],
@@ -198,6 +208,7 @@ export function transferWeek(
     deadline: gameweek.deadline,
     unlimited: opensSplit || weekRules(season, gameweek).unlimited || gameweek.number === entry.firstGameweek,
     opensSplit,
+    remade: false,
     toppedUp: false,
   };
 }
@@ -250,16 +261,19 @@ export async function transfersAt(
   zone: string,
 ): Promise<WeekTransfers> {
   const rows = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry._id).lte("gameweek", gameweek)).collect();
+  const plays = await buffPlaysOf(ctx, entry._id);
   // Unset before the entry's first gameweek, which starts from its own weekly free one.
   let carried: number | undefined;
   for (const row of gameweeks.filter((one) => one.number >= entry.firstGameweek && one.number <= gameweek)) {
-    const settings = settingsOf(season, row).settings.transfers;
-    const week = transferWeek(season, gameweeks, row, entry, zone);
+    const { transfers: settings, buffs } = settingsOf(season, row).settings;
+    const play = plays.find((one) => one.gameweek === row.number);
+    const week = { ...transferWeek(season, gameweeks, row, entry, zone), remade: play !== undefined && freesTransfers(heldBuff(play, buffs)) };
     const free = freeTransfersFor(carried ?? settings.freePerGameweek, week, settings);
     const made = rows.filter((one) => one.gameweek === row.number).map(confirmedOf);
     const settled = settleTransfers(free, made, week, settings);
     if (row.number === gameweek) {
-      return { free, hits: settings.hitPoints === 0 ? 0 : settled.hit / settings.hitPoints, hit: settled.hit, regular: week.unlimited ? 0 : made.length };
+      const unlimited = week.unlimited || week.remade;
+      return { free, hits: settings.hitPoints === 0 ? 0 : settled.hit / settings.hitPoints, hit: settled.hit, unlimited, regular: unlimited ? 0 : made.length };
     }
     carried = settled.nextFree;
   }
@@ -271,8 +285,10 @@ export interface WeekTransfers {
   free: number;
   hits: number;
   hit: number;
+  /** Free and unlimited this week: its window's (`transferWeek`), or Remake's. */
+  unlimited: boolean;
   /** The tie chain's first step (spec/08, Tables): every transfer made in a week with a limit, none in
-   *  an unlimited one (a split's first, an unlimited stage's, the entry's own first), as FPL leaves out
+   *  an unlimited one (a split's first, an unlimited stage's, the entry's own first, a Remake's), as FPL leaves out
    *  a Wildcard's. */
   regular: number;
 }

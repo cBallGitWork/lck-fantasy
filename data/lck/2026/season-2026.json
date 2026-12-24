@@ -63,9 +63,8 @@
         "perSplit": 1
       },
       {
-        "name": "Coach Diff",
-        "effect": "coachMultiplier",
-        "multiplier": 3,
+        "name": "Remake",
+        "effect": "freeTransfers",
         "perSplit": 1
       }
     ],

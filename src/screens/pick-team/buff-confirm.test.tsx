@@ -42,7 +42,7 @@ test("Play opens the sheet: the buff's name, its one line, then Cancel and Play;
   expect(html(view(asked))).toContain(SHEET);
   expectInOrder(text(view(asked)), ["Play Double Captain?", PICK_TEAM_DATA.buffs[1]!.does, "Cancel", "Play"]);
   // Every buff still says Available behind it.
-  expect(text(view(asked)).match(/Available/g)).toHaveLength(3);
+  expect(text(view(asked)).match(/Available/g)).toHaveLength(2);
 });
 
 test("Play then Cancel leaves every buff unplayed, and the sheet shut", () => {
@@ -50,7 +50,7 @@ test("Play then Cancel leaves every buff unplayed, and the sheet shut", () => {
   expect(kept.draft).toBe(SAVED_TEAM);
   expect(kept.asking).toBeUndefined();
   expect(html(view(kept))).not.toContain(SHEET);
-  expect(text(view(kept)).match(/Available/g)).toHaveLength(3);
+  expect(text(view(kept)).match(/Available/g)).toHaveLength(2);
 });
 
 test("Play then the sheet's Play plays it and greys the others", () => {
@@ -59,7 +59,7 @@ test("Play then the sheet's Play plays it and greys the others", () => {
   expect(played.asking).toBeUndefined();
   const out = text(view(played));
   expect(out).not.toContain("Play Double Captain?");
-  expectInOrder(out, ["Bench Boost", "Unavailable", "Double Captain", "On this week", "Coach Diff", "Unavailable"]);
+  expectInOrder(out, ["Bench Boost", "Unavailable", "Double Captain", "On this week"]);
 });
 
 test("a buff already on this week asks nothing more", () => {

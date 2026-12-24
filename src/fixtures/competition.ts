@@ -42,10 +42,10 @@ const COUNTED_PER_SERIES = season.settings.scoring.series.bestGames;
 export const BEST_OF = 3;
 export const TEAM_CAP = season.settings.squad.teamCap;
 export const HIT_POINTS = season.settings.transfers.hitPoints;
-export const BUFFS = ["Bench Boost", "Double Captain", "Coach Diff"] as const;
+export const BUFFS = ["Bench Boost", "Double Captain", "Remake"] as const;
 export type BuffName = (typeof BUFFS)[number];
 
-/** A buff's multiplier, from the season's data: Double Captain's ×2, Coach Diff's ×3. */
+/** A buff's multiplier, from the season's data: Double Captain's ×2. */
 function buffMultiplier(name: BuffName): number {
   const multiplier = season.settings.buffs.find((buff) => buff.name === name)?.multiplier;
   if (multiplier === undefined) throw new Error(`The season data gives ${name} no multiplier.`);
@@ -55,14 +55,11 @@ function buffMultiplier(name: BuffName): number {
 /** Each Captain's multiplier under Double Captain (spec/06), which the C's hover says while it is on. */
 export const DOUBLE_CAPTAIN_MULTIPLIER = buffMultiplier("Double Captain");
 
-/** The coach's multiplier under Coach Diff (spec/06): the `×3` on his card. */
-export const COACH_DIFF_MULTIPLIER = buffMultiplier("Coach Diff");
-
-/** Each buff's one line (spec/06): its Pick Team card's. */
+/** Each buff's one line (spec/06): its card's on Pick Team, or Remake's on Transfers (approved/transfers/). */
 export const BUFF_DOES: Record<BuffName, string> = {
   "Bench Boost": "Your bench players score this week too",
   "Double Captain": `A second Captain; both score ×${DOUBLE_CAPTAIN_MULTIPLIER}`,
-  "Coach Diff": `Your coach scores ×${COACH_DIFF_MULTIPLIER} this week`,
+  Remake: "Free, unlimited transfers this week",
 };
 
 /** The Captain's points: ×1.5, rounded down, a minus towards zero (spec/05, The Captain). */

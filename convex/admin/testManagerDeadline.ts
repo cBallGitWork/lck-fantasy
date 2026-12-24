@@ -144,7 +144,7 @@ async function makeWeek(
   const stored = await storedWeek(ctx, entry._id, gameweek.number);
   if (stored === null) throw new Error(`Test manager ${manager.account} has no squad for gameweek ${gameweek.number}.`);
   const window = transferWeek(season, gameweeks, gameweek, entry, zone);
-  const buffs = buffRules(season, gameweeks, gameweek, await buffPlaysOf(ctx, entry._id));
+  const buffs = buffRules(season, gameweeks, gameweek, await buffPlaysOf(ctx, entry._id), window);
   const { free } = await transfersAt(ctx, season, gameweeks, entry, gameweek.number, zone);
   // Split 2 starts anew: he picks a whole team, as he did signing up (spec/03).
   const anew = startsAnew(gameweeks, gameweek, stored.savedFor);
@@ -152,7 +152,7 @@ async function makeWeek(
     { style: manager.testStyle!, teamId: favourite },
     // Each pick on the team the roster lists him with now, as a manager's own saves read him.
     { squad: anew ? null : onRoster(stored.squad, week.roster), bank: entry.bank ?? 0, buyPrices: await buyPricesIn(ctx, gameweeks, gameweek, stored), free, buffPlays: buffs.plays },
-    { ...week, budget: entry.bank === null ? null : week.budget, gameweek: { ...buffs.gameweek, unlimited: window.unlimited }, buffs: buffs.buffs },
+    { ...week, budget: entry.bank === null ? null : week.budget, gameweek: buffs.gameweek, buffs: buffs.buffs },
     HABITS,
     seeded((testManagerNumber(manager.account) + 1) * WEEK_SEED + gameweek.number),
   );

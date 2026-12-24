@@ -126,6 +126,15 @@ describe("the tie chain stored with each week (spec/08, Tables; #38)", () => {
     expect(await rowsOf(w, 2)).toMatchObject([{ transfers: 4 }]);
   });
 
+  test("a Remake week's transfers count for nothing in the tie chain, and its hits are dropped (spec/06, Remake)", async () => {
+    const w = await world();
+    const ace = await w.entry("Ace", BRO_SQUAD);
+    await fourTransfers(w.t, ace, 2);
+    await w.t.run((ctx) => ctx.db.insert("buffPlays", { entry: ace, gameweek: 2, buff: "Remake" }));
+    await storePoints(w, 2);
+    expect(await rowsOf(w, 2)).toMatchObject([{ transfers: 0, points: 0, hitPoints: 0 }]);
+  });
+
   test("the Captain's points, the multiplier included: Clozer's week as Points scores it, carried", async () => {
     const w = await world();
     const ace = await w.entry("Ace", BRO_SQUAD);

@@ -199,7 +199,7 @@ const OVERALL_STANDINGS: Standings = {
 };
 
 /** The buffs as the panel names them, with their icons. */
-const BUFF: Record<BuffName, BuffEffect> = { "Bench Boost": "benchBoost", "Double Captain": "doubleCaptain", "Coach Diff": "coachMultiplier" };
+const BUFF: Record<BuffName, BuffEffect> = { "Bench Boost": "benchBoost", "Double Captain": "doubleCaptain", Remake: "freeTransfers" };
 
 type PickLine = [tier: TierName, captain: string, share: number, buff: BuffName | null, buffShare: number];
 
@@ -210,10 +210,10 @@ const TIER_PICKS: TierPick[] = (
     ["grandmaster", "Chovy", 54, "Double Captain", 7],
     ["master", "Faker", 47, "Bench Boost", 6],
     ["diamond", "Faker", 44, "Bench Boost", 5],
-    ["emerald", "Faker", 41, "Coach Diff", 4],
+    ["emerald", "Faker", 41, "Remake", 4],
     ["platinum", "Faker", 39, "Bench Boost", 4],
     ["gold", "Faker", 43, "Bench Boost", 3],
-    ["silver", "Faker", 48, "Coach Diff", 3],
+    ["silver", "Faker", 48, "Remake", 3],
     ["bronze", "Faker", 52, "Bench Boost", 2],
     ["iron", "Faker", 58, null, 0],
   ] satisfies PickLine[]

@@ -133,7 +133,7 @@ export const DEADLINE_HEADS = { week: "Week", deadline: "Deadline" };
 export const BUFF_LIKE: Record<BuffName, string> = {
   "Bench Boost": "FPL's Bench Boost",
   "Double Captain": NONE,
-  "Coach Diff": "FPL's Triple Captain, on the coach",
+  Remake: "FPL's Wildcard",
 };
 
 /** Each buff's one line, as its Pick Team card says it. */

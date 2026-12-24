@@ -11,7 +11,7 @@ import { MS_PER_DAY } from "../../shared/time";
 const DEADLINE = Date.UTC(2027, 3, 7, 7, 45); // a Wednesday, 16:45 KST
 
 const counted: TransferGameweek = {
-  opensAt: DEADLINE - 7 * MS_PER_DAY, deadline: DEADLINE, unlimited: false, opensSplit: false, toppedUp: false,
+  opensAt: DEADLINE - 7 * MS_PER_DAY, deadline: DEADLINE, unlimited: false, opensSplit: false, remade: false, toppedUp: false,
 };
 const splitOpener: TransferGameweek = { ...counted, unlimited: true, opensSplit: true };
 const lateJoinersFirst: TransferGameweek = { ...counted, unlimited: true };
@@ -53,9 +53,13 @@ describe("settleTransfers", () => {
     expect(settleTransfers(2, transfers(4), counted, generous)).toEqual({ hit: 6, nextFree: 2 });
   });
 
-  test("no buff changes the transfers: 4 on 1 free cost 18 in any week (spec/06)", () => {
-    expect(settleTransfers.length).toBe(4);
+  test("Remake drops every hit, keeps the bank and still adds 1, up to 3 (spec/06, Remake)", () => {
+    const remade = { ...counted, remade: true };
     expect(settleTransfers(1, transfers(4), counted, SETTINGS)).toEqual({ hit: 18, nextFree: 1 });
+    expect(settleTransfers(1, transfers(4), remade, SETTINGS)).toEqual({ hit: 0, nextFree: 2 });
+    // The spec's example: 2 banked, Remake in week 5, 3 free in week 6.
+    expect(settleTransfers(2, transfers(9), remade, SETTINGS)).toEqual({ hit: 0, nextFree: 3 });
+    expect(settleTransfers(3, transfers(9), remade, SETTINGS)).toEqual({ hit: 0, nextFree: 3 });
   });
 });
 

@@ -101,5 +101,5 @@ export const LCK_HUB: LckHubData = {
     ],
     moreUrl: SHEEP,
   },
-  yours: { week: LINEUP_WEEK, starters: STARTERS },
+  yours: { stage: 0, week: LINEUP_WEEK, starters: STARTERS },
 };

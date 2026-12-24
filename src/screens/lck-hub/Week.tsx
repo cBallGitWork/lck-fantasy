@@ -8,8 +8,8 @@ import { bestOfLine, WORDS } from "./words";
 /** The week's line: `‹ Week 4 ›`, then at the right its dates and `Best of 3`, said once; an arrow is off where there is no week that way. */
 export function WeekTitle({ week, onPrev, onNext }: { week: HubWeek; onPrev?: () => void; onNext?: () => void }) {
   return (
-    <SectionHead className="lck-hub__title" note={[week.dates, week.bestOf && bestOfLine(week.bestOf)].filter(Boolean).join(DOT)}>
-      <WeekStep prev={onPrev} next={onNext}>
+    <SectionHead className="lck-hub__title" noteClass="lck-hub__note" note={[week.dates, week.bestOf && bestOfLine(week.bestOf)].filter(Boolean).join(DOT)}>
+      <WeekStep prev={onPrev} next={onNext} className="lck-hub__step" quiet>
         {week.label}
       </WeekStep>
     </SectionHead>

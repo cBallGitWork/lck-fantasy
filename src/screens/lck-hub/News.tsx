@@ -10,7 +10,7 @@ import { moreOn, WORDS } from "./words";
 export function News({ news }: { news: HubNews }) {
   return (
     <aside className="lck-hub__news">
-      <SectionHead className="lck-hub__news-head" note={news.source}>
+      <SectionHead className="lck-hub__news-head" noteClass="lck-hub__note" note={news.source}>
         {WORDS.news}
       </SectionHead>
       {news.headlines.map((h) => (

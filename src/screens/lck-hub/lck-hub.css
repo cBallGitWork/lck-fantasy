@@ -6,8 +6,23 @@
 .lck-hub {
   margin-top: calc(var(--s-5) * -1);
 }
-.lck-hub .page-head {
-  margin-bottom: 0;
+.lck-hub__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-6);
+}
+.lck-hub__name {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.lck-hub__page {
+  font-size: var(--size-title);
+  line-height: var(--lh-snug);
 }
 .lck-hub__competition {
   font-size: var(--size-head);
@@ -15,8 +30,15 @@
   line-height: var(--lh-tight);
   white-space: nowrap;
 }
-.lck-hub .page-head__figure {
-  justify-self: end;
+/* The deadline's box, the region's backdrop under it; its own stacking, so the backdrop stays behind it alone. */
+.lck-hub__scene {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center end;
+  flex: none;
+  width: var(--m-head-scene);
+  height: var(--m-head-scene-h);
 }
 /* `Deadline` over its day and time, then the countdown, its units small. */
 .lck-hub__deadline {
@@ -30,8 +52,7 @@
 .lck-hub__due {
   display: grid;
   row-gap: var(--s-2);
-  font-family: var(--font-sans);
-  letter-spacing: 0;
+  line-height: var(--lh-tight);
 }
 .lck-hub__due-label {
   font-size: var(--size-label);
@@ -41,6 +62,14 @@
 .lck-hub__due-time {
   font-size: var(--size-head);
   font-weight: var(--w-heavy);
+}
+/* The countdown, the page's head figure; its units small. */
+.lck-hub__count {
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
 }
 .lck-hub__count small {
   margin: 0 var(--s-2) 0 var(--s-1);
@@ -76,64 +105,23 @@
   background: var(--rule);
 }
 
-/* The tabs' row (What binds 2): the four tabs in display capitals, the one you are on underlined; the stage strip at
-   its right end. */
+/* The tabs' row (What binds 2): the four tabs in display capitals, the one you are on underlined, their rule the
+   row's; the stage strip at its right end. */
 .lck-hub__bar {
+  position: relative;
+  height: var(--m-schedule-bar);
+}
+.lck-hub__tabs {
+  height: 100%;
+}
+/* The stage: a filled strip, the chosen key underlined, as the region switcher. */
+.lck-hub__stages {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
   align-items: center;
-  height: var(--m-schedule-bar);
-  border-bottom: var(--m-rule) solid var(--rule);
-}
-.lck-hub .tabs {
-  align-self: stretch;
-  gap: var(--s-6);
-  margin-top: 0;
-  border-bottom: 0;
-}
-.lck-hub .tabs__tab {
-  align-self: stretch;
-  margin-bottom: calc(var(--m-rule) * -1);
-  padding: var(--m-rule-bold) 0 0;
-  border-bottom: var(--m-rule-bold) solid transparent;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: var(--size-body);
-  font-weight: var(--w-regular);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--track-head);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.lck-hub .tabs__tab--on {
-  border-bottom-color: var(--ink);
-  font-weight: var(--w-black);
-}
-/* The stage, and Teams' picker: a filled strip, the chosen key underlined, as the region switcher. */
-.lck-hub__stages {
-  margin-left: auto;
-}
-.lck-hub .view-toggle {
-  background: var(--bar);
-}
-.lck-hub .view-toggle__key {
-  height: var(--m-schedule-stage);
-  margin-left: 0;
-  padding: var(--m-rule-bold) var(--s-4) 0;
-  border: 0;
-  border-bottom: var(--m-rule-bold) solid transparent;
-  background: none;
-  color: var(--ink);
-  font-size: var(--size-sub);
-  font-weight: var(--w-semi);
-  line-height: var(--lh-tight);
-  white-space: nowrap;
-}
-.lck-hub .view-toggle__key--on {
-  border-bottom-color: var(--ink);
-  font-weight: var(--w-heavy);
-}
-.lck-hub .view-toggle__key:hover {
-  border-bottom-color: var(--ink);
 }
 .lck-hub__picker {
   margin: var(--s-4) 0;
@@ -147,21 +135,15 @@
   min-height: var(--m-schedule-bar);
   margin-bottom: 0;
 }
-.lck-hub__title .section-head__note {
+.lck-hub__title .lck-hub__note {
   margin-left: auto;
   font-size: var(--size-body);
   white-space: nowrap;
 }
-.lck-hub__title .week-step {
+/* The week between its two steps, a pair of quiet outlined keys (the part's `quiet`). */
+.lck-hub__title .lck-hub__step {
   gap: var(--s-3);
   white-space: nowrap;
-}
-/* The two steps: a pair of quiet outlined keys. */
-.lck-hub .week-arrow {
-  width: var(--m-target-phone);
-  height: var(--m-target-phone);
-  border-color: var(--rule);
-  background: none;
 }
 
 /* The week's series by day (What binds 3 and 9). One grid for every row, so the columns line up: the day, your
@@ -285,8 +267,8 @@
   flex-direction: row-reverse;
 }
 .lck-hub__starter .lck-hub__starter-icon {
-  width: var(--m-role-icon-small);
-  height: var(--m-role-icon-small);
+  width: var(--m-schedule-role);
+  height: var(--m-schedule-role);
 }
 
 /* Standings: one table per group. */
@@ -294,6 +276,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s-5);
+}
+/* The figures' columns are set widths and the team's takes the rest, so the table is never narrower than leaves the
+   team its crest and code: in less room it scrolls sideways, and a code never runs under `W`. */
+.lck-hub__standings {
+  overflow-x: auto;
+}
+.lck-hub__standings table {
+  min-width: var(--m-schedule-standings);
 }
 .lck-hub__standings col:nth-child(n + 3) {
   width: var(--m-col-figure);
@@ -364,7 +354,7 @@
   margin-bottom: 0;
   border-bottom: var(--m-rule) solid var(--rule);
 }
-.lck-hub__news-head .section-head__note {
+.lck-hub__news-head .lck-hub__note {
   margin-left: auto;
   white-space: nowrap;
 }
@@ -429,41 +419,29 @@
     column-gap: var(--s-1);
   }
   /* The head: the name and the competition, then the deadline and the countdown across the width (What binds 13). */
-  .lck-hub .page-head__top {
+  .lck-hub__head {
     flex-direction: column;
     align-items: stretch;
     gap: var(--s-3);
   }
-  .lck-hub .page-head__scene {
+  .lck-hub__scene {
+    place-items: center stretch;
     width: auto;
-  }
-  .lck-hub .page-head__figure {
-    justify-self: stretch;
   }
   .lck-hub__deadline {
     min-width: 0;
   }
   /* The stages are their own row under the tabs, in equal cells (What binds 14). */
   .lck-hub__bar {
-    display: block;
     height: auto;
-    border-bottom: 0;
   }
-  .lck-hub .tabs {
+  .lck-hub__tabs {
     height: var(--m-target-phone);
-    border-bottom: var(--m-rule) solid var(--rule);
   }
   .lck-hub__stages {
-    margin: var(--s-3) 0 0;
-  }
-  .lck-hub__stages .view-toggle {
-    display: grid;
-    grid-auto-columns: 1fr;
-    grid-auto-flow: column;
-  }
-  .lck-hub .view-toggle__key {
-    height: var(--m-target-phone);
-    padding: var(--m-rule-bold) var(--s-2) 0;
+    position: static;
+    display: block;
+    margin-top: var(--s-3);
   }
 }
 
@@ -478,14 +456,17 @@
     font-size: var(--size-body);
     font-weight: var(--w-heavy);
   }
-  .lck-hub .page-head__title-line {
+  .lck-hub__page {
+    font-size: var(--size-head);
+  }
+  .lck-hub__name {
     flex-wrap: nowrap;
     gap: var(--s-3);
   }
   /* The backdrop runs the full width, out to the window's edges. */
-  .lck-hub .page-head__scene .backdrop {
-    inset: 0 calc(var(--s-4) * -1);
-    width: auto;
+  .lck-hub__scene {
+    margin: 0 calc(var(--s-4) * -1);
+    padding: 0 var(--s-4);
   }
   .lck-hub__deadline {
     gap: var(--s-3);
@@ -501,19 +482,11 @@
     margin: 0 calc(var(--s-4) * -1);
     padding: 0 var(--s-4);
   }
-  /* The four tabs are one row. */
-  .lck-hub .tabs {
-    justify-content: space-between;
-    gap: 0;
-  }
-  .lck-hub .tabs__tab {
-    font-size: var(--size-small);
-  }
   .lck-hub__title {
     min-height: var(--s-8);
     font-size: var(--size-lead);
   }
-  .lck-hub__title .section-head__note {
+  .lck-hub__title .lck-hub__note {
     font-size: var(--size-sub);
   }
   /* A day is a thin bar, its day at the left and its date at the right; then its series, ruled: record, code, crest,
@@ -570,8 +543,7 @@
   .lck-hub__two {
     grid-template-columns: minmax(0, 1fr);
   }
-  .lck-hub__two > *,
-  .lck-hub__groups > * {
+  .lck-hub__two > * {
     overflow-x: auto;
   }
   /* The news comes after the list. */

@@ -220,12 +220,11 @@ export const measure = {
   /** The Overall line's tier crest, on Home's head and on a phone. */
   overallCrest: 106,
   overallCrestPhone: 50,
-  /** Schedule (approved/lck-hub/): the deadline in the head; the tabs' bar and the stage strip's keys; the News
+  /** Schedule (approved/lck-hub/): the deadline in the head; the tabs' bar; the News
    *  column, a headline's row and its picture; a series row and its day, record, code, crest and time columns, on
    *  the desk and on a phone, where a day is a thin bar. */
   scheduleDue: 355,
   scheduleBar: 68,
-  scheduleStage: 36,
   scheduleNews: 340,
   scheduleStory: 119,
   scheduleStoryPhone: 96,
@@ -243,4 +242,8 @@ export const measure = {
   scheduleCrestPhone: 30,
   scheduleTime: 112,
   scheduleTimePhone: 72,
+  /** Standings' table at its narrowest: its figures' columns and room for a team's crest and four-letter code. */
+  scheduleStandings: 752,
+  /** One of your starters' role icon beside his series (What binds 8). */
+  scheduleRole: 22,
 } as const;

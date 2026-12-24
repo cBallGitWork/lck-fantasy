@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { cx, Empty, PageFrame, PageHead, score, TabPanel, Tabs, useDeadline, ViewToggle } from "../../parts";
+import { Backdrop, countdownFiguresIn, cx, Empty, PageFrame, score, TabPanel, Tabs, useDeadline, ViewToggle } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { Fixtures } from "./FixturesTab";
 import { startHub, weeksOf, type HubAction, type HubState, type WeekTab } from "./hubState";
@@ -30,14 +30,11 @@ function TabView({ data, state, act }: { data: LckHubData; state: HubState; act:
   if (!week) return <Nothing stage={stage} title={tab === "Fixtures" ? WORDS.noFixtures : WORDS.noResults} />;
   const step = (s: -1 | 1) => (weeks[at + s] ? () => act({ type: "week", tab, step: s }) : undefined);
   return tab === "Fixtures" ? (
-    <Fixtures week={week} records={recordsOf(data, state.stage)} onPrev={step(-1)} onNext={step(1)} {...(data.yours?.week === week.label && { starters: data.yours.starters })} />
+    <Fixtures week={week} records={recordsOf(data, state.stage)} onPrev={step(-1)} onNext={step(1)} {...(data.yours?.stage === state.stage && data.yours.week === week.label && { starters: data.yours.starters })} />
   ) : (
     <Results week={week} onPrev={step(-1)} onNext={step(1)} />
   );
 }
-
-/** A countdown as its figures, each with its unit: `9h 45m` is 9 `h`, 45 `m`. */
-const figuresOf = (countdown: string) => [...countdown.matchAll(/(\d+)\s*([a-z]+)/g)].map(([, n = "", unit = ""]) => ({ n, unit }));
 
 /** A countdown under a day is two figures; with its days it is three, and steps down a size on a phone to stay on its line. */
 const HOURS_AND_MINUTES = 2;
@@ -45,24 +42,27 @@ const HOURS_AND_MINUTES = 2;
 /** The head's figure (What binds 1 and 13): `Deadline`, its day and time, and the countdown, on the region's backdrop. */
 function Countdown({ deadline, next, now }: { deadline: NonNullable<LckHubData["deadline"]>; next: LckHubData["nextDeadline"]; now?: () => number }) {
   const { local, countdown } = useDeadline(deadline, next, now);
-  const figures = figuresOf(countdown);
+  const figures = countdownFiguresIn(countdown);
   return (
-    <span className="lck-hub__deadline">
-      <span className="lck-hub__due">
-        <span className="lck-hub__due-label">{WORDS.deadline}</span> <span className="lck-hub__due-time">{local}</span>
-      </span>{" "}
-      {countdown && (
-        <span className={cx("lck-hub__count", figures.length > HOURS_AND_MINUTES && "lck-hub__count--days")}>
-          <span className="unseen">{countdown}</span>
-          {figures.map(({ n, unit }) => (
-            <span key={unit} aria-hidden="true">
-              {n}
-              <small>{unit}</small>
-            </span>
-          ))}
-        </span>
-      )}
-    </span>
+    <div className="lck-hub__scene">
+      <Backdrop />
+      <div className="lck-hub__deadline">
+        <span className="lck-hub__due">
+          <span className="lck-hub__due-label">{WORDS.deadline}</span> <span className="lck-hub__due-time">{local}</span>
+        </span>{" "}
+        {countdown && (
+          <b className={cx("lck-hub__count num", figures.length > HOURS_AND_MINUTES && "lck-hub__count--days")}>
+            <span className="unseen">{countdown}</span>
+            {figures.map(({ n, unit }) => (
+              <span key={unit} aria-hidden="true">
+                {n}
+                <small>{unit}</small>
+              </span>
+            ))}
+          </b>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -94,15 +94,19 @@ export function LckHub({
   return (
     <PageFrame screen="lck-hub" active="hub" account={account}>
       <div className="lck-hub">
-        <PageHead
-          title={SCREEN_NAME.hub}
-          line={<span className="lck-hub__competition">{data.title}</span>}
-          figure={data.deadline ? <Countdown deadline={data.deadline} next={data.nextDeadline} now={now} /> : undefined}
-        />
+        <header className="lck-hub__head">
+          <div className="lck-hub__name">
+            <h1 className="lck-hub__page">{SCREEN_NAME.hub}</h1>
+            <span className="lck-hub__competition">{data.title}</span>
+          </div>
+          {data.deadline && <Countdown deadline={data.deadline} next={data.nextDeadline} now={now} />}
+        </header>
         <div className="lck-hub__work">
           <div className="lck-hub__main">
             <div className="lck-hub__bar">
-              <Tabs id={tabsId} tabs={HUB_TABS} nameOf={(t) => TAB_NAMES[t]} chosen={state.tab} onChoose={(t) => act({ type: "tab", tab: t })} label={WORDS.hub} />
+              <div className="lck-hub__tabs">
+                <Tabs id={tabsId} tabs={HUB_TABS} nameOf={(t) => TAB_NAMES[t]} chosen={state.tab} onChoose={(t) => act({ type: "tab", tab: t })} label={WORDS.hub} display />
+              </div>
               {state.tab !== "Teams" && (
                 <div className="lck-hub__stages">
                   <ViewToggle
@@ -110,6 +114,7 @@ export function LckHub({
                     chosen={stageNames[state.stage] ?? ""}
                     onChoose={(name) => act({ type: "stage", stage: stageNames.indexOf(name) })}
                     label={WORDS.stage}
+                    filled
                   />
                 </div>
               )}

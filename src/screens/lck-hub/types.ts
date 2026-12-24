@@ -118,7 +118,8 @@ export interface LckHubData {
   teams: TeamRosters[];
   /** Null when the source can't be reached: the headlines hide (Craig, 9 Dec 2026). */
   news: HubNews | null;
-  /** Your starters, and the week (a Fixtures week's label) their lineup is for; none for a visitor, a manager with
-   *  no team here, or a page that doesn't read them. Never the bench. */
-  yours?: { week: string; starters: HubStarter[] };
+  /** Your starters, and the week their lineup is for: its stage (an index into `stages`) and its Fixtures week's
+   *  label, since two stages may each have a `Week 1`. None for a visitor, a manager with no team here, or a page
+   *  that doesn't read them. Never the bench. */
+  yours?: { stage: number; week: string; starters: HubStarter[] };
 }

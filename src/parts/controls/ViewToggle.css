@@ -29,3 +29,43 @@
     min-height: var(--m-target-phone);
   }
 }
+/* A filter (`filled`; plate.md, Rules 17): one filled strip, no key edged, the chosen cell underlined in ink. */
+.view-toggle--filled {
+  display: grid;
+  grid-auto-flow: column;
+  background: var(--bar);
+}
+.view-toggle--filled .view-toggle__key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--m-target-phone);
+  margin-left: 0;
+  padding: var(--m-rule-bold) var(--s-3) 0;
+  border: 0;
+  border-bottom: var(--m-rule-bold) solid transparent;
+  background: none;
+  color: var(--ink);
+  font-weight: var(--w-semi);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.view-toggle--filled .view-toggle__key:hover {
+  border-bottom-color: var(--rule);
+}
+.view-toggle--filled .view-toggle__key--on,
+.view-toggle--filled .view-toggle__key--on:hover {
+  border-bottom-color: var(--ink);
+  font-weight: var(--w-heavy);
+}
+/* The phone: its cells share the strip's width. */
+@media (max-width: 600px) {
+  .view-toggle--filled {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .view-toggle--filled .view-toggle__key {
+    padding-right: 0;
+    padding-left: 0;
+  }
+}

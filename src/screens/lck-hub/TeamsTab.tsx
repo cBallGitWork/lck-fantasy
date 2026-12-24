@@ -51,7 +51,7 @@ export function Teams({ teams, chosen, onChoose }: { teams: TeamRosters[]; chose
   return (
     <div>
       <div className="lck-hub__picker">
-        <ViewToggle options={teams.map((t) => t.team)} chosen={chosen} onChoose={onChoose} label={WORDS.team} />
+        <ViewToggle options={teams.map((t) => t.team)} chosen={chosen} onChoose={onChoose} label={WORDS.team} filled />
       </div>
       {shown && (
         <div className="lck-hub__two">

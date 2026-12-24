@@ -159,8 +159,45 @@ describe("the new look's layout (approved/lck-hub/, What binds)", () => {
       const row = rowOf(out, s.id);
       const mine = starters.filter((p) => p.team === s.home || p.team === s.away);
       expect(row.includes("lck-hub__time--lit"), s.id).toBe(mine.length > 0);
-      for (const p of mine) expect(row, s.id).toContain(`aria-label="${p.team} ${p.name}, `);
+      // His mark stands in his own team's side of the row: the home side before the time, the away side after it.
+      const [homeSide = "", awaySide = ""] = row.split("lck-hub__starters--away");
+      expect(homeSide, s.id).toContain("lck-hub__starters--home");
+      for (const p of mine) {
+        const said = `aria-label="${p.team} ${p.name}, `;
+        expect((p.team === s.home ? homeSide : awaySide).includes(said), `${s.id} ${p.name}`).toBe(true);
+        expect((p.team === s.home ? awaySide : homeSide).includes(said), `${s.id} ${p.name}`).toBe(false);
+      }
     }
+  });
+
+  test("whoever carries a C or a warning stands outermost: first on the home side, last on the away side (What binds 8)", () => {
+    const series = WEEK4[0]!;
+    type Starters = NonNullable<LckHubData["yours"]>["starters"];
+    const rowWith = (starters: Starters) =>
+      rowOf(html(<LckHub data={{ ...LCK_HUB, yours: { ...LCK_HUB.yours!, starters } }} account={MANAGER.team} state={{ ...startHub(LCK_HUB), fixturesWeek: 1 }} />), series.id);
+    const pair = (team: string): Starters => [
+      { team, name: "Plain", role: "top" },
+      { team, name: "Marked", role: "mid", captain: true },
+    ];
+    expectInOrder(rowWith(pair(series.home)), [`${series.home} Marked, `, `${series.home} Plain, `, "lck-hub__time"]);
+    expectInOrder(rowWith(pair(series.away)), ["lck-hub__time", `${series.away} Plain, `, `${series.away} Marked, `]);
+    // A warning does the same on the day it holds for, and not on another day's series.
+    const doubt = (day: string): Starters => [
+      { team: series.home, name: "Plain", role: "top" },
+      { team: series.home, name: "Doubt", role: "mid", news: { flag: "Not starting", day } },
+    ];
+    expectInOrder(rowWith(doubt(series.day)), [`${series.home} Doubt, `, `${series.home} Plain, `]);
+    expectInOrder(rowWith(doubt("Never")), [`${series.home} Plain, `, `${series.home} Doubt, `]);
+  });
+
+  test("the marks are for the lineup's stage and week: a week of the same name in another stage carries none", () => {
+    const groups = LCK_HUB.stages[0]!;
+    const twoStages: LckHubData = { ...LCK_HUB, stages: [groups, { ...groups, name: "Second" }] };
+    const at = (stage: number) => html(<LckHub data={twoStages} account={MANAGER.team} state={{ ...startHub(twoStages), stage, fixturesWeek: 1 }} />);
+    expect(at(0)).toContain("lck-hub__time--lit");
+    expect(at(1)).toContain("Week 4");
+    expect(at(1)).not.toContain("lck-hub__time--lit");
+    expect(at(1)).not.toContain('class="lck-hub__starter"');
   });
 
   test("the Captain carries his C, and a starter's warning stands only on the series of the day it holds for", () => {

@@ -217,7 +217,7 @@ test("Copy link copies a league's link and Copy code its code, and Open league c
   await page.close();
 }, 180_000);
 
-test("Compare never loses focus: Change › opens on the search, and picking the same player again gives it back to Change ›", async () => {
+test("Compare never loses focus: Change opens on the search, and picking the same player again gives it back to Change", async () => {
   const page = await open(pathTo(compareGo("faker")));
   const change = page.getByRole("button", { name: COMPARE_WORDS.change });
   const search = page.getByRole("searchbox");
@@ -233,16 +233,16 @@ test("Compare never loses focus: Change › opens on the search, and picking the
   await page.waitForURL(/with=chovy/, DRAWN);
   await change.press("Enter");
   await pickChovy();
-  await expectFocus(change, "Change ›");
+  await expectFocus(change, "Change");
   await page.close();
 }, 180_000);
 
-test("picking Compare's second player leaves focus on Change › once the page has caught up with the address naming him", async () => {
+test("picking Compare's second player leaves focus on Change once the page has caught up with the address naming him", async () => {
   const page = await open(pathTo(compareGo("faker")));
   const change = page.getByRole("button", { name: COMPARE_WORDS.change });
   await change.press("Enter");
   await page.locator(".compare__result--pick").press("Enter");
   await drawnAt(page, `${pathTo(compareGo("faker"))}?${COMPARE_WITH_SEARCH}=chovy`);
-  await expectFocus(change, "Change ›");
+  await expectFocus(change, "Change");
   await page.close();
 }, 180_000);

@@ -21,6 +21,12 @@
 .outlined-key--tight {
   padding: 0 var(--s-2);
 }
+/* A key in a head (approved/compare/): lower on the desk, a phone's own height there. */
+.outlined-key--low {
+  min-height: var(--m-compare-key);
+  padding: 0 var(--s-4);
+  line-height: var(--lh-tight);
+}
 .outlined-key__off {
   display: inline-flex;
   align-items: center;
@@ -48,6 +54,9 @@
   border-color: var(--ink);
 }
 @media (max-width: 600px) {
+  .outlined-key--low {
+    padding: 0 var(--s-3);
+  }
   .outlined-key--quiet {
     min-height: var(--m-target-phone);
     padding: 0 var(--s-3);

@@ -2,6 +2,7 @@
 // The ▲ and ▼ are CSS, so each move also names itself in words for a screen reader (`down 1`).
 import { cx } from "../util/cx";
 import { count, NONE, oneDecimal } from "../text/figures";
+import { money as moneyOf } from "../text/money";
 import { moveWay, moveWords } from "../words";
 
 /** A price move's mark alone, ▲ in `--up` or ▼ in `--down`, said `up` or `down`; nothing when it held. */
@@ -10,10 +11,11 @@ export function MoveMark({ money }: { money: number }) {
   return <span className={money > 0 ? "rise" : "fall"} role="img" aria-label={moveWay(money > 0)} />;
 }
 
-/** A price's move in m: ▲ or ▼ and the amount to one decimal; nothing when it held. */
-export function PriceMove({ money, className }: { money: number; className?: string }) {
+/** A price's move in m: ▲ or ▼ and the amount to one decimal, or written as money (`₩0.2m`) with `asMoney`; nothing when it held. */
+export function PriceMove({ money, asMoney = false, className }: { money: number; asMoney?: boolean; className?: string }) {
   if (money === 0) return null;
-  const figure = oneDecimal(Math.abs(money));
+  const amount = Math.abs(money);
+  const figure = asMoney ? moneyOf(amount) : oneDecimal(amount);
   return (
     <span className={cx(money > 0 ? "rise" : "fall", className)} role="img" aria-label={moveWords(money > 0, figure)}>
       {figure}

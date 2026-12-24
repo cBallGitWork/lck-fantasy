@@ -175,6 +175,12 @@ describe.each(Object.keys(leagues))("in the %s's colours", (name) => {
   test.each(PAIRS)("%s reads on %s at 4.5:1 or more", (fg, bg) => {
     for (const ground of stops(theirs[bg])) expect(contrast(theirs[fg], ground)).toBeGreaterThanOrEqual(4.5);
   });
+  test.each([["lower", 0], ["lowerFar", -1]] as const)("%s, a pair's lower figure in Compare, is bold and 22px, so it reads on its side of the ground at 3:1 or more", (fg, side) => {
+    const [r, g, b, alpha] = [...theirs[fg].matchAll(/[\d.]+/g)].map(Number) as [number, number, number, number];
+    const ground = stops(theirs.ground).at(side)!;
+    const mixed = [r, g, b].map((ink, i) => Math.round(ink * alpha + parseInt(ground.slice(1 + 2 * i, 3 + 2 * i), 16) * (1 - alpha)).toString(16).padStart(2, "0"));
+    expect(contrast(`#${mixed.join("")}`, ground)).toBeGreaterThanOrEqual(3);
+  });
   test("the focus ring, drawn in ink, shows on the ground at 3:1 or more (WCAG 1.4.11)", () => {
     for (const ground of stops(theirs.ground)) expect(contrast(theirs.ink, ground)).toBeGreaterThanOrEqual(3);
   });

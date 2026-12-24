@@ -8,6 +8,7 @@ import { noop, plain, html } from "../testing/render";
 import { CoachCard } from "./coach-card/CoachCard";
 import { FROM_POINTS } from "./coach-card/fixtures";
 import { COMPARE_PLAYERS, FAKER, SEARCH_ROWS } from "./compare/fixtures";
+import { CompareHead } from "./compare/Head";
 import { HeadToHead } from "./compare/HeadToHead";
 import { PickSecond } from "./compare/PickSecond";
 import { FOLLOWING } from "./following/fixtures";
@@ -70,6 +71,7 @@ test.each([
   ["the coach card's Roster", <CoachCard data={belowZero(FROM_POINTS)} from="points" tab="Roster" onTab={noop} />],
   ["the player card's This week", <PlayerCard card={belowZero(CARD_FROM_POINTS)} compare={compareGo("faker")} initialTab="This week" />],
   ["the player card's History", <PlayerCard card={belowZero(CARD_FROM_POINTS)} compare={compareGo("faker")} initialTab="History" />],
+  ["Compare's head", <CompareHead left={belowZero(FAKER)} right={belowZero(COMPARE_PLAYERS.Chovy!)} />],
   ["Compare", <HeadToHead left={belowZero(FAKER)} right={belowZero(COMPARE_PLAYERS.Chovy!)} />],
   ["Compare's search", <PickSecond first={FAKER} rows={belowZero(SEARCH_ROWS)} canPick={() => true} onPick={noop} />],
   ["Stats", <StatsPage account={null} view={START_VIEW} rows={belowZero(SEASON_PLAYERS)} spans={SPANS} onChange={noop} />],

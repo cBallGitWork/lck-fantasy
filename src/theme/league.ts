@@ -10,6 +10,10 @@ type LeagueColour =
   | "onInk"
   | "quiet"
   | "offInk"
+  | "lower"
+  | "lowerFar"
+  | "lowerHead"
+  | "lowerHeadFar"
   | "bar"
   | "mine"
   | "rule"
@@ -67,6 +71,12 @@ const lck: League = {
     quiet: "#DEE1F3",
     /** An off key's words; a figure that doesn't count. */
     offInk: "rgba(222, 225, 243, 0.74)",
+    /** The lower figure of a pair in Compare, and in its head, where it stands on the brush stroke. This ground is one
+     *  colour, so the second player's side (`Far`) is the same. */
+    lower: "rgba(222, 225, 243, 0.6)",
+    lowerFar: "rgba(222, 225, 243, 0.6)",
+    lowerHead: "rgba(222, 225, 243, 0.84)",
+    lowerHeadFar: "rgba(222, 225, 243, 0.84)",
     /** The quiet tint: a row's ground, the phone's nav rows, small tiles and keys. */
     bar: "rgba(222, 225, 243, 0.1)",
     /** The lifted ground of a row that is yours. */
@@ -127,6 +137,11 @@ const lec: League = {
      *  player card's own secondary navy, 4.6:1 there (plate.md, Accessibility). */
     quiet: "#13224F",
     offInk: "rgba(11, 18, 56, 0.9)",
+    /** Ink thinned, a step further on the second player's side, where the ground is paler (approved/compare/, What binds 13). */
+    lower: "rgba(11, 18, 56, 0.8)",
+    lowerFar: "rgba(11, 18, 56, 0.7)",
+    lowerHead: "rgba(11, 18, 56, 0.86)",
+    lowerHeadFar: "rgba(11, 18, 56, 0.78)",
     bar: "rgba(11, 18, 56, 0.1)",
     /** A pale fill here, never a dark plate. */
     mine: "rgba(255, 255, 255, 0.36)",

@@ -77,6 +77,8 @@ this table.
 | `--on-ink` | #1B1730 | #FFFFFF | words on a fill of ink |
 | `--quiet` | #DEE1F3 | #13224F | secondary words, a role icon's quieter parts |
 | `--off-ink` | pale sky at 74% | navy at 90% | an off key's words, a figure that doesn't count |
+| `--lower`, `--lower-far` | pale sky at 60% | navy at 80%, navy at 70% | the lower figure of a pair in Compare, the second player's a step thinner where the LEC's ground is paler |
+| `--lower-head`, `--lower-head-far` | pale sky at 84% | navy at 86%, navy at 78% | the same in Compare's head figure, on its backdrop |
 | `--bar` | pale sky at 10% | navy at 10% | the quiet tint: a row's ground, the phone's nav rows, small tiles and keys |
 | `--mine` | pale sky at 15% | white at 36% | the lifted ground of a row that is yours |
 | `--rule` | pale sky at 28% | navy at 30% | thin rules |

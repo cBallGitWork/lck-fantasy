@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
-import { Cake, Empty, money, pointsOf, Table, TeamCode } from "../../parts";
+import { Empty, money, PlayerName, pointsOf, Table } from "../../parts";
 import { searchGroups } from "./rules";
 import type { ComparePlayer, SearchRow } from "./fixtures";
 import { findA, moreRoles, noneFound, ROLE_PLURAL } from "./words";
 
 /**
  * The second player not picked yet: a search, his role listed first, then `All mids · Other roles ›`.
- * It opens in place of the Change › pressed, so its box takes focus. A row is picked only where Compare has his lines (`canPick`).
+ * It opens in place of the Change pressed, so its box takes focus. A row is picked only where Compare has his lines (`canPick`).
  */
 export function PickSecond({
   first,
@@ -45,7 +45,7 @@ export function PickSecond({
       {groups.length === 0 && <Empty title={noneFound(first.role)} />}
       {groups.map((group) => (
         <section key={group.role}>
-          <h3 className="compare__group quiet">{ROLE_PLURAL[group.role]}</h3>
+          <h3 className="compare__group">{ROLE_PLURAL[group.role]}</h3>
           <Table
             own="compare__results"
             rows={group.rows}
@@ -53,25 +53,15 @@ export function PickSecond({
             rowClass={(row) => (canPick(row.name) ? "compare__result--pick" : undefined)}
             onRow={(row) => (canPick(row.name) ? () => onPick(row.name) : undefined)}
             columns={[
-              { key: "team", width: "colFigure", className: "quiet", cell: (row) => <TeamCode team={row.team} /> },
-              {
-                key: "name",
-                className: "compare__result-name",
-                cell: (row) => (
-                  <>
-                    {row.name}
-                    <Cake name={row.name} />
-                  </>
-                ),
-              },
-              { key: "price", width: "colPrice", className: "compare__result-price", cell: (row) => money(row.priceM) },
-              { key: "points", className: "compare__result-points", cell: (row) => pointsOf(row.points) },
+              { key: "name", className: "compare__result-name", cell: (row) => <PlayerName team={row.team} name={row.name} className="compare__result-player" classes={{ name: "compare__result-handle" }} /> },
+              { key: "price", className: "compare__result-price num", cell: (row) => money(row.priceM) },
+              { key: "points", className: "compare__result-points num", cell: (row) => pointsOf(row.points) },
             ]}
           />
         </section>
       ))}
       {showMore && (
-        <button type="button" className="compare__go key-bare hover-line compare__more" onClick={widen}>
+        <button type="button" className="compare__more link-go key-bare" onClick={widen}>
           {moreRoles(first.role)}
         </button>
       )}

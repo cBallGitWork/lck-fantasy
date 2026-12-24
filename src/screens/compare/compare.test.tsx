@@ -6,42 +6,76 @@ import { given } from "../../testing/steps";
 import { BARE_COMPARE, COMPARE_WITH_SEARCH, compareGo, PATHS, pathTo } from "../../paths";
 import { sum } from "../../parts";
 import { better, searchGroups } from "./rules";
-import { CompareSheet } from "./HeadToHead";
-import { CHOVY, COMPARE_PLAYERS, FAKER, KKOMA, RYU, SEARCH_ROWS } from "./fixtures";
+import { CHOVY, COMPARE_PLAYERS, FAKER, KKOMA, RYU, SEARCH_ROWS, type ComparePlayer } from "./fixtures";
+import { CompareHead, CompareSheet } from "./Head";
+import { HeadToHead } from "./HeadToHead";
 import { PickSecond } from "./PickSecond";
 import { ComparePage, secondFromSearch, toStatsWithNoPlayer } from ".";
 
-/** The text of each bold (better) cell, in order. */
-const bold = (out: string) => [...out.matchAll(/compare__better">([^<]*)/g)].map((m) => m[1]);
+/** Each figure in quiet ink, the lower of its pair, in order. */
+const quieted = (out: string) => [...out.matchAll(/<span class="num compare__lower[^"]*">([^<]*)/g)].map((m) => m[1]);
+/** Each figure a screen reader is told is the higher, in order. */
+const saidHigher = (out: string) => [...out.matchAll(/<span class="num">([^<]*)<span class="unseen">, the higher</g)].map((m) => m[1]);
+/** The sheet's pinned top row, on a phone. */
+const pinnedRow = (out: string) => out.slice(out.indexOf('class="modal__top"'), out.indexOf('class="compare"'));
+/** What stands in the sheet under that row. */
+const sheet = (out: string) => out.slice(out.indexOf('class="compare"'));
 
 describe("Faker v Chovy", () => {
-  const out = text(<ComparePage onClose={noop} />);
   const markup = html(<ComparePage onClose={noop} />);
+  const out = plain(`<${sheet(markup)}`);
 
-  test("is the compare screen, a card with ✕", () => {
+  test("is the compare screen, a wide sheet named for both, with a Close key", () => {
     expect(markup).toContain('data-screen="compare"');
-    expect(markup).toContain('role="dialog"');
-    expect(markup).toContain('aria-label="Close"');
+    expect(markup).toMatch(/class="modal__box modal__box--full modal__box--wide" role="dialog" aria-modal="true" aria-label="T1 Faker v GEN Chovy"/);
+    expect(plain(pinnedRow(markup))).toContain("Close");
   });
 
   test("marks no top bar item current: it opens from several pages (UI-239)", () => {
     expect(markup).not.toContain("top-bar__item--on");
   });
 
-  test("faces each other across a v, Change › under Chovy", () => {
-    expectInOrder(out, ["portrait", "Mid · T1", "Faker", "이상혁", "v", "portrait", "Mid · GEN", "Chovy", "정지훈", "Change ›"]);
+  test("faces each other across their Seasons, each with team, role, name, price and move, Change under Chovy's price", () => {
+    expectInOrder(out, ["T1", "Mid", "Faker", "₩18.5m", "₩0.5m", "Season", "55", "2nd of 10 mids", "v", "61", "1st of 10 mids", "GEN", "Mid", "Chovy", "₩17.5m", "₩0.5m", "Change", "Form"]);
   });
 
-  test("holds the top table in the picture's order", () => {
+  test("a shirt on his team's tile stands for each player: no portrait, and no hangul in the page's words", () => {
+    expect(markup.match(/class="shirt-tile shirt-tile--face/g)).toHaveLength(2);
+    expect(plain(markup)).not.toMatch(/portrait|\p{Script=Hangul}/u);
+  });
+
+  test("a phone's pinned top row holds both names with their teams, Change, then Close", () => {
+    expectInOrder(plain(pinnedRow(markup)), ["T1", "Faker", "v", "GEN", "Chovy", "Change", "Close"]);
+  });
+
+  test("a price that fell is a fall, in the league's money; one that held has no chip", () => {
+    const head = (moveM: number | undefined) => html(<CompareHead left={{ ...FAKER, moveM }} right={null} />);
+    expect(head(-0.2)).toMatch(/<span class="fall compare__move" role="img" aria-label="down ₩0.2m">₩0.2m</);
+    expect(head(undefined)).not.toMatch(/compare__move/);
+  });
+
+  test("holds the board's first rows in the picture's order, with no Price row", () => {
     expectInOrder(out, [
-      "55", "2nd of 10 mids", "Season", "61", "1st of 10 mids",
       "18.3", "Form", "20.3",
-      "₩18.5m", "0.5", "Price", "₩17.5m", "0.5",
       "46%", "Owned", "41%",
-      "Week 2 · Fri", "11", "v BFX", "Week 3 · Wed", "12", "v HLE", "Week 3 · Sat", "5", "v DK", "Last 3",
-      "Week 2 · Sat", "9", "v KRX", "Week 3 · Wed", "14", "v KT", "Week 3 · Sat", "8", "v HLE",
-      "Week 4 · Wed", "v KT", "Week 4 · Sat", "v GEN", "Week 5 · Thu", "v BRO", "Next 3", "Week 4 · Thu", "v BRO", "Week 4 · Sat", "v T1", "Week 5 · Wed", "v DNS",
+      "W2 · Fri", "11", "BFX", "W3 · Wed", "12", "HLE", "W3 · Sat", "5", "DK", "Last 3",
+      "W2 · Sat", "9", "KRX", "W3 · Wed", "14", "KT", "W3 · Sat", "8", "HLE",
+      "W4 · Wed", "KT", "W4 · Sat", "GEN", "W5 · Thu", "BRO", "Next 3", "W4 · Thu", "BRO", "W4 · Sat", "T1", "W5 · Wed", "DNS",
+      "Total",
     ]);
+    expect(out).not.toContain("Price");
+  });
+
+  test("the next series is marked on both sides, the two after it quiet, and the one where the two meet has no mark of its own", () => {
+    expect([...markup.matchAll(/class="compare__series compare__series--(\w+)"/g)].map((m) => m[1])).toEqual(["first", "later", "later", "first", "later", "later"]);
+  });
+
+  test("each team's colour is a band over the lines, and on a phone a bar over his Last 3", () => {
+    const colours = (pattern: RegExp) => [...markup.matchAll(pattern)].map((m) => m[1]);
+    const band = colours(/<i style="background:([^"]+)"/g);
+    expect(band).toHaveLength(2);
+    expect(new Set(band).size).toBe(2);
+    expect(colours(/class="compare__flag" style="background:([^"]+)"/g)).toEqual(band);
   });
 
   test("holds each line's total, per game and points, mirrored, in the picture's order", () => {
@@ -59,19 +93,36 @@ describe("Faker v Chovy", () => {
     ]);
   });
 
-  test("marks only Season, Form and the better line points; level lines and Price and Owned never", () => {
-    expect(bold(markup)).toEqual(["61", "20.3", "+24", "+16", "−2", "+11", "+8", "+2"]);
+  test("quiets only the lower Season, Form and line points; level lines and Price and Owned never", () => {
+    expect(quieted(markup)).toEqual(["55", "18.3", "+19", "+12", "−4", "+9", "+5", "0"]);
+    expect(saidHigher(markup)).toEqual(["61", "20.3", "+24", "+16", "−2", "+11", "+8", "+2"]);
     expect(markup).toContain('class="rise compare__move"');
+  });
+
+  test("a level Season and Form have no mark", () => {
+    const level: ComparePlayer = { ...CHOVY, season: FAKER.season, form: FAKER.form, lines: FAKER.lines };
+    const both = html(<><CompareHead left={FAKER} right={level} /><HeadToHead left={FAKER} right={level} /></>);
+    expect(quieted(both)).toEqual([]);
+    expect(saidHigher(both)).toEqual([]);
+  });
+
+  test("a Season in three figures, or a long name, steps both sides down together", () => {
+    const head = (right: ComparePlayer) => html(<CompareHead left={FAKER} right={right} />);
+    expect(head(CHOVY)).not.toMatch(/compare__(score|head)--long/);
+    expect(head({ ...CHOVY, season: { ...CHOVY.season, points: 104 } })).toContain("compare__score--long");
+    expect(head({ ...CHOVY, name: "BrokenBlade" })).toContain("compare__head--long");
   });
 });
 
 describe("the second player not picked yet", () => {
-  const out = text(<ComparePage right={null} onClose={noop} />);
+  const page = html(<ComparePage right={null} onClose={noop} />);
+  const out = plain(`<${sheet(page)}`);
 
   test("shows Faker alone, then the search with mids first", () => {
-    expectInOrder(out, ["Mid · T1", "Faker", "이상혁", "v", "Mids", "GEN", "Chovy", "₩17.5m", "61", "HLE", "Zeka", "₩15.0m", "41"]);
+    expectInOrder(out, ["T1", "Mid", "Faker", "v", "Mids", "GEN", "Chovy", "₩17.5m", "61", "HLE", "Zeka", "₩15.0m", "41"]);
     expectInOrder(out, ["DNS", "BuLLDoG", "₩11.0m", "36", "DK", "ShowMaker", "₩13.0m", "33", "All mids · Other roles ›"]);
-    expect(out).not.toContain("Change ›");
+    expect(page).toContain('aria-label="Compare T1 Faker"');
+    expect(plain(page)).not.toMatch(/Change|Season/);
     expect(html(<ComparePage right={null} onClose={noop} />)).toContain('placeholder="Find a player"');
   });
 
@@ -90,16 +141,16 @@ describe("the second player not picked yet", () => {
   test("a row is a key only where Compare has his lines", () => {
     const markup = html(<ComparePage right={null} onClose={noop} />);
     expect(markup.match(/role="button"/g)).toHaveLength(1);
-    expect(markup).toMatch(/role="button"[^>]*><td class="quiet"><i class="team-bar"[^>]*><\/i>GEN<\/td><td class="compare__result-name">Chovy/);
+    expect(markup).toMatch(/role="button"[^>]*><td class="compare__result-name"><span class="player-name[^>]*><i class="team-bar[^>]*><\/i><span class="player-name__team">GEN<\/span> <span class="player-name__name[^>]*>Chovy/);
   });
 });
 
 describe("kkOma v Ryu", () => {
-  const out = text(<ComparePage left={KKOMA} right={RYU} onClose={noop} />);
+  const out = plain(`<${sheet(html(<ComparePage left={KKOMA} right={RYU} onClose={noop} />))}`);
 
-  test("faces each other as coaches, then the top table", () => {
-    expectInOrder(out, ["Coach · T1", "kkOma", "김정균", "v", "Coach · GEN", "Ryu", "류상욱", "Change ›"]);
-    expectInOrder(out, ["34", "1st of 10 coaches", "Season", "26", "2nd of 10 coaches", "11.3", "Form", "8.7", "₩7.0m", "0.5", "Price", "₩7.0m", "24%", "Owned", "21%"]);
+  test("faces each other as coaches, then the board's first rows", () => {
+    expectInOrder(out, ["T1", "Coach", "kkOma", "₩7.0m", "₩0.5m", "Season", "34", "1st of 10 coaches", "v", "26", "2nd of 10 coaches", "GEN", "Coach", "Ryu", "₩7.0m", "Change"]);
+    expectInOrder(out, ["Change", "11.3", "Form", "8.7", "24%", "Owned", "21%", "Last 3", "Next 3"]);
   });
 
   test("holds the coach lines, with no per-game figure on the series rows", () => {
@@ -112,7 +163,7 @@ describe("kkOma v Ryu", () => {
       "4", "+12", "Series win", "+18", "6",
       "1", "−1", "Series loss", "0", "0",
     ]);
-    expect(out).toContain("4+12Series win+186");
+    expect(out).toContain("4+12Series win+18, the higher6");
   });
 
   test("searching from a coach lists coaches only, with no Other roles", () => {
@@ -163,7 +214,7 @@ describe("the route", () => {
   });
 });
 
-/** Compare's ✕ and Esc, on a router whose history is `entries`, Compare the last. */
+/** Compare's Close and Esc, on a router whose history is `entries`, Compare the last. */
 function closeCompare(entries: string[]) {
   const router = routerAt(...entries);
   let close = () => {};
@@ -177,10 +228,10 @@ function closeCompare(entries: string[]) {
   return router;
 }
 
-describe("✕ closes back to the card (approved/compare/README.md)", () => {
+describe("Close goes back to the card (approved/compare/README.md)", () => {
   const card = "/player/faker?from=pickTeam";
 
-  test("in place, so the card keeps the page that opened it and its own ✕ goes back there, never round to Compare", () => {
+  test("in place, so the card keeps the page that opened it and its own Close goes back there, never round to Compare", () => {
     const { history } = closeCompare(["/pick-team", card, "/compare/faker"]);
     expect(history.location.href).toBe(card);
     history.back();

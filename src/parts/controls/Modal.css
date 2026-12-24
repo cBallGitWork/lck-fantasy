@@ -57,13 +57,18 @@
   width: var(--m-player-card);
   border: var(--m-rule) solid var(--rule);
 }
+/* Compare's sheet (approved/compare/, What binds 1). */
+.modal__box--wide {
+  width: var(--m-compare-sheet);
+}
 .modal__top {
   position: absolute;
   top: var(--s-2);
   right: var(--s-6);
   z-index: 2;
 }
-.modal__name {
+.modal__name,
+.modal__act {
   display: none;
 }
 /* The phone: a full card is the whole screen, its top row pinned: the name, then Close (plate.md, The phone). */
@@ -97,5 +102,14 @@
   .modal__name {
     display: flex;
     min-width: 0;
+  }
+  .modal__box--wide .modal__top {
+    height: auto;
+    min-height: var(--m-player-card-top);
+  }
+  .modal__act {
+    display: flex;
+    flex: none;
+    margin-left: auto;
   }
 }

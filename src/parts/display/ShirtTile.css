@@ -42,6 +42,23 @@
 .shirt-tile--card .shirt-tile__shirt {
   width: var(--m-short-card-shirt);
 }
+/* A side's in Compare (approved/compare/, What binds 2 and 11): square, and small from a narrow window down. */
+.shirt-tile--face {
+  width: var(--m-compare-tile);
+  height: var(--m-compare-tile);
+}
+.shirt-tile--face .shirt-tile__shirt {
+  width: var(--m-compare-shirt);
+}
+@media (max-width: 1000px) {
+  .shirt-tile--face {
+    width: var(--m-compare-tile-phone);
+    height: var(--m-compare-tile-phone);
+  }
+  .shirt-tile--face .shirt-tile__shirt {
+    width: var(--m-compare-shirt-phone);
+  }
+}
 /* A row's tile a step bigger (approved/live/, What binds 6): square, and the small tile's phone size in a window
    narrower than the top bar's one row. On a phone it is the small tile's. */
 .shirt-tile--big {

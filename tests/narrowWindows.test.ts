@@ -138,7 +138,7 @@ test("Pick Team's Rift view and Slots view at 200% zoom: one column, nothing ove
   }
 }, 120_000);
 
-/** The widths the cards and Transfers stand in one column at: phones, both steps, 200% zoom and a tablet. */
+/** The widths the cards, Compare and Transfers stand in one column at: phones, both steps, 200% zoom and a tablet. */
 const ONE_COLUMN = [375, 414, measure.phone, measure.phone + 1, ZOOMED.width, 900, measure.narrow];
 
 /** What can't be used on the page, or on the card over it: a sideways scroll, a key, link or tile with
@@ -168,15 +168,15 @@ async function unusable(page: Page): Promise<string[]> {
   }, measure.phone);
 }
 
-test("the player card, the coach card and Transfers in one column: every tab and key can be pressed, no sideways scroll", async () => {
+test("the player card, the coach card, Compare and Transfers in one column: every tab and key can be pressed, no sideways scroll", async () => {
   const faults: string[] = [];
-  for (const state of DEV_STATES.filter((s) => ["player-card", "coach-card", "transfers"].includes(s.page))) {
+  for (const state of DEV_STATES.filter((s) => ["player-card", "coach-card", "compare", "transfers"].includes(s.page))) {
     const page = await open(state.url, ZOOMED);
     for (const width of ONE_COLUMN) {
       await page.setViewportSize({ width, height: ZOOMED.height });
       const at = `${state.page}/${state.state} at ${width}`;
-      const isCard = state.page !== "transfers";
-      // A card's tabs are pressed as a visitor does, and each tab's body is read; Transfers is read as it opens.
+      const isCard = ["player-card", "coach-card"].includes(state.page);
+      // A card's tabs are pressed as a visitor does, and each tab's body is read; Compare and Transfers are read as they open.
       const tabs = isCard ? await page.getByRole("dialog").getByRole("tab").all() : [];
       if (isCard) expect(tabs.length, at).toBeGreaterThan(0);
       else faults.push(...(await unusable(page)).map((fault) => `${at}: ${fault}`));

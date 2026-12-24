@@ -199,6 +199,16 @@ export const hasTeam = query({
   },
 });
 
+/** The signed-in account's team name this season, for every page's top bar; null with no team, or no season stored. */
+export const myTeamName = query({
+  args: seasonArgs,
+  handler: async (ctx, args): Promise<string | null> => {
+    const account = await requireSignedIn(ctx);
+    const found = await findSeason(ctx, args.competition, args.year);
+    return found === null ? null : ((await entryOf(ctx, account, found.season._id))?.teamName ?? null);
+  },
+});
+
 /** The signed-in account (spec/09-onboarding.md:23), read from the sign-in and never from an argument;
  *  null when nobody is signed in. It is Convex Auth's user id (convex/auth.ts). */
 export const signedInAccount = (ctx: QueryCtx): Promise<string | null> => getAuthUserId(ctx);

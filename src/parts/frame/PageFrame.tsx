@@ -50,7 +50,8 @@ export function PageFrame({
   /** The screen's folder name (`src/screens/<screen>`), marked on the page for tests. */
   screen: string;
   active?: TopBarItem;
-  /** The account menu's team name; null for a visitor, as it is for anyone known signed out. */
+  /** The account menu's team name; null for a visitor, as it is for anyone known signed out. On a
+   *  deployment every page shows the server's name for the signed-in manager instead (`useSignIn`). */
   account: string | null;
   side?: ReactNode;
   /** Transfers' frame: a 424 side column, and the main column kept on screen while the side scrolls (approved/transfers/). */
@@ -65,13 +66,15 @@ export function PageFrame({
   seriesLive?: boolean;
   children: ReactNode;
 }) {
-  const { signedOut } = useSignIn();
+  const { signedOut, teamName } = useSignIn();
+  // The server's name for the signed-in manager wins over the page's, which may be made up or not read yet.
+  const shownAccount = signedOut ? null : teamName === undefined ? account : teamName;
   return (
     <>
       <a className="page-frame__skip" href={`#${MAIN_ID}`}>
         {WORDS.skip}
       </a>
-      <TopBar active={active} account={signedOut ? null : account} seriesLive={seriesLive} onLogIn={onLogIn} />
+      <TopBar active={active} account={shownAccount} seriesLive={seriesLive} onLogIn={onLogIn} />
       <OfflineLine />
       <div
         className={cx("page-frame", side !== undefined && "page-frame--two columns", wideSide && "page-frame--wide-side", (wideSide || stickMain) && "page-frame--stick", stackNarrow && "page-frame--stack-narrow")}

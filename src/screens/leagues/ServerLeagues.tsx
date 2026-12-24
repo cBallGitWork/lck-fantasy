@@ -4,7 +4,6 @@ import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { REGION_SEASON } from "../../../shared/region";
-import { SIGNED_IN } from "../../fixtures/week3";
 import { browserZone, Empty, Loading, ownOf, Toast, useSignIn } from "../../parts";
 import { leagueGo, PATHS } from "../../paths";
 import { useSeasonTables } from "../../server/leagues";
@@ -35,7 +34,7 @@ const standingsQuery = api.leagues.standings.leagueStandings;
 export function ServerLeagues() {
   const params = useParams({ strict: false });
   const navigate = useNavigate();
-  const { signedIn, signedOut } = useSignIn();
+  const { signedIn, signedOut, teamName } = useSignIn();
   const zone = browserZone();
   const read = useQuery(api.leagues.page.myLeagues, signedIn ? REGION_SEASON : "skip");
   const mine = read?.leagues ?? [];
@@ -161,7 +160,7 @@ export function ServerLeagues() {
   };
 
   return (
-    <LeaguesPage account={signedIn ? SIGNED_IN : null} list={list}>
+    <LeaguesPage account={teamName ?? null} list={list}>
       {body()}
       {form?.kind === "create" && starts.length > 0 && (
         <CreateSheet weeks={starts as ScoringWeeks} nameMax={LEAGUE_NAME_MAX} privates={privates} initialName="" onCreate={create} onClose={close} />

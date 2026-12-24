@@ -119,7 +119,7 @@ approved picture.
 From Home ([approved/home/](approved/home/README.md)):
 
 - **Top bar:** the Flol wordmark; the eight pages (Home, Pick Team, Transfers, Points, Leagues,
-  Stats, Schedule, Live), the one you are on bold with an ink underline; the LCK / LEC switcher with
+  Stats, the league's page as `LCK` or `LEC`, Live), the one you are on bold with an ink underline; the LCK / LEC switcher with
   its badges; the account menu.
 - **Head:** a name at the left, the head figure on its backdrop at the right.
 - **Keys:** the filled key and the outlined key. An off key is grey: quiet words, a quiet line.

@@ -98,7 +98,7 @@ describe("the Leagues page on the server", () => {
     expect(plain(await htmlAt("/leagues"))).not.toContain(WORDS.noWeeksLeft);
     server.mine = { ...(server.mine as object), startChoices: [] };
     const out = await htmlAt("/leagues");
-    expectInOrder(plain(out), [WORDS.noWeeksLeft, WORDS.create, WORDS.join]);
+    expectInOrder(plain(out), [WORDS.create, WORDS.join, WORDS.noWeeksLeft]);
     expect(out.match(/<button[^>]*disabled=""[^>]*>(Create a league|Join a league)<\/button>/g)).toHaveLength(1);
   });
 

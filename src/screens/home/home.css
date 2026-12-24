@@ -103,10 +103,11 @@
   z-index: 0;
   margin-top: var(--s-4);
 }
-/* The one backdrop: the same box behind the countdown in both regions, out to the page's edge. */
+/* The one backdrop: the same box behind the countdown in both regions, out to the page's edge. Its
+   width is said outright: a drawing keeps its own width whatever its left and right say. */
 .home__count-box .home__backdrop {
-  inset: calc(var(--s-7) * -1) calc(var(--s-6) * -1) auto calc(var(--s-6) * -1);
-  width: auto;
+  inset: calc(var(--s-7) * -1) auto auto calc(var(--s-6) * -1);
+  width: calc(100% + 2 * var(--s-6));
   height: var(--m-home-backdrop);
 }
 /* The countdown, the biggest thing on the page; its units small. */
@@ -124,6 +125,14 @@
 }
 .home__count > :last-child small {
   margin-right: 0;
+}
+/* With days in it the countdown steps down, so it stays on its one line. */
+.home__count--long {
+  font-size: var(--size-total);
+}
+.home__count--long small {
+  margin-right: var(--s-4);
+  font-size: var(--size-mark);
 }
 /* Two separate keys: Pick Team filled, Transfers outlined. */
 .home__keys {
@@ -443,7 +452,8 @@
   display: flex;
   grid-area: series;
   align-items: center;
-  gap: var(--s-2);
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2);
   font-size: var(--size-sub);
   font-weight: var(--w-bold);
   line-height: var(--lh-tight);
@@ -475,13 +485,21 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .home__count {
-    font-size: var(--size-total);
+    font-size: min(var(--size-total), 26vw);
   }
   .home__count small {
     font-size: var(--size-mark);
   }
+  .home__count--long {
+    font-size: var(--size-title);
+  }
+  .home__count--long small {
+    margin-right: var(--s-3);
+    font-size: var(--size-lead);
+  }
   .home__count-box .home__backdrop {
-    inset: calc(var(--s-5) * -1) calc(var(--s-4) * -1) auto;
+    inset: calc(var(--s-5) * -1) auto auto calc(var(--s-4) * -1);
+    width: calc(100% + 2 * var(--s-4));
     height: var(--m-home-backdrop-phone);
   }
   .home__slots,
@@ -586,6 +604,15 @@
   }
   .home__figures {
     border-top: var(--m-rule) solid var(--rule);
+  }
+  .home__status-total {
+    padding: 0 var(--s-2);
+  }
+  .home__status-total > b {
+    font-size: min(var(--size-total), 26vw);
+  }
+  .home__status-side b {
+    font-size: var(--size-head);
   }
   .home__lineup {
     margin-top: var(--s-1);

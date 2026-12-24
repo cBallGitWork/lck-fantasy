@@ -102,6 +102,8 @@ The replay throws each of these at the game, and points and ranks must end up ri
   alert list. Its pages are plain, with no approved picture: admin-only tools skip the picture
   rule. An admin is a signed-in account the site names as one, with no password (Craig, 1 Dec
   2026, #617).
+- An admin has **Admin** last in the top bar, on every page; nobody else sees it (Craig, 24 Dec
+  2026).
 - Two presses of Next day at once play one day: the second is ignored, with a line saying so
   (Craig, 9 Dec 2026).
 

@@ -9,9 +9,15 @@ import { entryOf, signedInAccount } from "../signIn/store";
 import { findSeason, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { teamCodeOf } from "./page";
+import { overallGroup } from "./groupsTable";
+import { groupOf, legendOf } from "./overallGroups";
 import { membersOf } from "./rows";
-import { chaseTag, leagueTable, rankMovement, type ChaseTag, type EntryGameweek, type LeagueMember, type TableRow } from "./tables";
+import { chaseTag, groupedSplits, leagueTable, legendRiseTable, rankMovement, type ChaseTag, type EntryGameweek, type LeagueMember, type OverallGroup, type TableRow } from "./tables";
 import { hasTier } from "./tiers";
+
+/** A table of Overall on its grouped split's tab: Legend's, Rise's, or the whole league's, `all`. */
+export type TableGroup = OverallGroup | "all";
+const tableGroup = v.union(overallGroup, v.literal("all"));
 
 /** Who reads a private league's table: its maker, a member, or anyone else by its address. */
 type Role = "maker" | "member" | "visitor";
@@ -19,7 +25,8 @@ type Role = "maker" | "member" | "visitor";
 /** The league above its table: what it is, and for a private league its first gameweek, the reader's
  *  role, and its code for a member only. */
 export type StandingsLeague =
-  | { kind: "overall" }
+  /** On the grouped split's tab, the group whose table it is (spec/08, Legend and Rise). */
+  | { kind: "overall"; group?: TableGroup }
   | { kind: "country"; country: string }
   | { kind: "team"; team: string }
   | { kind: "private"; name: string; startGameweek: number; role: Role; code?: string };
@@ -37,6 +44,8 @@ export interface StandingsRow {
   /** Points in the gameweek counted last. */
   week: number;
   total: number;
+  /** On Legend's and Rise's tables, where `total` is season points: the split's own points beside it. */
+  split?: number;
   mine: boolean;
   /** Their first gameweek is final, so Overall gives them a tier; Unranked until then (spec/08, Overall tiers). */
   hasTier: boolean;
@@ -79,10 +88,10 @@ export async function memberOf(ctx: QueryCtx, entry: Doc<"entries">, from: numbe
 }
 
 /** A team league names its team by code, as `myLeagues` does. */
-async function leagueOf(ctx: QueryCtx, competition: string, league: Doc<"leagues">, reader: Id<"entries"> | null, isMember: boolean): Promise<StandingsLeague> {
+async function leagueOf(ctx: QueryCtx, competition: string, league: Doc<"leagues">, reader: Id<"entries"> | null, isMember: boolean, group: TableGroup | undefined): Promise<StandingsLeague> {
   switch (league.kind) {
     case "overall":
-      return { kind: "overall" };
+      return group === undefined ? { kind: "overall" } : { kind: "overall", group };
     case "country":
       return { kind: "country", country: league.country };
     case "team":
@@ -106,10 +115,13 @@ const latestStored = (gameweeks: readonly Doc<"gameweeks">[], last: number): num
  * tie chain (`leagueTable`). It starts with gameweek 1's first final series, and a late joiner's row with
  * their first gameweek's (Craig, 23 Dec 2026); the tier waits for the week to be final (`hasTier`). Movement is
  * against the same table a gameweek earlier. Null when the address names none of the season's leagues.
+ * Overall on its grouped split's tab is `group`'s table, the reader's own group's when not given (Legend
+ * for a reader with no entry): Legend's and Rise's rank on season points with the split's beside them,
+ * `all` is the split's whole table (spec/08, Legend and Rise).
  */
 export const leagueStandings = query({
-  args: { ...seasonArgs, league: v.string(), split: v.optional(v.number()) },
-  handler: async (ctx, { league: address, split, ...args }): Promise<Standings | null> => {
+  args: { ...seasonArgs, league: v.string(), split: v.optional(v.number()), group: v.optional(tableGroup) },
+  handler: async (ctx, { league: address, split, group: asked, ...args }): Promise<Standings | null> => {
     const found = await findSeason(ctx, args.competition, args.year);
     // The id comes from the page's address, so one naming no league reads as none, never a thrown error.
     const leagueId = ctx.db.normalizeId("leagues", address);
@@ -120,12 +132,18 @@ export const leagueStandings = query({
     const reader = account === null ? null : ((await entryOf(ctx, account, season))?._id ?? null);
     const memberRows = await membersOf(ctx, league._id);
     const isMember = reader !== null && memberRows.some((row) => row.entry === reader);
-    const noTable = { league: await leagueOf(ctx, found.competition.name, league, reader, isMember), week: null, rows: [] };
+    const grouped = league.kind === "overall" && split !== undefined && groupedSplits(found.season)?.grouped === split;
+    const legend = grouped ? await legendOf(ctx, season) : new Set<string>();
+    const group: TableGroup | undefined = grouped ? (asked ?? (reader === null ? "legend" : groupOf(legend, reader))) : undefined;
+    const noTable = { league: await leagueOf(ctx, found.competition.name, league, reader, isMember, group), week: null, rows: [] };
 
     const gameweeks = await gameweeksOf(ctx, season);
-    const tab = gameweeks.filter((gameweek) => split === undefined || gameweek.split === split).map((gameweek) => gameweek.number);
-    if (tab.length === 0) throw new Error(`Season ${season} has no split ${split}.`);
-    const range = { first: Math.min(...tab), last: Math.max(...tab) };
+    const rangeOf = (numbers: number[]) => {
+      if (numbers.length === 0) throw new Error(`Season ${season} has no split ${split}.`);
+      return { first: Math.min(...numbers), last: Math.max(...numbers) };
+    };
+    const seasonRange = rangeOf(gameweeks.map((gameweek) => gameweek.number));
+    const range = rangeOf(gameweeks.filter((gameweek) => split === undefined || gameweek.split === split).map((gameweek) => gameweek.number));
     const from = Math.max(range.first, league.kind === "private" ? league.startGameweek : range.first);
     const upTo = latestStored(gameweeks, range.last);
     if (upTo === null || upTo < from) return noTable;
@@ -133,15 +151,19 @@ export const leagueStandings = query({
     const finals = gameweeks.filter((gameweek) => gameweek.state === "final").map((gameweek) => gameweek.number);
     const lastFinal = finals.length > 0 ? Math.max(...finals) : null;
     const entries = (await Promise.all(memberRows.map((row) => ctx.db.get(row.entry)))).filter((entry) => entry !== null);
-    const ranked = entries.filter((entry) => entry.firstGameweek <= upTo);
+    const ranked = entries.filter((entry) => entry.firstGameweek <= upTo && (group === undefined || group === "all" || groupOf(legend, entry._id) === group));
     if (ranked.length === 0) return noTable;
     const byId = new Map(ranked.map((entry) => [entry._id as string, entry]));
-    const members = await Promise.all(ranked.map((entry) => memberOf(ctx, entry, from, upTo)));
-    const table = leagueTable(members, range, from, upTo);
+    // Legend and Rise rank on season points, Split 1's included, with the split's beside them.
+    const onSeason = group === "legend" || group === "rise";
+    const members = await Promise.all(ranked.map((entry) => memberOf(ctx, entry, onSeason ? seasonRange.first : from, upTo)));
+    const tableTo = (counted: readonly LeagueMember[], to: number): (TableRow & { splitTotal?: number })[] =>
+      onSeason ? legendRiseTable(counted, seasonRange, range, to) : leagueTable(counted, range, from, to);
+    const table = tableTo(members, upTo);
     // The table a gameweek earlier holds those ranked on it: a manager whose first gameweek is `upTo`
     // wasn't, so has no movement; one whose first gameweek is before it was.
     const earlier = members.filter((member) => byId.get(member.entryId)!.firstGameweek < upTo);
-    const before: TableRow[] = upTo > from ? leagueTable(earlier, range, from, upTo - 1) : [];
+    const before: TableRow[] = upTo > from ? tableTo(earlier, upTo - 1) : [];
     const moves = rankMovement(before, table);
     const rows = await Promise.all(
       table.map(async (row): Promise<StandingsRow> => {
@@ -158,6 +180,7 @@ export const leagueStandings = query({
           country: manager.country,
           week: row.gameweekPoints,
           total: row.total,
+          ...(row.splitTotal === undefined ? {} : { split: row.splitTotal }),
           mine: isMine,
           hasTier: hasTier(entry.firstGameweek, lastFinal),
           chase: isMine && league.kind !== "overall" ? chaseTag(table, row.entryId) : null,

@@ -174,22 +174,12 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - History's Cost column shows the points a week's transfers took, such as −6 for one extra
     ([spec/03](03-transfers.md)), and — for none (Craig, 17 Nov 2026).
   - League ranks are plain numbers everywhere (1, 12, 1,234), as FPL (Craig, 17 Nov 2026).
-- **Perfect game**: the gameweek's best team, a Captain and 7 starters, picked under the squad
-  rules, such as the team cap ([spec/01](01-squad-and-slots.md)).
-  - The 7 starter slots, with one of them as Captain; the Captain's ×1.5 counts in its total. The cap
-    applies, the budget does not (Craig, 16 Nov 2026). FPL's Team of the Week has no captain and
-    ignores both.
-  - It builds live, with a Not final tag until the week is final.
-  - The redrawn Points and Home carry no link to it (the pictures, 24 Dec 2026, over the links on
-    both). Where it is reached from is open ([docs/to-grill.md](../docs/to-grill.md)).
-  - Rift view or Card view, the shared remembered view (see [Pick Team and Transfers](#pick-team-and-transfers)). Your own players are marked
-    (Craig, 15 Nov 2026).
-  - It opens with no one tapped: the right side shows the week's series until a player is
-    tapped, as FPL's Team of the Week (Craig, 17 Nov 2026).
-  - A tapped player's sum line reads as on Points: a starter's series added up (9 + 8), the
-    Captain's C and his result only (Craig, 17 Nov 2026).
-  - Each week has its own address, as Points: `/perfect-game/3` is Week 3, and bare
-    `/perfect-game` opens the current week (Craig, 17 Nov 2026).
+- **Perfect score**: one number beside Average and Highest on Points, the most a team could have
+  scored that week. It has no page of its own (Craig, 24 Dec 2026, over 16 and 17 Nov's Perfect game
+  page). Example: `Perfect score 142`.
+  - It is a Captain and 7 starters picked under the squad rules. The Captain's ×1.5 counts and the
+    team cap applies; the budget does not (Craig, 16 Nov 2026).
+  - It moves with the week's points, under Points' Not final tag, until the week is final.
 - **Price changes** (Craig, 16 Nov 2026: back from Patch update, which all five QA testers read as
   LoL patch notes): the new prices for a
   gameweek, set once the deadline before it passes ("just shows the new prices, thats it really").
@@ -210,8 +200,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
 - **Live**: in the beta. It embeds a stream beside the manager's live points. Its points panel
   waits on the live points spec ([spec/11](11-live-points.md)).
   - A picker chooses the stream. The list is admin data (name, language, platform, channel): the
-    LCK's official broadcasts in each language, and co-streamers Craig approves, such as
-    Caedrel.
+    region's official broadcasts in each language, and co-streamers Craig approves. The LEC's
+    co-streamers are Caedrel and Jankos (Craig, 24 Dec 2026).
   - The beta embeds Twitch and YouTube only. SOOP and CHZZK are later, once their embedding is
     checked.
   - It opens on the official English stream, then remembers each manager's last pick. Streams
@@ -259,8 +249,8 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
   (Craig, 8 Dec 2026).
 - Any signed-out action, such as Follow or opening Points or Leagues, opens one small window with
   two ways on: Log in, for a returning manager, and Pick a team, for someone new. After Log in they
-  land where they clicked (Craig, 9 Dec 2026). Live and Perfect game open it too (Craig, 23 Dec
-  2026), and send a manager with no team yet to pick one, as Home and Points do (Craig, 23 Dec
+  land where they clicked (Craig, 9 Dec 2026). Live opens it too (Craig, 23 Dec
+  2026), and sends a manager with no team yet to pick one, as Home and Points do (Craig, 23 Dec
   2026); Series, Stats and Schedule stay open to all. A league's own table opened by its address still
   shows ([spec/08](08-leagues.md)).
 - **What Flol is:** no line says it: a signed-in manager knows (Craig, 23 Dec 2026, over 30 Nov's
@@ -317,8 +307,8 @@ Grilled 14 Nov 2026.
 - Pick Team has Rift view and Card view, Transfers Rift view and List view (FPL's Pitch View and
   List View). The first visit opens on Rift view; after that each manager's last choice is
   remembered (Craig, 16 Nov 2026, the view `/grill`):
-  - Pick Team, Points and Perfect game share one choice: Card view picked on Points opens Pick
-    Team and Perfect game on Card view too.
+  - Pick Team and Points share one choice: Card view picked on Points opens Pick Team on Card view
+    too.
   - Transfers remembers its own. Its List view, FPL's list with prices and fixtures, is a different
     thing from Card view.
   - The choice is kept in the browser, so per device, and a guest's is kept too.

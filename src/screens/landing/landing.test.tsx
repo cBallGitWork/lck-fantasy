@@ -46,9 +46,12 @@ describe.each(["lck", "lec"] as const)("the %s's example", (region) => {
 
   test("is a squad of nine the rules allow, one starter a slot", () => {
     const nine = [...week, ...bench];
-    expect(new Set(week.map(({ slot }) => slot)).size).toBe(week.length);
+    const { starterSlots, benchSize, teamCap } = SEASON_DATA.settings.squad;
+    expect(new Set(week.map(({ slot }) => slot)).size).toBe(sum(Object.values(starterSlots)));
+    expect(bench).toHaveLength(benchSize);
+    // The step's words say nine, so a squad of another size fails here.
+    expect(WORDS.squad).toBe("Pick a squad of nine");
     expect(new Set(nine.map(({ name }) => name)).size).toBe(9);
-    const { teamCap } = SEASON_DATA.settings.squad;
     for (const { team } of nine) expect(nine.filter((player) => player.team === team).length, team).toBeLessThanOrEqual(teamCap);
   });
 

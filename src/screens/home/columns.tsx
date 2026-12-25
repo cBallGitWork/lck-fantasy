@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   CaptainMark,
   CHEER_LABEL,
@@ -164,9 +165,12 @@ export function Leagues({ leagues }: { leagues: HomeLeague[] }) {
 /** The Following block's cheering: the cheer or jeer sent each manager this week, by manager id, and the key's action. */
 export interface Cheering {
   sent?: Record<string, CheerKind>;
-  /** `Cheer / Jeer ›` on a row: opens the picker (spec/14). */
+  /** `Cheer / Jeer ›` on a row: opens the picker (spec/14); with none, a row has no key. */
   onCheer?: (managerId: string) => void;
 }
+
+/** Home's cheering: the Following block's, and the picker while it is open. */
+export type HomeCheering = Cheering & { sheet: ReactNode };
 
 /** A series as a feed row names it, `GEN v KT`, each side with its crest. */
 function Sides({ series }: { series: string }) {
@@ -197,16 +201,18 @@ export function FeedRow({ item, sent, onCheer }: { item: FeedItem } & Cheering) 
       {already ? (
         <span className="home__feed-key">{sentWord(CHEER_WORD[already])}</span>
       ) : (
-        <button type="button" className="home__feed-key link-go key-bare hit-target" aria-label={`${CHEER_LABEL} ${item.manager}`} onClick={() => onCheer?.(item.managerId)}>
-          {WORDS.cheer}
-        </button>
+        onCheer && (
+          <button type="button" className="home__feed-key link-go key-bare hit-target" aria-label={`${CHEER_LABEL} ${item.manager}`} onClick={() => onCheer(item.managerId)}>
+            {WORDS.cheer}
+          </button>
+        )
       )}
     </div>
   );
 }
 
 /** Following (What binds 11): the title, its week, Following ›; a row for each followed manager's series. No cheer or jeer received is shown here. */
-export function Following({ following, ...cheering }: { following: HomeFollowing } & Cheering) {
+export function Following({ following, sent, onCheer }: { following: HomeFollowing } & Cheering) {
   return (
     <Panel
       title={WORDS.following}
@@ -225,7 +231,7 @@ export function Following({ following, ...cheering }: { following: HomeFollowing
       className="home__block home__following"
     >
       {following.items.map((item) => (
-        <FeedRow key={item.id} item={item} {...cheering} />
+        <FeedRow key={item.id} item={item} sent={sent} onCheer={following.cheerable ? onCheer : undefined} />
       ))}
     </Panel>
   );

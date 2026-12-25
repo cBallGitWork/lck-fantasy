@@ -4,17 +4,15 @@ import { PATHS } from "../../paths";
 import type { FollowingData } from "../following/feed";
 import { FOLLOWING } from "../following/fixtures";
 import { useCheerPicker, type Picking } from "../following/useCheerPicker";
+import type { HomeCheering } from "./columns";
 import { HOME_LIVE, HOME_STATES } from "./fixtures";
 import { HomePage } from "./Home";
 import { ServerHome } from "./ServerHome";
 import { keepStream, keptStream } from "./stream";
 import type { HomeData } from "./types";
 
-/**
- * Home in whichever state its data is in: a series live, or nothing live. `following` feeds the
- * cheer picker its Following panel opens (spec/14), Following's made-up Week 3 until the backend
- * feeds it (#89, #90); `initialPicking` opens the picker.
- */
+/** The made-up Home in whichever state its data is in: a series live, or nothing live. `following` feeds the cheer
+ *  picker; `initialPicking` opens it. */
 export function Home({
   data,
   onPickStream,
@@ -26,19 +24,23 @@ export function Home({
   following?: FollowingData;
   initialPicking?: Picking | null;
 }) {
+  const { data: cheered, open, sheet } = useCheerPicker(following, initialPicking);
+  return <HomeWithKeys data={data} onPickStream={onPickStream} cheering={{ sent: cheered.sent, onCheer: open, sheet }} />;
+}
+
+/** Home with its keys working. */
+function HomeWithKeys({ data, onPickStream, cheering: { sheet, ...cheering } }: { data: HomeData; onPickStream?: (id: string) => void; cheering: HomeCheering }) {
   const navigate = useNavigate();
-  const cheering = useCheerPicker(following, initialPicking);
   const actions = {
     onPickTeam: () => void navigate({ to: PATHS.pickTeam }),
     onTransfers: () => void navigate({ to: PATHS.transfers }),
     onPickStream,
-    sent: cheering.data.sent,
-    onCheer: cheering.open,
+    ...cheering,
   };
   return (
     <>
       <HomePage data={data} actions={actions} />
-      {cheering.sheet}
+      {sheet}
     </>
   );
 }
@@ -47,7 +49,7 @@ export function Home({
 export function HomeScreen() {
   return (
     <NeedsTeam page="home">
-      {import.meta.env.VITE_CONVEX_URL ? <ServerHome>{(data) => <Home data={data} onPickStream={keepStream} />}</ServerHome> : <MadeUpHome />}
+      {import.meta.env.VITE_CONVEX_URL ? <ServerHome>{(data, cheering) => <HomeWithKeys data={data} onPickStream={keepStream} cheering={cheering} />}</ServerHome> : <MadeUpHome />}
     </NeedsTeam>
   );
 }

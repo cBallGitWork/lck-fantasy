@@ -99,6 +99,9 @@ Craig, 13 Nov 2026:
   budget at its prices, as in the season's first week (Craig, 10 Dec 2026).
 - Nothing carries over: the Split 1 team is wiped (Craig, 24 Dec 2026, over 10 Dec's rule that Flol
   kept the old team and fixed it).
+- They pick it on the page a new manager signs up on, `Pick your squad`. Once transfers reopen, Pick
+  Team and Transfers both lead there until a team is saved, then work as normal. After a missed
+  deadline they still do, for the next week (Craig, 25 Dec 2026).
 - A manager with no Split 2 team at its first deadline scores zero that week. They can still pick
   one for week 2, unlimited and free, and miss that too and it is another zero, and so on (Craig,
   24 Dec 2026). Example: Split 2 starts in week 12; picking first for week 13 scores zero in week

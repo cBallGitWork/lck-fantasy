@@ -1,0 +1,83 @@
+// @vitest-environment node
+// The break between two splits on a deployment (spec/03, Between the splits): when it starts and ends, and what
+// Pick Team and Transfers show in it (docs/design/approved/between-splits/).
+import { getFunctionName, type FunctionReference } from "convex/server";
+import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import { MS_PER_DAY, MS_PER_HOUR } from "../../shared/time";
+import { NO_SIGN_IN } from "../parts";
+import { PATHS } from "../paths";
+import { expectInOrder, htmlAt, plain } from "../testing/render";
+import { keptStorage, stubStorage } from "../testing/storage";
+import { breakOf, inBreak } from "./betweenSplits";
+
+const OPENS = Date.UTC(2027, 6, 7, 7, 45);
+const NEXT = { split: 2, name: "Split 2", opensAt: OPENS, deadline: OPENS + 14 * MS_PER_DAY };
+const READ = { simNow: OPENS - 9 * MS_PER_DAY - 4 * MS_PER_HOUR, split: 1, name: "Split 1", gameweek: 11, next: NEXT as typeof NEXT | null, teams: [] };
+
+const server = vi.hoisted(() => ({ between: undefined as unknown }));
+const ROW = { entry: "me", rank: 1, move: 3, teamName: "Sam's Nine", manager: null, country: "GB", week: 40, total: 1187, mine: true, hasTier: true, chase: null };
+vi.mock("convex/react", async (actual) => ({
+  ...(await actual<typeof import("convex/react")>()),
+  useQuery: (query: FunctionReference<"query">, args: unknown) => {
+    if (args === "skip") return undefined;
+    const name = getFunctionName(query);
+    if (name.endsWith(":hasTeam")) return true;
+    if (name.endsWith(":betweenSplits")) return server.between;
+    if (name.endsWith(":homeFacts")) return { teamName: "Sam's Nine" };
+    if (name.endsWith(":myLeagues")) return { leagues: [{ id: "all", kind: "overall", name: "Overall" }] };
+    return undefined;
+  },
+  useQueries: (asked: object) => Object.fromEntries(Object.keys(asked).map((key) => [key, { rows: [ROW], week: 11 }])),
+  useMutation: () => async () => null,
+}));
+
+beforeAll(() => vi.stubEnv("VITE_CONVEX_URL", "https://flol.example"));
+afterAll(() => vi.unstubAllEnvs());
+beforeEach(() => {
+  stubStorage(keptStorage() as Storage);
+  server.between = READ;
+});
+
+describe("the break", () => {
+  test("lasts until the next split's transfers open, to the minute", () => {
+    expect(inBreak(READ, OPENS - 1)).toBe(true);
+    expect(inBreak(READ, OPENS)).toBe(false);
+  });
+
+  test("with no dates out yet it is a break while a split is still to come, and the season's end after the last", () => {
+    expect(inBreak({ split: 1, next: null }, OPENS, 2)).toBe(true);
+    expect(inBreak({ split: 2, next: null }, OPENS, 2)).toBe(false);
+  });
+
+  test("its times are the manager's own, with no day's name", () => {
+    expect(breakOf(READ, "9d 4h 0m", "Europe/London")).toMatchObject({ over: "Split 1", gameweek: 11, next: { split: "Split 2", opens: "7 Jul 8:45am", countdown: "9d 4h 0m", firstDeadline: "21 Jul 8:45am" } });
+  });
+});
+
+describe.each([["Pick Team", PATHS.pickTeam], ["Transfers", PATHS.transfers]])("%s between the splits", (name, path) => {
+  const page = () => htmlAt(path, { ...NO_SIGN_IN, signedIn: true });
+
+  test("says the split is over and when transfers open, beside the season so far", async () => {
+    const out = plain(await page());
+    expectInOrder(out, [`${name}Split 1 is over`, "Transfers open", "7 Jul", "9d 4h 0m", "Bench", "LCK 2027", "Overall", "1", "Points", "1,187", "Split 2", "First deadline", "21 Jul"]);
+  });
+
+  test("has nine empty places and nothing in them to tap, no save and no Rift", async () => {
+    const out = await page();
+    expect(out.match(/empty-slot--shut/g)).toHaveLength(9);
+    expect(out.slice(out.indexOf('class="empty-squad'), out.indexOf("<aside"))).not.toMatch(/<button|<a |tabindex/);
+    expect(out).not.toMatch(/rift-map|Save team|Review and confirm/);
+  });
+
+  test("with no dates yet, says only that the split is over", async () => {
+    server.between = { ...READ, next: null };
+    const out = plain(await page());
+    expect(out.match(/Split 1 is over/g)).toHaveLength(1);
+    expect(out).not.toMatch(/Transfers open|First deadline|Split 2/);
+  });
+
+  test("waits for the break to load before it shows a squad", async () => {
+    server.between = undefined;
+    expect(plain(await page())).not.toContain("Split 1 is over");
+  });
+});

@@ -146,7 +146,7 @@ describe("the page", () => {
   beforeEach(() => {
     stubStorage(keptStorage() as Storage);
     Object.assign(server, {
-      reads: { homeFacts: FACTS, myWeekPoints: MINE, playedGames: GAMES, weekFigures: FIGURES, myWeek: WEEK, frontDoor: { picks: ON_SALE, teams: [] }, myLeagues: { leagues: LEAGUES } },
+      reads: { betweenSplits: null, homeFacts: FACTS, myWeekPoints: MINE, playedGames: GAMES, weekFigures: FIGURES, myWeek: WEEK, frontDoor: { picks: ON_SALE, teams: [] }, myLeagues: { leagues: LEAGUES } },
       live: [],
       schedule: { 4: [NEXT_WEEK] },
     });
@@ -165,6 +165,23 @@ describe("the page", () => {
     for (const made of [HOME_LIVE.team, "Following ›", "Most captained", "Cheer or jeer"]) expect(out).not.toContain(made);
     // Nobody's profile runs on real managers yet.
     expect(await markup()).not.toContain('href="/manager/');
+  });
+
+  test("between the splits: when transfers open, the next split's first deadlines, the season's points and the last week", async () => {
+    const opensAt = DEADLINE + 16 * MS_PER_DAY;
+    server.reads.betweenSplits = { simNow: opensAt - 9 * MS_PER_DAY, split: 1, name: "Split 1", gameweek: 3, next: { split: 2, name: "Split 2", opensAt, deadline: opensAt + 14 * MS_PER_DAY }, teams: [] };
+    const out = await page();
+    expectInOrder(out, ["Sam's Nine", "Split 2 deadlines", "Week 6", "19 Feb", "Split 1 is over", "Transfers open", "5 Feb", "9d", "Season points", "0", "Week 3", "Average", "18", "All managers", "Star", "Kiin", "Leagues", "T1 supporters"]);
+    // Nothing to work to: no lineup, series, free transfers or keys, and none of Split 1's deadlines.
+    expect(out).not.toMatch(/lineup|Week 3 series|Free transfers|Next deadlines|Week 4|Week 5/);
+    expect(await markup()).not.toMatch(/class="foot-bar|home__keys/);
+  });
+
+  test("between the splits with no dates out, only that the split is over", async () => {
+    server.reads.betweenSplits = { simNow: null, split: 1, name: "Split 1", gameweek: 3, next: null, teams: [] };
+    const out = await page();
+    expectInOrder(out, ["Sam's Nine", "Split 1 is over", "Season points", "Week 3"]);
+    expect(out).not.toMatch(/Transfers open|deadlines/);
   });
 
   test("a series live: the stream, its score, and his players in it", async () => {

@@ -74,6 +74,19 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "ask-remake", go: { to: PATHS.transfers }, param: true },
     { state: "remake", go: { to: PATHS.transfers }, param: true },
   ]),
+  ...page("between-splits", [
+    { state: "break", go: { to: PATHS.pickTeam }, param: true },
+    { state: "break-no-dates", go: { to: PATHS.pickTeam }, param: true, picture: "1440-no-dates.png" },
+    // The LEC's picture draws Transfers.
+    { state: "break-transfers", go: { to: PATHS.transfers }, param: true, picture: "1440-lec.png" },
+  ]),
+  // Home's, in the same folder.
+  ...page("between-splits", [
+    { state: "home", go: home, query: `${DEV_STATE_PARAM}=break`, picture: "home-1440.png" },
+    { state: "home-no-dates", go: home, query: `${DEV_STATE_PARAM}=break-no-dates`, picture: "home-1440-no-dates.png" },
+    { state: "front-door", go: { to: PATHS.createTeam }, query: `${DEV_STATE_PARAM}=break`, picture: "front-door-1440.png" },
+    { state: "front-door-no-dates", go: { to: PATHS.createTeam }, query: `${DEV_STATE_PARAM}=break-no-dates`, picture: "front-door-1440-no-dates.png" },
+  ]),
   ...page("points", [{ state: "points", go: { to: PATHS.points } }]),
   ...page("leagues", [
     { state: "league", go: leagueGo("pub-league") },

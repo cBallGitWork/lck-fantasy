@@ -164,6 +164,8 @@ export const measure = {
   /** Overall's tier crest (plate.md, Colour): 24 wide in a row, 48 on Home's head; 48 by 40, as its drawing. */
   tierCrest: 24,
   tierCrestHome: 48,
+  /** Beside the season so far, between the splits (approved/between-splits/). */
+  tierCrestLarge: 64,
   cardKey: 120,
   /** A buff's gold icon (approved/pick-team/, Craig, 19 Nov 2026). */
   buffIcon: 36,
@@ -615,6 +617,17 @@ export const measure = {
   compareLeastTotal: 40,
   compareLeastGame: 34,
   compareLeastPts: 38,
+  /** Price changes (approved/price-changes/): a row, and on a phone; the shirt's column, Was, the move, Now and Owned;
+   *  the shirt's tile on a phone and the shirt on it. */
+  pricesRow: 60,
+  pricesRowPhone: 64,
+  pricesLead: 64,
+  pricesWas: 76,
+  pricesMove: 78,
+  pricesNow: 92,
+  pricesOwned: 74,
+  pricesTilePhone: 48,
+  pricesShirtPhone: 42,
   /** Transfers (approved/transfers/): a phone narrower than this has no room for seven role cells a thumb can press
    *  inside the page's sides, nor for a countdown with days in it at its full size; a row of the player list. */
   phoneNarrow: 344,

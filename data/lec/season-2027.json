@@ -3,6 +3,7 @@
   "madeUp": false,
   "competition": { "name": "LEC", "region": "Europe", "timeZone": "Europe/Berlin", "currency": "€" },
   "year": 2027,
+  "splitCount": 3,
   "splits": [{ "number": 1, "name": "Winter" }],
   "settings": {
     "squad": {
@@ -22,6 +23,7 @@
     ],
     "teamNameMaxLength": 20,
     "privateLeagueCap": 25,
+    "leagueNameMax": 30,
     "privateLeagueSize": null,
     "followCap": 50,
     "signUpOpen": false,

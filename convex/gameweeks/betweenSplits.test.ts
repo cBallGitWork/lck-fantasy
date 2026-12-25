@@ -1,0 +1,39 @@
+// The break between two splits (spec/03, Between the splits).
+import { describe, expect, test } from "vitest";
+import { api } from "../_generated/api";
+import { MS_PER_DAY } from "../../shared/time";
+import { LCK } from "../world/season.fixture";
+import { world } from "./pointsStore.fixture";
+
+const FIRST_DEADLINE = Date.parse("2027-07-21T07:45:00Z");
+
+/** `world` with its gameweeks up to `final` final, and those from `opens` on in Split 2; none past `opens` where its dates aren't out. */
+async function broken({ final, opens, dated = true }: { final: number; opens: number; dated?: boolean }) {
+  const { t, season } = await world();
+  await t.run(async (ctx) => {
+    await ctx.db.patch(season, { splits: [{ number: 1, name: "Split 1" }, { number: 2, name: "Split 2" }] });
+    for (const row of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect()) {
+      if (row.number >= opens && !dated) await ctx.db.delete(row._id);
+      else await ctx.db.patch(row._id, { state: row.number <= final ? "final" : "toCome", ...(row.number >= opens && { split: 2, deadline: FIRST_DEADLINE + (row.number - opens) * 7 * MS_PER_DAY }) });
+    }
+  });
+  return t.query(api.gameweeks.betweenSplits.betweenSplits, LCK);
+}
+
+describe("the break between two splits", () => {
+  test("starts once the split's last gameweek is final: transfers open two weeks before the next split's first deadline (TR-097)", async () => {
+    const read = await broken({ final: 2, opens: 3 });
+    expect(read).toMatchObject({ simNow: null, split: 1, name: "Split 1", gameweek: 2, next: { split: 2, name: "Split 2", deadline: FIRST_DEADLINE, opensAt: FIRST_DEADLINE - 14 * MS_PER_DAY } });
+    expect(read!.teams.map(({ code }) => code)).toContain("T1");
+  });
+
+  test("not while the split's last gameweek is still being played, nor part-way through a split", async () => {
+    expect(await broken({ final: 1, opens: 3 })).toBeNull();
+    expect(await broken({ final: 1, opens: 4 })).toBeNull();
+    expect(await broken({ final: 0, opens: 3 })).toBeNull();
+  });
+
+  test("the next split has no dates until its gameweeks are stored", async () => {
+    expect(await broken({ final: 2, opens: 3, dated: false })).toMatchObject({ split: 1, gameweek: 2, next: null });
+  });
+});

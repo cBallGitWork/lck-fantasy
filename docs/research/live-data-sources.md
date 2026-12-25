@@ -42,6 +42,9 @@ Desk research, 11 Nov 2026. Public pages and keyless public endpoints only. No s
 - `details`: adds `totalGoldEarned`, `killParticipation`, `championDamageShare`, `wardsPlaced`, `wardsDestroyed`, items, runes, ability order and combat stats.
 - Metadata maps each participant to `esportsPlayerId`, name, champion and role.
 - `startingTime` must be a multiple of 10 seconds. The server says so: `"startingTime must be evenly divisible by 10 seconds"`.
+- With no `startingTime` it returns the game's **first** window, not its latest (checked 25 Dec 2026 on a finished game).
+- A window is refused with a 400 until 20 seconds after it ends: `"disallowed window with end time less than 20 sec old"` (checked 25 Dec 2026).
+- A time before the game starts answers 204 with no body (checked 25 Dec 2026).
 - One call returns one 10-second window. Frames inside it were 0.3-0.5 seconds apart.
 - A time after the game ends returns the final state with `gameState: "finished"`.
 

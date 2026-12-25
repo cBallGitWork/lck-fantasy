@@ -1,0 +1,76 @@
+/* The squad between the splits (docs/design/approved/between-splits/). The phone is the theme's `measure.phone`. */
+.empty-squad__label {
+  margin-bottom: var(--s-3);
+  font-family: var(--font-display);
+  font-size: var(--size-body);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  text-transform: uppercase;
+}
+/* The seven's name shows on a phone alone. */
+.empty-squad__label--phone {
+  display: none;
+}
+/* One row: the five roles, a gap, then the Flex and the Coach. */
+.empty-squad__slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) var(--s-4) repeat(2, minmax(0, 1fr));
+}
+.empty-squad__slot {
+  min-width: 0;
+  border-left: var(--m-rule) solid var(--rule);
+}
+.empty-squad__slot:first-child,
+.empty-squad__slot--apart {
+  border-left-color: transparent;
+}
+.empty-squad__slot--apart {
+  grid-column: 7;
+}
+.empty-squad__bench {
+  margin-top: var(--s-5);
+  padding-top: var(--s-4);
+  border-top: var(--m-rule) solid var(--rule);
+}
+.empty-squad__rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--s-3);
+}
+/* 200% zoom on a desk: four a row. */
+@media (max-width: 1000px) {
+  .empty-squad__slots {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: var(--s-5);
+  }
+  .empty-squad__slot--apart {
+    grid-column: auto;
+  }
+}
+@media (max-width: 600px) {
+  .empty-squad__label {
+    margin: 0 var(--s-1);
+    padding: var(--s-2) 0;
+    font-size: var(--size-label);
+  }
+  .empty-squad__label--phone {
+    display: block;
+  }
+  .empty-squad > section {
+    margin-top: var(--s-5);
+    padding-top: 0;
+    border-top: var(--m-rule-heavy) solid var(--ink);
+  }
+  .empty-squad__slots,
+  .empty-squad__rows {
+    display: block;
+    border-bottom: var(--m-rule) solid var(--rule);
+  }
+  .empty-squad__slot {
+    border-left: 0;
+  }
+  .empty-squad__slot--apart {
+    margin-top: var(--s-2);
+  }
+}

@@ -11,6 +11,9 @@ export interface Deadline {
 /** How many deadlines the panel lists after this week's. */
 const NEXT_DEADLINE_COUNT = 3;
 
+/** A split's first deadlines, as Home lists them before it starts (approved/between-splits/). */
+export const firstDeadlines = <D extends { at: number }>(ofSplit: readonly D[]): D[] => [...ofSplit].sort((a, b) => a.at - b.at).slice(0, NEXT_DEADLINE_COUNT);
+
 /**
  * The deadlines after `current`, soonest first, at most `NEXT_DEADLINE_COUNT`. Near a split's end they
  * roll on into the next split's first deadline, when the calendar holds it, and stop there. Example:

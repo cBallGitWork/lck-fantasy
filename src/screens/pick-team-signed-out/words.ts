@@ -15,6 +15,8 @@ export const WORDS = {
   /** The row of seven, for a screen reader. */
   starters: "Starters",
   bench: HEADS.bench,
+  /** Over the empty seven on a phone, between the splits. */
+  squad: "Squad",
   /** What an empty Flex or bench place takes; an empty Flex is named Flex, as Pick Team names the slot. */
   anyRole: "Any role",
   players: LIST_WORDS.players,
@@ -67,9 +69,6 @@ export const WORDS = {
   and: "and",
   privacy: SCREEN_NAME.privacy,
 } as const;
-
-/** `Bench 1`: a bench place's name. */
-export const benchPlace = (order: number) => `${HEADS.bench} ${order}`;
 
 /** `5 to pick`: why Save team is off. */
 export const toPick = (left: number) => `${left} to pick`;

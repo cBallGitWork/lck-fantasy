@@ -197,4 +197,16 @@ export interface HomeIdleData extends HomeShared {
   bench: BenchPlayer[];
 }
 
-export type HomeData = HomeLiveData | HomeIdleData;
+/** Between the splits (approved/between-splits/, Home): no deadline to work to, no lineup and no series. */
+export interface HomeBreakData extends HomeShared {
+  state: "break";
+  deadline: null;
+  /** The split that ended: `Split 1`. */
+  over: string;
+  /** The next split, once its dates are out: when its transfers open, and its first deadlines. */
+  next: { split: string; opens: string; countdown: string; deadlines: HomeDeadline["next"] } | null;
+  /** The season's points; null with none yet. */
+  seasonPoints: number | null;
+}
+
+export type HomeData = HomeLiveData | HomeIdleData | HomeBreakData;

@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { readFileSync } from "node:fs";
 import { describe, expect, test, vi } from "vitest";
 import { MANAGER, WEEK4_DEADLINE } from "../fixtures/week3";
 import { cssFile, cssRule } from "../testing/css";
@@ -31,11 +32,18 @@ import {
   TopBar,
   ViewToggle,
 } from ".";
+import { Logo } from "./display/Logo";
 
 describe("top bar", () => {
   test("opens with Flol's logo, drawn and unread, its name said once, linked to Home (approved/logo/)", () => {
     const out = html(<TopBar account={null} />);
     expect(out).toMatch(/<a class="top-bar__word[^>]*href="\/"[^>]*><span class="logo"><svg class="logo__drawn"[^>]*aria-hidden="true">[\s\S]*?<\/svg><span class="unseen">Flol<\/span><\/span><\/a>/);
+  });
+
+  test("its logo is the approved drawing, line for line (approved/logo/logo.svg)", () => {
+    const drawn = readFileSync("docs/design/approved/logo/logo.svg", "utf8").match(/<path[^>]* d="([^"]+)"/)?.[1];
+    expect(drawn).toBeDefined();
+    expect(html(<Logo />)).toContain(`d="${drawn}"`);
   });
 
   test("names Flol, the eight pages in order, Rules and the account, with no sponsor and no folded menu; the league's page reads as its league, LCK (Craig, 24 Dec 2026)", () => {

@@ -55,7 +55,7 @@ from memory.
   it room.
 - Eleven sizes, each with one job: 12 a table's head, a tag, the smallest note; 13 a small-capitals
   label; 14 secondary lines, chips, the foot; 16 body words, the top bar, a section head, a key;
-  18 a player's name in a row, a band's head on a phone; 20 a band's head; 22 a row's figure, a sub-head; 30 the wordmark, a big figure in a
+  18 a player's name in a row, a band's head on a phone; 20 a band's head; 22 a row's figure, a sub-head; 30 a big figure in a
   row, a name on a card; 52 a page's name in its head, a head's smaller figure; 96 a big total;
   168 Home's countdown. A size in a reference page that is off this list takes the nearest when
   its page is built.
@@ -128,7 +128,7 @@ approved picture.
 
 From Home ([approved/home/](approved/home/README.md)):
 
-- **Top bar:** the Flol wordmark; the eight pages (Home, Pick Team, Transfers, Points, Leagues,
+- **Top bar:** Flol's logo ([approved/logo/](approved/logo/README.md)), 24 high, 17 on a phone; the eight pages (Home, Pick Team, Transfers, Points, Leagues,
   Stats, the league's page as `LCK` or `LEC`, Live), then `Rules`, Help's Rules tab (Craig,
   24 Dec 2026), the one you are on bold with an ink underline; the LCK / LEC switcher with
   its badges; the account menu.
@@ -167,7 +167,8 @@ From Pick Team ([approved/pick-team/](approved/pick-team/README.md)):
 - **The save bar:** the count of changes, Save team, Reset, pinned to the window's foot.
 - **The phone's short player rows** and its one-row foot bar.
 
-Artwork that is fixed and never redrawn: team crests and shirts
+Artwork that is fixed and never redrawn: Flol's logo and icons
+([approved/logo/](approved/logo/README.md)), team crests and shirts
 ([approved/crests/](approved/crests/README.md), [approved/shirts/](approved/shirts/README.md), the
 LEC's in [approved/lec-crests/](approved/lec-crests/README.md) and
 [approved/lec-shirts/](approved/lec-shirts/README.md)), the role icons, the tier crest, the region

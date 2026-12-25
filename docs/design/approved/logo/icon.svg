@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Flol's phone icon: the logo's F in the plate's ink on its ground, the LCK's values. One icon serves both regions. -->
+  <rect width="32" height="32" fill="#1B1730"/>
+  <path transform="translate(7 6.4) scale(0.192)" d="M0 24L24 0H94V6L69 31H33V76L9 100H0Z M42 86V62L63 41H92V47L53 86Z" fill="#FFFFFF"/>
+</svg>

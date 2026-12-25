@@ -209,7 +209,7 @@ export const playedWeek = (week: number) => `Played ${weekName(week)}`;
 /** A table row's ›, for a screen reader: `Open Faker`. */
 export const openRow = (name: string) => `${WORDS.open} ${name}`;
 
-/** The kinds a manager sends; a sponsor cheer sends itself (spec/14). */
+/** The kinds a manager sends (spec/14). */
 export type CheerKind = "cheer" | "jeer";
 
 export const CHEER_KINDS: readonly CheerKind[] = ["cheer", "jeer"];

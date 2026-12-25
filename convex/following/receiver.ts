@@ -51,6 +51,14 @@ async function weekOf(ctx: QueryCtx, { season, competition }: FoundSeason, gamew
   const counts = await ctx.db.query("weekStats").withIndex("by_gameweek", (q) => q.eq("season", season._id).eq("gameweek", gameweek)).unique();
   if (scoring === null || stored === null || figures === null || counts === null) return null;
 
+  // A week stored before it kept these reads as no week: a made-up 0 would fit lines it shouldn't.
+  const { band, rankMove } = stored;
+  const { average } = figures;
+  if (band === undefined || rankMove === undefined || average === null) {
+    console.warn(`Gameweek ${gameweek}: no kept move, band or Average for a manager, so only any-week cheer lines fit.`);
+    return null;
+  }
+
   const { week } = scoring;
   const rules = scoringRulesOf(settings);
   const played = new Set(counts.picks.filter((one) => one.games > 0).map((one) => one.key));
@@ -59,17 +67,22 @@ async function weekOf(ctx: QueryCtx, { season, competition }: FoundSeason, gamew
   const scored = lineupPoints(lineup, pointsOf, multipliers).filter((one) => one.slot !== "bench");
   const { prices } = await marketAt(ctx, season._id, gameweek);
   const name = (pick: Pick) => pickName(ctx, { competition: competition.name, year: season.year }, pick);
+  const priceOf = (pick: Pick) => {
+    const price = prices.get(pickKey(pick));
+    if (price === undefined) console.error(`Gameweek ${gameweek}: no price for ${pickKey(pick)}, so no line reads him as a dear pick.`);
+    return price ?? 0;
+  };
   const counting = new Set(scored.map((one) => pickKey(one.pick)));
   return {
     points: stored.points,
-    band: stored.band ?? "middle",
+    band,
     hits: stored.hitPoints,
     transfers: (await transfersIn(ctx, entry._id, gameweek)).length,
-    rankMove: stored.rankMove ?? 0,
+    rankMove,
     buffPlayed: week.buff !== null,
-    globalAverage: figures.average ?? 0,
+    globalAverage: average,
     captain: await captainOf(),
-    starters: await Promise.all(scored.map(async ({ pick, points }) => ({ name: await name(pick), price: prices.get(pickKey(pick)) ?? 0, points }))),
+    starters: await Promise.all(scored.map(async ({ pick, points }) => ({ name: await name(pick), price: priceOf(pick), points }))),
     benchPoints: sum(allPicks(week.squad).filter((pick) => !counting.has(pickKey(pick))).map((pick) => pointsOf.get(pickKey(pick)) ?? 0)),
   };
 

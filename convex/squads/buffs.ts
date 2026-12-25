@@ -7,16 +7,17 @@ import { pickKey, playerKey, type ScoringPick, type Squad } from "./squad";
 
 /** The effects the code offers; an admin makes a buff by picking one (spec/06, Buffs are data):
  *  the bench scores too; a second Captain, both taking the buff's multiplier; the coach takes it; the week's
- *  transfers are free and unlimited, Remake's. No buff uses the bench's or the coach's now (Craig, 21 and 24
+ *  transfers are free and unlimited, Remake's; a squad for the week alone, with no budget and no team cap,
+ *  Limitless's. No buff uses the bench's or the coach's now (Craig, 21 and 24
  *  Dec 2026): both are kept, so either can come back as data. */
-export const BUFF_EFFECTS = ["benchBoost", "doubleCaptain", "coachMultiplier", "freeTransfers"] as const;
+export const BUFF_EFFECTS = ["benchBoost", "doubleCaptain", "coachMultiplier", "freeTransfers", "limitless"] as const;
 export type BuffEffect = (typeof BUFF_EFFECTS)[number];
 
 export interface Buff {
   id: string;
   name: string;
   effect: BuffEffect;
-  /** Double Captain's ×2: data, never code. Bench Boost and Remake have none. */
+  /** Double Captain's ×2: data, never code. Bench Boost, Remake and Limitless have none. */
   multiplier?: number;
   perSplit: number;
   stageIds: string[];
@@ -43,12 +44,13 @@ export type BuffProblem =
   | { rule: "oneBuffPerGameweek"; playedBuffId: string }
   | { rule: "noneLeftThisSplit"; perSplit: number }
   | { rule: "notInThisStage"; stageId: string }
-  /** Remake in a week whose transfers are already unlimited (spec/06, Remake). */
+  /** Remake or Limitless in a week whose transfers are already unlimited (spec/06, Remake; FPL's Free Hit can't be
+   *  played in a first week either). */
   | { rule: "alreadyUnlimited" };
 
 /** Whether a manager may play `buff` this gameweek, given the buffs he has played: one buff a
  *  gameweek, `perSplit` of it each split (so they reset at the split, and one unplayed is lost), in
- *  the stages it allows, and Remake only where transfers have a limit. */
+ *  the stages it allows, and Remake and Limitless only where transfers have a limit. */
 export function buffProblems(buff: Buff, plays: readonly BuffPlay[], gameweek: BuffGameweek): BuffProblem[] {
   const problems: BuffProblem[] = [];
   const thisGameweek = plays.find((play) => play.gameweekId === gameweek.id);
@@ -60,9 +62,12 @@ export function buffProblems(buff: Buff, plays: readonly BuffPlay[], gameweek: B
   return problems;
 }
 
-/** Whether a buff makes its week's transfers free, as Remake does. Once played it stays: like FPL's
- *  Wildcard it can't be cancelled (spec/06, Remake). */
-export const freesTransfers = (buff: Pick<Buff, "effect"> | null | undefined): boolean => buff?.effect === "freeTransfers";
+/** Whether a buff makes its week's transfers free and unlimited, as Remake and Limitless do. Once played it
+ *  stays: like FPL's Wildcard and Free Hit it can't be cancelled (spec/06, Remake and Limitless). */
+export const freesTransfers = (buff: Pick<Buff, "effect"> | null | undefined): boolean => buff?.effect === "freeTransfers" || isLimitless(buff);
+
+/** Whether a buff gives a squad for its week alone, the saved one back at the next deadline (spec/06, Limitless). */
+export const isLimitless = (buff: Pick<Buff, "effect"> | null | undefined): boolean => buff?.effect === "limitless";
 
 export interface BuffLineup {
   lineup: ScoringPick[];

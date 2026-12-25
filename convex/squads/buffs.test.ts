@@ -13,6 +13,7 @@ const coachDiff: Buff = {
   id: "cd", name: "Coach Diff", effect: "coachMultiplier", multiplier: 3, perSplit: 1, stageIds: ["groups", "playoffs"],
 };
 const remake: Buff = { id: "rm", name: "Remake", effect: "freeTransfers", perSplit: 1, stageIds: ["groups", "playoffs"] };
+const limitless: Buff = { id: "ll", name: "Limitless", effect: "limitless", perSplit: 1, stageIds: ["groups", "playoffs"] };
 const gameweek = { id: "gw5", splitId: "split1", stageId: "groups", unlimited: false };
 const armband = { captain: "chovy" };
 const bothCaptains = { captain: "chovy", secondCaptain: "keria" };
@@ -25,8 +26,8 @@ function scored(buff: Buff | null, special: Record<string, number>, band: typeof
 }
 
 describe("buffs are data", () => {
-  test("the code offers four effects: the bench, a second Captain, the coach and free transfers; no Limitless yet", () => {
-    expect(BUFF_EFFECTS).toEqual(["benchBoost", "doubleCaptain", "coachMultiplier", "freeTransfers"]);
+  test("the code offers five effects: the bench, a second Captain, the coach, free transfers and a squad for the week", () => {
+    expect(BUFF_EFFECTS).toEqual(["benchBoost", "doubleCaptain", "coachMultiplier", "freeTransfers", "limitless"]);
   });
 
   test("an admin's buff, from a name, an effect, a count and stages, can be played", () => {
@@ -52,6 +53,18 @@ describe("Remake (spec/06)", () => {
 
   test("it scores nothing itself: the week's points are those with no buff", () => {
     expect(scored(remake, { "player:chovy": 10 })).toEqual(scored(null, { "player:chovy": 10 }));
+  });
+});
+
+describe("Limitless (spec/06)", () => {
+  test("it can't be played in a week already unlimited, as FPL's Free Hit can't in a first week; in a knockout it can", () => {
+    expect(buffProblems(limitless, [], { ...gameweek, unlimited: true })).toEqual([{ rule: "alreadyUnlimited" }]);
+    expect(buffProblems(limitless, [], { ...gameweek, stageId: "playoffs" })).toEqual([]);
+  });
+
+  test("it scores nothing itself, and its auto-subs are any week's", () => {
+    const absent = playedExcept(validSquad(), chovy);
+    expect(scored(limitless, { "player:chovy": 10 }, armband, absent)).toEqual(scored(null, { "player:chovy": 10 }, armband, absent));
   });
 });
 

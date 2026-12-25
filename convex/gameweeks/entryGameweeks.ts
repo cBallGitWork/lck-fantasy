@@ -25,18 +25,18 @@ const NOT_SCORING = { points: 0, hitPoints: 0, transfers: 0, captainPoints: 0, t
 
 /** An entry's scoring week as stored: its points after hits, what the hits took off, and the tie
  *  chain's steps (spec/08, Tables): its regular transfers, its Captains' points and its team's value
- *  at its deadline: the gameweek's prices, with the `bank` held then. Every pick has a price here: a squad is saved
+ *  at its deadline: the gameweek's prices, with the `bank` held then, the saved squad's in a Limitless week. Every pick has a price here: a squad is saved
  *  only with each pick priced (`budgetProblems`), a transfer only with its pick in priced
  *  (`bankAfterTransfers`), and a price row holds for every later gameweek
  *  until a newer one replaces it (`pricesFor`), so `teamValue` throws only on a data fault. */
-function weekRow({ week, regularTransfers }: ScoringEntry, bank: number | null, points: PickWeekPoints, rules: ScoringRules, prices: Prices, isFinal: boolean) {
+function weekRow({ week, owned, regularTransfers }: ScoringEntry, bank: number | null, points: PickWeekPoints, rules: ScoringRules, prices: Prices, isFinal: boolean) {
   const { total, captainPoints } = scoreLineup(week, points, rules, isFinal);
   return {
     points: total,
     hitPoints: week.hits * rules.hitPoints,
     transfers: regularTransfers,
     captainPoints,
-    teamValue: teamValue(week.squad, bank, prices),
+    teamValue: teamValue(owned, bank, prices),
   };
 }
 

@@ -2,7 +2,7 @@
 // format (`2–1`, `Bo3`, `G2`) stays in text/figures.ts.
 
 import type { Tier, TierName } from "../../convex/leagues/tiers";
-import { KOREAN } from "../../shared/region";
+import { KOREAN, REGION } from "../../shared/region";
 import { PRODUCT } from "../paths";
 
 export const WORDS = {
@@ -101,19 +101,17 @@ export const HEADS = {
 export const CARD_WORDS = {
   compare: "Compare",
   transferOut: "Sell",
-  price: "price",
   fixtures: "Fixtures",
-  /** History: the price that week, on the week's first row. */
-  weekPrice: "Week price",
-  /** History: the week's points, on the week's first row. */
-  weekPts: "Week pts",
-  /** `Season · 2nd of 10 mids`: under the season's points. */
-  seasonPlace: (place: string) => `${HEADS.season}${DOT}${place}`,
-  /** `form · 2nd`, `owned · 1st`: after the figure in the meta line. */
-  formPlace: (place: string) => `form${DOT}${place}`,
-  ownedPlace: (place: string) => `owned${DOT}${place}`,
-  /** `+1,204 / −310 transfers this week`: the week's transfers in and out. */
-  transfersThisWeek: (inOut: string) => `${inOut} transfers this week`,
+  /** The full card's act row, for a reader: what you can do from the page that opened it. */
+  acts: "Actions",
+  /** The full card's rail: the gameweek's transfers, `In 1,204`, `Out 310`. */
+  transfers: "Transfers this week",
+  transfersIn: "In",
+  transfersOut: "Out",
+  result: "Result",
+  kda: "K D A",
+  /** Beside Past seasons. */
+  scoredBy: `${REGION.name}, scored by Flol`,
   /** The heads over a card's last series and its next, on the short card and the full one. */
   last3: "Last 3 series",
   next3: "Next 3 series",

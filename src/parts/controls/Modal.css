@@ -19,9 +19,6 @@
   background: var(--ground) fixed;
   border-top: var(--m-rule-heavy) solid var(--ink);
 }
-.modal__box--card {
-  width: var(--m-modal-card);
-}
 .modal__box--sheet {
   width: var(--m-modal-sheet);
   padding: var(--s-5) var(--s-6) var(--s-6);

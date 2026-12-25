@@ -6,17 +6,17 @@ import { WORDS } from "./words";
 export function Champions({ rows }: { rows: ChampionRow[] }) {
   const byGames = [...rows].sort((a, b) => b.games - a.games);
   return (
-    <div className="player-card__champions">
+    <div className="full-card__champions">
       <Table
-        own="player-card__table"
+        own="full-card__table"
         label={WORDS.champions}
         rows={byGames}
         rowKey={(r) => r.champion}
         columns={[
-          { key: "champion", head: WORDS.champion, className: "player-card__name player-card__grow", headClass: "player-card__grow", cell: (r) => r.champion },
-          { key: "games", head: WORDS.games, figure: true, headClass: "player-card__col-games", cell: (r) => r.games },
-          { key: "record", head: WORDS.record, figure: true, className: "player-card__quiet", headClass: "player-card__col-aside player-card__quiet", cell: (r) => score([r.wins, r.losses]) },
-          { key: "average", head: WORDS.average, figure: true, className: "player-card__pts", headClass: "player-card__col-kda", cell: (r) => oneDecimal(r.average) },
+          { key: "champion", head: WORDS.champion, className: "full-card__name full-card__grow", headClass: "full-card__grow", cell: (r) => r.champion },
+          { key: "games", head: WORDS.games, figure: true, headClass: "full-card__col-games", cell: (r) => r.games },
+          { key: "record", head: WORDS.record, figure: true, className: "full-card__quiet", headClass: "full-card__col-aside full-card__quiet", cell: (r) => score([r.wins, r.losses]) },
+          { key: "average", head: WORDS.average, figure: true, className: "full-card__pts", headClass: "full-card__col-kda", cell: (r) => oneDecimal(r.average) },
         ]}
       />
     </div>

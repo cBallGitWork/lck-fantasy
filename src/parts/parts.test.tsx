@@ -184,7 +184,6 @@ test("a modal names itself, has ✕, and is a card or a sheet", () => {
   expect(out).toContain('aria-label="Create a league"');
   expect(out).toContain("modal__box--sheet");
   expect(out).toContain("✕");
-  expect(html(<Modal kind="card" title="Faker" onClose={() => {}}>x</Modal>)).toContain("modal__box--card");
 });
 
 test("a full modal is the full card's sheet: its top row holds the name it is given, then Close as a quiet key", () => {
@@ -193,7 +192,7 @@ test("a full modal is the full card's sheet: its top row holds the name it is gi
   expect(out).toContain('<div class="modal modal--full">');
   expect(out).toContain('<div class="modal__box modal__box--full" role="dialog" aria-modal="true" aria-label="T1 Faker">');
   expect(out).toContain('<div class="modal__top"><span class="modal__name"><b>T1 Faker</b></span><button type="button" class="outlined-key key-outlined outlined-key--quiet">Close <span aria-hidden="true">✕</span></button></div>');
-  expect(html(<Modal kind="card" title="Faker" onClose={onClose}>x</Modal>)).not.toMatch(/modal__top|modal--full/);
+  expect(html(<Modal kind="sheet" title="Faker" onClose={onClose}>x</Modal>)).not.toMatch(/modal__top|modal--full/);
 });
 
 test("a wide full modal is Compare's sheet, with a key of its own before Close in the phone's top row", () => {

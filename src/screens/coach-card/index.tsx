@@ -1,14 +1,12 @@
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
-import { useState } from "react";
 import { EVERYONE } from "../../fixtures/players";
 import { playerId, SIGNED_IN } from "../../fixtures/week3";
-import { Modal, NoSuchPage, PageFrame, useBackToOpener, useDevState } from "../../parts";
+import { Modal, NoSuchPage, PageFrame, PlayerName, useBackToOpener, useDevState } from "../../parts";
 import { cardFrom, PATHS, SCREEN_NAME, transfersSelling } from "../../paths";
 import { CoachCard } from "./CoachCard";
-import "./coach-card.css";
 import { FROM_PICK_TEAM, FROM_POINTS } from "./fixtures";
 import type { CoachCardData, CoachFrom, CoachTab } from "./types";
-import { cardTitle, WORDS } from "./words";
+import { WORDS } from "./words";
 
 /** The tab each opening starts on, as the picture draws it: History from Pick Team, This week from Points. */
 export const FIRST_TAB: Record<CoachFrom, CoachTab> = { pickTeam: "History", points: "This week" };
@@ -16,7 +14,7 @@ export const FIRST_TAB: Record<CoachFrom, CoachTab> = { pickTeam: "History", poi
 /** Where Sell goes: Transfers with the coach sold. */
 export const TRANSFER_OUT = transfersSelling("coach");
 
-/** The coach card as a page: the card over the page that opened it, its tabs working on the data. */
+/** The coach card as a page: a sheet over the page that opened it, the whole screen on a phone. */
 export function CoachCardPage({
   data,
   from,
@@ -31,11 +29,10 @@ export function CoachCardPage({
   onClose: () => void;
   onTransferOut?: () => void;
 }) {
-  const [tab, setTab] = useState<CoachTab>(initialTab);
   return (
     <PageFrame screen="coach-card" active={from} account={SIGNED_IN}>
-      <Modal kind="card" title={cardTitle(data.head.name)} onClose={onClose}>
-        <CoachCard data={data} from={from} tab={tab} onTab={setTab} onTransferOut={onTransferOut} />
+      <Modal kind="full" title={`${data.team} ${data.name}`} name={<PlayerName team={data.team} name={data.name} />} onClose={onClose}>
+        <CoachCard data={data} from={from} initialTab={initialTab} onTransferOut={onTransferOut} />
       </Modal>
     </PageFrame>
   );

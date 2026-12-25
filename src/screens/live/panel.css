@@ -168,9 +168,12 @@
       "tile icon who pts to"
       "tile icon line pts to";
     gap: var(--s-1) var(--s-2);
+    height: auto;
+    min-height: var(--m-live-rest-phone);
   }
   .live__now .live__row {
-    height: var(--m-live-row-phone);
+    height: auto;
+    min-height: var(--m-live-row-phone);
   }
   /* The rows are centred, so the tile is told the row's height, less its rule. */
   .live__row .live__tile {
@@ -195,7 +198,9 @@
   .live__pts small {
     font-size: var(--size-label);
   }
+  /* A long line takes a second one on the narrowest phones, and the row grows with it. */
   .live__line {
+    flex-wrap: wrap;
     font-size: var(--size-label);
   }
   .live__now .live__line b {

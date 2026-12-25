@@ -12,7 +12,7 @@
 <script src="../../approved/regions/badges.js"></script>
 <style>
 /* Series, in the reskin's look (look.md): the approved picture's facts (../../approved/series/), Home's parts.
-   A finished series on its first tab, Events; `?t=players` draws the second tab, Player stats.
+   A finished series on its first tab, Player stats; `?t=events` draws the second tab, Events.
    One design, two palettes. Both region blocks are Home's, whole; the few this page adds are at the foot of each. */
 html.lck {
   --ground: #1B1730;            /* violet-black, near the LCK's dark */
@@ -342,6 +342,160 @@ img, svg { display: block; }
   .foot nav { gap: 28px; }
   .foot nav a { display: flex; align-items: center; height: 44px; }
 }
+
+/* ---- the calmer page (Craig, 25 Dec 2026: a sea of text). Three reads: the score, the big figures by the centre, the rest quiet.
+   Both teams start at the centre and run outwards. */
+html.lck { --band: #4338A8; --band-ink: #FFFFFF; --strip: rgba(222, 225, 243, .14); --soft: #C3C7E2; }
+html.lec { --band: #0B1238; --band-ink: #FFFFFF; --strip: rgba(11, 18, 56, .17); --soft: #0B1238; }
+.sm { display: none; }
+.games { height: 64px; border-bottom: 0; }
+.game { flex: 0 1 auto; padding: 0 26px; }
+.game .wt { display: grid; place-items: center; width: 40px; height: 40px; background: var(--tc); box-shadow: inset 0 0 0 1px var(--bar-edge); }
+.game .wt img { width: 28px; height: 28px; }
+.game .lab { margin-right: 0; }
+.game .len { margin-left: 0; font-size: 20px; }
+.versus { margin-left: auto; border-left: 0; }
+/* the tabs stand on the band */
+.tabs { height: 48px; background: var(--band); color: var(--band-ink); border-bottom: 0; margin-bottom: 0; }
+.tab { margin-bottom: 0; border-bottom-width: 4px; }
+.tab.on { border-color: var(--band-ink); }
+/* Events */
+.ev { grid-template-columns: minmax(0, 1fr) 72px 196px 72px minmax(0, 1fr); min-height: 60px; }
+.ev .c { font-size: 16px; gap: 12px; }
+.mk { width: 36px; height: 36px; background: var(--band); color: var(--band-ink); }
+.fg { display: grid; place-items: center; background: var(--strip); font-family: Unbounded, sans-serif; font-weight: 500; font-size: 26px; line-height: 1; letter-spacing: -.03em; }
+.fg.top1 { font-weight: 900; }
+.fg.nil { font-weight: 300; font-size: 20px; }
+.ev .s, .ev .s.b { gap: 6px 22px; padding: 8px 0; }
+.ev .s.a, .cohd .s.a { flex-direction: row-reverse; padding-right: 18px; }
+.ev .s.b, .cohd .s.b { padding-left: 18px; }
+.n1 { display: inline-flex; align-items: center; gap: 6px; height: 28px; white-space: nowrap; font-size: 15px; line-height: 1; }
+.n1 i { width: 5px; height: 16px; box-shadow: 0 0 0 1px var(--bar-edge); }
+.n1 .code { font-weight: 500; }
+.n1 .pname { font-weight: 700; font-size: 14px; letter-spacing: -.02em; }
+.n1 b { font-weight: 800; font-size: 15px; }
+.n1.mine { margin: 0 -8px; padding: 0 8px; background: var(--lit); color: var(--lit-ink); }
+.n1.mine i { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5); }
+.cohd { display: grid; grid-template-columns: minmax(0, 1fr) 340px minmax(0, 1fr); align-items: center; height: 44px; margin-top: 24px; background: var(--strip); }
+.cohd .s { display: flex; align-items: center; }
+.cohd .lab { text-align: center; }
+.gq { display: grid; place-items: center; padding: 0 9px; height: 28px; white-space: nowrap; background: var(--sq); font-weight: 800; font-size: 14px; line-height: 1; }
+.ev .s.a:has(.gq), .ev .s.b:has(.gq) { column-gap: 8px; } .ev .s.a:has(.gq) { flex-direction: row; justify-content: flex-end; }
+/* Player stats: from the centre out, the total, his shirt, his name, his games */
+.st { grid-template-columns: minmax(0, 1fr) 84px 84px 84px minmax(0, 1fr); min-height: 68px; }
+.st.hd { min-height: 34px; background: var(--strip); }
+.st.hd .c, .st.hd .tt { background: none; }
+.st.ruled { border-top: 0; margin-top: 12px; border-bottom: 0; background: var(--bar); }
+.tt, .tt.a { background: var(--strip); border-left: 0; }
+.tot { font-size: 34px; }
+.half.a { flex-direction: row; } .half.a .who { order: 3; align-items: flex-end; padding-right: 14px; } .half.a .sh, .half.a .sh0 { order: 4; }
+.half.a .gc, .half.a .gh { order: 1; }
+.half.b .who { order: 2; padding-left: 14px; } .half.b .sh, .half.b .sh0 { order: 1; } .half.b .gc, .half.b .gh { order: 3; }
+.sh { flex: none; align-self: stretch; width: 64px; display: grid; place-items: center; background: var(--tc); box-shadow: inset 0 0 0 1px var(--bar-edge); }
+.sh img { width: 52px; height: 52px; } .sh0 { flex: none; width: 64px; }
+.st .pl > svg { display: none; }
+.st .pl { margin: 0; padding: 0; } .st .pl.mine { padding: 0 8px; } .half.a .pl.mine { margin-right: -8px; } .half.b .pl.mine { margin-left: -8px; }
+.eo { margin-left: 0; font-size: 13px; font-weight: 500; }
+.gc, .gh { width: 136px; grid-template-columns: minmax(0, 1fr) 34px; grid-template-rows: auto auto; row-gap: 5px; align-content: center; padding: 0 12px; }
+.gh { grid-template-rows: auto; } .gc { border-left: 0; }
+.gc .ch { font-weight: 500; font-size: 13px; color: var(--soft); } .gc .kda { grid-column: 1; grid-row: 2; justify-self: start; font-weight: 500; font-size: 13px; color: var(--soft); }
+.gc .p { grid-column: 2; grid-row: 1 / 3; height: 34px; min-width: 34px; }
+.gc .lines { grid-column: 1; grid-row: 1 / 3; gap: 6px; } .ln { width: 18px; height: 18px; }
+.gh .w { width: 34px; justify-self: end; }
+
+@media (max-width: 700px) {
+  .lg { display: none; } .sm { display: inline; }
+  .versus { border-bottom: 0; height: 54px; }
+  .games .game { flex: 1 1 50%; height: 52px; padding: 0 10px; gap: 8px; border: 0; background: var(--strip); }
+  .games .game + .game { border-left: 1px solid var(--rule); }
+  .game .lab { min-width: 0; } .game .wt { width: 32px; height: 32px; } .game .wt img { width: 24px; height: 24px; }
+  .game .len { font-size: 16px; } .game .lnk { margin-left: auto; font-size: 14px; }
+  .tabs { margin: 16px -16px 0; height: 48px; }
+  .ev { grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr) 48px; margin: 0 -16px; }
+  .ev .c { grid-column: 2 / 4; grid-row: 1; height: 44px; font-size: 15px; background: var(--strip); }
+  .ev .c .mk { background: var(--band); }
+  .fg { grid-row: 1; font-size: 20px; } .fg.a { grid-column: 1; } .fg.b { grid-column: 4; } .fg.nil { font-size: 17px; }
+  .ev .s.a { grid-column: 1 / 3; border-right: 1px solid var(--rule); } .ev .s.b { grid-column: 3 / 5; }
+  .ev .s.a, .ev .s.b { flex-direction: column; gap: 0; padding: 8px 12px; } .ev .s.a { align-items: flex-end; } .ev .s.b { align-items: flex-start; }
+  .ev .s:empty { padding: 0; }
+  .ev .s:has(.gq) { flex-direction: row; justify-content: flex-start; gap: 6px; } .ev .s.a:has(.gq) { justify-content: flex-end; }
+  .cohd { grid-template-columns: 1fr auto 1fr; margin: 20px -16px 0; height: 48px; background: var(--band); color: var(--band-ink); } .cohd .s.a { padding-right: 12px; } .cohd .s.b { padding-left: 12px; } .cohd .lab { font-size: 12px; }
+  .cohd .n1 { font-size: 13px; } .cohd .n1 .pname { font-size: 12px; }
+  .st { grid-template-columns: minmax(0, 1fr) 46px 30px 46px minmax(0, 1fr) 14px; min-height: 68px; }
+  .st.ruled { margin-top: 10px; }
+  .sh, .sh0 { display: none; } .tot { font-size: 24px; }
+  .half.a .who { padding-right: 8px; } .half.b .who { padding-left: 8px; }
+  .st .pl, .st .pl.mine { margin: 0; padding: 5px 5px; }
+  .half.a .pl { grid-template-areas: "code eo i" "name name i" "sum sum i"; grid-template-columns: 1fr auto auto; justify-items: end; }
+  .half.a .pl i { margin: 0 0 0 6px; }
+  .half.a .pl .pname, .half.a .pl .sum { text-align: right; }
+  .games { height: auto; }
+  .st { grid-template-columns: minmax(0, 1fr) 41px 28px 41px minmax(0, 1fr) 12px; }
+  .st .pl, .st .pl.mine { padding: 5px 4px; } .half.a .who { padding-right: 4px; } .half.b .who { padding-left: 4px; }
+  .st .pl .pname { font-size: 12px; letter-spacing: -.035em; overflow-wrap: normal; }
+  .half.a .pl i { margin-left: 5px; } .half.b .pl i { margin-right: 5px; }
+  .tot { font-size: 22px; } .tot.neg { padding: 3px 2px 4px; }
+  .cohd .n1 i { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5); }
+}
+/* no square behind a crest */
+.tile, .game .wt { background: none; box-shadow: none; }
+.tile { width: 150px; } .tile img { width: 150px; height: 150px; }
+.game .wt img { width: 36px; height: 36px; }
+@media (max-width: 700px) { .tile { width: 84px; } .tile img { width: 84px; height: 84px; } .game .wt img { width: 30px; height: 30px; } }
+/* the total: the figure alone, on the strip the spine stands on, the full height of the row */
+.st:not(.hd) .tt { background: var(--strip); align-self: stretch; }
+.st.ruled .tot { font-size: 30px; }
+.sum .off { opacity: .55; }
+/* three games: narrower cells */
+.gc .lines { flex-wrap: nowrap; }
+.three .gc .lines { gap: 3px; } .three .ln { width: 17px; height: 17px; }
+.offa > :nth-child(-n+3), .offb > :nth-child(n+5) { opacity: .55; }
+.three .st { grid-template-columns: minmax(0, 1fr) 80px 76px 80px minmax(0, 1fr); }
+.three .sh, .three .sh0 { width: 56px; } .three .sh img { width: 48px; height: 48px; }
+.three .gc, .three .gh { width: 108px; padding: 0 6px; column-gap: 4px; }
+.three .game { padding: 0 20px; } .three .game:first-child { padding-left: 0; }
+@media (max-width: 700px) {
+  .st { grid-template-columns: minmax(0, 1fr) 42px 28px 42px minmax(0, 1fr) 12px; }
+  .three .st { grid-template-columns: minmax(0, 1fr) 42px 28px 42px minmax(0, 1fr) 12px; }
+  .st .tot { font-size: 22px; } .st.ruled .tot { font-size: 20px; }
+  .half.a .who { padding-right: 6px; } .half.b .who { padding-left: 6px; }
+  .st .sum { font-size: 14px; }
+  .three .games .game, .three .games .game:first-child { flex: 1 1 33%; height: 72px; padding: 0 10px; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-content: center; gap: 6px 8px; }
+  .three .game .wt { justify-self: end; } .three .game .len { font-size: 15px; } .three .game .lnk { justify-self: end; }
+  .three .vod { display: none; } .three .game .out::after { margin-left: 0; padding: 0 6px; }
+}
+/* the players' reading, 25 Dec 2026: a closed row is his points alone; champion and K/D/A open under it, at every width */
+.gc.drop { opacity: 1; } .gc.drop .p, .sum .off, .offa > .p:nth-child(3), .offb > .p:nth-child(5) { background: none; color: var(--ink); font-weight: 500; text-decoration: line-through; text-decoration-thickness: 2px; opacity: .6; }
+.fg, .fg.top1 { font-family: inherit; font-size: 24px; font-weight: 600; } .fg.top1 { font-weight: 800; } .fg.nil { font-size: 20px; font-weight: 500; color: color-mix(in srgb, var(--ink) 70%, transparent); }
+@media (min-width: 701px) {
+  .st, .three .st { position: relative; grid-template-columns: minmax(0, 1fr) 88px 84px 88px minmax(0, 1fr); padding: 0 36px; min-height: 64px; }
+  .st.hd { min-height: 36px; }
+  .sh, .sh0, .three .sh, .three .sh0 { width: 64px; } .three .sh img { width: 52px; height: 52px; }
+  .gc, .gh, .three .gc, .three .gh { display: grid; width: 72px; padding: 0; grid-template-columns: 1fr; grid-template-rows: auto; justify-items: center; }
+  .gc .ch, .gc .kda, .gc .lines { display: none; }
+  .gc .p { grid-column: 1; grid-row: 1; width: 48px; height: 36px; font-size: 19px; }
+  .st .pl { font-size: 18px; } .st .pl i { height: 20px; }
+  .st .arw { display: block; position: absolute; right: 12px; top: 50%; margin-top: -13px; font-weight: 800; font-size: 22px; line-height: 1; }
+  .st.open .arw { transform: rotate(90deg); }
+  .st.open, .st.open + .more { background: var(--strip); } .st.open { border-bottom: 0; }
+  .more { display: block; padding: 0 0 14px; border-bottom: 1px solid var(--rule); }
+  .ml { display: grid; grid-template-columns: 1fr 76px 48px 84px 48px 76px 1fr; column-gap: 20px; align-items: center; height: 44px; width: 760px; margin: 0 auto; border-top: 1px solid var(--rule); }
+  .ml.hd { height: 26px; border-top: 0; } .ml .lab { text-align: center; }
+  .ml .ch { font-weight: 600; font-size: 16px; } .ml .ch:first-child { text-align: right; } .ml .p { height: 32px; }
+}
+html.lec .gc.drop .p, html.lec .sum .off, html.lec .offa > .p:nth-child(3), html.lec .offb > .p:nth-child(5) { opacity: .85; }
+@media (max-width: 700px) {
+  .games .versus { display: none; } .games { padding-top: 14px; }
+  .games .game .len { font-size: 15px; } .games .game .lab { flex: none; }
+  .st.hd { display: grid; min-height: 26px; } .st.hd .gh { display: none; }
+  .st.hd .tt.a { grid-column: 2; } .st.hd .c { grid-column: 3; } .st.hd .tt.b { grid-column: 4; }
+  .st.hd .tt { display: grid; place-items: center; padding: 0; } .st.hd .lab { font-size: 11px; white-space: nowrap; letter-spacing: 0; }
+  .st .sum { display: flex; gap: 3px; margin-top: 2px; }
+  .mb { display: grid; place-items: center; width: 25px; height: 20px; background: var(--sq); font-weight: 800; font-size: 13px; line-height: 1; }
+  .pl.mine .mb:not(.off) { background: rgba(0, 0, 0, .35); } html.lec .pl.mine .mb:not(.off) { background: rgba(255, 255, 255, .22); } .pl.mine .mb.off { color: inherit; }
+  .fg, .fg.top1 { font-size: 20px; } .fg.nil { font-size: 18px; }
+  .ml .ch:first-child { text-align: right; } .more { padding-left: 12px; }
+}
 </style>
 </head>
 <body>
@@ -364,9 +518,9 @@ img, svg { display: block; }
 <script>
 (function () {
   const H = window.HOME, D = H.data, lck = H.region === "lck";
-  const TAB = new URLSearchParams(location.search).get("t") === "players" ? "players" : "events";
+  const TAB = new URLSearchParams(location.search).get("t") === "events" ? "events" : "players";
   const col = (t) => H.teamColour[t];
-  const page = (lec, tab) => "page.html" + (lec || tab === "players" ? "?" : "") + [lec ? "r=lec" : "", tab === "players" ? "t=players" : ""].filter(Boolean).join("&");
+  const page = (lec, tab) => "page.html" + (lec || tab === "events" ? "?" : "") + [lec ? "r=lec" : "", tab === "events" ? "t=events" : ""].filter(Boolean).join("&");
   const fmt = (x) => String(x).replace("-", "−");
   const sum = (xs) => xs.reduce((s, x) => s + x, 0);
 
@@ -408,6 +562,13 @@ img, svg { display: block; }
           ["bot", "Caliste", [["Ezreal", 6, 2, 4, 1, 1, 0, 0, 0], ["Zeri", 6, 2, 2, 0, 1, 0, 0, 0]]],
           ["sup", "Busio", [["Braum", 0, 5, 6, 0, 0, 0, 0, 0], ["Alistar", 0, 5, 5, 0, 0, 0, 0, 0]]]] } },
   }[H.region];
+  // `?g=3`: the same two teams going to three. The loser takes game 2, whose kills are the other side's deaths.
+  if (new URLSearchParams(location.search).get("g") === "3") {
+    const lost = [["Ambessa", 1, 3, 2, 0, 0, 0, 0, 0], ["Wukong", 1, 4, 3, 0, 0, 0, 0, 0], [lck ? "Ahri" : "Orianna", 3, 2, 3, 0, 0, 0, 0, 0], ["Jhin", 2, 3, 2, 1, 0, 0, 0, 0], [lck ? "Rakan" : "Rell", 0, 4, 6, 0, 0, 0, 0, 0]];
+    const took = [[lck ? "Renekton" : "Rumble", 4, 1, 7, 1, 0, 0, 0, 0], [lck ? "Vi" : "Maokai", 3, 1, 10, 0, 0, 1, 0, 0], [lck ? "LeBlanc" : "Sylas", 5, 2, 6, 1, 1, 0, 0, 0], ["Corki", 4, 1, 8, 0, 0, 0, 0, 0], ["Poppy", 0, 2, 13, 0, 0, 0, 0, 0]];
+    S.games.splice(1, 0, { w: S.b, len: "34:18" });
+    [[S.a, lost, [0, 0, 0, 0, 0]], [S.b, took, [1, 1, 1, 0, 0]]].forEach(([t, gs, co]) => { S[t].p.forEach((p, i) => p[2].splice(1, 0, gs[i])); S[t].coach[1].splice(1, 0, co); });
+  }
   // Yours: the starters and the coach of the team Home and Pick Team hold (shared.js).
   const MINE = D.lineup.map((p) => p.name);
 
@@ -492,7 +653,7 @@ img, svg { display: block; }
 
   const top = `<header class="top">
     <a class="mark" href="#">Flol</a>
-    <nav class="nav">${D.nav.map((n) => `<a href="#"${n === "Schedule" ? ' class="on"' : ""}>${n}</a>`).join("")}</nav>
+    <nav class="nav">${D.nav.map((n) => (n === "Schedule" ? D.league : n)).concat(["Rules"]).map((n) => `<a href="#"${n === D.league ? ' class="on"' : ""}>${n}</a>`).join("")}</nav>
     <span class="gap"></span>
     <div class="region" role="group" aria-label="Region"><a href="${page(false, TAB)}"${lck ? ' class="on"' : ""}>${window.regionBadge("LCK", 24)}LCK</a><a href="${page(true, TAB)}"${lck ? "" : ' class="on"'}>${window.regionBadge("LEC", 24)}LEC</a></div>
     <a class="acct" href="#"><span>${D.account}</span><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path fill="currentColor" d="M0 0h10L5 7z"/></svg></a>
@@ -511,10 +672,10 @@ img, svg { display: block; }
   </section>`;
 
   // A cell a game: who won, how long, its VOD on lolesports. Then You beside the Average.
-  const game = (g, i) => `<div class="game"><span class="lab">Game ${i + 1}</span><i class="gi" style="background:${col(g.w)}"></i>${crest(g.w)}<span class="won">${g.w} won</span><span class="len">${g.len}</span><a class="lnk out" href="#">VOD</a></div>`;
+  const game = (g, i) => `<div class="game"><span class="lab"><span class="lg">Game </span><span class="sm">G</span>${i + 1}</span><span class="wt" style="--tc:${col(g.w)}" role="img" aria-label="${g.w} won"><img src="${H.crest(g.w)}" alt=""></span><span class="len">${g.len}</span><a class="lnk out" href="#" aria-label="VOD, game ${i + 1}"><span class="vod">VOD</span></a></div>`;
   const games = `<div class="games">${S.games.map(game).join("")}<div class="versus"><span class="you"><span class="lab">You</span><b>${YOU}</b></span><span class="lab">Average</span><b>${S.average}</b></div></div>`;
 
-  const tabs = `<nav class="tabs" aria-label="Series">${[["events", "Events"], ["players", "Player stats"]].map((t) => `<a class="tab${t[0] === TAB ? " on" : ""}" href="${page(!lck, t[0])}"${t[0] === TAB ? ' aria-current="page"' : ""}>${t[1]}</a>`).join("")}</nav>`;
+  const tabs = `<nav class="tabs" aria-label="Series">${[["players", "Player stats"], ["events", "Events"]].map((t) => `<a class="tab${t[0] === TAB ? " on" : ""}" href="${page(!lck, t[0])}"${t[0] === TAB ? ' aria-current="page"' : ""}>${t[1]}</a>`).join("")}</nav>`;
   const sides = `<div class="sides" aria-hidden="true"><i style="--tc:${col(S.a)}"></i><i style="--tc:${col(S.b)}"></i></div>`;
 
   // Events (the first tab): a row a scoring line somebody earned, as FPL lists a finished match's. A name once, with its
@@ -523,14 +684,17 @@ img, svg { display: block; }
   const EV = [["fb", "First blood", (x) => x[6]], ["solo", "Solo kills", (x) => x[5]], ["steal", "Steals", (x) => x[8]], ["multi", "Quadras", (x) => (x[7] === 1 ? 1 : 0)], ["multi", "Pentas", (x) => (x[7] === 2 ? 1 : 0)], ["gold", "Gold lead at 15", (x) => x[4]], ["none", "Deathless", (x) => (x[2] === 0 ? 1 : 0)]];
   const CL = [["tower", "First tower"], ["drake", "Most drakes"], ["baron", "Most barons"], ["elder", "Most elders"], ["quick", "Quick win"]];
   function events() {
-    const e1 = (chip, more, co) => `<span class="e1${co ? " co" : ""}">${chip}${more ? `<span class="gms">${more}</span>` : ""}</span>`;
-    const who = (code) => { const u = S[code];
-      return [...EV.map(([, , f]) => u.p.map((p) => [p, sum(p[2].map((g) => (g ? f(g) : 0)))]).filter((x) => x[1] > 0).map(([p, n]) => e1(pl(code, p[0], p[1]), n > 1 ? `<span>(${n})</span>` : "")).join("")),
-        ...CL.map((_, j) => { const gs = S.games.map((_, i) => (u.coach[1][i] && u.coach[1][i][j] ? `<span>Game ${i + 1}</span>` : "")).join(""); return gs && e1(pl(code, "coach", u.coach[0]), gs, true); })]; };
-    const a = who(S.a), b = who(S.b), W = [...EV, ...CL];
-    let ruled = false;
-    return W.map(([id, word], k) => { if (!a[k] && !b[k]) return ""; const rule = k >= EV.length && !ruled; if (rule) ruled = true;
-      return `<div class="ev${rule ? " ruled" : ""}"><div class="s a">${a[k] || dash}</div><div class="c">${mk(id)}<span>${word}</span></div><div class="s b">${b[k] || dash}</div></div>`; }).join("");
+    const n1 = (code, p, n) => `<span class="n1${MINE.includes(p) ? " mine" : ""}"><i style="background:${col(code)}"></i><span class="code">${code}</span><span class="pname">${p}</span>${n > 1 ? `<b>×${n}</b>` : ""}</span>`;
+    const fig = (n, other, side) => `<span class="fg ${side}${n ? "" : " nil"}${n > other ? " top1" : ""}">${n}</span>`;
+    const row = (id, word, na, nb, a, b) => `<div class="ev"><div class="s a">${a}</div>${fig(na, nb, "a")}<div class="c">${mk(id)}<span>${word}</span></div>${fig(nb, na, "b")}<div class="s b">${b}</div></div>`;
+    const who = (code, f) => S[code].p.map((p) => [p[1], sum(p[2].map((g) => (g ? f(g) : 0)))]).filter((x) => x[1] > 0).sort((x, y) => y[1] - x[1]);
+    const names = (code, xs) => xs.map(([p, n]) => n1(code, p, n)).join("");
+    const evs = EV.map(([id, word, f]) => { const a = who(S.a, f), b = who(S.b, f); if (!a.length && !b.length) return "";
+      return row(id, word, sum(a.map((x) => x[1])), sum(b.map((x) => x[1])), names(S.a, a), names(S.b, b)); }).join("");
+    const gms = (code, j) => S.games.map((_, i) => (S[code].coach[1][i] && S[code].coach[1][i][j] ? i + 1 : 0)).filter(Boolean);
+    const sq = (xs) => xs.map((x) => `<span class="gq">Game ${x}</span>`).join("");
+    const cos = CL.map(([id, word], j) => { const a = gms(S.a, j), b = gms(S.b, j); return a.length || b.length ? row(id, word, a.length, b.length, sq(a), sq(b)) : ""; }).join("");
+    return evs + `<div class="cohd"><div class="s a">${n1(S.a, S[S.a].coach[0], 1)}</div><span class="lab">Coaches</span><div class="s b">${n1(S.b, S[S.b].coach[0], 1)}</div></div>` + cos;
   }
 
   // Player stats (the second tab): a row a role. The left team: the player, a cell a game, the series total; the right
@@ -541,25 +705,27 @@ img, svg { display: block; }
     const cell = (r, i) => { const g = r.gs[i];
       const what = r.rl === "coach" ? `<span class="lines">${g ? g.map((x, j) => (x ? ln(CL[j][0], CL[j][1]) : "")).join("") : dash}</span>` : `<span class="ch">${g[0]}</span>${kda(g)}`;
       return `<div class="gc${r.c.includes(i) ? "" : " drop"}">${what}${p(r, i)}</div>`; };
-    const half = (m, r, side) => { const inOrder = r.ps.map((x, i) => (x === null ? "" : `G${i + 1} ${fmt(x)}`)).filter(Boolean).join(" · ");
+    const half = (m, r, side) => { const inOrder = r.ps.map((x, i) => (x === null ? "" : `<span class="mb${r.c.includes(i) ? "" : " off"}">${fmt(x)}</span>`)).filter(Boolean).join("");
       const eo = (c) => `<span class="eo ${c}" title="Effective ownership" aria-label="Effective ownership ${S.eo[r.nm]}%">${S.eo[r.nm]}%</span>`;
       const who = `<div class="who">${pl(m.code, r.rl, r.nm, `${eo("tight")}<span class="sum">${inOrder}</span>`)}${eo("wide")}</div>`, gs = S.games.map((_, i) => cell(r, i)).join("");
-      return `<div class="half ${side}">${who}${gs}</div>`; };
+      return `<div class="half ${side}">${who}<span class="sh" style="--tc:${col(m.code)}"><img src="${H.shirt(m.code)}" alt=""></span>${gs}</div>`; };
     const tot = (r, side) => `<div class="tt ${side}"><span class="tot${r.total < 0 ? " neg" : ""}">${fmt(r.total)}</span>${r.sw ? `<small>${r.sw > 0 ? "W +3" : "L −1"}</small>` : ""}</div>`;
     const spine = (rl) => `<div class="c">${role(rl, 26)}<span class="lab">${H.ROLE_NAME[rl]}</span></div>`;
     // the phone's opened row: a line a game, both teams about the game, under the heads K D A
-    const more = (ra, rb) => `<div class="more"><div class="ml hd"><span></span><span class="lab">K D A</span><span></span><span></span><span></span><span class="lab">K D A</span><span></span></div>${S.games.map((_, i) => `<div class="ml"><span class="ch">${ra.gs[i][0]}</span>${kda(ra.gs[i])}${p(ra, i)}<span class="lab">G${i + 1}</span>${p(rb, i)}${kda(rb.gs[i])}<span class="ch">${rb.gs[i][0]}</span></div>`).join("")}</div>`;
+    const more = (ra, rb) => `<div class="more"><div class="ml hd"><span></span><span class="lab">K D A</span><span></span><span></span><span></span><span class="lab">K D A</span><span></span></div>${S.games.map((_, i) => `<div class="ml${ra.c.includes(i) ? "" : " offa"}${rb.c.includes(i) ? "" : " offb"}"><span class="ch">${ra.gs[i][0]}</span>${kda(ra.gs[i])}${p(ra, i)}<span class="lab">G${i + 1}</span>${p(rb, i)}${kda(rb.gs[i])}<span class="ch">${rb.gs[i][0]}</span></div>`).join("")}</div>`;
     const row = (ra, rb, ruled) => { const open = ra.rl === "mid";
       return `<div class="st${ruled ? " ruled" : ""}${open ? " open" : ""}">${half(A, ra, "a")}${tot(ra, "a")}${spine(ra.rl)}${tot(rb, "b")}${half(B, rb, "b")}<span class="arw" aria-hidden="true">›</span></div>${open ? more(ra, rb) : ""}`; };
-    const gh = (code, side) => `<div class="half ${side}"><div class="who"></div>${S.games.map((g, i) => `<div class="gh"><span class="lab">Game ${i + 1}</span><span class="lab">K D A</span><span class="w ${g.w === code ? "won" : "lost"}" aria-label="${g.w === code ? "Won" : "Lost"}">${g.w === code ? "W" : "L"}</span></div>`).join("")}</div>`;
-    const hd = `<div class="st hd">${gh(S.a, "a")}<div class="tt a"><span class="lab">Series</span></div><div class="c"></div><div class="tt b"><span class="lab">Series</span></div>${gh(S.b, "b")}</div>`;
+    const gh = (code, side) => `<div class="half ${side}"><div class="who"></div><span class="sh0"></span>${S.games.map((g, i) => `<div class="gh"><span class="lab">Game ${i + 1}</span></div>`).join("")}</div>`;
+    const hd = `<div class="st hd">${gh(S.a, "a")}<div class="tt a"><span class="lab">Best 2</span></div><div class="c"></div><div class="tt b"><span class="lab">Best 2</span></div>${gh(S.b, "b")}</div>`;
     return hd + A.rows.map((r, i) => row(r, B.rows[i])).join("") + row(A.coach, B.coach, true);
   }
 
+  document.getElementById("page").classList.toggle("three", S.games.length === 3);
   document.getElementById("page").innerHTML = top + head
     + `${sides}<main class="main">${games}${tabs}<section class="board" aria-label="${TAB === "events" ? "Events" : "Player stats"}">${TAB === "events" ? events() : players()}</section></main>`
     + `<footer class="foot"><p>${H.riot}</p><nav aria-label="Flol"><a href="#">Help</a><a href="#">Privacy</a><a href="#">Terms</a></nav></footer>`;
 })();
 </script>
+<script src="../menu.js"></script>
 </body>
 </html>

@@ -15,12 +15,12 @@ export interface When {
   local: string;
 }
 
-/** A player's points in a series; `captain` when he took the multiplier, with his points before it. */
+/** A player's points in a series; `captain` when he took the multiplier, with his points before it, and the multiplier where it isn't the season's own, as under Double Captain. */
 export interface SeriesPlayer {
   name: string;
   team: TeamCode;
   points: number;
-  captain?: { before?: number };
+  captain?: { before?: number; by?: number };
 }
 
 /** A followed manager's points at the end of a series, his players in role order. */
@@ -34,7 +34,8 @@ export interface SeriesItem {
   score: Score;
   bigCaptain?: boolean;
   players: SeriesPlayer[];
-  ended: When;
+  /** Unset until its end is stored. */
+  ended?: When;
 }
 
 export interface Swap {
@@ -99,8 +100,8 @@ export interface ReceivedCheer {
 }
 
 export interface FollowingData {
-  /** The gameweek cheers and jeers are sent and parked for. */
-  week: number;
+  /** The gameweek cheers and jeers are sent and parked for; unset before the first deadline. */
+  week?: number;
   feed: FeedWeek[];
   requests: Manager[];
   cheers: ReceivedCheer[];
@@ -118,7 +119,7 @@ export interface FollowingData {
 /** Swaps a deadline row lists before `+ 2 more` (the picture). */
 export const SWAPS_SHOWN = 3;
 
-/** `Bench Boost, 5 transfers, −18 pts`, `2 transfers, −6 pts`, `no transfers`. */
+/** `Double Captain, 5 transfers, −18 pts`, `2 transfers, −6 pts`, `no transfers`. */
 export function movesSummary(item: DeadlineItem): string {
   const transfers = item.transfers === 0 ? WORDS.noTransfers : transferCount(item.transfers);
   return [item.buff?.name, transfers, item.hit ? hitPts(item.hit) : undefined].filter(Boolean).join(", ");
@@ -126,7 +127,7 @@ export function movesSummary(item: DeadlineItem): string {
 
 /** The Captain's sum, written once by his total: `(12 × 1.5)`; none for anyone else, or where his points before it aren't held. */
 export function captainNote(p: SeriesPlayer, multiplier: number): string | undefined {
-  return p.captain?.before === undefined ? undefined : captainSum(p.captain.before, multiplier);
+  return p.captain?.before === undefined ? undefined : captainSum(p.captain.before, p.captain.by ?? multiplier);
 }
 
 /** A deadline has a row only where the manager made a transfer or played a buff (What binds 7; spec/14). */
@@ -147,7 +148,7 @@ export function receiverLine(data: FollowingData, manager: Manager): string {
     ?.items.find((i): i is DeadlineItem => i.kind === "deadline" && i.manager.id === manager.id);
   const points = data.receivers[manager.id]?.pointsSoFar;
   const soFar = [points !== undefined && ptsSoFar(points), moves && movesSummary(moves)].filter(Boolean).join(", ");
-  return [weekName(data.week), soFar].filter(Boolean).join(DOT);
+  return [data.week !== undefined && weekName(data.week), soFar].filter(Boolean).join(DOT);
 }
 
 // The page's controls, each a step from one FollowingData to the next.

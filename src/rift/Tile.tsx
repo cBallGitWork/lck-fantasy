@@ -29,12 +29,10 @@ interface TileProps {
   price?: ReactNode;
   /** A `×` at the card's top left: tapping the tile sells him (front door). */
   sell?: boolean;
-  /** The week's points, in the dark band under the name (Points, Perfect game). */
+  /** The week's points, in the dark band under the name. */
   points?: ReactNode;
   /** The band's line: the week's fixtures (Pick Team), or each series' points under the points. */
   line?: ReactNode;
-  /** The line shown whole, wrapping where the tile is too narrow, never cut with `…`, which is for long names (Perfect game, approved/perfect-game/1440.png). */
-  wholeLine?: boolean;
   /** On a phone's Rift, his points and line in the room the points have alone, under a smaller shirt (Points). */
   snug?: boolean;
   selected?: boolean;
@@ -99,7 +97,7 @@ export function Tile(p: TileProps) {
         <Cake name={p.name} />
       </div>
       {p.points !== undefined && <div className="tile__points num">{p.points}</div>}
-      {p.line !== undefined && <div className={cx("tile__line quiet", p.points === undefined && "tile__line--fixtures", p.wholeLine && "tile__line--whole")}>{p.line}</div>}
+      {p.line !== undefined && <div className={cx("tile__line quiet", p.points === undefined && "tile__line--fixtures")}>{p.line}</div>}
     </div>
   );
 }

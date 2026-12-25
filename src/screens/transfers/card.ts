@@ -14,18 +14,22 @@ interface SeasonLines {
   firstBlood: number;
 }
 
-/** One person's card figures, as data from the backend (#36 until then). */
+/** One person's card figures, as data from the backend. */
 export interface CardFacts {
   /** How many of his role his ranks are among. */
   among: number;
-  pointsRank: number;
-  ownedRank: number;
+  /** No rank before he has the figure. */
+  pointsRank: number | null;
+  ownedRank: number | null;
   /** His price's last move, in won: above zero a rise; none before it first moves. */
   priceMoveWon?: number;
   /** The players' scoring lines; none for a coach. */
   season?: SeasonLines;
-  /** His last 3 series, oldest first: his points and who against. */
-  last3: { points: number; opponent: string }[];
+  /** His last 3 series, oldest first: his points and who against. On the server these and his next 3 are read as he is tapped. */
+  last3?: readonly { points: number; opponent: string }[];
   /** His next 3 series: who against and the day. */
-  next3: { opponent: string; day: string }[];
+  next3?: readonly { opponent: string; day: string }[];
 }
+
+/** His last 3 and next 3 series, read as he is tapped. */
+export type CardSeriesFacts = Pick<CardFacts, "last3" | "next3">;

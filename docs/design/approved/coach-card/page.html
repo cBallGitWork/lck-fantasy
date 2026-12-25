@@ -618,6 +618,18 @@ html.lck { --yours: rgba(222, 225, 243, .15); --sq: #0E0B1D; } html.lec { --your
   .pc-acts .lnk { position: relative; margin-left: auto; margin-right: 4px; font-size: 15px; }
   .pc-acts .lnk::before { content: ""; position: absolute; inset: -10px -8px; }
 }
+
+/* Breaking the page up, as Points and Home (Craig, 25 Dec 2026): a section's head on a solid band, a group inside
+   it on a tinted strip. */
+html.lck { --band: #4338A8; --band-ink: #FFFFFF; --strip: rgba(222, 225, 243, .14); }
+html.lec { --band: #0B1238; --band-ink: #FFFFFF; --strip: rgba(11, 18, 56, .17); }
+.pc-sh { display: flex; align-items: center; height: 44px; min-height: 0; padding: 0 16px; background: var(--band); color: var(--band-ink); font-size: 18px; }
+.pc-sh { justify-content: space-between; align-items: center; margin-bottom: 6px; } .pc-sh .ph { font-size: 18px; }
+.pc-lines .pc-sh { margin-bottom: 6px; } .wkb { background: var(--strip); }
+@media (max-width: 700px) {
+  .pc-sh, .pc-lines .pc-sh { margin: 24px -16px 6px; padding: 0 16px; } .pc-lines { border-top: 0; }
+}
+@media (max-width: 700px) { .nav { grid-template-columns: repeat(3, 1fr) !important; } }
 </style>
 </head>
 <body>
@@ -912,5 +924,6 @@ html.lck { --yours: rgba(222, 225, 243, .15); --sq: #0E0B1D; } html.lec { --your
   window.addEventListener("resize", fit);
 })();
 </script>
+<script src="../menu.js"></script>
 </body>
 </html>

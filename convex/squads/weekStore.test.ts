@@ -360,7 +360,7 @@ describe("buffs (spec/06)", () => {
     await pass(1);
     expect(await read(1)).toEqual(played);
     expect((await read(2))!).toEqual({ ...played!, armband: { captain: "Faker" } });
-    await buff(2, "Bench Boost");
+    await buff(2, "Remake");
     await confirm(2, [clozer, scout]);
     expect((await read(2))!.armband).toEqual({ captain: "Faker" });
     const rows = await t.run((ctx) => ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", 2)).collect());
@@ -368,16 +368,17 @@ describe("buffs (spec/06)", () => {
   });
 
   test("one buff a gameweek, one of each a split, and one already used is refused", async () => {
-    const { buff, pass, t, entry } = await world();
-    await buff(1, "Bench Boost");
-    expect(await refusal(buff(1, "Double Captain"))).toEqual({ rule: "buff", problems: [{ rule: "oneBuffPerGameweek", playedBuffId: "Bench Boost" }] });
+    const { buff, pass, t, entry } = await world(season([1, 1, 1]));
     await pass(1);
-    expect(await refusal(buff(2, "Bench Boost"))).toEqual({ rule: "buff", problems: [{ rule: "noneLeftThisSplit", perSplit: 1 }] });
-    expect(await refusal(buff(2, "Wildcard"))).toEqual({ rule: "noSuchBuff", buff: "Wildcard" });
-    expect(await refusal(buff(2, null))).toEqual({ rule: "noBuffPlayed" });
     await buff(2, "Double Captain");
+    expect(await refusal(buff(2, "Remake"))).toEqual({ rule: "buff", problems: [{ rule: "oneBuffPerGameweek", playedBuffId: "Double Captain" }] });
+    await pass(2);
+    expect(await refusal(buff(3, "Double Captain"))).toEqual({ rule: "buff", problems: [{ rule: "noneLeftThisSplit", perSplit: 1 }] });
+    expect(await refusal(buff(3, "Bench Boost"))).toEqual({ rule: "noSuchBuff", buff: "Bench Boost" });
+    expect(await refusal(buff(3, null))).toEqual({ rule: "noBuffPlayed" });
+    await buff(3, "Remake");
     const plays = await t.run((ctx) => ctx.db.query("buffPlays").withIndex("by_entry", (q) => q.eq("entry", entry)).collect());
-    expect(plays.map((play) => [play.gameweek, play.buff])).toEqual([[1, "Bench Boost"], [2, "Double Captain"]]);
+    expect(plays.map((play) => [play.gameweek, play.buff])).toEqual([[2, "Double Captain"], [3, "Remake"]]);
   });
 });
 
@@ -432,7 +433,7 @@ describe("two regions keep separate squads (spec/16)", () => {
 describe("the account is the sign-in's, never the call's (spec/09-onboarding.md:23)", () => {
   test("SQ-809: signed in as Jun, a Save sent with Minji's account is refused and her lineup stays as it was", async () => {
     const { t, t1, read } = await world();
-    const team = { ...LCK, squad: SQUAD, favouriteTeam: t1, country: "KR", agreedVersion: AGREED_VERSION };
+    const team = { ...LCK, squad: SQUAD, favouriteTeam: t1, country: "South Korea", agreedVersion: AGREED_VERSION };
     const jun = t.withIdentity({ subject: "jun" });
     await jun.mutation(api.signIn.store.saveNewTeam, { ...team, teamName: "Jun FC" });
     const minjis = await read(1);

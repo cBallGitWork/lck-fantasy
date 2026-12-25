@@ -128,7 +128,6 @@ test("the links and tabs drawn under 24px on the desk are hit at 24 (plate.md, A
   // Fixtures (Home, Points, Pick Team), Star and Flop, the names on Stats,
   // Series, Following and Price changes, and Help's pager.
   for (const [file, pattern] of [
-    ["parts/display/SeriesList.tsx", /className="series-list__go hover-line hit-target"/],
     ["screens/home/columns.tsx", /className="home__feed-key link-go key-bare hit-target"/],
     ["screens/stats/StatsPage.tsx", /className="stats__name hover-line hit-target"/],
     ["screens/series/Board.tsx", /<GoLink go=\{cardGo\(person.id, coach\)\} className="hit-target series__chip"/],
@@ -168,6 +167,7 @@ const PAIRS = [
   ["warnInk", "warn"],
   ["plateInk", "screen"],
   ["onTilePlate", "tilePlate"],
+  ["bandInk", "band"],
 ] as const;
 
 describe.each(Object.keys(leagues))("in the %s's colours", (name) => {
@@ -208,6 +208,14 @@ describe.each(Object.keys(leagues))("in the %s's colours, on the quiet tint", (n
       const tint = laidOver(theirs.bar, ground);
       expect(contrast(laidOver(theirs.offOnBar, tint), tint)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+  test("words on a group's strip read at 4.5:1 or more, at each end of the ground", () => {
+    for (const ground of stops(theirs.ground)) {
+      const strip = laidOver(theirs.strip, ground);
+      expect(contrast(theirs.ink, strip)).toBeGreaterThanOrEqual(4.5);
+    }
+    // The LEC's quiet navy falls short there, so quiet words on a strip are drawn in ink.
+    expect(code(join(SRC, "parts/frame/Band.css"))).toMatch(/\.strip \{\s*--quiet: var\(--ink\);/);
   });
   test("the quiet square is never white, and a game's W or L reads on it as large text, at 3:1 or more (plate.md, Accessibility)", () => {
     const letter = code(join(SRC, "screens/points/PointsSeries.css")).match(/\.points__game-result \{([^}]*)\}/)![1]!;

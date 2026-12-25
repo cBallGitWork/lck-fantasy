@@ -17,7 +17,6 @@
     "transfers": { "freePerGameweek": 1, "bankCap": 3, "hitPoints": 6, "freeAfterUnlimited": 3, "reopenDays": 14, "loadingMinutes": 60 },
     "carryMultiplier": 1.5,
     "buffs": [
-      { "name": "Bench Boost", "effect": "benchBoost", "perSplit": 1 },
       { "name": "Double Captain", "effect": "doubleCaptain", "multiplier": 2, "perSplit": 1 },
       { "name": "Remake", "effect": "freeTransfers", "perSplit": 1 }
     ],
@@ -26,6 +25,8 @@
     "leagueNameMax": 30,
     "privateLeagueSize": null,
     "followCap": 50,
+    "bigCaptainPoints": 20,
+    "cheerLines": { "blankPoints": 2, "flopPoints": 2, "bandShare": 0.1 },
     "signUpOpen": false,
     "overallSplits": false,
     "leagueTablePage": { "pageSize": 50, "top": 5, "around": 2 },

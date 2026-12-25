@@ -5,6 +5,9 @@ import { alerts } from "./admin/alertTables";
 import { TEST_MANAGER_STYLES } from "./admin/testManagers";
 import { gamePages, games, rawRow } from "./feeds/gameTables";
 import { liveFrames, scheduledSeries } from "./feeds/liveTables";
+import { cheerLines, cheers } from "./following/cheerTables";
+import { SCORE_BANDS } from "./following/fit";
+import { blocks, follows } from "./following/followTables";
 import { deadlineTiers, priceMoves, tierName } from "./gameweeks/deadlineTables";
 import { seriesPoints, weekStats } from "./gameweeks/weekStatsTable";
 import { overallGroups } from "./leagues/groupsTable";
@@ -21,6 +24,9 @@ const playerRole = literals(PLAYER_ROLES);
 
 /** A final series as a gameweek's stored points count it. */
 export const countedSeries = v.object({ series: v.id("series"), version: v.number() });
+
+/** Where a manager's score sits among a gameweek's (convex/following/fit.ts, `bandCuts`). */
+export const scoreBandValue = literals(SCORE_BANDS);
 
 /** A gameweek's state (docs/data-model.md, Gameweeks). */
 export const gameweekState = literals(["toCome", "live", "final"]);
@@ -233,6 +239,13 @@ export default defineSchema({
     transfers: v.optional(v.number()),
     captainPoints: v.optional(v.number()),
     teamValue: v.optional(v.number()),
+    /** Places gained (+) or lost on Overall's season table that week, and where the score sits among everyone's, kept as
+     *  the gameweek turns final (convex/following/weekMoves.ts); unset until then, and on one stored before they were kept. */
+    rankMove: v.optional(v.number()),
+    band: v.optional(scoreBandValue),
+    /** The place on Overall's season table after the week, and among the week's own points: a profile's History. Kept with the move. */
+    rank: v.optional(v.number()),
+    weekRank: v.optional(v.number()),
   })
     .index("by_entry", ["entry", "gameweek"])
     .index("by_gameweek", ["season", "gameweek", "entry"]),
@@ -268,7 +281,8 @@ export default defineSchema({
   wrongCodes, // convex/leagues/wrongCodes.ts
   /** A gameweek's figures over every manager whose team scores in it, for the pages to read in one row
    *  (convex/gameweeks/weekFigures.ts): counted at its deadline, and again each time its points are stored.
-   *  The Average, the average Captain and the Highest are null before anyone has scored. */
+   *  The Average, the average Captain, the Highest and the Perfect score are null before anyone has scored;
+   *  a row stored before the Perfect score was kept has none until its points are stored again. */
   weekFigures: defineTable({
     season: v.id("seasons"),
     gameweek: v.number(),
@@ -276,6 +290,7 @@ export default defineSchema({
     average: v.union(v.number(), v.null()),
     captain: v.union(v.number(), v.null()),
     highest,
+    perfect: v.optional(v.union(v.number(), v.null())),
     picks: v.array(v.object({ ...pickHeld, points: v.number() })),
   }).index("by_gameweek", ["season", "gameweek"]),
   weekStats, // convex/gameweeks/weekStatsTable.ts
@@ -290,6 +305,10 @@ export default defineSchema({
     .index("by_entry", ["entry"])
     .index("by_manager", ["manager"]),
   overallGroups, // convex/leagues/groupsTable.ts
+  follows, // convex/following/followTables.ts
+  blocks, // convex/following/followTables.ts
+  cheers, // convex/following/cheerTables.ts
+  cheerLines, // convex/following/cheerTables.ts
 
   // The sim (convex/admin/clock.ts): its one stored moment, which Next day and Play to end move (spec/10);
   // and each gameweek its test managers have made their week for, once (convex/admin/testManagerDeadline.ts).

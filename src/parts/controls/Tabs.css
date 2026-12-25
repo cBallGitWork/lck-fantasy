@@ -77,3 +77,30 @@
     padding: var(--m-rule-bold) var(--s-1) 0;
   }
 }
+/* A page's tabs on the band (`band`; plate.md, Parts): in the band's own word colours, edge to edge on a phone, where
+   they share its width. */
+.tabs--display.tabs--band {
+  --ink: var(--band-ink);
+  justify-content: center;
+  height: var(--m-band);
+  border-bottom: 0;
+  background: var(--band);
+  color: var(--band-ink);
+}
+.tabs--band .tabs__tab {
+  margin-bottom: 0;
+}
+/* The band's edge is the tabs' own, so a focus ring is drawn inside it. */
+.tabs--band .tabs__tab:focus-visible {
+  outline-offset: calc(-1 * var(--s-1));
+}
+@media (max-width: 600px) {
+  .tabs--display.tabs--band {
+    gap: 0;
+    margin-inline: calc(-1 * var(--s-4));
+  }
+  .tabs--band .tabs__tab {
+    flex: 1;
+    font-size: var(--size-body);
+  }
+}

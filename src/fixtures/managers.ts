@@ -4,11 +4,9 @@
 
 import { sum } from "../../shared/sum";
 import type { SquadSlot } from "../rift";
-import { captained, HIT_POINTS, MANAGER } from "./competition";
+import { isBench } from "../rift/roles"; // Not the index: it would load the Rift's styles after a screen's own.
+import { DOUBLE_CAPTAIN_MULTIPLIER, HIT_POINTS, MANAGER } from "./competition";
 import { weekPointsOf } from "./players";
-
-/** The countries a manager may pick, in Settings and at sign-up, until the backend gives the full list. */
-export const COUNTRIES = ["United Kingdom", "South Korea", "United States", "France", "Germany", "Vietnam"];
 
 export interface MadeUpManager {
   id: string;
@@ -85,13 +83,13 @@ export interface WeekPick {
   mark?: "C";
 }
 
-/** Minji's Week 3 nine, Bench Boost on: her profile draws them, and her week is worked from them. */
+/** Minji's Week 3 nine, Double Captain on, so two wear the C: her profile draws them, and her week is worked from them. */
 export const MINJI_WEEK3_TEAM: readonly WeekPick[] = [
   { slot: "top", name: "Kiin" },
   { slot: "jng", name: "Canyon" },
   { slot: "mid", name: "Chovy" },
   { slot: "bot", name: "Ruler", mark: "C" },
-  { slot: "sup", name: "Keria" },
+  { slot: "sup", name: "Keria", mark: "C" },
   { slot: "flex", name: "Kingen" },
   { slot: "coach", name: "kkOma" },
   { slot: "bench1", name: "Bdd" },
@@ -101,11 +99,11 @@ export const MINJI_WEEK3_TEAM: readonly WeekPick[] = [
 /** The transfers Minji paid for in Week 3, over her free one. */
 export const MINJI_WEEK3_HITS = 3;
 
-/** A Week 3 pick's points so far, the Captain's ×1.5 in. */
-export const weekPickPoints = (p: WeekPick) => (p.mark === "C" ? captained(weekPointsOf(p.name, 3)) : weekPointsOf(p.name, 3));
+/** Her Week 3 pick's points so far, Double Captain's ×2 in for her two Captains. */
+export const weekPickPoints = (p: WeekPick) => weekPointsOf(p.name, 3) * (p.mark === "C" ? DOUBLE_CAPTAIN_MULTIPLIER : 1);
 
-/** Minji's Week 3 so far: her nine with Bench Boost, less her hits. */
-const MINJI_WEEK3_POINTS = sum(MINJI_WEEK3_TEAM.map(weekPickPoints)) - MINJI_WEEK3_HITS * HIT_POINTS;
+/** Minji's Week 3 so far: her seven starters, less her hits. */
+const MINJI_WEEK3_POINTS = sum(MINJI_WEEK3_TEAM.filter((p) => !isBench(p.slot)).map(weekPickPoints)) - MINJI_WEEK3_HITS * HIT_POINTS;
 
 /** Minji's Week 3 at the preview's moment, not final, and her season total then: her profile, Following and Pub League show them. */
 export const MINJI_WEEK3 = { points: MINJI_WEEK3_POINTS, total: MINJI_EARLIER_WEEKS[0] + MINJI_EARLIER_WEEKS[1] + MINJI_WEEK3_POINTS } as const;

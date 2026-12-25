@@ -4,6 +4,8 @@ The signed-in start page, at 1440 and at 390. A manager reaches it from **Home**
 
 **Approved:** Craig, 24 Dec 2026, "All pages are right": Home redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 27 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. Names, teams and numbers are made up ([../shared.js](../shared.js)): the evening before Week 4's deadline with Week 3 final, Baron Steal FC in the LCK (Pick Team's own squad) and Baron Steal EU in the LEC. Earlier approvals: 13 Nov 2026, the first picture; 27 Nov 2026, "Yes, save it", the redraw this one replaces.
 
+**Changed by Craig, 25 Dec 2026** (approving the bands on every long page): each section's head stands on a band and each group inside a section on a strip ([plate.md](../../plate.md), Parts): the lineup, the week's block, All managers, the week's series, Leagues and Following. On a phone the week's series starts shut, and a tap on its band opens it. Following names the team only. A rule below that says otherwise about a section's head gives way to this. The pictures are redrawn with it.
+
 **Contents:** [Files](#files) · [Drawn before the reskin](#drawn-before-the-reskin) · [Borrowed](#borrowed) · [What binds](#what-binds) · [Spec lines owed](#spec-lines-owed) · [Controls](#controls) · [Not drawn](#not-drawn) · [Placeholders](#placeholders)
 
 ## Files
@@ -24,8 +26,8 @@ Their facts hold; their look and layout are this picture's when the state is bui
 | File | Shows |
 |---|---|
 | `1440-idle.png`, `home.html?s=idle` | Nothing live: Tuesday evening before Week 4's deadline |
-| `1440-boost.png`, `home.html?s=idle&b=bb` | Bench Boost played for Week 4, before the deadline |
-| `1440-boost-live.png`, `home.html?b=bb` | Bench Boost on in the live week |
+| `1440-boost.png`, `home.html?s=idle&b=bb` | Bench Boost played for Week 4, before the deadline; dropped since (What binds 9) |
+| `1440-boost-live.png`, `home.html?b=bb` | Bench Boost on in the live week; dropped since |
 | `home.html`, no picture | A series live: Saturday of Week 3, T1 v DK in game 2. Its picture was `1440.png` until this one replaced it |
 
 `render.js` draws these; their styles are Pick Team's (`../pick-team/base.css`, `look.css`).
@@ -59,7 +61,7 @@ The reference shots were of Craig's signed-in pages, so they are not in the repo
 
 On a phone (390):
 
-15. **Top:** the wordmark, the region switcher and the account on one row; the eight pages in two rows of four, each 44 high. Nothing slides.
+15. **Top:** the wordmark, the region switcher and the account on one row; then one row of four pages and **More** ([plate.md](../../plate.md), The phone). Nothing slides.
 16. **Head, one column:** the badge and name; Overall on one row; `Week N deadline` and its time; the countdown; Free transfers; the warning, on two lines (the player, then `Not starting` and the day) with `›` at the right.
 17. **Pick Team and Transfers are pinned** in a bar at the foot of the screen, and are not in the head.
 18. **The lineup is seven rows:** the shirt tile, the role's icon, then three lines: the role, the team's code and the name, his series on one line (`Wed v DK · Sat v NS`). The C sits on the tile; `Not starting` and its day is a dark tag at the end of the role's line. Three starters show above the pinned bar on a screen 844 high. The bench is two rows under its own title.

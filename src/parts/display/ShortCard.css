@@ -107,6 +107,8 @@
 }
 .short-card__series {
   display: flex;
+  /* Where three across leave no room, the figure takes a second line, never the next cell's. */
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s-1);
   padding-right: var(--s-2);

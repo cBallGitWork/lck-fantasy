@@ -1,15 +1,15 @@
 // A manager's feed (spec/14-following.md, The feed): for each manager they follow, their moves at
-// the deadline and how each swap is doing, their points at the end of each series, and a big Carry.
+// the deadline and how each swap is doing, and their points at the end of each series, a big Captain
+// marked. Who they follow is the server's to say (weeks.ts): every week given here shows.
 import type { Transfer } from "../squads/budget";
 import type { BuffEffect } from "../squads/buffs";
 import { sum } from "../../shared/sum";
 import { isCarrying, lineupPoints, type Multipliers } from "../squads/carry";
 import { pickKey, type Pick, type ScoringPick } from "../squads/squad";
-import { followedBy, type Follows } from "./follows";
 
 export interface FeedSettings {
-  /** A Carry scoring this many or more in a series, after the multiplier, is a big Carry: 20 (spec/14). */
-  bigCarryPoints: number;
+  /** A Captain scoring this many or more in a series, after the multiplier, is a big Captain: 20 (spec/14). */
+  bigCaptainPoints: number;
 }
 
 /** A finished series of the gameweek: each pick who played in it, by `pickKey`, with their series points. */
@@ -41,32 +41,26 @@ export interface Swap {
   soFar: number;
 }
 
+/** One of the line-up who played in a series: his points in it, and before his multiplier where he has one. */
+export interface SeriesPick {
+  pick: Pick;
+  points: number;
+  multiplied?: { before: number; by: number };
+}
+
 export type FeedItem =
   | { kind: "moves"; managerId: string; at: number; buff: BuffEffect | null; swaps: Swap[] }
-  | { kind: "seriesPoints"; managerId: string; at: number; seriesId: string; points: number }
-  | { kind: "bigCarry"; managerId: string; at: number; seriesId: string; pick: Pick; points: number };
+  | { kind: "seriesPoints"; managerId: string; at: number; seriesId: string; points: number; picks: SeriesPick[]; bigCaptain: boolean };
 
-/** The feed `viewer` sees for a gameweek, newest first. */
-export function feed(
-  viewer: string,
-  follows: Follows,
-  gameweek: FeedGameweek,
-  weeks: readonly ManagerWeek[],
-  settings: FeedSettings,
-): FeedItem[] {
-  const shown = new Set(followedBy(follows, viewer));
-  const series = [...gameweek.series].sort((a, b) => a.finishedAt - b.finishedAt);
-  const items: FeedItem[] = [];
-  for (const week of weeks.filter((w) => shown.has(w.managerId))) {
-    items.push(...movesItem(week, gameweek.deadline, series));
-    for (const one of series) items.push(...seriesItems(week, one, settings));
-  }
+/** The feed for a gameweek, newest first. */
+export function feed(gameweek: FeedGameweek, weeks: readonly ManagerWeek[], settings: FeedSettings): FeedItem[] {
+  const items = weeks.flatMap((week) => [...movesItem(week, gameweek), ...gameweek.series.flatMap((one) => seriesItem(week, one, settings))]);
   return items.sort((a, b) => b.at - a.at);
 }
 
 /** The manager's moves at the deadline; nothing when they made no transfer and played no buff
  *  (Craig, 9 Dec 2026). */
-function movesItem(week: ManagerWeek, deadline: number, series: readonly FinishedSeries[]): FeedItem[] {
+function movesItem(week: ManagerWeek, { deadline, series }: FeedGameweek): FeedItem[] {
   if (week.transfers.length === 0 && week.buff === null) return [];
   const pointsSoFar = (pick: Pick) => sum(series.map((one) => one.points.get(pickKey(pick)) ?? 0));
   const swaps = week.transfers.map((transfer) => ({
@@ -77,26 +71,25 @@ function movesItem(week: ManagerWeek, deadline: number, series: readonly Finishe
   return [{ kind: "moves", managerId: week.managerId, at: deadline, buff: week.buff, swaps }];
 }
 
-/** The manager's points from one series, and any big Carry in it; nothing when none of their
- *  line-up played in it. */
-function seriesItems(week: ManagerWeek, series: FinishedSeries, settings: FeedSettings): FeedItem[] {
+/** The manager's points from one series, and whether a Captain's in it are big; nothing when none of
+ *  their line-up played in it. */
+function seriesItem(week: ManagerWeek, series: FinishedSeries, settings: FeedSettings): FeedItem[] {
   const played = week.lineup.filter((scoring) => series.points.has(pickKey(scoring.pick)));
   if (played.length === 0) return [];
   const slots = lineupPoints(played, series.points, week.multipliers);
-  const at = series.finishedAt;
-  const items: FeedItem[] = [
+  const picks = slots.map(({ pick, points }): SeriesPick => {
+    const by = week.multipliers.get(pickKey(pick));
+    return { pick, points, ...(by !== undefined && { multiplied: { before: series.points.get(pickKey(pick))!, by } }) };
+  });
+  return [
     {
       kind: "seriesPoints",
       managerId: week.managerId,
-      at,
+      at: series.finishedAt,
       seriesId: series.id,
       points: sum(slots.map((slot) => slot.points)),
+      picks,
+      bigCaptain: slots.some((slot) => isCarrying(slot.pick, week.multipliers) && slot.points >= settings.bigCaptainPoints),
     },
   ];
-  for (const slot of slots) {
-    if (isCarrying(slot.pick, week.multipliers) && slot.points >= settings.bigCarryPoints) {
-      items.push({ kind: "bigCarry", managerId: week.managerId, at, seriesId: series.id, pick: slot.pick, points: slot.points });
-    }
-  }
-  return items;
 }

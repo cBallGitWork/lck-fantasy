@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { BuffIcon, CaptainMark, CHEER_LABEL, CHEER_WORD, Crest, cx, Deadline, FinalTag, hitPts, OutlinedKey, PlayerName, pointsOf, score, SectionHead, signed, Time, weekName } from "../../parts";
+import { BuffIcon, CaptainMark, CHEER_LABEL, CHEER_WORD, Crest, cx, Deadline, FinalTag, hitPts, OutlinedKey, PlayerName, pointsOf, score, SectionHead, signed, Time, usePhone, weekName } from "../../parts";
 import { captainNote, SWAPS_SHOWN, weekRows, type DeadlineItem, type FeedItem, type FeedWeek, type FollowingData, type SeriesItem } from "./feed";
-import { usePhone } from "./usePhone";
 import { Who } from "./Who";
 import { more, named, sent, transfersWord, WORDS } from "./words";
 
@@ -46,9 +45,11 @@ function SeriesRow({ item, multiplier, cheerKey }: { item: SeriesItem; multiplie
         <span>{item.home}</span> <span className="following__score num">{score(item.score)}</span> <Crest team={item.away} size={crest} />
         <span>{item.away}</span>
       </div>
-      <div className="following__when">
-        {WORDS.ended} <Time {...item.ended} sans />
-      </div>
+      {item.ended && (
+        <div className="following__when">
+          {WORDS.ended} <Time {...item.ended} sans />
+        </div>
+      )}
       <Who manager={item.manager} />
       <div className="following__pts">
         <b className="num">{pointsOf(item.points)}</b> <span>{WORDS.pts}</span>

@@ -1,6 +1,7 @@
 // Profile's words, named once. Every word a player reads on this screen lives here.
-import { CHEERS_RECEIVED, DOT, HEADS, pointsOf, weekName } from "../../parts";
+import { CHEERS_RECEIVED, DOT, HEADS, plural, pointsOf, weekName } from "../../parts";
 import { WORDS as FOLLOWING } from "../following/words";
+import { WORDS as TRANSFERS } from "../transfers/words";
 import type { FollowState } from "./fixtures";
 
 /** Profile's tabs, by id, in their order. */
@@ -56,6 +57,10 @@ export const WORDS = {
   out: "Out",
   in: "In",
   ptsGained: "Pts gained",
+  /** A week whose transfers were all free (spec/03). */
+  unlimited: TRANSFERS.unlimited,
+  /** Follow, or its undo, that didn't go through: a manager who blocked you reads the same, so a block isn't announced. */
+  followFailed: "Couldn't do that. Try again.",
 } as const;
 
 /** `Loading Week 3's team`: what a reader hears while her team is on its way. */
@@ -69,3 +74,10 @@ export const ROW_ARROW = "›";
 
 /** `1 · Mid`: a bench player's place and role, on a phone's row. */
 export const benchRole = (order: number, role: string) => `${order}${DOT}${role}`;
+
+/** `Double Captain · 3 hits`, `1 free`: what a week's transfers cost, the buff played first. */
+export const transfersCost = ({ buff, hits, unlimited, made }: { buff: string | null; hits: number; unlimited: boolean; made: number }) =>
+  [...(buff === null ? [] : [buff]), hits > 0 ? plural(hits, "hit") : unlimited ? WORDS.unlimited : `${made} free`].join(DOT);
+
+/** Follow refused at the cap, requests still waiting counted (spec/14): `You can follow up to 50 managers, requests included.`. */
+export const followCapped = (cap: number) => `You can follow up to ${cap} managers, requests included.`;

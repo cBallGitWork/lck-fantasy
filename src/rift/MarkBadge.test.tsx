@@ -3,16 +3,16 @@
 import { expect, test } from "vitest";
 import { CAPTAIN_MULTIPLIER, DOUBLE_CAPTAIN_MULTIPLIER } from "../fixtures/week3";
 import { hovers, html } from "../testing/render";
-import { DoubleCaptainOn, LineupCard, Tile } from ".";
+import { DoubleCaptainOn, Tile } from ".";
 
 const hoverOf = (multiplier: number) => ["C", `Scores ×${multiplier} this week`];
 
-test("under Double Captain each C's hover says Double Captain's ×2, on a tile and on a card", () => {
+test("under Double Captain each C's hover says Double Captain's ×2", () => {
   expect(DOUBLE_CAPTAIN_MULTIPLIER).toBe(2);
   const out = html(
     <DoubleCaptainOn on>
       <Tile slot="mid" name="Faker" team="T1" mark="C" />
-      <LineupCard slot="bot" name="Ruler" team="GEN" mark="C" />
+      <Tile slot="bot" name="Ruler" team="GEN" mark="C" />
     </DoubleCaptainOn>,
   );
   expect(hovers(out)).toEqual([hoverOf(DOUBLE_CAPTAIN_MULTIPLIER), hoverOf(DOUBLE_CAPTAIN_MULTIPLIER)]);

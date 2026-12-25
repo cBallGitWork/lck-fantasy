@@ -18,6 +18,7 @@ vi.mock("convex/react", async (actual) => ({
     return args === "skip" || !getFunctionName(query).endsWith(":hasTeam") ? undefined : server.hasTeam;
   },
   useQueries: () => ({}),
+  useMutation: () => async () => null,
 }));
 
 // A static render never moves on, so where the page sends him is drawn instead.
@@ -43,7 +44,7 @@ const expectLoading = (markup: string) => {
   expect(markup).not.toContain("data-sent-to");
 };
 
-describe.each([PATHS.home, PATHS.points, "/points/2", "/points/99", PATHS.live, PATHS.perfectGame, "/perfect-game/2", "/perfect-game/99"])("%s", (path) => {
+describe.each([PATHS.home, PATHS.points, "/points/2", "/points/99", PATHS.live])("%s", (path) => {
   test("with no team, it sends him to the pick-a-team page, not the made-up team", async () => {
     server.hasTeam = false;
     const out = await htmlAt(path, SIGNED_IN);

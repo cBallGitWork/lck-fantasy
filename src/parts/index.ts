@@ -27,7 +27,7 @@ export { Deadline } from "./display/Deadline";
 export { DEV_STATE_PARAM, useDevState } from "./util/devState";
 export { refusalLine, savedOrRefused, type SaveOutcome } from "./util/saveOutcome";
 export { ownOf } from "./util/ownOf";
-export { NO_SIGN_IN, SignInProvider, useSignIn, type SignIn } from "./util/signIn";
+export { keepTried, NO_SIGN_IN, SignInProvider, unfinishedSignIn, useSignIn, type SignIn } from "./util/signIn";
 export { Field } from "./controls/Field";
 export { GoLink } from "./controls/GoLink";
 export { Hint } from "./display/Hint";
@@ -48,7 +48,6 @@ export {
   count,
   gameNo,
   hitPts,
-  inOut,
   MINUS,
   NONE,
   oneDecimal,
@@ -61,6 +60,7 @@ export {
   plural,
   pointsOf,
   pointsOrNone,
+  orNone,
   result,
   score,
   seriesResult,
@@ -82,16 +82,22 @@ export { SaveBar } from "./frame/SaveBar";
 export { DeadlineHead } from "./frame/DeadlineHead";
 export { PageFrame } from "./frame/PageFrame";
 export { PageHead, type WeekNav } from "./frame/PageHead";
+export { FoldPanel } from "./frame/FoldPanel";
 export { Panel } from "./frame/Panel";
+export { Strip } from "./frame/Strip";
 export { inertOutside, returnTo, type InertNode } from "./frame/pageFocus";
 export { Placeholder } from "./frame/Placeholder";
 export { PlayerPhoto } from "./display/PlayerPhoto";
 export { chooseOnKey, selectable } from "./util/selectable";
+export { usePhone } from "./util/usePhone";
 export { sum } from "../../shared/sum";
 export { weekInPath, weekStarts, weekSteps } from "./util/weeks";
 export { SectionHead } from "./frame/SectionHead";
-export { SeriesList, SeriesResult, type SeriesRow, type SeriesState } from "./display/SeriesList";
-export { SeriesPanel } from "./display/SeriesPanel";
+export { SeriesResult, type SeriesRow, type SeriesState } from "./display/SeriesResult";
+export { CardFixtures } from "./card/CardFixtures";
+export { CardHistory } from "./card/CardHistory";
+export { FullCard } from "./card/FullCard";
+export type { CardFacts, CardFixture, CardSeasons, CardSeries, SeasonLine } from "./card/types";
 export { beyondStrip, SeriesStrip, type StripNext, type StripPast } from "./display/SeriesStrip";
 export { SideSection } from "./frame/SideSection";
 export { Empty, ErrorState, Loading } from "./display/States";
@@ -113,6 +119,10 @@ export {
   BACK,
   BUFF_KEYS,
   captainHint,
+  CARD_EMPTY_TAB,
+  COACH_LINES,
+  COACH_SERIES_LINES,
+  PLAYER_LINES,
   CARD_WORDS,
   CHEER_KEY,
   CHEER_LABEL,

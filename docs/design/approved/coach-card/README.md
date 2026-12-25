@@ -4,6 +4,8 @@ The full card for the coach slot. It opens from **Full card ›** on the coach's
 
 **Approved:** Craig, 25 Dec 2026, "All three are right": the coach card redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 14 Nov 2026. The pictures show the player card's made-up season and moment: T1's kkOma (Season 28, 1st of 10 coaches) and Fnatic's GrabbZ (20, 3rd). The page behind is Pick Team's, or Points' on This week. This binds layout, content and order; plate.md how it is drawn.
 
+**Changed by Craig, 25 Dec 2026** (approving the bands on every long page): each section's head stands on a band and each group inside a section on a strip ([plate.md](../../plate.md), Parts): bands on Season, the split and Past seasons; strips on the weeks. A rule below that says otherwise about a section's head gives way to this. The pictures are redrawn with it.
+
 History: approved 14 Nov 2026 ("save"), after "coach card should be not much differetn from player really".
 
 | File | Shows |

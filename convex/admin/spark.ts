@@ -15,6 +15,7 @@ import { findSeason, LCK_2027, requireSeason, storeSeason } from "../world/seaso
 import { storeTeams } from "../world/teams";
 import { now } from "./clock";
 import { NO_TERMS } from "./testManagerStore";
+import { clearFollowing } from "../following/page";
 import { clearEntry } from "./wipe";
 
 /** The deployment setting that marks a Convex deployment as Spark's to hunt on: `true` there, unset everywhere else. */
@@ -26,7 +27,7 @@ const RUN_ID = /^spark-\d{12}-[a-z0-9]{4}$/;
 /** example.com never receives mail. */
 const EMAIL_DOMAIN = "spark.example.com";
 /** Every account's country, which no hunt is about. */
-const COUNTRY = "GB";
+const COUNTRY = "United Kingdom";
 
 /** Account `index`'s letter, as Cortana names it: A, B, C… */
 const letter = (index: number) => String.fromCharCode("A".charCodeAt(0) + index);
@@ -96,6 +97,7 @@ async function clearAccount(ctx: MutationCtx, user: Doc<"users">) {
   for (const manager of managers) {
     const entries = await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).collect();
     for (const { _id: entry } of entries) await clearEntry(ctx, entry);
+    await clearFollowing(ctx, manager._id);
     await ctx.db.delete(manager._id);
   }
   const writes = await ctx.db.query("accountWrites").withIndex("by_account", (q) => q.eq("account", account)).collect();

@@ -5,7 +5,7 @@
 import { MANAGERS, MINJI_EARLIER_WEEKS, MINJI_WEEK3, MINJI_WEEK3_HITS, MINJI_WEEK3_TEAM, TOP_MANAGER, weekPickPoints } from "../../fixtures/managers";
 import { seriesPointsIn, weekPointsOf } from "../../fixtures/players";
 import { playedFromSide, seriesById } from "../../fixtures/series";
-import { figuresOf, HIT_POINTS, playerId, statsOf, WEEK3_SERIES_AT_POINTS, type BuffName, type TeamCode } from "../../fixtures/week3";
+import { figuresOf, HIT_POINTS, playerId, statsOf, WEEK3_SERIES_AT_POINTS, type TeamCode } from "../../fixtures/week3";
 import { overallTierOf } from "../../fixtures/myLeagues";
 import { result, type CheerKind, type Standing } from "../../parts";
 import type { Tier } from "../../../convex/leagues/tiers";
@@ -21,9 +21,9 @@ export interface ProfileManager {
   /** The manager's country: the flag by their team's name (spec/16, Flags). */
   country: string;
   /** The team name in hangul (spec/13); empty for none. The profile no longer draws it (approved/profile/, Changed by the reskin). */
-  hangul: string;
+  hangul?: string;
   /** The favourite team's code (spec/13). */
-  favouriteTeam: TeamCode;
+  favouriteTeam?: TeamCode;
   follow: FollowState;
   /** Overall as a LoL tier, by the team name (spec/08): the tier, its rank and move. */
   overall: Standing;
@@ -40,8 +40,8 @@ interface ProfilePlayer {
 export interface PickSeries {
   day: string;
   opponent: TeamCode;
-  /** How it ended for his team: `W 2–0`. */
-  result: string;
+  /** How it ended for his team, `W 2–0`, or its score while it is live; none for one still to come. */
+  result?: string;
 }
 
 /** A role a pick can play from the bench: any but Flex, which is a slot. */
@@ -56,6 +56,8 @@ export interface ProfilePick extends ProfilePlayer {
   points?: number;
   /** A Captain's own points, before his multiplier: the sum beside his points, `17 × 1.5`. */
   own?: number;
+  /** That multiplier, where the week's own is known; else the season's for the buff played. */
+  by?: number;
   /** The week's series he played, from his team's side; none when he didn't play. */
   series: PickSeries[];
 }
@@ -70,48 +72,53 @@ export interface Parked {
 
 export interface PointsWeek {
   week: number;
-  points: number;
+  /** Absent until the week's first points are stored. */
+  points?: number;
   average?: number;
   highest?: number;
   /** The manager whose week is Highest, whom Highest › opens (Craig, 30 Nov 2026). */
   highestBy?: string;
   final: boolean;
   /** The buff played that week. */
-  buff?: BuffName;
-  /** Her team that week; absent until the backend feeds it. */
+  buff?: string;
+  /** Her team that week, nobody in it with none saved for the split (spec/03); absent while it loads. */
   team?: ProfilePick[];
-  cheers: Parked[];
+  /** Absent while they load. */
+  cheers?: Parked[];
 }
 
 export interface HistoryRow {
   week: number;
-  points: number;
-  total: number;
+  /** Both absent until the week's first points are stored. */
+  points?: number;
+  total?: number;
   /** Absent until the week is final. */
   weekRank?: number;
-  overall: number;
+  /** Absent for a week that ended before ranks were kept. */
+  overall?: number;
   /** Places moved on Overall: up is positive. */
   move?: number;
   transfers?: number;
   /** The points the week's transfers took over the free ones: 6 for one extra (spec/03); absent for none. */
   cost?: number;
-  bankM: number;
-  valueM: number;
-  buff?: BuffName;
+  /** Both absent in a week with no team saved for its split; the value until the week's points are stored. */
+  bankM?: number;
+  valueM?: number;
+  buff?: string;
 }
 
 export interface Transfer {
   slot: SlotKey;
   out: ProfilePlayer & { priceM: number };
   in: ProfilePlayer & { priceM: number };
-  /** Points the player in scored over the player out. */
-  gained: number;
+  /** Points the player in scored over the player out; absent until the week's figures are in. */
+  gained?: number;
 }
 
 export interface TransferWeek {
   week: number;
-  /** When the transfers were made, in your time. */
-  at: { local: string };
+  /** When the last of the transfers was made, in your time; absent on the sim, whose clock isn't the real one. */
+  at?: { local: string };
   /** The week's cost: the buff and hits, or free transfers used. */
   cost: string;
   transfers: Transfer[];
@@ -123,9 +130,10 @@ export const OVERALL_LEAGUE = "overall";
 export interface LeagueRow {
   id: string;
   name: string;
-  rank: number;
+  /** Null before the manager holds a rank there. */
+  rank: number | null;
   /** Places moved: up is positive. */
-  move: number;
+  move: number | null;
 }
 
 /** A season that has ended: its final tier and rank on Overall (spec/08, History's Past seasons). */
@@ -141,7 +149,7 @@ export interface ProfileData {
   currentWeek: number;
   weeks: PointsWeek[];
   history: HistoryRow[];
-  buffsLeft: BuffName[];
+  buffsLeft: string[];
   /** Each ended season, latest first; none until a season has ended. */
   pastSeasons: PastSeason[];
   transfers: TransferWeek[];
@@ -192,7 +200,7 @@ export const PROFILE: ProfileData = {
       ...figuresOf(3),
       highestBy: TOP_MANAGER.id,
       final: false,
-      buff: "Bench Boost",
+      buff: "Double Captain",
       team: WEEK3_TEAM,
       cheers: [
         { kind: "jeer", line: "The template was right there, mate.", fromTeam: MANAGERS.dan.team },
@@ -201,17 +209,17 @@ export const PROFILE: ProfileData = {
     },
   ],
   history: [
-    { week: 3, ...MINJI_WEEK3, overall: OVERALL.rank, move: OVERALL.move, transfers: 5, cost: MINJI_WEEK3_HITS * HIT_POINTS, bankM: 0.5, valueM: 100.9, buff: "Bench Boost" },
+    { week: 3, ...MINJI_WEEK3, overall: OVERALL.rank, move: OVERALL.move, transfers: 5, cost: MINJI_WEEK3_HITS * HIT_POINTS, bankM: 0.5, valueM: 100.9, buff: "Double Captain" },
     { week: 2, points: W2, total: W1 + W2, weekRank: 4_211, overall: 24_916, move: 9_870, transfers: 1, bankM: 1.0, valueM: 100.6 },
     { week: 1, points: W1, total: W1, weekRank: 34_786, overall: 34_786, bankM: 2.5, valueM: 100.0 },
   ],
-  buffsLeft: ["Double Captain", "Remake"],
+  buffsLeft: ["Remake"],
   pastSeasons: [],
   transfers: [
     {
       week: 3,
       at: { local: "Tue 9:00am" },
-      cost: "Bench Boost · 3 hits",
+      cost: "Double Captain · 3 hits",
       transfers: [
         { slot: "top", out: { ...player("Doran", "T1"), priceM: 13.0 }, in: { ...player("Kiin", "GEN"), priceM: 13.5 }, gained: 1 },
         { slot: "bot", out: { ...player("Peyz", "T1"), priceM: 13.0 }, in: { ...player("Ruler", "GEN"), priceM: 16.0 }, gained: 4 },
@@ -275,7 +283,7 @@ export const TOP_PROFILE: ProfileData = {
     valueM: 101.2,
     ...(week === 3 && { buff: "Double Captain" as const }),
   })),
-  buffsLeft: ["Bench Boost", "Remake"],
+  buffsLeft: ["Remake"],
   pastSeasons: [],
   transfers: [],
   leagues: [{ id: OVERALL_LEAGUE, name: "Overall", ...TOP_OVERALL }],

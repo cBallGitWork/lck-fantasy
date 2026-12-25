@@ -8,7 +8,7 @@ import { now } from "../admin/clock";
 import { goldLeadEarned, isQuickWin, type PlayerGameStats, type TeamGameStats } from "../scoring/game";
 import type { StoredPickSeries } from "../stats/storedSeries";
 import { pickKey, type Roster, type Squad, pickKeysOf } from "../squads/squad";
-import { findSeason, marketAt, pricedPickKey, priceRowsOf, seasonArgs } from "../world/season";
+import { findSeason, marketAt, pricedPickKey, priceRowsOf, pricesFor, seasonArgs } from "../world/season";
 import { sum } from "../../shared/sum";
 import { gameweeksOf } from "./gameweek";
 import { storedWeekSeries } from "./pointsStore";
@@ -160,8 +160,8 @@ export const fillSeriesPoints = internalAction({
   },
 });
 
-/** One series of a pick's season, as his card reads it. */
-export type PickSeriesPoints = Omit<SeriesPoint, "key"> & { gameweek: number };
+/** One series of a pick's season, as his card reads it, with his price that gameweek; null where none is stored. */
+export type PickSeriesPoints = Omit<SeriesPoint, "key"> & { gameweek: number; won: number | null };
 
 /** A player's or coach's season by series, by his `pickKey`, oldest first, the same for everyone, signed in or not;
  *  null for a season not stored. */
@@ -171,7 +171,10 @@ export const seasonSeries = query({
     const found = await findSeason(ctx, competition, year);
     if (found === null) return null;
     const rows = await ctx.db.query("seriesPoints").withIndex("by_pick", (q) => q.eq("season", found.season._id).eq("key", key)).collect();
-    return rows.map(({ gameweek, series, startedAt, opponent, started, champions, points }) => ({ gameweek, series, startedAt, opponent, started, champions, points }));
+    const prices = (await priceRowsOf(ctx, found.season._id)).filter((row) => pricedPickKey(row) === key);
+    return rows.map(({ gameweek, series, startedAt, opponent, started, champions, points }) => ({
+      gameweek, series, startedAt, opponent, started, champions, points, won: pricesFor(prices, gameweek).get(key) ?? null,
+    }));
   },
 });
 

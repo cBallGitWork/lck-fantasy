@@ -8,12 +8,12 @@ import { sum } from "../../shared/sum";
 import { isOneOf, PLACEHOLDER_PATTERN, PLACEHOLDERS, type Placeholder, type CheerKind, type CheerLine, type Trigger } from "./lines";
 
 export interface LineSettings {
-  /** A Carry on this many or fewer for the week, after the multiplier, blanked: 2. */
+  /** A Captain on this many or fewer for the week, after the multiplier, blanked: 2. */
   blankPoints: number;
   /** The dearest starter on this many or fewer flopped: 2. */
   flopPoints: number;
-  /** A Carry scoring this many or more in one series is a big Carry: 20 (spec/14, The feed). */
-  bigCarryPoints: number;
+  /** A Captain scoring this many or more in one series is a big Captain: 20 (spec/14, The feed). */
+  bigCaptainPoints: number;
 }
 
 export interface WeekPlayer {
@@ -24,7 +24,8 @@ export interface WeekPlayer {
   points: number;
 }
 
-type ScoreBand = "high" | "low" | "middle";
+export const SCORE_BANDS = ["high", "low", "middle"] as const;
+type ScoreBand = (typeof SCORE_BANDS)[number];
 
 /** The receiver's last final gameweek, as the lines read it. */
 export interface ReceiverWeek {
@@ -39,17 +40,16 @@ export interface ReceiverWeek {
   buffPlayed: boolean;
   /** The gameweek's global average, for a wasted buff. */
   globalAverage: number;
-  /** The Carry's week points and best single series, both after the multiplier. */
-  carry: { name: string; points: number; bestSeries: number } | null;
+  /** The Captain's week points and best single series, both after the multiplier. */
+  captain: { name: string; points: number; bestSeries: number } | null;
   starters: readonly WeekPlayer[];
   benchPoints: number;
 }
 
-/** The private leagues the receiver tops or props up, by name: those shared with the sender, or,
- *  for a sponsor cheer, the one league sending it. */
-interface LeagueStanding {
-  topOf: readonly string[];
-  bottomOf: readonly string[];
+/** The private leagues the receiver tops or props up, by name: those shared with the sender. */
+export interface LeagueStanding {
+  topOf: string[];
+  bottomOf: string[];
 }
 
 export interface Receiver {
@@ -59,17 +59,20 @@ export interface Receiver {
   leagues: LeagueStanding;
 }
 
-/** Where a score sits in the gameweek: the top `share` of every score is high, the bottom `share`
- *  low. A score level with a cut-off counts in the band. */
-export function scoreBand(points: number, allScores: readonly number[], share: number): ScoreBand {
+/** The gameweek's cut-offs: the lowest score in the top `share` of every score, and the highest in the bottom `share`. */
+export function bandCuts(allScores: readonly number[], share: number): { high: number; low: number } {
   const sorted = [...allScores].sort((a, b) => b - a);
   const size = Math.max(1, Math.ceil(sorted.length * share));
-  const highCut = sorted[size - 1];
-  const lowCut = sorted[sorted.length - size];
-  if (highCut === undefined || lowCut === undefined) throw new Error("No scores for the gameweek.");
-  if (points >= highCut) return "high";
-  if (points <= lowCut) return "low";
-  return "middle";
+  const high = sorted[size - 1];
+  const low = sorted[sorted.length - size];
+  if (high === undefined || low === undefined) throw new Error("No scores for the gameweek.");
+  return { high, low };
+}
+
+/** Where a score sits in the gameweek: one level with a cut-off counts in its band. */
+export function scoreBand(points: number, { high, low }: { high: number; low: number }): ScoreBand {
+  if (points >= high) return "high";
+  return points <= low ? "low" : "middle";
 }
 
 /** The dearest starter, when they scored the flop's points or fewer. */
@@ -87,10 +90,10 @@ function fitsTrigger(trigger: Trigger, receiver: Receiver, settings: LineSetting
       return receiver.leagues.topOf.length > 0;
     case "bottom_of_league":
       return receiver.leagues.bottomOf.length > 0;
-    case "carry_blank":
-      return week.carry !== null && week.carry.points <= settings.blankPoints;
-    case "carry_big":
-      return week.carry !== null && week.carry.bestSeries >= settings.bigCarryPoints;
+    case "captain_blank":
+      return week.captain !== null && week.captain.points <= settings.blankPoints;
+    case "captain_big":
+      return week.captain !== null && week.captain.bestSeries >= settings.bigCaptainPoints;
     case "took_hits":
       return week.hits > 0;
     case "rank_up":
@@ -127,10 +130,10 @@ function placeholderValue(
       return receiver.team;
     case "league":
       return (line.trigger === "bottom_of_league" ? receiver.leagues.bottomOf : receiver.leagues.topOf)[0];
-    case "carryPts":
-      return week?.carry ? String(week.carry.points) : undefined;
-    case "carry":
-      return week?.carry?.name;
+    case "captainPts":
+      return week?.captain ? String(week.captain.points) : undefined;
+    case "captain":
+      return week?.captain?.name;
     case "hits":
       return week && week.hits > 0 ? String(week.hits) : undefined;
     case "move":
@@ -179,15 +182,4 @@ export function linesThatFit(
     const text = fillLine(line, receiver, settings);
     return text === undefined ? [] : [{ line, text }];
   });
-}
-
-/** One line, drawn by weight; `roll` is in [0, 1). */
-export function pickWeighted(fitting: readonly FittingLine[], roll: number): FittingLine | undefined {
-  const total = sum(fitting.map((one) => one.line.weight));
-  let left = roll * total;
-  for (const one of fitting) {
-    left -= one.line.weight;
-    if (left < 0) return one;
-  }
-  return fitting.at(-1);
 }

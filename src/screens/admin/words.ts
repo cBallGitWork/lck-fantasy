@@ -4,7 +4,7 @@ import { HEADS, plural, weekName } from "../../parts";
 import type { AlertKind } from "../../../convex/admin/alertKinds";
 
 /** The section's tabs, by id. */
-export const TABS = ["Sim", "Alerts", "Report"] as const;
+export const TABS = ["Sim", "Alerts", "Report", "Lines"] as const;
 export type AdminTab = (typeof TABS)[number];
 
 /** The word each tab shows. */
@@ -12,6 +12,7 @@ export const TAB_NAMES: Record<AdminTab, string> = {
   Sim: "Sim",
   Alerts: "Alerts",
   Report: "Report",
+  Lines: "Cheer lines",
 };
 
 export const WORDS = {
@@ -96,4 +97,18 @@ export const WORDS = {
   risers: "Biggest risers",
   fallers: "Biggest fallers",
   none: "None",
+  noLines: "No lines yet",
+  loadDrafts: "Load drafts",
+  /** `50 drafts added.` */
+  loaded: (drafts: number) => `${plural(drafts, "draft")} added.`,
+  /** `3 of 50 approved` */
+  approvedOf: (approved: number, all: number) => `${approved} of ${all} approved`,
+  approve: "Approve",
+  approved: "Approved",
+  kindHead: "Kind",
+  fits: "Fits",
+  line: "Line",
+  weight: "Weight",
+  addLine: "Add line",
+  added: "Added, waiting for approval.",
 } as const;

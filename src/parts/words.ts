@@ -2,7 +2,7 @@
 // format (`2–1`, `Bo3`, `G2`) stays in text/figures.ts.
 
 import type { Tier, TierName } from "../../convex/leagues/tiers";
-import { KOREAN } from "../../shared/region";
+import { KOREAN, REGION } from "../../shared/region";
 import { PRODUCT } from "../paths";
 
 export const WORDS = {
@@ -60,7 +60,7 @@ export const birthdayBanner = (name: string) => `${name}'s birthday week`;
 /** A week's name: `Week 3`. */
 export const weekName = (week: number) => `Week ${week}`;
 
-/** A week's series' title, on Home and Perfect game: `Week 3 series`. */
+/** A week's series' title, on Home: `Week 3 series`. */
 export const weekSeries = (week: number) => `${weekName(week)} series`;
 
 /** `EO 40%`: a player's effective ownership for the week, on Series and his card (Craig, 9 Dec 2026). */
@@ -101,19 +101,17 @@ export const HEADS = {
 export const CARD_WORDS = {
   compare: "Compare",
   transferOut: "Sell",
-  price: "price",
   fixtures: "Fixtures",
-  /** History: the price that week, on the week's first row. */
-  weekPrice: "Week price",
-  /** History: the week's points, on the week's first row. */
-  weekPts: "Week pts",
-  /** `Season · 2nd of 10 mids`: under the season's points. */
-  seasonPlace: (place: string) => `${HEADS.season}${DOT}${place}`,
-  /** `form · 2nd`, `owned · 1st`: after the figure in the meta line. */
-  formPlace: (place: string) => `form${DOT}${place}`,
-  ownedPlace: (place: string) => `owned${DOT}${place}`,
-  /** `+1,204 / −310 transfers this week`: the week's transfers in and out. */
-  transfersThisWeek: (inOut: string) => `${inOut} transfers this week`,
+  /** The full card's act row, for a reader: what you can do from the page that opened it. */
+  acts: "Actions",
+  /** The full card's rail: the gameweek's transfers, `In 1,204`, `Out 310`. */
+  transfers: "Transfers this week",
+  transfersIn: "In",
+  transfersOut: "Out",
+  result: "Result",
+  kda: "K D A",
+  /** Beside Past seasons. */
+  scoredBy: `${REGION.name}, scored by Flol`,
   /** The heads over a card's last series and its next, on the short card and the full one. */
   last3: "Last 3 series",
   next3: "Next 3 series",
@@ -122,6 +120,9 @@ export const CARD_WORDS = {
   /** Said once over a card's ranks: `Among 10 mids`. */
   among: (group: string) => `Among ${group}`,
 } as const;
+
+/** What a full card's tab shows with nothing in it yet, so the panel is never blank. */
+export const CARD_EMPTY_TAB = { "This week": "No series yet", Fixtures: "No fixtures left", History: "No history yet" } as const;
 
 /** The general leagues' names (spec/08): the one every manager is in, and a favourite team's (`T1 supporters`). */
 export const LEAGUE_NAME = { overall: "Overall", supporters: (team: string) => `${team} supporters` } as const;
@@ -138,6 +139,31 @@ export const SCORING_LINE = {
   barons: "Most barons",
   elders: "Most elders",
 } as const;
+
+/** Each scoring line in the Season's lines, by its key in the server's counts (spec/05), in the picture's order. */
+export const PLAYER_LINES: Record<string, string> = {
+  kills: "Kills",
+  assists: "Assists",
+  deaths: "Deaths",
+  gd15: SCORING_LINE.goldLead,
+  soloKills: SCORING_LINE.soloKills,
+  firstBlood: SCORING_LINE.firstBlood,
+  deathless: SCORING_LINE.deathless,
+  quadra: "Quadra+",
+  steals: SCORING_LINE.steals,
+};
+
+/** Each game line in the Season's lines, by its key in the server's counts (spec/05); the series lines follow. */
+export const COACH_LINES: Record<string, string> = {
+  firstTower: SCORING_LINE.firstTower,
+  drakes: SCORING_LINE.drakes,
+  barons: SCORING_LINE.barons,
+  elders: SCORING_LINE.elders,
+  quickWins: "Quick win",
+};
+
+/** A coach's lines counted by series, after his game lines. */
+export const COACH_SERIES_LINES = { seriesWon: "Series win", seriesLost: "Series loss" } as const;
 
 /** Riot's Legal Jibber Jabber notice, word for word as its policy requires (spec/13, Shirts and crests). */
 export const RIOT_NOTICE = `${PRODUCT} was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.`;
@@ -184,13 +210,13 @@ export const moveWay = (up: boolean) => (up ? "up" : "down");
 /** A move in words, as a screen reader says it: `up 0.5`, `down 1`. */
 export const moveWords = (up: boolean, figure: string) => `${moveWay(up)} ${figure}`;
 
-/** A buff card's Play, for a screen reader: `Play Bench Boost`. */
+/** A buff card's Play, for a screen reader: `Play Double Captain`. */
 export const playBuff = (buff: string) => `${WORDS.play} ${buff}`;
 
 /** A buff's keys, on its card and on the sheet that asks before it plays: Play, and Cancel. */
 export const BUFF_KEYS = { play: WORDS.play, cancel: WORDS.cancel } as const;
 
-/** A buff card's Cancel, for a screen reader: `Cancel Bench Boost`. */
+/** A buff card's Cancel, for a screen reader: `Cancel Double Captain`. */
 export const cancelBuff = (buff: string) => `${WORDS.cancel} ${buff}`;
 
 /** A buff's state under its name (plate.md, A buff); one played earlier says its week. Never a count. */
@@ -208,7 +234,7 @@ export const playedWeek = (week: number) => `Played ${weekName(week)}`;
 /** A table row's ›, for a screen reader: `Open Faker`. */
 export const openRow = (name: string) => `${WORDS.open} ${name}`;
 
-/** The kinds a manager sends; a sponsor cheer sends itself (spec/14). */
+/** The kinds a manager sends (spec/14). */
 export type CheerKind = "cheer" | "jeer";
 
 export const CHEER_KINDS: readonly CheerKind[] = ["cheer", "jeer"];

@@ -4,9 +4,9 @@ import type { ViewProps } from "./format";
 import { buffAsk, WORDS } from "./words";
 
 /**
- * The buffs played on Pick Team (spec/06), Bench Boost and Double Captain: each plays here, then cancels until the deadline. One a week, so while one
- * is on the rest are unavailable; one played in an earlier week says which. Two ruled rows under the card on a
- * desk, and two cells side by side on a phone (approved/pick-team/, What binds 11 and 17). Play asks first (Craig, 30 Nov 2026): a sheet names the buff and
+ * The buffs played on Pick Team (spec/06), Double Captain alone so far: each plays here, then cancels until the deadline. One a week, so while one
+ * is on the rest are unavailable; one played in an earlier week says which. Ruled rows under the card on a
+ * desk, and cells side by side on a phone (approved/pick-team/, What binds 11 and 17). Play asks first (Craig, 30 Nov 2026): a sheet names the buff and
  * what it does, and nothing changes until its Play.
  */
 export function Buffs({ data, state, dispatch }: ViewProps) {

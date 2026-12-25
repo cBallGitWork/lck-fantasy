@@ -52,7 +52,6 @@ export const measure = {
   side: 360,
   /** The one column of a page read down: Settings, Privacy, Terms and the admin section. */
   reading: 960,
-  modalCard: 1056,
   modalSheet: 544,
   /** The live dot. */
   dot: 8,
@@ -181,6 +180,10 @@ export const measure = {
   teamBarWide: 6,
   /** Home's stream picker, beside the stream (approved/home/, What binds 2). */
   streamPicker: 296,
+  /** A section's head on its band, a card's a step lower, and the strip over a group inside a section (plate.md, Parts). */
+  band: 48,
+  bandCard: 44,
+  strip: 30,
   /** A panel's grey sub-band over its rows (`Week 3`, `Next`, `Your players`), approved/home/. */
   rowSub: 28,
   /** The new look's shared parts (approved/home/; plate.md, Parts). A shirt on a tile of its team's colour:
@@ -301,7 +304,7 @@ export const measure = {
    *  and a series' head; Your week's row, its word's column and its two figures', and the three where it has less room; a league's row; a game's number, result square, champion
    *  and K D A columns, and its points'. */
   overallCrestCompact: 76,
-  pointsWeek: 560,
+  pointsWeek: 648,
   pointsWeekNarrow: 440,
   pointsStatus: 116,
   pointsBackdrop: 136,

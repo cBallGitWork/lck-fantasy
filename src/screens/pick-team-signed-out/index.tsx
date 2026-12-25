@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import { NEXT_SPLIT, SPLIT_OVER } from "../../fixtures/break";
 import { SIGNED_IN } from "../../fixtures/competition";
-import { COUNTRIES } from "../../fixtures/managers";
 import { TEAMS as TEAM_NAMES, type TeamCode } from "../../fixtures/week3";
 import { browserZone, Empty, Loading, momentIn, PageFrame, useDeadline, useDevState, useFocusOnceLoaded, useSignIn, weekName, type SaveOutcome } from "../../parts";
 import { PATHS } from "../../paths";
@@ -12,13 +11,14 @@ import { useBetweenSplits } from "../../server/betweenSplits";
 import { teamSeries } from "../../server/liveWeek";
 import { useClock } from "../../server/useClock";
 import { needsNewTeam, type ServerWeek } from "../../server/week";
+import { COUNTRIES, countryOfZone } from "../../../shared/countries";
 import { TERMS_VERSION } from "../../../shared/legal";
 import { REGION, REGION_SEASON } from "../../../shared/region";
 import { COMPETITION_ID, NAME_MAX, PART_SQUAD, PLAYERS, RULES, SERIES, TEAMS, WEEK } from "./fixtures";
 import { FrontDoor, Head, type FrontDoorProps, type SavedTeam } from "./FrontDoor";
 import { FrontDoorBreak, type FrontDoorBreakProps } from "./FrontDoorBreak";
 import { forgetGuestSquad, forgetGuestTeam, forgetInviteCode, keepGuestSquad, keepGuestTeam, keepInviteCode, onwardGo, readGuestSquad, readGuestTeam, readInviteCode, withStorage } from "./guestSquad";
-import { countryFrom, EMPTY_SQUAD, guestPlayerOf } from "./pick";
+import { EMPTY_SQUAD, guestPlayerOf } from "./pick";
 import { newTeamOrRefused, savedOrRefused } from "./save";
 import { teamOption } from "./SignUp";
 import { SAVE_NOT_LIVE, WORDS } from "./words";
@@ -61,7 +61,7 @@ function useGuest() {
     ...(dev && { initialInPlay: "jng" as const }),
     signIn: useSignIn(),
     countries: COUNTRIES,
-    country: countryFrom(typeof navigator === "undefined" ? undefined : navigator.language, COUNTRIES),
+    country: countryOfZone(browserZone()),
     initialSquad: dev ?? keptSquad(),
     onSquad: (squad: SavedTeam["squad"]) => withStorage((storage) => keepGuestSquad(storage, COMPETITION_ID, squad), undefined),
     initialFavourite: withStorage(readGuestTeam, null),

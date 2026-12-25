@@ -18,6 +18,7 @@ export function Tabs<T extends string>({
   label,
   closePhone,
   display,
+  band,
 }: {
   /** Shared with this switch's `TabPanel`, such as from `useId()`. */
   id: string;
@@ -32,9 +33,11 @@ export function Tabs<T extends string>({
   closePhone?: boolean;
   /** A page's own tabs in the new look: display capitals, the chosen one underlined in ink, as tall as their row (plate.md, Rules 17). */
   display?: boolean;
+  /** A page's display tabs on a band, the chosen one underlined in the band's ink (plate.md, Parts). */
+  band?: boolean;
 }) {
   return (
-    <div className={cx("tabs", closePhone && "tabs--close-phone", display && "tabs--display")} role="tablist" aria-label={label}>
+    <div className={cx("tabs", closePhone && "tabs--close-phone", (display || band) && "tabs--display", band && "tabs--band")} role="tablist" aria-label={label}>
       {tabs.map((tab) => (
         <button
           key={tab}

@@ -213,6 +213,13 @@
 }
 /* Captain (What binds 9): his team's bar, its crest in one box, the code, his name: the PlayerName part, the crest its
    mark. A long name ends in `…`, whole on hover; the cell's edge clears the bar's own edge. */
+.leagues__captains {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  align-items: flex-start;
+  min-width: 0;
+}
 .leagues__captain {
   max-width: 100%;
   min-width: 0;

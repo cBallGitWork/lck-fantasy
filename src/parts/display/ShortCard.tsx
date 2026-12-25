@@ -155,7 +155,7 @@ export function CardHeadline({
   role: string;
   price: string;
   move?: { up: boolean; amount: string };
-  full?: { legalName: string };
+  full?: { legalName?: string };
 }) {
   const Name = full ? "h1" : "h2";
   return (
@@ -169,7 +169,7 @@ export function CardHeadline({
         </Name>
         <p className="short-card__role">
           <Crest team={team} size={full ? "playerCardCrest" : "crestGame"} /> {role}
-          {full && <span className="short-card__legal">{full.legalName}</span>}
+          {full?.legalName !== undefined && <span className="short-card__legal">{full.legalName}</span>}
         </p>
         <p className="short-card__price">
           <b>{price}</b>{" "}

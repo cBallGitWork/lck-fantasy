@@ -76,7 +76,7 @@ export function Standings({
   return (
     <Table
       own={cx(TABLE, twoLines && `${TABLE}--lines`, tiered && `${TABLE}--tiered`, table.splitColumn && `${TABLE}--split`, rows.some((r) => r.rank > SHORT_RANK) && `${TABLE}--long-ranks`)}
-      columns={[...columns(week, deadlinePassed, tiered, table.splitColumn, rows.some((r) => r.captain)), ...removeColumn]}
+      columns={[...columns(week, deadlinePassed, tiered, table.splitColumn, rows.some((r) => r.captains)), ...removeColumn]}
       rows={rows}
       rowKey={(r) => String(r.rank)}
       rowClass={(r) => cx(r.mine && "leagues__mine", r.managerId === removing?.picked && "leagues__picked")}
@@ -116,7 +116,7 @@ function columns(week: number, deadlinePassed: boolean, tiered: boolean, splitCo
       : []),
     column("name", WORDS.team, Name, { fullText: (r) => r.team }),
     ...(deadlinePassed
-      ? [...(captains ? [column("captain", WORDS.captain, Captain, { fullText: (r) => (r.captain ? `${r.captain.team} ${r.captain.name}` : "") })] : []), column("week", weekName(week), (r) => r.week, { figure: true })]
+      ? [...(captains ? [column("captain", WORDS.captain, Captains, { fullText: (r) => (r.captains ?? []).map(({ team, name }) => `${team} ${name}`).join(", ") })] : []), column("week", weekName(week), (r) => r.week, { figure: true })]
       : []),
     ...(splitColumn ? [column("split", splitColumn, (r) => (r.split === undefined ? NONE : count(r.split)), { figure: true })] : []),
     column("total", WORDS.total, (r) => count(r.total), { figure: true }),
@@ -141,20 +141,25 @@ function Name(row: StandingRow) {
   );
 }
 
-/** A manager's Captain: his team's bar, crest and code, then his name; every crest in one box, so the codes line up. No crest on a phone. */
-function Captain({ captain }: StandingRow) {
-  if (!captain) return NONE;
+/** A manager's Captain: his team's bar, crest and code, then his name; every crest in one box, so the codes line up. No crest on a phone. Under Double Captain, both, one under the other, or side by side in a two-line row. */
+function Captains({ captains = [] }: StandingRow) {
+  if (captains.length === 0) return NONE;
   return (
-    <PlayerName
-      team={captain.team}
-      name={captain.name}
-      className="leagues__captain"
-      mark={
-        <span className="leagues__captain-crest">
-          <Crest team={captain.team} size="leaguesCrest" />
-        </span>
-      }
-      classes={{ bar: "leagues__captain-bar", team: "leagues__captain-team", name: "leagues__captain-name" }}
-    />
+    <span className="leagues__captains">
+      {captains.map((captain) => (
+        <PlayerName
+          key={captain.name}
+          team={captain.team}
+          name={captain.name}
+          className="leagues__captain"
+          mark={
+            <span className="leagues__captain-crest">
+              <Crest team={captain.team} size="leaguesCrest" />
+            </span>
+          }
+          classes={{ bar: "leagues__captain-bar", team: "leagues__captain-team", name: "leagues__captain-name" }}
+        />
+      ))}
+    </span>
   );
 }

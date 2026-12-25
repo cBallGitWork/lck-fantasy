@@ -1,62 +1,24 @@
 // What the coach card shows, as props: the made-up fixture feeds it until the backend does.
-import type { TeamCode } from "../../fixtures/week3";
-import type { Score, StripNext, StripPast } from "../../parts";
+import type { CardFacts, CardFixture, CardSeasons, Score } from "../../parts";
 import type { CardFrom } from "../../paths";
 import type { RoleKey } from "../../rift";
 import type { TABS } from "./words";
 
-/** Where the card was opened: from Pick Team it can transfer the coach out; from Points, or any other page, it only compares. */
+/** Where the card was opened: from Pick Team it can sell the coach; from Points, or any other page, it only compares. */
 export type CoachFrom = CardFrom;
+
+/** A team by its code, in either region: `T1`, `G2`. */
+type TeamCode = string;
 
 /** The card's tabs, in order (`words.ts`). */
 export type CoachTab = (typeof TABS)[number];
 
-/** A place among the coaches, written 1st, 2nd, 3rd. */
-export type Rank = number;
-
-interface CoachHead {
-  team: TeamCode;
-  name: string;
-  hangul: string;
-  /** The head coach's legal name. */
-  legal: string;
-}
-
-interface CoachMeta {
-  priceM: number;
-  /** The last price move, in m. */
-  moveM: number;
-  form: number;
-  formRank: Rank;
-  ownedPct: number;
-  ownedRank: Rank;
-  /** The gameweek's transfers in and out, once the game is live; none before (spec/12-pages.md:301-302). */
-  transfers?: { in: number; out: number };
-}
-
-/** The season's points and their rank among the coaches. */
-export interface CoachSeason {
-  points: number;
-  rank: Rank;
-  of: number;
-  games: number;
-  lines: SeasonLine[];
-}
-
-/** A coach line's season: how many times, and the points it scored. A series line has no per game. */
-export interface SeasonLine {
-  name: string;
-  total: number;
-  points: number;
-  series?: boolean;
-}
-
 /** One game of a series this week: its result, the coach lines it scored and its points. */
-interface WeekGame {
+export interface WeekGame {
   result?: "W" | "L";
   lines: string[];
   points: number;
-  /** Among the best games that count; a game that doesn't is struck through. */
+  /** Among the best games that count; a game that doesn't is in quiet ink. */
   counts: boolean;
   /** The clock, while the game is live. */
   clock?: string;
@@ -94,62 +56,25 @@ export interface CoachWeek {
   seriesLost: number;
 }
 
-export interface FixtureRow {
-  id: string;
-  week: number;
-  day: string;
-  opponent: TeamCode;
-  format: string;
-  local: string;
-}
-
-export interface HistoryRow {
-  id: string;
-  week: number;
-  day: string;
-  opponent: TeamCode;
-  score: Score;
-  games: number;
-  priceM: number;
-  /** His points, so far while `live`. */
-  points: number;
-  /** Being played: History shows it, tagged Live, though the strip shows it too (spec/12, The coach card). */
-  live?: boolean;
-}
-
-export interface PastSeason {
-  season: string;
-  games: number;
-  points: number;
-}
-
-export interface CoachHistory {
-  competition: string;
-  rows: HistoryRow[];
-  past: PastSeason[];
-}
-
 export interface RosterRow {
+  /** His card's id: `faker`. */
+  id: string;
   role: RoleKey;
   name: string;
   priceM: number;
-  points: number;
-  ownedPct: number;
+  /** None before his first game. */
+  points: number | null;
+  /** None before the first deadline. */
+  ownedPct: number | null;
   /** In your team. */
   mine?: boolean;
 }
 
 /** Everything one opening of the card shows. A tab with no data shows its empty state. */
-export interface CoachCardData {
-  head: CoachHead;
-  meta: CoachMeta;
-  season: CoachSeason;
-  past: StripPast[];
-  next: StripNext[];
+export interface CoachCardData extends CardFacts {
+  team: TeamCode;
   week?: CoachWeek;
-  fixtures?: FixtureRow[];
-  history?: CoachHistory;
+  fixtures?: CardFixture[];
+  history?: CardSeasons;
   roster?: RosterRow[];
-  /** The news line, written by an admin, as on the player card. */
-  news?: string;
 }

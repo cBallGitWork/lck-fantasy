@@ -3,7 +3,7 @@
 // as each game carries its whole Leaguepedia page (about 130 KB). `myWeekPoints` is the manager's own squad,
 // Captains, buff and hits. The page scores one by the other with the game's own code (weekPoints.ts).
 import { v } from "convex/values";
-import type { Id } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
 import { isSim, now } from "../admin/clock";
 import { scoreCoachGame, scorePlayerGame, type CoachLine, type PlayerLine } from "../scoring/game";
@@ -48,6 +48,7 @@ export interface PlayedPick {
 export interface PlayedWeekSeries {
   id: Id<"series">;
   startedAt: number;
+  endedAt: number;
   teams: [string, string];
   score: [number, number];
   /** It is final, or its week is: until then its points are provisional (spec/11, Final). */
@@ -109,6 +110,7 @@ export const playedGames = query({
       return {
         id,
         startedAt,
+        endedAt: stored.endedAt,
         teams,
         score: stored.score as [number, number],
         final: final || isFinalSeries(stored, season.settings.settled, at),
@@ -120,7 +122,7 @@ export const playedGames = query({
 });
 
 /** A manager's week as Points scores it: the squad, Captains, buff and hits as they stood at the deadline. */
-type MyWeek = Omit<ManagerWeek, "manager"> & {
+export type MyWeek = Omit<ManagerWeek, "manager"> & {
   split: number;
   /** Each pick's name as screens show it, by `pickKey`. */
   names: { key: string; name: string }[];
@@ -129,6 +131,26 @@ type MyWeek = Omit<ManagerWeek, "manager"> & {
 
 /** A week with no team saved for its split: nobody in it, so it scores zero (spec/03, Between the splits). No player's id is empty, so nobody wears its armband. */
 const MISSED = { squad: { starters: [], bench: [] }, armband: { captain: "" }, buff: null, hits: 0 } satisfies Partial<MyWeek>;
+
+/** An entry's weeks there are to show, null before its first deadline, and one of them: `gameweek`'s, or the latest whose
+ *  deadline has passed; null for any other, one still to come included, so nobody's team shows before its deadline. */
+export async function entryPoints(ctx: QueryCtx, { season, competition }: { season: Doc<"seasons">; competition: Doc<"competitions"> }, entry: Doc<"entries">, gameweek: number | undefined): Promise<{ weeks: { first: number; latest: number } | null; week: MyWeek | null }> {
+  const at = await now(ctx);
+  const gameweeks = await settledGameweeksOf(ctx, season);
+  const passed = gameweeks.filter((one) => one.number >= entry.firstGameweek && deadlinePassed(one.deadline, at));
+  const latest = passed.at(-1);
+  if (latest === undefined) return { weeks: null, week: null };
+  const weeks = { first: entry.firstGameweek, latest: latest.number };
+  const row = gameweek === undefined ? latest : passed.find((one) => one.number === gameweek);
+  if (row === undefined) return { weeks, week: null };
+  const { settings } = row.runsUnder;
+  const scoring = await entryWeek(ctx, gameweeks, entry, row.number, settings.buffs, competition.timeZone);
+  if (scoring === null) requireWiped(entry, gameweeks, row.number);
+  const { squad, armband, buff, hits } = scoring?.week ?? MISSED;
+  const { captainMultiplier, hitPoints, series } = scoringRulesOf(settings);
+  const names = await namesOf(ctx, { competition: competition.name, year: season.year }, squad);
+  return { weeks, week: { gameweek: row.number, split: row.split, squad, armband, buff, hits, names, rules: { captainMultiplier, hitPoints, bestGames: series.bestGames } } };
+}
 
 /** The signed-in manager's week: `gameweek`'s, or the latest whose deadline has passed. `first` and `latest` are
  *  the weeks there are to show, null before the team's first deadline; `week` is null for any other, and has nobody
@@ -140,22 +162,7 @@ export const myWeekPoints = query({
     const found = await findSeason(ctx, name, year);
     const entry = found && (await entryOf(ctx, account, found.season._id));
     if (found === null || entry === null) return null;
-    const { season, competition } = found;
-    const at = await now(ctx);
-    const gameweeks = await settledGameweeksOf(ctx, season);
-    const mine = gameweeks.filter((one) => one.number >= entry.firstGameweek && deadlinePassed(one.deadline, at));
-    const latest = mine.at(-1);
-    const team = { teamName: entry.teamName, banner: entry.banner ?? null, simNow: isSim() ? at : null };
-    if (latest === undefined) return { ...team, weeks: null, week: null };
-    const weeks = { first: entry.firstGameweek, latest: latest.number };
-    const row = gameweek === undefined ? latest : mine.find((one) => one.number === gameweek);
-    if (row === undefined) return { ...team, weeks, week: null };
-    const { settings } = row.runsUnder;
-    const scoring = await entryWeek(ctx, gameweeks, entry, row.number, settings.buffs, competition.timeZone);
-    if (scoring === null) requireWiped(entry, gameweeks, row.number);
-    const { squad, armband, buff, hits } = scoring?.week ?? MISSED;
-    const { captainMultiplier, hitPoints, series } = scoringRulesOf(settings);
-    return { ...team, weeks, week: { gameweek: row.number, split: row.split, squad, armband, buff, hits, names: await namesOf(ctx, { competition: competition.name, year }, squad), rules: { captainMultiplier, hitPoints, bestGames: series.bestGames } } };
+    return { teamName: entry.teamName, banner: entry.banner ?? null, simNow: isSim() ? await now(ctx) : null, ...(await entryPoints(ctx, found, entry, gameweek)) };
   },
 });
 

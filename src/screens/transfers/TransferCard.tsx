@@ -1,7 +1,7 @@
-import { firstClick, FootPlayer, formatWon, LinkGo, NONE, ordinal, pct, perGame, pointsOf, pointsOrNone, QuietMark, ShortCard } from "../../parts";
+import { firstClick, FootPlayer, formatWon, LinkGo, orNone, ordinal, pct, perGame, pointsOf, pointsOrNone, QuietMark, ShortCard } from "../../parts";
 import { cardGo } from "../../paths";
 import { ROLE_NAME } from "../../rift";
-import type { CardFacts } from "./card";
+import type { CardFacts, CardSeriesFacts } from "./card";
 import type { ListPlayer } from "./plan";
 import { among, ofGames, WORDS } from "./words";
 
@@ -33,12 +33,15 @@ function Keys({ player: p, does, onKey }: CardProps) {
  * The player's card under the squad (approved/transfers/, What binds 6), in the short card's parts: his shirt, team
  * bar, code and name, crest and role, his price and the amount of its last move; Season points and Owned, each with
  * its rank among his role; the six scoring figures two to a row, no rank and no Form; his last 3 series with his
- * points and his next 3 with their days; then his one key and Full card ›. Not drawn on a phone.
+ * points and his next 3 with their days; then his one key and Full card ›. `series` is his last 3 and
+ * next 3 off the server. Not drawn on a phone.
  */
-export function TransferCard({ facts, ...props }: CardProps & { facts?: CardFacts }) {
+export function TransferCard({ facts, series, ...props }: CardProps & { facts?: CardFacts; series?: CardSeriesFacts }) {
   const p = props.player;
   const s = facts?.season;
   const move = facts?.priceMoveWon;
+  const { last3, next3 } = series ?? facts ?? {};
+  const rank = (place: number | null) => (place === null ? undefined : ordinal(place));
   return (
     <div className="transfers__card">
       <ShortCard
@@ -51,8 +54,8 @@ export function TransferCard({ facts, ...props }: CardProps & { facts?: CardFact
         rows={
           facts
             ? [
-                { label: WORDS.seasonPoints, figure: pointsOrNone(p.stats?.points), rank: ordinal(facts.pointsRank) },
-                { label: WORDS.owned, figure: p.stats ? pct(p.stats.ownedPct) : NONE, rank: ordinal(facts.ownedRank) },
+                { label: WORDS.seasonPoints, figure: pointsOrNone(p.stats?.points), rank: rank(facts.pointsRank) },
+                { label: WORDS.owned, figure: orNone(p.stats?.ownedPct ?? null, pct), rank: rank(facts.ownedRank) },
               ]
             : []
         }
@@ -72,8 +75,8 @@ export function TransferCard({ facts, ...props }: CardProps & { facts?: CardFact
             ],
           ]
         }
-        last={facts && { label: WORDS.last3, series: facts.last3.map((one) => ({ opponent: one.opponent, points: pointsOf(one.points) })) }}
-        next={facts && { label: WORDS.next3, series: facts.next3 }}
+        last={last3 && last3.length > 0 ? { label: WORDS.last3, series: last3.map((one) => ({ opponent: one.opponent, points: pointsOf(one.points) })) } : undefined}
+        next={next3 && next3.length > 0 ? { label: WORDS.next3, series: next3 } : undefined}
       >
         <Keys {...props} />
       </ShortCard>

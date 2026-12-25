@@ -3,7 +3,7 @@ import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { pickKey } from "../squads/squad";
 import { LCK_2027, pickOfPrice } from "../world/season";
-import { LCK } from "../world/season.fixture";
+import { BENCH_BOOST, LCK } from "../world/season.fixture";
 import { ENTRIES_PER_PAGE } from "./pointsStore";
 import { BRO_SQUAD, T1_SQUAD, world, type Row } from "./pointsStore.fixture";
 import { addTallies, keepFigures, type TallyPage, type WeekFigures } from "./weekFigures";
@@ -11,7 +11,6 @@ import { addTallies, keepFigures, type TallyPage, type WeekFigures } from "./wee
 type World = Awaited<ReturnType<typeof world>>;
 
 const buffNamed = (effect: string) => LCK_2027.settings.buffs.find((buff) => buff.effect === effect)!.name;
-const BENCH_BOOST = buffNamed("benchBoost");
 const DOUBLE_CAPTAIN = buffNamed("doubleCaptain");
 
 const key = (team: string, role: string, handle?: string) => pickKey(pickOfPrice({ team, role: role as "mid", handle }));
@@ -59,7 +58,7 @@ describe("a gameweek's figures over every manager (#758)", () => {
 
   test("Bench Boost's bench counts, and Double Captain's two weigh 2 each", async () => {
     const w = await world();
-    await w.entry("Ace", BRO_SQUAD, 1, BENCH_BOOST);
+    await w.entry("Ace", BRO_SQUAD, 1, BENCH_BOOST.name);
     await w.entry("Bea", BRO_SQUAD.map((row): Row => (row[3] === "Hype" ? ["bot", "BRO", "bot", "Hype", true] : row)), 1, DOUBLE_CAPTAIN);
     const week = await figures(w);
     expect(pickOf(week, key("KRX", "top", "Rich"))).toMatchObject({ effectiveOwnership: 0.5, counting: 1 });
@@ -68,7 +67,7 @@ describe("a gameweek's figures over every manager (#758)", () => {
 
   test("the Series line's Average is one sum over the series' picks: points × counting, over the managers", async () => {
     const w = await world();
-    await w.entry("Ace", BRO_SQUAD, 1, BENCH_BOOST);
+    await w.entry("Ace", BRO_SQUAD, 1, BENCH_BOOST.name);
     // T1's Doran has no game, so Rich is subbed on for him.
     await w.entry("Bea", BRO_SQUAD.map((row): Row => (row[0] === "top" ? ["top", "T1", "top", "Doran"] : row)));
     await w.entry("Cal", T1_SQUAD);
@@ -77,6 +76,19 @@ describe("a gameweek's figures over every manager (#758)", () => {
     const line = await w.t.action(internal.gameweeks.pointsStore.seriesLineOf, { season: w.season, series: w.series });
     expect(line.average).toBeGreaterThan(0);
     expect(Math.floor(total / week.managers)).toBe(line.average);
+  });
+
+  test("the Perfect score: the best of everyone priced, whether or not anyone picked them, the cap on; a week kept before there was one reads null", async () => {
+    const w = await world();
+    await w.entry("Bea", T1_SQUAD);
+    const week = await figures(w);
+    // Two a team: KRX's coach 10 and Ucal 9, the Captain's 13; BRO's Morgan 8 and Hype 8; then Andil's 4 for NS, and two who scored nothing.
+    expect(week).toMatchObject({ highest: { points: 0 }, perfect: 43 });
+    await w.t.run(async (ctx) => {
+      const row = (await ctx.db.query("weekFigures").first())!;
+      await ctx.db.patch(row._id, { perfect: undefined });
+    });
+    expect((await read(w))!.perfect).toBeNull();
   });
 
   test("past one page of managers, every page counts; the Highest, level, is whose team was made first", async () => {
@@ -89,13 +101,13 @@ describe("a gameweek's figures over every manager (#758)", () => {
     expect(pickOf(week, key("BRO", "mid", "Clozer"))).toMatchObject({ points: 6, counting: 2 });
   });
 
-  test("before anyone has scored, ownership alone: no Average, average Captain or Highest", async () => {
+  test("before anyone has scored, ownership alone: no Average, average Captain, Highest or Perfect score", async () => {
     const w = await world();
     await w.entry("Ace", BRO_SQUAD);
     const page = await w.t.query(internal.gameweeks.weekFigures.tallyPage, { season: w.season, gameweek: 1, paginationOpts: { cursor: null, numItems: ENTRIES_PER_PAGE } });
     await w.t.mutation(internal.gameweeks.weekFigures.storeFigures, { season: w.season, gameweek: 1, tally: page.tally });
     const week = (await read(w))!;
-    expect(week).toMatchObject({ managers: 1, average: null, captain: null, highest: null });
+    expect(week).toMatchObject({ managers: 1, average: null, captain: null, highest: null, perfect: null });
     expect(pickOf(week, key("BRO", "mid", "Clozer"))).toMatchObject({ effectiveOwnership: 1.5 });
     // His games are stored, and give nothing away.
     expect(week.picks.every((pick) => pick.points === 0)).toBe(true);

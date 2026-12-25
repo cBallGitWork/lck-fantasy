@@ -88,7 +88,7 @@ export function Settings({
   reminderHours?: number;
   browserZone?: string;
   zones?: string[];
-  countries?: string[];
+  countries?: readonly string[];
   deleteRows?: DeleteRow[];
   firstTab?: SettingsTab;
   /** The Delete sheet opens at once, for the account or this region's team. */

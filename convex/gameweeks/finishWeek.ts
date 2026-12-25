@@ -12,6 +12,7 @@ import { hasOpenAlert, raiseAlert, raiseAlertOnce } from "../admin/alerts";
 import { isSim, markPlaying, now } from "../admin/clock";
 import { beingRead, replayingSeries, stopReplay } from "../feeds/live";
 import { errorText } from "../helpers";
+import { keepMoves } from "../following/weekMoves";
 import { keepGroups } from "../leagues/overallGroups";
 import { keepFinishes } from "../leagues/seasonFinishes";
 import { keepTierPicks } from "../leagues/tierPicksStore";
@@ -143,7 +144,15 @@ async function finishWeek(ctx: ActionCtx, week: Week): Promise<"stored" | "repla
   const pages = await everyPage(({ cursor }): Promise<TallyPage> => ctx.runMutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { ...week, cursor, last: storing.last }));
   // Before the week turns final, so a keeping that fails leaves it open and the next run keeps them again.
   if (endsSeason) await keepFinishes(ctx, week.season);
-  if (storing.last) await keepGroups(ctx, week);
+  if (storing.last) {
+    await keepGroups(ctx, week);
+    // Only a profile's History and the cheer lines read these, so one that fails never holds up the week: the admin is told.
+    try {
+      await keepMoves(ctx, week);
+    } catch (e) {
+      await ctx.runMutation(internal.gameweeks.finishWeek.movesFailed, { ...week, error: errorText(e) });
+    }
+  }
   return ctx.runMutation(internal.gameweeks.finishWeek.endWeek, { ...week, ...storing, tally: addTallies(pages) });
 }
 
@@ -216,6 +225,17 @@ export const tierPicksFailed = internalMutation({
     const { season: { year }, competition: home } = await requireSeasonById(ctx, season, `Gameweek ${gameweek}`);
     const message = `${home.name} ${year} gameweek ${gameweek}'s Captains and buffs by tier weren't counted, so Leagues shows none; its points aren't held up, and its next step tries again: ${error}`;
     await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [season, String(gameweek), "tierPicks"], season }, home, "ever");
+    return null;
+  },
+});
+
+/** Each manager's ranks, move and band that couldn't be kept, said to the admin once a gameweek. */
+export const movesFailed = internalMutation({
+  args: { ...weekArgs, error: v.string() },
+  handler: async (ctx, { season, gameweek, error }): Promise<null> => {
+    const { season: { year }, competition: home } = await requireSeasonById(ctx, season, `Gameweek ${gameweek}`);
+    const message = `${home.name} ${year} gameweek ${gameweek}'s ranks and top and bottom scores weren't kept, so managers' History shows none and no cheer or jeer about them fits; its points aren't held up: ${error}`;
+    await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [season, String(gameweek), "moves"], season }, home, "ever");
     return null;
   },
 });

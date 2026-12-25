@@ -15,7 +15,6 @@ import { HOME_LIVE } from "./home/fixtures";
 import { LCK_HUB } from "./lck-hub/fixtures";
 import { LEAGUES } from "./leagues/fixtures";
 import { LIVE_NOW } from "./live/fixtures";
-import { PERFECT_WEEKS } from "./perfect-game/fixtures";
 import { PICK_TEAM_DATA } from "./pick-team/fixtures";
 import { POINTS_FIXTURE, POINTS_WEEKS } from "./points/fixtures";
 import { PROFILES } from "./profile/fixtures";
@@ -93,12 +92,12 @@ describe("one figure a player a week", () => {
 describe("one card a player", () => {
   test("Pick Team, Transfers, Compare and the cards give the same last 3, T1 v DK so far", () => {
     const faker = [11, 12, 5];
-    expect(PICK_TEAM_DATA.players.faker?.stats?.last3.map((s) => s.points)).toEqual(faker);
+    expect(PICK_TEAM_DATA.players.faker?.stats?.last3?.map((s) => s.points)).toEqual(faker);
     expect(CARD_FROM_PICK_TEAM.past.map((s) => s.points)).toEqual(faker);
-    expect(TRANSFERS_NOW.cards.faker?.last3.map((s) => s.points)).toEqual(faker);
+    expect(TRANSFERS_NOW.cards.faker?.last3?.map((s) => s.points)).toEqual(faker);
     expect(FAKER.last3.map((s) => s.points)).toEqual(faker);
     expect(KKOMA.last3.map((s) => s.points)).toEqual(FROM_PICK_TEAM.past.map((s) => s.points));
-    expect(PICK_TEAM_DATA.players.kkoma?.stats?.last3.map((s) => s.points)).toEqual(FROM_PICK_TEAM.past.map((s) => s.points));
+    expect(PICK_TEAM_DATA.players.kkoma?.stats?.last3?.map((s) => s.points)).toEqual(FROM_PICK_TEAM.past.map((s) => s.points));
   });
 
   test("Pick Team, Transfers, Compare and the cards rank him the same among his role", () => {
@@ -107,7 +106,7 @@ describe("one card a player", () => {
     expect([faker?.seasonRank, faker?.ownedRank]).toEqual([TRANSFERS_NOW.cards.faker?.pointsRank, TRANSFERS_NOW.cards.faker?.ownedRank]);
     expect(FAKER.season.rank).toBe(faker?.seasonRank);
     const kkoma = PICK_TEAM_DATA.players.kkoma?.stats;
-    expect([kkoma?.formRank, kkoma?.ownedRank, kkoma?.seasonRank]).toEqual([FROM_PICK_TEAM.meta.formRank, FROM_PICK_TEAM.meta.ownedRank, FROM_PICK_TEAM.season.rank]);
+    expect([kkoma?.formRank, kkoma?.ownedRank, kkoma?.seasonRank]).toEqual([FROM_PICK_TEAM.formPlace, FROM_PICK_TEAM.ownedPlace, FROM_PICK_TEAM.season.place]);
     expect(KKOMA.season.rank).toBe(kkoma?.seasonRank);
   });
 
@@ -117,25 +116,21 @@ describe("one card a player", () => {
   });
 });
 
-test("Week 3 has one set of figures: Home, Points, Live and Perfect game", () => {
-  const perfect = PERFECT_WEEKS.get(3);
+test("Week 3 has one set of figures: Home, Points and Live", () => {
   const sets = [
     { points: HOME_LIVE.week.points, average: HOME_LIVE.week.average, highest: HOME_LIVE.week.highest },
     { points: POINTS_FIXTURE.total, average: POINTS_FIXTURE.average, highest: POINTS_FIXTURE.highest?.points },
     { points: LIVE_NOW.panel.week.total, average: LIVE_NOW.panel.week.average, highest: LIVE_NOW.panel.week.highest?.points },
-    { points: perfect?.yours, average: perfect?.average, highest: perfect?.highest },
   ];
   for (const set of sets) expect(set).toEqual({ points: MY_WEEK3.liveTotal, average: POINTS_WEEK.average, highest: POINTS_WEEK.highest });
-  expect(perfect?.final).toBe(false);
   expect(HOME_LIVE.week.final).toBe(false);
 });
 
 test("every Highest › opens the top manager, whose week shows that Highest", () => {
   const top = PROFILES[TOP_MANAGER.id];
   const weekOf = (n: number) => top?.weeks.find((w) => w.week === n)?.points;
-  expect([HOME_LIVE.week.highestBy, POINTS_FIXTURE.highest?.by, LIVE_NOW.panel.week.highest?.by, PERFECT_WEEKS.get(3)?.highestBy]).toEqual(Array(4).fill(TOP_MANAGER.id));
+  expect([HOME_LIVE.week.highestBy, POINTS_FIXTURE.highest?.by, LIVE_NOW.panel.week.highest?.by]).toEqual(Array(3).fill(TOP_MANAGER.id));
   for (const [week, data] of POINTS_WEEKS) expect(weekOf(week), `Week ${week}`).toBe(data.highest?.points);
-  for (const [week, data] of PERFECT_WEEKS) expect(weekOf(week), `Week ${week}`).toBe(data.highest);
   const overall = LEAGUES.overall?.tables.Season?.runs.flat().find((r) => r.managerId === TOP_MANAGER.id);
   expect(overall?.week).toBe(POINTS_WEEK.highest);
 });

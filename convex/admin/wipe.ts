@@ -6,6 +6,7 @@
 import { internal } from "../_generated/api";
 import type { Doc, Id, TableNames } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx } from "../_generated/server";
+import { clearFollowing } from "../following/page";
 import { gameweeksOf } from "../gameweeks/gameweek";
 import { deleteLeague } from "../leagues/privateLeagues";
 import { membershipsOf } from "../leagues/rows";
@@ -50,6 +51,7 @@ const gameSteps = (ctx: MutationCtx, season: Id<"seasons">): Step[] => [
   () => unmarkPoints(ctx, season),
   () => clearEntries(ctx, season),
   () => clearLeagues(ctx, season),
+  async () => clearRows(ctx, await ctx.db.query("cheers").withIndex("by_season", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("weekFigures").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("weekStats").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
   async () => clearRows(ctx, await ctx.db.query("seriesPoints").withIndex("by_gameweek", (q) => q.eq("season", season)).take(ROWS_A_BATCH)),
@@ -88,7 +90,9 @@ async function clearEntries(ctx: MutationCtx, season: Id<"seasons">): Promise<nu
     const manager = await ctx.db.get(entry.manager);
     if (manager?.testStyle === undefined) continue;
     const elsewhere = await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).first();
-    if (elsewhere === null) await ctx.db.delete(manager._id);
+    if (elsewhere !== null) continue;
+    await clearFollowing(ctx, manager._id);
+    await ctx.db.delete(manager._id);
   }
   return entries.length;
 }

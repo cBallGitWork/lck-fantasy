@@ -15,7 +15,7 @@ Global, supporter and private leagues, and their tables.
 - `store.setup.ts`: the leagues' test world. Its `onPage` makes the private league calls the page makes.
 - `wrongCodes.ts`: codes that joined nothing, counted per account, and the pause on Join once the season's `wrongCodeLimit` is reached (spec/08); a wrong code uses no league write.
 - `page.ts`: the Leagues page's public calls: the signed-in manager's leagues in a season, and the private league actions, each run through `privateLeagues.ts` for the account's own entry.
-- `standings.ts`: a league's table on a tab, read from its members' stored gameweeks: rank, movement, the week's points, the total and the chase tag; a private league's code for members only.
+- `standings.ts`: a league's table on a tab, read from its members' stored gameweeks: rank, movement, the week's points, the total and the chase tag; a private league's code for members only; and `weekCaptains`, a page of managers' Captains once the deadline has passed.
 - `leagues.fixture.ts`: spec/08's starting tier cut-offs, for tests only. The live cut-offs are the season's settings (`tierCutoffs`), which `keepTierPicks` reads and the preview's `src/` reads from the season file.
 
 Test-only files carry two dots in their name, so Convex never deploys them: `*.fixture.ts` for test data, and `store.setup.ts`, the leagues' test world, as `convex/test.setup.ts` lists every test's modules.

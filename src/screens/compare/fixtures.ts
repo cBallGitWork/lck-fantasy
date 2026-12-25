@@ -15,7 +15,7 @@ import { canFace } from "./rules";
 export interface PastSeries {
   week: number;
   day: string;
-  opponent: TeamCode;
+  opponent: string;
   points: number;
 }
 
@@ -23,32 +23,35 @@ export interface PastSeries {
 export interface NextSeries {
   week: number;
   day: string;
-  opponent: TeamCode;
+  opponent: string;
 }
 
 /** One scoring line: its season total and points. A series line (a coach's won or lost) has no per-game figure. */
 interface ScoringLine {
   line: string;
   total: number;
-  points: number;
+  /** None where the server keeps no points by line. */
+  points: number | null;
   series?: boolean;
 }
 
 /** One side of Compare. */
 export interface ComparePlayer {
-  /** His card's param (`/player/faker`, `/coach/kkoma`). */
+  /** His card's param (`/player/faker`; a coach's his team's code on the server, `/coach/t1`). */
   id: string;
   name: string;
-  team: TeamCode;
+  team: string;
   role: PersonRole;
   games: number;
-  /** Season points, his rank and how many he is ranked among (`2nd of 10 mids`). */
-  season: { points: number; rank: number; among: number };
-  form: number;
+  /** Season points, his rank and how many he is ranked among (`2nd of 10 mids`); no points or rank before his first game. */
+  season: { points: number | null; rank: number | null; among: number };
+  /** None before his first series. */
+  form: number | null;
   priceM: number;
   /** His price's last move in m, up or down, if it has moved. */
   moveM?: number;
-  ownedPct: number;
+  /** None before the first deadline. */
+  ownedPct: number | null;
   last3: PastSeries[];
   next3: NextSeries[];
   lines: ScoringLine[];
@@ -146,12 +149,14 @@ export const fixtureSecond = (first: ComparePlayer): ComparePlayer | null =>
 
 /** A row of the second player's search: name, team, price in m, season points. */
 export interface SearchRow {
+  id: string;
   name: string;
-  team: TeamCode;
+  team: string;
   role: PersonRole;
   priceM: number;
-  points: number;
+  /** None before his first game. */
+  points: number | null;
 }
 
 /** The search's players: the Stats picture's list. */
-export const SEARCH_ROWS: SearchRow[] = STATS_PLAYERS.map(({ name, team, role, priceM, points }) => ({ name, team, role, priceM, points }));
+export const SEARCH_ROWS: SearchRow[] = STATS_PLAYERS.map(({ name, team, role, priceM, points }) => ({ id: playerId(name), name, team, role, priceM, points }));

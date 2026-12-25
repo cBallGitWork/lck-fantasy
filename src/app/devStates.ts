@@ -53,8 +53,8 @@ export const DEV_STATES: readonly DevState[] = [
   ...page("home", [
     { state: "live", go: home },
     { state: "idle", go: home, param: true },
-    { state: "boost", go: home, param: true },
-    { state: "boost-live", go: home, param: true },
+    { state: "buff", go: home, param: true },
+    { state: "buff-live", go: home, param: true },
   ]),
   ...page("pick-team", [
     // Rift view, as a first visit opens, has no picture in the new look: its layout is the one drawn before the reskin.
@@ -131,10 +131,6 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "compare", go: compareGo("faker") },
     { state: "pick", go: compareGo("faker"), param: true },
     { state: "coaches", go: compareGo("kkoma") },
-  ]),
-  ...page("perfect-game", [
-    { state: "rift", go: { to: PATHS.perfectGame }, param: true },
-    { state: "card", go: { to: PATHS.perfectGame }, param: true },
   ]),
   ...page("price-changes", [{ state: "week-4", go: { to: PATHS.priceChanges } }]),
   ...page("settings", [

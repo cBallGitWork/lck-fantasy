@@ -64,7 +64,7 @@ describe("every manager write has a limit (#617)", () => {
     const { t, lineup, buff, confirm, undo } = await weekWorld();
     await setWriteLimit(t, "saves", shut);
     expect(await refusal(lineup(1, SQUAD, faker.id))).toMatchObject(tooMany("saves"));
-    expect(await refusal(buff(1, "Bench Boost"))).toMatchObject(tooMany("saves"));
+    expect(await refusal(buff(1, "Double Captain"))).toMatchObject(tooMany("saves"));
     await setWriteLimit(t, "transfers", shut);
     expect(await refusal(confirm(1, [zeus, clear]))).toMatchObject(tooMany("transfers"));
     expect(await refusal(undo(1, 1))).toMatchObject(tooMany("transfers"));
@@ -72,11 +72,11 @@ describe("every manager write has a limit (#617)", () => {
 
   test("making and joining a league count as league writes; favourite team as a save", async () => {
     const { t, t1, gen } = await leagueWorld();
-    const craig = await entryOf(t, "Faker Fan", "GB", t1);
+    const craig = await entryOf(t, "Faker Fan", "United Kingdom", t1);
     const { code } = await make(t, craig);
     await setWriteLimit(t, "leagues", shut);
     expect(await refusal(make(t, craig))).toMatchObject(tooMany("leagues"));
-    const sam = await entryOf(t, "Sam's Squad", "GB", t1);
+    const sam = await entryOf(t, "Sam's Squad", "United Kingdom", t1);
     expect(await refusal((await onPage(t, sam)).join(code))).toMatchObject(tooMany("leagues"));
     await setWriteLimit(t, "saves", shut);
     expect(await refusal((await leagueAs(t, sam)).mutation(store.changeFavouriteTeam, { entry: sam, team: gen }))).toMatchObject(tooMany("saves"));

@@ -39,7 +39,7 @@ async function season(managers: number, squad: string[]) {
     for (const gameweek of await ctx.db.query("gameweeks").collect()) if (gameweek.number <= 3) await ctx.db.patch(gameweek._id, { deadline: Date.now() - MS_PER_HOUR });
   });
   const entries: Id<"entries">[] = [];
-  for (let i = 0; i < managers; i++) entries.push(await newEntry(t, `Team ${i}`, "KR", t1, lck));
+  for (let i = 0; i < managers; i++) entries.push(await newEntry(t, `Team ${i}`, "South Korea", t1, lck));
   for (const entry of entries) await save(t, entry, 1, squad);
   return { t, t1, lck, entries };
 }
@@ -110,7 +110,7 @@ describe("each deadline's price move stored (spec/02, Price moves)", () => {
   test("a new squad counts as owners, not transfers in; one nobody owns before his first series holds", async () => {
     const { t, t1, lck, entries } = await season(1, ["Chovy"]);
     await save(t, entries[0]!, 2, ["Chovy"]);
-    const late = await newEntry(t, "Late", "KR", t1, lck);
+    const late = await newEntry(t, "Late", "South Korea", t1, lck);
     await save(t, late, 2, ["Ruler"]);
     await move(t, lck, 2);
     const next = await storedFrom(t, lck, 3);

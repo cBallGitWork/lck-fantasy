@@ -5,8 +5,9 @@ import { AdminPage, playedLine, WipeSheet, Shut, simMoment, type Alert, type Rea
 import { ALERT_KINDS } from "../../../convex/admin/alertKinds";
 import type { AlertCounts } from "../../../convex/admin/alerts";
 import type { SeasonReport } from "../../../convex/admin/seasonReport";
+import type { CheerLine } from "../../../convex/following/lines";
 import type { SimState } from "../../../convex/admin/sim";
-import { TABS, WORDS, type AdminTab } from "./words";
+import { TAB_NAMES, TABS, WORDS, type AdminTab } from "./words";
 import { ConvexProvider, type ConvexReactClient } from "convex/react";
 import { getFunctionName } from "convex/server";
 import { ConvexError } from "convex/values";
@@ -22,11 +23,15 @@ const ZONE = "Europe/London";
 
 const NO_ALERTS = Object.fromEntries(ALERT_KINDS.map((kind) => [kind, 0])) as AlertCounts;
 
-const page = (sim: Read<SimState>, alerts: Read<Alert[]> = [], tab?: AdminTab, report: Read<SeasonReport> = undefined) => (
+const page = (sim: Read<SimState>, alerts: Read<Alert[]> = [], tab?: AdminTab, report: Read<SeasonReport> = undefined, lines: Read<CheerLine[]> = []) => (
   <AdminPage
     sim={sim}
     alerts={alerts}
     report={report}
+    lines={lines}
+    onDrafts={() => Promise.reject(new Error("unloaded"))}
+    onAdd={() => Promise.reject(new Error("unadded"))}
+    onApprove={() => Promise.reject(new Error("unapproved"))}
     tab={tab}
     zone={ZONE}
     onPress={() => Promise.reject(new Error("unpressed"))}
@@ -195,18 +200,34 @@ const opened = (client: ConvexReactClient) => (
   </ConvexProvider>
 );
 
+// spec/14-following.md, Lines: none is sent before Craig approves it.
+describe("the cheer lines", () => {
+  const line: CheerLine = { id: "c1", kind: "cheer", text: "WE BELIEVE.", trigger: "any", weight: 1, approved: false };
+
+  test("each shows its kind, when it fits and its text; one waiting has Approve, one approved says so", () => {
+    const out = page(undefined, [], "Lines", undefined, [line, { ...line, id: "p1", kind: "jeer", text: "EXPLAIN.", trigger: "no_transfer", approved: true }]);
+    expectInOrder(text(out), ["1 of 2 approved", "WE BELIEVE.", "Approve", "no_transfer", "EXPLAIN.", "Approved"]);
+    expect(html(out).match(/aria-label="Approve [^"]+"/g)).toEqual(['aria-label="Approve WE BELIEVE."']);
+  });
+
+  test("with none stored it says so and still offers the drafts", () => {
+    expectInOrder(text(page(undefined, [], "Lines")), [WORDS.loadDrafts, WORDS.noLines]);
+  });
+});
+
 // spec/15-beta-testing.md:97: the admin section holds the Sim page and the alert list (#575: it crashed on "Too many re-renders").
 describe("the admin section, opened through useQueries (#575)", () => {
-  test("an admin sees Sim, Alerts and Report, reading each query once", () => {
+  test("an admin sees every tab, reading each query once", () => {
     const { client, counted } = fakeConvex({
       "admin/sim:simState": { sim: true, now: kst(16, 0), gamesLeft: true, weekLeft: false, playing: false, replaying: 0, start: null },
       "admin/alerts:alertList": [],
       "admin/seasonReport:seasonReport": undefined,
+      "following/lineStore:adminLines": [],
     });
     const out = text(opened(client));
-    for (const tab of TABS) expect(out).toContain(tab);
+    for (const tab of TABS) expect(out).toContain(TAB_NAMES[tab]);
     expect(out).toContain(WORDS.simDate);
-    expect(counted.reads).toBe(3);
+    expect(counted.reads).toBe(4);
   });
 
   test("an account that isn't an admin renders once, not in a loop", () => {
@@ -215,9 +236,10 @@ describe("the admin section, opened through useQueries (#575)", () => {
       "admin/sim:simState": wrong,
       "admin/alerts:alertList": wrong,
       "admin/seasonReport:seasonReport": wrong,
+      "following/lineStore:adminLines": wrong,
     });
     expect(() => html(opened(client))).not.toThrow();
-    expect(counted.reads).toBe(3);
+    expect(counted.reads).toBe(4);
   });
 });
 

@@ -1,20 +1,22 @@
-// Baron Steal FC's squads and week totals at the pictures' moments, and Week 3's perfect game.
+// Baron Steal FC's squads and week totals at the pictures' moments, and each week's Perfect score.
 // Every name and number is an example.
 
 export { POINTS_SQUAD, WEEK1_PLAYED, WEEK2_PLAYED, type Played, type PointsPick } from "./played";
 
-import { against, DOT, pointsOf, sum } from "../parts";
-import type { Mark, PersonRole, SlotKey, SquadSlot } from "../rift";
-import { LINEUP_ORDER } from "../rift/roles"; // Not the index: its MarkBadge reads the fixtures.
+import { perfectScore } from "../../convex/gameweeks/perfectScore";
+import { pickKey } from "../../convex/squads/squad";
+import { SEASON_DATA } from "../../shared/region";
+import { sum } from "../parts";
+import type { Mark, PersonRole, SquadSlot } from "../rift";
+import { STARTER_SLOT_OF } from "../rift/roles"; // Not the index: its MarkBadge reads the fixtures.
 import { POINTS_SQUAD, WEEK1_PLAYED, WEEK2_PLAYED, type Played, type PointsPick } from "./played";
-import { captained, playerId, seriesPoints, TEAM_CAP, type TeamCode } from "./competition";
-import { EVERYONE, formOf, SERIES_BY_WEEK, seriesPointsIn, statsOf, weekPointsOf } from "./players";
-import { fromSide, seriesOf } from "./series";
+import { CAPTAIN_MULTIPLIER, captained, playerId, seriesPoints, type TeamCode } from "./competition";
+import { EVERYONE, formOf, statsOf, weekPointsOf } from "./players";
 
 /** Week 3 at the preview's moment, as every page heads it: Average and Highest beside the total. */
-export const POINTS_WEEK = { week: 3, average: 74, highest: 121 } as const;
+export const POINTS_WEEK = { week: 3, average: 74, highest: 110 } as const;
 
-/** Each week's Average and Highest at the preview's moment, Weeks 1 to 3: Points, Perfect game and the top manager's profile share them. */
+/** Each week's Average and Highest at the preview's moment, Weeks 1 to 3: Points and the top manager's profile share them. */
 export const WEEK_FIGURES: ReadonlyMap<number, { average: number; highest: number }> = new Map([
   [1, { average: 61, highest: 112 }],
   [2, { average: 70, highest: 116 }],
@@ -143,102 +145,8 @@ export function pickedAt(name: string): PickTeamPick {
 /** The sample manager's nine: the same names in the Points and Pick Team squads. */
 export const MY_PLAYERS: ReadonlySet<string> = new Set(PICK_TEAM_SQUAD.map((p) => p.name));
 
-/** A starter in the Perfect game: Week 3's best team so far, at the preview's moment. */
-export interface PerfectPick {
-  slot: SlotKey;
-  name: string;
-  team: TeamCode;
-  role: PersonRole;
-  points: number;
-  /** Before ×1.5, for the Captain. */
-  raw?: number;
-  captain?: boolean;
-  /** One of the sample manager's players. */
-  mine?: boolean;
-  /** Each series he has points in this week, and his points in it, a coach's result in. */
-  played: { id: string; points: number }[];
-  /** Each series he played and his points in it: `v GEN 12`. */
-  seriesLines: string[];
-  /** His series on one line: `v GEN 12 · v DK 5`. */
-  line: string;
-}
-
-/** Someone in the running, with his week's points. */
-interface Candidate {
-  name: string;
-  team: TeamCode;
-  role: PersonRole;
-  points: number;
-}
-
-/** How many of each role's best are tried for a slot, twice that for the Flex: more than the team cap can rule out. */
-const TRIED = 6;
-
-/** A team's Captain: its first with the most points, never the coach (spec/04). */
-const captainOf = (team: readonly Candidate[]) => team.filter((c) => c.role !== "coach").reduce((a, b) => (b.points > a.points ? b : a));
-
-/** A team's total, its Captain's ×1.5 in. */
-const withCaptain = (team: readonly Candidate[]) => {
-  const best = captainOf(team).points;
-  return sum(team.map((c) => c.points)) - best + captained(best);
+/** The most a team could have scored in a week at the preview's moment, from every player's points in it (spec/12, Perfect score). */
+export const perfectScoreIn = (week: number): number | null => {
+  const everyone = EVERYONE.map((p) => ({ pick: { id: p.role === "coach" ? p.team : p.name, teamId: p.team, role: STARTER_SLOT_OF[p.role] }, points: weekPointsOf(p.name, week) }));
+  return perfectScore(everyone.map((one) => one.pick), new Map(everyone.map((one) => [pickKey(one.pick), one.points])), SEASON_DATA.settings.squad, CAPTAIN_MULTIPLIER);
 };
-
-/** A week's best seven under the team cap (spec/12, Perfect game), in lineup order, the first found of the most points. */
-function bestSeven(week: number): Candidate[] {
-  const candidates = EVERYONE.map((p) => ({ name: p.name, team: p.team, role: p.role, points: weekPointsOf(p.name, week) })).sort(
-    (a, b) => b.points - a.points || a.name.localeCompare(b.name),
-  );
-  const tryFor = (slot: SlotKey) =>
-    candidates.filter((c) => (slot === "flex" ? c.role !== "coach" : c.role === slot)).slice(0, slot === "flex" ? TRIED * 2 : TRIED);
-  let best: Candidate[] = [];
-  let bestTotal = -Infinity;
-  const pick = (i: number, chosen: Candidate[]) => {
-    const slot = LINEUP_ORDER[i];
-    if (!slot) {
-      const total = withCaptain(chosen);
-      if (total > bestTotal) [best, bestTotal] = [chosen, total];
-      return;
-    }
-    for (const c of tryFor(slot)) {
-      if (chosen.some((o) => o.name === c.name)) continue;
-      if (chosen.filter((o) => o.team === c.team).length >= TEAM_CAP) continue;
-      pick(i + 1, [...chosen, c]);
-    }
-  };
-  pick(0, []);
-  return best;
-}
-
-/** A week's perfect game at the preview's moment, picked from every player's week; Week 3's builds live (spec/12). */
-function perfectGameOf(week: number): PerfectPick[] {
-  const list = SERIES_BY_WEEK[week - 1] ?? [];
-  const seven = bestSeven(week);
-  const captain = captainOf(seven);
-  return seven.map((c, i) => {
-    const played = seriesOf(list, c.team).flatMap((s) => {
-      const points = seriesPointsIn(c.name, s.id);
-      return points === undefined ? [] : [{ id: s.id, points, opponent: fromSide(s, c.team).opponent }];
-    });
-    const seriesLines = played.map((s) => `${against([s.opponent])} ${pointsOf(s.points)}`);
-    const isCaptain = c === captain;
-    return {
-      slot: LINEUP_ORDER[i] ?? "coach",
-      name: c.name,
-      team: c.team,
-      role: c.role,
-      points: isCaptain ? captained(c.points) : c.points,
-      raw: isCaptain ? c.points : undefined,
-      captain: isCaptain || undefined,
-      mine: MY_PLAYERS.has(c.name) || undefined,
-      played: played.map(({ id, points }) => ({ id, points })),
-      seriesLines,
-      line: seriesLines.join(DOT),
-    };
-  });
-}
-
-/** Each week's perfect game, Weeks 1 to 3, as Perfect game and Home's Star and Flop links reach them. */
-export const PERFECT_GAMES: ReadonlyMap<number, PerfectPick[]> = new Map(SERIES_BY_WEEK.map((_, i) => [i + 1, perfectGameOf(i + 1)]));
-
-/** Week 3's perfect game so far (perfect.html). */
-export const PERFECT_GAME: PerfectPick[] = perfectGameOf(3);

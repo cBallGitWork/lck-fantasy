@@ -2,6 +2,7 @@ import lck from "../../../data/lck/teams.json";
 import lec from "../../../data/lec/teams.json";
 import { contrast } from "../../theme/contrast";
 import { color } from "../../theme/tokens";
+import { REGION_KEY } from "../../../shared/region";
 import { cx } from "../util/cx";
 import "./TeamBar.css";
 
@@ -10,6 +11,9 @@ const SEEN = 2.5;
 
 /** Every region's teams with their kits' colours. */
 const TEAMS = [...lck.teams, ...lec.teams];
+
+/** The region's teams by code, in its data's order. */
+export const regionTeams: readonly string[] = { lck, lec }[REGION_KEY].teams.map((team) => team.code);
 
 /** Each team's bar colour: the first of its kit's colours (body, pattern, collar) that shows on the ground. */
 const BAR: Record<string, string> = Object.fromEntries(

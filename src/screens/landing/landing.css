@@ -1,0 +1,473 @@
+/* The landing page, drawn to docs/design/approved/landing/ (page.html). Every value is a token. The phone is the
+   theme's `measure.phone`, a narrow window `measure.narrow` (a media query can't read a token). */
+.landing__label {
+  font-size: var(--size-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* The pitch over the crests at the left, the pair in the middle of the Rift's height; the Rift at the right. */
+.landing__hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--m-landing-rift);
+  grid-template-rows: 1fr auto auto 1fr;
+  grid-template-areas:
+    ". rift"
+    "pitch rift"
+    "teams rift"
+    ". rift";
+  column-gap: var(--s-7);
+}
+.landing__rift {
+  grid-area: rift;
+}
+/* Its name is sized by its column, so it takes two lines at any width. */
+.landing__pitch {
+  grid-area: pitch;
+  max-width: var(--m-landing-pitch);
+  container-type: inline-size;
+}
+.landing__title {
+  font-size: min(var(--m-landing-title), calc(var(--share-landing-title) * 100cqi));
+  line-height: var(--lh-tight);
+}
+.landing__say {
+  max-width: var(--m-landing-say);
+  margin: var(--s-5) 0 0;
+  font-size: var(--size-head);
+  font-weight: var(--w-semi);
+}
+.landing__key {
+  width: min(100%, var(--m-landing-key-w));
+  height: var(--m-landing-key-h);
+  margin-top: var(--s-6);
+  font-size: var(--size-head);
+}
+.landing__start {
+  margin: var(--s-3) 0 0;
+  font-weight: var(--w-semi);
+}
+.landing__teams {
+  display: flex;
+  grid-area: teams;
+  justify-content: space-between;
+  max-width: var(--m-landing-pitch);
+  margin: var(--s-7) 0 0;
+  padding: var(--s-5) 0 0;
+  border-top: var(--m-rule) solid var(--rule);
+  list-style: none;
+  container-type: inline-size;
+}
+.landing__team {
+  --m-landing-crest: calc(var(--share-landing-crest) * 100cqi);
+  display: grid;
+  gap: var(--s-2);
+  justify-items: center;
+  font-size: var(--size-label);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-tight);
+}
+
+/* The backdrop, behind when picking opens and the foot strip, out to the page's left edge. */
+.landing__opens,
+.landing__foot {
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+}
+.landing__backdrop {
+  inset: 50% auto auto 0;
+  width: var(--m-landing-backdrop-w);
+  height: var(--m-landing-backdrop-h);
+  transform: translateY(-50%);
+}
+.landing__backdrop--turned {
+  transform: translateY(-50%) scaleX(-1);
+}
+.landing__when {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  white-space: nowrap;
+}
+.landing__when b {
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+}
+.landing__count {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--m-landing-foot-count);
+  font-weight: var(--w-black);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+  white-space: nowrap;
+}
+.landing__count small {
+  margin: 0 var(--s-3) 0 var(--s-1);
+  font-size: var(--size-head);
+}
+.landing__opens {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-4) var(--s-6);
+  align-items: end;
+  margin: var(--s-6) 0 0;
+  padding: var(--s-5) 0;
+}
+.landing__opens .landing__count {
+  font-size: var(--m-landing-opens-count);
+}
+.landing__over {
+  grid-column: 1 / -1;
+  font-family: var(--font-display);
+  font-size: var(--size-head);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
+}
+
+/* The four steps, each a band over a picture of the game's own parts, all as tall: four in a row, or two where the
+   longest name wouldn't fit. The clamp picks its least width or its most, by whether the row is under the measure. */
+.landing__steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(clamp(25% - var(--s-5), (var(--m-landing-four-steps) - 100%) * 999, 50% - var(--s-5)), 1fr));
+  gap: var(--s-5);
+  margin-top: var(--s-7);
+}
+.landing__step {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+}
+.landing__step-head {
+  flex-wrap: nowrap;
+  gap: var(--s-2);
+  font-size: min(var(--size-body), calc(var(--share-landing-step-name) * 100cqi));
+  white-space: nowrap;
+}
+.landing__picture {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: var(--m-landing-step);
+  background: var(--bar);
+}
+.landing__picture ul,
+.landing__picture ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.landing__line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--m-landing-step-line);
+  margin: 0;
+  padding: 0 var(--s-4);
+  font-weight: var(--w-bold);
+}
+.landing__note {
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+}
+.landing__player {
+  font-size: var(--size-sub);
+}
+.landing__player-name {
+  font-size: var(--size-label);
+}
+/* 1. The nine shirts, each on its team's colour over its slot. */
+.landing__nine {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+.landing__cell {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.landing__place,
+.landing__bench,
+.landing__rank--yours {
+  background: var(--plate);
+  color: var(--ink);
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+}
+.landing__place {
+  height: var(--m-landing-cell-slot);
+  font-size: var(--size-label);
+  font-weight: var(--w-bold);
+  line-height: var(--m-landing-cell-slot);
+  text-align: center;
+}
+.landing__budget b,
+.landing__sum > b {
+  font-family: var(--font-display);
+  font-size: var(--size-head);
+  font-weight: var(--w-black);
+  letter-spacing: var(--track-head);
+}
+/* 2. The seven, then the bench's two. */
+.landing__list {
+  display: flex;
+  flex: 7;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+.landing__list--bench {
+  flex: 2;
+}
+.landing__starter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 0 var(--s-4);
+}
+.landing__role {
+  flex: none;
+  width: var(--m-role-icon-small);
+  height: var(--m-role-icon-small);
+  line-height: var(--m-role-icon-small);
+  text-align: center;
+}
+.landing__slot {
+  flex: none;
+  width: var(--m-landing-slot);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+}
+.landing__captain {
+  position: absolute;
+  right: var(--s-4);
+}
+.landing__bench {
+  margin: 0;
+  padding: var(--s-2) var(--s-4);
+  font-size: var(--size-label);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-tight);
+}
+/* 3. The Captain's week, a series at a time, then his total. */
+.landing__series {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-2);
+  align-content: center;
+  padding: 0 var(--s-4);
+  border-top: var(--m-rule) solid var(--rule);
+}
+.landing__against {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: var(--w-heavy);
+}
+.landing__against small {
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+}
+.landing__scored {
+  font-size: var(--size-band);
+  font-weight: var(--w-heavy);
+}
+.landing__games {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: var(--s-2);
+}
+.landing__game {
+  padding: var(--s-1) var(--s-2);
+  background: var(--bar);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+}
+.landing__game b {
+  margin-left: var(--s-1);
+  font-size: var(--size-body);
+  font-weight: var(--w-heavy);
+}
+.landing__game--dropped {
+  background: none;
+  box-shadow: inset 0 0 0 var(--m-rule) var(--rule);
+  color: var(--off-on-bar);
+}
+.landing__sum {
+  border-top: var(--m-rule) solid var(--rule);
+}
+.landing__captain-sum {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+/* 4. A private league's five, yours on the plate, then Overall. */
+.landing__table {
+  display: flex;
+  flex: 5;
+  flex-direction: column;
+}
+.landing__rank {
+  display: grid;
+  flex: 1;
+  grid-template-columns: var(--m-landing-rank) minmax(0, 1fr) auto;
+  gap: var(--s-2);
+  align-items: center;
+  margin: 0;
+  padding: 0 var(--s-4);
+  border-top: var(--m-rule) solid var(--rule);
+  font-size: var(--size-sub);
+  font-weight: var(--w-semi);
+  white-space: nowrap;
+}
+.landing__rank b {
+  font-size: var(--size-body);
+  font-weight: var(--w-heavy);
+}
+.landing__rules {
+  margin: var(--s-5) 0 var(--s-7);
+}
+
+/* The foot strip, edge to edge over the page's foot. */
+.landing__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-7);
+  min-height: var(--m-landing-foot);
+  margin: 0 calc(-1 * var(--s-7));
+  padding: 0 var(--s-7);
+  border-top: var(--m-rule-bold) solid var(--ink);
+}
+.landing__key--foot {
+  margin: 0 0 0 auto;
+}
+
+/* A window narrower than the top bar's one row: 32 each side. */
+@media (max-width: 1240px) {
+  .landing__foot {
+    margin: 0 calc(-1 * var(--s-6));
+    padding: 0 var(--s-6);
+  }
+}
+/* Narrower still, as 200% zoom on a desk: one column, in the phone's order, the steps two in a row while they fit. */
+@media (max-width: 1000px) {
+  .landing__steps {
+    grid-template-columns: repeat(auto-fit, minmax(clamp(50% - var(--s-5), (var(--m-landing-two-steps) - 100%) * 999, 100%), 1fr));
+  }
+  .landing__hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "pitch"
+      "rift"
+      "teams";
+    row-gap: var(--s-5);
+  }
+  .landing__rift {
+    width: min(100%, var(--m-landing-rift));
+  }
+  .landing__teams {
+    margin: 0;
+  }
+  .landing__foot {
+    flex-wrap: wrap;
+    gap: var(--s-4) var(--s-6);
+    padding-block: var(--s-5);
+  }
+}
+/* The phone (390.png): the Rift edge to edge, the crests in two rows of five, the steps one under another edge to edge. */
+@media (max-width: 600px) {
+  .landing__hero {
+    row-gap: var(--s-4);
+  }
+  .landing__say {
+    margin-top: var(--s-4);
+    font-size: var(--size-lead);
+  }
+  .landing__key {
+    width: 100%;
+    height: var(--m-landing-key-h-phone);
+    margin-top: var(--s-4);
+    font-size: var(--size-lead);
+  }
+  .landing__start {
+    text-align: center;
+  }
+  .landing__rift {
+    width: auto;
+    margin: 0 calc(-1 * var(--s-4));
+  }
+  .landing__teams {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--s-4);
+    padding: 0;
+    border-top: 0;
+  }
+  .landing__team {
+    --m-landing-crest: min(var(--s-7) + var(--s-2), (100cqi - 4 * var(--s-4)) / 5);
+  }
+  .landing__opens {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    margin: var(--s-4) calc(-1 * var(--s-4)) 0;
+    padding: var(--s-4);
+  }
+  .landing__opens .landing__backdrop {
+    width: 100%;
+    height: var(--m-landing-backdrop-phone);
+  }
+  .landing__opens .landing__count {
+    font-size: var(--m-landing-opens-count-phone);
+  }
+  .landing__count small {
+    margin: 0 var(--s-2) 0 var(--m-rule-heavy);
+  }
+  .landing__count > :last-child small {
+    margin-right: 0;
+  }
+  .landing__steps {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: var(--s-5);
+  }
+  .landing__step .landing__step-head {
+    font-size: min(var(--size-lead), calc(var(--share-landing-step-name) * 100cqi));
+  }
+  .landing__picture {
+    min-height: var(--m-landing-step-phone);
+    margin: 0 calc(-1 * var(--s-4));
+  }
+  .landing__rules {
+    margin: var(--s-4) 0 var(--s-5);
+  }
+  .landing__foot {
+    justify-content: space-between;
+    min-height: 0;
+    margin: 0 calc(-1 * var(--s-4));
+    padding: var(--s-5) var(--s-4);
+  }
+  .landing__foot .landing__backdrop {
+    top: 0;
+    width: 100%;
+    height: var(--m-landing-foot-backdrop-phone);
+    transform: none;
+  }
+  .landing__foot .landing__backdrop--turned {
+    transform: scaleX(-1);
+  }
+  .landing__foot .landing__count {
+    font-size: var(--m-landing-foot-count-phone);
+  }
+  .landing__key--foot {
+    margin: 0;
+  }
+}

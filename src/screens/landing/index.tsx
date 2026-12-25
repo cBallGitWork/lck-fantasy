@@ -1,0 +1,48 @@
+import { useQuery } from "convex/react";
+import { api } from "../../../convex/_generated/api";
+import { REGION_SEASON } from "../../../shared/region";
+import { NEXT_SPLIT, SPLIT_OVER } from "../../fixtures/break";
+import { browserZone, momentIn, useDeadline, useDevState, useSignIn } from "../../parts";
+import { useBetweenSplits } from "../../server/betweenSplits";
+import { useClock } from "../../server/useClock";
+import { WEEK } from "../pick-team-signed-out/fixtures";
+import { useLogIn } from "../pick-team-signed-out/useLogIn";
+import { Landing, type LandingProps } from "./Landing";
+
+type Shown = Omit<LandingProps, "onLogIn">;
+
+const PICKING: Shown = { deadline: WEEK.deadline, between: null };
+
+/** The pictures' states with no server, each opened at Home's address by `?state=` in dev (src/app/devStates.ts). */
+const DEV: Record<string, Shown> = {
+  visitor: PICKING,
+  "visitor-break": { ...PICKING, between: { over: SPLIT_OVER, next: NEXT_SPLIT } },
+  "visitor-break-no-dates": { ...PICKING, between: { over: SPLIT_OVER, next: null } },
+};
+
+/**
+ * What a visitor sees at the region's address (spec/09, Picking as a guest); a signed-in manager has Home there
+ * (src/app/router.tsx). Only the deadline and the break are read, and the page doesn't wait for them.
+ */
+export function LandingScreen() {
+  const logIn = useLogIn(useSignIn());
+  const Data = import.meta.env.VITE_CONVEX_URL ? ServerLanding : MadeUpLanding;
+  return (
+    <>
+      <Data onLogIn={logIn.open} />
+      {logIn.sheet}
+    </>
+  );
+}
+
+function ServerLanding({ onLogIn }: Pick<LandingProps, "onLogIn">) {
+  const zone = browserZone();
+  const between = useBetweenSplits(zone) ?? null;
+  const read = useQuery(api.signIn.frontDoor.frontDoor, REGION_SEASON);
+  const due = useDeadline({ at: new Date(read?.deadline ?? 0).toISOString(), local: "", countdown: "" }, null, useClock(read?.simNow ?? null));
+  return <Landing between={between} deadline={read ? { local: momentIn(read.deadline, zone), countdown: due.countdown } : null} onLogIn={onLogIn} />;
+}
+
+function MadeUpLanding({ onLogIn }: Pick<LandingProps, "onLogIn">) {
+  return <Landing {...(useDevState(DEV) ?? PICKING)} onLogIn={onLogIn} />;
+}

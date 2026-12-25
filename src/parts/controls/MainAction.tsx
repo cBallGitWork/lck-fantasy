@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { cx } from "../util/cx";
 import { useOnline } from "../util/online";
+import type { Go } from "../../paths";
+import { GoLink } from "./GoLink";
 import "./MainAction.css";
 
 /**
@@ -40,5 +42,14 @@ export function MainAction({
         {children}
       </button>
     </span>
+  );
+}
+
+/** The filled key where the action is only to go to a page (the landing page's `Pick your squad ›`): a link in the key's look. */
+export function MainLink({ go, className, children }: { go: Go; className?: string; children: ReactNode }) {
+  return (
+    <GoLink go={go} className={cx("main-action__key", "main-action__key--link", className)}>
+      {children} ›
+    </GoLink>
   );
 }

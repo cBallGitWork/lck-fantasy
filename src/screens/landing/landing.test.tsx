@@ -1,0 +1,126 @@
+// @vitest-environment node
+// The landing page (spec/09, Picking as a guest; docs/design/approved/landing/): its example, its words, and on a
+// deployment who sees it, its deadline and the break between two splits.
+import { getFunctionName, type FunctionReference } from "convex/server";
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import { MS_PER_DAY } from "../../../shared/time";
+import { SEASON_DATA } from "../../../shared/region";
+import { LandingScreen } from "../../app/router";
+import { browserZone, momentIn, NO_SIGN_IN, sum, type SignIn } from "../../parts";
+import { PATHS } from "../../paths";
+import { expectInOrder, htmlAt, plain } from "../../testing/render";
+import { exampleOf } from "./example";
+import { WORDS } from "./words";
+
+const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, between: null as unknown }));
+vi.mock("convex/react", async (actual) => ({
+  ...(await actual<typeof import("convex/react")>()),
+  useQuery: (query: FunctionReference<"query">, args: unknown) => {
+    if (args === "skip") return undefined;
+    const name = getFunctionName(query);
+    return name.endsWith(":betweenSplits") ? server.between : name.endsWith(":hasTeam") ? false : name.endsWith(":frontDoor") ? server.frontDoor : undefined;
+  },
+  useQueries: () => ({}),
+  useMutation: () => async () => null,
+}));
+// A static render never moves on, so where the page sends him is drawn instead.
+vi.mock("@tanstack/react-router", async (actual) => ({
+  ...(await actual<typeof import("@tanstack/react-router")>()),
+  Navigate: ({ to }: { to: string }) => <i data-sent-to={to} />,
+}));
+
+// Its script is fetched when a visitor opens the site, so a static render needs it first.
+beforeAll(async () => {
+  await LandingScreen.preload?.();
+});
+
+const VISITOR: SignIn = { ...NO_SIGN_IN, signedOut: true };
+const FRONT_DOOR_LINK = /<a[^>]*href="[^"]*\/create-team"[^>]*>Pick your squad ›<\/a>/g;
+const page = async (state: string) => {
+  const markup = await htmlAt(`/?state=${state}`);
+  return { markup, shown: plain(markup) };
+};
+
+describe.each(["lck", "lec"] as const)("the %s's example", (region) => {
+  const { week, bench, captain, league } = exampleOf(region);
+
+  test("is a squad of nine the rules allow, one starter a slot", () => {
+    const nine = [...week, ...bench];
+    expect(new Set(week.map(({ slot }) => slot)).size).toBe(week.length);
+    expect(new Set(nine.map(({ name }) => name)).size).toBe(9);
+    const { teamCap } = SEASON_DATA.settings.squad;
+    for (const { team } of nine) expect(nine.filter((player) => player.team === team).length, team).toBeLessThanOrEqual(teamCap);
+  });
+
+  test("adds up: the Captain's best games, then his multiplier, are his points on the Rift", () => {
+    for (const { games, points } of captain.series) expect(sum(games.filter(({ counted }) => counted).map((game) => game.points))).toBe(points);
+    expect(sum(captain.series.map(({ points }) => points))).toBe(captain.own);
+    expect(captain.points).toBe({ lck: 33, lec: 34 }[region]);
+    expect(week.find((starter) => starter.captain)?.points).toBe(captain.points);
+  });
+
+  test("lists its league from the most points down, one team yours", () => {
+    expect(league.map(({ points }) => points)).toEqual(league.map(({ points }) => points).sort((a, b) => b - a));
+    expect(league.filter(({ yours }) => yours)).toHaveLength(1);
+  });
+});
+
+test("it says what Flol is, then the four steps in order, with the key to the front door at the top and the foot", async () => {
+  const { markup, shown } = await page("visitor");
+  expect(markup).toContain('<h1 class="landing__title">Run your own LCK team</h1>');
+  expectInOrder(shown, ["Pick your squad ›", WORDS.start, WORDS.squad, WORDS.starters, WORDS.points, WORDS.friends, "Full rules ›", WORDS.nextDeadline, "Pick your squad ›"]);
+  expect(markup.match(FRONT_DOOR_LINK)).toHaveLength(2);
+  expect(shown).toContain("Captain 22 × 1.5");
+  expect(markup).toContain("landing__game--dropped");
+});
+
+test("a dropped game is said, not only struck out", async () => {
+  expect((await page("visitor")).shown).toContain("G2 2 dropped");
+});
+
+test("between the splits it says when picking opens and the next split's first deadline, with no key", async () => {
+  const { markup, shown } = await page("visitor-break");
+  expectInOrder(shown, ["Split 1 is over", "Picking opens", "7 Jul 8:45am", "LCK 2027 Split 2", "First deadline 21 Jul 8:45am"]);
+  expect(markup).not.toMatch(FRONT_DOOR_LINK);
+  expect(shown).not.toContain(WORDS.nextDeadline);
+});
+
+test("with no dates out it says only that the split is over, and has no foot strip", async () => {
+  const { markup, shown } = await page("visitor-break-no-dates");
+  expect(shown).toContain("Split 1 is over");
+  expect(shown).not.toContain("Picking opens");
+  expect(markup).not.toContain("landing__foot");
+});
+
+describe("on a deployment", () => {
+  const NOW = Date.UTC(2027, 0, 20);
+  beforeEach(() => {
+    vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+    vi.stubEnv("VITE_CONVEX_URL", "https://flol.example");
+    server.frontDoor = undefined;
+    server.between = null;
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
+  test("a visitor sees it before the server answers, with no made-up deadline", async () => {
+    const shown = plain(await htmlAt(PATHS.home, VISITOR));
+    expect(shown).toContain("Run your own LCK team");
+    expect(shown).not.toContain(WORDS.nextDeadline);
+  });
+
+  test("its deadline is the server's, in the visitor's own time", async () => {
+    const deadline = NOW + 2 * MS_PER_DAY;
+    server.frontDoor = { simNow: null, split: 1, gameweek: 2, deadline, teams: [] };
+    expectInOrder(plain(await htmlAt(PATHS.home, VISITOR)), [WORDS.nextDeadline, momentIn(deadline, browserZone()), "2d"]);
+  });
+
+  test("a visitor who opens the front door between the splits is sent back to it; a signed-in manager with no team isn't", async () => {
+    server.frontDoor = null;
+    server.between = { split: 1, name: "Split 1", gameweek: 11, next: null, teams: [], simNow: null };
+    expect(await htmlAt(PATHS.createTeam, VISITOR)).toContain(`data-sent-to="${PATHS.home}"`);
+    expect(await htmlAt(PATHS.createTeam, { ...NO_SIGN_IN, signedIn: true })).not.toContain("data-sent-to");
+  });
+});

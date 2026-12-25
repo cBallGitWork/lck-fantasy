@@ -12,6 +12,7 @@ So each screen's issue touches only its own folder:
 - Its own tests and its own made-up data live in its folder; data two screens share goes in `src/fixtures/`.
 - Links go through `GoLink`, `LinkGo` or the parts' `go` props, typed by `src/paths.ts`.
 
+- `landing/`: what a visitor sees at the region's address, where a manager has Home (`src/app/router.tsx`): what Flol is, four steps and the key to the front door; in dev, `/?state=visitor`.
 - `home/`: Home, your team's name as its title.
 - `pick-team/`: Pick Team.
 - `transfers/`: Transfers.

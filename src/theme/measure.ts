@@ -21,6 +21,47 @@ export const measure = {
   /** A window narrower than the top bar's one row: the pages drop to a row of their own under it, and on a phone to
    *  four and More (plate.md, The phone). Written out in each media query, as `phone` is. */
   barWrap: 1240,
+  /** A week on the Rift (WeekRift.tsx; approved/points/, approved/landing/): a tile, its role's strip, its shirt's
+   *  box and the shirt, its name's two lines and its points; then on a phone's Rift. */
+  weekTile: 108,
+  weekTileRole: 26,
+  weekTileBox: 58,
+  weekTileShirt: 60,
+  weekTileName: 38,
+  weekTilePoints: 36,
+  weekTilePhone: 88,
+  weekTileBoxPhone: 56,
+  weekTileShirtPhone: 44,
+  weekTilePointsPhone: 22,
+  /** The landing page (approved/landing/): the Rift; the pitch's name, its sentence at its widest and its column at its
+   *  widest; the filled key, and on a phone; a crest; the least width the steps stand four in a row at, and two, the longest name whole; a step's picture, and on a phone; a shirt in the squad's nine and
+   *  its slot's strip; a slot's column among the starters, a rank's in the league, a step's first and last line; when picking opens and the foot strip, each one's countdown, and on a phone; the backdrop. */
+  landingRift: 600,
+  landingTitle: 74,
+  landingSay: 520,
+  landingPitch: 688,
+  landingKeyW: 340,
+  landingKeyH: 64,
+  landingKeyHPhone: 54,
+  landingCrest: 58,
+  landingFourSteps: 1248,
+  landingTwoSteps: 616,
+  landingStep: 312,
+  landingStepPhone: 320,
+  landingCellShirt: 60,
+  landingCellSlot: 22,
+  landingSlot: 62,
+  landingRank: 24,
+  landingStepLine: 52,
+  landingOpensCount: 58,
+  landingOpensCountPhone: 42,
+  landingFoot: 132,
+  landingFootCount: 62,
+  landingFootCountPhone: 44,
+  landingBackdropW: 704,
+  landingBackdropH: 232,
+  landingBackdropPhone: 132,
+  landingFootBackdropPhone: 100,
   /** The page at its widest, the top bar and the foot with it (plate.md, Frame). */
   page: 1440,
   /** The top bar is 72 high (plate.md, Frame). */

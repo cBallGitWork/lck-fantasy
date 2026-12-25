@@ -29,6 +29,13 @@
   border: var(--m-rule-heavy) solid transparent;
   cursor: pointer;
 }
+.main-action__key--link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  white-space: pre;
+}
 /* The phone: 44 tall (plate.md, Accessibility). */
 @media (max-width: 600px) {
   .main-action__key {

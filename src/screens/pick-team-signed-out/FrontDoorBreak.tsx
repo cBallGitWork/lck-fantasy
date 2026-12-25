@@ -1,10 +1,11 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { REGION } from "../../../shared/region";
-import { BREAK_WORDS, DeadlineHead, NO_SIGN_IN, PageFrame, splitOver, Time, Toast, type SignIn } from "../../parts";
+import { BREAK_WORDS, DeadlineHead, NO_SIGN_IN, PageFrame, splitOver, Time, type SignIn } from "../../parts";
 import { EmptySquad, type NextSplit } from "../../rift";
 import { YourTeam } from "./FrontDoor";
 import "./pick-team-signed-out.css";
-import { continueSignIn, discordUnfinished, LogInSheet, type Provider, type TeamOption } from "./SignUp";
+import type { TeamOption } from "./SignUp";
+import { useLogIn } from "./useLogIn";
 import { WORDS } from "./words";
 
 export interface FrontDoorBreakProps {
@@ -23,20 +24,18 @@ export interface FrontDoorBreakProps {
 /**
  * The front door between the splits (docs/design/approved/between-splits/, The front door), when nobody can pick a team
  * or make an account: `Split 1 is over` and when picking opens; Your team, kept for sign-up; the next split's first
- * deadline; and the empty squad across the page. Log in still opens, for a manager who has an account.
+ * deadline; and the empty squad across the page. Only a signed-in manager with no team in the region sees it: a visitor stays on the landing page
+ * (spec/09, Picking as a guest). Log in still opens, for a manager who has an account.
  */
 export function FrontDoorBreak({ over, next, favouriteTeams, initialFavourite = null, onFavourite, signIn = NO_SIGN_IN }: FrontDoorBreakProps) {
   const [chosen, setChosen] = useState(initialFavourite);
-  const [loggingIn, setLoggingIn] = useState(discordUnfinished(signIn));
-  const [toast, setToast] = useState<{ message: string; n: number } | null>(null);
-  const endToast = useCallback(() => setToast(null), []);
-  const signInWith = (provider: Provider) => void continueSignIn(provider, signIn).then((line) => line && setToast({ message: line, n: (toast?.n ?? 0) + 1 }));
+  const logIn = useLogIn(signIn);
   const choose = (team: string) => {
     setChosen(team);
     onFavourite?.(team);
   };
   return (
-    <PageFrame screen="pick-team-signed-out" account={null} onLogIn={() => setLoggingIn(true)}>
+    <PageFrame screen="pick-team-signed-out" account={null} onLogIn={logIn.open}>
       <DeadlineHead wide title={splitOver(over)} {...(next ? { label: BREAK_WORDS.pickingOpens, local: next.opens } : { label: REGION.season })} countdown={next?.countdown ?? ""} />
       <div className="pick-team-signed-out__work">
         <div className="pick-team-signed-out__stage">
@@ -55,8 +54,7 @@ export function FrontDoorBreak({ over, next, favouriteTeams, initialFavourite = 
           <EmptySquad title={WORDS.squad} className="pick-team-signed-out__shut" />
         </div>
       </div>
-      {loggingIn && <LogInSheet onContinue={signInWith} onClose={() => setLoggingIn(false)} />}
-      {toast && <Toast message={toast.message} n={toast.n} onDone={endToast} />}
+      {logIn.sheet}
     </PageFrame>
   );
 }

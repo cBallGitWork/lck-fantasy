@@ -3,6 +3,7 @@ export { BenchBar, BenchTile } from "./BenchBar";
 export { BreakPage, type BreakPageData, type NextSplit } from "./BreakPage";
 export { EmptySquad } from "./EmptySquad";
 export { RiftMap } from "./RiftMap";
+export { WeekRift, type WeekStarter } from "./WeekRift";
 export { RoleIcon } from "./RoleIcon";
 export {
   BENCH_SLOTS,

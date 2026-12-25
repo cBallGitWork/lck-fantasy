@@ -20,6 +20,7 @@ Earlier approvals: Arena, the pick of the look trial, 19 Nov 2026 ("f", then "so
 | `1440-lec.png`, `page.html?r=lec` | The same in the LEC: Caps tapped; two he can swap with, bench Mid Vladi and Larssen, a Mid in the Flex; Larssen `Not starting Sat` |
 | `390.png`, `page.html` at 390 | The LCK on a phone, the whole page: the nine as rows, buffs, the week's series, the tapped player's row pinned at the foot |
 | `390-lec.png`, `page.html?r=lec` at 390 | The same in the LEC |
+| `390-more.png`, `390-more-lec.png`, `page.html?more` | A phone with More open; every page has the same menu |
 
 `page.html` draws from `../shared.js`; links to other pages are `../<folder>/page.html`.
 
@@ -58,7 +59,7 @@ Older sources that other pages' mock-ups still load, left as they are: `arena.ht
 
 The phone (390):
 
-14. **Order:** the top bar with all eight pages and Rules in three rows of three, 44 high; the head (name and week, the countdown over `Deadline` and its time); starters; Bench; Buffs; the week's series; the foot.
+14. **Order:** the top bar, its pages one row of four pages and **More** ([plate.md](../../plate.md), The phone); the head (name and week, the countdown over `Deadline` and its time); starters; Bench; Buffs; the week's series; the foot.
 15. **The nine become rows.** A starter's row is the role's icon, the shirt tile with the C, then three lines (role; team code and name; both series on one line) and Form over price at the right. `Not starting` is the same dark strip at the row's top right. Bench sits under a heavier rule and its title, its rows labelled order then role (`1 · Mid`).
 16. **A tap on the phone:** the tapped row is framed, a row they can swap with is framed with the swap mark at its right end, and the rest are lowered.
 17. **Buffs** are two cells side by side: icon and name, state, then Play across the cell.

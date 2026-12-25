@@ -304,8 +304,12 @@ Everywhere:
 
 Every page is drawn at 390 in both regions.
 
-- All eight pages and Rules show at the top, as three rows of three, 44 high; nothing slides. An
-  admin's ten are two rows of five.
+- The pages are one row at the top, 44 high: Home, Pick Team, Transfers, Points, then **More ▾**
+  (Craig, 25 Dec 2026). Nothing slides. More opens a list on the band colour, over the page, a row
+  48 high each: Leagues, Stats, the league's page as `LCK` or `LEC`, Live, Rules, and Admin for an
+  admin. More has the underline while you are on one of its pages, and that page's row is bold. It
+  is drawn once, in `approved/menu.js`; `pick-team/390-more.png` shows it open. Signed out, the
+  few pages there are stay in one row with no More.
 - Keys and rows you press are 44 high. A foot bar is one row.
 - Long lists become rows, never a table squeezed down.
 - The head figure keeps the width and the backdrop; it is never shrunk to a stub.
@@ -338,7 +342,7 @@ Craig's calls on this look, 23 Dec 2026, each in the sections above:
 Settled by his approval of the pictures, 24 Dec 2026 ("All pages are right"):
 
 1. Yours is a left bar and a lifted row, or the lit chip; never a dot.
-2. The phone's pages are rows at the top, not bottom tabs.
+2. The phone's pages are one row at the top, not bottom tabs.
 3. A league's top three keep their gold, silver and bronze tiles.
 4. The LEC's act colour is orange.
 5. The live mark is a dark chip.

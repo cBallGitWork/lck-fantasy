@@ -11,6 +11,7 @@ Sixteen pages were redrawn in one look and approved together (Craig, 24 Dec 2026
 
 - `1440.png` is the LCK at 1440, `1440-lec.png` the LEC, `390.png` and `390-lec.png` the phone. An extra
   state is named the same way (`1440-stats.png`, `390-first-lec.png`).
+- [menu.js](menu.js) is the phone's one-row menu (Craig, 25 Dec 2026), loaded by every page with the top bar.
 - `page.html` is the pictures' source. It loads [shared.js](shared.js), the look's one made-up season,
   and draws the LEC with `?r=lec`.
 - The pictures and sources from before this look are still there, listed in the folder's README under

@@ -225,7 +225,7 @@ h1, h2, .hd, .pname, .total b, .pts b, .big, .mark, .cee { font-family: Unbounde
 /* a tile: the role on a dark strip, the shirt on his team's colour with the Captain's C on its corner, his team
    and name on the plate, the week's total alone on the pale foot: the loudest thing on the map */
 .rt { position: absolute; left: var(--x); top: var(--y); width: 108px; transform: translate(-50%, -50%); display: block; text-align: left;
-  box-shadow: 0 0 0 2px var(--key), 0 8px 14px rgba(8, 6, 20, .42); }
+  box-shadow: 0 0 0 2px var(--key); }
 .rt-role { display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 6px; background: var(--plate); color: var(--plate-ink); font-weight: 800; font-size: 12px; line-height: 1; text-transform: uppercase; white-space: nowrap; }
 .rt-role svg { flex: none; }
 .rt-fld { position: relative; display: grid; place-items: center; height: 58px; background: var(--tc); overflow: hidden; }
@@ -243,7 +243,7 @@ h1, h2, .hd, .pname, .total b, .pts b, .big, .mark, .cee { font-family: Unbounde
 .rt-pts b { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 23px; line-height: 1; letter-spacing: -.04em; }
 .rt-pts .vs { font-weight: 700; font-size: 12px; line-height: 1; white-space: nowrap; }
 /* the tapped tile: lifted and framed, as a tapped slot. Nobody is lowered. */
-.rt.is-pick { z-index: 3; transform: translate(-50%, -50%) translateY(-6px); background: none; box-shadow: 0 0 0 2px var(--key), 0 0 0 6px var(--frame), 0 0 0 8px var(--key), 0 16px 24px rgba(8, 6, 20, .6); }
+.rt.is-pick { z-index: 3; transform: translate(-50%, -50%) translateY(-6px); background: none; box-shadow: 0 0 0 2px var(--key), 0 0 0 6px var(--frame), 0 0 0 8px var(--key); }
 
 /* the tapped player's week, beside the Rift: his headline and total; the Captain as a state, what Captains
    averaged, Full card; then a series a block, a game a row */
@@ -562,7 +562,7 @@ h1, h2, .hd, .pname, .total b, .pts b, .big, .mark, .cee { font-family: Unbounde
   .rt-name .pname { font-size: 12px; letter-spacing: -.03em; }
   .rt-pts { height: 38px; gap: 2px; }
   .rt-pts b { font-size: 18px; }
-  .rt.is-pick { padding: 0; transform: translate(-50%, -50%) translateY(-3px); box-shadow: 0 0 0 1.5px var(--key), 0 0 0 4.5px var(--frame), 0 0 0 6px var(--key), 0 9px 14px rgba(8, 6, 20, .6); }
+  .rt.is-pick { padding: 0; transform: translate(-50%, -50%) translateY(-3px); box-shadow: 0 0 0 1.5px var(--key), 0 0 0 4.5px var(--frame), 0 0 0 6px var(--key); }
   .side { display: block; }
   .pc { margin-top: 14px; }
   .pc-h { height: 56px; gap: 10px; padding-right: 12px; }
@@ -626,7 +626,7 @@ h1, h2, .hd, .pname, .total b, .pts b, .big, .mark, .cee { font-family: Unbounde
   .rt-pts { height: 22px; }
   .rt-pts b { font-size: 17px; }
   .rt-pts .vs { display: none; }
-  .rt.is-pick { transform: translate(-50%, -50%); box-shadow: 0 0 0 3px var(--frame), 0 0 0 4.5px var(--key), 0 8px 12px rgba(8, 6, 20, .6); }
+  .rt.is-pick { transform: translate(-50%, -50%); box-shadow: 0 0 0 3px var(--frame), 0 0 0 4.5px var(--key); }
   .side { display: flex; flex-direction: column; padding: 0 16px; }
   /* the bench straight under the Rift: the approved phone rows */
   .side .bench { order: 1; margin: 0; border-top: 0; }
@@ -965,5 +965,6 @@ html.lck { --strip: rgba(222, 225, 243, .14); } html.lec { --strip: rgba(11, 18,
     + `<footer class="foot"><p>${H.riot}</p><nav aria-label="Flol"><a href="#">Help</a><a href="#">Privacy</a><a href="#">Terms</a></nav></footer>`;
 })();
 </script>
+<script src="../menu.js"></script>
 </body>
 </html>

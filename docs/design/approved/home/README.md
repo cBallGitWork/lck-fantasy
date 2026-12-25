@@ -61,7 +61,7 @@ The reference shots were of Craig's signed-in pages, so they are not in the repo
 
 On a phone (390):
 
-15. **Top:** the wordmark, the region switcher and the account on one row; the eight pages and Rules in three rows of three, each 44 high. Nothing slides.
+15. **Top:** the wordmark, the region switcher and the account on one row; then one row of four pages and **More** ([plate.md](../../plate.md), The phone). Nothing slides.
 16. **Head, one column:** the badge and name; Overall on one row; `Week N deadline` and its time; the countdown; Free transfers; the warning, on two lines (the player, then `Not starting` and the day) with `›` at the right.
 17. **Pick Team and Transfers are pinned** in a bar at the foot of the screen, and are not in the head.
 18. **The lineup is seven rows:** the shirt tile, the role's icon, then three lines: the role, the team's code and the name, his series on one line (`Wed v DK · Sat v NS`). The C sits on the tile; `Not starting` and its day is a dark tag at the end of the role's line. Three starters show above the pinned bar on a screen 844 high. The bench is two rows under its own title.

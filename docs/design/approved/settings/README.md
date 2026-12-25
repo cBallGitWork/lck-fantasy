@@ -56,7 +56,7 @@ At 1440:
 
 At 390:
 
-12. **Top bar:** Flol, the region keys and the team's name on one line; under it the eight pages as two rows of four. Then the head: Settings and its rule.
+12. **Top bar:** Flol, the region keys and the team's name on one line; under it one row of four pages and **More** ([plate.md](../../plate.md), The phone). Then the head: Settings and its rule.
 13. **Tabs:** the four in one row across the width, the dot kept.
 14. **Each field:** its label over its control. The team name's field runs the width, and its count sits under the field's right corner. A locked field's lock line sits between the label and the value. The crest is 40.
 15. **Foot:** Help, Privacy, Terms and the privacy email in one row, Riot's notice under them.

@@ -52,7 +52,7 @@ Their facts hold; their look and layout are this picture's when the state is bui
 
 On a phone (390):
 
-12. **Top:** the wordmark, the region switcher and the account menu, then the eight pages and Rules as three rows of three, 44 high.
+12. **Top:** the wordmark, the region switcher and the account menu, then one row of four pages and **More** ([plate.md](../../plate.md), The phone).
 13. **Head:** the name and the competition on one line; under them the deadline and the countdown run the full width on the backdrop, at the size they have at 1440.
 14. **Tabs and stage:** the four tabs are one row; the stages are their own row under it, in equal cells 44 high. The week's line follows, its keys 44 square.
 15. **Series:** each day is a thin bar, its day at the left and its date at the right. Each series is a ruled row 54 high: record, code, crest (30px), time, crest, code, record, ›, with the `W–L` heads once above the first day. Yours is the filled time alone: no role icons, C or warning.

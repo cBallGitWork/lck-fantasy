@@ -148,7 +148,7 @@ From Home ([approved/home/](approved/home/README.md)):
 - **The band** (Craig, 25 Dec 2026): a section's head on a solid bar, 48 high and as wide as its
   column, edge to edge on a phone, with 28 to 44 of air above it; its count, week or link stands on it.
   On the long pages only: Home, Pick Team, Transfers, Points, Following, a profile, the player and
-  coach cards, Live, the league's page, Help. Stats, Compare, Price changes, Settings, a
+  coach cards, Live, the league's page, Help, and the landing page's four steps. Stats, Compare, Price changes, Settings, a
   league's table and the front door have none. The two cards' bands are 44 high, their heads 18.
 - **Tabs on the band:** Series' two tabs stand on it, the open one underlined in the band's ink.
 - **The strip:** a group inside a section, 28 to 34 high, its label in body type.

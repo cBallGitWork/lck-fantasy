@@ -71,6 +71,8 @@ leagues and tables, on the same rules and the same pages.
 - The chooser sets the two regions side by side. Each shows Flol's badge for it, its week and
   deadline, its ten teams and the week's series, and one filled key: `Pick an LCK team` in gold,
   `Pick an LEC team` in orange (Craig, 29 Nov 2026).
+- Each key opens that region's landing page ([spec/09](09-onboarding.md)) for a visitor, as it comes
+  before picking.
 - The region switcher is two keys, LCK and LEC, in the top bar on every page. A visitor sees it too
   (Craig, 29 Nov 2026).
 - The league's own page reads as its league in the top bar: `LCK` in the LCK, `LEC` in the LEC

@@ -11,12 +11,24 @@ import { entryIn, entryOf, managerOf, signUpMarket, storeNewTeam, type SignUpMar
 import { pickKey } from "../squads/squad";
 import { requireSeason } from "../world/season";
 import { markPlaying, now } from "./clock";
-import { competitionsOf, rollFavouriteTeam, rollTestManager, testManagerAccount, testManagerCount, type TestManagerGroup } from "./testManagerRoll";
+import {
+  competitionsOf,
+  rollFavouriteTeam,
+  rollTestManager,
+  testManagerAccount,
+  testManagerCount,
+  type TestManagerGroup,
+  type TestManagerRegion,
+} from "./testManagerRoll";
 import { testManagerFirstSquad, type FirstSquadWeek, type TestManagerHabits } from "./testManagers";
 import testManagerData from "../../data/testManagers.json";
 import { teamRowsOf } from "../world/teams";
 
-const DATA = testManagerData as typeof testManagerData & { habits: TestManagerHabits; plans: Record<string, TestManagerGroup[]> };
+const DATA = testManagerData as typeof testManagerData & {
+  habits: TestManagerHabits;
+  plans: Record<string, TestManagerGroup[]>;
+  regions: Record<string, TestManagerRegion>;
+};
 
 /** Test managers signed up per mutation: each builds a squad and writes an entry, its picks and its leagues
  *  per region, and Convex stops a mutation whose own code runs for a second, as 25 did on staging. */
@@ -41,11 +53,13 @@ export const addTestManagers = internalMutation({
     let added = 0;
     for (let n = from; n < to; n++) {
       const random = seeded(n + 1);
-      const roll = rollTestManager(n, DATA.names, DATA.countries, random);
-      for (const competition of competitionsOf(n, groups)) {
+      const competitions = competitionsOf(n, groups);
+      const roll = rollTestManager(n, regionOf(competitions[0]!), random);
+      for (const competition of competitions) {
         const season = seasons.get(competition) ?? (await seasonForTestManagers(ctx, competition, year, at));
         seasons.set(competition, season);
-        const favourite = rollFavouriteTeam(season.teamCodes, DATA.favouriteTeams, DATA.otherTeams, random);
+        const { favouriteTeams, otherTeams } = regionOf(competition);
+        const favourite = rollFavouriteTeam(season.teamCodes, favouriteTeams, otherTeams, random);
         const squad = testManagerFirstSquad({ style: roll.style, teamId: favourite }, season.week, DATA.habits, random);
         const manager = await managerOf(ctx, roll.account);
         if ((await entryIn(ctx, manager, season.season._id)) !== null) continue;
@@ -80,6 +94,13 @@ function planOf(plan: string | undefined): TestManagerGroup[] {
   const groups = plan === undefined ? undefined : DATA.plans[plan];
   if (groups === undefined) throw new Error(`Name a plan in data/testManagers.json (${Object.keys(DATA.plans).join(", ")}) or give groups.`);
   return groups;
+}
+
+/** A competition's fans, from data/testManagers.json. */
+function regionOf(competition: string): TestManagerRegion {
+  const region = DATA.regions[competition];
+  if (region === undefined) throw new Error(`data/testManagers.json has no ${competition} fans (${Object.keys(DATA.regions).join(", ")}).`);
+  return region;
 }
 
 /** What a season's test managers sign up into: the season, what it sells now, its picks and teams. */

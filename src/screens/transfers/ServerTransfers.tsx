@@ -32,7 +32,7 @@ export function ServerTransfers({ asked }: { asked: Asked }) {
   const confirm = useMutation(api.squads.weekStore.confirmTransfers);
   const undo = useMutation(api.squads.weekStore.undoTransfers);
   const play = useMutation(api.squads.weekStore.playBuff);
-  const { save, kept, window } = useLogInToSave("transfers", transfersSaves({ confirm, undo, play }));
+  const { save, kept, logIn } = useLogInToSave("transfers", transfersSaves({ confirm, undo, play }));
   return (
     <>
       <MyWeek page="transfers">
@@ -57,7 +57,7 @@ export function ServerTransfers({ asked }: { asked: Asked }) {
           );
         }}
       </MyWeek>
-      {window}
+      {logIn}
     </>
   );
 }

@@ -130,7 +130,7 @@ export const NOT_DONE = { confirm: "Not confirmed.", undo: "Not undone.", play: 
 /** Why the server refused, by its rule (convex/squads/weekStore.ts), said after `NOT_DONE`. */
 export const REFUSED_WHY = {
   /** Log in opens with it; once back, it goes through (spec/12). */
-  signedOut: "Log in and it goes through.",
+  signedOut: "Log in to finish.",
   noEntry: "Pick a team first.",
   deadlinePassed: "The deadline has passed.",
   notOpen: "This week isn't open yet.",

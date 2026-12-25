@@ -69,10 +69,10 @@ export const sendOrKeep = <Kind extends string>(storage: TabStorage | undefined,
 /**
  * `page`'s saves, each kept and Log in opened when the sign-in has run out; and, once signed in again, the kept
  * one sent. `save` answers as `savedOrRefused` does. `kept` is true while a save waits for the log-in, so the page
- * lets the browser leave for the provider without asking. `window` is Log in and what the kept save's
+ * lets the browser leave for the provider without asking. `logIn` is Log in and what the kept save's
  * answer says, drawn beside the page.
  */
-export function useLogInToSave<Kind extends string>(page: SavingPage, saves: Saves<Kind>): { save: (kind: Kind, args: unknown) => Promise<SaveOutcome>; kept: boolean; window: ReactNode } {
+export function useLogInToSave<Kind extends string>(page: SavingPage, saves: Saves<Kind>): { save: (kind: Kind, args: unknown) => Promise<SaveOutcome>; kept: boolean; logIn: ReactNode } {
   const signIn = useSignIn();
   const [kept, setKept] = useState(false);
   const { toast, say } = useToast();
@@ -89,11 +89,11 @@ export function useLogInToSave<Kind extends string>(page: SavingPage, saves: Sav
     dropSave(tabStorage(), page);
     setKept(false);
   };
-  const window = (
+  const logIn = (
     <>
       {kept && <LogInSheet onContinue={(provider) => void continueSignIn(provider, signIn).then((line) => line && say(line))} onClose={close} />}
       {toast}
     </>
   );
-  return { save, kept, window };
+  return { save, kept, logIn };
 }

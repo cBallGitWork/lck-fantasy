@@ -27,7 +27,7 @@ export const pickTeamSaves = (saveTeam: (args: SaveTeamArgs) => Promise<unknown>
  * A save made as the sign-in runs out opens Log in, and goes through once it is back (spec/12).
  */
 export function ServerPickTeam({ view, swapping, onView }: { view: PickView; swapping?: string; onView: (view: PickView) => void }) {
-  const { save, kept, window } = useLogInToSave("pickTeam", pickTeamSaves(useMutation(api.squads.weekStore.saveTeam)));
+  const { save, kept, logIn } = useLogInToSave("pickTeam", pickTeamSaves(useMutation(api.squads.weekStore.saveTeam)));
   return (
     <>
       <MyWeek page="pickTeam">
@@ -51,7 +51,7 @@ export function ServerPickTeam({ view, swapping, onView }: { view: PickView; swa
           );
         }}
       </MyWeek>
-      {window}
+      {logIn}
     </>
   );
 }

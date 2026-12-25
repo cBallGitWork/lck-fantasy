@@ -331,12 +331,11 @@ Grilled 14 Nov 2026.
 - On Transfers no row is greyed: a buy Flol refuses says why at the top of the player list, where + was pressed (Craig, 26 Nov 2026). Over the
   budget is allowed while choosing; the budget turns red and Review and confirm is off, as FPL. So
   a full team is the only refusal a buy shows for money or cap (Craig, 16 and 18 Nov 2026).
-- On Transfers at desktop width the tapped player's card sits under the squad, not over the page:
-  his season points and owned with their rank, the scoring lines' season figures (kills, deaths
-  and assists per game, gold lead at 15, solo kills, first blood) and no Form, his last 3 series
-  each with its opponent, his next 3, and the one key to sell or buy him. Before any tap it shows
-  the player just sold (Craig, 26 Nov 2026), his key reading `Put back` (the picture, 24 Dec
-  2026).
+- On Transfers at desktop width the tapped player's card is one strip under the squad, not over the
+  page: his price and its last move, his season points, owned and next 3 series, Full card › for the
+  rest, and the one key to sell or buy him (the picture, 25 Dec 2026). Before any tap it shows
+  the player just sold (Craig, 26 Nov 2026), his key reading `Put back`.
+- On Transfers the buffs stand at the top with the money, always in sight (Craig, 25 Dec 2026).
 - A sold player's slot is a dashed empty slot with his role and `+`, as the front door's, and ↺
   puts him back (Craig, 17 Nov 2026; kept over a faded tile, 18 Nov 2026).
 - Before anyone is sold, the list shows every player under All roles, and a + says to sell a
@@ -358,9 +357,9 @@ Grilled 14 Nov 2026.
 - A save made as the sign-in runs out asks to log in again, then finishes the save if the deadline
   hasn't passed (Craig, 9 Dec 2026).
 - Transfers planned but not confirmed clear when the deadline passes (Craig, 8 Dec 2026).
-- Transfers lists each of the gameweek's confirms under the squad, below the transfers being
-  planned, each with one Undo ([spec/03](03-transfers.md#undoing-a-transfer)) (the picture, 24 Dec
-  2026, over the top of the page).
+- Transfers lists each of the gameweek's confirms under the squad, each with one Undo
+  ([spec/03](03-transfers.md#undoing-a-transfer)). At desktop width the list is shut to one line
+  with the week's count and cost, and a tap opens it (the picture, 25 Dec 2026).
 
 ## The player card
 

@@ -487,6 +487,57 @@ html.lec { --band: #0B1238; --band-ink: #FFFFFF; --strip: rgba(11, 18, 56, .17);
   .buffs .ph { display: none; }
 }
 @media (max-width: 700px) { .nav { grid-template-columns: repeat(3, 1fr) !important; } }
+/* calmer at 1440 (Craig, 25 Dec 2026): the squad and the list stay; the rest is a line each until it is opened */
+.vs, .strip, .wait, .bf, .ph small, .chev { display: none; }
+@media (min-width: 701px) {
+  .page { padding-bottom: 72px; }
+  .slot .who2 .cr, .opp .li:not(.out), .card, .draft { display: none; }
+  .bar .who2 { grid-template-columns: 5px minmax(0, 1fr); }
+  .vs { display: block; font-weight: 600; font-size: 14px; line-height: 1; white-space: nowrap; } .vs b { font-weight: 800; }
+  .bar .opp { border: 0; margin-top: 7px; } .bar .opp .li { border: 0; height: 20px; }
+  .bar .figs { margin-top: 8px; }
+  .is-empty .who2 { margin-top: 10px; }
+  .bench .opp { margin-top: 5px; }
+  /* the tapped player, or the one just sold: one line */
+  .strip { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto auto auto auto auto; column-gap: 26px; align-items: center; height: 72px; margin-top: 28px; padding-right: 14px; background: var(--strip); }
+  .strip .tok { height: 72px; display: grid; place-items: center; } .strip .tok img { width: 60px; height: 60px; }
+  .strip .n3w { margin-left: -10px; } .strip .pl { font-size: 20px; }
+  .p3 { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 16px; line-height: 1; } .p3 b { font-weight: 800; } .p3 .mv { padding: 3px 6px; font-size: 13px; }
+  .f3 b { display: block; margin-top: 7px; font-weight: 800; font-size: 18px; line-height: 1; white-space: nowrap; }
+  .strip .key { background: var(--ground-flat, var(--bar)); padding: 0 16px 0 12px; }
+  /* the list: a player, his price, his points and who he meets */
+  .prow { height: 65.4px; } .sub { font-size: 14px; }
+  /* Confirmed and Buffs: a band each, side by side, shut */
+  .under { display: block; margin-top: 28px; padding-top: 0; border-top: 0; }
+  .stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; padding: 0; border: 0; }
+  .sec + .sec { margin-top: 0; }
+  .sec .ph { gap: 14px; cursor: pointer; }
+  .ph small { display: block; margin-left: auto; font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 0; text-transform: none; }
+  .chev { display: block; width: 9px; height: 9px; margin: -5px 4px 0 6px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(45deg); }
+  .open .chev { transform: rotate(-135deg); margin-top: 5px; }
+  .sec:not(.open) > .cf, .sec:not(.open) > .buff { display: none; }
+  .conf .cf { grid-template-columns: minmax(0, 1fr) 80px; grid-template-areas: "mv k" "meta k"; row-gap: 8px; align-content: center; height: auto; padding: 14px 0; }
+  .conf .mvs { grid-area: mv; flex-direction: column; align-items: flex-start; gap: 10px; } .conf .meta { grid-area: meta; display: flex; gap: 7px; } .conf .meta .dot { display: inline; } .conf .key { grid-area: k; }
+  .sec.buffs { display: none; } .stack { grid-template-columns: minmax(0, 1fr); }
+  .conf .cf { grid-template-columns: minmax(0, 1fr) auto 80px; grid-template-areas: "mv meta k"; column-gap: 24px; min-height: 64px; }
+  .conf .mvs { flex-direction: row; align-items: center; gap: 28px; }
+  .bf { display: block; margin-left: auto; } .bk { display: flex; gap: 10px; margin-top: 9px; }
+  .bkey { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px 0 10px; background: var(--band); color: var(--band-ink); text-align: left; --buff-bg: var(--band); }
+  .bkey .ic { display: grid; } .bkey .ic svg { width: 30px; height: 30px; stroke-width: 1.8; --bg: var(--band); }
+  .bkey b { display: block; font-weight: 800; font-size: 17px; line-height: 1; } .bkey small { display: block; margin-top: 5px; font-weight: 600; font-size: 14px; line-height: 1; }
+  .fg { padding-right: 24px; margin-right: 24px; }
+  /* the change waiting stands in the bar that confirms it */
+  .wait { display: flex; margin-left: auto; }
+}
+@media (min-width: 701px) { .bud { align-items: flex-start; } }
+@media (max-width: 700px) {
+  .wide, .buffs { display: none; }
+  .bf { display: block; grid-column: 1 / -1; margin-top: 14px; } .bf .lab { display: none; }
+  .bk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .bkey { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 12px; background: var(--band); color: var(--band-ink); text-align: left; }
+  .bkey .ic { display: grid; } .bkey .ic svg { width: 24px; height: 24px; stroke-width: 2; --bg: var(--band); }
+  .bkey b { display: block; font-weight: 800; font-size: 15px; line-height: 1; } .bkey small { display: block; margin-top: 4px; font-weight: 600; font-size: 13px; line-height: 1; }
+}
 </style>
 </head>
 <body>
@@ -627,7 +678,8 @@ html.lec { --band: #0B1238; --band-ink: #FFFFFF; --strip: rgba(11, 18, 56, .17);
   const bud = `<div class="bud" aria-label="Budget">
     <span class="fg"><span class="lab">Bank</span><b>${money(bank)}</b></span>
     <span class="fg"><span class="lab">Free transfers</span><b>${T.free}</b></span>
-    <span class="fg last"><span class="lab">Cost</span><b>${T.cost}</b></span>
+    <span class="fg last"><span class="lab">Cost<span class="wide"> to confirm</span></span><b>${T.cost}</b></span>
+    <div class="bf" role="group" aria-label="Buffs"><span class="lab">Buffs</span><div class="bk">${BUFFS.map((b) => `<button class="bkey" type="button" aria-label="Play ${b[0]}"><span class="ic">${b[1]}</span><span><b>${b[0]}</b><small>Play</small></span></button>`).join("")}</div></div>
   </div>`;
 
   // A slot, among the starters and on the bench: Pick Team's, with a line a series, his price, and the cross on a
@@ -649,7 +701,7 @@ html.lec { --band: #0B1238; --band-ink: #FFFFFF; --strip: rgba(11, 18, 56, .17);
       <span class="role">${role(key, 22)}<span>${label}</span></span>
       <span class="tile"><span class="fld"><img src="${H.shirt(p.team)}" alt=""></span></span>
       <span class="who2"><i></i>${crest(p.team)}<span class="code">${p.team}</span><span class="pname">${p.name}</span></span>
-      <span class="opp">${fixtures(p.team).map((s) => `<span class="li"><span class="d">${s[0]}</span><span class="v">v</span>${crest(s[1])}<b>${s[1]}</b></span>`).join("")}</span>
+      <span class="opp"><span class="vs">v <b>${fixtures(p.team).map((s) => s[1]).join(", ")}</b></span>${fixtures(p.team).map((s) => `<span class="li"><span class="d">${s[0]}</span><span class="v">v</span>${crest(s[1])}<b>${s[1]}</b></span>`).join("")}</span>
       <span class="figs"><span class="prc">${money(T.price[p.name])}</span><button class="qk" type="button" aria-label="Sell ${p.team} ${p.name}">${cross(13)}</button></span>
     </div>`;
   };
@@ -695,21 +747,31 @@ html.lec { --band: #0B1238; --band-ink: #FFFFFF; --strip: rgba(11, 18, 56, .17);
     <div class="cst"><button class="key sell" type="button" aria-label="Put ${t} ${sold.name} back">${back(15)}Put back</button><a class="lnk go" href="#">Full card</a></div>
   </section>`;
 
+  const f3 = (l, v) => `<div class="f3"><span class="lab">${l}</span><b>${v}</b></div>`;
+  const strip = `<section class="strip" aria-label="${t} ${sold.name}">
+    <span class="tok" style="${field(t)}"><img src="${H.shirt(t)}" alt=""></span>
+    <div class="n3w">${pl(sold.name, t)}<span class="p3"><b>${money(T.price[sold.name])}</b>${C.move ? `<span class="mv up" aria-label="Up ${money(C.move)}">${tri(true)}${money(C.move)}</span>` : ""}</span></div>
+    ${f3("Points", C.rows[0][1])}${f3("Owned", C.rows[1][1])}${f3("Next 3", next3.map((x) => x[0]).join(", "))}
+    <a class="lnk go" href="#">Full card</a><button class="key sell" type="button" aria-label="Put ${t} ${sold.name} back">${back(15)}Put back</button>
+  </section>`;
   // The change waiting (the approved picture's Your transfers): who is out, his price, and no one in yet.
   const draft = `<section class="sec draft" aria-label="Your transfers"><h2 class="ph">Your transfers</h2>
     <div class="cf"><div class="mvs"><span class="tr">${pl(sold.name, sold.team)}<span class="pr">${money(T.price[sold.name])}</span><span class="to" aria-label="for">→</span><span class="none" aria-label="no one yet">—</span></span></div></div>
   </section>`;
   // The week's confirms, newest first. Only the latest has Undo (spec/03): the older row has no key.
-  const conf = `<section class="sec conf" aria-label="Confirmed"><h2 class="ph">Confirmed · ${dl.week}</h2>${T.confirms.map((c, n) => `<div class="cf"><div class="mvs">${c.moves.map((m) => `<span class="tr">${pl(m[0], m[1])}<span class="to" aria-label="for">→</span>${pl(m[2], m[3])}</span>`).join("")}</div><span class="meta"><span>${c.when}</span><span class="dot">·</span><span>${c.cost}</span></span>${n ? "" : '<button class="key" type="button">Undo</button>'}</div>`).join("")}</section>`;
-  const buffs = `<section class="sec buffs" aria-label="Buffs"><h2 class="ph">Buffs</h2>${BUFFS.map((b) => `<div class="buff"><span class="ic">${b[1]}</span><div class="txt"><b>${b[0]}</b><span>Available</span></div><button class="key" type="button">Play</button></div>`).join("")}</section>`;
+  const conf = `<section class="sec conf" aria-label="Confirmed"><h2 class="ph" role="button" tabindex="0"><span>Confirmed</span><small>${T.confirms.reduce((n, c) => n + c.moves.length, 0)} transfers · −6 pts</small><i class="chev" aria-hidden="true"></i></h2>${T.confirms.map((c, n) => `<div class="cf"><div class="mvs">${c.moves.map((m) => `<span class="tr">${pl(m[0], m[1])}<span class="to" aria-label="for">→</span>${pl(m[2], m[3])}</span>`).join("")}</div><span class="meta"><span>${c.when}</span><span class="dot">·</span><span>${c.cost}</span></span>${n ? "" : '<button class="key" type="button">Undo</button>'}</div>`).join("")}</section>`;
+  const buffs = `<section class="sec buffs" aria-label="Buffs"><h2 class="ph" role="button" tabindex="0"><span>Buffs</span><small>2 available</small><i class="chev" aria-hidden="true"></i></h2>${BUFFS.map((b) => `<div class="buff"><span class="ic">${b[1]}</span><div class="txt"><b>${b[0]}</b><span>Available</span></div><button class="key" type="button">Play</button></div>`).join("")}</section>`;
 
   // The save bar, pinned to the foot of the window at both widths. A slot is empty: the key is off, the bar says what
   // is waiting, Reset is live.
-  const save = `<div class="save"><div class="in"><div class="grp"><span class="st">1 player to buy</span><button class="fill off go" type="button" aria-disabled="true">Review and confirm</button><span class="apart"><button class="reset" type="button">Reset</button></span></div></div></div>`;
+  const save = `<div class="save"><div class="in"><div class="grp"><span class="st">1 player to buy</span><button class="fill off go" type="button" aria-disabled="true">Review and confirm</button><span class="apart"><button class="reset" type="button">Reset</button></span></div><span class="wait"><span class="tr">${pl(sold.name, sold.team)}<span class="to" aria-label="for">→</span><span class="none" aria-label="no one yet">—</span></span></span></div></div>`;
 
   document.getElementById("page").innerHTML = top + head
-    + `<main class="work"><div class="stage">${bud}${bar}${bench}</div>${list}<div class="under">${card}<div class="stack">${draft}${conf}${buffs}</div></div></main>`
+    + `<main class="work"><div class="stage">${bud}${bar}${bench}${strip}</div>${list}<div class="under">${card}<div class="stack">${draft}${conf}${buffs}</div></div></main>`
     + `<footer class="foot"><p>${H.riot}</p><nav aria-label="Flol"><a href="#">Help</a><a href="#">Privacy</a><a href="#">Terms</a></nav></footer>` + save;
+
+  const open = new URLSearchParams(location.search).get("open") || "";
+  document.querySelectorAll(".conf, .buffs").forEach((el) => { if (open.includes(el.classList.contains("conf") ? "conf" : "buffs")) el.classList.add("open"); el.querySelector(".ph").onclick = () => el.classList.toggle("open"); });
 
   // The card's name steps down if it is too long for its place (Pick Team's); a slot's name never does.
   function fit() {

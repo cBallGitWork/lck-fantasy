@@ -19,6 +19,7 @@ import { deadlinePassed, findGameweek, gameweekOf, gameweeksOf, nextGameweek } f
 import { bookNext, pressArg } from "../gameweeks/entryGameweeks";
 import { everyPage, gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import { academyOf, latestRows, pickOfPrice, pricedPickKey, pricedPickOf, priceRowsOf, requireSeasonById } from "../world/season";
+import { moveSettingsOut } from "../world/gameweekSettings";
 import { teamCodesOf } from "../world/teams";
 import { nextPrices, type PriceWeek } from "./prices";
 import { latestPicks } from "./storedWeek";
@@ -72,20 +73,20 @@ export const movePrices = internalAction({
  *  latest passed deadline whose move hasn't run gets it, straight after, in its own run; an earlier one is
  *  too late, so none is run late. Once it is stored and the next week's transfers open, its test managers
  *  make that week, once (#890). The sim's presses do both themselves, so it does nothing there. */
-export const moveDuePrices = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    if (isSim()) return;
-    const at = await now(ctx);
-    for (const season of await ctx.db.query("seasons").collect()) {
-      const gameweeks = await gameweeksOf(ctx, season._id);
-      const due = gameweeks.filter((gw) => deadlinePassed(gw.deadline, at)).at(-1);
-      if (due === undefined) continue;
-      if ((await moveRun(ctx, season._id, due.number)) === null) await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.moveAtDeadline, { season: season._id, gameweek: due.number });
-      else if (await testManagersDue(ctx, season._id, gameweeks, at)) await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season: season._id });
-    }
-  },
-});
+export const moveDuePrices = internalMutation({ args: {}, handler: async (ctx) => (isSim() ? undefined : bookDueMoves(ctx)) });
+
+/** `moveDuePrices`' run: it reads gameweek rows only, never the settings each keeps (#888). */
+export async function bookDueMoves(ctx: MutationCtx) {
+  const at = await now(ctx);
+  for (const season of await ctx.db.query("seasons").collect()) {
+    const gameweeks = await gameweeksOf(ctx, season._id);
+    await moveSettingsOut(ctx, gameweeks);
+    const due = gameweeks.filter((gw) => deadlinePassed(gw.deadline, at)).at(-1);
+    if (due === undefined) continue;
+    if ((await moveRun(ctx, season._id, due.number)) === null) await ctx.scheduler.runAfter(0, internal.squads.priceMoveStore.moveAtDeadline, { season: season._id, gameweek: due.number });
+    else if (await testManagersDue(ctx, season._id, gameweeks, at)) await ctx.scheduler.runAfter(0, internal.admin.testManagerDeadline.playTestManagers, { season: season._id });
+  }
+}
 
 /** The cron's minute run (convex/crons.ts): the deadline job, pinging its Healthchecks check, which a
  *  mutation can't, so a job that stops running emails Craig. */

@@ -14,10 +14,11 @@ import { storedSeriesGames, type StoredPickSeries } from "../stats/storedSeries"
 import { captainTakes, type PlayedBuff } from "../squads/buffs";
 import { allPicks, pickKey, pickKeysOf, playerKey, type Squad } from "../squads/squad";
 import { playedBuff, storedWeek, transfersAt } from "../squads/storedWeek";
-import { pricedPickOf, requireSeasonById, settingsOf } from "../world/season";
+import { settledGameweekOf, settledGameweeksOf, type SettledGameweek } from "../world/gameweekSettings";
+import { pricedPickOf, requireSeasonById } from "../world/season";
 import { isFinalSeries } from "../world/series";
 import { teamCodesOf } from "../world/teams";
-import { deadlinePassed, endOf, gameweekIn, gameweekOf, gameweeksOf, nextGameweek } from "./gameweek";
+import { deadlinePassed, endOf, gameweekIn, nextGameweek } from "./gameweek";
 import { seriesLine, seriesYou, type SeriesLine, type SeriesPoints } from "./seriesLine";
 import { weekAverages, type AveragedWeek } from "./weekAverage";
 import { pickSeriesPoints, pickWeekPoints, scoreLineup, scoringRulesOf, type ManagerWeek, type PickSeries, type ScoringRules, type WeekGames } from "./weekPoints";
@@ -77,8 +78,7 @@ export interface ScoringEntry {
  *  gameweeks and competition's zone already read. Null before its first gameweek: no squad yet. */
 export async function entryWeek(
   ctx: QueryCtx,
-  season: Doc<"seasons">,
-  gameweeks: readonly Doc<"gameweeks">[],
+  gameweeks: readonly SettledGameweek[],
   entry: Doc<"entries">,
   gameweek: number,
   buffs: Doc<"seasons">["settings"]["buffs"],
@@ -88,7 +88,7 @@ export async function entryWeek(
   if (stored === null) return null;
   const held = await playedBuff(ctx, entry._id, gameweek, buffs);
   const buff: PlayedBuff | null = held === null ? null : { effect: held.effect, multiplier: held.multiplier };
-  const { hits, regular } = await transfersAt(ctx, season, gameweeks, entry, gameweek, zone);
+  const { hits, regular } = await transfersAt(ctx, gameweeks, entry, gameweek, zone);
   const week = { manager: entry.teamName, gameweek, squad: stored.squad, armband: stored.armband, buff, hits };
   return { entry, week, regularTransfers: regular };
 }
@@ -101,25 +101,25 @@ export const ENTRIES_PER_PAGE = 100;
  *  games in each, `games` holding the final ones' alone, as only they count (spec/11), the entries on `page`, and the week of each whose team scores in it.
  *  The season and its gameweeks are read once a page, not once an entry; `held` is its gameweeks where
  *  the caller has read them. */
-export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number, page: PaginationOptions, held?: readonly Doc<"gameweeks">[]) {
+export async function storedGameweek(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number, page: PaginationOptions, held?: readonly SettledGameweek[]) {
   const { season, competition, gameweeks, codes, rules, settings, series, games, row } = await storedWeekSeries(ctx, seasonId, gameweek, held);
   const entries = await ctx.db.query("entries").withIndex("by_season", (q) => q.eq("season", seasonId)).paginate(page);
   const weeks = new Map<Id<"entries">, ScoringEntry>();
   for (const entry of entries.page) {
     if (entry.firstGameweek > gameweek) continue;
-    const scoring = await entryWeek(ctx, season, gameweeks, entry, gameweek, settings.buffs, competition.timeZone);
+    const scoring = await entryWeek(ctx, gameweeks, entry, gameweek, settings.buffs, competition.timeZone);
     if (scoring !== null) weeks.set(entry._id, scoring);
   }
   return { season, gameweeks, competition, codes, rules, series, games, weeks, entries: entries.page, state: row.state, continueCursor: entries.continueCursor, isDone: entries.isDone };
 }
 
 /** `storedGameweek`'s season and series alone, with no entry read. */
-export async function storedWeekSeries(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number, held?: readonly Doc<"gameweeks">[]) {
+export async function storedWeekSeries(ctx: QueryCtx, seasonId: Id<"seasons">, gameweek: number, held?: readonly SettledGameweek[]) {
   const { season, competition } = await requireSeasonById(ctx, seasonId, `Gameweek ${gameweek}`);
   const codes = await teamCodesOf(ctx, competition.name);
-  const gameweeks = held ?? (await gameweeksOf(ctx, seasonId));
+  const gameweeks = held ?? (await settledGameweeksOf(ctx, season));
   const row = gameweekIn(gameweeks, seasonId, gameweek);
-  const { settings } = settingsOf(season, row);
+  const { settings } = row.runsUnder;
   const rules = scoringRulesOf(settings);
   const at = await now(ctx);
   const played = await seriesInGameweek(ctx, row, gameweeks.find((one) => one.number === gameweek + 1) ?? null, codes);
@@ -145,8 +145,8 @@ export async function everyPage<R extends Pick<PaginationResult<unknown>, "conti
 /** Each pick's points in each series of a gameweek, by `pickKey`, scored by the table it ran under
  *  (spec/10): what price form reads (spec/02, Price moves). A pick with none played no series. */
 export async function gameweekSeriesPoints(ctx: QueryCtx, season: Doc<"seasons">, codes: ReadonlyMap<Id<"teams">, string>, gameweek: number): Promise<Map<string, number[]>> {
-  const row = await gameweekOf(ctx, season._id, gameweek);
-  const rules = scoringRulesOf(settingsOf(season, row).settings);
+  const row = await settledGameweekOf(ctx, season, gameweek);
+  const rules = scoringRulesOf(row.runsUnder.settings);
   const points = new Map<string, number[]>();
   for (const { picks } of await seriesInGameweek(ctx, row, await nextGameweek(ctx, row), codes)) {
     for (const [key, played] of picks) addTo(points, key, pickSeriesPoints(played, rules).points);
@@ -173,7 +173,7 @@ export const seriesLinePage = internalQuery({
   handler: async (ctx, { season, series: seriesId, entry, paginationOpts }): Promise<SeriesLinePage> => {
     const series = await ctx.db.get(seriesId);
     if (series === null) throw new Error(`No series ${seriesId}.`);
-    const gameweeks = await gameweeksOf(ctx, season);
+    const gameweeks = await settledGameweeksOf(ctx, (await requireSeasonById(ctx, season, `Series ${seriesId}`)).season);
     const gameweek = gameweekOfSeries(season, gameweeks, series);
     const stored = await storedGameweek(ctx, season, gameweek, paginationOpts, gameweeks);
     const picks = stored.series.find((one) => one.id === seriesId)?.picks;

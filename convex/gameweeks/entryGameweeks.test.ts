@@ -4,8 +4,7 @@ import type { Id } from "../_generated/dataModel";
 import { entryTotals, pointsTotals } from "./entryGameweeks";
 import { ENTRIES_PER_PAGE } from "./pointsStore";
 import { BRO_SQUAD, settleAll, SQUAD_PRICE, T1_SQUAD, fourTransfers, world, type Row } from "./pointsStore.fixture";
-import { gameweekOf } from "./gameweek";
-import { patchGameweek } from "./gameweek.setup";
+import { changeKeptSettings, patchGameweek } from "./gameweek.setup";
 import { multiplied } from "../squads/carry";
 import { LCK_2027 } from "../world/season";
 import { WON_PER_M } from "../../shared/money";
@@ -44,12 +43,7 @@ describe("each entry's gameweek points, stored (#622)", () => {
     const w = await world();
     const ace = await w.entry("Ace", BRO_SQUAD);
     await storePoints(w, 1);
-    await w.t.run(async (ctx) => {
-      const row = await gameweekOf(ctx, w.season, 1);
-      const { settings, stages } = row.ranUnder!;
-      const player = { ...settings.scoring.player, deathless: { on: true, points: 4 } };
-      await ctx.db.patch(row._id, { ranUnder: { settings: { ...settings, scoring: { ...settings.scoring, player } }, stages } });
-    });
+    await changeKeptSettings(w.t, w.season, 1, (settings) => ({ ...settings, scoring: { ...settings.scoring, player: { ...settings.scoring.player, deathless: { on: true, points: 4 } } } }));
     await storePoints(w, 1);
     const rescored = await w.t.action(internal.gameweeks.pointsStore.weekPointsOf, { season: w.season, gameweek: 1, entry: ace });
     expect(rescored.mine!.total).toBeGreaterThan(48);

@@ -6,7 +6,8 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { query, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
 import { replayingSeries } from "../feeds/live";
-import { findSeason, seasonArgs, settingsOf } from "../world/season";
+import { withSettings } from "../world/gameweekSettings";
+import { findSeason, seasonArgs } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import { gameweeksOf } from "./gameweek";
 import { scoringRulesOf } from "./weekPoints";
@@ -75,7 +76,7 @@ export const seriesPlace = query({
       teams: [first, second],
       startsAt: start.startsAt,
       records: [recordOf(played, codes, first), recordOf(played, codes, second)],
-      rules: { bestGames: scoringRulesOf(settingsOf(found.season, row).settings).series.bestGames },
+      rules: { bestGames: scoringRulesOf((await withSettings(ctx, found.season, row)).runsUnder.settings).series.bestGames },
     };
   },
 });

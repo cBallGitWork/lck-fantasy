@@ -116,6 +116,7 @@ import type * as squads_weekStore from "../squads/weekStore.js";
 import type * as stats_gameStats from "../stats/gameStats.js";
 import type * as stats_live from "../stats/live.js";
 import type * as stats_storedSeries from "../stats/storedSeries.js";
+import type * as world_gameweekSettings from "../world/gameweekSettings.js";
 import type * as world_rosterPrices from "../world/rosterPrices.js";
 import type * as world_season from "../world/season.js";
 import type * as world_seasonSettings from "../world/seasonSettings.js";
@@ -239,6 +240,7 @@ declare const fullApi: ApiFromModules<{
   "stats/gameStats": typeof stats_gameStats;
   "stats/live": typeof stats_live;
   "stats/storedSeries": typeof stats_storedSeries;
+  "world/gameweekSettings": typeof world_gameweekSettings;
   "world/rosterPrices": typeof world_rosterPrices;
   "world/season": typeof world_season;
   "world/seasonSettings": typeof world_seasonSettings;

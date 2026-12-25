@@ -11,7 +11,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { seeded } from "../../shared/seeded";
 import { sum } from "../../shared/sum";
-import { deadlinePassed, gameweeksOf, openGameweek } from "../gameweeks/gameweek";
+import { deadlinePassed, openGameweek } from "../gameweeks/gameweek";
 import { bookNext, pressArg } from "../gameweeks/entryGameweeks";
 import { gameweekSeriesPoints } from "../gameweeks/pointsStore";
 import { saveSplitTeamFor } from "../squads/splitBreakStore";
@@ -19,7 +19,8 @@ import { buffPlaysOf, buffRules, buyPricesIn, startsAnew, storedWeek, transfersA
 import { onRoster } from "../squads/squad";
 import { transfersOpen } from "../squads/transfers";
 import { confirmTransfersFor, playBuffFor, saveLineupFor } from "../squads/weekStore";
-import { marketAt, requireSeasonById, settingsOf } from "../world/season";
+import { settledGameweeksOf, type SettledGameweek, withSettings } from "../world/gameweekSettings";
+import { marketAt, requireSeasonById } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import type { NewAlert } from "./alertKinds";
 import { raiseAlerts } from "./alerts";
@@ -54,7 +55,7 @@ export const playTestManagers = internalMutation({
     const { then } = args;
     const at = await now(ctx);
     const { season, competition } = await requireSeasonById(ctx, args.season, "playTestManagers");
-    const gameweeks = await gameweeksOf(ctx, season._id);
+    const gameweeks = await settledGameweeksOf(ctx, season);
     const zone = competition.timeZone;
     const gameweek = args.gameweek === undefined ? await gameweekToMake(ctx, season, gameweeks, at, zone) : gameweeks.find((one) => one.number === args.gameweek);
     if (gameweek === undefined || deadlinePassed(gameweek.deadline, at)) {
@@ -96,18 +97,21 @@ export async function testManagersDue(ctx: QueryCtx, seasonId: Id<"seasons">, ga
   return (await gameweekToMake(ctx, season, gameweeks, at, competition.timeZone)) !== undefined;
 }
 
-/** The gameweek open now whose transfers have opened, unless its test managers have made it already. */
+/** The gameweek open now whose transfers have opened, with its settings, unless its test managers have made it
+ *  already. Its settings are read only while it is unmade, as the deadline job asks each minute (#888). */
 async function gameweekToMake(ctx: QueryCtx, season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], at: number, zone: string) {
-  const open = openGameweek(gameweeks, at);
+  const row = openGameweek(gameweeks, at);
+  if (row === undefined) return undefined;
+  const made = await ctx.db.query("testManagerWeeks").withIndex("by_gameweek", (q) => q.eq("season", season._id).eq("gameweek", row.number)).first();
+  if (made !== null) return undefined;
+  const open = await withSettings(ctx, season, row);
   // Every entry's window opens together: only its first gameweek's unlimited differs.
-  if (open === undefined || !transfersOpen(transferWeek(season, gameweeks, open, { firstGameweek: 0 }, zone), at)) return undefined;
-  const made = await ctx.db.query("testManagerWeeks").withIndex("by_gameweek", (q) => q.eq("season", season._id).eq("gameweek", open.number)).first();
-  return made === null ? open : undefined;
+  return transfersOpen(transferWeek(gameweeks, open, { firstGameweek: 0 }, zone), at) ? open : undefined;
 }
 
 /** Each pick's points over the season's form weeks before `gameweek` (spec/02, Price moves), by `pickKey`. */
-async function formBefore(ctx: QueryCtx, season: Doc<"seasons">, gameweek: Doc<"gameweeks">, codes: ReadonlyMap<Id<"teams">, string>) {
-  const { formWeeks } = settingsOf(season, gameweek).settings.prices;
+async function formBefore(ctx: QueryCtx, season: Doc<"seasons">, gameweek: SettledGameweek, codes: ReadonlyMap<Id<"teams">, string>) {
+  const { formWeeks } = gameweek.runsUnder.settings.prices;
   const points = new Map<string, number>();
   for (let week = gameweek.number - 1; week >= Math.max(1, gameweek.number - formWeeks); week--) {
     for (const [key, series] of await gameweekSeriesPoints(ctx, season, codes, week)) points.set(key, (points.get(key) ?? 0) + sum(series));
@@ -121,18 +125,18 @@ interface SeasonAt {
   season: Doc<"seasons">;
   competition: Doc<"competitions">;
   zone: string;
-  gameweeks: Doc<"gameweeks">[];
-  gameweek: Doc<"gameweeks">;
+  gameweeks: SettledGameweek[];
+  gameweek: SettledGameweek;
 }
 
 /** What every test manager's week is picked from: the stage's rules, the picks on offer, their prices and form. */
 async function weekOf(ctx: QueryCtx, at: SeasonAt, form: Infer<typeof formArg>) {
   const { season, gameweek } = at;
   const { prices, roster } = await marketAt(ctx, season._id, gameweek.number);
-  const { settings } = settingsOf(season, gameweek);
+  const { settings } = gameweek.runsUnder;
   return {
     ...at,
-    squadSettings: weekRules(season, gameweek).squad,
+    squadSettings: weekRules(gameweek).squad,
     budget: settings.budget,
     autoFillGap: settings.autoFillGap,
     roster,
@@ -152,9 +156,9 @@ async function makeWeek(
   const { at, season, competition, zone, gameweeks, gameweek } = week;
   const stored = await storedWeek(ctx, entry._id, gameweek.number);
   if (stored === null) throw new Error(`Test manager ${manager.account} has no squad for gameweek ${gameweek.number}.`);
-  const window = transferWeek(season, gameweeks, gameweek, entry, zone);
+  const window = transferWeek(gameweeks, gameweek, entry, zone);
   const buffs = buffRules(season, gameweeks, gameweek, await buffPlaysOf(ctx, entry._id), window);
-  const { free } = await transfersAt(ctx, season, gameweeks, entry, gameweek.number, zone);
+  const { free } = await transfersAt(ctx, gameweeks, entry, gameweek.number, zone);
   // Split 2 starts anew: he picks a whole team, as he did signing up (spec/03).
   const anew = startsAnew(gameweeks, gameweek, stored.savedFor);
   const decisions = testManagerWeek(

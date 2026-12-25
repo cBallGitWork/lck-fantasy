@@ -13,7 +13,7 @@ import { wrongCodes } from "./leagues/wrongCodes";
 import { writeKind } from "./signIn/writeLimits";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { placedWeekArg, PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
-import { seasonSettings, split, splitPriceLine, stage, tierDivision } from "./world/seasonSettings";
+import { gameweekSettings, ranUnder, seasonSettings, split, splitPriceLine, stage, tierDivision } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
 
@@ -84,13 +84,14 @@ export default defineSchema({
     state: gameweekState,
     /** Its stage's name, one of its season's `stages`; unset in a season with none. */
     stage: v.optional(v.string()),
-    /** The settings it ran under, kept from its deadline (spec/10): read by world/season.ts's `settingsOf`. */
-    ranUnder: v.optional(v.object({ settings: seasonSettings, stages: v.optional(v.array(stage)) })),
+    /** Its settings as rows before #888 held them, until `moveSettingsOut` moves them to `gameweekSettings`. */
+    ranUnder: v.optional(ranUnder),
     /** Every entry's points for it have been stored at least once: from then league tables count it (spec/08, Tables; #758). */
     pointsIn: v.optional(v.boolean()),
     /** The final series its stored points count, each at the `version` they counted (convex/gameweeks/finishWeek.ts). */
     counted: v.optional(v.array(countedSeries)),
   }).index("by_season", ["season", "number"]),
+  gameweekSettings,
   /** A pick's price in won from a gameweek on, until its next row (docs/data-model.md, `prices`). */
   prices: defineTable({ season: v.id("seasons"), fromGameweek: v.number(), ...pricedPick, won: v.number(), ...priceRowFlags }).index("by_season", ["season", "fromGameweek"]),
   teams: defineTable({ name: v.string(), oeId: v.string() }).index("by_oeId", ["oeId"]),

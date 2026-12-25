@@ -7,6 +7,7 @@ import { LCK_2027, type SeasonFile } from "../world/season";
 import { isFinalSeries } from "../world/series";
 import schema from "../schema";
 import { openGameweek as openGameweekAt } from "../gameweeks/gameweek";
+import { dropKeptSettings } from "../gameweeks/gameweek.setup";
 import { modules } from "../test.setup";
 import { refusal } from "../refusal.setup";
 import { now as clockNow, playNextDay, playToNextStop, playToWeekEnd, SIM_SETTING } from "./clock";
@@ -150,7 +151,8 @@ describe("the sim's clock (#398)", () => {
       const { settings } = season;
       const second = (await ctx.db.query("gameweeks").collect()).find((gameweek) => gameweek.number === 2)!;
       await ctx.db.patch(season._id, { settings: { ...settings, transfers: { ...settings.transfers, reopenDays: 6 } } });
-      await ctx.db.patch(second._id, { split: 2, ranUnder: undefined });
+      await ctx.db.patch(second._id, { split: 2 });
+      await dropKeptSettings(ctx, season._id);
     });
     for (const stop of stops) expect(await play(t)).toBe(stop);
   });

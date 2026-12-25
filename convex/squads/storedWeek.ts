@@ -5,7 +5,8 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { gameweekIn } from "../gameweeks/gameweek";
-import { pickOfPrice, pricedPickKey, pricedPickOf, pricesAt, settingsOf } from "../world/season";
+import type { SettledGameweek } from "../world/gameweekSettings";
+import { pickOfPrice, pricedPickKey, pricedPickOf, pricesAt } from "../world/season";
 import { freesTransfers, type Buff, type BuffGameweek, type BuffPlay } from "./buffs";
 import type { Armband } from "./carry";
 import { pickKey, startingPlayers, STARTER_SLOTS, type Squad, type SquadSettings } from "./squad";
@@ -172,8 +173,8 @@ interface WeekRules {
   unlimited: boolean;
 }
 
-export function weekRules(season: Doc<"seasons">, gameweek: Doc<"gameweeks">): WeekRules {
-  const { settings, stages } = settingsOf(season, gameweek);
+export function weekRules(gameweek: SettledGameweek): WeekRules {
+  const { settings, stages } = gameweek.runsUnder;
   if (gameweek.stage === undefined) {
     return { squad: settings.squad, raise: settings.budget === null ? null : 0, unlimited: false };
   }
@@ -193,20 +194,19 @@ export function weekRules(season: Doc<"seasons">, gameweek: Doc<"gameweeks">): W
  *  unlimited stage, and before the entry's own first deadline, as a late joiner's are (spec/09).
  *  Remake is the entry's, so `transfersAt` adds it. Top-ups aren't stored yet, so none is topped up. */
 export function transferWeek(
-  season: Doc<"seasons">,
   gameweeks: readonly Doc<"gameweeks">[],
-  gameweek: Doc<"gameweeks">,
+  gameweek: SettledGameweek,
   entry: Pick<Doc<"entries">, "firstGameweek">,
   zone: string,
 ): TransferGameweek {
   const before = gameweeks.find((one) => one.number === gameweek.number - 1);
   const opensSplit = before === undefined || before.split !== gameweek.split;
-  const { reopenDays, loadingMinutes = 0 } = settingsOf(season, gameweek).settings.transfers;
+  const { reopenDays, loadingMinutes = 0 } = gameweek.runsUnder.settings.transfers;
   const reopens = () => daysBefore(gameweek.deadline, reopenDays, zone);
   return {
     opensAt: before === undefined ? Number.NEGATIVE_INFINITY : opensSplit ? reopens() : before.deadline + loadingMinutes * MS_PER_MINUTE,
     deadline: gameweek.deadline,
-    unlimited: opensSplit || weekRules(season, gameweek).unlimited || gameweek.number === entry.firstGameweek,
+    unlimited: opensSplit || weekRules(gameweek).unlimited || gameweek.number === entry.firstGameweek,
     opensSplit,
     remade: false,
     toppedUp: false,
@@ -231,7 +231,7 @@ export const transfersIn = (ctx: QueryCtx, entry: Id<"entries">, gameweek: numbe
  *  has started again from that split's budget: it is then the split's own budget, less what the week's
  *  picks were bought at, plus what each sale since the split's start made on its buying price. A budget
  *  changed between a manager's sign-up and his first deadline is read as changed. */
-export async function bankAtDeadline(ctx: QueryCtx, season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], entry: Doc<"entries">, gameweek: number): Promise<number | null> {
+export async function bankAtDeadline(ctx: QueryCtx, season: Doc<"seasons">, gameweeks: readonly SettledGameweek[], entry: Doc<"entries">, gameweek: number): Promise<number | null> {
   const { split } = gameweekIn(gameweeks, season._id, gameweek);
   const nextSplit = gameweeks.find((one) => one.number > gameweek && one.split !== split);
   const savedForNext = nextSplit && (await ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry._id).eq("gameweek", nextSplit.number)).first());
@@ -241,7 +241,7 @@ export async function bankAtDeadline(ctx: QueryCtx, season: Doc<"seasons">, game
     return entry.bank - sum(later.map((row) => row.outPrice - row.inPrice));
   }
   const first = gameweeks.find((one) => one.split === split && one.number >= entry.firstGameweek)!;
-  const { budget } = settingsOf(season, first).settings;
+  const { budget } = first.runsUnder.settings;
   if (budget === null) return null;
   const picks = (await latestPicks(ctx, entry._id, gameweek))!;
   const made = await ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry._id).gte("gameweek", first.number).lte("gameweek", gameweek)).collect();
@@ -254,8 +254,7 @@ export async function bankAtDeadline(ctx: QueryCtx, season: Doc<"seasons">, game
  *  its competition's zone come already read: a read over every entry reads them once, not once an entry. */
 export async function transfersAt(
   ctx: QueryCtx,
-  season: Doc<"seasons">,
-  gameweeks: readonly Doc<"gameweeks">[],
+  gameweeks: readonly SettledGameweek[],
   entry: Doc<"entries">,
   gameweek: number,
   zone: string,
@@ -265,9 +264,9 @@ export async function transfersAt(
   // Unset before the entry's first gameweek, which starts from its own weekly free one.
   let carried: number | undefined;
   for (const row of gameweeks.filter((one) => one.number >= entry.firstGameweek && one.number <= gameweek)) {
-    const { transfers: settings, buffs } = settingsOf(season, row).settings;
+    const { transfers: settings, buffs } = row.runsUnder.settings;
     const play = plays.find((one) => one.gameweek === row.number);
-    const week = { ...transferWeek(season, gameweeks, row, entry, zone), remade: play !== undefined && freesTransfers(heldBuff(play, buffs)) };
+    const week = { ...transferWeek(gameweeks, row, entry, zone), remade: play !== undefined && freesTransfers(heldBuff(play, buffs)) };
     const free = freeTransfersFor(carried ?? settings.freePerGameweek, week, settings);
     const made = rows.filter((one) => one.gameweek === row.number).map(confirmedOf);
     const settled = settleTransfers(free, made, week, settings);

@@ -5,9 +5,10 @@
 import { paginationOptsValidator } from "convex/server";
 import { v } from "convex/values";
 import { internalMutation, type MutationCtx } from "../_generated/server";
-import { findGameweek, gameweekOf } from "../gameweeks/gameweek";
+import { findGameweek } from "../gameweeks/gameweek";
 import { firstCaptain } from "../signIn/signUp";
-import { marketAt, settingsOf } from "../world/season";
+import { settledGameweekOf } from "../world/gameweekSettings";
+import { marketAt, requireSeasonById } from "../world/season";
 import { buyPricesAt } from "./budget";
 import { allPicks, onRoster, squadArg, squadProblems, type Squad } from "./squad";
 import { bankAtSplitStart, fixSquadForSplit } from "./splitBreak";
@@ -26,13 +27,13 @@ export const saveSplitTeam = internalMutation({
 /** `saveSplitTeam` for `saver`. */
 export async function saveSplitTeamFor(ctx: MutationCtx, saver: Saver, args: WeekArgs & { squad: Squad }) {
   // Its window is checked as the week opens.
-  const { season, entry, gameweek, prices, roster } = await openWeek(ctx, saver, args, true);
+  const { entry, gameweek, prices, roster } = await openWeek(ctx, saver, args, true);
   const picks = allPicks(args.squad);
   refuseOnMarket(picks, prices, roster);
-  const rules = weekRules(season, gameweek);
+  const rules = weekRules(gameweek);
   const problems = squadProblems(args.squad, rules.squad);
   if (problems.length > 0) throw refuseWeek({ rule: "squad", problems });
-  const { budget } = settingsOf(season, gameweek).settings;
+  const { budget } = gameweek.runsUnder.settings;
   const bank = budget === null ? null : bankAtSplitStart(args.squad, prices, budget);
   refuseOverBudget(bank, rules.raise);
 
@@ -52,14 +53,14 @@ export async function saveSplitTeamFor(ctx: MutationCtx, saver: Saver, args: Wee
 export const keepSplitTeams = internalMutation({
   args: { season: v.id("seasons"), gameweek: v.number(), paginationOpts: paginationOptsValidator },
   handler: async (ctx, { season: seasonId, gameweek, paginationOpts }) => {
-    const current = await gameweekOf(ctx, seasonId, gameweek);
     const before = await findGameweek(ctx, seasonId, gameweek - 1);
+    const { season } = await requireSeasonById(ctx, seasonId, `Gameweek ${gameweek}`);
+    const current = await settledGameweekOf(ctx, season, gameweek);
     if (before === null || before.split === current.split) return { kept: 0, continueCursor: "", isDone: true };
-    const season = (await ctx.db.get(current.season))!;
     const { prices, roster } = await marketAt(ctx, season._id, current.number);
     const pool = [...roster.values()];
-    const rules = weekRules(season, current);
-    const { budget } = settingsOf(season, current).settings;
+    const rules = weekRules(current);
+    const { budget } = current.runsUnder.settings;
     const entries = await ctx.db.query("entries").withIndex("by_season", (q) => q.eq("season", season._id)).paginate(paginationOpts);
     let kept = 0;
     for (const entry of entries.page) {

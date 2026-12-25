@@ -8,7 +8,8 @@ import { isSim, now } from "../admin/clock";
 import { liveLengthSeconds, livePlayerStats, liveTeamStats, type LiveReading } from "../feeds/liveWindow";
 import { scoreCoachGame, scorePlayerGame, total } from "../scoring/game";
 import { coachKey, pickKey } from "../squads/squad";
-import { findSeason, seasonArgs, settingsOf } from "../world/season";
+import { withSettings } from "../world/gameweekSettings";
+import { findSeason, seasonArgs } from "../world/season";
 import { codesByOeId, teamCodesOf } from "../world/teams";
 import { endOf, gameweeksOf } from "./gameweek";
 import { scoredLines, type PlayedGame } from "./myPoints";
@@ -35,7 +36,7 @@ async function weekOf(ctx: QueryCtx, name: string, year: number, number: number)
   const row = gameweeks.find((one) => one.number === number);
   if (row === undefined) return null;
   const end = endOf(gameweeks.find((one) => one.number === number + 1) ?? null);
-  return { ...found, rules: scoringRulesOf(settingsOf(found.season, row).settings), from: row.deadline, end };
+  return { ...found, rules: scoringRulesOf((await withSettings(ctx, found.season, row)).runsUnder.settings), from: row.deadline, end };
 }
 
 /** The gameweek's games with a feed: those over, or those still being read, a feed that went down included.

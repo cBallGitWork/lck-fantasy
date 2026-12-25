@@ -5,6 +5,7 @@ import { SIM_SETTING } from "../admin/clock";
 import { api, internal } from "../_generated/api";
 import { OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { LCK } from "../world/season.fixture";
+import { dropKeptSettings } from "./gameweek.setup";
 import { SQUAD_PRICE, world } from "./pointsStore.fixture";
 
 const START = OE_GAME_1.startedAt;
@@ -23,8 +24,9 @@ async function sim() {
     const stage = { split: 1, teamCap: 2, budget: null };
     await ctx.db.patch(season, { stages: [{ ...stage, name: "Groups", unlimitedTransfers: false }, { ...stage, name: "Playoffs", unlimitedTransfers: true }] });
     for (const row of await ctx.db.query("gameweeks").withIndex("by_season", (q) => q.eq("season", season)).collect()) {
-      await ctx.db.patch(row._id, { split: 1, deadline: deadline(row.number), stage: row.number < 3 ? "Groups" : "Playoffs", state: "toCome", ranUnder: undefined });
+      await ctx.db.patch(row._id, { split: 1, deadline: deadline(row.number), stage: row.number < 3 ? "Groups" : "Playoffs", state: "toCome" });
     }
+    await dropKeptSettings(ctx, season);
     // One more series an hour into each later gameweek.
     const { teams, score, settledStatsIn, waiting } = (await ctx.db.get(series))!;
     for (const number of [2, 3, 4]) {

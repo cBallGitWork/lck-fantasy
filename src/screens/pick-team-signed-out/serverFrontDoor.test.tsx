@@ -10,23 +10,23 @@ import { browserZone, momentIn, NO_SIGN_IN, SignInProvider, teamFull } from "../
 import { MS_PER_DAY, MS_PER_MINUTE } from "../../../shared/time";
 import { expectInOrder, htmlAt, htmlOn, noop, plain, routerAt } from "../../testing/render";
 import { denyStorage, keptStorage, stubStorage } from "../../testing/storage";
-import { SCHEDULE } from "../../testing/serverWeek";
+import { SCHEDULE, WEEK } from "../../testing/serverWeek";
 import { COMPETITION_ID, NAME_MAX, PLAYERS, RULES } from "./fixtures";
 import type { FrontDoorProps } from "./FrontDoor";
 import { GUEST_SQUAD_KEY, GUEST_TEAM_KEY, INVITE_KEY, keepGuestSquad, keepGuestTeam, readGuestSquad } from "./guestSquad";
 import { FrontDoorScreen } from "./index";
 import { autoFilled, EMPTY_SQUAD, pickOf, stillListed, type GuestPlayer } from "./pick";
-import { WORDS } from "./words";
+import { overAtToday, WORDS } from "./words";
 
-const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, between: null as unknown, schedule: undefined as unknown, hasTeam: undefined as boolean | undefined, save: vi.fn() }));
+const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, between: null as unknown, week: null as unknown, schedule: undefined as unknown, hasTeam: undefined as boolean | undefined, save: vi.fn(), saveSplit: vi.fn() }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
     const name = getFunctionName(query);
-    return name.endsWith(":hasTeam") ? server.hasTeam : name.endsWith(":betweenSplits") ? server.between : name.endsWith(":weekSchedule") ? server.schedule : server.frontDoor;
+    return name.endsWith(":hasTeam") ? server.hasTeam : name.endsWith(":betweenSplits") ? server.between : name.endsWith(":myWeek") ? server.week : name.endsWith(":weekSchedule") ? server.schedule : server.frontDoor;
   },
-  useMutation: () => server.save,
+  useMutation: (mutation: FunctionReference<"mutation">) => (getFunctionName(mutation).endsWith(":saveSplitTeam") ? server.saveSplit : server.save),
 }));
 
 // What the page last gave the front door, so a test can press Save team.
@@ -78,6 +78,8 @@ beforeEach(() => {
   server.schedule = SCHEDULE;
   server.hasTeam = undefined;
   server.between = null;
+  server.week = WEEK;
+  server.saveSplit.mockReset().mockResolvedValue({ bank: 0, captain: "Faker" });
   server.save.mockReset().mockResolvedValue(null);
 });
 
@@ -94,6 +96,59 @@ function open(signedIn = false, router = routerAt(PATHS.createTeam)) {
 }
 
 const SAVE_OFF = new RegExp(`disabled="">${WORDS.save}`);
+
+// Spec/03 (Craig, 24 and 25 Dec 2026): a new split wipes every team, and its manager picks the next one here, as at sign-up.
+describe("a new split's team", () => {
+  const ANEW = { ...WEEK, gameweek: 12, split: 2, startsAnew: true, transfers: { ...WEEK.transfers, unlimited: true, opensSplit: true } };
+  beforeEach(() => {
+    server.hasTeam = true;
+    server.week = ANEW;
+  });
+
+  test("a manager with none is kept here, under his own team name, and not asked to sign up or in again", () => {
+    const { markup, navigate } = open(true);
+    afterRender();
+    expect(navigate).not.toHaveBeenCalled();
+    const out = plain(markup);
+    expectInOrder(out, ["Sam's Nine", "Pick your squad", "Picked", "Auto-fill"]);
+    expect(out).not.toMatch(/Your team|Log in/);
+  });
+
+  test("Save team sends his nine for that week, and forgets the kept squad", async () => {
+    open(true);
+    expect(await door.props!.newTeam!.onSave(FULL)).toEqual({ saved: true });
+    expect(server.saveSplit).toHaveBeenCalledWith(expect.objectContaining({ gameweek: 12, squad: FULL }));
+    expect(server.save).not.toHaveBeenCalled();
+    expect(browser.getItem(GUEST_SQUAD_KEY)).toBeNull();
+  });
+
+  test("a refusal says why, and the squad stays kept", async () => {
+    server.saveSplit.mockRejectedValue(new ConvexError({ rule: "overBudget", bank: -300_000 }));
+    open(true);
+    expect(await door.props!.newTeam!.onSave(FULL)).toEqual({ refused: overAtToday("₩0.3m") });
+    expect(browser.getItem(GUEST_SQUAD_KEY)).not.toBeNull();
+  });
+
+  test("still his to pick in the hour after a missed deadline, but not while the break's transfers are shut", () => {
+    const opensAt = Date.UTC(2027, 6, 7);
+    server.week = { ...ANEW, transfers: { ...ANEW.transfers, opensAt, opensSplit: false } };
+    expect(plain(open(true).markup)).toContain("Auto-fill");
+    server.week = { ...ANEW, transfers: { ...ANEW.transfers, opensAt } };
+    effects.length = 0;
+    const { navigate } = open(true);
+    afterRender();
+    expect(navigate).toHaveBeenCalledWith({ to: PATHS.pickTeam });
+  });
+
+  test("the budget has the stage's raise in it, and none with the budget off", () => {
+    server.week = { ...ANEW, rules: { ...ANEW.rules, raise: 2_000_000 } };
+    open(true);
+    expect(door.props!.rules.budget).toBe(RULES.budget! + 2_000_000);
+    server.week = { ...ANEW, rules: { ...ANEW.rules, raise: null } };
+    open(true);
+    expect(door.props!.rules.budget).toBeNull();
+  });
+});
 
 // Spec/09: between the splits nobody can pick a team or make an account (approved/between-splits/, The front door).
 describe("between the splits", () => {

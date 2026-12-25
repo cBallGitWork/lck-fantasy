@@ -123,6 +123,15 @@ describe("the page", () => {
     expectInOrder(await page(), ["Next", "Friday", "Best of 3", "GEN", "DK"]);
   });
 
+  test("spec/03: a week missed with no team for the split is a zero beside the series, and nobody of his", async () => {
+    server.mine = { ...MINE, week: { ...MY_WEEK, squad: { starters: [], bench: [] }, armband: { captain: "" }, hits: 0, names: [] } };
+    server.live = [read("x2", 3, false)];
+    server.schedule = { 3: [LISTED] };
+    const out = await page();
+    expectInOrder(out, ["Sam's Nine", "GEN", "1–0", "DK", "Your week", "0", "Not final"]);
+    expect(out).not.toMatch(/Canyon|T1 Faker/);
+  });
+
   test("before the team's first deadline there are no points yet; loading until the server answers", async () => {
     server.mine = { ...MINE, weeks: null, week: null };
     expectInOrder(await page(), [WORDS.noPoints, "Pick Team"]);

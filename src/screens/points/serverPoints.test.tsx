@@ -213,6 +213,15 @@ describe("the page", () => {
     expect([...new Set(server.asked)]).toEqual([undefined, 2, 0]);
   });
 
+  test("spec/03: a week with no team saved for its split scored zero: its slots stand empty, with no Stars or Flop of his own", async () => {
+    server.mine = { ...MINE, week: { ...MY_WEEK, gameweek: 4, split: 2, squad: { starters: [], bench: [] }, armband: { captain: "" }, hits: 0, names: [] } };
+    server.figures = { ...FIGURES };
+    const out = await page();
+    expectInOrder(out, ["Sam's Nine", "Week 4", "Average", "21", "0", "Highest", "44", "Top", "Coach", "Bench"]);
+    expect(out).not.toMatch(/Stars|FlopT|played ·|to play/);
+    expect((await htmlAt(PATHS.points, { ...NO_SIGN_IN, signedIn: true })).match(/empty-slot--shut/g)).toHaveLength(9);
+  });
+
   test("a week that isn't the team's says so with the latest, and a team before its first deadline has no points yet", async () => {
     server.mine = { ...MINE, week: null };
     expectInOrder(await page("/points/9"), [WORDS.noWeek, "Week 4"]);

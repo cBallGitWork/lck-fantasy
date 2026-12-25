@@ -115,16 +115,16 @@ describe("a manager with no Split 2 team at its first deadline (spec/03; Craig, 
     expect(await one.read(1)).not.toBeNull();
     expect(await one.read(2)).toBeNull();
     expect(await scored(one, 2)).toMatchObject({ points: 0, hitPoints: 0, transfers: 0, captainPoints: 0, teamValue: 0 });
-    // Points shows no week for it, and Split 1's still.
+    // Points has the week with nobody in it, and Split 1's still.
     const points = (gameweek: number) => one.me.query(api.gameweeks.myPoints.myWeekPoints, { ...LCK, gameweek });
-    expect(await points(2)).toMatchObject({ weeks: { first: 1, latest: 2 }, week: null });
+    expect(await points(2)).toMatchObject({ weeks: { first: 1, latest: 2 }, week: { gameweek: 2, split: 2, squad: { starters: [], bench: [] }, buff: null, hits: 0, names: [] } });
     expect(await points(1)).toMatchObject({ week: { gameweek: 1 } });
   });
 
   test("TR-845: he picks for the split's second week, unlimited and free, and scores from then", async () => {
     const one = await split2(season([1, 2, 2, 2]));
     await one.deadline();
-    expect(await one.myWeek()).toMatchObject({ gameweek: 3, startsAnew: true, transfers: { unlimited: true, hit: 0 } });
+    expect(await one.myWeek()).toMatchObject({ gameweek: 3, startsAnew: true, transfers: { opensSplit: false, unlimited: true, hit: 0 } });
     expect(await refusal(one.confirm(3, [clozer, scout]))).toEqual({ rule: "noTeamYet", gameweek: 3 });
     await one.saveSplitTeam(3, SQUAD);
     expect(await one.bank()).toBe(BUDGET - m(94));

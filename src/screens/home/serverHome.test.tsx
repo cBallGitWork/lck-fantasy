@@ -52,7 +52,7 @@ const idle = (more: Partial<HomeReads> = {}) => {
 describe("the shapes", () => {
   test("the week: his own total as Points has it, its Average and Highest, and the last final week's star and flop", () => {
     expect(home().week).toEqual({
-      week: 3, final: false, points: 18, average: 21, highest: 44, highestBy: null,
+      week: 3, final: false, points: 18, average: 21, highest: 44, highestBy: "e1",
       starFlop: { week: 2, stars: [{ name: "Kiin", team: "GEN", points: 15, eoPct: 8 }], flops: [{ name: "Faker", team: "T1", points: 2, eoPct: 62, mine: true }] },
     });
     expect(home({ facts: { ...FACTS, starFlop: null } }).week).not.toHaveProperty("starFlop");

@@ -39,10 +39,20 @@ describe("a week's rank moves and bands (spec/14, Lines)", () => {
     expect(await kept(1)).toEqual({ Jun: [0, "high"], Minji: [0, "low"] });
   });
 
-  test("a season stored before it held the band's share keeps nothing", async () => {
+  test("spec/12, History: the overall rank after the week, and the rank in the week alone", async () => {
+    const { t, keep } = await stored({ Jun: [30, 5], Minji: [20, 10], Dan: [10, 50], Ella: [null, 20] });
+    await keep(2);
+    const ranks = await t.run(async (ctx) => {
+      const rows = (await ctx.db.query("entryGameweeks").collect()).filter((row) => row.gameweek === 2);
+      return Object.fromEntries(await Promise.all(rows.map(async (row) => [(await ctx.db.get(row.entry))!.teamName, [row.rank, row.weekRank]])));
+    });
+    expect(ranks).toEqual({ Dan: [1, 1], Jun: [2, 4], Minji: [3, 3], Ella: [4, 2] });
+  });
+
+  test("a season stored before it held the band's share keeps no band", async () => {
     const { t, season, keep, kept } = await stored({ Jun: [30, 5] });
     await t.run(async (ctx) => ctx.db.patch(season, { settings: { ...(await ctx.db.get(season))!.settings, cheerLines: undefined } }));
     await keep(1);
-    expect(await kept(1)).toEqual({ Jun: [null, null] });
+    expect(await kept(1)).toEqual({ Jun: [0, null] });
   });
 });

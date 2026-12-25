@@ -146,7 +146,7 @@ async function finishWeek(ctx: ActionCtx, week: Week): Promise<"stored" | "repla
   if (endsSeason) await keepFinishes(ctx, week.season);
   if (storing.last) {
     await keepGroups(ctx, week);
-    // Only the cheer lines read these, so one that fails never holds up the week: the admin is told.
+    // Only a profile's History and the cheer lines read these, so one that fails never holds up the week: the admin is told.
     try {
       await keepMoves(ctx, week);
     } catch (e) {
@@ -229,12 +229,12 @@ export const tierPicksFailed = internalMutation({
   },
 });
 
-/** Each manager's move and band for the cheer lines that couldn't be kept, said to the admin once a gameweek. */
+/** Each manager's ranks, move and band that couldn't be kept, said to the admin once a gameweek. */
 export const movesFailed = internalMutation({
   args: { ...weekArgs, error: v.string() },
   handler: async (ctx, { season, gameweek, error }): Promise<null> => {
     const { season: { year }, competition: home } = await requireSeasonById(ctx, season, `Gameweek ${gameweek}`);
-    const message = `${home.name} ${year} gameweek ${gameweek}'s rank moves and top and bottom scores weren't kept, so no cheer or jeer about them fits; its points aren't held up: ${error}`;
+    const message = `${home.name} ${year} gameweek ${gameweek}'s ranks and top and bottom scores weren't kept, so managers' History shows none and no cheer or jeer about them fits; its points aren't held up: ${error}`;
     await raiseAlertOnce(ctx, { kind: "weekStuck", message, names: [season, String(gameweek), "moves"], season }, home, "ever");
     return null;
   },

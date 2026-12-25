@@ -243,6 +243,9 @@ export default defineSchema({
      *  the gameweek turns final (convex/following/weekMoves.ts); unset until then, and on one stored before they were kept. */
     rankMove: v.optional(v.number()),
     band: v.optional(scoreBandValue),
+    /** The place on Overall's season table after the week, and among the week's own points: a profile's History. Kept with the move. */
+    rank: v.optional(v.number()),
+    weekRank: v.optional(v.number()),
   })
     .index("by_entry", ["entry", "gameweek"])
     .index("by_gameweek", ["season", "gameweek", "entry"]),

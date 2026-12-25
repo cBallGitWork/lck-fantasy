@@ -26,7 +26,7 @@ const ZONE = "Europe/London";
 describe("the panel", () => {
   test("who scores for you in the live series, each game's points and his K/D/A, and the rest of your nine who count", () => {
     const panel = panelOf(MY_WEEK, weekOf([read("x1", 5, true), read("x2", 3, false)], [LISTED]), FIGURES, ZONE);
-    expect(panel.week).toEqual({ week: 3, total: 18 + 8, average: 21, highest: { points: 44, by: null }, notFinal: true });
+    expect(panel.week).toEqual({ week: 3, total: 18 + 8, average: 21, highest: { points: 44, by: "e1" }, notFinal: true });
     expect(panel.series).toEqual({ home: "GEN", away: "DK" });
     expect(panel.players).toEqual([expect.objectContaining({ name: "Canyon", games: [5, 3], liveGame: true, kda: "3/0/2", points: 8 })]);
     expect(panel.rest.map(({ name, points }) => [name, points])).toEqual([["Zeus", 7], ["Faker", 13], ["Ruler", undefined], ["Delight", undefined], ["Siwoo", undefined], ["T1", 4]]);

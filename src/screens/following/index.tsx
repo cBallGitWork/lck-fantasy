@@ -2,9 +2,10 @@ import { SIGNED_IN } from "../../fixtures/week3";
 import { NeedsTeam, useDevState } from "../../parts";
 import { accept, decline, removeFollower, unfollow, type FollowingData } from "./feed";
 import { FOLLOWING, PICKER_AS_DRAWN } from "./fixtures";
+// Before the page's own styles, as it loads the Rift's (tests/stylesOrder.test.ts).
+import { ServerFollowing } from "./ServerFollowing";
 import { FollowingLists } from "./FollowingLists";
 import type { ListKind } from "./Lists";
-import { ServerFollowing } from "./ServerFollowing";
 import { useCheerPicker, type Picking } from "./useCheerPicker";
 
 /** The Following page's route: a manager with no team follows nobody, so goes to pick one. */

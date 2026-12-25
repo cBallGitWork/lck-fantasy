@@ -56,7 +56,7 @@ const KEY: Record<string, string> = {
   "live/idle": "Next · Sunday",
   "live/down": "Live points down",
   "series/series": "27:10",
-  "series/stats": "K D A",
+  "series/events": "Coaches",
   "series/f21": "Gen.G",
   "series/live": "Not final",
   "series/next": "Best of 3 · Split 1 · Week 4",

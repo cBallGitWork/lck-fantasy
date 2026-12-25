@@ -10,7 +10,8 @@ import { moreRoles, WORDS as COMPARE_WORDS } from "../src/screens/compare/words"
 import { NEW_LEAGUE, PICTURE_LEAGUE_ID } from "../src/screens/leagues/fixtures";
 import { DELETED } from "../src/screens/leagues/otherLeagues";
 import { WORDS as LEAGUE_WORDS } from "../src/screens/leagues/words";
-import { COMPARE_WITH_SEARCH, compareGo, insideRegion, leagueGo, leagueJoinGo, PATHS, pathTo, SCREEN_NAME, tabTitle } from "../src/paths";
+import { gamesOf } from "../src/screens/series/words";
+import { COMPARE_WITH_SEARCH, compareGo, insideRegion, leagueGo, leagueJoinGo, PATHS, pathTo, SCREEN_NAME, seriesGo, tabTitle } from "../src/paths";
 import { START_TIMEOUT, startApp, type RunningApp } from "./support/browser";
 
 /** The first load waits for the dev server to bundle; a page drawn once is quick. */
@@ -309,5 +310,20 @@ test("picking Compare's second player leaves focus on Change once the page has c
   await page.locator(".compare__result--pick").press("Enter");
   await drawnAt(page, `${pathTo(compareGo("faker"))}?${COMPARE_WITH_SEARCH}=chovy`);
   await expectFocus(change, "Change");
+  await page.close();
+}, 180_000);
+
+test("a Series row opens on a tap and by its arrow from the keyboard, and shuts again; a name in it opens his card instead", async () => {
+  const page = await open(pathTo(seriesGo("w3-sat-1")));
+  const arrow = page.getByRole("button", { name: gamesOf("Mid") });
+  const opened = page.locator(".series__more");
+  await arrow.press("Enter");
+  await opened.waitFor(DRAWN);
+  await arrow.press("Enter");
+  await opened.waitFor({ ...DRAWN, state: "detached" });
+  await page.locator(".series__st", { has: arrow }).locator(".series__tot").first().click();
+  await opened.waitFor(DRAWN);
+  await page.getByRole("link", { name: /Chovy/ }).click();
+  await page.waitForURL(/\/player\/chovy/, DRAWN);
   await page.close();
 }, 180_000);

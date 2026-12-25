@@ -29,6 +29,7 @@ type LeagueColour =
   | "star"
   | "lit"
   | "litInk"
+  | "litSquare"
   | "keyline"
   | "frame"
   | "frameInk"
@@ -112,6 +113,8 @@ const lck: League = {
     /** Yours inside a line: the lit chip, the lit time of a series you have players in; its words. */
     lit: "#5145C8",
     litInk: "#FFFFFF",
+    /** A game's small square on that chip (Series on a phone). */
+    litSquare: "rgba(0, 0, 0, 0.35)",
     /** The line round a shirt on its team's colour. */
     keyline: "#1B1730",
     /** The frame round a tapped slot and those it can swap with, the swap mark's square, and the words on it. */
@@ -176,6 +179,7 @@ const lec: League = {
     star: "#8A5F00",
     lit: "#0B1238",
     litInk: "#FFFFFF",
+    litSquare: "rgba(255, 255, 255, 0.22)",
     keyline: "#0B1238",
     /** White here, with the keyline round it, so it shows on the light ground. */
     frame: "#FFFFFF",

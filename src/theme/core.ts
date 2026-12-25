@@ -60,8 +60,7 @@ const share = { tile: 0.15, tileCard: 0.13, shirt: 0.1, tilePhone: 78 / 356, til
  *  ring and the fine rim on its 48 blades (approved/tier-crests/). */
 const stroke = { shirt: 1.6, icon: 1.2, coin: 1.5, cut: 2, fact: 2, arrow: 2.4, ring: 2.6, rim: 0.5 } as const;
 
-/** Frame shapes: a stream's picture, the same on Home and Live; the Rift, square at any width. Then a column's share of
- *  its row: a name's place beside a Series game's cell, and beside three of them (approved/series/, What binds 11). */
-const ratio = { stream: "16 / 9", rift: "1 / 1", seriesName: "1.18fr", seriesNameThree: "1.56fr" } as const;
+/** Frame shapes: a stream's picture, the same on Home and Live; the Rift, square at any width. */
+const ratio = { stream: "16 / 9", rift: "1 / 1" } as const;
 
 export const core = { size, weight, lineHeight, tracking, space, measure, opacity, share, stroke, ratio } as const;

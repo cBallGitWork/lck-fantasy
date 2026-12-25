@@ -38,7 +38,7 @@ export const COMPETITION_TITLE = `${COMPETITION} ${season.year}`;
  */
 export const CAPTAIN_MULTIPLIER = season.settings.carryMultiplier;
 /** The games that count in a series: its best two (spec/05). */
-const COUNTED_PER_SERIES = season.settings.scoring.series.bestGames;
+export const COUNTED_PER_SERIES = season.settings.scoring.series.bestGames;
 export const BEST_OF = 3;
 export const TEAM_CAP = season.settings.squad.teamCap;
 export const HIT_POINTS = season.settings.transfers.hitPoints;

@@ -1,8 +1,7 @@
-// Events, the Series page's first tab (spec/12, Series page; approved/series/1440.png): a row an event
+// Events, the Series page's second tab (spec/12, Series page; approved/series/1440-events.png): a row an event
 // somebody earned, as FPL lists a finished match's, each team's names either side of it.
 
 import { LINE, type LineWord } from "../../fixtures/week3";
-import type { SlotKey } from "../../rift";
 import type { MarkKind } from "./LineMark";
 import type { CoachLine, Person, PlayedSeries, TeamSheet } from "./types";
 import { EVENT } from "./words";
@@ -26,7 +25,7 @@ const PLAYER_EVENTS: readonly EventKind[] = [
   { line: LINE.deathless, word: EVENT.deathless, mark: "deathless" },
 ];
 
-/** The coach's lines, under a rule after the players'. */
+/** The coach's lines, under the coaches' strip after the players'. */
 const COACH_EVENTS: readonly EventKind[] = [
   { line: LINE.firstTower, word: EVENT.firstTower, mark: "tower" },
   { line: LINE.drakes, word: EVENT.drakes, mark: "drake" },
@@ -44,38 +43,43 @@ export function eventOf(line: LineWord): EventKind {
   return kind;
 }
 
-/** One name on an event's side, with the role his icon draws: a player and how many times he earned it, or a coach and those games (1 on). */
-export type EventName = { person: Person; role: SlotKey } & ({ count: number } | { games: number[] });
+/** A player on an event's side, and how many times he earned it. */
+export interface EventName {
+  person: Person;
+  count: number;
+}
 
-export interface EventRow {
+/** An event the players earned: each side's names, the one with most first. */
+export interface PlayerEvent {
   kind: EventKind;
-  /** The first coach line: a rule above it. */
-  ruled: boolean;
   home: EventName[];
   away: EventName[];
 }
 
-/** A team's players who earned the line, each with how many times he did, as each solo kill and steal scores (spec/05); none is an empty side. */
-const playersWith = (team: TeamSheet, line: LineWord): EventName[] =>
-  team.players.flatMap((p) => {
-    const count = p.games.flatMap((game) => game?.lines ?? []).filter((earned) => earned === line).length;
-    return count > 0 ? [{ person: p, role: p.role, count }] : [];
-  });
-
-/** The coach, with the games his team earned the line in. */
-function coachWith(coach: CoachLine, line: LineWord): EventName[] {
-  const games = coach.games.flatMap((game, i) => (game.lines.includes(line) ? [i + 1] : []));
-  return games.length > 0 ? [{ person: coach, role: "coach", games }] : [];
+/** A coach's line: the games each side's coach earned it in, 1 on. */
+export interface CoachEvent {
+  kind: EventKind;
+  home: number[];
+  away: number[];
 }
 
-/** The series' events somebody earned, players' then the coach's; while live, solo kills and steals wait for the final. */
-export function eventRows(series: PlayedSeries, live: boolean): EventRow[] {
-  const shown = (kinds: readonly EventKind[], side: (team: TeamSheet, line: LineWord) => EventName[]) =>
+/** A team's players who earned the line, most first, each with how many times he did, as each solo kill and steal scores (spec/05); none is an empty side. */
+const playersWith = (team: TeamSheet, line: LineWord): EventName[] =>
+  team.players
+    .map((p) => ({ person: p, count: p.games.flatMap((game) => game?.lines ?? []).filter((earned) => earned === line).length }))
+    .filter(({ count }) => count > 0)
+    .sort((a, b) => b.count - a.count);
+
+/** The games the coach's team earned the line in. */
+const gamesWith = (coach: CoachLine, line: LineWord): number[] => coach.games.flatMap((game, i) => (game.lines.includes(line) ? [i + 1] : []));
+
+/** The series' events somebody earned, the players' and the coaches'; while live, solo kills and steals wait for the final. */
+export function eventsOf(series: PlayedSeries, live: boolean): { players: PlayerEvent[]; coaches: CoachEvent[] } {
+  const { home, away } = series;
+  const earned = <One>(kinds: readonly EventKind[], side: (team: TeamSheet, line: LineWord) => One[]) =>
     kinds
       .filter((kind) => !(live && kind.final))
-      .map((kind) => ({ kind, home: side(series.home, kind.line), away: side(series.away, kind.line) }))
+      .map((kind) => ({ kind, home: side(home, kind.line), away: side(away, kind.line) }))
       .filter((row) => row.home.length > 0 || row.away.length > 0);
-  const players = shown(PLAYER_EVENTS, playersWith).map((row) => ({ ...row, ruled: false }));
-  const coach = shown(COACH_EVENTS, (team, line) => coachWith(team.coach, line)).map((row, i) => ({ ...row, ruled: i === 0 && players.length > 0 }));
-  return [...players, ...coach];
+  return { players: earned(PLAYER_EVENTS, playersWith), coaches: earned(COACH_EVENTS, (team, line) => gamesWith(team.coach, line)) };
 }

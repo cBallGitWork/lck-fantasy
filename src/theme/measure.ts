@@ -177,25 +177,9 @@ export const measure = {
   crestSmall: 20,
   /** The crest in a player card's portrait slot, until photos exist. */
   crestSheet: 56,
-  /** Each team's crest in the Series page's scorebug (approved/series/, Scorebug). */
-  crestBug: 72,
-  /** The Series board (approved/series/, Layout): a crest in its head, the role spine, an event's centre
-   *  cell and the square its mark sits on, a role's row, a name's column (narrower with three games) and
-   *  the series total's column; a game line's crest; a mark in a cell and on its square; a role's icon in the spine. */
+  /** A crest in Following's feed, and the winner's in a cell of Series' games' row (approved/series/, What binds 3). */
   crestBand: 36,
-  seriesSpine: 96,
-  seriesRoleIcon: 40,
-  seriesEvent: 192,
-  seriesSquare: 32,
-  seriesRow: 72,
-  seriesName: 160,
-  seriesNameThree: 128,
-  seriesTotal: 72,
   crestGame: 28,
-  seriesMark: 20,
-  seriesMarkSquare: 22,
-  /** The board's least width: narrower, as on a phone, it scrolls in its own box (#592). */
-  seriesBoard: 1080,
   /** A game's row on the player's card under the Rift (approved/points/, What binds 5). */
   rowGame: 32,
   /** The player's card under the Rift (plate.md, The player's card): the crest in its head, Points' first
@@ -435,14 +419,15 @@ export const measure = {
   helpTierHead: 124,
   helpTierRow: 52,
   helpTierBar: 6,
-  /** Series, in the new look (approved/series/, What binds). The head: the back link's row, a team's tile and the
-   *  crest on it (and on a phone), the score's and a code's type size, the dash between the figures, the score's
-   *  least width, the backdrop's box (and its height on a phone), the rule of team colour under it. */
+  /** Series (approved/series/, What binds 1, 2 and 16). The head: the back link's row, the teams' row and a crest in
+   *  it (each on a phone too), the box the figures stand in, the score's and a code's type size, the dash between the
+   *  figures, the score's least width, the backdrop's box (and its height on a phone), the rule of team colour under it. */
   seriesHeadCrumb: 46,
-  seriesHeadTile: 164,
-  seriesHeadCrest: 120,
-  seriesHeadTilePhone: 88,
-  seriesHeadCrestPhone: 68,
+  seriesHeadRow: 164,
+  seriesHeadRowPhone: 88,
+  seriesHeadCrest: 150,
+  seriesHeadCrestPhone: 84,
+  seriesHeadFigure: 120,
   seriesHeadScore: 138,
   seriesHeadScorePhone: 76,
   seriesHeadCode: 60,
@@ -452,30 +437,53 @@ export const measure = {
   seriesHeadBackdropH: 210,
   seriesHeadBackdropPhone: 124,
   seriesHeadRule: 5,
-  /** Series: the games' row, You's box (and its height on a phone), the tabs' row, a name's chip and a points
-   *  square (as tall), an event's row, its spine and its bar on a phone. */
-  seriesGames: 60,
+  /** Series: the games' row, a cell of it on a phone (and with two lines a game), the winner's crest there; You's box;
+   *  a name's chip. */
+  seriesGames: 64,
+  seriesGamePhone: 52,
+  seriesGameTall: 72,
+  seriesGameCrestPhone: 30,
   seriesYouW: 62,
   seriesYouH: 42,
-  seriesYouHPhone: 36,
-  seriesTabs: 52,
   seriesChip: 28,
-  seriesEventRow: 52,
-  seriesEventSpine: 180,
-  seriesEventBar: 38,
-  /** Series, Player stats: a role's row, the head row (a narrow window's game line is as tall), the spine and its
-   *  icon, a total's column, a game's K/D/A and points columns; on a narrow window the spine, a total's column and a
-   *  game line's K/D/A column. */
-  seriesStatsRow: 56,
+  /** Series, Events (What binds 7 and 18): an event's row, its spine, a side's count (and on a phone, where the event
+   *  is a strip), the coaches' strip, a mark and its square. */
+  seriesEventRow: 60,
+  seriesEventSpine: 196,
+  seriesEventCount: 72,
+  seriesEventCountPhone: 48,
+  seriesEventStrip: 44,
+  seriesMark: 22,
+  seriesSquare: 36,
+  /** Series, Player stats (What binds 11 to 14): a role's row, the head row, the room at each end of a row, the spine
+   *  and its icon, a total's column, the least a name's place holds, a shirt's tile and the shirt, a game's column (and where a side
+   *  has more than three) and its square; an opened row's lines, one of them, its K/D/A and the game's name between the sides. */
+  seriesStatsRow: 64,
   seriesStatsHead: 36,
+  seriesStatsEnd: 36,
   seriesStatsSpine: 84,
   seriesStatsIcon: 26,
-  seriesStatsTotal: 64,
-  seriesStatsKda: 46,
-  seriesStatsPts: 30,
+  seriesStatsTotal: 88,
+  seriesStatsName: 148,
+  seriesStatsTile: 64,
+  seriesStatsShirt: 52,
+  seriesStatsGame: 72,
+  seriesStatsGameLong: 52,
+  seriesStatsPtsW: 48,
+  seriesStatsPtsH: 36,
+  seriesStatsMore: 760,
+  seriesStatsLine: 44,
+  seriesStatsKda: 76,
+  /** The same on a narrow window (What binds 19): a row, its head, the spine, a total's column, a game's small square,
+   *  an opened row's K/D/A, points and game's name. */
+  seriesStatsRowPhone: 68,
+  seriesStatsHeadPhone: 26,
   seriesStatsSpinePhone: 28,
-  seriesStatsTotalPhone: 36,
+  seriesStatsTotalPhone: 42,
+  seriesStatsPtsPhoneW: 25,
+  seriesStatsPtsPhoneH: 20,
   seriesStatsKdaPhone: 44,
+  seriesStatsLinePtsPhone: 28,
   /** Settings (approved/settings/): a field's label column; the team name's field and its height; the tabs' row; the
    *  favourite team's crest and the country's flag; the save bar pinned to the window's foot, its Save key, and the
    *  room at its right that Reset stands before; the padlock of a locked field. Each then on a phone. */

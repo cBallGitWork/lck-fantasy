@@ -9,7 +9,7 @@ The real world, for every region: competitions, seasons, stages, teams, players,
 - `simPrices.ts`: a sim split's first prices and line from the formula, on the split before and 2025 (spec/15, The replay).
 - `rosterPrices.ts`: a real season's first prices and line from the formula, on a rosters file and the two seasons before (spec/02, First prices); `scripts/first-prices.mjs` (`npm run prices:first`, or `-- lec` for the LEC) writes them into the region's season file.
 - `season.fixture.ts`: test-only: the 2027 season file on the made-up prices the screens and tests share (`src/fixtures/prices.json`), and `LCK`, how a call names it.
-- `teams.ts`: a team code's stored row, and each stored team's code, through data/<region>/teams.json's Oracle's Elixir ids.
+- `teams.ts`: a team code's stored row, and each stored team's code, through data/<region>/teams.json's Oracle's Elixir ids; `storeTeams`, a season's teams stored before any game; and a player's nationality, from the region's rosters.
 - `series.ts`: games grouped into series, and whether a series is final (spec/11, Final).
 - `world.fixture.ts`: test times: an hour, and spec/11's 3 hours to final. Test-only files carry two dots in their name, so Convex never deploys them: `*.fixture.ts` for test data.
 - `teams.fixture.ts`: test-only: a made-up LEC's teams beside the LCK's, swapped in for `teams.ts`'s codes until the LEC's teams are data (#376), and `storeTeam`, a team stored by its code.

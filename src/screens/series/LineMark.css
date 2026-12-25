@@ -12,16 +12,13 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* On Events: the quiet tile, the mark on it. */
+/* On Events: a square of the band's colour, the mark on it in the band's ink. */
 .series__square {
   display: grid;
   flex: none;
   place-items: center;
   width: var(--m-series-square);
   height: var(--m-series-square);
-  background: var(--series-square);
-}
-.series__square .series__mark {
-  width: var(--m-series-mark-square);
-  height: var(--m-series-mark-square);
+  background: var(--band);
+  color: var(--band-ink);
 }

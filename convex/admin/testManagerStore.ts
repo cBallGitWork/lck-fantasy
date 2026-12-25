@@ -41,12 +41,15 @@ const group = v.object({ competitions: v.array(v.string()), managers: v.number()
 
 /** Signs up a run's test managers from number `from`, `BATCH` at a time, each batch scheduling the
  *  next; the sim's keys wait until the last is in. The run is a plan in data/testManagers.json
- *  (`sim`, `january`), or `groups` given instead. */
+ *  (`sim`, `january`), or `groups` given instead. With `only`, just that competition's half of it: the LEC
+ *  opening alone, the LCK's joining on a later run (spec/10, The road to launch). */
 export const addTestManagers = internalMutation({
-  args: { year: v.number(), plan: v.optional(v.string()), groups: v.optional(v.array(group)), from: v.optional(v.number()) },
-  handler: async (ctx, { year, plan, groups: given, from = 0 }) => {
+  args: { year: v.number(), plan: v.optional(v.string()), groups: v.optional(v.array(group)), only: v.optional(v.string()), from: v.optional(v.number()) },
+  handler: async (ctx, { year, plan, groups: given, only, from = 0 }) => {
     const groups = given ?? planOf(plan);
     const total = testManagerCount(groups);
+    if (only !== undefined && !groups.some((one) => one.competitions.includes(only))) throw new Error(`None of the run's test managers play the ${only}.`);
+    const plays = (competition: string) => only === undefined || competition === only;
     const to = Math.min(from + BATCH, total);
     const at = await now(ctx);
     const seasons = new Map<string, SeasonForTestManagers>();
@@ -55,7 +58,7 @@ export const addTestManagers = internalMutation({
       const random = seeded(n + 1);
       const competitions = competitionsOf(n, groups);
       const roll = rollTestManager(n, regionOf(competitions[0]!), random);
-      for (const competition of competitions) {
+      for (const competition of competitions.filter(plays)) {
         const season = seasons.get(competition) ?? (await seasonForTestManagers(ctx, competition, year, at));
         seasons.set(competition, season);
         const { favouriteTeams, otherTeams } = regionOf(competition);
@@ -77,8 +80,9 @@ export const addTestManagers = internalMutation({
       }
     }
     await markPlaying(ctx, to < total);
-    if (to < total) await ctx.scheduler.runAfter(0, internal.admin.testManagerStore.addTestManagers, { year, plan, groups: given, from: to });
-    return { added, upTo: to, of: total };
+    if (to < total) await ctx.scheduler.runAfter(0, internal.admin.testManagerStore.addTestManagers, { year, plan, groups: given, only, from: to });
+    const signedUp = (count: number) => Array.from({ length: count }, (_, n) => n).filter((n) => competitionsOf(n, groups).some(plays)).length;
+    return { added, upTo: signedUp(to), of: signedUp(total) };
   },
 });
 

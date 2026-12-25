@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { Backdrop, Crest, cx, FinalTag, GoLink, LinkGo, LiveTag, NotFinalTag, PageFrame, pointsOf, TabPanel, Tabs, teamColour, VERSUS } from "../../parts";
+import { Backdrop, Crest, cx, FinalTag, gameNo, GoLink, LinkGo, LiveTag, NotFinalTag, PageFrame, pointsOf, TabPanel, Tabs, teamColour, usePhone, VERSUS } from "../../parts";
 import { PATHS } from "../../paths";
 import type { SlotKey } from "../../rift";
 import "./series.css";
@@ -9,11 +9,11 @@ import { StatsBoard } from "./StatsBoard";
 import type { NextSeries, PlayedSeries, SeriesView, SeriesWhen, Side } from "./types";
 import { gameName, scoreSaid, TAB_NAMES, TABS, whatLine, WORDS, wonBy, type SeriesTab } from "./words";
 
-/** A team at its outer edge of the head (What binds 1): its crest on a tile of its colour, its code, its name where that is more than the code, its record. The loser's code drops to a light weight. */
+/** A team at its outer edge of the head (What binds 1): its crest with nothing behind it, its code, its name where that is more than the code, its record. The loser's code drops to a light weight. */
 function Team({ side, end, lost }: { side: Side; end: "home" | "away"; lost: boolean }) {
   return (
     <div className={cx("series__team", `series__team--${end}`, lost && "series__team--lost")}>
-      <span className="series__tile" style={{ background: teamColour(side.code) }}>
+      <span className="series__crest">
         <Crest team={side.code} size="seriesHeadCrest" bare />
       </span>
       <div className="series__id">
@@ -78,7 +78,7 @@ function Digits({ series, loser }: { series: PlayedSeries; loser?: "home" | "awa
   );
 }
 
-/** You and Average, ending the games' row (What binds 4 and 17): `You` with its figure on the yours fill, then `Average` and its figure, no worked difference; signed out or with no team, Average alone; You alone until there is an Average. */
+/** You and Average, ending the games' row, a phone's aside (What binds 4): `You` with its figure on the yours fill, then `Average` and its figure, no worked difference; signed out or with no team, Average alone; You alone until there is an Average. */
 function YouAverage({ line }: { line: PlayedSeries["line"] }) {
   if (line.you === null && line.average === null) return null;
   return (
@@ -97,52 +97,48 @@ function YouAverage({ line }: { line: PlayedSeries["line"] }) {
   );
 }
 
-/** A cell a game, side by side in one row (What binds 3): `Game 1`, a bar of the winner's colour, his crest and `T1 won`, the length and VOD ↗, no Player of the Game (Craig, 8 Dec 2026); a live game its Live tag and clock. Then You and Average. */
+/** The most games a phone sets on one line each, two to a row; past it a cell has two lines, and its VOD the arrow alone (What binds 17). */
+const ONE_LINE_GAMES = 2;
+
+/** A cell a game, side by side (What binds 3 and 17): its name, the winner's crest, the length and VOD ↗, no Player of the Game (Craig, 8 Dec 2026); a live game its Live tag and clock. Then You and Average, but on a phone. */
 function Games({ series }: { series: PlayedSeries }) {
+  const phone = usePhone();
+  const tall = phone && series.games.length > ONE_LINE_GAMES;
   return (
-    <div className="series__games">
+    <div className={cx("series__games", tall && "series__games--tall")}>
       {series.games.map((game, i) => (
         <div key={i} className="series__game">
-          <b className="series__label">{gameName(i + 1)}</b>
+          <b className="series__label">{phone ? gameNo(i + 1) : gameName(i + 1)}</b>
           {"clock" in game ? (
-            <>
-              <LiveTag />
-              <span className="series__len num">{game.clock}</span>
-            </>
+            <LiveTag />
           ) : (
-            <>
-              {game.winner !== null && (
-                <>
-                  <i className="series__game-bar" style={{ background: teamColour(game.winner) }} aria-hidden="true" />
-                  <Crest team={game.winner} size="crestCell" />
-                  <span className="series__won">{wonBy(game.winner)}</span>
-                </>
-              )}
-              <span className="series__len num">{game.length}</span>
-              {game.vod && (
-                <span className="series__go">
-                  <LinkGo out={game.vod}>{WORDS.vod}</LinkGo>
-                </span>
-              )}
-            </>
+            game.winner !== null && (
+              <span className="series__winner" role="img" aria-label={wonBy(game.winner)}>
+                <Crest team={game.winner} size="crestBand" />
+              </span>
+            )
+          )}
+          <span className="series__len num">{"clock" in game ? game.clock : game.length}</span>
+          {"vod" in game && game.vod && (
+            <span className="series__vod">
+              <LinkGo out={game.vod}>{tall ? <span className="unseen">{WORDS.vod}</span> : WORDS.vod}</LinkGo>
+            </span>
           )}
         </div>
       ))}
-      <YouAverage line={series.line} />
+      {!phone && <YouAverage line={series.line} />}
     </div>
   );
 }
 
-/** The two tabs, centred over the spine in the shared display capitals (What binds 5), and the chosen one's board. `openRow` is the Player stats row that arrives opened. */
+/** The two tabs on the band, centred over the spine (What binds 5), and the chosen one's board. `openRow` is the Player stats row that arrives opened. */
 function Boards({ series, live, openOn, openRow }: { series: PlayedSeries; live: boolean; openOn: SeriesTab; openRow?: SlotKey }) {
   const id = useId();
   const [tab, setTab] = useState<SeriesTab>(openOn);
   return (
     <>
-      <div className="series__tabs">
-        <Tabs id={id} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.tabs} display />
-      </div>
-      <TabPanel id={id}>{tab === "Events" ? <EventsBoard series={series} live={live} /> : <StatsBoard series={series} live={live} open={openRow} />}</TabPanel>
+      <Tabs id={id} tabs={TABS} nameOf={(t) => TAB_NAMES[t]} chosen={tab} onChoose={setTab} label={WORDS.tabs} band />
+      <TabPanel id={id}>{tab === TABS[1] ? <EventsBoard series={series} live={live} /> : <StatsBoard series={series} live={live} open={openRow} />}</TabPanel>
     </>
   );
 }
@@ -155,7 +151,7 @@ interface PlayedProps {
   openRow?: SlotKey;
 }
 
-function Played({ series, live, final = false, account, openOn = "Events", openRow }: PlayedProps & { live: boolean; final?: boolean }) {
+function Played({ series, live, final = false, account, openOn = TABS[0], openRow }: PlayedProps & { live: boolean; final?: boolean }) {
   const { home, away } = series;
   const [h, a] = series.score;
   const loser = live || h === a ? undefined : h < a ? "home" : "away";
@@ -187,7 +183,7 @@ function Played({ series, live, final = false, account, openOn = "Events", openR
   );
 }
 
-/** Over, Not final until its points are: the loser's code and figure at a light weight, the coach's W +3 or L −1 (1440.png, 1440-21.png). Opens on Events unless `openOn` says. */
+/** Over, Not final until its points are: the loser's code and figure at a light weight, the coach's W +3 or L −1 (1440.png, 1440-three.png). Opens on Player stats unless `openOn` says. */
 export function SeriesFinal({ final = true, ...props }: PlayedProps & { final?: boolean }) {
   return <Played {...props} live={false} final={final} />;
 }

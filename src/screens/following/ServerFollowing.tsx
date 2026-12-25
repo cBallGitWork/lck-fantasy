@@ -4,8 +4,9 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import { REGION_SEASON } from "../../../shared/region";
 import { browserZone, LoadingPage, useSignIn } from "../../parts";
 import { useShownWeek } from "../../server/useShownWeek";
-import { FollowingLists } from "./FollowingLists";
+// Before the page's own styles, as it loads the Rift's (tests/stylesOrder.test.ts).
 import { dataOf, type FollowedGames } from "./server";
+import { FollowingLists } from "./FollowingLists";
 
 const weeksQuery = api.following.weeks.followedWeeks;
 

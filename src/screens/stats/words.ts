@@ -5,8 +5,9 @@ import { SCREEN_NAME } from "../../paths";
 
 export const WORDS = {
   title: SCREEN_NAME.stats,
-  hangul: "통계",
   priceChanges: SCREEN_NAME.priceChanges,
+  /** The head's label over the next deadline's day and time. */
+  deadline: "Deadline",
   /** The tabs' name, for a reader. */
   tabsLabel: "Players or coaches",
   all: "All",
@@ -15,7 +16,9 @@ export const WORDS = {
   maxPrice: "Max price",
   /** Max price's choice for no limit. */
   anyPrice: "Any",
-  span: "Weeks",
+  span: "Span",
+  /** The phone's key that sorts the list, as a column's head does on a desk. */
+  sort: "Sort",
   season: HEADS.season,
   /** The Totals and Per game toggle's name, for a reader. */
   figuresLabel: "Totals or per game",
@@ -27,6 +30,13 @@ export const WORDS = {
   pts: HEADS.pts,
   games: HEADS.games,
   series: HEADS.series,
+  /** Kills, deaths and assists as one figure in a phone's opened row: `75/15/66`. */
+  kda: "K / D / A",
+  /** The list's columns with no word of their own, for a reader. */
+  rank: "Rank",
+  lastMove: "Last move",
+  /** The list's pages, for a reader. */
+  pages: "Pages",
   pageBefore: "Previous page",
   pageAfter: "Next page",
 } as const;
@@ -66,6 +76,13 @@ export const noneFound = (who: "player" | "coach") => (who === "player" ? "No pl
 
 /** `Find a player`, `Find a coach`: the search's hint and its name for a reader. */
 export const findA = (who: "player" | "coach") => `Find a ${who}`;
+
+/** `Form 8.7`, `33% owned`: the words a phone's row puts beside the two figures a desk's columns head. */
+export const FORM_BEFORE = `${HEADS.form} `;
+export const OWNED_AFTER = " owned";
+
+/** `Show Faker's figures`, `Hide Faker's figures`: a phone row's key, for a reader. */
+export const rowKey = (name: string, open: boolean) => `${open ? "Hide" : "Show"} ${name}'s figures`;
 
 /** `Page 3`: a page key's name, for a reader. */
 export const pageName = (n: number) => `Page ${n}`;

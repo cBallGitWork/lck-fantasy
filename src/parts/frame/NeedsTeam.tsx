@@ -55,7 +55,7 @@ export function LoadingPage({ page }: { page: TeamPage }) {
 }
 
 /** A squad page once every deadline of the season has passed: nothing is left to pick or buy for. */
-export function SeasonOver({ page, hangul }: { page: TeamPage; hangul: string }) {
+export function SeasonOver({ page, hangul }: { page: TeamPage; hangul?: string }) {
   return (
     <BarePage page={page} hangul={hangul}>
       <Empty {...SEASON_OVER} />

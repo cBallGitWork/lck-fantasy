@@ -51,9 +51,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.table:not(.table--own) tbody tr:not(.table__sub, .table__gap):hover td,
-.table__row--selected td {
+.table:not(.table--own) tbody tr:not(.table__sub, .table__gap):hover td {
   background: var(--bar);
+}
+.table .table__row--selected td {
+  background: var(--mine);
 }
 /* A sub-row: a group's head, what is true of the group on its right; or `⋯` where rows are skipped. */
 .table .table__sub td {
@@ -78,7 +80,7 @@
 .table__row--selected td {
   font-weight: var(--w-bold);
 }
-/* Your own row: filled, with a white left edge and no dot (plate.md, Parts; Craig, 27 Nov 2026). */
+/* Yours: a lifted row with an ink bar at its left and no dot (plate.md, Decided). */
 .table__row--selected td:first-child {
   box-shadow: inset var(--s-1) 0 0 var(--ink);
 }
@@ -132,9 +134,12 @@
   z-index: 1;
   background: var(--ground) fixed;
 }
-.table--sticky-first tbody tr:hover td:first-child,
-.table--sticky-first .table__row--selected td:first-child {
+.table--sticky-first tbody tr:hover td:first-child {
   background: var(--bar);
+}
+/* Yours, where the first column stays put: the lift laid over the page's ground, so the columns sliding under it never show through. */
+.table--sticky-first .table__row--selected td:first-child {
+  background: linear-gradient(var(--mine), var(--mine)), var(--ground) fixed;
 }
 .table--sticky-head.table--sticky-first thead th:first-child {
   z-index: 3;

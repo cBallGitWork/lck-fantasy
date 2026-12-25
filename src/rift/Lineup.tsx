@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Cake, Crest, cx, Hint, MeDot, PlayerPhoto, selectable, Tag } from "../parts";
+import { Cake, Crest, cx, Hint, Yours, PlayerPhoto, selectable, Tag } from "../parts";
 import "./Lineup.css";
 import type { RoleKey, SlotKey } from "./roles";
 import { LINEUP_ORDER } from "./roles";
@@ -52,9 +52,9 @@ export function LineupCard(p: LineupCardProps) {
           </span>
         )}
       </div>
-      <div className="pcard__name" title={p.name}>
+      <div className={cx("pcard__name", p.me && "yours")} title={p.name}>
         {p.name}
-        {p.me && <MeDot />}
+        {p.me && <Yours />}
         <Cake name={p.name} />
       </div>
       <div className="pcard__team quiet">{p.plays ? teamPlays(p.team, p.plays) : p.team}</div>

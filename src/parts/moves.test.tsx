@@ -8,6 +8,7 @@ test("a price move is ▲ rise or ▼ fall to one decimal, said in words, nothin
   expect(html(<PriceMove money={-1} />)).toBe('<span class="fall" role="img" aria-label="down 1.0">1.0</span>');
   expect(html(<PriceMove money={0} />)).toBe("");
   expect(html(<PriceMove money={0.5} className="compare__move" />)).toContain('<span class="rise compare__move" role="img" aria-label="up 0.5">0.5</span>');
+  expect(html(<PriceMove asMoney money={-0.2} />)).toBe('<span class="fall" role="img" aria-label="down ₩0.2m">₩0.2m</span>');
 });
 
 test("a price move's mark alone is ▲ rise or ▼ fall said up or down, nothing when it held", () => {

@@ -1,114 +1,103 @@
 import { useReducer, useState } from "react";
-import { cx, Deadline, LeaveGuard, MainAction, PageFrame, PageHead, Panel, SAVED_NEWS, SeriesList, SideSponsor, useAnnounce, useDeadline, useToast, ViewToggle, type SaveOutcome } from "../../parts";
-import { DoubleCaptainOn, VIEWS as BOARD_VIEWS } from "../../rift";
-import { Bench, CardBoard, RiftBoard } from "./boards";
+import { cx, DeadlineHead, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, useAnnounce, useDeadline, useToast, ViewToggle, weekName, weekSeries, type SaveOutcome } from "../../parts";
+import { DoubleCaptainOn } from "../../rift";
+import { RiftBench, RiftBoard } from "./boards";
 import { Buffs } from "./Buffs";
 import type { PickTeamData } from "./fixtures";
 import type { ViewProps } from "./format";
-import { canSave, changeCount, DOUBLE_CAPTAIN, pickNews, pickReducer, sameTeam, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
-import { PlayerCard } from "./PlayerCard";
+import { canSave, changeCount, pickNews, pickReducer, DOUBLE_CAPTAIN, sameTeam, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
+import { PlayerCard, PlayerFoot } from "./PlayerCard";
+import { Bench, Starters } from "./slots";
+import { VIEWS } from "./views";
 import { changes as changesWord, WORDS } from "./words";
 import "./pick-team.css";
 
-/** Pick Team's views, each with the shared board view it is kept as (spec/12). */
-export const VIEWS = [
-  { value: "rift", label: BOARD_VIEWS[0] },
-  { value: "cards", label: BOARD_VIEWS[1] },
-] as const;
-
 /**
- * Pick Team, drawn from its state (docs/design/approved/pick-team/): the title line with the week, the
- * deadline and the views; in Rift view the Rift at the left with the buffs, bench and Save in a column
- * beside it; in Card view (1440-cards.png) the seven cards in a row, the bench's two cards with the buffs
- * beside them under it, then Save as one bar.
- * The side column holds the tapped player's card and the week's series, both panels. Once the week's
- * deadline has passed, `locked`, Save is off.
+ * Pick Team, drawn from its state (docs/design/approved/pick-team/): the page's name with the week, the two views,
+ * the deadline and its countdown on the region's backdrop; under a heavy rule the squad, in Rift view the seven
+ * starters on the Rift with the bench beside it, in Slots view the seven in one row with the bench as two thin
+ * rows; under either the week's series a column a day; at the right the tapped player's short card and the two
+ * buffs; and the save bar pinned to the window's foot. On a phone the slots are short rows and the tapped player
+ * has one row in the foot. Once the week's deadline has passed, `locked`, Save is off.
  */
 export function PickTeamView({ data, state, dispatch, locked = false }: ViewProps & { locked?: boolean }) {
   const selected = state.selected ? data.players[state.selected] : undefined;
   const props = { data, state, dispatch };
   const rift = state.view === "rift";
   return (
-    <PageFrame
-      screen="pick-team"
-      active="pickTeam"
-      account={data.account}
-      stackNarrow
-      sponsorNoted
-      side={
-        <>
-          {selected && <PlayerCard state={state} dispatch={dispatch} player={selected} />}
-          {data.series.length > 0 && (
-            <Panel title={WORDS.seriesTitle} className="pick-team__series">
-              <SeriesList series={data.series} />
-            </Panel>
-          )}
-          <SideSponsor />
-        </>
-      }
-    >
-      <PageHead
+    <PageFrame screen="pick-team" active="pickTeam" account={data.account}>
+      <DeadlineHead
         title={WORDS.title}
-        hangul={WORDS.hangul}
-        line={
-          <>
-            <span className="page-head__line-week quiet">{data.week}</span>
-            <span className="page-head__deadline">
-              <Deadline {...data.deadline} />
-            </span>
-            <span className="page-head__views">
-              <ViewToggle label={WORDS.view} options={VIEWS} chosen={state.view} onChoose={(view: PickView) => dispatch({ type: "view", view })} />
-            </span>
-          </>
-        }
+        week={weekName(data.weekNumber)}
+        local={data.deadline.local}
+        countdown={data.deadline.countdown}
+        views={<ViewToggle filled label={WORDS.view} options={VIEWS} chosen={state.view} onChoose={(view: PickView) => dispatch({ type: "view", view })} />}
       />
-      <div className={cx("pick-team__object", `pick-team__object--${state.view}`)}>
-        <DoubleCaptainOn on={state.draft.buff === DOUBLE_CAPTAIN}>
+      <div className="pick-team__work">
+        <div className="pick-team__stage">
           {rift ? (
-            <>
-              <Buffs {...props} />
-              <RiftBoard {...props} />
-              <Bench {...props} />
-            </>
+            <div className="pick-team__squad">
+              <DoubleCaptainOn on={state.draft.buff === DOUBLE_CAPTAIN}>
+                <RiftBoard {...props} />
+                <RiftBench {...props} />
+              </DoubleCaptainOn>
+            </div>
           ) : (
             <>
-              <CardBoard {...props} />
+              <Starters {...props} />
               <Bench {...props} />
-              <Buffs {...props} />
             </>
           )}
-        </DoubleCaptainOn>
-        <SavePanel {...props} locked={locked} />
+          {data.series.length > 0 && (
+            <section className="pick-team__series" aria-labelledby="pick-team-series">
+              <h2 className="pick-team__label" id="pick-team-series">
+                {weekSeries(data.weekNumber)}
+              </h2>
+              <SeriesMirror columns series={data.series.map(({ id, day, local, home, away }) => ({ id, day, local, home, away }))} />
+            </section>
+          )}
+        </div>
+        <div className="pick-team__side">
+          {selected && <PlayerCard state={state} dispatch={dispatch} player={selected} />}
+          <Buffs {...props} />
+        </div>
       </div>
+      <SaveRow {...props} locked={locked} />
     </PageFrame>
   );
 }
 
-/** The changes not saved yet (a buff's card says it is on), Reset, then Save team (spec/12: nothing counts until Save). Just after a save it says Saved, as the live region does. */
-function SavePanel({ state, dispatch, locked }: ViewProps & { locked: boolean }) {
+/**
+ * The save bar (What binds 12 and 19): the changes not saved yet (a buff's row says it is on), Save team, then Reset
+ * set apart (spec/12: nothing counts until Save). Just after a save it says Saved, as the live region does. On a
+ * phone the foot is one row: the tapped player's, and the save row once there is a change to save.
+ */
+function SaveRow({ data, state, dispatch, locked }: ViewProps & { locked: boolean }) {
   const changes = changeCount(state.saved, state.draft, state.landed);
+  const selected = state.selected ? data.players[state.selected] : undefined;
   return (
-    <Panel label={WORDS.saveLabel} className="pick-team__save">
-      <div className="pick-team__changes">
-        {changes > 0 ? <b>{changesWord(changes)}</b> : <span>{state.justSaved ? WORDS.saved : WORDS.noChanges}</span>}
-        {/* With nothing to clear Reset stands in --quiet, as the picture, and does nothing. */}
+    <SaveBar
+      aside="pickCard"
+      label={WORDS.saveLabel}
+      count={changes > 0 ? changesWord(changes) : state.justSaved ? WORDS.saved : WORDS.noChanges}
+      over={selected && changes === 0 ? <PlayerFoot state={state} dispatch={dispatch} player={selected} /> : undefined}
+      apart={
+        // With nothing to clear Reset stands grey, as the picture, and does nothing.
         <button type="button" className={cx("pick-team__reset key-bare hover-line", changes === 0 && "pick-team__reset--idle")} onClick={() => dispatch({ type: "reset" })}>
           {WORDS.reset}
         </button>
-      </div>
-      {/* `No changes` already leads the panel, so the disabled key's own reason stays empty. */}
-      <div className="pick-team__save-key">
-        <MainAction wide saves disabledReason={locked ? WORDS.locked : changes === 0 || state.saving ? "" : undefined} onClick={() => dispatch({ type: "save" })}>
-          {WORDS.save}
-        </MainAction>
-      </div>
-    </Panel>
+      }
+    >
+      {/* `No changes` already leads the bar, so the disabled key's own reason stays empty. */}
+      <MainAction wide tall saves disabledReason={locked ? WORDS.locked : changes === 0 || state.saving ? "" : undefined} onClick={() => dispatch({ type: "save" })}>
+        {WORDS.save}
+      </MainAction>
+    </SaveBar>
   );
 }
 
 /**
- * The page with its state: it starts from `initial`, and hands a saved team to `onSave` and a chosen view
- * to `onView`. With a clock, `now`, its deadline counts down and, when it passes, turns to the next
+ * The page with its state: it starts from `initial`, and hands a saved team to `onSave` and a chosen view to `onView`. With a clock, `now`, its deadline counts down and, when it passes, turns to the next
  * gameweek's and Save goes off for the locked week, without a reload (spec/12, Craig, 8 Dec 2026).
  * On the server, `team` is the team it holds, shown as soon as it changes, and `onSave` answers: a save
  * refused says why and the draft stays.
@@ -147,7 +136,7 @@ export function PickTeamPage({
     dispatch({ type: "server", team });
   }
   const { toast, say } = useToast();
-  const { passed, local, countdown } = useDeadline(data.deadline, data.nextDeadline, now);
+  const { passed, local, countdown, left } = useDeadline(data.deadline, data.nextDeadline, now);
   const announce = useAnnounce();
   /** A save on its way: Saved once it is stored, or why not, the draft kept. */
   const store = async (saving: Promise<SaveOutcome>) => {
@@ -171,7 +160,7 @@ export function PickTeamPage({
   };
   return (
     <>
-      <PickTeamView data={{ ...data, deadline: { ...data.deadline, local, countdown } }} state={state} dispatch={send} locked={passed} />
+      <PickTeamView data={{ ...data, deadline: { ...data.deadline, local, countdown, left } }} state={state} dispatch={send} locked={passed} />
       {toast}
       <LeaveGuard unsaved={canSave(state)} />
     </>

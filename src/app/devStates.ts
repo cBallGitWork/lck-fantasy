@@ -57,17 +57,22 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "boost-live", go: home, param: true },
   ]),
   ...page("pick-team", [
-    { state: "pick", go: { to: PATHS.pickTeam } },
-    { state: "cards", go: { to: PATHS.pickTeam }, param: true },
+    // Rift view, as a first visit opens, has no picture in the new look: its layout is the one drawn before the reskin.
+    { state: "pick", go: { to: PATHS.pickTeam }, picture: "1440-swap.png" },
+    { state: "slots", go: { to: PATHS.pickTeam }, param: true, picture: "1440.png" },
     { state: "swap", go: { to: PATHS.pickTeam }, param: true },
   ]),
   ...page("front-door", [
-    { state: "front", go: { to: PATHS.createTeam } },
-    { state: "part", go: { to: PATHS.createTeam }, param: true },
+    { state: "front", go: { to: PATHS.createTeam }, picture: "1440-first.png" },
+    { state: "part", go: { to: PATHS.createTeam }, param: true, picture: "1440.png" },
   ]),
   ...page("transfers", [
     { state: "transfers", go: { to: PATHS.transfers } },
+    { state: "sold", go: { to: PATHS.transfers }, param: true, picture: "1440.png" },
+    { state: "bought", go: { to: PATHS.transfers }, param: true, picture: "1440.png" },
     { state: "confirm", go: { to: PATHS.transfers }, param: true },
+    { state: "ask-remake", go: { to: PATHS.transfers }, param: true },
+    { state: "remake", go: { to: PATHS.transfers }, param: true },
   ]),
   ...page("points", [{ state: "points", go: { to: PATHS.points } }]),
   ...page("leagues", [
@@ -104,6 +109,7 @@ export const DEV_STATES: readonly DevState[] = [
   ]),
   ...page("series", [
     { state: "series", go: seriesGo(LIVE_SERIES_ID), param: true },
+    { state: "stats", go: seriesGo(LIVE_SERIES_ID), param: true },
     { state: "f21", go: seriesGo("w3-sat-1"), picture: "1440-21.png" },
     { state: "live", go: seriesGo(LIVE_SERIES_ID) },
     { state: "next", go: seriesGo("w4-wed-1") },

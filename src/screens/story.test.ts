@@ -93,12 +93,12 @@ describe("one figure a player a week", () => {
 describe("one card a player", () => {
   test("Pick Team, Transfers, Compare and the cards give the same last 3, T1 v DK so far", () => {
     const faker = [11, 12, 5];
-    expect(PICK_TEAM_DATA.players.faker?.stats?.last3).toEqual(faker);
+    expect(PICK_TEAM_DATA.players.faker?.stats?.last3.map((s) => s.points)).toEqual(faker);
     expect(CARD_FROM_PICK_TEAM.past.map((s) => s.points)).toEqual(faker);
     expect(TRANSFERS_NOW.cards.faker?.last3.map((s) => s.points)).toEqual(faker);
     expect(FAKER.last3.map((s) => s.points)).toEqual(faker);
     expect(KKOMA.last3.map((s) => s.points)).toEqual(FROM_PICK_TEAM.past.map((s) => s.points));
-    expect(PICK_TEAM_DATA.players.kkoma?.stats?.last3).toEqual(FROM_PICK_TEAM.past.map((s) => s.points));
+    expect(PICK_TEAM_DATA.players.kkoma?.stats?.last3.map((s) => s.points)).toEqual(FROM_PICK_TEAM.past.map((s) => s.points));
   });
 
   test("Pick Team, Transfers, Compare and the cards rank him the same among his role", () => {
@@ -144,11 +144,11 @@ test("a followed manager's week so far is the same in Following's picker, the Pu
   const pub = LEAGUES["pub-league"]?.tables.Season?.runs.flat() ?? [];
   for (const [id, points] of Object.entries(WEEK3_SO_FAR)) {
     const manager = MANAGERS[id as keyof typeof WEEK3_SO_FAR];
-    expect(pub.find((r) => r.manager === manager.name)?.week, id).toBe(points);
+    expect(pub.find((r) => r.team === manager.team)?.week, id).toBe(points);
     expect(FOLLOWING.receivers[id]?.pointsSoFar ?? points, id).toBe(points);
   }
   expect(PROFILES[MANAGERS.minji.id]?.weeks.find((w) => w.week === 3)?.points).toBe(WEEK3_SO_FAR.minji);
-  const minjiRow = pub.find((r) => r.manager === MANAGERS.minji.name);
+  const minjiRow = pub.find((r) => r.team === MANAGERS.minji.team);
   expect(PROFILES[MANAGERS.minji.id]?.leagues.find((l) => l.id === "pub-league")?.rank).toBe(minjiRow?.rank);
 });
 

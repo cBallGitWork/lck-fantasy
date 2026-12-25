@@ -36,7 +36,7 @@ describe("the list from the server (spec/09, Picking as a guest)", () => {
 
   test("Points and Owned % show –, and the list sorts by price", () => {
     const out = text(<FrontDoor {...props} players={SERVER_PLAYERS} />);
-    expectInOrder(out, ["Sort: Price ▾", "Faker", "₩18.5m", "——", "Chovy", "₩17.0m", "——", "KT", "₩5.5m"]);
+    expectInOrder(out, ["Sort", "Price", "T1 Faker ₩18.5m — pts — owned", "GEN Chovy ₩17.0m — pts — owned", "KT KT ₩5.5m — pts — owned"]);
   });
 
   test("a player with no points yet sorts last by Points", () => {
@@ -45,8 +45,8 @@ describe("the list from the server (spec/09, Picking as a guest)", () => {
   });
 
   test("step 2 offers the server's teams by full name, Save team sending the team's id", () => {
-    expect(teamOption("teams:1", "GEN")).toEqual({ value: "teams:1", label: "Gen.G" });
-    expect(teamOption("teams:9", "XYZ")).toEqual({ value: "teams:9", label: "XYZ" });
+    expect(teamOption("teams:1", "GEN")).toEqual({ value: "teams:1", code: "GEN", label: "Gen.G" });
+    expect(teamOption("teams:9", "XYZ")).toEqual({ value: "teams:9", code: "XYZ", label: "XYZ" });
   });
 });
 

@@ -8,6 +8,7 @@ import { noop, plain, html } from "../testing/render";
 import { CoachCard } from "./coach-card/CoachCard";
 import { FROM_POINTS } from "./coach-card/fixtures";
 import { COMPARE_PLAYERS, FAKER, SEARCH_ROWS } from "./compare/fixtures";
+import { CompareHead } from "./compare/Head";
 import { HeadToHead } from "./compare/HeadToHead";
 import { PickSecond } from "./compare/PickSecond";
 import { FOLLOWING } from "./following/fixtures";
@@ -32,7 +33,7 @@ import { SEASON_PLAYERS, SPANS } from "./stats/fixtures";
 import { START_VIEW } from "./stats/stats";
 import { StatsPage } from "./stats/StatsPage";
 import { TRANSFERS_PICTURE } from "./transfers/fixtures";
-import { TRANSFER_VIEWS, TransfersPage } from "./transfers/TransfersPage";
+import { TransfersPage } from "./transfers/TransfersPage";
 
 /** Every figure the pages' data holds points under. */
 const POINT_KEYS = new Set(["points", "total", "before", "weekPoints", "pointsSoFar", "you", "yours"]);
@@ -48,14 +49,14 @@ function belowZero<T>(data: T): T {
 }
 
 /** Pick Team's players, each season and last series below zero: its data names points by those. */
-const pickPlayersBelowZero = Object.fromEntries(Object.entries(PICK_TEAM_DATA.players).map(([id, p]) => [id, { ...p, stats: p.stats && { ...p.stats, season: -7, last3: p.stats.last3.map(() => -7) } }]));
+const pickPlayersBelowZero = Object.fromEntries(Object.entries(PICK_TEAM_DATA.players).map(([id, p]) => [id, { ...p, stats: p.stats && { ...p.stats, season: -7, last3: p.stats.last3.map((one) => ({ ...one, points: -7 })) } }]));
 
 const picker = { streams: STREAMS, picked: DEFAULT_STREAM, onPick: noop };
 const following = { onCheer: noop, onAccept: noop, onDecline: noop, onUnfollow: noop, onRemove: noop, onBlock: noop };
 
 test.each([
-  ["Points, a player's card open", <PointsPage data={belowZero(POINTS_FIXTURE)} view="Rift view" open="Faker" />],
-  ["Points in Card view", <PointsPage data={belowZero(POINTS_FIXTURE)} view="Card view" />],
+  ["Points, a player's week open", <PointsPage data={belowZero(POINTS_FIXTURE)} open="Faker" />],
+  ["Points, a bench player's week open", <PointsPage data={belowZero(POINTS_FIXTURE)} open="Cuzz" />],
   ["Perfect game", <PerfectGame game={belowZero(PERFECT_WEEK3)} view="Rift view" selected="flex" onSelect={noop} />],
   ["Perfect game in Card view", <PerfectGame game={belowZero(PERFECT_WEEK3)} view="Card view" />],
   ["Home, a series live", <Home data={belowZero(HOME_LIVE)} />],
@@ -70,12 +71,13 @@ test.each([
   ["the coach card's Roster", <CoachCard data={belowZero(FROM_POINTS)} from="points" tab="Roster" onTab={noop} />],
   ["the player card's This week", <PlayerCard card={belowZero(CARD_FROM_POINTS)} compare={compareGo("faker")} initialTab="This week" />],
   ["the player card's History", <PlayerCard card={belowZero(CARD_FROM_POINTS)} compare={compareGo("faker")} initialTab="History" />],
+  ["Compare's head", <CompareHead left={belowZero(FAKER)} right={belowZero(COMPARE_PLAYERS.Chovy!)} />],
   ["Compare", <HeadToHead left={belowZero(FAKER)} right={belowZero(COMPARE_PLAYERS.Chovy!)} />],
   ["Compare's search", <PickSecond first={FAKER} rows={belowZero(SEARCH_ROWS)} canPick={() => true} onPick={noop} />],
   ["Stats", <StatsPage account={null} view={START_VIEW} rows={belowZero(SEASON_PLAYERS)} spans={SPANS} onChange={noop} />],
-  ["Pick Team, a player's card open", <PickTeamView data={{ ...PICK_TEAM_DATA, players: pickPlayersBelowZero }} state={PICK_TEAM_STATES.rift} dispatch={noop} />],
+  ["Pick Team, a player's card open", <PickTeamView data={{ ...PICK_TEAM_DATA, players: pickPlayersBelowZero }} state={PICK_TEAM_STATES.pick} dispatch={noop} />],
   ["Transfers", <TransfersPage {...TRANSFERS_PICTURE} squad={belowZero(TRANSFERS_PICTURE.squad)} players={belowZero(TRANSFERS_PICTURE.players)} />],
-  ["Transfers' List view", <TransfersPage {...TRANSFERS_PICTURE} squad={belowZero(TRANSFERS_PICTURE.squad)} view={TRANSFER_VIEWS[1]} />],
+  ["Transfers' card", <TransfersPage {...TRANSFERS_PICTURE} cards={belowZero(TRANSFERS_PICTURE.cards)} />],
 ])("points below zero read −7, never -7, on %s", (_, page) => {
   const out = plain(html(page));
   expect(out.match(/.{0,20}-\d.{0,10}/g) ?? []).toEqual([]);

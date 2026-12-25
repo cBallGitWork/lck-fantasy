@@ -32,7 +32,7 @@ export function StreamPanel({ data, onPickStream }: { data: HomeLiveData; onPick
   return (
     <Panel
       flush
-      band
+     
       label={WORDS.live}
       className="home__object"
       titleAs="div"

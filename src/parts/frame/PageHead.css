@@ -1,5 +1,26 @@
 .page-head {
-  margin-bottom: var(--s-4);
+  margin-bottom: var(--s-5);
+}
+/* The name at the left, the head figure on its backdrop at the right. */
+.page-head__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-6);
+}
+.page-head__name {
+  flex: 1;
+  min-width: 0;
+}
+/* The figure's box, the region's backdrop under it; its own stacking, so the backdrop stays behind the figure alone. */
+.page-head__scene {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--m-head-scene);
+  height: var(--m-head-scene-h);
 }
 .page-head__title-line {
   display: flex;
@@ -8,10 +29,8 @@
   gap: var(--s-4);
 }
 .page-head__title {
-  font-size: var(--size-mark);
-  font-weight: var(--w-bold);
+  font-size: var(--size-title);
   line-height: var(--lh-snug);
-  letter-spacing: var(--track-head);
 }
 .page-head__hangul {
   color: var(--quiet);
@@ -57,9 +76,11 @@
   gap: var(--s-3);
 }
 .page-head__figure {
+  font-family: var(--font-display);
   font-size: var(--size-title);
-  font-weight: var(--w-bold);
+  font-weight: var(--w-black);
   line-height: var(--lh-tight);
+  letter-spacing: var(--track-head);
 }
 .page-head__figures {
   display: flex;
@@ -82,4 +103,18 @@
   font-style: normal;
   color: var(--ink);
   margin-left: var(--s-1);
+}
+/* The phone: the name steps down, and the figure keeps the width and the backdrop, under it (plate.md, The phone). */
+@media (max-width: 600px) {
+  .page-head__top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-3);
+  }
+  .page-head__title {
+    font-size: var(--size-head);
+  }
+  .page-head__scene {
+    width: auto;
+  }
 }

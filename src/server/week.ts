@@ -50,12 +50,11 @@ export function doesOf(name: string): string {
 /** A split's name in the season's data. */
 export const splitName = (split: number) => SEASON_DATA.splits.find((one) => one.number === split)?.name ?? REGION.name;
 
-/** What a page's title line says of the week: whose team, the split's name, and the two deadlines in `zone`. */
+/** What a page's title line says of the week: whose team, and the two deadlines in `zone`. */
 export function weekFacts(week: ServerWeek, zone: string) {
   const deadlineAt = (at: number) => ({ local: momentIn(at, zone), at: new Date(at).toISOString() });
   return {
     account: week.teamName,
-    split: splitName(week.split),
     deadline: { ...deadlineAt(week.deadline), countdown: "" },
     nextDeadline: week.nextDeadline === null ? null : deadlineAt(week.nextDeadline),
   };

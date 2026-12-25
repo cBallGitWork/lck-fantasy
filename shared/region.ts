@@ -73,6 +73,9 @@ const address = (globalThis as { location?: { pathname?: string } }).location?.p
 const { region, closed } = regionAt(address ?? "", site);
 const { file, data: season } = seasonOf(region, site.year);
 
+/** The region's key, as its data folder and its address name it: `lck`. */
+export const REGION_KEY = region;
+
 /** The region's season, as data/<region>/ holds it: read here once, every other file reads it from here. */
 export const SEASON_DATA = season;
 /** Overall's tier cut-offs from the season's settings (spec/08), typed as the tier rules take them:
@@ -95,6 +98,12 @@ export function regionOf({ competition: { name, timeZone, currency }, year }: Re
 }
 
 export const REGION = regionOf(season);
+
+/** Every region this site opens, in its order, each with its name and address: the top bar's switcher. */
+export const SITE_REGIONS = site.regions.map((key) => {
+  const { name, address: home } = regionOf(seasonOf(key, site.year).data);
+  return { key, name, address: home };
+});
 
 /** What every page's address starts with: the region's own (`/lec`). Nothing where there is no address. */
 export const REGION_BASE = address === undefined ? "" : REGION.address;

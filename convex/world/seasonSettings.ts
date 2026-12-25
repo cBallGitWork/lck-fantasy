@@ -143,13 +143,15 @@ export const seasonSettings = v.object({
     top: v.number(),
     coachTop: v.number(),
     rounding: v.number(),
-    gap: v.object({ low: v.number(), high: v.number() }),
+    gap: v.optional(v.object({ low: v.number(), high: v.number() })),
     spacing: v.number(),
     academy: v.number(),
     formWeeks: v.number(),
     formGap: v.number(),
     step: v.number(),
     transferShare: v.number(),
+    /** Missing, as on a season stored before it (the sim started 24 Dec 2026), every move is `step`. */
+    biggerMoves: v.optional(v.array(v.object({ step: v.number(), formGap: v.number(), transferShare: v.number() }))),
     lowOwnership: v.number(),
   }),
 });

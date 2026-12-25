@@ -52,7 +52,7 @@ test("the colour check catches hex, functions and names, but not an issue number
 // viewBox's own units (`strokeWidth="44"`) is drawing, not a size, and is allowed.
 const SIZE_LITERAL = /\b\d+(?:\.\d+)?px\b|line-height:\s*[\d.]+\s*[;}]|\/\s*[\d.]+\s+var\(--font/;
 
-/** A media query can't read a token, so its width is written in each one, always `measure.phone` or `measure.narrow`. */
+/** A media query can't read a token, so its width is written in each one, always `measure.phone`, `measure.narrow` or `measure.barWrap`. */
 const MEDIA_WIDTH = /@media \(max-width: (\d+)px\)/g;
 
 test("nothing outside src/theme/ holds a size", () => {
@@ -63,10 +63,10 @@ test("nothing outside src/theme/ holds a size", () => {
   expect("a { line-height: var(--lh-mid); }").not.toMatch(SIZE_LITERAL);
 });
 
-test("every media query is the phone's or the narrow window's, at the theme's widths", () => {
+test("every media query is the phone's, the narrow window's or the wrapped top bar's, at the theme's widths", () => {
   const widths = SOURCES.flatMap((path) => [...code(path).matchAll(MEDIA_WIDTH)].map((m) => Number(m[1])));
   expect(widths.length).toBeGreaterThan(0);
-  expect(new Set(widths)).toEqual(new Set([measure.phone, measure.narrow]));
+  expect(new Set(widths)).toEqual(new Set([measure.phone, measure.narrow, measure.barWrap]));
 });
 
 test("every var(--name) the app uses is a token", () => {
@@ -88,16 +88,17 @@ test("no type size is under the plate's smallest, so every tag is 12px", () => {
   expect(themeCss()).not.toMatch(underSmallest);
 });
 
-test("a hover underline has one look, .hover-line: 1px, 4px below, and no page draws its own", () => {
+test("a hover underline has one look, .hover-line: 1px, 4px below, and no page draws its own; a link's own rule turns to its words' colour", () => {
   expect(rule(".hover-line:hover")).toContain("text-decoration-thickness: var(--m-rule)");
   expect(rule(".hover-line:hover")).toContain("text-underline-offset: var(--s-1)");
   expect(themeVars()).toContainEqual(["--m-rule", "1px"]);
   expect(themeVars()).toContainEqual(["--s-1", "4px"]);
-  expect(offenders(/:hover[^{]*\{[^}]*text-decoration/)).toEqual([]);
+  expect(offenders(/:hover[^{]*\{[^}]*text-decoration/)).toEqual([join("parts", "controls", "LinkGo.css")]);
+  expect(code(join(SRC, "parts", "controls", "LinkGo.css"))).toMatch(/text-decoration-color: var\(--act\);\s*text-decoration-thickness: var\(--m-rule-heavy\);/);
 });
 
-test("a key that can't be pressed has one look, .key-off: its off words on the quiet tint, no edge, and no part draws its own", () => {
-  expect(rule(".key-off:disabled")).toMatch(/color: var\(--off-ink\);\s*background: var\(--bar\);\s*border-color: transparent;/);
+test("a key that can't be pressed has one look, .key-off: grey words and a grey line with no fill, and no part draws its own", () => {
+  expect(rule(".key-off:disabled")).toMatch(/color: var\(--off-ink\);\s*background: none;\s*border-color: var\(--rule\);/);
   expect(offenders(/:disabled\s*[,{]/)).toEqual([]);
 });
 
@@ -109,43 +110,42 @@ test("focus always shows: the 2px ink ring on every control, and no input hides 
 test("a target drawn under 24px is hit at 24 or more: .hit-target grows its area around its middle (plate.md, Accessibility; UI-057)", () => {
   expect(rule(".hit-target::after")).toMatch(/min-width: var\(--m-target\);\s*min-height: var\(--m-target\);/);
   expect(themeVars()).toContainEqual(["--m-target", "24px"]);
-  // Stats' sort heads, a Transfers tile's ×, Series' VOD (a LinkGo), Points' `v HLE ›` and Home's `More ▾`.
+  // Stats' sort heads, Series' VOD (a LinkGo) and Home's `More ▾`. Transfers draws no key under 24 (its own tests).
   for (const [file, pattern] of [
     ["screens/stats/StatsPage.tsx", /className="stats__sort key-bare hit-target"/],
-    ["screens/transfers/RiftSquad.tsx", /className="transfers__x hit-target"/],
-    ["parts/controls/LinkGo.tsx", /className="link-go hover-line hit-target"/],
-    ["screens/points/PointsCard.tsx", /className="points__card-go hover-line hit-target"/],
+    ["parts/controls/LinkGo.tsx", /className="link-go hit-target"/],
     ["screens/home/Live.tsx", /className="home__picker-more key-bare quiet hit-target"/],
   ] as const) {
     expect(code(join(SRC, file)), file).toMatch(pattern);
   }
+  // Points' `v HLE ›` is its series' whole head, a row 44 tall on every width.
+  expect(code(join(SRC, "screens/points/PointsSeries.tsx"))).toMatch(/<GoLink go=\{seriesGo\(s\.id\)\} className="points__series-head">/);
+  expect(code(join(SRC, "screens/points/PointsSeries.css"))).toMatch(/\.points__series-head \{[^}]*height: var\(--m-target-phone\);/);
+  expect(themeVars()).toContainEqual(["--m-target-phone", "44px"]);
 });
 
 test("the links and tabs drawn under 24px on the desk are hit at 24 (plate.md, Accessibility; UI-057)", () => {
-  // Fixtures (Home, Points, Pick Team), Star and Flop, Transfers' role tabs and names, the names on Stats,
+  // Fixtures (Home, Points, Pick Team), Star and Flop, the names on Stats,
   // Series, Following and Price changes, and Help's pager.
   for (const [file, pattern] of [
     ["parts/display/SeriesList.tsx", /className="series-list__go hover-line hit-target"/],
-    ["screens/home/side.tsx", /className="hover-line hit-target"/],
-    ["screens/transfers/PlayerList.tsx", /cx\("transfers__tab hit-target"/],
-    ["screens/transfers/PlayerList.tsx", /className="key-bare hit-target" aria-pressed/],
+    ["screens/home/columns.tsx", /className="home__feed-key link-go key-bare hit-target"/],
     ["screens/stats/StatsPage.tsx", /className="stats__name hover-line hit-target"/],
-    ["screens/series/Board.tsx", /<GoLink go=\{cardGo\(person.id, coach\)\} className="hit-target">/],
+    ["screens/series/Board.tsx", /<GoLink go=\{cardGo\(person.id, coach\)\} className="hit-target series__chip"/],
     ["screens/price-changes/PriceChangesPage.tsx", /className="price-changes__name hover-line hit-target"/],
     ["screens/help/HelpPage.tsx", /className="help__pager-link hit-target"/],
     ["screens/help/HelpPage.tsx", /className="help__pager-link help__pager-link--next hit-target"/],
   ] as const) {
     expect(code(join(SRC, file)), file).toMatch(pattern);
   }
-  const following = code(join(SRC, "screens/following/FollowingView.tsx"));
-  expect(following.match(/className="following__name hover-line hit-target"/g)).toHaveLength(2);
-  const stats = code(join(SRC, "screens/stats/stats.css"));
-  // A Stats name's hit area is clipped by no box round it but sideways, for its ellipsis.
-  expect(stats).toMatch(/\.stats__lead \{[^}]*overflow-x: clip;/);
-  expect(stats).toMatch(/\.stats__name \{[^}]*overflow-x: clip;/);
-  // Stats' filters: the select fills its box's height, so all of it opens the list.
-  expect(stats).toMatch(/\.stats__select \{[^}]*padding: 0 var\(--s-3\);/);
-  expect(stats).toMatch(/\.stats__select-input \{[^}]*padding-block: var\(--s-2\);/);
+  const following = code(join(SRC, "screens/following/Who.tsx"));
+  expect(following.match(/className="following__name hover-line hit-target"/g)).toHaveLength(1);
+  // A Stats name's hit area is clipped by no box round it: its list's rows clip nothing.
+  expect(code(join(SRC, "screens/stats/list.css"))).not.toMatch(/overflow/);
+  // Stats' filters: the select fills its key's height, so all of it opens the list.
+  const statsFilters = code(join(SRC, "screens/stats/filters.css"));
+  expect(statsFilters).toMatch(/\.stats__key \{[^}]*height: var\(--m-target-phone\);/);
+  expect(statsFilters).toMatch(/\.stats__key-input \{[^}]*align-self: stretch;/);
 });
 
 /** A colour's solid stops: one for a flat colour, each end for a ground that runs between two. */
@@ -175,8 +175,49 @@ describe.each(Object.keys(leagues))("in the %s's colours", (name) => {
   test.each(PAIRS)("%s reads on %s at 4.5:1 or more", (fg, bg) => {
     for (const ground of stops(theirs[bg])) expect(contrast(theirs[fg], ground)).toBeGreaterThanOrEqual(4.5);
   });
+  test.each([["lower", 0], ["lowerFar", -1]] as const)("%s, a pair's lower figure in Compare, is bold and 22px, so it reads on its side of the ground at 3:1 or more", (fg, side) => {
+    const [r, g, b, alpha] = [...theirs[fg].matchAll(/[\d.]+/g)].map(Number) as [number, number, number, number];
+    const ground = stops(theirs.ground).at(side)!;
+    const mixed = [r, g, b].map((ink, i) => Math.round(ink * alpha + parseInt(ground.slice(1 + 2 * i, 3 + 2 * i), 16) * (1 - alpha)).toString(16).padStart(2, "0"));
+    expect(contrast(`#${mixed.join("")}`, ground)).toBeGreaterThanOrEqual(3);
+  });
+  test.each([["lowerHead", 0], ["lowerHeadFar", -1]] as const)("%s, the lower Season in Compare's head, reads at 3:1 or more on its side of the ground and on the backdrop over it", (fg, side) => {
+    const ground = stops(theirs.ground).at(side)!;
+    const toneA = laidOver(theirs.motifA, ground);
+    for (const under of [ground, toneA, laidOver(theirs.motifB, ground), laidOver(theirs.motifB, toneA)]) expect(contrast(laidOver(theirs[fg], under), under)).toBeGreaterThanOrEqual(3);
+  });
   test("the focus ring, drawn in ink, shows on the ground at 3:1 or more (WCAG 1.4.11)", () => {
     for (const ground of stops(theirs.ground)) expect(contrast(theirs.ink, ground)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+/** A colour laid over a solid one, as a hex: a solid colour is itself, a tint (`rgba(…, 0.1)`) is mixed by its share. */
+function laidOver(colour: string, under: string): string {
+  const tint = colour.match(/^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/);
+  if (!tint) return colour;
+  const share = Number(tint[4]);
+  const mixed = [1, 3, 5].map((at, i) => Math.round(Number(tint[i + 1]) * share + parseInt(under.slice(at, at + 2), 16) * (1 - share)));
+  return `#${mixed.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** Inside a player's week on Points the quiet figures sit on the quiet tint, where the LEC's paler navy falls short (approved/points/, What binds 16). */
+describe.each(Object.keys(leagues))("in the %s's colours, on the quiet tint", (name) => {
+  const { color: theirs } = tokensOf(leagueOf(name));
+  test("a figure that doesn't count reads at 4.5:1 or more, at each end of the ground", () => {
+    for (const ground of stops(theirs.ground)) {
+      const tint = laidOver(theirs.bar, ground);
+      expect(contrast(laidOver(theirs.offOnBar, tint), tint)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  test("the quiet square is never white, and a game's W or L reads on it as large text, at 3:1 or more (plate.md, Accessibility)", () => {
+    const letter = code(join(SRC, "screens/points/PointsSeries.css")).match(/\.points__game-result \{([^}]*)\}/)![1]!;
+    expect(letter).toContain("font-size: var(--size-head);");
+    expect(letter).toContain("font-weight: var(--w-heavy);");
+    for (const ground of stops(theirs.ground)) {
+      const tint = laidOver(theirs.bar, ground);
+      expect(contrast(theirs.ink, laidOver(theirs.seriesSquare, tint))).toBeGreaterThanOrEqual(3);
+    }
+    expect(theirs.seriesSquare.toUpperCase()).not.toBe("#FFFFFF");
   });
 });
 
@@ -292,4 +333,10 @@ test("the two faces are Pretendard and Unbounded, and figures line up without a 
 
 test("a stream's frame shape is a token", () => {
   expect(themeVars()).toContainEqual(["--ratio-stream", "16 / 9"]);
+});
+
+test("an off key's words are quieter by weight in the LEC, where off ink is nearly full ink (approved/front-door/, What binds 19)", () => {
+  const off = (name: string) => themeVars(tokensOf(leagueOf(name))).find(([token]) => token === "--w-off")?.[1];
+  expect([off("LCK"), off("LEC")]).toEqual(["600", "400"]);
+  expect(rule(".key-off:disabled")).toContain("font-weight: var(--w-off);");
 });

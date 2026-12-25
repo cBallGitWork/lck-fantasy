@@ -1,69 +1,36 @@
-import type { CSSProperties, ReactNode } from "react";
-import { Cake, Crest, cx, eoOf, GoLink, Hint, MeDot, pct, signed, teamColour, TeamBar } from "../../parts";
+import type { ReactNode } from "react";
+import { cx, GoLink, Hint, pct, PlayerName, signed, Yours } from "../../parts";
 import { cardGo } from "../../paths";
 import { RoleIcon, ROLE_KEYS, ROLE_NAME, type RoleKey, type SlotKey } from "../../rift";
-import { measureVar } from "../../theme/tokens";
 import "./board.css";
-import "./ownership.css";
-import type { Person, Roster, Side } from "./types";
+import type { Person, Roster } from "./types";
 import { WORDS } from "./words";
 
-// The Series board's shared pieces (approved/series/, Layout): one panel for both teams, mirrored
-// about a centre spine as the broadcast's lineups strip. Events and Player stats draw on it, and the
-// rosters before a series starts.
+// The Series board's shared pieces (approved/series/, What binds 6, 8 and 9): one table for both teams about a
+// centre spine, with no head band of its own. Events and Player stats draw on it, and the rosters before a
+// series starts.
 
-/** Home is drawn left of the spine, its cells leading to it; away mirrors it. */
+/** Home is drawn left of the spine, away right of it. */
 export type End = "home" | "away";
 
-/** A side's parts in order from the outer edge in: home's run to the spine, away's back out of it. A
- *  part may be a run of cells, kept in its own order: Game 1 before Game 2 on both sides (1440-stats.png). */
-export const toSpine = <T,>(end: End, parts: T[]) => (end === "home" ? parts : [...parts].reverse());
+/** The name's pieces, named so the board can lay them out itself on a narrow window. */
+const NAME_PIECES = { bar: "series__nm-bar", team: "series__nm-team", name: "series__nm-name" };
 
-/** A side's column on the board: home left of the spine, away right. */
-export const sideColumn = (end: End): CSSProperties => ({ gridColumn: end === "home" ? 1 : 3 });
-
-/** A Player stats side's columns, from the outer edge in: a column a game, the name (narrower with three games), the series total. */
-export const statColumns = (end: End, games: number): CSSProperties => ({
-  ...sideColumn(end),
-  gridTemplateColumns: toSpine(end, [`repeat(${games}, minmax(0, 1fr))`, measureVar(games > 2 ? "seriesNameThree" : "seriesName"), measureVar("seriesTotal")]).join(" "),
-});
-
-/** The board's head: each team's crest, bar, code and name at its own end, a rule of its colour under it. */
-function Head({ home, away }: { home: Side; away: Side }) {
-  const team = (s: Side, end: End) => (
-    <div className={cx("series__band", end === "away" && "series__band--away")} style={{ borderBottomColor: teamColour(s.code) }}>
-      {toSpine(end, [<Crest key="crest" team={s.code} size="crestBand" />, <TeamBar key="bar" team={s.code} wide />, <b key="code">{s.code}</b>, s.name !== s.code && <span key="name">{s.name}</span>])}
-    </div>
-  );
+/**
+ * A name (What binds 9): his role's icon, his team's bar and code, then his name, the link that opens his card. Yours
+ * stands on the yours fill; there is no dot. `children` stand beside the link, never in it: what a narrow window sets
+ * with his name (Player stats).
+ */
+export function Name({ person, team, role, coach = false, children }: { person: Person; team: string; role: SlotKey; coach?: boolean; children?: ReactNode }) {
   return (
-    <div className="series__head">
-      {team(home, "home")}
-      {team(away, "away")}
-    </div>
-  );
-}
-
-/** The panel: its head, then its rows. */
-export function Board({ home, away, children }: { home: Side; away: Side; children: ReactNode }) {
-  return (
-    <div className="series__board">
-      <Head home={home} away={away} />
-      {children}
-    </div>
-  );
-}
-
-/** A name that opens its card, a cake after it in his birthday's week (spec/13), then `after` (an event's count), then your dot. */
-export function Name({ person, coach = false, after }: { person: Person; coach?: boolean; after?: string }) {
-  return (
-    <>
-      <GoLink go={cardGo(person.id, coach)} className="hit-target">
-        <b>{person.name}</b>
+    <span className={cx("series__pl", person.mine && "series__pl--mine")}>
+      <GoLink go={cardGo(person.id, coach)} className="hit-target series__chip">
+        <RoleIcon role={role} solid unread className="series__pl-role" />
+        <PlayerName team={team} name={person.name} className="series__nm" classes={NAME_PIECES} />
+        {person.mine && <Yours />}
       </GoLink>
-      <Cake name={person.name} />
-      {after}
-      {person.mine && <MeDot />}
-    </>
+      {children}
+    </span>
   );
 }
 
@@ -72,61 +39,81 @@ export function Name({ person, coach = false, after }: { person: Person; coach?:
  *  don't have Faker at 40%, so −0.4. */
 export const rootFor = (stake: number, eoPct: number) => (Math.round(stake * 100) - eoPct) / 100;
 
-/** Under a name: his effective ownership for the week, then, before and during the series and with
- *  a team, who to root for, green for and red against, explained by its hover (Craig, 9 Dec 2026). */
-export function Ownership({ person, root }: { person: Person; root: boolean }) {
+/** His effective ownership for the week, quiet (`46%`), named by its hover and for a reader (What binds 15). */
+export function Ownership({ person }: { person: Person }) {
   if (person.eoPct === undefined) return null;
-  const figure = person.stake === undefined ? undefined : rootFor(person.stake, person.eoPct);
   return (
-    <small className="series__eo quiet num">
-      {eoOf(pct(person.eoPct))}
-      {root && figure !== undefined && (
-        <Hint line={WORDS.rootForHint} className={cx("series__root", figure > 0 && "series__root--for", figure < 0 && "series__root--against")}>
-          {signed(figure)}
-        </Hint>
-      )}
-    </small>
+    <span className="series__eo num" title={WORDS.eo}>
+      <span className="unseen">{WORDS.eo} </span>
+      {pct(person.eoPct)}
+    </span>
+  );
+}
+
+/** Who to root for, before and during the series and with a team: a signed figure, green for and red against,
+ *  explained by its hover (Craig, 9 Dec 2026). */
+export function RootFor({ person }: { person: Person }) {
+  if (person.eoPct === undefined || person.stake === undefined) return null;
+  const figure = rootFor(person.stake, person.eoPct);
+  return (
+    <Hint line={WORDS.rootForHint} className={cx("series__root num", figure > 0 && "series__root--for", figure < 0 && "series__root--against")}>
+      {signed(figure)}
+    </Hint>
   );
 }
 
 /** A role's icon over its word, in the spine, as tall as the role's lines. */
 export function Spine({ icon, rows = 1 }: { icon: SlotKey; rows?: number }) {
   return (
-    <div className="series__spine" style={{ gridColumn: 2, gridRow: `1 / span ${rows}` }}>
-      <RoleIcon role={icon} className="series__spine-icon" />
-      <span aria-hidden="true">{ROLE_NAME[icon]}</span>
+    <div className="series__spine" style={{ gridRow: `1 / span ${rows}` }}>
+      <RoleIcon role={icon} solid unread className="series__spine-icon" />
+      <span className="series__label">{ROLE_NAME[icon]}</span>
+    </div>
+  );
+}
+
+/** A name's place on a side, with what stands under it: his ownership beside his link, then `Sub` and who to root for. */
+export function Who({ person, team, role, coach, root, sub, children }: { person: Person; team: string; role: SlotKey; coach?: boolean; root: boolean; sub?: boolean; children?: ReactNode }) {
+  return (
+    <div className="series__who">
+      <Name person={person} team={team} role={role} coach={coach}>
+        <Ownership person={person} />
+        {children}
+      </Name>
+      {(sub || root) && (
+        <span className="series__under">
+          {sub && <small className="series__sub-word">{WORDS.sub}</small>}
+          {root && <RootFor person={person} />}
+        </span>
+      )}
     </div>
   );
 }
 
 /** Before it starts: both rosters facing each other across the spine, two of a team in one role one under the other, coach last (1440-next.png). */
 export function RosterBoard({ home, away }: { home: Roster; away: Roster }) {
-  const half = (people: readonly Person[], end: End, coach?: boolean) =>
-    people.length > 0 && (
-      <div className={cx("series__half", "series__half--roster", `series__half--${end}`, people.some(({ mine }) => mine) && "series__half--mine")} style={sideColumn(end)}>
-        {people.map((person) => (
-          <div key={person.id} className="series__name">
-            <Name person={person} coach={coach} />
-            <Ownership person={person} root />
-          </div>
-        ))}
-      </div>
-    );
+  const half = (side: Roster, people: readonly Person[], end: End, role: SlotKey) => (
+    <div className={cx("series__half", `series__half--${end}`, "series__half--roster")}>
+      {people.map((person) => (
+        <Who key={person.id} person={person} team={side.code} role={role} coach={role === "coach"} root />
+      ))}
+    </div>
+  );
   const inRole = (side: Roster, role: RoleKey) => side.players.filter((player) => player.role === role);
   return (
-    <Board home={home} away={away}>
+    <div className="series__board">
       {ROLE_KEYS.map((role) => (
-        <div key={role} className="series__row series__row--roster">
-          {half(inRole(home, role), "home")}
+        <div key={role} className="series__st series__st--roster">
+          {half(home, inRole(home, role), "home", role)}
           <Spine icon={role} />
-          {half(inRole(away, role), "away")}
+          {half(away, inRole(away, role), "away", role)}
         </div>
       ))}
-      <div className="series__row series__row--roster series__row--coach">
-        {half([home.coach], "home", true)}
+      <div className="series__st series__st--roster series__st--ruled">
+        {half(home, [home.coach], "home", "coach")}
         <Spine icon="coach" />
-        {half([away.coach], "away", true)}
+        {half(away, [away.coach], "away", "coach")}
       </div>
-    </Board>
+    </div>
   );
 }

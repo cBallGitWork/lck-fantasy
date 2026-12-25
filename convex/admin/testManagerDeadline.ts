@@ -19,13 +19,14 @@ import { buffPlaysOf, buffRules, buyPricesIn, startsAnew, storedWeek, transfersA
 import { onRoster } from "../squads/squad";
 import { transfersOpen } from "../squads/transfers";
 import { confirmTransfersFor, playBuffFor, saveLineupFor } from "../squads/weekStore";
-import { settledGameweeksOf, type SettledGameweek } from "../world/gameweekSettings";
+import { settledGameweeksOf, type SettledGameweek, withSettings } from "../world/gameweekSettings";
 import { marketAt, requireSeasonById } from "../world/season";
 import { teamCodesOf } from "../world/teams";
 import type { NewAlert } from "./alertKinds";
 import { raiseAlerts } from "./alerts";
 import { now } from "./clock";
 import { testManagerNumber } from "./testManagerRoll";
+import { testManagersIn } from "./testManagerStore";
 import { testManagerWeek, type TestManagerHabits } from "./testManagers";
 import testManagerData from "../../data/testManagers.json";
 
@@ -45,7 +46,7 @@ const formArg = v.array(v.object({ key: v.string(), points: v.number() }));
  * The season's test managers make their week for the gameweek open now, a page at a time from
  * `cursor`, each page its own run, once a gameweek however many presses fall before its deadline.
  * Nothing when no gameweek is open, its transfers haven't opened yet (between the splits) or it has
- * been made already: a later press makes it once they open. The last page, or a run with nothing to
+ * been made already: a later press, or on a real site the deadline job (priceMoveStore.ts), makes it once they open. The last page, or a run with nothing to
  * make, books what is left of the press (`then`).
  */
 export const playTestManagers = internalMutation({
@@ -88,13 +89,24 @@ export const playTestManagers = internalMutation({
   },
 });
 
-/** The gameweek open now whose transfers have opened, unless its test managers have made it already. */
-async function gameweekToMake(ctx: QueryCtx, season: Doc<"seasons">, gameweeks: readonly SettledGameweek[], at: number, zone: string) {
-  const open = openGameweek(gameweeks, at);
+/** Whether the real site's deadline job should book `playTestManagers` for a season: it has test managers,
+ *  and a gameweek is open to make whose transfers have opened. A season with none reads one row. */
+export async function testManagersDue(ctx: QueryCtx, seasonId: Id<"seasons">, gameweeks: readonly Doc<"gameweeks">[], at: number): Promise<boolean> {
+  if (!(await testManagersIn(ctx, seasonId))) return false;
+  const { season, competition } = await requireSeasonById(ctx, seasonId, "testManagersDue");
+  return (await gameweekToMake(ctx, season, gameweeks, at, competition.timeZone)) !== undefined;
+}
+
+/** The gameweek open now whose transfers have opened, with its settings, unless its test managers have made it
+ *  already. Its settings are read only while it is unmade, as the deadline job asks each minute (#888). */
+async function gameweekToMake(ctx: QueryCtx, season: Doc<"seasons">, gameweeks: readonly Doc<"gameweeks">[], at: number, zone: string) {
+  const row = openGameweek(gameweeks, at);
+  if (row === undefined) return undefined;
+  const made = await ctx.db.query("testManagerWeeks").withIndex("by_gameweek", (q) => q.eq("season", season._id).eq("gameweek", row.number)).first();
+  if (made !== null) return undefined;
+  const open = await withSettings(ctx, season, row);
   // Every entry's window opens together: only its first gameweek's unlimited differs.
-  if (open === undefined || !transfersOpen(transferWeek(gameweeks, open, { firstGameweek: 0 }, zone), at)) return undefined;
-  const made = await ctx.db.query("testManagerWeeks").withIndex("by_gameweek", (q) => q.eq("season", season._id).eq("gameweek", open.number)).first();
-  return made === null ? open : undefined;
+  return transfersOpen(transferWeek(gameweeks, open, { firstGameweek: 0 }, zone), at) ? open : undefined;
 }
 
 /** Each pick's points over the season's form weeks before `gameweek` (spec/02, Price moves), by `pickKey`. */

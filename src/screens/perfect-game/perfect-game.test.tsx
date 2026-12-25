@@ -17,7 +17,7 @@ const SEVEN = ["Zeus", "Kanavi", "Chovy", "Peyz", "Peter", "Faker", "Ryu"];
 const WEEK2 = PERFECT_WEEKS.get(2);
 if (!WEEK2) throw new Error("No Week 2 perfect game");
 
-test("Rift view, Faker tapped mid-week: the head, the seven on the Rift, his games over and T1 v DK so far, the week's series, the sponsor", () => {
+test("Rift view, Faker tapped mid-week: the head, the seven on the Rift, his games over and T1 v DK so far, the week's series", () => {
   const out = text(<PerfectGame game={PERFECT_WEEK3} view="Rift view" selected="flex" onSelect={() => {}} />);
   expectInOrder(out, [
     "Perfect game",
@@ -25,11 +25,11 @@ test("Rift view, Faker tapped mid-week: the head, the seven on the Rift, his gam
     "‹",
     "Split 1 Week 3",
     "›",
-    "114",
     "Not final",
     "Average 74",
     "Highest 121›",
     "Your points 94›",
+    "114",
     "Rift view",
     "Card view",
     ...SEVEN,
@@ -47,8 +47,6 @@ test("Rift view, Faker tapped mid-week: the head, the seven on the Rift, his gam
     "WedT1 v HLE2–1",
     "SatT1 v DK1–0 Live",
     "SunBFX v DNS10:30am",
-    "Sponsor",
-    "All sponsors are made up.",
   ]);
 });
 
@@ -142,7 +140,7 @@ test("each week's fixture agrees with the shared weeks: each series' points make
 
 test("Perfect game opens on Rift the first time, then on the view shared with Points, and on Rift where storage is blocked", async () => {
   expect(chosenView(await htmlAt(PATHS.perfectGame))).toBe("Rift view");
-  stubStorage(keptStorage({ [VIEW_KEYS.board]: "Card view", [VIEW_KEYS.transfers]: "List view" }));
+  stubStorage(keptStorage({ [VIEW_KEYS.board]: "Card view" }));
   expect(chosenView(await htmlAt(PATHS.perfectGame))).toBe("Card view");
   stubStorage(blockedStorage);
   expect(chosenView(await htmlAt(PATHS.perfectGame))).toBe("Rift view");

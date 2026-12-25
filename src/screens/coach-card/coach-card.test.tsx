@@ -39,12 +39,12 @@ describe("the page", () => {
     expect(TRANSFER_OUT).toBe("/transfers?sell=coach");
     const sold = await htmlAt(TRANSFER_OUT);
     expect(sold).toContain('aria-label="Restore kkOma"');
-    expect(sold).toMatch(/aria-pressed="true"[^>]*>Coach</);
+    expect(sold).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>).)*<\/svg>Coach</);
     const unsold = await htmlAt(PATHS.transfers);
-    expect(unsold).not.toContain("transfers__empty");
+    expect(unsold).not.toContain("empty-slot--sold");
     // Nothing confirmed yet at the preview's moment: no confirm line.
     expect(plain(unsold)).not.toContain("Siwoo ₩11.5m → Kingen ₩6.5m");
-    expect(await htmlAt("/transfers?sell=nobody")).not.toContain("transfers__empty");
+    expect(await htmlAt("/transfers?sell=nobody")).not.toContain("empty-slot--sold");
   });
 
   test("from Points, opens on This week with Points marked", () => {

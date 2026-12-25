@@ -1,10 +1,31 @@
-import { count, cx, Flag, Hint, HINTS, NONE, OutlinedKey, RankMove, RowPlayer, Table, Tag, TierTag, type Column, weekName } from "../../parts";
+import { count, Crest, cx, Flag, Hint, HINTS, NONE, OutlinedKey, PlayerName, RankMove, Table, TierTag, type Column, weekName } from "../../parts";
 import { profileGo } from "../../paths";
+import "./Standings.css";
+import "./StandingsNarrow.css";
 import type { StandingRow, Standings as StandingsData } from "./types";
 import { chaseText, removeLabel, WORDS } from "./words";
 
 /** Ranks drawn as the podium's squares: gold, silver and bronze (plate.md, Colour). */
 const PODIUM = 3;
+
+/** A rank past this takes the wider Rank and move columns: Overall's, a country's, a team's. */
+const SHORT_RANK = 999;
+
+/** The class that draws a league's table the page's own way (the Table part's `own`). */
+export const TABLE = "leagues__table";
+
+/** Each column's class, on its head and its cells: the page sets every column's width and place by it. */
+export const COLUMN = {
+  rank: "leagues__c-rank",
+  move: "leagues__c-move",
+  tier: "leagues__c-tier",
+  name: "leagues__c-name",
+  captain: "leagues__c-captain",
+  week: "leagues__c-week",
+  split: "leagues__c-split",
+  total: "leagues__c-total",
+  remove: "leagues__c-remove",
+} as const;
 
 /** Remove a manager: a Remove key on every row but yours, and the row picked for the confirm. */
 export interface Removing {
@@ -13,10 +34,12 @@ export interface Removing {
 }
 
 /**
- * A league's table: rank (1 to 3 on the podium's squares), move, the tier on Overall's season table, team and manager (your row
- * filled with a white left edge, with its chase tag), then once the deadline has passed the Captain and the week's points; the
- * split's on a group's table; the total; and `›` to the manager's team, or `Remove` while the maker removes a manager. Runs of
- * rows have a `⋯` between them: the top rows, then the rows round yours (`firstPage`).
+ * A league's table (approved/leagues/, What binds 5 to 10 and 20): thin ruled rows, no box. Rank (1 to 3 on the podium's
+ * squares), the move on its chip, the tier on Overall's season table, the manager's flag and his team's name, never his
+ * own (spec/08; your row lifted, with a bar of ink at its left and its chase tag), then once the deadline has passed the Captain and the week's points;
+ * the split's on a group's table; the total; and `›` to the manager's team, or `Remove` while the maker removes a manager.
+ * Runs of rows have a `⋯` between them: the top rows, then the rows round yours (`firstPage`). On a narrow window a row
+ * is two lines, Overall's tier at the second's end; a table with a split or a Remove column keeps its one line.
  */
 export function Standings({
   table,
@@ -31,14 +54,15 @@ export function Standings({
   tiered: boolean;
   removing?: Removing;
 }) {
+  const rows = table.runs.flat();
   const runStarts = new Set(table.runs.slice(1).map((run) => run[0]));
   const removeColumn: Column<StandingRow>[] = removing
     ? [
         {
           key: "remove",
           head: "",
-          width: "colScore",
-          figure: true,
+          className: COLUMN.remove,
+          headClass: COLUMN.remove,
           cell: (r) =>
             !r.mine && (
               <OutlinedKey small label={removeLabel(r.team)} onClick={() => removing.onPick(r)}>
@@ -48,65 +72,89 @@ export function Standings({
         },
       ]
     : [];
+  const twoLines = !table.splitColumn && !removing;
   return (
     <Table
-      columns={[...columns(week, deadlinePassed, tiered, table.splitColumn, table.runs.flat().some((r) => r.captain)), ...removeColumn]}
-      rows={table.runs.flat()}
+      own={cx(TABLE, twoLines && `${TABLE}--lines`, tiered && `${TABLE}--tiered`, table.splitColumn && `${TABLE}--split`, rows.some((r) => r.rank > SHORT_RANK) && `${TABLE}--long-ranks`)}
+      columns={[...columns(week, deadlinePassed, tiered, table.splitColumn, rows.some((r) => r.captain)), ...removeColumn]}
+      rows={rows}
       rowKey={(r) => String(r.rank)}
-      selected={(r) => r.mine}
-      rowClass={(r) => (r.managerId === removing?.picked ? "leagues__picked" : undefined)}
+      rowClass={(r) => cx(r.mine && "leagues__mine", r.managerId === removing?.picked && "leagues__picked")}
       subAbove={(r) => (runStarts.has(r) ? "gap" : undefined)}
-      open={removing ? undefined : { name: (r) => r.team, go: (r) => profileGo(r.managerId) }}
+      gapClass="leagues__gap"
+      open={removing ? undefined : { name: (r) => r.team, go: (r) => profileGo(r.managerId), className: "leagues__go" }}
     />
   );
 }
 
+/** A column with its class on its head and its cells. */
+const column = (key: keyof typeof COLUMN, head: string, cell: Column<StandingRow>["cell"], more: Partial<Column<StandingRow>> = {}): Column<StandingRow> => ({
+  key,
+  head,
+  cell,
+  className: COLUMN[key],
+  headClass: COLUMN[key],
+  ...more,
+});
+
 function columns(week: number, deadlinePassed: boolean, tiered: boolean, splitColumn: string | undefined, captains: boolean): Column<StandingRow>[] {
   return [
-    { key: "rank", head: WORDS.rank, width: "colRank", cell: Rank },
-    { key: "move", head: "", width: "colFigure", cell: (r) => <RankMove move={r.move} /> },
-    ...(tiered ? [{ key: "tier", head: WORDS.tier, width: "colTier", cell: (r) =>
+    column("rank", WORDS.rank, Rank),
+    column("move", "", (r) => <RankMove move={r.move} className={r.move ? "leagues__moved" : "leagues__held"} />),
+    ...(tiered
+      ? [
+          column("tier", WORDS.tier, (r) =>
             r.tier ? (
               <Hint line={HINTS.tier}>
-                <TierTag tier={r.tier} />
+                <TierTag tier={r.tier} className="leagues__tier" nameClass="leagues__tier-name" />
               </Hint>
             ) : (
               NONE
             ),
-        } satisfies Column<StandingRow>] : []),
-    { key: "name", head: WORDS.teamManager, fullText: (r) => `${r.team} · ${r.manager}`, cell: Name },
-    ...(deadlinePassed
-      ? [
-          ...(captains
-            ? [{ key: "captain", head: WORDS.captain, width: "colCaptain", cell: (r) => (r.captain ? <RowPlayer team={r.captain.team} name={r.captain.name} /> : NONE) } satisfies Column<StandingRow>]
-            : []),
-          { key: "week", head: weekName(week), figure: true, width: "colScore", cell: (r) => r.week } satisfies Column<StandingRow>,
+          ),
         ]
       : []),
-    ...(splitColumn
-      ? [{ key: "split", head: splitColumn, figure: true, width: "colScore", cell: (r) => (r.split === undefined ? NONE : count(r.split)) } satisfies Column<StandingRow>]
+    column("name", WORDS.team, Name, { fullText: (r) => r.team }),
+    ...(deadlinePassed
+      ? [...(captains ? [column("captain", WORDS.captain, Captain, { fullText: (r) => (r.captain ? `${r.captain.team} ${r.captain.name}` : "") })] : []), column("week", weekName(week), (r) => r.week, { figure: true })]
       : []),
-    { key: "total", head: WORDS.total, figure: true, width: "colScore", cell: (r) => count(r.total) },
+    ...(splitColumn ? [column("split", splitColumn, (r) => (r.split === undefined ? NONE : count(r.split)), { figure: true })] : []),
+    column("total", WORDS.total, (r) => count(r.total), { figure: true }),
   ];
 }
 
-/** A rank, and 1st to 3rd as the podium's filled squares. */
+/** A rank, a plain number, and 1st to 3rd on the podium's filled squares. */
 function Rank({ rank }: StandingRow) {
   return <span className={cx("leagues__rank num", rank <= PODIUM && `leagues__pod leagues__pod--${rank}`)}>{count(rank)}</span>;
 }
 
-/** Team · Manager: the manager's flag first, so the flags line up (plate.md, A flag), then the team over the manager. */
+/** Team: the manager's flag first, so the flags line up (plate.md, A flag), then his team's name alone, never his own (spec/08), then your row's chase tag as a filled chip. A long name wraps before it is cut; a row that cuts it holds it whole on hover (the column's `fullText`). */
 function Name(row: StandingRow) {
   return (
     <span className="leagues__name">
       <Flag country={row.country} className="leagues__flag" />
-      {row.team}
-      <small>{row.manager}</small>
-      {row.chase && (
-        <span className="leagues__chase">
-          <Tag>{chaseText(row.chase)}</Tag>
-        </span>
-      )}
+      <span className="leagues__who">
+        <b className="leagues__team">{row.team}</b>
+        {row.chase && <span className="leagues__chase">{chaseText(row.chase)}</span>}
+      </span>
     </span>
+  );
+}
+
+/** A manager's Captain: his team's bar, crest and code, then his name; every crest in one box, so the codes line up. No crest on a phone. */
+function Captain({ captain }: StandingRow) {
+  if (!captain) return NONE;
+  return (
+    <PlayerName
+      team={captain.team}
+      name={captain.name}
+      className="leagues__captain"
+      mark={
+        <span className="leagues__captain-crest">
+          <Crest team={captain.team} size="leaguesCrest" />
+        </span>
+      }
+      classes={{ bar: "leagues__captain-bar", team: "leagues__captain-team", name: "leagues__captain-name" }}
+    />
   );
 }

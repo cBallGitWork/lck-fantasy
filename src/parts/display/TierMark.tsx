@@ -16,6 +16,13 @@ export interface Standing {
   move: number | null;
 }
 
+/** The manager's rank in one split, beside their Overall rank (spec/08, Overall tiers): the split's name, no tier. */
+export interface SplitStanding {
+  name: string;
+  rank: number;
+  move: number | null;
+}
+
 /**
  * Overall's tier by a team name (spec/08, Home's picture), one mark on every screen that shows it: the 48 crest,
  * the tier and its hangul, the rank and its move beneath. Unranked is the grey ring and its word alone.
@@ -42,12 +49,12 @@ export function TierMark({ standing, className }: { standing: Standing; classNam
   );
 }
 
-/** A table's tier (spec/08, the Overall table): the 24 crest and the short name, `Emerald I`. */
-export function TierTag({ tier }: { tier: Tier }) {
+/** A table's tier (spec/08, the Overall table): the 24 crest and the short name, `Emerald I`. `className` and `nameClass`, a page's own, set them its way on a phone. */
+export function TierTag({ tier, className, nameClass }: { tier: Tier; className?: string; nameClass?: string }) {
   return (
-    <span className="tier-tag">
+    <span className={cx("tier-tag", className)}>
       <TierCrest tier={tier.tier} />
-      {tierName(tier)}
+      <span className={nameClass}>{tierName(tier)}</span>
     </span>
   );
 }

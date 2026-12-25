@@ -1,6 +1,12 @@
 .outlined-key {
   padding: var(--s-2) var(--s-4);
 }
+/* The phone's target (plate.md, Accessibility); a row's small key keeps its row's height. */
+@media (max-width: 600px) {
+  .outlined-key:not(.outlined-key--small) {
+    min-height: var(--m-target-phone);
+  }
+}
 /* A key that ends something, in its confirm sheet (plate.md, Parts; Craig, 27 Nov 2026). */
 .outlined-key--ends {
   border-color: var(--down);
@@ -11,6 +17,28 @@
   min-height: var(--m-target);
   font-size: var(--size-small);
 }
+/* A key beside a row of big figures: 48 high; on a phone every key's 44. */
+.outlined-key--tall {
+  min-height: var(--s-7);
+  padding: 0 var(--s-6);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .outlined-key--tall {
+    padding: 0 var(--s-3);
+  }
+}
+/* A key in a narrow box: its words near its edge. */
+.outlined-key--tight {
+  padding: 0 var(--s-2);
+}
+/* A key in a head (approved/compare/): lower on the desk, a phone's own height there. */
+.outlined-key--low {
+  min-height: var(--m-compare-key);
+  padding: 0 var(--s-4);
+  line-height: var(--lh-tight);
+}
 .outlined-key__off {
   display: inline-flex;
   align-items: center;
@@ -18,4 +46,31 @@
 }
 .outlined-key__reason {
   color: var(--quiet);
+}
+/* The quiet key (approved/pick-team/, a buff's Play; approved/player-card/): on the quiet tint, a thin rule over and under it. */
+.outlined-key--quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: calc(var(--s-6) + var(--s-1));
+  padding: 0 var(--s-4);
+  background: var(--bar);
+  border: solid var(--rule);
+  border-width: var(--m-rule) 0;
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.outlined-key--quiet:hover {
+  border-color: var(--ink);
+}
+@media (max-width: 600px) {
+  .outlined-key--low {
+    padding: 0 var(--s-3);
+  }
+  .outlined-key--quiet {
+    min-height: var(--m-target-phone);
+    padding: 0 var(--s-3);
+  }
 }

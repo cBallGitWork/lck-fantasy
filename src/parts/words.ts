@@ -8,12 +8,10 @@ import { PRODUCT } from "../paths";
 export const WORDS = {
   /** The page frame's first link, unseen until focused. */
   skip: "Skip to content",
-  /** Before the sponsor in the top bar. */
-  presentedBy: "presented by",
-  /** The top bar's items folded into one key, on a window narrower than the bar (approved/pick-team/390.png). */
-  menu: "Menu ▾",
-  /** A sponsor's dashed slot until its name is approved. */
-  sponsor: "Sponsor",
+  /** The top bar's region switcher, for a screen reader. */
+  region: "Region",
+  /** The top bar's link to Help's Rules tab. */
+  rules: "Rules",
   /** The deadline's word, before its time. */
   deadline: "Deadline",
   /** A loading state's name for a screen reader. */
@@ -40,6 +38,9 @@ export const WORDS = {
 
 /** The dot between two things on one line: `T1 · Top`. */
 export const DOT = " · ";
+
+/** `Flex · Top`: the Flex's slot, with the role he plays. */
+export const flexAs = (flex: string, role: string) => `${flex}${DOT}${role}`;
 
 /** Between two sides: `T1 v GEN`. */
 export const VERSUS = "v";
@@ -113,6 +114,13 @@ export const CARD_WORDS = {
   ownedPlace: (place: string) => `owned${DOT}${place}`,
   /** `+1,204 / −310 transfers this week`: the week's transfers in and out. */
   transfersThisWeek: (inOut: string) => `${inOut} transfers this week`,
+  /** The heads over a card's last series and its next, on the short card and the full one. */
+  last3: "Last 3 series",
+  next3: "Next 3 series",
+  /** After his points in a series: `10 pts`. */
+  pts: "pts",
+  /** Said once over a card's ranks: `Among 10 mids`. */
+  among: (group: string) => `Among ${group}`,
 } as const;
 
 /** The general leagues' names (spec/08): the one every manager is in, and a favourite team's (`T1 supporters`). */
@@ -145,9 +153,6 @@ export const SAVED_NEWS = "Saved";
 
 /** The sheet that asks before a page with changes not saved is left, as FPL (spec/12, Pick Team and Transfers; Settings). */
 export const LEAVE_WORDS = { title: "Leave without saving?", stay: "Stay", leave: "Leave" } as const;
-
-/** Ends a page that shows a sponsor (spec/13). */
-export const SPONSOR_NOTE = "All sponsors are made up.";
 
 /** A pop-up's or a panel's ✕, for a screen reader. */
 export const CLOSE = "Close";
@@ -191,6 +196,12 @@ export const cancelBuff = (buff: string) => `${WORDS.cancel} ${buff}`;
 /** A buff's state under its name (plate.md, A buff); one played earlier says its week. Never a count. */
 export const BUFF_STATE = { available: "Available", on: "On this week", unavailable: "Unavailable" } as const;
 
+/** `Unavailable, already unlimited`: a greyed buff with why (approved/transfers/, What binds 16). */
+export const unavailableFor = (why: string) => `${BUFF_STATE.unavailable}, ${why}`;
+
+/** The sheet that asks before a buff plays: its title, `Play Double Captain?`. */
+export const askBuff = (buff: string) => `${playBuff(buff)}?`;
+
 /** `Played Week 3`. */
 export const playedWeek = (week: number) => `Played ${weekName(week)}`;
 
@@ -199,6 +210,8 @@ export const openRow = (name: string) => `${WORDS.open} ${name}`;
 
 /** The kinds a manager sends; a sponsor cheer sends itself (spec/14). */
 export type CheerKind = "cheer" | "jeer";
+
+export const CHEER_KINDS: readonly CheerKind[] = ["cheer", "jeer"];
 
 export const CHEER_WORD: Record<CheerKind, string> = { cheer: "Cheer", jeer: "Jeer" };
 
@@ -219,9 +232,6 @@ export const topping = (league: string) => `topping ${league}`;
 
 /** The cheer that ends a line, its region's own (spec/09, spec/16): the one `!` the voice allows. */
 export const FIGHTING = KOREAN ? "화이팅!" : "FIGHTING!";
-
-/** The only place a screen says Truck (plate.md, One name per thing): the credit's words. */
-export const TRUCK_HIRE = "Truck hire by";
 
 /** Each Overall tier's name and hangul, as the LoL client says them (spec/08, Overall tiers). */
 export const TIER_WORDS: Record<TierName, { name: string; hangul: string }> = {
@@ -259,3 +269,21 @@ export function tierHangul(tier: Tier): string | null {
 
 /** A squad page once the season's last deadline has passed: nothing is left to pick. */
 export const SEASON_OVER = { title: "The season's over", line: "Every deadline has passed." } as const;
+
+/** The Captain's mark: the letter on the round gold C, and its name for a screen reader (spec/04, The name). */
+export const CAPTAIN_MARK = { letter: "C", name: "Captain" } as const;
+
+/** The deadline's word where a page lays its time out itself (Pick Team's head). */
+export const DEADLINE = WORDS.deadline;
+
+/** The swap mark on a player the tapped one can swap with, for a screen reader. */
+export const SWAP_MARK = "Can swap";
+
+/** One of your starters beside his team in the week's series, as a screen reader says him: `T1 Faker, Mid, Captain, Not starting`. */
+export const starterSaid = (team: string, name: string, facts: readonly string[]) => [`${team} ${name}`, ...facts].join(", ");
+
+/** A series' row as a screen reader says its link: `T1 v KT, Wed 10:30am`. */
+export const seriesSaid = (home: string, away: string, when: string) => `${faceOff(home, away)}, ${when}`;
+
+/** An empty slot as a screen reader says its key: `Jungle, empty`; the Flex and a bench place with what they take, `Flex, Any role, empty`. */
+export const emptySaid = (place: string, takes: string) => [...new Set([place, takes]), "empty"].join(", ");

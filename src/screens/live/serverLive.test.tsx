@@ -21,26 +21,42 @@ const read = (id: string, points: number, finished: boolean, state: LiveGame["st
 });
 const weekOf = (live: LiveGame[], schedule: WeekSeries[] = []) => shownWeek(GAMES, live, schedule, MY_WEEK.rules.bestGames);
 
+const ZONE = "Europe/London";
+
 describe("the panel", () => {
   test("who scores for you in the live series, each game's points and his K/D/A, and the rest of your nine who count", () => {
-    const panel = panelOf(MY_WEEK, weekOf([read("x1", 5, true), read("x2", 3, false)], [LISTED]), FIGURES);
+    const panel = panelOf(MY_WEEK, weekOf([read("x1", 5, true), read("x2", 3, false)], [LISTED]), FIGURES, ZONE);
     expect(panel.week).toEqual({ week: 3, total: 18 + 8, average: 21, highest: { points: 44, by: null }, notFinal: true });
     expect(panel.series).toEqual({ home: "GEN", away: "DK" });
     expect(panel.players).toEqual([expect.objectContaining({ name: "Canyon", games: [5, 3], liveGame: true, kda: "3/0/2", points: 8 })]);
     expect(panel.rest.map(({ name, points }) => [name, points])).toEqual([["Zeus", 7], ["Faker", 13], ["Ruler", undefined], ["Delight", undefined], ["Siwoo", undefined], ["T1", 4]]);
   });
 
+  test("the Captain's sum is his week before the multiplier, and a rest row lists his team's series by day, the result from his side, then the one to come", () => {
+    const toCome: WeekSeries = { ...LISTED, id: "m2", teams: ["T1", "DK"], wins: undefined, games: [] };
+    const panel = panelOf(MY_WEEK, weekOf([read("x2", 3, false)], [LISTED, toCome]), FIGURES, ZONE);
+    expect(panel.rest.find(({ name }) => name === "Faker")).toMatchObject({ mark: "C", points: 13, sum: { before: 9, by: 1.5 }, series: [{ day: "Wed", opponent: "HLE", score: [2, 1] }, { day: "Fri", opponent: "DK" }] });
+    expect(panel.rest.find(({ name }) => name === "Zeus")).toMatchObject({ series: [{ day: "Wed", opponent: "T1", score: [1, 2] }] });
+    expect(panel.rest.find(({ name }) => name === "Zeus")?.sum).toBeUndefined();
+  });
+
+  test("a rest row never reads a live series' running score as a result: his team's live series, with no pick of his in it, is a day and the other team", () => {
+    const panel = panelOf(MY_WEEK, weekOf([read("x2", 3, false)], [LISTED]), FIGURES, ZONE);
+    expect(panel.series).toEqual({ home: "GEN", away: "DK" });
+    expect(panel.rest.find(({ name }) => name === "Siwoo")?.series).toEqual([{ day: "Fri", opponent: "GEN" }]);
+  });
+
   test("with nothing live, the last series played, a coach's points for the win, and a dash for a game sat out", () => {
     const games = weekOf([]);
     const [first] = games.series;
     const zeusOut = { ...games, series: [{ ...first!, picks: first!.picks.map((pick) => (pick.key === "player:Zeus" ? { ...pick, games: [{ ...pick.games[0]!, game: 3 }] } : pick)) }] };
-    const panel = panelOf(MY_WEEK, zeusOut, FIGURES);
+    const panel = panelOf(MY_WEEK, zeusOut, FIGURES, ZONE);
     expect(panel.players).toMatchObject([{ name: "Zeus", games: [null, null, 7] }, { name: "Faker", games: [4, 1, 5], mark: "C" }, { name: "T1", won: 3 }]);
     expect(panel.players.some((player) => player.liveGame)).toBe(false);
   });
 
   test("before the week's first series it is the nine alone", () => {
-    const panel = panelOf(MY_WEEK, shownWeek({ final: false, series: [] }, [], [LISTED], 2), null);
+    const panel = panelOf(MY_WEEK, shownWeek({ final: false, series: [] }, [], [LISTED], 2), null, ZONE);
     expect(panel.week).toMatchObject({ average: null, highest: null });
     expect(panel).toMatchObject({ series: undefined, players: [] });
     expect(panel.rest).toHaveLength(7);
@@ -50,7 +66,7 @@ describe("the panel", () => {
 test("the next series: its day in full, its time and what is left; one in a later gameweek has no week", () => {
   const next = { id: "m1", startsAt: FRIDAY, teams: ["GEN", "DK"] as [string, string], bestOf: 3 };
   expect(nextSeries(next, MY_WEEK, "Europe/London", FRIDAY - MS_PER_DAY - 20 * MS_PER_MINUTE)).toEqual({
-    home: "GEN", away: "DK", day: "Friday", stage: "Split 1 Week 3", format: "Bo3", local: "8:00am", countdown: { days: 1, hours: 0, minutes: 20 },
+    home: "GEN", away: "DK", day: "Friday", stage: "Split 1 Week 3", bestOf: 3, local: "8:00am", countdown: { days: 1, hours: 0, minutes: 20 },
   });
   expect(nextSeries(next, undefined, "Europe/London", FRIDAY + MS_PER_DAY)).toMatchObject({ stage: undefined, countdown: { days: 0, hours: 0, minutes: 0 } });
 });
@@ -84,7 +100,7 @@ describe("the page", () => {
     server.live = [read("x2", 3, false)];
     server.schedule = { 3: [LISTED] };
     const out = await page();
-    expectInOrder(out, ["Sam's Nine", "GEN", "1–0", "DK", "Game 2", "Bo3 · Split 1 Week 3", "Your week", "Not final", "21", "Average", "21", "Highest", "44", "Canyon", "G2 3", "3/0/2", "Rest of your week"]);
+    expectInOrder(out, ["Sam's Nine", "Split 1 Week 3", "GEN", "1–0", "DK", "Game 2 · Best of 3", "Average", "21", "Your week", "21", "Not final", "Highest", "44", "Canyon", "G2 3", "3/0/2", "Rest of your week", "T1 Faker", "Wed v HLE 2–1", "13", "9 × 1.5"]);
     expect(out).not.toContain(WORDS.downTitle);
     expect(out).not.toContain("kkOma");
     server.figures = null;
@@ -94,17 +110,17 @@ describe("the page", () => {
   test("the feed down says so and keeps the last reading", async () => {
     server.live = [read("x2", 3, false, "down")];
     server.schedule = { 3: [LISTED] };
-    expectInOrder(await page(), [WORDS.downTitle, "Your week", "21", "Canyon"]);
+    expectInOrder(await page(), ["Your week", "21", WORDS.downTitle, "Canyon"]);
   });
 
   test("nothing live: the next series and its countdown on the sim's clock, and the last one played", async () => {
     server.schedule = { 3: [{ ...LISTED, wins: undefined }] };
-    expectInOrder(await page(), ["Next", "Friday", "Split 1 Week 3", "GEN", "DK", "1h30m", "KT", "2–0", "DNS", "Not final", WORDS.lastSeries]);
+    expectInOrder(await page(), ["KT", "2–0", "DNS", "Not final", WORDS.lastSeries, "Next", "Friday", "Split 1 Week 3", "GEN", "DK", "1h30m"]);
   });
 
   test("the week's series all played: the next gameweek's first", async () => {
     server.schedule = { 4: [LISTED] };
-    expectInOrder(await page(), ["Next", "Friday", "Bo3", "GEN", "DK"]);
+    expectInOrder(await page(), ["Next", "Friday", "Best of 3", "GEN", "DK"]);
   });
 
   test("before the team's first deadline there are no points yet; loading until the server answers", async () => {

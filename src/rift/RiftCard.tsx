@@ -5,7 +5,7 @@ import { ROLE_NAME } from "./words";
 import "./RiftCard.css";
 
 /**
- * The player's card under the Rift, one part for Points and Transfers (plate.md, The player's card;
+ * The player's card under the Rift, on Points (plate.md, The player's card;
  * approved/points/, What binds 5): its head the panels' blue band on one line, read as a tile (crest,
  * the role in its dark strip, the team's bar and code, the name, then the page's own marks); the key
  * figure at the right with its note before it. The page's ruled body follows.

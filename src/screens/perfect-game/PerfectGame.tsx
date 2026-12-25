@@ -1,6 +1,6 @@
 import { photoOf } from "../../fixtures/photos";
 import { SIGNED_IN } from "../../fixtures/week3";
-import { FinalTag, PageFrame, PageHead, pointsOf, SeriesList, SideSection, SideSponsor, sum, ViewToggle, type WeekNav } from "../../parts";
+import { FinalTag, PageFrame, PageHead, pointsOf, SeriesList, SideSection, sum, ViewToggle, type WeekNav } from "../../parts";
 import { managerWeekGo, PATHS } from "../../paths";
 import { flexPlays, Lineup, Rift, RIFT_SLOTS, Tile } from "../../rift";
 import { GamesPanel } from "./GamesPanel";
@@ -82,14 +82,12 @@ export function PerfectGame({
       screen="perfect-game"
       active="points"
       account={SIGNED_IN}
-      sponsorNoted
       side={
         <>
           {tapped && <GamesPanel player={tapped} week={game.series} onClose={onSelect && (() => onSelect(undefined))} />}
           <SideSection title={game.seriesTitle}>
             <SeriesList series={game.series} />
           </SideSection>
-          <SideSponsor />
         </>
       }
     >

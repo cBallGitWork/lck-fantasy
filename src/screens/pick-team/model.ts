@@ -23,7 +23,8 @@ export interface PickTeam {
 /** The buff that brings a second Captain (spec/06). */
 export const DOUBLE_CAPTAIN: PickBuff = "doubleCaptain";
 
-export type PickView = "rift" | "cards";
+/** The page's two views (spec/12; Craig, 24 Dec 2026): the Rift, each lane holding one starter, and the row of slots. */
+export type PickView = "rift" | "slots";
 
 export interface PickState {
   saved: PickTeam;

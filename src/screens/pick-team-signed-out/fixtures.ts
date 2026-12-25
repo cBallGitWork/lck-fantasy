@@ -4,7 +4,7 @@
 import type { Squad } from "../../../convex/squads/squad";
 import { opponent, seriesOf } from "../../fixtures/series";
 import { COMPETITION, EVERYONE, WEEK4_DEADLINE, WEEK4_SERIES } from "../../fixtures/week3";
-import { mToWon, weekName } from "../../parts";
+import { mToWon, weekName, type SlotSeries } from "../../parts";
 import { SEASON_DATA as season } from "../../../shared/region";
 import { pickOf, type FrontDoorRules, type GuestPlayer } from "./pick";
 
@@ -26,9 +26,9 @@ export const NAME_MAX = season.settings.teamNameMaxLength;
 /** The competition the guest's squad is kept for (guestSquad.ts). */
 export const COMPETITION_ID = `${season.competition.name}-${season.year}`;
 
-/** Each team's next opponent this week: `v BRO`. */
-export const NEXT: Record<string, string> = Object.fromEntries(
-  [...new Set(WEEK4_SERIES.flatMap((s) => [s.home, s.away]))].map((team) => [team, opponent(seriesOf(WEEK4_SERIES, team)[0]!, team)]),
+/** Each team's series this week, in the order they are played: the day and the other side, `Wed` `BRO`. */
+export const SERIES: Record<string, SlotSeries[]> = Object.fromEntries(
+  [...new Set(WEEK4_SERIES.flatMap((s) => [s.home, s.away]))].map((team) => [team, seriesOf(WEEK4_SERIES, team).map((s) => ({ day: s.day, opponent: opponent(s, team) }))]),
 );
 
 export const WEEK = { competition: COMPETITION, week: weekName(4), deadline: WEEK4_DEADLINE };

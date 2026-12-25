@@ -27,7 +27,7 @@ const account = (props: { otherTeam?: string; deleting?: Deleting } = {}) =>
 
 describe("a manager with a team in both regions", () => {
   test("Account offers Delete LCK team, then Delete account; a manager in one region sees Delete account alone", () => {
-    expectInOrder(account({ otherTeam: OTHER_TEAM }), ["Download my data", "Delete LCK team", "Delete account", "Privacy ›"]);
+    expectInOrder(account({ otherTeam: OTHER_TEAM }), ["Download my data", "Delete LCK team", "Delete account", "Privacy"]);
     expect(account()).not.toContain("Delete LCK team");
   });
 

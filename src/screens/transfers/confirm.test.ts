@@ -27,7 +27,7 @@ describe("a confirm applied (#215)", () => {
     expect(after.rules.bank).toBe(bankNow(SQUAD, PICTURE_PLAN, RULES.bank));
     expect(after.rules.freeTransfers).toBe(freeLeft(RULES, 1));
     expect(after.hit).toBe(pendingHit(RULES, 1));
-    expect(after.moves).toEqual([{ out: "Siwoo", in: "Kingen" }]);
+    expect(after.moves).toEqual([{ out: { name: "Siwoo", team: "DK" }, in: { name: "Kingen", team: "NS" } }]);
   });
 
   test("the squad after it has no changes to review", () => {

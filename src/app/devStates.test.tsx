@@ -1,9 +1,8 @@
 // @vitest-environment node
 import { afterEach, expect, test, vi } from "vitest";
 import { DEV_STATE_PARAM } from "../parts";
-import { SPONSOR_NOTE, WORDS as PART_WORDS } from "../parts/words";
 import { DEV_STATES, DEV_STATES_PATH } from "./devStates";
-import { htmlAt, plain, trucksOutsideCredit } from "../testing/render";
+import { htmlAt, plain, trucksIn } from "../testing/render";
 
 /** What each picture shows that marks its state, as the page draws it. */
 const KEY: Record<string, string> = {
@@ -11,13 +10,17 @@ const KEY: Record<string, string> = {
   "home/idle": "Week 4 lineup",
   "home/boost": "home__buff-icon",
   "home/boost-live": "Bench Boost",
-  "pick-team/pick": "Rift view",
-  "pick-team/cards": 'class="lineup"',
+  "pick-team/pick": "rift-map",
+  "pick-team/slots": "pick-team__slots",
   "pick-team/swap": "On this week",
   "front-door/front": "9 to pick",
   "front-door/part": "5 to pick",
   "transfers/transfers": "Review and confirm",
+  "transfers/sold": "1 player to buy",
+  "transfers/bought": "1 transfer",
   "transfers/confirm": "Confirm your transfers",
+  "transfers/ask-remake": "Play Remake?",
+  "transfers/remake": "On this week",
   "points/points": "Zeus",
   "leagues/league": "Pub League",
   "leagues/overall": "Unkillable FC",
@@ -28,14 +31,14 @@ const KEY: Record<string, string> = {
   "leagues/member": "FLOL-22XB",
   "leagues/delete": "Delete Pub League?",
   "leagues/leave": "Leave Flol Discord?",
-  "leagues/before": 'Team · Manager</th><th scope="col" class="table__figure">Total</th>',
+  "leagues/before": 'Team</th><th scope="col" class="table__figure leagues__c-total">Total</th>',
   "leagues/join-bad": "No league with that code",
   "leagues/remove-pick": 'aria-label="Remove Zeus Juice"',
   "leagues/remove": "Remove Zeus Juice?",
   "leagues/rename": 'aria-label="League name"',
   "leagues/cap": "25 leagues already",
   "leagues/none": "None yet",
-  "leagues/soon": "Week 4 starts Wed 20 Jan",
+  "leagues/soon": "Week 4 starts 20 Jan",
   "leagues/loading": "Table loading",
   "leagues/error": "Table didn&#x27;t load",
   "leagues/unranked": 'Overall · <span class="hint">Unranked',
@@ -46,16 +49,17 @@ const KEY: Record<string, string> = {
   "live/idle": "Next · Sunday",
   "live/down": "Live points down",
   "series/series": "27:10",
+  "series/stats": "K D A",
   "series/f21": "Gen.G",
   "series/live": "Not final",
-  "series/next": "Split 1 Week 4 · Wed 20 Jan",
+  "series/next": "Best of 3 · Split 1 · Week 4",
   "compare/compare": "Chovy",
   "compare/pick": 'placeholder="Find a player"',
   "compare/coaches": "Ryu",
   "perfect-game/rift": 'href="/player/faker"',
   "perfect-game/card": 'class="lineup"',
   "price-changes/patch": "Week 4",
-  "settings/settings": "1 change: hangul banner",
+  "settings/settings": 'value="Baron Steal Club"',
   "settings/display": "Time zone",
   "settings/emails": "Deadline reminder",
   "settings/account": "Sign out",
@@ -64,7 +68,7 @@ const KEY: Record<string, string> = {
   "lck-hub/results": "lck-hub__series--result",
   "lck-hub/standings": "Baron group",
   "lck-hub/teams": "Academy",
-  "player-card/card": "+1,204 / −310 transfers this week",
+  "player-card/card": "Transfers this week",
   "player-card/week": "Captain 17 ×1.5 =",
   "player-card/fixtures": "Rested for Wednesday",
   "player-card/champs": "Avg pts",
@@ -74,10 +78,10 @@ const KEY: Record<string, string> = {
   "profile/points": "Highest",
   "profile/history": "Week rank",
   "profile/transfers": "Pts gained",
-  "following/following": "Cheer or jeer ›",
+  "following/following": "Cheer / Jeer ›",
   "following/truck": "SET AND FORGET IS NOT A PHILOSOPHY.",
   "help/help": "Flol is a free fantasy game",
-  "help/help-step4": "‹ Choose your Captain",
+  "help/help-step4": "‹ Step 3: Choose your Captain",
   "help/rules": "Selecting your squad",
   "help/rules-open": "₩15.2m",
 };
@@ -102,14 +106,8 @@ test.each(named)("$name opens at $url and shows its picture's key content", asyn
   expect(picture).toMatch(/^docs\/design\/approved\/[a-z-]+\/1440(-[\w-]+)?\.png$/);
 });
 
-test.each(named)("$name says Truck only in the truck-hire credit", async ({ url }) => {
-  expect(trucksOutsideCredit(plain(await htmlAt(url)))).toEqual([]);
-});
-
-test.each(named)("$name, with the header's sponsor, says all sponsors are made up, once (spec/13-korean-touches.md:19-20; UI-334)", async ({ url }) => {
-  const page = plain(await htmlAt(url));
-  if (!page.includes(PART_WORDS.presentedBy)) return;
-  expect(page.split(SPONSOR_NOTE)).toHaveLength(2);
+test.each(named)("$name never says Truck", async ({ url }) => {
+  expect(trucksIn(plain(await htmlAt(url)))).toEqual([]);
 });
 
 test.each(withParam)("$name is the param's doing: its route alone doesn't show it", async ({ name, url }) => {

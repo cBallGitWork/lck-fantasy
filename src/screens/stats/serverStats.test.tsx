@@ -76,7 +76,7 @@ describe("the page", () => {
     Object.assign(server, { signedIn: true, team: { teamName: "TSM Fans" }, week: { sells: [{ id: "Faker", teamId: "T1", role: "mid", won: 1 }] } });
     const out = await htmlAt(PATHS.stats);
     expect(plain(out)).toContain("TSM Fans");
-    const dots = (html: string) => html.split("me-dot").length - 1;
+    const dots = (html: string) => html.split('aria-label="Your player"').length - 1;
     server.week = { sells: [] };
     expect(dots(out)).toBeGreaterThan(dots(await htmlAt(PATHS.stats)));
   });

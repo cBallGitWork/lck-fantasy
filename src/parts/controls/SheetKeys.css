@@ -10,3 +10,9 @@
   color: var(--ink);
   text-decoration: underline;
 }
+@media (max-width: 600px) {
+  .sheet-keys__back {
+    min-width: var(--m-target-phone);
+    min-height: var(--m-target-phone);
+  }
+}

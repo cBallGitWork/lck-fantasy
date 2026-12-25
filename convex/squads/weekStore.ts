@@ -1,8 +1,8 @@
 // A manager's week saved (#523): transfers confirmed and undone, the lineup and Captain, and a buff,
 // each before the gameweek's deadline. Each checks the pure rules (spec/01, 03, 04, 06), then writes
 // the gameweek's picks and what was spent. Real and test managers alike call these and nothing else.
-// The pages call `myWeek`, `confirmTransfers`, `undoTransfers` and `saveTeam` (#814), and Transfers will
-// call `playBuff` for Remake (#752). Each reads or saves
+// The pages call `myWeek`, `confirmTransfers`, `undoTransfers` and `saveTeam` (#814), and Transfers
+// `playBuff` for Remake (#752). Each reads or saves
 // for the signed-in account, read from the sign-in and never from an argument (SQ-809); a test manager,
 // who never signs in, runs the same save for his own account from server code
 // (convex/admin/testManagerDeadline.ts).

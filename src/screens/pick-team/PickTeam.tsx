@@ -1,9 +1,9 @@
-import { useReducer, useState } from "react";
+import { useReducer, useState, type ReactNode } from "react";
 import { cx, DeadlineHead, LeaveGuard, MainAction, PageFrame, SAVED_NEWS, SaveBar, SeriesMirror, useAnnounce, useDeadline, useToast, ViewToggle, weekName, weekSeries, type SaveOutcome } from "../../parts";
 import { DoubleCaptainOn } from "../../rift";
 import { RiftBench, RiftBoard } from "./boards";
 import { Buffs } from "./Buffs";
-import type { PickTeamData } from "./fixtures";
+import type { PickPlayer, PickStats, PickTeamData } from "./fixtures";
 import type { ViewProps } from "./format";
 import { canSave, changeCount, pickNews, pickReducer, DOUBLE_CAPTAIN, sameTeam, type PickAction, type PickState, type PickTeam, type PickView } from "./model";
 import { PlayerCard, PlayerFoot } from "./PlayerCard";
@@ -11,6 +11,9 @@ import { Bench, Starters } from "./slots";
 import { VIEWS } from "./views";
 import { changes as changesWord, WORDS } from "./words";
 import "./pick-team.css";
+
+/** Draws the tapped player's card with his last 3 series, where they are read as he is tapped. */
+type WithSeries = (player: PickPlayer, draw: (last3: PickStats["last3"]) => ReactNode) => ReactNode;
 
 /**
  * Pick Team, drawn from its state (docs/design/approved/pick-team/): the page's name with the week, the two views,
@@ -20,7 +23,7 @@ import "./pick-team.css";
  * buffs; and the save bar pinned to the window's foot. On a phone the slots are short rows and the tapped player
  * has one row in the foot. Once the week's deadline has passed, `locked`, Save is off.
  */
-export function PickTeamView({ data, state, dispatch, locked = false }: ViewProps & { locked?: boolean }) {
+export function PickTeamView({ data, state, dispatch, locked = false, withSeries = (_, draw) => draw(undefined) }: ViewProps & { locked?: boolean; withSeries?: WithSeries }) {
   const selected = state.selected ? data.players[state.selected] : undefined;
   const props = { data, state, dispatch };
   const rift = state.view === "rift";
@@ -58,7 +61,7 @@ export function PickTeamView({ data, state, dispatch, locked = false }: ViewProp
           )}
         </div>
         <div className="pick-team__side">
-          {selected && <PlayerCard state={state} dispatch={dispatch} player={selected} />}
+          {selected && withSeries(selected, (last3) => <PlayerCard state={state} dispatch={dispatch} player={selected} last3={last3} />)}
           <Buffs {...props} />
         </div>
       </div>
@@ -109,6 +112,7 @@ export function PickTeamPage({
   now,
   onSave,
   onView,
+  withSeries,
 }: {
   data: PickTeamData;
   initial: PickState;
@@ -119,6 +123,7 @@ export function PickTeamPage({
   onSave?: (team: PickTeam) => Promise<SaveOutcome>;
   /** The chosen view, for the browser to remember (spec/12). */
   onView?: (view: PickView) => void;
+  withSeries?: WithSeries;
 }) {
   const playerOf = (id: string) => {
     const player = data.players[id];
@@ -160,7 +165,7 @@ export function PickTeamPage({
   };
   return (
     <>
-      <PickTeamView data={{ ...data, deadline: { ...data.deadline, local, countdown, left } }} state={state} dispatch={send} locked={passed} />
+      <PickTeamView data={{ ...data, deadline: { ...data.deadline, local, countdown, left } }} state={state} dispatch={send} locked={passed} withSeries={withSeries} />
       {toast}
       <LeaveGuard unsaved={canSave(state)} />
     </>

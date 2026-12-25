@@ -9,15 +9,13 @@ import { added, removed, restored, roleEmpty, WORDS } from "./words";
 
 /** A player's figures: the last week's points, form, season total and owned. */
 interface PlayerFigures {
-  /** The last week's points. */
-  weekPoints: number;
-  form: number;
-  /** Season points. */
-  points: number;
-  ownedPct: number;
+  /** Season points; none before his first game. */
+  points: number | null;
+  /** None before the first deadline. */
+  ownedPct: number | null;
 }
 
-/** A player or coach as Transfers shows him: price in won, and his figures, none until the server keeps them. */
+/** A player or coach as Transfers shows him: price in won, and his figures, none where the season has none on him. */
 export interface ListPlayer {
   id: string;
   name: string;

@@ -1,7 +1,7 @@
 // The server's reads as Compare's two sides (#894): the figures each one's card shows, by the cards' own reader. Pure, so
 // it is tested without a deployment. The server keeps no points by game line, so those read as none.
 import type { SeasonStats } from "../../../convex/gameweeks/weekStats";
-import { comingRowsOf, headOf, playedRowsOf, seasonLinesOf, STRIP } from "../../server/card";
+import { comingRowsOf, headOf, headsById, playedRowsOf, seasonLinesOf, STRIP } from "../../server/card";
 import type { CardReads } from "../../server/useCard";
 import { pageId } from "../../server/week";
 import type { ComparePlayer, SearchRow } from "./fixtures";
@@ -29,7 +29,4 @@ export function comparePlayerOf(reads: CardReads): ComparePlayer {
 
 /** The search's players and coaches: everyone the season prices. */
 export const searchRowsOf = (stats: SeasonStats): SearchRow[] =>
-  stats.picks.map((pick) => {
-    const { name, team, role, priceM, season } = headOf(stats, pick);
-    return { id: pageId(pick), name, team, role, priceM, points: season.points };
-  });
+  [...headsById(stats)].map(([id, { name, team, role, priceM, season }]) => ({ id, name, team, role, priceM, points: season.points }));

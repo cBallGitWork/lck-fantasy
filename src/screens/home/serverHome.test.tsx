@@ -79,6 +79,8 @@ describe("the shapes", () => {
     expect(home().deadline!.next[0]).not.toHaveProperty("split");
     const boosted = { ...WEEK, buff: "Double Captain", transfers: { ...WEEK.transfers, unlimited: true } };
     expect(home({ open: { week: boosted, schedule: [] } }).deadline).toMatchObject({ freeTransfers: null, buff: { effect: "doubleCaptain", name: "Double Captain" } });
+    const remade: typeof WEEK = { ...boosted, buff: "Remake", buffs: [...WEEK.buffs, { name: "Remake", effect: "freeTransfers", problems: [], playedIn: null }] };
+    expect(home({ open: { week: remade, schedule: [] } }).deadline).toMatchObject({ freeTransfers: null, buff: { effect: "freeTransfers", name: "Remake" } });
     expect(home({ open: null }).deadline).toBeNull();
   });
 

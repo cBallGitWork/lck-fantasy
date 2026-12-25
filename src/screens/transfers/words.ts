@@ -77,6 +77,9 @@ export const WORDS = {
   alreadyUnlimited: "already unlimited",
 } as const;
 
+/** `Double Captain on`: why a buff is greyed while another is on this week (approved/transfers/, What binds 16). */
+export const buffOn = (name: string) => `${name} on`;
+
 /** `Among 10 tops`: said once over the card's ranks. */
 export const among = (n: number, role: PersonRole) => `Among ${rankedAmong(n, role)}`;
 
@@ -122,7 +125,7 @@ export const confirmedIn = (week: string) => `Confirmed${DOT}${week}`;
 export const opensOn = (when: string) => `Transfers open ${when}`;
 
 /** What a refusal opens with: what didn't happen. */
-export const NOT_DONE = { confirm: "Not confirmed.", undo: "Not undone." } as const;
+export const NOT_DONE = { confirm: "Not confirmed.", undo: "Not undone.", play: "Not played." } as const;
 
 /** Why the server refused, by its rule (convex/squads/weekStore.ts), said after `NOT_DONE`. */
 export const REFUSED_WHY = {
@@ -138,13 +141,14 @@ export const REFUSED_WHY = {
   overBudget: "You're over budget.",
   nothingToUndo: "Your transfers have changed.",
   notLatestConfirm: "Your transfers have changed.",
+  buff: "You can't play that buff this week.",
 } as const;
 
-/** `Too many tries. Try again Thu 9:00am.`: the account's limit on confirms and Undos. */
+/** `Too many tries. Try again Thu 9:00am.`: the account's limit on confirms, Undos and buffs. */
 export const triesTill = (when: string) => `Too many tries. Try again ${when}.`;
 
-/** A confirm or an Undo the server couldn't be asked for, or failed at. */
-export const FAILED = { confirm: "Couldn't confirm. Try again.", undo: "Couldn't undo. Try again." } as const;
+/** A confirm, an Undo or a buff the server couldn't be asked for, or failed at. */
+export const FAILED = { confirm: "Couldn't confirm. Try again.", undo: "Couldn't undo. Try again.", play: "Couldn't play it. Try again." } as const;
 
 /** `of 10`: the games played, after those with a gold lead at 15. */
 export const ofGames = (games: number) => `of ${games}`;

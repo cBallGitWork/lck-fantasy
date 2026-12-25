@@ -69,24 +69,27 @@ export interface CardHead {
   season: { points: number | null; place: number | null; field: number } & Omit<PickSeason, "points">;
 }
 
-export function headOf(stats: SeasonStats, pick: StatsPick): CardHead {
+/** Reads any pick's head off the season, counted once. */
+export function headsOf(stats: SeasonStats): (pick: StatsPick) => CardHead {
   const seasons = seasonsOf(stats);
   const played = (one: StatsPick) => (seasons.get(pickKey(one))?.games ?? 0) > 0;
-  const field = stats.picks.filter((one) => one.role === pick.role);
   const points = (one: StatsPick) => (played(one) ? seasons.get(pickKey(one))!.points : null);
   const form = (one: StatsPick) => (played(one) ? one.form : null);
-  const season = seasons.get(pickKey(pick)) ?? NO_SEASON;
-  return {
-    name: pick.name,
-    team: pick.teamId,
-    role: RIFT_SLOT_OF[pick.role],
-    priceM: inM(pick.won),
-    moveM: inM(pick.move),
-    form: form(pick),
-    formPlace: placeAmong(field, pick, form),
-    ownedPct: ownedPctOf(pick),
-    ownedPlace: placeAmong(field, pick, ownedPctOf),
-    season: { ...season, points: points(pick), place: placeAmong(field, pick, points), field: field.length },
+  return (pick) => {
+    const season = seasons.get(pickKey(pick)) ?? NO_SEASON;
+    const field = stats.picks.filter((one) => one.role === pick.role);
+    return {
+      name: pick.name,
+      team: pick.teamId,
+      role: RIFT_SLOT_OF[pick.role],
+      priceM: inM(pick.won),
+      moveM: inM(pick.move),
+      form: form(pick),
+      formPlace: placeAmong(field, pick, form),
+      ownedPct: ownedPctOf(pick),
+      ownedPlace: placeAmong(field, pick, ownedPctOf),
+      season: { ...season, points: points(pick), place: placeAmong(field, pick, points), field: field.length },
+    };
   };
 }
 
@@ -104,6 +107,15 @@ export function seasonLinesOf({ role, season: { lines, series, seriesWon } }: Ca
     { line: COACH_SERIES_LINES.seriesWon, total: seriesWon, points: seriesWon * coachSeriesWin, series: true },
     { line: COACH_SERIES_LINES.seriesLost, total: lost, points: lost * coachSeriesLoss, series: true },
   ];
+}
+
+export const headOf = (stats: SeasonStats, pick: StatsPick): CardHead => headsOf(stats)(pick);
+
+/** Everyone's head by the id every page uses, as Pick Team and Transfers show their figures; nobody with no season stored. */
+export function headsById(stats: SeasonStats | null): ReadonlyMap<string, CardHead> {
+  if (stats === null) return new Map();
+  const head = headsOf(stats);
+  return new Map(stats.picks.map((pick) => [pageId(pick), head(pick)]));
 }
 
 /** His team's other players, each with his price, season points and owned. */

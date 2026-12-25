@@ -42,7 +42,7 @@ export const betweenSplits = query({
       split: last.split,
       name: nameOf(last.split),
       gameweek: last.number,
-      next: after === undefined ? null : { split: after.split, name: nameOf(after.split), opensAt: transferWeek(gameweeks, after, { firstGameweek: after.number }, competition.timeZone).opensAt, deadline: after.deadline },
+      next: after === undefined ? null : { split: after.split, name: nameOf(after.split), opensAt: transferWeek(gameweeks, after, after.number, competition.timeZone).opensAt, deadline: after.deadline },
       teams: teamsByCode(await teamCodesOf(ctx, args.competition)),
     };
   },

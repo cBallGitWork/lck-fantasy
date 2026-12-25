@@ -9,8 +9,9 @@ import { EMPTY_SQUAD, guestPlayerOf, pickOf } from "./pick";
 import { FrontDoor, type FrontDoorProps } from "./FrontDoor";
 import { MADE_UP } from "./index";
 import { listed } from "./PlayerList";
-import { refusedLine, savedOrRefused } from "./save";
+import { newTeamRefusedLine, refusedLine, savedOrRefused } from "./save";
 import { teamOption } from "./SignUp";
+import { CHECK_SQUAD, NEW_TEAM_REFUSED } from "./words";
 
 const props: FrontDoorProps = { ...MADE_UP, countries: COUNTRIES, country: "United Kingdom", initialSquad: EMPTY_SQUAD };
 
@@ -36,7 +37,7 @@ describe("the list from the server (spec/09, Picking as a guest)", () => {
 
   test("Points and Owned % show –, and the list sorts by price", () => {
     const out = text(<FrontDoor {...props} players={SERVER_PLAYERS} />);
-    expectInOrder(out, ["Sort: Price ▾", "Faker", "₩18.5m", "——", "Chovy", "₩17.0m", "——", "KT", "₩5.5m"]);
+    expectInOrder(out, ["Sort", "Price", "T1 Faker ₩18.5m — pts — owned", "GEN Chovy ₩17.0m — pts — owned", "KT KT ₩5.5m — pts — owned"]);
   });
 
   test("a player with no points yet sorts last by Points", () => {
@@ -45,8 +46,8 @@ describe("the list from the server (spec/09, Picking as a guest)", () => {
   });
 
   test("step 2 offers the server's teams by full name, Save team sending the team's id", () => {
-    expect(teamOption("teams:1", "GEN")).toEqual({ value: "teams:1", label: "Gen.G" });
-    expect(teamOption("teams:9", "XYZ")).toEqual({ value: "teams:9", label: "XYZ" });
+    expect(teamOption("teams:1", "GEN")).toEqual({ value: "teams:1", code: "GEN", label: "Gen.G" });
+    expect(teamOption("teams:9", "XYZ")).toEqual({ value: "teams:9", code: "XYZ", label: "XYZ" });
   });
 });
 
@@ -95,4 +96,11 @@ describe("Save team's refusals are said, never silent (spec/09, Signing up)", ()
     expect(error).toHaveBeenCalledOnce();
     error.mockRestore();
   });
+});
+
+test("a new split's team refused says when transfers open, the week's state, or to check the squad (spec/03)", () => {
+  const line = (refusal: Parameters<typeof newTeamRefusedLine>[0]) => newTeamRefusedLine(refusal, "Europe/London");
+  expect(line({ rule: "transfersLocked", opensAt: Date.UTC(2027, 6, 7, 7, 45) })).toBe("Not saved. Transfers open 7 Jul 8:45am.");
+  expect(line({ rule: "notOpen", gameweek: 13 })).toBe(NEW_TEAM_REFUSED.notOpen);
+  expect(line({ rule: "unpriced", pickId: "Faker" })).toBe(CHECK_SQUAD);
 });

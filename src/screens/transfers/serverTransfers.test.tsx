@@ -9,22 +9,22 @@ import { NO_SIGN_IN, savedOrRefused, SEASON_OVER } from "../../parts";
 import { BUY_SEARCH, PATHS, SELL_SEARCH } from "../../paths";
 import type { Refusal, ServerWeek } from "../../server/week";
 import { expectInOrder, html, htmlAt, plain, text } from "../../testing/render";
-import { bdd, cuzz, DEADLINE, faker, ON_SALE, siwoo, WEEK } from "../../testing/serverWeek";
+import { bdd, cuzz, DEADLINE, faker, ON_SALE, SCHEDULE, siwoo, WEEK } from "../../testing/serverWeek";
 import { keptStorage, stubStorage } from "../../testing/storage";
 import { reviewBlock } from "./confirm";
 import { listRows, NO_FILTERS } from "./list";
 import { add, EMPTY_PLAN, remove } from "./plan";
 import { dataOf, refusedLine, sentTransfers } from "./server";
 import { TransfersPage } from "./TransfersPage";
-import { FAILED, NEW_TEAM_FIRST, WORDS } from "./words";
+import { FAILED, WORDS, transfersReady } from "./words";
 
-const server = vi.hoisted(() => ({ week: undefined as unknown, market: undefined as unknown, hasTeam: true as boolean | undefined }));
+const server = vi.hoisted(() => ({ week: undefined as unknown, market: undefined as unknown, schedule: undefined as unknown, hasTeam: true as boolean | undefined }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
     const name = getFunctionName(query);
-    return name.endsWith(":hasTeam") ? server.hasTeam : name.endsWith(":myWeek") ? server.week : server.market;
+    return name.endsWith(":hasTeam") ? server.hasTeam : name.endsWith(":betweenSplits") ? null : name.endsWith(":myWeek") ? server.week : name.endsWith(":weekSchedule") ? server.schedule : server.market;
   },
   useMutation: () => async () => null,
 }));
@@ -36,7 +36,7 @@ const MARKET = {
   teams: ["T1", "NS", "DK"].map((code) => ({ code })),
 };
 const ZONE = "Europe/London";
-const read = (week: Partial<ServerWeek> = {}) => dataOf({ ...WEEK, ...week }, MARKET, ZONE);
+const read = (week: Partial<ServerWeek> = {}) => dataOf({ ...WEEK, ...week }, MARKET, SCHEDULE, ZONE);
 const withTransfers = (transfers: Partial<ServerWeek["transfers"]>) => ({ transfers: { ...WEEK.transfers, ...transfers } });
 const data = read();
 const listed = (id: string) => data.players.find((p) => p.id === id)!;
@@ -52,7 +52,7 @@ afterAll(() => vi.unstubAllEnvs());
 afterEach(() => vi.restoreAllMocks());
 beforeEach(() => {
   stubStorage(keptStorage() as Storage);
-  Object.assign(server, { week: WEEK, market: MARKET, hasTeam: true });
+  Object.assign(server, { week: WEEK, market: MARKET, schedule: SCHEDULE, hasTeam: true });
 });
 
 describe("the page", () => {
@@ -60,15 +60,24 @@ describe("the page", () => {
 
   test("shows the manager's squad, week and bank on the server's clock, and no made-up figure", async () => {
     const out = await page();
-    expectInOrder(out, ["Split 1 Week 4", "2d 0h 0m", "₩9.0m", "Free transfers1", "Cost0", "Budget₩0.5m", WORDS.noChanges]);
+    expectInOrder(out, ["Week 4", "2d 0h 0m", "Bank₩0.5m", "Free transfers1", "Cost0", "₩9.0m", WORDS.noChanges]);
     expect(out).toContain("Sam's Nine");
     expect(out).toContain("Bidi");
-    expect(out).toContain("Sort: Price");
+    expect(out).toContain("SortPrice");
     expect(out).not.toMatch(/\d%|kkOma/);
   });
 
+  test("who each player plays shows in his slot, a line a series, and in the list, a dash where his team has none", async () => {
+    const out = await page();
+    expect(out).toMatch(/T1 Faker\w{3} v KT\w{3} v HLE₩/);
+    expect(out).toMatch(/DK Siwoo₩/);
+    const list = out.slice(out.indexOf("SortPrice"));
+    expect(list).toMatch(/NS Kingen₩6\.5m——v BFX/);
+    expect(list).toMatch(/DK ShowMaker₩20\.0m———/);
+  });
+
   test("opens from a card's Sell with him sold, and from its Buy with his role listed", async () => {
-    expect(await page(`${PATHS.transfers}?${SELL_SEARCH}=siwoo`)).toContain("Replacing Siwoo");
+    expect(await page(`${PATHS.transfers}?${SELL_SEARCH}=siwoo`)).toContain("Replacing DK Siwoo");
     const buying = await page(`${PATHS.transfers}?${BUY_SEARCH}=showmaker`);
     expect(buying).toContain("ShowMaker");
     expect(buying).not.toContain("Kingen");
@@ -78,6 +87,8 @@ describe("the page", () => {
     server.hasTeam = false;
     expect(await page()).not.toContain("Zeus");
     Object.assign(server, { hasTeam: true, week: undefined });
+    expect(await page()).not.toContain("Zeus");
+    Object.assign(server, { week: WEEK, schedule: undefined });
     expect(await page()).not.toContain("Zeus");
     server.week = null;
     expectInOrder(await page(), [SEASON_OVER.title, SEASON_OVER.line]);
@@ -92,13 +103,23 @@ describe("the server's week as the page's", () => {
     expect(data.squad.find((p) => p.id === "cuzz")).toMatchObject({ name: "Cuzz", slot: "bench2" });
   });
 
+  test("each team's opponents in the order played, on the manager's own days; none for a side not known yet", () => {
+    expect(data.fixtures).toEqual({
+      KT: [{ opponent: "T1", day: "Wed" }],
+      T1: [{ opponent: "KT", day: "Wed" }, { opponent: "HLE", day: "Sat" }],
+      NS: [{ opponent: "BFX", day: "Thu" }],
+      BFX: [{ opponent: "NS", day: "Thu" }],
+      HLE: [{ opponent: "T1", day: "Sat" }],
+    });
+  });
+
   test("the bank holds a stage's raise, and with the budget off nothing is over it", () => {
     expect(read({ bank: -4_000_000, rules: { ...WEEK.rules, raise: 10_000_000 } }).rules.bank).toBe(6_000_000);
     const off = read({ bank: null });
     expect(off.rules.bank).toBeNull();
     expect(reviewBlock(off.squad, swapSiwoo("showmaker"), off.rules)).toBeUndefined();
     expect(reviewBlock(data.squad, swapSiwoo("showmaker"), data.rules)).toBe(WORDS.overBudget);
-    expect(text(<TransfersPage {...off} />)).toContain("Budget—");
+    expect(text(<TransfersPage {...off} />)).toContain("Bank—");
   });
 
   test("each confirm shows the hit its own transfers took, the free ones going to the first made", () => {
@@ -109,7 +130,7 @@ describe("the server's week as the page's", () => {
     // Two free: the first confirm's one, and one of the second's two.
     const paid = read(withTransfers({ freeLeft: 0, hits: 1, hit: 6, confirms }));
     expect(paid.confirms.map((c) => [c.id, c.local, c.hit])).toEqual([["1", "Mon 6:02pm", 0], ["2", "Tue 9:10pm", 6]]);
-    expect(paid.confirms[1]!.moves).toEqual([{ out: "Faker", in: "ShowMaker" }, { out: "Bidi", in: "Faker" }]);
+    expect(paid.confirms[1]!.moves).toEqual([{ out: { name: "Faker", team: "T1" }, in: { name: "ShowMaker", team: "DK" } }, { out: { name: "Bidi", team: "KT" }, in: { name: "Faker", team: "T1" } }]);
     expect(read(withTransfers({ unlimited: true, confirms })).confirms.map((c) => c.hit)).toEqual([0, 0]);
   });
 
@@ -121,18 +142,17 @@ describe("the server's week as the page's", () => {
 
 describe("when Confirm is off", () => {
   const plan = swapSiwoo("kingen");
-  const block = (week: Partial<ServerWeek>, now: number) => html(<TransfersPage {...read(week)} initialPlan={plan} now={() => now} />).match(/transfers__block quiet">([^<]*)/)?.[1];
+  const block = (week: Partial<ServerWeek>, now: number) => html(<TransfersPage {...read(week)} initialPlan={plan} now={() => now} />).match(/save-bar__count">([^<]*)/)?.[1];
 
-  test("while next week loads, until its transfers open by the page's own clock", () => {
+  test("while next week loads, until its transfers open by the page's own clock, when the save bar counts the change again", () => {
     const opensAt = DEADLINE - 6 * 24 * MS_PER_HOUR;
     expect(block(withTransfers({ opensAt }), opensAt - MS_PER_MINUTE)).toBe(WORDS.loading);
-    expect(block(withTransfers({ opensAt }), opensAt)).toBeUndefined();
+    expect(block(withTransfers({ opensAt }), opensAt)).toBe(transfersReady(1));
   });
 
-  test("between the splits it says when they open, then to pick the new team first (spec/03)", () => {
+  test("between the splits it says when they open (spec/03)", () => {
     const opensAt = Date.UTC(2027, 6, 7, 7, 45);
-    expect(block({ startsAnew: true, deadline: opensAt + 14 * 24 * MS_PER_HOUR, ...withTransfers({ opensAt }) }, opensAt - MS_PER_HOUR)).toBe("Transfers open Wed 7 Jul 8:45am");
-    expect(block({ startsAnew: true }, DEADLINE - MS_PER_HOUR)).toBe(NEW_TEAM_FIRST);
+    expect(block({ startsAnew: true, deadline: opensAt + 14 * 24 * MS_PER_HOUR, ...withTransfers({ opensAt }) }, opensAt - MS_PER_HOUR)).toBe("Transfers open 7 Jul 8:45am");
   });
 });
 
@@ -146,7 +166,7 @@ test("each refusal says what didn't happen and why; one with no words is logged 
     savedOrRefused<Refusal>(async () => Promise.reject(new ConvexError({ ...refusal })), (rule) => refusedLine(rule, did, ZONE), FAILED[did]);
   expect(await refuse({ rule: "overBudget", bank: -1 })).toEqual({ refused: "Not confirmed. You're over budget." });
   expect(await refuse({ rule: "nothingToUndo" }, "undo")).toEqual({ refused: "Not undone. Your transfers have changed." });
-  expect(await refuse({ rule: "transfersLocked", opensAt: Date.UTC(2027, 6, 7, 7, 45) })).toEqual({ refused: "Not confirmed. Transfers open Wed 7 Jul 8:45am." });
+  expect(await refuse({ rule: "transfersLocked", opensAt: Date.UTC(2027, 6, 7, 7, 45) })).toEqual({ refused: "Not confirmed. Transfers open 7 Jul 8:45am." });
   expect(await refuse({ rule: "tooManyWrites", kind: "transfers", retryAt: Date.parse("2027-01-21T09:00:00Z") })).toEqual({ refused: "Not confirmed. Too many tries. Try again Thu 9:00am." });
   const logged = vi.spyOn(console, "error").mockImplementation(() => {});
   expect(await refuse({ rule: "noTransfers" })).toEqual({ refused: FAILED.confirm });

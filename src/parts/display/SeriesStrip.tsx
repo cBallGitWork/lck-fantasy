@@ -1,8 +1,9 @@
 import { seriesGo } from "../../paths";
 import { GoLink } from "../controls/GoLink";
 import { cx } from "../util/cx";
-import { bestOf, pointsOf } from "../text/figures";
-import { against } from "../words";
+import { bestOfWords, pointsOf } from "../text/figures";
+import { CARD_WORDS, VERSUS } from "../words";
+import { Crest } from "./Crest";
 import { LiveTag } from "./Tag";
 import "./SeriesStrip.css";
 
@@ -35,32 +36,54 @@ export function beyondStrip<R extends { week: number; day: string }>(rows: reado
   return rows.filter((r) => !shown.has(cellKey(r)));
 }
 
-/** A card's series strip: the last 3 with his points (`Live` while live), a 2px `--ink` rule, then the next 3, the first in `--ink`. Each cell opens its series. */
+/** A cell's first two lines: the week and day, then `v`, the other side's crest and its code. */
+function WhenAndWho({ s }: { s: StripSeries }) {
+  return (
+    <>
+      <span className="series-strip__day">
+        W{s.week} · {s.day}
+      </span>
+      <span className="series-strip__versus">
+        {VERSUS} <Crest team={s.opponent} size="crestCell" /> <b className="hover-line">{s.opponent}</b>
+      </span>
+    </>
+  );
+}
+
+/**
+ * A card's series strip (approved/player-card/, What binds 6): the last 3 with his points (`Live` while live), then the
+ * next 3 with their length written out where it is known, two halves under their heads with a heavy upright rule between. A cell is three
+ * lines, the week and day, `v` with the other side's crest and code, then its figure, and opens its series; the next
+ * series is heavy in full ink, the two after it quiet.
+ */
 export function SeriesStrip({ past, next }: { past: readonly StripPast[]; next: readonly StripNext[] }) {
   return (
     <div className="series-strip">
-      {past.map((s) => (
-        <GoLink key={cellKey(s)} go={seriesGo(s.id)} className="series-strip__cell hover-line">
-          <span className="series-strip__when quiet">
-            W{s.week} · {s.day}
-          </span>
-          <b className="series-strip__points num">
-            {pointsOf(s.points)}
-            {s.live && <LiveTag />}
-          </b>
-          <span className="series-strip__when quiet">{against([s.opponent])}</span>
-        </GoLink>
-      ))}
-      <span className="series-strip__now" />
-      {next.map((s, i) => (
-        <GoLink key={cellKey(s)} go={seriesGo(s.id)} className="series-strip__cell hover-line">
-          <span className="series-strip__when quiet">
-            W{s.week} · {s.day}
-            {s.bestOf !== undefined && ` · ${bestOf(s.bestOf)}`}
-          </span>
-          <span className={cx("series-strip__next num", i === 0 && "series-strip__next--first")}>{against([s.opponent])}</span>
-        </GoLink>
-      ))}
+      <section className="series-strip__half">
+        <h3 className="series-strip__head">{CARD_WORDS.last3}</h3>
+        <div className="series-strip__cells">
+          {past.map((s) => (
+            <GoLink key={cellKey(s)} go={seriesGo(s.id)} className="series-strip__cell">
+              <WhenAndWho s={s} />
+              <span className="series-strip__figure">
+                <b className="num">{pointsOf(s.points)}</b> {CARD_WORDS.pts}
+                {s.live && <LiveTag />}
+              </span>
+            </GoLink>
+          ))}
+        </div>
+      </section>
+      <section className="series-strip__half">
+        <h3 className="series-strip__head">{CARD_WORDS.next3}</h3>
+        <div className="series-strip__cells">
+          {next.map((s, i) => (
+            <GoLink key={cellKey(s)} go={seriesGo(s.id)} className={cx("series-strip__cell", i === 0 ? "series-strip__cell--first" : "series-strip__cell--later")}>
+              <WhenAndWho s={s} />
+              {s.bestOf !== undefined && <span className="series-strip__figure">{bestOfWords(s.bestOf)}</span>}
+            </GoLink>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

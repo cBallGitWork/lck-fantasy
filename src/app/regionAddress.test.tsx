@@ -56,13 +56,41 @@ test("in the LEC every link, money, season and server call is the LEC's, in its 
   const home = await site.htmlAt("/lec");
   expect(home).toContain('data-screen="home"');
   expect(home).toContain("--act:#FF5A1F;");
-  const links = [...home.matchAll(/ href="(\/[^"]*)"/g)].map(([, href]) => href);
+  // A link is an `<a>`: a shirt's drawing carries an address too, and is none.
+  const links = [...home.matchAll(/<a [^>]*href="(\/[^"]*)"/g)].map(([, href]) => href);
   expect(links).toContain("/lec");
   expect(links).toContain("/lec/pick-team");
-  expect(links.filter((href) => !/^\/lec(\/|$)/.test(href ?? ""))).toEqual([]);
+  // The one link out of the LEC is the top bar's switcher, to the other region.
+  expect(links.filter((href) => !/^\/lec(\/|$)/.test(href ?? ""))).toEqual(["/lck"]);
   const transfers = await site.htmlAt("/lec/transfers");
   expect(transfers).toContain("€");
   expect(transfers).not.toContain("₩");
+});
+
+test("a site that opens both regions draws the top bar's switcher, the region you are in marked; one region draws none", async () => {
+  const switcher = (html: string) => html.match(/<div class="top-bar__regions" role="group" aria-label="Region">(.*?)<\/div>/)?.[1] ?? "";
+  const links = (html: string) => [...switcher(html).matchAll(/<a href="([^"]*)" class="([^"]*)"( aria-current="true")?>.*?<\/svg>([^<]*)<\/a>/g)].map(([, href, classes, here, name]) => [href, name, classes, Boolean(here)]);
+  const lec = await (await siteAt("/lec", "lck,lec")).htmlAt("/lec");
+  expect(links(lec)).toEqual([
+    ["/lck", "LCK", "top-bar__region", false],
+    ["/lec", "LEC", "top-bar__region top-bar__region--on", true],
+  ]);
+  vi.resetModules();
+  const alone = await (await siteAt("/", "lec")).htmlAt("/");
+  expect(alone).toContain('class="top-bar"');
+  expect(switcher(alone)).toBe("");
+});
+
+test("the head figure's backdrop is the region's own: the LCK's two brush strokes, the LEC's slanted bands (plate.md, The look)", async () => {
+  const backdrop = (html: string) => html.match(/<svg class="[^"]*backdrop[^"]*"[^>]*>.*?<\/svg>/)?.[0] ?? "";
+  const lck = backdrop(await (await siteAt("/lck", "lck,lec")).htmlAt("/lck/points"));
+  expect(lck.match(/<mask /g)).toHaveLength(2);
+  expect(lck).not.toContain("<clipPath");
+  vi.resetModules();
+  const lec = backdrop(await (await siteAt("/lec", "lck,lec")).htmlAt("/lec/points"));
+  expect(lec).toContain("skewX(-20)");
+  expect(lec).not.toContain("<mask");
+  expect(lec.match(/<rect /g)?.length).toBeGreaterThan(20);
 });
 
 test("no LEC page shows hangul or a hangul banner, and its cheer is FIGHTING! (spec/16, The LEC)", async () => {

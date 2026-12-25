@@ -1,14 +1,14 @@
-import { FactMark, MeDot, RowPlayer } from "../../parts";
+import { cx, FactMark, RowPlayer, Yours } from "../../parts";
 import { MarkBadge } from "../../rift";
 import type { FactKind, Named } from "./types";
 import { FACT_WORD } from "./words";
 
-/** A player named in a row: his team's bar and code, then his name, `T1 Faker` (plate.md, Parts); the dot when he is yours. */
+/** A player named in a row: his team's bar and code, then his name, `T1 Faker` (plate.md, Parts); barred and lifted when he is yours. */
 export function Who({ who }: { who: Named }) {
   return (
-    <span className="home__who">
+    <span className={cx("home__who", who.mine && "yours")}>
       <RowPlayer team={who.team} name={who.name} />
-      {who.mine && <MeDot />}
+      {who.mine && <Yours />}
     </span>
   );
 }

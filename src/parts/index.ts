@@ -32,9 +32,10 @@ export { Field } from "./controls/Field";
 export { GoLink } from "./controls/GoLink";
 export { Hint } from "./display/Hint";
 export { LeaveGuard, LeaveSheet, leavesPage } from "./controls/LeaveGuard";
-export { LinkGo } from "./controls/LinkGo";
+export { GoWord, LinkGo } from "./controls/LinkGo";
 export { MainAction } from "./controls/MainAction";
-export { MeDot } from "./display/MeDot";
+export { Yours } from "./display/Yours";
+export { RegionBadge } from "./display/RegionBadge";
 export { BirthdayBanner } from "./display/BirthdayBanner";
 export { Cake } from "./display/Cake";
 export { Menu, type MenuItem } from "./controls/Menu";
@@ -43,10 +44,10 @@ export { plainOptions, Select } from "./controls/Select";
 export { ProviderMark } from "./display/ProviderMark";
 export {
   bestOf,
+  bestOfWords,
   count,
   gameNo,
   hitPts,
-  inOut,
   MINUS,
   NONE,
   oneDecimal,
@@ -68,12 +69,17 @@ export {
   type Score,
 } from "./text/figures";
 export { money, mToWon, formatWon, WON_PER_M } from "./text/money";
-export { browserZone, countdownFigures, countdownOf, momentIn, timeIn, type Countdown } from "./text/time";
+export { browserZone, countdownFigures, countdownFiguresIn, countdownOf, countdownText, momentIn, timeIn, type Countdown } from "./text/time";
 export { deadlineAt, untilChange, useDeadline, type DeadlineAt } from "./util/deadline";
 export { MoveMark, PriceMove, RankMove } from "./display/Move";
 export { RowPlayer } from "./display/RowPlayer";
 export { browserStorage, rememberedView, rememberView, VIEW_KEYS } from "./util/rememberedView";
 export { OutlinedKey } from "./controls/OutlinedKey";
+export { QuietKey, QuietMark } from "./controls/QuietKey";
+export { Backdrop } from "./frame/Backdrop";
+export { FootBar } from "./frame/FootBar";
+export { SaveBar } from "./frame/SaveBar";
+export { DeadlineHead } from "./frame/DeadlineHead";
 export { PageFrame } from "./frame/PageFrame";
 export { PageHead, type WeekNav } from "./frame/PageHead";
 export { Panel } from "./frame/Panel";
@@ -84,20 +90,20 @@ export { chooseOnKey, selectable } from "./util/selectable";
 export { sum } from "../../shared/sum";
 export { weekInPath, weekStarts, weekSteps } from "./util/weeks";
 export { SectionHead } from "./frame/SectionHead";
-export { SeriesList, type SeriesRow, type SeriesState } from "./display/SeriesList";
-export { SeriesPanel } from "./display/SeriesPanel";
+export { SeriesResult, type SeriesRow, type SeriesState } from "./display/SeriesResult";
+export { CardFixtures } from "./card/CardFixtures";
+export { CardHistory } from "./card/CardHistory";
+export { FullCard } from "./card/FullCard";
+export type { CardFacts, CardFixture, CardSeasons, CardSeries, SeasonLine } from "./card/types";
 export { beyondStrip, SeriesStrip, type StripNext, type StripPast } from "./display/SeriesStrip";
-export { CHEER_KINDS, Led, TruckHire } from "./display/Led";
 export { SideSection } from "./frame/SideSection";
-export { SideSponsor } from "./frame/SideSponsor";
-export { SponsorNote } from "./frame/SponsorNote";
 export { Empty, ErrorState, Loading } from "./display/States";
 export { NoSuchPage } from "./frame/NoSuchPage";
 export { Table, type Column } from "./display/Table";
 export { SheetKeys } from "./controls/SheetKeys";
 export { TabPanel, Tabs } from "./controls/Tabs";
 export { FinalTag, LiveTag, NotFinalTag, Tag } from "./display/Tag";
-export { TierMark, TierTag, type Standing } from "./display/TierMark";
+export { TierMark, TierTag, type SplitStanding, type Standing } from "./display/TierMark";
 export { TierCrest, tierInk } from "./display/TierCrest";
 export { Toast, useToast } from "./controls/Toast";
 export { Time } from "./display/Time";
@@ -106,21 +112,28 @@ export { ViewToggle } from "./controls/ViewToggle";
 export { WeekArrow, WeekStep } from "./controls/WeekArrow";
 export {
   against,
+  askBuff,
   BACK,
   BUFF_KEYS,
   captainHint,
+  CARD_EMPTY_TAB,
   CARD_WORDS,
   CHEER_KEY,
   CHEER_LABEL,
+  CHEER_KINDS,
   CHEER_WORD,
   CHEERS_RECEIVED,
   type CheerKind,
   CLOSE,
+  BREAK_WORDS,
+  DEADLINE,
   DIVISION_NUMERAL,
   DOT,
+  flexAs,
   eoOf,
   faceOff,
   HEADS,
+  LEAGUE_NAME,
   HINTS,
   PAGE_FAILED,
   playBuff,
@@ -128,6 +141,7 @@ export {
   SAVED_NEWS,
   SCORING_LINE,
   SEASON_OVER,
+  splitOver,
   SPONSOR_CHEER,
   TAG_WORD,
   teamFull,
@@ -135,10 +149,27 @@ export {
   FIGHTING,
   tierName,
   topping,
-  TRUCK_HIRE,
   VERSUS,
   weekLine,
   weekName,
   weekSeries,
   YOUR_TIME,
 } from "./words";
+// The new look's shared display parts (docs/design/approved/home/; issue 865).
+export { BenchRow } from "./display/BenchRow";
+export { CaptainMark, CaptainState } from "./display/CaptainMark";
+export { FigureRow } from "./display/FigureRow";
+export { ListRow } from "./display/ListRow";
+export { NewsStrip, type PlayerNews } from "./display/NewsStrip";
+export { OverallLine } from "./display/OverallLine";
+export { PlayerName } from "./display/PlayerName";
+export { SeriesMirror, type MirrorSeries, type MirrorStarter } from "./display/SeriesMirror";
+export { ShirtTile, takesPaleKeyline } from "./display/ShirtTile";
+export { StarterSlot, type SlotSeries, type SlotState } from "./display/StarterSlot";
+export { EmptySlot } from "./display/EmptySlot";
+export { SwapIcon, SwapMark } from "./display/SwapMark";
+export { CardFigureRow, CardHeadline, ShortCard, type ShortCardNext, type ShortCardRow, type ShortCardSeries } from "./display/ShortCard";
+export { FootPlayer } from "./display/FootPlayer";
+export { WarningBar } from "./display/WarningBar";
+export { WarningTriangle } from "./display/WarningTriangle";
+export { CAPTAIN_MARK, seriesSaid, starterSaid } from "./words";

@@ -20,7 +20,7 @@ export interface Follows {
   blocks: Block[];
 }
 
-type FollowProblem =
+export type FollowProblem =
   | { rule: "followSelf" }
   | { rule: "alreadyAsked"; accepted: boolean }
   | { rule: "blocked" }

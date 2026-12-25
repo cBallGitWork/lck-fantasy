@@ -8,6 +8,7 @@ import { now } from "../admin/clock";
 import { deadlinePassed, findGameweek, gameweeksOf } from "../gameweeks/gameweek";
 import { competitionFields, gameweekState, pricedPick } from "../schema";
 import { seasonSettings, split, splitPriceLine, stage } from "./seasonSettings";
+import { keepSettings, keptSettings, type RanUnder } from "./gameweekSettings";
 import type { Prices } from "../squads/budget";
 import { pickKey, type Pick, type Roster } from "../squads/squad";
 import { headCoachOf } from "./teams";
@@ -20,6 +21,8 @@ const seasonFile = v.object({
   madeUp: v.boolean(),
   competition: v.object(competitionFields),
   year: v.number(),
+  /** How many splits the season has, those with no dates yet counted; unset where `splits` holds them all. Read by the pages, not stored. */
+  splitCount: v.optional(v.number()),
   splits: v.array(split),
   settings: seasonSettings,
   stages: v.optional(v.array(stage)),
@@ -149,17 +152,21 @@ async function upsertGameweeks(ctx: MutationCtx, season: Id<"seasons">, data: Se
     const fields = { season, number, split, deadline: utcMs(deadline), state, stage };
     const existing = await findGameweek(ctx, season, number);
     if (existing === null) {
-      await ctx.db.insert("gameweeks", { ...fields, ranUnder: fresh });
+      await ctx.db.insert("gameweeks", fields);
+      await keepSettings(ctx, season, number, fresh);
       continue;
     }
     // Read only on a reload: a sim's season is first loaded before its clock starts.
     at ??= await now(ctx);
     const closed = deadlinePassed(existing.deadline, at);
+    const kept = closed ? ((await keptSettings(ctx, existing)) ?? before ?? fresh) : fresh;
     await ctx.db.patch(existing._id, {
       ...fields,
       state: laterState(existing.state, state),
-      ...(closed ? { deadline: existing.deadline, ranUnder: existing.ranUnder ?? before ?? fresh } : { ranUnder: fresh }),
+      ...(closed ? { deadline: existing.deadline } : {}),
+      ranUnder: undefined,
     });
+    await keepSettings(ctx, season, number, kept);
   }
 }
 
@@ -172,13 +179,6 @@ const STATE_ORDER: readonly GameweekState[] = gameweekState.members.map((member)
  *  one's points never move (spec/10, Stages and their settings). */
 const laterState = (stored: GameweekState, file: GameweekState): GameweekState =>
   STATE_ORDER.indexOf(file) > STATE_ORDER.indexOf(stored) ? file : stored;
-
-/** A gameweek's settings and stages: its season's until its deadline, then those it kept (spec/10). */
-type RanUnder = { settings: Doc<"seasons">["settings"]; stages?: Doc<"seasons">["stages"] };
-
-/** The settings `gameweek` runs under; its season's on a row stored before gameweeks kept theirs (#533). */
-export const settingsOf = (season: Doc<"seasons">, gameweek: Doc<"gameweeks">): RanUnder =>
-  gameweek.ranUnder ?? { settings: season.settings, stages: season.stages };
 
 /**
  * The file's prices stored, each in place by pick and gameweek. The file is the truth for its own rows

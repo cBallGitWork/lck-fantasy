@@ -4,13 +4,13 @@
 import { BEST_OF, CAPTAIN_MULTIPLIER, COMPETITION, countedGames, EVERYONE, MY_PLAYERS, PICK_TEAM_SQUAD, playedIn, playerId, seriesPoints, TEAMS, weekGamesOf, type Kda, type LineWord, type Series, type TeamCode } from "../../fixtures/week3";
 import { ROSTERS } from "../../fixtures/rosters";
 import { seriesById } from "../../fixtures/series";
-import { bestOf } from "../../parts";
 import { sum } from "../../../shared/sum";
 import { gameWon } from "./games";
 import { isBench, ROLE_KEYS, type RoleKey } from "../../rift";
 import type { CoachCell, GameCell, Person, PlayedSeries, PlayerLine, Roster, SeriesWhen } from "./types";
+import { bestOfGames } from "./words";
 
-const FORMAT = bestOf(BEST_OF);
+const FORMAT = bestOfGames(BEST_OF);
 /** Where VOD links go until #36 fetches each game's own (spec/12). */
 export const VOD = "https://lolesports.com/vods";
 

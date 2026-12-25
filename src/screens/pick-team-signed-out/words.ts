@@ -1,34 +1,39 @@
 // The front door's words, named once. Every word a player reads on this screen lives here.
 
-import { against, FIGHTING, HEADS } from "../../parts";
+import { FIGHTING, HEADS } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { LIST_WORDS, SQUAD_WORDS } from "../../rift";
+import { opensOn } from "../transfers/words";
 
 export const WORDS = {
   title: SCREEN_NAME.createTeam,
-  hangul: "스쿼드 선택",
   picked: "Picked",
   bank: HEADS.bank,
   teamCap: "Team cap",
-  view: HEADS.view,
-  listView: LIST_WORDS.listView,
   reset: "Reset",
   autoFill: "Auto-fill",
   save: SQUAD_WORDS.save,
+  /** The row of seven, for a screen reader. */
+  starters: "Starters",
   bench: HEADS.bench,
-  /** An empty bench place's name; an empty Flex is named Flex, as Pick Team names the slot. */
+  /** Over the empty seven on a phone, between the splits. */
+  squad: "Squad",
+  /** What an empty Flex or bench place takes; an empty Flex is named Flex, as Pick Team names the slot. */
   anyRole: "Any role",
   players: LIST_WORDS.players,
   allRoles: LIST_WORDS.allRoles,
-  search: LIST_WORDS.search,
+  search: "Search a player",
   all: LIST_WORDS.all,
   noPlayers: LIST_WORDS.noPlayers,
   role: HEADS.role,
-  player: HEADS.player,
-  price: HEADS.price,
-  pts: HEADS.pts,
-  owned: HEADS.owned,
-  next: HEADS.next,
+  /** The list's two pickers, each its name over its choice. */
+  sort: "Sort",
+  team: "Team",
+  /** A row's figures: `50 pts`, `29% owned`. */
+  pts: "pts",
+  owned: "owned",
+  /** The bar at the window's foot, for a screen reader. */
+  saveLabel: "Save",
   pick: "Pick",
   remove: "Remove",
   /** The news once a pick goes in: `Zeus added`. */
@@ -66,9 +71,6 @@ export const WORDS = {
   privacy: SCREEN_NAME.privacy,
 } as const;
 
-/** `v KT`: a team's next opponent; nothing when it has none. */
-export const nextAgainst = (opponent: string | undefined) => (opponent ? against([opponent]) : "");
-
 /** `5 to pick`: why Save team is off. */
 export const toPick = (left: number) => `${left} to pick`;
 
@@ -89,6 +91,18 @@ export const SIGN_IN_FAILED = "Couldn't sign in. Try again. Your squad is kept i
 
 /** `Baron Steal FC is in. 화이팅!`, in the LEC `Baron Steal EU is in. FIGHTING!`: the one cheer on Save team (spec/09, spec/16). */
 export const joinedCheer = (teamName: string) => `${teamName.trim()} is in. ${FIGHTING}`;
+
+/** Why the server refused a new split's team, by its rule (convex/squads/weekStore.ts); the squad stays picked. Any other rule is a squad it can't take. */
+export const NEW_TEAM_REFUSED = {
+  signedOut: "Not saved. Log in again, then save.",
+  deadlinePassed: "Not saved. The deadline has passed.",
+  loading: "Not saved. Next week is loading.",
+  notOpen: "Not saved. This week isn't open yet.",
+  teamSaved: "Not saved. You've already saved a team for this split.",
+} as const;
+/** `Not saved. Transfers open 7 Jul 8:45am.`: between the splits. */
+export const notSavedTill = (when: string) => `Not saved. ${opensOn(when)}.`;
+export const CHECK_SQUAD = "Not saved. Check your squad and try again.";
 
 /** Why the server refused Save team, by its rule (convex/signIn/store.ts). The squad stays kept, unless
  *  the account already has a team: then the page takes it to Pick Team (spec/09, Signing in again). */

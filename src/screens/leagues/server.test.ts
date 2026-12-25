@@ -9,7 +9,7 @@ import { overallTier } from "../../../convex/leagues/tiers";
 import { TIER_CUTOFFS } from "../../../shared/region";
 import { HEADS } from "../../parts";
 import { leagueName } from "../../server/leagues";
-import { groupArg, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, summaryOf, viewOf } from "./server";
+import { groupArg, PAGE_CUT, pageOf, pageWithMe, refusalLine, rowsOf, scoringWeekOf, SERVER_TABS, splitOf, splitRowOf, summaryOf, viewOf, tierPicksRows, withCaptains } from "./server";
 import { atCap, WORDS } from "./words";
 
 const id = <T extends "leagues" | "entries">(s: string) => s as Id<T>;
@@ -35,6 +35,47 @@ const overall: MyLeague = { id: id("overall"), kind: "overall", size: 100 };
 const pub: MyLeague = { id: id("pub"), kind: "private", name: "Pub League", code: "PUB-7K2Q", startGameweek: 1, maker: true, size: 12 };
 
 afterEach(() => vi.restoreAllMocks());
+
+describe("your split's row under Overall's (spec/08, Overall tiers)", () => {
+  const SPLIT_2 = { name: "Split 2", rank: 31, move: 2 };
+  const opens = () => ({ openTab: vi.fn(), showAll: vi.fn(), goTo: vi.fn() });
+  const rowAt = (leagueId: string, tab: string, does = opens()) => splitRowOf([overall, pub], SPLIT_2, { leagueId, tab }, does)!;
+
+  test("your rank there, out of everyone on Overall; none in the first split, or before Overall is read", () => {
+    expect(rowAt("pub", HEADS.season)).toMatchObject({ ...SPLIT_2, size: 100, open: false });
+    expect(splitRowOf([overall], undefined, { leagueId: "overall", tab: HEADS.season }, opens())).toBeUndefined();
+    expect(splitRowOf([pub], SPLIT_2, { leagueId: "pub", tab: HEADS.season }, opens())).toBeUndefined();
+  });
+
+  test("marked open only on Overall's tab for that split", () => {
+    expect(rowAt("overall", "Split 2").open).toBe(true);
+    expect(rowAt("overall", HEADS.season).open).toBe(false);
+    expect(rowAt("pub", "Split 2").open).toBe(false);
+  });
+
+  test("pressed on Overall, it opens the split's tab on everyone's table and stays put, so the tab isn't lost", () => {
+    const does = opens();
+    rowAt("overall", HEADS.season, does).onOpen();
+    expect(does.openTab.mock.calls).toEqual([["overall", "Split 2"]]);
+    expect(does.showAll.mock.calls).toEqual([["overall"]]);
+    expect(does.goTo).not.toHaveBeenCalled();
+  });
+
+  test("pressed on another league, it opens the same and goes to Overall", () => {
+    const does = opens();
+    rowAt("pub", HEADS.season, does).onOpen();
+    expect(does.openTab.mock.calls).toEqual([["overall", "Split 2"]]);
+    expect(does.showAll.mock.calls).toEqual([["overall"]]);
+    expect(does.goTo.mock.calls).toEqual([["overall"]]);
+  });
+
+  test("Overall's own row goes back to the season's tab and leaves the group alone", () => {
+    const does = opens();
+    rowAt("overall", "Split 2", does).onSeason();
+    expect(does.openTab.mock.calls).toEqual([["overall", SERVER_TABS.seasonTab]]);
+    expect(does.showAll).not.toHaveBeenCalled();
+  });
+});
 
 describe("the list", () => {
   test("spec/08: Overall, a country, `T1 supporters` and a private league, each by its name", () => {
@@ -79,11 +120,11 @@ describe("a table", () => {
     expect(() => splitOf("Split 9")).toThrow();
   });
 
-  test("spec/08: rows carry the manager's flag and a tier on Overall's season table only; no Captain until the server reads one", () => {
+  test("spec/08: rows carry the manager's flag and a tier on Overall's season table only; no Captains until they are read", () => {
     const read = table({ kind: "overall" }, [row(1, true), row(2)]);
     const [first] = rowsOf(read, true);
-    expect(first).toMatchObject({ rank: 1, team: "Team 1", manager: "", country: "United Kingdom", managerId: "e1", mine: true, tier: overallTier(1, 2, TIER_CUTOFFS) });
-    expect(first).not.toHaveProperty("captain", expect.anything());
+    expect(first).toMatchObject({ rank: 1, team: "Team 1", country: "United Kingdom", managerId: "e1", mine: true, tier: overallTier(1, 2, TIER_CUTOFFS) });
+    expect(first).not.toHaveProperty("captains");
     expect(rowsOf(read, false)[0]?.tier).toBeUndefined();
   });
 
@@ -99,6 +140,28 @@ describe("a table", () => {
     expect(pageWithMe([], 50)).toBe(1);
   });
 
+  test("spec/08: a page's Captains join its rows, both under Double Captain, none for a manager with no team; unread, the page stays as it is", () => {
+    const page = pageOf(rowsOf(table({ kind: "overall" }, [row(1), row(2), row(3)]), false), 1, PAGE_CUT);
+    const [faker, peyz] = [{ team: "T1", name: "Faker" }, { team: "T1", name: "Peyz" }];
+    const entry = (rank: number) => row(rank).entry;
+    const read = [{ entry: entry(1), captains: [faker, peyz] }, { entry: entry(2), captains: [faker] }, { entry: entry(3), captains: [] }];
+    expect(withCaptains(page, read).runs[0]?.map((r) => r.captains)).toEqual([[faker, peyz], [faker], []]);
+    for (const none of [null, undefined]) expect(withCaptains(page, none)).toBe(page);
+  });
+
+  test("spec/08: the tier panel's rows name each Captain and mark your tier; none before the count", () => {
+    const buff = { name: "Double Captain", effect: "doubleCaptain" as const, share: 9 };
+    const rows = [
+      { tier: "challenger" as const, managers: 4, captain: { team: "GEN", role: "mid" as const, handle: "Chovy", share: 61 }, buff },
+      { tier: "iron" as const, managers: 0, captain: null, buff: null },
+    ];
+    expect(tierPicksRows({ rows, mine: "iron" })).toEqual([
+      { tier: "challenger", captain: { player: { team: "GEN", name: "Chovy" }, share: 61 }, buff, mine: false },
+      { tier: "iron", captain: null, buff: null, mine: true },
+    ]);
+    for (const none of [null, undefined]) expect(tierPicksRows(none)).toEqual([]);
+  });
+
   test("spec/08: a visitor reads a private league with no code; a member gets the code", () => {
     const visiting = viewOf("pub", table({ kind: "private", name: "Pub League", startGameweek: 1, role: "visitor" }, [row(1)]), HEADS.season, undefined, []);
     expect(visiting).toMatchObject({ kind: "private", role: "visitor", code: "", name: "Pub League", week: 3, deadlinePassed: true });
@@ -109,7 +172,7 @@ describe("a table", () => {
   test("spec/08: a league still to start says the week it starts and that week's day; with no table, the Week column waits", () => {
     const starts = [scoringWeekOf({ gameweek: 4, deadline: Date.UTC(2027, 0, 20, 7, 45) }, "Europe/London")];
     const view = viewOf("new", table({ kind: "private", name: "Office Rift", startGameweek: 4, role: "maker", code: "OFF-9R3D" }, [], null), HEADS.season, undefined, starts);
-    expect(view).toMatchObject({ deadlinePassed: false, tables: {}, startsOn: { week: 4, starts: "Wed 20 Jan" } });
+    expect(view).toMatchObject({ deadlinePassed: false, tables: {}, startsOn: { week: 4, starts: "20 Jan" } });
   });
 
   test("spec/08, Legend and Rise: Overall opens on the group the server read, and a group's rows carry Split 2's points under its own column", () => {

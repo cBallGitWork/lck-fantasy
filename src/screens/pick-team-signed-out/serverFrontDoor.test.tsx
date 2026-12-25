@@ -6,24 +6,27 @@ import { ConvexError } from "convex/values";
 import type { EffectCallback } from "react";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { PATHS } from "../../paths";
-import { NO_SIGN_IN, SignInProvider, teamFull } from "../../parts";
+import { browserZone, momentIn, NO_SIGN_IN, SignInProvider, teamFull } from "../../parts";
+import { MS_PER_DAY, MS_PER_MINUTE } from "../../../shared/time";
 import { expectInOrder, htmlAt, htmlOn, noop, plain, routerAt } from "../../testing/render";
 import { denyStorage, keptStorage, stubStorage } from "../../testing/storage";
+import { SCHEDULE, WEEK } from "../../testing/serverWeek";
 import { COMPETITION_ID, NAME_MAX, PLAYERS, RULES } from "./fixtures";
 import type { FrontDoorProps } from "./FrontDoor";
-import { GUEST_SQUAD_KEY, INVITE_KEY, keepGuestSquad, readGuestSquad } from "./guestSquad";
+import { GUEST_SQUAD_KEY, GUEST_TEAM_KEY, INVITE_KEY, keepGuestSquad, keepGuestTeam, readGuestSquad } from "./guestSquad";
 import { FrontDoorScreen } from "./index";
 import { autoFilled, EMPTY_SQUAD, pickOf, stillListed, type GuestPlayer } from "./pick";
-import { WORDS } from "./words";
+import { overAtToday, WORDS } from "./words";
 
-const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, hasTeam: undefined as boolean | undefined, save: vi.fn() }));
+const server = vi.hoisted(() => ({ frontDoor: undefined as unknown, between: null as unknown, week: null as unknown, schedule: undefined as unknown, hasTeam: undefined as boolean | undefined, save: vi.fn(), saveSplit: vi.fn() }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
   useQuery: (query: FunctionReference<"query">, args: unknown) => {
     if (args === "skip") return undefined;
-    return getFunctionName(query).endsWith(":hasTeam") ? server.hasTeam : server.frontDoor;
+    const name = getFunctionName(query);
+    return name.endsWith(":hasTeam") ? server.hasTeam : name.endsWith(":betweenSplits") ? server.between : name.endsWith(":myWeek") ? server.week : name.endsWith(":weekSchedule") ? server.schedule : server.frontDoor;
   },
-  useMutation: () => server.save,
+  useMutation: (mutation: FunctionReference<"mutation">) => (getFunctionName(mutation).endsWith(":saveSplitTeam") ? server.saveSplit : server.save),
 }));
 
 // What the page last gave the front door, so a test can press Save team.
@@ -52,6 +55,7 @@ afterAll(() => vi.unstubAllEnvs());
 
 /** What `frontDoor` answers with these players listed. */
 const reads = (players: readonly GuestPlayer[]) => ({
+  simNow: null as number | null,
   split: "Split 1",
   gameweek: 4,
   deadline: Date.UTC(2027, 0, 20, 7, 45),
@@ -71,7 +75,11 @@ beforeEach(() => {
   stubStorage(browser);
   keepGuestSquad(browser, COMPETITION_ID, FULL);
   server.frontDoor = reads(PLAYERS);
+  server.schedule = SCHEDULE;
   server.hasTeam = undefined;
+  server.between = null;
+  server.week = WEEK;
+  server.saveSplit.mockReset().mockResolvedValue({ bank: 0, captain: "Faker" });
   server.save.mockReset().mockResolvedValue(null);
 });
 
@@ -88,6 +96,143 @@ function open(signedIn = false, router = routerAt(PATHS.createTeam)) {
 }
 
 const SAVE_OFF = new RegExp(`disabled="">${WORDS.save}`);
+
+// Spec/03 (Craig, 24 and 25 Dec 2026): a new split wipes every team, and its manager picks the next one here, as at sign-up.
+describe("a new split's team", () => {
+  const ANEW = { ...WEEK, gameweek: 12, split: 2, startsAnew: true, transfers: { ...WEEK.transfers, unlimited: true, opensSplit: true } };
+  beforeEach(() => {
+    server.hasTeam = true;
+    server.week = ANEW;
+  });
+
+  test("a manager with none is kept here, under his own team name, and not asked to sign up or in again", () => {
+    const { markup, navigate } = open(true);
+    afterRender();
+    expect(navigate).not.toHaveBeenCalled();
+    const out = plain(markup);
+    expectInOrder(out, ["Sam's Nine", "Pick your squad", "Picked", "Auto-fill"]);
+    expect(out).not.toMatch(/Your team|Log in/);
+  });
+
+  test("Save team sends his nine for that week, and forgets the kept squad", async () => {
+    open(true);
+    expect(await door.props!.newTeam!.onSave(FULL)).toEqual({ saved: true });
+    expect(server.saveSplit).toHaveBeenCalledWith(expect.objectContaining({ gameweek: 12, squad: FULL }));
+    expect(server.save).not.toHaveBeenCalled();
+    expect(browser.getItem(GUEST_SQUAD_KEY)).toBeNull();
+  });
+
+  test("a refusal says why, and the squad stays kept", async () => {
+    server.saveSplit.mockRejectedValue(new ConvexError({ rule: "overBudget", bank: -300_000 }));
+    open(true);
+    expect(await door.props!.newTeam!.onSave(FULL)).toEqual({ refused: overAtToday("₩0.3m") });
+    expect(browser.getItem(GUEST_SQUAD_KEY)).not.toBeNull();
+  });
+
+  test("still his to pick in the hour after a missed deadline, but not while the break's transfers are shut", () => {
+    const opensAt = Date.UTC(2027, 6, 7);
+    server.week = { ...ANEW, transfers: { ...ANEW.transfers, opensAt, opensSplit: false } };
+    expect(plain(open(true).markup)).toContain("Auto-fill");
+    server.week = { ...ANEW, transfers: { ...ANEW.transfers, opensAt } };
+    effects.length = 0;
+    const { navigate } = open(true);
+    afterRender();
+    expect(navigate).toHaveBeenCalledWith({ to: PATHS.pickTeam });
+  });
+
+  test("the budget has the stage's raise in it, and none with the budget off", () => {
+    server.week = { ...ANEW, rules: { ...ANEW.rules, raise: 2_000_000 } };
+    open(true);
+    expect(door.props!.rules.budget).toBe(RULES.budget! + 2_000_000);
+    server.week = { ...ANEW, rules: { ...ANEW.rules, raise: null } };
+    open(true);
+    expect(door.props!.rules.budget).toBeNull();
+  });
+});
+
+// Spec/09: between the splits nobody can pick a team or make an account (approved/between-splits/, The front door).
+describe("between the splits", () => {
+  const OPENS = Date.UTC(2027, 6, 7, 7, 45);
+  const BETWEEN = { simNow: OPENS - 9 * MS_PER_DAY, split: 1, name: "Split 1", gameweek: 11, next: { split: 2, name: "Split 2", opensAt: OPENS, deadline: OPENS + 14 * MS_PER_DAY }, teams: [{ id: "t1", code: "T1" }, { id: "gen", code: "GEN" }] };
+
+  test("it says when picking opens, and offers nothing to pick or save", () => {
+    server.between = BETWEEN;
+    const { markup } = open();
+    expectInOrder(plain(markup), ["Split 1 is over", "Picking opens", momentIn(OPENS, browserZone(), { date: true, dayName: false }), "9d", "Your team", "T1", "GEN", "LCK 2027 Split 2", "First deadline", "Squad", "Bench"]);
+    expect(plain(markup)).not.toMatch(/Pick your squad|Auto-fill|Save team|Transfers open/);
+    expect(markup.match(/empty-slot--shut/g)).toHaveLength(9);
+  });
+
+  test("it works with no dates out, when there is nobody on sale to read", () => {
+    server.between = { ...BETWEEN, next: null };
+    server.frontDoor = null;
+    const out = plain(open().markup);
+    expectInOrder(out, ["Split 1 is over", "LCK 2027", "Your team", "T1"]);
+    expect(out).not.toMatch(/Picking opens|First deadline/);
+  });
+
+  test("the team chosen is kept in the browser for sign-up, and marked when the page opens again", () => {
+    server.between = BETWEEN;
+    keepGuestTeam(browser, "gen");
+    expect(open().markup).toMatch(/aria-pressed="true"[^>]*>(?:(?!<button).)*GEN/);
+  });
+});
+
+// A tester on the old page (24 Dec 2026): a deadline with no date or countdown.
+describe("the head's deadline on the server", () => {
+  const LEFT = (9 * 60 + 45) * MS_PER_MINUTE;
+
+  test("it shows the deadline's day and time, and counts down by the sim's clock on the sim", () => {
+    const read = reads(PLAYERS);
+    server.frontDoor = { ...read, simNow: read.deadline - LEFT };
+    const { markup } = open();
+    expectInOrder(plain(markup), ["Pick your squad", "Split 1 Week 4", "Deadline", momentIn(read.deadline, browserZone()), "9h 45m"]);
+    expect(momentIn(read.deadline, "Europe/London")).toBe("Wed 7:45am");
+  });
+
+  test("on the real site it counts down by the real time", () => {
+    const read = reads(PLAYERS);
+    const clock = vi.spyOn(Date, "now").mockReturnValue(read.deadline - LEFT - MS_PER_MINUTE);
+    expect(plain(open().markup)).toContain("9h 46m");
+    clock.mockRestore();
+  });
+});
+
+describe("the week's series on the server (What binds 7 and 11)", () => {
+  test("a team's opponents show in the list, in the order played, and in a picked slot with their days", () => {
+    keepGuestSquad(browser, COMPETITION_ID, EMPTY_SQUAD);
+    expect(plain(open().markup)).toMatch(/T1 Faker[^+]*?owned v KT, HLE/);
+    const keria = PLAYERS.find((p) => p.name === "Keria")!;
+    keepGuestSquad(browser, COMPETITION_ID, { starters: [{ slot: "support", pick: pickOf(keria) }], bench: [] });
+    expectInOrder(plain(open().markup), ["T1 Keria", "Wed v KT", "Sat v HLE"]);
+  });
+
+  test("the page waits for them, so a row doesn't change as they come", () => {
+    server.schedule = undefined;
+    expect(open().markup).toContain(`aria-label="${WORDS.loading}"`);
+  });
+});
+
+describe("the favourite team kept in this browser (spec/09, Signing up)", () => {
+  const TEAMS = [{ id: "teams:1", code: "T1" }, { id: "teams:2", code: "GEN" }];
+
+  test("picked at the front door, it is kept, and still chosen when a sign-in comes back", () => {
+    server.frontDoor = { ...reads(PLAYERS), teams: TEAMS };
+    keepGuestSquad(browser, COMPETITION_ID, EMPTY_SQUAD);
+    expect(open().markup).not.toContain("pick-team-signed-out__team--on");
+    door.props!.onFavourite!("teams:2");
+    expect(browser.getItem(GUEST_TEAM_KEY)).toBe("teams:2");
+    expect(open().markup).toMatch(/pick-team-signed-out__team--on" aria-pressed="true">.*?GEN</);
+  });
+
+  test("an account that has a team drops it with the guest squad", () => {
+    browser.setItem(GUEST_TEAM_KEY, "teams:2");
+    server.hasTeam = true;
+    open(true);
+    afterRender();
+    expect(browser.getItem(GUEST_TEAM_KEY)).toBeNull();
+  });
+});
 
 describe("a kept squad against the server's list (spec/09, Picking as a guest; #695)", () => {
   test("everyone still listed: all nine come back, and Save team is on", () => {
@@ -121,7 +266,7 @@ describe("a kept squad against the server's list (spec/09, Picking as a guest; #
     test("Save team is off, saying why, as the server would refuse it", () => {
       server.frontDoor = reads(moved);
       const { markup } = open();
-      expectInOrder(plain(markup), ["Picked 9 / 9", `Team cap NEW ${cap + 1} / ${cap}`, teamFull(cap, "NEW")]);
+      expectInOrder(plain(markup), ["Picked 9 / 9", "Team cap", `NEW ${cap + 1} / ${cap}`, teamFull(cap, "NEW")]);
       expect(markup).toMatch(SAVE_OFF);
     });
 

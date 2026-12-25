@@ -94,7 +94,7 @@ export function teammatesOf(stats: SeasonStats, team: string) {
     .filter((pick) => pick.teamId === team && pick.role !== "coach")
     .map((pick) => {
       const season = seasons.get(pickKey(pick));
-      return { key: pickKey(pick), role: RIFT_SLOT_OF[pick.role], name: pick.name, priceM: inM(pick.won), points: season && season.games > 0 ? season.points : null, ownedPct: ownedPctOf(pick) };
+      return { key: pickKey(pick), id: pageId(pick), role: RIFT_SLOT_OF[pick.role], name: pick.name, priceM: inM(pick.won), points: season && season.games > 0 ? season.points : null, ownedPct: ownedPctOf(pick) };
     });
 }
 

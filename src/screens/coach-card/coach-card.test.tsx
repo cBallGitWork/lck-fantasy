@@ -7,12 +7,12 @@ import { PATHS } from "../../paths";
 import { ROLE_KEYS } from "../../rift";
 import { expectInOrder, html, htmlAt, noop, plain, text } from "../../testing/render";
 import { CoachCard } from "./CoachCard";
-import { EMPTY_TAB, WORDS } from "./words";
+import { EMPTY_TAB, TABS, WORDS } from "./words";
 import { FROM_PICK_TEAM, FROM_POINTS, WEEK4_BEFORE_SERIES } from "./fixtures";
 import { CoachCardPage, FIRST_TAB, TRANSFER_OUT } from "./index";
 import type { CoachCardData, CoachFrom, CoachTab } from "./types";
 
-const card = (data: CoachCardData, from: CoachFrom, tab: CoachTab) => <CoachCard data={data} from={from} tab={tab} onTab={noop} />;
+const card = (data: CoachCardData, from: CoachFrom, tab: CoachTab) => <CoachCard data={data} from={from} initialTab={tab} />;
 
 describe("the page", () => {
   test("is the coach-card screen: the card over the page, opened on the picture's tab", () => {
@@ -22,16 +22,18 @@ describe("the page", () => {
     expect(out).toMatch(/aria-current="page"[^>]*>Pick Team/);
     expect(out).toMatch(/aria-selected="true"[^>]*>History</);
     expect(FIRST_TAB).toEqual({ pickTeam: "History", points: "This week" });
-    expect(out).toContain("Coach kkOma");
+    expect(out).toMatch(/<div class="modal__box modal__box--full" role="dialog" aria-modal="true" aria-label="T1 kkOma">/);
   });
 
-  test("his hangul name is read as Korean (plate.md, Accessibility; UI-353)", () => {
-    expect(html(card(FROM_PICK_TEAM, "pickTeam", "History"))).toContain(`lang="ko">${FROM_PICK_TEAM.head.hangul}</span>`);
+  test("shows no hangul: his name is his team's bar, code and name (plate.md, Never 1 and Rules 4; UI-353)", () => {
+    const out = html(card(FROM_PICK_TEAM, "pickTeam", "History"));
+    expect(out).not.toMatch(/[\u3131-\u318E\uAC00-\uD7A3]/);
+    expect(out).toMatch(/<h1 class="short-card__name"><i class="team-bar team-bar--wide"[^>]*><\/i><span class="short-card__team">T1<\/span> <span class="short-card__handle">kkOma<\/span>/);
   });
 
   test("a season of one game reads 1 game", () => {
     const one = { ...FROM_PICK_TEAM, season: { ...FROM_PICK_TEAM.season, games: 1 } };
-    expect(text(card(one, "pickTeam", "History"))).toContain("Season1 game");
+    expect(text(card(one, "pickTeam", "History"))).toContain("Season 1 game");
   });
 
   test("Sell opens Transfers with the coach sold, his slot picked for the list to fill", async () => {
@@ -39,12 +41,12 @@ describe("the page", () => {
     expect(TRANSFER_OUT).toBe("/transfers?sell=coach");
     const sold = await htmlAt(TRANSFER_OUT);
     expect(sold).toContain('aria-label="Restore kkOma"');
-    expect(sold).toMatch(/aria-pressed="true"[^>]*>Coach</);
+    expect(sold).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>).)*<\/svg>Coach</);
     const unsold = await htmlAt(PATHS.transfers);
-    expect(unsold).not.toContain("transfers__empty");
+    expect(unsold).not.toContain("empty-slot--sold");
     // Nothing confirmed yet at the preview's moment: no confirm line.
     expect(plain(unsold)).not.toContain("Siwoo ₩11.5m → Kingen ₩6.5m");
-    expect(await htmlAt("/transfers?sell=nobody")).not.toContain("transfers__empty");
+    expect(await htmlAt("/transfers?sell=nobody")).not.toContain("empty-slot--sold");
   });
 
   test("from Points, opens on This week with Points marked", () => {
@@ -74,7 +76,8 @@ test("each series in Fixtures and History opens its page (spec/12, Series page: 
   /** The series the tab's own rows open, without the strip's above it. */
   const opened = (data: CoachCardData, tab: CoachTab) => [...html(card(data, "points", tab)).split('role="tabpanel"')[1]!.matchAll(/href="\/series\/([^"]+)"/g)].map((m) => m[1]);
   expect(opened(FROM_POINTS, "Fixtures")).toEqual(T1_FIXTURES.slice(3).map((s) => s.id));
-  expect(opened(FROM_POINTS, "History")).toEqual([LIVE_SERIES_ID, ...T1_PLAYED.slice(2).map((s) => s.id)]);
+  expect(opened(FROM_POINTS, "History")).toEqual([...[...T1_PLAYED].reverse().map((s) => s.id), LIVE_SERIES_ID]);
+  expect(opened(FROM_POINTS, "This week")).toEqual(["w3-wed-1", LIVE_SERIES_ID]);
 });
 
 describe("a tab without data", () => {
@@ -88,209 +91,154 @@ describe("a tab without data", () => {
   });
 });
 
+/** The head, then the strip and the tabs; and the rail, after the open tab. */
+const HEAD = ["T1", "kkOma", "Coach", "Kim Jeong-gyun", "₩7.0m", "₩0.5m", "Season", "1st", "Among 10 coaches", "34"];
+const STRIP = ["Last 3 series", "W2 · Fri", "BFX", "8", "pts", "W3 · Wed", "HLE", "8", "pts", "W3 · Sat", "DK", "2", "pts", "Live", "Next 3 series", "W4 · Wed", "KT", "Best of 3", "W4 · Sat", "GEN", "W5 · Thu", "BRO"];
+const RAIL = [
+  "Form", "11.3", "1st", "Owned", "24%", "1st", "Transfers this week", "In", "310", "Out", "95",
+  "Season", "13 games", "Total", "Per game", "Pts",
+  "First tower", "11", "0.8", "+9",
+  "Most drakes", "10", "0.8", "+8",
+  "Most barons", "6", "0.5", "+5",
+  "Most elders", "1", "0.1", "+1",
+  "Quick win", "0", "0.0", "0",
+  "Series win", "4", "+12",
+  "Series loss", "1", "−1",
+];
+/** The open tab's own words, between the tabs and the rail. */
+const tabOf = (data: CoachCardData, from: CoachFrom, tab: CoachTab) => {
+  const out = text(card(data, from, tab));
+  return out.slice(out.indexOf("Roster") + "Roster".length, out.indexOf("Form11.3"));
+};
+
+describe("History, from Pick Team (1440.png)", () => {
+  const screen = card(FROM_PICK_TEAM, "pickTeam", "History");
+
+  test("holds the picture's content in its order: every series this season, oldest first, one being played tagged Live", () => {
+    expectInOrder(text(screen), [
+      ...HEAD,
+      "Sell",
+      "Compare ›",
+      ...STRIP,
+      ...TABS,
+      "Split 1 2027",
+      "Series", "Result", "Games", "Pts",
+      "Week 1", "₩6.5m", "9",
+      "Wed", "GEN", "L 1–2", "3", "2",
+      "Sat", "NS", "W 2–0", "2", "7",
+      "Week 2", "₩6.5m", "15",
+      "Wed", "DNS", "W 2–0", "2", "7",
+      "Fri", "BFX", "W 2–1", "3", "8",
+      "Week 3", "₩7.0m", "10",
+      "Wed", "HLE", "W 2–1", "3", "8",
+      "Sat", "DK", "1–0", "Live", "2", "2",
+      "Past seasons", "LCK, scored by Flol",
+      "Season", "Games", "Per game", "Pts",
+      "LCK 2026", "98", "2.9", "284",
+      "LCK 2025", "104", "3.1", "322",
+      ...RAIL,
+    ]);
+  });
+
+  test("has no K D A: a coach has none (What binds 5)", () => {
+    expect(text(screen)).not.toContain("K D A");
+  });
+
+  test("a series line has no per game (What binds 7)", () => {
+    expect(text(screen)).toContain("Series win4+12Series loss1−1");
+  });
+
+  test("the live series is never a result, and Live shows on the strip and in its row alone", () => {
+    expect(text(screen)).not.toContain("W 1–0");
+    expect(html(screen).match(/tag--live/g)).toHaveLength(2);
+  });
+
+  test("marks the price's rise and links Compare, him first", () => {
+    const out = html(screen);
+    expect(out).toMatch(/<span class="rise short-card__move" role="img" aria-label="[^"]*">₩0\.5m<\/span>/);
+    expect(out).toContain('href="/compare/kkoma"');
+  });
+});
+
+describe("This week, from Points (1440-week.png)", () => {
+  const screen = card(FROM_POINTS, "points", "This week");
+
+  test("holds the week's band, then each series, its games and its own row, in order", () => {
+    expectInOrder(text(screen), [
+      ...HEAD,
+      "Compare ›",
+      ...TABS,
+      "Week 3", "10",
+      "Wed", "HLE", "W 2–1", "8",
+      "Game", "Scored", "Pts",
+      "G1", "W", "First tower · Most drakes", "2",
+      "G2", "L", "—", "0",
+      "G3", "W", "First tower · Most drakes · Most barons", "3",
+      "Series win", "+3",
+      "Sat", "DK", "1–0", "2",
+      "G1", "W", "First tower · Most barons", "2",
+      "G2", "14:20", "0",
+      "+3 if won, −1 if lost", "—",
+      ...RAIL,
+    ]);
+  });
+
+  test("offers Compare only, and draws the game that doesn't count in quiet ink", () => {
+    expect(text(screen)).not.toContain("Sell");
+    expect(html(screen).match(/coach-card__dropped/g)).toHaveLength(1);
+  });
+
+  test("says Live once, on the strip, and never Final", () => {
+    expect(html(screen).match(/tag--live/g)).toHaveLength(1);
+    expect(text(screen)).not.toContain("Final");
+  });
+
+  test("a lost series ends with Series loss −1", () => {
+    const [won] = FROM_POINTS.week?.series ?? [];
+    if (won?.state !== "final") throw new Error("Week 3's first T1 series is final");
+    const week = { ...FROM_POINTS.week!, series: [{ ...won, score: [1, 2] as [number, number] }] };
+    expect(tabOf({ ...FROM_POINTS, week }, "points", "This week")).toContain("Series loss−1");
+  });
+});
+
 describe("This week before his team's first series (spec/12, The coach card), Week 4, a later moment", () => {
   const before = { ...FROM_PICK_TEAM, week: WEEK4_BEFORE_SERIES };
-  const out = text(card(before, "pickTeam", "This week"));
 
-  test("lists the week's series with opponent and time, points as —", () => {
-    expectInOrder(out, ["Roster", "Wed · v KT", "10:30am", "—", "Sat · v GEN", "8:00am", "—", "Week 4", "—", "Season"]);
+  test("lists the week's series with opponent and time, points as —; no games, score or series row yet", () => {
+    expect(tabOf(before, "pickTeam", "This week")).toBe("Week 4—Wedv  KT10:30am—Satv  GEN8:00am—");
   });
 
-  test("shows no games, no score and no series line yet", () => {
-    const tab = out.slice(out.indexOf("Roster") + "Roster".length, out.indexOf("Season13 games"));
-    expect(tab).toBe("Wed · v KT 10:30am—Sat · v GEN 8:00am—Week 4—");
-  });
-
-  test("fills in as played: a started series shows its games and series line, the next still —", () => {
+  test("fills in as played: a started series shows its games and its own row, the next still —", () => {
     const week = WEEK4_BEFORE_SERIES;
     const [first, second] = week.series;
     if (!first || !second) throw new Error("Week 4 has two T1 series");
     const game = { result: "W" as const, lines: ["First tower"], points: 1, counts: true };
     const started = { id: first.id, day: first.day, opponent: first.opponent, state: "live" as const, score: [1, 0] as [number, number], games: [game], points: 1 };
-    const live = text(card({ ...before, week: { ...week, series: [started, second], total: 1 } }, "pickTeam", "This week"));
-    expectInOrder(live, ["Wed · v KT 1–01", "G1WFirst tower1", "Series · +3 if won, −1 if lost—", "Sat · v GEN 8:00am—", "Week 41"]);
-  });
-});
-
-describe("History mid-series (spec/12, The coach card)", () => {
-  const out = text(card(FROM_POINTS, "points", "History"));
-  const rows = html(card(FROM_POINTS, "points", "History")).match(/<tr[^>]*>.*?<\/tr>/g) ?? [];
-  const live = rows.find((r) => r.includes("tag--live"));
-
-  test("shows the series being played, tagged Live, with its points so far and in the week's total", () => {
-    expect(live?.replace(/<[^>]+>/g, "")).toBe("3Sat · 1–0 DK Live2₩7.0m210");
-    expectInOrder(out, ["Split 1 2027", "WeekSeriesGamesWeek pricePtsWeek pts", "3Sat · 1–0 DK Live", "2Wed · W 2–0 DNS", "Past seasons"]);
-  });
-
-  test("never as a result, and the strip's played series still show once", () => {
-    expect(out).not.toContain("Sat · W 2–0 DK");
-    expect(out).not.toContain("Wed · W 2–1 HLE");
-    expect(html(card(FROM_POINTS, "points", "History")).match(/tag--live/g)).toHaveLength(2);
-  });
-});
-
-describe("History, from Pick Team (1440.png)", () => {
-  const out = text(card(FROM_PICK_TEAM, "pickTeam", "History"));
-
-  test("holds the header, meta, strip, tabs, history and season in the picture's order", () => {
-    expectInOrder(out, [
-      "Coach · T1",
-      "kkOma",
-      "김정균",
-      "Kim Jeong-gyun",
-      "34",
-      "Season · 1st of 10 coaches",
-      "Sell",
-      "Compare ›",
-      "₩7.0m",
-      "price 0.5",
-      "11.3",
-      "form · 1st",
-      "24%",
-      "owned · 1st",
-      "+310 / −95 transfers this week",
-      "W2 · Fri",
-      "8",
-      "v BFX",
-      "W3 · Wed",
-      "8",
-      "v HLE",
-      "W3 · Sat",
-      "2",
-      "Live",
-      "v DK",
-      "W4 · Wed · Bo3",
-      "v KT",
-      "W4 · Sat · Bo3",
-      "v GEN",
-      "W5 · Thu · Bo3",
-      "v BRO",
-      "This week",
-      "Fixtures",
-      "History",
-      "Roster",
-      "Split 1 2027",
-      "WeekSeriesGamesWeek pricePtsWeek pts",
-      "3Sat · 1–0 DK Live2₩7.0m210",
-      "2Wed · W 2–0 DNS2₩6.5m715",
-      "1Sat · W 2–0 NS2₩6.5m79",
-      "Wed · L 1–2 GEN32",
-      "Past seasons",
-      "T1, scored by Flol",
-      "LCK 2026982.9284",
-      "LCK 20251043.1322",
-      "Season",
-      "13 games",
-      "TotalPer gamePts",
-      "First tower110.8+9",
-      "Most drakes100.8+8",
-      "Most barons60.5+5",
-      "Most elders10.1+1",
-      "Quick win00.00",
-      "Series win4+12",
-      "Series loss1−1",
-    ]);
-  });
-
-  test("marks the price's rise and links Compare, him first", () => {
-    const out = html(card(FROM_PICK_TEAM, "pickTeam", "History"));
-    expect(out).toContain('<span class="rise" role="img" aria-label="up 0.5">0.5</span>');
-    expect(out).toContain('href="/compare/kkoma"');
-  });
-
-  test("draws a rule above each new week, none above the first", () => {
-    const rows = html(card(FROM_PICK_TEAM, "pickTeam", "History")).match(/<tr[^>]*>.*?<\/tr>/g) ?? [];
-    const ruled = rows.filter((r) => r.includes("table__row--rule")).map((r) => r.replace(/<[^>]+>/g, ""));
-    expect(ruled).toEqual(["2Wed · W 2–0 DNS2₩6.5m715", "1Sat · W 2–0 NS2₩6.5m79"]);
-  });
-});
-
-describe("This week, from Points (1440-week.png): the same card as from Pick Team", () => {
-  const out = text(card(FROM_POINTS, "points", "This week"));
-
-  test("holds each series, its games, the series line and the week, in order", () => {
-    expectInOrder(out, [
-      "34",
-      "Season · 1st of 10 coaches",
-      "Compare ›",
-      "₩7.0m",
-      "price",
-      "11.3",
-      "form · 1st",
-      "+310 / −95 transfers this week",
-      "W3 · Sat",
-      "2Live",
-      "Wed · v HLE W 2–18",
-      "G1WFirst tower · Most drakes2",
-      "G2L—0",
-      "G3WFirst tower · Most drakes · Most barons3",
-      "Series win+3",
-      "Sat · v DK 1–02",
-      "G1WFirst tower · Most barons2",
-      "G214:200",
-      "Series · +3 if won, −1 if lost—",
-      "Week 310",
-      "Season",
-      "13 games",
-      "First tower110.8+9",
-      "Series win4+12",
-    ]);
-  });
-
-  test("offers Compare only, and strikes the game that doesn't count", () => {
-    expect(out).not.toContain("Sell");
-    const marked = html(card(FROM_POINTS, "points", "This week"));
-    expect(marked.match(/coach-card__drop/g)).toHaveLength(1);
-  });
-
-  test("says Live once, on the strip, and never Final", () => {
-    expect(html(card(FROM_POINTS, "points", "This week")).match(/tag--live/g)).toHaveLength(1);
-    expect(out).not.toContain("Final");
-  });
-});
-
-describe("the strip's series show once", () => {
-  test("History starts after the strip's 3 played, Fixtures after its 3 to come", () => {
-    const history = text(card(FROM_PICK_TEAM, "pickTeam", "History"));
-    expect(history).not.toContain("Sat · W 2–0 DK");
-    expect(history).not.toContain("Fri · W 2–1 BFX");
-    const fixtures = text(card(FROM_PICK_TEAM, "pickTeam", "Fixtures"));
-    expect(fixtures).not.toContain("T1 v KT");
-    expect(fixtures).not.toContain("T1 v BRO");
-  });
-
-  test("the head names the coach once, without his job", () => {
-    expect(text(card(FROM_PICK_TEAM, "pickTeam", "History"))).not.toContain("head coach");
+    const live = tabOf({ ...before, week: { ...week, series: [started, second], total: 1 } }, "pickTeam", "This week");
+    expect(live).toBe("Week 41Wedv  KT1–01GameScoredPtsG1WFirst tower1+3 if won, −1 if lost—Satv  GEN8:00am—");
   });
 });
 
 describe("Roster (1440-roster.png)", () => {
-  test("lists the team's players with role, price, season and owned; yours marked", () => {
-    const out = text(card(FROM_PICK_TEAM, "pickTeam", "Roster"));
-    expectInOrder(out, [
-      "RolePlayerPriceSeason ptsOwned",
-      "TopDoran₩12.5m4518%",
-      "JungleOner₩14.0m4322%",
-      "MidFaker",
-      "₩18.5m5546%",
-      "BotPeyz₩15.0m5233%",
-      "SupportKeria₩12.0m5247%",
-      "Season",
-    ]);
-    expect(html(card(FROM_PICK_TEAM, "pickTeam", "Roster")).match(/aria-label="Your player"/g)).toHaveLength(1);
+  const screen = card(FROM_PICK_TEAM, "pickTeam", "Roster");
+
+  test("lists the team's players in role order with team and name, price, owned and points", () => {
+    expect(tabOf(FROM_PICK_TEAM, "pickTeam", "Roster")).toBe(
+      "PlayerPriceOwnedPts TopT1 Doran₩12.5m18%45 JungleT1 Oner₩14.0m22%43 MidT1 Faker₩18.5m46%55 BotT1 Peyz₩15.0m33%52 SupportT1 Keria₩12.0m47%52",
+    );
+  });
+
+  test("marks yours, and each name opens his player card", () => {
+    const out = html(screen);
+    expect(out.match(/aria-label="Your player"/g)).toHaveLength(1);
+    expect(out).toMatch(/<tr class="coach-card__mine">(?:(?!<\/tr>).)*Faker/);
+    for (const name of ["doran", "oner", "faker", "peyz", "keria"]) expect(out).toContain(`href="/player/${name}"`);
   });
 });
 
-describe("Fixtures (the player card's 1440-fixtures.png)", () => {
-  test("lists T1's next series, each week's number once, and your time alone", () => {
-    const out = text(card(FROM_PICK_TEAM, "pickTeam", "Fixtures"));
-    expectInOrder(out, [
-      "WeekSeriesYour time",
-      "5Sun · T1 v KRX · Bo310:30am",
-      "6Wed · T1 v DK · Bo38:00am",
-      "Sat · T1 v HLE · Bo310:30am",
-    ]);
-    expect(out).not.toMatch(/KST|7:30pm|5:00pm/);
+describe("Fixtures, the player card's", () => {
+  test("lists T1's series after the strip's 3 to come, each week's number once, and your time alone", () => {
+    expect(tabOf(FROM_PICK_TEAM, "pickTeam", "Fixtures")).toBe("WeekSeriesYour time5Sun · T1 v KRX · Best of 310:30am6Wed · T1 v DK · Best of 38:00amSat · T1 v HLE · Best of 310:30am");
   });
 });
 
@@ -302,12 +250,11 @@ test("Sell shows only from Pick Team; from any other page Compare alone (spec/12
 });
 
 test("the week's transfers in and out show once the game is live, never before (spec/12-pages.md:301-302)", () => {
-  expect(text(card(FROM_POINTS, "points", "History"))).toContain("+310 / −95 transfers this week");
-  const before = { ...FROM_POINTS, meta: { ...FROM_POINTS.meta, transfers: undefined } };
-  expect(text(card(before, "points", "History"))).not.toContain("transfers this week");
+  expectInOrder(text(card(FROM_POINTS, "points", "History")), ["Transfers this week", "In", "310", "Out", "95"]);
+  expect(text(card({ ...FROM_POINTS, transfers: undefined }, "points", "History"))).not.toContain("Transfers this week");
 });
 
-test("a news line shows above the header, as on the player card", () => {
+test("a news line shows under the head, as on the player card", () => {
   const out = text(card({ ...FROM_PICK_TEAM, news: "Out for Wednesday's series" }, "pickTeam", "History"));
-  expectInOrder(out, ["! Out for Wednesday's series", "Coach · T1"]);
+  expectInOrder(out, [...HEAD, "Out for Wednesday's series", "Sell"]);
 });

@@ -1,56 +1,43 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { CAPTAIN_MULTIPLIER } from "../../fixtures/week3";
-import { photoOf } from "../../fixtures/photos";
 import { STREAMS } from "../../fixtures/streams";
-import { expectInOrder, hovers, html, press, text, trucksOutsideCredit } from "../../testing/render";
+import { expectInOrder, hovers, html, press, text, trucksIn } from "../../testing/render";
+import { NONE } from "../../parts";
 import { FOLLOWING } from "../following/fixtures";
 import { pickerOn } from "../following/useCheerPicker";
-import { PointsPage } from "../points/PointsPage";
-import { POINTS_FIXTURE } from "../points/fixtures";
-import { FeedRow } from "./band";
-import { HOME_BOOST, HOME_BOOST_LIVE, HOME_COACH_DIFF, HOME_IDLE, HOME_LIVE } from "./fixtures";
-import { LineupPanel } from "./Idle";
+import { FeedRow, WeekBlock } from "./columns";
+import { HOME_BOOST, HOME_BOOST_LIVE, HOME_IDLE, HOME_LIVE } from "./fixtures";
+import { NextDeadlines } from "./head";
 import { Home } from "./index";
 import type { HomeData } from "./types";
 
-// Home's one line saying what Flol is, under the head (spec/12, Home; Craig, 30 Nov 2026).
-const WHAT = "Flol is a free fantasy game for the LCK. Pick real players and score from their games.";
-const HEAD = ["Baron Steal FC", "바론 스틸 FC", "Emerald I", "에메랄드 1", "48,211", "6,904", "Sponsor", WHAT];
-const LEAGUES = ["Leagues", "All leagues ›", "United Kingdom", "1,402", "233", "T1 supporters", "3,118", "510", "Pub League", "2", "1", "Flol Discord", "14", "2", "Sponsor", "All sponsors are made up."];
-const NEXT = ["Next", "Week 5", "Wed 27 Jan 7:45am", "Week 6", "Wed 3 Feb 7:45am", "Week 7", "Wed 10 Feb 7:45am"];
-const deadline = (countdown: string, buff: string[] = []) => [
-  "Week 4 deadline",
-  countdown,
-  "Wed 7:45am",
-  "Pick Team",
-  "Transfers",
-  "Free transfers",
-  "2",
-  ...buff,
-  ...["DK Siwoo", "Top", "Not starting", "Wed›"],
-  ...NEXT,
-];
+// The head's left (What binds 1): the name, Overall as one line, the next deadlines with no day.
+const NEXT = ["Next deadlines", "Week 5", "27 Jan 7:45am", "Week 6", "3 Feb 7:45am", "Week 7", "10 Feb 7:45am"];
+const HEAD = ["Baron Steal FC", "Overall", "Emerald I", "48,211", "6,904", ...NEXT];
+const LEAGUES = ["Leagues", "All leagues ›", "United Kingdom", "1,402", "233", "T1 supporters", "3,118", "510", "Pub League", "2", "1", "Flol Discord", "14", "2"];
+// The head's right (What binds 6).
+const deadline = (countdown: string, buff: string[] = []) => ["Week 4 deadline", "Wed 7:45am", countdown, "Pick Team", "Transfers", "Free transfers", "2", ...buff, "DK Siwoo", "Not starting", "Wed›"];
 const following = (tag: string[]) => [
   "Following",
   "Week 3",
   ...tag,
-  "Pts",
-  ...["Minji · GEN v HLE", "20", "Cheer or jeer ›", "Dan · T1 v HLE", "34", "Cheer sent", "Jae · NS v KRX", "9", "Cheer or jeer ›"],
-  ...["Sell your bot laner", "Jeer from Minji · Week 3", "Truck hire by Sponsor", "Following ›"],
+  "Following ›",
+  ...["Chovy Was Right There", "GEN v HLE", "20 pts", "Cheer / Jeer", "Peanut Butter Gank", "T1 v HLE", "34 pts", "Cheer sent", "Deft Tomorrow", "NS v KRX", "9 pts", "Cheer / Jeer"],
 ];
 const page = (data: HomeData) => text(<Home data={data} />);
 /** Home drawn live. */
 const LIVE = html(<Home data={HOME_LIVE} />);
 
-test("says once, under the head, what Flol is, live or not", () => {
+test("no line says what Flol is, and no hangul stands on the page (Craig, 23 Dec 2026)", () => {
   for (const data of [HOME_LIVE, HOME_IDLE]) {
-    expect(html(<Home data={data} />)).toContain(`<p class="home__what">${WHAT}</p>`);
-    expect(page(data).split(WHAT)).toHaveLength(2);
+    expect(page(data)).not.toContain("free fantasy game");
+    expect(html(<Home data={data} />)).not.toContain('lang="ko" style');
+    expect(page(data)).not.toContain("바론");
   }
 });
 
-describe("a series live (1440.png)", () => {
+describe("a series live (home.html)", () => {
   const out = page(HOME_LIVE);
 
   test("a stream's language is read in its own tongue (plate.md, Accessibility; UI-353)", () => {
@@ -60,16 +47,16 @@ describe("a series live (1440.png)", () => {
   test("holds the picture's content in its order", () => {
     expectInOrder(out, [
       ...HEAD,
+      ...deadline("3d19h35m"),
       ...["Live", "T1 1–0 DK", "Game 2 · Bo3", "Live ›", "LCK · English · Twitch", "Muted"],
       ...["Streams", "More ▾", "LCK · English", "Twitch", "LCK · English", "YouTube", "LCK · 한국어", "YouTube", "Caedrel · English", "Twitch", "LCK · Tiếng Việt", "YouTube"],
       ...["Your players", "Pts", "T1 Faker", "C", "5", "DK Siwoo", "3", "T1 kkOma", "2"],
-      ...["Week 3 series", "Wed", "T1 v HLE", "2–1", "GEN v KT", "2–0", "Thu", "Sat", "T1 v DK", "1–0 Live", "Sun", "BFX v DNS", "10:30am"],
-      ...following(["Not final"]),
-      ...["All managers", "Week 3", "Most captained", "GEN Chovy", "38%", "Week 4 so far", "Most bought", "GEN Kiin", "36,750", "Most sold", "HLE Zeka", "28,930"],
-      ...deadline("3d19h35m"),
-      ...["Week 3", "Points ›", "94", "Not final", "Average", "74", "Highest", "121 ›"],
-      ...["Week 2", "Pts", "Owned", "Star", "T1 Doran", "16", "18%", "Flop", "T1 Oner", "14", "22%"],
+      ...["Week 3", "Points ›", "Average", "74", "94", "Not final", "Highest", "110"],
+      ...["All managers", "Week 2", "Star", "T1 Doran", "16 pts", "18% owned", "Flop", "T1 Oner", "14 pts", "22% owned"],
+      ...["Week 3", "Most captained", "GEN Chovy", "38%", "Week 4 so far", "Most bought", "GEN Kiin", "36,750", "Most sold", "HLE Zeka", "28,930"],
+      ...["Week 3 series", "Wed", "T1", "2–1", "HLE", "GEN", "2–0", "KT", "Thu", "Sat", "T1", "1–0 Live", "DK", "Sun", "BFX", "10:30am", "DNS"],
       ...LEAGUES,
+      ...following(["Not final"]),
     ]);
   });
 
@@ -79,16 +66,14 @@ describe("a series live (1440.png)", () => {
     expect(out).not.toContain("Bench Boost");
   });
 
-  test("names a day once, on its first series, in the series panel Points shares", () => {
-    expect(LIVE).toContain('class="panel panel--band series-panel home__panel"');
-    expect(html(<PointsPage data={POINTS_FIXTURE} />)).toContain('class="panel panel--band series-panel points__side"');
-    const days = LIVE.slice(LIVE.indexOf("series-list")).match(/<span class="quiet">(Wed|Thu|Fri|Sat|Sun)?<\/span><span>/g);
-    expect(days?.filter((d) => d.includes("quiet\"><"))).toHaveLength(5);
+  test("names a day once, on its first series, in the mirrored list", () => {
+    const days = LIVE.match(/<span class="series-mirror__day-name">(Wed|Thu|Fri|Sat|Sun)?<\/span>/g);
     expect(days).toHaveLength(10);
+    expect(days?.filter((d) => d.includes("name\"><"))).toHaveLength(5);
   });
 
   test("the live band is a row, not a heading: the panel is named Live, the band holds the score", () => {
-    expect(LIVE).toContain('<section class="panel panel--band panel--flush home__object" aria-label="Live"><div class="panel__title">');
+    expect(LIVE).toContain('<section class="panel panel--flush home__object" aria-label="Live"><div class="panel__title">');
   });
 
   test("marks the remembered pick, greys out a stream not live, and shows the pick on the screen", () => {
@@ -119,30 +104,32 @@ describe("a series live (1440.png)", () => {
     ]);
   });
 
-  test("links Live, Highest, Points, Following, All leagues and the warning row; Star and Flop open their week's Perfect game", () => {
-    // Highest opens the week's top manager (Craig, 30 Nov 2026).
-    for (const href of ["/live", "/manager/marco-ruiz?week=3", "/points", "/following", "/leagues", "/pick-team", "/perfect-game/2"]) expect(LIVE).toContain(`href="${href}"`);
-    expect(LIVE).not.toContain('href="/perfect-game"');
+  test("links Live, Points, Following, All leagues and the warning row; Highest is a figure and nothing opens Perfect game (What binds 7)", () => {
+    for (const href of ["/live", "/points", "/following", "/leagues", "/pick-team"]) expect(LIVE).toContain(`href="${href}"`);
+    expect(LIVE).not.toContain('href="/manager/');
+    expect(LIVE).not.toContain('href="/perfect-game');
   });
 });
 
-describe("nothing live (1440-idle.png)", () => {
+describe("nothing live (1440.png)", () => {
   const out = page(HOME_IDLE);
 
   test("holds the picture's content in its order", () => {
     expectInOrder(out, [
       ...HEAD,
-      "Week 4 lineup",
-      ...["Top", "Zeus", "HLE", "v DK, NS", "Jungle", "Canyon", "GEN", "v BRO, T1", "Mid", "C", "Faker", "T1", "v KT, GEN", "Bot", "Ruler", "Support", "Delight"],
-      ...["Flex", "Not starting", "Siwoo", "DK · Top", "v HLE, KT", "Coach", "kkOma", "T1", "v KT, GEN"],
-      ...["Bench", "1. Mid", "KT Bdd", "2. Jungle", "KT Cuzz"],
-      ...["Week 4 series", "Wed", "HLE v DK", "8:00am", "T1 v KT", "10:30am", "Sun", "KRX v DNS", "10:30am"],
-      ...following([]),
-      ...["All managers", "Week 4 so far", "Most captained", "T1 Faker", "34%", "Most bought", "GEN Kiin", "41,208", "Most sold", "HLE Zeka", "31,412"],
       ...deadline("9h45m"),
-      ...["Week 3", "Points ›", "109", "Final", "Average", "79", "Highest", "128 ›"],
-      ...["Week 3", "Pts", "Owned", "Star", "GEN Chovy", "22", "41%", "Flop", "T1 Keria", "7", "47%"],
+      "Week 4 lineup",
+      ...["Top", "HLE Zeus", "Wed v DK", "Sat v NS", "Jungle", "GEN Canyon", "Thu v BRO", "Sat v T1", "Mid", "C", "T1 Faker", "Wed v KT", "Sat v GEN", "Bot", "GEN Ruler", "Support", "HLE Delight"],
+      ...["Flex · Top", "Not starting Wed", "DK Siwoo", "Wed v HLE", "Fri v KT", "Coach", "T1 kkOma", "Wed v KT", "Sat v GEN"],
+      ...["Bench", "1 Mid KT Bdd", "2 Jungle KT Cuzz"],
+      ...NEXT,
+      ...["Week 3", "Points ›", "Average", "79", "109", "Final", "Highest", "128"],
+      ...["All managers", "Week 3", "Star", "GEN Chovy", "22 pts", "41% owned", "Flop", "T1 Keria", "7 pts", "47% owned"],
+      ...["Week 4 so far", "Most captained", "T1 Faker", "34%", "Most bought", "GEN Kiin", "41,208", "Most sold", "HLE Zeka", "31,412"],
+      ...["Week 4 series", "Wed", "HLE", "8:00am", "DK", "T1", "10:30am", "KT", "Sun", "KRX", "10:30am", "DNS"],
       ...LEAGUES,
+      ...following([]),
+      ...["Pick Team", "Transfers"],
     ]);
   });
 
@@ -152,59 +139,72 @@ describe("nothing live (1440-idle.png)", () => {
     expect(out).not.toContain("Not final");
   });
 
-  test("draws the seven starters as Card view's cards, the bench as a row", () => {
+  test("draws the seven starters as slots on shirt tiles, the bench as a row under them (What binds 3)", () => {
     const markup = html(<Home data={HOME_IDLE} />);
-    expect(markup.match(/class="pcard[ "]/g)).toHaveLength(7);
-    expect(markup).toContain('class="home__bench"');
+    expect(markup.match(/class="starter-slot"/g)).toHaveLength(7);
+    expect(markup.match(/class="bench-row"/g)).toHaveLength(2);
+    expect(markup).not.toContain('class="pcard');
   });
 
-  test("marks your Most captained with the dot", () => {
-    expect(html(<Home data={HOME_IDLE} />)).toMatch(/T1 <b>Faker<\/b><span class="me-dot"/);
+  test("your starters stand in the week's series: the Captain's C beside his icon, the warning on the day he may not start (What binds 10)", () => {
+    const markup = html(<Home data={HOME_IDLE} />);
+    expect(markup).toContain('aria-label="T1 Faker, Mid, Captain"');
+    expect(markup.match(/aria-label="DK Siwoo, Top, Not starting"/g)).toHaveLength(1);
+    expect(markup).toContain('aria-label="DK Siwoo, Top"');
+    expect(markup).not.toMatch(/aria-label="KT (Bdd|Cuzz)/);
+    expect(html(<Home data={HOME_LIVE} />)).not.toContain("series-mirror__starter\"");
+  });
+
+  test("the keys stand twice, in the head and in the phone's foot bar; each width hides one (What binds 17)", () => {
+    const markup = html(<Home data={HOME_IDLE} />);
+    expect(markup).toContain('<div class="foot-bar" role="group" aria-label="Your team">');
+    expect(markup.match(/class="main-action__key"/g)).toHaveLength(2);
+    expect(html(<Home data={{ ...HOME_IDLE, deadline: null }} />)).not.toContain("foot-bar");
+  });
+
+  test("marks your Most captained with the bar and lifted ground, said to a screen reader", () => {
+    expect(html(<Home data={HOME_IDLE} />)).toMatch(/<span class="home__who yours">.*?T1 <b>Faker<\/b><span class="unseen" role="img" aria-label="Your player"/);
   });
 
   test("shows the same star and flop to every manager, every one still tied", () => {
     const kiin = { name: "Kiin", team: "GEN", points: 15, eoPct: 8 };
     const doran = { name: "Doran", team: "T1", points: 15, eoPct: 8 };
     const tied = { ...HOME_IDLE, week: { ...HOME_IDLE.week, starFlop: { ...HOME_IDLE.week.starFlop!, stars: [kiin, doran] } } };
-    expectInOrder(page(tied), ["Star", "GEN Kiin", "15", "8%", "Star", "T1 Doran", "15", "8%", "Flop", "T1 Keria"]);
+    expectInOrder(page(tied), ["Star", "GEN Kiin", "15 pts", "8% owned", "Star", "T1 Doran", "15 pts", "8% owned", "Flop", "T1 Keria"]);
   });
 
   test("before Week 1 is final: the grey ring and Unranked, no rank line (spec/08)", () => {
     const unranked = { ...HOME_IDLE, overall: { tier: { tier: "unranked" as const }, rank: null, move: null } };
     const markup = html(<Home data={unranked} />);
     expect(markup).toContain('<svg class="tier-crest tier-crest--unranked" style="width:var(--m-tier-crest-home)"');
-    expect(markup).not.toContain("tier-mark__rank");
-    expectInOrder(page(unranked), ["Baron Steal FC", "바론 스틸 FC", "Unranked", "Sponsor"]);
+    expect(markup).not.toContain("overall-line__rank");
+    expectInOrder(page(unranked), ["Baron Steal FC", "Overall", "Unranked", "Next deadlines"]);
   });
 });
 
 describe("a played buff (spec/12, Home)", () => {
-  test("before the deadline: a row in the Deadline panel with its gold icon, a tag by the lineup's title, all nine as cards (1440-boost.png)", () => {
+  test("before the deadline: a row with the deadline carrying its gold icon, a tag by the lineup's title, all nine as starters (1440-boost.png)", () => {
     const out = page(HOME_BOOST);
-    expectInOrder(out, ["Week 4 lineup", "Bench Boost", "Top", "Zeus", "Coach", "kkOma", "1. Mid", "Bdd", "KT", "v T1, DK", "2. Jungle", "Cuzz"]);
+    expectInOrder(out, ["Week 4 lineup", "Bench Boost", "Top", "HLE Zeus", "Coach", "T1 kkOma", "1. Mid", "KT Bdd", "Wed v T1", "Fri v DK", "2. Jungle", "KT Cuzz"]);
     expectInOrder(out, deadline("9h45m", ["Buff", "Bench Boost"]));
     const markup = html(<Home data={HOME_BOOST} />);
-    expect(markup.match(/class="pcard[ "]/g)).toHaveLength(9);
+    expect(markup.match(/class="starter-slot"/g)).toHaveLength(9);
     expect(markup).not.toContain('class="home__bench"');
     expect(markup).toContain('<svg class="buff-icon home__buff-icon"');
   });
 
   test("in the week it is on: a tag by the week's total, the bench's points in it (1440-boost-live.png)", () => {
-    expectInOrder(page(HOME_BOOST_LIVE), ["Week 3", "Points ›", String(HOME_BOOST_LIVE.week.points), "Bench Boost", "Not final", "Average"]);
+    expectInOrder(page(HOME_BOOST_LIVE), ["Week 3", "Points ›", "Average", String(HOME_BOOST_LIVE.week.points), "Bench Boost", "Not final", "Highest"]);
     expect(HOME_BOOST_LIVE.week.points).toBeGreaterThan(HOME_LIVE.week.points);
     expect(page(HOME_BOOST_LIVE)).not.toContain("Buff");
   });
 
-  test("Double Captain: both Captains carry the C", () => {
+  test("Double Captain: both Captains carry the C on their tiles, its hover Double Captain's", () => {
     const lineup = HOME_IDLE.lineup.map((p) => (p.name === "Ruler" ? { ...p, mark: "C" as const } : p));
-    const markup = html(<Home data={{ ...HOME_IDLE, lineup }} />);
-    expect(markup.match(/aria-label="Captain">C/g)).toHaveLength(2);
-  });
-
-  test("Coach Diff: ×3 on the coach's card, Coach Diff's line its hover (spec/06; SPEC.md Glossary, hover)", () => {
-    const by = "×3";
-    expectInOrder(page(HOME_COACH_DIFF), ["Coach", by, "kkOma"]);
-    expect(hovers(html(<Home data={HOME_COACH_DIFF} />))).toContainEqual([by, "Your coach scores ×3 this week"]);
+    const double = { ...HOME_IDLE, lineup, lineupBuff: { effect: "doubleCaptain" as const, name: "Double Captain", does: "" } };
+    const markup = html(<Home data={double} />);
+    expect(markup.match(/captain-mark--tile" role="img" aria-label="Captain">C/g)).toHaveLength(2);
+    expect(hovers(markup)).toContainEqual(["C", "Scores ×2 this week"]);
   });
 });
 
@@ -215,39 +215,69 @@ test("Star, Flop, Most captained, Most bought and Most sold each carry their mar
     ["bought", "Most bought"],
     ["sold", "Most sold"],
   ])
-    expect(LIVE).toMatch(new RegExp(`<svg class="fact-mark fact-mark--${mark}"[^>]*>.*?</svg>${word}<`));
-  expect(LIVE).toMatch(/<span class="mark-badge mark-badge--small" aria-hidden="true">C<\/span>Most captained/);
+    expect(LIVE).toMatch(new RegExp(`<svg class="fact-mark fact-mark--${mark}"[^>]*>.*?</svg></span><span class="home__fact-word">${word}<`));
+  expect(LIVE).toMatch(/<span class="captain-mark captain-mark--fact" aria-hidden="true">C<\/span><\/span><span class="home__fact-word">Most captained/);
 });
 
-test("dates, Cheer sent and the cheer key are words, in sans; mono is for figures (plate.md, Type; approved/home/)", () => {
-  for (const when of ["Wed 7:45am", "Wed 27 Jan 7:45am", "Wed 3 Feb 7:45am", "Wed 10 Feb 7:45am"]) expect(LIVE).toContain(`<span class="time">${when}</span>`);
-  expect(LIVE).toMatch(/<td class="home__fig"><span class="home__sent quiet">Cheer sent<\/span>/);
-  expect(LIVE).toMatch(/<td class="home__fig"><button type="button" class="home__cheer /);
-  expect(LIVE).not.toMatch(/class="home__fig num"><(span class="home__sent|button)/);
+describe("the head's deadlines (What binds 1 and 6)", () => {
+  test("the deadline keeps its day; the next three lose theirs, on the desk's rows and the phone's strip", () => {
+    expect(LIVE).toContain('<span class="time">Wed 7:45am</span>');
+    expect(LIVE.match(/<span>27 Jan<\/span> <b>7:45am<\/b>/g)).toHaveLength(2);
+    expect(page(HOME_LIVE)).not.toContain("Wed 27 Jan");
+  });
+
+  test("near Split 1's end, Week 9 then Split 2 Week 1, named with its split (Craig, 9 Dec 2026)", () => {
+    const next = [
+      { week: 9, local: "Wed 10 Mar 7:45am" },
+      { week: 1, split: "Split 2", local: "Wed 14 Apr 7:45am" },
+    ];
+    const out = text(<NextDeadlines next={next} />);
+    expectInOrder(out, ["Next deadlines", "Week 9", "10 Mar 7:45am", "Split 2 Week 1", "14 Apr 7:45am"]);
+    expect(out).not.toContain("Split 1");
+  });
+});
+
+describe("the week's block (spec/12, Points and Home; Craig, 8 and 9 Dec 2026)", () => {
+  test("before anyone has scored, the Average is a dash, not 0", () => {
+    expectInOrder(text(<WeekBlock week={{ ...HOME_IDLE.week, average: null }} />), ["Average", NONE, "Highest"]);
+  });
+
+  test("before Week 1 is final, no star or flop row", () => {
+    const out = page({ ...HOME_IDLE, week: { ...HOME_IDLE.week, starFlop: undefined } });
+    expect(out).not.toContain("Star");
+    expect(out).not.toContain("Flop");
+    expect(out).toContain("Most captained");
+  });
 });
 
 describe("cheers and jeers on the Following panel (spec/14)", () => {
   const minji = HOME_LIVE.following.items.find((item) => item.managerId === "minji")!;
 
-  test("Cheer or jeer › on Home opens the picker on that manager", () => {
+  test("Cheer / Jeer › on Home opens the picker on that manager", () => {
     const opened: string[] = [];
-    press(FeedRow({ item: minji, onCheer: (id) => opened.push(id) }), "Cheer or jeer Minji");
+    press(FeedRow({ item: minji, onCheer: (id) => opened.push(id) }), "Cheer or jeer Chovy Was Right There");
     expect(opened).toEqual(["minji"]);
     expectInOrder(text(<Home data={HOME_LIVE} initialPicking={pickerOn(FOLLOWING, "minji")} />), [
-      "Cheer or jeer Minji Park",
-      "Chovy Was Right There · Week 3 · 87 pts so far, Bench Boost, 5 transfers, −18",
+      "Cheer or jeer Chovy Was Right There",
+      "Week 3 · 87 pts so far, Bench Boost, 5 transfers, −18",
       "BENCH BOOST IN WEEK 3? BIG PLAY.",
       "Send",
     ]);
   });
 
   test("no picker shows until a key is pressed", () => {
-    expect(page(HOME_LIVE)).not.toMatch(/Cheer or jeer(?! ›)/);
+    expect(page(HOME_LIVE)).not.toContain("Cheer or jeer");
   });
 
-  test("draws the jeer on the shared LED panel, and says Truck only in the truck-hire credit", () => {
-    expect(html(<Home data={HOME_IDLE} />)).toContain('<div class="led">Sell your bot laner</div>');
-    for (const data of [HOME_LIVE, HOME_IDLE]) expect(trucksOutsideCredit(page(data))).toEqual([]);
+  test("no cheer or jeer received is shown on Home, and no lit panel, sponsor or truck (What binds 11)", () => {
+    const idle = html(<Home data={HOME_IDLE} />);
+    for (const gone of ["Sell your bot laner", 'class="led', "Truck hire", "Sponsor"]) expect(idle).not.toContain(gone);
+    for (const data of [HOME_LIVE, HOME_IDLE]) expect(trucksIn(page(data))).toEqual([]);
+  });
+
+  test("Cheer sent and the cheer key are words, never figures", () => {
+    expect(LIVE).toContain('<span class="home__feed-key">Cheer sent</span>');
+    expect(LIVE).toMatch(/<button type="button" class="home__feed-key link-go key-bare hit-target" aria-label="Cheer or jeer Chovy Was Right There">Cheer \/ Jeer<\/button>/);
   });
 });
 
@@ -278,12 +308,8 @@ test("Overall's tier and the C carry their hover's lines (spec/12, Words)", () =
   }
 });
 
-test("Home's lineup wears crests, as its picture and Card view, until photos exist; never shirts (Craig, 1 Dec 2026, on #585; UI-346)", () => {
-  const markup = html(<LineupPanel data={HOME_IDLE} />);
-  const portraits = markup.split('class="pcard__photo"').slice(1);
-  expect(portraits).toHaveLength(HOME_IDLE.lineup.length);
-  // A starter with no photo yet, and the coach, take the crest.
-  const crested = portraits.filter((p) => /^><(img|span) class="(crest|player-photo player-photo--crest)/.test(p));
-  expect(crested).toHaveLength(HOME_IDLE.lineup.filter((p) => p.slot === "coach" || !photoOf(p.name)).length);
-  expect(markup).not.toContain('class="kit"');
+test("Home's lineup wears shirts on tiles of the team's colour, never photos or Card view's cards (What binds 3 and 12)", () => {
+  const markup = html(<Home data={HOME_IDLE} />);
+  expect(markup.match(/class="shirt-tile shirt-tile--slot/g)).toHaveLength(HOME_IDLE.lineup.length);
+  expect(markup).not.toContain("player-photo");
 });

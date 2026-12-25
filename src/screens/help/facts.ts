@@ -20,8 +20,8 @@ export const BUDGET = formatWon(settings.budget);
 export const FREE_PER_WEEK = settings.transfers.freePerGameweek;
 export const BANK_CAP = settings.transfers.bankCap;
 export const FREE_AFTER_UNLIMITED = settings.transfers.freeAfterUnlimited;
-/** One price move, up or down, from transfers, form or ownership alike (spec/02). */
-export const PRICE_STEP = settings.prices.step;
+/** The smallest and the biggest price move, up or down, from transfers or form (spec/02, Price moves). */
+export const PRICE_STEPS = { smallest: settings.prices.step, biggest: Math.max(...settings.prices.biggerMoves.map((move) => move.step)) };
 
 /** The data Help's tables read: the scoring, and the competition's tier cut-offs and deadlines. */
 export interface HelpData {
@@ -108,7 +108,10 @@ export function tierRows(cutoffs: readonly TierCutoff[]): TierRow[] {
   return rows;
 }
 
-/** A deadline as the Time part shows it, the date in front: `Wed 30 Dec 7:45am`. */
+/** A deadline as the Time part shows it, a date and a time with no day (plate.md, rule 8): `30 Dec 7:45am`. */
 export function deadlineIn(instant: string, zone: string): { local: string } {
-  return { local: momentIn(instant, zone, { date: true }) };
+  return { local: momentIn(instant, zone, { date: true, dayName: false }) };
 }
+
+/** The cut-offs as Ranks draws them, Iron first (approved/help/, What binds 12). */
+export const tiersUp = (cutoffs: readonly TierCutoff[]): TierRow[] => tierRows(cutoffs).reverse();

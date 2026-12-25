@@ -97,7 +97,6 @@ The spec was changed to match this picture on 24 Dec 2026 on price colours, `Bes
 - A series in play: the strip's `Live` tag.
 - A week with one series or three; a week with none; a Best of 5; a price fall or no move; a player with no games, or with no past seasons.
 - A card address with no such player.
-- The coach card: [coach-card/](../coach-card/) is still the older look.
 
 ## Placeholders
 

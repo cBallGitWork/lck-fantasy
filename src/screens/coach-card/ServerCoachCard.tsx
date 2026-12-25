@@ -17,5 +17,5 @@ export function ServerCoachCard({ id, from, onClose, onGo }: { id: string; from?
       </PageFrame>
     );
   }
-  return <CoachCardPage data={coachCardOf(read, id)} from={from} account={read.account} onClose={onClose} onTransferOut={() => onGo(TRANSFER_OUT)} />;
+  return <CoachCardPage data={coachCardOf(read)} id={id} from={from} account={read.account} onClose={onClose} onTransferOut={() => onGo(TRANSFER_OUT)} />;
 }

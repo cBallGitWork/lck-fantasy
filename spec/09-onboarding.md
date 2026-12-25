@@ -7,12 +7,19 @@ questions are in [docs/to-grill.md](../docs/to-grill.md).
 Copies UCL Fantasy: the first page is one where you can just pick a team, with no sign-up wall.
 "Its a great way to get people in" (Craig, 11 Nov 2026).
 
+**Contents:** [Picking as a guest](#picking-as-a-guest) · [Signing up](#signing-up) ·
+[Signing in again](#signing-in-again) · [Joining late](#joining-late) · [Later](#later)
+
 ## Picking as a guest
 
 - The front door asks for the visitor's favourite team first, from a row of crests (Craig, 30 Nov
   2026, "Yes to all").
 - A new visitor lands straight on the pick-a-team page, as UCL Fantasy's visitors do. A returning
   manager has a Log in link there.
+- Between the splits ([spec/03](03-transfers.md#between-the-splits)) nobody can pick a team, so no
+  account can be made. The page says `Split 1 is over` and, once the date is known, when `Picking
+  opens` and the next split's first deadline. The favourite team can still be chosen, and the browser
+  keeps it for sign-up. The picture is `docs/design/approved/between-splits/` (Craig, 25 Dec 2026).
 - An Auto-fill button fills the empty slots with a valid squad under budget, as UCL Fantasy and
   FPL have. It picks at random, different each press, but spends close to the budget, so it
   suggests a half-decent team (Craig, 17 Nov 2026).

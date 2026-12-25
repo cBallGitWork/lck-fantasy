@@ -3,6 +3,7 @@
 // start, the next deadlines and All managers' counts are Home's own (#473).
 
 import type { BuffEffect } from "../../../convex/squads/buffs";
+import { NEXT_SPLIT, SEASON_POINTS, SPLIT_OVER } from "../../fixtures/break";
 import { FOLLOWED_WEEK3, MANAGERS, TOP_MANAGER } from "../../fixtures/managers";
 import { EVERYONE, weekPointsOf } from "../../fixtures/players";
 import { MY_LEAGUES, MY_OVERALL } from "../../fixtures/myLeagues";
@@ -38,7 +39,7 @@ import { flexPlays, isBench, type RoleKey } from "../../rift";
 import { PICK_TEAM_DATA } from "../pick-team/fixtures";
 import { nextDeadlines, type Deadline } from "./deadlines";
 import { starAndFlop, type WeekPlayer } from "./starFlop";
-import type { Doubt, HomeData, HomeDeadline, HomeFollowing, HomeIdleData, HomeLiveData, HomeShared, HomeWeek, InSeries, ManagersWeek, Named, PlayedBuff, WeekPick } from "./types";
+import type { Doubt, HomeBreakData, HomeData, HomeDeadline, HomeFollowing, HomeIdleData, HomeLiveData, HomeShared, HomeWeek, InSeries, ManagersWeek, Named, PlayedBuff, WeekPick } from "./types";
 import { MS_PER_WEEK } from "../../../shared/time";
 
 /** The pictures' data: every panel has something in it. */
@@ -79,22 +80,19 @@ function buffOf(name: BuffName): PlayedBuff {
 }
 
 const BENCH_BOOST: BuffName = "Bench Boost";
-/** The coach's ×3, an effect no buff uses now but the code still offers (spec/06, The effects). */
-const COACH_TIMES = 3;
-const COACH_DIFF: PlayedBuff = { effect: "coachMultiplier", name: "Coach Diff", does: `Your coach scores ×${COACH_TIMES} this week` };
 
 /** A followed manager's Week 3 series, as the Following panel lists it. */
 function followed(who: keyof typeof FOLLOWED_WEEK3) {
   const { seriesId, points } = FOLLOWED_WEEK3[who];
   const { home, away } = seriesById(WEEK3_SERIES_AT_POINTS, seriesId);
-  return { id: `${who}-${seriesId}`, managerId: MANAGERS[who].id, manager: MANAGERS[who].first, series: faceOff(home, away), points };
+  return { id: `${who}-${seriesId}`, managerId: MANAGERS[who].id, manager: MANAGERS[who].team, series: faceOff(home, away), points };
 }
 
 const following = (final: boolean): HomeFollowing => ({
   week: 3,
   final,
   items: [followed("minji"), followed("dan"), followed("jae")],
-  received: { cheer: "jeer", line: "Sell your bot laner", from: MANAGERS.minji.first, week: 3 },
+  received: { cheer: "jeer", line: "Sell your bot laner", from: MANAGERS.minji.team, week: 3 },
 });
 
 const SHARED: Pick<HomeShared, "team" | "hangul" | "favouriteTeam" | "overall" | "leagues"> = {
@@ -192,16 +190,26 @@ export const HOME_IDLE: Full<HomeIdleData> = {
 /** Bench Boost played for Week 4, before the deadline (1440-boost.png). */
 export const HOME_BOOST: Full<HomeIdleData> = { ...HOME_IDLE, deadline: deadline(IDLE_AT, buffOf(BENCH_BOOST)), lineupBuff: buffOf(BENCH_BOOST) };
 
-/** Coach Diff played for Week 4: the coach's card carries his multiplier. */
-export const HOME_COACH_DIFF: Full<HomeIdleData> = {
-  ...HOME_IDLE,
-  lineupBuff: COACH_DIFF,
-  deadline: deadline(IDLE_AT, COACH_DIFF),
-  lineup: HOME_IDLE.lineup.map((p) => (p.slot === "coach" ? { ...p, times: COACH_TIMES } : p)),
-};
-
 /** Bench Boost on in the live week (1440-boost-live.png): its tag by the total, the bench's points in it. */
 export const HOME_BOOST_LIVE: Full<HomeLiveData> = { ...HOME_LIVE, week: { ...HOME_LIVE.week, points: HOME_LIVE.week.points + BENCH_WEEK3, buff: BENCH_BOOST } };
 
+/** Between the splits (approved/between-splits/): Split 1 over after its Week 11. */
+const LAST_WEEK = 11;
+export const HOME_BREAK: HomeBreakData = {
+  ...SHARED,
+  state: "break",
+  deadline: null,
+  over: SPLIT_OVER,
+  next: { ...NEXT_SPLIT, deadlines: [["Wed 21 Jul 8:45am", 12], ["Wed 28 Jul 8:45am", 13], ["Wed 4 Aug 8:45am", 14]].map(([local, week]) => ({ local: String(local), week: Number(week) })) },
+  seasonPoints: SEASON_POINTS,
+  series: { week: LAST_WEEK, rows: [] },
+  following: { ...following(true), week: LAST_WEEK },
+  managers: [],
+  week: { week: LAST_WEEK, final: true, points: 109, average: 79, highest: 136, highestBy: TOP_MANAGER.id, starFlop: { ...starFlopOf(3, WEEK3_FIELD), week: LAST_WEEK } },
+};
+
+/** Before the next split's dates are out. */
+const HOME_BREAK_NO_DATES: HomeBreakData = { ...HOME_BREAK, next: null };
+
 /** Every state the pictures draw, by its dev name. */
-export const HOME_STATES: Record<string, HomeData> = { idle: HOME_IDLE, boost: HOME_BOOST, "boost-live": HOME_BOOST_LIVE };
+export const HOME_STATES: Record<string, HomeData> = { idle: HOME_IDLE, boost: HOME_BOOST, "boost-live": HOME_BOOST_LIVE, break: HOME_BREAK, "break-no-dates": HOME_BREAK_NO_DATES };

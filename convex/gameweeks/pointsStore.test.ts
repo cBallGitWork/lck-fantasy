@@ -6,8 +6,7 @@ import type { QueryCtx } from "../_generated/server";
 import { DRX, OE_FIXTURE_LEAGUE, OE_FIXTURE_ROWS, OE_GAME_1 } from "../feeds/fixtures/oe.fixture";
 import { ENTRIES_PER_PAGE, storedGameweek } from "./pointsStore";
 import { BRO_SQUAD, KRX_OE_ID, settleAll, T1_SQUAD, fourTransfers, world, type Row } from "./pointsStore.fixture";
-import { gameweekOf } from "./gameweek";
-import { patchGameweek } from "./gameweek.setup";
+import { changeKeptSettings, patchGameweek } from "./gameweek.setup";
 import { LCK_2027, type SeasonFile } from "../world/season";
 import { lckOeId, storeTeam } from "../world/teams.fixture";
 import { SPEC_FINAL_AFTER_MS } from "../world/world.fixture";
@@ -69,12 +68,7 @@ describe("a series' points from stored games (#503)", () => {
     const { t, season, entry } = await world();
     const ace = await entry("Ace", BRO_SQUAD);
     const before = await t.action(store.weekPointsOf, { season, gameweek: 1, entry: ace });
-    await t.run(async (ctx) => {
-      const row = await gameweekOf(ctx, season, 1);
-      const { settings, stages } = row.ranUnder!;
-      const player = { ...settings.scoring.player, deathless: { on: true, points: 4 } };
-      await ctx.db.patch(row._id, { ranUnder: { settings: { ...settings, scoring: { ...settings.scoring, player } }, stages } });
-    });
+    await changeKeptSettings(t, season, 1, (settings) => ({ ...settings, scoring: { ...settings.scoring, player: { ...settings.scoring.player, deathless: { on: true, points: 4 } } } }));
     const after = await t.action(store.weekPointsOf, { season, gameweek: 1, entry: ace });
     const morgan = (week: typeof before) => week.mine!.picks.find((one) => one.pick.handle === "Morgan")!.points;
     // Morgan's game 1 was deathless: 3 more points.
@@ -222,6 +216,18 @@ describe("Points' week Average and average Captain (spec/12, Points; Craig, 30 N
     const week = await t.action(store.weekPointsOf, { season, gameweek: 1, entry: ace });
     // Ace 48 and Bea 0: 24. Captains: Clozer's 6 ×1.5 is 9, Faker played no game, 0: 4.
     expect(week).toMatchObject({ average: 24, captain: 4 });
+  });
+
+  test("a manager with no team saved for a new split is left out, his week 0 (spec/03, Between the splits)", async () => {
+    const { t, season, entry } = await world();
+    // The series falls in gameweek 2, Split 2's first.
+    await patchGameweek(t, season, 1, { deadline: OE_GAME_1.startedAt - MS_PER_DAY });
+    await patchGameweek(t, season, 2, { deadline: OE_GAME_1.startedAt - MS_PER_HOUR, split: 2 });
+    await patchGameweek(t, season, 3, { deadline: OE_GAME_1.startedAt + MS_PER_DAY });
+    await entry("Ace", BRO_SQUAD, 2);
+    const bea = await entry("Bea", BRO_SQUAD);
+    // Ace's 48 alone: with Bea's 0 counted it would be 24.
+    expect(await t.action(store.weekPointsOf, { season, gameweek: 2, entry: bea })).toMatchObject({ average: 48, captain: 9, mine: null });
   });
 
   test("under Double Captain only the first Captain counts towards the average Captain, at ×2 (Craig, 8 Dec 2026)", async () => {

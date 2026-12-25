@@ -1,6 +1,6 @@
 // What a player card shows, as props: the backend feeds these once it is wired (#36, #22, #23, #20, #19).
 
-import type { Score, StripNext, StripPast } from "../../parts";
+import type { CardFacts, CardFixture, CardSeasons, Score } from "../../parts";
 import type { Mark, RoleKey } from "../../rift";
 import type { TABS } from "./words";
 
@@ -54,96 +54,24 @@ export interface CardWeek {
   total: number;
 }
 
-export interface FixtureRow {
-  id: string;
-  week: number;
-  day: string;
-  opponent: TeamCode;
-  /** Where the league page lists it. */
-  bestOf?: number;
-  local: string;
-}
-
-/** A series in History: his points, and that week's price. */
-export interface HistoryRow {
-  id: string;
-  week: number;
-  day: string;
-  opponent: TeamCode;
-  score: Score;
-  games: number;
-  /** None where the server keeps no K/D/A by series. */
-  kda: string | null;
-  /** None where no price is stored for the week. */
-  priceM: number | null;
-  points: number;
-}
-
-/** A past LCK season, scored by Flol. */
-export interface PastSeason {
-  name: string;
-  games: number;
-  kda: string;
-  points: number;
-}
-
-export interface CardHistory {
-  competition: string;
-  rows: HistoryRow[];
-  pastSeasons: PastSeason[];
-}
-
 export interface ChampionRow {
   champion: string;
   games: number;
-  wins: number;
-  losses: number;
-  /** Average points over every game on him. */
-  average: number;
+  /** His results and average points on the champion; none where the server keeps no figures by champion. */
+  scored?: { wins: number; losses: number; average: number };
 }
 
-/** A scoring line's season total, and the points it gave. */
-export interface SeasonLine {
-  line: string;
-  total: number;
-  /** None where the server keeps no points by line. */
-  points: number | null;
-}
-
-/** A figure's place among his role, highest first; none before he has the figure. */
-export type Place = number | null;
-
-export interface PlayerCardData {
-  name: string;
-  /** None on the server, which holds no hangul or legal name. */
+export interface PlayerCardData extends CardFacts {
+  /** None on the server, which holds no hangul. */
   hangul?: string;
-  legalName?: string;
   role: RoleKey;
   team: TeamCode;
   /** His media-day portrait for the split; his team's crest until it is saved. */
   photo?: string;
-  /** An admin's news line, shown as a bar over the card. */
-  news?: string;
-  /** The season's points are none before his first game. */
-  season: { points: number | null; place: Place; field: string; games: number; lines: SeasonLine[] };
-  priceM: number;
-  /** The last move, in m. */
-  priceMove: number;
-  /** None before his first series. */
-  form: number | null;
-  formPlace: Place;
-  /** None before the first deadline. */
-  ownedPct: number | null;
-  ownedPlace: Place;
-  /** The gameweek's transfers in and out, once the game is live; none before (spec/12-pages.md:301-302). */
-  transfers?: { in: number; out: number };
-  /** The last 3 series, then the next 3. */
-  past: StripPast[];
-  next: StripNext[];
-  /** Each tab's content; a tab without it shows nothing yet. */
+  /** Each tab's content; a tab without it says so. */
   thisWeek?: CardWeek;
-  fixtures?: FixtureRow[];
-  history?: CardHistory;
+  fixtures?: CardFixture[];
+  history?: CardSeasons;
   champions?: ChampionRow[];
 }
 

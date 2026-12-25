@@ -10,6 +10,9 @@ const EN_DASH = "–";
 /** A count and its noun, one or many: `1 manager`, `12 managers`. */
 export const plural = (n: number, noun: string) => `${count(n)} ${noun}${n === 1 ? "" : "s"}`;
 
+/** `15 games`, `1 game`: beside a card's Season. */
+export const gamesCount = (n: number) => plural(n, "game");
+
 const SUFFIX: Record<number, string> = { 1: "st", 2: "nd", 3: "rd" };
 
 /** A place: `1st`, `2nd`, `11th`, `1,402nd`. */
@@ -32,9 +35,6 @@ export const orNone = <T>(value: T | null | undefined, shown: (value: T) => stri
 
 /** What a week's extra transfers cost, saying it's points: `−6 pts` (spec/03). */
 export const hitPts = (hit: number) => `${signed(-hit)} pts`;
-
-/** Transfers in and out: `+1,204 / −310`. */
-export const inOut = (into: number, out: number) => `+${count(into)} / ${MINUS}${count(out)}`;
 
 /** A series' score, one side's games first. */
 export type Score = readonly [number, number];
@@ -68,6 +68,9 @@ export const NONE = "—";
 
 /** A series' length: `Bo3`. */
 export const bestOf = (n: number) => `Bo${n}`;
+
+/** A series' length written out, as the new look writes it (plate.md, Words): `Best of 3`. */
+export const bestOfWords = (n: number) => `Best of ${n}`;
 
 /** A game of a series: `G2`. */
 export const gameNo = (n: number) => `G${n}`;

@@ -19,7 +19,6 @@ const ALLOWED: readonly { phrase: string; why: string }[] = [
   { phrase: "you set", why: "set as a verb: the bench order you set; set is banned only as a name for a game" },
   { phrase: "a set minimum", why: "the same, as an adjective" },
   { phrase: "carry over", why: "unused free transfers banking (spec/03, Help's words for it); carry is banned only as a name for the Captain" },
-  { phrase: "Truck hire", why: "the made-up sponsor's credit (spec/14: Craig, \"we can add truck hire as a sponsor\"); truck is banned as a name for a cheer or jeer" },
 ];
 
 const NOT = GLOSSARY.flatMap((row) => cellWords(row[2] ?? "").map((word) => ({ word, term: row[0] ?? "" }))).filter(

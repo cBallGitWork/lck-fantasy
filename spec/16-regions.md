@@ -73,9 +73,9 @@ leagues and tables, on the same rules and the same pages.
   `Pick an LEC team` in orange (Craig, 29 Nov 2026).
 - The region switcher is two keys, LCK and LEC, in the top bar on every page. A visitor sees it too
   (Craig, 29 Nov 2026).
-- The league's own page is `Schedule` in the top bar in both regions (Craig, 29 Nov 2026; was
-  `LCK`).
-- Signed in with no team in a region, a manager sees a short bar there, Stats and Schedule, with
+- The league's own page reads as its league in the top bar: `LCK` in the LCK, `LEC` in the LEC
+  (Craig, 24 Dec 2026; was `Schedule` in both, 29 Nov 2026).
+- Signed in with no team in a region, a manager sees a short bar there, Stats and the league's page, with
   no name until the team is saved (Craig, 29 Nov 2026; no own name, 24 Dec 2026).
 - Times read the same in every league, as the LCK's (`Sat 4:45pm`): one format, never one per
   region (Craig, 30 Nov 2026).

@@ -82,14 +82,13 @@ describe("the sim's first prices (spec/02, The formula; Craig, 30 Nov 2026)", ()
     }
   });
 
-  test("a rookie takes the first-team floor, ₩6m, and nobody is under it or in the gap: the sim has no academy players", () => {
+  test("a rookie takes the first-team floor, ₩6m, and nobody is under it: the sim has no academy players", () => {
     // Kanavi, Peyz and Scout played 2025 in the LPL, so Split 1 sees them as rookies; Split 2 prices
     // them on 2026's Split 1 too.
     for (const handle of ["Kanavi", "Peyz", "Scout"]) {
       expect(priceOf(split1.picks, handle)!.won, handle).toBe(S.floor);
       expect(priceOf(split2.picks, handle)!.won, handle).toBeGreaterThan(S.floor);
     }
-    for (const { won } of [...split1.picks, ...split2.picks]) expect(won > S.gap.low && won < S.gap.high, `${won}`).toBe(false);
     expect(Math.min(...[...split1.picks, ...split2.picks].map((p) => p.won))).toBe(S.floor);
   });
 

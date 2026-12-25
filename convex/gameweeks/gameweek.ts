@@ -19,10 +19,10 @@ export async function gameweekOf(ctx: QueryCtx, season: Id<"seasons">, number: n
 }
 
 /** `gameweekOf` from the season's gameweeks already read. */
-export const gameweekIn = (gameweeks: readonly Doc<"gameweeks">[], season: Id<"seasons">, number: number): Doc<"gameweeks"> =>
+export const gameweekIn = <Gameweek extends Doc<"gameweeks">>(gameweeks: readonly Gameweek[], season: Id<"seasons">, number: number): Gameweek =>
   stored(gameweeks.find((one) => one.number === number), season, number);
 
-function stored(gameweek: Doc<"gameweeks"> | null | undefined, season: Id<"seasons">, number: number): Doc<"gameweeks"> {
+function stored<Gameweek extends Doc<"gameweeks">>(gameweek: Gameweek | null | undefined, season: Id<"seasons">, number: number): Gameweek {
   if (!gameweek) throw new Error(`No gameweek ${number} in season ${season}.`);
   return gameweek;
 }

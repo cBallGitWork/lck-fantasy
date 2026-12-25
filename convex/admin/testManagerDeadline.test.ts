@@ -58,7 +58,7 @@ const stored = (t: World, gameweek: number) =>
     const entries = await ctx.db.query("entries").collect();
     return Promise.all(
       entries.map(async (entry) => {
-        const { squad, armband } = (await storedWeek(ctx, entry._id, gameweek))!;
+        const { squad, armband } = (await storedWeek(ctx, entry._id, await gameweeksOf(ctx, entry.season), gameweek))!;
         return {
         week: { squad, armband },
         bank: entry.bank!,

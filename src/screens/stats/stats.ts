@@ -4,7 +4,7 @@
 import { perGameValue, type Score } from "../../parts";
 import { STATS_SEARCH } from "../../paths";
 import { ROLE_KEYS, type PersonRole, type RoleKey } from "../../rift";
-import { FIGURES, LINE_HEADS, rowsOf, TABS } from "./words";
+import { FIGURES, LINE_HEADS, rowsOf, TABS, WORDS } from "./words";
 
 export { FIGURES, TABS };
 export type Tab = (typeof TABS)[number];
@@ -60,6 +60,17 @@ export const SERIES_SORT = "series";
 
 /** Every column a tab can sort by. */
 const sortKeys = (tab: Tab): readonly SortKey[] => [...FIXED_SORTS, ...(tab === COACHES ? [SERIES_SORT] : []), ...linesFor(tab).map((l) => l.key)];
+
+/** The phone's Sort key: every column a tab can sort by, each by its head. */
+export const sortChoices = (tab: Tab): readonly { value: SortKey; label: string }[] => [
+  { value: "priceM", label: WORDS.price },
+  { value: "form", label: WORDS.form },
+  { value: "ownedPct", label: WORDS.owned },
+  { value: "points", label: WORDS.pts },
+  { value: "games", label: WORDS.games },
+  ...(tab === COACHES ? [{ value: SERIES_SORT, label: WORDS.series }] : []),
+  ...linesFor(tab).map(({ key, head }) => ({ value: key, label: head })),
+];
 
 export const ALL = "all";
 

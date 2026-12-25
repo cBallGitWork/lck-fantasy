@@ -6,6 +6,8 @@ Your gameweek: what each of your players scored. Reached from **Points** in the 
 
 **Approved:** Craig, 24 Dec 2026, "All pages are right": Points redrawn in the reskin's look ([plate.md](../../plate.md)): one design in two palettes, the LCK's and the LEC's, at 1440 and at 390. It replaces the picture of 27 Nov 2026 as the layout and the look; the facts are that picture's unless a rule below says otherwise. The pictures show one made-up season: LCK Cup 2027, Week 3, final (109, Average 79, Highest 136), and LEC Winter 2027, Week 3, final (96, 71, 128). The lineup, the totals and the leagues are `../shared.js`'s; the Captain's games, the week's results and Your week are `page.html`'s own. This binds layout, content and order; plate.md how it is drawn.
 
+**Changed by Craig, 25 Dec 2026**, "All three are right": Perfect score joins Average and Highest in the head (142 in the LCK, 135 in the LEC), and on a phone the three sit in one row under the total. The four pictures are redrawn with it.
+
 History: first drawn 14 to 17 Nov 2026; redrawn and approved 27 Nov 2026 ("Yes, save both": Points, and the player card it shares with Transfers), after the card round of that day.
 
 | File | Shows |
@@ -35,9 +37,9 @@ Their facts hold; their look and layout are this picture's when the state is bui
 
 ## What binds
 
-1. **Head, left:** `Points` and the team's name beside it. Under them Overall on one line: the tier's crest, `Overall`, the tier, the rank as a plain number, its move on a chip. Under that both tier gaps, `≈6 pts to Diamond IV` and `≈5 pts clear of Emerald II`, the number alone in bold.
-2. **Head, right:** the week's name between ‹ and › as two outlined 44px keys, off at Week 1 and at the latest week. Under it the week's total, bare (`109`), on the region's backdrop; `Final` on a filled chip under the figure, `Not final` until the week is; Average at its left, Highest › at its right.
-3. **A slot:** the role's icon and name; the shirt on a tile of the team's colour, the Captain's C on its corner; the team's bar, crest and code; the name; then the week's total alone in the display face, with no band and no box (Craig, 27 Nov 2026: no series row). Seven in one row in role order, a small gap before Flex and Coach. With a series still to come it is the total so far, then that opponent: `7, v GEN`. The Captain's slot shows his result, never the working.
+1. **Head, left:** `Points` and the team's name beside it. Under them Overall on one line: the tier's crest, `Overall`, the tier, the rank as a plain number, its move on a chip. From the season's second split, your rank in the split being played stands on a second line under it ([picture](../leagues/split-rank.png); Craig, 24 Dec 2026). Under that both tier gaps, `≈6 pts to Diamond IV` and `≈5 pts clear of Emerald II`, the number alone in bold.
+2. **Head, right:** the week's name between ‹ and › as two outlined 44px keys, off at Week 1 and at the latest week. Under it the week's total, bare (`109`), on the region's backdrop; `Final` on a filled chip under the figure, `Not final` until the week is; Average at its left, Highest › and then Perfect score at its right, the three words and the three figures each on one line (Perfect score: Craig, 25 Dec 2026). Perfect score is the most a team could have scored that week ([spec/12](../../../../spec/12-pages.md), Perfect score); it is not a link.
+3. **A slot:** the role's icon and name; the shirt on a tile of the team's colour, the Captain's C on its corner; the team's bar, crest and code; the name; then the week's total alone in the display face, with no band and no box (Craig, 27 Nov 2026: no series row). Seven in one row in role order, a small gap before Flex and Coach. With a series still to come it is the total so far, then that opponent: `7, v GEN`. The Captain's slot shows his result, never the working. Under each total are all his week's opponents, played or to come (`v HLE, GEN`), or a dash with none (Craig, 24 Dec 2026, after the picture, which shows the total alone).
 4. **The tapped slot** is lifted and framed. No other slot is lowered: a tap only chooses whose week to read. Before any tap the page shows the Captain's week.
 5. **The player's week**, straight under the lineup (Craig, 26 Nov 2026, in place of the sheet over the page), on the quiet tint:
    - Head, one line: the shirt on the team's colour, the team's bar and code, the name, the crest and role under it. For the Captain: the C and `Captain`. Then Full card ›. At the right his total; the Captain's has `22 × 1.5` before it and, past a rule, `Captains averaged 36`, after the ×1.5 as his total is.
@@ -51,7 +53,7 @@ Their facts hold; their look and layout are this picture's when the state is bui
 9. **The week's series**, the middle column, titled with its week: by day, each series mirrored about its result: code, crest, result, crest, code.
 10. **Leagues**, the right column: each league with your rank as a plain number and its move on a chip, green up and red down, a row 58 high; All leagues › in the column's head. Overall is in the head, not here.
 11. **Foot:** Riot's notice at the left; Help, Privacy, Terms at the right.
-12. **On a phone (390), the head** runs in this order: `Points` and the team's name; the week's name with its two keys at the edges; the total at full width on the backdrop, Average and Highest either side, Highest's whole cell the tap; Overall on one line; both tier gaps on one line.
+12. **On a phone (390), the head** runs in this order: `Points` and the team's name; the week's name with its two keys at the edges; the total alone at full width on the backdrop; Average, Highest and Perfect score in a row of three under it, Highest's whole cell the tap (Craig, 25 Dec 2026); Overall on one line; both tier gaps on one line.
 13. **On a phone the lineup is rows 56 high:** the role's icon, the shirt on its colour with the C, the role over the team's code and name, the week's total at the right, then a small arrow, › when closed and down when open. The gap before Flex and Coach stays.
 14. **On a phone a player's week opens under his own row**, the row and the week inside one frame. The page arrives with every row closed; the picture keeps the Captain's open. Inside: `Captain`, `22 × 1.5` and `Captains averaged 36` on one line; each series' head row is the tap to its Series page and ends in ›; a game is two lines, the figures then the lines that scored; Full card is a row 44 high across the foot.
 15. **On a phone the rest follows in one column:** Bench as its own block of rows 56 high, Your week, the week's series, Leagues, then the foot with its links over the notice. Nothing is pinned, and the page has no filled key at any width.
@@ -73,12 +75,11 @@ Changed by the reskin:
 
 ## Spec lines owed
 
-The spec was changed to match this picture on 24 Dec 2026 on price colours, the counted games and the average Captain's. Two lines are open ([docs/to-grill.md](../../../to-grill.md)):
+The spec was changed to match this picture on 24 Dec 2026 on price colours, the counted games and the average Captain's. One line is open ([docs/to-grill.md](../../../to-grill.md)):
 
 | Spec | The line says | The picture shows |
 |---|---|---|
 | [spec/12](../../../../spec/12-pages.md), Points | Rift view and Card view, Rift on the first visit, then remembered; on a desk the breakdown sits under the Rift | One view, a row of slots, with no Rift and no switch; the breakdown sits under the lineup |
-| spec/12, Perfect game | Was reached from links on Points and Home | No Perfect game link on Points; where it is reached from is open |
 
 ## Controls
 
@@ -94,7 +95,7 @@ The spec was changed to match this picture on 24 Dec 2026 on price colours, the 
 - The coach tapped and a bench player tapped (drawn before the reskin, above); a week with three series.
 - A phone with every row closed, as the page arrives.
 - Week 1 (‹ off); a week before anyone has scored (Average as a dash); a week with no Flop row.
-- A buff on: Bench Boost (the bench counts), Double Captain, an auto-sub.
+- A buff on: Double Captain, an auto-sub.
 - A Rift view or a Card view: this picture has neither.
 
 ## Placeholders

@@ -8,6 +8,7 @@ import { api, internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
 import { gameweeksOf } from "../gameweeks/gameweek";
+import { settledGameweeksOf } from "../world/gameweekSettings";
 import { world as signUpWorld } from "../signIn/store.setup";
 import { pricedPickOf, requireSeasonById, type SeasonFile } from "../world/season";
 import { LCK, MADE_UP_2027 } from "../world/season.fixture";
@@ -60,7 +61,7 @@ export async function world(data = season()) {
     /** Pick Team's Save: the lineup, the Captain and the buff together. */
     saveTeam: (gameweek: number, team: { squad: Squad; captain: string; secondCaptain?: string; buff: string | null }) => me.mutation(week.saveTeam, { ...args(gameweek), ...team }),
     myWeek: () => me.query(week.myWeek, LCK),
-    saveSplitTeam: (gameweek: number, squad: Squad) => me.mutation(internal.squads.splitBreakStore.saveSplitTeam, { ...args(gameweek), squad }),
+    saveSplitTeam: (gameweek: number, squad: Squad) => me.mutation(api.squads.splitBreakStore.saveSplitTeam, { ...args(gameweek), squad }),
     read: (gameweek: number) => weekOf(t, entry, gameweek),
     bank: () => t.run(async (ctx) => (await ctx.db.get(entry))!.bank),
     /** A price for `pick` from `fromGameweek`, as a move or a split's fresh prices store it. */
@@ -80,13 +81,13 @@ export async function world(data = season()) {
 /** An entry's week as `gameweek` reads it, its buy prices as an object, as a run returns them. */
 export const weekOf = (t: ReturnType<typeof convexTest>, entry: Id<"entries">, gameweek: number) =>
   t.run(async (ctx) => {
-    const read = await storedWeek(ctx, entry, gameweek);
+    const read = await storedWeek(ctx, entry, await gameweeksOf(ctx, (await ctx.db.get(entry))!.season), gameweek);
     return read && { ...read, buyPrices: Object.fromEntries(read.buyPrices) };
   });
 
 /** An entry's free transfers and hits for `gameweek`, its season read for it. */
 export async function weekTransfers(ctx: QueryCtx, entry: Doc<"entries">, gameweek: number) {
   const { season, competition } = await requireSeasonById(ctx, entry.season, `Entry ${entry._id}`);
-  const { free, hits, hit } = await transfersAt(ctx, season, await gameweeksOf(ctx, entry.season), entry, gameweek, competition.timeZone);
+  const { free, hits, hit } = await transfersAt(ctx, await settledGameweeksOf(ctx, season), entry, gameweek, competition.timeZone);
   return { free, hits, hit };
 }

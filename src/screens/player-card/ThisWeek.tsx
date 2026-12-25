@@ -16,52 +16,53 @@ export function ThisWeek({ week }: { week: CardWeek }) {
   const started = played.some((s) => s.games.length > 0);
   const raw = sum(played.map(seriesPoints));
   return (
-    <div>
+    <div className="player-card__week">
       {week.series.map((s) => (
         <section key={s.id}>
-          <h3 className="player-card__section">
+          <h2 className="player-card__section">
             <span>
               {seriesTitle(s.day, s.opponent)}{" "}
-              <span className="player-card__quiet quiet">
+              <span className="full-card__quiet">
                 {isPlayed(s) ? seriesResult(s.score, s.state === "live") : <Time local={s.local} />}
               </span>
             </span>
             <b className="num">{isPlayed(s) ? pointsOf(seriesPoints(s)) : NONE}</b>
-          </h3>
+          </h2>
           {isPlayed(s) && (
             <Table
-              own="player-card__games"
+              own="full-card__table player-card__games"
               rows={s.games.map((game, i) => ({ game, no: i + 1 }))}
               rowKey={(r) => String(r.no)}
               rowClass={(r) => (r.game.counts ? undefined : "player-card__dropped")}
               columns={[
-                { key: "no", className: "player-card__quiet quiet", cell: (r) => gameNo(r.no) },
+                { key: "no", className: "player-card__game-no full-card__quiet", cell: (r) => gameNo(r.no) },
                 {
                   key: "champion",
+                  className: "full-card__grow",
                   cell: ({ game }) => (
                     <>
-                      {game.champion} <span className="player-card__quiet quiet">· {game.outcome ?? game.clock}</span>
+                      {game.champion} <span className="full-card__quiet">· {game.outcome ?? game.clock}</span>
                     </>
                   ),
                 },
-                { key: "kda", figure: true, cell: (r) => r.game.kda },
-                { key: "points", figure: true, className: "player-card__points", cell: (r) => pointsOf(r.game.points) },
+                { key: "kda", figure: true, className: "player-card__game-kda", cell: (r) => r.game.kda },
+                { key: "points", figure: true, className: "player-card__game-pts player-card__points", cell: (r) => pointsOf(r.game.points) },
               ]}
             />
           )}
         </section>
       ))}
       <Table
-        own="player-card__games player-card__total"
+        own="full-card__table player-card__games player-card__total-row"
         rows={[week]}
         rowKey={(w) => String(w.week)}
         columns={[
-          { key: "week", cell: (w) => weekName(w.week) },
-          { key: "eo", className: "player-card__quiet quiet", cell: (w) => w.eoPct !== undefined && eoOf(pct(w.eoPct)) },
+          { key: "week", className: "full-card__grow", cell: (w) => weekName(w.week) },
+          { key: "eo", className: "full-card__quiet", cell: (w) => w.eoPct !== undefined && eoOf(pct(w.eoPct)) },
           {
             key: "captain",
             figure: true,
-            className: "player-card__quiet quiet",
+            className: "full-card__quiet",
             cell: (w) => started && w.captain !== undefined && captainSum(raw, w.captain),
           },
           { key: "total", figure: true, className: "player-card__points", cell: (w) => (started ? pointsOf(w.total) : NONE) },

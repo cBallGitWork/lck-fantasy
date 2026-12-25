@@ -1,0 +1,18 @@
+/* A player's warning triangle (approved/home/): the one yellow, its edge and the mark inside it dark. */
+.warning-triangle {
+  flex: none;
+  width: var(--size-lead);
+  height: var(--size-lead);
+  fill: none;
+  stroke: var(--warn-ink);
+  stroke-width: var(--stroke-fact);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.warning-triangle__field {
+  fill: var(--warn);
+}
+.warning-triangle--sign {
+  width: var(--m-warning-sign);
+  height: var(--m-warning-sign);
+}

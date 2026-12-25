@@ -4,6 +4,7 @@
 // examples. The sample manager and the Pub League's managers in MANAGERS are the shared ones. The backend feeds each of
 // these once it is wired (#38); the panel of Captains and buffs by tier is #485's read.
 
+import { SEASON_DATA } from "../../../shared/region";
 import type { BuffEffect } from "../../../convex/squads/buffs";
 import { inLegend } from "../../../convex/leagues/tables";
 import type { TierName } from "../../../convex/leagues/tiers";
@@ -75,10 +76,9 @@ function rows(lines: Line[], chasing = false): StandingRow[] {
       rank,
       move,
       team,
-      manager,
       country: countryOf(manager),
       managerId: managerIdOf(manager),
-      captain: { team: teamOf(captain), name: captain },
+      captains: [{ team: teamOf(captain), name: captain }],
       week,
       total,
       split,
@@ -136,7 +136,7 @@ const PUB_LEAGUE: LeagueView = {
 };
 
 /** The row the Remove pictures pick (remove-pick, remove). */
-export const REMOVE_PICK = PUB_LEAGUE.tables.Season?.runs[0]?.find((r) => r.manager === MANAGERS.priya.name);
+export const REMOVE_PICK = PUB_LEAGUE.tables.Season?.runs[0]?.find((r) => r.managerId === managerIdOf(MANAGERS.priya.name));
 
 /** Flol Discord's first page: 86 managers, yours 14th, so the top five, a gap, then 12th to 16th (spec/08's example; `firstPage`). */
 const FLOL_DISCORD: LeagueView = {
@@ -253,17 +253,17 @@ export const MY_LEAGUES_NOW: MyLeagues = { list: LEAGUE_LIST, views: LEAGUES };
 /** How many private leagues a manager can be in (spec/08). Data, per competition. */
 export const PRIVATE_LEAGUE_CAP = 25;
 
-/** The longest league name, as the Create sheet counts it (create.html, `11 / 30`). */
-export const LEAGUE_NAME_MAX = 30;
+/** The longest league name, as the Create sheet counts it (create.html, `11 / 30`): the season's data, as the server checks it. */
+export const LEAGUE_NAME_MAX = SEASON_DATA.settings.leagueNameMax;
 
 /** Week 4's first series, whose day its scoring starts on. */
 const WEEK4_FIRST = seriesById(WEEK4_SERIES, "w4-wed-1");
 
 /** This week on, this week first: scoring can start no earlier (spec/08). Week 5's day is made up. */
 export const SCORING_WEEKS: ScoringWeeks = [
-  { week: WEEK, starts: `${WEEK3_DEADLINE.day} ${WEEK3_DEADLINE.date}` },
-  { week: WEEK + 1, starts: `${WEEK4_FIRST.day} ${WEEK4_FIRST.date}` },
-  { week: WEEK + 2, starts: "Wed 27 Jan" },
+  { week: WEEK, starts: WEEK3_DEADLINE.date },
+  { week: WEEK + 1, starts: WEEK4_FIRST.date },
+  { week: WEEK + 2, starts: "27 Jan" },
 ];
 
 /** The league the Create picture makes, and the code it is given (create.html, created.html). */

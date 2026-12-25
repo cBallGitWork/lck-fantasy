@@ -2,6 +2,7 @@ import lck from "../../../data/lck/teams.json";
 import lec from "../../../data/lec/teams.json";
 import { contrast } from "../../theme/contrast";
 import { color } from "../../theme/tokens";
+import { cx } from "../util/cx";
 import "./TeamBar.css";
 
 /** The least contrast with the page's ground at which a bar still shows: under it, a kit's next colour is tried. */
@@ -41,9 +42,9 @@ export const teamBanner = (team: string): TeamBanner | undefined => BANNERS[team
 
 /**
  * A small bar of a team's own colour before its code, wherever a list names a team; unseen by a screen
- * reader, as the code names the team. `wide` is Transfers' 6px (plate.md, A team's colour).
+ * reader, as the code names the team. `wide` is Transfers' 6px (plate.md, A team's colour). `className` is its holder's own class.
  */
-export function TeamBar({ team, wide }: { team: string; wide?: boolean }) {
+export function TeamBar({ team, wide, className }: { team: string; wide?: boolean; className?: string }) {
   const colour = BAR[team];
-  return colour ? <i className={wide ? "team-bar team-bar--wide" : "team-bar"} style={{ background: colour }} aria-hidden="true" /> : null;
+  return colour ? <i className={cx("team-bar", wide && "team-bar--wide", className)} style={{ background: colour }} aria-hidden="true" /> : null;
 }

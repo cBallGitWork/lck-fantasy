@@ -9,6 +9,7 @@ import { now } from "../admin/clock";
 import type { TestManagerStyle } from "../admin/testManagers";
 import { refuse } from "../refusal";
 import { gameweeksOf, openGameweek } from "../gameweeks/gameweek";
+import { withSettings } from "../world/gameweekSettings";
 import { findSeason, marketAt, requireSeason, seasonArgs } from "../world/season";
 import { joinAutoLeagues } from "../leagues/store";
 import { teamCodesOf } from "../world/teams";
@@ -105,10 +106,11 @@ export interface SignUpMarket {
 export async function signUpMarket(ctx: QueryCtx, competition: string, season: Doc<"seasons">, at: number): Promise<SignUpMarket | null> {
   // A new entry scores from the first gameweek whose deadline is still to come when it joins, starting on
   // 0 points (spec/09, Joining late).
-  const gameweek = openGameweek(await gameweeksOf(ctx, season._id), at);
-  if (gameweek === undefined) return null;
+  const open = openGameweek(await gameweeksOf(ctx, season._id), at);
+  if (open === undefined) return null;
+  const gameweek = await withSettings(ctx, season, open);
   const { prices, roster } = await marketAt(ctx, season._id, gameweek.number);
-  return { gameweek, squadSettings: weekRules(season, gameweek).squad, prices, roster, teamCodes: await teamCodesOf(ctx, competition) };
+  return { gameweek, squadSettings: weekRules(gameweek).squad, prices, roster, teamCodes: await teamCodesOf(ctx, competition) };
 }
 
 /** A sign-up's answers: the squad, the three questions and the Terms' version. A test manager also

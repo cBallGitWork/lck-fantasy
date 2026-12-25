@@ -26,12 +26,13 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   points. Ranks show how far they moved, overall and in each league.
   - During the week, a line under the total counts your starters played, live now and to play,
     as LiveFPL shows it (Craig, 9 Dec 2026). Example: `4 played · 1 live · 1 to play`.
-  - Rift view and Card view, Rift on the first visit, then remembered, as Pick Team.
+  - In a week with a points hit, a small line under the total says what it cost and for how many
+    transfers: `−6 pts · 1 extra transfer` (Craig, 24 Dec 2026). A week with no hit has no line.
+  - One layout, your starters as a row of slots: no Rift and no second view (the picture, 24 Dec 2026).
   - Your own week (Craig, 14 Nov 2026; Stars and Killers, 27 Nov 2026): three Stars, your Flop and
     three Killers, each with points and effective ownership ([Home](#home) has its sum). Home
     keeps the global star and flop.
     - Stars: your starters, by points × (1 − effective ownership), the Captain's after ×1.5.
-      Under Bench Boost the bench counts too (Craig, 9 Dec 2026).
       Example: your Kiin, 15 points at 8%, ranks above your Chovy, 18 at 45%.
     - Flop: your lowest starter who played. Until one has, there is no Flop row (Craig, 9 Dec 2026).
     - Killers: the players you don't own, by points × effective ownership. Example: Chovy, 15
@@ -56,15 +57,16 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - A player's breakdown shows his total alone; only the Captain's has the average Captain's by
     it, as FPL (Craig, 17 Nov 2026): beside his total at desktop width, under it on a phone (the
     picture, 24 Dec 2026).
-  - On a desk the breakdown sits under the Rift, a series a column, not over the page; before any
+  - On a desk the breakdown sits under the slots, a series a column, not over the page; before any
     tap it shows the Captain's week. The Captain's breakdown shows his ×1.5 once, by his total
     (`25`, `17 ×1.5`); his tile shows the result alone (Craig, 26 Nov 2026).
   - A tile shows the week's total alone, not each series' points. With a series still to come it
-    shows the total so far and that opponent: `7, v GEN` (Craig, 27 Nov 2026).
+    shows the total so far and that opponent: `7, v GEN` (Craig, 27 Nov 2026). Under the total are all
+    his week's opponents, played or to come: `v HLE, GEN`, or a dash with none (Craig, 24 Dec 2026).
   - The coach's breakdown ends each series with its own row under its games: `Series win +3` or
     `Series loss −1` (Craig, 17 Nov 2026).
   - A bench player opens his breakdown too, as FPL: his points in grey when they don't count (no
-    Bench Boost, no auto-sub), `Didn't play` when he has no games (Craig, 17 Nov 2026).
+    auto-sub), `Didn't play` when he has no games (Craig, 17 Nov 2026).
   - Your Overall tier, with ≈ points to promote and ≈ points clear of demotion
     ([spec/08](08-leagues.md#overall-tiers)).
   - A manager with no team has no Points page, as they have no points (Craig, 28 Nov 2026).
@@ -94,8 +96,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   tab. How a rating is drawn waits for its `/design` round.
 - **LCK hub**: the LCK's own fixtures, standings and team rosters. There is no separate Fixtures
   page.
-  - Its link in the top bar reads `Schedule`, in both regions (Craig, 29 Nov 2026;
-    [spec/16](16-regions.md)).
+  - Its link in the top bar reads as its league: `LCK` in the LCK, `LEC` in the LEC (Craig,
+    24 Dec 2026; was `Schedule` in both, 29 Nov 2026; [spec/16](16-regions.md)).
   - Tabs: Fixtures, Results, Standings and Teams, each its own (Craig, 15 Nov 2026). Standings
     show W, L, sets won and lost, +/−, Win % and the last 5.
   - Teams shows each team's LCK roster beside its academy (LCK CL) roster.
@@ -147,8 +149,6 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     the series is live, under the Not final tag (Craig, 27 Nov 2026, over 16 Nov's cut of your
     players' total alone). Craig, 28 Nov 2026:
     - No multiplier counts in You: not a second Captain's under Double Captain.
-      Bench Boost counts, as your bench's plain points are on the page. Example: bench Zeka scores
-      12 under Bench Boost, so 12 is in You.
     - An auto-sub's points from the series count once the sub is made at the week's end, as on
       Points, so You can rise when the week settles.
     - The average leaves out a manager whose first scoring week comes after the series.
@@ -189,8 +189,9 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
   - Rises and falls side by side. A rise is green, a fall red, on every screen that shows a
     price move, in both regions (Craig, 23 Dec 2026: "keep arrows the same, green and red", over
     16 Nov's Korean red and blue).
-  - Each row: player, team and role, the price before and after, and owned. A dot marks your
-    own players. Titled by the gameweek the prices are for ("Gameweek 4 prices"), with when they
+  - Each row: player, team and role, the price before and after, and owned. Your own players'
+    rows have a bar at the left and a lifted ground, as on Stats (the picture, Craig, 25 Dec 2026).
+    Titled by the gameweek the prices are for ("Gameweek 4 prices"), with when they
     were set; no next move, no filters, no explainer lines (Craig, 15 Nov 2026). The picture is
     `docs/design/approved/price-changes/`.
   - Before the first move: "No moves yet", and no Set line (Craig, 17 Nov 2026).
@@ -234,7 +235,8 @@ FPL's, or FPL's logic ([SPEC.md](../SPEC.md), the base assumption). Open questio
     ([spec/02](02-prices-and-budget.md)).
   - Ranks holds the tier cut-offs ([spec/08](08-leagues.md#overall-tiers)).
   - Reached from a Help link in every page's foot, beside Privacy and Terms, and in the team-name
-    ▾ menu; links such as Price changes' How prices move › open its item. Not in the top bar.
+    ▾ menu; links such as Price changes' How prices move › open its item. `Rules` in the top bar,
+    after Live, opens the Rules tab, for visitors too (Craig, 24 Dec 2026; was not in the top bar).
 - **Settings** ([below](#settings)).
 - A page's tab, filters and picks live in its web address, so a reload, Back or a pasted link
   opens the same view (Craig, 10 Dec 2026). Example: Schedule on Results, Week 2; Stats on Mid,
@@ -247,6 +249,11 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
 
 - A signed-in manager with no team yet sees the pick-a-team start on Home, as a visitor does
   (Craig, 8 Dec 2026).
+- **Between the splits** ([spec/03](03-transfers.md#between-the-splits)), a manager who played the
+  split just ended sees how they finished, though their team is wiped: Overall, season points, the
+  last week, leagues and Following, with `Split 1 is over`, when transfers open and the next split's
+  deadlines, once the dates are known. No lineup, Pick Team or Transfers buttons. The picture is
+  `docs/design/approved/between-splits/` (Craig, 25 Dec 2026).
 - Any signed-out action, such as Follow or opening Points or Leagues, opens one small window with
   two ways on: Log in, for a returning manager, and Pick a team, for someone new. After Log in they
   land where they clicked (Craig, 9 Dec 2026). Live opens it too (Craig, 23 Dec
@@ -271,12 +278,11 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
   - the next three deadlines, in the head's left at desktop width. Example: `Week 5 · 14 Apr
     7:45am`. Near a split's end they roll
     on into the next split's first deadline once its date is known (Craig, 9 Dec 2026).
-  - the buff played for the coming week, when there is one. Example: `Buff · Bench Boost`.
-- **A played buff** shows on Home (Craig, 27 Nov 2026). Bench Boost and Double Captain are played
-  on Pick Team, Remake and Limitless on Transfers ([spec/06](06-buffs.md)) (Craig, 21 Dec 2026). In
+  - the buff played for the coming week, when there is one. Example: `Buff · Double Captain`.
+- **A played buff** shows on Home (Craig, 27 Nov 2026). Double Captain is played on
+  Pick Team, Remake and Limitless on Transfers ([spec/06](06-buffs.md)) (Craig, 21 Dec 2026). In
   the week it is on, its name is a tag by the week's total. Before the deadline the lineup shows
-  what it changes: Bench Boost all nine as cards with no bench row, Double Captain both Captains' C,
-  Limitless the week's squad.
+  what it changes: Double Captain both Captains' C, Limitless the week's squad.
 - **The week's series** with each one's result, live state or time, as Points' panel
   (Craig, 27 Nov 2026). On Home a series holding your starters is marked: its time filled and, at
   desktop width, their role icons, the Captain's C and the warning (the picture, 24 Dec 2026).
@@ -288,8 +294,8 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
   - It is hidden until gameweek 1 is final (Craig, 8 Dec 2026).
   - Effective ownership: the share of managers starting a player, a Captain counting 1.5. Example:
     40% of managers start Faker and 20% of all managers make him Captain, so 50%.
-  - It counts the team as it scored, as FPL sites do: an auto-sub and a Bench Boost bench count
-    as starting, and anyone taking the ×1.5 counts 1.5, both Captains under Double Captain
+  - It counts the team as it scored, as FPL sites do: an auto-sub counts as
+    starting, and anyone taking the ×1.5 counts 1.5, both Captains under Double Captain
     count 2 (Craig, 15 Nov 2026; ×2 from 17 Nov 2026).
   - Star: the most points × (1 − effective ownership). Example: Kiin, 15 points at 8%, beats
     Chovy, 18 at 45% (13.8 against 9.9).
@@ -304,26 +310,23 @@ Craig's yes in the Home design round, grilled 14 Nov 2026. Its layout is the app
 
 Grilled 14 Nov 2026.
 
-- Pick Team has Rift view and Card view, Transfers Rift view and List view (FPL's Pitch View and
-  List View). The first visit opens on Rift view; after that each manager's last choice is
-  remembered (Craig, 16 Nov 2026, the view `/grill`):
-  - Pick Team and Points share one choice: Card view picked on Points opens Pick Team on Card view
-    too.
-  - Transfers remembers its own. Its List view, FPL's list with prices and fixtures, is a different
-    thing from Card view.
-  - The choice is kept in the browser, so per device, and a guest's is kept too.
+- Pick Team has Rift view and Slots view, with a switch between them (Craig, 24 Dec 2026). The first
+  visit opens on Rift view; after that each manager's last choice is remembered (Craig, 16 Nov 2026,
+  the view `/grill`), kept in the browser, so per device.
+- Transfers has one view, the squad as slots with the player list beside it: no Rift and no switch
+  (Craig, 24 Dec 2026).
 - On Pick Team, swaps, the Captain and buffs take effect only when the manager
   presses Save (Craig, 13 Nov 2026). Reset clears what isn't saved.
 - Pick Team's bar counts the changes not yet saved: each swap is one, a new Captain one, a buff
   one; anything put back as it was saved counts none. Example: swap Zeus to the bench, make Chovy
-  Captain and play Bench Boost: 3 changes (Craig, 18 Nov 2026).
+  Captain and play Double Captain: 3 changes (Craig, 18 Nov 2026).
 - Make Captain shows only on a starter, never on the bench or the coach, as FPL
   ([spec/04](04-captain.md)). Any starter can be made Captain, one not starting this week
   included, as FPL; his card says Not starting (Craig, 17 Nov 2026).
 - On Transfers no row is greyed: a buy Flol refuses says why at the top of the player list, where + was pressed (Craig, 26 Nov 2026). Over the
   budget is allowed while choosing; the budget turns red and Review and confirm is off, as FPL. So
   a full team is the only refusal a buy shows for money or cap (Craig, 16 and 18 Nov 2026).
-- On Transfers at desktop width the tapped player's card sits under the Rift, not over the page:
+- On Transfers at desktop width the tapped player's card sits under the squad, not over the page:
   his season points and owned with their rank, the scoring lines' season figures (kills, deaths
   and assists per game, gold lead at 15, solo kills, first blood) and no Form, his last 3 series
   each with its opponent, his next 3, and the one key to sell or buy him. Before any tap it shows
@@ -338,7 +341,7 @@ Grilled 14 Nov 2026.
   without selling yours first (Craig, 18 Nov 2026). The first team's list has the same (Craig, 23 Dec 2026).
 - Each player in a list shows ▲ or ▼ for his last price move (prices move weekly at the
   deadline, [spec/02](02-prices-and-budget.md)); his card shows the amount. Example: Faker
-  ▲ ₩0.2m, one step ([spec/02](02-prices-and-budget.md): every step is ₩0.2m, Craig, 19 Nov 2026). Before a player's price first moves, nothing shows. Transfers' lists show no arrows
+  ▲ ₩0.2m ([spec/02](02-prices-and-budget.md): a move is ₩0.1m to ₩0.3m, Craig, 24 Dec 2026). Before a player's price first moves, nothing shows. Transfers' lists show no arrows
   (Craig, 16 and 26 Nov 2026).
 - Leaving Pick Team or Transfers with changes not saved or confirmed asks "Leave without saving?"
   first, as FPL (Craig, 8 Dec 2026).
@@ -359,13 +362,14 @@ Grilled 14 Nov 2026.
 What opens when a manager taps a player (the `/grill` of 13 Nov 2026, after a look at FPL,
 F1 Fantasy, Sleeper and gol.gg).
 
-- ✕ on a card opened from a link, with no earlier Flol page, goes to the Stats list
+- Close on a card opened from a link, with no earlier Flol page, goes to the Stats list
   (Craig, 8 Dec 2026).
 - A card address with no such player shows that no player has it, never another card (Craig,
   8 Dec 2026).
-- **Header**, as FPL's: team, role, price, owned by %, form (average of the last 2 gameweeks,
-  Craig, 19 Nov 2026) and season total. The stats show their rank. Example: form 7.3, 2nd of 10 mids. Once the game
-  is live it also shows the gameweek's transfers in and out.
+- **Header**, as FPL's: team, role, price and season total. Beside every tab: form (average of the
+  last 2 gameweeks, Craig, 19 Nov 2026), owned by % and, once the game is live, the gameweek's
+  transfers in and out (the picture, 24 Dec 2026). The stats show their rank. Example: form 7.3,
+  2nd of 10 mids.
 - **News**: a short line and a flag an admin writes by hand, as FPL's staff do. Example: Benched
   for the Wednesday series.
 - **Front**, before any tab: his points in the last 3 series and the next 3 series, by series,
@@ -394,8 +398,8 @@ F1 Fantasy, Sleeper and gol.gg).
   next series.
   - A sheet over the card. The second player comes from a search, his role listed first. Any role
     with any role; a coach only with a coach (Craig, 16 Nov 2026).
-  - The better number in each row is marked; there is no overall verdict. The next 3 series show,
-    as on the player card.
+  - The better number in each row stands in full ink, the lower in quiet ink (the picture, 24 Dec
+    2026); there is no overall verdict. The next 3 series show, as on the player card.
   - Rows: Season with its rank, Form, Owned, the last 3 and next 3 series, then each scoring
     line's total, per game and points. Price and its last move sit in each player's head, not in
     a row (the picture, 24 Dec 2026). Only Season, Form and line points are marked. No buttons but
@@ -464,8 +468,8 @@ team's players and prices, replaces Champions.
 
 ## Buffs
 
-Bench Boost and Double Captain confirm as in FPL's Bench Boost: each can be cancelled until the
-deadline. Remake and Limitless, as FPL's Wildcard and Free Hit, can't be cancelled once confirmed
+Double Captain confirms as FPL's Bench Boost does: it can be cancelled until the deadline.
+Remake and Limitless, as FPL's Wildcard and Free Hit, can't be cancelled once confirmed
 ([spec/06](06-buffs.md)) (Craig, 21 Dec 2026). Each has a Play key, which turns to Cancel while it is on this week (Craig, 19 Nov 2026).
 
 ## Words

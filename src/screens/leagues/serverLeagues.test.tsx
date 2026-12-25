@@ -9,10 +9,15 @@ import { LEAGUE_NAME_MAX, SCORING_WEEKS } from "./fixtures";
 import { CreateSheet } from "./Sheets";
 import { chaseText, WORDS } from "./words";
 
-const server = vi.hoisted(() => ({ mine: undefined as unknown, tables: {} as Record<string, unknown>, mutation: vi.fn(async (): Promise<unknown> => null) }));
+const server = vi.hoisted(() => ({ mine: undefined as unknown, tables: {} as Record<string, unknown>, captains: undefined as unknown, tierPicks: undefined as unknown, mutation: vi.fn(async (): Promise<unknown> => null) }));
 vi.mock("convex/react", async (actual) => ({
   ...(await actual<typeof import("convex/react")>()),
-  useQuery: (_query: unknown, args: "skip" | { league?: string }) => (args === "skip" ? undefined : args.league === undefined ? server.mine : server.tables[args.league]),
+  useQuery: (_query: unknown, args: "skip" | { league?: string; gameweek?: number; entries?: string[] }) => {
+    if (args === "skip") return undefined;
+    if (args.entries !== undefined) return server.captains;
+    if (args.gameweek !== undefined) return server.tierPicks;
+    return args.league === undefined ? server.mine : server.tables[args.league];
+  },
   useQueries: (requests: Record<string, { args: { league: string } }>) => Object.fromEntries(Object.entries(requests).map(([key, { args }]) => [key, server.tables[args.league]])),
   useMutation: () => server.mutation,
 }));
@@ -57,6 +62,8 @@ const PUB: Standings = {
 
 beforeEach(() => {
   signedIn.value = true;
+  server.captains = undefined;
+  server.tierPicks = undefined;
   server.mine = {
     leagues: [
       { id: "overall", kind: "overall", size: 3 },
@@ -83,10 +90,19 @@ describe("the Leagues page on the server", () => {
     expectInOrder(out, ["Leagues", "Overall", "Season", "Unkillable FC", "Baron Steal FC", "Moss Rock", "Your leagues", "Overall · ", "2", "of 3", "United Kingdom", "1", "T1 supporters", "2", "Pub League", "2", "2 managers"]);
   });
 
-  test("spec/08: no Captain column until the server reads Captains, but the Week column shows once the week is stored", async () => {
+  test("spec/08: no Captain column until the Captains are read, but the Week column shows", async () => {
     const out = plain(await htmlAt("/leagues"));
     expect(out).toContain("Week 3");
     expect(out).not.toContain(WORDS.captain);
+  });
+
+  test("spec/08: after the deadline each row has its Captain, both under Double Captain, and Overall its Captains and buffs by tier", async () => {
+    const [faker, chovy] = [{ team: "T1", name: "Faker" }, { team: "GEN", name: "Chovy" }];
+    server.captains = [{ entry: "entry-1", captains: [chovy, faker] }, { entry: "entry-2", captains: [faker] }];
+    server.tierPicks = { rows: [{ tier: "iron", managers: 1, captain: { ...faker, handle: "Faker", role: "mid", share: 100 }, buff: null }], mine: "iron" };
+    const out = plain(await htmlAt("/leagues"));
+    expectInOrder(out, [WORDS.captain, "Week 3", "Unkillable FC", "GEN", "Chovy", "T1", "Faker", "Baron Steal FC", "T1", "Faker", WORDS.captainsAndBuffs, "Iron", "Faker", "100%"]);
+    expect(plain(await htmlAt("/leagues/pub"))).not.toContain(WORDS.captainsAndBuffs);
   });
 
   test("spec/08: a private league's table, with its code and your chase tag", async () => {
@@ -98,7 +114,7 @@ describe("the Leagues page on the server", () => {
     expect(plain(await htmlAt("/leagues"))).not.toContain(WORDS.noWeeksLeft);
     server.mine = { ...(server.mine as object), startChoices: [] };
     const out = await htmlAt("/leagues");
-    expectInOrder(plain(out), [WORDS.noWeeksLeft, WORDS.create, WORDS.join]);
+    expectInOrder(plain(out), [WORDS.create, WORDS.join, WORDS.noWeeksLeft]);
     expect(out.match(/<button[^>]*disabled=""[^>]*>(Create a league|Join a league)<\/button>/g)).toHaveLength(1);
   });
 

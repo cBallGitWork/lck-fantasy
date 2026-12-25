@@ -73,11 +73,11 @@ function Wing({ tier, sheen, rim }: { tier: Ranked; sheen: string; rim: boolean 
  * Overall's tier mark (plate.md, Colour and Unranked; approved/tier-crests/): Flol's own winged crest in its
  * tier's colour, drawn after League's ranked crests and never Riot's art. Its blades multiply, spread and rise
  * from Iron to Challenger, whose gem and crown are `--ink`. Unranked is a grey ring. It bears no text: the
- * tier's name sits beside it. 24 wide in a row, 48 on Home's head, where its blades take a fine light rim.
+ * tier's name sits beside it. 24 wide in a row, 48 on Home's head and `large` between the splits, where its blades take a fine light rim.
  */
-export function TierCrest({ tier, home = false, className }: { tier: TierKind; home?: boolean; className?: string }) {
+export function TierCrest({ tier, home = false, large = false, className }: { tier: TierKind; home?: boolean; large?: boolean; className?: string }) {
   const sheen = `${useId()}-sheen`;
-  const width = { width: measureVar(home ? "tierCrestHome" : "tierCrest") };
+  const width = { width: measureVar(large ? "tierCrestLarge" : home ? "tierCrestHome" : "tierCrest") };
   if (tier === "unranked") {
     return (
       <svg className={cx("tier-crest", "tier-crest--unranked", className)} style={width} viewBox="0 0 48 40" aria-hidden="true">
@@ -87,7 +87,7 @@ export function TierCrest({ tier, home = false, className }: { tier: TierKind; h
     );
   }
   const gold = cx(tier === "challenger" && "tier-crest__gold");
-  const gemRim = cx(home && "tier-crest__rim");
+  const gemRim = cx((home || large) && "tier-crest__rim");
   return (
     <svg className={cx("tier-crest", tierInk(tier), className)} style={width} viewBox="0 0 48 40" aria-hidden="true">
       <defs>
@@ -98,10 +98,10 @@ export function TierCrest({ tier, home = false, className }: { tier: TierKind; h
         </linearGradient>
       </defs>
       <g>
-        <Wing tier={tier} sheen={`url(#${sheen})`} rim={home} />
+        <Wing tier={tier} sheen={`url(#${sheen})`} rim={home || large} />
       </g>
       <g transform="translate(48 0) scale(-1 1)">
-        <Wing tier={tier} sheen={`url(#${sheen})`} rim={home} />
+        <Wing tier={tier} sheen={`url(#${sheen})`} rim={home || large} />
       </g>
       {CROWN[SHAPE[tier][4]].map(([whole, side]) => (
         <g key={whole}>

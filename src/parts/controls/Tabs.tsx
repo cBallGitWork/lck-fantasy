@@ -17,21 +17,24 @@ export function Tabs<T extends string>({
   onChoose,
   label,
   closePhone,
+  display,
 }: {
   /** Shared with this switch's `TabPanel`, such as from `useId()`. */
   id: string;
   /** Each tab by its id: what `chosen` and `onChoose` hold, and any address keeps. */
   tabs: readonly T[];
-  /** The word a tab shows; left out where the tabs are names from data, each its own word. */
-  nameOf?: (tab: T) => string;
+  /** The word a tab shows, and any mark after it (Settings' dot); left out where the tabs are names from data, each its own word. */
+  nameOf?: (tab: T) => ReactNode;
   chosen: T;
   onChoose?: (tab: T) => void;
   label?: string;
   /** On the phone the tabs sit closer together, for a card's long row of them. */
   closePhone?: boolean;
+  /** A page's own tabs in the new look: display capitals, the chosen one underlined in ink, as tall as their row (plate.md, Rules 17). */
+  display?: boolean;
 }) {
   return (
-    <div className={cx("tabs", closePhone && "tabs--close-phone")} role="tablist" aria-label={label}>
+    <div className={cx("tabs", closePhone && "tabs--close-phone", display && "tabs--display")} role="tablist" aria-label={label}>
       {tabs.map((tab) => (
         <button
           key={tab}

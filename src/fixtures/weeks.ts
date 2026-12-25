@@ -52,7 +52,7 @@ export const WEEK2_SERIES: Series[] = [
   { id: "w2-sun-2", day: "Sun", date: "10 Jan", ...LATE, home: "BRO", away: "NS", score: [1, 2], state: "final" },
 ];
 
-/** Week 3 final, as Perfect game, the LCK hub's Results and the Series page show it. */
+/** Week 3 final, as the LCK hub's Results and the Series page show it. */
 export const WEEK3_SERIES_FINAL: Series[] = [
   { id: "w3-wed-1", day: "Wed", date: "13 Jan", ...EARLY, home: "T1", away: "HLE", score: [2, 1], state: "final" },
   { id: "w3-wed-2", day: "Wed", date: "13 Jan", ...LATE, home: "GEN", away: "KT", score: [2, 0], state: "final" },
@@ -128,10 +128,12 @@ function deadlineOf(gameweek: number): string {
   return deadline;
 }
 
-/** Week 4's deadline, 15 minutes before its first series (pick.html), counted down from the preview's moment. */
+/** Week 4's deadline, 15 minutes before its first series (pick.html), counted down from the preview's moment: in words, and as the figures a head draws. */
+const WEEK4_LEFT = countdown(NOW, WEEK4_DEADLINE_AT);
 export const WEEK4_DEADLINE = {
   local: "Wed 7:45am",
-  countdown: countdownText(countdown(NOW, WEEK4_DEADLINE_AT)),
+  countdown: countdownText(WEEK4_LEFT),
+  left: WEEK4_LEFT,
   at: WEEK4_DEADLINE_AT,
 } as const;
 

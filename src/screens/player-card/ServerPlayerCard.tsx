@@ -19,5 +19,5 @@ export function ServerPlayerCard({ id, openedFrom }: { id: string; openedFrom?: 
   }
   const { mine, starter } = placeIn(read.mine, read.pick);
   const captain = read.mine?.armband.captain.toLowerCase() === id;
-  return <PlayerCardPage card={playerCardOf(read)} id={id} openedFrom={openedFrom} account={read.account} mine={mine} starter={starter} initialMark={captain ? "C" : undefined} />;
+  return <PlayerCardPage card={playerCardOf(read)} id={id} openedFrom={openedFrom} account={read.account} mine={mine} starter={starter} initialMark={captain ? "C" : null} />;
 }

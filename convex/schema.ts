@@ -5,6 +5,7 @@ import { alerts } from "./admin/alertTables";
 import { TEST_MANAGER_STYLES } from "./admin/testManagers";
 import { gamePages, games, rawRow } from "./feeds/gameTables";
 import { liveFrames, scheduledSeries } from "./feeds/liveTables";
+import { blocks, follows } from "./following/followTables";
 import { deadlineTiers, priceMoves, tierName } from "./gameweeks/deadlineTables";
 import { seriesPoints, weekStats } from "./gameweeks/weekStatsTable";
 import { overallGroups } from "./leagues/groupsTable";
@@ -13,7 +14,7 @@ import { wrongCodes } from "./leagues/wrongCodes";
 import { writeKind } from "./signIn/writeLimits";
 import { BUFF_EFFECTS } from "./squads/buffs";
 import { placedWeekArg, PLAYER_ROLES, STARTER_SLOTS } from "./squads/squad";
-import { seasonSettings, split, splitPriceLine, stage, tierDivision } from "./world/seasonSettings";
+import { gameweekSettings, ranUnder, seasonSettings, split, splitPriceLine, stage, tierDivision } from "./world/seasonSettings";
 
 // Tables arrive with the features that need them (docs/data-model.md holds the model).
 
@@ -47,7 +48,7 @@ export const pickHeld = { key: v.string(), counting: v.number(), weight: v.numbe
 
 /** A tier's row on Overall's panel (`TierPicksRow`): its top Captain as a price row names him, and its
  *  top buff with its effect for the icon; null where nobody in the tier picked one. Shares in whole per cent. */
-const tierPicksRow = v.object({
+export const tierPicksRow = v.object({
   tier: tierName,
   managers: v.number(),
   captain: v.union(v.object({ ...pricedPick, share: v.number() }), v.null()),
@@ -84,13 +85,14 @@ export default defineSchema({
     state: gameweekState,
     /** Its stage's name, one of its season's `stages`; unset in a season with none. */
     stage: v.optional(v.string()),
-    /** The settings it ran under, kept from its deadline (spec/10): read by world/season.ts's `settingsOf`. */
-    ranUnder: v.optional(v.object({ settings: seasonSettings, stages: v.optional(v.array(stage)) })),
+    /** Its settings as rows before #888 held them, until `moveSettingsOut` moves them to `gameweekSettings`. */
+    ranUnder: v.optional(ranUnder),
     /** Every entry's points for it have been stored at least once: from then league tables count it (spec/08, Tables; #758). */
     pointsIn: v.optional(v.boolean()),
     /** The final series its stored points count, each at the `version` they counted (convex/gameweeks/finishWeek.ts). */
     counted: v.optional(v.array(countedSeries)),
   }).index("by_season", ["season", "number"]),
+  gameweekSettings,
   /** A pick's price in won from a gameweek on, until its next row (docs/data-model.md, `prices`). */
   prices: defineTable({ season: v.id("seasons"), fromGameweek: v.number(), ...pricedPick, won: v.number(), ...priceRowFlags }).index("by_season", ["season", "fromGameweek"]),
   teams: defineTable({ name: v.string(), oeId: v.string() }).index("by_oeId", ["oeId"]),
@@ -267,7 +269,8 @@ export default defineSchema({
   wrongCodes, // convex/leagues/wrongCodes.ts
   /** A gameweek's figures over every manager whose team scores in it, for the pages to read in one row
    *  (convex/gameweeks/weekFigures.ts): counted at its deadline, and again each time its points are stored.
-   *  The Average, the average Captain and the Highest are null before anyone has scored. */
+   *  The Average, the average Captain, the Highest and the Perfect score are null before anyone has scored;
+   *  a row stored before the Perfect score was kept has none until its points are stored again. */
   weekFigures: defineTable({
     season: v.id("seasons"),
     gameweek: v.number(),
@@ -275,6 +278,7 @@ export default defineSchema({
     average: v.union(v.number(), v.null()),
     captain: v.union(v.number(), v.null()),
     highest,
+    perfect: v.optional(v.union(v.number(), v.null())),
     picks: v.array(v.object({ ...pickHeld, points: v.number() })),
   }).index("by_gameweek", ["season", "gameweek"]),
   weekStats, // convex/gameweeks/weekStatsTable.ts
@@ -289,6 +293,8 @@ export default defineSchema({
     .index("by_entry", ["entry"])
     .index("by_manager", ["manager"]),
   overallGroups, // convex/leagues/groupsTable.ts
+  follows, // convex/following/followTables.ts
+  blocks, // convex/following/followTables.ts
 
   // The sim (convex/admin/clock.ts): its one stored moment, which Next day and Play to end move (spec/10);
   // and each gameweek its test managers have made their week for, once (convex/admin/testManagerDeadline.ts).

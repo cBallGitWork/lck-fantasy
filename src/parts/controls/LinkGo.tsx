@@ -10,14 +10,22 @@ import "./LinkGo.css";
 export function LinkGo({ children, ...to }: { children: ReactNode } & ({ go: Go } | { out: string })) {
   if ("out" in to) {
     return (
-      <a className="link-go hover-line hit-target" href={to.out} target="_blank" rel="noreferrer">
+      <a className="link-go hit-target" href={to.out} target="_blank" rel="noreferrer">
         {children} ↗
       </a>
     );
   }
   return (
-    <GoLink go={to.go} className="link-go hover-line hit-target">
+    <GoLink go={to.go} className="link-go hit-target">
       {children} ›
     </GoLink>
   );
+}
+
+/**
+ * A link's words where what holds them is the link (the profile's Highest, whose whole cell is the tap): its look,
+ * ending `›`, with no target of its own.
+ */
+export function GoWord({ children }: { children: ReactNode }) {
+  return <span className="link-go link-go--word">{children} ›</span>;
 }

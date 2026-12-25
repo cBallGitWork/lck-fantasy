@@ -115,7 +115,7 @@ describe("the player card off the server (#891)", () => {
   });
 
   test("the strip: his last series with this week's live one, then his team's next, its length where listed", () => {
-    expect(card.past).toEqual([
+    expect(card.past).toMatchObject([
       { id: "s1", week: 1, day: "Wed", opponent: "KT", points: 12 },
       { id: "s2", week: 2, day: "Wed", opponent: "GEN", points: 9 },
       { id: "s3", week: 3, day: "Wed", opponent: "DK", points: 6, live: true },
@@ -123,10 +123,11 @@ describe("the player card off the server (#891)", () => {
     expect(card.next).toEqual([{ id: "s4", week: 4, day: "Wed", opponent: "HLE", bestOf: 5, local: "8:00am" }]);
   });
 
-  test("History: each series stored, newest first, his games, the score his team's first and that week's price", () => {
+  test("History: this week's live series tagged, then each stored, newest first, his games, the score his team's first and that week's price", () => {
     expect(card.history?.rows).toEqual([
-      { id: "s2", week: 2, day: "Wed", opponent: "GEN", score: [1, 2], games: 3, priceM: 18.5, points: 9, kda: null },
-      { id: "s1", week: 1, day: "Wed", opponent: "KT", score: [2, 0], games: 2, priceM: 18, points: 12, kda: null },
+      { id: "s3", week: 3, day: "Wed", opponent: "DK", score: [1, 0], games: 1, priceM: 18.5, points: 6, live: true },
+      { id: "s2", week: 2, day: "Wed", opponent: "GEN", score: [1, 2], games: 3, priceM: 18.5, points: 9 },
+      { id: "s1", week: 1, day: "Wed", opponent: "KT", score: [2, 0], games: 2, priceM: 18, points: 12 },
     ]);
     expect(card.history?.pastSeasons).toEqual([]);
   });
@@ -139,20 +140,29 @@ describe("the player card off the server (#891)", () => {
     });
   });
 
+  test("Champions: each he has played and his games on it, no results or averages the server doesn't keep", () => {
+    expect(card.champions).toEqual([{ champion: "Azir", games: 2 }, { champion: "Orianna", games: 1 }, { champion: "Galio", games: 1 }, { champion: "Sylas", games: 1 }]);
+  });
+
+  test("before a season's first series, History, Fixtures and Champions hold nothing, so each says so", () => {
+    const fresh = playerCardOf(reads({ pick: BDD, schedule: { ...SCHEDULE, series: [], listed: [] }, week: { ...WEEK, series: [] } }));
+    expect([fresh.history, fresh.fixtures, fresh.champions]).toEqual([undefined, undefined, undefined]);
+  });
+
   test("the Season panel counts each line, with no points by line the server doesn't keep", () => {
     expect(card.season.lines.find((line) => line.line === "Kills")).toEqual({ line: "Kills", total: 8, points: null });
   });
 });
 
 describe("the coach card off the server (#891)", () => {
-  const card = coachCardOf(reads({ pick: T1_COACH, stored: [stored("s1", 1, "KT", 7, 10 * M, [])] }), "t1");
+  const card = coachCardOf(reads({ pick: T1_COACH, stored: [stored("s1", 1, "KT", 7, 10 * M, [])] }));
 
-  test("his team's code is his id, and the series lines score by their values", () => {
-    expect(card.head).toEqual({ id: "t1", team: "T1", name: "kkOma" });
-    expect(card.season).toMatchObject({ points: 8, rank: 1, of: 1, games: 5 });
+  test("his name is his own, and the series lines score by their values", () => {
+    expect(card).toMatchObject({ team: "T1", name: "kkOma" });
+    expect(card.season).toMatchObject({ points: 8, place: 1, field: "1 coaches", games: 5 });
     expect(card.season.lines.filter((line) => line.series)).toEqual([
-      { name: "Series win", total: 1, points: 3, series: true },
-      { name: "Series loss", total: 1, points: -1, series: true },
+      { line: "Series win", total: 1, points: 3, series: true },
+      { line: "Series loss", total: 1, points: -1, series: true },
     ]);
   });
 
@@ -165,9 +175,9 @@ describe("the coach card off the server (#891)", () => {
 
   test("Roster: his team's players, yours marked, one with no games yet with no points", () => {
     const mine = { sells: [{ id: "Zeus", teamId: "T1", role: "top", won: 10 * M }], squad: { starters: [], bench: [] } } as unknown as ServerWeek;
-    expect(coachCardOf(reads({ pick: T1_COACH, mine }), "t1").roster).toEqual([
-      { role: "top", name: "Zeus", priceM: 10, points: 5, ownedPct: 20, mine: true },
-      { role: "mid", name: "Faker", priceM: 18.5, points: 21, ownedPct: 40 },
+    expect(coachCardOf(reads({ pick: T1_COACH, mine })).roster).toEqual([
+      { id: "zeus", role: "top", name: "Zeus", priceM: 10, points: 5, ownedPct: 20, mine: true },
+      { id: "faker", role: "mid", name: "Faker", priceM: 18.5, points: 21, ownedPct: 40 },
     ]);
   });
 });

@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { MY_PLAYERS, playerId, SIGNED_IN } from "../../fixtures/week3";
-import { Modal, PageFrame, useAnnounce, useBackToOpener } from "../../parts";
+import { Modal, PageFrame, PlayerName, useAnnounce, useBackToOpener } from "../../parts";
 import { compareGo, pickTeamSwapping, transfersBuying, transfersSelling, type CardFrom } from "../../paths";
 import { markNews, type Mark } from "../../rift";
 import type { CardMark, CardTab, PlayerCardData } from "./card";
@@ -15,7 +15,7 @@ export const cardKeysGo = (id: string) => ({ swap: pickTeamSwapping(id), transfe
 /** Whether the made-up squad's nine hold him, by id. */
 const inMadeUpSquad = (id: string) => [...MY_PLAYERS].some((name) => playerId(name) === id);
 
-/** The full player card over the page that opened it (docs/design/approved/player-card/). */
+/** The full player card, a sheet over the page that opened it and the whole screen on a phone (docs/design/approved/player-card/). */
 export function PlayerCardPage({
   card = CARD_FROM_PICK_TEAM,
   initialTab = "History",
@@ -33,7 +33,8 @@ export function PlayerCardPage({
   /** From Pick Team the card carries its keys; from Points only Compare (spec/12-pages.md:317); from any other page Sell for one
    *  of your nine, Buy for anyone else (Craig, 1 Dec 2026, on #585). */
   openedFrom?: CardFrom;
-  initialMark?: CardMark;
+  /** The armband as the card opens; null for a player who isn't your Captain. */
+  initialMark?: CardMark | null;
   /** The top bar's team name; null signed out. */
   account?: string | null;
   /** In the manager's nine. */
@@ -43,7 +44,7 @@ export function PlayerCardPage({
 }) {
   const back = useBackToOpener();
   const navigate = useNavigate();
-  const [mark, setMark] = useState<CardMark>(initialMark);
+  const [mark, setMark] = useState<CardMark>(initialMark ?? undefined);
   const announce = useAnnounce();
   const goes = cardKeysGo(id);
   const transfer =
@@ -63,7 +64,7 @@ export function PlayerCardPage({
       : undefined;
   return (
     <PageFrame screen="player-card" account={account}>
-      <Modal kind="card" title={card.name} onClose={back}>
+      <Modal kind="full" title={`${card.team} ${card.name}`} name={<PlayerName team={card.team} name={card.name} />} onClose={back}>
         <PlayerCard card={card} actions={actions} transfer={transfer} compare={compareGo(id)} initialTab={initialTab} />
       </Modal>
     </PageFrame>

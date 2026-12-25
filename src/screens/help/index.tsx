@@ -31,6 +31,7 @@ export function HelpScreen() {
       hash={hash}
       data={{ ...HELP_DATA, zone: browserZone() }}
       onTab={(tab) => void navigate({ to: PATHS.help, hash: tab === "Rules" ? RULES_HASH : "" })}
+      onPick={(id) => void navigate({ to: PATHS.help, hash: id })}
     />
   );
 }

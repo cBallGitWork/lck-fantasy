@@ -70,6 +70,7 @@
     ],
     "teamNameMaxLength": 20,
     "privateLeagueCap": 25,
+    "leagueNameMax": 30,
     "privateLeagueSize": null,
     "followCap": 50,
     "signUpOpen": true,
@@ -369,19 +370,27 @@
       "teamWeight": 0.45,
       "bend": 1.1,
       "floor": 6000000,
-      "top": 22500000,
+      "top": 20000000,
       "coachTop": 16500000,
       "rounding": 500000,
-      "gap": {
-        "low": 17500000,
-        "high": 21000000
-      },
       "spacing": 500000,
       "academy": 5000000,
       "formWeeks": 2,
-      "formGap": 3000000,
-      "step": 200000,
+      "formGap": 1000000,
+      "step": 100000,
       "transferShare": 0.05,
+      "biggerMoves": [
+        {
+          "step": 200000,
+          "formGap": 3000000,
+          "transferShare": 0.1
+        },
+        {
+          "step": 300000,
+          "formGap": 5000000,
+          "transferShare": 0.15
+        }
+      ],
       "lowOwnership": 0.02
     }
   },
@@ -567,7 +576,7 @@
           "team": "BRO",
           "role": "jungle",
           "handle": "GIDEON",
-          "won": 8500000
+          "won": 7500000
         },
         {
           "team": "BRO",
@@ -579,7 +588,7 @@
           "team": "BRO",
           "role": "bot",
           "handle": "Teddy",
-          "won": 11000000
+          "won": 10500000
         },
         {
           "team": "BRO",
@@ -591,7 +600,7 @@
           "team": "HLE",
           "role": "top",
           "handle": "Zeus",
-          "won": 16000000
+          "won": 14500000
         },
         {
           "team": "HLE",
@@ -603,19 +612,19 @@
           "team": "HLE",
           "role": "mid",
           "handle": "Zeka",
-          "won": 15500000
+          "won": 14000000
         },
         {
           "team": "HLE",
           "role": "bot",
           "handle": "Gumayusi",
-          "won": 17500000
+          "won": 16000000
         },
         {
           "team": "HLE",
           "role": "support",
           "handle": "Delight",
-          "won": 16000000
+          "won": 14500000
         },
         {
           "team": "KT",
@@ -631,25 +640,25 @@
           "team": "KT",
           "role": "top",
           "handle": "PerfecT",
-          "won": 10000000
+          "won": 9500000
         },
         {
           "team": "KT",
           "role": "jungle",
           "handle": "Cuzz",
-          "won": 13000000
+          "won": 12000000
         },
         {
           "team": "KT",
           "role": "mid",
           "handle": "Bdd",
-          "won": 13000000
+          "won": 12000000
         },
         {
           "team": "KT",
           "role": "bot",
           "handle": "Aiming",
-          "won": 16000000
+          "won": 14500000
         },
         {
           "team": "KT",
@@ -661,19 +670,19 @@
           "team": "T1",
           "role": "top",
           "handle": "Doran",
-          "won": 15000000
+          "won": 13500000
         },
         {
           "team": "T1",
           "role": "jungle",
           "handle": "Oner",
-          "won": 17500000
+          "won": 15500000
         },
         {
           "team": "T1",
           "role": "mid",
           "handle": "Faker",
-          "won": 14000000
+          "won": 12500000
         },
         {
           "team": "T1",
@@ -685,7 +694,7 @@
           "team": "T1",
           "role": "support",
           "handle": "Keria",
-          "won": 17000000
+          "won": 15500000
         },
         {
           "team": "NS",
@@ -701,7 +710,7 @@
           "team": "NS",
           "role": "top",
           "handle": "Kingen",
-          "won": 9500000
+          "won": 9000000
         },
         {
           "team": "NS",
@@ -725,25 +734,25 @@
           "team": "NS",
           "role": "support",
           "handle": "Lehends",
-          "won": 8000000
+          "won": 7500000
         },
         {
           "team": "DK",
           "role": "top",
           "handle": "Siwoo",
-          "won": 14000000
+          "won": 13000000
         },
         {
           "team": "DK",
           "role": "jungle",
           "handle": "Lucid",
-          "won": 15500000
+          "won": 14000000
         },
         {
           "team": "DK",
           "role": "mid",
           "handle": "ShowMaker",
-          "won": 16000000
+          "won": 14500000
         },
         {
           "team": "DK",
@@ -783,19 +792,19 @@
           "team": "KRX",
           "role": "mid",
           "handle": "Ucal",
-          "won": 8000000
+          "won": 7500000
         },
         {
           "team": "KRX",
           "role": "bot",
           "handle": "Jiwoo",
-          "won": 8500000
+          "won": 8000000
         },
         {
           "team": "KRX",
           "role": "support",
           "handle": "Andil",
-          "won": 7500000
+          "won": 8000000
         },
         {
           "team": "DNS",
@@ -813,13 +822,13 @@
           "team": "DNS",
           "role": "mid",
           "handle": "Clozer",
-          "won": 9000000
+          "won": 8500000
         },
         {
           "team": "DNS",
           "role": "bot",
           "handle": "deokdam",
-          "won": 9000000
+          "won": 8500000
         },
         {
           "team": "DNS",
@@ -836,31 +845,31 @@
           "team": "GEN",
           "role": "top",
           "handle": "Kiin",
-          "won": 21000000
+          "won": 17500000
         },
         {
           "team": "GEN",
           "role": "jungle",
           "handle": "Canyon",
-          "won": 21500000
+          "won": 17500000
         },
         {
           "team": "GEN",
           "role": "mid",
           "handle": "Chovy",
-          "won": 22000000
+          "won": 19000000
         },
         {
           "team": "GEN",
           "role": "bot",
           "handle": "Ruler",
-          "won": 22500000
+          "won": 20000000
         },
         {
           "team": "GEN",
           "role": "support",
           "handle": "Duro",
-          "won": 21000000
+          "won": 17500000
         },
         {
           "team": "BFX",
@@ -871,31 +880,31 @@
           "team": "BFX",
           "role": "top",
           "handle": "Clear",
-          "won": 11000000
+          "won": 10000000
         },
         {
           "team": "BFX",
           "role": "jungle",
           "handle": "Raptor",
-          "won": 10500000
+          "won": 10000000
         },
         {
           "team": "BFX",
           "role": "mid",
           "handle": "VicLa",
-          "won": 8500000
+          "won": 8000000
         },
         {
           "team": "BFX",
           "role": "bot",
           "handle": "Diable",
-          "won": 13500000
+          "won": 12000000
         },
         {
           "team": "BFX",
           "role": "support",
           "handle": "Kellin",
-          "won": 10500000
+          "won": 9500000
         },
         {
           "team": "KRX",
@@ -994,55 +1003,55 @@
           "team": "KRX",
           "role": "jungle",
           "handle": "Willer",
-          "won": 11500000
+          "won": 10500000
         },
         {
           "team": "KRX",
           "role": "mid",
           "handle": "Ucal",
-          "won": 12500000
+          "won": 11500000
         },
         {
           "team": "KRX",
           "role": "bot",
           "handle": "LazyFeel",
-          "won": 8500000
+          "won": 8000000
         },
         {
           "team": "KRX",
           "role": "support",
           "handle": "Andil",
-          "won": 9000000
+          "won": 8500000
         },
         {
           "team": "NS",
           "role": "top",
           "handle": "Kingen",
-          "won": 9000000
+          "won": 8500000
         },
         {
           "team": "NS",
           "role": "jungle",
           "handle": "Sponge",
-          "won": 9500000
+          "won": 9000000
         },
         {
           "team": "NS",
           "role": "mid",
           "handle": "Scout",
-          "won": 9500000
+          "won": 9000000
         },
         {
           "team": "NS",
           "role": "bot",
           "handle": "Diable",
-          "won": 10500000
+          "won": 9500000
         },
         {
           "team": "NS",
           "role": "support",
           "handle": "Lehends",
-          "won": 10000000
+          "won": 9500000
         },
         {
           "team": "T1",
@@ -1058,49 +1067,49 @@
           "team": "T1",
           "role": "top",
           "handle": "Doran",
-          "won": 17000000
+          "won": 15500000
         },
         {
           "team": "T1",
           "role": "jungle",
           "handle": "Oner",
-          "won": 21000000
+          "won": 17500000
         },
         {
           "team": "T1",
           "role": "mid",
           "handle": "Faker",
-          "won": 16500000
+          "won": 15000000
         },
         {
           "team": "T1",
           "role": "bot",
           "handle": "Peyz",
-          "won": 22000000
+          "won": 19500000
         },
         {
           "team": "T1",
           "role": "support",
           "handle": "Keria",
-          "won": 21000000
+          "won": 18500000
         },
         {
           "team": "KT",
           "role": "top",
           "handle": "PerfecT",
-          "won": 15500000
+          "won": 14000000
         },
         {
           "team": "KT",
           "role": "jungle",
           "handle": "Cuzz",
-          "won": 17000000
+          "won": 15500000
         },
         {
           "team": "KT",
           "role": "mid",
           "handle": "Bdd",
-          "won": 17500000
+          "won": 15500000
         },
         {
           "team": "KT",
@@ -1112,7 +1121,7 @@
           "team": "KT",
           "role": "support",
           "handle": "Effort",
-          "won": 17000000
+          "won": 16500000
         },
         {
           "team": "BFX",
@@ -1128,31 +1137,31 @@
           "team": "BFX",
           "role": "top",
           "handle": "Clear",
-          "won": 10500000
+          "won": 10000000
         },
         {
           "team": "BFX",
           "role": "jungle",
           "handle": "Raptor",
-          "won": 10500000
+          "won": 9500000
         },
         {
           "team": "BFX",
           "role": "mid",
           "handle": "VicLa",
-          "won": 8500000
+          "won": 8000000
         },
         {
           "team": "BFX",
           "role": "bot",
           "handle": "Taeyoon",
-          "won": 12000000
+          "won": 11000000
         },
         {
           "team": "BFX",
           "role": "support",
           "handle": "Kellin",
-          "won": 12000000
+          "won": 11000000
         },
         {
           "team": "DNS",
@@ -1198,61 +1207,61 @@
           "team": "HLE",
           "role": "top",
           "handle": "Zeus",
-          "won": 21000000
+          "won": 18500000
         },
         {
           "team": "HLE",
           "role": "jungle",
           "handle": "Kanavi",
-          "won": 21000000
+          "won": 18000000
         },
         {
           "team": "HLE",
           "role": "mid",
           "handle": "Zeka",
-          "won": 21000000
+          "won": 19500000
         },
         {
           "team": "HLE",
           "role": "bot",
           "handle": "Gumayusi",
-          "won": 21000000
+          "won": 18500000
         },
         {
           "team": "HLE",
           "role": "support",
           "handle": "Delight",
-          "won": 21000000
+          "won": 20000000
         },
         {
           "team": "DK",
           "role": "top",
           "handle": "Siwoo",
-          "won": 14000000
+          "won": 13000000
         },
         {
           "team": "DK",
           "role": "jungle",
           "handle": "Lucid",
-          "won": 16000000
+          "won": 14500000
         },
         {
           "team": "DK",
           "role": "mid",
           "handle": "ShowMaker",
-          "won": 16000000
+          "won": 14500000
         },
         {
           "team": "DK",
           "role": "bot",
           "handle": "Smash",
-          "won": 17500000
+          "won": 16000000
         },
         {
           "team": "DK",
           "role": "support",
           "handle": "Career",
-          "won": 17500000
+          "won": 17000000
         },
         {
           "team": "GEN",
@@ -1263,31 +1272,31 @@
           "team": "GEN",
           "role": "top",
           "handle": "Kiin",
-          "won": 21000000
+          "won": 19000000
         },
         {
           "team": "GEN",
           "role": "jungle",
           "handle": "Canyon",
-          "won": 21000000
+          "won": 18500000
         },
         {
           "team": "GEN",
           "role": "mid",
           "handle": "Chovy",
-          "won": 21500000
+          "won": 20000000
         },
         {
           "team": "GEN",
           "role": "bot",
           "handle": "Ruler",
-          "won": 22500000
+          "won": 20000000
         },
         {
           "team": "GEN",
           "role": "support",
           "handle": "Duro",
-          "won": 21000000
+          "won": 19000000
         },
         {
           "team": "BRO",
@@ -1298,37 +1307,37 @@
           "team": "KRX",
           "role": "bot",
           "handle": "Aiming",
-          "won": 16000000
+          "won": 14500000
         },
         {
           "team": "BRO",
           "role": "top",
           "handle": "Casting",
-          "won": 9500000
+          "won": 9000000
         },
         {
           "team": "BRO",
           "role": "jungle",
           "handle": "GIDEON",
-          "won": 12000000
+          "won": 11500000
         },
         {
           "team": "BRO",
           "role": "mid",
           "handle": "Roamer",
-          "won": 10000000
+          "won": 9500000
         },
         {
           "team": "BRO",
           "role": "bot",
           "handle": "Teddy",
-          "won": 12500000
+          "won": 11500000
         },
         {
           "team": "BRO",
           "role": "support",
           "handle": "Namgung",
-          "won": 10500000
+          "won": 10000000
         },
         {
           "team": "T1",
@@ -1340,7 +1349,7 @@
           "team": "KT",
           "role": "bot",
           "handle": "Jiwoo",
-          "won": 11500000
+          "won": 10500000
         },
         {
           "team": "HLE",

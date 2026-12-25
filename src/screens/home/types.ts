@@ -3,7 +3,7 @@
 import type { BuffEffect } from "../../../convex/squads/buffs";
 import type { Stream } from "../../fixtures/streams";
 import type { Countdown } from "../../fixtures/weeks";
-import type { CheerKind, FactKind as DrawnFact, Score, SeriesRow, Standing } from "../../parts";
+import type { CheerKind, FactKind as DrawnFact, Score, SeriesRow, SplitStanding, Standing } from "../../parts";
 import type { Mark, PersonRole, RoleKey, SlotKey } from "../../rift";
 
 /** Every fact Home names with its mark: Star, Flop and All managers' (approved/home/, What binds 7). */
@@ -126,6 +126,8 @@ export interface HomeShared {
   favouriteTeam: string;
   /** Overall as a LoL tier (spec/08): the tier, its rank and move. */
   overall: Standing;
+  /** Your rank in the split being played, from the season's second split (spec/08). */
+  overallSplit?: SplitStanding;
   /** Null once the season's last has passed. */
   deadline: HomeDeadline | null;
   /** The week's series, as Points' panel. */
@@ -191,8 +193,21 @@ export interface HomeIdleData extends HomeShared {
   lineupWeek: number;
   /** The buff played in the lineup's week. */
   lineupBuff?: PlayedBuff;
+  /** Empty, as the bench, until a team is saved for the split (spec/03). */
   lineup: LineupPlayer[];
   bench: BenchPlayer[];
 }
 
-export type HomeData = HomeLiveData | HomeIdleData;
+/** Between the splits (approved/between-splits/, Home): no deadline to work to, no lineup and no series. */
+export interface HomeBreakData extends HomeShared {
+  state: "break";
+  deadline: null;
+  /** The split that ended: `Split 1`. */
+  over: string;
+  /** The next split, once its dates are out: when its transfers open, and its first deadlines. */
+  next: { split: string; opens: string; countdown: string; deadlines: HomeDeadline["next"] } | null;
+  /** The season's points; null with none yet. */
+  seasonPoints: number | null;
+}
+
+export type HomeData = HomeLiveData | HomeIdleData | HomeBreakData;

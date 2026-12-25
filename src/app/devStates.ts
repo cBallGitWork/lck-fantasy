@@ -57,17 +57,35 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "boost-live", go: home, param: true },
   ]),
   ...page("pick-team", [
-    { state: "pick", go: { to: PATHS.pickTeam } },
-    { state: "cards", go: { to: PATHS.pickTeam }, param: true },
+    // Rift view, as a first visit opens, has no picture in the new look: its layout is the one drawn before the reskin.
+    { state: "pick", go: { to: PATHS.pickTeam }, picture: "1440-swap.png" },
+    { state: "slots", go: { to: PATHS.pickTeam }, param: true, picture: "1440.png" },
     { state: "swap", go: { to: PATHS.pickTeam }, param: true },
   ]),
   ...page("front-door", [
-    { state: "front", go: { to: PATHS.createTeam } },
-    { state: "part", go: { to: PATHS.createTeam }, param: true },
+    { state: "front", go: { to: PATHS.createTeam }, picture: "1440-first.png" },
+    { state: "part", go: { to: PATHS.createTeam }, param: true, picture: "1440.png" },
   ]),
   ...page("transfers", [
     { state: "transfers", go: { to: PATHS.transfers } },
+    { state: "sold", go: { to: PATHS.transfers }, param: true, picture: "1440.png" },
+    { state: "bought", go: { to: PATHS.transfers }, param: true, picture: "1440.png" },
     { state: "confirm", go: { to: PATHS.transfers }, param: true },
+    { state: "ask-remake", go: { to: PATHS.transfers }, param: true },
+    { state: "remake", go: { to: PATHS.transfers }, param: true },
+  ]),
+  ...page("between-splits", [
+    { state: "break", go: { to: PATHS.pickTeam }, param: true },
+    { state: "break-no-dates", go: { to: PATHS.pickTeam }, param: true, picture: "1440-no-dates.png" },
+    // The LEC's picture draws Transfers.
+    { state: "break-transfers", go: { to: PATHS.transfers }, param: true, picture: "1440-lec.png" },
+  ]),
+  // Home's, in the same folder.
+  ...page("between-splits", [
+    { state: "home", go: home, query: `${DEV_STATE_PARAM}=break`, picture: "home-1440.png" },
+    { state: "home-no-dates", go: home, query: `${DEV_STATE_PARAM}=break-no-dates`, picture: "home-1440-no-dates.png" },
+    { state: "front-door", go: { to: PATHS.createTeam }, query: `${DEV_STATE_PARAM}=break`, picture: "front-door-1440.png" },
+    { state: "front-door-no-dates", go: { to: PATHS.createTeam }, query: `${DEV_STATE_PARAM}=break-no-dates`, picture: "front-door-1440-no-dates.png" },
   ]),
   ...page("points", [{ state: "points", go: { to: PATHS.points } }]),
   ...page("leagues", [
@@ -104,6 +122,7 @@ export const DEV_STATES: readonly DevState[] = [
   ]),
   ...page("series", [
     { state: "series", go: seriesGo(LIVE_SERIES_ID), param: true },
+    { state: "stats", go: seriesGo(LIVE_SERIES_ID), param: true },
     { state: "f21", go: seriesGo("w3-sat-1"), picture: "1440-21.png" },
     { state: "live", go: seriesGo(LIVE_SERIES_ID) },
     { state: "next", go: seriesGo("w4-wed-1") },
@@ -113,11 +132,7 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "pick", go: compareGo("faker"), param: true },
     { state: "coaches", go: compareGo("kkoma") },
   ]),
-  ...page("perfect-game", [
-    { state: "rift", go: { to: PATHS.perfectGame }, param: true },
-    { state: "card", go: { to: PATHS.perfectGame }, param: true },
-  ]),
-  ...page("price-changes", [{ state: "patch", go: { to: PATHS.priceChanges } }]),
+  ...page("price-changes", [{ state: "week-4", go: { to: PATHS.priceChanges } }]),
   ...page("settings", [
     { state: "settings", go: { to: PATHS.settings }, param: true },
     { state: "display", go: { to: PATHS.settings }, param: true },

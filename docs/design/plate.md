@@ -59,7 +59,8 @@ from memory.
   row, a name on a card; 52 a page's name in its head, a head's smaller figure; 96 a big total;
   168 Home's countdown. A size in a reference page that is off this list takes the nearest when
   its page is built.
-- Five weights: 500 body, 600, 700, 800 labels, 900 the display face's heads.
+- Six weights: 300 the loser's code and figure in Series' head, 500 body, 600, 700, 800 labels, 900 the
+  display face's heads.
 
 ## Colour
 
@@ -76,6 +77,9 @@ this table.
 | `--on-ink` | #1B1730 | #FFFFFF | words on a fill of ink |
 | `--quiet` | #DEE1F3 | #13224F | secondary words, a role icon's quieter parts |
 | `--off-ink` | pale sky at 74% | navy at 90% | an off key's words, a figure that doesn't count |
+| `--lower`, `--lower-far` | pale sky at 60% | navy at 80%, navy at 70% | the lower figure of a pair in Compare, the second player's a step thinner where the LEC's ground is paler |
+| `--lower-head`, `--lower-head-far` | pale sky at 84% | navy at 86%, navy at 78% | the same in Compare's head figure, on its backdrop |
+| `--off-on-bar` | pale sky at 74% | #0B1238 | a figure that doesn't count, on the quiet tint: a dropped game in a player's week |
 | `--bar` | pale sky at 10% | navy at 10% | the quiet tint: a row's ground, the phone's nav rows, small tiles and keys |
 | `--mine` | pale sky at 15% | white at 36% | the lifted ground of a row that is yours |
 | `--rule` | pale sky at 28% | navy at 30% | thin rules |
@@ -84,11 +88,15 @@ this table.
 | `--plate` | #353058 | #0B1238 | the dark plate: the warning's bar, a tile's strip |
 | `--plate-ink`, `--plate-quiet` | #FFFFFF, #DEE1F3 | #FFFFFF, #C9D5EC | words on the plate, and its quieter words |
 | `--chip` | #0E0B1D | #FFFFFF | the flat chip under a rise or a fall |
+| `--series-square` | #0E0B1D | navy at 10% | the quiet square: under a game's points and an event's mark on Series, a game's W or L and a group's mark on Points |
 | `--up`, `--down` | #3DD68C, #FF5C61 | #08733A, #C2182B | a rise and a fall, with ▲ or ▼ |
 | `--star` | #FFD24A | #8A5F00 | Star's star |
 | `--lit`, `--lit-ink` | #5145C8, #FFFFFF | #0B1238, #FFFFFF | yours inside a line: the lit chip, the lit time of a series you have players in |
 | `--keyline` | #1B1730 | #0B1238 | the line round a shirt on its team's colour |
+| `--keyline-pale` | white at 62% | white at 62% | the line round a shirt on a near-black tile (G2); a team's bar's edge on the dark plate |
 | `--bar-edge` | none | navy at 45% | the line that holds a pale team bar off a pale ground |
+| `--frame`, `--frame-ink` | #F4F5FC, #1B1730 | #FFFFFF, #0B1238 | the frame round a tapped slot and those it can swap with, the swap mark; the words on it |
+| `--wash` | #1B1730 | #F2F7FC | what a lowered tile fades towards |
 | `--scrim` | near-black at 72% | navy at 64% | the page behind a sheet |
 | `--screen` | #07060F | #0B1238 | a video's own dark |
 | `--motif-a`, `--motif-b` | violet-blue at 62%, pale sky at 16% | navy at 9%, white at 20% | the backdrop behind a head figure: the brush stroke, the slanted bands |
@@ -118,7 +126,8 @@ approved picture.
 From Home ([approved/home/](approved/home/README.md)):
 
 - **Top bar:** the Flol wordmark; the eight pages (Home, Pick Team, Transfers, Points, Leagues,
-  Stats, Schedule, Live), the one you are on bold with an ink underline; the LCK / LEC switcher with
+  Stats, the league's page as `LCK` or `LEC`, Live), then `Rules`, Help's Rules tab (Craig,
+  24 Dec 2026), the one you are on bold with an ink underline; the LCK / LEC switcher with
   its badges; the account menu.
 - **Head:** a name at the left, the head figure on its backdrop at the right.
 - **Keys:** the filled key and the outlined key. An off key is grey: quiet words, a quiet line.
@@ -208,9 +217,9 @@ The numbers are the ones the pages' notes cite.
     the role of the slot in play; filter in words; the team's code at the name's size; both of the
     week's series; remove under the shirt, never on its corner.
 27. One played week, on Points and a manager's profile: points in display type under the name, the
-    head figure bare with Average and Highest beside it, uncounted figures quiet. Points' tile shows
-    the total alone (spec/12, Craig, 27 Nov 2026); the profile keeps each series under the name, as
-    its approved picture.
+    head figure bare with Average and Highest beside it, and on Points Perfect score, uncounted figures
+    quiet. Points' tile shows the total alone (spec/12, Craig, 27 Nov 2026); the profile keeps each
+    series under the name, as its approved picture.
 28. The foot is Riot's notice with Help, Privacy, Terms at its right, on every page. A whole-screen
     sheet on a phone pins its top row (name, Close). The save bar is Pick Team's. A row of your
     leagues is 58 high.
@@ -268,8 +277,8 @@ Everywhere:
 3. A line saying what Flol is (Craig, 23 Dec 2026).
 4. A lit panel or a truck: cheers and jeers are plain rows (Craig, 23 Dec 2026).
 5. A name or label set vertically or rotated (Craig, 23 Dec 2026).
-6. A map of the Rift redrawn or restyled. No picture in this look draws the Rift; whether a Rift view
-   returns is not decided.
+6. A map of the Rift redrawn or restyled. No picture in this look draws the Rift. Pick Team keeps
+   its Rift view, first of its two (Craig, 24 Dec 2026); Points and Transfers have none.
 7. An invented prop: every part is one of the parts above or comes from the page's approved picture.
 8. A row of stat tiles, or a card round every section.
 9. Pills, rounded corners, tinted badges, glow or soft shadows; a gradient anywhere but the LEC's
@@ -283,7 +292,8 @@ Everywhere:
 
 Every page is drawn at 390 in both regions.
 
-- All eight pages show at the top, as two rows of four, 44 high; nothing slides.
+- All eight pages and Rules show at the top, as three rows of three, 44 high; nothing slides. An
+  admin's ten are two rows of five.
 - Keys and rows you press are 44 high. A foot bar is one row.
 - Long lists become rows, never a table squeezed down.
 - The head figure keeps the width and the backdrop; it is never shrunk to a stub.
@@ -324,7 +334,7 @@ Settled by his approval of the pictures, 24 Dec 2026 ("All pages are right"):
 These end the following rules of the plate before this look: IBM Plex and its seven sizes; navy
 with gold where you act, and the LEC's indigo; the blue title band and the panel; hangul beside a
 title; rises red and falls blue; the yours dot and its gold; green and red fills on Transfers' buy
-and sell; K/D/A as three marks; the Rift's tiles, bench bar and view toggle; the sponsor in the top
-bar; the LED panel as a picture; bottom tabs on a phone. The lines of `spec/` that said one of
+and sell; K/D/A as three marks; the Rift's tiles, bench bar and view toggle, save on Pick Team;
+the sponsor in the top bar; the LED panel as a picture; bottom tabs on a phone. The lines of `spec/` that said one of
 these were changed to match on 24 Dec 2026; what is still open is in
 [docs/to-grill.md](../to-grill.md).

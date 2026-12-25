@@ -1,7 +1,7 @@
 // A gameweek's figures over every manager, stored in one row (`weekFigures`; #758), so a page anyone can
 // open never reads every manager: Points' Average and average Captain (spec/12, Points), the Highest and
 // whose it is, and each pick's points, effective ownership (spec/12, Home) and how many managers have him
-// counting, which gives the Series line's Average. Each page of managers is tallied as its points are
+// counting, which gives the Series line's Average; with the Perfect score (perfectScore.ts). Each page of managers is tallied as its points are
 // stored (entryGameweeks.ts), and convex/gameweeks/finishWeek.ts keeps the sum.
 import { paginationOptsValidator } from "convex/server";
 import { v, type Infer } from "convex/values";
@@ -11,8 +11,10 @@ import { highest, pickHeld } from "../schema";
 import { captainTakes } from "../squads/buffs";
 import { multiplied } from "../squads/carry";
 import { playerKey } from "../squads/squad";
-import { findSeason, seasonArgs } from "../world/season";
+import { settledGameweekOf } from "../world/gameweekSettings";
+import { findSeason, marketAt, requireSeasonById, seasonArgs } from "../world/season";
 import { sum } from "../../shared/sum";
+import { perfectScore } from "./perfectScore";
 import { storedGameweek } from "./pointsStore";
 import { weighPicks } from "./starAndFlop";
 import { average } from "./weekAverage";
@@ -105,8 +107,16 @@ export const tallyPage = internalQuery({
 export const figuresOf = (ctx: QueryCtx, { season, gameweek }: Week): Promise<Doc<"weekFigures"> | null> =>
   ctx.db.query("weekFigures").withIndex("by_gameweek", (q) => q.eq("season", season).eq("gameweek", gameweek)).unique();
 
+/** A gameweek's Perfect score, from everyone it had a price for, under the rules it ran on. */
+async function perfectScoreOf(ctx: QueryCtx, { season: seasonId, gameweek }: Week, points: ReadonlyMap<string, number>): Promise<number | null> {
+  const { season } = await requireSeasonById(ctx, seasonId, `Gameweek ${gameweek}`);
+  const { settings } = (await settledGameweekOf(ctx, season, gameweek)).runsUnder;
+  const { roster } = await marketAt(ctx, seasonId, gameweek);
+  return perfectScore(roster.values(), points, settings.squad, settings.carryMultiplier);
+}
+
 /** A gameweek's figures, Stats' counts and series points from its tally, in place of those before. `scored`: a series of it counts, or
- *  nobody has scored, and there is no Average or Highest yet (Craig, 9 Dec 2026). */
+ *  nobody has scored, and there is no Average, Highest or Perfect score yet (Craig, 9 Dec 2026). */
 export async function keepFigures(ctx: MutationCtx, week: Week, tally: WeekTally, scored: boolean): Promise<void> {
   const points = new Map(tally.points.map((one) => [one.key, one.points]));
   const held = new Map(tally.held.map((one) => [one.key, one]));
@@ -116,6 +126,7 @@ export async function keepFigures(ctx: MutationCtx, week: Week, tally: WeekTally
     average: scored ? average(tally.totals, tally.managers) : null,
     captain: scored ? average(tally.captains, tally.managers) : null,
     highest: scored ? tally.highest : null,
+    perfect: scored ? await perfectScoreOf(ctx, week, points) : null,
     picks: [...new Set([...held.keys(), ...points.keys()])].map((key) => ({ counting: 0, weight: 0, ...held.get(key), key, points: points.get(key) ?? 0 })),
   };
   await keepStats(ctx, week, tally.managers, tally.stats);
@@ -143,6 +154,8 @@ export interface WeekFigures {
   captain: number | null;
   /** The most points, and whose team has them: null for one since gone. */
   highest: { points: number; team: { entry: Id<"entries">; teamName: string } | null } | null;
+  /** The Perfect score: the most a team could have scored in it (spec/12). Null too in a week stored before it was kept. */
+  perfect: number | null;
   /** Every pick who counts for a manager or has points, by `pickKey`: his points in the week's final series,
    *  his effective ownership (0.5 is 50%), and how many managers have him counting, with no multiplier. */
   picks: { key: string; points: number; effectiveOwnership: number; counting: number }[];
@@ -161,6 +174,7 @@ export const weekFigures = query({
       average: row.average,
       captain: row.captain,
       highest: row.highest && { points: row.highest.points, team: top && { entry: top._id, teamName: top.teamName } },
+      perfect: row.perfect ?? null,
       picks: row.picks.map(({ key, points, weight, counting }) => ({ key, points, effectiveOwnership: row.managers === 0 ? 0 : weight / row.managers, counting })),
     };
   },

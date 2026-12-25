@@ -18,16 +18,16 @@ test("playing Double Captain puts the second C at once on the priciest starter w
   expect([PLAYED.draft.captain, PLAYED.draft.secondCaptain]).toEqual(["faker", "ruler"]);
   expect(count(PLAYED)).toBe(1);
   expect(text(view(PLAYED))).toContain("1 change");
-  // Both wear C, on the Rift and on the cards.
-  expect(html(view(PLAYED)).match(/class="mark-badge /g)).toHaveLength(2);
-  expect(html(view({ ...PLAYED, view: "cards" })).match(/class="mark-badge /g)).toHaveLength(2);
-  expect(text(view(PLAYED))).toContain("BotCGEN Rulerv BRO, T1");
+  // Both wear C on their tiles.
+  expect(html(view(PLAYED)).match(/class="captain-mark captain-mark--short"/g)).toHaveLength(2);
+  expect(text(view(PLAYED))).toContain("MidCT1 Faker");
+  expect(text(view(PLAYED))).toContain("BotCGEN RulerThu v BROSat v T1");
   // Save is never blocked for it.
   expect(html(view(PLAYED))).not.toMatch(/main-action__key[^"]*"[^>]*disabled/);
 });
 
-test("while it is on, both Cs hover ×2, in Rift view and Card view (spec/12, Words: ×2 under Double Captain)", () => {
-  for (const state of [PLAYED, { ...PLAYED, view: "cards" as const }]) {
+test("while it is on, both Cs hover ×2, whoever is tapped (spec/12, Words: ×2 under Double Captain)", () => {
+  for (const state of [PLAYED, { ...PLAYED, selected: "canyon" }]) {
     const out = hovers(html(view(state)));
     expect(out.filter(([word]) => word === "C")).toEqual([
       ["C", `Scores ×${DOUBLE_CAPTAIN_MULTIPLIER} this week`],
@@ -43,8 +43,10 @@ test("two starters at the same price: the second C lands on the first in the bro
 
 test("while it is on, every other starter's card shows Make 2nd Captain; the Captain's, the bench's and the coach's don't", () => {
   expectInOrder(text(view({ ...PLAYED, selected: "canyon" })), ["Canyon", "Make Captain", "Make 2nd Captain", "Full card ›"]);
-  expectInOrder(text(view({ ...PLAYED, selected: "ruler" })), ["Ruler", "Make Captain", "✓ 2nd Captain", "Full card ›"]);
-  expect(html(view({ ...PLAYED, selected: "ruler" }))).toContain('aria-pressed="true">✓ 2nd Captain');
+  // On the second Captain it is a state, as Captain is on the first: the C and the words, never a key.
+  expectInOrder(text(view({ ...PLAYED, selected: "ruler" })), ["Ruler", "Make Captain", "C2nd Captain", "Full card ›"]);
+  expect(html(view({ ...PLAYED, selected: "ruler" }))).toContain('<span class="captain-state"><span class="captain-mark captain-mark--state" aria-hidden="true">C</span>2nd Captain</span>');
+  expect(html(view({ ...PLAYED, selected: "ruler" }))).not.toMatch(/<button[^>]*>[^<]*2nd Captain/);
   for (const id of ["faker", "bdd", "kkoma"]) expect(text(view({ ...PLAYED, selected: id }))).not.toContain("2nd Captain");
   // With no Double Captain, nobody's card has it.
   expect(text(view({ ...NONE_TAPPED, selected: "canyon" }))).not.toContain("2nd Captain");

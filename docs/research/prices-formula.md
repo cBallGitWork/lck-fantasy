@@ -1,5 +1,8 @@
 # Price formula: a draft for Craig
 
+History: on 24 Dec 2026, after the sim's first split, Craig changed the top to ₩20m, dropped the gap and
+set moves of ₩0.1m to ₩0.3m. [spec/02](../../spec/02-prices-and-budget.md) holds the rules.
+
 Claude's second draft for #23, 17 Nov 2026. Craig said no to the first (a straight line, ₩5m to
 ₩20m): three stars still left room for mid-priced players. Every number is a setting, data per
 competition. Backtested with [backtest/prices.ts](backtest/prices.ts), using the game's own

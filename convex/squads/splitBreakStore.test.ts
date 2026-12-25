@@ -1,16 +1,16 @@
 import { describe, expect, test, vi } from "vitest";
-import { internal } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import { refusal } from "../refusal.setup";
-import { MADE_UP_2027 } from "../world/season.fixture";
+import { signedInAs } from "../test.setup";
+import { LCK, MADE_UP_2027 } from "../world/season.fixture";
 import { MS_PER_DAY } from "../../shared/time";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import { patchGameweek } from "../gameweeks/gameweek.setup";
 import { ENTRIES_PER_PAGE } from "../gameweeks/pointsStore";
 import { SQUAD, clozer, faker, kingen, player, scout, zeus } from "../signIn/store.setup";
-import { allPicks, pickKey, type Pick, type Squad } from "./squad";
-import { fullStrengthLine, m } from "./squads.fixture";
-import { writeWeek } from "./storedWeek";
+import { allPicks, type Pick, type Squad } from "./squad";
+import { m } from "./squads.fixture";
 import { season, won, world } from "./weekStore.setup";
 
 const BUDGET = MADE_UP_2027.settings.budget!;
@@ -51,6 +51,26 @@ describe("Split 2 starts on an empty pitch (spec/03, Between the splits; Craig, 
     expect(await confirm(2, [clozer, scout])).toMatchObject({ hit: 0 });
   });
 
+  test("TR-849: a page saves it for whoever is signed in: signed out, or with no team this season, it is refused", async () => {
+    const { t, saveSplitTeam, read } = await split2();
+    const save = { ...LCK, gameweek: 2, squad: SQUAD };
+    const { saveSplitTeam: call } = api.squads.splitBreakStore;
+    expect(await refusal(t.mutation(call, save))).toEqual({ rule: "signedOut" });
+    expect(await refusal(signedInAs(t, "stranger").mutation(call, save))).toEqual({ rule: "noEntry" });
+    expect(await read(2)).toBeNull();
+    await saveSplitTeam(2, SQUAD);
+    expect((await read(2))!.squad).toEqual(SQUAD);
+  });
+
+  test("TR-436: a Split 1 player picked again is bought at Split 2's price, so his Split 1 rise isn't halved again (spec/02, Selling)", async () => {
+    const { saveSplitTeam, deadline, read, price } = await split2();
+    await price(zeus, 2, won("Zeus") + m(1));
+    await saveSplitTeam(2, SQUAD);
+    await deadline();
+    expect((await read(1))!.buyPrices["player:Zeus"]).not.toBe(won("Zeus") + m(1));
+    expect((await read(2))!.buyPrices["player:Zeus"]).toBe(won("Zeus") + m(1));
+  });
+
   test("a new team is held to the split's budget and the squad's rules", async () => {
     const { saveSplitTeam, price } = await split2();
     await price(faker, 2, won("Faker") + m(9));
@@ -82,92 +102,77 @@ describe("Split 2 starts on an empty pitch (spec/03, Between the splits; Craig, 
   });
 });
 
-describe("a manager who saves no Split 2 team keeps his Split 1 team, fixed by Flol (spec/03)", () => {
-  test("TR-432, TR-433: worth ₩103m against ₩100m, Faker, the dearest and Captain, goes; whoever starts at mid wears C", async () => {
-    const { read, bank, price, deadline } = await split2();
-    await price(faker, 2, won("Faker") + m(9));
-    await deadline();
-    const week = (await read(2))!;
-    // The cheapest mid within the cap of 2 takes his slot: Bdd, KT's second pick beside the coach.
-    expect(week.squad).toEqual(swapped("Faker", bdd));
-    expect(week.armband).toEqual({ captain: "Bdd" });
-    expect(week.buyPrices["player:Bdd"]).toBe(won("Bdd"));
-    expect(await bank()).toBe(-m(3) + won("Faker") + m(9) - won("Bdd"));
+describe("a manager with no Split 2 team at its first deadline (spec/03; Craig, 24 Dec 2026)", () => {
+  /** Stores gameweek `gameweek`'s points and reads the manager's row. */
+  const scored = async ({ t, entry, seasonId }: Awaited<ReturnType<typeof split2>>, gameweek: number) => {
+    await t.mutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { season: seasonId, gameweek, cursor: null });
+    return t.run((ctx) => ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", gameweek)).unique());
+  };
+
+  test("TR-432: the Split 1 team is wiped, not kept: no squad stands and the week scores zero", async () => {
+    const one = await split2();
+    await one.deadline();
+    expect(await one.read(1)).not.toBeNull();
+    expect(await one.read(2)).toBeNull();
+    expect(await scored(one, 2)).toMatchObject({ points: 0, hitPoints: 0, transfers: 0, captainPoints: 0, teamValue: 0 });
+    // Points has the week with nobody in it, and Split 1's still.
+    const points = (gameweek: number) => one.me.query(api.gameweeks.myPoints.myWeekPoints, { ...LCK, gameweek });
+    expect(await points(2)).toMatchObject({ weeks: { first: 1, latest: 2 }, week: { gameweek: 2, split: 2, squad: { starters: [], bench: [] }, buff: null, hits: 0, names: [] } });
+    expect(await points(1)).toMatchObject({ week: { gameweek: 1 } });
   });
 
-  test("a kept player who moved team counts for his new one: Clear's move to T1 makes three, so Faker, the dearest, goes (spec/01)", async () => {
-    const { read, price, deadline } = await split2();
-    await price(player("Clear", "T1", "top"), 2, won("Clear"));
-    await deadline();
-    const picks = allPicks((await read(2))!.squad);
-    expect(picks.filter((pick) => pick.teamId === "T1").map((pick) => pick.id).sort()).toEqual(["Clear", "Oner"]);
-    expect(picks.map((pick) => pick.id)).not.toContain("Faker");
+  test("TR-845: he picks for the split's second week, unlimited and free, and scores from then", async () => {
+    const one = await split2(season([1, 2, 2, 2]));
+    await one.deadline();
+    expect(await one.myWeek()).toMatchObject({ gameweek: 3, startsAnew: true, transfers: { opensSplit: false, unlimited: true, hit: 0 } });
+    expect(await refusal(one.confirm(3, [clozer, scout]))).toEqual({ rule: "noTeamYet", gameweek: 3 });
+    await one.saveSplitTeam(3, SQUAD);
+    expect(await one.bank()).toBe(BUDGET - m(94));
+    // Two more changes before his first deadline cost nothing, and he has the split's 3 free after it.
+    expect(await one.confirm(3, [clozer, scout], [zeus, kingen])).toMatchObject({ hits: 0, hit: 0 });
+    expect(await one.myWeek()).toMatchObject({ gameweek: 3, startsAnew: false, transfers: { unlimited: true } });
+    await one.pass(3);
+    expect(await one.read(3)).not.toBeNull();
+    expect(await scored(one, 3)).toMatchObject({ transfers: 0 });
+    expect(await one.myWeek()).toMatchObject({ gameweek: 4, startsAnew: false, transfers: { unlimited: false, freeLeft: 3 } });
   });
 
-  test("a kept team within the budget stands as it was, its bank the budget less its Split 2 value", async () => {
-    const { read, bank, price, deadline } = await split2();
-    await price(zeus, 2, won("Zeus") + m(1));
-    await deadline();
-    const week = (await read(2))!;
-    expect(week.squad).toEqual(SQUAD);
-    expect(week.armband).toEqual({ captain: "Faker" });
-    // Split 2's price is his buying price, so Split 1's rise isn't halved again.
-    expect(week.buyPrices["player:Zeus"]).toBe(won("Zeus") + m(1));
-    expect(await bank()).toBe(m(5));
+  test("TR-846: missing the second week too is another zero, and the third is still his to pick for", async () => {
+    const one = await split2(season([1, 2, 2, 2]));
+    await one.deadline();
+    await one.pass(3);
+    expect(await scored(one, 3)).toMatchObject({ points: 0, teamValue: 0 });
+    await one.saveSplitTeam(4, SQUAD);
+    expect((await one.read(4))!.squad).toEqual(SQUAD);
   });
 
-  test("TR-832: Flol's sale and buy don't move prices at the next deadline (Craig, 10 Dec 2026)", async () => {
-    const { t, seasonId, price, deadline, pass } = await split2(season([1, 2, 2, 2]));
-    await price(faker, 2, won("Faker") + m(9));
+  test("TR-847: Split 1's last week still reads its own bank once a later team is saved", async () => {
+    const one = await split2(season([1, 2, 2, 2]));
+    const before = await scored(one, 1);
+    await one.deadline();
+    await one.saveSplitTeam(3, swapped("Clear", kingen));
+    expect(await scored(one, 1)).toMatchObject({ teamValue: before!.teamValue });
+  });
+
+  test("TR-848: a late team counts as owners at its first price move, never as bought (spec/02)", async () => {
+    const { t, seasonId, saveSplitTeam, deadline, pass } = await split2(season([1, 2, 2, 2]));
     await deadline();
-    await t.run((ctx) => ctx.db.patch(seasonId, { priceLines: [fullStrengthLine(2)] }));
-    // The only manager, so a sale counted would be all of them selling Faker: a step down, Bdd a step up.
+    await saveSplitTeam(3, SQUAD);
     await pass(3);
-    await t.action(internal.squads.priceMoveStore.movePrices, { season: seasonId, gameweeks: [3] });
-    const moved = await t.run((ctx) => ctx.db.query("prices").withIndex("by_season", (q) => q.eq("season", seasonId).eq("fromGameweek", 4)).collect());
-    expect(moved.filter((row) => row.handle === "Faker" || row.handle === "Bdd")).toEqual([]);
+    const { managers, picks } = await t.query(internal.squads.priceMoveStore.demandPage, { season: seasonId, gameweek: 3, paginationOpts: { cursor: null, numItems: ENTRIES_PER_PAGE } });
+    expect(managers).toBe(1);
+    expect(picks).toHaveLength(allPicks(SQUAD).length);
+    expect(picks.every((pick) => pick.owners === 1 && pick.netTransfers === 0)).toBe(true);
   });
 
-  test("TR-832: Flol's sale and buy don't count in the tie chain (Craig, 10 Dec 2026)", async () => {
-    const { t, entry, seasonId, price, deadline } = await split2();
-    await price(faker, 2, won("Faker") + m(9));
-    await deadline();
-    // The tie chain's first step counts the entry's stored transfers (transfersAt): the fix stores none.
-    expect(await t.run((ctx) => ctx.db.query("transfers").withIndex("by_entry", (q) => q.eq("entry", entry)).collect())).toEqual([]);
-    await t.mutation(internal.gameweeks.entryGameweeks.storeGameweekPoints, { season: seasonId, gameweek: 2, cursor: null });
-    const row = await t.run((ctx) => ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", entry).eq("gameweek", 2)).unique());
-    expect(row?.transfers).toBe(0);
-  });
-
-  test("teams are kept a page of managers at a time, each kept once however often its page runs", async () => {
-    const { t, entry, seasonId, pass, deadline } = await split2();
-    const managers = ENTRIES_PER_PAGE + 1;
-    const week = { squad: SQUAD, armband: { captain: faker.id }, buyPrices: new Map(allPicks(SQUAD).map((pick) => [pickKey(pick), 0])) };
-    await t.run(async (ctx) => {
-      const { manager, season, teamName, favouriteTeam, firstGameweek, bank } = (await ctx.db.get(entry))!;
-      for (let i = 1; i < managers; i++) {
-        const other = await ctx.db.insert("entries", { manager, season, teamName, favouriteTeam, firstGameweek, bank });
-        await writeWeek(ctx, other, 1, week);
-      }
-    });
-    await pass(2);
-    const page = () => t.mutation(internal.squads.splitBreakStore.keepSplitTeams, { season: seasonId, gameweek: 2, paginationOpts: { cursor: null, numItems: ENTRIES_PER_PAGE } });
-    expect(await page()).toMatchObject({ kept: ENTRIES_PER_PAGE, isDone: false });
-    expect(await page()).toMatchObject({ kept: 0 });
-    // The deadline's run, after one that stopped part-way, keeps the rest.
-    await deadline();
-    const kept = await t.run(async (ctx) => (await ctx.db.query("picks").collect()).filter((row) => row.gameweek === 2));
-    expect(kept).toHaveLength(managers * allPicks(SQUAD).length);
-    // About a second alone; the full suite in parallel slows it past the default.
-  }, 60_000);
-
-  test("a team saved for Split 2 is left alone", async () => {
+  test("TR-438: a team saved for Split 2 stands through its deadline", async () => {
     const { saveSplitTeam, read, bank, deadline } = await split2();
     const team = swapped("Clear", kingen);
     await saveSplitTeam(2, team);
     const saved = await bank();
     await deadline();
     expect((await read(2))!.squad).toEqual(team);
+    expect((await read(3))!.squad).toEqual(team);
     expect(await bank()).toBe(saved);
   });
 });

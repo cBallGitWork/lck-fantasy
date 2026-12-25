@@ -1,0 +1,9 @@
+/* Fills the box its page gives it, under what the box holds. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

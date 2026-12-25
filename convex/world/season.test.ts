@@ -23,7 +23,7 @@ async function loaded(data?: SeasonFile) {
 const rowCounts = (t: ReturnType<typeof convexTest>) =>
   t.run(async (ctx) => {
     const counts: Record<string, number> = {};
-    for (const table of ["competitions", "seasons", "gameweeks", "prices"] as const) counts[table] = (await ctx.db.query(table).collect()).length;
+    for (const table of ["competitions", "seasons", "gameweeks", "gameweekSettings", "prices"] as const) counts[table] = (await ctx.db.query(table).collect()).length;
     return counts;
   });
 
@@ -126,7 +126,7 @@ describe("a season loaded from data/lck", () => {
     const data = structuredClone(LCK_2027);
     data.settings.transfers.hitPoints = 4;
     await t.mutation(season.loadSeason, { data });
-    const hits = await t.run(async (ctx) => (await ctx.db.query("gameweeks").collect()).slice(0, 2).map((row) => row.ranUnder!.settings.transfers.hitPoints));
+    const hits = await t.run(async (ctx) => (await ctx.db.query("gameweekSettings").withIndex("by_gameweek").take(2)).map((row) => row.settings.transfers.hitPoints));
     expect(hits).toEqual([6, 4]);
   });
 

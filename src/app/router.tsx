@@ -33,7 +33,6 @@ const TermsScreen = lazyRouteComponent(() => import("../screens/legal"), "TermsS
 const LckHubScreen = lazyRouteComponent(() => import("../screens/lck-hub"), "LckHubScreen");
 const LeaguesScreen = lazyRouteComponent(() => import("../screens/leagues"), "LeaguesScreen");
 const LiveScreen = lazyRouteComponent(() => import("../screens/live"), "LiveScreen");
-const PerfectGameScreen = lazyRouteComponent(() => import("../screens/perfect-game"), "PerfectGameScreen");
 const PickTeamScreen = lazyRouteComponent(() => import("../screens/pick-team"), "PickTeamScreen");
 const FrontDoorScreen = lazyRouteComponent(() => import("../screens/pick-team-signed-out"), "FrontDoorScreen");
 const PlayerCardScreen = lazyRouteComponent(() => import("../screens/player-card"), "PlayerCardScreen");
@@ -112,8 +111,6 @@ const routeTree = rootRoute.addChildren([
   screen(PATHS.series, SeriesScreen),
   compareRoute,
   bareCompareRoute,
-  screen(PATHS.perfectGame, PerfectGameScreen),
-  screen(PATHS.perfectGameWeek, PerfectGameScreen),
   screen(PATHS.priceChanges, PriceChangesScreen),
   screen(PATHS.priceChangesWeek, PriceChangesScreen),
   screen(PATHS.settings, SettingsScreen),

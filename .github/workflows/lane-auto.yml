@@ -1,7 +1,7 @@
 # Approves every pull request from this repository so it can merge without Craig; no label is needed. It runs on
 # each pull request's events and as a sweep over every open one (see `on:`). The `main`
 # ruleset needs one approval; this bot supplies it. It does not approve a pull request by anyone but the repo's owner
-# that touches the pipeline's own guards (.claude/, .github/, scripts/, package.json, CLAUDE.md: the hooks, the
+# that touches the pipeline's own guards (.claude/, .github/, scripts/, package.json, vercel.json, CLAUDE.md: the hooks, the
 # workflows, and what `npm run verify` runs), so the builder (the pipeline's account) can't loosen the checks that
 # judge it; narrow the list when app code needs package.json; a session Craig works in opens its pull requests as him, so those merge on green. Checks
 # still gate the merge: the approval does not merge anything, and `lane:craig` on the same pull request withholds
@@ -37,7 +37,7 @@ concurrency:
   group: lane-auto-${{ github.event_name == 'pull_request_target' && github.event.pull_request.number || 'sweep' }}
 
 env:
-  GUARDS: '^(\.(claude|github)/|scripts/|package\.json$|CLAUDE\.md$)'  # the pipeline's own guards
+  GUARDS: '^(\.(claude|github)/|scripts/|package\.json$|vercel\.json$|CLAUDE\.md$)'  # the pipeline's own guards
   BOT: github-actions[bot]  # the login this file's reviews carry
   CRAIG_LABEL: lane:craig  # withholds the approval
 

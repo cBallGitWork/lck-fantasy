@@ -6,8 +6,9 @@ import { carryingPlayers, type Armband, type Multipliers } from "./carry";
 import { pickKey, playerKey, type ScoringPick, type Squad } from "./squad";
 
 /** The effects the code offers; an admin makes a buff by picking one (spec/06, Buffs are data):
- *  the bench scores too; a second Captain, both taking the buff's multiplier; the coach takes it, which no
- *  buff uses now (Craig, 21 Dec 2026); the week's transfers are free and unlimited, Remake's. */
+ *  the bench scores too; a second Captain, both taking the buff's multiplier; the coach takes it; the week's
+ *  transfers are free and unlimited, Remake's. No buff uses the bench's or the coach's now (Craig, 21 and 24
+ *  Dec 2026): both are kept, so either can come back as data. */
 export const BUFF_EFFECTS = ["benchBoost", "doubleCaptain", "coachMultiplier", "freeTransfers"] as const;
 export type BuffEffect = (typeof BUFF_EFFECTS)[number];
 

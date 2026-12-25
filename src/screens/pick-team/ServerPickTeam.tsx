@@ -2,6 +2,7 @@ import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { REGION_SEASON } from "../../../shared/region";
 import { savedOrRefused } from "../../parts";
+import { CardSeries } from "../../server/CardSeries";
 import { MyWeek } from "../../server/MyWeek";
 import type { Refusal } from "../../server/week";
 import { slotOf, type PickView } from "./model";
@@ -17,11 +18,11 @@ export function ServerPickTeam({ view, swapping, onView }: { view: PickView; swa
   const saveTeam = useMutation(api.squads.weekStore.saveTeam);
   return (
     <MyWeek page="pickTeam">
-      {({ week, market, now, zone }) => {
+      {({ week, market, schedule, stats, now, zone }) => {
         const team = teamOf(week);
         return (
           <PickTeamPage
-            data={dataOf(week, market.picks, zone)}
+            data={dataOf(week, market.picks, { schedule, stats }, zone)}
             initial={{ saved: team, draft: team, view, ...(swapping && slotOf(team, swapping) && { selected: swapping }) }}
             team={team}
             now={now}
@@ -33,6 +34,11 @@ export function ServerPickTeam({ view, swapping, onView }: { view: PickView; swa
               )
             }
             onView={onView}
+            withSeries={(player, draw) => (
+              <CardSeries key={player.id} id={player.id} coach={player.role === "coach"}>
+                {(rows) => draw(rows?.last3)}
+              </CardSeries>
+            )}
           />
         );
       }}

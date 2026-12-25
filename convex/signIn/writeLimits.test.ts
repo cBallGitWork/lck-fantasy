@@ -64,7 +64,7 @@ describe("every manager write has a limit (#617)", () => {
     const { t, lineup, buff, confirm, undo } = await weekWorld();
     await setWriteLimit(t, "saves", shut);
     expect(await refusal(lineup(1, SQUAD, faker.id))).toMatchObject(tooMany("saves"));
-    expect(await refusal(buff(1, "Bench Boost"))).toMatchObject(tooMany("saves"));
+    expect(await refusal(buff(1, "Double Captain"))).toMatchObject(tooMany("saves"));
     await setWriteLimit(t, "transfers", shut);
     expect(await refusal(confirm(1, [zeus, clear]))).toMatchObject(tooMany("transfers"));
     expect(await refusal(undo(1, 1))).toMatchObject(tooMany("transfers"));

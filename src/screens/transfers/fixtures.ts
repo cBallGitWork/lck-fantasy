@@ -6,7 +6,6 @@ import type { BuffEffect } from "../../../convex/squads/buffs";
 import { opponent, seriesOf } from "../../fixtures/series";
 import {
   BUFF_DOES,
-  formOf,
   HIT_POINTS,
   SIGNED_IN,
   PICK_TEAM_SQUAD,
@@ -24,7 +23,7 @@ import {
 } from "../../fixtures/week3";
 import { SEASON_DATA } from "../../../shared/region";
 import { mToWon, sum, timeIn, weekName } from "../../parts";
-import { last3PlayedBy, weekPointsOf } from "../../fixtures/players";
+import { last3PlayedBy } from "../../fixtures/players";
 import { SEASON_PLAYERS } from "../stats/fixtures";
 import type { CardFacts } from "./card";
 import type { Confirm, Moved } from "./confirm";
@@ -51,14 +50,14 @@ export const SQUAD: SquadPlayer[] = PICK_TEAM_SQUAD.map((p) => ({
   team: p.team,
   role: p.role,
   priceWon: mToWon(p.priceM),
-  stats: { weekPoints: weekPointsOf(p.name, 3), form: p.form, points: statsOf(p.name).points, ownedPct: statsOf(p.name).ownedPct },
+  stats: { points: statsOf(p.name).points, ownedPct: statsOf(p.name).ownedPct },
   mark: p.mark,
 }));
 
 /** A player in Stats' list: his form follows from his season points, his Week 3 is every page's. */
 function listed(name: string): ListPlayer {
   const { role, team, priceM, points, ownedPct } = statsOf(name);
-  return { id: playerId(name), name, team, role, priceWon: mToWon(priceM), stats: { weekPoints: weekPointsOf(name, 3), form: formOf(points), points, ownedPct } };
+  return { id: playerId(name), name, team, role, priceWon: mToWon(priceM), stats: { points, ownedPct } };
 }
 
 /** The picture's list (Stats' figures where Stats lists him), and Stats' coaches so the Coach can be sold too. */

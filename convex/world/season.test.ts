@@ -48,7 +48,6 @@ describe("a season loaded from data/lck", () => {
     expect(transfers.hitPoints).toBe(6);
     expect(got.settings.carryMultiplier).toBe(1.5);
     expect(got.settings.buffs.map((b) => [b.name, b.effect, b.multiplier, b.perSplit])).toEqual([
-      ["Bench Boost", "benchBoost", undefined, 1],
       ["Double Captain", "doubleCaptain", 2, 1],
       ["Remake", "freeTransfers", undefined, 1],
     ]);

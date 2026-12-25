@@ -98,6 +98,20 @@ describe("the lines that fit a manager's last final week (spec/14, Lines)", () =
     for (const id of ["p01", "p11", "p15", "p24"]) expect(lines.has(id), id).toBe(false);
   });
 
+  test("a week stored before it kept a move and band: only any-week lines, and it is logged", async () => {
+    const { t, minji, linesFor } = await world();
+    await t.run(async (ctx) => {
+      const row = (await ctx.db.query("entryGameweeks").withIndex("by_entry", (q) => q.eq("entry", minji).eq("gameweek", 1)).unique())!;
+      await ctx.db.patch(row._id, { band: undefined, rankMove: undefined });
+    });
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const lines = await linesFor("Jun", minji);
+    expect(warned).toHaveBeenCalledWith(expect.stringContaining("no kept move"));
+    warned.mockRestore();
+    expect(lines.has("p26")).toBe(true);
+    for (const id of ["p01", "p11", "p15", "p24"]) expect(lines.has(id), id).toBe(false);
+  });
+
   test("none for a manager you don't follow, nor for a visitor; none until one is approved", async () => {
     const { t, minji, dan, linesFor } = await world({ drafts: false });
     expect((await linesFor("Jun", minji)).size).toBe(0);

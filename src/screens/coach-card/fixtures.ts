@@ -5,7 +5,7 @@
 import { ROSTERS, T1_PRICES_M } from "../../fixtures/rosters";
 import { playedFromSide, seriesById } from "../../fixtures/series";
 import { KKOMA_SEASON, last3, playedBy, T1_FIXTURES, T1_NEXT3 } from "../../fixtures/t1Season";
-import { COMPETITION_TITLE, countedGames, gameAt, MY_PLAYERS, pickedAt, POINTS_SQUAD, rankAmong, seriesPoints, statsOf, WEEK3_SERIES_AT_POINTS, weekGamesOf } from "../../fixtures/week3";
+import { COMPETITION_TITLE, countedGames, gameAt, MY_PLAYERS, pickedAt, playerId, POINTS_SQUAD, rankAmong, seriesPoints, statsOf, WEEK3_SERIES_AT_POINTS, weekGamesOf } from "../../fixtures/week3";
 import { type CardFixture, type CardSeasons, type CardSeries, type StripNext, type StripPast, sum } from "../../parts";
 import type { RoleKey } from "../../rift";
 import type { CoachCardData, CoachWeek, PlayedSeries, RosterRow, WeekSeries } from "./types";
@@ -19,7 +19,7 @@ function t1Player(role: RoleKey, i: number): RosterRow {
   const priceM = T1_PRICES_M[i];
   if (name === undefined || priceM === undefined) throw new Error(`T1 has no rostered player ${i}`);
   const { points, ownedPct } = statsOf(name);
-  return { role, name, priceM, points, ownedPct, mine: MY_PLAYERS.has(name) || undefined };
+  return { id: playerId(name), role, name, priceM, points, ownedPct, mine: MY_PLAYERS.has(name) || undefined };
 }
 
 /** The series line's points (spec/05), held per competition. */

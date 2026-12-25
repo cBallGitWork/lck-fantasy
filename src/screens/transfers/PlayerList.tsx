@@ -1,4 +1,4 @@
-import { cx, Empty, firstClick, formatWon, Menu, NONE, pct, PlayerName, pointsOrNone, QuietKey, VERSUS, WarnMark } from "../../parts";
+import { cx, Empty, firstClick, formatWon, Menu, NONE, orNone, pct, PlayerName, pointsOrNone, QuietKey, VERSUS, WarnMark } from "../../parts";
 import { keyFor, PERSON_ROLES, ROLE_NAME, RoleIcon, SORT_WORDS, type SortKey } from "../../rift";
 import { ALL, listRows, type ListFilters, type RoleFilter } from "./list";
 import { outOf, type ListPlayer, type Note, type Plan, type SquadPlayer } from "./plan";
@@ -147,11 +147,11 @@ export function PlayerList({
                       <span className="transfers__sub num">
                         <span>
                           <b>{pointsOrNone(p.stats?.points)}</b>
-                          {p.stats && <> {WORDS.pts}</>}
+                          {p.stats && p.stats.points !== null && <> {WORDS.pts}</>}
                         </span>
                         <span>
-                          <b>{p.stats ? pct(p.stats.ownedPct) : NONE}</b>
-                          {p.stats && <> {WORDS.ownedBy}</>}
+                          <b>{orNone(p.stats?.ownedPct ?? null, pct)}</b>
+                          {p.stats && p.stats.ownedPct !== null && <> {WORDS.ownedBy}</>}
                         </span>
                         <Against opponents={weekAgainst(fixtures, p.team)} />
                       </span>

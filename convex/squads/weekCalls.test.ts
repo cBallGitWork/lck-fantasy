@@ -9,7 +9,7 @@ import { LCK_2026_SIM } from "../world/simSeason";
 
 vi.mock("../world/teams", async (real) => (await import("../world/teams.fixture")).withMadeUpLec(await real()));
 import { SQUAD, clear, clozer, delight, diable, faker, hype, kellin, kingen, scout, world as signUpWorld } from "../signIn/store.setup";
-import { LCK } from "../world/season.fixture";
+import { LCK, withBenchBoost } from "../world/season.fixture";
 import { pickKey, type Squad } from "./squad";
 import { m } from "./squads.fixture";
 import { season, week, won, world } from "./weekStore.setup";
@@ -32,7 +32,7 @@ describe("a manager's own week (spec/12, Pick Team and Transfers)", () => {
     });
     // The fixture reads the clock once a gameweek, so its deadlines are a week and a few ms apart.
     expect(Math.round((mine.nextDeadline! - mine.deadline) / MS_PER_DAY)).toBe(7);
-    expect(mine.buffs.map((buff) => [buff.name, buff.problems])).toEqual([["Bench Boost", []], ["Double Captain", []], ["Remake", [{ rule: "alreadyUnlimited" }]]]);
+    expect(mine.buffs.map((buff) => [buff.name, buff.problems])).toEqual([["Double Captain", []], ["Remake", [{ rule: "alreadyUnlimited" }]]]);
   });
 
   test("confirms come back in order with what each cost, the free ones left never below none, and undo takes the last away", async () => {
@@ -61,7 +61,7 @@ describe("a manager's own week (spec/12, Pick Team and Transfers)", () => {
     await buff(2, "Remake");
     const remade = (await myWeek())!;
     expect(remade).toMatchObject({ buff: "Remake", transfers: { unlimited: true, freeLeft: 3, hits: 0, hit: 0 } });
-    expect(remade.buffs.map((one) => one.problems.map((problem) => problem.rule))).toEqual([["oneBuffPerGameweek"], ["oneBuffPerGameweek"], ["oneBuffPerGameweek", "noneLeftThisSplit"]]);
+    expect(remade.buffs.map((one) => one.problems.map((problem) => problem.rule))).toEqual([["oneBuffPerGameweek"], ["oneBuffPerGameweek", "noneLeftThisSplit"]]);
     // More transfers cost nothing either.
     expect(await confirm(2, [scout, clozer])).toMatchObject({ hits: 0, hit: 0 });
     expect(await undo(2, 2)).toMatchObject({ hits: 0, hit: 0 });
@@ -70,7 +70,7 @@ describe("a manager's own week (spec/12, Pick Team and Transfers)", () => {
     expect(await refusal(buff(2, null))).toEqual({ rule: "buffStays", buff: "Remake" });
     const mine = (await myWeek())!;
     const saved = { ...LCK, gameweek: 2, squad: mine.squad, captain: mine.armband.captain };
-    expect(await refusal(me.mutation(week.saveTeam, { ...saved, buff: "Bench Boost" }))).toEqual({ rule: "buffStays", buff: "Remake" });
+    expect(await refusal(me.mutation(week.saveTeam, { ...saved, buff: "Double Captain" }))).toEqual({ rule: "buffStays", buff: "Remake" });
     // A page opened before Remake sends no buff: its Captain is saved and Remake stays.
     const other = mine.squad.starters.find(({ pick }) => pick.role !== "coach" && pick.id !== mine.armband.captain)!.pick.id;
     await me.mutation(week.saveTeam, { ...saved, captain: other, buff: null });
@@ -121,7 +121,8 @@ describe("Pick Team's Save (spec/12): the lineup, the Captain and the buff toget
   });
 
   test("one buff changed for another in a single Save, then taken off", async () => {
-    const { myWeek, saveTeam } = await world();
+    // Double Captain is Pick Team's only buff now, so the kept Bench Boost stands in for a second.
+    const { myWeek, saveTeam } = await world(withBenchBoost(season()));
     await saveTeam(1, { squad: SQUAD, captain: "Faker", secondCaptain: "Zeus", buff: "Double Captain" });
     await saveTeam(1, { squad: SQUAD, captain: "Faker", buff: "Bench Boost" });
     expect(await myWeek()).toMatchObject({ armband: { captain: "Faker" }, buff: "Bench Boost" });
@@ -134,21 +135,21 @@ describe("Pick Team's Save (spec/12): the lineup, the Captain and the buff toget
   test("a lineup refused leaves the buff unplayed too, and a buff refused leaves the lineup", async () => {
     const { myWeek, saveTeam, pass } = await world();
     const before = await myWeek();
-    expect(await refusal(saveTeam(1, { squad: SWAPPED, captain: "Clear", buff: "Bench Boost" }))).toMatchObject({ rule: "lineup" });
+    expect(await refusal(saveTeam(1, { squad: SWAPPED, captain: "Clear", secondCaptain: "Zeus", buff: "Double Captain" }))).toMatchObject({ rule: "lineup" });
     expect(await myWeek()).toEqual(before);
-    await saveTeam(1, { squad: SQUAD, captain: "Faker", buff: "Bench Boost" });
+    await saveTeam(1, { squad: SQUAD, captain: "Faker", secondCaptain: "Zeus", buff: "Double Captain" });
     await pass(1);
-    expect(await refusal(saveTeam(2, { squad: SWAPPED, captain: "Faker", buff: "Bench Boost" }))).toMatchObject({ rule: "buff" });
+    expect(await refusal(saveTeam(2, { squad: SWAPPED, captain: "Faker", secondCaptain: "Zeus", buff: "Double Captain" }))).toMatchObject({ rule: "buff" });
     expect(await myWeek()).toMatchObject({ gameweek: 2, squad: SQUAD, buff: null });
   });
 
   test("a buff played earlier in the split says the gameweek, not one played this week", async () => {
     const { myWeek, saveTeam, pass } = await world();
-    await saveTeam(1, { squad: SQUAD, captain: "Zeus", buff: "Bench Boost" });
+    await saveTeam(1, { squad: SQUAD, captain: "Zeus", secondCaptain: "Faker", buff: "Double Captain" });
     const playedIn = async () => (await myWeek())!.buffs.map((buff) => [buff.name, buff.playedIn]);
-    expect(await playedIn()).toEqual([["Bench Boost", null], ["Double Captain", null], ["Remake", null]]);
+    expect(await playedIn()).toEqual([["Double Captain", null], ["Remake", null]]);
     await pass(1);
-    expect(await playedIn()).toEqual([["Bench Boost", 1], ["Double Captain", null], ["Remake", null]]);
+    expect(await playedIn()).toEqual([["Double Captain", 1], ["Remake", null]]);
   });
 
   test("a Save after the deadline is refused", async () => {
@@ -202,8 +203,8 @@ test("the simulated 2026 season: a manager signs up, reads his week, saves it an
   // The page counts down on the sim's clock.
   expect(mine).toMatchObject({ simNow: mine.deadline - MS_PER_DAY, gameweek: 1, squad });
   // The bench's two trade places and another starter takes the C.
-  const captain = squad.starters.find((s) => s.slot !== "coach" && s.pick.id !== mine.armband.captain)!.pick.id;
+  const [captain, secondCaptain] = squad.starters.filter((s) => s.slot !== "coach" && s.pick.id !== mine.armband.captain).map((s) => s.pick.id) as [string, string];
   const benched: Squad = { ...squad, bench: [...squad.bench].reverse() };
-  await me.mutation(week.saveTeam, { ...SIM, gameweek: 1, squad: benched, captain, buff: "Bench Boost" });
-  expect(await me.query(week.myWeek, SIM)).toMatchObject({ squad: benched, armband: { captain }, buff: "Bench Boost" });
+  await me.mutation(week.saveTeam, { ...SIM, gameweek: 1, squad: benched, captain, secondCaptain, buff: "Double Captain" });
+  expect(await me.query(week.myWeek, SIM)).toMatchObject({ squad: benched, armband: { captain, secondCaptain }, buff: "Double Captain" });
 });

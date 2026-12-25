@@ -127,12 +127,12 @@ export const CARD_FROM_PICK_TEAM: PlayerCardData = {
   },
   // His 13 games so far, the season panel's.
   champions: [
-    { champion: "Azir", games: 4, wins: 3, losses: 1, average: 4.8 },
-    { champion: "Galio", games: 3, wins: 3, losses: 0, average: 5.7 },
-    { champion: "Orianna", games: 2, wins: 1, losses: 1, average: 4.0 },
-    { champion: "Sylas", games: 2, wins: 2, losses: 0, average: 4.0 },
-    { champion: "Taliyah", games: 1, wins: 0, losses: 1, average: 2.0 },
-    { champion: "Ryze", games: 1, wins: 1, losses: 0, average: 1.0 },
+    { champion: "Azir", games: 4, scored: { wins: 3, losses: 1, average: 4.8 } },
+    { champion: "Galio", games: 3, scored: { wins: 3, losses: 0, average: 5.7 } },
+    { champion: "Orianna", games: 2, scored: { wins: 1, losses: 1, average: 4.0 } },
+    { champion: "Sylas", games: 2, scored: { wins: 2, losses: 0, average: 4.0 } },
+    { champion: "Taliyah", games: 1, scored: { wins: 0, losses: 1, average: 2.0 } },
+    { champion: "Ryze", games: 1, scored: { wins: 1, losses: 0, average: 1.0 } },
   ],
 };
 

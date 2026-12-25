@@ -14,7 +14,7 @@ import { NONE_TAPPED, playerOf, reduce, RIFT_NONE_TAPPED, run, SLOTS_SWAP, view 
 const roleOf = (id: string) => playerOf(id).role;
 
 /** The buffs, each its name, state and key; what it does is its hover. */
-const BUFFS = ["Buffs", "Bench Boost", "Available", "Play", "Double Captain", "Available", "Play"];
+const BUFFS = ["Buffs", "Double Captain", "Available", "Play"];
 
 /** The week's series, a column a day: each day, then its series mirrored about their times. */
 const SERIES = ["Week 4 series", "Wed", "HLE8:00amDK", "T110:30amKT", "Thu", "GEN8:00amBRO", "NS10:30amDNS", "Fri", "KRX8:00amBFX", "DK10:30amKT", "Sat", "T18:00amGEN", "HLE10:30amNS", "Sun", "BRO8:00amBFX", "KRX10:30amDNS"];
@@ -211,9 +211,9 @@ test("Slots view, Faker tapped, no changes: the picture's content in its order (
   // Nothing to save: Save is off, and Reset stands grey.
   expect(markup).toMatch(/main-action__key[^"]*"[^>]*disabled/);
   expect(markup).toContain('class="pick-team__reset key-bare hover-line pick-team__reset--idle"');
-  // Both of Pick Team's buffs play here, each with its line as its hover and no count; none links to Transfers (spec/06).
-  expect(markup.match(/aria-label="Play /g)).toHaveLength(2);
-  expect(hovers(markup)).toContainEqual(["Bench Boost", "Your bench players score this week too"]);
+  // Pick Team's one buff plays here, with its line as its hover and no count; it doesn't link to Transfers (spec/06).
+  expect(markup.match(/aria-label="Play /g)).toHaveLength(1);
+  expect(hovers(markup)).toContainEqual(["Double Captain", "A second Captain; both score ×2"]);
   expect(out).not.toMatch(/\d left/);
   expect(markup).not.toMatch(/class="link-go[^"]*" href="\/transfers"/);
   expect(markup).toContain('href="/player/faker?from=pickTeam"');
@@ -273,7 +273,7 @@ test("the save bar is pinned to the window's foot at every width, over the slots
   for (const state of [PICK_TEAM_STATES.pick, PICK_TEAM_STATES.slots]) expect(html(view(state)).match(/class="save-bar"/g)).toHaveLength(1);
 });
 
-test("Siwoo, the Flex, tapped: Zeus and both bench players carry the swap mark, Bench Boost on and unsaved", () => {
+test("Siwoo, the Flex, tapped: Zeus and both bench players carry the swap mark, Double Captain on and unsaved", () => {
   const out = text(view(SLOTS_SWAP));
   expectInOrder(out, [
     "DK Siwoo",
@@ -293,28 +293,26 @@ test("Siwoo, the Flex, tapped: Zeus and both bench players carry the swap mark, 
     "NS5",
     "T13",
     "Make Captain",
+    "Make 2nd Captain",
     "Full card ›",
-    "Bench Boost",
+    "Double Captain",
     "On this week",
     "Cancel",
-    "Double Captain",
-    "Unavailable",
     "1 change",
     "Save team",
     "Reset",
   ]);
   // The buff's row says it is on, so the bar gives only the count; his series are on his slot, not his card.
   expect(out).toContain("1 changeSave team");
-  expect(out).not.toContain("Bench Boost on");
+  expect(out).not.toContain("Double Captain on");
   expect(out).not.toContain("Bo3");
   const markup = html(view(SLOTS_SWAP));
   expect(slotStates(markup)).toEqual({ tapped: 1, swap: 3, lowered: 5 });
   expect(markup.match(/starter-slot--bench starter-slot--swap/g)).toHaveLength(2);
   expect(markup.match(/aria-label="Can swap"/g)).toHaveLength(3);
   expect(markup).toContain("buff-card--on");
-  expect(markup.match(/buff-card--unavailable/g)).toHaveLength(1);
   expect(markup).not.toContain('aria-label="Play ');
-  expect(markup).toContain('aria-label="Cancel Bench Boost"');
+  expect(markup).toContain('aria-label="Cancel Double Captain"');
   expect(markup).not.toMatch(/main-action__key[^"]*"[^>]*disabled/);
   expect(markup).toContain('class="pick-team__reset key-bare hover-line"');
 });
@@ -424,23 +422,23 @@ test("the live region says Saved on a save and the new Captain on Make Captain; 
 test("each buff is a heading under the Buffs section's, and Play names its buff; one played in an earlier week says which", () => {
   const out = html(view(PICK_TEAM_STATES.slots));
   expect(out).toContain('<section class="pick-team__buffs" aria-labelledby="pick-team-buffs"><h2 class="pick-team__label" id="pick-team-buffs">Buffs</h2>');
-  expect(out).toMatch(/<h3 class="buff-card__name"><span class="hint"[^>]*>Bench Boost/);
+  expect(out).toMatch(/<h3 class="buff-card__name"><span class="hint"[^>]*>Double Captain/);
   expect(out).toContain('aria-label="Play Double Captain"');
-  const played = { ...PICK_TEAM_DATA, buffs: PICK_TEAM_DATA.buffs.map((b) => (b.here === "benchBoost" ? { ...b, playedWeek: 2 } : b)) };
+  const played = { ...PICK_TEAM_DATA, buffs: PICK_TEAM_DATA.buffs.map((b) => (b.here === "doubleCaptain" ? { ...b, playedWeek: 2 } : b)) };
   const page = text(<PickTeamView data={played} state={PICK_TEAM_STATES.slots} dispatch={() => {}} />);
-  expectInOrder(page, ["Bench Boost", "Played Week 2", "Double Captain", "Available", "Play"]);
+  expectInOrder(page, ["Double Captain", "Played Week 2"]);
   expect(page).not.toContain("Played Week 2Play");
 });
 
 test("tapping one bench player then the other swaps bench 1 and 2, as FPL; one buff a week; Reset drops the draft and Save keeps it", () => {
-  const s = run(PICK_TEAM_STATES.slots, { type: "select", id: "faker" }, { type: "select", id: "bdd" }, { type: "select", id: "cuzz" }, { type: "playBuff", buff: "benchBoost" }, { type: "playBuff", buff: "doubleCaptain" });
+  const s = run(PICK_TEAM_STATES.slots, { type: "select", id: "faker" }, { type: "select", id: "bdd" }, { type: "select", id: "cuzz" }, { type: "playBuff", buff: "doubleCaptain" }, { type: "playBuff", buff: "benchBoost" });
   expect([s.draft.slots.bench1, s.draft.slots.bench2]).toEqual(["cuzz", "bdd"]);
-  expect(s.draft.buff).toBe("benchBoost");
-  expect(changeCount(s.saved, s.draft)).toBe(2);
+  expect(s.draft.buff).toBe("doubleCaptain");
+  expect(changeCount(s.saved, s.draft, s.landed)).toBe(2);
   expect(run(s, { type: "reset" }).draft).toBe(SAVED_TEAM);
   const saved = run(s, { type: "save" });
   expect(changeCount(saved.saved, saved.draft)).toBe(0);
-  expect(text(view(saved))).toContain("Bench BoostOn this weekCancel");
+  expect(text(view(saved))).toContain("Double CaptainOn this weekCancel");
   expect(run(saved, { type: "cancelBuff" }).draft.buff).toBeUndefined();
 });
 

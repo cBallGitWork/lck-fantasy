@@ -12,7 +12,6 @@ const TERMS = new Set(GLOSSARY.map((row) => (row[0] ?? "").toLowerCase()));
  * of the text before the Not words are looked for.
  */
 const ALLOWED: readonly { phrase: string; why: string }[] = [
-  { phrase: "Bench Boost", why: "a buff's own name (spec/06); boost is banned as a word for buff" },
   { phrase: "leagues", why: "leagues are real (spec/08); league is banned only as a name for a tier" },
   { phrase: "league", why: "the same" },
   { phrase: "Legend", why: "Overall's Split 2 group, named as the LCK's (spec/08, Legend and Rise); legend is banned as a word for hover" },

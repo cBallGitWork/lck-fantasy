@@ -1,20 +1,20 @@
 import type { ReactNode } from "react";
-import { beyondStrip, CaptainState, CardFixtures, CardHistory, FullCard, OutlinedKey, SwapIcon } from "../../parts";
+import { CaptainState, CardFixtures, CardHistory, Empty, FullCard, OutlinedKey, SwapIcon } from "../../parts";
 import type { Go } from "../../paths";
 import { markKey, ROLE_NAME } from "../../rift";
 import type { CardActions, CardTab, CardTransfer, PlayerCardData } from "./card";
 import { Champions } from "./Champions";
 import { ThisWeek } from "./ThisWeek";
-import { TAB_NAMES, TABS, WORDS } from "./words";
+import { EMPTY_TAB, TAB_NAMES, TABS, WORDS } from "./words";
 import "./player-card.css";
 
-/** Each tab's content; a tab whose data hasn't come yet shows nothing. History lists every series; Fixtures starts after the strip's. */
+/** Each tab's content; none when there is nothing in it yet. */
 function tabBody(tab: CardTab, card: PlayerCardData): ReactNode {
   switch (tab) {
     case "This week":
       return card.thisWeek && <ThisWeek week={card.thisWeek} />;
     case "Fixtures":
-      return card.fixtures && <CardFixtures team={card.team} rows={beyondStrip(card.fixtures, card.next)} />;
+      return card.fixtures && <CardFixtures team={card.team} fixtures={card.fixtures} next={card.next} />;
     case "History":
       return card.history && <CardHistory kda history={card.history} />;
     case "Champions":
@@ -59,21 +59,23 @@ export function PlayerCard({
       tabs={TABS}
       nameOf={(tab) => TAB_NAMES[tab]}
       initialTab={initialTab}
-      body={(tab) => tabBody(tab, card)}
+      body={(tab) => tabBody(tab, card) ?? <Empty title={EMPTY_TAB[tab]} />}
     />
   );
 }
 
-/** Captain as a state, never a key, on your Captain (Make Captain's key on anyone else), then Swap with bench and Sell, quiet keys. */
+/** Captain as a state, never a key, on your Captain (Make Captain's key on any other starter), then Swap with bench and Sell, quiet keys. */
 function PickTeamKeys({ actions }: { actions: CardActions }) {
   return (
     <>
       {actions.mark === "C" ? (
         <CaptainState className="full-card__state" />
       ) : (
-        <OutlinedKey quiet onClick={() => actions.onMark("C")}>
-          {markKey("C", false)}
-        </OutlinedKey>
+        actions.starter && (
+          <OutlinedKey quiet onClick={() => actions.onMark("C")}>
+            {markKey("C", false)}
+          </OutlinedKey>
+        )
       )}
       <OutlinedKey quiet onClick={actions.onSwap}>
         <SwapIcon />

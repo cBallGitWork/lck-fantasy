@@ -1,5 +1,4 @@
-import { playerId } from "../../fixtures/week3";
-import { GoLink, money, pct, PlayerName, pointsOf, Table, Yours } from "../../parts";
+import { GoLink, money, orNone, pct, PlayerName, pointsOrNone, Table, Yours } from "../../parts";
 import { cardGo } from "../../paths";
 import { ROLE_NAME, RoleIcon } from "../../rift";
 import type { RosterRow } from "./types";
@@ -23,7 +22,7 @@ export function CoachRoster({ team, rows }: { team: string; rows: RosterRow[] })
               <span className="coach-card__role">
                 <RoleIcon role={r.role} /> <span className="coach-card__role-name">{ROLE_NAME[r.role]}</span>
               </span>
-              <GoLink go={cardGo(playerId(r.name), false)} className="coach-card__name hover-line">
+              <GoLink go={cardGo(r.id, false)} className="coach-card__name hover-line">
                 <PlayerName team={team} name={r.name} phoneSmall className="coach-card__player-name" />
               </GoLink>
               {r.mine && <Yours />}
@@ -31,8 +30,8 @@ export function CoachRoster({ team, rows }: { team: string; rows: RosterRow[] })
           ),
         },
         { key: "price", head: WORDS.price, figure: true, headClass: "full-card__col-aside", cell: (r) => money(r.priceM) },
-        { key: "owned", head: WORDS.owned, figure: true, headClass: "coach-card__col-owned", cell: (r) => pct(r.ownedPct) },
-        { key: "points", head: WORDS.pts, figure: true, className: "full-card__pts coach-card__season", headClass: "coach-card__col-pts", cell: (r) => pointsOf(r.points) },
+        { key: "owned", head: WORDS.owned, figure: true, headClass: "coach-card__col-owned", cell: (r) => orNone(r.ownedPct, pct) },
+        { key: "points", head: WORDS.pts, figure: true, className: "full-card__pts coach-card__season", headClass: "coach-card__col-pts", cell: (r) => pointsOrNone(r.points) },
       ]}
     />
   );

@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { BASE_REACH, COURT, COURT_RINGS, FADE, FIELD, LANES, PIT_R, PITS, PLAN, RIVER, STANDING, WALLS, WELL_R, type Side } from "./riftPlan";
+import { BASE_REACH, COURT, COURT_RINGS, FADE, FIELD, LANES, PIT_R, PITS, PLAN, PLAYFIELD, RIVER, STANDING, WALLS, WELL_R, type Side } from "./riftPlan";
 import type { RiftPoint } from "./slots";
 import "./RiftMap.css";
 
@@ -40,13 +40,13 @@ const shield = ([x, y]: RiftPoint) => `M${x - 6} ${y - 7} H${x + 6} V${y + 1} Q$
  * (docs/design/approved/pick-team/map.js, its calm painting): the jungle's walls, the lanes, the river
  * fading into mid lane with its two pits, a stone court in each base, the lanes' towers, the inhibitors
  * and each nexus. The same drawing in every league (Craig, 19 Nov 2026: "the rift is sacred"); its
- * colours are the game's (`src/theme/game.ts`).
+ * colours are the game's (`src/theme/game.ts`). `cut` cuts the picture to the playfield's edge, so the Rift fills its box.
  */
-export function RiftMap() {
+export function RiftMap({ cut = false }: { cut?: boolean }) {
   const id = useId();
   const ref = (name: string) => `${id}-${name}`;
   return (
-    <svg className="rift-map" viewBox={`0 0 ${PLAN} ${PLAN}`} aria-hidden="true">
+    <svg className="rift-map" viewBox={cut ? `${PLAYFIELD.from} ${PLAYFIELD.from} ${PLAYFIELD.span} ${PLAYFIELD.span}` : `0 0 ${PLAN} ${PLAN}`} aria-hidden="true">
       <defs>
         {FADE.map(([from, full, until, to], i) => (
           <linearGradient key={i} id={ref(`river-${i}`)} gradientUnits="userSpaceOnUse" x1={from} y1={from} x2={to} y2={to}>

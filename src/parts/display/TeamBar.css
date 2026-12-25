@@ -1,3 +1,4 @@
+/* The bar's edge holds a pale team's bar off a pale ground. */
 .team-bar {
   display: inline-block;
   flex: none;
@@ -5,6 +6,7 @@
   height: 1em;
   margin-right: var(--s-1);
   vertical-align: -0.125em;
+  box-shadow: 0 0 0 var(--m-rule) var(--bar-edge);
 }
 .team-bar--wide {
   width: var(--m-team-bar-wide);

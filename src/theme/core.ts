@@ -53,8 +53,9 @@ const opacity = { emptyShirt: 0.25, dim: 0.6, dimColour: 0.3, mapMarks: 0.7, buf
  *  size: a name sized to fill its line is sized from it (approved/profile/). A phone's head total, as a share of the
  *  window's width. The front door (approved/front-door/): a phone's deadline, its countdown, the countdown with days
  *  in it, and that one beside the page's name on a narrow desk, as shares of the window's width; a list row's code, his name with his price, and its
- *  second line, of the list's. A slot with a key of its own: its words and its price, of the slot's. */
-const share = { tile: 0.15, tileCard: 0.13, shirt: 0.1, tilePhone: 78 / 356, tileCardPhone: 60 / 356, shirtPhone: 44 / 356, displayLetter: 0.72, phoneTotal: 0.21, doorDue: 0.055, doorCount: 0.135, doorCountLong: 0.075, doorCountBeside: 0.037, doorCode: 0.0508, doorNick: 0.0452, doorFacts: 0.0394, slotWords: 0.1065, slotPrice: 0.1275 } as const;
+ *  second line, of the list's. A slot with a key of its own: its words and its price, of the slot's. The landing page (approved/landing/): its name and a crest,
+ *  of their column's, and a step's name, of its step's. A tile of a week on a phone's Rift, of the Rift's side. */
+const share = { tile: 0.15, tileCard: 0.13, shirt: 0.1, tilePhone: 78 / 356, tileCardPhone: 60 / 356, shirtPhone: 44 / 356, displayLetter: 0.72, phoneTotal: 0.21, doorDue: 0.055, doorCount: 0.135, doorCountLong: 0.075, doorCountBeside: 0.037, doorCode: 0.0508, doorNick: 0.0452, doorFacts: 0.0394, slotWords: 0.1065, slotPrice: 0.1275, landingTitle: 74 / 688, landingCrest: 58 / 688, landingStepName: 16 / 318, weekTilePhone: 88 / 390 } as const;
 
 /** SVG strokes, in the drawing's own units: the plain shirt's edge, a buff icon's line, its coin's edge and the C cut in it, a fact's mark's line and a shut section's arrow (approved/home/), and a tier crest's Unranked
  *  ring and the fine rim on its 48 blades (approved/tier-crests/). */

@@ -10,6 +10,8 @@ export const WORDS = {
   bench: HEADS.bench,
   /** The player panel's foot, to his card. */
   fullStats: "Full stats",
+  /** After a starter's points on a played week's Rift. */
+  pts: "pts",
 } as const;
 
 /** The roles and lineup slots (spec/01; plate.md, Card view). */

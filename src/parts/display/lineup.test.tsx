@@ -1,7 +1,7 @@
 // @vitest-environment node
 // The new look's lineup parts (docs/design/approved/home/): the shirt tile, the Captain's C, a player's name and
 // news, the starter slot, the bench row, the warning bar, and a crest on its disc.
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import lck from "../../../data/lck/teams.json";
 import lec from "../../../data/lec/teams.json";
 import { cssFile, cssRule } from "../../testing/css";
@@ -9,22 +9,11 @@ import { expectInOrder, html, text } from "../../testing/render";
 import { leagueOf, themeVars, tokensOf } from "../../theme/tokens";
 import { BenchRow, CaptainMark, Crest, NewsStrip, PlayerName, ShirtTile, StarterSlot, takesPaleKeyline, WarningBar, WarningTriangle } from "..";
 
-/** A tile's colour for one test: the tests run as the LCK's site, where no LEC team's own colour is drawn. */
-const tile = vi.hoisted(() => ({ colour: undefined as string | undefined }));
-vi.mock("./TeamBar", async (original) => {
-  const real = await original<typeof import("./TeamBar")>();
-  return { ...real, teamColour: (team: string) => tile.colour ?? real.teamColour(team) };
-});
-beforeEach(() => {
-  tile.colour = undefined;
-});
-
 const css = (part: string) => cssFile(import.meta.dirname, `${part}.css`);
 const px = (token: string) => themeVars().find(([name]) => name === token)?.[1];
 /** A role's icon as a page hands it over. */
 const icon = (role: string) => <svg role="img" aria-label={role} />;
 const NEWS = { flag: "Not starting", note: "Wed" };
-const G2_BLACK = lec.teams.find((team) => team.code === "G2")!.primary;
 
 describe("the shirt tile", () => {
   test("is the team's shirt on a tile of the team's colour, unseen by a screen reader, with what it is given over it", () => {
@@ -45,12 +34,10 @@ describe("the shirt tile", () => {
 
   test("a near-black tile takes the pale line round its shirt, as G2's in the LEC; no other tile does", () => {
     const { keyline } = tokensOf(leagueOf("LEC")).color;
-    expect(takesPaleKeyline(G2_BLACK, keyline)).toBe(true);
-    for (const colour of ["#FF5A00", "#2F45D8", "#5B32C8", "#E8303A", "#FFE500"]) expect(takesPaleKeyline(colour, keyline), colour).toBe(false);
+    expect(lec.teams.filter(({ colour }) => takesPaleKeyline(colour, keyline)).map(({ code }) => code)).toEqual(["G2"]);
     // The LCK's ground is its keyline's colour, so a colour that shows on it never needs the pale line.
     for (const { code } of lck.teams) expect(html(<ShirtTile team={code} size="row" />), code).not.toContain("shirt-tile--pale");
-    tile.colour = G2_BLACK;
-    expect(html(<ShirtTile team="G2" size="row" />)).toContain(`class="shirt-tile shirt-tile--row shirt-tile--pale" style="background:${G2_BLACK}"`);
+    expect(html(<ShirtTile team="G2" size="row" />)).toContain('class="shirt-tile shirt-tile--row shirt-tile--pale" style="background:#17171C"');
   });
 
   test("the line is the keyline, and the pale token on a near-black tile, never a colour of the part's own", () => {
@@ -95,7 +82,7 @@ test("a player's name is his team's bar, the team's code, then his name in the d
     '<span class="player-name"><i class="team-bar team-bar--wide" style="background:#E2012D" aria-hidden="true"></i><span class="player-name__team">T1</span> <span class="player-name__name">Faker</span></span>',
   );
   expect(cssRule(css("PlayerName"), ".player-name__name")).toContain("font-family: var(--font-display);");
-  expect(cssRule(css("PlayerName"), ".player-name > .team-bar")).toContain("var(--bar-edge)");
+  expect(cssRule(css("TeamBar"), ".team-bar")).toContain("var(--bar-edge)");
 });
 
 test("a player's news is the triangle, the flag and its note, yellow on the dark plate and never a yellow block", () => {

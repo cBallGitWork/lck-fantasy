@@ -4,6 +4,7 @@
 import { getFunctionName, type FunctionReference } from "convex/server";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { REGION_SEASON } from "../../shared/region";
+import { LandingScreen } from "../app/router";
 import { PATHS } from "../paths";
 import { HOME_LIVE } from "../screens/home/fixtures";
 import { htmlAt } from "../testing/render";
@@ -75,9 +76,11 @@ describe.each([PATHS.home, PATHS.points, "/points/2", "/points/99", PATHS.live])
   });
 });
 
-test("a visitor on Home lands on the pick-a-team page, never a made-up team, and the server isn't asked (spec/09, Picking as a guest)", async () => {
+test("a visitor on Home sees the landing page, never a made-up team, and the server isn't asked for his (spec/09, Picking as a guest)", async () => {
+  await LandingScreen.preload?.();
   const out = await htmlAt(PATHS.home, { ...NO_SIGN_IN, signedOut: true });
-  expect(out).toContain(TO_PICK_A_TEAM);
-  expect(out).not.toContain(HOME_LIVE.team);
-  expect(server.asked).toEqual(["skip"]);
+  expect(out).toContain("Run your own LCK team");
+  expect(out).not.toContain("data-sent-to");
+  expect(out).not.toContain('class="home');
+  expect(server.asked).not.toContain("skip");
 });

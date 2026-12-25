@@ -18,12 +18,21 @@ test("every LCK team has its crest; a team without one shows its code in a dashe
   expect(text(<Crest team="XYZ" />)).toBe("XYZ");
 });
 
-test("a team's bar is its kit's first colour that shows on the ground, unseen by a screen reader; no bar for a team with no kit", () => {
+test("a team's bar is the team's colour, unseen by a screen reader; no bar for a team the data doesn't hold", () => {
   expect(html(<TeamBar team="T1" />)).toBe('<i class="team-bar" style="background:#E2012D" aria-hidden="true"></i>');
-  // GEN's body is black and KRX's navy: each takes its kit's next colour.
+  // GEN's body is black and KRX's navy: the colour that stands for each is its kit's next.
   expect(html(<TeamBar team="GEN" />)).toContain("background:#AA8A00");
   expect(html(<TeamBar team="KRX" />)).toContain("background:#E4007F");
   expect(html(<TeamBar team="XYZ" />)).toBe("");
+});
+
+test("each team's colour is one of its shirt's three, and the approved pictures' own; BRO alone is its orange, as its green is too dark on the LCK's ground", () => {
+  const drawn = readFileSync("docs/design/approved/shared.js", "utf8");
+  for (const { code, colour, primary, secondary, accent } of [...lck.teams, ...lec.teams]) {
+    expect([primary, secondary, accent], code).toContain(colour);
+    if (code === "BRO") expect(colour).toBe("#F37021");
+    else expect(drawn, code).toMatch(new RegExp(`\\b${code}: "${colour}"`));
+  }
 });
 
 test("a team's code follows its bar in the team's colour, 4px wide, or Transfers' 6px", () => {

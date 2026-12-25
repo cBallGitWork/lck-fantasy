@@ -7,6 +7,12 @@ import { CARD_FROM_SEARCH, compareGo, helpGo, leagueGo, PATHS, pathTo, PRICES_RU
 /** The dev-only page listing every state. */
 export const DEV_STATES_PATH = "/dev/states";
 
+/** The landing page's states, opened at Home's address, where a visitor sees it (src/screens/landing/). */
+export const LANDING_STATES = ["visitor", "visitor-break", "visitor-break-no-dates"] as const;
+
+/** Whether a dev address asks for the landing page: with no server nobody is known signed out. */
+export const opensLanding = (search: Record<string, unknown>) => LANDING_STATES.some((state) => state === search[DEV_STATE_PARAM]);
+
 /** One approved state: its page's picture folder, its name there, where it opens in dev, and its picture. */
 interface DevState {
   page: string;
@@ -55,6 +61,11 @@ export const DEV_STATES: readonly DevState[] = [
     { state: "idle", go: home, param: true },
     { state: "buff", go: home, param: true },
     { state: "buff-live", go: home, param: true },
+  ]),
+  ...page("landing", [
+    { state: "visitor", go: home, param: true },
+    { state: "visitor-break", go: home, param: true, picture: "1440-over.png" },
+    { state: "visitor-break-no-dates", go: home, param: true, picture: "1440-over-no-dates.png" },
   ]),
   ...page("pick-team", [
     // Rift view, as a first visit opens, has no picture in the new look: its layout is the one drawn before the reskin.

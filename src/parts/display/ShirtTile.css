@@ -67,6 +67,21 @@
 .shirt-tile--head .shirt-tile__shirt {
   width: var(--m-points-card-shirt);
 }
+/* As big as its cell (approved/landing/, What binds 5). */
+.shirt-tile--cell {
+  flex: 1;
+  width: 100%;
+}
+.shirt-tile--cell .shirt-tile__shirt {
+  width: var(--m-landing-cell-shirt);
+}
+/* A starter's in a week on the Rift (WeekRift.tsx). */
+.shirt-tile--week {
+  height: var(--m-week-tile-box);
+}
+.shirt-tile--week .shirt-tile__shirt {
+  width: var(--m-week-tile-shirt);
+}
 /* A player's in Series' stats (approved/series/, What binds 11): as tall as his row. */
 .shirt-tile--stats {
   align-self: stretch;
@@ -112,6 +127,19 @@
     width: var(--m-row-shirt-phone);
   }
   .shirt-tile--pale .shirt-tile__shirt {
+    filter: drop-shadow(var(--m-rule) 0 0 var(--keyline-pale)) drop-shadow(calc(-1 * var(--m-rule)) 0 0 var(--keyline-pale)) drop-shadow(0 var(--m-rule) 0 var(--keyline-pale))
+      drop-shadow(0 calc(-1 * var(--m-rule)) 0 var(--keyline-pale));
+  }
+}
+/* A week's on a phone's Rift: the shirt on the tile's faint panel, so its own colour, set on it, gives way. */
+@media (max-width: 600px) {
+  .shirt-tile--week {
+    align-items: end;
+    height: var(--m-week-tile-box-phone);
+    background: none !important;
+  }
+  .shirt-tile--week .shirt-tile__shirt {
+    width: var(--m-week-tile-shirt-phone);
     filter: drop-shadow(var(--m-rule) 0 0 var(--keyline-pale)) drop-shadow(calc(-1 * var(--m-rule)) 0 0 var(--keyline-pale)) drop-shadow(0 var(--m-rule) 0 var(--keyline-pale))
       drop-shadow(0 calc(-1 * var(--m-rule)) 0 var(--keyline-pale));
   }

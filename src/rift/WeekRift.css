@@ -1,0 +1,128 @@
+/* A played week on the Rift (approved/landing/, What binds 4): the map, a line of the keyline round its own shape, and
+   the starters' tiles stood on it. As wide as its box. */
+.week-rift {
+  position: relative;
+  aspect-ratio: var(--ratio-rift);
+  container-type: inline-size;
+}
+.week-rift .rift-map {
+  filter: drop-shadow(var(--m-rule-heavy) 0 0 var(--keyline)) drop-shadow(calc(-1 * var(--m-rule-heavy)) 0 0 var(--keyline)) drop-shadow(0 var(--m-rule-heavy) 0 var(--keyline))
+    drop-shadow(0 calc(-1 * var(--m-rule-heavy)) 0 var(--keyline));
+}
+.week-rift__starters {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.week-rift__tile {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  width: var(--m-week-tile);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 var(--m-rule-heavy) var(--keyline);
+  line-height: var(--lh-tight);
+}
+.week-rift__role,
+.week-rift__name {
+  display: flex;
+  background: var(--plate);
+  color: var(--ink);
+  white-space: nowrap;
+  --ink: var(--plate-ink);
+  --on-ink: var(--plate);
+  --quiet: var(--plate-quiet);
+}
+.week-rift__role {
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--m-week-tile-role);
+  padding: 0 var(--s-2);
+  font-size: var(--size-small);
+  font-weight: var(--w-heavy);
+  text-transform: uppercase;
+}
+.week-rift__icon {
+  width: var(--m-role-icon-small);
+  height: var(--m-role-icon-small);
+}
+.week-rift__captain {
+  position: absolute;
+  top: var(--s-1);
+  right: var(--s-1);
+}
+/* His team ahead of him, on a line of its own (Craig, 25 Dec 2026). */
+.week-rift__name {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s-1);
+  height: var(--m-week-tile-name);
+  padding: 0 var(--s-2);
+  overflow: hidden;
+  font-size: var(--size-sub);
+}
+.week-rift__name b {
+  font-weight: var(--w-heavy);
+}
+.week-rift__team {
+  font-size: var(--size-small);
+  font-weight: var(--w-bold);
+}
+.week-rift__points {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--s-1);
+  height: var(--m-week-tile-points);
+  background: var(--frame);
+  color: var(--frame-ink);
+  font-size: var(--size-label);
+  font-weight: var(--w-bold);
+  line-height: var(--m-week-tile-points);
+}
+.week-rift__points b {
+  font-family: var(--font-display);
+  font-size: var(--size-head);
+  font-weight: var(--w-black);
+  letter-spacing: var(--track-head);
+}
+/* A phone: the shirt on a faint panel, so the Rift shows; the name in the middle, on a second line where it runs long. */
+@media (max-width: 600px) {
+  .week-rift .rift-map {
+    filter: none;
+  }
+  .week-rift__tile {
+    width: min(var(--m-week-tile-phone), calc(var(--share-week-tile-phone) * 100cqw));
+    background: var(--tile-shade);
+    box-shadow: 0 0 0 var(--m-rule) var(--tile-shade);
+  }
+  .week-rift__named {
+    position: absolute;
+    z-index: 1;
+    top: var(--s-1);
+    left: var(--s-1);
+    color: var(--tile-shade-ink);
+    font-size: var(--size-small);
+    font-weight: var(--w-heavy);
+  }
+  .week-rift__name {
+    flex-flow: row wrap;
+    align-items: center;
+    height: auto;
+    min-height: var(--m-role-icon-small);
+    padding: var(--m-rule-heavy);
+    gap: var(--m-rule) var(--s-1);
+    font-size: var(--size-small);
+  }
+  .week-rift__team {
+    font-weight: var(--w-semi);
+  }
+  .week-rift__points {
+    height: var(--m-week-tile-points-phone);
+    font-size: var(--size-small);
+    line-height: var(--m-week-tile-points-phone);
+  }
+  .week-rift__points b {
+    font-size: var(--size-body);
+  }
+}

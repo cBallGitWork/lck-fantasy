@@ -271,7 +271,7 @@ describe("the rules", () => {
   });
 
   test("each side's season is the sum of its line points", () => {
-    for (const p of Object.values(COMPARE_PLAYERS)) expect(sum(p.lines.map((l) => l.points)), p.name).toBe(p.season.points);
+    for (const p of Object.values(COMPARE_PLAYERS)) expect(sum(p.lines.map((l) => l.points ?? 0)), p.name).toBe(p.season.points);
     expect(Object.keys(COMPARE_PLAYERS)).toEqual([FAKER.name, CHOVY.name, KKOMA.name, RYU.name]);
   });
 });

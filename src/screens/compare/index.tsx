@@ -8,6 +8,7 @@ import { CompareSheet } from "./Head";
 import { HeadToHead } from "./HeadToHead";
 import { PickSecond } from "./PickSecond";
 import { canFace } from "./rules";
+import { ServerCompare } from "./ServerCompare";
 
 /**
  * Compare (docs/design/approved/compare/): two players side by side, a sheet over the card it
@@ -35,6 +36,7 @@ export function ComparePage({
 }) {
   const backToCard = useBackToOpener(cardGo(left.id, left.role === "coach"));
   const [second, setSecond] = useState(right);
+  const byId = (id: string) => Object.values(players).find((p) => p.id === id);
   const [picked, setPicked] = useState(false);
   return (
     <PageFrame screen="compare" account={SIGNED_IN}>
@@ -45,9 +47,9 @@ export function ComparePage({
           <PickSecond
             first={left}
             rows={rows}
-            canPick={(name) => name in players}
-            onPick={(name) => {
-              const player = players[name] ?? null;
+            canPick={(id) => byId(id) !== undefined}
+            onPick={(id) => {
+              const player = byId(id) ?? null;
               setSecond(player);
               setPicked(true);
               if (player) onPick?.(player);
@@ -62,8 +64,10 @@ export function ComparePage({
 /** The first player Compare has lines for, by id; none for a bare /compare or a player it has no lines for. */
 const firstPlayer = (id: string | undefined): ComparePlayer | undefined => Object.values(COMPARE_PLAYERS).find((p) => p.id === id);
 
-/** Before Compare loads: with no player, it goes to Stats (spec/12, Compare). */
+/** Before Compare loads: with no player, it goes to Stats (spec/12, Compare). On a deployment the page itself answers for
+ *  an id nobody has. */
 export function toStatsWithNoPlayer(playerId: string | undefined): void {
+  if (playerId !== undefined && import.meta.env.VITE_CONVEX_URL) return;
   if (!firstPlayer(playerId)) throw redirect({ to: PATHS.stats });
 }
 
@@ -76,7 +80,7 @@ export function secondFromSearch(left: ComparePlayer, search: Record<string, unk
 /**
  * The route `/compare/$playerId`: him v the player the address names (`/compare/faker?with=chovy`), kept there as he is
  * changed so a reload, Back or a pasted link opens the same pair (spec/12, The pages); with none named, the fixture's second
- * player (`/compare/kkoma` is kkOma v Ryu). `?state=pick` opens the search, in dev.
+ * player (`/compare/kkoma` is kkOma v Ryu). On a deployment both come off the server, with none named the search (#894). `?state=pick` opens the search, in dev.
  * Keyed by the first player alone: only a pick changes the second in the address, and a sheet drawn afresh for that
  * would move focus to Close and drop a key pressed meanwhile.
  */
@@ -85,6 +89,11 @@ export function CompareScreen() {
   const search: Record<string, unknown> = useSearch({ strict: false });
   const navigate = useNavigate();
   const dev = useDevState({ pick: { right: null } });
+  const pick = (id: string) => (second: { id: string }) => void navigate({ ...compareGo(id), search: { [COMPARE_WITH_SEARCH]: second.id }, replace: true });
+  if (dev === undefined && playerId !== undefined && import.meta.env.VITE_CONVEX_URL) {
+    const second = search[COMPARE_WITH_SEARCH];
+    return <ServerCompare key={playerId} id={playerId} secondId={typeof second === "string" ? second : undefined} onPick={pick(playerId)} />;
+  }
   const left = firstPlayer(playerId);
   if (!left) return <Navigate to={PATHS.stats} replace />;
   const named = secondFromSearch(left, search);
@@ -94,7 +103,7 @@ export function CompareScreen() {
       left={left}
       {...(named && { right: named })}
       {...dev}
-      onPick={(second) => void navigate({ ...compareGo(left.id), search: { [COMPARE_WITH_SEARCH]: second.id }, replace: true })}
+      onPick={pick(left.id)}
     />
   );
 }

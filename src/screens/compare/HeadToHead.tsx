@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Crest, cx, oneDecimal, pct, perGame, pointsOf, signed, teamColour, VERSUS } from "../../parts";
+import { Crest, cx, oneDecimal, orNone, pct, perGame, pointsOf, signed, teamColour, VERSUS } from "../../parts";
 import { Figure } from "./Figure";
 import type { ComparePlayer, NextSeries } from "./fixtures";
 import { seriesWhen, WORDS } from "./words";
@@ -69,7 +69,7 @@ export function HeadToHead({ left, right }: { left: ComparePlayer; right: Compar
     <div className="compare__board">
       <div role="table" aria-label={WORDS.now}>
         <Row label={WORDS.form} left={<Figure of="left" pair={form} write={oneDecimal} />} right={<Figure of="right" pair={form} write={oneDecimal} />} />
-        <Row label={WORDS.owned} left={pct(left.ownedPct)} right={pct(right.ownedPct)} />
+        <Row label={WORDS.owned} left={orNone(left.ownedPct, pct)} right={orNone(right.ownedPct, pct)} />
         <SeriesRow label={WORDS.last3}>
           <Trio series={left.last3} colour={colours[0]} />
           <Trio series={right.last3} colour={colours[1]} />

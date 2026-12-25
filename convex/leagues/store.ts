@@ -2,6 +2,7 @@
 // favourite team or the country. Each call acts only for an entry the signed-in account holds (SQ-809).
 // The deadlines are read from the entry's season, never sent.
 import { v } from "convex/values";
+import { isCountry } from "../../shared/countries";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { now } from "../admin/clock";
@@ -59,6 +60,7 @@ export const changeCountry = internalMutation({
     const { manager } = await ownEntryWriting(ctx, entry, "saves");
     const trimmed = country.trim();
     if (trimmed === "") throw refuseLeague({ rule: "noCountry" });
+    if (!isCountry(trimmed)) throw refuseLeague({ rule: "unknownCountry", country: trimmed });
     const entries = await ctx.db.query("entries").withIndex("by_manager", (q) => q.eq("manager", manager._id)).collect();
     const deadlines = await Promise.all(entries.map((row) => firstDeadlineOf(ctx, row)));
     if (!canChangeFavouriteTeam(Math.min(...deadlines), await now(ctx))) throw refuseLeague({ rule: "countryFixed" });

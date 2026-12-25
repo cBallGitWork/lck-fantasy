@@ -68,6 +68,17 @@ export function stillListed(squad: Squad, players: readonly GuestPlayer[]): Squa
   return { starters: squad.starters.flatMap(({ slot, pick }) => today(pick).map((now) => ({ slot, pick: now }))), bench: squad.bench.flatMap(today) };
 }
 
+/** The kept squad, or none of it where today's list makes it impossible (spec/09, Picking as a guest; Craig, 8 Dec 2026):
+ *  more in a place than it holds, such as 12 starters, a pick in a place his role can't fill, or one picked twice. */
+export function possible(kept: Squad, players: readonly GuestPlayer[], settings: SquadSettings): Squad {
+  const broken = squadProblems(stillListed(kept, players), settings).filter(
+    (problem) => problem.rule === "wrongRole" || problem.rule === "pickedTwice" || (problem.rule === "slotCount" && problem.actual > problem.expected),
+  );
+  if (broken.length === 0) return kept;
+  console.error("The kept guest squad can't be a squad, so the pick starts fresh:", broken);
+  return EMPTY_SQUAD;
+}
+
 /** How many places are still empty. */
 export const leftToPick = (squad: Squad, settings: SquadSettings) => squadSize(settings) - allPicks(squad).length;
 
@@ -138,15 +149,6 @@ export function saveBlock(squad: Squad, players: readonly GuestPlayer[], rules: 
   const [over] = budgetProblems(squad, pricesOf(players), rules.budget);
   if (over?.rule === "overBudget") return `${formatWon(over.cost - over.budget)} ${WORDS.over}`;
   return undefined;
-}
-
-/** The country the sign-up sheet starts on: where the visitor is, from the browser's language
- *  (`en-GB` is United Kingdom), when it is one offered; else none, to choose (spec/09). */
-export function countryFrom(locale: string | undefined, countries: readonly string[]): string {
-  if (!locale) return "";
-  const region = new Intl.Locale(locale).maximize().region;
-  const name = region && new Intl.DisplayNames(["en"], { type: "region" }).of(region);
-  return name && countries.includes(name) ? name : "";
 }
 
 /** The role filter an empty slot sets: its own role, or every role for the Flex and the bench. */

@@ -82,7 +82,7 @@ export async function world() {
   await patchGameweek(t, season, 2, { deadline: OE_GAME_1.startedAt + MS_PER_DAY });
   const entry = (name: string, rows: Row[], firstGameweek = 1, buff?: string) =>
     t.run(async (ctx) => {
-      const manager = await ctx.db.insert("managers", { account: name, country: "KR", agreed: { at: 0, version: "test" } });
+      const manager = await ctx.db.insert("managers", { account: name, country: "South Korea", agreed: { at: 0, version: "test" } });
       const id = await ctx.db.insert("entries", { manager, season, teamName: name, favouriteTeam: t1, firstGameweek, bank: 0 });
       let bench = 0;
       for (const [slot, team, role, handle, captain] of rows) {

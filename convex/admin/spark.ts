@@ -26,7 +26,7 @@ const RUN_ID = /^spark-\d{12}-[a-z0-9]{4}$/;
 /** example.com never receives mail. */
 const EMAIL_DOMAIN = "spark.example.com";
 /** Every account's country, which no hunt is about. */
-const COUNTRY = "GB";
+const COUNTRY = "United Kingdom";
 
 /** Account `index`'s letter, as Cortana names it: A, B, C… */
 const letter = (index: number) => String.fromCharCode("A".charCodeAt(0) + index);

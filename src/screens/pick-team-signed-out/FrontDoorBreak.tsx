@@ -4,7 +4,7 @@ import { BREAK_WORDS, DeadlineHead, NO_SIGN_IN, PageFrame, splitOver, Time, Toas
 import { EmptySquad, type NextSplit } from "../../rift";
 import { YourTeam } from "./FrontDoor";
 import "./pick-team-signed-out.css";
-import { continueSignIn, LogInSheet, type Provider, type TeamOption } from "./SignUp";
+import { continueSignIn, discordUnfinished, LogInSheet, type Provider, type TeamOption } from "./SignUp";
 import { WORDS } from "./words";
 
 export interface FrontDoorBreakProps {
@@ -27,7 +27,7 @@ export interface FrontDoorBreakProps {
  */
 export function FrontDoorBreak({ over, next, favouriteTeams, initialFavourite = null, onFavourite, signIn = NO_SIGN_IN }: FrontDoorBreakProps) {
   const [chosen, setChosen] = useState(initialFavourite);
-  const [loggingIn, setLoggingIn] = useState(false);
+  const [loggingIn, setLoggingIn] = useState(discordUnfinished(signIn));
   const [toast, setToast] = useState<{ message: string; n: number } | null>(null);
   const endToast = useCallback(() => setToast(null), []);
   const signInWith = (provider: Provider) => void continueSignIn(provider, signIn).then((line) => line && setToast({ message: line, n: (toast?.n ?? 0) + 1 }));

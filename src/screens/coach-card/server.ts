@@ -2,16 +2,12 @@
 // tested without a deployment. The server keeps no news, past seasons, legal name or the week's transfers, nor
 // points by game line, so the card leaves them out; the series lines' points are their count by their value.
 import { pickKey } from "../../../convex/squads/squad";
-import { SEASON_DATA } from "../../../shared/region";
 import { PERSON_ROLES } from "../../rift";
-import { comingRowsOf, headOf, heldKeys, historyTitle, outcomeOf, playedRowsOf, STRIP, teammatesOf, weekRowsOf } from "../../server/card";
+import { coachSeriesLoss, coachSeriesWin, comingRowsOf, headOf, heldKeys, historyTitle, outcomeOf, playedRowsOf, seasonLinesOf, STRIP, teammatesOf, weekRowsOf } from "../../server/card";
 import { clockOf, wordsOf } from "../../server/games";
 import type { CardReads } from "../../server/useCard";
 import type { CoachCardData, CoachWeek, RosterRow } from "./types";
-import { coachesOf, LINE_NAMES, WORDS } from "./words";
-
-/** The series line's values, held per competition (spec/05). */
-const { coachSeriesWin, coachSeriesLoss } = SEASON_DATA.settings.scoring.series;
+import { coachesOf } from "./words";
 
 /** This week's series of his team's, each game with the lines it scored. */
 function thisWeekOf({ week, schedule, pick, zone }: CardReads): CoachWeek {
@@ -45,8 +41,7 @@ function rosterOf({ stats, pick, mine }: CardReads): RosterRow[] {
 export function coachCardOf(reads: CardReads): CoachCardData {
   const { stats, schedule, pick, now, zone } = reads;
   const head = headOf(stats, pick);
-  const { games, series, seriesWon, lines } = head.season;
-  const played = playedRowsOf({ ...reads, coach: true }, zone);
+    const played = playedRowsOf({ ...reads, coach: true }, zone);
   const coming = comingRowsOf(schedule, pick.teamId, now, zone);
   return {
     team: head.team,
@@ -61,12 +56,8 @@ export function coachCardOf(reads: CardReads): CoachCardData {
       points: head.season.points,
       place: head.season.place,
       field: coachesOf(head.season.field),
-      games,
-      lines: [
-        ...Object.entries(LINE_NAMES).map(([key, line]) => ({ line, total: lines[key] ?? 0, points: null })),
-        { line: WORDS.seriesWon, total: seriesWon, points: seriesWon * coachSeriesWin, series: true },
-        { line: WORDS.seriesLost, total: series - seriesWon, points: (series - seriesWon) * coachSeriesLoss, series: true },
-      ],
+      games: head.season.games,
+      lines: seasonLinesOf(head),
     },
     past: played.slice(-STRIP),
     next: coming.slice(0, STRIP),

@@ -4,11 +4,10 @@
 import { pickKey } from "../../../convex/squads/squad";
 import { NONE } from "../../parts";
 import { rankedAmong } from "../../rift";
-import { comingRowsOf, headOf, historyTitle, outcomeOf, playedRowsOf, STRIP, weekRowsOf } from "../../server/card";
+import { comingRowsOf, headOf, historyTitle, outcomeOf, playedRowsOf, seasonLinesOf, STRIP, weekRowsOf } from "../../server/card";
 import { clockOf } from "../../server/games";
 import type { CardReads } from "../../server/useCard";
 import type { CardGame, CardWeek, ChampionRow, PlayerCardData } from "./card";
-import { LINE_NAMES } from "./words";
 
 /** This week's series of his team's, each game with its champion, K/D/A and points. */
 function thisWeekOf({ week, schedule, pick, zone }: CardReads): CardWeek {
@@ -52,7 +51,7 @@ export function playerCardOf(reads: CardReads): PlayerCardData {
       place: head.season.place,
       field: rankedAmong(head.season.field, head.role),
       games: head.season.games,
-      lines: Object.entries(LINE_NAMES).map(([key, line]) => ({ line, total: head.season.lines[key] ?? 0, points: null })),
+      lines: seasonLinesOf(head),
     },
     priceM: head.priceM,
     priceMove: head.moveM,

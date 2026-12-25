@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Backdrop, Cake, Crest, cx, Modal, money, OutlinedKey, placeOf, PlayerName, pointsOf, PriceMove, ShirtTile, TeamBar, VERSUS } from "../../parts";
+import { Backdrop, Cake, Crest, cx, Modal, money, OutlinedKey, placeOf, PlayerName, pointsOf, pointsOrNone, PriceMove, ShirtTile, TeamBar, VERSUS } from "../../parts";
 import { ROLE_NAME, RoleIcon } from "../../rift";
 import { Figure } from "./Figure";
 import type { ComparePlayer } from "./fixtures";
@@ -53,8 +53,8 @@ function Side({ player, right, children }: { player: ComparePlayer; right?: bool
 
 /** The head figure: each player's Season either side of a `v`, on the region's backdrop, his rank under his own. */
 function Seasons({ left, right }: { left: ComparePlayer; right: ComparePlayer }) {
-  const long = [left, right].some((p) => pointsOf(p.season.points).length >= LONG_SEASON);
-  const rank = (p: ComparePlayer) => placeOf(p.season.rank, rankedAmong(p.season.among, p.role));
+  const long = [left, right].some((p) => pointsOrNone(p.season.points).length >= LONG_SEASON);
+  const rank = (p: ComparePlayer) => (p.season.rank === null ? null : placeOf(p.season.rank, rankedAmong(p.season.among, p.role)));
   const pair = [left.season.points, right.season.points] as const;
   return (
     <div className={cx("compare__score", long && "compare__score--long")}>

@@ -9,6 +9,8 @@ export { rankedAmong, ROLE_PLURAL };
 export const WORDS = {
   /** Under the second player's price, and in a phone's top row: reopens the search. */
   change: "Change",
+  /** An address naming nobody: `/compare/nobody`, with Stats › under it. */
+  noSuchPlayer: "No such player",
   season: HEADS.season,
   form: HEADS.form,
   owned: HEADS.owned,

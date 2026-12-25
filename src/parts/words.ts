@@ -140,6 +140,31 @@ export const SCORING_LINE = {
   elders: "Most elders",
 } as const;
 
+/** Each scoring line in the Season's lines, by its key in the server's counts (spec/05), in the picture's order. */
+export const PLAYER_LINES: Record<string, string> = {
+  kills: "Kills",
+  assists: "Assists",
+  deaths: "Deaths",
+  gd15: SCORING_LINE.goldLead,
+  soloKills: SCORING_LINE.soloKills,
+  firstBlood: SCORING_LINE.firstBlood,
+  deathless: SCORING_LINE.deathless,
+  quadra: "Quadra+",
+  steals: SCORING_LINE.steals,
+};
+
+/** Each game line in the Season's lines, by its key in the server's counts (spec/05); the series lines follow. */
+export const COACH_LINES: Record<string, string> = {
+  firstTower: SCORING_LINE.firstTower,
+  drakes: SCORING_LINE.drakes,
+  barons: SCORING_LINE.barons,
+  elders: SCORING_LINE.elders,
+  quickWins: "Quick win",
+};
+
+/** A coach's lines counted by series, after his game lines. */
+export const COACH_SERIES_LINES = { seriesWon: "Series win", seriesLost: "Series loss" } as const;
+
 /** Riot's Legal Jibber Jabber notice, word for word as its policy requires (spec/13, Shirts and crests). */
 export const RIOT_NOTICE = `${PRODUCT} was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.`;
 

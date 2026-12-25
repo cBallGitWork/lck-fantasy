@@ -6,22 +6,16 @@ import { REGION_KEY } from "../../../shared/region";
 import { cx } from "../util/cx";
 import "./TeamBar.css";
 
-/** The least contrast with the page's ground at which a bar still shows: under it, a kit's next colour is tried. */
-const SEEN = 2.5;
-
-/** Every region's teams with their kits' colours. */
+/** Every region's teams, each with the one colour that stands for it and its kit's three. */
 const TEAMS = [...lck.teams, ...lec.teams];
 
 /** The region's teams by code, in its data's order. */
 export const regionTeams: readonly string[] = { lck, lec }[REGION_KEY].teams.map((team) => team.code);
 
-/** Each team's bar colour: the first of its kit's colours (body, pattern, collar) that shows on the ground. */
-const BAR: Record<string, string> = Object.fromEntries(
-  TEAMS.map((team) => [team.code, [team.primary, team.secondary, team.accent].find((kit) => contrast(kit, color.groundFlat) >= SEEN) ?? color.ink]),
-);
+const COLOURS: Record<string, string> = Object.fromEntries(TEAMS.map((team) => [team.code, team.colour]));
 
-/** A team's bar colour, for a part that draws its colour as an edge or a rule (Series' board and game lines). */
-export const teamColour = (team: string) => BAR[team] ?? color.ink;
+/** The colour that stands for a team (`colour` in `data/<region>/teams.json`): its shirt's tile, its bar, and an edge or a rule drawn in it (Series' board and game lines). */
+export const teamColour = (team: string) => COLOURS[team] ?? color.ink;
 
 /** The least contrast at which a banner's large hangul reads on its ground (WCAG 2.2, large text). */
 const READS = 3;
@@ -49,6 +43,6 @@ export const teamBanner = (team: string): TeamBanner | undefined => BANNERS[team
  * reader, as the code names the team. `wide` is Transfers' 6px (plate.md, A team's colour). `className` is its holder's own class.
  */
 export function TeamBar({ team, wide, className }: { team: string; wide?: boolean; className?: string }) {
-  const colour = BAR[team];
+  const colour = COLOURS[team];
   return colour ? <i className={cx("team-bar", wide && "team-bar--wide", className)} style={{ background: colour }} aria-hidden="true" /> : null;
 }

@@ -7,7 +7,7 @@ export type RiftPoint = readonly [x: number, y: number];
 export type RiftPlace = { readonly desk: RiftPoint; readonly phone: RiftPoint };
 
 /**
- * Where each starter stands on Pick Team, Points and Perfect game, as the approved picture
+ * Where each starter stands on Pick Team and the front door, as the approved picture
  * (docs/design/approved/pick-team/render.js): Top level with Flex, Jungle in the middle of his jungle,
  * Mid in mid lane, Coach under Top, Bot beside Support under Flex, Coach and Flex beside each nexus,
  * leaving it showing (Craig, 19 Nov 2026).

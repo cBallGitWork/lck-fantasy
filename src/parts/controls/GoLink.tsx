@@ -19,8 +19,8 @@ export function GoLink({
   /** The link's name for screen readers, where its text is only `›`. */
   label?: string;
   /**
-   * Marks the top bar's chosen item where it isn't the page's own path (Perfect game is under
-   * Points). The router marks a link to the page you are on itself.
+   * Marks the top bar's chosen item where it isn't the page's own path (Price changes is
+   * under Stats). The router marks a link to the page you are on itself.
    */
   current?: boolean;
   /** Runs as the link is followed: a menu's closes the menu. */

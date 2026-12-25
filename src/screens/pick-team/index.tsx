@@ -10,7 +10,7 @@ import { keepView, keptView } from "./views";
 
 /**
  * Pick Team (docs/design/approved/pick-team/): the manager's own team from the server, for anyone with one, and
- * the made-up one without Convex. It opens on the view shared with Points and Perfect game (spec/12). `?swap=faker` opens with that player tapped and those he can swap with framed,
+ * the made-up one without Convex. It opens on the view last chosen (spec/12). `?swap=faker` opens with that player tapped and those he can swap with framed,
  * as the player card's Swap with bench does.
  */
 export function PickTeamScreen() {

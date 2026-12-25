@@ -51,7 +51,7 @@ describe("a series live (home.html)", () => {
       ...["Live", "T1 1–0 DK", "Game 2 · Bo3", "Live ›", "LCK · English · Twitch", "Muted"],
       ...["Streams", "More ▾", "LCK · English", "Twitch", "LCK · English", "YouTube", "LCK · 한국어", "YouTube", "Caedrel · English", "Twitch", "LCK · Tiếng Việt", "YouTube"],
       ...["Your players", "Pts", "T1 Faker", "C", "5", "DK Siwoo", "3", "T1 kkOma", "2"],
-      ...["Week 3", "Points ›", "Average", "74", "94", "Not final", "Highest", "121"],
+      ...["Week 3", "Points ›", "Average", "74", "94", "Not final", "Highest", "110"],
       ...["All managers", "Week 2", "Star", "T1 Doran", "16 pts", "18% owned", "Flop", "T1 Oner", "14 pts", "22% owned"],
       ...["Week 3", "Most captained", "GEN Chovy", "38%", "Week 4 so far", "Most bought", "GEN Kiin", "36,750", "Most sold", "HLE Zeka", "28,930"],
       ...["Week 3 series", "Wed", "T1", "2–1", "HLE", "GEN", "2–0", "KT", "Thu", "Sat", "T1", "1–0 Live", "DK", "Sun", "BFX", "10:30am", "DNS"],

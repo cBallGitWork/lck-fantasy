@@ -9,18 +9,16 @@ import {
   livePointsOf,
   MY_WEEK3,
   NOW,
-  PERFECT_GAME,
-  PERFECT_GAMES,
+  perfectScoreIn,
   PICK_TEAM_AT,
   PICK_TEAM_SQUAD,
   POINTS_SQUAD,
-  rawWeekOf,
   seriesPoints,
   seriesPointsIn,
   seriesPointsOf,
   statsOf,
-  TEAM_CAP,
   weekPointsOf,
+  WEEK_FIGURES,
   WEEK4_DEADLINE,
 } from "./week3";
 
@@ -30,7 +28,7 @@ test("a series counts its best two games and a coach's result; the Captain's ×1
   expect([captained(9), captained(17), captained(-3)]).toEqual([13, 25, -4]);
 });
 
-test("Faker's Week 3 is one set of games: Points, Live, his card's History and Perfect game agree", () => {
+test("Faker's Week 3 is one set of games: Points, Live and his card's History agree", () => {
   const faker = POINTS_SQUAD.find((p) => p.name === "Faker");
   if (!faker) throw new Error("No Faker");
   expect(livePointsOf("faker")).toBe(25);
@@ -41,23 +39,10 @@ test("Faker's Week 3 is one set of games: Points, Live, his card's History and P
     { id: "w3-wed-1", points: 12 },
     { id: "w3-sat-2", points: 5 },
   ]);
-  expect(PERFECT_GAME.find((p) => p.name === "Faker")).toMatchObject({ points: rawWeekOf(faker), line: "v HLE 12 · v DK 5" });
 });
 
-test("each perfect game is a real best: its Captain tops every week, no one left out beats a pick, and the cap holds", () => {
-  for (const [week, seven] of PERFECT_GAMES) {
-    const captain = seven.find((p) => p.captain);
-    for (const p of seven) if (!p.captain) expect(p.points, `Week ${week} ${p.name}`).toBeLessThanOrEqual(captain?.raw ?? 0);
-    for (const team of new Set(seven.map((p) => p.team))) expect(seven.filter((p) => p.team === team).length).toBeLessThanOrEqual(TEAM_CAP);
-    const picked = new Set(seven.map((p) => p.name));
-    // Swapping any pick for someone of his role, from a team with room, never scores more.
-    for (const p of seven) {
-      const raw = p.raw ?? p.points;
-      const room = (team: string) => seven.filter((o) => o.team === team && o.name !== p.name).length < TEAM_CAP;
-      const better = EVERYONE.filter((o) => !picked.has(o.name) && (p.slot === "flex" ? o.role !== "coach" : o.role === p.role) && room(o.team));
-      for (const o of better) expect(weekPointsOf(o.name, week), `Week ${week}: ${o.name} for ${p.name}`).toBeLessThanOrEqual(raw);
-    }
-  }
+test("no manager's week beats the Perfect score, Highest's included", () => {
+  for (const [week, { highest }] of WEEK_FIGURES) expect(perfectScoreIn(week), `Week ${week}`).toBeGreaterThanOrEqual(highest);
 });
 
 test("Baron Steal FC's week total at the preview's moment: 94 live", () => {

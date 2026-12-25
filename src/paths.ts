@@ -24,9 +24,6 @@ export const PATHS = {
   series: "/series/$seriesId",
   /** Compare, opened from a player's or a coach's card: `/compare/faker`. */
   compare: "/compare/$playerId",
-  perfectGame: "/perfect-game",
-  /** Perfect game for one week, so a week can be shared: `/perfect-game/3`. */
-  perfectGameWeek: "/perfect-game/$week",
   priceChanges: "/price-changes",
   /** One week's new prices, so a week can be linked: `/price-changes/4`. */
   priceChangesWeek: "/price-changes/$week",
@@ -63,8 +60,6 @@ export const SCREEN_NAME: Record<ScreenKey, string> = {
   live: "Live",
   series: "Series",
   compare: "Compare",
-  perfectGame: "Perfect game",
-  perfectGameWeek: "Perfect game",
   priceChanges: "Price changes",
   priceChangesWeek: "Price changes",
   settings: "Settings",
@@ -81,10 +76,10 @@ export const SCREEN_NAME: Record<ScreenKey, string> = {
 };
 
 /** The pages a visitor opens only once signed in: signed out, each shows the signed-out window (spec/12, Home; Craig,
- *  9 Dec 2026), Live and Perfect game too (Craig, 23 Dec 2026).
+ *  9 Dec 2026), Live too (Craig, 23 Dec 2026).
  *  A league's own table by its address still shows, and a league's join link goes to the front door (spec/08). */
 export const MEMBERS_ONLY: readonly ScreenKey[] = [
-  "pickTeam", "transfers", "points", "pointsWeek", "leagues", "live", "perfectGame", "perfectGameWeek", "following", "settings",
+  "pickTeam", "transfers", "points", "pointsWeek", "leagues", "live", "following", "settings",
 ];
 
 /** Whether a route is one of them. */

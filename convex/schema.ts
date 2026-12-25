@@ -268,7 +268,8 @@ export default defineSchema({
   wrongCodes, // convex/leagues/wrongCodes.ts
   /** A gameweek's figures over every manager whose team scores in it, for the pages to read in one row
    *  (convex/gameweeks/weekFigures.ts): counted at its deadline, and again each time its points are stored.
-   *  The Average, the average Captain and the Highest are null before anyone has scored. */
+   *  The Average, the average Captain, the Highest and the Perfect score are null before anyone has scored;
+   *  a row stored before the Perfect score was kept has none until its points are stored again. */
   weekFigures: defineTable({
     season: v.id("seasons"),
     gameweek: v.number(),
@@ -276,6 +277,7 @@ export default defineSchema({
     average: v.union(v.number(), v.null()),
     captain: v.union(v.number(), v.null()),
     highest,
+    perfect: v.optional(v.union(v.number(), v.null())),
     picks: v.array(v.object({ ...pickHeld, points: v.number() })),
   }).index("by_gameweek", ["season", "gameweek"]),
   weekStats, // convex/gameweeks/weekStatsTable.ts

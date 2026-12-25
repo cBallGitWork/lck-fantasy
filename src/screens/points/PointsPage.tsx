@@ -27,7 +27,8 @@ function TierGapsLine({ tierGaps }: Pick<PointsData, "tierGaps">) {
 /**
  * The week's total (What binds 2 and 12), bare on the region's backdrop: `Final` under it, `Not final` until the week
  * is, and until then `4 played · 1 live · 1 to play`; in a week with a points hit, what its extra transfers took.
- * Average at its left, a dash before anyone scores; Highest › at its right, that manager's team for the week.
+ * Average at its left, a dash before anyone scores; Highest › at its right, that manager's team for the week, and Perfect
+ * score after it, which is not a link.
  */
 function Total({ data }: { data: PointsData }) {
   const highest = (
@@ -48,13 +49,18 @@ function Total({ data }: { data: PointsData }) {
         {data.hit && <p className="points__under num">{hitLine(data.hit.points, data.hit.transfers)}</p>}
         {!data.final && <p className="points__under">{progressLine(startersProgress(data.starters))}</p>}
       </div>
-      {data.highest?.by ? (
-        <GoLink go={managerWeekGo(data.highest.by, data.weekNumber)} className="points__beside">
-          {highest}
-        </GoLink>
-      ) : (
-        <p className="points__beside">{highest}</p>
-      )}
+      <div className="points__bests">
+        {data.highest?.by ? (
+          <GoLink go={managerWeekGo(data.highest.by, data.weekNumber)} className="points__beside">
+            {highest}
+          </GoLink>
+        ) : (
+          <p className="points__beside">{highest}</p>
+        )}
+        <p className="points__beside">
+          <span>{WORDS.perfect}</span> <b className="num">{data.perfect === null ? NONE : pointsOf(data.perfect)}</b>
+        </p>
+      </div>
     </div>
   );
 }

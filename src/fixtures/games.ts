@@ -1,6 +1,6 @@
 // The made-up games, Weeks 1 to 3: each game's winner, and Week 3's games for Baron Steal FC's squad
 // (champion, K/D/A, the lines that scored) as every page shows them: Points' sheet, Series, Live,
-// Home, Perfect game and the cards. Their points are the squad's (squads.ts).
+// Home and the cards. Their points are the squad's (squads.ts).
 
 import type { TeamCode } from "./competition";
 import { LIVE_SERIES_ID, POINTS_SQUAD } from "./squads";

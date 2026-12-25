@@ -26,8 +26,9 @@ export interface CardReads {
 
 export type CardRead = { account: string | null } & ({ state: "loading" } | { state: "none" } | ({ state: "found" } & CardReads));
 
-/** A card's reads by its address' id, open to a visitor: `none` where the season holds nobody by it (spec/12). */
-export function useCardReads(id: string, coach: boolean): CardRead {
+/** A card's reads by its address' id, open to a visitor: `none` where the season holds nobody by it (spec/12). With no
+ *  `coach`, Compare's: a player's or a coach's. */
+export function useCardReads(id: string, coach?: boolean): CardRead {
   const { signedIn } = useSignIn();
   const mineArgs = signedIn ? REGION_SEASON : "skip";
   const stats = useQuery(api.gameweeks.weekStats.seasonStats, REGION_SEASON);

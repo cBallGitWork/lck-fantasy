@@ -5,7 +5,7 @@ import type { PickSeriesPoints, SeasonStats, StatsPick } from "../../convex/game
 import { pickKey, type Pick } from "../../convex/squads/squad";
 import { WON_PER_M } from "../../shared/money";
 import { REGION_SEASON, SEASON_DATA } from "../../shared/region";
-import { momentIn, sum, type Score } from "../parts";
+import { COACH_LINES, COACH_SERIES_LINES, momentIn, PLAYER_LINES, sum, type Score, type SeasonLine } from "../parts";
 import { RIFT_SLOT_OF, type PersonRole } from "../rift";
 import { rowsOf } from "../screens/lck-hub/server";
 import type { ShownGame, ShownPick, ShownSeries, ShownWeek } from "./liveWeek";
@@ -17,9 +17,12 @@ export const BEST_GAMES = SEASON_DATA.settings.scoring.series.bestGames;
 /** Won as m. */
 const inM = (won: number) => won / WON_PER_M;
 
-/** The pick a card's address names: a player by his handle, `faker`; a coach by his team's code, `t1`. */
-export const pickAt = (stats: SeasonStats, id: string, coach: boolean): StatsPick | undefined =>
-  stats.picks.find((pick) => (pick.role === "coach") === coach && pageId(pick) === id);
+/** The pick an address names: a player by his handle, `faker`; a coach by his team's code, `t1`. A card's address is
+ *  for one or the other; Compare's (`coach` left out) for either, a player first. */
+export function pickAt(stats: SeasonStats, id: string, coach?: boolean): StatsPick | undefined {
+  if (coach === undefined) return pickAt(stats, id, false) ?? pickAt(stats, id, true);
+  return stats.picks.find((pick) => (pick.role === "coach") === coach && pageId(pick) === id);
+}
 
 /** A pick's season over the weeks stored: his points, games, series and a coach's series won, and each line's count. */
 interface PickSeason {
@@ -88,6 +91,22 @@ export function headsOf(stats: SeasonStats): (pick: StatsPick) => CardHead {
       season: { ...season, points: points(pick), place: placeAmong(field, pick, points), field: field.length },
     };
   };
+}
+
+/** The series line's values, held per competition (spec/05). */
+export const { coachSeriesWin, coachSeriesLoss } = SEASON_DATA.settings.scoring.series;
+
+/** His season by scoring line, as his card and Compare list it. The server keeps no points by game line; a coach's
+ *  series lines' points are their count by their value. */
+export function seasonLinesOf({ role, season: { lines, series, seriesWon } }: CardHead): SeasonLine[] {
+  const counted = Object.entries(role === "coach" ? COACH_LINES : PLAYER_LINES).map(([key, line]) => ({ line, total: lines[key] ?? 0, points: null }));
+  if (role !== "coach") return counted;
+  const lost = series - seriesWon;
+  return [
+    ...counted,
+    { line: COACH_SERIES_LINES.seriesWon, total: seriesWon, points: seriesWon * coachSeriesWin, series: true },
+    { line: COACH_SERIES_LINES.seriesLost, total: lost, points: lost * coachSeriesLoss, series: true },
+  ];
 }
 
 export const headOf = (stats: SeasonStats, pick: StatsPick): CardHead => headsOf(stats)(pick);

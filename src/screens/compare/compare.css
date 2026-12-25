@@ -438,6 +438,7 @@
   .compare__row .compare__trio {
     grid-row: 2;
     grid-column: auto;
+    column-gap: var(--s-1);
   }
   .compare__flag {
     display: block;

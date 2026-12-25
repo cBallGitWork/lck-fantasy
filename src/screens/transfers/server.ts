@@ -3,15 +3,17 @@
 import type { FunctionArgs } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import type { WeekSeries } from "../../../convex/gameweeks/liveWeek";
+import { freesTransfers } from "../../../convex/squads/buffs";
 import { pickKey, type Pick } from "../../../convex/squads/squad";
-import { momentIn, refusalLine, timeIn, weekName } from "../../parts";
+import { momentIn, refusalLine, timeIn, weekName, type BuffState } from "../../parts";
 import { RIFT_SLOT_OF, SQUAD_SLOTS } from "../../rift";
 import { teamSeries } from "../../server/liveWeek";
-import { heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
+import { doesOf, heldOf, pageId, placesOf, weekFacts, type OnSale, type Refusal, type ServerWeek } from "../../server/week";
+import type { TransferBuff } from "./Buffs";
 import type { Confirm } from "./confirm";
 import type { ListPlayer } from "./plan";
 import type { Shut, TransfersPageProps } from "./TransfersPage";
-import { FAILED, NOT_DONE, opensOn, REFUSED_WHY, triesTill, WORDS } from "./words";
+import { buffOn, FAILED, NOT_DONE, opensOn, REFUSED_WHY, triesTill, WORDS } from "./words";
 
 type SentTransfers = FunctionArgs<typeof api.squads.weekStore.confirmTransfers>["transfers"];
 
@@ -40,6 +42,21 @@ function confirmsOf({ transfers }: ServerWeek, names: ReadonlyMap<string, string
 function shutOf({ startsAnew, transfers: { opensAt } }: ServerWeek, zone: string): Shut | undefined {
   if (opensAt === null) return undefined;
   return startsAnew ? { until: null, why: opensOn(momentIn(opensAt, zone, { date: true, dayName: false })) } : { until: opensAt, why: WORDS.loading };
+}
+
+/** Where a buff stands this week, and why it is greyed where the picture says (approved/transfers/, What binds 16). */
+function stateOf({ name, problems, playedIn }: ServerWeek["buffs"][number], played: string | null): BuffState {
+  if (played === name) return { kind: "on" };
+  if (playedIn !== null) return { kind: "played", week: playedIn };
+  if (played !== null) return { kind: "unavailable", why: buffOn(played) };
+  if (problems.length === 0) return { kind: "available" };
+  return { kind: "unavailable", ...(problems.some(({ rule }) => rule === "alreadyUnlimited") && { why: WORDS.alreadyUnlimited }) };
+}
+
+/** The buffs played from Transfers, those that free its transfers (spec/06, The buffs); none in a season with none. */
+function buffsOf({ buff, buffs }: ServerWeek): TransferBuff[] | undefined {
+  const here = buffs.filter(freesTransfers).map((one) => ({ name: one.name, effect: one.effect, does: doesOf(one.name), state: stateOf(one, buff) }));
+  return here.length > 0 ? here : undefined;
 }
 
 /**
@@ -72,6 +89,7 @@ export function dataOf(week: ServerWeek, market: { picks: OnSale; teams: readonl
     teams: market.teams.map((team) => team.code).sort(),
     cards: {},
     shut: shutOf(week, zone),
+    buffs: buffsOf(week),
   } satisfies TransfersPageProps;
 }
 
@@ -87,8 +105,11 @@ export function sentTransfers(transfers: readonly { out: string; in: string }[],
   return transfers.map((one) => ({ out: pickOf(mine, one.out), in: pickOf(theirs, one.in) }));
 }
 
-/** Why the server refused a confirm or an Undo, in the manager's zone. */
-export function refusedLine(refusal: Refusal, did: "confirm" | "undo", zone: string): string {
+/** What Transfers asks the server to do. */
+export type Asking = keyof typeof FAILED;
+
+/** Why the server refused a confirm, an Undo or a buff, in the manager's zone. */
+export function refusedLine(refusal: Refusal, did: Asking, zone: string): string {
   const said = (why: string) => `${NOT_DONE[did]} ${why}`;
   if (refusal.rule === "tooManyWrites") return said(triesTill(momentIn(refusal.retryAt, zone)));
   if (refusal.rule === "transfersLocked") return said(`${opensOn(momentIn(refusal.opensAt, zone, { date: true, dayName: false }))}.`);

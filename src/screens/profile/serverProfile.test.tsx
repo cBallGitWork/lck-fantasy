@@ -76,6 +76,14 @@ describe("the reads as the page's data", () => {
     expect(read({ games: coming }).weeks[0]!.team!.find((one) => one.slot === "mid")!.series).toEqual([{ day: "Wed", opponent: "GEN" }]);
   });
 
+  test("a week with no points stored yet has none, nor a total: a dash, never 0", () => {
+    const unscored = read({ profile: { ...PROFILE, weeks: [week(3, { final: false, points: null }), week(2)] }, week: undefined });
+    expect(unscored.weeks[0]).not.toHaveProperty("points");
+    expect(unscored.history[0]).not.toHaveProperty("points");
+    expect(unscored.history[0]).not.toHaveProperty("total");
+    expect(unscored.history[1]).toMatchObject({ points: 50, total: 50 });
+  });
+
   test("History totals up to each week; a week being played takes Overall's rank as it stands, and one with no team no money", () => {
     const { history } = read();
     expect(history.map(({ week: number, total, overall }) => [number, total, overall])).toEqual([[3, 100, 2], [2, 80, 9], [1, 30, 9]]);

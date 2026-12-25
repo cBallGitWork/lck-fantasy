@@ -72,7 +72,8 @@ export interface Parked {
 
 export interface PointsWeek {
   week: number;
-  points: number;
+  /** Absent until the week's first points are stored. */
+  points?: number;
   average?: number;
   highest?: number;
   /** The manager whose week is Highest, whom Highest › opens (Craig, 30 Nov 2026). */
@@ -88,8 +89,9 @@ export interface PointsWeek {
 
 export interface HistoryRow {
   week: number;
-  points: number;
-  total: number;
+  /** Both absent until the week's first points are stored. */
+  points?: number;
+  total?: number;
   /** Absent until the week is final. */
   weekRank?: number;
   /** Absent for a week that ended before ranks were kept. */

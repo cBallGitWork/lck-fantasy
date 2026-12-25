@@ -54,7 +54,7 @@ export function dataOf(reads: ProfileReads): Omit<ProfileData, "currentWeek"> {
 
 /** A week's points as stored; the one on show, once its games are read, scored on them with its team. */
 function weekOf({ gameweek, points, final, buff }: ManagerProfile["weeks"][number], { shown, week, games, figures, cheers, zone }: ProfileReads): PointsWeek {
-  const stored = { week: gameweek, points: points ?? 0, final, ...(buff && { buff }) };
+  const stored = { week: gameweek, ...(points !== null && { points }), final, ...(buff && { buff }) };
   if (gameweek !== shown) return stored;
   const { average, highest } = headFigures(figures ?? null);
   const scored = week && games && scoredWeek(week, games);
@@ -102,8 +102,7 @@ function historyOf({ weeks }: ManagerProfile, now: { rank: number; move: number 
     const standing = week.final || week.points === null ? week : now;
     return {
       week: week.gameweek,
-      points: week.points ?? 0,
-      total,
+      ...(week.points !== null && { points: week.points, total }),
       weekRank: week.weekRank ?? undefined,
       overall: standing?.rank ?? undefined,
       move: standing?.move ?? undefined,

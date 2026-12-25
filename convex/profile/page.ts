@@ -180,6 +180,7 @@ async function transfersOf(ctx: QueryCtx, { season, competition }: Found, gamewe
   const slotOf = new Map(starters.map(({ slot, pick }) => [pickKey(pick), slot]));
   const figures = await figuresOf(ctx, { season: season._id, gameweek });
   const points = new Map(figures?.picks.map((one) => [one.key, one.points]));
+  // The figures hold every pick a manager has or who scored, so one they leave out played nothing.
   const pointsOf = (pick: Pick) => points.get(pickKey(pick)) ?? 0;
   const swapPick = async (pick: Pick, won: number): Promise<ProfileSwapPick> => ({ pick, name: await pickName(ctx, { competition: competition.name, year: season.year }, pick), won });
   const swaps = await Promise.all(rows.map(async (row): Promise<ProfileSwap> => {

@@ -33,7 +33,8 @@
   font-weight: var(--w-heavy);
   border-bottom-color: var(--ink);
 }
-.top-bar__item--live::before {
+.top-bar__item--live::before,
+.top-bar__more > .menu__item--live::before {
   content: "";
   width: var(--m-dot);
   height: var(--m-dot);
@@ -127,7 +128,7 @@
     grid-auto-columns: auto;
   }
 }
-/* The phone (plate.md, The phone): 16 each side, and all eight pages and Rules as three rows of three, 44 high. */
+/* The phone (plate.md, The phone): 16 each side, and the pages in one row, 44 high. */
 @media (max-width: 600px) {
   .top-bar {
     gap: var(--s-3);
@@ -141,8 +142,8 @@
     font-size: var(--size-head);
   }
   .top-bar__items {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    position: relative;
+    grid-auto-columns: minmax(0, 1fr);
     width: calc(100% + 2 * var(--s-4));
     margin: 0 calc(var(--s-4) * -1);
     font-size: var(--size-sub);
@@ -157,15 +158,59 @@
     width: var(--m-region-badge-phone);
     height: var(--m-region-badge-phone);
   }
-  /* An admin's ten: two rows of five, never one item alone on a row. */
-  .top-bar--admin .top-bar__items {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
   .top-bar__me {
     min-height: var(--m-target-phone);
     font-size: var(--size-sub);
   }
+  /* A visitor's `Log in ›`, a link, stands level with the wordmark. */
+  a.top-bar__me {
+    display: flex;
+    align-items: center;
+  }
   .top-bar .menu__item {
     min-height: var(--m-target-phone);
+  }
+  /* Four pages and More: the two longer names take a little more of the row. */
+  .top-bar__items--folds {
+    grid-template-columns: 1fr 1.12fr 1.12fr 1fr 1fr;
+  }
+  /* More's list spans the row, not its key. */
+  .top-bar__items--folds > .menu {
+    position: static;
+  }
+  .top-bar__items--folds > .menu > .top-bar__item {
+    flex: 1;
+    gap: var(--s-1);
+  }
+  .top-bar__item[aria-expanded="true"] > .top-bar__more-arrow {
+    transform: rotate(180deg);
+  }
+  .top-bar__more {
+    --ink: var(--band-ink);
+    left: 0;
+    width: auto;
+    border: 0;
+    background: var(--band);
+    color: var(--band-ink);
+    font-size: var(--size-body);
+    font-weight: var(--w-semi);
+  }
+  .top-bar .top-bar__more > .menu__item {
+    display: flex;
+    align-items: center;
+    min-height: var(--m-band);
+    padding: 0 var(--s-4);
+    border-bottom: 0;
+  }
+  .top-bar__more > .menu__item + .menu__item {
+    border-top: var(--m-rule) solid var(--band-rule);
+  }
+  .top-bar__more > .menu__item--on {
+    font-weight: var(--w-heavy);
+    box-shadow: inset var(--m-more-on) 0 0 var(--band-ink);
+  }
+  /* A row fills the list edge to edge, so its focus ring is drawn inside it. */
+  .top-bar__more > .menu__item:focus-visible {
+    outline-offset: calc(-1 * var(--s-1));
   }
 }

@@ -82,6 +82,7 @@ this table.
 | `--off-on-bar` | pale sky at 74% | #0B1238 | a figure that doesn't count, on the quiet tint: a dropped game in a player's week |
 | `--bar` | pale sky at 10% | navy at 10% | the quiet tint: a row's ground, the phone's nav rows, small tiles and keys |
 | `--band`, `--band-ink` | #4338A8, #FFFFFF | #0B1238, #FFFFFF | the band a section's head stands on, and its words |
+| `--band-rule` | white at 22% | white at 22% | the line between two rows on the band: the phone's More |
 | `--strip` | pale sky at 14% | navy at 11% | the strip a group inside a section stands on: a day, a week, a table's head, Series' totals |
 | `--mine` | pale sky at 15% | white at 36% | the lifted ground of a row that is yours |
 | `--rule` | pale sky at 28% | navy at 30% | thin rules |

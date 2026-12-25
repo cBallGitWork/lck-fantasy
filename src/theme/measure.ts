@@ -19,7 +19,7 @@ export const measure = {
    *  takes one column. Written out in each media query, as `phone` is. */
   narrow: 1000,
   /** A window narrower than the top bar's one row: the pages drop to a row of their own under it, and on a phone to
-   *  three rows of three, an admin's two of five (plate.md, The phone). Written out in each media query, as `phone` is. */
+   *  four and More (plate.md, The phone). Written out in each media query, as `phone` is. */
   barWrap: 1240,
   /** The page at its widest, the top bar and the foot with it (plate.md, Frame). */
   page: 1440,
@@ -183,6 +183,8 @@ export const measure = {
   /** A section's head on its band, a card's a step lower, and the strip over a group inside a section (plate.md, Parts). */
   band: 48,
   bandCard: 44,
+  /** The bar at the left of the page you are on, in a phone's More (approved/menu.js). */
+  moreOn: 4,
   strip: 30,
   /** A panel's grey sub-band over its rows (`Week 3`, `Next`, `Your players`), approved/home/. */
   rowSub: 28,

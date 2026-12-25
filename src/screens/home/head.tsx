@@ -1,9 +1,9 @@
 import { REGION_KEY } from "../../../shared/region";
-import { Backdrop, BuffIcon, countdownFigures, countdownText, cx, FigureRow, MainAction, OutlinedKey, OverallLine, RegionBadge, Time, WarningBar, weekLine, weekName } from "../../parts";
+import { Backdrop, BREAK_WORDS, BuffIcon, count, countdownFiguresIn, countdownText, cx, FigureRow, MainAction, NONE, OutlinedKey, OverallLine, RegionBadge, splitOver, Time, WarningBar, weekLine, weekName } from "../../parts";
 import { PATHS } from "../../paths";
 import { dateAndTime } from "./lineup";
-import type { HomeData, HomeDeadline } from "./types";
-import { deadlineTitle, WORDS } from "./words";
+import type { HomeBreakData, HomeData, HomeDeadline } from "./types";
+import { deadlineTitle, splitDeadlines, WORDS } from "./words";
 
 /** What the deadline's keys do; the route wires them. */
 export interface DeadlineKeys {
@@ -29,12 +29,12 @@ export function TeamKeys({ onPickTeam, onTransfers }: DeadlineKeys) {
 
 /**
  * The next three deadlines (What binds 1 and 19): the week, then its date and time with no day; one in the next
- * split is named with it, `Split 2 Week 1` (Craig, 9 Dec 2026). `strip` is the phone's, three cells after the bench.
+ * split is named with it, `Split 2 Week 1` (Craig, 9 Dec 2026). Between the splits the title names the split. `strip` is the phone's, three cells after the bench.
  */
-export function NextDeadlines({ next, strip = false }: { next: HomeDeadline["next"]; strip?: boolean }) {
+export function NextDeadlines({ next, title = WORDS.nextDeadlines, strip = false }: { next: HomeDeadline["next"]; title?: string; strip?: boolean }) {
   return (
     <div className={cx("home__next", strip ? "home__next--strip" : "home__next--rows")}>
-      <h2 className="home__label home__next-head">{WORDS.nextDeadlines}</h2>
+      <h2 className="home__label home__next-head">{title}</h2>
       {next.map((n) => {
         const { date, time } = dateAndTime(n.local);
         return (
@@ -46,6 +46,56 @@ export function NextDeadlines({ next, strip = false }: { next: HomeDeadline["nex
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/** The countdown, the page's biggest figure, on the region's backdrop. */
+function CountdownFigures({ words }: { words: string }) {
+  const figures = countdownFiguresIn(words);
+  return (
+    <div className="home__count-box">
+      <Backdrop className="home__backdrop" />
+      <p className={cx("home__count num", figures.length > 2 && "home__count--long")}>
+        <span className="unseen">{words}</span>
+        {figures.map(({ n, unit }) => (
+          <span key={unit} aria-hidden="true">
+            {n}
+            <small>{unit}</small>
+          </span>
+        ))}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * The head's right side between the splits (approved/between-splits/, Home 1): `Split 1 is over`, when transfers open
+ * and the countdown to it, or with no dates yet `Split 1 is over` alone on the backdrop; then the season's points.
+ */
+function BreakSide({ over, next, seasonPoints }: HomeBreakData) {
+  return (
+    <div className="home__deadline home__deadline--break">
+      {next ? (
+        <>
+          <p className="home__over">{splitOver(over)}</p>
+          <p className="home__due">
+            <span className="home__label">{BREAK_WORDS.transfersOpen}</span>{" "}
+            <b>
+              <Time local={next.opens} sans />
+            </b>
+          </p>
+          <CountdownFigures words={next.countdown} />
+        </>
+      ) : (
+        <div className="home__count-box home__count-box--over">
+          <Backdrop className="home__backdrop" />
+          <p className="home__over">{splitOver(over)}</p>
+        </div>
+      )}
+      <div className="home__figures home__season">
+        <FigureRow label={BREAK_WORDS.seasonPoints} figure={<span className="num">{seasonPoints === null ? NONE : count(seasonPoints)}</span>} />
+      </div>
     </div>
   );
 }
@@ -64,18 +114,7 @@ function DeadlineSide({ deadline, ...keys }: { deadline: HomeDeadline } & Deadli
           <Time local={deadline.local} sans />
         </b>
       </p>
-      <div className="home__count-box">
-        <Backdrop className="home__backdrop" />
-        <p className={cx("home__count num", countdownFigures(deadline.countdown).length > 2 && "home__count--long")}>
-          <span className="unseen">{countdownText(deadline.countdown)}</span>
-          {countdownFigures(deadline.countdown).map(({ n, unit }) => (
-            <span key={unit} aria-hidden="true">
-              {n}
-              <small>{unit}</small>
-            </span>
-          ))}
-        </p>
-      </div>
+      <CountdownFigures words={countdownText(deadline.countdown)} />
       <div className="home__keys">
         <TeamKeys {...keys} />
       </div>
@@ -106,12 +145,12 @@ function DeadlineSide({ deadline, ...keys }: { deadline: HomeDeadline } & Deadli
 
 /**
  * Home's head (What binds 1 and 6). Left: the region's badge and the team's name, Overall as one line, the next
- * deadlines. Right: the deadline, gone once the season's last has passed.
+ * deadlines. Right: the deadline, gone once the season's last has passed; between the splits, when transfers open.
  */
 export function HomeHead({ data, ...keys }: { data: HomeData } & DeadlineKeys) {
   const { deadline, team } = data;
   return (
-    <header className={cx("home__head", deadline === null && "home__head--alone")}>
+    <header className={cx("home__head", data.state === "break" && data.next === null && "home__head--over", deadline === null && data.state !== "break" && "home__head--alone")}>
       <div className="home__team">
         <h1 className={cx("home__name", team.length > LONGER_NAME ? "home__name--longer" : team.length > LONG_NAME && "home__name--long")}>
           <RegionBadge region={REGION_KEY} className="home__badge" />
@@ -119,8 +158,10 @@ export function HomeHead({ data, ...keys }: { data: HomeData } & DeadlineKeys) {
         </h1>
         <OverallLine standing={data.overall} split={data.overallSplit} className="home__overall" />
         {deadline && <NextDeadlines next={deadline.next} />}
+        {data.state === "break" && data.next && <NextDeadlines next={data.next.deadlines} title={splitDeadlines(data.next.split)} />}
       </div>
       {deadline && <DeadlineSide deadline={deadline} {...keys} />}
+      {data.state === "break" && <BreakSide {...data} />}
     </header>
   );
 }

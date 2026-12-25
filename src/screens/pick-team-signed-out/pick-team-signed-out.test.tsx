@@ -162,7 +162,7 @@ describe("a new visitor lands on the front door (spec/09, Picking as a guest)", 
   });
 
   test("a tapped empty slot is in play: framed, and the list shows its role, until the list is put on another (What binds 9)", () => {
-    const tap = (role: string) => (drawn: Parameters<typeof given>[0]) => given(drawn, EmptySlot, (slot) => slot.role === role).onSelect();
+    const tap = (role: string) => (drawn: Parameters<typeof given>[0]) => given(drawn, EmptySlot, (slot) => slot.role === role).onSelect!();
     const inPlay = (markup: string) => markup.match(/starter-slot--tapped[^>]*aria-label="([^"]+)"/g) ?? [];
     const page = { ...props, initialSquad: PART_SQUAD };
     expect(inPlay(html(<Stepped draw={() => FrontDoor(page)} steps={[]} />))).toEqual([]);

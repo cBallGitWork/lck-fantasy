@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
+import type { Id } from "../_generated/dataModel";
 import { refusal } from "../refusal.setup";
 import { LCK_2027 } from "../world/season";
 import { LCK_2026_SIM } from "../world/simSeason";
@@ -14,6 +15,13 @@ import { LCK } from "../world/season.fixture";
 import { storeTeam } from "../world/teams.fixture";
 import { m } from "./squads.fixture";
 import { season, week, weekOf, weekTransfers, won, world } from "./weekStore.setup";
+
+/** The manager as one who joined for `gameweek`: his first, and his picks saved for it. */
+const joinIn = (t: Awaited<ReturnType<typeof world>>["t"], entry: Id<"entries">, gameweek: number) =>
+  t.run(async (ctx) => {
+    await ctx.db.patch(entry, { firstGameweek: gameweek });
+    for (const row of await ctx.db.query("picks").withIndex("by_entry", (q) => q.eq("entry", entry)).collect()) await ctx.db.patch(row._id, { gameweek });
+  });
 
 describe("transfers (spec/03)", () => {
   test("a confirm is saved: the squad arranged, the bank spent, and past the free ones a −6", async () => {
@@ -161,7 +169,7 @@ describe("transfers (spec/03)", () => {
 
   test("a late joiner's first week is unlimited, and he has 1 free transfer the week after (spec/09, Craig, 8 Dec 2026)", async () => {
     const { t, entry, confirm, pass } = await world();
-    await t.run((ctx) => ctx.db.patch(entry, { firstGameweek: 2 }));
+    await joinIn(t, entry, 2);
     await pass(1);
     expect(await confirm(2, [clear, kingen], [hype, diable], [delight, kellin])).toMatchObject({ hit: 0 });
     await pass(2);
@@ -393,7 +401,7 @@ describe("Remake (spec/06)", () => {
     const first = await world();
     expect(await refusal(first.buff(1, "Remake"))).toEqual(already);
     const late = await world();
-    await late.t.run((ctx) => ctx.db.patch(late.entry, { firstGameweek: 2 }));
+    await joinIn(late.t, late.entry, 2);
     await late.pass(1);
     expect(await refusal(late.buff(2, "Remake"))).toEqual(already);
     const split2 = await world(season([1, 2, 2]));

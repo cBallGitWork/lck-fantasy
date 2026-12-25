@@ -101,7 +101,7 @@ describe("a manager's own week (spec/12, Pick Team and Transfers)", () => {
   test("Split 2's first week says the squad is the split before's (spec/03, Between the splits)", async () => {
     const { myWeek, pass } = await world(season([1, 2, 2]));
     await pass(1);
-    expect(await myWeek()).toMatchObject({ gameweek: 2, split: 2, startsAnew: true });
+    expect(await myWeek()).toMatchObject({ gameweek: 2, split: 2, startsAnew: true, transfers: { opensSplit: true } });
   });
 
   test("null with no team, and once every deadline has passed", async () => {

@@ -168,8 +168,21 @@ describe("Captains and buffs by tier stored (spec/08)", () => {
     expect((await t.query(store.tierPicksOf, { season: lck, gameweek: 2, entry: bea }))?.mine).toBe("bronze");
   });
 
-  test("an entry with no Captain is a broken squad, said so", async () => {
+  test("an entry with no squad in the split it joined in is broken, said so", async () => {
     const { ace, bea, count } = await twoManagers();
-    await expect(count(2, ace, bea)).rejects.toThrow(`Entry ${ace} has no Captain in gameweek 2.`);
+    await expect(count(2, ace, bea)).rejects.toThrow(`Entry ${ace} has no squad for gameweek 2.`);
+  });
+
+  test("a manager with no team saved for the new split keeps his tier but counts in no row (spec/03, Between the splits)", async () => {
+    const { t, lck, ace, bea, count } = await twoManagers();
+    await patchGameweek(t, lck, 1, { split: 1 });
+    for (const gameweek of [2, 3]) await patchGameweek(t, lck, gameweek, { split: 2 });
+    await pick(t, ace, 1, "Chovy");
+    await pick(t, bea, 2, "Faker");
+    await count(2, ace, bea);
+    const read = await t.query(store.tierPicksOf, { season: lck, gameweek: 2, entry: ace });
+    expect(read?.mine).toBe("gold");
+    expect(read?.rows.find((r) => r.tier === "gold")).toMatchObject({ managers: 0, captain: null });
+    expect(read?.rows.find((r) => r.tier === "iron")).toMatchObject({ managers: 1 });
   });
 });

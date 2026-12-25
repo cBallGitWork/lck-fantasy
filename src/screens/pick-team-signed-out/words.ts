@@ -3,6 +3,7 @@
 import { FIGHTING, HEADS } from "../../parts";
 import { SCREEN_NAME } from "../../paths";
 import { LIST_WORDS, SQUAD_WORDS } from "../../rift";
+import { opensOn } from "../transfers/words";
 
 export const WORDS = {
   title: SCREEN_NAME.createTeam,
@@ -15,6 +16,8 @@ export const WORDS = {
   /** The row of seven, for a screen reader. */
   starters: "Starters",
   bench: HEADS.bench,
+  /** Over the empty seven on a phone, between the splits. */
+  squad: "Squad",
   /** What an empty Flex or bench place takes; an empty Flex is named Flex, as Pick Team names the slot. */
   anyRole: "Any role",
   players: LIST_WORDS.players,
@@ -68,9 +71,6 @@ export const WORDS = {
   privacy: SCREEN_NAME.privacy,
 } as const;
 
-/** `Bench 1`: a bench place's name. */
-export const benchPlace = (order: number) => `${HEADS.bench} ${order}`;
-
 /** `5 to pick`: why Save team is off. */
 export const toPick = (left: number) => `${left} to pick`;
 
@@ -91,6 +91,18 @@ export const SIGN_IN_FAILED = "Couldn't sign in. Try again. Your squad is kept i
 
 /** `Baron Steal FC is in. 화이팅!`, in the LEC `Baron Steal EU is in. FIGHTING!`: the one cheer on Save team (spec/09, spec/16). */
 export const joinedCheer = (teamName: string) => `${teamName.trim()} is in. ${FIGHTING}`;
+
+/** Why the server refused a new split's team, by its rule (convex/squads/weekStore.ts); the squad stays picked. Any other rule is a squad it can't take. */
+export const NEW_TEAM_REFUSED = {
+  signedOut: "Not saved. Log in again, then save.",
+  deadlinePassed: "Not saved. The deadline has passed.",
+  loading: "Not saved. Next week is loading.",
+  notOpen: "Not saved. This week isn't open yet.",
+  teamSaved: "Not saved. You've already saved a team for this split.",
+} as const;
+/** `Not saved. Transfers open 7 Jul 8:45am.`: between the splits. */
+export const notSavedTill = (when: string) => `Not saved. ${opensOn(when)}.`;
+export const CHECK_SQUAD = "Not saved. Check your squad and try again.";
 
 /** Why the server refused Save team, by its rule (convex/signIn/store.ts). The squad stays kept, unless
  *  the account already has a team: then the page takes it to Pick Team (spec/09, Signing in again). */

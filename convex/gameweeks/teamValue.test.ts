@@ -76,11 +76,10 @@ describe("a past week's team value is the one at its deadline", () => {
     expect(await scoredValue(w, 3)).toBe(START);
   });
 
-  test("a team Flol keeps for Split 2 leaves them too", async () => {
+  test("a manager with no Split 2 team leaves them too, his own week worth nothing", async () => {
     const w = await splitOver();
     await w.pass(3);
-    await w.t.action(internal.squads.priceMoveStore.movePrices, { season: w.seasonId, gameweeks: [3] });
     expect(await w.values()).toEqual([START, START + m(1)]);
-    expect(await scoredValue(w, 3)).toBe(START);
+    expect(await scoredValue(w, 3)).toBe(0);
   });
 });

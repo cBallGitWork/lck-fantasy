@@ -219,6 +219,18 @@ describe("Points' week Average and average Captain (spec/12, Points; Craig, 30 N
     expect(week).toMatchObject({ average: 24, captain: 4 });
   });
 
+  test("a manager with no team saved for a new split is left out, his week 0 (spec/03, Between the splits)", async () => {
+    const { t, season, entry } = await world();
+    // The series falls in gameweek 2, Split 2's first.
+    await patchGameweek(t, season, 1, { deadline: OE_GAME_1.startedAt - MS_PER_DAY });
+    await patchGameweek(t, season, 2, { deadline: OE_GAME_1.startedAt - MS_PER_HOUR, split: 2 });
+    await patchGameweek(t, season, 3, { deadline: OE_GAME_1.startedAt + MS_PER_DAY });
+    await entry("Ace", BRO_SQUAD, 2);
+    const bea = await entry("Bea", BRO_SQUAD);
+    // Ace's 48 alone: with Bea's 0 counted it would be 24.
+    expect(await t.action(store.weekPointsOf, { season, gameweek: 2, entry: bea })).toMatchObject({ average: 48, captain: 9, mine: null });
+  });
+
   test("under Double Captain only the first Captain counts towards the average Captain, at ×2 (Craig, 8 Dec 2026)", async () => {
     const { t, season, entry } = await world();
     await entry("Ace", twoCaptains, 1, "Double Captain");

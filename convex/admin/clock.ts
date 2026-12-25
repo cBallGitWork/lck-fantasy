@@ -108,7 +108,7 @@ export async function seasonsOf(ctx: QueryCtx, name: string) {
 /** When each later split's transfers open after `from` (spec/03, Between the splits). */
 async function splitWindows(ctx: QueryCtx, competition: string, from: number): Promise<number[]> {
   return (await seasonsOf(ctx, competition))
-    .flatMap(({ zone, gameweeks }) => gameweeks.map((gameweek) => transferWeek(gameweeks, gameweek, { firstGameweek: 1 }, zone)))
+    .flatMap(({ zone, gameweeks }) => gameweeks.map((gameweek) => transferWeek(gameweeks, gameweek, null, zone)))
     .filter((week) => week.opensSplit && week.opensAt > from)
     .map((week) => week.opensAt);
 }
